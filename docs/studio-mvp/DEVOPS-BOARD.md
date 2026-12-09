@@ -1,6 +1,6 @@
 # Atune Studio — DevOps board
 
-Round 011 · 2026-12-09 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
+Round 012 · 2026-12-09 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
 
 | ID | Milestone | Owner | Accepted | Active | Blocked | Weight | Status |
 |---|---|---|---:|---:|---:|---:|---|
@@ -14,11 +14,11 @@ Round 011 · 2026-12-09 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
 | M07 | Cloud distribution | aaa-cloud | 0/5 | 2 | 0 | 7% | IN_PROGRESS |
 | M08 | Integrated qualification | aaa-qa | 0/5 | 0 | 0 | 6% | NOT_STARTED |
 | M09 | Release and handoff | aaa-release | 0/4 | 0 | 0 | 4% | NOT_STARTED |
-| M10 | Social identity and connector foundation | aaa-social-core | 0/5 | 2 | 0 | 7% | IN_PROGRESS |
+| M10 | Social identity and connector foundation | aaa-social-core | 0/5 | 4 | 0 | 7% | IN_PROGRESS |
 | M11 | YouTube end-to-end connector | aaa-youtube | 0/5 | 0 | 0 | 7% | NOT_STARTED |
 | M12 | Meta and LinkedIn adapters | aaa-social-connectors | 0/5 | 0 | 0 | 7% | NOT_STARTED |
 | M13 | Unified engagement workspace | aaa-engagement | 0/6 | 0 | 0 | 7% | NOT_STARTED |
 | M14 | Additional channels and capability verification | aaa-social-connectors | 0/4 | 0 | 0 | 3% | NOT_STARTED |
 | M15 | Engagement qualification and privacy | aaa-qa | 0/4 | 0 | 0 | 5% | NOT_STARTED |
 
-Accepted 0/81. All R004–R010 isolated runs and R005–R008 Windows builds passed. R011 cloud identity and namespace change committed; CI pending. T02 owner decision and independent QA remain required. No deployment, live account connection or publication.
+Accepted 0/81. R004–R010 CI passed, R011/R012 new work requires CI. Local reply outbox and v5 migration added with SQL.js tests. Provider access, user authorization and independent QA remain required. No live posting or deployment.

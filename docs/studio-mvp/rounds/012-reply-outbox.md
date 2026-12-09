@@ -1,0 +1,2 @@
+# Round 012 — Local approved-reply outbox
+Added v5 approved reply persistence with tenant/draft/version uniqueness, transactional enqueue and claim, exact current-draft and account capability checks, expiry, digest and cancellation. Ambiguous sending state on restart becomes unknown, never automatically resent. No provider dispatch or IPC authorization wiring. SQL.js fixture tests added; CI pending. T56/T57 partial. Next: verify CI, provider adapter contract and credential storage; independent QA and owner scope remain unresolved.

@@ -703,14 +703,36 @@
         {
           "id": "T56",
           "title": "Implement adapter interface, signed/verified webhook ingress, paginated polling with backoff, quota budgets and idempotent outbox/reconciliation.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "local_reply_outbox",
+              "round": 12,
+              "paths": [
+                "recorder/src/main/social/reply-outbox.js",
+                "recorder/src/main/db/social-approval-schema.sql",
+                "recorder/test/reply-outbox.test.js"
+              ],
+              "notes": "Local persistent immutable approved reply intent, transaction, TTL/current draft/capability and account checks, one claim, ambiguous recovery. No renderer approval bridge or provider dispatcher; publish intents, remote reconciliation and audit remain. CI pending."
+            }
+          ]
         },
         {
           "id": "T57",
           "title": "Implement publish/reply review and authorization binding; deny unapproved sends, incorrect account, duplicate operation or stale version.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "local_reply_outbox",
+              "round": 12,
+              "paths": [
+                "recorder/src/main/social/reply-outbox.js",
+                "recorder/src/main/db/social-approval-schema.sql",
+                "recorder/test/reply-outbox.test.js"
+              ],
+              "notes": "Local persistent immutable approved reply intent, transaction, TTL/current draft/capability and account checks, one claim, ambiguous recovery. No renderer approval bridge or provider dispatcher; publish intents, remote reconciliation and audit remain. CI pending."
+            }
+          ]
         }
       ]
     },
@@ -926,7 +948,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 11,
+  "round": 12,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {
