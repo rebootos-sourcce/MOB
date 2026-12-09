@@ -221,7 +221,7 @@ try{
             storyWidth:r.width,viewport:innerWidth,heroVisible:!!document.querySelector('.hero h1')?.getBoundingClientRect().width,
             handoffHidden:getComputedStyle(document.getElementById('handoff')).display==='none'};
         });
-        check('mobile Generate tap target >= 44px at '+w+' '+theme,mobile.buttonHeight>=44&&mobile.buttonWidth>=150);
+        check('mobile Generate tap target >= 44px at '+w+' '+theme,mobile.buttonHeight>=48&&mobile.buttonWidth>=100);
         check('mobile editable story uses 16px without viewport overflow at '+w+' '+theme,
           mobile.storyFont>=16&&mobile.storyWidth<=mobile.viewport+1&&mobile.heroVisible&&mobile.handoffHidden);
       }
@@ -234,7 +234,7 @@ try{
           const gridColumns=e=>getComputedStyle(e).gridTemplateColumns.trim().split(/\s+/).length;
           const headerControls=[...document.querySelectorAll('.brand-end button')];
           const resultControls=[...actions.querySelectorAll('button')];
-          return {generate:rect(button).height>=56&&fits(button),
+          return {generate:rect(button).height>=48&&fits(button)&&rect(document.querySelector('.composer')).height<=220&&rect(button).bottom<=rect(document.querySelector('.composer')).bottom+1,
             header:headerControls.every(e=>rect(e).height>=48&&fits(e)),
             actions:gridColumns(actions)===2&&resultControls.every(e=>rect(e).height>=48&&fits(e)),
             chapters:gridColumns(chapters)===2&&[...chapters.querySelectorAll('a')].every(e=>fits(e)&&rect(e).height>=58),
@@ -242,7 +242,7 @@ try{
             gutter:parseFloat(getComputedStyle(main).paddingLeft)>=14,
             input:parseFloat(getComputedStyle(document.getElementById('story')).fontSize)>=16};
         });
-        check('mobile art direction: 56px full-width Generate at '+w+' '+theme,art.generate);
+        check('mobile art direction: compact composer and 48px Generate at '+w+' '+theme,art.generate);
         check('mobile art direction: 48px header and result controls at '+w+' '+theme,art.header&&art.actions);
         check('mobile art direction: four chapters in two columns at '+w+' '+theme,art.chapters);
         check('mobile art direction: readable text and safe gutters at '+w+' '+theme,art.readable&&art.gutter&&art.input);
