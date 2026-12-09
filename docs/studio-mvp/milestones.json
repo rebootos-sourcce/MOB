@@ -282,6 +282,12 @@
                 "recorder/test/migration.test.js"
               ],
               "notes": "All sql.js export paths restore FK enforcement; migration refuses failed backup and corruption reset refuses missing quarantine. Actual migration v3→v6, fresh, idempotency, FK, rollback and failed-backup tests. CI pending; on-disk power-loss/restore qualification remains."
+            },
+            {
+              "kind": "github_ci",
+              "round": 17,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48390324019",
+              "result": "R016 lint failed no-unsafe-finally in export-safe. Corrected by explicit success/error restore paths; tests added; re-run pending."
             }
           ]
         },
@@ -948,6 +954,12 @@
                 "recorder/test/social-inbox.test.js"
               ],
               "notes": "Tenant-scoped transactional versioned ingestion, explicit completeness and freshness, aggregate connected channels, filters and local read state. No renderer wiring, author label collection, search or live provider sync yet. Fixture CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 17,
+              "result": "R015 isolated verification and Windows verification PASS",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48390158746"
             }
           ]
         },
@@ -977,6 +989,12 @@
                 "recorder/test/social-inbox.test.js"
               ],
               "notes": "Tenant-scoped transactional versioned ingestion, explicit completeness and freshness, aggregate connected channels, filters and local read state. No renderer wiring, author label collection, search or live provider sync yet. Fixture CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 17,
+              "result": "R015 isolated verification and Windows verification PASS",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48390158746"
             }
           ]
         },
@@ -994,6 +1012,12 @@
                 "recorder/test/social-inbox.test.js"
               ],
               "notes": "Tenant-scoped transactional versioned ingestion, explicit completeness and freshness, aggregate connected channels, filters and local read state. No renderer wiring, author label collection, search or live provider sync yet. Fixture CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 17,
+              "result": "R015 isolated verification and Windows verification PASS",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48390158746"
             }
           ]
         }
@@ -1076,7 +1100,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 16,
+  "round": 17,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {

@@ -1,6 +1,6 @@
 # Atune Studio — DevOps board
 
-Round 016 · 2026-12-09 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
+Round 017 · 2026-12-09 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
 
 | ID | Milestone | Owner | Accepted | Active | Blocked | Weight | Status |
 |---|---|---|---:|---:|---:|---:|---|
@@ -21,4 +21,4 @@ Round 016 · 2026-12-09 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
 | M14 | Additional channels and capability verification | aaa-social-connectors | 0/4 | 0 | 0 | 3% | NOT_STARTED |
 | M15 | Engagement qualification and privacy | aaa-qa | 0/4 | 0 | 0 | 5% | NOT_STARTED |
 
-Accepted 0/81. R013 and R014 isolated CI passed. R015/R016 latest code requires CI. Database migration/backup safeguards and actual SQL.js fixtures added. Owner scope and independent QA remain explicit gates. No release or live social operations.
+R015 verification and Windows builds passed. R016 lint regression corrected in R017; rerun pending. No independent acceptance or live publication.
