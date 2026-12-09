@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,existsSync} from 'node:fs';
 import {summarizeProgress} from './milestone-progress.mjs';
 const data=JSON.parse(readFileSync(new URL('./MVP_PROGRESS.json',import.meta.url),'utf8'));
 const passed=[];function check(msg,cond){assert.ok(cond,msg);passed.push(msg)}
@@ -9,9 +9,10 @@ check('milestone order',result.gates.map(x=>x.id).join(',')==='A1,A2,A3,A4,A5,A6
 check('total readiness defined and under acceptance',result.itemsCompleted===13&&result.itemsTotal===38&&result.readinessPercent===34);
 check('no gate marked accepted by unfinished checklist',result.gatesClosed===0&&result.gates.every(x=>!x.gateClosed));
 check('each percentage is exact rounded fraction',result.gates.every(x=>x.readinessPercent===Math.round(100*x.completed/x.total)));
-check('no fabricated human semantic work',result.gates.find(x=>x.id==='A4').itemsCompleted===undefined&&data.gates[3].items[3].done===false);
+check('no fabricated human semantic work',data.gates[3].items[2].done===false&&data.gates[3].items[3].done===false);
 check('no owner acceptance',result.gates.find(x=>x.id==='A7').completed===0);
 check('round estimate conditional and not a delivery guarantee',data.remainingRoundEstimate.conditional===true&&data.remainingRoundEstimate.minimum<=data.remainingRoundEstimate.maximum);
+for(const g of data.gates)for(const item of g.items)if(item.done)check('evidence file exists: '+g.id+' '+item.evidence,existsSync(new URL('./'+item.evidence,import.meta.url)));
 const copy=structuredClone(data);
 copy.gates[0].items[0].evidence='';
 assert.throws(()=>summarizeProgress(copy));check('missing evidence cannot earn readiness',true);
