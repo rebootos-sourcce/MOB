@@ -37,3 +37,10 @@ Native Node 22.16.0 executed 13/13 standalone `provider-gate.test.mjs` checks us
 
 ## Signoff
 Owner/Claude integration, independent security/privacy reviewer and real-browser UX/a11y acceptance required. No live traffic, deployment, or main-branch merge is authorized by this document.
+
+## Clear-danger review-status tripwire (Round 19, 2026-12-09)
+- `contract.js` contains a deliberately **narrow** deterministic check for explicit imminent self-harm wording, current threats, new severe chest pain, a threatened attack, and reports of too many pills. It rejects any `status:"review"` interpretation of these descriptions **even if supplied through manually pasted JSON**.
+- This is defense-in-depth for a few unambiguous phrases. It is **not** a general emergency detector, diagnosis, triage service, robust negation parser, or a substitute for trained human/model safety review. Other phrasings, languages or contexts may be missed; non-emergency accounts may still require support.
+- A provider may return `status:"support"` and the client keeps release generation disabled. This guard does not send data to emergency contacts or providers, and does not create a clinical record.
+- Synthetic regression fixtures test all five known urgent cases, preservation of 45 non-urgent mock cases, and refusal when a mocked provider intentionally mislabels danger as ordinary review. These tests do **not** show that a real provider detects emergencies.
+- Production acceptance requires independent safety review of false positives, missed cases, routing copy, localization and real-world escalation policy, with separately authorized live-provider testing.
