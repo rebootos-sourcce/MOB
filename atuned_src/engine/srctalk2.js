@@ -146,9 +146,18 @@ function srcRecoveryEligible(o){
 }
 // Conversational-process feedback is about this exchange, not a new emotion
 // or a canonical judgment. Keep recognition conservative and direct.
+// A direct refusal of bodily inquiry is feedback about the current
+// conversation, not evidence of a feeling, event, or canonical claim.
+function srcRecoveryBodyRefusal(t){
+ t=String(t||'').trim().replace(/[‘’]/g,"'");
+ if(/[“”"]/.test(t)||/^[']/.test(t)||/\b(?:said|told|asked) me (?:that |to )/i.test(t))return false;
+ return /^(?:(?:i am|i'm) not (?:talking|asking) about|i (?:do not|don't) want to (?:talk about|discuss)|(?:please )?(?:do not|don't) ask(?: me)?(?: about)?|(?:please )?stop asking(?: me)?(?: about)?)\s+(?:where i feel (?:it|this|that)|my body|physical sensations|bodily sensations|body sensations)\b[.!?]*$/i.test(t);
+}
+
 function srcRecoveryProcessAct(t){
  t=String(t||'').trim().replace(/[‘’]/g,"'");
  if(/^[“"']/.test(t)||/\b(?:said|told|asked) me (?:that |to )/i.test(t))return '';
+ if(srcRecoveryBodyRefusal(t)||/^(?:you(?:'re| are) not acting like you (?:hear|understand) (?:me|what i (?:said|asked))|you (?:don't|do not) sound (?:very |particularly )?(?:friendly|warm|helpful))[.!?]*$/i.test(t))return 'complain';
  if(/^(?:i (?:haven't|have not) told you what happened(?: yet)?|we (?:haven't|have not|never) (?:gotten|got|come) to (?:my|the) story)[.!?]*$/i.test(t))return 'correct';
  if(/^(?:(?:please )?stop (?:reflecting|repeating|mirroring) (?:my|what i)\b|(?:no[, ]+)?you (?:aren't|are not|don't|do not|(?:are|'re) not acting like you) (?:listening|hear|hearing)\b|you(?:'re| are) not asking me (?:any )?(?:useful|important|relevant) questions\b)/i.test(t))return 'complain';
  return '';
@@ -171,6 +180,7 @@ function srcRecoveryPlan(o,act){
   return /^(?:i (?:want|would like) to|can we|could we|let's) (?:talk about|discuss|explore)\b/i.test(clause.trim());
  });
  if(topicRequest)goal='story';
+ if(srcRecoveryBodyRefusal(t))bodyDeclined=true;
  if(direct&&/\b(?:not (?:physical sensations|bodily sensations|body sensations|where (?:i|it) feel(?:s)?(?: it)?)|(?:don't|do not) (?:ask (?:me )?about|focus on) (?:my body|physical sensations|bodily sensations))\b/i.test(t))bodyDeclined=true;
  // The host may invalidate its prior event evidence after an edit.
  if(typeof o.eventKnown==='boolean')eventKnown=o.eventKnown;
