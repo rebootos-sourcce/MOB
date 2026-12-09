@@ -6,7 +6,7 @@
     "scope": "Demo 01 only"
   },
   "currentMockedRegression": {
-    "passed": 209,
+    "passed": 201,
     "tests": [
       "contract synchronization",
       "inline script parse",
@@ -198,20 +198,6 @@
       "shared contract and browser evidence guards remain synchronized",
       "analysis prompt specifies bounded review quotes",
       "support prompt allows empty source excerpts",
-      "discover starts an abortable request",
-      "story edit aborts in-flight discover",
-      "late discover result ignored",
-      "fresh discover result is accepted",
-      "generate starts an abortable request",
-      "interpretation edit aborts pending generation",
-      "late generate result ignored",
-      "fresh generation result renders once",
-      "reset aborts generation and releases ownership",
-      "late reset response cannot rerender",
-      "new discover owns loading control",
-      "old request finally cannot unlock newer request",
-      "new request finishes with correct state",
-      "real provider failure offers manual handoff",
       "update without revision is refused without write",
       "delete without revision is refused without write",
       "ASCII JSON at 500000 bytes accepted",
@@ -221,7 +207,7 @@
     "provider": "mocked",
     "semanticEvaluation": "not run",
     "ui": "DOM/scroll/storage doubles; a real browser was not used. User-entered progress and scroll tracking kept separate.",
-    "execution": "209/209 isolated JavaScript compatibility assertions rerun against current branch after support-only data minimization and localhost consent contract; mocked provider, storage, DOM and synthetic TextEncoder. Not native checkout/Chromium.",
+    "execution": "201/201 isolated JS compatibility checks on refetched current source after owner-directed removal of legacy handoff. Old import workflow assertions were replaced and focused separate Generate/mobile (25), consent (17), draft service (15) tests were run with synthetic mocks. Not native full Node or current-branch Chromium.",
     "revision": "4726ce660f8db510dc7b7131d347b317c814b15a"
   },
   "currentBrowser": "unverified",
@@ -1212,5 +1198,53 @@
     },
     "ownerAction": "Connect GitHub to a new isolated Cloudflare Pages project and configure the indicated build settings; then share real assigned Pages URL for HTTP/browser validation.",
     "limitation": "Static/manual-import demo only. Does not run localhost service.mjs or enable connected AI. No real Cloudflare Pages URL confirmed."
+  },
+  "ownerUxSimplificationRound34": {
+    "date": "2026-12-09",
+    "status": "Committed; isolated mocked tests passed; actual mobile screenshots and live Cloudflare AI generation NOT verified",
+    "scopedCommits": {
+      "ui": "cafc9f03a15c901113aaea92d90e76577f5ce88b",
+      "service": "90433be3dcc5c43a4d0e818733810af24a51aa66",
+      "localhostServer": "5c73ec04ed4ff6f3c729eb9f446fb41577f59e88",
+      "mainRegression": "28e74e987f2955fe5dcfed39dc962fe7108dc169",
+      "generateUx": "3a68c06df35b710b61bd26cf7f023cd6cb7895c2",
+      "consentTest": "166b3f866faf6e421733d1365547802fd262ae4c",
+      "draftServiceTest": "9f68bd359fe5a716f99577c07d4b6b01e1f5d247",
+      "browserGate": "acc4ca41984c3665815c6beb19625fbc7bf578e4",
+      "cloudflareBuild": "a80aeb4391e78cd8dd0bc90352a7edfec3d1b5ca",
+      "qaManifest": "67d020ca278dff8b48d61ae5d2df2208f28f448f"
+    },
+    "blobs": {
+      "html": "17d7640dc078f6c0ab4a4b7822c07e5068de1210",
+      "service": "1df8de1617301ac4a8f55d705a57c79697a56dc3",
+      "server": "91da9a84c007dfb4e7403fbd5c938c67e33b4e71",
+      "mainTest": "17141c167f6a9cf37c7314ad75125942e0d5f33e",
+      "generateUx": "ce22ed3457ac2f49bf6d86ec74f90bdabf074b7d",
+      "consent": "5590687fc20f9a7f1cb9e245a92cf1584140be07",
+      "draftService": "577bae43cc833deaa975ebc2c365c05aa82bf51e",
+      "browser": "f886c7138d2fc5a419752326cc01c04028b0aa75",
+      "builder": "58b7c2e773a8fbd3078fe0f1b22c34e1ee69827a",
+      "qaRunner": "3d2e600d221e49dec75def023d55df0bec32d099"
+    },
+    "counts": {
+      "mainCompatibility": 201,
+      "generateUx": 25,
+      "consent": 17,
+      "draftService": 15,
+      "failed": 0
+    },
+    "changes": [
+      "Remove kicker/description/harmonic, One Story text, Try sample, Standalone label and Bring in an interpretation popup",
+      "Replace Discover with Generate",
+      "Add iOS/Android/iPadOS detection, safe area and responsive touch layout",
+      "Single Generate client request /api/generate-draft returns unconfirmed safety-checked 200-line draft or support-only guidance",
+      "Model provider budget charges each of two generation stages; no false user-confirmed interpretation"
+    ],
+    "open": [
+      "Cloudflare Pages currently static only and has no model API; Generate shows inline unavailable feedback",
+      "Need protected authenticated Cloudflare backend and explicit owner-approved provider/cost/retention before live AI",
+      "Actual mobile and desktop screenshots, keyboard, touch and Chromium current-app tests not run",
+      "Independent semantic human evaluation for 50 actual candidate outputs not completed"
+    ]
   }
 }
