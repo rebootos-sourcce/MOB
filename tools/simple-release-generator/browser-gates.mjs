@@ -133,69 +133,27 @@ try{
     const accessibility=await send('Accessibility.getFullAXTree');
     const nodes=accessibility.nodes||[];
     const chapterNames=nodes.filter(n=>n.role?.value==='link').map(n=>String(n.name?.value||'').toLowerCase());
-    check('four distinct chapters have accessible link names',
-      ['release left','release right','reframe left','reframe right'].every(t=>chapterNames.some(n=>n.includes(t)&&n.includes('of 50 marked practiced'))));
-    const progressNames=nodes.filter(n=>n.role?.value==='spinbutton').map(n=>String(n.name?.value||'').toLowerCase());
-    check('four manual practice count fields have accessible names',
-      ['release · left','release · right','reframe · left','reframe · right'].every(t=>progressNames.some(n=>n.includes(t)&&n.includes('statements practiced'))));
-
-    const marin=await evalPage(function(){
-      const pick=id=>document.getElementById(id);
-      const initiallyLocked=pick('marin-prepare').disabled&&pick('marin-copy').disabled&&pick('marin-lines').hidden;
-      pick('marin-option').open=true;
-      const consent=pick('marin-consent');consent.checked=true;consent.dispatchEvent(new Event('change',{bubbles:true}));
-      pick('marin-channel').value='2';pick('marin-from').value='49';pick('marin-prepare').click();
-      const lines=[...pick('marin-lines').querySelectorAll('li')].map(x=>x.textContent);
-      const prepared=lines.length===2&&!pick('marin-copy').disabled&&lines.every(x=>x.startsWith('I know'));
-      consent.checked=false;consent.dispatchEvent(new Event('change',{bubbles:true}));
-      const cleared=pick('marin-prepare').disabled&&pick('marin-copy').disabled&&pick('marin-lines').hidden&&pick('marin-lines').children.length===0;
-      pick('marin-option').open=false;
-      return {initiallyLocked,prepared,cleared};
+    check('four distinct chapters have accessible names', ['release left','release right','reframe left','reframe right'].every(t=>chapterNames.includes(t)));
+    const editorial=await evalPage(function(){
+      const visible=e=>!!e&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden';
+      return {chapters:[...document.querySelectorAll('.chapter-heading>span:first-child')].map(e=>e.textContent),
+        hidden:['copy','save-json','edit-pair','marin-option','reading-progress','library-open'].every(id=>!visible(document.getElementById(id))),
+        noProgress:!visible(document.querySelector('.practice-progress'))&&!visible(document.querySelector('.reading-compass')),
+        actions:[...document.querySelectorAll('.tool-actions button')].filter(visible).map(e=>e.id),
+        title:!!document.querySelector('#story-card h2'),
+        story:!!document.querySelector('#story-card .story-deck'),
+        prompts:document.querySelectorAll('#reading>.prompt').length,
+        major:[...document.querySelectorAll('#reading>.major')].map(e=>e.textContent),
+        counts:[...document.querySelectorAll('.channel ol')].map(e=>e.children.length),
+        stored:localStorage.getItem(ATUNED.libraryKey)};
     });
-    check('optional Marin preview is consent-based and bounded',marin.initiallyLocked&&marin.prepared&&marin.cleared);
-    const changed=await evalPage(function(){
-      const first=()=>document.querySelector('#channel-0 ol li .line-text').textContent;
-      const original=first();
-      document.getElementById('edit-pair').click();
-      document.getElementById('pair-release').value='that I make a deliberate synthetic choice instead of rushing.';
-      document.getElementById('pair-reframe').value='I know I can make a deliberate synthetic choice with care.';
-      document.getElementById('pair-form').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
-      const edited=first();
-      document.getElementById('pair-undo').click();
-      const undone=first();
-      document.getElementById('pair-close').click();
-      return {edited,undone,original};
-    });
-    check('pair edits are deliberate and undo restores exact line',changed.edited!==changed.original&&changed.undone===changed.original);
-    const beforeSave=await evalPage(function(){const field=document.querySelector('#progress-controls input');field.value='12';field.dispatchEvent(new Event('change',{bubbles:true}));return {progress:document.querySelector('.chapter-count').textContent,stored:localStorage.getItem(ATUNED.libraryKey)}});
-    check('manual progress does not automatically save',beforeSave.progress==='12/50'&&beforeSave.stored===null);
+    check('only numbered left/right chapter navigation is visible',editorial.chapters.join(',')==='01 L,02 R,03 L,04 R');
+    check('dashboard and optional utility controls are removed from the visible reader',editorial.hidden&&editorial.noProgress);
+    check('only three document actions are visible',editorial.actions.join(',')==='back,download,print');
+    check('editorial story and two shared prompts precede four 50-line channels',editorial.title&&editorial.story&&editorial.prompts===2&&editorial.major.join(',')==='RELEASE,REFRAME'&&editorial.counts.join(',')==='50,50,50,50');
+    check('generation does not automatically save story',editorial.stored===null);
     const portable=await evalPage(function(){const h=exportHTML();const m=h.match(/<script type="application\/json" id="tula-release-data">([\s\S]*?)<\/script>/);return {count:(h.match(/<li>/g)||[]).length,valid:!!m&&ATUNED.portableArtifact(JSON.parse(m[1])).sections.length===4}});
     check('standalone HTML contains valid 200-line artifact',portable.count===200&&portable.valid);
-    check('explicit save persists practice',await evalPage(function(){document.getElementById('save-practice').click();return !!localStorage.getItem(ATUNED.libraryKey)}));
-    check('local library can open and resume',await evalPage(function(){document.getElementById('library-open').click();return document.getElementById('practice-library').open&&document.querySelector('#library-records button')?.textContent==='Resume'}));
-    check('local library can close',await evalPage(function(){document.getElementById('library-close').click();return !document.getElementById('practice-library').open}));
-    check('saved practice resume restores manual progress',await evalPage(function(){
-      document.getElementById('library-open').click();
-      document.querySelector('#library-records button').click();
-      return !document.getElementById('practice-library').open&&document.getElementById('progress-total').textContent==='12 / 200';
-    }));
-    check('resuming library returns focus to result heading',await evalPage(function(){return document.activeElement===document.querySelector('#result h2')}));
-    const deletedFocus=await evalPage(function(){
-      const dialog=document.getElementById('practice-library');
-      document.getElementById('library-open').click();
-      const button=document.querySelector('#library-records .library-row button:nth-of-type(2)');
-      if(!button)return {deleted:false,focused:false,announced:false};
-      const previousConfirm=window.confirm;
-      try{window.confirm=()=>true;button.focus();button.click()}
-      finally{window.confirm=previousConfirm}
-      const stored=JSON.parse(localStorage.getItem(ATUNED.libraryKey));
-      const result={deleted:stored.records.length===0,
-        focused:document.activeElement===document.getElementById('library-close')&&dialog.open,
-        announced:document.getElementById('library-status').textContent.includes('deleted')};
-      dialog.close();
-      return result;
-    });
-    check('library deletion restores keyboard focus inside modal',deletedFocus.deleted&&deletedFocus.focused&&deletedFocus.announced);
     check('theme announces pressed state',await evalPage(function(){const t=document.getElementById('theme');t.click();return t.getAttribute('aria-pressed')==='true'}));
     await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
     check('reduced motion is emulated',await evalPage(function(){return matchMedia('(prefers-reduced-motion: reduce)').matches}));
@@ -232,24 +190,23 @@ try{
           const main=document.querySelector('main'),button=document.getElementById('generate'),actions=document.querySelector('.tool-actions'),chapters=document.querySelector('.chapter-links');
           const fits=e=>{const r=rect(e);return r.left>=-1&&r.right<=innerWidth+1};
           const gridColumns=e=>getComputedStyle(e).gridTemplateColumns.trim().split(/\s+/).length;
-          const headerControls=[...document.querySelectorAll('.brand-end button')];
-          const resultControls=[...actions.querySelectorAll('button')];
+          const headerControls=[...document.querySelectorAll('.brand-end button')].filter(e=>e.getClientRects().length);
+          const resultControls=[...actions.querySelectorAll('button')].filter(e=>e.getClientRects().length);
           return {generate:rect(button).height>=48&&fits(button)&&rect(document.querySelector('.composer')).height<=220&&rect(button).bottom<=rect(document.querySelector('.composer')).bottom+1,
             header:headerControls.every(e=>rect(e).height>=48&&fits(e)),
-            actions:gridColumns(actions)===2&&resultControls.every(e=>rect(e).height>=48&&fits(e)),
-            chapters:gridColumns(chapters)===2&&[...chapters.querySelectorAll('a')].every(e=>fits(e)&&rect(e).height>=58),
+            actions:resultControls.length===3&&resultControls.every(e=>rect(e).height>=44&&fits(e)),
+            chapters:gridColumns(chapters)===4&&[...chapters.querySelectorAll('a')].every(e=>fits(e)&&rect(e).height>=44),
             readable:parseFloat(getComputedStyle(document.querySelector('.channel li')).fontSize)>=16,
             gutter:parseFloat(getComputedStyle(main).paddingLeft)>=14,
             input:parseFloat(getComputedStyle(document.getElementById('story')).fontSize)>=16};
         });
         check('mobile art direction: compact composer and 48px Generate at '+w+' '+theme,art.generate);
-        check('mobile art direction: 48px header and result controls at '+w+' '+theme,art.header&&art.actions);
-        check('mobile art direction: four chapters in two columns at '+w+' '+theme,art.chapters);
+        check('mobile art direction: accessible header and document controls at '+w+' '+theme,art.header&&art.actions);
+        check('mobile art direction: four compact numbered chapters at '+w+' '+theme,art.chapters);
         check('mobile art direction: readable text and safe gutters at '+w+' '+theme,art.readable&&art.gutter&&art.input);
       }
       if(!smoke){
-        check('compass visibility at '+w+' '+theme,layout.visible===(w<=560));
-        if(w<=560)check('compass fixed and four-part at '+w+' '+theme,layout.position==='fixed'&&layout.parts===4);
+        check('no visible floating progress compass at '+w+' '+theme,!layout.visible);
       }
       if(process.env.GATE_SCREENSHOTS){
         await mkdir(process.env.GATE_SCREENSHOTS,{recursive:true});
