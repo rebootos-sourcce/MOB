@@ -29,8 +29,14 @@
         {
           "id": "T02",
           "title": "Confirm Windows 10/11 x64 pilot, supported accounts/channel matrix, target hardware, offline-first, Atune Studio product name, support policy and scope.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "BLOCKED",
+          "evidence": [
+            {
+              "kind": "external_decision",
+              "round": 9,
+              "notes": "Owner-confirmed name/social expansion; exact target hardware, supported channel account types, OAuth approval and pilot support scope remain unresolved."
+            }
+          ]
         },
         {
           "id": "T03",
@@ -41,8 +47,19 @@
         {
           "id": "T04",
           "title": "Establish isolated integration branch, workstream branches, pull request rules and release guard; preserve original source.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "runner_and_branch_policy",
+              "round": 9,
+              "notes": "Isolated branch, deterministic DAG/evidence runner, CI board validation and immutable read-only release guard; workstream PR enforcement and independent QA not complete.",
+              "paths": [
+                "scripts/studio-runner.cjs",
+                "scripts/studio-runner.test.cjs",
+                ".github/workflows/studio-verify.yml"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -820,6 +837,6 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 8,
+  "round": 9,
   "updated": "2026-12-09"
 }
