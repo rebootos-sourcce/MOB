@@ -2,7 +2,7 @@
 <html>
 <head>
   <meta charset="utf-8">
-  <title>MOB Recorder</title>
+  <title>Atune Studio</title>
   <link rel="stylesheet" href="control.css">
 </head>
 <body>
@@ -11,8 +11,8 @@
   <div id="compactBar">
     <span class="dot" id="cDot"></span>
     <span id="cTimer" class="mono">00:00</span>
-    <button id="cPause" class="icon" title="Pause / resume (Ctrl+Shift+P)">⏸</button>
-    <button id="cMic" class="icon" title="Mute / unmute (Ctrl+Shift+M)">🎙</button>
+    <button id="cPause" aria-label="Pause or resume recording" class="icon" title="Pause / resume (Ctrl+Shift+P)">⏸</button>
+    <button id="cMic" aria-label="Mute or unmute microphone" class="icon" title="Mute / unmute (Ctrl+Shift+M)">🎙</button>
     <canvas id="cMeter" width="60" height="14"></canvas>
     <button id="cChapter" class="icon" title="Drop chapter marker">🔖</button>
     <button id="cRetake" class="icon" title='Mark retake ("scratch that")'>↺</button>
@@ -21,14 +21,14 @@
 
   <div id="full">
     <header id="titlebar">
-      <span class="brand">MOB Recorder</span>
+      <span class="brand">Atune Studio</span>
       <span class="spacer"></span>
-      <button class="win" id="btnMin" title="Minimize">–</button>
-      <button class="win close" id="btnClose" title="Quit">✕</button>
+      <button class="win" aria-label="Minimize window" id="btnMin" title="Minimize">–</button>
+      <button class="win close" aria-label="Quit Atune Studio" id="btnClose" title="Quit">✕</button>
     </header>
 
     <!-- ── Mode tab bar ──────────────────────────────────────── -->
-    <nav id="modeTabs">
+    <nav id="modeTabs" aria-label="Studio workspaces">
       <button class="tab active" data-tab="camera">Camera</button>
       <button class="tab" data-tab="edit">Edit</button>
       <button class="tab" data-tab="production">Production</button>
@@ -44,13 +44,12 @@
       <section class="card" id="modesIntro" hidden>
         <div class="card-head"><h2>Four modes, in order</h2></div>
         <p class="hint" style="line-height:1.5;">
-          <strong>Camera</strong> records. <strong>Edit</strong> transcribes it and lets you
-          remove fillers/silences, trim, and clean up the audio. <strong>Production</strong>
-          generates a title, description, hashtags and chapters from Edit's transcript.
-          <strong>Distribution</strong> uploads the result (needs a Cloudflare Worker
-          configured under Output → Cloud). Each tab needs the one before it — Edit needs a
-          recording, Production needs Edit's transcript, Distribution needs a Production
-          package.
+          <strong>Camera</strong> records your chosen screen or camera and microphone. System and application audio are not recorded.
+          <strong>Edit</strong> transcribes locally and makes non-destructive cuts. Render a new video before sharing it.
+          <strong>Production</strong> generates editable titles, descriptions, captions and chapters; check them before export.
+          <strong>Distribution</strong> supports local drafts and optional configured cloud sharing of a ready video up to 32 MiB.
+          Social account connection, live publishing and replies are not enabled in this development build.
+          Your original media remains local unless you explicitly initiate a cloud share.
         </p>
         <button id="btnDismissModesIntro" class="ghost mini">Got it</button>
       </section>
@@ -96,8 +95,8 @@
 
         <div class="dev-row">
           <span class="dev-ico" title="Microphone">🎙</span>
-          <select id="micSelect" title="Which microphone to use"></select>
-          <button id="btnMic" class="icon-btn" title="Mute / unmute (Ctrl+Shift+M)">On</button>
+          <select id="micSelect" aria-label="Microphone input" title="Which microphone to use"></select>
+          <button id="btnMic" aria-label="Mute or unmute microphone" class="icon-btn" title="Mute / unmute (Ctrl+Shift+M)">On</button>
         </div>
 
         <!-- voice command indicator -->
@@ -199,6 +198,7 @@
           <button id="btnPickRegion" class="ghost">Select region</button>
         </div>
         <div class="hint" id="captureModeHint" hidden></div>
+        <p class="hint" id="audioCaptureDisclosure">Audio source: selected microphone only. System/application audio (including audio playing in another app) is not captured directly.</p>
       </section>
 
       <!-- ── 4 · Output (collapsed by default) ──────────────── -->

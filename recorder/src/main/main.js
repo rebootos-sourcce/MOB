@@ -335,7 +335,7 @@ async function listSources() {
   const displays = screen.getAllDisplays();
   const primaryId = String(screen.getPrimaryDisplay().id);
   return sources
-    .filter((s) => !/^MOB Recorder$|^Camera$/.test(s.name)) // hide our own windows
+    .filter((s) => !/^(MOB Recorder|Atune Studio|Camera)$/.test(s.name)) // hide our own windows
     .map((s) => {
       const isScreen = s.id.startsWith('screen:');
       const display = isScreen ? displays.find((d) => String(d.id) === String(s.display_id)) : null;

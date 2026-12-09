@@ -367,8 +367,20 @@
         {
           "id": "T14",
           "title": "Decide system audio as explicit MVP exclusion or ship it with supported-device tests; never silently imply capture.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "capture_and_pilot_disclosure",
+              "round": 48,
+              "paths": [
+                "recorder/src/renderer/control/index.html",
+                "recorder/src/renderer/control/control.css",
+                "recorder/src/main/main.js",
+                "docs/studio-mvp/PILOT-SETUP-PRIVACY-RECOVERY.md"
+              ],
+              "notes": "Existing microphone-only capture now disclosed in setup/recording modes; first-run workflow truthful, visible Atune Studio name while legacy data identity retained, focus/reduced-motion and selected accessible labels; draft setup/privacy/support/rollback. No system audio added; owner ratification, real hardware/accessibility review and public privacy review remain. CI pending."
+            }
+          ]
         },
         {
           "id": "T15",
@@ -553,6 +565,12 @@
                 "recorder/test/relink-media.test.js"
               ],
               "notes": "Unlinked imported metadata is viewable; explicit native choose/confirm dialog, MP4/WebM managed copy, actual frame decode in production IPC, duration check, no source overwrite. Fixtures use fake probe; source identity cannot be verified without original checksum, relink 2GiB limit. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 48,
+              "result": "Automated verification passed; not physical device acceptance.",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48400513763"
             }
           ]
         },
@@ -594,6 +612,12 @@
                 "recorder/test/relink-media.test.js"
               ],
               "notes": "Unlinked imported metadata is viewable; explicit native choose/confirm dialog, MP4/WebM managed copy, actual frame decode in production IPC, duration check, no source overwrite. Fixtures use fake probe; source identity cannot be verified without original checksum, relink 2GiB limit. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 48,
+              "result": "Automated verification passed; not physical device acceptance.",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48400513763"
             }
           ]
         }
@@ -1098,6 +1122,12 @@
                 "recorder/test/voice.test.js"
               ],
               "notes": "One explicit click, 5-second local window, exact final phrase, current recording/tab state binding, no delayed replay or voice publication, free native resources and visible missing-model state. No auto listening. Native Vosk model provenance/checksum and real microphone acceptance remain. Replaces prior continuous recognition deliberately; fixture CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 48,
+              "result": "Automated verification passed; not physical device acceptance.",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48400249709"
             }
           ]
         },
@@ -1117,20 +1147,50 @@
                 "recorder/test/voice.test.js"
               ],
               "notes": "One explicit click, 5-second local window, exact final phrase, current recording/tab state binding, no delayed replay or voice publication, free native resources and visible missing-model state. No auto listening. Native Vosk model provenance/checksum and real microphone acceptance remain. Replaces prior continuous recognition deliberately; fixture CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 48,
+              "result": "Automated verification passed; not physical device acceptance.",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48400249967"
             }
           ]
         },
         {
           "id": "T37",
           "title": "Review four workspaces, first-run guidance, project selection, progress, error recovery and terminology; align brand after owner approval.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "capture_and_pilot_disclosure",
+              "round": 48,
+              "paths": [
+                "recorder/src/renderer/control/index.html",
+                "recorder/src/renderer/control/control.css",
+                "recorder/src/main/main.js",
+                "docs/studio-mvp/PILOT-SETUP-PRIVACY-RECOVERY.md"
+              ],
+              "notes": "Existing microphone-only capture now disclosed in setup/recording modes; first-run workflow truthful, visible Atune Studio name while legacy data identity retained, focus/reduced-motion and selected accessible labels; draft setup/privacy/support/rollback. No system audio added; owner ratification, real hardware/accessibility review and public privacy review remain. CI pending."
+            }
+          ]
         },
         {
           "id": "T38",
           "title": "Keyboard navigation, focus, accessible labels/contrast, scaling and 1280x720/1920x1080 layout checks; run usability pilot.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "capture_and_pilot_disclosure",
+              "round": 48,
+              "paths": [
+                "recorder/src/renderer/control/index.html",
+                "recorder/src/renderer/control/control.css",
+                "recorder/src/main/main.js",
+                "docs/studio-mvp/PILOT-SETUP-PRIVACY-RECOVERY.md"
+              ],
+              "notes": "Existing microphone-only capture now disclosed in setup/recording modes; first-run workflow truthful, visible Atune Studio name while legacy data identity retained, focus/reduced-motion and selected accessible labels; draft setup/privacy/support/rollback. No system audio added; owner ratification, real hardware/accessibility review and public privacy review remain. CI pending."
+            }
+          ]
         }
       ]
     },
@@ -1367,8 +1427,20 @@
         {
           "id": "T51",
           "title": "Prepare privacy/support instructions, setup, release notes, known limitations and rollback runbook; confirm no telemetry without consent.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "capture_and_pilot_disclosure",
+              "round": 48,
+              "paths": [
+                "recorder/src/renderer/control/index.html",
+                "recorder/src/renderer/control/control.css",
+                "recorder/src/main/main.js",
+                "docs/studio-mvp/PILOT-SETUP-PRIVACY-RECOVERY.md"
+              ],
+              "notes": "Existing microphone-only capture now disclosed in setup/recording modes; first-run workflow truthful, visible Atune Studio name while legacy data identity retained, focus/reduced-motion and selected accessible labels; draft setup/privacy/support/rollback. No system audio added; owner ratification, real hardware/accessibility review and public privacy review remain. CI pending."
+            }
+          ]
         },
         {
           "id": "T52",
@@ -2081,7 +2153,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 47,
+  "round": 48,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {
