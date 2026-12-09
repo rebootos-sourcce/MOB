@@ -1,6 +1,6 @@
 # Atune Studio — DevOps board
 
-Round 029 · 2026-12-09 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
+Round 030 · 2026-12-09 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
 
 | ID | Milestone | Owner | Accepted | Active | Blocked | Weight | Status |
 |---|---|---|---:|---:|---:|---:|---|
@@ -17,8 +17,8 @@ Round 029 · 2026-12-09 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
 | M10 | Social identity and connector foundation | aaa-social-core | 0/5 | 5 | 0 | 7% | IN_PROGRESS |
 | M11 | YouTube end-to-end connector | aaa-youtube | 0/5 | 4 | 0 | 7% | IN_PROGRESS |
 | M12 | Meta and LinkedIn adapters | aaa-social-connectors | 0/5 | 0 | 0 | 7% | NOT_STARTED |
-| M13 | Unified engagement workspace | aaa-engagement | 0/6 | 5 | 0 | 7% | IN_PROGRESS |
+| M13 | Unified engagement workspace | aaa-engagement | 0/6 | 6 | 0 | 7% | IN_PROGRESS |
 | M14 | Additional channels and capability verification | aaa-social-connectors | 0/4 | 0 | 0 | 3% | NOT_STARTED |
 | M15 | Engagement qualification and privacy | aaa-qa | 0/4 | 0 | 0 | 5% | NOT_STARTED |
 
-Accepted 0/81. R025 isolated and Windows passed. R026–R029 changes pending latest verification. Durable publication approval and encrypted checkpoint committed; no live dispatch or release.
+Accepted 0/81. R028 isolated verification passed. R029–R030 CI pending. Local opt-in feedback analysis with traceable examples and transparent sample limits; no AI calls or social posts. No live account authorization or release.

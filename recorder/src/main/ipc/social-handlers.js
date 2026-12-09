@@ -10,5 +10,6 @@ function register(){
  ipcMain.handle('social:mark',(_e,input)=>workspace().mark(input));
  ipcMain.handle('social:saveDraft',(_e,input)=>workspace().saveDraft(input));
  ipcMain.handle('social:drafts',()=>workspace().drafts());
+ ipcMain.handle('social:insights',()=>workspace().insights());
 }
 module.exports={register};

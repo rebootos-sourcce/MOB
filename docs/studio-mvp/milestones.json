@@ -563,6 +563,12 @@
                 "recorder/test/caption-timeline.test.js"
               ],
               "notes": "Retained-word remap shared by captions and production metadata, bounded cue and chapter times, conservative omission of words crossing cuts. Edited package asset linkage/stale invalidation and actual media/caption alignment remain. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 30,
+              "result": "R028 isolated verification PASS after UI scope/marker correction",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48394718023"
             }
           ]
         }
@@ -609,6 +615,12 @@
                 "recorder/src/renderer/control/control.js"
               ],
               "notes": "Bind cancel to running recording across renderer IIFEs via button dataset; filter stale progress and avoid updating selected recording after switch. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 30,
+              "result": "R028 isolated verification PASS after UI scope/marker correction",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48394718023"
             }
           ]
         },
@@ -639,6 +651,12 @@
                 "recorder/test/caption-timeline.test.js"
               ],
               "notes": "Retained-word remap shared by captions and production metadata, bounded cue and chapter times, conservative omission of words crossing cuts. Edited package asset linkage/stale invalidation and actual media/caption alignment remain. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 30,
+              "result": "R028 isolated verification PASS after UI scope/marker correction",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48394718023"
             }
           ]
         },
@@ -657,6 +675,12 @@
                 "recorder/test/caption-timeline.test.js"
               ],
               "notes": "Retained-word remap shared by captions and production metadata, bounded cue and chapter times, conservative omission of words crossing cuts. Edited package asset linkage/stale invalidation and actual media/caption alignment remain. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 30,
+              "result": "R028 isolated verification PASS after UI scope/marker correction",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48394718023"
             }
           ]
         }
@@ -1315,8 +1339,23 @@
         {
           "id": "T71",
           "title": "Build opt-in draft suggestions, question/topic grouping, feedback themes and human-reviewed content ideas; untrusted comments remain data, no tool instructions.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "local_feedback_insights",
+              "round": 30,
+              "paths": [
+                "recorder/src/main/social/feedback-insights.js",
+                "recorder/src/main/social/workspace.js",
+                "recorder/src/main/ipc/social-handlers.js",
+                "recorder/src/main/ipc/policy.js",
+                "recorder/src/renderer/control/social-workspace.js",
+                "recorder/src/renderer/control/index.html",
+                "recorder/test/feedback-insights.test.js"
+              ],
+              "notes": "Explicit local analysis action, connected-owner scope, bounded sample, lexical questions/requests/issues/thanks and recurring terms with source provenance and human-reviewed prompts. No AI suggestion or sentiment inference, no external calls. CI and visual QA pending."
+            }
+          ]
         },
         {
           "id": "T72",
@@ -1454,7 +1493,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 29,
+  "round": 30,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {

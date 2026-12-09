@@ -62,6 +62,23 @@
    await drafts();
   }catch(_){if(id===request){list.replaceChildren();status.textContent='Unable to load local inbox.';}}
  }
+ async function insights(){
+  const status=byId('studioInsightsStatus'),target=byId('studioInsightsList'),button=byId('studioAnalyzeFeedback');
+  button.disabled=true;status.textContent='Analyzing stored comments…';target.replaceChildren();
+  try{
+   const report=await api('social:insights');
+   status.textContent='Analyzed '+report.sampled+' of '+report.total+' stored comments'+(report.truncated?' (latest 500 only).':'.');
+   for(const group of report.groups){
+    const section=el('article',undefined,'studio-comment');section.append(el('h3',group.label+' · '+group.count),el('p',group.suggestion,'hint'));
+    for(const example of group.examples){section.append(el('p',example.excerpt),el('div',example.platform+' · post '+example.postId+' · comment '+example.commentId,'hint'));}
+    target.append(section);
+   }
+   const terms=el('article',undefined,'studio-comment');terms.append(el('h3','Recurring terms'));
+   terms.append(el('p',report.terms.length?report.terms.map(t=>t.term+' ('+t.count+')').join(' · '):'No recurring terms found.','hint'));target.append(terms);
+  }catch(_){status.textContent='Unable to analyze local feedback.';}
+  finally{button.disabled=false;}
+ }
+ byId('studioAnalyzeFeedback').addEventListener('click',insights);
  async function select(next){
   view=next;
   for(const [name,panel] of Object.entries(panels))panel.hidden=name!==view;

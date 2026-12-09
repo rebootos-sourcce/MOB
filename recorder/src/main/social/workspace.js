@@ -2,6 +2,7 @@
 const crypto=require('node:crypto');
 const {accountKey,replyIntent,capability}=require('../../shared/social-contract');
 const {createInbox}=require('./inbox');
+const {summarizeFeedback}=require('./feedback-insights');
 const SCOPE='owner_id=? AND platform=? AND account_id=?';
 // Owner ID is fixed by the main process, never read from renderer arguments.
 function createWorkspace(db,ownerId){
@@ -43,6 +44,12 @@ function createWorkspace(db,ownerId){
  function drafts(){
   return db.all('SELECT d.platform,d.account_id,d.draft_id,d.version,d.post_id,d.comment_id,d.body,d.updated_at FROM studio_reply_drafts d JOIN studio_accounts a USING(owner_id,platform,account_id) JOIN studio_comments c USING(owner_id,platform,account_id,post_id,comment_id) WHERE d.owner_id=? AND a.status=\'connected\' AND c.deleted=0 ORDER BY d.updated_at DESC LIMIT 100',[ownerId]);
  }
- return {accounts,list,mark,saveDraft,drafts};
+ function insights(){
+  const from=" FROM studio_comments c JOIN studio_accounts a USING(owner_id,platform,account_id) WHERE c.owner_id=? AND c.deleted=0 AND a.status='connected'";
+  const total=db.get('SELECT COUNT(*) AS n'+from,[ownerId]).n;
+  const rows=db.all('SELECT c.platform,c.account_id,c.post_id,c.comment_id,c.body,c.deleted'+from+' ORDER BY c.updated_at DESC,c.platform,c.account_id,c.post_id,c.comment_id LIMIT 500',[ownerId]);
+  return summarizeFeedback(rows,{total});
+ }
+ return {accounts,list,mark,saveDraft,drafts,insights};
 }
 module.exports={createWorkspace};
