@@ -3,10 +3,12 @@ import {readFileSync} from 'node:fs';
 import './contract.js';
 import {createReleaseService} from './service.mjs';
 import {createInterchange,readInterchange} from './interchange.mjs';
+import {createNarrationPlan} from './narration.mjs';
 const C=globalThis.ATUNED;
 const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
 const contract=readFileSync(new URL('./contract.js',import.meta.url),'utf8');
 const interchangeCode=readFileSync(new URL('./interchange.mjs',import.meta.url),'utf8');
+const narrationCode=readFileSync(new URL('./narration.mjs',import.meta.url),'utf8');
 const fixtures=JSON.parse(readFileSync(new URL('./benchmark.json',import.meta.url),'utf8'));
 const passed=[];
 function check(label,condition){assert.ok(condition,label);passed.push(label)}
@@ -318,5 +320,19 @@ check('result uses transform-free entry motion',designCSS.includes('.result:not(
 check('result motion has no transform in final keyframes',!designCSS.match(/@keyframes result-fade\{[^}]*transform/));
 check('panel transition is short and settles without a transform',designCSS.includes('animation:panel-reveal .18s')&&designCSS.includes('to{opacity:1;transform:none}'));
 check('reduced motion disables stage transitions',designCSS.includes('@media(prefers-reduced-motion:reduce){.result:not([hidden]),.panel:not([hidden]){animation:none}}'));
+
+
+// Optional Marin is plan-only: not generated audio and never automatically spoken.
+assert.throws(()=>createNarrationPlan(C,doc));check('narration requires explicit consent',true);
+const narrated=createNarrationPlan(C,doc,{consent:true,channel:1,from:41,to:50});
+check('Marin narration is mock only and never auto plays',narrated.voice==='Marin'&&narrated.status==='mock-only'&&narrated.autoplay===false&&narrated.requiresAuthenticatedProvider);
+check('narration limits one channel to ten lines',narrated.channel===1&&narrated.from===41&&narrated.to===50&&narrated.lines.length===10);
+check('release narration includes full prompt stem',narrated.lines[0].text.startsWith(C.STEM+' that I')&&narrated.lines[9].phase==='Core synthesis');
+const reframePlan=createNarrationPlan(C,doc,{consent:true,channel:2,from:1,to:3});
+check('reframe narration preserves original wording',reframePlan.lines.length===3&&reframePlan.lines[0].text===doc.sections[2].statements[0]);
+assert.throws(()=>createNarrationPlan(C,doc,{consent:true,channel:4}));check('narration rejects invalid channel',true);
+assert.throws(()=>createNarrationPlan(C,doc,{consent:true,from:1,to:20}));check('narration bounds per batch',true);
+assert.throws(()=>createNarrationPlan(C,doc,{consent:true,from:0,to:2}));check('narration rejects index zero',true);
+check('narration has no audio or transport implementation',!/\b(fetch|XMLHttpRequest|localStorage|speechSynthesis|AudioContext|Audio)\b/.test(narrationCode));
 
 console.log(JSON.stringify({passed:passed.length,tests:passed,provider:'mocked',semanticEvaluation:'not run'},null,2));
