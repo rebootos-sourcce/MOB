@@ -20,9 +20,9 @@ Scope: standalone tool in this directory. Branch: release/simple-generator-demo-
 | M03 | UI/UX | Partial: complete story/confirm/practice/export flow, paired editing, undo, manual progress, save and resume implemented; browser and failure-state verification remains, run actual browser regressions. |
 | M04 | Story sniffer | Partial: evidence-grounded discovery and receipt gate implemented; evaluate 50 synthetic cases for actual interpretation quality. |
 | M05 | Emotional escalation | Partial: six explicit phase addresses including root synthesis and repair, contextual generation rules, and human-review rubric implemented; evaluate actual outputs. |
-| M06 | Release engine | Partial: validate 100 release statements, review near-duplicates, manual targeted pair repair implemented; AI-assisted selective repair remains. |
+| M06 | Release engine | Partial: validate 100 release statements, review near-duplicates, manual targeted pair repair implemented; AI-assisted selective repair implemented with receipt gate and explicit manual acceptance; semantic and browser validation remain. |
 | M07 | Reframes | Partial: 100 corresponding reframes, immutable pair repair implemented and wired into UI; verify semantic correspondence and agency. |
-| M08 | Integrity and QA | Partial: 73 mocked regression checks pass; human-review rubric and blind review procedure documented, distinguish structural from semantic checks, retain appropriate support handling. |
+| M08 | Integrity and QA | Partial: 82 mocked regression checks pass; human-review rubric and blind review procedure documented, distinguish structural from semantic checks, retain appropriate support handling. |
 | M09 | Narration | Open: optional Marin only through authenticated server, no robotic fallback; mock first; live generation requires separate authorized key and test. |
 | M10 | Portability | Partial: preserve HTML/JSON/copy/print, 200 ordered statements and tula.release-pattern schema; re-test latest version. |
 | M11 | Demo integration | Open: run current browser regressions, review screenshots, document reproducible demo startup and handoff. |
@@ -34,7 +34,11 @@ Scope: standalone tool in this directory. Branch: release/simple-generator-demo-
 ## Recursive execution
 At each run: inspect current branch and this ledger, pick the highest priority feasible unfinished item, read actual code, implement it with narrow scoped changes, run applicable deterministic regression tests and real browser tests when tools permit, commit tested code to this branch, refetch to verify, update ledger with commit hashes, actual tests, remaining issues and next item. Use milestones and explicit acceptance gates, not invented percentages. A test that cannot run is unverified, not passed. Keep the product experience simple. Work through art direction, UX, intelligence, validation, persistence, interoperability, and production readiness. Use mock provider responses and synthetic data until separate live authorization. No background promises; scheduled runs are the recurring mechanism. If all autonomous work is complete but a human or live credential gate remains, report the exact gate and pause rather than repeatedly changing code or claiming completion. When all applicable gates are genuinely met, stop the recurring task and hand over a draft PR for owner review.
 
+## Round 05 evidence
+- 82 mocked regression checks passed (JavaScript execution with DOM stubs, not Node CLI or Chromium). Receipt-bound selective repair returns only an addressed pair, sends neighboring context rather than the full practice to the provider, and requires manual acceptance. Existing exports unchanged. No live calls.
+- Commits: {"service.mjs":"ed3ba48c3883719c20b658076e5862258cd84683","server.mjs":"a49e69e0c6cd7cf65743245e7d9689170c46bf06","index.html":"cfa5e11f5817c0e42eaa36f4e40469fb1493c60f","test.mjs":"b7a20369cbea155bcb94e9a4fc9b279c0167c695"}
+
 ## Next
-1. Add targeted AI-assisted pair repair with explicit user review, receipt binding and mock tests. Retain manual editing and undo. Confirm exports preserve the original four sections.
+1. Verify selective repair in a real browser, including stale response, cancellation and manual acceptance. Imported practices require fresh connected discovery for AI repair.
 2. Test browser UX at desktop and mobile sizes, keyboard and touch behavior, review art direction, reduce friction; verify library save, resume, deletion and import using a real browser.
 3. Add optional secure narration and mock interoperability, document production threat model and acceptance.
