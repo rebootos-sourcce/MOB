@@ -4336,12 +4336,13 @@ function srcJournalReplyAllowed(line,plan){
  // clauses only; do not treat an ordinary statement about the body as one.
  var marked=/\?/.test(line);
  var directBody=/(?:^|[.!?]\s+)(?:where (?:do|can) you feel|where are you feeling|where (?:in|on) (?:your|the) body|where (?:is|does) (?:it|that) (?:sit|feel|show up)|what (?:part|area) of your body)\b/i.test(line.trim());
+ var spokenBody=/(?:^|[.!?]\s+)(?:how (?:does your body feel|is your body feeling)|what (?:do|can) you (?:feel|notice|sense) (?:in|on) your body|where (?:do|can) you (?:notice|sense) (?:it|that|this) (?:in|on) your body|(?:can|could|would) you tell me where you (?:feel|notice|sense) (?:it|that|this)|what do you notice first)\b/i.test(line.trim());
  var directNext=/(?:^|[.!?]\s+)(?:what happened next|and then what happened|what happened after that)\s*(?:[.!?]|$)/i.test(line.trim());
  var directOpen=/(?:^|[.!?]\s+)what happened\s*(?:[.!?]|$)/i.test(line.trim());
- if(!marked&&!directBody&&!directNext&&!directOpen)return true;
+ if(!marked&&!directBody&&!spokenBody&&!directNext&&!directOpen)return true;
  if(!plan.questionAllowed)return false;
  if((plan.goal==='story'||plan.bodyDeclined)&&!plan.bodyQuestionAllowed&&
-   (directBody||qcFamilyOf(line)==='body'||/\b(?:where (?:do|can) you feel|where are you feeling|where (?:in|on) (?:your|the) body|where (?:is|does) (?:it|that) (?:sit|feel|show up)|what (?:part|area) of your body)\b[^?]*\?/i.test(line)))return false;
+   (directBody||spokenBody||qcFamilyOf(line)==='body'||/\b(?:where (?:do|can) you feel|where are you feeling|where (?:in|on) (?:your|the) body|where (?:is|does) (?:it|that) (?:sit|feel|show up)|what (?:part|area) of your body)\b[^?]*\?/i.test(line)))return false;
  if(plan.goal==='story'&&!plan.eventKnown&&(directNext||/\b(?:what happened next|and then what happened|what happened after that)\s*\?/i.test(line)))return false;
  return true;
 }

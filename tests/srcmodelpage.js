@@ -1046,6 +1046,27 @@ const said = p => p.evaluate(() => window.__st.slice());
   }
 
 
+  console.log('\n=== R043 direct spoken body questions respect the executive boundary ===');
+  {
+    const p=await open(browser,{on:false});
+    const result=await p.evaluate(()=>{
+      const plan=(text,extra={})=>{const f={text,move:'listen',...extra};return srcRecoveryPlan(f,srcRecoveryAct(f));};
+      const initial=plan('I want to discuss the disagreement.');
+      const refused=plan('Please stop asking about my body.',{dialogue:initial});
+      const event=plan('My colleague called.',{dialogue:refused,eventKnown:true});
+      const quiet=plan('I need quiet.',{dialogue:event,quiet:true});
+      const reset=plan('New topic.',{dialogue:event,dialogueBoundary:true});
+      const guided=plan('Continue.',{guided:true,move:'ask'});
+      const states={refused,event,quiet,reset,guided};
+      const cases=[["refused","How does your body feel right now",false],["refused","How is your body feeling",false],["refused","Can you tell me where you feel it",false],["refused","Could you tell me where you notice that",false],["refused","What do you feel in your body",false],["refused","What can you sense in your body",false],["refused","Where do you notice it in your body",false],["refused","I hear you. How does your body feel",false],["refused","What do you notice first",false],["refused","How does your body feel right now?",false],["refused","Can you tell me where you feel it?",false],["refused","What happened after that",false],["refused","I understand that you don't want to discuss your body.",true],["refused","How did you respond",true],["refused","What do you want to discuss",true],["refused","Can you tell me more about that",true],["refused","You said you noticed it in your body.",true],["refused","I can hear that you want to discuss the disagreement.",true],["quiet","How does your body feel",false],["quiet","I am listening.",true],["guided","How does your body feel",true],["guided","Can you tell me where you feel it",true],["reset","What do you feel in your body",true],["event","What happened next",true]];
+      return cases.map(([k,line,want])=>({k,line,want,actual:srcJournalReplyAllowed(line,states[k])}));
+    });
+    ok(result.slice(0,12).every(x=>x.actual===x.want),'direct spoken body and premature event questions held: '+JSON.stringify(result.slice(0,12).filter(x=>x.actual!==x.want)));
+    ok(result.slice(12).every(x=>x.actual===x.want)&&p.errs.length===0,'ordinary conversation, explicit guidance, topic reset and quiet controls preserved: '+JSON.stringify(result.slice(12).filter(x=>x.actual!==x.want)));
+    await p.cx.close();
+  }
+
+
   console.log('\n=== R027 Journal repair with actual validator and committed turns ===');
   {
     const st={on:false};
