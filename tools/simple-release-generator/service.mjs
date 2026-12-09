@@ -5,7 +5,8 @@ export function createReleaseService(C,provider,{makeId=()=>globalThis.crypto.ra
  const reviews=new Map();
  function prune(){for(const [id,v] of reviews)if(v.expires<=now())reviews.delete(id);while(reviews.size>=maxReviews)reviews.delete(reviews.keys().next().value)}
  const error=(status,message)=>({status,body:{error:message}});
- return async function handle(path,data){
+ return async function handle(path,data,{signal}={}){
+  if(signal?.aborted)return error(499,'Request canceled.');
   if(!['/api/analyze','/api/generate','/api/repair'].includes(path))return error(404,'Not found.');
   if(!data||typeof data.story!=='string'||data.story.trim().length<4||data.story.length>6000)return error(400,'Enter a story of 4 to 6000 characters.');
   let analysis;
@@ -23,11 +24,13 @@ export function createReleaseService(C,provider,{makeId=()=>globalThis.crypto.ra
    try{pair=C.pairAt(data.practice,data.side,data.index)}catch{return error(422,'Invalid practice or pair address.')}
    if(data.requestRepair!==true)return error(422,'Request a suggestion explicitly.');
   }
+  if(signal?.aborted)return error(499,'Request canceled.');
   if(busy)return error(429,'One generation at a time.');
   busy=true;
   try{
    if(path==='/api/analyze'){
-    const a=await provider(C.analysisPrompt,{story:data.story},C.schema,'impression');
+    const a=await provider(C.analysisPrompt,{story:data.story},C.schema,'impression',{signal});
+    if(signal?.aborted)return error(499,'Request canceled.');
     const checked=C.review(a,data.story);prune();
     const reviewId=makeId();reviews.set(reviewId,{story:data.story,analysis:checked,expires:now()+ttlMs});
     return {status:200,body:{...checked,reviewId}};
@@ -35,13 +38,15 @@ export function createReleaseService(C,provider,{makeId=()=>globalThis.crypto.ra
    const approved=Object.fromEntries([...C.fields,'evidence','status'].map(k=>[k,analysis[k]]));
    if(path==='/api/repair'){
     const schema={type:'object',additionalProperties:false,required:['release','reframe'],properties:{release:{type:'string'},reframe:{type:'string'}}};
-    const suggestion=await provider(C.generationPrompt+' For this repair return ONLY one release and one corresponding reframe at the supplied address. Keep the phase and channel; avoid repeating neighboring meanings. The user must review the suggestion.',{story:data.story,analysis:approved,pair,neighbors:[pair.index-1,pair.index+1].filter(i=>i>=0&&i<50).map(i=>C.pairAt(data.practice,pair.side,i))},schema,'repair');
+    const suggestion=await provider(C.generationPrompt+' For this repair return ONLY one release and one corresponding reframe at the supplied address. Keep the phase and channel; avoid repeating neighboring meanings. The user must review the suggestion.',{story:data.story,analysis:approved,pair,neighbors:[pair.index-1,pair.index+1].filter(i=>i>=0&&i<50).map(i=>C.pairAt(data.practice,pair.side,i))},schema,'repair',{signal});
+    if(signal?.aborted)return error(499,'Request canceled.');
     C.replacePair(data.practice,pair.side,pair.index,suggestion.release,suggestion.reframe);
     return {status:200,body:{release:suggestion.release,reframe:suggestion.reframe,side:pair.side,index:pair.index}};
    }
-   const p=await provider(C.generationPrompt,{story:data.story,analysis:approved},C.practiceSchema,'practice');
+   const p=await provider(C.generationPrompt,{story:data.story,analysis:approved},C.practiceSchema,'practice',{signal});
+   if(signal?.aborted)return error(499,'Request canceled.');
    return {status:200,body:C.validate(p)};
-  }catch{return error(422,'The result could not be verified. Review the input or try again.')}
+  }catch{return signal?.aborted?error(499,'Request canceled.'):error(422,'The result could not be verified. Review the input or try again.')}
   finally{busy=false}
  };
 }
