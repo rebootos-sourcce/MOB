@@ -4314,11 +4314,18 @@ function srcJournalActive(plan,turn){
   (!turn.act||['ask','clarify','complain','reject','correct'].indexOf(turn.act)>=0));
 }
 function srcJournalReplyAllowed(line,plan){
- if(!plan||!line||!(/\?/.test(line)))return true;
+ if(!plan||!line)return true;
+ // A speech reply may omit the question mark. Recognize direct inquiry
+ // clauses only; do not treat an ordinary statement about the body as one.
+ var marked=/\?/.test(line);
+ var directBody=/(?:^|[.!?]\s+)(?:where (?:do|can) you feel|where are you feeling|where (?:in|on) (?:your|the) body|where (?:is|does) (?:it|that) (?:sit|feel|show up)|what (?:part|area) of your body)\b/i.test(line.trim());
+ var directNext=/(?:^|[.!?]\s+)(?:what happened next|and then what happened|what happened after that)\s*(?:[.!?]|$)/i.test(line.trim());
+ var directOpen=/(?:^|[.!?]\s+)what happened\s*(?:[.!?]|$)/i.test(line.trim());
+ if(!marked&&!directBody&&!directNext&&!directOpen)return true;
  if(!plan.questionAllowed)return false;
  if((plan.goal==='story'||plan.bodyDeclined)&&!plan.bodyQuestionAllowed&&
-   (qcFamilyOf(line)==='body'||/\b(?:where (?:do|can) you feel|where (?:in|on) (?:your|the) body|where (?:is|does) (?:it|that) (?:sit|feel|show up)|what (?:part|area) of your body)\b[^?]*\?/i.test(line)))return false;
- if(plan.goal==='story'&&!plan.eventKnown&&/\b(?:what happened next|and then what happened|what happened after that)\s*\?/i.test(line))return false;
+   (directBody||qcFamilyOf(line)==='body'||/\b(?:where (?:do|can) you feel|where are you feeling|where (?:in|on) (?:your|the) body|where (?:is|does) (?:it|that) (?:sit|feel|show up)|what (?:part|area) of your body)\b[^?]*\?/i.test(line)))return false;
+ if(plan.goal==='story'&&!plan.eventKnown&&(directNext||/\b(?:what happened next|and then what happened|what happened after that)\s*\?/i.test(line)))return false;
  return true;
 }
 function srcJournalFallback(plan,turn,said){
