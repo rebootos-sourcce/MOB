@@ -191,4 +191,24 @@ repairMode='invalid';check('invalid provider suggestion rejected',(await repairS
 check('repair rejects changed story',(await repairService('/api/repair',{...req,story:story+' changed'})).status===409);
 check('suggestion requires manual acceptance',html.includes('Suggestion only. Review both statements and select Save pair to accept.'));
 
+
+// Round 07 design-direction regressions (DOM doubles and CSS contract).
+const designCSS=html.slice(html.indexOf('<style id="release-design-refinements">'),html.indexOf('</style>',html.indexOf('<style id="release-design-refinements">')));
+check('chapter keyboard focus visible',designCSS.includes('.chapter-link:focus-visible{')&&designCSS.includes('outline:2px solid var(--signal)'));
+check('interactive navigation 44px targets',designCSS.includes('.chapter-link,.tool-actions .text-button{min-height:44px}'));
+check('mobile toolbar non-sticky',designCSS.includes('@media(max-width:560px){.reading-tools{position:static}'));
+check('mobile toolbar evenly spaced',designCSS.includes('@media(max-width:850px){.tool-actions{justify-content:center;gap:8px}'));
+check('signal waveform one-shot motion',designCSS.includes('animation:harmonic-draw .85s')&&designCSS.includes('forwards')&&!designCSS.includes('infinite'));
+check('signal waveform reduced-motion fallback',designCSS.includes('@media(prefers-reduced-motion:reduce)')&&designCSS.includes('.harmonic path{animation:none;stroke-dasharray:none;stroke-dashoffset:0}'));
+const themeNodes=new Map();
+function themeEl(id){if(!themeNodes.has(id))themeNodes.set(id,{attributes:{},handlers:{},setAttribute(k,v){this.attributes[k]=v},addEventListener(k,f){this.handlers[k]=f}});return themeNodes.get(id)}
+const themeDoc={documentElement:{dataset:{}}};
+const themeHandlerCode=html.slice(html.indexOf('function syncThemeToggle()'),html.indexOf('function updateReadingState()'));
+new Function('$','document',themeHandlerCode)(themeEl,themeDoc);
+check('theme accessibility defaults to dark',themeEl('theme').attributes['aria-label']==='Light theme'&&themeEl('theme').attributes['aria-pressed']==='false');
+themeEl('theme').handlers.click();
+check('theme accessibility reflects light selection',themeDoc.documentElement.dataset.theme==='light'&&themeEl('theme').attributes['aria-pressed']==='true');
+themeEl('theme').handlers.click();
+check('theme accessibility reflects dark reselection',themeDoc.documentElement.dataset.theme==='dark'&&themeEl('theme').attributes['aria-pressed']==='false');
+
 console.log(JSON.stringify({passed:passed.length,tests:passed,provider:'mocked',semanticEvaluation:'not run'},null,2));
