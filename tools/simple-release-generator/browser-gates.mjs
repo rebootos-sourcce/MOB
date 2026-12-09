@@ -104,6 +104,15 @@ try{
     });
     check('sample confirmation and mock import show 200 statements',outcome.visible&&outcome.count===200);
     check('render moves focus to new stage heading',await evalPage(function(){return document.activeElement?.tagName==='H2'}));
+    const accessibility=await send('Accessibility.getFullAXTree');
+    const nodes=accessibility.nodes||[];
+    const chapterNames=nodes.filter(n=>n.role?.value==='link').map(n=>String(n.name?.value||'').toLowerCase());
+    check('four distinct chapters have accessible link names',
+      ['release left','release right','reframe left','reframe right'].every(t=>chapterNames.some(n=>n.includes(t)&&n.includes('of 50 marked practiced'))));
+    const progressNames=nodes.filter(n=>n.role?.value==='spinbutton').map(n=>String(n.name?.value||'').toLowerCase());
+    check('four manual practice count fields have accessible names',
+      ['release · left','release · right','reframe · left','reframe · right'].every(t=>progressNames.some(n=>n.includes(t)&&n.includes('statements practiced'))));
+
     const marin=await evalPage(function(){
       const pick=id=>document.getElementById(id);
       const initiallyLocked=pick('marin-prepare').disabled&&pick('marin-copy').disabled&&pick('marin-lines').hidden;
