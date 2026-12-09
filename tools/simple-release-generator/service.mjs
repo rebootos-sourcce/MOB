@@ -9,12 +9,13 @@ export function createReleaseService(C,provider,{makeId=()=>globalThis.crypto.ra
   if(signal?.aborted)return error(499,'Request canceled.');
   if(!['/api/analyze','/api/generate','/api/repair'].includes(path))return error(404,'Not found.');
   if(!data||typeof data.story!=='string'||data.story.trim().length<4||data.story.length>6000)return error(400,'Enter a story of 4 to 6000 characters.');
-  let analysis;
+  let analysis,receipt;
   if(path!=='/api/analyze'){
    try{analysis=C.review(data.analysis,data.story)}catch{return error(422,'Review the impression before continuing.')}
    if(data.confirmed!==true||analysis.status!=='review')return error(422,'Confirm a suitable impression before generating.');
-   const receipt=reviews.get(analysis.reviewId);
+   receipt=reviews.get(analysis.reviewId);
    if(!receipt||receipt.expires<=now()||receipt.story!==data.story||receipt.analysis.status!=='review')return error(409,'Discover this story again before generating.');
+   if(path==='/api/generate'&&receipt.generated===true)return error(409,'This review already generated a practice. Discover this story again to create another.');
    // Only the three displayed review fields may be edited. Retain the original evidence and safety classification.
    for(const k of C.fields)if(!['title','coreStory','centralBelief'].includes(k)&&analysis[k]!==receipt.analysis[k])return error(422,'The review details changed. Discover again.');
    if(JSON.stringify(analysis.evidence)!==JSON.stringify(receipt.analysis.evidence))return error(422,'The original evidence changed. Discover again.');
@@ -32,7 +33,7 @@ export function createReleaseService(C,provider,{makeId=()=>globalThis.crypto.ra
     const a=await provider(C.analysisPrompt,{story:data.story},C.schema,'impression',{signal});
     if(signal?.aborted)return error(499,'Request canceled.');
     const checked=C.review(a,data.story);prune();
-    const reviewId=makeId();reviews.set(reviewId,{story:data.story,analysis:checked,expires:now()+ttlMs});
+    const reviewId=makeId();reviews.set(reviewId,{story:data.story,analysis:checked,expires:now()+ttlMs,generated:false});
     return {status:200,body:{...checked,reviewId}};
    }
    const approved=Object.fromEntries([...C.fields,'evidence','status'].map(k=>[k,analysis[k]]));
@@ -45,7 +46,10 @@ export function createReleaseService(C,provider,{makeId=()=>globalThis.crypto.ra
    }
    const p=await provider(C.generationPrompt,{story:data.story,analysis:approved},C.practiceSchema,'practice',{signal});
    if(signal?.aborted)return error(499,'Request canceled.');
-   return {status:200,body:C.validate(p)};
+   const verified=C.validate(p);
+   if(signal?.aborted)return error(499,'Request canceled.');
+   receipt.generated=true;
+   return {status:200,body:verified};
   }catch{return signal?.aborted?error(499,'Request canceled.'):error(422,'The result could not be verified. Review the input or try again.')}
   finally{busy=false}
  };
