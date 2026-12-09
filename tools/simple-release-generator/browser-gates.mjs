@@ -58,6 +58,7 @@ try{
   check('mock-only local page loaded',loaded);
   if(!smoke){
     check('canonical browser contract loaded',await evalPage(function(){return !!window.ATUNED&&ATUNED.LABELS.length===4}));
+    check('standalone mode hides provider-sharing consent',await evalPage(function(){return document.getElementById('provider-consent-row').hidden===true}));
     const urgentImport=await evalPage(function(){
       const story='I am going to hurt myself tonight and have no plan to stay safe.';
       document.getElementById('story').value=story;
@@ -107,15 +108,19 @@ try{
       });
       live=true;
       const storyBox=document.getElementById('story');
+      const consent=document.getElementById('provider-consent');
       storyBox.value='Synthetic browser request before changing the story.';
+      document.getElementById('form').dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));
+      const deniedBeforeOptIn=!signalState.started;
+      consent.checked=true;
       document.getElementById('form').dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));
       storyBox.value='Synthetic browser request after editing the story.';
       storyBox.dispatchEvent(new Event('input',{bubbles:true}));
-      const result={started:signalState.started,aborted:signalState.signal?.aborted===true};
+      const result={deniedBeforeOptIn,started:signalState.started,aborted:signalState.signal?.aborted===true,revokedOnStoryChange:!consent.checked};
       live=false;window.fetch=previousFetch;
       return result;
     });
-    check('real DOM story input aborts pending synthetic Discover',abortWiring.started&&abortWiring.aborted);
+    check('real DOM requires consent and aborts pending synthetic Discover',abortWiring.deniedBeforeOptIn&&abortWiring.started&&abortWiring.aborted&&abortWiring.revokedOnStoryChange);
     const outcome=await evalPage(function(){
       document.getElementById('example').click();
       const consent=document.getElementById('confirm');consent.checked=true;consent.dispatchEvent(new Event('change',{bubbles:true}));
