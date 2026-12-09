@@ -272,4 +272,26 @@ check('second channel reading update',chapterNodes[1].attrs['aria-current']==='l
 check('previous reading marker removed',!chapterNodes[0].attrs['aria-current']&&!previous.classList.contains('is-current'));
 check('scroll never advances manually practiced counts',progressHarness.progress()[0]===12&&progressHarness.progress()[1]===0&&uiWrites===1);
 
+
+// Portability: the complete 200-statement artifact must reopen from exported standalone HTML.
+const exportSource=html.slice(html.indexOf('function exportHTML()'),html.indexOf('function download('));
+const escLocal=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const portable=C.portableArtifact(doc);
+const exportPractice=new Function('artifact','esc','C',exportSource+'\nreturn exportHTML;')(portable,escLocal,C);
+const standalone=exportPractice();
+const payloadMatch=standalone.match(/<script type="application\/json" id="tula-release-data">([\s\S]*?)<\/script>/);
+check('portable HTML carries validated embedded JSON',!!payloadMatch);
+const reopened=C.portableArtifact(JSON.parse(payloadMatch[1]));
+check('exported JSON roundtrip preserves 200 statements',reopened.sections.flatMap(s=>s.statements).length===200&&JSON.stringify(reopened.sections)===JSON.stringify(portable.sections));
+check('portable HTML has four readable practice sections',(standalone.match(/<section>/g)||[]).length===4&&(standalone.match(/<li>/g)||[]).length===200);
+check('HTML and JSON preserve exact contract labels',reopened.sections.every((s,i)=>s.label===C.LABELS[i])&&standalone.includes('name="tula-artifact" content="release-pattern"'));
+const hostile={...portable,title:'</script><script>alert(1)</script>',analysis:{...portable.analysis,title:'</script><script>alert(1)</script>'},coreStory:'<img src=x onerror=alert(1)>',};
+hostile.analysis.coreStory=hostile.coreStory;
+const hostileDoc=C.portableArtifact(hostile);
+const hostileHtml=new Function('artifact','esc','C',exportSource+'\nreturn exportHTML;')(hostileDoc,escLocal,C)();
+check('HTML export escapes markup-like text',!hostileHtml.includes('<script>alert(1)</script>')&&!hostileHtml.includes('<img src=x onerror=alert(1)>')&&hostileHtml.includes('&lt;script&gt;'));
+const guarded=hostileHtml.match(/<script type="application\/json" id="tula-release-data">([\s\S]*?)<\/script>/);
+check('embedded JSON cannot close its inert script block',!!guarded&&!guarded[1].includes('</script>')&&C.portableArtifact(JSON.parse(guarded[1])).title===hostileDoc.title);
+check('portable HTML includes no external resource requests',!/<(?:script|link|img)[^>]+(?:src|href)="https?:/i.test(standalone));
+
 console.log(JSON.stringify({passed:passed.length,tests:passed,provider:'mocked',semanticEvaluation:'not run'},null,2));
