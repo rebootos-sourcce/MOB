@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import './contract.js';
 import {createReleaseService} from './service.mjs';
+import {createInterchange,readInterchange} from './interchange.mjs';
 const C=globalThis.ATUNED;
 const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
 const contract=readFileSync(new URL('./contract.js',import.meta.url),'utf8');
@@ -293,5 +294,21 @@ check('HTML export escapes markup-like text',!hostileHtml.includes('<script>aler
 const guarded=hostileHtml.match(/<script type="application\/json" id="tula-release-data">([\s\S]*?)<\/script>/);
 check('embedded JSON cannot close its inert script block',!!guarded&&!guarded[1].includes('</script>')&&C.portableArtifact(JSON.parse(guarded[1])).title===hostileDoc.title);
 check('portable HTML includes no external resource requests',!/<(?:script|link|img)[^>]+(?:src|href)="https?:/i.test(standalone));
+
+
+// Consent-gated interchange: deliberately local, no automatic transmission.
+assert.throws(()=>createInterchange(C,doc,[2,1,0,0]));
+check('interchange consent required',true);
+const envelope=createInterchange(C,doc,[2,1,0,0],{consent:true});
+check('interchange version and manual-only scope',envelope.schema==='atuned.release-pattern.exchange'&&envelope.version===1&&envelope.transfer==='manual-only');
+check('interchange excludes review receipt',!JSON.stringify(envelope).includes('private-receipt'));
+const importEnvelope=readInterchange(C,JSON.stringify(envelope));
+check('interchange validates all 200 statements',importEnvelope.artifact.sections.flatMap(s=>s.statements).length===200&&JSON.stringify(importEnvelope.artifact.sections)===JSON.stringify(portable.sections));
+check('interchange retains manually marked progress',importEnvelope.progress.join(',')==='2,1,0,0');
+assert.throws(()=>readInterchange(C,{...envelope,version:2}));check('unsupported exchange version rejected',true);
+assert.throws(()=>readInterchange(C,{...envelope,progress:{manuallyMarked:[51,0,0,0]}}));check('invalid interchange progress rejected',true);
+assert.throws(()=>readInterchange(C,'not-json'));check('bad interchange JSON rejected',true);
+assert.throws(()=>readInterchange(C,'x'.repeat(500001)));check('oversize interchange JSON refused',true);
+check('interchange has no transport/storage side effects',!/\b(fetch|XMLHttpRequest|localStorage|sendBeacon|WebSocket)\b/.test(interchangeCode));
 
 console.log(JSON.stringify({passed:passed.length,tests:passed,provider:'mocked',semanticEvaluation:'not run'},null,2));
