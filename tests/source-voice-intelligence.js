@@ -123,6 +123,36 @@ assert.ok(E.srcVoiceCanon('all','').inventory.some(x=>x.kind==='psychology'&&x.c
 
 
 
+/* Public catalog lookups are affirmative requests, never inferred from
+ * declined prompts or mere mentions, even with the isolated pilot enabled. */
+{
+ const opts={knowledgeGraphPilot:true,allowProfile:false};
+ const yes=[
+  'How are domain:01 and blueprint:personal-model related?',
+  'What connects domain:01 and blueprint:personal-model?',
+  'Explain the relationship between domain:01 and blueprint:personal-model',
+  'Can you show how domain:01 and blueprint:personal-model are linked?',
+  'How is the knowledge domain related to the personal blueprint?'
+ ];
+ const no=[
+  'Do not link domain:01 and blueprint:personal-model.',
+  'I am not asking how domain:01 and blueprint:personal-model are related.',
+  "Please don't connect domain:01 and blueprint:personal-model.",
+  'Stop relating domain:01 and blueprint:personal-model.',
+  "How are domain:01 and blueprint:personal-model related? Actually, don't answer.",
+  'domain:01 and blueprint:personal-model are related; just recording a note.',
+  'The knowledge domain related to personal blueprint is a note.'
+ ];
+ yes.forEach(function(t){
+  assert.equal((E.srcVoiceIntelligence(t,null,opts).intelligence.knowledgeEvidence||[]).length,1,
+   'affirmative catalog request should resolve '+t);
+ });
+ no.forEach(function(t){
+  assert.deepEqual(E.srcVoiceIntelligence(t,null,opts).intelligence.knowledgeEvidence||[],[],
+   'declined or non-requesting text must not traverse catalog: '+t);
+ });
+}
+
 /* the 96-pattern content library, PORTED 2026-11-01: 32 ancestral, 32
  * generational, 32 parental, each with its own alternative explanations
  * and research anchors, never a diagnosis or a measured CQ. The library is a
