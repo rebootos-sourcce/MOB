@@ -25,8 +25,8 @@ Run browser tests: `python test_demo.py` (Python Playwright and Chromium require
 From a real checkout of the authorized branch with Node 22+, run:
 
 ```sh
-node tools/simple-release-generator/qa-native-runner.mjs --json /tmp/atuned-alpha-qa.json
-node tools/simple-release-generator/qa-native-runner.mjs --browser-offline --json /tmp/atuned-alpha-browser-offline.json
+node tools/simple-release-generator/qa-native-runner.mjs --json /tmp/atuned-alpha-qa.json --expect-head <CURRENT_PR_HEAD_SHA>
+node tools/simple-release-generator/qa-native-runner.mjs --browser-offline --json /tmp/atuned-alpha-browser-offline.json --expect-head <CURRENT_PR_HEAD_SHA>
 ```
 
 The first command runs the fixed manifest of **synthetic-only** native Node suites and emits individual process exit codes, runtimes, test output and source SHA-256 fingerprints. The second additionally exercises the **actual checked-out HTML** in Chromium via offline CDP and a mocked in-memory library. To exercise a real browser origin and real `localStorage`, use `--browser-real` in a local environment where loopback navigation is permitted. A browser flag never calls a live provider; test subprocesses receive `ATUNED_ENABLE_LIVE_PROVIDER=false` and no API key. Screenshots require `GATE_SCREENSHOTS=/private/local/dir` and are never auto-committed.
@@ -43,3 +43,9 @@ Offline synthetic checks: `node tools/simple-release-generator/request-budget.te
 
 ## Connected-AI consent control (Round 31)
 In separately authorized connected-provider mode the story form shows an **unchecked** sharing-consent control. The person must expressly opt in before Discover sends the story, before Generate sends the confirmed analysis, and before an AI-assisted pair suggestion sends practice context. Editing the story or selecting the synthetic sample revokes that permission. With the provider disabled, the consent control stays hidden and the manual JSON import flow is unaffected. The visible text describes all fields that may be transmitted; it does **not** authorize backend recording, clinical processing or deployment. No connected AI call is enabled by this UI change alone. Synthetic tests: `node tools/simple-release-generator/provider-consent-ui.test.mjs`.
+
+## Milestone readiness and rounds remaining
+
+Run `node tools/simple-release-generator/milestone-progress.mjs` for seven A1–A7 percentages, each computed from an explicit checklist in `MVP_PROGRESS.json`. The percentages are **checklist preparation readiness**, not completion/acceptance, and 0/7 gates are closed until all required independent evidence is verified. Mark `done:true` only for genuine source/evidence and do not convert mocked tests into current Chromium/native approval. Run `milestone-progress.test.mjs` with the native manifest. The round count in the scorecard is an **8–15 engineering-cycle conditional forecast**, not a guaranteed completion time; external human review, authorization and actual source execution can require additional rounds. Future rounds should record source commits and new proof when promoting readiness.
+
+The QA runner now supports `--expect-head <40-char-SHA>`, and a mismatch fails the test run. Without this flag the runner will say `nativeAcceptanceEvidence:not-established` even if synthetic suites are green. Use the current reviewed PR head, not a stale SHA. Unverified GitHub Actions or branch checkout cannot close A1. Never enable real providers to prove a mock gate.
