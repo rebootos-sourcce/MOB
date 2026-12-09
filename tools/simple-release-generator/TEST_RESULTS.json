@@ -6,7 +6,7 @@
     "scope": "Demo 01 only"
   },
   "currentMockedRegression": {
-    "passed": 200,
+    "passed": 205,
     "tests": [
       "contract synchronization",
       "inline script parse",
@@ -207,12 +207,17 @@
       "new discover owns loading control",
       "old request finally cannot unlock newer request",
       "new request finishes with correct state",
-      "real provider failure offers manual handoff"
+      "real provider failure offers manual handoff",
+      "update without revision is refused without write",
+      "delete without revision is refused without write",
+      "ASCII JSON at 500000 bytes accepted",
+      "multibyte UTF-8 JSON exceeding 500 KB is rejected",
+      "emoji UTF-8 JSON exceeding 500 KB is rejected"
     ],
     "provider": "mocked",
     "semanticEvaluation": "not run",
     "ui": "DOM/scroll/storage doubles; a real browser was not used. User-entered progress and scroll tracking kept separate.",
-    "execution": "200/200 existing mocked assertions rerun on current fetched branch in isolated JS compatibility runner; plus 25/25 focused round-26 checks separately, total 225; not native Node/Chromium or human semantic acceptance."
+    "execution": "205/205 mocked JS checks in an isolated compatibility runner from the latest GitHub-fetched test and source, with adapted imports, mock DOM/storage/provider and TextEncoder byte-count shim; native Node, actual Chromium and human semantic quality unrun."
   },
   "currentBrowser": "unverified",
   "liveProvider": "unverified",
@@ -681,5 +686,57 @@
     ],
     "next": "A1 native Node on permitted branch checkout and A2 actual Chromium; select 2 genuine unblocked engineering changes next cycle, maintain strict draft PR and source hashes.",
     "ledgerCommit": "b48bd9b9aa4b4e19f23d31785b744e681d6c9bd1"
+  },
+  "doubleTaskRound27": {
+    "date": "2026-12-09",
+    "milestones": [
+      "M12",
+      "M10"
+    ],
+    "status": "two integrity guards committed and tested; both milestones still partial",
+    "taskA": {
+      "feature": "saved practice updates/deletions require expected revision; no unconditional overwrite/delete via missing token",
+      "commits": [
+        "c70f97277b8d16c40a56c77725c8143e8ca6bdc3",
+        "e842593d4aecc0772c0eaec1f4b734c7f666f801",
+        "722b471593ba54c16be792b3b265c45232eae422"
+      ],
+      "newAssertions": 2
+    },
+    "taskB": {
+      "feature": "JSON paste 500 KB limit checks UTF-8 bytes plus character count",
+      "commits": [
+        "34bbc1d899d0ff8003ee21e8c56370b30b01d3a2",
+        "3d70bd5aa61abf2bd3f8e24fe4cc82426fa9a794",
+        "2703829610fcff8a6e50b6848f21653963cdb093"
+      ],
+      "newAssertions": 3
+    },
+    "regression": {
+      "passed": 205,
+      "failed": 0,
+      "prior": 200,
+      "execution": "Fetched current-source tests and code evaluated in isolated JavaScript compatibility runner; mocked DOM/storage/provider, adapted imports and TextEncoder shim; NOT native Node CLI/Chromium",
+      "utf8Encoder": "standards-equivalent byte counter shim in isolated runner; actual native TextEncoder unverified"
+    },
+    "blobs": {
+      "contract": "ec39cd6e3a5a1733edad4be1b9a5ba1043b366e5",
+      "html": "6c6f2dd07de447b6c58deb2dcef6252355b9c8c7",
+      "test": "8873b69c052d4d0118315c9595c83c8434c6f208"
+    },
+    "embedding": "Shared contract and browser inline copy exact equality verified; scripts syntactically parsed.",
+    "gates": {
+      "nativeNode": "NOT RUN",
+      "currentAppChromium": "NOT RUN",
+      "realMultitab": "NOT RUN",
+      "independentSemanticHumanReview": "NOT RUN",
+      "productionApproval": "OPEN",
+      "M15": "OPEN"
+    },
+    "noLiveProviderCalls": true,
+    "noSecretOrClientData": true,
+    "noMainMergeOrDeploy": true,
+    "next": "Run native Node exact-head full test and current-app Chromium dark/light responsive/keyboard/localStorage; then 50 real candidate output human semantic review and owner security approval.",
+    "planCommit": "0c31be15ffeb9453f35fe38d8c2853453cf0c79d"
   }
 }
