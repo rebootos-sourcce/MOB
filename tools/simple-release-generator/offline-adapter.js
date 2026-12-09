@@ -162,8 +162,66 @@
   else if(groundedActor){context.issue='perceived rejection involving '+groundedActor;context.threat='feeling unwanted by '+groundedActor;context.cue='considering my connection with '+groundedActor;context.loss='my sense of belonging with '+groundedActor;}
   if(d.id==='shame'&&anticipated){context.cue='considering a judgment I anticipate';context.issue='my fear of a possible judgment'+(subject?' about “'+subject+'”':'');}
   const fill=t=>t.replace(/\{(\w+)\}/g,(_,k)=>{if(typeof context[k]!=='string')throw Error('Missing contextual rule term '+k);return context[k]});
-  const L=left.map(([a,b],i)=>{if(['grief','apathy'].includes(d.id)&&i>=20&&i<30)a=a.replace(/^(?:frustrated|irritated|resentful|angry|bitter|exasperated|desperate|impatient)/,'discouraged');return ['that I am '+fill(a)+'.','I know that I am '+fill(b)+'.']});
-  const R=right.map(([a,b])=>['that I am '+fill(a)+'.','I know that I am '+fill(b)+'.']);
+  // A narrative arc is not license to invent panic, rage, shame or guilt.
+  // These are conservative, indexed pair repairs, not an assessment of feelings.
+  const reported={
+   peak:/\b(?:panic|panicked|panicking|terrified|terror|petrified|horrified|paraly[sz]ed|desperate)\b/i.test(story),
+   anger:/\b(?:angry|anger|furious|frustrated|irritated|resentful|enraged)\b/i.test(story),
+   shame:/\b(?:ashamed|shame|embarrassed|humiliated)\b/i.test(story),
+   guilt:/\b(?:guilt|guilty|remorse|remorseful|regret|regretted)\b/i.test(story),
+   loss:/\b(?:grief|grieving|grieve|mourning|bereaved|died|death|passed away|lost|loss|sad|sorrow)\b/i.test(story)
+  };
+  const softPeak={
+   29:['wanting to escape the pressure of {issue}','capable of seeking relief without demanding an immediate resolution'],
+   30:['concerned by the thought of {threat}','able to pause and identify an appropriate next step'],
+   31:['concerned that {future} could define me','more than the future I fear'],
+   32:['uneasy about the possibility that {support} will be unavailable','capable of exploring different sources of appropriate support'],
+   34:['hesitant because I might get {choice} wrong','capable of making a considered choice and adjusting it'],
+   36:['uncertain what I could do if I lost {loss}','able to seek practical ways to protect what matters'],
+   39:['unsure what I can influence when facing {threat}','capable of identifying what I can influence and where I need help']
+  };
+  const softAnger={
+   20:['concerned that {goal} feels difficult to reach','allowed to make gradual progress toward {goal}'],
+   21:['uneasy about the limits of {resource}','able to recognize those limits without attacking myself'],
+   22:['reluctant to accept that {need} requires attention','worthy of giving {need} appropriate attention'],
+   24:['uncertain about my progress toward {goal}','capable of respecting the pace of sustainable change'],
+   25:['questioning my judgment when {choice} does not go as planned','able to learn from a choice without punishing myself'],
+   26:['preoccupied with the possibility of {loss}','free to acknowledge the loss I fear while considering present options'],
+   27:['burdened by {over}','capable of noticing when effort becomes unsustainable'],
+   28:['troubled by circumstances that constrain {choice}','able to distinguish external constraints from personal worth']
+  };
+  const softShame={
+   40:['uncertain how my response to {issue} may be understood','worthy of compassion while I assess my response to {issue}'],
+   41:['hesitant to request {support}','dignified when I request suitable support']
+  };
+  const softGuilt={
+   42:['uncertain about my choices concerning {issue}','capable of assessing those choices without endless self-punishment'],
+   44:['concerned about whether I have attended to {need}','free to begin attending to {need} now']
+  };
+  const softLoss={
+   45:['concerned about freedom I might lose through {issue}','worthy of making room for freedom within my circumstances'],
+   46:['uneasy about how {over} may limit my life','capable of choosing a more sustainable response'],
+   47:['aware of the possibility of losing {loss}','allowed to acknowledge uncertainty and consider what remains']
+  };
+  const L=left.map(([a,b],i)=>{
+   let pair=[a,b];
+   if(!reported.anger&&softAnger[i])pair=softAnger[i];
+   if(!reported.peak&&softPeak[i])pair=softPeak[i];
+   if(!reported.shame&&softShame[i])pair=softShame[i];
+   if(!reported.guilt&&softGuilt[i])pair=softGuilt[i];
+   if(!reported.loss&&softLoss[i])pair=softLoss[i];
+   if(d.id==='grief'&&i===47)pair=['grieving the loss of {loss}','allowed to honor that loss and keep room for present life'];
+   return ['that I am '+fill(pair[0])+'.','I know that I am '+fill(pair[1])+'.'];
+  });
+  const R=right.map(([a,b],i)=>{
+   let pair=[a,b];
+   if(!reported.anger&&i===20)pair=['reacting quickly when {issue} changes','able to pause and reassess before responding'];
+   if(!reported.anger&&i===22)pair=['expecting other people to resolve {issue} for me','able to identify responsible actions I can take regarding {issue}'];
+   if(!reported.peak&&i===30)pair=['searching repeatedly for a way to prevent {threat}','able to identify the most useful next action'];
+   if(!reported.peak&&i===31)pair=['making choices about {issue} mainly to escape discomfort','capable of distinguishing an urgent need from an urgent feeling'];
+   if(!reported.guilt&&i===43)pair=['putting aside appropriate care while thinking about {issue}','capable of making care a deliberate priority'];
+   return ['that I am '+fill(pair[0])+'.','I know that I am '+fill(pair[1])+'.'];
+  });
   if(L.length!==50||R.length!==50)throw Error('Contextual rule address mismatch.');
   const sections=[L.map(p=>p[0]),R.map(p=>p[0]),L.map(p=>p[1]),R.map(p=>p[1])].map((statements,i)=>({label:C.LABELS[i],statements}));
   const practice=C.validate({sections});
