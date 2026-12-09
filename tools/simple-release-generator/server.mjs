@@ -24,12 +24,12 @@ const server=http.createServer(async(req,res)=>{
   const u=new URL(req.url,'http://'+host+':'+port);
   if(req.method==='GET'&&['/','/index.html'].includes(u.pathname)){res.writeHead(200,{...headers,'Content-Type':'text/html; charset=utf-8'});return res.end(html)}
   if(req.method==='GET'&&u.pathname==='/api/status')return json(res,200,{configured:Boolean(key),model});
-  if(req.method!=='POST'||!['/api/analyze','/api/generate'].includes(u.pathname))return json(res,404,{error:'Not found.'});
+  if(req.method!=='POST'||!['/api/analyze','/api/generate','/api/repair'].includes(u.pathname))return json(res,404,{error:'Not found.'});
   if(req.headers.origin!=='http://'+req.headers.host||!req.headers['content-type']?.startsWith('application/json'))return json(res,403,{error:'Same-origin JSON required.'});
   if(!key)return json(res,503,{error:'API not configured. Use the import workflow.'});
-  if(Number(req.headers['content-length']||0)>40000)return json(res,413,{error:'Request too large.'});
+  if(Number(req.headers['content-length']||0)>550000)return json(res,413,{error:'Request too large.'});
   let size=0;const chunks=[];
-  for await(const chunk of req){size+=chunk.length;if(size>40000)return json(res,413,{error:'Request too large.'});chunks.push(chunk)}
+  for await(const chunk of req){size+=chunk.length;if(size>550000)return json(res,413,{error:'Request too large.'});chunks.push(chunk)}
   let d;try{d=JSON.parse(Buffer.concat(chunks).toString('utf8'))}catch{return json(res,400,{error:'Invalid JSON.'})}
   const result=await handle(u.pathname,d);return json(res,result.status,result.body);
  }catch{if(!res.headersSent)json(res,500,{error:'Local service failed.'});else res.end()}
