@@ -1,12 +1,12 @@
 {
   "asOf": "2026-12-09",
-  "revision": "942012fe1067024664f4146f9a59b94c78530d60",
+  "revision": "443f2d457d3bd0a9aef502a2908bb28d10d7fa87",
   "baselineBrowserChecks": {
     "passed": 22,
     "scope": "Demo 01 only"
   },
   "currentMockedRegression": {
-    "passed": 150,
+    "passed": 159,
     "tests": [
       "contract synchronization",
       "inline script parse",
@@ -157,12 +157,21 @@
       "result uses transform-free entry motion",
       "result motion has no transform in final keyframes",
       "panel transition is short and settles without a transform",
-      "reduced motion disables stage transitions"
+      "reduced motion disables stage transitions",
+      "narration requires explicit consent",
+      "Marin narration is mock only and never auto plays",
+      "narration limits one channel to ten lines",
+      "release narration includes full prompt stem",
+      "reframe narration preserves original wording",
+      "narration rejects invalid channel",
+      "narration bounds per batch",
+      "narration rejects index zero",
+      "narration has no audio or transport implementation"
     ],
     "provider": "mocked",
     "semanticEvaluation": "not run",
     "ui": "DOM/scroll/storage doubles; a real browser was not used. User-entered progress and scroll tracking kept separate.",
-    "execution": "150/150 mocked deterministic JS assertions run against committed source, with DOM/storage/provider/scroll doubles; native Node CLI and Chromium device/visual review remain unverified."
+    "execution": "159/159 isolated JavaScript mock assertions from latest committed files; provider/storage/DOM/scroll mocked. Narration is plan-only, not actual audio. Native Node command/Chromium/human semantic and listening review unverified."
   },
   "currentBrowser": "unverified",
   "liveProvider": "unverified",
@@ -257,5 +266,15 @@
     "testCommit": "942012fe1067024664f4146f9a59b94c78530d60",
     "status": "source/CSS assertions passed, browser animation behavior unverified",
     "notes": "result transition opacity-only preserves viewport-fixed mobile compass; panel enters in 180ms; reduced-motion disables both"
+  },
+  "currentNarrationRound": {
+    "scope": "mock-only, no audio produced",
+    "voiceLabel": "Marin",
+    "consentRequired": true,
+    "maxStatementsPerPlan": 10,
+    "codeCommit": "4b8e13459a145aba5cb4637e6d50056405c54a75",
+    "testCommit": "443f2d457d3bd0a9aef502a2908bb28d10d7fa87",
+    "docCommit": "27623fbe07c9821f3d2b58e9971e9c54d8d416e3",
+    "status": "autonomous mock planning complete; real provider, player and listening acceptance not authorized"
   }
 }
