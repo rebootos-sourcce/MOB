@@ -1,12 +1,12 @@
 {
   "asOf": "2026-12-09",
-  "revision": "443f2d457d3bd0a9aef502a2908bb28d10d7fa87",
+  "revision": "30dc385dc9c05ee77784658df98b83cf9f92eb13",
   "baselineBrowserChecks": {
     "passed": 22,
     "scope": "Demo 01 only"
   },
   "currentMockedRegression": {
-    "passed": 159,
+    "passed": 165,
     "tests": [
       "contract synchronization",
       "inline script parse",
@@ -166,12 +166,18 @@
       "narration rejects invalid channel",
       "narration bounds per batch",
       "narration rejects index zero",
-      "narration has no audio or transport implementation"
+      "narration has no audio or transport implementation",
+      "v1 rulebook prioritizes safety and user control",
+      "v1 rulebook agrees with four canonical labels",
+      "v1 rulebook specifies six phase addresses",
+      "source prohibits a fixed emotion ladder",
+      "source requires exact story evidence",
+      "rulebook keeps human quality review open"
     ],
     "provider": "mocked",
     "semanticEvaluation": "not run",
     "ui": "DOM/scroll/storage doubles; a real browser was not used. User-entered progress and scroll tracking kept separate.",
-    "execution": "159/159 isolated JavaScript mock assertions from latest committed files; provider/storage/DOM/scroll mocked. Narration is plan-only, not actual audio. Native Node command/Chromium/human semantic and listening review unverified."
+    "execution": "165/165 mocked deterministic JS assertions from actual latest fetched source; provider, DOM and storage mocked. Native Node CLI, current Chromium, semantic/human and Marin listening acceptance remain unverified."
   },
   "currentBrowser": "unverified",
   "liveProvider": "unverified",
@@ -276,5 +282,20 @@
     "testCommit": "443f2d457d3bd0a9aef502a2908bb28d10d7fa87",
     "docCommit": "27623fbe07c9821f3d2b58e9971e9c54d8d416e3",
     "status": "autonomous mock planning complete; real provider, player and listening acceptance not authorized"
+  },
+  "currentRulebookRound": {
+    "rulebookVersion": "1.0",
+    "status": "engineering spec documented, owner quality signoff open",
+    "sourceCommit": "31a19567a63a03d00745f086a7f1fa4f7ac664b4",
+    "testCommit": "30dc385dc9c05ee77784658df98b83cf9f92eb13",
+    "precedence": [
+      "safety",
+      "user consent/control",
+      "verbatim story evidence",
+      "schema",
+      "narrative quality",
+      "motion style"
+    ],
+    "semanticHumanAcceptance": "not run"
   }
 }
