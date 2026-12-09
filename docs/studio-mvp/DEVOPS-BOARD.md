@@ -1,6 +1,6 @@
 # Atune Studio — DevOps board
 
-Round 041 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
+Round 042 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
 
 | ID | Milestone | Accepted | Active | Blocked | Weight |
 |---|---|---:|---:|---:|---:|
@@ -21,4 +21,4 @@ Round 041 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
 | M14 | Additional channels and capability verification | 0/4 | 0 | 0 | 3% |
 | M15 | Engagement qualification and privacy | 0/4 | 0 | 0 | 5% |
 
-45 active; 0 independently accepted. R039 isolated CI passed. R040/R041 fixture verification pending. Snapshot index in memory only, no live send, no merge. Dependency candidate pending.
+45 active, 35 queued, 1 blocked, 0 independently accepted. Candidate lock resolved, SBOM failed; workflow corrected, rerun pending. Production lock unchanged. R040/R041 CI pending. No live actions or merge.

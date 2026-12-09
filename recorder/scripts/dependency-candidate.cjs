@@ -20,5 +20,9 @@ function run(args,opts={}){
 const resolve=run(['install','--package-lock-only','--ignore-scripts','--no-audit','--no-fund']);
 if(resolve!==0){console.error('Candidate dependency resolution failed; baseline unchanged');process.exit(resolve);}
 for(const file of ['package.json','package-lock.json'])fs.copyFileSync(file,path.join(out,file));
-const audit=run(['exec','--','node','scripts/dependency-audit.cjs',out]);
+const install=run(['ci','--ignore-scripts','--no-fund','--no-audit']);
+if(install!==0){console.error('Candidate package install failed; baseline unchanged');process.exit(install);}
+const result=spawnSync(process.execPath,['scripts/dependency-audit.cjs',out],{stdio:'inherit',timeout:300000});
+if(result.error)throw result.error;
+const audit=result.status??1;
 if(audit!==0)process.exitCode=1;

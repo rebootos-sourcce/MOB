@@ -177,6 +177,16 @@
                 "docs/studio-mvp/dependency-triage.json"
               ],
               "notes": "Identified five high runtime entries in ASR dependency tree and two critical tooling entries. Candidate Electron/builder upgrades and transitive overrides evaluated in disposable read-only CI; no baseline lock mutation, no auto merge. Pending resolution/audit and compatibility."
+            },
+            {
+              "kind": "candidate_workflow_correction",
+              "round": 42,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48398052937",
+              "notes": "Candidate resolution succeeded, workflow failed SBOM before installed tree existed. Now run npm ci --ignore-scripts for candidate and direct Node audit, emit audit before SBOM. Baseline unchanged; rerun pending.",
+              "paths": [
+                "recorder/scripts/dependency-candidate.cjs",
+                "recorder/scripts/dependency-audit.cjs"
+              ]
             }
           ]
         },
@@ -1886,7 +1896,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 41,
+  "round": 42,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {

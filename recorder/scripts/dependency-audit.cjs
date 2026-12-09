@@ -24,6 +24,7 @@ function summarize(name,data){
 try{
  const runtime=summarize('runtime',run(['audit','--omit=dev','--json'],'runtime-audit'));
  const all=summarize('all',run(['audit','--json'],'full-audit'));
+ console.log('STUDIO_DEPENDENCY_FINDINGS '+JSON.stringify({runtime,all}));
  const sbom=run(['sbom','--sbom-format','cyclonedx','--json'],'sbom');
  if(sbom.exitCode!==0||sbom.report.bomFormat!=='CycloneDX')throw Error('SBOM generation failed');
  const summary={runtime,all,sbomComponents:sbom.report.components?.length??0,exceptions:[],runtimeGate:runtime.unacceptedHighOrCritical===0};
