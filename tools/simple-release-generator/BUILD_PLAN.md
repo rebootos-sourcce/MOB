@@ -22,7 +22,7 @@ Scope: standalone tool in this directory. Branch: release/simple-generator-demo-
 | M05 | Emotional escalation | Partial: six explicit phase addresses including root synthesis and repair, contextual generation rules, and human-review rubric implemented; evaluate actual outputs. |
 | M06 | Release engine | Partial: validate 100 release statements, review near-duplicates, manual targeted pair repair implemented; AI-assisted selective repair implemented with receipt gate and explicit manual acceptance; semantic and browser validation remain. |
 | M07 | Reframes | Partial: 100 corresponding reframes, immutable pair repair implemented and wired into UI; verify semantic correspondence and agency. |
-| M08 | Integrity and QA | Partial: 82 mocked regression checks pass; human-review rubric and blind review procedure documented, distinguish structural from semantic checks, retain appropriate support handling. |
+| M08 | Integrity and QA | Partial: 93 mocked regression checks pass in isolated JS compatibility execution; human-review rubric and blind review procedure documented, distinguish structural from semantic checks, retain appropriate support handling. |
 | M09 | Narration | Open: optional Marin only through authenticated server, no robotic fallback; mock first; live generation requires separate authorized key and test. |
 | M10 | Portability | Partial: preserve HTML/JSON/copy/print, 200 ordered statements and tula.release-pattern schema; re-test latest version. |
 | M11 | Demo integration | Open: run current browser regressions, review screenshots, document reproducible demo startup and handoff. |
@@ -39,7 +39,7 @@ At each run: inspect current branch and this ledger, pick the highest priority f
 - Commits: {"service.mjs":"ed3ba48c3883719c20b658076e5862258cd84683","server.mjs":"a49e69e0c6cd7cf65743245e7d9689170c46bf06","index.html":"cfa5e11f5817c0e42eaa36f4e40469fb1493c60f","test.mjs":"b7a20369cbea155bcb94e9a4fc9b279c0167c695"}
 
 ## Next
-1. Verify selective repair in a real browser, including stale response, cancellation and manual acceptance. Imported practices require fresh connected discovery for AI repair.
+1. Verify selective repair in a real browser (the 93 mock checks are not browser evidence), including stale response, cancellation and manual acceptance. Imported practices require fresh connected discovery for AI repair.
 2. Test browser UX at desktop and mobile sizes, keyboard and touch behavior, review art direction, reduce friction; verify library save, resume, deletion and import using a real browser.
 3. Add optional secure narration and mock interoperability, document production threat model and acceptance.
 
@@ -47,3 +47,9 @@ At each run: inspect current branch and this ledger, pick the highest priority f
 - UI commit `92afc18558c2697ef1ddca48d2dff9ba686f88a6`, refetched exact content. Abort obsolete repair requests on close, Escape, selection reload and reset; only the current request owns the suggestion control and response.
 - Inline script parsed; three targeted asynchronous DOM-double checks passed: close abort and re-enable, stale completion cannot overwrite or unlock a newer request, current response populates fields. The existing 82-check suite was not rerun; Chromium and semantic acceptance remain open. Client abort does not guarantee cancellation of server/provider work.
 - Next: persist the asynchronous regression harness in test.mjs, rerun full suite and real browser cancellation/manual acceptance, then desktop/mobile accessibility and library QA. No milestone closed; no live calls.
+
+## Round 06 — persistent regression evidence (2026-12-09)
+- Committed `tools/simple-release-generator/test.mjs`: `21101cf26e87b7672ed63e4716ee13eba495c37a` (file refetched and content verified). Fixed the test harness to load the cancellation helper and inject a deterministic AbortController plus deferred, mocked responses.
+- Executed the full 93-check suite in an isolated JavaScript compatibility harness against refetched `contract.js`, `service.mjs`, `index.html`, `benchmark.json`, and the updated `test.mjs`: **93/93 passed**. New checks: 11 covering abort/re-enable on close and Escape, reopen, request ownership, targeted selection, suggestion-only state, and explicit manual save. Not a native Node command or real-browser run; actual Node CLI, Chromium keyboard/touch, semantic quality, and live-provider tests remain **unverified**.
+- Test-results ledger commit: `91ae4421c597bb28488041bd1876937adcc623c6`. No production deployment, external provider calls or secret changes.
+- Next action: current-branch Chromium desktop/mobile and accessibility testing with mocked HTTP service, then contextual human rubric evaluation on the 50 synthetic stories. Use `node tools/simple-release-generator/test.mjs` in a checkout with Node 22+ to corroborate the suite.
