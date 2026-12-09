@@ -104,6 +104,20 @@ try{
     });
     check('sample confirmation and mock import show 200 statements',outcome.visible&&outcome.count===200);
     check('render moves focus to new stage heading',await evalPage(function(){return document.activeElement?.tagName==='H2'}));
+    const marin=await evalPage(function(){
+      const pick=id=>document.getElementById(id);
+      const initiallyLocked=pick('marin-prepare').disabled&&pick('marin-copy').disabled&&pick('marin-lines').hidden;
+      pick('marin-option').open=true;
+      const consent=pick('marin-consent');consent.checked=true;consent.dispatchEvent(new Event('change',{bubbles:true}));
+      pick('marin-channel').value='2';pick('marin-from').value='49';pick('marin-prepare').click();
+      const lines=[...pick('marin-lines').querySelectorAll('li')].map(x=>x.textContent);
+      const prepared=lines.length===2&&!pick('marin-copy').disabled&&lines.every(x=>x.startsWith('I know'));
+      consent.checked=false;consent.dispatchEvent(new Event('change',{bubbles:true}));
+      const cleared=pick('marin-prepare').disabled&&pick('marin-copy').disabled&&pick('marin-lines').hidden&&pick('marin-lines').children.length===0;
+      pick('marin-option').open=false;
+      return {initiallyLocked,prepared,cleared};
+    });
+    check('optional Marin preview is consent-based and bounded',marin.initiallyLocked&&marin.prepared&&marin.cleared);
     const changed=await evalPage(function(){
       const first=()=>document.querySelector('#channel-0 ol li .line-text').textContent;
       const original=first();
