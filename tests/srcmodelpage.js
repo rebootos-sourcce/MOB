@@ -1330,7 +1330,10 @@ const said = p => p.evaluate(() => window.__st.slice());
         [['event','What happened next?',true],
          ['refused','What did your manager say?',true],
          ['refused','Tell me what happened at the meeting.',true]],
-        [['refused',"I won't ask about your body. What happened next?",true],
+        // "Next" must not assume an event that the person has not reported.
+        [['refused',"I won't ask about your body. What happened next?",false],
+         ['event',"I won't ask about your body. What happened next?",true],
+         ['refused',"I won't ask about your body. What happened?",true],
          ['refused',"I won't ask about your body, but what happened?",true],
          ['refused',"I heard you say you don't want to discuss your body.",true],
          ['refused','When you mentioned your body earlier, did your manager react?',true]],
