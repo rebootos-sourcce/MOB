@@ -1,0 +1,2 @@
+# Round 027 — Transcription job isolation
+Added single-job guard at engine boundary, scoped cancellation, cancellation checkpoints before inference/analysis/commit, no accepted cancellation after commit begins. Restored independent marker timestamp formatting after caption refactor. Tests use deterministic job fixtures, not real Whisper; model loading still cooperative and chunk-bound. CI pending. No live account actions or deployment. Next: verify CI and finish durable publication queue, local insights, capture and real transcription qualification.

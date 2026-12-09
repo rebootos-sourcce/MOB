@@ -58,12 +58,9 @@ let _whisperPipelinePromise = null;
 // cancellation point — not instant (the current chunk's generate() still
 // has to finish), but real: no further chunks run, and nothing downstream
 // of pipe() ever executes, so no partial transcript gets written.
-class TranscriptionCancelledError extends Error {
-  constructor() { super('Transcription canceled'); this.name = 'TranscriptionCancelledError'; }
-}
-let _cancelRequested = false;
-/** Requests that the in-flight transcribe() call stop before its next chunk. */
-function cancelTranscription() { _cancelRequested = true; }
+const {createJobGate}=require('./transcription-job');
+const jobs=createJobGate();
+function cancelTranscription(recordingId){return jobs.cancel(recordingId);}
 
 /**
  * Check whether the Whisper model files are cached locally.
@@ -142,9 +139,12 @@ async function loadWhisper(onProgress) {
  * @param {function} [opts.onProgress]  called with {stage, pct, message}
  * @returns {Promise<{transcriptId:string, words:number, tags:number}>}
  */
-async function transcribe({ recordingId, filePath, onProgress = () => {} }) {
+async function transcribe(options) {
+  return jobs.run(options.recordingId, job => transcribeJob(options, job));
+}
+async function transcribeJob({ recordingId, filePath, onProgress = () => {} }, job) {
   let result;
-  _cancelRequested = false; // a stale cancel from a previous take must not abort this one
+  job.check();
 
   // Fetched here (used to be read only after transcribing finished) so it
   // can also drive a real progress estimate below, instead of the bar
@@ -175,6 +175,7 @@ async function transcribe({ recordingId, filePath, onProgress = () => {} }) {
     // only applies to this call's own pipe() invocation below, via
     // chunk_callback.
     const pipe = await loadWhisper(onProgress);
+    job.check();
 
     const CHUNK_LENGTH_S = 30;
     const STRIDE_LENGTH_S = 5;
@@ -198,7 +199,7 @@ async function transcribe({ recordingId, filePath, onProgress = () => {} }) {
       // Fires once per ~20s of audio actually processed — real granularity
       // instead of a single jump from 0% to 100% at the very end.
       chunk_callback: () => {
-        if (_cancelRequested) throw new TranscriptionCancelledError();
+        job.check();
         chunksDone++;
         const pct = estimatedChunks > 0
           ? Math.min(99, Math.round((chunksDone / estimatedChunks) * 100))
@@ -210,6 +211,7 @@ async function transcribe({ recordingId, filePath, onProgress = () => {} }) {
     onProgress({ stage: 'transcribing', pct: 100, elapsedMs: Date.now() - _transcribeStart });
   }
 
+  job.check();
   const fullText = result.text || '';
 
   // With return_timestamps:'word', result.chunks contains word-level entries
@@ -293,6 +295,7 @@ async function transcribe({ recordingId, filePath, onProgress = () => {} }) {
 
   // Fix #2: wrap ALL inserts in a single transaction — no N+1 blocking writes
   const transcriptId = crypto.randomUUID();
+  job.beginCommit();
 
   db.exec('BEGIN');
   try {

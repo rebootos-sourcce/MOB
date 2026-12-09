@@ -588,8 +588,21 @@
         {
           "id": "T29",
           "title": "Bound cancellation/progress behavior, serialize jobs or isolate cancellation, keep UI responsive; revisit worker architecture only if gates fail.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "transcription_job_gate",
+              "round": 27,
+              "paths": [
+                "recorder/src/main/transcription.js",
+                "recorder/src/main/ipc/transcription-handlers.js",
+                "recorder/src/renderer/control/control.js",
+                "recorder/src/main/transcription-job.js",
+                "recorder/test/transcription-job.test.js"
+              ],
+              "notes": "Single job across direct and IPC calls, scoped cancellation and commit boundary, post-load/post-inference checkpoints. Actual Whisper chunk and UI responsiveness tests remain. Cancel selection uses current recording, safe refusal on switch. CI pending."
+            }
+          ]
         },
         {
           "id": "T30",
@@ -1397,7 +1410,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 26,
+  "round": 27,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {

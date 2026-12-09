@@ -1035,7 +1035,7 @@
     const btn = document.getElementById('btnCancelTranscribe');
     btn.disabled = true;
     btn.textContent = 'Stopping…';
-    try { await window.api.invoke('transcription:cancel'); }
+    try { await window.api.invoke('transcription:cancel', {recordingId: selectedRecordingId}); }
     finally { btn.disabled = false; btn.textContent = 'Cancel'; }
   });
 

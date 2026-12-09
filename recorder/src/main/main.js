@@ -889,7 +889,7 @@ function dropMarker(type) {
   // the take ends. Writing straight to it left "Retake marked at 00:00:03"
   // showing as the idle-state message once the take finished, well past
   // when it meant anything.
-  publishState({ message: (type === 'chapter' ? 'Chapter marker dropped at ' : 'Retake marked at ') + toSrtTime(atMs).slice(0, 8) });
+  publishState({ message: (type === 'chapter' ? 'Chapter marker dropped at ' : 'Retake marked at ') + formatMarkerTime(atMs) });
   return { ok: true, atMs };
 }
 ipcMain.handle('recording:dropMarker', (_e, { type }) => dropMarker(type));
@@ -951,6 +951,11 @@ ipcMain.handle('waveform:load', async (_e, filePath) => {
     throw new Error('waveform:load failed: ' + err.message);
   }
 });
+
+function formatMarkerTime(ms) {
+  const seconds = Math.max(0, Math.floor(Number.isFinite(ms) ? ms / 1000 : 0));
+  return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60].map(n => String(n).padStart(2, '0')).join(':');
+}
 
 ipcMain.handle('captions:export', async (_e, { recordingId, format = 'srt' }) => {
   const transcript = db.get(
