@@ -74,6 +74,26 @@ try{
     });
     check('urgent story cannot be mislabeled review by manual import',
       urgentImport.reviewHidden&&urgentImport.resultHidden&&urgentImport.feedback.includes('immediate danger'));
+    // Exercise actual browser event wiring without touching a network provider.
+    const abortWiring=await evalPage(function(){
+      const previousFetch=window.fetch;
+      const signalState={signal:null,started:false};
+      window.fetch=(url,options)=>new Promise((resolve,reject)=>{
+        if(url!=='/api/analyze')return reject(new Error('Unexpected synthetic request'));
+        signalState.signal=options.signal;signalState.started=true;
+        options.signal.addEventListener('abort',()=>reject(Object.assign(new Error('Aborted mock'),{name:'AbortError'})),{once:true});
+      });
+      live=true;
+      const storyBox=document.getElementById('story');
+      storyBox.value='Synthetic browser request before changing the story.';
+      document.getElementById('form').dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));
+      storyBox.value='Synthetic browser request after editing the story.';
+      storyBox.dispatchEvent(new Event('input',{bubbles:true}));
+      const result={started:signalState.started,aborted:signalState.signal?.aborted===true};
+      live=false;window.fetch=previousFetch;
+      return result;
+    });
+    check('real DOM story input aborts pending synthetic Discover',abortWiring.started&&abortWiring.aborted);
     const outcome=await evalPage(function(){
       document.getElementById('example').click();
       const consent=document.getElementById('confirm');consent.checked=true;consent.dispatchEvent(new Event('change',{bubbles:true}));
