@@ -389,5 +389,47 @@
       "source": "synthetic benchmark expectedStatus"
     },
     "limitation": "This narrow phrase tripwire is NOT generalized model safety classification or real clinical/medical assessment."
+  },
+  "providerOptInSafetyRound": {
+    "date": "2026-12-09",
+    "status": "P0 local accidental-provider access mitigation committed; M14 production gate still partial",
+    "flag": "ATUNED_ENABLE_LIVE_PROVIDER=true",
+    "requirement": "Exact flag AND nonempty OPENAI_API_KEY; flag is not separate owner/provider spend approval",
+    "sourceCommits": {
+      "gate": "2e190b0da318b795cbc0a84b4321d58834609902",
+      "server": "a953d2802146bc40e9ee2a2ffec3a144a44e6d2b",
+      "test": "4e6325ebef1c89d4b8ea98c76de5957edae34899",
+      "readme": "142d54914cc1f8dabc8cfe5643c3039fbc3900d2",
+      "threatModel": "e5d61ae22d6ea5e25eba5d4472327cb83776a1ee",
+      "buildPlan": "935d738e10e1b6a1c18398a96e94c4237249efa1"
+    },
+    "verifiedBlobs": {
+      "gate": "5381df94c4af6a2d5d6e500be2a1ad6058260088",
+      "test": "eb29e45276f324cf81d0b1cc5624549369deb871",
+      "server": "f96f52accf4a013d3582581c7f6d0375e86abbdc"
+    },
+    "nativeNodeTest": {
+      "command": "node tools/simple-release-generator/provider-gate.test.mjs",
+      "nodeVersion": "v22.16.0",
+      "passed": 13,
+      "failed": 0,
+      "networkCalls": 0,
+      "execution": "Native Node on local materialization of exact hash-matched gate and test files; no full repository checkout, no server startup and no external provider.",
+      "syntaxChecks": "node --check passed for both new modules"
+    },
+    "priorMockedRegression": {
+      "passed": 177,
+      "source": "existing Round 18 ledger; NOT rerun by this gate"
+    },
+    "notRun": [
+      "full current-branch native Node regression",
+      "end-to-end HTTP status and 503 tests",
+      "current app Chromium desktop/mobile",
+      "real origin localStorage and multi-tab",
+      "semantic/human quality review",
+      "live provider or Marin voice",
+      "production security and deployment"
+    ],
+    "next": "Run checked-out current-source browser-gates.mjs --offline and normal localhost mode when possible; independent 50-case semantic and human acceptance; no live calls without separate authorization."
   }
 }
