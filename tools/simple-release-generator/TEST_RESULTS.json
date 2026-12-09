@@ -212,7 +212,7 @@
     "provider": "mocked",
     "semanticEvaluation": "not run",
     "ui": "DOM/scroll/storage doubles; a real browser was not used. User-entered progress and scroll tracking kept separate.",
-    "execution": "200/200 deterministic isolated JS compatibility checks rerun on latest fetched browser UI (including optional Marin control cleanup) and cancellation-aware service. Not native Node CLI or actual current-app Chromium."
+    "execution": "200/200 existing deterministic JS assertions rerun against latest current-branch fetched source in isolated JavaScript compatibility runner (imports/readFileSync adapted); mock providers, DOM and storage. Native Node CLI, actual app Chromium and human semantic evaluation NOT RUN."
   },
   "currentBrowser": "unverified",
   "liveProvider": "unverified",
@@ -611,5 +611,33 @@
     "execution": "JavaScript compatibility runtime from fetched files. Mock provider and mocked HTTP request/response; zero network/provider traffic. Native Node and actual Chromium not run.",
     "behavior": "Client disconnect aborts combined provider fetch signal; canceled analysis receipts discarded, generated output/repair suppressed; concurrency held until provider settles.",
     "caveat": "Abort after an actual external API request starts does not guarantee provider billing stops. Security/quotas/real HTTP acceptance open."
+  },
+  "libraryDeletionFocusRound": {
+    "date": "2026-12-09",
+    "milestoneScope": [
+      "M03",
+      "M11"
+    ],
+    "status": "focus restoration committed, focused JS checks and existing mocked suite pass; native Chromium acceptance still unrun",
+    "sourceCommit": "a7536532298c540d0ef0fa81387e88990794d4e4",
+    "sourceBlob": "5c8c81d1e79186fb9a8754272a6e4e22753d3b15",
+    "focusRegressionCommit": "f232e4d3248dc7fce88e84ae2aa7ba74861449b4",
+    "futureBrowserGateCommit": "28756fe8bf9140601c9c6a962c113e433890fb12",
+    "buildPlanCommit": "4954d7978df9cb969be7699f5fd88c8e508639be",
+    "focusedTests": {
+      "passed": 12,
+      "failed": 0,
+      "execution": "isolated JavaScript DOM-double using latest GitHub-fetched index.html and focused test source; not native Node"
+    },
+    "fullMockedRegression": {
+      "passed": 200,
+      "failed": 0,
+      "execution": "existing test.mjs executed via isolated JavaScript compatibility runner using latest fetched contract, UI, service, interchange, narration, fixture and rulebook; imports and file reads adapted to runner",
+      "nativeNodeCli": false
+    },
+    "currentAppChromium": "NOT RUN",
+    "actualKeyboardAcceptance": "NOT RUN",
+    "providerCalls": 0,
+    "next": "Current-source Chromium desktop/mobile keyboard/focus, screenshots, real-origin persistence; 50-case human semantic quality and production security/owner acceptance."
   }
 }
