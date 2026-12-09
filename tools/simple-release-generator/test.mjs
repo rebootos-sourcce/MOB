@@ -388,7 +388,7 @@ check('empty pasted JSON rejected clearly',emptyRejected);
 let malformedRejected=false;
 try{C.parse('{bad json')}catch(e){malformedRejected=e.message==='Invalid JSON response.'}
 check('malformed JSON returns safe user-facing error',malformedRejected);
-check('paste textbox has 500 KB input cap',html.includes('id="paste" rows="4" maxlength="500000"'));
+check('legacy pasted JSON input is no longer in primary UI',!html.includes('id="paste"')&&!html.includes('id="import"'));
 
 
 // Conservative safety tripwire for clear present-danger wording in manually imported analyses.
@@ -438,69 +438,12 @@ check('analysis prompt specifies bounded review quotes',C.analysisPrompt.include
 check('support prompt allows empty source excerpts',C.analysisPrompt.includes('status support')&&C.analysisPrompt.includes('evidence quotations may be empty'));
 
 
-// Source-derived async flow regression: abort obsolete Discover/Generate requests.
-const flowCore=html.slice(html.indexOf('let flowController=null;'),html.indexOf('function handoff('));
-const flowHandlers=html.slice(html.indexOf("$('form').addEventListener"),html.indexOf("$('prompt-copy').addEventListener"));
-const flowElements=new Map(),flowRequests=[],flowEvents=[];
-const flowEl=id=>{if(!flowElements.has(id))flowElements.set(id,{value:'',checked:false,disabled:false,open:false,handlers:{},addEventListener(k,fn){this.handlers[k]=fn},close(){this.open=false}});return flowElements.get(id)};
-class FlowAbortController{constructor(){this.signal={aborted:false}}abort(){this.signal.aborted=true}}
-const flowPost=(url,data,signal)=>new Promise((resolve,reject)=>flowRequests.push({url,data,signal,resolve,reject}));
-const flowScript=
- "let story='',analysis=null,practice=null,artifact=null,stage='',epoch=0,busy=false,previousEdit=null,pairAddress=null,progress=[],savedId=null,savedRevision=null,live=true;\n"+
- "function hide(){}function status(m){events.push(['status',m])}function handoff(k){stage=k;events.push(['handoff',k])}\n"+
- "function review(a){analysis=a;events.push(['review',a])}function render(p){practice=p;events.push(['render',p])}function cancelRepair(){}function clearMarin(){}\n"+
- flowCore+'\n'+flowHandlers+'\nreturn {reset,state:()=>({analysis,practice,busy,active:!!flowController})}';
-const flowHarness=new Function('$','post','AbortController','C','events',flowScript)(flowEl,flowPost,FlowAbortController,{emptyProgress:()=>[0,0,0,0],review:a=>a,validate:p=>p},flowEvents);
-const flowSubmit=()=>flowEl('form').handlers.submit({preventDefault(){}});
-flowEl('story').value='First synthetic story about criticism.';
-flowEl('provider-consent').checked=true;
-const flowAnalyze1=flowSubmit();
-check('discover starts an abortable request',flowRequests.length===1&&flowRequests[0].url==='/api/analyze'&&!flowRequests[0].signal.aborted);
-flowEl('story').handlers.input({});
-check('story edit aborts in-flight discover',flowRequests[0].signal.aborted);
-flowRequests[0].resolve({title:'stale',status:'review'});await flowAnalyze1;
-check('late discover result ignored',!flowEvents.some(x=>x[0]==='review'||x[0]==='handoff'));
-flowEl('story').value='Second synthetic story about criticism.';
-flowEl('provider-consent').checked=true;
-const flowAnalyze2=flowSubmit();
-flowRequests[1].resolve({title:'current',status:'review'});await flowAnalyze2;
-check('fresh discover result is accepted',flowHarness.state().analysis?.title==='current');
-flowEl('confirm').checked=true;
-const flowGenerate1=flowEl('create').handlers.click();
-check('generate starts an abortable request',flowRequests.length===3&&flowRequests[2].url==='/api/generate');
-flowEl('review-title').handlers.input({});
-check('interpretation edit aborts pending generation',flowRequests[2].signal.aborted);
-flowRequests[2].resolve({sections:[]});await flowGenerate1;
-check('late generate result ignored',!flowEvents.some(x=>x[0]==='render'||x[0]==='handoff'));
-flowEl('confirm').checked=true;
-const flowGenerate2=flowEl('create').handlers.click();
-flowRequests[3].resolve({sections:[{label:'synthetic'}]});await flowGenerate2;
-check('fresh generation result renders once',flowEvents.filter(x=>x[0]==='render').length===1);
-flowEl('confirm').checked=true;
-const flowGenerate3=flowEl('create').handlers.click();
-flowHarness.reset();
-check('reset aborts generation and releases ownership',flowRequests[4].signal.aborted&&!flowHarness.state().active);
-flowRequests[4].resolve({sections:[{label:'stale'}]});await flowGenerate3;
-check('late reset response cannot rerender',flowEvents.filter(x=>x[0]==='render').length===1);
-
-flowEl('story').value='Synthetic competing request A.';
-flowEl('provider-consent').checked=true;
-const flowOldRace=flowSubmit();
-flowEl('story').handlers.input({});
-flowEl('story').value='Synthetic competing request B.';
-flowEl('provider-consent').checked=true;
-const flowNewRace=flowSubmit();
-check('new discover owns loading control',flowRequests.length===7&&flowRequests[5].signal.aborted&&!flowRequests[6].signal.aborted&&flowHarness.state().busy&&flowEl('generate').disabled);
-flowRequests[5].resolve({title:'stale race',status:'review'});
-await flowOldRace;
-check('old request finally cannot unlock newer request',flowHarness.state().busy&&flowEl('generate').disabled&&flowHarness.state().active);
-flowRequests[6].resolve({title:'race winner',status:'review'});await flowNewRace;
-check('new request finishes with correct state',flowHarness.state().analysis.title==='race winner'&&!flowHarness.state().busy&&!flowEl('generate').disabled);
-flowEl('story').value='Synthetic provider outage story.';
-flowEl('provider-consent').checked=true;
-const flowErrorCase=flowSubmit();
-flowRequests[7].reject(new Error('Synthetic provider offline'));await flowErrorCase;
-check('real provider failure offers manual handoff',flowEvents.some(x=>x[0]==='handoff'&&x[1]==='analysis'));
-
+// The detailed synthetic deferred provider/OS checks live in generate-ux.test.mjs.
+check('Generate is the only primary action',html.includes('id="generate" type="submit">Generate</button>'));
+check('old interpretation panel contains no visible controls',html.includes('<section id="handoff" hidden aria-hidden="true"></section>'));
+check('no abandoned sample or import buttons',!html.includes('id="example"')&&!html.includes('id="paste"')&&!html.includes('id="import"'));
+check('disconnected site never fabricates generated output',html.includes('AI generation is not connected to this preview yet.'));
+check('single Generate can chain analysis and practice',html.includes("const a=await post('/api/analyze'")&&html.includes("const p=await post('/api/generate'"));
+check('iOS and Android mobile variants included',html.includes('dataset.platform=ios')&&html.includes('data-platform="android"'));
 
 console.log(JSON.stringify({passed:passed.length,tests:passed,provider:'mocked',semanticEvaluation:'not run'},null,2));
