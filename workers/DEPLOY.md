@@ -1,124 +1,17 @@
-# Cloudflare Worker — Deploy Guide
+# Atune Studio Worker — isolated staging only
 
-One-time setup. Takes ~5 minutes.
+Do not use the legacy shared JWT key or deploy this branch over existing production data. The current Worker uses per-device HMAC keys, namespaced R2 object keys and owner-scoped Durable Object job names. Existing objects and signed links require explicit migration/retirement. No live environment was provisioned by this development work.
 
-## Prerequisites
+## Local qualification
+From workers/ install the existing Wrangler development dependency and run node scripts/local-qualification.mjs on Linux. It creates a temporary local-only configuration, random fixture keys, ephemeral local R2/DO storage and a loopback runtime. It does not use any production credential or deploy. CI executes the same script. The desktop client enforces HTTPS, so this test exercises Worker HTTP boundaries directly, not desktop-to-cloud TLS. The Worker toolchain has no committed lockfile yet; record its resolved version in release evidence.
 
-- [Node.js 18+](https://nodejs.org)
-- A Cloudflare account (free tier works)
-- `wrangler` CLI (installed in this repo as a dev dependency)
+## Approved staging procedure (requires owner authorization)
+1. Confirm a separate staging Worker name, a distinct nonproduction R2 bucket and separate Durable Object namespace. Use an explicit staging config; never run an unqualified default deploy. Disable any public bucket endpoint and approve retention/cleanup, logs, usage budget and migration.
+2. Provision DEVICE_SIGNING_KEYS_JSON as a Worker secret mapping each authorized device ID to a different cryptographically random secret of at least 32 characters. Provision a separate UPLOAD_SIGNING_SECRET. Never commit or log secrets. Use approved per-device enrollment only; the old JWT_SIGNING_SECRET is not accepted.
+3. Configure short upload/share TTLs and verify the exact Worker version and bindings before deploying to the isolated staging target. Approval is separate from this guide.
+4. Configure each desktop with the approved staging HTTPS origin and ONLY its own per-device key, stored through OS-backed credential storage. Do not share credentials in chat, commit them or use plaintext fallback.
+5. Upload a synthetic ready rendered recording (32 MiB max). Request /presign using a signed device token and local rec-...mp4 or rec-...webm key, exact MIME, bytes and SHA-256. Verify checksum-bound receipt, exact retry and different payload conflict. Queue and read status; validate cross-device denial, tampered links, expiry and missing object. A signed share link is a bearer URL, not private to an authenticated account.
+6. Revoke one enrolled device and confirm new requests fail. Existing signed links remain usable until expiry; this is a known limitation. Confirm no sensitive content or credentials in operational logs.
+7. Record exact commit, Worker version, distinct binding IDs, device test IDs, evidence and independent reviewer. Remove only disposable staging fixtures under approved retention/cleanup procedure. Do not remove production objects.
 
-```
-cd workers
-npm install
-```
-
-## 1. Authenticate
-
-```
-npx wrangler login
-```
-
-Your browser opens. Approve access. Close the tab when done.
-
-## 2. Create the R2 bucket
-
-```
-npx wrangler r2 bucket create mob-recordings
-```
-
-No ID to copy — the binding name `MOB_BUCKET` in `wrangler.toml` already maps to it.
-
-## 3. Set secrets
-
-Secrets are never stored in `wrangler.toml`. Set them once:
-
-```
-npx wrangler secret put JWT_SIGNING_SECRET
-# Paste any long random string, e.g.:
-#   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-# This is the SAME value the desktop app's Output → Cloud "API Token"
-# field holds — the app signs a device-scoped JWT with it (ADR-003,
-# recorder/src/main/cloudflare/deviceAuth.js) and the Worker verifies that
-# JWT with the same secret (workers/src/auth.js). It is still one shared
-# secret, not a per-device one — see auth.js's own top comment for exactly
-# what that does and doesn't protect against.
-
-npx wrangler secret put UPLOAD_SIGNING_SECRET
-# Paste a DIFFERENT long random string (same generation command works) —
-# this one signs the time-limited R2 upload URLs and must not be the same
-# value as JWT_SIGNING_SECRET.
-```
-
-## 4. Deploy
-
-```
-npx wrangler deploy
-```
-
-Output includes your worker URL, e.g.:
-```
-https://mob-recorder.<your-subdomain>.workers.dev
-```
-
-## 5. Test
-
-The Worker now verifies a signed JWT, not a raw Bearer token, so testing
-with curl needs an actual signed token rather than pasting the secret
-directly:
-
-```bash
-export WORKER_URL="https://mob-recorder.<your-subdomain>.workers.dev"
-export SECRET="<the JWT_SIGNING_SECRET you set above>"
-
-# Run from the workers/ directory — signs a short-lived test token with
-# the same function auth.js verifies with.
-TOKEN=$(node --input-type=module -e "
-import { signDeviceToken } from './src/auth.js';
-console.log(await signDeviceToken('test-device', process.env.SECRET));
-")
-
-# Should return a presigned upload URL
-curl -s -X POST "$WORKER_URL/presign" \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"key":"test-rec-001.mp4","mimeType":"video/mp4","deviceId":"test-device"}' | jq .
-```
-
-Expected response:
-```json
-{
-  "presignedUrl": "https://mob-recorder.*.workers.dev/upload/test-rec-001.mp4?sig=...&exp=...",
-  "r2Key": "test-rec-001.mp4",
-  "expiresAt": "2025-..."
-}
-```
-
-## 6. Configure the desktop app
-
-Open MOB Recorder → Output → Cloud. Enter:
-- **Worker URL**: the URL from step 4
-- **API Token**: the `JWT_SIGNING_SECRET` value from step 3 — the app
-  signs its own device JWT with this value on every request; it is never
-  sent as-is.
-
-Or set environment variables before launching:
-```
-CLOUDFLARE_WORKER_URL=https://... CLOUDFLARE_API_TOKEN=... npm start
-```
-
-## Redeploy after code changes
-
-```
-cd workers
-npx wrangler deploy
-```
-
-## Local dev
-
-```
-npx wrangler dev
-# Worker runs at http://localhost:8787
-```
-
-Point the desktop app at `http://localhost:8787` to test without deploying.
+No large-file resumable transfer, automatic enrollment lifecycle, public release, or live provider qualification is claimed. Remote staging and owner approval remain outstanding.

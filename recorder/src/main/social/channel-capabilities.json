@@ -1,0 +1,119 @@
+{
+  "reviewedAt": "2026-12-09",
+  "ownerSignoff": null,
+  "policy": "Documentation is not a grant of access. All unqualified API actions fail closed. Manual handoff opens a provider website only; no transfer or receipt.",
+  "channels": [
+    {
+      "platform": "youtube",
+      "label": "YouTube",
+      "accountType": "Owned video channel",
+      "integration": "configured_read_pilot",
+      "publish": "unverified",
+      "listComments": "approval_required",
+      "reply": "unverified",
+      "requirements": [
+        "Authorized desktop OAuth client",
+        "Read-only consent and verified channel",
+        "Live outbound qualification"
+      ],
+      "sources": [
+        "https://developers.google.com/youtube/v3"
+      ],
+      "manualUrl": "https://studio.youtube.com/"
+    },
+    {
+      "platform": "instagram",
+      "label": "Instagram",
+      "accountType": "Professional business or creator",
+      "integration": "manual_only",
+      "publish": "approval_required",
+      "listComments": "approval_required",
+      "reply": "approval_required",
+      "requirements": [
+        "Approved app product and professional account",
+        "Instagram Login basic, content publishing and manage-comments grants",
+        "Owned-media verification and live app review"
+      ],
+      "sources": [
+        "https://developers.facebook.com/documentation/business-messaging/instagram-messaging/changelog/",
+        "https://developers.facebook.com/docs/graph-api/webhooks/getting-started/webhooks-for-instagram"
+      ],
+      "manualUrl": "https://www.instagram.com/"
+    },
+    {
+      "platform": "facebook",
+      "label": "Facebook",
+      "accountType": "Authorized Page",
+      "integration": "manual_only",
+      "publish": "approval_required",
+      "listComments": "approval_required",
+      "reply": "approval_required",
+      "requirements": [
+        "Authorized Page roles and Page token",
+        "pages_manage_posts and appropriate read/engagement permissions",
+        "Versioned API and app review"
+      ],
+      "sources": [
+        "https://developers.facebook.com/docs/graph-api/reference/page/feed/",
+        "https://developers.facebook.com/docs/graph-api/reference/object/comments/"
+      ],
+      "manualUrl": "https://www.facebook.com/"
+    },
+    {
+      "platform": "linkedin",
+      "label": "LinkedIn",
+      "accountType": "Authorized organization",
+      "integration": "manual_only",
+      "publish": "approval_required",
+      "listComments": "approval_required",
+      "reply": "approval_required",
+      "requirements": [
+        "Approved Community Management access and organization role",
+        "Post permissions and separate social-feed comment scopes",
+        "Supported API version and live quota qualification"
+      ],
+      "sources": [
+        "https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/posts-api?view=li-lms-2026-09",
+        "https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/comments-api?view=li-lms-2026-10"
+      ],
+      "manualUrl": "https://www.linkedin.com/feed/"
+    },
+    {
+      "platform": "tiktok",
+      "label": "TikTok",
+      "accountType": "Authorized creator",
+      "integration": "manual_only",
+      "publish": "approval_required",
+      "listComments": "unverified",
+      "reply": "unverified",
+      "requirements": [
+        "Approved Content Posting API and creator consent",
+        "Unaudited Direct Post restricted to private visibility",
+        "Separate commercially authorized comment access; Research Tools not eligible"
+      ],
+      "sources": [
+        "https://developers.tiktok.com/docs/en/content-posting-api-get-started",
+        "https://developers.tiktok.com/docs/en/research-api-faq/"
+      ],
+      "manualUrl": "https://www.tiktok.com/"
+    },
+    {
+      "platform": "x",
+      "label": "X",
+      "accountType": "Authorized user",
+      "integration": "manual_only",
+      "publish": "approval_required",
+      "listComments": "unverified",
+      "reply": "unverified",
+      "requirements": [
+        "User OAuth scopes",
+        "Owner-approved access and API spend budget",
+        "Account-specific reply eligibility and restrictions"
+      ],
+      "sources": [
+        "https://docs.x.com/x-api/posts/create-post"
+      ],
+      "manualUrl": "https://x.com/"
+    }
+  ]
+}

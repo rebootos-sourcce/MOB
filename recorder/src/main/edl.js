@@ -4,14 +4,6 @@
 
 const db = require('./db/sqlite');
 
-// Full undo history per recording, kept in main-process memory (not
-// persisted — an app restart clearing it is the same tradeoff every normal
-// app's undo history makes). Every applyCuts() pushes a snapshot of the EDL
-// as it stood before that call, so repeated Ctrl+Z walks all the way back
-// to the original uncut state. applyCuts() used to DELETE the previous
-// state with no way back at all.
-const _undoStacks = new Map(); // recordingId -> array of previous edl_entries snapshots
-
 /**
  * Subtract cuts from already-kept source segments, composing on top of previous edits.
  * Each cut is a {start_ms, end_ms} in source-timeline coordinates; the segments are
@@ -45,72 +37,46 @@ function composeCuts(prevEntries, cuts) {
  * @param {Array<{start_ms:number, end_ms:number}>} cuts  sorted or unsorted removal ranges
  * @returns {Array<{seq,source_start_ms,source_end_ms,output_start_ms,output_end_ms}>} kept segments
  */
-function applyCuts(recordingId, totalDurationMs, cuts) {
-  const prevEntries = db.all('SELECT * FROM edl_entries WHERE recording_id = ? ORDER BY seq', [recordingId]);
-  if (!_undoStacks.has(recordingId)) _undoStacks.set(recordingId, []);
-  _undoStacks.get(recordingId).push(prevEntries);
+function planCuts(prevEntries,totalDurationMs,cuts){
+  if(!Number.isFinite(totalDurationMs)||totalDurationMs<=0)throw Error('Recording duration unavailable');
+  if(!Array.isArray(cuts)||cuts.length>10000||!cuts.every(c=>c&&Number.isFinite(c.start_ms)&&Number.isFinite(c.end_ms)&&c.start_ms>=0&&c.end_ms>c.start_ms&&c.end_ms<=totalDurationMs))throw Error('Invalid source cut range');
+  if(!cuts.length)return {changed:false,entries:prevEntries};
+  const original=prevEntries.length?prevEntries:[{source_start_ms:0,source_end_ms:totalDurationMs}];
+  const kept=composeCuts(original,mergeCuts(cuts));
+  if(!kept.length)throw Error('Cuts would remove the entire recording');
+  const same=kept.length===original.length&&kept.every((s,i)=>s.source_start_ms===original[i].source_start_ms&&s.source_end_ms===original[i].source_end_ms);
+  if(same)return {changed:false,entries:prevEntries};
+  let cursor=0;
+  const entries=kept.map((s,seq)=>{
+    const duration=s.source_end_ms-s.source_start_ms;
+    const entry={seq,...s,output_start_ms:cursor,output_end_ms:cursor+duration};
+    cursor+=duration;return entry;
+  });
+  return {changed:true,entries};
+}
 
-  const merged = mergeCuts(cuts);
-
-  // Compose: subtract new cuts from the already-kept source ranges so each
-  // editing action (remove fillers, trim silences, manual trim, retakes) stacks
-  // on top of the previous one instead of replacing it wholesale. If there are
-  // no prior entries the recording is uncut — build the initial kept segments
-  // from scratch against the full source duration.
-  let kept;
-  if (prevEntries.length) {
-    kept = composeCuts(prevEntries, merged);
-  } else {
-    kept = [];
-    let cursor = 0;
-    for (const cut of merged) {
-      if (cut.start_ms > cursor) kept.push({ source_start_ms: cursor, source_end_ms: cut.start_ms });
-      cursor = cut.end_ms;
-    }
-    if (cursor < totalDurationMs) kept.push({ source_start_ms: cursor, source_end_ms: totalDurationMs });
-  }
-
-  // Compute output positions and persist
-  // Fix #9: single transaction — avoids N+1 debounced persist cycles
-  let outputCursor = 0;
-  const entries = [];
-
-  db.exec('BEGIN');
-  try {
-    db.run('DELETE FROM edl_entries WHERE recording_id = ?', [recordingId]);
-
-    for (let i = 0; i < kept.length; i++) {
-      const seg = kept[i];
-      const duration = seg.source_end_ms - seg.source_start_ms;
-      const entry = {
-        seq: i,
-        source_start_ms: seg.source_start_ms,
-        source_end_ms:   seg.source_end_ms,
-        output_start_ms: outputCursor,
-        output_end_ms:   outputCursor + duration,
-      };
-      entries.push(entry);
-
-      db.run(
-        `INSERT INTO edl_entries (recording_id, seq, source_start_ms, source_end_ms, output_start_ms, output_end_ms)
-         VALUES (?, ?, ?, ?, ?, ?)`,
-        [recordingId, entry.seq, entry.source_start_ms, entry.source_end_ms, entry.output_start_ms, entry.output_end_ms]
-      );
-
-      outputCursor += duration;
-    }
-
-    db.exec('COMMIT');
-  } catch (err) {
-    // Some SQLite errors (e.g. SQLITE_FULL, SQLITE_NOMEM) auto-rollback the
-    // transaction themselves; an explicit ROLLBACK on top of that throws
-    // "cannot rollback - no transaction is active" and replaces the real
-    // error with that one. Swallow it and always surface the original.
-    try { db.exec('ROLLBACK'); } catch (_) { /* transaction already gone */ }
-    throw err;
-  }
-
-  return entries;
+function writeEntries(database,recordingId,entries){
+  database.run('DELETE FROM edl_entries WHERE recording_id = ?', [recordingId]);
+  for(const entry of entries)database.run(
+    'INSERT INTO edl_entries (recording_id,seq,source_start_ms,source_end_ms,output_start_ms,output_end_ms,clip_id) VALUES (?,?,?,?,?,?,?)',
+    [recordingId,entry.seq,entry.source_start_ms,entry.source_end_ms,entry.output_start_ms,entry.output_end_ms,entry.clip_id??null]
+  );
+}
+function transaction(database,fn){
+  database.exec('BEGIN IMMEDIATE');
+  try{const result=fn();database.exec('COMMIT');return result;}
+  catch(err){try{database.exec('ROLLBACK');}catch(_){}throw err;}
+}
+function applyCuts(recordingId,totalDurationMs,cuts,database=db){
+  return transaction(database,()=>{
+    const prev=loadEdl(recordingId,database);
+    const plan=planCuts(prev,totalDurationMs,cuts);
+    if(!plan.changed)return prev;
+    const next=(database.get('SELECT MAX(revision) AS n FROM edl_undo WHERE recording_id=?',[recordingId]).n??0)+1;
+    database.run('INSERT INTO edl_undo VALUES(?,?,?)',[recordingId,next,JSON.stringify(prev)]);
+    writeEntries(database,recordingId,plan.entries);
+    return plan.entries;
+  });
 }
 
 /**
@@ -148,40 +114,21 @@ function remapTimestamp(edlEntries, sourceMs) {
  * @param {string} recordingId
  * @returns {Array}
  */
-function loadEdl(recordingId) {
-  return db.all(
-    'SELECT * FROM edl_entries WHERE recording_id = ? ORDER BY seq',
-    [recordingId]
-  );
+function loadEdl(recordingId,database=db){
+  return database.all('SELECT * FROM edl_entries WHERE recording_id = ? ORDER BY seq',[recordingId]);
 }
-
-function canUndo(recordingId) {
-  const stack = _undoStacks.get(recordingId);
-  return !!(stack && stack.length);
+function canUndo(recordingId,database=db){
+  return !!database.get('SELECT revision FROM edl_undo WHERE recording_id=? LIMIT 1',[recordingId]);
 }
-
-/** Restores the EDL to the state it was in before the most recent applyCuts() call. */
-function undoLastCut(recordingId) {
-  const stack = _undoStacks.get(recordingId);
-  if (!stack || !stack.length) throw new Error('Nothing to undo');
-  const prevEntries = stack.pop();
-
-  db.exec('BEGIN');
-  try {
-    db.run('DELETE FROM edl_entries WHERE recording_id = ?', [recordingId]);
-    for (const entry of prevEntries) {
-      db.run(
-        `INSERT INTO edl_entries (recording_id, seq, source_start_ms, source_end_ms, output_start_ms, output_end_ms, clip_id)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
-        [recordingId, entry.seq, entry.source_start_ms, entry.source_end_ms, entry.output_start_ms, entry.output_end_ms, entry.clip_id ?? null]
-      );
-    }
-    db.exec('COMMIT');
-  } catch (err) {
-    try { db.exec('ROLLBACK'); } catch (_) { /* transaction already gone */ }
-    throw err;
-  }
-  return prevEntries;
+function undoLastCut(recordingId,database=db){
+  return transaction(database,()=>{
+    const row=database.get('SELECT revision,snapshot_json FROM edl_undo WHERE recording_id=? ORDER BY revision DESC LIMIT 1',[recordingId]);
+    if(!row)throw Error('Nothing to undo');
+    const entries=JSON.parse(row.snapshot_json);
+    writeEntries(database,recordingId,entries);
+    database.run('DELETE FROM edl_undo WHERE recording_id=? AND revision=?',[recordingId,row.revision]);
+    return entries;
+  });
 }
 
 function mergeCuts(cuts) {
@@ -199,4 +146,4 @@ function mergeCuts(cuts) {
   return out;
 }
 
-module.exports = { applyCuts, remapTimestamp, loadEdl, canUndo, undoLastCut, _composeCuts: composeCuts };
+module.exports = { applyCuts, remapTimestamp, loadEdl, canUndo, undoLastCut, _composeCuts: composeCuts, planCuts };

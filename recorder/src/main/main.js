@@ -3,8 +3,9 @@ const path = require('path');
 const { app, BrowserWindow, ipcMain, desktopCapturer, screen, dialog, shell, globalShortcut, Menu, systemPreferences } = require('electron');
 const settings = require('./settings');
 const ffmpeg = require('./ffmpeg');
-const { RawRecording, sweepOldRaw } = require('./recording-files');
+const { RawRecording, listRecoverableRaw } = require('./recording-files');
 const windows = require('./windows');
+const { allowed: ipcAllowed } = require('./ipc/policy');
 const { clampRegionToDisplay } = require('./region');
 const Shapes = require('../shared/shapes');
 const EventEmitter = require('events');
@@ -14,12 +15,13 @@ const editHandlers = require('./ipc/edit-handlers');
 const productionHandlers = require('./ipc/production-handlers');
 const voiceHandlers = require('./ipc/voice-handlers');
 const syncHandlers  = require('./ipc/sync-handlers');
+const socialHandlers = require('./ipc/social-handlers');
 const db = require('./db/sqlite');
 const { reconcileOrphanedRecordings } = require('./db/reconcile');
 const portability = require('./db/portability');
 const { getDeviceId } = require('./identity');
 const { recordingKey } = require('./r2/key');
-const { loadEdl, remapTimestamp } = require('./edl');
+const { loadEdl } = require('./edl');
 const crypto = require('crypto');
 const logger = require('./logger');
 
@@ -30,6 +32,14 @@ const bus = new EventEmitter();
 if (process.env.MOB_SHOT || process.env.MOB_SMOKE) {
   app.setPath('userData', require('path').join(app.getPath('temp'), 'mob-recorder-testprofile-' + process.pid));
 }
+
+// Only the explicitly enabled synthetic smoke path changes these switches.
+if(process.env.MOB_SMOKE==='1'){
+  app.commandLine.appendSwitch('use-fake-device-for-media-stream');
+  app.commandLine.appendSwitch('use-fake-ui-for-media-stream');
+}
+const smokeDiagnostics=process.env.MOB_SMOKE==='1'?require('./smoke-diagnostics'):null;
+smokeDiagnostics?.write('startup',{packaged:app.isPackaged,platform:process.platform});
 
 // #69: console.* in a packaged app goes nowhere — every existing
 // console.error/warn call across the main process (identity.js, settings.js,
@@ -68,6 +78,7 @@ let control = null;
 // mid-session shouldn't nuke a running app the user can already see and use.
 process.on('uncaughtException', (err) => {
   logger.error('uncaughtException: ' + (err && err.stack || err));
+  if(smokeDiagnostics){smokeDiagnostics.write('uncaught',{error:String(err?.stack||err)});app.exit(1);return;}
   if (!control) {
     dialog.showErrorBox('MOB Recorder failed to start', String(err && err.stack || err));
     app.quit();
@@ -76,6 +87,7 @@ process.on('uncaughtException', (err) => {
 });
 process.on('unhandledRejection', (reason) => {
   logger.error('unhandledRejection: ' + (reason && reason.stack || reason));
+  if(smokeDiagnostics){smokeDiagnostics.write('rejection',{error:String(reason?.stack||reason)});app.exit(1);return;}
   if (!control) {
     dialog.showErrorBox('MOB Recorder failed to start', String(reason && reason.stack || reason));
     app.quit();
@@ -94,14 +106,21 @@ process.on('unhandledRejection', (reason) => {
 // "IPC errors" and "ffmpeg stderr tails" parts of the task with no changes
 // to ffmpeg.js or any individual handler file.
 const _origIpcHandle = ipcMain.handle.bind(ipcMain);
-ipcMain.handle = (channel, listener) => _origIpcHandle(channel, async (...args) => {
+ipcMain.handle = (channel, listener) => _origIpcHandle(channel, async (event, ...args) => {
+  if (!ipcAllowed(windows.getTrustedRole(event), 'invoke', channel)) throw new Error('IPC access denied');
   try {
-    return await listener(...args);
+    return await listener(event, ...args);
   } catch (err) {
     logger.error('IPC "' + channel + '" failed: ' + (err && err.message || err));
     throw err;
   }
 });
+
+function onTrusted(channel, listener) {
+  ipcMain.on(channel, (event, ...args) => {
+    if (ipcAllowed(windows.getTrustedRole(event), 'send', channel)) listener(event, ...args);
+  });
+}
 
 // app.quit() is async — it does NOT stop this script from running on. Without
 // the process.exit() below, a losing second instance (e.g. the portable .exe
@@ -194,7 +213,7 @@ function ensureRecorder() {
 /** Resets the state machine after the recorder window dies or hangs mid-take. */
 function recoverFromRecorderLoss(message) {
   if (finalizeTimeoutTimer) { clearTimeout(finalizeTimeoutTimer); finalizeTimeoutTimer = null; }
-  if (rec.raw) { try { rec.raw.end(); } catch (_) {} rec.raw = null; }
+  if (rec.raw) { const saved=rec.raw.path; rec.raw.end().catch(()=>{}); rec.raw=null; message+=' Raw recording retained at '+saved; }
   rec.state = 'idle';
   rec.startedAt = 0;
   rec.message = message;
@@ -326,7 +345,7 @@ async function listSources() {
   const displays = screen.getAllDisplays();
   const primaryId = String(screen.getPrimaryDisplay().id);
   return sources
-    .filter((s) => !/^MOB Recorder$|^Camera$/.test(s.name)) // hide our own windows
+    .filter((s) => !/^(MOB Recorder|Atune Studio|Camera)$/.test(s.name)) // hide our own windows
     .map((s) => {
       const isScreen = s.id.startsWith('screen:');
       const display = isScreen ? displays.find((d) => String(d.id) === String(s.display_id)) : null;
@@ -466,7 +485,8 @@ function stopRecording() {
     // immediately instead of leaving an orphan for the 2-day sweep.
     if (rec.raw) {
       const rawPath = rec.raw.path;
-      rec.raw.end().then(() => require('fs').promises.unlink(rawPath)).catch(() => {});
+      const canceledRaw=rec.raw;
+      canceledRaw.end().then(() => { if(canceledRaw.bytes===0&&!canceledRaw.hadError)return require('fs').promises.unlink(rawPath); }).catch(() => {});
       rec.raw = null;
     }
     publishState();
@@ -615,10 +635,15 @@ async function finalizeRecording(durationMs, rawVideoCodec) {
       defaultPath: outputPath,
       filters: format === 'mp4' ? [{ name: 'MP4 video', extensions: ['mp4'] }] : [{ name: 'WebM video', extensions: ['webm'] }]
     });
-    if (!res.canceled && res.filePath) outputPath = res.filePath;
+    if (res.canceled || !res.filePath) {
+      await raw.end();rec.state='idle';rec.startedAt=0;rec.markers=[];
+      rec.message='Save canceled. Raw recording retained at '+raw.path;publishState();return;
+    }
+    outputPath = res.filePath;
   }
 
   const finalizeAbort = new AbortController();
+  let encoded=false;
   try {
     const result = await withTimeout(
       raw.finalize(outputPath, {
@@ -633,10 +658,7 @@ async function finalizeRecording(durationMs, rawVideoCodec) {
       'Finalize timed out — the encoder may be stuck.',
       () => finalizeAbort.abort()
     );
-    rec.state = 'idle';
-    rec.startedAt = 0;
-    setCompact(false);
-    publishState();
+    encoded=true;
     const { id: newRecId, warning: dbWarning } = persistRecordingRow(result.output, durationMs, format, s.recording.codec);
     persistMarkers(newRecId);
     // Durability: this INSERT is the only record a finished take exists.
@@ -644,6 +666,8 @@ async function finalizeRecording(durationMs, rawVideoCodec) {
     // crash or forced quit inside that window otherwise leaves a complete
     // video file with no row, invisible to the app forever.
     await db.flush();
+    if(!dbWarning)await require('fs').promises.unlink(raw.path).catch(()=>{});
+    rec.state='idle';rec.startedAt=0;setCompact(false);publishState();
     sendControl('finalize:done', { path: result.output, durationMs, format, dbWarning });
     bus.emit('finalized', { path: result.output, durationMs });
     if (!dbWarning) generateThumbnailFor(newRecId, result.output);
@@ -654,26 +678,24 @@ async function finalizeRecording(durationMs, rawVideoCodec) {
     // works but obscures.
     let err = caughtErr;
     // Hardware encoder missing/failing? Retry once with libx264.
-    if (format === 'mp4' && s.recording.codec !== 'h264') {
+    if (!encoded && !raw.hadError && !finalizeAbort.signal.aborted && !/Output already exists|Output extension|Cannot safely publish/.test(err.message) && format === 'mp4' && s.recording.codec !== 'h264') {
       try {
         const retryRaw = raw; // raw file still exists because finalize failed before unlink
         const retryAbort = new AbortController();
         const result = await withTimeout(
-          ffmpeg.finalize(retryRaw.path, outputPath, {
+          retryRaw.finalize(outputPath, {
             format, codec: 'h264', quality: s.recording.quality, fps: s.recording.fps, durationMs, rawVideoCodec
           }, (p) => sendControl('finalize:progress', p), retryAbort.signal),
           FINALIZE_TIMEOUT_MS,
           'Finalize timed out — the encoder may be stuck.',
           () => retryAbort.abort()
         );
-        try { require('fs').unlinkSync(retryRaw.path); } catch (_) { /* ignore */ }
-        rec.state = 'idle';
-        rec.startedAt = 0;
-        setCompact(false);
-        publishState({ message: `Encoder "${s.recording.codec}" failed, saved with H.264 instead.` });
+        encoded=true;
         const { id: retryRecId, warning: dbWarning } = persistRecordingRow(result.output, durationMs, format, 'h264');
         persistMarkers(retryRecId);
         await db.flush();
+        if(!dbWarning)await require('fs').promises.unlink(retryRaw.path).catch(()=>{});
+        rec.state='idle';rec.startedAt=0;setCompact(false);publishState();
         sendControl('finalize:done', { path: result.output, durationMs, format, note: `Encoder "${s.recording.codec}" failed, saved with H.264 instead.`, dbWarning });
         bus.emit('finalized', { path: result.output, durationMs });
         if (!dbWarning) generateThumbnailFor(retryRecId, result.output);
@@ -784,6 +806,7 @@ function safeSettings(s) {
 
 ipcMain.handle('settings:get', () => safeSettings(settings.get()));
 ipcMain.handle('settings:set', (_e, patch) => {
+  if (!patch || typeof patch !== 'object' || Array.isArray(patch) || Object.hasOwn(patch, 'cloudflare')) throw Error('Cloud configuration requires dedicated settings action');
   const result = safeSettings(settings.set(patch));
   if (patch.hotkeys) registerShortcuts();
   return result;
@@ -807,8 +830,13 @@ ipcMain.handle('region:pick', async () => {
   return new Promise((resolve) => {
     regionPicker = windows.createRegionPickerWindow();
     let settled = false;
-    const onCancelled = () => finish({ ok: false, reason: 'cancelled' });
-    const onSelected = (_e, localRect) => handleSelected(localRect);
+    const isPicker = (event, channel) => regionPicker && !regionPicker.isDestroyed() && event.sender === regionPicker.webContents && ipcAllowed(windows.getTrustedRole(event), 'send', channel);
+    const onCancelled = (event) => { if (isPicker(event, 'region:cancelled')) finish({ ok: false, reason: 'cancelled' }); };
+    const onSelected = (event, localRect) => {
+      if (!isPicker(event, 'region:selected')) return;
+      if (!localRect || !['x', 'y', 'width', 'height'].every(key => Number.isFinite(localRect[key])) || localRect.width <= 0 || localRect.height <= 0) return;
+      handleSelected(localRect);
+    };
     const finish = (result) => {
       if (settled) return;
       settled = true;
@@ -824,8 +852,8 @@ ipcMain.handle('region:pick', async () => {
       regionPicker = null;
       resolve(result);
     };
-    ipcMain.once('region:cancelled', onCancelled);
-    ipcMain.once('region:selected', onSelected);
+    ipcMain.on('region:cancelled', onCancelled);
+    ipcMain.on('region:selected', onSelected);
     async function handleSelected(localRect) {
       // The overlay's own bounds are the origin for its mouse coordinates —
       // regionPickerBounds() is the union of every display, not any one
@@ -874,14 +902,14 @@ function dropMarker(type) {
   // the take ends. Writing straight to it left "Retake marked at 00:00:03"
   // showing as the idle-state message once the take finished, well past
   // when it meant anything.
-  publishState({ message: (type === 'chapter' ? 'Chapter marker dropped at ' : 'Retake marked at ') + toSrtTime(atMs).slice(0, 8) });
+  publishState({ message: (type === 'chapter' ? 'Chapter marker dropped at ' : 'Retake marked at ') + formatMarkerTime(atMs) });
   return { ok: true, atMs };
 }
 ipcMain.handle('recording:dropMarker', (_e, { type }) => dropMarker(type));
 ipcMain.handle('mic:set', (_e, on) => setMic(on));
 ipcMain.handle('bubble:toggle', () => toggleBubble());
 ipcMain.handle('bubble:contextMenu', () => showBubbleMenu());
-ipcMain.on('bubble:resize', (_e, ev) => handleBubbleResize(ev));
+onTrusted('bubble:resize', (_e, ev) => handleBubbleResize(ev));
 ipcMain.handle('dialog:chooseSaveDir', async () => {
   const res = await dialog.showOpenDialog(control, { properties: ['openDirectory', 'createDirectory'], defaultPath: settings.get().recording.saveDir });
   if (res.canceled || !res.filePaths[0]) return null;
@@ -937,17 +965,10 @@ ipcMain.handle('waveform:load', async (_e, filePath) => {
   }
 });
 
-function toSrtTime(ms) {
-  // A NaN or negative value (e.g. from a bad EDL remap) used to produce an
-  // unplayable "NaN:NaN:NaN,NaN" cue instead of a clamped, valid timestamp.
-  ms = Number.isFinite(ms) && ms > 0 ? Math.round(ms) : 0;
-  const h = Math.floor(ms / 3600000);
-  const m = Math.floor((ms % 3600000) / 60000);
-  const s = Math.floor((ms % 60000) / 1000);
-  const f = ms % 1000;
-  return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')},${String(f).padStart(3,'0')}`;
+function formatMarkerTime(ms) {
+  const seconds = Math.max(0, Math.floor(Number.isFinite(ms) ? ms / 1000 : 0));
+  return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60].map(n => String(n).padStart(2, '0')).join(':');
 }
-function toVttTime(ms) { return toSrtTime(ms).replace(',', '.'); }
 
 ipcMain.handle('captions:export', async (_e, { recordingId, format = 'srt' }) => {
   const transcript = db.get(
@@ -955,41 +976,14 @@ ipcMain.handle('captions:export', async (_e, { recordingId, format = 'srt' }) =>
     [recordingId]
   );
   if (!transcript) throw new Error('No transcript for recording ' + recordingId);
-  const segs = db.all(
-    "SELECT start_ms, end_ms, text FROM segments WHERE transcript_id = ? AND type = 'speech' ORDER BY seq",
-    [transcript.id]
-  );
-  if (!segs.length) throw new Error('No caption segments found');
+  const recRow = db.get('SELECT path,duration_ms FROM recordings WHERE id = ?', [recordingId]);
+  if (!recRow) throw Error('Recording not found');
+  const words = db.all('SELECT word,start_ms,end_ms FROM words WHERE transcript_id=? ORDER BY start_ms',[transcript.id]);
+  const {timelineCaptions,captionFile}=require('./caption-timeline');
+  const captions=timelineCaptions(words,loadEdl(recordingId),recRow.duration_ms);
+  if(!captions.length)throw Error('No retained caption words');
+  const content=captionFile(captions,format);
 
-  // Remap through the EDL so exported captions match what the user actually
-  // cut, not the original recording. remapTimestamp() returns null for a
-  // timestamp inside a cut; a segment whose start maps to null was removed
-  // entirely and is dropped, and an end that lands inside a cut is pulled
-  // back to just before it (sourceMs - 1) so a partially-cut segment is
-  // clipped to what survived rather than thrown away outright.
-  const edlEntries = loadEdl(recordingId);
-  const remapped = edlEntries.length
-    ? segs.map(seg => {
-        const start = remapTimestamp(edlEntries, seg.start_ms);
-        if (start === null) return null;
-        let end = remapTimestamp(edlEntries, Math.max(seg.start_ms, seg.end_ms - 1));
-        if (end === null) end = start + 1;
-        return { start_ms: start, end_ms: Math.max(start + 1, end), text: seg.text };
-      }).filter(Boolean)
-    : segs;
-  if (!remapped.length) throw new Error('All caption segments fall inside cuts for this recording');
-
-  let content;
-  if (format === 'vtt') {
-    const body = remapped.map(seg => `${toVttTime(seg.start_ms)} --> ${toVttTime(seg.end_ms)}\n${seg.text}`).join('\n\n');
-    content = 'WEBVTT\n\n' + body + '\n';
-  } else {
-    content = remapped.map((seg, i) =>
-      `${i + 1}\n${toSrtTime(seg.start_ms)} --> ${toSrtTime(seg.end_ms)}\n${seg.text}\n`
-    ).join('\n');
-  }
-
-  const recRow = db.get('SELECT path FROM recordings WHERE id = ?', [recordingId]);
   const base = recRow && recRow.path ? path.basename(recRow.path, path.extname(recRow.path)) : 'captions';
   const { canceled, filePath } = await dialog.showSaveDialog(control, {
     defaultPath: base + '.' + format,
@@ -1040,7 +1034,7 @@ ipcMain.handle('recording:delete', (_e, { recordingId, deleteFile = false }) => 
 });
 
 // From the hidden recorder window
-ipcMain.on('recorder:chunk', (_e, chunk) => {
+onTrusted('recorder:chunk', (_e, chunk) => {
   if (!rec.raw) return;
   rec.raw.append(chunk);
   // A disk error (most commonly disk-full) used to have no listener on the
@@ -1052,7 +1046,7 @@ ipcMain.on('recorder:chunk', (_e, chunk) => {
     stopRecording();
   }
 });
-ipcMain.on('recorder:state', (_e, msg) => {
+onTrusted('recorder:state', (_e, msg) => {
   if (msg.warnings) {
     rec.warnings = msg.warnings;
     // #58, part 3: a warnings-only message (e.g. a device disconnecting
@@ -1081,11 +1075,11 @@ ipcMain.on('recorder:state', (_e, msg) => {
     publishState();
   }
 });
-ipcMain.on('recorder:done', (_e, msg) => { if (msg.perf) bus.emit('perf', msg.perf); finalizeRecording(msg.durationMs, msg.rawVideoCodec); });
+onTrusted('recorder:done', (_e, msg) => { if (msg.perf) bus.emit('perf', msg.perf); finalizeRecording(msg.durationMs, msg.rawVideoCodec); });
 // #58, part 2: relays the level analyser running on the real micStream (the
 // recorder window, hidden) to the control window's meter — plain
 // passthrough, no state kept here.
-ipcMain.on('recorder:micLevel', (_e, data) => { sendControl('recorder:micLevel', data); });
+onTrusted('recorder:micLevel', (_e, data) => { sendControl('recorder:micLevel', data); });
 
 // ---------------------------------------------------------------- lifecycle
 
@@ -1138,6 +1132,7 @@ function registerShortcuts() {
 
 app.whenReady().then(async () => {
   logger.init(app.getPath('userData'));
+  smokeDiagnostics?.write('app-ready');
   logger.info('app ready — version ' + app.getVersion() + ', platform ' + process.platform + ' ' + process.arch);
 
   // Two independent code audits (both triggered by a real Windows user
@@ -1166,6 +1161,7 @@ app.whenReady().then(async () => {
 
   // Initialize SQLite (ADR-001) and register IPC handlers before windows open.
   await db.init();
+  smokeDiagnostics?.write('database-ready');
   // A corrupt mob.db used to throw straight out of init(), landing in the
   // catch below: an error dialog, then app.quit() — on every subsequent
   // launch, forever, with no way back in. sqlite.js now quarantines a bad
@@ -1223,6 +1219,22 @@ app.whenReady().then(async () => {
     return { scanned: result.scanned, adoptedCount: result.adopted.length };
   });
 
+  const {createRelinker}=require('./relink-media');
+  const relinker=createRelinker({db,root:path.join(app.getPath('userData'),'relinked-media'),ownerId:getDeviceId(),probe:async file=>{
+    await new Promise((resolve,reject)=>require('node:child_process').execFile(ffmpeg.binaryPath(),['-v','error','-i',file,'-map','0:v:0','-frames:v','1','-f','null','-'],{timeout:30000,maxBuffer:1024*1024},err=>err?reject(Error('Cannot decode selected video')):resolve()));
+    return ffmpeg.probeDuration(file);
+  }});
+  ipcMain.handle('library:relink',async(event,{recordingId}={})=>{
+    const row=db.get('SELECT path,status FROM recordings WHERE id=?',[recordingId]);
+    if(!row||row.status!=='missing'||row.path!==null)throw Error('Only unlinked metadata imports can be relinked');
+    const win=BrowserWindow.fromWebContents(event.sender);
+    const picked=await dialog.showOpenDialog(win,{title:'Choose the original recording',properties:['openFile'],filters:[{name:'Video recordings',extensions:['mp4','webm']}]});
+    if(picked.canceled||!picked.filePaths.length)return {ok:false,canceled:true};
+    const approved=await dialog.showMessageBox(win,{type:'warning',buttons:['Cancel','Copy and relink'],defaultId:0,cancelId:0,message:'Confirm this is the original recording.',detail:'The imported metadata has no verified source checksum. Existing transcript and edit timing may be wrong if you select a different video. A managed copy will be created; your chosen original is not modified.'});
+    if(approved.response!==1)return {ok:false,canceled:true};
+    return relinker.relink(recordingId,picked.filePaths[0]);
+  });
+
   // #75: no way to get data out, back it up, or move it to a new machine.
   // mob.db holds everything that isn't the video file itself, and it's a
   // single sql.js file with no second copy — this is both the backup
@@ -1260,7 +1272,10 @@ app.whenReady().then(async () => {
     if (res.canceled || !res.filePaths.length) return { ok: false };
     let bundle;
     try {
-      bundle = JSON.parse(require('fs').readFileSync(res.filePaths[0], 'utf8'));
+      const fs=require('fs');
+      const stat=fs.statSync(res.filePaths[0]);
+      if(!stat.isFile()||stat.size>64*1024*1024)throw Error('Import file exceeds 64 MiB limit');
+      bundle = JSON.parse(fs.readFileSync(res.filePaths[0], 'utf8'));
     } catch (err) {
       throw new Error('Could not read that file as a MOB export: ' + err.message);
     }
@@ -1283,6 +1298,7 @@ app.whenReady().then(async () => {
   productionHandlers.register();
   voiceHandlers.register(sendControl, { startRecording, stopRecording, togglePause, setMic, dropMarker, getRecordingState: () => rec.state });
   syncHandlers.register(sendControl);
+  socialHandlers.register();
 
   // #69: app.getVersion() was never called anywhere — no build a bug report
   // could name. Shown in the UI (Hotkeys card) via this query.
@@ -1291,7 +1307,7 @@ app.whenReady().then(async () => {
   // Relays the recorder window's own log() lines (previously written only
   // into a hidden DOM element in a window the user never sees) into the
   // same persisted log as everything else.
-  ipcMain.on('log:recorder', (_e, line) => { logger.info('[recorder] ' + line); });
+  onTrusted('log:recorder', (_e, line) => { logger.info('[recorder] ' + line); });
 
   // "Copy diagnostics" (task #69, item 4): turns a future "it isn't
   // working" into something answerable in one message instead of a whole
@@ -1320,11 +1336,13 @@ app.whenReady().then(async () => {
     return lines.join('\n');
   });
 
-  sweepOldRaw();
+  const recoverableRaw=listRecoverableRaw();
+  if(recoverableRaw.length)rec.message=String(recoverableRaw.length)+' unfinished raw recording(s) retained in '+require('./recording-files').rawDir();
   const s = settings.get();
   rec.micEnabled = s.mic.enabled;
 
   control = windows.createControlWindow();
+  smokeDiagnostics?.write('control-created');
   clearTimeout(startupWatchdog);
   // Restore saved window position (clamped to available screen area)
   const ws = s.window;
@@ -1344,6 +1362,7 @@ app.whenReady().then(async () => {
   }
 
   bubble = windows.createBubbleWindow(s);
+  smokeDiagnostics?.write('bubble-created');
   // recorder is created lazily by ensureRecorder() on the first take.
 
   bubble.on('moved', persistBubblePosition);
@@ -1392,6 +1411,7 @@ app.whenReady().then(async () => {
   // Ticker for the elapsed-time display.
   setInterval(() => { if (rec.state === 'recording' || rec.state === 'paused') publishState(); }, 500);
 }).catch(err => {
+  if(smokeDiagnostics){smokeDiagnostics.write('startup-error',{error:String(err?.stack||err)});app.exit(1);return;}
   // Fatal startup error — show a human-readable dialog before quitting so the
   // user isn't left with a silent crash and no window.
   dialog.showErrorBox('MOB Recorder failed to start', String(err));

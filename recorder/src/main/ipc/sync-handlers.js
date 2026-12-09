@@ -9,56 +9,43 @@ const db = require('../db/sqlite');
 const settings = require('../settings');
 const { getDeviceId } = require('../identity');
 const { syncDistribution } = require('../cloudflare/sync');
+const {resolveCloudAsset}=require('../cloudflare/cloud-asset');
+const { workerOrigin, getVault } = require('../cloudflare/credential-vault');
 
 // Task #54: tracks the AbortController for every in-flight sync so
 // sync:cancel can actually interrupt it — distributionId -> AbortController.
 const inFlight = new Map();
 
 function register(sendControl) {
-  // Read CF config (workerUrl only — never send apiToken to renderer)
+  // Never return credentials or ciphertext to the renderer.
   ipcMain.handle('cf:getConfig', () => {
     const cf = settings.get().cloudflare || {};
-    return {
-      workerUrl:   cf.workerUrl  || process.env.CLOUDFLARE_WORKER_URL  || null,
-      configured:  !!(cf.workerUrl || process.env.CLOUDFLARE_WORKER_URL),
-      tokenStored: !!(cf.apiToken  || process.env.CLOUDFLARE_API_TOKEN),
-    };
+    const workerUrl = process.env.CLOUDFLARE_WORKER_URL || cf.workerUrl || null;
+    let tokenStored = false;
+    try {
+      tokenStored = !!(workerUrl && (process.env.CLOUDFLARE_WORKER_URL ? process.env.CLOUDFLARE_API_TOKEN : getVault().read(workerUrl)));
+    } catch (_) {}
+    return { workerUrl, configured: !!(workerUrl && tokenStored), tokenStored };
   });
 
-  // Save CF config from renderer settings UI (token stored in settings.json)
   ipcMain.handle('cf:setConfig', (_e, { workerUrl, apiToken }) => {
-    const patch = {};
-    if (typeof workerUrl === 'string') {
-      const trimmed = workerUrl.trim();
-      if (trimmed) {
-        let parsed;
-        try { parsed = new URL(trimmed); } catch (_) { throw new Error('Worker URL is not a valid URL'); }
-        if (parsed.protocol !== 'https:') throw new Error('Worker URL must use https://');
-      }
-      patch.workerUrl = trimmed || null;
-    }
-    // Only touch apiToken when a non-empty value was actually sent. The
-    // renderer clears its token field after every successful save, so a
-    // later save that only edits the worker URL used to resend an empty
-    // string here and silently wipe the previously stored token.
+    const previous = settings.get().cloudflare?.workerUrl;
+    const url = typeof workerUrl === 'string' ? (workerUrl.trim() ? workerOrigin(workerUrl) : null) : previous;
     if (typeof apiToken === 'string' && apiToken.trim()) {
-      patch.apiToken = apiToken.trim();
+      if (!url) throw Error('Set a Worker URL before saving a credential');
+      getVault().save(url, apiToken.trim());
+    } else if (url !== previous) {
+      // Do not carry a credential to a new origin.
+      getVault().clear();
     }
-    settings.set({ cloudflare: patch });
+    settings.set({ cloudflare: { workerUrl: url, apiToken: null } });
     return { ok: true };
   });
 
   // Create a distribution row and return its ID to the renderer.
   ipcMain.handle('sync:prepare', (_e, { recordingId, packageId }) => {
     if (!recordingId || !packageId) throw new Error('recordingId and packageId required');
-    // Without this, a stale or mistyped ID silently created a distribution
-    // row pointing at nothing, which then sat 'pending' forever.
-    if (!db.get('SELECT id FROM recordings WHERE id = ?', [recordingId])) {
-      throw new Error('Recording not found: ' + recordingId);
-    }
-    if (!db.get('SELECT id FROM production_packages WHERE id = ?', [packageId])) {
-      throw new Error('Production package not found: ' + packageId);
-    }
+    resolveCloudAsset(db,getDeviceId(),recordingId,packageId);
     const id = crypto.randomUUID();
     const deviceId = getDeviceId();
     db.run(

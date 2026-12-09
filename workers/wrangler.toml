@@ -34,11 +34,8 @@ UPLOAD_TOKEN_TTL_SECONDS = "3600"
 SHARE_LINK_TTL_SECONDS = "604800"
 
 # ── Secrets (set via `wrangler secret put <NAME>`) ───────────────────────────
-# JWT_SIGNING_SECRET    — HS256 signing key for device-scoped auth tokens
-#                         (ADR-003, workers/src/auth.js). Shared across this
-#                         device's own token lifecycle today, same as the
-#                         CLOUDFLARE_API_TOKEN it replaces — see auth.js's own
-#                         top comment for the real, honest limit that remains.
+# DEVICE_SIGNING_KEYS_JSON — server-only JSON object mapping device IDs to unique
+#                          random secrets (minimum 32 characters). No global fallback.
 # UPLOAD_SIGNING_SECRET  — HMAC key for time-limited upload URLs AND
 #                         shareable download links (task #48) — the
 #                         `download:` prefix on the signed message keeps

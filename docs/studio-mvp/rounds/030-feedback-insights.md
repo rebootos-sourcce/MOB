@@ -1,0 +1,2 @@
+# Round 030 — Local audience intelligence
+Added opt-in local feedback analysis, overlapping lexical signals, recurring terms, source examples and human review prompts; bounded latest 500 comments and transparent sample count. Owner-bound control IPC and text-only DOM; no external AI or automated posting. T71 partial; AI draft suggestions, richer provenance UX, evaluation and independent QA remain. R028 isolated CI passed. R029/R030 pending. Next: capture and data safety, actual transcription, provider qualification and remaining acceptance gates.

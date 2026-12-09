@@ -1,0 +1,2 @@
+# Round 035 — Metadata import boundary
+Found imported JSON column names interpolated into SQL and external media paths treated as local file grants. Added schema-derived column allowlist, validated scalar values, size/row caps, atomic import, dependency order and cross-recording reference checks. Imported media paths, thumbs, cloud keys and live job credentials stripped; metadata marked missing until explicit relink. Included markers in export. CI pending. Behavior change: old imported paths are not automatically trusted, relink UX remains. No live operations or deployment.

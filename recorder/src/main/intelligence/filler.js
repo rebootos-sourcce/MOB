@@ -1,53 +1,39 @@
 'use strict';
-// ADR-005: Filler word detection with corrected pre-pad placement.
-// Returns array of {start_ms, end_ms} silence/filler segments to remove.
-
-// Whisper emits individual words, so only single-token fillers match.
-// Trimmed to actual filler sounds per spec (docs/mob-build-plan.html:437).
-// The previous list included ordinary words — like, basically, literally,
-// actually, so, well, right — that are real speech far more often than
-// they're fillers ("turn right", "that's right", "went well", comparative
-// "like"), and combined with the padding below were cutting real words.
-// 'uhhuh' is 'uh-huh' after the hyphen-stripping normalization below.
-const FILLERS = new Set([
-  'um', 'uh', 'er', 'ah', 'hmm', 'uhh', 'umm', 'mhm', 'uhhuh'
-]);
-
-const PRE_PAD_MS  = 150; // pad BEFORE the filler (corrected from post-pad bug in prior design)
-const POST_PAD_MS = 50;
-
-/**
- * @param {Array<{word:string, start:number, end:number}>} words  transcript word objects
- * @returns {Array<{start_ms:number, end_ms:number}>}  segments to remove (pre-merged overlaps)
- */
-function detectFillers(words) {
-  const raw = [];
-
-  for (const w of words) {
-    const text = w.word.toLowerCase().replace(/[^a-z ]/g, '').trim();
-    if (FILLERS.has(text)) {
-      const startMs = Math.max(0, Math.round(w.start * 1000) - PRE_PAD_MS);
-      const endMs   = Math.round(w.end   * 1000) + POST_PAD_MS;
-      raw.push({ start_ms: startMs, end_ms: endMs });
-    }
-  }
-
-  return mergeOverlaps(raw);
+const {validatedWords}=require('./word-timing');
+// Preserve affirmations (uh-huh, mhm) and ambiguous reflective sounds.
+const FILLERS=new Set(['um','uh','er','uhh','umm']);
+const PRE_PAD_MS=150,POST_PAD_MS=50;
+function isFillerWord(word){
+ return typeof word==='string'&&FILLERS.has(word.toLowerCase().trim().replace(/^[.,!?]+|[.,!?]+$/g,''));
 }
-
-function mergeOverlaps(segs) {
-  if (!segs.length) return [];
-  segs.sort((a, b) => a.start_ms - b.start_ms);
-  const out = [{ ...segs[0] }];
-  for (let i = 1; i < segs.length; i++) {
-    const last = out[out.length - 1];
-    if (segs[i].start_ms <= last.end_ms) {
-      last.end_ms = Math.max(last.end_ms, segs[i].end_ms);
-    } else {
-      out.push({ ...segs[i] });
-    }
+function detectFillers(words){
+ const sorted=validatedWords(words);if(!sorted)return [];
+ const raw=[];
+ for(let i=0;i<sorted.length;i++){
+  const w=sorted[i];if(!isFillerWord(w.word)||w.endMs<=w.startMs)continue;
+  let lo=Math.max(0,w.startMs-PRE_PAD_MS),hi=w.endMs+POST_PAD_MS,blocked=false;
+  for(const other of sorted){
+   if(other.startMs>=hi)break;
+   if(isFillerWord(other.word))continue;
+   if(other.endMs<=w.startMs)lo=Math.max(lo,other.endMs);
+   else if(other.startMs>=w.endMs)hi=Math.min(hi,other.startMs);
+   else {blocked=true;break;} // ambiguous overlapping meaningful speech
   }
-  return out;
+  if(!blocked&&hi>lo)raw.push({start_ms:lo,end_ms:hi});
+ }
+ const out=[];
+ for(const seg of raw){
+  const last=out.at(-1);
+  if(last&&seg.start_ms<=last.end_ms)last.end_ms=Math.max(last.end_ms,seg.end_ms);
+  else out.push({...seg});
+ }
+ return out;
 }
-
-module.exports = { detectFillers };
+// Use actual lexical identity, not a padded interval containing a
+// neighboring word's start timestamp.
+function safeFillerWords(words){
+ const sorted=validatedWords(words);if(!sorted)return [];
+ const meaningful=sorted.filter(w=>!isFillerWord(w.word));
+ return sorted.filter(w=>isFillerWord(w.word)&&w.endMs>w.startMs&&!meaningful.some(m=>m.startMs<w.endMs&&m.endMs>w.startMs));
+}
+module.exports={detectFillers,isFillerWord,safeFillerWords};

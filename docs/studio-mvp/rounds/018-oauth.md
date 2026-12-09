@@ -1,0 +1,2 @@
+# Round 018 — Desktop OAuth foundation
+Implemented Google native OAuth authorization with loopback callback, system-browser injection, one-time PKCE and state, timeout, least selected scopes, fixed token/refresh/revoke endpoints and fixture tests including actual local HTTP listener. Official docs: https://developers.google.com/identity/protocols/oauth2/native-app. No live account or registered client configured. T55/T58 partial; encrypted per-account social vault, connection UI and real approval remain. CI pending. Next: reply adapter, persistence and local UI.

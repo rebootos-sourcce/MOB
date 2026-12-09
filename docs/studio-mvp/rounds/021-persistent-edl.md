@@ -1,0 +1,2 @@
+# Round 021 — Persistent editing history
+Full-source removal previously became an empty EDL indistinguishable from uncut state. Reject full removal before mutation, skip no-ops, use authoritative stored recording duration, store transactional undo snapshots in v7 table with cascading recording FK, flush edits/undo before returning. Added real SQL.js restart and 100 deterministic randomized cut checks. CI pending; T21/T22 partial. Existing in-memory historical undo before migration cannot be recovered. Next: real FFmpeg tests, CI and account authorization.

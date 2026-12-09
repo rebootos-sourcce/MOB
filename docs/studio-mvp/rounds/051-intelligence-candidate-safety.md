@@ -1,0 +1,2 @@
+# Round 051 — Conservative automatic edit candidates
+Fix filler flag incorrectly inferred from padded time, preserve meaningful/ambiguous speech, bound candidate padding and refuse overlapping lexical intervals. Recompute prior saved flags and transcript gap candidates on query, union overlapping words, fail closed on malformed times. Labeled algorithm fixtures added. This is not acoustic silence detection; real speech and UX acceptance remain. R049 isolated passed; R050 promoted dependencies require full branch CI; R051 pending. No release.

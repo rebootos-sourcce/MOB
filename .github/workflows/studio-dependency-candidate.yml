@@ -1,0 +1,82 @@
+name: Atune Studio candidate dependency resolution
+on:
+  push:
+    branches: ['studio/**']
+    paths: ['recorder/scripts/dependency-candidate.cjs', '.github/workflows/studio-dependency-candidate.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  resolve-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: recorder
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/dependency-candidate.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: candidate-dependency-lock-and-audit
+          path: recorder/candidate-evidence/
+          if-no-files-found: warn
+          retention-days: 14
+
+  qualify-candidate:
+    needs: resolve-audit
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: recorder
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: candidate-dependency-lock-and-audit
+          path: candidate-lock
+      - name: Install exact resolved candidate lock
+        shell: bash
+        run: |
+          cp ../candidate-lock/package.json package.json
+          cp ../candidate-lock/package-lock.json package-lock.json
+          npm ci --no-fund --no-audit
+      - run: npm run check
+      - run: npm run lint
+      - run: npm test
+      - name: Real ASR inference compatibility (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y espeak-ng
+          node scripts/whisper-compare.cjs
+      - name: Electron synthetic smoke (Windows)
+        if: runner.os == 'Windows'
+        run: npm run smoke
+        env:
+          MOB_SMOKE_FULL: "1"
+          MOB_FAKE_TRANSCRIPT: "1"
+      - name: Package candidate without publishing
+        if: runner.os == 'Windows'
+        run: npm run dist
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Windows' && success()
+        with:
+          name: candidate-windows-verification
+          path: recorder/dist/*.exe
+          if-no-files-found: error
+          retention-days: 7

@@ -1,0 +1,255 @@
+{
+  "version": 1,
+  "product": "Atune Studio",
+  "baseline": "34c9f01b6cbe5b90a4e75d68687d852d24573382",
+  "hardware": "OWNER_RATIFICATION_REQUIRED",
+  "target": {
+    "os": [
+      "Windows 10 x64",
+      "Windows 11 x64"
+    ],
+    "capture": "1080p30",
+    "minimumFreeDiskBytes": null,
+    "cpuGpuRam": "TBD from owner pilot hardware"
+  },
+  "policy": {
+    "noExternalPublication": true,
+    "onlyOwnedOrSyntheticFixtures": true,
+    "recordActualCommands": true,
+    "gateEvidenceMustIncludeCommitAndIndependentReviewer": true,
+    "doNotSubstituteFakeTranscriptForWhisper": true
+  },
+  "fixtures": [
+    {
+      "id": "CAP-01",
+      "kind": "real hardware",
+      "durationSeconds": [
+        60,
+        600,
+        1800
+      ],
+      "inputs": [
+        "screen",
+        "window",
+        "region",
+        "webcam",
+        "mic"
+      ],
+      "checks": [
+        "capture output ffprobe",
+        "expected first and last frames",
+        "audio sync marker",
+        "dropped frame count",
+        "finalize time",
+        "CPU/RAM and disk"
+      ]
+    },
+    {
+      "id": "CAP-02",
+      "kind": "synthetic",
+      "inputs": [
+        "camera and mic fixture",
+        "encoder fallback"
+      ],
+      "checks": [
+        "existing smoke command",
+        "state transition logs",
+        "finalized output"
+      ]
+    },
+    {
+      "id": "EDIT-01",
+      "kind": "generated media",
+      "durationSeconds": 60,
+      "inputs": [
+        "H.264/AAC MP4",
+        "VP9/Opus WebM"
+      ],
+      "checks": [
+        "trim/filler/silence and undo",
+        "concurrent derivatives",
+        "output SHA256 and ffprobe",
+        "retained frame markers",
+        "timestamps"
+      ]
+    },
+    {
+      "id": "AI-01",
+      "kind": "owned or consented audio",
+      "inputs": [
+        "clean English",
+        "noisy English",
+        "silence"
+      ],
+      "checks": [
+        "human reference words with start/end time",
+        "WER",
+        "median timestamp error",
+        "cold model download",
+        "offline cache",
+        "cancel acknowledgement"
+      ]
+    },
+    {
+      "id": "DB-01",
+      "kind": "synthetic",
+      "inputs": [
+        "fresh DB",
+        "v3 DB",
+        "corrupt DB copy",
+        "interrupted flush",
+        "missing files"
+      ],
+      "checks": [
+        "schema version",
+        "FK check",
+        "original checksums",
+        "backup and recovery",
+        "restart"
+      ]
+    },
+    {
+      "id": "SOC-01",
+      "kind": "provider fixtures",
+      "inputs": [
+        "duplicate/out-of-order events",
+        "deletion",
+        "paginated comments",
+        "token revoke",
+        "429",
+        "unknown send status"
+      ],
+      "checks": [
+        "unique IDs",
+        "approved reply target/body binding",
+        "no duplicate sends",
+        "account separation",
+        "no unauthorized writes"
+      ]
+    },
+    {
+      "id": "SOC-02",
+      "kind": "owner-authorized test accounts",
+      "inputs": [
+        "private test post",
+        "seeded comment",
+        "approved test reply"
+      ],
+      "checks": [
+        "remote post and reply readback",
+        "account switch",
+        "sync lag/completeness",
+        "revocation",
+        "disconnect"
+      ],
+      "status": "BLOCKED_EXTERNAL"
+    },
+    {
+      "id": "UX-01",
+      "kind": "human pilot",
+      "inputs": [
+        "5 consenting creators",
+        "clean Windows profiles",
+        "keyboard-only",
+        "1280x720",
+        "1920x1080"
+      ],
+      "checks": [
+        "install-to-export completion",
+        "errors",
+        "time and assistance required"
+      ],
+      "status": "BLOCKED_EXTERNAL"
+    }
+  ],
+  "metrics": [
+    {
+      "id": "K01",
+      "fixture": "CAP-01",
+      "metric": "dropped frames / expected frames",
+      "target": "<1%"
+    },
+    {
+      "id": "K02",
+      "fixture": "CAP-01",
+      "metric": "absolute end A/V marker offset",
+      "target": "<=100ms"
+    },
+    {
+      "id": "K03",
+      "fixture": "CAP-01",
+      "metric": "finalization wall time / capture duration",
+      "target": "<=1"
+    },
+    {
+      "id": "K04",
+      "fixture": "AI-01",
+      "metric": "(substitutions + deletions + insertions) / reference word count",
+      "target": "<=0.15 clean English; silence uses separate hallucination check"
+    },
+    {
+      "id": "K05",
+      "fixture": "AI-01",
+      "metric": "median absolute aligned word start error",
+      "target": "<=250ms"
+    },
+    {
+      "id": "K06",
+      "fixture": "EDIT-01",
+      "metric": "absolute rendered duration minus EDL expected duration",
+      "target": "<=max(100ms,2 frame durations)"
+    },
+    {
+      "id": "K07",
+      "fixture": "EDIT-01",
+      "metric": "source SHA256 unchanged across all operations",
+      "target": "100%"
+    },
+    {
+      "id": "K08",
+      "fixture": "DB-01",
+      "metric": "foreign_key_check and file recovery",
+      "target": "no unexplained missing originals or FK errors"
+    },
+    {
+      "id": "K09",
+      "fixture": "SOC-01",
+      "metric": "unauthorized or duplicate remote writes",
+      "target": "0"
+    },
+    {
+      "id": "K10",
+      "fixture": "SOC-02",
+      "metric": "retrieved expected comments / seeded comments",
+      "target": ">=99%; report partial reads"
+    },
+    {
+      "id": "K11",
+      "fixture": "SOC-02",
+      "metric": "remote event to inbox observed lag",
+      "target": "<=5min when quota permits; report actual distribution"
+    },
+    {
+      "id": "K12",
+      "fixture": "UX-01",
+      "metric": "independent install-to-export completion",
+      "target": ">=4/5"
+    }
+  ],
+  "evidenceTemplate": {
+    "taskId": "",
+    "fixtureId": "",
+    "commit": "",
+    "environment": "",
+    "toolVersions": "",
+    "command": "",
+    "observedAt": "",
+    "exitCode": null,
+    "rawArtifactRef": "",
+    "expected": "",
+    "observed": "",
+    "result": "NOT_RUN",
+    "reviewer": "",
+    "limitations": ""
+  }
+}

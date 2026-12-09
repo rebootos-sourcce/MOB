@@ -1,0 +1,40 @@
+name: Atune Studio synthetic capture benchmark
+on:
+  push:
+    branches: ['studio/**']
+    paths: ['recorder/src/main/capture-qualification.js', '.github/workflows/studio-capture-benchmark.yml']
+  workflow_dispatch:
+    inputs:
+      duration_ms:
+        type: choice
+        description: Synthetic capture interval
+        options: ['60000','600000','1800000']
+        default: '60000'
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        duration: ${{ fromJSON(github.event_name == 'workflow_dispatch' && format('["{0}"]', inputs.duration_ms) || '["600000","1800000"]') }}
+    timeout-minutes: 95
+    defaults:
+      run:
+        working-directory: recorder
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: recorder/package-lock.json
+      - run: npm ci --no-fund
+      - name: Capture and measure (synthetic devices only)
+        run: npm run smoke
+        env:
+          MOB_BENCH: "1"
+          MOB_SMOKE_H: "1080"
+          MOB_SMOKE_FPS: "30"
+          MOB_SMOKE_CAPTURE_MS: ${{ matrix.duration }}

@@ -10,6 +10,8 @@ const { extractHashtags, buildCorpusStats } = require('./intelligence/hashtags')
 const { detectChapters } = require('./intelligence/energy');
 const { loadEdl, remapTimestamp } = require('./edl');
 const { generateVariants } = require('./intelligence/variants');
+const { retainedWords, timelineCaptions } = require('./caption-timeline');
+const { scoreSegmentEnergy } = require('./intelligence/energy');
 
 /**
  * Computes every generated field for a recording's production package
@@ -24,7 +26,7 @@ function buildPackageData(recordingId) {
   if (!transcript) throw new Error('No transcript found for recording ' + recordingId);
 
   const words = db.all(
-    'SELECT word, start_ms / 1000.0 AS start, end_ms / 1000.0 AS end FROM words WHERE transcript_id = ? ORDER BY start_ms',
+    'SELECT word, start_ms, end_ms FROM words WHERE transcript_id = ? ORDER BY start_ms',
     [transcript.id]
   );
 
@@ -38,26 +40,11 @@ function buildPackageData(recordingId) {
   // boundary. A linear scan is plenty fast here: edlEntries is bounded by
   // how many cuts a user made, not by recording length.
   const edlEntries = loadEdl(recordingId);
-  let remappedWords;
-  let outputDurationMs;
-  if (edlEntries.length) {
-    remappedWords = words.map(w => {
-      const remapped = remapTimestamp(edlEntries, w.start * 1000);
-      if (remapped === null) return null;
-      const dur = w.end - w.start;
-      return { ...w, start: remapped / 1000, end: (remapped / 1000) + dur };
-    }).filter(Boolean);
-    // Chapters must be timed against the EDITED (output) duration, not the
-    // source recording's duration — otherwise a 10-minute source cut to
-    // 6 minutes can get chapter boundaries past the end of the actual file.
-    outputDurationMs = edlEntries[edlEntries.length - 1].output_end_ms;
-  } else {
-    remappedWords = words;
-    outputDurationMs = durationMs;
-  }
+  const remappedWords=retainedWords(words,edlEntries,durationMs);
+  const outputDurationMs=edlEntries.length?edlEntries.at(-1).output_end_ms:durationMs;
 
-  // Generate metadata
-  const fullText = transcript.full_text || '';
+  // Use retained words, not the original transcript, for edited metadata.
+  const fullText=edlEntries.length?remappedWords.map(w=>w.word).join(' '):(transcript.full_text||'');
   // #53: real corpus IDF from every other recording's transcript, same as
   // transcription.js's own metadata_tags pass — this package's
   // hashtags_json should rank terms the same honest way, not by a fixed
@@ -88,7 +75,7 @@ function buildPackageData(recordingId) {
     chapters = chapterMarkers
       .map((m, idx) => {
         const ms = edlEntries.length ? remapTimestamp(edlEntries, m.at_ms) : m.at_ms;
-        return ms === null ? null : { start_ms: ms, title: idx === 0 ? 'Introduction' : `Part ${idx + 1}`, score: 1.0 };
+        return ms === null || ms < 0 || ms >= outputDurationMs ? null : { start_ms: ms, title: idx === 0 ? 'Introduction' : `Part ${idx + 1}`, score: 1.0 };
       })
       .filter(Boolean);
     if (!chapters.length) chapters = null;
@@ -100,18 +87,7 @@ function buildPackageData(recordingId) {
   // first sentence — a caption-sized segment is exactly the right size for
   // this, unlike the chapter rule above. Segment timestamps are remapped
   // through the EDL first so a cut segment can't win the title.
-  const speechSegments = db.all(
-    'SELECT start_ms, text, energy FROM segments WHERE transcript_id = ? AND type = ? ORDER BY seq',
-    [transcript.id, 'speech']
-  );
-  const liveSegments = edlEntries.length
-    ? speechSegments
-        .map(s => {
-          const remappedStart = remapTimestamp(edlEntries, s.start_ms);
-          return remappedStart === null ? null : { ...s, start_ms: remappedStart };
-        })
-        .filter(Boolean)
-    : speechSegments;
+  const liveSegments=timelineCaptions(words,edlEntries,durationMs).map(c=>({...c,...scoreSegmentEnergy(c.text,c.start_ms,c.end_ms)}));
   const bestSegment = liveSegments
     .filter(s => s.energy > 0.5 && s.text && s.text.trim())
     .sort((a, b) => b.energy - a.energy)[0];

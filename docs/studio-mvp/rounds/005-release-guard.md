@@ -1,0 +1,2 @@
+# Round 005 — Release guard
+Verified Round 004 isolated CI succeeded: https://github.com/rebootos-sourcce/MOB/actions/runs/48385234361. Replaced legacy Windows auto-publish pipeline with read-only verification, synthetic smoke, unsigned artifact and SHA256 generation, no release/tag mutation or broad cleanup. Original branch unchanged. T07 implemented pending independent QA and Windows workflow. No public release.

@@ -1,0 +1,31 @@
+name: Atune Studio dependency qualification
+on:
+  push:
+    branches: ['studio/**']
+    paths: ['recorder/package.json', 'recorder/package-lock.json', 'recorder/scripts/dependency-audit.cjs', '.github/workflows/studio-dependency-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dependency-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: recorder
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: recorder/package-lock.json
+      - run: npm ci --ignore-scripts --no-fund --no-audit
+      - run: node scripts/dependency-audit.cjs audit-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atune-dependency-audit
+          path: recorder/audit-evidence/
+          if-no-files-found: warn
+          retention-days: 14

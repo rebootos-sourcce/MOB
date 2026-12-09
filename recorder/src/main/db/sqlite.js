@@ -5,15 +5,17 @@
 
 const path = require('path');
 const fs = require('fs');
-const fsPromises = require('fs').promises;
+const {atomicWrite}=require('./atomic-write');
 const { app } = require('electron');
-const { runMigrations } = require('./migrate');
+const { runMigrations,assertSupportedVersion } = require('./migrate');
+const { exportWithForeignKeys } = require('./export-safe');
 
 let SQL = null;      // sql.js module
 let db = null;       // sql.js Database instance
 let dbPath = null;
 let saveTimer = null;
 let dirty = false;
+let initializing=false;
 // Set by init() when mob.db failed to open/validate and was quarantined —
 // main.js reads this right after awaiting init() to tell the user what
 // happened instead of continuing in silence with a brand-new empty DB.
@@ -60,15 +62,28 @@ async function init(customPath) {
       const verdict = result[0] && result[0].values[0] && result[0].values[0][0];
       if (verdict !== 'ok') throw new Error('integrity_check reported: ' + verdict);
     } catch (err) {
+      try{db?.close();}catch(_){}
       db = null;
       lastRecovery = quarantineCorruptFile(dbPath, err);
+      if (!lastRecovery.quarantinePath) throw Error('Database recovery stopped: original could not be backed up');
     }
   }
   if (!db) db = new SQL.Database();
 
-  await applySchema();
-  runMigrations();
-  return db;
+  initializing=true;
+  try{
+    // Never apply old DDL or overwrite a newer database.
+    if(db.exec("SELECT name FROM sqlite_master WHERE type='table' AND name='schema_version'").length){
+      assertSupportedVersion(db.exec('SELECT MAX(version) FROM schema_version')[0]?.values[0]?.[0]??0);
+    }
+    applySchema();
+    runMigrations();
+    await flush();
+    return db;
+  }catch(error){
+    if(saveTimer){clearTimeout(saveTimer);saveTimer=null;}
+    db.close();db=null;dirty=false;throw error;
+  }finally{initializing=false;}
 }
 
 // Backs up the bad file next to itself (never discards it) and lets the
@@ -97,15 +112,16 @@ function getLastRecovery() { return lastRecovery; }
 // and a crash mid-migration would otherwise land directly on the (atomic,
 // but still the one copy of the) persisted DB with no way back to the
 // pre-migration state. Exports the CURRENT in-memory state rather than
-// copying dbPath on disk — applySchema() always persists before
-// runMigrations() is called, so the two are in sync at this point, but
-// exporting in-memory state directly doesn't depend on that staying true.
+// copying dbPath on disk — existing healthy database files are copied verbatim before migration is committed.
+// Fresh or quarantined databases have only a new in-memory base schema.
 function backupBeforeMigration(label) {
   if (!db || !dbPath) return null;
   try {
-    const data = db.export();
     const backupPath = `${dbPath}.pre-migration-v${label}-${Date.now()}`;
-    fs.writeFileSync(backupPath, Buffer.from(data));
+    // For an existing healthy DB preserve the exact on-disk bytes,
+    // not a schema that has already been changed in memory.
+    if(fs.existsSync(dbPath)&&!lastRecovery)fs.copyFileSync(dbPath,backupPath,fs.constants.COPYFILE_EXCL);
+    else fs.writeFileSync(backupPath,Buffer.from(exportWithForeignKeys(db)),{flag:'wx',mode:0o600});
     return backupPath;
   } catch (err) {
     console.error('[mob] failed to back up DB before migration:', err.message);
@@ -126,7 +142,7 @@ function backupNow(reason = 'manual') {
   try {
     const backupDir = path.join(path.dirname(dbPath), 'backups');
     fs.mkdirSync(backupDir, { recursive: true });
-    const data = db.export();
+    const data = exportWithForeignKeys(db);
     const backupPath = path.join(backupDir, `mob-backup-${reason}-${Date.now()}.db`);
     fs.writeFileSync(backupPath, Buffer.from(data));
     return backupPath;
@@ -176,12 +192,11 @@ function listBackups() {
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
-async function applySchema() {
+function applySchema() {
   const schemaPath = path.join(__dirname, 'schema.sql');
   const sql = fs.readFileSync(schemaPath, 'utf8');
   db.run(sql);
   db.run('PRAGMA foreign_keys = ON');
-  await persist();
 }
 
 // ---------------------------------------------------------------- persistence
@@ -195,12 +210,8 @@ async function applySchema() {
 // complete file, never a partial one.
 async function persistNow() {
   if (!db || !dbPath) return;
-  const data = db.export();
-  const dir = path.dirname(dbPath);
-  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-  const tmpPath = dbPath + '.tmp-' + process.pid;
-  await fsPromises.writeFile(tmpPath, Buffer.from(data));
-  await fsPromises.rename(tmpPath, dbPath);
+  const data = exportWithForeignKeys(db);
+  await atomicWrite(dbPath,Buffer.from(data));
 }
 
 // Fix: serialize every persist behind one chain. The debounce timer and an
@@ -219,12 +230,12 @@ function persist() {
 
 function schedulePersist() {
   dirty = true;
-  if (saveTimer) return;
+  if (initializing||saveTimer) return;
   saveTimer = setTimeout(() => {
     saveTimer = null;
     if (dirty) {
       dirty = false;
-      persist().catch((err) => console.error('[mob] DB persist failed:', err.message));
+      persist().catch((err) => {dirty=true;console.error('[mob] DB persist failed:', err.message);});
     }
   }, 1000);
 }
@@ -269,12 +280,12 @@ function exec(sql) {
 async function flush() {
   if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
   dirty = false;
-  await persist();
+  try{await persist();}catch(error){dirty=true;throw error;}
 }
 
 async function close() {
   if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
-  if (db) { await persist(); db.close(); db = null; }
+  if (db) { await flush(); db.close(); db = null; }
 }
 
 function isReady() { return db !== null; }

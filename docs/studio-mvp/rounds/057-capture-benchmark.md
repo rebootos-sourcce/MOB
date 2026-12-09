@@ -1,0 +1,2 @@
+# Round 057 — Capture measurement
+Added opt-in 1/10/30-minute synthetic capture benchmark, default CI 60 seconds, requested 1080p30. CPU and working set sample summaries, compositor timing, real media stream endpoints, duration and finalization gates. Stream skew is not calibrated A/V drift; VFR skipped redraws are not dropped frames. Real physical device matrix and independent QA remain. R056 isolated passed; R057 CI pending.

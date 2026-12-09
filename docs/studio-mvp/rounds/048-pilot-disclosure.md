@@ -1,0 +1,2 @@
+# Round 048 — Truthful capture and pilot guidance
+Visible Atune Studio name, preserving old app ID/profile. Existing mic-only path disclosed; system audio not added. Updated first-run guidance and cloud/voice caveats. Keyboard focus, reduced motion and selected accessible labels. Draft pilot setup/privacy/recovery with rollback and honest limitations. Owner scope, physical and UX acceptance remain. R045/R046 verified automatically. R047/R048 and dependency candidate compatibility pending.

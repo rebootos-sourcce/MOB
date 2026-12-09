@@ -1,0 +1,2 @@
+# Round 011 — Cloud device isolation
+Verified historical CI through R010, including Windows synthetic builds. Added distinct device registry verification with no shared fallback; server-derived object namespaces and owner-scoped job identities; signed MIME binding; atomic immutable job creation. Added negative tests, CI pending. Manual provisioning only; existing cloud assets/links/jobs need migration, no deploy. T39/T40 partial, not independent acceptance. Next: reconcile CI, durable social outbox, credential storage and review scope.

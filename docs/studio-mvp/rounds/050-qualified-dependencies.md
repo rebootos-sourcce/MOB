@@ -1,0 +1,2 @@
+# Round 050 — Exact dependency promotion
+Candidate artifact 16333198990 from run 48399998789 qualified on Linux/Windows, with runtime 0 vulnerabilities, full 11 moderate and 0 high/critical, SBOM 392. SHA256 and Git blob hashes verified against downloaded artifact. Exact package/lock committed, temporary read-only handoff workflow removed. Branch-wide audit and CI pending. No independent acceptance, main merge or release.

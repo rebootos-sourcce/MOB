@@ -52,11 +52,7 @@ function register(sendControl) {
   // is running, so a stray late click can't accidentally cancel a LATER
   // transcription that starts right after this one's own finally{} clears
   // _isRunning.
-  ipcMain.handle('transcription:cancel', () => {
-    if (!_isRunning) return { ok: false, reason: 'not running' };
-    cancelTranscription();
-    return { ok: true };
-  });
+  ipcMain.handle('transcription:cancel', (_e, {recordingId} = {}) => cancelTranscription(recordingId));
 }
 
 module.exports = { register };

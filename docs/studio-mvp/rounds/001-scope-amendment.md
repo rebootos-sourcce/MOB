@@ -1,0 +1,2 @@
+# Round 001 — Atune Studio scope expansion
+Three review passes documented; 29 additional tasks M10–M15; 4 additional AAA agent definitions. All new gates pending independent acceptance. Next: M00 baseline and scope; safe local contract work may be prepared without opening provider access. Blockers: owner channel list, authorized test accounts, approved credentials, real hardware. Product name established; folder paths intentionally unchanged. No application code or live channels changed.

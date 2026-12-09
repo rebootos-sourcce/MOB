@@ -1,0 +1,2 @@
+# Round 063 — Ambiguous publication reconciliation
+Query the original encrypted resumable session with zero payload bytes only; no second upload or reapproval implied. Persist confirmed receipt and exact owned post linkage in one transaction, keep unknown on incomplete/expired/unauthorized results. Recheck authorization and approval hash. Added persistent fixture covering ambiguity, expiry, revocation and confirmed recovery. CI pending; not live-qualified. No provider write performed.

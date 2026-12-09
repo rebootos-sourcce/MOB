@@ -1,0 +1,2 @@
+# Round 010 — Qualification manifest
+Defined 8 fixture classes, 12 measurable acceptance metrics, explicit synthetic vs physical/live tests, and evidence template. T03 implemented pending independent QA. T02 scope/hardware/account choices unresolved; runner holds downstream formal acceptance until M00 gates pass. CI snapshot recorded in board and register. No autonomous coding execution established, no release or live posting. Next: complete M00 review and owner decisions, reconcile newest CI, then M01. Existing code changes remain on isolated branch.

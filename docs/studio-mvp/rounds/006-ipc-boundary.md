@@ -1,0 +1,2 @@
+# Round 006 — IPC boundary
+Added explicit main-process invoke and event channel roles, trusted window identity and exact top-frame URL check, denied renderer navigation/popups, explicit sandbox, and guarded region selection. 13/13 in-session pure fixtures passed. Added Node tests; no desktop runtime claim. T05/T09 remain partial: path/payload validation, credentials, full hardware/CI, and independent QA remain. No release/deploy. Shared main and windows changes require review before merge.

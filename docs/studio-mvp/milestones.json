@@ -1,0 +1,2928 @@
+{
+  "schema_version": 2,
+  "baseline": "34c9f01b6cbe5b90a4e75d68687d852d24573382",
+  "planning_branch": "studio/mvp-program-20261209",
+  "scope": "Windows x64 local-first creator MVP with secure cloud sharing and two-way authorized social publishing and engagement. YouTube first; Meta/LinkedIn selected subject to account approvals; TikTok/X capability-gated.",
+  "status": "IN_PROGRESS",
+  "milestones": [
+    {
+      "id": "M00",
+      "name": "Baseline and scope",
+      "owner": "aaa-orchestrator",
+      "weight": 4,
+      "depends_on": [],
+      "status": "IN_PROGRESS",
+      "tasks": [
+        {
+          "id": "T01",
+          "title": "Pin baseline and record source/CI evidence; reconcile S0–S8 against ADRs, no duplicate deferred work.",
+          "status": "REVIEWED_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "source_and_ci_baseline",
+              "round": 1,
+              "reference": "34c9f01b6cbe5b90a4e75d68687d852d24573382",
+              "notes": "Original branch and historical CI verified, original build plan/ADRs reconciled in charter. Independent review pending."
+            }
+          ]
+        },
+        {
+          "id": "T02",
+          "title": "Confirm Windows 10/11 x64 pilot, supported accounts/channel matrix, target hardware, offline-first, Atune Studio product name, support policy and scope.",
+          "status": "BLOCKED",
+          "evidence": [
+            {
+              "kind": "external_decision",
+              "round": 9,
+              "notes": "Owner-confirmed name/social expansion; exact target hardware, supported channel account types, OAuth approval and pilot support scope remain unresolved."
+            }
+          ]
+        },
+        {
+          "id": "T03",
+          "title": "Define fixtures, performance budgets and evidence manifest; map all gates to owners.",
+          "status": "IMPLEMENTED_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "fixture_manifest",
+              "round": 10,
+              "notes": "Eight fixture classes, 12 metrics, evidence format and external dependencies specified; targets unratified and not measured.",
+              "paths": [
+                "docs/studio-mvp/fixtures.json"
+              ]
+            },
+            {
+              "kind": "github_ci",
+              "round": 11,
+              "result": "PASS",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48386697940",
+              "commitPrefix": "1dd6fb0",
+              "notes": "Automated verification only; does not equal independent acceptance."
+            }
+          ]
+        },
+        {
+          "id": "T04",
+          "title": "Establish isolated integration branch, workstream branches, pull request rules and release guard; preserve original source.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "runner_and_branch_policy",
+              "round": 9,
+              "notes": "Isolated branch, deterministic DAG/evidence runner, CI board validation and immutable read-only release guard; workstream PR enforcement and independent QA not complete.",
+              "paths": [
+                "scripts/studio-runner.cjs",
+                "scripts/studio-runner.test.cjs",
+                ".github/workflows/studio-verify.yml"
+              ]
+            },
+            {
+              "kind": "github_ci",
+              "round": 11,
+              "result": "PASS",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48386552838",
+              "commitPrefix": "424c9ca",
+              "notes": "Automated verification only; does not equal independent acceptance."
+            },
+            {
+              "kind": "draft_review_pr",
+              "round": 36,
+              "reference": "https://github.com/rebootos-sourcce/MOB/pull/285",
+              "notes": "Draft PR #285 open against pinned recorder branch, not main. Unmerged, review only. 144 changed files at opening scoped to recorder, workers, Studio docs/agents/workflows/scripts; unrelated root preserved. Independent acceptance not yet supplied."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M01",
+      "name": "Release foundation and security",
+      "owner": "aaa-security",
+      "weight": 8,
+      "depends_on": [
+        "M00"
+      ],
+      "status": "IN_PROGRESS",
+      "tasks": [
+        {
+          "id": "T05",
+          "title": "Audit Electron IPC/preload permissions, sender checks, path validation, navigation/CSP and least privilege.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "round": 6,
+              "kind": "ipc_role_policy",
+              "passed": 13,
+              "total": 13,
+              "notes": "Pure sender/role cases passed. Registered window exact URL, top-frame and send/invoke boundaries; navigation denied. Desktop smoke and remaining path/payload/settings audit pending.",
+              "paths": [
+                "recorder/src/main/ipc/policy.js",
+                "recorder/src/main/main.js",
+                "recorder/src/main/windows.js",
+                "recorder/test/ipc-policy.test.js"
+              ]
+            },
+            {
+              "kind": "github_ci",
+              "round": 11,
+              "result": "PASS",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48385966558",
+              "commitPrefix": "06f0e0c",
+              "notes": "Automated verification only; does not equal independent acceptance."
+            },
+            {
+              "kind": "metadata_import_security",
+              "round": 35,
+              "paths": [
+                "recorder/src/main/db/import-metadata.js",
+                "recorder/src/main/db/portability.js",
+                "recorder/src/main/main.js",
+                "recorder/test/import-metadata.test.js"
+              ],
+              "notes": "Strict bundle version/row limits, allowlisted actual columns and values, transaction, parent-first order, cross-recording FK verification, no imported file access or cloud URLs. Import is metadata only; user-controlled relink workflow remains. CI pending."
+            }
+          ]
+        },
+        {
+          "id": "T06",
+          "title": "Audit dependency versions, update supported Electron/toolchain with lockfile and regressions; triage all advisories and document exceptions.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "read_only_dependency_audit",
+              "round": 36,
+              "paths": [
+                "recorder/scripts/dependency-audit.cjs",
+                ".github/workflows/studio-dependency-audit.yml"
+              ],
+              "notes": "Lockfile-based runtime/full vulnerability reports, CycloneDX SBOM and evidence artifact, fail on unaccepted high/critical runtime findings. No auto upgrade or accepted exceptions; audit results and dependency remediation pending. Release signing, installer qualification and reproducibility remain."
+            },
+            {
+              "kind": "dependency_audit_measurement",
+              "round": 38,
+              "result": "FAIL: 5 high runtime; full 12 moderate/17 high/2 critical. SBOM generated, 536 components. Zero exceptions.",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396703257",
+              "paths": [
+                "docs/studio-mvp/dependency-audit-evidence.json",
+                "recorder/scripts/dependency-audit.cjs"
+              ]
+            },
+            {
+              "kind": "dependency_candidate",
+              "round": 39,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48397039179",
+              "paths": [
+                "recorder/scripts/dependency-candidate.cjs",
+                ".github/workflows/studio-dependency-candidate.yml",
+                "docs/studio-mvp/dependency-triage.json"
+              ],
+              "notes": "Identified five high runtime entries in ASR dependency tree and two critical tooling entries. Candidate Electron/builder upgrades and transitive overrides evaluated in disposable read-only CI; no baseline lock mutation, no auto merge. Pending resolution/audit and compatibility."
+            },
+            {
+              "kind": "candidate_workflow_correction",
+              "round": 42,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48398052937",
+              "notes": "Candidate resolution succeeded, workflow failed SBOM before installed tree existed. Now run npm ci --ignore-scripts for candidate and direct Node audit, emit audit before SBOM. Baseline unchanged; rerun pending.",
+              "paths": [
+                "recorder/scripts/dependency-candidate.cjs",
+                "recorder/scripts/dependency-audit.cjs"
+              ]
+            },
+            {
+              "kind": "candidate_security_result",
+              "round": 44,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48398501913",
+              "result": "Candidate audit PASS, runtime 0, full 11 moderate, 0 high/critical, SBOM 392. Production lock unchanged.",
+              "paths": [
+                ".github/workflows/studio-dependency-candidate.yml"
+              ]
+            },
+            {
+              "kind": "candidate_compatibility_matrix",
+              "round": 44,
+              "paths": [
+                ".github/workflows/studio-dependency-candidate.yml"
+              ],
+              "notes": "Qualify exact candidate artifact lock on Linux and Windows with lifecycle installs, lint/check/tests, real ASR comparison, Windows synthetic smoke and unpublished packaging. Results pending. No automatic promotion."
+            },
+            {
+              "kind": "qualified_candidate_matrix",
+              "round": 49,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48399998789",
+              "result": "PASS audit + Linux/Windows native install, checks, tests, real ASR comparison, Windows smoke and package. Artifact 16333198990; lock SHA256 f5037bac6b861744ae3c35f48abd28c980f0cd21e45ab669adc12eecbb6e869b. Exact read-only lock handoff pending; no production changes."
+            },
+            {
+              "kind": "exact_qualified_lock_promotion",
+              "round": 50,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48399998789",
+              "paths": [
+                "recorder/package.json",
+                "recorder/package-lock.json"
+              ],
+              "notes": "Promote exact candidate artifact 16333198990, verified SHA256 and matching Git blob hashes. Linux/Windows compatibility matrix passed. Re-run production dependency audit and all branch tests after promotion. 11 moderate full findings remain; no independent acceptance or release."
+            }
+          ]
+        },
+        {
+          "id": "T07",
+          "title": "Separate build verification from publishing; prevent unapproved public releases and deletion of unrelated drafts.",
+          "status": "IMPLEMENTED_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "source_change",
+              "round": 5,
+              "paths": [
+                ".github/workflows/build-recorder.yml"
+              ],
+              "notes": "Read-only artifact verification only; removed automatic release upload/tag and broad draft deletion. Actual Windows run and independent QA pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 11,
+              "result": "PASS",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48385775740",
+              "commitPrefix": "c874c16",
+              "notes": "Automated verification only; does not equal independent acceptance."
+            }
+          ]
+        },
+        {
+          "id": "T08",
+          "title": "Define credential storage and log redaction; no shared signing secret in distributable client; run secret scan.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "desktop_credential_vault",
+              "round": 13,
+              "paths": [
+                "recorder/src/main/cloudflare/credential-vault.js",
+                "recorder/src/main/ipc/sync-handlers.js",
+                "recorder/src/main/cloudflare/sync.js",
+                "recorder/src/main/settings.js",
+                "recorder/test/credential-vault.test.js"
+              ],
+              "notes": "OS safeStorage ciphertext only, origin-bound credential, insecure fallback refused, raw worker error redaction, general settings cannot modify cloud credentials. Legacy credentials require re-enrollment and old backups rotation. Real OS encryption, secret scanning, full logging audit and independent QA remain."
+            },
+            {
+              "kind": "github_ci",
+              "round": 15,
+              "result": "R013 isolated verification PASS, including worker correction, recorder and runner",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48389647314"
+            }
+          ]
+        },
+        {
+          "id": "T09",
+          "title": "Add negative security tests for file access, malformed IPC and untrusted input.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "worker_claims_hardening_partial",
+              "round": 3,
+              "passed": 11,
+              "total": 11,
+              "notes": "Pure validation function tested in-session. Signed token Node regression added; CI and independent QA pending. Shared secret/per-device isolation and desktop IPC still open.",
+              "paths": [
+                "workers/src/auth.js",
+                "workers/test/auth.test.js"
+              ]
+            },
+            {
+              "kind": "github_ci",
+              "round": 5,
+              "commit": "ea38310976a68dd66a0339e3fa2b315c722460d7",
+              "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48385234361",
+              "result": "Worker tests passed; IPC and device security work remains"
+            },
+            {
+              "kind": "metadata_import_security",
+              "round": 35,
+              "paths": [
+                "recorder/src/main/db/import-metadata.js",
+                "recorder/src/main/db/portability.js",
+                "recorder/src/main/main.js",
+                "recorder/test/import-metadata.test.js"
+              ],
+              "notes": "Strict bundle version/row limits, allowlisted actual columns and values, transaction, parent-first order, cross-recording FK verification, no imported file access or cloud URLs. Import is metadata only; user-controlled relink workflow remains. CI pending."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M02",
+      "name": "Capture reliability",
+      "owner": "aaa-capture",
+      "weight": 7,
+      "depends_on": [
+        "M00",
+        "M01"
+      ],
+      "status": "IN_PROGRESS",
+      "tasks": [
+        {
+          "id": "T10",
+          "title": "Validate display/window/region, webcam and mic permutations on supported hardware, including permissions and hotplug.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "desktop_synthetic_edit_restore",
+              "round": 53,
+              "paths": [
+                "recorder/src/main/desktop-qualification.js",
+                "recorder/src/main/smoke.js",
+                ".github/workflows/build-recorder.yml"
+              ],
+              "notes": "Extends existing synthetic device capture with actual FFmpeg EDL render, separate derivative, original hash, bounded SRT, package chapters, backup copy integrity and FK checks, actual database close/reopen and undo. Physical permissions/hotplug, real human speech, staged share, installers and independent acceptance remain; Windows CI pending."
+            }
+          ]
+        },
+        {
+          "id": "T11",
+          "title": "Validate 720p/1080p 30 fps, pause/resume, mute, overlays, first/last frames, software encoder fallback.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "desktop_synthetic_edit_restore",
+              "round": 53,
+              "paths": [
+                "recorder/src/main/desktop-qualification.js",
+                "recorder/src/main/smoke.js",
+                ".github/workflows/build-recorder.yml"
+              ],
+              "notes": "Extends existing synthetic device capture with actual FFmpeg EDL render, separate derivative, original hash, bounded SRT, package chapters, backup copy integrity and FK checks, actual database close/reopen and undo. Physical permissions/hotplug, real human speech, staged share, installers and independent acceptance remain; Windows CI pending."
+            }
+          ]
+        },
+        {
+          "id": "T12",
+          "title": "Handle low disk, capture interruption, FFmpeg failure, abnormal exit and raw-file recovery.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "raw_recording_safety",
+              "round": 31,
+              "paths": [
+                "recorder/src/main/recording-files.js",
+                "recorder/src/main/main.js",
+                "recorder/src/main/raw-stream.js",
+                "recorder/test/raw-stream.test.js"
+              ],
+              "notes": "Fixed duplicate writes on drain, queued chunks drained before end, bounded backlog and error settlement; exclusive UUID raw paths; no age-based deletion; retain original until successful DB flush. Actual disk-full/physical recording and atomic output publication remain."
+            },
+            {
+              "kind": "final_video_no_overwrite",
+              "round": 33,
+              "paths": [
+                "recorder/src/main/recording-files.js",
+                "recorder/src/main/main.js",
+                "recorder/src/main/db/reconcile.js",
+                "recorder/src/main/final-video.js",
+                "recorder/test/final-video.test.js"
+              ],
+              "notes": "Same-volume staged encode, fsync and exclusive link publication; collisions and canceled save retain raw, fallback uses same safe path; orphan scan excludes symlinks/empty or undecodable media. Unsupported hard-link volumes fail closed; explicit recovery UI and Windows/hardware tests remain. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 36,
+              "result": "Isolated verification PASS; not independent acceptance",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48395454775"
+            },
+            {
+              "kind": "github_ci",
+              "round": 36,
+              "result": "Isolated verification PASS; not independent acceptance",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396007911"
+            }
+          ]
+        },
+        {
+          "id": "T13",
+          "title": "Measure A/V drift, dropped frames, idle/recording resource use and finalization time on 1/10/30-minute captures.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "synthetic_capture_benchmark",
+              "round": 57,
+              "paths": [
+                "recorder/src/main/smoke.js",
+                "recorder/src/renderer/recorder/recorder.js",
+                "recorder/src/main/capture-qualification.js",
+                "recorder/test/capture-qualification.test.js",
+                ".github/workflows/studio-capture-benchmark.yml"
+              ],
+              "notes": "One-minute automatic synthetic Windows capture plus 10/30-minute dispatch choices; compositor and process CPU/memory samples, actual stream endpoint skew, duration and finalization gates. Endpoint skew not calibrated drift; VFR frame skips not dropped frames. Physical device acceptance remains. CI pending."
+            },
+            {
+              "kind": "capture_measurement_and_probe_correction",
+              "round": 60,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48404795052",
+              "notes": "Actual 60.008 s capture, 3.278 s finalization, compositor 29.8fps p95 5.5ms. Benchmark failed incomplete stream measurement. Decode each stream rather than packet-copy for frame count; report missing fields; keep thresholds. Rerun pending.",
+              "paths": [
+                "recorder/src/main/capture-qualification.js",
+                "docs/studio-mvp/capture-benchmark-evidence.json"
+              ]
+            },
+            {
+              "kind": "synthetic_capture_measurement",
+              "round": 62,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48405445887",
+              "result": "PASS synthetic 60s, 1800 decoded frames, 22.666ms endpoint skew, 4270ms finalize; actual 1024x768; no hardware/drift/drop acceptance.",
+              "paths": [
+                ".github/workflows/studio-capture-benchmark.yml",
+                "recorder/src/main/capture-qualification.js",
+                "docs/studio-mvp/capture-benchmark-evidence.json"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "T14",
+          "title": "Decide system audio as explicit MVP exclusion or ship it with supported-device tests; never silently imply capture.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "capture_and_pilot_disclosure",
+              "round": 48,
+              "paths": [
+                "recorder/src/renderer/control/index.html",
+                "recorder/src/renderer/control/control.css",
+                "recorder/src/main/main.js",
+                "docs/studio-mvp/PILOT-SETUP-PRIVACY-RECOVERY.md"
+              ],
+              "notes": "Existing microphone-only capture now disclosed in setup/recording modes; first-run workflow truthful, visible Atune Studio name while legacy data identity retained, focus/reduced-motion and selected accessible labels; draft setup/privacy/support/rollback. No system audio added; owner ratification, real hardware/accessibility review and public privacy review remain. CI pending."
+            }
+          ]
+        },
+        {
+          "id": "T15",
+          "title": "Test file naming, output paths, safe overwrite behavior and quality/codec capability disclosure.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "raw_recording_safety",
+              "round": 31,
+              "paths": [
+                "recorder/src/main/recording-files.js",
+                "recorder/src/main/main.js",
+                "recorder/src/main/raw-stream.js",
+                "recorder/test/raw-stream.test.js"
+              ],
+              "notes": "Fixed duplicate writes on drain, queued chunks drained before end, bounded backlog and error settlement; exclusive UUID raw paths; no age-based deletion; retain original until successful DB flush. Actual disk-full/physical recording and atomic output publication remain."
+            },
+            {
+              "kind": "final_video_no_overwrite",
+              "round": 33,
+              "paths": [
+                "recorder/src/main/recording-files.js",
+                "recorder/src/main/main.js",
+                "recorder/src/main/db/reconcile.js",
+                "recorder/src/main/final-video.js",
+                "recorder/test/final-video.test.js"
+              ],
+              "notes": "Same-volume staged encode, fsync and exclusive link publication; collisions and canceled save retain raw, fallback uses same safe path; orphan scan excludes symlinks/empty or undecodable media. Unsupported hard-link volumes fail closed; explicit recovery UI and Windows/hardware tests remain. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 36,
+              "result": "Isolated verification PASS; not independent acceptance",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48395454775"
+            },
+            {
+              "kind": "github_ci",
+              "round": 36,
+              "result": "Isolated verification PASS; not independent acceptance",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396007911"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M03",
+      "name": "Library and data integrity",
+      "owner": "aaa-data",
+      "weight": 7,
+      "depends_on": [
+        "M00",
+        "M01"
+      ],
+      "status": "IN_PROGRESS",
+      "tasks": [
+        {
+          "id": "T16",
+          "title": "Test fresh DB, upgrade/idempotent migrations and foreign keys through delete/restart.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "migration_and_backup_hardening",
+              "round": 16,
+              "paths": [
+                "recorder/src/main/db/sqlite.js",
+                "recorder/src/main/db/migrate.js",
+                "recorder/src/main/db/export-safe.js",
+                "recorder/test/migration.test.js"
+              ],
+              "notes": "All sql.js export paths restore FK enforcement; migration refuses failed backup and corruption reset refuses missing quarantine. Actual migration v3→v6, fresh, idempotency, FK, rollback and failed-backup tests. CI pending; on-disk power-loss/restore qualification remains."
+            },
+            {
+              "kind": "github_ci",
+              "round": 17,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48390324019",
+              "result": "R016 lint failed no-unsafe-finally in export-safe. Corrected by explicit success/error restore paths; tests added; re-run pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 22,
+              "result": "Isolated verification passed, fixture evidence only",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48391487233"
+            },
+            {
+              "kind": "github_ci",
+              "round": 23,
+              "result": "R021 recorder tests 129 pass, 3 fail; v7 registration missing due to stale source anchor. Fixed actual migration registry with checked insertion and explicit table assertion. R023 rerun pending.",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48392402139"
+            },
+            {
+              "kind": "github_ci",
+              "round": 25,
+              "result": "R023 isolated verification PASS after v7 registration correction",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48392744082"
+            },
+            {
+              "kind": "database_fault_injection",
+              "round": 56,
+              "paths": [
+                "recorder/src/main/db/sqlite.js",
+                "recorder/src/main/db/migrate.js",
+                "recorder/src/main/db/atomic-write.js",
+                "recorder/test/database-persistence.test.js"
+              ],
+              "notes": "Refuse future schema before base DDL; do not persist or schedule during migration; back up healthy original bytes verbatim; exclusive temp and file sync before atomic rename; clean failed writes and retain pending in-memory state for retry. Actual SQL.js + filesystem tests inject rename failure, reopen, compare original bytes. Power-loss/hardware/crash matrix remains; CI pending."
+            }
+          ]
+        },
+        {
+          "id": "T17",
+          "title": "Verify atomic persistence, backups and actual restore under interruption, corrupt DB and low disk.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "migration_and_backup_hardening",
+              "round": 16,
+              "paths": [
+                "recorder/src/main/db/sqlite.js",
+                "recorder/src/main/db/migrate.js",
+                "recorder/src/main/db/export-safe.js",
+                "recorder/test/migration.test.js"
+              ],
+              "notes": "All sql.js export paths restore FK enforcement; migration refuses failed backup and corruption reset refuses missing quarantine. Actual migration v3→v6, fresh, idempotency, FK, rollback and failed-backup tests. CI pending; on-disk power-loss/restore qualification remains."
+            },
+            {
+              "kind": "desktop_synthetic_edit_restore",
+              "round": 53,
+              "paths": [
+                "recorder/src/main/desktop-qualification.js",
+                "recorder/src/main/smoke.js",
+                ".github/workflows/build-recorder.yml"
+              ],
+              "notes": "Extends existing synthetic device capture with actual FFmpeg EDL render, separate derivative, original hash, bounded SRT, package chapters, backup copy integrity and FK checks, actual database close/reopen and undo. Physical permissions/hotplug, real human speech, staged share, installers and independent acceptance remain; Windows CI pending."
+            },
+            {
+              "kind": "database_fault_injection",
+              "round": 56,
+              "paths": [
+                "recorder/src/main/db/sqlite.js",
+                "recorder/src/main/db/migrate.js",
+                "recorder/src/main/db/atomic-write.js",
+                "recorder/test/database-persistence.test.js"
+              ],
+              "notes": "Refuse future schema before base DDL; do not persist or schedule during migration; back up healthy original bytes verbatim; exclusive temp and file sync before atomic rename; clean failed writes and retain pending in-memory state for retry. Actual SQL.js + filesystem tests inject rename failure, reopen, compare original bytes. Power-loss/hardware/crash matrix remains; CI pending."
+            }
+          ]
+        },
+        {
+          "id": "T18",
+          "title": "Reconcile missing/orphan media; validate safe delete, move, export/import, and path portability.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "raw_recording_safety",
+              "round": 31,
+              "paths": [
+                "recorder/src/main/recording-files.js",
+                "recorder/src/main/main.js",
+                "recorder/src/main/raw-stream.js",
+                "recorder/test/raw-stream.test.js"
+              ],
+              "notes": "Fixed duplicate writes on drain, queued chunks drained before end, bounded backlog and error settlement; exclusive UUID raw paths; no age-based deletion; retain original until successful DB flush. Actual disk-full/physical recording and atomic output publication remain."
+            },
+            {
+              "kind": "final_video_no_overwrite",
+              "round": 33,
+              "paths": [
+                "recorder/src/main/recording-files.js",
+                "recorder/src/main/main.js",
+                "recorder/src/main/db/reconcile.js",
+                "recorder/src/main/final-video.js",
+                "recorder/test/final-video.test.js"
+              ],
+              "notes": "Same-volume staged encode, fsync and exclusive link publication; collisions and canceled save retain raw, fallback uses same safe path; orphan scan excludes symlinks/empty or undecodable media. Unsupported hard-link volumes fail closed; explicit recovery UI and Windows/hardware tests remain. CI pending."
+            },
+            {
+              "kind": "metadata_import_security",
+              "round": 35,
+              "paths": [
+                "recorder/src/main/db/import-metadata.js",
+                "recorder/src/main/db/portability.js",
+                "recorder/src/main/main.js",
+                "recorder/test/import-metadata.test.js"
+              ],
+              "notes": "Strict bundle version/row limits, allowlisted actual columns and values, transaction, parent-first order, cross-recording FK verification, no imported file access or cloud URLs. Import is metadata only; user-controlled relink workflow remains. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 36,
+              "result": "Isolated verification PASS; not independent acceptance",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48395454775"
+            },
+            {
+              "kind": "github_ci",
+              "round": 36,
+              "result": "Isolated verification PASS; not independent acceptance",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396007911"
+            },
+            {
+              "kind": "github_ci",
+              "round": 37,
+              "result": "R035 isolated verification PASS",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396429787"
+            },
+            {
+              "kind": "native_dialog_media_relink",
+              "round": 46,
+              "paths": [
+                "recorder/src/main/main.js",
+                "recorder/src/main/ipc/policy.js",
+                "recorder/src/renderer/control/control.js",
+                "recorder/src/main/relink-media.js",
+                "recorder/test/relink-media.test.js"
+              ],
+              "notes": "Unlinked imported metadata is viewable; explicit native choose/confirm dialog, MP4/WebM managed copy, actual frame decode in production IPC, duration check, no source overwrite. Fixtures use fake probe; source identity cannot be verified without original checksum, relink 2GiB limit. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 48,
+              "result": "Automated verification passed; not physical device acceptance.",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48400513763"
+            }
+          ]
+        },
+        {
+          "id": "T19",
+          "title": "Test recording/transcript/EDL/package lineage, edited derivative ownership and stale asset invalidation.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "publication_asset_snapshot",
+              "round": 41,
+              "paths": [
+                "recorder/src/main/social/publication-assets.js",
+                "recorder/test/publication-assets.test.js"
+              ],
+              "notes": "Owner/account-bound staging from trusted recording row, private per-snapshot directory, bounded file bytes, SHA256 version, stat and hash checks before reads, cleanup and stale source isolation. In-memory index only; restart recovery, actual codec validation, dispatch integration and native trust boundary remain. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 43,
+              "result": "Isolated verification PASS",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48398374677"
+            }
+          ]
+        },
+        {
+          "id": "T20",
+          "title": "Validate recording library browse/search/rename/delete and recovery instructions with real files.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "native_dialog_media_relink",
+              "round": 46,
+              "paths": [
+                "recorder/src/main/main.js",
+                "recorder/src/main/ipc/policy.js",
+                "recorder/src/renderer/control/control.js",
+                "recorder/src/main/relink-media.js",
+                "recorder/test/relink-media.test.js"
+              ],
+              "notes": "Unlinked imported metadata is viewable; explicit native choose/confirm dialog, MP4/WebM managed copy, actual frame decode in production IPC, duration check, no source overwrite. Fixtures use fake probe; source identity cannot be verified without original checksum, relink 2GiB limit. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 48,
+              "result": "Automated verification passed; not physical device acceptance.",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48400513763"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M04",
+      "name": "Editing and render correctness",
+      "owner": "aaa-edit",
+      "weight": 8,
+      "depends_on": [
+        "M02",
+        "M03"
+      ],
+      "status": "IN_PROGRESS",
+      "tasks": [
+        {
+          "id": "T21",
+          "title": "Validate compose cuts, manual trim, filler/silence removal, retake, undo persistence and boundary cases.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "persistent_edl_history",
+              "round": 21,
+              "paths": [
+                "recorder/src/main/edl.js",
+                "recorder/src/main/ipc/edit-handlers.js",
+                "recorder/src/main/db/edl-history-schema.sql",
+                "recorder/test/edl-history.test.js"
+              ],
+              "notes": "Durable transaction-bound undo v7, authoritative source duration, no-op and full-cut guards; randomized invariants and reopen tests. CI pending; actual media and UI validation remain."
+            },
+            {
+              "kind": "github_ci",
+              "round": 23,
+              "result": "R021 recorder tests 129 pass, 3 fail; v7 registration missing due to stale source anchor. Fixed actual migration registry with checked insertion and explicit table assertion. R023 rerun pending.",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48392402139"
+            },
+            {
+              "kind": "github_ci",
+              "round": 25,
+              "result": "R023 isolated verification PASS after v7 registration correction",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48392744082"
+            }
+          ]
+        },
+        {
+          "id": "T22",
+          "title": "Test overlapping cuts, zero-length/no-cut/full-cut handling, source vs output timebase, randomized EDL invariants.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "persistent_edl_history",
+              "round": 21,
+              "paths": [
+                "recorder/src/main/edl.js",
+                "recorder/src/main/ipc/edit-handlers.js",
+                "recorder/src/main/db/edl-history-schema.sql",
+                "recorder/test/edl-history.test.js"
+              ],
+              "notes": "Durable transaction-bound undo v7, authoritative source duration, no-op and full-cut guards; randomized invariants and reopen tests. CI pending; actual media and UI validation remain."
+            },
+            {
+              "kind": "github_ci",
+              "round": 23,
+              "result": "R021 recorder tests 129 pass, 3 fail; v7 registration missing due to stale source anchor. Fixed actual migration registry with checked insertion and explicit table assertion. R023 rerun pending.",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48392402139"
+            },
+            {
+              "kind": "github_ci",
+              "round": 25,
+              "result": "R023 isolated verification PASS after v7 registration correction",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48392744082"
+            }
+          ]
+        },
+        {
+          "id": "T23",
+          "title": "Render actual media and compare duration, A/V sync, seekability and retained content against EDL.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "real_ffmpeg_fixture",
+              "round": 22,
+              "paths": [
+                "recorder/test/media-render.test.js"
+              ],
+              "notes": "Actual bundled FFmpeg generates MP4/WebM source with red/green/blue segments and tone. Tests render retained segments, duration, retained frame color, seek/decode, audio-duration agreement, waveform, distinct clip, SHA256 source integrity. CI pending. Does not measure time-marker A/V drift or physical capture."
+            },
+            {
+              "kind": "github_real_media",
+              "round": 24,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48392613696",
+              "result": "Both real bundled FFmpeg fixture cases passed; job overall failed old v7 registration, fixed R023. MP4 2050ms, WebM 2040ms, decoded audio 2048ms each; red and blue retained, green clip correct, original SHA256 unchanged.",
+              "targetMs": 2000
+            },
+            {
+              "kind": "github_ci",
+              "round": 25,
+              "result": "R023 isolated verification PASS after v7 registration correction",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48392744082"
+            }
+          ]
+        },
+        {
+          "id": "T24",
+          "title": "Prevent derivative filename collisions, accidental overwrites, partial-output rows and source mutation.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "source_change",
+              "round": 7,
+              "notes": "Unique operation directory and partial staging, no source overwrite; corrected MP4 container and codec metadata. Node filesystem tests committed; real FFmpeg and lineage qualification pending.",
+              "paths": [
+                "recorder/src/main/ipc/edit-handlers.js",
+                "recorder/src/main/derivative.js",
+                "recorder/test/derivative.test.js"
+              ]
+            },
+            {
+              "kind": "github_ci",
+              "round": 11,
+              "result": "PASS",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48386178711",
+              "commitPrefix": "67b26a4",
+              "notes": "Automated verification only; does not equal independent acceptance."
+            },
+            {
+              "kind": "real_ffmpeg_fixture",
+              "round": 22,
+              "paths": [
+                "recorder/test/media-render.test.js"
+              ],
+              "notes": "Actual bundled FFmpeg generates MP4/WebM source with red/green/blue segments and tone. Tests render retained segments, duration, retained frame color, seek/decode, audio-duration agreement, waveform, distinct clip, SHA256 source integrity. CI pending. Does not measure time-marker A/V drift or physical capture."
+            },
+            {
+              "kind": "github_real_media",
+              "round": 24,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48392613696",
+              "result": "Both real bundled FFmpeg fixture cases passed; job overall failed old v7 registration, fixed R023. MP4 2050ms, WebM 2040ms, decoded audio 2048ms each; red and blue retained, green clip correct, original SHA256 unchanged.",
+              "targetMs": 2000
+            }
+          ]
+        },
+        {
+          "id": "T25",
+          "title": "Make clips, edited output and Studio Sound compose predictably; define lineage and downstream selection.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "source_change",
+              "round": 7,
+              "notes": "Unique operation directory and partial staging, no source overwrite; corrected MP4 container and codec metadata. Node filesystem tests committed; real FFmpeg and lineage qualification pending.",
+              "paths": [
+                "recorder/src/main/ipc/edit-handlers.js",
+                "recorder/src/main/derivative.js",
+                "recorder/test/derivative.test.js"
+              ]
+            },
+            {
+              "kind": "github_ci",
+              "round": 11,
+              "result": "PASS",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48386178711",
+              "commitPrefix": "67b26a4",
+              "notes": "Automated verification only; does not equal independent acceptance."
+            },
+            {
+              "kind": "real_ffmpeg_fixture",
+              "round": 22,
+              "paths": [
+                "recorder/test/media-render.test.js"
+              ],
+              "notes": "Actual bundled FFmpeg generates MP4/WebM source with red/green/blue segments and tone. Tests render retained segments, duration, retained frame color, seek/decode, audio-duration agreement, waveform, distinct clip, SHA256 source integrity. CI pending. Does not measure time-marker A/V drift or physical capture."
+            },
+            {
+              "kind": "github_real_media",
+              "round": 24,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48392613696",
+              "result": "Both real bundled FFmpeg fixture cases passed; job overall failed old v7 registration, fixed R023. MP4 2050ms, WebM 2040ms, decoded audio 2048ms each; red and blue retained, green clip correct, original SHA256 unchanged.",
+              "targetMs": 2000
+            }
+          ]
+        },
+        {
+          "id": "T26",
+          "title": "Validate waveform and preview scrub, progress, cancellation and failure cleanup; document limitations.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "real_ffmpeg_fixture",
+              "round": 22,
+              "paths": [
+                "recorder/test/media-render.test.js"
+              ],
+              "notes": "Actual bundled FFmpeg generates MP4/WebM source with red/green/blue segments and tone. Tests render retained segments, duration, retained frame color, seek/decode, audio-duration agreement, waveform, distinct clip, SHA256 source integrity. CI pending. Does not measure time-marker A/V drift or physical capture."
+            },
+            {
+              "kind": "github_real_media",
+              "round": 24,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48392613696",
+              "result": "Both real bundled FFmpeg fixture cases passed; job overall failed old v7 registration, fixed R023. MP4 2050ms, WebM 2040ms, decoded audio 2048ms each; red and blue retained, green clip correct, original SHA256 unchanged.",
+              "targetMs": 2000
+            }
+          ]
+        },
+        {
+          "id": "T27",
+          "title": "Ensure SRT/chapter times correspond to exported derivative; test all edits against actual output.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "shared_caption_timeline",
+              "round": 26,
+              "paths": [
+                "recorder/src/main/caption-timeline.js",
+                "recorder/src/main/main.js",
+                "recorder/src/main/production.js",
+                "recorder/test/caption-timeline.test.js"
+              ],
+              "notes": "Retained-word remap shared by captions and production metadata, bounded cue and chapter times, conservative omission of words crossing cuts. Edited package asset linkage/stale invalidation and actual media/caption alignment remain. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 30,
+              "result": "R028 isolated verification PASS after UI scope/marker correction",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48394718023"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M05",
+      "name": "Transcription and production intelligence",
+      "owner": "aaa-intelligence",
+      "weight": 7,
+      "depends_on": [
+        "M03",
+        "M04"
+      ],
+      "status": "IN_PROGRESS",
+      "tasks": [
+        {
+          "id": "T28",
+          "title": "Validate genuine local Whisper on consented synthetic/owned fixtures, not MOB_FAKE_TRANSCRIPT; verify model download/cache/offline/error states.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "real_whisper_audio_input_and_qualification",
+              "round": 32,
+              "paths": [
+                "recorder/src/main/transcription.js",
+                "recorder/src/main/transcription-job.js",
+                "recorder/src/main/transcription-audio.js",
+                "recorder/test/transcription-audio.test.js",
+                "recorder/scripts/whisper-qualify.cjs",
+                ".github/workflows/studio-whisper-qualification.yml"
+              ],
+              "notes": "FFmpeg Node-side mono 16kHz Float32 input, bounded duration, abortable decode, ESM import and v2 quantized flag. Separate real public-model qualification on synthetic espeak-ng speech with WER, timestamp validity and cache-only replay; runs pending. No measured human WER/timestamp error or physical hardware performance yet."
+            },
+            {
+              "kind": "real_whisper_ci_measurement",
+              "round": 34,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48395747112",
+              "model": "Xenova/whisper-base.en quantized",
+              "result": "FAIL WER target; actual inference and offline replay passed",
+              "wer": 0.2222222222222222,
+              "target": 0.15,
+              "loadMs": 1512,
+              "inferenceMs": 1068,
+              "timesValid": true,
+              "offlineMatch": true,
+              "notes": "Synthetic espeak sentence: two article substitutions, 2/9. Do not weaken target; compare fixed three-sentence benchmark on base quantized, base full, small quantized; no automatic model switch.",
+              "paths": [
+                "recorder/scripts/whisper-compare.cjs",
+                ".github/workflows/studio-whisper-qualification.yml"
+              ]
+            },
+            {
+              "kind": "github_ci",
+              "round": 36,
+              "result": "Isolated verification PASS; not independent acceptance",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48395747179"
+            },
+            {
+              "kind": "real_whisper_candidate_comparison",
+              "round": 37,
+              "result": "Comparison job PASS; Small candidate meets all fixed synthetic gates; original Base accuracy gate still fails; no production model switch.",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396232072",
+              "paths": [
+                "docs/studio-mvp/whisper-comparison-evidence.json"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "T29",
+          "title": "Bound cancellation/progress behavior, serialize jobs or isolate cancellation, keep UI responsive; revisit worker architecture only if gates fail.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "transcription_job_gate",
+              "round": 27,
+              "paths": [
+                "recorder/src/main/transcription.js",
+                "recorder/src/main/ipc/transcription-handlers.js",
+                "recorder/src/renderer/control/control.js",
+                "recorder/src/main/transcription-job.js",
+                "recorder/test/transcription-job.test.js"
+              ],
+              "notes": "Single job across direct and IPC calls, scoped cancellation and commit boundary, post-load/post-inference checkpoints. Actual Whisper chunk and UI responsiveness tests remain. Cancel selection uses current recording, safe refusal on switch. CI pending."
+            },
+            {
+              "kind": "renderer_scope_correction",
+              "round": 28,
+              "paths": [
+                "recorder/src/renderer/control/control.js"
+              ],
+              "notes": "Bind cancel to running recording across renderer IIFEs via button dataset; filter stale progress and avoid updating selected recording after switch. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 30,
+              "result": "R028 isolated verification PASS after UI scope/marker correction",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48394718023"
+            },
+            {
+              "kind": "real_whisper_audio_input_and_qualification",
+              "round": 32,
+              "paths": [
+                "recorder/src/main/transcription.js",
+                "recorder/src/main/transcription-job.js",
+                "recorder/src/main/transcription-audio.js",
+                "recorder/test/transcription-audio.test.js",
+                "recorder/scripts/whisper-qualify.cjs",
+                ".github/workflows/studio-whisper-qualification.yml"
+              ],
+              "notes": "FFmpeg Node-side mono 16kHz Float32 input, bounded duration, abortable decode, ESM import and v2 quantized flag. Separate real public-model qualification on synthetic espeak-ng speech with WER, timestamp validity and cache-only replay; runs pending. No measured human WER/timestamp error or physical hardware performance yet."
+            },
+            {
+              "kind": "github_ci",
+              "round": 36,
+              "result": "Isolated verification PASS; not independent acceptance",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48395747179"
+            }
+          ]
+        },
+        {
+          "id": "T30",
+          "title": "Measure transcription word error rate and timestamp error, language scope, silence/no-speech/noisy clips.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "real_whisper_audio_input_and_qualification",
+              "round": 32,
+              "paths": [
+                "recorder/src/main/transcription.js",
+                "recorder/src/main/transcription-job.js",
+                "recorder/src/main/transcription-audio.js",
+                "recorder/test/transcription-audio.test.js",
+                "recorder/scripts/whisper-qualify.cjs",
+                ".github/workflows/studio-whisper-qualification.yml"
+              ],
+              "notes": "FFmpeg Node-side mono 16kHz Float32 input, bounded duration, abortable decode, ESM import and v2 quantized flag. Separate real public-model qualification on synthetic espeak-ng speech with WER, timestamp validity and cache-only replay; runs pending. No measured human WER/timestamp error or physical hardware performance yet."
+            },
+            {
+              "kind": "real_whisper_ci_measurement",
+              "round": 34,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48395747112",
+              "model": "Xenova/whisper-base.en quantized",
+              "result": "FAIL WER target; actual inference and offline replay passed",
+              "wer": 0.2222222222222222,
+              "target": 0.15,
+              "loadMs": 1512,
+              "inferenceMs": 1068,
+              "timesValid": true,
+              "offlineMatch": true,
+              "notes": "Synthetic espeak sentence: two article substitutions, 2/9. Do not weaken target; compare fixed three-sentence benchmark on base quantized, base full, small quantized; no automatic model switch.",
+              "paths": [
+                "recorder/scripts/whisper-compare.cjs",
+                ".github/workflows/studio-whisper-qualification.yml"
+              ]
+            },
+            {
+              "kind": "github_ci",
+              "round": 36,
+              "result": "Isolated verification PASS; not independent acceptance",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48395747179"
+            },
+            {
+              "kind": "real_whisper_candidate_comparison",
+              "round": 37,
+              "result": "Comparison job PASS; Small candidate meets all fixed synthetic gates; original Base accuracy gate still fails; no production model switch.",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396232072",
+              "paths": [
+                "docs/studio-mvp/whisper-comparison-evidence.json"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "T31",
+          "title": "Validate filler/silence/energy/captions algorithms against labeled fixtures; prevent unintended removals and invalid timestamps.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "conservative_intelligence_candidates",
+              "round": 51,
+              "paths": [
+                "recorder/src/main/intelligence/filler.js",
+                "recorder/src/main/intelligence/silence.js",
+                "recorder/src/main/transcription.js",
+                "recorder/src/main/ipc/db-handlers.js",
+                "recorder/src/renderer/control/index.html",
+                "recorder/src/main/intelligence/word-timing.js",
+                "recorder/test/intelligence-safety.test.js"
+              ],
+              "notes": "Filler lexical flags no longer derive from padded intervals; preserve ambiguous affirmations, clip candidate padding at neighboring speech, reject overlapping meaningful speech, recalculate old saved flags at query time. Silence candidates use union of validated speech timing, fail closed on malformed input; transcript gaps not proof of acoustic silence. Tests pending. Real labeled audio and preview/confirmation UX remain."
+            }
+          ]
+        },
+        {
+          "id": "T32",
+          "title": "Validate editable titles, descriptions, chapters, hashtags, variants and isolated regeneration; no invented claims.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "shared_caption_timeline",
+              "round": 26,
+              "paths": [
+                "recorder/src/main/caption-timeline.js",
+                "recorder/src/main/main.js",
+                "recorder/src/main/production.js",
+                "recorder/test/caption-timeline.test.js"
+              ],
+              "notes": "Retained-word remap shared by captions and production metadata, bounded cue and chapter times, conservative omission of words crossing cuts. Edited package asset linkage/stale invalidation and actual media/caption alignment remain. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 30,
+              "result": "R028 isolated verification PASS after UI scope/marker correction",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48394718023"
+            }
+          ]
+        },
+        {
+          "id": "T33",
+          "title": "Verify production package/SRT exports use correct edited asset; invalidate stale packages on edit; review output quality.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "shared_caption_timeline",
+              "round": 26,
+              "paths": [
+                "recorder/src/main/caption-timeline.js",
+                "recorder/src/main/main.js",
+                "recorder/src/main/production.js",
+                "recorder/test/caption-timeline.test.js"
+              ],
+              "notes": "Retained-word remap shared by captions and production metadata, bounded cue and chapter times, conservative omission of words crossing cuts. Edited package asset linkage/stale invalidation and actual media/caption alignment remain. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 30,
+              "result": "R028 isolated verification PASS after UI scope/marker correction",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48394718023"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M06",
+      "name": "Voice and UX",
+      "owner": "aaa-voice-ux",
+      "weight": 6,
+      "depends_on": [
+        "M02",
+        "M04",
+        "M05"
+      ],
+      "status": "IN_PROGRESS",
+      "tasks": [
+        {
+          "id": "T34",
+          "title": "Provide Vosk model provisioning/checksum and optional dependency failure states; opt-in and clear listening status.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "explicit_voice_command_beta",
+              "round": 45,
+              "paths": [
+                "recorder/src/main/voice.js",
+                "recorder/src/main/ipc/voice-handlers.js",
+                "recorder/src/renderer/control/control.js",
+                "recorder/src/renderer/control/index.html",
+                "recorder/test/voice.test.js"
+              ],
+              "notes": "One explicit click, 5-second local window, exact final phrase, current recording/tab state binding, no delayed replay or voice publication, free native resources and visible missing-model state. No auto listening. Native Vosk model provenance/checksum and real microphone acceptance remain. Replaces prior continuous recognition deliberately; fixture CI pending."
+            }
+          ]
+        },
+        {
+          "id": "T35",
+          "title": "Replace misleading wake word or ship explicitly opt-in push-to-talk/voice beta; test recognition on real mic and reject unsafe false triggers.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "explicit_voice_command_beta",
+              "round": 45,
+              "paths": [
+                "recorder/src/main/voice.js",
+                "recorder/src/main/ipc/voice-handlers.js",
+                "recorder/src/renderer/control/control.js",
+                "recorder/src/renderer/control/index.html",
+                "recorder/test/voice.test.js"
+              ],
+              "notes": "One explicit click, 5-second local window, exact final phrase, current recording/tab state binding, no delayed replay or voice publication, free native resources and visible missing-model state. No auto listening. Native Vosk model provenance/checksum and real microphone acceptance remain. Replaces prior continuous recognition deliberately; fixture CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 48,
+              "result": "Automated verification passed; not physical device acceptance.",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48400249709"
+            }
+          ]
+        },
+        {
+          "id": "T36",
+          "title": "Test command grammar per mode, hotkeys, cancel/timeout, recording-state precedence and disabled states.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "explicit_voice_command_beta",
+              "round": 45,
+              "paths": [
+                "recorder/src/main/voice.js",
+                "recorder/src/main/ipc/voice-handlers.js",
+                "recorder/src/renderer/control/control.js",
+                "recorder/src/renderer/control/index.html",
+                "recorder/test/voice.test.js"
+              ],
+              "notes": "One explicit click, 5-second local window, exact final phrase, current recording/tab state binding, no delayed replay or voice publication, free native resources and visible missing-model state. No auto listening. Native Vosk model provenance/checksum and real microphone acceptance remain. Replaces prior continuous recognition deliberately; fixture CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 48,
+              "result": "Automated verification passed; not physical device acceptance.",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48400249967"
+            }
+          ]
+        },
+        {
+          "id": "T37",
+          "title": "Review four workspaces, first-run guidance, project selection, progress, error recovery and terminology; align brand after owner approval.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "capture_and_pilot_disclosure",
+              "round": 48,
+              "paths": [
+                "recorder/src/renderer/control/index.html",
+                "recorder/src/renderer/control/control.css",
+                "recorder/src/main/main.js",
+                "docs/studio-mvp/PILOT-SETUP-PRIVACY-RECOVERY.md"
+              ],
+              "notes": "Existing microphone-only capture now disclosed in setup/recording modes; first-run workflow truthful, visible Atune Studio name while legacy data identity retained, focus/reduced-motion and selected accessible labels; draft setup/privacy/support/rollback. No system audio added; owner ratification, real hardware/accessibility review and public privacy review remain. CI pending."
+            }
+          ]
+        },
+        {
+          "id": "T38",
+          "title": "Keyboard navigation, focus, accessible labels/contrast, scaling and 1280x720/1920x1080 layout checks; run usability pilot.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "capture_and_pilot_disclosure",
+              "round": 48,
+              "paths": [
+                "recorder/src/renderer/control/index.html",
+                "recorder/src/renderer/control/control.css",
+                "recorder/src/main/main.js",
+                "docs/studio-mvp/PILOT-SETUP-PRIVACY-RECOVERY.md"
+              ],
+              "notes": "Existing microphone-only capture now disclosed in setup/recording modes; first-run workflow truthful, visible Atune Studio name while legacy data identity retained, focus/reduced-motion and selected accessible labels; draft setup/privacy/support/rollback. No system audio added; owner ratification, real hardware/accessibility review and public privacy review remain. CI pending."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M07",
+      "name": "Cloud distribution",
+      "owner": "aaa-cloud",
+      "weight": 7,
+      "depends_on": [
+        "M01",
+        "M03",
+        "M04"
+      ],
+      "status": "IN_PROGRESS",
+      "tasks": [
+        {
+          "id": "T39",
+          "title": "Implement per-device enrollment/revocation and server-enforced ownership of keys/jobs; validate token claims, expiry and scope.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "worker_device_registry_and_namespace",
+              "round": 11,
+              "paths": [
+                "workers/src/device-security.js",
+                "workers/src/index.js",
+                "workers/src/coordinator.js",
+                "workers/test/index.test.js"
+              ],
+              "notes": "Unique server-configured per-device credentials, owner-scoped storage and job names, immutable transactional init, MIME-bound upload signature; Node fixture tests committed. Enrollment UI, secret storage, revocation of already issued links, quotas, live staging and old-key migration remain."
+            },
+            {
+              "kind": "github_ci",
+              "round": 13,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48389113675",
+              "result": "26 worker checks passed, 1 failed: old fixture used invalid object key. Corrected fixture to valid namespace key; rerun pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 15,
+              "result": "R013 isolated verification PASS, including worker correction, recorder and runner",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48389647314"
+            }
+          ]
+        },
+        {
+          "id": "T40",
+          "title": "Enforce upload MIME/size/quota, signed URL operation binding, retry/idempotence, expiring/revocable sharing and safe delete.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "worker_device_registry_and_namespace",
+              "round": 11,
+              "paths": [
+                "workers/src/device-security.js",
+                "workers/src/index.js",
+                "workers/src/coordinator.js",
+                "workers/test/index.test.js"
+              ],
+              "notes": "Unique server-configured per-device credentials, owner-scoped storage and job names, immutable transactional init, MIME-bound upload signature; Node fixture tests committed. Enrollment UI, secret storage, revocation of already issued links, quotas, live staging and old-key migration remain."
+            },
+            {
+              "kind": "github_ci",
+              "round": 15,
+              "result": "R013 isolated verification PASS, including worker correction, recorder and runner",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48389647314"
+            },
+            {
+              "kind": "verified_bounded_cloud_transfer",
+              "round": 47,
+              "paths": [
+                "workers/src/index.js",
+                "workers/test/index.test.js",
+                "recorder/src/main/cloudflare/sync.js",
+                "recorder/src/main/ipc/sync-handlers.js",
+                "recorder/src/renderer/control/index.html",
+                "workers/src/upload-integrity.js",
+                "recorder/src/main/cloudflare/cloud-asset.js",
+                "recorder/test/cloud-asset.test.js"
+              ],
+              "notes": "32 MiB single-request limit; signed size/hash, exact bounded request, SHA256 verified, conditional immutable R2 object with exact retry; local matching package/owner/ready recording only; unrendered EDL and clip packages denied. Requires compatible worker/client upgrade, old objects without digest conflict, fixture tests pending; live staging/multipart not claimed."
+            },
+            {
+              "kind": "fixture_correction",
+              "round": 49,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48400972787",
+              "notes": "R047 recorder passed; worker 27/28 failed idempotent receipt because head was on storage fake instead of R2 fake. Moved fake head to bucket; same assertion preserved. CI rerun pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 51,
+              "result": "R049 isolated verification passed, including corrected R2 retry fixture.",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48401556006"
+            }
+          ]
+        },
+        {
+          "id": "T41",
+          "title": "Use secure upload transport that supports intended file size (multipart/direct R2 or documented cap); test interruption, cancel, retry and checksum.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "verified_bounded_cloud_transfer",
+              "round": 47,
+              "paths": [
+                "workers/src/index.js",
+                "workers/test/index.test.js",
+                "recorder/src/main/cloudflare/sync.js",
+                "recorder/src/main/ipc/sync-handlers.js",
+                "recorder/src/renderer/control/index.html",
+                "workers/src/upload-integrity.js",
+                "recorder/src/main/cloudflare/cloud-asset.js",
+                "recorder/test/cloud-asset.test.js"
+              ],
+              "notes": "32 MiB single-request limit; signed size/hash, exact bounded request, SHA256 verified, conditional immutable R2 object with exact retry; local matching package/owner/ready recording only; unrendered EDL and clip packages denied. Requires compatible worker/client upgrade, old objects without digest conflict, fixture tests pending; live staging/multipart not claimed."
+            },
+            {
+              "kind": "fixture_correction",
+              "round": 49,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48400972787",
+              "notes": "R047 recorder passed; worker 27/28 failed idempotent receipt because head was on storage fake instead of R2 fake. Moved fake head to bucket; same assertion preserved. CI rerun pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 51,
+              "result": "R049 isolated verification passed, including corrected R2 retry fixture.",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48401556006"
+            }
+          ]
+        },
+        {
+          "id": "T42",
+          "title": "Validate correct edited output/package upload, share/download, expiry, cross-device denial, and local-only fallback.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "verified_bounded_cloud_transfer",
+              "round": 47,
+              "paths": [
+                "workers/src/index.js",
+                "workers/test/index.test.js",
+                "recorder/src/main/cloudflare/sync.js",
+                "recorder/src/main/ipc/sync-handlers.js",
+                "recorder/src/renderer/control/index.html",
+                "workers/src/upload-integrity.js",
+                "recorder/src/main/cloudflare/cloud-asset.js",
+                "recorder/test/cloud-asset.test.js"
+              ],
+              "notes": "32 MiB single-request limit; signed size/hash, exact bounded request, SHA256 verified, conditional immutable R2 object with exact retry; local matching package/owner/ready recording only; unrendered EDL and clip packages denied. Requires compatible worker/client upgrade, old objects without digest conflict, fixture tests pending; live staging/multipart not claimed."
+            },
+            {
+              "kind": "fixture_correction",
+              "round": 49,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48400972787",
+              "notes": "R047 recorder passed; worker 27/28 failed idempotent receipt because head was on storage fake instead of R2 fake. Moved fake head to bucket; same assertion preserved. CI rerun pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 51,
+              "result": "R049 isolated verification passed, including corrected R2 retry fixture.",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48401556006"
+            }
+          ]
+        },
+        {
+          "id": "T43",
+          "title": "Deploy to isolated staging with approved credentials only; exercise two devices and operational logs; no prod deploy without owner approval.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "local_workers_runtime_qualification",
+              "round": 61,
+              "paths": [
+                "workers/scripts/local-qualification.mjs",
+                ".github/workflows/studio-local-worker.yml",
+                "workers/DEPLOY.md"
+              ],
+              "notes": "Local Wrangler runtime with isolated R2/DO and random synthetic per-device keys, verifies forged token, identity mismatch, checksum, immutable retry, exact download and cross-device job/media isolation. Replaces unsafe stale shared-secret instructions. Remote staging, approved credentials, binding IDs, operational logs and two real desktop devices remain unverified. CI pending."
+            },
+            {
+              "kind": "local_worker_runtime_measurement",
+              "round": 62,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48405788628",
+              "result": "PASS seven local runtime checks including forged token, identity mismatch, checksum, immutable retry, exact owned read and namespace/job isolation. Not live cloud staging."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M08",
+      "name": "Integrated qualification",
+      "owner": "aaa-qa",
+      "weight": 6,
+      "depends_on": [
+        "M02",
+        "M03",
+        "M04",
+        "M05",
+        "M06",
+        "M07",
+        "M15"
+      ],
+      "status": "IN_PROGRESS",
+      "tasks": [
+        {
+          "id": "T44",
+          "title": "Build full E2E fixture: fresh install/profile, real capture/transcribe, compose edits/render, metadata/SRT, export, staged share, restart.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "desktop_synthetic_edit_restore",
+              "round": 53,
+              "paths": [
+                "recorder/src/main/desktop-qualification.js",
+                "recorder/src/main/smoke.js",
+                ".github/workflows/build-recorder.yml"
+              ],
+              "notes": "Extends existing synthetic device capture with actual FFmpeg EDL render, separate derivative, original hash, bounded SRT, package chapters, backup copy integrity and FK checks, actual database close/reopen and undo. Physical permissions/hotplug, real human speech, staged share, installers and independent acceptance remain; Windows CI pending."
+            },
+            {
+              "kind": "packaged_launch_failure_and_diagnostics",
+              "round": 64,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48405277844",
+              "notes": "Packaged portable launch exit 1 after package/build passed, prior no stdout. Add bounded explicit smoke trace, robust already-loaded readiness, test-only fake-device switches, packaged SQL.js WASM locateFile for backup read; retain exit/output/success gates, always collect trace. Root cause not established; rerun pending.",
+              "paths": [
+                "recorder/src/main/main.js",
+                "recorder/src/main/smoke.js",
+                "recorder/src/main/desktop-qualification.js",
+                ".github/workflows/build-recorder.yml",
+                "recorder/src/main/smoke-diagnostics.js"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "T45",
+          "title": "Fault injection: disk full, app kill, network offline, corrupt cache, denied permission, revoked token; no lost originals.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "database_fault_injection",
+              "round": 56,
+              "paths": [
+                "recorder/src/main/db/sqlite.js",
+                "recorder/src/main/db/migrate.js",
+                "recorder/src/main/db/atomic-write.js",
+                "recorder/test/database-persistence.test.js"
+              ],
+              "notes": "Refuse future schema before base DDL; do not persist or schedule during migration; back up healthy original bytes verbatim; exclusive temp and file sync before atomic rename; clean failed writes and retain pending in-memory state for retry. Actual SQL.js + filesystem tests inject rename failure, reopen, compare original bytes. Power-loss/hardware/crash matrix remains; CI pending."
+            }
+          ]
+        },
+        {
+          "id": "T46",
+          "title": "Add CI for workstream branches/PRs, deterministic worker install and fixture/full-pipeline gates, publish disabled for validation.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "read_only_dependency_audit",
+              "round": 36,
+              "paths": [
+                "recorder/scripts/dependency-audit.cjs",
+                ".github/workflows/studio-dependency-audit.yml"
+              ],
+              "notes": "Lockfile-based runtime/full vulnerability reports, CycloneDX SBOM and evidence artifact, fail on unaccepted high/critical runtime findings. No auto upgrade or accepted exceptions; audit results and dependency remediation pending. Release signing, installer qualification and reproducibility remain."
+            },
+            {
+              "kind": "electron_initialization_race",
+              "round": 66,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48407019950",
+              "notes": "Windows npm test failed when simultaneous requires of Electron 45 attempted download/extraction to dist/locales (OS error 183). Initialize and verify binary in single Node process before parallel unit tests on both CI platforms. No test removed or assertion relaxed. Packaged runtime failure remains separately unresolved; rerun pending.",
+              "paths": [
+                ".github/workflows/build-recorder.yml",
+                ".github/workflows/studio-verify.yml"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "T47",
+          "title": "Run real supported Windows hardware matrix and 30-minute soak; independent QA reviews all evidence and regressions.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "synthetic_capture_benchmark",
+              "round": 57,
+              "paths": [
+                "recorder/src/main/smoke.js",
+                "recorder/src/renderer/recorder/recorder.js",
+                "recorder/src/main/capture-qualification.js",
+                "recorder/test/capture-qualification.test.js",
+                ".github/workflows/studio-capture-benchmark.yml"
+              ],
+              "notes": "One-minute automatic synthetic Windows capture plus 10/30-minute dispatch choices; compositor and process CPU/memory samples, actual stream endpoint skew, duration and finalization gates. Endpoint skew not calibrated drift; VFR frame skips not dropped frames. Physical device acceptance remains. CI pending."
+            },
+            {
+              "kind": "capture_measurement_and_probe_correction",
+              "round": 60,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48404795052",
+              "notes": "Actual 60.008 s capture, 3.278 s finalization, compositor 29.8fps p95 5.5ms. Benchmark failed incomplete stream measurement. Decode each stream rather than packet-copy for frame count; report missing fields; keep thresholds. Rerun pending.",
+              "paths": [
+                "recorder/src/main/capture-qualification.js",
+                "docs/studio-mvp/capture-benchmark-evidence.json"
+              ]
+            },
+            {
+              "kind": "synthetic_capture_measurement",
+              "round": 62,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48405445887",
+              "result": "PASS synthetic 60s, 1800 decoded frames, 22.666ms endpoint skew, 4270ms finalize; actual 1024x768; no hardware/drift/drop acceptance.",
+              "paths": [
+                ".github/workflows/studio-capture-benchmark.yml",
+                "recorder/src/main/capture-qualification.js",
+                "docs/studio-mvp/capture-benchmark-evidence.json"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "T48",
+          "title": "Pilot 5 representative creators, observe first-run journey, capture issues; fix all P0/P1, re-run affected gates.",
+          "status": "BLOCKED",
+          "evidence": [
+            {
+              "kind": "external_qualification_prepared",
+              "round": 65,
+              "paths": [
+                "docs/studio-mvp/INDEPENDENT-PILOT-RELEASE.md",
+                "docs/studio-mvp/release-evidence-template.json",
+                "scripts/studio-release-gate.cjs",
+                "scripts/studio-release-gate.test.cjs"
+              ],
+              "notes": "Prepared five-creator protocol and strict evidence structure validator. No human participants or physical machines available in this session; zero observed sessions. Blocked on recruitment, consent and independent observer after candidate qualification."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M09",
+      "name": "Release and handoff",
+      "owner": "aaa-release",
+      "weight": 4,
+      "depends_on": [
+        "M08",
+        "M15"
+      ],
+      "status": "IN_PROGRESS",
+      "tasks": [
+        {
+          "id": "T49",
+          "title": "Generate reproducible versioned Windows artifact, checksum, SBOM, installer/portable decision, code signing or explicitly approved private pilot exception.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "read_only_dependency_audit",
+              "round": 36,
+              "paths": [
+                "recorder/scripts/dependency-audit.cjs",
+                ".github/workflows/studio-dependency-audit.yml"
+              ],
+              "notes": "Lockfile-based runtime/full vulnerability reports, CycloneDX SBOM and evidence artifact, fail on unaccepted high/critical runtime findings. No auto upgrade or accepted exceptions; audit results and dependency remediation pending. Release signing, installer qualification and reproducibility remain."
+            },
+            {
+              "kind": "sbom_artifact",
+              "round": 38,
+              "result": "CycloneDX SBOM generated, 536 components; runtime security gate failed, not release ready.",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396703257"
+            },
+            {
+              "kind": "packaged_launch_failure_and_diagnostics",
+              "round": 64,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48405277844",
+              "notes": "Packaged portable launch exit 1 after package/build passed, prior no stdout. Add bounded explicit smoke trace, robust already-loaded readiness, test-only fake-device switches, packaged SQL.js WASM locateFile for backup read; retain exit/output/success gates, always collect trace. Root cause not established; rerun pending.",
+              "paths": [
+                "recorder/src/main/main.js",
+                "recorder/src/main/smoke.js",
+                "recorder/src/main/desktop-qualification.js",
+                ".github/workflows/build-recorder.yml",
+                "recorder/src/main/smoke-diagnostics.js"
+              ]
+            },
+            {
+              "kind": "electron_initialization_race",
+              "round": 66,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48407019950",
+              "notes": "Windows npm test failed when simultaneous requires of Electron 45 attempted download/extraction to dist/locales (OS error 183). Initialize and verify binary in single Node process before parallel unit tests on both CI platforms. No test removed or assertion relaxed. Packaged runtime failure remains separately unresolved; rerun pending.",
+              "paths": [
+                ".github/workflows/build-recorder.yml",
+                ".github/workflows/studio-verify.yml"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "T50",
+          "title": "Test clean-machine download/launch, upgrade/uninstall, rollback and recovery; validate artifact hash from release candidate.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "packaged_executable_verification",
+              "round": 58,
+              "paths": [
+                ".github/workflows/build-recorder.yml",
+                "docs/studio-mvp/PORTABLE-QUALIFICATION.md"
+              ],
+              "notes": "Fresh Windows hosted job downloads build artifact, verifies exact hash, runs portable executable synthetic desktop pipeline, requires two resulting video files, records evidence. No installer or public signing; physical-machine upgrade, removal and rollback remain manual. CI pending."
+            },
+            {
+              "kind": "packaged_launch_failure_and_diagnostics",
+              "round": 64,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48405277844",
+              "notes": "Packaged portable launch exit 1 after package/build passed, prior no stdout. Add bounded explicit smoke trace, robust already-loaded readiness, test-only fake-device switches, packaged SQL.js WASM locateFile for backup read; retain exit/output/success gates, always collect trace. Root cause not established; rerun pending.",
+              "paths": [
+                "recorder/src/main/main.js",
+                "recorder/src/main/smoke.js",
+                "recorder/src/main/desktop-qualification.js",
+                ".github/workflows/build-recorder.yml",
+                "recorder/src/main/smoke-diagnostics.js"
+              ]
+            },
+            {
+              "kind": "electron_initialization_race",
+              "round": 66,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48407019950",
+              "notes": "Windows npm test failed when simultaneous requires of Electron 45 attempted download/extraction to dist/locales (OS error 183). Initialize and verify binary in single Node process before parallel unit tests on both CI platforms. No test removed or assertion relaxed. Packaged runtime failure remains separately unresolved; rerun pending.",
+              "paths": [
+                ".github/workflows/build-recorder.yml",
+                ".github/workflows/studio-verify.yml"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "T51",
+          "title": "Prepare privacy/support instructions, setup, release notes, known limitations and rollback runbook; confirm no telemetry without consent.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "capture_and_pilot_disclosure",
+              "round": 48,
+              "paths": [
+                "recorder/src/renderer/control/index.html",
+                "recorder/src/renderer/control/control.css",
+                "recorder/src/main/main.js",
+                "docs/studio-mvp/PILOT-SETUP-PRIVACY-RECOVERY.md"
+              ],
+              "notes": "Existing microphone-only capture now disclosed in setup/recording modes; first-run workflow truthful, visible Atune Studio name while legacy data identity retained, focus/reduced-motion and selected accessible labels; draft setup/privacy/support/rollback. No system audio added; owner ratification, real hardware/accessibility review and public privacy review remain. CI pending."
+            }
+          ]
+        },
+        {
+          "id": "T52",
+          "title": "Independent final gate, owner signoff, release candidate tag; publish only with explicit approval; handoff evidence and next roadmap.",
+          "status": "BLOCKED",
+          "evidence": [
+            {
+              "kind": "external_qualification_prepared",
+              "round": 65,
+              "paths": [
+                "docs/studio-mvp/INDEPENDENT-PILOT-RELEASE.md",
+                "docs/studio-mvp/release-evidence-template.json",
+                "scripts/studio-release-gate.cjs",
+                "scripts/studio-release-gate.test.cjs"
+              ],
+              "notes": "Prepared read-only release gate; fails closed on incomplete 81-task register, missing matching checks/pilot and exact owner signoff. No independent reviewer or owner release authorization; no tag, merge, deployment or publication."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M10",
+      "name": "Social identity and connector foundation",
+      "owner": "aaa-social-core",
+      "weight": 7,
+      "depends_on": [
+        "M01",
+        "M03",
+        "M07"
+      ],
+      "status": "IN_PROGRESS",
+      "tasks": [
+        {
+          "id": "T53",
+          "title": "Define capability manifest, stable account/post/comment identifiers and normalized records; test collisions and unsupported operations.",
+          "status": "IMPLEMENTED_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "pure_js_fixture",
+              "round": 2,
+              "passed": 15,
+              "total": 15,
+              "runner": "V8 in-session, same function source committed; Node CI and independent QA pending",
+              "paths": [
+                "recorder/src/shared/social-contract.js",
+                "recorder/test/social-contract.test.js"
+              ]
+            },
+            {
+              "kind": "github_ci",
+              "round": 4,
+              "commit": "cd9beb35cb128614909363590a889bf602d8ca48",
+              "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48384918041",
+              "socialContract": "PASS",
+              "workerUnit": "PASS",
+              "recorderSyntax": "PASS",
+              "recorderLint": "FAIL no-control-regex",
+              "recorderUnit": "SKIPPED",
+              "resolution": "Replace explicit control character regex with equivalent charCode validation; rerun pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 5,
+              "commit": "ea38310976a68dd66a0339e3fa2b315c722460d7",
+              "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48385234361",
+              "result": "SUCCESS; complete isolated verification passed; independent acceptance pending"
+            }
+          ]
+        },
+        {
+          "id": "T54",
+          "title": "Design and migrate social accounts, content variants, posts, comments, replies, sync cursors, jobs and audit records with tenant ownership.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "schema_and_migration",
+              "round": 8,
+              "notes": "Local account/post/comment/draft/cursor/outbox composite constraints and v4 migration, transaction versioning and FK re-enable after export. Provider credentials, trusted server ownership, repository data access layer, content variants/audit, real migration and independent QA remain.",
+              "paths": [
+                "recorder/src/main/db/social-schema.sql",
+                "recorder/src/main/db/migrate.js",
+                "recorder/src/main/db/sqlite.js",
+                "recorder/test/social-schema.test.js"
+              ]
+            },
+            {
+              "kind": "github_ci",
+              "round": 11,
+              "result": "PASS",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48386377344",
+              "commitPrefix": "797af73",
+              "notes": "Automated verification only; does not equal independent acceptance."
+            },
+            {
+              "kind": "durable_publish_approval",
+              "round": 29,
+              "paths": [
+                "recorder/src/main/social/publish-outbox.js",
+                "recorder/src/main/social/session-vault.js",
+                "recorder/src/main/db/social-publish-schema.sql",
+                "recorder/test/publish-outbox.test.js",
+                "recorder/test/session-vault.test.js"
+              ],
+              "notes": "v8 approved publication row with one version/account, exact metadata/hash/size and injected authoritative asset identity, TTL and claim/unknown recovery; separately encrypted session checkpoint. Actual source byte verification, dispatcher orchestration, UI approval and provider processing reconciliation remain. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 31,
+              "result": "R029 isolated verification PASS",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48394941303"
+            }
+          ]
+        },
+        {
+          "id": "T55",
+          "title": "Implement OAuth authorization, least scopes, PKCE/state where applicable, encrypted credential storage, refresh/revoke and disconnect purge.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "desktop_oauth_flow",
+              "round": 18,
+              "paths": [
+                "recorder/src/main/social/providers/google-oauth.js",
+                "recorder/test/google-oauth.test.js"
+              ],
+              "notes": "Desktop loopback system-browser flow, PKCE/state/TTL, least requested scopes, token exchange/refresh/revoke with fixed endpoints and injected transport. No configured OAuth client, social token storage, account enrollment or live consent. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 22,
+              "result": "Isolated verification passed, fixture evidence only",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48391686851"
+            },
+            {
+              "kind": "social_token_vault_and_enrollment",
+              "round": 24,
+              "paths": [
+                "recorder/src/main/social/token-vault.js",
+                "recorder/src/main/social/youtube-accounts.js",
+                "recorder/test/social-token-vault.test.js"
+              ],
+              "notes": "Separate account-bound OS-encrypted vault, exact channel verification, token-free account DB metadata and revoke/purge service. Scope grant alone cannot enable writes. Test transport and mock OS vault; actual provider, OS keychain, UI wiring and recovery after partial failure remain."
+            },
+            {
+              "kind": "explicit_read_only_pilot",
+              "round": 54,
+              "paths": [
+                "recorder/src/main/ipc/social-handlers.js",
+                "recorder/src/main/ipc/policy.js",
+                "recorder/src/renderer/control/social-workspace.js",
+                "recorder/src/renderer/control/index.html",
+                "recorder/src/main/social/providers/youtube-reader.js",
+                "recorder/src/main/social/youtube-read-pilot.js",
+                "recorder/test/youtube-read-pilot.test.js"
+              ],
+              "notes": "Explicit env-gated read-only YouTube desktop enrollment with native confirmation, system browser consent, exact channel ID verification, encrypted token store, read-scope refresh, manual owned video ID sync, bounded provider pages/records and explicit revoke/purge. No publish/reply IPC, no live account accessed, actual OAuth configuration and live qualification remain. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 55,
+              "result": "R054 isolated read-only pilot fixture verification PASS",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48403207878"
+            }
+          ]
+        },
+        {
+          "id": "T56",
+          "title": "Implement adapter interface, signed/verified webhook ingress, paginated polling with backoff, quota budgets and idempotent outbox/reconciliation.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "local_reply_outbox",
+              "round": 12,
+              "paths": [
+                "recorder/src/main/social/reply-outbox.js",
+                "recorder/src/main/db/social-approval-schema.sql",
+                "recorder/test/reply-outbox.test.js"
+              ],
+              "notes": "Local persistent immutable approved reply intent, transaction, TTL/current draft/capability and account checks, one claim, ambiguous recovery. No renderer approval bridge or provider dispatcher; publish intents, remote reconciliation and audit remain. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 15,
+              "result": "R013 isolated verification PASS, including worker correction, recorder and runner",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48389647314"
+            },
+            {
+              "kind": "publication_dispatcher",
+              "round": 40,
+              "paths": [
+                "recorder/src/main/social/publish-dispatcher.js",
+                "recorder/test/publish-dispatcher.test.js"
+              ],
+              "notes": "Orchestrates durable claim, injected verified media, fresh authorization checks, encrypted checkpoint before bytes, bounded monotonic chunks, durable receipt before cleanup; uncertain results never retry. Fixture transport only; real asset provider, unknown reconciliation, IPC and credentials still pending."
+            },
+            {
+              "kind": "integrated_publication_fixture",
+              "round": 43,
+              "paths": [
+                "recorder/src/main/social/publish-outbox.js",
+                "recorder/test/publication-integration.test.js"
+              ],
+              "notes": "Account-aware outbox resolver, actual SQL.js/real filesystem snapshot/encrypted checkpoint and provider protocol through dispatcher, durable SQLite readback on success and ambiguous response; no repeat session. Fixture fetch only; production wiring and provider validation remain. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 44,
+              "result": "R043 isolated verification and Windows verification passed; publication integration fixture, not live provider.",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48398712436"
+            },
+            {
+              "kind": "read_only_publication_reconciliation",
+              "round": 63,
+              "paths": [
+                "recorder/src/main/social/publish-outbox.js",
+                "recorder/src/main/social/publish-dispatcher.js",
+                "recorder/src/main/social/session-vault.js",
+                "recorder/test/publication-integration.test.js"
+              ],
+              "notes": "Unknown publication can query exact encrypted session with empty body only, no restart or media retransmission; enforce account/approval digest/current authorization, persist receipt and owned post linkage atomically, retain uncertainty on expired/incomplete sessions. Real SQL.js and fixture transport tests; no live operation, UI, or provider acceptance. CI pending."
+            }
+          ]
+        },
+        {
+          "id": "T57",
+          "title": "Implement publish/reply review and authorization binding; deny unapproved sends, incorrect account, duplicate operation or stale version.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "local_reply_outbox",
+              "round": 12,
+              "paths": [
+                "recorder/src/main/social/reply-outbox.js",
+                "recorder/src/main/db/social-approval-schema.sql",
+                "recorder/test/reply-outbox.test.js"
+              ],
+              "notes": "Local persistent immutable approved reply intent, transaction, TTL/current draft/capability and account checks, one claim, ambiguous recovery. No renderer approval bridge or provider dispatcher; publish intents, remote reconciliation and audit remain. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 14,
+              "result": "Recorder unit job passed on R012; worker job failed known old fixture. Separate CI job success is not independent acceptance.",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48389346344"
+            },
+            {
+              "kind": "github_ci",
+              "round": 15,
+              "result": "R013 isolated verification PASS, including worker correction, recorder and runner",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48389647314"
+            },
+            {
+              "kind": "publication_intent_contract",
+              "round": 25,
+              "notes": "Canonical metadata/asset identity approval matching implemented; persistent publish approval consumption still open.",
+              "paths": [
+                "recorder/src/main/social/providers/youtube-upload.js"
+              ]
+            },
+            {
+              "kind": "durable_publish_approval",
+              "round": 29,
+              "paths": [
+                "recorder/src/main/social/publish-outbox.js",
+                "recorder/src/main/social/session-vault.js",
+                "recorder/src/main/db/social-publish-schema.sql",
+                "recorder/test/publish-outbox.test.js",
+                "recorder/test/session-vault.test.js"
+              ],
+              "notes": "v8 approved publication row with one version/account, exact metadata/hash/size and injected authoritative asset identity, TTL and claim/unknown recovery; separately encrypted session checkpoint. Actual source byte verification, dispatcher orchestration, UI approval and provider processing reconciliation remain. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 31,
+              "result": "R029 isolated verification PASS",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48394941303"
+            },
+            {
+              "kind": "publication_dispatcher",
+              "round": 40,
+              "paths": [
+                "recorder/src/main/social/publish-dispatcher.js",
+                "recorder/test/publish-dispatcher.test.js"
+              ],
+              "notes": "Orchestrates durable claim, injected verified media, fresh authorization checks, encrypted checkpoint before bytes, bounded monotonic chunks, durable receipt before cleanup; uncertain results never retry. Fixture transport only; real asset provider, unknown reconciliation, IPC and credentials still pending."
+            },
+            {
+              "kind": "integrated_publication_fixture",
+              "round": 43,
+              "paths": [
+                "recorder/src/main/social/publish-outbox.js",
+                "recorder/test/publication-integration.test.js"
+              ],
+              "notes": "Account-aware outbox resolver, actual SQL.js/real filesystem snapshot/encrypted checkpoint and provider protocol through dispatcher, durable SQLite readback on success and ambiguous response; no repeat session. Fixture fetch only; production wiring and provider validation remain. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 44,
+              "result": "R043 isolated verification and Windows verification passed; publication integration fixture, not live provider.",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48398712436"
+            },
+            {
+              "kind": "integrated_engagement_fixture",
+              "round": 52,
+              "paths": [
+                "recorder/test/publication-integration.test.js",
+                "recorder/src/main/social/inbox.js",
+                "recorder/src/main/social/reply-outbox.js"
+              ],
+              "notes": "Actual SQL.js persisted publication receipt -> fixture post registration -> provider comment read -> inbox dedupe/search/isolation -> explicit reply approval -> single POST + readback -> partial quota result retains comments. Reply claim checks approval row target; older complete sync updates last-complete evidence without regressing latest attempt. Synthetic transport only, live account/revocation/retention and freshness measurements remain; CI pending."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M11",
+      "name": "YouTube end-to-end connector",
+      "owner": "aaa-youtube",
+      "weight": 7,
+      "depends_on": [
+        "M10",
+        "M05"
+      ],
+      "status": "IN_PROGRESS",
+      "tasks": [
+        {
+          "id": "T58",
+          "title": "Create authorized desktop/account flow; capability/consent and quota checks; verify project upload visibility on an owned test channel.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "desktop_oauth_flow",
+              "round": 18,
+              "paths": [
+                "recorder/src/main/social/providers/google-oauth.js",
+                "recorder/test/google-oauth.test.js"
+              ],
+              "notes": "Desktop loopback system-browser flow, PKCE/state/TTL, least requested scopes, token exchange/refresh/revoke with fixed endpoints and injected transport. No configured OAuth client, social token storage, account enrollment or live consent. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 22,
+              "result": "Isolated verification passed, fixture evidence only",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48391686851"
+            },
+            {
+              "kind": "social_token_vault_and_enrollment",
+              "round": 24,
+              "paths": [
+                "recorder/src/main/social/token-vault.js",
+                "recorder/src/main/social/youtube-accounts.js",
+                "recorder/test/social-token-vault.test.js"
+              ],
+              "notes": "Separate account-bound OS-encrypted vault, exact channel verification, token-free account DB metadata and revoke/purge service. Scope grant alone cannot enable writes. Test transport and mock OS vault; actual provider, OS keychain, UI wiring and recovery after partial failure remain."
+            },
+            {
+              "kind": "explicit_read_only_pilot",
+              "round": 54,
+              "paths": [
+                "recorder/src/main/ipc/social-handlers.js",
+                "recorder/src/main/ipc/policy.js",
+                "recorder/src/renderer/control/social-workspace.js",
+                "recorder/src/renderer/control/index.html",
+                "recorder/src/main/social/providers/youtube-reader.js",
+                "recorder/src/main/social/youtube-read-pilot.js",
+                "recorder/test/youtube-read-pilot.test.js"
+              ],
+              "notes": "Explicit env-gated read-only YouTube desktop enrollment with native confirmation, system browser consent, exact channel ID verification, encrypted token store, read-scope refresh, manual owned video ID sync, bounded provider pages/records and explicit revoke/purge. No publish/reply IPC, no live account accessed, actual OAuth configuration and live qualification remain. CI pending."
+            }
+          ]
+        },
+        {
+          "id": "T59",
+          "title": "Implement resumable video publishing, selected metadata/privacy, processing/status reconciliation and remote ID persistence.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "youtube_resumable_upload_protocol",
+              "round": 25,
+              "paths": [
+                "recorder/src/main/social/providers/youtube-upload.js",
+                "recorder/test/youtube-upload.test.js"
+              ],
+              "notes": "Explicit exact metadata, asset hash/size and account approval contract, mandatory privacy/audience, provider origin validation, resumable initiation/status/ranges/chunks and no automatic restart on expiry. Fixture transport only, trusted durable publish job/source hash verification and encrypted session persistence not yet wired."
+            },
+            {
+              "kind": "github_ci",
+              "round": 26,
+              "result": "R025 isolated and Windows verification passed; fixture protocol only",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48393256579"
+            },
+            {
+              "kind": "durable_publish_approval",
+              "round": 29,
+              "paths": [
+                "recorder/src/main/social/publish-outbox.js",
+                "recorder/src/main/social/session-vault.js",
+                "recorder/src/main/db/social-publish-schema.sql",
+                "recorder/test/publish-outbox.test.js",
+                "recorder/test/session-vault.test.js"
+              ],
+              "notes": "v8 approved publication row with one version/account, exact metadata/hash/size and injected authoritative asset identity, TTL and claim/unknown recovery; separately encrypted session checkpoint. Actual source byte verification, dispatcher orchestration, UI approval and provider processing reconciliation remain. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 31,
+              "result": "R029 isolated verification PASS",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48394941303"
+            },
+            {
+              "kind": "publication_dispatcher",
+              "round": 40,
+              "paths": [
+                "recorder/src/main/social/publish-dispatcher.js",
+                "recorder/test/publish-dispatcher.test.js"
+              ],
+              "notes": "Orchestrates durable claim, injected verified media, fresh authorization checks, encrypted checkpoint before bytes, bounded monotonic chunks, durable receipt before cleanup; uncertain results never retry. Fixture transport only; real asset provider, unknown reconciliation, IPC and credentials still pending."
+            },
+            {
+              "kind": "publication_asset_snapshot",
+              "round": 41,
+              "paths": [
+                "recorder/src/main/social/publication-assets.js",
+                "recorder/test/publication-assets.test.js"
+              ],
+              "notes": "Owner/account-bound staging from trusted recording row, private per-snapshot directory, bounded file bytes, SHA256 version, stat and hash checks before reads, cleanup and stale source isolation. In-memory index only; restart recovery, actual codec validation, dispatch integration and native trust boundary remain. CI pending."
+            },
+            {
+              "kind": "integrated_publication_fixture",
+              "round": 43,
+              "paths": [
+                "recorder/src/main/social/publish-outbox.js",
+                "recorder/test/publication-integration.test.js"
+              ],
+              "notes": "Account-aware outbox resolver, actual SQL.js/real filesystem snapshot/encrypted checkpoint and provider protocol through dispatcher, durable SQLite readback on success and ambiguous response; no repeat session. Fixture fetch only; production wiring and provider validation remain. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 43,
+              "result": "Isolated verification PASS",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48398222218"
+            },
+            {
+              "kind": "github_ci",
+              "round": 44,
+              "result": "R043 isolated verification and Windows verification passed; publication integration fixture, not live provider.",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48398712436"
+            },
+            {
+              "kind": "read_only_publication_reconciliation",
+              "round": 63,
+              "paths": [
+                "recorder/src/main/social/publish-outbox.js",
+                "recorder/src/main/social/publish-dispatcher.js",
+                "recorder/src/main/social/session-vault.js",
+                "recorder/test/publication-integration.test.js"
+              ],
+              "notes": "Unknown publication can query exact encrypted session with empty body only, no restart or media retransmission; enforce account/approval digest/current authorization, persist receipt and owned post linkage atomically, retain uncertainty on expired/incomplete sessions. Real SQL.js and fixture transport tests; no live operation, UI, or provider acceptance. CI pending."
+            }
+          ]
+        },
+        {
+          "id": "T60",
+          "title": "Import authorized channel posts and video comment threads/replies with pagination, deletion/update handling, disabled comments and partial-sync states.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "youtube_read_adapter",
+              "round": 14,
+              "paths": [
+                "recorder/src/main/social/providers/youtube-reader.js",
+                "recorder/test/youtube-reader.test.js"
+              ],
+              "notes": "Official video comment/thread and replies read endpoints; explicit account and owned-video validation, cursor and quota budget, partial results and no inferred deletion. Injected fixture transport only, no real authorization or network calls. Post inventory, persisted cursors, deletion reconciliation and independent QA remain."
+            },
+            {
+              "kind": "github_ci",
+              "round": 16,
+              "result": "R014 isolated verification PASS, fixture adapter only",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48389909378"
+            },
+            {
+              "kind": "explicit_read_only_pilot",
+              "round": 54,
+              "paths": [
+                "recorder/src/main/ipc/social-handlers.js",
+                "recorder/src/main/ipc/policy.js",
+                "recorder/src/renderer/control/social-workspace.js",
+                "recorder/src/renderer/control/index.html",
+                "recorder/src/main/social/providers/youtube-reader.js",
+                "recorder/src/main/social/youtube-read-pilot.js",
+                "recorder/test/youtube-read-pilot.test.js"
+              ],
+              "notes": "Explicit env-gated read-only YouTube desktop enrollment with native confirmation, system browser consent, exact channel ID verification, encrypted token store, read-scope refresh, manual owned video ID sync, bounded provider pages/records and explicit revoke/purge. No publish/reply IPC, no live account accessed, actual OAuth configuration and live qualification remain. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 55,
+              "result": "R054 isolated read-only pilot fixture verification PASS",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48403207878"
+            }
+          ]
+        },
+        {
+          "id": "T61",
+          "title": "Send approved reply to exact account/comment via API; reconcile returned ID and handle ambiguous outcomes without duplicate sends.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "youtube_reply_dispatcher",
+              "round": 19,
+              "paths": [
+                "recorder/src/main/social/providers/youtube-reply.js",
+                "recorder/test/youtube-reply.test.js"
+              ],
+              "notes": "Claim-bound exact target/body, channel and video ownership preflight, one POST and provider readback, conservative unknown on error/no blind retry. Only injectable fixture transport; no IPC or live credentials. Nested reply not silently redirected. Independent QA and remote reconciliation pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 22,
+              "result": "Isolated verification passed, fixture evidence only",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48391850779"
+            }
+          ]
+        },
+        {
+          "id": "T62",
+          "title": "Qualify real owned test channel upload, seeded comment, ingestion, reply readback, token revoke, quota failure and reconnect.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "explicit_read_only_pilot",
+              "round": 54,
+              "paths": [
+                "recorder/src/main/ipc/social-handlers.js",
+                "recorder/src/main/ipc/policy.js",
+                "recorder/src/renderer/control/social-workspace.js",
+                "recorder/src/renderer/control/index.html",
+                "recorder/src/main/social/providers/youtube-reader.js",
+                "recorder/src/main/social/youtube-read-pilot.js",
+                "recorder/test/youtube-read-pilot.test.js"
+              ],
+              "notes": "Explicit env-gated read-only YouTube desktop enrollment with native confirmation, system browser consent, exact channel ID verification, encrypted token store, read-scope refresh, manual owned video ID sync, bounded provider pages/records and explicit revoke/purge. No publish/reply IPC, no live account accessed, actual OAuth configuration and live qualification remain. CI pending."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M12",
+      "name": "Meta and LinkedIn adapters",
+      "owner": "aaa-social-connectors",
+      "weight": 7,
+      "depends_on": [
+        "M10",
+        "M05"
+      ],
+      "status": "IN_PROGRESS",
+      "tasks": [
+        {
+          "id": "T63",
+          "title": "Validate owner account types and provider app permissions; obtain approved Meta and LinkedIn access as applicable.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "documented_capability_and_manual_handoff",
+              "round": 55,
+              "paths": [
+                "recorder/src/main/social/channel-capabilities.json",
+                "recorder/src/main/social/channel-capabilities.js",
+                "recorder/test/channel-capabilities.test.js",
+                "recorder/src/main/ipc/social-handlers.js",
+                "recorder/src/main/ipc/policy.js",
+                "recorder/src/renderer/control/social-workspace.js",
+                "docs/studio-mvp/PILOT-SETUP-PRIVACY-RECOVERY.md"
+              ],
+              "notes": "Current provider documentation references, explicit account type, approval conditions and no owner signoff; fixed provider-site handoff only, no content transmission. TikTok research access not used commercially; X access/budget unverified. Other provider adapters, app approvals, quota evidence and live qualification remain. CI pending."
+            }
+          ]
+        },
+        {
+          "id": "T64",
+          "title": "Implement Instagram Professional publishing, media processing state, owned-media comments/replies and webhook reconciliation.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "provider_read_adapter_fixtures",
+              "round": 59,
+              "paths": [
+                "recorder/src/main/social/providers/owned-comment-reader.js",
+                "recorder/test/owned-comment-reader.test.js",
+                "docs/studio-mvp/META-LINKEDIN-QUALIFICATION.md"
+              ],
+              "notes": "Read-only injected transport, exact owner checks and trusted authorization requirement, explicit version, bounded pagination and normalized parent IDs; no live token configuration, publish, reply write or webhook wiring. Fixture CI pending. Meta timestamp edit reconciliation remains unresolved."
+            }
+          ]
+        },
+        {
+          "id": "T65",
+          "title": "Implement Facebook Page publishing, owned Page-post comments/replies and webhook reconciliation.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "provider_read_adapter_fixtures",
+              "round": 59,
+              "paths": [
+                "recorder/src/main/social/providers/owned-comment-reader.js",
+                "recorder/test/owned-comment-reader.test.js",
+                "docs/studio-mvp/META-LINKEDIN-QUALIFICATION.md"
+              ],
+              "notes": "Read-only injected transport, exact owner checks and trusted authorization requirement, explicit version, bounded pagination and normalized parent IDs; no live token configuration, publish, reply write or webhook wiring. Fixture CI pending. Meta timestamp edit reconciliation remains unresolved."
+            }
+          ]
+        },
+        {
+          "id": "T66",
+          "title": "Implement authorized LinkedIn organization video/post publishing, comment ingestion/replies with current approved version/scopes; member support only if approved.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "provider_read_adapter_fixtures",
+              "round": 59,
+              "paths": [
+                "recorder/src/main/social/providers/owned-comment-reader.js",
+                "recorder/test/owned-comment-reader.test.js",
+                "docs/studio-mvp/META-LINKEDIN-QUALIFICATION.md"
+              ],
+              "notes": "Read-only injected transport, exact owner checks and trusted authorization requirement, explicit version, bounded pagination and normalized parent IDs; no live token configuration, publish, reply write or webhook wiring. Fixture CI pending. Meta timestamp edit reconciliation remains unresolved."
+            }
+          ]
+        },
+        {
+          "id": "T67",
+          "title": "Qualify each selected channel on an authorized test account; display unsupported/approval-pending truthfully; no scraping fallback.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "documented_capability_and_manual_handoff",
+              "round": 55,
+              "paths": [
+                "recorder/src/main/social/channel-capabilities.json",
+                "recorder/src/main/social/channel-capabilities.js",
+                "recorder/test/channel-capabilities.test.js",
+                "recorder/src/main/ipc/social-handlers.js",
+                "recorder/src/main/ipc/policy.js",
+                "recorder/src/renderer/control/social-workspace.js",
+                "docs/studio-mvp/PILOT-SETUP-PRIVACY-RECOVERY.md"
+              ],
+              "notes": "Current provider documentation references, explicit account type, approval conditions and no owner signoff; fixed provider-site handoff only, no content transmission. TikTok research access not used commercially; X access/budget unverified. Other provider adapters, app approvals, quota evidence and live qualification remain. CI pending."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M13",
+      "name": "Unified engagement workspace",
+      "owner": "aaa-engagement",
+      "weight": 7,
+      "depends_on": [
+        "M10",
+        "M11"
+      ],
+      "status": "IN_PROGRESS",
+      "tasks": [
+        {
+          "id": "T68",
+          "title": "Build Distribution subviews: Channels, Publish, Inbox, Insights; one content item maps to many remote posts.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "distribution_workspace_local_ui",
+              "round": 20,
+              "paths": [
+                "recorder/src/main/social/workspace.js",
+                "recorder/src/main/ipc/social-handlers.js",
+                "recorder/src/renderer/control/social-workspace.js",
+                "recorder/test/social-workspace.test.js"
+              ],
+              "notes": "Actual four-subview distribution UI, local inbox filters/search/read state, draft save/list, main-process owner scope and control-only IPC. No connection, live send, insights or live sync UI yet; no synthetic comments displayed. Node and Windows smoke pending, visual/accessibility qualification remains."
+            },
+            {
+              "kind": "explicit_read_only_pilot",
+              "round": 54,
+              "paths": [
+                "recorder/src/main/ipc/social-handlers.js",
+                "recorder/src/main/ipc/policy.js",
+                "recorder/src/renderer/control/social-workspace.js",
+                "recorder/src/renderer/control/index.html",
+                "recorder/src/main/social/providers/youtube-reader.js",
+                "recorder/src/main/social/youtube-read-pilot.js",
+                "recorder/test/youtube-read-pilot.test.js"
+              ],
+              "notes": "Explicit env-gated read-only YouTube desktop enrollment with native confirmation, system browser consent, exact channel ID verification, encrypted token store, read-scope refresh, manual owned video ID sync, bounded provider pages/records and explicit revoke/purge. No publish/reply IPC, no live account accessed, actual OAuth configuration and live qualification remain. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 55,
+              "result": "R054 isolated read-only pilot fixture verification PASS",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48403207878"
+            }
+          ]
+        },
+        {
+          "id": "T69",
+          "title": "Aggregate authorized comments, thread replies and inbound posts with channel/account/parent/source links; filter unread, needs reply, answered, archived.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "local_inbox_read_model",
+              "round": 15,
+              "paths": [
+                "recorder/src/main/social/inbox.js",
+                "recorder/src/main/db/social-inbox-schema.sql",
+                "recorder/test/social-inbox.test.js"
+              ],
+              "notes": "Tenant-scoped transactional versioned ingestion, explicit completeness and freshness, aggregate connected channels, filters and local read state. No renderer wiring, author label collection, search or live provider sync yet. Fixture CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 17,
+              "result": "R015 isolated verification and Windows verification PASS",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48390158746"
+            }
+          ]
+        },
+        {
+          "id": "T70",
+          "title": "Implement manual reply composer, drafts, approval, send status, retry/reconcile and readback; no automatic posting.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "distribution_workspace_local_ui",
+              "round": 20,
+              "paths": [
+                "recorder/src/main/social/workspace.js",
+                "recorder/src/main/ipc/social-handlers.js",
+                "recorder/src/renderer/control/social-workspace.js",
+                "recorder/test/social-workspace.test.js"
+              ],
+              "notes": "Actual four-subview distribution UI, local inbox filters/search/read state, draft save/list, main-process owner scope and control-only IPC. No connection, live send, insights or live sync UI yet; no synthetic comments displayed. Node and Windows smoke pending, visual/accessibility qualification remains."
+            }
+          ]
+        },
+        {
+          "id": "T71",
+          "title": "Build opt-in draft suggestions, question/topic grouping, feedback themes and human-reviewed content ideas; untrusted comments remain data, no tool instructions.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "local_feedback_insights",
+              "round": 30,
+              "paths": [
+                "recorder/src/main/social/feedback-insights.js",
+                "recorder/src/main/social/workspace.js",
+                "recorder/src/main/ipc/social-handlers.js",
+                "recorder/src/main/ipc/policy.js",
+                "recorder/src/renderer/control/social-workspace.js",
+                "recorder/src/renderer/control/index.html",
+                "recorder/test/feedback-insights.test.js"
+              ],
+              "notes": "Explicit local analysis action, connected-owner scope, bounded sample, lexical questions/requests/issues/thanks and recurring terms with source provenance and human-reviewed prompts. No AI suggestion or sentiment inference, no external calls. CI and visual QA pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 36,
+              "result": "Isolated verification PASS; not independent acceptance",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48395167778"
+            }
+          ]
+        },
+        {
+          "id": "T72",
+          "title": "Implement local search, refresh status, dedupe, sync lag, notification preferences and accessible empty/error states.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "local_inbox_read_model",
+              "round": 15,
+              "paths": [
+                "recorder/src/main/social/inbox.js",
+                "recorder/src/main/db/social-inbox-schema.sql",
+                "recorder/test/social-inbox.test.js"
+              ],
+              "notes": "Tenant-scoped transactional versioned ingestion, explicit completeness and freshness, aggregate connected channels, filters and local read state. No renderer wiring, author label collection, search or live provider sync yet. Fixture CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 17,
+              "result": "R015 isolated verification and Windows verification PASS",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48390158746"
+            },
+            {
+              "kind": "distribution_workspace_local_ui",
+              "round": 20,
+              "paths": [
+                "recorder/src/main/social/workspace.js",
+                "recorder/src/main/ipc/social-handlers.js",
+                "recorder/src/renderer/control/social-workspace.js",
+                "recorder/test/social-workspace.test.js"
+              ],
+              "notes": "Actual four-subview distribution UI, local inbox filters/search/read state, draft save/list, main-process owner scope and control-only IPC. No connection, live send, insights or live sync UI yet; no synthetic comments displayed. Node and Windows smoke pending, visual/accessibility qualification remains."
+            }
+          ]
+        },
+        {
+          "id": "T73",
+          "title": "Test concurrent ingest, deleted comments, edited replies, account switching, stale approvals, ambiguous provider responses and restart recovery.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "local_inbox_read_model",
+              "round": 15,
+              "paths": [
+                "recorder/src/main/social/inbox.js",
+                "recorder/src/main/db/social-inbox-schema.sql",
+                "recorder/test/social-inbox.test.js"
+              ],
+              "notes": "Tenant-scoped transactional versioned ingestion, explicit completeness and freshness, aggregate connected channels, filters and local read state. No renderer wiring, author label collection, search or live provider sync yet. Fixture CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 17,
+              "result": "R015 isolated verification and Windows verification PASS",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48390158746"
+            },
+            {
+              "kind": "integrated_engagement_fixture",
+              "round": 52,
+              "paths": [
+                "recorder/test/publication-integration.test.js",
+                "recorder/src/main/social/inbox.js",
+                "recorder/src/main/social/reply-outbox.js"
+              ],
+              "notes": "Actual SQL.js persisted publication receipt -> fixture post registration -> provider comment read -> inbox dedupe/search/isolation -> explicit reply approval -> single POST + readback -> partial quota result retains comments. Reply claim checks approval row target; older complete sync updates last-complete evidence without regressing latest attempt. Synthetic transport only, live account/revocation/retention and freshness measurements remain; CI pending."
+            },
+            {
+              "kind": "read_only_publication_reconciliation",
+              "round": 63,
+              "paths": [
+                "recorder/src/main/social/publish-outbox.js",
+                "recorder/src/main/social/publish-dispatcher.js",
+                "recorder/src/main/social/session-vault.js",
+                "recorder/test/publication-integration.test.js"
+              ],
+              "notes": "Unknown publication can query exact encrypted session with empty body only, no restart or media retransmission; enforce account/approval digest/current authorization, persist receipt and owned post linkage atomically, retain uncertainty on expired/incomplete sessions. Real SQL.js and fixture transport tests; no live operation, UI, or provider acceptance. CI pending."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M14",
+      "name": "Additional channels and capability verification",
+      "owner": "aaa-social-connectors",
+      "weight": 3,
+      "depends_on": [
+        "M10"
+      ],
+      "status": "IN_PROGRESS",
+      "tasks": [
+        {
+          "id": "T74",
+          "title": "Evaluate TikTok creator posting eligibility, audit and explicit posting consent; implement approved upload/draft flow or manual handoff.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "documented_capability_and_manual_handoff",
+              "round": 55,
+              "paths": [
+                "recorder/src/main/social/channel-capabilities.json",
+                "recorder/src/main/social/channel-capabilities.js",
+                "recorder/test/channel-capabilities.test.js",
+                "recorder/src/main/ipc/social-handlers.js",
+                "recorder/src/main/ipc/policy.js",
+                "recorder/src/renderer/control/social-workspace.js",
+                "docs/studio-mvp/PILOT-SETUP-PRIVACY-RECOVERY.md"
+              ],
+              "notes": "Current provider documentation references, explicit account type, approval conditions and no owner signoff; fixed provider-site handoff only, no content transmission. TikTok research access not used commercially; X access/budget unverified. Other provider adapters, app approvals, quota evidence and live qualification remain. CI pending."
+            }
+          ]
+        },
+        {
+          "id": "T75",
+          "title": "Evaluate authorized TikTok commercial comment read/reply access; do not repurpose Research API; capability-gate unsupported operations.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "documented_capability_and_manual_handoff",
+              "round": 55,
+              "paths": [
+                "recorder/src/main/social/channel-capabilities.json",
+                "recorder/src/main/social/channel-capabilities.js",
+                "recorder/test/channel-capabilities.test.js",
+                "recorder/src/main/ipc/social-handlers.js",
+                "recorder/src/main/ipc/policy.js",
+                "recorder/src/renderer/control/social-workspace.js",
+                "docs/studio-mvp/PILOT-SETUP-PRIVACY-RECOVERY.md"
+              ],
+              "notes": "Current provider documentation references, explicit account type, approval conditions and no owner signoff; fixed provider-site handoff only, no content transmission. TikTok research access not used commercially; X access/budget unverified. Other provider adapters, app approvals, quota evidence and live qualification remain. CI pending."
+            }
+          ]
+        },
+        {
+          "id": "T76",
+          "title": "Evaluate X account/API budget and reply limitations; implement only owner-approved paid/capable paths; native deep-link fallback for unavailable actions.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "documented_capability_and_manual_handoff",
+              "round": 55,
+              "paths": [
+                "recorder/src/main/social/channel-capabilities.json",
+                "recorder/src/main/social/channel-capabilities.js",
+                "recorder/test/channel-capabilities.test.js",
+                "recorder/src/main/ipc/social-handlers.js",
+                "recorder/src/main/ipc/policy.js",
+                "recorder/src/renderer/control/social-workspace.js",
+                "docs/studio-mvp/PILOT-SETUP-PRIVACY-RECOVERY.md"
+              ],
+              "notes": "Current provider documentation references, explicit account type, approval conditions and no owner signoff; fixed provider-site handoff only, no content transmission. TikTok research access not used commercially; X access/budget unverified. Other provider adapters, app approvals, quota evidence and live qualification remain. CI pending."
+            }
+          ]
+        },
+        {
+          "id": "T77",
+          "title": "Persist channel capability evidence, effective scope, quotas/cost budgets, policy dates and owner signoff on supported MVP channels.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "documented_capability_and_manual_handoff",
+              "round": 55,
+              "paths": [
+                "recorder/src/main/social/channel-capabilities.json",
+                "recorder/src/main/social/channel-capabilities.js",
+                "recorder/test/channel-capabilities.test.js",
+                "recorder/src/main/ipc/social-handlers.js",
+                "recorder/src/main/ipc/policy.js",
+                "recorder/src/renderer/control/social-workspace.js",
+                "docs/studio-mvp/PILOT-SETUP-PRIVACY-RECOVERY.md"
+              ],
+              "notes": "Current provider documentation references, explicit account type, approval conditions and no owner signoff; fixed provider-site handoff only, no content transmission. TikTok research access not used commercially; X access/budget unverified. Other provider adapters, app approvals, quota evidence and live qualification remain. CI pending."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M15",
+      "name": "Engagement qualification and privacy",
+      "owner": "aaa-qa",
+      "weight": 5,
+      "depends_on": [
+        "M11",
+        "M12",
+        "M13",
+        "M14"
+      ],
+      "status": "IN_PROGRESS",
+      "tasks": [
+        {
+          "id": "T78",
+          "title": "Run end-to-end publish -> incoming comment -> aggregate -> approve reply -> remote readback for each selected supported channel.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "integrated_engagement_fixture",
+              "round": 52,
+              "paths": [
+                "recorder/test/publication-integration.test.js",
+                "recorder/src/main/social/inbox.js",
+                "recorder/src/main/social/reply-outbox.js"
+              ],
+              "notes": "Actual SQL.js persisted publication receipt -> fixture post registration -> provider comment read -> inbox dedupe/search/isolation -> explicit reply approval -> single POST + readback -> partial quota result retains comments. Reply claim checks approval row target; older complete sync updates last-complete evidence without regressing latest attempt. Synthetic transport only, live account/revocation/retention and freshness measurements remain; CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 53,
+              "result": "R052 isolated engagement fixture PASS",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48402649505"
+            },
+            {
+              "kind": "read_only_publication_reconciliation",
+              "round": 63,
+              "paths": [
+                "recorder/src/main/social/publish-outbox.js",
+                "recorder/src/main/social/publish-dispatcher.js",
+                "recorder/src/main/social/session-vault.js",
+                "recorder/test/publication-integration.test.js"
+              ],
+              "notes": "Unknown publication can query exact encrypted session with empty body only, no restart or media retransmission; enforce account/approval digest/current authorization, persist receipt and owned post linkage atomically, retain uncertainty on expired/incomplete sessions. Real SQL.js and fixture transport tests; no live operation, UI, or provider acceptance. CI pending."
+            }
+          ]
+        },
+        {
+          "id": "T79",
+          "title": "Test cross-account isolation, revocation/deletion/retention, webhook replay, rate limits, outbox recovery, duplicate send protection and content injection.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "integrated_engagement_fixture",
+              "round": 52,
+              "paths": [
+                "recorder/test/publication-integration.test.js",
+                "recorder/src/main/social/inbox.js",
+                "recorder/src/main/social/reply-outbox.js"
+              ],
+              "notes": "Actual SQL.js persisted publication receipt -> fixture post registration -> provider comment read -> inbox dedupe/search/isolation -> explicit reply approval -> single POST + readback -> partial quota result retains comments. Reply claim checks approval row target; older complete sync updates last-complete evidence without regressing latest attempt. Synthetic transport only, live account/revocation/retention and freshness measurements remain; CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 53,
+              "result": "R052 isolated engagement fixture PASS",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48402649505"
+            },
+            {
+              "kind": "explicit_read_only_pilot",
+              "round": 54,
+              "paths": [
+                "recorder/src/main/ipc/social-handlers.js",
+                "recorder/src/main/ipc/policy.js",
+                "recorder/src/renderer/control/social-workspace.js",
+                "recorder/src/renderer/control/index.html",
+                "recorder/src/main/social/providers/youtube-reader.js",
+                "recorder/src/main/social/youtube-read-pilot.js",
+                "recorder/test/youtube-read-pilot.test.js"
+              ],
+              "notes": "Explicit env-gated read-only YouTube desktop enrollment with native confirmation, system browser consent, exact channel ID verification, encrypted token store, read-scope refresh, manual owned video ID sync, bounded provider pages/records and explicit revoke/purge. No publish/reply IPC, no live account accessed, actual OAuth configuration and live qualification remain. CI pending."
+            }
+          ]
+        },
+        {
+          "id": "T80",
+          "title": "Measure sync completeness and freshness on fixture accounts, reply success, and content provenance; validate user control and provider terms.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "integrated_engagement_fixture",
+              "round": 52,
+              "paths": [
+                "recorder/test/publication-integration.test.js",
+                "recorder/src/main/social/inbox.js",
+                "recorder/src/main/social/reply-outbox.js"
+              ],
+              "notes": "Actual SQL.js persisted publication receipt -> fixture post registration -> provider comment read -> inbox dedupe/search/isolation -> explicit reply approval -> single POST + readback -> partial quota result retains comments. Reply claim checks approval row target; older complete sync updates last-complete evidence without regressing latest attempt. Synthetic transport only, live account/revocation/retention and freshness measurements remain; CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 53,
+              "result": "R052 isolated engagement fixture PASS",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48402649505"
+            }
+          ]
+        },
+        {
+          "id": "T81",
+          "title": "Document supported capabilities, restricted channels, user approvals and known limitations; independent QA signoff before release.",
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "documented_capability_and_manual_handoff",
+              "round": 55,
+              "paths": [
+                "recorder/src/main/social/channel-capabilities.json",
+                "recorder/src/main/social/channel-capabilities.js",
+                "recorder/test/channel-capabilities.test.js",
+                "recorder/src/main/ipc/social-handlers.js",
+                "recorder/src/main/ipc/policy.js",
+                "recorder/src/renderer/control/social-workspace.js",
+                "docs/studio-mvp/PILOT-SETUP-PRIVACY-RECOVERY.md"
+              ],
+              "notes": "Current provider documentation references, explicit account type, approval conditions and no owner signoff; fixed provider-site handoff only, no content transmission. TikTok research access not used commercially; X access/budget unverified. Other provider adapters, app approvals, quota evidence and live qualification remain. CI pending."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "product_name": "Atune Studio",
+  "round": 66,
+  "updated": "2026-12-09",
+  "lastCiObservation": [
+    {
+      "id": 48396858769,
+      "sha": "a6789a48d5276f6c8666cef604d618b59a8a947d",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Atune Studio isolated verification",
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396858769"
+    },
+    {
+      "id": 48396703358,
+      "sha": "a26d4c5c23f29e1872562912174a16fe5dce649c",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Atune Studio isolated verification",
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396703358"
+    },
+    {
+      "id": 48396703158,
+      "sha": "a26d4c5c23f29e1872562912174a16fe5dce649c",
+      "status": "in_progress",
+      "conclusion": null,
+      "name": "Build Atune Studio (Windows verification)",
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396703158"
+    },
+    {
+      "id": 48396703257,
+      "sha": "a26d4c5c23f29e1872562912174a16fe5dce649c",
+      "status": "completed",
+      "conclusion": "failure",
+      "name": "Atune Studio dependency qualification",
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396703257"
+    },
+    {
+      "id": 48396429744,
+      "sha": "020471f8df98f6517bff19ce1fd7a3c0a87881ef",
+      "status": "in_progress",
+      "conclusion": null,
+      "name": "Build Atune Studio (Windows verification)",
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396429744"
+    },
+    {
+      "id": 48396429787,
+      "sha": "020471f8df98f6517bff19ce1fd7a3c0a87881ef",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Atune Studio isolated verification",
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396429787"
+    },
+    {
+      "id": 48396232163,
+      "sha": "2cde0f0a2c12dddcf5d72b5eda2d05ec71b4bffc",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Atune Studio isolated verification",
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396232163"
+    },
+    {
+      "id": 48396232072,
+      "sha": "2cde0f0a2c12dddcf5d72b5eda2d05ec71b4bffc",
+      "status": "completed",
+      "conclusion": "failure",
+      "name": "Atune Studio real Whisper qualification",
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396232072"
+    },
+    {
+      "id": 48396232125,
+      "sha": "2cde0f0a2c12dddcf5d72b5eda2d05ec71b4bffc",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Build Atune Studio (Windows verification)",
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396232125"
+    },
+    {
+      "id": 48396007911,
+      "sha": "a944fc8452fd87089cf9d4deeafcef05faf4b9ec",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Atune Studio isolated verification",
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396007911"
+    }
+  ]
+}

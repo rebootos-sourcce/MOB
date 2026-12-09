@@ -1,0 +1,2 @@
+# Round 056 — Database fault recovery
+No startup downgrade or partial disk migration; exact healthy pre-migration backup. Exclusive temp with synced file data and atomic same-directory replacement, pending state retained when write fails. Fault injection tests use real SQL.js and filesystem, including version 999 refusal, exact bytes and recovery retry. CI pending; not power-loss/hardware qualification. No release or merge.

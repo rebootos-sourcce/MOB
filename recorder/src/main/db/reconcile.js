@@ -39,13 +39,14 @@ async function reconcileOrphanedRecordings() {
     const filePath = path.join(saveDir, name);
 
     let stat;
-    try { stat = fs.statSync(filePath); } catch (_) { continue; }
-    if (!stat.isFile()) continue;
+    try { stat = fs.lstatSync(filePath); } catch (_) { continue; }
+    if (!stat.isFile() || stat.size<=0) continue;
     scanned++;
     if (existingPaths.has(filePath)) continue;
 
     let durationMs = null;
-    try { durationMs = await ffmpeg.probeDuration(filePath); } catch (_) { /* leave null — still worth indexing */ }
+    try { durationMs = await ffmpeg.probeDuration(filePath); } catch (_) { continue; }
+    if (!Number.isFinite(durationMs) || durationMs<=0) continue;
 
     const id = crypto.randomUUID();
     const format = ext === '.webm' ? 'webm' : 'mp4';

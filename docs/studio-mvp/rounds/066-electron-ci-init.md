@@ -1,0 +1,2 @@
+# Round 066 — Fix Windows Electron extraction race
+R064 Windows npm test failed before packaged launch: parallel Node processes attempted to lazily extract Electron into the same locales directory, OS error 183. Explicit single-process initialization and binary existence check before the parallel suite in isolated and Windows workflows. Keep all tests. Rerun pending. Packaged launch diagnostics remain necessary; no release.

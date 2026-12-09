@@ -1,0 +1,19 @@
+{
+  "source": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396703257",
+  "artifactId": 16330519695,
+  "runtime": {
+    "high": 5,
+    "critical": 0,
+    "total": 5
+  },
+  "full": {
+    "moderate": 12,
+    "high": 17,
+    "critical": 2,
+    "total": 31
+  },
+  "sbomComponents": 536,
+  "gate": "FAIL",
+  "exceptions": [],
+  "notes": "No accepted exceptions. Full artifact available in GitHub Actions; names and affected versions added to next log output. No dependencies changed, no forced upgrade."
+}

@@ -966,37 +966,29 @@
     if (btn) btn.classList.toggle('active', voiceEnabled);
   }
 
-  async function initVoice() {
-    try {
-      const { enabled } = await window.api.invoke('voice:init');
-      voiceEnabled = !!enabled;
-      setVoiceUI(false, voiceEnabled ? 'voice ready' : 'voice off', null);
-    } catch (_) {
-      // voice module not available — silently leave indicator grey
-    }
-
-    window.api.on('voice:listening', (listening) => {
-      setVoiceUI(listening, listening ? 'listening…' : 'voice ready', null);
+  function initVoice() {
+    setVoiceUI(false,'voice off',null);
+    window.api.on('voice:listening', listening => {
+      voiceEnabled=listening===true;
+      if(!voiceEnabled)voiceCarry=new Float32Array(0);
+      setVoiceUI(voiceEnabled,voiceEnabled?'listening for one command…':'voice off',null);
+      if(!voiceEnabled)window.api.invoke('voice:state').then(s=>{if(!voiceEnabled)setVoiceUI(false,s.reason||'voice off',null);}).catch(()=>{});
     });
-
-    const btnVoice = $('btnVoice');
-    if (btnVoice) {
-      btnVoice.addEventListener('click', async () => {
-        try {
-          if (voiceEnabled) {
-            await window.api.invoke('voice:stop');
-            voiceEnabled = false;
-            setVoiceUI(false, 'voice off', null);
-          } else {
-            const { enabled } = await window.api.invoke('voice:init');
-            voiceEnabled = !!enabled;
-            setVoiceUI(false, voiceEnabled ? 'voice ready' : 'voice off', null);
-          }
-        } catch (err) {
-          setVoiceUI(false, 'voice error', null);
+    const btnVoice=$('btnVoice');
+    btnVoice?.addEventListener('click',async()=>{
+      btnVoice.disabled=true;
+      try{
+        if(voiceEnabled){await window.api.invoke('voice:stop');voiceEnabled=false;setVoiceUI(false,'voice off',null);}
+        else{
+          voiceCarry=new Float32Array(0);
+          const result=await window.api.invoke('voice:init');
+          voiceEnabled=result.enabled===true;
+          setVoiceUI(voiceEnabled,voiceEnabled?'listening for one command…':result.reason||'voice unavailable',null);
         }
-      });
-    }
+      }catch(_){voiceEnabled=false;setVoiceUI(false,'voice unavailable',null);}
+      finally{btnVoice.disabled=false;}
+    });
+    window.addEventListener('blur',()=>{if(voiceEnabled)window.api.invoke('voice:stop').catch(()=>{});});
   }
 
   init();
@@ -1035,7 +1027,10 @@
     const btn = document.getElementById('btnCancelTranscribe');
     btn.disabled = true;
     btn.textContent = 'Stopping…';
-    try { await window.api.invoke('transcription:cancel'); }
+    try {
+      const recordingId=btn.dataset.recordingId;
+      if(recordingId)await window.api.invoke('transcription:cancel', {recordingId});
+    }
     finally { btn.disabled = false; btn.textContent = 'Cancel'; }
   });
 
@@ -1305,7 +1300,7 @@
     }
     list.innerHTML = '';
     rows.slice(0, 50).forEach(r => {
-      const name = r.path.split(/[\\/]/).pop();
+      const name = r.path ? r.path.split(/[\\/]/).pop() : 'Unlinked recording';
       const displayName = (r.title && r.title.trim()) || name;
       const item = document.createElement('div');
       item.className = 'recording-item';
@@ -1384,15 +1379,30 @@
         if (selectedRecordingId === r.id) { clearSelectedRecording(); }
         await loadRecordingList(containerId, onSelect);
       });
-      item.append(nameSpan, durSpan, badge, exportBtn, delBtn);
+      item.append(nameSpan, durSpan, badge, exportBtn);
+      if(r.status==='missing'&&!r.path){
+        const relink=document.createElement('button');
+        relink.type='button';relink.className='ghost';relink.textContent='Relink';
+        relink.title='Choose the original video and create a managed copy';
+        relink.addEventListener('click',async e=>{
+          e.stopPropagation();relink.disabled=true;
+          try{const result=await window.api.invoke('library:relink',{recordingId:r.id});if(result.ok)await loadRecordingList(containerId,onSelect);}
+          catch(err){window.alert('Relink failed: '+err.message);}
+          finally{relink.disabled=false;}
+        });
+        item.append(relink);
+      }
+      item.append(delBtn);
       list.appendChild(item);
     });
     list.querySelectorAll('.recording-item').forEach(item => {
       item.addEventListener('click', () => {
         list.querySelectorAll('.recording-item').forEach(x => x.classList.remove('selected'));
         item.classList.add('selected');
+        const chosen=rows.find(r=>r.id===item.dataset.id);
+        if(!chosen||!chosen.path)return;
         selectedRecordingId = item.dataset.id;
-        if (onSelect) onSelect(item.dataset.id, rows.find(r => r.id === item.dataset.id));
+        if (onSelect) onSelect(item.dataset.id, chosen);
       });
     });
   }
@@ -1569,11 +1579,13 @@
       if (!row) return;
       $('editProgress').hidden = false;
       $('btnTranscribe').disabled = true;
+      $('btnCancelTranscribe').dataset.recordingId = row.id;
       $('editProgressLabel').textContent = 'Loading model…';
       try {
         // Fix #4: cancel previous listener before attaching a new one
         if (_unsubTranscriptionProgress) { _unsubTranscriptionProgress(); _unsubTranscriptionProgress = null; }
         _unsubTranscriptionProgress = window.api.on('transcription:progress', (p) => {
+          if (p.recordingId !== row.id || selectedRecordingId !== row.id) return;
           $('editProgressBar').style.width = (p.pct || 0) + '%';
           $('editProgressLabel').textContent = p.stage === 'loading_model' ? 'Loading Whisper…'
             : p.stage === 'transcribing' ? 'Transcribing…'
@@ -1583,6 +1595,7 @@
         // heard while this is true instead of dropping or misfiring them.
         window.api.invoke('voice:setTranscribing', true).catch(() => {});
         await window.api.invoke('transcription:start', { recordingId: row.id, force: true });
+        if (selectedRecordingId !== row.id) return;
         const tx = await window.mob.db.query('transcripts:latest', [row.id]);
         if (tx) {
           $('editTranscriptText').textContent = tx.full_text; $('editTranscriptBox').hidden = false; $('editExportRow').hidden = false;
@@ -1612,6 +1625,7 @@
         // Clean up listener whether transcription succeeded or failed.
         if (_unsubTranscriptionProgress) { _unsubTranscriptionProgress(); _unsubTranscriptionProgress = null; }
         window.api.invoke('voice:setTranscribing', false).catch(() => {});
+        delete $('btnCancelTranscribe').dataset.recordingId;
         $('btnTranscribe').disabled = false;
       }
     };

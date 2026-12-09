@@ -1,0 +1,19 @@
+{
+  "source": "https://github.com/rebootos-sourcce/MOB/actions/runs/48397039179",
+  "runtime": [
+    "@xenova/transformers",
+    "onnx-proto",
+    "onnxruntime-web",
+    "protobufjs",
+    "sharp"
+  ],
+  "fullCritical": [
+    "cross-spawn",
+    "tar"
+  ],
+  "directUpgradeCandidates": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "decision": "Evaluate candidate lock in disposable CI; no blind downgrade of Transformers or unconditional force fix. Overrides may be incompatible, and candidate audit success alone cannot qualify native modules, ASR or packaging."
+}

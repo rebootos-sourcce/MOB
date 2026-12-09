@@ -6,7 +6,7 @@
 const path = require('path');
 const crypto = require('crypto');
 const db = require('./db/sqlite');
-const { detectFillers } = require('./intelligence/filler');
+const { safeFillerWords } = require('./intelligence/filler');
 const { detectSilences } = require('./intelligence/silence');
 const settings = require('./settings');
 const { formCaptions } = require('./intelligence/captions');
@@ -58,12 +58,9 @@ let _whisperPipelinePromise = null;
 // cancellation point — not instant (the current chunk's generate() still
 // has to finish), but real: no further chunks run, and nothing downstream
 // of pipe() ever executes, so no partial transcript gets written.
-class TranscriptionCancelledError extends Error {
-  constructor() { super('Transcription canceled'); this.name = 'TranscriptionCancelledError'; }
-}
-let _cancelRequested = false;
-/** Requests that the in-flight transcribe() call stop before its next chunk. */
-function cancelTranscription() { _cancelRequested = true; }
+const {createJobGate}=require('./transcription-job');
+const jobs=createJobGate();
+function cancelTranscription(recordingId){return jobs.cancel(recordingId);}
 
 /**
  * Check whether the Whisper model files are cached locally.
@@ -96,14 +93,14 @@ async function loadWhisper(onProgress) {
   if (_whisperPipeline) return _whisperPipeline;
   if (_whisperPipelinePromise) return _whisperPipelinePromise;
 
-  const { pipeline, env } = require('@xenova/transformers');
+  const { pipeline, env } = await import('@xenova/transformers');
   const { app } = require('electron');
   env.cacheDir = path.join(app.getPath('userData'), 'models');
 
   if (onProgress) onProgress({ stage: 'loading_model', pct: 0 });
 
   _whisperPipelinePromise = pipeline('automatic-speech-recognition', 'Xenova/whisper-base.en', {
-    dtype: 'q8',
+    quantized: true,
     progress_callback: (p) => {
       if (!onProgress) return;
       if (p.status === 'progress') {
@@ -142,9 +139,12 @@ async function loadWhisper(onProgress) {
  * @param {function} [opts.onProgress]  called with {stage, pct, message}
  * @returns {Promise<{transcriptId:string, words:number, tags:number}>}
  */
-async function transcribe({ recordingId, filePath, onProgress = () => {} }) {
+async function transcribe(options) {
+  return jobs.run(options.recordingId, job => transcribeJob(options, job));
+}
+async function transcribeJob({ recordingId, filePath, onProgress = () => {} }, job) {
   let result;
-  _cancelRequested = false; // a stale cancel from a previous take must not abort this one
+  job.check();
 
   // Fetched here (used to be read only after transcribing finished) so it
   // can also drive a real progress estimate below, instead of the bar
@@ -175,6 +175,7 @@ async function transcribe({ recordingId, filePath, onProgress = () => {} }) {
     // only applies to this call's own pipe() invocation below, via
     // chunk_callback.
     const pipe = await loadWhisper(onProgress);
+    job.check();
 
     const CHUNK_LENGTH_S = 30;
     const STRIDE_LENGTH_S = 5;
@@ -189,16 +190,19 @@ async function transcribe({ recordingId, filePath, onProgress = () => {} }) {
 
     // Fix #5: word_timestamps: true — get actual per-word timestamps instead of
     // 30-second chunk boundaries. Required for all downstream intelligence algorithms.
-    result = await pipe(filePath, {
+    const {decodeAudio}=require('./transcription-audio');
+    let audio;
+    try{audio=await decodeAudio(filePath,{signal:job.signal});}
+    catch(error){job.check();throw error;}
+    job.check();
+    result = await pipe(audio, {
       return_timestamps: 'word',
       chunk_length_s: CHUNK_LENGTH_S,
       stride_length_s: STRIDE_LENGTH_S,
-      language: 'english',
-      task: 'transcribe',
       // Fires once per ~20s of audio actually processed — real granularity
       // instead of a single jump from 0% to 100% at the very end.
       chunk_callback: () => {
-        if (_cancelRequested) throw new TranscriptionCancelledError();
+        job.check();
         chunksDone++;
         const pct = estimatedChunks > 0
           ? Math.min(99, Math.round((chunksDone / estimatedChunks) * 100))
@@ -210,6 +214,7 @@ async function transcribe({ recordingId, filePath, onProgress = () => {} }) {
     onProgress({ stage: 'transcribing', pct: 100, elapsedMs: Date.now() - _transcribeStart });
   }
 
+  job.check();
   const fullText = result.text || '';
 
   // With return_timestamps:'word', result.chunks contains word-level entries
@@ -244,7 +249,7 @@ async function transcribe({ recordingId, filePath, onProgress = () => {} }) {
   // progress estimate); reused here for trailing-silence detection.
 
   // Run intelligence algorithms
-  const fillerSegs  = detectFillers(words);
+  const fillerIdentities=new Set(safeFillerWords(words).map(w=>JSON.stringify([w.word,w.start,w.end])));
   const silenceThresholdMs = settings.get().edit.silenceThresholdMs;
   const silenceSegs = detectSilences(words, totalDurationMs, silenceThresholdMs);
   const captions    = formCaptions(words);
@@ -274,25 +279,11 @@ async function transcribe({ recordingId, filePath, onProgress = () => {} }) {
 
   onProgress({ stage: 'analyzing', pct: 80 });
 
-  // Fix #14: build a Set of filler word indices instead of O(N×M) .some() per word
-  // filler.js already pads each hit (PRE_PAD_MS/POST_PAD_MS) before returning
-  // segments — the extra ±200ms here was stacking a SECOND pad on top of that
-  // one, widening the effective marking window to 350ms before / 250ms after
-  // each filler. At normal speech cadence that reliably swallowed the
-  // preceding word too.
-  const fillerIntervals = fillerSegs.map(f => ({ lo: f.start_ms, hi: f.end_ms }));
-  function isFiller(w) {
-    const ms = w.start * 1000;
-    // Filler intervals are sorted by start; use a simple scan (small N in practice)
-    for (const iv of fillerIntervals) {
-      if (ms >= iv.lo && ms <= iv.hi) return true;
-      if (iv.lo > ms + 200) break;
-    }
-    return false;
-  }
+  function isFiller(w){return fillerIdentities.has(JSON.stringify([w.word,w.start,w.end]));}
 
   // Fix #2: wrap ALL inserts in a single transaction — no N+1 blocking writes
   const transcriptId = crypto.randomUUID();
+  job.beginCommit();
 
   db.exec('BEGIN');
   try {

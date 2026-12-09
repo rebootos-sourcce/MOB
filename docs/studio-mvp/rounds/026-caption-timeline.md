@@ -1,0 +1,2 @@
+# Round 026 — Shared retained-word timeline
+R025 isolated and Windows verification passed. Fixed caption text retaining deleted words and edited production metadata retaining original transcript text. Shared mapping omits boundary-crossing words conservatively, clamps cue/chapter times, escapes caption markup. Fixture tests added, CI pending. T27/T32/T33 partial: rendered-asset lineage and stale package invalidation remain. No live account actions or deployment.

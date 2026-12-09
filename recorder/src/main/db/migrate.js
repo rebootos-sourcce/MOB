@@ -5,6 +5,8 @@
 // NOTE: db is required lazily inside runMigrations() to break the circular
 // dependency with sqlite.js (sqlite→migrate→sqlite at module-load time).
 
+const fs = require('fs');
+const path = require('path');
 const MIGRATIONS = [
   {
     version: 1,
@@ -34,27 +36,68 @@ const MIGRATIONS = [
       d.exec("CREATE INDEX IF NOT EXISTS idx_dists_pkg ON distributions(package_id)");
     },
   },
+  {
+    version: 4,
+    up(d) {
+      d.exec(fs.readFileSync(path.join(__dirname, 'social-schema.sql'), 'utf8'));
+    },
+  },
+  {
+    version: 5,
+    up(d) {
+      d.exec(fs.readFileSync(path.join(__dirname, 'social-approval-schema.sql'), 'utf8'));
+    },
+  },
+  {
+    version: 6,
+    up(d) {
+      d.exec(fs.readFileSync(path.join(__dirname, 'social-inbox-schema.sql'), 'utf8'));
+    },
+  },
+  {
+    version: 7,
+    up(d) {
+      d.exec(fs.readFileSync(path.join(__dirname, 'edl-history-schema.sql'), 'utf8'));
+    },
+  },
+  {
+    version: 8,
+    up(d) {
+      d.exec(fs.readFileSync(path.join(__dirname, 'social-publish-schema.sql'), 'utf8'));
+    },
+  },
 ];
 
-function runMigrations() {
-  const db = require('./sqlite'); // lazy — avoids circular dep at module-load time
+const MAX_SCHEMA_VERSION=MIGRATIONS.at(-1).version;
+function assertSupportedVersion(version){
+ if(!Number.isSafeInteger(version)||version<0||version>MAX_SCHEMA_VERSION)throw Error('Unsupported database schema version; use a compatible newer Atune Studio build');
+}
+function runMigrations(db = require('./sqlite')) { // injectable for SQL.js qualification
   const row = db.get('SELECT MAX(version) AS v FROM schema_version');
   const current = (row && row.v != null) ? row.v : 0;
 
+  assertSupportedVersion(current);
   const pending = MIGRATIONS.filter(m => m.version > current);
   if (pending.length === 0) return;
 
   // Back up once for the whole pending batch, before any of them run —
   // see backupBeforeMigration's own comment for why.
-  db.backupBeforeMigration(pending[pending.length - 1].version);
+  if (!db.backupBeforeMigration(pending[pending.length - 1].version)) throw Error('Migration stopped: pre-migration backup failed');
 
   for (const m of pending) {
-    m.up(db);
-    db.run(
-      "INSERT OR REPLACE INTO schema_version (version, applied_at) VALUES (?, datetime('now'))",
-      [m.version]
-    );
+    db.exec('BEGIN');
+    try {
+      m.up(db);
+      db.run(
+        "INSERT OR REPLACE INTO schema_version (version, applied_at) VALUES (?, datetime('now'))",
+        [m.version]
+      );
+      db.exec('COMMIT');
+    } catch (err) {
+      db.exec('ROLLBACK');
+      throw err;
+    }
   }
 }
 
-module.exports = { runMigrations };
+module.exports = { runMigrations, assertSupportedVersion, MAX_SCHEMA_VERSION };

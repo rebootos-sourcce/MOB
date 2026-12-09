@@ -19,18 +19,23 @@
 //   Worker  --[Queue]--> DistributionCoordinator DO (tracks progress, retries)
 
 const https    = require('https');
-const fs       = require('fs');
+const {resolveCloudAsset,loadCloudBytes}=require('./cloud-asset');
 const db       = require('../db/sqlite');
 const settings = require('../settings');
 const { getDeviceId } = require('../identity');
 const { signDeviceToken } = require('./deviceAuth');
+const { workerOrigin, validateToken, getVault } = require('./credential-vault');
 
 function getWorkerUrl() {
-  return process.env.CLOUDFLARE_WORKER_URL || settings.get().cloudflare?.workerUrl || null;
+  const value=process.env.CLOUDFLARE_WORKER_URL || settings.get().cloudflare?.workerUrl;
+  return value ? workerOrigin(value) : null;
 }
 
 function getApiToken() {
-  return process.env.CLOUDFLARE_API_TOKEN || settings.get().cloudflare?.apiToken || null;
+  const origin=getWorkerUrl();
+  if(!origin)return null;
+  if(process.env.CLOUDFLARE_WORKER_URL)return process.env.CLOUDFLARE_API_TOKEN ? validateToken(process.env.CLOUDFLARE_API_TOKEN) : null;
+  return getVault().read(origin);
 }
 
 /**
@@ -39,13 +44,13 @@ function getApiToken() {
  * @param {string} mimeType
  * @returns {Promise<{presignedUrl: string, expiresAt: string}>}
  */
-async function getPresignedUrl(r2Key, mimeType, signal) {
+async function getPresignedUrl(r2Key, mimeType, media, signal) {
   const baseUrl = getWorkerUrl();
   const secret  = getApiToken();
   if (!baseUrl || !secret) throw new Error('Cloudflare not configured (CLOUDFLARE_WORKER_URL / CLOUDFLARE_API_TOKEN missing)');
 
   const deviceId = getDeviceId();
-  const body = JSON.stringify({ key: r2Key, mimeType, deviceId });
+  const body = JSON.stringify({ key: r2Key, mimeType, deviceId,bytes:media.bytes,sha256:media.sha256 });
   // Task #61: the Worker now verifies a device-scoped JWT (ADR-003), not
   // the raw shared secret as a static Bearer value — signDeviceToken signs
   // it with that same secret.
@@ -62,47 +67,24 @@ async function getPresignedUrl(r2Key, mimeType, signal) {
  * @param {AbortSignal} [signal]   task #54: cancel an upload in flight
  */
 // Fix #8: async stat — avoids blocking the Node.js event loop
-async function uploadToR2(filePath, presignedUrl, mimeType, onProgress, signal) {
-  if (signal && signal.aborted) throw new DOMException('Upload canceled', 'AbortError');
-  const stat = await fs.promises.stat(filePath);
-  return new Promise((resolve, reject) => {
-    const fileStream = fs.createReadStream(filePath);
-    let uploaded = 0;
-
-    fileStream.on('data', chunk => {
-      uploaded += chunk.length;
-      if (onProgress) onProgress(uploaded / stat.size);
-    });
-    // The request's own `signal` option aborts the socket, but a stream
-    // already piping into it needs its own close or it leaks a read handle
-    // on the (now pointless) local file.
-    fileStream.on('error', () => {}); // destroy() below triggers this; already handled via req's abort
-    if (signal) signal.addEventListener('abort', () => fileStream.destroy(), { once: true });
-
-    const url = new URL(presignedUrl);
-    const options = {
-      hostname: url.hostname,
-      port: url.port || 443, // a presigned URL with a non-default port used to connect to :443 anyway
-      path: url.pathname + url.search,
-      method: 'PUT',
-      headers: {
-        'Content-Length': stat.size,
-        'Content-Type': mimeType,
-      },
-      signal,
-    };
-
-    const req = https.request(options, (res) => {
-      let body = '';
-      res.on('data', d => body += d);
-      res.on('end', () => {
-        if (res.statusCode >= 200 && res.statusCode < 300) resolve({ statusCode: res.statusCode });
-        else reject(new Error(`R2 upload failed: HTTP ${res.statusCode} — ${body.slice(0, 200)}`));
-      });
-    });
-    req.on('error', reject); // signal abort surfaces here as an AbortError
-    fileStream.pipe(req);
+async function uploadToR2(media,presignedUrl,mimeType,onProgress,signal){
+ signal?.throwIfAborted();
+ const signed=new URL(presignedUrl);
+ if(signed.origin!==getWorkerUrl()||signed.protocol!=='https:'||signed.username||signed.password||!signed.pathname.startsWith('/upload/'))throw Error('Untrusted upload URL');
+ if(!Buffer.isBuffer(media.data)||media.data.length!==media.bytes)throw Error('Invalid media buffer');
+ return new Promise((resolve,reject)=>{
+  const req=https.request(signed,{method:'PUT',headers:{'Content-Length':media.bytes,'Content-Type':mimeType},signal},res=>{
+   let body='';res.on('data',chunk=>{body+=chunk;if(body.length>65536)res.destroy(Error('Oversized upload receipt'));});
+   res.on('error',reject);
+   res.on('end',()=>{
+    if(res.statusCode<200||res.statusCode>=300)return reject(Error('R2 upload failed: HTTP '+res.statusCode));
+    let receipt;try{receipt=JSON.parse(body);}catch(_){return reject(Error('Invalid upload receipt'));}
+    if(receipt.ok!==true||receipt.bytes!==media.bytes||receipt.sha256!==media.sha256)return reject(Error('Upload receipt checksum or size mismatch'));
+    onProgress?.(1);resolve(receipt);
+   });
   });
+  req.setTimeout(60000,()=>req.destroy(Error('Upload timed out')));req.on('error',reject);req.end(media.data);
+ });
 }
 
 /**
@@ -151,8 +133,8 @@ async function syncDistribution(distributionId, onProgress = () => {}, signal) {
   const dist = db.get('SELECT * FROM distributions WHERE id = ?', [distributionId]);
   if (!dist) throw new Error('Distribution not found: ' + distributionId);
 
-  const rec = db.get('SELECT * FROM recordings WHERE id = ?', [dist.recording_id]);
-  if (!rec) throw new Error('Recording not found');
+  if(dist.device_id!==getDeviceId()||dist.platform!=='cloud')throw Error('Distribution identity mismatch');
+  const asset=resolveCloudAsset(db,getDeviceId(),dist.recording_id,dist.package_id);
 
   function fail(status, err) {
     // A canceled upload isn't a failure to surface as "error_upload" with a
@@ -167,11 +149,13 @@ async function syncDistribution(distributionId, onProgress = () => {}, signal) {
   }
 
   // Step 1: get pre-signed URL
-  const mimeType = rec.r2_key && rec.r2_key.endsWith('.webm') ? 'video/webm' : 'video/mp4';
+  const mimeType=asset.mimeType;
+  let media;
   onProgress({ stage: 'presign', pct: 5 });
   let presignedUrl;
   try {
-    ({ presignedUrl } = await getPresignedUrl(rec.r2_key, mimeType, signal));
+    media=await loadCloudBytes(asset,{signal});
+    ({presignedUrl}=await getPresignedUrl(asset.r2Key,mimeType,media,signal));
   } catch (err) { fail('error_presign', err); }
 
   // Step 2: upload
@@ -179,7 +163,7 @@ async function syncDistribution(distributionId, onProgress = () => {}, signal) {
   onProgress({ stage: 'uploading', pct: 10 });
 
   try {
-    await uploadToR2(rec.path, presignedUrl, mimeType, (frac) => {
+    await uploadToR2(media, presignedUrl, mimeType, (frac) => {
       onProgress({ stage: 'uploading', pct: Math.round(10 + frac * 80) });
     }, signal);
   } catch (err) { fail('error_upload', err); }
@@ -192,7 +176,7 @@ async function syncDistribution(distributionId, onProgress = () => {}, signal) {
     await enqueueDistribution({
       distributionId,
       recordingId: dist.recording_id,
-      r2Key: rec.r2_key,
+      r2Key: asset.r2Key,
       packageId: dist.package_id,
       platform: dist.platform,
     }, signal);
@@ -207,12 +191,13 @@ async function syncDistribution(distributionId, onProgress = () => {}, signal) {
   // simply stays null and the Distribution tab shows no link yet.
   onProgress({ stage: 'sharelink', pct: 96 });
   try {
-    const { downloadUrl } = await getShareableLink(rec.r2_key, signal);
+    const { downloadUrl } = await getShareableLink(asset.r2Key, signal);
     db.run('UPDATE distributions SET platform_url = ? WHERE id = ?', [downloadUrl, distributionId]);
   } catch (err) {
     if (err.name !== 'AbortError') console.error('[sync] share link failed (upload itself succeeded):', err.message);
   }
 
+  await db.flush();
   onProgress({ stage: 'done', pct: 100 });
 
   return { ok: true };
@@ -245,9 +230,9 @@ function jsonPost(url, body, bearerToken, signal) {
         try {
           const json = JSON.parse(data);
           if (res.statusCode >= 200 && res.statusCode < 300) resolve(json);
-          else reject(new Error(`Worker error ${res.statusCode}: ${json.error || data.slice(0, 200)}`));
+          else reject(new Error(`Worker error ${res.statusCode}`));
         } catch (_) {
-          reject(new Error(`Worker returned non-JSON (HTTP ${res.statusCode}): ${data.slice(0, 200)}`));
+          reject(new Error(`Worker returned non-JSON (HTTP ${res.statusCode})`));
         }
       });
     });

@@ -1,0 +1,2 @@
+# Round 038 — Dependency gate results
+Measured runtime five high, full 31 (12 moderate/17 high/2 critical), CycloneDX 536 components. Gate failed; no exceptions. Added package/range/advisory/fix availability summary to audit logs for controlled remediation; rerun pending. Artifact 16330519695, evidence https://github.com/rebootos-sourcce/MOB/actions/runs/48396703257. R036 isolated CI passed. Draft PR #285 unmerged. No live publication, merge or deploy. Next: triage affected packages and targeted upgrades, independent acceptance, provider and hardware qualification.

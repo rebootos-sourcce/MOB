@@ -57,3 +57,32 @@ test('signDeviceToken: requires a secret and a deviceId', async () => {
   await assert.rejects(() => signDeviceToken('', SECRET), /deviceId required/);
   await assert.rejects(() => signDeviceToken('device-abc', ''), /secret required/);
 });
+
+async function signedClaims(header,payload) {
+  const input = Buffer.from(JSON.stringify(header)).toString('base64url') + '.' + Buffer.from(JSON.stringify(payload)).toString('base64url');
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(input));
+  return input + '.' + Buffer.from(sig).toString('base64url');
+}
+test('verifyDeviceToken: validates authenticated claims and header, fails closed', async () => {
+  const now = Math.floor(Date.now() / 1000);
+  const header = { alg: 'HS256', typ: 'JWT' };
+  const claims = { sub: 'device-a', iat: now - 1, exp: now + 300 };
+  for (const [h,p] of [
+    [header,{sub:'device-a',iat:now}],
+    [header,{...claims,exp:String(now+300)}],
+    [header,{...claims,exp:now}],
+    [header,{sub:'device-a',exp:now+300}],
+    [header,{...claims,iat:now+120}],
+    [header,{...claims,sub:123}],
+    [{...header,alg:'none'},claims],
+    [header,{...claims,nbf:now+120}],
+    [{...header,crit:['unsupported']},claims],
+    [header,null]
+  ]) {
+    const token = await signedClaims(h,p);
+    await assert.rejects(() => verifyDeviceToken(token,SECRET));
+  }
+  const token = await signedClaims(header,claims);
+  assert.equal((await verifyDeviceToken(token,SECRET)).deviceId,'device-a');
+});

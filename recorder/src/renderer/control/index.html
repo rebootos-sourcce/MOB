@@ -2,7 +2,7 @@
 <html>
 <head>
   <meta charset="utf-8">
-  <title>MOB Recorder</title>
+  <title>Atune Studio</title>
   <link rel="stylesheet" href="control.css">
 </head>
 <body>
@@ -11,8 +11,8 @@
   <div id="compactBar">
     <span class="dot" id="cDot"></span>
     <span id="cTimer" class="mono">00:00</span>
-    <button id="cPause" class="icon" title="Pause / resume (Ctrl+Shift+P)">⏸</button>
-    <button id="cMic" class="icon" title="Mute / unmute (Ctrl+Shift+M)">🎙</button>
+    <button id="cPause" aria-label="Pause or resume recording" class="icon" title="Pause / resume (Ctrl+Shift+P)">⏸</button>
+    <button id="cMic" aria-label="Mute or unmute microphone" class="icon" title="Mute / unmute (Ctrl+Shift+M)">🎙</button>
     <canvas id="cMeter" width="60" height="14"></canvas>
     <button id="cChapter" class="icon" title="Drop chapter marker">🔖</button>
     <button id="cRetake" class="icon" title='Mark retake ("scratch that")'>↺</button>
@@ -21,14 +21,14 @@
 
   <div id="full">
     <header id="titlebar">
-      <span class="brand">MOB Recorder</span>
+      <span class="brand">Atune Studio</span>
       <span class="spacer"></span>
-      <button class="win" id="btnMin" title="Minimize">–</button>
-      <button class="win close" id="btnClose" title="Quit">✕</button>
+      <button class="win" aria-label="Minimize window" id="btnMin" title="Minimize">–</button>
+      <button class="win close" aria-label="Quit Atune Studio" id="btnClose" title="Quit">✕</button>
     </header>
 
     <!-- ── Mode tab bar ──────────────────────────────────────── -->
-    <nav id="modeTabs">
+    <nav id="modeTabs" aria-label="Studio workspaces">
       <button class="tab active" data-tab="camera">Camera</button>
       <button class="tab" data-tab="edit">Edit</button>
       <button class="tab" data-tab="production">Production</button>
@@ -44,13 +44,12 @@
       <section class="card" id="modesIntro" hidden>
         <div class="card-head"><h2>Four modes, in order</h2></div>
         <p class="hint" style="line-height:1.5;">
-          <strong>Camera</strong> records. <strong>Edit</strong> transcribes it and lets you
-          remove fillers/silences, trim, and clean up the audio. <strong>Production</strong>
-          generates a title, description, hashtags and chapters from Edit's transcript.
-          <strong>Distribution</strong> uploads the result (needs a Cloudflare Worker
-          configured under Output → Cloud). Each tab needs the one before it — Edit needs a
-          recording, Production needs Edit's transcript, Distribution needs a Production
-          package.
+          <strong>Camera</strong> records your chosen screen or camera and microphone. System and application audio are not recorded.
+          <strong>Edit</strong> transcribes locally and makes non-destructive cuts. Render a new video before sharing it.
+          <strong>Production</strong> generates editable titles, descriptions, captions and chapters; check them before export.
+          <strong>Distribution</strong> supports local drafts and optional configured cloud sharing of a ready video up to 32 MiB.
+          Optional YouTube read-only pilot requires approved developer configuration and consent. Live publishing and sending replies are not enabled.
+          Your original media remains local unless you explicitly initiate a cloud share.
         </p>
         <button id="btnDismissModesIntro" class="ghost mini">Got it</button>
       </section>
@@ -96,16 +95,16 @@
 
         <div class="dev-row">
           <span class="dev-ico" title="Microphone">🎙</span>
-          <select id="micSelect" title="Which microphone to use"></select>
-          <button id="btnMic" class="icon-btn" title="Mute / unmute (Ctrl+Shift+M)">On</button>
+          <select id="micSelect" aria-label="Microphone input" title="Which microphone to use"></select>
+          <button id="btnMic" aria-label="Mute or unmute microphone" class="icon-btn" title="Mute / unmute (Ctrl+Shift+M)">On</button>
         </div>
 
         <!-- voice command indicator -->
         <div class="dev-row voice-row">
           <span class="voice-pulse" id="voicePulse" title="Voice command status"></span>
-          <span id="voiceLabel" class="hint">voice off</span>
+          <span id="voiceLabel" class="hint" role="status" aria-live="polite">voice off</span>
           <span id="voiceCmd" class="mono voice-cmd-hint" hidden></span>
-          <button id="btnVoice" class="icon-btn voice-btn" title="Enable / disable voice commands">🎤</button>
+          <button id="btnVoice" class="icon-btn voice-btn" title="Listen for one voice command (5 seconds); click again to cancel" aria-label="Listen for one voice command">🎤</button>
         </div>
 
         <!-- voice command vocabulary — collapsible reference panel -->
@@ -135,9 +134,9 @@
             </div>
             <div class="voice-mode-group">
               <span class="voice-mode-label">Distribution</span>
-              <span class="voice-phrase">"upload to youtube" · "upload to tiktok"</span>
+              <span class="voice-phrase">Publishing requires explicit on-screen approval.</span>
             </div>
-            <p class="voice-help-note">Requires Vosk model in <span class="mono">userData/vosk-model</span></p>
+            <p class="voice-help-note">Click the microphone command button, then speak one exact phrase within five seconds. No background listening. Requires a local Vosk model in <span class="mono">userData/vosk-model</span></p>
           </div>
         </details>
 
@@ -199,6 +198,7 @@
           <button id="btnPickRegion" class="ghost">Select region</button>
         </div>
         <div class="hint" id="captureModeHint" hidden></div>
+        <p class="hint" id="audioCaptureDisclosure">Audio source: selected microphone only. System/application audio (including audio playing in another app) is not captured directly.</p>
       </section>
 
       <!-- ── 4 · Output (collapsed by default) ──────────────── -->
@@ -481,6 +481,25 @@
     <!-- ── Distribution mode ──────────────────────────────────── -->
     <div id="tab-distribution" class="tab-panel" hidden>
       <main class="tab-main">
+        <nav class="studio-social-nav" aria-label="Distribution workspace">
+          <button type="button" data-studio-view="channels" aria-pressed="false">Channels</button>
+          <button type="button" data-studio-view="publish" aria-pressed="true">Publish</button>
+          <button type="button" data-studio-view="inbox" aria-pressed="false">Inbox</button>
+          <button type="button" data-studio-view="insights" aria-pressed="false">Insights</button>
+        </nav>
+        <section id="studioChannels" class="card" hidden><div class="card-head"><h2>Channels</h2></div><p class="hint">YouTube read-only enrollment and manual comment sync require explicitly enabled developer configuration. Other channels and outbound social actions are unavailable.</p><div id="studioAccountList"></div></section>
+        <section id="studioInbox" class="card" hidden>
+          <div class="card-head"><h2>Audience inbox</h2><button type="button" id="studioInboxRefresh">Refresh local inbox</button></div>
+          <div class="studio-social-filters"><label>Channel <select id="studioInboxPlatform"><option value="">All</option><option value="youtube">YouTube</option><option value="instagram">Instagram</option><option value="facebook">Facebook</option><option value="linkedin">LinkedIn</option><option value="tiktok">TikTok</option><option value="x">X</option></select></label>
+          <label>State <select id="studioInboxState"><option value="">All</option><option value="unread">Unread</option><option value="read">Read</option><option value="archived">Archived</option></select></label>
+          <label>Search <input id="studioInboxSearch" type="search" maxlength="200"></label></div>
+          <p id="studioInboxStatus" class="hint" role="status" aria-live="polite"></p><div id="studioInboxList"></div>
+          <button type="button" id="studioInboxMore" hidden>Next page</button>
+          <div class="card-head"><h2>Saved reply drafts</h2></div><div id="studioDraftList"></div>
+        </section>
+        <section id="studioInsights" class="card" hidden><div class="card-head"><h2>Audience insights</h2><button id="studioAnalyzeFeedback" type="button">Analyze local feedback</button></div><p class="hint">Optional local keyword analysis. Categories may overlap and do not establish sentiment. No comments are sent to an AI service.</p><p id="studioInsightsStatus" class="hint" role="status" aria-live="polite"></p><div id="studioInsightsList"></div></section>
+        <div id="studioPublish">
+          <p class="hint">Cloud sharing: ready rendered video only, up to 32 MiB. Generate a package for that recording. Larger files remain local. Social publishing is not enabled yet.</p>
         <section class="card">
           <div class="card-head"><h2>Distribute</h2></div>
           <div id="distRecordingList" class="recording-list">
@@ -504,6 +523,7 @@
           <div class="row" style="margin-top:12px;"><span class="hint">History</span></div>
           <div id="distHistoryList" class="recording-list"></div>
         </section>
+        </div>
       </main>
     </div>
 
@@ -530,5 +550,6 @@
   <script src="../../shared/pcm.js"></script>
   <script src="waveform.js"></script>
   <script src="control.js"></script>
+  <script src="social-workspace.js"></script>
 </body>
 </html>

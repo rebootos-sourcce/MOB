@@ -1,0 +1,2 @@
+# Round 055 — Provider capability evidence and manual handoff
+Documented eligibility and limitations with provider references, no owner approval or claims of live access. YouTube optional read-only pilot; Instagram, Facebook, LinkedIn, TikTok and X manual native-site handoff only. No content sent, no arbitrary URLs, no scraping/research API misuse. Actual adapters and live provider approvals remain. R054 isolated passed; R055 pending. No deployment, merge or release.
