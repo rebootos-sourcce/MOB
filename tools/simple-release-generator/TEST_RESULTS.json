@@ -1,12 +1,12 @@
 {
   "asOf": "2026-12-09",
-  "revision": "4673021e50bb479573b6c4d1ab09d1fcc2db4548",
+  "revision": "ddd6ef0274aab5c18c3ca8115d1b4c518e85b08c",
   "baselineBrowserChecks": {
     "passed": 22,
     "scope": "Demo 01 only"
   },
   "currentMockedRegression": {
-    "passed": 184,
+    "passed": 186,
     "tests": [
       "contract synchronization",
       "inline script parse",
@@ -191,12 +191,14 @@
       "verbatim story quote remains valid",
       "support route can display with no evidence quotes",
       "mock provider cannot issue an evidence-free review receipt",
-      "shared contract and browser evidence guards remain synchronized"
+      "shared contract and browser evidence guards remain synchronized",
+      "analysis prompt specifies bounded review quotes",
+      "support prompt allows empty source excerpts"
     ],
     "provider": "mocked",
     "semanticEvaluation": "not run",
     "ui": "DOM/scroll/storage doubles; a real browser was not used. User-entered progress and scroll tracking kept separate.",
-    "execution": "184/184 isolated JavaScript compatibility assertions executed from current fetched branch contract/service/UI/test and synthetic inputs, with mocked provider, DOM and storage. Native Node command and actual application Chromium/human semantic acceptance NOT RUN."
+    "execution": "186/186 isolated JS compatibility regression assertions from latest GitHub source with mocks; native Node full-suite CLI and current app Chromium remain unverified."
   },
   "currentBrowser": "unverified",
   "liveProvider": "unverified",
@@ -488,6 +490,13 @@
     "checksAdded": 7,
     "fields": "review status requires 1–12 verbatim excerpts each at least four nonspace characters, exact source substring; support status can remain displayable without evidence.",
     "providerCalls": 0,
-    "humanInterpretationAcceptance": "NOT RUN"
+    "humanInterpretationAcceptance": "NOT RUN",
+    "promptAlignment": {
+      "contractCommit": "91fcd7ab59b1c643f0864ae25d0ed58b0abfdf4d",
+      "htmlCommit": "a70906d9202152a696914a86fa15e2a07d886355",
+      "testCommit": "ddd6ef0274aab5c18c3ca8115d1b4c518e85b08c",
+      "status": "prompts and deterministic review rule aligned, compatibility checks passed",
+      "additionalAssertions": 2
+    }
   }
 }
