@@ -41,8 +41,17 @@
         {
           "id": "T03",
           "title": "Define fixtures, performance budgets and evidence manifest; map all gates to owners.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "IMPLEMENTED_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "fixture_manifest",
+              "round": 10,
+              "notes": "Eight fixture classes, 12 metrics, evidence format and external dependencies specified; targets unratified and not measured.",
+              "paths": [
+                "docs/studio-mvp/fixtures.json"
+              ]
+            }
+          ]
         },
         {
           "id": "T04",
@@ -837,6 +846,104 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 9,
-  "updated": "2026-12-09"
+  "round": 10,
+  "updated": "2026-12-09",
+  "lastCiObservation": [
+    {
+      "sha": "424c9caa6ae835bac22bf9be2b903d0fc690bfc8",
+      "id": 48386552838,
+      "name": "Atune Studio isolated verification",
+      "status": "queued",
+      "conclusion": null,
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48386552838"
+    },
+    {
+      "sha": "797af73103e8b710ad95f83df98f60f051b479d9",
+      "id": 48386377386,
+      "name": "Build Atune Studio (Windows verification)",
+      "status": "in_progress",
+      "conclusion": null,
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48386377386"
+    },
+    {
+      "sha": "797af73103e8b710ad95f83df98f60f051b479d9",
+      "id": 48386377344,
+      "name": "Atune Studio isolated verification",
+      "status": "queued",
+      "conclusion": null,
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48386377344"
+    },
+    {
+      "sha": "67b26a4fe73678bc6011e33e930d44d8d53dd4e5",
+      "id": 48386178711,
+      "name": "Atune Studio isolated verification",
+      "status": "queued",
+      "conclusion": null,
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48386178711"
+    },
+    {
+      "sha": "67b26a4fe73678bc6011e33e930d44d8d53dd4e5",
+      "id": 48386178691,
+      "name": "Build Atune Studio (Windows verification)",
+      "status": "in_progress",
+      "conclusion": null,
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48386178691"
+    },
+    {
+      "sha": "06f0e0cdde3c7e43511f21eb06cd85a4e7fc799a",
+      "id": 48385966415,
+      "name": "Build Atune Studio (Windows verification)",
+      "status": "in_progress",
+      "conclusion": null,
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48385966415"
+    },
+    {
+      "sha": "06f0e0cdde3c7e43511f21eb06cd85a4e7fc799a",
+      "id": 48385966558,
+      "name": "Atune Studio isolated verification",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48385966558"
+    },
+    {
+      "sha": "c874c16efafd51b06b9d89a33dc3d3add8b535d6",
+      "id": 48385775807,
+      "name": "Atune Studio isolated verification",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48385775807"
+    },
+    {
+      "sha": "c874c16efafd51b06b9d89a33dc3d3add8b535d6",
+      "id": 48385775740,
+      "name": "Build Atune Studio (Windows verification)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48385775740"
+    },
+    {
+      "sha": "ea38310976a68dd66a0339e3fa2b315c722460d7",
+      "id": 48385234361,
+      "name": "Atune Studio isolated verification",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48385234361"
+    },
+    {
+      "sha": "f66ae1e088d4b9d5bdccaa38f057e82880381d83",
+      "id": 48385103893,
+      "name": "Atune Studio isolated verification",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48385103893"
+    },
+    {
+      "sha": "cd9beb35cb128614909363590a889bf602d8ca48",
+      "id": 48384918041,
+      "name": "Atune Studio isolated verification",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48384918041"
+    }
+  ]
 }
