@@ -156,6 +156,16 @@
                 ".github/workflows/studio-dependency-audit.yml"
               ],
               "notes": "Lockfile-based runtime/full vulnerability reports, CycloneDX SBOM and evidence artifact, fail on unaccepted high/critical runtime findings. No auto upgrade or accepted exceptions; audit results and dependency remediation pending. Release signing, installer qualification and reproducibility remain."
+            },
+            {
+              "kind": "dependency_audit_measurement",
+              "round": 38,
+              "result": "FAIL: 5 high runtime; full 12 moderate/17 high/2 critical. SBOM generated, 536 components. Zero exceptions.",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396703257",
+              "paths": [
+                "docs/studio-mvp/dependency-audit-evidence.json",
+                "recorder/scripts/dependency-audit.cjs"
+              ]
             }
           ]
         },
@@ -1174,6 +1184,12 @@
                 ".github/workflows/studio-dependency-audit.yml"
               ],
               "notes": "Lockfile-based runtime/full vulnerability reports, CycloneDX SBOM and evidence artifact, fail on unaccepted high/critical runtime findings. No auto upgrade or accepted exceptions; audit results and dependency remediation pending. Release signing, installer qualification and reproducibility remain."
+            },
+            {
+              "kind": "sbom_artifact",
+              "round": 38,
+              "result": "CycloneDX SBOM generated, 536 components; runtime security gate failed, not release ready.",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396703257"
             }
           ]
         },
@@ -1813,9 +1829,25 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 37,
+  "round": 38,
   "updated": "2026-12-09",
   "lastCiObservation": [
+    {
+      "id": 48396858769,
+      "sha": "a6789a48d5276f6c8666cef604d618b59a8a947d",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Atune Studio isolated verification",
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396858769"
+    },
+    {
+      "id": 48396703358,
+      "sha": "a26d4c5c23f29e1872562912174a16fe5dce649c",
+      "status": "completed",
+      "conclusion": "success",
+      "name": "Atune Studio isolated verification",
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396703358"
+    },
     {
       "id": 48396703158,
       "sha": "a26d4c5c23f29e1872562912174a16fe5dce649c",
@@ -1831,14 +1863,6 @@
       "conclusion": "failure",
       "name": "Atune Studio dependency qualification",
       "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396703257"
-    },
-    {
-      "id": 48396703358,
-      "sha": "a26d4c5c23f29e1872562912174a16fe5dce649c",
-      "status": "completed",
-      "conclusion": "success",
-      "name": "Atune Studio isolated verification",
-      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396703358"
     },
     {
       "id": 48396429744,
@@ -1857,14 +1881,6 @@
       "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396429787"
     },
     {
-      "id": 48396232125,
-      "sha": "2cde0f0a2c12dddcf5d72b5eda2d05ec71b4bffc",
-      "status": "in_progress",
-      "conclusion": null,
-      "name": "Build Atune Studio (Windows verification)",
-      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396232125"
-    },
-    {
       "id": 48396232163,
       "sha": "2cde0f0a2c12dddcf5d72b5eda2d05ec71b4bffc",
       "status": "completed",
@@ -1881,12 +1897,12 @@
       "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396232072"
     },
     {
-      "id": 48396008006,
-      "sha": "a944fc8452fd87089cf9d4deeafcef05faf4b9ec",
-      "status": "in_progress",
-      "conclusion": null,
+      "id": 48396232125,
+      "sha": "2cde0f0a2c12dddcf5d72b5eda2d05ec71b4bffc",
+      "status": "completed",
+      "conclusion": "success",
       "name": "Build Atune Studio (Windows verification)",
-      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396008006"
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396232125"
     },
     {
       "id": 48396007911,
@@ -1895,22 +1911,6 @@
       "conclusion": "success",
       "name": "Atune Studio isolated verification",
       "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48396007911"
-    },
-    {
-      "id": 48395747112,
-      "sha": "fff814b4eba2ad6e651fa94af8019b576b886087",
-      "status": "completed",
-      "conclusion": "failure",
-      "name": "Atune Studio real Whisper qualification",
-      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48395747112"
-    },
-    {
-      "id": 48395747179,
-      "sha": "fff814b4eba2ad6e651fa94af8019b576b886087",
-      "status": "completed",
-      "conclusion": "success",
-      "name": "Atune Studio isolated verification",
-      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48395747179"
     }
   ]
 }

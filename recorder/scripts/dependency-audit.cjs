@@ -18,7 +18,8 @@ function run(args,name){
 function summarize(name,data){
  const counts=data.report.metadata?.vulnerabilities;
  if(!counts||!['high','critical'].every(k=>Number.isInteger(counts[k])&&counts[k]>=0))throw Error(name+' missing vulnerability counts');
- return {name,counts,exitCode:data.exitCode,unacceptedHighOrCritical:counts.high+counts.critical};
+ const findings=Object.entries(data.report.vulnerabilities||{}).filter(([,v])=>['high','critical'].includes(v.severity)).map(([pkg,v])=>({package:pkg,severity:v.severity,isDirect:!!v.isDirect,range:v.range,via:(v.via||[]).map(x=>typeof x==='string'?x:{source:x.source,name:x.name,severity:x.severity,range:x.range}),fixAvailable:typeof v.fixAvailable==='object'?{name:v.fixAvailable.name,version:v.fixAvailable.version,isSemVerMajor:!!v.fixAvailable.isSemVerMajor}:!!v.fixAvailable}));
+ return {name,counts,exitCode:data.exitCode,unacceptedHighOrCritical:counts.high+counts.critical,findings};
 }
 try{
  const runtime=summarize('runtime',run(['audit','--omit=dev','--json'],'runtime-audit'));
