@@ -412,6 +412,16 @@
                 ".github/workflows/studio-capture-benchmark.yml"
               ],
               "notes": "One-minute automatic synthetic Windows capture plus 10/30-minute dispatch choices; compositor and process CPU/memory samples, actual stream endpoint skew, duration and finalization gates. Endpoint skew not calibrated drift; VFR frame skips not dropped frames. Physical device acceptance remains. CI pending."
+            },
+            {
+              "kind": "capture_measurement_and_probe_correction",
+              "round": 60,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48404795052",
+              "notes": "Actual 60.008 s capture, 3.278 s finalization, compositor 29.8fps p95 5.5ms. Benchmark failed incomplete stream measurement. Decode each stream rather than packet-copy for frame count; report missing fields; keep thresholds. Rerun pending.",
+              "paths": [
+                "recorder/src/main/capture-qualification.js",
+                "docs/studio-mvp/capture-benchmark-evidence.json"
+              ]
             }
           ]
         },
@@ -1544,6 +1554,16 @@
                 ".github/workflows/studio-capture-benchmark.yml"
               ],
               "notes": "One-minute automatic synthetic Windows capture plus 10/30-minute dispatch choices; compositor and process CPU/memory samples, actual stream endpoint skew, duration and finalization gates. Endpoint skew not calibrated drift; VFR frame skips not dropped frames. Physical device acceptance remains. CI pending."
+            },
+            {
+              "kind": "capture_measurement_and_probe_correction",
+              "round": 60,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48404795052",
+              "notes": "Actual 60.008 s capture, 3.278 s finalization, compositor 29.8fps p95 5.5ms. Benchmark failed incomplete stream measurement. Decode each stream rather than packet-copy for frame count; report missing fields; keep thresholds. Rerun pending.",
+              "paths": [
+                "recorder/src/main/capture-qualification.js",
+                "docs/studio-mvp/capture-benchmark-evidence.json"
+              ]
             }
           ]
         },
@@ -2645,7 +2665,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 59,
+  "round": 60,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {

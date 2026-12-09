@@ -15,7 +15,7 @@ permissions:
 jobs:
   benchmark:
     runs-on: windows-latest
-    timeout-minutes: 70
+    timeout-minutes: 90
     defaults:
       run:
         working-directory: recorder

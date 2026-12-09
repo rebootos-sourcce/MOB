@@ -1,0 +1,12 @@
+{
+  "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48404795052",
+  "recordedMs": 60008,
+  "finalizeMs": 3278,
+  "compositorFps": 29.8,
+  "compositorP95Ms": 5.5,
+  "drawn": 1788,
+  "skipped": 25,
+  "bytes": 5213796,
+  "result": "FAIL incomplete stream measurement; capture/finalize completed",
+  "limitations": "Synthetic devices; redraw skips are not dropped frames; stream endpoint skew not measured in failed run."
+}

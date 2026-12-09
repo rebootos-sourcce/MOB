@@ -1,6 +1,6 @@
 # Atune Studio — DevOps board
 
-Round 059 · 2026-12-09
+Round 060 · 2026-12-09
 
 | ID | Milestone | Accepted | Active | Blocked | Weight |
 |---|---|---:|---:|---:|---:|
@@ -21,4 +21,4 @@ Round 059 · 2026-12-09
 | M14 | Additional channels and capability verification | 0/4 | 4 | 0 | 3% |
 | M15 | Engagement qualification and privacy | 0/4 | 4 | 0 | 5% |
 
-77 active, 3 queued, 1 blocked, 0 independently accepted. R057 capture and R058 packaged launch qualification pending. R059 Meta/LinkedIn read-only fixture adapters added; no API writes or webhooks/live access. No deployment, merge or release.
+77 active, 3 queued, 1 blocked, 0 independently accepted. R056–058 isolated passed. R057 benchmark failed incomplete probe after 60s capture; R060 corrected decode probe; rerun pending. R059 reader and R058 packaged launch pending. No deployment, merge or release.
