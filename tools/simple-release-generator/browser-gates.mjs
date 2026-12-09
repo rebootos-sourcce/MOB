@@ -100,10 +100,10 @@ try{
     // Exercise actual browser event wiring without touching a network provider.
     const abortWiring=await evalPage(function(){
       const previousFetch=window.fetch;
-      const signalState={signal:null,started:false};
+      const signalState={signal:null,started:false,consented:false};
       window.fetch=(url,options)=>new Promise((resolve,reject)=>{
         if(url!=='/api/analyze')return reject(new Error('Unexpected synthetic request'));
-        signalState.signal=options.signal;signalState.started=true;
+        signalState.signal=options.signal;signalState.started=true;signalState.consented=JSON.parse(options.body).providerConsent===true;
         options.signal.addEventListener('abort',()=>reject(Object.assign(new Error('Aborted mock'),{name:'AbortError'})),{once:true});
       });
       live=true;
@@ -116,11 +116,11 @@ try{
       document.getElementById('form').dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));
       storyBox.value='Synthetic browser request after editing the story.';
       storyBox.dispatchEvent(new Event('input',{bubbles:true}));
-      const result={deniedBeforeOptIn,started:signalState.started,aborted:signalState.signal?.aborted===true,revokedOnStoryChange:!consent.checked};
+      const result={deniedBeforeOptIn,started:signalState.started,consented:signalState.consented,aborted:signalState.signal?.aborted===true,revokedOnStoryChange:!consent.checked};
       live=false;window.fetch=previousFetch;
       return result;
     });
-    check('real DOM requires consent and aborts pending synthetic Discover',abortWiring.deniedBeforeOptIn&&abortWiring.started&&abortWiring.aborted&&abortWiring.revokedOnStoryChange);
+    check('real DOM requires consent and aborts pending synthetic Discover',abortWiring.deniedBeforeOptIn&&abortWiring.started&&abortWiring.consented&&abortWiring.aborted&&abortWiring.revokedOnStoryChange);
     const outcome=await evalPage(function(){
       document.getElementById('example').click();
       const consent=document.getElementById('confirm');consent.checked=true;consent.dispatchEvent(new Event('change',{bubbles:true}));
