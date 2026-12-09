@@ -11,7 +11,7 @@ import {fileURLToPath} from 'node:url';
 const root=dirname(fileURLToPath(import.meta.url));
 const output=join(root,'.cloudflare-preview');
 const html=await readFile(join(root,'index.html'),'utf8');
-if(!html.startsWith('<!doctype html>')||!html.includes('<title>ATÜNED · Simple Release Generator</title>'))throw Error('Unexpected source HTML.');
+if(!html.startsWith('<!doctype html>')||!html.includes('<title>ATÜNED · Release</title>'))throw Error('Unexpected source HTML.');
 if(/<script\s+[^>]*src\s*=/i.test(html)||/<(?:iframe|object|embed)\b/i.test(html))throw Error('Unexpected remote scripts or embedded content; preview must remain static.');
 const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]);
 if(scripts.length!==2||scripts.some(s=>!s.trim()))throw Error('Expected exactly two inline app scripts; inspect before previewing.');
