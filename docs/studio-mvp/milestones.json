@@ -1576,6 +1576,16 @@
                 ".github/workflows/studio-dependency-audit.yml"
               ],
               "notes": "Lockfile-based runtime/full vulnerability reports, CycloneDX SBOM and evidence artifact, fail on unaccepted high/critical runtime findings. No auto upgrade or accepted exceptions; audit results and dependency remediation pending. Release signing, installer qualification and reproducibility remain."
+            },
+            {
+              "kind": "electron_initialization_race",
+              "round": 66,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48407019950",
+              "notes": "Windows npm test failed when simultaneous requires of Electron 45 attempted download/extraction to dist/locales (OS error 183). Initialize and verify binary in single Node process before parallel unit tests on both CI platforms. No test removed or assertion relaxed. Packaged runtime failure remains separately unresolved; rerun pending.",
+              "paths": [
+                ".github/workflows/build-recorder.yml",
+                ".github/workflows/studio-verify.yml"
+              ]
             }
           ]
         },
@@ -1682,6 +1692,16 @@
                 ".github/workflows/build-recorder.yml",
                 "recorder/src/main/smoke-diagnostics.js"
               ]
+            },
+            {
+              "kind": "electron_initialization_race",
+              "round": 66,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48407019950",
+              "notes": "Windows npm test failed when simultaneous requires of Electron 45 attempted download/extraction to dist/locales (OS error 183). Initialize and verify binary in single Node process before parallel unit tests on both CI platforms. No test removed or assertion relaxed. Packaged runtime failure remains separately unresolved; rerun pending.",
+              "paths": [
+                ".github/workflows/build-recorder.yml",
+                ".github/workflows/studio-verify.yml"
+              ]
             }
           ]
         },
@@ -1710,6 +1730,16 @@
                 "recorder/src/main/desktop-qualification.js",
                 ".github/workflows/build-recorder.yml",
                 "recorder/src/main/smoke-diagnostics.js"
+              ]
+            },
+            {
+              "kind": "electron_initialization_race",
+              "round": 66,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48407019950",
+              "notes": "Windows npm test failed when simultaneous requires of Electron 45 attempted download/extraction to dist/locales (OS error 183). Initialize and verify binary in single Node process before parallel unit tests on both CI platforms. No test removed or assertion relaxed. Packaged runtime failure remains separately unresolved; rerun pending.",
+              "paths": [
+                ".github/workflows/build-recorder.yml",
+                ".github/workflows/studio-verify.yml"
               ]
             }
           ]
@@ -2811,7 +2841,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 65,
+  "round": 66,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {

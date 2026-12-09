@@ -39,6 +39,8 @@ jobs:
           cache: npm
           cache-dependency-path: recorder/package-lock.json
       - run: npm ci --no-fund
+      - name: Initialize Electron once before parallel tests
+        run: node -e "const fs=require('node:fs');const p=require('electron');if(typeof p!=='string'||!fs.existsSync(p))throw Error('Electron binary unavailable');console.log('Electron binary verified')"
       - run: npm run check
       - run: npm run lint
       - run: npm test
