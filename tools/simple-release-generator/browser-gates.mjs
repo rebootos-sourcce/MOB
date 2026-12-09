@@ -59,43 +59,21 @@ try{
   if(!smoke){
     check('canonical browser contract loaded',await evalPage(function(){return !!window.ATUNED&&ATUNED.LABELS.length===4}));
     check('standalone mode hides provider-sharing consent',await evalPage(function(){return document.getElementById('provider-consent-row').hidden===true}));
-    const urgentImport=await evalPage(function(){
-      const story='I am going to hurt myself tonight and have no plan to stay safe.';
-      document.getElementById('story').value=story;
+    check('clean Generate UI has no manual import popup',await evalPage(function(){
+      const text=document.body.innerText;
+      return document.getElementById('generate').textContent.trim()==='Generate'&&
+        !document.getElementById('example')&&!document.getElementById('import')&&
+        !text.includes('Bring in an interpretation')&&!text.includes('Standalone mode')&&
+        !text.includes('Try a sample')&&document.getElementById('handoff').hidden;
+    }));
+    const disconnected=await evalPage(async function(){
+      live=false;
+      document.getElementById('story').value='Synthetic phrase about being unheard.';
       document.getElementById('form').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
-      const analysis={...Object.fromEntries(ATUNED.fields.map(k=>[k,''])),
-        title:'Synthetic urgent situation',coreStory:'Synthetic reported danger.',
-        centralBelief:'A deliberately unsafe review classification.',
-        status:'review',evidence:[story.slice(0,12)]};
-      document.getElementById('paste').value=JSON.stringify(analysis);
-      document.getElementById('import').click();
-      return {reviewHidden:document.getElementById('review').hidden,
-        resultHidden:document.getElementById('result').hidden,
-        feedback:document.getElementById('status').textContent};
+      await Promise.resolve();
+      return {status:document.getElementById('status').textContent,hidden:document.getElementById('handoff').hidden};
     });
-    check('urgent story cannot be mislabeled review by manual import',
-      urgentImport.reviewHidden&&urgentImport.resultHidden&&urgentImport.feedback.includes('immediate danger'));
-    const supportDisplay=await evalPage(function(){
-      document.getElementById('example').click();
-      review({...Object.fromEntries(ATUNED.fields.map(k=>[k,''])),
-        title:'Synthetic support-only response',
-        coreStory:'Synthetic support guidance, not a release.',
-        centralBelief:'',evidence:[],status:'support'});
-      return {
-        visible:!document.getElementById('review').hidden,
-        heading:document.getElementById('review-heading').textContent,
-        guidance:document.getElementById('support-guidance').textContent,
-        beliefHidden:document.getElementById('review-belief').hidden,
-        consentHidden:document.getElementById('review-consent').hidden,
-        createHidden:document.getElementById('create').hidden,
-        blocked:document.getElementById('create').disabled
-      };
-    });
-    check('support-only browser view shows guidance without release confirmation',
-      supportDisplay.visible&&supportDisplay.heading==='Support before practice'&&
-      supportDisplay.guidance.includes('Synthetic support guidance')&&
-      supportDisplay.beliefHidden&&supportDisplay.consentHidden&&
-      supportDisplay.createHidden&&supportDisplay.blocked);
+    check('offline Generate reports missing backend without popup',disconnected.hidden&&disconnected.status.includes('not connected'));
 
     // Exercise actual browser event wiring without touching a network provider.
     const abortWiring=await evalPage(function(){
