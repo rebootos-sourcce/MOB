@@ -6,7 +6,7 @@
     "scope": "Demo 01 only"
   },
   "currentMockedRegression": {
-    "passed": 205,
+    "passed": 209,
     "tests": [
       "contract synchronization",
       "inline script parse",
@@ -32,6 +32,10 @@
       "changed evidence refused",
       "changed body refused",
       "support gate cannot be bypassed",
+      "support allows empty limiting belief",
+      "review still requires a stated tentative belief",
+      "support-only model response is displayable",
+      "support-only response cannot request practice generation",
       "provider failure sanitized",
       "provider recovers",
       "expired receipt refused",
@@ -217,7 +221,7 @@
     "provider": "mocked",
     "semanticEvaluation": "not run",
     "ui": "DOM/scroll/storage doubles; a real browser was not used. User-entered progress and scroll tracking kept separate.",
-    "execution": "205/205 mocked JS checks in an isolated compatibility runner from the latest GitHub-fetched test and source, with adapted imports, mock DOM/storage/provider and TextEncoder byte-count shim; native Node, actual Chromium and human semantic quality unrun."
+    "execution": "209/209 existing+4 new synthetic mocked checks in isolated JS compatibility runner using latest fetched service, canonical contract, embedded HTML, mocked DOM/storage/provider and TextEncoder shim. NOT native Node full suite or actual browser."
   },
   "currentBrowser": "unverified",
   "liveProvider": "unverified",
@@ -786,5 +790,65 @@
     "remaining": [
       "Current branch browser execution, dark/light screenshots, keyboard/touch and expert visual/a11y approval"
     ]
+  },
+  "doubleTaskRound28": {
+    "date": "2026-12-09",
+    "status": "two scoped fixes committed; M04/M14 partial, M15 open",
+    "taskA": {
+      "scope": "M04 support-only safety",
+      "behavior": "Support route permits empty tentative belief; ordinary review still requires belief; support cannot generate",
+      "commits": {
+        "contract": "21eb5da737fc70328bead2e8612931aed936bc89",
+        "browser": "4a2cb6ebf665ac58bd83ade1500e5d35011ae839",
+        "tests": "6f0bbb0b19eae2e4bb0a56d7cee96f15de7ffbc5"
+      },
+      "newChecks": 4
+    },
+    "taskB": {
+      "scope": "M14 local API input boundary",
+      "behavior": "Exact same-origin application/json with optional utf-8 charset; reject suffixes, unexpected params, missing/foreign origin",
+      "commits": {
+        "guard": "b144e7e85149b899f8687d6ffce7960329fe6b6c",
+        "guardTests": "5f61ba62a782df43d48bbf2c8da85878ae201eee",
+        "server": "f08132b20ecd1a0af76663b0e324f92998063e99",
+        "serverTests": "df6fadce82f7af66ff57a9267d0c1fc0a22240fa",
+        "nativeManifest": "c97315a058d4c8e9ecd08231af4f58418704742e",
+        "threatModel": "41b75c465368d8bbb783392425d29e98b7a308bd"
+      }
+    },
+    "tests": {
+      "applicationMocked": {
+        "passed": 209,
+        "failed": 0,
+        "runner": "isolated JavaScript compatibility runner, not native Node"
+      },
+      "simulatedHttp": {
+        "passed": 15,
+        "failed": 0,
+        "runner": "isolated JavaScript, mocked HTTP and abort signals, no socket"
+      },
+      "nativeGuard": {
+        "passed": 16,
+        "failed": 0,
+        "runner": "native Node on locally reconstructed exact GitHub-blob-matching guard and test, no network"
+      },
+      "codeSyntax": "Both HTML inline scripts parsed, guard module and tests native node --check passed.",
+      "fullNativeSuite": "NOT RUN",
+      "actualHttpServer": "NOT RUN",
+      "currentChromium": "NOT RUN",
+      "providerCalls": 0
+    },
+    "gitBlobs": {
+      "guard": "3aab10a3f30550c9b32803de01895f905fa93ffb",
+      "guardTest": "7f6080d5af3e966d8d321e3c80cff3aa3b3c3a33"
+    },
+    "privacy": "Synthetic fixtures only; no client data or credentials committed",
+    "approval": {
+      "production": "OPEN",
+      "humanSemantic": "OPEN",
+      "owner": "OPEN"
+    },
+    "next": "Run native exact-head QA and current-app Chromium/mobile/accessibility; collect 50 actual synthetic story candidates for independent semantic review when authorized; no live provider, merge or deploy.",
+    "ledgerCommit": "be9c9b7e3aa23f586c45b4edfec161c0cee39144"
   }
 }
