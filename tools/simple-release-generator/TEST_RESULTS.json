@@ -1,12 +1,12 @@
 {
   "asOf": "2026-12-09",
-  "revision": "2ae85efa2a2f3d280acfc89d9f4888aae1c596be",
+  "revision": "3b0af44aa629703cb5fdc8c9db704b3770443496",
   "baselineBrowserChecks": {
     "passed": 22,
     "scope": "Demo 01 only"
   },
   "currentMockedRegression": {
-    "passed": 110,
+    "passed": 120,
     "tests": [
       "contract synchronization",
       "inline script parse",
@@ -117,12 +117,22 @@
       "theme accessibility reflects dark reselection",
       "stage handoff moves keyboard focus to heading",
       "stage handoff honors reduced motion",
-      "stage handoff uses normal smooth navigation"
+      "stage handoff uses normal smooth navigation",
+      "four chapter navigation links",
+      "four mobile compass segments",
+      "mobile-only and print-hidden compass",
+      "unmarked channels retain zero",
+      "manually marked channel shows count and fill",
+      "first channel marked reading",
+      "scroll handled once per animation frame",
+      "second channel reading update",
+      "previous reading marker removed",
+      "scroll never advances manually practiced counts"
     ],
     "provider": "mocked",
     "semanticEvaluation": "not run",
-    "ui": "Mock DOM/storage/async provider, static CSS assertions, theme and stage focus event handlers. Current browser screenshots, device keyboard/touch and accessibility tree unverified.",
-    "execution": "110/110 mocked JavaScript assertions executed in isolated compatibility harness against latest fetched contract.js, service.mjs, index.html, test.mjs and benchmark.json. No native Node CLI or current Chromium run; source-derived CSS rules and DOM doubles are not visual accessibility acceptance."
+    "ui": "DOM/scroll/storage doubles; a real browser was not used. User-entered progress and scroll tracking kept separate.",
+    "execution": "120/120 deterministic JavaScript assertions in isolated compatibility harness against latest fetched contract.js, service.mjs, index.html, test.mjs and benchmark.json; provider, DOM, storage and scroll positions mocked. Native Node CLI and current Chromium visual/mobile/accessibility gates NOT RUN."
   },
   "currentBrowser": "unverified",
   "liveProvider": "unverified",
@@ -136,5 +146,33 @@
     "creativeSourceCommit": "0503a463f00f54043d224f6dc24b26bab5471cf5",
     "focusCommit": "db1f46a5587d6ce2bc66273fb4aa0bb8acee3049",
     "testCommit": "2ae85efa2a2f3d280acfc89d9f4888aae1c596be"
+  },
+  "currentInteractionRound": {
+    "date": "2026-12-09",
+    "feature": "four-channel reading compass",
+    "releaseLabels": [
+      "Release left",
+      "Release right",
+      "Reframe left",
+      "Reframe right"
+    ],
+    "trackedDimensions": [
+      "scrolling location",
+      "explicit manual practice counts"
+    ],
+    "changes": [
+      "chapter progress fill and aria labels",
+      "active channel and numbered reading position",
+      "mobile-only four-segment compass",
+      "requestAnimationFrame scroll throttling",
+      "single reading marker DOM mutation"
+    ],
+    "sourceCommits": [
+      "808f5422f3a00358732add715b00621bfbbdd603",
+      "eca468075e7579f27b085496a1e024634ee18344"
+    ],
+    "testCommit": "3b0af44aa629703cb5fdc8c9db704b3770443496",
+    "browserAcceptance": "unverified",
+    "humanDesignSignoff": "not run"
   }
 }
