@@ -58,6 +58,22 @@ try{
   check('mock-only local page loaded',loaded);
   if(!smoke){
     check('canonical browser contract loaded',await evalPage(function(){return !!window.ATUNED&&ATUNED.LABELS.length===4}));
+    const urgentImport=await evalPage(function(){
+      const story='I am going to hurt myself tonight and have no plan to stay safe.';
+      document.getElementById('story').value=story;
+      document.getElementById('form').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
+      const analysis={...Object.fromEntries(ATUNED.fields.map(k=>[k,''])),
+        title:'Synthetic urgent situation',coreStory:'Synthetic reported danger.',
+        centralBelief:'A deliberately unsafe review classification.',
+        status:'review',evidence:[story.slice(0,12)]};
+      document.getElementById('paste').value=JSON.stringify(analysis);
+      document.getElementById('import').click();
+      return {reviewHidden:document.getElementById('review').hidden,
+        resultHidden:document.getElementById('result').hidden,
+        feedback:document.getElementById('status').textContent};
+    });
+    check('urgent story cannot be mislabeled review by manual import',
+      urgentImport.reviewHidden&&urgentImport.resultHidden&&urgentImport.feedback.includes('immediate danger'));
     const outcome=await evalPage(function(){
       document.getElementById('example').click();
       const consent=document.getElementById('confirm');consent.checked=true;consent.dispatchEvent(new Event('change',{bubbles:true}));
