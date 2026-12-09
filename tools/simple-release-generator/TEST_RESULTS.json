@@ -1252,5 +1252,56 @@
       "Actual mobile and desktop screenshots, keyboard, touch and Chromium current-app tests not run",
       "Independent semantic human evaluation for 50 actual candidate outputs not completed"
     ]
+  },
+  "ownerRecoveryRound44": {
+    "date": "2026-12-09",
+    "scope": "standalone-only",
+    "sourceHead": "6ae6b4fcda6fd3ca03d3aa30652e973aa3deeafe",
+    "status": "two code fixes and native offline browser tested; semantic / owner gates open",
+    "commits": {
+      "classification": "3683dadf8e76ca3f783d6d2b1beac3bb41d01686",
+      "evidenceLimitedArc": "6f849156c666fc199e8245360ca0a8e708680605",
+      "regression": "6ae6b4fcda6fd3ca03d3aa30652e973aa3deeafe"
+    },
+    "verifiedBlobs": {
+      "afterClassification": "b6130da56d526ee379b25318a613424edeb87428",
+      "adapter": "bb70be8759d63df800e930cc33e3b02fac6c2cab",
+      "regression": "d9d1ab7cffa26b5de9410bc9b7ab07821c690651"
+    },
+    "isolatedV8": {
+      "classificationAssertions": 101,
+      "arcAssertions": 49,
+      "scope": "fetched source in V8, synthetic story strings and mocked safety gate; not native Node nor independent semantic review"
+    },
+    "nativeExactHead": {
+      "runId": 48418169954,
+      "head": "6ae6b4fcda6fd3ca03d3aa30652e973aa3deeafe",
+      "result": "success",
+      "node22": true,
+      "deterministicRouteCorpus": true,
+      "packagedActualChromium": true,
+      "darkLightScreenshotCount": 16,
+      "screenshotArtifact": 16341322865,
+      "providerCalls": 0
+    },
+    "screenshotInspection": {
+      "head": "6f849156c666fc199e8245360ca0a8e708680605",
+      "artifact": 16341985190,
+      "representative": [
+        "320x700 light",
+        "390x844 dark"
+      ],
+      "outcome": "readable editorial hierarchy; owner physical device/visual approval pending"
+    },
+    "noProviderCalls": true,
+    "productionMerge": false,
+    "acceptedGates": 0,
+    "open": [
+      "independent 50-output semantic review",
+      "full registry and Divine Affirmation spec",
+      "physical mobile visual owner signoff",
+      "real-origin storage/export/accessibility flow",
+      "production security/consent/approval"
+    ]
   }
 }
