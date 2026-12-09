@@ -41,6 +41,8 @@ const server=http.createServer(async(req,res)=>{
   let size=0;const chunks=[];
   for await(const chunk of req){size+=chunk.length;if(size>550000)return json(res,413,{error:'Request too large.'});chunks.push(chunk)}
   let d;try{d=JSON.parse(Buffer.concat(chunks).toString('utf8'))}catch{return json(res,400,{error:'Invalid JSON.'})}
+  // Request-local consent indicator. Not authentication or a durable consent audit.
+  if(d?.providerConsent!==true)return json(res,403,{error:'Explicit AI story-sharing consent is required.'});
   const result=await handle(u.pathname,d,{signal:disconnect.signal});
   if(disconnect.signal.aborted||res.destroyed)return;
   return json(res,result.status,result.body);
