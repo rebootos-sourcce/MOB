@@ -110,6 +110,7 @@ try{
       document.querySelector('#library-records button').click();
       return !document.getElementById('practice-library').open&&document.getElementById('progress-total').textContent==='12 / 200';
     }));
+    check('resuming library returns focus to result heading',await evalPage(function(){return document.activeElement===document.querySelector('#result h2')}));
     check('theme announces pressed state',await evalPage(function(){const t=document.getElementById('theme');t.click();return t.getAttribute('aria-pressed')==='true'}));
     await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
     check('reduced motion is emulated',await evalPage(function(){return matchMedia('(prefers-reduced-motion: reduce)').matches}));
