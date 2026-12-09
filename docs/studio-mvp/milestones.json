@@ -1466,8 +1466,19 @@
         {
           "id": "T43",
           "title": "Deploy to isolated staging with approved credentials only; exercise two devices and operational logs; no prod deploy without owner approval.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "local_workers_runtime_qualification",
+              "round": 61,
+              "paths": [
+                "workers/scripts/local-qualification.mjs",
+                ".github/workflows/studio-local-worker.yml",
+                "workers/DEPLOY.md"
+              ],
+              "notes": "Local Wrangler runtime with isolated R2/DO and random synthetic per-device keys, verifies forged token, identity mismatch, checksum, immutable retry, exact download and cross-device job/media isolation. Replaces unsafe stale shared-secret instructions. Remote staging, approved credentials, binding IDs, operational logs and two real desktop devices remain unverified. CI pending."
+            }
+          ]
         }
       ]
     },
@@ -2665,7 +2676,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 60,
+  "round": 61,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {
