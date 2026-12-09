@@ -158,16 +158,22 @@ function srcRecoveryProcessAct(t){
 // A plan is a response decision, not permission to send, infer or mutate.
 function srcRecoveryPlan(o,act){
  o=o||{};
- var prev=o.dialogueBoundary?null:o.dialogue;
+ var prev=o.dialogueBoundary||act==='shift'||o.intent==='shift'?null:o.dialogue;
+ if(!prev||prev.version!=='dialogue-plan-1')prev=null;
  var t=String(o.text||'').trim().replace(/[‘’]/g,"'");
  var goal=prev&&prev.goal==='story'?'story':'unspecified';
  var eventKnown=!!(prev&&prev.eventKnown===true);
  var bodyDeclined=!!(prev&&prev.bodyDeclined===true);
  var direct=!/^[“"']/.test(t)&&!/[“"]/.test(t)&&!/\b(?:said|told|asked) me (?:that |to )/i.test(t);
- var topicRequest=direct&&/^(?:i (?:want|would like) to|can we|could we|let's) (?:talk about|discuss|explore)\b/i.test(t);
+ // A stated goal can follow the person's account of their day. Only
+ // direct clauses count; reported/quoted speech is not a new instruction.
+ var topicRequest=direct&&t.split(/[.!?;]+\s*|,\s+(?:and|but)\s+/i).some(function(clause){
+  return /^(?:i (?:want|would like) to|can we|could we|let's) (?:talk about|discuss|explore)\b/i.test(clause.trim());
+ });
  if(topicRequest)goal='story';
  if(direct&&/\b(?:not (?:physical sensations|bodily sensations|body sensations|where (?:i|it) feel(?:s)?(?: it)?)|(?:don't|do not) (?:ask (?:me )?about|focus on) (?:my body|physical sensations|bodily sensations))\b/i.test(t))bodyDeclined=true;
- if(o.eventKnown===true)eventKnown=true;
+ // The host may invalidate its prior event evidence after an edit.
+ if(typeof o.eventKnown==='boolean')eventKnown=o.eventKnown;
  if(srcRecoveryProcessAct(t)==='correct')eventKnown=false;
  var mode='listen',why='ordinary_turn',questionAllowed=true;
  if(o.safe||o.move==='safe'){mode='safety';why='safety';questionAllowed=false;}
@@ -210,8 +216,12 @@ function srcConversationRoute(surface,text,o){
     dialogue:srcRecoveryPlan(facts,act)};
   }
   var oldWhy=srcModelEligible(facts);
-  return {surface:surface,identityVersion:identity,act:srcModelAct(facts),
-   modelEligible:!oldWhy,reason:oldWhy,answer:null};}
+  var local={surface:surface,identityVersion:identity,act:srcModelAct(facts),
+   modelEligible:!oldWhy,reason:oldWhy,answer:null};
+  // Explicit local planner opt-in for the host when recovery is unavailable.
+  // It must not authorize any model call or change legacy transport fields.
+  if(facts.dialogueLocal===true)local.dialogue=srcRecoveryPlan(facts,srcRecoveryAct(facts));
+  return local;}
  if(surface!=='insight')return {surface:surface,identityVersion:identity,
   act:'',modelEligible:false,reason:'route_ineligible',answer:null};
  if(o.safe)return {surface:surface,identityVersion:identity,act:'safe',
