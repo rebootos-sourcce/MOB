@@ -226,7 +226,7 @@ assert.equal(peers.analysis.body,'');
 for(const story of ['My mother hates me','I feel left out at school','I am grieving the death of my father']){
  const output=box.ATUNED_OFFLINE.generate(story,box.ATUNED);
  const leftRelease=output.practice.sections[0].statements.join(' ');
- assert.doesNotMatch(leftRelease,/\\b(?:terrified|panicked|petrified|guilty|remorseful|ashamed)\\b/i,story);
+ assert.doesNotMatch(leftRelease,/\b(?:terrified|panicked|petrified|guilty|remorseful|ashamed)\b/i,story);
  assert.ok(output.practice.sections[0].statements[49].includes('convinced that'));
  assert.ok(output.practice.sections[2].statements[49].startsWith('I know that I am'));
  assert.equal(output.analysis.body,'');
@@ -235,19 +235,19 @@ for(const story of ['My mother hates me','I feel left out at school','I am griev
 const explicitPeak=box.ATUNED_OFFLINE.generate('I am terrified about my financial future',box.ATUNED);
 assert.match(explicitPeak.practice.sections[0].statements[31],/terrified/i);
 const shameNoGuilt=box.ATUNED_OFFLINE.generate('I feel ashamed of asking for help',box.ATUNED);
-assert.doesNotMatch(shameNoGuilt.practice.sections[0].statements.join(' '),/\\b(?:guilty|remorseful)\\b/i);
+assert.doesNotMatch(shameNoGuilt.practice.sections[0].statements.join(' '),/\b(?:guilty|remorseful)\b/i);
 // Round 45 charge-evidence regression: negation must not certify severity.
 const contrastCases=[
   {story:'I am worried about running out of money, but I am not terrified.',
-    pattern:'scarcity',missing:/\\bterrified\\b/i,at:31},
+    pattern:'scarcity',missing:/\bterrified\b/i,at:31},
   {story:'My family hates me, but I do not feel ashamed or guilty.',
-    pattern:'rejection',missing:/\\bashamed\\b/i,at:41},
+    pattern:'rejection',missing:/\bashamed\b/i,at:41},
   {story:'I feel ashamed of asking for help, but I am not guilty.',
-    pattern:'shame',missing:/\\bguilty\\b/i,at:42},
+    pattern:'shame',missing:/\bguilty\b/i,at:42},
   {story:'I am not angry, but I am overwhelmed with responsibility.',
-    pattern:'overwhelm',missing:/\\bangry\\b/i,at:25},
+    pattern:'overwhelm',missing:/\bangry\b/i,at:25},
   {story:'I am worried about losing my income, but I have not lost it.',
-    pattern:'fear',missing:/\\bgrieving\\b/i,at:47}
+    pattern:'fear',missing:/\bgrieving\b/i,at:47}
 ];
 for(const {story,pattern,missing,at} of contrastCases){
  const output=box.ATUNED_OFFLINE.generate(story,box.ATUNED);
@@ -258,9 +258,9 @@ for(const {story,pattern,missing,at} of contrastCases){
  assert.equal(box.ATUNED.audit(output.practice).findings.length,0);
 }
 const familyDenied=box.ATUNED_OFFLINE.generate('My family hates me, but I do not feel ashamed or guilty.',box.ATUNED);
-assert.doesNotMatch(familyDenied.practice.sections[0].statements[42],/\\bguilty\\b/i);
+assert.doesNotMatch(familyDenied.practice.sections[0].statements[42],/\bguilty\b/i);
 const laterAffirmed=box.ATUNED_OFFLINE.generate('I am not terrified, but I am terrified when I see the bills.',box.ATUNED);
-assert.match(laterAffirmed.practice.sections[0].statements[31],/\\bterrified\\b/i);
+assert.match(laterAffirmed.practice.sections[0].statements[31],/\bterrified\b/i);
 const trimmed=box.ATUNED_OFFLINE.generate('I am worried about running out of money, but I am not terrified.',box.ATUNED);
 assert.doesNotMatch(trimmed.practice.sections[0].statements.join(' '),/not terrified/i);
 console.log(JSON.stringify({fixtures:50,providerCalls:0,structuralOnly:true}));
