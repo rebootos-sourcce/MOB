@@ -1,6 +1,6 @@
 {
   "asOf": "2026-12-09",
-  "revision": "fc261f6b63cd0b0e4aa1e2e4a7d457b6b50257e7",
+  "revision": "0162e0a9045cbba1434b1c7b47229a11acaaa089",
   "baselineBrowserChecks": {
     "passed": 22,
     "scope": "Demo 01 only"
@@ -212,7 +212,7 @@
     "provider": "mocked",
     "semanticEvaluation": "not run",
     "ui": "DOM/scroll/storage doubles; a real browser was not used. User-entered progress and scroll tracking kept separate.",
-    "execution": "200/200 deterministic JavaScript assertions executed against current GitHub files in isolated compatibility execution with deferred mocked provider/DOM/storage. Not native Node CLI or current app Chromium browser. No live-provider call."
+    "execution": "200/200 deterministic isolated JS compatibility checks rerun on latest fetched browser UI (including optional Marin control cleanup) and cancellation-aware service. Not native Node CLI or actual current-app Chromium."
   },
   "currentBrowser": "unverified",
   "liveProvider": "unverified",
@@ -584,5 +584,32 @@
     "browserGateCommit": "25c2fb43dda60a0f5311ffaf93338e1035421992",
     "browserGateState": "implemented, syntax parsed; current app Chromium NOT RUN",
     "latestLedgerCommit": "0ec2279e65f1daa10b77735fe84661ae1c96d5af"
+  },
+  "serverCancellationRound": {
+    "date": "2026-12-09",
+    "status": "implemented on draft branch, isolated mocked tests pass; actual network/provider/Node CLI acceptance unrun",
+    "serviceCommit": "761cd13400bb2f048ab27b836f03910f51f1261f",
+    "serviceTestCommit": "88b82730a3ddb43d64ffa2fe1b6aa6884b4a83ed",
+    "localHttpCommit": "bf7c655d3b2e6b85bb125c55ae854b7e0cce5013",
+    "localHttpTestCommit": "05ba013bc066705336c71ef1605499bb68eac7b6",
+    "testHarnessCompatibilityCommit": "0162e0a9045cbba1434b1c7b47229a11acaaa089",
+    "securityNoteCommit": "9c20b95b9c433bd032f135f66985efdf2aacb1b1",
+    "tests": {
+      "serviceCancellation": {
+        "passed": 12,
+        "failed": 0
+      },
+      "simulatedHttpDisconnect": {
+        "passed": 9,
+        "failed": 0
+      },
+      "fullLegacyRegression": {
+        "passed": 200,
+        "failed": 0
+      }
+    },
+    "execution": "JavaScript compatibility runtime from fetched files. Mock provider and mocked HTTP request/response; zero network/provider traffic. Native Node and actual Chromium not run.",
+    "behavior": "Client disconnect aborts combined provider fetch signal; canceled analysis receipts discarded, generated output/repair suppressed; concurrency held until provider settles.",
+    "caveat": "Abort after an actual external API request starts does not guarantee provider billing stops. Security/quotas/real HTTP acceptance open."
   }
 }
