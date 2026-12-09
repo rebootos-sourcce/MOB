@@ -538,5 +538,48 @@
     "behavior": "Cancels pending browser-side Discover/Generate fetch when story/edit is changed or workflow resets; old promise resolution/finally cannot overwrite or unlock newer request. Client abort does not guarantee server/provider job cancellation.",
     "realBrowser": "NOT RUN",
     "realProvider": "NOT RUN"
+  },
+  "marinOptionalUiRound": {
+    "date": "2026-12-09",
+    "scope": "M09 optional consent-based Marin script preview; no audio/provider",
+    "status": "feature implementation committed; visual, browser, audio and human acceptance OPEN",
+    "codeCommits": [
+      "49c30cda19d90109832c678808f9433424f9d26a",
+      "d24a9d5dc023ee26745c352e4d7fc9b9f785a79c"
+    ],
+    "testCommits": [
+      "d5e9ad87bcf0d08cdaae7e103a64d4ec8768890a",
+      "4a30173476c2996ad50509af5891c7fcd23f082c"
+    ],
+    "documentationCommit": "036f6cf7ca47effa5f58c5871e71467122f20828",
+    "buildPlanCommit": "b37a2818bafc2d15e43f8a4a9a2e3ae63ee3bc9f",
+    "checks": {
+      "passed": 22,
+      "failed": 0,
+      "mode": "isolated JS runtime executing focused test source against fetched current HTML; DOM and clipboard mocked",
+      "fullPreviousSuiteRerun": false
+    },
+    "verification": [
+      "inline scripts parse",
+      "explicit consent unlocks preview",
+      "one channel, maximum ten lines",
+      "release stem/reframe and phase addresses",
+      "script copy only on click",
+      "change/revoke/reset clear state",
+      "no remote audio/provider calls"
+    ],
+    "voiceGeneration": false,
+    "audioPlayback": false,
+    "liveProviderCalls": 0,
+    "privateInputs": 0,
+    "unverified": [
+      "native Node full-suite execution",
+      "current-app Chromium desktop/mobile",
+      "actual keyboard/a11y tree",
+      "real audio quality and human listening",
+      "approved authenticated voice proxy, consent/cost, retention, budget"
+    ],
+    "optionalForTextMvp": true,
+    "next": "Current-source Chromium desktop/mobile acceptance using browser-gates.mjs --offline; independent story/reframe semantic evaluation and production safety acceptance; Marin provider needs separate live and financial authorization."
   }
 }
