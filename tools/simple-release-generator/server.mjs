@@ -18,7 +18,8 @@ async function requestModel(instructions,input,schema,name,{signal}={}){
  if(parts.some(x=>x.type==='refusal'))throw Error('Provider refused');
  return C.parse(parts.filter(x=>x.type==='output_text').map(x=>x.text).join(''));
 }
-const handle=createReleaseService(C,requestModel);
+// In-memory loopback safeguard; process restart resets this budget. Not user auth.
+const handle=createReleaseService(C,requestModel,{maxCallsPerWindow:30,callWindowMs:60*60*1000});
 const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'};
 function json(res,status,body){res.writeHead(status,{...headers,'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(body))}
 const html=await readFile(new URL('./index.html',import.meta.url));
