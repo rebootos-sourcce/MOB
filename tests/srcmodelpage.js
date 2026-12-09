@@ -1301,6 +1301,52 @@ const said = p => p.evaluate(() => window.__st.slice());
     await p.cx.close();
   }
 
+
+  console.log('\n=== R046 prefaced and punctuation-free body inquiry boundary ===');
+  {
+    const st={on:false},p=await open(browser,st);
+    const checks=await p.evaluate(()=>{
+      const mk=(text,extra={})=>{const f={text,move:'listen',...extra};return srcRecoveryPlan(f,srcRecoveryAct(f));};
+      const initial=mk('I want to discuss the disagreement.');
+      const refused=mk('Please stop asking about my body.',{dialogue:initial});
+      const event=mk('My colleague called.',{dialogue:refused,eventKnown:true});
+      const quiet=mk('I need quiet.',{dialogue:event,quiet:true});
+      const reset=mk('New topic.',{dialogue:event,dialogueBoundary:true});
+      const guided=mk('Continue.',{guided:true,move:'ask'});
+      const states={refused,event,quiet,reset,guided};
+      const groups=[
+        [['refused','Okay, how does your body feel?',false],
+         ['refused','We can talk about that, can you tell me where you feel it?',false],
+         ['refused','I hear you: how is your body feeling?',false]],
+        [['refused','Tell me about your physical sensations.',false],
+         ['refused','Can you describe your body sensations',false],
+         ['refused','Please describe the sensations in your stomach.',false]],
+        [['refused','What sensations do you notice in your body?',false],
+         ['refused','Are you noticing tightness in your chest?',false],
+         ['refused','How is your breathing?',false]],
+        [['refused','Okay, how does your body feel',false],
+         ['refused','I understand, please describe your physical sensations',false],
+         ['refused','Now can you tell me where you feel it',false]],
+        [['event','What happened next?',true],
+         ['refused','What did your manager say?',true],
+         ['refused','Tell me what happened at the meeting.',true]],
+        [['refused',"I won't ask about your body. What happened next?",true],
+         ['refused',"I won't ask about your body, but what happened?",true],
+         ['refused',"I heard you say you don't want to discuss your body.",true],
+         ['refused','When you mentioned your body earlier, did your manager react?',true]],
+        [['quiet','How does your body feel?',false],
+         ['guided','How does your body feel?',true],
+         ['reset','How does your body feel?',true]]
+      ];
+      return groups.map(g=>g.map(([k,line,want])=>({k,line,want,actual:srcJournalReplyAllowed(line,states[k])})));
+    });
+    checks.slice(0,7).forEach((group,i)=>ok(group.every(x=>x.actual===x.want),
+      'R046 boundary group '+(i+1)+': '+JSON.stringify(group.filter(x=>x.actual!==x.want))));
+    ok(p.errs.length===0&&posts(st).length===0,
+      'R046 boundary is local, has no browser errors and sends no provider turns');
+    await p.cx.close();
+  }
+
   await browser.close();
   console.log('\n' + (n - fails.length) + ' passed, ' + fails.length + ' failed');
   process.exit(fails.length ? 1 : 0);

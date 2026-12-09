@@ -4335,14 +4335,17 @@ function srcJournalReplyAllowed(line,plan){
  // A speech reply may omit the question mark. Recognize direct inquiry
  // clauses only; do not treat an ordinary statement about the body as one.
  var marked=/\?/.test(line);
- var directBody=/(?:^|[.!?]\s+)(?:where (?:do|can) you feel|where are you feeling|where (?:in|on) (?:your|the) body|where (?:is|does) (?:it|that) (?:sit|feel|show up)|what (?:part|area) of your body)\b/i.test(line.trim());
- var spokenBody=/(?:^|[.!?]\s+)(?:how (?:does your body feel|is your body feeling)|what (?:do|can) you (?:feel|notice|sense) (?:in|on) your body|where (?:do|can) you (?:notice|sense) (?:it|that|this) (?:in|on) your body|(?:can|could|would) you tell me where you (?:feel|notice|sense) (?:it|that|this)|what do you notice first)\b/i.test(line.trim());
+ var directBody=/(?:^|[.!?,;:]\s+)(?:(?:well|okay|now|then|and|but|so|please)\s+){0,2}(?:where (?:do|can) you feel|where are you feeling|where (?:in|on) (?:your|the) body|where (?:is|does) (?:it|that) (?:sit|feel|show up)|what (?:part|area) of your body)\b/i.test(line.trim());
+ var spokenBody=/(?:^|[.!?,;:]\s+)(?:(?:well|okay|now|then|and|but|so|please)\s+){0,2}(?:how (?:does your body feel|is your body feeling)|what (?:do|can) you (?:feel|notice|sense) (?:in|on) your body|where (?:do|can) you (?:notice|sense) (?:it|that|this) (?:in|on) your body|(?:can|could|would) you tell me where you (?:feel|notice|sense) (?:it|that|this)|what do you notice first)\b/i.test(line.trim());
+ // Indirect spoken inquiries may have a preface or no question mark.
+ // Examine the inquiry clause, not a preceding statement acknowledging refusal.
+ var bodyInquiry=/(?:^|[.!?,;:]\s+)(?:(?:well|okay|now|then|and|but|so|please)\s+){0,2}(?:where|what|how|which|are|is|do|does|did|can|could|would|should|will|tell\s+me|describe)\b[^.!?\n]{0,160}\b(?:body|bodily|physical(?:ly)?|chest|stomach|shoulders?|neck|throat|breath(?:ing)?|sensations?)\b/i.test(line.trim());
  var directNext=/(?:^|[.!?]\s+)(?:what happened next|and then what happened|what happened after that)\s*(?:[.!?]|$)/i.test(line.trim());
  var directOpen=/(?:^|[.!?]\s+)what happened\s*(?:[.!?]|$)/i.test(line.trim());
- if(!marked&&!directBody&&!spokenBody&&!directNext&&!directOpen)return true;
+ if(!marked&&!directBody&&!spokenBody&&!bodyInquiry&&!directNext&&!directOpen)return true;
  if(!plan.questionAllowed)return false;
  if((plan.goal==='story'||plan.bodyDeclined)&&!plan.bodyQuestionAllowed&&
-   (directBody||spokenBody||qcFamilyOf(line)==='body'||/\b(?:where (?:do|can) you feel|where are you feeling|where (?:in|on) (?:your|the) body|where (?:is|does) (?:it|that) (?:sit|feel|show up)|what (?:part|area) of your body)\b[^?]*\?/i.test(line)))return false;
+   (directBody||spokenBody||bodyInquiry||qcFamilyOf(line)==='body'||/\b(?:where (?:do|can) you feel|where are you feeling|where (?:in|on) (?:your|the) body|where (?:is|does) (?:it|that) (?:sit|feel|show up)|what (?:part|area) of your body)\b[^?]*\?/i.test(line)))return false;
  if(plan.goal==='story'&&!plan.eventKnown&&(directNext||/\b(?:what happened next|and then what happened|what happened after that)\s*\?/i.test(line)))return false;
  return true;
 }
