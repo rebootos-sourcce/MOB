@@ -1,6 +1,6 @@
 # Atune Studio — DevOps board
 
-Round 048 · 2026-12-09
+Round 049 · 2026-12-09
 
 | ID | Milestone | Accepted | Active | Blocked | Weight |
 |---|---|---:|---:|---:|---:|
@@ -21,4 +21,4 @@ Round 048 · 2026-12-09
 | M14 | Additional channels and capability verification | 0/4 | 0 | 0 | 3% |
 | M15 | Engagement qualification and privacy | 0/4 | 0 | 0 | 5% |
 
-55 active, 25 queued, 1 blocked, 0 independently accepted. R045 isolated/Windows and R046 isolated passed. R047/R048 CI pending, candidate dependency compatibility pending. Microphone-only capture and draft setup/privacy/recovery guidance explicit. No release/live operations.
+55 active, 25 queued, 1 blocked, 0 independently accepted. Qualified dependency matrix PASS Linux/Windows; exact artifact handoff pending. R047 Worker fixture correction R049, rerun pending. No live operations, merge or release.

@@ -15,7 +15,6 @@ const SECRET_B = 'test-device-b-secret-32-characters-unique';
 
 class FakeStorage {
   constructor() { this.map = new Map(); }
-  async head(key){const o=this.objects.get(key);return o?{size:o.buf.byteLength,etag:o.etag,httpMetadata:{contentType:o.contentType},customMetadata:o.customMetadata}:null;}
   async get(key) { return this.map.get(key); }
   async put(key, value) { this.map.set(key, value); }
   async transaction(fn) { return fn(this); }
@@ -25,6 +24,7 @@ class FakeStorage {
 // handleUpload/handleDownload for real, not a stub of their behavior.
 class FakeBucket {
   constructor() { this.objects = new Map(); }
+  async head(key){const o=this.objects.get(key);return o?{size:o.buf.byteLength,etag:o.etag,httpMetadata:{contentType:o.contentType},customMetadata:o.customMetadata}:null;}
   async put(key, body, opts = {}) {
     const buf = await new Response(body).arrayBuffer();
     if(opts.onlyIf?.etagDoesNotMatch==='*'&&this.objects.has(key))return null;

@@ -204,6 +204,12 @@
                 ".github/workflows/studio-dependency-candidate.yml"
               ],
               "notes": "Qualify exact candidate artifact lock on Linux and Windows with lifecycle installs, lint/check/tests, real ASR comparison, Windows synthetic smoke and unpublished packaging. Results pending. No automatic promotion."
+            },
+            {
+              "kind": "qualified_candidate_matrix",
+              "round": 49,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48399998789",
+              "result": "PASS audit + Linux/Windows native install, checks, tests, real ASR comparison, Windows smoke and package. Artifact 16333198990; lock SHA256 f5037bac6b861744ae3c35f48abd28c980f0cd21e45ab669adc12eecbb6e869b. Exact read-only lock handoff pending; no production changes."
             }
           ]
         },
@@ -1272,6 +1278,12 @@
                 "recorder/test/cloud-asset.test.js"
               ],
               "notes": "32 MiB single-request limit; signed size/hash, exact bounded request, SHA256 verified, conditional immutable R2 object with exact retry; local matching package/owner/ready recording only; unrendered EDL and clip packages denied. Requires compatible worker/client upgrade, old objects without digest conflict, fixture tests pending; live staging/multipart not claimed."
+            },
+            {
+              "kind": "fixture_correction",
+              "round": 49,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48400972787",
+              "notes": "R047 recorder passed; worker 27/28 failed idempotent receipt because head was on storage fake instead of R2 fake. Moved fake head to bucket; same assertion preserved. CI rerun pending."
             }
           ]
         },
@@ -1294,6 +1306,12 @@
                 "recorder/test/cloud-asset.test.js"
               ],
               "notes": "32 MiB single-request limit; signed size/hash, exact bounded request, SHA256 verified, conditional immutable R2 object with exact retry; local matching package/owner/ready recording only; unrendered EDL and clip packages denied. Requires compatible worker/client upgrade, old objects without digest conflict, fixture tests pending; live staging/multipart not claimed."
+            },
+            {
+              "kind": "fixture_correction",
+              "round": 49,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48400972787",
+              "notes": "R047 recorder passed; worker 27/28 failed idempotent receipt because head was on storage fake instead of R2 fake. Moved fake head to bucket; same assertion preserved. CI rerun pending."
             }
           ]
         },
@@ -1316,6 +1334,12 @@
                 "recorder/test/cloud-asset.test.js"
               ],
               "notes": "32 MiB single-request limit; signed size/hash, exact bounded request, SHA256 verified, conditional immutable R2 object with exact retry; local matching package/owner/ready recording only; unrendered EDL and clip packages denied. Requires compatible worker/client upgrade, old objects without digest conflict, fixture tests pending; live staging/multipart not claimed."
+            },
+            {
+              "kind": "fixture_correction",
+              "round": 49,
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48400972787",
+              "notes": "R047 recorder passed; worker 27/28 failed idempotent receipt because head was on storage fake instead of R2 fake. Moved fake head to bucket; same assertion preserved. CI rerun pending."
             }
           ]
         },
@@ -2153,7 +2177,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 48,
+  "round": 49,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {
