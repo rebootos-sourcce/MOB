@@ -22,7 +22,7 @@ check('Android detected',detect('Mozilla/5.0 (Linux; Android 16; Pixel)','Linux 
 check('desktop not mislabeled mobile',detect('Mozilla/5.0 (Windows NT 10.0)','Win32')==='other');
 const core=html.slice(html.indexOf('let flowController=null;'),html.indexOf('function review(a){'));
 const form=html.slice(html.indexOf("$('form').addEventListener"),html.indexOf("$('confirm').addEventListener"));
-check('real current async source recovered',core.includes('function reset()')&&form.includes("post('/api/generate'"));
+check('real current async source recovered',core.includes('function reset()')&&form.includes("post('/api/generate-draft'"));
 const nodes=new Map(),events=[],pending=[];let focused='';
 function $(id){if(!nodes.has(id))nodes.set(id,{id,hidden:id==='handoff'||id==='review'||id==='result',value:'',checked:false,disabled:false,open:false,textContent:'',handlers:{},addEventListener(t,fn){this.handlers[t]=fn},close(){this.open=false},focus(){focused=id}});return nodes.get(id)}
 class Controller{constructor(){this.signal={aborted:false}}abort(){this.signal.aborted=true}}
@@ -45,27 +45,25 @@ await submit();
 check('connected generation requires consent',pending.length===0&&focused==='provider-consent');
 $('provider-consent').checked=true;
 const first=submit();
-check('first provider call interprets story',pending.length===1&&pending[0].url==='/api/analyze');
-pending[0].resolve({status:'review',title:'Synthetic impression'});
-for(let i=0;i<4&&pending.length<2;i++)await Promise.resolve();
-check('second provider call generates automatically',pending.length===2&&pending[1].url==='/api/generate'&&pending[1].data.confirmed===true);
+check('one request generates an unconfirmed draft',pending.length===1&&pending[0].url==='/api/generate-draft');
 check('no intermediate popup appears',!events.some(e=>e.type==='review')&&$('handoff').hidden&&$('review').hidden);
-pending[1].resolve({sections:[{label:'synthetic'}]});await first;
+pending[0].resolve({status:'review',analysis:{status:'review',title:'Synthetic impression'},
+ practice:{sections:[{label:'synthetic'}]},reviewStatus:'unconfirmed-draft'});await first;
 check('single Generate action renders output',events.filter(e=>e.type==='render').length===1);
 $('story').value='Synthetic urgent situation needing support.';$('provider-consent').checked=true;
 const support=submit();
-pending[2].resolve({status:'support',coreStory:'Seek appropriate human support.'});await support;
-check('support route never triggers practice generation',pending.length===3);
+pending[1].resolve({status:'support',analysis:{status:'support',coreStory:'Seek appropriate human support.'}});await support;
+check('support route never triggers a second request',pending.length===2);
 check('support guidance appears inline',events.at(-1).type==='status'&&events.at(-1).m.includes('Seek appropriate human support.'));
 $('story').value='Synthetic subsequent narrative.';$('provider-consent').checked=true;
-const failure=submit();pending[3].reject(new Error('Synthetic service unavailable'));await failure;
+const failure=submit();pending[2].reject(new Error('Synthetic service unavailable'));await failure;
 check('provider errors stay inline without import UI',events.some(x=>x.m?.includes('Synthetic service unavailable'))&&$('handoff').hidden);
 $('story').value='Synthetic story for cancellation.';$('provider-consent').checked=true;
 const obsolete=submit();
-check('new request can begin',pending.length===5);
+check('new request can begin',pending.length===4);
 $('story').handlers.input({});
-check('editing while generating aborts request',pending[4].signal.aborted);
-pending[4].resolve({status:'review',title:'stale'});await obsolete;
-check('stale result does not trigger another provider call',pending.length===5);
+check('editing while generating aborts request',pending[3].signal.aborted);
+pending[3].resolve({status:'review',analysis:{title:'stale'}});await obsolete;
+check('stale result does not trigger another provider call',pending.length===4);
 check('story edit revokes consent',!$('provider-consent').checked);
 console.log(JSON.stringify({passed:passed.length,tests:passed,providerCalls:0,mode:'synthetic inline-source'},null,2));
