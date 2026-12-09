@@ -25,8 +25,8 @@ const build=new (Object.getPrototypeOf(async function(){}).constructor)(
 await build(fakeHTTP,async()=>'<main>fixture</main>',createReleaseService,isLiveProviderEnabled,isSameOriginJsonRequest,{env:{PORT:'8788',OPENAI_API_KEY:'synthetic-test-placeholder',ATUNED_ENABLE_LIVE_PROVIDER:'true'}},globalThis,network,AbortController,AbortSignal,URL,Buffer);
 check('localhost handler constructed without binding a port',typeof handler==='function');
 const story='I hesitate to contribute ideas because I worry that coworkers might dismiss me.';
-function fixture(){
- const data=JSON.stringify({story});
+function fixture(consent=true){
+ const data=JSON.stringify(consent==='omit'?{story}:{story,providerConsent:consent});
  const req=new Emitter();req.method='POST';req.url='/api/analyze';req.headers={
   host:'127.0.0.1:8788',origin:'http://127.0.0.1:8788','content-type':'application/json', 'content-length':String(Buffer.byteLength(data))};
  req[Symbol.asyncIterator]=async function*(){yield Buffer.from(data)};
@@ -34,6 +34,10 @@ function fixture(){
  res.writeHead=function(status,headers){this.status=status;this.headers=headers};
  res.end=function(body){this.writableFinished=true;this.responses.push(body);this.emit('close')};
  return {req,res};
+}
+for(const consent of ['omit',false,'true']){
+ const missing=fixture(consent);await handler(missing.req,missing.res);
+ check('explicit boolean AI consent required: '+consent,missing.res.status===403&&outgoing.length===0&&missing.res.responses[0].includes('Explicit AI story-sharing consent'));
 }
 const first=fixture();const active=handler(first.req,first.res);
 for(let i=0;i<30&&outgoing.length===0;i++)await Promise.resolve();
