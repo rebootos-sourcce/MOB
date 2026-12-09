@@ -264,7 +264,7 @@ function makeMarinPreview(){
  const channel=Number($('marin-channel').value),from=Number($('marin-from').value);
  if(!Number.isInteger(channel)||channel<0||channel>3||$('marin-from').value.trim()===''||!Number.isInteger(from)||from<1||from>50)throw Error('Choose a channel and a start from 1 to 50.');
  const a=C.portableArtifact(artifact),to=Math.min(from+9,50);
- const lines=a.sections[channel].statements.slice(from-1,to).map((line,i)=>({statement:from+i,text:channel<2?C.STEM+' '+line:line}));
+ const lines=a.sections[channel].statements.slice(from-1,to).map((line,i)=>({statement:from+i,phase:channel<2?C.phaseAt(from+i).release:C.phaseAt(from+i).reframe,text:channel<2?C.STEM+' '+line:line}));
  return {schema:'atuned.narration-plan',version:1,voice:'Marin',status:'mock-only',autoplay:false,requiresAuthenticatedProvider:true,channel,from,to,lines};
 }
 $('marin-consent').addEventListener('change',()=>{clearMarinPreview();$('marin-prepare').disabled=!$('marin-consent').checked;$('marin-status').textContent=$('marin-consent').checked?'Local script only · no audio or network use.':''});
