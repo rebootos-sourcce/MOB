@@ -3,7 +3,7 @@
 const PLATFORMS=Object.freeze(["youtube","instagram","facebook","linkedin","tiktok","x"]);
 const OPERATIONS=Object.freeze(["publish","listPosts","listComments","listReplies","reply","moderate","insights"]);
 function requiredString(value,name,max=512){
-  if(typeof value!=="string"||value.length===0||value.trim()!==value||value.length>max||/[\u0000-\u001f\u007f]/.test(value)) throw new TypeError(`invalid ${name}`);
+  if(typeof value!=="string"||value.length===0||value.trim()!==value||value.length>max||Array.from(value).some(char => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127)) throw new TypeError(`invalid ${name}`);
   return value;
 }
 

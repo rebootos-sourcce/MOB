@@ -496,6 +496,18 @@
                 "recorder/src/shared/social-contract.js",
                 "recorder/test/social-contract.test.js"
               ]
+            },
+            {
+              "kind": "github_ci",
+              "round": 4,
+              "commit": "cd9beb35cb128614909363590a889bf602d8ca48",
+              "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48384918041",
+              "socialContract": "PASS",
+              "workerUnit": "PASS",
+              "recorderSyntax": "PASS",
+              "recorderLint": "FAIL no-control-regex",
+              "recorderUnit": "SKIPPED",
+              "resolution": "Replace explicit control character regex with equivalent charCode validation; rerun pending."
             }
           ]
         },
@@ -737,6 +749,6 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 3,
+  "round": 4,
   "updated": "2026-12-09"
 }

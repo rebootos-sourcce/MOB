@@ -1,6 +1,6 @@
 # Atune Studio — DevOps board
 
-Round 003 · 2026-12-09 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
+Round 004 · 2026-12-09 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
 
 | ID | Milestone | Owner | Accepted | Weight | Status |
 |---|---|---|---:|---:|---|
@@ -21,4 +21,4 @@ Round 003 · 2026-12-09 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
 | M14 | Additional channels and capability verification | aaa-social-connectors | 0/4 | 3% | NOT_STARTED |
 | M15 | Engagement qualification and privacy | aaa-qa | 0/4 | 5% | NOT_STARTED |
 
-Accepted 0/81; T01 review, T53 implementation, T09 partial hardening pending QA. In-session checks 26/26 across rounds 2–3; CI evidence must be recorded separately. No live social access or release. Next: M00 scope/hardware/account matrix, independent review and M01 security, then M10 storage/adapters.
+Accepted 0/81. T01 review, T53 implementation, T09 partial hardening pending QA. Local pure fixtures 26/26; round 2 CI social contract and worker unit passed, recorder syntax passed, recorder lint failed, recorder unit skipped. Lint cause corrected round 4; rerun not yet verified. [Run evidence](https://github.com/rebootos-sourcce/MOB/actions/runs/48384918041). No live channels or release. Next: verify CI at latest commit, M00 scope and QA, M01 security, M10 durable storage.
