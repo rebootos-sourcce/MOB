@@ -22,11 +22,11 @@ Scope: standalone tool in this directory. Branch: release/simple-generator-demo-
 | M05 | Emotional escalation | Partial: six explicit phase addresses including root synthesis and repair, contextual generation rules, and human-review rubric implemented; evaluate actual outputs. |
 | M06 | Release engine | Partial: validate 100 release statements, review near-duplicates, manual targeted pair repair implemented; AI-assisted selective repair implemented with receipt gate and explicit manual acceptance; semantic and browser validation remain. |
 | M07 | Reframes | Partial: 100 corresponding reframes, immutable pair repair implemented and wired into UI; verify semantic correspondence and agency. |
-| M08 | Integrity and QA | Partial: 120 mocked regression checks pass in isolated JS compatibility execution; human-review rubric and blind review procedure documented, distinguish structural from semantic checks, retain appropriate support handling. |
+| M08 | Integrity and QA | Partial: 129 mocked regression checks pass in isolated JS compatibility execution; human-review rubric and blind review procedure documented, distinguish structural from semantic checks, retain appropriate support handling. |
 | M09 | Narration | Open: optional Marin only through authenticated server, no robotic fallback; mock first; live generation requires separate authorized key and test. |
 | M10 | Portability | Partial: preserve HTML/JSON/copy/print, 200 ordered statements and tula.release-pattern schema; re-test latest version. |
 | M11 | Demo integration | Open: run current browser regressions, review screenshots, document reproducible demo startup and handoff. |
-| M12 | Pattern library | Partial: explicit local save/update/copy, progress, resume, validated current-schema JSON import and deletion implemented. No automatic persistence; storage is unencrypted. Browser verification, legacy migration, cross-tab conflict handling and production access controls remain. |
+| M12 | Pattern library | Partial: explicit local save/update/copy, progress, resume, validated current-schema JSON import and deletion implemented. No automatic persistence; storage is unencrypted. Browser validation, fuller legacy-format migration, true atomic multi-tab locking and production access controls remain; revision-based stale-tab prevention implemented. |
 | M13 | Interoperability | Open: versioned data contract and mock ATÜNED adapter; do not modify production integration without explicit approval. |
 | M14 | Production security | Open: authentication design, consent and data boundaries, quota controls and threat model; localhost is not a public deployment. |
 | M15 | MVP acceptance | Open: current browser and mocked regressions green, real semantic evaluation with approval, human pilot and deployment review. No claim of production-ready or clinical efficacy without evidence. |
@@ -39,7 +39,7 @@ At each run: inspect current branch and this ledger, pick the highest priority f
 - Commits: {"service.mjs":"ed3ba48c3883719c20b658076e5862258cd84683","server.mjs":"a49e69e0c6cd7cf65743245e7d9689170c46bf06","index.html":"cfa5e11f5817c0e42eaa36f4e40469fb1493c60f","test.mjs":"b7a20369cbea155bcb94e9a4fc9b279c0167c695"}
 
 ## Next
-1. Verify selective repair in a real browser (the 120 mock checks are not browser evidence), including stale response, cancellation and manual acceptance. Imported practices require fresh connected discovery for AI repair.
+1. Verify selective repair in a real browser (the 129 mock checks are not browser evidence), including stale response, cancellation and manual acceptance. Imported practices require fresh connected discovery for AI repair.
 2. Test browser UX at desktop and mobile sizes, keyboard and touch behavior, review art direction, reduce friction; verify library save, resume, deletion and import using a real browser.
 3. Add optional secure narration and mock interoperability, document production threat model and acceptance.
 
@@ -74,3 +74,10 @@ At each run: inspect current branch and this ledger, pick the highest priority f
 - UI commits: `808f5422f3a00358732add715b00621bfbbdd603`, `eca468075e7579f27b085496a1e024634ee18344`; test commit: `3b0af44aa629703cb5fdc8c9db704b3770443496` (all refetched and verified).
 - **120/120 mocked JavaScript regression checks passed** in isolated compatibility execution; Node CLI, Chromium, touch/keyboard, visual mobile acceptance and semantic output review remain **unverified**. Test-results commit: `b1ba68de7de87abd0ae57a2980dc1103b6559fa3`.
 - Next feasible gates: actual Node+Chromium run on a checkout or CI configured not to deploy, art/UX screenshot comparison at 320/390/768/1440 widths, library/export smoke, 50-case semantic and emotional escalation review, compatibility/production security. No client data, keys, live calls or main merge.
+
+## Round 09 — local library concurrency guard (2026-12-09)
+- Stored practice records now carry `revision`; existing version-1 library records without revision read as revision 1, and are only migrated on explicit save. Version increments on each explicit update; if a tab tries updating/deleting an older revision, it fails without writing.
+- Browser UI carries `savedRevision` across save/open, receives read-only `storage` conflict notices, and keeps Save as new copy available. No background writes, global mutations, new permissions, keys or client data. The browser's embedded contract was synced to the server/shared `contract.js`.
+- Commits: contract `5065cf19cdd1371229b5c234d9f2556c122f1e03`; UI `e43287a27a51b229cfe150caf8bb12d58a4769b6`; embedded contract `04f75d152942a580e611d7f7be52c0b0c6bd7d9b`; tests `4aac31e53d3f483b4ea4cb5ae213cc2d8164c64b`.
+- **129/129 mocked JS checks passed** in isolated execution from fetched sources (9 new), including old revisions, stale update/delete and read-only conflict signal. Native Node CLI, real multi-tab browser and actual transactional race handling remain **unverified**. TEST_RESULTS commit: `5ea7da64a9e9934b017829bc98858cfcad03dcfe`.
+- Next: run current branch native Node/Chromium QA, desktop/mobile visual signoff, 50-case semantic review and JSON/HTML portability. The library remains unencrypted; owner consent/access-control review required before production use.
