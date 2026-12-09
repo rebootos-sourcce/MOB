@@ -40,14 +40,22 @@ const QUERIES = {
   // words
   'words:list': ([transcript_id]) =>
     db.all('SELECT * FROM words WHERE transcript_id = ? ORDER BY start_ms', [transcript_id]),
-  'words:fillers': ([transcript_id]) =>
-    db.all('SELECT * FROM words WHERE transcript_id = ? AND is_filler = 1 ORDER BY start_ms', [transcript_id]),
+  'words:fillers': ([transcript_id]) => {
+    const rows=db.all('SELECT * FROM words WHERE transcript_id=? ORDER BY start_ms',[transcript_id]);
+    const {safeFillerWords}=require('../intelligence/filler');
+    const valid=new Set(safeFillerWords(rows.map(r=>({id:r.id,word:r.word,start:r.start_ms/1000,end:r.end_ms/1000}))).map(w=>w.id));
+    return rows.filter(r=>valid.has(r.id));
+  },
 
   // segments
   'segments:list': ([transcript_id]) =>
     db.all('SELECT * FROM segments WHERE transcript_id = ? ORDER BY seq', [transcript_id]),
-  'segments:silences': ([transcript_id]) =>
-    db.all("SELECT * FROM segments WHERE transcript_id = ? AND type = 'silence' ORDER BY seq", [transcript_id]),
+  'segments:silences': ([transcript_id]) => {
+    const rec=db.get('SELECT r.duration_ms FROM recordings r JOIN transcripts t ON t.recording_id=r.id WHERE t.id=?',[transcript_id]);
+    if(!rec)return [];
+    const words=db.all('SELECT word,start_ms,end_ms FROM words WHERE transcript_id=? ORDER BY start_ms',[transcript_id]).map(r=>({word:r.word,start:r.start_ms/1000,end:r.end_ms/1000}));
+    return require('../intelligence/silence').detectSilences(words,rec.duration_ms,require('../settings').get().edit.silenceThresholdMs);
+  },
 
   // metadata_tags
   // #53: rows now include per-platform sets (platform = 'youtube' | 'tiktok'

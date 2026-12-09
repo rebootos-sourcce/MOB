@@ -6,7 +6,7 @@
 const path = require('path');
 const crypto = require('crypto');
 const db = require('./db/sqlite');
-const { detectFillers } = require('./intelligence/filler');
+const { safeFillerWords } = require('./intelligence/filler');
 const { detectSilences } = require('./intelligence/silence');
 const settings = require('./settings');
 const { formCaptions } = require('./intelligence/captions');
@@ -249,7 +249,7 @@ async function transcribeJob({ recordingId, filePath, onProgress = () => {} }, j
   // progress estimate); reused here for trailing-silence detection.
 
   // Run intelligence algorithms
-  const fillerSegs  = detectFillers(words);
+  const fillerIdentities=new Set(safeFillerWords(words).map(w=>JSON.stringify([w.word,w.start,w.end])));
   const silenceThresholdMs = settings.get().edit.silenceThresholdMs;
   const silenceSegs = detectSilences(words, totalDurationMs, silenceThresholdMs);
   const captions    = formCaptions(words);
@@ -279,22 +279,7 @@ async function transcribeJob({ recordingId, filePath, onProgress = () => {} }, j
 
   onProgress({ stage: 'analyzing', pct: 80 });
 
-  // Fix #14: build a Set of filler word indices instead of O(N×M) .some() per word
-  // filler.js already pads each hit (PRE_PAD_MS/POST_PAD_MS) before returning
-  // segments — the extra ±200ms here was stacking a SECOND pad on top of that
-  // one, widening the effective marking window to 350ms before / 250ms after
-  // each filler. At normal speech cadence that reliably swallowed the
-  // preceding word too.
-  const fillerIntervals = fillerSegs.map(f => ({ lo: f.start_ms, hi: f.end_ms }));
-  function isFiller(w) {
-    const ms = w.start * 1000;
-    // Filler intervals are sorted by start; use a simple scan (small N in practice)
-    for (const iv of fillerIntervals) {
-      if (ms >= iv.lo && ms <= iv.hi) return true;
-      if (iv.lo > ms + 200) break;
-    }
-    return false;
-  }
+  function isFiller(w){return fillerIdentities.has(JSON.stringify([w.word,w.start,w.end]));}
 
   // Fix #2: wrap ALL inserts in a single transaction — no N+1 blocking writes
   const transcriptId = crypto.randomUUID();

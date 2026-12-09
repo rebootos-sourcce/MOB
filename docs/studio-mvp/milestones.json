@@ -1038,8 +1038,23 @@
         {
           "id": "T31",
           "title": "Validate filler/silence/energy/captions algorithms against labeled fixtures; prevent unintended removals and invalid timestamps.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "conservative_intelligence_candidates",
+              "round": 51,
+              "paths": [
+                "recorder/src/main/intelligence/filler.js",
+                "recorder/src/main/intelligence/silence.js",
+                "recorder/src/main/transcription.js",
+                "recorder/src/main/ipc/db-handlers.js",
+                "recorder/src/renderer/control/index.html",
+                "recorder/src/main/intelligence/word-timing.js",
+                "recorder/test/intelligence-safety.test.js"
+              ],
+              "notes": "Filler lexical flags no longer derive from padded intervals; preserve ambiguous affirmations, clip candidate padding at neighboring speech, reject overlapping meaningful speech, recalculate old saved flags at query time. Silence candidates use union of validated speech timing, fail closed on malformed input; transcript gaps not proof of acoustic silence. Tests pending. Real labeled audio and preview/confirmation UX remain."
+            }
+          ]
         },
         {
           "id": "T32",
@@ -1294,6 +1309,12 @@
               "round": 49,
               "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48400972787",
               "notes": "R047 recorder passed; worker 27/28 failed idempotent receipt because head was on storage fake instead of R2 fake. Moved fake head to bucket; same assertion preserved. CI rerun pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 51,
+              "result": "R049 isolated verification passed, including corrected R2 retry fixture.",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48401556006"
             }
           ]
         },
@@ -1322,6 +1343,12 @@
               "round": 49,
               "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48400972787",
               "notes": "R047 recorder passed; worker 27/28 failed idempotent receipt because head was on storage fake instead of R2 fake. Moved fake head to bucket; same assertion preserved. CI rerun pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 51,
+              "result": "R049 isolated verification passed, including corrected R2 retry fixture.",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48401556006"
             }
           ]
         },
@@ -1350,6 +1377,12 @@
               "round": 49,
               "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48400972787",
               "notes": "R047 recorder passed; worker 27/28 failed idempotent receipt because head was on storage fake instead of R2 fake. Moved fake head to bucket; same assertion preserved. CI rerun pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 51,
+              "result": "R049 isolated verification passed, including corrected R2 retry fixture.",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48401556006"
             }
           ]
         },
@@ -2187,7 +2220,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 50,
+  "round": 51,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {
