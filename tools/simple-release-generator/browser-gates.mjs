@@ -171,7 +171,7 @@ try{
     check('only numbered left/right chapter navigation is visible',editorial.chapters.join(',')==='01 L,02 R,03 L,04 R');
     check('dashboard and optional utility controls are removed from the visible reader',editorial.hidden&&editorial.noProgress);
     check('only three document actions are visible',editorial.actions.join(',')==='back,download,print');
-    check('editorial story and two shared prompts precede four 50-line channels',editorial.title&&editorial.story&&editorial.prompts===2&&editorial.major.join(',')==='RELEASE,REFRAME'&&editorial.counts.join(',')==='50,50,50,50');
+    check('editorial story and one neural harmonic prompt precede four 50-line channels',editorial.title&&editorial.story&&editorial.prompts===1&&editorial.major.join(',')==='RELEASE,REFRAME'&&editorial.counts.join(',')==='50,50,50,50');
     check('generation does not automatically save story',editorial.stored===null);
     const portable=await evalPage(function(){const h=exportHTML();const m=h.match(/<script type="application\/json" id="tula-release-data">([\s\S]*?)<\/script>/);return {count:(h.match(/<li>/g)||[]).length,valid:!!m&&ATUNED.portableArtifact(JSON.parse(m[1])).sections.length===4}});
     check('standalone HTML contains valid 200-line artifact',portable.count===200&&portable.valid);
