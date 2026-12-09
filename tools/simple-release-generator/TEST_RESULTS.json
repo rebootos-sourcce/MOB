@@ -1,12 +1,12 @@
 {
   "asOf": "2026-12-09",
-  "revision": "30dc385dc9c05ee77784658df98b83cf9f92eb13",
+  "revision": "a5a1c1c86f7c22eee7b01d5705f2679120aae8f5",
   "baselineBrowserChecks": {
     "passed": 22,
     "scope": "Demo 01 only"
   },
   "currentMockedRegression": {
-    "passed": 165,
+    "passed": 171,
     "tests": [
       "contract synchronization",
       "inline script parse",
@@ -172,12 +172,18 @@
       "v1 rulebook specifies six phase addresses",
       "source prohibits a fixed emotion ladder",
       "source requires exact story evidence",
-      "rulebook keeps human quality review open"
+      "rulebook keeps human quality review open",
+      "valid fenced JSON imports",
+      "oversize pasted JSON rejected before parsing",
+      "non-string pasted input rejected",
+      "empty pasted JSON rejected clearly",
+      "malformed JSON returns safe user-facing error",
+      "paste textbox has 500 KB input cap"
     ],
     "provider": "mocked",
     "semanticEvaluation": "not run",
     "ui": "DOM/scroll/storage doubles; a real browser was not used. User-entered progress and scroll tracking kept separate.",
-    "execution": "165/165 mocked deterministic JS assertions from actual latest fetched source; provider, DOM and storage mocked. Native Node CLI, current Chromium, semantic/human and Marin listening acceptance remain unverified."
+    "execution": "171/171 isolated JavaScript compatibility assertions executed from refetched current branch source with mocked DOM, provider, storage and scroll. Native Node CLI of entire suite and current application Chromium acceptance remain unrun."
   },
   "currentBrowser": "unverified",
   "liveProvider": "unverified",
@@ -299,15 +305,15 @@
     "semanticHumanAcceptance": "not run"
   },
   "browserHarness": {
-    "commit": "ce75f401b33c67a1f47d822e4f0b14b3bc838957",
-    "sourceBlob": "554911ab26973aff46e6980dfe07041743e90e34",
+    "commit": "0ff760c5814c6936797a285f935b28f3ccb16603",
+    "sourceBlob": "e86b5eecb470b6742c9aabeb0a8f110d3063dd5b",
     "nodeVersion": "v22.16.0",
     "chromiumVersion": "144.0.7559.96",
     "driverSmoke": {
       "passed": 7,
       "failed": 0,
-      "mode": "offline synthetic document injection",
-      "scope": "Exact committed driver blob validated via git hash-object, Node 22.16.0 --check and 7/7 Chromium 144 synthetic CDP smoke tests; NOT current app source."
+      "mode": "offline synthetic minimal document + session-only mock storage",
+      "scope": "Chromium CDP 144 and Node 22; source blob e86b5eecb470b6742c9aabeb0a8f110d3063dd5b matched local git hash-object; no application content tested."
     },
     "currentBranchBrowserAcceptance": "NOT RUN",
     "blocker": "Managed Chromium denies navigation to 127.0.0.1; container DNS cannot fetch GitHub checkout. Driver script is ready for an authorized local/CI browser where localhost is permitted.",
@@ -324,7 +330,15 @@
       "1440/768/390/320 viewports",
       "reduced motion",
       "mobile compass"
-    ]
+    ],
+    "offlineMode": {
+      "command": "node tools/simple-release-generator/browser-gates.mjs --offline",
+      "scope": "Checked-out index.html injected through Chromium Page.setDocumentContent on about:blank; mock in-memory localStorage. Avoids localhost navigation and external provider requests.",
+      "evidence": "Node 22.16.0 --check, exact Git blob match, and 7/7 Chromium 144 --offline --smoke-driver synthetic-driver checks passed. THIS DOES NOT EXECUTE ACTUAL APPLICATION HTML.",
+      "currentAppRun": "NOT RUN",
+      "realLocalStorage": "NOT TESTED",
+      "needs": "Run --offline in checkout containing actual source; then normal localhost mode in permitted environment for genuine storage and multi-tab behavior."
+    }
   },
   "benchmarkMockSweep": {
     "revision": "35a1ebdc54d9644e194cc2a1f64ee087c69e05dd",
@@ -342,5 +356,15 @@
     "classificationSource": "Fixture expectedStatus supplied directly to mock; DOES NOT test model safety classification",
     "humanQualityReview": "NOT RUN",
     "modelSemanticEvaluation": "NOT RUN"
+  },
+  "currentImportSafetyRound": {
+    "status": "committed, mocked regressions pass; browser import pending",
+    "implementation": [
+      "4824d3205ad09f9175fddc1fc70db29996e5c005",
+      "8c3e4938e7760061e88e12b0fcf3ea0833c8103c"
+    ],
+    "tests": "a5a1c1c86f7c22eee7b01d5705f2679120aae8f5",
+    "findings": "Pasted practice/analysis JSON now bounded to 500000 characters, input maxlength synchronized, malformed/blank inputs yield deterministic safe errors. File import already capped at 500000 bytes.",
+    "checksPassed": 6
   }
 }
