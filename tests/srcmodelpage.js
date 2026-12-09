@@ -927,6 +927,53 @@ const said = p => p.evaluate(() => window.__st.slice());
     await q.cx.close();
   }
 
+  console.log('\n=== Voice capability freshness and response ordering ===');
+  {
+    const p=await open(browser,{on:false});
+    const result=await p.evaluate(async()=>{
+      const old={call:authCall,supported:authVoiceStreamSupported,now:Date.now,cache:VOICE_STREAM_CAP,base:AUTH_API};
+      let now=1000,queue=[];
+      const yes={ok:true,body:{state:'ready',revision:'voice-stream-mp3-1'}},no={ok:true,body:{state:'off',revision:'voice-stream-mp3-1'}};
+      const checks=[];
+      try{
+        authVoiceStreamSupported=()=>true;Date.now=()=>now;
+        authCall=(...args)=>new Promise(resolve=>queue.push({resolve,args}));
+        VOICE_STREAM_CAP={base:AUTH_API,at:1500,ready:true};
+        const future=authVoiceStreamReady();
+        checks.push(!authVoiceStreamCached(),queue.length===1);
+        if(queue.length)queue.shift().resolve(no);
+        checks.push(await future===false);
+        VOICE_STREAM_CAP=null;
+        const first=authVoiceStreamReady(),second=authVoiceStreamReady();
+        const firstReply=queue.shift(),secondReply=queue.shift();
+        secondReply.resolve(no);checks.push(await second===false);
+        firstReply.resolve(yes);checks.push(await first===false,VOICE_STREAM_CAP.ready===false);
+        VOICE_STREAM_CAP=null;
+        const third=authVoiceStreamReady(),fourth=authVoiceStreamReady();
+        const thirdReply=queue.shift(),fourthReply=queue.shift();
+        fourthReply.resolve(yes);checks.push(await fourth===true);
+        thirdReply.resolve(no);checks.push(await third===false&&authVoiceStreamCached());
+        checks.push(await authVoiceStreamReady()===true&&queue.length===0);
+        VOICE_STREAM_CAP=null;
+        const changed=authVoiceStreamReady();AUTH_API='https://other.invalid';
+        queue.shift().resolve(yes);checks.push(await changed===false&&VOICE_STREAM_CAP===null);
+        AUTH_API=old.base;
+        const controller=new AbortController(),aborted=authVoiceStreamReady(controller.signal);
+        controller.abort();queue.shift().resolve(yes);checks.push(await aborted===false&&VOICE_STREAM_CAP===null);
+        VOICE_STREAM_CAP={base:AUTH_API,at:now-60000,ready:true};
+        const expired=authVoiceStreamReady();checks.push(queue.length===1);
+        queue.shift().resolve(no);checks.push(await expired===false);
+        return checks;
+      }finally{
+        authCall=old.call;authVoiceStreamSupported=old.supported;Date.now=old.now;VOICE_STREAM_CAP=old.cache;AUTH_API=old.base;
+      }
+    });
+    ok(result.length===13&&result.slice(0,3).every(Boolean),'future-dated capability cache must not be reused');
+    ok(result.slice(3,9).every(Boolean),'out-of-order capability replies cannot overwrite the newest readiness');
+    ok(result.slice(9).every(Boolean)&&p.errs.length===0,'changed base, cancellation and TTL expiration remain guarded');
+    await p.cx.close();
+  }
+
   await browser.close();
   console.log('\n' + (n - fails.length) + ' passed, ' + fails.length + ' failed');
   process.exit(fails.length ? 1 : 0);
