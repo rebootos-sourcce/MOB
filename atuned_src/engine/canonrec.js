@@ -145,6 +145,21 @@ function traceCanonJoin(g){
  var res={ok:false, records:0, edges:0, refused:[]};
  if(!traceIsGraph(g)){res.why='there is no graph to join'; return res;}
  var ix=traceIx(g), codes={};
+ /* A full record graph has the somatic membership table but field anchors
+    have no fetter membership. Include their known identities on this
+    reference projection only; do not change the saved layer, the personal
+    reading, or the derivation used by sealed days. A partial graph is
+    still joined only to the nodes its caller supplied. */
+ if(g.alg===TRACE_ALG&&W.every(function(n){return !!ix.node[traceKey('pattern',String(n.i))];})){
+  NODES.forEach(function(n){
+   if(n.b!=='Field-Above'&&n.b!=='Field-Below')return;
+   var id=String(n.i), key=traceKey('pattern',id);
+   if(ix.node[key])return;
+   var attrs=tracePatternAttrs(id); attrs.derived=true;
+   var a=traceNodeAdd(g,ix,'pattern',id,'known',attrs);
+   if(!a.ok)res.refused.push({node:key,why:a.why});
+  });
+ }
  var codeAt=function(n,kind){
   var k=n.type+':'+n.id+'|'+kind;
   if(codes[k]===undefined){var r=codeOf(n.id,{kind:kind}); codes[k]=r&&r.ok?r.code:null;}
