@@ -31,6 +31,17 @@ try{
  check('runner does not invent semantic or owner approval',report.humanSemanticEvaluation==='not-run'&&report.ownerMvpAcceptance==='not-granted');
  check('runner disables provider credentials for child processes',report.provider==='disabled'&&report.suite.tests.every(t=>t.pass));
  check('source SHA-256 digests are captured',Object.keys(report.sourceDigests).length===5);
+ check('synthetic no-git checkout is not exact-head acceptance',report.headVerification==='not-requested'&&report.nativeAcceptanceEvidence==='not-established');
+ out=run(['--json','--browser-offline']);
+ check('json option cannot absorb a browser flag as an output path',out.status===2);
+ out=run(['--expect-head','invalid-sha']);
+ check('malformed expected head rejected before tests',out.status===2);
+ out=run(['--expect-head','0'.repeat(40)]);
+ report=JSON.parse(out.stdout);
+ check('unexpected commit causes nonzero result even when synthetic tests pass',out.status===1&&report.suite.failed===0);
+ check('head mismatch cannot count as native acceptance',report.headVerification==='mismatch'&&report.nativeAcceptanceEvidence==='not-established');
+ out=run(['--json',join(folder,'report.json'),'--json',join(folder,'another.json')]);
+ check('repeated report arguments fail closed',out.status===2);
  out=run(['--browser-offline']);
  check('offline synthetic browser fixture passes',out.status===0&&JSON.parse(out.stdout).browser.mode==='actual-source-offline-mock-storage');
  out=run(['--browser-real','--browser-offline']);
