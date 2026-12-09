@@ -119,4 +119,21 @@ input.value='51';for(const f of input.handlers.change)f();check('invalid UI prog
 progressHarness.saveCurrent();check('explicit save writes the selected progress',uiWrites===1&&progressHarness.savedId()==='saved-id'&&JSON.parse(uiRaw).records[0].progress[0]===12);
 check('pre-save disclosure visible in result',html.includes('Saving keeps this story and practice in this browser, unencrypted.'));
 
+
+let repairCalls=0,repairInput,repairMode='valid';
+const repairService=createReleaseService(C,async(_prompt,input,_schema,name)=>{if(name==='impression')return a;repairCalls++;repairInput=input;return repairMode==='invalid'?{release:'bad',reframe:'bad'}:{release:'that I hesitate when I expect criticism.',reframe:'I know I can choose how to respond.'}},{makeId:()=> 'repair-receipt'});
+const repairReview=(await repairService('/api/analyze',{story})).body;
+const req={story,analysis:repairReview,confirmed:true,requestRepair:true,practice:p,side:1,index:49};
+check('repair requires receipt',(await repairService('/api/repair',{...req,analysis:a})).status===409);
+check('repair requires explicit request',(await repairService('/api/repair',{...req,requestRepair:false})).status===422);
+check('repair rejects invalid address',(await repairService('/api/repair',{...req,index:50})).status===422&&repairCalls===0);
+const suggestion=await repairService('/api/repair',req);
+check('repair returns addressed pair only',suggestion.status===200&&suggestion.body.side===1&&suggestion.body.index===49&&Object.keys(suggestion.body).length===4);
+check('repair minimizes provider payload',!repairInput.analysis.reviewId&&!repairInput.practice&&repairInput.neighbors.length===1&&repairInput.pair.phase.release==='Core synthesis');
+const repaired=C.replacePair(p,1,49,suggestion.body.release,suggestion.body.reframe);
+check('repair preserves other 198 statements',p.sections.flatMap(s=>s.statements).filter((x,i)=>x===repaired.sections.flatMap(s=>s.statements)[i]).length===198);
+repairMode='invalid';check('invalid provider suggestion rejected',(await repairService('/api/repair',req)).status===422);
+check('repair rejects changed story',(await repairService('/api/repair',{...req,story:story+' changed'})).status===409);
+check('suggestion requires manual acceptance',html.includes('Suggestion only. Review both statements and select Save pair to accept.'));
+
 console.log(JSON.stringify({passed:passed.length,tests:passed,provider:'mocked',semanticEvaluation:'not run'},null,2));
