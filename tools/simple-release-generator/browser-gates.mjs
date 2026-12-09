@@ -212,6 +212,20 @@ try{
         return {width:innerWidth,content:document.documentElement.scrollWidth,visible:c?getComputedStyle(c).display!=='none':false,position:c?getComputedStyle(c).position:null,parts:c?c.querySelectorAll('.compass-bar').length:0};
       });
       check('no horizontal overflow at '+w+' '+theme,layout.content<=layout.width+1);
+      if(!smoke&&w<=560){
+        const mobile=await evalPage(function(){
+          const b=document.getElementById('generate').getBoundingClientRect();
+          const t=document.getElementById('story'),r=t.getBoundingClientRect();
+          const style=getComputedStyle(t);
+          return {buttonHeight:b.height,buttonWidth:b.width,storyFont:parseFloat(style.fontSize),
+            storyWidth:r.width,viewport:innerWidth,heroVisible:!!document.querySelector('.hero h1')?.getBoundingClientRect().width,
+            handoffHidden:getComputedStyle(document.getElementById('handoff')).display==='none'};
+        });
+        check('mobile Generate tap target >= 44px at '+w+' '+theme,mobile.buttonHeight>=44&&mobile.buttonWidth>=150);
+        check('mobile editable story uses 16px without viewport overflow at '+w+' '+theme,
+          mobile.storyFont>=16&&mobile.storyWidth<=mobile.viewport+1&&mobile.heroVisible&&mobile.handoffHidden);
+      }
+
       if(!smoke){
         check('compass visibility at '+w+' '+theme,layout.visible===(w<=560));
         if(w<=560)check('compass fixed and four-part at '+w+' '+theme,layout.position==='fixed'&&layout.parts===4);
