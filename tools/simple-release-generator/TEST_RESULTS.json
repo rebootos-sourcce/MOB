@@ -1014,5 +1014,106 @@
       "No live provider called or authorized",
       "Human consent usability and real-browser acceptance open"
     ]
+  },
+  "milestoneProgressRound31": {
+    "date": "2026-12-09",
+    "status": "Two engineering tasks committed; completion is evidence-based, all release acceptance gates remain open",
+    "progress": {
+      "readinessDefinition": "checklist preparation items only; NOT approved or tested MVP %",
+      "completed": 13,
+      "total": 38,
+      "percent": 34,
+      "gatesClosed": 0,
+      "gatesTotal": 7,
+      "milestones": [
+        {
+          "id": "A1",
+          "done": 2,
+          "total": 4,
+          "pct": 50
+        },
+        {
+          "id": "A2",
+          "done": 2,
+          "total": 6,
+          "pct": 33
+        },
+        {
+          "id": "A3",
+          "done": 3,
+          "total": 7,
+          "pct": 43
+        },
+        {
+          "id": "A4",
+          "done": 2,
+          "total": 6,
+          "pct": 33
+        },
+        {
+          "id": "A5",
+          "done": 3,
+          "total": 7,
+          "pct": 43
+        },
+        {
+          "id": "A6",
+          "done": 1,
+          "total": 5,
+          "pct": 20
+        },
+        {
+          "id": "A7",
+          "done": 0,
+          "total": 3,
+          "pct": 0
+        }
+      ],
+      "remainingRoundForecast": {
+        "minimum": 8,
+        "maximum": 15,
+        "type": "conditional engineering cycles",
+        "humanReviewAndOwnerApproval": "not time-bounded; additional cycles possible"
+      },
+      "historicalPercent": "70% subjective estimate DISCONTINUED; not comparable to checklist readiness"
+    },
+    "taskA": {
+      "scope": "proof-based milestone scoreboard",
+      "commits": [
+        "a15d3c7c0ccba58a4b5bb7cffae1c3a65e10e684",
+        "4c63507940c33d8cda00693f8e0146765ecec480",
+        "bc03a16f170a08263d8314d70af6e63b20125d53",
+        "b8bb7722f16286cd0216f98c9b520881097e1fcf"
+      ],
+      "checks": 25,
+      "mode": "isolated JS compatibility, fetched current repo scorecard and evaluator; native Node CLI unrun",
+      "repoEvidencePathsVerified": 11
+    },
+    "taskB": {
+      "scope": "exact-head native QA trace",
+      "commits": [
+        "1f99c4c630e37f674bcfc20da5187245a705324a",
+        "50a85b64747a5280e2e4abd794148e2bb27f69f2",
+        "a3bedd47ff55b51f7d210351f399150e778bb66a",
+        "bcd7df4a985f65115cf09c39239de1d07fa3f4d8"
+      ],
+      "codeParsed": true,
+      "actualNativeSelftest": "NOT RUN",
+      "actualNativeAllSuites": "NOT RUN",
+      "actualAppChromium": "NOT RUN",
+      "verification": "--expect-head 40 hex: mismatch fails, report exact head verification; malformed/duplicate CLI option rejected"
+    },
+    "remaining": [
+      "permitted exact-head repo checkout and clean current-source native suite",
+      "current app Chromium at four resolutions and two themes",
+      "real origin library/export/print",
+      "50 actual model candidate interpretations and 200-line outputs independently assessed",
+      "runtime, privacy, cost, authentication and owner approvals"
+    ],
+    "liveProviderCalls": 0,
+    "clientData": 0,
+    "merge": false,
+    "productionDeployment": false,
+    "ledgerCommit": "1055f3eda2998b31bf0ae5680c0d8a515b087b05"
   }
 }
