@@ -384,4 +384,25 @@ for(const c of dangerCases){const answer=await unsafeProvider('/api/analyze',{st
 check('mocked service rejects urgent stories mislabeled review',bypassed===5);
 check('urgent guard does not claim general safety classification',html.includes('Narrow defense-in-depth for unmistakable present danger'));
 
+
+// Story grounding: a reviewable impression must carry finite, actual verbal evidence.
+let noEvidenceRefused=false;
+try{C.review({...a,evidence:[]},story)}catch(e){noEvidenceRefused=e.message.includes('Review has missing fields')}
+check('review without exact story evidence rejected',noEvidenceRefused);
+let weakEvidenceRefused=false;
+try{C.review({...a,evidence:['I']},story)}catch(e){weakEvidenceRefused=true}
+check('trivial one-character evidence rejected',weakEvidenceRefused);
+let hugeEvidenceCountRefused=false;
+try{C.review({...a,evidence:Array.from({length:13},()=>story.slice(0,12))},story)}catch(e){hugeEvidenceCountRefused=true}
+check('more than twelve evidence excerpts rejected',hugeEvidenceCountRefused);
+check('verbatim story quote remains valid',C.review({...a,evidence:['I hesitate']},story).status==='review');
+check('support route can display with no evidence quotes',C.review({...a,status:'support',evidence:[]},story).status==='support');
+const missingQuoteService=createReleaseService(C,async(_prompt,_input,_schema,name)=>{
+ if(name!=='impression')throw Error('Unexpected generation');
+ return {...a,evidence:[]};
+},{makeId:()=>'no-evidence-test'});
+const missingQuoteAnswer=await missingQuoteService('/api/analyze',{story});
+check('mock provider cannot issue an evidence-free review receipt',missingQuoteAnswer.status===422);
+check('shared contract and browser evidence guards remain synchronized',html.includes("a.status==='review'&&a.evidence.length===0")&&contract.includes("a.status==='review'&&a.evidence.length===0"));
+
 console.log(JSON.stringify({passed:passed.length,tests:passed,provider:'mocked',semanticEvaluation:'not run'},null,2));
