@@ -21,9 +21,12 @@ const tests=[
  'scope-secret-audit.mjs','scope-secret-audit.test.mjs'
 ];
 const args=process.argv.slice(2),offline=args.includes('--browser-offline'),online=args.includes('--browser-real');
-const reportAt=args.indexOf('--json');
-if(offline&&online||reportAt>=0&&!args[reportAt+1]||args.some((a,i)=>!['--browser-offline','--browser-real','--json','--list','--help'].includes(a)&&args[i-1]!=='--json')){
- console.error('Usage: node qa-native-runner.mjs [--browser-offline | --browser-real] [--json /tmp/report.json]');process.exit(2);
+const reportAt=args.indexOf('--json'),expectAt=args.indexOf('--expect-head');
+const expectedHead=expectAt>=0?args[expectAt+1]:null;
+const optionFlags=args.filter(x=>x.startsWith('--'));
+const repeatedOptions=optionFlags.length!==new Set(optionFlags).size;
+if(offline&&online||repeatedOptions||reportAt>=0&&(!args[reportAt+1]||args[reportAt+1].startsWith('--'))||expectAt>=0&&!/^[0-9a-f]{40}$/i.test(expectedHead||'')||args.some((a,i)=>!['--browser-offline','--browser-real','--json','--expect-head','--list','--help'].includes(a)&&!['--json','--expect-head'].includes(args[i-1]))){
+ console.error('Usage: node qa-native-runner.mjs [--browser-offline | --browser-real] [--json /tmp/report.json] [--expect-head <40-char-commit>]');process.exit(2);
 }
 if(args.includes('--list')){console.log(JSON.stringify({tests,browser:'browser-gates.mjs'},null,2));process.exit(0)}
 if(args.includes('--help')){console.log('Runs all synthetic native Node tests. Browser is optional. --offline uses mocked storage.');process.exit(0)}
@@ -58,14 +61,16 @@ const results=[];for(const test of tests)results.push(await execute(test));
 let browser=null;
 if(offline)browser=await execute('browser-gates.mjs',['--offline'],120000);
 if(online)browser=await execute('browser-gates.mjs',[],120000);
-const passed=results.filter(r=>r.pass).length,ok=passed===results.length&&(!browser||browser.pass);
+const passed=results.filter(r=>r.pass).length,headMatched=expectedHead!==null&&head===expectedHead;
+const ok=passed===results.length&&(!browser||browser.pass)&&(expectedHead===null||headMatched);
 const report={
  schema:'atuned.simple-release.alpha-native-qa',version:1,generatedAt:new Date().toISOString(),
- commit:head,sourceDigests,node:process.version,provider:'disabled',
+ commit:head,expectedHead,headVerification:expectedHead===null?'not-requested':headMatched?'matched':'mismatch',
+ nativeAcceptanceEvidence:ok&&headMatched?'candidate-tests-only':'not-established',sourceDigests,node:process.version,provider:'disabled',
  status:ok?'pass':'fail',suite:{passed,failed:results.length-passed,tests:results},
  browser:browser?{...browser,mode:offline?'actual-source-offline-mock-storage':'actual-source-localhost-mock-provider'}:{status:'not-run'},
  humanSemanticEvaluation:'not-run',humanUXApproval:'not-run',ownerMvpAcceptance:'not-granted',
- notes:'A passing Node suite is not browser, semantic or security acceptance. No live provider or production permissions.'
+ notes:'A passing test suite without --expect-head is not exact-head A1 evidence. Head matching alone is not browser, semantic, security or owner acceptance. No live provider or production permissions.'
 };
 if(reportAt>=0)await writeFile(args[reportAt+1],JSON.stringify(report,null,2)+'\n');
 console.log(JSON.stringify(report,null,2));if(!ok)process.exitCode=1;
