@@ -7,12 +7,7 @@
 
 const db = require('./sqlite');
 
-// Dependency order matters on import: a row referencing a recording_id or
-// transcript_id must be inserted after the row it references.
-const TABLE_ORDER = [
-  'recordings', 'transcripts', 'words', 'segments',
-  'edl_entries', 'metadata_tags', 'production_packages', 'distributions', 'clips',
-];
+const {TABLE_ORDER,importMetadata}=require('./import-metadata');
 
 const BUNDLE_VERSION = 1;
 
@@ -39,6 +34,7 @@ function exportRecording(recordingId) {
     words: transcriptId ? db.all('SELECT * FROM words WHERE transcript_id = ?', [transcriptId]) : [],
     segments: transcriptId ? db.all('SELECT * FROM segments WHERE transcript_id = ?', [transcriptId]) : [],
     edl_entries: db.all('SELECT * FROM edl_entries WHERE recording_id = ?', [recordingId]),
+    markers: db.all('SELECT * FROM markers WHERE recording_id = ?', [recordingId]),
     metadata_tags: db.all('SELECT * FROM metadata_tags WHERE recording_id = ?', [recordingId]),
     production_packages: db.all('SELECT * FROM production_packages WHERE recording_id = ?', [recordingId]),
     distributions: db.all('SELECT * FROM distributions WHERE recording_id = ?', [recordingId]),
@@ -57,36 +53,6 @@ function exportRecording(recordingId) {
  * than aborting the whole import.
  * @returns {{inserted: Record<string,number>, skipped: Record<string,number>}}
  */
-function importBundle(bundle) {
-  if (!bundle || typeof bundle !== 'object' || !bundle.tables || !String(bundle.kind || '').startsWith('mob-')) {
-    throw new Error('Not a recognized MOB export file');
-  }
-  const inserted = {};
-  const skipped = {};
-
-  for (const name of TABLE_ORDER) {
-    const rows = bundle.tables[name];
-    inserted[name] = 0;
-    skipped[name] = 0;
-    if (!Array.isArray(rows) || !rows.length) continue;
-
-    for (const row of rows) {
-      try {
-        const cols = Object.keys(row);
-        if (cols.includes('id') && db.get(`SELECT id FROM ${name} WHERE id = ?`, [row.id])) {
-          skipped[name]++;
-          continue;
-        }
-        const placeholders = cols.map(() => '?').join(', ');
-        db.run(`INSERT INTO ${name} (${cols.join(', ')}) VALUES (${placeholders})`, cols.map(c => row[c]));
-        inserted[name]++;
-      } catch (err) {
-        console.error(`[mob] import: skipped a ${name} row:`, err.message);
-        skipped[name]++;
-      }
-    }
-  }
-  return { inserted, skipped };
-}
+function importBundle(bundle) { return importMetadata(db,bundle); }
 
 module.exports = { exportAll, exportRecording, importBundle };

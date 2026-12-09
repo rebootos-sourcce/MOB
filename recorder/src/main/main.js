@@ -1244,7 +1244,10 @@ app.whenReady().then(async () => {
     if (res.canceled || !res.filePaths.length) return { ok: false };
     let bundle;
     try {
-      bundle = JSON.parse(require('fs').readFileSync(res.filePaths[0], 'utf8'));
+      const fs=require('fs');
+      const stat=fs.statSync(res.filePaths[0]);
+      if(!stat.isFile()||stat.size>64*1024*1024)throw Error('Import file exceeds 64 MiB limit');
+      bundle = JSON.parse(fs.readFileSync(res.filePaths[0], 'utf8'));
     } catch (err) {
       throw new Error('Could not read that file as a MOB export: ' + err.message);
     }

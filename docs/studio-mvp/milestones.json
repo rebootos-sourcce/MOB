@@ -123,6 +123,17 @@
               "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48385966558",
               "commitPrefix": "06f0e0c",
               "notes": "Automated verification only; does not equal independent acceptance."
+            },
+            {
+              "kind": "metadata_import_security",
+              "round": 35,
+              "paths": [
+                "recorder/src/main/db/import-metadata.js",
+                "recorder/src/main/db/portability.js",
+                "recorder/src/main/main.js",
+                "recorder/test/import-metadata.test.js"
+              ],
+              "notes": "Strict bundle version/row limits, allowlisted actual columns and values, transaction, parent-first order, cross-recording FK verification, no imported file access or cloud URLs. Import is metadata only; user-controlled relink workflow remains. CI pending."
             }
           ]
         },
@@ -202,6 +213,17 @@
               "commit": "ea38310976a68dd66a0339e3fa2b315c722460d7",
               "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48385234361",
               "result": "Worker tests passed; IPC and device security work remains"
+            },
+            {
+              "kind": "metadata_import_security",
+              "round": 35,
+              "paths": [
+                "recorder/src/main/db/import-metadata.js",
+                "recorder/src/main/db/portability.js",
+                "recorder/src/main/main.js",
+                "recorder/test/import-metadata.test.js"
+              ],
+              "notes": "Strict bundle version/row limits, allowlisted actual columns and values, transaction, parent-first order, cross-recording FK verification, no imported file access or cloud URLs. Import is metadata only; user-controlled relink workflow remains. CI pending."
             }
           ]
         }
@@ -402,6 +424,17 @@
                 "recorder/test/final-video.test.js"
               ],
               "notes": "Same-volume staged encode, fsync and exclusive link publication; collisions and canceled save retain raw, fallback uses same safe path; orphan scan excludes symlinks/empty or undecodable media. Unsupported hard-link volumes fail closed; explicit recovery UI and Windows/hardware tests remain. CI pending."
+            },
+            {
+              "kind": "metadata_import_security",
+              "round": 35,
+              "paths": [
+                "recorder/src/main/db/import-metadata.js",
+                "recorder/src/main/db/portability.js",
+                "recorder/src/main/main.js",
+                "recorder/test/import-metadata.test.js"
+              ],
+              "notes": "Strict bundle version/row limits, allowlisted actual columns and values, transaction, parent-first order, cross-recording FK verification, no imported file access or cloud URLs. Import is metadata only; user-controlled relink workflow remains. CI pending."
             }
           ]
         },
@@ -1660,7 +1693,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 34,
+  "round": 35,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {
