@@ -1,0 +1,2 @@
+# Round 031 — Raw capture safety
+Found duplicated chunks when write(false) and pending-tail loss on end. Bounded raw queue, exact drain, terminal settlement, exclusive UUID raw names, no age purge, keep raw until successful DB flush. Recovery exposes location on startup; incomplete captures remain local. Actual physical disk and capture qualification still pending; output atomic/no-overwrite and explicit recover UI remain. R029 CI passed. R030/R031 CI pending. No live operations.

@@ -216,7 +216,7 @@
         "M00",
         "M01"
       ],
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "tasks": [
         {
           "id": "T10",
@@ -233,8 +233,20 @@
         {
           "id": "T12",
           "title": "Handle low disk, capture interruption, FFmpeg failure, abnormal exit and raw-file recovery.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "raw_recording_safety",
+              "round": 31,
+              "paths": [
+                "recorder/src/main/recording-files.js",
+                "recorder/src/main/main.js",
+                "recorder/src/main/raw-stream.js",
+                "recorder/test/raw-stream.test.js"
+              ],
+              "notes": "Fixed duplicate writes on drain, queued chunks drained before end, bounded backlog and error settlement; exclusive UUID raw paths; no age-based deletion; retain original until successful DB flush. Actual disk-full/physical recording and atomic output publication remain."
+            }
+          ]
         },
         {
           "id": "T13",
@@ -251,8 +263,20 @@
         {
           "id": "T15",
           "title": "Test file naming, output paths, safe overwrite behavior and quality/codec capability disclosure.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "raw_recording_safety",
+              "round": 31,
+              "paths": [
+                "recorder/src/main/recording-files.js",
+                "recorder/src/main/main.js",
+                "recorder/src/main/raw-stream.js",
+                "recorder/test/raw-stream.test.js"
+              ],
+              "notes": "Fixed duplicate writes on drain, queued chunks drained before end, bounded backlog and error settlement; exclusive UUID raw paths; no age-based deletion; retain original until successful DB flush. Actual disk-full/physical recording and atomic output publication remain."
+            }
+          ]
         }
       ]
     },
@@ -330,8 +354,20 @@
         {
           "id": "T18",
           "title": "Reconcile missing/orphan media; validate safe delete, move, export/import, and path portability.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "raw_recording_safety",
+              "round": 31,
+              "paths": [
+                "recorder/src/main/recording-files.js",
+                "recorder/src/main/main.js",
+                "recorder/src/main/raw-stream.js",
+                "recorder/test/raw-stream.test.js"
+              ],
+              "notes": "Fixed duplicate writes on drain, queued chunks drained before end, bounded backlog and error settlement; exclusive UUID raw paths; no age-based deletion; retain original until successful DB flush. Actual disk-full/physical recording and atomic output publication remain."
+            }
+          ]
         },
         {
           "id": "T19",
@@ -985,6 +1021,12 @@
                 "recorder/test/session-vault.test.js"
               ],
               "notes": "v8 approved publication row with one version/account, exact metadata/hash/size and injected authoritative asset identity, TTL and claim/unknown recovery; separately encrypted session checkpoint. Actual source byte verification, dispatcher orchestration, UI approval and provider processing reconciliation remain. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 31,
+              "result": "R029 isolated verification PASS",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48394941303"
             }
           ]
         },
@@ -1089,6 +1131,12 @@
                 "recorder/test/session-vault.test.js"
               ],
               "notes": "v8 approved publication row with one version/account, exact metadata/hash/size and injected authoritative asset identity, TTL and claim/unknown recovery; separately encrypted session checkpoint. Actual source byte verification, dispatcher orchestration, UI approval and provider processing reconciliation remain. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 31,
+              "result": "R029 isolated verification PASS",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48394941303"
             }
           ]
         }
@@ -1168,6 +1216,12 @@
                 "recorder/test/session-vault.test.js"
               ],
               "notes": "v8 approved publication row with one version/account, exact metadata/hash/size and injected authoritative asset identity, TTL and claim/unknown recovery; separately encrypted session checkpoint. Actual source byte verification, dispatcher orchestration, UI approval and provider processing reconciliation remain. CI pending."
+            },
+            {
+              "kind": "github_ci",
+              "round": 31,
+              "result": "R029 isolated verification PASS",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48394941303"
             }
           ]
         },
@@ -1493,7 +1547,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 30,
+  "round": 31,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {

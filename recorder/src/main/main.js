@@ -3,7 +3,7 @@ const path = require('path');
 const { app, BrowserWindow, ipcMain, desktopCapturer, screen, dialog, shell, globalShortcut, Menu, systemPreferences } = require('electron');
 const settings = require('./settings');
 const ffmpeg = require('./ffmpeg');
-const { RawRecording, sweepOldRaw } = require('./recording-files');
+const { RawRecording, listRecoverableRaw } = require('./recording-files');
 const windows = require('./windows');
 const { allowed: ipcAllowed } = require('./ipc/policy');
 const { clampRegionToDisplay } = require('./region');
@@ -203,7 +203,7 @@ function ensureRecorder() {
 /** Resets the state machine after the recorder window dies or hangs mid-take. */
 function recoverFromRecorderLoss(message) {
   if (finalizeTimeoutTimer) { clearTimeout(finalizeTimeoutTimer); finalizeTimeoutTimer = null; }
-  if (rec.raw) { try { rec.raw.end(); } catch (_) {} rec.raw = null; }
+  if (rec.raw) { const saved=rec.raw.path; rec.raw.end().catch(()=>{}); rec.raw=null; message+=' Raw recording retained at '+saved; }
   rec.state = 'idle';
   rec.startedAt = 0;
   rec.message = message;
@@ -475,7 +475,8 @@ function stopRecording() {
     // immediately instead of leaving an orphan for the 2-day sweep.
     if (rec.raw) {
       const rawPath = rec.raw.path;
-      rec.raw.end().then(() => require('fs').promises.unlink(rawPath)).catch(() => {});
+      const canceledRaw=rec.raw;
+      canceledRaw.end().then(() => { if(canceledRaw.bytes===0&&!canceledRaw.hadError)return require('fs').promises.unlink(rawPath); }).catch(() => {});
       rec.raw = null;
     }
     publishState();
@@ -628,6 +629,7 @@ async function finalizeRecording(durationMs, rawVideoCodec) {
   }
 
   const finalizeAbort = new AbortController();
+  let encoded=false;
   try {
     const result = await withTimeout(
       raw.finalize(outputPath, {
@@ -642,10 +644,7 @@ async function finalizeRecording(durationMs, rawVideoCodec) {
       'Finalize timed out — the encoder may be stuck.',
       () => finalizeAbort.abort()
     );
-    rec.state = 'idle';
-    rec.startedAt = 0;
-    setCompact(false);
-    publishState();
+    encoded=true;
     const { id: newRecId, warning: dbWarning } = persistRecordingRow(result.output, durationMs, format, s.recording.codec);
     persistMarkers(newRecId);
     // Durability: this INSERT is the only record a finished take exists.
@@ -653,6 +652,8 @@ async function finalizeRecording(durationMs, rawVideoCodec) {
     // crash or forced quit inside that window otherwise leaves a complete
     // video file with no row, invisible to the app forever.
     await db.flush();
+    if(!dbWarning)await require('fs').promises.unlink(raw.path).catch(()=>{});
+    rec.state='idle';rec.startedAt=0;setCompact(false);publishState();
     sendControl('finalize:done', { path: result.output, durationMs, format, dbWarning });
     bus.emit('finalized', { path: result.output, durationMs });
     if (!dbWarning) generateThumbnailFor(newRecId, result.output);
@@ -663,7 +664,7 @@ async function finalizeRecording(durationMs, rawVideoCodec) {
     // works but obscures.
     let err = caughtErr;
     // Hardware encoder missing/failing? Retry once with libx264.
-    if (format === 'mp4' && s.recording.codec !== 'h264') {
+    if (!encoded && !raw.hadError && format === 'mp4' && s.recording.codec !== 'h264') {
       try {
         const retryRaw = raw; // raw file still exists because finalize failed before unlink
         const retryAbort = new AbortController();
@@ -675,14 +676,12 @@ async function finalizeRecording(durationMs, rawVideoCodec) {
           'Finalize timed out — the encoder may be stuck.',
           () => retryAbort.abort()
         );
-        try { require('fs').unlinkSync(retryRaw.path); } catch (_) { /* ignore */ }
-        rec.state = 'idle';
-        rec.startedAt = 0;
-        setCompact(false);
-        publishState({ message: `Encoder "${s.recording.codec}" failed, saved with H.264 instead.` });
+        encoded=true;
         const { id: retryRecId, warning: dbWarning } = persistRecordingRow(result.output, durationMs, format, 'h264');
         persistMarkers(retryRecId);
         await db.flush();
+        if(!dbWarning)await require('fs').promises.unlink(retryRaw.path).catch(()=>{});
+        rec.state='idle';rec.startedAt=0;setCompact(false);publishState();
         sendControl('finalize:done', { path: result.output, durationMs, format, note: `Encoder "${s.recording.codec}" failed, saved with H.264 instead.`, dbWarning });
         bus.emit('finalized', { path: result.output, durationMs });
         if (!dbWarning) generateThumbnailFor(retryRecId, result.output);
@@ -1302,7 +1301,8 @@ app.whenReady().then(async () => {
     return lines.join('\n');
   });
 
-  sweepOldRaw();
+  const recoverableRaw=listRecoverableRaw();
+  if(recoverableRaw.length)rec.message=String(recoverableRaw.length)+' unfinished raw recording(s) retained in '+require('./recording-files').rawDir();
   const s = settings.get();
   rec.micEnabled = s.mic.enabled;
 
