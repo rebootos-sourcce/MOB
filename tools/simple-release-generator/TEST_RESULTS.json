@@ -1359,5 +1359,62 @@
     "changedOtherTeams": false,
     "merge": false,
     "productionActivation": false
+  },
+  "ownerRecoveryRound46": {
+    "asOf": "2026-12-09",
+    "head": "b012d30f348e4ad9451893ec4f1602373018de42",
+    "engineeringCommits": {
+      "nativeEntry": "064f2c7469e7a6d754290ae94a2d9ff2c2d130df",
+      "keyboardCDP": "0fb236d212b08a9fa93b116a5bdbcaac0c32fc8a",
+      "inlineContractParity": "ac925bb4a762c36417fb35e21c39a454d449f21d",
+      "progressHarness": "587f0cf5d4687f4715bd31e19df142ca072a646b",
+      "exportHelpers": "b012d30f348e4ad9451893ec4f1602373018de42"
+    },
+    "CI": {
+      "runId": 48428496175,
+      "status": "success",
+      "nodeVersion": "22.23.5",
+      "nativeRouteSyntheticFixtures": 50,
+      "nativeCoreRegressionPassed": 201,
+      "chromiumChecksPassed": 125,
+      "screenCaptureCount": 16,
+      "artifactId": 16345861735,
+      "networkDisabled": true,
+      "providerPostCalls": 0,
+      "realKeyboardNavigation": true,
+      "realFileHtmlDownloadAndReopen": true,
+      "modelHumanSemanticReview": false,
+      "manualDeviceTouchReview": false
+    },
+    "nativeFailureInvestigation": {
+      "initialRun": 48427796759,
+      "missingContractProvenanceComment": true,
+      "secondRun": 48428040096,
+      "staleHiddenProgressA11yExpectation": true,
+      "thirdRun": 48428250516,
+      "missingEditorialHelpersInIsolatedExportHarness": true,
+      "subsequentRun": 48428496175,
+      "subsequentPass": true
+    },
+    "cloudflare": {
+      "lastVerifiedDeployedHead": "0fb236d212b08a9fa93b116a5bdbcaac0c32fc8a",
+      "url": "https://c90ba6c4.atuned-release-alpha-preview.pages.dev",
+      "newerHeadStatus": "queued when checked"
+    },
+    "acceptedA1ToA7": 0,
+    "stillOpen": [
+      "full current-head QA runner manifest",
+      "OS mobile/a11y signoff",
+      "real origin storage and print/JSON export",
+      "50 independently human scored model candidate practices",
+      "source-specific line50 coherent opposite and 6 levels",
+      "R12 registry",
+      "original Divine Affirmation generator spec",
+      "security/auth and owner approval"
+    ],
+    "liveProviderCalls": 0,
+    "privateDataUsed": false,
+    "productionDeployRequested": false,
+    "merge": false
   }
 }
