@@ -1682,6 +1682,20 @@
                 "recorder/test/social-token-vault.test.js"
               ],
               "notes": "Separate account-bound OS-encrypted vault, exact channel verification, token-free account DB metadata and revoke/purge service. Scope grant alone cannot enable writes. Test transport and mock OS vault; actual provider, OS keychain, UI wiring and recovery after partial failure remain."
+            },
+            {
+              "kind": "explicit_read_only_pilot",
+              "round": 54,
+              "paths": [
+                "recorder/src/main/ipc/social-handlers.js",
+                "recorder/src/main/ipc/policy.js",
+                "recorder/src/renderer/control/social-workspace.js",
+                "recorder/src/renderer/control/index.html",
+                "recorder/src/main/social/providers/youtube-reader.js",
+                "recorder/src/main/social/youtube-read-pilot.js",
+                "recorder/test/youtube-read-pilot.test.js"
+              ],
+              "notes": "Explicit env-gated read-only YouTube desktop enrollment with native confirmation, system browser consent, exact channel ID verification, encrypted token store, read-scope refresh, manual owned video ID sync, bounded provider pages/records and explicit revoke/purge. No publish/reply IPC, no live account accessed, actual OAuth configuration and live qualification remain. CI pending."
             }
           ]
         },
@@ -1863,6 +1877,20 @@
                 "recorder/test/social-token-vault.test.js"
               ],
               "notes": "Separate account-bound OS-encrypted vault, exact channel verification, token-free account DB metadata and revoke/purge service. Scope grant alone cannot enable writes. Test transport and mock OS vault; actual provider, OS keychain, UI wiring and recovery after partial failure remain."
+            },
+            {
+              "kind": "explicit_read_only_pilot",
+              "round": 54,
+              "paths": [
+                "recorder/src/main/ipc/social-handlers.js",
+                "recorder/src/main/ipc/policy.js",
+                "recorder/src/renderer/control/social-workspace.js",
+                "recorder/src/renderer/control/index.html",
+                "recorder/src/main/social/providers/youtube-reader.js",
+                "recorder/src/main/social/youtube-read-pilot.js",
+                "recorder/test/youtube-read-pilot.test.js"
+              ],
+              "notes": "Explicit env-gated read-only YouTube desktop enrollment with native confirmation, system browser consent, exact channel ID verification, encrypted token store, read-scope refresh, manual owned video ID sync, bounded provider pages/records and explicit revoke/purge. No publish/reply IPC, no live account accessed, actual OAuth configuration and live qualification remain. CI pending."
             }
           ]
         },
@@ -1964,6 +1992,20 @@
               "round": 16,
               "result": "R014 isolated verification PASS, fixture adapter only",
               "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48389909378"
+            },
+            {
+              "kind": "explicit_read_only_pilot",
+              "round": 54,
+              "paths": [
+                "recorder/src/main/ipc/social-handlers.js",
+                "recorder/src/main/ipc/policy.js",
+                "recorder/src/renderer/control/social-workspace.js",
+                "recorder/src/renderer/control/index.html",
+                "recorder/src/main/social/providers/youtube-reader.js",
+                "recorder/src/main/social/youtube-read-pilot.js",
+                "recorder/test/youtube-read-pilot.test.js"
+              ],
+              "notes": "Explicit env-gated read-only YouTube desktop enrollment with native confirmation, system browser consent, exact channel ID verification, encrypted token store, read-scope refresh, manual owned video ID sync, bounded provider pages/records and explicit revoke/purge. No publish/reply IPC, no live account accessed, actual OAuth configuration and live qualification remain. CI pending."
             }
           ]
         },
@@ -1992,8 +2034,23 @@
         {
           "id": "T62",
           "title": "Qualify real owned test channel upload, seeded comment, ingestion, reply readback, token revoke, quota failure and reconnect.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "explicit_read_only_pilot",
+              "round": 54,
+              "paths": [
+                "recorder/src/main/ipc/social-handlers.js",
+                "recorder/src/main/ipc/policy.js",
+                "recorder/src/renderer/control/social-workspace.js",
+                "recorder/src/renderer/control/index.html",
+                "recorder/src/main/social/providers/youtube-reader.js",
+                "recorder/src/main/social/youtube-read-pilot.js",
+                "recorder/test/youtube-read-pilot.test.js"
+              ],
+              "notes": "Explicit env-gated read-only YouTube desktop enrollment with native confirmation, system browser consent, exact channel ID verification, encrypted token store, read-scope refresh, manual owned video ID sync, bounded provider pages/records and explicit revoke/purge. No publish/reply IPC, no live account accessed, actual OAuth configuration and live qualification remain. CI pending."
+            }
+          ]
         }
       ]
     },
@@ -2066,6 +2123,20 @@
                 "recorder/test/social-workspace.test.js"
               ],
               "notes": "Actual four-subview distribution UI, local inbox filters/search/read state, draft save/list, main-process owner scope and control-only IPC. No connection, live send, insights or live sync UI yet; no synthetic comments displayed. Node and Windows smoke pending, visual/accessibility qualification remains."
+            },
+            {
+              "kind": "explicit_read_only_pilot",
+              "round": 54,
+              "paths": [
+                "recorder/src/main/ipc/social-handlers.js",
+                "recorder/src/main/ipc/policy.js",
+                "recorder/src/renderer/control/social-workspace.js",
+                "recorder/src/renderer/control/index.html",
+                "recorder/src/main/social/providers/youtube-reader.js",
+                "recorder/src/main/social/youtube-read-pilot.js",
+                "recorder/test/youtube-read-pilot.test.js"
+              ],
+              "notes": "Explicit env-gated read-only YouTube desktop enrollment with native confirmation, system browser consent, exact channel ID verification, encrypted token store, read-scope refresh, manual owned video ID sync, bounded provider pages/records and explicit revoke/purge. No publish/reply IPC, no live account accessed, actual OAuth configuration and live qualification remain. CI pending."
             }
           ]
         },
@@ -2298,6 +2369,20 @@
               "round": 53,
               "result": "R052 isolated engagement fixture PASS",
               "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48402649505"
+            },
+            {
+              "kind": "explicit_read_only_pilot",
+              "round": 54,
+              "paths": [
+                "recorder/src/main/ipc/social-handlers.js",
+                "recorder/src/main/ipc/policy.js",
+                "recorder/src/renderer/control/social-workspace.js",
+                "recorder/src/renderer/control/index.html",
+                "recorder/src/main/social/providers/youtube-reader.js",
+                "recorder/src/main/social/youtube-read-pilot.js",
+                "recorder/test/youtube-read-pilot.test.js"
+              ],
+              "notes": "Explicit env-gated read-only YouTube desktop enrollment with native confirmation, system browser consent, exact channel ID verification, encrypted token store, read-scope refresh, manual owned video ID sync, bounded provider pages/records and explicit revoke/purge. No publish/reply IPC, no live account accessed, actual OAuth configuration and live qualification remain. CI pending."
             }
           ]
         },
@@ -2334,7 +2419,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 53,
+  "round": 54,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {

@@ -48,7 +48,7 @@
           <strong>Edit</strong> transcribes locally and makes non-destructive cuts. Render a new video before sharing it.
           <strong>Production</strong> generates editable titles, descriptions, captions and chapters; check them before export.
           <strong>Distribution</strong> supports local drafts and optional configured cloud sharing of a ready video up to 32 MiB.
-          Social account connection, live publishing and replies are not enabled in this development build.
+          Optional YouTube read-only pilot requires approved developer configuration and consent. Live publishing and sending replies are not enabled.
           Your original media remains local unless you explicitly initiate a cloud share.
         </p>
         <button id="btnDismissModesIntro" class="ghost mini">Got it</button>
@@ -487,7 +487,7 @@
           <button type="button" data-studio-view="inbox" aria-pressed="false">Inbox</button>
           <button type="button" data-studio-view="insights" aria-pressed="false">Insights</button>
         </nav>
-        <section id="studioChannels" class="card" hidden><div class="card-head"><h2>Channels</h2></div><p class="hint">Account enrollment and live synchronization are not enabled in this build.</p><div id="studioAccountList"></div></section>
+        <section id="studioChannels" class="card" hidden><div class="card-head"><h2>Channels</h2></div><p class="hint">YouTube read-only enrollment and manual comment sync require explicitly enabled developer configuration. Other channels and outbound social actions are unavailable.</p><div id="studioAccountList"></div></section>
         <section id="studioInbox" class="card" hidden>
           <div class="card-head"><h2>Audience inbox</h2><button type="button" id="studioInboxRefresh">Refresh local inbox</button></div>
           <div class="studio-social-filters"><label>Channel <select id="studioInboxPlatform"><option value="">All</option><option value="youtube">YouTube</option><option value="instagram">Instagram</option><option value="facebook">Facebook</option><option value="linkedin">LinkedIn</option><option value="tiktok">TikTok</option><option value="x">X</option></select></label>

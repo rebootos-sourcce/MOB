@@ -10,12 +10,27 @@
  async function channels(){
   const target=byId('studioAccountList');target.replaceChildren();
   try{
-   const rows=await api('social:accounts');
+   const [rows,pilot]=await Promise.all([api('social:accounts'),api('social:readPilotStatus')]);
+   if(pilot.enabled){
+    const field=el('input');field.placeholder='UC… channel ID';field.maxLength=24;field.setAttribute('aria-label','YouTube channel ID');
+    const info=el('p','Read-only pilot. Google consent required; nothing is published.','hint');
+    const connect=btn('Connect YouTube read-only',async()=>{connect.disabled=true;try{await api('social:connectYouTubeRead',{accountId:field.value.trim()});await channels();}catch(_){info.textContent='Connection failed or was declined. Check channel ID and pilot configuration.';}finally{connect.disabled=false;}});
+    target.append(info,field,connect);
+   }
    const names=['youtube','instagram','facebook','linkedin','tiktok','x'];
    for(const name of names){
     const matches=rows.filter(a=>a.platform===name);
     if(!matches.length)target.append(el('p',name+' — Not connected','hint'));
-    else for(const a of matches)target.append(el('p',name+' · '+(a.label||a.accountId)+' — '+a.status+' · Reply: '+a.reply));
+    else for(const a of matches){
+      target.append(el('p',name+' · '+(a.label||a.accountId)+' — '+a.status+' · Reply: '+a.reply));
+      if(pilot.enabled&&name==='youtube'&&a.status==='connected'){
+        const video=el('input');video.placeholder='11-character video ID';video.maxLength=11;video.setAttribute('aria-label','Owned YouTube video ID');
+        const result=el('p','','hint');result.setAttribute('role','status');
+        const sync=btn('Sync owned video comments',async()=>{sync.disabled=true;try{const r=await api('social:syncYouTubeVideo',{accountId:a.accountId,videoId:video.value.trim()});result.textContent='Added '+r.inserted+', updated '+r.updated+(r.complete?' · complete':' · partial: '+r.reason);}catch(_){result.textContent='Sync failed; check ownership, consent, quota or connection.';}finally{sync.disabled=false;}});
+        const disconnect=btn('Disconnect and revoke',async()=>{disconnect.disabled=true;try{await api('social:disconnectYouTubeRead',{accountId:a.accountId});await channels();}catch(_){result.textContent='Revocation not confirmed. Retry or use Google Account permissions.';}finally{disconnect.disabled=false;}});
+        target.append(video,sync,disconnect,result);
+      }
+    }
    }
   }catch(_){target.append(el('p','Unable to load local accounts.','hint'));}
  }
@@ -57,7 +72,7 @@
    if(id!==request)return;
    list.replaceChildren();
    for(const row of rows)list.append(comment(row,accounts));
-   status.textContent=rows.length?('Showing '+(offset+1)+'–'+(offset+rows.length)+' locally stored comments.'):('No comments in this view. Live synchronization is not enabled.');
+   status.textContent=rows.length?('Showing '+(offset+1)+'–'+(offset+rows.length)+' locally stored comments.'):('No stored comments in this view. Use Channels to sync when the read-only pilot is configured.');
    more.hidden=rows.length<100;
    await drafts();
   }catch(_){if(id===request){list.replaceChildren();status.textContent='Unable to load local inbox.';}}
