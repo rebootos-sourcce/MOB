@@ -153,6 +153,38 @@ assert.ok(E.srcVoiceCanon('all','').inventory.some(x=>x.kind==='psychology'&&x.c
  });
 }
 
+/* Adversarial public-catalog provenance fixtures use the owned source
+ * function directly; generated-engine parity is a separate required gate. */
+{
+ const fs=require('node:fs');
+ const sourceJS=fs.readFileSync(path.resolve(__dirname,'../atuned_src/engine/voice_intelligence.js'),'utf8');
+ const a=sourceJS.indexOf('function srcKnowledgePair(');
+ const b=sourceJS.indexOf('function srcKnowledgeExplicitRequest(',a);
+ assert.ok(a>=0&&b>a,'source relationship reader is available');
+ const lookup=new Function(sourceJS.slice(a,b)+';return {rel:srcKnowledgeRelationships,pair:srcKnowledgePair};')();
+ function fixtures(type='versioned_domain_to_blueprint_model',
+                   status='SOURCE_LEVEL_STRUCTURE_VERSIONED_NO_EQUIVALENCE',confidence){
+  const a='domain:01',b='blueprint:personal-model';
+  const edge={fromId:a,toId:b,type,status,sourceRef:'synthetic:review-only',reciprocalRequired:true};
+  if(confidence!==undefined)edge.confidence=confidence;
+  return {records:[
+   {id:a,name:'Knowledge',displaySlotOnly:false,linkedIds:[b],sourceEvidenceDigest:'a'.repeat(64),relationships:[edge]},
+   {id:b,name:'Personal Blueprint',displaySlotOnly:false,linkedIds:[a],sourceEvidenceDigest:'b'.repeat(64),
+    relationships:[Object.assign({},edge,{fromId:b,toId:a})]}
+  ]};
+ }
+ function count(db){return lookup.rel(db,'domain:01','blueprint:personal-model').length;}
+ assert.equal(count(fixtures()),1,'source-declared relationship stays readable');
+ assert.equal(lookup.pair(fixtures()).length,1,'legacy narrow Knowledge pair stays readable');
+ assert.equal(count(fixtures('invented_certified_link')),0,'reject unsupported relation type');
+ assert.equal(count(fixtures('versioned_domain_to_blueprint_model','OWNER_APPROVED')),0,'do not promote review to approval');
+ for(const confidence of [2,Infinity,'0.9']){
+  assert.equal(count(fixtures(undefined,undefined,confidence)),0,'reject malformed relationship confidence '+confidence);
+  assert.equal(lookup.pair(fixtures(undefined,undefined,confidence)).length,0,'legacy pair also rejects '+confidence);
+ }
+ assert.equal(count(fixtures(undefined,undefined,0.8)),1,'finite in-range confidence remains valid');
+}
+
 /* the 96-pattern content library, PORTED 2026-11-01: 32 ancestral, 32
  * generational, 32 parental, each with its own alternative explanations
  * and research anchors, never a diagnosis or a measured CQ. The library is a
