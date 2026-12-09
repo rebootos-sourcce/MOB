@@ -60,6 +60,13 @@
 }
 @media(prefers-reduced-motion:reduce){.chapter-fill,.channel li{transition:none}}
 @media print{.reading-compass{display:none!important}}
+
+/* Motion refinement: do not retain transforms on the result host of a fixed mobile compass. */
+.result:not([hidden]){animation:result-fade .2s ease-out both}
+.panel:not([hidden]){animation:panel-reveal .18s cubic-bezier(.2,.8,.2,1) both}
+@keyframes result-fade{from{opacity:0}to{opacity:1}}
+@keyframes panel-reveal{from{opacity:.65;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.result:not([hidden]),.panel:not([hidden]){animation:none}}
 </style>
 </head>
 <body>
