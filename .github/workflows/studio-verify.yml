@@ -2,7 +2,7 @@ name: Atune Studio isolated verification
 on:
   push:
     branches: ['studio/**']
-    paths: ['recorder/**', 'workers/**', 'docs/studio-mvp/**', 'scripts/studio-runner*', '.github/workflows/studio-verify.yml']
+    paths: ['recorder/**', 'workers/**', 'docs/studio-mvp/**', 'scripts/studio-runner*', 'scripts/studio-release-gate*', '.github/workflows/studio-verify.yml']
   pull_request:
     branches: ['studio/**']
   workflow_dispatch:
@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test scripts/studio-runner.test.cjs
+      - run: node --test scripts/studio-runner.test.cjs scripts/studio-release-gate.test.cjs
       - run: node scripts/studio-runner.cjs
   social-contract:
     runs-on: ubuntu-latest

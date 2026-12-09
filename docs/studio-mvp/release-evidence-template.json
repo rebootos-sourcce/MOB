@@ -1,0 +1,63 @@
+{
+  "commit": null,
+  "artifactSha256": null,
+  "pilot": {
+    "fixture": "human-pilot",
+    "commit": null,
+    "artifactSha256": null,
+    "observer": null,
+    "participants": [],
+    "defects": []
+  },
+  "checks": {
+    "isolated": {
+      "result": "NOT_RUN",
+      "commit": null,
+      "reference": null,
+      "reviewer": null
+    },
+    "windows-packaged": {
+      "result": "NOT_RUN",
+      "commit": null,
+      "reference": null,
+      "reviewer": null
+    },
+    "dependency-security": {
+      "result": "NOT_RUN",
+      "commit": null,
+      "reference": null,
+      "reviewer": null
+    },
+    "capture-soak": {
+      "result": "NOT_RUN",
+      "commit": null,
+      "reference": null,
+      "reviewer": null
+    },
+    "worker-staging": {
+      "result": "NOT_RUN",
+      "commit": null,
+      "reference": null,
+      "reviewer": null
+    },
+    "representative-asr": {
+      "result": "NOT_RUN",
+      "commit": null,
+      "reference": null,
+      "reviewer": null
+    },
+    "live-social": {
+      "result": "NOT_RUN",
+      "commit": null,
+      "reference": null,
+      "reviewer": null
+    }
+  },
+  "ownerApproval": {
+    "approved": false,
+    "commit": null,
+    "artifactSha256": null,
+    "reference": null,
+    "approver": null
+  }
+}

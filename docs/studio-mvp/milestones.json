@@ -1622,8 +1622,20 @@
         {
           "id": "T48",
           "title": "Pilot 5 representative creators, observe first-run journey, capture issues; fix all P0/P1, re-run affected gates.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "BLOCKED",
+          "evidence": [
+            {
+              "kind": "external_qualification_prepared",
+              "round": 65,
+              "paths": [
+                "docs/studio-mvp/INDEPENDENT-PILOT-RELEASE.md",
+                "docs/studio-mvp/release-evidence-template.json",
+                "scripts/studio-release-gate.cjs",
+                "scripts/studio-release-gate.test.cjs"
+              ],
+              "notes": "Prepared five-creator protocol and strict evidence structure validator. No human participants or physical machines available in this session; zero observed sessions. Blocked on recruitment, consent and independent observer after candidate qualification."
+            }
+          ]
         }
       ]
     },
@@ -1723,8 +1735,20 @@
         {
           "id": "T52",
           "title": "Independent final gate, owner signoff, release candidate tag; publish only with explicit approval; handoff evidence and next roadmap.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "BLOCKED",
+          "evidence": [
+            {
+              "kind": "external_qualification_prepared",
+              "round": 65,
+              "paths": [
+                "docs/studio-mvp/INDEPENDENT-PILOT-RELEASE.md",
+                "docs/studio-mvp/release-evidence-template.json",
+                "scripts/studio-release-gate.cjs",
+                "scripts/studio-release-gate.test.cjs"
+              ],
+              "notes": "Prepared read-only release gate; fails closed on incomplete 81-task register, missing matching checks/pilot and exact owner signoff. No independent reviewer or owner release authorization; no tag, merge, deployment or publication."
+            }
+          ]
         }
       ]
     },
@@ -2787,7 +2811,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 64,
+  "round": 65,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {
