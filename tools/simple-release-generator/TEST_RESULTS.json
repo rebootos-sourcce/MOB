@@ -1,12 +1,12 @@
 {
   "asOf": "2026-12-09",
-  "revision": "5a4f31e02405a26cd57781ac380110cd6e00ef67",
+  "revision": "9fbee1907fabce805fdc0a0bd540c959072e5cb1",
   "baselineBrowserChecks": {
     "passed": 22,
     "scope": "Demo 01 only"
   },
   "currentMockedRegression": {
-    "passed": 136,
+    "passed": 146,
     "tests": [
       "contract synchronization",
       "inline script parse",
@@ -143,12 +143,22 @@
       "HTML and JSON preserve exact contract labels",
       "HTML export escapes markup-like text",
       "embedded JSON cannot close its inert script block",
-      "portable HTML includes no external resource requests"
+      "portable HTML includes no external resource requests",
+      "interchange consent required",
+      "interchange version and manual-only scope",
+      "interchange excludes review receipt",
+      "interchange validates all 200 statements",
+      "interchange retains manually marked progress",
+      "unsupported exchange version rejected",
+      "invalid interchange progress rejected",
+      "bad interchange JSON rejected",
+      "oversize interchange JSON refused",
+      "interchange has no transport/storage side effects"
     ],
     "provider": "mocked",
     "semanticEvaluation": "not run",
     "ui": "DOM/scroll/storage doubles; a real browser was not used. User-entered progress and scroll tracking kept separate.",
-    "execution": "136/136 isolated JavaScript assertions across fetched branch source; mocked provider, storage, DOM and reading positions. Portability checks execute exportHTML() on synthetic 200-line contract and test JSON roundtrip/escaping. Actual Node CLI/Chromium, device and live semantic review still unverified."
+    "execution": "146/146 isolated JavaScript assertions executed from fetched GitHub source. Adapter tests use synthetic artifacts, pure functions, mock DOM/storage/provider. Node CLI, Chromium and human semantic review not run."
   },
   "currentBrowser": "unverified",
   "liveProvider": "unverified",
@@ -217,6 +227,25 @@
       "preserve exact labels",
       "escape script-closing markup and inert JSON payload",
       "no external-resource URLs in export"
+    ]
+  },
+  "currentInteroperabilityRound": {
+    "status": "local-only mockable adapter completed, integration NOT implemented",
+    "schema": "atuned.release-pattern.exchange",
+    "version": 1,
+    "privacy": "explicit consent to prepare envelope; no I/O; receipt excluded",
+    "codeCommit": "6c7d6f1b5975fbc5c1677bfbeaa2c82ca4f0b300",
+    "testCommit": "9fbee1907fabce805fdc0a0bd540c959072e5cb1",
+    "documents": [
+      "INTEROPERABILITY_HANDOFF.md",
+      "SECURITY_THREAT_MODEL.md"
+    ],
+    "production": "not authorized",
+    "remaining": [
+      "real mock main-app consumer",
+      "auth/consent and backend production review",
+      "human security signoff",
+      "live import interface separately authorized"
     ]
   }
 }
