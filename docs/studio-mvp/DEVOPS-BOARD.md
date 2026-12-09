@@ -1,6 +1,6 @@
 # Atune Studio — DevOps board
 
-Round 020 · 2026-12-09 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
+Round 021 · 2026-12-09 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
 
 | ID | Milestone | Owner | Accepted | Active | Blocked | Weight | Status |
 |---|---|---|---:|---:|---:|---:|---|
@@ -8,7 +8,7 @@ Round 020 · 2026-12-09 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
 | M01 | Release foundation and security | aaa-security | 0/5 | 4 | 0 | 8% | IN_PROGRESS |
 | M02 | Capture reliability | aaa-capture | 0/6 | 0 | 0 | 7% | NOT_STARTED |
 | M03 | Library and data integrity | aaa-data | 0/5 | 2 | 0 | 7% | IN_PROGRESS |
-| M04 | Editing and render correctness | aaa-edit | 0/7 | 2 | 0 | 8% | IN_PROGRESS |
+| M04 | Editing and render correctness | aaa-edit | 0/7 | 4 | 0 | 8% | IN_PROGRESS |
 | M05 | Transcription and production intelligence | aaa-intelligence | 0/6 | 0 | 0 | 7% | NOT_STARTED |
 | M06 | Voice and UX | aaa-voice-ux | 0/5 | 0 | 0 | 6% | NOT_STARTED |
 | M07 | Cloud distribution | aaa-cloud | 0/5 | 2 | 0 | 7% | IN_PROGRESS |
@@ -21,4 +21,4 @@ Round 020 · 2026-12-09 · Baseline `34c9f01b6cbe5b90a4e75d68687d852d24573382`
 | M14 | Additional channels and capability verification | aaa-social-connectors | 0/4 | 0 | 0 | 3% | NOT_STARTED |
 | M15 | Engagement qualification and privacy | aaa-qa | 0/4 | 0 | 0 | 5% | NOT_STARTED |
 
-Accepted 0/81. Actual distribution subviews and local inbox/drafts UI wired; latest CI pending. Live account enrollment, social publish/reply and insights remain disabled. No deploy or posting.
+Accepted 0/81. R017–R019 isolated verification passed. R020/R021 verification pending. Persistent edit history and no-op/full-cut guards added. No release or live social actions.

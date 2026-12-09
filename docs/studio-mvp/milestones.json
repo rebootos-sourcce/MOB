@@ -343,14 +343,38 @@
         {
           "id": "T21",
           "title": "Validate compose cuts, manual trim, filler/silence removal, retake, undo persistence and boundary cases.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "persistent_edl_history",
+              "round": 21,
+              "paths": [
+                "recorder/src/main/edl.js",
+                "recorder/src/main/ipc/edit-handlers.js",
+                "recorder/src/main/db/edl-history-schema.sql",
+                "recorder/test/edl-history.test.js"
+              ],
+              "notes": "Durable transaction-bound undo v7, authoritative source duration, no-op and full-cut guards; randomized invariants and reopen tests. CI pending; actual media and UI validation remain."
+            }
+          ]
         },
         {
           "id": "T22",
           "title": "Test overlapping cuts, zero-length/no-cut/full-cut handling, source vs output timebase, randomized EDL invariants.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "persistent_edl_history",
+              "round": 21,
+              "paths": [
+                "recorder/src/main/edl.js",
+                "recorder/src/main/ipc/edit-handlers.js",
+                "recorder/src/main/db/edl-history-schema.sql",
+                "recorder/test/edl-history.test.js"
+              ],
+              "notes": "Durable transaction-bound undo v7, authoritative source duration, no-op and full-cut guards; randomized invariants and reopen tests. CI pending; actual media and UI validation remain."
+            }
+          ]
         },
         {
           "id": "T23",
@@ -1165,7 +1189,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 20,
+  "round": 21,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {

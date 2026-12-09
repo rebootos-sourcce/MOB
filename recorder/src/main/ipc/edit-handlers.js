@@ -14,15 +14,15 @@ const derivativeRoot = () => path.join(app.getPath('userData'), 'derivatives');
 
 function register(sendControl) {
   // Apply a set of timeline cuts to a recording; returns updated EDL entries.
-  ipcMain.handle('edit:applyCuts', (_e, { recordingId, totalDurationMs, cuts }) => {
+  ipcMain.handle('edit:applyCuts', async (_e, { recordingId, cuts }) => {
     // These values flow straight into cut math with no validation before
     // this. recordings.duration_ms is nullable, and totalDurationMs was
     // being passed through unchecked — a null/NaN duration produced NaN
     // output_end_ms rows in edl_entries, which later became an unplayable
     // "NaN:NaN:NaN,NaN" exported caption file.
-    if (!recordingId || !db.get('SELECT id FROM recordings WHERE id = ?', [recordingId])) {
-      throw new Error('Recording not found: ' + recordingId);
-    }
+    const recording = db.get('SELECT duration_ms FROM recordings WHERE id = ?', [recordingId]);
+    if (!recording) throw Error('Recording not found');
+    const totalDurationMs = recording.duration_ms;
     if (!Number.isFinite(totalDurationMs) || totalDurationMs <= 0) {
       throw new Error('totalDurationMs must be a positive number');
     }
@@ -33,6 +33,7 @@ function register(sendControl) {
       throw new Error('cuts must be an array of { start_ms, end_ms } within [0, totalDurationMs]');
     }
     const entries = applyCuts(recordingId, totalDurationMs, cuts);
+    await db.flush();
     return { ok: true, entries };
   });
 
@@ -44,8 +45,9 @@ function register(sendControl) {
   // Undo the most recent applyCuts() for a recording. Repeated calls walk
   // back through the full history to the original uncut state — there was
   // no way to reverse a cut at all before this.
-  ipcMain.handle('edit:undo', (_e, { recordingId }) => {
+  ipcMain.handle('edit:undo', async (_e, { recordingId }) => {
     const entries = undoLastCut(recordingId);
+    await db.flush();
     return { ok: true, entries };
   });
   ipcMain.handle('edit:canUndo', (_e, { recordingId }) => ({ canUndo: canUndo(recordingId) }));
