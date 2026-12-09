@@ -36619,6 +36619,43 @@ function srcModelTake(raw,recovery){
  if(!s||/[\r\n]/.test(s)||s.length>(recovery?SRC_MODEL_MAX_TURN:SRC_MODEL_MAX_REPLY)||/\[[a-z]+\]/i.test(s))return '';
  return s;}
 
+/* A narrow dialogue guard for negotiated recovery, not a semantic judge.
+   A question is not answered by playing it back. Preserve deliberate
+   quotation requests and all other non-identical, potentially useful lines.
+   Any trimmed remainder still has to pass the original evidence gate. */
+function srcModelDialogueLine(line,current,act,previous){
+ var s=String(line||'').trim(),u=String(current||'').trim();
+ if(['question','explain','clarify','complain'].indexOf(act)<0||!u||!s)return {line:s,reason:''};
+ if(act!=='complain'&&/^(?:(?:(?:can|could|would|will) you\s+)?please\s+|(?:can|could|would|will) you\s+)?(?:repeat|quote|say back|read back)\b/i.test(u))return {line:s,reason:''};
+ var norm=function(v){return String(v||'').normalize('NFKC').toLowerCase().replace(/[’‘]/g,"'").replace(/[^\p{L}\p{N}']+/gu,' ').trim();};
+ var key=norm(u),reply=norm(s),prior=norm(previous);
+ // Short explicit questions also require an answer; retain ordinary short affirmations.
+ var questionMark=/[?？]$/.test(u),shortQuestion=act==='question'&&/^(?:why|how|what|when|where|who|which|whose|whom|can you|could you|do you|does that|is it)(?:\s|$)/.test(key);
+ // Match the explicit short request forms already classified by srcRecoveryAct.
+ var shortExplanation=act==='explain'&&/^(?:explain|define|compare)(?:\s|$)/.test(key);
+ var eligible=!!key&&(key.split(/\s+/).length>=3||questionMark||shortQuestion||shortExplanation);
+ if((eligible&&reply===key)||(act==='complain'&&prior&&reply===prior))return {line:'',reason:'echo_hold'};
+ // Consume repeated literal prefixes, not paraphrases. Every remainder still goes through the door.
+ if(eligible&&(questionMark||shortQuestion)){
+  var rest=s,removed=false;
+  // Match the complete question even when the user asked more than one.
+  // A partial match must never consume a different question.
+  while(rest){
+   var marks=/[?？]/g,mark,end=-1;
+   while((mark=marks.exec(rest))){
+    var prefix=norm(rest.slice(0,mark.index+1));
+    if(prefix===key){end=mark.index+1;break;}
+    if(key.indexOf(prefix+' ')!==0)break;
+   }
+   if(end<0)break;
+   rest=rest.slice(end).trim();removed=true;
+   if(!rest||norm(rest)===key)return {line:'',reason:'echo_hold'};
+  }
+  if(removed)return {line:rest,reason:'echo_repair'};
+ }
+ return {line:s,reason:''};
+}
+
 /* THE WORDS A PERSON READS ABOUT IT. One plain sentence before the first
    turn that would ever leave, the plan's term, and the switch that changes
    it later, and what status() says each time something changes or fails.
@@ -42546,7 +42583,7 @@ if(typeof module!=='undefined'&&module.exports){
                  SRC_MODEL_WORD_NAMES:SRC_MODEL_WORD_NAMES, SRC_MODEL_SAY:SRC_MODEL_SAY, srcModelNameParts:srcModelNameParts,
                  srcModelWho:srcModelWho, srcModelStrip:srcModelStrip, srcModelEligible:srcModelEligible,
                  srcModelMonth:srcModelMonth, srcModelCapped:srcModelCapped, srcModelBudget:srcModelBudget,
-                 srcModelConsent:srcModelConsent, srcModelConsentSession:srcModelConsentSession, srcModelTake:srcModelTake,
+                 srcModelConsent:srcModelConsent, srcModelConsentSession:srcModelConsentSession, srcModelTake:srcModelTake, srcModelDialogueLine:srcModelDialogueLine,
                  srcModelKind:srcModelKind, srcModelLead:srcModelLead, SRC_MODEL_SOCIAL:SRC_MODEL_SOCIAL,
                  srcModelAct:srcModelAct, srcTalkTurn:srcTalkTurn, srcTalkRecent:srcTalkRecent,
                  srcConversationRoute:srcConversationRoute, srcRecoveryEvidence:srcRecoveryEvidence, SRC_TALK_RECENT_MAX:SRC_TALK_RECENT_MAX,
