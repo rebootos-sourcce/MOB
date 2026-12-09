@@ -1,12 +1,12 @@
 {
   "asOf": "2026-12-09",
-  "revision": "4aac31e53d3f483b4ea4cb5ae213cc2d8164c64b",
+  "revision": "5a4f31e02405a26cd57781ac380110cd6e00ef67",
   "baselineBrowserChecks": {
     "passed": 22,
     "scope": "Demo 01 only"
   },
   "currentMockedRegression": {
-    "passed": 129,
+    "passed": 136,
     "tests": [
       "contract synchronization",
       "inline script parse",
@@ -136,12 +136,19 @@
       "legacy library migrates on explicit save only",
       "local UI remembers last saved revision",
       "cross-tab notification is read-only",
-      "stale UI save cannot overwrite other tab"
+      "stale UI save cannot overwrite other tab",
+      "portable HTML carries validated embedded JSON",
+      "exported JSON roundtrip preserves 200 statements",
+      "portable HTML has four readable practice sections",
+      "HTML and JSON preserve exact contract labels",
+      "HTML export escapes markup-like text",
+      "embedded JSON cannot close its inert script block",
+      "portable HTML includes no external resource requests"
     ],
     "provider": "mocked",
     "semanticEvaluation": "not run",
     "ui": "DOM/scroll/storage doubles; a real browser was not used. User-entered progress and scroll tracking kept separate.",
-    "execution": "129/129 isolated JS deterministic assertions from fetched committed sources; DOM, storage, provider and scroll mocked. Real two-tab browser races, Node CLI and Chromium/accessibility/visual acceptance are unverified."
+    "execution": "136/136 isolated JavaScript assertions across fetched branch source; mocked provider, storage, DOM and reading positions. Portability checks execute exportHTML() on synthetic 200-line contract and test JSON roundtrip/escaping. Actual Node CLI/Chromium, device and live semantic review still unverified."
   },
   "currentBrowser": "unverified",
   "liveProvider": "unverified",
@@ -198,6 +205,18 @@
       "No browser execution",
       "Local storage unencrypted",
       "Import/export unchanged"
+    ]
+  },
+  "currentPortabilityRound": {
+    "date": "2026-12-09",
+    "status": "mocked contract/export tests pass; real browser unverified",
+    "testCommit": "5a4f31e02405a26cd57781ac380110cd6e00ef67",
+    "coverage": [
+      "four sections and 200 ordered lines in standalone HTML",
+      "embedded tula.release-pattern JSON roundtrip",
+      "preserve exact labels",
+      "escape script-closing markup and inert JSON payload",
+      "no external-resource URLs in export"
     ]
   }
 }
