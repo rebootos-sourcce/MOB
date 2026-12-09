@@ -1,0 +1,2 @@
+# Round 033 — Final media save safety
+Stage output within chosen destination, fsync, publish by exclusive hard link; never overwrite another file even with a race. Failed/aborted/canceled saves retain raw, hardware retry uses same safe path. Reconciliation refuses empty, symlink and non-probed media. Filesystems without hard-link support fail closed; not yet qualified on actual Windows storage. CI pending. No deploy or social operations.

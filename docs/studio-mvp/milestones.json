@@ -245,6 +245,18 @@
                 "recorder/test/raw-stream.test.js"
               ],
               "notes": "Fixed duplicate writes on drain, queued chunks drained before end, bounded backlog and error settlement; exclusive UUID raw paths; no age-based deletion; retain original until successful DB flush. Actual disk-full/physical recording and atomic output publication remain."
+            },
+            {
+              "kind": "final_video_no_overwrite",
+              "round": 33,
+              "paths": [
+                "recorder/src/main/recording-files.js",
+                "recorder/src/main/main.js",
+                "recorder/src/main/db/reconcile.js",
+                "recorder/src/main/final-video.js",
+                "recorder/test/final-video.test.js"
+              ],
+              "notes": "Same-volume staged encode, fsync and exclusive link publication; collisions and canceled save retain raw, fallback uses same safe path; orphan scan excludes symlinks/empty or undecodable media. Unsupported hard-link volumes fail closed; explicit recovery UI and Windows/hardware tests remain. CI pending."
             }
           ]
         },
@@ -275,6 +287,18 @@
                 "recorder/test/raw-stream.test.js"
               ],
               "notes": "Fixed duplicate writes on drain, queued chunks drained before end, bounded backlog and error settlement; exclusive UUID raw paths; no age-based deletion; retain original until successful DB flush. Actual disk-full/physical recording and atomic output publication remain."
+            },
+            {
+              "kind": "final_video_no_overwrite",
+              "round": 33,
+              "paths": [
+                "recorder/src/main/recording-files.js",
+                "recorder/src/main/main.js",
+                "recorder/src/main/db/reconcile.js",
+                "recorder/src/main/final-video.js",
+                "recorder/test/final-video.test.js"
+              ],
+              "notes": "Same-volume staged encode, fsync and exclusive link publication; collisions and canceled save retain raw, fallback uses same safe path; orphan scan excludes symlinks/empty or undecodable media. Unsupported hard-link volumes fail closed; explicit recovery UI and Windows/hardware tests remain. CI pending."
             }
           ]
         }
@@ -366,6 +390,18 @@
                 "recorder/test/raw-stream.test.js"
               ],
               "notes": "Fixed duplicate writes on drain, queued chunks drained before end, bounded backlog and error settlement; exclusive UUID raw paths; no age-based deletion; retain original until successful DB flush. Actual disk-full/physical recording and atomic output publication remain."
+            },
+            {
+              "kind": "final_video_no_overwrite",
+              "round": 33,
+              "paths": [
+                "recorder/src/main/recording-files.js",
+                "recorder/src/main/main.js",
+                "recorder/src/main/db/reconcile.js",
+                "recorder/src/main/final-video.js",
+                "recorder/test/final-video.test.js"
+              ],
+              "notes": "Same-volume staged encode, fsync and exclusive link publication; collisions and canceled save retain raw, fallback uses same safe path; orphan scan excludes symlinks/empty or undecodable media. Unsupported hard-link volumes fail closed; explicit recovery UI and Windows/hardware tests remain. CI pending."
             }
           ]
         },
@@ -1588,7 +1624,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 32,
+  "round": 33,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {

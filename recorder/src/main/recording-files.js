@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('node:crypto');
 const {RawStream}=require('./raw-stream');
+const {saveFinalVideo}=require('./final-video');
 const { app } = require('electron');
 const ffmpeg = require('./ffmpeg');
 
@@ -40,9 +41,7 @@ class RawRecording {
   async finalize(outputPath, opts, onProgress, signal) {
     await this.end();
     if(this.hadError)throw this.hadError;
-    fs.mkdirSync(path.dirname(outputPath), { recursive: true });
-    const res = await ffmpeg.finalize(this.path, outputPath, opts, onProgress, signal);
-    return res;
+    return saveFinalVideo(outputPath,opts.format,temp=>ffmpeg.finalize(this.path,temp,opts,onProgress,signal),{signal});
   }
 }
 

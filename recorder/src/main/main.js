@@ -625,7 +625,11 @@ async function finalizeRecording(durationMs, rawVideoCodec) {
       defaultPath: outputPath,
       filters: format === 'mp4' ? [{ name: 'MP4 video', extensions: ['mp4'] }] : [{ name: 'WebM video', extensions: ['webm'] }]
     });
-    if (!res.canceled && res.filePath) outputPath = res.filePath;
+    if (res.canceled || !res.filePath) {
+      await raw.end();rec.state='idle';rec.startedAt=0;rec.markers=[];
+      rec.message='Save canceled. Raw recording retained at '+raw.path;publishState();return;
+    }
+    outputPath = res.filePath;
   }
 
   const finalizeAbort = new AbortController();
@@ -664,12 +668,12 @@ async function finalizeRecording(durationMs, rawVideoCodec) {
     // works but obscures.
     let err = caughtErr;
     // Hardware encoder missing/failing? Retry once with libx264.
-    if (!encoded && !raw.hadError && format === 'mp4' && s.recording.codec !== 'h264') {
+    if (!encoded && !raw.hadError && !finalizeAbort.signal.aborted && !/Output already exists|Output extension|Cannot safely publish/.test(err.message) && format === 'mp4' && s.recording.codec !== 'h264') {
       try {
         const retryRaw = raw; // raw file still exists because finalize failed before unlink
         const retryAbort = new AbortController();
         const result = await withTimeout(
-          ffmpeg.finalize(retryRaw.path, outputPath, {
+          retryRaw.finalize(outputPath, {
             format, codec: 'h264', quality: s.recording.quality, fps: s.recording.fps, durationMs, rawVideoCodec
           }, (p) => sendControl('finalize:progress', p), retryAbort.signal),
           FINALIZE_TIMEOUT_MS,
