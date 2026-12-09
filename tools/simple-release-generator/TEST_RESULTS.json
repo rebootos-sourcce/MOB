@@ -221,7 +221,8 @@
     "provider": "mocked",
     "semanticEvaluation": "not run",
     "ui": "DOM/scroll/storage doubles; a real browser was not used. User-entered progress and scroll tracking kept separate.",
-    "execution": "209/209 deterministic isolated JavaScript assertions executed against current fetched service/contract/UI/test with synthetic dependency doubles. Node CLI/actual app Chromium not run. Separate 18/18 budget checks also passed."
+    "execution": "209/209 isolated JS compatibility checks rerun against latest fetched shared contract, UI, service, and test sources after consent changes, using synthetic TextEncoder and mocked dependencies. Not native Node CLI or actual app Chromium.",
+    "revision": "4726ce660f8db510dc7b7131d347b317c814b15a"
   },
   "currentBrowser": "unverified",
   "liveProvider": "unverified",
@@ -973,6 +974,45 @@
       "Actual 50 candidate outputs and independent human semantic review A4",
       "Durable authenticated budget/security signoff A5",
       "Owner A7"
+    ]
+  },
+  "providerConsentRound": {
+    "date": "2026-12-09",
+    "status": "frontend explicit consent guards committed, synthetic DOM/provider checks pass; server-side authorization and browser/human review pending",
+    "commits": {
+      "ui": "316fdee2d816b8d7855190a22bd12f958019b9a0",
+      "focusedTest": "cf8a04d43a308058bb53d2c8ad2d3abb12392ddf",
+      "regressionFixture": "4726ce660f8db510dc7b7131d347b317c814b15a",
+      "browserGate": "6e2b38ca9dba8957ec217e25a706146098d72366",
+      "runner": "a79f5d19aa9b13163c938b4ca40c2db5a6dde6c0",
+      "readme": "f65dce4a75fa6f0512f18db205017c58f9daffe5",
+      "security": "03d77ca4cf583642f389d084da191a7e6199fadf"
+    },
+    "sourceBlobs": {
+      "ui": "24171115905ae2ec09f4ac2a18b2a827c983e864",
+      "test": "ade813979ab55c67380bbc4a675fe8db7cbb94d8",
+      "browser": "09c8ecc2448311c84bcfa1f6fb51271b353c9862",
+      "qaRunner": "d44178a9054e04aa66a99a62014e66a510c5acd2",
+      "mainSuite": "e767dc88b15b870ad2d7a7c61d8959dccc650f4e"
+    },
+    "evidence": {
+      "consentUiTests": 14,
+      "failed": 0,
+      "priorBudgetTests": 18,
+      "fullRegression": 209,
+      "mode": "synthetic DOM/provider mock and isolated JS compatibility; real current app Chromium NOT RUN"
+    },
+    "behaviors": [
+      "Visible initially unchecked AI data-sharing consent for connected mode",
+      "Explicit consent before Discover, Generate and AI pair suggestion",
+      "Story edits and sample selection revoke opt-in",
+      "Offline/manual import remains consent-independent"
+    ],
+    "limits": [
+      "No server authenticated consent record",
+      "Direct HTTP clients bypass frontend checkbox",
+      "No live provider called or authorized",
+      "Human consent usability and real-browser acceptance open"
     ]
   }
 }
