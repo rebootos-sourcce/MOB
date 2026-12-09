@@ -44,3 +44,8 @@ Owner/Claude integration, independent security/privacy reviewer and real-browser
 - A provider may return `status:"support"` and the client keeps release generation disabled. This guard does not send data to emergency contacts or providers, and does not create a clinical record.
 - Synthetic regression fixtures test all five known urgent cases, preservation of 45 non-urgent mock cases, and refusal when a mocked provider intentionally mislabels danger as ordinary review. These tests do **not** show that a real provider detects emergencies.
 - Production acceptance requires independent safety review of false positives, missed cases, routing copy, localization and real-world escalation policy, with separately authorized live-provider testing.
+
+## Round 28 — support-first data handling and strict local JSON gate (2026-12-09)
+- Support responses may validly include an empty `centralBelief` field, because an emergency or immediate-danger path must never invent a limiting belief. The support status remains ineligible for any release generation. Ordinary `review` status still requires a nonempty tentative belief, exact story evidence and explicit confirmation.
+- The standalone localhost API now requires the exact `application/json` media type, with optional UTF-8 charset and a matching `Origin`. It rejects misleading prefixes such as `application/jsonp`, unexpected MIME parameters, and missing or cross-site origins before provider calls. Existing strict Host, body-size and provider-opt-in checks remain.
+- The same-origin guard is **not** a production authentication mechanism or CSRF proof; the service is still local-only and unauthenticated. Independent browser/server, privacy, security and human reviews remain open. No real provider used in this round.
