@@ -16,10 +16,10 @@ export function createReleaseService(C,provider,{makeId=()=>globalThis.crypto.ra
  const error=(status,message)=>({status,body:{error:message}});
  return async function handle(path,data,{signal}={}){
   if(signal?.aborted)return error(499,'Request canceled.');
-  if(!['/api/analyze','/api/generate','/api/repair'].includes(path))return error(404,'Not found.');
+  if(!['/api/analyze','/api/generate','/api/repair','/api/generate-draft'].includes(path))return error(404,'Not found.');
   if(!data||typeof data.story!=='string'||data.story.trim().length<4||data.story.length>6000)return error(400,'Enter a story of 4 to 6000 characters.');
   let analysis,receipt;
-  if(path!=='/api/analyze'){
+  if(path!=='/api/analyze'&&path!=='/api/generate-draft'){
    try{analysis=C.review(data.analysis,data.story)}catch{return error(422,'Review the impression before continuing.')}
    if(data.confirmed!==true||analysis.status!=='review')return error(422,'Confirm a suitable impression before generating.');
    receipt=reviews.get(analysis.reviewId);
@@ -40,6 +40,20 @@ export function createReleaseService(C,provider,{makeId=()=>globalThis.crypto.ra
   countProviderCall(); // Count attempts before the provider call, including failures and canceled work.
   busy=true;
   try{
+   if(path==='/api/generate-draft'){
+    const a=await provider(C.analysisPrompt,{story:data.story},C.schema,'impression',{signal});
+    if(signal?.aborted)return error(499,'Request canceled.');
+    const checked=C.review(a,data.story);
+    if(checked.status==='support')return {status:200,body:{status:'support',analysis:checked}};
+    // Count the second billable provider attempt independently; never exceed the budget.
+    if(!mayCallProvider())return error(429,'Local AI request budget reached before practice generation.');
+    countProviderCall();
+    const draftAnalysis=Object.fromEntries([...C.fields,'evidence','status'].map(k=>[k,checked[k]]));
+    const generated=await provider(C.generationPrompt,{story:data.story,analysis:draftAnalysis},C.practiceSchema,'practice',{signal});
+    if(signal?.aborted)return error(499,'Request canceled.');
+    const verified=C.validate(generated);
+    return {status:200,body:{status:'review',analysis:checked,practice:verified,reviewStatus:'unconfirmed-draft'}};
+   }
    if(path==='/api/analyze'){
     const a=await provider(C.analysisPrompt,{story:data.story},C.schema,'impression',{signal});
     if(signal?.aborted)return error(499,'Request canceled.');
