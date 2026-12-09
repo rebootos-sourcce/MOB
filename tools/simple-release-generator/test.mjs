@@ -443,7 +443,7 @@ check('Generate is the only primary action',html.includes('id="generate" type="s
 check('old interpretation panel contains no visible controls',html.includes('<section id="handoff" hidden aria-hidden="true"></section>'));
 check('no abandoned sample or import buttons',!html.includes('id="example"')&&!html.includes('id="paste"')&&!html.includes('id="import"'));
 check('disconnected site never fabricates generated output',html.includes('AI generation is not connected to this preview yet.'));
-check('single Generate can chain analysis and practice',html.includes("const a=await post('/api/analyze'")&&html.includes("const p=await post('/api/generate'"));
+check('Generate requests a single unconfirmed draft endpoint',html.includes("const response=await post('/api/generate-draft'")&&!html.includes('confirmed:true},controller.signal'));
 check('iOS and Android mobile variants included',html.includes('dataset.platform=ios')&&html.includes('data-platform="android"'));
 
 console.log(JSON.stringify({passed:passed.length,tests:passed,provider:'mocked',semanticEvaluation:'not run'},null,2));
