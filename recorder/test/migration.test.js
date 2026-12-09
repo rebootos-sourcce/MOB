@@ -18,6 +18,7 @@ test('actual v3 to v7 migration is idempotent and preserves recordings',()=>fixt
  runMigrations(db);assert.equal(db.get('SELECT MAX(version) AS v FROM schema_version').v,7);assert.equal(backups(),1);
  assert.ok(db.get("SELECT name FROM sqlite_master WHERE name='studio_comment_sync'"));
  assert.ok(db.get("SELECT name FROM sqlite_master WHERE name='studio_approved_replies'"));
+ assert.ok(db.get("SELECT name FROM sqlite_master WHERE name='edl_undo'"));
  assert.equal(db.get('SELECT id FROM recordings').id,'recording');
  runMigrations(db);assert.equal(backups(),1);
  assert.equal(db.all('PRAGMA foreign_key_check').length,0);

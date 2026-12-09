@@ -1,0 +1,2 @@
+# Round 023 — EDL migration correction
+R021 CI: 129 recorder checks passed, three failed; actual migration registration missing because previous source replacement anchor did not match injected function signature. Corrected using checked anchor and added explicit table assertion. R020 isolated CI passed. R022 media checks and R023 corrected build pending verification. No acceptance gate or live action claimed. Next: inspect full CI and fix remaining failures; account enrollment, publishing and capture qualification.

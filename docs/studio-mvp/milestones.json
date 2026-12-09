@@ -294,6 +294,12 @@
               "round": 22,
               "result": "Isolated verification passed, fixture evidence only",
               "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48391487233"
+            },
+            {
+              "kind": "github_ci",
+              "round": 23,
+              "result": "R021 recorder tests 129 pass, 3 fail; v7 registration missing due to stale source anchor. Fixed actual migration registry with checked insertion and explicit table assertion. R023 rerun pending.",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48392402139"
             }
           ]
         },
@@ -361,6 +367,12 @@
                 "recorder/test/edl-history.test.js"
               ],
               "notes": "Durable transaction-bound undo v7, authoritative source duration, no-op and full-cut guards; randomized invariants and reopen tests. CI pending; actual media and UI validation remain."
+            },
+            {
+              "kind": "github_ci",
+              "round": 23,
+              "result": "R021 recorder tests 129 pass, 3 fail; v7 registration missing due to stale source anchor. Fixed actual migration registry with checked insertion and explicit table assertion. R023 rerun pending.",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48392402139"
             }
           ]
         },
@@ -379,6 +391,12 @@
                 "recorder/test/edl-history.test.js"
               ],
               "notes": "Durable transaction-bound undo v7, authoritative source duration, no-op and full-cut guards; randomized invariants and reopen tests. CI pending; actual media and UI validation remain."
+            },
+            {
+              "kind": "github_ci",
+              "round": 23,
+              "result": "R021 recorder tests 129 pass, 3 fail; v7 registration missing due to stale source anchor. Fixed actual migration registry with checked insertion and explicit table assertion. R023 rerun pending.",
+              "reference": "https://github.com/rebootos-sourcce/MOB/actions/runs/48392402139"
             }
           ]
         },
@@ -1247,7 +1265,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 22,
+  "round": 23,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {
