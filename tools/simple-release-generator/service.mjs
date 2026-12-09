@@ -6,10 +6,10 @@ export function createReleaseService(C,provider,{makeId=()=>globalThis.crypto.ra
  function prune(){for(const [id,v] of reviews)if(v.expires<=now())reviews.delete(id);while(reviews.size>=maxReviews)reviews.delete(reviews.keys().next().value)}
  const error=(status,message)=>({status,body:{error:message}});
  return async function handle(path,data){
-  if(!['/api/analyze','/api/generate'].includes(path))return error(404,'Not found.');
+  if(!['/api/analyze','/api/generate','/api/repair'].includes(path))return error(404,'Not found.');
   if(!data||typeof data.story!=='string'||data.story.trim().length<4||data.story.length>6000)return error(400,'Enter a story of 4 to 6000 characters.');
   let analysis;
-  if(path==='/api/generate'){
+  if(path!=='/api/analyze'){
    try{analysis=C.review(data.analysis,data.story)}catch{return error(422,'Review the impression before continuing.')}
    if(data.confirmed!==true||analysis.status!=='review')return error(422,'Confirm a suitable impression before generating.');
    const receipt=reviews.get(analysis.reviewId);
@@ -17,6 +17,11 @@ export function createReleaseService(C,provider,{makeId=()=>globalThis.crypto.ra
    // Only the three displayed review fields may be edited. Retain the original evidence and safety classification.
    for(const k of C.fields)if(!['title','coreStory','centralBelief'].includes(k)&&analysis[k]!==receipt.analysis[k])return error(422,'The review details changed. Discover again.');
    if(JSON.stringify(analysis.evidence)!==JSON.stringify(receipt.analysis.evidence))return error(422,'The original evidence changed. Discover again.');
+  }
+  let pair;
+  if(path==='/api/repair'){
+   try{pair=C.pairAt(data.practice,data.side,data.index)}catch{return error(422,'Invalid practice or pair address.')}
+   if(data.requestRepair!==true)return error(422,'Request a suggestion explicitly.');
   }
   if(busy)return error(429,'One generation at a time.');
   busy=true;
@@ -28,6 +33,12 @@ export function createReleaseService(C,provider,{makeId=()=>globalThis.crypto.ra
     return {status:200,body:{...checked,reviewId}};
    }
    const approved=Object.fromEntries([...C.fields,'evidence','status'].map(k=>[k,analysis[k]]));
+   if(path==='/api/repair'){
+    const schema={type:'object',additionalProperties:false,required:['release','reframe'],properties:{release:{type:'string'},reframe:{type:'string'}}};
+    const suggestion=await provider(C.generationPrompt+' For this repair return ONLY one release and one corresponding reframe at the supplied address. Keep the phase and channel; avoid repeating neighboring meanings. The user must review the suggestion.',{story:data.story,analysis:approved,pair,neighbors:[pair.index-1,pair.index+1].filter(i=>i>=0&&i<50).map(i=>C.pairAt(data.practice,pair.side,i))},schema,'repair');
+    C.replacePair(data.practice,pair.side,pair.index,suggestion.release,suggestion.reframe);
+    return {status:200,body:{release:suggestion.release,reframe:suggestion.reframe,side:pair.side,index:pair.index}};
+   }
    const p=await provider(C.generationPrompt,{story:data.story,analysis:approved},C.practiceSchema,'practice');
    return {status:200,body:C.validate(p)};
   }catch{return error(422,'The result could not be verified. Review the input or try again.')}
