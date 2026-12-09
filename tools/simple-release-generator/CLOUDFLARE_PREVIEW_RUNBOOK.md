@@ -5,7 +5,7 @@ Source branch: \`release/simple-generator-demo-mvp-20261208\`
 Scope: \`tools/simple-release-generator/\` only. Owner/Claude merges; do not touch main, the existing ATÜNED site, or the separate Attention Studio project.
 
 ## What is testable
-The static test URL runs the **latest committed standalone interface**: story entry, manual Discover handoff, imported interpretation and practice, 4×50 chapters, manual progress, pair editing/undo, opt-in browser local library, dark/light layout and portable HTML/JSON. It is **not** a connected live-AI demo. Cloudflare Pages will not run the localhost-only \`server.mjs\`. The app must show “Standalone mode · AI response import”; the AI consent checkbox should be hidden. Import only synthetic/test content. No Marin voice provider is enabled.
+The static test URL runs the **latest committed standalone interface**: story entry and one Generate button, existing saved practices via Library, 4×50 chapters, manual progress, pair editing/undo, opt-in browser local library, dark/light layout and portable HTML/JSON. It is **not** a connected live-AI demo; pressing Generate currently gives a short inline message that generation is unavailable. Cloudflare Pages will not run the localhost-only \`server.mjs\`. The interface must show no legacy Standalone/interpretation-import panel; the AI consent checkbox should be hidden. Import only synthetic/test content. No Marin voice provider is enabled.
 
 The build bundles **exactly five** files: \`index.html\`, \`_headers\`, \`robots.txt\`, \`404.html\`, \`build-info.json\`. It does not upload \`server.mjs\`, source test files, README documents, private files or environment variables. Headers hash-lock the current inline scripts and restrict network requests. \`build-info.json\` records the exact source commit (Cloudflare's \`CF_PAGES_COMMIT_SHA\`) and HTML SHA-256.
 
@@ -29,7 +29,7 @@ Upload **only the contents** of \`tools/simple-release-generator/.cloudflare-pre
 ## Exact acceptance checks after deployment
 - \`/build-info.json\` has a 40-character commit matching the branch; site source comes from that deployment.
 - Home renders on phone and desktop; dark/light; no console uncaught errors; responsive four-channel compass after synthetic 200-line import.
-- “Standalone mode · AI response import” appears. Discover instructs user to copy/request an interpretation from an external model with separate consent; the Cloudflare test site itself makes no AI request.
+- The hero shows only the main question and Generate. On this unconnected static preview, pressing Generate shows inline backend-unavailable feedback and never opens an interpretation-import panel or fabricates output.
 - Manual progress is distinct from reading position; local Save/Resume/Delete works under the chosen browser origin; HTML and JSON round trips work.
 - \`/api/analyze\` must **not** behave as a live AI endpoint on the static site. Check that secrets/server code were not published.
 - Cloudflare's live URL and actual screenshot/QA results must be recorded in \`TEST_RESULTS.json\` only after independently observed; until then A1/A2/A3 remain OPEN.
@@ -39,3 +39,6 @@ Requires separate owner approval and integration: Cloudflare Workers/Pages Funct
 
 ## Responsibility and release boundary
 Builder may commit the preview packaging on the branch and record proof. The Cloudflare account owner must connect GitHub and approve deployment/access in Cloudflare. No existing production site, secret, DNS or main branch is modified by packaging. Owner/Claude retains merge authority. This is an *offline Alpha preview*, not production acceptance or clinical validation.
+
+## Critical distinction after Round 34 UI revision
+This Cloudflare Pages setup is static-only. The previous copy/paste interpretation workflow has been removed at product-owner request. Until an authenticated, cost-limited backend is approved and added, the UI is a visual/Library preview, **not a functioning new release generator**. Do not label it a working one-click AI Alpha or enter sensitive personal stories assuming they are processed securely. Connected mode uses the separate `/api/generate-draft` endpoint in the standalone localhost service; it is not hosted by the current Pages build.
