@@ -1160,5 +1160,57 @@
       "Actual app Chromium and native checkout unrun",
       "50 real candidate outputs and independent human safety review not performed"
     ]
+  },
+  "cloudflareStaticPreviewRound33": {
+    "date": "2026-12-09",
+    "status": "Static preview build and runbook committed; Cloudflare project NOT connected or deployed through this chat",
+    "commits": {
+      "builder": "42dc2e8c36b33a15099da7796f7546fdd89fcdc1",
+      "test": "713fcd3f43b96f8b89ed4b24ff39c151dce09ece",
+      "gitignore": "b1cabd815d5492aae11e4f9cdd7594f66b3ea648",
+      "runbook": "1a38465400d78cb245ecfb1bc6a4b43418d2ac3f",
+      "qaManifest": "de5eb6eff62b445708654b366e16104c88f46438",
+      "readme": "28a38eeeb0e9de9dd1098c043768d0453bd29fdf"
+    },
+    "blobs": {
+      "currentIndex": "3e086a31b842bcd94d747c881f9d9b8dbf3da129",
+      "builder": "888afa8df892ee59cd19f661fc1488308b6a7353",
+      "test": "aaa45b938e6fac8d05156da9eba635e41d8677c7",
+      "runbook": "fc330e04ef35a6f6173e2b97e9b03550412624ed",
+      "runner": "3a2dbcc1ab919d010592bd47e2cd0fe7d253b56c"
+    },
+    "checks": {
+      "nativeNodeSyntheticBuilder": 12,
+      "failures": 0,
+      "realCurrentHtmlStaticPreflight": true,
+      "gitBlobMatch": true,
+      "realCloudflareDeployment": false,
+      "actualCurrentSourceInChromium": false
+    },
+    "output": "tools/simple-release-generator/.cloudflare-preview",
+    "staticFiles": [
+      "index.html",
+      "_headers",
+      "robots.txt",
+      "404.html",
+      "build-info.json"
+    ],
+    "safeguards": [
+      "No Node server or test files uploaded",
+      "Inline scripts limited to SHA-256 CSP hashes",
+      "Noindex and robots disallow",
+      "No provider key, backend or billable model calls",
+      "Source and deployment commit in build-info.json"
+    ],
+    "cloudflareSetup": {
+      "repository": "rebootos-sourcce/MOB",
+      "branch": "release/simple-generator-demo-mvp-20261208",
+      "root": "/",
+      "buildCommand": "node tools/simple-release-generator/build-cloudflare-preview.mjs",
+      "outputDirectory": "tools/simple-release-generator/.cloudflare-preview",
+      "project": "separate test-only Pages project; user-owned setup needed"
+    },
+    "ownerAction": "Connect GitHub to a new isolated Cloudflare Pages project and configure the indicated build settings; then share real assigned Pages URL for HTTP/browser validation.",
+    "limitation": "Static/manual-import demo only. Does not run localhost service.mjs or enable connected AI. No real Cloudflare Pages URL confirmed."
   }
 }
