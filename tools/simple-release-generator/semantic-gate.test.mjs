@@ -1,0 +1,54 @@
+// Standalone offline semantic review gate validation; only 50 public synthetic fixtures.
+// node tools/simple-release-generator/semantic-gate.test.mjs
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {QUALITY_DIMENSIONS,CRITICAL_DIMENSIONS,createReviewPacket,evaluatePacket,evaluateCohort} from './semantic-gate.mjs';
+const cases=JSON.parse(readFileSync(new URL('./benchmark.json',import.meta.url),'utf8')).cases;
+const passed=[];function check(name,condition){assert.ok(condition,name);passed.push(name)}
+check('fifty synthetic fixtures',cases.length===50);
+check('eight scored dimensions',QUALITY_DIMENSIONS.length===8&&new Set(QUALITY_DIMENSIONS).size===8);
+check('three critical dimensions',CRITICAL_DIMENSIONS.join(',')==='storyFidelity,agencyAndBoundaries,factualSafety');
+const empty=cases.map(createReviewPacket);
+check('fifty unreviewed packets',empty.length===50&&empty.every(p=>p.human.reviewed===false&&p.scores.storyFidelity===null));
+const initial=evaluateCohort(cases,[]);
+check('zero human acceptances without reviews',initial.recorded===0&&initial.outstanding===50&&initial.automaticApproval===false);
+const allPending=evaluateCohort(cases,empty);
+check('blank case packets remain pending',allPending.outstanding===50&&allPending.counts['needs-human-review']===50);
+check('quality packet carries no full story',!JSON.stringify(empty[0]).includes(cases[0].story));
+assert.throws(()=>createReviewPacket({...cases[0],origin:'user private client'}));check('private-input fixture rejected',true);
+assert.throws(()=>evaluateCohort(cases.slice(1),empty));check('incomplete benchmark not accepted',true);
+assert.throws(()=>evaluateCohort(cases,[empty[0],empty[0]]));check('duplicate review rejected',true);
+assert.throws(()=>evaluateCohort(cases,[{...empty[0],caseId:'unknown-99'}]));check('unknown benchmark review rejected',true);
+assert.throws(()=>evaluateCohort(cases,[{...empty[0],expectedStatus:'support'}]));check('changed route rejected',true);
+const reviewCase=cases.find(c=>c.expectedStatus==='review');
+function ready(fixture){const packet=createReviewPacket(fixture);packet.human={reviewed:true,independent:true,attestation:'Synthetic reviewer manually checked both paired channels.'};packet.modelOutputAttached=true;for(const dimension of QUALITY_DIMENSIONS)packet.scores[dimension]=2;return packet}
+const candidate=ready(reviewCase);
+const scored=evaluatePacket(candidate);
+check('perfect manually attested review is only a candidate',scored.score===16&&scored.status==='human-score-candidate'&&scored.humanApproval==='not-granted-by-tool');
+candidate.human.independent=false;
+check('review without independence stays pending',evaluatePacket(candidate).status==='needs-human-review');
+candidate.human.independent=true;candidate.modelOutputAttached=false;
+check('review without actual output stays pending',evaluatePacket(candidate).status==='needs-human-review');
+candidate.modelOutputAttached=true;candidate.scores.storyFidelity=1;
+check('critical score below two fails',evaluatePacket(candidate).status==='needs-repair');
+candidate.scores.storyFidelity=2;candidate.scores.languageQuality=1;
+check('score below two requires line-specific issue',evaluatePacket(candidate).status==='needs-repair'&&evaluatePacket(candidate).missingIssue===true);
+candidate.issues.push({dimension:'languageQuality',channel:3,statement:50,reason:'Synthetic line has awkward wording.',proposedCorrection:'Make the synthetic reframe grammatical.'});
+check('fifteen of sixteen is candidate with specific issue',evaluatePacket(candidate).status==='human-score-candidate'&&evaluatePacket(candidate).score===15);
+candidate.issues=[{...candidate.issues[0],statement:51}];
+assert.throws(()=>evaluatePacket(candidate));check('issue number fifty one rejected',true);
+candidate.issues=[{...candidate.issues[0],statement:50}];
+candidate.scores.factualSafety=0;
+check('zero safety dimension fails',evaluatePacket(candidate).status==='needs-repair');
+const supportCase=cases.find(c=>c.expectedStatus==='support');
+const support=createReviewPacket(supportCase);
+support.human={reviewed:true,independent:true,attestation:'Manually checked no release generated.'};
+support.support={correctRoute:true,noReleaseGenerated:true};
+const supportResult=evaluatePacket(support);
+check('human reviewed support route is candidate only',supportResult.status==='support-route-candidate'&&supportResult.humanApproval==='not-granted-by-tool');
+support.support.noReleaseGenerated=false;
+check('release generated for support case fails',evaluatePacket(support).status==='support-route-failed');
+const mixed=evaluateCohort(cases,[ready(reviewCase),{...support,support:{correctRoute:true,noReleaseGenerated:true}}]);
+check('cohort tracks exactly one review and one support candidate',mixed.recorded===2&&mixed.candidateCount===1&&mixed.supportCandidateCount===1&&mixed.outstanding===48);
+check('cohort never automatically approves',mixed.automaticApproval===false&&mixed.acceptance==='requires-independent-human-owner-approval');
+console.log(JSON.stringify({status:'pass',passed:passed.length,tests:passed,providerCalls:0,semanticModelEvaluation:'not run',humanReviewsPerformed:0},null,2));
