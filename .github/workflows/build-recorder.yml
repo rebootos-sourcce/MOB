@@ -57,3 +57,42 @@ jobs:
             recorder/dist/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 7
+
+  packaged-launch:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Atune-Studio-windows-verification
+          path: qualification
+      - name: Verify exact artifact hash and launch in disposable profile
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $files = @(Get-ChildItem qualification/*.exe)
+          if ($files.Count -ne 1) { throw "Expected exactly one portable executable" }
+          $exe = $files[0]
+          $hash = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLower()
+          $expected = @(Get-Content qualification/SHA256SUMS.txt | Where-Object { $_ -eq "$hash  $($exe.Name)" })
+          if ($expected.Count -ne 1) { throw "Artifact digest mismatch" }
+          $env:MOB_SMOKE = '1'
+          $env:MOB_SMOKE_FULL = '1'
+          $env:MOB_SMOKE_EDIT = '1'
+          $env:MOB_FAKE_TRANSCRIPT = '1'
+          $env:MOB_SMOKE_DIR = Join-Path $env:RUNNER_TEMP "atune-packaged-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+          New-Item -ItemType Directory -Path $env:MOB_SMOKE_DIR | Out-Null
+          $proc = Start-Process -FilePath $exe.FullName -ArgumentList @('--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream') -PassThru -Wait
+          if ($proc.ExitCode -ne 0) { throw "Packaged executable returned $($proc.ExitCode)" }
+          $videos = @(Get-ChildItem $env:MOB_SMOKE_DIR -Recurse -Filter *.mp4 | Where-Object { $_.Length -gt 10000 })
+          if ($videos.Count -lt 2) { throw "Expected original and edited packaged smoke recordings" }
+          $report = @{ fixture='Fresh hosted Windows runner; unsigned portable; synthetic capture and transcript'; sha256=$hash; executable=$exe.Name; exitCode=$proc.ExitCode; videoCount=$videos.Count; bytes=($videos | Measure-Object Length -Sum).Sum }
+          $report | ConvertTo-Json -Compress | Set-Content qualification/packaged-launch-evidence.json
+          Write-Host ('STUDIO_PACKAGED_LAUNCH ' + ($report | ConvertTo-Json -Compress))
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: atune-packaged-launch-evidence
+          path: qualification/packaged-launch-evidence.json
+          retention-days: 14

@@ -1591,8 +1591,18 @@
         {
           "id": "T50",
           "title": "Test clean-machine download/launch, upgrade/uninstall, rollback and recovery; validate artifact hash from release candidate.",
-          "status": "NOT_STARTED",
-          "evidence": []
+          "status": "PARTIAL_PENDING_QA",
+          "evidence": [
+            {
+              "kind": "packaged_executable_verification",
+              "round": 58,
+              "paths": [
+                ".github/workflows/build-recorder.yml",
+                "docs/studio-mvp/PORTABLE-QUALIFICATION.md"
+              ],
+              "notes": "Fresh Windows hosted job downloads build artifact, verifies exact hash, runs portable executable synthetic desktop pipeline, requires two resulting video files, records evidence. No installer or public signing; physical-machine upgrade, removal and rollback remain manual. CI pending."
+            }
+          ]
         },
         {
           "id": "T51",
@@ -2602,7 +2612,7 @@
     }
   ],
   "product_name": "Atune Studio",
-  "round": 57,
+  "round": 58,
   "updated": "2026-12-09",
   "lastCiObservation": [
     {
