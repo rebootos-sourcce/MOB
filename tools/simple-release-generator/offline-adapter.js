@@ -138,7 +138,7 @@
   if(/\b(?:not|never|no longer)\s+(?:feel(?:ing)?\s+)?(?:angry|sad|ashamed|afraid|anxious|overwhelmed|rejected|worthless|scared)\b/i.test(story))throw Error('Describe the feeling or experience you want to release now.');
   if(d.id==='shame'&&/^i (?:am|feel) (?:ashamed|embarrassed|humiliated)[.!]?$/i.test(story))throw Error('What are you ashamed or embarrassed about?');
   // Extract an evidence-backed context without inventing a speaker, body, or tense.
-  const subjectMatch=story.match(/\b(?:because|since|about|when|of|for)\s+([^.!?;]{4,150})/i);
+  const subjectMatch=story.match(/\b(?:afraid|scared|anxious|terrified)\s+(to\s+[^.!?;]{4,145})/i)||story.match(/\b(?:because|since|about|when|of|for)\s+([^.!?;]{4,150})/i);
   const subject=subjectMatch?subjectMatch[1].trim():'';
   const contextQuote=subject?'the experience I described as “'+subject+'”':'the experience I described';
   const anticipated=/\b(?:will|might|may|would|they.ll|if I)\b/i.test(story);
@@ -148,12 +148,16 @@
   const roots={scarcity:['I cannot sustain myself without guaranteeing enough resources','worthy of support and capable of taking responsible steps toward security','free to manage my resources, seek appropriate support and take practical steps without letting fear govern every choice'],overwhelm:['I must carry everything to be enough','worthy of rest and capable of carrying only what I can responsibly sustain','free to prioritize, set boundaries and receive help while meeting my responsibilities'],rejection:['other people’s acceptance determines my worth and belonging','inherently worthy of respect and capable of seeking mutual connection','free to express my needs, respect protective boundaries and choose relationships that support mutual respect']};
   const [root,repairTail,actionTail]=roots[d.id]||[d.root,d.repairTail,d.actionTail],context={...d,root,repairTail,actionTail};
   if(subject){context.cue='considering '+contextQuote;context.issue=d.issue+' in relation to '+contextQuote;}
+  // Keep specific family/relationship referents in the generated propositions, not only the headline.
+  if(d.id==='rejection'&&/\bfamily\b/i.test(story)){context.issue='perceived rejection within my family';context.threat='feeling unwanted within my family';context.cue='considering my place in my family';context.loss='my sense of family belonging';}
+  if(d.id==='shame'&&anticipated){context.cue='considering a judgment I anticipate';context.issue='my fear of a possible judgment'+(subject?' about “'+subject+'”':'');}
   const fill=t=>t.replace(/\{(\w+)\}/g,(_,k)=>{if(typeof context[k]!=='string')throw Error('Missing contextual rule term '+k);return context[k]});
   const L=left.map(([a,b],i)=>{if(['grief','apathy'].includes(d.id)&&i>=20&&i<30)a=a.replace(/^(?:frustrated|irritated|resentful|angry|bitter|exasperated|desperate|impatient)/,'discouraged');return ['that I am '+fill(a)+'.','I know that I am '+fill(b)+'.']});
   const R=right.map(([a,b])=>['that I am '+fill(a)+'.','I know that I am '+fill(b)+'.']);
   if(L.length!==50||R.length!==50)throw Error('Contextual rule address mismatch.');
   const sections=[L.map(p=>p[0]),R.map(p=>p[0]),L.map(p=>p[1]),R.map(p=>p[1])].map((statements,i)=>({label:C.LABELS[i],statements}));
   const practice=C.validate({sections});
+  if(sections.some(sec=>sec.statements.some(line=>E.srcSafe(line)||E.srcSafe(line.normalize('NFKC')))))throw Error('A proposed statement could not pass the safety review. Please clarify the experience.');
   // Explicit evidence and hypotheses. Do not assert the interpretation, body symptoms,
   // family behavior or identity conclusion as observed facts.
   const excerpt=story.slice(0,1200);
