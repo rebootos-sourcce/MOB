@@ -495,6 +495,17 @@ for(const section of meeting.practice.sections){
  assert.ok(section.statements[49].includes('“I expect to be dismissed”'));
 }
 assert.equal(box.ATUNED.audit(meeting.practice).findings.length,0);
+const meetingLines=meeting.practice.sections.flatMap(section=>section.statements);
+assert.equal(meetingLines.length,200);
+for(const unsupported of [
+ 'a future without meaningful connection',
+ 'how I participate in relationships',
+ 'people who appear to be accepted',
+ 'a possible dismissal of an idea, not a reported response'
+])assert.ok(meetingLines.every(line=>!line.includes(unsupported)),'Unsupported generic phrase: '+unsupported);
+assert.ok(meetingLines.some(line=>line.includes('my idea being dismissed')));
+assert.ok(meetingLines.some(line=>line.includes('ideas in future meetings')));
+
 // Neither a negated expectation nor an unsupported free-floating anticipation
 // becomes evidence that another person has rejected the speaker.
 for(const story of [
