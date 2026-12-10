@@ -243,7 +243,7 @@
   const griefLeft={
    7:['sensitive to reminders of {loss}','allowed to encounter reminders at my own pace'],
    15:['distressed by memories of {loss}','allowed to remember what mattered without resolving grief immediately'],
-   26:['afraid the ache around {loss} will never change','able to allow feelings to change without predicting when'],
+   26:['uncertain whether the ache around {loss} will change','able to allow feelings to change without predicting when'],
    36:['uncertain how to make room for life alongside {loss}','capable of choosing a manageable step without denying my grief'],
    47:['grieving {loss}','allowed to honor this connection and keep room for present life']
   };
