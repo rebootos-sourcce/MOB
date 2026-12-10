@@ -367,6 +367,36 @@ try{
       }
     }
   }
+  if(!smoke&&!offline&&!packaged){
+    // True localhost origin and Chromium localStorage, not the injected
+    // about:blank Map used by --offline. Synthetic key only, then clean up.
+    const initial=await evalPage(function(){
+      const key='atuned.release.qa.localhost.synthetic';
+      const empty=localStorage.getItem(key)===null;
+      const appUntouched=localStorage.getItem(ATUNED.libraryKey)===null;
+      localStorage.setItem(key,'one synthetic fixture');
+      return {origin:location.origin,empty,appUntouched,
+        written:localStorage.getItem(key)==='one synthetic fixture'};
+    });
+    check('real localhost storage fixture starts clean without saving a story',
+      /^http:\/\/127\.0\.0\.1:\d+$/.test(initial.origin)&&initial.empty&&initial.appUntouched&&initial.written);
+    await send('Page.reload',{ignoreCache:true});
+    let persisted=false;
+    for(let attempt=0;attempt<100;attempt++){
+      const state=await evalPage(function(){
+        const key='atuned.release.qa.localhost.synthetic';
+        if(document.readyState!=='complete'||!window.ATUNED)return {ready:false};
+        const result={ready:true,stored:localStorage.getItem(key)==='one synthetic fixture',
+          appUntouched:localStorage.getItem(ATUNED.libraryKey)===null};
+        localStorage.removeItem(key);
+        result.cleaned=localStorage.getItem(key)===null;
+        return result;
+      });
+      if(state.ready){persisted=state.stored&&state.appUntouched&&state.cleaned;break}
+      await new Promise(ok=>setTimeout(ok,50));
+    }
+    check('actual Chromium same-origin storage survives reload and synthetic fixture is removed',persisted);
+  }
   if(packaged&&exportedHtmlPath){
     // Reopen the actual downloaded disk file in Chrome, still in offline mode.
     // This tests portable rendering, not real-origin localStorage or semantics.
