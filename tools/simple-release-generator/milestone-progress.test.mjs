@@ -11,7 +11,7 @@ check('only exact-code native checklist gate marked complete',result.gatesClosed
 check('each percentage is exact rounded fraction',result.gates.every(x=>x.readinessPercent===Math.round(100*x.completed/x.total)));
 check('no fabricated human semantic work',data.gates[3].items[2].done===false&&data.gates[3].items[3].done===false);
 check('no owner acceptance',result.gates.find(x=>x.id==='A7').completed===0);
-check('exact tested code receipt recorded',data.lastVerifiedCodeCommit==='cfc079d10d6a57de3c127a2a1fc4dfa0e0b6dcf7'&&data.lastVerifiedWorkflowUrl.includes('48588966725'));
+check('exact tested code receipt recorded',data.lastVerifiedCodeCommit==='39f77e629623a570ddf3be9c5c78caec864b04ad'&&data.lastVerifiedWorkflowUrl.includes('48596917094'));
 const a1Receipt=readFileSync(new URL('./R62_NATIVE_ACCEPTANCE_EVIDENCE.md',import.meta.url),'utf8');
 check('A1 receipt records real code head and CI',a1Receipt.includes(data.lastVerifiedCodeCommit)&&a1Receipt.includes(data.lastVerifiedWorkflowUrl)&&a1Receipt.includes('23/23'));
 check('seven-gate scorecard does not claim global MVP',result.gatesClosed===1&&data.gates[6].items.every(x=>x.done===false));
