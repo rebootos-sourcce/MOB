@@ -385,7 +385,7 @@ try{
     for(let attempt=0;attempt<100;attempt++){
       const state=await evalPage(function(){
         const key='atuned.release.qa.localhost.synthetic';
-        if(document.readyState!=='complete'||!window.ATUNED)return {ready:false};
+        if(document.readyState!=='complete'||!window.ATUNED||performance.getEntriesByType('navigation')[0]?.type!=='reload')return {ready:false};
         const result={ready:true,stored:localStorage.getItem(key)==='one synthetic fixture',
           appUntouched:localStorage.getItem(ATUNED.libraryKey)===null};
         localStorage.removeItem(key);
