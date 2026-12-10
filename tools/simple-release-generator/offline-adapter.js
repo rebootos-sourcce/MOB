@@ -156,7 +156,7 @@
   const fearedJudgment=d.id==='shame'?story.match(/\b(?:they['’]ll|people will|others will)\s+(?:think|say)\s+([^.!?;]{4,145})/i):null;
   const subjectMatch=reportedJudgment||fearedJudgment||story.match(/\b(?:afraid|scared|anxious|terrified)\s+(to\s+[^.!?;]{4,145})/i)||story.match(/\b(?:because|since|about|when|of|for)\s+([^.!?;]{4,150})/i);
   // Do not incorporate a later contrast or denial into the exact subject.
-  const subject=subjectMatch?subjectMatch[1].split(/,?\s+\b(?:but|however)\b/i)[0].trim():'';
+  const subject=subjectMatch?subjectMatch[1].split(/,?\s+\b(?:but|however)\b/i)[0].trim().replace(/^(?:of|about)\s+(?=\S)/i,''):'';
   const contextQuote=subject?'the experience I described as “'+subject+'”':'the experience I described';
   const anticipated=/\b(?:will|might|may|would|they.ll|if I)\b/i.test(story);
   const expressed=/\b(?:said|called|told|criticized)\b/i.test(story)&&!anticipated;
