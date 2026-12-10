@@ -30,3 +30,11 @@ Historical failing CI https://github.com/rebootos-sourcce/MOB/actions/runs/48584
 - Browser screenshots at 320×700 dark, 390×844 dark and 1440×900 light visually inspected for obvious asymmetric clipping; none noted. Independent art/UX, actual mobile touch/screen-reader, and owner acceptance **not recorded**.
 - [Direct public Cloudflare Pages app](https://ae2e1076.atuned-release-alpha-preview.pages.dev) exact code SHA; API `deploy/success` verified.
 - Synthetic corpus 14 complete candidate decks / 45 non-emergency, 31 clarification/unsupported, 5 emergency support; independent human semantic scoring 0/50 and final text MVP acceptance open. A1 evidence refreshed; A2–A7 remain open. All tests must rerun at final frozen head.
+
+## Expanded native QA — verified 2026-12-10
+- **Exact tested code commit:** `1253efb64a7f00386b19aab98f21f90d24447bf1`.
+- **GitHub Actions run:** https://github.com/rebootos-sourcce/MOB/actions/runs/48601943082 — **SUCCESS**, 24/24 native suites, 252/252 core assertions, 149/149 offline Chromium and 129/129 localhost Chromium. Ten source digests; exact head matched.
+- **Native QA receipt:** https://github.com/rebootos-sourcce/MOB/actions/runs/48601943082/artifacts/16431102856 .
+- **Direct verified Cloudflare deployment:** https://d63eb0a7.atuned-release-alpha-preview.pages.dev .
+- 15 candidate decks out of 45 non-emergency synthetic cases; 5 support-only emergency cases, 30 clarification routes, 0 independent human reviews. No provider requests. 
+- Subsequent application-uncertainty code was exercised in compatibility checks; run 48602949180 was cancelled and run 48603068159 failed due to a stale scorecard test expecting the historical R65 receipt. Do not label either as accepted. Repair the receipt validator and rerun exact-head CI.
