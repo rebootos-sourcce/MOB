@@ -37130,10 +37130,36 @@ function srcRecoveryAct(o){
  return 'say';
 }
 
+/* CQAI-006's own named gap, closed for the one surface that can close it
+   honestly: Insight's answer already carries, on every segment, exactly
+   what it is grounded in (insight.js's own src array: a trace key, a
+   NODES id, a provenance tag), because insightConversationAnswer refuses
+   a generative claim by design (its own comment: "No arbitrary utterance
+   or private record leaves this function"). This turns that same real
+   data into the field CQAI-006 names, a rename and an expose, never a
+   second, independent evidence system: an insight claim is a segment's
+   own text, and its evidenceIds are that segment's own src, unchanged. A
+   segment with an empty src (every 'model'-kind commentary line already
+   carries one) surfaces as an empty evidenceIds array, never a fabricated
+   id. */
+function srcClaimsOf(answer){
+ if(!answer||!Array.isArray(answer.segments))return [];
+ return answer.segments.map(function(s){
+  return {text:(s&&typeof s.text==='string')?s.text:'',
+   evidenceIds:(s&&Array.isArray(s.src))?s.src.slice():[]};});}
+
 /* One host-free turn decision for both surfaces. The Journal's own act and
    existing context stay authoritative; Insight answers only from its scoped
    computed evidence. It never sends a selected reading or journal entry to
-   the provider by implication, and an action remains a local command. */
+   the provider by implication, and an action remains a local command.
+
+   claims IS CQAI-006'S FIELD, always present, never guessed. Insight fills
+   it from the answer it already composed (srcClaimsOf, above). Journal
+   stays an empty array here on purpose: a Journal reply is not yet
+   composed at the point this function decides act/eligibility (the v2
+   model's own text, or a deterministic composer line built further down
+   the pipeline), so there is nothing yet to cite without inventing it.
+   That boundary is named, not hidden. */
 function srcConversationRoute(surface,text,o){
  o=o||{};
  var identity=SRC_IDENTITY.version;
@@ -37143,22 +37169,22 @@ function srcConversationRoute(surface,text,o){
    var why=srcRecoveryEligible(facts), act=srcRecoveryAct(facts);
    return {surface:surface,identityVersion:identity,act:act,
     modelEligible:!why,reason:why,recovery:true,revision:SRC_TALK_RECOVERY_REVISION,answer:null,
-    dialogue:srcRecoveryPlan(facts,act)};
+    claims:[],dialogue:srcRecoveryPlan(facts,act)};
   }
   var oldWhy=srcModelEligible(facts);
   var local={surface:surface,identityVersion:identity,act:srcModelAct(facts),
-   modelEligible:!oldWhy,reason:oldWhy,answer:null};
+   modelEligible:!oldWhy,reason:oldWhy,answer:null,claims:[]};
   // Explicit local planner opt-in for the host when recovery is unavailable.
   // It must not authorize any model call or change legacy transport fields.
   if(facts.dialogueLocal===true)local.dialogue=srcRecoveryPlan(facts,srcRecoveryAct(facts));
   return local;}
  if(surface!=='insight')return {surface:surface,identityVersion:identity,
-  act:'',modelEligible:false,reason:'route_ineligible',answer:null};
+  act:'',modelEligible:false,reason:'route_ineligible',answer:null,claims:[]};
  if(o.safe)return {surface:surface,identityVersion:identity,act:'safe',
-  modelEligible:false,reason:'safety_hold',answer:null};
+  modelEligible:false,reason:'safety_hold',answer:null,claims:[]};
  var answer=insightConversationAnswer(o.context,String(text||''));
  return {surface:surface,identityVersion:identity,act:answer?'explain':'clarify',
-  modelEligible:false,reason:answer?'':'unsupported_claim',answer:answer};}
+  modelEligible:false,reason:answer?'':'unsupported_claim',answer:answer,claims:srcClaimsOf(answer)};}
 
 /* exported through engine/export.js, which loads after this file and assigns
    module.exports whole, so an Object.assign here would be overwritten */
@@ -42900,7 +42926,7 @@ if(typeof module!=='undefined'&&module.exports){
                  srcModelConsent:srcModelConsent, srcModelConsentSession:srcModelConsentSession, srcModelTake:srcModelTake, srcModelDialogueLine:srcModelDialogueLine,
                  srcModelKind:srcModelKind, srcModelLead:srcModelLead, SRC_MODEL_SOCIAL:SRC_MODEL_SOCIAL,
                  srcModelAct:srcModelAct, srcTalkTurn:srcTalkTurn, srcTalkRecent:srcTalkRecent,
-                 srcConversationRoute:srcConversationRoute, srcRecoveryEvidence:srcRecoveryEvidence, SRC_TALK_RECENT_MAX:SRC_TALK_RECENT_MAX,
+                 srcConversationRoute:srcConversationRoute, srcClaimsOf:srcClaimsOf, srcRecoveryEvidence:srcRecoveryEvidence, SRC_TALK_RECENT_MAX:SRC_TALK_RECENT_MAX,
                  SRC_TALK_RECOVERY_REVISION:SRC_TALK_RECOVERY_REVISION, srcRecoveryEligible:srcRecoveryEligible, srcRecoveryAct:srcRecoveryAct,
                  SRC_IDENTITY:SRC_IDENTITY, srcIdentityPlan:srcIdentityPlan,
                  srcVetLine:srcVetLine, srcLineReason:srcLineReason, srcModelRepair:srcModelRepair,
