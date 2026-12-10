@@ -696,6 +696,19 @@ try{
     check('actual Chromium same-origin storage survives reload and synthetic fixture is removed',persisted);
   }
   if(packaged&&exportedHtmlPath){
+    // Real-origin export-injection: while the app is still served from the local
+    // origin, generate from a story carrying <script> and onerror payloads and
+    // capture the exported artifact. The payload reaches the verbatim core-story
+    // echo, so reopening this file exercises the real execution path, not only
+    // string escaping. Captured here, before we navigate away to reopen files.
+    await evalPage(function(){
+      const story='My family </scr'+'ipt><scr'+'ipt>window.__xssCanary=1</scr'+'ipt> <img src=x onerror="window.__xssCanary2=1"> hates me and I feel rejected';
+      const i=document.getElementById('story');i.value=story;i.dispatchEvent(new Event('input',{bubbles:true}));
+      document.getElementById('form').requestSubmit(document.getElementById('generate'));
+    });
+    let hostileExport=null;
+    for(let i=0;i<100;i++){hostileExport=await evalPage(function(){return document.querySelectorAll('.channel ol li').length>=200&&typeof exportHTML==='function'?exportHTML():null});if(hostileExport)break;await new Promise(r=>setTimeout(r,50))}
+    check('hostile-story practice generates and exports a complete artifact',!!hostileExport&&(hostileExport.match(/<li>/g)||[]).length===200);
     // Reopen the actual downloaded disk file in Chrome, still in offline mode.
     // This tests portable rendering, not real-origin localStorage or semantics.
     await send('Page.navigate',{url:'file://'+exportedHtmlPath});
@@ -728,6 +741,17 @@ try{
     try{const printed=await send('Page.printToPDF',{printBackground:true});printedPdf=Buffer.from(printed.data||'','base64')}catch{}
     check('reopened standalone artifact prints to a non-blank multi-page PDF offline',
       !!printedPdf&&printedPdf.length>8000&&printedPdf.subarray(0,5).toString('latin1')==='%PDF-'&&/@media print/.test(exportedForPrint));
+    if(hostileExport){
+      // Reopen the captured hostile export and prove NOTHING executes: no canary
+      // set, no injected <img>, only the inert JSON island, full 200-line render.
+      const hostilePath=join(profile,'hostile-export.html');
+      await writeFile(hostilePath,hostileExport);
+      await send('Page.navigate',{url:'file://'+hostilePath});
+      let canary=null;
+      for(let i=0;i<100;i++){canary=await evalPage(function(){return document.readyState==='complete'?{xss:window.__xssCanary,xss2:window.__xssCanary2,scripts:[...document.scripts].map(s=>s.type),img:!!document.querySelector('img[src="x"]'),lines:document.querySelectorAll('ol li').length,island:(function(){try{return JSON.parse(document.getElementById('tula-release-data').textContent).sections.length}catch{return 0}})()}:null});if(canary&&canary.lines>=200)break;await new Promise(r=>setTimeout(r,50))}
+      check('reopened hostile export executes no injected script at real origin (export-injection)',
+        !!canary&&canary.xss===undefined&&canary.xss2===undefined&&!canary.img&&canary.scripts.every(t=>t==='application/json')&&canary.lines===200&&canary.island===4);
+    }
   }
   check('no uncaught page script exceptions',uncaught.length===0);
   check('no provider POST requests',posts===0);
