@@ -28,7 +28,7 @@ function validIssue(issue){
  &&Number.isInteger(issue.statement)&&issue.statement>=1&&issue.statement<=50
  &&isText(issue.reason)&&isText(issue.proposedCorrection);
 }
-function evaluatePacket(p){
+export function evaluatePacket(p){
  if(!p||p.schema!==REVIEW_SCHEMA||p.version!==REVIEW_VERSION||!isText(p.caseId)||!['review','support'].includes(p.expectedStatus)||p.source!=='synthetic-benchmark')throw Error('Invalid quality-review packet.');
  if(!p.human||typeof p.human!=='object'||!p.scores||typeof p.scores!=='object'||!Array.isArray(p.issues)||!p.support||typeof p.support!=='object')throw Error('Incomplete quality-review packet.');
  if(p.issues.some(i=>!validIssue(i)))throw Error('Quality issues need a dimension, channel 0–3, statement 1–50, reason and correction.');
