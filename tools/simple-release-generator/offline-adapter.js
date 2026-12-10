@@ -201,9 +201,21 @@
    const quoted='“'+subject+'”';
    context.issue='hesitation about an anticipated dismissal when sharing an idea';
    context.cue='considering sharing an idea while expecting dismissal';
-   context.threat='a possible dismissal of an idea, not a reported response';
-   context.goal='speaking thoughtfully while assessing actual feedback';
-   context.loss='my opportunity to contribute an idea';
+   // A short anticipated feedback scenario is not evidence of relationship
+   // failure, isolation, or actual dismissal. Bind the existing 50-pair grammar
+   // to the meeting, not its generic belonging defaults.
+   context.threat='my idea being dismissed';
+   context.need='my need to contribute and receive fair consideration';
+   context.goal='speaking thoughtfully about my idea';
+   context.resource='my ideas and opportunities to contribute';
+   context.support='appropriate feedback about my idea';
+   context.loss='a chance to share my idea';
+   context.limit='what I can influence about how my idea is received';
+   context.choice='when and how I choose to share my idea';
+   context.other='people who share ideas in meetings';
+   context.identity='unable to share my idea without knowing the reaction';
+   context.avoid='offering an idea before knowing how it will be received';
+   context.future='ongoing hesitation before offering ideas in future meetings';
    context.root='the expectation '+quoted+' means I should hold back my idea before hearing an actual response';
    context.repairTail='capable of considering '+quoted+' without treating anticipated dismissal as an established response, and worthy of fair consideration';
    context.actionTail='free to offer my idea when appropriate even if '+quoted+' comes to mind, assess real feedback and retain healthy boundaries';
