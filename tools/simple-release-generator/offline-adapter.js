@@ -218,6 +218,22 @@
    }
    context.cue='considering '+stated;
   }
+  // R59: avoid recycling the same final worth/disconnection premise for
+  // different named experiences. The interpretation remains a hypothesis.
+  // Present numbness or limited engagement is not a lifelong prognosis.
+  if(subject&&['apathy','unworthiness'].includes(d.id)){
+   const stated='“'+subject+'”';
+   if(d.id==='apathy'){
+    context.root='the disconnection I notice around '+stated+' means that future engagement or choices cannot matter';
+    context.repairTail='worthy of care around '+stated+' even when engagement is difficult and the future is not predictable';
+    context.actionTail='free to respond to '+stated+' through rest, appropriate support or a manageable experiment without forcing enthusiasm';
+   }else{
+    context.root='my judgment about '+stated+' decides whether I deserve basic dignity';
+    context.repairTail='worthy of dignity while I examine the facts around '+stated+' and learn what is relevant';
+    context.actionTail='free to address '+stated+', seek fair feedback and act with self-respect without requiring perfection';
+   }
+   context.cue='considering '+stated;
+  }
   // Actual criticism and feared criticism are not the same event. Keep
   // this difference explicit in the tentative root premise and each repair.
   if(d.id==='shame'&&subject){
@@ -362,7 +378,7 @@
   const storyFocus=subject?'The words “'+subject+'” place '+d.issue+' at the center.':'This account centers on '+d.issue+'.';
   const analysis=Object.assign(Object.fromEntries(C.fields.map(k=>[k,''])),{
    title,coreStory:'“'+excerpt+'”\n\n'+storyFocus+' One possible question is whether '+context.threat+' might affect '+context.need+'.\n\n'+context.distortion+' The practice examines whether the experience has been taken to mean more about personal worth or choice than the available facts support.',
-   centralBelief:rejectionSource?'I may treat '+rejectionSource+'’s response as the measure of my worth and belonging.':actualLoss?'I may interpret “'+actualLoss[0].toLowerCase()+'” as proof that future meaning is beyond reach.':subject&&['scarcity','overwhelm','anger'].includes(d.id)?'I may treat “'+subject+'” as proof that '+(d.id==='scarcity'?'I must control every possibility to meet my needs.':d.id==='overwhelm'?'I must carry every responsibility without limits or help.':'my choices cannot matter unless I change the event.') :d.id==='shame'&&subject?'I may treat a '+(anticipated?'feared':expressed?'reported':'possible')+' judgment connected to “'+subject+'” as a verdict on my entire worth.':d.id==='fear'&&subject?'I may mistake uncertainty around “'+subject+'” for proof that I have no meaningful choices.':d.belief,trigger:excerpt,emotion:'',body:'',behavior:'Possible response: '+d.over,origin:'',intention:d.goal,region:d.region,nerves:'Not reported; no nerve location inferred.',fetters:d.fetters,somaticTone:'Not reported.',energeticSignature:'Symbolic theme: '+d.issue,evidence:[excerpt],status:'review'
+   centralBelief:rejectionSource?'I may treat '+rejectionSource+'’s response as the measure of my worth and belonging.':actualLoss?'I may interpret “'+actualLoss[0].toLowerCase()+'” as proof that future meaning is beyond reach.':subject&&['apathy','unworthiness'].includes(d.id)?'I may treat “'+subject+'” as proof that '+(d.id==='apathy'?'the difficulty engaging now will determine all future possibilities.':'my dignity depends on an absolute judgment about this issue.') :subject&&['scarcity','overwhelm','anger'].includes(d.id)?'I may treat “'+subject+'” as proof that '+(d.id==='scarcity'?'I must control every possibility to meet my needs.':d.id==='overwhelm'?'I must carry every responsibility without limits or help.':'my choices cannot matter unless I change the event.') :d.id==='shame'&&subject?'I may treat a '+(anticipated?'feared':expressed?'reported':'possible')+' judgment connected to “'+subject+'” as a verdict on my entire worth.':d.id==='fear'&&subject?'I may mistake uncertainty around “'+subject+'” for proof that I have no meaningful choices.':d.belief,trigger:excerpt,emotion:'',body:'',behavior:'Possible response: '+d.over,origin:'',intention:d.goal,region:d.region,nerves:'Not reported; no nerve location inferred.',fetters:d.fetters,somaticTone:'Not reported.',energeticSignature:'Symbolic theme: '+d.issue,evidence:[excerpt],status:'review'
   });
   // Preserve portable v1 fields; root mechanic/distortion are included in coreStory
   // via existing schema fields rather than silently adding new artifact keys.
