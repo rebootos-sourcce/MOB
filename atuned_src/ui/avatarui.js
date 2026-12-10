@@ -900,6 +900,30 @@ var AV_LAYERS=[
 /* the Layers ring itself: three plates stacked, stroked */
 var AV_LAY_IC='<path d="M12 4.5l8.5 4.2L12 13 3.5 8.7z"/><path d="M3.5 12.3L12 16.6l8.5-4.3"/><path d="M3.5 15.9L12 20.2l8.5-4.3"/>';
 var AVF={el:null, sc:null, raf:0, last:0, live:false, open:false, ov:null, dirty:true, auraKey:''};
+/* THE AURIC FIELD HAS AN EDGE, AVF-31, 10 December. It was a two stop
+   radial gradient, the same strength in every direction from the middle out,
+   which the creative review measured as a fog bubble: a glow, and no field.
+   A field is read at its boundary, so this is a band between two ellipses,
+   the outer one exactly the old wash's own ellipse at three quarters of its
+   radii (30 by 44 at 50 46, where the wash had faded out), the inner one a
+   little smaller and lower, so the band is widest over the crown and thins
+   down the sides to the feet; its fill fades the same way, top to bottom.
+   Inside it, the faintest tint of the same colour, so it reads as a field
+   with an edge and not a ring drawn round an empty figure. Every colour is
+   --aura, which avFigAura alone writes off coherence, and the strength and
+   the breath stay on the element's own opacity and scale: there is no
+   second read of anything here. Centred where the wash was, never moved to
+   meet the mask hero's light, the reversal of 10 December below. The blur
+   is the edge's softness at the lens's size, a few pixels, not a glow. */
+var AV_AURA_SVG='<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs>'
+ +'<linearGradient id="avfaurag" x1="0" y1="0" x2="0" y2="1">'
+ +'<stop offset="0" style="stop-color:rgb(var(--aura,0,0,0));stop-opacity:.8"/>'
+ +'<stop offset=".5" style="stop-color:rgb(var(--aura,0,0,0));stop-opacity:.5"/>'
+ +'<stop offset="1" style="stop-color:rgb(var(--aura,0,0,0));stop-opacity:.18"/></linearGradient>'
+ +'<filter id="avfauraf" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation=".9"/></filter></defs>'
+ +'<ellipse cx="50" cy="46" rx="22.5" ry="33" style="fill:rgba(var(--aura,0,0,0),.08)"/>'
+ +'<path filter="url(#avfauraf)" fill="url(#avfaurag)" fill-rule="evenodd" d="M27.5 46a22.5 33 0 1 0 45 0a22.5 33 0 1 0-45 0Z'
+ +'M30.5 47.6a19.5 29.2 0 1 0 39 0a19.5 29.2 0 1 0-39 0Z"/></svg>';
 var AVF_KEY='atuned-avatar-layers';
 /* WHICH LAYERS ARE ON, a per viewer convenience in the browser's store, the
    way the Character page keeps its overlays ('chov'). Never the record: a
@@ -933,10 +957,12 @@ function avFigEl(){
     ground and the saboteur lines behind it showed through the figure */
  el.setAttribute('style',(typeof BMOVTOK==='string'?BMOVTOK+';':'')
   +'background:'+avDisc());
- el.innerHTML='<div id="avfig" class="avf-bm"></div><div class="avf-aura" aria-hidden="true"></div>'
+ el.innerHTML='<div id="avfig" class="avf-bm"></div><div class="avf-aura" aria-hidden="true">'+AV_AURA_SVG+'</div>'
   +'<div class="avf-ov" aria-hidden="true"></div><div class="avf-pts" aria-hidden="true"></div>';
  el.addEventListener('click',function(e){
   var p=e.target&&e.target.closest&&e.target.closest('[data-avpt]'); if(p)avPickSeat(p.getAttribute('data-avpt'));});
+ /* the mask hero's link from a point, AVF-28, once with the lens itself */
+ if(typeof avmkLens==='function')avmkLens(el);
  return AVF.el=el;}
 /* the scene's figure unit and centre, from the Body's one-figure fit: the
    scene places its seats at SEATGY figure units from its centre, the Body at
@@ -953,7 +979,8 @@ function avFigPts(st){
   var a=st.areas[A.k], cl=(a&&a.pct!=null)?clamp(a.pct,0,1):0;
   var d=2*AV_PT_R*(1+(AV_PT_MAX-1)*w), on=st.seat===b.b;
   var col=(typeof bmRgba==='function'&&typeof bmSeatC==='function')?bmRgba(bmSeatC(b.b),1):seatCol(b.b);
-  return '<span class="avf-pt'+(on?' on':'')+(unread?' unread':'')+'" data-avpt="'+A.k+'" style="top:'+bmOneTop(b.yp)
+  /* data-avseat is the mask hero's link to this point (avmkLink, ui/avmask.js) */
+  return '<span class="avf-pt'+(on?' on':'')+(unread?' unread':'')+'" data-avpt="'+A.k+'" data-avseat="'+esc(b.b)+'" style="top:'+bmOneTop(b.yp)
    +';width:'+bmOneLen(d)+';height:'+bmOneLen(d)+';--c:'+col+';--q:'+Math.round(35+65*cl)+'%"></span>';}).join('');}
 /* the Layers ring and, when it is open, its three switches in a small card
    under it, over the ring's top right corner. A card and not a column,
@@ -1983,6 +2010,24 @@ var AV_CSS=[
  '.avmk-px.on{opacity:1}',
  '.avmk-cl{fill:transparent;stroke-width:.42;cursor:pointer;pointer-events:all}',
  '.avmk-cl.on{stroke-width:.85}',
+ /* THE LINK, AVF-28: a place whose story sits on the seat under the pointer,
+    here or on the figure, takes a ring in the ink, and the figure's point
+    takes its own selected ring without the selected one's outer glow, so a
+    look and a pick never read the same. The first cut gave the point only
+    the halo at 24 percent, and at the lens's real size it was not visible
+    on a screenshot, measured at three times scale. A class flipped and
+    nothing eased, so there is no motion for reduced motion to stop. */
+ '.avmk-px.lk{stroke:var(--ink);stroke-width:.34}',
+ '.avf-pt.lk{border-width:2px;border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 45%,transparent)}',
+ /* THE RIM, AVF-32: once, out from the place and gone, in the shared light.
+    Not drawn at all under reduced motion or Quiet (avmkCleared), and held off
+    here as well, so a rim already on the page when the switch flips stops */
+ '.avmk-clr{fill:none;stroke-width:.5;pointer-events:none;opacity:0;transform-box:fill-box;transform-origin:center;'
+  +'animation:avmkclr var(--t-context) var(--ease-out) 1 both}',
+ '@keyframes avmkclr{0%{opacity:.95;transform:scale(1)}100%{opacity:0;transform:scale(2.4)}}',
+ 'body.rm .avmk-clr,body.quiet .avmk-clr{animation:none;display:none}',
+ '@media (prefers-reduced-motion:reduce){.avmk-clr{animation:none;display:none}}',
+ '.avmk-rel{align-self:flex-start;margin-left:13px}',
  '.avmk-cap{display:flex;align-items:baseline;justify-content:center;gap:10px}',
  '.avmk-cap b{font-size:17px;font-weight:600;color:var(--ink)}',
  '.avmk-v{font-size:15px;color:var(--mid);font-variant-numeric:tabular-nums}',
@@ -2123,9 +2168,10 @@ var AV_CSS=[
     of that same edit. This gradient is not a light, it is the auric field,
     the person's own field colour at a strength set by coherence (avFigAura,
     below), a reading and not a lighting choice. A reading never moves to
-    serve a lighting. Centred where it always was. */
- '.avf-aura{position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:screen;transition:opacity var(--t-context) var(--ease-out);'
-  +'background:radial-gradient(ellipse 30% 44% at 50% 46%,rgba(var(--aura,0,0,0),.62),rgba(var(--aura,0,0,0),.2) 55%,transparent 78%)}',
+    serve a lighting. Centred where it always was. The wash itself is the
+    contour in AV_AURA_SVG now, AVF-31, on the same centre. */
+ '.avf-aura{position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:screen;transition:opacity var(--t-context) var(--ease-out)}',
+ '.avf-aura svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}',
  'body.rm .avf-aura,body.quiet .avf-aura{transition:none}',
  '.avf-ov{position:absolute;inset:0;pointer-events:none}',
  '.avf-pts{position:absolute;inset:0}',
