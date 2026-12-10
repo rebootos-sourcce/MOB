@@ -377,6 +377,7 @@
     selfAnger:affirmedCue(story,/\b(?:angry|furious|frustrated|annoyed|resentful|upset)\s+(?:at|with|about)\s+(?:myself|me)\b/i),
    shame:affirmedCue(story,/\b(?:ashamed|shame|embarrassed|humiliated)\b/i),
    guilt:affirmedCue(story,/\b(?:guilt|guilty|remorse|remorseful|regret|regretted)\b/i),
+   comparison:affirmedCue(story,/\b(?:compar(?:e|es|ed|ing)\s+(?:myself|my\s+(?:work|progress|life|appearance|situation|achievements?))\s+(?:with|to|against)|comparisons?\s+(?:with|to|against)\s+(?:others|other people)|measur(?:e|ing)\s+myself\s+against)\b/i),
    selfPunishment:affirmedCue(story,/\b(?:punish(?:ing|ed)? myself|beat(?:ing)? myself up|attack(?:ing|ed)? myself|self[- ]punishment|self[- ]condemnation)\b/i),
    // A possible future loss does not establish experienced bereavement.
    loss:affirmedCue(story,/\b(?:grief|grieving|grieve|mourning|bereaved|died|death|passed away|lost|sad|sorrow)\b/i)
@@ -562,6 +563,8 @@
    if(d.id==='email-perfectionism'&&emailLeft[i])pair=emailLeft[i];
    if(d.id==='application-uncertainty'&&applicationLeft[i])pair=applicationLeft[i];
    if(d.id==='schedule-uncertainty'&&scheduleLeft[i])pair=scheduleLeft[i];
+   // Social comparison is not a default manifestation of every concern.
+   if(!reported.comparison&&i===23&&pair[0].startsWith('disheartened by comparing myself'))pair=['uncertain how to evaluate my own progress toward {goal}','capable of evaluating progress in light of {resource} and my circumstances'];
    // Guilt, anger, or uncertainty is not evidence of self-punishment.
    // Keep the release/reframe pair indexed and retain explicit reports.
    if(!reported.selfPunishment){
@@ -584,6 +587,10 @@
    if(d.id==='email-perfectionism'&&emailRight[i])pair=emailRight[i];
    if(d.id==='application-uncertainty'&&applicationRight[i])pair=applicationRight[i];
    if(d.id==='schedule-uncertainty'&&scheduleRight[i])pair=scheduleRight[i];
+   if(!reported.comparison){
+    if(i===7&&pair[0].startsWith('comparing my situation'))pair=['evaluating {issue} without first identifying what matters to me','capable of identifying the relevant facts and my own priorities'];
+    if(i===25&&pair[0].startsWith('making comparisons'))pair=['setting priorities around {goal} without considering {limit}','capable of choosing priorities that fit my circumstances and available resources'];
+   }
    if(!reported.selfPunishment&&i===24&&pair[0].startsWith('punishing myself'))pair=['revisiting past decisions about {choice} without identifying what I can learn','able to identify what I can learn from a previous decision and apply it when appropriate'];
    return ['that I am '+fill(pair[0])+'.','I know that I am '+fill(pair[1])+'.'];
   });
