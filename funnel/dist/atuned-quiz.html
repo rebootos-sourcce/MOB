@@ -36970,7 +36970,7 @@ function srcVoiceGraph(text,record,opts){
   * description, counted in structures as canon, never a match below */
  /* and the laws, 6 December, first, so canon's law rows have their node */
  if(typeof traceLawJoin==='function')traceLawJoin(g,record);
- if(typeof traceCanonJoin==='function')traceCanonJoin(g);
+ if(typeof traceFieldAnchorEnsure==='function')traceFieldAnchorEnsure(g);if(typeof traceCanonJoin==='function')traceCanonJoin(g);
  base.status=(g.refused||[]).length?'PARTIAL':'READ';
  base.graphNodes=g.nodes.length;base.graphEdges=g.edges.length;
  var typeCounts={};
@@ -43712,6 +43712,33 @@ function canonJoinWhy(c){
  var j=canonJoins().filter(function(x){return x.c===c;})[0];
  return j?j.why:'is not one of the canon records';}
 
+/* traceFieldAnchorEnsure(g) gives a full somatic record graph the four
+   field anchors' known identity, which a full fetter-membership table
+   never carries on its own. A separate step from the canon join below,
+   so that join's own contract (canon nodes and edges, nothing else)
+   stays true; call this first, then traceCanonJoin, as every real
+   caller does. Mutates the graph it is handed and nothing else, never
+   throws, and answers {ok, added, refused}. A second call adds nothing.
+   Does not change the saved layer, the personal reading, or the
+   derivation used by sealed days. A partial graph is left alone. */
+function traceFieldAnchorEnsure(g){
+ var res={ok:false, added:0, refused:[]};
+ if(!traceIsGraph(g)){res.why='there is no graph to join'; return res;}
+ var ix=traceIx(g);
+ if(g.alg===TRACE_ALG&&W.every(function(n){return !!ix.node[traceKey('pattern',String(n.i))];})){
+  NODES.forEach(function(n){
+   if(n.b!=='Field-Above'&&n.b!=='Field-Below')return;
+   var id=String(n.i), key=traceKey('pattern',id);
+   if(ix.node[key])return;
+   var attrs=tracePatternAttrs(id); attrs.derived=true;
+   var a=traceNodeAdd(g,ix,'pattern',id,'known',attrs);
+   if(!a.ok)res.refused.push({node:key,why:a.why});
+   else if(a.added)res.added++;
+  });
+ }
+ res.ok=true;
+ return res;}
+
 /* traceCanonJoin(g) puts every canon record that describes a node of g in
    g, joined to it. It mutates the graph it is handed and nothing else, never
    throws, and answers {ok, records, edges, refused}. A second call adds
@@ -44964,7 +44991,7 @@ if(typeof module!=='undefined'&&module.exports){
      join to the graph, engine/canonrec.js, 29 November */
                   CANON_REC:CANON_REC, CANON_NOJOIN:CANON_NOJOIN, TRACE_REFERENCE:TRACE_REFERENCE,
                   canonRecHas:canonRecHas, canonRecOf:canonRecOf, canonJoins:canonJoins,
-                  canonJoinWhy:canonJoinWhy, traceCanonJoin:traceCanonJoin,
+                  canonJoinWhy:canonJoinWhy, traceCanonJoin:traceCanonJoin, traceFieldAnchorEnsure:traceFieldAnchorEnsure,
   /* the law records, engine/data/lawrec.js, and their join, engine/lawrec.js,
      6 December */
                   LAWREC:LAWREC, lawRecHas:lawRecHas, lawRecOf:lawRecOf, lawInYou:lawInYou,

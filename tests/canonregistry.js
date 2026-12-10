@@ -162,8 +162,10 @@ function suite(T,E,ok,g){
  /* on a real graph */
  const RD=P?readOf(E,P):null, gx=P?T.traceFromRecord(P,undefined,RD):null;
  /* the laws are joined first, 6 December, the order every caller now uses,
-    so canon's law rows have their node to land on */
+    so canon's law rows have their node to land on. The field anchors are
+    ensured next, 9 December, so their canon rows have a node too. */
  if(gx)T.traceLawJoin(gx,P);
+ if(gx)T.traceFieldAnchorEnsure(gx);
  const n0=gx?gx.nodes.length:0, e0=gx?gx.edges.length:0, had=gx?new Set(gx.nodes.map(n=>n.type+':'+n.id)):new Set();
  const res=gx?T.traceCanonJoin(gx):{ok:false};
  const cn=gx?gx.nodes.filter(n=>n.type==='canon'):[], ce=gx?gx.edges.filter(e=>/^canon:/.test(e.to)):[];
@@ -206,7 +208,7 @@ function suite(T,E,ok,g){
  ok(!!vs&&vs.count===cn.length,'the record graph Source AI reads carries the same canon joins, '+(vs?vs.count:'none'));
  const ch=fs.readFileSync(path.join(ROOT,'atuned_src','ui','character.js'),'utf8');
  const chg=ch.slice(ch.indexOf('function chGraph('),ch.indexOf('function chChain('));
- ok(/traceFromRecord\(p,undefined,rd\);(if\(typeof traceLawJoin==='function'\)traceLawJoin\(g,p\);)?traceCanonJoin\(g\);/.test(chg),'the Character page\'s graph, chGraph, is joined to the canon records, after the laws');
+ ok(/traceFromRecord\(p,undefined,rd\);(if\(typeof traceLawJoin==='function'\)traceLawJoin\(g,p\);)?(if\(typeof traceFieldAnchorEnsure==='function'\)traceFieldAnchorEnsure\(g\);)?traceCanonJoin\(g\);/.test(chg),'the Character page\'s graph, chGraph, is joined to the canon records, after the laws and the field anchors');
  const reads=[];
  (function walk(d){fs.readdirSync(d,{withFileTypes:true}).forEach(f=>{const q=path.join(d,f.name);
   if(f.isDirectory())return walk(q);

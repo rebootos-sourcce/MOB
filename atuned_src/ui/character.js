@@ -339,7 +339,7 @@ function chGraph(){
  /* and the canon records each node on it is described by, 29 November
     (engine/canonrec.js), joined by associated_with, which neither the card
     nor the climb walks, so nothing it prints moves either */
- var g=null,ids=null; try{g=traceFromRecord(p,undefined,rd);if(typeof traceLawJoin==='function')traceLawJoin(g,p);traceCanonJoin(g);ids=traceStoryIds(p);}catch(e){g=null;}
+ var g=null,ids=null; try{g=traceFromRecord(p,undefined,rd);if(typeof traceLawJoin==='function')traceLawJoin(g,p);if(typeof traceFieldAnchorEnsure==='function')traceFieldAnchorEnsure(g);traceCanonJoin(g);ids=traceStoryIds(p);}catch(e){g=null;}
  CHV.tg=g?{key:key,g:g,ids:ids,entries:p.story.entries}:{key:key,g:null};
  return CHV.tg.g?CHV.tg:null;}
 function chChain(k){
