@@ -298,6 +298,35 @@
    37:['withdrawing from opportunities while remembering {loss}','capable of considering opportunities without abandoning my pace'],
    46:['putting meaningful plans aside because memories of {loss} are painful','capable of holding grief and meaningful intentions together']
   };
+  // R58: apathy means reported disengagement, not automatically fear,
+  // panic, guilt, shame, refusal to help or a permanent inability to care.
+  // Distinct addressed propositions preserve the same four 50-line channels.
+  const apathyLeft={
+   0:['noticing disconnection around {issue}','allowed to name {issue} without treating it as a verdict on my identity'],
+   4:['uncertain whether {goal} feels reachable now','able to leave room for small possibilities without demanding enthusiasm'],
+   9:['struggling to recognize what matters about {need}','worthy of attending to {need} without having to feel inspired'],
+   19:['disheartened by the gap between {goal} and my current engagement','capable of taking my present limits seriously'],
+   24:['questioning whether effort toward {goal} could matter','open to evaluating a manageable step without guaranteeing a feeling'],
+   29:['discouraged by the prospect of trying to reconnect','allowed to choose rest or one practical step without forcing emotion'],
+   31:['unsure whether engaging with {issue} will help','able to consider evidence and appropriate support rather than predict an outcome'],
+   36:['doubtful that I can influence my relationship with {issue}','capable of separating present difficulty from a permanent conclusion'],
+   40:['uncertain how to explain my disconnection','worthy of a truthful description without having to defend my feelings'],
+   44:['tired of measuring myself by how engaged I appear','worthy of care regardless of how motivated I seem'],
+   47:['concerned that present disconnection will last forever','able to acknowledge today without predicting my whole future']
+  };
+  const apathyRight={
+   0:['rechecking whether I feel engaged with {issue}','free to attend to what I can do without constant self-testing'],
+   4:['waiting for certainty about how I will feel before approaching {goal}','able to choose a small experiment without promising enjoyment'],
+   9:['treating disengagement as a reason to postpone all choices about {issue}','capable of selecting an achievable choice or rest'],
+   19:['pushing myself to perform engagement I do not currently feel','free to be honest about capacity and seek appropriate support'],
+   24:['judging the value of a step only by immediate enthusiasm','able to notice practical value without requiring a particular emotion'],
+   29:['searching for an instant way to feel different','capable of trying a sustainable response without demanding instant change'],
+   31:['abandoning a manageable action because motivation is unclear','free to consider action, support or rest based on actual capacity'],
+   36:['withdrawing from every possible source of support','able to evaluate trustworthy support without forcing social contact'],
+   40:['hiding my need for rest because engagement seems expected','free to state my limits and ask for appropriate help'],
+   44:['treating a low-energy day as a permanent rule for my choices','capable of revisiting a choice when conditions change'],
+   47:['letting {issue} define all future plans','free to keep practical options open at a manageable pace']
+  };
   const L=left.map(([a,b],i)=>{
    let pair=[a,b];
    if((!reported.anger||i===25&&!reported.selfAnger)&&softAnger[i])pair=softAnger[i];
@@ -307,6 +336,7 @@
    if(!reported.loss&&softLoss[i])pair=softLoss[i];
    if(d.id==='grief'&&i===47)pair=['grieving the loss of {loss}','allowed to honor that loss and keep room for present life'];
    if(actualLoss&&griefLeft[i])pair=griefLeft[i];
+   if(d.id==='apathy'&&apathyLeft[i])pair=apathyLeft[i];
    return ['that I am '+fill(pair[0])+'.','I know that I am '+fill(pair[1])+'.'];
   });
   const R=right.map(([a,b],i)=>{
@@ -317,6 +347,7 @@
    if(!reported.peak&&i===31)pair=['making choices about {issue} mainly to escape discomfort','capable of distinguishing an urgent need from an urgent feeling'];
    if(!reported.guilt&&i===43)pair=['putting aside appropriate care while thinking about {issue}','capable of making care a deliberate priority'];
    if(actualLoss&&griefRight[i])pair=griefRight[i];
+   if(d.id==='apathy'&&apathyRight[i])pair=apathyRight[i];
    return ['that I am '+fill(pair[0])+'.','I know that I am '+fill(pair[1])+'.'];
   });
   if(L.length!==50||R.length!==50)throw Error('Contextual rule address mismatch.');
