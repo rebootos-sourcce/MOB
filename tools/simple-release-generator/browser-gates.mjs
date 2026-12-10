@@ -91,7 +91,7 @@ try{
       const storySemantic=await evalPage(async function(){
         const input=document.getElementById('story'),button=document.getElementById('generate');
         const run=async text=>{
-          input.value=text;button.click();await Promise.resolve();
+          input.value=text;input.dispatchEvent(new Event('input',{bubbles:true}));button.click();await Promise.resolve();
           return {sections:[...document.querySelectorAll('.channel ol')].map(ol=>[...ol.querySelectorAll('li')].map(li=>li.textContent.trim())),
             title:document.querySelector('#story-card h2')?.textContent||'',
             noPopup:document.getElementById('review').hidden};
@@ -104,7 +104,7 @@ try{
           groundedRelease:root(0).includes('my mother’s acceptance')&&root(1).includes('my mother’s acceptance'),
           pairedReframe:root(2).includes('my mother’s response')&&root(3).includes('my mother’s response'),
           deniedIntensity:qualifiedDenial.sections.length===4&&qualifiedDenial.sections[0].length===50&&
-            !/\\bterrified\\b/i.test(qualifiedDenial.sections[0][31]||''),
+            !/\bterrified\b/i.test(qualifiedDenial.sections[0][31]||''),
           noPopup:rejection.noPopup&&qualifiedDenial.noPopup};
       });
       check('actual offline Generate preserves actor-specific line 50 and indexed repairs',
