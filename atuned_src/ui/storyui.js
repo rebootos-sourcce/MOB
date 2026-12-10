@@ -4085,6 +4085,24 @@ function srcTimingSummary(){
  result.totalSamples=samples.length;
  result.interrupted=samples.filter(function(x){return x&&srcTimingValid(x.interrupted);}).length;
  result.superseded=samples.filter(function(x){return x&&srcTimingValid(x.superseded);}).length;
+ // Distinguish recorded playback from pending cancellation. Neither a
+ // browser playing event nor the synchronous stop mark proves acoustic
+ // output. Incomplete and misordered observations remain visible.
+ var cuts=samples.filter(function(x){return x&&srcTimingValid(x.interrupted);});
+ var playingCuts=cuts.filter(function(x){return srcTimingValid(x.firstAudio)&&x.firstAudio<=x.interrupted&&
+  (!srcTimingValid(x.audioEnd)||x.audioEnd>x.interrupted);});
+ var unobservedCuts=cuts.filter(function(x){return !srcTimingValid(x.firstAudio);});
+ var stoppedCuts=playingCuts.filter(function(x){return srcTimingValid(x.interruptStop)&&x.interruptStop>=x.interrupted;});
+ result.interruptionEvidence={
+  observedPlayback:playingCuts.length,
+  noPlaybackMark:unobservedCuts.length,
+  inconsistentPlayback:cuts.length-playingCuts.length-unobservedCuts.length,
+  validStopMarks:stoppedCuts.length,
+  missingOrInvalidStop:playingCuts.length-stoppedCuts.length,
+  stopLatency:srcTimingDelta(stoppedCuts,'interrupted','interruptStop'),
+  proxy:'browser playback event to recorded stop action; not physical acoustic silence'
+ };
+
  result.speechEndProxy='browser speechend event, not physical speech end';
  result.stages={
   speechEndEventToFinal:srcTimingDelta(samples,'speechEndEvent','finalEvent'),
