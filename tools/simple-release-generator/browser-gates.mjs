@@ -103,6 +103,8 @@ try{
         const fearedLoss=await run('I am worried about the loss of my partner');
         const fearSpeaking=await run('I am afraid to speak up at work');
         const fearInterview=await run('I am worried about an interview on Monday');
+        const shameReported=await run('My manager called my comment stupid');
+        const shameFeared=await run("I am afraid they'll think asking for help is weak");
         await run('Survival and lack have me terrified about my future');
         const root=i=>rejection.sections[i]?.[49]||'';
         const contrastRoot=i=>rejectionContrast.sections[i]?.[49]||'';
@@ -125,6 +127,11 @@ try{
             fearSpeaking.sections.length===4&&fearSpeaking.sections.every(s=>s.length===50&&s[49].includes('“to speak up at work”'))&&
             fearInterview.sections.length===4&&fearInterview.sections.every(s=>s.length===50&&s[49].includes('“an interview on Monday”'))&&
             fearSpeaking.sections.every((s,i)=>s[49]!==fearInterview.sections[i][49])&&fearSpeaking.noPopup&&fearInterview.noPopup,
+          shameJudgmentPair:shameReported.title.includes('My manager called my comment stupid')&&
+            shameReported.sections.length===4&&shameReported.sections.every(s=>s.length===50&&s[49].includes('“My manager called my comment stupid”'))&&
+            shameFeared.title.includes('asking for help is weak')&&shameFeared.sections.length===4&&
+            shameFeared.sections.every(s=>s.length===50&&s[49].includes('“asking for help is weak”'))&&
+            shameReported.noPopup&&shameFeared.noPopup,
           noPopup:rejection.noPopup&&qualifiedDenial.noPopup};
       });
       check('actual offline Generate preserves actor-specific line 50 and indexed repairs',
@@ -133,6 +140,7 @@ try{
       check('actual offline Generate grounds reported grief root and paired repair',storySemantic.griefGrounded);
       check('actual offline Generate does not mistake feared future loss for bereavement',storySemantic.fearedLossNotBereavement);
       check('actual offline Generate keeps exact fear subjects in line-50 bilateral pairs',storySemantic.exactFearRootPair);
+      check('actual offline Generate preserves actual vs anticipated shame judgment in bilateral pairs',storySemantic.shameJudgmentPair);
       check('actual offline Generate excludes explicitly denied severe emotion',
         storySemantic.deniedIntensity);
 
