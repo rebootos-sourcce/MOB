@@ -194,6 +194,17 @@
     context.repairTail='worthy of respect and belonging regardless of '+rejectionSource+'’s response, and capable of seeking mutual connection';
     context.actionTail='free to express my needs, keep protective boundaries and seek reciprocal connection without making '+rejectionSource+'’s response the measure of my worth';
    }
+  // Ground the core fear premise in the user's own activity/concern rather
+  // than recycling the same line-50 conclusion for every unrelated story.
+  // This is a *possible* interpretation, not evidence of an actual threat.
+  // Real danger, protection and the right not to act remain explicit.
+  if(d.id==='fear'&&subject){
+   const stated='“'+subject+'”';
+   context.root='uncertainty around '+stated+' means I have no meaningful choice unless I can guarantee the outcome';
+   context.repairTail='capable of assessing real risks around '+stated+' and retaining choice without a guarantee';
+   context.actionTail='free to assess whether '+stated+' is safe or appropriate, seek protection when necessary and choose my next response';
+   context.cue='considering '+stated;
+  }
   const fill=t=>t.replace(/\{(\w+)\}/g,(_,k)=>{if(typeof context[k]!=='string')throw Error('Missing contextual rule term '+k);return context[k]});
   // A narrative arc is not license to invent panic, rage, shame or guilt.
   // These are conservative, indexed pair repairs, not an assessment of feelings.
