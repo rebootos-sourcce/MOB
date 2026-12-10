@@ -241,6 +241,13 @@ jobs:
       # A missing anchor or personal evidence edge is a required gate failure.
       - name: field-anchor reference graph coverage
         run: node tests/fieldanchorref.js
+      # The Avatar's Connections door reads the canonical trace graph only;
+      # a noncanonical node or edge must be flagged, never shown as evidence.
+      - name: read-only Avatar graph gates
+        run: |
+          node tests/avatargraph.js
+          node tests/avatargraph-runtime.js
+          node tests/avatargraph-ui-contract.js
       # THE BODY PAGE'S TABLE, held headless, 18 November. Nothing read ANAT,
       # BMPROP or a nerve name before, and proto/anatomy-ref/measure.js, which
       # figure.js says re-derives the chart rows, was run by no job. Node only,
