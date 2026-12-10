@@ -410,6 +410,24 @@ for(const [story,pattern,subject] of [
  assert.match(output.analysis.nerves,/^Not reported/);
  assert.equal(box.ATUNED.audit(output.practice).findings.length,0,story);
 }
+// Round 54: editorial story leads with the actual stated focus, without
+// the previous stacked "experience ... experience described as" sentence.
+for(const [story,subject] of [
+ ['I worry about running out of money','running out of money'],
+ ['I feel overwhelmed because of work demands','work demands'],
+ ['I feel angry when my boss dismisses me','my boss dismisses me'],
+ ['I am afraid to speak up at work','to speak up at work'],
+ ['My manager called my comment stupid','My manager called my comment stupid']
+]){
+ const result=box.ATUNED_OFFLINE.generate(story,box.ATUNED);
+ assert.equal(result.status,'review');
+ assert.ok(result.analysis.coreStory.includes('The words “'+subject+'”'),story);
+ assert.doesNotMatch(result.analysis.coreStory,/in relation to the experience I described as/i,story);
+ assert.doesNotMatch(result.analysis.coreStory,/into focus\. The central question is how/i,story);
+ assert.match(result.analysis.coreStory,/Root mechanic:/);
+ assert.match(result.analysis.coreStory,/Primary distortion:/);
+ assert.equal(result.analysis.body,'');
+}
 // No precise story context means no made-up quoted event.
 const genericOverwhelm=box.ATUNED_OFFLINE.generate('I am overwhelmed',box.ATUNED);
 assert.equal(genericOverwhelm.pattern,'overwhelm');
