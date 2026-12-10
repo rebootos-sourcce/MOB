@@ -83,6 +83,7 @@ try{
         window.fetch=original;return result;
       });
       check('offline click produces 200 lines, correct story and no popup',local.visible&&local.lines===200&&local.title.includes('sustain my future')&&local.details.includes('Root mechanic')&&local.noPopup);
+      check('actual rendered newspaper leads with the stated subject',local.details.includes('The words “my future”')&&!local.details.includes('in relation to the experience I described as'));
       check('no fetch calls when generating with network disabled',local.calls===0);
       check('generated result receives focus',local.focus);
 
