@@ -263,9 +263,9 @@ const laterAffirmed=box.ATUNED_OFFLINE.generate('I am not terrified, but I am te
 assert.match(laterAffirmed.practice.sections[0].statements[31],/\bterrified\b/i);
 // Round 47: false-positive negation, relationship-specific root repair, and self-anger provenance.
 const qualifiedDenials=[
-  ['I do not think I am terrified, but I worry about running out of money.','scarcity',31,/\\bterrified\\b/i],
-  ['I do not believe I am guilty, but I feel ashamed of asking for help.','shame',42,/\\bguilty\\b/i],
-  ['I am not currently angry, but I am overwhelmed by responsibility.','overwhelm',25,/\\bangry\\b/i]
+  ['I do not think I am terrified, but I worry about running out of money.','scarcity',31,/\bterrified\b/i],
+  ['I do not believe I am guilty, but I feel ashamed of asking for help.','shame',42,/\bguilty\b/i],
+  ['I am not currently angry, but I am overwhelmed by responsibility.','overwhelm',25,/\bangry\b/i]
 ];
 for(const [story,pattern,index,denied] of qualifiedDenials){
  const output=box.ATUNED_OFFLINE.generate(story,box.ATUNED);
