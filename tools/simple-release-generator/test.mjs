@@ -484,6 +484,22 @@ player.speed(1.5);player.volume(.4);check('player speed and volume',mediaDouble.
 player.pause();check('player pause',mediaDouble.paused);
 player.dispose();check('player disposes local source',revoked.length===1&&revoked[0]==='blob:synthetic'&&!mediaDouble.src);
 assert.throws(()=>player.play());check('disposed player cannot restart',true);
+// The player must not play an incomplete chapter timeline or retain revoked audio.
+const guardedMedia={duration:NaN,currentTime:0,paused:true,play(){this.paused=false;return Promise.resolve()},pause(){this.paused=true},removeAttribute(){delete this.src},load(){}};
+const guardedRevoked=[];const guardedPlayer=createAudiobookPlayer(guardedMedia,{revoke:u=>guardedRevoked.push(u)});
+guardedPlayer.load('blob:first',[0,10,20,30]);
+assert.throws(()=>guardedPlayer.play());check('audiobook refuses play before metadata',guardedMedia.paused);
+assert.throws(()=>guardedPlayer.seek(1));check('audiobook refuses seek before metadata',guardedMedia.currentTime===0);
+guardedMedia.duration=30;
+assert.throws(()=>guardedPlayer.play());assert.throws(()=>guardedPlayer.chapter(0));check('audiobook refuses incomplete chapter timeline',guardedMedia.paused);
+guardedMedia.duration=40;await guardedPlayer.play();check('audiobook valid complete timeline plays on request',!guardedMedia.paused);
+guardedPlayer.clear();check('audiobook clear stops and revokes local audio',guardedMedia.paused&&!guardedMedia.src&&guardedRevoked.join()==='blob:first');
+assert.throws(()=>guardedPlayer.play());check('audiobook clear cannot replay revoked audio',true);
+guardedPlayer.clear();check('audiobook clear idempotent',guardedRevoked.length===1);
+guardedPlayer.load('blob:second',[0,10,20,30]);await guardedPlayer.play();guardedPlayer.dispose();guardedPlayer.dispose();
+check('audiobook reload after clear and dispose each source once',guardedMedia.paused&&!guardedMedia.src&&guardedRevoked.join()==='blob:first,blob:second');
+assert.throws(()=>guardedPlayer.clear());check('disposed audiobook cannot be reused',true);
+
 // Audiobook transport preparation: exact source order, no remote service.
 for(const batchSize of [1,3,7,10]){
  const b=createAudiobookBatches(C,doc,{consent:true,maxStatementsPerBatch:batchSize});
