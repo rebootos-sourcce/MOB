@@ -393,7 +393,7 @@ for(const [story,pattern,subject] of [
  ['I worry about running out of money','scarcity','running out of money'],
  ['I worry about my financial future','scarcity','my financial future'],
  ['I feel overwhelmed about caregiving','overwhelm','caregiving'],
- ['I feel overwhelmed because of work demands','overwhelm','of work demands'],
+ ['I feel overwhelmed because of work demands','overwhelm','work demands'],
  ['I feel angry when my boss dismisses me','anger','my boss dismisses me'],
  ['I feel frustrated about being interrupted','anger','being interrupted']
 ]){
