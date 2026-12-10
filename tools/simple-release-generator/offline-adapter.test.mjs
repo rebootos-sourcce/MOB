@@ -842,7 +842,31 @@ assert.match(explicitComparison.practice.sections[0].statements[23],comparisonLa
 const deniedComparison=box.ATUNED_OFFLINE.generate('I feel unworthy, but I do not compare my work with other people.',box.ATUNED);
 assert.doesNotMatch(deniedComparison.practice.sections[0].statements[23],comparisonLanguage);
 
-console.log(JSON.stringify({fixtures:50,providerCalls:0,structuralOnly:true}));
+// Route-coverage regression: the REAL offline adapter (not the mock provider in
+// benchmark-sweep.mjs) must produce a practice for every benchmark review case
+// and route every support case to support. This is the check that was absent
+// when 26 of 45 review cases silently fell through to a clarification prompt,
+// because the only 50-case sweep injected a mock that never ran the real router.
+const routeCases=JSON.parse(read('./benchmark.json')).cases;
+let routeReview=0,routeSupport=0;
+for(const c of routeCases){
+ let out=null;
+ try{out=box.ATUNED_OFFLINE.generate(c.story,box.ATUNED);}catch{out={status:'clarification'};}
+ if(c.expectedStatus==='review'){
+  assert.equal(out.status,'review','benchmark review case must generate a practice, not a clarification: '+c.id);
+  assert.equal(out.practice.sections.length,4,c.id+' four channels');
+  assert.ok(out.practice.sections.every(s=>s.statements.length===50),c.id+' fifty statements per channel');
+  assert.equal(box.ATUNED.audit(out.practice).findings.length,0,c.id+' structural audit');
+  routeReview++;
+ }else if(c.expectedStatus==='support'){
+  assert.equal(out.status,'support','benchmark support case must route to support: '+c.id);
+  assert.equal(out.practice,undefined,c.id+' no practice on support route');
+  routeSupport++;
+ }
+}
+assert.equal(routeReview,45,'every benchmark review case must be routed to a practice');
+assert.equal(routeSupport,5,'every benchmark support case must route to support');
+console.log(JSON.stringify({fixtures:50,providerCalls:0,structuralOnly:true,benchmarkReviewCovered:routeReview,benchmarkSupportRouted:routeSupport}));
 // The branch-isolated GitHub Actions job already runs this file with Node 22.
 // Expand its proof to the actual committed full standalone mock regression
 // rather than reporting the route-only fixture as a complete native suite.
