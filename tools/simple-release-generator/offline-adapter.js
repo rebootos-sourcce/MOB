@@ -131,8 +131,8 @@
  // A word may be explicitly denied. Handle joined denials without erasing later affirmative clauses.
  function affirmedCue(story,pattern){
   const re=new RegExp(pattern.source,pattern.flags.includes('g')?pattern.flags:pattern.flags+'g');
-  const direct=/\b(?:not|never|no longer|don['’]t|do not|didn['’]t|did not|can['’]t|cannot)\s+(?:(?:actually|really|particularly|very|so|currently|yet|at\s+all|think|believe|consider|suppose|certain|sure|i|i['’]?m|feel|feeling|felt|am|being|get|getting|been|have)\s+){0,6}$/i;
-  const joined=/\b(?:not|never|no longer|don['’]t|do not|didn['’]t|did not)\s+(?:(?:really|currently|think|believe|i|i['’]?m|feel|feeling|felt|am|being)\s+){0,5}(?:afraid|scared|terrified|angry|furious|frustrated|irritated|sad|ashamed|embarrassed|guilty|worried|anxious|overwhelmed|rejected|worthless|grieving)\s+(?:or|and)\s+$/i;
+  const direct=/\b(?:not|never|no longer|don['’]t|do not|doesn['’]t|does not|didn['’]t|did not|isn['’]t|is not|can['’]t|cannot)\s+(?:(?:actually|really|particularly|very|so|currently|yet|at\s+all|think|believe|consider|suppose|certain|sure|i|i['’]?m|feel|feeling|felt|am|being|get|getting|been|have)\s+){0,6}$/i;
+  const joined=/\b(?:not|never|no longer|don['’]t|do not|doesn['’]t|does not|didn['’]t|did not|isn['’]t|is not)\s+(?:(?:really|currently|think|believe|i|i['’]?m|feel|feeling|felt|am|being)\s+){0,5}(?:afraid|scared|terrified|angry|furious|frustrated|irritated|sad|ashamed|embarrassed|guilty|worried|anxious|overwhelmed|rejected|worthless|grieving)\s+(?:or|and)\s+$/i;
   for(const match of story.matchAll(re)){
    const preceding=story.slice(Math.max(0,match.index-110),match.index).split(/[.!?;,]|\bbut\b|\bhowever\b/i).pop();
    if(!direct.test(preceding)&&!joined.test(preceding))return true;
@@ -160,13 +160,19 @@
   const [root,repairTail,actionTail]=roots[d.id]||[d.root,d.repairTail,d.actionTail],context={...d,root,repairTail,actionTail};
   if(subject){context.cue='considering '+contextQuote;context.issue=d.issue+' in relation to '+contextQuote;}
   // Keep specific family/relationship referents in the generated propositions, not only the headline.
-  const actor=d.id==='rejection'?story.match(/\bmy\s+(?:mother|father|mom|dad|parents?|sisters?|brothers?|partners?|spouse|wife|husband|friends?|colleagues?|coworkers?|boss|teacher)\b/i):null;
-  const groundedActor=actor?actor[0].toLowerCase():null;
-  if(d.id==='rejection'&&/\bmy family\b/i.test(story)){context.issue='perceived rejection within my family';context.threat='feeling unwanted within my family';context.cue='considering my place in my family';context.loss='my sense of family belonging';}
+   // Attribute rejection only to an affirmative clause that names its source.
+   // A relationship mentioned elsewhere is not evidence of that person's rejection.
+   const relationship='mother|father|mom|dad|parents?|sisters?|brothers?|partners?|spouse|wife|husband|friends?|colleagues?|coworkers?|boss|manager|supervisor|teacher|family';
+   const directActor=new RegExp('\\b(my\\s+(?:'+relationship+'))\\s+(?:(?:still|really|actually)\\s+)?(?:hates?|rejects?|rejected)\\s+me\\b','ig');
+   const passiveActor=new RegExp('\\b(?:rejected|unwanted|left\\s+out)\\s+by\\s+(my\\s+(?:'+relationship+'))\\b','ig');
+   const actors=[...story.matchAll(directActor),...story.matchAll(passiveActor)].map(m=>m[1].toLowerCase());
+   const uniqueActors=[...new Set(actors)];
+   const groundedActor=d.id==='rejection'&&uniqueActors.length===1?uniqueActors[0]:null;
+   if(d.id==='rejection'&&groundedActor==='my family'){context.issue='perceived rejection within my family';context.threat='feeling unwanted within my family';context.cue='considering my place in my family';context.loss='my sense of family belonging';}
   else if(groundedActor){context.issue='perceived rejection involving '+groundedActor;context.threat='feeling unwanted by '+groundedActor;context.cue='considering my connection with '+groundedActor;context.loss='my sense of belonging with '+groundedActor;}
   if(d.id==='shame'&&anticipated){context.cue='considering a judgment I anticipate';context.issue='my fear of a possible judgment'+(subject?' about “'+subject+'”':'');}
    // Line 50 must repair this story's stated relationship, not a generic stranger's approval.
-   const rejectionSource=d.id==='rejection'?(groundedActor||(/\bmy family\b/i.test(story)?'my family':null)):null;
+   const rejectionSource=d.id==='rejection'?groundedActor:null;
    if(rejectionSource){
     context.root=rejectionSource+'’s acceptance determines my worth and belonging';
     context.repairTail='worthy of respect and belonging regardless of '+rejectionSource+'’s response, and capable of seeking mutual connection';
@@ -242,7 +248,7 @@
   // Explicit evidence and hypotheses. Do not assert the interpretation, body symptoms,
   // family behavior or identity conclusion as observed facts.
   const excerpt=story.slice(0,1200);
-  const baseTitle=d.id==='rejection'&&/\bmy family\b/i.test(story)?'Feeling unwanted by my family':groundedActor?'Feeling unwanted in my connection with '+groundedActor:d.title;
+   const baseTitle=d.id==='rejection'&&groundedActor==='my family'?'Feeling unwanted by my family':groundedActor?'Feeling unwanted in my connection with '+groundedActor:d.title;
   const title=subject&&['shame','fear','anger','grief','apathy','unworthiness'].includes(d.id)?(baseTitle+': '+subject).slice(0,240):baseTitle;
   const analysis=Object.assign(Object.fromEntries(C.fields.map(k=>[k,''])),{
    title,coreStory:'“'+excerpt+'”\n\nThis experience may bring '+d.issue+' into focus. The central question is how '+d.threat+' might affect '+d.need+'.\n\n'+d.distortion+' The practice explores the difference between the experience and the conclusion it may suggest about my worth or choices.',
