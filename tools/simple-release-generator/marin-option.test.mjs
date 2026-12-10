@@ -13,7 +13,7 @@ check('one helper region',html.split(start).length===2&&html.split(end).length==
 const region=start+html.split(start)[1].split(end)[0];
 check('no remote playback path',!/\bfetch\s*\(|speechSynthesis|\.play\s*\(/.test(region));
 const fakeC={STEM:'I am letting go of',portableArtifact:a=>a,phaseAt:n=>({release:'Release phase '+n,reframe:'Reframe phase '+n})};
-const artifact={sections:Array.from({length:4},(_,side)=>({statements:Array.from({length:50},(_,i)=>(side<2?'that I recognize ': 'I know I can choose ')+side+' synthetic case '+i)}))};
+const artifact={releasePrompt:fakeC.STEM,centralLimitingBelief:'I expect rejection when asking for help.',sections:Array.from({length:4},(_,side)=>({statements:Array.from({length:50},(_,i)=>(side<2?'that I recognize ': 'I know I can choose ')+side+' synthetic case '+i)}))};
 const nodes=new Map();
 function $(id){if(!nodes.has(id))nodes.set(id,{value:'',checked:false,disabled:false,hidden:false,open:false,textContent:'',children:[],handlers:{},addEventListener(k,fn){this.handlers[k]=fn},replaceChildren(){this.children=[]}});return nodes.get(id)}
 function element(parent,tag,text){parent.children.push({tag,textContent:text})}
@@ -43,6 +43,14 @@ check('invalid start rejected',(()=>{try{ui.makeMarinPreview();return false}catc
 $('marin-consent').checked=false;$('marin-consent').handlers.change();
 check('consent revocation locks output',$('marin-prepare').disabled&&$('marin-copy').disabled);
 $('marin-consent').checked=true;$('marin-consent').handlers.change();$('marin-from').value='1';$('marin-prepare').handlers.click();$('marin-option').open=true;
+const fakeAudio=$('marin-player');
+let audioPaused=false, audioSourceRemoved=false;
+fakeAudio.src='blob:local-synthetic';
+fakeAudio.pause=()=>{audioPaused=true};
+fakeAudio.removeAttribute=(name)=>{if(name==='src'){audioSourceRemoved=true;delete fakeAudio.src}};
+$('marin-subject').textContent=artifact.centralLimitingBelief;
 ui.clearMarin();
+check('new practice pauses and discards previous audio',audioPaused&&audioSourceRemoved&&!fakeAudio.src&&fakeAudio.hidden);
+check('new practice clears subject title',$('marin-subject').textContent==='');
 check('new practice clears all state',!$('marin-consent').checked&&$('marin-lines').hidden&&ui.getPlan()===null&&!$('marin-option').open);
 console.log(JSON.stringify({passed,provider:'none',audio:'not generated'},null,2));
