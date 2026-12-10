@@ -11,9 +11,24 @@ check('only exact-code native checklist gate marked complete',result.gatesClosed
 check('each percentage is exact rounded fraction',result.gates.every(x=>x.readinessPercent===Math.round(100*x.completed/x.total)));
 check('no fabricated human semantic work',data.gates[3].items[2].done===false&&data.gates[3].items[3].done===false);
 check('no owner acceptance',result.gates.find(x=>x.id==='A7').completed===0);
-check('exact tested code receipt recorded',data.lastVerifiedCodeCommit==='7a45f5cb41eb17649d756ca767f7149dc6e3434b'&&data.lastVerifiedWorkflowUrl.includes('48598988359'));
+check('exact tested code receipt recorded',/^[a-f0-9]{40}$/.test(data.lastVerifiedCodeCommit)&&/^https:\/\/github\.com\/rebootos-sourcce\/MOB\/actions\/runs\/\d+$/.test(data.lastVerifiedWorkflowUrl));
 const a1Receipt=readFileSync(new URL('./R62_NATIVE_ACCEPTANCE_EVIDENCE.md',import.meta.url),'utf8');
-check('A1 receipt records real code head and CI',a1Receipt.includes(data.lastVerifiedCodeCommit)&&a1Receipt.includes(data.lastVerifiedWorkflowUrl)&&a1Receipt.includes('23/23'));
+// Bind the commit and workflow to the SAME dated evidence section, not an
+// unrelated historical success or a stale hard-coded head.
+function matchingReceipt(markdown,commit,workflow){
+ return markdown.split(/^##\s+/m).some(section=>{
+  const lines=section.split('\n');
+  const shaLine=lines.find(line=>line.includes(commit)&&/(?:tested code commit|code tested|verified code SHA)/i.test(line));
+  const runLine=lines.find(line=>line.includes(workflow)&&/\bSUCCESS\b/.test(line));
+  const suite=section.match(/\b(\d+)\/(\d+)\s+(?:full\s+)?(?:scoped\s+)?native QA suites|\b(\d+)\/(\d+)\s+native suites/i);
+  const passed=Number(suite?.[1]??suite?.[3]),total=Number(suite?.[2]??suite?.[4]);
+  return Boolean(shaLine&&runLine&&Number.isInteger(passed)&&passed===total&&total>0);
+ });
+}
+check('A1 receipt records real code head and CI',matchingReceipt(a1Receipt,data.lastVerifiedCodeCommit,data.lastVerifiedWorkflowUrl));
+check('receipt rejects mismatched historical workflow',!matchingReceipt(a1Receipt,data.lastVerifiedCodeCommit,'https://github.com/rebootos-sourcce/MOB/actions/runs/48584727847'));
+check('receipt rejects unrecorded code',!matchingReceipt(a1Receipt,'0'.repeat(40),data.lastVerifiedWorkflowUrl));
+check('receipt rejects failed or partial run',!matchingReceipt('## Synthetic\nExact tested code commit: '+data.lastVerifiedCodeCommit+'\n'+data.lastVerifiedWorkflowUrl+' FAILURE 23/24 native suites',data.lastVerifiedCodeCommit,data.lastVerifiedWorkflowUrl));
 check('seven-gate scorecard does not claim global MVP',result.gatesClosed===1&&data.gates[6].items.every(x=>x.done===false));
 
 check('round estimate conditional and not a delivery guarantee',data.remainingRoundEstimate.conditional===true&&data.remainingRoundEstimate.minimum<=data.remainingRoundEstimate.maximum);
