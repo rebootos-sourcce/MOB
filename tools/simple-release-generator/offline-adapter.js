@@ -131,8 +131,8 @@
  // A word may be explicitly denied. Handle joined denials without erasing later affirmative clauses.
  function affirmedCue(story,pattern){
   const re=new RegExp(pattern.source,pattern.flags.includes('g')?pattern.flags:pattern.flags+'g');
-  const direct=/\b(?:not|never|no longer|don['’]t|do not|didn['’]t|did not|can['’]t|cannot)\s+(?:(?:actually|really|particularly|very|so|currently|yet|at\s+all|think|believe|consider|suppose|certain|sure|feel|feeling|felt|am|being|get|getting|been|have)\s+){0,6}$/i;
-  const joined=/\b(?:not|never|no longer|don['’]t|do not|didn['’]t|did not)\s+(?:(?:really|currently|think|believe|feel|feeling|felt|am|being)\s+){0,5}(?:afraid|scared|terrified|angry|furious|frustrated|irritated|sad|ashamed|embarrassed|guilty|worried|anxious|overwhelmed|rejected|worthless|grieving)\s+(?:or|and)\s+$/i;
+  const direct=/\b(?:not|never|no longer|don['’]t|do not|didn['’]t|did not|can['’]t|cannot)\s+(?:(?:actually|really|particularly|very|so|currently|yet|at\s+all|think|believe|consider|suppose|certain|sure|i|i['’]?m|feel|feeling|felt|am|being|get|getting|been|have)\s+){0,6}$/i;
+  const joined=/\b(?:not|never|no longer|don['’]t|do not|didn['’]t|did not)\s+(?:(?:really|currently|think|believe|i|i['’]?m|feel|feeling|felt|am|being)\s+){0,5}(?:afraid|scared|terrified|angry|furious|frustrated|irritated|sad|ashamed|embarrassed|guilty|worried|anxious|overwhelmed|rejected|worthless|grieving)\s+(?:or|and)\s+$/i;
   for(const match of story.matchAll(re)){
    const preceding=story.slice(Math.max(0,match.index-110),match.index).split(/[.!?;,]|\bbut\b|\bhowever\b/i).pop();
    if(!direct.test(preceding)&&!joined.test(preceding))return true;
