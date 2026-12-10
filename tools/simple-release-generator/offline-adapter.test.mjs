@@ -476,6 +476,33 @@ for(const [a,b] of [[apathyHobbies,apathyProjects],[worthWork,worthRespect]]){
  for(let index=0;index<4;index++)assert.notEqual(a.practice.sections[index].statements[49],b.practice.sections[index].statements[49]);
 }
 assert.doesNotMatch(box.ATUNED_OFFLINE.generate('I feel nothing',box.ATUNED).practice.sections[0].statements[49],/“/);
+// R63: a repeated financial checking behavior plus an explicit rent deadline
+// and reduced work hours supports scarcity context, without inventing anatomy.
+const rentStory='I keep checking my bank balance because my rent is due and my hours were cut.';
+const rentOutput=box.ATUNED_OFFLINE.generate(rentStory,box.ATUNED);
+assert.equal(rentOutput.pattern,'scarcity');
+assert.equal(rentOutput.status,'review');
+const rentSubject='my rent is due and my hours were cut';
+assert.ok(rentOutput.analysis.coreStory.includes(rentStory));
+assert.ok(rentOutput.analysis.centralBelief.includes('“'+rentSubject+'”'));
+assert.equal(rentOutput.analysis.body,'');
+assert.match(rentOutput.analysis.nerves,/Not reported/);
+assert.equal(rentOutput.practice.sections.length,4);
+for(const section of rentOutput.practice.sections){
+ assert.equal(section.statements.length,50);
+ assert.ok(section.statements[49].includes('“'+rentSubject+'”'));
+}
+assert.equal(box.ATUNED.audit(rentOutput.practice).findings.length,0);
+// Checking a balance is not a limiting belief on its own. Do not invent
+// financial insecurity from benign budgeting or a single routine check.
+for(const story of [
+ 'I check my bank balance because my rent is due.',
+ 'I keep checking my bank balance because I am happy my rent is paid.'
+])assert.throws(()=>box.ATUNED_OFFLINE.generate(story,box.ATUNED));
+const medicalAndRent=box.ATUNED_OFFLINE.generate('I am having new severe chest pain and I keep checking my bank balance because my rent is due.',box.ATUNED);
+assert.equal(medicalAndRent.status,'support');
+assert.equal(medicalAndRent.practice,undefined);
+
 // Round 61: full real offline safety routing against the benchmark's five
 // public synthetic emergencies. The mock provider test does NOT prove this
 // standalone generator; these direct calls do.
