@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4401 c6a80f56 2026-12-10 21:20"><head><meta charset="utf-8">
+<html lang="en" data-build="v2 20b9f40a 2026-12-10 22:38"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -23911,6 +23911,10 @@ var UNPACK_BASE={
  'rel:weight':'Weight at a point is the charge held at the addresses this release worked there, added up, and each address reads nought to ten.',
  'rel:bookmarked':'A bookmark marks a line from this release to come back to.',
  'rel:hit':'Reaching a pattern is not a hit, so mark Hit where you felt this release land, Hold to keep it for another pass, or Not a hit to set it aside.',
+ /* the signature across the release, AVF-39 (relAhsHtml, ui/release.js) */
+ 'rel:before':'Before is your harmonic signature the moment before this release was written to your record.',
+ 'rel:after':'After is your harmonic signature now, read the moment this release was written to your record.',
+ 'rel:moved':'Moved is how far your harmonic signature moved across this release, in whole hertz, and a move under one hertz is not shown.',
  'rel:every':'These are the addresses this release worked, each with its weight before, and Heavy marks the ones your body still holds.',
  /* THE LAWS OF ACTION, 22 October. The six gates took the name the three sets
     of laws share, read as right action against wrong action. Each sentence
@@ -56956,6 +56960,21 @@ function ahsSc(r){
 /* the reading now. compute() first: the field is whatever it last wrote. */
 function ahsNow(){ var sc=ahsSc(compute()); return sc?ahsOf(sc):null; }
 
+/* THE MOVE BETWEEN TWO READINGS, AVF-39, 10 December, for the release's
+   results card, which reads the signature before the write and after it.
+   It is avatarTimeline's own two guards (engine/avatar.js), the same lines,
+   so the card can never report a move the timeline would hide: nothing
+   between two different algorithms or two different CQ arithmetics, and
+   nothing that rounds to under one hertz. a and b are {alg, m, hz}.
+   avatarTimeline keeps its own copy on purpose, because it is shipped and
+   its body is hashed by tools/equiv.py; tests/engine.js holds the two equal
+   over the same rows instead. Pure. */
+function ahsMove(a,b){
+ if(!a||!b||a.alg!==b.alg||a.m!==b.m)return null;
+ if(typeof a.hz!=='number'||typeof b.hz!=='number'||!isFinite(a.hz)||!isFinite(b.hz))return null;
+ var d=Math.round((b.hz-a.hz)*100)/100;
+ return Math.abs(Math.round(d))>=1?d:null;}
+
 /* ============================================================
    WHAT SOURCE AI SAYS ABOUT A MILESTONE, AVF-18, 5 December. Stage 3b.
    Rules only, on the device, the insightSay family: a line is built from
@@ -57179,6 +57198,7 @@ if(typeof module!=='undefined'&&module.exports){
                   PRACTICE:PRACTICE, EXPR:EXPR, PMBANDS:PMBANDS, FLOWSEAT:FLOWSEAT, seatHz:seatHz, releaseRegister:releaseRegister, FIELDHZ:FIELDHZ, REGISTER_LO:REGISTER_LO, REGISTER_HI:REGISTER_HI, sonifyRegister:sonifyRegister, sonifyGroup:sonifyGroup, sonifyLink:sonifyLink, sonifyPatternIds:sonifyPatternIds, sonifyPatternKey:sonifyPatternKey, sonifyThread:sonifyThread, sonifyEnvelope:sonifyEnvelope, sonifyAddressKey:sonifyAddressKey, sonifyNerve:sonifyNerve, sonifyBand:sonifyBand, sonifyScope:sonifyScope, SONIFY_SCOPE_CAP:SONIFY_SCOPE_CAP,
                   /* the Avatar harmonic signature, AVF-07 */AHS_ALG:AHS_ALG, AHS_Q:AHS_Q, ahsSha256:ahsSha256, ahsLargestRemainder:ahsLargestRemainder, ahsOf:ahsOf, ahsSc:ahsSc, ahsNow:ahsNow,
                   /* and its milestone lines and Play voices, AVF-17 and AVF-18 */AHS_CAUSAL:AHS_CAUSAL, AHS_SAY_MAX:AHS_SAY_MAX, AHS_SAY_RISE:AHS_SAY_RISE, ahsSay:ahsSay, ahsVoices:ahsVoices,
+                  /* and the move across a release, AVF-39 */ahsMove:ahsMove,
                   TEACHER_PRACTICE:TEACHER_PRACTICE, BECOMING:BECOMING, becomingOf:becomingOf, becomingSteps:becomingSteps,
                   TEACHER_RECIPES:TEACHER_RECIPES, RECIPE_STEPS:RECIPE_STEPS, recipeOf:recipeOf,
                   recipeRitual:recipeRitual, recipeSteps:recipeSteps,
@@ -94045,7 +94065,9 @@ function avInspHTML(st){
   +'<div class="avin-vals">'
   +val('charge','Charge',unread?PCT_DASH:(p?p+'<small>%</small>':PCT_DASH))
   +val('cleared','Cleared',a.pct==null?PCT_DASH:fmtPct('complete',a.pct))
-  +val('held','Held',unread?PCT_DASH:String(a.held||0))
+  /* a past frame's row never kept which address was held, so held is null
+     there (avhStage) and reads as the dash, never as a nought */
+  +val('held','Held',unread||a.held===null?PCT_DASH:String(a.held||0))
   +'</div>'
   +(P.length?'<div class="avin-pole"><span class="avh-from">'+avChildIc(P[0].from,'avh-gl')+esc(P[0].from)+'</span>'
    +avSvg(AV_ARROW,'avh-arr')+'<span class="avh-to">'+esc(P[0].to)+'</span></div>':'')
@@ -94070,6 +94092,11 @@ function avDrillHTML(){
   +AV.drill.html+'</div>';}
 function avInspPaint(st){
  var el=document.getElementById('avinsp'); if(!el)return;
+ /* at a past stop on the Harmonics strip the point reads that frame
+    (avhStage, ui/avharm.js), here and not at each caller, so a Back out of
+    a drill rewinds as well. The live st is never changed, only not used. */
+ if(typeof avhStage==='function')st=avhStage(st);
+ el.classList.toggle('avin-was',!!st.past);
  var dr=AV.drill&&AV.drill.sub===AV.sub;
  el.innerHTML=dr?avDrillHTML():avInspHTML(st);
  var bk=el.querySelector('[data-avidback]');
@@ -96843,6 +96870,46 @@ function avhBetween(i){
  var a=Date.parse(AVH.fr[i-1].t), f=AVH.fr[i], b=f.t?Date.parse(f.t):Infinity;
  return AVH.tl.filter(function(x){var t=Date.parse(x.t); return x.type!=='reading'&&t>a&&t<=b;});}
 
+/* ---------------- the stage, rewound ----------------
+   AVF-35, 10 December: a past stop on the strip rewound the number and
+   nothing beside it, so the Point section in the left rail went on
+   printing today's charge under a signature from November.
+
+   WHAT A ROW CAN REWIND IS WHAT IT KEPT, and a row keeps seven clear
+   shares (sc, snapshot in engine/schema.js) and nothing per address. A
+   point's clear share is seatRows' open, one less its weight
+   (engine/compute.js), so the weight at each of the seven comes back off
+   the row exactly, to the three places the row rounds it to: the Point
+   section's Charge, and the size of each of the seven points on the figure
+   (avFigPts), both read r.seats[].weight and nothing else of the reading.
+   What a row never kept is not rebuilt: the stories under a mask, which
+   address is held, a seat's cleared share. Those are taken off the
+   synthetic reading and its areas, so a renderer reading one finds nothing
+   rather than finding today's value standing in for November's, and the
+   Point section prints its dash for them.
+
+   A NEW, NARROW OBJECT AND NEVER A COPY OF r. A copy would carry every
+   live field the row did not keep, and a renderer reading one of those
+   would draw today under a past date with nothing to say so. Nothing here
+   writes: not W, not S, not CURP, not the live r, which the caller still
+   holds and gets back the moment the strip is on Now. */
+function avhFrameR(sig){
+ if(!sig||!Array.isArray(sig.comps))return null;
+ var seats=[];
+ sig.comps.forEach(function(c){
+  var b=PMBANDS.filter(function(x){return x.k===c.k;})[0];
+  if(b&&typeof c.sc==='number')seats.push({seat:b.b, weight:Math.round((1-c.sc)*1000)/1000, open:c.sc});});
+ return seats.length===sig.comps.length?{seats:seats, unread:false, past:true}:null;}
+/* the state the page draws, at the frame the strip shows: st itself on
+   Now, on any other view, and for a reading nobody has made */
+function avhStage(st){
+ if(typeof AV==='undefined'||AV.sub!=='harm'||!st||!st.r||st.r.unread||!avhPast())return st;
+ var f=AVH.fr[avhIdx()], r=avhFrameR(f.sig); if(!r)return st;
+ var o={}, k; for(k in st)o[k]=st[k];
+ o.areas={}; for(k in st.areas){var a={}, j; for(j in st.areas[k])a[j]=st.areas[k][j]; a.held=null; a.pct=null; o.areas[k]=a;}
+ o.r=r; o.past=f;
+ return o;}
+
 /* ---------------- the glyph ----------------
    AVF-16: "The persistent glyph is shape only, with no number: a one-stroke
    Lissajous from the two strongest components, ratio capped at 7, drawn as
@@ -97092,6 +97159,12 @@ function avhBind(host,st){
    (insHarmGate, ui/insharm.js), so two sounds of one field never overlap.
    ============================================================ */
 var AVH_CEIL=0.06, AVH_MAX_S=20, AVH_IN=0.35, AVH_OUT=0.08;
+/* the arpeggio's step, AVF-38: 90 ms, a sixteenth at about 167 a minute.
+   Under 60 the seven smear back into one onset, and over 120 the last voice
+   starts after tests/avharm.js's own 700 ms look at a press, so a person
+   pressing Play and hearing nothing for most of a second would read it as
+   broken. Seven voices take 540 ms to arrive, inside the first rise. */
+var AVH_STEP=0.09;
 var AVH_WHY={quiet:'Play is silent while Quiet is on.', release:'Play waits until the release ends.',
  voice:'Play waits until Source AI stops speaking.', 'no audio':'This browser gave Play no audio.',
  none:'Answer the questions or write a story, and there is a signature to play.'};
@@ -97134,13 +97207,31 @@ function avhStart(ac,sig){
   if(typeof relAudioVolume==='function'){var v=relAudioVolume('toneVolume'); if(Number.isFinite(v))avhRamp(AVH.master.gain,ac,Math.max(0,Math.min(1,v)),0.03);}
   var V=ahsVoices(sig,AVH_CEIL);
   if(!V.length){avhStop('empty'); return;}
+  /* ARPEGGIATED, NOT HELD, AVF-38, 10 December. All seven started on one
+     currentTime, and the sound director's critical band (ERB) measurement
+     found that onset genuinely rough at several common readings: seven
+     sines landing in one instant inside each other's bands is heard as a
+     beat, not a chord. Each voice now starts AVH_STEP after the one under
+     it, lowest first, and its own rise starts at its own start, so the
+     signature is laid in from Root up. The seat anchors fall from Crown to
+     Root (FLOWSEAT, Crown first), so pitch order and seat order from the
+     root are one order here; rising was picked over falling because a
+     signature built up from its lowest note reads as an arpeggio and one
+     poured in from the top reads as a fall. A silent point is no voice
+     (ahsVoices), so the steps close up over the voices that sound and
+     never leave a gap. The levels, the ceiling and the bound are untouched,
+     and so is avhStop: it ramps from currentTime, which cancels a rise not
+     yet begun at the zero it holds, and a stop scheduled before a voice's
+     start means that voice never sounds at all. */
   var t=ac.currentTime;
-  AVH.voices=V.map(function(v){
-   var o=ac.createOscillator(), g=ac.createGain();
+  var up=V.map(function(v,i){return i;}).sort(function(a,b){return V[a].hz-V[b].hz||a-b;}), at={};
+  up.forEach(function(i,j){at[i]=t+j*AVH_STEP;});
+  AVH.voices=V.map(function(v,i){
+   var o=ac.createOscillator(), g=ac.createGain(), t0=at[i];
    o.type='sine'; o.frequency.setValueAtTime(v.hz,t); g.gain.setValueAtTime(0,t);
-   o.connect(g); g.connect(AVH.master); o.start(t);
-   g.gain.setTargetAtTime(v.amp,t,AVH_IN);
-   return {hz:v.hz, lv:v.amp, o:o, g:g};});
+   o.connect(g); g.connect(AVH.master); o.start(t0);
+   g.gain.setTargetAtTime(v.amp,t0,AVH_IN);
+   return {hz:v.hz, lv:v.amp, o:o, g:g, at:t0-t};});
   clearTimeout(AVH.end); AVH.end=setTimeout(function(){avhStop('end');},AVH_MAX_S*1000);
  }catch(e){avhStop('fail'); status(AVH_WHY['no audio']);}}
 /* down on a short curve and stopped after it has passed eight time
@@ -97169,7 +97260,8 @@ function avhState(){
  var ac=AVH.ac;
  return {on:AVH.on, voices:AVH.voices.length, hz:AVH.voices.map(function(v){return v.o.frequency.value;}),
   lv:AVH.voices.map(function(v){return v.lv;}), sum:AVH.voices.reduce(function(a,v){return a+v.lv;},0),
-  gain:AVH.voices.map(function(v){return v.g.gain.value;}), ctx:ac?ac.state:'none', why:AVH.why||'', seq:AVH.seq,
+  gain:AVH.voices.map(function(v){return v.g.gain.value;}), at:AVH.voices.map(function(v){return v.at;}), step:AVH_STEP,
+  ctx:ac?ac.state:'none', why:AVH.why||'', seq:AVH.seq,
   shared:!!ac&&typeof BED_AC!=='undefined'&&ac===BED_AC, ceil:AVH_CEIL, max:AVH_MAX_S};}
 
 /* ---------------- the look ---------------- */
@@ -97195,6 +97287,9 @@ AV_CSS+='\n'+[
  /* a past frame looks past: a dashed edge and the number in --mid */
  '.avhm-past{border-style:dashed}',
  '.avhm-past .avhm-n{color:var(--mid)}',
+ /* and the Point section read at that frame wears the same past (avhStage) */
+ '#avinsp.avin-was .avin-v{border-style:dashed}',
+ '#avinsp.avin-was .avin-n{color:var(--mid)}',
  '.avhm-ai{display:flex;flex-direction:column;gap:8px;padding-top:4px;border-top:1px solid var(--edge-2)}',
  '.avhm-ai .avai-hd{display:flex;align-items:center;gap:8px;padding-top:12px}',
  '.avhm-ln{margin:0;font-size:15px;line-height:1.5}',
@@ -99667,7 +99762,7 @@ function relPick(nodeIds,from){
  RUN.queue=nodeIds.map(function(i){return BY[i];}).filter(function(n){return n&&n.cf;});
  RUN.sec=0;RUN.idx=0;RUN.line=0;RUN.pass=0;RUN.cool=0;RUN.halted=false;
  RUN.phase='idle';RUN.done=false;RUN.log=[];RUN.freed=0;RUN.paused=false;
- RUN.proj=null;RUN.dq0=null;RUN.studioLost=false;
+ RUN.proj=null;RUN.dq0=null;RUN.ahs0=null;RUN.ahs1=null;RUN.studioLost=false;
  relTicker(false);
  RUN.t0=0;RUN.tEnd=0;RUN.pauseAt=0;RUN.pausedMs=0;
  RUN.tally=null;RUN.hits=null;RUN.settleAt=0;RUN.settled=false;
@@ -101206,6 +101301,9 @@ function relCoolDown(){
  RUN.dq0=_pre.DQ;
  /* and CQ, round QQ, so the results can say how far the laws were lifted */
  RUN.cq0=_pre.CQ;
+ /* and the harmonic signature, AVF-39, for the same reason: the card says
+    how far it moved across this write, so its before is read here */
+ RUN.ahs0=relAhsOf(_pre); RUN.ahs1=null;
  /* the release empties addresses and installs their opposites. it is the
     largest single write this product makes and it had no way back. */
  /* A refused durable save is not a new undoable change. Preserve both
@@ -101382,6 +101480,10 @@ function relCoolDown(){
     earned is one the ladder reads now and did not read before, so it is
     derived from the record and never awarded here. */
  var _post=compute(); RUN.bank1=relBankN(); RUN.vault1=relVaultN();
+ /* the signature after, off the same reading. A refused save restored the
+    record above, so this is the record's own signature either way and a
+    refused run reads as no move, which is the truth. */
+ RUN.ahs1=relAhsOf(_post);
  /* THE RECEIPT, 4 December (rcptWrite, engine/capture.js). Only for a run
     the record kept: a refused save restored the record above, so a receipt
     for it would claim a release the record does not hold. Keyed on the run's
@@ -103539,6 +103641,31 @@ function relFig(lbl,n,u,was,term){
    print, on the heading itself */
 function relSect(t,body,id,term){
  return '<section class="rel-rs"'+(id?' id="'+id+'"':'')+'><h3 class="rel-rs-h">'+(term?unp(term,t,'rel'):esc(t))+'</h3>'+body+'</section>';}
+/* THE SIGNATURE ACROSS THIS RELEASE, AVF-39, 10 December. A release is the
+   flow in discover, play, flow, embody, and the one place the harmonic
+   signature had no say was the minute it was earned: the Harmonics view
+   showed the move only after a person went looking. The before and after
+   are the reading either side of this run's write (relCoolDown), the same
+   two points CQ and the shadow weight are read at, so nothing else lands
+   between them, and the move is ahsMove (engine/harmonic.js), which is
+   avatarTimeline's own rule: whole hertz, signed, and hidden under one, so
+   the card and the timeline can never disagree about whether it moved.
+   Numbers only, under labels whose meanings are tips: nothing here is a
+   sentence Source AI composed, so nothing goes through srcLineOk, and
+   nothing says why it moved. */
+function relAhsOf(r){
+ var sc=(typeof ahsSc==='function')?ahsSc(r):null, s=sc?ahsOf(sc):null;
+ return s?{alg:s.alg, m:CQ_MODEL, hz:s.hz}:null;}
+function relAhsHtml(){
+ var a=RUN.ahs0, b=RUN.ahs1; if(!a||!b||typeof ahsMove!=='function')return '';
+ var d=ahsMove(a,b), fig=function(term,lbl,v){
+  return '<div class="rel-fig"><span class="tipu"'+unpAttr(term,'rel',lbl)+'>'+esc(lbl)+'</span><b>'+v+'</b></div>';};
+ /* a move under one hertz is no move, so the before is left off with it:
+    a before and an after a hertz apart over a hidden move would say both */
+ return relSect('Your signature','<div class="rel-clock" id="relrsahs">'
+  +(d===null?'':fig('before','Before',Math.round(a.hz)+' Hz'))
+  +fig(d===null?'harmonic signature':'after',d===null?'Signature':'After',Math.round(b.hz)+' Hz')
+  +(d===null?'':fig('moved','Moved',(d>0?'+':'−')+Math.abs(Math.round(d))+' Hz'))+'</div>');}
 function relResults(){
  var t=RUN.tally||{said:0,put:0,side:null}, out='';
  /* 1. the congratulations, and a mark if this run earned one */
@@ -103598,6 +103725,8 @@ function relResults(){
   +(RUN.rerun?'<div class="rel-rs-s" data-say="reading">A rerun opens no new lines, so it lifted nothing.</div>':''));
  else if(RUN.cq0!=null)out+=relSect('Your CQ','<div class="rel-clock" id="relrscq"><div class="rel-fig"><span>CQ</span><b>\u2013</b></div></div>'
   +'<div class="rel-rs-s" data-say="empty">Not read yet, because no law is answered. Answer one and each new line you open lifts it.</div>');
+ /* 4c. the harmonic signature before and after, AVF-39, beside CQ */
+ out+=relAhsHtml();
  /* 5. what changed moved to 1b, above every figure, 5 December */
  /* 5b. the lines bookmarked on the run, round QQ */
  out+=relBooksHtml();
@@ -137164,5 +137293,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010337363"></div>
+<div id="eof" hidden data-len="010345794"></div>
 </body></html>

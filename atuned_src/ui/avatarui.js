@@ -1079,7 +1079,9 @@ function avInspHTML(st){
   +'<div class="avin-vals">'
   +val('charge','Charge',unread?PCT_DASH:(p?p+'<small>%</small>':PCT_DASH))
   +val('cleared','Cleared',a.pct==null?PCT_DASH:fmtPct('complete',a.pct))
-  +val('held','Held',unread?PCT_DASH:String(a.held||0))
+  /* a past frame's row never kept which address was held, so held is null
+     there (avhStage) and reads as the dash, never as a nought */
+  +val('held','Held',unread||a.held===null?PCT_DASH:String(a.held||0))
   +'</div>'
   +(P.length?'<div class="avin-pole"><span class="avh-from">'+avChildIc(P[0].from,'avh-gl')+esc(P[0].from)+'</span>'
    +avSvg(AV_ARROW,'avh-arr')+'<span class="avh-to">'+esc(P[0].to)+'</span></div>':'')
@@ -1104,6 +1106,11 @@ function avDrillHTML(){
   +AV.drill.html+'</div>';}
 function avInspPaint(st){
  var el=document.getElementById('avinsp'); if(!el)return;
+ /* at a past stop on the Harmonics strip the point reads that frame
+    (avhStage, ui/avharm.js), here and not at each caller, so a Back out of
+    a drill rewinds as well. The live st is never changed, only not used. */
+ if(typeof avhStage==='function')st=avhStage(st);
+ el.classList.toggle('avin-was',!!st.past);
  var dr=AV.drill&&AV.drill.sub===AV.sub;
  el.innerHTML=dr?avDrillHTML():avInspHTML(st);
  var bk=el.querySelector('[data-avidback]');
