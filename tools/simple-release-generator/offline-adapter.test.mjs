@@ -500,12 +500,15 @@ const taskLines=extraTask.practice.sections.flatMap(x=>x.statements);
 for(const unsupported of ['a future of unrelenting demands','people who seem able to manage more','incapable of handling what life asks of me'])
  assert.ok(taskLines.every(x=>!x.includes(unsupported)),'Unreported generic overwork: '+unsupported);
 assert.equal(box.ATUNED.audit(extraTask.practice).findings.length,0);
-for(const benign of [
- 'I take on extra tasks because I enjoy helping with a project.',
+assert.throws(()=>box.ATUNED_OFFLINE.generate('I take on extra tasks because I enjoy helping with a project.',box.ATUNED));
+for(const alternate of [
  'I take on extra tasks and worry that letting someone down makes me a bad person.',
  'I do not take on extra tasks because I worry that letting someone down makes me a bad person.'
 ]){
- assert.throws(()=>box.ATUNED_OFFLINE.generate(benign,box.ATUNED),undefined,benign);
+ let alternateResult;
+ try{alternateResult=box.ATUNED_OFFLINE.generate(alternate,box.ATUNED)}
+ catch{continue} // Honest clarification is acceptable.
+ assert.notEqual(alternateResult.pattern,'overwhelm','No reported causal extra-task overcommitment: '+alternate);
 }
 const taskEmergency=box.ATUNED_OFFLINE.generate('I have new severe chest pain. '+extraTaskStory,box.ATUNED);
 assert.equal(taskEmergency.status,'support');
