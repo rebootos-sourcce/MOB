@@ -101,6 +101,8 @@ try{
         const rejectionContrast=await run('My mother does not hate me, but my father hates me');
         const grief=await run('I feel sad because my parent died');
         const fearedLoss=await run('I am worried about the loss of my partner');
+        const fearSpeaking=await run('I am afraid to speak up at work');
+        const fearInterview=await run('I am worried about an interview on Monday');
         await run('Survival and lack have me terrified about my future');
         const root=i=>rejection.sections[i]?.[49]||'';
         const contrastRoot=i=>rejectionContrast.sections[i]?.[49]||'';
@@ -119,6 +121,10 @@ try{
             !/grief|bereavement/i.test(fearedLoss.title)&&fearedLoss.noPopup,
           deniedIntensity:qualifiedDenial.sections.length===4&&qualifiedDenial.sections[0].length===50&&
             !/\bterrified\b/i.test(qualifiedDenial.sections[0][31]||''),
+          exactFearRootPair:fearSpeaking.title.includes('to speak up at work')&&
+            fearSpeaking.sections.length===4&&fearSpeaking.sections.every(s=>s.length===50&&s[49].includes('“to speak up at work”'))&&
+            fearInterview.sections.length===4&&fearInterview.sections.every(s=>s.length===50&&s[49].includes('“an interview on Monday”'))&&
+            fearSpeaking.sections.every((s,i)=>s[49]!==fearInterview.sections[i][49])&&fearSpeaking.noPopup&&fearInterview.noPopup,
           noPopup:rejection.noPopup&&qualifiedDenial.noPopup};
       });
       check('actual offline Generate preserves actor-specific line 50 and indexed repairs',
@@ -126,6 +132,7 @@ try{
       check('actual offline Generate attributes contrast rejection to affirmed relationship',storySemantic.contrastRoot);
       check('actual offline Generate grounds reported grief root and paired repair',storySemantic.griefGrounded);
       check('actual offline Generate does not mistake feared future loss for bereavement',storySemantic.fearedLossNotBereavement);
+      check('actual offline Generate keeps exact fear subjects in line-50 bilateral pairs',storySemantic.exactFearRootPair);
       check('actual offline Generate excludes explicitly denied severe emotion',
         storySemantic.deniedIntensity);
 
