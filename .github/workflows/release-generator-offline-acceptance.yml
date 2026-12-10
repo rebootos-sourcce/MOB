@@ -31,6 +31,16 @@ jobs:
           export CHROMIUM_BIN="$(command -v google-chrome || command -v chromium)"
           test -n "$CHROMIUM_BIN"
           node tools/simple-release-generator/browser-gates.mjs
+      - name: Full standalone native QA manifest (synthetic and mock-only)
+        run: |
+          node tools/simple-release-generator/qa-native-runner.mjs --expect-head "$GITHUB_SHA" --json "$RUNNER_TEMP/release-native-qa.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-generator-native-qa-receipt
+          path: ${{ runner.temp }}/release-native-qa.json
+          if-no-files-found: warn
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         if: always()
         with:
