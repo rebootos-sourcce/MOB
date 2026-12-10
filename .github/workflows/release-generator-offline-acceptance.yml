@@ -26,6 +26,11 @@ jobs:
           export CHROMIUM_BIN="$(command -v google-chrome || command -v chromium)"
           test -n "$CHROMIUM_BIN"
           GATE_SCREENSHOTS="$RUNNER_TEMP/release-screens" node tools/simple-release-generator/browser-gates.mjs --packaged
+      - name: Actual localhost Chromium consent and real-origin storage
+        run: |
+          export CHROMIUM_BIN="$(command -v google-chrome || command -v chromium)"
+          test -n "$CHROMIUM_BIN"
+          node tools/simple-release-generator/browser-gates.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
