@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import './contract.js';
 import {createReleaseService} from './service.mjs';
 import {createInterchange,readInterchange} from './interchange.mjs';
-import {createNarrationPlan,createAudiobookPlan} from './narration.mjs';
+import {createNarrationPlan,createAudiobookPlan,createAudiobookBatches} from './narration.mjs';
 const C=globalThis.ATUNED;
 const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
 const contract=readFileSync(new URL('./contract.js',import.meta.url),'utf8');
@@ -484,4 +484,18 @@ player.speed(1.5);player.volume(.4);check('player speed and volume',mediaDouble.
 player.pause();check('player pause',mediaDouble.paused);
 player.dispose();check('player disposes local source',revoked.length===1&&revoked[0]==='blob:synthetic'&&!mediaDouble.src);
 assert.throws(()=>player.play());check('disposed player cannot restart',true);
+// Audiobook transport preparation: exact source order, no remote service.
+for(const batchSize of [1,3,7,10]){
+ const b=createAudiobookBatches(C,doc,{consent:true,maxStatementsPerBatch:batchSize});
+ const p=createAudiobookPlan(C,doc,{consent:true});
+ check('audiobook batch cardinality '+batchSize,b.statementCount===200&&b.batches.length===4*Math.ceil(50/batchSize));
+ check('audiobook batch exact line order '+batchSize,JSON.stringify(b.batches.flatMap(x=>x.lines))===JSON.stringify(p.chapters.flatMap(x=>x.lines)));
+ check('audiobook chapter boundaries '+batchSize,b.batches.every(x=>x.lines.length<=batchSize&&x.from===x.lines[0].statement&&x.to===x.lines.at(-1).statement&&x.from>=1&&x.to<=50&&x.channel>=0&&x.channel<=3));
+ check('audiobook batch subject and explicit local-only state '+batchSize,b.subject===p.subject&&b.status==='mock-only'&&!b.autoplay&&b.requiresAuthenticatedProvider&&!('coreStory' in b));
+}
+const oldBatch=createAudiobookBatches(C,importedOldDocument,{consent:true,maxStatementsPerBatch:7});
+check('audiobook batches retain imported historical stem',oldBatch.batches[0].lines[0].text===legacyStem+' '+doc.sections[0].statements[0]);
+assert.throws(()=>createAudiobookBatches(C,doc));check('audiobook batches require consent',true);
+for(const size of [0,11,1.5]){assert.throws(()=>createAudiobookBatches(C,doc,{consent:true,maxStatementsPerBatch:size}));check('audiobook invalid batch size '+size,true);}
+
 console.log(JSON.stringify({passed:passed.length,tests:passed,provider:'mocked',semanticEvaluation:'not run'},null,2));
