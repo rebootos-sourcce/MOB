@@ -140,7 +140,9 @@
   return false;
  }
  function contextual(story,C){
-  const found=domains.filter(x=>affirmedCue(story,x.match));
+  // A feared future loss does not prove a bereavement has occurred.
+  const reportedGrief=affirmedCue(story,/\b(?:grief|grieving|grieve|mourning|bereaved|sad|sorrow|died|passed away|friend left|partner left)\b/i);
+  const found=domains.filter(x=>affirmedCue(story,x.match)&&(x.id!=='grief'||reportedGrief));
   // Explicit named subject takes precedence over a general fear word.
   const specific=found.filter(x=>x.id!=='fear');
   if(specific.length>1)throw Error('Which one experience do you want to explore first?');
@@ -159,6 +161,20 @@
   const roots={scarcity:['I cannot sustain myself without guaranteeing enough resources','worthy of support and capable of taking responsible steps toward security','free to manage my resources, seek appropriate support and take practical steps without letting fear govern every choice'],overwhelm:['I must carry everything to be enough','worthy of rest and capable of carrying only what I can responsibly sustain','free to prioritize, set boundaries and receive help while meeting my responsibilities'],rejection:['other people’s acceptance determines my worth and belonging','inherently worthy of respect and capable of seeking mutual connection','free to express my needs, respect protective boundaries and choose relationships that support mutual respect']};
   const [root,repairTail,actionTail]=roots[d.id]||[d.root,d.repairTail,d.actionTail],context={...d,root,repairTail,actionTail};
   if(subject){context.cue='considering '+contextQuote;context.issue=d.issue+' in relation to '+contextQuote;}
+  // Ground an actual loss only in the specific event reported by the person.
+  // A feared possibility without a past-loss statement stays in the fear route.
+  const actualLoss=d.id==='grief'?story.match(/\bmy\s+(?:friend|partner|parent|father|mother|sister|brother|spouse|wife|husband)\s+(?:died|passed away|left)\b/i)||
+    story.match(/\b(?:grieving|mourning)\s+(?:the\s+)?loss\s+of\s+(?:my|a)\s+(?:friend|partner|parent|father|mother|spouse|friendship)\b/i):null;
+  if(actualLoss){
+   const quote='“'+actualLoss[0].toLowerCase()+'”';
+   context.issue='grief connected to '+quote;
+   context.cue='remembering the loss described as '+quote;
+   context.loss='the connection described by '+quote;
+   context.threat='struggling to make room for life alongside this grief';
+   context.root='the loss described as '+quote+' rules out a meaningful future for me';
+   context.repairTail='capable of honoring this specific loss while remaining open to meaning in my own time';
+   context.actionTail='free to remember what mattered, seek support and take manageable steps without forcing grief to end';
+  }
   // Keep specific family/relationship referents in the generated propositions, not only the headline.
    // Attribute rejection only to an affirmative clause that names its source.
    // A relationship mentioned elsewhere is not evidence of that person's rejection.
@@ -222,6 +238,21 @@
    46:['uneasy about how {over} may limit my life','capable of choosing a more sustainable response'],
    47:['aware of the possibility of losing {loss}','allowed to acknowledge uncertainty and consider what remains']
   };
+  // Retrospective grief has different manifestations from fear of future loss.
+  // These are addressed pairs, not added/padded lines.
+  const griefLeft={
+   7:['sensitive to reminders of {loss}','allowed to encounter reminders at my own pace'],
+   15:['distressed by memories of {loss}','allowed to remember what mattered without resolving grief immediately'],
+   26:['afraid the ache around {loss} will never change','able to allow feelings to change without predicting when'],
+   36:['uncertain how to make room for life alongside {loss}','capable of choosing a manageable step without denying my grief'],
+   47:['grieving {loss}','allowed to honor this connection and keep room for present life']
+  };
+  const griefRight={
+   6:['avoiding reminders of {loss}','able to choose when and how I remember what mattered'],
+   13:['trying to control every reminder of {loss}','capable of setting boundaries around reminders and receiving support'],
+   37:['withdrawing from opportunities while remembering {loss}','capable of considering opportunities without abandoning my pace'],
+   46:['putting meaningful plans aside because memories of {loss} are painful','capable of holding grief and meaningful intentions together']
+  };
   const L=left.map(([a,b],i)=>{
    let pair=[a,b];
    if((!reported.anger||i===25&&!reported.selfAnger)&&softAnger[i])pair=softAnger[i];
@@ -230,6 +261,7 @@
    if(!reported.guilt&&softGuilt[i])pair=softGuilt[i];
    if(!reported.loss&&softLoss[i])pair=softLoss[i];
    if(d.id==='grief'&&i===47)pair=['grieving the loss of {loss}','allowed to honor that loss and keep room for present life'];
+   if(actualLoss&&griefLeft[i])pair=griefLeft[i];
    return ['that I am '+fill(pair[0])+'.','I know that I am '+fill(pair[1])+'.'];
   });
   const R=right.map(([a,b],i)=>{
@@ -239,6 +271,7 @@
    if(!reported.peak&&i===30)pair=['searching repeatedly for a way to prevent {threat}','able to identify the most useful next action'];
    if(!reported.peak&&i===31)pair=['making choices about {issue} mainly to escape discomfort','capable of distinguishing an urgent need from an urgent feeling'];
    if(!reported.guilt&&i===43)pair=['putting aside appropriate care while thinking about {issue}','capable of making care a deliberate priority'];
+   if(actualLoss&&griefRight[i])pair=griefRight[i];
    return ['that I am '+fill(pair[0])+'.','I know that I am '+fill(pair[1])+'.'];
   });
   if(L.length!==50||R.length!==50)throw Error('Contextual rule address mismatch.');
@@ -248,11 +281,11 @@
   // Explicit evidence and hypotheses. Do not assert the interpretation, body symptoms,
   // family behavior or identity conclusion as observed facts.
   const excerpt=story.slice(0,1200);
-   const baseTitle=d.id==='rejection'&&groundedActor==='my family'?'Feeling unwanted by my family':groundedActor?'Feeling unwanted in my connection with '+groundedActor:d.title;
-  const title=subject&&['shame','fear','anger','grief','apathy','unworthiness'].includes(d.id)?(baseTitle+': '+subject).slice(0,240):baseTitle;
+   const baseTitle=d.id==='grief'&&actualLoss?'Grief around “'+actualLoss[0].toLowerCase()+'”':d.id==='rejection'&&groundedActor==='my family'?'Feeling unwanted by my family':groundedActor?'Feeling unwanted in my connection with '+groundedActor:d.title;
+  const title=subject&&!(d.id==='grief'&&actualLoss)&&['shame','fear','anger','grief','apathy','unworthiness'].includes(d.id)?(baseTitle+': '+subject).slice(0,240):baseTitle;
   const analysis=Object.assign(Object.fromEntries(C.fields.map(k=>[k,''])),{
    title,coreStory:'“'+excerpt+'”\n\nThis experience may bring '+d.issue+' into focus. The central question is how '+d.threat+' might affect '+d.need+'.\n\n'+d.distortion+' The practice explores the difference between the experience and the conclusion it may suggest about my worth or choices.',
-   centralBelief:rejectionSource?'I may treat '+rejectionSource+'’s response as the measure of my worth and belonging.':d.belief,trigger:excerpt,emotion:'',body:'',behavior:'Possible response: '+d.over,origin:'',intention:d.goal,region:d.region,nerves:'Not reported; no nerve location inferred.',fetters:d.fetters,somaticTone:'Not reported.',energeticSignature:'Symbolic theme: '+d.issue,evidence:[excerpt],status:'review'
+   centralBelief:rejectionSource?'I may treat '+rejectionSource+'’s response as the measure of my worth and belonging.':actualLoss?'I may interpret “'+actualLoss[0].toLowerCase()+'” as proof that future meaning is beyond reach.':d.belief,trigger:excerpt,emotion:'',body:'',behavior:'Possible response: '+d.over,origin:'',intention:d.goal,region:d.region,nerves:'Not reported; no nerve location inferred.',fetters:d.fetters,somaticTone:'Not reported.',energeticSignature:'Symbolic theme: '+d.issue,evidence:[excerpt],status:'review'
   });
   // Preserve portable v1 fields; root mechanic/distortion are included in coreStory
   // via existing schema fields rather than silently adding new artifact keys.
