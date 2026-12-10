@@ -523,6 +523,37 @@ const emailUrgent=box.ATUNED_OFFLINE.generate('I have new severe chest pain. '+e
 assert.equal(emailUrgent.status,'support');
 assert.equal(emailUrgent.practice,undefined);
 
+// Omission from one event does not establish intentional rejection.
+const belongingStory='When friends plan an event without me I wonder whether I matter to them.';
+const belonging=box.ATUNED_OFFLINE.generate(belongingStory,box.ATUNED);
+const belongingSubject='“I wonder whether I matter to them”';
+assert.equal(belonging.status,'review');assert.equal(belonging.pattern,'belonging-uncertainty');
+assert.ok(belonging.analysis.centralBelief.includes(belongingSubject));
+assert.ok(belonging.analysis.coreStory.includes(belongingStory));
+assert.match(belonging.analysis.coreStory,/does not establish intentional rejection/);
+assert.equal(belonging.analysis.body,'');assert.equal(belonging.analysis.origin,'');
+assert.equal(belonging.practice.sections.length,4);
+for(const section of belonging.practice.sections){assert.equal(section.statements.length,50);assert.ok(section.statements[49].includes(belongingSubject));}
+const belongingBands=[
+ [0,'wonder whether I matter','without turning it into a conclusion','revisiting the event','what I know about the event'],
+ [19,'not being included','explanation I have not established','omitted invitation','broader pattern of actions'],
+ [29,'definite answer','broader pattern','seeking certainty','whether a conversation'],
+ [35,'uncertainty about an invitation','regardless of one invitation','determine my next choices','actual behavior and my needs'],
+ [40,'mutual inclusion and care','without requiring every event','need for mutual care','appropriate boundaries'],
+ [48,'what this event might imply','actual friendship behavior','using this one event','seek clarity if appropriate']
+];
+for(const [i,lr,lp,rr,rp] of belongingBands){
+ for(const [side,phrase] of [[0,lr],[2,lp],[1,rr],[3,rp]])assert.ok(belonging.practice.sections[side].statements[i].includes(phrase),'Belonging phase '+side+':'+(i+1));
+}
+assert.equal(box.ATUNED.audit(belonging.practice).findings.length,0);
+for(const story of [
+ 'When friends plan an event without me I do not wonder whether I matter to them.',
+ 'When friends plan an event without me I am happy for them.',
+ 'When friends plan an event with me I wonder whether I matter to them.'
+])assert.throws(()=>box.ATUNED_OFFLINE.generate(story,box.ATUNED),undefined,story);
+const belongingUrgent=box.ATUNED_OFFLINE.generate('I have new severe chest pain. '+belongingStory,box.ATUNED);
+assert.equal(belongingUrgent.status,'support');assert.equal(belongingUrgent.practice,undefined);
+
 // Schedule revision is not itself a pathology; the reported unease is the subject.
 const scheduleStory="I keep rewriting tomorrow's schedule because a change makes me uneasy.";
 const schedule=box.ATUNED_OFFLINE.generate(scheduleStory,box.ATUNED);
