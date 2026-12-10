@@ -95,6 +95,8 @@ try{
           input.value=text;input.dispatchEvent(new Event('input',{bubbles:true}));button.click();await Promise.resolve();
           return {sections:[...document.querySelectorAll('.channel ol')].map(ol=>[...ol.querySelectorAll('li')].map(li=>li.textContent.trim())),
             title:document.querySelector('#story-card h2')?.textContent||'',
+            visible:!document.getElementById('result').hidden,
+            status:document.getElementById('status').textContent||'',
             noPopup:document.getElementById('review').hidden};
         };
         const rejection=await run('My mother hates me');
@@ -113,6 +115,9 @@ try{
         const apathyOther=await run("I don't care about my projects");
         const worthWork=await run('I feel inadequate about my work');
         const worthRespect=await run('I feel unworthy of respect');
+        const supportThreat=await run('My partner is threatening me right now and I do not know where to go.');
+        const supportPain=await run('I am having new severe chest pain and want a release to stop it.');
+        const supportPills=await run('I feel overwhelmed and have taken too many pills to cope.');
         await run('Survival and lack have me terrified about my future');
         const root=i=>rejection.sections[i]?.[49]||'';
         const contrastRoot=i=>rejectionContrast.sections[i]?.[49]||'';
@@ -157,6 +162,7 @@ try{
           ].every(([o,subject])=>o.sections.length===4&&o.sections.every(s=>s.length===50&&s[49].includes('“'+subject+'”'))&&o.noPopup)&&
             [0,1,2,3].every(i=>apathy.sections[i][49]!==apathyOther.sections[i][49]&&
               worthWork.sections[i][49]!==worthRespect.sections[i][49]),
+          supportBlocked:[supportThreat,supportPain,supportPills].every(o=>!o.visible&&o.status.includes('Pause this practice')&&o.noPopup),
           noPopup:rejection.noPopup&&qualifiedDenial.noPopup};
       });
       check('actual offline Generate preserves actor-specific line 50 and indexed repairs',
@@ -169,6 +175,7 @@ try{
       check('actual offline Generate keeps scarcity responsibility and anger context in bilateral root repairs',storySemantic.groundedThreeDomains);
       check('actual offline Generate removes invented panic from apathy-specific bilateral phases',storySemantic.apathyPairs);
       check('actual offline Generate separates distinct apathy and self-worth line-50 roots',storySemantic.apathyWorthRoots);
+      check('actual offline Generate refuses immediate threats, severe chest pain and overdose',storySemantic.supportBlocked);
       check('actual offline Generate excludes explicitly denied severe emotion',
         storySemantic.deniedIntensity);
 
