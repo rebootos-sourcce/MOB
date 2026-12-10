@@ -386,6 +386,34 @@ for(const [story,subject,kind] of [
  if(kind==='feared')assert.ok(output.analysis.coreStory.includes('Anticipated judgment; not an established event.'),story);
  if(kind==='reported')assert.ok(output.analysis.coreStory.includes('Reported words or criticism;'),story);
 }
+// Round 53: do not collapse unrelated concrete contexts within the same
+// theme into a generic root. Verify exact quoted context survives all four
+// line-50 addresses and the tentative central belief without bodily claims.
+for(const [story,pattern,subject] of [
+ ['I worry about running out of money','scarcity','running out of money'],
+ ['I worry about my financial future','scarcity','my financial future'],
+ ['I feel overwhelmed about caregiving','overwhelm','caregiving'],
+ ['I feel overwhelmed because of work demands','overwhelm','of work demands'],
+ ['I feel angry when my boss dismisses me','anger','my boss dismisses me'],
+ ['I feel frustrated about being interrupted','anger','being interrupted']
+]){
+ const output=box.ATUNED_OFFLINE.generate(story,box.ATUNED);
+ assert.equal(output.pattern,pattern,story);
+ assert.ok(output.analysis.centralBelief.includes('“'+subject+'”'),story);
+ assert.ok(output.analysis.coreStory.includes('“'+subject+'”'),story);
+ for(let channel=0;channel<4;channel++){
+  const lines=output.practice.sections[channel].statements;
+  assert.equal(lines.length,50,story);
+  assert.ok(lines[49].includes('“'+subject+'”'),story+' channel '+channel);
+ }
+ assert.equal(output.analysis.body,'',story);
+ assert.match(output.analysis.nerves,/^Not reported/);
+ assert.equal(box.ATUNED.audit(output.practice).findings.length,0,story);
+}
+// No precise story context means no made-up quoted event.
+const genericOverwhelm=box.ATUNED_OFFLINE.generate('I am overwhelmed',box.ATUNED);
+assert.equal(genericOverwhelm.pattern,'overwhelm');
+assert.doesNotMatch(genericOverwhelm.practice.sections[0].statements[49],/“/);
 // With no specific concern reported, do not manufacture an exact subject.
 const unspecificFear=box.ATUNED_OFFLINE.generate('I am worried',box.ATUNED);
 assert.equal(unspecificFear.pattern,'fear');
