@@ -177,6 +177,28 @@ try{
       check('actual offline Generate preserves schedule-change unease and flexible planning',
         schedule.visible&&schedule.noPopup&&schedule.calls===0&&schedule.exact&&schedule.phase&&schedule.faithful);
 
+      // An omitted event is not evidence of intentional rejection.
+      const belonging=await evalPage(async function(){
+        const prior=window.fetch;let calls=0;
+        window.fetch=()=>{calls++;return Promise.reject(Error('Unexpected provider network'))};
+        try{
+          const input=document.getElementById('story');
+          input.value='When friends plan an event without me I wonder whether I matter to them.';
+          input.dispatchEvent(new Event('input',{bubbles:true}));
+          document.getElementById('generate').click();await Promise.resolve();
+          const parts=[...document.querySelectorAll('.channel ol')].map(ol=>[...ol.querySelectorAll('li')].map(li=>li.textContent||''));
+          const article=document.getElementById('story-card').textContent||'';
+          const subject='“I wonder whether I matter to them”';
+          return {visible:!document.getElementById('result').hidden,noPopup:document.getElementById('review').hidden,calls,
+            exact:parts.length===4&&parts.every(p=>p.length===50&&p[49].includes(subject)),
+            phase:parts.length===4&&parts[0][19].includes('not being included')&&parts[2][19].includes('explanation I have not established')&&
+              parts[1][35].includes('determine my next choices')&&parts[3][35].includes('actual behavior and my needs'),
+            faithful:article.includes('When friends plan an event without me')&&article.includes('does not establish intentional rejection')};
+        }finally{window.fetch=prior}
+      });
+      check('actual offline Generate preserves friendship-event ambiguity and protective choices',
+        belonging.visible&&belonging.noPopup&&belonging.calls===0&&belonging.exact&&belonging.phase&&belonging.faithful);
+
       // R65: actual offline browser checks the explicitly reported extra-task
       // behavior, the exact character worry and bilateral line-50 repair.
       const responsibility=await evalPage(async function(){
