@@ -1827,5 +1827,73 @@
     "ownerApproved": false,
     "independentSemanticApproval": false,
     "caveat": "13 generated is structural candidate coverage, not 13 independently approved responses. Docs-only heads after the tested code SHA are not retriggered acceptance."
+  },
+  "ownerRecoveryRound64": {
+    "date": "2026-12-10",
+    "scope": "Private isolated draft PR #281, branch release/simple-generator-demo-mvp-20261208; no merge, production, Cara, client data, secrets or real provider",
+    "testedCodeSha": "39f77e629623a570ddf3be9c5c78caec864b04ad",
+    "codeCommits": [
+      "80322fba8311c1aa74432e892e76b26c582a29bd",
+      "73cbf31b7f7156d6bddf6807f361ec53d802fdd0",
+      "4193ab3dd70a31cd84bb51af60f2613a7bd816c7",
+      "124861ec590a4dd55095881de7f985f2d94f29a4",
+      "66ec73dff79f28655abc340a097006526255f2da",
+      "8c4aae7e96d4ef15fa134cb6394e70cc86d998bf",
+      "98e03d668d609b2855d82bfd939696a2491458f3",
+      "cd430a2973a8c37f43337e4c56c223c29446a1bf",
+      "e09f70a587f1750eafc5fd64718e39fa3e1e572e",
+      "936f77e0ab4cbab41f19ac6c97b7e5a8067b92a8",
+      "39f77e629623a570ddf3be9c5c78caec864b04ad"
+    ],
+    "workflow": {
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48596917094",
+      "conclusion": "success",
+      "nodeSuites": {
+        "passed": 23,
+        "total": 23
+      },
+      "mockedCoreChecks": {
+        "passed": 222,
+        "total": 222
+      },
+      "actualPackagedOfflineChromium": {
+        "passed": 147,
+        "total": 147
+      },
+      "actualLocalhostChromium": {
+        "passed": 129,
+        "total": 129
+      },
+      "screenshotCount": 16,
+      "screenshotArtifact": "https://github.com/rebootos-sourcce/MOB/actions/runs/48596917094/artifacts/16429867978",
+      "nativeQaReceipt": "https://github.com/rebootos-sourcce/MOB/actions/runs/48596917094/artifacts/16429713352"
+    },
+    "originalAdapterSyntheticCorpus": {
+      "total": 50,
+      "reviewComplete200LineCandidate": 14,
+      "clarificationOrUnsupported": 31,
+      "emergencySupportNoRelease": 5,
+      "independentHumanReviews": 0,
+      "requiresIndependentSemanticReview": true
+    },
+    "actualArtifactReview": {
+      "candidateCase": "belonging-01",
+      "sourceStory": "When I suggest an idea in meetings I hesitate because I expect to be dismissed.",
+      "priorRisk": "Generic relationship loss and unreported acceptance fears contaminated the candidate despite correct 200-line structure.",
+      "changes": "Bind contextual 50-pair slots to meeting, distinguish anticipated dismissal from experienced rejection, preserve exact subject in all four line 50 pairs.",
+      "observedBeforeAfter": "34 total occurrences of four known generic phrases eliminated in actual synthetic candidate, but other generic/belief overreach and padding remain."
+    },
+    "deployment": {
+      "apiResult": "deploy/success",
+      "deploymentId": "ef9aee73-2545-4e88-a2f8-3c4db258906c",
+      "url": "https://ef9aee73.atuned-release-alpha-preview.pages.dev",
+      "sourceSha": "39f77e629623a570ddf3be9c5c78caec864b04ad"
+    },
+    "noRealProviderCalls": true,
+    "formalTextMvpAcceptance": "incomplete",
+    "ownerApproved": false,
+    "independentSemanticApproval": false,
+    "divineAffirmationOriginal": "unauthenticated",
+    "notes": "Exact code tested and deployed; after this commit documentation-only heads do not count as code re-test. A1 engineering readiness evidence, A2–A7 open, 0/50 independent human semantic scores."
   }
 }
