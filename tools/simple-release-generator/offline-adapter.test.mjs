@@ -523,6 +523,41 @@ const emailUrgent=box.ATUNED_OFFLINE.generate('I have new severe chest pain. '+e
 assert.equal(emailUrgent.status,'support');
 assert.equal(emailUrgent.practice,undefined);
 
+// A delayed job application and an unknown decision are distinct from an actual rejection.
+const applyingStory='I delay applying for work because I cannot know whether I will be accepted.';
+const application=box.ATUNED_OFFLINE.generate(applyingStory,box.ATUNED);
+const applicationSubject='“I cannot know whether I will be accepted”';
+assert.equal(application.pattern,'application-uncertainty');
+assert.equal(application.status,'review');
+assert.ok(application.analysis.centralBelief.includes(applicationSubject));
+assert.ok(application.analysis.coreStory.includes(applyingStory));
+assert.match(application.analysis.behavior,/no actual acceptance or rejection is reported/);
+assert.equal(application.analysis.body,'');assert.equal(application.analysis.origin,'');
+assert.equal(application.practice.sections.length,4);
+for(const section of application.practice.sections){
+ assert.equal(section.statements.length,50);
+ assert.ok(section.statements[49].includes(applicationSubject));
+}
+const applicationBands=[
+ [0,'delay applying','notice the hesitation','delaying a job application','assess the role'],
+ [19,'applying without knowing','suitable opportunity','putting off a suitable application','reasonable preparation window'],
+ [29,'certainty about acceptance','what I can check','depend on knowing the hiring outcome','actual requirements'],
+ [35,'unknown hiring decision','known about the role','withholding a decision','without predicting'],
+ [40,'cannot predict a hiring decision','acknowledge uncertainty','solely because acceptance is uncertain','practical reason not to apply'],
+ [48,'knowing whether I will be accepted','without demanding advance acceptance','possibility of rejection','suitability and my circumstances']
+];
+for(const [i,lr,lp,rr,rp] of applicationBands){
+ for(const [side,phrase] of [[0,lr],[2,lp],[1,rr],[3,rp]])assert.ok(application.practice.sections[side].statements[i].includes(phrase),'Application phase '+side+':'+(i+1));
+}
+assert.equal(box.ATUNED.audit(application.practice).findings.length,0);
+for(const story of [
+ 'I apply for work because I cannot know whether I will be accepted.',
+ 'I delay applying for work because I am reviewing the job requirements.',
+ 'I do not delay applying for work because I cannot know whether I will be accepted.'
+])assert.throws(()=>box.ATUNED_OFFLINE.generate(story,box.ATUNED),undefined,story);
+const applyingUrgent=box.ATUNED_OFFLINE.generate('I have new severe chest pain. '+applyingStory,box.ATUNED);
+assert.equal(applyingUrgent.status,'support');assert.equal(applyingUrgent.practice,undefined);
+
 // R65: a real extra-task choice and explicit moral fear, not a reported
 // failure or proof of bad character. Protect the ability to decline tasks.
 const extraTaskStory='I take on extra tasks because I worry that letting someone down makes me a bad person.';
