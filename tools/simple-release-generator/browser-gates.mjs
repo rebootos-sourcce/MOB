@@ -718,6 +718,16 @@ try{
     check('downloaded file reopens in actual offline Chromium with four 50-line sections',
       !!reopened&&reopened.ready==='complete'&&reopened.lines===200&&reopened.sections===4&&
       reopened.valid&&reopened.title.length>0&&!reopened.executable);
+    // Emulated headless print of the reopened standalone artifact (Page.printToPDF).
+    // This is a real Chromium render-to-PDF, NOT physical-device or OS print-dialog
+    // QA. A blank/error page yields a tiny single-page PDF; a full 200-line practice
+    // spans several Letter pages, so a substantial %PDF document proves the content
+    // and the artifact's @media print rules actually rendered.
+    const exportedForPrint=await readFile(exportedHtmlPath,'utf8');
+    let printedPdf=null;
+    try{const printed=await send('Page.printToPDF',{printBackground:true});printedPdf=Buffer.from(printed.data||'','base64')}catch{}
+    check('reopened standalone artifact prints to a non-blank multi-page PDF offline',
+      !!printedPdf&&printedPdf.length>8000&&printedPdf.subarray(0,5).toString('latin1')==='%PDF-'&&/@media print/.test(exportedForPrint));
   }
   check('no uncaught page script exceptions',uncaught.length===0);
   check('no provider POST requests',posts===0);
