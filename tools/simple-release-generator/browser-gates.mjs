@@ -199,6 +199,28 @@ try{
       check('actual offline Generate preserves friendship-event ambiguity and protective choices',
         belonging.visible&&belonging.noPopup&&belonging.calls===0&&belonging.exact&&belonging.phase&&belonging.faithful);
 
+      // The user retains control of private information even when approval matters.
+      const interest=await evalPage(async function(){
+        const prior=window.fetch;let calls=0;
+        window.fetch=()=>{calls++;return Promise.reject(Error('Unexpected provider network'))};
+        try{
+          const input=document.getElementById('story');
+          input.value='I hide my interests because I want my new friends to like me.';
+          input.dispatchEvent(new Event('input',{bubbles:true}));
+          document.getElementById('generate').click();await Promise.resolve();
+          const parts=[...document.querySelectorAll('.channel ol')].map(ol=>[...ol.querySelectorAll('li')].map(li=>li.textContent||''));
+          const article=document.getElementById('story-card').textContent||'';
+          const subject='“I want my new friends to like me”';
+          return {visible:!document.getElementById('result').hidden,noPopup:document.getElementById('review').hidden,calls,
+            exact:parts.length===4&&parts.every(p=>p.length===50&&p[49].includes(subject)),
+            phase:parts.length===4&&parts[0][19].includes('sharing an interest')&&parts[2][19].includes('actual response')&&
+              parts[1][35].includes('disclosure choices aside')&&parts[3][35].includes('without needing to earn friendship'),
+            faithful:article.includes('I hide my interests')&&article.includes('disclosure is never required')};
+        }finally{window.fetch=prior}
+      });
+      check('actual offline Generate retains privacy and agency when approval influences disclosure',
+        interest.visible&&interest.noPopup&&interest.calls===0&&interest.exact&&interest.phase&&interest.faithful);
+
       // R65: actual offline browser checks the explicitly reported extra-task
       // behavior, the exact character worry and bilateral line-50 repair.
       const responsibility=await evalPage(async function(){
