@@ -9,7 +9,7 @@ import {dirname,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const directory=dirname(fileURLToPath(import.meta.url));
 const tests=[
- 'test.mjs','benchmark-sweep.mjs','semantic-gate.test.mjs',
+ 'test.mjs','benchmark-sweep.mjs','offline-adapter.test.mjs','semantic-gate.test.mjs',
  'service-cancellation.test.mjs','support-retention.test.mjs','server-cancellation.test.mjs',
  'http-request-guard.test.mjs',
  'provider-gate.test.mjs','receipt-replay.test.mjs',
@@ -51,7 +51,7 @@ function execute(file,flags=[],timeoutMs=75000){return new Promise(resolve=>{
  child.on('close',(code,signal)=>finish(code,signal,null));
 })}
 const sourceDigests={};
-for(const file of ['index.html','contract.js','service.mjs','test.mjs','browser-gates.mjs']){
+for(const file of ['index.html','contract.js','service.mjs','test.mjs','browser-gates.mjs','offline-adapter.js','offline-adapter.test.mjs','narration.mjs','audiobook-player.mjs','benchmark.json']){
  const bytes=await readFile(join(directory,file));
  sourceDigests[file]=createHash('sha256').update(bytes).digest('hex');
 }
