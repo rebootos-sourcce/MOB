@@ -136,6 +136,33 @@ function canonJoinWhy(c){
  var j=canonJoins().filter(function(x){return x.c===c;})[0];
  return j?j.why:'is not one of the canon records';}
 
+/* traceFieldAnchorEnsure(g) gives a full somatic record graph the four
+   field anchors' known identity, which a full fetter-membership table
+   never carries on its own. A separate step from the canon join below,
+   so that join's own contract (canon nodes and edges, nothing else)
+   stays true; call this first, then traceCanonJoin, as every real
+   caller does. Mutates the graph it is handed and nothing else, never
+   throws, and answers {ok, added, refused}. A second call adds nothing.
+   Does not change the saved layer, the personal reading, or the
+   derivation used by sealed days. A partial graph is left alone. */
+function traceFieldAnchorEnsure(g){
+ var res={ok:false, added:0, refused:[]};
+ if(!traceIsGraph(g)){res.why='there is no graph to join'; return res;}
+ var ix=traceIx(g);
+ if(g.alg===TRACE_ALG&&W.every(function(n){return !!ix.node[traceKey('pattern',String(n.i))];})){
+  NODES.forEach(function(n){
+   if(n.b!=='Field-Above'&&n.b!=='Field-Below')return;
+   var id=String(n.i), key=traceKey('pattern',id);
+   if(ix.node[key])return;
+   var attrs=tracePatternAttrs(id); attrs.derived=true;
+   var a=traceNodeAdd(g,ix,'pattern',id,'known',attrs);
+   if(!a.ok)res.refused.push({node:key,why:a.why});
+   else if(a.added)res.added++;
+  });
+ }
+ res.ok=true;
+ return res;}
+
 /* traceCanonJoin(g) puts every canon record that describes a node of g in
    g, joined to it. It mutates the graph it is handed and nothing else, never
    throws, and answers {ok, records, edges, refused}. A second call adds
@@ -145,21 +172,6 @@ function traceCanonJoin(g){
  var res={ok:false, records:0, edges:0, refused:[]};
  if(!traceIsGraph(g)){res.why='there is no graph to join'; return res;}
  var ix=traceIx(g), codes={};
- /* A full record graph has the somatic membership table but field anchors
-    have no fetter membership. Include their known identities on this
-    reference projection only; do not change the saved layer, the personal
-    reading, or the derivation used by sealed days. A partial graph is
-    still joined only to the nodes its caller supplied. */
- if(g.alg===TRACE_ALG&&W.every(function(n){return !!ix.node[traceKey('pattern',String(n.i))];})){
-  NODES.forEach(function(n){
-   if(n.b!=='Field-Above'&&n.b!=='Field-Below')return;
-   var id=String(n.i), key=traceKey('pattern',id);
-   if(ix.node[key])return;
-   var attrs=tracePatternAttrs(id); attrs.derived=true;
-   var a=traceNodeAdd(g,ix,'pattern',id,'known',attrs);
-   if(!a.ok)res.refused.push({node:key,why:a.why});
-  });
- }
  var codeAt=function(n,kind){
   var k=n.type+':'+n.id+'|'+kind;
   if(codes[k]===undefined){var r=codeOf(n.id,{kind:kind}); codes[k]=r&&r.ok?r.code:null;}

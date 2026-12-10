@@ -538,7 +538,7 @@ if(typeof module!=='undefined'&&module.exports){
      join to the graph, engine/canonrec.js, 29 November */
                   CANON_REC:CANON_REC, CANON_NOJOIN:CANON_NOJOIN, TRACE_REFERENCE:TRACE_REFERENCE,
                   canonRecHas:canonRecHas, canonRecOf:canonRecOf, canonJoins:canonJoins,
-                  canonJoinWhy:canonJoinWhy, traceCanonJoin:traceCanonJoin,
+                  canonJoinWhy:canonJoinWhy, traceCanonJoin:traceCanonJoin, traceFieldAnchorEnsure:traceFieldAnchorEnsure,
   /* the law records, engine/data/lawrec.js, and their join, engine/lawrec.js,
      6 December */
                   LAWREC:LAWREC, lawRecHas:lawRecHas, lawRecOf:lawRecOf, lawInYou:lawInYou,

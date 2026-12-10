@@ -53,7 +53,7 @@ function srcVoiceGraph(text,record,opts){
   * description, counted in structures as canon, never a match below */
  /* and the laws, 6 December, first, so canon's law rows have their node */
  if(typeof traceLawJoin==='function')traceLawJoin(g,record);
- if(typeof traceCanonJoin==='function')traceCanonJoin(g);
+ if(typeof traceFieldAnchorEnsure==='function')traceFieldAnchorEnsure(g);if(typeof traceCanonJoin==='function')traceCanonJoin(g);
  base.status=(g.refused||[]).length?'PARTIAL':'READ';
  base.graphNodes=g.nodes.length;base.graphEdges=g.edges.length;
  var typeCounts={};
