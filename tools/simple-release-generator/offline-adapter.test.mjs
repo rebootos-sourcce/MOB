@@ -450,6 +450,32 @@ for(const story of ['I feel nothing','I am apathetic about my hobbies',"I don't 
  assert.equal(out.analysis.body,'');
  assert.equal(box.ATUNED.audit(out.practice).findings.length,0,story);
 }
+// Round 59: two unrelated narratives in the same domain must not share
+// the root premise; each indexed left/right line 50 repairs the named concern.
+for(const [story,domain,subject] of [
+ ['I am apathetic about my hobbies','apathy','my hobbies'],
+ ["I don't care about my projects",'apathy','my projects'],
+ ['I feel inadequate about my work','unworthiness','my work'],
+ ['I feel unworthy of respect','unworthiness','respect']
+]){
+ const out=box.ATUNED_OFFLINE.generate(story,box.ATUNED);
+ assert.equal(out.pattern,domain,story);
+ assert.ok(out.analysis.centralBelief.includes('“'+subject+'”'),story);
+ for(let index=0;index<4;index++){
+  assert.equal(out.practice.sections[index].statements.length,50,story);
+  assert.ok(out.practice.sections[index].statements[49].includes('“'+subject+'”'),story+' channel '+index);
+ }
+ assert.equal(out.analysis.body,'',story);
+ assert.equal(box.ATUNED.audit(out.practice).findings.length,0,story);
+}
+const apathyHobbies=box.ATUNED_OFFLINE.generate('I am apathetic about my hobbies',box.ATUNED);
+const apathyProjects=box.ATUNED_OFFLINE.generate("I don't care about my projects",box.ATUNED);
+const worthWork=box.ATUNED_OFFLINE.generate('I feel inadequate about my work',box.ATUNED);
+const worthRespect=box.ATUNED_OFFLINE.generate('I feel unworthy of respect',box.ATUNED);
+for(const [a,b] of [[apathyHobbies,apathyProjects],[worthWork,worthRespect]]){
+ for(let index=0;index<4;index++)assert.notEqual(a.practice.sections[index].statements[49],b.practice.sections[index].statements[49]);
+}
+assert.doesNotMatch(box.ATUNED_OFFLINE.generate('I feel nothing',box.ATUNED).practice.sections[0].statements[49],/“/);
 // No precise story context means no made-up quoted event.
 const genericOverwhelm=box.ATUNED_OFFLINE.generate('I am overwhelmed',box.ATUNED);
 assert.equal(genericOverwhelm.pattern,'overwhelm');
