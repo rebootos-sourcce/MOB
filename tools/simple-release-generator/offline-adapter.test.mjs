@@ -766,6 +766,19 @@ const reportedAngerOnly=box.ATUNED_OFFLINE.generate('I am angry with myself beca
 assert.match(reportedAngerOnly.practice.sections[0].statements[25],/angry at myself/);
 assert.doesNotMatch(reportedAngerOnly.practice.sections[1].statements[24],punishmentLanguage);
 
+// Social comparison must be reported, not a universal template assumption.
+const comparisonLanguage=/\b(?:comparing myself with|comparing my situation with|making comparisons with)\b/i;
+for(const entry of publicCases){
+ let candidate;try{candidate=box.ATUNED_OFFLINE.generate(entry.story,box.ATUNED)}catch{continue}
+ if(candidate.status!=='review')continue;
+ assert.ok(candidate.practice.sections.every(section=>section.statements.every(line=>!comparisonLanguage.test(line))),entry.id);
+ assert.equal(box.ATUNED.audit(candidate.practice).findings.length,0,entry.id);
+}
+const explicitComparison=box.ATUNED_OFFLINE.generate('I feel unworthy because I compare my work with other people.',box.ATUNED);
+assert.match(explicitComparison.practice.sections[0].statements[23],comparisonLanguage);
+const deniedComparison=box.ATUNED_OFFLINE.generate('I feel unworthy, but I do not compare my work with other people.',box.ATUNED);
+assert.doesNotMatch(deniedComparison.practice.sections[0].statements[23],comparisonLanguage);
+
 console.log(JSON.stringify({fixtures:50,providerCalls:0,structuralOnly:true}));
 // The branch-isolated GitHub Actions job already runs this file with Node 22.
 // Expand its proof to the actual committed full standalone mock regression
