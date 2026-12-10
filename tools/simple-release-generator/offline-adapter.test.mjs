@@ -261,6 +261,34 @@ const familyDenied=box.ATUNED_OFFLINE.generate('My family hates me, but I do not
 assert.doesNotMatch(familyDenied.practice.sections[0].statements[42],/\bguilty\b/i);
 const laterAffirmed=box.ATUNED_OFFLINE.generate('I am not terrified, but I am terrified when I see the bills.',box.ATUNED);
 assert.match(laterAffirmed.practice.sections[0].statements[31],/\bterrified\b/i);
+// Round 47: false-positive negation, relationship-specific root repair, and self-anger provenance.
+const qualifiedDenials=[
+  ['I do not think I am terrified, but I worry about running out of money.','scarcity',31,/\\bterrified\\b/i],
+  ['I do not believe I am guilty, but I feel ashamed of asking for help.','shame',42,/\\bguilty\\b/i],
+  ['I am not currently angry, but I am overwhelmed by responsibility.','overwhelm',25,/\\bangry\\b/i]
+];
+for(const [story,pattern,index,denied] of qualifiedDenials){
+ const output=box.ATUNED_OFFLINE.generate(story,box.ATUNED);
+ assert.equal(output.pattern,pattern,story);
+ assert.doesNotMatch(output.practice.sections[0].statements[index],denied,story);
+ assert.ok(output.practice.sections.every(section=>section.statements.length===50));
+ assert.equal(box.ATUNED.audit(output.practice).findings.length,0,story);
+}
+const rejectionMother=box.ATUNED_OFFLINE.generate('My mother hates me',box.ATUNED);
+const rejectionFriends=box.ATUNED_OFFLINE.generate('My friends hate me',box.ATUNED);
+for(const [output,actor] of [[rejectionMother,'my mother'],[rejectionFriends,'my friends']]){
+ assert.ok(output.practice.sections[0].statements[49].includes(actor+'’s acceptance'));
+ assert.ok(output.practice.sections[1].statements[49].includes(actor+'’s acceptance'));
+ assert.ok(output.practice.sections[2].statements[49].includes(actor+'’s response'));
+ assert.ok(output.practice.sections[3].statements[49].includes(actor+'’s response'));
+ assert.ok(output.analysis.centralBelief.includes(actor+'’s response'));
+}
+assert.doesNotMatch(rejectionMother.practice.sections[0].statements[49],/my friends/i);
+assert.doesNotMatch(rejectionFriends.practice.sections[0].statements[49],/my mother/i);
+const bossAnger=box.ATUNED_OFFLINE.generate('I am angry with my boss because he dismissed my work.',box.ATUNED);
+assert.doesNotMatch(bossAnger.practice.sections[0].statements[25],/angry at myself/i);
+const selfAnger=box.ATUNED_OFFLINE.generate('I am angry with myself because I missed the deadline.',box.ATUNED);
+assert.match(selfAnger.practice.sections[0].statements[25],/angry at myself/i);
 const trimmed=box.ATUNED_OFFLINE.generate('I am worried about running out of money, but I am not terrified.',box.ATUNED);
 assert.doesNotMatch(trimmed.practice.sections[0].statements.join(' '),/not terrified/i);
 console.log(JSON.stringify({fixtures:50,providerCalls:0,structuralOnly:true}));
