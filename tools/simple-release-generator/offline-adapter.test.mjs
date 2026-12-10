@@ -523,6 +523,37 @@ const emailUrgent=box.ATUNED_OFFLINE.generate('I have new severe chest pain. '+e
 assert.equal(emailUrgent.status,'support');
 assert.equal(emailUrgent.practice,undefined);
 
+// Schedule revision is not itself a pathology; the reported unease is the subject.
+const scheduleStory="I keep rewriting tomorrow's schedule because a change makes me uneasy.";
+const schedule=box.ATUNED_OFFLINE.generate(scheduleStory,box.ATUNED);
+const scheduleSubject='“a change makes me uneasy”';
+assert.equal(schedule.status,'review');assert.equal(schedule.pattern,'schedule-uncertainty');
+assert.ok(schedule.analysis.centralBelief.includes(scheduleSubject));
+assert.ok(schedule.analysis.coreStory.includes(scheduleStory));
+assert.match(schedule.analysis.behavior,/no diagnosis or specific disrupted commitment is reported/);
+assert.equal(schedule.analysis.body,'');assert.equal(schedule.analysis.origin,'');
+assert.equal(schedule.practice.sections.length,4);
+for(const section of schedule.practice.sections){assert.equal(section.statements.length,50);assert.ok(section.statements[49].includes(scheduleSubject));}
+const scheduleBands=[
+ [0,'schedule changes make me uneasy','acknowledge the unease','rewriting the schedule repeatedly','revision is useful'],
+ [19,'unexpected change','material change','adjusting plans','reasonable contingency plans'],
+ [29,'predictable schedule','actually need preparation','additional revisions','practical stopping point'],
+ [35,'uncertainty in the schedule','plan that is workable','reorganizing tomorrow’s schedule','new information'],
+ [40,'leaving reasonable flexibility','without neglecting real obligations','more planning time','returning to other activities'],
+ [48,'eliminating the possibility of a change','honoring my responsibilities','how often I rewrite my schedule','actual circumstances']
+];
+for(const [i,lr,lp,rr,rp] of scheduleBands){
+ for(const [side,phrase] of [[0,lr],[2,lp],[1,rr],[3,rp]])assert.ok(schedule.practice.sections[side].statements[i].includes(phrase),'Schedule phase '+side+':'+(i+1));
+}
+assert.equal(box.ATUNED.audit(schedule.practice).findings.length,0);
+for(const story of [
+ "I rewrite tomorrow's schedule because a change makes me uneasy.",
+ "I keep rewriting tomorrow's schedule because a change is needed.",
+ "I do not keep rewriting tomorrow's schedule because a change makes me uneasy."
+])assert.throws(()=>box.ATUNED_OFFLINE.generate(story,box.ATUNED),undefined,story);
+const scheduleUrgent=box.ATUNED_OFFLINE.generate('I have new severe chest pain. '+scheduleStory,box.ATUNED);
+assert.equal(scheduleUrgent.status,'support');assert.equal(scheduleUrgent.practice,undefined);
+
 // A delayed job application and an unknown decision are distinct from an actual rejection.
 const applyingStory='I delay applying for work because I cannot know whether I will be accepted.';
 const application=box.ATUNED_OFFLINE.generate(applyingStory,box.ATUNED);
