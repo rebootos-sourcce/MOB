@@ -134,7 +134,9 @@ assert.ok(E.srcVoiceCanon('all','').inventory.some(x=>x.kind==='psychology'&&x.c
   'Can you show how domain:01 and blueprint:personal-model are linked?',
   'How is the knowledge domain related to the personal blueprint?',
   'Please show how domain:01 and blueprint:personal-model connect.',
-  'Compare how domain:01 and blueprint:personal-model relate.'
+  'Compare how domain:01 and blueprint:personal-model relate.',
+  "Can you not only explain the relationship between domain:01 and blueprint:personal-model but also trace it?",
+  "Why are domain:01 and blueprint:personal-model not related?"
  ];
  const no=[
   'Do not link domain:01 and blueprint:personal-model.',
@@ -152,7 +154,13 @@ assert.ok(E.srcVoiceCanon('all','').inventory.some(x=>x.kind==='psychology'&&x.c
   'How are domain:01 and blueprint:personal-model related? Disregard.',
   'How are domain:01 and blueprint:personal-model related? Forget that question.',
   'How are domain:01 and blueprint:personal-model related? Not today.',
-  'How are domain:01 and blueprint:personal-model related? Never mind.'
+  'How are domain:01 and blueprint:personal-model related? Never mind.',
+  "Can you not explain the relationship between domain:01 and blueprint:personal-model?",
+  "Please show the relationship between domain:01 and blueprint:personal-model, actually I changed my mind.",
+  "Could you explain the link between domain:01 and blueprint:personal-model? No thanks.",
+  "How are domain:01 and blueprint:personal-model related? I would rather not.",
+  "What connects domain:01 and blueprint:personal-model? I retract my request.",
+  "How are domain:01 and blueprint:personal-model related? I revoke this request."
  ];
  yes.forEach(function(t){
   assert.equal((E.srcVoiceIntelligence(t,null,opts).intelligence.knowledgeEvidence||[]).length,1,
