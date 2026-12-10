@@ -24,6 +24,13 @@ export async function scanTree(folder=root){
  async function walk(dir){
   for(const item of await readdir(dir,{withFileTypes:true})){
    if(item.name==='.git'||item.name==='node_modules')continue;
+   // The static preview is a reproducible build artifact, not source.
+   // Its inline bundle is larger than the source-file safety cap and is
+   // separately checked by the packaging tests. Exclude it only when
+   // scanning the actual tool root, never for arbitrary caller directories.
+   if(dir===root&&folder===root&&item.name==='.cloudflare-preview'){
+    skipped.push(item.name+' (generated preview)');continue;
+   }
    const absolute=join(dir,item.name),name=relative(folder,absolute),stat=await lstat(absolute);
    if(stat.isSymbolicLink()){skipped.push(name);continue}
    if(stat.isDirectory()){await walk(absolute);continue}
