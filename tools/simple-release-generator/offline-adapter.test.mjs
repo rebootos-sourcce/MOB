@@ -476,6 +476,53 @@ for(const [a,b] of [[apathyHobbies,apathyProjects],[worthWork,worthRespect]]){
  for(let index=0;index<4;index++)assert.notEqual(a.practice.sections[index].statements[49],b.practice.sections[index].statements[49]);
 }
 assert.doesNotMatch(box.ATUNED_OFFLINE.generate('I feel nothing',box.ATUNED).practice.sections[0].statements[49],/“/);
+// R66: explicit email rechecking and the reported belief that one error
+// is unacceptable. Not a diagnosis or a claim an error actually happened.
+const emailStory='I review every email repeatedly because one mistake feels unacceptable.';
+const email=box.ATUNED_OFFLINE.generate(emailStory,box.ATUNED);
+const emailSubject='one mistake feels unacceptable';
+assert.equal(email.status,'review');
+assert.equal(email.pattern,'email-perfectionism');
+assert.match(email.analysis.title,/Rechecking emails/i);
+assert.ok(email.analysis.coreStory.includes(emailStory));
+assert.match(email.analysis.coreStory,/An anticipated mistake is not an observed error/);
+assert.ok(email.analysis.centralBelief.includes('“'+emailSubject+'”'));
+assert.match(email.analysis.behavior,/Reported behavior: I repeatedly review emails/);
+assert.equal(email.analysis.body,'');
+assert.equal(email.analysis.origin,'');
+assert.match(email.analysis.nerves,/Not reported/);
+assert.equal(email.practice.sections.length,4);
+for(const section of email.practice.sections){
+ assert.equal(section.statements.length,50);
+ assert.ok(section.statements[49].includes('“'+emailSubject+'”'));
+}
+const emailLines=email.practice.sections.flatMap(section=>section.statements);
+for(const unsupported of ['I have made an error','the recipient criticized me','I was diagnosed','I hurt someone'])
+ assert.ok(emailLines.every(x=>!x.includes(unsupported)),'No fabricated email incident: '+unsupported);
+const emailPhases=[
+ [0,'noticing pressure when I review an email','distinguish careful checking','rechecking an email repeatedly','plan a careful review'],
+ [19,'concerned that one error','specific error','treating a possible error','cost and benefit'],
+ [29,'worried that stopping review','useful checking','letting the possibility of one mistake','workable review limit'],
+ [35,'burdened by the thought','message may be useful','withholding a decision','communicating responsibly'],
+ [40,'uneasy about acknowledging that perfection','reasonable care','returning to the same message','clear criterion'],
+ [48,'preoccupied with judging the whole email','message and any real correction','letting an imagined mistake','completing a considered review']
+];
+for(const [i,lr,lp,rr,rp] of emailPhases){
+ assert.ok(email.practice.sections[0].statements[i].includes(lr),'email L release '+(i+1));
+ assert.ok(email.practice.sections[2].statements[i].includes(lp),'email L repair '+(i+1));
+ assert.ok(email.practice.sections[1].statements[i].includes(rr),'email R release '+(i+1));
+ assert.ok(email.practice.sections[3].statements[i].includes(rp),'email R repair '+(i+1));
+}
+assert.equal(box.ATUNED.audit(email.practice).findings.length,0);
+for(const benign of [
+ 'I review every email once because one mistake feels unacceptable.',
+ 'I do not review every email repeatedly because one mistake feels unacceptable.',
+ 'I review every email repeatedly because one mistake seems acceptable.'
+])assert.throws(()=>box.ATUNED_OFFLINE.generate(benign,box.ATUNED),undefined,benign);
+const emailUrgent=box.ATUNED_OFFLINE.generate('I have new severe chest pain. '+emailStory,box.ATUNED);
+assert.equal(emailUrgent.status,'support');
+assert.equal(emailUrgent.practice,undefined);
+
 // R65: a real extra-task choice and explicit moral fear, not a reported
 // failure or proof of bad character. Protect the ability to decline tasks.
 const extraTaskStory='I take on extra tasks because I worry that letting someone down makes me a bad person.';
