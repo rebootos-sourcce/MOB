@@ -45,3 +45,10 @@ Historical failing CI https://github.com/rebootos-sourcce/MOB/actions/runs/48584
 - **Direct verified Cloudflare deployment:** https://0434d939.atuned-release-alpha-preview.pages.dev .
 - Actual synthetic corpus: 17/45 non-emergency candidate decks (3,400 statements), 28 clarification routes, 5/5 support-only emergencies; zero provider calls, zero independent human reviews.
 - Staged self-punishment refinement was subsequently integrated in commits cd1f49d and e56a6b9; that new head must undergo separate CI verification.
+
+## Self-punishment semantic refinement — verified 2026-12-10
+- **Exact tested code commit:** `71f59f7e64ceff8590bc02f5106ac024e40f456b`.
+- **GitHub Actions run:** https://github.com/rebootos-sourcce/MOB/actions/runs/48606746322 — **SUCCESS**; 24/24 native suites, 252/252 core assertions, 151/151 packaged offline Chromium, 129/129 localhost Chromium; exact head matched.
+- **Verified same-SHA Cloudflare deployment:** https://fc98f5a2.atuned-release-alpha-preview.pages.dev .
+- Synthetic corpus: 17/45 nonemergency candidate decks, 28 clarification, 5 support-only emergencies. Native regression preserves explicit self-punishment and removes unsupported punishment language; no provider requests or independent human reviews.
+- Later comparison and belonging changes require their own CI evidence; no human approval or formal MVP acceptance.
