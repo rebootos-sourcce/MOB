@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import './contract.js';
 import {createReleaseService} from './service.mjs';
 import {createInterchange,readInterchange} from './interchange.mjs';
-import {createNarrationPlan} from './narration.mjs';
+import {createNarrationPlan,createAudiobookPlan} from './narration.mjs';
 const C=globalThis.ATUNED;
 const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
 const contract=readFileSync(new URL('./contract.js',import.meta.url),'utf8');
@@ -451,4 +451,12 @@ check('disconnected site never fabricates generated output',html.includes('AI ge
 check('Generate requests a single unconfirmed draft endpoint',html.includes("const response=await post('/api/generate-draft'")&&html.includes("response.reviewStatus!=='unconfirmed-draft'"));
 check('iOS and Android mobile variants included',html.includes('dataset.platform=ios')&&html.includes('data-platform="android"'));
 
+// Full audiobook contract: synthetic fixture, no voice or transport.
+assert.throws(()=>createAudiobookPlan(C,doc));check('audiobook consent required',true);
+const book=createAudiobookPlan(C,doc,{consent:true});
+check('audiobook exact subject',book.subject===doc.centralLimitingBelief&&book.title===doc.title);
+check('audiobook complete ordered chapters',book.chapters.length===4&&book.chapters.every((ch,k)=>ch.channel===k&&ch.label===doc.sections[k].label&&ch.lines.length===50));
+check('audiobook exact indexed content and phase',book.chapters.every((ch,k)=>ch.lines.every((line,i)=>line.statement===i+1&&line.text===(k<2?doc.releasePrompt+' ':'')+doc.sections[k].statements[i]&&line.phase===(k<2?C.phaseAt(i+1).release:C.phaseAt(i+1).reframe))));
+check('audiobook mock only',book.voice==='Marin'&&book.status==='mock-only'&&book.autoplay===false&&book.requiresAuthenticatedProvider===true);
+check('audiobook does not expose raw story',!Object.hasOwn(book,'input')&&!Object.hasOwn(book,'analysis'));
 console.log(JSON.stringify({passed:passed.length,tests:passed,provider:'mocked',semanticEvaluation:'not run'},null,2));
