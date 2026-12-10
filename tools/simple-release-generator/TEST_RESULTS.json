@@ -1561,5 +1561,52 @@
       "ownerApproved": false,
       "mainMerged": false
     }
+  },
+  "ownerRecoveryRound52": {
+    "date": "2026-12-10 UTC",
+    "testedHead": "3e1de0f43854ea6113179557a143c87686bace87",
+    "codeCommits": {
+      "shameSource": "255235ea3ee57314ea5f9dbbc9866ded3977bfba",
+      "subjectPriorityFix": "3e1de0f43854ea6113179557a143c87686bace87",
+      "nativeTests": "ed91746ce46a68991c1089a8769e0399c7b4737a",
+      "actualChromiumTests": "ca586c6a79747986d4fbd943ddbade474f368bcf"
+    },
+    "exactCi": {
+      "id": 48475495671,
+      "conclusion": "success",
+      "mockedCoreNative": 201,
+      "structuralSyntheticFixtures": 50,
+      "actualOfflineChromiumAssertions": 140,
+      "themeViewportCaptures": 16,
+      "screenshotArtifact": 16367089547,
+      "htmlSaveDownloadReopen": true,
+      "networkDisabled": true,
+      "providerCalls": 0,
+      "independentSemantic": false,
+      "physicalIOSAndroid": false
+    },
+    "screenshotInternalInspection": [
+      "320px light",
+      "390px dark",
+      "1440px light"
+    ],
+    "cloudflare": {
+      "deploymentId": "9f270175-510e-43d7-b541-a3f47a72a2ef",
+      "commit": "3e1de0f43854ea6113179557a143c87686bace87",
+      "statusAtRecording": "active, not yet verified live",
+      "plannedUrl": "https://9f270175.atuned-release-alpha-preview.pages.dev",
+      "previousConfirmedLive": {
+        "commit": "78bcc45fdaa4069d36a3141a7067566e4f64f2be",
+        "url": "https://b2334d00.atuned-release-alpha-preview.pages.dev"
+      }
+    },
+    "acceptance": {
+      "acceptedGates": 0,
+      "totalGates": 7,
+      "independentHumanScoring": false,
+      "originalDivineSourceAuthenticated": false,
+      "ownerApproved": false,
+      "mainMerged": false
+    }
   }
 }
