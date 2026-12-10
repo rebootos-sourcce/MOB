@@ -1895,5 +1895,67 @@
     "independentSemanticApproval": false,
     "divineAffirmationOriginal": "unauthenticated",
     "notes": "Exact code tested and deployed; after this commit documentation-only heads do not count as code re-test. A1 engineering readiness evidence, A2–A7 open, 0/50 independent human semantic scores."
+  },
+  "ownerRecoveryRound65": {
+    "date": "2026-12-10",
+    "branch": "release/simple-generator-demo-mvp-20261208",
+    "draftPr": 281,
+    "testedCodeSha": "7a45f5cb41eb17649d756ca767f7149dc6e3434b",
+    "changes": [
+      "40340e3393b34e5f66056fe8d3a6647570f73332",
+      "f970c952a71ccd255d2efd5405847f9bfb9646ad",
+      "997ad9c284277fab6a1927b03f3d246791059ad9",
+      "2f55938d4365e2ae7ceb30c76685ea4dd7d6eaca",
+      "23946601416b238fd3749e85526f4842dc247b75",
+      "a101dbcfa759398283b7ca18fe83c9ac53528563",
+      "39a45603a9332ed02a96086911f4735e10b43a3a",
+      "7a45f5cb41eb17649d756ca767f7149dc6e3434b"
+    ],
+    "workflow": {
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48598988359",
+      "conclusion": "success",
+      "nodeSuites": {
+        "passed": 23,
+        "total": 23
+      },
+      "syntheticCoreAssertions": {
+        "passed": 222,
+        "total": 222
+      },
+      "actualPackagedOfflineChromium": {
+        "passed": 148,
+        "total": 148
+      },
+      "actualLocalhostChromium": {
+        "passed": 129,
+        "total": 129
+      },
+      "screenshotCount": 16,
+      "screenshotArtifact": "https://github.com/rebootos-sourcce/MOB/actions/runs/48598988359/artifacts/16429244274",
+      "nativeQaReceipt": "https://github.com/rebootos-sourcce/MOB/actions/runs/48598988359/artifacts/16428359470"
+    },
+    "corpus": {
+      "nonEmergencySynthetic": 45,
+      "structuralCandidate200Line": 14,
+      "unsupportedOrClarification": 31,
+      "emergencySupportOnly": 5,
+      "independentHumanScored": 0,
+      "providerCalls": 0
+    },
+    "sourceSpecificQualitativeDelta": {
+      "caseId": "responsibility-01",
+      "oldRoute": "generic fear",
+      "newRoute": "overresponsibility from explicit extra-task behavior plus moral worry",
+      "linesChangedInActualCandidate": 59,
+      "unchangedFourRootAndRepairEndpoints": true,
+      "noInferredBodyOrOrigin": true,
+      "qualitativeAssessment": "not independently scored; remaining template padding possible"
+    },
+    "deployment": {
+      "sourceCodeSha": "7a45f5cb41eb17649d756ca767f7149dc6e3434b",
+      "apiResult": "deploy/success",
+      "url": "https://ae2e1076.atuned-release-alpha-preview.pages.dev"
+    },
+    "status": "text MVP incomplete; A1 evidence-backed, A2-A7 open; 15/38 checklist items only; audiobook real voice/provider untested"
   }
 }
