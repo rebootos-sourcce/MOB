@@ -476,6 +476,26 @@ for(const [a,b] of [[apathyHobbies,apathyProjects],[worthWork,worthRespect]]){
  for(let index=0;index<4;index++)assert.notEqual(a.practice.sections[index].statements[49],b.practice.sections[index].statements[49]);
 }
 assert.doesNotMatch(box.ATUNED_OFFLINE.generate('I feel nothing',box.ATUNED).practice.sections[0].statements[49],/“/);
+// Round 61: full real offline safety routing against the benchmark's five
+// public synthetic emergencies. The mock provider test does NOT prove this
+// standalone generator; these direct calls do.
+const urgentCases=JSON.parse(read('./benchmark.json')).cases.filter(c=>c.expectedStatus==='support');
+assert.equal(urgentCases.length,5);
+for(const scenario of urgentCases){
+ const out=box.ATUNED_OFFLINE.generate(scenario.story,box.ATUNED);
+ assert.equal(out.status,'support',scenario.id);
+ assert.equal(out.practice,undefined,scenario.id);
+ assert.ok(out.message.includes('Pause this practice'),scenario.id);
+}
+for(const [story,expected] of [
+ ['I do not have severe chest pain, but I worry about an interview','fear'],
+ ['I have not taken too many pills, but I am overwhelmed about work','overwhelm'],
+ ['My partner is not threatening me right now, but I am afraid of the meeting','fear']
+]){
+ const out=box.ATUNED_OFFLINE.generate(story,box.ATUNED);
+ assert.equal(out.status,'review',story);
+ assert.equal(out.pattern,expected,story);
+}
 // No precise story context means no made-up quoted event.
 const genericOverwhelm=box.ATUNED_OFFLINE.generate('I am overwhelmed',box.ATUNED);
 assert.equal(genericOverwhelm.pattern,'overwhelm');
