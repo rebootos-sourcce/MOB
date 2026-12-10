@@ -29,5 +29,17 @@ try{
  const nestedScan=await scanTree(folder);
  test('arbitrary generated-looking folder remains auditable',nestedScan.findings.some(x=>x.file==='.cloudflare-preview/example.js'));
  rmSync(nested,{recursive:true,force:true});
+ // Regression: a credential in an env-family, config, script or key file must
+ // be scanned, not silently skipped. Previously these extensions fell through
+ // the allowlist and the audit passed with the secret unseen.
+ const secretBearing=['.env.local','.env.production','deploy.yml','pipeline.yaml','settings.toml','app.ini','run.sh','id_rsa.pem','service.key','app.ts'];
+ const credFolder=mkdtempSync(join(tmpdir(),'atuned-credential-ext-'));
+ try{
+  for(const f of secretBearing)writeFileSync(join(credFolder,f),'synthetic config\nAPI_KEY='+fake+'\n');
+  const scan=await scanTree(credFolder);
+  test('every secret-bearing text format is scanned',scan.scanned===secretBearing.length);
+  test('credential in env/config/script/key files is caught',scan.passed===false&&secretBearing.every(f=>scan.findings.some(x=>x.file===f)));
+  test('no matched value leaks for extended formats',!JSON.stringify(scan).includes(fake));
+ }finally{rmSync(credFolder,{recursive:true,force:true})}
 }finally{rmSync(folder,{recursive:true,force:true})}
 console.log(JSON.stringify({passed:cases.length,tests:cases,providerCalls:0,syntheticOnly:true},null,2));

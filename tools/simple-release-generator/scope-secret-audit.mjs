@@ -35,7 +35,15 @@ export async function scanTree(folder=root){
    if(stat.isSymbolicLink()){skipped.push(name);continue}
    if(stat.isDirectory()){await walk(absolute);continue}
    if(!stat.isFile()){skipped.push(name);continue}
-   if(!['','.mjs','.js','.md','.html','.json','.svg','.css','.txt','.env'].includes(extname(name).toLowerCase())){skipped.push(name);continue}
+   // Scan text formats most likely to carry a credential. The prior allowlist
+   // silently skipped env-family (.env.local), config (.yml/.toml/.ini),
+   // script (.sh) and key (.pem) files, so a secret in any of them passed the
+   // audit unseen. extname() cannot see the .env in ".env.local", so the
+   // env family is matched by name as well.
+   const ext=extname(name).toLowerCase(),lowerName=item.name.toLowerCase();
+   const textExt=['','.mjs','.js','.cjs','.mts','.ts','.jsx','.tsx','.md','.html','.htm','.json','.svg','.css','.txt','.env','.yml','.yaml','.toml','.ini','.cfg','.conf','.properties','.xml','.sh','.bash','.zsh','.pem','.key','.crt','.cert'];
+   const envFamily=lowerName==='.env'||lowerName.startsWith('.env.')||lowerName.includes('.env.');
+   if(!(textExt.includes(ext)||envFamily)){skipped.push(name);continue}
    if(stat.size>2000000){errors.push({file:name,reason:'oversize'});continue}
    try{const content=await readFile(absolute,'utf8');scanned.push(name);findings.push(...scanText(name,content))}
    catch{errors.push({file:name,reason:'unreadable'})}
