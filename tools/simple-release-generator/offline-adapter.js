@@ -255,7 +255,7 @@
   }
   if(conditionalOverCommitment&&subject){
    const quoted='“'+subject+'”';
-   context.issue='taking extra tasks because disappointing others seems to threaten my sense of being good';
+   context.issue='the pressure to accept extra tasks';
    context.cue='considering whether to take on another task';
    context.threat='someone being disappointed by my limits';
    context.need='my need for reasonable commitments without moral self-condemnation';
@@ -402,6 +402,35 @@
    44:['treating a low-energy day as a permanent rule for my choices','capable of revisiting a choice when conditions change'],
    47:['letting {issue} define all future plans','free to keep practical options open at a manageable pace']
   };
+  // R65 narrative refinement: paired anchors across all five visible phases.
+  // They replace generic fear/rest/identity filler only for this explicitly
+  // reported extra-task/moral-worry story; line 50 retains the one root premise.
+  const extraTaskLeft={
+   0:['noticing that I take on extra tasks while worrying about being a bad person if I disappoint someone','able to name a worry without turning it into a fact about my character'],
+   4:['uncertain whether I may decline another task without letting someone down','worthy of checking what is required and what I can responsibly give'],
+   9:['hesitant to acknowledge how many tasks I can sustainably accept','capable of recognizing limits while honoring commitments already made'],
+   15:['inclined to connect someone’s possible disappointment with my worth','worthy of respect even when my limits differ from someone’s hopes'],
+   19:['concerned that setting a boundary could make me seem uncaring','capable of caring while explaining a realistic limit'],
+   24:['under pressure to prove goodness through being available','able to show integrity through honest commitments rather than unlimited availability'],
+   29:['worried that one refusal could cancel the good I have done','capable of recognizing that one response does not define all my contributions'],
+   35:['burdened by treating a possible letdown as a verdict on who I am','worthy of judging my conduct by facts and proportion rather than a global label'],
+   40:['uneasy about explaining that I have a limit','capable of naming a limit respectfully without deciding what others will feel'],
+   44:['reluctant to give my own time the same consideration as other people’s requests','worthy of considering my time and responsibilities alongside others’ needs'],
+   48:['preoccupied with the idea that good people must always say yes','able to reconsider that rule while meeting my genuine obligations']
+  };
+  const extraTaskRight={
+   0:['accepting extra tasks in an effort to avoid feeling like a bad person','free to evaluate each additional request before committing'],
+   4:['putting off the practical question of what an extra task requires','capable of asking for its scope and deadline before agreeing'],
+   9:['agreeing to requests without first comparing them with my available capacity','able to compare new requests with existing obligations'],
+   15:['making a response about earning a good-person label','free to choose using facts, fairness and capacity'],
+   19:['working from a fear of causing someone disappointment','capable of choosing commitments from the actual requirements instead of predictions'],
+   24:['keeping my limits unspoken when I imagine being judged','able to explain limits without assuming anyone has judged me'],
+   29:['treating every additional request as a test of my character','free to distinguish a task request from a moral verdict'],
+   35:['accepting more work without examining whether another arrangement is possible','able to suggest alternatives if an additional request cannot fit'],
+   40:['avoiding a clear answer when I cannot meet an added request','capable of stating what I can and cannot do'],
+   44:['putting previous responsibilities at risk by accepting more than I can carry','able to protect commitments already made while evaluating new requests'],
+   48:['repeating yes to avoid a reaction I can only imagine','free to decide on evidence, responsibility and consent']
+  };
   const L=left.map(([a,b],i)=>{
    let pair=[a,b];
    if((!reported.anger||i===25&&!reported.selfAnger)&&softAnger[i])pair=softAnger[i];
@@ -412,6 +441,7 @@
    if(d.id==='grief'&&i===47)pair=['grieving the loss of {loss}','allowed to honor that loss and keep room for present life'];
    if(actualLoss&&griefLeft[i])pair=griefLeft[i];
    if(d.id==='apathy'&&apathyLeft[i])pair=apathyLeft[i];
+   if(conditionalOverCommitment&&extraTaskLeft[i])pair=extraTaskLeft[i];
    return ['that I am '+fill(pair[0])+'.','I know that I am '+fill(pair[1])+'.'];
   });
   const R=right.map(([a,b],i)=>{
@@ -423,6 +453,7 @@
    if(!reported.guilt&&i===43)pair=['putting aside appropriate care while thinking about {issue}','capable of making care a deliberate priority'];
    if(actualLoss&&griefRight[i])pair=griefRight[i];
    if(d.id==='apathy'&&apathyRight[i])pair=apathyRight[i];
+   if(conditionalOverCommitment&&extraTaskRight[i])pair=extraTaskRight[i];
    return ['that I am '+fill(pair[0])+'.','I know that I am '+fill(pair[1])+'.'];
   });
   if(L.length!==50||R.length!==50)throw Error('Contextual rule address mismatch.');
