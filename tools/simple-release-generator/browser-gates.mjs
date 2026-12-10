@@ -278,6 +278,20 @@ try{
         check('mobile Generate tap target >= 44px at '+w+' '+theme,mobile.buttonHeight>=48&&mobile.buttonWidth>=100);
         check('mobile editable story uses 16px without viewport overflow at '+w+' '+theme,
           mobile.storyFont>=16&&mobile.storyWidth<=mobile.viewport+1&&mobile.heroVisible&&mobile.handoffHidden);
+
+        if(w<=430){
+          const composerBalance=await evalPage(function(){
+            const composer=document.querySelector('.composer'),story=document.getElementById('story'),button=document.getElementById('generate');
+            const cr=composer.getBoundingClientRect(),sr=story.getBoundingClientRect(),br=button.getBoundingClientRect();
+            return {oneColumn:getComputedStyle(composer).gridTemplateColumns.trim().split(/\\s+/).length===1,
+              symmetric:Math.abs(cr.left-(innerWidth-cr.right))<=2,
+              buttonAfterText:br.top>=sr.bottom-1,
+              buttonWithin:br.left>=cr.left-1&&br.right<=cr.right+1};
+          });
+          check('phone composer: one column, even gutters and unobstructed input at '+w+' '+theme,
+            composerBalance.oneColumn&&composerBalance.symmetric&&composerBalance.buttonAfterText&&composerBalance.buttonWithin);
+        }
+
       }
 
       if(!smoke&&w<=680){
