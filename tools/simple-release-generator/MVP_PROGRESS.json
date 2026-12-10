@@ -228,8 +228,8 @@
       ]
     }
   ],
-  "lastVerifiedCodeCommit": "7a45f5cb41eb17649d756ca767f7149dc6e3434b",
-  "lastVerifiedWorkflowUrl": "https://github.com/rebootos-sourcce/MOB/actions/runs/48598988359",
-  "lastVerifiedPublicAppUrl": "https://ae2e1076.atuned-release-alpha-preview.pages.dev",
-  "lastValidationScope": "R65 exact code CI success: 23 native suites, 222 mocked core, 148 packaged network-disabled Chromium, 129 localhost, 16 screenshot captures, source-specific responsibility-01 fidelity; 14/45 structural nonemergency candidates, 0/50 independent human scores. A1 native engineering evidence complete, A2-A7 open, 15/38 checklist unchanged. Documentation SHA after code not itself the tested source."
+  "lastVerifiedCodeCommit": "1253efb64a7f00386b19aab98f21f90d24447bf1",
+  "lastVerifiedWorkflowUrl": "https://github.com/rebootos-sourcce/MOB/actions/runs/48601943082",
+  "lastVerifiedPublicAppUrl": "https://d63eb0a7.atuned-release-alpha-preview.pages.dev",
+  "lastValidationScope": "Exact tested and deployed QA expansion: 24 native suites, 252 core synthetic checks, 149 packaged offline Chromium, 129 localhost Chromium, 15/45 offline structural candidates, 5/5 synthetic emergency support routes, 0 independent human reviews. Ten source digests. 15/38 checklist unchanged. Later application-uncertainty candidate is not yet independently CI/deployment verified."
 }
