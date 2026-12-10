@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4388 3c7b563d 2026-12-10 11:27"><head><meta charset="utf-8">
+<html lang="en" data-build="v4392 c7f6e86f 2026-12-10 11:32"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -49372,7 +49372,7 @@ function srcKnowledgeExplicitRequest(text){
  var q=String(text||'').trim();
  if(!/^(?:(?:how|what|which|why|is|are|can|could|do|does)\b|(?:please\s+)?(?:show|explain|describe|tell|compare|trace)\b)/i.test(q))return false;
  if(!/\b(?:relat\w*|connect\w*|link\w*)\b/i.test(q))return false;
- if(/\b(?:do\s+not|don't|never|stop|avoid|cancel|not\s+asking|not\s+now|not\s+today|no\s+need|ignore|skip|withdraw|disregard|scratch\s+that|forget\s+(?:that\s+question|it)|never\s+mind)\b/i.test(q.replace(/[\u2018\u2019]/g,"'")))return false;
+ if(/\b(?:do\s+not|don't|never|stop|avoid|cancel|(?:can|could|would|will)\s+you\s+not\b(?!\s+only\b)|(?:i\s+)?chang(?:ed|e)\s+my\s+mind|no[\s,]+thanks|rather\s+not|retract|revoke|not\s+asking|not\s+now|not\s+today|no\s+need|ignore|skip|withdraw|disregard|scratch\s+that|forget\s+(?:that\s+question|it)|never\s+mind)\b/i.test(q.replace(/[\u2018\u2019]/g,"'")))return false;
  return true;
 }
 function srcVoiceIntelligence(text,record,opts){
@@ -136598,5 +136598,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010297269"></div>
+<div id="eof" hidden data-len="010297399"></div>
 </body></html>
