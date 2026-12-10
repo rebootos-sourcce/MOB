@@ -177,7 +177,7 @@
   // clause, keep the actual words/event instead of erasing the subject.
   const reportedJudgment=d.id==='shame'?story.match(/\b((?:my|the)\s+(?:manager|boss|supervisor|teacher|friend|partner|parent|mother|father)\s+(?:called|told|criticized)\s+[^.!?;]{4,145})/i):null;
   const fearedJudgment=d.id==='shame'?story.match(/\b(?:they['’]ll|people will|others will)\s+(?:think|say)\s+([^.!?;]{4,145})/i):null;
-  const subjectMatch=reportedJudgment||fearedJudgment||(anticipatedDismissal?story.match(/\bbecause\s+(I\s+expect\s+to\s+be\s+dismissed)\b/i):null)||(conditionalOverCommitment?story.match(/\bbecause\s+(I\s+worry\s+that\s+letting someone down makes me a bad person)\b/i):null)||story.match(/\b(?:afraid|scared|anxious|terrified)\s+(to\s+[^.!?;]{4,145})/i)||story.match(/\b(?:because|since|about|when|of|for)\s+([^.!?;]{4,150})/i);
+  const subjectMatch=reportedJudgment||fearedJudgment||(d.id==='application-uncertainty'?story.match(/\bbecause\s+(I\s+(?:cannot|can['’]t)\s+know\s+whether\s+I\s+will\s+be\s+accepted)\b/i):null)||(anticipatedDismissal?story.match(/\bbecause\s+(I\s+expect\s+to\s+be\s+dismissed)\b/i):null)||(conditionalOverCommitment?story.match(/\bbecause\s+(I\s+worry\s+that\s+letting someone down makes me a bad person)\b/i):null)||story.match(/\b(?:afraid|scared|anxious|terrified)\s+(to\s+[^.!?;]{4,145})/i)||story.match(/\b(?:because|since|about|when|of|for)\s+([^.!?;]{4,150})/i);
   // Do not incorporate a later contrast or denial into the exact subject.
   const subject=subjectMatch?subjectMatch[1].split(/,?\s+\b(?:but|however)\b/i)[0].trim().replace(/^(?:of|about)\s+(?=\S)/i,''):'';
   const contextQuote=subject?'the experience I described as “'+subject+'”':'the experience I described';
@@ -502,6 +502,24 @@
    44:['treating every email as though it needs unlimited passes','free to match review effort to the actual importance of the message'],
    48:['letting an imagined mistake dictate how long I keep checking','capable of completing a considered review and addressing a real error if one appears']
   };
+  // Context-specific addresses in each of the six progression bands.
+  // These are optional exploration statements, not additional reported events.
+  const applicationLeft={
+   0:['noticing that I delay applying while the decision is uncertain','able to notice the hesitation without assuming the decision'],
+   19:['concerned that applying without knowing the outcome could expose me to disappointment','capable of weighing that possibility against a suitable opportunity'],
+   29:['wanting certainty about acceptance before making a decision','able to identify what I can check before deciding whether to apply'],
+   35:['treating an unknown hiring decision as a reason to remain undecided','capable of choosing based on what is known about the role'],
+   40:['uneasy about acknowledging that I cannot predict a hiring decision','able to acknowledge uncertainty without judging my ability'],
+   48:['preoccupied with knowing whether I will be accepted before applying','capable of evaluating an opportunity without demanding advance acceptance']
+  };
+  const applicationRight={
+   0:['delaying a job application because the outcome is unknown','free to assess the role and decide whether to apply'],
+   19:['putting off a suitable application while waiting for certainty','able to set a reasonable preparation window and reassess'],
+   29:['making the decision to apply depend on knowing the hiring outcome','capable of using actual requirements and constraints to guide that decision'],
+   35:['withholding a decision until I can predict the response','free to make a considered choice without predicting the response'],
+   40:['avoiding a decision about an application solely because acceptance is uncertain','able to distinguish uncertainty from a practical reason not to apply'],
+   48:['letting the possibility of rejection govern whether I submit an application','free to choose whether to submit based on suitability and my circumstances']
+  };
   const L=left.map(([a,b],i)=>{
    let pair=[a,b];
    if((!reported.anger||i===25&&!reported.selfAnger)&&softAnger[i])pair=softAnger[i];
@@ -514,6 +532,7 @@
    if(d.id==='apathy'&&apathyLeft[i])pair=apathyLeft[i];
    if(conditionalOverCommitment&&extraTaskLeft[i])pair=extraTaskLeft[i];
    if(d.id==='email-perfectionism'&&emailLeft[i])pair=emailLeft[i];
+   if(d.id==='application-uncertainty'&&applicationLeft[i])pair=applicationLeft[i];
    return ['that I am '+fill(pair[0])+'.','I know that I am '+fill(pair[1])+'.'];
   });
   const R=right.map(([a,b],i)=>{
@@ -527,6 +546,7 @@
    if(d.id==='apathy'&&apathyRight[i])pair=apathyRight[i];
    if(conditionalOverCommitment&&extraTaskRight[i])pair=extraTaskRight[i];
    if(d.id==='email-perfectionism'&&emailRight[i])pair=emailRight[i];
+   if(d.id==='application-uncertainty'&&applicationRight[i])pair=applicationRight[i];
    return ['that I am '+fill(pair[0])+'.','I know that I am '+fill(pair[1])+'.'];
   });
   if(L.length!==50||R.length!==50)throw Error('Contextual rule address mismatch.');
