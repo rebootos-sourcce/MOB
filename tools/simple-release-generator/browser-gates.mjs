@@ -85,6 +85,33 @@ try{
       check('offline click produces 200 lines, correct story and no popup',local.visible&&local.lines===200&&local.title.includes('sustain my future')&&local.details.includes('Root mechanic')&&local.noPopup);
       check('no fetch calls when generating with network disabled',local.calls===0);
       check('generated result receives focus',local.focus);
+
+      // Actual packaged Chromium regression: a second Generate click exercises
+      // the rendered four-channel root pairing, not only Node adapter fixtures.
+      const storySemantic=await evalPage(async function(){
+        const input=document.getElementById('story'),button=document.getElementById('generate');
+        const run=async text=>{
+          input.value=text;button.click();await Promise.resolve();
+          return {sections:[...document.querySelectorAll('.channel ol')].map(ol=>[...ol.querySelectorAll('li')].map(li=>li.textContent.trim())),
+            title:document.querySelector('#story-card h2')?.textContent||'',
+            noPopup:document.getElementById('review').hidden};
+        };
+        const rejection=await run('My mother hates me');
+        const qualifiedDenial=await run('I do not think I am terrified, but I worry about running out of money.');
+        await run('Survival and lack have me terrified about my future');
+        const root=i=>rejection.sections[i]?.[49]||'';
+        return {countRejection:rejection.sections.map(s=>s.length),
+          groundedRelease:root(0).includes('my mother’s acceptance')&&root(1).includes('my mother’s acceptance'),
+          pairedReframe:root(2).includes('my mother’s response')&&root(3).includes('my mother’s response'),
+          deniedIntensity:qualifiedDenial.sections.length===4&&qualifiedDenial.sections[0].length===50&&
+            !/\\bterrified\\b/i.test(qualifiedDenial.sections[0][31]||''),
+          noPopup:rejection.noPopup&&qualifiedDenial.noPopup};
+      });
+      check('actual offline Generate preserves actor-specific line 50 and indexed repairs',
+        storySemantic.countRejection.join(',')==='50,50,50,50'&&storySemantic.groundedRelease&&storySemantic.pairedReframe&&storySemantic.noPopup);
+      check('actual offline Generate excludes explicitly denied severe emotion',
+        storySemantic.deniedIntensity);
+
     }else{
     const disconnected=await evalPage(async function(){
       live=false;
