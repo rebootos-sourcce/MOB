@@ -119,7 +119,13 @@ try{
         const article=document.getElementById('story-card').textContent||'';
         const subject='“I worry that letting someone down makes me a bad person”';
         const phrases=[...document.querySelectorAll('.channel ol li')].map(el=>el.textContent||'');
-        const result={count:document.querySelectorAll('.channel ol li').length,
+        const channels=[...document.querySelectorAll('.channel ol')].map(ol=>[...ol.querySelectorAll('li')].map(el=>el.textContent||''));
+        const phaseRepair=channels.length===4&&channels.every(x=>x.length===50)&&
+          channels[0][19].includes('concerned that setting a boundary')&&
+          channels[2][19].includes('explaining a realistic limit')&&
+          channels[1][35].includes('accepting more work without examining')&&
+          channels[3][35].includes('suggest alternatives');
+        const result={count:document.querySelectorAll('.channel ol li').length,phaseRepair,
           visible:!document.getElementById('result').hidden,
           roots:roots.length===4&&roots.every(x=>x.includes(subject)),
           faithful:article.includes('I take on extra tasks')&&article.includes('Disappointing someone does not alone determine moral character')&&
@@ -128,7 +134,7 @@ try{
         window.fetch=previous;return result;
       });
       check('R65 actual offline Generate keeps extra-task moral worry and all four paired roots',
-        responsibility.visible&&responsibility.count===200&&responsibility.roots&&
+        responsibility.visible&&responsibility.count===200&&responsibility.roots&&responsibility.phaseRepair&&
         responsibility.faithful&&responsibility.noPopup&&responsibility.calls===0);
 
       // R64: source-grounded anticipated dismissal must not become a reported
