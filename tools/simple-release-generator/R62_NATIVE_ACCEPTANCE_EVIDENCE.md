@@ -52,3 +52,10 @@ Historical failing CI https://github.com/rebootos-sourcce/MOB/actions/runs/48584
 - **Verified same-SHA Cloudflare deployment:** https://fc98f5a2.atuned-release-alpha-preview.pages.dev .
 - Synthetic corpus: 17/45 nonemergency candidate decks, 28 clarification, 5 support-only emergencies. Native regression preserves explicit self-punishment and removes unsupported punishment language; no provider requests or independent human reviews.
 - Later comparison and belonging changes require their own CI evidence; no human approval or formal MVP acceptance.
+
+## Social comparison and friendship-event refinement — verified 2026-12-10
+- **Exact tested code commit:** `48b24613c8210fb9c04334bddffcf7024c6bc0fa`.
+- **GitHub Actions run:** https://github.com/rebootos-sourcce/MOB/actions/runs/48608216995 — **SUCCESS**; 24/24 native suites, 252/252 core assertions, 152/152 packaged offline Chromium, 129/129 localhost Chromium; exact head matched.
+- **Verified same-SHA Cloudflare deployment:** https://65ca4cde.atuned-release-alpha-preview.pages.dev .
+- Synthetic corpus: 18/45 nonemergency candidate decks, 27 clarification, 5 support-only emergencies, zero independent human reviews and provider requests. Social comparison is no longer a default manifestation; friendship-event uncertainty does not establish intentional rejection.
+- Subsequent interest-disclosure code requires separate CI verification. No human approval or formal MVP acceptance.
