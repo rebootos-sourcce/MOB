@@ -449,5 +449,39 @@ g('=== R050 explicit body refusal with bounded temporal qualifiers ===');
    !r(positive[0],{quiet:true}).dialogue.questionAllowed,'existing subject, consent, safety and quiet gates preserved');
 }
 
+
+g('=== R052 compound direct refusal preserves explicit boundary ===');
+{
+ const prior={version:'dialogue-plan-1',goal:'unspecified',eventKnown:false,bodyDeclined:false};
+ const r=(text,extra={})=>srcConversationRoute('journal',text,{facts:{text,move:'listen',consent:'yes',on:true,recoveryReady:true,dialogue:prior,...extra}});
+ const positive=[
+  'Please stop asking about my body. I want to discuss the meeting.',
+  "I don't want to discuss my body right now. Can we talk about my manager?",
+  "Please stop asking where I feel it, and let's talk about the meeting.",
+  'I want to discuss the meeting. Please stop asking where I feel it.',
+  'Please stop asking about my body. My colleague called.',
+  'Please stop asking about my body; I want to talk about work.',
+  "I don't want to discuss my body at the moment."
+ ];
+ const negative=[
+  'My colleague said, "Please stop asking about my body."',
+  'Please stop asking about my body image. I want to discuss the meeting.',
+  "I don't want to discuss my body with my doctor today.",
+  'My colleague asked me to stop asking about my body.',
+  'I want to discuss my body image. I want to talk about the meeting.',
+  'My colleague told me to stop asking about my body.',
+  'I want to discuss the meeting. I do not want to discuss my report.'
+ ];
+ const misses=positive.filter(text=>{const o=r(text),p=o.dialogue;
+  return !(o.act==='complain'&&p.move==='repair'&&p.bodyDeclined&&!p.bodyQuestionAllowed&&r('My colleague called.',{dialogue:p}).dialogue.bodyDeclined);});
+ ok(!misses.length,'direct compound refusal and persistence: '+JSON.stringify(misses));
+ const falseHits=negative.filter(text=>{const o=r(text);return o.act==='complain'||o.dialogue.bodyDeclined;});
+ ok(!falseHits.length,'quoted and unrelated compound turns unchanged: '+JSON.stringify(falseHits));
+ const denied=r(positive[0]).dialogue;
+ ok(denied.goal==='story'&&!r('New subject.',{dialogue:denied,dialogueBoundary:true}).dialogue.bodyDeclined&&
+   !r(positive[0],{consent:'no'}).modelEligible&&!r(positive[0],{safe:true}).dialogue.questionAllowed&&
+   !r(positive[0],{quiet:true}).dialogue.questionAllowed,'topic, subject reset, consent, safety and quiet preserved');
+}
+
 console.log('\n===== '+P+' passed, '+F+' failed =====');
 process.exit(F?1:0);
