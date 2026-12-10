@@ -228,8 +228,8 @@
       ]
     }
   ],
-  "lastVerifiedCodeCommit": "4e0d5177ce4f40519651532407db8942195daa78",
-  "lastVerifiedWorkflowUrl": "https://github.com/rebootos-sourcce/MOB/actions/runs/48604174060",
-  "lastVerifiedPublicAppUrl": "https://0434d939.atuned-release-alpha-preview.pages.dev",
-  "lastValidationScope": "Exact tested and deployed application/schedule contextual baseline: 24 native suites, 252 core synthetic checks, 151 packaged offline Chromium, 129 localhost Chromium, 17/45 offline structural candidates, 28 clarification, 5/5 synthetic emergency support routes, 0 independent human reviews, 0 providers. First Chromium startup attempt failed; retry passed. 15/38 checklist unchanged. Later self-punishment refinement not yet native CI verified."
+  "lastVerifiedCodeCommit": "71f59f7e64ceff8590bc02f5106ac024e40f456b",
+  "lastVerifiedWorkflowUrl": "https://github.com/rebootos-sourcce/MOB/actions/runs/48606746322",
+  "lastVerifiedPublicAppUrl": "https://fc98f5a2.atuned-release-alpha-preview.pages.dev",
+  "lastValidationScope": "Exact verified self-punishment refinement: 24 native suites, 252 core synthetic checks, 151 packaged offline Chromium, 129 localhost Chromium, 17/45 offline structural candidates, 28 clarification, 5/5 synthetic emergency support routes, 0 independent human reviews, 0 providers. 15/38 checklist unchanged. Subsequent comparison and belonging-uncertainty code require separate native CI verification."
 }
