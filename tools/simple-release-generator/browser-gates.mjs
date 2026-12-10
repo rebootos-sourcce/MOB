@@ -98,17 +98,23 @@ try{
         };
         const rejection=await run('My mother hates me');
         const qualifiedDenial=await run('I do not think I am terrified, but I worry about running out of money.');
+        const rejectionContrast=await run('My mother does not hate me, but my father hates me');
         await run('Survival and lack have me terrified about my future');
         const root=i=>rejection.sections[i]?.[49]||'';
+        const contrastRoot=i=>rejectionContrast.sections[i]?.[49]||'';
         return {countRejection:rejection.sections.map(s=>s.length),
           groundedRelease:root(0).includes('my mother’s acceptance')&&root(1).includes('my mother’s acceptance'),
           pairedReframe:root(2).includes('my mother’s response')&&root(3).includes('my mother’s response'),
+          contrastRoot:contrastRoot(0).includes('my father’s acceptance')&&contrastRoot(1).includes('my father’s acceptance')&&
+            contrastRoot(2).includes('my father’s response')&&contrastRoot(3).includes('my father’s response')&&
+            [0,1,2,3].every(i=>!contrastRoot(i).includes('my mother’s'))&&rejectionContrast.noPopup,
           deniedIntensity:qualifiedDenial.sections.length===4&&qualifiedDenial.sections[0].length===50&&
             !/\bterrified\b/i.test(qualifiedDenial.sections[0][31]||''),
           noPopup:rejection.noPopup&&qualifiedDenial.noPopup};
       });
       check('actual offline Generate preserves actor-specific line 50 and indexed repairs',
         storySemantic.countRejection.join(',')==='50,50,50,50'&&storySemantic.groundedRelease&&storySemantic.pairedReframe&&storySemantic.noPopup);
+      check('actual offline Generate attributes contrast rejection to affirmed relationship',storySemantic.contrastRoot);
       check('actual offline Generate excludes explicitly denied severe emotion',
         storySemantic.deniedIntensity);
 
