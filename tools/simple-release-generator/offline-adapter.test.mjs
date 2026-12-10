@@ -523,6 +523,38 @@ const emailUrgent=box.ATUNED_OFFLINE.generate('I have new severe chest pain. '+e
 assert.equal(emailUrgent.status,'support');
 assert.equal(emailUrgent.practice,undefined);
 
+// Approval-driven concealment is distinct from legitimate chosen privacy.
+const interestStory='I hide my interests because I want my new friends to like me.';
+const interest=box.ATUNED_OFFLINE.generate(interestStory,box.ATUNED);
+const interestSubject='“I want my new friends to like me”';
+assert.equal(interest.status,'review');assert.equal(interest.pattern,'interest-disclosure');
+assert.ok(interest.analysis.centralBelief.includes(interestSubject));
+assert.ok(interest.analysis.coreStory.includes(interestStory));
+assert.match(interest.analysis.coreStory,/disclosure is never required/);
+assert.equal(interest.analysis.body,'');assert.equal(interest.analysis.origin,'');
+assert.equal(interest.practice.sections.length,4);
+for(const section of interest.practice.sections){assert.equal(section.statements.length,50);assert.ok(section.statements[49].includes(interestSubject));}
+const interestBands=[
+ [0,'hide my interests','without making it a rule','hiding an interest','without requiring disclosure'],
+ [19,'sharing an interest','actual response','anticipated approval','trust and my preferences'],
+ [29,'certainty that I will still be liked','without requiring certainty','guarantee of acceptance','private information private'],
+ [35,'hide an interest','or keep it private','disclosure choices aside','without needing to earn friendship'],
+ [40,'interests that might differ','without needing everyone','setting aside an interest','whether or not I discuss them'],
+ [48,'whether my friends would like me','right to privacy','only criterion','privacy, trust']
+];
+for(const [i,lr,lp,rr,rp] of interestBands){
+ for(const [side,phrase] of [[0,lr],[2,lp],[1,rr],[3,rp]])assert.ok(interest.practice.sections[side].statements[i].includes(phrase),'Interest phase '+side+':'+(i+1));
+}
+assert.equal(box.ATUNED.audit(interest.practice).findings.length,0);
+for(const story of [
+ 'I do not hide my interests because I want my new friends to like me.',
+ 'I keep my interests private because I value privacy.',
+ 'I hide my interests but I do not need my friends to like me.',
+ 'I share my interests because I want my new friends to like me.'
+])assert.throws(()=>box.ATUNED_OFFLINE.generate(story,box.ATUNED),undefined,story);
+const interestUrgent=box.ATUNED_OFFLINE.generate('I have new severe chest pain. '+interestStory,box.ATUNED);
+assert.equal(interestUrgent.status,'support');assert.equal(interestUrgent.practice,undefined);
+
 // Omission from one event does not establish intentional rejection.
 const belongingStory='When friends plan an event without me I wonder whether I matter to them.';
 const belonging=box.ATUNED_OFFLINE.generate(belongingStory,box.ATUNED);
