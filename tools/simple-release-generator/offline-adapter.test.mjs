@@ -500,6 +500,23 @@ const taskLines=extraTask.practice.sections.flatMap(x=>x.statements);
 for(const unsupported of ['a future of unrelenting demands','people who seem able to manage more','incapable of handling what life asks of me'])
  assert.ok(taskLines.every(x=>!x.includes(unsupported)),'Unreported generic overwork: '+unsupported);
 assert.equal(box.ATUNED.audit(extraTask.practice).findings.length,0);
+const extraPhases=[
+ [0,'noticing that I take on extra tasks','name a worry','accepting extra tasks in an effort','evaluate each additional request'],
+ [19,'concerned that setting a boundary','explaining a realistic limit','working from a fear of causing','actual requirements'],
+ [29,'worried that one refusal','one response does not define','treating every additional request','distinguish a task request'],
+ [35,'burdened by treating a possible letdown','facts and proportion','accepting more work without examining','suggest alternatives'],
+ [40,'uneasy about explaining that I have a limit','naming a limit respectfully','avoiding a clear answer','stating what I can and cannot do'],
+ [48,'preoccupied with the idea that good people','meeting my genuine obligations','repeating yes to avoid','evidence, responsibility and consent']
+];
+for(const [i,lr,lp,rr,rp] of extraPhases){
+ assert.ok(extraTask.practice.sections[0].statements[i].includes(lr),'L release '+(i+1));
+ assert.ok(extraTask.practice.sections[2].statements[i].includes(lp),'L reframe '+(i+1));
+ assert.ok(extraTask.practice.sections[1].statements[i].includes(rr),'R release '+(i+1));
+ assert.ok(extraTask.practice.sections[3].statements[i].includes(rp),'R reframe '+(i+1));
+}
+assert.ok(taskLines.every(line=>!/(?:terrified|panicking|horrified|grieving|humiliated)/i.test(line)),
+ 'Unreported peak or shame must not be manufactured');
+
 assert.throws(()=>box.ATUNED_OFFLINE.generate('I take on extra tasks because I enjoy helping with a project.',box.ATUNED));
 for(const alternate of [
  'I take on extra tasks and worry that letting someone down makes me a bad person.',
