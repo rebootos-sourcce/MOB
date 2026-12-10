@@ -1,6 +1,6 @@
 // Synthetic-only native test of scope audit; never includes a real token.
 import assert from 'node:assert/strict';
-import {mkdtempSync,writeFileSync,rmSync} from 'node:fs';
+import {mkdtempSync,writeFileSync,rmSync,mkdirSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {scanText,scanTree} from './scope-secret-audit.mjs';
@@ -20,5 +20,14 @@ try{
  const safe=await scanTree(folder);
  test('clean temp folder passes',safe.passed&&safe.scanned===1&&safe.findings.length===0);
  test('no matched value in serialized results',!JSON.stringify(unsafe).includes(fake));
+ // The preview skip is allowed only for the real source tree. A caller
+ // scanning an arbitrary folder named .cloudflare-preview must still see
+ // synthetic findings; no generalized blind spot.
+ const nested=join(folder,'.cloudflare-preview');
+ mkdirSync(nested);
+ writeFileSync(join(nested,'example.js'),'Synthetic token '+fake);
+ const nestedScan=await scanTree(folder);
+ test('arbitrary generated-looking folder remains auditable',nestedScan.findings.some(x=>x.file==='.cloudflare-preview/example.js'));
+ rmSync(nested,{recursive:true,force:true});
 }finally{rmSync(folder,{recursive:true,force:true})}
 console.log(JSON.stringify({passed:cases.length,tests:cases,providerCalls:0,syntheticOnly:true},null,2));
