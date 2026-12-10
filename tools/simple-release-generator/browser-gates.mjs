@@ -106,6 +106,29 @@ try{
       check('R63 actual offline Generate preserves rent and lost-hours subject in all four roots',
         financial.visible&&financial.count===200&&financial.exactSubject&&financial.noPopup&&financial.calls===0);
 
+      // R64: source-grounded anticipated dismissal must not become a reported
+      // rejection. Actual network-disabled Chromium verifies the complete card.
+      const meetingAnticipation=await evalPage(async function(){
+        const original=window.fetch;let calls=0;
+        window.fetch=()=>{calls++;return Promise.reject(Error('Unexpected network request'))};
+        const story=document.getElementById('story');
+        story.value='When I suggest an idea in meetings I hesitate because I expect to be dismissed.';
+        story.dispatchEvent(new Event('input',{bubbles:true}));
+        document.getElementById('generate').click();await Promise.resolve();
+        const roots=[...document.querySelectorAll('.channel ol')].map(ol=>ol.querySelector('li:last-child')?.textContent||'');
+        const article=document.getElementById('story-card').textContent||'';
+        const result={visible:!document.getElementById('result').hidden,
+          count:document.querySelectorAll('.channel ol li').length,
+          subject:roots.length===4&&roots.every(t=>t.includes('“I expect to be dismissed”')),
+          accurate:article.includes('Expected dismissal is not observed dismissal')&&article.includes('When I suggest an idea in meetings')&&
+            !!document.querySelector('#story-card h2')?.textContent.includes('dismissal is expected'),
+          noPopup:document.getElementById('review').hidden,calls};
+        window.fetch=original;return result;
+      });
+      check('R64 actual offline Generate separates anticipated dismissal from a reported rejection',
+        meetingAnticipation.visible&&meetingAnticipation.count===200&&meetingAnticipation.subject&&
+        meetingAnticipation.accurate&&meetingAnticipation.noPopup&&meetingAnticipation.calls===0);
+
       // Actual packaged Chromium regression: a second Generate click exercises
       // the rendered four-channel root pairing, not only Node adapter fixtures.
       const storySemantic=await evalPage(async function(){
