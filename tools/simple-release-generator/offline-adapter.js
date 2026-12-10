@@ -21,6 +21,15 @@
   {...{"id":"apathy","title":"Feeling disconnected from what matters","issue":"the disconnection I described","cue":"noticing what feels difficult to engage with","threat":"remaining disconnected from meaningful experience","need":"my need for rest and meaningful engagement","goal":"reconnecting with what matters at a manageable pace","resource":"the interests and supports available to me","support":"appropriate support for reconnecting","loss":"my sense of engagement","limit":"what I can manage today","choice":"where I direct my attention and energy","other":"people who appear more engaged","identity":"unable to reconnect with what matters","avoid":"taking a manageable step toward an interest","over":"trying to force myself to feel differently","future":"a future without meaningful engagement","belief":"I may interpret present disconnection as evidence that nothing will matter again.","mechanic":"Disconnection → expectation that effort will not matter → withdrawal or forced effort → fewer opportunities for meaningful engagement.","distortion":"A present feeling does not settle what is possible in the future. Rest and appropriate help can matter.","fetters":"Apathy · withdrawal · disconnection","region":"Sacral / heart (symbolic association with engagement)","root":"because I feel disconnected now I cannot reconnect","repairTail":"worthy of care even when engagement is difficult","actionTail":"free to seek suitable support, rest and explore small meaningful choices without forcing emotion"},match:new RegExp("\\b(?:apathy|apathetic|feel nothing|cannot feel|can.t feel|emotionally numb|don.t care|do not care)\\b",'i')},
   {...{"id":"unworthiness","title":"Questioning my worth and adequacy","issue":"the doubts about my worth","cue":"evaluating whether I am good enough","threat":"treating imperfection as proof that I have no worth","need":"my need for respect and self-compassion","goal":"recognizing worth without having to prove it","resource":"my existing abilities and opportunities to learn","support":"honest encouragement and appropriate feedback","loss":"my sense of self-respect","limit":"what I can reasonably accomplish","choice":"how I respond to my limitations","other":"people whose achievements I compare with mine","identity":"inherently inadequate","avoid":"trying something without certainty of success","over":"trying to prove that I am good enough","future":"a future of continually having to prove my worth","belief":"I may equate performance or approval with inherent worth.","mechanic":"Self-comparison → doubt about worth → pressure to prove adequacy or avoid exposure → restricted choice.","distortion":"Limitations and mistakes can provide information without determining inherent worth.","fetters":"Unworthiness · comparison · self-judgment","region":"Solar plexus / heart (symbolic association with worth)","root":"I must prove that I am good enough before I deserve respect","repairTail":"inherently worthy of respect and capable of learning","actionTail":"free to act, learn and seek feedback without making every outcome a test of my worth"},match:new RegExp("\\b(?:unworthy|worthless|not good enough|not enough as a person|feel inadequate|do not deserve|don.t deserve)\\b",'i')},
   {...{"id":"fear","title":"Fear and uncertainty about the experience I described","issue":"the uncertainty I described","cue":"thinking about what I fear","threat":"the feared possibility becoming real","need":"my need for safety and discernment","goal":"responding to uncertainty with grounded choices","resource":"the facts and options available to me","support":"appropriate practical or emotional support","loss":"my sense of security","limit":"what I can reasonably predict or influence","choice":"how I respond to uncertainty","other":"people who appear more certain","identity":"unable to respond to uncertainty","avoid":"taking a considered step while uncertainty remains","over":"trying to guarantee every outcome","future":"a future governed by the fear I feel today","belief":"I may treat a feared possibility as if it has already been established.","mechanic":"Uncertainty → anticipation of a feared outcome → pressure to guarantee safety → restricted choice.","distortion":"A feared possibility is not proof of an outcome. Genuine danger still warrants protection.","fetters":"Fear · uncertainty · anticipation","region":"Root (symbolic association with safety)","root":"I cannot respond to uncertainty without guaranteeing the outcome","repairTail":"capable of recognizing real risks and taking appropriate steps","actionTail":"free to seek protection where needed, assess evidence and choose a responsible next step"},match:new RegExp("\\b(?:afraid|fearful|fear|scared|terrified|anxious|anxiety|worried|worry|worrying|abandonment|abandoned)\\b",'i')}
+  {id:'email-perfectionism',match:/\breview every email repeatedly\b[^.!?]{0,120}\bbecause\s+one mistake feels unacceptable\b/i,
+   title:'Rechecking every email because one mistake feels unacceptable',issue:'repeated checking of emails to avoid an error',cue:'reviewing an email again',threat:'a possible mistake in an email',
+   need:'my need to communicate carefully without demanding certainty',goal:'careful email review with a workable stopping point',resource:'the facts available in the message',support:'feedback on an important message when needed',
+   loss:'time I could spend on other responsibilities',limit:'what review is actually useful',choice:'when an email is ready to send',
+   other:'people reading the message',identity:'unable to tolerate an email mistake',avoid:'sending an email after enough review',over:'rechecking emails repeatedly',
+   future:'a future of repeated checking even after adequate review',belief:'I may treat one possible email mistake as unacceptable.',mechanic:'Composing an email → fearing one mistake will invalidate it → repeated checking → narrowed choice.',
+   distortion:'A possible mistake does not prove an email is unacceptable. Real errors can be corrected.',fetters:'Perfectionism · control · vigilance',region:'Throat / solar plexus (symbolic association with expression and agency)',
+   root:'one possible email mistake means the message cannot be acceptable',repairTail:'capable of considering real errors without demanding a flawless message',
+   actionTail:'free to review a message carefully, choose a reasonable stopping point, and correct real errors if necessary'},
  ];
  // Each tuple is one proposition and its corresponding repair, applied to a
  // subject dictionary. L expresses inner experience; R expresses outward behavior.
@@ -277,6 +286,29 @@
    context.distortion='Disappointing someone does not alone determine moral character. Real responsibilities and honest commitments still matter.';
    context.fetters='Over-responsibility · self-judgment · boundaries';
   }
+  if(d.id==='email-perfectionism'&&subject){
+   const quoted='“'+subject+'”';
+   context.issue='rechecking emails because one mistake seems unacceptable';
+   context.cue='reviewing an email while considering a possible mistake';
+   context.threat='a possible error in an email';
+   context.need='my need to review carefully without guaranteeing perfection';
+   context.goal='clear communication with proportionate checking';
+   context.resource='the facts I can verify in an email';
+   context.support='appropriate feedback when a message needs it';
+   context.loss='time for other tasks when I keep checking';
+   context.limit='how much checking is proportionate to the message';
+   context.choice='whether an email is ready for sending';
+   context.other='the intended readers of my email';
+   context.identity='unable to accept a possible email mistake';
+   context.avoid='sending an email while any uncertainty remains';
+   context.over='rechecking every email repeatedly';
+   context.future='repeated email checking without a reasonable stopping point';
+   context.root='the expectation '+quoted+' means I must keep rechecking an email before it can be acceptable';
+   context.repairTail='capable of examining '+quoted+' as a thought, checking actual facts and accepting a reasonable standard';
+   context.actionTail='free to review a message carefully when '+quoted+' comes to mind, then decide on a responsible stopping point';
+   context.mechanic='Email review → belief one mistake is unacceptable → repeated checking → fewer chances to finish.';
+   context.distortion='An anticipated mistake is not an observed error. Responsible checking and later correction remain available.';
+  }
   // R59: avoid recycling the same final worth/disconnection premise for
   // different named experiences. The interpretation remains a hypothesis.
   // Present numbness or limited engagement is not a lifelong prognosis.
@@ -431,6 +463,34 @@
    44:['putting previous responsibilities at risk by accepting more than I can carry','able to protect commitments already made while evaluating new requests'],
    48:['repeating yes to avoid a reaction I can only imagine','free to decide on evidence, responsibility and consent']
   };
+  // R66 exact-source email-checking phase repair: no inferred actual error,
+  // missed deadline, diagnosis, or unreasonable disregard for real message risk.
+  const emailLeft={
+   0:['noticing pressure when I review an email yet again','able to distinguish careful checking from a demand for perfection'],
+   4:['uneasy at the thought of leaving a mistake unnoticed','capable of checking what matters without claiming certainty'],
+   9:['hesitant to decide that an email is ready after reviewing it','allowed to use an appropriate standard for the message'],
+   15:['inclined to treat any possible mistake as more important than the message itself','capable of weighing risk and purpose together'],
+   19:['concerned that one error would make every part of the message unacceptable','able to assess a specific error without condemning the whole communication'],
+   24:['under pressure to prevent every imaginable mistake','capable of separating what I can verify from what I can only imagine'],
+   29:['worried that stopping review means I am no longer being careful','able to recognize when useful checking has reached its limit'],
+   35:['burdened by the thought that an email with any possible error has no value','capable of recognizing that a message may be useful even if it is imperfect'],
+   40:['uneasy about acknowledging that perfection cannot be guaranteed','capable of accepting reasonable care without inventing a future mistake'],
+   44:['reluctant to trust a considered stopping point','worthy of acting once I have checked the relevant facts'],
+   48:['preoccupied with judging the whole email through the possibility of one mistake','able to evaluate the message and any real correction separately']
+  };
+  const emailRight={
+   0:['rechecking an email repeatedly to avoid an unacceptable mistake','free to plan a careful review without making it endless'],
+   4:['looking again for an error I have not actually observed','able to review concrete details instead of hypothetical mistakes'],
+   9:['postponing a decision about readiness while another check feels necessary','capable of deciding on review criteria before I begin'],
+   15:['using another pass to seek certainty that cannot be guaranteed','free to stop when reasonable verification is complete'],
+   19:['treating a possible error as a reason to keep every email under review','capable of balancing the cost and benefit of another check'],
+   24:['continuing to scan for imagined faults after I have reviewed relevant facts','able to pause and assess whether new checking adds information'],
+   29:['letting the possibility of one mistake overrule my decision about sending','free to act on verified facts and a workable review limit'],
+   35:['withholding a decision because a flawless outcome is not guaranteed','capable of communicating responsibly without absolute certainty'],
+   40:['returning to the same message instead of reassessing what needs review','able to choose a clear criterion for any further check'],
+   44:['treating every email as though it needs unlimited passes','free to match review effort to the actual importance of the message'],
+   48:['letting an imagined mistake dictate how long I keep checking','capable of completing a considered review and addressing a real error if one appears']
+  };
   const L=left.map(([a,b],i)=>{
    let pair=[a,b];
    if((!reported.anger||i===25&&!reported.selfAnger)&&softAnger[i])pair=softAnger[i];
@@ -442,6 +502,7 @@
    if(actualLoss&&griefLeft[i])pair=griefLeft[i];
    if(d.id==='apathy'&&apathyLeft[i])pair=apathyLeft[i];
    if(conditionalOverCommitment&&extraTaskLeft[i])pair=extraTaskLeft[i];
+   if(d.id==='email-perfectionism'&&emailLeft[i])pair=emailLeft[i];
    return ['that I am '+fill(pair[0])+'.','I know that I am '+fill(pair[1])+'.'];
   });
   const R=right.map(([a,b],i)=>{
@@ -454,6 +515,7 @@
    if(actualLoss&&griefRight[i])pair=griefRight[i];
    if(d.id==='apathy'&&apathyRight[i])pair=apathyRight[i];
    if(conditionalOverCommitment&&extraTaskRight[i])pair=extraTaskRight[i];
+   if(d.id==='email-perfectionism'&&emailRight[i])pair=emailRight[i];
    return ['that I am '+fill(pair[0])+'.','I know that I am '+fill(pair[1])+'.'];
   });
   if(L.length!==50||R.length!==50)throw Error('Contextual rule address mismatch.');
@@ -464,11 +526,11 @@
   // family behavior or identity conclusion as observed facts.
   const excerpt=story.slice(0,1200);
    const baseTitle=d.id==='grief'&&actualLoss?'Grief around “'+actualLoss[0].toLowerCase()+'”':d.id==='rejection'&&groundedActor==='my family'?'Feeling unwanted by my family':groundedActor?'Feeling unwanted in my connection with '+groundedActor:d.title;
-  const title=conditionalOverCommitment?'Taking extra tasks to avoid feeling like a bad person':anticipatedDismissal?'Hesitating to share an idea because dismissal is expected':subject&&!(d.id==='grief'&&actualLoss)&&['shame','fear','anger','grief','apathy','unworthiness'].includes(d.id)?(baseTitle+': '+subject).slice(0,240):baseTitle;
+  const title=d.id==='email-perfectionism'?'Rechecking emails to avoid an unacceptable mistake':conditionalOverCommitment?'Taking extra tasks to avoid feeling like a bad person':anticipatedDismissal?'Hesitating to share an idea because dismissal is expected':subject&&!(d.id==='grief'&&actualLoss)&&['shame','fear','anger','grief','apathy','unworthiness'].includes(d.id)?(baseTitle+': '+subject).slice(0,240):baseTitle;
   const storyFocus=subject?'The words “'+subject+'” place '+(anticipatedDismissal||conditionalOverCommitment?context.issue:d.issue)+' at the center.':'This account centers on '+d.issue+'.';
   const analysis=Object.assign(Object.fromEntries(C.fields.map(k=>[k,''])),{
    title,coreStory:'“'+excerpt+'”\n\n'+storyFocus+' One possible question is whether '+context.threat+' might affect '+context.need+'.\n\n'+context.distortion+' The practice examines whether the experience has been taken to mean more about personal worth or choice than the available facts support.',
-   centralBelief:conditionalOverCommitment&&subject?'I may treat “'+subject+'” as proof I must accept unlimited extra tasks to remain a good person.':anticipatedDismissal&&subject?'I may treat “'+subject+'” as proof that my idea should remain unspoken before I know how others will respond.':rejectionSource?'I may treat '+rejectionSource+'’s response as the measure of my worth and belonging.':actualLoss?'I may interpret “'+actualLoss[0].toLowerCase()+'” as proof that future meaning is beyond reach.':subject&&['apathy','unworthiness'].includes(d.id)?'I may treat “'+subject+'” as proof that '+(d.id==='apathy'?'the difficulty engaging now will determine all future possibilities.':'my dignity depends on an absolute judgment about this issue.') :subject&&['scarcity','overwhelm','anger'].includes(d.id)?'I may treat “'+subject+'” as proof that '+(d.id==='scarcity'?'I must control every possibility to meet my needs.':d.id==='overwhelm'?'I must carry every responsibility without limits or help.':'my choices cannot matter unless I change the event.') :d.id==='shame'&&subject?'I may treat a '+(anticipated?'feared':expressed?'reported':'possible')+' judgment connected to “'+subject+'” as a verdict on my entire worth.':d.id==='fear'&&subject?'I may mistake uncertainty around “'+subject+'” for proof that I have no meaningful choices.':d.belief,trigger:excerpt,emotion:'',body:'',behavior:conditionalOverCommitment?'Reported behavior: I take on extra tasks; disappointing someone is a worry, not an observed failure.':anticipatedDismissal?'Reported response: I hesitate when considering sharing an idea; dismissal is only anticipated.':'Possible response: '+d.over,origin:'',intention:context.goal,region:context.region,nerves:'Not reported; no nerve location inferred.',fetters:context.fetters,somaticTone:'Not reported.',energeticSignature:'Symbolic theme: '+(anticipatedDismissal||conditionalOverCommitment?context.issue:d.issue),evidence:[excerpt],status:'review'
+   centralBelief:d.id==='email-perfectionism'&&subject?'I may treat “'+subject+'” as a rule that every email must be perfect before I can stop checking.':conditionalOverCommitment&&subject?'I may treat “'+subject+'” as proof I must accept unlimited extra tasks to remain a good person.':anticipatedDismissal&&subject?'I may treat “'+subject+'” as proof that my idea should remain unspoken before I know how others will respond.':rejectionSource?'I may treat '+rejectionSource+'’s response as the measure of my worth and belonging.':actualLoss?'I may interpret “'+actualLoss[0].toLowerCase()+'” as proof that future meaning is beyond reach.':subject&&['apathy','unworthiness'].includes(d.id)?'I may treat “'+subject+'” as proof that '+(d.id==='apathy'?'the difficulty engaging now will determine all future possibilities.':'my dignity depends on an absolute judgment about this issue.') :subject&&['scarcity','overwhelm','anger'].includes(d.id)?'I may treat “'+subject+'” as proof that '+(d.id==='scarcity'?'I must control every possibility to meet my needs.':d.id==='overwhelm'?'I must carry every responsibility without limits or help.':'my choices cannot matter unless I change the event.') :d.id==='shame'&&subject?'I may treat a '+(anticipated?'feared':expressed?'reported':'possible')+' judgment connected to “'+subject+'” as a verdict on my entire worth.':d.id==='fear'&&subject?'I may mistake uncertainty around “'+subject+'” for proof that I have no meaningful choices.':d.belief,trigger:excerpt,emotion:'',body:'',behavior:d.id==='email-perfectionism'?'Reported behavior: I repeatedly review emails; no actual error is reported.':conditionalOverCommitment?'Reported behavior: I take on extra tasks; disappointing someone is a worry, not an observed failure.':anticipatedDismissal?'Reported response: I hesitate when considering sharing an idea; dismissal is only anticipated.':'Possible response: '+d.over,origin:'',intention:context.goal,region:context.region,nerves:'Not reported; no nerve location inferred.',fetters:context.fetters,somaticTone:'Not reported.',energeticSignature:'Symbolic theme: '+(anticipatedDismissal||conditionalOverCommitment?context.issue:d.issue),evidence:[excerpt],status:'review'
   });
   // Preserve portable v1 fields; root mechanic/distortion are included in coreStory
   // via existing schema fields rather than silently adding new artifact keys.
