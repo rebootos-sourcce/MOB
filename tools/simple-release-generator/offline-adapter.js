@@ -388,10 +388,22 @@
   return {status:'review',analysis,practice,pattern:d.id};
  }
 
+ // The canonical shared safety check is retained; this narrower standalone
+ // extension handles urgent scenarios not covered by its self-directed cues.
+ // In an immediate threat, acute chest symptoms or reported overdose, never
+ // emit a 200-line practice. Require affirmative context, not a denied event.
+ function urgentStandalone(story){
+  const presentThreat=/\b(?:threaten(?:s|ed|ing)?\s+(?:me|to\s+(?:attack|hurt|kill)\s+me)|(?:following|chasing)\s+me\s+(?:and\s+)?threatening)\b/i;
+  const immediate=/\b(?:right now|currently|today|immediately|need help now|following me|chasing me|is threatening|are threatening)\b/i;
+  const severeChest=/\b(?:new|sudden|severe|crushing)\s+(?:\w+\s+){0,3}chest\s+pain\b|\bchest\s+pain\s+(?:is\s+)?(?:new|sudden|severe|crushing)\b/i;
+  const takenExcess=/\b(?:taken|took|swallowed|ingested)\s+(?:too many|an overdose of)\s+(?:pills|tablets|medicines|medications)\b/i;
+  return affirmedCue(story,presentThreat)&&immediate.test(story)||
+    affirmedCue(story,severeChest)||affirmedCue(story,takenExcess);
+ }
  function generate(input,C){
   const story=String(input||'').trim();
   if(story.length<4||story.length>6000)throw Error('Enter a story between 4 and 6000 characters.');
-  if(E.srcSafe(story)||E.srcSafe(story.normalize('NFKC')))return {status:'support',message:'Pause this practice. If you are in immediate danger or experiencing a medical emergency, seek urgent local help.'};
+  if(E.srcSafe(story)||E.srcSafe(story.normalize('NFKC'))||urgentStandalone(story)||urgentStandalone(story.normalize('NFKC')))return {status:'support',message:'Pause this practice. If you are in immediate danger or experiencing a medical emergency, seek urgent local help.'};
   const local=contextual(story,C);if(local)return local;
   throw Error('Name the specific feeling or limiting belief you want to explore.');
  }
