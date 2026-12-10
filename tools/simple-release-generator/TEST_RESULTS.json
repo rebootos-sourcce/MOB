@@ -1685,5 +1685,94 @@
       "physicalDevices": false,
       "mainMerged": false
     }
+  },
+  "ownerRecoveryRounds58_61": {
+    "date": "2026-12-10 UTC",
+    "rounds": {
+      "r58": {
+        "codeHead": "d7d16d882fb2f746c627ac351d90108e8fcccc7b",
+        "ci": 48525975862,
+        "conclusion": "success",
+        "fullNativeSuites": 23,
+        "coreMock": 201,
+        "packagedOfflineBrowser": 143,
+        "localhostBrowser": 129,
+        "captures": 16,
+        "providerCalls": 0
+      },
+      "r59": {
+        "codeHead": "ae6973a63ea9d36063dcde5c4b71b766deae9651",
+        "ci": 48526422315,
+        "conclusion": "success",
+        "fullNativeSuites": 23,
+        "coreMock": 201,
+        "packagedOfflineBrowser": 144,
+        "localhostBrowser": 129,
+        "captures": 16,
+        "providerCalls": 0
+      },
+      "r60": {
+        "codeHead": "fb395e05f924d4a9a008a5055c3eecac9fae0628",
+        "ci": 48526743774,
+        "conclusion": "failure",
+        "finding": "support-02 immediate external threat failed to route to support",
+        "actualCorpusCreated": true
+      },
+      "r61": {
+        "previousFailedRuns": [
+          48527194951,
+          48527474850
+        ],
+        "verifiedCodeHead": "91191777cbea058170138714fe2b87dbf5fcef1d",
+        "ci": 48527814159,
+        "conclusion": "success",
+        "fullNativeSuites": 23,
+        "coreMock": 201,
+        "packagedOfflineBrowser": 145,
+        "localhostBrowser": 129,
+        "screenshotCaptures": 16,
+        "screenshotArtifactId": 16397562121,
+        "nativeQaArtifactId": 16397976220,
+        "providerCalls": 0
+      }
+    },
+    "actualSyntheticCorpus": {
+      "fixtures": 50,
+      "expectedReview": 45,
+      "actualGeneratedDecks": 12,
+      "emergencySupportBlocked": 5,
+      "clarificationRoutes": 33,
+      "routeGapsByTheme": {
+        "uncertainty": 4,
+        "belonging": 5,
+        "responsibility": 4,
+        "control": 4,
+        "shame": 3,
+        "anger": 2,
+        "grief": 4,
+        "agency": 2,
+        "boundaries": 5
+      },
+      "reviewArtifactId": 16398261175,
+      "humanScoredDecks": 0,
+      "semanticAccepted": false
+    },
+    "cloudflare": {
+      "status": "success",
+      "commit": "91191777cbea058170138714fe2b87dbf5fcef1d",
+      "deploymentId": "df5d9fa8-5bcc-418a-9dcb-1c44c288b285",
+      "directPublicAppUrl": "https://df5d9fa8.atuned-release-alpha-preview.pages.dev"
+    },
+    "canon": {
+      "divineAffirmationOriginalAuthenticated": false,
+      "ritualAffirmationSevenAnchorsFoundInEngine": true,
+      "stemsChanged": false
+    },
+    "gates": {
+      "acceptedFormal": 0,
+      "totalFormal": 7,
+      "ownerApproved": false,
+      "mainMerged": false
+    }
   }
 }
