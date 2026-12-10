@@ -1606,5 +1606,84 @@
       "ownerApproved": false,
       "mainMerged": false
     }
+  },
+  "ownerRecoveryRounds53_57": {
+    "verifiedAt": "2026-12-10 UTC",
+    "testedCodeHead": "2fb7de8e111d1903929c29fbad7052264f1589f7",
+    "rounds": {
+      "r53": {
+        "nativeCi": 48476727929,
+        "status": "success",
+        "coreMockChecks": 201,
+        "syntheticRouteFixtures": 50,
+        "packagedChromium": 141,
+        "screenshots": 16,
+        "providerCalls": 0,
+        "priorFailRun": 48476611221,
+        "codeHead": "de829b7b5da55251303000e4f9acb9efceb89356"
+      },
+      "r54": {
+        "nativeCi": 48477062331,
+        "status": "success",
+        "coreMockChecks": 201,
+        "packagedChromium": 142,
+        "screenshots": 16,
+        "codeHead": "90490006d78c23d62fab771647533310179f3c32"
+      },
+      "r55": {
+        "nativeCi": 48477297002,
+        "status": "success",
+        "coreMockChecks": 201,
+        "packagedChromium": 142,
+        "localhostChromium": 129,
+        "realOriginStorageAcrossReload": true,
+        "providerCalls": 0,
+        "codeHead": "9e57b324be36707609214500d9af35bf21b2a35c"
+      },
+      "r56": {
+        "nativeCi": 48477580483,
+        "status": "failure",
+        "passedFullNativeSuites": 21,
+        "failedFullNativeSuites": 2,
+        "issues": [
+          "missing evaluatePacket export",
+          "generated preview oversized in source scan"
+        ],
+        "codeHead": "c2fe108dd66b70e041c41c558b6d8a67f1472ef6"
+      },
+      "r57": {
+        "nativeCi": 48477844918,
+        "status": "success",
+        "codeHead": "2fb7de8e111d1903929c29fbad7052264f1589f7",
+        "coreMockChecks": 201,
+        "syntheticFixturesStructureOnly": 50,
+        "packagedActualOfflineBrowserChecks": 142,
+        "localhostActualBrowserChecks": 129,
+        "fullNativeSuites": {
+          "passed": 23,
+          "failed": 0
+        },
+        "screenshots": 16,
+        "screenshotArtifact": 16369387352,
+        "nativeQaReceiptArtifact": 16368343635,
+        "provider": "disabled",
+        "liveProviderCalls": 0,
+        "independentHumanSemanticReview": false
+      }
+    },
+    "cloudflare": {
+      "status": "success",
+      "commit": "2fb7de8e111d1903929c29fbad7052264f1589f7",
+      "deploymentId": "b4665d93-1adc-4a72-8703-0a818a403250",
+      "publicAppUrl": "https://b4665d93.atuned-release-alpha-preview.pages.dev"
+    },
+    "acceptance": {
+      "formalAcceptedA1toA7": 0,
+      "independent50ActualOutputScores": 0,
+      "ownerApproval": false,
+      "divineOriginalRecovered": false,
+      "physicalDevices": false,
+      "mainMerged": false
+    }
   }
 }
