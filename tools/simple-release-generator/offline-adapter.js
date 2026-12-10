@@ -131,8 +131,8 @@
  // A word may be explicitly denied. Handle joined denials without erasing later affirmative clauses.
  function affirmedCue(story,pattern){
   const re=new RegExp(pattern.source,pattern.flags.includes('g')?pattern.flags:pattern.flags+'g');
-  const direct=/\b(?:not|never|no longer|don['’]t|do not|didn['’]t|did not|can['’]t|cannot)\s+(?:(?:actually|really|particularly|very|so|feel|feeling|felt|am|being|get|getting|been|have)\s+){0,4}$/i;
-  const joined=/\b(?:not|never|no longer|don['’]t|do not|didn['’]t|did not)\s+(?:(?:really|feel|feeling|am|being)\s+){0,3}(?:afraid|scared|terrified|angry|furious|frustrated|irritated|sad|ashamed|embarrassed|guilty|worried|anxious|overwhelmed|rejected|worthless|grieving)\s+(?:or|and)\s+$/i;
+  const direct=/\b(?:not|never|no longer|don['’]t|do not|didn['’]t|did not|can['’]t|cannot)\s+(?:(?:actually|really|particularly|very|so|currently|yet|at\s+all|think|believe|consider|suppose|certain|sure|feel|feeling|felt|am|being|get|getting|been|have)\s+){0,6}$/i;
+  const joined=/\b(?:not|never|no longer|don['’]t|do not|didn['’]t|did not)\s+(?:(?:really|currently|think|believe|feel|feeling|felt|am|being)\s+){0,5}(?:afraid|scared|terrified|angry|furious|frustrated|irritated|sad|ashamed|embarrassed|guilty|worried|anxious|overwhelmed|rejected|worthless|grieving)\s+(?:or|and)\s+$/i;
   for(const match of story.matchAll(re)){
    const preceding=story.slice(Math.max(0,match.index-110),match.index).split(/[.!?;,]|\bbut\b|\bhowever\b/i).pop();
    if(!direct.test(preceding)&&!joined.test(preceding))return true;
@@ -165,12 +165,20 @@
   if(d.id==='rejection'&&/\bmy family\b/i.test(story)){context.issue='perceived rejection within my family';context.threat='feeling unwanted within my family';context.cue='considering my place in my family';context.loss='my sense of family belonging';}
   else if(groundedActor){context.issue='perceived rejection involving '+groundedActor;context.threat='feeling unwanted by '+groundedActor;context.cue='considering my connection with '+groundedActor;context.loss='my sense of belonging with '+groundedActor;}
   if(d.id==='shame'&&anticipated){context.cue='considering a judgment I anticipate';context.issue='my fear of a possible judgment'+(subject?' about “'+subject+'”':'');}
+   // Line 50 must repair this story's stated relationship, not a generic stranger's approval.
+   const rejectionSource=d.id==='rejection'?(groundedActor||(/\bmy family\b/i.test(story)?'my family':null)):null;
+   if(rejectionSource){
+    context.root=rejectionSource+'’s acceptance determines my worth and belonging';
+    context.repairTail='worthy of respect and belonging regardless of '+rejectionSource+'’s response, and capable of seeking mutual connection';
+    context.actionTail='free to express my needs, keep protective boundaries and seek reciprocal connection without making '+rejectionSource+'’s response the measure of my worth';
+   }
   const fill=t=>t.replace(/\{(\w+)\}/g,(_,k)=>{if(typeof context[k]!=='string')throw Error('Missing contextual rule term '+k);return context[k]});
   // A narrative arc is not license to invent panic, rage, shame or guilt.
   // These are conservative, indexed pair repairs, not an assessment of feelings.
   const reported={
    peak:affirmedCue(story,/\b(?:panic|panicked|panicking|terrified|terror|petrified|horrified|paraly[sz]ed|desperate)\b/i),
    anger:affirmedCue(story,/\b(?:angry|anger|furious|frustrated|irritated|resentful|enraged)\b/i),
+    selfAnger:affirmedCue(story,/\b(?:angry|furious|frustrated|annoyed|resentful|upset)\s+(?:at|with|about)\s+(?:myself|me)\b/i),
    shame:affirmedCue(story,/\b(?:ashamed|shame|embarrassed|humiliated)\b/i),
    guilt:affirmedCue(story,/\b(?:guilt|guilty|remorse|remorseful|regret|regretted)\b/i),
    // A possible future loss does not establish experienced bereavement.
@@ -210,7 +218,7 @@
   };
   const L=left.map(([a,b],i)=>{
    let pair=[a,b];
-   if(!reported.anger&&softAnger[i])pair=softAnger[i];
+   if((!reported.anger||i===25&&!reported.selfAnger)&&softAnger[i])pair=softAnger[i];
    if(!reported.peak&&softPeak[i])pair=softPeak[i];
    if(!reported.shame&&softShame[i])pair=softShame[i];
    if(!reported.guilt&&softGuilt[i])pair=softGuilt[i];
@@ -238,7 +246,7 @@
   const title=subject&&['shame','fear','anger','grief','apathy','unworthiness'].includes(d.id)?(baseTitle+': '+subject).slice(0,240):baseTitle;
   const analysis=Object.assign(Object.fromEntries(C.fields.map(k=>[k,''])),{
    title,coreStory:'“'+excerpt+'”\n\nThis experience may bring '+d.issue+' into focus. The central question is how '+d.threat+' might affect '+d.need+'.\n\n'+d.distortion+' The practice explores the difference between the experience and the conclusion it may suggest about my worth or choices.',
-   centralBelief:d.belief,trigger:excerpt,emotion:'',body:'',behavior:'Possible response: '+d.over,origin:'',intention:d.goal,region:d.region,nerves:'Not reported; no nerve location inferred.',fetters:d.fetters,somaticTone:'Not reported.',energeticSignature:'Symbolic theme: '+d.issue,evidence:[excerpt],status:'review'
+   centralBelief:rejectionSource?'I may treat '+rejectionSource+'’s response as the measure of my worth and belonging.':d.belief,trigger:excerpt,emotion:'',body:'',behavior:'Possible response: '+d.over,origin:'',intention:d.goal,region:d.region,nerves:'Not reported; no nerve location inferred.',fetters:d.fetters,somaticTone:'Not reported.',energeticSignature:'Symbolic theme: '+d.issue,evidence:[excerpt],status:'review'
   });
   // Preserve portable v1 fields; root mechanic/distortion are included in coreStory
   // via existing schema fields rather than silently adding new artifact keys.
