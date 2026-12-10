@@ -9,7 +9,7 @@ export function createNarrationPlan(C,artifact,{consent=false,channel=0,from=1,t
  const lines=section.statements.slice(from-1,to).map((line,i)=>({
   statement:from+i,
   phase:releasing?C.phaseAt(from+i).release:C.phaseAt(from+i).reframe,
-  text:releasing?C.STEM+' '+line:line
+  text:releasing?a.releasePrompt+' '+line:line
  }));
  return {schema:'atuned.narration-plan',version:1,voice:NARRATION_VOICE,status:'mock-only',autoplay:false,
   requiresAuthenticatedProvider:true,channel,from,to,lines};
