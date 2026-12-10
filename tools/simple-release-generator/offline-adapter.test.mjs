@@ -289,6 +289,28 @@ const bossAnger=box.ATUNED_OFFLINE.generate('I am angry with my boss because he 
 assert.doesNotMatch(bossAnger.practice.sections[0].statements[25],/angry at myself/i);
 const selfAnger=box.ATUNED_OFFLINE.generate('I am angry with myself because I missed the deadline.',box.ATUNED);
 assert.match(selfAnger.practice.sections[0].statements[25],/angry at myself/i);
+// Round 49: neither a denied rejection nor a separately named supportive
+// relationship may be misattributed as the person's source of rejection.
+for(const [story,actor,excluded] of [
+  ['My mother does not hate me, but my father hates me','my father','my mother'],
+  ['My mother supports me, but my friends hate me','my friends','my mother'],
+  ["My father doesn't hate me; my boss rejects me",'my boss','my father'],
+  ['I feel rejected by my manager, although my friends support me','my manager','my friends']
+]){
+ const out=box.ATUNED_OFFLINE.generate(story,box.ATUNED);
+ assert.equal(out.pattern,'rejection',story);
+ assert.ok(out.analysis.title.includes(actor),story);
+ for(const index of [0,1,2,3]){
+  const final=out.practice.sections[index].statements[49];
+  assert.ok(final.includes(actor+'’s '),story+' section '+index);
+  assert.ok(!final.includes(excluded+'’s '),story+' false attribution '+index);
+ }
+ assert.equal(out.analysis.body,'');
+ assert.equal(box.ATUNED.audit(out.practice).findings.length,0);
+}
+for(const story of ['My mother does not hate me','My mother doesn’t hate me']){
+ assert.throws(()=>box.ATUNED_OFFLINE.generate(story,box.ATUNED),undefined,story);
+}
 const trimmed=box.ATUNED_OFFLINE.generate('I am worried about running out of money, but I am not terrified.',box.ATUNED);
 assert.doesNotMatch(trimmed.practice.sections[0].statements.join(' '),/not terrified/i);
 console.log(JSON.stringify({fixtures:50,providerCalls:0,structuralOnly:true}));
