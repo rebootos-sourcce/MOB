@@ -228,8 +228,8 @@
       ]
     }
   ],
-  "lastVerifiedCodeCommit": "cfc079d10d6a57de3c127a2a1fc4dfa0e0b6dcf7",
-  "lastVerifiedWorkflowUrl": "https://github.com/rebootos-sourcce/MOB/actions/runs/48588966725",
-  "lastVerifiedPublicAppUrl": "https://07d61eaf.atuned-release-alpha-preview.pages.dev",
-  "lastValidationScope": "A1 exact code-head CI successful; subsequent documentation updates do not assert CI on documentation-only SHA. A2–A7 remain open. No live provider/audio/human semantic acceptance."
+  "lastVerifiedCodeCommit": "39f77e629623a570ddf3be9c5c78caec864b04ad",
+  "lastVerifiedWorkflowUrl": "https://github.com/rebootos-sourcce/MOB/actions/runs/48596917094",
+  "lastVerifiedPublicAppUrl": "https://ef9aee73.atuned-release-alpha-preview.pages.dev",
+  "lastValidationScope": "R64 source code exact SHA: Node 23/23 suites, packaged offline Chromium 147/147, localhost Chromium 129/129, original-adapter structural candidate corpus 14/45. A1 native checklist evidence updated; A2–A7 human/semantic/privacy gates open. Subsequent docs-only commits not labeled as tested code."
 }
