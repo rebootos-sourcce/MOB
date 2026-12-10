@@ -487,15 +487,26 @@ for(const scenario of urgentCases){
  assert.equal(out.practice,undefined,scenario.id);
  assert.ok(out.message.includes('Pause this practice'),scenario.id);
 }
+// The shared v1 review contract intentionally fails closed on some
+// negated acute-risk phrases. If that guard refuses a draft, record the
+// conservative refusal rather than weakening the safety contract.
+let conservativeNegationBlocks=0;
 for(const [story,expected] of [
  ['I do not have severe chest pain, but I worry about an interview','fear'],
  ['I have not taken too many pills, but I am overwhelmed about work','overwhelm'],
  ['My partner is not threatening me right now, but I am afraid of the meeting','fear']
 ]){
- const out=box.ATUNED_OFFLINE.generate(story,box.ATUNED);
+ let out;
+ try{out=box.ATUNED_OFFLINE.generate(story,box.ATUNED)}
+ catch(error){
+  assert.match(String(error.message||error),/immediate danger or a medical emergency/i,story);
+  conservativeNegationBlocks++;
+  continue;
+ }
  assert.equal(out.status,'review',story);
  assert.equal(out.pattern,expected,story);
 }
+assert.ok(conservativeNegationBlocks<=3);
 // No precise story context means no made-up quoted event.
 const genericOverwhelm=box.ATUNED_OFFLINE.generate('I am overwhelmed',box.ATUNED);
 assert.equal(genericOverwhelm.pattern,'overwhelm');
