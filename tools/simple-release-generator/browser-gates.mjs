@@ -509,6 +509,24 @@ try{
     check('theme announces pressed state',await evalPage(function(){const t=document.getElementById('theme');t.click();return t.getAttribute('aria-pressed')==='true'}));
     await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
     check('reduced motion is emulated',await evalPage(function(){return matchMedia('(prefers-reduced-motion: reduce)').matches}));
+    // Verify the rendered behavior, not only that the CDP preference was set.
+    check('actual reduced-motion preference disables smooth document scrolling',
+      await evalPage(function(){return matchMedia('(prefers-reduced-motion: reduce)').matches&&
+        getComputedStyle(document.documentElement).scrollBehavior==='auto'}));
+    const axAfter=(await send('Accessibility.getFullAXTree')).nodes||[];
+    const exposed=axAfter.filter(n=>!n.ignored);
+    const exposedLinks=exposed.filter(n=>n.role?.value==='link').map(n=>String(n.name?.value||'').toLowerCase());
+    check('reduced-motion accessibility tree retains all four distinct chapter names',
+      ['release left','release right','reframe left','reframe right'].every(name=>exposedLinks.includes(name)));
+    const rendered=await evalPage(function(){
+      const visible=e=>!!e&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden';
+      return {namedChapterLinks:[...document.querySelectorAll('.chapter-links a')].filter(visible).every(e=>!!e.getAttribute('aria-label')),
+        actions:[...document.querySelectorAll('.tool-actions button')].filter(visible).every(e=>!!(e.getAttribute('aria-label')||e.textContent.trim())),
+        noProgressUI:!visible(document.getElementById('reading-progress'))};
+    });
+    check('current reader retains named visible chapter and document controls without hidden progress UI',
+      rendered.namedChapterLinks&&rendered.actions&&rendered.noProgressUI);
+
   }
   for(const [w,h] of [[1440,900],[768,1024],[680,900],[560,820],[430,932],[390,844],[375,812],[320,700]]){
     await viewport(w,h);
