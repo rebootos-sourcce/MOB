@@ -428,6 +428,28 @@ for(const [story,subject] of [
  assert.match(result.analysis.coreStory,/Primary distortion:/);
  assert.equal(result.analysis.body,'');
 }
+// Round 58: reported apathy is not evidence of panic, shame or permanent
+// incapacity. Inspect addressed releases and their same-index repairs on both
+// sides, not only section counts or aggregate vocabulary.
+for(const story of ['I feel nothing','I am apathetic about my hobbies',"I don't care about my projects"]){
+ const out=box.ATUNED_OFFLINE.generate(story,box.ATUNED);
+ assert.equal(out.pattern,'apathy',story);
+ const sections=out.practice.sections.map(s=>s.statements);
+ assert.deepEqual(sections.map(s=>s.length),[50,50,50,50],story);
+ for(const at of [0,4,9,19,24,29,31,36,40,44,47]){
+  assert.doesNotMatch(sections[0][at],/\\b(?:panicked|petrified|terrified|ashamed|guilty)\\b/i,story+' L '+(at+1));
+  assert.match(sections[2][at],/^I know that I am /,story+' L reframe '+(at+1));
+  assert.match(sections[3][at],/^I know that I am /,story+' R reframe '+(at+1));
+ }
+ assert.match(sections[0][29],/discouraged by the prospect of trying to reconnect/,story);
+ assert.match(sections[2][29],/choose rest or one practical step/,story);
+ assert.match(sections[1][19],/perform engagement I do not currently feel/,story);
+ assert.match(sections[3][19],/honest about capacity/,story);
+ assert.match(sections[0][47],/present disconnection/,story);
+ assert.match(sections[3][47],/keep practical options open/,story);
+ assert.equal(out.analysis.body,'');
+ assert.equal(box.ATUNED.audit(out.practice).findings.length,0,story);
+}
 // No precise story context means no made-up quoted event.
 const genericOverwhelm=box.ATUNED_OFFLINE.generate('I am overwhelmed',box.ATUNED);
 assert.equal(genericOverwhelm.pattern,'overwhelm');
