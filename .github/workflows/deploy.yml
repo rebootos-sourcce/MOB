@@ -237,6 +237,10 @@ jobs:
       # contract. Both missing coverage and unrecorded changes must fail.
       - name: canonical records inventory gate
         run: node tools/records.js --gate 2>&1 | tee "$RUNNER_TEMP/gates/records.log"
+      # Four field anchors must resolve as public reference identities only.
+      # A missing anchor or personal evidence edge is a required gate failure.
+      - name: field-anchor reference graph coverage
+        run: node tests/fieldanchorref.js
       # THE BODY PAGE'S TABLE, held headless, 18 November. Nothing read ANAT,
       # BMPROP or a nerve name before, and proto/anatomy-ref/measure.js, which
       # figure.js says re-derives the chart rows, was run by no job. Node only,
