@@ -58,6 +58,7 @@ engine/relstate.js
 engine/practice.js
 engine/valuefelt.js
 engine/loop.js
+engine/avatargraph.js
 engine/pracex.js
 engine/pracshare.js
 engine/exdepth.js
