@@ -1,8 +1,8 @@
 {
   "schema": "atuned.release-generator.milestone-progress",
   "version": 1,
-  "date": "2026-12-09",
-  "method": "Readiness = documented implemented/checklist tasks / all checklist tasks. This is NOT gate closure, measured model quality, production readiness or a prediction of elapsed time. A gate closes only when every item has independently verified evidence and owner/reviewer signoff where specified.",
+  "date": "2026-12-10",
+  "method": "Checklist readiness = evidence-backed done items / total checklist items (round to whole percent). This is NOT overall product completion, independent semantic quality, physical mobile acceptance, or approval. An A-gate counts checklist-complete only when every item is true. A7 owner approval still required. Full QA must rerun on final frozen source SHA.",
   "governance": "Gate A7 and external human/provider approvals cannot be auto-completed by code. The historical ~70% estimate is discontinued.",
   "remainingRoundEstimate": {
     "minimum": 8,
@@ -34,11 +34,13 @@
         },
         {
           "label": "All current-head tests run via native Node",
-          "done": false
+          "done": true,
+          "evidence": "R62_NATIVE_ACCEPTANCE_EVIDENCE.md"
         },
         {
           "label": "Exact-head native test logs archived and checked",
-          "done": false
+          "done": true,
+          "evidence": "R62_NATIVE_ACCEPTANCE_EVIDENCE.md"
         }
       ]
     },
@@ -225,5 +227,9 @@
         }
       ]
     }
-  ]
+  ],
+  "lastVerifiedCodeCommit": "cfc079d10d6a57de3c127a2a1fc4dfa0e0b6dcf7",
+  "lastVerifiedWorkflowUrl": "https://github.com/rebootos-sourcce/MOB/actions/runs/48588966725",
+  "lastVerifiedPublicAppUrl": "https://07d61eaf.atuned-release-alpha-preview.pages.dev",
+  "lastValidationScope": "A1 exact code-head CI successful; subsequent documentation updates do not assert CI on documentation-only SHA. A2–A7 remain open. No live provider/audio/human semantic acceptance."
 }
