@@ -14,3 +14,19 @@ export function createNarrationPlan(C,artifact,{consent=false,channel=0,from=1,t
  return {schema:'atuned.narration-plan',version:1,voice:NARRATION_VOICE,status:'mock-only',autoplay:false,
   requiresAuthenticatedProvider:true,channel,from,to,lines};
 }
+
+// Full audiobook manifest: local planning only; no provider or playback side effects.
+export function createAudiobookPlan(C,artifact,{consent=false}={}){
+ if(consent!==true)throw Error('Explicit consent is required before preparing narration.');
+ if(!C||typeof C.portableArtifact!=='function'||typeof C.phaseAt!=='function')throw Error('Release contract required.');
+ const a=C.portableArtifact(artifact);
+ const subject=a.centralLimitingBelief;
+ const chapters=a.sections.map((section,channel)=>({
+  channel,label:section.label,lines:section.statements.map((line,i)=>({
+   statement:i+1,phase:channel<2?C.phaseAt(i+1).release:C.phaseAt(i+1).reframe,
+   text:channel<2?a.releasePrompt+' '+line:line
+  }))
+ }));
+ return {schema:'atuned.audiobook-plan',version:1,voice:NARRATION_VOICE,status:'mock-only',
+  subject,title:a.title,autoplay:false,requiresAuthenticatedProvider:true,chapters};
+}
