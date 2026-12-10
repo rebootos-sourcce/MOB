@@ -150,7 +150,11 @@
 
   if(d.id==='shame'&&/^i (?:am|feel) (?:ashamed|embarrassed|humiliated)[.!]?$/i.test(story))throw Error('What are you ashamed or embarrassed about?');
   // Extract an evidence-backed context without inventing a speaker, body, or tense.
-  const subjectMatch=story.match(/\b(?:afraid|scared|anxious|terrified)\s+(to\s+[^.!?;]{4,145})/i)||story.match(/\b(?:because|since|about|when|of|for)\s+([^.!?;]{4,150})/i);
+  // If the report is a criticism or feared judgment without an "about/of"
+  // clause, keep the actual words/event instead of erasing the subject.
+  const reportedJudgment=d.id==='shame'?story.match(/\b((?:my|the)\s+(?:manager|boss|supervisor|teacher|friend|partner|parent|mother|father)\s+(?:called|told|criticized)\s+[^.!?;]{4,145})/i):null;
+  const fearedJudgment=d.id==='shame'?story.match(/\b(?:they['’]ll|people will|others will)\s+(?:think|say)\s+([^.!?;]{4,145})/i):null;
+  const subjectMatch=story.match(/\b(?:afraid|scared|anxious|terrified)\s+(to\s+[^.!?;]{4,145})/i)||story.match(/\b(?:because|since|about|when|of|for)\s+([^.!?;]{4,150})/i)||reportedJudgment||fearedJudgment;
   // Do not incorporate a later contrast or denial into the exact subject.
   const subject=subjectMatch?subjectMatch[1].split(/,?\s+\b(?:but|however)\b/i)[0].trim():'';
   const contextQuote=subject?'the experience I described as “'+subject+'”':'the experience I described';
@@ -194,6 +198,16 @@
     context.repairTail='worthy of respect and belonging regardless of '+rejectionSource+'’s response, and capable of seeking mutual connection';
     context.actionTail='free to express my needs, keep protective boundaries and seek reciprocal connection without making '+rejectionSource+'’s response the measure of my worth';
    }
+  // Actual criticism and feared criticism are not the same event. Keep
+  // this difference explicit in the tentative root premise and each repair.
+  if(d.id==='shame'&&subject){
+   const stated='“'+subject+'”';
+   const qualifier=anticipated?'anticipated':expressed?'reported':'possible';
+   context.root='the '+qualifier+' judgment connected to '+stated+' determines my entire worth';
+   context.repairTail='worthy of dignity beyond the '+qualifier+' judgment connected to '+stated+', while remaining accountable for any real harm';
+   context.actionTail='free to examine the facts around '+stated+', repair actual harm when needed and maintain my boundaries without condemning my whole identity';
+   context.cue='considering '+stated;
+  }
   // Ground the core fear premise in the user's own activity/concern rather
   // than recycling the same line-50 conclusion for every unrelated story.
   // This is a *possible* interpretation, not evidence of an actual threat.
@@ -296,7 +310,7 @@
   const title=subject&&!(d.id==='grief'&&actualLoss)&&['shame','fear','anger','grief','apathy','unworthiness'].includes(d.id)?(baseTitle+': '+subject).slice(0,240):baseTitle;
   const analysis=Object.assign(Object.fromEntries(C.fields.map(k=>[k,''])),{
    title,coreStory:'“'+excerpt+'”\n\nThis experience may bring '+d.issue+' into focus. The central question is how '+d.threat+' might affect '+d.need+'.\n\n'+d.distortion+' The practice explores the difference between the experience and the conclusion it may suggest about my worth or choices.',
-   centralBelief:rejectionSource?'I may treat '+rejectionSource+'’s response as the measure of my worth and belonging.':actualLoss?'I may interpret “'+actualLoss[0].toLowerCase()+'” as proof that future meaning is beyond reach.':d.id==='fear'&&subject?'I may mistake uncertainty around “'+subject+'” for proof that I have no meaningful choices.':d.belief,trigger:excerpt,emotion:'',body:'',behavior:'Possible response: '+d.over,origin:'',intention:d.goal,region:d.region,nerves:'Not reported; no nerve location inferred.',fetters:d.fetters,somaticTone:'Not reported.',energeticSignature:'Symbolic theme: '+d.issue,evidence:[excerpt],status:'review'
+   centralBelief:rejectionSource?'I may treat '+rejectionSource+'’s response as the measure of my worth and belonging.':actualLoss?'I may interpret “'+actualLoss[0].toLowerCase()+'” as proof that future meaning is beyond reach.':d.id==='shame'&&subject?'I may treat a '+(anticipated?'feared':expressed?'reported':'possible')+' judgment connected to “'+subject+'” as a verdict on my entire worth.':d.id==='fear'&&subject?'I may mistake uncertainty around “'+subject+'” for proof that I have no meaningful choices.':d.belief,trigger:excerpt,emotion:'',body:'',behavior:'Possible response: '+d.over,origin:'',intention:d.goal,region:d.region,nerves:'Not reported; no nerve location inferred.',fetters:d.fetters,somaticTone:'Not reported.',energeticSignature:'Symbolic theme: '+d.issue,evidence:[excerpt],status:'review'
   });
   // Preserve portable v1 fields; root mechanic/distortion are included in coreStory
   // via existing schema fields rather than silently adding new artifact keys.
