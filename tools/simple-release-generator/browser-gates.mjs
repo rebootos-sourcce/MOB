@@ -132,6 +132,28 @@ try{
         emailCheck.visible&&emailCheck.count===200&&emailCheck.exact&&emailCheck.phase&&
         emailCheck.editorial&&emailCheck.noPopup&&emailCheck.calls===0);
 
+      // Job-application uncertainty: verify the actual reader output, not just the adapter.
+      const application=await evalPage(async function(){
+        const prior=window.fetch;let calls=0;
+        window.fetch=()=>{calls++;return Promise.reject(Error('Unexpected provider network'))};
+        try{
+          const input=document.getElementById('story');
+          input.value='I delay applying for work because I cannot know whether I will be accepted.';
+          input.dispatchEvent(new Event('input',{bubbles:true}));
+          document.getElementById('generate').click();await Promise.resolve();
+          const parts=[...document.querySelectorAll('.channel ol')].map(ol=>[...ol.querySelectorAll('li')].map(li=>li.textContent||''));
+          const article=document.getElementById('story-card').textContent||'';
+          const subject='“I cannot know whether I will be accepted”';
+          return {visible:!document.getElementById('result').hidden,noPopup:document.getElementById('review').hidden,calls,
+            exact:parts.length===4&&parts.every(p=>p.length===50&&p[49].includes(subject)),
+            phase:parts.length===4&&parts[0][19].includes('applying without knowing')&&parts[2][19].includes('suitable opportunity')&&
+              parts[1][35].includes('withholding a decision')&&parts[3][35].includes('without predicting'),
+            faithful:article.includes('I delay applying for work')&&article.includes('An unknown decision is not a rejection')};
+        }finally{window.fetch=prior}
+      });
+      check('actual offline Generate preserves job-application uncertainty and paired roots',
+        application.visible&&application.noPopup&&application.calls===0&&application.exact&&application.phase&&application.faithful);
+
       // R65: actual offline browser checks the explicitly reported extra-task
       // behavior, the exact character worry and bilateral line-50 repair.
       const responsibility=await evalPage(async function(){
