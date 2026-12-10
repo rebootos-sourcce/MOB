@@ -121,7 +121,8 @@ try{
           count:document.querySelectorAll('.channel ol li').length,
           subject:roots.length===4&&roots.every(t=>t.includes('“I expect to be dismissed”')),
           accurate:article.includes('Expected dismissal is not observed dismissal')&&article.includes('When I suggest an idea in meetings')&&
-            !!document.querySelector('#story-card h2')?.textContent.includes('dismissal is expected'),
+            !!document.querySelector('#story-card h2')?.textContent.includes('dismissal is expected')&&
+            ![...document.querySelectorAll('.channel ol li')].some(li=>/future without meaningful connection|how I participate in relationships|people who appear to be accepted|a possible dismissal of an idea, not a reported response/.test(li.textContent)),
           noPopup:document.getElementById('review').hidden,calls};
         window.fetch=original;return result;
       });
