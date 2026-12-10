@@ -38,3 +38,10 @@ Historical failing CI https://github.com/rebootos-sourcce/MOB/actions/runs/48584
 - **Direct verified Cloudflare deployment:** https://d63eb0a7.atuned-release-alpha-preview.pages.dev .
 - 15 candidate decks out of 45 non-emergency synthetic cases; 5 support-only emergency cases, 30 clarification routes, 0 independent human reviews. No provider requests. 
 - Subsequent application-uncertainty code was exercised in compatibility checks; run 48602949180 was cancelled and run 48603068159 failed due to a stale scorecard test expecting the historical R65 receipt. Do not label either as accepted. Repair the receipt validator and rerun exact-head CI.
+
+## Job-application and schedule-change release patterns — verified 2026-12-10
+- **Exact tested code commit:** `4e0d5177ce4f40519651532407db8942195daa78`.
+- **GitHub Actions run:** https://github.com/rebootos-sourcce/MOB/actions/runs/48604174060 — **SUCCESS** on retry; 24/24 native suites, 252/252 core assertions, 151/151 packaged offline Chromium and 129/129 localhost Chromium; exact head matched. First attempt failed at Chromium CDP startup, before assertions.
+- **Direct verified Cloudflare deployment:** https://0434d939.atuned-release-alpha-preview.pages.dev .
+- Actual synthetic corpus: 17/45 non-emergency candidate decks (3,400 statements), 28 clarification routes, 5/5 support-only emergencies; zero provider calls, zero independent human reviews.
+- Staged self-punishment refinement was subsequently integrated in commits cd1f49d and e56a6b9; that new head must undergo separate CI verification.
