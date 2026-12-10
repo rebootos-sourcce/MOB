@@ -407,6 +407,8 @@ if(typeof module!=='undefined'&&module.exports){
                   traceEditRemove:traceEditRemove,
   /* the loop read, engine/loop.js: the one read of the graph a screen asks */
                   loopRead:loopRead, LOOP_SHOW:LOOP_SHOW,
+  /* read-only avatar graph, no independent scores, no writes */
+                  avatarGraphProject:AVATAR_GRAPH.project, AVATAR_GRAPH_VERSION:AVATAR_GRAPH.version,
   /* a worked example's history, engine/pracex.js, for the practitioner page */
                   PRACEX_DAYS:PRACEX_DAYS, PRACEX_HIST:PRACEX_HIST, pracexRecord:pracexRecord,
                   pracexDays:pracexDays, pracexRead:pracexRead,
@@ -538,7 +540,7 @@ if(typeof module!=='undefined'&&module.exports){
      join to the graph, engine/canonrec.js, 29 November */
                   CANON_REC:CANON_REC, CANON_NOJOIN:CANON_NOJOIN, TRACE_REFERENCE:TRACE_REFERENCE,
                   canonRecHas:canonRecHas, canonRecOf:canonRecOf, canonJoins:canonJoins,
-                  canonJoinWhy:canonJoinWhy, traceCanonJoin:traceCanonJoin,
+                  canonJoinWhy:canonJoinWhy, traceCanonJoin:traceCanonJoin, traceFieldAnchorEnsure:traceFieldAnchorEnsure,
   /* the law records, engine/data/lawrec.js, and their join, engine/lawrec.js,
      6 December */
                   LAWREC:LAWREC, lawRecHas:lawRecHas, lawRecOf:lawRecOf, lawInYou:lawInYou,
