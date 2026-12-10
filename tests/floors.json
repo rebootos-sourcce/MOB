@@ -1,5 +1,7 @@
 {
   "about": [
+    "Raised 10 December: srcmodel 189 to 213 and srctalk2 89 to 199, the CQAI Phase III dialogue-planning/privacy/event-continuity merge (PR #282, gates-fast on commit 6a644aa8): 213 and 199 passed, 0 failed respectively; the Unicode NFC/NFD known-name redaction fix and the new srcRecoveryPlan/srcJournal* functions (conversational-process feedback recognition, bounded event-report witnessing, session-local dialogue planning, all re-vetted through the existing srcLineOk/Stage 5 boundary before any line is shown) brought real new coverage past the drift tolerance; upward drift gate correctly refused unregistered growth. No test reduced.",
+    "Raised 9 December: srcmodelpage 191 to 242, exact run 48355365622/job 148486960141 at 926f373303522ccff637421a3609c5478075dcae: 242 passed, 0 failed; 41 new Journal event-continuity assertions; upward drift gate correctly refused unregistered growth. R038 explicit owner authorization. No test reduced.",
     "Raised 7 December: quick-release-plan 74 to 89, the Quick Release P0 Lance reported live, in two parts. First, qrGoReady(profile,n) could not tell a genuinely empty box from real typed words that matched nothing, crisis-flagged text among them (parseStory already reads that as zero imprints, 17 October design, unchanged); both produced the identical silent, dead Go button, and the already-written qrStartSay('safety-route') line was unreachable because a disabled button is never pressed. qrGoReady now takes the draft text as a third argument and reports the real reason. Second, confirmed by reproducing it directly in Chromium against this build: qrFoundFromText and qrGoReady's own text check read a plain trim of the box, while the real Go press (qrPrepare, inside qrGo) reads the stricter qrPlain, so a stray control, format or surrogate character, the kind some dictation and autocorrect paths insert and a person never sees, could still read as a feeling word and light the button, which then failed in silence with qrStartSay('input') on the very press that looked ready; this is what he saw as 'the button activates, clicking says write what needs to be released first, even though I put something in the field.' Both qrFoundFromText and qrGoReady's text check now call qrPlain, the one function the real boundary already used, so the two can never disagree again. Read off a clean local run: 89 passed, 0 failed. Checked against known bad first, twice: a reconstruction of the pre-fix gate that cannot distinguish real unreachable words from an empty box, and the real qrPlain called directly on a string carrying a real soft hyphen, shown null where a plain trim read it as present.",
     "Raised 7 December: srcmodelpage 108 to 117, CR-06 canonical run 47885364753/job 146860916690 at fe935c72b9565c35ded502f1954db6f1bec57e6e: 117 passed, 0 failed, nine added synthetic media host streaming checks. Only registry growth failed; no test reduced.",
     "Raised 7 December: srcmodelpage 117 to 124, actual browser run 47928879589/job 147011575999 at 9e1b15de8f5d3db0046dd6c588cba876f4e40e26: 124 passed, 0 failed. Seven new peer audio cancellation assertions passed; only test-count floor failed. No test reduced.",
@@ -308,9 +310,9 @@
     "quick-release-usage": 17,
     "quick-release-browser": 103,
     "insharm": 40,
-    "srcmodel": 189,
-    "srctalk2": 89,
-    "srcmodelpage": 191,
+    "srcmodel": 213,
+    "srctalk2": 199,
+    "srcmodelpage": 242,
     "cqai009": 14,
     "haptics": 27
   },

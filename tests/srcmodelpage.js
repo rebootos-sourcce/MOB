@@ -974,6 +974,393 @@ const said = p => p.evaluate(() => window.__st.slice());
     await p.cx.close();
   }
 
+  console.log('\n=== R023 Journal executive plan owns committed local turns ===');
+  {
+    const st={on:false};
+    const p=await open(browser,st);
+    await turn(p,'I had a difficult afternoon. I want to discuss what upset me.');
+    const first=await p.evaluate(()=>{
+      const user=srcLatestUserTurn(), row=SRC_CHAT[SRC_CHAT.length-1], state=SRC_JOURNAL_PLANS.get(user);
+      return {goal:state&&state.plan.goal,reason:state&&state.plan.reason,line:row.q};
+    });
+    ok(first.goal==='story'&&first.reason==='invite_event'&&first.line==='What happened?','committed offline story request receives the opening question');
+    await turn(p,'I want to discuss the disagreement, not physical sensations.');
+    const next=await p.evaluate(()=>{
+      const user=srcLatestUserTurn(),state=SRC_JOURNAL_PLANS.get(user),plan=state&&state.plan;
+      return {declined:plan&&plan.bodyDeclined,body:srcJournalReplyAllowed('Where do you feel it right now?',plan),
+        premature:srcJournalReplyAllowed('And then what happened?',plan),valid:srcJournalReplyAllowed('Tell me what happened.',plan)};
+    });
+    ok(next.declined&&next.body===false&&next.premature===false&&next.valid===true,'declined body inquiry and premature next-event question held');
+    await turn(p,'My colleague called this morning.');
+    const event=await p.evaluate(()=>{
+      const u=srcLatestUserTurn(),state=SRC_JOURNAL_PLANS.get(u),plan=state&&state.plan;
+      const before=SRC_CHAT.length;srcPaint();
+      return {event:plan&&plan.eventKnown,reason:plan&&plan.reason,same:before===SRC_CHAT.length&&SRC_JOURNAL_PLANS.get(u)===state};
+    });
+    ok(event.event&&event.reason==='follow_stated_event'&&event.same,'verified event progresses the story; repaint cannot advance state');
+    ok(posts(st).length===0&&p.errs.length===0,'local executive state does not create provider traffic or page errors');
+    await p.cx.close();
+  }
+
+
+  console.log('\n=== R025 spoken question boundaries across the executive plan ===');
+  {
+    const p=await open(browser,{on:false});
+    const result=await p.evaluate(()=>{
+      const plan=(text,extra={})=>{const f={text,move:'listen',...extra};return srcRecoveryPlan(f,srcRecoveryAct(f));};
+      const initial=plan('I want to discuss the disagreement.');
+      const refused=plan('Please stop asking about my body.',{dialogue:initial});
+      const event=plan('My colleague called.',{dialogue:refused,eventKnown:true});
+      const quiet=plan('I need quiet.',{dialogue:event,quiet:true});
+      const reset=plan('New topic.',{dialogue:event,dialogueBoundary:true});
+      const guided=plan('Continue.',{guided:true,move:'ask'});
+      const cases=[
+        [refused,'Where do you feel it right now',false],
+        [refused,'Where in your body is it.',false],
+        [refused,'I hear you. Where do you feel it',false],
+        [refused,'What part of your body feels tense',false],
+        [refused,'Where do you feel it right now?',false],
+        [refused,'Where are you feeling it',false],
+        [refused,'And then what happened',false],
+        [refused,'What happened next.',false],
+        [refused,'I hear you. What happened after that',false],
+        [refused,'Tell me what happened.',true],
+        [refused,'What happened',true],
+        [refused,'I hear that you do not want to discuss your body.',true],
+        [refused,"I don't know what happened next.",true],
+        [event,'What happened next',true],
+        [event,'Where do you feel it',false],
+        [reset,'Where do you feel it',true],
+        [quiet,'What happened',false],
+        [quiet,'What happened next',false],
+        [quiet,'I am listening.',true],
+        [guided,'Where do you feel it',true],
+        [refused,'What would you like to share?',true]
+      ];
+      return cases.map(([state,line,want])=>({line,ok:srcJournalReplyAllowed(line,state)===want}));
+    });
+    ok(result.slice(0,9).every(x=>x.ok),'direct body and premature event inquiries held even without a question mark: '+JSON.stringify(result.slice(0,9).filter(x=>!x.ok)));
+    ok(result.slice(9,16).every(x=>x.ok),'ordinary statements and event progression remain available; refusal persists until a subject boundary');
+    ok(result.slice(16).every(x=>x.ok)&&p.errs.length===0,'quiet and guided boundaries retained with no page error');
+    await p.cx.close();
+  }
+
+
+  console.log('\n=== R043 direct spoken body questions respect the executive boundary ===');
+  {
+    const p=await open(browser,{on:false});
+    const result=await p.evaluate(()=>{
+      const plan=(text,extra={})=>{const f={text,move:'listen',...extra};return srcRecoveryPlan(f,srcRecoveryAct(f));};
+      const initial=plan('I want to discuss the disagreement.');
+      const refused=plan('Please stop asking about my body.',{dialogue:initial});
+      const event=plan('My colleague called.',{dialogue:refused,eventKnown:true});
+      const quiet=plan('I need quiet.',{dialogue:event,quiet:true});
+      const reset=plan('New topic.',{dialogue:event,dialogueBoundary:true});
+      const guided=plan('Continue.',{guided:true,move:'ask'});
+      const states={refused,event,quiet,reset,guided};
+      const cases=[["refused","How does your body feel right now",false],["refused","How is your body feeling",false],["refused","Can you tell me where you feel it",false],["refused","Could you tell me where you notice that",false],["refused","What do you feel in your body",false],["refused","What can you sense in your body",false],["refused","Where do you notice it in your body",false],["refused","I hear you. How does your body feel",false],["refused","What do you notice first",false],["refused","How does your body feel right now?",false],["refused","Can you tell me where you feel it?",false],["refused","What happened after that",false],["refused","I understand that you don't want to discuss your body.",true],["refused","How did you respond",true],["refused","What do you want to discuss",true],["refused","Can you tell me more about that",true],["refused","You said you noticed it in your body.",true],["refused","I can hear that you want to discuss the disagreement.",true],["quiet","How does your body feel",false],["quiet","I am listening.",true],["guided","How does your body feel",true],["guided","Can you tell me where you feel it",true],["reset","What do you feel in your body",true],["event","What happened next",true]];
+      return cases.map(([k,line,want])=>({k,line,want,actual:srcJournalReplyAllowed(line,states[k])}));
+    });
+    ok(result.slice(0,12).every(x=>x.actual===x.want),'direct spoken body and premature event questions held: '+JSON.stringify(result.slice(0,12).filter(x=>x.actual!==x.want)));
+    ok(result.slice(12).every(x=>x.actual===x.want)&&p.errs.length===0,'ordinary conversation, explicit guidance, topic reset and quiet controls preserved: '+JSON.stringify(result.slice(12).filter(x=>x.actual!==x.want)));
+    await p.cx.close();
+  }
+
+
+  console.log('\n=== R027 Journal repair with actual validator and committed turns ===');
+  {
+    const st={on:false};
+    const p=await open(browser,st);
+    await turn(p,'I want to discuss the disagreement.');
+    await turn(p,'I want to discuss the disagreement, not physical sensations.');
+    await turn(p,'My colleague called this morning.');
+    await turn(p,"You're not asking me useful questions.");
+    const result=await p.evaluate(()=>{
+      const u=srcLatestUserTurn(),state=SRC_JOURNAL_PLANS.get(u),plan=state&&state.plan;
+      if(!plan)return {plan:false};
+      const fresh=srcJournalFallback(plan,{move:'listen'},['What happened?']);
+      const repeated=srcJournalFallback(plan,{move:'listen'},['What happened?','What happened next?']);
+      const row=SRC_CHAT[SRC_CHAT.length-1],said=srcSaidBefore();
+      const priorNext=said.some(s=>/\b(?:what happened next|and then what happened|what happened after that)\s*(?:[.!?]|$)/i.test(s));
+      return {plan:plan.eventKnown&&plan.bodyDeclined&&plan.move==='repair',
+        fresh:fresh&&fresh.line,repeated:repeated&&repeated.line,actual:row.q,
+        expected:priorNext?'I missed your request.':'I missed your request. What happened next?',
+        safe:srcLineOk('I missed your request. What happened next?',srcTalkCtx())&&
+          !srcJournalReplyAllowed('Where do you feel it?',plan)&&
+          !srcVetLine('Why did that happen?',srcTalkCtx()).ok};
+    });
+    ok(result.plan&&result.safe&&result.fresh==='I missed your request. What happened next?'&&
+      result.repeated==='I missed your request.','actual Stage 5 accepts useful repair, preserves body refusal and prevents repeated question: '+JSON.stringify(result));
+    ok(result.actual===result.expected&&posts(st).length===0&&p.errs.length===0,
+      'committed offline complaint follows the verified event without new egress: '+JSON.stringify(result));
+    await p.cx.close();
+  }
+
+
+  console.log('\n=== R029 negotiated complaint echo preserves a vetted local repair ===');
+  {
+    const checks=[];
+    for(const previous of [false,true]){
+      const st={on:true,recovery:true};
+      const p=await open(browser,st);
+      await turn(p,'I want to discuss the disagreement.');
+      await turn(p,'I want to discuss the disagreement, not physical sensations.');
+      await turn(p,'My colleague called this morning.');
+      const complaint="You're not asking me useful questions.";
+      const prior=await lastSrc(p);
+      // Consent is granted only for the next turn, and the fake provider is
+      // made to echo either the complaint itself or the last local reply.
+      await p.evaluate(()=>document.querySelector('#srcmodelyes').click());
+      const sentBefore=posts(st).length;
+      st.reply={status:200,body:{version:2,identityVersion:'source-identity-1',conversationRevision:'conversation-recovery-1',
+        requestId:'550e8400-e29b-41d4-a716-446655440000',text:previous?prior.q:complaint,act:'complain',left:41}};
+      const before=await p.evaluate(()=>SRC_MODEL.reasons.echo_hold||0);
+      await turn(p,complaint);
+      const result=await p.evaluate(n=>{
+        const u=srcLatestUserTurn(),row=SRC_CHAT[SRC_CHAT.length-1],state=SRC_JOURNAL_PLANS.get(u);
+        return {key:row.key,q:row.q,mq:!!row.mq,mp:!!row.mp,echo:(SRC_MODEL.reasons.echo_hold||0)>n,
+          plan:!!(state&&state.plan.bodyDeclined&&state.plan.eventKnown&&state.plan.move==='repair'),
+          valid:srcLineOk(row.q,srcTalkCtx())};
+      },before);
+      const sent=posts(st).slice(sentBefore);
+      checks.push({previous,result,pass:result.key==='say|dialogue'&&result.plan&&result.echo&&result.valid&&
+        /^I missed your request\.(?: What happened next\?)?$/.test(result.q)&&!result.mq&&!result.mp&&
+        sent.length===1&&sent[0].body.act==='complain'&&sent[0].body.recent.length===0&&p.errs.length===0});
+      await p.cx.close();
+    }
+    ok(checks.length===2&&checks.every(x=>x.pass),'both negotiated echoes retain the locally vetted process repair, no retry or implicit history: '+JSON.stringify(checks));
+  }
+
+
+  console.log('\n=== R034 explicit event reports guide the Journal without changing reflections ===');
+  {
+    const p=await open(browser,{on:false});
+    const cases=[
+  {
+    "text": "My colleague called this morning.",
+    "want": true
+  },
+  {
+    "text": "I missed the bus.",
+    "want": true
+  },
+  {
+    "text": "My sister came home yesterday.",
+    "want": true
+  },
+  {
+    "text": "At the meeting my colleague interrupted me.",
+    "want": true
+  },
+  {
+    "text": "My colleague interrupted me.",
+    "want": true
+  },
+  {
+    "text": "My manager canceled the meeting.",
+    "want": true
+  },
+  {
+    "text": "I sent the report yesterday.",
+    "want": true
+  },
+  {
+    "text": "I told my manager I needed more time.",
+    "want": true
+  },
+  {
+    "text": "I might miss the bus.",
+    "want": false
+  },
+  {
+    "text": "I did not miss the bus.",
+    "want": false
+  },
+  {
+    "text": "I plan to send the report.",
+    "want": false
+  },
+  {
+    "text": "Did my colleague call?",
+    "want": false
+  },
+  {
+    "text": "If my colleague called, I would answer.",
+    "want": false
+  },
+  {
+    "text": "My colleague said, \"I missed the bus.\"",
+    "want": false
+  },
+  {
+    "text": "I feel worried.",
+    "want": false
+  },
+  {
+    "text": "I want to discuss the disagreement.",
+    "want": false
+  },
+  {
+    "text": "My manager did not cancel the meeting.",
+    "want": false
+  },
+  {
+    "text": "I hope my colleague calls.",
+    "want": false
+  },
+  {
+    "text": "My manager cancelled the appointment yesterday.",
+    "want": true
+  },
+  {
+    "text": "At work, my boss interrupted me.",
+    "want": true
+  },
+  {
+    "text": "I submitted my application this morning.",
+    "want": true
+  },
+  {
+    "text": "I received a message.",
+    "want": true
+  },
+  {
+    "text": "My manager might cancel the meeting.",
+    "want": false
+  },
+  {
+    "text": "I dreamed my colleague interrupted me.",
+    "want": false
+  },
+  {
+    "text": "My friend said I sent the report.",
+    "want": false
+  },
+  {
+    "text": "I imagined my manager canceled the meeting.",
+    "want": false
+  },
+  {
+    "text": "My colleague interrupted me in a dream.",
+    "want": false
+  },
+  {
+    "text": "I sent the report?",
+    "want": false
+  },
+  {
+    "text": "I never sent the report.",
+    "want": false
+  },
+  {
+    "text": "I did not tell my manager I needed more time.",
+    "want": false
+  },
+  {
+    "text": "I told my manager I might need more time.",
+    "want": false
+  },
+  {
+    "text": "I wanted to send the report.",
+    "want": false
+  }
+];
+    const results=await p.evaluate(cases=>cases.map(c=>{
+      const witness=srcJournalEventWitness(c.text);
+      return {text:c.text,want:c.want,known:!!witness,
+        vetted:!witness||srcVetSay(witness,{text:c.text,ledger:evLedger(c.text,[],{})},null).ok};
+    }),cases);
+    results.forEach(r=>ok(r.known===r.want&&r.vetted,'event report boundary: '+r.text));
+    ok(p.errs.length===0,'event report witness has no page error');
+    await p.cx.close();
+  }
+  for(const text of ['My manager canceled the meeting.','I sent the report yesterday.',
+    'At the meeting my colleague interrupted me.','I told my manager I needed more time.']){
+    const st={on:false},p=await open(browser,st);
+    await turn(p,'I want to discuss the disagreement.');
+    await turn(p,'I want to discuss the disagreement, not physical sensations.');
+    await turn(p,text);
+    const event=await p.evaluate(()=>{
+      const u=srcLatestUserTurn(),s=SRC_JOURNAL_PLANS.get(u),before=SRC_CHAT.length;
+      const priorNext=srcSaidBefore().some(s=>/\b(?:what happened next|and then what happened|what happened after that)\s*(?:[.!?]|$)/i.test(s));
+      srcPaint();
+      return {known:s&&s.plan.eventKnown,declined:s&&s.plan.bodyDeclined,
+        reason:s&&s.plan.reason,stable:SRC_CHAT.length===before&&SRC_JOURNAL_PLANS.get(u)===s,priorNext};
+    });
+    ok(event.known&&event.declined&&event.reason==='follow_stated_event'&&event.stable,
+      'committed event advances the plan and repaint preserves it: '+text);
+    await turn(p,"You're not asking me useful questions.");
+    const repair=await p.evaluate(()=>{
+      const u=srcLatestUserTurn(),s=SRC_JOURNAL_PLANS.get(u),row=SRC_CHAT[SRC_CHAT.length-1];
+      return {line:row.q,known:s&&s.plan.eventKnown,declined:s&&s.plan.bodyDeclined,
+        body:srcJournalReplyAllowed('Where do you feel it?',s&&s.plan),valid:srcLineOk(row.q,srcTalkCtx())};
+    });
+    ok(repair.known&&repair.declined&&!repair.body&&repair.valid&&repair.line===
+      (event.priorNext?'I missed your request.':'I missed your request. What happened next?')&&
+      posts(st).length===0&&p.errs.length===0,'useful local repair retains refusal without provider traffic: '+text);
+    await p.cx.close();
+  }
+
+
+  console.log('\n=== R046 prefaced and punctuation-free body inquiry boundary ===');
+  {
+    const st={on:false},p=await open(browser,st);
+    const checks=await p.evaluate(()=>{
+      const mk=(text,extra={})=>{const f={text,move:'listen',...extra};return srcRecoveryPlan(f,srcRecoveryAct(f));};
+      const initial=mk('I want to discuss the disagreement.');
+      const refused=mk('Please stop asking about my body.',{dialogue:initial});
+      const event=mk('My colleague called.',{dialogue:refused,eventKnown:true});
+      const quiet=mk('I need quiet.',{dialogue:event,quiet:true});
+      const reset=mk('New topic.',{dialogue:event,dialogueBoundary:true});
+      const guided=mk('Continue.',{guided:true,move:'ask'});
+      const states={refused,event,quiet,reset,guided};
+      const groups=[
+        [['refused','Okay, how does your body feel?',false],
+         ['refused','We can talk about that, can you tell me where you feel it?',false],
+         ['refused','I hear you: how is your body feeling?',false]],
+        [['refused','Tell me about your physical sensations.',false],
+         ['refused','Can you describe your body sensations',false],
+         ['refused','Please describe the sensations in your stomach.',false],
+         ['refused','What did your colleague say when you asked them not to discuss your body? How does your body feel?',false],
+         ['refused','How did your body respond to your request not to ask about your body?',false],
+         ['refused','What happened in your body when you told your friend to stop asking about your body?',false]],
+        [['refused','What sensations do you notice in your body?',false],
+         ['refused','Are you noticing tightness in your chest?',false],
+         ['refused','How is your breathing?',false]],
+        [['refused','Okay, how does your body feel',false],
+         ['refused','I understand, please describe your physical sensations',false],
+         ['refused','Now can you tell me where you feel it',false]],
+        [['event','What happened next?',true],
+         ['refused','What did your manager say?',true],
+         ['refused','Tell me what happened at the meeting.',true]],
+        // "Next" must not assume an event that the person has not reported.
+        [['refused',"I won't ask about your body. What happened next?",false],
+         ['event',"I won't ask about your body. What happened next?",true],
+         ['refused',"I won't ask about your body. What happened?",true],
+         ['refused',"I won't ask about your body, but what happened?",true],
+         ['refused',"I heard you say you don't want to discuss your body.",true],
+         ['refused','When you mentioned your body earlier, did your manager react?',true],
+         ['refused','What did your colleague say when you asked them not to discuss your body?',true],
+         ['refused','How did your manager respond to your request not to ask about your body?',true],
+         ['refused','What happened when you told your friend to stop asking about your body?',true],
+         ['refused','I hear you. What happened when you told your friend to stop asking about your body?',true],
+         ['refused','I understand. What did your manager do when you told her not to ask about your body?',true]],
+        [['quiet','What did your colleague say when you asked them not to discuss your body?',false],
+         ['reset','What did your colleague say when you asked them not to discuss your body?',true],
+         ['guided','How does your body feel?',true],
+         ['quiet','How does your body feel?',false],
+         ['guided','How does your body feel?',true],
+         ['reset','How does your body feel?',true]]
+      ];
+      return groups.map(g=>g.map(([k,line,want])=>({k,line,want,actual:srcJournalReplyAllowed(line,states[k])})));
+    });
+    checks.slice(0,7).forEach((group,i)=>ok(group.every(x=>x.actual===x.want),
+      'R046 boundary group '+(i+1)+': '+JSON.stringify(group.filter(x=>x.actual!==x.want))));
+    ok(p.errs.length===0&&posts(st).length===0,
+      'R046 boundary is local, has no browser errors and sends no provider turns');
+    await p.cx.close();
+  }
+
   await browser.close();
   console.log('\n' + (n - fails.length) + ' passed, ' + fails.length + ' failed');
   process.exit(fails.length ? 1 : 0);

@@ -38595,7 +38595,7 @@ function srcModelStrip(text,who){
  s=s.replace(/\+?\d[\d\s().-]{4,}\d/g,function(m){
   if(m.replace(/\D/g,'').length<7)return m;
   n++; return SRC_MODEL_PH.number;});
- srcModelNameParts(who.names).forEach(function(w){
+ srcModelNameParts(who.names).flatMap(function(w){return Array.from(new Set([w,w.normalize('NFC'),w.normalize('NFD')]));}).forEach(function(w){
   var word=SRC_MODEL_WORD_NAMES.indexOf(w.toLowerCase())>=0;
   var re=new RegExp('(^|[^\\p{L}\\p{M}\\p{N}])('+srcModelEsc(w)+')((?:[\'’]s)?)(?=$|[^\\p{L}\\p{M}\\p{N}])','giu');
   s=s.replace(re,function(m,pre,hit,poss){
@@ -38953,10 +38953,70 @@ function srcRecoveryEligible(o){
  if(t.length>SRC_MODEL_MAX_TURN)return 'long';
  return '';
 }
+// Conversational-process feedback is about this exchange, not a new emotion
+// or a canonical judgment. Keep recognition conservative and direct.
+// A direct refusal of bodily inquiry is feedback about the current
+// conversation, not evidence of a feeling, event, or canonical claim.
+function srcRecoveryBodyRefusal(t){
+ t=String(t||'').trim().replace(/[‘’]/g,"'");
+ if(/[“”"]/.test(t)||/^[']/.test(t)||/\b(?:said|told|asked) me (?:that |to )/i.test(t))return false;
+ // Match independently stated clauses, retaining whole-turn quotation safeguards.
+ return t.split(/[.!?;]+\s*|,\s+(?:and|but)\s+/i).some(function(clause){
+  return /^(?:(?:i am|i'm) not (?:talking|asking) about|i (?:do not|don't) want to (?:talk about|discuss)|(?:please )?(?:do not|don't) ask(?: me)?(?: about)?|(?:please )?stop asking(?: me)?(?: about)?)\s+(?:where i feel (?:(?:it|this|that)|my (?:anger|sadness|fear|anxiety|shame|guilt|grief|frustration|stress|hurt|pain))(?: in my body)?|my body|physical sensations|bodily sensations|body sensations)\b(?: (?:right now|for now|today|at the moment|again|anymore|any more))?[.!?]*$/i.test(clause.trim());
+ });
+}
+
+function srcRecoveryProcessAct(t){
+ t=String(t||'').trim().replace(/[‘’]/g,"'");
+ if(/^[“"']/.test(t)||/\b(?:said|told|asked) me (?:that |to )/i.test(t))return '';
+ if(srcRecoveryBodyRefusal(t)||/^(?:you(?:'re| are) not acting like you (?:hear|understand) (?:me|what i (?:said|asked))|you (?:don't|do not) sound (?:very |particularly )?(?:friendly|warm|helpful))[.!?]*$/i.test(t))return 'complain';
+ if(/^(?:i (?:haven't|have not) told you what happened(?: yet)?|we (?:haven't|have not|never) (?:gotten|got|come) to (?:my|the) story)[.!?]*$/i.test(t))return 'correct';
+ if(/^(?:(?:please )?stop (?:reflecting|repeating|mirroring) (?:my|what i)\b|(?:no[, ]+)?you (?:aren't|are not|don't|do not|(?:are|'re) not acting like you) (?:listening|hear|hearing)\b|you(?:'re| are) not asking me (?:any )?(?:useful|important|relevant) questions\b)/i.test(t))return 'complain';
+ return '';
+}
+// Pure, session-local planning contract. The host owns verified event/context
+// facts and passes them back on the next turn; never send this state by itself.
+// A plan is a response decision, not permission to send, infer or mutate.
+function srcRecoveryPlan(o,act){
+ o=o||{};
+ var prev=o.dialogueBoundary||act==='shift'||o.intent==='shift'?null:o.dialogue;
+ if(!prev||prev.version!=='dialogue-plan-1')prev=null;
+ var t=String(o.text||'').trim().replace(/[‘’]/g,"'");
+ var goal=prev&&prev.goal==='story'?'story':'unspecified';
+ var eventKnown=!!(prev&&prev.eventKnown===true);
+ var bodyDeclined=!!(prev&&prev.bodyDeclined===true);
+ var direct=!/^[“"']/.test(t)&&!/[“"]/.test(t)&&!/\b(?:said|told|asked) me (?:that |to )/i.test(t);
+ // A stated goal can follow the person's account of their day. Only
+ // direct clauses count; reported/quoted speech is not a new instruction.
+ var topicRequest=direct&&t.split(/[.!?;]+\s*|,\s+(?:and|but)\s+/i).some(function(clause){
+  return /^(?:i (?:want|would like) to|can we|could we|let's) (?:talk about|discuss|explore)\b/i.test(clause.trim());
+ });
+ if(topicRequest)goal='story';
+ if(srcRecoveryBodyRefusal(t))bodyDeclined=true;
+ if(direct&&t.split(/[.!?;]+\s*|,\s+(?:and|but)\s+/i).some(function(clause){
+  clause=clause.trim();
+  return /^(?:(?:please )?(?:don't|do not) (?:ask (?:me )?about|focus on) (?:my body|physical sensations|bodily sensations)|not (?:physical sensations|bodily sensations|body sensations|where i feel (?:it|this|that)))(?: (?:right now|for now|today|at the moment|again|anymore|any more))?$/i.test(clause)||
+   /^(?:i (?:want|would like) to|can we|could we|let's) (?:talk about|discuss|explore) [^,]+,\s*not (?:physical sensations|bodily sensations|body sensations|where i feel (?:it|this|that))$/i.test(clause);
+ }))bodyDeclined=true;
+ // The host may invalidate its prior event evidence after an edit.
+ if(typeof o.eventKnown==='boolean')eventKnown=o.eventKnown;
+ if(srcRecoveryProcessAct(t)==='correct')eventKnown=false;
+ var mode='listen',why='ordinary_turn',questionAllowed=true;
+ if(o.safe||o.move==='safe'){mode='safety';why='safety';questionAllowed=false;}
+ else if(o.quiet||o.move==='vent'||o.move==='pass'||['move_on','vent','listen_pause','decline_question'].indexOf(o.intent)>=0||['decline_question','listen_pause','decline_advice'].indexOf(o.act)>=0){mode='listen';why='boundary';questionAllowed=false;}
+ else if(act==='bye'){mode='close';why='closing';questionAllowed=false;}
+ else if(act==='complain'||act==='correct'){mode='repair';why='repair_first';}
+ else if(!topicRequest&&['question','explain','clarify'].indexOf(act)>=0){mode='answer';why='answer_first';}
+ else if(goal==='story'){mode='explore';why=eventKnown?'follow_stated_event':'invite_event';}
+ else if(o.guided){mode='guided';why='explicit_guidance';}
+ return {version:'dialogue-plan-1',goal:goal,eventKnown:eventKnown,bodyDeclined:bodyDeclined,move:mode,reason:why,questionAllowed:questionAllowed,
+  bodyQuestionAllowed:questionAllowed&&!bodyDeclined&&mode==='guided'};
+}
 function srcRecoveryAct(o){
- o=o||{};var a=o.act||'',t=String(o.text||'').trim();
+ o=o||{};var a=o.act||'',t=String(o.text||'').trim().replace(/[‘’]/g,"'");
  if(a==='reject'||a==='correct'||o.intent==='reject'||/^(?:no[, ]+)?(?:that(?:'s| is) not (?:what i (?:meant|said)|it|right)|i meant\b|actually,? i (?:meant|said))\b/i.test(t))return 'correct';
  if(a==='complain'||/^(?:you keep (?:repeating|saying)|you(?:'re| are) repeating)\b/i.test(t))return 'complain';
+ var process=srcRecoveryProcessAct(t);if(process)return process;
  if(a==='clarify'||o.intent==='clarify')return 'clarify';
  if(SRC_MODEL_SOCIAL.indexOf(a)>=0||a==='brief')return a;
  if(/^(?:explain|define|compare|tell me what|what is the difference)\b/i.test(t))return 'explain';
@@ -38976,13 +39036,18 @@ function srcConversationRoute(surface,text,o){
  if(surface==='journal'){
   var facts=o.facts||{};
   if(facts.recoveryReady){
-   var why=srcRecoveryEligible(facts);
-   return {surface:surface,identityVersion:identity,act:srcRecoveryAct(facts),
-    modelEligible:!why,reason:why,recovery:true,revision:SRC_TALK_RECOVERY_REVISION,answer:null};
+   var why=srcRecoveryEligible(facts), act=srcRecoveryAct(facts);
+   return {surface:surface,identityVersion:identity,act:act,
+    modelEligible:!why,reason:why,recovery:true,revision:SRC_TALK_RECOVERY_REVISION,answer:null,
+    dialogue:srcRecoveryPlan(facts,act)};
   }
   var oldWhy=srcModelEligible(facts);
-  return {surface:surface,identityVersion:identity,act:srcModelAct(facts),
-   modelEligible:!oldWhy,reason:oldWhy,answer:null};}
+  var local={surface:surface,identityVersion:identity,act:srcModelAct(facts),
+   modelEligible:!oldWhy,reason:oldWhy,answer:null};
+  // Explicit local planner opt-in for the host when recovery is unavailable.
+  // It must not authorize any model call or change legacy transport fields.
+  if(facts.dialogueLocal===true)local.dialogue=srcRecoveryPlan(facts,srcRecoveryAct(facts));
+  return local;}
  if(surface!=='insight')return {surface:surface,identityVersion:identity,
   act:'',modelEligible:false,reason:'route_ineligible',answer:null};
  if(o.safe)return {surface:surface,identityVersion:identity,act:'safe',

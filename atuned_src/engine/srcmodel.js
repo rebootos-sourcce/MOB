@@ -119,7 +119,7 @@ function srcModelStrip(text,who){
  s=s.replace(/\+?\d[\d\s().-]{4,}\d/g,function(m){
   if(m.replace(/\D/g,'').length<7)return m;
   n++; return SRC_MODEL_PH.number;});
- srcModelNameParts(who.names).forEach(function(w){
+ srcModelNameParts(who.names).flatMap(function(w){return Array.from(new Set([w,w.normalize('NFC'),w.normalize('NFD')]));}).forEach(function(w){
   var word=SRC_MODEL_WORD_NAMES.indexOf(w.toLowerCase())>=0;
   var re=new RegExp('(^|[^\\p{L}\\p{M}\\p{N}])('+srcModelEsc(w)+')((?:[\'’]s)?)(?=$|[^\\p{L}\\p{M}\\p{N}])','giu');
   s=s.replace(re,function(m,pre,hit,poss){

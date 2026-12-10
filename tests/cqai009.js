@@ -226,9 +226,39 @@ function knownBadSummary(samples) {
   assert.ok(recognition.shape);
   assert.equal(recognition.summary.recognitionEvents.startRequestToStart.samples,80);
 
+
+  console.log('\n=== interruption evidence separates observed playback from unobserved or inconsistent playback ===');
+  const cuts = await page.evaluate(() => {
+    SRC_TIMING.samples=[
+      {finalEvent:0,firstAudio:10,interrupted:20,interruptStop:30},
+      {finalEvent:0,interrupted:20},
+      {finalEvent:0,interrupted:20,interruptStop:21},
+      {finalEvent:0,firstAudio:10,interrupted:20},
+      {finalEvent:0,firstAudio:10,interrupted:20,interruptStop:19},
+      {finalEvent:0,firstAudio:40,interrupted:20,interruptStop:25},
+      {finalEvent:0,firstAudio:10,audioEnd:18,interrupted:20,interruptStop:25},
+      {finalEvent:0,firstAudio:10,interrupted:20,interruptStop:20},
+      {finalEvent:0,firstAudio:10,audioEnd:20},
+      {finalEvent:0,interrupted:NaN}
+    ];
+    return srcTimingSummary();
+  });
+  assert.equal(cuts.interrupted,8);
+  assert.deepEqual(cuts.interruptionEvidence,{
+    observedPlayback:4,noPlaybackMark:2,inconsistentPlayback:2,
+    validStopMarks:2,missingOrInvalidStop:2,
+    stopLatency:{samples:2,p50:0,p95:10},
+    proxy:'browser playback event to recorded stop action; not physical acoustic silence'
+  });
+  assert.equal(cuts.stages.interruptionToStop.samples,5,'legacy all-stop proxy remains intact');
+  const emptyCuts=await page.evaluate(()=>{SRC_TIMING.samples=[];return srcTimingSummary().interruptionEvidence;});
+  assert.equal(emptyCuts.observedPlayback,0);
+  assert.equal(emptyCuts.missingOrInvalidStop,0);
+  assert.deepEqual(emptyCuts.stopLatency,{samples:0,p50:null,p95:null});
+
   assert.equal(errs.length, 0, 'no page error: ' + errs.join(' | '));
   console.log('\n  ok    no page error,', errs.length);
 
   await browser.close();
-  console.log('\n===== 15 passed, 0 failed =====');
+  console.log('\n===== 16 passed, 0 failed =====');
 })();

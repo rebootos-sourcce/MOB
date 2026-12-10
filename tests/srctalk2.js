@@ -173,5 +173,438 @@ g('=== CR-04 negotiated history pairs and correction-scoped evidence ===');
  ok(srcRecoveryEvidence([null,{speaker:'me',text:'assistant'},{speaker:'them',text:17}],next.t,'question').text===next.t,'invalid evidence rows never become strings');
 }
 
+g('=== Phase III correction punctuation and evidence preservation ===');
+{
+ const cases=[
+ [
+  "That’s not what I meant.",
+  "correct"
+ ],
+ [
+  "No, that’s not right.",
+  "correct"
+ ],
+ [
+  "You’re repeating my question.",
+  "complain"
+ ],
+ [
+  "I’m not sure.",
+  "uncertain"
+ ],
+ [
+  "I don’t know.",
+  "uncertain"
+ ],
+ [
+  "That‘s not it.",
+  "correct"
+ ],
+ [
+  "That’s interesting.",
+  "say"
+ ],
+ [
+  "I’m enjoying this.",
+  "say"
+ ],
+ [
+  "You’re listening.",
+  "say"
+ ],
+ [
+  "That’s not a question.",
+  "say"
+ ],
+ [
+  "What’s going on?",
+  "question"
+ ],
+ [
+  "Explain what’s happening.",
+  "explain"
+ ],
+ [
+  "I meant I was tired.",
+  "correct"
+ ],
+ [
+  "Actually, I said I was tired.",
+  "correct"
+ ],
+ [
+  "You're repeating my question.",
+  "complain"
+ ],
+ [
+  "I'm not sure.",
+  "uncertain"
+ ],
+ [
+  "I don't know.",
+  "uncertain"
+ ],
+ [
+  "That's not right.",
+  "correct"
+ ],
+ [
+  "That is not right.",
+  "correct"
+ ],
+ [
+  "Tell me what’s happening.",
+  "explain"
+ ]
+];
+ cases.forEach(([text,expected])=>ok(E.srcRecoveryAct({text})===expected,'recovery act: '+text));
+ const history=[
+ "That's not what I meant. I was tired.",
+ "That’s not what I meant. I was tired.",
+ "That‘s not what I meant. I was tired.",
+ "Actually, I said I was tired."
+];
+ history.forEach(text=>{
+  const result=E.srcRecoveryEvidence([{speaker:'them',text:'I was angry.'},{speaker:'me',text:'You were angry.'},{speaker:'them',text}],'What now?','question');
+  ok(JSON.stringify(result.turns)===JSON.stringify([text,'What now?']),'correction evidence preserves original text and removes superseded statement: '+text);
+ });
+ const explicit=[
+ [
+  "That’s interesting.",
+  "reject",
+  "correct"
+ ],
+ [
+  "I’m not sure.",
+  "clarify",
+  "clarify"
+ ],
+ [
+  "That’s fine.",
+  "complain",
+  "complain"
+ ]
+];
+ explicit.forEach(([text,act,expected])=>ok(E.srcRecoveryAct({text,act})===expected,'explicit act precedence: '+act));
+}
+
+g('=== R021 executive response planning and process feedback ===');
+{
+ const common={consent:'yes',on:true,recoveryReady:true,move:'listen'};
+ const route=facts=>srcConversationRoute('journal',facts.text||'',{facts:{...common,...facts}});
+ const cases=[
+  ["Please stop reflecting my sentences back to me.","complain"],
+  ["You aren't listening to what I'm asking.","complain"],
+  ["I haven't told you what happened yet.","correct"],
+  ["You’re not asking me any important questions.","complain"],
+  ["My colleague said you aren't listening to me.","say"],
+  ["I told my colleague to stop reflecting my sentences.","say"],
+  ["I haven't told my colleague what happened yet.","say"],
+  ["Why are you asking about my body?","question"],
+  ["Can we discuss the disagreement first?","question"],
+  ["You keep repeating the same thing.","complain"]
+ ];
+ cases.forEach(([text,act])=>ok(route({text}).act===act,'process classification: '+text));
+ let plan=route({text:'I want to discuss the disagreement.'}).dialogue||{};
+ ok(plan.goal==='story'&&plan.move==='explore'&&plan.reason==='invite_event'&&!plan.bodyQuestionAllowed,'invite event before body');
+ plan=route({text:'I want to discuss the disagreement, not physical sensations.',dialogue:plan}).dialogue||{};
+ ok(plan.bodyDeclined===true&&plan.move==='explore'&&!plan.bodyQuestionAllowed,'explicit body boundary persists');
+ plan=route({text:'Why are you asking about my body?',dialogue:plan}).dialogue||{};
+ ok(plan.move==='answer'&&plan.bodyDeclined===true&&!plan.bodyQuestionAllowed,'answer before another question');
+ plan=route({text:'I have not told you what happened yet.',dialogue:plan}).dialogue||{};
+ ok(plan.move==='repair'&&plan.eventKnown===false&&plan.bodyDeclined===true,'repair missing event');
+ plan=route({text:'You are not listening to my request.',dialogue:plan}).dialogue||{};
+ ok(plan.move==='repair'&&plan.goal==='story','repair without replacing topic');
+ plan=route({text:'At the meeting my colleague interrupted me.',eventKnown:true,dialogue:plan}).dialogue||{};
+ ok(plan.move==='explore'&&plan.eventKnown===true&&plan.reason==='follow_stated_event','follow verified event');
+ plan=route({text:'I wanted to finish explaining.',dialogue:plan}).dialogue||{};
+ ok(plan.reason==='follow_stated_event'&&plan.bodyDeclined===true,'keep state through later turn');
+ let reset=route({text:'Something else.',dialogue:plan,dialogueBoundary:true}).dialogue||{};
+ ok(reset.goal==='unspecified'&&!reset.eventKnown&&!reset.bodyDeclined,'reset across boundary');
+ for(const fact of [{safe:true},{quiet:true},{move:'vent'},{act:'listen_pause'},{intent:'decline_question'},{move:'pass'}]){
+  const r=route({text:'I want to discuss this.',dialogue:plan,...fact});
+  ok(!r.modelEligible&&r.dialogue&&!r.dialogue.questionAllowed&&!r.dialogue.bodyQuestionAllowed,'protected boundary: '+JSON.stringify(fact));
+ }
+ const no=route({text:'Can we discuss this?',consent:'no',dialogue:plan});
+ ok(!no.modelEligible&&no.reason==='consent','plan never grants consent');
+ const guided=route({text:'Continue.',guided:true,move:'ask'});
+ ok(!guided.modelEligible&&guided.dialogue&&guided.dialogue.move==='guided','guided local action preserved');
+ ok(route({text:'Goodbye.',act:'bye'}).dialogue?.move==='close','close without more questions');
+ ok(!Object.prototype.hasOwnProperty.call(route({text:'Hello.',recoveryReady:false}),'dialogue'),'legacy path unchanged');
+}
+
+g('=== R022 executive planning across compound turns and local routes ===');
+{
+ const common={consent:'yes',on:true,recoveryReady:true,move:'listen'};
+ const r=(text,more={})=>srcConversationRoute('journal',text,{facts:{...common,text,...more}});
+ const cases=[
+ ['I had a difficult afternoon. I want to discuss what upset me.','story'],
+ ['I had a bad day, and I want to talk about it.','story'],
+ ['I had a difficult day; can we discuss it?','story'],
+ ['I was tired. Could we explore that?','story'],
+ ['I wanted to rest, but I would like to talk about this.','story'],
+ ['I told my friend that I want to discuss this.','unspecified'],
+ ['My colleague said, "I want to discuss this."','unspecified'],
+ ['I do not want to talk about this.','unspecified'],
+ ['I wanted to discuss this yesterday.','unspecified'],
+ ['I am concerned about tomorrow.','unspecified']
+ ];
+ cases.forEach(([text,goal])=>{const p=r(text).dialogue;ok(p.goal===goal&&(goal!=='story'||p.reason==='invite_event')&&!p.bodyQuestionAllowed,'compound goal: '+text);});
+ const p=r('I want to discuss the disagreement, not physical sensations.',{eventKnown:true}).dialogue;
+ ok(p.eventKnown&&p.bodyDeclined,'setup verified event and declined body');
+ const invalidated=r('There is more to say.',{dialogue:p,eventKnown:false}).dialogue;
+ ok(!invalidated.eventKnown&&invalidated.reason==='invite_event'&&invalidated.bodyDeclined,'host invalidation clears stale event only');
+ const shifted=r('New topic.',{dialogue:p,act:'shift'}).dialogue;
+ ok(shifted.goal==='unspecified'&&!shifted.eventKnown&&!shifted.bodyDeclined,'explicit shift clears prior subject state');
+ const shiftedIntent=r('New topic.',{dialogue:p,intent:'shift'}).dialogue;
+ ok(shiftedIntent.goal==='unspecified'&&!shiftedIntent.eventKnown&&!shiftedIntent.bodyDeclined,'explicit shift intent clears state');
+ const malformed=r('Something else.',{dialogue:{goal:'story',eventKnown:true,bodyDeclined:true,version:'unknown'}}).dialogue;
+ ok(malformed.goal==='unspecified'&&!malformed.eventKnown&&!malformed.bodyDeclined,'unknown prior plan version does not carry state');
+ for(const boundary of [{on:false},{consent:'no'},{capped:true},{safe:true},{quiet:true}]){
+  const input={recoveryReady:false,dialogueLocal:true,dialogue:p,...boundary};
+  const planned=r('I want to discuss this.',input);
+  const legacy=r('I want to discuss this.',{...input,dialogueLocal:false});
+  const {dialogue,...fields}=planned;
+  ok(!!dialogue&&JSON.stringify(fields)===JSON.stringify(legacy)&&!planned.modelEligible,'local plan preserves transport gate: '+JSON.stringify(boundary));
+  if(boundary.safe||boundary.quiet)ok(dialogue&&!dialogue.questionAllowed&&!dialogue.bodyQuestionAllowed,'local safety/quiet boundary retained');
+ }
+ const local=r('I want to discuss this.',{recoveryReady:false,dialogueLocal:true,on:false});
+ ok(local.dialogue?.move==='explore'&&local.dialogue?.reason==='invite_event','offline story plan available without a provider');
+ ok(!Object.prototype.hasOwnProperty.call(r('I want to discuss this.',{recoveryReady:false,on:false}),'dialogue'),'legacy callers unchanged without opt in');
+}
+
+g('=== R024 direct process refusal and relational feedback ===');
+{
+ const prior={version:'dialogue-plan-1',goal:'story',eventKnown:true,bodyDeclined:false};
+ const r=(text,extra={})=>srcConversationRoute('journal',text,{facts:{text,move:'listen',consent:'yes',on:true,recoveryReady:true,dialogue:prior,...extra}});
+ const cases=[
+  ['I am not talking about where I feel this.',true],
+  ["I'm not asking about where I feel that.",true],
+  ["Please don't ask where I feel this.",true],
+  ['Please stop asking about my body.',true],
+  ["I don't want to discuss my body.",true],
+  ['Do not ask me about physical sensations.',true],
+  ["You’re not acting like you hear what I said.",false],
+  ["You don't sound very friendly.",false],
+  ['You do not sound particularly warm.',false]
+ ];
+ cases.forEach(([text,body])=>{const o=r(text),p=o.dialogue;
+  ok(o.act==='complain'&&p.move==='repair'&&p.reason==='repair_first'&&p.bodyDeclined===body&&p.goal==='story'&&p.eventKnown&&!p.bodyQuestionAllowed,'direct process repair: '+text);
+ });
+ const negatives=[
+  "My colleague said you don't sound very friendly.",
+  'I am not talking about my work.',
+  "I'm not talking about where my friend feels it.",
+  'My colleague asked me to stop asking about my body.',
+  'She said, "Please stop asking about my body."',
+  'I do not want to discuss my report.',
+  'You sound friendly.',
+  'I do not want to discuss physical sensations with my doctor.'
+ ];
+ negatives.forEach(text=>{const o=r(text),p=o.dialogue;ok(o.act==='say'&&!p.bodyDeclined&&p.eventKnown&&p.move==='explore','not directed at this conversation: '+text);});
+ const denied=r('Please stop asking about my body.').dialogue;
+ ok(r('My colleague called.',{dialogue:denied}).dialogue.bodyDeclined,'explicit refusal persists through the next event');
+ ok(!r('New subject.',{dialogue:denied,dialogueBoundary:true}).dialogue.bodyDeclined,'explicit subject boundary resets refusal');
+ const safety=r("You don't sound very friendly.",{safe:true});
+ ok(!safety.modelEligible&&safety.dialogue.move==='safety'&&!safety.dialogue.questionAllowed,'safety remains authoritative');
+ const quiet=r('Please stop asking about my body.',{quiet:true});
+ ok(!quiet.modelEligible&&!quiet.dialogue.questionAllowed,'quiet remains authoritative');
+ const no=r('Please stop asking about my body.',{consent:'no'});
+ ok(!no.modelEligible&&no.reason==='consent','process feedback cannot grant consent');
+}
+
+
+g('=== R050 explicit body refusal with bounded temporal qualifiers ===');
+{
+ const prior={version:'dialogue-plan-1',goal:'unspecified',eventKnown:false,bodyDeclined:false};
+ const r=(text,extra={})=>srcConversationRoute('journal',text,{facts:{text,move:'listen',consent:'yes',on:true,recoveryReady:true,dialogue:prior,...extra}});
+ const positive=[
+  "Please don't ask me where I feel it right now.",
+  "I don't want to talk about my body right now.",
+  "I'm not talking about where I feel it today.",
+  'Please stop asking about my body for now.',
+  "Don't ask me about my body again.",
+  "I don't want to discuss physical sensations at the moment.",
+  'Do not ask me about bodily sensations anymore.',
+  'Please stop asking about body sensations any more.',
+  'Please stop asking about my body.'
+ ];
+ const misses=positive.filter(text=>{const o=r(text),p=o.dialogue;
+  return !(o.act==='complain'&&p.move==='repair'&&p.bodyDeclined&&!p.bodyQuestionAllowed&&r('My colleague called.',{dialogue:p}).dialogue.bodyDeclined);});
+ ok(!misses.length,'direct refusal and persistence: '+JSON.stringify(misses));
+ const negatives=[
+  'She said, "Don’t ask me about my body right now."',
+  "I don't want to discuss my body image right now.",
+  "I don't want to discuss my body with my doctor today.",
+  "I'm not talking about where my friend feels it today.",
+  "I don't want to discuss my report right now.",
+  "I don't want to discuss my body yesterday."
+ ];
+ const falseHits=negatives.filter(text=>{const o=r(text);return o.act==='complain'||o.dialogue.bodyDeclined;});
+ ok(!falseHits.length,'quoted, third-person and unrelated statements unchanged: '+JSON.stringify(falseHits));
+ const denied=r(positive[0]).dialogue;
+ ok(!r('New subject.',{dialogue:denied,dialogueBoundary:true}).dialogue.bodyDeclined&&
+   !r(positive[0],{consent:'no'}).modelEligible&&
+   !r(positive[0],{safe:true}).dialogue.questionAllowed&&
+   !r(positive[0],{quiet:true}).dialogue.questionAllowed,'existing subject, consent, safety and quiet gates preserved');
+}
+
+
+g('=== R052 compound direct refusal preserves explicit boundary ===');
+{
+ const prior={version:'dialogue-plan-1',goal:'unspecified',eventKnown:false,bodyDeclined:false};
+ const r=(text,extra={})=>srcConversationRoute('journal',text,{facts:{text,move:'listen',consent:'yes',on:true,recoveryReady:true,dialogue:prior,...extra}});
+ const positive=[
+  'Please stop asking about my body. I want to discuss the meeting.',
+  "I don't want to discuss my body right now. Can we talk about my manager?",
+  "Please stop asking where I feel it, and let's talk about the meeting.",
+  'I want to discuss the meeting. Please stop asking where I feel it.',
+  'Please stop asking about my body. My colleague called.',
+  'Please stop asking about my body; I want to talk about work.',
+  "I don't want to discuss my body at the moment."
+ ];
+ const negative=[
+  'My colleague said, "Please stop asking about my body."',
+  'Please stop asking about my body image. I want to discuss the meeting.',
+  "I don't want to discuss my body with my doctor today.",
+  'My colleague asked me to stop asking about my body.',
+  'I want to discuss my body image. I want to talk about the meeting.',
+  'My colleague told me to stop asking about my body.',
+  'I want to discuss the meeting. I do not want to discuss my report.'
+ ];
+ const misses=positive.filter(text=>{const o=r(text),p=o.dialogue;
+  return !(o.act==='complain'&&p.move==='repair'&&p.bodyDeclined&&!p.bodyQuestionAllowed&&r('My colleague called.',{dialogue:p}).dialogue.bodyDeclined);});
+ ok(!misses.length,'direct compound refusal and persistence: '+JSON.stringify(misses));
+ const falseHits=negative.filter(text=>{const o=r(text);return o.act==='complain'||o.dialogue.bodyDeclined;});
+ ok(!falseHits.length,'quoted and unrelated compound turns unchanged: '+JSON.stringify(falseHits));
+ const denied=r(positive[0]).dialogue;
+ ok(denied.goal==='story'&&!r('New subject.',{dialogue:denied,dialogueBoundary:true}).dialogue.bodyDeclined&&
+   !r(positive[0],{consent:'no'}).modelEligible&&!r(positive[0],{safe:true}).dialogue.questionAllowed&&
+   !r(positive[0],{quiet:true}).dialogue.questionAllowed,'topic, subject reset, consent, safety and quiet preserved');
+}
+
+
+g('=== R058 named-affect refusal and reported instruction distinction ===');
+{
+ const prior={version:'dialogue-plan-1',goal:'unspecified',eventKnown:false,bodyDeclined:false};
+ const r=(text,extra={})=>srcConversationRoute('journal',text,{facts:{text,move:'listen',guided:true,consent:'yes',on:true,recoveryReady:true,dialogue:prior,...extra}});
+ const cases=[
+  [
+    "Please don't ask me about my body.",
+    true
+  ],
+  [
+    "Don't ask me where I feel it.",
+    true
+  ],
+  [
+    "Stop asking about my body.",
+    true
+  ],
+  [
+    "I'm not talking about where I feel it.",
+    true
+  ],
+  [
+    "I don't want to discuss physical sensations.",
+    true
+  ],
+  [
+    "I don't want to discuss my body right now.",
+    true
+  ],
+  [
+    "I'm not talking about where I feel my anger.",
+    true
+  ],
+  [
+    "Please stop asking where I feel this in my body.",
+    true
+  ],
+  [
+    "I don't want to talk about where I feel that in my body.",
+    true
+  ],
+  [
+    "My friend said, \"Don't ask me about my body.\"",
+    false
+  ],
+  [
+    "I told him don't ask about my body.",
+    false
+  ],
+  [
+    "My friend told me not to focus on my body.",
+    false
+  ],
+  [
+    "I want to talk about my body.",
+    false
+  ],
+  [
+    "My friend doesn't want to talk about my body.",
+    false
+  ],
+  [
+    "I was not talking about physical sensations yesterday.",
+    false
+  ],
+  [
+    "She said don't ask about my body.",
+    false
+  ],
+  [
+    "I want to discuss the disagreement, not physical sensations.",
+    true
+  ],
+  [
+    "Please don't focus on my body.",
+    true
+  ],
+  [
+    "I don't want to discuss my body image right now.",
+    false
+  ],
+  [
+    "I don't want to discuss my body with my doctor today.",
+    false
+  ],
+  [
+    "Please stop asking about my body. I want to discuss the meeting.",
+    true
+  ],
+  [
+    "I want to discuss the meeting. Please stop asking where I feel it.",
+    true
+  ],
+  [
+    "I want to discuss the meeting. I do not want to discuss my report.",
+    false
+  ],
+  [
+    "My colleague said, \"Please stop asking about my body.\"",
+    false
+  ],
+  [
+    "I told my friend that I want to discuss this.",
+    false
+  ],
+  [
+    "I’m not talking about where I feel my shame today.",
+    true
+  ],
+  [
+    "I said I don't want to focus on my body yesterday.",
+    false
+  ]
+];
+ const misses=cases.filter(([text,expected])=>r(text).dialogue.bodyDeclined!==expected);
+ ok(!misses.length,'direct vs reported boundary: '+JSON.stringify(misses));
+ const explicit=cases.filter(([text,expected])=>expected&&/where I feel/i.test(text));
+ ok(explicit.every(([text])=>{const o=r(text),p=o.dialogue;return o.act==='complain'&&p.move==='repair'&&!p.bodyQuestionAllowed&&r('My colleague called.',{dialogue:p}).dialogue.bodyDeclined;}),'direct named or located refusal repairs and persists');
+ const denied=r(explicit[0][0]).dialogue;
+ ok(!r('New subject.',{dialogue:denied,dialogueBoundary:true}).dialogue.bodyDeclined&&!r(explicit[0][0],{safe:true}).dialogue.questionAllowed&&!r(explicit[0][0],{quiet:true}).dialogue.questionAllowed&&!r(explicit[0][0],{consent:'no'}).modelEligible,'subject, safety, quiet and consent gates preserved');
+}
+
 console.log('\n===== '+P+' passed, '+F+' failed =====');
 process.exit(F?1:0);

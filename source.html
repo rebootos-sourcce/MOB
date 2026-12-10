@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4397 fffc3968 2026-12-10 13:31"><head><meta charset="utf-8">
+<html lang="en" data-build="v4426 6a644aa8 2026-12-10 14:35"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -50853,7 +50853,7 @@ function srcModelStrip(text,who){
  s=s.replace(/\+?\d[\d\s().-]{4,}\d/g,function(m){
   if(m.replace(/\D/g,'').length<7)return m;
   n++; return SRC_MODEL_PH.number;});
- srcModelNameParts(who.names).forEach(function(w){
+ srcModelNameParts(who.names).flatMap(function(w){return Array.from(new Set([w,w.normalize('NFC'),w.normalize('NFD')]));}).forEach(function(w){
   var word=SRC_MODEL_WORD_NAMES.indexOf(w.toLowerCase())>=0;
   var re=new RegExp('(^|[^\\p{L}\\p{M}\\p{N}])('+srcModelEsc(w)+')((?:[\'’]s)?)(?=$|[^\\p{L}\\p{M}\\p{N}])','giu');
   s=s.replace(re,function(m,pre,hit,poss){
@@ -51213,10 +51213,70 @@ function srcRecoveryEligible(o){
  if(t.length>SRC_MODEL_MAX_TURN)return 'long';
  return '';
 }
+// Conversational-process feedback is about this exchange, not a new emotion
+// or a canonical judgment. Keep recognition conservative and direct.
+// A direct refusal of bodily inquiry is feedback about the current
+// conversation, not evidence of a feeling, event, or canonical claim.
+function srcRecoveryBodyRefusal(t){
+ t=String(t||'').trim().replace(/[‘’]/g,"'");
+ if(/[“”"]/.test(t)||/^[']/.test(t)||/\b(?:said|told|asked) me (?:that |to )/i.test(t))return false;
+ // Match independently stated clauses, retaining whole-turn quotation safeguards.
+ return t.split(/[.!?;]+\s*|,\s+(?:and|but)\s+/i).some(function(clause){
+  return /^(?:(?:i am|i'm) not (?:talking|asking) about|i (?:do not|don't) want to (?:talk about|discuss)|(?:please )?(?:do not|don't) ask(?: me)?(?: about)?|(?:please )?stop asking(?: me)?(?: about)?)\s+(?:where i feel (?:(?:it|this|that)|my (?:anger|sadness|fear|anxiety|shame|guilt|grief|frustration|stress|hurt|pain))(?: in my body)?|my body|physical sensations|bodily sensations|body sensations)\b(?: (?:right now|for now|today|at the moment|again|anymore|any more))?[.!?]*$/i.test(clause.trim());
+ });
+}
+
+function srcRecoveryProcessAct(t){
+ t=String(t||'').trim().replace(/[‘’]/g,"'");
+ if(/^[“"']/.test(t)||/\b(?:said|told|asked) me (?:that |to )/i.test(t))return '';
+ if(srcRecoveryBodyRefusal(t)||/^(?:you(?:'re| are) not acting like you (?:hear|understand) (?:me|what i (?:said|asked))|you (?:don't|do not) sound (?:very |particularly )?(?:friendly|warm|helpful))[.!?]*$/i.test(t))return 'complain';
+ if(/^(?:i (?:haven't|have not) told you what happened(?: yet)?|we (?:haven't|have not|never) (?:gotten|got|come) to (?:my|the) story)[.!?]*$/i.test(t))return 'correct';
+ if(/^(?:(?:please )?stop (?:reflecting|repeating|mirroring) (?:my|what i)\b|(?:no[, ]+)?you (?:aren't|are not|don't|do not|(?:are|'re) not acting like you) (?:listening|hear|hearing)\b|you(?:'re| are) not asking me (?:any )?(?:useful|important|relevant) questions\b)/i.test(t))return 'complain';
+ return '';
+}
+// Pure, session-local planning contract. The host owns verified event/context
+// facts and passes them back on the next turn; never send this state by itself.
+// A plan is a response decision, not permission to send, infer or mutate.
+function srcRecoveryPlan(o,act){
+ o=o||{};
+ var prev=o.dialogueBoundary||act==='shift'||o.intent==='shift'?null:o.dialogue;
+ if(!prev||prev.version!=='dialogue-plan-1')prev=null;
+ var t=String(o.text||'').trim().replace(/[‘’]/g,"'");
+ var goal=prev&&prev.goal==='story'?'story':'unspecified';
+ var eventKnown=!!(prev&&prev.eventKnown===true);
+ var bodyDeclined=!!(prev&&prev.bodyDeclined===true);
+ var direct=!/^[“"']/.test(t)&&!/[“"]/.test(t)&&!/\b(?:said|told|asked) me (?:that |to )/i.test(t);
+ // A stated goal can follow the person's account of their day. Only
+ // direct clauses count; reported/quoted speech is not a new instruction.
+ var topicRequest=direct&&t.split(/[.!?;]+\s*|,\s+(?:and|but)\s+/i).some(function(clause){
+  return /^(?:i (?:want|would like) to|can we|could we|let's) (?:talk about|discuss|explore)\b/i.test(clause.trim());
+ });
+ if(topicRequest)goal='story';
+ if(srcRecoveryBodyRefusal(t))bodyDeclined=true;
+ if(direct&&t.split(/[.!?;]+\s*|,\s+(?:and|but)\s+/i).some(function(clause){
+  clause=clause.trim();
+  return /^(?:(?:please )?(?:don't|do not) (?:ask (?:me )?about|focus on) (?:my body|physical sensations|bodily sensations)|not (?:physical sensations|bodily sensations|body sensations|where i feel (?:it|this|that)))(?: (?:right now|for now|today|at the moment|again|anymore|any more))?$/i.test(clause)||
+   /^(?:i (?:want|would like) to|can we|could we|let's) (?:talk about|discuss|explore) [^,]+,\s*not (?:physical sensations|bodily sensations|body sensations|where i feel (?:it|this|that))$/i.test(clause);
+ }))bodyDeclined=true;
+ // The host may invalidate its prior event evidence after an edit.
+ if(typeof o.eventKnown==='boolean')eventKnown=o.eventKnown;
+ if(srcRecoveryProcessAct(t)==='correct')eventKnown=false;
+ var mode='listen',why='ordinary_turn',questionAllowed=true;
+ if(o.safe||o.move==='safe'){mode='safety';why='safety';questionAllowed=false;}
+ else if(o.quiet||o.move==='vent'||o.move==='pass'||['move_on','vent','listen_pause','decline_question'].indexOf(o.intent)>=0||['decline_question','listen_pause','decline_advice'].indexOf(o.act)>=0){mode='listen';why='boundary';questionAllowed=false;}
+ else if(act==='bye'){mode='close';why='closing';questionAllowed=false;}
+ else if(act==='complain'||act==='correct'){mode='repair';why='repair_first';}
+ else if(!topicRequest&&['question','explain','clarify'].indexOf(act)>=0){mode='answer';why='answer_first';}
+ else if(goal==='story'){mode='explore';why=eventKnown?'follow_stated_event':'invite_event';}
+ else if(o.guided){mode='guided';why='explicit_guidance';}
+ return {version:'dialogue-plan-1',goal:goal,eventKnown:eventKnown,bodyDeclined:bodyDeclined,move:mode,reason:why,questionAllowed:questionAllowed,
+  bodyQuestionAllowed:questionAllowed&&!bodyDeclined&&mode==='guided'};
+}
 function srcRecoveryAct(o){
- o=o||{};var a=o.act||'',t=String(o.text||'').trim();
+ o=o||{};var a=o.act||'',t=String(o.text||'').trim().replace(/[‘’]/g,"'");
  if(a==='reject'||a==='correct'||o.intent==='reject'||/^(?:no[, ]+)?(?:that(?:'s| is) not (?:what i (?:meant|said)|it|right)|i meant\b|actually,? i (?:meant|said))\b/i.test(t))return 'correct';
  if(a==='complain'||/^(?:you keep (?:repeating|saying)|you(?:'re| are) repeating)\b/i.test(t))return 'complain';
+ var process=srcRecoveryProcessAct(t);if(process)return process;
  if(a==='clarify'||o.intent==='clarify')return 'clarify';
  if(SRC_MODEL_SOCIAL.indexOf(a)>=0||a==='brief')return a;
  if(/^(?:explain|define|compare|tell me what|what is the difference)\b/i.test(t))return 'explain';
@@ -51236,13 +51296,18 @@ function srcConversationRoute(surface,text,o){
  if(surface==='journal'){
   var facts=o.facts||{};
   if(facts.recoveryReady){
-   var why=srcRecoveryEligible(facts);
-   return {surface:surface,identityVersion:identity,act:srcRecoveryAct(facts),
-    modelEligible:!why,reason:why,recovery:true,revision:SRC_TALK_RECOVERY_REVISION,answer:null};
+   var why=srcRecoveryEligible(facts), act=srcRecoveryAct(facts);
+   return {surface:surface,identityVersion:identity,act:act,
+    modelEligible:!why,reason:why,recovery:true,revision:SRC_TALK_RECOVERY_REVISION,answer:null,
+    dialogue:srcRecoveryPlan(facts,act)};
   }
   var oldWhy=srcModelEligible(facts);
-  return {surface:surface,identityVersion:identity,act:srcModelAct(facts),
-   modelEligible:!oldWhy,reason:oldWhy,answer:null};}
+  var local={surface:surface,identityVersion:identity,act:srcModelAct(facts),
+   modelEligible:!oldWhy,reason:oldWhy,answer:null};
+  // Explicit local planner opt-in for the host when recovery is unavailable.
+  // It must not authorize any model call or change legacy transport fields.
+  if(facts.dialogueLocal===true)local.dialogue=srcRecoveryPlan(facts,srcRecoveryAct(facts));
+  return local;}
  if(surface!=='insight')return {surface:surface,identityVersion:identity,
   act:'',modelEligible:false,reason:'route_ineligible',answer:null};
  if(o.safe)return {surface:surface,identityVersion:identity,act:'safe',
@@ -84352,6 +84417,10 @@ function srcPaint(){
     render there and not on every key here, which is cheaper, and the lock
     below has nothing of its own left to put on the beat. */
  var o='';
+ // The local plan precedes automatic question selection/logging. Keep
+ // explicit guided, quiet, history and safety routes on their existing path.
+ var journalPlan=STV.chat?srcJournalPlan(turn):null;
+ if(turn.move==='ask'&&srcJournalActive(journalPlan,turn))turn=Object.assign({},turn,{move:'listen'});
  // Decide negotiated V2 eligibility independently of the fallback wording.
  var recoveryPlan=STV.chat&&SRC_MODEL.recoveryReady?
   srcConversationRoute('journal','',{facts:srcModelRowFacts(turn,null)}):null;
@@ -84901,6 +84970,10 @@ function srcChatCur(turn,heard,q,ask){
     push picked. */
  var said=srcSaidBefore(), keys=srcChatKeysBefore(), lines, stanceLine='', ownLead='', placeNow='';
  var quiet=identity.quiet;
+ var plan=srcJournalPlan(turn);
+ srcJournalDraft(r,plan);
+ var planned=srcJournalFallback(plan,turn,said);
+ if(planned){r.key='say|dialogue';r.q=planned.line;r.w='src';return r;}
  var hl=srcHeardLines(quiet);
  if(turn.act==='listen_pause'){r.key='act|listen_pause'; lines=['I’ll just listen.'];}
  else if(turn.act==='listen_resume'){r.key='act|listen_resume'; lines=quiet?['I’ll keep listening.']:['Okay.'];}
@@ -85065,6 +85138,7 @@ function srcChatCur(turn,heard,q,ask){
     and the body question read it exactly as before. */
  else if(ownLead&&r.q&&r.q.indexOf(ownLead)===0)r.sp='whole|'+ownLead.toLowerCase();
  r.q=srcGoodIn(r.q,turn,said,talk);
+ if(srcJournalActive(plan,turn)&&!srcJournalReplyAllowed(r.q,plan))r.q='';
  r.w='src'; return r;}
 /* THE GOOD LINE, SAID RARELY, Stage 5's better angel duty (srcGoodLine,
    engine/qcheck.js, says what it is and why it is the person's own sentence
@@ -85211,7 +85285,7 @@ function srcChatNote(cur){
  var li=-1, after=false;
  SRC_CHAT.forEach(function(r,i){if(r.w==='src'){li=i; after=false;} else if(li>=0)after=true;});
  var L=li>=0?SRC_CHAT[li]:null;
- if(after){SRC_CHAT.push(cur); return true;}
+ if(after){SRC_CHAT.push(cur);srcJournalRemember(cur);return true;}
  // Rendering is not a new turn: keep the accepted or pending autonomous row.
  if(L&&L.mStartup&&!SRC_CPRESS&&!/^(?:pass|vent|act\|(?:listen_pause|decline_advice|decline_question))/.test(cur.key||''))return false;
  if(L&&L.mRecovery&&!SRC_CPRESS&&!/^(?:pass|vent|act\|listen_pause)/.test(cur.key||''))return false;
@@ -85224,6 +85298,7 @@ function srcChatNote(cur){
     of the said back line still standing as the last thing spoken. */
  if(L&&/^(open|q|say)\|/.test(L.key)&&!/^(pass|vent)/.test(cur.key)){SRC_CHAT[li]=cur; return false;}
  SRC_CHAT.push(cur);
+ if(!/^open\|/.test(cur.key))srcJournalRemember(cur);
  return !/^open\|/.test(cur.key);}
 /* ============================================================
    SOURCE AI'S WORDS, WRITTEN BY A LANGUAGE MODEL. Stage 7 of the Source AI
@@ -85334,6 +85409,24 @@ function srcTimingSummary(){
  result.totalSamples=samples.length;
  result.interrupted=samples.filter(function(x){return x&&srcTimingValid(x.interrupted);}).length;
  result.superseded=samples.filter(function(x){return x&&srcTimingValid(x.superseded);}).length;
+ // Distinguish recorded playback from pending cancellation. Neither a
+ // browser playing event nor the synchronous stop mark proves acoustic
+ // output. Incomplete and misordered observations remain visible.
+ var cuts=samples.filter(function(x){return x&&srcTimingValid(x.interrupted);});
+ var playingCuts=cuts.filter(function(x){return srcTimingValid(x.firstAudio)&&x.firstAudio<=x.interrupted&&
+  (!srcTimingValid(x.audioEnd)||x.audioEnd>x.interrupted);});
+ var unobservedCuts=cuts.filter(function(x){return !srcTimingValid(x.firstAudio);});
+ var stoppedCuts=playingCuts.filter(function(x){return srcTimingValid(x.interruptStop)&&x.interruptStop>=x.interrupted;});
+ result.interruptionEvidence={
+  observedPlayback:playingCuts.length,
+  noPlaybackMark:unobservedCuts.length,
+  inconsistentPlayback:cuts.length-playingCuts.length-unobservedCuts.length,
+  validStopMarks:stoppedCuts.length,
+  missingOrInvalidStop:playingCuts.length-stoppedCuts.length,
+  stopLatency:srcTimingDelta(stoppedCuts,'interrupted','interruptStop'),
+  proxy:'browser playback event to recorded stop action; not physical acoustic silence'
+ };
+
  result.speechEndProxy='browser speechend event, not physical speech end';
  result.stages={
   speechEndEventToFinal:srcTimingDelta(samples,'speechEndEvent','finalEvent'),
@@ -85520,13 +85613,117 @@ function srcModelDoorWire(h){
    why the rest stay here). An ask counts as said only while its row still
    carries the walk's own question: a row whose question the line check held
    fell back to a listening line, and that row is not one to lead into. */
+/* Local executive state belongs to committed user rows only, never a
+   journal record, provider payload or telemetry. Repaints cannot advance it.
+   Edited rows, owner changes and subject boundaries cannot reuse the plan. */
+var SRC_JOURNAL_PLANS=new WeakMap(), SRC_JOURNAL_DRAFTS=new WeakMap();
+/* A completed event report need not have a matching reflection. Recognize
+   only bounded explicit reports here; the witness is checked against this
+   turn below and is never displayed or sent. It does not establish truth. */
+function srcJournalEventWitness(text){
+ var existing=srcPeerEvent(text); if(existing)return existing;
+ var t=String(text||'').trim().replace(/\.$/,'').replace(/[‘’]/g,"'");
+ if(!t||t.length>160||/["“”\n\r?!:;]/.test(t)||
+    /\b(?:if|unless|might|maybe|perhaps|probably|could|would|should|not|never|pretend|imagine|dreamed|dreamt|thought|believed|planned|wanted|hoped)\b/i.test(t)||/\b\w+n['’]t\b/i.test(t))return '';
+ var person='(?:sister|brother|mother|father|manager|friend|partner|colleague|teacher|daughter|son|child|neighbor|neighbour|boss)';
+ var time='(?: today| yesterday| last night| this morning| this afternoon| this evening)?';
+ var subject='(?:the|my|a) (?:report|meeting|appointment|message|email|application|assignment|project|letter|form|call|document)';
+ var clause=new RegExp('^(?:(?:at the meeting|at work|at school),? )?my '+person+' (?:interrupted me|cancell?ed '+subject+')'+time+'$','i');
+ var own=new RegExp('^I (?:sent|submitted|finished|completed|cancell?ed|wrote|received) '+subject+time+'$','i');
+ var speech=new RegExp('^I told my '+person+' I needed more time'+time+'$','i');
+ if(!clause.test(t)&&!own.test(t)&&!speech.test(t))return '';
+ return 'You said “'+String(text).trim().replace(/\.$/,'')+'”.';
+}
+function srcJournalContext(user){
+ if(!user||user.a<SRC_FROM||!stMine()||showOnly())return null;
+ var i=SRC_CHAT.indexOf(user),prior=null;
+ if(i<0)return null;
+ for(var k=i-1;k>=0;k--){
+  var prev=SRC_CHAT[k];if(prev.w!=='me')continue;
+  var kept=SRC_JOURNAL_PLANS.get(prev);
+  if(kept&&kept.owner===ST_OWN&&kept.from===SRC_FROM&&
+     srcPeerAdjacent(prev,user,ST_TEXT,SRC_FROM))prior=kept.plan;
+  break;
+ }
+ var facts={dialogueLocal:true,dialogue:prior};
+ // Use the existing bounded event reader and the actual current-turn vet,
+ // not emotion counts, assistant wording or an assumed answer as evidence.
+ var event=srcJournalEventWitness(user.t);
+ if(event&&srcVetSay(event,{text:user.t,ledger:evLedger(user.t,[],{})},null).ok)facts.eventKnown=true;
+ return facts;
+}
+function srcJournalPlan(turn){
+ var f=srcModelRowFacts(turn,null);
+ return f.dialogueLocal?srcRecoveryPlan(f,srcRecoveryAct(f)):null;
+}
+function srcJournalDraft(row,plan){
+ var user=srcLatestUserTurn();
+ if(user&&plan)SRC_JOURNAL_DRAFTS.set(row,{user:user,owner:ST_OWN,from:SRC_FROM,plan:plan});
+}
+function srcJournalRemember(row){
+ var d=SRC_JOURNAL_DRAFTS.get(row);
+ if(d&&d.owner===ST_OWN&&d.from===SRC_FROM&&d.user===srcLatestUserTurn()&&
+    SRC_CHAT[SRC_CHAT.length-1]===row)SRC_JOURNAL_PLANS.set(d.user,d);
+ SRC_JOURNAL_DRAFTS.delete(row);
+}
+function srcJournalActive(plan,turn){
+ return !!(plan&&(plan.goal==='story'||plan.bodyDeclined)&&plan.questionAllowed&&
+  ['listen','ask'].indexOf(turn.move)>=0&&!turn.history&&!SRC_CPRESS&&
+  !SRC_PASSED&&!SRC_VENT&&!SRC_LISTEN_PAUSE&&!stSafe()&&
+  (!turn.act||['ask','clarify','complain','reject','correct'].indexOf(turn.act)>=0));
+}
+function srcJournalReplyAllowed(line,plan){
+ if(!plan||!line)return true;
+ // A speech reply may omit the question mark. Recognize direct inquiry
+ // clauses only; do not treat an ordinary statement about the body as one.
+ var marked=/\?/.test(line);
+ var directBody=/(?:^|[.!?,;:]\s+)(?:(?:well|okay|now|then|and|but|so|please)\s+){0,2}(?:where (?:do|can) you feel|where are you feeling|where (?:in|on) (?:your|the) body|where (?:is|does) (?:it|that) (?:sit|feel|show up)|what (?:part|area) of your body)\b/i.test(line.trim());
+ var spokenBody=/(?:^|[.!?,;:]\s+)(?:(?:well|okay|now|then|and|but|so|please)\s+){0,2}(?:how (?:does your body feel|is your body feeling)|what (?:do|can) you (?:feel|notice|sense) (?:in|on) your body|where (?:do|can) you (?:notice|sense) (?:it|that|this) (?:in|on) your body|(?:can|could|would) you tell me where you (?:feel|notice|sense) (?:it|that|this)|what do you notice first)\b/i.test(line.trim());
+ // Indirect spoken inquiries may have a preface or no question mark.
+ // Examine the inquiry clause, not a preceding statement acknowledging refusal.
+ var bodyInquiry=/(?:^|[.!?,;:]\s+)(?:(?:well|okay|now|then|and|but|so|please)\s+){0,2}(?:where|what|how|which|are|is|do|does|did|can|could|would|should|will|tell\s+me|describe)\b[^.!?\n]{0,160}\b(?:body|bodily|physical(?:ly)?|chest|stomach|shoulders?|neck|throat|breath(?:ing)?|sensations?)\b/i.test(line.trim());
+ // A question about someone else's response to the user's boundary is not
+ // a request for the user's bodily sensations. Only exempt complete, narrow
+ // single-clause boundary narratives: never a second body inquiry.
+ var boundaryResponse=/^(?:(?:i hear you|i understand)[.!]\s+)?(?:what did (?:your|the) (?:friend|colleague|manager|sister|brother|partner|mother|father|boss|teacher|child|son|daughter) (?:say|do|reply) when you (?:asked|told) (?:them|him|her) (?:not to|to stop) (?:ask(?:ing)?|discuss(?:ing)?) (?:about )?your (?:body|sensations)|how did (?:your|the) (?:friend|colleague|manager|sister|brother|partner|mother|father|boss|teacher|child|son|daughter) (?:react|respond) to your request not to (?:ask|talk about) (?:about )?your (?:body|sensations)|what happened when you told (?:your|the) (?:friend|colleague|manager|sister|brother|partner|mother|father|boss|teacher|child|son|daughter) to stop asking (?:about )?your (?:body|sensations))[.!?]*$/i.test(line.trim());
+ var directNext=/(?:^|[.!?]\s+)(?:what happened next|and then what happened|what happened after that)\s*(?:[.!?]|$)/i.test(line.trim());
+ var directOpen=/(?:^|[.!?]\s+)what happened\s*(?:[.!?]|$)/i.test(line.trim());
+ if(!marked&&!directBody&&!spokenBody&&!bodyInquiry&&!directNext&&!directOpen)return true;
+ if(!plan.questionAllowed)return false;
+ if((plan.goal==='story'||plan.bodyDeclined)&&!plan.bodyQuestionAllowed&&
+   (directBody||spokenBody||(bodyInquiry&&!boundaryResponse)||qcFamilyOf(line)==='body'||/\b(?:where (?:do|can) you feel|where are you feeling|where (?:in|on) (?:your|the) body|where (?:is|does) (?:it|that) (?:sit|feel|show up)|what (?:part|area) of your body)\b[^?]*\?/i.test(line)))return false;
+ if(plan.goal==='story'&&!plan.eventKnown&&(directNext||/\b(?:what happened next|and then what happened|what happened after that)\s*\?/i.test(line)))return false;
+ return true;
+}
+function srcJournalFallback(plan,turn,said){
+ if(!srcJournalActive(plan,turn))return null;
+ var user=srcLatestUserTurn(),text=user&&user.t||'',line='';
+ var invited=(said||[]).some(function(s){return /\bwhat happened\s*\?/i.test(s);});
+ // One neutral opening, not another automatic family or reflection.
+ if(plan.move==='explore'&&plan.reason==='invite_event'&&!invited)line='What happened?';
+ else if(plan.move==='repair'&&srcRecoveryProcessAct(text)){
+  line=plan.eventKnown||invited?'I missed your request.':'I missed your request. What happened?';
+  // Only explicit feedback requesting useful questions warrants another
+  // question here. Keep a verified-event boundary and never repeat a
+  // previous next-event inquiry. The composite must pass Stage 5.
+  var requestsQuestions=/^you(?:'re| are) not asking me (?:any )?(?:useful|important|relevant) questions[.!?]*$/i.test(text.trim().replace(/[‘’]/g,"'"));
+  var nextAsked=(said||[]).some(function(s){return /\b(?:what happened next|and then what happened|what happened after that)\s*(?:[.!?]|$)/i.test(s);});
+  if(plan.goal==='story'&&plan.eventKnown&&requestsQuestions&&!nextAsked){
+   var repair='I missed your request. What happened next?';
+   if(srcJournalReplyAllowed(repair,plan)&&srcLineOk(repair,srcTalkCtx()))line=repair;
+  }
+ }else return null;
+ // Never circumvent Stage 5; if the line is held, retain silence.
+ return {line:srcJournalReplyAllowed(line,plan)&&srcLineOk(line,srcTalkCtx())?line:''};
+}
+
 function srcModelRowFacts(turn,cur){
  var user=srcLatestUserTurn(), q=cur&&cur.q||'', intent=user&&srcIntent(user.t);
- return {intent:intent&&intent.intent,consent:srcModelConsentNow(), on:SRC_MODEL.on, example:showOnly(), safe:stSafe(),
+ return Object.assign({intent:intent&&intent.intent,consent:srcModelConsentNow(), on:SRC_MODEL.on, example:showOnly(), safe:stSafe(),
   capped:srcModelCappedNow(), move:turn.move, act:turn.act, reflect:!!turn.reflection,
   recoveryReady:SRC_MODEL.recoveryReady&&SRC_MODEL.state==='ready',quiet:!!(SRC_PASSED||SRC_VENT||SRC_LISTEN_PAUSE),
   guided:!!SRC_CPRESS,history:!!turn.history,
-  said:turn.move==='ask'?!!(q&&cur.ask&&q.indexOf(cur.ask)>=0):!!q, text:user?user.t:''};}
+  said:turn.move==='ask'?!!(q&&cur.ask&&q.indexOf(cur.ask)>=0):!!q, text:user?user.t:''},srcJournalContext(user)||{});}
 function srcModelWhyNotRow(turn,cur){return srcModelEligible(srcModelRowFacts(turn,cur));}
 function srcModelKindRow(turn,cur){return srcModelKind(srcModelRowFacts(turn,cur));}
 function srcModelCarry(from,to){
@@ -85573,6 +85770,7 @@ function srcModelAsk(cur,kind,turn,plan){
  var useV2=plan.modelEligible&&SRC_MODEL.v2ready&&(recovery||session);
  if(plan.recovery&&(!recovery||!useV2)){cur.mp=false;SRC_MODEL.pending=null;srcModelReason('route_ineligible');return false;}
  ticket.scopeSession=!!(useV2&&session);
+ ticket.dialogue=plan.dialogue||null; // local only; never part of authTalk payload
  cur.mRecovery=recovery;cur.mHistory=!!cur.historyGrant;
  cur.mGuide=recovery&&turn&&turn.move==='ask'?{why:turn.why,seat:turn.seat}:null;
  var recent=ticket.scopeSession?srcTalkRecent(SRC_CHAT,cur,who,undefined,user,SRC_FROM,recovery):[];
@@ -85622,11 +85820,16 @@ function srcModelLand(ticket,mt,r){
   if(dialogue.reason){srcModelReason(dialogue.reason);line=dialogue.line;}
   if(dialogue.reason==='echo_hold'){
    var unavailable='I don’t have an answer to that yet.';
-   row.q=srcLineOk(unavailable,srcTalkCtx())?unavailable:'';
+   // A held model echo cannot erase a valid, locally composed process repair.
+   var localRepair=row.key==='say|dialogue'&&ticket.dialogue&&ticket.dialogue.move==='repair'&&
+    srcJournalReplyAllowed(row.q,ticket.dialogue)&&srcLineOk(row.q,srcTalkCtx());
+   if(!localRepair)row.q=srcLineOk(unavailable,srcTalkCtx())?unavailable:'';
    srcModelTell('held',SRC_MODEL_SAY.held);
   }
  }
- if(r.ok&&!line&&!(dialogue&&dialogue.reason==='echo_hold')){srcModelReason('invalid_schema');srcModelTell('upstream',SRC_MODEL_SAY.upstream);}
+ var planHeld=!!(line&&!srcJournalReplyAllowed(line,ticket.dialogue));
+ if(planHeld){line='';srcModelReason('style_hold');srcModelTell('held',SRC_MODEL_SAY.held);}
+ if(r.ok&&!line&&!planHeld&&!(dialogue&&dialogue.reason==='echo_hold')){srcModelReason('invalid_schema');srcModelTell('upstream',SRC_MODEL_SAY.upstream);}
  if(line&&current){
   /* THE KIND'S SHAPE, before the door. A lead is the model's words then
      the walk's own question, word for word, and refused when the model
@@ -85644,7 +85847,7 @@ function srcModelLand(ticket,mt,r){
    srcTalkCtx({kind:r.version===2?'model':'talk'});
   var repaired=line?(r.version===2?srcModelRepair(line,ctx):
    {line:srcLineOk(line,ctx)?line:'',reason:'safety_hold'}):{line:'',reason:'invalid_schema'};
-  if(repaired.line&&srcLineOk(repaired.line,ctx)){
+  if(repaired.line&&srcJournalReplyAllowed(repaired.line,ticket.dialogue)&&srcLineOk(repaired.line,ctx)){
    row.tq=row.q; row.q=repaired.line; row.mq=repaired.line;row.mg=ticket.generation;
    row.mv2=r.version===2;
    if(row.mRecovery)row.mCtx=ctx;
@@ -136812,5 +137015,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010311151"></div>
+<div id="eof" hidden data-len="010327291"></div>
 </body></html>
