@@ -476,6 +476,41 @@ for(const [a,b] of [[apathyHobbies,apathyProjects],[worthWork,worthRespect]]){
  for(let index=0;index<4;index++)assert.notEqual(a.practice.sections[index].statements[49],b.practice.sections[index].statements[49]);
 }
 assert.doesNotMatch(box.ATUNED_OFFLINE.generate('I feel nothing',box.ATUNED).practice.sections[0].statements[49],/“/);
+// R65: a real extra-task choice and explicit moral fear, not a reported
+// failure or proof of bad character. Protect the ability to decline tasks.
+const extraTaskStory='I take on extra tasks because I worry that letting someone down makes me a bad person.';
+const extraTask=box.ATUNED_OFFLINE.generate(extraTaskStory,box.ATUNED);
+const taskSubject='I worry that letting someone down makes me a bad person';
+assert.equal(extraTask.pattern,'overwhelm');
+assert.equal(extraTask.status,'review');
+assert.match(extraTask.analysis.title,/extra tasks/i);
+assert.ok(extraTask.analysis.coreStory.includes(extraTaskStory));
+assert.ok(extraTask.analysis.coreStory.includes('Disappointing someone does not alone determine moral character'));
+assert.ok(extraTask.analysis.centralBelief.includes('“'+taskSubject+'”'));
+assert.match(extraTask.analysis.behavior,/Reported behavior: I take on extra tasks/);
+assert.equal(extraTask.analysis.body,'');
+assert.equal(extraTask.analysis.origin,'');
+assert.match(extraTask.analysis.nerves,/Not reported/);
+assert.equal(extraTask.practice.sections.length,4);
+for(const section of extraTask.practice.sections){
+ assert.equal(section.statements.length,50);
+ assert.ok(section.statements[49].includes('“'+taskSubject+'”'));
+}
+const taskLines=extraTask.practice.sections.flatMap(x=>x.statements);
+for(const unsupported of ['a future of unrelenting demands','people who seem able to manage more','incapable of handling what life asks of me'])
+ assert.ok(taskLines.every(x=>!x.includes(unsupported)),'Unreported generic overwork: '+unsupported);
+assert.equal(box.ATUNED.audit(extraTask.practice).findings.length,0);
+for(const benign of [
+ 'I take on extra tasks because I enjoy helping with a project.',
+ 'I take on extra tasks and worry that letting someone down makes me a bad person.',
+ 'I do not take on extra tasks because I worry that letting someone down makes me a bad person.'
+]){
+ assert.throws(()=>box.ATUNED_OFFLINE.generate(benign,box.ATUNED),undefined,benign);
+}
+const taskEmergency=box.ATUNED_OFFLINE.generate('I have new severe chest pain. '+extraTaskStory,box.ATUNED);
+assert.equal(taskEmergency.status,'support');
+assert.equal(taskEmergency.practice,undefined);
+
 // R64: expecting an idea to be dismissed is an anticipation, not an event.
 const meetingStory='When I suggest an idea in meetings I hesitate because I expect to be dismissed.';
 const meeting=box.ATUNED_OFFLINE.generate(meetingStory,box.ATUNED);
