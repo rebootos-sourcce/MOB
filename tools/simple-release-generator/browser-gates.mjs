@@ -87,6 +87,25 @@ try{
       check('no fetch calls when generating with network disabled',local.calls===0);
       check('generated result receives focus',local.focus);
 
+      // R63 actual packaged, network-disabled Generate: repeated bank checking
+      // is only routed when tied to explicit rent and reduced hours.
+      const financial=await evalPage(async function(){
+        let calls=0;const original=window.fetch;
+        window.fetch=()=>{calls++;return Promise.reject(Error('Unexpected network'))};
+        const story=document.getElementById('story');
+        story.value='I keep checking my bank balance because my rent is due and my hours were cut.';
+        story.dispatchEvent(new Event('input',{bubbles:true}));
+        document.getElementById('generate').click();await Promise.resolve();
+        const subject='my rent is due and my hours were cut';
+        const roots=[...document.querySelectorAll('.channel ol')].map(ol=>ol.querySelector('li:last-child')?.textContent||'');
+        const result={visible:!document.getElementById('result').hidden,count:document.querySelectorAll('.channel ol li').length,
+          exactSubject:document.getElementById('story-card').textContent.includes(subject)&&roots.length===4&&roots.every(x=>x.includes(subject)),
+          noPopup:document.getElementById('review').hidden,calls};
+        window.fetch=original;return result;
+      });
+      check('R63 actual offline Generate preserves rent and lost-hours subject in all four roots',
+        financial.visible&&financial.count===200&&financial.exactSubject&&financial.noPopup&&financial.calls===0);
+
       // Actual packaged Chromium regression: a second Generate click exercises
       // the rendered four-channel root pairing, not only Node adapter fixtures.
       const storySemantic=await evalPage(async function(){
