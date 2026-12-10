@@ -1774,5 +1774,58 @@
       "ownerApproved": false,
       "mainMerged": false
     }
+  },
+  "ownerRecoveryRound63": {
+    "date": "2026-12-10",
+    "scope": "Draft PR #281 isolated release/simple-generator-demo-mvp-20261208; actual code head and verified deployment only",
+    "testedCodeSha": "029500280d146fac91fb85c55cfa28a7825337f0",
+    "codeCommits": [
+      "ea40a5796d21f18f913781dd177bd043a87e5a78",
+      "5ec89a81674ac130b3be6a0ceb8b6d91a29f7a33",
+      "029500280d146fac91fb85c55cfa28a7825337f0"
+    ],
+    "workflow": {
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48592944514",
+      "conclusion": "success",
+      "nodeSuites": {
+        "passed": 23,
+        "total": 23
+      },
+      "mockedCoreChecks": {
+        "passed": 222,
+        "total": 222
+      },
+      "actualPackagedOfflineChromium": {
+        "passed": 146,
+        "total": 146
+      },
+      "actualLocalhostChromium": {
+        "passed": 129,
+        "total": 129
+      },
+      "screenshotCount": 16,
+      "screenshotArtifact": "https://github.com/rebootos-sourcce/MOB/actions/runs/48592944514/artifacts/16428540135",
+      "nativeQaReceipt": "https://github.com/rebootos-sourcce/MOB/actions/runs/48592944514/artifacts/16425794003"
+    },
+    "originalAdapterSyntheticCorpus": {
+      "total": 50,
+      "reviewComplete200LineCandidate": 13,
+      "clarificationOrUnsupported": 32,
+      "emergencySupportNoRelease": 5,
+      "independentHumanReviews": 0,
+      "requiresSourceSpecificSemanticApproval": true
+    },
+    "change": "A financial constraint story involving repeated bank-balance checks, reported rent due and reduced work hours now grounds subject-specific four-channel line-50 premise and repairs, without treating a routine balance check as a limiting belief. Native safety/negative controls and actual network-disabled Chromium verification added.",
+    "deployment": {
+      "apiResult": "deploy/success",
+      "deploymentId": "b82451e5-a6bf-4220-b8d4-67e3e30a4250",
+      "url": "https://b82451e5.atuned-release-alpha-preview.pages.dev",
+      "sourceSha": "029500280d146fac91fb85c55cfa28a7825337f0"
+    },
+    "noRealProviderCalls": true,
+    "formalTextMvpAcceptance": "incomplete",
+    "ownerApproved": false,
+    "independentSemanticApproval": false,
+    "caveat": "13 generated is structural candidate coverage, not 13 independently approved responses. Docs-only heads after the tested code SHA are not retriggered acceptance."
   }
 }
