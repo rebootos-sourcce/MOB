@@ -140,6 +140,12 @@ first open, and crawlers and automated checks open the page); the human
 rungs start at "ground chosen". `KPI-READ-2026-10-15.md` beside this file
 reads them out.
 
+CORRECTED 10 December: the last two rungs, completed and safety stops, are
+not behavioral findings. `checkpointSession()` in Reboot-OS's
+`atuned/server/src/funnel.js` never writes `state` or `status` after a
+session is created, so those two fields have measured nothing since this
+run, confirmed still true today. See boards/main/modules/kpi-program.
+
 ## The `atuned-os` Cloudflare build
 
 - What is known: every Reboot-OS commit carries a check "Workers Builds:
