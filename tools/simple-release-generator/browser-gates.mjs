@@ -106,6 +106,31 @@ try{
       check('R63 actual offline Generate preserves rent and lost-hours subject in all four roots',
         financial.visible&&financial.count===200&&financial.exactSubject&&financial.noPopup&&financial.calls===0);
 
+      // R65: actual offline browser checks the explicitly reported extra-task
+      // behavior, the exact character worry and bilateral line-50 repair.
+      const responsibility=await evalPage(async function(){
+        const previous=window.fetch;let calls=0;
+        window.fetch=()=>{calls++;return Promise.reject(Error('Unexpected provider network call'))};
+        const story=document.getElementById('story');
+        story.value='I take on extra tasks because I worry that letting someone down makes me a bad person.';
+        story.dispatchEvent(new Event('input',{bubbles:true}));
+        document.getElementById('generate').click();await Promise.resolve();
+        const roots=[...document.querySelectorAll('.channel ol')].map(ol=>ol.querySelector('li:last-child')?.textContent||'');
+        const article=document.getElementById('story-card').textContent||'';
+        const subject='“I worry that letting someone down makes me a bad person”';
+        const phrases=[...document.querySelectorAll('.channel ol li')].map(el=>el.textContent||'');
+        const result={count:document.querySelectorAll('.channel ol li').length,
+          visible:!document.getElementById('result').hidden,
+          roots:roots.length===4&&roots.every(x=>x.includes(subject)),
+          faithful:article.includes('I take on extra tasks')&&article.includes('Disappointing someone does not alone determine moral character')&&
+            !phrases.some(x=>/a future of unrelenting demands|people who seem able to manage more|incapable of handling what life asks of me/.test(x)),
+          noPopup:document.getElementById('review').hidden,calls};
+        window.fetch=previous;return result;
+      });
+      check('R65 actual offline Generate keeps extra-task moral worry and all four paired roots',
+        responsibility.visible&&responsibility.count===200&&responsibility.roots&&
+        responsibility.faithful&&responsibility.noPopup&&responsibility.calls===0);
+
       // R64: source-grounded anticipated dismissal must not become a reported
       // rejection. Actual network-disabled Chromium verifies the complete card.
       const meetingAnticipation=await evalPage(async function(){
