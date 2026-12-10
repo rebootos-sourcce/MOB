@@ -329,6 +329,7 @@ for(const [story,quoted] of [
  assert.match(out.practice.sections[2].statements[49],/specific loss.*meaning/i,story);
  assert.match(out.practice.sections[3].statements[49],/remember.*support.*steps/i,story);
  assert.match(out.practice.sections[0].statements[7],/reminders/i,story);
+ assert.doesNotMatch(out.practice.sections[0].statements[26],/\bafraid\b/i,story);
  assert.match(out.practice.sections[1].statements[6],/reminders/i,story);
  assert.ok(out.practice.sections.every(s=>s.statements.length===50),story);
  assert.equal(out.analysis.body,'');
