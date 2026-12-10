@@ -283,7 +283,7 @@ try{
           const composerBalance=await evalPage(function(){
             const composer=document.querySelector('.composer'),story=document.getElementById('story'),button=document.getElementById('generate');
             const cr=composer.getBoundingClientRect(),sr=story.getBoundingClientRect(),br=button.getBoundingClientRect();
-            return {oneColumn:getComputedStyle(composer).gridTemplateColumns.trim().split(/\\s+/).length===1,
+            return {oneColumn:getComputedStyle(composer).gridTemplateColumns.trim().split(/\s+/).length===1,
               symmetric:Math.abs(cr.left-(innerWidth-cr.right))<=2,
               buttonAfterText:br.top>=sr.bottom-1,
               buttonWithin:br.left>=cr.left-1&&br.right<=cr.right+1};
