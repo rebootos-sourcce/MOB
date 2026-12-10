@@ -153,7 +153,7 @@ function srcRecoveryBodyRefusal(t){
  if(/[“”"]/.test(t)||/^[']/.test(t)||/\b(?:said|told|asked) me (?:that |to )/i.test(t))return false;
  // Match independently stated clauses, retaining whole-turn quotation safeguards.
  return t.split(/[.!?;]+\s*|,\s+(?:and|but)\s+/i).some(function(clause){
-  return /^(?:(?:i am|i'm) not (?:talking|asking) about|i (?:do not|don't) want to (?:talk about|discuss)|(?:please )?(?:do not|don't) ask(?: me)?(?: about)?|(?:please )?stop asking(?: me)?(?: about)?)\s+(?:where i feel (?:it|this|that)|my body|physical sensations|bodily sensations|body sensations)\b(?: (?:right now|for now|today|at the moment|again|anymore|any more))?[.!?]*$/i.test(clause.trim());
+  return /^(?:(?:i am|i'm) not (?:talking|asking) about|i (?:do not|don't) want to (?:talk about|discuss)|(?:please )?(?:do not|don't) ask(?: me)?(?: about)?|(?:please )?stop asking(?: me)?(?: about)?)\s+(?:where i feel (?:(?:it|this|that)|my (?:anger|sadness|fear|anxiety|shame|guilt|grief|frustration|stress|hurt|pain))(?: in my body)?|my body|physical sensations|bodily sensations|body sensations)\b(?: (?:right now|for now|today|at the moment|again|anymore|any more))?[.!?]*$/i.test(clause.trim());
  });
 }
 
@@ -184,7 +184,11 @@ function srcRecoveryPlan(o,act){
  });
  if(topicRequest)goal='story';
  if(srcRecoveryBodyRefusal(t))bodyDeclined=true;
- if(direct&&/\b(?:not (?:physical sensations|bodily sensations|body sensations|where (?:i|it) feel(?:s)?(?: it)?)|(?:don't|do not) (?:ask (?:me )?about|focus on) (?:my body|physical sensations|bodily sensations))\b/i.test(t))bodyDeclined=true;
+ if(direct&&t.split(/[.!?;]+\s*|,\s+(?:and|but)\s+/i).some(function(clause){
+  clause=clause.trim();
+  return /^(?:(?:please )?(?:don't|do not) (?:ask (?:me )?about|focus on) (?:my body|physical sensations|bodily sensations)|not (?:physical sensations|bodily sensations|body sensations|where i feel (?:it|this|that)))(?: (?:right now|for now|today|at the moment|again|anymore|any more))?$/i.test(clause)||
+   /^(?:i (?:want|would like) to|can we|could we|let's) (?:talk about|discuss|explore) [^,]+,\s*not (?:physical sensations|bodily sensations|body sensations|where i feel (?:it|this|that))$/i.test(clause);
+ }))bodyDeclined=true;
  // The host may invalidate its prior event evidence after an edit.
  if(typeof o.eventKnown==='boolean')eventKnown=o.eventKnown;
  if(srcRecoveryProcessAct(t)==='correct')eventKnown=false;

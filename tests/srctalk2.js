@@ -483,5 +483,128 @@ g('=== R052 compound direct refusal preserves explicit boundary ===');
    !r(positive[0],{quiet:true}).dialogue.questionAllowed,'topic, subject reset, consent, safety and quiet preserved');
 }
 
+
+g('=== R058 named-affect refusal and reported instruction distinction ===');
+{
+ const prior={version:'dialogue-plan-1',goal:'unspecified',eventKnown:false,bodyDeclined:false};
+ const r=(text,extra={})=>srcConversationRoute('journal',text,{facts:{text,move:'listen',guided:true,consent:'yes',on:true,recoveryReady:true,dialogue:prior,...extra}});
+ const cases=[
+  [
+    "Please don't ask me about my body.",
+    true
+  ],
+  [
+    "Don't ask me where I feel it.",
+    true
+  ],
+  [
+    "Stop asking about my body.",
+    true
+  ],
+  [
+    "I'm not talking about where I feel it.",
+    true
+  ],
+  [
+    "I don't want to discuss physical sensations.",
+    true
+  ],
+  [
+    "I don't want to discuss my body right now.",
+    true
+  ],
+  [
+    "I'm not talking about where I feel my anger.",
+    true
+  ],
+  [
+    "Please stop asking where I feel this in my body.",
+    true
+  ],
+  [
+    "I don't want to talk about where I feel that in my body.",
+    true
+  ],
+  [
+    "My friend said, \"Don't ask me about my body.\"",
+    false
+  ],
+  [
+    "I told him don't ask about my body.",
+    false
+  ],
+  [
+    "My friend told me not to focus on my body.",
+    false
+  ],
+  [
+    "I want to talk about my body.",
+    false
+  ],
+  [
+    "My friend doesn't want to talk about my body.",
+    false
+  ],
+  [
+    "I was not talking about physical sensations yesterday.",
+    false
+  ],
+  [
+    "She said don't ask about my body.",
+    false
+  ],
+  [
+    "I want to discuss the disagreement, not physical sensations.",
+    true
+  ],
+  [
+    "Please don't focus on my body.",
+    true
+  ],
+  [
+    "I don't want to discuss my body image right now.",
+    false
+  ],
+  [
+    "I don't want to discuss my body with my doctor today.",
+    false
+  ],
+  [
+    "Please stop asking about my body. I want to discuss the meeting.",
+    true
+  ],
+  [
+    "I want to discuss the meeting. Please stop asking where I feel it.",
+    true
+  ],
+  [
+    "I want to discuss the meeting. I do not want to discuss my report.",
+    false
+  ],
+  [
+    "My colleague said, \"Please stop asking about my body.\"",
+    false
+  ],
+  [
+    "I told my friend that I want to discuss this.",
+    false
+  ],
+  [
+    "I’m not talking about where I feel my shame today.",
+    true
+  ],
+  [
+    "I said I don't want to focus on my body yesterday.",
+    false
+  ]
+];
+ const misses=cases.filter(([text,expected])=>r(text).dialogue.bodyDeclined!==expected);
+ ok(!misses.length,'direct vs reported boundary: '+JSON.stringify(misses));
+ const explicit=cases.filter(([text,expected])=>expected&&/where I feel/i.test(text));
+ ok(explicit.every(([text])=>{const o=r(text),p=o.dialogue;return o.act==='complain'&&p.move==='repair'&&!p.bodyQuestionAllowed&&r('My colleague called.',{dialogue:p}).dialogue.bodyDeclined;}),'direct named or located refusal repairs and persists');
+ const denied=r(explicit[0][0]).dialogue;
+ ok(!r('New subject.',{dialogue:denied,dialogueBoundary:true}).dialogue.bodyDeclined&&!r(explicit[0][0],{safe:true}).dialogue.questionAllowed&&!r(explicit[0][0],{quiet:true}).dialogue.questionAllowed&&!r(explicit[0][0],{consent:'no'}).modelEligible,'subject, safety, quiet and consent gates preserved');
+}
+
 console.log('\n===== '+P+' passed, '+F+' failed =====');
 process.exit(F?1:0);
