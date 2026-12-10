@@ -751,6 +751,21 @@ assert.doesNotMatch(genericOverwhelm.practice.sections[0].statements[49],/“/);
 const unspecificFear=box.ATUNED_OFFLINE.generate('I am worried',box.ATUNED);
 assert.equal(unspecificFear.pattern,'fear');
 assert.doesNotMatch(unspecificFear.practice.sections[0].statements[49],/“/);
+// Do not invent punishment simply because a person reports uncertainty or guilt.
+const punishmentLanguage=/\b(?:attacking myself|punishing myself|endless self-punishment|repeating the punishment)\b/i;
+const publicCases=JSON.parse(read('./benchmark.json')).cases;
+for(const entry of publicCases){
+ let candidate;try{candidate=box.ATUNED_OFFLINE.generate(entry.story,box.ATUNED)}catch{continue}
+ if(candidate.status!=='review')continue;
+ assert.ok(candidate.practice.sections.every(section=>section.statements.every(line=>!punishmentLanguage.test(line))),entry.id);
+ assert.equal(box.ATUNED.audit(candidate.practice).findings.length,0,entry.id);
+}
+const actualPunishment=box.ATUNED_OFFLINE.generate('I am angry with myself because I missed the deadline and I keep punishing myself.',box.ATUNED);
+assert.match(actualPunishment.practice.sections[1].statements[24],/punishing myself/);
+const reportedAngerOnly=box.ATUNED_OFFLINE.generate('I am angry with myself because I missed the deadline.',box.ATUNED);
+assert.match(reportedAngerOnly.practice.sections[0].statements[25],/angry at myself/);
+assert.doesNotMatch(reportedAngerOnly.practice.sections[1].statements[24],punishmentLanguage);
+
 console.log(JSON.stringify({fixtures:50,providerCalls:0,structuralOnly:true}));
 // The branch-isolated GitHub Actions job already runs this file with Node 22.
 // Expand its proof to the actual committed full standalone mock regression
