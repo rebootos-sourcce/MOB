@@ -151,7 +151,7 @@ function srcRecoveryEligible(o){
 function srcRecoveryBodyRefusal(t){
  t=String(t||'').trim().replace(/[‘’]/g,"'");
  if(/[“”"]/.test(t)||/^[']/.test(t)||/\b(?:said|told|asked) me (?:that |to )/i.test(t))return false;
- return /^(?:(?:i am|i'm) not (?:talking|asking) about|i (?:do not|don't) want to (?:talk about|discuss)|(?:please )?(?:do not|don't) ask(?: me)?(?: about)?|(?:please )?stop asking(?: me)?(?: about)?)\s+(?:where i feel (?:it|this|that)|my body|physical sensations|bodily sensations|body sensations)\b[.!?]*$/i.test(t);
+ return /^(?:(?:i am|i'm) not (?:talking|asking) about|i (?:do not|don't) want to (?:talk about|discuss)|(?:please )?(?:do not|don't) ask(?: me)?(?: about)?|(?:please )?stop asking(?: me)?(?: about)?)\s+(?:where i feel (?:it|this|that)|my body|physical sensations|bodily sensations|body sensations)\b(?: (?:right now|for now|today|at the moment|again|anymore|any more))?[.!?]*$/i.test(t);
 }
 
 function srcRecoveryProcessAct(t){

@@ -413,5 +413,41 @@ g('=== R024 direct process refusal and relational feedback ===');
  ok(!no.modelEligible&&no.reason==='consent','process feedback cannot grant consent');
 }
 
+
+g('=== R050 explicit body refusal with bounded temporal qualifiers ===');
+{
+ const prior={version:'dialogue-plan-1',goal:'unspecified',eventKnown:false,bodyDeclined:false};
+ const r=(text,extra={})=>srcConversationRoute('journal',text,{facts:{text,move:'listen',consent:'yes',on:true,recoveryReady:true,dialogue:prior,...extra}});
+ const positive=[
+  "Please don't ask me where I feel it right now.",
+  "I don't want to talk about my body right now.",
+  "I'm not talking about where I feel it today.",
+  'Please stop asking about my body for now.',
+  "Don't ask me about my body again.",
+  "I don't want to discuss physical sensations at the moment.",
+  'Do not ask me about bodily sensations anymore.',
+  'Please stop asking about body sensations any more.',
+  'Please stop asking about my body.'
+ ];
+ const misses=positive.filter(text=>{const o=r(text),p=o.dialogue;
+  return !(o.act==='complain'&&p.move==='repair'&&p.bodyDeclined&&!p.bodyQuestionAllowed&&r('My colleague called.',{dialogue:p}).dialogue.bodyDeclined);});
+ ok(!misses.length,'direct refusal and persistence: '+JSON.stringify(misses));
+ const negatives=[
+  'She said, "Don’t ask me about my body right now."',
+  "I don't want to discuss my body image right now.",
+  "I don't want to discuss my body with my doctor today.",
+  "I'm not talking about where my friend feels it today.",
+  "I don't want to discuss my report right now.",
+  "I don't want to discuss my body yesterday."
+ ];
+ const falseHits=negatives.filter(text=>{const o=r(text);return o.act==='complain'||o.dialogue.bodyDeclined;});
+ ok(!falseHits.length,'quoted, third-person and unrelated statements unchanged: '+JSON.stringify(falseHits));
+ const denied=r(positive[0]).dialogue;
+ ok(!r('New subject.',{dialogue:denied,dialogueBoundary:true}).dialogue.bodyDeclined&&
+   !r(positive[0],{consent:'no'}).modelEligible&&
+   !r(positive[0],{safe:true}).dialogue.questionAllowed&&
+   !r(positive[0],{quiet:true}).dialogue.questionAllowed,'existing subject, consent, safety and quiet gates preserved');
+}
+
 console.log('\n===== '+P+' passed, '+F+' failed =====');
 process.exit(F?1:0);
