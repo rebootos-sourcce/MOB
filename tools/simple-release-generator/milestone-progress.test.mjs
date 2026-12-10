@@ -6,11 +6,16 @@ const passed=[];function check(msg,cond){assert.ok(cond,msg);passed.push(msg)}
 const result=summarizeProgress(data);
 check('seven gates',result.gates.length===7&&result.gatesTotal===7);
 check('milestone order',result.gates.map(x=>x.id).join(',')==='A1,A2,A3,A4,A5,A6,A7');
-check('total readiness defined and under acceptance',result.itemsCompleted===13&&result.itemsTotal===38&&result.readinessPercent===34);
-check('no gate marked accepted by unfinished checklist',result.gatesClosed===0&&result.gates.every(x=>!x.gateClosed));
+check('evidence-backed current readiness remains below MVP acceptance',result.itemsCompleted===15&&result.itemsTotal===38&&result.readinessPercent===39);
+check('only exact-code native checklist gate marked complete',result.gatesClosed===1&&result.gates[0].gateClosed&&result.gates.slice(1).every(x=>!x.gateClosed));
 check('each percentage is exact rounded fraction',result.gates.every(x=>x.readinessPercent===Math.round(100*x.completed/x.total)));
 check('no fabricated human semantic work',data.gates[3].items[2].done===false&&data.gates[3].items[3].done===false);
 check('no owner acceptance',result.gates.find(x=>x.id==='A7').completed===0);
+check('exact tested code receipt recorded',data.lastVerifiedCodeCommit==='cfc079d10d6a57de3c127a2a1fc4dfa0e0b6dcf7'&&data.lastVerifiedWorkflowUrl.includes('48588966725'));
+const a1Receipt=readFileSync(new URL('./R62_NATIVE_ACCEPTANCE_EVIDENCE.md',import.meta.url),'utf8');
+check('A1 receipt records real code head and CI',a1Receipt.includes(data.lastVerifiedCodeCommit)&&a1Receipt.includes(data.lastVerifiedWorkflowUrl)&&a1Receipt.includes('23/23'));
+check('seven-gate scorecard does not claim global MVP',result.gatesClosed===1&&data.gates[6].items.every(x=>x.done===false));
+
 check('round estimate conditional and not a delivery guarantee',data.remainingRoundEstimate.conditional===true&&data.remainingRoundEstimate.minimum<=data.remainingRoundEstimate.maximum);
 for(const g of data.gates)for(const item of g.items)if(item.done)check('evidence file exists: '+g.id+' '+item.evidence,existsSync(new URL('./'+item.evidence,import.meta.url)));
 const copy=structuredClone(data);
@@ -23,6 +28,6 @@ copy.gates[1].id='A2';
 copy.gates[0].items.push({label:'Synthetic new unverified work item',done:false});
 const next=summarizeProgress(copy);
 check('new undone work lowers readiness',next.readinessPercent<=result.readinessPercent&&next.gates[0].readinessPercent<result.gates[0].readinessPercent);
-const claimed=structuredClone(data);claimed.gates[0].items[2].done=true;
+const claimed=structuredClone(data);claimed.gates[1].items[2].done=true;
 assert.throws(()=>summarizeProgress(claimed));check('attempt to mark native tests complete without evidence rejected',true);
 console.log(JSON.stringify({passed:passed.length,checks:passed,mode:'native-node-synthetic-only',providerCalls:0},null,2));
