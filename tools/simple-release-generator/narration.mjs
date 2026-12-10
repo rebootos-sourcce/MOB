@@ -30,3 +30,20 @@ export function createAudiobookPlan(C,artifact,{consent=false}={}){
  return {schema:'atuned.audiobook-plan',version:1,voice:NARRATION_VOICE,status:'mock-only',
   subject,title:a.title,autoplay:false,requiresAuthenticatedProvider:true,chapters};
 }
+
+// Provider-neutral, local-only batching. A batch never crosses a chapter boundary;
+// its address is stable within this exact artifact revision, not a cache key.
+// Do not include raw story, body, trigger or other private analysis in this payload.
+export function createAudiobookBatches(C,artifact,{consent=false,maxStatementsPerBatch=10}={}){
+ if(!Number.isInteger(maxStatementsPerBatch)||maxStatementsPerBatch<1||maxStatementsPerBatch>10)throw Error('Choose a batch size from 1 to 10.');
+ const plan=createAudiobookPlan(C,artifact,{consent});
+ const batches=[];
+ for(const chapter of plan.chapters){
+  for(let start=0;start<chapter.lines.length;start+=maxStatementsPerBatch){
+   const lines=chapter.lines.slice(start,start+maxStatementsPerBatch);
+   batches.push({channel:chapter.channel,from:lines[0].statement,to:lines[lines.length-1].statement,lines});
+  }
+ }
+ return {schema:'atuned.audiobook-batches',version:1,voice:plan.voice,status:'mock-only',
+  subject:plan.subject,autoplay:false,requiresAuthenticatedProvider:true,statementCount:200,batches};
+}
