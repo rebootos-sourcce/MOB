@@ -106,6 +106,32 @@ try{
       check('R63 actual offline Generate preserves rent and lost-hours subject in all four roots',
         financial.visible&&financial.count===200&&financial.exactSubject&&financial.noPopup&&financial.calls===0);
 
+      // R66 actual packaged network-disabled Chromium: one mistake feeling
+      // unacceptable does not mean a mistake occurred or demands endless checks.
+      const emailCheck=await evalPage(async function(){
+        let calls=0;const prior=window.fetch;
+        window.fetch=()=>{calls++;return Promise.reject(Error('Unexpected provider network'))};
+        const story=document.getElementById('story');
+        story.value='I review every email repeatedly because one mistake feels unacceptable.';
+        story.dispatchEvent(new Event('input',{bubbles:true}));
+        document.getElementById('generate').click();await Promise.resolve();
+        const parts=[...document.querySelectorAll('.channel ol')].map(el=>[...el.querySelectorAll('li')].map(li=>li.textContent||''));
+        const root='“one mistake feels unacceptable”';
+        const storyCard=document.getElementById('story-card').textContent||'';
+        const result={visible:!document.getElementById('result').hidden,
+          count:document.querySelectorAll('.channel ol li').length,
+          exact:parts.length===4&&parts.every(p=>p.length===50&&p[49].includes(root)),
+          phase:parts.length===4&&parts[0][19].includes('concerned that one error')&&
+            parts[2][19].includes('specific error')&&parts[1][35].includes('withholding a decision')&&
+            parts[3][35].includes('communicating responsibly'),
+          editorial:storyCard.includes('I review every email repeatedly')&&storyCard.includes('An anticipated mistake is not an observed error'),
+          noPopup:document.getElementById('review').hidden,calls};
+        window.fetch=prior;return result;
+      });
+      check('R66 actual offline Generate preserves email mistake premise and bilateral repairs',
+        emailCheck.visible&&emailCheck.count===200&&emailCheck.exact&&emailCheck.phase&&
+        emailCheck.editorial&&emailCheck.noPopup&&emailCheck.calls===0);
+
       // R65: actual offline browser checks the explicitly reported extra-task
       // behavior, the exact character worry and bilateral line-50 repair.
       const responsibility=await evalPage(async function(){
