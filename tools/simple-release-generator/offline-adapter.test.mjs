@@ -341,6 +341,32 @@ assert.doesNotMatch(anticipatedLoss.analysis.title,/grief|bereavement/i);
 assert.equal(anticipatedLoss.analysis.body,'');
 const trimmed=box.ATUNED_OFFLINE.generate('I am worried about running out of money, but I am not terrified.',box.ATUNED);
 assert.doesNotMatch(trimmed.practice.sections[0].statements.join(' '),/not terrified/i);
+// Round 51: unrelated fear subjects must not collapse to the same root
+// premise. Keep the exact supplied phrase in both release roots, both
+// corresponding reframes and the hypothesized narrative; never assert anatomy.
+for(const [story,concern] of [
+ ['I am afraid to speak up at work','to speak up at work'],
+ ['I am afraid to tell my friends I need space','to tell my friends I need space'],
+ ['I am worried about an interview on Monday','an interview on Monday'],
+ ['I am worried about failing my test','failing my test']
+]){
+ const output=box.ATUNED_OFFLINE.generate(story,box.ATUNED);
+ assert.equal(output.pattern,'fear',story);
+ assert.ok(output.analysis.centralBelief.includes('“'+concern+'”'),story);
+ assert.ok(output.analysis.title.includes(concern),story);
+ for(let section=0;section<4;section++){
+  const root=output.practice.sections[section].statements[49];
+  assert.ok(root.includes('“'+concern+'”'),story+' section '+section);
+  assert.ok(output.practice.sections[section].statements.length===50,story);
+ }
+ assert.equal(output.analysis.body,'',story);
+ assert.ok(output.analysis.nerves.startsWith('Not reported'),story);
+ assert.equal(box.ATUNED.audit(output.practice).findings.length,0,story);
+}
+// With no specific concern reported, do not manufacture an exact subject.
+const unspecificFear=box.ATUNED_OFFLINE.generate('I am worried',box.ATUNED);
+assert.equal(unspecificFear.pattern,'fear');
+assert.doesNotMatch(unspecificFear.practice.sections[0].statements[49],/“/);
 console.log(JSON.stringify({fixtures:50,providerCalls:0,structuralOnly:true}));
 // The branch-isolated GitHub Actions job already runs this file with Node 22.
 // Expand its proof to the actual committed full standalone mock regression
