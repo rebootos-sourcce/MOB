@@ -220,7 +220,8 @@ html[data-platform="android"] #story{touch-action:pan-y}
  .composer-actions{padding:10px 10px 10px 0}
  .generate-button{min-width:104px;min-height:48px;padding:10px 12px;font-size:14px}
 }
-@media screen and (max-width:375px){
+/* Consistent, spacious composer layout across 320–430px phones. */
+@media screen and (max-width:430px){
  .composer{grid-template-columns:minmax(0,1fr)}
  .composer #story{min-height:72px;padding:14px 15px}
  .composer-actions{grid-column:1;grid-row:auto;justify-content:flex-end;padding:0 10px 10px}
