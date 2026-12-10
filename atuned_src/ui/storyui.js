@@ -4340,12 +4340,16 @@ function srcJournalReplyAllowed(line,plan){
  // Indirect spoken inquiries may have a preface or no question mark.
  // Examine the inquiry clause, not a preceding statement acknowledging refusal.
  var bodyInquiry=/(?:^|[.!?,;:]\s+)(?:(?:well|okay|now|then|and|but|so|please)\s+){0,2}(?:where|what|how|which|are|is|do|does|did|can|could|would|should|will|tell\s+me|describe)\b[^.!?\n]{0,160}\b(?:body|bodily|physical(?:ly)?|chest|stomach|shoulders?|neck|throat|breath(?:ing)?|sensations?)\b/i.test(line.trim());
+ // A question about someone else's response to the user's boundary is not
+ // a request for the user's bodily sensations. Only exempt complete, narrow
+ // single-clause boundary narratives: never a second body inquiry.
+ var boundaryResponse=/^(?:(?:i hear you|i understand)[.!]\s+)?(?:what did (?:your|the) (?:friend|colleague|manager|sister|brother|partner|mother|father|boss|teacher|child|son|daughter) (?:say|do|reply) when you (?:asked|told) (?:them|him|her) (?:not to|to stop) (?:ask(?:ing)?|discuss(?:ing)?) (?:about )?your (?:body|sensations)|how did (?:your|the) (?:friend|colleague|manager|sister|brother|partner|mother|father|boss|teacher|child|son|daughter) (?:react|respond) to your request not to (?:ask|talk about) (?:about )?your (?:body|sensations)|what happened when you told (?:your|the) (?:friend|colleague|manager|sister|brother|partner|mother|father|boss|teacher|child|son|daughter) to stop asking (?:about )?your (?:body|sensations))[.!?]*$/i.test(line.trim());
  var directNext=/(?:^|[.!?]\s+)(?:what happened next|and then what happened|what happened after that)\s*(?:[.!?]|$)/i.test(line.trim());
  var directOpen=/(?:^|[.!?]\s+)what happened\s*(?:[.!?]|$)/i.test(line.trim());
  if(!marked&&!directBody&&!spokenBody&&!bodyInquiry&&!directNext&&!directOpen)return true;
  if(!plan.questionAllowed)return false;
  if((plan.goal==='story'||plan.bodyDeclined)&&!plan.bodyQuestionAllowed&&
-   (directBody||spokenBody||bodyInquiry||qcFamilyOf(line)==='body'||/\b(?:where (?:do|can) you feel|where are you feeling|where (?:in|on) (?:your|the) body|where (?:is|does) (?:it|that) (?:sit|feel|show up)|what (?:part|area) of your body)\b[^?]*\?/i.test(line)))return false;
+   (directBody||spokenBody||(bodyInquiry&&!boundaryResponse)||qcFamilyOf(line)==='body'||/\b(?:where (?:do|can) you feel|where are you feeling|where (?:in|on) (?:your|the) body|where (?:is|does) (?:it|that) (?:sit|feel|show up)|what (?:part|area) of your body)\b[^?]*\?/i.test(line)))return false;
  if(plan.goal==='story'&&!plan.eventKnown&&(directNext||/\b(?:what happened next|and then what happened|what happened after that)\s*\?/i.test(line)))return false;
  return true;
 }
