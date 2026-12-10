@@ -1592,13 +1592,11 @@
     ],
     "cloudflare": {
       "deploymentId": "9f270175-510e-43d7-b541-a3f47a72a2ef",
+      "status": "success",
       "commit": "3e1de0f43854ea6113179557a143c87686bace87",
-      "statusAtRecording": "active, not yet verified live",
-      "plannedUrl": "https://9f270175.atuned-release-alpha-preview.pages.dev",
-      "previousConfirmedLive": {
-        "commit": "78bcc45fdaa4069d36a3141a7067566e4f64f2be",
-        "url": "https://b2334d00.atuned-release-alpha-preview.pages.dev"
-      }
+      "publicAppUrl": "https://9f270175.atuned-release-alpha-preview.pages.dev",
+      "endedOn": "2026-12-10T04:56:57.687738Z",
+      "apiIndependentlyVerified": true
     },
     "acceptance": {
       "acceptedGates": 0,
