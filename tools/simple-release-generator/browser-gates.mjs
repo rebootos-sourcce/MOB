@@ -109,6 +109,7 @@ try{
         const scarcityMoney=await run('I worry about running out of money');
         const responsibilityCare=await run('I feel overwhelmed about caregiving');
         const angerBoss=await run('I feel angry when my boss dismisses me');
+        const apathy=await run('I am apathetic about my hobbies');
         await run('Survival and lack have me terrified about my future');
         const root=i=>rejection.sections[i]?.[49]||'';
         const contrastRoot=i=>rejectionContrast.sections[i]?.[49]||'';
@@ -141,6 +142,13 @@ try{
             [responsibilityCare,'overwhelm','caregiving'],
             [angerBoss,'anger','my boss dismisses me']
           ].every(([o,domain,subject])=>o.sections.length===4&&o.sections.every(s=>s.length===50&&s[49].includes('“'+subject+'”'))&&o.noPopup),
+          apathyPairs:apathy.sections.length===4&&apathy.sections.every(s=>s.length===50)&&
+            apathy.sections[0][29].includes('discouraged by the prospect')&&
+            apathy.sections[2][29].includes('choose rest or one practical step')&&
+            apathy.sections[1][19].includes('perform engagement I do not currently feel')&&
+            apathy.sections[3][19].includes('honest about capacity')&&
+            apathy.sections[0][47].includes('present disconnection')&&
+            apathy.noPopup,
           noPopup:rejection.noPopup&&qualifiedDenial.noPopup};
       });
       check('actual offline Generate preserves actor-specific line 50 and indexed repairs',
@@ -151,6 +159,7 @@ try{
       check('actual offline Generate keeps exact fear subjects in line-50 bilateral pairs',storySemantic.exactFearRootPair);
       check('actual offline Generate preserves actual vs anticipated shame judgment in bilateral pairs',storySemantic.shameJudgmentPair);
       check('actual offline Generate keeps scarcity responsibility and anger context in bilateral root repairs',storySemantic.groundedThreeDomains);
+      check('actual offline Generate removes invented panic from apathy-specific bilateral phases',storySemantic.apathyPairs);
       check('actual offline Generate excludes explicitly denied severe emotion',
         storySemantic.deniedIntensity);
 
