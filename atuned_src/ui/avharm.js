@@ -65,6 +65,46 @@ function avhBetween(i){
  var a=Date.parse(AVH.fr[i-1].t), f=AVH.fr[i], b=f.t?Date.parse(f.t):Infinity;
  return AVH.tl.filter(function(x){var t=Date.parse(x.t); return x.type!=='reading'&&t>a&&t<=b;});}
 
+/* ---------------- the stage, rewound ----------------
+   AVF-35, 10 December: a past stop on the strip rewound the number and
+   nothing beside it, so the Point section in the left rail went on
+   printing today's charge under a signature from November.
+
+   WHAT A ROW CAN REWIND IS WHAT IT KEPT, and a row keeps seven clear
+   shares (sc, snapshot in engine/schema.js) and nothing per address. A
+   point's clear share is seatRows' open, one less its weight
+   (engine/compute.js), so the weight at each of the seven comes back off
+   the row exactly, to the three places the row rounds it to: the Point
+   section's Charge, and the size of each of the seven points on the figure
+   (avFigPts), both read r.seats[].weight and nothing else of the reading.
+   What a row never kept is not rebuilt: the stories under a mask, which
+   address is held, a seat's cleared share. Those are taken off the
+   synthetic reading and its areas, so a renderer reading one finds nothing
+   rather than finding today's value standing in for November's, and the
+   Point section prints its dash for them.
+
+   A NEW, NARROW OBJECT AND NEVER A COPY OF r. A copy would carry every
+   live field the row did not keep, and a renderer reading one of those
+   would draw today under a past date with nothing to say so. Nothing here
+   writes: not W, not S, not CURP, not the live r, which the caller still
+   holds and gets back the moment the strip is on Now. */
+function avhFrameR(sig){
+ if(!sig||!Array.isArray(sig.comps))return null;
+ var seats=[];
+ sig.comps.forEach(function(c){
+  var b=PMBANDS.filter(function(x){return x.k===c.k;})[0];
+  if(b&&typeof c.sc==='number')seats.push({seat:b.b, weight:Math.round((1-c.sc)*1000)/1000, open:c.sc});});
+ return seats.length===sig.comps.length?{seats:seats, unread:false, past:true}:null;}
+/* the state the page draws, at the frame the strip shows: st itself on
+   Now, on any other view, and for a reading nobody has made */
+function avhStage(st){
+ if(typeof AV==='undefined'||AV.sub!=='harm'||!st||!st.r||st.r.unread||!avhPast())return st;
+ var f=AVH.fr[avhIdx()], r=avhFrameR(f.sig); if(!r)return st;
+ var o={}, k; for(k in st)o[k]=st[k];
+ o.areas={}; for(k in st.areas){var a={}, j; for(j in st.areas[k])a[j]=st.areas[k][j]; a.held=null; a.pct=null; o.areas[k]=a;}
+ o.r=r; o.past=f;
+ return o;}
+
 /* ---------------- the glyph ----------------
    AVF-16: "The persistent glyph is shape only, with no number: a one-stroke
    Lissajous from the two strongest components, ratio capped at 7, drawn as
@@ -314,6 +354,12 @@ function avhBind(host,st){
    (insHarmGate, ui/insharm.js), so two sounds of one field never overlap.
    ============================================================ */
 var AVH_CEIL=0.06, AVH_MAX_S=20, AVH_IN=0.35, AVH_OUT=0.08;
+/* the arpeggio's step, AVF-38: 90 ms, a sixteenth at about 167 a minute.
+   Under 60 the seven smear back into one onset, and over 120 the last voice
+   starts after tests/avharm.js's own 700 ms look at a press, so a person
+   pressing Play and hearing nothing for most of a second would read it as
+   broken. Seven voices take 540 ms to arrive, inside the first rise. */
+var AVH_STEP=0.09;
 var AVH_WHY={quiet:'Play is silent while Quiet is on.', release:'Play waits until the release ends.',
  voice:'Play waits until Source AI stops speaking.', 'no audio':'This browser gave Play no audio.',
  none:'Answer the questions or write a story, and there is a signature to play.'};
@@ -356,13 +402,31 @@ function avhStart(ac,sig){
   if(typeof relAudioVolume==='function'){var v=relAudioVolume('toneVolume'); if(Number.isFinite(v))avhRamp(AVH.master.gain,ac,Math.max(0,Math.min(1,v)),0.03);}
   var V=ahsVoices(sig,AVH_CEIL);
   if(!V.length){avhStop('empty'); return;}
+  /* ARPEGGIATED, NOT HELD, AVF-38, 10 December. All seven started on one
+     currentTime, and the sound director's critical band (ERB) measurement
+     found that onset genuinely rough at several common readings: seven
+     sines landing in one instant inside each other's bands is heard as a
+     beat, not a chord. Each voice now starts AVH_STEP after the one under
+     it, lowest first, and its own rise starts at its own start, so the
+     signature is laid in from Root up. The seat anchors fall from Crown to
+     Root (FLOWSEAT, Crown first), so pitch order and seat order from the
+     root are one order here; rising was picked over falling because a
+     signature built up from its lowest note reads as an arpeggio and one
+     poured in from the top reads as a fall. A silent point is no voice
+     (ahsVoices), so the steps close up over the voices that sound and
+     never leave a gap. The levels, the ceiling and the bound are untouched,
+     and so is avhStop: it ramps from currentTime, which cancels a rise not
+     yet begun at the zero it holds, and a stop scheduled before a voice's
+     start means that voice never sounds at all. */
   var t=ac.currentTime;
-  AVH.voices=V.map(function(v){
-   var o=ac.createOscillator(), g=ac.createGain();
+  var up=V.map(function(v,i){return i;}).sort(function(a,b){return V[a].hz-V[b].hz||a-b;}), at={};
+  up.forEach(function(i,j){at[i]=t+j*AVH_STEP;});
+  AVH.voices=V.map(function(v,i){
+   var o=ac.createOscillator(), g=ac.createGain(), t0=at[i];
    o.type='sine'; o.frequency.setValueAtTime(v.hz,t); g.gain.setValueAtTime(0,t);
-   o.connect(g); g.connect(AVH.master); o.start(t);
-   g.gain.setTargetAtTime(v.amp,t,AVH_IN);
-   return {hz:v.hz, lv:v.amp, o:o, g:g};});
+   o.connect(g); g.connect(AVH.master); o.start(t0);
+   g.gain.setTargetAtTime(v.amp,t0,AVH_IN);
+   return {hz:v.hz, lv:v.amp, o:o, g:g, at:t0-t};});
   clearTimeout(AVH.end); AVH.end=setTimeout(function(){avhStop('end');},AVH_MAX_S*1000);
  }catch(e){avhStop('fail'); status(AVH_WHY['no audio']);}}
 /* down on a short curve and stopped after it has passed eight time
@@ -391,7 +455,8 @@ function avhState(){
  var ac=AVH.ac;
  return {on:AVH.on, voices:AVH.voices.length, hz:AVH.voices.map(function(v){return v.o.frequency.value;}),
   lv:AVH.voices.map(function(v){return v.lv;}), sum:AVH.voices.reduce(function(a,v){return a+v.lv;},0),
-  gain:AVH.voices.map(function(v){return v.g.gain.value;}), ctx:ac?ac.state:'none', why:AVH.why||'', seq:AVH.seq,
+  gain:AVH.voices.map(function(v){return v.g.gain.value;}), at:AVH.voices.map(function(v){return v.at;}), step:AVH_STEP,
+  ctx:ac?ac.state:'none', why:AVH.why||'', seq:AVH.seq,
   shared:!!ac&&typeof BED_AC!=='undefined'&&ac===BED_AC, ceil:AVH_CEIL, max:AVH_MAX_S};}
 
 /* ---------------- the look ---------------- */
@@ -417,6 +482,9 @@ AV_CSS+='\n'+[
  /* a past frame looks past: a dashed edge and the number in --mid */
  '.avhm-past{border-style:dashed}',
  '.avhm-past .avhm-n{color:var(--mid)}',
+ /* and the Point section read at that frame wears the same past (avhStage) */
+ '#avinsp.avin-was .avin-v{border-style:dashed}',
+ '#avinsp.avin-was .avin-n{color:var(--mid)}',
  '.avhm-ai{display:flex;flex-direction:column;gap:8px;padding-top:4px;border-top:1px solid var(--edge-2)}',
  '.avhm-ai .avai-hd{display:flex;align-items:center;gap:8px;padding-top:12px}',
  '.avhm-ln{margin:0;font-size:15px;line-height:1.5}',
