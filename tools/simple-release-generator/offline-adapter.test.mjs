@@ -311,6 +311,33 @@ for(const [story,actor,excluded] of [
 for(const story of ['My mother does not hate me','My mother doesn’t hate me']){
  assert.throws(()=>box.ATUNED_OFFLINE.generate(story,box.ATUNED),undefined,story);
 }
+// Round 50: keep actual loss distinct from a feared future loss; repairs
+// address the exact reported event without adding anatomy or a forecast.
+for(const [story,quoted] of [
+ ['I feel sad since my friend left','my friend left'],
+ ['I am grieving the loss of my partner','grieving the loss of my partner'],
+ ['I feel sad because my parent died','my parent died']
+]){
+ const out=box.ATUNED_OFFLINE.generate(story,box.ATUNED);
+ assert.equal(out.pattern,'grief',story);
+ assert.ok(out.analysis.title.toLowerCase().includes(quoted),story);
+ assert.ok(out.analysis.centralBelief.toLowerCase().includes(quoted),story);
+ for(const i of [0,1]){
+  assert.match(out.practice.sections[i].statements[49],/meaningful future/i,story);
+  assert.ok(out.practice.sections[i].statements[49].toLowerCase().includes(quoted),story);
+ }
+ assert.match(out.practice.sections[2].statements[49],/specific loss.*meaning/i,story);
+ assert.match(out.practice.sections[3].statements[49],/remember.*support.*steps/i,story);
+ assert.match(out.practice.sections[0].statements[7],/reminders/i,story);
+ assert.match(out.practice.sections[1].statements[6],/reminders/i,story);
+ assert.ok(out.practice.sections.every(s=>s.statements.length===50),story);
+ assert.equal(out.analysis.body,'');
+ assert.equal(box.ATUNED.audit(out.practice).findings.length,0,story);
+}
+const anticipatedLoss=box.ATUNED_OFFLINE.generate('I am worried about the loss of my partner',box.ATUNED);
+assert.equal(anticipatedLoss.pattern,'fear');
+assert.doesNotMatch(anticipatedLoss.analysis.title,/grief|bereavement/i);
+assert.equal(anticipatedLoss.analysis.body,'');
 const trimmed=box.ATUNED_OFFLINE.generate('I am worried about running out of money, but I am not terrified.',box.ATUNED);
 assert.doesNotMatch(trimmed.practice.sections[0].statements.join(' '),/not terrified/i);
 console.log(JSON.stringify({fixtures:50,providerCalls:0,structuralOnly:true}));
