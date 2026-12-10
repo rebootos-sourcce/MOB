@@ -1954,8 +1954,33 @@ var AV_CSS=[
  '.avmk-rail .chp-mk,.avmk-rail .chp-mk svg{width:52px;height:52px}',
  '.avmk-hero{display:flex;flex-direction:column;align-items:center;gap:14px;min-width:0}',
  '.avmk-hsvg{display:block;width:100%;max-width:min(100%,max(260px,calc(100vh - 390px)));aspect-ratio:1/1;overflow:visible}',
- '.avmk-px{opacity:.13}',
- '.avmk-px.on{opacity:.92}',
+ /* THE BEING UNDER THE MASK, 10 December. A plain place (the shared light
+    showing through, nothing covering it here) reads at a soft, present
+    opacity, visible, not glaring. Unread (nothing known yet) reads fainter
+    than either, so it is never mistaken for cleared.
+
+    CORRECTED the same day, by the art director's own review of this edit,
+    measured, not eyeballed: a carrying place is drawn by avmkHero (ui/avmask.js)
+    as a color-mix of the mask's own hue toward the stage ground, not the
+    hue itself at a high opacity -- the hue alone composited at .88 over a
+    near black backing stayed close to the hue's own luminance, which on
+    every one of the seven seat colors landed BRIGHTER than the light it is
+    meant to obstruct (measured 1.03 to 1.54 to one; the brief and this
+    product's own grammar both require the obstruction read darker). The
+    mix fraction, 24 percent hue into the ground, is the one fixed value
+    that clears 3 to 1 against the light on the darkest-against-lightest
+    seat pair measured (Solar, Heart) with margin, so opacity here no
+    longer does the darkening: it is already baked into the fill colour
+    avmkHero now draws. .on therefore reads at full opacity, same as the
+    light and unread states; it is the colour, not the alpha, that marks
+    an obstruction now. A charge-weighted ramp inside that dark range is
+    real and wanted (the review's own finding) but has no data to ramp on
+    yet: bmMaskRead (ui/map.js) reads and then discards a story's own
+    remaining amount, so it stays flat until that deposit-weighted charge
+    is built, tracked separately, not faked here with a guessed value. */
+ '.avmk-px{opacity:.55}',
+ '.avmk-px.unread{opacity:.75}',
+ '.avmk-px.on{opacity:1}',
  '.avmk-cl{fill:transparent;stroke-width:.42;cursor:pointer;pointer-events:all}',
  '.avmk-cl.on{stroke-width:.85}',
  '.avmk-cap{display:flex;align-items:baseline;justify-content:center;gap:10px}',
@@ -2093,6 +2118,12 @@ var AV_CSS=[
     its head at the lens centre and the points off it, measured on the first
     after shot. Here the well is exactly the lens. */
  '.avf .avf-bm .pm-well{flex:1 1 auto;min-height:0}',
+ /* REVERTED, 10 December same day: moving this to 38% 32% to match the mask
+    hero's declared light was wrong, caught by the art director's own review
+    of that same edit. This gradient is not a light, it is the auric field,
+    the person's own field colour at a strength set by coherence (avFigAura,
+    below), a reading and not a lighting choice. A reading never moves to
+    serve a lighting. Centred where it always was. */
  '.avf-aura{position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:screen;transition:opacity var(--t-context) var(--ease-out);'
   +'background:radial-gradient(ellipse 30% 44% at 50% 46%,rgba(var(--aura,0,0,0),.62),rgba(var(--aura,0,0,0),.2) 55%,transparent 78%)}',
  'body.rm .avf-aura,body.quiet .avf-aura{transition:none}',

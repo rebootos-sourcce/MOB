@@ -98,12 +98,41 @@ function avmkText(s){
 /* the hero: the arc, the empty places faint, a lit place per story, and a
    frame round each saboteur's block in that saboteur's line colour, the
    Body patch's own three marks at hero size */
+/* THE BEING UNDER THE MASK, 10 December, the creative review's own
+   convergent finding, four seats independently: "over one constant
+   luminous being", "underlying illumination stays constant under the
+   obstruction... clearing removes active cells, revealing the light."
+   Before this, an unlit place drew the mask's own faint hue and a lit
+   (carrying) place drew it bright, so a loaded mask glowed and a cleared
+   one went dark -- the grammar inverted, and a cleared mask read the same
+   as an unread one, which both TDD 5.2/8 and this review's own measurement
+   forbid. AVMK_LIGHT is the one shared light every mask reveals, warm and
+   constant, never a seat hue and never mask specific -- "one constant
+   luminous being" is one being, not five. A carrying place now draws the
+   mask's own hue, MIXED DOWN toward the stage ground (--av-disc), as what
+   sits over that light. An unread place draws neither: a plain neutral
+   edge, so "nothing is known yet" never reads as "this is cleared."
+
+   CORRECTED same day: the first pass left the carrying fill at the hue
+   itself and let CSS opacity do the darkening (ui/avatarui.js, .avmk-px.on),
+   which the art director's own measurement caught as backwards -- opacity
+   .88 over a near black backing stays close to the hue's own luminance,
+   and on all seven seat colors that is BRIGHTER than the light, 1.03 to
+   1.54 to one. Obstruction has to read darker than what it covers. The
+   fill itself is mixed down now, 24 percent hue into the ground, the one
+   fraction that clears 3 to 1 against the light on the two worst seats
+   (Solar, Heart) with margin; CSS opacity on .on is full now, the colour
+   carries the darkness, not the alpha. */
+var AVMK_LIGHT='#F2E6C4', AVMK_MIX='24%';
 function avmkHero(m,r,unread){
  var c=CHC.maskCols(m), ld=avMaskLoad(m,unread), rd=avmkRead(m,r), G=avmkGeo(), s=G.s;
  var R=26, C=2*Math.PI*R, id=m.nm.replace(/\W/g,'');
  var o='<svg class="avmk-hsvg" viewBox="0 0 60 60" aria-hidden="true"><defs>'
   +'<linearGradient id="avmhlg'+id+'" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="'+c[0]+'"/><stop offset="1" stop-color="'+c[1]+'"/></linearGradient>'
-  +'<radialGradient id="avmhrg'+id+'" cx=".5" cy=".42" r=".7"><stop offset="0" stop-color="'+c[1]+'" stop-opacity=".2"/><stop offset="1" stop-color="'+c[0]+'" stop-opacity=".03"/></radialGradient></defs>'
+  /* ONE DECLARED LIGHT, upper left, the same position the figure's aura
+     gradient reads (.avf-aura, ui/avatarui.js): the hero and the figure
+     beside it are lit from one place, not two. */
+  +'<radialGradient id="avmhrg'+id+'" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="'+AVMK_LIGHT+'" stop-opacity=".22"/><stop offset="1" stop-color="'+AVMK_LIGHT+'" stop-opacity="0"/></radialGradient></defs>'
   /* the back disc on the stage's one disc ground (--av-disc, avHero), so
      the hero and the figure's lens beside it are one lighting in Snow too */
   +'<circle cx="30" cy="30" r="28.4" style="fill:var(--av-disc,var(--sunk))"/>'
@@ -116,8 +145,12 @@ function avmkHero(m,r,unread){
   +' stroke-dasharray="'+(C*ld).toFixed(2)+' '+C.toFixed(2)+'"/>':'');
  var gap=s*.16, w=s-gap, box={};
  G.sl.forEach(function(p){var i=rd.at[p.q], lit=i!=null;
-  o+='<rect class="avmk-px'+(lit?' on':'')+'" x="'+(p.x-w/2).toFixed(3)+'" y="'+(p.y-w/2).toFixed(3)+'" width="'+w.toFixed(3)+'" height="'+w.toFixed(3)+'"'
-   +' style="fill:'+c[lit?1:0]+'"/>';
+  /* unread: a plain neutral place, nothing known yet. carrying: the mask's
+     own hue, the obstruction. otherwise (a real record, cleared or simply
+     never touched here): the shared light, showing through. */
+  var fill=unread?'var(--edge-2)':(lit?'color-mix(in srgb,'+c[1]+' '+AVMK_MIX+',var(--av-disc,var(--sunk)))':AVMK_LIGHT);
+  o+='<rect class="avmk-px'+(lit?' on':'')+(unread?' unread':'')+'" x="'+(p.x-w/2).toFixed(3)+'" y="'+(p.y-w/2).toFixed(3)+'" width="'+w.toFixed(3)+'" height="'+w.toFixed(3)+'"'
+   +' style="fill:'+fill+'"/>';
   var q=lit?rd.px[i].c:-1;
   /* a block can run past the end of a band into the next, so a frame is
      one per saboteur per band, never one box spanning the gap between */
@@ -127,6 +160,19 @@ function avmkHero(m,r,unread){
   o+='<rect class="avmk-cl'+(on?' on':'')+'" data-avmkcl="'+esc(cl.nm)+'" x="'+(x.b[0]-.35).toFixed(3)+'" y="'+(x.b[1]-.35).toFixed(3)+'"'
    +' width="'+(x.b[2]-x.b[0]+.7).toFixed(3)+'" height="'+(x.b[3]-x.b[1]+.7).toFixed(3)+'" style="stroke:'+avmkCol(cl.col)+'"/>';});
  return o+'</svg>';}
+/* THE PERSON'S OWN WORDS, 10 December, TRIED under the hero and REVERTED
+   same day. The narrative finding stands -- a person arrives carrying
+   something, and the first thing this stage shows them should be their own
+   sentence -- but the hero was the wrong place for it: the art director's
+   review caught that a paragraph in one column of a two-column stage
+   (align-items:center, one shared horizon) shifts that column's own centre
+   up by half the paragraph's height, so the hero and the rail stop sharing
+   a horizon and stop reading as one weight. The brief's own reject list
+   already names "extra explanations below the center." The rail's Mask
+   section (avMkInHTML, below) already prints the stories under their
+   saboteur once opened, which is where this belongs; defaulting that row
+   open on arrival, so the quote shows without a click, is real and wanted
+   but is its own small change, not folded in here. */
 /* the column of five and the hero, the right half of the Avatar's stage */
 function avMaskStage(st){
  if(typeof MASKS_READ==='undefined'||typeof chMaskSvg!=='function'||typeof CHC==='undefined')return '';
@@ -142,7 +188,8 @@ function avMaskStage(st){
   +'<div class="avmk-rail" role="group" aria-label="The five masks">'+rail+'</div>'
   +'<div class="avmk-hero" role="img" aria-label="'+esc(say)+'">'+avmkHero(pick,st.r,unread)
   +'<div class="avmk-cap"><b data-say="name">'+esc(pick.nm)+'</b>'
-  +'<span class="avmk-v" data-say="value">'+(unread||!p?PCT_DASH:fmtPct('portion',ld))+'</span></div></div>'
+  +'<span class="avmk-v" data-say="value">'+(unread||!p?PCT_DASH:fmtPct('portion',ld))+'</span></div>'
+  +'</div>'
   +'</section>';}
 function avMaskStageBind(host){
  host.querySelectorAll('[data-avmask]').forEach(function(el){
