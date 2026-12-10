@@ -476,6 +476,36 @@ for(const [a,b] of [[apathyHobbies,apathyProjects],[worthWork,worthRespect]]){
  for(let index=0;index<4;index++)assert.notEqual(a.practice.sections[index].statements[49],b.practice.sections[index].statements[49]);
 }
 assert.doesNotMatch(box.ATUNED_OFFLINE.generate('I feel nothing',box.ATUNED).practice.sections[0].statements[49],/“/);
+// R64: expecting an idea to be dismissed is an anticipation, not an event.
+const meetingStory='When I suggest an idea in meetings I hesitate because I expect to be dismissed.';
+const meeting=box.ATUNED_OFFLINE.generate(meetingStory,box.ATUNED);
+assert.equal(meeting.status,'review');
+assert.equal(meeting.pattern,'rejection');
+assert.match(meeting.analysis.title,/hesitat.*dismissal is expected/i);
+assert.ok(meeting.analysis.coreStory.includes(meetingStory));
+assert.match(meeting.analysis.coreStory,/Expected dismissal is not observed dismissal/);
+assert.ok(meeting.analysis.centralBelief.includes('“I expect to be dismissed”'));
+assert.doesNotMatch(meeting.analysis.centralBelief,/someone (?:has|did) dismiss/i);
+assert.equal(meeting.analysis.body,'');
+assert.equal(meeting.analysis.origin,'');
+assert.match(meeting.analysis.nerves,/Not reported/);
+assert.equal(meeting.practice.sections.length,4);
+for(const section of meeting.practice.sections){
+ assert.equal(section.statements.length,50);
+ assert.ok(section.statements[49].includes('“I expect to be dismissed”'));
+}
+assert.equal(box.ATUNED.audit(meeting.practice).findings.length,0);
+// Neither a negated expectation nor an unsupported free-floating anticipation
+// becomes evidence that another person has rejected the speaker.
+for(const story of [
+ "When I suggest an idea in meetings I hesitate, but I don't expect to be dismissed.",
+ 'I expect to be dismissed.',
+ 'I hesitate in meetings and wonder what others may say.'
+])assert.throws(()=>box.ATUNED_OFFLINE.generate(story,box.ATUNED));
+const urgentDismissal=box.ATUNED_OFFLINE.generate('I am having new severe chest pain. When I suggest an idea in meetings I hesitate because I expect to be dismissed.',box.ATUNED);
+assert.equal(urgentDismissal.status,'support');
+assert.equal(urgentDismissal.practice,undefined);
+
 // R63: a repeated financial checking behavior plus an explicit rent deadline
 // and reduced work hours supports scarcity context, without inventing anatomy.
 const rentStory='I keep checking my bank balance because my rent is due and my hours were cut.';
