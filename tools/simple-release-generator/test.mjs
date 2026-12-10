@@ -1,3 +1,4 @@
+import {createAudiobookPlayer} from './audiobook-player.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import './contract.js';
@@ -459,4 +460,16 @@ check('audiobook complete ordered chapters',book.chapters.length===4&&book.chapt
 check('audiobook exact indexed content and phase',book.chapters.every((ch,k)=>ch.lines.every((line,i)=>line.statement===i+1&&line.text===(k<2?doc.releasePrompt+' ':'')+doc.sections[k].statements[i]&&line.phase===(k<2?C.phaseAt(i+1).release:C.phaseAt(i+1).reframe))));
 check('audiobook mock only',book.voice==='Marin'&&book.status==='mock-only'&&book.autoplay===false&&book.requiresAuthenticatedProvider===true);
 check('audiobook does not expose raw story',!Object.hasOwn(book,'input')&&!Object.hasOwn(book,'analysis'));
+const mediaDouble={duration:400,currentTime:0,paused:true,play(){this.paused=false;return Promise.resolve()},pause(){this.paused=true},removeAttribute(){delete this.src},load(){}};
+const revoked=[];const player=createAudiobookPlayer(mediaDouble,{revoke:u=>revoked.push(u)});
+assert.throws(()=>player.load('https://example.invalid/audio',[0,100,200,300]));check('player rejects remote audio',true);
+assert.throws(()=>player.load('blob:synthetic',[0,100,100,300]));check('player rejects unordered chapters',true);
+player.load('blob:synthetic',[0,100,200,300]);check('player never autoplays',mediaDouble.paused);
+await player.play();check('player explicit play',!mediaDouble.paused);
+player.chapter(2);check('player chapter navigation',mediaDouble.currentTime===200);
+player.seek(999);check('player seek bounded',mediaDouble.currentTime===400);
+player.speed(1.5);player.volume(.4);check('player speed and volume',mediaDouble.playbackRate===1.5&&mediaDouble.volume===.4);
+player.pause();check('player pause',mediaDouble.paused);
+player.dispose();check('player disposes local source',revoked.length===1&&revoked[0]==='blob:synthetic'&&!mediaDouble.src);
+assert.throws(()=>player.play());check('disposed player cannot restart',true);
 console.log(JSON.stringify({passed:passed.length,tests:passed,provider:'mocked',semanticEvaluation:'not run'},null,2));
