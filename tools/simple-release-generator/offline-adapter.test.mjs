@@ -363,6 +363,29 @@ for(const [story,concern] of [
  assert.ok(output.analysis.nerves.startsWith('Not reported'),story);
  assert.equal(box.ATUNED.audit(output.practice).findings.length,0,story);
 }
+// Round 52: retain the actual shame subject and distinguish reported
+// criticism, anticipated judgment and an unspecified source. These are
+// possible limiting impressions, not established beliefs about the person.
+for(const [story,subject,kind] of [
+ ['I feel ashamed of asking for help','asking for help','possible'],
+ ['I feel embarrassed about speaking up','speaking up','possible'],
+ ['My manager called my comment stupid','My manager called my comment stupid','reported'],
+ ["I am afraid they'll think asking for help is weak",'asking for help is weak','feared']
+]){
+ const output=box.ATUNED_OFFLINE.generate(story,box.ATUNED);
+ assert.equal(output.pattern,'shame',story);
+ assert.ok(output.analysis.title.includes(subject),story);
+ assert.ok(output.analysis.centralBelief.includes('“'+subject+'”'),story);
+ assert.ok(output.analysis.centralBelief.includes(kind),story);
+ for(let i=0;i<4;i++){
+  assert.equal(output.practice.sections[i].statements.length,50,story);
+  assert.ok(output.practice.sections[i].statements[49].includes('“'+subject+'”'),story+' section '+i);
+ }
+ assert.equal(output.analysis.body,'',story);
+ assert.equal(box.ATUNED.audit(output.practice).findings.length,0,story);
+ if(kind==='feared')assert.ok(output.analysis.coreStory.includes('Anticipated judgment; not an established event.'),story);
+ if(kind==='reported')assert.ok(output.analysis.coreStory.includes('Reported words or criticism;'),story);
+}
 // With no specific concern reported, do not manufacture an exact subject.
 const unspecificFear=box.ATUNED_OFFLINE.generate('I am worried',box.ATUNED);
 assert.equal(unspecificFear.pattern,'fear');
