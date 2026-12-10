@@ -582,6 +582,72 @@ try{
     }
   }
   if(!smoke&&!offline&&!packaged){
+    // A3: two actual same-origin Chromium pages, not a shared Map or
+    // synthetic storage event. Utility controls are intentionally hidden in
+    // the current reader; invoke their existing handlers without changing UI.
+    const tabA=session;
+    let tabBTarget=null;
+    try{
+      const initialSave=await evalPage(function(){
+        const clean=localStorage.getItem(ATUNED.libraryKey)===null;
+        document.getElementById('save-practice').click();
+        const entries=library().list();
+        return {clean,count:entries.length,revision:entries[0]?.revision,
+          id:entries[0]?.id,lines:entries[0]?.artifact.sections.reduce((n,s)=>n+s.statements.length,0),
+          status:document.getElementById('save-status').textContent};
+      });
+      check('real-origin explicit opt-in saves one complete 200-line practice',
+        initialSave.clean&&initialSave.count===1&&initialSave.revision===1&&initialSave.lines===200&&initialSave.status.includes('Saved in this browser'));
+      tabBTarget=(await send('Target.createTarget',{url:'about:blank'},false)).targetId;
+      session=(await send('Target.attachToTarget',{targetId:tabBTarget,flatten:true},false)).sessionId;
+      await send('Page.enable');await send('Runtime.enable');
+      await send('Page.navigate',{url:'http://127.0.0.1:'+port+'/'});
+      let secondReady=false;
+      for(let attempt=0;attempt<100;attempt++){
+        const state=await evalPage(function(){return document.readyState==='complete'&&!!window.ATUNED&&location.hostname==='127.0.0.1'});
+        if(state){secondReady=true;break}
+        await new Promise(ok=>setTimeout(ok,50));
+      }
+      check('second actual Chromium tab loaded at the same origin',secondReady);
+      const secondSave=await evalPage(function(){
+        const record=library().list()[0];openRecord(record);
+        const same=record.revision===1&&savedRevision===1;
+        progress=[7,0,0,0];document.getElementById('save-practice').click();
+        const current=library().list()[0];
+        return {same,id:current.id,revision:current.revision,progress:current.progress[0]};
+      });
+      check('second tab restores and updates the same saved practice',
+        secondSave.same&&secondSave.id===initialSave.id&&secondSave.revision===2&&secondSave.progress===7);
+      session=tabA;
+      let notified=false;
+      for(let attempt=0;attempt<100;attempt++){
+        if(await evalPage(function(){return document.getElementById('save-status').textContent.includes('changed in another tab')})){notified=true;break}
+        await new Promise(ok=>setTimeout(ok,30));
+      }
+      check('actual cross-tab storage event warns the stale reader',notified);
+      const conflict=await evalPage(function(){
+        progress=[11,0,0,0];document.getElementById('save-practice').click();
+        const rejected=document.getElementById('save-status').textContent.includes('changed in another tab');
+        const original=library().list()[0];
+        document.getElementById('save-copy').click();
+        const entries=library().list();
+        return {rejected,revision:original.revision,progress:original.progress[0],copies:entries.length,
+          different:entries.some(x=>x.id!==original.id&&x.revision===1&&x.progress[0]===11),
+          originalPreserved:entries.some(x=>x.id===original.id&&x.revision===2&&x.progress[0]===7)};
+      });
+      check('stale update is rejected and save-as-copy preserves both revisions',
+        conflict.rejected&&conflict.revision===2&&conflict.progress===7&&conflict.copies===2&&conflict.different&&conflict.originalPreserved);
+      const cleaned=await evalPage(function(){
+        for(const record of library().list())library().remove(record.id,record.revision);
+        const empty=library().list().length===0;
+        localStorage.removeItem(ATUNED.libraryKey);
+        return empty&&localStorage.getItem(ATUNED.libraryKey)===null;
+      });
+      check('actual origin library cleanup removes both synthetic practice records',cleaned);
+    }finally{
+      session=tabA;
+      if(tabBTarget)await send('Target.closeTarget',{targetId:tabBTarget},false).catch(()=>{});
+    }
     // True localhost origin and Chromium localStorage, not the injected
     // about:blank Map used by --offline. Synthetic key only, then clean up.
     const initial=await evalPage(function(){
