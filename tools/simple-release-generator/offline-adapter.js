@@ -205,8 +205,8 @@
    context.goal='speaking thoughtfully while assessing actual feedback';
    context.loss='my opportunity to contribute an idea';
    context.root='the expectation '+quoted+' means I should hold back my idea before hearing an actual response';
-   context.repairTail='capable of considering a possible dismissal without assuming it is certain, and worthy of being heard respectfully';
-   context.actionTail='free to offer my idea when appropriate, evaluate real feedback and retain healthy boundaries';
+   context.repairTail='capable of considering '+quoted+' without treating anticipated dismissal as an established response, and worthy of fair consideration';
+   context.actionTail='free to offer my idea when appropriate even if '+quoted+' comes to mind, assess real feedback and retain healthy boundaries';
    context.mechanic='Thinking of contributing → expecting dismissal → hesitating before a response occurs → fewer chances to be heard.';
    context.distortion='Expected dismissal is not observed dismissal. Actual feedback still matters, including a right to set boundaries.';
    context.over='hesitating to share an idea until I can guarantee acceptance';
