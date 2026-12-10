@@ -105,6 +105,9 @@ try{
         const fearInterview=await run('I am worried about an interview on Monday');
         const shameReported=await run('My manager called my comment stupid');
         const shameFeared=await run("I am afraid they'll think asking for help is weak");
+        const scarcityMoney=await run('I worry about running out of money');
+        const responsibilityCare=await run('I feel overwhelmed about caregiving');
+        const angerBoss=await run('I feel angry when my boss dismisses me');
         await run('Survival and lack have me terrified about my future');
         const root=i=>rejection.sections[i]?.[49]||'';
         const contrastRoot=i=>rejectionContrast.sections[i]?.[49]||'';
@@ -132,6 +135,11 @@ try{
             shameFeared.title.includes('asking for help is weak')&&shameFeared.sections.length===4&&
             shameFeared.sections.every(s=>s.length===50&&s[49].includes('“asking for help is weak”'))&&
             shameReported.noPopup&&shameFeared.noPopup,
+          groundedThreeDomains:[
+            [scarcityMoney,'scarcity','running out of money'],
+            [responsibilityCare,'overwhelm','caregiving'],
+            [angerBoss,'anger','my boss dismisses me']
+          ].every(([o,domain,subject])=>o.sections.length===4&&o.sections.every(s=>s.length===50&&s[49].includes('“'+subject+'”'))&&o.noPopup),
           noPopup:rejection.noPopup&&qualifiedDenial.noPopup};
       });
       check('actual offline Generate preserves actor-specific line 50 and indexed repairs',
@@ -141,6 +149,7 @@ try{
       check('actual offline Generate does not mistake feared future loss for bereavement',storySemantic.fearedLossNotBereavement);
       check('actual offline Generate keeps exact fear subjects in line-50 bilateral pairs',storySemantic.exactFearRootPair);
       check('actual offline Generate preserves actual vs anticipated shame judgment in bilateral pairs',storySemantic.shameJudgmentPair);
+      check('actual offline Generate keeps scarcity responsibility and anger context in bilateral root repairs',storySemantic.groundedThreeDomains);
       check('actual offline Generate excludes explicitly denied severe emotion',
         storySemantic.deniedIntensity);
 
