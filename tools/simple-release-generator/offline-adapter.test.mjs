@@ -435,9 +435,9 @@ for(const story of ['I feel nothing','I am apathetic about my hobbies',"I don't 
  const out=box.ATUNED_OFFLINE.generate(story,box.ATUNED);
  assert.equal(out.pattern,'apathy',story);
  const sections=out.practice.sections.map(s=>s.statements);
- assert.deepEqual(sections.map(s=>s.length),[50,50,50,50],story);
+ assert.equal(Array.from(sections,s=>s.length).join(','),'50,50,50,50',story);
  for(const at of [0,4,9,19,24,29,31,36,40,44,47]){
-  assert.doesNotMatch(sections[0][at],/\\b(?:panicked|petrified|terrified|ashamed|guilty)\\b/i,story+' L '+(at+1));
+  assert.doesNotMatch(sections[0][at],/(?:panicked|petrified|terrified|ashamed|guilty)/i,story+' L '+(at+1));
   assert.match(sections[2][at],/^I know that I am /,story+' L reframe '+(at+1));
   assert.match(sections[3][at],/^I know that I am /,story+' R reframe '+(at+1));
  }
