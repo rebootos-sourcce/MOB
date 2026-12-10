@@ -154,6 +154,29 @@ try{
       check('actual offline Generate preserves job-application uncertainty and paired roots',
         application.visible&&application.noPopup&&application.calls===0&&application.exact&&application.phase&&application.faithful);
 
+      // A schedule can be revised for practical reasons. Preserve the stated
+      // unease and the option to plan flexibly in the actual rendered deck.
+      const schedule=await evalPage(async function(){
+        const prior=window.fetch;let calls=0;
+        window.fetch=()=>{calls++;return Promise.reject(Error('Unexpected provider network'))};
+        try{
+          const input=document.getElementById('story');
+          input.value="I keep rewriting tomorrow's schedule because a change makes me uneasy.";
+          input.dispatchEvent(new Event('input',{bubbles:true}));
+          document.getElementById('generate').click();await Promise.resolve();
+          const parts=[...document.querySelectorAll('.channel ol')].map(ol=>[...ol.querySelectorAll('li')].map(li=>li.textContent||''));
+          const article=document.getElementById('story-card').textContent||'';
+          const subject='“a change makes me uneasy”';
+          return {visible:!document.getElementById('result').hidden,noPopup:document.getElementById('review').hidden,calls,
+            exact:parts.length===4&&parts.every(p=>p.length===50&&p[49].includes(subject)),
+            phase:parts.length===4&&parts[0][19].includes('unexpected change')&&parts[2][19].includes('material change')&&
+              parts[1][35].includes('reorganizing tomorrow')&&parts[3][35].includes('new information'),
+            faithful:article.includes("I keep rewriting tomorrow's schedule")&&article.includes('A possible change does not make the current plan unusable')};
+        }finally{window.fetch=prior}
+      });
+      check('actual offline Generate preserves schedule-change unease and flexible planning',
+        schedule.visible&&schedule.noPopup&&schedule.calls===0&&schedule.exact&&schedule.phase&&schedule.faithful);
+
       // R65: actual offline browser checks the explicitly reported extra-task
       // behavior, the exact character worry and bilateral line-50 repair.
       const responsibility=await evalPage(async function(){
