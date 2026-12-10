@@ -1416,5 +1416,54 @@
     "privateDataUsed": false,
     "productionDeployRequested": false,
     "merge": false
+  },
+  "ownerRecoveryRounds47_48": {
+    "asOf": "2026-12-09",
+    "testedHead": "11f3401f1bbb9046eb9a8e59840a8ff9b3679b44",
+    "commits": {
+      "semantic": "e011ef119f2b16c0ba3a5561702aca94e49c72df",
+      "nodeRegressions": "663fab0e983529b48c3d08dbcde951c4da469b8a",
+      "denialCorrection": "b3dcfea6e0398a52e867e8685b6d56ba3cf1c9b9",
+      "realBrowserSemantic": "25c27d797a530dec53ae3085e9467d57ee418e63",
+      "browserRegexFix": "83b43a7579517c2dd43e580ed4ffb757b53d9232",
+      "mobileCss": "d6fdaa7c8c1cff3d22447c5baa46701a247637ef",
+      "mobileBrowserGate": "46cfd530adc6365282994894d438af7cca6d2e1e",
+      "mobileGateRegexFix": "11f3401f1bbb9046eb9a8e59840a8ff9b3679b44"
+    },
+    "native": {
+      "runId": 48460881255,
+      "status": "success",
+      "nativeMockRegressions": 201,
+      "syntheticRouteFixtures": 50,
+      "packagedChromiumAssertions": 135,
+      "viewportThemeScreenshots": 16,
+      "artifactId": 16360518464,
+      "offline": true,
+      "providerPostCalls": 0,
+      "htmlDownloadAndReopen": true
+    },
+    "inspection": {
+      "mobile320Light": true,
+      "mobile390Dark": true,
+      "symmetricComposerObserved": true,
+      "independentVisualReview": false,
+      "physicalIosAndroid": false
+    },
+    "sources": {
+      "read": "TULA_Release_Generator_ChatGPT.md + Release_Generator_v3.html BASE_RULES",
+      "originalDivineAffirmationSpecAuthenticated": false,
+      "stemChanged": false
+    },
+    "acceptance": {
+      "acceptedA1A7": 0,
+      "independentSemanticOutputs": 0,
+      "ownerApproved": false,
+      "productionMerge": false
+    },
+    "lastVerifiedPages": {
+      "commit": "0fb236d212b08a9fa93b116a5bdbcaac0c32fc8a",
+      "url": "https://c90ba6c4.atuned-release-alpha-preview.pages.dev",
+      "newDeployVerified": false
+    }
   }
 }
