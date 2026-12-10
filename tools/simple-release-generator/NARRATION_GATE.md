@@ -23,3 +23,12 @@ Nine synthetic deterministic assertions cover consent, voice label, mock-only/no
 - Script preview is **not voice playback**. It will remain optional and unavailable for actual Marin sound until separate owner/provider authorization and a human listening/UX acceptance run. Do not equate mock checks with listening quality.
 - UI commits: `49c30cda19d90109832c678808f9433424f9d26a`, `d24a9d5dc023ee26745c352e4d7fc9b9f785a79c`. Focused test commits: `d5e9ad87bcf0d08cdaae7e103a64d4ec8768890a`, `4a30173476c2996ad50509af5891c7fcd23f082c`.
 - 22/22 isolated JavaScript DOM-double checks executed against the fetched latest HTML and focused test script. No native Node full-suite, actual current-app Chromium, audio, mobile, accessibility tree or provider verification claimed.
+
+## Owner expansion — subject-led audiobook
+Parallel MVP workstream; text remains independently usable. Full local manifest implemented in 2523f569fdbec11c3dde89defdcac2670acad4c4; not yet tested or wired to UI.
+- Product/UX: exact reviewed release subject above player, four chapters, six-phase navigation, pause/resume/seek, speed, voice and optional ambience volume; no autoplay or visible tracker in text view.
+- Engineering: preserve artifact-specific stem and all 200 indexed lines, invalidate audio on revision, handle interruption and cancellation, no silent fallback; test consent, ordering, legacy stem and subject fidelity.
+- Sound: Marin identity verification, pronunciation, natural pauses, phase-sensitive pacing without forced emotional escalation; optional natural spatial ambience, speech intelligibility and loudness review.
+- Intelligence: consume existing reviewed artifact and phase addresses; no second interpretation or unsupported biography. Do not narrate raw story by default.
+- Privacy: explicit consent before remote synthesis, approved server-side transport, quotas, retention and deletion; offline playback only for explicitly available audio. No provider calls authorized in current branch.
+- QA: native manifest tests, packaged offline browser player tests with synthetic audio, physical iOS/Android interruption and accessibility, real Marin listening and owner approval separate. No independent human review claimed.
