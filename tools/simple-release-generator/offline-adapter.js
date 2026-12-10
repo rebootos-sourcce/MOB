@@ -377,6 +377,7 @@
     selfAnger:affirmedCue(story,/\b(?:angry|furious|frustrated|annoyed|resentful|upset)\s+(?:at|with|about)\s+(?:myself|me)\b/i),
    shame:affirmedCue(story,/\b(?:ashamed|shame|embarrassed|humiliated)\b/i),
    guilt:affirmedCue(story,/\b(?:guilt|guilty|remorse|remorseful|regret|regretted)\b/i),
+   selfPunishment:affirmedCue(story,/\b(?:punish(?:ing|ed)? myself|beat(?:ing)? myself up|attack(?:ing|ed)? myself|self[- ]punishment|self[- ]condemnation)\b/i),
    // A possible future loss does not establish experienced bereavement.
    loss:affirmedCue(story,/\b(?:grief|grieving|grieve|mourning|bereaved|died|death|passed away|lost|sad|sorrow)\b/i)
   };
@@ -561,6 +562,13 @@
    if(d.id==='email-perfectionism'&&emailLeft[i])pair=emailLeft[i];
    if(d.id==='application-uncertainty'&&applicationLeft[i])pair=applicationLeft[i];
    if(d.id==='schedule-uncertainty'&&scheduleLeft[i])pair=scheduleLeft[i];
+   // Guilt, anger, or uncertainty is not evidence of self-punishment.
+   // Keep the release/reframe pair indexed and retain explicit reports.
+   if(!reported.selfPunishment){
+    if(i===21&&pair[1].includes('without attacking myself'))pair=[pair[0],'able to assess the limits of {resource} and adjust my expectations'];
+    if(i===25&&pair[1].includes('without punishing myself'))pair=[pair[0],'capable of examining what happened with {choice} and learning from the outcome'];
+    if(i===42&&pair[1].includes('without endless self-punishment'))pair=[pair[0],'capable of distinguishing my actual responsibilities concerning {issue} from what I cannot control'];
+   }
    return ['that I am '+fill(pair[0])+'.','I know that I am '+fill(pair[1])+'.'];
   });
   const R=right.map(([a,b],i)=>{
@@ -576,6 +584,7 @@
    if(d.id==='email-perfectionism'&&emailRight[i])pair=emailRight[i];
    if(d.id==='application-uncertainty'&&applicationRight[i])pair=applicationRight[i];
    if(d.id==='schedule-uncertainty'&&scheduleRight[i])pair=scheduleRight[i];
+   if(!reported.selfPunishment&&i===24&&pair[0].startsWith('punishing myself'))pair=['revisiting past decisions about {choice} without identifying what I can learn','able to identify what I can learn from a previous decision and apply it when appropriate'];
    return ['that I am '+fill(pair[0])+'.','I know that I am '+fill(pair[1])+'.'];
   });
   if(L.length!==50||R.length!==50)throw Error('Contextual rule address mismatch.');
