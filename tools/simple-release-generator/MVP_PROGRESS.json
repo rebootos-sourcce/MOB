@@ -1,7 +1,7 @@
 {
   "schema": "atuned.release-generator.milestone-progress",
   "version": 1,
-  "date": "2026-12-10",
+  "date": "2026-12-11",
   "method": "Checklist readiness = evidence-backed done items / total checklist items (round to whole percent). This is NOT overall product completion, independent semantic quality, physical mobile acceptance, or approval. An A-gate counts checklist-complete only when every item is true. A7 owner approval still required. Full QA must rerun on final frozen source SHA.",
   "governance": "Gate A7 and external human/provider approvals cannot be auto-completed by code. The historical ~70% estimate is discontinued.",
   "remainingRoundEstimate": {
@@ -60,15 +60,18 @@
         },
         {
           "label": "Eight current-head desktop/mobile screenshots inspected",
-          "done": false
+          "done": true,
+          "evidence": "BROWSER_ACCEPTANCE_EVIDENCE.md"
         },
         {
           "label": "Real keyboard/touch/focus flow verified",
-          "done": false
+          "done": true,
+          "evidence": "BROWSER_ACCEPTANCE_EVIDENCE.md"
         },
         {
           "label": "Current-app AX/reduced motion checks verified",
-          "done": false
+          "done": true,
+          "evidence": "BROWSER_ACCEPTANCE_EVIDENCE.md"
         },
         {
           "label": "Independent UX visual approval recorded",
@@ -102,11 +105,13 @@
         },
         {
           "label": "Actual localStorage and multi-tab conflict verified",
-          "done": false
+          "done": true,
+          "evidence": "BROWSER_ACCEPTANCE_EVIDENCE.md"
         },
         {
           "label": "Reopened HTML/JSON, print and legacy imports verified",
-          "done": false
+          "done": true,
+          "evidence": "BROWSER_ACCEPTANCE_EVIDENCE.md"
         },
         {
           "label": "Real-browser user workflow accepted",
@@ -175,7 +180,8 @@
         },
         {
           "label": "Real-origin security and disconnect testing completed",
-          "done": false
+          "done": true,
+          "evidence": "BROWSER_ACCEPTANCE_EVIDENCE.md"
         },
         {
           "label": "Independent security/privacy review signed",
@@ -194,7 +200,8 @@
         },
         {
           "label": "Evidence frozen to one verified commit",
-          "done": false
+          "done": true,
+          "evidence": "A6_ACCEPTANCE_PACKET.md"
         },
         {
           "label": "QA/screenshots/semantic/security acceptance packet complete",
@@ -232,5 +239,5 @@
   "lastVerifiedCodeCommit": "cdc84c9a140ca1cc0b922522960fcb8422314d93",
   "lastVerifiedWorkflowUrl": "https://github.com/rebootos-sourcce/MOB/actions/runs/48610997349",
   "lastVerifiedPublicAppUrl": "https://47abd1c1.atuned-release-alpha-preview.pages.dev",
-  "lastValidationScope": "Exact verified interest-disclosure baseline: 24 native suites, 252 core checks, 153 packaged offline Chromium, 129 localhost Chromium, 19/45 structural candidates, 26 clarification, 5/5 urgent support, zero live providers or independent human reviews. A3 actual-origin story-to-practice browser workflow evidenced with synthetic mock response, consent/cancel, 200 lines, focus and no auto-save. 16/38 evidence-backed checklist; no claim of independent UX, live runtime, multi-tab conflict, or owner approval."
+  "lastValidationScope": "Browser acceptance at verified head a980b05 (docs-only over 0a43673; app code identical): localhost 138 + packaged 159 real-Chromium checks pass, provider mock-only, zero provider POSTs, semanticEvaluation not run. Real Tab/Enter keyboard + visible focus, reduced-motion + AX tree, two-tab localStorage conflict, reopen/print/legacy, real-origin disconnect all exercised; 8 desktop/mobile screenshots inspected (both themes). See BROWSER_ACCEPTANCE_EVIDENCE.md. 23/38 evidence-backed checklist; no claim of independent UX approval, live provider runtime, human semantic scoring, or owner acceptance."
 }
