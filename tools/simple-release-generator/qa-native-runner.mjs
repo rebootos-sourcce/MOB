@@ -30,7 +30,7 @@ const tests=[
  'one-click-service.test.mjs',
  'request-budget.test.mjs',
  'milestone-progress.test.mjs',
- 'marin-option.test.mjs','audiobook-player.test.mjs','qa-native-runner.test.mjs',
+ 'marin-option.test.mjs','audiobook-player.test.mjs','voice-service.test.mjs','qa-native-runner.test.mjs',
  'scope-secret-audit.mjs','scope-secret-audit.test.mjs'
 ];
 const args=process.argv.slice(2),offline=args.includes('--browser-offline'),online=args.includes('--browser-real');

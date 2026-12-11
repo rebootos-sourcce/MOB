@@ -32,3 +32,22 @@ Parallel MVP workstream; text remains independently usable. Full local manifest 
 - Intelligence: consume existing reviewed artifact and phase addresses; no second interpretation or unsupported biography. Do not narrate raw story by default.
 - Privacy: explicit consent before remote synthesis, approved server-side transport, quotas, retention and deletion; offline playback only for explicitly available audio. No provider calls authorized in current branch.
 - QA: native manifest tests, packaged offline browser player tests with synthetic audio, physical iOS/Android interruption and accessibility, real Marin listening and owner approval separate. No independent human review claimed.
+
+## Owner voice ruling + provider seam (2026-12-11)
+Owner ruled Marin is the **default** audiobook voice, voices become user-selectable later (Marin's
+licence lapses ~1 month out), consent is **at most once** then never again, and playback is
+frictionless press-to-play. Recorded in full in `AUDIOBOOK_VOICE_DECISION_2026-12-11.md`.
+- `voice-service.mjs` adds the provider seam, mirroring the live Atüned route `atuned/server/src/voice.js`
+  (ElevenLabs, voice `BSon0EbNL3JIyrAcxA9Z`, model `eleven_multilingual_v2`): a name-keyed voice
+  registry with `marin` default (the client names a key, never a provider voice id), key server-side
+  only (503 by name when unset), nothing that names the person in the outgoing body, render-once
+  cache and a per-account daily budget with refund on failure.
+- `voice-service.test.mjs`: 24 offline checks against a mock provider/cache/budget — default voice,
+  off-list-voice fallback, de-identified body, validation order, cache reuse, budget 429, refund.
+  No network, no key, no generated audio. Proven to bite (leak account id → red; trust client voice
+  id → red) in a scratch copy.
+- **Still unverified, unchanged:** actual Marin synthesis, human listening acceptance, device
+  playback, and the live keyed-backend deploy. The seam is offline-proven only; it does not count
+  toward the text MVP ledger and does not block it. A static Cloudflare Pages build has no server
+  and cannot call the provider; a deployed keyed backend (or a `/api/voice` route on a deployed
+  `server.mjs` with `ELEVENLABS_API_KEY` set) is the remaining owner/infra step.
