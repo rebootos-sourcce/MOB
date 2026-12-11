@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v11 25c6b1f16 2026-12-11 13:12"><head><meta charset="utf-8">
+<html lang="en" data-build="v12 f8a4e9bbd 2026-12-11 13:16"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -94011,7 +94011,17 @@ var AV_LAYERS=[
  {k:'aura', nm:'Auric field', term:'auric field',
   ic:'M12 8.4m-2.3 0a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0-4.6 0M8.2 18.4c.6-2.8 1.9-4.2 3.8-4.2s3.2 1.4 3.8 4.2M12 2.8a9.2 9.2 0 1 1 0 18.4a9.2 9.2 0 1 1 0-18.4'},
  {k:'ebody', nm:'Energy body', term:'energy body',
-  ic:'M12 4.6m-1.9 0a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0-3.8 0M12 8v7M12 15l-3 5.4M12 15l3 5.4M7.4 10.6h9.2M3.6 12.6a8.4 3 0 1 0 16.8 0'}];
+  ic:'M12 4.6m-1.9 0a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0-3.8 0M12 8v7M12 15l-3 5.4M12 15l3 5.4M7.4 10.6h9.2M3.6 12.6a8.4 3 0 1 0 16.8 0'},
+ /* THE WHOLE MASK ON THE BODY, 11 December, the 6 December backlog's
+    "visible full mask reading": the hero reads one mask place by place, and
+    the Body tab already has the switch that reads them all at once on the
+    figure, its Masks key (BMOVL.masks, ui/map.js), drawing every mask's
+    patch and a dot per story where it sits. The same switch, the same icon,
+    here: it sets the lens's own view (BMVIEW.avfig.on), never the Body
+    page's. The avfig view left the masks off when the figure was a small
+    lens, as noise at that size; the figure fills its half now. Open to every
+    tier, like the masks themselves (open:true), so no lock is applied. */
+ {k:'masks', nm:'Masks', term:'mask', open:true, ic:'M4 7.5h16v4.5a8 8 0 01-16 0zM8.2 11.4h2.6M13.2 11.4h2.6'}];
 /* the Layers ring itself: three plates stacked, stroked */
 var AV_LAY_IC='<path d="M12 4.5l8.5 4.2L12 13 3.5 8.7z"/><path d="M3.5 12.3L12 16.6l8.5-4.3"/><path d="M3.5 15.9L12 20.2l8.5-4.3"/>';
 var AVF={el:null, sc:null, raf:0, last:0, live:false, open:false, ov:null, dirty:true, auraKey:''};
@@ -94054,7 +94064,7 @@ function avFigSave(o){AVF.ov=o; try{localStorage.setItem(AVF_KEY,JSON.stringify(
 /* the layers a switch is on for AND the plan can see. A layer switched on
    and then locked by a lapsed plan draws nothing, and its switch reads off */
 function avFigWant(){var ov=avFigOv();
- return AV_LAYERS.filter(function(L){return ov[L.k]&&(typeof lockSees!=='function'||lockSees(L.k));}).map(function(L){return L.k;});}
+ return AV_LAYERS.filter(function(L){return ov[L.k]&&(L.open||typeof lockSees!=='function'||lockSees(L.k));}).map(function(L){return L.k;});}
 /* the one press that picks a seat, from its ring on the orbit or its point
    on the figure: the menu turns to that seat's story, and a tag chosen on
    another seat does not follow it there */
@@ -94125,6 +94135,9 @@ function avFigMount(st,light){
  el.classList.toggle('was',!!at.past);
  el.querySelector('.avf-pts').innerHTML=avFigPts(at);
  if(light)return;
+ /* the Masks layer is the lens view's own switch, and a past stop draws
+    none, because the patches read today's stories */
+ if(typeof BMVIEW!=='undefined'&&BMVIEW.avfig)BMVIEW.avfig.on.masks=(!at.past&&avFigWant().indexOf('masks')>=0)?1:0;
  if(typeof bmRender==='function')bmRender(st.r,el.querySelector('#avfig'));
  avFigScene(st);}
 /* THE LAYERS ARE CHCLOUD'S SCENE, the Character page's torus of round PE,
@@ -94136,7 +94149,9 @@ function avFigMount(st,light){
    stage of its own. It is made only when a layer is first switched on, so a
    person who never opens Layers pays nothing for it. */
 function avFigScene(st){
- var want=avFigWant(), el=AVF.el; if(!el)return;
+ /* the scene is the torus, the aura and the energy body; Masks is drawn by
+    the Body's own renderer and never needs a scene made for it */
+ var want=avFigWant().filter(function(k){return k!=='masks';}), el=AVF.el; if(!el)return;
  var aura=el.querySelector('.avf-aura');
  if(!want.length||typeof CHC==='undefined'){
   if(AVF.sc){if(AVF.sc.cv&&AVF.sc.cv.parentNode)AVF.sc.cv.parentNode.removeChild(AVF.sc.cv); AVF.sc=null;}
@@ -94197,7 +94212,8 @@ function avFigBind(host){
  if(lb)lb.onclick=function(){AVF.open=!AVF.open; renderAvatar();
   var f=document.querySelector('#avbody '+(AVF.open?'[data-avlay]':'[data-avlays]')); if(f)f.focus();};
  host.querySelectorAll('[data-avlay]').forEach(function(el){
-  if(typeof lockApply==='function')lockApply(el,el.getAttribute('data-avlay'),{corner:true});
+  var LL=AV_LAYERS.filter(function(L){return L.k===el.getAttribute('data-avlay');})[0];
+  if(typeof lockApply==='function'&&!(LL&&LL.open))lockApply(el,el.getAttribute('data-avlay'),{corner:true});
   el.onclick=function(){
    if(el.getAttribute('aria-disabled')==='true')return;
    var k=el.getAttribute('data-avlay'), ov={}, o=avFigOv(); for(var x in o)ov[x]=o[x];
@@ -96742,8 +96758,22 @@ function avBecRits(st){
 function avBecLines(){
  if(typeof affGather!=='function')return [];
  return affGather({}).filter(function(x){return x.state==='confirmed'&&x.kind!=='typed';}).slice(0,6);}
+/* "I AM THE [QUALITY] THAT DISSOLVES [PATTERN]", 11 December, the 6
+   December backlog: affThat (engine/affirmgen.js, AVF-10) was built and
+   never placed. It belongs with Become's lines and not with sound, the
+   board's own note, so it is its own group here: one line for each pattern
+   the person tagged at any point, the tag being their own yes, and nothing
+   for a pattern CHILD does not name. Add hands the line to the affirmation
+   sheet as a draft, through the engine's own front door like a typed one. */
+var AV_THAT_MAX=4;
+function avBecThat(){
+ var tags=((CURP&&CURP.avatar)||{}).tags||{}, out=[], seen={};
+ if(typeof affThat!=='function')return out;
+ BANDS.forEach(function(b){var t=tags[b]; if(!t||!Array.isArray(t.add))return;
+  t.add.forEach(function(nm){var x=affThat(nm); if(x&&!seen[x.line]){seen[x.line]=1; out.push(x);}});});
+ return out.slice(0,AV_THAT_MAX);}
 function avBecRail(st){
- var R=avBecRits(st), L=avBecLines(), out='';
+ var R=avBecRits(st), L=avBecLines(), T=avBecThat(), out='';
  out+='<div class="avr-grp"><div class="avr-gh"><span>Rituals</span>'
   +'<i class="avr-q" tabindex="0" data-tip-t="Rituals" data-tip="A practice for each point a pattern you confirmed sits at. Add opens the ritual builder with it in.">?</i></div>';
  out+=R.length?'<ul class="avr-list">'+R.map(function(x){var A=AV_OF[x.at[0]];
@@ -96759,7 +96789,13 @@ function avBecRail(st){
     +'<span class="avr-t"><b>'+esc(x.text)+'</b><i>'+esc((typeof AFF_KIND!=='undefined'&&AFF_KIND[x.kind])||x.kind)+'</i></span>'
     +(showOnly()?'':'<button type="button" class="btn avr-b" data-avbline="'+esc(x.key)+'" aria-label="Add '+esc(x.text)+'">Add</button>')+'</li>';}).join('')+'</ul>'
   :'<p class="avr-none" data-say="empty">Name who you are becoming, or tag a pattern, and its opposite shows here.</p>';
- return out+'</div>';}
+ out+='</div>';
+ if(T.length)out+='<div class="avr-grp"><div class="avr-gh"><span>I am</span>'
+  +'<i class="avr-q" tabindex="0" data-tip-t="I am" data-tip="The quality opposite each pattern you tagged, dissolving it. Add turns one into lines for your ritual.">?</i></div>'
+  +'<ul class="avr-list">'+T.map(function(x,i){
+   return '<li class="avr-row" style="--c:'+(x.b?seatCol(x.b):'var(--accent)')+'"><span class="avr-t"><b data-say="reading">'+esc(x.line)+'</b><i>'+esc(x.pattern)+'</i></span>'
+    +(showOnly()?'':'<button type="button" class="btn avr-b" data-avbthat="'+i+'" aria-label="Add '+esc(x.line)+'">Add</button>')+'</li>';}).join('')+'</ul></div>';
+ return out;}
 /* THE RING SWITCH OVER RELEASE AND BECOME, AVF-33, 11 December (shell/
    body.html says why there is one section). Both lists are still painted on
    every paint, so a hidden one is never stale when it is switched to and
@@ -96841,7 +96877,9 @@ function avRailPaint(st){
       practice in it, the same hand off avRitHTML made before 21 November */
    ritOpen(); RIT.sel={}; RIT.sel[k]=true; RIT.order=[k]; RIT.all=true; ritRender();};});
   R.querySelectorAll('[data-avbline]').forEach(function(el){el.onclick=function(){
-   if(typeof affOpen==='function')affOpen({from:'avatar', key:el.dataset.avbline});};});}}
+   if(typeof affOpen==='function')affOpen({from:'avatar', key:el.dataset.avbline});};});
+  R.querySelectorAll('[data-avbthat]').forEach(function(el){el.onclick=function(){
+   var x=avBecThat()[+el.dataset.avbthat]; if(x&&typeof affOpen==='function')affOpen({from:'avatar', draft:x.line});};});}}
 
 /* ============================================================
    THE SUMMARY, THE RIGHT RAIL'S FIRST AVATAR SECTION, 6 December. His split:
@@ -111935,7 +111973,9 @@ function affOpen(o){
  affCss();
  AFF.o=o; AFF.typed=''; AFF.res=null; AFF.keep=null; AFF.creator=false;
  AFF.srcs=affGather(o).filter(function(x){return x.state==='confirmed';});
- var draft=o.from==='story'&&typeof o.draft==='string'?o.draft:'';
+ /* and from the Avatar's I am lines (avBecThat), a composed line handed in
+    as a draft, so it meets the same front door a typed one does */
+ var draft=(o.from==='story'||o.from==='avatar')&&typeof o.draft==='string'?o.draft:'';
  var pick=null;
  if(draft){pick='typed'; AFF.typed=draft;}
  else if(o.key&&AFF.srcs.some(function(x){return x.key===o.key;}))pick=o.key;
@@ -137991,5 +138031,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010398020"></div>
+<div id="eof" hidden data-len="010401270"></div>
 </body></html>

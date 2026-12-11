@@ -242,6 +242,20 @@ console.log('\n=== the 21 questions, each through the ten points ===');
   setTab(TAB.FIELD); o.home=[...document.getElementById('fdock').children].map(e=>e.id).filter(Boolean).join(',');
   o.left=document.getElementById('avfdock').children.length;
   setTab(TAB.INTAKE); return o;});
+
+ /* the 6 December backlog: affThat's "I am the ... that dissolves ..." on
+    Become, one line per tagged pattern CHILD names, and the Masks layer
+    that draws every mask on the lens's own figure */
+ const th=await p.evaluate(()=>{
+  loadP(0); CURP.avatar=avatarBlank(); CURP.avatar.tags={Heart:{add:['Sad','Rejection']},Root:{add:['Fear']}};
+  setTab(TAB.INTAKE); AV.sub='becoming'; AV.sig=''; renderAvatar();
+  const o={lines:[...document.querySelectorAll('#avbec [data-avbthat]')].map(b=>b.closest('li').querySelector('b').textContent)};
+  o.want=['Fear','Sad'].map(n=>affThat(n).line).sort().join('|');
+  const was=AVF.ov; avFigSave({torus:false,aura:false,ebody:false,masks:true}); AV.sig=''; renderAvatar();
+  o.masksOn=BMVIEW.avfig.on.masks===1; avFigSave({torus:false,aura:false,ebody:false,masks:false}); renderAvatar();
+  o.masksOff=BMVIEW.avfig.on.masks===0; avFigSave(was||{}); return o;});
+ ok(th.lines.slice().sort().join('|')===th.want,'Become carries one I am line per tagged pattern, and none for a word CHILD does not name: '+th.lines.join(' / '));
+ ok(th.masksOn&&th.masksOff,'the Masks layer turns the lens\'s own masks on and off');
  ok(fl.here==='actbar,keylo'&&fl.six===6&&fl.flowShown,'the six and Flow stand on the Avatar rail, '+fl.here);
  ok(/actbar,keylo$/.test(fl.home)&&fl.left===0,'and go home to the Field in its own order, '+fl.home);
 

@@ -87,7 +87,9 @@ function affOpen(o){
  affCss();
  AFF.o=o; AFF.typed=''; AFF.res=null; AFF.keep=null; AFF.creator=false;
  AFF.srcs=affGather(o).filter(function(x){return x.state==='confirmed';});
- var draft=o.from==='story'&&typeof o.draft==='string'?o.draft:'';
+ /* and from the Avatar's I am lines (avBecThat), a composed line handed in
+    as a draft, so it meets the same front door a typed one does */
+ var draft=(o.from==='story'||o.from==='avatar')&&typeof o.draft==='string'?o.draft:'';
  var pick=null;
  if(draft){pick='typed'; AFF.typed=draft;}
  else if(o.key&&AFF.srcs.some(function(x){return x.key===o.key;}))pick=o.key;
