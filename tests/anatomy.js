@@ -56,6 +56,17 @@
                     and the head ruler agrees with the research's own
      8  chart rows  every ANAT row that stands on a reference chart still
                     re-derives from it, within the drift measure.js allows
+     6b duplicates  (11 December) every address research.js DUP says was
+                    renamed off another address's name still names a
+                    structure of its own: not its parent's name, and no
+                    other address's
+     8b seat text   (11 December) the seat sentences say what the anatomy
+                    says: the pineal belongs to one seat, the one address 80
+                    is filed at, and no Crown sentence claims it, a cranial
+                    plexus or a meeting of the head's nerves; the Throat's
+                    level holds the pharyngeal plexus where ANAT places it
+                    (address 68) and its spot is not the suprasternal notch,
+                    five vertebrae below
 
    AND ONE FINDING HELD OPEN, NAMED. The two spine rulers on the Body page,
    ANATSPINE (which places addresses) and BMSPINE (which the pain lines enter
@@ -127,7 +138,12 @@ const PINNED={16:'Conus Medullaris', 28:'Lumbosacral Trunk',
  71:'Internal Branch of the Superior Laryngeal Nerve', 90:'Stria Medullaris of Thalamus', 98:'Amygdala',
  /* added 6 December, from NOSTRUCT, held back until reboot-os's canon.json
     moved first, since regDiff holds NODES to the vendored copy */
- 37:'Lesser Splanchnic Nerve'};
+ 37:'Lesser Splanchnic Nerve',
+ /* added 11 December, BI3a's three duplicate pairs (research.js DUP): the
+    second address of each takes the distinct structure at its own place,
+    each the team's pick from a Rohen 7e page nodes.js names */
+ 51:'Esophageal Plexus', 55:'Cervical Cardiac Branches of the Vagus Nerve',
+ 73:'Spinal Root of the Accessory Nerve'};
 /* vertebrae counted C1 as 1 through the tailbone as 30, which is how figure.js
    counts them and how map.js bmLvY reads a level name */
 function lvIndex(lv){const k=lv.charAt(0), n=parseInt(lv.slice(1),10);
@@ -152,7 +168,7 @@ function load(){
  const text=fs.readFileSync(ENGINE,'utf8');
  const ctx={module:{exports:{}}}; vm.createContext(ctx);
  const raw=vm.runInContext(text+'\n;({ANAT:ANAT,ANATHEAD:ANATHEAD,ANATSPINE:ANATSPINE,BODYPATH:BODYPATH,'
-  +'PMS:PMS,PMTX:PMTX,PMTY:PMTY,NODES:NODES,PMBANDS:PMBANDS})',ctx,{filename:path.basename(ENGINE)});
+  +'PMS:PMS,PMTX:PMTX,PMTY:PMTY,NODES:NODES,PMBANDS:PMBANDS,FLOWSEAT:FLOWSEAT,APC:APC,UNPACK_BASE:UNPACK_BASE})',ctx,{filename:path.basename(ENGINE)});
  /* a plain copy, so the audit can clone it and a vm prototype cannot leak in */
  const D=JSON.parse(JSON.stringify(raw));
  /* nodes.js leaves a comment that opens with the word was and the old name in
@@ -167,7 +183,7 @@ function load(){
  const mc=/^var\s+BMCM\s*=\s*([\d.]+)\s*\/\s*([\d.]+)/m.exec(map);
  if(!mc)throw new Error('tests/anatomy.js cannot find "var BMCM=stature/height" in '+from+'. If it moved, point the gate at it. It must not go blind.');
  D.STATURE=+mc[1]; D.CMUNIT=+mc[1]/+mc[2];
- D.R=JSON.parse(JSON.stringify({NOSTRUCT:RS.NOSTRUCT,OLDNAME:RS.OLDNAME,AMBIG:RS.AMBIG,SAME:RS.SAME,INSIDE:RS.INSIDE,HEADMAP:RS.HEADMAP,RULER:RS.RULER}));
+ D.R=JSON.parse(JSON.stringify({NOSTRUCT:RS.NOSTRUCT,OLDNAME:RS.OLDNAME,AMBIG:RS.AMBIG,DUP:RS.DUP||[],SAME:RS.SAME,INSIDE:RS.INSIDE,HEADMAP:RS.HEADMAP,RULER:RS.RULER}));
  D.CH=JSON.parse(JSON.stringify({FIGS:CH.FIGS,PTS:CH.PTS,MATCH:MA.MATCH}));
  return D;}
 
@@ -235,7 +251,7 @@ function related(D){
    a damaged copy go through exactly the same checks.
    ============================================================ */
 function audit(D){
- const out={shape:[],coverage:[],outside:[],mirror:[],identical:[],names:[],ruler:[],chart:[],rulerGap:[]};
+ const out={shape:[],coverage:[],outside:[],mirror:[],identical:[],names:[],dup:[],seat:[],ruler:[],chart:[],rulerGap:[]};
  const info={};
  const pl=places(D); out.shape.push(...pl.shape);
  const seats=new Set(D.PMBANDS.map(b=>b.b));
@@ -245,6 +261,7 @@ function audit(D){
  const nostruct=new Map(D.R.NOSTRUCT.map(r=>[r.i,r]));
  const oldname=new Map((D.R.OLDNAME||[]).map(r=>[r.i,r]));
  const ambig=new Map((D.R.AMBIG||[]).map(r=>[r.i,r]));
+ const dupl=new Map((D.R.DUP||[]).map(r=>[r.i,r]));
 
  /* 2 coverage */
  const ids=somatic.map(n=>n.i).sort((a,b)=>a-b);
@@ -336,13 +353,54 @@ function audit(D){
  pinned.filter(i=>fixed.indexOf(i)<0).forEach(i=>out.names.push('this gate pins a corrected name for address '+i+' and nodes.js records no correction beside it'));
  pinned.forEach(i=>{const n=D.NODES.find(t=>t.i===i);
   if(n&&n.n!==PINNED[i])out.names.push('address '+i+' reads "'+n.n+'" and the corrected name pinned here is "'+PINNED[i]+'"');});
- fixed.filter(i=>!nostruct.has(i)&&!oldname.has(i)&&!ambig.has(i)).forEach(i=>out.names.push('nodes.js records a correction beside address '+i+', which research.js lists in none of NOSTRUCT, OLDNAME and AMBIG'));
+ fixed.filter(i=>!nostruct.has(i)&&!oldname.has(i)&&!ambig.has(i)&&!dupl.has(i)).forEach(i=>out.names.push('nodes.js records a correction beside address '+i+', which research.js lists in none of NOSTRUCT, OLDNAME, AMBIG and DUP'));
  /* a row in AMBIG or OLDNAME is a claim that a correction was made, so one
     with no correction beside it in nodes.js is a list that ran ahead of the table */
- [...oldname.keys(),...ambig.keys()].filter(i=>fixed.indexOf(i)<0).forEach(i=>out.names.push('research.js lists address '+i+' as corrected out of a retired or ambiguous name, and nodes.js records no correction beside it'));
+ [...oldname.keys(),...ambig.keys(),...dupl.keys()].filter(i=>fixed.indexOf(i)<0).forEach(i=>out.names.push('research.js lists address '+i+' as corrected out of a retired or ambiguous name, and nodes.js records no correction beside it'));
  D.R.NOSTRUCT.filter(r=>!have.has(r.i)).forEach(r=>out.names.push('NOSTRUCT lists address '+r.i+', which is no somatic address'));
  info.nostruct=D.R.NOSTRUCT.map(r=>r.i); info.corrected=fixed; info.ambig=[...ambig.keys()]; info.oldname=[...oldname.keys()];
  info.open=info.nostruct.filter(i=>fixed.indexOf(i)<0);
+ info.dup=[...dupl.keys()];
+
+ /* 6b duplicates. A DUP row is a claim that an address stopped carrying
+    another address's name. Group 6's identical name rule lets a name repeat
+    where research.js relates the two, and INSIDE does relate each DUP pair
+    (a branch, a part), so that rule alone would let the old name come back.
+    This holds it: the address names neither its parent's name nor any other
+    address's, and the parent is still a somatic address with a name. */
+ const nodeBy=new Map(somatic.map(n=>[n.i,n]));
+ (D.R.DUP||[]).forEach(r=>{
+  const a=nodeBy.get(r.i), b=nodeBy.get(r.dupOf);
+  if(!a||!b){out.dup.push('research.js DUP pairs address '+r.i+' with address '+r.dupOf+', and one of them is no somatic address');return;}
+  if(a.n===b.n)out.dup.push('address '+r.i+' is named "'+a.n+'" again, the name of address '+r.dupOf+', which research.js DUP says it was renamed off');
+  const also=somatic.filter(n=>n.i!==r.i&&n.n===a.n).map(n=>n.i);
+  if(also.length)out.dup.push('address '+r.i+' ("'+a.n+'") shares its name with address '+also.join(', ')+', and research.js DUP says it names a structure of its own');
+  if(!r.cite||!/Rohen 7e p\.\d/.test(r.cite))out.dup.push('research.js DUP row for address '+r.i+' cites no Rohen 7e page');});
+
+ /* 8b seat text. Three seat definitions were self contradicted (TASKS.md
+    BI3a, BI3b), and two of them are corrected here, 11 December. */
+ const FS=D.FLOWSEAT||[], fs=k=>FS.find(s=>s.k===k)||{}, apc=b=>(D.APC||[]).find(c=>c.b===b)||{}, G=D.UNPACK_BASE||{};
+ const crown=fs('crown'), throat=fs('throat'), ac=apc('Crown');
+ /* the pineal: one seat, the one address 80 names it at */
+ const pin=somatic.filter(n=>/pineal/i.test(n.n||''));
+ const pinSeat=new Set(pin.map(n=>n.b));
+ if(pinSeat.size!==1)out.seat.push('the pineal is named at '+pinSeat.size+' seats in NODES (address '+pin.map(n=>n.i).join(', ')+'), and it belongs to one');
+ const pinB=[...pinSeat][0], pinK=(D.PMBANDS.find(b=>b.b===pinB)||{}).k;
+ FS.filter(s=>s.k!==pinK).forEach(s=>{
+  const said=[s.nv,s.vt,s.seat,G['level:'+s.k],G['spot:'+s.k],apc((D.PMBANDS.find(b=>b.k===s.k)||{}).b).nv,apc((D.PMBANDS.find(b=>b.k===s.k)||{}).b).d].join(' ');
+  if(/pineal/i.test(said))out.seat.push('the '+s.n+' seat\'s text claims the pineal, which address '+pin.map(n=>n.i).join(', ')+' files at '+pinB);});
+ /* the crown: no plexus and no meeting of nerves at the top of the head */
+ const crownSaid=[crown.nv,crown.vt,G['level:crown'],ac.nv,ac.d].join(' ');
+ if(/plexus/i.test(crown.nv||'')||/cranial plexus|convergence|nerves of the head meet|meeting point of nerves/i.test(crownSaid))
+  out.seat.push('the Crown seat claims a plexus or a meeting of the head\'s nerves at the top of the head, and most cranial nerves attach at the brainstem (Rohen 7e p.31, p.71)');
+ if(crown.nv&&!/plexus/i.test(crown.nv)&&(!crown.nk||crown.nk==='plexus'||!G[crown.nk]))
+  out.seat.push('the Crown seat\'s nerve line is not a plexus and is unpacked by '+JSON.stringify(crown.nk||'plexus')+', which must be a gloss term of its own');
+ /* the throat: its level holds its own plexus where ANAT places it, and its spot is not five vertebrae lower */
+ const m68=D.ANAT.find(r=>Array.isArray(r.ids)&&r.ids.indexOf(68)>=0), lv68=m68&&m68.v?m68.v[0][0]:null;
+ const mv=/^C(\d)\s+to\s+C(\d)/.exec(throat.vt||'');
+ if(lv68===null)out.seat.push('address 68, the pharyngeal plexus, has no spine level in ANAT to hold the Throat seat\'s level to');
+ else if(!mv||lv68<+mv[1]||lv68>+mv[2])out.seat.push('the Throat seat gives its level as '+JSON.stringify(throat.vt)+', and ANAT places its own pharyngeal plexus (address 68) at C'+lv68);
+ if(/notch/i.test(throat.seat||''))out.seat.push('the Throat seat is spotted at '+JSON.stringify(throat.seat)+', below the neck, while its level is '+JSON.stringify(throat.vt));
 
  /* 7 rulers */
  const R=D.ANATSPINE, Hd=D.ANATHEAD;
@@ -419,6 +477,10 @@ say(I.open.length+' still name no real structure, read as the first list less th
 say('corrected out of a retired name (OLDNAME) '+I.oldname.length+': '+I.oldname.join(', ')+'; out of an ambiguous one (AMBIG) '+I.ambig.length+': '+I.ambig.join(', '));
 ok(O.names.length===0,'names: '+O.names.join('; '));
 
+g('6b · duplicates: a name moved off another address stays its own');
+say('research.js DUP lists '+I.dup.length+': '+I.dup.join(', '));
+ok(O.dup.length===0,'duplicates: '+O.dup.join('; '));
+
 g('7 · rulers: the spine and the head');
 say('spine knots '+JSON.stringify(D.ANATSPINE)+', levels asked for '+(I.levels?I.levels[0]+' to '+I.levels[1]:'none'));
 ok(O.ruler.length===0,'rulers: '+O.ruler.join('; '));
@@ -426,6 +488,11 @@ ok(O.ruler.length===0,'rulers: '+O.ruler.join('; '));
 g('8 · chart rows: re-derived from the two reference charts');
 say(I.chartRows+' ANAT rows stand on a chart, carrying '+I.chartAddresses+' addresses. Landmark round trip worst '+I.roundTrip+' units (measure.js\'s bound is '+ROUND_TRIP+')');
 ok(O.chart.length===0,'chart rows: '+O.chart.join('; '));
+
+g('8b · seat text: the pineal, the Crown and the Throat say what the anatomy says');
+say('Crown: '+JSON.stringify((D.FLOWSEAT.find(s=>s.k==='crown')||{}).nv)+' at '+JSON.stringify((D.FLOWSEAT.find(s=>s.k==='crown')||{}).vt)
+ +'; Throat: '+JSON.stringify((D.FLOWSEAT.find(s=>s.k==='throat')||{}).vt)+' at '+JSON.stringify((D.FLOWSEAT.find(s=>s.k==='throat')||{}).seat));
+ok(O.seat.length===0,'seat text: '+O.seat.join('; '));
 
 g('9 · held open, named: the two spine rulers disagree');
 say('same vertebra, two heights, figure units (a unit is '+D.CMUNIT.toFixed(2)+' cm). BMSPINE is what the pain lines enter the spine by, ANATSPINE what places addresses:');
@@ -499,7 +566,16 @@ const BAD=[
  /* above C1 since the ruler took its neck knots, 21 November: C3 is measured now */
  ['an address above the ruler asking it to extrapolate','ruler',d=>{d.ANAT.push({s:'a skull row',ids:[D.NODES[0].i],v:[[0.5,0]]});},[D.NODES[0].i]],
  ['a head ruler that left the research','ruler',d=>{d.ANATHEAD.topZ+=1;},[]],
- ['a chart row moved half a unit','chart',d=>{d.ANAT[anRowF].f[0][0]+=0.5;},D.ANAT[anRowF].ids]];
+ ['a chart row moved half a unit','chart',d=>{d.ANAT[anRowF].f[0][0]+=0.5;},D.ANAT[anRowF].ids],
+ /* 11 December: the duplicates and the seat text */
+ ['a duplicate name put back (51 named the vagus nerve again)','dup',d=>{d.NODES.find(t=>t.i===51).n=d.NODES.find(t=>t.i===65).n;},[51]],
+ ['a DUP name shared with a third address','dup',d=>{d.NODES.find(t=>t.i===1).n=d.NODES.find(t=>t.i===73).n;},[73]],
+ ['a DUP rename with no correction recorded','names',d=>{d.fixed=d.fixed.filter(f=>f.i!==55);},[55]],
+ ['the Crown claiming the pineal again','seat',d=>{d.FLOWSEAT.find(s=>s.k==='crown').vt='pineal, cortical';},[80]],
+ ['the Crown called a plexus again','seat',d=>{d.FLOWSEAT.find(s=>s.k==='crown').nv='Cranial plexus';},[]],
+ ['the Crown text claiming a meeting of nerves again','seat',d=>{d.APC.find(c=>c.b==='Crown').d+=' It is a meeting point of nerves.';},[]],
+ ['the Throat spotted at the suprasternal notch again','seat',d=>{d.FLOWSEAT.find(s=>s.k==='throat').seat='the suprasternal notch';},[]],
+ ['the Throat level moved off its own plexus','seat',d=>{d.FLOWSEAT.find(s=>s.k==='throat').vt='C4 to C7';},[68]]];
 /* The addresses a finding names are the numbers that follow the word address,
    addresses or ids, so a coordinate such as 7.80 in a message can never stand
    in for address 7 or 8. */

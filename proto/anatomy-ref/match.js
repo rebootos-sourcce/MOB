@@ -42,7 +42,7 @@ const MATCH=[
   why:'Apalapa, the side of the chest under the armpit (item 10). Address 56 names no real nerve; its nearest real one, the side branches of the intercostal nerves (BI3a), surface along exactly this line'},
  {ids:[64], pts:['112.matrika'], tier:2,
   why:'The cervical plexus comes out from under the sternocleidomastoid, which the 112 chart names at this point. The marma chart points at Matrika only as a group'},
- {ids:[69,73], pts:['m.amsa','112.trapezius'], tier:2,
+ {ids:[69], pts:['m.amsa','112.trapezius'], tier:2,
   why:'Amsa is the top of the shoulder on the trapezius, and the 112 chart names the trapezius. The accessory nerve is that muscle\'s nerve, but runs across the neck to reach it'},
  {ids:[84], pts:['m.krikatika','112.occiput'], tier:2,
   why:'Krikatika is where the skull meets the spine (item 5). The greater occipital nerve surfaces beside it, rising toward the inion'},

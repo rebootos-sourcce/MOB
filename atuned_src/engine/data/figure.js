@@ -176,6 +176,12 @@ var ANAT=[
  {s:'No structure. Filed at the Crown', ids:[108], at:'crown'},
  /* Torso. The addresses sourced to a vertebral level, by the passes and,
     since 12 November, by the atlas. */
+ /* 55 has been the vagus's cervical cardiac branches since 11 December, not
+    a second spelling of 49's plexus (nodes.js). The branches end in the
+    plexus at the aortic arch (Rohen 7e p.274, p.276), so 55 stays on this
+    point, a branch on the place it reaches, and research.js INSIDE says so.
+    The sentence is not widened to say so: sonification.js SONIFY_NERVE_ROWS
+    finds this row by its exact s, so s is identity here and stays. */
  {s:'Cardiac plexus', ids:[49,55], v:[[11.5,0]]},
  {s:'Celiac plexus', ids:[33,36], v:[[19.5,0]]},
  /* the level is the atlas's: Rohen 7e p.470 gives the lumbar plexus as L1 to
@@ -237,6 +243,15 @@ var ANAT=[
  {s:'Glossopharyngeal nerve, below the angle of the jaw at C2', ids:[70], v:[[2,-2.4],[2,2.4]]},
  {s:'Pharyngeal branch of the vagus, at the pharyngeal plexus, C2 to C3', ids:[68], v:[[2.5,-1.2],[2.5,1.2]]},
  {s:'Cervical sympathetic ganglia, the chain beside C2 to C7', ids:[72], v:[[4.5,-1.9],[4.5,1.9]]},
+ /* 73, the accessory nerve's spinal root, 11 December, tier 2. Rohen 7e p.31
+    gives the root's way into the skull as the foramen magnum, on the midline,
+    and p.67 (item 16) and p.71 (item 19) draw it rising beside the upper
+    cord to the brainstem. The landmark is the foramen magnum and the first
+    vertebra just under it, C1, the ruler's own first knot (BMSPINE's C1
+    label), so the level is read and not extrapolated, and the point is on
+    the midline, so no offset is typed. It sat on 69's shoulder point while
+    it carried 69's own nerve under its other name. */
+ {s:'Spinal root of the accessory nerve, at C1 just below the foramen magnum it rises through', ids:[73], v:[[1,0]]},
  /* 74 at T1, the first rib, which is where the subclavius rises to the
     clavicle and the nerve to it, off the upper trunk of the brachial plexus,
     meets it (p.413, the plexus dissected behind the clavicle). The nerve
@@ -333,8 +348,11 @@ var ANAT=[
  /* 51, the two vagus nerves in the thorax. p.278 draws both down the
     oesophagus and names two of its narrowings by level: "at the level of
     the aortic arch" (B), the Heart knot 11.5, and "at the level of the
-    diaphragm" (C), T10, 17, as for 47. The middle is 14.25. */
- {s:'The two vagus nerves beside the oesophagus, between the aortic arch and the diaphragm', ids:[51], v:[[14.25,-1.2],[14.25,1.2]]},
+    diaphragm" (C), T10, 17, as for 47. The middle is 14.25. Named the
+    oesophageal plexus since 11 December, which is what the two nerves form
+    on exactly this stretch (p.275, p.276, p.278 to 280); the place is the
+    one it always was. */
+ {s:'The oesophageal plexus, the two vagus nerves round the oesophagus between the aortic arch and the diaphragm', ids:[51], v:[[14.25,-1.2],[14.25,1.2]]},
  /* 61, the pulmonary branches of the vagus. p.278 labels them (5) at the
     bifurcation of the trachea (6), the lung roots, which is T4 to T5, the
     Heart knot. */
@@ -419,9 +437,11 @@ var ANAT=[
  {s:'Under the sternocleidomastoid: the cervical plexus',
   ids:[64], c:['112.matrika'], f:[[48.94,20.87],[51.06,20.87]]},
  /* the charts put the top of the shoulder about a unit outside this
-    figure's own, which slopes more; walked in to where a mark is on the body */
+    figure's own, which slopes more; walked in to where a mark is on the body.
+    73 left this row 11 December, for the accessory nerve's spinal root at
+    C1 (the neck rows above). */
  {s:'Amsa, the top of the shoulder on the trapezius: the accessory nerve',
-  ids:[69,73], c:['m.amsa','112.trapezius'], f:[[42.85,21.98],[57.15,21.98]]},
+  ids:[69], c:['m.amsa','112.trapezius'], f:[[42.85,21.98],[57.15,21.98]]},
  {s:'Brihati, beside the spine between the shoulder blades: thoracic nerves and ganglia',
   ids:[50,59], c:['m.brihati','112.T4'], f:[[49.37,28.26],[50.63,28.26]]},
  {s:'Parshvasandhi, the flank over the kidneys: renal and suprarenal plexuses, the adrenal',
