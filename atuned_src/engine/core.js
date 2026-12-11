@@ -46,6 +46,45 @@ W.filter(n=>n.cf&&!NAMED.has(n.i)&&!PLACED.has(n.i)).forEach(n=>{(LEFT[n.cf]=LEF
 Object.keys(LEFT).forEach(c=>{
  const fam=GRAND.test(LEFT[c].map(n=>n.k).join(' '))?'Grandiosity':FAM_OF[c];
  UNNAMED.push({nm:'Diffuse '+(INFER_NOUN[c]||c),hcx:fam,nids:LEFT[c].map(n=>n.i),unnamed:true,diffuse:true});});
+/* THE FOUR FIELD ANCHORS ENTER THE CHAIN, 11 December, on the owner's word
+   that day: "the celestial layers need to be completely wired in... the
+   whole thing needs to be 100% complete." Until then 109 to 112 were the one
+   rung of the 112 that no saboteur, and so nothing above one, could ever
+   reach: every somatic address sat in a library row or an inferred cluster
+   above, and the anchors carry no charge (c is null), so neither rule could
+   take them.
+
+   NOTHING NEW IS INVENTED HERE. Each step is a table already in the build.
+     The seat each anchor extends. Ruled 25 September (compute.js, THE FOUR
+       OUTSIDE THE BODY ARE SQ TOO): the two above extend the Crown and the
+       two below the Root, his torus, and each carries that seat's mean load.
+       FIELD_SEAT names it once; compute() reads it for the load and trace.js
+       for the mask a field address is worn under.
+     The family. HCX_LIB seats each of the six families (its b): collapse
+       drops to the root, dissociation leaves through the crown. Read off the
+       table, never typed, so the anchors above compound as Dissociation and
+       the two below as Collapse. The anchors' own words agree: Identity
+       drift and Signal loss above, the outline with nobody in it; Ungrounded
+       and Undertow below, the structure giving way downward.
+     The rung. An inferred cluster, the same shape core.js already builds for
+       every address no library row holds, fired by compute() at the same
+       3.7 on the mean load of its addresses. One per side, because the two
+       anchors of a side always carry the same load and a cluster of one
+       would be a second name for the other.
+   No charge is given to them. They still hold none of their own, so held,
+   rep, pole and jq stay 0 and the cluster can never read as overshot.
+   canon.json gives all four shock and numbers them another way; that table
+   is MOB's own (registers.js, registers.nodes) and the difference is the
+   owner's, not taken here. Team pick, open to his correction on the live
+   build. tests/engine.js, FW, holds every one of the 112 to a rung. */
+const FIELD_SEAT={'Field-Above':'Crown','Field-Below':'Root'};
+const FIELD_NM={'Field-Above':'Field Anchor Above','Field-Below':'Field Anchor Below'};
+FIELD.forEach(n=>{const seat=W.filter(m=>m.b===FIELD_SEAT[n.b]);
+ n.ang=seat.length?meanAng(seat.map(m=>m.ang)):-Math.PI/2;});
+Object.keys(FIELD_SEAT).forEach(fb=>{
+ const nids=FIELD.filter(n=>n.b===fb).map(n=>n.i);
+ const fam=(HCX_LIB.filter(h=>h.b===FIELD_SEAT[fb])[0]||{}).nm;
+ if(nids.length&&fam)UNNAMED.push({nm:FIELD_NM[fb],hcx:fam,nids:nids,unnamed:true,field:fb});});
 const ALL_SAB=SAB_LIB.concat(UNNAMED);
 const TAU=Math.PI*2, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const CHG2SEAT={fear:'Root',anger:'Solar',shame:'Sacral',disgust:'Sacral',apathy:'Throat',

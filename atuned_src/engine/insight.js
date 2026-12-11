@@ -69,7 +69,9 @@ function leaves(o){if(!o||!o.parts)return o?[o]:[];
    claim, and the caller draws it neutral, never Root. */
 function patSeat(o){
  var by={},best=null,bv=0;
- leaves(o).forEach(function(n){var v=+n.sq||0; if(n&&n.b&&v>0)by[n.b]=(by[n.b]||0)+v;});
+ /* a field anchor counts at the seat it extends (FIELD_SEAT, core.js), 11
+    December, so a field cluster is coloured at the crown or the root */
+ leaves(o).forEach(function(n){var v=+n.sq||0, b=n&&(FIELD_SEAT[n.b]||n.b); if(b&&v>0)by[b]=(by[b]||0)+v;});
  BANDS.forEach(function(b){if((by[b]||0)>bv){bv=by[b];best=b;}});
  return best;}
 /* THE FAMILY A PATTERN BELONGS TO, AND ITS RECORD. 4 November, his live

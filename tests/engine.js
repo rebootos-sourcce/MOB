@@ -13700,7 +13700,7 @@ g('the Field colours a saboteur at the seat its charge sits in, not its first ad
   const LS=LAWSET[p.nm]||{_:E.LAW_DEFAULT};
   SINAMES.forEach(l=>S.law[l]=LS[l]!==undefined?LS[l]:LS._); lawsIn();
   compute().sabs.forEach(s=>{const b=ps(s), at={};
-   s.parts.forEach(n=>{if(n.sq>0)at[n.b]=(at[n.b]||0)+n.sq;});
+   s.parts.forEach(n=>{const sb=E.FIELD_SEAT[n.b]||n.b; if(n.sq>0)at[sb]=(at[sb]||0)+n.sq;});
    if(b!==null&&!BANDS.includes(b))bad.push(p.nm+' '+s.nm+' no such seat');
    if(b===null&&Object.keys(at).length)bad.push(p.nm+' '+s.nm+' carries charge and claims no seat');
    if(b&&Object.keys(at).some(x=>at[x]>at[b]))bad.push(p.nm+' '+s.nm+' a seat holds more than '+b);
@@ -14826,6 +14826,72 @@ g('DEPTH-REG · a reading entry finds its depth record by identity, and every an
  ok(cascadeHits>0,'from a saboteur the cascade climbs to a parent that carries its own depth record, on '+cascadeHits+' of '+cascades);
  ok(E.traceDepthCascade(null,'x')===null&&E.traceDepthJoin(null).ok===false&&E.depthKeysOfNode({type:'complex',id:'A + B'}).length===0,
   'no graph answers null or not ok, and a complex has no depth record');
+}
+
+g('FW · every one of the 112 addresses resolves to a rung of the chain, the four field anchors included, 11 December');
+{
+ /* The owner, 11 December: "the celestial layers need to be completely wired
+    in... the whole thing needs to be 100% complete." Measured before this
+    group: the 108 somatic addresses all sat in a library row or an inferred
+    cluster, and the four field anchors, 109 to 112, sat in none, because they
+    carry no charge and both rules are built on one. core.js, THE FOUR FIELD
+    ANCHORS ENTER THE CHAIN, gives them a cluster per side. Read off the
+    tables, never typed: how many addresses there are, which seat each field
+    band extends, and which family that seat is in HCX_LIB. */
+ const {ALL_SAB,FIELD_SEAT,FIELD_NM,HCX_LIB}=E;
+ const held=new Set(); ALL_SAB.forEach(s=>s.nids.forEach(i=>held.add(i)));
+ const out=NODES.filter(n=>!held.has(n.i)).map(n=>n.i);
+ ok(out.length===0,'every one of the '+NODES.length+' addresses is held by a library row or an inferred cluster, out: '+out.join(', '));
+ const noFet=W.filter(n=>!n.cf).map(n=>n.i);
+ ok(noFet.length===0,'and every somatic address carries a child emotion, so none is left without a fetter: '+noFet.join(', '));
+ const fieldBands=[...new Set(NODES.filter(n=>BANDS.indexOf(n.b)<0).map(n=>n.b))].sort();
+ ok(JSON.stringify(fieldBands)===JSON.stringify(Object.keys(FIELD_SEAT).sort()),'FIELD_SEAT names every field band and nothing else: '+fieldBands.join(', '));
+ Object.keys(FIELD_SEAT).forEach(fb=>{
+  const rows=ALL_SAB.filter(s=>s.field===fb), want=NODES.filter(n=>n.b===fb).map(n=>n.i);
+  const fam=HCX_LIB.filter(h=>h.b===FIELD_SEAT[fb])[0];
+  ok(rows.length===1&&rows[0].unnamed&&rows[0].nm===FIELD_NM[fb],fb+' is one inferred cluster, '+(rows[0]&&rows[0].nm));
+  ok(rows[0]&&JSON.stringify(rows[0].nids)===JSON.stringify(want),'and it holds exactly the anchors of '+fb+', '+want.join(', '));
+  ok(rows[0]&&fam&&rows[0].hcx===fam.nm,'and compounds in '+(fam&&fam.nm)+', the family HCX_LIB seats at the '+FIELD_SEAT[fb]+' it extends');
+  ok(NODES.filter(n=>n.b===fb).every(n=>n.c===null),'and the anchors of '+fb+' still carry no charge of their own');
+  const c=E.codeOf(FIELD_NM[fb]);
+  ok(c.ok&&c.kind==='cluster'&&c.live,'the codes door gives it a live cluster code, '+(c.code||c.why));});
+
+ /* compute() reads them: a crown and a root loaded to the top fire both, on
+    the anchors themselves and at the seat mean, and never as overshot */
+ reset(0,0,6); Object.keys(S.addr).forEach(k=>{delete S.addr[k];});
+ W.forEach(n=>{if(n.b==='Crown'||n.b==='Root')S.addr[n.i]=9;});
+ const x=compute();
+ Object.keys(FIELD_SEAT).forEach(fb=>{
+  const s=x.sabs.filter(o=>o.nm===FIELD_NM[fb]&&!o.over)[0];
+  const seat=W.filter(n=>n.b===FIELD_SEAT[fb]), mean=seat.reduce((a,n)=>a+n.sq,0)/seat.length;
+  ok(!!s,'a loaded '+FIELD_SEAT[fb]+' names '+FIELD_NM[fb]+' on the address route');
+  ok(s&&s.parts.every(n=>n.b===fb)&&Math.abs(s.w-mean)<1e-9,'on its own anchors, at the '+FIELD_SEAT[fb]+'\'s mean load, '+(s&&s.w.toFixed(2))+' against '+mean.toFixed(2));
+  ok(s&&E.patSeat(s)===FIELD_SEAT[fb],'and it is coloured at the '+FIELD_SEAT[fb]+', the seat it extends, '+(s&&E.patSeat(s)));
+  ok(!x.sabs.some(o=>o.nm===FIELD_NM[fb]+' overshot'),'and it is never overshot, since the anchors hold no opposite');});
+ reset(0,0,6); Object.keys(S.addr).forEach(k=>{delete S.addr[k];});
+ const z=compute();
+ ok(!z.sabs.some(o=>o.parts.some(n=>n.i>108)),'an empty field names no field cluster');
+
+ /* and the graph climbs from them: on the worked examples the four anchors
+    are patterns that support their cluster, and the climb from the cluster
+    reaches the character, the top of the chain, at least once */
+ let fired=0, climbed=0, refused=0, top=0;
+ PEOPLE.forEach(p=>{
+  S.doms=[p.dom];S.arcs=[p.a1,p.a2];S.roots=[];buildSoul();
+  CHARGES.forEach(c=>{S.charge[c]=(p.c&&p.c[c])||0;S.replace[c]=(p.rep&&p.rep[c])||0;});
+  const LS=LAWSET[p.nm]||{_:E.LAW_DEFAULT};
+  SINAMES.forEach(l=>S.law[l]=LS[l]!==undefined?LS[l]:LS._); lawsIn();
+  const r=compute(); r.rec='fw:'+p.nm;
+  const fs=r.sabs.filter(o=>o.parts.some(n=>n.i>108)); if(!fs.length)return; fired++;
+  const gr=E.traceFromRecord({id:'fw:'+p.nm},[],r); refused+=gr.refused.length;
+  fs.forEach(o=>{if(o.parts.every(n=>gr.edges.some(e=>e.from==='pattern:'+n.i&&e.edge==='supports'&&e.to==='saboteur:'+o.nm)))climbed++;});
+  const seen=new Set(), q=NODES.filter(n=>n.i>108).map(n=>'pattern:'+n.i);
+  while(q.length){const k=q.shift(); if(seen.has(k))continue; seen.add(k);
+   gr.edges.forEach(e=>{if(e.from===k&&e.edge==='supports')q.push(e.to);});}
+  if([...seen].some(k=>/^character:/.test(k)))top++;});
+ ok(fired>0,'a field cluster fires on '+fired+' of the '+PEOPLE.length+' worked examples');
+ ok(refused===0,'and their graphs refuse no edge, '+refused);
+ ok(climbed>0&&top>0,'every anchor supports its cluster in the graph ('+climbed+'), and from the anchors the climb reaches the character on '+top);
 }
 
 console.log('\n===== '+P+' passed, '+F+' failed, '+XF+' expected red =====');
