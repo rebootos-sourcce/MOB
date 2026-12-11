@@ -2226,8 +2226,20 @@ var AV_CSS=[
  /* the right rail's section bodies carry no inset of their own (Insight
     draws its own card), so Become takes the same 16 pixels Insight's text
     sits in at, and nothing in it is pressed against the rail's edge */
- '#avsum,#avrel,#avbec,#avemb{padding:0}',
+ '#avsum,#avrel,#avbec{padding:0}',
  '#avnrg .avd-card{background:none;border:0;box-shadow:none;padding:0;margin:0}',
+ /* THE ALIGNMENT PASS, 11 December, his words: "I need the art direction
+    team on this to get this in alignment with the field and the body." One
+    tile on this page, the Field's own (.fdock .rb-orb): --panel-2 ground,
+    --edge-2 hairline, --r-s corner. The rail's cards had four corners (10,
+    12, 14, 16) and two hairlines; the stage's card sat at the panel's own 16
+    corner, a card drawn like the panel it stands in. */
+ '#lpanel .av-card,#avbody .avhm{border-radius:var(--r-s);border-color:var(--edge-2)}',
+ /* the Field section's dock kept the 16 pixel lead and the 16 pixel margin
+    the six used to stand behind; with the six on the stage Flow sat 32
+    pixels under its head where every other section's body starts at 0 */
+ '#avfdock{padding-top:0}',
+ '#avfdock>#keylo{margin-top:0}',
  '#avnrg .avd-hd{display:none}',
  /* THE RING SWITCH, AVF-33. Two rings in the header row, the two marks the
     sections used to carry, each inside a ring. The picked one is gold, ring
@@ -2247,7 +2259,7 @@ var AV_CSS=[
  '.avr-gh{display:flex;align-items:center;justify-content:space-between;font-size:12px;letter-spacing:.02em;color:var(--dim)}',
  '.avr-q{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1px solid var(--edge-2);font-size:11px;color:var(--mid);cursor:help}',
  '.avr-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}',
- '.avr-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:10px;border:1px solid var(--edge-2);border-left:3px solid var(--c);background:var(--panel)}',
+ '.avr-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:var(--r-s);border:1px solid var(--edge-2);border-left:3px solid var(--c);background:var(--panel-2)}',
  '.avr-t{display:flex;flex-direction:column;gap:2px;min-width:0}',
  '.avr-t b{font-size:14px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis}',
  '.avr-t i{font-style:normal;font-size:12px;color:var(--dim)}',
@@ -2256,7 +2268,7 @@ var AV_CSS=[
  '.avr-none{margin:0;font-size:13px;color:var(--dim);line-height:1.45}',
  /* THE POTENTIAL SLIDER, the full width of the page under everything, its
     eleven stops labelled under the track at even spacing. */
- '.avpot{display:flex;flex-direction:column;gap:10px;padding:16px;margin-top:16px}',
+ '.avpot{display:flex;flex-direction:column;gap:10px;padding:16px;margin-top:0}',
  '.avpot-hd{display:flex;align-items:center;gap:10px;font-size:14px}',
  '.avpot-hd b{font-weight:600;color:var(--ink)}',
  '.avpot-v{color:var(--mid);font-variant-numeric:tabular-nums;margin-right:auto}',
@@ -2296,7 +2308,9 @@ var AV_CSS=[
  '#avinsp .avm-tabs{display:grid;grid-template-columns:1fr 1fr}',
  '#avinsp .avm-tabs .avs-sb{padding:0 8px;font-size:14px;white-space:nowrap}',
  '#avemb:empty{display:none}',
- '#avemb{padding:0 16px 16px}',
+ /* flush with Release and Become under it, measured 16 pixels in from
+    both on the left rail, 11 December's alignment pass */
+ '#avemb{padding:0 0 16px}',
  '.avr-who{padding:4px 0 12px}',
  '.avr-who .avi{justify-content:flex-start}',
  '.avr-who .avi-ed{grid-template-columns:minmax(0,1fr)}',
@@ -2423,7 +2437,7 @@ var AV_CSS=[
  '.avin-t b{font-size:16px;font-weight:600;color:var(--ink)}',
  '.avin-t i{font-style:normal;font-size:12.5px;color:var(--dim)}',
  '.avin-vals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}',
- '.avin-v{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border-radius:12px;border:1px solid var(--edge-2);background:var(--panel)}',
+ '.avin-v{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border-radius:var(--r-s);border:1px solid var(--edge-2);background:var(--panel-2)}',
  '.avin-l{font-size:12px;color:var(--dim)}',
  '.avin-n{font-size:18px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}',
  '.avin-n small{font-size:.6em;color:var(--mid);margin-left:1px}',
@@ -2820,7 +2834,13 @@ function renderAvatar(){
     panel handed back to its own reading rather than left asking */
  if(!avAiPaint()&&document.querySelector('#insight .avai')&&typeof railInsight==='function')railInsight();
  if(typeof avMkInPaint==='function')avMkInPaint(st);
- avSumPaint(st); avPanePaint();}
+ avSumPaint(st); avPanePaint();
+ /* the figure and the mask stand on the render ground the Body, the Field and
+    the Compass stand on, #101010 and the faint seat glow (glowApply,
+    ui/rings.js); Boundary is a reading surface and keeps the panel */
+ document.body.classList.toggle('avrender',avHome());
+ var iqh=document.getElementById('iq');
+ if(iqh)iqh.style.backgroundImage=(avHome()&&typeof glowCss==='function'&&!document.body.classList.contains('punch')&&!document.body.classList.contains('flat'))?glowCss(st.r):'';}
 /* POINT AND MASK COME RIGHT AFTER THE STAGE ON A PHONE, 6 December, the
    review of the new layout: under 1180 the columns stack, centre first, so
    the left rail's two sections, the detail of what a person just tapped on
