@@ -35,7 +35,7 @@
                     figure question. They are on main now under
                     docs/data/compass/ (the shadow figure registry, the
                     teacher opposites registry, the Inferno wiring overlay
-                    and the realm to law crosswalk), each with its approval
+                    and the realm-to-law file), each with its approval
                     and every marker it flipped recorded at its top, and
                     XW_CANON (engine/data/xwcanon.js, written by
                     tools/shadow-canon.js) carries them as rows here. They

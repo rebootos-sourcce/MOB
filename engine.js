@@ -5890,9 +5890,9 @@ var HARM_IC={
    XW_CANON. WRITTEN BY tools/shadow-canon.js emit. DO NOT EDIT BY HAND.
 
    The registries the owner approved as canon on 11 December, as rows of
-   the crosswalk's research only label (engine/data/crosswalk.js): the
-   shadow figure registry, the teacher opposites registry, the Inferno
-   wiring overlay's edges and the realm to law crosswalk's routes. src
+   the achievements table's own research only label: the shadow figure
+   registry, the teacher opposites registry, the Inferno wiring
+   overlay's edges and the realm-to-law file's routes. src
    names the file in XW_CANON_SRC, each under docs/data/compass/ with its
    approval recorded at its top. Read, never earned: achievementsRead
    reads only challenge and legacy mark rows. Count them off xwRows, not
@@ -6238,7 +6238,7 @@ const XW_CANON=[
                     figure question. They are on main now under
                     docs/data/compass/ (the shadow figure registry, the
                     teacher opposites registry, the Inferno wiring overlay
-                    and the realm to law crosswalk), each with its approval
+                    and the realm-to-law file), each with its approval
                     and every marker it flipped recorded at its top, and
                     XW_CANON (engine/data/xwcanon.js, written by
                     tools/shadow-canon.js) carries them as rows here. They
