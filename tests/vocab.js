@@ -69,7 +69,8 @@ const ALLOW=[
   'a symptom a person reports, in their own words, not charge at a place'],
  [/\bTension accumulation\b/g,
   'a band of the cards\' escalation curve, a felt rise in pressure, not charge at a place'],
- [/\bbreaks? the tension\b/gi, 'the Jester\'s idiom, a room\'s mood'],
+ [/\bbreaks? (the )?tension\b/gi, 'the Jester\'s idiom, a room\'s mood'],
+ [/\bthe 17 November False Light\b/g, 'provenance inside a DESCENT reference row (inferenceBasis), naming the word the sweep replaced; never printed'],
  [/\ba tension line\b/gi, 'the sound map\'s note for how taut a drawn line is'],
  [/\btension (reduction|reduces|relief)\b|\bsustain tension\b/gi,
   'the revived, not yet reviewed 96 pattern library (engine/data/patterns96.js); '
@@ -79,22 +80,34 @@ const ALLOW=[
  /* the Wisdom school glossary is a port of the codex, and its Chakra entry
     is the entry that says a chakra is an assemblage point. Allowed only as
     that entry's own title and text, read off the table at run time. */
- ['KB_CHAKRA','the Wisdom school glossary entry ported from the codex, the book and canon sources are not swept']];
+ ['KB_CHAKRA','the Wisdom school glossary entry ported from the codex, the book and canon sources are not swept'],
+ /* two build products this repository does not author, each marked do not
+    edit: LETGO_PACKS (tools/regen-letgo.cjs, the Reboot-OS Let Go list, every
+    line a sentence a person says aloud about their own body) and DEEP_PSYCHE
+    (tools/build-deep-psyche-app.js, the deep psychological record registry).
+    A rename belongs in their sources and a regeneration. Allowed only as
+    their own strings, read off the tables at run time, so the same word in
+    any other string still fails. Team pick, 6 December. */
+ ['GENERATED','LETGO_PACKS and DEEP_PSYCHE, generated, renamed at their source']];
+let GEN=[];
+const genText=s=>{s=String(s); return s.length>=8&&GEN.some(t=>t===s||t.indexOf(s)>=0);};
 
 /* A WORD IN A STRING IS CODE when it touches an identifier character: a
    data-seat= or a .seat in a selector a table carries, or a seat:root key.
    Screens never print those; tables do, and this keeps them out. */
-const isCode=(s,a,b)=>/[\w$.#\-\[]$/.test(s.slice(Math.max(0,a-1),a))||/^([\w$\-=(\]]|:[^\s']|:$)/.test(s.slice(b,b+2));
+const isCode=(s,a,b)=>/[\w$.#\-\[]$/.test(s.slice(Math.max(0,a-1),a))||/^([\w$\-=(\]]|:[^\s']|:$)/.test(s.slice(b,b+2))
+ ||(s.charAt(a-1)==='"'&&/^"(\s*:|\])/.test(s.slice(b,b+3)));   /* a JSON key, "seat":"3rd Eye", or a selector value, [data-lens-panel="seat"] */
 
 function hits(s,kbText){
  let t=String(s);
- for(const [re] of ALLOW){ if(re==='KB_CHAKRA')continue; t=t.replace(re,m=>' '.repeat(m.length)); }
+ for(const [re] of ALLOW){ if(typeof re==='string')continue; t=t.replace(re,m=>' '.repeat(m.length)); }
  const out=[];
  for(const [nm,re] of RETIRED){
   const g=new RegExp(re.source,'gi'); let m;
   while((m=g.exec(t))){
    if(isCode(t,m.index,m.index+m[0].length))continue;
    if(nm==='chakra'&&kbText(s))continue;
+   if(nm!=='seat'&&genText(s))continue;
    out.push(nm);}}
  return out;}
 
@@ -107,8 +120,12 @@ const COLLECT=`(function(){
   var p=n.parentElement; if(!p||SKIP[p.tagName])continue;
   if(p.closest('#vocab-probe-skip'))continue;
   var whole=(p.textContent||'').replace(/\\s+/g,' ').trim();
+  /* the label's own box and the one around it: the Avatar's percent is a
+     sibling of its label (<span>45%<small>Whole</small></span>), so the
+     label's own text never carries the figure it labels */
+  var up=p.parentElement&&p.parentElement!==document.body?(p.parentElement.textContent||'').replace(/\\s+/g,' ').trim():'';
   out.push({k:p instanceof SVGElement&&p.tagName.toLowerCase()==='title'?'svgtitle':'text',
-   s:t.replace(/\\s+/g,' ').trim(), ctx:whole.slice(0,240), id:(p.closest('[id]')||{}).id||''});}
+   s:t.replace(/\\s+/g,' ').trim(), ctx:whole.slice(0,240), up:up.slice(0,240), id:(p.closest('[id]')||{}).id||''});}
  var ATT=['title','aria-label','aria-description','alt','placeholder','data-tip','data-tip-t','data-tip-k','data-tip-a','data-tip-n','data-tooltip','data-hint'];
  var all=document.body.querySelectorAll('*');
  for(var i=0;i<all.length;i++){var e=all[i]; if(SKIP[e.tagName])continue;
@@ -186,7 +203,7 @@ const WALK_TABLE=`(function(name){
  walk(v,name,0); return out;})`;
 
 (async()=>{
-const b=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+const b=await chromium.launch({executablePath:process.env.CHROME||require('playwright').chromium.executablePath()});
 require('./net.js').guardBrowser(b);
 const found=new Map();   /* word|string -> {where:Set} */
 let KB=[];
@@ -201,8 +218,8 @@ const note=(where,items)=>{for(const it of items){const s=String(it.s!=null?it.s
 /* WHOLE: Becoming and Complete retire only where they label the Avatar's
    percent: a label beside a percent, a tooltip row that names it, or a
    sentence that reads a percent complete. */
-const wholeKeys=items=>{const out=[];for(const it of items){const s=String(it.s||''), c=String(it.ctx||'');
- const bad=(it.k==='text'&&/^(Becoming|Complete)$/.test(s)&&/\d\s*%/.test(c))
+const wholeKeys=items=>{const out=[];for(const it of items){const s=String(it.s||''), c=String(it.ctx||''), u=String(it.up||'');
+ const bad=(it.k==='text'&&/^(Becoming|Complete)$/.test(s)&&(/\d\s*%/.test(c)||(u.length<=40&&/\d\s*%/.test(u))))
   ||(it.k==='data-tip-n'&&/(^|;)\s*(Becoming|Complete)\s*\|/.test(s))
   ||/\d\s*%\s*(complete|becoming)\b/i.test(s)||/\bpercent (complete|becoming)\b/i.test(s);
  if(bad)out.push('whole | '+s.slice(0,120)+(c?'  <'+c.slice(0,80)+'>':''));}return out;};
@@ -216,6 +233,11 @@ for(const [w,h,wn] of [[1600,1000,'1600'],[390,844,'390']]){
  await p.addInitScript(CANVAS_HOOK);
  const errs=[]; p.on('pageerror',e=>errs.push(e.message));
  await p.goto(FILE); await booted(p); await p.waitForTimeout(1200);
+ if(!GEN.length)GEN=await p.evaluate(()=>{var o=[], re=/tension|chakra/i;
+  function walk(x,d){ if(x==null||d>9)return; if(typeof x==='string'){ if(re.test(x))o.push(x); return; }
+   if(typeof x!=='object')return; (Array.isArray(x)?x:Object.keys(x).map(function(k){return x[k];})).forEach(function(y){walk(y,d+1);}); }
+  try{ walk(letgoPacks().packs,0); }catch(e){} try{ walk(DEEP_PSYCHE,0); }catch(e){}
+  return o;});
  if(!KB.length)KB=await p.evaluate(()=>{var o=[]; try{(GLOSS||[]).forEach(function(g){var t=(g.t||'')+' '+(g.d||''); if(/chakra/i.test(t)){o.push(g.t);o.push(g.d);}});}catch(e){} return o;});
 
  /* ---- the gate against known bad cases, before it is trusted ---- */
@@ -237,7 +259,9 @@ for(const [w,h,wn] of [[1600,1000,'1600'],[390,844,'390']]){
   ok(wholeSeen>=2,'and finds Complete labelling a percent, as a label and as a tooltip row, saw '+wholeSeen);
   ok(hits('tension headache, migraine',kbText).length===0&&hits('Pride as false light.',kbText).length===0,
    'and an allowed phrase passes, so the allow list is read');
-  ok(hits('[data-seat="Root"]',kbText).length===0&&hits('seat:root',kbText).length===0,'and code in a string is not copy');
+  ok(GEN.length>0&&hits('Holding tension where the charge sits, a new line',kbText).length===1,
+   'and a generated table\'s exemption reaches only its own strings, saw '+GEN.length+' held');
+  ok(hits('[data-seat="Root"]',kbText).length===0&&hits('seat:root',kbText).length===0&&hits('{"seat":"Heart"}',kbText).length===0&&hits('#ana [data-lens-panel="seat"]',kbText).length===0&&hits('"the seat": a line',kbText).length===1,'and code in a string is not copy, a JSON key included, while a quoted seat in a sentence still fails');
   await p.evaluate(()=>{var d=document.getElementById('vocab-bad'); if(d)d.remove(); window.__vcv=[];});}
 
  const tabs=await p.evaluate(()=>TABDEF.map(t=>({nm:t.nm,k:t.k})).concat(Object.keys(TABEXTRA).map(k=>({nm:TABEXTRA[k].nm,k:TABEXTRA[k].k}))));

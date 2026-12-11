@@ -71,7 +71,8 @@ function tsWord(type,id){
  if(type==='pattern'&&/^fetter:/.test(String(id)))return 'fetter';
  if(type==='pattern')return 'address';
  return {saboteur:'saboteur', complex:'complex', hyper_complex:'hyper-complex',
-  super_complex:'super-complex'}[type]||type;}
+  super_complex:'super-complex', mask:'mask', archetype:'archetype', domain:'domain',
+  character:'character'}[type]||type;}
 
 /* one resolved parent or child, as a row: its name, its kind, and its own
    real content quoted exactly as traceSummaryCard reads it (coherent and
@@ -118,43 +119,23 @@ function tsChainUp(g,key){
   levels.push(next);
   frontier=next.map(function(pt){return pt.key;});}
  return levels;}
+/* ONE LINE OF THE SAME CLIMB, 29 November, for the info rail's Chain block
+   (railChain, ui/inforail.js). tsChainUp above takes every parent of every
+   node on a rung, so from one address it fans out to six saboteurs and five
+   masks: right for a drill that lists a rung, too wide for one line a person
+   reads parent to child. This walks the same real 'supports' edges, one
+   traceSummary call a rung exactly as tsChainUp does, and keeps one parent a
+   rung: the one pick(parents) names, or the first. Same entries, same
+   decorated shape, and the same stop at the chain's own floor; seen guards
+   the same loop. */
+function tsChainLine(g,key,pick){
+ if(!traceIsGraph(g)||typeof key!=='string')return [];
+ var seen={}, line=[], k=key; seen[k]=true;
+ for(;;){
+  var res=traceSummary(g,k); if(!res.ok)break;
+  var ps=(res.parents||[]).filter(function(pt){return !seen[pt.key];});
+  if(!ps.length)break;
+  var pt=(pick&&pick(ps))||ps[0];
+  seen[pt.key]=true; line.push({pt:pt,n:ps.length}); k=pt.key;}
+ return line;}
 
-/* THE BLOCK ITSELF, appended to an existing drill. type/id are the real
-   graph key (traceKey): 'pattern'/address-number for an address,
-   'pattern'/'fetter:X' for a fetter, 'saboteur'/'complex'/'hyper_complex'/
-   'super_complex' with the node's own real .nm for the chain's four
-   rungs, the exact id traceFromRecord itself keys them by
-   (engine/trace.js, TRACE_CHAIN_OF.forEach, node(row.type,x.nm,...)).
-
-   Silent and honest on an unread record, the same idiom renderGates and
-   loopPaint already use: a cold record shows the sentence that explains
-   why, never a blank box and never an invented reading.
-
-   HAD NO CALLER FROM 16 NOVEMBER TO 21 NOVEMBER. Its last line printed
-   traceSummary's narrated paragraph, the engine describing its own graph
-   to the person, which he struck on 4 November wherever a selection
-   summary is built ("That's a big no. We don't do that.", DECISIONS.md,
-   the selection summary reads from the real records). It came off
-   runDrill that day, was wired back onto the fetter drill on 11 November
-   because this function was still here, and came off the fetter and
-   address drills on 16 November. That one line (the Source AI paragraph
-   below the rows) is gone now, for good, not stripped at each call site;
-   everything above it was always real rows (tsPartRow) and stays. Its
-   real caller is chGraph() in ui/character.js, 21 November, which climbs
-   past this function's own one hop with tsChainUp above and renders every
-   rung with tsPartRow directly; this function itself still has no caller,
-   kept for a drill that wants one hop and not the whole climb. traceSummary
-   itself stays live either way: insightRead (engine/insight.js) reads the
-   same records through the chain and never its summary. */
-function tsBlockHtml(type,id){
- var g=tsCurrentGraph();
- if(!g)return '<div class="pm-eye">Feeds up</div>'
-  +'<p class="ad-p">Nothing read yet. Write a line in the Journal and this fills in from it.</p>';
- var res=traceSummary(g,traceKey(type,id));
- if(!res.ok)return '<div class="pm-eye">Feeds up</div>'
-  +'<p class="ad-p">'+esc(res.why)+'</p>';
- var up=res.parents||[], h='';
- h+='<div class="pm-eye">Feeds up'+(up.length?' ('+up.length+')':'')+'</div>';
- if(up.length)h+='<div class="ts-rows">'+up.map(tsPartRow).join('')+'</div>';
- else h+='<p class="ad-p">Nothing sits above it yet on this graph: either the chain stops here by design, or this one has not compounded with another of its kind yet.</p>';
- return h;}

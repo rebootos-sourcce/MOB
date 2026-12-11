@@ -153,6 +153,17 @@ record, on the device, never the text of an earlier entry. Without them its
 ladder stops at eight and never reaches the root. `reviews/SPEC-source-ai.md`,
 "What This Ruling Does Not Settle".
 
+*6 December, ruled by him.* "Source should have access to a person's past
+and present. It's not a privacy issue for it to have access to something it
+had prior access to." Source AI may read a person's own earlier entries, on
+their own device, to read the current one. This is still the narrower grant
+than a corpus leaving the device, which stays closed: the name still never
+leaves it, a key still replaces it, and the record is still never held
+joined to the story off device. What this settles is only the on-device
+reach named above; whether anything is built wider than the seat-keys-only
+version already shipped is a separate, un-asked build question, not part of
+this ruling.
+
 **13. `inferred:false` says the person named the axis. May the product then
 print the address names it chose?**
 
@@ -170,6 +181,14 @@ The fix is not a tuning. Either the flag splits in two, one for the axis and one
 for the address, or a reading never prints an address name at all and shows the
 band and the axis instead. The second is a smaller product and an honest one.
 Both are his call because both change what a person is told about themselves.
+
+*5 December, answered by him.* "The Source AI doesn't need to guess the
+person's body location. It needs to ask them. And it doesn't need to ask them
+right out of the gate." Built for the place in the body: Source AI no longer
+says a place the person did not say, and asks "Where do you feel it right
+now?" once three things are said and the feeling has come back. The release
+still runs on, and names, the four addresses the sort picked; asking which
+address is the follow up. `DECISIONS.md`, "Source AI asks where it is felt".
 
 ## WHAT THE SYSTEM IS LOOKING FOR
 

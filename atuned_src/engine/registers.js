@@ -35,12 +35,12 @@ const REG_MAP=[
  ['registers.fetters','mob',['CHILD'],'canon.json gives some of its nine an address, CHILD gives none, and which roster of nine is canon is open in canon.json itself'],
  ['registers.ladders','ported',['CHARGE_LADDER'],'no table here had them'],
  ['registers.saboteurs','mob',['SAB33','SABDEF'],'some charge band rows differ in a number or a charge, and canon.json still prints S02 as Controller'],
- ['registers.complexes','mob',['CODE_STRUCT'],'coded here and never stored. compute() pairs two saboteurs of one family, and some of these sit across two or three'],
- ['registers.hyper_complexes','mob',['CODE_STRUCT','HCX_LIB'],'coded here. By the family arithmetic here, most of them land a rung higher, as a super complex'],
+ ['registers.complexes','mob',['CODE_STRUCT','CODE_PARTS'],'coded here and never stored, and CODE_PARTS says which saboteurs make each. compute() pairs two saboteurs of one family, and some of these sit across two or three'],
+ ['registers.hyper_complexes','mob',['CODE_STRUCT','CODE_PARTS','HCX_LIB'],'coded here. By the family arithmetic here, most of them land a rung higher, as a super complex'],
  ['registers.amplifiers','ported',['AMPLIFIER'],'no table here had them. The nerve is read off NODES'],
  ['registers.archetypes','mob',['ARCH18'],'canon.json gives each archetype two saboteurs and two points, ARCH18 one of each, and the pairings differ'],
- ['registers.jungian','mob',['ARCH'],'canon.json has Orphan, Outlaw and Caretaker where ARCH has Everyman, Rebel and Caregiver'],
- ['registers.masks','mob',['MASKS'],'the two lists of masks differ in members and in points'],
+ ['registers.jungian','mob',['ARCH'],'canon.json has Orphan, Outlaw and Caretaker where ARCH has Everyman, Rebel and Caregiver, and each is an alias of that code'],
+ ['registers.masks','mob',['MASKS'],'the two lists of masks differ in members and in points. Religious or Moral is Ideological, under a second name, MASK_AS'],
  ['registers.axes','mob',['VERP'],'its axes are the six gates here, taken in pairs. Here the word axes means the nine child emotions'],
  ['registers.domains','mob',['DOMAINS','DOMDEF'],'canon.json files its domains in four families and has no Provision, and DOMAINS and DOMDEF name four of them two ways'],
  ['registers.laws','mob',['SI','HARM'],'canon.json numbers its laws another way, in four groups, and names some of them otherwise'],
@@ -56,7 +56,8 @@ const REG_MAP=[
  ['time_axis','held',[],'how a release settles over the days after it. Nothing here models it, and the rebound days were taken off the release screen by his ruling of 27 September'],
  ['evidence','held',[],'trial and practice figures about the method. Not product data'],
  ['contraindications','held',[],'when a release should not be run, or should be paced. The release screens hold the product\'s own wording'],
- ['open_rulings','held',[],'the owner\'s open questions in that file, carried into CANON-MERGE-PLAN.md']];
+ ['open_rulings','held',[],'the owner\'s open questions in that file, carried into CANON-MERGE-PLAN.md'],
+ ['resolved_rulings','held',['AMPLIFIER'],'the open questions he has closed, his words and the day. Each one is applied to the table it names and regDiff holds that table, so the record itself is not carried a second time']];
 
 /* the ported tables, by register, as regDiff reads them */
 function regDiff(canon){

@@ -2817,6 +2817,16 @@ function uniMount(target){
      told to paint at its new size now (SrcFace.refit, ui/srcface.js) and
      never shows its old bitmap stretched into the new box for a frame */
   if(typeof window.SrcFace.refit==='function')window.SrcFace.refit();
+  /* THE DOT AND THE FLANKING ICONS CATCH UP RIGHT HERE TOO, 2 December.
+     stHeroPlace (storyui.js) reads the circle's real box off this same
+     canvas to place the recording dot, Talk, the keyboard and Dashboard
+     beside it; it already runs on every stRender, but the boot intro hands
+     her into #stuni outside that render (the note above this function),
+     so the first thing shown after boot was wherever the last stRender
+     before the intro left them, not where this new box actually is. One
+     call here, the same call a render already makes, closes that gap
+     without the person having to do anything first. */
+  if(typeof stHeroPlaceSoon==='function')stHeroPlaceSoon();
   return true;}
  if(window.SrcFace)window.SrcFace.pause();
  if(window.Uni&&window.Uni.resume)window.Uni.resume();

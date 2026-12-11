@@ -4,12 +4,16 @@
 # The digest is docs/WHATS-RUNNING.md, a short plain text file the team writes
 # and the owner approves. It is NOT the internal status board: the privacy
 # check on the server design found the board carries internal rulings, things
-# waiting on the owner, percents of internal modules and a separate
-# application, none of which may reach a channel anyone with the app's public
-# invite can read. So the file is curated by hand, and this workflow refuses
-# it unless its front matter says status: approved, and refuses any text that
-# carries a term from the deny list below, a percent sign, or a dash the house
-# voice does not use. A draft never posts.
+# waiting on the owner and a separate application, none of which may reach a
+# channel anyone with the app's public invite can read. So the file is curated
+# by hand, and this workflow refuses it unless its front matter says status:
+# approved, and refuses any text that carries a term from the deny list
+# below, or a dash the house voice does not use. A draft never posts.
+#
+# Numbers and percent signs post like any other text since 3 December. The
+# first cut refused every percent sign as an internal number; the owner, told
+# so: "I don't know if I ever said that. So just go add the numbers, and I'll
+# look at it later to see if I want it adjusted."
 #
 # Two routes in. After every deploy of main that succeeded, so the footer's
 # build and time come off a real deploy and are never typed. And by hand, from
@@ -22,6 +26,33 @@
 # is read: a push to main in this repository and nothing else. A pull request
 # from a fork whose branch happens to be called main also reports head_branch
 # main, and its run can succeed, so the branch name alone was never enough.
+#
+# The card, 3 December. The owner, on the text post: "Is there a way to make
+# that visual, like turn that into a graphic like the what's running board".
+# So the post now carries a picture of the same approved text, drawn by
+# tools/whats-running-card.js as three lanes, Live now, Being built and Next,
+# under the wordmark. With the card the embed is the title, the link, the
+# picture and the build line and nothing else: Discord draws an embed's
+# fields above its image, so the first cut, which sent the sections as fields
+# beside the card, still opened on the whole digest as text with the picture
+# under it, and the title, the build and the address each twice. The fields
+# are the text only post, sent when the card did not draw or did not arrive.
+# A Discord embed image carries no alt text, so a screen reader hears the
+# title and the build line of a post with the card, and not its sections.
+# The card is the digest and nothing more: a number on it is one the
+# approved text wrote, drawn as text.
+#
+# The browser that draws it never runs in the job that holds the webhook. A
+# runner has sudo without a password, and an install step can rewrite the
+# curl or the jq a later step pipes the secret through, or set BASH_ENV for
+# it, so keeping the secret out of the install step's env was never enough
+# on its own: it had to be out of its machine. The deploy check is its own
+# job, the card is drawn in a job with no environment and no secret and
+# handed on as an artifact, and the post job only downloads one file and
+# attaches it after checking it opens with the eight bytes every PNG opens
+# with. A card that fails to install, to draw or to arrive posts the
+# approved text alone with a warning, and the post step's refusals are still
+# the one gate: when it refuses, nothing posts, picture or not.
 #
 # The text reaches jq as an argument and is never handed to the shell, so
 # "$(anything)" in it is text. allowed_mentions is empty, so "@everyone" in it
@@ -39,19 +70,18 @@ on:
 permissions:
   contents: read
 jobs:
-  post:
-    # The main only check below lives in this file, and a branch controls its
-    # own copy of this file: a hand start runs the workflow as the branch has
-    # it, so a copy with that check deleted, started on its branch, was handed
-    # the webhook as a repository secret. The webhook is a secret of this
-    # environment instead, and the environment admits main only, a rule held
-    # in the repository's settings where no branch can edit it.
-    environment: whats-running
+  # Which commit is live, and when it went live, decided before any checkout
+  # so nothing from a run that is not a deploy of main is read. Its own job
+  # since 3 December, so the card can be drawn from the same commit in a job
+  # that holds no secret. It holds none itself.
+  which:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    outputs:
+      sha: ${{ steps.which.outputs.sha }}
+      when: ${{ steps.which.outputs.when }}
+      how: ${{ steps.which.outputs.how }}
     steps:
-      # Which commit is live, and when it went live, decided before the
-      # checkout so nothing from a run that is not a deploy of main is read.
       - name: check the deploy this follows
         id: which
         env:
@@ -99,28 +129,108 @@ jobs:
             echo "when=$when"
             echo "how=$how"
           } >> "$GITHUB_OUTPUT"
+
+  # The card. No environment and no secret, so whatever the browser install
+  # pulls in runs on a machine the webhook never reaches. Every step that can
+  # fail here continues on error, because a card that did not draw must never
+  # stop the approved text from posting; the post job says so in a warning.
+  # The renderer refuses a file that is not status: approved on its own, so a
+  # draft draws nothing, and the post step refuses it again regardless.
+  card:
+    needs: which
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      # the deployed commit, as the post job reads it, with the renderer and
+      # the two shell files it takes the typeface and the wordmark from
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4, read 18 November
+        with:
+          ref: ${{ needs.which.outputs.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            docs/WHATS-RUNNING.md
+            tools/whats-running-card.js
+            atuned_src/shell/head.html
+            atuned_src/shell/body.html
+          sparse-checkout-cone-mode: false
+      - name: install playwright 1.56.1 and its chromium
+        continue-on-error: true
+        timeout-minutes: 8
+        run: |
+          npm install -g --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+          root="$(npm root -g)"
+          chrome="$(NODE_PATH="$root" node -e "console.log(require('playwright').chromium.executablePath())")"
+          test -x "$chrome" || { echo "playwright's chromium is not at '$chrome'"; exit 1; }
+          echo "NODE_PATH=$root" >> "$GITHUB_ENV"
+      # the footer is built exactly as the post step builds it, from the same
+      # three outputs, so the picture and the text name the same build
+      - name: draw the card
+        id: draw
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          SHA: ${{ needs.which.outputs.sha }}
+          WHEN: ${{ needs.which.outputs.when }}
+          HOW: ${{ needs.which.outputs.how }}
+        run: |
+          footer="build ${SHA:0:7}, $HOW ${WHEN:0:10} ${WHEN:11:5} UTC"
+          node tools/whats-running-card.js --in docs/WHATS-RUNNING.md --out "$RUNNER_TEMP/whats-running.png" --footer "$footer"
+      - name: hand the card to the post job
+        if: steps.draw.outcome == 'success'
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2, read 3 December
+        with:
+          name: whats-running-card
+          path: ${{ runner.temp }}/whats-running.png
+          if-no-files-found: error
+          retention-days: 1
+
+  post:
+    # The main only check lives in this file, and a branch controls its
+    # own copy of this file: a hand start runs the workflow as the branch has
+    # it, so a copy with that check deleted, started on its branch, was handed
+    # the webhook as a repository secret. The webhook is a secret of this
+    # environment instead, and the environment admits main only, a rule held
+    # in the repository's settings where no branch can edit it.
+    #
+    # It waits for the card and runs whatever became of it, but only after a
+    # deploy check that passed.
+    needs: [which, card]
+    if: ${{ !cancelled() && needs.which.result == 'success' }}
+    environment: whats-running
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
       # Pinned by full commit, the tag it was read from beside it, because a
       # tag can be moved and this job holds a webhook secret. No credentials
       # are left on disk, and only the one file is checked out.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4, read 18 November
         with:
-          ref: ${{ steps.which.outputs.sha }}
+          ref: ${{ needs.which.outputs.sha }}
           persist-credentials: false
           sparse-checkout: docs/WHATS-RUNNING.md
           sparse-checkout-cone-mode: false
+      # one file, into the runner's temp, where the post step looks for it.
+      # Missing is not an error here: the post step warns and posts the text.
+      - name: take the card from the card job
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0, read 3 December
+        with:
+          name: whats-running-card
+          path: ${{ runner.temp }}
       # DENY is the one list of words the digest may never carry. They name
       # internal work, people's decisions, money or credentials, none of which
-      # belong in a channel the public invite reaches. A percent sign is
-      # refused on its own line below, because the digest never prints an
-      # internal percent, and percent and per cent are on the list for the
-      # same reason, spelled out.
+      # belong in a channel the public invite reaches. Percent and per cent
+      # left it on 3 December with the percent sign, which they spelled out:
+      # the owner wants the numbers on the post.
       - name: post the approved digest to whats-running
         env:
           HOOK: ${{ secrets.DISCORD_WEBHOOK_RUNNING }}
-          SHA: ${{ steps.which.outputs.sha }}
-          WHEN: ${{ steps.which.outputs.when }}
-          HOW: ${{ steps.which.outputs.how }}
-          DENY: "need you,ruled,Reboot-OS,Rapid Release,Mysterium,billing,Stripe,secret,token,password,percent,per cent"
+          SHA: ${{ needs.which.outputs.sha }}
+          WHEN: ${{ needs.which.outputs.when }}
+          HOW: ${{ needs.which.outputs.how }}
+          DENY: "need you,ruled,Reboot-OS,Rapid Release,Mysterium,billing,Stripe,secret,token,password"
         run: |
           refuse() {
             echo "::error::$1 Nothing was posted."
@@ -161,11 +271,6 @@ jobs:
           if [[ "$body" == *$'\xe2\x80\x94'* || "$body" == *$'\xe2\x80\x93'* ]]; then
             refuse "$f carries an em dash or an en dash, which the house voice never uses."
           fi
-          # the full width and the small percent sign as well, because each
-          # passed a check that looked for % alone (measured, 18 November)
-          if [[ "$body" == *%* || "$body" == *$'\xef\xbc\x85'* || "$body" == *$'\xef\xb9\xaa'* ]]; then
-            refuse "$f carries a percent sign. The digest never prints a percent."
-          fi
           # Matched squashed: lower case, and everything that is not a letter
           # or a digit taken out, on both sides. Matched as written, "Reboot
           # OS" and "rebootos", the spellings the repository itself uses most,
@@ -188,14 +293,76 @@ jobs:
           if [ "$n" -gt 1800 ]; then
             refuse "$f renders to $n characters and the limit is 1800."
           fi
+          # 3 December: each section is an embed field when the post is text
+          # only, its heading the name and its lines the value, bullets kept as
+          # written. The digest is the three sections, each once, with nothing
+          # above the first and no fourth, which is exactly what the card
+          # draws: the first cut took a line above the first heading as the
+          # description and any extra section as a field, the card refused
+          # both, and such a digest posted as text only on every run under a
+          # warning that blamed the card. Discord refuses an empty field and
+          # cuts nothing, it refuses the whole post, so a section with nothing
+          # in it or longer than a field holds is refused here with its name,
+          # never trimmed to fit.
+          card="$(jq -cn --arg b "$body" '
+            def tidy: join("\n") | sub("\\A\\s+"; "") | sub("\\s+\\z"; "");
+            reduce ($b | split("\n"))[] as $l ({lead: [], fields: []};
+              if ($l | startswith("## ")) then .fields += [{name: $l[3:], lines: []}]
+              elif (.fields | length) == 0 then .lead += [$l]
+              else .fields[(.fields | length) - 1].lines += [$l] end)
+            | {lead: (.lead | tidy), fields: [.fields[] | {name, value: (.lines | tidy)}]}')"
+          bad="$(jq -rn --argjson c "$card" '
+            ["Live now", "Being built", "Next"] as $want
+            | if $c.lead != "" then "has text above its first section heading, and the digest is its sections only."
+            else first(($c.fields | map(.name) | .[] as $n | select(($want | index([$n])) == null)
+                        | "has a section headed ## \($n), and the digest has only Live now, Being built and Next."),
+                       ($c.fields | group_by(.name)[] | select(length > 1) | "has two sections headed ## \(.[0].name)."),
+                       ($c.fields[] |
+              if .value == "" then "has nothing under ## \(.name)."
+              elif (.value | length) > 1024 then "has \(.value | length) characters under ## \(.name), and a field holds 1024."
+              elif (.name | length) > 256 then "has a heading of \(.name | length) characters, and a field name holds 256."
+              else empty end), "") end')"
+          if [ -n "$bad" ]; then
+            refuse "$f $bad"
+          fi
+          # The card, drawn by the card job and handed on as a file. It is
+          # attached only when it opens with the eight bytes every PNG opens
+          # with and fits under Discord's limit for a file; anything else that
+          # arrived under its name is left behind and the text posts alone.
+          png="$RUNNER_TEMP/whats-running.png"
+          img=""
+          if [ -f "$png" ]; then
+            magic="$(LC_ALL=C od -An -tx1 -N8 "$png" | tr -d ' \n')"
+            size=$(( $(wc -c < "$png") ))
+            if [ "$magic" = 89504e470d0a1a0a ] && [ "$size" -le 8000000 ]; then
+              img=1
+            else
+              echo "::warning::The file that arrived as the card is not a PNG of 8 MB or less, so the digest posts as text only."
+            fi
+          else
+            echo "::warning::The card did not render or did not arrive, so the digest posts as text only."
+          fi
           footer="build ${SHA:0:7}, $HOW ${WHEN:0:10} ${WHEN:11:5} UTC"
-          jq -n --arg d "$desc" --arg f "$footer" \
+          # with the card: title, link, picture, build line, and no fields, so
+          # the post opens on the picture. Without it: the sections as fields.
+          jq -n --argjson c "$card" --arg f "$footer" --arg img "$img" \
             '{username: "Atuned", allowed_mentions: {parse: []},
-              embeds: [{title: "What is running", description: $d, url: "https://atuned.world", footer: {text: $f}}]}' > "$RUNNER_TEMP/running.json"
-          code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 15 -X POST -H 'content-type: application/json' \
-            --data @"$RUNNER_TEMP/running.json" "$HOOK" 2>/dev/null)" || code="000"
+              embeds: [{title: "What is running", url: "https://atuned.world", color: 8304852,
+                        footer: {text: $f}}
+                       + (if $img != "" then {image: {url: "attachment://whats-running.png"}} else {fields: $c.fields} end)]}' > "$RUNNER_TEMP/running.json"
+          # multipart when there is a card: the payload as payload_json, read
+          # from the file by curl, and the picture as files[0], which the
+          # embed names as attachment://whats-running.png
+          if [ -n "$img" ]; then
+            code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 -X POST \
+              -F "payload_json=<$RUNNER_TEMP/running.json;type=application/json" \
+              -F "files[0]=@$png;type=image/png;filename=whats-running.png" "$HOOK" 2>/dev/null)" || code="000"
+          else
+            code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 15 -X POST -H 'content-type: application/json' \
+              --data @"$RUNNER_TEMP/running.json" "$HOOK" 2>/dev/null)" || code="000"
+          fi
           rm -f "$RUNNER_TEMP/running.json"
           case "$code" in
-            2??) echo "posted to #whats-running: $n characters, $footer" ;;
+            2??) echo "posted to #whats-running $([ -n "$img" ] && echo with the card || echo as text only): $n characters, $footer" ;;
             *) refuse "Discord did not take the digest (status $code)." ;;
           esac

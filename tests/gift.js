@@ -52,7 +52,7 @@ const {throughIntro}=require('./intro.js');
 const ROOT=path.resolve(__dirname,'..');
 const SRC=path.resolve(process.env.ATUNED_FILE||path.join(ROOT,'source.html'));
 const QUIZ=path.join(ROOT,'funnel','quiz.html');
-const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
+const CHROME=process.env.CHROME||require('playwright').chromium.executablePath();
 let PASS=0,FAIL=0,HELD=0;
 /* HELD, the same mechanism BUILD.sh's CLAIMS GATE already uses for a known,
    dated, tracked finding that is not this gate's to resolve: printed, not
@@ -177,13 +177,14 @@ async function arrive(browser,payload,W,H){
   const fl=await pg.evaluate(SH=>new Function('return ('+SH+')()')(),SHOWN.toString());
   ok(fl.length===0,tag+'nothing on the Field carries a lock, '+fl.join());
   await pg.evaluate(()=>{setTab(TAB.ENERGY);render();}); await pg.waitForTimeout(900);
-  const bd=await pg.evaluate(()=>{const o={}; ['sab','cx','hy','masks'].forEach(k=>{
+  const bd=await pg.evaluate(()=>{const o={}; ['sab','cx','hy','sup','masks'].forEach(k=>{
     const e=document.querySelector('#bmov [data-bmov="'+k+'"]'); o[k]=e?e.getAttribute('data-lock'):'missing';});
    o.lines=BM.sabs.length; return o;});
-  ok(['sab','cx','hy','masks'].every(k=>bd[k]===null)&&bd.lines>0,tag+'the Body\'s chain overlays are open and it draws saboteur lines, '+JSON.stringify(bd));
-  await pg.evaluate(()=>{setTab(TAB.COMPASS);coneOpen(true);}); await pg.waitForTimeout(700);
-  const reg=await pg.evaluate(()=>{const e=document.querySelector('#cone [data-cn="shells"]'); return e?e.getAttribute('data-lock'):'missing';});
-  ok(reg===null,tag+'the Compass\'s Registers, the point cloud, are open, '+reg);
+  ok(['sab','cx','hy','sup','masks'].every(k=>bd[k]===null)&&bd.lines>0,tag+'the Body\'s chain overlays are open and it draws saboteur lines, '+JSON.stringify(bd));
+  /* the Registers are Energetics' since 30 November, a key in its left rail */
+  await pg.evaluate(()=>{setTab(TAB.ENERGETICS);}); await pg.waitForTimeout(700);
+  const reg=await pg.evaluate(()=>{const e=document.querySelector('#enviews [data-env="shells"]'); return e?e.getAttribute('data-lock'):'missing';});
+  ok(reg===null,tag+'the Registers, the point cloud, are open on Energetics, '+reg);
   await pg.evaluate(()=>{setTab(TAB.MASKS);render();}); await pg.waitForTimeout(800);
   /* the door is held off the bar since 17 November; with no door, none is locked */
   const ch=await pg.evaluate(()=>({door:(document.querySelector('.tabtop[data-tabk="'+TAB.MASKS+'"]')||{getAttribute:()=>null}).getAttribute('data-lock'),
@@ -278,18 +279,19 @@ async function arrive(browser,payload,W,H){
     return {sab:e?e.getAttribute('data-lock'):'missing', engine:compute().sabs.length, seen:computeSeen().sabs.length};});
    ok(back.sab==='sab'&&back.engine>0&&back.seen===0,tag+'afterwards the padlocks are back, and the engine still computes the chain it no longer draws, '+JSON.stringify(back));
    await pg.evaluate(()=>{setTab(TAB.SUMMARY);render();}); await pg.waitForTimeout(700);
-   /* RE-POINTED 20 November. The lock this read was the chain's, in the What
-      is running card at the foot of the page, and both left the Summary on
-      his ruling that day: "everything beneath your patterns... what's
-      running is moving to the left panel", and the chain was already junk in
-      his words of 18 November. What is running is the left rail's now
-      (#sumrun, ui/summary.js sumRunPaint) and its masks carry the same lock
-      line, so the page and its rail are read together: something says it is
-      locked, and nothing says nothing is running. */
-   const sm=await pg.evaluate(()=>{const t=['sumbody','sumrun'].map(i=>(document.getElementById(i)||{}).textContent||'').join(' ');
-    return {line:!!document.getElementById('sumgift'),
-    panels:document.querySelectorAll('#sumbody .lk-panel,#sumrun .lk-panel').length, nothing:/Nothing is running|Nothing running/.test(t)};});
-   ok(!sm.line&&sm.panels>0&&!sm.nothing,tag+'and Summary drops the gift line and says what is locked, never that nothing is running, '+JSON.stringify(sm));}
+   /* RE-POINTED 20 November, AND AGAIN 27 November, AND 3 December. The lock
+      this read was the chain's, in the What is running card at the foot of
+      the page, and then the masks in the left rail (#sumrun). Both are struck
+      from the Summary (his words, DECISIONS.md "The Summary is who I am today
+      and what Source AI is seeing": "no What's Running or masks"), and since
+      3 December the masks are open to every tier wherever they are drawn
+      ("The masks, let's have it open to everyone"). So the Summary carries
+      no lock panel at all, drops the gift line, and never says nothing is
+      running. */
+   const sm=await pg.evaluate(()=>{const t=['sumbody','sumstack'].map(i=>(document.getElementById(i)||{}).textContent||'').join(' ');
+    return {line:!!document.getElementById('sumgift'), panels:document.querySelectorAll('#sumbody .lk-panel,#sumstack .lk-panel').length,
+     nothing:/Nothing is running|Nothing running/.test(t)};});
+   ok(!sm.line&&sm.panels===0&&!sm.nothing,tag+'and Summary drops the gift line, carries no lock panel, and never says that nothing is running, '+JSON.stringify(sm));}
 
   ok(err.length===0,tag+'no page errors, '+err.slice(0,2).join(' | '));
   await cx.close();}

@@ -39,10 +39,10 @@ a.mark{display:grid;gap:4px;justify-items:center;text-align:center;
  text-decoration:none;color:var(--ink)}
 .wm{font-size:44px;line-height:1;letter-spacing:-.025em;font-weight:600}
 .wm .um{position:relative;display:inline-block}
-.wm .um::before,.wm .um::after{content:'';position:absolute;top:.08em;
- width:.12em;height:.12em;border-radius:50%;background:var(--um)}
-.wm .um::before{left:.07em}
-.wm .um::after{left:.33em}
+.wm .um::before,.wm .um::after{content:'';position:absolute;top:-.44em;
+ width:.13em;height:.13em;border-radius:50%;background:var(--um)}
+.wm .um::before{left:.05em}
+.wm .um::after{left:.34em}
 .os{font-family:var(--num);font-size:12.5px;letter-spacing:.34em;
  color:var(--au);font-weight:500}
 
@@ -76,6 +76,8 @@ a{color:var(--accent);text-underline-offset:3px}
 a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 /* a link in a sentence is prose and is held to a 24 pixel floor by tests/funnel.js */
 p a,li a{padding:2px 0}
+/* List links are controls under the funnel's existing 44px gate. */
+li a{display:inline-flex;align-items:center;min-height:var(--tap);min-width:var(--tap);max-width:100%;overflow-wrap:anywhere;vertical-align:middle}
 .stamp{color:var(--dim);font-size:15px}
 
 /* THE DRAFT WARNING. One element, one id, so it can be deleted in one edit when
@@ -135,7 +137,7 @@ td:first-child{color:var(--ink);font-weight:600}
    app's own stylesheet. The funnel and the app have to look like one
    product, and a palette copied by hand is correct on the day it is copied
    and wrong afterwards. Change a value in head.html and run the tool.
-   54 tokens. */
+   63 tokens. */
 :root{
  /* THE SURFACE RAMP WAS NARROWER THAN A PRINTING TOLERANCE.
 
@@ -169,6 +171,24 @@ td:first-child{color:var(--ink);font-weight:600}
  --ink:#EFEDE8; --mid:#B4B0A8; --dim:#94908A;
  --root:#D6524C; --sacral:#D8924E; --solar:#DABF6A;
  --heart:#5FD5A6; --throat:#5EBBDB; --eye:#7D93E0; --crown:#A77EDB;
+ /* THE AVATAR'S LIGHT, AVF-11, 5 December. The handshake's design
+    metaphor: "The light remains constant; conditioning obscures it." So the
+    figure has a substrate, --av-light, and the conditioning is drawn over it
+    as tesserae, --av-tess-<seat>, with --av-bloom the substrate's own glow.
+    White does not work as the substrate: #FFFFFF measured 18.52 to 1 on Dark
+    and 1.19 to 1 on Snow, and five of the seven seat colours fall under 3 to
+    1 on white. And no one set clears both grounds: on Dark the seat colours
+    and the ground are only about 4 to 1 apart, so a substrate cannot sit 3 to
+    1 from each. So there are two sets, keyed on the ground. A dark ground
+    takes a warm paper light under deep tesserae, the deep seat colours Snow
+    already prints ink in; a light ground takes a deep light under the bright
+    seat colours Dark already uses. tests/design.js holds every lighting
+    LIGHTINGS names to it: every tessera 3 to 1 on --av-light, --av-light 3
+    to 1 on --bg, and the light never brighter than the frame it sits in.
+    The two sets and their values are the team's pick, open to his eye. */
+ --av-light:#D6D1C7; --av-bloom:color-mix(in srgb,var(--av-light) 38%,transparent);
+ --av-tess-root:#9B4B47; --av-tess-sacral:#8E6231; --av-tess-solar:#7E6C29; --av-tess-heart:#2A7A5C;
+ --av-tess-throat:#2C6F88; --av-tess-eye:#4C5F9E; --av-tess-crown:#6E5490;
  --alarm:#FF2E1F; --alarm-soft:rgba(255,46,31,.16);
  /* THE ACCENT IS BLUE. Ruled. It was gold since the rebuild and the owner
     never chose it: he chose the blue, which is the original app's own
@@ -306,25 +326,25 @@ td:first-child{color:var(--ink);font-weight:600}
 <nav class="nav" aria-label="Pages"><a href="atuned-funnel.html">What it reads</a> <a href="atuned-about.html">About</a> <a href="atuned-faq.html">FAQ</a> <a href="atuned-buy.html">Tiers</a> <a href="atuned-quiz.html">Take quiz</a> <a href="privacy.html">Privacy</a> <a href="terms.html">Terms</a> <b>Consumer health data</b></nav>
 
 <h1 class="doc">Consumer health data</h1>
-<p class="stamp">Last changed 16 October 2026.</p>
+<p class="stamp">Last changed 28 November 2026.</p>
 <h2 id="s1">1. Who this is from, and what it covers</h2>
 <p>Tula Unified LLC makes Atüned, at 1634 West 39th Place, Los Angeles, California 90062, United States. Contact: <a href="mailto:hello@atuned.world">hello@atuned.world</a>.</p>
 <p>People who live in Washington or Nevada have extra rights over their consumer health data, under Washington's My Health My Data Act and Nevada's consumer health data law. Consumer health data means information that can say something about a person's body or mind, now, before or later.</p>
 <p>The <a href="privacy.html">Privacy</a> page covers everything else.</p>
 <h2 id="s2">2. What we collect, and why</h2>
-<p>Most of what you enter never reaches us. Your name, your birth details, your stories, your answers and your readings stay on your device.</p>
+<p>Most of what you enter never reaches us. Your profile fields, stories, answers and readings stay on your device, except for the text you send through features described below. Text can contain identifying details.</p>
 <p>This is what can reach us, or pass through our server:</p>
-<div class="tw"><table><thead><tr><th scope="col">What</th><th scope="col">Why</th></tr></thead><tbody><tr><td data-l="What">The topic you pick on a first visit, such as anxiety, grief or pain</td><td data-l="Why">To join your first visit, and the free patterns that come with it, to your account if you make one</td></tr><tr><td data-l="What">A mark when you finish the opening, finish your first release, or answer What changed. Never what you answered.</td><td data-l="Why">The same</td></tr><tr><td data-l="What">Each line the voice speaks in a release. A line names one of your patterns.</td><td data-l="Why">To say the line out loud. Our server passes it to ElevenLabs and does not keep it.</td></tr><tr><td data-l="What">What you write when you send a comment, a question or a report from Help, if it says something about your health</td><td data-l="Why">So our team can read it. It goes to a channel on our Discord server, and anyone who can read that channel can read it.</td></tr></tbody></table></div>
+<div class="tw"><table><thead><tr><th scope="col">What</th><th scope="col">Why</th></tr></thead><tbody><tr><td data-l="What">The topic you pick on a first visit, such as anxiety, grief or pain</td><td data-l="Why">To join your first visit, and the free patterns that come with it, to your account if you make one</td></tr><tr><td data-l="What">A mark when you finish the opening, finish your first release, or answer What changed. Never what you answered.</td><td data-l="Why">The same</td></tr><tr><td data-l="What">The lines requested for AI narration in a release, which may name your patterns. Audiobook mode may request the next line in advance.</td><td data-l="Why">To say the line out loud. Our server passes the text, voice and speaking instructions to OpenAI; the speech route does not store the text or a shared audio cache.</td></tr><tr><td data-l="What">What you write when you send a comment, a question or a report from Help, if it says something about your health</td><td data-l="Why">So our team can read it. It goes to a channel on our Discord server, and anyone who can read that channel can read it.</td></tr></tbody></table></div>
 <p>We use it for those reasons and nothing else. We do not use it to train any AI model, which is a program that learns from text.</p>
 <h2 id="s3">3. Where it comes from</h2>
 <p>From you, and only from you. We buy none, and collect none from anyone else.</p>
 <h2 id="s4">4. Who gets it</h2>
 <p>We do not sell consumer health data. We do not give it to any other company for its own use, and we have no affiliates.</p>
 <p>These companies handle it for us, and only to run Atüned:</p>
-<ul><li><strong>Cloudflare</strong> runs our server, so everything above passes through it.</li><li><strong>Supabase</strong> holds the topic and the marks from your first visit.</li><li><strong>ElevenLabs</strong> gets each line the voice speaks, and nothing that names you.</li><li><strong>Discord</strong> holds what you send from Help, in a channel on our Discord server, and anyone who can read that channel can read it.</li></ul>
+<ul><li><strong>Cloudflare</strong> runs our server, so everything above passes through it.</li><li><strong>Supabase</strong> holds the topic and the marks from your first visit.</li><li><strong>OpenAI</strong> receives the requested narration text, voice and speaking instructions, not your account ID, email, browser code or IP address as separate fields. Text may itself contain identifying details. Its published API data controls describe no training by default and up to 30 days of abuse-monitoring retention, subject to exceptions. See <a href="https://developers.openai.com/api/docs/guides/your-data">OpenAI API data controls</a>.</li><li><strong>Discord</strong> holds what you send from Help, in a channel on our Discord server, and anyone who can read that channel can read it.</li></ul>
 <p>If you press Record to speak a story, your browser's maker turns the sound into text. Chrome sends it to Google and Edge sends it to Microsoft. We never get the sound.</p>
 <h2 id="s5">5. Your choice</h2>
-<p>The opening says what it sends before you pick a topic. Picking a topic is your choice. Press Not now and no topic is sent. Turn Voice off in the release panel and no line goes to ElevenLabs.</p>
+<p>The opening says what it sends before you pick a topic. Picking a topic is your choice. Press Not now and no topic is sent. Turn Voice off in the release panel to stop new Release narration requests. Choosing Audiobook enables Voice. Turning it off cannot recall text that was already sent.</p>
 <h2 id="s6">6. Your rights</h2>
 <p>You may:</p>
 <ul><li>ask whether we hold your consumer health data, and get a copy of it</li><li>get the list of companies that got it. The list is in section 4.</li><li>take back a yes you gave</li><li>have it deleted</li></ul>

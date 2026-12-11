@@ -39,8 +39,6 @@
    The renditions' row for eight of them and the rail's stack tabs for the
    four chain tiers. One concept, one mark, on every surface. */
 function fbFlay(k){var f=FLAYS.filter(function(x){return x.k===k;})[0];return f?f.d:'';}
-/* the one mark the product did not have: the seven seats, up the body */
-const FB_IC_SEAT='M12 7.1v2.8M12 14.1v2.8'+frCirc(12,4.9,2.2)+frCirc(12,12,2.2)+frCirc(12,19.1,2.2);
 /* ADDRESSES GETS A NEW MARK, the one change to the product's own icons. Its
    renditions' mark, a hub with eight ticks, sat beside the wheel's hub with
    eight spokes and the laws' hub with seven, so three of the first nine
@@ -241,7 +239,7 @@ function fbValues(r){
  V.fetters={p:fm.p,v:fm.v,c:seatCol(fetHi.seat),
   m:fm.v!==dash?'Ring and number: the mean charge held across the nine child emotions, heaviest at '+fetHi.nm+'.'
    :'Ring and number: the mean charge held across the nine child emotions. Nothing is held yet.'};
- [['saboteurs',r.sabs,r.sabs[0]&&r.sabs[0].parts[0]?r.sabs[0].parts[0].b:r.darkB],
+ [['saboteurs',r.sabs,(r.sabs[0]&&patSeat(r.sabs[0]))||r.darkB],
   ['complexes',r.cxs,'Solar'],['hyper',r.hys,'Sacral'],['character',r.sups,'Root']].forEach(function(t){
   var p=fbReach(t[1],carry);
   V[t[0]]={p:p,v:String(t[1].length),c:seatCol(t[2]),

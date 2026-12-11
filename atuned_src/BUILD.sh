@@ -7,8 +7,51 @@
 # MANIFEST is the canonical order. Nothing else may decide it.
 set -e
 cd "$(dirname "$0")"
+# Regenerate full Deep Psyche source records for the shipped knowledge browser.
+node ../tools/build-deep-psyche-app.js
+# And the scoped depth drafts, records/depth/ into RECDEPTH_SCOPED, for the
+# same reason: a generated module is never a build behind its source.
+node ../tools/build-recdepth-scoped.js
 OUT="${1:-../source.html}"
 MODS=$(grep -v '^[[:space:]]*$' MANIFEST)
+
+# A REFERENCE TABLE NOTHING IN THE APP READS STAYS IN engine.js AND OUT OF THE
+# APP. 6 December, on the owner's ruling that the packed download sit under
+# 2,000,000 bytes. engine/data/recdepth.js landed the same day at 333 KB, 79 KB
+# of the download's gzip, and its own header says "NOT COPY, AND NOTHING READS
+# IT. No renderer, no reading and no number reads this table." Its two readers,
+# tests/recdepth.js and tools/records.js, load engine.js, which
+# BUILD-engine.sh still builds from every engine module in MANIFEST. So the
+# app leaves it out. MANIFEST still decides the order: this only drops a line,
+# it never moves one.
+#
+# The guard below is why this cannot go quietly wrong. A table left out of the
+# app and then read by an app module would be a ReferenceError at the moment
+# it is read, which no parse check sees. So every top level name an omitted
+# module declares is looked for, whole word, comments included, in every
+# module the app does carry, and the build stops on the first one found.
+# The same, 6 December, for the scoped depth drafts: engine/data/recdepth_scoped.js
+# (generated, 1.8 MB, about 72 KB of gzip, which alone would carry the packed
+# download over the ceiling) and engine/depthtext.js, the three lookups that
+# hand a record's text on. The app keeps engine/data/depthkeys.js, keys and a
+# draft or approved state and no text, so the graph can join a record by key
+# (engine/depthreg.js) without carrying a word of it.
+APP_OMIT="engine/data/recdepth.js engine/data/recdepth_scoped.js engine/depthtext.js"
+APP_OMIT="$APP_OMIT" python3 - $MODS <<'PY' || exit 1
+import os,re,sys
+omit=set(os.environ['APP_OMIT'].split())
+mods=sys.argv[1:]
+for o in omit:
+    if o not in mods: print('APP_OMIT names %s, which MANIFEST does not carry'%o); sys.exit(1)
+    names=re.findall(r'(?m)^(?:const|let|var|function)\s+([A-Za-z_$][\w$]*)',open(o,encoding='utf-8').read())
+    for f in mods:
+        if f in omit: continue
+        s=open(f,encoding='utf-8').read()
+        for n in names:
+            if re.search(r'(?<![\w$])'+re.escape(n)+r'(?![\w$])',s):
+                print('%s is left out of the app, and %s names %s, which it declares'%(o,f,n)); sys.exit(1)
+PY
+MODS=$(for f in $MODS; do case " $APP_OMIT " in *" $f "*) ;; *) echo "$f";; esac; done)
 
 # every module must parse before any of them are joined
 for f in $MODS; do
@@ -160,3 +203,15 @@ python3 ../tools/slim.py "$OUT" "$(dirname "$OUT")/atuned-slim.html"
 # tools/products.js in gates-fast fails a commit whose products disagree.
 # Resolved against the repo root, which an absolute path passes through.
 node ../tools/pack.js "$(cd "$(dirname "$OUT")" && pwd)/atuned-slim.html" "$(cd "$(dirname "$OUT")" && pwd)/atuned-packed.html"
+
+# THE FUNNEL TOO, ON EVERY BUILD, 21 November. funnel/dist/atuned-quiz.html
+# carries engine.js inlined and every funnel page carries the tokens.css this
+# build just wrote, so they are build products of this run as much as the
+# packed file is. They were a third command a seat had to remember, and on 21
+# November seats rebuilt engine.js and source.html without it often enough that
+# "committed build products match their source" in gates-fast read red after
+# merge upon merge, with the quiz one engine behind every time. The stamp was
+# never the cause: tools/products.js sets it aside. Run last, so the quiz
+# carries the engine.js and tokens.css that sit beside it now. Under half a
+# second. ATUNED_NO_FUNNEL=1 skips it, for a caller that runs it itself.
+if [ -z "${ATUNED_NO_FUNNEL:-}" ]; then ../funnel/BUILD-single.sh; fi

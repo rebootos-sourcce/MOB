@@ -115,13 +115,17 @@ function srcNegated(src,at,floor){
  var run=before.slice(Math.max(0,before.length-SRC_NEG_W));
  return run.some(function(w){return SRC_NEG.indexOf(w)>=0;});}
 
-/* how many earlier committed entries touched each seat. Reads only the seat
-   keys a commit already stored, never the text. */
+/* How many eligible earlier commits touched each seat. Text is checked only
+   for the existing safety stop, never exported or used as historical wording.
+   A legacy/imported band map cannot bring a held entry back into the read. */
 function srcPrior(entries){
  var out={};
  (entries||[]).forEach(function(e){
-  Object.keys((e&&e.bands)||{}).forEach(function(k){
-   if(K2BAND[k]&&(e.bands[k]||0)>0)out[k]=(out[k]||0)+1;});});
+  var bands=(e&&e.bands)||{}, keys=Object.keys(bands);
+  if(!keys.length||(e&&typeof e.text==='string'&&srcSafe(e.text)))return;
+  var declined=storyDeclinedSeats(e&&e.verdicts);
+  keys.forEach(function(k){
+   if(!declined[k]&&K2BAND[k]&&(e.bands[k]||0)>0)out[k]=(out[k]||0)+1;});});
  return out;}
 
 /* the rung for one seat, from the three counts, and now a fourth: whether
@@ -215,6 +219,79 @@ function srcHear(text,prior,active){
  out.asks=!!(out.top&&out.top.rung>=SRC_ASK);
  out.root=(out.top&&out.top.rung>=SRC_ROOT)?out.top:null;
  return out;}
+
+/* Reflect a checking action and its stated consequence on a finalized turn.
+   Each supported construction contributes only the speaker's own clauses. */
+function srcCheckingAction(text){
+ var t=String(text||'').trim();
+ if(!t||srcSafe(t))return null;
+ var m=/^If I don['’]t (check [a-z][a-z ’'-]{0,119}), ([a-z][a-z ,’'-]{0,119})[.!]?$/i.exec(t);
+ if(m)return {action:m[1],consequence:m[2],conditional:true};
+ m=/^I keep (checking [a-z][a-z ,’'-]{0,119}) because I (?:think|expect|believe) ([a-z][a-z ,’'-]{0,119})[.!]?$/i.exec(t);
+ return m?{action:m[1].replace(/^checking/i,'check'),reported:m[1],consequence:m[2],conditional:false}:null;
+}
+function srcCheckingReflection(text){
+ var found=srcCheckingAction(text);
+ if(!found)return '';
+ if(found.conditional){
+  var action=found.action.replace(/\bmyself\b/gi,'yourself').replace(/\bmy\b/gi,'your');
+  return 'You’re saying that if you don’t '+action+', '+found.consequence+'.';
+ }
+ return 'You keep '+found.reported.replace(/\bmy\b/gi,'your')+'. Your concern is, “'+found.consequence+'.”';
+}
+
+/* Every applicable check has to pass independently. The result describes
+   the proposed operation and its evidence. */
+function srcIntegrityDecision(checks){
+ var blocked=Object.keys(checks).filter(function(check){return checks[check]!==true;});
+ return {ok:blocked.length===0,blocked:blocked};
+}
+
+/* A second report of checking supports recurrence of the action. The
+   consequences stay distinct unless the person connects them. */
+function srcCheckingHistory(turn,record,allowProfile,current){
+ if(allowProfile!==true||!record||!srcCheckingReflection(turn))return false;
+ var entries=(record.story&&record.story.entries)||[];
+ return entries.some(function(entry){
+  return entry&&entry!==current&&(!current||entry.t!==current.t)&&typeof entry.text==='string'&&!srcSafe(entry.text)&&
+   !Object.keys(storyDeclinedSeats(entry.verdicts)).length&&
+   entry.text.split(/\n+/).some(function(text){return text.trim()!==turn.trim()&&!!srcCheckingReflection(text);});
+ });
+}
+
+/* Offer one direction from a saved story only when another entry gives
+   independent evidence of the action. The person's confirmation opens the
+   editable draft and saving stays with Affirm. */
+function srcCheckingReframe(record,storyTime,allowProfile){
+ if(allowProfile!==true||typeof storyTime!=='string'||!storyTime)return null;
+ var entries=record&&record.story&&record.story.entries;
+ if(!Array.isArray(entries))return null;
+ var entry=entries.find(function(item){return item&&item.t===storyTime;});
+ if(!entry||typeof entry.text!=='string'||srcSafe(entry.text)||
+    Object.keys(storyDeclinedSeats(entry.verdicts)).length)return null;
+ var turns=entry.text.split(/\n+/);
+ for(var i=turns.length-1;i>=0;i--){
+  var turn=turns[i], found=srcCheckingAction(turn);
+  if(!found||!srcCheckingHistory(turn,record,allowProfile,entry))continue;
+  var intention='I can choose when to '+found.action.trim();
+  var draft='I know '+intention+'.';
+  if(draft.length<=80&&affSafe(draft).ok&&!affShape(intention).refuse)return draft;
+ }
+ return null;
+}
+
+/* Verify Release against the current story and its verdicts at execution. */
+function srcStoryReleaseIntegrity(entry,ids){
+ var readable=!!entry&&typeof entry.text==='string'&&!!entry.text.trim()&&!srcSafe(entry.text);
+ var imprints=readable?parseStoryEntry(entry).imprints.filter(function(im){return im.node!=null&&BY[im.node]&&BY[im.node].cf;}):[];
+ var named=imprints.filter(function(im){return !im.inferred;});
+ var eligible=new Set((named.length?named:imprints).map(function(im){return im.node;}));
+ return srcIntegrityDecision({
+  nonHarm:readable,
+  responsibility:Array.isArray(ids)&&ids.length>0&&new Set(ids).size===ids.length,
+  truth:Array.isArray(ids)&&ids.every(function(id){return eligible.has(id);})
+ });
+}
 
 /* WHAT SOURCE AI DOES NEXT. One of four moves, and the person's own choices
    decide it, never the depth of what was found.
@@ -334,6 +411,109 @@ var SRC_FEEL_NOT=['like','that','as','in','at','on','for','about','when','if','i
 function srcCue(src,c){return src.indexOf(' '+c+' ')>=0;}
 
 /* ============================================================
+   ASK WHERE, DO NOT GUESS WHERE. Ruled 5 December, the owner, live: "The
+   Source AI doesn't need to guess the person's body location. It needs to
+   ask them. And it doesn't need to ask them right out of the gate. It needs
+   to kind of build up a picture before it starts asking."
+
+   WHAT IT REPLACES. Since 17 November the first reply about a seat said
+   where it sat as a guess, "You said “furious”. My guess is it sits behind
+   your stomach.", from the first word. The place was the lexicon's seat for
+   the word, which is a table lookup, and the person had said nothing about
+   their body. That is the guess he ruled out. A place is now said only when
+   the person's own words put it there (srcPlaceSaid), and otherwise Source
+   AI asks, once the picture is built (srcPlaceReady).
+
+   srcPlaceSaid READS WHERE THE PERSON SAID. Their place words, seated by the
+   sniffer's own place table (SOMA_PLACE, engine/sniff.js), the same table
+   that already moves a sensation word to the place it was felt. A two word
+   place outranks the word inside it, as everywhere else in the scanner. A
+   place word with no seat, back or hands, is a place the person named and a
+   seat nobody may claim for them, so it is listed and seats nothing. Words
+   ordinary sentences use for something else (SRC_BODY_NOT) are left out.
+   Pure, and reads nothing but the text. */
+function srcPlaceSaid(text){
+ var out={seats:{}, words:[]};
+ var t=String(text||''); if(!t.trim()||srcSafe(t))return out;
+ var ws=normMap(t).s.trim().split(' ').filter(Boolean), used={};
+ Object.keys(SOMA_PLACE.phrase).forEach(function(ph){
+  var pw=ph.split(' ');
+  for(var i=0;i+pw.length<=ws.length;i++){
+   var k, hit=true;
+   for(k=0;k<pw.length;k++)if(ws[i+k]!==pw[k]||used[i+k]){hit=false; break;}
+   if(!hit)continue;
+   for(k=0;k<pw.length;k++)used[i+k]=1;
+   out.words.push({w:ph, seat:SOMA_PLACE.phrase[ph]});
+   if(!out.seats[SOMA_PLACE.phrase[ph]])out.seats[SOMA_PLACE.phrase[ph]]=ph;}});
+ ws.forEach(function(w,i){
+  if(used[i]||SOMA_PLACE_WORDS.indexOf(w)<0||SRC_BODY_NOT.indexOf(w)>=0)return;
+  var seat=SOMA_PLACE.seat[w]||null;
+  out.words.push({w:w, seat:seat});
+  if(seat&&!out.seats[seat])out.seats[seat]=w;});
+ return out;}
+
+/* THE PICTURE, BEFORE THE QUESTION. The team's pick, 5 December, open to his
+   correction: he said build up a picture and did not say how big. Three
+   things said, counted as sentences or lines of the person's own, is the
+   smallest picture that holds what happened, how it felt and one more turn,
+   and the seat has to have come back (two mentions, an earlier entry, or the
+   person's yes), which is the same evidence of return the rung asks before
+   Source AI asks anything at all (SRC_ASK). Both are counts a person can
+   check by reading their own words, which is the explainability duty. */
+var SRC_PICTURE=3;
+function srcPicture(text){
+ return String(text||'').split(/[.!?\n]+/).filter(function(x){return /[a-z]/i.test(x);}).length;}
+/* MAY SOURCE AI ASK WHERE IT IS FELT, about this claim, now. Returns
+   {ok, why}, and the why is a sentence a gate and a reviewer can read. Never
+   when the entry stopped for safety, never once the person moved on, never
+   about a claim they turned down or corrected, and never once they have
+   already said where in their body: a place said is answered, and asking it
+   again is the over-questioning his document's failure tests name. */
+function srcPlaceReady(L,text,target,o){
+ o=o||{};
+ var t=String(text||'');
+ if(!t.trim()||srcSafe(t))return {ok:false, why:'nothing to ask about'};
+ if(o.passed)return {ok:false, why:'the person moved on'};
+ var c=(L&&L.claims&&target)?L.claims[target]:null;
+ if(!c||!(c.mentions>0))return {ok:false, why:'no feeling of theirs in this entry to ask about'};
+ if(c.state==='rejected'||c.state==='corrected')return {ok:false, why:'the person already answered this one'};
+ var said=srcPlaceSaid(t);
+ if(said.words.length)return {ok:false, why:'they already said where: '+said.words.map(function(x){return x.w;}).join(', ')};
+ var n=srcPicture(t);
+ if(n<SRC_PICTURE)return {ok:false, why:'still building the picture: '+n+' of '+SRC_PICTURE+' things said'};
+ var back=c.mentions>=2||c.earlier>0||c.state==='confirmed'||c.state==='supported';
+ if(!back)return {ok:false, why:'the feeling has not come back yet'};
+ return {ok:true, why:n+' things said, and the feeling came back'};}
+/* WHAT THE ANSWERS MOVE, 5 December, the entry's placed (storyPlace, engine/
+   sniff.js; vEntryPlaced, engine/schema.js). answers is each body question
+   Source AI asked and the person's next turn under it, as {seat, text}: the
+   seat the question was about and the words that answered it. Only an answer
+   to that question counts, never a place word anywhere in the entry, because
+   only there is it plain which feeling the place is about: "I am furious.
+   My chest hurts from the gym." names a chest and says nothing about where
+   the fury sits.
+
+   A row is written only when the answer moves something. A place word at
+   the seat already read is the person agreeing, and moves nothing. An
+   answer whose place words sit at two different seats moves nothing either,
+   the rule scanStory already keeps for a sensation between two places:
+   picking one would be the instrument choosing where the person meant. A
+   place word with no seat, back or hands, moves nothing, the reason
+   srcPlaceSaid gives. The first answer about a seat is the one kept, since
+   Source AI asks once (srcPlaceReady). Pure, and reads only what it is
+   handed. */
+function srcPlaceMoves(answers){
+ var out=[], seen={};
+ (answers||[]).forEach(function(a){
+  if(!a||!K2BAND[a.seat]||seen[a.seat])return;
+  var ps=srcPlaceSaid(a.text), seats=Object.keys(ps.seats);
+  if(!seats.length)return;
+  seen[a.seat]=1;
+  if(seats.length>1||seats[0]===a.seat)return;
+  out.push({seat:a.seat, at:seats[0], w:ps.seats[seats[0]]});});
+ return out;}
+
+/* ============================================================
    WHAT A PERSON DOES, READ AS BEHAVIOUR AND NEVER AS A SEAT. TASKS.md SK3,
    the signal extractor. Measured on the 4 October document's own section 40
    session before this, five turns: "I keep avoiding things lately", "I put
@@ -448,6 +628,128 @@ var SRC_JUDGE_STEP=['such','a','an','just','too','being','bit','total','complete
    never"), so it answers belief and leaves "What did you do?" open. */
 var SRC_BEHAVE_DIM={avoidance:'behaviour', withdrawal:'behaviour', inhibited_speech:'behaviour',
  loss_of_control:'behaviour', delay:'behaviour', self_judgement:'belief'};
+/* THE SIX REFRAMES, ONE PER BEHAVIOUR ABOVE, 21 November. The table the
+   ritual week plan (section B5, source 2) held back: "a new table of six rows
+   turns a behaviour you described into its opposite, as a short reframe plus
+   one existing practice. For example, avoidance becomes Make the Call." He
+   corrected the board on it the same day: "you haven't produced them, so I
+   don't know why this is red." So they are produced, here, and his to change.
+
+   ONE ROW PER KIND IN SRC_BEHAVE_ORDER, keyed by it, and never a seventh: a
+   reframe for a behaviour this reader cannot see would be offered on
+   nothing. The practice is the one whose own how text in
+   engine/data/practice.js is the opposite act, read off the text and not off
+   its track, the rule RIT_KIND_OF keeps: avoidance is Make the Call, the call
+   held still done before it is rehearsed; withdrawal is Tell One Person;
+   inhibited speech is The Plain Word; loss of control is Ten Minutes, the
+   room left and come back to; delay is The Small Version, which the practice
+   itself names as the honest part on a day the whole cannot be done; and a
+   verdict on yourself is Name It, a feeling named in one word where the name
+   for yourself went.
+
+   to is the opposite as a short name, the face of a card. line is the
+   reframe, a physical act in the present tense, and it is the name's meaning
+   in the same place, the unpack rule. Each line went through the voice gate
+   one at a time with no hard failure.
+
+   BUILT 5 DECEMBER AND HELD BEHIND ONE SWITCH, SRC_REFRAME_LIVE below. The
+   plan shows a behaviour card only where the evidence is at least supported,
+   the reading having found it more than once (EV_NAMEABLE, engine/
+   evidence.js), never on one mention, and holds the source back until he has
+   seen the six. The counting and the card are in; the switch is the holding
+   back. tests/ritweek.js RW12 fails on a behaviour with no row, a row for no
+   behaviour, and a practice the library lacks. */
+var SRC_REFRAME={
+ avoidance:{to:'Go toward it', pr:'fl_call',
+  line:'You do the thing you were going around, before you rehearse it.'},
+ withdrawal:{to:'Stay in reach', pr:'tr_tell',
+  line:'You let one person hear from you today, in two sentences.'},
+ inhibited_speech:{to:'Say it once', pr:'tu_plain',
+  line:'You say the true sentence out loud and stop where it ends.'},
+ loss_of_control:{to:'Leave, then come back', pr:'ch_ten',
+  line:'When the heat rises at somebody, you leave the room for ten minutes and come back.'},
+ delay:{to:'Do the small version', pr:'po_small',
+  line:'You do the smallest honest part of it today, ready or not.'},
+ self_judgement:{to:'Name the feeling', pr:'pe_name',
+  line:'When you start calling yourself a name, you name what you feel in one word.'}};
+/* THE ONE SWITCH BETWEEN THE CARD AND THE PERSON, 5 December. Everything the
+   plan asked for under the table above is built: the entry keeps which
+   behaviours it said (srcBehaveKept, below, checked at the boundary by
+   vEntryBehave in engine/schema.js), the journal is counted across entries
+   (srcBehaveSeen), a behaviour is offered only where that count is nameable
+   (srcReframeCalled), and the Ritual page draws the card (ritSuggest, ui/
+   ritstage.js). This stays false until he has read the six lines above and
+   said yes, which is a content approval of these exact words and not a
+   design pick between two real options, so the no blockers ruling of 21
+   November does not decide it for him. Flipping it is the whole change: the
+   record already keeps the counts while it is off, so the first entry he
+   approves on is not the first one counted. tests/ritweek.js RW13 and RW14
+   turn it on inside the page to prove the card, and RW13 also holds it off
+   in the build as shipped.
+
+   OVERRIDDEN, 6 December: on. His words: "I don't want you to ask me any
+   questions. Stand it up. If there's any issues at the end, we'll review it
+   online." That is the yes this switch waited for, given as his standing
+   6 December ruling that he catches a pick live on atuned.world rather than
+   in a message first. The six lines above are unchanged; RW15 now holds the
+   card on as shipped and still proves it off by turning it off in the page. */
+var SRC_REFRAME_LIVE=true;
+/* each behaviour as a phrase a line can open on, the reason the card gives:
+   "Pulling away is in your journal 2 times." Keyed by SRC_BEHAVE_ORDER and
+   never a seventh, the same rule as the table above. */
+var SRC_BEHAVE_SAY={avoidance:'going around a thing', withdrawal:'pulling away',
+ inhibited_speech:'keeping the words in', loss_of_control:'losing control',
+ delay:'putting a thing off', self_judgement:'calling yourself a name'};
+/* WHAT AN ENTRY KEEPS OF ITS BEHAVIOURS, written at commit beside bands. The
+   27 November audit found the gap this closes: the card is offered only on a
+   behaviour found more than once, and an earlier entry gave the reader its
+   seat keys and nothing else, so a behaviour said last week could never be
+   the second finding. Reading the earlier text again would have closed it
+   in one line and is ruled out: DESIGN-sniffer.md question 12 is still the
+   owner's, and its narrow reading is that a later read takes the keys a
+   commit stored and never an earlier entry's words. So the commit stores
+   one more set of keys, each a behaviour kind from SRC_BEHAVE_ORDER with the
+   number of times the writer said it as their own, the way bands keys a seat
+   to a count. Never the cue and never a span: "I avoided" stays in the text
+   and nowhere else. A row said with a no or about someone else is not the
+   writer's and is not kept, the rule out.behave in engine/evidence.js
+   already follows, and a stopped entry keeps nothing, the rule srcPrior
+   follows. Returns {} for nothing, and the commit then writes no field. */
+function srcBehaveKept(text){
+ var t=String(text||''), out={};
+ if(!t.trim()||srcSafe(t))return out;
+ srcBehave(t).forEach(function(r){if(r.said==='said')out[r.behave]=(out[r.behave]||0)+1;});
+ return out;}
+/* the journal's count for each behaviour, from the stored keys only. An entry
+   from before 5 December carries no behave and counts nothing: its text is
+   not read again, by the rule above, so a person's older entries start
+   counting only from the next commit. A stopped entry counts nothing even if
+   a record carries keys on it, srcPrior's own rule. */
+function srcBehaveSeen(entries){
+ var out={};
+ (entries||[]).forEach(function(e){
+  if(!e||!e.behave||typeof e.behave!=='object')return;
+  if(typeof e.text==='string'&&srcSafe(e.text))return;
+  Object.keys(e.behave).forEach(function(k){
+   var n=+e.behave[k]||0;
+   if(SRC_BEHAVE_SAY.hasOwnProperty(k)&&n>0)out[k]=(out[k]||0)+n;});});
+ return out;}
+/* WHICH REFRAMES THE JOURNAL CALLS FOR. "Found more than once" is not a new
+   threshold typed here: it is evEngineState's own (engine/evidence.js), the
+   count handed to it as mentions, and a behaviour is called for when the
+   state it returns is one EV_NAMEABLE holds, the same rule that decides when
+   Source AI may name a claim at all. One mention is a candidate and is not
+   offered. Rows in SRC_BEHAVE_ORDER, each {behave, n, to, line, pr}. */
+function srcReframeCalled(entries){
+ var seen=srcBehaveSeen(entries);
+ return SRC_BEHAVE_ORDER.filter(function(k){
+  return SRC_REFRAME[k]&&EV_NAMEABLE.indexOf(evEngineState({mentions:seen[k]||0}))>=0;
+ }).map(function(k){var R=SRC_REFRAME[k];
+  return {behave:k, n:seen[k], to:R.to, line:R.line, pr:R.pr};});}
+/* the reason the card gives, one sentence and then the reframe itself */
+function srcReframeWhy(row){
+ var s=SRC_BEHAVE_SAY[row.behave];
+ return s.charAt(0).toUpperCase()+s.slice(1)+' is in your journal '+row.n+' times.';}
 /* EVERY BEHAVIOUR IN AN ENTRY, in the order written. Each row is
    {behave, dim, cue, at, s, e, said, who?, unclear?}: at is the leading space
    in normMap's copy, which is what a sniffer hit's at is, s to e the raw

@@ -53,7 +53,12 @@ let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) { pass++; console.log('  ok   ' + m); } else { fail++; console.log('  FAIL ' + m); } };
 
 const booted = async p => { await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 20000 }).catch(() => {}); };
-async function story(p) { await p.evaluate(() => setTab(TAB.STORY)); await p.waitForTimeout(300); }
+/* TAB.REFLECT, 4 December: every write this file holds ends in Commit, and
+   Commit left the Story tab's conversation for this page's Full view,
+   reached by TAB.REFLECT's integer. That door reads Journal (OVERRIDDEN
+   5 December, back from a brief Reflect). So the page this file writes on
+   is Journal. */
+async function story(p) { await p.evaluate(() => setTab(TAB.REFLECT)); await p.waitForTimeout(300); }
 /* entryText reads the whole entry the conversation has built so far, sent
    but not yet committed: CURP.story.draft, through stDraft. */
 const entryText = p => p.evaluate(() => typeof ST_TEXT === 'string' ? ST_TEXT : null);
@@ -74,7 +79,7 @@ const clearLog = p => p.evaluate(() => { MSG_LOG.length = 0; });
 const press = (p, sel) => p.evaluate(s => { const b = document.querySelector(s); if (b && !b.disabled) { b.click(); return true; } return false; }, sel);
 
 (async () => {
-  const browser = await chromium.launch({ executablePath: process.env.CHROME || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' });
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || require('playwright').chromium.executablePath() });
 require('./net.js').guardBrowser(browser);
   const ctx = await browser.newContext({ viewport: { width: W, height: H } });
   /* the Worker host is cut, so nothing here waits on a network */
@@ -132,7 +137,10 @@ require('./net.js').guardBrowser(browser);
      fromLast flag needs found===STV.lastFound, and STV does not survive a
      reload. So #strun comes up disabled here unless this section commits its
      own entry first, the way a real person reaches Release: type, commit,
-     then run it, all in one sitting. */
+     then run it, all in one sitting. And since 5 December the panel asks
+     which of what the story reached and ticks none (ASKED, NOT PICKED,
+     stRelModel), so the rows are pressed, the way a person answers it, before
+     #strun can start anything. */
   await send(p, STORY); await p.waitForTimeout(500);
   await press(p, '#stapply'); await p.waitForTimeout(500);
   const rec0 = own(await saved(p)) || {};
@@ -142,7 +150,13 @@ require('./net.js').guardBrowser(browser);
      presses #relgo itself, synchronously, so the dose field never sits on
      screen long enough for a later press to change it. Set RUN.dose directly,
      in the gap between that click returning and its first timer firing. */
-  await p.evaluate(() => { const g = document.getElementById('strun'); if (g && !g.disabled) g.click(); });
+  /* THE RELEASE PANEL IS THE IMPRINTS PAGE'S SINCE 27 NOVEMBER (the Discover
+     split), so #strun is not in the document at all while S.tab is still
+     Story: the click below silently no-opped, RUN was never created, and
+     every assertion after it either timed out at the 90 second mark or read
+     a RUN that did not exist. Found 28 November, same fix tests/releasechain.js
+     and tests/source-alpha-flow.js already carry for the same move. */
+  await p.evaluate(() => { setTab(TAB.IMPRINTS); [].slice.call(document.querySelectorAll('#strel [data-rq]')).forEach(b => b.click()); const g = document.getElementById('strun'); if (g && !g.disabled) g.click(); });
   await p.evaluate(() => { RUN.dose = 1; });
   const done = await p.waitForFunction(() => typeof RUN !== 'undefined' && RUN.phase === 'done' && RUN.cool >= COOLING.length, null, { timeout: 90000 }).then(() => true, () => false);
   ok(done, 'the release runs to its end');
@@ -186,7 +200,8 @@ require('./net.js').guardBrowser(browser);
      release. */
   await send(p, STORY); await p.waitForTimeout(500);
   await press(p, '#stapply'); await p.waitForTimeout(500);
-  await p.evaluate(() => { const g = document.getElementById('strun'); if (g && !g.disabled) g.click(); });
+  /* same reason as the section above: #strun lives on the Imprints page now */
+  await p.evaluate(() => { setTab(TAB.IMPRINTS); [].slice.call(document.querySelectorAll('#strel [data-rq]')).forEach(b => b.click()); const g = document.getElementById('strun'); if (g && !g.disabled) g.click(); });
   await p.evaluate(() => { RUN.dose = 1; });
   const done2 = await p.waitForFunction(() => typeof RUN !== 'undefined' && RUN.phase === 'done' && RUN.cool >= COOLING.length, null, { timeout: 90000 }).then(() => true, () => false);
   const run2 = await p.evaluate(() => { const g = document.getElementById('strun');
@@ -241,11 +256,17 @@ require('./net.js').guardBrowser(browser);
   };
   const q1 = await open2(); await story(q1);
   await q1.evaluate(v => srcTurnCommit(v), HALF);
+  /* A finalized turn must be durable *before* srcTurnCommit returns; do not
+     treat pagehide or the 500ms debounce as proof of durable storage. Do not
+     pass by relying on a pagehide flush that may never fire under load. */
+  const immediate = (own(await saved(q1)) || {}).story?.draft || null;
   const t0 = Date.now(); await q1.close({ runBeforeUnload: false });
   const gone = Date.now() - t0;
   const q2 = await open2();
   const back = await q2.evaluate(() => CURP && CURP.story ? CURP.story.draft : null);
-  ok(back === HALF, 'a page closed ' + gone + ' ms after the last turn keeps the entry\'s draft: ' + JSON.stringify(back));
+  ok(immediate === HALF && back === HALF,
+    'a finalized turn is durable before unload and survives close ' + gone + ' ms later: '
+    + JSON.stringify({ persisted: immediate === HALF, reopened: back === HALF }));
   await story(q2);
   ok((await entryText(q2)) === HALF, 'and it is back in the entry');
   await press(q2, '#stapply'); await q2.close();

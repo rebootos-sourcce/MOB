@@ -62,6 +62,78 @@ and it is written down here so nobody reads the mark as complete.
 
 ---
 
+## SRC5. 4 DECEMBER. SOURCE AI COMPANION, STAGE 5: ONE CHECK ON EVERY LINE.
+
+Stage 5 of `Source_AI_Companion_Plan_2026-12-03.md`, built in front of Stage 7
+(a model writes the words, Decision 1, his yes on 4 December) because the
+plan's own table has Stage 7 depending on it: a model's sentence must pass one
+check on the device before a person sees or hears it. Branch
+`sourceai-stage5-linecheck-20261204`.
+
+- [x] **SRC5-1, the check.** `srcVetLine` in `engine/qcheck.js`: the ten points
+  on any line (a statement as a statement, a question as srcVet reads it),
+  plus 11 no feeling, memory or body of its own, 12 no label on the person,
+  13 no advice about other people, 14 no promise or prediction, 15 no praise,
+  16 no pressing after a no, 17 no pattern the person did not name. Kinds
+  (talk, reading, card, define), each with the rules it reads and why. srcVet
+  and srcVetSay keep their bodies. Measured on 49 known bad lines: srcVetSay
+  held 17, srcVetLine holds 49, each by its own rule. `tests/srcline.js`.
+- [x] **SRC5-2, the door.** `srcLineOk` in `ui/storyui.js`, asked at every site
+  that draws srcMark: the reply, the pick (`srcChatCur`, lines that fail are
+  passed over for the next in the composer's own order), the conversation
+  summary, the verdict rows, the voice (`stSrcSpeak`'s own lock; the safety
+  line is never read), the Insight rail and the Summary panel, the Insight
+  well, the Summary talk, the ritual goal and bank, the avatar questions,
+  affirmations, Release rows, the letting go card, the games and the wisdom
+  school. Measured: 403 distinct lines on every tab and Insight selection of
+  every example profile, 0 held; 20,389 composed card lines, 128 composed
+  definitions, 0 held. `tests/srclinepage.js`.
+- [x] **SRC5-3, the good line.** `srcGoodLine`: the person's own sentence,
+  turned to the second person, only where it holds both what it cost and what
+  they did anyway; once a conversation, never on a no, a vent or a question.
+- [x] **SRC5-4, the hover.** The mark's tip adds the live count of lines
+  checked and held since the page opened, read by `tip.js` at hover.
+- [x] **SRC5-5, three wisdom school lines reworded** in `engine/data/kbsay.js`
+  (Projection, Lack Of Discernment, Endless Seeking), held by the new check
+  on "you will not see" and "you never". Meaning kept; the reason is in the
+  file.
+- [ ] **SRC5-6, the plan's target 2 needs one word from the story seat.** "The
+  body braces as if the room could hurt it." puts hurt in the person's mouth
+  and point 6 holds it, as it has since 30 October. The gate carries "were a
+  threat" in its place and prints the original as held. Theirs to pick.
+- [ ] **SRC5-7, the plan's "34 test lines from today's report" were not
+  committed anywhere.** The set in `tests/srcline.js` is rebuilt from the
+  lines the plan and the 18 November CQ 10 spec name, each with its source.
+  If the report is found, its lines go in beside them.
+- [ ] **SRC5-8, what the check cannot see.** It is only as wide as its lists
+  (qcheck.js says so at the top of the new block). A model's open output is
+  where the gaps will show first; Stage 7 keeps the person's yes and no as
+  the last word, and every hold is counted by rule so a gap is findable.
+- [ ] **SRC5-9, the count is per page, not per device.** The 18 November spec
+  wanted it kept on the device under `source.cq`. Not built: page memory only,
+  and the hover says "since this page opened", which is true.
+- [~] **SRC7, the model writes the words.** Built 5 December, off on the
+  server until he picks the company and sets the key (DECISIONS.md, "Source
+  AI's written replies, Stage 7"). Device half `engine/srcmodel.js`, page half
+  `srcModelAsk` in `ui/storyui.js`, request `authTalk` in `ui/auth.js`, route
+  reboot-os `atuned/server/src/talk.js`. Gates `tests/srcmodel.js`,
+  `tests/srcmodelpage.js`, reboot-os `test/talk.test.mjs`. Open:
+  - [ ] SRC7-1, his: the company, the model, the key, and the company's
+    written keep-nothing, train-on-nothing promise filed and named in
+    `TALK_PROVIDER_CONFIRMED`.
+  - [ ] SRC7-2, measured with a real model: how often its lines pass
+    srcVetLine on the owner's own sentences (tests/srcai-companion-stage0.js
+    is the harness), and whether the fixed instructions need tuning. Not
+    measurable until SRC7-1.
+  - [ ] SRC7-3, the privacy page and policy say nothing yet about a turn
+    leaving the device on a yes. `PRIVACY-POLICY.md` and the funnel's
+    privacy page need one paragraph naming the company once it is picked.
+  - [ ] SRC7-4, a person who only talks with the box shut is not shown the
+    sentence until the box opens (the 17 November no text under the circle
+    ruling). Whether the sentence may be the one exception is his call.
+  - [ ] SRC7-5, the yes is per browser, not per person: two profiles on one
+    device share it. Fine for one person a device; revisit with sync.
+
 ## 088. DELIVERED 20 SEPTEMBER. THE LOGOTYPE, DRAWN.
 
 - [x] **LG10. Two candidates, spaced by measured area rather than a table.**
@@ -2162,10 +2234,18 @@ codex, the avatar, the funnel and the compass. Story has not been rebuilt once.
 ### SR. THE RELEASE PANEL, RUN FROM THE STORY.
 
 - [ ] **SR1. It is a small panel and the release runs from here.**
-- [ ] **SR2. Select what to run from the imprints panel, including several.**
+- [x] **SR2. Select what to run from the imprints panel, including several.**
       So "heaviest in this story" stops being the selector and becomes at most
-      a default.
-- [ ] **SR3. Pace is a field a person types into, default one.**
+      a default. Already true when checked on 5 December, nothing built:
+      every pill pressed on the Imprints page is kept in IMP_PICK and
+      stRelModel (ui/storyui.js) runs exactly those, heaviest of the story
+      only when nothing is picked. Measured in Chromium on Sofia, two picks
+      [36,49] are the run. tests/relwire.js SI3 holds it.
+- [x] **SR3. Pace is a field a person types into, default one.** Already
+      true when checked on 5 December, nothing built: a number field, Speed
+      (his later word for pace) beside the bank and on the Story panel, Run
+      speed on the release setup, each opening on 1 (RUN.speed 2.2 reads as
+      pace 1). tests/relwire.js SI3 holds the one beside the bank.
 - [ ] **SR4. Run release, not Run a release,** and the control sits above the
       fold, not under it.
 - [ ] **SR5. The release buttons are redesigned.** Named by him and not
@@ -2175,11 +2255,16 @@ codex, the avatar, the funnel and the compass. Story has not been rebuilt once.
 
 - [ ] **SI1. An imprints button upper right opens the full page.**
 - [ ] **SI2. Press one imprint and it tells you about that one.**
-- [ ] **SI3. Press several and it tells you about each, and then how they work
+- [x] **SI3. Press several and it tells you about each, and then how they work
       through you together.** That last clause is the interesting one and
       nothing in the product does it yet: the engine already builds complexes
       out of pairs, so the answer to "how do these two work together" is a
       thing it can compute rather than a sentence somebody writes.
+      Built 5 December: insTogether (engine/insight.js) names the lowest
+      pattern the reading already built that holds the most of the picked
+      addresses, and the Imprints page reads it once two picks share one;
+      each pill still reads itself as it is pressed. tests/relflagship.js and
+      tests/relwire.js SI3 hold it.
 
 ### SX. THE SMALL TEXT, AND A WORD THAT MEANS NOTHING.
 
@@ -33707,12 +33792,14 @@ His words about the live Journal chat: "This is the behavior I want source AI to
 
 **Where the build matches the package, and where it needs a follow-up pass.** Matches: one read-only path off the existing sniffer and no second scorer; the evidence and the candidate kept apart; the lifecycle mapped; one question per turn as a cap; vent, move on and reject heard; a rejection not resurrected by more mentions; the place not said unconfirmed; source_delta 0. Needs a pass: SK9 to SK12 below.
 
-- [ ] **SK1. P0, still open: verdict persistence.** A verdict is page memory and goes at commit. Keeping it means an additive field on the entry beside `ob.yes` and `ob.no` (`vEntryOb`, `engine/schema.js`), holding a seat key and an answer, and a correction's own words the way `ob.fixes` already does. A schema change, so the systems seat's, and a correction is the person's words stored a second time, which needs saying in the privacy words first.
+- [x] **SK1. P0, closed 29 November: verdict persistence.** A verdict is page memory and goes at commit. Keeping it means an additive field on the entry beside `ob.yes` and `ob.no` (`vEntryOb`, `engine/schema.js`), holding a seat key and an answer, and a correction's own words the way `ob.fixes` already does. A schema change, so the systems seat's, and a correction is the person's words stored a second time, which needs saying in the privacy words first.
   - **Built 16 November, all but the correction's words.** `ent.verdicts`, its own key beside `ob` and not inside it, because `vEntryOb` rules an `ob` on an entry the Journal committed would claim the person saw a mirror. One row a seat, `{seat, v}`, the last answer wins, written by `evKept` (`engine/evidence.js`) only for a seat the entry's ledger read, checked by `vEntryVerdicts` (`engine/schema.js`): unknown seat, unknown answer, a repeated seat, a key nobody declared and a list longer than one a seat are each refused by name; missing stays missing. Checked first on the build before: that boundary refused the field, "story.entries[0] may not carry verdicts".
   - **Still open, on purpose: the correction's own words.** The row shape holds them (`fix`, a string, the `ob.fixes` rule), and `EV_KEEP_FIX` is false, so `evKept` writes none and the boundary refuses one by name. Turning it on is that one flag, after the privacy words say a correction is kept a second time. Not written here. Nothing reads stored verdicts back into a later entry's ledger yet either; `srcPrior` still carries seat keys only, bounded by `DESIGN-sniffer.md` question 12.
-- [ ] **SK2. P0, half closed 13 November: CLARIFY and the soft restate.** The clarification family is never chosen, because only a language model could say what is unclear, and "what do you mean" gets no soft restate yet (package 06, "What part keeps coming back for you?").
+  - **Closed 29 November: the words are kept, and the privacy words say so first.** Two places a person reads what is kept now name it: the status line under Not quite (`SRC_VSTAT.fix`, `ui/storyui.js`), "Thank you for setting me straight. Commit keeps your words here with the story, on this device.", where it said Commit keeps that you corrected me and not the words; and a new row in Settings, What is held here (`ACC_HELD`, `ui/account.js`), "Your corrections: what you told Source AI it got wrong, in your words, kept with the story". Then `EV_KEEP_FIX` went true. `evKept` keeps a fix row's words only when they are real text, so a fix row restored from a draft written before this keeps none and is never given "undefined"; the boundary (`vEntryVerdicts`) takes them as `ob.fixes` takes text and still refuses words on any answer but a correction, and words that are not text, by name. The story is on the outbox deny list (`OB_NEVER`, `story`), so the words never leave the device. Correction to this entry's last line: `srcPrior` does read stored verdicts back since an earlier pass, but only as a decline (`storyDeclinedSeats`: a seat the person said no to is not counted as an earlier mention), never as a confirmation. Gates: `tests/engine.js` SK1 (rewritten for the flag), `tests/evidence.js` SK1b, `tests/srcchat.js` (Commit keeps the words, both privacy places say so).
+- [x] **SK2. P0, closed 29 November: CLARIFY and the soft restate.** The clarification family is never chosen, because only a language model could say what is unclear, and "what do you mean" gets no soft restate yet (package 06, "What part keeps coming back for you?").
   - **The soft restate is built, 13 November.** Reproduced first on the untouched build: after "You wrote “afraid” twice. What did you do?", the turn "What do you mean?" was read as nothing and the next turn was a different family question, "What happens next?", the question funnel package 07's G3 rules out ("when user asks 'what do you mean' paraphrase softly"). Now `srcIntent` (`engine/evidence.js`) reads a `clarify` intent off a short stated phrase list, short turns only, last in the order so a no or a stop said with it is that first, with no negation guard ("No, what do you mean?" still asks). `SRC_RESTATE` and `srcRestate` (`engine/qcheck.js`) are the package's line word for word, held to all ten points about the thread, and kept out of `SRC_FAMILY` so `srcChoose` can never pick it unasked; the family's own clarification lines are still stopped at point 10, unchanged. On the page `srcActNow` makes it an act when the turn has no seat of its own, and `srcClarifyLines` (`ui/storyui.js`) says the restate after a question or a said-back line, and SRC_ACT_SAY's ask lines (what Source AI does, no question) after the opener or a status line, while venting, after Move on, and on a second "what do you mean" when point 10 refuses the repeat. Not logged as an ask. Gates: `tests/evidence.js` SK2 and SK2c, `tests/srcchat.js` three checks, the first two of which fail on the build before this with the reproduced line.
   - **Still open: Source AI choosing CLARIFY itself**, asking "What do you mean by that?" of the person's words. The 02 rule is "CLARIFY only when unclear and material". The one deterministic signal the sniffer has is a feeling word whose owner it holds `unclear` (generic "you", a name opening the clause, `whoOf` in `engine/sniff.js`); whether that is material enough to ask about, and whether the page's existing unclear note already covers it, was not decided here.
+  - **Built 29 November, the team's pick.** Unclear: the sniffer's own `unclear` owner, carried onto the ledger's evidence row (`unclear`, and `quote`, the stretch `asideOf` already quotes), listed as `out.unclear`. Material: the unclear words are the only feeling in the conversation, so no claim of the writer's own has words in it (`out.clarify`, `engine/evidence.js`). When the writer has a feeling of their own in it, that is the thread, Source AI stays on it, and the page's aside line already names the unclear word, so nothing is asked. `srcVet` point 10 lets the clarification family through only when `out.clarify` holds; everywhere else it is stopped as before. `srcClarify` (`engine/qcheck.js`) asks the family's own line, word for word, after the person's stretch: "You said “You feel useless”. What do you mean by that?", through all ten points, so once an entry and never after Move on. On the page `srcClarifyNow` (`ui/storyui.js`) makes it the reply to a turn with no seat of its own, key `clar|`. Not logged as an ask, because it has no seat for `asked` to carry. On the story bank it fires on none of the 213 lines and pairs, read off the run: every bank line carries a feeling of the writer's own. Gates: `tests/evidence.js` SK2d, `tests/srcchat.js`.
 - [x] **SK3. P1, the signal extractor, the largest gap, closed 16 November.** The 4 October section 40 session reads at no seat because behaviours are not in the lexicon. Behaviour evidence exists only as srcDims cues. Avoidance, withdrawal, inhibited speech, loss of control, delay and self judgement need reading as behaviour evidence, never as a seat.
   - **Built.** Reproduced first: on the section 40 session only "I keep" and "when" were evidence; "avoiding", "put things off" and "lazy" were nothing. `SRC_BEHAVE` (`engine/sourceai.js`) is a stated cue list per kind, the same keyed shape as `SRC_DIM_CUE` and `VERPCUE`, and self judgement is a first person frame plus a verdict word (`SRC_JUDGE_FRAME`, `SRC_JUDGE`), so "I'm lazy" reads and "she called me lazy" does not. `srcBehave` matches longest first and hands its rows to the sniffer's own `sniffDeny`, `sniffTense` and `sniffWho`, so a no, a walked back past, a conditional and someone else's behaviour are read by the rules a feeling word is. It never touches `parseStory`'s hits, so no row can reach a seat, a band or the field; the gate holds that on the whole story bank. `srcDims` answers from the writer's own rows (self judgement answers belief, the other five behaviour), which is what `srcVet` point 8 reads. `evLedger` keeps each row as seatless evidence, `src:'behave'`, and lists the writer's own by kind in `out.behave`; none is ever a claim. Now the section 40 session reads avoidance, withdrawal, delay and self judgement, each in the person's own letters.
   - **Not changed, and why.** `PHRASES` (`engine/lexicon.js`) labels "put it off" avoidance and VERPCUE files it under averse; here it is delay, because the session writes avoiding and putting off as two things. The label was not renamed: PHRASES is inside `LEX_VERSION`'s hash, so a relabel restamps every stored entry for a word that moves no seat. The seat reads some of these words already carry ("snapped" at the solar plexus, "said nothing" at the throat) are the feeling channel's and are untouched.
@@ -33720,19 +33807,24 @@ His words about the live Journal chat: "This is the behavior I want source AI to
 - [ ] **SK4. P1, cluster, network, repetition and history.** One claim per seat and no edges between claims. The network needs claims across entries, which today is seat keys only, bounded by `DESIGN-sniffer.md` question 12, his.
 - [x] **SK5. P2, a Yes, Not me and Correct it control in the Journal.** The engine door exists (`evVerdict`) and the no already lands in words; the onboarding mirror card is the pattern to reuse. Anything it shows must pass `srcVetSay`.
   - **Built 16 November.** `srcVerdictHtml` and `srcVerdictWire` (`ui/storyui.js`), under the person's words in `#stsrc`: `obRow`'s own markup ported, one row a claim with words in this conversation in the ledger's order, every line through `srcVetSay` and dropped if it fails. Before an answer a row says their words back and no place; Yes is what lets the place be said (`EV_PLACEABLE`). Correct it opens the mirror's own box and label; its words go through `evVerdict` into page memory and are not quoted back (point 3) or kept. Shows only where `#stsrc` does, the Full Dashboard, since the 10 November ruling hides it in the hero view. `tests/srcchat.js` holds it end to end, through a real reload.
+  - **Confirmed on main 29 November, with SK3.** The board said "SK3 built, not yet merged" and "SK1/SK5 building"; both were stale. The branches `sk3-behaviour-evidence` and `sk1-sk5-verdicts` have no commit that is not on `main`, `srcBehave`/`SRC_BEHAVE` (`engine/sourceai.js`) and `srcVerdictHtml`/`srcVerdictWire` (`ui/storyui.js`) are in the build, and their gates pass on it: `tests/engine.js` SK3, `tests/evidence.js` EV11, `tests/srcchat.js`'s verdict block.
 - [ ] **SK6. Sniffer: "outside" heard at the crown.** Settle which reader is right for a hit with no band; marksOf and pathOf disagree on it.
 - [ ] **SK7. P3, prosody, motion, sound, longitudinal memory.** Scoped 16 November, nothing built, on purpose. "P3" is not a priority tag here. It is the 4 October blueprint's own phase, `atuned_source_ai_journal_mode_TDDB.md` (his Drive), section 44, "Development Order", read in full this pass: "P3, Experience: 20. Source Prosody, 21. Source Motion, 22. Source Sonic Personality, 23. Longitudinal Journal Memory." So the line is four named items from his document, and "prosody" is Source's own, how Source speaks, not a reading of how the person speaks. Searched for anything fuller: the whole blueprint, the seam package (`00` to `09`, which wins where the two disagree), `DESIGN-sniffer.md`, `reviews/SPEC-source-ai.md`, `reviews/source-ai-conversation-diagnosis-2026-10-31.md`, `reviews/sound.md`, `DECISIONS.md`, `PLAN.md` and the rest of this file. Each sub-part, with what grounds it and what stops it:
   - **SK7a. Source Prosody (item 20). No spec.** The blueprint names it and never says what it is; no other document expands it. The seam package's `06_DIALOGUE_TDD.md` "Voice principle" is about wording and pacing of turns ("one question per turn", "listens before asking"), and that is already built, round SK (`srcVet`, `srcChoose`, the one ask a turn). How the spoken line sounds is not set in this repository at all: `stSrcSpeak` in `ui/storyui.js` calls `authVoice(text,'frame')`, and the reboot-os Worker turns the word `frame` into a voice and its settings, so any rate, pause or emphasis rule is a server change in the other repository. Reading the person's prosody was checked and has nothing under it: `ST_REC.onresult` hands `srcTurnCommit` the finalised transcript string and nothing else, no confidence, no word timing, no pitch or loudness, because the browser's speech service does not give them. A new class of voice data would also sit under the package's D12 (voice transcript retention, "no automatic" access), which is his.
   - **SK7b. Source Motion (item 21). No spec.** Named, never described. The nearest real ruling is his of 15 November, that Source AI's own composed lines carry a distinct mark (an icon and a colour or format) everywhere they appear, and that is a visual marking rule with its own entry in `CLAUDE.md`, not motion. Nothing says how Source should move.
   - **SK7c. Source Sonic Personality (item 22). No spec.** Named, never described. The one voice is ElevenLabs, chosen on the server; `reviews/sound.md` refused a drone and host speech on pacing and byte grounds before the voice existed. What Source should sound like beyond that is his to say.
   - **SK7d. Longitudinal Journal Memory (item 23). Specified, and blocked three ways.** This is the one with a real spec. The blueprint's section 51.13: "Longitudinal pattern memory: Patterns confirmed across multiple conversations... A candidate interpretation does not become a confirmed longitudinal pattern without sufficient evidence"; 52.9, "Current-session observations cannot silently become permanent user facts"; 53.2, no silent promotion. The seam package puts it last in its pipeline (`02` section 2, "consented longitudinal observations, after intervention and outcome review") and its section 8 rules out "automatic cross-session reading". What exists is the narrow version only: `srcPrior` counts how many earlier entries stored each seat key, and the ledger calls a seat heard here and in an earlier entry REPEATED (`evSeamState`). What blocks the rest: (1) a Journal verdict is page memory and goes at commit, so there is nothing confirmed to remember across conversations until SK1 lands, a schema change that is the systems seat's and needs the privacy words first; (2) reading earlier entries for anything beyond their stored seat keys, dates or trends included, is `DESIGN-sniffer.md` question 12 and the package's D12, both his and unruled; (3) the package orders it after the Bank, Release and outcome adapters, none built. A per-seat trend built today out of seat keys and entry dates would be candidate history wearing the name of confirmed memory, which is the exact promotion 51.13 forbids, so it was not built.
+  - **Re-checked 29 November, after SK1 closed.** Blocker (1) of SK7d is gone: an entry now keeps each Journal verdict, a correction's own words included. Blockers (2) and (3) stand unchanged: reading earlier entries for anything beyond stored seat keys and verdicts is still `DESIGN-sniffer.md` question 12 and D12, his and unruled, and the Bank, Release and outcome adapters the package orders it after are still not built. SK7a to SK7c still have no spec. So SK7 stays deferred, on those named reasons, and is not reopened here.
   - **SK7e. Found on the way, his to rule: the onboarding Yes is real cross-conversation confirmation, and the Journal does not read it.** The mirror card writes `ob.yes` and `ob.no` onto the entry, `traceFromRecord` (`engine/trace.js`) already reads each Yes as a dated `user_confirmed` edge, and `loopRead` reports those patterns as confirmed. `evLedger` (`engine/evidence.js`) reads none of it, so a seat whose address a person said Yes to in onboarding opens in the Journal as a candidate. Not wired, because both directions are rulings: a Yes on one address for one story promoting a new entry's seat claim is the silent promotion 53.2 forbids, and it would also let Source say the place (`EV_PLACEABLE`); a Not me carrying forward to stop Source asking is F16, the declined state, already named as his.
 - [ ] **SK8. His: the place said on one mention, in two of his own rulings.** `srcWhy` ("The stress from this story is stuck in the nerves behind your stomach") and the seat colour in the person's bubble both show the body mapping before the person has confirmed it; the package says not to. Kept as they are until he says which wins.
 - [x] **SK9, closed 13 November.** Package follow-up: tense and conditional. "I used to be angry, but not anymore" and "If I got angry, I would leave" were live candidates and scored by parseStory. Fixed: `sniffTense` (engine/sniff.js) reads "used to... anymore/any more/no longer" and "if... would" bounded to the hit's own sentence (clauseFloor and its new forward twin clauseCeil), and voids the candidate through sniffDeny's own h.neg, the same "not counted" state the Story page and evidence ledger already draw and score, rather than a second bucket neither would read. "if I'm being honest, I was angry" and "I'm used to being ignored" stay live, confirmed directly: both patterns require their full pair in the same sentence.
 - [x] **SK10, closed 13 November.** "My boss humiliated me" is set aside as the boss's word, so the speaker's humiliation is not heard at all. Expected red. Fixed: `whoOf` (`engine/sniff.js`) only ever read backward from a feeling word to find who it belonged to, which is right for "I was humiliated by my boss" but wrong for "my boss humiliated me", where the word straight after, "me", is the one who felt it and the subject before it is only who did it. humiliated, embarrassed and shamed (`WHO_DONE_TO`) now check forward first: a writer's object pronoun ("me", "myself") straight after one of them in the same clause makes the hit the writer's, whoever the subject is, before the backward scan ever runs. "My boss was angry at me" and "He blamed me" are unaffected, confirmed directly: angry is a state the subject feels and stays read as the boss's, not the speaker's. `tests/evidence.js`'s SK3 block moved uncertain_motive off the expected-red list (`xf`) into a real assertion (`ok`) that the claim is now one Shame candidate at the solar plexus; the fixture's own `do_not_assert_intent` guard still holds, nothing about the boss's motive is said. Neither `tests/floors.json` nor its `expected_red_max` tracks `evidence.js` at all (noted in the file's own round-SK entry, 31 October), so no floor or ceiling needed moving.
-- [ ] **SK11. Package follow-up: the SourceOutputV1 adapter.** Not built, on purpose: its candidates require a `confidence` from 0 to 1, and nothing in this engine is calibrated. A fixed number would be a magic number dressed as a probability. Needs a calibration source, or the field made nullable, before the adapter is honest.
-- [ ] **SK12. Package follow-up: independent coherent and shadow evidence.** The package keeps both per candidate and forbids coherent as one minus shadow. srcHear sets coherent words aside and the ledger carries no coherent evidence yet.
-- [ ] **SK13. Package follow-up: the first response acknowledges the feeling.** The package's anchor is "It sounds like you're still carrying that." The house voice rules out soft wellness language, and the two need reconciling by him or the voice seat before any acknowledgement line is written; nothing was written here.
+- [x] **SK11. Package follow-up: the SourceOutputV1 adapter.** Not built, on purpose: its candidates require a `confidence` from 0 to 1, and nothing in this engine is calibrated. A fixed number would be a magic number dressed as a probability. Needs a calibration source, or the field made nullable, before the adapter is honest.
+  - **Closed, confirmed 29 November.** The field was made nullable: `srcOutputV1Candidate` (`engine/evidence.js`) maps one claim to the package's candidate shape with `confidence: null`, and the package's own acceptance plan treats the field as optional. No calibration source exists, and none was invented. Held by `tests/evidence.js` "SK11 and SK12" and SK12b. The adapter is still called by nothing: wiring it into the full envelope (response, uncertainties, proposals, write_policy) is the separately reviewed adapter pass the package's runbook names, not this item.
+- [x] **SK12. Package follow-up: independent coherent and shadow evidence.** The package keeps both per candidate and forbids coherent as one minus shadow. srcHear sets coherent words aside and the ledger carries no coherent evidence yet.
+  - **Closed 29 November.** The ledger already kept coherent marks as evidence rows (`kind:'coherent'`), and the adapter put the entry's whole coherent list on every candidate, a coherent word said with a no included. Now each claim carries its own coherent field, `c.coh`, beside its shadow evidence, `c.ev`: the coherent words the writer said as their own in a sentence the claim cites ("I was afraid all night, and now I am calm about it"). A coherent word has no seat, so the sentence is the key, a rule a person can check by reading it. `out.coherent` is the entry level list. Neither list is computed from the other, and neither moves a state or a rung: `tests/evidence.js` SK12b holds that adding a coherent word leaves the shadow, the state and the rung unchanged, that a no voids it, and that on the whole story bank no coherent row is also a claim's shadow. The adapter's `coherent_evidence` reads `c.coh`.
+- [x] **SK13. Package follow-up: the first response acknowledges the feeling.** The package's anchor is "It sounds like you're still carrying that." The house voice rules out soft wellness language, and the two need reconciling by him or the voice seat before any acknowledgement line is written; nothing was written here.
+  - **Built 29 November, the team's pick, open to his correction on the live build.** Reconciled by the voice seat's own rules (`.claude/skills/atuned-voice/SKILL.md`). Kept from the package: "carrying", the word the product already uses for a charge a person holds, a physical picture with mass in it, and the second person. Cut: "It sounds like", a hedge in front of a fact the engine did read (E7, confidence from the sentence stopping), and "still" where it is not true. So two lines (`SRC_ACK`, `engine/qcheck.js`): "You are carrying that." for a claim heard in this entry, and "You are still carrying that." only when an earlier entry is behind the claim (REPEATED). `srcAck` says neither about a claim the person turned down, corrected or is not sure of, nor one with no words in the conversation, and every line passes `srcVetSay`. Wired by `srcAckIn` (`ui/storyui.js`) into the first Source AI row of a conversation that is about a seat, a said back line or an ask, straight after the person's own words: "You said “afraid”. You are carrying that. My guess is it sits at the base of your spine." Once a conversation, read off the rows already replied under, so a repaint keeps it and the next row does not repeat it. Both lines clean on `check.py --line` and `--brief --layer mirror`. Gates: `tests/evidence.js` SK13b, `tests/srcchat.js`.
 - [ ] **SK14. Gate flake, not this round's: two frame sampled animation checks in `tests/functional.js`.** "a changed vitality sweeps, part way a frame in" and "folded, the sections roll in to the pressed one" sample a tween two animation frames after a render, and a slow frame lands them at their end. Isolated round SK, the vitality one failed and passed on the untouched build and on this one alike; the folded one was not isolated. Wants a tween clock the test can hold, not a longer wait.
 
 ## Round SL, 30 October. A third Journal document found, and a real conflict with tonight's build
@@ -33900,7 +33992,7 @@ Named SU and not SQ: SQ1 to SQ5 and SR1 to SR6 are already item numbers earlier 
 
   **What this means for his words.** "That should not have gone away" is correct as a ruling to keep the feature, but as a report of current fact it does not hold up against the live system right now: the relay he actually uses is live, wired, and accepting feedback into his Discord channel today. If he is still not seeing entries, the next real step is not a code fix but asking him directly, with the drawing: which channel he is checking, and whether he has sent anything through the app itself (the profile menu row, not a direct API call) since this was last looked at. **Open for him: is Reboot-OS, the other product, also supposed to have its own Discord feedback relay** (its own channel, its own webhook), separate from Atuned's, given PR #2 lives there and never shipped anything? Nothing was built toward that without his answer. One open item, not acted on: Reboot-OS PR #2 sits open and stale; worth his own call on closing it, since merging it fixes nothing and keeping it open as "the relay" is exactly the mislabeling that likely produced this task.
 - [x] **SV2 closed, 4 November. The five unreviewed Reboot-OS psyche-hierarchy branches, read.** All 5 are drafts or self-described blocked/provisional, none a clean yes to port. Closest to usable: a standalone saboteur-scoring tool (its own tests run 6/6), waiting on one call from him (does a score count on crossing a line, or only fully inside a band). The rest: one nerve-to-body-location branch whose own checks never ran; one plain duplicate of canon already held elsewhere; one written audit report with no code to port. None collide with anything ported this session. Nothing ported; this was a read-only pass.
-- [ ] **SV3. P1, blocked on him. Ruler's domain: Imperium or Power.** His first ruling was Imperium. He then reopened it with a genuine question; a team member wrote "Ruled: Power" on research alone with no closing word from him, which was wrong, corrected in `DECISIONS.md` under "Ruler's domain: Imperium or Power, still his to close, 4 November". Both readings are real and disagree (his own plain-English sense of the words favors Imperium; the book's technical definitions favor Power). PR #177's one open item stays open until he says which. Not landed.
+- [x] **SV3. CLOSED 21 November, his own words: "Ruler is Imperium."** The archetype to domain port from PR #177 lands with Ruler resolved to Imperium; see `DECISIONS.md`, "Ruler's domain is Imperium. Ruled 21 November". What follows is the item as it stood. **SV3. P1, blocked on him. Ruler's domain: Imperium or Power.** His first ruling was Imperium. He then reopened it with a genuine question; a team member wrote "Ruled: Power" on research alone with no closing word from him, which was wrong, corrected in `DECISIONS.md` under "Ruler's domain: Imperium or Power, still his to close, 4 November". Both readings are real and disagree (his own plain-English sense of the words favors Imperium; the book's technical definitions favor Power). PR #177's one open item stays open until he says which. Not landed.
 - [ ] **SV4. Needs design first. Double bind detection.** Recorded in `DECISIONS.md` under "Double bind detection and a hold button for felt versus computed, 4 November". A felt-versus-computed disagreement shown uniquely, with an icon, in the bank and the vault. Not started: needs a seat for where "bank" and "vault" mean in this product's own language, and a visual spec, before any engine work.
 - [ ] **SV5. Needs design first. A hold button for felt versus computed, at release.** Same entry in `DECISIONS.md`. Keeps a detected pattern through a release instead of letting the release clear it, then runs detection again; a pattern that keeps surfacing across runs is the one to trust. Not started: needs the release flow's own seat to decide where the button sits.
 - [x] **SV6 closed, 4 November. Archetype to root, the definitional method: 6 of 12 held, 4 changed, 2 open.** Full table and reasoning in `DECISIONS.md` under "Archetype to root, the definitional method: 6 held, 4 changed, 2 open, 4 November", and on the status board. The old "finish the 30 blueprint" option is withdrawn, his own words, not raised again. His ruling wanted on the 4 that changed (the Outlaw/Rebel, Magician, Ruler, Innocent) and the 2 real ties (Jester, the Orphan/Everyman); the 6 held rows stand as answered.
@@ -34076,7 +34168,8 @@ rail's visual language. SW1, SW2, SW4 and SW6 need scoping before any build.
   before pushing: #178 engine 6879/0, #179 engine 6884/0 (both new SABOP
   and HC test groups intact), #183 engine 6899/0 plus its own flowtools.js
   gate 181/0. products.js clean on all three post-rebuild.
-  **Not merged, on purpose:** #177, Ruler's domain (Imperium or Power) is
+  **Not merged, on purpose:** #177 (closed 21 November: "Ruler is Imperium", ported onto main
+  by hand because main was re-rooted on 11 November and the branch shares no history with it), Ruler's domain (Imperium or Power) was
   still genuinely open, his call, not folded into a blanket merge. #182,
   mid-revision right now (round 3 in flight). #149 and #164 are his.
 
@@ -34238,6 +34331,8 @@ The result, after the fix and the re-run, is `SIM-YEAR-10000.md`, on `main`. Fou
 - [x] **SZA18, closed 19 November.** The feedback relay accepts a body that becomes too long for Discord once its own backtick-escaping runs, contradicting the ceiling it states for itself. `functions/feedback.js:128`. Fixed in the same pass and file pair as SZA15. Reproduced first: a body of 4000 backtick characters measured 8008 characters once escaped for Discord, against Discord's own 4096 limit, and `fbValidate` accepted it. The escape is now one function, `fbFenced`; the length check measures its own output, so the check and the message actually sent cannot disagree. Covered by the checks cited under SZA15, plus a copy of the relay with the old measurement put back, which the suite catches. Branch `fix/outbox-feedback-robustness-2026-11-18`, commit `2f4c4625`, PR #216, open and draft, not merged.
 
 **Landed on `main`, 20 November, and why this list needed it.** Every SZA line above marked closed on 19 November with "PR ... open and draft, not merged" was closed on a branch, not in the product. Ten of the 18 had never reached `main`. They are on `main` now, each ported by file onto the current tree, each reproduced on `main` first by its own new checks failing, then passing: SZA12 `9d34a2c7`, SZA2 `937c7655`, SZA3 `a44ae59f` and `77c3748b`, SZA15 and SZA18 `e0268744`, SZA1, SZA8, SZA13 and SZA14 `55f0e2d7` (the SB18 band check now asks for "point", the word the boundary has used since the vocabulary merge), SZA9 `cf5317eb` (new, above), SZA4 continued `24acfb4b`, SZA6 continued `6bd7634b`. PRs #207, #208, #209, #210, #211, #212, #215 and #216 are superseded by those commits and can be closed. `tests/engine.js` 8014 passed, 0 failed on the combined tree. Still open: **SZA16** is not closed. Its branch (`cf934748`, PR #219) swaps the dead chromium-1194 fallback for `chromium.executablePath()`, but this sandbox's Playwright is 1.56.1, whose own answer is that same dead 1194 path, while the installed browser is 1243. So the fix changes nothing here; the gates run only with `CHROME` set, as CLAUDE.md already says. The real fix is the Playwright package and the browser agreeing, an environment change, not a code one. Found in passing and not fixed here: `tests/honeststatus.js` fails one check identically on `main` and on this work (an undo by the chord while storage refuses never says what it took back), and that gate is in no workflow.
+
+**SZA16 closed, 29 November, on `main`.** Reproduced first: with `CHROME` unset, every gate's fallback `/opt/pw-browsers/chromium-1194/chrome-linux/chrome` resolved only through a hand made symbolic link under `/tmp/pw-browsers-fix`, made on 21 November; a fresh machine has no such link, and this sandbox's Playwright 1.56.1 names that same dead 1194 build. Installing the matching browser was tried first and is not possible here: `playwright install chromium` is refused by the network proxy (playwright.download.prss.microsoft.com is not allowed). So the package moved to the browser instead: Playwright 1.63.0 is the release whose own browser is build 1243, Chrome for Testing 153.0.8010.12, the exact binary installed. This is an environment change, done in both global installs (`/opt/node22/lib/node_modules` and `/usr/local/lib/node_modules_global`) under `tools/gate-lock.sh`. The checked in half: every fallback in tests/, tools/ and funnel/ is now `process.env.CHROME || require('playwright').chromium.executablePath()`, Playwright's own answer, and `tests/chrome-path.js` now fails on any pw-browsers path at all. CI is untouched: it pins 1.56.1, installs that release's own browser and sets `CHROME`. With `CHROME` unset, read off the runs: boot 29, design 206, collide 1009, functional 3260 passed, all 0 failed; engine 8257 and insightread 332, 0 failed. A fresh container still ships Playwright 1.56.1, so until the environment's setup script installs 1.63.0 a new machine needs `npm install -g playwright@1.63.0` once.
 
 ## Round TA, 5 November. His word: post up everything so he can review on atuned.world, then keep going without waiting.
 
@@ -35327,3 +35422,55 @@ Action as six bars.
   emotions; the field anchor's card says what it is; the entry for the chain
   was cut because no screen asked for it; `tests/psychepanel.js` (F) fails on
   any entry the round added that nothing asks for.
+
+## Round DR. The descent roster, 21 November
+
+His words: "for the compass, for compass descent unreachable, there should be
+way more than 8 entries. You should have Charon as whatever its behavior name
+is, Geryon as whatever its behavior name is, Cerberus as whatever its name is,
+etc."
+
+- [x] **DR1. Built: nineteen reference rows on `DESCENT`**, before
+  Psychopathy, which stays last. Each figure on the Pass 1 roster in
+  `reviews/shadow-figure-research-2026-10-30.md` that already has a shipped
+  behaviour word somewhere in this build is shown by that word and by its own
+  existing line, never by the figure's name. The eight circle governors read
+  off `CIRCLES`' `by` field (Gatekeeping, Judgment, Insatiability,
+  Possessiveness, Reactivity, Vengeance, Violence, Fraud), and the rest off the
+  `MIRROR`, `HOME_POLES`, `PATHS` and `BLUEPRINT` words accepted 17 November
+  (Shadow, Compulsive Craving, Engineered Chaos, Sacrificial Extraction,
+  Extractive Control, Deception, Sabotage, Forced Growth, Poisoning, Coercive
+  Abduction, Forced Alteration). None has a `fam` or `pair`, the precedent
+  Dysregulation and Dissociation set, so the dark read lists them and never
+  lights one. Codes X35 to X53 in `engine/data/codes.js` exist only because
+  the codes gate needs every DESCENT name to resolve.
+  **This is the team's own best-judgment pick**, under his 21 November
+  ruling to stop the blockers from building, from already researched and
+  already ruled material with no new word. His to correct on the live app.
+- [x] **DR2. A pick named once.** The research file's 31 October narrative
+  review proposed Borrowed light (Lucifer), Bottomless want (Asmodeus),
+  Inside job (Set) and Others pay (Moloch). His 17 November acceptance is
+  later and is what the Compass already prints, so the rows use those words
+  (Shadow, Compulsive Craving, Engineered Chaos, Sacrificial Extraction) and a
+  figure never shows under two words. Druj is Deception, his 30 October word
+  (SM13).
+- [ ] **DR3. His: Baal.** Left out on the narrative review's own call, show
+  nothing until an opposite is documented. Its shipped word since 17 November
+  is Manipulation. One row to add if he wants it.
+- [ ] **DR4. Not added, nothing to reuse.** The Harpies, Nimrod and
+  Ephialtes are in no table in the engine. Satan frozen is Lucifer at the
+  ninth circle, carried by Shadow.
+
+## Round XA, 21 November. Ruler is Imperium, and the Let Go list is in
+
+- [x] **XA1. Ruler's domain closed, his words: "Ruler is Imperium."** SV3 closed. PR #177's archetype to domain port (`engine/archdom.js`, `engine/data/archdom.js`, `tools/regen-archetype-domain.cjs`, its 21 engine checks) brought onto main by hand on branch `ruler-imperium-letgo`, because main was re-rooted on 11 November and the PR branch shares no history with it. Snapshot regenerated at Reboot-OS `c58058c` (no row changed against the PR's `5347415`); generator `--check` MATCH, `--self-test` 9 passed, 0 failed.
+- [x] **XA2. The Let Go list, wired.** Cues in the engine (`letgoCues`, on `sniffStory().letgo`, no charge) and sixteen packs in the Wisdom school, each saved as a text file. Bundled, the team's default, recorded in `DECISIONS.md`. 28 engine checks.
+- [ ] **XA3. Open, not built: whether a Let Go match should ever move a reading.** Today it is shown to nothing and weighs nothing. Giving a matched phrase charge at its seat is a ruling on the reading.
+- [ ] **XA4. Open, found in passing: the first press on a fold in the Wisdom school does nothing in Chromium under Playwright; the second opens it.** Measured on the existing "Across every point" fold, which this round does not touch, the same as on the first cut of the packs. Not chased; the packs moved to buttons for another reason (an even grid) and open on the first press.
+
+## Round BR, 27 November. The Body's and the Compass's left rails are their own
+
+- [x] **BR1. Body: the overlays are keys in the left rail.** His words: "For the body, the left rail, all that content does not apply. Clear out the current content in the left rail on the body. Move the overlays from that top menu into buttons in the left rail." `#bmlrail` in `shell/body.html`, filled by `bmOvBuild` in `ui/map.js`; the burger and `bmOvShut`/`bmOvShutPaint` are gone. The Body's column has its own fold key, `lcolb`, defaulting open (`colShut`, `ui/ui.js`).
+- [x] **BR2. Body: the part shelves are hidden, not deleted.** His words: "These part menus, the fact that there's two of them, is too much. Hide these icons for now." `BMPARTS=false` in `ui/map.js`. A phone turns the one figure with the new Turn circle (`bmTurnBuild`).
+- [ ] **BR3. Body: front/back and multi-part selection share one PMPICK slot, can't co-select.** His words: "I can't select the front and back independently." Fix when BMPARTS returns: hold an array of keys, union in bmSelAll, run the drill once per view. The cause is written at `bmOpenKey` in `ui/map.js`.
+- [x] **BR4. Compass: the climb list is the left rail.** His words: "Rip everything out of this left rail on the compass ... The table that has Crown, Transmutation, Clarity, Natural Growth etc. moves into the left rail." `#cnlrail` in `shell/body.html`, filled in `coneOpen`, the row press bound once. The board is the card's one column. Climb and Figure are a two word switch at the rail's head. The Compass's fold key `lcolc` now defaults open, overriding round OU, whose object (the Root Energetics panel) is no longer on the Compass.

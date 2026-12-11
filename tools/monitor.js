@@ -65,7 +65,7 @@ const FLOOR_CANVAS=60;
  const subject=sh('git -C '+path.dirname(FILE)+' log -1 --pretty=%s');
  const dirty=sh('git -C '+path.dirname(FILE)+' status --porcelain')?'DIRTY':'clean';
  const rows=[], fails=[];
- const b=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+ const b=await chromium.launch({executablePath:process.env.CHROME||require('playwright').chromium.executablePath()});
 
  /* the noscript guard, checked first because it is the cheapest and it is the
     one that prevents the failure mode that has already cost a mayday. */
@@ -95,7 +95,11 @@ const FLOOR_CANVAS=60;
   for(const who of ['blank','loaded']){
    if(who==='loaded')await p.evaluate(i=>loadP(i),L);
    for(const [nm,t,hid] of TABS){
-    await p.evaluate(k=>setTab(k),t); await p.waitForTimeout(420);
+    /* STORY AND REFLECT ARE ONE HOST, 4 December (TAB.REFLECT, engine/core.js):
+       Reflect sets STV.dash and only the Story door's own press clears it, so
+       the walk presses Story the way the bar does, or the loaded pass measured
+       Reflect's Full view twice under two names */
+    await p.evaluate(k=>{ if(k===TAB.STORY&&typeof STV!=='undefined')STV.dash=false; setTab(k); },t); await p.waitForTimeout(420);
     /* THE HOST IS LOOKED UP BY ITS ID, never by its position in the stage.
        This read the first visible child of .stage, and the Field's two key
        strips are visible children of .stage on every tab, so from the moment
@@ -132,6 +136,47 @@ const FLOOR_CANVAS=60;
     const bad=!r||r.markup<(/ \d+x\d+$/.test(r.host)?FLOOR_CANVAS:FLOOR);
     rows.push([wn,who,nm,bad?'EMPTY':'ok',r?r.markup:0,r?r.text:0,r?r.host:'-']);
     if(bad)fails.push(wn+'/'+who+'/'+nm+' rendered '+(r?r.markup:0)+' characters');
+    /* THE PRACTITIONER'S OWN CANVAS, THE SAME GAP THIS FILE ALREADY NAMES FOR
+       THE FIELD, round [Phase 1]. #prac is a div now, name and body figure,
+       and a div's markup stays well clear of FLOOR whether or not the canvas
+       inside it ever drew anything: the outline svg's path string and the
+       overlay rings are non-trivial text regardless. So a dead bmPracHeat
+       would pass the generic check above while drawing nothing, exactly the
+       silent failure the canvas lesson at the top of this file is about. */
+    if(hid==='prac'){
+     const cv=await p.evaluate(()=>{
+      var c=document.querySelector('#prac canvas[data-prcv]'); if(!c)return null;
+      var w=c.width,h=c.height; if(!w||!h)return {w:0,h:0,lit:0};
+      var cx=c.getContext('2d'), d=null;
+      try{ d=cx.getImageData(0,0,w,h).data; }catch(e){ d=null; }
+      if(!d)return {w:w,h:h,lit:-1};
+      var lit=0; for(var i=3;i<d.length;i+=4*29)if(d[i]>8)lit++;
+      return {w:w,h:h,lit:lit};});
+     const cvBad=!cv||cv.lit<FLOOR_CANVAS;
+     rows.push([wn,who,'practitioner figure',cvBad?'EMPTY':'ok',cv?cv.lit:0,0,cv?cv.w+'x'+cv.h:'no canvas']);
+     if(cvBad)fails.push(wn+'/'+who+'/practitioner figure canvas lit '+(cv?cv.lit:0)+' sampled pixels, floor '+FLOOR_CANVAS);}
+    /* THE AVATAR'S LENS AND ITS MASK HERO, AVF-S3a, 11 December, the same gap
+       again. #iq is a div and passes on markup however the figure inside it
+       drew, and the lens has already failed silently once: a profile loaded
+       off the tab left it a 300 by 150 bitmap lighting nothing (avFigWake,
+       ui/avatarui.js says how). So its canvas is counted in lit samples
+       against FLOOR_CANVAS, the stride the practitioner's uses. Measured on
+       this build: 168 at 1600 blank and loaded, 109 at 390. The hero beside
+       it is SVG, so its places are counted instead: avmkGeo lays 166, and an
+       empty hero draws none, so the floor is half of that. */
+    if(hid==='iq'){
+     const av=await p.evaluate(()=>{
+      var c=[].slice.call(document.querySelectorAll('#avbody .avf canvas')).sort(function(a,b){return b.width*b.height-a.width*a.height;})[0];
+      var o={w:0,h:0,lit:0,px:document.querySelectorAll('#avbody .avmk-hsvg .avmk-px').length};
+      if(!c)return o; o.w=c.width; o.h=c.height; if(!o.w||!o.h)return o;
+      var d=null; try{ d=c.getContext('2d').getImageData(0,0,o.w,o.h).data; }catch(e){ o.lit=-1; return o; }
+      for(var i=3;i<d.length;i+=4*29)if(d[i]>8)o.lit++;
+      return o;});
+     const lb=av.lit<FLOOR_CANVAS, hb=av.px<83;
+     rows.push([wn,who,'avatar lens',lb?'EMPTY':'ok',av.lit,0,av.w+'x'+av.h]);
+     rows.push([wn,who,'avatar mask hero',hb?'EMPTY':'ok',av.px,0,av.px+' places']);
+     if(lb)fails.push(wn+'/'+who+'/avatar lens canvas lit '+av.lit+' sampled pixels, floor '+FLOOR_CANVAS);
+     if(hb)fails.push(wn+'/'+who+'/avatar mask hero drew '+av.px+' places, floor 83');}
     /* AND THE RAILS, WHICH NOTHING WAS WATCHING. The centre column is one
        host per surface and this walked it from the first day. The rails are
        not: they hold many hosts, they are shared across surfaces, and each
@@ -194,18 +239,44 @@ const FLOOR_CANVAS=60;
       pills:el?el.querySelectorAll('.st-pl').length:0,
       none:!!sl.querySelector('#st-energy-none')});};
     const t0=ST_TEXT, p0=ST_PARSED;
-    setTab(TAB.STORY); STV.dash=false; stRender(); await wait(); m('simple');
-    STV.dash=true; ST_TEXT=''; ST_PARSED=null; stRender(); await wait(); m('full');
+    /* SIMPLE AND FULL WERE ONE VIEW FROM 27 TO 30 November, when the Journal
+       always landed in what Full was. 30 November, his words: "After the
+       intro animation, it should land on the mini dashboard... bring that
+       mini dashboard button back." The Journal now lands on Simple (STV.dash
+       starts false) and #stdash opens Full; stDashLeft itself stays silent
+       on Simple (storyui.js, STV.dash is its own guard), so #stleft would
+       read empty forever without opening Full first. On the loaded
+       persona, which loadP marks as a worked example, #stdash is not drawn
+       at all (showOnly(), storyui.js: no control on an example toggles
+       anything), so there is no button to press; STV.dash is set directly
+       instead, the same way this walk already sets ST_TEXT and ST_PARSED
+       below rather than typing through the chat. The global left rail's own
+       fold (#lfold/lshut, a shell fixture, separate from STV.dash) still
+       needs its own check after that, exactly as before. Both are put back
+       on the way out so the walk leaves the page as it found it. The
+       Imprints page is its own TABDEF entry and the walk above sees it. */
+    /* and Story is pressed as the bar presses it, then Reflect opens Full,
+       4 December: the Dashboard icon is not on Story any more */
+    STV.dash=false; setTab(TAB.STORY); ST_TEXT=''; ST_PARSED=null; stRender(); await wait(); m('journal');
+    const dashWasOff=!STV.dash;
+    if(dashWasOff)setTab(TAB.REFLECT);
+    await wait();
+    const fold=document.getElementById('lfold'), wasShut=document.body.classList.contains('lshut');
+    if(wasShut&&fold)fold.click(); await wait(); m('full');
     ST_TEXT='My chest was tight and I felt scared when he shouted at me.'; ST_PARSED=parseStory(ST_TEXT);
     stDashLeft(); m('full story');
-    ST_TEXT=t0; ST_PARSED=p0; STV.dash=false; stRender();
+    ST_TEXT=t0; ST_PARSED=p0; if(wasShut&&fold)fold.click();
+    /* back to Story the way its door leaves Reflect, 4 December: #stdash
+       is gone from both views */
+    if(dashWasOff){STV.dash=false; stRender();}
+    stRender();
     return out;});
    jr.forEach(r=>{
     const bad=r.story<FLOOR
-     ||(r.nm==='simple'&&(r.shown||r.left>0))
+     ||(r.nm==='journal'&&r.shown)
      ||(r.nm==='full'&&(!r.shown||r.none||r.pills!==7))
      ||(r.nm==='full story'&&(!r.shown||r.pills!==7||r.left<FLOOR));
-    rows.push([wn,who,{simple:'jnl simple',full:'jnl full','full story':'jnl story'}[r.nm],bad?'EMPTY':'ok',r.story,r.text,
+    rows.push([wn,who,{journal:'jnl',full:'jnl rail','full story':'jnl story'}[r.nm],bad?'EMPTY':'ok',r.story,r.text,
      'Journal '+r.nm+': #story, #stleft '+(r.shown?'shown':'hidden')+' '+r.left+' markup, '+r.pills+' seats'+(r.none?', nothing read yet':'')]);
     if(bad)fails.push(wn+'/'+who+'/journal '+r.nm+' did not render as it should: '+JSON.stringify(r));});
    /* THE RELEASE IS NOT IN TABDEF, so this watch never saw it, and it is the

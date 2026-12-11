@@ -165,11 +165,79 @@ submits to add. The person whose data it is gives consent.
 
 A practitioner adding someone as a friend sees partial information: first
 name, last name, date of birth, what has been released, what has not, the
-structure, and the stories.
+structure, and the stories. **SUPERSEDED, already, by the tier-ladder ruling
+near the top of this file (round OK): not the story cloud, a snapshot.** This
+paragraph is the earlier line that one names and overrides; it is kept here
+dated rather than deleted, and a team pass on 26 November read it as live by
+mistake, which is the reason it is marked now instead of only pointed at.
 
 Access is by the person's key, scoped to their tier data.
 
+**RULED, 26 November, round PS.** Asked directly whether a practitioner sees
+the stories, his words: "let's not show the stories. We want to show the
+summary. That should give enough data for the person to work with, and we'll
+figure out what to do after that." Confirms the round OK snapshot ruling
+above by name, in today's voice: a practitioner's view is Summary only, never
+the story cloud, never the name (a key stands in for it, same boundary this
+product already holds for a story's own named entities above). "What to do
+after that" names Body and Field as a real, separate, later question, not
+settled by this sentence: see the practitioner module's own open items.
+
+**RULED, 26 November, round PS, the sync question.** Publishing a computed
+Summary snapshot for a granted practitioner to read needs a seam off the
+device, which the 9 October profile-sync ruling (`PROFILE_SYNC_ENABLED`,
+`ui/auth.js`) otherwise holds closed. Asked directly, his words: "Turn sync
+back on." This is a narrow, named exception, not a reversal of the 9 October
+ruling: it authorizes one new seam, a computed Summary-only snapshot (no
+story text, no name) published only once a client has granted a specific
+practitioner sight, never the general story-pulling sync the 9 October entry
+still gates behind `PROFILE_SYNC_ENABLED=false`. That flag is untouched by
+this ruling.
+
+**RULED, 26 November, round PS, the rise question.** Asked directly whether
+a practitioner's view should include the rise reading, his words: "Rise
+sounds like it would describe the chakra system. The body's already doing
+that." No separate rise surface for practitioners. `engine/rise.js` stays
+real, tested, and unrendered to anyone, exactly as the design pass found it;
+the Body view (the seven seats, the real nervous-system figure) is the
+screen that already carries this ground and a practitioner's Body grant
+reaches it, not a second diagnostic beside it.
+
 **Open:** whether a practitioner sees all of it instead of the tier scope.
+Also open, carried from the 26 November design pass and not yet his call:
+the real infrastructure gap it surfaced -- the grant, the invite token and the
+published snapshot all need a server-side relationship store this product
+does not have yet, so the real (not mockup) build is gated on that being
+built first, not on a product decision.
+
+**BUILT, 26 November, round PS: "this practitioner mode is good, let's go
+ahead and wire it in."** The server is reboot-os `atuned/server/src/prac.js`
+and migration 0014; the app side is `engine/pracshare.js` (what may leave the
+device, and the boundary for what comes back) and `ui/praclive.js` (P1 to P5,
+C1 to C4). Six calls the build had to make that no ruling above settles, each
+a team pick, named so a later pass can overrule one by name:
+
+- **A link is one person, one use, fourteen days.** The mockup drew one
+  standing code per practitioner; the design pass's schema made a code
+  one-time. One-time won, because a standing code that leaks connects
+  strangers. "Make a link" makes a new one each press; "New link" and "Turn
+  off" act on one still open.
+- **The rituals a client is running ride with Field, not Summary.** Summary
+  stays the tier word and the seven seats ring, as ruled. A ritual's own when
+  and where are never sent at all: the person types them and they can say
+  anything.
+- **Body shows the addresses, not the body figure.** The figure (`bmRender`,
+  `ui/map.js`) draws the loaded profile's own field from live state, and
+  drawing a second person's from a list of numbers is its own piece of work.
+  The Body tab is the same data as rows by seat. Not yet the canvas.
+- **A practitioner's name for a client is kept on the practitioner's device
+  only.** The server knows a client as the grant's key. The practitioner's own
+  name, as a client reads it, is the practitioner's to give and is sent.
+- **No plan gate on these routes yet.** Practitioner mode is a device switch
+  anyone can turn on today, and tying it to the practitioner tier is a billing
+  call this build does not make.
+- **Not the profile sync.** This seam never reads `PROFILE_SYNC_ENABLED`, which
+  stays false, exactly as the sync ruling above says.
 
 ## The quiz result page
 
@@ -3244,7 +3312,20 @@ Not built yet, because each needs new engine work or a ruling first: Action, Com
 
 Held by `tests/stfull.js`, called from `tests/functional.js`. Its first job is the safety precondition: in Full, with chat on, the crisis door is still reached by real presses (profile button, "Is this a crisis?", "Reach someone now") and the three numbers (988, 741741, 911) are on screen and pressable. That was already true before this change and is now held. This is the voluntary door only; there is still no automatic reading of what a person writes.
 
-## Ruler's domain: Imperium or Power, still his to close, 4 November
+## Ruler's domain is Imperium. Ruled 21 November, closing the 4 November item below
+
+His own words, 21 November: "Ruler is Imperium." That closes the one open
+item PR #177 carried. The archetype to domain port (`engine/archdom.js`,
+`engine/data/archdom.js`, `tools/regen-archetype-domain.cjs`) lands on main
+with Ruler resolved to Imperium under the Architect root, `how:'ruling'`,
+`ruling:true`, nothing open. The two readings recorded below are kept for the
+record of why it was open, not as an argument against the ruling. What did
+not move: the lookup still feeds nothing (not `affinity()`, not `buildSoul()`,
+not `compute()`), and the soul map's ring position still disagrees with the
+table for every archetype, recorded below under the 4 November entry and held
+by `tests/engine.js`.
+
+## OVERRIDDEN 21 November. Ruler's domain: Imperium or Power, still his to close, 4 November
 
 PR #177 ported Reboot-OS's `canon_ARCHDOM` table and left Ruler open, because that
 table's own row reads "Ruler: Architect", and Architect is a root, not one of the
@@ -4275,6 +4356,25 @@ team's and not his own words it says so, and one word flips it.
   Source AI stays deterministic and offline: a conversation is not a language
   model, and the open decision about a model behind one server seam is still
   his, with the default of no.
+- **OVERRIDDEN, 4 December: yes, a language model may write Source AI's
+  words.** This is Decision 1 of the Source AI Companion plan sent to him 3
+  December (`Source_AI_Companion_Plan_2026-12-03.md`): whether a person's
+  words, turn by turn, leave the device and go to a model through the
+  existing server seam so Source AI can answer like a friend, instead of a
+  template. His words, after being told the dry, templated feeling he was
+  hearing is that architecture working as built, not a bug: "Yes, of course I
+  want it flipped on. That's why I had it designed. You shouldn't have to
+  ask." The plan's own privacy terms stand unless he says otherwise: the name
+  is removed on the device, no account id travels with it, nothing is kept on
+  the server, the provider must confirm in writing it keeps and trains on
+  nothing, each person sees one plain sentence and agrees once before their
+  first talk and can turn it off, and a monthly cost cap per person falls back
+  to the offline version. This is Stage 7 of that plan, and the plan's own
+  table has it depending on Stage 5 (one safety check on every Source AI
+  line, not today's three) landing first, sized by the plan itself as two
+  large, roughly week-scale pieces of work in sequence, not a flag flip.
+  Building it is in progress; this entry records the ruling, not that it is
+  live.
 - **Rituals move the Whole.** A ritual marked done moves the Avatar's slider.
   He observed that the engine has no math for the positive side (reframes,
   rituals): that math is to be built, data driven, with no points and no
@@ -4769,6 +4869,52 @@ changed and why, so a later seat reads it as the ruling and not a regression:
 takes on the real voice against the thirty second cut (`SRC_VOICE_MAX`); the
 longest is a few hundred characters, and the real voice's pace has not been
 timed.
+
+## The Summary is who I am today and what Source AI is seeing, with her button on the page. Ruled 27 November
+
+His words: "I also want my Source AI button here so I can press it and have
+Source AI talk to me about this stuff... that shouldn't take me to a brand new
+page. That should be a little button that activates source as a conversational
+AI on that page."
+
+**What it overrides, and how far.** "No two-way chat, anywhere, including the
+voice" (10 November) is overridden for the Summary, as it already is for the
+Insight well (17 November) and the Avatar page (18 November). Named once: the
+21 November Summary button that took a person to Discover and pressed the
+Journal's hello there (`sumHelloWire`) is gone, because it was exactly the
+jump to another page he has now ruled out.
+
+**What the page is.** His words: the Summary is "who I am today and what
+Source AI is seeing". So it is the name at the top left, the Source AI button
+at the top right, and the Reading directly under them. Struck, each by name:
+"Who this is" and its icon, the right rail, the 15 percent ring, the three
+Today fields, What drives it, Your Patterns and "Written from the nine axes".
+The left rail is the person's whole root energetics as bars stacked on top of
+each other with every name printed, so no hover is needed to read one: the
+birth, Sun, Moon, Rising, the Chinese year, the numbers, the Design profile
+and gates, the roots, the domain and the two archetypes. No birth suggestion,
+no What is running and no masks.
+
+**What the button does** (`ui/sumtalk.js`, a sibling of `ui/stksay.js`):
+
+- A press speaks the first sentence of each Reading paragraph through
+  `stSrcSpeak`, the one voice, then listens on its own recogniser.
+- What the person says is matched against a closed set: the stack, the body,
+  the energy, the blueprint, stop. Anything else gets one fixed line. Every
+  word is read off the Reading the page holds.
+- It never writes to the journal. Nothing reaches `ST_TEXT` or `SRC_CHAT`, and
+  the conversation is not kept: leaving the tab, or changing profile, ends it.
+  The Journal's conversation could not be reused for this, because every turn
+  of it is committed into the journal entry (`srcTurnCommit`).
+- The safety door comes first, as in the well. A worked example refuses the
+  press. One microphone at a time: the Journal's and the release's mic presses
+  cut this one.
+
+**Cost of the strike, named.** Today's summary (`#sumday`) and Your Patterns
+had no other home on the page. The day is no longer saved on opening the
+Summary, because a day nobody sees is not a record of a day. The engine's
+`loopRead` and `ui/daily.js` stay.
+
 ## Glass blue, an eighth lighting, from the palette board's variant B. Ruled 18 November.
 
 His words, verbatim, choosing between two pictures of the same screen on the
@@ -4950,3 +5096,351 @@ version on purpose, carrying only the seat keys an earlier commit stores,
 never the text itself, and stopped at rung 8 of 10 because of it. Building
 the wider read is tracked on the board as `t19-sourceai-data-gap`.
 
+
+## The Let Go list is in the app, bundled. Asked for 21 November, bundling is the team's default
+
+His words: "the 96 patterns, the 17,000 lines, let's get that in too... go knock
+out these 96 patterns and close this thing up." The open question on the board
+was bundled in the app always or fetched on demand. "Let's get that in too"
+settles that it goes in. Bundled, not fetched, is the team's pick and not his
+word: the build is one file with no network beyond the sign in seam (CLAUDE.md),
+and a second fetch seam for a reading library is a larger change than the list
+itself. Open to correction; moving to fetched is one generator flag and one
+loader, the data does not change.
+
+What went in, generated by `tools/regen-letgo.cjs` from Reboot-OS
+`atuned/data/letgo` and `canon_tables/LETGO.json`, read as git blobs at a named
+commit, never typed by hand:
+
+- **Cues** (`engine/data/letgo.js`, read by `engine/letgo.js`). Short phrases
+  from the list: the dictation cut at each "I'm letting go of" into the thing
+  let go of, and the list index's own titles of two words or more, each filed
+  under the seat Reboot-OS filed it under. `letgoCues(text)` finds them in what
+  a person writes, and `sniffStory()` carries the matches as `letgo`, beside
+  the evidence. A match adds no charge and places no imprint: weighting a seat
+  for a phrase would change every reading that carries one, which is a ruling
+  on the reading and not part of a port. It is not negation aware.
+- **Packs** (`ui/letgopacks.js`, shown in the Wisdom school under the Letting
+  Go Deck). Every distinct written line of the list's 233 cards, filed by the
+  feeling word it opens on: Anxiety, Worry, Fear and thirteen more, with More
+  for a line no family takes. A pack opens to its first lines and saves whole
+  as a text file. Nothing is stored and nothing is sent.
+
+What did not go in, and why: the raw dictation (speech to text with its errors
+in it) and the cards' chat headings. Left out by name on every run: one line
+carrying an em dash, five the safety words trip (one real, "no reason to live",
+four the idiom "cutting myself off"), and nine the house voice gate stops
+("dynamics", "construct", "cognitive"...), because rewriting his lines to pass
+would put words in his mouth.
+
+"17,000 lines", measured: no file in Reboot-OS says 17,704. The cards hold
+11,700 lines (10,660 distinct) and the three dictated lists hold 5,831 "I'm
+letting go of" statements, 17,531 together.
+
+## No blockers: position ships on any real, cited landmark now; naming can stay open. Ruled 21 November.
+
+The status board showed 5 Body map addresses marked blocked, waiting on his
+decision about which nerve or plexus name to show. The real problem was
+something else: POSITION, placing a point against a real, cited anatomical
+landmark, had been bundled together with NAMING, choosing which word or label
+to print at that point, as if both needed his sign-off. They do not. Position
+has real material to work from (the cited anatomy) even where naming is
+still a live question or a two-way choice between defensible real options.
+
+His words, verbatim, in order: "For the blocked part, place the plexus and
+the nerves where they're supposed to be, and we'll figure out what words go
+there. The fact that you haven't done this is kind of pissing me off, and the
+fact that it's not written in red is pissing me off. Great, get that body map
+updated. Like I said, Emmy, put this in your memory. We need to get the
+software stood up as quickly as possible. We have no blockers. You should have
+no blockers. Blockers are reviewed in software where I can't progress
+anymore. You need to keep building the software, make sure everything is
+stood up. Things that don't make sense at the end will resolve then. But the
+fact that you're waiting, you're failing me. So far, if I were to give you a
+grade, you get a D. Improve that. Listen to my words. Make sure you're keeping
+it in memory. Make sure you're keeping notes of my input where it belongs. And
+that you're building to my vision with your team. Now do it now."
+
+**Rulings.**
+- **Position and naming are not one decision.** Position (where a point sits,
+  against a real cited landmark) ships now, for all 5 addresses, using the
+  best real anatomical option on record. Naming (which word is printed at
+  that point) can stay open longer: it is lower stakes and, named correctly
+  this time, does not block anything downstream. A future module is built the
+  same way: ask whether the open question is really about where or what
+  something sits against real material, or only about which word describes
+  it, before marking anything blocked.
+- **Picking between two real, defensible options is not a blocker.** Where
+  the cited anatomy supports two real, defensible landmarks for the same
+  address, the team picks one, ships it flagged as the team's pick (not as
+  his ruling), and moves on. It is never left unplaced pending his sign-off.
+- **The escalation, general, no exceptions left.** This replaces every
+  carve-out this session's own working practice had been running on its own
+  initiative for an open question with partial real material behind it
+  (treating a choice as "too costly to redo later" or as "a genuinely open
+  creative choice" and parking it on that basis alone). DECISIONS.md itself
+  names no such carve-out anywhere above this entry; it existed only as this
+  session's working habit, and it is gone. The only thing that may still sit
+  open is a genuine, confirmed-by-real-search absence of any material
+  anywhere, the way this file's own genuinely open items already are marked:
+  searched for and not found, not merely undecided. "I don't have a strong
+  preference yet, pick one of these two real options" is not that; it ships.
+- **Blocked means blocked in software, nothing else.** His own definition,
+  restated so it is never read loosely again: "blockers are reviewed in
+  software where I can't progress anymore." A board item waiting on his word
+  choice, his taste call between two real options, or a seat's own hesitation
+  is not a blocker under this definition. The seats keep building; whatever
+  still does not make sense once it is standing up resolves then, not before.
+- **A stuck module reads as a problem, not a gap.** His words on the board
+  specifically: "the fact that it's not written in red is pissing me off."
+  A module that is stale or stuck (not moving, or carrying an open item with
+  no plan under it) must render as visibly flagged, not sit in the same
+  neutral state as a module that is simply in progress. This is a rendering
+  requirement on whatever board shows module status, named here because he
+  named it in the same breath as the no-blockers ruling, not a separate note.
+- **Escalates the "seats decide and ask only when blocked" ruling.**
+  (`CLAUDE.md`, round PD, 1 October, and the Reporting section's "the team is
+  always asking", 25 September.) Those rulings already say the seats decide
+  and ask at most one question, only when genuinely blocked; this entry
+  narrows what "blocked" is allowed to mean for an open item with any real
+  material behind it, to close the exact gap the Body map board item used to
+  sit in.
+- **Graded.** His words: "if I were to give you a grade, you get a D." Named
+  here for the record, against this exact failure, so a later seat reads why
+  the bar moved and not only that it did.
+
+## No caption lines. Meaning is hover and tap only. Ruled 27 November.
+- Retires round PO's on-screen reading; the 16 November symbol-first rule is the one reading. Every term keeps a reachable meaning in gloss.js.
+- Struck by name: the Intake axis, action and archetype lines, "These three are kept beside your reading", "Set the laws by hand" (a second route that doubles his work), the Wisdom school Sat and Chit lines and "2 read", the Analytics lens subtitles, key row and "Darker is more charge", the awareness rail's "pale" legend.
+- Fifth logged time for this class (CO-16, CO-28, CO-27, CO-32). Held by `tests/nocaption.js`.
+
+## canon.json is ported whole, as records beside the engine, not merged into it. Ruled 29 November.
+
+His instruction, 29 November: the content should all be in one location, with the rest of the app's own records, wired into the graph and the intelligence layer, and it should not compete with the engine's own calibrated tables. His question was whether this needed a field by field merge at all, and the answer he accepted is no.
+
+What that means, as built on 29 November:
+
+- The eight parts of canon.json that had no table here stay where tools/canon-port.js put them (`engine/data/registers.js`). Every other part, the registers this repository already holds its own version of (NODES, SAB33, ARCH18, ARCH, MASKS, DOMAINS, SI and HARM and the rest) and the sections REG_MAP holds out of the product, is now a record set of its own, `CANON_REC` in `engine/data/canonrec.js`, generated from the vendored file by `tools/canon-records.js`. One record per row or key, canon.json's value untouched, under a code, CR001 on.
+- The engine's tables stay what a reading is made from. Nothing computes from a canon record, and the gate scrambles every record and finds the reading unchanged. Where the two disagree, D1 to D16 in CANON-MERGE-PLAN.md still say whose call it is.
+- A record is reached from the graph by one typed edge, `associated_with`, from the address, fetter, saboteur, complex, named super complex, mask, archetype or domain it describes (`traceCanonJoin`, `engine/canonrec.js`). The Character page's graph and the record graph Source AI reads are joined; the Source AI catalogue (`srcVoiceCanon`) lists every record by name. No profile, stored layer or day can carry one.
+- One string is withheld, never reworded: canon.json's contraindication "Structural diagnoses stay with whoever manages them." fails the claims gate's medical rule, and engine.js ships inside the quiz page. It stays whole in the vendored file and the record names the rule that held it.
+
+## A challenge level is +1 coherence point, and the release tone plays to the end of the rest. Ruled 3 December, provisional.
+
+- **Each challenge level climbed adds 1 coherence point; a full five-level challenge adds 5.** His words: "going up one level... let's have it go up 1 point... it acts like a release. Sorry, not a release, but a reframe. But with the intention of putting it to action, which positively charges a nerve. So it has an effect... let's keep it 5 points, or 1 point per level." Provisional by his own words: "I'll need to revisit this later. Once we build out the logic for how we measure points... For now, we'll use this as our standard." A point is one point on the coherence (CQ) percent the person sees. This answers, for challenge levels only, the question he left open earlier today on whether demonstrated behaviour moves coherence; any other behaviour still does not until he rules. It overrides, named once, the Avatar feature plan's guard that a ritual or challenge mark leaves CQ byte-identical (plan rows AVF-04 and M04, which change to hold +1 per level, once per level, never twice), and the earlier entry below that said CQ keeps computing exactly as today. How the point enters CQ without breaking "CQ is the 21 laws over 210" (for example, as a lift on the law the challenge is linked to, 2.1 law units per point, capped at the law's ceiling) is the engineering team's to design and test, flagged as its pick.
+- **The tone keeps sounding through the five-minute rest, to the end.** His words: "Let's have the tone. Play to the very end." Answers the Release plan's cooldown tone question; the team's silent default is replaced. An explicit sound-off preference still wins, per the handoff's own rule.
+
+## Release flagship: five linear nerve states, a spoken hit keeps its sentence in circulation, a first line is used once. Ruled 3 December.
+
+Answering the three questions the Release flagship plan put to him, after the team's review of his Release handshake package.
+
+- **The nerve icon has five states, read linearly on the 0 to 10 scale.** His words: "The nerve icon has 5 states: open, impaired, moderately impaired, heavily impaired, blocked. And the math for it is linear on a 0 to 10 scale, with 5 being moderate. Ten being active and open, 0 being impaired." Read as five even bands of 2 on openness (10 fully open, 0 fully held), which on the held weight the app stores (0 nothing held, 10 fully held) is: under 2 open, 2 to under 4 impaired, 4 to under 6 moderately impaired (5 at its centre), 6 to under 8 heavily impaired, 8 and over blocked. Overrides, named once: the 20 November four-rung set on the Insight rail (`NERVESTATE`, `engine/data/canon.js`, open, moderately impaired, heavily impaired, closed) and the uneven five-rung proposal beside it (`NODESTATE_PROPOSED`, cut at 0, 0.1, 4, 6.5 and 9). One rung table, read by every surface. A consequence he should see on the live app: a spot holding under 20% now reads open.
+- **A spoken hit marks the exact sentence, holds it, and counts as a release for the pattern, and the sentence stays in circulation.** His words: "When it says hit, it should mark that sentence and hold it and count as a release for the pattern... because it's not fully released, we want to keep it in circulation." So a hit sentence is not retired: it comes back in later runs until it is released. This is the person's own verdict, spoken, so it stands with the 21 October rule that only the person's verdict counts as a hit. Today the pattern count happens on the finished card; marking the exact sentence is new work (Release plan R2.4, R2.10, R4.2).
+- **"A finished, unmarked statement is not generated again" applies to the first line of each block.** His words: "that applies for the first line of each block. Once you've said the sentence and the body does not register it, we don't need to generate patterns for those words again." The repeats inside a block at dose 100 are the practice, not new statements; the first line is used once ever unless it is marked.
+
+## The Avatar feature: challenge levels ruled in, Masks opened to every tier, CQ-from-behavior left open. Ruled 3 December.
+
+Answering the three real questions the Avatar feature plan put to him, after reviewing the Avatar handoff package and the team's ground-truth review of it.
+
+- **Ritual challenges get five levels.** His words: "We're adding the 5 levels for the avatar as part of the challenge system. The challenge system is part of the rituals. So there'll be 5 levels to every challenge." This is scoped narrowly to the ritual challenge system (`engine/practice.js`'s challenge kind). It does NOT reopen the 15 November "no points, no levels, nothing unlocked" ruling on the Avatar's Whole/Becoming reading (`engine/avatar.js:184-185`), nor the 18 November "no points and no penalty" ruling on a missed ritual day — those stand exactly as ruled. Named once as a narrow override of the part of the Avatar feature plan's own team default (AVF-21) that proposed unlocked, level-free steps instead; the plan's build task changes to build five real levels per challenge, not an opt-in step list.
+- **Masks opens to every tier.** His words: "The masks, let's have it open to everyone." Overrides the 1 October tier lock on the masks view (`lockSees('mask')`, `engine/plan.js:106`, `need:'three'`), named once. The lock itself is removed for 'mask'; nothing else in the tier ladder changes.
+- **Whether proven real-world behavior change should move CQ (coherence) stays open, by his own words.** "I don't want to challenge moving your coherence. I don't know how to formulate that yet." Not a no and not a yes: a real open question he is still working out, not yet a ruling either way. Until he has the formulation, CQ keeps computing exactly as it does today (the 21 laws over 210, plus the existing release lift); behavior evidence continues to be shown beside CQ as its own proof, never folded into it.
+
+## Release flagship, engine half: the team's picks. 4 December, built, not a ruling of his.
+
+The start gate opened (PRs #265 and #266 on main, deploy run 47297248833 green through "Cloudflare serves this commit in production") and the engine half of the 3 December plan was built in `engine/` and two shell lines, alongside Quick Release and not on its call sites. Calls the plan left to the team, each made here and named once, each reversible:
+
+- **Said is a ledger, never a price.** `meter.said` marks the positions a pass lands on (line plus pass, round the fifty). Billing still counts `meter.unique` only. A heavy mark may sit on a said position, so two passes in one block are two marks.
+- **The new meter fields are not in the blank.** `meter.said` and `meter.heavyOf` appear only once written, the hit log's and the journey's rule, so every older record reads back exactly as it went in, and no `SCHEMA_V` bump.
+- **The meter refuses a field it does not name, except one it names as retired.** `patterns` (written for one day, 18 September) is dropped on purpose, because refusing it would refuse a person's whole record at boot. `qr`, Quick Release's receipts, is a named field read by its own boundary since it landed the same night.
+- **meter.unique refuses what is not a key, and does not check the key's grammar.** Records from before the three part key and the allowance fixtures hold other shapes; a grammar refusal would lock a real record out at boot.
+- **A stopped reframe is said next, on its own.** Where the reframe lags its release on a side, the next run leaves that side's release out and says the waiting reframe: release n in the run that stopped, reframe n in the next. Never release n+1 against reframe n, and every planned key stays new ground (repeating release n beside it broke two of Quick Release's own checks).
+- **Undo voids the session on the hit log.** An `outcome` line marks it void; redo clears it; a void session counts no hit and takes no decision. The plan's pick was that undo refunds nothing, because the lines were said. Another seat merged the opposite the same morning (4a784cab, undo restores the whole meter, heavy marks and the said ledger with it), so main now refunds. Which one is right is a pricing call and is his; the hit log is voided either way.
+- **The rest and the check are recorded as outcome lines**, appended, never written into the execute line.
+
+What is not built, and why: everything in `ui/release.js` (the exact marks in the run, partial credit in `relCoolDown`, the in-flight journal, the five-minute rest), because Quick Release rewrites those functions in an open branch tonight; it lands on top. Held by `tests/relflagship.js` (headless, every push) and `tests/relguards.js` (nightly), each failing on main for the stated reason first.
+
+## No approval needed to merge or deploy gate-clean work, ever, including overnight. Ruled 4 December.
+
+His words, angry, after real finished work sat on a branch overnight instead of reaching main: "What I want you to do... is I want you to make sure that all of our work is merged into main. So if you're asking me if I want something that should be merged into main merged, then the answer is yes... you keep asking me for approvals on stuff. I told you I want you to stop asking me for approvals... that stops your building process in the middle of the night. If I'm having you build at 11pm, I'm going to fall asleep at midnight... effectively stopped building until I've woken up in the morning. I do not want that."
+
+- **Standing, blanket approval, with no expiry and no re-asking:** once real work passes this project's own real gates (the engine suite, the relevant browser gates, a real build with the house build scripts), it is merged to main and deployed, by whoever is working, the moment it is green. This is not asked for. This covers every module and every future session, not one round.
+- **The only thing that ever holds work off main is the gates themselves being red**, never a request for his sign-off. A red gate is not reported as "waiting on you to approve a merge"; it is reported as "still being fixed," and work continues on it rather than stopping to ask. The one exception already on file and unchanged by this ruling: a feature he has explicitly said to hold back from going live even once it works (Quick Release's own button, held at his own word until its two remaining pieces are real) — that is his own instruction standing, not a request for approval to merge.
+- **A genuinely open creative or legal call (his own taste, a legal position only he can take) still goes to him**, same as every other standing rule on this file already says; this ruling is about engineering work that is simply finished and tested, not about those.
+- **Applies retroactively to anything already sitting built and unmerged.** Found 4 December: three branches of real, tested work from 30 November (a Summary page rebuild, a Field rail Energetics merge, and Practitioner Phase 1) had sat on this one machine, never merged, because nobody had pushed them, let alone asked about them — the actual failure was work going unmerged by being forgotten, not by being held for approval. Both failure modes end here: find it, reconcile it against current main, get it gate-clean, merge it. Report what happened, do not ask first.
+
+## The Summary rebuild landed 4 December, and its 27 November ruling outranks the 30 November team's pick on What is running
+
+Found in the 4 December sweep of unmerged work: the Summary rebuild (his 27 November ruling, "The Summary is who I am today and what Source AI is seeing", below) sat on an unmerged branch, so the 30 November seat that took Psyche off the Field's rail could not see it and kept What is running on the Summary as "the team's pick". His ruling names it struck ("no What is running and no masks"), so with the rebuild on main the Summary carries neither, and `tests/psychepanel.js` D holds that. The team's pick is named once here as superseded; nothing else in the 30 November ruling moves.
+
+## Psyche off the Field's rail, Energy nested in Root Energetics. Ruled 30 November.
+
+His words, on a screenshot of the Field's left rail: "The left-hand rail on the field where it says Psyche, I asked you to get rid of everything underneath that. Get rid of that, please. And then energy, merge with root energetics. And it will be nested under that tab. So a person will see their celestial and psychospiritual nested in there for now."
+
+- Overrides, named once: the 26 September Spirit and Psyche blocks (CH), EZ's Energy heading, and the 18 November panel of Matrix, Superego and Action.
+- Gone from the rail: the Energy and Psyche headings, Matrix, Superego and Action, with their hosts. Superego's defences stay in the Insight stack and Action's gates in the Journal's rail.
+- Root Energetics holds Celestial (the birth data) and then Psychospiritual, the Awareness section moved whole with its ids and its key. "For now": a working grouping, nothing in it rewritten.
+- Kept, the team's pick: What is running and its Psyche heading on the Summary only. It is the left panel his 20 November words sent the masks to, it was never on the Field, and cutting it would have undone that ruling on another page.
+- Held by `tests/psychepanel.js`, rewritten to this ruling.
+
+## Capture, the first slice: the weekly history is called Timeline, and a release now leaves a receipt. Team's pick, 4 December, open to his word.
+
+From the Dashboard Creative TDD handoff of 3 December (Story, Journal, Imprints, Releases and Vault), whose own instruction is to build "one actual story sentence, explicit bank, node, release, receipt, updated graph, Vault" before any larger piece.
+
+- **The new weekly history screen is called Timeline. Vault keeps the meaning it already ships with.** The team's pick, open to his correction. The handoff calls the weekly history Vault, and on the live Story page Vault already means "what you have released" (`stVaultRows`, `ui/storyui.js`). One word per concept, so the new thing takes the new word and the shipped word keeps its meaning. If he wants Vault for the weekly history instead, the rename is the screen's label only: the record field is `timeline` and the receipt ledger is its own key, so nothing stored has to move.
+- **What a release does to the numbers, read off the code and not off the handoff.** A release lowers the charge at the addresses it ran, and with it DQ, the shadow total. It never lowers CQ: it lifts the laws at its seat a little (`releaseWork`, `engine/compute.js`), and `tests/engine.js` (AY1, and the "no release lowers CQ" sweep) fails the day one does. Where the handoff says Quick Release "reduces CQ by affected chakra/fetter weight", the code reads it as reducing the shadow, and no formula or sign was changed for it. The app's own copy was searched for the wrong direction and none was found.
+- **The capacity, read off the code.** One address carries four channels (left release, right release, left reframe, right reframe) of `LINES_PER_CH` lines each, which is 200 pattern keys at full strength. A single run is capped at `RUN_MAX` patterns (`engine/plan.js`), each said a dose of times. The whole-body total is 200 times every address carrying a fetter; it was written as 21,400 in several documents from when 107 carried one, and 108 do on 4 December. The engine's own comment now says the rule and not the number.
+- **A release receipt, one per run, built.** `engine/capture.js` `rcptWrite`, written by `relCoolDown` and by Quick Release's `qrSettleRun` (marked quick) only after the release's save landed, keyed on the run's own id so the same run cannot be counted twice. It lives under its own key in the browser store, read fresh on every write, so nothing written over the record by a second tab can take it. Quick Release's own `meter.qr` receipts stay what they were, the spend's ledger; this one is the history's, from every door. It carries no words, by rule: a key it does not name is refused. Undo marks it undone and redo clears the mark. Deleting a profile deletes its receipts.
+- **One value per address, once a week, recording from today.** Every save that lands writes this week's row: the held weight of each somatic address, CQ and DQ, in the same single write as the save, and taken back if the save is refused. A week that has closed is never rewritten. A week with no save has no row and is listed as missing, never filled from its neighbours. Nothing before today is back filled. The week is an ISO week in the person's own clock at the moment of the save, and the clock offset is kept on the row (the team's pick).
+- **Held by `tests/capture.js`**, headless, in `deploy.yml` with a floor: the one sentence committed, released, receipted, and read back as this week's Timeline value with the released address lower.
+
+- **The tone and the effects step back under Source AI's voice, built.** One gain stage in front of the speakers (`sndOut`, `ui/sound.js`) that every tone, effect, the release's bed and the Field's ambience now pass through. While either voice is playing (the studio line, or the Journal's spoken reply) it sits at two thirds, so about a third quieter, and it comes back to full over about a second once both have stopped. Read off each voice's own play and stop events, so a line that fails or is cut off recovers the same way. A person's own volume and mute settings are untouched: this multiplies them. How much quieter is the handoff's "about a third", the team's reading, open to his ear. Held by `tests/sound.js` section 11, on rendered audio.
+
+**Not built, and open in the board's Capture module.** The explicit keep tap on each sentence, cutting the commit's automatic banking, and marking what is already banked as kept from before (three pieces that have to ship together). The Journal tab's renames were built 4 December, see the entry below. The Timeline screen itself, which these records exist to feed. The Complex lens, one nerve icon scale everywhere, and the two new sounds. Exporting receipts with the record is also open: today they stay in the browser that made them.
+
+## The Insight panel pages sideways, in five registers, and idles on a wave. Slice A of the 4 December brief.
+
+From the owner's brief of 4 December 2026, kept verbatim in `docs/briefs/insight-panel-v2-2026-12-04.md`. The brief's own rule is that where it conflicts with an earlier ruling the brief wins, so the earlier rulings are named once here, in one clause each, and the build follows the brief.
+
+- **OVERRIDDEN, 4 December: the four registers no longer stand one under the other in one scroll.** The 30 November ruling ("THE READING IS ONE SCROLL IN A FIXED SCREEN", `ui/insightui.js`, THE DISPLAY) is replaced by the brief's line: "Vertical scrolling: Replace with lateral pagination, no vertical scroll in the Insight experience." One register is on screen at a time. The registers lie on one row and slide sideways, briefly, and not at all under reduced motion or the app's Quiet. A register whose words do not fit the fixed screen continues on a next screen of the same register, reached by the same pager, arrow keys and swipe. Nothing scrolls, nothing is cut, nothing shrinks under the 14 pixel floor. The pager draws a pip a screen under the register's ring where a register continues, and says the same on hover and to a screen reader. `tests/insightrail.js`, LATERAL, NOSCROLL and CONT, hold it.
+- **OVERRIDDEN, 4 December: four registers become five.** The 20 November ruling set the four ("What it is", "How it works", "The behaviour", "The mechanic"). The brief says "Preserve the four; add a fifth dedicated Inversion/Reclamation page". The fifth is built from canonical opposites only: a child emotion's `opp`, a saboteur card's `a` and `op`, a hyper complex card's `inverseName` and `inverseDefinition`, and the opposite's installed percent. It speaks of capacity a release may make room for, as potential and never a promise, and never as a stand in for care. A kind with no opposite on file (a domain, an archetype, a mask, a law, a point, the core, the compass, the balance, a Law of Action, a cone, an overshot pattern, an address with no child emotion) gets one honest line saying so and nothing invented. `tests/insightread.js`, IN10, holds it.
+- **OVERRIDDEN, 4 December: the idle Insight panel no longer says "Nothing selected."** The words sat beside a Selection card that could stand open (the brief's R31). The idle panel is a slow wave, ring and not fill, with the glossary's meaning ("insight wave") as its accessible name and on hover, tap and focus, still under Quiet and reduced motion. The Selection card's own "Nothing selected." is a different element and is not touched.
+- **Percentages and weights, primarily on the mechanic page (R10).** Audited, and nothing was moved. The percent on every other page is the identity line of its kind (a pattern's own weight, a child emotion's charge) or a clause that names what it is a percent of. The candidates a later pass could move, named so nobody has to hunt: the "It runs on X held at a, Y held at b" list on How it works, and a child emotion's "Its heaviest addresses are" list. The header's one line (ring, name, percent) is unchanged, as the brief requires.
+- **The hook for the sound seat.** `insHarmFollow(sel, r)` is called, if it exists, when the focused selection changes and when it clears (`sel` null, idle), and at no other time. Not on a page, a continuation screen, a render that leaves the focus where it was, or (slice B) a mark for release. The first call after a load is the first idle or first selection. The Journal reads no selection and does not call.
+
+**The team's picks, open to his correction.**
+- The fifth register is named "The inversion", beside "The behaviour" and "The mechanic". The brief says "Inversion/Reclamation".
+- Its ceiling is 90 words, the longest, because a card's own sentence is quoted whole.
+- Under 316 pixels of rail the two arrows drop to a row under the five rings (five 44 pixel targets and two arrows need 316, and the 1600 rail is 268). No target is made smaller than 44.
+- With the safety check on, the inversion page names the opposite and says nothing about a release.
+
+## Story is the mini dashboard and is conversation only; Reflect is the Full view's own door. Ruled 4 December, the name Reflect is the team's pick.
+
+His words, on the mini dashboard's own screenshot with three icons crossed out: "Under the Discover tab, we're going to have a new tab called Story. Story is going to be our mini dashboard. This is going to be purely conversational. So we're going to get rid of the keyboard, we're going to get rid of the dashboard icon, and we're going to get rid of the commit icon. All those items will be in the dashboard."
+
+- **Discover reads Story, Reflect, Imprints.** Story is integer 0 under a new name; only the word moved, the Wisdom school precedent: `TAB.STORY`, the id `story`, `ui/storyui.js` and every `ST` and `STV` name keep their spelling. Reflect is integer 17, appended, folded onto 0 (`TABFOLD`), so it opens the same page in Full (`STV.dash`) and `S.tab` never holds 17. It wears the four squares the Dashboard icon wore.
+- **Reflect is the team's pick** for the Full view's name, from the board's own draft (cap-story-rename): it is where a person reads back what they said against their imprints, types, and commits. Open to his word; a rename is the label in `TABDEF` and the bar, nothing stored.
+- **On Story's conversation, no keyboard, no Dashboard icon and no Commit.** A turn said on Story stays in the entry and Reflect's bank commits it. Reflect keeps the keyboard and Commit (the bank). The Dashboard button is cut from both views: the main dashboard's Minimize was ruled off the same night (`f8eb9721`, hidden in the shell), so it showed nowhere; the bar's Story and Reflect doors move between the two views.
+- **The two doors that are the only way to type are untouched on Story**: the crisis door's Talk it through and a browser with no speech recognition each still open the box with its own Commit. Neither ever pressed the keyboard icon; what broke them on 3 December (`1bfa921c`) was hiding the box itself, which this does not touch. `tests/typein.js` items 9 and 10 hold both on Story.
+- **OVERRIDDEN, 5 December: the Full view reads Journal, not Reflect.** His words: "you change the title reflect from journal. I never asked for you to do that. Change it back to journal." Reflect was the team's own pick (named two bullets above), never his word, and he did not approve it. `TABDEF`'s `nm` for `TAB.REFLECT` reads `Journal` again, with the button text and tooltip in `shell/body.html` and the Discover section's own tooltip. `TAB.REFLECT` the integer, the fold onto `TAB.STORY`, and everything else this ruling already settled about the two views stand untouched; only the word a person reads moved back.
+
+## The Insight panel: explore a part, go back, mark for release. Slice B of the 4 December brief.
+
+From the same brief (`docs/briefs/insight-panel-v2-2026-12-04.md`, R17 to R20). No earlier ruling is overridden. The 30 November ruling that Release opens the Imprints picker with the selection's addresses stands; it is extended, and the extension is named here once.
+
+- **Explore is a refocus, and it keeps the way back.** A list of Parts stands above the Chain: the patterns or addresses registered directly under the selected one, read off the reading's own parts (`insKids`, `engine/insight.js`) and checked against the trace graph's own children of that node by `tests/insightrail.js`. Five a screen, with the place and the total when there are more, and arrows that step the list and nothing else. A press on a part, or on a rung of the Chain, refocuses the reading on it, on its first page. Back, a button above the header that names the subject it returns to, returns to the subject and to the screen it was left on, if that screen is still there. Back through subjects is a different control from the pager's back through screens. The trail is page memory only: in this tab, never the record, never saved. A subject chosen any other way starts a new trail, and clearing the focus ends it.
+- **Marking is independent of the reading.** Every Chain rung and every part carries a mark for release, a ring with a tick inside when set, so it never rides on colour. A mark changes the Chain and Parts rows and nothing else: not the focus, the page, the screen, one character of the reading, the voice, the sound, and it never calls `insHarmFollow`. A row that holds nothing to release (overshot, no charge, no child emotion) draws the ring dashed, says why on hover and cannot be marked. The marked set is page memory too, and a new profile empties it.
+- **EXTENDED, 4 December: Release hands Imprints the marked set when there is one.** With nothing marked it is the 30 November behaviour exactly, the focused subject's addresses. With a set marked, only the marked patterns' addresses are picked, each address once, however many parents and children are marked together (`insightReleaseSet`, which resolves each one through `insightRelease`, the resolver a single selection uses). A marked thing that cannot release is named in a status line and left out, never dropped in silence. Nothing is started from the panel; the Imprints picker is where a person confirms. Release shows how many are marked, and a button beside it clears them.
+
+**The team's picks, open to his correction.**
+- The list is called Parts, the word the reading already uses ("It joins ... parts").
+- Back stands as a row above the header and not inside it, because the one line header (ring, name, percent) has no room for a 44 pixel target at 1600. The reading's screen is shorter by that row while a trail exists, so a register may continue one screen sooner.
+- The Parts list is the one step down. The brief's "every descendant" is reached by exploring a part, which lists its own parts: no descendant is hidden, none is shown at once. The brief's alternative, a compact hierarchy map, is not built.
+
+## The Insight panel: three live trim variants, and a faint field echo, experiment only. Slice E of the 4 December brief.
+
+From the same brief (R27, R29, R30, R28, R35). The panel's outer frame on main was already a rounded rectangle, not circular; what is round is its icons, per the house rule, and that is untouched. Three variants are built behind `?insTrim=1`, `2` or `3`, the same door `?rail=2` already opens, each widening the merged Insight and Selection box past the rail's own 272 pixel reading width by up to 18px, gated to 1181px and up (below that the columns already stack full width). Full detail, including why map.js was tried first and reverted, is in `docs/INSIGHT-PANEL-LEDGER.md`, Slice E.
+
+- **The team's pick is itrim2, "the extended reading surface."** Plainer and more legible than the other two: itrim1's opened corners read as an inconsistency beside the Chain's own unchanged radius, and itrim3's breathing hairline is one more moving thing on a rail the Dashboard ruling asks to read as calm. Open to his correction.
+- **The field echo is a faint ring, never a fill, drawn in `ui/wheel.js`'s own `bead()`, round any pattern the Insight panel's current selection has in its lineage** (itself, its ancestors, its descendants, its fetters: `stkLineage`, the same map the Chain already draws from, so the echo can never claim a relationship the Chain itself does not also show). Off by default, behind `?fecho=1`, told only when the Insight focus itself changes, never on a page turn or a mark. It does not move the selection, the camera, the layout or any control.
+- **The echo is wired to the Field tab's own default view only** (`ui/wheel.js`'s `draw()`, what `fviewOn()` leaves off). The alternate Field sub-view (`ringsDraw`, `ui/rings.js`) does not draw it; a named limit, not a silent gap.
+
+## OVERRIDDEN, 5 December: the idle wave becomes a harmonic button beside Source AI, and the selected reading moves to the top of the panel.
+
+His words, against a real screenshot of the Body page's panel: "The waveform design is terrible... That waveform becomes a button, a harmonic button the user can play just to the left of the source AI button. Remove it from where it is right now... see this information down at the bottom where it says front, just a pain here runs along the intercostal. This is the selected information. This is what belongs actually under the Insight panel. It's the text my eye should go to immediately under the Insight panel."
+
+This reverses the 4 December brief's own earlier call (`docs/briefs/insight-panel-v2-2026-12-04.md` line 50, "Earlier behavior or proposal / Controlling decision now" table): "Harmonics as optional button or per-page variation" was considered and rejected in favor of continuous field/selection-driven harmonic behavior. Named once, per his own 15 November ruling that a changed instruction is new information and not a challenge to litigate: the wave becomes a button. Whether the underlying sound still plays automatically on selection or now only on a press is for the build to confirm against the real code and report, not assumed here.
+
+The second half, moving the selected reading to the top of the panel, is new: no earlier ruling covers where the descriptive reading text sits relative to the Chain. Build order and the real architecture (is the "Front / Chest" card the Body page's own Selection detail, distinct from the Insight panel's Chain, as the 4 December brief's "do not conflate" line warns) are for the build to confirm, not assumed here.
+
+Design routed to the art/animation/innovation seats per his direct ask ("Get my innovation and animation team on this design stat"). Engineering build and design mockups both dispatched 5 December.
+
+## Source AI's written replies, Stage 7: built, merged, and off until he turns it on. 5 December, the team's picks inside his 4 December yes.
+
+His yes is the "OVERRIDDEN, 4 December" entry above: a language model may write Source AI's words, under the plan's privacy terms. This records how each term was built and the picks the plan left open. Nothing here is a ruling of his. `Source_AI_Companion_Plan_2026-12-03.md` itself was not found in either repository or the scratchpads, so the board task text and the 4 December entry were built to.
+
+- **Off on the server until four settings and a key exist.** The route is reboot-os `atuned/server/src/talk.js`, beside the voice, `GET /v1/talk` and `POST /v1/talk/reply`. It answers 503 and sends nothing unless `TALK_ENABLED` is 1, `TALK_PROVIDER` is `anthropic` or `openai`, `TALK_MODEL` is set, `TALK_PROVIDER_CONFIRMED` names where the provider's written keep-nothing, train-on-nothing promise is filed, and that provider's key is set. The written confirmation is a setting so the server cannot talk without it. Which company, which model and the bill are his.
+- **What leaves is one turn, the team's pick.** The plan says "a person's words, turn by turn" and nothing about earlier turns, the record, the reading or birth data, so the narrowest reading is built: the newest turn alone, its name taken out on the device (`srcModelStrip`, `engine/srcmodel.js`), with an email, a run of seven or more digits and anything shaped like an id or a token. Beside it only the voice's own random device code, which the server hashes for the cap. No session is sent, even signed in, so no account can be joined to a turn.
+- **Only said back turns are written by the model, the team's pick.** The reading's own questions (the ask move), the talk acts (hello, no advice, listen only), venting, Move on and any turn Source AI chose to meet with silence keep the offline composers, because those drive the walk, the verdict rows and the person's own refusals, and are not a model's to rewrite. The said back line is where the dry, templated feeling he described lives.
+- **The yes or no is the device's, never the record's.** Kept with `devSet`, beside the sound switch, because a record travels on Export. The record's retired `ui.model` is a different promise and is not read. A yes is to a named company: if the server later names another, the person is asked again. A no is never asked about again; the switch beside the conversation changes it.
+- **The sentence, and where it shows.** "Source AI can answer in its own words by sending what you just said, without your name, to Anthropic, which keeps none of it." (the company is whatever the server names), with "Send my words" and "Keep them here", shown beside the history switch once the server says it is on, after the first turn. Nothing is sent before the press. While Talk is on with the box shut nothing prints under the circle (17 November), so a person who only talks sees it the first time the box opens and is answered offline until then.
+- **The cap is turns a month, from the server's settings.** 300 a device, 900 a network address, 20,000 for the whole server, each changeable without a code change. A turn is bounded on both sides (600 characters in, a capped reply out), so a count of turns bounds the bill without a price list in the code. The device remembers what the server last said it has left and stops asking at zero until the UTC month turns, and status() says so.
+- **Every failure is said, once a page for each reason:** the cap, a reply that did not arrive, a reply the line check held, the server switched off. The offline line is printed and spoken in each case. A reply that lands after the person has said the next thing is dropped, never pasted over the newer turn.
+
+## Source AI asks where it is felt, and stops guessing. Ruled 5 December, live; the picture size is the team's pick.
+
+His words, live, asking for the team's analysis before a build: "The Source AI doesn't need to guess the person's body location. It needs to ask them. And it doesn't need to ask them right out of the gate. It needs to kind of build up a picture before it starts asking. Have your team analyze this because there's a couple buckets in here."
+
+This overrides one clause of the 17 November tone ruling ("it guesses out loud instead of waiting to be sure", `ui/storyui.js`, and point 7's `EV_GUESSABLE` in `engine/qcheck.js`), for the place only. The rest of that ruling stands.
+
+The four buckets, as found in the code:
+
+- **The guess, said out loud.** `srcGuessAt` put "My guess is it sits behind your stomach." in five places: the first reply, the first ask, the Insight panel's summary, the answer rows ("... Does that fit?"), and the unused trigger question. The place was the lexicon's seat for the word, a table lookup, said from the first word. All five are gone, and `srcGuessAt` is retired. The voice reads the same lines, so the spoken conversation changed with the written one.
+- **One rule, at every exit.** Point 7 now lets a place be said, flat or as a guess, only about a claim the person's own place words put there (`claim.placed`, from `srcPlaceSaid` in `engine/sourceai.js`, read off the sniffer's own place table). A yes to "Does that sound like you?" is a yes to the word, never to a place, so it no longer makes a place sayable. Because `srcVet`, `srcVetSay` and `srcVetLine` share point 7, this holds the written reply, the spoken reply, the rows, and Stage 7's model-written lines alike.
+- **Ask, once the picture is built.** `srcPlaceReady` decides. The team's pick, open to his word: three things said (sentences or lines of the person's own, `SRC_PICTURE`) and the feeling has come back (two mentions, an earlier entry, or the person's yes). Then the question is his own document's body line, word for word: "Where do you feel it right now?". Before that the body questions are not offered at all. Never after Move on, never about a no, never once the person has said where. Their answer is said back in their words ("You said “upper belly”.").
+- **Question 13 of `DESIGN-sniffer.md`, the address names.** The seats ruled the narrow form on 9 October ("no renderer prints that a person said they carry an address they did not name") and the Story chips already print the feeling and the point instead of the address (`ui/imprints.js`, 23 October). His words tonight answer the question itself, and go further than either option it named: the instrument does not choose the place and present it, it asks. Built tonight for the place in the body. Not built tonight: the release still runs on the four addresses the sort picked under a named feeling (`stFound`, `stRelModel`), and still shows their names. Asking which address is the follow up, named on the board.
+
+Measured before and after, same words ("I was furious at him." / "He yelled at me in front of everyone." / "I am still furious tonight." / "It sits in my upper belly, like a knot."): the old build's first reply was "You said “furious”. You are carrying that. My guess is it sits behind your stomach." and it never asked where. The new build guesses nothing, asks "Where do you feel it right now?" on the third turn, and says "You said “upper belly”." back. Held by `tests/evidence.js` (group PLACE), `tests/srcline.js` and `tests/srcchat.js` (section PLACE), each run red on the old build first.
+
+Found on the way, not changed: the sniffer's place table seats "stomach" at the sacral point, while Source AI's own wording for the solar plexus is "behind your stomach" (`SRC_WHY_AT`). A person who answers "my stomach" to a solar reading is placed at the sacral. Named for the sniffer seat.
+
+## The answer moves the charge, and the release asks which addresses. Built 5 December on the ruling above; the shape is the team's pick.
+
+The two items the entry above left for the next round, built on his same words ("It needs to ask them"), with no new ruling asked for.
+
+- **The place a person says moves the charge there.** An answer to "Where do you feel it right now?" is kept on the story entry as `placed` (seat the question was about, the seat their place word sits at, their word), checked at the boundary by `vEntryPlaced` in `engine/schema.js`, and read by `storyPlace` in `engine/sniff.js` everywhere a stored entry is read (`parseStoryEntry`) and in the per address write at commit (`applyStoryAddr`). A named feeling keeps its name and lands on its own addresses at the new seat; a seat with none of that feeling takes it as one stated imprint, the rule parseStory already keeps for exhaustion at the solar plexus; a filled in feeling is filled in again there, still marked inferred. The amounts are not touched. Team's picks: only the answer to the body question counts, never a place word elsewhere in the entry; an answer naming two seats moves nothing; an answer at the seat already read is agreement and writes nothing. A record without `placed` loads and reads exactly as before.
+- **The release asks which addresses.** After a commit, the Imprints release panel offered the three heaviest addresses the sort picked, all ticked, with Release live. Measured on "I am furious at my brother.": Pride, Arrogance and Competition ticked, and the address actually named Anger cut off as the fourth. It now offers what the words reached as a question, "Which of these fit you?", up to four (one feeling's worth at one seat, parseStory's own cap), none ticked, and Release counts only what the person ticks. The onboarding mirror's own rule, "Only a yes goes into your release", now holds on the ordinary release too. A pick from the bank is the person's own and is not asked again.
+
+One line moved with it: Quick release, which sits above that list, said "Tick an address above to release." while nothing was ticked. It was never seen while the list arrived ticked, and every fresh entry shows it now, so it says "below" (`qrGoReady`, `ui/quickrelease.js`).
+
+Measured on the real app, same words with the body question answered "In my chest.": the old build kept every address at the solar plexus and the entry had no trace of the answer; the new build stores `placed`, writes the per address charge on four Anger addresses at the heart, and asks which of those four fit.
+
+Still open, named for the sniffer seat and not changed here: "stomach" sits at the sacral point in the place table (derived from the lexicon's "stomach knot" and "sick to my stomach"), while Source AI's own solar wording, the pattern catalog and the Plexus definition all say the solar plexus is "behind your stomach". So does the onboarding body picker, which files Stomach under Solar (`engine/data/onboarding.js`), and the Solar gloss, "the upper belly behind the stomach" (`engine/data/gloss.js`, `seat:solar`). The table entry comes from `SOMA_PLACE_WORDS` in `engine/sniff.js` taking its seat from the lexicon's "stomach knot" and "sick to my stomach", both `sacral` (`engine/lexicon.js`). Since this build that disagreement moves charge: "in my stomach" about a solar reading now moves it to the sacral.
+
+**RULED, 5 December, his words: "Sacral is below the belly button, and the solar plex is at the diaphragm. So stomach sounds like it means sacral."** This closes the open item just above. The sniffer's own table was already right; the three other places that claimed the stomach for Solar were wrong, and are fixed to match: `SRC_WHY_AT`'s Solar line now says "at your diaphragm" (`ui/storyui.js`), the onboarding body picker's Stomach entry now files under Sacral (`engine/data/onboarding.js`), and the Solar gloss entry drops "behind the stomach" for "at the diaphragm" (`engine/data/gloss.js`). "In my stomach" now reads the same way everywhere a person can say it: sacral.
+
+## The Release board's last three: the nerve mark on every imprint, connected lights, one imprint carried across. Built 5 December; every shape below is the team's pick, open to his word.
+
+Read off the 3 December Release Executive Handshake in his Drive (its D15 to D18 and its section B), on his 5 December instruction to finish the modules sitting above 80 percent rather than send them for review.
+
+- **Five rungs, his 3 December ruling, drawn for the first time.** `NERVE5` and `nerve5Of` (`engine/data/canon.js`): open under 20 percent, impaired 20 to 39, moderately impaired 40 to 59, heavily impaired 60 to 79, blocked 80 and over, read off the whole percent the screen prints. The board's own line said "four-rung"; his 3 December ruling of five overrides the four, so five is drawn. `NERVESTATE` (four) is left as it is because nothing on a screen draws it any more and its gate holds its words; the Body page's flow steps read a different number (pass) and stay the Capture board's cap-nerve-icon-unify.
+- **The mark.** One ring, crossed by how much is held: empty, a bar a third across, a half bar, a full bar, crossed out. Four of those are the Insight rail's 20 November shapes, kept so a person who learned them reads them; the bar a third across is new for the rung he added. `NERVE5GLYPH`, `nerve5Html` (`ui/component.js`).
+- **One pill size, and lighter reads more open.** Every Imprints pill is 14px type, one height. Its weight is the mark plus the pill's density: the wash runs 6 to 22 percent of the seat colour and the edge 22 to 52 across the held weight over 10, child patterns 42 to 66 so their band never meets the plain one. A ghost has not landed and carries neither.
+- **Selection lights what is connected.** A pick lights, dashed in the pick's own gold, every address one computed saboteur holds with it (`impRelated`, `ui/imprints.js`), and lights the rule under its seat. Nothing is lit that the reading does not hold, an inferred ghost lights nothing, and a plan that cannot see saboteurs sees no lights, because a connection is a saboteur reading. Pressing again puts every light out.
+- **One commit repaints every panel.** Measured first: a release already ends in one `render()` that redraws the bank, the release column, the vault count and the Insight reading from the saved record, so this was held rather than rebuilt. The lights are now read off that same reading, so a release that moves a saboteur moves its lights in the same paint.
+- **Mockups, built instead of sent: the third of the handoff's three concepts, "imprint constellation", as one imprint recognisable across the release.** The release column row wears its bank pill's mark, and each address on the results shows the mark it wore when picked and the one the record holds after the write, with both meanings on the tip. The other two concepts (a living field, bilateral choreography) were not built: the run already splits left and right channels and names the phase, and the field is the Insight rail's and the Field's, which this does not redraw.
+
+Held by `tests/relsignals.js` (real Chromium, report only first), each group failing on the build before this for the reason it names, and by `tests/engine.js`'s five-rung block.
+
+## Avatar Stage 3c: a challenge done is on the record, five levels at one CQ point each, the Imprints avatar sort, Complete on the monthly look. Built 5 December on his 3 December ruling; the shapes are the team's picks.
+
+- **The defect, fixed.** AVF-02(d), reproduced at Stage 1 on 4 December: a challenge marked done wrote its day only to the browser (`atuned-ritual-more`), so the Whole, which reads the record, never moved for it, while a ritual done on the same record did. Each challenge's done days now live on the record (`p.practice.chal`, rows `{id:'ch:<id>', did:[day numbers]}`, refused by name at the boundary, absent until written so older records read back exactly). `wholeDays` counts them as practised days, one per day however many presses. Days a browser held from before move across once, the `ritAdopt` posture. `tests/avstage3c.js` failed 10 checks on main's build first.
+- **Five levels, one CQ point each: his ruling, provisional by his own words.** Team pick, open to correction: **a level is one day the challenge was marked done, up to five.** The library has one act per challenge, so a level is that act done again on another day, and the writer marks today only, so five points cannot be bought in one sitting. A level is derived from the days, never stored, so a day taken back takes its level and its point back.
+- **How a point enters CQ: team pick.** CQ stays the 21 laws over 210, so a point is 2.1 law units written into the laws, spread over every answered law in proportion to the room it has left. That is the only split that lands exactly one point a level until the answered laws are full, and every surface reading `lawNow` (the ring, the wheel, the seats) agrees. An unanswered law gets nothing, so a person with no law answered still sees the dash, never a 1 from a challenge. A seat-first split was dropped: a challenge carries a fetter or saboteur and no seat in the engine.
+- **Imprints reads by the avatar first once the story is told: team pick.** His 1 December ruling took the sort row away, so there is still no button: when the avatar pulls an imprint in the story, that lane leads, and the rest keep their Weight order. An avatar that says nothing about the story leaves Imprints on Weight, exactly as before.
+- **The monthly look offers Complete.** Still true and I changed it already answered continue and adjust; Complete sets the status the record already names (`archived`, never on screen) and the look never comes due on its own again. Nothing is deleted; Start again puts it back with a fresh month.
+- **Not built in this stage, named plainly:** the Field move (AVF-19: four orbs, Flow and six tiles to the Avatar left rail) and the ritual reminder notice at a cycle's end (AVF-22's push, which needs the server).
+
+## The OpenAI consent sentence no longer claims zero retention. Ruled 6 December.
+
+The in-app sentence before Source AI's words are first sent to OpenAI (`SRC_MODEL_SAY.ask`, `engine/srcmodel.js`) read "which keeps none of it", a zero-retention promise this product never had in writing from OpenAI; `TALK_PROVIDER_CONFIRMED` only says the owner has filed a provider confirmation, not that one exists in that exact form. His words: "correct the OpenAI consent, just maybe say minimal data is passed through, that would be accurate." The sentence now reads "where minimal data is passed through", true because the name is stripped on the device before anything leaves it (`srcModelStrip`) and nothing else about what is sent or kept is overstated. Same seam, same company-by-name requirement, same yes-is-a-yes-to-a-named-company rule above; only the one overclaiming clause moved.
+
+## Points will one day buy something. Ruled 6 December, reversing "points buy nothing" for the future only.
+
+The Compass and Achievements build (`ca-pts-scheme`, `engine/progress.js`) shipped 6 December on the rule "points buy nothing," because the owner had not yet said otherwise and game design's stated objection was that a store turns practice into a currency. His words tonight: "points will one day be able to buy something." This does not reopen the shipped build: points still buy nothing today, nothing already earned is retroactively spendable, and no store exists. It settles the standing question on PR 274 (a credits-and-ring-store concept, superseded on its own code by `ca-pts-scheme`'s flat table but still carrying the open store idea): the direction is yes, a store is coming, not never. Not scheduled, not designed, and game design's objection is heard but overridden by his own ruling rather than argued back to him, per the standing rule that a new instruction is new information.
+
+## Source AI may read a person's own earlier entries on their own device. Ruled 6 December. Answers `DESIGN-sniffer.md` question 12.
+
+His words: "Source should have access to a person's past and present. It's not a privacy issue for it to have access to something it had prior access to." Full ruling text and what it does and does not settle recorded in `DESIGN-sniffer.md`, question 12, dated 6 December.
+
+## The Avatar and the masks share one stage; pertinent detail left, summary right. Ruled 6 December.
+
+His words, verbatim: "The avatar system design is completely wrong. I can't even answer it directly because everything you did for the avatar is 100% wrong. It's like you didn't read my notes or my feedback at all, and you decided to do your own thing. So the avatar and the masks are on the same center screen. The avatar silhouette is to the left, the masks are to the right. Pertinent information goes in the left rail. Summary information goes in the right. You have all the information for this."
+
+- **OVERRIDDEN, named once:** the AVF-14 pill row (Avatar | Masks | Harmonics | Boundary, 5 December) and the 21 November "Pills Avatar, Boundary, Masks" revival, in the part that made Avatar and Masks two views. The pills are Avatar | Harmonics | Boundary now. Harmonics and Boundary keep their own views, because he named only the avatar and the masks as one screen.
+- **The stage.** One frame, two even halves: the figure in the Whole ring on the left, the masks on the right. The masks are his round MX shape, five signs in a column with Child on top (round MZ) and one large hero for the mask picked. The hero is the eight bit mask he asked for at KW: one square per story, one framed block per saboteur. It is read through `bmMaskRead`, the Body figure's own reading, so the two cannot disagree (`ui/avmask.js`).
+- **The left rail is pertinent information:** Point (the point picked on the figure, moved from the right rail) and Mask (the mask picked: charge, stories, saboteurs, and the stories behind a saboteur in the person's own words). A hover on a sign shows that mask there without picking it. The column opens on this tab by default under its own key.
+- **The right rail is summary information:** Insight, then Summary (Whole, Held, the leading mask, the tags, and the four Energy dials, moved out of the ring's corner), then Release (moved from the left rail), then Become.
+- **Under the stage**, release left and becoming right as ruled 20 September: To release, Source AI's question, To embody, and the one action.
+- **The art and UX review of the same day, its five blocking findings, fixed before merge:** Summary, Release and Become open the right rail and Insight's chain follows them, since the chain is single patterns and not a summary; a narrow chain wraps its percent and kind word under the name instead of breaking the name mid word; the figure's lens and the mask hero share one disc ground (`--av-disc`, the Body's stage colour, which the figure needs on every lighting), so Snow no longer puts a black disc beside a peach one; Summary's field is Lead, so Mask never names two masks at once; on a phone Point and Mask move to just under the stage.
+- **Team picks, open to his correction live:** Lead in Summary is the mask with the most charge; Release counts as summary because it is the whole bank; the hero grid is sixteen squares across.

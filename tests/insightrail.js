@@ -29,19 +29,28 @@
      nothing renders after Selection, on every surface
      whatever is selected is read: every kind of door fills Insight, and
        Insight never says nothing is selected while Selection shows a card
-     the reading is three paragraphs, under their three fixed headers, carries
-       the one Source AI mark, and stays short enough to reach the stack
-     the dots page it: tap, arrow keys and swipe, a name each, 44 pixels each,
-       a new selection starts at the first, and the block never changes height
-     the stack is six levels from Superego down, in that order, unnested: no
-       tab, no chevron, no Open all, no well, no Built from, and no paragraph in
-       a row, each row a bar with a figure, each at least 44 pixels tall
-     a level shows its six heaviest bars and ends in one More chip that opens
-       the rest in place
-     a bar has a second target, a run glyph at 44 pixels, that opens that
-       item's release already loaded and never starts a run
+     the reading is five registers in his order, each headed by Source AI's
+       mark and its name, in a display of fixed size that never scrolls: the
+       registers are laid on one row and paged sideways, 4 December
+     the header is one line, ring, name and percent; the kind is on the ring,
+       unpacked; every example profile's pattern names fit it, never cut and
+       never under 14 pixels
+     the pager, under Release, goes left and right: back, the rings on one
+       line, forward, 44 pixels each; tap, arrow keys and swipe page it, a new
+       selection starts at the first, and the display never changes height
+     Release stands at the foot of the Chain and opens the Imprints picker
+       with the selection's addresses picked, starting nothing
+     no stack, no fold: the panel cannot close, and a column shut before
+       cannot stay shut
      an overshot item is offered no release, and the safety line is the whole
-       third paragraph, with no Release drawn, while the check holds
+       behaviour register, with no Release drawn, while the check holds
+
+   CUT 30 NOVEMBER, with the stack itself (THE DISPLAY, ui/insightui.js): the
+   STACK, NERVE, RUN, POLES and PICK checks held the Superego bars, the five
+   pattern levels, their nerve marks, run glyphs, poles and Pick several. The
+   bars are gone from the rail on his words, so a check that they draw would
+   be a check that the ruling was not carried out; each is replaced by the
+   check that they are gone (NOSTACK) and by what took their job (RELEASE).
      the Selection card holds none of what it borrowed from Insight
      percents only, in the rail, in the dark and in Glass white
      an old store carrying keys the old rail kept loads clean
@@ -58,7 +67,7 @@ const fs=require('fs'), path=require('path'), os=require('os');
 const {chromium}=require('playwright');
 const SEED=require('./seed.js');
 const SRC=process.env.INSIGHT_HTML?path.resolve(process.env.INSIGHT_HTML):path.resolve(__dirname,'..','source.html');
-const CHROME=process.env.CHROME||'/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
+const CHROME=process.env.CHROME||require('playwright').chromium.executablePath();
 const booted=pg=>pg.waitForFunction(()=>typeof isBooted==='function'&&isBooted(),null,{timeout:30000});
 
 /* PERSON is the test helper every gate injects: a name to a roster index, and a
@@ -74,6 +83,52 @@ async function open(browser,file,w,h,extra){
  const pg=await ctx.newPage(); const errs=[]; pg.on('pageerror',e=>errs.push(String(e.message)));
  await pg.goto('file://'+file+'?dev=1',{waitUntil:'load'}); await booted(pg); await pg.waitForTimeout(500);
  pg.errs=errs; return pg;}
+
+/* NAMEFIT, 30 November: the header is one line, so every pattern name in
+   every example profile is put in it, and each must fit at 16 pixels, or at
+   no less than 14, or break once, balanced, and never be cut. Read off the
+   drawn box, at the width it runs at. */
+async function nameFit(pg){
+ return pg.evaluate(()=>{
+  const out=[]; const cur=CURP;
+  for(let pi=0;pi<PEOPLE.length;pi++){
+   loadP(pi); setTab(TAB.FIELD); const r=computeSeen(); if(r.unread)continue;
+   for(const k of ['sups','hys','cxs','sabs'])for(const o of (r[k]||[])){
+    S.pin=o; railInsight(r); const e=document.querySelector('#insight .ins-nm'); if(!e)continue;
+    const fs=parseFloat(getComputedStyle(e).fontSize), lh=parseFloat(getComputedStyle(e).lineHeight)||fs*1.25;
+    out.push({p:PEOPLE[pi].nm,n:o.nm,fs,lines:Math.round(e.getBoundingClientRect().height/lh),
+     cut:e.scrollWidth>e.clientWidth+1||e.textContent!==o.nm&&!o.nm.startsWith(e.textContent)});}}
+  S.pin=null; render();
+  /* a name breaks once; a name that is two patterns joined by a plus, each
+     marked overshot, can need a third line in the 1600 rail, measured
+     30 November on "Crown Mourner overshot + Heart Mourner overshot" at 14
+     pixels, and the only way to keep it to two would be to cut it or shrink
+     it under the floor, which is what this check forbids */
+  return {n:out.length,small:out.filter(x=>x.fs<14),cut:out.filter(x=>x.cut),three:out.filter(x=>x.lines>(/ \+ /.test(x.n)?3:2)),
+   shrunk:out.filter(x=>x.fs<16&&x.lines===1).length,wrapped:out.filter(x=>x.lines===2).map(x=>x.n)};});}
+
+async function readOrder(pg){
+ /* THE SELECTED READING LEADS, 5 December, his words on the Body page with
+    Chest open: "This is the selected information. This is what belongs
+    actually under the Insight panel." The Body page's region card is a
+    Selection card Insight does not read, so with it open the card stands
+    straight under the header and the Chain under the card; a pattern is read
+    by Insight itself, so the reading stands first and the Chain stays under
+    it, above the card. Read off the drawn boxes, top to bottom. */
+ return pg.evaluate(()=>{
+  const T=s=>{const e=document.querySelector(s); if(!e)return null; const r=e.getBoundingClientRect(); return r.height?{t:Math.round(r.top),b:Math.round(r.bottom)}:null;};
+  loadP(PERSON('Lance 15')); setTab(TAB.ENERGY); S.pin=null; rdClose(); render();
+  const reg=BMG.reg.find(q=>q.v===0&&/chest/i.test(q.nm)); bmOpenKey(reg.key,false);
+  const body={hd:T('#rpanel .lsec[data-sec="you"] .lsec-hd'),ins:T('#insdisp'),card:T('#rdrill'),chain:T('#inspath'),
+   text:((document.getElementById('rdrill')||{}).innerText||'').slice(0,200)};
+  setTab(TAB.FIELD); S.pin=null; rdClose(); const r=computeSeen(); S.pin=r.hys[0]; runDrill(S.pin); render();
+  const pat={hd:T('#rpanel .lsec[data-sec="you"] .lsec-hd'),ins:T('#insdisp'),card:T('#rdrill'),chain:T('#inspath')};
+  S.pin=null; rdClose(); render();
+  return {body,pat};});}
+function orderOk(o){
+ const b=o.body, p=o.pat;
+ return !!(b.hd&&!b.ins&&b.card&&b.chain&&/Chest/.test(b.text)&&b.card.t>=b.hd.b&&b.card.t-b.hd.b<=40&&b.chain.t>=b.card.b&&b.chain.t-b.card.b<=80
+  &&p.ins&&p.chain&&p.card&&p.ins.t-p.hd.b<=40&&p.chain.t>=p.ins.b&&p.card.t>=p.chain.b);}
 
 /* the gate itself. ok() records into one list, so MUTANTS=1 can read which
    check noticed each break. */
@@ -96,38 +151,119 @@ async function gate(browser,file,ok){
 
  /* NOTHING SELECTED: said in two parts, in both places */
  const none=await pg.evaluate(()=>({ins:(document.getElementById('insight')||{}).innerText||'',
+  /* the display's empty state is a halo whose sentences are its tooltip
+     since the Imprints pass of 4 December (insNoneHtml), so it is read off
+     the mark's own attributes and its printed text must be nothing */
+  nil:(function(){const e=document.querySelector('#insight .ins-nil');
+   return e?{k:e.getAttribute('data-tip-k'),tip:e.getAttribute('data-tip'),say:e.getAttribute('data-say'),txt:(e.innerText||'').trim(),svg:!!e.querySelector('svg')}:null;})(),
   sel:(document.getElementById('rdrill-none')||{}).innerText||'',bRel:!!document.getElementById('bRel'),
-  dots:document.querySelectorAll('#insight .ins-dot').length}));
- ok(/Nothing selected\./.test(none.ins)&&/Pick an address, a pattern or a row below to read it here\./.test(none.ins)&&!none.bRel&&none.dots===0,
-  'NONE: with nothing picked Insight says so in two parts, draws no Release and no dots, '+JSON.stringify(none.ins.slice(0,90)));
+  dots:document.querySelectorAll('.ins-dot,.ins-pager').length}));
+ /* OVERRIDDEN, 5 December: the idle wave of 4 December (R13, R31) is gone from
+    the display, his words: "That waveform becomes a button, a harmonic button
+    the user can play just to the left of the source AI button. Remove it from
+    where it is right now." With nothing picked Insight draws nothing, its
+    display folds away, and no wave is anywhere in the rail. */
+ const idle=await pg.evaluate(()=>({html:(document.getElementById('insight')||{}).innerHTML,
+  wave:document.querySelectorAll('#rpanel .ins-wave').length,
+  disp:getComputedStyle(document.getElementById('insdisp')).display}));
+ ok(idle.html===''&&idle.wave===0&&idle.disp==='none',
+  'NONE: with nothing picked Insight draws nothing, no wave, and its display folds away, '+JSON.stringify(idle));
+ ok(!/Nothing selected|Pick an address/.test(none.ins)&&!none.bRel&&none.dots===0,
+  'NONE: and says no words of a selection, draws no Release and no pager, '+JSON.stringify(none.ins.slice(0,90)));
+ /* THE HARMONIC, 5 December: the wave's place is a 44 pixel ring in the
+    header, immediately left of Source AI's, its own name and meaning on
+    hover, tap and focus, ring and not fill, and a press pauses the hum that
+    follows the selection and the next press plays it again */
+ const harm=await pg.evaluate(()=>{
+  const b=document.getElementById('insharm'), h=document.getElementById('sumhello'); if(!b||!h)return null;
+  const rb=b.getBoundingClientRect(), rh=h.getBoundingClientRect();
+  return {w:Math.round(rb.width),hgt:Math.round(rb.height),dy:Math.round(Math.abs(rb.top-rh.top)),gap:Math.round(rh.left-rb.right),
+   tag:b.tagName,label:b.getAttribute('aria-label'),hlabel:h.getAttribute('aria-label'),tip:b.getAttribute('data-tip'),htip:h.getAttribute('data-tip'),
+   gloss:unpackOf('harmonic'),pressed:b.getAttribute('aria-pressed'),
+   fill:[...b.querySelectorAll('circle,path')].map(e=>getComputedStyle(e).fill),
+   inHead:b.closest('.lsec[data-sec="you"]')===h.closest('.lsec[data-sec="you"]')};});
+ ok(harm&&harm.tag==='BUTTON'&&harm.w>=44&&harm.hgt>=44&&harm.dy<=1&&harm.gap>=0&&harm.gap<=8&&harm.inHead,
+  'HARMONIC: a 44 pixel button on the Insight header line, immediately to the left of Source AI\'s ring, '+JSON.stringify(harm));
+ ok(harm&&harm.label==='Harmonic'&&harm.label!==harm.hlabel&&harm.gloss&&harm.tip===harm.gloss&&harm.tip!==harm.htip&&harm.fill.every(f=>f==='none'),
+  'HARMONIC: its own name, its own meaning from the glossary on hover, tap and focus, distinct from Source AI\'s, ring and not fill, '+JSON.stringify(harm&&{l:harm.label,t:harm.tip,f:harm.fill}));
+ const press=await pg.evaluate(async()=>{
+  const b=document.getElementById('insharm'), st=()=>(document.getElementById('status')||{}).textContent||'';
+  const tick=()=>new Promise(z=>setTimeout(z,60));
+  const a={pressed:b.getAttribute('aria-pressed'),iso:insHarmState().iso};
+  b.click(); await tick();
+  const p={pressed:b.getAttribute('aria-pressed'),iso:insHarmState().iso,say:st()};
+  b.click(); await tick();
+  const q={pressed:b.getAttribute('aria-pressed'),iso:insHarmState().iso,say:st()};
+  /* the slow breath is drawn only while it sounds, and is still under Quiet and reduced motion */
+  b.setAttribute('data-harm','playing');
+  const g=()=>getComputedStyle(b.querySelector('.ihm-g1')).animationName;
+  const m=g(); document.body.classList.add('quiet'); const qq=g(); document.body.classList.remove('quiet');
+  document.body.classList.add('rm'); const rm=g(); document.body.classList.remove('rm');
+  insHarmPaint();
+  return {a,p,q,anim:{m,qq,rm}};});
+ ok(press.a.pressed==='false'&&press.a.iso===false&&press.p.pressed==='true'&&press.p.iso===true&&press.p.say.length>0
+  &&press.q.pressed==='false'&&press.q.iso===false&&/whole field/.test(press.q.say),
+  'HARMONIC: unpressed it is the whole field, a press isolates what is picked and says so, the next press is the field again, '+JSON.stringify(press));
+ ok(press.anim.m!=='none'&&press.anim.qq==='none'&&press.anim.rm==='none',
+  'HARMONIC: its two rings beat while the hum sounds, and is still under Quiet and reduced motion, '+JSON.stringify(press.anim));
  ok(/Nothing selected\./.test(none.sel)&&/Pick an address, a pattern or a row above to read it here\./.test(none.sel),
   'NONE: and so does Selection, in the same two parts, got '+JSON.stringify(none.sel.slice(0,90)));
 
+ const ord=await readOrder(pg);
+ ok(orderOk(ord),'ORDER: at 1600 a Body region\'s card stands right under the Insight header and the Chain under it, and a pattern\'s own reading stands first with the Chain under it, '+JSON.stringify(ord));
+ await pg.evaluate(()=>{loadP(PERSON('Lance 15'));setTab(TAB.FIELD);S.pin=null;rdClose();render();});
  /* A HYPER COMPLEX SELECTED: the reading */
  await pg.evaluate(()=>{const r=computeSeen();S.pin=r.hys[0];runDrill(S.pin);render();});
  await pg.waitForTimeout(250);
  const rd=await pg.evaluate(()=>{
   const ins=document.getElementById('insight'); if(!ins)return null;
-  const ps=[...ins.querySelectorAll('.ins-pg[data-on] .ins-p')];
-  const words=ps.reduce((a,p)=>a+p.innerText.trim().split(/\s+/).length,0);
-  const rdb=document.getElementById('insrd');
-  const st=document.getElementById('stack');
-  return {name:(ins.querySelector('.ins-nm')||{}).textContent||'',kind:(ins.querySelector('.ins-kd')||{}).textContent||'',
-   fig:(ins.querySelector('.ins-fg')||{}).textContent||'',paras:ps.length,
-   heads:ps.map(p=>(p.querySelector('b')||{}).textContent||''),words,
-   marks:ins.querySelectorAll('.src-mk').length,ai:ps.filter(p=>p.classList.contains('src-ai')).length,
+  /* 20 November, his words: "cycle through the depth of the insight... not
+     compressed insight on one page." One register on the page in view, the
+     four of them in his order across the pages. */
+  const on=[...ins.querySelectorAll('.ins-pg[data-on] .ins-p')];
+  const ps=[...ins.querySelectorAll('.ins-pg .ins-p')];
+  /* textContent: a page out of view is visibility hidden, and innerText reads it as nothing */
+  const words=ps.map(p=>p.textContent.trim().split(/\s+/).length);
+  const rdb=document.getElementById('insrd'), rk=ins.querySelector('.ins-rk'), id=ins.querySelector('.ins-id');
+  return {name:(ins.querySelector('.ins-nm')||{}).textContent||'',kind:rk?rk.getAttribute('aria-label'):'',kindTip:rk?(rk.getAttribute('data-tip')||''):'',
+   kindPrinted:!!ins.querySelector('.ins-kd'),
+   fig:(ins.querySelector('.ins-fg')||{}).textContent||'',paras:on.length,pages:ins.querySelectorAll('.ins-pg').length,
+   heads:[...ins.querySelectorAll('.ins-pg .ins-rn')].map(e=>e.textContent),words,bold:ps.filter(p=>p.querySelector('b')).length,
+   marks:ins.querySelectorAll('.ins-pg .ins-rg .src-mk').length,ai:ps.filter(p=>p.classList.contains('src-ai')).length,
    italic:ps.some(p=>getComputedStyle(p).fontStyle==='italic'),
-   rdTop:rdb?rdb.getBoundingClientRect().top:0,stackTop:st?st.getBoundingClientRect().top:0,
+   idH:id?Math.round(id.getBoundingClientRect().height):0,rkW:rk?Math.round(rk.getBoundingClientRect().width):0,
    rdH:rdb?Math.round(rdb.getBoundingClientRect().height):0,
    selHead:(document.getElementById('rdrill')||{}).innerText||''};});
- ok(rd&&rd.paras===3&&rd.heads.join('|')==='Where it sits.|How it runs.|What to do.',
-  'READING: three paragraphs under the three fixed headers, '+JSON.stringify(rd&&rd.heads));
- ok(rd&&rd.marks===1&&rd.ai===3&&!rd.italic,
-  'READING: one Source AI mark at the head of the block, every paragraph in the Source AI colour, none slanted, '+JSON.stringify({m:rd&&rd.marks,ai:rd&&rd.ai}));
- ok(rd&&rd.words>=60&&rd.words<=210,'READING: longer than the old one line and inside 210 words, '+(rd&&rd.words));
- ok(rd&&rd.name&&rd.kind==='Hyper complex'&&/^\d+%$/.test(rd.fig),
-  'READING: the identity line is the name, the kind in words and a percent, '+JSON.stringify(rd&&{n:rd.name,k:rd.kind,f:rd.fig}));
- ok(rd&&rd.stackTop-rd.rdTop<800,'READING: the stack starts within a short scroll of the reading, '+(rd&&Math.round(rd.stackTop-rd.rdTop))+'px');
+ ok(rd&&rd.paras===1&&rd.pages>=5&&[...new Set(rd.heads)].join('|')==='What it is|How it works|The behaviour|The mechanic|The inversion'&&rd.bold===0,
+  'READING: one register on screen at a time, the five in his order, each under its own name and not a bold label, '+JSON.stringify(rd&&{on:rd.paras,pages:rd.pages,h:rd.heads,b:rd.bold}));
+ ok(rd&&rd.marks===rd.pages&&rd.ai===rd.pages&&!rd.italic,
+  'READING: every register headed by the Source AI mark, every register in the Source AI colour, none slanted, '+JSON.stringify({m:rd&&rd.marks,ai:rd&&rd.ai}));
+ ok(rd&&rd.words.reduce((a,b)=>a+b,0)>=60&&rd.words.every(w=>w<=92),'READING: longer than the old one line in all, and no register past its ceiling, '+(rd&&rd.words.join(',')));
+ ok(rd&&rd.name&&/^\d+%$/.test(rd.fig)&&rd.idH<=44&&!rd.kindPrinted,
+  'HEADER: one line, the name and a percent, no kind printed under it, '+JSON.stringify(rd&&{n:rd.name,f:rd.fig,h:rd.idH,kd:rd.kindPrinted}));
+ ok(rd&&rd.kind==='Hyper complex'&&rd.kindTip.length>20&&rd.rkW>=44,
+  'HEADER: the kind rides on the ring, a 44 pixel target, its meaning on hover and tap, '+JSON.stringify(rd&&{k:rd.kind,t:rd.kindTip.slice(0,40),w:rd.rkW}));
+ /* THE DISPLAY, 30 November: a fixed screen, 600 on a 1000 tall desktop, that
+    holds its height whatever it says. 4 December: it no longer scrolls inside,
+    it pages sideways (brief R08). */
+ const disp=await pg.evaluate(()=>{
+  const d=()=>Math.round(document.getElementById('insdisp').getBoundingClientRect().height);
+  const r=computeSeen(), hs=[];
+  [r.hys[0],r.sabs[0],r.sups[0],r.cxs[r.cxs.length-1]].forEach(o=>{S.pin=o; runDrill(o); render(); hs.push(d());});
+  /* read before the next render: a render replaces #insrd, and a detached
+     node reports no overflow and no scroll height, which is how this check
+     first failed on a correct build */
+  S.pin=r.hys[0]; runDrill(S.pin); render();
+  const rdb=document.getElementById('insrd');
+  return {hs,ov:getComputedStyle(rdb).overflowY,inner:rdb.scrollHeight>rdb.clientHeight+1,pager:!!document.querySelector('#insight .ins-pager,#insight .ins-dots')};});
+ ok(disp.hs.every(h=>h===600)&&disp.ov==='hidden'&&!disp.inner&&!disp.pager,
+  'DISPLAY: a fixed 600 pixel screen at 1600 by 1000, the same height for four different readings, nothing to scroll inside it, with no pager in it, '+JSON.stringify(disp));
+
+ const nf=await nameFit(pg);
+ ok(nf.n>50&&!nf.small.length&&!nf.cut.length&&!nf.three.length,
+  'NAMEFIT: at 1600 every pattern name in every example profile fits the one line header, never under 14 pixels and never cut, '
+  +JSON.stringify({n:nf.n,small:nf.small.slice(0,2),cut:nf.cut.slice(0,2),three:nf.three.slice(0,2),shrunk:nf.shrunk,wrapped:nf.wrapped}));
+ await pg.evaluate(()=>{loadP(PERSON('Lance 15'));setTab(TAB.FIELD);const r=computeSeen();S.pin=r.hys[0];runDrill(S.pin);render();});
 
  /* THE SELECTION CARD HOLDS NONE OF WHAT IT BORROWED */
  const card=await pg.evaluate(()=>{
@@ -146,13 +282,15 @@ async function gate(browser,file,ok){
  ok(Object.keys(card).every(k=>/Addresses/.test(card[k])&&/\d+%|toward/.test(card[k])),
   'CARD: it keeps identity, the name, the kind, a figure and the addresses as rows, '+JSON.stringify(card.hy&&card.hy.slice(0,120)));
 
- /* A CHILD EMOTION: the line that used to sit in the card sits in the reading */
+ /* A CHILD EMOTION: the line that used to sit in the card sits in the reading.
+    Apathy's opposite is Joy since 21 November (engine/data/canon.js, the book's
+    own words, 74564639). This asserted Vitality and went red on that ruling. */
  const fe=await pg.evaluate(()=>{S.pin=null;runFetterDrill(CHILD.find(c=>c.nm==='Apathy'));
   const ins=document.getElementById('insight');
-  return {name:(ins.querySelector('.ins-nm')||{}).textContent||'',kind:(ins.querySelector('.ins-kd')||{}).textContent||'',
+  return {name:(ins.querySelector('.ins-nm')||{}).textContent||'',kind:(ins.querySelector('.ins-rk')||{getAttribute:()=>''}).getAttribute('aria-label')||'',
    text:ins.querySelector('.ins-pg[data-on]')?ins.querySelector('.ins-pg[data-on]').innerText.replace(/\s+/g,' '):'',
    card:(document.getElementById('rdrill').innerText||'').replace(/\s+/g,' ')};});
- ok(fe.name==='Apathy'&&fe.kind==='Child emotion'&&/Vitality/.test(fe.text)&&/Apathy is a child emotion/.test(fe.text)&&!/Where it sits|Both halves/.test(fe.card),
+ ok(fe.name==='Apathy'&&fe.kind==='Child emotion'&&/Joy is its opposite/.test(fe.text)&&/Apathy is a child emotion/.test(fe.text)&&!/Where it sits|Both halves/.test(fe.card),
   'BORROWED: "child emotion Apathy", its opposite and where it sits are in the reading and not in the card, '+JSON.stringify({n:fe.name,k:fe.kind}));
 
  /* EVERY DOOR FILLS INSIGHT, and Insight never says nothing while Selection shows a card */
@@ -178,203 +316,386 @@ async function gate(browser,file,ok){
    const card=document.getElementById('rdrill'), ins=document.getElementById('insight');
    const shown=card&&card.style.display!=='none'&&card.innerText.trim().length>0;
    out.push({nm,shown,nm2:(ins.querySelector('.ins-nm')||{}).textContent||'',
-    none:/Nothing selected/.test(ins.innerText),paras:ins.querySelectorAll('.ins-pg[data-on] .ins-p').length});});
+    none:!!ins.querySelector('.ins-none'),paras:ins.querySelectorAll('.ins-pg[data-on] .ins-p').length});});
   S.pin=null; rdClose();
   return out;});
- const bad=doors.filter(d=>d.err||!d.shown||d.none||!d.nm2||d.paras!==3);
- ok(doors.length===14&&bad.length===0,'DOORS: every kind of selection is read by Insight in three paragraphs while Selection shows its card, '
+ const bad=doors.filter(d=>d.err||!d.shown||d.none||!d.nm2||d.paras!==1);
+ ok(doors.length===14&&bad.length===0,'DOORS: every kind of selection is read by Insight, one register a page, while Selection shows its card, '
   +JSON.stringify(bad.slice(0,3)));
 
  /* THE DOTS */
  await pg.evaluate(()=>{const r=computeSeen();S.pin=r.sabs[0];runDrill(S.pin);render();});
  await pg.waitForTimeout(250);
  const dots=await pg.evaluate(()=>{
-  const ds=[...document.querySelectorAll('#insight .ins-dot')];
-  const h=()=>{const r=document.getElementById('insrd').getBoundingClientRect(); return Math.round(r.height);};
+  const ds=[...document.querySelectorAll('#inspath .ins-pager .ins-dot')];
+  const h=()=>{const r=document.getElementById('insdisp').getBoundingClientRect(); return Math.round(r.height);};
   const txt=()=>((document.querySelector('#insight .ins-pg[data-on]')||{}).innerText||'').replace(/\s+/g,' ').slice(0,60);
   const o={n:ds.length,sizes:ds.map(d=>{const r=d.getBoundingClientRect();return Math.round(r.width)+'x'+Math.round(r.height);}),
    labels:ds.map(d=>d.getAttribute('aria-label')),tips:ds.map(d=>d.getAttribute('data-tip')),
    current:ds.map(d=>d.getAttribute('aria-current')==='true'?1:0).join(''),first:txt(),h0:h(),hs:[]};
   for(let i=1;i<ds.length;i++){ds[i].click(); o.hs.push(h());}
   o.second=null;
-  if(ds[1]){ds[1].click(); o.second=txt(); o.cur2=[...document.querySelectorAll('#insight .ins-dot')].map(d=>d.getAttribute('aria-current')==='true'?1:0).join('');}
+  if(ds[1]){ds[1].click(); o.second=txt(); o.cur2=[...document.querySelectorAll('#inspath .ins-dot')].map(d=>d.getAttribute('aria-current')==='true'?1:0).join('');}
   return o;});
  ok(dots.n>=2&&dots.n<=5&&dots.sizes.every(s=>{const [w,h]=s.split('x').map(Number);return w>=44&&h>=44;}),
-  'DOTS: between two and five, each a 44 by 44 target, '+JSON.stringify({n:dots.n,s:dots.sizes}));
+  'PAGER: between two and five rings, each a 44 by 44 target, '+JSON.stringify({n:dots.n,s:dots.sizes}));
  ok(dots.labels.every((l,i)=>l===('Page '+(i+1)+' of '+dots.n+', '+l.replace(/^Page \d+ of \d+, /,'')))&&dots.labels.every(l=>/^Page \d+ of \d+, \S/.test(l||''))&&dots.tips.every(t=>/^Page \d+: .+\.$/.test(t||'')),
-  'DOTS: each has its name and its short sentence, '+JSON.stringify(dots.labels));
+  'PAGER: each ring has its name and its short sentence, '+JSON.stringify(dots.labels));
  ok(dots.current==='10000'.slice(0,dots.n)&&dots.second&&dots.second!==dots.first&&dots.cur2==='01'+'000'.slice(0,dots.n-2),
-  'DOTS: the first page is current, a tap on the second pages the reading to it, '+JSON.stringify({a:dots.first,b:dots.second,cur:dots.current,cur2:dots.cur2}));
- ok(dots.hs.every(h=>Math.abs(h-dots.h0)<=1),'DOTS: the reading never changes height as it pages, '+dots.h0+' then '+dots.hs.join(','));
+  'PAGER: the first page is current, a tap on the second lights the second register of the reading, '+JSON.stringify({a:dots.first,b:dots.second,cur:dots.current,cur2:dots.cur2}));
+ ok(dots.hs.every(h=>Math.abs(h-dots.h0)<=1),'PAGER: the display never changes height as it pages, '+dots.h0+' then '+dots.hs.join(','));
+ /* LEFT AND RIGHT, 30 November, his words: "instead of the arrows going up
+    and down, which is odd, have it go left and right, which is the way people
+    read." Back at the left, forward at the right, the rings between them on
+    one line, all on one row; back says there is nothing before the first
+    page, forward pages on and back pages back. Measured off the boxes, never
+    off a class name. */
+ const lr=await pg.evaluate(async()=>{
+  insPage(0); await new Promise(z=>setTimeout(z,50));
+  const pb=[...document.querySelectorAll('#inspath .ins-pager .ins-pb')], ds=[...document.querySelectorAll('#inspath .ins-pager .ins-dot')];
+  const box=e=>e.getBoundingClientRect(), mid=e=>Math.round(box(e).top+box(e).height/2);
+  const o={pb:pb.length,sizes:pb.map(b=>Math.round(box(b).width)+'x'+Math.round(box(b).height)),
+   /* 4 December: five 44 pixel rings and two arrows need 316 on one row and the
+      1600 rail is 268, so under 316 the arrows take a row of their own under
+      the rings, back at the left and forward at the right. Either shape keeps
+      back left of forward and the rings in one line, and no target under 44. */
+   backLeft:pb.length===2&&ds.length>1&&(box(pb[0]).right<=box(ds[0]).left+1&&box(ds[ds.length-1]).right<=box(pb[1]).left+1
+    ||(mid(pb[0])===mid(pb[1])&&mid(pb[0])>mid(ds[0])&&box(pb[0]).left<=box(ds[0]).left+1&&box(pb[1]).right>=box(ds[ds.length-1]).right-1)),
+   row:new Set([...pb,...ds].map(mid)).size===1||(new Set(ds.map(mid)).size===1&&mid(pb[0])===mid(pb[1])),
+   rightward:ds.every((d,i)=>i===0||box(d).left>box(ds[i-1]).left),
+   firstBack:pb[0]&&pb[0].getAttribute('aria-disabled')==='true',
+   fwdName:pb[1]&&pb[1].getAttribute('aria-label')};
+  const cur=()=>INS_PAGE;
+  pb[1].click(); o.a=cur(); pb[1].click(); o.b=cur(); document.querySelectorAll('#inspath .ins-pb')[0].click(); o.c=cur();
+  const p=document.querySelector('#inspath .ins-pager').getBoundingClientRect(), rel=document.getElementById('bRel');
+  o.under=!!rel&&rel.getBoundingClientRect().bottom<=p.top+1;
+  return o;});
+ ok(lr.pb===2&&lr.sizes.every(s=>s==='44x44')&&lr.backLeft&&lr.row&&lr.rightward,
+  'PAGER: left and right, back at the left, forward at the right, the rings between them in reading order, all on one row, '+JSON.stringify(lr));
+ ok(lr.firstBack&&/^Forward, How it works$/.test(lr.fwdName||'')&&lr.a===1&&lr.b===2&&lr.c===1&&lr.under,
+  'PAGER: on the first page back is off and forward names the next register, forward and back page it, and it sits under Release, '+JSON.stringify(lr));
  const keys=await pg.evaluate(()=>{
   const rdb=document.getElementById('insrd'); rdb.focus();
-  const cur=()=>[...document.querySelectorAll('#insight .ins-dot')].findIndex(d=>d.getAttribute('aria-current')==='true');
+  const cur=()=>[...document.querySelectorAll('#inspath .ins-dot')].findIndex(d=>d.getAttribute('aria-current')==='true');
   const k=(key)=>rdb.dispatchEvent(new KeyboardEvent('keydown',{key:key,bubbles:true}));
   insPage(0); const a=cur(); k('ArrowRight'); const b=cur(); k('ArrowRight'); const c=cur(); k('ArrowLeft'); const d=cur();
   return [a,b,c,d];});
- ok(keys.join()==='0,1,2,1','DOTS: the arrow keys page it, right and left, from the reading, '+keys.join());
+ ok(keys.join()==='0,1,2,1','PAGER: the arrow keys page it, right and left, from the reading, '+keys.join());
  const swipe=await pg.evaluate(()=>{
   const rdb=document.getElementById('insrd'); insPage(0);
-  const cur=()=>[...document.querySelectorAll('#insight .ins-dot')].findIndex(d=>d.getAttribute('aria-current')==='true');
+  const cur=()=>[...document.querySelectorAll('#inspath .ins-dot')].findIndex(d=>d.getAttribute('aria-current')==='true');
   const ev=(t,x,y)=>rdb.dispatchEvent(new PointerEvent(t,{clientX:x,clientY:y,bubbles:true,pointerId:1}));
   ev('pointerdown',300,200); ev('pointerup',200,205); const a=cur();
   ev('pointerdown',200,200); ev('pointerup',300,205); const b=cur();
   ev('pointerdown',200,200); ev('pointerup',205,380); const c=cur();
   return [a,b,c];});
- ok(swipe.join()==='1,0,0','DOTS: a swipe left pages forward, a swipe right pages back, a scroll does neither, '+swipe.join());
+ ok(swipe.join()==='1,0,0','PAGER: a swipe left pages forward, a swipe right pages back, a scroll does neither, '+swipe.join());
  const reset=await pg.evaluate(()=>{
   const r=computeSeen(); insPage(2);
   S.pin=r.sabs[1];runDrill(S.pin);render();
-  return [...document.querySelectorAll('#insight .ins-dot')].findIndex(d=>d.getAttribute('aria-current')==='true');});
- ok(reset===0,'DOTS: a new selection starts at the first page, '+reset);
+  return [...document.querySelectorAll('#inspath .ins-dot')].findIndex(d=>d.getAttribute('aria-current')==='true');});
+ ok(reset===0,'PAGER: a new selection starts at the first page, '+reset);
 
- /* THE STACK */
- const st=await pg.evaluate(()=>{
-  const lv=[...document.querySelectorAll('#stack .stk-lv')];
-  const rows=[...document.querySelectorAll('#stack .stk-row')];
-  const r=computeSeen();
-  return {order:lv.map(l=>l.getAttribute('data-lv')),
-   counts:lv.map(l=>({k:l.getAttribute('data-lv'),n:(l.querySelector('.stk-lc')||{}).textContent||'',rows:l.querySelectorAll('.stk-row').length,
-     more:(l.querySelector('.stk-more')||{}).textContent||''})),
-   want:{sup:r.sups.length,hy:r.hys.length,cx:r.cxs.length,sab:r.sabs.length},
-   tip:lv.every(l=>(l.querySelector('.stk-lh').getAttribute('data-tip')||'').length>20),
-   head:lv.map(l=>l.querySelector('.stk-lh svg')?1:0).join(''),
-   old:{tab:document.querySelectorAll('#stack .stk-t,#stack .stk-tabs,#stack .stk-ind').length,
-    chev:document.querySelectorAll('#stack .stk-x').length,all:document.querySelectorAll('#stack .stk-all,#stack .stk-tl').length,
-    well:document.querySelectorAll('#stack .stk-well,#stack .stk-sum,#stack .stk-sl,#stack .stk-tier,#stack .stk-none').length,
-    words:/Built from|Feeds|Reading|Open all|Close all/.test(document.getElementById('stack').innerText)},
-   paras:document.querySelectorAll('#stack p').length,
-   rowText:rows.map(e=>e.innerText.replace(/\s+/g,' ').trim()).filter(t=>/\.\s|[a-z]{4,}\s[a-z]{4,}\s[a-z]{4,}\s[a-z]{4,}/.test(t)).slice(0,3),
-   rowH:Math.min.apply(null,rows.map(e=>Math.round(e.getBoundingClientRect().height))),
-   rows:rows.length,bars:rows.filter(e=>e.querySelector('.rb-t,.rb2-t')).length,
-   figs:rows.filter(e=>/(\d+%|–)/.test(e.innerText)).length};});
- const want=['ego','sup','hy','cx','sab','fet'];
- ok(st.order.join()===want.filter(k=>st.order.indexOf(k)>=0).join()&&['sup','hy','cx','sab','fet'].every(k=>st.order.indexOf(k)>=0),
-  'STACK: six levels from Superego down, in that order, each one drawn, '+st.order.join());
- ok(st.old.tab===0&&st.old.chev===0&&st.old.all===0&&st.old.well===0&&!st.old.words&&st.paras===0,
-  'STACK: unnested: no tab, no indicator, no chevron, no Open all, no well, no Built from or Feeds or Reading, no paragraph, '+JSON.stringify(st.old));
- ok(st.rowText.length===0&&st.bars===st.rows&&st.figs===st.rows,
-  'STACK: every row is a bar with a figure and no sentence, '+JSON.stringify({rows:st.rows,bars:st.bars,figs:st.figs,text:st.rowText}));
- ok(st.rowH>=44,'STACK: every row is at least 44 pixels tall, '+st.rowH);
- ok(st.tip&&st.head==='1'.repeat(st.order.length),'STACK: every level header carries its symbol and its meaning on hover and tap, '+st.head);
- const cap=st.counts.filter(c=>['sup','hy','cx','sab'].indexOf(c.k)>=0);
- ok(cap.every(c=>+c.n===st.want[c.k]&&(c.rows<=6+0||/more/.test(c.more)||c.rows===st.want[c.k]))&&cap.some(c=>/\d+ more/.test(c.more)),
-  'STACK: a level counts what runs, shows its six heaviest, and ends in one More chip for the rest, '+JSON.stringify(cap));
- /* NERVE STATE, 20 November: "I want to see those tiny little icons on these
-    bars so people can see very clearly what the state of their nerve is."
-    Every row in every tier wears one mark, its state is the one its own value
-    reads through nerveStateOf, the four marks are four different drawings and
-    not one drawing in four colours, and each one unpacks on hover and tap to
-    its name and the range it covers. The value is read off the same field the
-    row's own figure is printed from, never off the mark. */
- const ns=await pg.evaluate(()=>{
-  const r=computeSeen(), rows=[...document.querySelectorAll('#stack .stk-row')];
-  const valOf=row=>{
-   const b=row.querySelector('.stk-r');
-   if(b.hasAttribute('data-fet'))return S.charge[CHILD[+b.getAttribute('data-fet')].nm]||0;
-   if(b.hasAttribute('data-amp'))return BY[+b.getAttribute('data-amp')].sq;
-   const o=(r[INS_LIST[b.getAttribute('data-sk')]]||[])[+b.getAttribute('data-si')]; return o?o.w:null;};
-  const per=rows.map(row=>{const m=row.querySelectorAll('.stk-ns'), v=valOf(row);
-   return {n:m.length,k:m[0]&&m[0].getAttribute('data-ns'),want:v==null?null:nerveStateOf(v).k,
-    tip:m[0]&&m[0].getAttribute('data-tip')||'',tk:m[0]&&m[0].getAttribute('data-tip-k')||'',
-    lv:row.closest('.stk-lv').getAttribute('data-lv'),d:m[0]&&(m[0].querySelector('path')||{}).getAttribute&&m[0].querySelector('path').getAttribute('d'),
-    w:m[0]?Math.round(m[0].getBoundingClientRect().width):0,first:row.firstElementChild&&row.firstElementChild.classList.contains('stk-ns')};});
-  const draw={}; per.forEach(p=>{if(p.k)draw[p.k]=p.d;});
-  const all=NERVESTATE.map(s=>s.k), glyph=all.map(k=>STK_NSGLYPH[k]);
-  return {rows:per.length,lv:[...new Set(per.map(p=>p.lv))].join(','),
-   one:per.every(p=>p.n===1&&p.first),wrong:per.filter(p=>p.k!==p.want).slice(0,3),
-   tips:per.every(p=>/^Nerve state: /.test(p.tk)&&p.tip.indexOf(NERVESTATE.filter(s=>s.k===p.k)[0].def)===0),
-   size:per.every(p=>p.w>=14&&p.w<=18),seen:Object.keys(draw).sort().join(','),
-   glyphs:new Set(glyph).size===all.length&&per.every(p=>p.d===STK_NSGLYPH[p.k])};});
- ok(ns.rows>0&&ns.one,'NERVE: every row in every tier carries one nerve state mark, first in the row, '+JSON.stringify({rows:ns.rows,lv:ns.lv}));
- ok(!ns.wrong.length,'NERVE: each mark is the state its own row reads through nerveStateOf, '+JSON.stringify(ns.wrong));
- ok(ns.glyphs,'NERVE: the four states are four different drawings, and every mark draws its own');
- ok(ns.tips,'NERVE: every mark unpacks on hover and tap to its state and the range it covers');
- ok(ns.size,'NERVE: the mark is small, the level header glyph\'s own size');
- ok(ns.seen.split(',').length>=3,'NERVE: the loaded record shows a real spread of states, '+ns.seen);
- const more=await pg.evaluate(()=>{
-  const lv=document.querySelector('#stack .stk-lv[data-lv="sab"]'); const before=lv.querySelectorAll('.stk-row').length;
-  lv.querySelector('.stk-more').click();
-  const lv2=document.querySelector('#stack .stk-lv[data-lv="sab"]');
-  const after=lv2.querySelectorAll('.stk-row').length, w=computeSeen().sabs.length;
-  const fewer=!!lv2.querySelector('.stk-more[data-less]');
-  lv2.querySelector('.stk-more').click();
-  return {before,after,w,fewer,back:document.querySelectorAll('#stack .stk-lv[data-lv="sab"] .stk-row').length,
-   tabs:document.querySelectorAll('#stack .stk-t').length};});
- ok(more.before<more.w&&more.after===more.w&&more.fewer&&more.back===more.before&&more.tabs===0,
-  'STACK: the More chip opens the rest of the level in place and Fewer shuts it, '+JSON.stringify(more));
+ /* SLICE A, 4 December, THE OWNER'S BRIEF (docs/briefs/insight-panel-v2-2026-12-04.md).
+    R07 and R08: five registers, paged laterally, no vertical scroll anywhere
+    in the reading, one register a screen, and a register that does not fit
+    continues on the next screen of the SAME register, reached by the same
+    control. R26: the fifth register, the inversion. R13 and R31: the wave.
+    The hook for the sound builder. */
+ const lat=await pg.evaluate(async()=>{
+  const r=computeSeen(); S.pin=r.hys[0]; runDrill(S.pin); render(); insPage(0); await new Promise(z=>setTimeout(z,300));
+  const rdb=document.getElementById('insrd'), b=e=>e.getBoundingClientRect(), rb=b(rdb);
+  const secs=[...rdb.querySelectorAll('.ins-pg')], on=secs.filter(x=>x.hasAttribute('data-on'));
+  const o={n:secs.length,on:on.length,onIn:on[0]&&Math.abs(b(on[0]).left-rb.left)<=14&&Math.abs(b(on[0]).width-rb.width)<=14,
+   rest:secs.filter(x=>!x.hasAttribute('data-on')).every(x=>b(x).left>=rb.right-1||b(x).right<=rb.left+1),
+   hidden:secs.filter(x=>!x.hasAttribute('data-on')).every(x=>getComputedStyle(x).visibility==='hidden'),
+   ov:getComputedStyle(rdb).overflowY, ovx:getComputedStyle(rdb).overflowX, scrollY:rdb.scrollHeight>rdb.clientHeight+1,
+   secOver:secs.filter(x=>x.scrollHeight>x.clientHeight+1).length, track:getComputedStyle(rdb.querySelector('.ins-pgs')).transitionDuration,
+   fs:Math.min.apply(null,[...rdb.querySelectorAll('.ins-p')].map(p=>parseFloat(getComputedStyle(p).fontSize)))};
+  /* every register in turn, each on its own screen, at its own place on the row */
+  o.walk=[]; for(let i=0;i<5;i++){insPage(i); await new Promise(z=>setTimeout(z,500));
+   const cur=[...rdb.querySelectorAll('.ins-pg[data-on]')]; o.walk.push([INS_PAGE,cur.length,cur[0]&&cur[0].dataset.reg,Math.round(Math.abs(b(cur[0]).left-rb.left))]);}
+  insPage(0); return o;});
+ ok(lat.n>=5&&lat.on===1&&lat.onIn&&lat.rest&&lat.hidden,'LATERAL: the registers lie on one row, one screen wide each, one on screen and the rest off to the side and hidden from the eye and the tab key, '+JSON.stringify(lat));
+ ok(lat.ov==='hidden'&&lat.ovx==='hidden'&&!lat.scrollY&&lat.secOver===0,'LATERAL: nothing in the reading can scroll, vertical or sideways, and no screen holds words past its own edge, '+JSON.stringify({ov:lat.ov,ovx:lat.ovx,scrollY:lat.scrollY,over:lat.secOver}));
+ ok(lat.fs>=14&&lat.walk.map(w=>w[2]).join()==='what,how,behaviour,mechanic,inversion'&&lat.walk.every(w=>w[0]===lat.walk.indexOf(w)&&w[1]===1&&w[3]<=14),
+  'LATERAL: the five in his order, each brought to the front in turn, none under the 14 pixel floor, '+JSON.stringify({walk:lat.walk,fs:lat.fs}));
 
- /* THE RUN GLYPH, the second target of a bar */
- const run=await pg.evaluate(async()=>{
-  S.pin=null; rdClose(); render();
-  const gl=[...document.querySelectorAll('#stack .stk-run:not(.off)')];
-  const sizes=gl.map(g=>{const r=g.getBoundingClientRect();return Math.round(r.width)+'x'+Math.round(r.height);});
-  const o={n:gl.length,small:sizes.filter(s=>{const [w,h]=s.split('x').map(Number);return w<44||h<44;}).length,names:gl.slice(0,3).map(g=>g.getAttribute('aria-label'))};
-  const hy=document.querySelector('#stack .stk-run[data-run="hy"]');
-  const was=RUN.open; o.was=was;
-  /* a worked example first: it can never run (showOnly), so the press stops
-     on the card, loaded, with the preview line in Begin's place */
-  if(hy){o.example=showOnly(); hy.click(); await new Promise(z=>setTimeout(z,80));
-   o.exOpen=RUN.open; o.exPhase=RUN.phase; o.exQueue=RUN.queue.length; relClose();}
-  /* then the same record as a person's own, which is the case he pressed:
-     the press goes past the card and the run has begun */
-  const at=SHOW_RECS.indexOf(CURP); if(at>=0)SHOW_RECS.splice(at,1);
-  render(); const hy2=document.querySelector('#stack .stk-run[data-run="hy"]');
-  if(hy2){hy2.click(); await new Promise(z=>setTimeout(z,80));
-   o.opened=RUN.open; o.queue=RUN.queue.length; o.phase=RUN.phase; o.started=RUN.t0>0&&RUN.phase!=='idle';
-   if(RUN.open){relHush();RUN.phase='run';RUN.idx=1e9;relCoolDown();relClose();}}
-  if(at>=0)SHOW_RECS.push(CURP);
-  return o;});
- ok(run.n>0&&run.small===0,'RUN: every bar that can run has a 44 by 44 run glyph, '+JSON.stringify({n:run.n,small:run.small}));
- ok(run.example&&run.exOpen&&run.exPhase==='idle'&&run.exQueue>0,
-  'RUN: on a worked example pressing it opens that item\'s release loaded and starts nothing, '+JSON.stringify(run));
- ok(run.opened&&run.queue>0&&run.started&&!run.was,
-  'RUN: on a person\'s own record pressing it goes straight into the release protocol, '+JSON.stringify(run));
+ /* NO SCROLL ANYWHERE: every pattern of every example profile, every screen */
+ const noscroll=await pg.evaluate(async()=>{
+  const out={n:0,bad:[],cont:0,max:0}; const cur=CURP;
+  for(let pi=0;pi<PEOPLE.length;pi++){
+   loadP(pi); setTab(TAB.FIELD); const r=computeSeen(); if(r.unread)continue;
+   for(const k of ['sups','hys','cxs','sabs'])for(const o of (r[k]||[])){
+    S.pin=o; railInsight(r); const rdb=document.getElementById('insrd'); if(!rdb)continue; out.n++;
+    const secs=[...rdb.querySelectorAll('.ins-pg')];
+    if(secs.some(x=>x.scrollHeight>x.clientHeight+1)||rdb.scrollHeight>rdb.clientHeight+1)out.bad.push(PEOPLE[pi].nm+' '+o.nm);
+    if(INS_FLAT.length>5)out.cont++; out.max=Math.max(out.max,INS_FLAT.length);
+    if(INS_FLAT.length!==INS_SUBS.reduce((a,b)=>a+b,0)||secs.length!==INS_FLAT.length)out.bad.push('flat '+o.nm);}}
+  loadP(PERSON('Lance 15')); setTab(TAB.FIELD); S.pin=null; render(); return out;});
+ ok(noscroll.n>50&&noscroll.bad.length===0,'NOSCROLL: at 1600 every pattern in every example profile, '+noscroll.n+' readings, fits its screens with nothing to scroll, '+JSON.stringify(noscroll.bad.slice(0,3))+', most screens '+noscroll.max+', continued '+noscroll.cont);
 
- /* BOTH POLES AND PICK SEVERAL, 20 November */
- const pk=await pg.evaluate(async()=>{
-  S.pin=null; rdClose(); render();
-  const r=computeSeen(), o={};
-  const pl=[...document.querySelectorAll('#stack .stk-pl')];
-  o.pl=pl.length; o.hy=r.hys.filter(x=>!x.over).length;
-  o.hyPl=document.querySelectorAll('#stack .stk-lv[data-lv="hy"] .stk-pl').length;
-  o.right=pl.map(e=>(e.querySelector('.rb2-p.r')||{}).textContent||'');
-  o.agree=r.hys.filter(x=>!x.over).every(x=>{const p=insPole(x);
-   const row=document.querySelector('#stack .stk-pl[data-sk="hy"][data-si="'+r.hys.indexOf(x)+'"] .rb2-p.r');
-   return !row||(p&&row.textContent===p.t);});
-  o.egoPl=document.querySelectorAll('#stack .stk-lv[data-lv="ego"] .stk-pl,#stack .stk-lv[data-lv="sup"] .stk-pl,#stack .stk-lv[data-lv="cx"] .stk-pl').length;
-  stkPickToggle(true);
-  o.rings=document.querySelectorAll('#stack .stk-pk').length; o.runs=document.querySelectorAll('#stack .stk-run[data-run]').length;
-  document.querySelector('#stack .stk-pk[data-pk="hy"]').click();
-  document.querySelector('#stack .stk-pk[data-pk="fet"]').click();
-  o.n=STK_PICK.length; o.checked=document.querySelectorAll('#stack .stk-pk[aria-checked=true]').length;
-  o.word=((document.getElementById('relq')||{}).innerText||'').indexOf('2 picked')>=0;
-  const want=stkPickIds().ids; o.want=want.length;
-  let got=null; const keep=window.relPick; window.relPick=function(ids){got=ids.slice(); return keep.apply(this,arguments);};
-  document.getElementById('stkgo').click(); await new Promise(z=>setTimeout(z,80));
-  window.relPick=keep;
-  o.calls=got?got.length:-1; o.same=!!got&&got.join()===want.join(); o.open=RUN.open; o.cleared=STK_PICK.length===0&&!STK_PICKING;
-  if(RUN.open)relClose();
-  return o;});
- ok(pk.hyPl===pk.hy&&pk.agree&&pk.egoPl===0&&pk.right.every(t=>t.length>0),
-  'POLES: every hyper complex and named saboteur draws its sourced opposite, and no level without one invents it, '+JSON.stringify(pk));
- ok(pk.rings>0&&pk.runs===0&&pk.n===2&&pk.checked===2&&pk.word&&pk.calls===pk.want&&pk.same&&pk.open&&pk.cleared,
-  'PICK: Pick several turns the rings to picks, counts them, and releases them together in one relPick, '+JSON.stringify(pk));
+ /* A REGISTER THAT DOES NOT FIT CONTINUES, same register, same control, nothing cut */
+ const cont=await pg.evaluate(async()=>{
+  const r=computeSeen(); S.pin=r.hys[0]; runDrill(S.pin); render(); await new Promise(z=>setTimeout(z,200));
+  const long=[]; for(let i=0;i<14;i++)long.push({t:'text',text:'Continuation clause number '+i+' keeps going with enough plain words to take a line or three of the screen at this width.',src:['model:test'],kind:'model',speak:true});
+  const before=INS_OUT.pages[4].paras[0].segs.length, want=INS_OUT.pages[4].paras[0].segs.concat(long).map(x=>x.text).join(' ').replace(/\s+/g,' ');
+  INS_OUT.pages[4].paras[0].segs=INS_OUT.pages[4].paras[0].segs.concat(long);
+  insRefit(); await new Promise(z=>setTimeout(z,300));
+  const rdb=document.getElementById('insrd'), secs=[...rdb.querySelectorAll('.ins-pg[data-reg="inversion"]')];
+  const got=secs.map(x=>x.querySelector('.ins-p').textContent.trim()).join(' ').replace(/\s+/g,' ');
+  const o={subs:INS_SUBS.slice(),flat:INS_FLAT.length,secs:secs.length,fits:secs.every(x=>x.scrollHeight<=x.clientHeight+1),
+   whole:got===want,heads:secs.map(x=>x.querySelector('.ins-rn').textContent).join('|'),
+   labels:secs.map(x=>x.getAttribute('aria-label')),fs:Math.min.apply(null,secs.map(x=>parseFloat(getComputedStyle(x.querySelector('.ins-p')).fontSize))),
+   scroll:rdb.scrollHeight>rdb.clientHeight+1};
+  const dots=[...document.querySelectorAll('#inspath .ins-dot')], pips=dots.map(d=>d.querySelectorAll('.ins-sp b').length);
+  insPage(4); o.pips=pips.join(); o.pipOn=dots[4]?dots[4].querySelectorAll('.ins-sp b.on').length:-1; o.tip=dots[4]?dots[4].getAttribute('data-tip'):'';
+  /* forward from the first register walks every screen, the continuation included, by the same control */
+  insPage(0); const seq=[]; const pb=()=>document.querySelectorAll('#inspath .ins-pb')[1];
+  for(let i=0;i<20&&!pb().hasAttribute('aria-disabled');i++){pb().click(); await new Promise(z=>setTimeout(z,40)); seq.push(INS_PAGE+'.'+INS_SUB);}
+  o.seq=seq.join(' '); o.fwdLabel=null;
+  const keys=[]; rdb.focus(); const k=key=>rdb.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true}));
+  insPage(4); k('ArrowRight'); keys.push(INS_PAGE+'.'+INS_SUB); k('ArrowLeft'); keys.push(INS_PAGE+'.'+INS_SUB);
+  o.keys=keys.join(' '); o.back=document.querySelectorAll('#inspath .ins-pb')[0].getAttribute('aria-label');
+  insPage(0); return o;});
+ ok(cont.secs>=2&&cont.subs[4]===cont.secs&&cont.fits&&cont.whole&&!cont.scroll&&cont.fs>=14,
+  'CONT: a register whose words run past the screen continues on the next screen of the SAME register, whole, nothing cut, nothing shrunk, nothing scrolling, '+JSON.stringify({subs:cont.subs,secs:cont.secs,fits:cont.fits,whole:cont.whole,fs:cont.fs}));
+ ok(new Set(cont.heads.split('|')).size===1&&cont.labels[0]&&/part 1 of \d/.test(cont.labels[0])&&/part \d of \d/.test(cont.labels[cont.labels.length-1]),'CONT: each continuation carries its own register\'s heading and says its part to a screen reader, '+JSON.stringify(cont.labels));
+ /* 6 December, R03: the mechanic lists every part and path and its figure
+    line, so on a hyper complex it can run to a second screen of its own at
+    1600 as well. The rule held is unchanged: a register that continues
+    carries a pip a screen and one that fits carries none, read off the
+    screens the rail measured (cont.subs) rather than assuming which one
+    continues. */
+ const pipWant=cont.subs.map((n,i)=>i===4?cont.secs:(n>1?n:0)).join();
+ ok(cont.pips===pipWant&&cont.pipOn===1&&/runs over \d+ screens/.test(cont.tip),
+  'CONT: the pager shows the position honestly, a pip a screen under the register\'s ring, one lit, the same said on hover, '+JSON.stringify({pips:cont.pips,on:cont.pipOn,tip:cont.tip}));
+ const seqWant=[].concat(...cont.subs.map((n,i)=>Array.from({length:n},(_,j)=>i+'.'+j))).slice(1).join(' ');
+ ok(cont.seq===seqWant,'CONT: forward walks every screen in order, each continuation after its own register, by the same control, '+cont.seq+' against '+seqWant);
+ ok(cont.keys==='4.1 4.0','CONT: the arrow keys step into a continuation and back out of it, '+cont.keys);
+ await pg.evaluate(()=>{const r=computeSeen();S.pin=r.hys[0];runDrill(S.pin);render();});
 
- /* THE RELEASE BUTTON, in the reading */
+ /* THE INVERSION on screen: the opposite named, as potential */
+ const invp=await pg.evaluate(async()=>{
+  const r=computeSeen(); S.pin=r.hys[0]; runDrill(S.pin); render(); insPage(4); await new Promise(z=>setTimeout(z,300));
+  const on=document.querySelector('#insight .ins-pg[data-on]'), dot=document.querySelectorAll('#inspath .ins-dot')[4];
+  return {reg:on&&on.dataset.reg,name:on&&on.querySelector('.ins-rn').textContent,text:on?on.querySelector('.ins-p').textContent:'',
+   dotLabel:dot&&dot.getAttribute('aria-label'),dotTip:dot&&dot.getAttribute('data-tip'),gloss:unpackOf('the inversion'),
+   ban:INS_INV_BAN.test(on?on.textContent:'')};});
+ ok(invp.reg==='inversion'&&invp.name==='The inversion'&&/opposite/i.test(invp.text)&&!invp.ban&&/^Page 5 of 5, The inversion, /.test(invp.dotLabel)&&invp.gloss&&invp.dotTip.indexOf(invp.gloss)>=0,
+  'INVERSION: the fifth ring names The inversion and carries the glossary\'s meaning on hover, and the screen names an opposite without a promise, '+JSON.stringify(invp).slice(0,300));
+ await pg.evaluate(()=>{const r=computeSeen();S.pin=r.hys[0];runDrill(S.pin);render();insPage(0);});
+
+ /* THE HOOK THE SOUND BUILDER READS, 4 December: told when the focus changes or
+    clears, and at no other time */
+ const hook=await pg.evaluate(async()=>{
+  const calls=[]; window.insHarmFollow=function(sel,r){calls.push(sel?(sel.kind+':'+(sel.nm||sel.i)):'idle'+(r?'':'!'));};
+  const r=computeSeen(), A=r.hys[0], B=r.sabs[0], w=ms=>new Promise(z=>setTimeout(z,ms));
+  S.pin=null; rdClose(); render(); await w(80); const idle=calls.length; calls.length=0;
+  S.pin=A; runDrill(A); render(); await w(80); const sel=calls.slice(); calls.length=0;
+  render(); render(); await w(60); const again=calls.length;
+  insPage(2); insPage(4); insLat(-1); document.querySelectorAll('#inspath .ins-dot')[1].click(); await w(80); const paged=calls.length;
+  const pb=document.querySelectorAll('#inspath .ins-pb')[1]; if(pb)pb.click(); await w(60); const fwd=calls.length;
+  S.pin=B; runDrill(B); render(); await w(80); const swap=calls.slice(); calls.length=0;
+  S.pin=null; rdClose(); render(); await w(80); const clear=calls.slice(); calls.length=0;
+  S.pin=null; render(); await w(60); const still=calls.length;
+  delete window.insHarmFollow; return {idle,sel,again,paged,fwd,swap,clear,still};});
+ ok(hook.sel.join()==='hy:'+hook.sel[0].split(':')[1]&&hook.sel.length===1&&hook.again===0&&hook.paged===0&&hook.fwd===0&&hook.swap.length===1&&/^sab:/.test(hook.swap[0])&&hook.clear.join()==='idle'&&hook.still===0,
+  'HOOK: insHarmFollow(sel,r) is told once when the focus changes and once, with null, when it clears, and never for a render that leaves it, a page, a screen or an arrow, '+JSON.stringify(hook));
+
+ /* SLICE B, 4 December, THE OWNER'S BRIEF (docs/briefs/insight-panel-v2-2026-12-04.md).
+    R17 and R18: explore a part by refocusing the reading on it, and a visible
+    way back that restores the subject and its screen. R19 and R20: mark any
+    row for release, independent of focus, without moving the reading, the
+    page, the voice or the sound, and Release hands Imprints ONLY the marked
+    set, each address once. */
+ const PARTS=await pg.evaluate(async()=>{
+  const w=ms=>new Promise(z=>setTimeout(z,ms));
+  loadP(PERSON('Lance 15')); setTab(TAB.FIELD); INS_MARK={}; INS_HIST=[];
+  const r=computeSeen(), o=r.hys[0]; S.pin=o; runDrill(o); render(); await w(150);
+  const kids=insKids({kind:o.kind,nm:o.nm},r);
+  const rows=[...document.querySelectorAll('#inspath .ich-parts .ich-r')];
+  const hd=document.querySelector('#inspath .ich-ph'), ch=document.querySelector('#inspath .ich-h:not(.ich-ph)');
+  const g=insGraph(), gk=traceNeighbors(g,traceKey('hyper_complex',o.nm),'supports').filter(e=>e.dir==='in').map(e=>traceSplit(e.key)).filter(s=>s.type==='complex').map(s=>'cx:'+s.id).sort();
+  return {n:kids.length,rows:rows.length,names:rows.map(x=>x.querySelector('.ich-nm').textContent),want:kids.slice(0,5).map(k=>k.label),
+   head:hd&&hd.textContent.trim(),tip:hd&&hd.getAttribute('data-tip'),gloss:unpackOf('parts'),
+   mk:rows.map(x=>{const b=x.querySelector('.ich-mk'); if(!b)return 'none'; const q=b.getBoundingClientRect(); return b.tagName+':'+Math.round(q.width)+'x'+Math.round(q.height);}),
+   graph:gk.join('|'), kids:kids.map(k=>k.key).sort().join('|'), above:!!hd&&!!ch&&hd.getBoundingClientRect().top<ch.getBoundingClientRect().top,
+   chainMk:[...document.querySelectorAll('#inspath .ich:not(.ich-parts) .ich-r:not(.ich-up)')].map(x=>!!x.querySelector('.ich-mk')).join()};});
+ ok(PARTS.n>=2&&PARTS.rows===Math.min(5,PARTS.n)&&PARTS.names.join('|')===PARTS.want.join('|')&&PARTS.head==='Parts'&&PARTS.tip===PARTS.gloss&&PARTS.above,
+  'PARTS: the registered parts of the selection stand above the Chain under their own heading, heaviest first, its meaning on hover, '+JSON.stringify({n:PARTS.n,rows:PARTS.rows,names:PARTS.names,head:PARTS.head,above:PARTS.above}));
+ ok(PARTS.graph===PARTS.kids&&PARTS.kids.length>0,'PARTS: they are the graph\'s own children of the selection, never inferred, '+JSON.stringify({graph:PARTS.graph,kids:PARTS.kids}));
+ ok(PARTS.mk.every(m=>/^(BUTTON|SPAN):44x44$/.test(m))&&!/false/.test(PARTS.chainMk),'MARK: every row, parts and Chain, carries a 44 pixel mark for release, '+JSON.stringify({mk:PARTS.mk,chain:PARTS.chainMk}));
+
+ /* the list pages when there are more than five, and paging it moves nothing else */
+ const PP=await pg.evaluate(async()=>{
+  const w=ms=>new Promise(z=>setTimeout(z,ms)), calls=[]; window.insHarmFollow=sel=>calls.push(sel?sel.kind:'idle');
+  let hit=null;
+  for(let pi=0;pi<PEOPLE.length&&!hit;pi++){loadP(pi);setTab(TAB.FIELD);const r=computeSeen();if(r.unread)continue;
+   for(const k of ['sabs','cxs','hys','sups'])for(const o of (r[k]||[])){if(insKids({kind:o.kind,nm:o.nm},r).length>5){hit={pi,o};break;}if(hit)break;}}
+  if(!hit){delete window.insHarmFollow; return null;}
+  loadP(hit.pi); setTab(TAB.FIELD); INS_MARK={}; const r=computeSeen(); S.pin=r.sabs.concat(r.cxs,r.hys,r.sups).find(o=>o.nm===hit.o.nm&&o.kind===hit.o.kind); runDrill(S.pin); render(); await w(150);
+  insPage(2); calls.length=0;
+  const kids=insKids({kind:S.pin.kind,nm:S.pin.nm},r), rdb=document.getElementById('insrd'), keyBefore=INS_KEY;
+  const names=()=>[...document.querySelectorAll('#inspath .ich-parts .ich-b')].map(x=>x.textContent.trim());
+  const ppn=()=>{const e=document.querySelector('#inspath .ich-ppn'); return e&&e.textContent.trim();};
+  const dis=()=>[...document.querySelectorAll('#inspath .ich-ppb')].map(b=>b.getAttribute('aria-disabled')==='true'?1:0).join('');
+  const o={total:kids.length,first:names(),ppn:ppn(),dis:dis(),tip:(document.querySelector('#inspath .ich-ppn')||{getAttribute:()=>''}).getAttribute('data-tip'),
+   sizes:[...document.querySelectorAll('#inspath .ich-ppb')].map(b=>Math.round(b.getBoundingClientRect().width)+'x'+Math.round(b.getBoundingClientRect().height))};
+  document.querySelectorAll('#inspath .ich-ppb')[1].click(); await w(80);
+  o.second=names(); o.ppn2=ppn(); o.dis2=dis();
+  o.moved={key:INS_KEY!==keyBefore,page:INS_PAGE!==2,reading:document.getElementById('insrd')!==rdb||!document.contains(rdb),calls:calls.length};
+  o.want2=kids.slice(5,10).map(k=>k.label);
+  delete window.insHarmFollow; return o;});
+ ok(PP&&PP.total>5&&PP.first.length===5&&/^1 of \d+$/.test(PP.ppn)&&PP.dis==='10'&&PP.sizes.every(z=>z==='44x44')&&/^Parts 1 to 5 of \d+\.$/.test(PP.tip),
+  'PARTS: more than five stand five a screen with their place and the total, back off on the first, 44 pixel arrows, '+JSON.stringify(PP));
+ ok(PP&&PP.second.join('|')===PP.want2.join('|')&&/^2 of \d+$/.test(PP.ppn2)&&PP.moved.key===false&&PP.moved.page===false&&PP.moved.reading===false&&PP.moved.calls===0,
+  'PARTS: the arrow steps the list and moves nothing else, not the focus, the page, the reading or the hook, '+JSON.stringify({s:PP&&PP.second,w:PP&&PP.want2,m:PP&&PP.moved}));
+
+ /* EXPLORE AND BACK */
+ const EXP=await pg.evaluate(async()=>{
+  const w=ms=>new Promise(z=>setTimeout(z,ms)), calls=[]; window.insHarmFollow=sel=>calls.push(sel?sel.kind+':'+(sel.nm||sel.i):'idle');
+  loadP(PERSON('Lance 15')); setTab(TAB.FIELD); INS_MARK={}; INS_HIST=[];
+  const r=computeSeen(), hy=r.hys[0]; S.pin=hy; runDrill(hy); render(); await w(150); calls.length=0;
+  const o={start:INS_KEY,startBack:!!document.querySelector('#insight .ins-bk')};
+  insPage(2);
+  const kid=document.querySelector('#inspath .ich-parts .ich-b'); const kidName=kid.textContent.trim(); kid.click(); await w(200);
+  o.kid=kidName; o.a={key:INS_KEY,name:(document.querySelector('#insight .ins-nm')||{}).textContent,pg:INS_PAGE,hist:INS_HIST.length,
+   back:!!document.querySelector('#insight .ins-bk'),backName:(document.querySelector('#insight .ins-bkn')||{}).textContent,calls:calls.slice(),
+   backH:Math.round((document.querySelector('#insight .ins-bk')||{getBoundingClientRect:()=>({height:0})}).getBoundingClientRect().height),
+   pin:S.pin&&S.pin.nm};
+  calls.length=0;
+  insPage(3); document.querySelectorAll('#inspath .ins-pb')[0].click(); await w(60);
+  o.pagerBack={hist:INS_HIST.length,key:INS_KEY,pg:INS_PAGE,calls:calls.length};
+  insPage(3);
+  const k2=document.querySelector('#inspath .ich-parts .ich-b'); o.kid2=k2.textContent.trim(); k2.click(); await w(200);
+  o.depth={hist:INS_HIST.length,key:INS_KEY}; calls.length=0;
+  {const bk=document.querySelector('#insight .ins-bk'); if(bk)bk.click();} await w(200);
+  o.b1={key:INS_KEY,pg:INS_PAGE,hist:INS_HIST.length,calls:calls.slice(),name:(document.querySelector('#insight .ins-bkn')||{}).textContent};
+  calls.length=0; {const bk=document.querySelector('#insight .ins-bk'); if(bk)bk.click();} await w(200);
+  o.b2={key:INS_KEY,pg:INS_PAGE,hist:INS_HIST.length,back:!!document.querySelector('#insight .ins-bk'),calls:calls.slice()};
+  /* a subject chosen any other way starts a new trail, and clearing ends it */
+  document.querySelector('#inspath .ich-parts .ich-b').click(); await w(150); o.pre=INS_HIST.length;
+  const r2=computeSeen(); S.pin=r2.sabs[0]; runDrill(S.pin); render(); await w(120); o.other={hist:INS_HIST.length,back:!!document.querySelector('#insight .ins-bk')};
+  document.querySelector('#inspath .ich-parts .ich-b'); const kk=document.querySelector('#inspath .ich-parts .ich-b'); if(kk){kk.click(); await w(150);} o.pre2=INS_HIST.length;
+  S.pin=null; rdClose(); render(); await w(120); o.cleared={hist:INS_HIST.length,back:!!document.querySelector('#insight .ins-bk')};
+  /* a rung of the Chain explores the same way, parent as well as child */
+  S.pin=hy; runDrill(hy); render(); await w(150); INS_HIST=[]; calls.length=0;
+  const up=[...document.querySelectorAll('#inspath .ich:not(.ich-parts) .ich-r:not(.sel) button.ich-b')][0];
+  o.rung={had:!!up}; if(up){up.click(); await w(200); o.rung.hist=INS_HIST.length; o.rung.calls=calls.length; o.rung.key=INS_KEY;}
+  delete window.insHarmFollow; return o;});
+ ok(EXP.start&&!EXP.startBack&&EXP.a.key!==EXP.start&&EXP.a.name===EXP.kid&&EXP.a.pg===0&&EXP.a.hist===1&&EXP.a.back&&EXP.a.calls.length===1&&EXP.a.backH>=44,
+  'EXPLORE: a press on a part refocuses the reading on it, on its first page, a visible Back appears, and the focus hook is told once, '+JSON.stringify(EXP.a));
+ ok(EXP.a.backName&&EXP.a.backName.length>2&&EXP.pagerBack.hist===1&&EXP.pagerBack.key===EXP.a.key&&EXP.pagerBack.pg===2&&EXP.pagerBack.calls===0,
+  'BACK: the pager\'s back steps a screen and Back steps a subject, two controls, and the first leaves the trail and the focus alone, '+JSON.stringify(EXP.pagerBack));
+ ok(EXP.depth.hist===2&&EXP.b1.hist===1&&EXP.b1.pg===3&&EXP.b1.key===EXP.a.key&&EXP.b1.calls.length===1&&EXP.b1.calls[0]===EXP.b1.key.replace(/^(\w+):/,'$1:')&&EXP.b2.hist===0&&!EXP.b2.back&&EXP.b2.key===EXP.start&&EXP.b2.pg===2&&EXP.b2.calls.length===1,
+  'BACK: back through two levels returns each subject on the screen it was left on, one hook call a step, and the control goes when the trail is empty, '+JSON.stringify({d:EXP.depth,b1:EXP.b1,b2:EXP.b2}));
+ ok(EXP.pre===1&&EXP.other.hist===0&&!EXP.other.back&&EXP.pre2===1&&EXP.cleared.hist===0&&!EXP.cleared.back,
+  'BACK: a subject chosen any other way starts a new trail and clearing the focus ends it, '+JSON.stringify({pre:EXP.pre,other:EXP.other,cleared:EXP.cleared}));
+ ok(EXP.rung.had&&EXP.rung.hist===1&&EXP.rung.calls===1,'EXPLORE: a rung of the Chain explores the same way, one step on the trail and one hook call, '+JSON.stringify(EXP.rung));
+
+ /* MARK FOR RELEASE */
+ const MK=await pg.evaluate(async()=>{
+  const w=ms=>new Promise(z=>setTimeout(z,ms)), calls=[]; window.insHarmFollow=sel=>calls.push(sel?sel.kind:'idle');
+  loadP(PERSON('Lance 15')); setTab(TAB.FIELD); INS_MARK={}; INS_HIST=[];
+  const r=computeSeen(), hy=r.hys[0]; S.pin=hy; runDrill(hy); render(); await w(150);
+  insPage(2); calls.length=0;
+  const rdb=document.getElementById('insrd'), pgEl=rdb.querySelector('.ins-pg[data-on]'), before={key:INS_KEY,pg:INS_PAGE,sub:INS_SUB,fk:INS_FKEY,text:document.getElementById('insight').innerHTML};
+  const kids=insKids({kind:hy.kind,nm:hy.nm},r), kid=kids.find(k=>insightRelease({kind:k.kind,nm:k.nm},r,insCtx()).ok);
+  const t1=document.querySelector('.ich-parts .ich-mk[data-mk="'+kid.key+'"]'); t1.click(); await w(80);
+  const t1b=document.querySelector('.ich-mk[data-mk="'+kid.key+'"]');
+  const o={key:kid.key,pressed:t1b.getAttribute('aria-pressed'),tick:t1b.querySelectorAll('path').length,label:t1b.getAttribute('aria-label'),focus:document.activeElement===t1b,
+   same:{key:INS_KEY===before.key,pg:INS_PAGE===before.pg&&INS_SUB===before.sub,fk:INS_FKEY===before.fk,reading:document.getElementById('insrd')===rdb&&pgEl.isConnected&&document.getElementById('insight').innerHTML===before.text,hist:INS_HIST.length===0},
+   calls:calls.length,marks:Object.keys(INS_MARK)};
+  /* one more, on the Chain's own rung for the selection: a parent and its part together */
+  const rung=document.querySelector('#inspath .ich:not(.ich-parts) .ich-r.sel .ich-mk'); o.rungMk=!!rung&&rung.tagName==='BUTTON';
+  if(rung){rung.click(); await w(80);}
+  const b=document.getElementById('bRel'); o.rel={drawn:!!b,label:b&&b.getAttribute('aria-label'),n:b&&(b.querySelector('.ir-n')||{}).textContent,clr:!!document.querySelector('.ir-clr')};
+  o.calls2=calls.length; o.marks2=Object.keys(INS_MARK).length;
+  /* Release hands over only the marked set, each address once */
+  const want=insightReleaseSet(insMarkedSels(computeSeen()),computeSeen(),insCtx()), whole=insightCanRelease({kind:hy.kind,nm:hy.nm},computeSeen()).ids;
+  IMP_PICK={}; const was=RUN.open; b.click(); await w(150);
+  const got=Object.keys(IMP_PICK).filter(k=>IMP_PICK[k]).map(Number);
+  o.sent={tab:S.tab===TAB.IMPRINTS,n:got.length,uniq:new Set(got).size===got.length,same:got.slice().sort((a,c)=>a-c).join()===want.ids.slice().sort((a,c)=>a-c).join(),
+   noRun:!(RUN.open&&!was),calls:calls.slice()};
+  /* a part alone, the parent unmarked: strictly the part's addresses */
+  setTab(TAB.FIELD); S.pin=hy; runDrill(hy); render(); await w(150);
+  const rung2=document.querySelector('#inspath .ich:not(.ich-parts) .ich-r.sel .ich-mk'); rung2.click(); await w(60);
+  const one=insightCanRelease({kind:kid.kind,nm:kid.nm},computeSeen()).ids;
+  IMP_PICK={}; document.getElementById('bRel').click(); await w(150);
+  const got2=Object.keys(IMP_PICK).filter(k=>IMP_PICK[k]).map(Number);
+  o.part={n:got2.length,wholeN:whole.length,same:got2.slice().sort((a,c)=>a-c).join()===one.slice().sort((a,c)=>a-c).join(),smaller:got2.length<whole.length};
+  setTab(TAB.FIELD); S.pin=hy; runDrill(hy); render(); await w(150);
+  /* clear marks */
+  const c=document.querySelector('.ir-clr'); o.clr=!!c; if(c){c.click(); await w(60);} o.cleared={marks:Object.keys(INS_MARK).length,n:!!document.querySelector('.ir-n'),key:INS_KEY===before.key};
+  /* no mark, the focused subject releases as it always did */
+  IMP_PICK={}; document.getElementById('bRel').click(); await w(150);
+  const got3=Object.keys(IMP_PICK).filter(k=>IMP_PICK[k]).map(Number); o.plain={same:got3.slice().sort((a,c)=>a-c).join()===whole.slice().sort((a,c)=>a-c).join()};
+  IMP_PICK={}; setTab(TAB.FIELD); INS_MARK={}; render();
+  delete window.insHarmFollow; return o;});
+ ok(MK.pressed==='true'&&MK.tick===2&&/^Marked for release, /.test(MK.label)&&MK.focus&&MK.marks.length===1,'MARK: a press sets the mark, the ring gains a tick and says so to a screen reader, and the focus stays on it, '+JSON.stringify({p:MK.pressed,t:MK.tick,l:MK.label,f:MK.focus}));
+ ok(MK.same.key&&MK.same.pg&&MK.same.fk&&MK.same.reading&&MK.same.hist&&MK.calls===0&&MK.calls2===0,'MARK: marking changes no focus, no page, no screen, not one character of the reading, and never calls the hook, '+JSON.stringify({s:MK.same,c:MK.calls,c2:MK.calls2}));
+ ok(MK.rungMk&&MK.rel.drawn&&/^Release, 2 marked$/.test(MK.rel.label||'')&&MK.rel.n==='2'&&MK.rel.clr&&MK.marks2===2,'MARK: a Chain rung marks the same way, and Release says how many are marked and offers to clear them, '+JSON.stringify(MK.rel));
+ ok(MK.sent.tab&&MK.sent.n>0&&MK.sent.uniq&&MK.sent.same&&MK.sent.noRun&&MK.sent.calls.every(c=>c==='idle'),'RELEASE: with a parent and its part both marked Imprints gets each address once, exactly the resolver\'s set, nothing started, and the only thing the hook hears is Imprints having no selection of its own, '+JSON.stringify(MK.sent));
+ ok(MK.part.same&&MK.part.smaller&&MK.part.n>0,'RELEASE: with only a part marked Imprints gets only that part\'s addresses, fewer than the whole selection\'s, '+JSON.stringify(MK.part));
+ ok(MK.clr&&MK.cleared.marks===0&&!MK.cleared.n&&MK.cleared.key&&MK.plain.same,'RELEASE: clearing the marks leaves the reading where it was, and with none marked the selection releases as it always did, '+JSON.stringify({c:MK.cleared,p:MK.plain}));
+
+ /* a row with nothing to release says so and cannot be marked */
+ const OFF=await pg.evaluate(()=>{
+  for(let pi=0;pi<PEOPLE.length;pi++){loadP(pi);setTab(TAB.FIELD);const r=computeSeen();if(r.unread)continue;
+   for(const k of ['sabs','cxs','hys','sups'])for(const o of (r[k]||[])){S.pin=o;runDrill(o);render();
+    const off=document.querySelector('#inspath .ich-mk.off'); if(off)return {tag:off.tagName,role:off.getAttribute('role'),label:off.getAttribute('aria-label'),tip:off.getAttribute('data-tip'),tab:off.tabIndex,
+     pressable:off.hasAttribute('data-mk'),p:PEOPLE[pi].nm+' '+o.nm};}}
+  return null;});
+ ok(OFF&&OFF.tag==='SPAN'&&OFF.role==='img'&&/^Nothing to release at /.test(OFF.label)&&OFF.tip.length>10&&OFF.tab===0&&!OFF.pressable,'MARK: a row that holds nothing to release draws a dashed ring that says why and takes no press, '+JSON.stringify(OFF));
+ await pg.evaluate(()=>{INS_MARK={}; INS_HIST=[]; loadP(PERSON('Lance 15'));setTab(TAB.FIELD);const r=computeSeen();S.pin=r.hys[0];runDrill(S.pin);render();});
+
+ /* NO STACK AND NO FOLD, 30 November. His words: "anything that is beneath a
+    summary panel, like where it says justification, entitlement, etc., we're
+    going to cut that out", and "Get rid of that right panel's ability to
+    close". Cut, not hidden: no host, no level, no bar anywhere in the rail.
+    The Insight head is a heading and pressing it closes nothing. */
+ const nos=await pg.evaluate(async()=>{
+  const you=document.querySelector('#rpanel .lsec[data-sec="you"]'), hd=you.querySelector('.lsec-hd');
+  hd.click(); await new Promise(z=>setTimeout(z,60)); render();
+  return {stack:!!document.getElementById('stack'),levels:document.querySelectorAll('#rpanel .stk-lv,#rpanel .stk-row,#rpanel .stk-run,#rpanel .stk-pk').length,
+   superego:/Justification|Perfectionism/.test(you.innerText),fold:!!document.getElementById('rfold'),
+   chev:!!hd.querySelector('i'),btn:hd.tagName==='BUTTON',open:you.classList.contains('open')&&getComputedStyle(you.querySelector('.lsec-bd')).display!=='none'};});
+ ok(!nos.stack&&nos.levels===0&&!nos.superego,'NOSTACK: the stack is cut from the rail, no host, no level, no bar, no Superego row, '+JSON.stringify(nos));
+ ok(!nos.fold&&!nos.chev&&!nos.btn&&nos.open,'NOFOLD: no fold control, the Insight head is a heading, and pressing it leaves the panel open, '+JSON.stringify(nos));
+
+ /* RELEASE AT THE FOOT OF THE CHAIN, AND IT OPENS THE PICKER, 30 November.
+    It used to run straight off the rail (insRunGo). Now it stands under the
+    Chain's last rung and opens Imprints with this selection's addresses
+    picked, so the release beside the bank runs exactly those, and starts
+    nothing on its own. A pick left from another pattern is cleared first.
+    What it should pick is worked out from insightCanRelease, the rail's own
+    answer, and the bank is read back off the page. */
  const rel=await pg.evaluate(async()=>{
-  const r=computeSeen(); S.pin=r.hys[0]; runDrill(S.pin); render();
-  const b=document.getElementById('bRel');
-  const o={drawn:!!b,inReading:!!(b&&b.closest('#insight')),word:b?b.textContent.trim():'',
-   h:b?Math.round(b.getBoundingClientRect().height):0,old:!!document.querySelector('#rpanel > div > #bRel,#rpanel > #bRel')};
-  if(b){b.click(); await new Promise(z=>setTimeout(z,80)); o.opened=RUN.open; o.phase=RUN.phase; o.queue=RUN.queue.length;
-   if(RUN.open){RUN.phase='run';RUN.idx=1e9;relCoolDown();relClose();}}
+  setTab(TAB.FIELD); const r=computeSeen(); S.pin=r.hys[0]; runDrill(S.pin); render();
+  const b=document.getElementById('bRel'), rungs=[...document.querySelectorAll('#inspath .ich-r')];
+  const o={drawn:!!b,inChain:!!(b&&b.closest('#inspath')),inDisplay:!!(b&&b.closest('#insdisp')),word:b?b.textContent.trim():'',
+   h:b?Math.round(b.getBoundingClientRect().height):0,
+   below:!!b&&rungs.length>0&&rungs.every(x=>x.getBoundingClientRect().bottom<=b.getBoundingClientRect().top+1)};
+  const want=insightCanRelease(insSelNow(),computeSeen()).ids.map(Number).sort((a,c)=>a-c);
+  const stray=W.find(n=>want.indexOf(n.i)<0&&n.sq>0); IMP_PICK={}; if(stray)IMP_PICK[stray.i]=1;
+  const was=RUN.open;
+  if(b){b.click(); await new Promise(z=>setTimeout(z,120));}
+  const got=Object.keys(IMP_PICK).filter(k=>IMP_PICK[k]).map(Number).sort((a,c)=>a-c);
+  const strel=document.getElementById('strel');
+  o.tab=S.tab===TAB.IMPRINTS; o.want=want.length; o.same=got.join()===want.join(); o.stray=!!stray&&!IMP_PICK[stray.i];
+  o.run=RUN.open&&!was; o.panel=!!strel&&strel.innerHTML.length>0&&strel.getBoundingClientRect().height>0;
+  o.bank=want.filter(i=>{const e=document.querySelector('#imps [data-imp="'+i+'"]'); return e&&/\bon\b/.test(e.className);}).length;
+  o.bankShown=want.filter(i=>document.querySelector('#imps [data-imp="'+i+'"]')).length;
+  IMP_PICK={}; setTab(TAB.FIELD); render();
   return o;});
- ok(rel.drawn&&rel.inReading&&rel.word==='Release'&&rel.h>=44&&!rel.old,'RELEASE: one Release under the reading, in the reading, 44 pixels tall, '+JSON.stringify(rel));
- ok(rel.opened&&rel.phase!=='run'&&rel.queue>0,'RELEASE: it opens the release for what is selected and starts nothing, '+JSON.stringify({o:rel.opened,p:rel.phase,q:rel.queue}));
+ ok(rel.drawn&&rel.inChain&&!rel.inDisplay&&rel.below&&rel.word==='Release'&&rel.h>=44,
+  'RELEASE: one Release, at the foot of the Chain under its last rung and outside the display, 44 pixels tall, '+JSON.stringify(rel));
+ ok(rel.tab&&rel.want>0&&rel.same&&rel.stray&&!rel.run&&rel.panel&&rel.bank===rel.bankShown,
+  'RELEASE: it opens Imprints with exactly this selection\'s addresses picked, an older pick cleared, the release panel drawn and no run started, '+JSON.stringify(rel));
 
  /* THE REPEAT BLOCKS ARE GONE FROM EVERY SURFACE, and nothing renders after Selection */
- const surf=await pg.evaluate(async()=>{
+ const surfR=await pg.evaluate(async()=>{
   const out=[]; const tabs=TABDEF.map(t=>t.k).concat(Object.keys(TABEXTRA||{}).map(k=>TABEXTRA[k].k));
   const dupe=(a)=>a.filter((x,i)=>a.indexOf(x)===i);
   for(const k of dupe(tabs)){
@@ -386,10 +707,102 @@ async function gate(browser,file,ok){
    const after=kids.slice(selI+1).filter(e=>e.getBoundingClientRect().height>0&&getComputedStyle(e).display!=='none'&&!e.classList.contains('rfold'));
    out.push({k,selI,after:after.map(e=>e.id||e.getAttribute('data-sec')||e.className),
     bad:!!rp.querySelector('#eshelf,#run,#fire,[data-sec="flow"],[data-sec="running"],[data-sec="laws"]')});}
+  return {rows:out, prac:TAB.PRACTITIONER};});
+ /* THE PRACTITIONER PAGE IS THE ONE NAMED EXCEPTION, round [Phase 1], his own
+    words quoted in CLAUDE.md: "the right rail is our system information
+    window," What is running in front of Selection and Notes behind it, in
+    that order, on that one tab. Everywhere else the 18 November rule still
+    holds exactly as before: nothing at all after Selection. TAB only exists
+    inside the page, so its own value for Practitioner rides out with the
+    rows rather than being read a second time out here, where it is not
+    defined at all. */
+ const surf=surfR.rows, afterOk=s=>s.k===surfR.prac?JSON.stringify(s.after)==='["prnotes"]':s.after.length===0;
+ ok(surf.length>=8&&surf.every(s=>s.selI>=0&&afterOk(s)&&!s.bad),
+  'AFTER: on every surface nothing renders after Selection, Practitioner excepted for Notes, and Flow, Seats, Running now and the Laws are not on the rail, '
+  +JSON.stringify(surf.filter(s=>s.selI<0||!afterOk(s)||s.bad).slice(0,3))+' of '+surf.length);
+ /* EVERYWHERE, 29 November, his words: the info rail is on the right "regardless
+    of the section of the app that they're in", Source AI at its very top, then
+    the patterns parent to child. Measured before it was built, the Insight
+    section was missing on the Journal, Imprints and Ritual. On every page on the
+    bar but two the column is drawn, the Insight section is its first visible
+    section, the Talk control stands first in it (stepped aside on the Journal,
+    which is the conversation, and on the Summary, where Source AI talks in
+    place since 30 November, ui/sumtalk.js), and the Chain is a line of real rungs, each a
+    tap tall, each kind word carrying its meaning. The Wisdom school keeps its
+    own rail (tests/kbtable.js) and Clients carries the client's
+    (tests/practitioner.js). */
+ const every=await pg.evaluate(async()=>{
+  const out=[]; const vis=e=>!!e&&e.getClientRects().length>0&&getComputedStyle(e).display!=='none';
+  for(const t of TABDEF){
+   if(t.k===TAB.KNOW||t.k===TAB.PRACTITIONER)continue;
+   /* Story is pressed the way the bar presses it, 4 December: Reflect, the
+      next door, leaves STV.dash on and only the Story door clears it */
+   if(t.k===TAB.STORY)STV.dash=false;
+   setTab(t.k); render(); await new Promise(z=>setTimeout(z,60));
+   const secs=[...document.querySelectorAll('#rpanel>.lsec')].filter(vis).sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top);
+   const you=document.querySelector('#rpanel .lsec[data-sec="you"]'), h=document.getElementById('sumhello');
+   const rungs=[...document.querySelectorAll('#inspath .ich-r')];
+   out.push({nm:t.nm, aside:t.k===TAB.STORY||t.k===TAB.REFLECT||t.k===TAB.SUMMARY, col:vis(document.getElementById('rcol')), first:secs.length?secs[0].getAttribute('data-sec'):'',
+    hello:vis(h), helloFirst:vis(h)?(function(){const k=[...you.querySelector('.lsec-bd').children].filter(vis); return !!k[0]&&k[0].id==='insharm'&&k[1]===h;})():null,
+    rungs:rungs.length, low:rungs.filter(r=>r.getBoundingClientRect().height<44).length,
+    bare:rungs.filter(r=>r.classList.contains('ich-up')?[...r.querySelectorAll('.ich-c')].some(c=>!c.getAttribute('data-tip')):!(r.querySelector('.ich-k')||{getAttribute:()=>''}).getAttribute('data-tip')).length,
+    head:!!document.querySelector('#inspath .ich-h[data-tip]'),
+    sum:!!document.querySelector('#insight .ins-conv,#insight .ins-none')});
+   /* OVERRIDDEN, 2 December: "remove the right rail from the mini
+      dashboard." The column is Full's only again, STV.full true below is
+      where it is checked; on Simple (the pass this loop is on right now
+      for the Journal) col is false, by name, and nothing else about the
+      rail is asked of a surface that no longer carries one.
+      OVERRIDDEN same day, 1 December: his words, "the mini dashboard not
+      having an insight panel on the right side... this is for the mini
+      dashboard, please fix this." The column went back on Simple too,
+      same shape as Full: Insight first, the conversation's summary alone,
+      no Chain under it (stConvSumHtml, ui/storyui.js) -- until the
+      override above took Simple's column away again. What follows is the
+      ruling that one replaced, kept for the record: "the mini dashboard
+      (Simple, where the app lands) carries no column at all, and on Full
+      the Insight panel is the conversation's summary alone, so no Chain
+      under it." */
+   if(t.k===TAB.STORY){const o=out[out.length-1], was=STV.dash;
+    /* re-entered, because st-full is written by stRender on the way in */
+    STV.dash=true; setTab(TAB.STORY); render(); await new Promise(z=>setTimeout(z,120));
+    const fs=[...document.querySelectorAll('#rpanel>.lsec')].filter(vis).sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top);
+    o.full={col:vis(document.getElementById('rcol')), first:fs.length?fs[0].getAttribute('data-sec'):'',
+     rungs:document.querySelectorAll('#inspath .ich-r').length, sum:!!document.querySelector('#insight .ins-conv,#insight .ins-none')};
+    STV.dash=was; setTab(TAB.STORY); render();}}
   return out;});
- ok(surf.length>=8&&surf.every(s=>s.selI>=0&&s.after.length===0&&!s.bad),
-  'AFTER: on every surface nothing renders after Selection and Flow, Seats, Running now and the Laws are not on the rail, '
-  +JSON.stringify(surf.filter(s=>s.selI<0||s.after.length||s.bad).slice(0,3))+' of '+surf.length);
+ /* the Journal's door reads Story since 4 December, and Journal itself,
+    its Full view on the bar, is held to what the Story pass holds of Full */
+ const wrong=every.filter(e=>e.nm==='Story'
+  ?(e.col||!e.full||!e.full.col||e.full.first!=='you'||e.full.rungs!==0||!e.full.sum)
+  :e.nm==='Journal'?(!e.col||e.first!=='you'||e.rungs!==0||!e.sum)
+  /* OVERRIDDEN 11 December: the right rail is Insight alone on the Avatar,
+     his words, so Insight is first there too. What follows is the 6
+     December ruling it replaced, kept for the record.
+     THE AVATAR OPENED ITS RAIL ON SUMMARY, 6 December, the one named
+     exception to "Insight first": his words that day, "Summary information
+     goes in the right", and the art and UX review that put Summary above
+     Insight's chain on that tab (head.html, body.tab-intake order). Every
+     other check on the rail still holds there: Insight is drawn, Talk
+     stands first inside it and the Chain is real rungs. This overrides the
+     29 November "Source AI at its very top" on that one tab and is flagged
+     to him as the team's pick. */
+  :e.nm==='Avatar'?(!e.col||e.first!=='you'||e.rungs<3||e.low||e.bare||!e.head||!(e.hello&&e.helloFirst))
+  :(!e.col||e.first!=='you'||e.rungs<3||e.low||e.bare||!e.head||(e.aside?e.hello:!(e.hello&&e.helloFirst))));
+ ok(every.length>=9&&wrong.length===0,
+  'EVERYWHERE: the rail, Insight first, Talk to Source AI at its top and the Chain under the reading, on every page on the bar, '
+  +JSON.stringify(wrong.slice(0,3))+' of '+every.length);
+ const follow=await pg.evaluate(async()=>{
+  setTab(TAB.FIELD); const r=computeSeen(); S.pin=r.cxs[2]; runDrill(S.pin); render(); await new Promise(z=>setTimeout(z,60));
+  const rows=[...document.querySelectorAll('#inspath .ich:not(.ich-parts) .ich-r')];
+  const sel=rows.filter(x=>x.classList.contains('sel')).map(x=>x.querySelector('.ich-nm').textContent);
+  const up=[...document.querySelectorAll('#inspath .ich-up .ich-c')].map(c=>c.getAttribute('aria-label'));
+  const kinds=rows.filter(x=>x.querySelector('.ich-k')).map(x=>x.querySelector('.ich-k').textContent);
+  const pin=S.pin.nm; S.pin=null; rdClose(); render();
+  return {pin,sel,kinds,up};});
+ ok(follow.sel.length===1&&follow.sel[0]===follow.pin&&follow.kinds[follow.kinds.length-1]==='address'
+  &&follow.kinds.indexOf('saboteur')>follow.kinds.indexOf('complex')&&follow.up.length===3,
+  'EVERYWHERE: the Chain follows the selection, parent above child, ending on its address, '+JSON.stringify(follow));
  const laws=await pg.evaluate(()=>({n:document.querySelectorAll('#laws .nf').length,all:!!document.getElementById('allLaw'),
   inRail:!!document.querySelector('#rpanel #laws,#rpanel #allLaw'),hand:!!document.querySelector('#iqhand')}));
  ok(laws.n===21&&laws.all&&!laws.inRail&&laws.hand,'LAWS: the 21 law boxes and the all slider moved to the Intake fold, not lost, '+JSON.stringify(laws));
@@ -421,12 +834,83 @@ async function gate(browser,file,ok){
   const o=[].concat(r.sups,r.hys,r.cxs,r.sabs).find(x=>x.over);
   if(!o)return {none:true};
   S.pin=o; runDrill(o); render(); await new Promise(z=>setTimeout(z,150));
-  const row=[...document.querySelectorAll('#stack .stk-r[data-sk]')].find(b=>{const rr=computeSeen()[({sab:'sabs',cx:'cxs',hy:'hys',sup:'sups'})[b.getAttribute('data-sk')]][+b.getAttribute('data-si')];return rr&&rr.nm===o.nm&&rr.kind===o.kind;});
-  const glyph=row&&row.parentNode.querySelector('.stk-run:not(.off)');
-  const p3=[...document.querySelectorAll('#insight .ins-pg[data-on] .ins-p')][2];
-  return {nm:o.nm,bRel:!!document.getElementById('bRel'),glyph:!!glyph,p3:p3?p3.innerText.replace(/\s+/g,' '):'',tip:row?(row.getAttribute('data-tip')||''):''};});
- ok(!ov.none&&!ov.bRel&&!ov.glyph&&/opposite pushed past where it helps/.test(ov.p3),
-  'OVERSHOT: no Release and no run glyph on an overshot pattern, and the reading says why, '+JSON.stringify(ov));
+  /* the behaviour register is the third page, by its key and not by where it sits */
+  const p3=document.querySelector('#insight .ins-pg[data-reg="behaviour"] .ins-p');
+  return {nm:o.nm,bRel:!!document.getElementById('bRel'),p3:p3?p3.textContent.replace(/\s+/g,' '):''};});
+ ok(!ov.none&&!ov.bRel&&/opposite pushed past where it helps/.test(ov.p3),
+  'OVERSHOT: no Release on an overshot pattern, and the reading says why, '+JSON.stringify(ov));
+
+ /* NO RED THAT NOTHING HOLDS, 27 November. His words on the live rail: "the
+    insight panel has red, but there's nothing in it that's red." A pattern's
+    bar and the Insight ring took the seat of the pattern's FIRST address, and
+    the first address is a Root one whenever the pattern touches Root, so a
+    pattern drew Root's red when Root held a sliver of it or nothing at all
+    (an overshot pattern). The expected seat is worked out HERE, from the
+    addresses' own charge summed by seat, and not by calling the helper the
+    fix added, so the check cannot agree with a wrong helper. A pattern whose
+    addresses carry no charge must paint no seat colour at all. Every record,
+    every row on the rail, and the Insight ring for each pattern whose first
+    address is not where its charge sits. */
+ const tint=await pg.evaluate(()=>{
+  const SEATS=BANDS.map(b=>String(seatCol(b)).toLowerCase());
+  const heavy=o=>{const by={}; leaves(o).forEach(n=>{const v=+n.sq||0; if(v>0)by[n.b]=(by[n.b]||0)+v;});
+   let best=null,bv=0; BANDS.forEach(b=>{if((by[b]||0)>bv){bv=by[b];best=b;}}); return best;};
+  const varOf=(st,v)=>{const m=new RegExp('(?:^|;)\\s*'+v+':\\s*([^;]+)').exec(st||''); return m?m[1].trim().toLowerCase():'';};
+  const want=o=>{const h=heavy(o); return h?String(seatCol(h)).toLowerCase():null;};
+  const fits=(got,o)=>{const w=want(o); return got!==''&&(w?got===w:SEATS.indexOf(got)<0);};
+  const bad=[]; let rows=0, rings=0, rootFirst=0;
+  const LIST={sab:'sabs',cx:'cxs',hy:'hys',sup:'sups'};
+  PEOPLE.forEach((p,pi)=>{
+   loadP(pi); setTab(TAB.FIELD); S.pin=null; rdClose(); render();
+   const r=computeSeen(); if(r.unread)return;
+   /* the rows this read were the stack's bars, cut 30 November; the Chain's
+      pattern rungs are painted by the same insColFor and are read instead */
+   document.querySelectorAll('#inspath .ich-r [data-irsk]').forEach(btn=>{
+    const o=(r[LIST[btn.getAttribute('data-irsk')]]||[])[+btn.getAttribute('data-irsi')]; if(!o)return;
+    const got=varOf(btn.closest('.ich-r').getAttribute('style'),'--c');
+    rows++; if(!fits(got,o))bad.push(p.nm+' rung '+o.nm+' painted '+got+' charge in '+heavy(o));});
+   [].concat(r.sabs||[],r.cxs||[],r.hys||[],r.sups||[]).forEach(o=>{
+    const lv=leaves(o); if(!lv.length||lv[0].b===heavy(o))return;
+    rootFirst+=lv[0].b==='Root'?1:0;
+    S.pin=o; runDrill(o); render();
+    const id=document.querySelector('#insight .ins-id');
+    const got=id?varOf(id.getAttribute('style'),'--c'):'';
+    rings++; if(!fits(got,o))bad.push(p.nm+' ring '+o.nm+' painted '+got+' charge in '+heavy(o));});});
+  S.pin=null; rdClose();
+  return {rows,rings,rootFirst,bad};});
+ ok(tint.rows>10&&tint.rings>10&&tint.rootFirst>10&&tint.bad.length===0,
+  'TINT: every Chain pattern rung and Insight ring takes the seat its charge sits in, never its first address, and a pattern with no charge paints no seat colour, '
+  +JSON.stringify({rows:tint.rows,rings:tint.rings,rootFirst:tint.rootFirst,n:tint.bad.length,bad:tint.bad.slice(0,4)}));
+ /* FIELD, 27 November, his words: "Colour Field saboteurs by charge, not
+    first address." TINT above holds the rail; this holds the wheel. Every
+    saboteur bead the Field draws is read back off HIT, which carries the
+    colour the bead was painted in, and the colour it should be is worked out
+    HERE, from its addresses' own charge summed by seat, never by calling
+    patSeat, so the check cannot agree with a wrong helper. A saboteur none
+    of whose addresses holds charge is painted the accent, never a seat. The
+    check must also find saboteurs whose first address is not where their
+    charge sits, or it proved nothing. */
+ const field=await pg.evaluate(async()=>{
+  const heavy=o=>{const by={}; leaves(o).forEach(n=>{const v=+n.sq||0; if(v>0)by[n.b]=(by[n.b]||0)+v;});
+   let best=null,bv=0; BANDS.forEach(b=>{if((by[b]||0)>bv){bv=by[b];best=b;}}); return best;};
+  const same=(a,b)=>a&&b&&a.length>=3&&a[0]===b[0]&&a[1]===b[1]&&a[2]===b[2];
+  const bad=[]; let beads=0, away=0;
+  for(let pi=0;pi<PEOPLE.length;pi++){
+   loadP(pi); S.view=1; LAYSET=null; setTab(TAB.FIELD); S.pin=null; rdClose(); render();
+   await new Promise(z=>setTimeout(z,450));
+   /* drawn and read in one tick off one reading: the address nodes are shared
+      and any later compute rewrites their charge, so a bead read back after a
+      frame the page drew on its own can be read against another moment's
+      charge. Measured under load, 27 November: 6 of 170 beads. */
+   draw(computeSeen());
+   HIT.filter(h=>h.k==='sab').forEach(h=>{const o=h.o, w=heavy(o), want=w?bc(w):hx(GOLD);
+    beads++; if(w&&o.parts[0].b!==w)away++;
+    if(!same(h.c,want))bad.push(PEOPLE[pi].nm+' '+o.nm+' painted '+JSON.stringify(h.c)+' charge in '+w+' first address '+o.parts[0].b);});}
+  return {beads,away,bad};});
+ ok(field.beads>50&&field.away>5&&field.bad.length===0,
+  'FIELD: every saboteur bead on the wheel takes the seat its charge sits in, never its first address, '
+  +JSON.stringify({beads:field.beads,away:field.away,n:field.bad.length,bad:field.bad.slice(0,4)}));
+ await pg.evaluate(()=>{loadP(PERSON('Lance 15'));setTab(TAB.FIELD);S.pin=null;rdClose();render();});
 
  /* THE SAFETY LINE is the whole third paragraph and no Release is drawn */
  await pg.evaluate(()=>{loadP(PERSON('Lance 15'));setTab(TAB.FIELD);const r=computeSeen();S.pin=r.hys[0];runDrill(S.pin);render();});
@@ -434,16 +918,17 @@ async function gate(browser,file,ok){
   const was=window.stSafe; window.stSafe=function(){return true;}; stSafe=window.stSafe;
   insRefresh(); await new Promise(z=>setTimeout(z,100));
   const ps=[...document.querySelectorAll('#insight .ins-pg[data-on] .ins-p')];
-  const o={bRel:!!document.getElementById('bRel'),glyphs:document.querySelectorAll('#stack .stk-run:not(.off)').length,
-   p3:ps[2]?ps[2].innerText.replace(/\s+/g,' ').trim():'',q:CRISIS_SAY.q};
+  const on=document.querySelector('#insight .ins-pg[data-on]');
+  const o={bRel:!!document.getElementById('bRel'),reg:on?on.getAttribute('data-reg'):'',
+   p3:ps[0]?ps[0].innerText.replace(/\s+/g,' ').trim():'',q:CRISIS_SAY.q};
   window.stSafe=was; stSafe=was; insRefresh();
   return o;});
- ok(!safe.bRel&&safe.glyphs===0&&safe.p3==='What to do. '+safe.q,
-  'SAFETY: with the check on, the third paragraph is the one safety line and no Release is drawn anywhere, '+JSON.stringify({b:safe.bRel,g:safe.glyphs,p3:safe.p3.slice(0,80)}));
+ ok(!safe.bRel&&safe.reg==='behaviour'&&safe.p3===safe.q,
+  'SAFETY: with the check on, the page in view is the behaviour register, the one safety line, and no Release is drawn anywhere, '+JSON.stringify({b:safe.bRel,reg:safe.reg,p3:safe.p3.slice(0,80)}));
 
  /* A STALE STORE LOADS CLEAN */
  const stale=await open(browser,file,1600,1000,`(function(){try{
-  localStorage.setItem('rcol','open'); localStorage.setItem('stacktab','sab'); localStorage.setItem('stkopen','{"/sup:Grandiosity":true}');
+  localStorage.setItem('rcol','shut'); localStorage.setItem('rcolk','shut'); localStorage.setItem('stacktab','sab'); localStorage.setItem('stkopen','{"/sup:Grandiosity":true}');
   localStorage.setItem('stk','{"tab":"hy","open":{"/hy:Collapse":1}}'); localStorage.setItem('opensec','{"right":{"flow":1,"running":1,"laws":1}}');
   localStorage.setItem('source.rail','{"tab":"fet","well":true}');}catch(e){}})();`);
  /* a throw in the render is a failed check with a name, not a dead gate */
@@ -451,23 +936,31 @@ async function gate(browser,file,ok){
  try{await stale.evaluate(()=>{loadP(PERSON('Gordon'));setTab(TAB.FIELD);const r=computeSeen();S.pin=r.sabs[0];runDrill(S.pin);render();});}
  catch(e){stThrew=String((e&&e.message)||e).split('\n')[0].slice(0,80);}
  await stale.waitForTimeout(300);
- const sv=await stale.evaluate(()=>({reads:document.querySelectorAll('#insight .ins-pg[data-on] .ins-p').length,levels:document.querySelectorAll('#stack .stk-lv').length}));
- ok(!stThrew&&stale.errs.length===0&&sv.reads===3&&sv.levels>=5,'STALE: a store that carries the old rail\'s keys loads clean and reads, '+JSON.stringify({threw:stThrew,errs:stale.errs.slice(0,2),sv}));
+ const sv=await stale.evaluate(()=>({reads:document.querySelectorAll('#insight .ins-pg[data-on] .ins-p').length,
+  shut:document.body.classList.contains('rshut'),col:getComputedStyle(document.getElementById('rpanel')).display!=='none'&&document.getElementById('insdisp').getBoundingClientRect().height>400}));
+ ok(!stThrew&&stale.errs.length===0&&sv.reads===1&&!sv.shut&&sv.col,'STALE: a store that carries the old rail\'s keys, a shut column among them, loads clean, open, and reads, '+JSON.stringify({threw:stThrew,errs:stale.errs.slice(0,2),sv}));
  await stale.context().close();
 
  ok(pg.errs.length===0,'ERRORS: no page error through the whole walk, '+JSON.stringify(pg.errs.slice(0,2)));
  await pg.context().close();
 
  /* ---------- an unread record: the doors and nothing else ---------- */
+ /* STILL SHOWS HERE, on the Field tab: the cut that removed this text was
+    scoped to the Journal's own rail alone (ui/ui.js, 3 December, his words
+    "that starting text in the Insight panel... get rid of all that
+    text"), because on the Field tab these doors are the only way in on an
+    unread screen and not a second, furniture copy of anything else there.
+    tests/functional.js, "an empty field is offered a way in rather than a
+    tooltip", is the gate that caught a first, too-broad cut of this. */
  const bl=await open(browser,file,1600,1000);
  await bl.evaluate(()=>{loadP(0);setTab(TAB.FIELD);S.pin=null;rdClose();render();});
  await bl.waitForTimeout(300);
  const b0=await bl.evaluate(()=>({start:(document.getElementById('start')||{}).innerText||'',startShown:!!document.getElementById('start')&&!document.getElementById('start').hidden,
-  ins:(document.getElementById('insight')||{}).innerHTML||'',stack:(document.getElementById('stack')||{}).innerHTML||'',
-  bars:document.querySelectorAll('#stack .stk-row,#stack .rb-f,#insight .ins-dot').length,bRel:!!document.getElementById('bRel'),
+  ins:(document.getElementById('insight')||{}).innerHTML||'',disp:document.getElementById('insdisp').getBoundingClientRect().height,
+  bars:document.querySelectorAll('#rpanel .stk-row,#rpanel .rb-f,.ins-dot,.ins-pager').length,bRel:!!document.getElementById('bRel'),
   head:((document.querySelector('#rpanel .lsec[data-sec="you"] .lsec-hd')||{}).textContent||'').trim()}));
- ok(b0.head==='Insight'&&b0.startShown&&b0.start.length>20&&b0.ins.trim()===''&&b0.stack.trim()===''&&b0.bars===0&&!b0.bRel,
-  'BLANK: an unread record shows Insight and the Where to start doors, no reading, no dots, no Release and no bar, '+JSON.stringify({s:b0.start.slice(0,40),bars:b0.bars,ins:b0.ins.length}));
+ ok(b0.head==='Insight'&&b0.startShown&&b0.start.length>20&&b0.ins.trim()===''&&b0.disp===0&&b0.bars===0&&!b0.bRel,
+  'BLANK: an unread record shows Insight and the Where to start doors, no display, no reading, no pager, no Release and no bar, '+JSON.stringify({s:b0.start.slice(0,40),bars:b0.bars,ins:b0.ins.length}));
  await bl.context().close();
 
  /* ---------- 390: it fits ---------- */
@@ -476,17 +969,25 @@ async function gate(browser,file,ok){
  await ph.waitForTimeout(400);
  const fit=await ph.evaluate(()=>{
   const de=document.documentElement, W=innerWidth;
-  const els=[...document.querySelectorAll('#insight .ins-id,#insight .ins-rd,#insight .ins-dots,#bRel,#stack .stk-lv,#stack .stk-row,#insight .ins-p')];
+  const els=[...document.querySelectorAll('#insdisp,#insight .ins-id,#insight .ins-rd,.ins-pager,#bRel,#inspath .ich-r,#insight .ins-pg[data-on] .ins-p')];
   const lo=Math.min.apply(null,els.map(e=>e.getBoundingClientRect().left)), hi=Math.max.apply(null,els.map(e=>e.getBoundingClientRect().right));
   const ins=document.getElementById('insight'); const f=document.querySelector('#rpanel .lsec[data-sec="you"]');
   const fr=f.getBoundingClientRect();
   return {over:de.scrollWidth>de.clientWidth+1,lo:Math.round(lo),hi:Math.round(hi),W,left:Math.round(fr.left),right:Math.round(W-fr.right),
-   first:!!ins&&ins.querySelectorAll('.ins-p').length>=3,small:[...document.querySelectorAll('#insight .ins-dot,#bRel,#stack .stk-run:not(.off),#stack .stk-r')].filter(e=>{const r=e.getBoundingClientRect();return r.height>0&&(r.width<44||r.height<44);}).length};});
- ok(!fit.over&&fit.lo>=0&&fit.hi<=fit.W&&fit.left>=12&&fit.right>=12&&fit.small===0,
-  '390: the rail fits, no sideways scroll, a gutter on both sides, every control 44 pixels, '+JSON.stringify(fit));
+   disp:Math.round(document.getElementById('insdisp').getBoundingClientRect().height),
+   first:!!ins&&ins.querySelectorAll('.ins-p').length>=3,small:[...document.querySelectorAll('.ins-dot,.ins-pb,#bRel,.ins-rk,#sumhello,.ich-mk,.ich-ppb,.ins-bk,.ir-clr')].filter(e=>{const r=e.getBoundingClientRect();return r.height>0&&(r.width<44||r.height<44);}).length};});
+ ok(!fit.over&&fit.lo>=0&&fit.hi<=fit.W&&fit.left>=12&&fit.right>=12&&fit.small===0&&fit.disp===506,
+  '390: the rail fits, no sideways scroll, a gutter on both sides, every control 44 pixels, the display 506 tall, '+JSON.stringify(fit));
+ const nf3=await nameFit(ph);
+ ok(nf3.n>50&&!nf3.small.length&&!nf3.cut.length&&!nf3.three.length,
+  'NAMEFIT: at 390 every pattern name in every example profile fits, never under 14 pixels and never cut, '
+  +JSON.stringify({n:nf3.n,small:nf3.small.slice(0,2),cut:nf3.cut.slice(0,2),three:nf3.three.slice(0,2),shrunk:nf3.shrunk,wrapped:nf3.wrapped}));
+ await ph.evaluate(()=>{loadP(PERSON('Lance 15'));setTab(TAB.FIELD);const r=computeSeen();S.pin=r.hys[0];runDrill(S.pin);render();});
  const order=await ph.evaluate(()=>{const g=id=>{const e=document.getElementById(id); return e?e.getBoundingClientRect().top:-1;};
-  return {stage:document.querySelector('.stage').getBoundingClientRect().top,insight:g('insight'),stack:g('stack'),sel:document.getElementById('rdrill').getBoundingClientRect().top};});
- ok(order.insight>order.stage&&order.stack>order.insight&&order.sel>order.stack,'390: stacked under the stage in the same order, the reading, the stack, then Selection, '+JSON.stringify(order));
+  return {stage:document.querySelector('.stage').getBoundingClientRect().top,insight:g('insight'),chain:g('inspath'),sel:document.getElementById('rdrill').getBoundingClientRect().top};});
+ ok(order.insight>order.stage&&order.chain>order.insight&&order.sel>order.chain,'390: stacked under the stage in the same order, the reading, the Chain, then Selection, '+JSON.stringify(order));
+ const ord3=await readOrder(ph);
+ ok(orderOk(ord3),'ORDER: at 390 the same, a Body region\'s card under the header and the Chain under the card, '+JSON.stringify(ord3));
  ok(ph.errs.length===0,'390: no page error, '+JSON.stringify(ph.errs.slice(0,2)));
  await ph.context().close();
 }
@@ -497,37 +998,56 @@ async function gate(browser,file,ok){
    decoration, which is the standing rule for every gate here.
    ============================================================ */
 const MUT=[
- ['person-card-back',"<div class=\"lsec open\" data-rail=\"right\" data-sec=\"you\">",'<div class="person" id="person">Blueprint Domain</div><div class="lsec open" data-rail="right" data-sec="you">','FIRST:'],
+ ['person-card-back',"<div class=\"lsec open\" data-rail=\"right\" data-sec=\"you\" data-fixed=\"1\">",'<div class="person" id="person">Blueprint Domain</div><div class="lsec open" data-rail="right" data-sec="you" data-fixed="1">','FIRST:'],
  ['flow-section-back','<!-- FLOW, SEATS, RUNNING NOW, THE LAWS AND THE OLD FOOT','<div class="lsec" data-rail="right" data-sec="flow"><button class="lsec-hd" type="button">Flow</button><div class="lsec-bd"><div id="eshelf">x</div></div></div><!-- FLOW, SEATS, RUNNING NOW, THE LAWS AND THE OLD FOOT','AFTER:'],
- ['two-paragraphs',"pg.paras.map(insParaHtml).join('')","pg.paras.slice(0,2).map(insParaHtml).join('')",'READING: three paragraphs'],
- ['no-source-mark',"'<div class=\"ins-mk\">'+srcMark()+","'<div class=\"ins-mk\">'+",'READING: one Source AI mark'],
- ['small-dots','.ins-dot{flex:0 0 var(--tap);width:var(--tap);height:var(--tap);','.ins-dot{flex:0 0 30px;width:30px;height:30px;','DOTS: between two and five'],
- ['dots-dead','function insPage(n){\n if(!INS_OUT)return;','function insPage(n){\n return;','DOTS: the first page is current'],
- ['no-arrow-keys',"if(e.key==='ArrowRight'){e.preventDefault(); insPage(INS_PAGE+1);}","",'DOTS: the arrow keys'],
- ['no-swipe','Math.abs(dx)>40&&','Math.abs(dx)>4000&&','DOTS: a swipe left'],
- ['page-kept-across-selections','if(out.id.key!==INS_KEY){INS_KEY=out.id.key; INS_PAGE=0;}','INS_KEY=out.id.key;','DOTS: a new selection starts'],
- ['height-jumps','.ins-pg[data-on]{opacity:1;visibility:visible;transition-delay:0s}','.ins-pg[data-on]{opacity:1;visibility:visible;transition-delay:0s}.ins-pg:not([data-on]){display:none}','DOTS: the reading never changes height'],
- ['levels-out-of-order',"[['sup','sups'],['hy','hys'],['cx','cxs'],['sab','sabs']].forEach(","[['hy','hys'],['sup','sups'],['cx','cxs'],['sab','sabs']].forEach(",'STACK: six levels'],
- ['sentence-in-a-row',"+stkAmount(o,nm,f)+'</button>'","+stkAmount(o,nm,f)+'</button><p class=\"stk-def\">Built from 5 held addresses. It runs on the charge at several places.</p>'",'STACK: unnested'],
- ['tab-row-back',"var sel=insSelNow(), L=stkLineage(sel,r), selKey=stkSelKey(sel), ctx=insCtx(), h='';","var sel=insSelNow(), L=stkLineage(sel,r), selKey=stkSelKey(sel), ctx=insCtx(), h='<div class=\"stk-tabs\"><button class=\"stk-t\" data-st=\"sab\">x</button></div>';",'STACK: unnested'],
- ['no-more-chip',"+(hidden>0?'<button type=\"button\" class=\"stk-more\"","+(false?'<button type=\"button\" class=\"stk-more\"",'STACK: a level counts what runs'],
- ['small-run-glyph','.stk-run{flex:0 0 var(--tap);width:var(--tap);min-height:var(--tap);','.stk-run{flex:0 0 30px;width:30px;min-height:30px;','RUN: every bar that can run'],
- ['run-glyph-stops-at-card',"if(RUN.open&&!RUN.mini&&!example&&(RUN.plan||[]).length&&typeof relBegin==='function')relBegin();","",'RUN: on a person'],
- ['pole-invented-for-superego',"var pole=o.over?null:stkPoleOf(o)","var pole=o.over?null:(stkPoleOf(o)||{nm:'Invented',def:''})",'POLES:'],
- ['picks-run-one-at-a-time',"var ok=insRunGo(got.ids);","var ok=insRunGo(got.ids.slice(0,1));",'PICK:'],
+ ['dots-dead','function insPage(n){\n if(!INS_OUT)return;','function insPage(n){\n return;','PAGER: the first page is current'],
+ ['no-arrow-keys',"if(e.key==='ArrowRight'){e.preventDefault(); insLat(1);}","",'PAGER: the arrow keys'],
+ ['no-swipe','Math.abs(dx)>40&&','Math.abs(dx)>4000&&','PAGER: a swipe left'],
+ ['page-kept-across-selections','if(out.id.key!==INS_KEY){INS_KEY=out.id.key; INS_PAGE=0; INS_SUB=0; if(!INS_GO)INS_HIST=[];}','INS_KEY=out.id.key;','PAGER: a new selection starts'],
  ['borrowed-text-in-card',"+'<div class=\"pm-eye\">Addresses</div><div class=\"ad-rows\">'\n  +lv.slice(0,8)","+'<div class=\"pm-eye\">Made of</div><div class=\"ad-rows\">'\n  +lv.slice(0,8)",'CARD: the Selection card holds none'],
  ['decimal-in-identity',"if(obj)fig=fmtPct('chain',obj.w);","if(obj)fig=obj.w.toFixed(1)+'%';",'PERCENT:'],
- ['stale-key-throws',"function railStack(r){\n var e=document.getElementById('stack'); if(!e)return;","function railStack(r){\n var e=document.getElementById('stack'); if(!e)return;\n try{if(localStorage.getItem('stkopen'))throw new Error('stale key');}catch(x){if(x.message==='stale key')throw x;}",'STALE:'],
- ['rail-overflows-390','.ins-rd{position:relative;outline:none;border-radius:var(--r-xs)}','.ins-rd{position:relative;outline:none;border-radius:var(--r-xs);min-width:900px}','390: the rail fits'],
- ['blank-draws-bars',"if(r.unread){e.innerHTML=''; return;}","",'BLANK:'],
+ ['rail-off-the-journal','body.tab-story .lsec[data-rail="right"]:not(.st-rail):not([data-sec="sel"]):not([data-sec="you"]){display:none}','body.tab-story .lsec[data-rail="right"]:not(.st-rail):not([data-sec="sel"]){display:none}','EVERYWHERE: the rail'],
+ ['chain-ignores-selection',"var pt=(pick&&pick(ps))||ps[0];","var pt=ps[ps.length-1];",'EVERYWHERE: the Chain follows'],
  ['safety-offer-kept',"if(x.ok&&ctx.safe)return {ok:false,ids:[],first:null,why:'safe'};","",'SAFETY:'],
  ['door-silent',"function runLawDrill(l){if(l){insDoor('law',l.nm);rdShell","function runLawDrill(l){if(l){rdShell",'DOORS:'],
  ['overshot-releases',"if(p.over){base.why='over';return base;}","",'OVERSHOT:'],
- ['nerve-mark-dropped-from-fet',"+stkNsHtml(cv,c.nm,fmtPct('charge',cv))+stkFetBar(ci,0)","+stkFetBar(ci,0)",'NERVE: every row'],
- ['nerve-state-read-off-wrong-value',"+stkNsHtml(o.w,o.nm,f)","+stkNsHtml(o.w/2,o.nm,f)",'NERVE: each mark is the state'],
- ['nerve-marks-one-drawing',"heavy:chainRing(12,12,STK_NSR)+'M4.8 12h14.4',","heavy:chainRing(12,12,STK_NSR)+'M4.8 12H12',",'NERVE: the four states'],
- ['nerve-mark-unexplained',"+' data-tip-k=\"'+esc('Nerve state: '+s.nm)+'\" data-tip=\"'+esc(s.def+' '+nm","+' data-tip-k=\"'+esc('Nerve state: '+s.nm)+'\" data-tip=\"'+esc(' '+nm",'NERVE: every mark unpacks'],
+ ['ring-tint-first-address',"ob=patSeat(o); return ob?seatCol(ob):'var(--accent)';","ob=(leaves(o)[0]||{}).b||'Heart'; return seatCol(ob);",'TINT:'],
+ ['field-bead-first-address',"r.sabs.forEach(s=>bead(s,R.sab,5.4,patBc(s)));","r.sabs.forEach(s=>bead(s,R.sab,5.4,bc(s.parts[0].b)));",'FIELD:'],
+ ['field-bead-root-when-empty',"function patBc(o){var b=patSeat(o); return b?bc(b):hx(GOLD);}","function patBc(o){var b=patSeat(o); return bc(b||'Root');}",'FIELD:'],
  ['laws-lost-from-intake',"if(f.parentNode!==host)host.appendChild(f);}","}",'LAWS: and the fold'],
+ ['register-dropped',"a.push({html:insSegHtml(sg),text:sg.text});});});","a.push({html:insSegHtml(sg).slice(0,0),text:sg.text});});});",'READING: longer than the old one line'],
+ ['no-source-mark',"'<div class=\"ins-rg\">'+srcMark()+","'<div class=\"ins-rg\">'+",'READING: every register headed'],
+ ['kind-printed-again',"<span class=\"ins-nm\">'+esc(out.id.title)+'</span></span>'","<span class=\"ins-nm\">'+esc(out.id.title)+'</span><span class=\"ins-kd\">'+esc(kw)+'</span></span>'",'HEADER: one line'],
+ ['kind-unexplained',"+(say?' data-tip-k=\"'+esc(kw)+'\" data-tip=\"'+esc(say)+'\"':'')+'>'","+'>'",'HEADER: the kind rides on the ring'],
+ ['display-grows','.ins-disp{height:var(--disp);','.ins-disp{height:auto;','DISPLAY:'],
+ ['name-cut','.ins-nm.ins-wrap{white-space:normal;text-wrap:balance}','.ins-nm{overflow:hidden;text-overflow:ellipsis}','NAMEFIT: at 390'],
+ ['name-under-floor','for(var z=16;z>=14;z-=0.5)','for(var z=16;z>=9;z-=0.5)','NAMEFIT: at 390'],
+ ['small-dots','.ins-dot{position:relative;flex:0 0 var(--tap);width:var(--tap);height:var(--tap);','.ins-dot{position:relative;flex:0 0 30px;width:30px;height:30px;','PAGER: between two and five'],
+ ['pager-up-and-down','.ins-pager{display:grid;grid-template-columns:var(--tap) minmax(0,1fr) var(--tap);','.ins-pager{display:grid;grid-template-columns:var(--tap);','PAGER: left and right'],
+ ['pager-back-wrong-way',"var d=+b.getAttribute('data-dir'), to=f+d,","var d=+b.getAttribute('data-dir'), to=f-d,",'PAGER: on the first page'],
+ ['pager-in-display',"host.innerHTML=ph+h+irFootHtml(r,!!h); insPagerPaint();}","host.innerHTML=ph+h+irFootHtml(r,!!h).replace(insPagerHtml(),''); var ih=document.getElementById('insight'); if(ih)ih.insertAdjacentHTML('beforeend',insPagerHtml()); insPagerPaint();}",'DISPLAY:'],
+ ['height-jumps','.ins-pg:last-child{margin-bottom:8px}','.ins-pg:last-child{margin-bottom:8px}.ins-pg:not([data-on]){display:none}.ins-disp{height:auto!important}','PAGER: the display never changes height'],
+ ['stack-back',"railInsight(r); railChain(r); renderBal(r);","railInsight(r); railChain(r); renderBal(r); (function(){var y=document.querySelector('[data-sec=you] .lsec-bd'); if(y&&!document.getElementById('stack'))y.insertAdjacentHTML('beforeend','<div class=\"stack\" id=\"stack\"><section class=\"stk-lv\" data-lv=\"ego\"><div class=\"stk-row\">Justification</div></section></div>');})();",'NOSTACK:'],
+ ['header-folds-again',"  if(sec.hasAttribute('data-fixed'))return;\n","",'NOFOLD:'],
+ ['column-stays-shut','function railShut(){ return false; }',"function railShut(){ try{return STORE.get('rcol')==='shut';}catch(e){return false;} }",'STALE:'],
+ ['release-runs-blind',"IMP_PICK={}; x.ids.forEach(function(i){IMP_PICK[i]=1;});\n setTab(TAB.IMPRINTS); render();","relPick(x.ids); if(RUN.open&&typeof relBegin==='function')relBegin();",'RELEASE: it opens Imprints'],
+ ['release-keeps-old-picks',"IMP_PICK={}; x.ids.forEach(","x.ids.forEach(",'RELEASE: it opens Imprints'],
+ ['release-mid-panel',"if(plan.ok)\n  btn='<div class=\"ins-rel ir-rel'","if(plan.ok&&false)\n  btn='<div class=\"ins-rel ir-rel'",'PAGER: on the first page back is off'],
+ ['blank-draws-reading',"if(r.unread){INS_KEY=''; INS_HIST=[]; insFollow(null,r); host.innerHTML=''; if(slot)slot.innerHTML=''; return;}","",'BLANK:'],
+ ['wave-back',"if(!sel){INS_KEY=''; INS_HIST=[]; insFollow(null,r); host.innerHTML='';","if(!sel){INS_KEY=''; INS_HIST=[]; insFollow(null,r); host.innerHTML='<div class=\"ins-wave\" role=\"img\" aria-label=\"x\"></div>';",'NONE: with nothing picked'],
+ ['chain-above-card','>.ins-chs{order:1}','>.ins-chs{order:0}','ORDER: at 1600'],
+ ['harm-isolates-nothing',"var st=insHarmIsolate(!INSH.iso), w=sfxWhy();","var st=insHarmState(), w=sfxWhy();",'HARMONIC: unpressed'],
+ ['harm-no-meaning',"if(say&&b.getAttribute('data-tip')!==say)b.setAttribute('data-tip',say);","",'HARMONIC: its own name'],
+ ['harm-not-beside-talk',' display:none;position:absolute;top:4px;right:54px;',' display:none;position:absolute;top:4px;right:154px;','HARMONIC: a 44 pixel button'],
+ ['reading-scrolls-again','#insight .ins-rd{display:flex;overflow:hidden;padding-right:0}','#insight .ins-rd{display:flex;overflow-y:auto;padding-right:0}','LATERAL: nothing in the reading can scroll'],
+ ['no-continuation',"if(fits(atoms.map(function(x){return x.html;}).join(' '))){subs[i]=1; return;}","subs[i]=1; return;",'CONT: a register whose words run past'],
+ ['hook-on-every-render',"var k=sel?insSelKey(sel):'';\n if(k===INS_FKEY)return;","var k=sel?insSelKey(sel):'';",'HOOK:'],
+ ['mark-refocuses',"if(typeof railChain==='function')railChain(computeSeen());\n var b=document.querySelector('[data-mk=","render();\n var b=document.querySelector('[data-mk=",'MARK: marking changes no focus'],
+ ['mark-tells-the-sound',"if(INS_MARK[key])delete INS_MARK[key]; else INS_MARK[key]=1;","if(INS_MARK[key])delete INS_MARK[key]; else INS_MARK[key]=1; if(typeof insHarmFollow==='function')insHarmFollow(insSelNow(),computeSeen());",'MARK: marking changes no focus'],
+ ['release-ignores-marks',"if(marks.length){\n  var x=insightReleaseSet(marks,r,ctx);","if(false){\n  var x=insightReleaseSet(marks,r,ctx);",'RELEASE: with only a part marked'],
+ ['back-forgets-the-screen',"if(INS_OUT&&e.page<INS_OUT.pages.length)insSync(e.page,e.sub<(INS_SUBS[e.page]||1)?e.sub:0);","",'BACK: back through two levels'],
+ ['explore-keeps-no-trail',"if(from&&!same)INS_HIST.push(from);","",'EXPLORE: a press on a part'],
+ ['rail-overflows-390','.ins-rd{position:relative;outline:none;border-radius:var(--r-xs);','.ins-rd{position:relative;outline:none;border-radius:var(--r-xs);min-width:900px;','390: the rail fits'],
 ];
 
 async function main(){

@@ -120,4 +120,9 @@ function profDelete(id){
   try{ loadProfile(CURP); }
   catch(e){ back(); PROF_ERR=['could not load: '+((e&&e.message)||'error')]; return null; }}
  if(!pPersist()){ back(); PROF_ERR=['could not save: '+(SAVE_ERR||'error')]; return null; }
- return {name:p.name, id:p.id, moved:cur};}
+ /* AND ITS RELEASE RECEIPTS GO WITH IT, 4 December (rcptForget, engine/
+    capture.js), after the profile's own removal has landed and never before
+    it, so a refused delete keeps both. kept is how many receipts the store
+    would not let go, 0 when they all went, so a host can say so. */
+ var rf=(typeof rcptForget==='function')?rcptForget(p.id):{ok:true,gone:0};
+ return {name:p.name, id:p.id, moved:cur, receiptsKept:rf.ok?0:rcptOf(p.id,true).length};}

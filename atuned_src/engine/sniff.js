@@ -774,12 +774,36 @@ function whoOf(t,ws,i){
    return {k:j,j:j};
   if(whoStartName(t,ws,j))return {k:j,j:j,unclear:true};}
  return null;}
+/* A reported yes/no question is a mention, not the writer's assertion.
+   Bound this to an explicit other speaker asking if/whether I/we felt or
+   was something, with only a small degree/negation modifier before the hit.
+   Do not carry the scope through a new predicate or comma group. */
+function whoQuestion(t,ws,i){
+ var g=ws[i].g, j=i-1;
+ function at(k){return k>=0&&ws[k].g===g?ws[k].w:'';}
+ if(/^(very|really|so|quite|still)$/.test(at(j)))j--;
+ if(at(j)==='not')j--;
+ if(!/^(felt|feel|was|am|were|are|wasnt|arent|werent)$/.test(at(j--)))return null;
+ if(!/^(i|we)$/.test(at(j--)))return null;
+ if(!/^(if|whether)$/.test(at(j--)))return null;
+ if(/^(me|us)$/.test(at(j)))j--;
+ if(!/^(asked|asks)$/.test(at(j)))return null;
+ return whoOf(t,ws,j);
+}
 function sniffWho(t,nm,hits){
  var ws=null, byAt=null;
  hits.forEach(function(h){
-  if(h.band==='coherent'||h.neg||whoLoss(h))return;
   if(!ws){ws=wordsOf(t,nm); byAt={}; ws.forEach(function(w,i){byAt[w.at]=i;});}
   var i=byAt[h.at]; if(i===undefined)return;
+  var q=whoQuestion(t,ws,i);
+  if(q){
+   h.question=true; h.other=true; h.whoAt=ws[q.k].at;
+   h.who=ws.slice(q.k,q.j+1).map(function(x){return x.w;}).join(' ');
+   // A negation inside the question is not the writer's denial either.
+   if(h.neg){delete h.neg;delete h.negw;delete h.negAt;}
+   return;
+  }
+  if(h.band==='coherent'||h.neg||whoLoss(h))return;
   var r=whoOf(t,ws,i); if(!r)return;
   h.other=true; h.whoAt=ws[r.k].at;
   h.who=ws.slice(r.k,r.j+1).map(function(x){return x.w;}).join(' ');
@@ -847,7 +871,7 @@ function originWhole(p){
  var count={parental:0,ancestral:0}, hits=[];
  ((p&&p.story&&p.story.entries)||[]).forEach(function(e){
   if(!e||typeof e.text!=='string'||!e.text.trim())return;
-  var parsed=parseStory(e.text);
+  var parsed=parseStoryEntry(e);
   (parsed.hits||[]).forEach(function(h){
    if(!h.originCat||count[h.originCat]===undefined)return;
    count[h.originCat]++;
@@ -1094,7 +1118,108 @@ function pathOf(hits){
   dwell:dwell, start:on.length?on[0].seat:null, end:on.length?on[on.length-1].seat:null,
   kink:end(kink), floor:end(floor)};}
 
-function parseStory(text){
+/* A verdict applies to this entry's reading. Keep the original text and
+   suppress the seat and its companion hits before assigning charge. */
+function storyDeclinedSeats(verdicts){
+ var declined=Object.create(null);
+ if(Array.isArray(verdicts))verdicts.forEach(function(v){
+  if(v&&K2BAND[v.seat]&&(v.v==='no'||v.v==='fix'))declined[v.seat]=true;
+ });
+ return declined;
+}
+function storyVerdictHits(all,verdicts){
+ var declined=storyDeclinedSeats(verdicts), offsets=Object.create(null);
+ all.forEach(function(h){
+  if(!h.band||h.band==='coherent'||h.neg||h.other)return;
+  if(!declined[h.band])offsets[h.at]=false;
+  else if(offsets[h.at]===undefined)offsets[h.at]=true;
+ });
+ return all.filter(function(h){return !declined[h.band]&&!offsets[h.at];});
+}
+/* Independent story counters read text. Mask only the spans removed by
+   the same verdict filter and preserve the boundaries of neighbouring words. */
+function storyTextForCounters(text,verdicts){
+ if(!Object.keys(storyDeclinedSeats(verdicts)).length)return text;
+ var all=scanStory(text), kept=new Set(storyVerdictHits(all,verdicts));
+ var nm=normMap(text), masked=text.split('');
+ all.forEach(function(h){
+  if(kept.has(h))return;
+  var a=nm.map[h.at+1], b=nm.map[h.at+String(h.t).length];
+  for(var i=a;i<=b;i++)masked[i]='.';
+ });
+ return masked.join('');
+}
+function parseStoryEntry(entry){
+ return storyPlace(parseStory(entry.text||'',entry.verdicts),entry.placed);
+}
+/* ============================================================
+   WHERE THE PERSON SAID IT SITS MOVES THE CHARGE THERE, 5 December.
+
+   Source AI stopped guessing the place that day and asks "Where do you feel
+   it right now?" (srcPlaceReady, engine/sourceai.js). The answer was heard
+   and said back in the person's words and moved nothing: "I am furious" and
+   then "in my chest" still wrote all of it onto the solar plexus, because
+   the lexicon seats furious there, and the release still offered Pride,
+   Arrogance and Competition at the solar. The person's answer was the one
+   place in the conversation that was theirs, and it was the one place the
+   field never read.
+
+   placed is the entry's own list of those answers, written at commit by
+   srcPlaceMoves and checked at the boundary by vEntryPlaced (engine/
+   schema.js): seat, the sniffer's seat the question was about; at, the seat
+   the person's place word sits at by the place table (SOMA_PLACE); w, the
+   word. A row moves every imprint parseStory filed at seat over to at, and
+   the seat's weight in bands with it, and nothing else:
+
+     a feeling the words named keeps its name and lands on that feeling's own
+       addresses at the new seat, heaviest first, four at most, the share
+       parseStory gives a seat. A seat that houses none of that feeling takes
+       it as one stated imprint, the way parseStory already keeps exhaustion
+       at a solar plexus that has no Apathy address;
+     a feeling parseStory filled in (inferred) is filled in again at the new
+       seat by the same modal rule, still inferred, because the person said
+       where and not what.
+
+   The amounts are the person's and are not touched: the sum per feeling
+   that left seat is the sum that lands at at. The words' own reading, hits,
+   path, marks, the ledger, stays what the words said, so a reader can still
+   say why furious was read and where the person put it (was, placed on each
+   moved imprint). parseStory itself is untouched, on the standing ruling;
+   this runs after it, on its result. A missing placed is an older entry, or
+   one nobody answered, and returns p exactly as it came. */
+function storyPlace(p,placed){
+ if(!p||!Array.isArray(placed)||!placed.length)return p;
+ var imprints=p.imprints.slice(), bands=Object.assign({},p.bands);
+ placed.forEach(function(r){
+  if(!r||!K2BAND[r.seat]||!K2BAND[r.at]||r.seat===r.at)return;
+  var bn=K2BAND[r.at], all=W.filter(function(n){return n.b===bn&&n.cf;});
+  if(!all.length)return;
+  var moving=imprints.filter(function(im){return im.from===r.seat;});
+  if(!moving.length)return;
+  imprints=imprints.filter(function(im){return im.from!==r.seat;});
+  if(bands[r.seat]!==undefined){bands[r.at]=(bands[r.at]||0)+bands[r.seat]; delete bands[r.seat];}
+  /* one group per feeling, named apart from filled in, in the order
+     parseStory wrote them, so the heaviest named feeling still leads */
+  var groups=[], by={};
+  moving.forEach(function(im){var g=(im.inferred?'i:':'n:')+im.fetter;
+   if(!by[g]){by[g]={f:im.fetter, inferred:!!im.inferred, amt:0}; groups.push(by[g]);}
+   by[g].amt+=im.amt||0;});
+  var bySusc=function(a,b){return (b.susc||1)-(a.susc||1);};
+  groups.forEach(function(g){
+   var mk=function(n,amt,o){var im={node:n.i, name:n.k, band:bn, fetter:o.f, inferred:o.inferred,
+     amt:Math.round(amt*10)/10, from:r.at, was:r.seat, placed:r.w};
+    if(o.stated)im.stated=true; return im;};
+   if(g.inferred){
+    var tally={}; all.forEach(function(n){tally[n.cf]=(tally[n.cf]||0)+1;});
+    var modal=Object.keys(tally).sort(function(a,b){return tally[b]-tally[a];})[0];
+    var mseg=all.filter(function(n){return n.cf===modal;}).sort(bySusc).slice(0,4);
+    mseg.forEach(function(n){imprints.push(mk(n,g.amt/mseg.length,{f:modal,inferred:true}));});
+    return;}
+   var seg=all.filter(function(n){return n.cf===g.f;}).sort(bySusc).slice(0,4);
+   if(!seg.length){imprints.push(mk(all[0],g.amt,{f:g.f,inferred:false,stated:true})); return;}
+   seg.forEach(function(n){imprints.push(mk(n,g.amt/seg.length,{f:g.f,inferred:false}));});});});
+ return Object.assign({},p,{imprints:imprints, bands:bands});}
+function parseStory(text,verdicts){
  /* WHAT COUNTS, AND WHAT IS KEPT BESIDE IT, S1. A hit said with a no goes to
     denied and nowhere else, so it reaches no band, charge, weight, named
     fetter, imprint or path, and every reader of hits below and of this
@@ -1107,6 +1232,7 @@ function parseStory(text){
  var all=srcSafe(text)?[]:scanStory(text), hits=[], denied=[], others=[], byBand={}, byChg={}, imprints=[];
  /* AND A HIT ABOUT SOMEONE ELSE GOES TO others, S2, by the same rule: kept,
     listed, and counted nowhere. A denied hit is never also in others. */
+ if(verdicts&&verdicts.length)all=storyVerdictHits(all,verdicts);
  all.forEach(function(h){(h.neg?denied:h.other?others:hits).push(h);});
  hits.forEach(function(h){
   if(h.band&&h.band!=='coherent'){ byBand[h.band]=(byBand[h.band]||0)+h.amt; }
@@ -1378,7 +1504,8 @@ function marksOf(t,p){
    whoFrom:(h.other&&h.whoAt!=null&&nm.map[h.whoAt+1]!=null)?nm.map[h.whoAt+1]:null,
    origin:h.origin||null, originWho:h.originWho||null,
    originFrom:(h.origin&&h.originAt!=null&&nm.map[h.originAt+1]!=null)?nm.map[h.originAt+1]:null,
-   originCat:h.originCat||null});});
+   originCat:h.originCat||null});
+  if(h.question)raw[raw.length-1].question=true;});
  raw.sort(function(a,b){return a.s-b.s||(b.e-b.s)-(a.e-a.s);});
  var keep=[], last=-1;
  raw.forEach(function(m){
@@ -1412,7 +1539,7 @@ function asideOf(t,p){
  t=String(t||'');
  var out={denied:[],others:[],unclear:[]};
  marksOf(t,p).forEach(function(m){
-  var l=m.neg?out.denied:m.other?(m.unclear?out.unclear:out.others):null; if(!l)return;
+  var l=m.question?(out.questions||(out.questions=[])):m.neg?out.denied:m.other?(m.unclear?out.unclear:out.others):null; if(!l)return;
   var from=m.neg?m.negFrom:m.whoFrom;
   var q=t.slice(from!=null?from:m.s,m.e);
   if(l.indexOf(q)<0)l.push(q);});
@@ -1426,7 +1553,8 @@ function asideList(q){
  q=q.map(function(x){return '“'+x+'”';});
  return q.length<3?q.join(' and '):q.slice(0,-1).join(', ')+' and '+q[q.length-1];}
 function asideSay(a){
- a=a||{}; var out=[], d=a.denied||[], o=a.others||[], u=a.unclear||[];
+ a=a||{}; var out=[], d=a.denied||[], o=a.others||[], u=a.unclear||[], q=a.questions||[];
+ if(q.length)out.push(asideList(q)+(q.length===1?' is not counted, because it is a reported question, not a feeling you said you had.':' are not counted, because they are reported questions, not feelings you said you had.'));
  if(d.length)out.push(asideList(d)+(d.length===1?' is not counted, because you said no to it.'
   :' are not counted, because you said no to them.'));
  if(o.length)out.push(asideList(o)+(o.length===1?' is not counted, because it is about someone else. '
@@ -1470,10 +1598,10 @@ function unmarkedOf(t,p){
   cur={s:w.s, e:w.e, c:w.c, words:1}; out.push(cur);});
  out.forEach(function(r){r.text=t.slice(r.s,r.e);});
  return {stretches:out, words:ws.length, read:read, unmarked:ws.length-read};}
-function applyStory(text){
+function applyStory(text,verdicts){
  /* show only on a worked example, engine/showonly.js */
  if(showRefuse('story'))return {parsed:parseStory(text), applied:{}, refused:'example'};
- var p=parseStory(text), touched={};
+ var p=parseStory(text,verdicts), touched={};
  p.imprints.forEach(function(im){ var f=im.fetter; if(!f) return;
   touched[f]=(touched[f]||0)+im.amt;});
  /* an adjective sharpens which fetter; repeated mentions weigh more */
@@ -1509,9 +1637,13 @@ function applyStory(text){
    This is additive on top of the spread, never in place of it: an
    address nobody named keeps reading exactly as it does today. Call
    this everywhere applyStory is called, never instead of it. */
-function applyStoryAddr(text){
+/* placed, the entry's own answers to "Where do you feel it?" (storyPlace,
+   above), so the per address layer lands where the person said and not where
+   the lexicon seats the word. applyStory needs no such argument: it writes
+   one total per feeling, and a feeling does not change by where it is felt. */
+function applyStoryAddr(text,verdicts,placed){
  if(showRefuse('story'))return {applied:{}, refused:'example'};
- var p=parseStory(text), touched={};
+ var p=storyPlace(parseStory(text,verdicts),placed), touched={};
  p.imprints.forEach(function(im){
   if(im.inferred||im.node==null)return;
   touched[im.node]=(touched[im.node]||0)+im.amt;});
@@ -2129,7 +2261,7 @@ function bindAxes(entries){
  entries.forEach(function(e,ei){
   if(!e||typeof e.text!=='string'||!e.text)return;
   var p,axes;
-  try{p=parseStory(e.text); axes=sniffAxes(p);}catch(err){return;}
+  try{p=parseStoryEntry(e); axes=sniffAxes(p);}catch(err){return;}
   rows.push({ei:ei,t:e.t,axes:axes});});
  var out=[];
  CHARGES.forEach(function(f){
@@ -2556,6 +2688,11 @@ function sniffStory(text){
   /* the working, kept, because a contract that discards its own evidence cannot
      be audited and re-parsing is what makes the atom layer possible. */
   parsed:    p,
+  /* WHICH LINES OF THE LET GO LIST THE TEXT CARRIES, 21 November, beside
+     the evidence and never in it: engine/letgo.js says why a phrase match
+     adds no charge. Guarded like gaps below, so this contract still answers
+     in a build cut without the list. */
+  letgo:     (typeof letgoCues==='function')?letgoCues(text):null,
   /* WHAT THIS READING DOES NOT KNOW. Carried in the output rather than left to
      a reviewer to remember, because every one of these is a place a renderer
      could otherwise print a clean reading over a hole. */

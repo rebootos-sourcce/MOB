@@ -52,7 +52,8 @@ async function addrLayerGate(browser,FILE,ok,booted){
  const p=await open(browser,FILE,booted);
  const errs=[]; p.on('pageerror',e=>errs.push(e.message.slice(0,160)));
  /* 2 */
- await p.evaluate(()=>{loadP(0);setTab(TAB.STORY);stRender();});
+ /* Reflect, 4 December: Commit left the Story tab's conversation */
+ await p.evaluate(()=>{loadP(0);setTab(TAB.REFLECT);stRender();});
  const f0=await field(p);
  await p.evaluate(t=>srcTurnCommit(t),SAID); await p.waitForTimeout(80);
  await p.evaluate(()=>{const b=document.getElementById('stapply');if(b&&!b.disabled)b.click();});
@@ -98,7 +99,7 @@ if(require.main===module){
    await p.evaluate(()=>{ if(typeof OB!=='undefined'&&OB.open&&typeof obClose==='function')obClose(); });
    await p.waitForTimeout(120); }catch(e){}};
  (async()=>{
-  const browser=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+  const browser=await chromium.launch({executablePath:process.env.CHROME||require('playwright').chromium.executablePath()});
   require('./net.js').guardBrowser(browser);
   console.log('\n=== the named address layer follows the record it belongs to ===');
   try{ await addrLayerGate(browser,FILE,ok,booted); }

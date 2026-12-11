@@ -45,7 +45,7 @@ const path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '..');
 const E = require(path.resolve(process.env.ENGINE || path.join(ROOT, 'engine.js')));
 const SRC = path.resolve(process.env.RELCHAIN_HTML || path.join(ROOT, 'source.html'));
-const CHROME = process.env.CHROME || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
+const CHROME = process.env.CHROME || require('playwright').chromium.executablePath();
 
 let PASS = 0, FAIL = 0;
 const ok = (c, m) => { if (c) { PASS++; console.log('  ok    ' + m); } else { FAIL++; console.log('  FAIL  ' + m); } };
@@ -78,16 +78,37 @@ console.log('\n=== 1. no line reads an address name after "that I am" ===');
   ok(lines > 0, 'every key at every address with a feeling was built, ' + lines + ' lines over ' + ADDR.length + ' addresses');
   ok(junk.length === 0, 'none is empty or carries a template word: ' + J(junk.slice(0, 3)));
   ok(bare.length === 0, 'and none says "I am" straight onto an address name: ' + J(bare.filter((x, i, a) => a.indexOf(x) === i).slice(0, 4)));
+  /* the three Surprise addresses ran the strict syntax until 29 November;
+     they run the Surprise card now, the tenth axes card */
   const sur = ADDR.find(n => n.cf === 'Surprise');
   if (sur) {
     const t = relLine(sur, 'Llimit', 0).text;
-    ok(t === C3_STEM + 'in ' + String(sur.k).toLowerCase() + '.', 'an address no card covers takes his "in", as the axes cards put a noun after the stem: ' + t.slice(C3_STEM.length - 10));
+    ok(t === C3_STEM + E.AXC_BY.Surprise.rel, 'a Surprise address runs the Surprise card: ' + t.slice(C3_STEM.length - 10));
   }
 }
 
 const booted = async p => {
   try { await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 20000 }); } catch (e) { }
   try { await p.waitForTimeout(500); await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open && typeof obClose === 'function') obClose(); }); } catch (e) { }
+};
+// The persisted-record assertions need the new app to finish booting.
+const reloadBooted = async page => {
+  const events=[];
+  const req=r=>{if(r.isNavigationRequest())events.push(['request',r.method()]);};
+  const fail=r=>{if(r.isNavigationRequest())events.push(['failed',r.failure()?.errorText]);};
+  const frame=f=>{if(f===page.mainFrame())events.push(['committed']);};
+  const crash=()=>events.push(['crash']),close=()=>events.push(['close']);
+  const listeners=[['request',req],['requestfailed',fail],['framenavigated',frame],['crash',crash],['close',close]];
+  listeners.forEach(([name,fn])=>page.on(name,fn));
+  const start=Date.now();
+  try {
+    await page.reload({ waitUntil: 'commit' });
+    await page.waitForFunction(() => document.documentElement.getAttribute('data-boot') === 'ok', null, { timeout: 30000 });
+    await booted(page);
+  } catch(e) {
+    console.log('RELOAD_DIAGNOSTIC '+J({elapsedMs:Date.now()-start,closed:page.isClosed(),events}));
+    throw e;
+  } finally {listeners.forEach(([name,fn])=>page.off(name,fn));}
 };
 /* a read that throws on a build missing what it reads reports as a failed
    check rather than ending the run, so a known bad build names every miss */
@@ -112,7 +133,8 @@ const ev = async (page, fn, arg) => { try { return await page.evaluate(fn, arg);
        29 October, so the words reach ST_TEXT through srcTurnCommit, the
        one door a turn lands through whether it is typed or spoken. */
     const commit = async (page, text) => {
-      await ev(page, () => { setTab(TAB.STORY); });
+      /* Reflect, 4 December: Commit left the Story tab's conversation */
+      await ev(page, () => { setTab(TAB.REFLECT); });
       await page.waitForTimeout(200);
       await ev(page, t => { srcTurnCommit(t); }, text);
       await page.waitForTimeout(200);
@@ -126,11 +148,23 @@ const ev = async (page, fn, arg) => { try { return await page.evaluate(fn, arg);
         p.imprints.forEach(function (im) { var n = BY[im.node]; if (!im.inferred && n && n.cf && out.indexOf(n.i) < 0) out.push(n.i); });
         return out; }, text);
       await commit(page, text);
-      const r = await ev(page, () => { var M = stRelModel(); return M.sel.map(function (n) { return n.i + ' ' + n.k + ' (' + n.cf + ')'; }); });
+      /* ASKED, NOT PICKED, 5 December (stRelModel, ui/storyui.js): what the
+         words reached is offered as a question with nothing ticked, and
+         Release stays off until the person ticks. So the offer is read
+         first, then every row is pressed the way a person presses it, and
+         only then is what runs read. On the build before that change the
+         first check here was red: three rows came up ticked and Release live. */
+      const asked = await ev(page, () => { setTab(TAB.IMPRINTS); render(); var M = stRelModel(), g = document.getElementById('strun');
+        return { ask: M.ask, take: M.take.map(function (n) { return n.i; }), sel: M.sel.length,
+          q: (document.getElementById('strlask') || {}).textContent || null, off: !!(g && g.disabled) }; });
+      ok(asked && asked.ask === true && asked.take.length > 0 && asked.sel === 0 && asked.off === true && !!asked.q,
+        k + ': the release asks which of what the words reached, with nothing ticked and Release off: ' + J(asked));
+      const r = await ev(page, () => { [].slice.call(document.querySelectorAll('#strel [data-rq]')).forEach(function (b) { b.click(); });
+        var M = stRelModel(); return M.sel.map(function (n) { return n.i + ' ' + n.k + ' (' + n.cf + ')'; }); });
       const ids = Array.isArray(r) ? r.map(s => +s.split(' ')[0]) : [];
       /* only what the words named runs, when they named anything at all */
       const want = named.length ? ids.every(i => named.indexOf(i) >= 0) : true;
-      ok(ids.length > 0 && want, k + ': runs ' + J(r) + ', and the words named ' + J(named));
+      ok(ids.length > 0 && want && asked && ids.length === asked.take.length, k + ': once ticked, runs exactly the ticked ' + J(r) + ', and the words named ' + J(named));
       ok(errs.length === 0, k + ': no page error' + (errs.length ? ': ' + errs[0] : ''));
       await ctx.close();
     }
@@ -148,7 +182,8 @@ const ev = async (page, fn, arg) => { try { return await page.evaluate(fn, arg);
         return route.fulfill({ status: 200, headers: { 'content-type': 'audio/wav', 'access-control-allow-origin': '*' }, body: WAV });
       });
       await commit(page, STORIES.grief);
-      const f5 = await ev(page, () => { var f = document.getElementById('strdose'), l = f && f.closest('label');
+      /* the Release panel is the Imprints page's since 27 November */
+      const f5 = await ev(page, () => { setTab(TAB.IMPRINTS); var f = document.getElementById('strdose'), l = f && f.closest('label');
         return { label: l ? (l.querySelector('span') || {}).textContent : null, max: f ? +f.max : null, value: f ? +f.value : null, dose: RUN.dose,
           card: typeof REL_DOSES !== 'undefined' ? REL_DOSES[REL_DOSES.length - 1] : null }; });
       /* PATTERNS, not Times said, round of 29 October, overriding 17
@@ -161,6 +196,8 @@ const ev = async (page, fn, arg) => { try { return await page.evaluate(fn, arg);
       const s6 = await ev(page, () => {
         REL_WORD_S = 0.0004; REL_GAP_S = 0.001; REL_HEAD_S = 0; REL_FRAME_S = 0;
         CURP.ui.voice = true; CURP.ui.tone = false;
+        /* the person ticks what the release asked about (ASKED, NOT PICKED) */
+        [].slice.call(document.querySelectorAll('#strel [data-rq]')).forEach(function (b) { b.click(); });
         var M = stRelModel(); relPick(M.sel.map(function (n) { return n.i; }), M.fromLast && STV.lastT ? { story_t: STV.lastT } : null);
         var d = document.getElementById('reldose'); d.value = '3'; d.dispatchEvent(new Event('change'));
         var g = document.querySelector('#rel .rel-gsum'), b = g ? g.querySelectorAll('b') : [];
@@ -172,8 +209,11 @@ const ev = async (page, fn, arg) => { try { return await page.evaluate(fn, arg);
       await page.click('#relgo');
       await page.waitForFunction(() => RUN.phase === 'run', null, { timeout: 20000 }).catch(() => { });
       await page.waitForTimeout(100);
-      const plate = await ev(page, () => { var t = (document.querySelector('#relhd .rel-ct') || {}).textContent || ''; var m = t.match(/(\d+) (release )?lines? this session/); return { t: t, n: m ? +m[1] : null }; });
-      ok(s6.setup != null && plate.n === s6.setup, '6. the run states the session in the setup\'s count: setup ' + s6.setup + ', run ' + J(plate.t));
+      /* 1 December: the plate's "N release lines this session" was struck on
+         his screenshot, so the run carries no second count of the session to
+         disagree with the setup's; the setup still states it */
+      const plate = await ev(page, () => { var t = (document.querySelector('#relhd') || {}).textContent || ''; return { t: t, n: /this session|Pass \d/.test(t) }; });
+      ok(s6.setup != null && s6.setup > 0 && plate.n === false, '6. the setup states the session\'s count and the run screen does not repeat it: setup ' + s6.setup + ', plate ' + J(plate.t));
       await page.waitForFunction(() => RUN.phase === 'done' && RUN.cool >= COOLING.length, null, { timeout: 180000 }).catch(() => { });
       const r = await ev(page, () => ({ done: RUN.phase === 'done' && RUN.cool >= COOLING.length, lost: RUN.studioLost, shown: window.__shown,
         unique: CURP.meter.unique.slice(), vault: relVaultN(), fresh: (RUN.meter && RUN.meter.added) || 0 }));
@@ -190,7 +230,7 @@ const ev = async (page, fn, arg) => { try { return await page.evaluate(fn, arg);
       ok(listAsked.length > 0 && listAsked.every(b => onScreen.has(b.text)), '4. and every list line the voice was handed was one of them, ' + listAsked.length + ' handed');
       ok(r.fresh === s6.plan && r.unique.length - s6.u0 === s6.plan, '7. the run opened its whole plan on the record: ' + J({ plan: s6.plan, added: r.fresh }));
       await ev(page, () => { var b = document.getElementById('relrest'); if (b) b.click(); var c = document.getElementById('relclose'); if (c) c.click(); });
-      await page.reload({ waitUntil: 'load' }); await booted(page);
+      await reloadBooted(page);
       const back = await ev(page, () => ({ unique: CURP.meter.unique.slice(), vault: relVaultN() }));
       ok(J(back.unique) === J(r.unique) && back.vault === r.vault, '7. and it is still there after a reload: ' + J({ before: [r.unique.length, r.vault], after: [back.unique.length, back.vault] }));
       ok(errs.length === 0, 'no page error' + (errs.length ? ': ' + errs.slice(0, 2).join(' | ') : ''));
@@ -233,10 +273,15 @@ const ev = async (page, fn, arg) => { try { return await page.evaluate(fn, arg);
         return { saved: RUN.saved, items: s ? s.items.length : -1, states: s ? s.items.map(function (x) { return x.state; }) : [],
           hits: relHitCount(CURP).hits, btn: document.querySelectorAll('#rel [data-relhit]').length,
           pressed: document.querySelectorAll('#rel [data-relhit][aria-pressed="true"]').length,
-          n: (document.getElementById('relhitn') || {}).textContent || null, cq: r.CQ, dq: r.DQ, log: CURP.relhit ? CURP.relhit.log.length : 0 };
+          n: (document.getElementById('relhitn') || {}).textContent || null, cq: r.CQ, dq: r.DQ, log: CURP.relhit ? CURP.relhit.log.length : 0,
+          kinds: CURP.relhit ? CURP.relhit.log.map(function (x) { return x.kind + (x.cooldown ? ':' + x.cooldown : ''); }) : [] };
       });
       ok(s0.saved && s0.items > 0 && s0.states.every(x => x === 'shown'), '8. a release that ran presents its patterns as shown, none as a hit: ' + J({ items: s0.items, states: s0.states.slice(0, 4) }));
-      ok(s0.hits === 0 && s0.log === 1, '8. and the record counts no hit for the run itself, one execute line: ' + J({ hits: s0.hits, log: s0.log }));
+      /* the rest's own outcome line (relOutcome, ui/release.js) is written
+         when the rest ends, here skipped by #relrest; it is not a decision
+         and counts nothing. So: one execute line, no decide line, no hit. */
+      ok(s0.hits === 0 && s0.kinds.filter(k => k === 'execute').length === 1 && s0.kinds.every(k => k === 'execute' || /^outcome/.test(k)),
+        '8. and the record counts no hit for the run itself, one execute line and no decision: ' + J({ hits: s0.hits, log: s0.log, kinds: s0.kinds }));
       ok(s0.btn === s0.items * 3 && s0.pressed === 0, '8. each presented pattern has Hit, Hold and Not a hit, none pressed: ' + J({ btn: s0.btn, items: s0.items }));
       ok(/^No hits marked/.test(s0.n || ''), '8. the card says no hits are marked: ' + J(s0.n));
       /* the first pattern's Hit, through the real control, twice */
@@ -270,7 +315,7 @@ const ev = async (page, fn, arg) => { try { return await page.evaluate(fn, arg);
       const s5 = await ev(page, () => { var r = compute(); return { cq: r.CQ, dq: r.DQ, log: CURP.relhit.log.slice() }; });
       ok(s5.cq === s0.cq && s5.dq === s0.dq, '8. no mark moves CQ or DQ: ' + J({ cq: [s0.cq, s5.cq], dq: [s0.dq, s5.dq] }));
       await ev(page, () => { var c = document.getElementById('relclose'); if (c) c.click(); });
-      await page.reload({ waitUntil: 'load' }); await booted(page);
+      await reloadBooted(page);
       const back = await ev(page, () => ({ hits: relHitCount(CURP).hits, log: CURP.relhit ? CURP.relhit.log : null }));
       ok(back.hits === 1 && J(back.log) === J(s5.log), '8. a reload reads the same one hit and the same log: ' + J({ hits: back.hits, log: back.log && back.log.length, was: s5.log.length }));
       ok(errs.length === 0, '8. no page error' + (errs.length ? ': ' + errs.slice(0, 2).join(' | ') : ''));
@@ -285,11 +330,10 @@ const ev = async (page, fn, arg) => { try { return await page.evaluate(fn, arg);
        here. tests/becoming.js picks two but holds their order only.
        SR3: #strpace is a typed number. It is clamped to the card's own 0.5 to 2
        and carried into the run, and a value that is no number falls back to 1.
-       THE ONE LIMIT: the Story's simple layout hides the release column and the
-       bank (#stflow.st-simple .st-colz is display:none, and the bank is in the
-       rail that is shut at this width), so a pointer press has no target here
-       and the pills and the buttons are pressed with .click(), which runs the
-       same handlers a press does. A typed number is set on the field and
+       THE ONE LIMIT, kept from when the Story's simple layout hid both: the
+       pills and the buttons are pressed with .click(), which runs the same
+       handlers a press does. They stand side by side on the Imprints page
+       since 27 November, which is where this opens. A typed number is set on the field and
        change is dispatched, which is what typing then leaving the field does. */
     console.log('\n=== 9. two picks are two rings and both release, and the speed takes a typed number, at ' + W + ' ===');
     {
@@ -298,14 +342,22 @@ const ev = async (page, fn, arg) => { try { return await page.evaluate(fn, arg);
         REL_WORD_S = 0.0004; REL_GAP_S = 0.001; REL_HEAD_S = 0; REL_FRAME_S = 0;
         CURP.ui.voice = false; CURP.ui.tone = false;
         CHARGES.forEach(function (c) { S.charge[c] = 7; }); pSave();
-        setTab(TAB.STORY); render();
+        /* the bank and the release are the Imprints page since 27 November */
         Object.keys(IMP_PICK).forEach(function (k) { delete IMP_PICK[k]; });
+        setTab(TAB.IMPRINTS); render();
         var o = {}, num = function (a, b) { return a - b; };
         var ids = [].slice.call(document.querySelectorAll('#imp [data-imp]')).map(function (e) { return +e.dataset.imp; })
           .filter(function (i) { return BY[i] && BY[i].cf; });
         /* the first and the last pill the bank offers, so the pair is not the heaviest two */
         o.bank = ids.length; o.picks = ids.length > 1 ? [ids[0], ids[ids.length - 1]].sort(num) : [];
-        var rings = function () { return [].slice.call(document.querySelectorAll('#strel .st-rq')).map(function (e) { return +e.getAttribute('data-rq'); }).sort(num); };
+        /* data-addr, not data-rq: a bank pick states itself now (storyui.js
+           stRelModel/stRelPanel, the P0 Lance reported live 8 December,
+           "why do I have to reselect them... they should already be
+           active"), so a bank-driven row is a plain div with nothing to
+           click, and data-rq only exists on the real asked-list button.
+           data-addr carries the address on every row, asked or stated,
+           for exactly this kind of check. */
+        var rings = function () { return [].slice.call(document.querySelectorAll('#strel .st-rq')).map(function (e) { return +e.getAttribute('data-addr'); }).sort(num); };
         o.r0 = rings().length; o.go0 = document.getElementById('strun').disabled;
         if (o.picks.length < 2) return o;
         document.querySelector('#imp [data-imp="' + o.picks[0] + '"]').click(); o.r1 = rings().length;

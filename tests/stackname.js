@@ -93,14 +93,20 @@ async function stackNameGate(browser,FILE,ok,booted){
      The rung's header carries the word in its aria-label, where the tab did,
      and SN1 holds the same two things of it: it says Super complexes, and no
      part of it says Character. */
+  /* AND THE LEVEL IS A CHAIN RUNG NOW, 30 November: the stack was cut from the
+     rail (THE DISPLAY, ui/insightui.js), and the rung carries the kind in its
+     row (.ich-k) and the glossary's meaning on hover and tap. A super complex
+     is selected so the rung is on the line. */
   const field=await pg.evaluate(()=>{
    const b=document.querySelector('[data-fb="character"]');
-   const t=document.querySelector('#stack .stk-lv[data-lv="sup"] .stk-lh');
-   return {bar:b?b.getAttribute('aria-label'):null, tab:t?t.getAttribute('aria-label'):null,
-    tabTip:t?t.getAttribute('data-tip'):null};});
+   const r=computeSeen(); if(r.sups&&r.sups[0]){S.pin=r.sups[0]; render();}
+   const row=document.querySelector('#inspath .ich-r [data-irsk="sup"]'), t=row?row.closest('.ich-r').querySelector('.ich-k'):null;
+   const o={bar:b?b.getAttribute('aria-label'):null, tab:t?t.textContent+' '+(row.getAttribute('aria-label')||''):null,
+    tabTip:t?t.getAttribute('data-tip'):null};
+   S.pin=null; render(); return o;});
   ok(field.bar==='Super complexes','SN1: '+tag+'the Field bar\'s innermost switch is Super complexes, got '+JSON.stringify(field.bar));
-  ok((w<600&&field.tab===null)||(!!field.tab&&/^Super complexes/.test(field.tab)&&!/character/i.test(field.tab+' '+field.tabTip)),
-   'SN1: '+tag+'the stack\'s level for the rung reads Super complexes, got '+JSON.stringify(field));
+  ok(!!field.tab&&/^super complex /.test(field.tab)&&!/character/i.test(field.tab+' '+field.tabTip),
+   'SN1: '+tag+'the Chain\'s rung for it reads super complex, got '+JSON.stringify(field));
 
   /* ---- SN1, a pattern drill on the rung ---- */
   const drill=await pg.evaluate(()=>{
@@ -120,20 +126,25 @@ async function stackNameGate(browser,FILE,ok,booted){
    return !!document.querySelector('.s-chain');});
   ok(!sum,'SN1: '+tag+'Summary\'s chain is retired and has not come back, '+JSON.stringify(sum));
 
-  /* ---- SN1, Analytics: the ring and its card ---- */
+  /* ---- SN1, Analytics: a super-complex square and its card. The ring
+     for the rung went with The chain, 27 November, his ruling, so the
+     word is read off the card a super-complex's own square opens ---- */
   await pg.evaluate(()=>{setTab(TAB.ANALYTICS); render();});
   await pg.waitForTimeout(250);
-  const ring=await pg.$('#ana .ana-rung[data-ana="rung|sup"]');
-  let ana={ring:null};
-  if(ring){
-   const lab=await ring.evaluate(e=>e.textContent.replace(/\s+/g,' ').trim());
-   await ring.scrollIntoViewIfNeeded(); await ring.click(); await pg.waitForTimeout(150);
-   ana=await pg.evaluate(lab=>{const s=(document.getElementById('rdrill').innerText||'').replace(/\s+/g,' ');
-    return {ring:lab, card:/\bsuper-complexes\b/i.test(s), meaning:s.indexOf(unpackOf('super complex'))>=0,
-     character:/\bcharacter\b/i.test(s), head:s.slice(0,90)};},lab);
+  const supNm=await pg.evaluate(()=>{const r=computeSeen(), on={};
+   r.sups.forEach(o=>{on[o.nm]=1;});
+   const c=[...document.querySelectorAll('#ana .ana-tm-cell[data-lens="chain"]')].filter(e=>on[e.getAttribute('data-nm')])[0];
+   return c?c.getAttribute('data-nm'):null;});
+  let ana={cell:null};
+  if(supNm){
+   const cell=await pg.$('#ana .ana-tm-cell[data-lens="chain"][data-nm="'+supNm.replace(/"/g,'\\"')+'"]');
+   await cell.scrollIntoViewIfNeeded(); await cell.click(); await pg.waitForTimeout(150);
+   ana=await pg.evaluate(nm=>{const s=(document.getElementById('rdrill').innerText||'').replace(/\s+/g,' ');
+    return {cell:nm, card:/super-complex/i.test(s), meaning:s.indexOf(unpackOf('super complex'))>=0,
+     character:/\bcharacter\b/i.test(s), head:s.slice(0,90)};},supNm);
    await pg.evaluate(()=>{try{rdClose();}catch(e){}});}
-  ok(!!ana.ring&&/super-complexes/i.test(ana.ring)&&ana.card&&ana.meaning&&!ana.character,
-   'SN1: '+tag+'Analytics\' ring for the rung and its card say super complex, with its meaning beside it, '+JSON.stringify(ana));
+  ok(!!ana.cell&&ana.card&&ana.meaning&&!ana.character,
+   'SN1: '+tag+'Analytics\' super-complex square opens a card that says super complex, with its meaning beside it, '+JSON.stringify(ana));
 
   /* ---- SN2, every tab TABDEF names ---- */
   const tabs=await pg.evaluate(()=>TABDEF.map(t=>({k:t.k,nm:t.nm})));
@@ -157,7 +168,7 @@ if(require.main===module){
  const {FULL_SIGHT}=require('./seed.js');
  (async()=>{
   const FILE='file://'+path.resolve(process.env.ATUNED_FILE||'source.html')+'?dev=1';
-  const browser=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+  const browser=await chromium.launch({executablePath:process.env.CHROME||require('playwright').chromium.executablePath()});
 require('./net.js').guardBrowser(browser);
   let PASS=0,FAIL=0;
   const ok=(c,m)=>{if(c)PASS++;else{FAIL++;console.log('  FAIL '+m);}};

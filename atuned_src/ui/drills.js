@@ -14,6 +14,15 @@ function rdOpen(){
  if(typeof kbAnsHome==='function'&&typeof TAB!=='undefined'&&S.tab!==TAB.KNOW)kbAnsHome();
  var b=document.getElementById('rdrill');if(!b)return null;
  b.style.display='block';
+ /* the Imprints page has no rail of its own, so a drill opened there brings
+    the column beside the page for as long as it is open (shell/head.html,
+    body.imp-sel), and rdClose and leaving the tab take it away again */
+ if(typeof TAB!=='undefined'&&S.tab===TAB.IMPRINTS){ document.body.classList.add('imp-sel');
+  /* a rail shut on another surface would come in as a strip with the answer
+     hidden in it; this one exists to show the answer, so it comes in open,
+     for this drill only (the store is not written, railTab repaints it on
+     the next tab change) */
+  if(typeof railFoldPaint==='function')railFoldPaint(false); }
  var none=document.getElementById('rdrill-none'); if(none)none.style.display='none';
  /* open Selection, and leave open whatever else the person had open. */
  if(typeof OPENSEC==='object'&&OPENSEC&&OPENSEC.right){OPENSEC.right.sel=1;
@@ -96,6 +105,7 @@ function rdOpen(){
   catch(e){go.scrollIntoView();}}
  return b;}
 function rdClose(){ANA_PICK=null;S.pin=null;
+ document.body.classList.remove('imp-sel');
  if(typeof insClear==='function')insClear();
  /* AND BODY'S PICK GOES DOWN WITH THE ANSWER, now that Body answers here. The
     way back is where every surface puts its pick down, the Field's S.pin and
@@ -201,13 +211,27 @@ function runDrillRail(o){
  var h='<div class="pm-eye">'+(TN[o.kind]||'Pattern')+(o.over?', overshot':'')+'</div>'
   +'<div class="ad-nm">'+esc(traceSummaryBase(o.nm))+'</div>'
   +'<div class="ad-sub">'+esc(fmtPct('chain',o.w))+(o.auth?'. '+esc(o.auth):'')+'</div>'
-  +(o.kind==='sab'&&o.unnamed?'<div class="ad-sub">Inferred. The library has no name for this cluster, so it is named for its point and its child emotion.</div>':'')
+  +(o.kind==='sab'&&o.unnamed?'<div class="ad-sub">Inferred. The library has no name for this cluster, so it is named for its point'+(infFieldNm(o.nm)?'':' and its child emotion')+'.</div>':'')
   +'<div class="pm-eye">Addresses</div><div class="ad-rows">'
   +lv.slice(0,8).map(addrRow).join('')
   +(lv.length>8?'<div class="pm-more">and '+(lv.length-8)+' more</div>':'')+'</div>';
  rdShell(h);}
 function runDrill(o){
  if(!o){rdClose();return;}
+ /* A CHILD EMOTION IS NOT A PATTERN, 5 December. The owner, live: "if I
+    select the word sad, for example, it doesn't update. So the insight
+    panel is broken." The Field's nine fetter beads (wheel.js, THE NINE
+    FETTERS) push their CHILD row as the hit's o with kind 'fet', so a press
+    on Sad came through hitPress's pattern tail into here. Nothing below
+    reads a fetter: leaves() hands back the CHILD row itself as the only
+    leaf, addrRow sends it to crbNode, and crbNode reads n.b.toLowerCase()
+    off a row that has a seat and no band. That threw before rdShell, so
+    insTake never ran, the reading kept the last selection, and render()
+    after the press never ran either. Measured on Lance 15 at 1600: Sad,
+    Fear and Shame each pinned and each left Insight on the saboteur picked
+    before. runFetterDrill already exists, announces 'fet' through insDoor,
+    and engine/insight.js already reads that kind, so a fetter goes there. */
+ if(o.kind==='fet'){runFetterDrill(o);return;}
  /* THE RAIL'S CARD IS IDENTITY ONLY, 18 November: the name, the kind and the
     percent, and the addresses under it as rows that open the address drill.
     What it used to print beyond that, The opposite, What happens, The
@@ -229,7 +253,7 @@ function runDrill(o){
  var h='<div class="pm-eye">'+(TN[o.kind]||'Pattern')+(o.over?', overshot':'')+'</div>'
   +'<div class="ad-nm">'+esc(o.nm)+'</div>'
   +(o.auth?'<div class="ad-sub">'+esc(o.auth)+'</div>':'')
-  +(o.kind==='sab'&&o.unnamed?'<div class="ad-sub">Inferred. The library has no name for this cluster, so it is named for its point and its child emotion.</div>'
+  +(o.kind==='sab'&&o.unnamed?'<div class="ad-sub">Inferred. The library has no name for this cluster, so it is named for its point'+(infFieldNm(o.nm)?'':' and its child emotion')+'.</div>'
    :(o.kind==='sab'&&SAB_PI.indexOf(o.nm)>=0?'<div class="ad-sub">One of the ten Positive Intelligence saboteurs, after Shirzad Chamine'
      +(SAB_PI_AS[o.nm]?', who calls it the '+esc(SAB_PI_AS[o.nm]):'')+'.</div>':''))
   /* HOW IT RUNS THROUGH YOU, FROM THE RECORD. 4 November, his live reaction
@@ -281,7 +305,7 @@ function runDrill(o){
    var h2='<div class="pm-eye">Runs under</div>';
    if(under.length)return h2+'<div class="chv-rows">'+under.map(function(u){
      return '<button type="button" class="chv-row" data-rununder="'+esc(u.m.nm)+'">'
-      +'<span>'+esc(u.m.nm)+'</span><span class="chv-ru-n">'+chPl(u.n,'address','addresses')+'</span></button>';}).join('')
+      +'<span>'+esc(maskSay(u.m.nm))+'</span><span class="chv-ru-n">'+chPl(u.n,'address','addresses')+'</span></button>';}).join('')
     +'</div>';
    var covered=MASKS_READ.reduce(function(a,m){return a.concat(m.b);},[]);
    var uncov=bs.filter(function(b){return covered.indexOf(b)<0;})
@@ -427,6 +451,9 @@ function lawDrillHtml(l,o){
    are open, and the torus field they may belong on is not built), so this
    does not invent more. Null for every address that is not one of the four,
    so a caller can branch on it. */
+/* a field cluster (core.js, THE FOUR FIELD ANCHORS ENTER THE CHAIN) carries no
+   child emotion, so its inferred line names only its point. 11 December. */
+function infFieldNm(nm){return Object.keys(FIELD_NM).some(function(k){return FIELD_NM[k]===nm;});}
 function anchorSeat(n){return !n?null:n.b==='Field-Above'?'Crown':n.b==='Field-Below'?'Root':null;}
 function anchorSays(n){var s=anchorSeat(n); if(!s)return null;
  var p=Math.max(0,Math.min(100,Math.round((n.sq||0)*10)));
@@ -759,6 +786,11 @@ function runQDrill(q){
  if(q==='cq'){runCoreDrill();return;}
  if(q==='xyz'){runXYZDrill();return;}
  if(q==='flow'){runFlowDrill();return;}
+ /* ACTION, AS SIX ICONS, 2 December: each of the Field rail's six gate
+    tiles (#actbar, ui/ui.js) carries its own door through the one real
+    opener a single gate already has, stOpenVerp (ui/stdash.js), the same
+    card the mini dashboard's own VERP pills open. */
+ if(q.indexOf('verp:')===0){if(typeof stOpenVerp==='function')stOpenVerp(q.slice(5));return;}
  var r=compute(), h='';
  if(q==='dq'){
   var top=r.loaded.slice().sort(function(a,b){return b.sq-a.sq;}).slice(0,5);
@@ -838,7 +870,9 @@ function runXYZDrill(){
    whole and not summarised, and the address it landed on is named with what
    it is standing on and what it costs. */
 function runAtomDrill(n,x){
- insDoor('atom','Imprint');
+ /* the address goes with it, so Insight reads the imprint that is open and
+    not one word that is the same for every imprint (insParasAtom) */
+ insDoor('atom','Imprint',n.i);
  var d=''; try{d=new Date(x.t).toLocaleDateString(undefined,
    {year:'numeric',month:'long',day:'numeric'});}catch(e){d='';}
  var cf=CHILD.filter(function(y){return y.nm===n.cf;})[0];
@@ -1068,6 +1102,29 @@ function runHcxDrill(f){
    +feeds.map(function(s){return esc(s.nm);}).join(', ')+'.</p>':'');
  rdShell(h);}
 
+/* A COMPLEX, FROM THE CATALOG, round GRAPH1. CXROSTER/CXCARD
+   (engine/data/cxcard.js) carry canon.json's 23 named complexes with real
+   researched content and their real saboteur links, the exact gap the
+   Hyper complexes deck's own commit named: "complex and super complex have
+   no text field in the data model." Unlike runHcxDrill, there is no live
+   branch to check first: compute()'s own complex nodes are named by their
+   two saboteurs joined ("Controller + Judge") and never match one of these
+   23 stable names, so a complex from this deck is always read from the
+   catalog, never from a reading. "Fed by" lists its real saboteurs the same
+   plain way runHcxDrill lists a family's, not as doors into their own
+   drills: that is the one thing this file does not yet do, named rather
+   than built quietly, since runHcxDrill set the precedent of a plain list
+   first and a door is a separate, later call. */
+function runCxDrill(c){
+ if(!c)return;
+ var sabs=(c.sab||[]);
+ var h='<div class="pm-eye">Complex</div><div class="ad-nm">'+esc(c.nm)+'</div>'
+  +'<div class="ad-sub">Built from '+esc(chAnd(sabs))+'</div>'
+  +kbCxBlock(c.nm)
+  +(sabs.length?'<div class="pm-eye">Fed by '+sabs.length+' saboteur'+(sabs.length===1?'':'s')+'</div>'
+   +'<p class="ad-p">'+esc(sabs.join(', '))+'.</p>':'');
+ rdShell(h);}
+
 /* THE DOMAIN, read clear and read distorted. The book prints both readings
    for all nineteen. Four are under a different name in the engine, and the
    drill says both rather than picking one, because that ruling is not mine.
@@ -1143,7 +1200,7 @@ function runMaskDrill(m){
     one the Knowledge row prints under its name. It leads now, and the
     general paragraph keeps its words under a label that says it is general. */
  var own=m.v?m.v.charAt(0).toUpperCase()+m.v.slice(1)+'.':'';
- var h='<div class="pm-eye">Mask</div><div class="ad-nm">'+esc(m.nm)+'</div>'
+ var h='<div class="pm-eye">Mask</div><div class="ad-nm">'+esc(maskSay(m.nm))+'</div>'
   +'<div class="ad-sub">worn over the '+esc(seats)+'</div>'
   +(own?'<div class="pm-eye">What it is</div><p class="ad-p">'+esc(own)+'</p>':kbGap())
   +'<div class="pm-eye">What a mask is</div><p class="ad-p">'
@@ -1242,6 +1299,25 @@ function kbHcxBlock(nm){
    +'.</b> '+esc(c.inverseDefinition)+'</p>'
   +'<div class="pm-eye">Next move</div><p class="ad-p">'+esc(c.practice)+'</p>';}
 
+/* THE COMPLEX CARD, from CXCARD (engine/data/cxcard.js), the same shape
+   kbHcxBlock already reads one rung up, plus one block kbHcxBlock has no
+   need of: HCX_LIB already prints its own one-line d on hover everywhere a
+   hyper complex appears, so kbHcxBlock opens straight on what it does. A
+   complex has no such line anywhere else on the product today, so this
+   opens on CXCARD's own def first, under the same "What it is" eyebrow
+   every other definition on this page opens on. Looked up by name, never
+   by position, the rule every card in this file already keeps. */
+function kbCxBlock(nm){
+ var c=(typeof CXCARD!=='undefined'&&CXCARD[KB_KEY(nm)])||null; if(!c)return '';
+ return '<div class="pm-eye">What it is</div><p class="ad-p">'+esc(c.def)+'</p>'
+  +'<div class="pm-eye">What happens</div><p class="ad-p">'
+   +esc(c.triggerMechanism)+' '+esc(c.behavior)+'</p>'
+  +'<div class="pm-eye">What you might recognise</div><p class="ad-p">'+esc(c.livedExample)+'</p>'
+  +'<div class="pm-eye">What it costs</div><p class="ad-p">'+esc(c.impact)+'</p>'
+  +'<div class="pm-eye">What becomes available</div><p class="ad-p"><b>'+esc(c.inverseName)
+   +'.</b> '+esc(c.inverseDefinition)+'</p>'
+  +'<div class="pm-eye">Next move</div><p class="ad-p">'+esc(c.practice)+'</p>';}
+
 /* WHAT A THING WITH NO TEXT SAYS, IN THE WISDOM SCHOOL AND ONLY THERE.
    Content Alpha, 23 October: everything has a record, and where there is no
    record the page says so rather than padding. The 19 October restore's rule
@@ -1267,6 +1343,9 @@ var KB_SAID_TIP='Source AI wrote this line from what the instrument holds about 
 function kbSaid(t,composed){
  if(!(typeof kbAnsOn==='function'&&kbAnsOn()))return '';
  if(!t)return kbGap();
+ /* a composed definition through the one door, Stage 5, as a definition;
+    a held one leaves the gap, the same as nothing on file */
+ if(composed&&!(typeof srcLineOk==='function'&&srcLineOk(t,{kind:'define'})))return kbGap();
  return '<div class="pm-eye">What it is</div>'
   +(composed&&typeof srcMark==='function'
    ?'<p class="ad-p src-ai">'+srcMark(KB_SAID_TIP)+'<span class="src-ai-t">'+esc(t)+'</span></p>'
@@ -1290,6 +1369,7 @@ function childSubHtml(c){
  var mark=typeof srcMark==='function'?srcMark(KB_SAID_TIP):'';
  return '<div class="pm-eye">Two forms it runs as</div>'
   +c.sub.map(function(f){
+   if(!(typeof srcLineOk==='function'&&srcLineOk(f.nm+', '+(CHILD_VAL[f.val]||'')+' '+f.d,{kind:'define'})))return '';
    return '<p class="ad-p src-ai">'+mark+'<span class="src-ai-t"><b>'+esc(f.nm)+'</b>, '
     +esc((CHILD_VAL[f.val]||'').charAt(0).toLowerCase()+(CHILD_VAL[f.val]||'').slice(1))
     +' '+esc(f.d)+'</span></p>';}).join('');}
@@ -1546,7 +1626,24 @@ function runPoleDrill(end){
       return '<div class="ad-r static'+(dk.step&&dk.step.nm===d.nm?' on':'')
        +'" title="'+esc(d.d)+'"><span class="ad-k">'+esc(d.nm)+'</span>'
        +'<span class="ad-v">'+esc(d.kind)+'</span></div>';}).join('')+'</div>';
-   if(dk.refer)h+='<p class="ad-p"><b>'+esc(DESCENT_REFER)+'</b></p>';}
+   if(dk.refer)h+='<p class="ad-p"><b>'+esc(DESCENT_REFER)+'</b></p>';
+   /* THE CASCADE, BEHIND THE SAME GATE AND AFTER THE REFERRAL. CASCADE sat in
+      engine/data/compass.js as six named states that nothing drew. It is
+      inside dk.dark and not beside it, so a field that is not malignant and
+      decoherent at once is never shown it, and it comes after the referral so
+      the clinician line is never pushed below a list. It is not gated on
+      dk.refer as well: the six span early decoherence to full fragmentation,
+      by their own table's heading, and the referral is the floor of that.
+
+      NO ROW IS LIT. The descent's rows light the step darkRead chose; nothing
+      in the engine reads which cascade state a field is in, so lighting one
+      here would be a label the chain does not support. The row shape is the
+      blueprint's, mark then name, the line on hover. */
+   h+='<div class="pm-eye">The cascade, '+NUMWORD(CASCADE.length).replace(/^The /,'')+' states</div>'
+    +'<p class="ad-p">From going through the motions to harm done on purpose. Each row names a behaviour.</p>'
+    +'<div class="ad-rows">'+CASCADE.map(function(c){
+      return '<div class="ad-r static" data-cascade="'+esc(c.nm)+'" title="'+esc(c.d)+'">'
+       +'<span class="ad-k">'+adGl(c.ic)+esc(c.nm)+'</span></div>';}).join('')+'</div>';}
  }
  /* one row of doors, on BOTH ends of the cone, so the volume is reachable
     from the flat reading rather than only from a tab nobody has found. This
@@ -1718,7 +1815,10 @@ function runAvatarDrill(){
    +'Say how you are on your best day, and how you are on a bad one.</p>';}
  if(av.built){
   var d=avatarDaysLeft(av);
-  h+='<p class="ad-p">Reviewed monthly. '+(avatarDue(av)?'Due now.':d+' days to the next one.')
+  /* a complete avatar has no next look (avatarComplete, engine/avatar.js),
+     so d is null and the old line read "null days to the next one" */
+  h+='<p class="ad-p">'+(avatarDone(av)?'Complete. No monthly look comes due until you start again.'
+   :'Reviewed monthly. '+(avatarDue(av)?'Due now.':d+' days to the next one.'))
    +'</p>';}
  h+='<div class="ad-act">'
   +'<button class="btn pri" id="avpur">The purpose map</button>'

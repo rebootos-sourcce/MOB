@@ -18,7 +18,8 @@
 
    KEYED BY IDENTITY, AND THE NAME RIDES ALONG AS A CHECK. An address is keyed
    by i, the storage index NODES keeps forever, because its name is not fixed:
-   Root_08_Unnamed is waiting on his ruling and will be renamed. k is carried
+   address 8 was Root_08_Unnamed until 29 November and is Entitlement (Root)
+   now, and its sentence was read again against the new row. k is carried
    beside each sentence so tests/engine.js can fail the day a name moves under
    it, which is the day the sentence has to be read again against the new row.
    A sentence that silently outlived the row it was written from is the same
@@ -32,6 +33,17 @@
    nerve is turned into a place a person can point at instead (low back, inner
    thigh, voice box), and where a plain word would overstate it (71, 75, 80)
    the line names no place at all.
+
+   THREE LINES WERE REWORDED BY THE ONE LINE CHECK, 4 December (srcVetLine,
+   engine/qcheck.js, Stage 5 of the Source AI Companion plan). Every line here
+   is Source AI's, so every line now goes through the door kbSaid opens, and
+   three were held: Projection said "What you will not see", which reads as a
+   prediction about the person (rule 14), and Lack Of Discernment and Endless
+   Seeking said "you never", which casts the person as always or never
+   (point 5, the same words a question is refused for). Each meaning is kept
+   and only those words moved: "refuse to see", "what was never checked gets
+   trusted", "you do not let happen". Held instead, each would have opened on
+   the gap again. tests/srcline.js walks every line in this file.
 
    Two lines were cut on that rule by the gate that holds it (tests/engine.js):
    Victimhood and Projection both close on Blame, and both first drafts said
@@ -55,8 +67,8 @@ const ADDR_SAY=[
  {i:5,k:"Insecurity",m:"Belonging has no footing at the floor of the pelvis, so you lean your weight on someone else."},
  {i:6,k:"Victimhood",m:"Agency drains out at the tailbone, and the cost gets pointed at someone else."},
  {i:7,k:"Scarcity",m:"The hip reads every resource as the last one, and your hands close around it."},
- {i:8,k:"Root_08_Unnamed",m:"At the bottom of the spinal cord, privilege turns into a running count of what is owed."},
- {i:9,k:"Possession",m:"Attachment settles in the muscles of the seat, and you keep a hard grip on the things you own."},
+ {i:8,k:"Entitlement (Root)",m:"At the bottom of the spinal cord, privilege turns into a running count of what is owed."},
+ {i:9,k:"Possession",m:"Attachment settles in the muscles of the buttocks, and you keep a hard grip on the things you own."},
  {i:10,k:"Lethargy",m:"The inner thigh loses its push, and the next step does not come."},
  {i:11,k:"Resistance",m:"The floor of the pelvis clenches against change and holds what it already has."},
  {i:12,k:"Compulsion",m:"Safety runs on a ritual held in the pelvic floor, and you repeat it until it locks."},
@@ -129,12 +141,12 @@ const ADDR_SAY=[
  {i:79,k:"Hypervigilance",m:"Every corner of the view gets scanned at once, and the mind runs the same check over and over."},
  {i:80,k:"Dogma",m:"A belief sets like concrete, and anything that does not fit it gets turned away at the door."},
  {i:81,k:"Overanalysis",m:"The mind turns one question over until the jaw locks and no move gets made."},
- {i:82,k:"Projection",m:"What you will not see in yourself gets cast outward, and the other person is made to carry it."},
+ {i:82,k:"Projection",m:"What you refuse to see in yourself gets cast outward, and the other person is made to carry it."},
  {i:83,k:"Paranoia",m:"Fear feeds the eye, and the mind builds a plot out of every glance."},
  {i:84,k:"Distortion",m:"The picture arrives bent, and you act on the bend instead of what is there."},
  {i:85,k:"Doubt",m:"The first signal reaches you clean, and you wave it off before it lands."},
  {i:86,k:"Idealism",m:"You hold up the picture of how it should be and refuse the one in front of you."},
- {i:87,k:"Lack Of Discernment",m:"Everything comes through the same gate unfiltered, so you trust what you never checked."},
+ {i:87,k:"Lack Of Discernment",m:"Everything comes through the same gate unfiltered, so what was never checked gets trusted."},
  {i:88,k:"Doubt Of God",m:"Faith and reason stop talking across the bridge between them, and each side stands alone."},
  {i:89,k:"Hubris",m:"The steering moves from alignment to you, and you mistake your own will for the higher one."},
  {i:90,k:"Spiritual Pride",m:"An insight you earned becomes a rung you stand on above other people."},
@@ -155,9 +167,9 @@ const ADDR_SAY=[
  {i:105,k:"Denial Of Light",m:"When something is shown to you, you look away and keep to the dark you know."},
  {i:106,k:"Rejection Of Unity",m:"You cut the wires that join you to everything else and call the silence independence."},
  {i:107,k:"Self-Exclusion",m:"You step outside the circle first, so nobody gets to leave you out."},
- {i:108,k:"Endless Seeking",m:"You keep moving toward an arrival you never let happen, and nothing you find is ever enough."}];
+ {i:108,k:"Endless Seeking",m:"You keep moving toward an arrival you do not let happen, and nothing you find is ever enough."}];
 
-/* THE THIRTEEN INFERRED SABOTEURS, keyed by the name UNNAMED gives them
+/* THE INFERRED SABOTEURS, keyed by the name UNNAMED gives them
    (engine/core.js: the seat and INFER_NOUN's agent noun, or Diffuse and the
    noun). A cluster's name is built from data, so if NODES moves an address
    between clusters a name here can stop existing or start meaning other
@@ -169,8 +181,15 @@ const ADDR_SAY=[
    CHILD gives no loc, as the top of the head. A diffuse cluster has no one
    seat and its line names none.
 
+   The two field clusters, 11 December (core.js, THE FOUR FIELD ANCHORS ENTER
+   THE CHAIN), carry no charge of their own, so their lines name none: each
+   says the seat it extends and the anchors' own d words, Identity drift and
+   Signal loss above, Ungrounded and Undertow below.
+
    Diffuse Freezer is one address, Possession, because the leftover pass in
-   core.js has no floor of two where the band pass does. Its line does not
+   core.js has no floor of two where the band pass does. Diffuse Striker is
+   one address too, Entitlement (Root), since address 8 took the Anger fetter
+   on 29 November and no other free Root address carries Anger. Its line does not
    say several seats, so it stays true either way; whether a single address
    should count as a saboteur at all is an engine question and is not settled
    by a sentence.
@@ -186,11 +205,14 @@ const INFER_SAY={
  "Throat Recoiler":"Disgust in the throat: the true sentence is swallowed and a cover story goes out.",
  "Crown Striker":"Anger at the top of the head, aimed up at anything larger than the self.",
  "Crown Mourner":"Sadness at the top of the head, the line to anything larger cut and forgotten.",
- "Diffuse Freezer":"Shock that did not cluster in any seat: the body locks and something else steers.",
- "Diffuse Bracer":"Anticipation across several seats: the body braced forward and unable to set it down.",
- "Diffuse Startler":"Surprise across several seats: each arrival lands as a jolt before it is read.",
- "Diffuse Recoiler":"Disgust across several seats: what is present is refused and another person's weight picked up instead.",
- "Diffuse Hider":"Shame across several seats, measured against others and waiting to be told it passes."};
+ "Diffuse Freezer":"Shock that did not cluster in any point: the body locks and something else steers.",
+ "Diffuse Striker":"Anger that did not cluster in any point: a claim on what is owed, held and never spent.",
+ "Diffuse Bracer":"Anticipation across several points: the body braced forward and unable to set it down.",
+ "Diffuse Startler":"Surprise across several points: each arrival lands as a jolt before it is read.",
+ "Diffuse Recoiler":"Disgust across several points: what is present is refused and another person's weight picked up instead.",
+ "Diffuse Hider":"Shame across several points, measured against others and waiting to be told it passes.",
+ "Field Anchor Above":"The weight of the whole crown, carried above the head: the sense of self drifts and the signal from anything larger goes quiet.",
+ "Field Anchor Below":"The weight of the whole root, carried below the feet: the ground stops holding and an undertow pulls down."};
 /* one address's line by its storage index, '' when none is on file */
 function addrSay(n){
  if(!n)return '';

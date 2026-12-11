@@ -15,9 +15,25 @@ var ST_TEXT='', ST_PARSED=null, ST_REC=null, ST_LISTEN=false, ST_LIVE='', ST_WAN
    stOwn in ui/storyui.js moves it, and every reader asks stMine first. */
 var ST_OWN=null;
 function stMine(){ return !ST_OWN||typeof CURP==='undefined'||ST_OWN===CURP; }
+/* TRIED STORY AS THE DEFAULT AND REVERTED, same round, 3 December. His
+   words: "my options in my imprint being recorded, like the sentences,
+   it's not displaying." The sentences DO draw, correctly, under the
+   Story door (ents.slice().reverse()... below); Point was only ever a
+   different cut of the same held set, never missing them. Making Story
+   the opening door broke a real, tested guarantee this page otherwise
+   keeps everywhere else: the panel marks exactly what the engine found
+   (tests/functional.js, Gordon's child patterns, 9 found and 3 shown).
+   Story is not a full cut of `live` the way Point, Charge, Saboteur,
+   Expression and Child emotions are; it is a recency window, the last 6
+   entries only, by construction (ents.slice().reverse().slice(0,6)). An
+   address held from entry 7 or earlier is real and counted everywhere
+   else on this page and silently absent only here. That is the wrong
+   trade for a default. Point stays the door this page opens on; Story
+   is a real, named, one-press-away button beside it (IMP_GROUPS below),
+   same as it always was. */
 var IMP_GROUP='band', IMP_PICK={};
 var IMP_GROUPS=[['band','Point'],['charge','Charge'],['sab','Saboteur'],
-                ['story','Story'],['expr','Expression']];
+                ['story','Story'],['expr','Expression'],['child','Child emotions']];
 function impLive(){
  return W.filter(function(n){return n.sq>=4||n.pole>=4;}).sort(function(a,b){return b.sq-a.sq;});}
 /* pending imprints the sniffer has found but that are not committed yet.
@@ -77,8 +93,22 @@ function impPill(n,maxW,IX,ghost,inferred){
  /* An installed node scales by its pole, which can exceed the held
     maximum when nothing is held, so the ratio is clamped. Unclamped it
     produced a 34px pill for a profile with poles of 7 and no held SQ. */
- var rel=Math.min(1,(ghost?2:(installed?n.pole:n.sq))/Math.max(1,maxW));
- var fs=(13+rel*4).toFixed(1), pad=(6+rel*5).toFixed(0);
+ /* ONE PILL SIZE, 5 December, the release flagship's imprint signals (the 3
+    December handoff's D15 and D16, Release board item imprint-signals). The
+    pill used to grow with its weight relative to the heaviest on the page,
+    13 to 17px type and 6 to 11px padding, so size said "heavier than the
+    others here" and nothing said how much this address holds. A pill now
+    keeps one size and its identity, and its weight is read in two places
+    that do say how much: the nerve mark at its left (nerve5Of, five rungs,
+    his 3 December ruling) and the density of the pill itself, --d, the held
+    weight over 10 and not over the page's heaviest, so the same address
+    reads the same whatever else is in the bank. Less weight is a thinner
+    wash and a fainter edge, the more open form D16 asks for; head.html's
+    .ip says how the two child-pattern bands stay apart under it. A ghost
+    has not landed, so it carries no mark and no density of its own: the
+    handoff's own rule, never show a projected change as committed. */
+ var dens=ghost?0:Math.max(0,Math.min(1,(+n.sq||0)/10));
+ var nv=ghost?null:nerve5Of(n.sq);
  var opp=(CHILD.filter(function(x){return x.nm===n.cf;})[0]||{}).opp||'';
  var on=!!IMP_PICK[n.i], hot=n.sq>=9;
  var val=ghost?('+'+fmtPct('atom',ghost)):(installed?('\u2713 '+fmtPct('pole',n.pole)):fmtPct('weight',n.sq));
@@ -136,17 +166,77 @@ function impPill(n,maxW,IX,ghost,inferred){
      +((gx&&gx.n>1)?' The amount is the sum across '+gx.n+' addresses.':'')
    : title;
  if(kid)ttl=kid.ax+' sits here. '+ttl;
- return '<button class="ip'+(on?' on':'')+(hot?' hot':'')+(ghost?' ghost':'')
+ /* the mark's meaning rides the pill's own title, the unpack rule: one
+    sentence on hover and tap, never a line printed beside it */
+ if(nv)ttl+=' Nerve state, '+nv.def;
+ /* LIT BECAUSE IT IS CONNECTED, 5 December, the handoff's D17 (Release board
+    item connected-field-repaint). rl is the names of the picked addresses
+    this one shares a computed saboteur with (impRelated, below), never a
+    guess: no pattern, no light. A picked pill is .on and stays the gold
+    ring; a connected one is .conn, a dashed ring in the same gold, so
+    selected and related never read as the same thing. */
+ var rl=(!on&&!ghost&&IX.rel&&IX.rel[n.i])||null;
+ if(rl)ttl+=' Shares a pattern with '+rl.join(' and ')+', which you picked.';
+ return '<button class="ip'+(on?' on':'')+(rl?' conn':'')+(hot?' hot':'')+(ghost?' ghost':'')
   +(ghost&&inferred&&!(gx&&gx.named)?' infer':'')
   +(kid?' kid':'')
   +(installed?' inst':'')+'" data-imp="'+n.i+'" '
-  +'style="--c:'+c+';font-size:'+fs+'px;padding:'+pad+'px '+(+pad+7)+'px" '
-  +'title="'+esc(ttl)+'">'+esc(lbl)+'<b>'+val+'</b></button>';}
+  +(nv?'data-nv="'+nv.k+'" ':'')
+  /* the feeling an inferred ghost prints, so a pick reads that and not the
+     address (impFocus, below) */
+  +((ghost&&inferred)?'data-fet="'+esc(fl)+'" ':'')
+  +'style="--c:'+c+';--d:'+dens.toFixed(2)+'" '
+  +'title="'+esc(ttl)+'">'+(nv?nerve5Html(n.sq):'')+esc(lbl)+'<b>'+val+'</b></button>';}
+/* WHAT A PICK IS CONNECTED TO, read off the reading this render already took
+   (impIndex's r), so the lights are the engine's relations and nothing new:
+   two addresses are connected when one computed saboteur holds both, the
+   same leaves() the Saboteur grouping prints. Only an address pick counts.
+   An inferred ghost is a feeling the words named and not an address (impPill
+   says why), so it lights nothing. And only on a plan that may see
+   saboteurs: a connection IS a saboteur reading, and lighting it below that
+   tier would tell a person what the lock withholds. Returns, per connected
+   address, the names of the picks it is connected to. */
+function impRelated(IX){
+ var out={};
+ if(!lockSees('sab')||!IX||!IX.r||!IX.r.sabs)return out;
+ var picks=Object.keys(IMP_PICK).filter(function(k){
+  return IMP_PICK[k]&&BY[k]&&(!IMP_FSEL[k]||IMP_FSEL[k].kind==='addr');}).map(Number);
+ if(!picks.length)return out;
+ IX.r.sabs.forEach(function(s){
+  var ids=leaves(s).map(function(n){return n.i;});
+  picks.forEach(function(p){
+   if(ids.indexOf(p)<0)return;
+   ids.forEach(function(i){
+    if(i===p||IMP_PICK[i])return;
+    var a=out[i]||(out[i]=[]);
+    if(a.indexOf(BY[p].k)<0)a.push(BY[p].k);});});});
+ return out;}
 function impRender(){
  var host=document.getElementById('imp'); if(!host)return;
+ /* ONLY ON THE IMPRINTS PAGE, 27 November. #imp is a static host there and
+    the Journal's stPaintAll calls this on every keystroke, so without this
+    it drew the whole record behind a page nobody could see. Emptied rather
+    than left, the rule Summary keeps. */
+ if(typeof TAB!=='undefined'&&S.tab!==TAB.IMPRINTS){ if(host.innerHTML)host.innerHTML=''; return; }
  var live=impLive(), ghosts=impGhosts(), IX=impIndex();
+ /* the connections are read off this render's own reading, so the lights and
+    the pills come from one committed state and a release that moves a
+    saboteur moves its lights in the same paint (impRelated) */
+ IX.rel=impRelated(IX);
+ /* and the seat a pick sits in is lit with it, the "chakra" of D17: the
+    Point heading of every seat that holds a pick */
+ var litSeat={}; Object.keys(IMP_PICK).forEach(function(k){if(IMP_PICK[k]&&BY[k])litSeat[BY[k].b]=1;});
  var maxW=live.length?live[0].sq:1;
  var total=live.reduce(function(a,n){return a+n.sq;},0);
+ /* THE SWITCH'S OWN TOTAL, 1 December, his words: "somewhere in this menu
+    I should see the total number of patterns in my bank, and I should see
+    the total number of patterns in my vault." Vault already carried #stvn
+    beside its name; Bank carried nothing beside its own. Read the same way
+    as the Held figure below, off this same live list, so the two can never
+    disagree. Set here and not in a separate reader so one render is the one
+    writer, same discipline as stVaultCount is its own. */
+ var bn=document.getElementById('stbn');
+ if(bn){var heldAll=live.filter(function(n){return n.sq>=4;}).length; bn.textContent=heldAll?String(heldAll):'–';}
  /* THE PANEL WAS COUNTING THE CURE AS THE DISEASE.
 
     `impLive` returns everything at or above the line on EITHER side: sq is
@@ -173,17 +263,22 @@ function impRender(){
     two counts are their own figures rather than a clause. */
  /* AND THE PANEL SAID NOTHING ABOUT WHICH OF THEM ARE CHILDREN, which is the
     one distinction the owner has called special. It is its own figure, its
-    label is one word for the same reason the other three are, and it is
-    absent rather than zero when nothing is found: off a blank profile nothing
-    lights because nothing has been found, and a figure reading nought is a
-    claim about a person who has not written anything yet. */
+    label is the name this concept already carries everywhere else it shows
+    (fieldbar.js's own fetters key, stdash.js, knowledge.js), not a shortened
+    one coined for this row alone, and it is absent rather than zero when
+    nothing is found: off a blank profile nothing lights because nothing has
+    been found, and a figure reading nought is a claim about a person who
+    has not written anything yet. */
  var kids=(IX.kid&&IX.kid.found)||[];
- var h='<div class="ip-hd"><span class="pm-eye">Held</span>'
-  +'<span class="ip-n">'+(held.length||'\u2013')+'</span>'
-  +(filled?'<span class="pm-eye">Filled in</span><span class="ip-n">'+filled+'</span>':'')
-  +(kids.length?'<span class="pm-eye">Child</span><span class="ip-n">'+kids.length+'</span>':'')
-  +(ghosts.length?'<span class="pm-eye">Pending</span><span class="ip-n">'+ghosts.length+'</span>':'')
-  +'<div class="ip-ctl">';
+ /* EACH LABEL AND ITS FIGURE ARE ONE CHIP, and the chips one group, 4
+    December: as loose siblings in a space-between row the figures drifted
+    away from their words (head.html, .ip-nc, has the measurement). */
+ function chip(l,n){return '<span class="ip-nc"><span class="pm-eye">'+l+'</span><span class="ip-n">'+n+'</span></span>';}
+ var h='<div class="ip-hd"><span class="ip-ns">'+chip('Held',held.length||'\u2013')
+  +(filled?chip('Filled in',filled):'')
+  +(kids.length?chip('Child emotions',kids.length):'')
+  +(ghosts.length?chip('Pending',ghosts.length):'')
+  +'</span><div class="ip-ctl">';
  IMP_GROUPS.forEach(function(gp){
   h+='<button class="ip-g'+(IMP_GROUP===gp[0]?' on':'')+'" data-ig="'+gp[0]+'">'+gp[1]+'</button>';});
  /* THE FULL WIDTH TOGGLE WENT WITH THE MOVE. It hid the journal and spread
@@ -210,24 +305,14 @@ function impRender(){
      +' and nothing reaches the line yet. An address shows here once it does.</div>'
    : '<div class="ip-none">You have not written anything yet. '
      +'Whatever you write gets pulled apart and collected here.</div>';
-  host.innerHTML=h; impWire(); return;}
- /* AND IT SAYS WHERE THE CHILD SITS, in the seat's own terms and not in a
-    second vocabulary: the axis, the seat it is held at, the address inside
-    that seat, and what the address is carrying. It sits above the groupings
-    because it is true of all five of them, and it is drawn in the seat's
-    colour for the same reason the pill is. The seats are counted off the rows
-    rather than stated, which is the rule this repository has been bitten by
-    nine times for breaking. */
- if(kids.length){
-  var kseats={}; kids.forEach(function(k){kseats[k.seat]=1;});
-  var ksn=Object.keys(kseats).length;
-  h+='<div class="ip-bh ip-kh">Child patterns<em class="plain">across '
-   +ksn+(ksn===1?' point':' points')+'</em></div>';
-  kids.forEach(function(k){
-   h+='<div class="ip-kr" style="--c:'+seatCol(k.seat)+'">'
-    +'<span class="ip-kn">'+esc(k.ax)+'</span>'
-    +'<span class="ip-ka">at the '+esc(String(k.seat).toLowerCase())+', '
-    +esc(k.at.k)+'</span><b>'+fmtPct('weight',k.at.sq)+'</b></div>';});}
+  host.innerHTML=h;
+  /* THE FOOT BAR IS #impbar NOW, 2 December, not part of what scrolls here;
+     see head.html's own note on #impbar for why. It still stands on an
+     empty bank, so the pane's foot stays level with Run across the page
+     whatever the bank holds. */
+  var ib=document.getElementById('impbar');
+  if(ib)ib.innerHTML='<div class="ip-bar"><span class="ip-sel"></span><button class="btn" id="impinfo" disabled>Detail</button></div>';
+  impWire(); return;}
  function cloud(list,gl,gi){var s='<div class="ip-cloud">';
   list.forEach(function(n){s+=impPill(n,maxW,IX,gl?gl[n.i]:0,gi&&gi[n.i]);});return s+'</div>';}
  if(IMP_GROUP==='band'){
@@ -252,7 +337,7 @@ function impRender(){
       person carries anywhere else in the product, and every pill below the
       row already prints its own charge. Reproduced on Derek, Sofia, James and
       Lance before it was cut. */
-   h+='<div class="ip-bh" style="--c:'+seatCol(b)+'">'+b+'<em class="plain">'
+   h+='<div class="ip-bh'+(litSeat[b]?' lit':'')+'" style="--c:'+seatCol(b)+'">'+b+'<em class="plain">'
     +(heldN.length?heldN.length+' held':'nothing held')
     +(instN.length?', '+instN.length+' installed':'')
     +(gs.length?', '+gs.length+' pending':'')+'</em></div>';
@@ -286,6 +371,26 @@ function impRender(){
     +'<em class="plain">'+new Date(e.t).toLocaleDateString()+', '+e.imprints+' imprints</em></div>'
     +'<div class="ad-q">'+esc(e.text.slice(0,130))+(e.text.length>130?'…':'')+'</div>'
     +cloud(seg.slice(0,12));});
+ } else if(IMP_GROUP==='child'){
+  /* AND IT SAYS WHERE THE CHILD SITS, in the seat's own terms and not in a
+     second vocabulary: the axis, the seat it is held at, the address inside
+     that seat, and what the address is carrying. MOVED INTO ITS OWN TAB, 1
+     December, his words: it used to sit above all five other groupings
+     because it is true of all of them; he asked for it to stand on its own
+     instead, the same door every other grouping already gets. The seats are
+     counted off the rows rather than stated, which is the rule this
+     repository has been bitten by nine times for breaking. */
+  if(!kids.length) h+='<div class="ip-none">No child emotion has crossed its own line yet.</div>';
+  else{
+   var kseats={}; kids.forEach(function(k){kseats[k.seat]=1;});
+   var ksn=Object.keys(kseats).length;
+   h+='<div class="ip-bh ip-kh">Child emotions<em class="plain">across '
+    +ksn+(ksn===1?' point':' points')+'</em></div>';
+   kids.forEach(function(k){
+    h+='<div class="ip-kr" style="--c:'+seatCol(k.seat)+'">'
+     +'<span class="ip-kn">'+esc(k.ax)+'</span>'
+     +'<span class="ip-ka">at the '+esc(String(k.seat).toLowerCase())+', '
+     +esc(k.at.k)+'</span><b>'+fmtPct('weight',k.at.sq)+'</b></div>';});}
  } else {
   /* expression. what is unfilled leaks the named shadow. */
   exprRead().sort(function(a,b){return a.fill-b.fill;}).forEach(function(e){
@@ -298,19 +403,95 @@ function impRender(){
  /* HS sweep: "click a pill to select" told a person how to use the panel.
     The pills are buttons and the two controls beside this are disabled until
     one is pressed, so the empty half of this slot says nothing. */
- h+='<div class="ip-bar"><span class="ip-sel">'
+ host.innerHTML=h;
+ /* THE BAR IS #impbar NOW, 2 December, a real fix and not a padding guess
+    (head.html has the full account): a footer that both scrolls with its
+    list and stays pinned to that list's own floor overlaps whatever real
+    content the list's own last pixel reaches, for any list only a little
+    taller than its pane, no scroll amount fixes it, reproduced at 1280 by
+    600 against tests/collide.js. #impbar is a plain sibling of #imp and
+    #impvault, outside what scrolls, so the bar's screen position is fixed
+    and never shares a pixel with a pill. RELEASE LEFT THIS BAR, 27
+    November: on the Imprints page the release stands beside the bank with
+    its own Run, which runs exactly what is picked here (stRelModel), so a
+    second Release button one pane over was the same job twice. impWire
+    still binds #imprun if it is ever drawn. */
+ var ib=document.getElementById('impbar');
+ if(ib)ib.innerHTML='<div class="ip-bar"><span class="ip-sel">'
   +(picked.length?picked.length+' selected':'')+'</span>'
-  +'<button class="btn" id="impinfo"'+(picked.length===1?'':' disabled')+'>Detail</button>'
-  +'<button class="btn pri" id="imprun"'+(picked.length?'':' disabled')+'>Release '
-  +(picked.length>1?picked.length:'')+'</button></div>';
- host.innerHTML=h; impWire();
+  +'<button class="btn" id="impinfo"'+(picked.length===1?'':' disabled')+'>Detail</button></div>';
+ impWire();
  /* the Saboteur grouping is the chain's first rung, so its button is the plan's */
  lockApply(host.querySelector('[data-ig="sab"]'),'sab');}
+/* A PICK IS A SELECTION, 5 December. The owner, live, on this page: "when I
+   select a pattern in my imprint, nothing shows up in my insight." The
+   Insight reading follows one selection (ONE SELECTION DRIVES IT,
+   ui/insightui.js), and a door joins it only by saying what it opened,
+   insDoor then insTake. Every door on the Field, the Body and Summary says
+   it on the way into rdShell. A pill here never did: on 30 November it
+   became the release picker's own press (IMP_PICK, run by stRelModel), and
+   on 4 December the empty Selection section stepped aside on this page
+   with the card only behind Detail. Between the two, the press that a
+   person reads as choosing something changed the release beside it and
+   told the reading nothing, so Insight stayed empty however many pills
+   were lit, and only Detail, the one press that goes through rdShell,
+   ever filled it. Measured on Lance 15 and Sofia at 1600 before this:
+   INS_SEL null and #insight empty after every pick and unpick.
+
+   So a pick says itself the way the Summary panel's Source AI press does
+   (ui/summarypanel.js), without opening a card, because the 4 December
+   ruling keeps Selection away until Detail. The newest pick is read. A
+   pick taken out hands the reading back to the newest one still lit, or
+   puts it down, but never while a Detail card stands open, since that card
+   and the reading are about the same address and the card is still up. A
+   new pick while a card is open closes the card first, so the two never
+   name different things. An inferred ghost is read as the feeling the words
+   named, never as its address, for the reason impPill gives: that name was
+   arithmetic and not what was said. */
+var IMP_ORDER=[], IMP_FSEL={}, IMP_TOG=null;
+/* SEVERAL PICKS ARE READ TOGETHER, 5 December, TASKS.md SI3. Each pill still
+   reads itself as it is pressed, which is the "tells you about each". Once two
+   or more lit addresses sit in one pattern the reading already built, the
+   reading moves to that pattern (insTogether, engine/insight.js), which is
+   the "how they work through you together", computed and not written. Only
+   addresses join: an inferred ghost is read as a feeling, for the reason
+   impPill gives, so it is not counted toward a pattern of addresses. IMP_TOG
+   remembers that the reading on screen is this joined one, so taking a pill
+   out reads the rest again instead of leaving a pattern up that no longer
+   holds what is lit. */
+function impTogether(){
+ if(typeof insTogether!=='function'||typeof compute!=='function')return null;
+ var ids=IMP_ORDER.filter(function(k){return IMP_PICK[k]&&IMP_FSEL[k]&&IMP_FSEL[k].kind==='addr';});
+ return ids.length>=2?insTogether(compute(),ids):null;}
+function impFocus(id,on,fet){
+ if(typeof insDoor!=='function'||!BY[id])return;
+ var dr=document.getElementById('rdrill'), open=!!dr&&dr.style.display!=='none';
+ IMP_ORDER=IMP_ORDER.filter(function(k){return k!==id&&IMP_PICK[k];});
+ var tog;
+ if(on){
+  var sel=fet?(CHILD.some(function(c){return c.nm===fet;})?{kind:'fet',nm:fet}:null):{kind:'addr',i:id};
+  if(!sel)return;
+  if(open&&typeof rdClose==='function')rdClose();
+  IMP_ORDER.push(id); IMP_FSEL[id]=sel;
+  tog=impTogether(); IMP_TOG=tog?insSelKey(tog):null;
+  if(tog){insDoor(tog.kind,tog.nm); insTake();}
+  else {insDoor(sel.kind,sel.nm,sel.i); insTake();}}
+ else{
+  var was=IMP_FSEL[id]; delete IMP_FSEL[id];
+  var mine=!!INS_SEL&&typeof insSelKey==='function'&&(insSelKey(INS_SEL)===IMP_TOG||(was&&insSelKey(INS_SEL)===insSelKey(was)));
+  if(open||!was||!mine)return;
+  tog=impTogether(); IMP_TOG=tog?insSelKey(tog):null;
+  var back=tog?{kind:tog.kind,nm:tog.nm}:null;
+  for(var j=IMP_ORDER.length-1;j>=0&&!back;j--)back=IMP_FSEL[IMP_ORDER[j]]||null;
+  if(back){insDoor(back.kind,back.nm,back.i); insTake();} else insClear();}
+ if(typeof insRefresh==='function')insRefresh();}
 function impWire(){
  document.querySelectorAll('[data-ig]').forEach(function(el){el.onclick=function(){
   IMP_GROUP=el.dataset.ig; impRender();};});
  document.querySelectorAll('[data-imp]').forEach(function(el){el.onclick=function(){
-  var id=+el.dataset.imp; IMP_PICK[id]=!IMP_PICK[id]; impRender();
+  var id=+el.dataset.imp; IMP_PICK[id]=!IMP_PICK[id];
+  impFocus(id,!!IMP_PICK[id],el.getAttribute('data-fet'));
+  impRender();
   /* what is picked here is what the Story's release column runs, round IG:
      "In that imprints I can select what I want to be released". stRelPanel
      loads after this file and runs at click time. */

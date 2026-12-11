@@ -12,9 +12,10 @@ contract rather than today's numbers, so a legitimate tuning change passes and a
 broken invariant does not.
 
     ./atuned_src/BUILD-engine.sh
-    node tests/engine.js       279 checks in 22 groups
+    node tests/engine.js       read the count off the run
 
-The 17 groups: data integrity, determinism, the poled binary (jouissance begins
+The counts are not written here: the product grows past any number typed
+into a document (CLAUDE.md). Some of the groups: data integrity, determinism, the poled binary (jouissance begins
 at 6), monotonicity, CQ bounds and ceiling, saboteur charge ranges are bands and
 not floors, the six gates multiply resistance, the lean, schema round trip,
 partial intake scoring, the sniffer, the expression deficit model, accuracy,
@@ -154,25 +155,28 @@ stopped and kept; a refusal, an ended sign in and no network each say what
 happened and keep what they should. It failed on the build before the change.
 Read the counts off the run.
 
-## The Insight well talks
+## Source AI talks on the Summary
 
-One button on the Insight well's Reading row (`ui/stksay.js`) speaks a pattern
-and talks it through. It runs the real voice route against the stand-in in
-`tests/net.js` and a stand-in speech recogniser, from file://.
+One ring already in the Insight panel's corner (`#sumhello`, `ui/stksay.js`'s
+"THE FIELD'S TALK" and `ui/sumtalk.js`) speaks the panel's current reading and
+talks it through, on the Summary and on every other tab but the Story. It runs
+the real voice route against the stand-in in `tests/net.js` and a stand-in
+speech recogniser, from file://. Called directly from `deploy.yml`.
 
-    NODE_PATH=/opt/node22/lib/node_modules node tests/stksay.js
-    STKSAY_ONLY=N1,N4 ... node tests/stksay.js                   groups, one or more
-    ATUNED_FILE=/path/mutant.html ... node tests/stksay.js       any build
+    NODE_PATH=/opt/node22/lib/node_modules node tests/sumtalk.js
+    SUMTALK_MUTANT=journal ... node tests/sumtalk.js             a known bad case
+    ATUNED_FILE=/path/mutant.html ... node tests/sumtalk.js      any build
 
-`tests/stksay.js` holds the flow, the Escape that stops the button and closes
-its tip on one press, pressed meaning playing, silence ending listening, a
-second voice line leaving the microphone closed, the closed set of commands,
-the safety door, a page opened from a file, and that the sentence shown is the
-sentence sent. Two seams are named in the page and documented where they are
-read: `window.STKSAY_WAIT_MS`, which can only shorten the listening wait, and
-`SRC_VOICE_STANDIN`, set for every page `tests/net.js` guards, which stands in
-for the hosted copy. Every check was run against a mutant of the real build
-first, and a mutant must fail its check. Read the counts off the run.
+`tests/sumtalk.js` holds the press and the opening line, the stack and the
+reading, that nothing said reaches the Journal, leaving the Summary or
+switching profiles, the refusals (nothing read, a worked example, the safety
+door), one microphone shared with the Journal's Talk, and, migrated from the
+retired `tests/stksay.js` (N5), the closed set of commands through
+`stkSayIntent`. `ui/stksay.js` first built this talk as one button on the old
+stack rail's own per-tier Reading row, 17 November; that rail was unnested 18
+November and the button lost its surface with it. The real decision landed 1
+December: the talk moved to `#sumhello`, reading the Insight panel's actual
+selection, which is what this gate holds. Read the counts off the run.
 
 ## Talk
 
@@ -332,6 +336,69 @@ ceiling is `expected_red_max` in `tests/floors.json`. Checks are counted by
 group, not by address, so the count does not move when the table grows. Read
 every count off the run.
 
+## The nerve path gate, the Body page's curves
+
+Added 11 December, with `engine/data/nervepath.js`. Headless, under a second,
+in gates-fast.
+
+    ./atuned_src/BUILD-engine.sh
+    node tests/nervepath.js
+
+`NERVEPATH` is the anatomy skill's sixth pass: a real nerve drawn between the
+addresses it joins, as a curve through guide points that are either another
+address's placed point or a vertebral level the atlas prints, never a typed
+coordinate. `NERVEGAP` is every real relationship left undrawn and why. The
+gate places every address the way `bmPlaces` does and holds: every path is
+named, classed, cites a printed page and has at least three waypoints (two is a
+straight line, which the skill rules wrong); every waypoint is a placed somatic
+address and every guide level is on the spine ruler, never past its ends; each
+path resolves on at least one side; no span has no length; every curve stays
+inside the body outline between its guides, sampled along each span; a gap is
+not drawn by any path; and the one sided paths fall on the side their organ is.
+The last group damages a copy of the tables one way at a time and each damage
+must be named. It prints every path and every gap, read off the run.
+
+## The torus and the aura, as physics
+
+Added 11 December with the torus-aura-physics build (`engine/charfield.js`).
+Headless, about a second, in gates-fast.
+
+    ./atuned_src/BUILD-engine.sh
+    node tests/torusaura.js
+
+The owner ruled the physics: the torus is inverse square radiation off the
+spine read as an antenna, its shape and reach set by where the seats are
+blocked, its speed and turbulence by how continuous the flow is from feet to
+crown; the aura is not inverse square, reaches a few inches, is dominated by
+the strongest seat and weighted to the top. The gate re-derives `torusField()`
+from the spec's formulas, written here independently of the engine's code,
+with the constants read out of the engine, and holds the two equal on every
+reference person, so a tuned constant passes and a changed formula fails by
+name. It holds the contract besides: G is 1 only when clear and falls again
+for a second block (the case a weakest link misses), shape is 1 on any evenly
+loaded chain, turbulence comes from steps and not load, an unanswered seat
+radiates at the integrity floor. `auricField(r).biofield` is held to the plain
+mean of the opens exactly, because the auric wire reads it; the new `aura` is
+held to a power mean between that mean and the strongest seat, and `auraAt` to
+exactly zero past its reach. `charOscAt`'s crest is tracked as the phase grows
+and must climb toward the crown. `chordOf` is null when unread. The source
+check holds that every field a renderer reads off `charSeatState` still
+exists, and that `CHC.SEATGY` is exported while anything reads it.
+
+The method is checked first on every run: the crest tracker must read a wave
+built to fall as falling (a first cut started on a trough and read both waves
+as climbing; the check caught it), and a G off by one percent must read as off.
+`charSeatState` still reads an unanswered seat as full integrity; that is
+printed, not gated, because the fix is its own ruling.
+
+Checked both ways: on main at 62692eb8 it fails TF0, TF0b, AU1 and OS1 (OS1
+being the wave travelling to the feet); against seven mutant engines (the wave
+reverted, G as a weakest link, null integrity read as full, biofield swapped
+for the aura level, ties going up, an aura with a tail, the crown end left out
+of turbulence) six fail by name. Ties going up survives, because no real field
+produces an exact tie between two crown-weighted seats. Read every count off
+the run.
+
 ## Becoming S1 to S3, Knowledge by seat, Summary's lead row
 
 Round RB. Two gates.
@@ -381,11 +448,11 @@ binds `localStorage`.
 ## The browser gates
 
     npm install playwright
-    node tests/design.js       17 checks · shell, one surface per tab, CSS coverage,
+    node tests/design.js       shell, one surface per tab, CSS coverage,
                                11px type floor, no all-caps
-    node tests/functional.js   262 checks · 10 personas x 5 tabs x 4 depths x 7 layers,
+    node tests/functional.js   10 personas x 5 tabs x 4 depths x 7 layers,
                                drills, figure fallback, zero JS errors
-    node tests/collide.js      40 checks · zero overlapping wheel nameplates,
+    node tests/collide.js      zero overlapping wheel nameplates,
                                every persona x every depth
     node tests/unpack.js       round PO, unpack every symbol: on the Summary reading,
                                the blueprint card, the sign chips, the left rail and
@@ -485,6 +552,19 @@ repo root.
 Google Fonts cannot be fetched and the two optional figure rasters are absent.
 Both are environmental. The vector figure is inline and always renders.
 
+## Screen guides
+
+    node tests/guide.js
+
+The per screen guide in `ui/guide.js`, in a real Chromium at 1600 and 390. It
+reads the screen list off `GUIDE` at run time, so a screen whose guide is
+written there is walked with no edit here; a key this gate has no route to
+reach fails by name rather than passing unwalked. For each: the circle shows
+at the tap floor, every row names an element that is on the page, one ring per
+row in view, Escape shuts it. Then the profile menu switch hides the circle on
+every screen, holds across a reload, and comes back; the card's own off line
+does the same; and reduced motion opens it with no transition.
+
 ## The paywall
 
     node tests/paywall.js
@@ -567,6 +647,46 @@ the app. The seed is printed, so a failure is reproducible from its seed alone.
 It found two defects in the sniffer underneath and three in its own invariants.
 Both kinds are worth the run.
 
+## The Field's background
+
+    node tests/fieldwash.js
+
+Added 6 December for the board's field-background item: as a person becomes
+more coherent or decoherent, the Field's background responds. `drawAura`
+(ui/wheel.js) takes its centre colour from coherence on the core's own ramp
+(`auraHue`) and its drift tempo from DQ (`AURA_PH`). The gate holds both, and
+the two silences: an unread field and an intake still filling keep the accent,
+a field at CQ 76 or over gets exactly the accent it always had, and reduced
+motion pins the phase. FW4 reads the painted canvas, not the function, so a
+hue that never reaches the screen fails. Checked both ways: 14 of 18 fail on
+the build before the change, all pass on it.
+
+## The auric field, from the engine to the paint
+
+    node tests/auricfield.js
+
+Added 11 December for the harmonic-unification task wire-auric-field.
+`auricField()` (engine/charfield.js) is the ruled auric field and had no
+caller; the aura the Avatar and the Character page paint came from
+chcloud.js's own blend (`auraOf`). Part A holds the function itself headless,
+on two built states and on Rosa and Gordon. Part B reads the source: a real
+caller under `atuned_src/ui`, and no write of the aura target (`auraT`) from a
+function that does not read it. Part C is real Chromium at 1600 and 390: the
+aura is painted for both people, then `auricField`'s answer is replaced inside
+the page with the other person's and the aura redrawn. If the paint does not
+move, the paint is not driven by it. The replace and redraw method is held
+against a known good case on every run (AK, chData's coherence). The torus
+rings' own seat openness (charSeatState over seatField and bandIg) is printed
+beside auricField's, seat by seat, and reported, not gated.
+
+It also holds the converse (AV8, AC8): Gordon painted with Rosa's field
+paints as Rosa does, with Vitality's breath divided out, so a second aura
+source cannot hide behind the first.
+
+Checked both ways: on main at ac49c066 it reads 36 passed, 17 failed, every
+red the wiring; merged with the wiring at 688232f3f it reads 53 passed, 0
+failed on three runs.
+
 ## Equivalence
 
 `tools/equiv.py` extracts every top-level declaration from two bundles and
@@ -609,3 +729,141 @@ carry because they depend on whether the profile is unread: a percent on an
 unread profile or off zero, a bare number on an unread profile, a count against
 a total at any scale, and a zero where a dash belongs. Nothing here is a typed
 count. Run it after a change a person can see, and read `COPY-VERIFY.md`.
+
+## Running the browser gates under load
+
+This project's build sessions share one machine with no promise that only one
+build runs at a time. Any gate above that launches real Chromium
+(`functional.js`, `design.js`, `boot.js`, `tools/monitor.js`) competes with
+every other build's own Chromium for the same RAM. Found 28 November, the hard
+way: five to eight builds each running their own browser gate at once filled a
+15GB box, the kernel OOM-killed the Chrome processes mid-run, and every kill
+cost a full wasted retry that produced nothing, over and over, for hours.
+Checking `uptime`/`ps aux | grep chrome` by hand before each attempt, which is
+what every build did that night, is a convention a build can forget or lose a
+race against another build making the same check at the same moment; it is not
+a fix.
+
+    tools/gate-lock.sh node tests/functional.js
+    tools/gate-lock.sh node tests/design.js
+    tools/gate-lock.sh node tools/monitor.js
+    tools/gate-lock.sh node tests/boot.js
+    tools/gate-status.sh
+
+Wrap every browser-driven gate invocation in it, in a build script or by hand,
+whenever more than one build might be running on this box at once. The call
+is the same as it was on 28 November and returns the gate's own exit code.
+
+**28 November: one slot.** A real `flock` on one shared lock file, so a second
+caller blocked and waited rather than launching its own Chromium alongside the
+first. Proven that night: a two-second holder and a caller starting 0.3
+seconds in measured a real 1.7 second wait; a caller given a one-second
+timeout against a five-second holder measured exit code 1.
+
+**30 November: two slots, because one became the bottleneck.** With every
+browser gate on the box behind one mutex, four callers sat queued at once
+when it was looked at, the longest for 49 minutes, behind one caller holding
+the only slot for a chain of more than twenty gates under a single hold.
+Measured on this machine that evening, read off the run and not assumed:
+
+- The box: 4 cores, 16GB of memory with no swap, about 14.5GB of it
+  available at rest, and about 1.9GB free on the disk that also holds `/tmp`
+  (95 percent used; the disk-full crash earlier that night was this disk).
+- One browser gate: 11 to 15 Chrome processes, and a peak of 1.0GB
+  (`monitor.js`), 1.2GB (`boot.js`) and 2.5GB (`functional.js`) of
+  proportional memory across every Chrome and node process on the box, so
+  that figure includes other builds' node work and overstates the gate.
+  About 1 to 1.6 cores of the 4. Under 20MB of disk for its browser profile.
+- Two at once, for real: `boot.js` from a clean tree in slot 2 while another
+  build's `functional.js` held slot 1. 29 passed in 135 seconds, against 139
+  seconds for the same gate alone earlier in that chain. Across the pair the
+  box averaged 68 percent busy with 24 percent idle, memory never fell below
+  13.4GB available and the disk never below 1.7GB free.
+
+So the ceiling on this box is CPU and the disk, not memory. Two gates fit
+beside the rest of the box's work with room to spare. Three would put the
+four cores at or past full, where timing-sensitive gates start to flake, and
+three was not measured, so it is not the default. The default is 2.
+
+How it works, all in `tools/gate-lock.sh`, none of it exotic:
+
+- A counting semaphore of `GATE_LOCK_SLOTS` flock files. Slot 1 is the old
+  lock file, `/tmp/mob-browser-gate.lock`, so a build still running the
+  one-slot script waits on the same file as slot 1 here and old and new
+  callers together never exceed the slot count. Slot K is that path with
+  `.K` added.
+- Waiters queue on one queue lock, and only the head of the queue polls for
+  a free slot, once a second.
+- The first gate always runs when it finds every slot free, exactly as
+  before. A second gate is admitted only while the box has at least 4000MB
+  of memory available and 800MB of disk free, so concurrency is never worse
+  than the old mutex and never the thing that fills the disk again. Below
+  the floor it says so once and waits.
+- The gate inherits the slot, as it did under `flock(1)`, so the slot stays
+  held while the gate lives even if the wrapper is killed. Chrome closes
+  inherited descriptors, checked in `/proc/<pid>/fd` on a live run. A stop
+  signal sent to the wrapper is passed to the gate.
+- Every finished gate, and every caller that timed out without running,
+  appends one line to `/tmp/mob-browser-gate.d/history.log`: slot, wait,
+  hold, exit code, command.
+
+Proven 30 November, timed to the millisecond with sleep stand-ins on a
+private lock: one slot and three callers ran strictly one after another (the
+old behaviour, as the known good case); two slots and three callers ran
+exactly two at once, the third starting when the first finished; two slots
+and five callers never exceeded two; three slots and four callers ran exactly
+three; with the disk floor set out of reach, two slots ran one at a time and
+said why; an old-style `flock(1)` caller holding slot 1 plus three new callers
+never exceeded two at once; a full house with a two second timeout exited 1
+without running; a stop signal reached the gate and the wrapper returned its
+exit code. Then the real `boot.js` run above, on the live lock.
+
+**Checking it, every round.** `tools/gate-status.sh` is read only. It reads
+the kernel's own lock table, not the notes the wrapper writes, and shows each
+slot, who holds it, what that caller is running right now, how long it has
+held it and how long it waited, every waiter longest first (old-style callers
+included), memory, disk and load against the floors, and the last five
+finished gates. `tools/gate-status.sh --brief` is one line for the end of a
+round. It exits 2 when something wants a look: a slot held past
+`GATE_STATUS_WARN_MIN` minutes (default 45) is flagged LONG, and a slot whose
+caller has exited while something it started still holds it is flagged
+ORPHAN with that process named. Neither is killed; a chain of gates under
+one hold can legitimately run long, and the board says what it is so a
+person or an agent can decide.
+
+**Tuning, with no code change.** `GATE_LOCK_SLOTS` (default 2; 1 is the old
+mutex exactly), `GATE_LOCK_TIMEOUT` (seconds to wait, default 1800, then exit
+1 without running), `GATE_LOCK_MIN_MEM_MB` (default 4000) and
+`GATE_LOCK_MIN_DISK_MB` (default 800) for the second-gate floors, and
+`GATE_STATUS_WARN_MIN` for the board. Set the same `GATE_LOCK_SLOTS` for the
+board as for the callers. Raise the slot count only after measuring three at
+once on the box in hand, the way two was measured above, and write the date
+and the numbers here when you do.
+
+**Take a slot once per gate, never once per batch.** A script that wraps a
+whole list of gates in one call to the wrapper holds one slot for the whole
+list. On 30 November one such call held slot 1 for 1 hour 19 minutes while
+another build's single `collide.js` waited behind it for an hour, even though
+slot 2 was turning over a gate every two minutes the whole time. Two slots
+only help if every caller gives its slot back between gates. So:
+
+    for g in tests/collide.js tests/design.js tools/monitor.js; do
+      tools/gate-lock.sh node "$g"
+    done
+
+and never `tools/gate-lock.sh bash my-whole-list.sh`. The wrapper does not
+force a hold to end, because the only way to end a hold is to kill a gate
+mid-run, which is the wasted retry this lock exists to prevent. The board
+makes a batch visible instead: its `caller:` line names the script and its
+`now:` line names the gate inside it, and past 45 minutes it is flagged LONG.
+
+**A worktree branched before 30 November still has the one-slot script.**
+Every checkout carries its own `tools/gate-lock.sh`, and one made before
+this change runs the old copy, which only ever waits on slot 1. That is
+safe, because slot 1 is the same file and the slot count is never exceeded,
+but such a caller never gets slot 2 and queues behind every other old-style
+caller. Until that worktree is rebased past this change, call the shared
+checkout's copy by its absolute path from inside it, for example
+`/home/user/MOB/tools/gate-lock.sh node tests/collide.js`, which is what the
+anatomy build did on 30 November to reach slot 2. `tools/gate-status.sh`
+marks those callers "old-style" so they can be found.

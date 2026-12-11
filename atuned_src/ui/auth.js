@@ -83,7 +83,13 @@ function authSession(){
    engine/schema.js proves its own. A set that did not throw is not a set that
    landed. */
 function authKeep(s){
+ var changed=AUTH_S!==s||!s;
  AUTH_S=s; AUTH_READ=true;
+ if(changed&&typeof srcModelInvalidate==='function')srcModelInvalidate();
+ /* A local Source history opt-in belongs to the session that made it.
+    Do not carry it into sign-in, sign-out or a replacement session. */
+ if(changed&&typeof srcChangeHistory==='function')srcChangeHistory(null);
+ if(typeof studioScopeSync==='function')studioScopeSync();
  if(typeof STORE_BOUND==='undefined'||!STORE_BOUND)return false;
  var txt=s?JSON.stringify(s):'';
  try{ STORE.set(AUTH_KEY,txt); return STORE.get(AUTH_KEY)===txt; }catch(e){ return false; }}
@@ -423,6 +429,11 @@ function profileSyncImport(remote,remoteVersion){
  var text=JSON.stringify(remote);
  var imported=pImport(text,true);
  if(!imported)return {ok:false, why:(typeof importError==='function'&&importError())||null};
+ /* studioScopeSync, main's own addition since this branch forked: the voice
+    cache is keyed to CURP and the session, and an import can swap CURP out
+    from under it, so the cache is rescoped here the same way every other
+    caller that can change CURP or the session already does. */
+ if(typeof studioScopeSync==='function')studioScopeSync();
  var list=PROFILES, beside=false;
  for(var i=list.length-1;i>=0;i--){
   if(list[i]&&list[i]!==imported){ if(list[i].id===imported.id)list.splice(i,1); else beside=true; }
@@ -631,15 +642,21 @@ function profileSyncOff(){
    base is the host the path is appended to, AUTH_API unless a caller names
    another: the feedback relay is on the site's own host and not the Worker's,
    and a second fetch for it would be a second seam. */
-function authCall(method,path,body,token,blob,base,extraHeaders){
+function authCall(method,path,body,token,blob,base,extraHeaders,wait,abortSignal){
  return new Promise(function(done){
-  var ctl=null, timer=null, over=false;
-  var end=function(r){ if(over)return; over=true; clearTimeout(timer); done(r); };
+  var ctl=null, timer=null, over=false, onAbort=null;
+  var end=function(r){ if(over)return; over=true; clearTimeout(timer);
+   if(abortSignal&&onAbort)abortSignal.removeEventListener('abort',onAbort); done(r); };
   if(typeof fetch!=='function'){ end({ok:false, status:0, body:null}); return; }
   try{ ctl=new AbortController(); }catch(e){ ctl=null; }
+  if(abortSignal){
+   onAbort=function(){if(ctl)try{ctl.abort();}catch(e){} end({ok:false,status:0,body:null,cancelled:true});};
+   if(abortSignal.aborted){onAbort();return;}
+   abortSignal.addEventListener('abort',onAbort,{once:true});
+  }
   timer=setTimeout(function(){
    if(ctl)try{ ctl.abort(); }catch(e){}
-   end({ok:false, status:0, body:null, late:true}); },AUTH_WAIT_MS);
+   end({ok:false, status:0, body:null, late:true}); },wait||AUTH_WAIT_MS);
   var h={};
   if(body)h['Content-Type']='application/json';
   if(token)h.Authorization='Bearer '+token;
@@ -921,6 +938,7 @@ function authReset(pw,again){
    saying the session had already ended, which is the same result. */
 function authSignOut(){
  var s=authSession();
+ if(typeof srcChangeHistory==='function')srcChangeHistory(null);
  if(!s){profileSyncStop();return Promise.resolve({ok:true, say:'Not signed in.'});}
  /* Name this browser's pass so the Worker can end it. A 200 from the sign-out
     route only proves that the account session ended: the Worker separately
@@ -929,6 +947,10 @@ function authSignOut(){
  var namedPass=!!(f&&f.id&&f.credential);
  var body=namedPass?{funnel:{id:f.id,credential:f.credential}}:null;
  return authCall('POST','/v1/auth/signout',body,s.token).then(function(r){
+  // A replacement sign-in may have landed while the old request was in flight.
+  // Its session and first-visit pass belong to the new visit, not this response.
+  var current=authSession();
+  if(!current||current.token!==s.token)return {ok:false,stale:true,say:'The sign-in changed while signing out. The current visit was not changed.'};
   profileSyncStop();
   var gone=authForget(), visit=authFunnelClear();
   if(!gone)return {ok:false,
@@ -975,6 +997,7 @@ function authSignOut(){
 function authAccountDelete(){
  var s=authSession();
  if(!s)return Promise.resolve({ok:false, say:'Not signed in, so there is no account here to delete.'});
+ if(typeof srcChangeHistory==='function')srcChangeHistory(null);
  return authCall('DELETE','/v1/me',null,s.token).then(function(r){
   var b=(r.body&&typeof r.body==='object')?r.body:{};
   if(r.ok&&b.deleted===true)return authGone(b);
@@ -1001,8 +1024,16 @@ function authGone(b){
  if(b.billedElsewhere==='apple'||b.billedElsewhere==='google')
   lines.push('A plan bought through '+(b.billedElsewhere==='apple'?'the App Store':'Google Play')
    +' keeps charging until you cancel it there.');
- lines.push('Removed from our server: your email, your password, your sign in on every device, '
-  +'and everything it held under the account.');
+ /* 6 December: this said "and everything it held under the account", which
+    overclaims, because the server keeps the dated activity list named below.
+    The server's own lists are read now (index.js quitAccount in Reboot-OS):
+    removed, kept, and retrying, so a first-visit record it deleted is said as
+    deleted and one still pending is said as pending, never as kept. */
+ lines.push('Removed from our server: your email, your password and your sign in on every device.');
+ var retrying=Array.isArray(b.retrying)?b.retrying:[];
+ if(Array.isArray(b.removed)&&b.removed.indexOf('first_visit')>=0)
+  lines.push('Removed from our server: your first-visit record, which is the topic you picked, '
+   +'when you finished each step, your starter gift and the pass that joined it to the account.');
  /* the server's own names for what it kept, each said once. A name this
     build does not know is still said, in the server's word, because a thing
     kept and not mentioned is the defect this receipt exists for */
@@ -1013,6 +1044,9 @@ function authGone(b){
   payment_history:'Kept by Stripe, the company that takes the card: its own record of your past payments.'};
  (Array.isArray(b.kept)?b.kept:[]).forEach(function(k){
   if(typeof k!=='string')return;
+  if(k==='first_visit'&&retrying.indexOf(k)>=0){
+   lines.push('Not removed yet: your first-visit record. The server did not finish deleting it '
+    +'and tries again every hour until it is gone.'); return;}
   lines.push(said[k]||('Kept on our server: '+k.replace(/_/g,' ')+'.'));});
  lines.push('This record is still on this device'+(dropped?', and its plan reads Free now':'')
   +'. Delete it under Profiles to remove it here too.');
@@ -1047,8 +1081,17 @@ function authCheck(){
      Stripe, and the payment still happened, so it says where the plan is */
   if(back==='done')status('Payment finished. Log in from Account to bring the plan onto this record.','fail');
   return Promise.resolve(null);}
+ /* The boot check may return after the person opens another record.
+    Its paid-plan reply must not apply to the newly selected record. */
+ var record=typeof CURP==='undefined'?null:CURP;
+ /* The boot /v1/me and explicit plan reads share one freshness order.
+    A newer response always wins, even across these two entrypoints. */
+ var requestId=authPlanRead._requestId=(authPlanRead._requestId||0)+1;
  AUTH_PLAN_READ_AT=Date.now();
  return authCall('GET','/v1/me',null,s.token).then(function(r){
+  // A late boot response must not resurrect a signed-out or replaced session.
+  var current=authSession();
+  if(authPlanRead._requestId!==requestId||!current||current.token!==s.token||(typeof CURP==='undefined'?null:CURP)!==record)return 'stale';
   var acc=r.body&&r.body.account;
   var redraw=function(){
    if(typeof S!=='undefined'&&typeof TAB!=='undefined'&&S.tab===TAB.SETTINGS
@@ -1099,8 +1142,8 @@ function authPlanCheckout(tier){
   if(typeof url!=='string'||!url)
    return {ok:false, say:'The server answered without a checkout page. Nothing has changed.'};
   return {ok:true, url:url};});}
-/* THE VOICE, one line of audio from the reboot-os Worker's
-   POST /v1/voice/synthesize, which asks ElevenLabs with a key that lives only
+/* THE VOICE, one line of OpenAI audio from the reboot-os Worker's
+   POST /v1/voice/synthesize, which asks OpenAI with a key that lives only
    on the server. D17 in QUESTIONS.md is why it goes this way round: a key in
    this file is a key every person who opens the file can read and spend, so
    this side holds nothing but a random code of its own, plus the person's
@@ -1134,12 +1177,164 @@ function authVoiceDevice(){
  VOICE_DEV=v;
  try{ if(typeof STORE_BOUND!=='undefined'&&STORE_BOUND)STORE.set(VOICE_DEV_KEY,v); }catch(e){}
  return v;}
-function authVoice(text,style){
- var s=authSession(), b={text:text, style:style||'list'};
+function authVoice(text,style,voice,signal){
+ // The UI offers four allowlisted OpenAI voices. Send only the name, not a model or key.
+ var pick=voice||(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.voiceName)||'marin';
+ if(['marin','cedar','coral','sage'].indexOf(pick)<0)pick='marin';
+ var s=authSession(), b={text:text, style:style||'list', voice:pick};
  if(!s)b.device=authVoiceDevice();
- return authCall('POST','/v1/voice/synthesize',b,s?s.token:null,true).then(function(r){
+ return authCall('POST','/v1/voice/synthesize',b,s?s.token:null,true,undefined,undefined,undefined,signal).then(function(r){
   if(r.ok&&r.body&&typeof r.body.size==='number'&&r.body.size>0)return {ok:true, blob:r.body};
   return {ok:false, status:r.ok?502:r.status, late:!!r.late};});}
+/* CR-06: a capability probe contains no conversation, device or account.
+   Choose the buffered route before spending if the browser or server cannot
+   stream. Once a streaming POST is made, never synthesize that line again. */
+var VOICE_STREAM_REV='voice-stream-mp3-1', VOICE_STREAM_CAP=null, VOICE_STREAM_PROBE=0;
+function authVoiceStreamSupported(){
+ try{return typeof MediaSource==='function'&&MediaSource.isTypeSupported('audio/mpeg')&&typeof ReadableStream==='function'&&typeof AbortController==='function';}
+ catch(e){return false;}
+}
+/* A greeting never waits for a cold capability request. */
+function authVoiceStreamCached(){
+ var c=VOICE_STREAM_CAP,now=Date.now();
+ return !!(authVoiceStreamSupported()&&c&&c.base===AUTH_API&&now>=c.at&&now-c.at<60000&&c.ready);
+}
+function authVoiceStreamReady(signal){
+ if(!authVoiceStreamSupported()||(signal&&signal.aborted))return Promise.resolve(false);
+ var base=AUTH_API,now=Date.now(),c=VOICE_STREAM_CAP;
+ if(c&&c.base===base&&now>=c.at&&now-c.at<60000)return Promise.resolve(c.ready);
+ // Only the newest outstanding probe may establish a fresh capability.
+ var probe=++VOICE_STREAM_PROBE;
+ return authCall('GET','/v2/voice/capabilities',null,null,false,base,undefined,1500,signal).then(function(r){
+  if((signal&&signal.aborted)||base!==AUTH_API||probe!==VOICE_STREAM_PROBE)return false;
+  var ready=!!(r.ok&&r.body&&r.body.state==='ready'&&r.body.revision===VOICE_STREAM_REV);
+  VOICE_STREAM_CAP={base:base,at:Date.now(),ready:ready};return ready;
+ });
+}
+function authVoiceStream(text,style,voice,signal){
+ if(signal&&signal.aborted)return Promise.resolve({ok:false,cancelled:true,status:0});
+ var pick=voice||(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.voiceName)||'marin';
+ if(['marin','cedar','coral','sage'].indexOf(pick)<0)pick='marin';
+ var s=authSession(),b={text:text,style:style,voice:pick,delivery:VOICE_STREAM_REV};
+ if(!s)b.device=authVoiceDevice();
+ var ctl=new AbortController(),closed=false,timer;
+ var close=function(){
+  if(closed)return;closed=true;clearTimeout(timer);
+  if(signal)signal.removeEventListener('abort',close);
+  try{ctl.abort();}catch(e){}
+ };
+ if(signal)signal.addEventListener('abort',close,{once:true});
+ timer=setTimeout(close,AUTH_WAIT_MS);
+ var h={'Content-Type':'application/json'};if(s)h.Authorization='Bearer '+s.token;
+ return Promise.resolve().then(function(){
+  if(ctl.signal.aborted)throw Error('cancelled');
+  return fetch(AUTH_API+'/v2/voice/stream',{method:'POST',headers:h,body:JSON.stringify(b),
+   signal:ctl.signal,cache:'no-store',credentials:'omit'});
+ }).then(function(r){
+  if(closed||!r.ok||!r.body||!/^audio\/mpeg(?:;|$)/i.test(r.headers.get('content-type')||'')){
+   close();return {ok:false,status:r.ok?502:r.status,cancelled:!!(signal&&signal.aborted)};
+  }
+  return {ok:true,stream:r.body,close:close};
+ },function(){close();return {ok:false,status:0,cancelled:!!(signal&&signal.aborted)};});
+}
+/* SOURCE AI'S WRITTEN REPLIES, Stage 7 of the Source AI Companion plan, the
+   reboot-os Worker's GET /v1/talk and POST /v1/talk/reply (atuned/server/src/
+   talk.js). The same shape as the voice above and for the same reason: the
+   key to the model lives only on the server, so this side holds nothing but
+   the voice's own random device code.
+
+   NO SESSION, EVEN WHEN SIGNED IN. The plan's term is that no account id
+   travels with a turn, and a bearer header would let the server join the
+   words to an account. authCall sends Authorization only when handed a
+   token, so the null below is the whole of that promise, the feedback
+   sender's rule (authFeedback) for the same reason.
+
+   WHAT IS SENT IS WHAT THE CALLER HANDS IN, and the caller (srcModelAsk, ui/
+   storyui.js) hands in one turn with the name already taken out by
+   srcModelStrip (engine/srcmodel.js). Nothing here reads the record.
+
+   A SHORTER WAIT THAN A SIGN IN. The server gives the model nine seconds and
+   this gives the whole round trip eleven: a reply later than that is a
+   person left looking at nothing, and the turn is answered from the device.
+
+   Both resolve, never reject, like every call in this file.
+   authTalkState: {ok, on, by}; on is false for any answer that is not a
+   clear yes, so a server too old to have the route, or one that cannot be
+   reached, is off and never asked for a reply.
+   authTalk: {ok, line, left} or {ok:false, status, code}, code being the
+   server's own word ('off', 'cap', 'bad', 'upstream'), or 'net' when no
+   server answered. */
+var AUTH_TALK_WAIT_MS=11000;
+function authTalkState(){
+ return authCall('GET','/v2/talk/capabilities',null,null,false,undefined,undefined,AUTH_TALK_WAIT_MS).then(function(r){
+  if(r.status===404)return authCall('GET','/v1/talk',null,null,false,undefined,undefined,AUTH_TALK_WAIT_MS)
+   .then(function(old){var v1=authTalkStateV1(old);
+    /* A v1 Worker cannot enforce a provider match at dispatch. Stay local. */
+    return v1.on?{ok:true,on:false,by:'',state:'incompatible',version:1,legacy:true}:v1;});
+  var b=r.body;
+  /* v2ready names only whether the conversation route itself may be called
+     (reboot-os talkCapabilities, b.v2.state), never v1's own readiness: a
+     server with v1 on and v2 still configured-off answers v2ready false,
+     and srcModelAsk falls back to the v1 call it has always made. */
+  if(r.ok&&b&&b.version===2&&b.v1&&b.v1.state==='ready'&&
+     typeof b.provider==='string'&&b.provider)return {ok:true,on:true,by:b.provider,state:'ready',version:2,
+   v2ready:!!(b.v2&&b.v2.state==='ready'&&b.identityVersion===SRC_IDENTITY.version),
+   recoveryReady:!!(b.v2&&b.v2.state==='ready'&&b.identityVersion===SRC_IDENTITY.version&&b.conversationRevision===SRC_TALK_RECOVERY_REVISION)};
+  if(r.ok&&b&&b.version===2&&b.v1&&b.v1.state==='configured-off')
+   return {ok:true,on:false,by:'',state:'configured-off',version:2,v2ready:false};
+  return {ok:false,on:false,by:'',state:r.late||!r.status||r.status>=500&&r.status!==503?
+   'temporarily-unavailable':r.status===429?'capped':r.status===503?'configured-off':'incompatible',
+   version:0,status:r.status||0,v2ready:false};
+ });}
+function authTalkStateV1(r){
+  var b=r&&r.body;
+  if(r.ok&&b&&b.on===true&&typeof b.by==='string'&&b.by)
+   return {ok:true,on:true,by:b.by,state:'ready',version:1};
+  var state=r.late?'temporarily-unavailable':!r.status?'temporarily-unavailable':
+   r.status===404?'incompatible':r.status===429?'capped':
+   r.status>=500&&r.status!==503?'temporarily-unavailable':
+   r.ok&&b&&b.on===false?'configured-off':r.status===503?'configured-off':'incompatible';
+  return {ok:!!r.ok,on:false,by:'',state:state,version:0,status:r.status||0};}
+/* kind is one of the three engine/srcmodel.js names (srcModelKind), which
+   picks one of the server's own fixed instructions and shapes nothing else;
+   a server from before it ignores the field and answers as a said back turn */
+function authTalk(text,kind,abortSignal,provider){
+ var b={text:String(text||''), kind:String(kind||'say'), device:authVoiceDevice(),
+  provider:String(provider||''), consentVersion:2};
+ return authCall('POST','/v1/talk/reply',b,null,false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
+  var j=r&&r.body;
+  if(r.ok&&j&&typeof j.line==='string')return {ok:true, line:j.line, left:typeof j.left==='number'?j.left:null};
+  return {ok:false, status:r.status, code:r.cancelled?'cancelled':r.late?'timeout':
+   (j&&typeof j.code==='string')?j.code:r.status===429?'cap':r.status===503?'off':
+   r.status===404?'incompatible':r.status?'upstream':'net'};});}
+/* CQAI-006. act is one of engine/srctalk2.js's srcModelAct names; recent is
+   engine/srctalk2.js's srcTalkRecent, already redacted per entry, or [] when
+   the session-scope grant (srcModelConsentSession) is not standing -- sent
+   either way, since an empty list and no field name the same thing to the
+   route (reboot-os src/talk.js), and always sending the field keeps one
+   shape rather than two. Same answer shape as authTalk, plus act, so a
+   caller does not need to know which version answered it. */
+function authTalk2(text,act,recent,abortSignal,provider,revision){
+ var b={text:String(text||''), act:String(act||'say'), device:authVoiceDevice(),
+  recent:Array.isArray(recent)?recent:[], provider:String(provider||''), consentVersion:2,
+  identityVersion:SRC_IDENTITY.version};
+ if(revision)b.conversationRevision=revision;
+ return authCall('POST','/v2/talk/reply',b,null,false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
+  var j=r&&r.body;
+  // Recovery-1 already promises these response fields. The echoed act is
+  // transport consistency, not a judgment of what the reply actually does.
+  if(r.ok&&revision&&(revision!==SRC_TALK_RECOVERY_REVISION||!j||
+     j.version!==2||j.identityVersion!==SRC_IDENTITY.version||
+     j.conversationRevision!==revision||j.act!==b.act||
+     typeof j.requestId!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(j.requestId)||
+     !Number.isSafeInteger(j.left)||j.left<0||
+     typeof j.text!=='string'||!j.text.trim()||j.text.length>600))
+   return {ok:false,status:r.status,code:'invalid_schema'};
+  if(r.ok&&j&&j.version===2&&j.identityVersion===SRC_IDENTITY.version&&typeof j.text==='string'&&(!revision||j.conversationRevision===revision))
+   return {ok:true, line:j.text, left:typeof j.left==='number'?j.left:null, act:j.act,version:2,conversationRevision:j.conversationRevision};
+  return {ok:false, status:r.status, code:r.cancelled?'cancelled':r.late?'timeout':
+   (j&&typeof j.code==='string')?j.code:r.status===429?'cap':r.status===503?'off':
+   r.status===404?'incompatible':r.status?'upstream':'net'};});}
 /* MANAGE BILLING, the second half of the same seam. The server asks Stripe for a Customer
    Portal session for this account's own customer and hands back its URL, and that page is
    where a plan is moved, a card replaced or a plan stopped. Nothing is sent but the session:
@@ -1275,8 +1470,27 @@ function authPlanTake(b){
 function authPlanRead(){
  var s=authSession();
  if(!s)return Promise.resolve({ok:false, took:'signed out'});
+ var record=typeof CURP==='undefined'?null:CURP;
+ /* Multiple server reads can finish out of order. Only the newest request
+    may change this record's paid tier; an older paid response is stale even
+    when both requests used the same session and opened record. */
+ var requestId=authPlanRead._requestId=(authPlanRead._requestId||0)+1;
  AUTH_PLAN_READ_AT=Date.now();
  return authCall('GET','/v1/me',null,s.token).then(function(r){
+  // The response belongs to this session and the record that requested it.
+  // Never grant a late response to a different account or newly opened record.
+  var current=authSession();
+  if(authPlanRead._requestId!==requestId||!current||current.token!==s.token||(typeof CURP==='undefined'?null:CURP)!==record)
+   return {ok:false,took:'stale'};
+  if(r.status===401){
+   // A definitive refusal is not offline. Match the boot check: end this
+   // session without changing the established cached-plan/offline policy.
+   profileSyncStop(); authForget(); authPlanArm();
+   if(typeof S!=='undefined'&&typeof TAB!=='undefined'&&S.tab===TAB.SETTINGS
+    &&typeof renderAccount==='function')renderAccount();
+   status('Signed out. The server has ended the sign in on this browser. Log in again from Account.','fail');
+   return {ok:false,took:'ended',status:401};
+  }
   if(!r.ok||!r.body)return {ok:false, took:'unread', status:r.status};
   var took=authPlanTake(r.body.billing);
   authPlanArm();

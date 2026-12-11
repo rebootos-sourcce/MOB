@@ -192,8 +192,8 @@ g('QC5 · point 7: a pattern is said only about a claim with the evidence for it
   'and still refused once it came back: since the seam package a place needs the person\'s yes, not only more evidence');
  ok(fails(vet('You wrote “furious” twice. What did you do?',twice,{cand:{target:'solar',dim:'behaviour'}})).indexOf(7)<0,
   'saying the word came back twice is allowed: it is their own words, counted');
- ok(fails(vet('You wrote “furious”. It lands behind your stomach. What did you do?',twice,{cand:{target:'solar',dim:'behaviour'},verdicts:[{seat:'solar',v:'yes'}]})).indexOf(7)<0,
-  'and the place is allowed once the person said yes to it');
+ ok(fails(vet('You wrote “furious”. It lands behind your stomach. What did you do?',twice,{cand:{target:'solar',dim:'behaviour'},verdicts:[{seat:'solar',v:'yes'}]})).indexOf(7)>=0,
+  'OVERRIDDEN 5 December: a yes to the word is not a yes to a place, so the place is still refused (the owner: "ask them", not guess)');
  ok(fails(vet('Where in your chest do you feel it?','My chest is tight. My chest is tight.',{cand:{target:'heart',dim:'body'}})).indexOf(7)<0,
   'a place word the person wrote is their own language and is always theirs to hear back');}
 
@@ -255,13 +255,13 @@ g('QC8 · a line that says and does not ask: Mirror is always allowed, Name only
 {const once='I was furious at him.', L=evLedger(once,[],{});
  ok(srcVetSay('You wrote “furious”.',{text:once,ledger:L},'solar').ok,'saying the person\'s own word back passes');
  ok(!srcVetSay('You wrote “furious”. It lands behind your stomach.',{text:once,ledger:L},'solar').ok,'saying where one mention lands does not');
- ok(srcVetSay('You wrote “furious”. It lands behind your stomach.',{text:once,ledger:evLedger(once,[],{verdicts:[{seat:'solar',v:'yes'}]})},'solar').ok,
-  'unless the person already said yes to it');
+ ok(!srcVetSay('You wrote “furious”. It lands behind your stomach.',{text:once,ledger:evLedger(once,[],{verdicts:[{seat:'solar',v:'yes'}]})},'solar').ok,
+  'and not after a yes either, 5 December: only the person\'s own place word places it');
  ok(srcVetSay('x',{text:'x'},null).checks.map(c=>c.n).join()==='3,6,7','and it is points 3, 6 and 7 of the same code, not a second rule');}
 
 g('QC8b · a place said as a guess, 17 November: allowed from the first mention, and only when the same sentence says it is a guess');
 {const once='I was furious at him.', L=evLedger(once,[],{}), say=(l,LL,t)=>srcVetSay(l,{text:once,ledger:LL||L},t===undefined?'solar':t).ok;
- ok(say('You said “furious”. My guess is it sits behind your stomach.'),'a guess about one mention passes: Source AI may think out loud');
+ ok(!say('You said “furious”. My guess is it sits behind your stomach.'),'OVERRIDDEN 5 December: a guessed place is held, the owner: "doesn\'t need to guess the person\'s body location. It needs to ask them."');
  ok(!say('You said “furious”. It lands behind your stomach.'),'the same place said flat on one mention is still refused: the invariant holds');
  ok(!say('It lands behind your stomach. Maybe.'),'a hedge in the next sentence does not hedge this one, point 7 reads sentences apart');
  ok(!say('My guess is it sits behind your stomach.',evLedger(once,[],{verdicts:[{seat:'solar',v:'no'}]})),'no guess about a seat the person already turned down');
@@ -269,6 +269,44 @@ g('QC8b · a place said as a guess, 17 November: allowed from the first mention,
  ok(!say('My guess is it sits behind your stomach.',L,null),'and none about no claim at all');
  ok(EV_PLACEABLE.join()==='confirmed,corrected'&&E.EV_GUESSABLE.indexOf('candidate')>=0&&E.EV_GUESSABLE.indexOf('rejected')<0,
   'the fact gate is unchanged, and the guess gate is the wider one beside it');}
+
+g('PLACE · ask where, do not guess where, 5 December: "It needs to ask them. And it doesn\'t need to ask them right out of the gate."');
+{const srcVetLine=E.srcVetLine, say=(l,t,L,seat)=>srcVetLine(l,{text:t,ledger:L,kind:'talk',target:seat}).ok;
+ /* the repro: on one mention the old engine let the guess through */
+ const one='I was furious at him.', L1=evLedger(one,[],{});
+ ok(!say('You said “furious”. My guess is it sits behind your stomach.',one,L1),'no guessed place on the first word, at any exit, about any claim');
+ ok(!say('You said “furious”. My guess is it sits behind your stomach.',one,L1,'solar'),'and not about the claim it would be guessing at');
+ ok(say('You said “furious”.',one,L1,'solar'),'their word back still passes');
+ /* srcPlaceSaid reads only where the person said */
+ ok(typeof E.srcPlaceSaid==='function'&&Object.keys(E.srcPlaceSaid(one).seats).length===0&&E.srcPlaceSaid(one).words.length===0,'"I was furious" names no place, so nothing is placed');
+ const ps=E.srcPlaceSaid('It sits in my upper belly and my hands shake.');
+ ok(ps.seats.solar==='upper belly'&&ps.words.length===1,'a two word place outranks its word, and an ordinary-sense word (hands) is left out: '+JSON.stringify(ps));
+ ok(Object.keys(E.srcPlaceSaid('I want to end my life. My chest hurts.').seats).length===0,'nothing is read off an entry the safety stop holds');
+ /* the ledger carries it, and point 7 answers to it alone */
+ const four='I was furious at him. He yelled at me. Still furious tonight. It sits in my upper belly.', L4=evLedger(four,[],{});
+ ok(L4.claims.solar&&L4.claims.solar.placed==='upper belly','the claim is placed by the person\'s own place word');
+ ok(say('It lands behind your stomach.',four,L4,'solar'),'and once placed, the place is said back as fact');
+ ok(!say('It lands behind your stomach.',four,evLedger(four,[],{verdicts:[{seat:'solar',v:'no'}]}),'solar'),'but never over a no');
+ const yes=evLedger(one,[],{verdicts:[{seat:'solar',v:'yes'}]});
+ ok(!say('It lands behind your stomach.',one,yes,'solar'),'a yes to the word is not a yes to a place');
+ /* the pacing, the team's pick: three things said, and the feeling came back */
+ const r=(t)=>{const L=evLedger(t,[],{}); return E.srcPlaceReady(L,t,L.thread);};
+ ok(E.SRC_PICTURE===3,'the picture is three things said (the team\'s pick, open to his correction)');
+ ok(!r(one).ok&&/building the picture/.test(r(one).why),'not right out of the gate: one thing said, '+r(one).why);
+ ok(!r('I was furious at him. Still furious.').ok,'not at two');
+ ok(!r('I was furious at him. He yelled at me. I left the room.').ok&&/come back/.test(r('I was furious at him. He yelled at me. I left the room.').why),
+  'not at three when the feeling was said once: the picture is of something that comes back');
+ const three='I was furious at him. He yelled at me. Still furious tonight.';
+ ok(r(three).ok,'three things said and the feeling came back: it may ask where, '+r(three).why);
+ ok(!r(three+' My chest is tight.').ok&&/already said where/.test(r(three+' My chest is tight.').why),'never once they said where');
+ const L3=evLedger(three,[],{});
+ ok(!E.srcPlaceReady(L3,three,L3.thread,{passed:true}).ok,'never after Move on');
+ ok(!E.srcPlaceReady(evLedger(three,[],{verdicts:[{seat:'solar',v:'no'}]}),three,'solar').ok,'never about a claim they turned down');
+ /* the question is his document's own, and passes all ten checks when it is time */
+ const body=SRC_FAMILY.find(f=>f.family==='body');
+ ok(body&&body.q==='Where do you feel it right now?','the question is his document\'s own body line, word for word');
+ ok(srcVet(Object.assign({},body,{target:L3.thread}),{text:three,ledger:L3,asked:[]}).ok,'and it passes all ten checks once the picture is built');
+ ok(srcVetLine('You said “furious”. '+body.q,{text:three,ledger:L3,kind:'talk',target:L3.thread}).ok,'and the line check, Stage 5, with their word in front of it');}
 
 g('SK1 · the seam package\'s lifecycle: each of the eight states lands on one of its states, or on none, and the one-event rule holds');
 {const {evSeamState,EV_SEAM_STATES,EV_SEAM_NEVER}=E;
@@ -343,6 +381,37 @@ g('SK2b · a turn that is only talk: a check, a question to Source AI, a greetin
  ok(a('I was afraid all night.')===null&&a('')===null,'and a feeling is not an act at all');
  ok(a('Can you hear me? I have been so anxious about the meeting tomorrow morning at the office.')===null,'a long turn is never an act, whatever it opens on');}
 
+g('SK2c · an apology, a goodbye behind "okay", and a grade or a cause asked of Source AI, 5 December');
+/* tests/srcai-companion-stage0.js: "Sorry, I am rambling.", "Okay, I gotta
+   go, talk later.", "Do you think that is weird?" and "Why do I keep doing
+   that?" each fell to the listening pool. The nulls are the boundary: a
+   sorry about another person, a goodbye someone else said, a long turn. */
+{const {srcAct}=E, a=t=>{const r=srcAct(t);return r&&r.act;};
+ [['Sorry, I am rambling.','sorry'],['Sorry.','sorry'],['My bad.','sorry'],['Oh sorry, I went off there.','sorry'],
+  ['Okay, I gotta go, talk later.','bye'],['I have to go now.','bye'],['Well, that is all.','bye'],['Okay thanks.','thanks'],
+  ['Do you think that is weird?','ask'],['Is that normal?','ask'],['Am I crazy?','ask'],['Would you say that is too much?','ask'],
+  ['Why do I keep doing that?','ask'],['Why am I like this?','ask'],
+  ['I’m sorry I hurt her.',null],['Sorry about my dad.',null],['She said bye and left.',null],['Okay so then she said bye.',null],
+  ['I gotta go to the doctor tomorrow morning at nine.',null],['Why did my dad hit me?',null],['My sister thinks that is weird.',null]]
+ .forEach(([t,want])=>ok(a(t)===want,'act: '+JSON.stringify({t,want,got:a(t)})));}
+
+g('SOURCE peer: conversational controls respect speech attribution and clause scope');
+{const cases=[["Please just hear me out.","vent"],["I only want you to listen.","vent"],["Can you just listen for now?","listen_pause"],["I just want to be heard.","vent"],["Please stop asking me questions.","move_on"],["I want to talk about something different.","shift"],["Can we move on?","move_on"],["I just need to vent.","vent"],["That is not me.","reject"],["My friend said, I don't need advice right now.",null],["I wish my boss would just hear me out.",null],["My sister asked me to stop asking questions.",null],["I told her I only want you to listen.",null],["I don't want you to just listen.",null],["I said, let's leave that there.",null],["I don't mind advice right now.",null],["I don't need advice about the printer.",null],["She asked me to change the subject.",null],["My brother said that's not me.",null],["She said, what do you mean?",null],["I said no. Can we move on?","move_on"],["I wish my mother would just listen to me",null],["I just want to talk about my day",null],["My dad told me to stop talking at dinner",null],["I told her I need to vent",null],["Just listen.","vent"],["I just want to vent","vent"],["Let me vent","vent"],["Never mind.","move_on"],["Let's move on.","move_on"],["Drop it.","move_on"],["Okay that is enough","move_on"],["Stop asking","move_on"],["I can't move on from him",null],["I don't want to vent",null],["Can we talk about something else?","shift"],["Let's change the subject","shift"],["My sister asked me to talk about work instead.",null],["I said no. That's not me.","reject"],["I said no. What do you mean?","clarify"],["She told me to change the subject. Let's change the subject.","shift"],["Please just hear me out about work.",null],["I only want you to listen to my favorite song.",null]];
+ for(const [input,want] of cases){const it=E.srcIntent(input);ok((it?it.intent:null)===want,'conversation control: '+JSON.stringify({input,want,got:it}));}}
+
+g('SOURCE peer: reported speech is not a direct conversational act');
+{const cases=[["My sister asked, are you human?",null],["I asked him, can you hear me?",null],["My dad said what do you do?",null],["She asked me: 'Who are you?'",null],["He said, are you there?",null],["I told her, how are you?",null],["She said, you keep repeating yourself.",null],["She asked me. Can you hear me?","check"],["She said no. Who are you?","ask"],["No, can you hear me?","check"],["Hello, can you hear me?","check"],["Can you hear me?","check"],["Are you there?","check"],["Are you human?","ask"],["Who are you?","ask"],["How does this work?","ask"],["Well, how are you?","greet"],["Hi.","greet"],["You keep repeating yourself.","complain"],["Thank you.","thanks"],["Goodbye.","bye"],["Okay.","brief"],["I said hi to him and he walked off.",null],["I was afraid all night.",null],["Okay so then she left.",null],["She asked me; are you there?","check"],["She asked me\nCan you hear me?","check"],["He said no, can you hear me?","check"],["I asked her why.",null],["She asked, who are you? Who are you?","ask"],["He said. You keep repeating yourself.","complain"],["You said that already.","complain"],["She said, you already asked.",null],["What is this?","ask"],["No.","brief"]];
+ for(const [input,want] of cases){const act=E.srcAct(input);ok((act?act.act:null)===want,'reported/direct act: '+JSON.stringify({input,want,got:act}));}}
+
+g('SOURCE peer: scoped controls and reporting tags');
+{const cases=[["Just listen for now.","listen_pause"],["Please just listen for now.","listen_pause"],["Please listen without questions for now.","listen_pause"],["You can ask questions again.","listen_resume"],["Okay, you can ask questions again.","listen_resume"],["Can we go back to questions?","listen_resume"],["Please ask questions again.","listen_resume"],["I don't need advice right now.","decline_advice"],["I don’t want advice.","decline_advice"],["No advice please.","decline_advice"],["Please don't give me advice.","decline_advice"],["I'd rather not answer that.","decline_question"],["I would rather not answer this question.","decline_question"],["I don't want to answer that question.","decline_question"],["Can we skip that question?","decline_question"],["Please skip this question.","decline_question"],["I told her to just listen for now.",null],["My sister said, can you just listen for now?",null],["He asked me if we can go back to questions.",null],["I don't want you to ask questions again.",null],["You can ask questions again about the printer.",null],["I told him I'd rather not answer that.",null],["I'd rather not answer that, she said.",null],["I don't want to answer that email.",null],["I need advice.",null],["\"Can you just listen for now?\"",null],["\"You can ask questions again.\"",null],["\"I'd rather not answer that.\"",null],["I don't want to change the subject.",null],["I need to vent, my sister said.",null],["I didn't want to change the subject.",null],["I don't want to talk about work instead.",null],["I don't want to change the subject. Can we move on?","move_on"],["I don't want to change the subject. Let's change the subject.","shift"],["Change the subject, he said.",null]];
+ for(const [input,want] of cases){const it=E.srcIntent(input);ok((it?it.intent:null)===want,'scoped control: '+JSON.stringify({input,want,got:it}));}
+ const acts=[["Who are you, she asked.",null],["Can you hear me? she asked.",null],["Can you hear me, she asked.",null],["Can you hear? she asked.",null],["Are you there? he asked.",null],["Can you hear me? She left.","check"],["Who are you, she asked. Who are you?","ask"],["Can you hear me, please?","check"]];
+ for(const [input,want] of acts){const act=E.srcAct(input);ok((act?act.act:null)===want,'attribution: '+JSON.stringify({input,want,got:act}));}}
+
+g('SOURCE peer: setting aside one question is not Move on');
+{const cases=[["Let's leave that question there.","decline_question"],["Let's leave this question there.","decline_question"],["She said, let's leave that question there.",null],["I don't want to leave that question there.",null],["\"Let's leave that question there.\"",null],["No more questions.","move_on"]];for(const [input,want] of cases){const it=E.srcIntent(input);ok((it?it.intent:null)===want,'question scope: '+JSON.stringify({input,want,got:it}));}}
+
 g('SK3 · the package\'s thirty vectors, run against this engine: what holds, and what is known not to');
 {const fs=require('fs'), crypto=require('crypto'), f=path.resolve('tests/fixtures/source_semantic_contract_vectors.json');
  const raw=fs.readFileSync(f);
@@ -384,7 +453,9 @@ g('SK11 and SK12 · srcOutputV1Candidate, the package\'s one candidate shape, re
  ok(cand.confidence===null,'SK11: confidence is null, never a fixed number dressed as a probability, got '+cand.confidence);
  ok(Array.isArray(cand.coherent_evidence)&&Array.isArray(cand.shadow_evidence),'SK12: both kept, as two real arrays, never one minus the other');
  ok(cand.shadow_evidence.length===1&&cand.shadow_evidence[0]==='w0:angry','shadow_evidence cites this claim\'s own charge mark, got '+JSON.stringify(cand.shadow_evidence));
- ok(cand.coherent_evidence.length===1&&cand.coherent_evidence[0]==='w1:calm','coherent_evidence carries the entry\'s coherent mark, got '+JSON.stringify(cand.coherent_evidence));
+ /* 29 November: coherent_evidence is the claim's own (c.coh), keyed by sentence. "calm about the rest" is
+    in another sentence from "angry at him", so it is the entry's coherent word and not this claim's. */
+ ok(cand.coherent_evidence.length===0&&JSON.stringify(L.coherent)==='["w1"]','coherent_evidence is this claim\'s own: a calm said in another sentence stays on the entry list and off this claim, got '+JSON.stringify(cand.coherent_evidence)+' / '+JSON.stringify(L.coherent));
  ok(cand.state===solar.seam,'state is the ledger\'s own seam word, never a second vocabulary, got '+cand.state+' for seam '+solar.seam);
  ok(cand.id==='candidate-seat:solar'&&typeof cand.concept==='string'&&cand.concept.length>0,'id and concept are both real, got '+cand.id+' / '+cand.concept);
  ok(Array.isArray(cand.alternatives)&&cand.alternatives.length===0,'alternatives is honestly empty, nothing reads a second seat for the same words, never a guess');
@@ -458,6 +529,11 @@ g('SK13 · what the microphone may hand in, three more acts, a short leash for v
   'a single word of it, a sentence of the person\'s own, and an empty line are not');
  ok(srcEcho('what are we talking about uh today',L)&&!srcEcho('we are talking about my boss today ok',L)===true,
   'three words or more of which four in five are its own are its echo, and a person\'s sentence that borrows a few is not');
+ /* 4 December: a word the person says again and again is theirs, even when the line just said it once.
+    Fails on the srcEcho from before this date, which counted every repeat as the line's. */
+ const M='You said “afraid”. My guess is it sits at the base of your spine.';
+ ok(!srcEcho('Afraid, afraid, afraid.',M)&&!srcEcho('afraid afraid afraid afraid',M)&&srcEcho('afraid my guess is it sits',M)&&srcEcho('my guess is it sits at the base',M),
+  'a word said over and over is not an echo of a line that said it once, and a real run of the line still is');
  /* three acts */
  ok(a('You keep repeating yourself.')==='complain'&&a('You already asked me that')==='complain'&&a('you just said that')==='complain'&&a('stop repeating')==='complain',
   'a complaint that it repeats is heard');
@@ -489,6 +565,243 @@ g('SK13 · what the microphone may hand in, three more acts, a short leash for v
   'and nothing it does not hold, a pronoun, a phrase span, or the door to help');
  const afraid=srcHear('Afraid all night.\nStill afraid when he called.',null).top;
  ok(afraid&&afraid.words.length===1,'the same word in two cases is one word: '+JSON.stringify(afraid&&afraid.words));}
+
+g('SK12b · coherent evidence is its own field on each claim, kept apart from shadow, read by sentence (29 November)');
+{const t='I was afraid all night, and now I am calm about it. I felt grateful later.';
+ const L=evLedger(t,[],{}), c=L.claims.root, byId={}; L.ev.forEach(r=>byId[r.id]=r);
+ ok(c&&Array.isArray(c.coh)&&c.coh.length===1&&byId[c.coh[0]].text==='calm','a calm said in the sentence the claim cites is that claim\'s coherent evidence, got '+JSON.stringify(c&&c.coh));
+ ok(L.coherent.map(id=>byId[id].text).join()==='calm,grateful','and every coherent word the writer said is on the entry list, got '+JSON.stringify(L.coherent));
+ const bare=evLedger('I was afraid all night. I felt grateful later.',[],{}).claims.root;
+ ok(bare.coh.length===0,'grateful in the next sentence is not about the claim');
+ ok(bare.state===c.state&&bare.mentions===c.mentions&&bare.rung===c.rung&&JSON.stringify(bare.ev.map(id=>id))===JSON.stringify(['w0']),
+  'adding a coherent word moves no shadow evidence, no state and no rung: the two are independent, never one read off the other');
+ const shadowOnly=evLedger('I was afraid all night and afraid in the morning.',[],{}).claims.root;
+ ok(shadowOnly.coh.length===0&&shadowOnly.ev.length===2,'more shadow adds no coherent evidence either');
+ const neg=evLedger('I was afraid, and I am not calm.',[],{});
+ ok(neg.coherent.length===0&&Object.values(neg.claims).every(x=>x.coh.length===0),'a coherent word said with a no is neither kind of coherent evidence, got '+JSON.stringify(neg.coherent));
+ const cand=srcOutputV1Candidate(c,L);
+ ok(JSON.stringify(cand.coherent_evidence)==='["'+c.coh[0]+':calm"]'&&cand.shadow_evidence.length===1&&cand.shadow_evidence[0].indexOf(':afraid')>0,
+  'the adapter carries both, each from its own list, got '+JSON.stringify([cand.coherent_evidence,cand.shadow_evidence]));
+ ok(cand.confidence===null,'SK11 still holds: confidence is null, nothing in the engine is calibrated');
+ let bad=[];
+ CORPUS.forEach(x=>{const Lx=evLedger(x,[],{});const ids={};Lx.ev.forEach(r=>ids[r.id]=r);
+  Object.values(Lx.claims).forEach(cl=>{(cl.coh||[]).forEach(id=>{const r=ids[id];if(!r||r.kind!=='coherent'||r.said!=='said'||cl.ev.indexOf(id)>=0)bad.push(cl.seat+' '+id);});});});
+ ok(bad.length===0,'on the whole story bank, every coherent row a claim holds is a coherent word the writer said, and none is also its shadow, off: '+bad.slice(0,3).join(' | '));}
+
+g('SK2d · Source AI asks whose a feeling is, only when it is unclear and material (29 November)');
+{const {srcClarify,SRC_FAMILY}=E;
+ const t='You feel useless when nobody calls.', L=evLedger(t,[],{});
+ ok(L.unclear.length===1&&L.clarify===true,'a generic "you" opening the clause is unclear, and with no feeling of the writer\'s own it is material, got '+JSON.stringify([L.unclear,L.clarify]));
+ const r=srcClarify({text:t,ledger:L,asked:[]});
+ ok(r&&r.ok&&r.q==='You said “You feel useless”. '+SRC_FAMILY[0].q,'the family\'s own line, after the person\'s own stretch, passes all ten points, got '+JSON.stringify(r&&r.q)+' '+JSON.stringify(r&&r.fails));
+ ok(!srcClarify({text:t,ledger:L,asked:[r.q]}).ok,'asked once in an entry: point 10 refuses it a second time');
+ ok(!srcClarify({text:t,ledger:L,asked:[],passed:true}).ok,'and never after Move on');
+ const own='I felt so afraid. You feel useless when nobody calls.', Lo=evLedger(own,[],{});
+ ok(Lo.unclear.length===1&&Lo.clarify===false&&srcClarify({text:own,ledger:Lo})===null,'with a feeling of the writer\'s own in it, that is the thread, and Source AI does not ask about the unclear word');
+ ok(evLedger('I was afraid all night.',[],{}).clarify===false&&evLedger('',[],{}).clarify===false&&srcClarify({text:'x',ledger:null})===null,'nothing unclear, nothing asked');
+ ok(!vet(SRC_FAMILY[0].q,'I was afraid all night.',{cand:{family:'clarification',need:'unclear'}}).ok,'the family\'s line is still stopped everywhere else, point 10, as before');
+ let asked=0; CORPUS.forEach(x=>{const Lx=evLedger(x,[],{}); if(Lx.clarify){asked++; if(Object.values(Lx.claims).some(c=>c.mentions>0))F++;}});
+ console.log('  story bank lines and pairs where Source AI would ask whose a feeling is: '+asked+' of '+CORPUS.length);}
+
+g('SK13b · the first response says the weight registered, in the house voice (29 November)');
+{const {srcAck,SRC_ACK}=E;
+ const t='I was so afraid all night.', L=evLedger(t,[],{});
+ ok(SRC_ACK.once==='You are carrying that.'&&SRC_ACK.again==='You are still carrying that.','the two lines, the team\'s pick');
+ ok(srcAck({text:t,ledger:L},'root')===SRC_ACK.once,'a claim heard only in this entry is carried, and not said to be still carried, got '+JSON.stringify(srcAck({text:t,ledger:L},'root')));
+ const Lr=evLedger(t,[{bands:{root:2}}],{});
+ ok(Lr.claims.root.earlier>0&&srcAck({text:t,ledger:Lr},'root')===SRC_ACK.again,'heard here and in an earlier entry, "still" is true and is said');
+ ['no','unsure'].forEach(v=>ok(srcAck({text:t,ledger:evLedger(t,[],{verdicts:[{seat:'root',v:v}]})},'root')==='','never after the person answered '+v));
+ ok(srcAck({text:t,ledger:evLedger(t,[],{verdicts:[{seat:'root',v:'fix',fix:'it is grief'}]})},'root')==='','and never over a correction');
+ ok(srcAck({text:t,ledger:L},'heart')===''&&srcAck({text:t,ledger:L},null)===''&&srcAck({text:'',ledger:evLedger('',[{bands:{root:2}}],{})},'root')==='',
+  'never about a claim with no words in this conversation, an inferred one included');
+ ok(srcVetSay(SRC_ACK.once,{text:t,ledger:L},'root').ok&&srcVetSay(SRC_ACK.again,{text:t,ledger:Lr},'root').ok,'both pass the three points a said line answers to');
+ let n=0; CORPUS.forEach(x=>{const Lx=evLedger(x,[],{}); Object.keys(Lx.claims).forEach(k=>{if(Lx.claims[k].mentions>0&&srcAck({text:x,ledger:Lx},k))n++;});});
+ ok(n>0,'and it is said about real claims on the story bank, '+n);}
+
+g('SK1b · a correction\'s own words are kept with the entry, now the privacy words say so (29 November)');
+{const {evKept,EV_KEEP_FIX,blankProfile,saveProfile,validateProfile}=E;
+ ok(EV_KEEP_FIX===true,'the flag is on');
+ const t='I was afraid all night. I felt so guilty about it.', L=evLedger(t,[],{});
+ const seat=Object.keys(L.claims).find(k=>L.claims[k].mentions>0);
+ let vs=evVerdict([],seat,'fix','it is shame, not guilt').verdicts;
+ ok(JSON.stringify(evKept(vs,L))===JSON.stringify([{seat:seat,v:'fix',fix:'it is shame, not guilt'}]),'Commit keeps the seat, the answer and the words, got '+JSON.stringify(evKept(vs,L)));
+ ok(JSON.stringify(evKept([{seat:seat,v:'fix'}],L))===JSON.stringify([{seat:seat,v:'fix'}]),'a fix row from a draft written before this carries no words and is given none, never "undefined"');
+ ok(JSON.stringify(evKept(evVerdict(vs,seat,'yes').verdicts,L))===JSON.stringify([{seat:seat,v:'yes'}]),'a later yes on the same seat wins and drops the words with the correction');
+ const base=saveProfile(blankProfile('fixkeep')), now=new Date().toISOString();
+ const rec=v=>{const x=JSON.parse(JSON.stringify(base)); x.story={entries:[{t:now,text:t,imprints:2,bands:{},verdicts:v}]}; return validateProfile(x);};
+ const r=rec(evKept(vs,L));
+ ok(r.ok&&r.profile.story.entries[0].verdicts[0].fix==='it is shame, not guilt','the boundary takes the words back exactly, errs '+JSON.stringify(r.errs||[]));
+ const bad=rec([{seat:seat,v:'no',fix:'x'}]);
+ ok(!bad.ok&&bad.errs.join(' ').indexOf('belongs only to a correction')>=0,'words on any answer but a correction are refused by name: '+(bad.errs||[]).join(' ').slice(0,100));
+ const num=rec([{seat:seat,v:'fix',fix:7}]);
+ ok(!num.ok,'and words that are not text are refused, never turned into text: '+(num.errs||[]).join(' ').slice(0,100));}
+
+g('Reported yes/no question is observed text, not a self-report or denial');
+{const cases=[
+ [
+  "They asked me if I felt worried.",
+  [
+   "worried"
+  ],
+  [],
+  []
+ ],
+ [
+  "They asked whether I was worried.",
+  [
+   "worried"
+  ],
+  [],
+  []
+ ],
+ [
+  "My sister asked me if I felt worried.",
+  [
+   "worried"
+  ],
+  [],
+  []
+ ],
+ [
+  "She asked me whether I was very angry.",
+  [
+   "angry"
+  ],
+  [],
+  []
+ ],
+ [
+  "They asked me if I felt grief.",
+  [
+   "grief"
+  ],
+  [],
+  []
+ ],
+ [
+  "They asked me if I was not worried.",
+  [
+   "worried"
+  ],
+  [],
+  []
+ ],
+ [
+  "They asked me if I felt worried, but I felt angry.",
+  [
+   "worried"
+  ],
+  [
+   "solar"
+  ],
+  []
+ ],
+ [
+  "They asked me if I felt worried and I said I was angry.",
+  [
+   "worried"
+  ],
+  [
+   "solar"
+  ],
+  []
+ ],
+ [
+  "They asked me if I felt worried. I felt worried.",
+  [
+   "worried"
+  ],
+  [
+   "root"
+  ],
+  []
+ ],
+ [
+  "I felt worried.",
+  [],
+  [
+   "root"
+  ],
+  []
+ ],
+ [
+  "She felt worried.",
+  [],
+  [],
+  []
+ ],
+ [
+  "I was not worried.",
+  [],
+  [],
+  [
+   "worried"
+  ]
+ ],
+ [
+  "They said I felt worried.",
+  [],
+  [
+   "root"
+  ],
+  []
+ ],
+ [
+  "They asked me to say I felt worried.",
+  [],
+  [
+   "root"
+  ],
+  []
+ ],
+ [
+  "They asked me if I felt worried, but I was not angry.",
+  [
+   "worried"
+  ],
+  [],
+  [
+   "angry"
+  ]
+ ],
+ [
+  "They asked me whether I felt worried. I was not worried.",
+  [
+   "worried"
+  ],
+  [],
+  [
+   "worried"
+  ]
+ ],
+ [
+  "My father died.",
+  [],
+  [
+   "heart"
+  ],
+  []
+ ],
+ [
+  "My boss humiliated me.",
+  [],
+  [
+   "solar"
+  ],
+  []
+ ]
+];
+ for(const [t,q,seat,den] of cases){
+  const p=parseStory(t), m=marksOf(t,p), L=evLedger(t,[],{}), h=srcHear(t,null);
+  const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  const got={q:m.filter(x=>x.question).map(x=>t.slice(x.s,x.e)),
+   ev:L.ev.filter(x=>x.src==='mark'&&x.question).map(x=>x.text),
+   seat:h.seats.map(x=>x.seat).sort(), claims:Object.keys(L.claims).sort(),
+   den:m.filter(x=>x.neg).map(x=>t.slice(x.s,x.e))};
+  const held=m.filter(x=>x.question).every(x=>x.other&&!x.neg&&!x.unclear)&&L.ev.filter(x=>x.question).every(x=>x.said==='other'&&!x.unclear);
+  const aside=E.asideSay(E.asideOf(t,p));
+  ok(eq(got.q,q)&&eq(got.ev,q)&&eq(got.seat,seat)&&eq(got.claims,seat)&&eq(got.den,den)&&held&&(!q.length||aside.includes('reported question')),'reported question scope: '+JSON.stringify({t,got,q,seat,den,aside}));
+ }}
 
 console.log('\n===== '+P+' passed, '+F+' failed =====');
 process.exit(F?1:0);

@@ -1,0 +1,19 @@
+--- a/atuned/data/psyche_super_complex_fetter_candidates.json
++++ b/atuned/data/psyche_super_complex_fetter_candidates.json
+@@ -135,12 +135,12 @@
+           "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+         },
+         {
+-          "fetter_id": "fetter.003",
+-          "fetter_name": "Shame",
+-          "source_locator": "canon.json#/registers/fetters/2",
++          "fetter_id": "fetter.005",
++          "fetter_name": "Apathy",
++          "source_locator": "canon.json#/registers/fetters/4",
+           "relation": "candidate-behavioral-component",
+           "status": "I",
+-          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
++          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling. Proposed 2026-12-11 (MOB proposals/graph-shadow-2026-12-11): replaces Shame. This layer's own register trace reaches no saboteur that carries Shame in SAB33 and reaches Apathy at its top share; Aquinas, ST II-II q.118 a.8, names insensibility to mercy as the daughter of avarice's excess in retaining. Shame stays on layer 8, fraud, whose own trace puts it first. Ends the layer 4 = layer 8 identical set."
+         }
+       ],
+       "canonical_edges_created": 0

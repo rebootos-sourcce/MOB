@@ -238,59 +238,55 @@ async function lockGate(browser,FILE,ok,booted){
   /* ---- 5 · THE BODY ---- */
   await pg.evaluate(()=>{setTab(TAB.ENERGY);render();}); await pg.waitForTimeout(900);
   const bd=await pg.evaluate(()=>{
-   const o={}; ['addr','masks','pain','flow','sab','cx','hy'].forEach(k=>{
+   const o={}; ['addr','masks','pain','flow','sab','cx','hy','sup'].forEach(k=>{
     const e=document.querySelector('#bmov [data-bmov="'+k+'"]'); if(!e){o[k]=null;return;}
     const r=e.getBoundingClientRect();
     o[k]={lock:e.getAttribute('data-lock'),dis:e.getAttribute('aria-disabled'),mark:!!e.querySelector('.lk-mk'),
      w:r.width,h:r.height,tip:e.getAttribute('data-tip')||''};});
    o.lines=BM.sabs.length; o.hubs=(BM.hubs||[]).length; o.engine=compute().sabs.length; return o;});
-  for(const [k,g] of [['sab','sab'],['cx','cx'],['hy','hy'],['masks','mask']]){
+  /* the masks are open on every tier since his 3 December ruling, "The
+     masks, let's have it open to everyone", so their overlay is checked
+     with the ones that are never locked, below */
+  for(const [k,g] of [['sab','sab'],['cx','cx'],['hy','hy'],['sup','sup']]){
    const e=bd[k];
    ok(e&&e.lock===g&&e.dis==='true'&&e.mark&&e.w>=44&&e.h>=44,tag+'the Body\'s '+k+' overlay is locked and still 44 pixels, '+JSON.stringify(e));
    ok(e&&e.tip.indexOf(G.tierNm[need(g)].toLowerCase())>=0,tag+'and names the tier that opens it, '+need(g));}
   for(const k of ['addr','pain','flow'])
    ok(bd[k]&&!bd[k].lock,tag+'the Body\'s '+k+' overlay is not a rung and is never locked');
+  ok(bd.masks&&!bd.masks.lock&&bd.masks.dis!=='true'&&!bd.masks.mark,tag+'and the masks overlay is open on free, '+JSON.stringify(bd.masks));
   ok(bd.engine>0&&bd.lines===0&&bd.hubs===0,tag+'the Body draws no saboteur line and no hub while the engine holds '+bd.engine+', lines '+bd.lines+', hubs '+bd.hubs);
 
-  /* ---- 6 · THE COMPASS, REGISTERS ---- */
-  await pg.evaluate(()=>{CONE.shells=true;CONE.top=false;setTab(TAB.COMPASS);coneOpen(true);}); await pg.waitForTimeout(700);
-  const cn=await pg.evaluate(()=>{const e=document.querySelector('#cone [data-cn="shells"]'),r=e.getBoundingClientRect();
+  /* ---- 6 · ENERGETICS, REGISTERS ---- */
+  /* the Registers left the Compass for Energetics on 30 November, and their
+     key is in that door's left rail, #enviews, beside Top */
+  await pg.evaluate(()=>{CONE.clSel=null;CONE.shells=true;CONE.top=false;setTab(TAB.ENERGETICS);coneOpen(true);}); await pg.waitForTimeout(700);
+  const cn=await pg.evaluate(()=>{const e=document.querySelector('#enviews [data-env="shells"]'),r=e.getBoundingClientRect();
    return {lock:e.getAttribute('data-lock'),dis:e.getAttribute('aria-disabled'),pr:e.getAttribute('aria-pressed'),mark:!!e.querySelector('.lk-mk'),
     w:r.width,h:r.height,tip:e.getAttribute('data-tip')||'',shells:CONE.shells,
-    top:document.querySelector('#cone [data-cn="top"]').getAttribute('data-lock')};});
+    top:document.querySelector('#enviews [data-env="top"]').getAttribute('data-lock'),onTop:CONE.top};});
   ok(cn.lock==='reg'&&cn.dis==='true'&&cn.mark&&cn.pr==='false'&&cn.h>=44,tag+'the Registers view is locked and still 44 pixels tall, '+JSON.stringify(cn));
-  ok(cn.shells===false,tag+'a Registers view left on from before is put back to the needle and not drawn');
+  ok(cn.shells===false&&cn.onTop===true,tag+'a Registers view left on from before is put back to Top and not drawn');
   ok(cn.tip.indexOf(G.tierNm[need('reg')].toLowerCase())>=0&&/point cloud/.test(cn.tip),tag+'and the description names the point cloud and the tier SIGHT says, '+need('reg'));
   ok(!cn.top,tag+'Top is not a rung and is not locked');
-  await pg.evaluate(()=>{document.querySelector('#cone [data-cn="shells"]').click();}); await pg.waitForTimeout(300);
+  await pg.evaluate(()=>{document.querySelector('#enviews [data-env="shells"]').click();}); await pg.waitForTimeout(300);
   ok(await pg.evaluate(()=>CONE.shells===false),tag+'pressing it does not turn Registers on');
 
   /* ---- 7 · THE CHARACTER PAGE ---- */
+  /* OPEN ON FREE SINCE 3 DECEMBER, his words: "The masks, let's have it open
+     to everyone." This section held the lock's panel, its See tiers and the
+     paywall it opened; with no lock on the masks there is no panel to press,
+     so it now holds the opposite: no padlock on the door, and the page drawn,
+     its canvas and its masks, with no lock panel in it. */
   const ch=await pg.evaluate(()=>{
    const t=document.querySelector('.tabtop[data-tabk="'+TAB.MASKS+'"]');
    /* held off the bar since 17 November ("hide character for now"): no door to padlock */
    if(!t)return {held:!tabOnBar(TAB.MASKS)};
-   const r=t.getBoundingClientRect();
-   return {lock:t.getAttribute('data-lock'),dis:t.getAttribute('aria-disabled'),mark:!!t.querySelector('.lk-mk'),h:r.height,w:r.width};});
-  ok(ch.held||(ch.lock==='mask'&&ch.dis==='true'&&ch.mark),tag+(ch.held?'the Character door is held off the bar, so there is none to padlock, ':'the Character door is greyed and padlocked, ')+JSON.stringify(ch));
+   return {lock:t.getAttribute('data-lock'),dis:t.getAttribute('aria-disabled'),mark:!!t.querySelector('.lk-mk')};});
+  ok(ch.held||(!ch.lock&&ch.dis!=='true'&&!ch.mark),tag+(ch.held?'the Character door is held off the bar, ':'the Character door carries no padlock, ')+JSON.stringify(ch));
   await pg.evaluate(()=>{setTab(TAB.MASKS);render();}); await pg.waitForTimeout(700);
-  const cp=await pg.evaluate(()=>{const h=document.getElementById('masksview'), b=h.querySelector('.lk-go'), r=b?b.getBoundingClientRect():null;
-   return {panel:!!h.querySelector('.lk-panel'),text:h.textContent.replace(/\s+/g,' '),grids:h.querySelectorAll('canvas,[data-chmask],[data-chov]').length,
-    go:b?b.textContent.trim():'',gw:r?r.width:0,gh:r?r.height:0};});
-  /* the fifth build draws a canvas and two rows of buttons, and the fourth
-     build's .chv-m grids are gone: counting those passed against a page that
-     could not have drawn any, so this counts what the page draws now */
-  ok(cp.panel&&cp.grids===0,tag+'the Character page holds the lock\'s panel and nothing drawn, no canvas and no mask or overlay buttons, '+cp.grids+' found');
-  ok(/Unlocked on tier three and above|Unlocked on tier \w+ and above/.test(cp.text)&&cp.go==='See tiers'&&cp.gw>=44&&cp.gh>=44,
-   tag+'saying which tier opens it, with a 44 pixel See tiers, '+cp.text+' '+cp.gw+'x'+cp.gh);
-  await pg.evaluate(()=>{document.querySelector('#masksview .lk-go').click();}); await pg.waitForTimeout(500);
-  /* the panel's See tiers opens the paywall too, over the Character page,
-     with the masks marked and their tier as the door (17 October) */
-  const mp=await pg.evaluate(()=>({open:paywallIsOpen(),k:PW.k,door:PW.door,on:S.tab===TAB.MASKS,
-   came:document.querySelectorAll('#paywall .pw-rg.came[data-k="mask"]').length}));
-  ok(mp.open&&mp.on&&mp.k==='mask'&&mp.door===need('mask')&&mp.came>0,
-   tag+'and that button opens the paywall over the Character page at the tier that opens the masks, '+JSON.stringify(mp));
-  await pg.evaluate(()=>paywallClose());
+  const cp=await pg.evaluate(()=>{const h=document.getElementById('masksview');
+   return {panel:!!h.querySelector('.lk-panel'),cv:h.querySelectorAll('canvas').length,masks:h.querySelectorAll('[data-chmask]').length};});
+  ok(!cp.panel&&cp.cv===1&&cp.masks>0,tag+'the Character page is drawn on free, its canvas and its masks and no lock panel, '+JSON.stringify(cp));
 
   /* ---- 8 · THE RAIL AND THE LISTS, which must say locked and not nothing ---- */
   await as('free');
@@ -301,19 +297,29 @@ async function lockGate(browser,FILE,ok,booted){
      nothing is running, that the chain tabs were locked without a count and
      the fetters were not, and that an open locked tab showed the lock's panel.
      They hold the same three things of the levels. */
+  /* THE STACK LEFT THE RAIL, 30 November (THE DISPLAY, ui/insightui.js), and
+     the Chain is the rail's one line of what is running. It stops at the
+     first level the plan cannot see and stands the lock's brief panel at the
+     top of the line there (irChainHtml, ui/inforail.js). The same three
+     things are held of it: it says locked and never nothing, the level it
+     names is the first locked one above the address and no rung of a locked
+     kind is printed, and the panel is the lock's own, its sentence and its
+     button. */
   const rl=await pg.evaluate(()=>{
-   const lv=[...document.querySelectorAll('#stack .stk-lv')].map(l=>({k:l.getAttribute('data-lv'),
-    panel:!!l.querySelector('.lk-panel'),n:(l.querySelector('.stk-lc')||{}).textContent||'',
-    h:l.querySelector('.stk-lh').getBoundingClientRect().height}));
-   return {text:document.getElementById('stack').textContent.replace(/\s+/g,' '),
-    panels:document.querySelectorAll('#stack .lk-panel').length,lv:lv};});
-  ok(rl.panels>=2&&!/Nothing is running|Nothing running|None running/.test(rl.text),
+   const chain=document.getElementById('inspath'), kinds=['sab','cx','hy','sup'];
+   const first=kinds.filter(k=>!lockSees(k))[0]||'';
+   const words={sab:'saboteur',cx:'complex',hy:'hyper complex',sup:'super complex'};
+   const printed=[...chain.querySelectorAll('.ich-k')].map(e=>e.textContent);
+   const p=chain.querySelector('.lk-panel');
+   return {text:chain.textContent.replace(/\s+/g,' '),first,panels:chain.querySelectorAll('.lk-panel').length,
+    named:p?p.getAttribute('data-lock-panel'):'',
+    leaked:kinds.filter(k=>!lockSees(k)).filter(k=>printed.indexOf(words[k])>=0),
+    say:p?(p.querySelector('p')||{}).textContent||'':'',go:!!(p&&p.querySelector('.lk-go'))};});
+  ok(rl.panels>=1&&!/Nothing is running|Nothing running|None running/.test(rl.text),
    tag+'the rail says it is locked and never that nothing is running, '+rl.text.slice(0,120));
-  ok(rl.lv.filter(t=>['sup','hy','cx','sab'].indexOf(t.k)>=0).every(t=>t.panel&&t.n==='')
-   &&rl.lv.filter(t=>['sup','hy','cx','sab'].indexOf(t.k)>=0).length===4
-   &&rl.lv.find(t=>t.k==='fet')&&!rl.lv.find(t=>t.k==='fet').panel&&rl.lv.find(t=>t.k==='fet').n!=='',
-   tag+'the stack\'s chain levels are locked and print no count, the child emotions are not, '+JSON.stringify(rl.lv));
-  ok(rl.panels>=4,tag+'every locked level shows the lock\'s panel and not an empty list');
+  ok(rl.first&&rl.named===rl.first&&rl.panels===1&&rl.leaked.length===0,
+   tag+'the Chain stops at the first locked level, names it, and prints no rung of a locked kind, '+JSON.stringify({first:rl.first,named:rl.named,leaked:rl.leaked}));
+  ok(rl.say.length>10&&rl.go,tag+'the locked level shows the lock\'s panel, its sentence and its button, and not an empty list');
   /* summary, analytics, imprints, avatar, drill */
   await pg.evaluate(()=>{setTab(TAB.SUMMARY);render();}); await pg.waitForTimeout(700);
   /* THE CHAIN IS RETIRED FROM THE SUMMARY OUTRIGHT, 20 November (cd55089c,
@@ -331,7 +337,8 @@ async function lockGate(browser,FILE,ok,booted){
    return {panels:h.querySelectorAll('.lk-panel').length,nothing:/Nothing is compounding/.test(h.textContent),
     chain:h.querySelectorAll('[data-ab^="chain|"]').length};});
   ok(an.panels>=1&&!an.nothing&&an.chain===0,tag+'Analytics holds no running chart and does not say nothing is compounding, '+JSON.stringify(an));
-  const ip=await pg.evaluate(()=>{IMP_GROUP='sab'; impRender();
+  /* the bank, #imp, draws on the Imprints page alone since 27 November */
+  const ip=await pg.evaluate(()=>{setTab(TAB.IMPRINTS); IMP_GROUP='sab'; impRender();
    const h=document.getElementById('imp'), g=h.querySelector('[data-ig="sab"]');
    const r={lock:g&&g.getAttribute('data-lock'),panel:!!h.querySelector('.lk-panel'),
     nothing:/Nothing is compounding/.test(h.textContent),feeds:/part of \d+ saboteur/.test(h.innerHTML)};
@@ -363,15 +370,16 @@ async function lockGate(browser,FILE,ok,booted){
    ok(v.kinds===wantKinds,tag+'on tier '+tier+' the wheel holds targets for exactly '+(wantKinds||'none')+', got '+(v.kinds||'none'));
    for(const [k,lk] of Object.entries(BAR))
     ok((v.vis.indexOf(lk)>=0)===seen(tier,k),tag+'on tier '+tier+' '+lk+' is '+(seen(tier,k)?'drawn':'not drawn'));
-   await pg.evaluate(()=>{setTab(TAB.COMPASS);CONE.shells=false;coneOpen(true);}); await pg.waitForTimeout(500);
-   const rg=await pg.evaluate(()=>document.querySelector('#cone [data-cn="shells"]').getAttribute('data-lock'));
+   await pg.evaluate(()=>{setTab(TAB.ENERGETICS);CONE.shells=false;coneOpen(true);}); await pg.waitForTimeout(500);
+   const rg=await pg.evaluate(()=>document.querySelector('#enviews [data-env="shells"]').getAttribute('data-lock'));
    ok((rg===null)===seen(tier,'reg'),tag+'on tier '+tier+' the Registers are '+(seen(tier,'reg')?'open':'locked')+', SIGHT says '+need('reg'));
    await pg.evaluate(()=>{setTab(TAB.MASKS);render();}); await pg.waitForTimeout(600);
    const mk=await pg.evaluate(()=>({masks:document.querySelectorAll('#masksview [data-chmask]').length,cv:document.querySelectorAll('#masksview canvas').length,
     panel:!!document.querySelector('#masksview .lk-panel'),held:!tabOnBar(TAB.MASKS),
     door:(document.querySelector('.tabtop[data-tabk="'+TAB.MASKS+'"]')||{getAttribute:()=>'none'}).getAttribute('data-lock')}));
-   ok((mk.masks>0&&mk.cv===1)===seen(tier,'mask')&&mk.panel===!seen(tier,'mask')&&(mk.held?mk.door==='none':(mk.door===null)===seen(tier,'mask')),
-    tag+'on tier '+tier+' the Character page is '+(seen(tier,'mask')?'drawn, its canvas and its masks':'the lock\'s panel')+', SIGHT says '+need('mask')+', '+JSON.stringify(mk));
+   /* the masks are on every tier since 3 December, so every tier draws the page */
+   ok(mk.masks>0&&mk.cv===1&&!mk.panel&&(mk.held?mk.door==='none':mk.door===null),
+    tag+'on tier '+tier+' the Character page is drawn, its canvas and its masks, no lock, '+JSON.stringify(mk));
    await pg.evaluate(()=>{setTab(TAB.FIELD);render();});}
 
   /* ---- 10 · TIER FOUR AND PAYING: nothing is locked, and the lock goes ---- */
@@ -394,7 +402,11 @@ async function lockGate(browser,FILE,ok,booted){
   /* ---- 11 · A LAPSED PLAN READS AS FREE ---- */
   for(const st of ['canceled','unpaid','something_new']){
    await as('three',st);
-   const lp=await pg.evaluate(()=>({n:[...document.querySelectorAll('[data-lock]')].filter(e=>e.getClientRects().length>0).length,seen:computeSeen().sabs.length}));
+   /* a lock panel counts as a lock on screen, the way shown() above counts it:
+      at 390 the glass bar's locked switches are off the screen, and since
+      30 November the rail says locked with the Chain's panel rather than the
+      stack's locked level headers, which were what this counted there */
+   const lp=await pg.evaluate(()=>({n:[...document.querySelectorAll('[data-lock],.lk-panel')].filter(e=>e.getClientRects().length>0).length,seen:computeSeen().sabs.length}));
    ok(lp.n>0&&lp.seen===0,tag+'a tier three record that is '+st+' reads free, so the chain is locked again, '+JSON.stringify(lp));}
   await as('three','past_due');
   ok((await shown()).length===0,tag+'while past due keeps sight, as it keeps access, '+(await shown()).join());
@@ -407,6 +419,22 @@ async function lockGate(browser,FILE,ok,booted){
   ok(!/\b(level|rank|better|worse|behind|lower|beginner|advanced|mastery|upgrade now|only|miss|missing out)\b/i.test(words)&&!/\u2014/.test(words),
    tag+'no lock says a locked tier is a lower person, and none pressures: the view is part of a tier, payment is not mastery, '+words.slice(0,160));
   ok(err.length===0,tag+'no page errors, '+err.slice(0,2).join(' | '));
+
+  /* ---- 13 · THE PRACTITIONER'S OWN FIGURE CARRIES NO LOCK ---- */
+  /* round [Phase 1]: the body figure reads a client's own structure, never
+     the practitioner's plan, so a tier that cannot see its own Body still
+     reads every client's figure in full. SIGHT has no row for this page at
+     all; this checks that readSeenOf's own lock never reaches it by way of
+     some shared selector, on the tier that would feel it first if it did. */
+  await as('free');
+  await pg.evaluate(()=>{pracSwitch(true); setTab(TAB.PRACTITIONER);});
+  await pg.waitForTimeout(400);
+  const figLock=await pg.evaluate(()=>{
+   const host=document.getElementById('prac');
+   return {n:host?host.querySelectorAll('[data-lock]').length:-1,
+    rings:host?host.querySelectorAll('.pr-fig-hit').length:0};});
+  ok(figLock.n===0,tag+'no [data-lock] lands on the practitioner figure on the lowest tier, got '+figLock.n);
+  ok(figLock.rings>0,tag+'the figure still draws its own pressable rings, got '+figLock.rings);
   await pg.close();}}
 
 module.exports={lockGate};
@@ -423,7 +451,7 @@ if(require.main===module){
    await p.waitForTimeout(120); }catch(e){}
   try{ await p.waitForFunction(()=>typeof enterOver!=='function'||enterOver(),null,{timeout:4000}); }catch(e){}};
  (async()=>{
-  const browser=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+  const browser=await chromium.launch({executablePath:process.env.CHROME||require('playwright').chromium.executablePath()});
 require('./net.js').guardBrowser(browser);
   console.log('\n=== the locks: what a tier cannot see is greyed, padlocked, described and not drawn ===');
   try{ await lockGate(browser,FILE,ok,booted); }

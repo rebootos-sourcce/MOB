@@ -106,15 +106,18 @@ function lockSees(k){ return planSees(lockPlan(),k,lockGift()); }
    switch: the key kept the rung's old name when the owner gave the word
    Character to the whole of it, 23 October, because a key is identity */
 const LOCK_OF_LAYER={saboteurs:'sab',complexes:'cx',hyper:'hy',character:'sup',
- sab:'sab',cx:'cx',hy:'hy',sup:'sup',masks:'mask',mask:'mask',registers:'reg',reg:'reg',
+ /* masks and mask left this table on 3 December with the masks' SIGHT row:
+    open to every tier, so the Body's masks overlay is never padlocked */
+ sab:'sab',cx:'cx',hy:'hy',sup:'sup',registers:'reg',reg:'reg',
  /* the Kundalini's computation is real (engine/rise.js, 27 October); its
     screen is not built yet, so SIGHT still carries it built:false and
     sightRows() still leaves it off the tiers page. This entry only readies
     lockFor('kund') for the control a future screen will need. */
- kund:'kund'};
+ kund:'kund',
+ /* the Avatar's three layers on its figure, 5 December (AVF-15): the switch
+    keys in ui/avatarui.js's AV_LAYERS are the SIGHT keys themselves */
+ torus:'torus',aura:'aura',ebody:'ebody'};
 function lockFor(layer){ return LOCK_OF_LAYER[layer]||null; }
-/* which gate a pattern's kind belongs to, for a list that mixes the four */
-function lockKind(kind){ return LOCK_OF_LAYER[kind]||null; }
 
 /* THE ONE SENTENCE PAIR a lock says. What is locked, then which tier unlocks
    it. Both are read off SIGHT, so the words and the tier cannot disagree with
@@ -227,6 +230,10 @@ function sightR(r){
  v.sups=planSees(pl,'sup',gf)?r.sups:[];
  /* the named super complex is that rung, so it locks with it */
  v.psychopathy=planSees(pl,'sup',gf)?r.psychopathy:null;
+ /* and so do the Inferno layers a figure row is held by: the register files
+    every figure as a super complex archetype, so a plan that hides that rung
+    must not light a figure through the dark read's side door either */
+ v.inferno=planSees(pl,'sup',gf)?r.inferno:[];
  v.mask=v.sups[0]||v.hys[0]||v.cxs[0]||v.sabs[0]||null;
  /* the layers the plan cannot see, so a renderer can say why a list is empty
     instead of saying nothing is running */
@@ -254,17 +261,15 @@ function readSeenSig(r){
  var one=function(x){return x?x.nm+'~'+Math.round((+x.w||0)*10)+'('+(Array.isArray(x.parts)?x.parts:[]).map(function(q){
   return q?(q.i!=null?q.i:q.nm):'';}).join(' ')+')':'';};
  var all=function(l){return (Array.isArray(l)?l:[]).map(one).join(',');};
- return [all(r.sabs),all(r.cxs),all(r.hys),all(r.sups),r.psychopathy?r.psychopathy.named+one(r.psychopathy):''].join('|');}
+ /* and what the climb above the chain reads (engine/trace.js, traceAboveRead):
+    the masks' weights and the first and second archetype */
+ var ring=(Array.isArray(r.maskRing)?r.maskRing:[]).map(function(m){return m?m.nm+'~'+Math.round((+m.w||0)*10):'';}).join(',');
+ return [all(r.sabs),all(r.cxs),all(r.hys),all(r.sups),r.psychopathy?r.psychopathy.named+one(r.psychopathy):'',ring,r.pi+'/'+r.si].join('|');}
 
-/* THE DOORS. A page that is locked has its button in the bar greyed too, so the
-   lock is on the way in as well as on the page. Painted on every render and in
-   setTab, because a payment or a lapse moves the plan with a surface already
-   open. TAB.MASKS is looked up by its integer and the button by its data-tabk,
-   never by where either sits. */
-function lockTabs(){
- if(typeof document==='undefined')return;
- var b=document.querySelector('.tabtop[data-tabk="'+TAB.MASKS+'"]');
- if(b)lockApply(b,'mask');}
+/* THE DOORS WERE lockTabs, which greyed the Character door below the tier
+   that carried the masks. It was the only door a plan locked, and his 3
+   December ruling opened the masks to every tier ("The masks, let's have it
+   open to everyone.", DECISIONS.md), so it and its two callers are gone. */
 
 /* ---- the one handler ---- */
 /* A press on a locked control explains and does not act, on every pointer. It

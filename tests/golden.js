@@ -400,7 +400,7 @@ async function door(browser, SITE, cut, giftAt) {
   fs.copyFileSync(APP, path.join(tmp, 'atuned.html'));
   const site = await serve(tmp);
   const SITE = site.origin, cut = [];
-  const browser = await chromium.launch({ executablePath: process.env.CHROME || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome',
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || require('playwright').chromium.executablePath(),
     args: ['--autoplay-policy=no-user-gesture-required'] });
 
   /* =================================================================
@@ -523,16 +523,21 @@ async function door(browser, SITE, cut, giftAt) {
      the figure stops moving. The percent is the registry's (engine/pct.js)
      and equals the plate's own ring. A bare figure, or a word outside the
      ladder, still fails. */
-  const sumCQ = await Q.settled('#sum .cr[title^="Coherence"] .v');
+  /* NAMED CHANGE, 30 November, the Summary rebuild (DECISIONS.md, "The
+     Summary is who I am today and what Source AI is seeing"): the plate and
+     its coherence ring are struck from the Summary, and the coherence figure
+     is held on the Field and Analytics. So the Summary is asserted to carry
+     no plate, and the figure the quiz printed is compared with the one the
+     Field's top bar prints for the same record, which is where a person now
+     reads it. The check below keeps its reason word for word. */
+  const sumPlate = await page.evaluate(() => document.querySelectorAll('#sum .s-plate, #sum .cr[title^="Coherence"]').length);
+  ok(sumPlate === 0, 'Summary carries no plate and no coherence ring, found ' + sumPlate,
+    'the struck plate is back on the Summary');
   const plate = await page.evaluate(() => { const R = compute(), c = accCover(R);
-    const a = document.querySelector('#sum .cr[title^="Coherence"] svg.arc circle:last-child');
-    const C = a ? parseFloat(a.getAttribute('stroke-dasharray')) : NaN, off = a ? parseFloat(a.getAttribute('stroke-dashoffset')) : NaN;
-    return { complete: !!c.complete, want: fmtPct('cq', R.CQ), fill: C > 0 ? 100 * (1 - off / C) : null }; });
-  ok(plate.complete
-      ? (sumCQ === plate.want && /^\d+%$/.test(sumCQ) && plate.fill !== null && Math.abs(num(sumCQ) - plate.fill) <= 1)
-      : (/^(early|partial)$/.test(sumCQ) && num(sumCQ) == null),
-    'Summary prints how much of the quiz\'s reading is in: a word while the laws are being answered, CQ as a percent equal to its ring once all are, ' + J({ sumCQ, plate }),
-    'Summary prints a bare coherence figure, a word outside the ladder, or a percent its ring does not draw');
+    return { complete: !!c.complete, want: fmtPct('cq', R.CQ) }; });
+  await Q.tab(2);
+  const fieldCQ = await Q.settled('#railtop .cr .v');
+  await Q.tab(1);
   /* ONE READING, ONE FIGURE, A PRESS APART. 31 October, the QA walk's F2:
      the quiz printed a bare "51" and Summary "51%" for the same record.
      Station 2 compared the two as numbers, which is why it never saw it, so
@@ -542,8 +547,8 @@ async function door(browser, SITE, cut, giftAt) {
      in each screen's own convention), so a byte-for-byte string match would
      now fail even when the reading is right. The numeric value still has
      to agree; each side's own non-bare printing is asserted separately. */
-  ok(!plate.complete || num(sumCQ) === num(quizCQ),
-    'the quiz printed the same coherence value Summary prints for the same record: quiz ' + J(quizCQ) + ', Summary ' + J(sumCQ),
+  ok(!plate.complete || (num(fieldCQ) === num(quizCQ) && num(fieldCQ) === num(plate.want)),
+    'the quiz printed the same coherence value the Field prints for the same record: quiz ' + J(quizCQ) + ', Field ' + J(fieldCQ) + ', registry ' + J(plate.want),
     'two figures for one reading, a press apart');
   /* NOBODY CALLED WEB. 31 October, the QA walk's F3: the quiz names the
      record it hands over "Web reading", a label for the record, and the plate
@@ -797,20 +802,60 @@ async function door(browser, SITE, cut, giftAt) {
     'reload ignores stored funnel sessions with missing or short credentials, '+J(malformedStoredSessions));
 
   station(5, 'Q: the first release, from the Story page');
-  await Q.tab(0);
+  /* the Reflect door, 4 December: Commit left the Story tab's conversation
+     ("purely conversational") and is on Reflect, the same page in Full */
+  await Q.tab(17);
   const cq0 = (await Q.live()).CQ;
   /* voice only now, round of 29 October: #sttext does not render in the
      ordinary flow, so the story reaches ST_TEXT through srcTurnCommit, the
      one door a turn lands through whether it is typed or spoken. */
   await page.evaluate(t => { if (typeof srcTurnCommit === 'function') srcTurnCommit(t); }, STORY).catch(() => {});
-  await page.waitForTimeout(500);
-  ok(await Q.click('#stapply'), 'the story is written and Commit is there to press', 'no way to keep a story');
+  /* A fixed 500ms pause inspected half-painted UI under parallel browser
+     load. Require a genuinely visible, enabled control, not just a hidden
+     DOM node, and preserve structural diagnostics without story words. */
+  const commitStarted = Date.now();
+  const commitVisible = await page.waitForFunction(() => {
+    const b = document.getElementById('stapply'); if (!b || b.disabled) return false;
+    const r = b.getBoundingClientRect();
+    return r.width > 0 && r.height > 0
+      && b.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
+  }, null, { timeout: 5000 }).then(() => true, () => false);
+  // Resolve the live control on each actionability retry. A handle obtained
+  // between render frames can detach even after the visibility check.
+  let commitClickError = null;
+  const commitPressed = commitVisible && await page.locator('#stapply').click({ timeout: 5000 })
+    .then(() => true, e => { commitClickError = String(e.message).split('\n')[0]; return false; });
+  const commitWaitMs = Date.now() - commitStarted;
+  const commitDiag = commitPressed ? null : await page.evaluate(() => {
+    const b = document.getElementById('stapply');
+    return { exists: !!b, disabled: b ? b.disabled : null,
+      visible: b ? getComputedStyle(b).visibility : null,
+      storyLength: typeof ST_TEXT === 'string' ? ST_TEXT.length : null,
+      parsed: typeof ST_PARSED !== 'undefined' && !!ST_PARSED,
+      dash: typeof STV !== 'undefined' ? !!STV.dash : null,
+      chat: typeof STV !== 'undefined' ? !!STV.chat : null,
+      tab: typeof S !== 'undefined' ? S.tab : null };
+  }).catch(() => ({ inspect: 'page could not be inspected' }));
+  ok(commitPressed,
+    'the story is written and Commit is visibly enabled to press after ' + commitWaitMs + 'ms',
+    'no visible way to keep a story after ' + commitWaitMs + 'ms: ' + J({ state: commitDiag, click: commitClickError }));
   const kept = await Q.waitSaid(/^\|Committed\. \d+ imprints? written to the field\./, 5000);
   ok(!!kept, 'Commit says it kept the story, ' + J(kept));
+  /* the release is on the Imprints page since 27 November, Discover's
+     second door, and the Journal's status line names it */
+  ok(/on Imprints/.test(kept || ''), 'and it says where the banked imprints went, ' + J(kept));
+  await Q.tab(15);
+  ok(await page.evaluate(() => S.tab === TAB.IMPRINTS), 'the Imprints door opens the bank and the release');
   await page.evaluate(SHRINK);
   await page.evaluate(() => { const d = document.getElementById('strdose'); if (d) { d.value = '1'; d.dispatchEvent(new Event('change')); } });
+  /* ASKED, NOT PICKED, 5 December: the places the story reached come up as
+     a question with none ticked, and the person ticks them */
+  const offer = await page.evaluate(() => ({ rows: document.querySelectorAll('#strel [data-rq]').length,
+    on: document.querySelectorAll('#strel [data-rq][aria-pressed="true"]').length, q: !!document.getElementById('strlask') }));
+  ok(offer.rows > 0 && offer.on === 0 && offer.q, 'the release panel asks which of the places the story reached, none ticked, ' + J(offer));
+  await page.evaluate(() => { [].slice.call(document.querySelectorAll('#strel [data-rq]')).forEach(b => b.click()); });
   const sel = await page.evaluate(() => document.querySelectorAll('#strel [data-rq][aria-pressed="true"]').length);
-  ok(sel > 0, 'the release panel offers the places the story reached, ' + sel);
+  ok(sel === offer.rows, 'and each one ticked is in the release, ' + sel);
   ok(await Q.click('#strun'), 'Run release is there to press', 'no way to start a release');
   const doneQ = await Q.runDone();
   const runQ = await page.evaluate(() => ({ phase: typeof RUN !== 'undefined' ? RUN.phase : null, id: typeof RUN !== 'undefined' ? RUN.id : null }));
@@ -861,17 +906,14 @@ async function door(browser, SITE, cut, giftAt) {
   await Q.settled('#key [data-pair="coh"] .rb2-v');
   const key = await page.evaluate(() => { const e = document.querySelector('#key [data-pair="coh"] .rb2-k.l'); return e ? e.getAttribute('aria-label') : null; });
   await Q.tab(1);
-  const sum1 = await Q.settled('#sum .cr[title^="Coherence"] .v');
   const round = Math.round(L1.CQ);
   ok(num(top) === round, 'the Field\'s top bar prints it, ' + J(top) + ' against ' + round);
   ok(num(key) === round, 'the Field\'s left key prints it, ' + J(key) + ' against ' + round);
-  /* NAMED CHANGE, percent phase 2 slice 2, 17 October, the same change as
-     station 4: the plate prints the word while the laws are being answered
-     and CQ as the registry's percent once all are, the figure the Field's top
-     bar and key print beside it. */
-  const full1 = await page.evaluate(() => !!accCover(compute()).complete);
-  ok(full1 ? (sum1 === round + '%') : (/^(early|partial)$/.test(sum1) && num(sum1) == null),
-    'Summary prints how much is measured: a word while filling, CQ as a percent once every law is answered, ' + J({ sum1, full1, round }));
+  /* NAMED CHANGE, 30 November, the same change as station 4: the Summary
+     carries no plate, so the figure is held by the Field's top bar and key
+     above, and here the Summary is asserted to have stayed without one. */
+  const sum1 = await page.evaluate(() => document.querySelectorAll('#sum .s-plate, #sum .cr[title^="Coherence"]').length);
+  ok(sum1 === 0, 'Summary still carries no plate after the release, found ' + sum1);
 
   /* The Alpha gate stops after the accepted quiz-to-first-release walk.
      Billing, cross-device profile sync, and downloaded-file account creation
@@ -1035,6 +1077,19 @@ async function door(browser, SITE, cut, giftAt) {
       && /dated list of when the account signed in and paid/i.test(deleteLocal.receipt)
       && /linked by that random account ID and with no email/i.test(deleteLocal.receipt),
     'the receipt names the first-visit record, its random account-ID link, and the dated audit data retained on the server');
+  /* 6 December: the receipt never overclaims, and reads the server's removed
+     and retrying lists (Reboot-OS index.js quitAccount) */
+  ok(!/everything it held under the account/i.test(deleteLocal.receipt),
+    'the deletion receipt does not say everything was removed while the server keeps a dated list');
+  const rcpt = await page.evaluate(() => ({
+    removed: authGone({stopped:0, kept:['activity_log'], removed:['first_visit'], retrying:[]}).lines,
+    retry: authGone({stopped:0, kept:['first_visit','activity_log'], removed:[], retrying:['first_visit']}).lines }));
+  ok(rcpt.removed.some(l => /^Removed from our server: your first-visit record/.test(l))
+      && !rcpt.removed.some(l => /Kept on our server: your first-visit record/.test(l)),
+    'a first-visit record the server deleted is said as removed, never as kept: ' + J(rcpt.removed));
+  ok(rcpt.retry.some(l => /^Not removed yet: your first-visit record/.test(l) && /every hour/.test(l))
+      && !rcpt.retry.some(l => /Kept on our server: your first-visit record/.test(l)),
+    'a first-visit delete still pending is said as pending and retried hourly, never as kept: ' + J(rcpt.retry));
   ok(/This record is still on this device/i.test(deleteLocal.receipt) && deleteLocal.rec,
     'the receipt is clear that the local record stays and remains available to delete separately');
   sv = await Q.saved();
@@ -1115,6 +1170,15 @@ async function door(browser, SITE, cut, giftAt) {
      so the walk this test is about to drive reads as what it is, a first
      run genuinely still open, the same state tests/onboarding2.js's own
      profile is already in when it calls this. */
+  /* THE DOOR MAKES THE SESSION ITSELF AGAIN, 11 December. Until this date
+     the sentence above was the whole story: from 18 November the door made
+     no first visit at all and the server's last real one is dated that day.
+     So it is read here, before obOpen below has a chance to make it, and the
+     obOpen that follows finds it held and reuses it (authFunnelStart's own
+     reuse), which is what the count of one after it says. */
+  const doorMade = await po2.waitForFunction(() => typeof funnelSession === 'function' && !!funnelSession(), null, { timeout: 5000 }).then(() => true, () => false);
+  ok(doorMade && Object.values(wo.st.fun).length === 1, 'the door alone made the first visit session on the server, with no sheet open, '
+    + Object.values(wo.st.fun).length, 'nobody who walks in the ordinary door is counted in the funnel');
   await po2.evaluate(() => { if (CURP && CURP.ui) CURP.ui.onboarded = false;
     if (typeof obOpen === 'function') obOpen(false); });
   const obOn = await po2.waitForFunction(() => typeof OB !== 'undefined' && OB.open, null, { timeout: 8000 }).then(() => true, () => false);

@@ -76,7 +76,7 @@ var OB_FEELS=[{k:'heavy',n:'Heavy'},{k:'tight',n:'Tight'},{k:'numb',n:'Numb'},
    tinted with seatCol, because this one is an engine fact: the place really
    is that seat and nothing here is guessing. */
 var OB_PLACES=[{k:'pelvis',n:'Pelvis',b:'Root'},{k:'belly',n:'Belly',b:'Sacral'},
- {k:'stomach',n:'Stomach',b:'Solar'},{k:'chest',n:'Chest',b:'Heart'},
+ {k:'stomach',n:'Stomach',b:'Sacral'},{k:'chest',n:'Chest',b:'Heart'},
  {k:'throat',n:'Throat',b:'Throat'},{k:'forehead',n:'Forehead',b:'3rd Eye'},
  {k:'head',n:'Head',b:'Crown'}];
 

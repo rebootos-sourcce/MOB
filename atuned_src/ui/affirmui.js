@@ -87,8 +87,12 @@ function affOpen(o){
  affCss();
  AFF.o=o; AFF.typed=''; AFF.res=null; AFF.keep=null; AFF.creator=false;
  AFF.srcs=affGather(o).filter(function(x){return x.state==='confirmed';});
+ /* and from the Avatar's I am lines (avBecThat), a composed line handed in
+    as a draft, so it meets the same front door a typed one does */
+ var draft=(o.from==='story'||o.from==='avatar')&&typeof o.draft==='string'?o.draft:'';
  var pick=null;
- if(o.key&&AFF.srcs.some(function(x){return x.key===o.key;}))pick=o.key;
+ if(draft){pick='typed'; AFF.typed=draft;}
+ else if(o.key&&AFF.srcs.some(function(x){return x.key===o.key;}))pick=o.key;
  else if(o.pathK&&AFF.srcs.some(function(x){return x.key==='pa:'+o.pathK;}))pick='pa:'+o.pathK;
  else if(affWeaves(AFF.srcs))pick='weave';
  else if(AFF.srcs.length)pick=AFF.srcs[0].key;
@@ -104,10 +108,15 @@ function affOpen(o){
    front door, so the stop runs ahead of everything, every time. */
 function affRun(){
  var r;
- if(AFF.src==='weave'){
+ if(!affDraftAllowed())r=affDraftRefused();
+ else if(AFF.src==='weave'){
   var prim=AFF.srcs.filter(function(x){return x.kind==='avatar';})[0]||AFF.srcs[0];
   r=affWeave(AFF.srcs,prim?prim.key:null);}
- else if(AFF.src==='typed')r=affCompose(AFF.typed,'ty');
+ else if(AFF.src==='typed'){
+  var theme=AFF.o&&AFF.o.from==='story'&&AFF.o.draft?
+   AFF.typed.replace(/^I know (?:that )?(?=I can )/i,''):AFF.typed;
+  r=affCompose(theme,'ty');
+ }
  else{var s=AFF.srcs.filter(function(x){return x.key===AFF.src;})[0];
   r=s?affCompose(s.text,s.key):affCompose('');}
  AFF.res=r; AFF.keep=r.ok?r.lines.map(function(){return true;}):null;
@@ -125,6 +134,10 @@ function affRowsHtml(){
  var r=AFF.res;
  if(!r||!r.ok)return '';
  return r.lines.map(function(l,i){
+  /* each line through the one door as a card, Stage 5: a line the person
+     says as their own, so first person and strength words are theirs. A held
+     line is not drawn; the index is kept so Keep still lines up */
+  if(!(typeof srcLineOk==='function'&&srcLineOk(AFF.creator?l.wrapped:l.plain,{kind:'card'})))return '';
   var on=!!(AFF.keep&&AFF.keep[i]), col=seatCol(l.b);
   return '<li class="aff-li" style="--c:'+col+'"><button type="button" class="aff-row'+(on?' aff-on':'')+'" data-affrow="'+i+'" aria-pressed="'+on+'"'
    +' aria-label="'+esc(l.b+' point: '+(AFF.creator?l.wrapped:l.plain)+(on?' Kept.':' Left out.'))+'">'
@@ -141,14 +154,15 @@ function affSelHtml(){
  return '<select id="affsrc" class="aff-sel" aria-label="Where the lines come from">'
   +(affWeaves(AFF.srcs)?opt('weave','Your record'):'')
   +AFF.srcs.map(function(x){return opt(x.key,AFF_KIND[x.kind]+': '+cut(x.text));}).join('')
-  +opt('typed','My own words')+'</select>';}
+  +opt('typed',AFF.o&&AFF.o.draft?'Reframe draft':'My own words')+'</select>';}
 function affHtml(){
  var ok=!!(AFF.res&&AFF.res.ok), stop=!!(AFF.res&&AFF.res.stop);
  return '<div class="aff" aria-labelledby="affh">'
   +'<div class="aff-hd"><span class="aff-ic" data-tip-k="Affirmations" data-tip="'+esc(AFF_HEAD_TIP)+'">'+affIc()+'</span><span class="sh-h plain" id="affh">Affirmations</span>'
   +(typeof srcMark==='function'?srcMark():'')+'</div>'
   +'<div class="aff-src">'+affSelHtml()+'</div>'
-  +(AFF.src==='typed'?'<div class="aff-typed"><label class="aff-lab" for="afft">Who you are becoming</label>'
+  +(AFF.src==='typed'?'<div class="aff-typed"><label class="aff-lab" for="afft">'
+   +(AFF.o&&AFF.o.draft?'Review your reframe':'Who you are becoming')+'</label>'
    +'<div class="aff-in"><input type="text" id="afft" maxlength="80" autocomplete="off" spellcheck="true"'
    +' placeholder="Who you are becoming, or one word for it" value="'+esc(AFF.typed)+'">'
    +'<button type="button" class="btn" id="affgo">Affirm</button></div></div>':'')
@@ -179,6 +193,18 @@ function affRedraw(focusId){
    disabled attribute is the look; this is the rule, so a forced click on a
    stopped or refused set writes nothing and copies nothing. */
 function affLive(){return !!(AFF.res&&AFF.res.ok&&AFF.keep&&AFF.keep.some(Boolean));}
+function affDraftAllowed(){
+ var o=AFF.o||{};
+ return !o.draft||(typeof o.canUseDraft==='function'&&o.canUseDraft());
+}
+function affDraftRefused(){
+ return {ok:false,say:'The story or history permission changed. Open a new reframe from Journal.',lines:[]};
+}
+function affCheckAction(){
+ if(affDraftAllowed())return true;
+ AFF.res=affDraftRefused(); AFF.keep=null; affPaint();
+ return false;
+}
 function affWire(){
  var c=document.getElementById('sheet-card'); if(!c)return;
  var sel=document.getElementById('affsrc');
@@ -224,6 +250,7 @@ function affWire(){
    them by hand, and the button's own label never changes: it said "Copy
    Failed" for ever in his package. */
 function affCopy(){
+ if(!affCheckAction())return;
  var t=affPlain(AFF.res.lines,AFF.creator,AFF.keep);
  var said=function(ok){
   if(ok){status('Copied.','ok'); return;}
@@ -243,22 +270,36 @@ function affCopy(){
  said(old());}
 
 /* ---------------- the kept set ----------------
-   Beside the record, under its own key, the posture RIT_MORE_KEY and the
-   Ritual page's plans already take: the boundary rebuilds a record from the
-   fields it names, and a new field is schema v2, his call. It survives a
-   reload and does not travel with an export. One set per profile, and a new
-   Add replaces it. */
+   It lived beside the record under its own key and did not travel with an
+   export. Since 5 December (AVF-10) it is a protocol of affirmation steps on
+   CURP.practice, and a new Add is a new version with the old one kept. The
+   key now holds only the All that is switch, and a set an older build left
+   in it, which affKept reads across once. */
 function affKeptAll(){
  if(typeof STORE==='undefined')return {};
  try{var o=JSON.parse(STORE.get(AFF_KEPT_KEY)||'{}');
   return (o&&typeof o==='object'&&!Array.isArray(o))?o:{};}catch(e){return {};}}
-/* every read goes through affKeptOk, the engine's read boundary for a row */
+/* every read goes through affKeptOk, the engine's read boundary for a row.
+   ON THE RECORD FIRST, AVF-10 (affKeptFromProto, engine/affirmgen.js). A set
+   still under the browser key is read across once, here, the avatarMoveSide
+   posture: written onto the record with moved_at, saved, and only then let
+   go from the key, so there is no moment when neither place holds it. A move
+   that cannot save leaves the key as it was and reads from it, and the next
+   read tries again. The switch for All that is stays on the device. */
 function affKept(){
  if(!CURP||!CURP.id)return null;
- var e=affKeptAll()[CURP.id];
+ var e=affKeptAll()[CURP.id], creator=!!(e&&typeof e==='object'&&e.creator===true);
+ var on=affKeptFromProto(CURP.practice);
+ if(on)return {creator:creator, rows:on.rows};
  if(!e||typeof e!=='object'||!Array.isArray(e.rows))return null;
  var rows=e.rows.filter(affKeptOk).slice(0,7);
- return rows.length?{creator:e.creator===true, rows:rows}:null;}
+ if(!rows.length)return null;
+ if(typeof STORE_BOUND!=='undefined'&&STORE_BOUND&&!showOnly()){
+  var t=new Date().toISOString(), w=affKeptWrite(CURP.practice,rows,t,t), was=CURP.practice;
+  if(w.ok){CURP.practice=w.P;
+   if(pSave()===true){try{var all=affKeptAll(); all[CURP.id]={creator:creator}; STORE.set(AFF_KEPT_KEY,JSON.stringify(all));}catch(err){}}
+   else CURP.practice=was;}}
+ return {creator:creator, rows:rows};}
 /* what the Ritual page's Today affirmations say, read by ritAffirm. The id
    keys on the core, so a tick said today survives the switch. */
 function affKeptLines(){
@@ -268,17 +309,21 @@ function affKeptLines(){
 /* ONE WRITER for the key, the ritMoreWrite posture: a worked example is
    refused by name, and no control says Added before the write came back */
 function affAdd(){
+ if(!affCheckAction())return false;
  if(typeof ritOwn==='function'&&!ritOwn()){
   status(ritWhose()+' is a worked example, so nothing was saved to it.','fail'); return false;}
  var rows=AFF.res.lines.filter(function(l,i){return AFF.keep[i];})
   .map(function(l){return {b:l.b, core:l.core, tail:l.tail||'', src:l.src||null, composed:true};})
   .filter(affKeptOk);
  if(!rows.length)return false;
+ /* ONTO THE RECORD, AVF-10: a new version of the kept protocol, through
+    affKeptWrite and pSave, and the practice as it was put back if the save
+    is refused. The device keeps only how the lines are said. */
  var ok=false;
  if(typeof STORE_BOUND!=='undefined'&&STORE_BOUND&&CURP&&CURP.id){
-  try{var all=affKeptAll(); all[CURP.id]={at:new Date().toISOString(), creator:AFF.creator, rows:rows};
-   STORE.set(AFF_KEPT_KEY,JSON.stringify(all)); ok=true;}
-  catch(err){ok=false;}}
+  var w=affKeptWrite(CURP.practice,rows), was=CURP.practice;
+  if(w.ok){CURP.practice=w.P; ok=pSave()===true; if(!ok)CURP.practice=was;}
+  if(ok)try{var all=affKeptAll(); all[CURP.id]={creator:AFF.creator}; STORE.set(AFF_KEPT_KEY,JSON.stringify(all));}catch(err){}}
  if(!ok){status('Not saved. Your browser refused the write. Nothing changed.','fail'); return false;}
  sheetShut();
  status(rows.length===1?'Added. One line is in your ritual.':'Added. '+rows.length+' lines are in your ritual.','ok');

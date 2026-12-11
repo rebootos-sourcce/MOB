@@ -8,9 +8,13 @@
 
    A label, a sign, a number or a term of art never stands alone. This is the
    one table of what each one means, and it is the only place those sentences
-   are written. A surface asks it by name and prints the sentence beside the
-   term, either in the line itself or in the one tooltip the product already
-   has, so no surface keeps its own copy and none can say it differently.
+   are written. A surface asks it by name and the sentence reaches the person
+   as the term's tooltip, on hover, tap and keyboard focus, and is never
+   printed beside the term. OVERRIDDEN in part, 27 November (CO-33, CLAUDE.md
+   UNPACK EVERY SYMBOL): this said a term with room prints the sentence after
+   it, and that line was the junk he told the seats to strip everywhere. Only a
+   drill the person opened may say a sentence in its own text. No surface keeps
+   its own copy and none can say it differently.
 
    ONE SENTENCE EACH. Short, present tense, words a ten year old has. A
    sentence that is itself a claim says whose claim it is: numerology claims,
@@ -51,6 +55,9 @@ var UNPACK_BASE={
  'western':'Western means Western astrology: your sun sign, your moon sign and your rising sign.',
  'eastern':'Eastern means the Chinese calendar: the animal and the element of your birth year.',
  'number':'Number means numerology: figures worked out from your birth date and your full name.',
+ /* 1 December: the fourth system's circle in Root Energetics is named for
+    the system it is (ui/personas.js, RE_SEL) */
+ 'western numerology':'Western numerology is the Pythagorean system: figures worked out from your birth date and your full name, with A to I as 1 to 9.',
  'design':'Design means Human Design, a modern system that turns the sun at your birth, and the sun 88 degrees of its path earlier, into gates and lines.',
  'overlap':'An overlap is where two of the four systems point at the same thing, such as both naming fire.',
 
@@ -88,7 +95,7 @@ var UNPACK_BASE={
  'assemblage point':'An assemblage point, or point, is one of seven places along the middle of your body where the instrument reads what is held.',
  'seat:root':'Root is the point at the base of the spine, and it holds what you stand on.',
  'seat:sacral':'Sacral is the point in the lower belly, and it holds what you want.',
- 'seat:solar':'Solar is the point in the upper belly behind the stomach, and it holds what you carry.',
+ 'seat:solar':'Solar is the point at the diaphragm, and it holds what you carry.',
  'seat:heart':'Heart is the point in the middle of the chest, and it holds what you give.',
  'seat:throat':'Throat is the point at the neck, and it holds what you say.',
  'seat:3rd eye':'The 3rd Eye is the point in the forehead, and it holds what you see.',
@@ -124,15 +131,16 @@ var UNPACK_BASE={
  'codex page':'The codex is the book this instrument is built on, and this number is the page this point comes from.',
  /* Two of the seven places a seat is found on the skin are anatomy words,
     printed on the same two lines. The other five are already plain. */
- 'spot:throat':'The suprasternal notch is the soft dip at the bottom of your neck, between your two collarbones.',
+ 'spot:throat':'The front of your neck, from under your jaw down to the soft dip between your two collarbones.',
  'spot:heart':'Mid sternum is the middle of your breastbone, the flat bone down the centre of your chest.',
- 'level:crown':'This bundle of nerves sits at the pineal gland, a small gland deep in the middle of your brain, and in the cortex, the wrinkled outer layer of your brain.',
+ 'level:crown':'No bundle of nerves sits under the top of your head, only the outer layer of the brain, and most of the nerves of your head join lower down at the brainstem.',
+ 'cortex':'The cortex is the wrinkled outer layer of your brain under the top of your head, and it is not a bundle of nerves.',
  'level:eye':'This bundle of nerves sits in the cavernous sinus, a pool of veins beside the small bony cup in the middle of your skull.',
- 'level:throat':'This bundle of nerves sits level with C1 to C4, the top four bones of your neck.',
+ 'level:throat':'This bundle of nerves sits level with C2 to C3, the second and third bones of your neck, behind your throat.',
  'level:heart':'This bundle of nerves sits level with T4 to T5, the fourth and fifth bones of your upper back, where the big artery from your heart arches over.',
  'level:solar':'This bundle of nerves sits level with T12 to L1, where the last bone of your upper back meets the first bone of your lower back.',
  'level:sacral':'This bundle of nerves sits level with L5, the lowest bone of your lower back, just below where the big artery from your heart splits toward each leg.',
- 'level:root':'This bundle of nerves sits level with L1 to L4, the top four bones of your lower back, and its nerves run down into the floor of your pelvis.',
+ 'level:root':'This bundle of nerves sits level with S4 to Co1, the lowest bones of your sacrum and the first bone of your tailbone, and its nerves reach the floor of your pelvis.',
 
  /* THE STORY PAGE'S THREE COLUMNS, round QB. Each column title is a carrier
     of its own sentence, so the name over a column is never left for a person
@@ -142,6 +150,18 @@ var UNPACK_BASE={
  'release':'Release is stored charge leaving your body through the nerves.',
 
  /* THE CHAIN OF PATTERNS */
+ 'the inversion':'The inversion is what sits on the other side of a pattern: the opposite behaviour and the capacity a release may make room for, which is potential and never a promise.',
+ 'parts':'Parts are the patterns or addresses registered directly under the one you picked, and a press on one opens it in Insight.',
+ 'mark for release':'Marking sets a pattern or an address aside for a release, keeps your reading where it is, and starts nothing.',
+ 'harmonic':'The harmonic is the low hum of everything running in your field, and a press isolates what you picked, its parts sounding together, until a second press brings the whole field back.',
+ /* AVF-16 and AVF-17, the Harmonics page. The number, the move since the
+    last saved reading, the strip of saved readings and the Play press each
+    carry their meaning here and nowhere on the screen. */
+ 'harmonic signature':'Your harmonic signature is one sound made of the seven point notes, each as loud as that point is clear, and the number is where that sound centres, in hertz.',
+ 'previous milestone':'A milestone is a moment your reading was saved, when you committed a story or ran a release, and this is how far the number moved since the one before it.',
+ 'harmonic timeline':'Each stop on this line is a saved reading, oldest on the left and now on the right, and moving along it shows the signature you had then without changing anything.',
+ 'harmonic play':'Play sounds the seven point notes of the moment you are looking at, each as loud as that point is clear, until it ends on its own or you press Stop.',
+ 'chain':'A chain is one line through your patterns, from the address that holds the charge up to your character, the parent above and the child below.',
  'address':'An address is one exact place in your body where a pattern sits.',
  'charge':'Charge is survival energy stuck at one place in your body.',
  'bind':'A bind is a pattern that keeps flipping between a feeling and its opposite over time, instead of settling into either one.',
@@ -167,6 +187,10 @@ var UNPACK_BASE={
     gains "you grow into" and the point, and GLOSS now opens on the same words.
     tests/unpack.js holds the two places to one sentence. */
  'mask':'A mask is a way of showing up that you grow into, such as Child or Teen, read from the charge held at the points it speaks from.',
+ /* the Mask section of the Avatar's left rail, 6 December (ui/avmask.js) */
+ 'mask charge':'A mask\'s charge is how much of the most it can carry is held now at the points it is worn over.',
+ 'mask stories':'Each lit square on a mask is one story you wrote that landed at the points it is worn over and still carries.',
+ 'lead mask':'Lead is the mask carrying the most charge across your whole field right now, whichever mask you have picked.',
  /* THE PAYWALL'S SEVENTH RING HAD NO ENTRY HERE, so pwMean (ui/paywall.js)
     fell back to SIGHT's own lock sentence (engine/plan.js, the 'reg' row)
     while the other six rings (saboteur, complex, hyper complex, super
@@ -176,6 +200,25 @@ var UNPACK_BASE={
     singular: pwMean strips the trailing s off "registers" the same way it
     strips "masks" down to "mask" above. */
  'register':'The registers, your point cloud: where each pattern sits in the compass.',
+ /* THE AVATAR'S THREE LAYERS, 5 December (AVF-15). Each became a paywall ring
+    the day it became a SIGHT row, and a ring with no entry here falls back to
+    its lock line, which tests/engine.js refuses. One sentence each, saying
+    what the layer is and nothing about how it is drawn. */
+ 'torus':'The torus is the field round your figure, bent at each of your seven points by how open that point is.',
+ 'auric field':'The auric field is the colour your figure gives off: each seat\'s colour, as strong as that seat is open.',
+ 'energy body':'The energy body is your figure drawn as points of light, dense where your addresses carry charge.',
+ /* and the Avatar's figure itself, 5 December (AVF-12 to AVF-15): the ring
+    that opens the three layers, and the two counts the Point section of the
+    rail prints beside the charge */
+ 'layers':'Layers are what can be drawn over your figure: the torus, the auric field and the energy body.',
+ 'cleared':'Cleared is the share of the weight this point held when you wrote its story that has gone since.',
+ 'held':'Held counts the addresses at this point carrying a weight of four or more.',
+ /* A CHALLENGE'S FIVE LEVELS, ruled 3 December, built 5 December (AVF-S3c).
+    The rings on a challenge's tile and in its pop-up ask this by name. It
+    said one day a level until 6 December, when the level table moved to
+    done days at 7, 14, 21, 28 and 42 (CHAL_RULES, engine/practice.js), and
+    tests/engine.js CA-01 holds these numbers to that row. */
+ 'challenge:level':'A level comes with the days you did the challenge, not in a row, at 7, 14, 21, 28 and 42, and each level adds one point to your coherence.',
  /* THE CHILD EMOTIONS' LEVEL OF THE STACK, 18 November. The five-tab row printed
     this sentence as the first tab's tooltip, in ui/ui.js, as a literal that
     stood nowhere else. The tabs are gone ("Let's unnest them") and the sentence
@@ -187,6 +230,29 @@ var UNPACK_BASE={
     the 21 laws added up (cqSum, engine/compute.js), and coherence is what
     that integrity holds up. The coherence sentence below is not touched. */
  'cq':'CQ is the Laws of Moral Integrity added up, the integrity that coherence is built on.',
+ /* UP AND DOWN ON THE RELEASE, 1 December. The caption under the release's
+    row said these two in print; he struck it, so they are reached here, on
+    hover and tap, beside CQ and DQ, which already were. */
+ 'rel:up':'Up is how far this release has lifted your CQ so far.',
+ 'rel:down':'Down is how far this release has moved your DQ so far.',
+ /* THE RELEASE'S RESULTS CARD, 5 December. Each of these was a muted line
+    printed under its figure on the card that closes a release, the caption
+    the 27 November ruling strikes everywhere. The words moved here, onto the
+    label they explained, reached on hover, tap and focus, the same move the
+    1 December round made for Up and Down on the running card. */
+ 'rel:line':'A line here is one release line, and each one is said once.',
+ 'rel:released':'Released counts the release lines said, each one beginning I am letting go of and ending that I am.',
+ 'rel:recharged':'Recharged counts the reframe lines said, each one beginning I know that I am.',
+ 'rel:bank':'Your bank is what is still held in your body, waiting to be released.',
+ 'rel:vault':'Your vault is every address you have ever released, kept on your record.',
+ 'rel:weight':'Weight at a point is the charge held at the addresses this release worked there, added up, and each address reads nought to ten.',
+ 'rel:bookmarked':'A bookmark marks a line from this release to come back to.',
+ 'rel:hit':'Reaching a pattern is not a hit, so mark Hit where you felt this release land, Hold to keep it for another pass, or Not a hit to set it aside.',
+ /* the signature across the release, AVF-39 (relAhsHtml, ui/release.js) */
+ 'rel:before':'Before is your harmonic signature the moment before this release was written to your record.',
+ 'rel:after':'After is your harmonic signature now, read the moment this release was written to your record.',
+ 'rel:moved':'Moved is how far your harmonic signature moved across this release, in whole hertz, and a move under one hertz is not shown.',
+ 'rel:every':'These are the addresses this release worked, each with its weight before, and Heavy marks the ones your body still holds.',
  /* THE LAWS OF ACTION, 22 October. The six gates took the name the three sets
     of laws share, read as right action against wrong action. Each sentence
     says what the move does to a strong feeling, the drill's own words, and
@@ -244,6 +310,22 @@ var UNPACK_BASE={
  /* DQ stood as a bare label on the release clock. Round RG. */
  'dq':'DQ is your shadow weight: all the charge you carry, on every address, against the most your body could hold.',
  'coherence':'Coherence is when what you mean, what you do and what your body does point the same way.',
+ /* THE CHARACTER RAIL'S OWN READINGS, 27 November, CO-33. Each of these was a
+    muted line printed under its label ("It lights the figure and sets how
+    wide, bright and whole the field is", "The bar is how closed the point
+    is"), which the owner struck as junk on every page. The sentence moved
+    here and the label carries it as a tooltip, so nothing a person could
+    learn there is gone. Read with the char context, because coherence and
+    the rest mean the same thing on every page but this one says what the
+    figure does with it. */
+ 'held places':'Held places are the places in your body holding a story, and a reading of them is taken each time you commit a story or finish a release.',
+ 'char:light and breath':'Coherence lights the field and vitality moves it, and the glow behind the figure is the colour your whole field gives off, mixed by how bright each point is.',
+ 'char:coherence':'Coherence is when what you mean, what you do and what your body does point the same way, and it sets how wide, bright and whole the figure and field are.',
+ 'char:vitality':'Vitality is how much energy the field has, and it sets how far and how fast the field breathes.',
+ 'char:decoherence':'Decoherence is your shadow, the charge on all your addresses against the most they could hold, and it opens the gaps in the field.',
+ 'char:assemblage points':'The bar shows how closed a point is, from the charge on its own addresses, and past about a third the field pinches there, runs slow and breaks up, while an open point swells.',
+ 'char:addresses':'Each point is one address, most sit round the body at the height of their point and go slowly round the spine, and size and brightness are the address\u2019s charge.',
+ 'char:rings':'A ring in a point\u2019s own colour marks a saboteur, the body under it dims with its weight, and a second ring outside a bold one marks a complex.',
  /* THE FIELD'S LEFT MENU, round RB and the P3 menu pass. Every reading on the
     rail is one bar with its mark and its one word inside it, and the word is a
     carrier of its sentence here, read with the rail context so a word that
@@ -270,8 +352,17 @@ var UNPACK_BASE={
     coherence pair; the two heads name the rail's two families, a pair read
     from its centre and an amount read from none. */
  'rail:shadow':'Shadow, on this line, is the part of the laws your answers leave out, which is always 100 less CQ.',
+ /* 1 December, the same end renamed DQ on his note (ui/ui.js says why the
+    figure did not move with the word). Only the rail's pair reads this:
+    every other DQ in the product is 'dq' above, the charge on every
+    address. */
+ 'rail:dq':'DQ, on this line, is the part of the laws your answers leave out, which is always 100 less CQ.',
  'rail:where you lean':'Each pair is one reading, where the line down the middle is 50 and 50 and the mark is where you sit.',
  'rail:how much':'Each is one reading, from none of it at the left end to all of it at the right.',
+ /* 21 November, the Avatar page's Energy card (ui/avdials.js). The head of
+    the four dials carries its sentence from here, as the two family heads
+    above do, so the word is never on screen without its meaning. */
+ 'rail:energy':'Energy is four readings, vitality, awareness, will and radiance, which is those three together, and each dial runs from none at its start to all of it at its end.',
  /* ROUND RG, the copy sweep. His words: "you read 62 above the oscillating
     band. Your integrity is 6.2. Integrity is the hull. It's got to be human."
     Integrity was printed as a figure on the Compass with no meaning anywhere
@@ -298,6 +389,9 @@ var UNPACK_BASE={
     held), and the self-read shadow is lawSQ, 100 less CQ. */
  'pull':'Pull is how hard the charge you hold drags on what you do, and a heavy place drags far harder than a light one.',
  'overshoot':'Overshoot is an opposite feeling put in past the point where it helps, so the fetter under it will not shut.',
+ /* the points total, engine/progress.js: what pays, said once, and that it
+    never goes down, so the figure on the record carries its own rule */
+ 'points':'Points count what you did, one each for a day with a story, a first release at a place, a day with a ritual done and a challenge level, and never go down.',
  'installed':'Installed is how much of each opposite feeling is in place where its feeling was, such as trust where fear sat.',
  'self-read shadow':'Self-read shadow is the part of the laws your own answers leave out, always 100 less CQ, and only a changed law answer moves it.',
  /* the line every surface counts held from, BELOW THE LINE in compute.js */
@@ -358,7 +452,19 @@ var UNPACK_BASE={
  'axis:perception':'Perception is the axis of seeing and showing, from seeing what is there to presenting a surface that hides what is underneath.',
  'axis:trust':'Trust is the axis of knowing, from feeling things straight away to waiting for proof before you let yourself feel.',
  'axis:charge':'Charge is the axis of intensity, from strong feeling that moves through you cleanly to strong feeling with no clean way out.',
- 'axis:revelation':'Revelation is the axis of belief, from changing what you believe when your life says otherwise to guarding a belief against what you live through.'
+ 'axis:revelation':'Revelation is the axis of belief, from changing what you believe when your life says otherwise to guarding a belief against what you live through.',
+ /* THE RELEASE'S SOUND CONTROLS, USA-01 (PR 250). A select's options cannot
+    carry a tooltip, so each field's meaning names its choices. */
+ 'release mode':'Release mode is how a release moves: Guided shows each line at a steady pace, and Audiobook has the voice read every line and waits for it to finish.',
+ 'frequency model':'Frequency model is how an address gets its tone between two point tones: Linear moves in equal steps of hertz, and Harmonic in equal musical steps, the way the ear hears pitch.',
+ 'acoustic volume':'Acoustic volume is how loud the binaural tone plays.',
+ 'narration volume':'Narration volume is how loud the voice plays.',
+ 'narrator':'Narrator is which of four AI voices reads the release out loud.',
+ /* THE LAW RECORD IN THE WISDOM SCHOOL RAIL, 6 December (ui/kbtable.js).
+    Each of the three is a heading over the book's own words for one law. */
+ 'law opposite':'Opposite is what this law looks like when it is broken, in the book\'s own words.',
+ 'law practice':'Practice is what keeping this law looks like, in the book\'s own words.',
+ 'law in you':'In you is how often your own entries carry this law\'s cue words, read fresh each time you open it and never kept.'
 };
 
 /* THE ELEMENTS. What each stands for is what ROOT_SAYS and ROOT_ELSAYS already
@@ -494,6 +600,13 @@ function unpackAll(){
   ARCH.forEach(function(a){
    t['archetype:'+a.nm.toLowerCase()]=a.nm+' is one of '+ARCH.length+' kinds of character, the one that '+a.v+'.';});
  t['archetype']='An archetype is one of '+(typeof ARCH!=='undefined'?ARCH.length:'twelve')+' kinds of character you are born leaning toward.';
+ /* THE CREDIT WAS A LINE UNDER THE LIST. ARCH_CREDIT (canon.js) printed on the
+    Character rail and the Avatar card as a muted sentence, which is the
+    caption he struck on 27 November, CO-33. The data stays where it is and
+    the plural label carries it. Built here so the credit is read off the one
+    constant and never typed a second time. */
+ if(typeof ARCH_CREDIT!=='undefined')
+  t['archetypes']='Archetypes are patterns of how a person acts, and they are '+ARCH_CREDIT+'.';
  /* THE NINETEEN BLUEPRINT DOMAINS. UNPACK_DOM just above carries the short
     clear and distorted clause for each; this builds the sentence off
     DOMAINS so the count is read from the table and never typed, same

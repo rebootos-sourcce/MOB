@@ -410,10 +410,112 @@ const SUITES={
   /* a control line still carries no words, now that a voice line may */
   const ctl=base(); ctl.relhit.log[1].mode='control'; ctl.relhit.log[1].raw='this was a hit';
   const vc=E.validateProfile(ctl);
-  ok(!vc.ok&&vc.errs.some(e=>/not the control's own command/.test(e)),'a control line holding a heard phrase is refused: '+J(vc.errs||null));}};
+  ok(!vc.ok&&vc.errs.some(e=>/not the control's own command/.test(e)),'a control line holding a heard phrase is refused: '+J(vc.errs||null));},
+
+ /* ---- A WORD SAID WHILE THE RUN PLAYS, 5 December (plan R2.10, R4.2,
+    R4.3's spoken stop). relLineHear and relLineBind, fed what a recogniser
+    hands over. The plan's target is zero false marks, so every refusal is
+    held and every pool line that holds a command word is tried as echo. ---- */
+ linemark(E,ok){
+  const H=(t,c,l)=>E.relLineHear(t,c,l||[]);
+  ok(J(E.RELLINE_PHRASES)===J({heavy:['heavy','hit'],pause:['pause','stop']}),'the words are heavy and hit, which mark, and pause and stop, which pause: '+J(E.RELLINE_PHRASES));
+  [['heavy','heavy'],['Hit.','heavy'],[' HEAVY ','heavy'],['pause','pause'],['Stop!','pause']].forEach(([t,c])=>{
+   const r=H(t,0.95,['I am letting go of believing that I am alone']);
+   ok(r.ok&&r.cmd===c,J(t)+' heard clearly over a line without it is '+c+': '+J(r));});
+  /* never End: no word here ends a run */
+  ok(Object.keys(E.RELLINE_PHRASES).indexOf('end')<0&&!H('end',0.99).ok&&!H('end session',0.99).ok,'no word ends the run, end and end session are not commands');
+  /* a mid run hit is the line mark, never the pattern verdict */
+  ok(H('hit',0.99).cmd==='heavy','a mid run hit lands as the heavy line mark, not as a hit verdict');
+  ok(!H('this was a hit',0.99).ok&&!H('not a hit',0.99).ok&&!H('keep',0.99).ok,'the finished card\'s verdicts are not commands while the lines play');
+  [['this is heavy','a command inside other words'],['heavy heavy','a command said twice'],['heavy stop','two commands'],['hello','another word'],['','nothing'],['   ','blank'],[null,'not text']].forEach(([t,what])=>{
+   const r=H(t,0.99); ok(!r.ok&&(r.kind==='unknown'||r.kind==='silent')&&r.say==='',what+' marks nothing and puts nothing on the screen: '+J(r));});
+  ok(H('heavy',0.79).kind==='unsure'&&H('heavy',undefined).kind==='unsure'&&H('pause',0.5).kind==='unsure','below the floor, or with no confidence, nothing changes');
+  ok(H('heavy',0.79).say.indexOf('heavy')>=0&&H('heavy',0.79).say.indexOf('0.79')<0,'and it says which word it nearly heard, and no number');
+  ok(/was not reported/.test(H('heavy',undefined).say)&&/was not reported/.test(H('heavy',NaN).say),'and a word with no confidence says that it had none, not that it was faint');
+  /* ECHO: the line being read, or the one just ended, holds the word */
+  [['heavy','I am letting go of believing that I am completely alone and life is too heavy'],
+   ['heavy','I am letting go of feeling heavily afraid'],
+   ['heavy','I now embody the truth that I am not lost in this heaviness'],
+   ['hit','When he hit the wall I froze'],['stop','I stop myself before I speak'],['pause','I pause and wait']].forEach(([w,line])=>{
+   const now=H(w,0.99,[line]), was=H(w,0.99,[null,line]);
+   ok(!now.ok&&now.kind==='echo'&&now.say==='',J(w)+' while the narrator reads a line holding it is refused as echo, silently: '+J(now));
+   ok(!was.ok&&was.kind==='echo',J(w)+' after a line holding it ended is refused as echo too');});
+  /* every line the cards can put in the room that holds a command word,
+     tried against that word: not one is taken for the person */
+  const pool=[]; const walk=o=>{if(typeof o==='string')pool.push(o); else if(o&&typeof o==='object')Object.keys(o).forEach(k=>walk(o[k]));};
+  Object.keys(E).filter(k=>/^C3_/.test(k)).forEach(k=>walk(E[k]));
+  let tried=0, taken=[];
+  pool.forEach(line=>{
+   const words=String(line).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(' ');
+   Object.keys(E.RELLINE_STEM).forEach(w=>{
+    if(!words.some(x=>x.indexOf(E.RELLINE_STEM[w])===0))return;
+    tried++; const r=H(w,1,[line]); if(r.ok)taken.push([w,line]);});});
+  ok(tried>0&&taken.length===0,'every card line holding a command word ('+tried+' tried) refuses that word as echo, taken '+J(taken.slice(0,3)));},
+ linebind(E,ok){
+  const B=E.relLineBind, G=E.RELLINE_GRACE_MS, Wn=E.RELLINE_WINDOW_MS, R='release_line_bind_1';
+  const prev={rid:R,idx:2,pass:3,at:1000,end:5000}, cur={rid:R,idx:2,pass:4,at:5000};
+  let r=B(5000+G,cur,prev,R);
+  ok(r.ok&&r.idx===2&&r.pass===4,'a word well into the line playing marks that line: '+J(r));
+  r=B(5000+G-1,cur,prev,R);
+  ok(r.ok&&r.idx===2&&r.pass===3,'a word inside the grace of a new line marks the line just ended, which is what the person heard: '+J(r));
+  r=B(5000+200,cur,null,R);
+  ok(r.ok&&r.pass===4,'with no line before it, the first line is the one');
+  r=B(5000+200,cur,{rid:R,idx:1,pass:0,at:0,end:5000-Wn-1},R);
+  ok(!r.ok&&r.kind==='ambiguous','a line before it that ended outside the window leaves the mark unassigned, never guessed: '+J(r));
+  r=B(5000+200,cur,{rid:'release_other_run',idx:9,pass:0,at:0,end:5000},R);
+  ok(!r.ok&&r.kind==='ambiguous','and a line before it from another run is never marked');
+  ok(B(9000,cur,prev,null).kind==='late','a word after the run closed or ended marks nothing');
+  ok(B(9000,cur,prev,'release_new_run').kind==='late','a word arriving after a new run began marks nothing in it');
+  ok(B(9000,null,prev,R).kind==='late','and with no line playing, nothing');
+  ok(B(NaN,cur,prev,R).kind==='late','and a final with no time, nothing');},
+
+ /* ---- WHAT CHANGED, ANSWERED ALOUD, 5 December (plan R4.4). rvHear in
+    engine/practice.js maps one spoken reply onto the six answers, closed,
+    the whole reply, at the same floor as every spoken command. ---- */
+ askhear(E,ok){
+  const H=(t,c)=>E.rvHear(t,c===undefined?0.95:c);
+  ok(J(Object.keys(E.RV_HEAR))===J(E.RV_ANSWERS),'every answer, and only the answers, has its spoken words, in the card\'s order: '+J(Object.keys(E.RV_HEAR)));
+  /* the card's own words, every one, are heard as that answer */
+  E.RV_ANSWERS.forEach(k=>{const r=H(E.RV_SAY[k]+'.');
+   ok(r.ok&&r.answer===k,'the card\'s words "'+E.RV_SAY[k]+'" are heard as '+k+': '+J(r));});
+  /* the handoff's own words */
+  [['worse','heavier'],['Heavier!','heavier'],['the same','nothing_changed'],['no change','nothing_changed'],['lighter','something_moved'],['unsure','not_sure'],["I don't know",'not_sure'],["I'm not sure",'not_sure']].forEach(([t,k])=>{
+   const r=H(t); ok(r.ok&&r.answer===k,J(t)+' is heard as '+k+': '+J(r));});
+  const sk=H('skip'); ok(sk.ok&&sk.skip===true&&sk.answer===undefined,'skip is heard as a skip and names no answer: '+J(sk));
+  /* closed and whole: nothing near an answer is taken for one */
+  [["I don't feel any different",'a negation around an answer'],['something moved I think','an answer inside other words'],['heavy','the line mark word, not an answer'],['better','a word that is no answer'],['heavier heavier','an answer said twice'],['','nothing'],['  ','blank'],[null,'not text']].forEach(([t,what])=>{
+   const r=H(t); ok(!r.ok&&(r.kind==='unknown'||r.kind==='silent'),what+' is no answer: '+J(r));});
+  ok(H('heavier',0.79).kind==='unsure'&&E.rvHear('heavier').kind==='unsure'&&H('skip',0.5).kind==='unsure','below the floor, or with no confidence, nothing is kept, a skip included');
+  ok(['unknown','unsure'].every(kind=>{const r=kind==='unknown'?H('banana'):H('worse',0.1); return r.say.length>0&&!/banana|worse/.test(r.say);}),'and the sentence for the screen carries none of the heard words');
+  ok(H('x'.repeat(E.RELHIT_VOICE_RAW_MAX+1)).kind==='unknown','a reply longer than any command is no answer');}};
 
 /* each one a rule the suites above hold, broken in a copy of engine.js */
 const MUTANTS=[
+ /* ---- what changed, answered aloud ---- */
+ {suite:'askhear', what:'a reply is read by containment, so an answer inside other words is taken',
+  from:"else RV_ANSWERS.forEach(function(a){if(!k&&(RV_HEAR[a]||[]).indexOf(raw)>=0)k=a;});",
+  to:"else RV_ANSWERS.forEach(function(a){if(!k&&(RV_HEAR[a]||[]).some(function(p){return raw.indexOf(p)>=0;}))k=a;});"},
+ {suite:'askhear', what:'a spoken answer ignores the confidence floor',
+  from:"if(typeof conf!=='number'||!(conf>=RELHIT_VOICE_FLOOR))\n  return {ok:false, kind:'unsure'", to:"if(false)\n  return {ok:false, kind:'unsure'"},
+ {suite:'askhear', what:'worse is not heard as Heavier',
+  from:"heavier:['heavier','worse'],", to:"heavier:['heavier'],"},
+ /* ---- a word said while the run plays ---- */
+ {suite:'linemark', what:'the narrator\'s echo is taken for the person',
+  from:"if(echo)return rlNo('echo'", to:"if(false)return rlNo('echo'"},
+ {suite:'linemark', what:'echo is compared by whole word, so heavily in the line lets heavy through',
+  from:"return rhHeardNorm(t).split(' ').some(function(w){return w.indexOf(stem)===0;});});", to:"return rhHeardNorm(t).split(' ').some(function(w){return w===raw;});});"},
+ {suite:'linemark', what:'the line mark ignores the confidence floor',
+  from:"if(!(conf>=RELHIT_VOICE_FLOOR))", to:"if(false)"},
+ {suite:'linemark', what:'a line mark heard with no confidence is taken as clear',
+  from:"if(typeof conf!=='number'||!(conf>=0&&conf<=1))", to:"if(false)"},
+ {suite:'linemark', what:'stop ends the run instead of pausing it',
+  from:"pause:['pause','stop']};", to:"pause:['pause'], end:['stop']};"},
+ {suite:'linebind', what:'the binder always marks the line playing, the known bad binder',
+  from:"if(at-cur.at>=RELLINE_GRACE_MS)return {ok:true, idx:cur.idx, pass:cur.pass};", to:"return {ok:true, idx:cur.idx, pass:cur.pass};"},
+ {suite:'linebind', what:'a late final after the run marks a line',
+  from:"if(!rid||!cur||cur.rid!==rid||!NUM(at)||!NUM(cur.at))return {ok:false, kind:'late'};", to:"if(!cur)return {ok:false, kind:'late'};"},
+ {suite:'linebind', what:'an unassignable mark is guessed onto the line playing',
+  from:"return {ok:false, kind:'ambiguous'};}", to:"return {ok:true, idx:cur.idx, pass:cur.pass};}"},
  {suite:'execute', what:'execution is counted as a hit',
   from:"if(st==='confirmed'){out.hits++;", to:"if(true){out.hits++;"},
  {suite:'replay', what:'an event id already on the log is taken again',

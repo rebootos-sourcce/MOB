@@ -98,6 +98,39 @@ const CHAINGLYPH={
  cx:chainRing(12,8.6,4.5)+chainRing(8.6,14.6,4.5)+chainRing(15.4,14.6,4.5),
  hy:chainRing(8.7,8.7,4)+chainRing(15.3,8.7,4)+chainRing(8.7,15.3,4)+chainRing(15.3,15.3,4),
  sup:chainRing(12,12,8)+chainRing(12,12,4)};
+/* THE NERVE STATE MARK, FIVE RUNGS, 5 December. One ring, the house mark, and
+   what crosses it says the state, so the five differ by shape and never by
+   shade alone: empty, a bar a third across, a bar to the centre, a bar
+   right across, and crossed out. Four of the five are the shapes the Insight
+   rail drew from 20 November (STK_NSGLYPH, retired with that rail's one
+   reading ruling) at the same radius, so a person who learned them there
+   reads them here; the third bar is the one his 3 December ruling added,
+   the light "impaired" rung, sitting between empty and half the way its
+   band sits between open and moderate. A quarter was tried first and read
+   as a notch in the ring at 15px, measured on the results card, so it
+   reaches a third. Read through nerve5Of (engine/data/
+   canon.js) and never chosen by a caller.
+
+   ONE MARK, THREE PLACES, the release flagship's identity rule (the 3
+   December handoff's D15: "every imprint ... conveys chakra, pattern,
+   weight, release state and existing five-state nerve icon"): the pill in
+   the Imprints bank, the row in the release column beside it, and each
+   address on the release's results, before and after. The same helper
+   draws all three so the mark cannot be drawn two ways. role img with the
+   state as its label, so a button that holds it reads "Fear, nerve state
+   moderately impaired" and its text content (what every gate reads) is
+   untouched; the meaning sentence rides the holder's own tip or title. */
+var NV5R=7.2;
+const NERVE5GLYPH={
+ open:chainRing(12,12,NV5R),
+ impaired:chainRing(12,12,NV5R)+'M4.8 12h4.8',
+ moderate:chainRing(12,12,NV5R)+'M4.8 12H12',
+ heavy:chainRing(12,12,NV5R)+'M4.8 12h14.4',
+ blocked:chainRing(12,12,NV5R)+'M6.9 6.9l10.2 10.2M17.1 6.9L6.9 17.1'};
+function nerve5Html(v){
+ var s=nerve5Of(v);
+ return '<span class="nv5" data-nv="'+s.k+'" role="img" aria-label="'+esc('nerve state '+s.nm)+'">'
+  +svgI('<path d="'+NERVE5GLYPH[s.k]+'"/>')+'</span>';}
 /* THE FOUR SYSTEMS OF ROOT ENERGETICS, AND WHERE A BIRTH WAS, AS MARKS. FV in
    TASKS.md, his words: "everything should have meaning, everything should
    have an icon." The rail's Western, Eastern, Number and Design headings were
@@ -222,15 +255,19 @@ function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'
    way a renderer puts it on a screen, and it is not a new component: the
    product already has one tooltip, ui/tip.js, which opens on hover, on a tap
    and on keyboard focus, and the sheet sets the one class that says a word
-   carries something, .tipu, a dotted underline. So a term that has no room for
-   its sentence beside it becomes a carrier of that sentence, and a term that
-   has room is followed by the sentence itself.
+   carries something, .tipu, a dotted underline. So every term becomes a
+   carrier of its sentence. OVERRIDDEN in part, 27 November (CO-33): this said a
+   term that has room is followed by the sentence itself, and that printed line
+   is the caption he struck as junk on every page. The sentence is the
+   tooltip and is never set beside the term on a surface.
 
      unp(term,label,ctx)     the term as a carrier, or plain text when the table
                              has no sentence for it. Never a guess.
      unpAttr(term,ctx,label) the same three attributes, for an element a caller
                              already owns, such as a chip that is a button.
-     unpSay(term,ctx)        the sentence, escaped, for a line that prints it.
+     unpSay(term,ctx)        the sentence, escaped. FOR A DRILL THE PERSON OPENED
+                             (#rdrill) AND NEVER FOR A SURFACE: tests/nocaption.js
+                             fails a surface that prints it as a line.
 
    The meaning is always in the same element as the term or on the term itself,
    never behind a link to another page. The rule and its reason are in
@@ -515,12 +552,6 @@ function crMotion(hosts){
    reading of an arc is the thing that would have to be bent.
    ============================================================ */
 function rbCol(p,bad){var c=cqRamp(bad?100-p:p);return 'rgb('+c[0]+','+c[1]+','+c[2]+')';}
-/* THE INK OVER A FILL IS CHOSEN FOR THE FILL. A fixed dark ink read well on
-   the green end of the ramp and badly on the dark red end, where Vitality sat
-   at 0.42 in a muted red. Relative luminance of the ramp's own colour decides
-   between the two inks, so the words stay legible at every figure. */
-function rbOn(p,bad){var c=cqRamp(bad?100-p:p),f=function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);};
- var L=.2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2]);return L>.32?'#0B0D10':'#F6F4EF';}
 /* THE BAR IS THE ROW, round OG. His words: "I want for the color bar to be
    taller than the font and I want the font inside the color bar so as the
    color bar grows you see the word underneath... treat the color differently
@@ -579,8 +610,11 @@ function rbOn(p,bad){var c=cqRamp(bad?100-p:p),f=function(v){v/=255;return v<=.0
    reader's name and the gate all read the same sentence. */
 var RB_IC={cq:'<path d="M3 9c3-3.5 6 3.5 9 0s6 3.5 9 0M3 15c3-3.5 6 3.5 9 0s6 3.5 9 0"/>',
  dq:'<path d="M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17M4.2 14.2h15.6"/>',
- rad:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1'
-  +'M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+ /* the sun, redrawn 5 December with the Field rail's other three: the
+    cardinal rays long and the diagonals short, so it reads as light and
+    not as a gear when it is drawn at the rail's larger size */
+ rad:'<circle cx="12" cy="12" r="4"/><path d="M18.6 12h3.6M16.67 16.67l1.69 1.69M12 18.6v3.6M7.33 16.67l-1.69 1.69'
+  +'M5.4 12H1.8M7.33 7.33L5.64 5.64M12 5.4V1.8M16.67 7.33l1.69-1.69"/>',
  /* THE SELF-READ SHADOW, 30 October, from the r1 mockup the owner picked
     (mockups/dual-readings). CQ's other half, so the ring is split where CQ
     ends and the shadow side is hatched. Ring, never fill. */
@@ -599,12 +633,6 @@ function rbIcon(k){
  var d=(k&&k.charAt(0)==='<')?k:k==='halo'?'<path d="'+GL_HALO+'"/>':k==='fork'?'<path d="'+GL_FORK+'"/>'
   :(RB_IC[k]||(k&&QICON[k])||'');
  return d?'<svg class="rb-ic" viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>':'';}
-/* THE INK OVER AN ELEMENT'S COLOUR, by the colour's own luminance, the rule
-   rbOn keeps for the ramp. A hex in, one of the same two inks out. */
-function rbLum(hex){var h=String(hex||'').replace('#',''); if(h.length===3)h=h.replace(/(.)/g,'$1$1');
- var f=function(i){var v=parseInt(h.substr(i,2),16)/255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);};
- return h.length===6?.2126*f(0)+.7152*f(2)+.0722*f(4):0;}
-function rbOnHex(hex){return rbLum(hex)>.32?'#0B0D10':'#F6F4EF';}
 /* ONE WORD AND ITS SENTENCE, read off the table. A word the table has no
    sentence for says nothing rather than a guess, and the gate calls it bare. */
 function rbSay(word){return (typeof unpackOf==='function')?unpackOf(word,'rail'):'';}
@@ -687,7 +715,25 @@ function rbRow(q,nm,pct,raw,o){
   if(read)sub='<em class="rb-sub'+(bl<0?'':' bk')+'"'+(bl<0?'':' style="--bc:'+seatCol(BANDS[bl])+'"')+'>'
    +(bl<0?'no point blocked':'blocked at '+esc((o.names||BANDS)[bl]))+'</em>';
   track='<span class="rb-t rb-cells" aria-hidden="true">'
-   +BANDS.map(function(b,i){return '<i class="rb-cell'+(i===bl?' bk':'')+'" style="--sc:'+seatCol(b)+'">'
+   +BANDS.map(function(b,i){
+    /* THE NEGATIVE SPACE IS SHADOW, 1 December, his words: "for the flow
+       area, the negative space, that is shadow. Is there anything we can
+       do with that?" The hatch above each cell's fill was always exactly
+       that: what the seat holds back, 1 minus pass, drawn and never
+       moving. A held seat's own hatch breathes now, --hb carrying how
+       much there is to hold, the animation (head.html, .rb-cell.hd) tied
+       to the Field's own --rate, the same clock the fill's own sweep
+       already runs on. An unheld seat's hatch stays exactly as still as
+       it always was: only a seat that is really holding gets a pulse,
+       so the eye finds where without reading a word. */
+    var held=read&&o.held&&o.held[i];
+    /* --ci, root to crown, is the cell's own stagger: --k above it is the
+       whole ROW's place among the rail's bars (the fill's own sweep reads
+       it), and every cell in one row would inherit the same --k, so seven
+       hatches would have breathed as one held breath rather than root to
+       crown a beat apart. */
+    return '<i class="rb-cell'+(i===bl?' bk':'')+(held?' hd':'')+'" style="--sc:'+seatCol(b)+';--ci:'+i
+     +(held?';--hb:'+(1-(sv?sv[i]:0)).toFixed(4):'')+'">'
     +'<b style="transform:scaleY('+(sv?sv[i]:0).toFixed(4)+')"></b></i>';}).join('')
    +(sv?'<svg class="rb-step" viewBox="0 0 700 100" preserveAspectRatio="none"><path d="'+rbStepD(sv)+'"/></svg>':'')
    +'</span>';
@@ -713,6 +759,37 @@ function rbRow(q,nm,pct,raw,o){
   +'<span class="rb-v">'+esc(raw)+'</span></span>'
   +track+seats
   +'<span class="rb-d" aria-hidden="true"></span></button>';}
+/* ONE READING AS THE BODY PAGE'S BUTTON, 1 December, for the Field's four
+   (ui/ui.js says his words). fbOrb's markup (ui/fieldbar.js) to the class,
+   so .fb-orb, .fb-arc, .fb-v and .fb-nm draw it with no rule of their own,
+   written as a string because #keylo is rewritten whole on every render.
+   The ring is filled to pct and the pill prints raw, rbRow's two numbers, so
+   the ring and the figure are one reading. It is rbRow's door and not a
+   switch: .kb and data-q, the delegated press in ui/ui.js, and no .on,
+   because nothing here is turned on or off. Unread draws the track, a dash
+   and the dim ink, the way rbRow's .off does.
+
+   o.hue KEEPS THE COLOUR ON AN UNREAD TILE, 6 December, for the six moves.
+   Their colour names the zone a move belongs to, right action or wrong
+   action, which is true before any story has been read; Vitality's colour
+   is its seat's, and an unread Vitality has no seat lit, so it stays dim.
+   An unread six still prints the dash in a dim pill and the dim name
+   (.rb-orbs .off), so the colour never claims a reading it does not have.
+   The owner, on the six drawn grey: "These colors should also reflect the
+   zone that they represent." */
+function rbOrb(q,nm,pct,raw,o){
+ o=o||{};
+ var read=!o.unread, p=read?Math.max(0,Math.min(100,+pct||0)):0;
+ return '<button type="button" class="kb fb-b rb-orb'+(read?'':' off')+'" data-q="'+q+'" data-w="'+p.toFixed(2)+'"'
+  +(o.fk?' data-fk="'+o.fk+'"':'')+' data-v="'+esc(raw)+'" style="--c:'+(read||o.hue?o.col:'var(--dim)')+'"'
+  +(o.title?' data-tip-k="'+esc(nm)+'" data-tip="'+esc(o.title)+'"':'')
+  +' aria-label="'+esc(rbAria(nm,raw,read,o.title,'Opens the reading.'))+'">'
+  +'<span class="fb-orb"><svg class="fb-arc" viewBox="0 0 40 40" aria-hidden="true">'
+  +'<circle class="trk" cx="20" cy="20" r="18"/>'
+  +'<circle class="val" cx="20" cy="20" r="18" pathLength="100" stroke-dasharray="'+p.toFixed(1)+' 100"/></svg>'
+  +'<span class="fb-gl">'+rbIcon(o.ic)+'</span>'
+  +'<span class="fb-v">'+esc(raw)+'</span></span>'
+  +'<span class="fb-nm">'+esc(nm)+'</span></button>';}
 /* THE BARS RUN AT THE FIELD'S OWN RATE. pulseRate in ui/wheel.js is the one
    clock every thread on the Field runs on, and it is the Shadow layer's: DQ
    sets how fast. A bar's light sweeps at that rate, so a person carrying more
@@ -800,12 +877,21 @@ function rbFx(m,el,f,now){
   a=1-rbE3(k/RB_HEAD);}
  hd.style.transform='translateX('+Math.max(0,Math.min(m.tw,x)).toFixed(2)+'px)';
  hd.style.opacity=a.toFixed(3);}
+/* THE FIELD'S FOUR BUTTONS RIDE THE SAME MOVER, 1 December. Vitality,
+   Awareness, Will and Radiance became rbOrb's ring tiles, and a ring written
+   into markup rewritten on every render can never run a CSS transition, so
+   it snapped where its bar had swept (EZ: "I want to be able to see the
+   animations on these"). RB_ROW is every row the mover drives, so an orb
+   takes the bar's record, its sweep and its count; its fill is the ring's
+   dash and its figure is the pill. */
+var RB_ROW='.rbar,.rb-orb';
 function rbPaint(m,now){
- var h=document.getElementById(m.host), el=h?h.querySelectorAll('.rbar')[m.j]:null; if(!el)return;
+ var h=document.getElementById(m.host), el=h?h.querySelectorAll(RB_ROW)[m.j]:null; if(!el)return;
  var e=crMoAt(m,now), f=m.w0+(m.w1-m.w0)*e, i=el.querySelector('.rb-f');
  if(i)i.style.width=f.toFixed(2)+'%';
+ var arc=el.querySelector('.fb-arc .val'); if(arc)arc.setAttribute('stroke-dasharray',f.toFixed(2)+' 100');
  if(m.n0!==null&&m.n1!==null){var txt=(m.n0+(m.n1-m.n0)*e).toFixed(m.dp)+m.suf;
-  el.querySelectorAll('.rb-v').forEach(function(pv){pv.textContent=txt;});}
+  el.querySelectorAll('.rb-v,.fb-v').forEach(function(pv){pv.textContent=txt;});}
  if(m.s1&&m.s0&&m.s1!==m.s0){
   /* FLOW'S SEVEN CELLS fill between the old passes and the new on the row's
      own ease, and the step line is redrawn through them, so the line and the
@@ -825,7 +911,7 @@ function rbMotion(hosts){
  var who=((typeof CURP!=='undefined'&&CURP&&CURP.id)||'')+':'+S.who, arrival=(who!==RB_WHO); RB_WHO=who;
  hosts.forEach(function(h){
   if(!h)return;
-  h.querySelectorAll('.rbar').forEach(function(el,j){
+  h.querySelectorAll(RB_ROW).forEach(function(el,j){
    /* read off the row and not its host, as crMotion does: #key takes no box
       of its own in the dock */
    if(!el.offsetParent)return;
@@ -840,7 +926,7 @@ function rbMotion(hosts){
        A person arriving got six chips over their own readings, the thing
        rbMotion's arrival rule exists to prevent. Measured 30 October on
        Diane at 1600, the old build and this one alike. */
-    pv=el.querySelector('.rb-v'), num=crMoNum(el.getAttribute('data-v')||(pv?pv.textContent:'')), n1=num?num.n:null,
+    pv=el.querySelector('.rb-v,.fb-v'), num=crMoNum(el.getAttribute('data-v')||(pv?pv.textContent:'')), n1=num?num.n:null,
     tt=el.querySelector('.rb-t'), sv=rbSeatsOf(el);
    if(m&&Math.abs(m.w1-to)<.05&&m.n1===n1){
     m.tw=tt?tt.offsetWidth:0; m.s1=sv;
@@ -1015,6 +1101,7 @@ function rbPair(k,o){
   +'<span class="rb2-t" aria-hidden="true"><i class="rb2-h l"></i><i class="rb2-h r"></i>'+band
   +'<i class="rb2-fl l" style="transform:scaleX('+(Math.max(0,50-x)/50).toFixed(4)+')"></i>'
   +'<i class="rb2-fl r" style="transform:scaleX('+(Math.max(0,x-50)/50).toFixed(4)+')"></i>'
+  +rbPullSeg(o,lv)
   +'<i class="rb2-mid"></i>'
   /* THE MARKS RIDE A RAIL THAT CLIPS. Each is a layer the track's width,
      slid by a percent of itself, so at a share of 80 its box runs 80 percent
@@ -1023,8 +1110,60 @@ function rbPair(k,o){
      plus the mark's own overhang and clips the rest. */
   +(read?'<i class="rb2-ride">'
    +(drift?'<i class="rb2-hold rb2-gh" style="transform:translateX('+x.toFixed(2)+'%)"><i></i></i>':'')
+   +(rbPullW(o,lv)>=RB_PULL_RING?'<i class="rb2-hold rb2-ex" style="transform:translateX('+(x+rbPullW(o,lv)).toFixed(2)+'%)"><i></i></i>':'')
    +'<i class="rb2-hold rb2-nd" style="transform:translateX('+x.toFixed(2)+'%)"><i></i></i></i>':'')+'</span>'
   +key(L,'l')+key(R,'r')+'</span>';}
+/* ============================================================
+   THE SHADOW'S PULL, ON THE COHERENCE LINE. The board's CQ against DQ item,
+   his words, 15 November: "the counter lever to CQ is DQ... the battle is CQ
+   versus DQ... solve it for me in a simple, clean way."
+
+   The first answer swapped this whole pair for a single CQ bar and was
+   reverted the same day, because the pair's swing, drift band and ghost
+   marks are tested behaviour (tests/railmenu.js, golden.js, pct.js). The
+   systems pass of that round named the honest fix: the engine already
+   computes the contest, EX = CQ times (1 less PULL) in compute(), and shows
+   it nowhere. PULL is the lever read off the same 108 somatic points and four
+   field anchors that DQ sums, so it is DQ's own arithmetic acting on CQ, not
+   a second figure set beside it.
+
+   So the pair keeps every part it had, and gains one connected reading,
+   additive and optional: o.pull, the share of CQ the shadow holds back. A
+   striped stretch runs from the mark toward the DQ end, as long as CQ times
+   PULL on the track's own scale, and a hollow mark stands where it ends,
+   which is EX, coherence as it is expressed. Nothing invented: two lengths
+   the engine already returned. Every other pair leaves pull out and draws
+   exactly as before, and the printed figure is still the lean.
+
+   UNDER HALF A POINT IT IS NOT DRAWN. Marcus carries 99 points at a heaviest
+   of 2.51 and the lever holds back a tenth of a point; a stripe that thin is
+   a hairline that says something is there when, on this scale, nothing is.
+   Measured on the roster, 6 December: Gordon 9.8 points, Ana 10.0, Derek
+   6.2, James 5.4, Rosa, Sofia and Angela nothing.
+   ============================================================ */
+/* AND THE HOLLOW MARK WAITS FOR THREE POINTS. It is ten pixels across on a
+   track about three hundred and forty wide at both widths, so under three
+   points it lands on the solid mark and the two read as one blot: Lance 50,
+   2.9 points, measured on the 390 shot. The stripe still says the pull is
+   there; the ring arrives once it has room to stand apart. */
+var RB_PULL_RING=3;
+function rbPullW(o,lv){
+ if(!o||!o.read||!(o.pull>0))return 0;
+ var w=lv*clamp(+o.pull,0,1);
+ return w>=0.5?w:0;}
+function rbPullSeg(o,lv){
+ var w=rbPullW(o,lv); if(!w)return '';
+ return '<i class="rb2-pl" style="left:'+(100-lv).toFixed(2)+'%;width:'+w.toFixed(2)+'%"></i>';}
+/* WHAT THE STRIPE MEANS, said on the DQ end's hover and tap and never printed
+   on the rail (UNPACK EVERY SYMBOL, 27 November). Both figures are on CQ's own
+   scale, through the registry, so the sentence and the track agree: CQ where
+   the solid mark is, expression where the hollow one is. Nothing to say when
+   rbPullW draws nothing, by the same half point. */
+function pullSay(r){
+ if(!r||!r.complete||!(r.PULL>0)||r.CQ*r.PULL<0.5)return '';
+ return 'The striped stretch is the shadow’s pull: the charge you carry draws your coherence from '
+  +fmtPct('cq',r.CQ)+' down to '+fmtPct('expression',r.EX)
+  +(r.CQ*r.PULL>=RB_PULL_RING?', and the hollow mark is where it lands.':'.');}
 /* ONE CHILD EMOTION AS ITS TWO POLES, the held pattern and its coherent
    opposite, for any surface. SV17, 5 November: he has asked for this bar by
    name three times, round RF on 3 October ("two opposing forces... the
@@ -1091,6 +1230,12 @@ function rbPairPaint(m,now){
  put('.rb2-nd','nd','translateX('+x.toFixed(2)+'%)');
  put('.rb2-fl.l','fl','scaleX('+(Math.max(0,50-x)/50).toFixed(4)+')');
  put('.rb2-fl.r','fr','scaleX('+(Math.max(0,x-50)/50).toFixed(4)+')');
+ /* the pull rides the mark through the sweep, as the same share of it, so
+    the stripe and the hollow mark never sit where the reading is not */
+ if(o.pull>0){var pw=lv*clamp(+o.pull,0,1);
+  if(m.last.pl!==x.toFixed(2)+'/'+pw.toFixed(2)){m.last.pl=x.toFixed(2)+'/'+pw.toFixed(2);
+   var pl=el.querySelector('.rb2-pl'); if(pl){pl.style.left=x.toFixed(2)+'%';pl.style.width=pw.toFixed(2)+'%';}}
+  put('.rb2-ex','ex','translateX('+(x+pw).toFixed(2)+'%)');}
  if(o.L.sw){var gl=still?lv:clamp(lv+o.L.sw(S.t),0,100);
   put('.rb2-gh','gh','translateX('+(100-gl).toFixed(2)+'%)');}
  /* the figure counts out from the centre with the mark and is written as the
@@ -1140,16 +1285,31 @@ function qp(d){return '<path d="'+d+'"/>';}
 const QICON_D={
  /* VITALITY. What is left after apathy and the shadow weight, so it is a
     shoot: the thing that grows back when the weight comes off. */
- vitality:'M12 21v-8M12 13c0-3.4 2.4-6 5.6-6.4C17.2 10 15 12.6 12 13'
-   +'M12 13c0-2.8-2-5-4.7-5.4C7.7 10.4 9.6 12.4 12 13M9 21h6',
+ /* REDRAWN 5 December, the owner's note on the Field's left rail: "those
+    icons are really tiny ... redesigned so they are symbolically, visually
+    representative." The team's pick (art direction, Petra Nikau on
+    symbol), open to his correction. The shoot read as a cup at 18 pixels.
+    His own word for this reading is energy ("Vitality to me is energy.
+    Energy is yellow."), so it is a flame, with the second flame inside it
+    that is what is left when the weight comes off. */
+ vitality:'M12 21a6.5 6.5 0 0 1-6.5-6.5c0-3.6 2.4-5.6 4-8 .4 1.7 1.2 2.8 2.5 3.3'
+   +'C12 6.6 13.4 4.2 15.6 2.6c.2 3.6 3.4 6.4 3.4 11.9A6.5 6.5 0 0 1 12 21z'
+   +'M12 13c1.4 1.7 3 2.9 3 4.9a3 3 0 0 1-6 0c0-2 1.6-3.2 3-4.9z',
  /* AWARENESS. Law reach read against distortion. An aperture, because
     awareness in this product is the width of what gets through, and the eye
-    is already spoken for by perception. */
- awareness:'M12 3.5a8.5 8.5 0 110 17 8.5 8.5 0 010-17M12 3.5L17.8 9.3'
-   +'M20.5 12h-8.2M17.8 14.7L12 20.5M6.2 14.7L12 8.9M3.5 12h8.2M6.2 9.3L12 15.1',
- /* WILL. Integrity carried through a clear segment, so it is force through a
-    gap: the shaft goes all the way and the gap is what it had to pass. */
- will:'M12 21V4M12 4l-4 4M12 4l4 4M5 13.5h3.2M15.8 13.5H19',
+    is already spoken for by the awareness gate (GATEGLYPH, engine/data/
+    canon.js), the move made in one moment. The team's pick: the two
+    Awarenesses on the Field's rail are kin, a lens and an eye, and not one
+    mark, because one is how wide attention runs and the other is a move
+    made once. The old eight spokes read as a crossed out circle; this is
+    a six blade iris, a hexagon open at its centre, each blade carried to
+    the rim. */
+ awareness:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 8L20.93 13.15M15.46 10L15.46 20.31'
+   +'M15.46 14L6.54 19.15M12 16L3.07 10.85M8.54 14L8.54 3.69M8.54 10L17.46 4.85',
+ /* WILL. Integrity carried through, so it is force through a wall: the
+    shaft goes all the way and the wall it parted stands either side of it.
+    The old barrier was two short dashes and the whole mark read as a tree. */
+ will:'M12 21V3.5M8 7.5l4-4 4 4M3 13h6v4.5H3zM15 13h6v4.5h-6z',
  /* FLOW. Every seat multiplied by the next, root to crown, so it is what
     rises through and keeps rising. */
  flow:'M6 19c3-2.4 3-5.6 0-8 3-2.4 3-5.6 0-8M12 19c3-2.4 3-5.6 0-8 3-2.4 3-5.6 0-8'
@@ -1262,8 +1422,11 @@ function crbNode(n,size,o){o=o||{};
    hot:p.w>=9 stays as the caller's word, and cr() keeps it off the arc because
    the figure is a percent; overshot is said in the title. */
 function crPat(p,size,o){o=o||{};
- var lv=leaves(p), b=(lv[0]||{}).b||'Heart', f=fmtPct('chain',p.w);
+ /* the seat its charge sits in, patSeat; a pattern with none claims no seat
+    and is drawn in the accent, the same neutral the Insight rail uses */
+ var b=patSeat(p), f=fmtPct('chain',p.w);
  return cr(b, pct('chain',p.w)||0, Object.assign({size:size||'md', raw:f, label:p.nm,
+  color:b?seatCol(b):'var(--accent)',
   hot:p.w>=9||!!p.over,
   title:p.nm+', weight '+f+(p.over?', overshot':'')},o));}
 /* leaves() and patFam() live in engine/insight.js now, 18 November: the
@@ -1342,6 +1505,14 @@ function bc(b){
          : LIGHT()           ? PAL_LIGHT
          : PAL;
  return hx(P[b]);}
+/* A PATTERN'S PAINT ON A CANVAS, 27 November, his words: "Colour Field
+   saboteurs by charge, not first address." The seat its charge sits in,
+   patSeat (engine/insight.js), and the accent when none of its addresses
+   carries any, the neutral the Insight rail and the frames' own M.seat
+   already fall back to. Never the seat of its first listed address, which is
+   SAB_LIB's fixed order and drew Tomas's Avoider root red while the crown
+   holds the most of it. tests/insightrail.js FIELD holds it. */
+function patBc(o){var b=patSeat(o); return b?bc(b):hx(GOLD);}
 function nodeCol(n){const base=bc(n.b),ld=clamp(n.disp/10,0,1);
  return mixc(mixc(base,LIGHT()?(COOL()?[229,234,240]:[238,236,230]):[150,160,180],.74),base,Math.pow(ld,.55));}
 /* ---- the one status writer ----
@@ -1750,9 +1921,14 @@ const STARTD=[
   'Three to eighteen. For anyone who cannot think of anything they identify with.'],
  ['avatar','Say who you are becoming',
   'The avatar.']];
-function startHTML(lead){
+/* THE LEAD LINE IS GONE, Imprints pass, 4 December. "Nothing has been read
+   yet. Four ways in." sat between the eyebrow and the four doors, a sentence
+   about the four buttons directly under it, which is the caption the 27
+   November ruling strikes: cover it and a person loses nothing about
+   themselves. The eyebrow names the block and the doors say the rest. The
+   lead argument went with it; Summary was its one caller. */
+function startHTML(){
  return '<div class="pm-eye">Where to start</div>'
-  +'<p class="st-lead">'+(lead||'Nothing has been read yet. Four ways in.')+'</p>'
   +STARTD.map(function(d){
    return '<button type="button" class="stbtn" data-start="'+d[0]+'"><b>'+d[1]+'</b>'
     +'<span>'+d[2]+'</span></button>';}).join('');}
@@ -1767,7 +1943,7 @@ addEventListener('click',function(e){
   /* voice is the one door now, round of 29 October; #sttext is still the
      crisis path's own box and still gets the focus when that is what is
      on screen (STV.crisis&&!STV.chat) */
-  var ta=document.getElementById('sttext')||document.getElementById('stmic'); if(ta)ta.focus(); return;}
+  var ta=document.getElementById('sttext')||document.querySelector('.st-glow'); if(ta)ta.focus(); return;}
  if(k==='nine'){runRecogniseDrill();return;}
  if(k==='ages'){runAgeDrill();return;}
  if(k==='avatar'){runAvatarDrill();return;}});

@@ -832,11 +832,47 @@ super_complex
 
 Renamed 23 October 2026, on the owner's ruling recorded in `DECISIONS.md` under "The full stack, nerve to Character": "From fetter to super complex. After the super complex are the masks... And then at the very top is the character." The fourth type was `character` for one day, named for the Character page, and this section said it could never be called super complex because that word already names Psychopathy in the Compass's descent registry. The ruling removes that reason. The descent files Narcissism as a complex, Machiavellianism as a hyper complex and Psychopathy as a super complex, so the word names the rung each one sits on, and this is that rung. One word still names one thing.
 
-Character is not a node type. It is the whole person, every rung here and every layer the owner puts above them (the masks, then archetype through domain) taken together, which is the whole reading and not one node in it. A record that carries a `character` node is refused as naming no type, the same refusal any unknown type gets.
+Character was not a node type until 21 November (see the next section). It is still the whole person, every rung here and every layer above them taken together. What changed is that the climb can now end on it.
 
 A rung is derived only. It is made when a reading that `read()` stamped with this record's id is handed to `traceFromRecord`, and at no other time. Every door that adds to a graph refuses the four by name: the public add functions, `traceApply`, `validateTrace` and the stored layer. The practice build's own list of node types does not hold them, so a practice intent cannot name one. A rung is always `inferred` and is never promoted to `user_confirmed`, because it is the arithmetic's reading of a field and not a claim a person made.
 
 The address and the fetter are not new types. Both stay a `pattern`, as they always were: an address by its number, a fetter as `fetter:Name`. A type of their own would stop every stored pattern key resolving.
+
+## Derived only: above the chain
+
+Added 21 November 2026. The rest of the owner's 23 October stack, in its settled order: "After the super complex are the masks. The mask layer is the hybrid. Then one up from that is the archetype to the spiritual. And then at the very top is the character." Four more node types. They are read off the same stamped reading as the chain and never added by anything else.
+
+```text
+mask
+archetype
+domain
+character
+```
+
+- `mask`: one of the five masks the reading is taken on, the reading's `maskRing`, made only where a super complex in the same graph has addresses at a seat that mask is worn over (`MASKS[].b`). The edge carries the share of the super complex's addresses that sit under it.
+- `archetype`: the reading's first or second archetype, `ARCH[r.pi]` and `ARCH[r.si]`, made only where a mask in the graph is worn over the archetype's own seat (`ARCH[].b`). It carries the archetype's primary saboteur from `ARCH18` as data, not as an edge, and whether that saboteur is running in this reading.
+- `domain`: the domain the archetype points at, from the `ARCHDOM` lookup (`archDomainOf`, engine/archdom.js). That is a table and the same for everybody, so the domain node carries no weight: a score carried up a lookup is the archetype's score again.
+- `character`: one node, keyed by the record's id. It is where every climb ends.
+
+Each one follows the same rules as the chain: always `inferred`, never promoted, refused at every door. Where the climb cannot go on, because no mask is worn over an archetype's seat or a table does not resolve, the climb stops there and the graph's `stops` list says why. That list is kept apart from `gaps`, which counts what is missing from the person's record. The graph never makes up a link.
+
+## Reference only: the canon record
+
+Added 29 November 2026, on the owner's word that canon.json's content should all be in one location, wired into the graph, and not compete with the engine's own tables. One more node type. It is not read off a reading and it is not the person's.
+
+```text
+canon
+law
+depth
+```
+
+- `canon`: one row or key of canon.json, the owner's register file, held whole in `engine/data/canonrec.js` (`CANON_REC`) under an id made of its part and its own key, such as `saboteurs/Avoider` or `nodes/12`. `traceCanonJoin` (`engine/canonrec.js`) puts a record in a graph that has been read, wherever the record describes a node that graph already holds, and at no other time.
+
+A canon node is always `known`: its existence is a fact about a table, as an address's is. It is refused at every door all the same, the public add functions, `traceApply`, `validateTrace` and the stored layer, because it is joined on every read and a stored copy would be a second answer. `traceFromRecord` does not make one, so nothing a day is grounded on holds one, and a day may not cite one.
+
+- `law`: added 6 December 2026, on the owner's 27 November plan for the wisdom school ("a record for each law, then wire the records into the graph"). One of HARM's universal laws, by its code (`E01` on), held as a cited record in `engine/data/lawrec.js` (`LAWREC`). `traceLawJoin` (`engine/lawrec.js`) puts a law in a graph that has been read where an existing table says a node is about it: a story whose words carry the law's cue in the story cue table, a domain of the law's own name, and, through `traceCanonJoin`, canon.json's row for the same law. Always `known`, refused at every door, never made by `traceFromRecord`, for the same reasons as `canon`.
+
+- `depth`: added 6 December 2026, on the owner's order that the four depth records be reachable from the graph, parent to child, so a reading can walk a cascade through them. One depth record from `RECDEPTH` (`engine/data/recdepth.js`, the child fetters and named saboteurs) or `RECDEPTH_SCOPED` (`engine/data/recdepth_scoped.js`, generated from `records/depth/`), by the key `tools/records.js` gives it, such as `axis:Fear`, `sab:S06`, `over:S.root.Fear` or `hcx:Collapse`. `traceDepthJoin` (`engine/depthreg.js`) puts one in a graph that has been read beside the address, fetter or rung it is the record of, and `traceDepthCascade` walks the chain and the climb above it naming the record at each step. The node carries `state` and `draft`, and every record is a draft today. The id is checked against `DEPTH_KEYS` (`engine/data/depthkeys.js`, keys and states only), so the graph never reads a record's text; that is reached only through `depthRegOf`. Always `known`, refused at every door, never made by `traceFromRecord`, for the same reasons as `canon`.
 
 ---
 
@@ -879,9 +915,40 @@ pattern supports saboteur
 saboteur supports complex
 complex supports hyper_complex
 hyper_complex supports super_complex
+super_complex supports mask
+mask supports archetype
+archetype supports domain
+domain supports character
 ```
 
-These four edges are `inferred`, like the rungs at their ends, and are never `user_confirmed`. A path from an address to a super complex is four of them, one per rung.
+The last four were added 21 November 2026, for the types above the chain. These edges are `inferred`, like the rungs at their ends, and are never `user_confirmed`. A path from an address to a super complex is four of them, one per rung.
+
+## A canon record is held as associated_with
+
+Added 29 November 2026. The canon record adds no edge type. A record is joined to the thing it describes by `associated_with`, never `supports`, because canon.json describing a thing is not evidence for it:
+
+```text
+pattern associated_with canon
+saboteur associated_with canon
+complex associated_with canon
+hyper_complex associated_with canon
+super_complex associated_with canon
+mask associated_with canon
+archetype associated_with canon
+domain associated_with canon
+story associated_with law
+domain associated_with law
+law associated_with canon
+pattern associated_with depth
+saboteur associated_with depth
+hyper_complex associated_with depth
+super_complex associated_with depth
+mask associated_with depth
+archetype associated_with depth
+domain associated_with depth
+```
+
+The edge is `known` from an address or a fetter, which are rows of a table, and `inferred` from a rung, because every edge that touches a rung is. Of a law's three edges, added 6 December, two are `inferred`, the story edge because it is the sniffer's read of the entry's words and the domain edge because it touches a rung, and the canon edge is `known`, because it joins two rows of two tables that the generator matched by number and name. A join is made by identity through the codes, never by a near miss: a complex joins only the complex the reading paired from the same two saboteurs. A depth record, added 6 December, is joined the same way, by the registry key the codes give the node (a saboteur by its SABDEF or cluster code, a hyper complex by its family, its overshoot by the family FAM_POLE poles it from, a descent step by the name the descent ties to the rung); a complex has no depth record because the registry holds none.
 
 ---
 

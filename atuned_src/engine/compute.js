@@ -104,7 +104,10 @@ const CQ_MODEL=2;
    release is one pattern of new ground: the meter's own unit, and the unit
    MARKERS already reads his fifteen thousand in. A rerun of ground already
    open is free and moves nothing, so the lift cannot be farmed, and it cannot
-   outrun the ground there is: 200 patterns an address, 21,400 in the body.
+   outrun the ground there is: 200 patterns an address (four channels of
+   LINES_PER_CH lines), times every address carrying a fetter. The body's
+   total stood here as 21,400 from when 107 addresses carried one; 108 do on
+   4 December, so the total is read off W and not typed here.
 
    THE SEAT IS SI's OWN. Every law in SI is seated at a band, and compute()
    already reads that seating one way: a closed law relieves the charge at its
@@ -162,8 +165,49 @@ function lawWork(nm){
  if(p.id&&S.rec!=null&&S.rec!==p.id)return 0;
  var w=p.work[nm];
  return (w&&w.on===S.law[nm]&&w.n>0)?w.n:0;}
-/* a law as CQ reads it: the answer, and what the releases since have added */
-function lawNow(nm){return lawLift(S.law[nm],lawWork(nm));}
+/* ============================================================
+   A CHALLENGE LEVEL IS ONE POINT OF CQ. Ruled 3 December, provisional, his
+   words: "going up one level... let's have it go up 1 point... it acts like
+   a release. Sorry, not a release, but a reframe. But with the intention of
+   putting it to action, which positively charges a nerve... let's keep it 5
+   points, or 1 point per level." A point is one point on the CQ percent the
+   person sees, and CQ stays the 21 laws over 210, so a point is 2.1 law
+   units (210 over 100) written into the laws and not a figure added beside
+   them: every surface that reads lawNow (cqSum, seatRows' ig, the wheel,
+   the cone's room) then agrees with the CQ figure by construction, where a
+   term added to cqSum alone would leave the wheel summing to a different
+   number than the ring prints.
+
+   THE TEAM'S PICK, open to his correction, is where the units land: across
+   every answered law, each in proportion to the room it has left (10 minus
+   what it reads after its releases). That is the only split that lands
+   exactly one point a level until the answered laws are full, because no law
+   is asked to pass 10. A seat first split was tried on paper and dropped: a
+   challenge carries a fetter or a saboteur and no seat of its own in the
+   engine, and a seat with its three laws near 10 would swallow the point the
+   person was told they earned. An unanswered law gets nothing, the release
+   lift's own rule: there is no reading to nudge, and a profile with no law
+   answered must keep printing the dash, never a 1 from a challenge.
+
+   Read off LAW_REC, the record the laws came from, with lawWork's S.rec
+   check, so a field repointed without a load never wears another record's
+   levels. Recomputed per call and never cached: 21 laws and a short list,
+   and a cache is a second copy of the record that can go stale.
+   ============================================================ */
+const CQ_PER_POINT=210/100;
+function chalLift(nm){
+ var p=(typeof LAW_REC==='undefined')?null:LAW_REC;
+ if(!p||typeof chalPoints!=='function')return 0;
+ if(p.id&&S.rec!=null&&S.rec!==p.id)return 0;
+ var pts=chalPoints(p); if(!pts||!lawIn(nm))return 0;
+ var room={}, tot=0;
+ SINAMES.forEach(function(l){if(!lawIn(l))return;
+  var r=Math.max(0,10-lawLift(S.law[l],lawWork(l))); room[l]=r; tot+=r;});
+ if(!(tot>0))return 0;
+ return Math.min(room[nm],pts*CQ_PER_POINT*room[nm]/tot);}
+/* a law as CQ reads it: the answer, what the releases since have added, and
+   its share of the challenge levels climbed */
+function lawNow(nm){return lawLift(S.law[nm],lawWork(nm))+chalLift(nm);}
 /* CQ on its own, for the callers that need it without the whole reading.
    open is what an unanswered law counts, and every caller but cqSpan passes
    none, so it is the 0 the ruling gives it. cqSpan asks what the figure
@@ -234,6 +278,45 @@ function seatRows(){
   return {seat:b, n:g.length, weight:weight, over:over,
    open:clamp(1-weight,0,1), pull:pull, ig:ig, pass:pass, held:held,
    ex:ig==null?null:ig*(1-pull)};});}
+/* THE THREE PLACES CARRYING THE MOST, ONE FUNCTION FOR TWO SURFACES, 21
+   November. The Dashboard's Body card printed the single heaviest address
+   (r.heaviest), a pattern word and a nerve such as "Pride" at the "Celiac
+   Plexus", and the Body page it opens had no key at all, so the card and the
+   page it lands on could never be checked against each other. The approved
+   redraw names three places in the person's own body words instead, and the
+   card and the page's key both call this, so the numbers a person reads on
+   the card are the numbers waiting on the page, by construction rather than
+   by two renderers happening to agree.
+
+   The places are OB_PLACES, the seven words the first run already asks a
+   person to point with (engine/data/onboarding.js), one per seat, so the
+   word is an engine fact and not a second naming. The percent is the seat's
+   own fullness, seatRows().weight, the mean charge across that seat's
+   addresses as a share of the most they could hold: the ruled default
+   (DECISIONS.md, "Field percent", "each point's own fullness"), never its
+   share of the whole body, which would make three places add up to a figure
+   that means nothing on its own. It goes through pct('weight') because
+   weight times ten is the mean of n.sq, which is exactly that kind's scale.
+
+   A place that rounds to nothing is left out rather than printed as a dash,
+   so a person carrying in two places is shown two and not a third that says
+   nothing. Ties keep the body's own order, root first, so the order never
+   depends on the sort's mood. The heaviest address in each place rides
+   along as top, its pattern word and nerve, because that is what the card
+   used to print and the ruling moves it into the hover, never off the
+   product. */
+function bodyTop3(r){
+ if(!r||r.unread||!r.seats)return [];
+ var carrying=r.carrying||[];
+ return r.seats.map(function(s,i){
+  var pl=OB_PLACES.filter(function(p){return p.b===s.seat;})[0];
+  var top=carrying.filter(function(n){return n.b===s.seat;})[0]||null;
+  return {seat:s.seat, k:pl?pl.k:s.seat, nm:pl?pl.n:s.seat, at:i, v:s.weight,
+   pct:pct('weight',s.weight*10)||0,
+   top:top?{i:top.i, k:top.k, nerve:top.n||null, sq:top.sq}:null};})
+  .filter(function(x){return x.pct>0;})
+  .sort(function(a,b){return b.v-a.v||a.at-b.at;})
+  .slice(0,3);}
 /* ============================================================
    WHERE THE FINISHED CQ CAN STILL LAND, read off what is unanswered.
 
@@ -384,12 +467,16 @@ function compute(){
     above from the Crown and the two below from the Root, which is his torus.
     The simulation measured the heaviest of the seat as the alternative and
     could not tell the two apart (retest 0.06 of a point), so the simpler rule
-    stands. They hold no charge of their own, so held, rep, pole and jq stay 0
-    and nothing in the saboteur chain reads them. */
- const seatMean={Crown:0,Root:0};
- ['Crown','Root'].forEach(b=>{const g=W.filter(n=>n.b===b);
+    stands. They hold no charge of their own, so held, rep, pole and jq stay 0.
+    This comment said nothing in the saboteur chain reads them, and from 11
+    December that stopped being true: the sq set here is what the two field
+    clusters core.js builds are fired on, in the ALL_SAB loop below, the same
+    3.7 as every other cluster (THE FOUR FIELD ANCHORS ENTER THE CHAIN). The
+    seat each one extends is FIELD_SEAT, named there once. */
+ const seatMean={};
+ Object.keys(FIELD_SEAT).forEach(fb=>{const b=FIELD_SEAT[fb], g=W.filter(n=>n.b===b);
   seatMean[b]=g.reduce((a,n)=>a+n.sq,0)/g.length;});
- FIELD.forEach(n=>{n.sq=n.b==='Field-Above'?seatMean.Crown:seatMean.Root;
+ FIELD.forEach(n=>{n.sq=seatMean[FIELD_SEAT[n.b]];
   n.open=clamp(1-n.sq/10,0,1);n.held=0;n.rep=0;n.pole=0;n.jq=0;});
  const SQm=loaded.length?sum/loaded.length:0;
 
@@ -539,6 +626,21 @@ function compute(){
     ang:meanAng(psyParts.map(p=>p.ang)),
     inSups:sups.some(s=>s.parts.indexOf(psyParts[0])>=0&&s.parts.indexOf(psyParts[1])>=0)}
   :null;
+ /* THE INFERNO LAYERS THIS FIELD HOLDS AT THE FETTER RUNG, 11 December, on
+    the owner's call to approve the shadow figures' parentage as canon. The
+    nineteen figure rows of DESCENT were name only: no fam and no pair, so
+    descentHeld() never held one and the dark read listed them and lit none.
+    Their parentage is a fetter row per Inferno layer, INFERNO_FET
+    (engine/data/infernofet.js, derived by tools/shadow-canon.js from each
+    layer's own saboteur trace through SAB33), and a figure row names its
+    layers. So this is read the way a saboteur is named a few lines up:
+    sabConfidence on the exact charge, sabL, named at SAB_NAME, never a band
+    typed here and never a lower bar. Heaviest first. Like psychopathy it is
+    its own list and never pushed into sups, so dist, the mask and every
+    count of the chain read exactly what they read before. */
+ const inferno=(typeof INFERNO_FET!=='undefined'?INFERNO_FET:[]).map(f=>({kind:'inferno',layer:f.layer,
+   parts:f.parts,conf:sabConfidence('L'+f.layer,f.parts,sabL)}))
+  .filter(f=>f.conf>=SAB_NAME).sort((a,b)=>b.conf-a.conf||a.layer-b.layer);
  /* the five masks a reading is taken on. Professional is hidden, round NE. */
  const maskRing=MASKS_READ.map(m=>{
   const seg=W.filter(n=>m.b.indexOf(n.b)>=0);
@@ -767,7 +869,7 @@ function compute(){
  const seatsRow=seatRows();
  const flow=seatsRow.reduce((a,s)=>a*s.pass,1);
  return {loaded,carrying,heaviest:carrying[0]||null,
-  sabs,cxs,hys,sups,psychopathy,maskRing,DQ,lawSQ,SQ,PULL,EX,Rz,vf:_vf,SQm,poleMean,JQ,excess,
+  sabs,cxs,hys,sups,psychopathy,inferno,maskRing,DQ,lawSQ,SQ,PULL,EX,Rz,vf:_vf,SQm,poleMean,JQ,excess,
   FAM_POLE,dist,Ig,It,seats:seatsRow,flow,CQ,answered,complete,tier,unread,measured,under,benign,malig,X,Y,Z,radiance,aff:af,pi,si,dch,steer,
   outward,organized,gov,
   will,drag,mask,darkB,darkV,root,rootsIn,weakL,balance:balance()};
@@ -939,8 +1041,9 @@ function accCoverWord(c){
    ============================================================ */
 const CHILD_READ='axis';
 /* the parent of an address in the ladder: the first address in its band,
-   which is the plexus the seat is named for. Root is the lumbar plexus,
-   Heart is the cardiac plexus. Derived, so a reordering of NODES moves it. */
+   which for most seats is the plexus the seat is named for, Heart's the
+   cardiac plexus. Root's first is the lumbar plexus, which is not the seat's
+   own plexus since 11 December (FLOWSEAT, the coccygeal plexus). Derived, so a reordering of NODES moves it. */
 const SEATPRIM={};
 BANDS.forEach(function(b){SEATPRIM[b]=W.filter(function(n){return n.b===b;})[0];});
 function childFound(r){

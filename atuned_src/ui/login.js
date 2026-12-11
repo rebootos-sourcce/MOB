@@ -76,33 +76,6 @@ var DEV_SKIP=false;
 (function(){
  try{ DEV_SKIP=/(?:^|[?&])dev=1(?:&|$)/.test(location.search||''); }catch(e){}
 })();
-/* THE SWITCH BEHIND THE DOOR, ROUND MP. His words: "the login screen
-   should give me the options, I want onboarding and tutorial, if they're
-   both off then it skips straight to dashboard, if one is on it plays one
-   versus the other." It only matters once DEV_SKIP above has already let
-   the login screen show; DEV_SKIP itself still bypasses it along with the
-   door.
-
-   ONE SWITCH, 23 October. The other was DEV_PLAY_TUTORIAL, for the Day One
-   tutorial (ui/tutorial.js), a second first run on the onboarding's own
-   stage. It defaulted off, and the panel that could turn it on was
-   deactivated at round RI, so no arrival ever met that sequence: its one
-   door was a replay button in Account. The owner: "I want that hidden one
-   completely removed. We're not doing that anymore." The tutorial, this
-   switch and that button are gone, which answers the question this
-   paragraph used to leave open, which of the two a stranger meets: the
-   onboarding, and only the onboarding. */
-/* BACK ON, 11 November. The 10 November hold above never got the
-   replacement it was waiting on; instead the owner asked for this same
-   sequence restyled to match that night's Journal rail/Dashboard round
-   (square beveled tiles, continuous-brightness fill, no pill buttons) and
-   wired back in, his own words: "go ahead and rebuild it and wire it in,
-   I'll see how it works during the flow when I test it, then we'll
-   determine whether to keep it." That restyle shipped the same round this
-   switch flipped (atuned_src/shell/head.html's .obx tile rules, this
-   file's own onboard.js markup). Flip it back off, the 10 November way,
-   if a real replacement supersedes it instead. */
-var DEV_PLAY_ONBOARDING=true;
 /* A PASSWORD SUGGESTION IS A LOCAL ONE. Sixteen characters, one from
    each of four sets, the rest filled from all four combined and
    shuffled, so every suggestion actually contains a lower case letter,
@@ -466,6 +439,18 @@ function loginEnter(){
  var seen=false;
  try{ seen=!!(CURP&&CURP.ui&&CURP.ui.onboarded); }catch(e){}
  if(seen)return;
+ /* THE FIRST VISIT STILL STARTS HERE, restored 11 December. The change above
+    took obOpen out of this door, and obOpen's own first line was the only
+    authFunnelStart a person walking in this way ever reached, so from 18
+    November nobody who came through it made a session on the server: its
+    last real one is dated that day, and only a quiz link (recordLinkBoot,
+    ui/panels.js) still made one. Called where obOpen was, behind the same
+    seen check, so a returning profile starts nothing, exactly as before.
+    Only the start comes back. The ground mark (selectedGroundId) and the
+    end of the opening (tutorialCompleted) are sent from inside the sheet,
+    on a pick and a finish that no longer happen, so they stay unsent rather
+    than reporting a choice nobody made. */
+ if(typeof authFunnelStart==='function')try{ authFunnelStart(); }catch(e){}
  try{
   if(CURP){ if(!CURP.ui||typeof CURP.ui!=='object')CURP.ui={};
    CURP.ui.onboarded=true;

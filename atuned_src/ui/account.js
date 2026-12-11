@@ -69,13 +69,13 @@ function accRow(label,value,o){
  o=o||{};
  return '<div class="ac-row'+(o.cls?' '+o.cls:'')+'">'
   +'<span class="ac-rl">'+esc(label)+'</span>'
-  +'<span class="ac-rv'+(o.num?' num':'')+'">'+(o.raw?value:esc(String(value)))+'</span></div>';}
+  +'<span class="ac-rv'+(o.num?' num':'')+'" data-say="value">'+(o.raw?value:esc(String(value)))+'</span></div>';}
 /* A stub row. Full opacity, real label, and the honest value in the value
    slot. aria-disabled and not a button, so nothing can press it. */
 function accStub(label,why){
  return '<div class="ac-row ac-stub" aria-disabled="true">'
   +'<span class="ac-rl">'+esc(label)+'</span>'
-  +'<span class="ac-rv">'+esc(why||'not built yet')+'</span></div>';}
+  +'<span class="ac-rv" data-say="value">'+esc(why||'not built yet')+'</span></div>';}
 function accAct(label,id,o){
  o=o||{};
  return '<div class="ac-row ac-act"><span class="ac-rl">'+esc(label)+'</span>'
@@ -85,14 +85,30 @@ function accAct(label,id,o){
    the switch carries no label of its own. col paints the note, for the one
    switch whose note is a seat's hertz: ruled, a hertz number is the seat's own
    colour. */
-function accTog(label,id,on,note,col){
- return '<div class="ac-row ac-tog"><span class="ac-rl">'+esc(label)
+/* tip is what the switch does, as its tooltip on hover, tap and focus. It used
+   to be the note, a muted line under the label, which is the caption he struck
+   as junk on 27 November, CO-33. */
+/* onLabel moves the tip from the switch to its name, with the dotted underline
+   every other term that carries a meaning wears. The Release screen asked for
+   it on 6 December: the Voice and Mark by voice disclosures came off the screen
+   onto hover and tap, and a tip on the switch opens under the finger that is
+   reaching to press it, the same fault that once covered Pause (relShade). */
+function accTog(label,id,on,note,col,tip,onLabel){
+ var lt=!!(tip&&onLabel);
+ return '<div class="ac-row ac-tog"><span class="ac-rl">'
+  +(lt?'<span class="tipu" tabindex="0" data-tip-t="'+esc(label)+'" data-tip="'+esc(tip)+'">'+esc(label)+'</span>':esc(label))
   +(note?'<em'+(col?' style="color:'+col+'"':'')+'>'+esc(note)+'</em>':'')+'</span>'
   +'<button class="ac-sw'+(on?' on':'')+'" id="'+id+'" type="button" role="switch" '
-  +'aria-checked="'+(!!on)+'" aria-label="'+esc(label)+'"><i></i></button></div>';}
-function accGroup(title,rows,foot){
+  +'aria-checked="'+(!!on)+'" aria-label="'+esc(label)+'"'
+  +(tip&&!lt?' data-tip-t="'+esc(label)+'" data-tip="'+esc(tip)+'"':'')+'><i></i></button></div>';}
+/* say declares what the footer is, for tests/nocaption.js. The default is a
+   disclosure, because the Settings sweep kept only those (what is held, where,
+   who has sight, what a delete does); a footer that is an empty state or a
+   refusal passes its own word, so the declaration is a claim that can be read
+   and not a blanket. */
+function accGroup(title,rows,foot,say){
  return '<div class="ac-grp">'+(title?'<div class="ac-gh">'+esc(title)+'</div>':'')
-  +rows+(foot?'<div class="ac-gf">'+foot+'</div>':'')+'</div>';}
+  +rows+(foot?'<div class="ac-gf" data-say="'+(say||'disclosure')+'">'+foot+'</div>':'')+'</div>';}
 
 /* ---------- 4.1 account ---------- */
 function accAccount(){
@@ -213,8 +229,8 @@ function accAccount(){
     see theirs, read off pracSightList and never typed. */
  var sightN=(typeof pracSightList==='function')?pracSightList().length:0;
  h+=accGroup('Practitioner',
-   accTog('Practitioner mode','acprac',pracOn(),
-    'adds Practitioner to the menu'),
+   accTog('Practitioner mode','acprac',pracOn(),'',null,
+    'Adds Practitioner to the menu.'),
    'Turning it on shares nothing of yours.'
    +(sightN?'':' Nobody has let you see their record yet.'));
  /* HS SWEEP, SETTINGS. A footer that only described the control above it is
@@ -355,6 +371,7 @@ function accToOwn(){
 function accSwitched(){
  PROF_BY[PEOPLE[0].nm]=CURP;
  mirrorYou();
+ if(typeof studioScopeSync==='function')studioScopeSync();
  var sel=$('psel'); if(sel)sel.value='0';
  /* a rename lands here too, and the bar's entry carries the name, round RB */
  if(typeof pselOwnSync==='function')pselOwnSync();
@@ -398,10 +415,13 @@ function accProfOpen(id){
  if(!profOpen(id)){status(nm+' was not opened. '+accWhy(),'fail'); renderAccount(); return false;}
  accSwitched();
  status(accOpenSay(CURP),'ok'); return true;}
-/* THE SIDE KEYS GO WITH THE PROFILE. The avatar ratings and the active
-   rituals are held beside the record under its id, so a delete that left them
-   would leave part of a deleted profile in this browser. Only that id's entry
-   is removed. False when either key would not take the write. */
+/* THE SIDE KEYS GO WITH THE PROFILE. The avatar ratings are held beside the
+   record under its id, so a delete that left them would leave part of a
+   deleted profile in this browser. Only that id's entry is removed. False
+   when either key would not take the write. The plans and the affirmation and
+   challenge rows are on the record since 21 November (practice schema 2) and
+   go with it; their two old keys stay on this list because a browser that has
+   not opened the Ritual page since may still hold them (ritAdopt). */
 function accForget(id){
  var ok=true;
  /* AND EVERY OTHER KEY HELD UNDER THE PROFILE'S ID, 20 November. This list
@@ -515,6 +535,9 @@ var ACC_HELD=[
  ['The charge on nine axes','what the answers and the stories wrote'],
  ['The archetype, axis and action answers','what you said about how you act and feel, kept beside the 63'],
  ['The stories','every entry, in your words, as you typed it'],
+ /* SK1, 29 November: a correction is the person's words kept a second
+    time, beside the story, so it is named here before the build keeps one */
+ ['Your corrections','what you told Source AI it got wrong, in your words, kept with the story'],
  ['The imprints','what the engine read out of them'],
  ['The meter','which addresses have been opened and when'],
  ['The snapshots','every saved state of the field'],
@@ -533,11 +556,15 @@ function accPrivacy(){
    /* and since 21 November, a person who turned on Keep my record on my
       account has a copy of the record on our server, so the first half of
       this sentence is said only to somebody for whom it is still true. The
-      name half holds either way: the sync never sends it. */
+      name half holds either way: the sync never sends it. The speech/Help
+      sentence is main's own later copy pass and is true regardless of sync,
+      so it stays on both branches of the condition rather than only one. */
    (accSynced()?'Held in this browser, and a copy without your name is kept on your account, '
      +'because you turned that on under Account. The name you enter never leaves this device.'
     :'Held in this browser. Your stories are not sent to us, and the name you '
-     +'enter never leaves this device.'));
+     +'enter never leaves this device.')
+   +' Your profile name is not sent as a separate field. '
+   +'Text you send for speech or Help can itself contain identifying details.');
  /* WHAT IS SENT, read off ui/auth.js on 9 October and held by tests/copy.js,
     which also fails on any key the walk sends that its SENDS table does not
     name. authFunnelStart sends the code, authFunnelCheckpoint the topic and
@@ -574,7 +601,12 @@ function accPrivacy(){
     duties CLAUDE.md names for a practitioner grant: explicit consent, a
     visible list, and revocation. "Never a silent default" said the same as
     the first sentence in the team's words, and came out with it. */
- h+=accGroup('Who can see this',
+ /* LIVE SINCE ROUND PS, 26 November: ui/praclive.js draws the real list,
+    each practitioner with their two switches and Disconnect, and the box a
+    practitioner's link goes in. The group below is what a build without that
+    file still says, word for word. */
+ if(typeof pracPrivacyHtml==='function')h+=pracPrivacyHtml();
+ else h+=accGroup('Who can see this',
    accRow('People who can see this record','nobody'),
    'Nobody sees this but you. A practitioner can see it only after you say yes. '
    +'Each yes is listed here by name, with what they see and the date you gave '
@@ -756,6 +788,7 @@ function renderAccount(){
  accWire();}
 function accWire(){
  var host=$('settings'); if(!host)return;
+ if(ACC_OPEN==='privacy'&&typeof pracPrivacyWire==='function')pracPrivacyWire(host);
  host.querySelectorAll('[data-acs]').forEach(function(b){
   b.onclick=function(){ACC_OPEN=b.getAttribute('data-acs'); renderAccount();};});
  /* the profiles section. A form each, so Enter in a name is the same press as
@@ -906,6 +939,14 @@ function profMenu(){
     +'<span class="ac-gl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5h3l4-3.5v12l-4-3.5h-3z"/>'
     +'<path d="M15.2 9.2a4 4 0 010 5.6M17.6 7a7 7 0 010 10"/></svg></span>'
     +'<span>Sound effects</span><span class="pm-sw" aria-hidden="true"><i></i></span></button>':'')
+  /* SCREEN GUIDES, 21 November, his words: "a pop-up tutorial for each
+     screen that the user can deactivate". The one switch for every screen's
+     guide circle, a device setting like the sound row above and drawn in
+     the same switch row style. The writer is guideSwitch, ui/guide.js. */
+  +((typeof guideOn==='function')
+   ?'<button type="button" role="menuitemcheckbox" class="pm-it pm-sfx" data-pmguide="1" aria-checked="'+guideOn()+'">'
+    +'<span class="ac-gl"><svg viewBox="0 0 24 24" aria-hidden="true">'+GD_IC.guide+'</svg></span>'
+    +'<span>Screen guides</span><span class="pm-sw" aria-hidden="true"><i></i></span></button>':'')
   /* PRACTITIONER MODE, IN THE MENU HE OPENED, round RB. His words: "the
      practitioner page is not present and nor is the practitioner toggle
      present under the user profile." Both were true of this menu and of
@@ -980,6 +1021,10 @@ function profMenu(){
   var want=!sfxIsOn();
   sfxSwitch(want); sw.setAttribute('aria-checked',want?'true':'false');
   if(want&&typeof sfx==='function')sfx('kept');};
+ var gw=m.querySelector('[data-pmguide]');
+ if(gw)gw.onclick=function(){
+  var want=!guideOn();
+  guideSwitch(want); gw.setAttribute('aria-checked',want?'true':'false');};
  /* the menu is drawn again with the switch, because the Clients row under it
     comes and goes with the mode, and the focus goes back to the switch so a
     keyboard is left where it pressed. What happened is said on the status
@@ -1045,10 +1090,17 @@ function accAccountDelete(){
  return true;}
 /* ONE WRITER FOR THE UI PREFERENCES ON THE PROFILE, so a missing ui object on
    an older profile is filled here rather than at nine call sites. */
-function uiSet(k,v){
+/* The third argument names a preference this one excludes, so turning one on
+   clears the other in the same write. Binaural and Voice were two saves, and a
+   refused second one left a record with both set (PR #246, reproduced 28
+   November against 8d9fc106 with the second persist refused). */
+function uiSet(k,v,exclusive,enable){
  if(!CURP)return false;
  if(!CURP.ui||typeof CURP.ui!=='object')CURP.ui={};
- CURP.ui[k]=v; pSave();
+ CURP.ui[k]=v;
+ if(v&&exclusive)CURP.ui[exclusive]=false;
+ if(v&&enable)CURP.ui[enable]=true;
+ pSave();
  if(!statusSaved())return false;
  applyUiPrefs(); return true;}
 function applyUiPrefs(){

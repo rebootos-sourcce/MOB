@@ -66,23 +66,92 @@ const OLDNAME=[
  {i:48,src:'BI3c',why:'"Hepatic Nerve" is not the atlas\'s own name.',
   near:'Hepatic plexus',cite:'Rohen 7e p.279'},
  {i:60,src:'BI3a',why:'"Anterior Thoracic Roots" is the retired name, and nerves do not have roots at this point.',
-  near:'Pectoral nerves',cite:'Rohen 7e p.207, p.214'}];
+  near:'Pectoral nerves',cite:'Rohen 7e p.207, p.214'},
+ /* 29 November */
+ {i:62,src:'BI3a',why:'"Great Cardiac Nerve" is the older name for the middle cervical cardiac nerve.',
+  near:'Middle cervical cardiac nerve',cite:'Rohen 7e p.162'},
+ /* 11 December */
+ {i:15,src:'BI3c',why:'"Lumbar Sympathetic Chain" is the informal name; the atlas says trunk.',
+  near:'Lumbar sympathetic trunk',cite:'Rohen 7e p.335, p.471'}];
+
+/* ---------- view 1c: a real name that means two or more structures ---------- */
+/* The "about twenty more" the three passes counted as real but ambiguous
+   (TASKS.md Q3), which no summary listed row by row. These are the ones a
+   page read on 29 November settled: the old name fits two or more real
+   structures, and one Rohen 7e page labels the one the row's own place
+   means. Each row's comment in nodes.js gives the reading. The ones no page
+   settled are not listed here, so this is not the whole of that count, and
+   nor are 29 and 40, which a page settles and canon.json holds (nodes.js
+   header says why). */
+const AMBIG=[
+ {i:7,src:'BI3c',why:'Iliohypogastric or ilio-inguinal.',near:'Iliohypogastric nerve',cite:'Rohen 7e p.470, p.472'},
+ {i:31,src:'BI3c',why:'Iliohypogastric or ilio-inguinal.',near:'Ilio-inguinal nerve',cite:'Rohen 7e p.218, p.220'},
+ {i:22,src:'BI3c',why:'Superior or inferior, and the inferior is 3 and 26.',near:'Superior hypogastric plexus',cite:'Rohen 7e p.335, p.359'},
+ {i:50,src:'BI3a',why:'All twelve thoracic nerves, front and back, and the front is 54.',near:'Dorsal rami of the thoracic nerves',cite:'Rohen 7e p.226'},
+ {i:59,src:'BI3a',why:'Sympathetic or dorsal root ganglia.',near:'Thoracic sympathetic ganglia',cite:'Rohen 7e p.279, p.280'},
+ {i:61,src:'BI3a',why:'Any branch of the vagus.',near:'Pulmonary branches of the vagus',cite:'Rohen 7e p.278, p.280'},
+ {i:68,src:'BI3a',why:'The pterygopalatine ganglion\'s pharyngeal nerve or the vagus\'s pharyngeal branch.',near:'Pharyngeal plexus',cite:'Rohen 7e p.165'},
+ {i:72,src:'BI3a',why:'Sympathetic or dorsal root ganglia.',near:'Cervical sympathetic ganglia',cite:'Rohen 7e p.185, p.334'},
+ {i:84,src:'BI3b',why:'Greater, lesser or third.',near:'Greater occipital nerve',cite:'Rohen 7e p.77, p.81, p.85'},
+ {i:9,src:'BI3c',why:'Superior or inferior.',near:'Inferior gluteal nerve',cite:'Rohen 7e p.483, p.484'},
+ {i:11,src:'BI3c',why:'The pudendal\'s or the posterior femoral cutaneous nerve\'s.',near:'Perineal nerve',cite:'Rohen 7e p.471, p.484'},
+ /* 11 December */
+ {i:35,src:'BI3c',why:'Thoracic or abdominal, and the thoracic is 52.',near:'Abdominal aortic plexus',cite:'Rohen 7e p.335, p.328'}];
+
+/* ---------- view 1d: one real nerve named on two addresses, split ---------- */
+/* 11 December. The 26 September ruling lets a plexus branch across more than
+   one address, so a plexus named twice (3 and 26, 33 and 36) stands and is
+   in SAME below. A single nerve named twice is a naming error: each address
+   moved onto a real part of that nerve a page labels, and no point moved.
+   nodes.js says which page beside each row. */
+const DUP=[
+ {i:10,src:'BI3c',dupOf:20,why:'"Obturator Nerve", the same name as 20.',near:'Posterior branch of the obturator nerve',cite:'Rohen 7e p.481'},
+ {i:20,src:'BI3c',dupOf:10,why:'"Obturator Nerve", the same name as 10.',near:'Anterior branch of the obturator nerve',cite:'Rohen 7e p.481'},
+ {i:19,src:'BI3c',dupOf:2,why:'"Internal Pudendal Nerve" is an older name for the pudendal nerve, which is 2.',near:'Inferior rectal nerve, the one pudendal branch no address held',cite:'Rohen 7e p.471'}];
+
+/* ---------- view 1e: a real structure only one body has ---------- */
+/* 11 December, TASKS.md Q7. Every profile is scored on every address, so a
+   name only one body carries is false on the other. Named for both, as 32
+   already is. */
+const ONEBODY=[
+ {i:25,src:'BI3c',why:'The uterovaginal plexus exists in a female body only.',near:'Uterovaginal or prostatic plexus, the inferior hypogastric plexus\'s part for either',cite:'standard anatomy; no Rohen 7e page labels either'}];
 
 /* ---------- view 2: one real structure, more than one address ---------- */
 /* sure 'named'   identical name, or a synonym a source states
    sure 'reading' the research seat's own reading: the names cannot be
                   told apart, but no source says they are one */
 const SAME=[
- {s:'Obturator nerve',ids:[10,20],sure:'named',how:'Identical name',src:'BI3c'},
- {s:'Pudendal nerve',ids:[2,19],sure:'named',how:'Internal Pudendal Nerve is its older name',src:'BI3c'},
+ /* {s:'Obturator nerve',ids:[10,20]} and {s:'Pudendal nerve',ids:[2,19]} stood
+    here. Taken out 11 December: nodes.js names 10 and 20 the two branches of
+    the obturator nerve and 19 the inferior rectal nerve (DUP above). 10 and
+    20 still share one ANAT row at the canal where the nerve divides, and 19
+    is a branch of 2 (INSIDE below). */
  {s:'Pelvic splanchnic nerves',ids:[5,24,21,30],sure:'named',how:'5 and 24 share a name. 30 runs in these nerves',src:'BI3c'},
  {s:'Inferior hypogastric plexus',ids:[3,26],sure:'named',how:'Identical name',src:'BI3c'},
- {s:'Iliac branch',ids:[7,31],sure:'reading',how:'The research could not tell the two apart',src:'BI3c'},
+ /* {s:'Iliac branch',ids:[7,31]} stood here, the research's reading that it
+    could not tell the two apart. Taken out 29 November: nodes.js names them
+    the iliohypogastric and the ilio-inguinal, two nerves, so this list may
+    no longer let them share a point as one structure. */
  {s:'Celiac plexus',ids:[33,36],sure:'named',how:'Identical name',src:'BI3c'},
  {s:'Hepatic plexus',ids:[47,48],sure:'reading',how:'Read by the research as the liver’s nerve supply',src:'BI3c'},
- {s:'Cardiac plexus',ids:[49,55],sure:'named',how:'One structure under two spellings',src:'BI3a'},
- {s:'Vagus nerve',ids:[51,65],sure:'named',how:'Identical name',src:'BI3a'},
- {s:'Accessory nerve',ids:[69,73],sure:'named',how:'Spinal Accessory Nerve is its other common name',src:'BI3a'}];
+ /* Three pairs stood here from BI3a, each one structure under one name or
+    two: the cardiac plexus (49, 55), the vagus nerve (51, 65) and the
+    accessory nerve (69, 73). Taken out 11 December: the second address of
+    each now names a distinct structure (DUP below), so this list may no
+    longer let either name be shared. Where they still touch, INSIDE says how. */];
+
+/* ---------- view 1d: a real name another address already holds ---------- */
+/* BI3a's three exact duplicate pairs, the owner's Q2, resolved 11 December
+   on the "no blockers" ruling, the team's pick and open to correction: two
+   addresses may share a place (the 26 September ruling) but not a name. The
+   second address of each pair takes the distinct real structure at its own
+   place or on the same nerve, cited to a Rohen 7e page; the first keeps the
+   parent name (69 must: canon.json writes it as an amplifier's nerve). Each
+   row in nodes.js carries the page and the reason. */
+DUP.push(
+ {i:51,src:'BI3a',dupOf:65,why:'"Vagus Nerve", the same name as 65.',near:'Esophageal plexus',cite:'Rohen 7e p.275, p.276, p.278, p.279, p.280'},
+ {i:55,src:'BI3a',dupOf:49,why:'"Cardiac Nerve Plexus", 49\'s plexus under a second spelling.',near:'Cervical cardiac branches of the vagus nerve',cite:'Rohen 7e p.274, p.276'},
+ {i:73,src:'BI3a',dupOf:69,why:'"Spinal Accessory Nerve", the other common name of 69\'s accessory nerve.',near:'Spinal root of the accessory nerve',cite:'Rohen 7e p.31, p.67, p.71'});
 
 /* one structure inside another. BI3a's nine are its strict reading
    (onetoone.js NEST_STRICT). BI3b's are its nesting table. BI3c names
@@ -90,17 +159,30 @@ const SAME=[
    "inside" lines are carried. */
 const INSIDE=[
  {region:'Heart and Throat',src:'BI3a',rows:[
-  [53,'is a branch of',57],[57,'is a branch of',64],[54,'is part of',50],
-  [61,'is part of',51],[63,'is part of',49],[62,'arises from',72],
-  [66,'is a branch of',65],[67,'is a branch of',65],[74,'is a branch of',75]]},
+  /* [54,'is part of',50] taken out 29 November: 50 is the dorsal rami now,
+     and the intercostal nerves (54) are the ventral rami */
+  [53,'is a branch of',57],[57,'is a branch of',64],
+  /* 11 December: 51 is the oesophageal plexus now, so 61's parent is the
+     vagus trunk 65, and the three DUP rows say what they stand in */
+  [61,'is a branch of',65],[63,'is part of',49],[62,'arises from',72],
+  [51,'is formed by',65],[55,'is a branch of',65],[55,'ends in',49],[73,'is part of',69],
+  [66,'is a branch of',65],[67,'is a branch of',65],[74,'is a branch of',75],
+  /* 30 November: 71 is the internal branch of the superior laryngeal nerve now */
+  [71,'is a branch of',66]]},
  {region:'3rd Eye and Crown',src:'BI3b',rows:[
   [89,'sits inside',93],[93,'sits inside',94],[106,'is nearly all of',94],
   [104,'sits inside',102],[86,'sits inside',103],[80,'is part of',105],
   [101,'is part of',105],[92,'sits inside',96],[83,'sits inside',87],
   [95,'is a hub of',99]],
-  also:'82, 91, 95, 97 and 102 are all cortex, so each sits inside 94 and 106 as well. 76, 79, 83, 85 and 82 lie along one visual pathway. 90, 98 and 100 are an axis, an axis and a tract that run through other addresses.'},
+  also:'82, 91, 95, 97 and 102 are all cortex, so each sits inside 94 and 106 as well. 76, 79, 83, 85 and 82 lie along one visual pathway. 90 and 100 are tracts that run through other addresses, 90 from in front of the hypothalamus to the habenula beside the pineal; 98, an axis when this was written, has been the amygdala since 30 November.'},
  {region:'Root, Sacral and Solar',src:'BI3c',rows:[
-  [29,'sits inside',3],[39,'sits inside',38]],
+  [29,'sits inside',3],[39,'sits inside',38],
+  /* 30 November. 25 is the uterovaginal part of the inferior hypogastric
+     plexus (3), and 32, the dorsal nerve of the penis or clitoris, is a
+     branch of the pudendal nerve (2) */
+  [25,'is part of',3],[32,'is a branch of',2],
+  /* 11 December: 19 is the inferior rectal nerve */
+  [19,'is a branch of',2]],
   also:'29 sits inside 26 as well, since 3 and 26 are one plexus. This pass named nesting where it met it and did not count it.'}];
 
 /* the headline chain, drawn over the head on the plate */
@@ -140,7 +222,11 @@ const HEAD=[
    and PMBANDS): Heart T4 to T5 at 30.51, Solar T12 to L1 at 40.21, Sacral
    L5 at 47.02, and Root, "the base of the spine", at 53.55. Vertebrae are
    counted C1 = 1 through the tailbone = 30. */
-const RULER=[[11.5,30.51,'T4 to T5','Heart'],[19.5,40.21,'T12 to L1','Solar'],
+/* The two neck knots, 21 November, off the back figure's own vertebral
+   labels (map.js BMSPINE), so the neck addresses have a level to stand on.
+   figure.js ANATSPINE says why the Throat seat could not be the knot. */
+const RULER=[[1,13,'C1','the back figure\'s C1 label'],[7,19,'C7','the back figure\'s C7 label'],
+ [11.5,30.51,'T4 to T5','Heart'],[19.5,40.21,'T12 to L1','Solar'],
  [24,47.02,'L5','Sacral'],[30,53.55,'the tailbone','Root']];
 const TORSO=[
  {ids:[49,55],s:'Cardiac plexus',lv:[11.5,11.5],side:0,
@@ -160,4 +246,4 @@ const TORSO=[
   today:'On the hip, right of the midline',
   bar:'At Root, where it is filed'}];
 
-module.exports={NOSTRUCT,OLDNAME,SAME,INSIDE,CORTEX,HEADMAP,HEAD,RULER,TORSO};
+module.exports={NOSTRUCT,OLDNAME,AMBIG,DUP,ONEBODY,SAME,INSIDE,CORTEX,HEADMAP,HEAD,RULER,TORSO};

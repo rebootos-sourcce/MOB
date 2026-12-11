@@ -48,7 +48,7 @@ const ROOT = path.resolve(__dirname, '..');
 const E = require(path.resolve(process.env.ENGINE || path.join(ROOT, 'engine.js')));
 const SRC = path.resolve(process.env.ALLOWANCE_HTML || path.join(ROOT, 'source.html'));
 const SHOTS = process.env.ALLOWANCE_SHOTS ? path.resolve(process.env.ALLOWANCE_SHOTS) : null;
-const CHROME = process.env.CHROME || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
+const CHROME = process.env.CHROME || require('playwright').chromium.executablePath();
 
 let PASS = 0, FAIL = 0;
 const ok = (c, m) => { if (c) { PASS++; console.log('  ok    ' + m); } else { FAIL++; console.log('  FAIL  ' + m); } };
@@ -364,12 +364,18 @@ async function shot(page, name, W) {
         var card = document.querySelector('#rel .rel-card');
         var t = card ? card.innerText : '', lbl = document.getElementById('reldose');
         var out = { groups: [].slice.call(document.querySelectorAll('#rel .rel-gi-c')).map(function (x) { return x.textContent; }),
-          sum: (document.querySelector('#rel .rel-gsum') || {}).textContent, dose: lbl && lbl.parentNode.querySelector('span').textContent,
+          sum: (document.querySelector('#rel .rel-gsum') || {}).textContent,
+          sumTip: !!document.querySelector('#rel .rel-gsum .tipu'), dose: lbl && lbl.parentNode.querySelector('span').textContent,
           closing: (relClosing({ said: 200 }, false) || [])[0] };
         relClose(); return out;
       });
       ok(w8.groups && w8.groups.length && w8.groups.every(g => /lines?$/.test(g) && !/pattern/.test(g)), 'each group counts lines said: ' + J(w8.groups));
-      ok(w8.sum && /lines\. Each is one release line, said once\.$/.test(w8.sum) && !/pattern/.test(w8.sum), 'and so does the summary: "' + w8.sum + '"');
+      /* 5 December (ui/release.js, rel:line): the sentence about how the
+         count is counted is struck by the 27 November ruling and is the tip
+         on the word now, so the summary ends on its count and the word
+         carries its meaning on hover and tap. */
+      ok(w8.sum && /^\d+ address(es)?, \d+ lines?\.$/.test(w8.sum.trim()) && !/pattern/.test(w8.sum), 'and so does the summary: "' + w8.sum + '"');
+      ok(w8.sumTip, 'and the word line carries its meaning as a tip, never a caption');
       /* PATTERNS, not Times said, round of 29 October, overriding 17
          October's own rename this check used to hold the opposite way;
          see the ruling at the matching field in ui/storyui.js. */

@@ -34,7 +34,7 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
 (async()=>{
- const b=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+ const b=await chromium.launch({executablePath:process.env.CHROME||require('playwright').chromium.executablePath()});
 require('./net.js').guardBrowser(b);
  const p=await b.newPage({viewport:{width:1600,height:1000}});
  const errs=[]; p.on('pageerror',e=>errs.push(String(e.message)));
@@ -82,7 +82,9 @@ require('./net.js').guardBrowser(b);
  console.log('\n=== S2: who the avatar is, the monthly look, the pair id ===');
  const s2=await p.evaluate(async()=>{
   AV.sub='becoming'; AV.sig=''; renderAvatar();
-  const host=document.getElementById('avbody'), o={};
+  /* the identity row is the head of the right rail's Become since 11 December
+     (his red pen took the header's two names), so it is read off the page */
+  const host=document.body, o={};
   o.pen=!!host.querySelector('[data-avidedit]');
   host.querySelector('[data-avidedit]').click();
   const set=(k,v)=>{const f=host.querySelector('[data-avid="'+k+'"]'); f.value=v;};
@@ -94,7 +96,9 @@ require('./net.js').guardBrowser(b);
   /* the monthly look: not due, no buttons; due, two; changed moves the version */
   o.notDue=!host.querySelector('[data-avrev]')&&/Next monthly look/.test(host.textContent);
   CURP.avatar.at=CURP.avatar.reviewedAt=new Date(Date.now()-40*864e5).toISOString(); AV.sig=''; renderAvatar();
-  o.due=host.querySelectorAll('[data-avrev]').length;
+  /* three answers since 5 December (AVF-22, Avatar Stage 3c): continue,
+     adjust and complete, so the old count of two is now the three by name */
+  o.due=[...host.querySelectorAll('[data-avrev]')].map(b=>b.dataset.avrev).join(',');
   const v0=CURP.avatar.version;
   host.querySelector('[data-avrev="same"]').click();
   o.same=CURP.avatar.version===v0&&Date.now()-Date.parse(CURP.avatar.reviewedAt)<6e4;
@@ -108,7 +112,7 @@ require('./net.js').guardBrowser(b);
  ok(s2.name==='Steady'&&s2.title==='A founder who rests'&&/burning/.test(s2.desc)&&s2.shown==='Steady',
   'a name, a title and a sentence are kept and shown, '+JSON.stringify(s2));
  ok(s2.notDue,'a look that is not due says when the next one is and offers nothing to press');
- ok(s2.due===2,'a due one offers still true and I changed it');
+ ok(s2.due==='same,changed,done','a due one offers still true, I changed it and complete: '+s2.due);
  ok(s2.same,'still true moves the date and not the version');
  ok(s2.changed,'I changed it moves the version');
  ok(s2.ids&&s2.status==='active','every pair carries an id and a built avatar is active');
@@ -142,7 +146,7 @@ require('./net.js').guardBrowser(b);
   /* a worked example: what it carries, and nothing that saves */
   loadP(PEOPLE.findIndex(x=>x.nm==='Diane')); setTab(TAB.INTAKE); AV.sub='purpose'; AV.sig=''; renderAvatar();
   o.exDisabled=[...document.querySelectorAll('#avbody .avp-in')].every(f=>f.disabled);
-  o.exPen=!!document.querySelector('#avbody [data-avidedit]');
+  o.exPen=!!document.querySelector('#avbody [data-avidedit],#avbec [data-avidedit]');
   AV.sub='becoming';
   return o;});
  ok(s3.capV,'a value field stops where the boundary would refuse');
@@ -181,17 +185,22 @@ require('./net.js').guardBrowser(b);
   o.addrSeats=[...document.querySelectorAll('#knowbody [data-kbpn]')].map(x=>x.dataset.kbpn).join(',');
   KB_SEC='all'; KB_SEAT='Crown'; kbRender();
   /* opened here, it stays open here, and the Field is not moved by it */
-  document.getElementById('rfold').click();
+  /* the right column has no fold since 30 November, so nothing is pressed:
+     what is held is that it never reads shut anywhere */
+  o.rcol=getComputedStyle(document.getElementById('rcol')).display;
   setTab(TAB.FIELD); render(); o.fieldAfter=document.body.classList.contains('rshut');
   setTab(TAB.KNOW); kbRender(); o.knowAfter=document.body.classList.contains('rshut');
   return o;});
  ok(!k.fieldR,'the Field\'s right column is open, as it always was');
- ok(k.l&&k.r,'Knowledge arrives with both columns shut');
+ /* the left arrives shut, and the right is not drawn on this page at all
+    (head.html, THE WISDOM SCHOOL HAS NO SIDE COLUMNS EITHER), which since the
+    right column lost its fold, 30 November, is how it is held off this page */
+ ok(k.l&&!k.r&&k.rcol==='none','Knowledge arrives with the left column shut and the right one not drawn, '+JSON.stringify({l:k.l,r:k.r,rcol:k.rcol}));
  ok(k.tiles===k.order,'seven tiles in the Intake page\'s order, '+k.tiles);
  ok(k.open==='Crown','one seat open on arrival, the crown, '+k.open);
  ok(k.heart==='Heart'&&k.heartRows>10&&k.pressed==='true','a tile opens its seat, '+k.heartRows+' rows at the heart');
  ok(k.addr===112&&k.addrSeats.split(',').length===7,'a kind shows across all seven seats, all 112 addresses, '+k.addrSeats);
- ok(!k.fieldAfter&&!k.knowAfter,'opened on Knowledge it stays open there, and the Field is untouched');
+ ok(!k.fieldAfter&&!k.knowAfter,'the right column never reads shut, on Knowledge or on the Field');
 
  console.log('\n=== Summary: renders after a real entry, the old what-to-do layout gone ===');
  /* THIS WHOLE BLOCK USED TO CHECK THE "WHAT TO DO" COLUMN'S OWN LAYOUT
@@ -256,13 +265,15 @@ require('./net.js').guardBrowser(b);
   const w=t=>new Promise(r=>setTimeout(r,t));
   loadP(0); CURP.avatar=avatarBlank(); CURP.story={entries:[]};
   setTab(TAB.INTAKE); AV.sub='becoming'; AV.sig=''; renderAvatar(); await w(50);
-  const host=document.getElementById('avbody'), $=s=>host.querySelector(s), o={};
+  const host=document.body, $=s=>host.querySelector(s), o={};
   o.noCard=!$('.avq');
   /* the header is the two people, even either side of the subtabs */
-  const hd=$('.avs-who'), sb=hd&&hd.querySelector('.avs-subs');
+  const hd=$('#avbody .avs-hd1'), sb=hd&&hd.querySelector('.avs-subs');
   if(hd&&sb){const H=hd.getBoundingClientRect(), B=sb.getBoundingClientRect();
    o.mid=Math.round(Math.abs((B.left+B.right)/2-(H.left+H.right)/2));}
-  o.sides=!!$('.avw-l [data-avshededit]')&&!!$('.avw-r [data-avidedit]');
+  /* the two names left the header for the right rail, 11 December: who is
+     released heads Release, who is becoming heads Become */
+  o.sides=!!$('#avrel [data-avshededit]')&&!!$('#avbec [data-avidedit]')&&!$('#avbody [data-avshededit],#avbody [data-avidedit]');
   /* who is released, through its own editor, refused past the cap by name */
   $('[data-avshededit]').click(); await w(20);
   o.cap=+$('[data-avshed="shedName"]').maxLength===AV_CAP.shedName;
@@ -272,7 +283,7 @@ require('./net.js').guardBrowser(b);
   $('[data-avshed="shedName"]').value='The one who waits to be picked';
   $('[data-avshed="shedDescription"]').value='Goes quiet and feels alone when nobody calls first.';
   $('[data-avshedsave]').click(); await w(20);
-  o.shed=CURP.avatar.shedName; o.shedShown=($('.avw-l .avi-n b')||{}).textContent;
+  o.shed=CURP.avatar.shedName; o.shedShown=($('#avrel .avi-n b')||{}).textContent;
   /* two seats written through the page's own commit */
   const add=(b,be,nb)=>{AV.seat=b; AV.face='story'; AV.edit=null; AV.drafts[b]={be:be,notbe:nb}; avSeatAdd(b);};
   add('Heart','Someone who stays close when it gets hard.','My chest aches and I feel lonely and rejected when my partner goes quiet.');
@@ -310,7 +321,8 @@ require('./net.js').guardBrowser(b);
   const keep=window.avRank; window.avRank=L=>L.sort((a,c)=>c.sq-a.sq);
   o.bad=order()[0]===lite.i; window.avRank=keep;
   o.tagKept=(CURP.avatar.tags[lite.b].add||[]).indexOf(lite.k)>=0;
-  setTab(TAB.STORY); render(); await w(100);
+  /* the release is the Imprints page's since 27 November */
+  setTab(TAB.IMPRINTS); render(); await w(100);
   o.mark=document.querySelectorAll('#strel .st-rq-av').length;
   o.markSays=/First, because you tagged/.test((document.querySelector('#strel .st-rq-av .st-rq')||{}).title||'');
   Object.keys(IMP_PICK).forEach(k=>delete IMP_PICK[k]);
@@ -319,9 +331,9 @@ require('./net.js').guardBrowser(b);
   o.trip=v.ok&&v.profile.avatar.shedName===o.shed&&v.profile.avatar.tags[lite.b].add.indexOf(lite.k)>=0;
   return o;});
  ok(av.noCard,'an avatar with nothing on it shows no release first card');
- ok(av.mid<=4&&av.sides,'the header is who is released left, who is become right, the subtabs centred within '+av.mid+'px');
+ ok(av.mid<=4&&av.sides,'the header is the subtabs alone, centred within '+av.mid+'px, and the two names head Release and Become in the right rail');
  ok(av.cap&&av.refused,'the releasing name stops at the boundary\'s cap, and a longer one is refused and not kept');
- ok(av.shed==='The one who waits to be picked'&&av.shedShown===av.shed,'who is released is kept and shown on the left, '+JSON.stringify(av.shedShown));
+ ok(av.shed==='The one who waits to be picked'&&av.shedShown===av.shed,'who is released is kept and shown at the head of Release, '+JSON.stringify(av.shedShown));
  ok(av.first>0&&av.firstAllPulled&&av.card&&av.cardSays,'release first lists what the avatar pulls, each with its reason, '+av.first+' addresses');
  ok(av.tips,'every seat on the ring carries what it holds on hover and tap');
  ok(av.ran,'one press runs the avatar\'s own order through the release');
@@ -337,13 +349,14 @@ require('./net.js').guardBrowser(b);
   loadP(PEOPLE.findIndex(x=>x.nm==='James')); setTab(TAB.INTAKE); AV.sub='becoming'; AV.sig=''; renderAvatar(); await w(50);
   const o={}, r=compute();
   /* each badge is the count of held addresses at that ring's own seat */
-  o.badges=[...document.querySelectorAll('#avbody [data-avsat]')].map(e=>{
+  o.badges=[...document.querySelectorAll('#avinsp [data-avsat]')].map(e=>{
    const A=AV_AREAS.find(x=>x.k===e.dataset.avsat), n=e.querySelector('.avs-n');
    return {want:r.loaded.filter(x=>x.b===A.b).length, got:n?+n.textContent:0};});
   o.badgeOk=o.badges.every(x=>x.want===x.got)&&o.badges.some(x=>x.got>0);
   setTab(TAB.MASKS); render(); await w(150);
   const rail=document.getElementById('charrail');
-  o.locked=!lockSees('mask');
+  /* the masks are on every tier since 3 December, so nothing here is locked */
+  o.locked=!!document.querySelector('#masksview .lk-panel');
   if(!o.locked){
    const arch=[...rail.querySelectorAll('.chr-ar')];
    o.twelve=arch.length===ARCH.length;

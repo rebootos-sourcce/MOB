@@ -240,14 +240,49 @@ var PMBANDS=[
  {k:'solar', c:PAL.Solar,     nm:'Solar',     b:'Solar',  yp:40.21,r:11},
  {k:'sacral',c:PAL.Sacral,    nm:'Sacral',    b:'Sacral', yp:47.02,r:10},
  {k:'root',  c:PAL.Root,      nm:'Root',      b:'Root',   yp:53.55,r:12}];
+/* THE CROWN AND THE THROAT, CORRECTED 11 DECEMBER (TASKS.md BI3a, BI3b).
+   Crown said "Cranial plexus" at "pineal, cortical". No plexus of that name
+   exists, ten of the twelve cranial nerves attach at the brainstem and none
+   at the top of the head (Rohen 7e p.31, p.33 to 34, p.71), and the pineal
+   is address 80, filed at the 3rd Eye in nodes.js and in canon.json and
+   measured at brow height, not at the crown. So the pineal is the 3rd Eye's,
+   one seat, the team's pick, and the Crown names what is under the top of
+   the head: the cerebral cortex, which is also where the 1927 convention
+   (Rele) put Sahasrara. nk is the gloss term its nv is unpacked by, since a
+   cortex is not a plexus and the 'plexus' sentence would say it was.
+   Throat said C1 to C4 and the suprasternal notch, five vertebrae apart, and
+   its own plexus is neither: the pharyngeal plexus lies on the middle
+   constrictor (Rohen 7e p.165), at C2 to C3, the level figure.js already
+   places address 68 on. Its spot is the front of the neck, which holds both
+   that level and the point the Body page draws at the bottom of the neck. */
+/* THE ROOT AND SACRAL LINES WERE CORRECTED ON 11 DECEMBER (TASKS.md BI3c).
+   Root read "Lumbar plexus, L1 to L4, into the pelvic floor, the base of the
+   spine", and the lumbar plexus is none of the three: Rohen 7e p.470 gives it
+   L1 to L4, which on this figure's own spine ruler stands above the Sacral
+   marker, its branches go to the abdominal wall and the front of the thigh
+   and not the pelvic floor, and it is nowhere near the base of the spine. The
+   catalogue's own Root line (catalog.js APC) already said "Coccygeal / Sacral
+   Plexus (S4-Co1)", and the figure already draws Root at the tailbone
+   (PMBANDS, ANATSPINE's last knot), where address 6, the coccygeal plexus,
+   stands. So Root names the coccygeal plexus, S4 to Co1, the standard root
+   span; it is not labelled on any page of Rohen 7e read, and its landmark is:
+   p.472 labels the coccyx and p.334 (item 38) the ganglion impar in front of
+   it, and p.471 (item 9) levator ani, the floor of the pelvis. The floor's
+   back part, coccygeus, takes its nerves from S4 and S5, this plexus's own
+   roots, which is standard anatomy and on no page read. Sacral read "Hypogastric plexus", which is
+   two plexuses, and its own level, L5 at the aortic bifurcation, is the
+   superior one (Rohen 7e p.335 item 13, p.359 item 13), address 22. Team
+   pick, open to correction. Address 1 is still the lumbar plexus and still
+   filed at Root, which is the book's own canon (canon.json, Fear), so the
+   seat's text is fixed and the address's seat is not this change's to move. */
 var FLOWSEAT=[
- {k:'crown', n:'Crown', sk:'Sahasrara',   nv:'Cranial plexus',   vt:'pineal, cortical',                  seat:'the top of the head',            src:26, hz:963},
+ {k:'crown', n:'Crown', sk:'Sahasrara',   nv:'Cerebral cortex', nk:'cortex', vt:'the outer layer of the brain', seat:'the top of the head', src:26, hz:963},
  {k:'eye',   n:'Brow',  sk:'Ajna',        nv:'Cavernous plexus', vt:'cavernous sinus, beside the sella', seat:'between the eyebrows',           src:90, hz:852},
- {k:'throat',n:'Throat',sk:'Vishuddha',   nv:'Pharyngeal plexus',vt:'C1 to C4',                          seat:'the suprasternal notch',         src:188,hz:741},
+ {k:'throat',n:'Throat',sk:'Vishuddha',   nv:'Pharyngeal plexus',vt:'C2 to C3',                          seat:'the front of the neck',           src:188,hz:741},
  {k:'heart', n:'Heart', sk:'Anahata',     nv:'Cardiac plexus',   vt:'T4 to T5, the aortic arch',         seat:'mid sternum',                    src:276,hz:639},
  {k:'solar', n:'Solar', sk:'Manipura',    nv:'Celiac plexus',    vt:'T12 to L1',                         seat:'below the ribs, above the navel',src:372,hz:528},
- {k:'sacral',n:'Sacral',sk:'Svadhisthana',nv:'Hypogastric plexus',vt:'L5, the aortic bifurcation',       seat:'below the navel',                src:438,hz:417},
- {k:'root',  n:'Root',  sk:'Muladhara',   nv:'Lumbar plexus',    vt:'L1 to L4, into the pelvic floor',   seat:'the base of the spine',          src:502,hz:396}];
+ {k:'sacral',n:'Sacral',sk:'Svadhisthana',nv:'Superior hypogastric plexus',vt:'L5, the aortic bifurcation',       seat:'below the navel',                src:438,hz:417},
+ {k:'root',  n:'Root',  sk:'Muladhara',   nv:'Coccygeal plexus', vt:'S4 to Co1, the tailbone and the pelvic floor', seat:'the base of the spine',          src:502,hz:396}];
 /* THE SEAT'S TONE, BY THE NAME EVERY ADDRESS CARRIES.
 
    The release sounds the seat of the address it is on, and an address knows
@@ -315,3 +350,82 @@ var PAINREG=[
  {k:'feet',box:[[39,89,61,99]],nm:'Feet',bands:['Root'],y0:90,y1:99,
   common:'plantar fasciitis, arch collapse, numbness',
   pattern:'Contact with the ground refused. The root address will not discharge.'}];
+
+/* Release audio register, derived from the canonical figure's undisplaced
+   coordinates. An unmeasured address remains at its filed seat. The first
+   listening QA model clamps the range to the seven anchors.
+
+   ONE TONE PER ADDRESS, ALL 112, ruled by the owner (DECISIONS.md, "one tone
+   per address"). Measured on main at bf85d3f3 before this: the seven seat
+   anchors, and the 108 somatic addresses landing on 60 distinct tones in
+   each model, the four field anchors on none. Two things collapsed them. A
+   left and right pair stands at one height on the figure, so the height read
+   one tone for two addresses; and every address above the Crown's anchor or
+   below the Root's clamped onto 963 or 396, six of them. The scheme is kept
+   and only its position is made unique: inside each of the six intervals
+   between neighbouring seat anchors, the addresses that fall there are
+   ordered by height, then by raw height past the clamp, then by id, and the
+   k-th of n takes the step (k+1)/(n+1) of that interval, equal hertz in the
+   linear model and an equal ratio in the harmonic one, exactly the
+   interpolation the height used. No address sits on an anchor, so a seat's
+   own tone stays the seat's. The one address with no measured point keeps
+   its seat's tone, as before, rather than be given a guessed place.
+
+   THE FOUR FIELD ANCHORS continue the scale's own step outward. The solfeggio
+   numbers this table borrows climb 111 at a time from Solar up, 528, 639,
+   (741), 852, 963, and the extended set already published with them carries
+   the same step below Root, 285 and 174. So the two below the body take
+   those, Earth Star the nearer at 285 and Gaia Gateway the farther at 174,
+   and the two above continue past Crown on the same step, Soul Star at 1074
+   and Stellar Gateway at 1185. reviews/NEUROHARMONICS-SPEC.md flags every one
+   of these numbers as unvalidated, and an extension of it is no more than
+   that: a sound reference, never a measured physiological frequency. */
+var FIELDHZ={109:1074,110:1185,111:285,112:174};
+/* the whole register's span, the one place a player bounds a carrier */
+var REGISTER_LO=174, REGISTER_HI=1185;
+function regAnchors(){
+ return PMBANDS.map(function(b){return {y:b.yp,hz:seatHz(b.b)};}).sort(function(a,b){return a.y-b.y;});}
+/* an address's measured height on the figure and its provenance, or a null y */
+function regHeight(n){
+ var row=ANAT.find(function(r){return r.ids.indexOf(n.i)!==-1;});
+ var y=null,source='seat-fallback';
+ if(row){
+  var j=row.ids.indexOf(n.i),pts=row.h||row.v||row.f;
+  if(pts&&pts.length){
+   var p=pts[j%pts.length];
+   if(row.h){var H=ANATHEAD;y=H.ytop+(H.topZ-p[1])/((H.topZ-H.earZ)/(H.year-H.ytop));source='head-coordinate';}
+   else if(row.v){var R=ANATSPINE,k=0;while(k<R.length-2&&p[0]>R[k+1][0])k++;
+    var a=R[k],b=R[k+1];y=a[1]+(p[0]-a[0])*(b[1]-a[1])/(b[0]-a[0]);source='spine-coordinate';}
+   else {y=p[1];source='chart-coordinate';}
+  }
+ }
+ return {y:y,source:source};}
+/* each measured address's interval and its rank inside it, built once: the
+   figure, the seats and the addresses are constants */
+var REG_RANK=null;
+function regRank(){
+ if(REG_RANK)return REG_RANK;
+ var A=regAnchors(), seg=[[],[],[],[],[],[]], out={};
+ NODES.forEach(function(n){
+  if(seatHz(n.b)==null)return;
+  var m=regHeight(n); if(!Number.isFinite(m.y))return;
+  var pos=Math.max(A[0].y,Math.min(A[6].y,m.y)),i=0;
+  while(i<5&&pos>A[i+1].y)i++;
+  seg[i].push({i:n.i,pos:pos,y:m.y,src:m.source+(pos!==m.y?'-clamped':'')});});
+ seg.forEach(function(list,i){
+  list.sort(function(a,b){return a.pos-b.pos||a.y-b.y||a.i-b.i;});
+  list.forEach(function(x,k){out[x.i]={seg:i,t:(k+1)/(list.length+1),source:x.src};});});
+ REG_RANK=out; return out;}
+function releaseRegister(n,mode){
+ if(!n||!Number.isInteger(n.i)||n.i<1||n.i>112)return null;
+ if(mode!=='linear'&&mode!=='harmonic')return null;
+ var parent=seatHz(n.b);
+ if(parent==null)return FIELDHZ[n.i]?{hz:FIELDHZ[n.i],source:'field-anchor'}:{hz:null,source:'field-unassigned'};
+ var A=regAnchors();
+ if(A.length!==7||A.some(function(a){return !Number.isFinite(a.y)||!(a.hz>0);}))return {hz:parent,source:'seat-fallback'};
+ var r=regRank()[n.i];
+ if(!r)return {hz:parent,source:regHeight(n).source};
+ var lo=A[r.seg],hi=A[r.seg+1],t=r.t;
+ var hz=mode==='harmonic'?lo.hz*Math.pow(hi.hz/lo.hz,t):lo.hz+(hi.hz-lo.hz)*t;
+ return {hz:Math.round(hz*100)/100,source:r.source};
+}

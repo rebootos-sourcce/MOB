@@ -1,6 +1,6 @@
 # Privacy
 
-Last changed 21 November 2026.
+Last changed 11 December 2026.
 
 ## 1. Who we are
 
@@ -13,11 +13,12 @@ Write to hello@atuned.world about anything on this page.
 ## 2. The short version
 
 - What you type in the app is saved in your browser, on your device. That includes your name, your birth details, your stories and your answers.
-- The name you enter never leaves this device.
+- Your profile name is not sent as a separate field. Text you send for speech or Help can itself contain identifying details.
 - If you log in and turn on **Keep my record on my account**, a copy of your record, without your name, is kept on our server so it opens on your other devices. It is off until you turn it on, and turning it off removes the copy.
 - A first visit sends our server a random code made for this browser and the topic you pick, and later a mark for each step you finish.
 - An account sends our server your email and your password.
-- The voice that reads a release out loud sends each line it speaks to ElevenLabs, a company that turns text into speech. A release is the short set of lines the app reads to help you let go of one pattern, a way of feeling or reacting you have been running on. The voice is on unless you turn it off.
+- The AI voice that reads a release out loud sends the lines it needs to OpenAI, a company that turns text into speech. In Audiobook mode it may also request the next line before you hear it. A line can contain personal pattern words. Voice is on unless you turn it off; choosing Audiobook enables it.
+- Source AI can answer in words written by OpenAI, but only after you say yes. One thing you just said goes, with your name taken out first. Section 4 says exactly what goes.
 - A few other companies help run Atüned. Section 5 names every one, with what it gets.
 - What you send from Help goes to a channel on our Discord server, and anyone who can read that channel can read it.
 - We never sell your data. We do not use it for ads. No AI model, which is a program that learns from text, is trained on what you write.
@@ -38,9 +39,9 @@ It holds:
 - the avatar, which is the figure that stands for you in the app, and the purpose you set, which is what you said you are becoming
 - the name of your plan, and never a card
 
-We do not have a copy of any of it unless you turn on Keep my record on my account (section 4). Without that, if you clear your browser's data or lose the device, it is gone, unless you copied it with Export this record (section 8).
+We do not keep a server copy of your local record through the speech feature. Text sent through the features in section 4 is a separate matter. We also do not have a copy of your record through any other feature unless you turn on **Keep my record on my account** (section 4). Without that, if you clear your browser's data or lose the device, your local record is gone unless you copied it with Export this record (section 8).
 
-Nobody else can see it. The app has no way to show your record to anyone yet. If we add one, it will work only after you say yes, it will list who can see what, and one press will take it back.
+Your local record is not a public profile. The app has no way to show your full record to anyone yet. If we add one, it will work only after you say yes, it will list who can see what, and one press will take it back.
 
 The button **Is this a crisis?** sends nothing and reads nothing you write. It shows three numbers that reach a trained person or emergency help. Pressing one opens your phone's own dialler or messages, so the call or text goes from your phone and never through us. Its other choice, Talk it through, opens your journal, on the Discover page where you write. The journal stays on your device, and no person reads it.
 
@@ -57,7 +58,7 @@ The app and the pages load no ads, no tracking tools, no outside fonts and no ou
 | You open the app while logged in | Your sign in, which is a long random key our server gave you | Our server | So the app shows your plan. |
 | You turn on Keep my record on my account, under Settings, Account, and then every half minute while you are logged in with it on | A copy of your record: your stories, answers, readings, snapshots, imprints, releases, practices, avatar, purpose, plan and birth details. Not the name you enter: that is taken off first. | Our server, which seals the copy with a key before it stores it, in its database run by Cloudflare | So your record opens on any device you log in on. Nothing is sent until you turn it on. Turn it off and the copy is removed. |
 | You press Forgot your password | Your email | Our server, then Resend, a company that sends email | Resend sends a link to that email. The link works once, for one hour. |
-| The voice reads a release | Each line it speaks. A line names one of your patterns, such as "that I am completely alone and nothing is holding me". If you are not logged in, also a random code for this browser. | Our server, which passes the line on to ElevenLabs | To say the line out loud. ElevenLabs gets the line and nothing that names you: no email, no account and no code. Turn Voice off in the release panel and the line shows on the screen instead. |
+| The voice reads a release | The line to be spoken, which may name one of your patterns, and in Audiobook mode the next line prepared in advance. Our server also receives your sign-in key or a random browser code. | Our server, which passes the requested text, voice and speaking instructions to OpenAI | To generate AI narration. We do not send your email, account ID, browser code or IP address to OpenAI as part of the speech request. The text itself may contain identifying details. Turn Voice off to stop new Release narration requests; this does not recall text already sent. |
 | You press Record to speak a story | The sound of your voice | Your browser's maker, and not us. Chrome sends it to Google and Edge sends it to Microsoft. Other browsers may do the same. | To turn what you say into text. We never get the sound. Type instead and nothing is sent. |
 | You send a comment, a question, a report or a rating from Help | What you typed, or your answers to the rating questions. It is kept on your device first, then sent. With it go the day, the app's version, whether you are on a phone or a computer, whether the screen is wide or narrow, and whether your coherence reads low, middle or high. Coherence is the app's reading of how closely what you mean and what you do point the same way, worked out from your answers. Your email, your name and your account do not go with it. | Our site, run by Cloudflare, which posts it to a channel on our Discord server. Discord is a chat app. Anyone who can read that channel on Discord can read what you sent, and Discord keeps a copy. | So our team can read it. Nothing we add to it names you, so we cannot write back to it. Email us (section 15) if you want an answer. |
 | You pay for a plan. Paid plans are not open yet. | When they open: your account code, the plan you pick and your email, for the receipt. You type your card on Stripe's own page. | Stripe, a company that takes card payments | To take the payment. We never see your card number. |
@@ -65,13 +66,15 @@ The app and the pages load no ads, no tracking tools, no outside fonts and no ou
 
 The topic you pick can say something about how you feel, such as anxiety, grief or pain. We treat it as health information (section 9).
 
-Every time your browser reaches our site or our server, it carries your IP address, which is the number that names your internet connection. Cloudflare sees it on every request. Our server uses it for two things only. It counts failed log in tries, and those counts are deleted after 15 minutes. And it caps how much the voice can speak in one day: the address is scrambled together with the day's date first, so it cannot be followed from one day to the next, and that count is deleted after about two days.
+**Written replies from Source AI.** In the journal on the Discover page, Source AI can answer what you say in words written by OpenAI, a company that runs an AI model, instead of from the lines stored in the app. It does this only after you press Send my words under a plain question that names OpenAI. Press Keep them here and nothing is sent, and you are not asked again. The switch Let OpenAI write Source AI's replies, beside the conversation, turns it off at any time. If we ever move to a different company, you are asked again. What goes is the one thing you just said or typed, up to 600 characters. Before it leaves your device, the app takes out your name as you entered it, any email address, any run of seven or more digits such as a phone or card number, and anything shaped like an account code or key, and puts a word in brackets, such as [name], in its place. It takes out only those things. Another person's name, a place, or any other detail in your words still goes. Nothing else goes with it: not what you said before, and not your other entries, your answers, your readings or your birth details. Some turns never leave your device: anything said while the app is showing crisis help, a turn where you asked to be heard and not answered, a short reply such as yes, and a question about Source AI itself. Our server receives the turn and a random browser code, and never your sign in key or your account. It passes OpenAI the turn and our own fixed instructions, and nothing that names you: not the browser code and not your IP address. Our server keeps neither your words nor the reply. It keeps only a count of replies for the month, under a scrambled browser code and a scrambled IP address, so it can cap how many each person gets, and it deletes each count once the month after it ends. The reply is checked on your device before you see or hear it. If it fails that check, does not arrive, or this month's replies are used up, Source AI answers from the lines in the app instead.
+
+Every time your browser reaches our site or our server, it carries your IP address, which is the number that names your internet connection. Cloudflare sees it on every request. Our server uses it for three things only. It counts failed log in tries, and those counts are deleted after 15 minutes. It caps how much the voice can speak in one day: the address is scrambled together with the day's date first, so it cannot be followed from one day to the next, and that count is deleted after about two days. And it caps how many written replies Source AI can get in one month: the address is scrambled together with the month first, and that count is deleted once the month after it ends.
 
 ## 5. The companies that help run Atüned
 
-- **Cloudflare** hosts atuned.world, runs our server, and holds our main database. It sees every request, with your IP address.
+- **Cloudflare** hosts atuned.world, runs our server, and holds our main database, which includes the sealed copy of your record if you turn on Keep my record on my account. It sees every request, with your IP address.
 - **Supabase** runs the database that holds your first visit: the random code, the topic, the marks and the starter gift.
-- **ElevenLabs** makes the spoken voice. It gets each line being spoken and nothing that names you.
+- **OpenAI** generates AI speech from the requested text, and, only after you say yes, writes Source AI's replies from the one turn described in section 4. Its published API data controls say speech inputs are not used for training by default and abuse-monitoring logs may be retained for up to 30 days, with exceptions for legal or safety requirements. See [OpenAI API data controls](https://developers.openai.com/api/docs/guides/your-data). We do not promise zero retention.
 - **Resend** sends the password reset email. It gets your email address and the link.
 - **Discord** holds what you send from Help, in a channel on our Discord server, and anyone who can read that channel can read it.
 - **Stripe** will take payment when paid plans open. It will get your account code, your plan, your email and your card.
@@ -86,6 +89,7 @@ Each company handles what it gets under its own privacy policy. They are based i
 - **Your first visit.** The random code, the topic, the marks and the starter gift, at Supabase.
 - **An activity list.** The dates the account signed up, logged in, reset its password, opened billing, paid, asked for a copy and was deleted. It sits under a random account code.
 - **Voice counts.** How many letters the voice spoke each day, for about two days. Not the lines.
+- **Reply counts.** How many written replies a scrambled browser code and a scrambled IP address got in a month, until the month after it ends. Not the words and not the replies.
 - **An error log.** What broke on our server and where. It holds no story text.
 - **Your record, only if you turned on Keep my record on my account.** The copy section 4 describes, sealed with a key, under your account. It never holds the name you enter. The people who run Atüned hold the key, so they can open it to fix a fault or answer you, and for nothing else.
 
@@ -97,11 +101,14 @@ Our server never keeps your name. Unless you turn on Keep my record on my accoun
 |---|---|
 | What is on your device | Until you delete it or clear your browser's data |
 | Your account: email, scrambled password and plan | Until you delete the account |
-| Your record's copy, if you turned on Keep my record on my account | Until you turn it off, or delete the account |
 | A sign in | 90 days, or until you sign out |
 | A password reset link | One hour, or until it is used |
 | Counts of failed log in tries | 15 minutes |
 | Voice counts | About two days |
+| Voice text sent to OpenAI | Subject to OpenAI's API data controls described in section 5. Our speech route does not store a shared audio cache or the spoken text. |
+| Reply counts | Until the month after the count's month ends |
+| A turn sent to OpenAI for a written reply | Our server stores neither the turn nor the reply. What OpenAI keeps is under its own API terms (section 5). |
+| Your synced record copy, if Keep my record on my account is on | Until you turn it off or delete the account, either of which removes it |
 | A first visit that joined an account | Until you delete the account |
 | A first visit that never joined an account | No end date is set yet. It holds the random code, the topic and the marks, and nothing that names you. |
 | The activity list | 24 months after you delete the account, under the random account code and with no email |
@@ -116,11 +123,11 @@ Our server never keeps your name. Unless you turn on Keep my record on my accoun
 
 **A copy of what our server keeps.** The app has no button for this yet. Write to hello@atuned.world from the email on your account, and we send you one file with everything our server holds under the account, your first visit included.
 
-**Delete what is on your device.** Settings, Privacy, Delete this record. It is gone from this browser at once, and it cannot be undone. It does not touch the copy on your account, if you turned that on.
+**Delete what is on your device.** Settings, Privacy, Delete this record. It is gone from this browser at once, and it cannot be undone.
 
-**Remove the copy on your account.** Settings, Account, turn off Keep my record on my account. The copy is removed from our server, and the record on your device stays.
+**Delete your account.** Settings, Account, Delete this account. It first stops any paid plan. Then it deletes from our server your email, your password, your sign ins, your voice counts, your synced record copy if Keep my record on my account was on, and your first visit at Supabase. Two things are kept: the activity list (section 7), and Stripe's record of your past payments if you ever paid. If the first visit cannot be deleted at that moment, the app says so and our server tries again every hour until it is gone. Deleting the account does not touch the record on your device. Delete this record does that.
 
-**Delete your account.** Settings, Account, Delete this account. It first stops any paid plan. Then it deletes from our server your email, your password, your sign ins, your voice counts, your record's copy if you turned that on, and your first visit at Supabase. Two things are kept: the activity list (section 7), and Stripe's record of your past payments if you ever paid. If the first visit cannot be deleted at that moment, the app says so and our server tries again every hour until it is gone. Deleting the account does not touch the record on your device. Delete this record does that.
+**Turn off Keep my record on my account.** Settings, Account. The copy on our server is removed. The record on your device is not touched.
 
 **Correct.** Change anything you entered, in the app. To change your email, write to us.
 
@@ -147,7 +154,6 @@ Wherever you live, you may ask us what we hold about you, ask for a copy, ask us
 - Everything between your device and our server travels over an encrypted connection.
 - Your password is kept as a slow one way scramble, with a different random value mixed into each account's scramble.
 - Sign ins are kept scrambled. The key itself is never stored.
-- A copy of your record, if you turned that on, is sealed with a key before it is stored, so the database holds it only in sealed form.
 - Ten failed log in tries lock that email, or that connection, for 15 minutes.
 - A reset link works once and ends after one hour. Using it signs you out on every other device.
 
@@ -178,6 +184,8 @@ ops.js). No lawyer has read it. Open for counsel:
   (standard contractual clauses), and whether a representative there is needed.
 - Whether explicit consent is needed for the topic picked on a first visit,
   which is sent before any account and can be health information.
+- 28 November draft: speech provider changed to OpenAI on the paired feature branch. Confirm the production account's retention configuration, processor agreement, applicable health-data consent and deletion obligations before publishing. No zero-retention or legal-compliance claim is made.
+- 5 December: written replies (Source AI Stage 7, OpenAI chat completions) added from MOB engine/srcmodel.js, ui/storyui.js, ui/auth.js and Reboot-OS atuned/server/src/talk.js. The OpenAI training and retention wording for chat completions was NOT verified on 5 December: the session that wrote this could not reach openai.com or developers.openai.com. The section 5 OpenAI sentence was written for speech on 28 November. Confirm it covers chat completions before the switch goes on. The in-app consent line (engine/srcmodel.js, SRC_MODEL_SAY.ask) says OpenAI "keeps none of it", which is a zero retention claim this page does not make; it rests on TALK_PROVIDER_CONFIRMED naming a filed written confirmation, which only the owner can supply.
 - The 30 day backup ceiling is the providers' published windows (Cloudflare D1
   Time Travel, Supabase backups), not a setting read off this account.
 - The 24 month activity list is the cleanup round ruling in DECISIONS.md. No
@@ -187,28 +195,4 @@ ops.js). No lawyer has read it. Open for counsel:
   PR 34, migration 0016, would set one and is unmerged).
 - The 90 day restore of a deleted account the owner asked for in round PA is
   not built, so this page does not offer it.
-
-LEGAL REVIEW PENDING, added 21 November 2026. The owner approved the record
-sync wording that day as temporary, his words: "let's approve the privacy copy
-for now. We'll have a lawyer review that later... add a note that needs to be
-reviewed by legal, but that shouldn't stop us from moving forward." Written to
-be complete and true of the code (MOB ui/auth.js PROFILE SYNC IS ON and
-SYNC_CONSENT_SAY; Reboot-OS atuned/server/src/index.js PUT and GET /v1/sync,
-seal.js, deleteAccount), not loosely. Open for counsel:
-- The short bullet in section 2, the sync row in section 4, the record row in
-  sections 6 and 7, the two lines in section 8 and the seal line in section 12,
-  and the in-app consent words, which must say the same thing. When the
-  consent words change, SYNC_CONSENT_V in ui/auth.js is bumped so every person
-  is asked again under the new words.
-- The copy carries stories and birth details, which are health information
-  under section 9 in many places. Whether a press on a switch beside the words
-  is sufficient explicit consent for that in the EU, the UK, Washington and
-  Nevada, and whether the yes must be recorded on the server as well as on the
-  device (today it is held on the device only).
-- "The people who run Atüned hold the key" is the operational fact
-  (RECORDS_KEY, one named holder, DECISIONS.md round PD); whether that needs a
-  named access policy.
-- Retention: the copy is kept until turned off or the account is deleted. The
-  24 month dormant deletion default in DECISIONS.md round PD is not built for
-  this copy either.
 -->

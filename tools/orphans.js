@@ -52,29 +52,35 @@ const MANUAL = {
      to gates-browser drops this line in the same commit, and this list's own
      check fails until they do. */
   'exampleprofiles.js': 'run by hand until its gates-browser step lands in deploy.yml',
-  /* 19 November, extraction of integ/wave-b. The Insight well's talking
-     button (ui/stksay.js) is built against the stack's own per-tier
-     summary row, which the insight-rail unnesting removed; its call from
-     tests/functional.js is cut in the same change this entry lands in
-     (functional.js's own comment there has the reproduction), since
-     calling a gate that cannot reach the page crashes a blocking file
-     rather than failing a check. Run by hand until the button has a real
-     place in the unnested rail and is wired to it. */
-  'stksay.js': 'run by hand, not wired: the button has no surface to attach to since the insight-rail unnesting removed the per-tier summary it was built against',
-  /* 19 November, fix/vocab-point-charge-whole. Not wired in yet: it reads 15
-     passed, 5 failed on the merged tree, not the clean run a CI gate needs.
-     Two of the five are a glued-text defeat (the drill panel's .pm-eye
-     heading and the next element's text concatenate with no space in
-     document.innerText, so a word-boundary allow phrase right after a
-     heading, "Breaks the tension" and "Pride as false light" twice, never
-     matches); one is the self-test's own synthetic fixture, whose nested
-     span does not actually carry a percent figure in its own textContent
-     so the live scanner can never see what the fixture means to inject;
-     one is an internal object key, "seat", reached by the generic data
-     walker inside a JSON dump rather than read off the page a person sees.
-     Wire the real gates-browser step into deploy.yml and drop this line
-     once those are resolved and the file is confirmed clean. */
-  'vocab.js': 'reads 15 passed, 5 failed on the merged tree; not clean yet, see tests/vocab.js and this file\'s own comment',
+  /* 4 December, sourceai-stage0-1-unstick-20261204. A measurement and not a
+     gate: one conversation of the owner's own sentences and rewordings of
+     them, each reply judged against the turn it answers, and a tally of
+     which path answered. It fails on purpose on what is still missing (an
+     apology, a goodbye and the person's own question met by the generic
+     pool, a negated fear asked about as theirs), so wiring it in would
+     block every deploy on work nobody has built yet. Its tallies are read
+     off the run and quoted in the commits that move them. */
+  'srcai-companion-stage0.js': 'a measurement of Source AI against the owner\'s own sentences, red by design on the gaps it names; run by hand and its tallies quoted in the commit',
+  /* 27 November, 0ce41adf. Practitioner sharing end to end: it spawns the
+     reboot-os Worker (atuned/server/test/serve.mjs) from a checkout named by
+     ROS and walks two browser profiles against it. reboot-os is a private
+     repository and no workflow here holds a token that can check it out, so
+     in CI it could only print NOT RUN, which is a gate that runs nothing.
+     The Worker half is gated in reboot-os itself (test/prac.test.mjs). Wire
+     it into gates-report and drop this line once a job can check reboot-os
+     out. Read 24 passed, 0 failed by hand on that day. */
+  'praclive.js': 'run by hand with ROS set to a reboot-os checkout: it spawns the real Worker, and no job here can check out that private repository',
+  /* 6 December, PR #275 (32c702e2) added this file with no deploy.yml step
+     and no MANUAL entry, which the orphans gate itself exists to catch and
+     correctly failed every push since, blocking deploy for everyone. It is
+     a content-integrity check pinned to one book edition (bookHash) over
+     PR #275's own 7 draft files in records/depth/, independent of whether
+     those drafts are wired into the runtime registry yet, which is a
+     separate, in-progress pass (tools/records.js --gate). Run by hand for
+     now; wire it into gates-fast or retire it once that pass lands and
+     tools/records.js --gate covers the same ground through the real
+     registry. */
+  'scoped-depth.js': 'a content-integrity check over PR #275\'s own 7 draft files, pinned to one book edition, independent of registry wiring; run by hand until the integration pass decides whether to wire it or retire it',
 };
 
 /* YAML and bash share `#` as a comment. A `#` opens one at the start of a

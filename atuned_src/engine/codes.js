@@ -46,10 +46,10 @@ function codeTables(){
  return {SAB33:SAB33,SABDEF:SABDEF,SAB_LIB:SAB_LIB,SABCARD:SABCARD,SAB_PI:SAB_PI,SAB_PI_AS:SAB_PI_AS,
   SABAUTH:SABAUTH,ALL_SAB:ALL_SAB,HCX_LIB:HCX_LIB,FAM_POLE:FAM_POLE,CHILD:CHILD,CHARGES:CHARGES,
   ARCH:ARCH,ARCH18:ARCH18,NODES:NODES,DESCENT:DESCENT,BANDS:BANDS,B2K:B2K,INFER_NOUN:INFER_NOUN,
-  CHG2FET:CHG2FET,REROUTE:REROUTE,
+  CHG2FET:CHG2FET,REROUTE:REROUTE,FIELD_SEAT:FIELD_SEAT,FIELD_NM:FIELD_NM,
   CODE_SOURCES:CODE_SOURCES,CODE_KINDS:CODE_KINDS,CODE_FAMILY:CODE_FAMILY,CODE_STRUCT:CODE_STRUCT,
   CODE_ARCH:CODE_ARCH,CODE_EMOTION:CODE_EMOTION,CODE_ALIAS:CODE_ALIAS,CODE_UNMAPPED:CODE_UNMAPPED,
-  CODE_RETIRED:CODE_RETIRED,
+  CODE_RETIRED:CODE_RETIRED,CODE_PARTS:CODE_PARTS,
   CHARGE_LADDER:CHARGE_LADDER,AMPLIFIER:AMPLIFIER,BODY_QUADRANT:BODY_QUADRANT,ORGAN:ORGAN,
   DERIVED_MEASURE:DERIVED_MEASURE,CHARGE_QUADRANT:CHARGE_QUADRANT,ASTRO_OVERLAY:ASTRO_OVERLAY,
   CODE_SIGN:CODE_SIGN,CODE_ANIMAL:CODE_ANIMAL,ZSIGN:ZSIGN,ZI:ZI,CHINESE:CHINESE,HARM:HARM};}
@@ -75,6 +75,13 @@ function codeIndexOf(t){
    put(c,'cluster',nm,{seat:b,emotion:e}); ix.cluster[codeKey(nm)]=c; named(nm,c);});
   var d='S.diffuse.'+e, dn='Diffuse '+noun;
   put(d,'cluster',dn,{seat:null,emotion:e}); ix.cluster[codeKey(dn)]=d; named(dn,d);});
+ /* the two field clusters, 11 December (core.js, THE FOUR FIELD ANCHORS ENTER
+    THE CHAIN): one per side, at the field band itself and with no emotion,
+    because the anchors hold no charge of their own. S.field.above and
+    S.field.below, the side read off the band, so the name is FIELD_NM's */
+ Object.keys(t.FIELD_SEAT||{}).forEach(function(fb){
+  var c='S.field.'+fb.split('-')[1].toLowerCase(), nm=t.FIELD_NM[fb];
+  put(c,'cluster',nm,{seat:fb,emotion:null,field:true}); ix.cluster[codeKey(nm)]=c; named(nm,c);});
  t.ALL_SAB.forEach(function(s){if(s.unnamed){var c=ix.cluster[codeKey(s.nm)]; if(c)ix.live[c]=true;}});
  /* families and their poles */
  t.CODE_FAMILY.forEach(function(r){put(r[0],'family',r[1],{cluster:r[2]}); named(r[1],r[0]);
@@ -229,6 +236,66 @@ function codeOfEntry(o){
  if(!kinds)return codeNo('an entry of a reading is a sab, cx, hy or sup, got '+codeShow(o.kind));
  return codeOf(o.nm,{source:'mob',kind:kinds});}
 
+/* THE PARTS OF A NAMED STRUCTURE, CANON-MERGE-PLAN.md D4, 29 November.
+   structPartsOf(x) answers for one of canon.json's complexes or
+   hyper-complexes, by its code or any name the door resolves to a structure:
+   {ok, code, nm, filed, tag, parts, sabs, fams}. parts are the codes its row
+   in CODE_PARTS names, sabs every saboteur under it, the hyper-complex's
+   complexes opened, and fams the families SAB_LIB files those saboteurs in,
+   in the order first met. fams is read here and never stored, so it follows
+   SAB_LIB, and one family is the only shape compute()'s own complex rung can
+   ever make. A structure with no parts written is refused by name.
+
+   structsFiring(sabs) takes the saboteurs firing, as codes or names, and
+   names every structure whose saboteurs are all among them: each complex
+   whose parts all fire, then each hyper-complex whose complexes all do, in
+   CODE_PARTS's order, each as structPartsOf gives it. A name the door
+   cannot read as one saboteur is passed over and named in skipped, never
+   guessed. Nothing calls either yet but the gate: where a reading prints a
+   named structure is the ai-director's call. */
+function structPartsOf(x){
+ var c=typeof x==='string'&&/^X\d\d$/.test(x)?x:null;
+ if(!c){var r=codeOf(x,{kind:'structure'}); if(!r.ok)return r; c=r.code;}
+ var ix=codeIndex(), s=ix.code[c];
+ if(!s||s.kind!=='structure')return codeNo(codeShow(x)+' is not a structure code');
+ var row=CODE_PARTS.filter(function(p){return p[0]===c;})[0];
+ if(!row)return codeNo(c+', '+s.nm+', has no parts written anywhere: canon.json has no record of it',{code:c});
+ var sabs=[], fams=[];
+ row[1].forEach(function(p){var sub=s.filed==='complex'?null:CODE_PARTS.filter(function(q){return q[0]===p;})[0];
+  (sub?sub[1]:[p]).forEach(function(k){if(sabs.indexOf(k)<0)sabs.push(k);});});
+ sabs.forEach(function(k){var key=Object.keys(SABDEF).filter(function(n){return SABDEF[n].c===k;})[0];
+  var lib=key?SAB_LIB.filter(function(l){return KB_KEY(l.nm)===key;})[0]:null;
+  var f=lib?lib.hcx:null; if(f&&fams.indexOf(f)<0)fams.push(f);});
+ return {ok:true,code:c,nm:s.nm,filed:s.filed,tag:s.tag,parts:row[1].slice(),sabs:sabs,fams:fams};}
+function structsFiring(sabs){
+ var on=[], skipped=[];
+ (Array.isArray(sabs)?sabs:[]).forEach(function(x){
+  var c=typeof x==='string'&&/^S\d\d$/.test(x)&&codeKind(x)==='saboteur'?x:null;
+  if(!c){var r=codeOf(x,{kind:'saboteur'}); if(r.ok)c=r.code;}
+  if(c){if(on.indexOf(c)<0)on.push(c);} else skipped.push(x);});
+ var fired=[], firedCodes=[];
+ ['complex','hyper_complex'].forEach(function(filed){
+  CODE_PARTS.forEach(function(p){var s=codeIndex().code[p[0]];
+   if(!s||s.filed!==filed)return;
+   var all=p[1].every(function(k){return filed==='complex'?on.indexOf(k)>=0:firedCodes.indexOf(k)>=0;});
+   if(all){fired.push(structPartsOf(p[0])); firedCodes.push(p[0]);}});});
+ return {structures:fired,skipped:skipped};}
+
+/* THE MASK DOOR, CANON-MERGE-PLAN.md D7, 29 November. maskNamed(label) is the
+   one MASKS row a label names, by MOB's name or the other name MASK_AS keeps
+   for it, with canon.json's own spelling read too: a trailing Mask, and a
+   slash for or, so its "Religious / Moral Mask" finds Ideological. It hands
+   back a copy and null for anything else. Masks have no code kind, and the
+   row's own nm is what a record stores, so this is a display name only. */
+/* the name a person reads for a mask (MASK_SAY, engine/data/canon.js) */
+function maskSay(nm){return (typeof MASK_SAY!=='undefined'&&MASK_SAY[nm])||nm;}
+function maskNamed(label){
+ if(typeof label!=='string')return null;
+ var k=codeKey(label.replace(/\s+mask\s*$/i,'').replace(/\s*\/\s*/g,' or '));
+ if(!k)return null;
+ var m=MASKS.filter(function(x){return codeKey(x.nm)===k||(MASK_AS[x.nm]&&codeKey(MASK_AS[x.nm])===k)||codeKey(maskSay(x.nm))===k;})[0];
+ return m?JSON.parse(JSON.stringify(m)):null;}
+
 function codeEmotionOf(a){
  var s=typeof a==='number'?String(a):typeof a==='string'?a.trim():'';
  var n=/^\d+$/.test(s)?BY[+s]:undefined;
@@ -296,7 +363,7 @@ function codesCheckInto(t,out){
   var c=ix.cluster[codeKey(s.nm)];
   if(!c){no('ALL_SAB carries the inferred '+JSON.stringify(s.nm)+', which is not a name the cluster rule builds'); return;}
   var e=ix.code[c], off=s.nids.filter(function(i){var n=byI[i];
-   return !n||n.cf!==e.emotion||(e.seat!==null&&n.b!==e.seat);});
+   return !n||(n.cf||null)!==e.emotion||(e.seat!==null&&n.b!==e.seat);});
   if(off.length)no('the inferred '+s.nm+' is coded '+c+', and its addresses '+off.join(', ')+' do not carry '
    +e.emotion+(e.seat?' in the '+e.seat:''));
   if(!!s.diffuse!==(e.seat===null))no('the inferred '+s.nm+' is '+(s.diffuse?'diffuse':'in one point')+', and its code '+c+' says otherwise');});
@@ -328,6 +395,24 @@ function codesCheckInto(t,out){
   (filed[r[2]]=filed[r[2]]||[]).push(r[3]);});
  Object.keys(filed).forEach(function(f){var rs=filed[f].slice().sort(function(a,b){return a-b;});
   for(var i=0;i<rs.length;i++)if(rs[i]!==i){no('CODE_STRUCT\'s '+f+' rows are not each row of the register once, from 0'); break;}});
+
+ /* what each structure is made of, CODE_PARTS. A complex is made of
+    saboteurs and a hyper-complex of complexes, each part named once, every
+    row a structure CODE_STRUCT codes, and no structure given parts twice.
+    The gate holds the rows to canon.json itself; this holds their shape. */
+ var parts=Array.isArray(t.CODE_PARTS)?t.CODE_PARTS:null;
+ if(!parts)no('CODE_PARTS is not a list of rows');
+ else{
+  dupes(parts.map(function(r){return r&&r[0];})).forEach(function(c){no('CODE_PARTS gives '+c+' its parts twice');});
+  parts.forEach(function(r){
+   var s=Array.isArray(r)?ix.code[r[0]]:null;
+   if(!s||s.kind!=='structure'){no('CODE_PARTS has a row for '+codeShow(Array.isArray(r)?r[0]:r)+', which is not a structure code'); return;}
+   var want=s.filed==='complex'?'saboteur':'structure', p=r[1];
+   if(!Array.isArray(p)||p.length<2){no('CODE_PARTS gives '+r[0]+', '+s.nm+', '+codeShow(p)+', which is not two parts or more'); return;}
+   dupes(p).forEach(function(c){no('CODE_PARTS names '+c+' twice in '+r[0]+', '+s.nm);});
+   p.forEach(function(c){var e=ix.code[c];
+    if(!e||e.kind!==want)no('CODE_PARTS makes '+r[0]+', '+s.nm+', of '+codeShow(c)+', which is not '+codeAn(want)+' code');
+    else if(want==='structure'&&e.filed!=='complex')no('CODE_PARTS makes the hyper-complex '+r[0]+' of '+c+', '+e.nm+', which is not filed a complex');});});}
 
  /* archetypes. The record stores ARCH's index and ARCH's name, so both are held. */
  run(t.CODE_ARCH.map(function(r){return r[0];}),'AR',2,'CODE_ARCH');

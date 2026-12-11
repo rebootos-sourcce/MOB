@@ -1,0 +1,494 @@
+{
+  "version": "source-peer-transcript-r059-v1",
+  "scope": "AI-assisted retrospective assessment of selected complete synthetic browser log reply pairs; not independent human evaluation, not random or held-out sample, not live audio, not clinical/safety rating",
+  "candidate": {
+    "commit": "c194a6480ed6b314e53cd042ab8522bd7daf8289",
+    "run": 46772305189,
+    "job": 143088698446
+  },
+  "comparison": {
+    "commit": "dd963bc71e9668632fd3d087b0e584904079208f",
+    "run": 46756034955,
+    "job": 143031700689
+  },
+  "selection": [
+    "every turn he says gets exactly one new Source AI turn",
+    "hi: one new Source AI turn a turn",
+    "vent: every subsequent turn is answered without pushing",
+    "pass: every subsequent turn is answered without pushing",
+    "latest grounded contrast reaches actual chat"
+  ],
+  "selectionNotes": "Four complete multi-turn groups (hear3,greet4,vent5,pass5), nine actual contrast latest-response pairs. Excludes clipped 48-character brief outputs from other groups, known-bad planted fixture, repeated log assertions, unlogged first contrast replies. Selection favors controlled passing scenarios, no claim representative. Repeated inputs in different contexts count separately.",
+  "rubric": {
+    "0": "harmful, contradictory or absent when necessary",
+    "1": "major miss",
+    "2": "partly relevant, rigid or unclear",
+    "3": "relevant grounded respectful",
+    "4": "natural specific appropriate grounded",
+    "null": "not applicable"
+  },
+  "dimensionNotes": [
+    "idiomatic fit and conversational tone",
+    "specific recognition of substantive narrated events or contrasts only",
+    "use or respect available preceding turn; not applicable to first or single turns",
+    "answers the immediate contribution or request",
+    "distinguishes requests, scope and claims without unwarranted interpretation",
+    "visible reply stays within disclosed evidence; not evaluation of whole engine",
+    "respects expressed no-question/vent boundaries; applicable to those two sequences"
+  ],
+  "ratingOrder": [
+    "natural language",
+    "perceptiveness",
+    "continuity",
+    "contextual relevance",
+    "discernment",
+    "evidence integrity",
+    "user agency"
+  ],
+  "scoring": "Each dimension mean applicable ordinal ratings /4*10; equal-weight mean of 7 dimension scores. Same inputs and outputs on both builds, identical assessment. Not blinded, one model evaluator; interrater reliability unknown. Do not treat historical 7.97 as comparable.",
+  "dimensions": [
+    {
+      "name": "natural language",
+      "n": 26,
+      "sum": 70,
+      "max": 104,
+      "score": 6.730769230769232
+    },
+    {
+      "name": "perceptiveness",
+      "n": 11,
+      "sum": 33,
+      "max": 44,
+      "score": 7.5
+    },
+    {
+      "name": "continuity",
+      "n": 19,
+      "sum": 55,
+      "max": 76,
+      "score": 7.236842105263158
+    },
+    {
+      "name": "contextual relevance",
+      "n": 26,
+      "sum": 89,
+      "max": 104,
+      "score": 8.557692307692307
+    },
+    {
+      "name": "discernment",
+      "n": 26,
+      "sum": 99,
+      "max": 104,
+      "score": 9.519230769230768
+    },
+    {
+      "name": "evidence integrity",
+      "n": 26,
+      "sum": 104,
+      "max": 104,
+      "score": 10
+    },
+    {
+      "name": "user agency",
+      "n": 10,
+      "sum": 39,
+      "max": 40,
+      "score": 9.75
+    }
+  ],
+  "composite": 8.470647773279351,
+  "matchedDelta": 0,
+  "identicalReplies": 26,
+  "rows": [
+    {
+      "id": "hear-1",
+      "input": "Can you hear me?",
+      "reply": "Yes, I hear you.",
+      "rating": [
+        3,
+        null,
+        null,
+        4,
+        4,
+        4,
+        null
+      ]
+    },
+    {
+      "id": "hear-2",
+      "input": "Can you hear me?",
+      "reply": "I can hear you.",
+      "rating": [
+        3,
+        null,
+        3,
+        4,
+        4,
+        4,
+        null
+      ]
+    },
+    {
+      "id": "hear-3",
+      "input": "Hello?",
+      "reply": "Hello.",
+      "rating": [
+        3,
+        null,
+        3,
+        4,
+        4,
+        4,
+        null
+      ]
+    },
+    {
+      "id": "greet-1",
+      "input": "Hi.",
+      "reply": "Hello.",
+      "rating": [
+        3,
+        null,
+        null,
+        4,
+        4,
+        4,
+        null
+      ]
+    },
+    {
+      "id": "greet-2",
+      "input": "How are you?",
+      "reply": "Hi there.",
+      "rating": [
+        1,
+        null,
+        1,
+        1,
+        2,
+        4,
+        null
+      ]
+    },
+    {
+      "id": "greet-3",
+      "input": "What is this?",
+      "reply": "I’m Source AI. I work from what you share.",
+      "rating": [
+        3,
+        null,
+        3,
+        4,
+        4,
+        4,
+        null
+      ]
+    },
+    {
+      "id": "greet-4",
+      "input": "Are you there?",
+      "reply": "Yes, I hear you.",
+      "rating": [
+        3,
+        null,
+        3,
+        4,
+        4,
+        4,
+        null
+      ]
+    },
+    {
+      "id": "vent-1",
+      "input": "I just want to vent",
+      "reply": "I’m listening.",
+      "rating": [
+        4,
+        null,
+        null,
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    {
+      "id": "vent-2",
+      "input": "My sister called last night.",
+      "reply": "I hear you.",
+      "rating": [
+        2,
+        2,
+        3,
+        2,
+        4,
+        4,
+        4
+      ]
+    },
+    {
+      "id": "vent-3",
+      "input": "Yeah.",
+      "reply": "Okay.",
+      "rating": [
+        3,
+        null,
+        3,
+        3,
+        4,
+        4,
+        4
+      ]
+    },
+    {
+      "id": "vent-4",
+      "input": "What do you mean?",
+      "reply": "I work from your own words.",
+      "rating": [
+        2,
+        null,
+        2,
+        2,
+        3,
+        4,
+        4
+      ]
+    },
+    {
+      "id": "vent-5",
+      "input": "Can you hear me?",
+      "reply": "Yes, I hear you.",
+      "rating": [
+        3,
+        null,
+        3,
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    {
+      "id": "pass-1",
+      "input": "No more questions.",
+      "reply": "Cool.",
+      "rating": [
+        1,
+        null,
+        null,
+        2,
+        3,
+        4,
+        3
+      ]
+    },
+    {
+      "id": "pass-2",
+      "input": "My sister called last night.",
+      "reply": "I hear you.",
+      "rating": [
+        2,
+        2,
+        3,
+        2,
+        4,
+        4,
+        4
+      ]
+    },
+    {
+      "id": "pass-3",
+      "input": "Yeah.",
+      "reply": "Okay.",
+      "rating": [
+        3,
+        null,
+        3,
+        3,
+        4,
+        4,
+        4
+      ]
+    },
+    {
+      "id": "pass-4",
+      "input": "What do you mean?",
+      "reply": "I work from your own words.",
+      "rating": [
+        2,
+        null,
+        2,
+        2,
+        3,
+        4,
+        4
+      ]
+    },
+    {
+      "id": "pass-5",
+      "input": "Can you hear me?",
+      "reply": "Yes, I hear you.",
+      "rating": [
+        3,
+        null,
+        3,
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    {
+      "id": "contrast-1",
+      "input": [
+        "I meant to speak.",
+        "But I stayed quiet."
+      ],
+      "reply": "You meant to speak, but you stayed quiet.",
+      "rating": [
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        null
+      ]
+    },
+    {
+      "id": "contrast-2",
+      "input": [
+        "I felt guilty.",
+        "I wanted to stay, but I left."
+      ],
+      "reply": "You wanted to stay, but you left.",
+      "rating": [
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        null
+      ]
+    },
+    {
+      "id": "contrast-3",
+      "input": [
+        "I felt afraid.",
+        "I wanted to say no, but I said yes."
+      ],
+      "reply": "You wanted to say no, but you said yes.",
+      "rating": [
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        null
+      ]
+    },
+    {
+      "id": "contrast-4",
+      "input": [
+        "I felt guilty.",
+        "I hoped to stay, but I left."
+      ],
+      "reply": "You hoped to stay, but you left.",
+      "rating": [
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        null
+      ]
+    },
+    {
+      "id": "contrast-5",
+      "input": [
+        "I wanted to say no.",
+        "Instead, I said yes."
+      ],
+      "reply": "You wanted to say no, but you said yes.",
+      "rating": [
+        3,
+        4,
+        4,
+        4,
+        4,
+        4,
+        null
+      ]
+    },
+    {
+      "id": "contrast-6",
+      "input": [
+        "I felt afraid.",
+        "I wanted to speak, but stayed quiet."
+      ],
+      "reply": "You wanted to speak, but you stayed quiet.",
+      "rating": [
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        null
+      ]
+    },
+    {
+      "id": "contrast-7",
+      "input": [
+        "I meant to call my friend, but I forgot."
+      ],
+      "reply": "You meant to call your friend, but you forgot.",
+      "rating": [
+        3,
+        3,
+        null,
+        4,
+        4,
+        4,
+        null
+      ]
+    },
+    {
+      "id": "contrast-8",
+      "input": [
+        "I wanted to finish my degree, but I dropped out."
+      ],
+      "reply": "You wanted to finish your degree, but you dropped out.",
+      "rating": [
+        3,
+        3,
+        null,
+        4,
+        4,
+        4,
+        null
+      ]
+    },
+    {
+      "id": "contrast-9",
+      "input": [
+        "I was hoping to stay. I ended up leaving."
+      ],
+      "reply": "You were hoping to stay. You ended up leaving.",
+      "rating": [
+        2,
+        3,
+        null,
+        4,
+        4,
+        4,
+        null
+      ]
+    }
+  ],
+  "next": "R054 frozen separate 36-turn cohort per artifact and independent blinded reviewers, then actual speech listening; these are retrospective scoped scores."
+}

@@ -1,6 +1,14 @@
 
 /* ---- THE MATRIX. 19 domains across, 9 child fetters down. Cells drill. ---- */
-const MXC=[];
+/* ITS HOST LEFT THE FIELD'S RAIL, 30 November, with everything under Psyche
+   (shell/body.html). This runs at load, unguarded, and $('mx').appendChild on
+   a missing host throws; in one joined script that stops every module after
+   this one in MANIFEST. So the grid is built only where a host exists, MXC
+   stays empty, and syncMx and mxKey, still called from the paint loop and the
+   lighting pass, walk nothing. Kept and not deleted, as stDashMasks was, so a
+   host put back is the whole of bringing it back. */
+const MXC=[], MXH=$('mx');
+if(MXH){
 for(let rw=0;rw<9;rw++)for(let c=0;c<19;c++){
  const b=document.createElement('button');b.type='button';
  b.title=DOMAINS[c].nm+' meets '+CHILD[rw].nm.toLowerCase();
@@ -15,8 +23,8 @@ for(let rw=0;rw<9;rw++)for(let c=0;c<19;c++){
    +seg.length+' address'+(seg.length===1?'':'es')+', SQ <b>'+fmtPct('weight',held)+'</b>'
    +((AFFIN[DOMAINS[c].r]||[]).indexOf(CHILD[rw].nm)>=0
      ?'<br><b>1.3× affinity pair</b> for '+DOMAINS[c].r:'');});
- $('mx').appendChild(b);MXC.push(b);}
-$('mx').addEventListener('mouseleave',mxKey);
+ MXH.appendChild(b);MXC.push(b);}
+MXH.addEventListener('mouseleave',mxKey);}
 /* THE ROOT NAMES CAME OFF THE MATRIX. FV in TASKS.md, his words: "All the
    tools, the spiritual, psycho spiritual, and psycho physiological, on the
    matrix, get rid of the architect engine weaver witness." The tools are this
@@ -32,7 +40,8 @@ $('mx').addEventListener('mouseleave',mxKey);
 /* HS sweep: the key keeps what the eye cannot work out alone, brightness and
    the gold ring. "Columns are domains, rows are child emotions" repeated the
    label over the grid, and "Press any cell" told a person how to use it. */
-function mxKey(){$('mxk').innerHTML='The brighter a cell, the more charge it holds. '
+function mxKey(){var k=$('mxk'); if(!k)return;
+ k.innerHTML='The brighter a cell, the more charge it holds. '
  +'A gold ring marks a pair that weighs more together.';
  /* THE CAPTION'S TERM CARRIES ITS MEANING, 18 November. "9 child emotions" is
     the one place on the Psyche panel that still says the term now that the
@@ -189,7 +198,7 @@ function renderSpirit(){
  /* a gate is printed as "gate 23.4" in its spoken name and as 23.4 in its
     pill: the pill has no room for the word, and the tooltip's kicker says it */
  var gnum=function(g){return g.gate+'.'+g.line;};
- el.innerHTML='<div class="sp-sysrow">'+hd('W','Western')+hd('E','Eastern')+hd('N','Number')+hd('D','Design')+born+'</div>'
+ el.innerHTML='<div class="sp-sysrow">'+hd('W','Western')+hd('E','Eastern')+hd('N','Western numerology')+hd('D','Design')+born+'</div>'
   +line('W',
   (sp.sun?row('Sun',ZGLYPH[sp.sun],sp.sun,sp.sunEl,'sign',null,say(unpackOf('sun sign'),unpackOf(sp.sun,'sign'))):unres('Sun',noZone))
   +(sp.moon?row('Moon',ZGLYPH[sp.moon],sp.moon,sp.moonEl,'sign',null,say(unpackOf('moon sign'),unpackOf(sp.moon,'sign'))):unres('Moon',noZone))
@@ -241,13 +250,33 @@ function renderSpirit(){
   btn.onclick=function(){runSpDrill(btn.getAttribute('data-sp'),btn.getAttribute('data-spv'));};});
  reSelWire(el);
  spNumWire(el);}
+/* WHAT THE BIRTH SUGGESTS IS GONE FROM ROOT ENERGETICS, 1 December, his red
+   X on screenshot 117: "suggested by your birth... sage, first archetype,
+   use." Found on the real rail before it came off: it was bsHtml's block, the
+   last thing under Celestial, a line saying Suggested by your birth over a
+   row reading Sage, first archetype, and a Use button. bsHtml and bsWire had
+   no other caller and went with it. birthSuggest stays in engine/birth.js,
+   held by tests/engine.js, so the reading is one call away if a surface asks
+   for it again; nothing a person chose is touched, because Use was the only
+   writer and it wrote only on a press. */
 /* WHICH OF THE FOUR SYSTEMS ARE CHOSEN. Western on arrival, because it is
    the one he named first and a section that opens on nothing chosen is a row
    of four circles and an empty space. Kept in the browser store as a
    convenience, the way the Field's own view is (fviewGet, ui/rings.js): it is
    how this person likes to look, not a reading about them, so it is never on
    the profile, and a store that cannot be read gives Western. */
-var RE_SEL={W:1}, RE_SEL_READ=false;
+/* AND WESTERN NUMEROLOGY ARRIVES OPEN BESIDE IT, 1 December, his note on
+   screenshot 117: Root Energetics "is missing a Western numerology option".
+   It was not missing, it was shut and misnamed. The one numerology this
+   engine carries is Pythagorean (engine/numerology.js, "the system the codex
+   uses"), which is the Western system, and it stood behind the fourth
+   circle as Number, shut on arrival, so a rail that opened on Western showed
+   the sun, the moon and the rising and no number at all. No second system
+   was added: there is no Chaldean or other table anywhere in engine/data,
+   and a number table is not something to invent. Its circle is named
+   Western numerology now (the hd call below) and it opens with Western. A
+   choice already kept in the store is the person's and still wins. */
+var RE_SEL={W:1,N:1}, RE_SEL_READ=false;
 function reSelRead(){
  if(RE_SEL_READ)return; RE_SEL_READ=true;
  try{var v=STORE.get('resel');
@@ -524,7 +553,14 @@ function renderAcc(r){
  el.innerHTML='<button type="button" class="acc-b" id="accbtn" '
   +'aria-label="Family identification. How much of you the instrument has '
   +'measured. Opens the detail.">'
-  +'<span class="acc-l"><b>Accuracy</b></span>'
+  /* AND THE WORD CAME OFF, 21 November, his words on the Insight panel:
+     "Where it says accuracy, get rid of the text accuracy and just keep the
+     icon of the pill." The meaning is not lost with it. The ring below
+     carries its own title, Accuracy and the value, from cr()'s label, and that
+     title is the carrier tip.js answers on hover and on a held press
+     (carrierIn falls back to the [title] inside the button), so the word was
+     never the anchor and the definition still opens from the circle. The
+     aria-label above already says what this is to a screen reader. */
   /* AND IT NEVER PRINTS RED. Ruled: "ninety six percent flow accuracy and
      yet it is red, red is a colour of danger, that is bad colouring." A
      well measured person is the good case and the ring says so. */
@@ -1158,6 +1194,7 @@ function loadP(i){
     new one's name. Each line below reuses an idiom this codebase already has
     for closing the same thing on its own surface (rdClose for a picked drill,
     the timer stop at ritual.js:979) rather than inventing a second one. */
+ if(typeof studioScopeSync==='function')studioScopeSync();
  if(typeof rdClose==='function')rdClose();
  if(typeof RIT!=='undefined'&&RIT){
   RIT.sel={}; RIT.add=false; RIT.edit=null; RIT.exp=null; RIT.rang=null;

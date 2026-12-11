@@ -95,7 +95,26 @@ function avatarReview(av,revised,now){
  if(!av)return av;
  av.reviewedAt=new Date(now||Date.now()).toISOString();
  if(revised)av.version=Math.max(1,(+av.version||1))+1;
+ /* answering the look on an avatar that was complete starts its month again */
+ if(av.status==='archived')av.status='active';
  return av;}
+/* THE THIRD ANSWER, AVF-22, 5 December (Avatar Stage 3c). The plan's words:
+   when the month closes the Avatar offers continue, adjust or complete, with
+   no auto-renew. Still true and I changed it were continue and adjust since
+   round RB; complete had no writer, so the only way to stop the monthly look
+   was to keep answering it for ever, which is the auto-renew the plan rules
+   out. Complete sets the status the record has always carried a word for,
+   archived (AV_STATUS), and stamps the day; avatarDue is then false and the
+   look never comes due on its own again. Nothing is deleted: the pairs, the
+   names and every day on the record stay, the Whole still counts what was
+   done, and Start again (avatarReview above) puts it back to active with a
+   fresh month. The on screen word is Complete, never archived. */
+function avatarComplete(av,now){
+ if(!av||!av.built)return av;
+ av.status='archived';
+ av.reviewedAt=new Date(now||Date.now()).toISOString();
+ return av;}
+function avatarDone(av){return !!(av&&av.built&&av.status==='archived');}
 /* the side key's entry for one profile, read across into the avatar, once.
    keyOf maps the old text key of a pair to the pair, because the side key
    kept weights against the pair's words. What is read across is only what the
@@ -124,11 +143,11 @@ function avatarValid(pair){
  return !!(pair&&typeof pair.be==='string'&&pair.be.trim()
   &&typeof pair.notbe==='string'&&pair.notbe.trim());}
 function avatarDue(av,now){
- if(!av||!av.built)return false;
+ if(!av||!av.built||avatarDone(av))return false;
  var last=av.reviewedAt||av.at||0;
  return ((now||Date.now())-new Date(last).getTime())>=AV_MONTH;}
 function avatarDaysLeft(av,now){
- if(!av||!av.built)return null;
+ if(!av||!av.built||avatarDone(av))return null;
  var last=new Date(av.reviewedAt||av.at||(now||Date.now())).getTime();
  return Math.max(0,Math.ceil((AV_MONTH-((now||Date.now())-last))/86400000));}
 /* THE GAP. The right side goes to the resolver, the resolver returns a seat,
@@ -257,6 +276,19 @@ function wholeDays(p,now){
   var k=pracDay(x.t); if(!pracSoon(k,today)||seen[k])return;
   if(typeof x.done==='string'){var dk=pracDay(x.done); if(dk!==null&&dk-k>1)return;}
   seen[k]=1; out.push(k);});
+ /* A CHALLENGE MARKED DONE IS A DAY OF PRACTICE, AVF-02(d), fixed 5
+    December. Its days lived only in the browser until today, so this list
+    never saw them and a challenge done never moved the Whole (practice.js,
+    "A CHALLENGE DONE IS ON THE RECORD", has the probe). Read through chalRows
+    so a row the boundary would refuse counts nothing, under the same
+    pracSoon rule, and folded into seen so a ritual and a challenge on one day
+    are still one day: the Whole counts days practised, not presses. The
+    writer only ever marks today, so the late press rule above has nothing to
+    filter here. */
+ if(typeof chalRows==='function')chalRows(p).forEach(function(r){
+  r.did.forEach(function(k){
+   if(!pracSoon(k,today)||seen[k])return;
+   seen[k]=1; out.push(k);});});
  return out.sort(function(a,b){return b-a;});}
 /* release and reframe on the owner's own curve, normalised to the ground there
    is, so every line in a half opened reads exactly one and a line opened twice
@@ -302,6 +334,79 @@ function wholeSay(w){
  if(!bits.length)return null;
  var s=bits.join(', ');
  return s.charAt(0).toUpperCase()+s.slice(1)+'.';}
+
+/* ============================================================
+   THE BECOMING READ, ONE CALL FOR BOTH SURFACES, 21 November
+   (dw-avatar-helper). Measured on this tip before it was written: the
+   Avatar page drew wholeOf through avState().overall, the Ritual page's
+   card read the same avState, and the Discover dashboard's Avatar card
+   drew neither. Its ring was done over done plus missed (stmkAvatar,
+   ui/storyui.js), so on Diane the page read the dash while the card drew
+   a ring three quarters full, and a missed day pulled the card down,
+   which wholeOf's own header names as the defect it was built to end.
+
+   So both surfaces read this, and it reads two things:
+
+     pct    the one percent, wholeOf's and nothing else. His 18 November
+            ruling made the Whole the Avatar's percent and the 21 November
+            build wired it; this hands it on and adds no second figure,
+            because a second figure under the same word is the disagreement
+            this function exists to end.
+     areas  each point's own share, the pair closure avClosure reads
+            (ui/avatarui.js), with two kinds of pair LEFT OUT rather than
+            counted. A pair with no saved starting weight read 0 there, a
+            nothing done that nothing measured. A pair written at a point
+            that was already clear read 1, a hundred for a point that never
+            carried anything, which is the other half of the defect wholeOf's
+            header names ("reads 100 off a seat that never carried any").
+            Both are counted in left, so a surface can say what it left out
+            instead of hiding it in a mean.
+
+   rows are avRows' shape, {pair:{id,seat}, gap:{seat,load,clear}}, and
+   load0 the record's starting weights by pair id, handed in the way
+   avatarGap is handed its weights. Host free: no store, no page.
+   ============================================================ */
+function avatarBecoming(p,rows,load0,now){
+ var w=wholeOf(p,now), L=(load0&&typeof load0==='object')?load0:{};
+ var by={}, left={nostart:0, clear:0}, used=0;
+ (rows||[]).forEach(function(x){
+  if(!x||!x.gap||!x.pair)return;
+  if(x.gap.clear){left.clear++; return;}
+  var s=L[x.pair.id];
+  if(typeof s!=='number'||!(s>0)){left.nostart++; return;}
+  var c=Math.max(0,Math.min(1,1-x.gap.load/s)), b=x.pair.seat||x.gap.seat;
+  (by[b]=by[b]||[]).push(c); used++;});
+ var areas={};
+ Object.keys(by).forEach(function(b){
+  var a=by[b]; areas[b]={pct:a.reduce(function(t,v){return t+v;},0)/a.length, n:a.length};});
+ return {pct:w.reason==='read'?w.pct:null, whole:w, areas:areas, used:used, left:left};}
+
+/* ============================================================
+   THE POTENTIAL, avatar-potential-slider, 21 November. What the person's
+   held charge would read with a share of it released: the slider under the
+   Avatar page, stops 0 to 100 in tens, springing back to today when let go.
+
+   WHAT IS BANKED IS THE ENGINE'S OWN LIST, never a second one. compute()
+   pushes an address onto loaded at sq 4 and up (engine/compute.js), the line
+   every surface counts held at, and the release can only run an address
+   with a channel (cf), which is relBankN's list in ui/release.js, the
+   Imprints page's Held figure. The UI hands those in; this reads nothing.
+
+   A share of the charge, every banked address scaled by the same fraction,
+   because that is what releasing a share of the bank means and it is the
+   only reading that needs no order: at 100 every banked address reads 0 and
+   none is still held, at 0 the reading is today's to the decimal. It is a
+   preview and writes nothing, so there is no record for it to disagree with.
+   ============================================================ */
+const AV_POT_STOPS=[0,10,20,30,40,50,60,70,80,90,100];
+function avatarPotential(banked,share){
+ var k=Math.max(0,Math.min(100,+share||0)), f=1-k/100, sq={}, held={};
+ (banked||[]).forEach(function(n){
+  if(!n||!n.cf||!(n.sq>=4))return;
+  var v=n.sq*f; sq[n.i]=v;
+  if(v>=4)held[n.b]=(held[n.b]||0)+1;});
+ return {share:k, sq:sq, held:held,
+  heldN:Object.keys(held).reduce(function(t,b){return t+held[b];},0)};}
 
 /* ============================================================
    THE TAG IS AN INSTRUCTION TO THE QUEUE, AVS4, 17 November. His words, 20
@@ -495,3 +600,77 @@ function boundaryCross(text){
  for(var i=0;i<PUR_SIDES.length;i++)
   if(MAP[PUR_SIDES[i]].test(t))return PUR_SIDES[i];
  return null;}
+/* ============================================================
+   THE DERIVED TIMELINE, AVF-08, 5 December. avatarTimeline(p) stores
+   nothing. It reads what the record already holds and sorts it, so there is
+   no second history to drift from the first, and "previous" is whatever
+   came before in the sort.
+
+   Each item is {type, id, t}, a reference and never a copy:
+     reading    a history row, by its t. It also carries hz, its harmonic
+                composite off the row's own sc (ahsOf, engine/harmonic.js),
+                and dHz, the signed difference from the previous reading
+                that has one, "different from your previous milestone".
+     first      a dated first in meter.firsts, by its k
+     mark       a ladder mark, by its k, on the day markDays dates it
+     evidence   a piece of practice evidence, by its id
+     outcome    a practice outcome, by its id
+     log        a practice log entry, by its seq
+     review     the avatar's review, closed on its reviewedAt (AV_MONTH)
+   Nothing carries a profile id: the items belong to the record they were
+   read off, and an id written on them would join them to somebody.
+
+   THE DELTA'S TWO GUARDS. It is computed only between two rows that share
+   AHS_ALG and the row's m, because a change of algorithm or of CQ's
+   arithmetic is a change of formula and not a move in the person (the rule
+   lawSeries keeps). And it is null when it rounds to under one hertz, the
+   display resolution, so a rounding wobble is never printed as a change.
+   A row with no sc was written before the signature existed: hz is null and
+   nothing is back filled.
+
+   Corrections follow the record: undo a release and its row is gone from
+   history, so it is gone from here. avatarTimelineRef answers what an item
+   points at now, or "no longer on the record" when nothing does. Pure: the
+   moment comes in, so a test holds time still.
+   ============================================================ */
+const AVT_GONE='no longer on the record';
+function avatarTimeline(p,now){
+ if(!p||typeof p!=='object')return [];
+ var out=[], when=function(t){return typeof t==='string'&&!isNaN(Date.parse(t));};
+ ((p.history)||[]).forEach(function(h){if(h&&when(h.t))out.push({type:'reading', id:h.t, t:h.t, row:h});});
+ ((p.meter&&p.meter.firsts)||[]).forEach(function(f){if(f&&f.k&&when(f.t))out.push({type:'first', id:f.k, t:f.t});});
+ var md=(typeof markDays==='function')?markDays(p,now):{};
+ Object.keys(md).forEach(function(k){out.push({type:'mark', id:k, t:new Date(md[k]*86400000).toISOString()});});
+ var P=p.practice||{};
+ (P.evidence||[]).forEach(function(e){if(e&&e.id&&when(e.timestamp))out.push({type:'evidence', id:e.id, t:e.timestamp});});
+ (P.outcomes||[]).forEach(function(o){if(o&&o.id&&when(o.timestamp))out.push({type:'outcome', id:o.id, t:o.timestamp});});
+ (P.log||[]).forEach(function(l){if(l&&typeof l.seq==='number'&&when(l.at))out.push({type:'log', id:String(l.seq), t:l.at});});
+ var av=p.avatar;
+ if(av&&when(av.reviewedAt))out.push({type:'review', id:av.reviewedAt, t:av.reviewedAt});
+ var ORD={reading:0, first:1, mark:2, evidence:3, outcome:4, log:5, review:6};
+ out.sort(function(a,b){return Date.parse(a.t)-Date.parse(b.t)||ORD[a.type]-ORD[b.type]||(a.id<b.id?-1:a.id>b.id?1:0);});
+ var prev=null;
+ out.forEach(function(x){
+  if(x.type!=='reading')return;
+  var h=x.row, s=(typeof ahsOf==='function'&&Array.isArray(h.sc))?ahsOf(h.sc):null;
+  delete x.row;
+  x.hz=s?s.hz:null; x.dHz=null;
+  if(!s)return;
+  if(prev&&prev.alg===s.alg&&prev.m===h.m){
+   var d=Math.round((s.hz-prev.hz)*100)/100;
+   if(Math.abs(Math.round(d))>=1)x.dHz=d;}
+  prev={alg:s.alg, m:h.m, hz:s.hz};});
+ return out;}
+/* WHAT AN ITEM POINTS AT NOW, read off the record at the moment of asking */
+function avatarTimelineRef(p,x){
+ var gone={gone:true, say:AVT_GONE};
+ if(!p||!x)return gone;
+ var P=p.practice||{}, hit=null;
+ if(x.type==='reading')hit=((p.history)||[]).filter(function(h){return h&&h.t===x.id;})[0];
+ else if(x.type==='first')hit=((p.meter&&p.meter.firsts)||[]).filter(function(f){return f&&f.k===x.id;})[0];
+ else if(x.type==='mark')hit=(typeof MARKS!=='undefined'?MARKS:[]).filter(function(m){return m.k===x.id;})[0];
+ else if(x.type==='evidence')hit=(P.evidence||[]).filter(function(e){return e&&e.id===x.id;})[0];
+ else if(x.type==='outcome')hit=(P.outcomes||[]).filter(function(o){return o&&o.id===x.id;})[0];
+ else if(x.type==='log')hit=(P.log||[]).filter(function(l){return l&&String(l.seq)===x.id;})[0];
+ else if(x.type==='review')hit=(p.avatar&&p.avatar.reviewedAt===x.id)?p.avatar:null;
+ return hit?{gone:false, ref:hit}:gone;}

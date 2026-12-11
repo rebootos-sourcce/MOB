@@ -198,6 +198,7 @@
      this layout the field anchors and the rim sit inside it, where the pie
      put the anchors outside */
   Rf=Math.max(12,Math.min(W0,H0)/2-2);
+  sizeVar();
   /* the bloom's downsample steps were 4, 8 and 16 pixels against a face 430
      across the window. Kept in proportion to the face, the way every other
      length in the file scales by Rf/430, or a 40 pixel face is smeared to a
@@ -401,6 +402,8 @@
  /* live state, the amplified file's */
  const flares={};            // address i -> {t0,s}
  const waves=[];             // word wavefronts
+ const VOICE_WAVE_LIMIT=24;
+ function voiceWave(w){waves.push(w);if(waves.length>VOICE_WAVE_LIMIT)waves.splice(0,waves.length-VOICE_WAVE_LIMIT);}
  const pulses=[];            // the centre beat
  const sparks=[];            // the beat handed ring to ring
  const rimWaves=[];          // the laws answer in order, Crown at the top down to Root
@@ -408,6 +411,39 @@
  const rotA=[0,0,0,0,0,0,0];
  const ringS=new Float32Array(7), ringV=new Float32Array(7);
  let speakLvl=0, wordE=0, rimE=0, readE=0, hiE=0, wasHi=false, domSeed=0;
+ /* THE DOTS BREATHE WHILE SOURCE AI IS ON, 3 December, his words: "When
+    it's on, I want the animation inside of it to show me that it's active,
+    not the red box around it... The dots in the eyes could breathe or
+    pulsate when it's communicating to show that it's talking." The red
+    ring round .st-glow (shell/head.html) is gone and this carries the
+    signal instead, inside the circle, on the marks it already draws.
+
+    One language, two tempos. Listening: a slow breath, 2.4 seconds, a
+    quick inhale (40 percent of the cycle, house ease out) and a longer
+    exhale (house ease in out). Speaking: the same breath at 1.2 seconds,
+    and every word the voice reaches kicks the dots once more (wordE,
+    already driven by voiceTick). The inhale starts at the centre and
+    climbs Root to Crown, about 108ms a seat at the listening tempo, so it
+    reads as one breath rising through the body and not seven rings
+    blinking. A heavier address breathes deeper (0.45 to 1 by its charge),
+    so the breath still says where the charge is.
+
+    actE is the envelope, eased on the same exponential speakLvl uses, so
+    turning on and off is one motion grammar with the voice. It never
+    starts a second loop: it is a set of multipliers inside paint(), which
+    already runs while the face is mounted, and at actE 0 it adds nothing.
+    Reduced motion gets the end state: actE snaps, the breath holds at 0.7,
+    dots sit visibly larger and hotter for as long as Source AI is on.
+
+    lisSrc is where listening is read from. ST_LISTEN is written in more
+    than ten places across ui/storyui.js and ui/stksay.js, so the Journal
+    hands this a function once (stWire) and the face reads it every frame;
+    listen(true|false) pushes a plain flag for any other caller. */
+ let lisOn=false, lisSrc=null, lisE=0, actE=0, brPh=0;
+ const attR=new Float32Array(7); let attC=0;
+ function listen(on){ if(typeof on==='function'){ lisSrc=on; return true; } lisSrc=null; lisOn=!!on; return lisOn; }
+ /* the breath's shape at a phase: inhale on the house ease out, exhale on the ease in out */
+ const brShape=f=>{ f=((f%1)+1)%1; return f<0.4?EOUT(f/0.4):1-easeInOut((f-0.4)/0.6); };
  let pendClick=null, clickP=null;
  /* first beat lands about two seconds in */
  let pPh=0.62, lastBeat=-9e9;
@@ -499,8 +535,8 @@
  /* a word said, the amplified file's onWord: a wavefront sized by the word,
     and a second, full one where a sentence ends */
  function wordWave(wd){ const len=String(wd||'').replace(/[^A-Za-z0-9]/g,'').length;
-  waves.push({t0:performance.now(),amp:clamp(0.35+len*0.07,0.35,1)});
-  if(/[.!?]$/.test(wd)) waves.push({t0:performance.now()+120,amp:1});
+  voiceWave({t0:performance.now(),amp:clamp(0.35+len*0.07,0.35,1)});
+  if(/[.!?]$/.test(wd)) voiceWave({t0:performance.now()+120,amp:1});
   wordE=1; }
  /* the file's click and touch, in this canvas's own coordinates rather than the window's */
  function poke(x,y){ const b=canvas.getBoundingClientRect(); clickP={t0:performance.now(),x:x-b.left,y:y-b.top}; pendClick={x:clickP.x,y:clickP.y}; }
@@ -620,7 +656,7 @@
   return {p,words,hits:at};
  }
  function read(text,opts){
-  const pl=plan(text); if(!pl) return;
+  const pl=plan(text); if(!pl||(opts&&opts.onlyHits&&!pl.hits.length)) return;
   RM=still();
   const words=pl.words, at=pl.hits;
   wordTimers.forEach(clearTimeout); wordTimers=[];
@@ -644,11 +680,12 @@
  let VO=null;
  const SEATWORD={}; Object.keys(K2BAND).forEach(k=>{ SEATWORD[k]=SEATNM.indexOf(K2BAND[k]); });
  function voiceEnd(el){
-  if(!VO||VO.el!==el) return; VO=null; speaking=false; lastEvent=performance.now();
+  if(!VO||VO.el!==el) return; VO=null; speaking=false; waves.length=0; lastEvent=performance.now();
   if(RD.on&&RD.closed){ stateWord='Holding'; hold(RD.id); } else if(!RD.on){ stateWord=IDLE; engaged=false; }
  }
  function voice(el,text){
   if(!el||typeof el.addEventListener!=='function') return;
+  if(VO)voiceEnd(VO.el);
   const words=String(text||'').trim().split(/\s+/).filter(Boolean);
   const gaps=wordGaps(words), tot=gaps.reduce((a,b)=>a+b,0)||1; let acc=0;
   const starts=gaps.map(g=>{ const s=acc/tot; acc+=g; return s; });
@@ -658,7 +695,7 @@
      all: the greeting that Talk speaks, with nothing said, used to set
      engaged and so start the centre beat and the pattern trace for good. A
      reading is what engages it (startReading), and the intro (cue). */
-  el.addEventListener('playing',()=>{ if(!VO||VO.el!==el) return; speaking=true; lastInput=performance.now(); waves.push({t0:performance.now(),amp:0.8});
+  el.addEventListener('playing',()=>{ if(!VO||VO.el!==el) return; speaking=true; lastInput=performance.now(); voiceWave({t0:performance.now(),amp:0.8});
    /* a closed reading is answered too. This read !RD.on alone, so a line
       spoken over a reading the face was holding left the centre on
       Holding while the voice talked about it, which is the one moment the
@@ -670,23 +707,68 @@
  /* where the voice is, read off the element each frame: every word it
     reaches throws its wavefront, and a seat it names rings once at that
     seat's resolved point, the amplified file's ping */
+ // Audio is the clock. A late frame or seek advances directly to the
+ // actual word, not a replay of all missed transient wave effects.
+ function voiceWordAt(starts,f){
+ let lo=0,hi=starts.length;
+ while(lo<hi){const m=(lo+hi)>>>1;if(starts[m]<=f)lo=m+1;else hi=m;}
+ return lo-1;
+}
+ function voiceCatchupStart(previous,current){
+ return Math.max(previous+1,current-2);
+}
  function voiceTick(){
   if(!VO||!speaking) return;
   const el=VO.el, d=el.duration, t=el.currentTime;
-  if(!(d>0&&isFinite(d))||!(t>=0)) return;
-  const f=t/d; let k=VO.idx;
-  while(k+1<VO.starts.length&&VO.starts[k+1]<=f) k++;
-  for(let j=VO.idx+1;j<=k;j++){ wordWave(VO.raw[j]); const r=SEATWORD[VO.words[j]];
-   if(r!==undefined&&r>=0&&resFx[r]) resFx[r].ping=performance.now(); }
-  if(k!==VO.idx){ VO.idx=k; lastInput=performance.now(); }
+  if(!(d>0&&Number.isFinite(d))||!Number.isFinite(t)||t<0) return;
+  const k=voiceWordAt(VO.starts,t/d);
+  if(k===VO.idx)return;
+  // Backward seeks also update the cursor; never replay skipped effects.
+  if(k>VO.idx)for(let j=voiceCatchupStart(VO.idx,k);j<=k;j++){
+   wordWave(VO.raw[j]);const r=SEATWORD[VO.words[j]];
+   if(r!==undefined&&r>=0&&resFx[r])resFx[r].ping=performance.now();
+  }
+  VO.idx=k;lastInput=performance.now();
  }
 
  const fs0='Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
  let t0f=null, prevNow=null;
 
+ // Opt-in, ephemeral, numeric-only frame profiling. No storage or network,
+ // and the usual frame path has no additional clock reads when disabled.
+ let FRAME_PROFILE=null;
+ function frameProfileNew(){return {previous:null,frames:[],count:0};}
+ function frameProfileRecord(p,now,cost,mode){
+ if(!p||!Number.isFinite(now)||now<0||!Number.isFinite(cost)||cost<0||![0,1,2,3].includes(mode))return;
+ const interval=p.previous!==null&&now>=p.previous?now-p.previous:null;
+ p.previous=now;p.count++;
+ p.frames.push({interval,cost,mode});if(p.frames.length>240)p.frames.shift();
+}
+ function frameProfileStats(values){
+ const xs=values.filter(v=>Number.isFinite(v)&&v>=0).sort((a,b)=>a-b);
+ return {samples:xs.length,p50:xs.length?xs[Math.ceil(xs.length*.5)-1]:null,p95:xs.length?xs[Math.ceil(xs.length*.95)-1]:null};
+}
+ function frameProfileSummary(p){
+ const frames=p?p.frames:[], result={enabled:!!p,totalFrames:p?p.count:0,retainedFrames:frames.length,windowFrames:240,modes:{}};
+ ['idle','reading','speaking','readingAndSpeaking'].forEach((key,mode)=>{
+  const rows=frames.filter(r=>r.mode===mode);
+  result.modes[key]={frames:rows.length,paintCpuMs:frameProfileStats(rows.map(r=>r.cost)),frameIntervalMs:frameProfileStats(rows.map(r=>r.interval)),intervalsOver50Ms:rows.filter(r=>r.interval!==null&&r.interval>50).length};
+ });
+ return result;
+}
+ function frameProfile(on){
+  if(on===true)FRAME_PROFILE=frameProfileNew();
+  else if(on===false)FRAME_PROFILE=null;
+  return frameProfileSummary(FRAME_PROFILE);
+ }
  function draw(now){
   if(!running) return; raf=requestAnimationFrame(draw);
-  paint(now);
+  const p=FRAME_PROFILE;
+  if(!p){paint(now);return;}
+  const t=performance.now(),mode=(RD.on?1:0)+(speaking?2:0);
+  try{paint(now);}finally{
+   if(FRAME_PROFILE===p)frameProfileRecord(p,now,performance.now()-t,mode);
+  }
  }
  /* ONE FRAME, PAINTED NOW. draw is the loop; paint is the frame, split out
     17 November so a host change can repaint at its new size in the same
@@ -811,6 +893,15 @@
      is the one real signal that a line is being heard */
   speakLvl+=((speaking?1:0)-speakLvl)*(1-Math.exp(-dt/0.35));
   wordE*=Math.exp(-dt/0.18); rimE*=Math.exp(-dt/0.55);
+  /* SOURCE AI IS ON: the breath, see lisOn above */
+  if(lisSrc){ try{ lisOn=!!lisSrc(); }catch(e){ lisOn=false; } }
+  lisE+=((lisOn?1:0)-lisE)*(1-Math.exp(-dt/0.35));
+  actE=RM?((lisOn||speaking)?1:0):Math.max(lisE,speakLvl);
+  const spkShare=actE>1e-3?clamp(speakLvl/actE,0,1):0;
+  if(actE<0.005) brPh=0; else if(!RM) brPh+=dt/mix(2.4,1.2,spkShare);
+  attC=RM?0.7:brShape(brPh);
+  for(let i=0;i<7;i++) attR[i]=RM?0.7:brShape(brPh-0.06-i*0.045);
+  const wordK=RM?0:0.3*wordE*speakLvl;
   for(let k=rimWaves.length-1;k>=0;k--) if(now-rimWaves[k].t0>2600) rimWaves.splice(k,1);
 
   /* ---- the centre beat: constant background cognition, its own clock ----
@@ -975,8 +1066,8 @@
    if(sw>=1) path.closePath();
    else{ blit(lx,HALO[i],hx,hy,22*Math.max(U,0.4),0.55*(1-sw*0.5)); blit(lx,HOT,hx,hy,7*Math.max(U,0.4),0.8*(1-sw*0.6)); }
    const col=mixc(rgb(SEATCOL[i]),[236,214,168],0.5*hiE);
-   ctx.globalAlpha=1; ctx.lineWidth=1; ctx.strokeStyle=`rgba(${col.join(',')},${(0.12+0.07*wave+0.06*speakLvl+0.14*hiE+0.3*pb)*ba})`; ctx.stroke(path);
-   const glow=(litSeats.has(i)?0.32*traceAlpha:0)+0.4*pb+0.12*hiE+(RM?0:Math.min(0.25,Math.abs(ringV[i])/(R*0.25)));
+   ctx.globalAlpha=1; ctx.lineWidth=1; ctx.strokeStyle=`rgba(${col.join(',')},${(0.12+0.07*wave+0.06*speakLvl+0.14*hiE+0.3*pb+0.14*actE*attR[i])*ba})`; ctx.stroke(path);
+   const glow=(litSeats.has(i)?0.32*traceAlpha:0)+0.4*pb+0.12*hiE+0.2*actE*attR[i]+(RM?0:Math.min(0.25,Math.abs(ringV[i])/(R*0.25)));
    if(glow>0.01){ lx.globalAlpha=1; lx.strokeStyle=`rgba(${col.join(',')},${Math.min(1,glow*ba)})`; lx.lineWidth=1.4; lx.stroke(path); }
   }
 
@@ -1114,7 +1205,9 @@
   if(!RM) for(const f of rawFx){ const ag=(pn-f.t0)/1000; if(ag<0.08) hpre=Math.max(hpre,EIN(ag/0.08)); else if(ag<0.5) hrel=Math.max(hrel,Math.exp(-(ag-0.08)/0.1)); }
   {
    let cs=R*0.11*(1-0.16*pre)*(1+0.45*beatE)*(1+0.1*hiE)*(1-0.15*hpre)*(1+0.3*hrel)*(1+0.12*brG);
-   let ca=(0.32+0.1*breath*(RM?0:1))*(1-0.35*pre)+0.55*beatE+0.25*hiE+0.1*brG;
+   let ca=(0.32+0.1*breath*(RM?0:1))*(1-0.35*pre)+0.55*beatE+0.25*hiE+0.1*brG+0.22*actE*attC;
+   /* the breath leaves from the centre: it swells first, the rings follow */
+   cs*=1+0.14*actE*attC;
    /* THE FIRST THING IN THE DARK. One point swells on the ease in from 0.55
       to 0.98, then coils, drawing in by 30 percent over the 120ms before the
       first star, and releases as it lights: a flash that falls away on a
@@ -1173,7 +1266,9 @@
    const wv=dispS(p.rr);
    /* a lit mark holds near 1.35, but on its own clock, so none of them are in step */
    const hold=(isLit&&!RM)?0.04*Math.sin(t*1.7+a.i)*clamp((cyclePos-560)/300,0,1)*fadeOut:0;
-   const sc=(isLit?lsc+hold:1)*(1+0.9*fE)*(1+0.5*wv)*(1+0.3*pb);
+   /* the breath, see lisOn: deeper on a heavier address, and a kick a word while she speaks */
+   const ab=actE*attR[a.ring]*(0.45+0.55*charge);
+   const sc=(isLit?lsc+hold:1)*(1+0.9*fE)*(1+0.5*wv)*(1+0.3*pb)*(1+0.6*ab+wordK);
    /* the raw charge lands with mass: 1.5 across by 0.7 along the radius, recovering on the overshoot curve */
    let sR=1, sT=1; const sq0=squash[a.i];
    if(sq0!==undefined){ const ps=(pn-sq0)/180; if(ps>=1||RM) delete squash[a.i]; else if(ps>=0){ const k=OVS(ps); sR=mix(0.7,1,k); sT=mix(1.5,1,k); } }
@@ -1184,7 +1279,7 @@
    const rr=INT?Math.max(0.6,mix(sR0,baseR,sg)*sc*(1+1.1*sF)):Math.max(0.6,baseR*sc*ba);
    const A=dim*ba*sA;
    const col=a.ring;
-   const haloA=(0.28+0.22*charge)*lum*A*(isLit?1.2:1)+0.25*wv*A+0.3*pb*A+0.35*sF*A, hotA=(0.25+0.5*charge*lum+(isLit?0.25*traceAlpha:0)+0.8*fE+0.45*pb+0.15*hiE+1.4*sF+0.6*sC)*A;
+   const haloA=(0.28+0.22*charge)*lum*A*(isLit?1.2:1)+0.25*wv*A+0.3*pb*A+0.35*sF*A+(0.4*ab+0.1*actE)*A, hotA=(0.25+0.5*charge*lum+(isLit?0.25*traceAlpha:0)+0.8*fE+0.45*pb+0.15*hiE+1.4*sF+0.6*sC+0.6*ab+0.12*actE+1.2*wordK)*A;
    if(sF>0.04){ const gl=(5+26*sF)*Math.max(U,0.4)*(0.6+0.8*(STAR[a.i]?STAR[a.i].m:0)); lx.globalAlpha=1; lx.lineWidth=1;
     lx.strokeStyle=`rgba(255,246,230,${Math.min(1,0.9*sF*A)})`;
     lx.beginPath(); lx.moveTo(p.x-gl,p.y); lx.lineTo(p.x+gl,p.y); lx.moveTo(p.x,p.y-gl); lx.lineTo(p.x,p.y+gl); lx.stroke(); }
@@ -1347,7 +1442,7 @@
   /* ---- the face edge: a thin bezel; at high coherence each beat leaves the face as light ---- */
   ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=1;
   ctx.beginPath(); ctx.arc(cx,cy,Rf-0.75,0,TAU); ctx.lineWidth=1;
-  ctx.strokeStyle=`rgba(${mixc([216,213,204],[236,206,148],hiE).join(',')},${(0.22+0.1*hiE+0.3*rimE)*lensE})`; ctx.stroke();
+  ctx.strokeStyle=`rgba(${mixc([216,213,204],[236,206,148],hiE).join(',')},${(0.22+0.1*hiE+0.3*rimE+0.2*actE*attR[6])*lensE})`; ctx.stroke();
   const leave=rimE*(0.25+0.75*hiE);
   /* the light leaving the face is held to the box's own inscribed circle, so
      the box's square edge never cuts it */
@@ -1378,7 +1473,14 @@
     answered as if done and do nothing; give() ends the loan and the caller
     hands the face back through uniHandBack, the boot's own route home. */
  let lent=null;
- function show(host){ const moved=canvas.parentNode!==host; if(moved) host.appendChild(canvas); canvas.hidden=false;
+ /* THE FACE'S OWN DIAMETER, HANDED TO THE CSS, 21 November. The
+    Dashboard's dish (shell/head.html, SET INTO A DISH) draws its floor,
+    wall and bevel round exactly this circle, and only
+    this file knows it: the circle is the largest the canvas box holds, less
+    two pixels, so its size is min(width, height) of a box CSS cannot take
+    the minimum of. Written on the host, so a move carries it. */
+ function sizeVar(){ const hp=canvas.parentNode; if(hp&&hp.style) hp.style.setProperty('--sf-d',(2*Rf).toFixed(1)+'px'); }
+ function show(host){ const moved=canvas.parentNode!==host; if(moved) host.appendChild(canvas); canvas.hidden=false; if(moved) sizeVar();
   if(!running){ running=true; prevNow=null; raf=requestAnimationFrame(draw); }
   else if(moved) refit();
   return true; }
@@ -1388,7 +1490,7 @@
     where it was, so show() alone cannot see the move. */
  function refit(){ if(!running||canvas.hidden) return; if(canvas.clientWidth!==W0||canvas.clientHeight!==H0) paint(performance.now()); }
  function mount(host){ if(!host) return false; if(lent) return true; return show(host); }
- function pause(){ if(lent) return; running=false; cancelAnimationFrame(raf); canvas.hidden=true; }
+ function pause(){ if(lent) return; running=false; cancelAnimationFrame(raf); canvas.hidden=true; if(FRAME_PROFILE)FRAME_PROFILE.previous=null; }
  function take(host){ if(!host) return false; lent=host; return show(host); }
  function give(){ lent=null; }
  /* CALL THE BEAT. The lock's own move, beat(now,1.35);pPh=0, starts a beat at
@@ -1416,11 +1518,11 @@
   for(const k in flares) delete flares[k]; for(const k in squash) delete squash[k];
   readE=0; engaged=speaking; stateWord=speaking?'Answering':IDLE; }
  readAddrs();
- window.SrcFace={mount,pause,sync,read,voice,cue,clear,take,give,intro,refit,
+ window.SrcFace={mount,pause,sync,read,voice,voiceEnd,cue,clear,take,give,intro,refit,listen,frameProfile,
   key:()=>KEY,
   plan:t=>{ const q=plan(t); return q?{words:q.words.slice(),hits:q.hits.map(h=>Object.assign({},h))}:null; },
   /* what the gates read, the way window.Uni exposes chakraTags */
-  state:()=>({word:stateWord,engaged,lis:speakLvl,W:W0,H:H0,running,speaking,cq:CQ,hi:hiE,addrs:addrs.length,
+  state:()=>({word:stateWord,engaged,lis:speakLvl,listen:lisOn,act:actE,breath:attC,W:W0,H:H0,running,speaking,cq:CQ,hi:hiE,addrs:addrs.length,
    rings:ringList.map(l=>l.length),
    locked:[...LOCKED],rungs:{sab:CH.sabs.length,cx:CH.cxs.length,hy:CH.hys.length,sup:CH.sups.length},
    trace:CH.sabs[sabIdx]?{nm:CH.sabs[sabIdx].nm,parts:CH.sabs[sabIdx].parts.slice()}:null,
@@ -1428,7 +1530,7 @@
    /* a reading in flight that has not resolved a seat yet is still a
       reading: what a gate reads to know clear() left nothing behind */
    reading:RD.on, held:Object.keys(RD.seats).length, lent:!!lent, host:canvas.parentNode?canvas.parentNode.id||canvas.parentNode.className||'':'',
-   voiceWord:VO?VO.idx:-1,
+   voiceWord:VO?VO.idx:-1,voiceWaves:waves.length,
    /* the intro's clock on the last frame, null when none is running */
    intro:IN?IN.last:null})};
 })();

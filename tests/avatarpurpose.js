@@ -46,13 +46,17 @@ const LAYOUT=()=>{
  const vis=id=>{const e=document.getElementById(id); if(!e)return false;
   const r=e.getBoundingClientRect(); return getComputedStyle(e).display!=='none'&&r.width>0&&r.height>0;};
  const mid=document.querySelector('.mid'), st=document.getElementById('stage');
- return {l:vis('lcol'), r:vis('rcol'), mid:mid?Math.round(mid.getBoundingClientRect().width):0,
+ /* ON A PHONE THE LEFT RAIL'S TWO SECTIONS STAND UNDER THE STAGE, 6 December
+    (avDetPlace, ui/avatarui.js), and the emptied column is hidden, so the
+    left rail is shown when either the column or that slot carries them */
+ const lent=!!document.querySelector('#avdetail .lsec')&&vis('avdetail');
+ return {l:vis('lcol')||lent, r:vis('rcol'), mid:mid?Math.round(mid.getBoundingClientRect().width):0,
   stage:st?Math.round(st.getBoundingClientRect().width):0,
   over:document.documentElement.scrollWidth-innerWidth,
   sub:AV.sub, avp:!!document.querySelector('#avbody .avp'), wheel:!!document.querySelector('#avbody .av-arch')};};
 
 (async()=>{
- const b=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+ const b=await chromium.launch({executablePath:process.env.CHROME||require('playwright').chromium.executablePath()});
  require('./net.js').guardBrowser(b);
  const errs=[];
  for(const [w,h] of [[1600,1000],[390,844]]){
@@ -76,7 +80,8 @@ const LAYOUT=()=>{
        rule here would, so this is the case that squeezes the centre */
     document.body.classList.add('lshut','rshut'); await f(80);
     o.shut=L(); document.body.classList.remove('lshut','rshut');
-    const back=document.querySelector('#avbody [data-avsub="becoming"]'); if(back)back.click(); await f(160);
+    /* no Avatar pill since 11 December: Boundary pressed again is the way back */
+    const back=document.querySelector('#avbody [data-avsub="purpose"]'); if(back)back.click(); await f(160);
     o.back=L();
     return o;},{who,LAYOUT:LAYOUT.toString()});
    ok(s.becoming.l&&s.becoming.r,tag+': Becoming keeps both rails, '+JSON.stringify(s.becoming));
@@ -96,7 +101,7 @@ const LAYOUT=()=>{
       hides. A build with no flag hides nothing. */
    const shown=typeof AV_ARCH_SHOWN==='undefined'?true:AV_ARCH_SHOWN;
    o.flag=shown;
-   o.want=AV_SUBS.filter(s=>s[0]!=='arch'||shown).map(s=>s[0]).join(',');
+   o.want=AV_SUBS.filter(s=>(s[0]!=='arch'||shown)&&s[0]!=='becoming').map(s=>s[0]).join(',');
    o.pills=[...document.querySelectorAll('#avbody .avs-subs [data-avsub]')].map(e=>e.dataset.avsub).join(',');
    /* nothing anywhere in the document names the hidden view as a place to go */
    o.anyArchPill=document.querySelectorAll('[data-avsub="arch"]').length;
@@ -109,13 +114,19 @@ const LAYOUT=()=>{
    /* a view left at 'arch', and one the page does not know, paint Becoming */
    AV.sub='arch'; AV.sig=''; renderAvatar(); await f(60);
    o.stale=AV.sub; o.staleWheel=!!document.querySelector('#avbody .av-arch');
-   o.stalePressed=(document.querySelector('#avbody .avs-sb[aria-pressed="true"]')||{}).dataset;
+   o.stalePressed=(document.querySelector('#avbody .avs-sb[data-avsub][aria-pressed="true"]')||{}).dataset;
    o.stalePressed=o.stalePressed?o.stalePressed.avsub:null;
    AV.sub='nonsense'; AV.sig=''; renderAvatar(); await f(60); o.junk=AV.sub;
-   /* the Discover card */
+   /* the Discover card. Off Discover since 27 November (the Journal draws
+      none of the seven cards), its code kept for his own placement, so it is
+      checked gone from the page and then built the way stRender built it,
+      in a box of this gate's own, where its link still answers */
    setTab(TAB.STORY); await f(60);
+   o.cardGone=!document.querySelector('#story [data-stgo]');
    o.cardSays=STGO_LABEL.stavatar;
-   const card=document.querySelector('[data-stgo="stavatar"]');
+   const tb=document.getElementById('tcards')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'tcards'}));
+   tb.innerHTML=stMiniShell('stavatar','Avatar',stMiniAvatar(compute()),'stavatar');
+   const card=document.querySelector('#tcards [data-stgo="stavatar"]');
    o.cardAria=card?card.getAttribute('aria-label')+' | '+((card.querySelector('[data-tip]')||{}).dataset||{}).tip:'';
    STGO.stavatar(); await f(120);
    o.cardTab=S.tab===TAB.INTAKE; o.cardSub=AV.sub; o.cardWheel=!!document.querySelector('#avbody .av-arch');
@@ -131,9 +142,10 @@ const LAYOUT=()=>{
   ok(d.archStillHidden,w+': Archetypes is hidden, AV_ARCH_SHOWN reads '+d.flag);
   ok(d.anyArchPill===0,w+': nothing in the document offers the hidden view, '+d.anyArchPill+' found');
   ok(d.avSub==='becoming'&&!d.avSubWheel,w+': avSub(\'arch\') lands on Becoming, AV.sub '+d.avSub);
-  ok(d.stale==='becoming'&&!d.staleWheel&&d.stalePressed==='becoming',w+': a view left at arch paints Becoming, pressed, '+JSON.stringify([d.stale,d.staleWheel,d.stalePressed]));
+  ok(d.stale==='becoming'&&!d.staleWheel&&d.stalePressed===null,w+': a view left at arch paints Becoming, no switch pressed (no Avatar pill since 11 December), '+JSON.stringify([d.stale,d.staleWheel,d.stalePressed]));
   ok(d.junk==='becoming',w+': a view the page does not know paints Becoming, got '+d.junk);
-  ok(!/Archetypes/.test(d.cardSays)&&!/Archetypes/.test(d.cardAria),w+': the Discover card no longer says it opens Archetypes, '+d.cardSays+' | '+d.cardAria);
+  ok(d.cardGone,w+': 27 November: no card of the seven is drawn on the Journal');
+  ok(!!d.cardAria&&!/Archetypes/.test(d.cardSays)&&!/Archetypes/.test(d.cardAria),w+': the Discover card no longer says it opens Archetypes, '+d.cardSays+' | '+d.cardAria);
   ok(d.cardTab&&d.cardSub==='becoming'&&!d.cardWheel,w+': the Discover card opens Becoming, '+JSON.stringify([d.cardTab,d.cardSub,d.cardWheel]));
   ok(d.marks>0&&d.markButtons===0&&d.markTips,w+': Character\'s archetypes are marks with their meaning, not doors, '+d.markButtons+' of '+d.marks+' are buttons');
   ok(d.markStays&&d.markSub!=='arch',w+': a press on one goes nowhere hidden, tab kept, AV.sub '+d.markSub);

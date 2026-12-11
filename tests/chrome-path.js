@@ -46,6 +46,20 @@
    line's own idiom. Nothing else is: a double quoted path, the fallback
    written first, or a different binary under chromium-1194 all fail.
 
+   THE APPROVED FALLBACK WAS ITSELF A DEAD PATH, 29 November (SZA16). The one
+   expression above fell back to '/opt/pw-browsers/chromium-1194/...', and
+   this sandbox's browser is build 1243: that path only resolved through a
+   hand made symbolic link under /tmp, and a fresh machine has no such link,
+   so every gate crashed at launch unless CHROME was typed by hand. The
+   fallback is now Playwright's own answer, process.env.CHROME ||
+   require('playwright').chromium.executablePath(), which names whichever
+   browser the installed Playwright ships, so the package and the browser
+   cannot disagree again by a file going stale. It is require('playwright')
+   and not a bare chromium because some files read CHROME before their own
+   chromium binding exists. With no path literal approved at all, the first
+   rule now fails on any pw-browsers path anywhere in tests/, tools/ and
+   funnel/.
+
    The root is this file's own parent and never the working directory, so a
    run from the wrong place cannot pass by scanning nothing, and a missing
    directory fails by name for the same reason. node_modules is skipped, and
@@ -57,7 +71,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.resolve(__dirname,'..');
 const SELF=path.resolve(__filename);
 const NEEDLE=/pw-browsers|chromium-\d|chromium_headless_shell|chrome-linux/;
-const APPROVED=/(?<![\w$])process\.env\.CHROME(?:\|\|| \|\| )'\/opt\/pw-browsers\/chromium-1194\/chrome-linux\/chrome'/g;
+const APPROVED=/(?<![\w$])process\.env\.CHROME(?:\|\|| \|\| )require\('playwright'\)\.chromium\.executablePath\(\)/g;
 const LAUNCH=/\bchromium\s*\.\s*launch(?:PersistentContext)?\s*\(/g;
 let files=0,launches=0,offenders=0,missing=0;
 const fail=(p,line,why)=>{offenders++;console.log('FAIL '+path.relative(ROOT,p)+':'+line+' '+why);};

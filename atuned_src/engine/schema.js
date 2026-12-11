@@ -53,6 +53,9 @@ function blankProfile(name){
      TASKS RF10, "pressing begin played nothing". The panel names the voice
      and where it runs before it says a word, and one switch turns it off.
      buzz is the vibration under the release's marks, off like the tone.
+     restoff is the person turning off the five minute rest after a release
+     (ui/release.js relRestOn, 5 December): the stored fact is the off, the
+     way sfxoff is, so every record before it keeps the rest.
      practitioner is round LL's mode, and it is off: it puts a Practitioner
      section in the bar, and a door a person never asked for is a door they
      have to work out how to get rid of. sfx is the interface's own sounds,
@@ -65,7 +68,7 @@ function blankProfile(name){
      voice (9 October, no fallback to a browser voice), so the one switch is
      voice above, and studio is kept only so a record written before the
      ruling still validates; nothing reads it. */
-  ui:{quiet:false, model:false, tone:false, voice:true, buzz:false, practitioner:false, sfx:false, sfxoff:false, onboarded:false, tutorialSeen:false, paidWelcomed:false, studio:false},
+  ui:{quiet:false, model:false, tone:false, voice:true, voiceName:'marin', releaseMode:'guided', harmonic:false, audioV2:true, toneVolume:1, voiceVolume:1, buzz:false, restoff:false, practitioner:false, sfx:false, sfxoff:false, onboarded:false, tutorialSeen:false, paidWelcomed:false, studio:false},
   /* what the person said their type is, and what it wrote. null until stated. */
   seed:null,
   /* THE METER. One pattern is one release line delivered: one channel over
@@ -100,7 +103,18 @@ function blankProfile(name){
       in RUN.heavy, which is keyed by plan index and pass and is gone when the
       card closes. The rerun reads it (meterRerunOrder). Nothing that prices a
       run reads it: the allowance counts unique and never this. */
-   heavy:[]},
+   heavy:[],
+   /* QUICK RELEASE'S RECEIPTS, 4 December. Quick Release spends from this same
+      unique list through meterRun, so a line opened by either route is open
+      and a second saying is a repeat, never a second spend. What the key
+      check cannot see is the same run settled twice with different keys
+      computed the second time (a retried press, a save that failed and a
+      retry after it), which looks like fresh ground. So qrSettle keeps the
+      run's id here and refuses a run it already holds. runs is the last
+      QR_RUNS_MAX receipts, oldest dropped first, {id, at, keys} with keys the
+      new ground that run opened; lines is the running total of that ground.
+      Nothing here prices a run: the allowance still counts unique. */
+   qr:{runs:[],lines:0}},
   /* THE PLAN. Written by the record store from the processor's own state and
      never by the app, because a record a person can edit must not be able to
      grant itself a tier. Everything here is either the processor's word for
@@ -264,6 +278,8 @@ function loadProfile(p){
  /* an older record has no heavy marks, which is a record that never marked
     one and not a broken one, so it opens with an empty list */
  if(!Array.isArray(p.meter.heavy))p.meter.heavy=[];
+ /* and no Quick Release receipts, which is a record that never ran one */
+ qrMeterFill(p.meter);
  /* an older record has no plan, which is a free record and not a broken one */
  if(!p.plan)p.plan={tier:'free',status:'',granted:0,carried:0,base:null,since:null,until:null,ends:null};
  /* a missing baseline is filled as missing. A 0 already on disk is left as
@@ -423,7 +439,7 @@ function snapshot(p){
   sq:Math.round(r.SQm*100)/100, pole:Math.round(r.poleMean*100)/100,
   jq:Math.round(r.JQ*100)/100, ig:Math.round(r.Ig*100)/100, rad:Math.round(r.radiance*1000)/1000,
   loaded:r.loaded.length, sab:r.sabs.length, cx:r.cxs.length, hy:r.hys.length, ch:r.sups.length,
-  dark:r.darkB, tier:r.tier, arch:ARCH[r.pi].nm, lawNow:snapLaws()};}
+  dark:r.darkB, tier:r.tier, arch:ARCH[r.pi].nm, lawNow:snapLaws(), sc:ahsSc(r)};}
 /* ============================================================
    THE TWENTY ONE, ON EVERY ROW. Ruled 26 September, answering BW Q2:
    "keeping track of the laws over time is excellent, and being able to show
@@ -501,7 +517,9 @@ var PROFILES=[], CURP=null;
 var STORE={get:function(){return null;}, set:function(){}}, STORE_BOUND=false;
 /* a host binds its own. exported, because module.exports captures the value of
    STORE and not the binding, so an outside caller cannot assign to it. */
-function bindStore(get,set,remove){ STORE={get:get,set:set,remove:remove}; STORE_BOUND=true; return STORE; }
+/* a new store is a new disk, so the base the two tab merge reads (STORE_SEEN)
+   is forgotten: bytes another store held are not this one's history */
+function bindStore(get,set,remove){ STORE={get:get,set:set,remove:remove}; STORE_BOUND=true; STORE_SEEN=null; STORE_SEEN_SET=false; return STORE; }
 /* A DEVICE SETTING IS THE BROWSER'S, NOT THE PERSON'S RECORD.
 
    The sound switch was written onto the profile with uiSet, which saves the
@@ -585,6 +603,8 @@ function storeSetAside(txt,why){
 function pStore(){
  var raw, txt=STORE.get(PKEY);
  STORE_UNREAD=null; STORE_REFUSED=[]; STORE_KEPT=[];
+ /* the bytes this tab now knows, the base pPersist merges a meter against */
+ STORE_SEEN=txt; STORE_SEEN_SET=true;
  try{ raw=JSON.parse(txt||'[]'); }catch(e){ return storeSetAside(String(txt),'it does not parse'); }
  if(!Array.isArray(raw)) return storeSetAside(String(txt),'it is not a list of profiles');
  var out=[];
@@ -616,18 +636,66 @@ function storeUnread(){ return STORE_UNREAD?Object.assign({},STORE_UNREAD):null;
    told nobody, and the intake button said "Saved" regardless. The engine still
    does not render anything: it reports, and the UI decides what to show. */
 var SAVE_OK=true, SAVE_ERR=null;
+/* what this tab last read from or wrote to the key. Unset until the store is
+   first read, so a tab that never read has no base to merge against. */
+var STORE_SEEN=null, STORE_SEEN_SET=false;
+/* fold each stored record's meter into the record in hand with the same id.
+   Bytes that do not parse, a list that is not one, a record this tab does not
+   hold: each leaves the record in hand as it was, which is the write as it
+   always was. */
+function storeMergeMeters(prior,seen){
+ var disk, base=[];
+ try{ disk=JSON.parse(prior); }catch(e){ return 0; }
+ if(!Array.isArray(disk))return 0;
+ try{ var b=JSON.parse(seen||'[]'); if(Array.isArray(b))base=b; }catch(e){}
+ var byId=function(list,id){ for(var i=0;i<list.length;i++)if(list[i]&&list[i].id===id)return list[i]; return null; };
+ var n=0;
+ PROFILES.forEach(function(p){
+  if(!p||!p.id||!p.meter)return;
+  var q=byId(disk,p.id); if(!q||!q.meter||typeof q.meter!=='object')return;
+  if(JSON.stringify(q.meter)===JSON.stringify(p.meter))return;
+  var z=byId(base,p.id);
+  /* written into the meter in hand, never a new object in its place */
+  var m=meterMerge(p.meter,q.meter,z&&z.meter);
+  Object.keys(p.meter).forEach(function(k){delete p.meter[k];});
+  Object.keys(m).forEach(function(k){p.meter[k]=m[k];}); n++;});
+ return n;}
 function pPersist(){
  if(!STORE_BOUND){ SAVE_OK=false; SAVE_ERR='NoStore'; return false; }
  /* the one copy of a store nobody could read is still under the key */
  if(STORE_UNREAD&&!STORE_UNREAD.key){ SAVE_OK=false; SAVE_ERR='UnreadableStore'; return false; }
  /* the records the boundary would not read go back untouched, at the end, so
     a save never costs a person data this version happens not to understand. */
- var all=PROFILES.concat(STORE_KEPT), payload=JSON.stringify(all), prior;
+ var all, payload, prior;
  /* Read old durable bytes before attempting a replacement. This lets the
     engine restore the prior snapshot if an adapter writes corrupt bytes and
     then returns without throwing. */
  try{ prior=STORE.get(PKEY); }
  catch(e){ SAVE_OK=false; SAVE_ERR=(e&&e.name)||'ReadBeforeWrite'; return false; }
+ /* ANOTHER TAB WROTE SINCE THIS ONE LAST READ OR WROTE, so its spend is folded
+    in before this write replaces it (meterMerge, TWO TABS, ONE METER). Only
+    then: when the disk still holds what this tab last saw there is nobody
+    else's work to keep, and a single tab saves exactly what it saved before. */
+ if(STORE_SEEN_SET&&prior!==STORE_SEEN&&prior!==null&&prior!==undefined){
+  storeMergeMeters(prior,STORE_SEEN); STORE_SEEN=prior;}
+ /* POINTS SETTLE ON EVERY DURABLE WRITE (engine/progress.js), for the record
+    in hand only, and never on a worked example. A settle that cannot apply
+    leaves the receipts as they were and the save goes on, because a point
+    must never cost a person their write; pointsRead still counts what is
+    due. A write that fails puts the receipts back, so memory never holds a
+    point the disk was not given. */
+ var pgOwn=null, pgHad;
+ if(typeof CURP!=='undefined'&&CURP&&PROFILES.indexOf(CURP)>=0&&typeof progressSettle==='function'
+  &&!(typeof showOnly==='function'&&showOnly(CURP))){
+  try{
+   var pgAdd=progressSettle(CURP,Date.now());
+   if(pgAdd.credits.length){
+    var pgNext=progressApply(CURP,pgAdd);
+    if(pgNext.ok){pgOwn=CURP; pgHad=CURP.progress; CURP.progress=pgNext.progress;}}
+  }catch(e){}
+ }
+ var pgBack=function(){if(pgOwn){if(pgHad===undefined)delete pgOwn.progress; else pgOwn.progress=pgHad;}};
+ all=PROFILES.concat(STORE_KEPT); payload=JSON.stringify(all);
  var restoreValue=(prior===null||prior===undefined)?'[]':prior;
  function restorePrior(){
   try{
@@ -652,15 +720,15 @@ function pPersist(){
      failure and must not replace the prior durable profile. */
   if(STORE.get(PKEY)!==payload){
    SAVE_OK=false; SAVE_ERR='ReadbackMismatch';
-   restorePrior();
+   restorePrior(); pgBack();
    return false;
   }
-  SAVE_OK=true; SAVE_ERR=null;
+  SAVE_OK=true; SAVE_ERR=null; STORE_SEEN=payload; STORE_SEEN_SET=true;
  }catch(e){
   SAVE_OK=false; SAVE_ERR=(e&&e.name)||'error';
   /* set() can mutate storage before an adapter throws, or readback itself can
      fail after the write. Restore only if the durable bytes actually changed. */
-  restorePrior();
+  restorePrior(); pgBack();
  }
  return SAVE_OK; }
 function saveState(){ return {ok:SAVE_OK, err:SAVE_ERR}; }
@@ -681,9 +749,31 @@ function pNew(name){ var p=blankProfile(name); PROFILES.push(p); CURP=p; pPersis
    the person's own store, which is the leak ui/personas.js now refuses. Fixing
    the leak is what makes this path reachable, so the report comes with it. The
    host decides what to say; this only reports what happened. */
+/* THE WEEK'S ROW RIDES IN THE SAME WRITE, 4 December (tlCapture, engine/
+   capture.js). Every save that lands writes the current week's value per
+   address, so the Timeline has real weeks from the day it shipped and none
+   invented before it. Written after the record is known to be a record and
+   taken back on a refusal, the way pSnap takes its history row back, so a
+   week never lands on the disk with a save the person was told failed. */
 function pSave(){ if(!CURP)return false; saveProfile(CURP);
  if(PROFILES.indexOf(CURP)<0){ SAVE_OK=false; SAVE_ERR='NotARecord'; return false; }
- return pPersist(); }
+ var tl0=tlHold(CURP); tlTry(CURP,tl0);
+ /* and the receipts due, in this same single write (engine/achieve.js,
+    ca-10), put back with the week if the write is refused */
+ var ac0=(typeof achHold==='function')?achHold(CURP):undefined;
+ if(typeof achTry==='function')achTry(CURP,Date.now(),{cq:achCqNow()});
+ if(!pPersist()){ tlBack(CURP,tl0); if(typeof achBack==='function')achBack(CURP,ac0); return false; }
+ return true; }
+/* the timeline as it stood, for a refused write to put back. Rows are
+   replaced whole by tlCapture and never written into, so the list's copy is
+   the whole of it; undefined is a record that had none, and stays without. */
+function tlHold(p){ return Array.isArray(p.timeline)?p.timeline.slice():undefined; }
+function tlBack(p,held){ if(held===undefined)delete p.timeline; else p.timeline=held; }
+/* AND A WEEK THAT CANNOT BE READ NEVER COSTS THE SAVE IT RIDES IN. The row
+   is a reading of the field, compute() writes it, and a throw there would
+   otherwise take the person's own write down with it. The week is put back
+   as it was and the save goes on; the next save reads the week again. */
+function tlTry(p,held){ try{ return tlCapture(p); }catch(e){ tlBack(p,held); return null; } }
 /* checked before the push, so a history nobody can read does not grow */
 /* AND A REFUSED WRITE TAKES ITS ROW BACK OUT. The row was pushed and left in
    memory when pPersist failed, so the next save that did land wrote it to disk
@@ -704,7 +794,7 @@ function pSnap(){ if(!CURP)return false;
    row so a later retry cannot silently save a phantom duplicate. */
 function pSaveSnap(){
  if(!CURP)return false;
- var history=null, n=null;
+ var history=null, n=null, tl0=null, ac0=null, acHeld=false;
  try{
   saveProfile(CURP);
   if(PROFILES.indexOf(CURP)<0){ SAVE_OK=false; SAVE_ERR='NotARecord'; return false; }
@@ -712,10 +802,17 @@ function pSaveSnap(){
   n=history.length;
   var row=snapshot(CURP);
   history.push(row);
-  if(!pPersist()){ history.length=n; return false; }
+  /* and the week's row, pSave's reason, in this same single write */
+  tl0=tlHold(CURP); tlTry(CURP,tl0);
+  /* and the receipts due, pSave's reason (engine/achieve.js, ca-10) */
+  if(typeof achTry==='function'){ ac0=achHold(CURP); acHeld=true; achTry(CURP,Date.now(),{cq:achCqNow()}); }
+  if(!pPersist()){ history.length=n; tlBack(CURP,tl0); tl0=null;
+   if(acHeld){ achBack(CURP,ac0); acHeld=false; } return false; }
   return true;
  }catch(e){
   if(history&&n!==null)history.length=n;
+  if(tl0!==null)tlBack(CURP,tl0);
+  if(acHeld)achBack(CURP,ac0);
   SAVE_OK=false; SAVE_ERR=(e&&e.name)||'error';
   return false;
  }
@@ -1005,7 +1102,7 @@ function vRitual(errs,i,x){
    "story.entries[0] may not carry ob". The closed set did its job, which is
    to refuse what nobody declared. The defect was a writer that shipped
    without a rule here, so the rule now sits beside the list it extends. */
-var ENT_KEYS=['t','text','imprints','bands','lex','asked','ob','verdicts'];
+var ENT_KEYS=['t','text','imprints','bands','lex','asked','ob','verdicts','placed','behave'];
 /* WHAT ONBOARDING WRITES, read off obCommit in ui/onboard.js and nowhere else:
 
      pick    which of OB_STARTS the person picked, by position, or null
@@ -1071,10 +1168,10 @@ function vEntryOb(errs,path,x){
      seat   a seat key, the sniffer's own (K2BAND), the seat the answer is about
      v      yes, no, fix or unsure, the four the ledger takes (EV_VERDICT)
      fix    a correction's own words, the shape ob.fixes uses: a string, and
-            no length invented. REFUSED WHILE EV_KEEP_FIX IS FALSE, by name,
-            because the privacy words do not yet say these words are kept a
-            second time (evidence.js says why), and a record that carries
-            them did not come from this build
+            no length invented. Taken since 29 November, when EV_KEEP_FIX
+            was turned on after the privacy words said these words are kept
+            a second time; refused by name on any build where it is off, and
+            on any answer but fix
 
    Every other rule is vEntryOb's. Missing is an older entry, or one nothing
    was answered about, and stays missing: filling it would claim the person
@@ -1101,6 +1198,66 @@ function vEntryVerdicts(errs,path,x){
    else{var f=vStr(errs,rp+'.fix',r.fix); if(f!==null)q.fix=f;}}
   if(errs.length>b0)return;
   seen[r.seat]=1; out.push(q);});
+ return errs.length>bad?null:out;}
+/* WHERE THE PERSON SAID IT SITS, 5 December. The writer is srcPlaceMoves in
+   engine/sourceai.js and nothing else, read off it:
+
+     seat   the sniffer's seat key the body question was about (K2BAND)
+     at     the seat key the person's place word sits at, never seat itself,
+            because the writer keeps no row for an answer that moves nothing
+     w      their place word, a string, as typed or said
+
+   w is not checked against today's place table. The table is the lexicon's
+   and moves with it (lex, above, is the stamp for that), so a word seated
+   when the entry was written and not seated by a later build is still what
+   the person said; refusing it would refuse the record for a change the
+   person never made. storyPlace reads seat and at, and w only to carry it.
+
+   Every other rule is vEntryVerdicts'. Missing is an older entry, or one
+   where nobody was asked or the answer moved nothing, and stays missing:
+   filling it would claim the person said where. A seat repeated is refused
+   by name, because the writer keeps one row a seat. */
+var ENT_PLACED_KEYS=['seat','at','w'];
+function vEntryPlaced(errs,path,x){
+ if(!Array.isArray(x)){errs.push(path+' is not a list'); return null;}
+ var max=Object.keys(K2BAND).length;
+ if(x.length>max){errs.push(path+' holds '+x.length+', which is more than the '+max+' points there are'); return null;}
+ var bad=errs.length, out=[], seen={};
+ x.forEach(function(r,j){
+  var rp=path+'['+j+']';
+  if(!r||typeof r!=='object'||Array.isArray(r)){errs.push(rp+' is not an object'); return;}
+  var b0=errs.length;
+  vKeys(errs,rp,r,ENT_PLACED_KEYS);
+  if(!K2BAND[r.seat])errs.push(rp+'.seat names no point: '+r.seat);
+  else if(seen[r.seat])errs.push(rp+' repeats '+r.seat);
+  if(!K2BAND[r.at])errs.push(rp+'.at names no point: '+r.at);
+  else if(r.at===r.seat)errs.push(rp+'.at is the point it was read at, which moves nothing: '+r.at);
+  var w=vStr(errs,rp+'.w',r.w);
+  if(w!==null&&!w.trim())errs.push(rp+'.w is empty');
+  if(errs.length>b0)return;
+  seen[r.seat]=1; out.push({seat:r.seat, at:r.at, w:w});});
+ return errs.length>bad?null:out;}
+/* WHICH BEHAVIOURS THE ENTRY SAID, 5 December. The writer is srcBehaveKept
+   in engine/sourceai.js and nothing else, read off it: an object keyed by a
+   behaviour kind from SRC_BEHAVE_ORDER, each value the number of times the
+   writer said it as their own. A kind the reader does not know is refused by
+   name, never dropped, for the reason bands refuses a seat that does not
+   exist: srcBehaveSeen would count weight under a behaviour no card can
+   answer. A count is a whole number from one, because the writer keeps no
+   row for a behaviour it did not find, and a fraction or a 9999 is refused
+   by name rather than rounded or clamped into a count the person never
+   wrote. No cue and no words are taken: the field carries keys and counts
+   only, which is the narrow reading of DESIGN-sniffer.md question 12.
+   Missing is an older entry, or one that said no behaviour, and stays
+   missing: filling it from the text would be the earlier entry read again. */
+function vEntryBehave(errs,path,x){
+ if(!x||typeof x!=='object'||Array.isArray(x)){errs.push(path+' is not an object'); return null;}
+ var bad=errs.length, out={};
+ Object.keys(x).forEach(function(k){
+  if(SRC_BEHAVE_ORDER.indexOf(k)<0){errs.push(path+' names no behaviour: '+k); return;}
+  var v=x[k];
+  if(!NUM(v)||v!==Math.floor(v)||v<1||v>1e6){errs.push(path+'.'+k+' is not a count from 1: '+v); return;}
+  out[k]=v;});
  return errs.length>bad?null:out;}
 function vEntry(errs,i,x){
  var path='story.entries['+i+']';
@@ -1180,6 +1337,16 @@ function vEntry(errs,i,x){
  if(x.verdicts!==undefined){
   var vd=vEntryVerdicts(errs,path+'.verdicts',x.verdicts);
   if(vd)q.verdicts=vd;}
+ /* WHERE THE PERSON SAID IT SITS, 5 December. Missing stays missing:
+    vEntryPlaced above says why. */
+ if(x.placed!==undefined){
+  var pl=vEntryPlaced(errs,path+'.placed',x.placed);
+  if(pl)q.placed=pl;}
+ /* WHICH BEHAVIOURS IT SAID, 5 December. Missing stays missing:
+    vEntryBehave above says why. */
+ if(x.behave!==undefined){
+  var bh=vEntryBehave(errs,path+'.behave',x.behave);
+  if(bh)q.behave=bh;}
  return q;}
 /* AN OLDER AVATAR GAINS WHAT THE BLANK CARRIES, round RB, and nothing it
    already holds is touched. Called where a record is filled, so a profile in
@@ -1359,8 +1526,15 @@ function validateProfile(o,ctx){
  if(o.ui&&typeof o.ui==='object'){
   /* a key missing from this list is dropped on every load, so the switch
      would read on for one session and off after a reload with nothing said */
-  ['quiet','model','tone','voice','buzz','practitioner','sfx','sfxoff','onboarded','tutorialSeen','paidWelcomed','studio'].forEach(function(k){
+  ['quiet','model','tone','voice','harmonic','buzz','restoff','practitioner','sfx','sfxoff','onboarded','tutorialSeen','paidWelcomed','studio'].forEach(function(k){
    if(o.ui[k]!==undefined)p.ui[k]=!!o.ui[k];});
+  if(['marin','cedar','coral','sage'].indexOf(o.ui.voiceName)>=0)p.ui.voiceName=o.ui.voiceName;
+  if(o.ui.releaseMode==='listen'||o.ui.releaseMode==='guided')p.ui.releaseMode=o.ui.releaseMode;
+  ['toneVolume','voiceVolume'].forEach(function(k){
+   if(typeof o.ui[k]==='number'&&Number.isFinite(o.ui[k]))p.ui[k]=Math.max(0,Math.min(1,o.ui[k]));});
+  /* Legacy Guided dual flags meant tone only. Never implicitly enable narration. */
+  if(o.ui.audioV2!==true&&p.ui.releaseMode!=='listen'&&p.ui.tone)p.ui.voice=false;
+  p.ui.audioV2=true;
   /* THE ONE TEXT PREFERENCE, the Character page's last open mask, written by
      uiSet('chmask') from ui/character.js, ui/drills.js and ui/storyui.js. The
      list above is booleans only and never named it, so it was written to disk
@@ -1397,6 +1571,13 @@ function validateProfile(o,ctx){
   if(o.story.draft!==undefined&&o.story.draft!==null){
    var sd=vStr(errs,'story.draft',o.story.draft);
    if(sd!==null&&sd.trim())p.story.draft=sd;}
+  if(o.story.draftVerdicts!==undefined){
+   var dv=vEntryVerdicts(errs,'story.draftVerdicts',o.story.draftVerdicts);
+   if(dv&&dv.length){
+    if(!p.story.draft)errs.push('story.draftVerdicts requires a draft');
+    else p.story.draftVerdicts=dv;
+   }
+  }
   /* THE REPLY LINE'S OWN DRAFT, round of 28 October: a reply typed and not
      yet sent, held the same way the entry's own draft is. Same rule, same
      reason: only a string, never capped, missing or empty is no draft. */
@@ -1405,6 +1586,12 @@ function validateProfile(o,ctx){
    if(sr!==null&&sr.trim())p.story.reply=sr;}}
  else if(o.story!==undefined&&o.story!==null)errs.push('story is not an object');
  if(o.meter&&typeof o.meter==='object'){
+  /* A FIELD THE METER DOES NOT NAME IS REFUSED BY NAME, 4 December, the
+     Release flagship's statement ledger (engine/relstate.js, METER_FIELDS).
+     This block copied the fields it knew and dropped the rest with ok true,
+     so meter.said and meter.heavyOf would have been lost on their first
+     import with nothing said, the defect SG-09 closed for the axes. */
+  meterFieldsWhy(o.meter).forEach(function(e){errs.push(e);});
   var mp=vRange(errs,'meter.lines',o.meter.lines,0,1e9);
   if(mp!==null)p.meter.lines=Math.floor(mp);
   /* the split, round LY. Missing is an older record and reads as the blank's
@@ -1413,9 +1600,23 @@ function validateProfile(o,ctx){
   if(mrl!==null)p.meter.relLines=Math.floor(mrl);
   var mtl=vRange(errs,'meter.truthLines',o.meter.truthLines,0,1e9);
   if(mtl!==null)p.meter.truthLines=Math.floor(mtl);
-  if(Array.isArray(o.meter.unique))
-   p.meter.unique=o.meter.unique.filter(function(k){return typeof k==='string'&&k.length<64;});
+  /* REFUSED BY NAME, NO LONGER FILTERED, 4 December. A stray entry was
+     dropped without a word, which shrank the count a tier is priced on and
+     said ok. Refused here is only what no build could have written: a key
+     that is not a string, an empty one, or one of 64 characters or more. The
+     key's grammar is not checked, on purpose: records from before the three
+     part key (address:channel, see THE KEY below) and every fixture that
+     seeds the allowance with made up keys hold other shapes, and a grammar
+     refusal here would refuse a person's whole record at boot. */
+  if(Array.isArray(o.meter.unique)){
+   var ubad=0, ufirst=-1;
+   o.meter.unique.forEach(function(k,i){if(typeof k!=='string'||!k||k.length>=64){ubad++; if(ufirst<0)ufirst=i;}});
+   if(ubad)errs.push('meter.unique holds '+ubad+' '+(ubad===1?'entry':'entries')+' that '+(ubad===1?'is':'are')
+    +' not a line key, the first at meter.unique['+ufirst+']');
+   else p.meter.unique=o.meter.unique.slice();}
   else if(o.meter.unique!==undefined)errs.push('meter.unique is not a list');
+  /* the positions said, before heavy, which may mark one (engine/relstate.js) */
+  meterSaidCheck(errs,p,o.meter);
   if(typeof o.meter.first==='string')p.meter.first=o.meter.first;
   if(typeof o.meter.last==='string')p.meter.last=o.meter.last;
   /* when the gift ran out. Absent or null is an older record, or one still
@@ -1460,7 +1661,9 @@ function validateProfile(o,ctx){
      if(why){errs.push('meter.heavy['+i+'] '+why+(typeof k==='string'?': '+k.slice(0,40):''));return;}
      if(hvSeen[k]){errs.push('meter.heavy lists '+k+' twice');return;}
      hvSeen[k]=1; hvKeep.push(k);});
-    p.meter.heavy=meterHeavySort(hvKeep);}}}
+    p.meter.heavy=meterHeavySort(hvKeep);}}
+  /* the Quick Release receipts, after unique, because lines is bounded by it */
+  qrMeterCheck(errs,p,o.meter.qr);}
  /* THE RELEASES SINCE EACH LAW WAS ANSWERED. Read after the meter, because the
     meter is what bounds them: a count is patterns of new ground at the law's
     seat, every one of them is a key in meter.unique, and a new answer only ever
@@ -1735,6 +1938,23 @@ function validateProfile(o,ctx){
      var v=vRange(errs,lp+'.'+k,x.lawNow[k],0,10);
      if(v!==null)lw[nm]=v;});
     q.lawNow=lw;}}
+  /* THE SEVEN CLEAR SHARES ON THE ROW, AVF-07 (ahsSc, engine/harmonic.js),
+     named here for the reason the twenty one above are: a key this list does
+     not name is gone at the next read off the disk. Absent is a row written
+     before the signature existed and stays absent, never filled. null is a
+     row written while the reading was unread, which ahsSc answers with null,
+     and stays null. Present, it is exactly seven numbers from 0 to 1 in
+     FLOWSEAT order, refused by name otherwise and never clamped. */
+  if(x.sc!==undefined){
+   var sp='history['+i+'].sc';
+   if(x.sc===null)q.sc=null;
+   else if(!Array.isArray(x.sc)||x.sc.length!==FLOWSEAT.length)errs.push(sp+' is not seven clear shares');
+   else{
+    var scv=[];
+    x.sc.forEach(function(v,j){
+     if(v===null||v===undefined){errs.push(sp+'['+j+'] is not a number'); scv.push(null); return;}
+     scv.push(vRange(errs,sp+'['+j+']',v,0,1));});
+    if(scv.every(function(v){return v!==null;}))q.sc=scv;}}
   return q;}).filter(Boolean);
  /* A SIGN IN IS THE BROWSER'S AND NEVER THE RECORD'S. The brief that wired
     sign in, 30 September, asked for the bearer token to be added here as a
@@ -1770,6 +1990,10 @@ function validateProfile(o,ctx){
     reads back exactly as it went in. */
  if(o.journey!==undefined&&o.journey!==null)
   p.journey=journeyValidate(errs,o.journey,'journey',{stored:stored});
+ /* THE STATEMENT LEDGER'S MARKS, meter.heavyOf (engine/relstate.js), read
+    here and not inside the meter block because it is bounded by heavy, which
+    that block has finished writing by now. */
+ if(o.meter&&typeof o.meter==='object')meterLedgerCheck(errs,p,o.meter);
  /* THE RELEASE HIT LOG, through its own boundary (relHitValidate, engine/
     relhit.js), the same way and for the same reason as the journey. Without
     this line the key was not refused, it was dropped: validateProfile builds
@@ -1779,6 +2003,28 @@ function validateProfile(o,ctx){
     exactly as it went in. */
  if(o.relhit!==undefined&&o.relhit!==null)
   p.relhit=relHitValidate(errs,o.relhit,'relhit',{stored:stored});
+ /* THE RECEIPTS, through their own boundary (achValidate, engine/
+    achieve.js, ca-10), for the hit log's reason: a key not named here is
+    dropped at the next boot, and a dropped receipt is a mark gone dark,
+    which his D04 rules out. Not in the blank, so an older record reads back
+    exactly as it went in. A score under any of its names is refused there. */
+ if(o.achieve!==undefined&&o.achieve!==null)
+  p.achieve=achValidate(errs,o.achieve,'achieve');
+ /* THE TIMELINE'S WEEKS, through their own boundary (tlValidate, engine/
+    capture.js), for the reason the hit log above gives: a key this function
+    does not name is dropped, and pStore runs every stored record through here
+    at boot, so without this line every week a save wrote would be gone at the
+    next reload. Not in the blank, so a record saved before the Timeline
+    existed reads back exactly as it went in, with no weeks, which is true. */
+ if(o.timeline!==undefined&&o.timeline!==null)
+  p.timeline=tlValidate(errs,o.timeline,'timeline');
+ /* THE POINTS, receipts through their own boundary (progressValidate,
+    engine/progress.js), for the timeline's reason: a key not named here is
+    dropped at the next boot, and a dropped receipt is a point taken back,
+    which is ruled out. Not in the blank, so a record from before points
+    reads back exactly as it went in, and its first save writes them. */
+ if(o.progress!==undefined&&o.progress!==null)
+  p.progress=progressValidate(errs,o.progress,'progress');
  return errs.length?{ok:false, errs:errs}:{ok:true, profile:p};}
 
 /* Atomic. Nothing is pushed and CURP is not moved until the profile has
@@ -1877,9 +2123,32 @@ function meterPlanWhole(p,nodeIds,chans,cap,wts){
  var blocks=[], seenId={};
  (nodeIds||[]).forEach(function(id,a){
   if(seenId[id])return; seenId[id]=1;
+  /* A RELEASE AND ITS REFRAME STAY PAIRED, 4 December, the Release
+     flagship (R2.5). End records only the keys reached, so a run stopped
+     after the release lines at line n and before the reframe holds Llimit:n
+     and not Ltruth:n. meterNext then answered n+1 for the release and n for
+     the reframe, and the next run said release line n+1 against reframe line
+     n: two sentences the card prints on different rows, paired as if they
+     were one. Measured on main before this: Llimit:1 planned with Ltruth:0.
+     So where a reframe lags its release on the same side, that side's
+     release is left out of this run and the reframe it was waiting for is
+     said: release n in the run that stopped, reframe n in this one, the
+     card's own pair across the stop. The first cut planned release n again
+     beside it, free because it is open, and Quick Release's own checks
+     caught what that cost: a repeat counted against the room, so three
+     patterns left could no longer finish a three line reframe, and a plan
+     whose keys had all been opened since it was shown read as unchanged.
+     This way every key planned is new ground, as it always was. Derived from
+     unique every time and never stored, for the reason meterNext gives. Only
+     when both halves of a side are in chans: a caller planning one half has
+     nothing to pair. */
+  var at={};
+  (chans||[]).forEach(function(ch){at[ch]=meterNext(p,id,ch);});
   var keys=[];
   (chans||[]).forEach(function(ch){
-   var n=meterNext(p,id,ch); if(n>=0)keys.push(meterKey(id,ch,n));});
+   var n=at[ch], tw=/limit$/.test(ch)?ch.replace(/limit$/,'truth'):null;
+   if(tw&&tw in at&&at[tw]>=0&&(n<0||at[tw]<n))return;
+   if(n>=0)keys.push(meterKey(id,ch,n));});
   var w=(wts&&isFinite(+wts[a]))?+wts[a]:0;
   if(keys.length)blocks.push({a:a,w:w,keys:keys});});
  var room=lim, take={};
@@ -2039,6 +2308,165 @@ function meterRun(p,keys,at){
  return {added:added, repeated:repeated, fresh:fresh};}
 
 /* ============================================================
+   QUICK RELEASE'S RECEIPTS, 4 December. The field is described where the
+   blank declares it (meter.qr). These three keep it: the fill an older
+   record takes, the boundary a pasted one crosses, and the one writer.
+   ============================================================ */
+const QR_RUNS_MAX=200;
+/* loadProfile trusts its input, so this only supplies what an older record
+   never had. It never repairs a wrong one: that is the boundary's job, and a
+   repaired receipt list is one a retried run could settle past. */
+function qrMeterFill(m){
+ if(!m)return m;
+ if(!m.qr||typeof m.qr!=='object'||Array.isArray(m.qr))m.qr={runs:[],lines:0};
+ if(!Array.isArray(m.qr.runs))m.qr.runs=[];
+ if(typeof m.qr.lines!=='number')m.qr.lines=0;
+ return m;}
+/* why one receipt is not a receipt, or null. A row is exactly id, at and keys,
+   because qrSettle writes exactly those three. */
+function qrRunWhy(r,seen){
+ if(!r||typeof r!=='object'||Array.isArray(r))return 'is not an object';
+ var extra=Object.keys(r).filter(function(k){return k!=='id'&&k!=='at'&&k!=='keys';});
+ if(extra.length)return 'may not carry '+extra[0];
+ if(typeof r.id!=='string'||!r.id||r.id.length>128||r.id!==r.id.trim())return 'has no run id';
+ if(seen[r.id])return 'repeats a run id';
+ if(typeof r.at!=='string'||isNaN(new Date(r.at).getTime()))return 'is not dated';
+ if(!Number.isSafeInteger(r.keys)||r.keys<0||r.keys>RUN_MAX)return 'keys is not a whole number from 0 to '+RUN_MAX;
+ return null;}
+/* REFUSED BY NAME AND NEVER FILTERED, the rule meter.heavy keeps. unique
+   drops a stray key without a word, and that shape would be wrong here: a
+   receipt dropped at the boundary is a run qrSettle no longer recognises,
+   so the same run could be settled again after an export and a load. A
+   whole number of lines that is more than the record has opened, or fewer
+   than its own receipts add to, is a file edited by hand, refused by name
+   rather than clamped. Missing is an older record and keeps the blank. */
+function qrMeterCheck(errs,p,v){
+ if(v===undefined)return;
+ if(!v||typeof v!=='object'||Array.isArray(v)){errs.push('meter.qr is not an object');return;}
+ var n0=errs.length, runs=[], lines=0, sum=0;
+ Object.keys(v).forEach(function(k){if(k!=='runs'&&k!=='lines')errs.push('meter.qr may not carry '+k);});
+ if(v.runs!==undefined){
+  if(!Array.isArray(v.runs))errs.push('meter.qr.runs is not a list');
+  else{
+   if(v.runs.length>QR_RUNS_MAX)errs.push('meter.qr.runs holds '+v.runs.length+' receipts, over '+QR_RUNS_MAX);
+   var seen={}, bad=0, first='';
+   v.runs.forEach(function(r,i){
+    var why=qrRunWhy(r,seen);
+    if(why){if(!bad)first='meter.qr.runs['+i+'] '+why;bad++;return;}
+    seen[r.id]=1; sum+=r.keys; runs.push({id:r.id,at:r.at,keys:r.keys});});
+   if(bad)errs.push('meter.qr.runs held '+bad+' bad '+(bad===1?'row':'rows')+', the first: '+first);}}
+ if(v.lines!==undefined){
+  var ln=vRange(errs,'meter.qr.lines',v.lines,0,1e9);
+  if(ln!==null&&!Number.isSafeInteger(ln))errs.push('meter.qr.lines is '+ln+', not a whole number of lines');
+  else if(ln!==null)lines=ln;}
+ if(errs.length===n0){
+  if(lines<sum)errs.push('meter.qr.lines is '+lines+', fewer than the '+sum+' its own receipts opened');
+  else if(lines>p.meter.unique.length)errs.push('meter.qr.lines is '+lines+', more than the '+p.meter.unique.length+' lines this record has opened');}
+ if(errs.length===n0)p.meter.qr={runs:runs,lines:lines};}
+/* THE ONE WRITER OF A QUICK RELEASE SPEND. The run id is checked first and a
+   run already held writes nothing, then the keys go through meterRun, the
+   one writer of unique, so a line either route already opened is a repeat
+   and is never spent twice. The receipt records the new ground the run
+   actually opened, read off meterRun's own answer and never off the plan.
+   It is called only after the rule and safety reviewer approved the run and
+   the walk was acknowledged, so a refused run never reaches it. Nothing is
+   saved here: the caller saves once, with the rest of the release
+   (pSaveSnap), and restores the record if that save is refused. */
+function qrSettle(p,runId,keys){
+ if(!p)return {settled:false,dup:false,why:'no record'};
+ if(typeof runId!=='string'||!runId||runId.length>128||runId!==runId.trim())
+  return {settled:false,dup:false,why:'no run id'};
+ /* a run spends at most RUN_MAX and never nothing: a run that reached no
+    line is released by its caller and has no receipt to keep */
+ if(!Array.isArray(keys)||!keys.length||keys.length>RUN_MAX||
+    keys.some(function(k){return typeof k!=='string'||!k;}))
+  return {settled:false,dup:false,why:'not a run of line keys'};
+ if(p.meter){qrMeterFill(p.meter);
+  if(p.meter.qr.runs.some(function(r){return r&&r.id===runId;}))return {settled:false,dup:true};}
+ var r=meterRun(p,keys);
+ /* refused on a worked example (engine/showonly.js), and nothing was written */
+ if(!r)return {settled:false,dup:false,why:'refused'};
+ qrMeterFill(p.meter);
+ var q=p.meter.qr;
+ q.runs.push({id:runId,at:p.meter.last||new Date().toISOString(),keys:r.added});
+ while(q.runs.length>QR_RUNS_MAX)q.runs.shift();
+ q.lines+=r.added;
+ return {settled:true,dup:false,added:r.added,repeated:r.repeated,fresh:r.fresh};}
+
+/* ============================================================
+   TWO TABS, ONE METER, 4 December. pPersist writes the whole record list,
+   so of two tabs open on one record the one that saved last overwrote the
+   other's spend: the lines it opened came back unopened and the allowance
+   rose by what was already used. Regular Release has had this since the
+   meter existed; Quick Release would have inherited it.
+
+   meterMerge(mine, theirs, base) is the meter both tabs' work implies.
+   base is what this tab last saw on disk, so the merge is three way: what
+   either tab changed since base is kept, and what neither changed stays. A
+   counter is theirs plus what this tab moved it by since base, which is
+   exact where keeping the larger of the two, the first design, reads 10+3
+   and 10+5 as 15 where the work was 18. A set keeps a key either tab added
+   and drops a key either tab removed, because since main's 4a784cab undo
+   takes a release's credit back, meter and all: a plain union put an undone
+   release's lines back from the disk the moment the other tab had written.
+   A date neither tab moved stays, one tab moved is that tab's, and both
+   moved takes the earlier first and giftAt and the later last. With no base
+   it falls back to the union and the larger, which never loses a spend.
+   Every field read off theirs is typed here, because theirs is bytes off
+   disk that no boundary has crossed in this tab. Pure: it reads its
+   arguments and writes neither.
+   ============================================================ */
+function meterMerge(a,b,base){
+ a=(a&&typeof a==='object')?a:{}; b=(b&&typeof b==='object')?b:{};
+ var o=JSON.parse(JSON.stringify(a)), z=(base&&typeof base==='object')?base:null;
+ var str=function(k){return typeof k==='string'&&k.length>0&&k.length<64;};
+ var num=function(v){return typeof v==='number'&&isFinite(v)&&v>=0?v:0;};
+ var list=function(v){return Array.isArray(v)?v:[];};
+ function count(get){
+  var x=num(get(a)), y=num(get(b));
+  if(!z)return Math.max(x,y);
+  return Math.max(0,y+x-num(get(z)));}
+ /* the three way set rule on items keyed by id: mine first in my order, then
+    theirs. Kept when both hold it, or one holds it and base did not. */
+ function merge3(ma,mb,mz,id){
+  var A={}, B={}, Z=null, out=[], seen={};
+  ma.forEach(function(x){var k=id(x);if(k!==null)A[k]=1;});
+  mb.forEach(function(x){var k=id(x);if(k!==null)B[k]=1;});
+  if(z){Z={}; mz.forEach(function(x){var k=id(x);if(k!==null)Z[k]=1;});}
+  function keep(k){return !Z||(A[k]&&B[k])||(A[k]&&!Z[k])||(B[k]&&!Z[k]);}
+  ma.concat(mb).forEach(function(x){var k=id(x);if(k===null||seen[k]||!keep(k))return;seen[k]=1;out.push(x);});
+  return out;}
+ var uni=merge3(list(a.unique),list(b.unique),list(z&&z.unique),function(k){return str(k)?k:null;});
+ var have={}; uni.forEach(function(k){have[k]=1;});
+ o.unique=uni;
+ o.lines=count(function(m){return m.lines;});
+ o.relLines=count(function(m){return m.relLines;});
+ o.truthLines=count(function(m){return m.truthLines;});
+ o.heavy=meterHeavySort(merge3(list(a.heavy),list(b.heavy),list(z&&z.heavy),function(k){return str(k)&&have[k]?k:null;}));
+ var firstOk=function(f){return f&&str(f.k)&&typeof f.t==='string'&&!isNaN(Date.parse(f.t))?f.k:null;};
+ var fs=merge3(list(a.firsts),list(b.firsts),list(z&&z.firsts),firstOk), fk={};
+ list(a.firsts).concat(list(b.firsts)).forEach(function(f){
+  if(firstOk(f)===null)return;
+  if(!fk[f.k]||Date.parse(f.t)<Date.parse(fk[f.k].t))fk[f.k]={k:f.k,t:f.t,nm:typeof f.nm==='string'?f.nm:f.k};});
+ o.firsts=fs.map(function(f){return fk[f.k];}).sort(function(x,y){return Date.parse(x.t)-Date.parse(y.t);});
+ function when(v){return typeof v==='string'&&!isNaN(Date.parse(v))?v:null;}
+ function pick(x,y,early){x=when(x);y=when(y);return !x?y:!y?x:((Date.parse(x)<=Date.parse(y))===early?x:y);}
+ function date(k,early){
+  var x=when(a[k]), y=when(b[k]);
+  if(z){var w=when(z[k]); if(x===w)return y; if(y===w)return x;}
+  return pick(x,y,early);}
+ o.first=date('first',true); o.last=date('last',false); o.giftAt=date('giftAt',true);
+ var qa=(a.qr&&typeof a.qr==='object')?a.qr:{}, qb=(b.qr&&typeof b.qr==='object')?b.qr:{},
+  qz=(z&&z.qr&&typeof z.qr==='object')?z.qr:{}, chk={};
+ var runId=function(r){return r&&typeof r.id==='string'&&!qrRunWhy(r,{})?r.id:null;};
+ var runs=merge3(list(qa.runs),list(qb.runs),list(qz.runs),runId).filter(function(r){
+  if(chk[r.id])return false; chk[r.id]=1; return true;}).map(function(r){return {id:r.id,at:r.at,keys:r.keys};});
+ runs.sort(function(x,y){return Date.parse(x.at)-Date.parse(y.at);});
+ o.qr={runs:runs.slice(Math.max(0,runs.length-QR_RUNS_MAX)),
+  lines:Math.min(uni.length,count(function(m){return m.qr&&m.qr.lines;}))};
+ return o;}
+
+/* ============================================================
    RERUN V2, round OG. His words: "rerunning is a line you marked heavy. And
    it would go back into that kind of where it would sit in that bell curve."
    And of the release itself: "there's a structural flow to the release. We
@@ -2051,11 +2479,12 @@ function meterRun(p,keys,at){
    opens the lowest unopened number first, and a key is address, channel and
    that number. So a line's place on the curve is its line number, ascending,
    and nothing is invented here: no rating per line exists and none is added.
-   What is NOT in the code is the curve as a shape. relLine says the printed
-   card's five lines round and round (cardLine reads i modulo the card's depth)
-   and says one sentence for every number at an address with no card, so the
-   words at line 7 are the words at line 2. The number orders the rerun and
-   does not yet change a sentence. The hertz per seat (FLOWSEAT) is a tone and
+   This paragraph said the printed card's five lines came round and round, so
+   the words at line 7 were the words at line 2. Since 1 December they are
+   not: past the printed lines relLine reads the generator in engine/data/
+   cards.js, which builds line n in band c3Band(n+1), so the words do climb
+   with the number. What this function reads is still the number alone and
+   no rating per line. The hertz per seat (FLOWSEAT) is a tone and
    the lever's bell (compute.js) is over an address's weight, and neither is
    an intensity per line, so neither is read here. The questions this leaves
    are in DECISIONS.md under round OG.
@@ -2085,7 +2514,14 @@ function meterHeavyWhy(p,k){
  if(!m||+m[3]>=LINES_PER_CH)
   return 'is not a line key, address:channel:line with the line under '+LINES_PER_CH;
  var open=(p&&p.meter&&Array.isArray(p.meter.unique))?p.meter.unique:[];
- if(open.indexOf(k)<0)return 'is not a line this record has opened';
+ /* OR SAID, 4 December. A mark is on the sentence that was heard, and a
+    pass says positions down the card that were never a head line, so they
+    are in the said ledger (meterSaidHas, engine/relstate.js) and not in
+    unique. Before this, a mark on pass 7 could only be kept as the head line
+    of its block, whose words it never was. Still nothing that was never
+    opened or said, so a mark cannot invent ground. */
+ if(open.indexOf(k)<0&&!(typeof meterSaidHas==='function'&&meterSaidHas(p,k)))
+  return 'is not a line this record has opened or said';
  return null;}
 /* the stored order: address, then channel, then line as a number. Called on
    keys that already passed meterHeavyWhy, because it parses them. */
@@ -2330,6 +2766,15 @@ function pImport(txt,keepId){
  var o; try{ o=JSON.parse(txt); }catch(e){ IMPORT_ERR=['not valid JSON']; return null; }
  var v=validateProfile(o);
  if(!v.ok){ IMPORT_ERR=v.errs; return null; }
+ /* A BACKUP IS A RECORD OF WORK, NOT PROOF OF PAYMENT. J11: a pasted
+    plan:{tier:'four',status:'active'} used to open every paid sight layer.
+    A JSON file, URL fragment and sync snapshot are all user-editable; even
+    a syntactically valid plan in them cannot carry billing authority.
+    Start from the engine's canonical free plan. A legitimate signed-in
+    subscription is applied separately by ui/auth.js from /v1/me, and
+    offline imports remain free until the server can verify them.
+    This is a client display boundary, not a substitute for server gates. */
+ v.profile.plan=blankProfile('Imported').plan;
  /* A RECORD THAT REACHED THIS BOUNDARY IS NEVER A BLANK FIRST RUN. The
     onboarding tour exists for a person with nothing read yet; the quiz
     link, a pasted record and a restored file all carry a real story

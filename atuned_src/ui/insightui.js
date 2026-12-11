@@ -11,11 +11,14 @@
    panel. I don't think the nested complex or super complex, hyper complex,
    etc. on that right rail is the way to go. Let's unnest them."
 
-   Two things live here. railInsight writes the reading: what is selected,
-   three paragraphs, the dots, and one Release. railStack writes the stack:
-   six levels from Superego down, flat, each a header and its bars. The words
-   come from engine/insight.js (insightRead), which returns segments the
-   screen and the voice both render from, so the two cannot drift.
+   What lives here since 30 November (THE DISPLAY, below, says why each part
+   moved): railInsight writes the reading, what is selected on one line and
+   its four registers in a fixed screen; the pager that pages them, drawn
+   under Release at the Chain's foot; and the one door from the rail to a
+   release, the Imprints picker. The stack this paragraph used to name,
+   railStack and its six levels, is cut. The words come from
+   engine/insight.js (insightRead), which returns segments the screen and the
+   voice both render from, so the two cannot drift.
 
    ONE SELECTION DRIVES IT. A pattern is S.pin, as it always was. Every other
    door that opens a card in the Selection section (an address, a child
@@ -30,52 +33,76 @@
    "icons, not full words, on one horizontal row", 16 November's square
    buttons, 14 November's press-an-icon-to-make-a-selection). The tab's
    Built from, Feeds and Reading well (insightSay). The Blueprint domain card
-   at the top of the rail. This file keeps one thing from the 14 November
-   ruling: a level header says its symbol first, then its word, then its
-   count.
+   at the top of the rail.
    ============================================================ */
+/* THE DISPLAY, 30 November. His words on the Body page, which made this a
+   real build after three rounds of a mockup (Readout, round 2, approved with
+   "wire in this one"): "The insight panel itself needs to be a fixed size.
+   It's like a display... Anything outside of that, like the superego or the
+   chain, that shows up underneath that." What that moved, each named once:
+
+   THE READING IS ONE SCROLL IN A FIXED SCREEN. #insight sits in #insdisp
+   (shell/body.html), whose height is the display's and never the words':
+   600 on a 1000 tall desktop and 506 on a phone, clamp(504px,60vh,600px) in
+   shell/head.html, his "increase it by another... like 20%. So you can show
+   more text." The four registers stand one under the other inside it, each
+   headed by Source AI's mark and its own name, the one being read lit and
+   the rest dimmed. One register at a time in a 600 pixel screen left the
+   short ones, What it is first, a few lines over empty glass, which is the
+   dead space the Dashboard ruling forbids. Every register has its own
+   heading now, so a paragraph no longer opens on a bold label.
+
+   THE HEADER IS ONE LINE. His words, round 2: "they're stacked... I want
+   everything to fit on one line." Ring, name, percent. The kind (super
+   complex, saboteur) is carried by the ring: its symbol already, and now its
+   meaning from the glossary on hover, tap and focus, printed on the Chain
+   row underneath it in any case. The name holds one line from 16 down to a
+   14 pixel floor (insFit), and a name too long for that breaks once,
+   balanced (a name of two patterns joined by a plus can take a third line
+   in the 1600 rail), and is never cut: the old ellipsis cut "Predatory / Grandiosity"
+   mid word on a phone.
+
+   NO STACK. His words: "anything that is beneath a summary panel, like where
+   it says justification, entitlement, etc., we're going to cut that out."
+   The Superego bars, the five pattern levels, the child emotions under them
+   and Pick several went with it. The press that chooses what to release is
+   the Imprints page's own picker now (insRelOpen, below), so a second
+   picker in the rail would be the same choice in two places. stkLineage
+   stays: the Chain reads it to keep a rung on the selection's own line.
+
+   RELEASE OPENS THE PICKER. Pressing Release here called insRunGo, which ran
+   relPick and relBegin straight off the rail, so a person was in the
+   protocol before seeing what it would release, and could not take one
+   address out. It fills IMP_PICK with this selection's addresses and opens
+   Imprints, where the bank shows them picked and the release beside it runs
+   exactly what is picked (stRelModel, ui/storyui.js).
+
+   THE PAGER GOES LEFT AND RIGHT. His words, approving the display: "instead
+   of the arrows going up and down, which is odd, have it go left and right,
+   which is the way people read." Under Release, at the foot of the Chain
+   (railChain, ui/inforail.js): back, one ring a register on a line, forward.
+   The arrow keys and a sideways swipe on the reading already paged left and
+   right, so the control now points the way the hand already moves. It
+   replaces two controls the mockup carried, a pair of up and down chevrons
+   inside the display and a strip of four glyphs under Release, both paging
+   the same four registers: two controls that set one thing is the defect
+   the 27 November ruling names. */
 var INS_SEL=null, INS_PENDING=null, INS_PAGE=0, INS_KEY='', INS_OUT=null;
-/* a level that has been opened past its six heaviest bars, in memory only,
-   so a stored profile can never carry a stale key for it */
-var STK_MORE={};
-var STK_CAP=6;
-/* PICK SEVERAL, 20 November, his words on this rail: "I should be able to
-   select the patterns from here that I want to release." relPick already
-   takes an array and runs it as one release; only this rail asked for one row
-   at a time. A pick is stored as what it names, {kind,nm} or {kind:'addr',i},
-   never as a row object or a data-si index, because computeSeen rebuilds r on
-   every render and an index goes stale between the press and the release. It
-   is resolved through insightCanRelease, the single glyph's own route, at the
-   moment Release is pressed. Kept apart from S.pin: pressing a bar still pins
-   and opens its reading, the ring picks, and neither writes to the other. In
-   memory only, and dropped when the person changes (STK_PICK_FOR), so one
-   person's picks can never be released against another's record. */
-var STK_PICKING=false, STK_PICK=[], STK_PICK_FOR=null;
-var STK_PICKOFF=chainRing(12,12,8.2);
-var STK_PICKON=chainRing(12,12,8.2)+'M8.2 12.2l2.6 2.6 5-5.4';
-/* STK_AMP IS THE SAME FOUR THE LEFT RAIL'S OWN SUPEREGO SECTION SHOWS,
-   AMP_FOUR in ui/ui.js, his own 18 November ruling, "4 icons horizontal":
-   round FD, 21 November, read AMPLIFIER directly instead (all six rows),
-   which broke that ruling (tests/psychepanel.js) without this stack's own
-   gate noticing, and is reverted here to stay in step with the rail. */
-var STK_AMP=['Justification','Entitlement','Perfectionism','Obsession'];
-/* the Superego's own mark: a ring with an arc built round it, the defense
-   that stands round a pattern once it is already there. Ring, not fill. */
-var STK_EGOGLYPH=chainRing(12,12,4)+'M12 3.4a8.6 8.6 0 018.6 8.6';
+/* THE LATERAL PAGE, 4 December. INS_PAGE is still the register (0 to 4, what
+   the voice and the pager's rings count). INS_SUB is the screen inside it, 0
+   unless a register's words run past the fixed screen and continue on the
+   next. INS_SUBS says how many screens each register took at this width, and
+   INS_FLAT lists every screen in order, {reg, sub}, which is what back and
+   forward walk. INS_FKEY is the last focus the harmonic hook was told. */
+var INS_SUB=0, INS_SUBS=[], INS_FLAT=[], INS_FKEY=null, INS_FTAB=null;
+/* which registers of this selection have been on screen, so the pager can
+   draw a read one apart from one still ahead. In memory only, and keyed by
+   the selection, so a new selection starts unread. */
+var INS_SEEN={};
 var INS_RUNGLYPH='<circle cx="12" cy="12" r="8.2"/><path d="M10.2 8.6l5 3.4-5 3.4z"/>';
 var INS_ADDRGLYPH=chainRing(12,12,6.5)+'M12 3v3M12 18v3M3 12h3M18 12h3';
 var INS_PLAINGLYPH=chainRing(12,12,6.5);
-/* the levels, top down, and where each one's words come from. A tip is read
-   once the glossary has loaded, never at declaration time. */
-var STK_LEVELS=[['ego','Superego'],['sup','Super complexes'],['hy','Hyper complexes'],
- ['cx','Complexes'],['sab','Saboteurs'],['fet','Child emotions']];
-function stkTipOf(k){
- var t={
-  ego:unpackOf('Superego')||'The layer that builds a defense around a pattern once it is already there.',
-  sup:unpackOf('super complex'), hy:unpackOf('hyper complex'), cx:unpackOf('complex'), sab:unpackOf('saboteur'),
-  fet:unpackOf('child emotions')};
- return t[k]||'';}
-function stkGlyphOf(k){return k==='ego'?STK_EGOGLYPH:CHAINGLYPH[k];}
+var INS_BACK='<path d="M14.5 6.5L9 12l5.5 5.5"/>', INS_FWD='<path d="M9.5 6.5L15 12l-5.5 5.5"/>';
 
 /* ---------- the selection ---------- */
 /* a door says what it is about to open. rdShell takes it, once. */
@@ -90,13 +117,35 @@ function insSelNow(){
  if(typeof S!=='undefined'&&S.pin&&S.pin.kind&&INS_LIST[S.pin.kind])return {kind:S.pin.kind,nm:S.pin.nm};
  return null;}
 /* what the engine is told that only the host knows */
+/* THE PERSON'S OWN WORDS, for the reading, 6 December (R03). insightEvidence
+   (engine/insight.js) reads them off the loaded record; this only decides
+   when it may and keeps the answer while nothing it depends on has moved.
+   It may only while S.rec names CURP, the binding readHeld asks, so a
+   worked example or a profile switched mid read hands the reading nothing.
+   The key holds each entry's time, length, verdicts, Yes answers and place
+   answers, so a correction or a rejection reads fresh on the next render
+   and a stale interpretation is never repeated. The index stays in memory
+   on this page and is never stored or sent. */
+var INS_EV={key:'',ev:null};
+function insEvidenceNow(){
+ try{
+  var p=(typeof CURP!=='undefined')?CURP:null;
+  if(!p||typeof p.id!=='string'||!p.id||S.rec!==p.id||typeof insightEvidence!=='function')return null;
+  if(typeof showOnly==='function'&&showOnly(p))return null;
+  var ents=(p.story&&Array.isArray(p.story.entries))?p.story.entries:[];
+  var key=JSON.stringify([p.id,ents.map(function(e){return e?[e.t,String(e.text||'').length,(e.verdicts||[]).length,
+   JSON.stringify(e.verdicts||[]),(e.ob&&e.ob.yes||[]).join(','),(e.placed||[]).length]:0;})]);
+  if(INS_EV.key!==key){INS_EV.key=key; INS_EV.ev=insightEvidence(p);}
+  return INS_EV.ev;
+ }catch(e){return null;}}
 function insCtx(){
  var rel={};
  try{((CURP&&CURP.meter&&CURP.meter.unique)||[]).forEach(function(k){rel[String(k).split(':')[0]]=true;});}catch(e){}
  var from='default';
  try{from=(CURP&&CURP.soul&&CURP.soul.from)||'default';}catch(e){}
  return {safe:(typeof stSafe==='function')&&!!stSafe(), released:rel,
-  rank:(typeof avRank==='function')?avRank:null, soulFrom:from};}
+  rank:(typeof avRank==='function')?avRank:null, soulFrom:from,
+  rec:(typeof S!=='undefined'&&typeof S.rec==='string')?S.rec:'', evidence:insEvidenceNow()};}
 function insGraph(){
  try{return (typeof tsCurrentGraph==='function')?tsCurrentGraph():null;}catch(e){return null;}}
 /* ONE ANSWER, FOR THE PILL, THE RUN GLYPH ON A BAR AND THE THIRD PARAGRAPH.
@@ -112,34 +161,99 @@ function insWhySay(why){
  return why==='over'?'This is the opposite pushed past where it helps. A release has nothing to work here.'
   :why==='quiet'?'Nothing here holds charge yet, so there is nothing to release.'
   :why==='safe'?'':'A release cannot run here.';}
-/* the one door to a run, shared by the pill and every bar's run glyph, and
-   since 20 November it goes past the card into the run itself (insRunGo) */
-function insRunRelease(sel){
- var r=computeSeen(), x=insightCanRelease(sel,r);
+/* THE ONE DOOR FROM THE RAIL TO A RELEASE, 30 November: the Imprints picker,
+   with this selection's addresses already picked. It replaces insRunGo, which
+   from 20 November went straight into the protocol ("I should be able to
+   click run release, and they take me to the release protocol") on the
+   grounds that the rail was where the choosing happened, through Pick
+   several and its dose. That picker went with the stack, so a press here was
+   a run nobody had chosen the contents of. The Imprints page is where the
+   choosing is now: its bank shows each address picked, a person can take
+   one out, and the release beside it runs exactly what is picked
+   (stRelModel, ui/storyui.js), which is the full screen protocol it always
+   was. The refusals are the same ones, in the same words, through
+   insightCanRelease, so the safety check still hides the offer here. Every
+   earlier pick is cleared first: picks left from another pattern would run
+   with this one under its name. */
+function insRelOpen(sel){
+ var r=computeSeen(), x=insReleasePlan(sel,r);
  if(!x.ok){var say=insWhySay(x.why); if(say)status(say,'warn'); return false;}
- return insRunGo(x.ids);}
-/* STRAIGHT INTO THE PROTOCOL, 20 November, overriding 18 November's "opens the
-   card and never starts a run" above. His words on this rail: "I should be
-   able to click run release, and they take me to the release protocol." The
-   rail is where the choosing happens now (what, and with Pick several, how
-   many and at what dose), so the setup card would be the same choice asked a
-   second time. The protocol itself stays full screen: in the 268px rail its
-   820px text column and the two channel tallies, the left and right split,
-   do not fit, and a narrow run would be those cut without saying so.
-   The card still stands, and is the one thing shown, wherever beginning would
-   be wrong: a worked example (showOnly, relBegin refuses it anyway), a spent
-   allowance (an empty plan, which relBegin would run as a run of no lines that
-   still released every picked address at its end), and the onboarding mini
-   dose, whose card is the promise of four lines. Nothing is charged here: the
-   meter is written in relCoolDown, at the end, as before. The press is still
-   the browser's user gesture, so the opening sound plays as it did off the
-   card's own Release. */
-function insRunGo(ids){
- if(typeof relPick!=='function'||!ids||!ids.length)return false;
- relPick(ids);
- var example=typeof showOnly==='function'&&showOnly();
- if(RUN.open&&!RUN.mini&&!example&&(RUN.plan||[]).length&&typeof relBegin==='function')relBegin();
+ IMP_PICK={}; x.ids.forEach(function(i){IMP_PICK[i]=1;});
+ setTab(TAB.IMPRINTS); render();
+ if(typeof stRelPanel==='function')stRelPanel();
+ /* a marked thing that holds nothing to release is named and left out, never dropped in silence */
+ if(x.set&&x.skipped&&x.skipped.length)status(x.skipped.length===1?'One marked pattern holds nothing to release and was left out.'
+  :x.skipped.length+' marked patterns hold nothing to release and were left out.','warn');
  return true;}
+/* ============================================================
+   THE MARKED SET, 4 December, slice B of the owner's brief (R19, R20). A
+   person marks patterns and addresses for release without moving the
+   reading: a mark changes the Chain and Parts rows and nothing else, so it
+   never changes the focus, the page, the voice or the sound, and never calls
+   insHarmFollow. The set is page memory, in this tab only: it is not the
+   record, it is not saved, and a new profile empties it. Release hands
+   Imprints ONLY the marked set when there is one, and the focused subject
+   when there is none (the 30 November behaviour), each address once
+   (insightReleaseSet, engine/insight.js).
+   ============================================================ */
+var INS_MARK={}, INS_MARKP=null;
+function insMarkedSels(r){
+ if(typeof CURP!=='undefined'&&INS_MARKP!==CURP){INS_MARK={}; INS_HIST=[]; INS_MARKP=CURP;}
+ var out=[];
+ Object.keys(INS_MARK).forEach(function(k){
+  var sel=insMarkSel(k);
+  if(sel&&insMarkLive(sel,r))out.push(sel); else delete INS_MARK[k];});
+ return out;}
+/* what a press on Release would hand to Imprints: the marked set if any,
+   otherwise the focused subject. The host's safety check hides both. */
+function insReleasePlan(sel,r){
+ var ctx=insCtx(), marks=insMarkedSels(r);
+ if(marks.length){
+  var x=insightReleaseSet(marks,r,ctx); x.set=true; x.marked=marks.length;
+  if(x.ok&&ctx.safe){x.ok=false; x.ids=[]; x.first=null; x.why='safe';}
+  return x;}
+ var y=sel?insightCanRelease(sel,r,ctx):{ok:false,ids:[],first:null,why:'none'};
+ y.marked=0; return y;}
+function insMarkToggle(key){
+ if(INS_MARK[key])delete INS_MARK[key]; else INS_MARK[key]=1;
+ /* the Chain and Parts only: the reading is not rebuilt, so nothing in it moves */
+ if(typeof railChain==='function')railChain(computeSeen());
+ var b=document.querySelector('[data-mk="'+key.replace(/["\\]/g,'\\$&')+'"]'); if(b&&b.focus)b.focus();}
+/* ============================================================
+   EXPLORE AND BACK, 4 December (R17, R18). Pressing a part, or a rung of the
+   Chain, refocuses the reading on it through the same doors the Chain always
+   used; the subject it left, and the screen it was on, are kept so Back can
+   return to them. Back through subjects is a different control from the
+   pager's back through screens. The trail is page memory, never the record.
+   A subject chosen any other way starts a new trail, and clearing the focus
+   ends it.
+   ============================================================ */
+var INS_HIST=[], INS_GO=0;
+function insFocusSel(sel){
+ var r=computeSeen();
+ if(sel.kind==='addr'){var n=BY[sel.i]; if(!n)return false; S.pin=null; runNodeDrill(n); return true;}
+ var o=insFind(r,sel.kind,sel.nm); if(!o)return false;
+ S.pin=o; runDrill(S.pin); render(); return true;}
+function insExplore(sel){
+ /* only a subject Back can put down again is kept: a pattern or an address */
+ var cur=insSelNow(), from=cur&&(INS_LIST[cur.kind]||cur.kind==='addr')?{sel:{kind:cur.kind,nm:cur.nm,i:cur.i},page:INS_PAGE,sub:INS_SUB}:null;
+ var same=!!from&&insSelKey(from.sel)===insSelKey(sel);
+ if(from&&!same)INS_HIST.push(from);
+ INS_GO=1; var ok=false; try{ok=insFocusSel(sel);}finally{INS_GO=0;}
+ if(!ok&&from&&!same)INS_HIST.pop();
+ return ok;}
+function insBack(){
+ var e=INS_HIST.pop(); if(!e)return false;
+ INS_GO=1; var ok=false; try{ok=insFocusSel(e.sel);}finally{INS_GO=0;}
+ if(!ok){status('That one is not in this reading any more.','warn'); insRefresh(); return false;}
+ /* its screen, if it is still there at this width */
+ if(INS_OUT&&e.page<INS_OUT.pages.length)insSync(e.page,e.sub<(INS_SUBS[e.page]||1)?e.sub:0);
+ return true;}
+function insBackHtml(r){
+ if(!INS_HIST.length)return '';
+ var e=INS_HIST[INS_HIST.length-1], nm=insTitle(e.sel,r)||'the last subject';
+ return '<button type="button" class="ins-bk" aria-label="'+esc('Back to '+nm)+'" data-tip-k="Back" data-tip="'+esc('Back to '+nm+', on the screen you left it.')+'">'
+  +svgI(INS_BACK)+'<span class="ins-bkn">'+esc(nm)+'</span></button>';}
 
 /* ---------- what a selection looks like ---------- */
 function insGlyphFor(sel){
@@ -149,9 +263,18 @@ function insGlyphFor(sel){
  return INS_PLAINGLYPH;}
 function insColFor(sel,r){
  try{
-  if(INS_LIST[sel.kind]){var o=insFind(r,sel.kind,sel.nm); return seatCol((leaves(o)[0]||{}).b||'Heart');}
+  /* the seat its charge sits in, patSeat in engine/insight.js, and never its
+     first address, which drew Root's red on patterns Root barely held */
+  if(INS_LIST[sel.kind]){var o=insFind(r,sel.kind,sel.nm), ob=patSeat(o); return ob?seatCol(ob):'var(--accent)';}
   if(sel.kind==='fet'){var c=CHILD.filter(function(x){return x.nm===sel.nm;})[0]; return c?seatCol(c.seat):'var(--accent)';}
   if(sel.kind==='addr'){var n=BY[sel.i]; return n?seatCol(n.b):'var(--accent)';}
+  /* a mask or an archetype takes its own seat's colour, the same lookup
+     ui/analytics.js already uses to colour its own cell, round
+     <ana-squarified-treemap>: the one number is now the same colour in both
+     places, so a hover receipt between the two reads as the same thing lit
+     twice and not two things that happen to agree */
+  if(sel.kind==='mask'){var m=MASKS.filter(function(x){return x.nm===sel.nm;})[0]; return m?seatCol((m.b||['Heart'])[0]):'var(--accent)';}
+  if(sel.kind==='arch'){var a=ARCH.filter(function(x){return x.nm===sel.nm;})[0]; return a?seatCol(a.b):'var(--accent)';}
  }catch(e){}
  return 'var(--accent)';}
 /* WHAT A BOOK LINE SAYS ON HOVER: where it came from, in words */
@@ -165,24 +288,39 @@ function insSegHtml(sg){
    +'<span class="ins-q" data-tip-k="From the record" data-tip="'+esc(insFrom(sg))+'">'+esc(q)+'</span>'
    +esc(sg.text.slice(at+q.length));}
  return esc(sg.text);}
+/* A READING PARAGRAPH THROUGH THE ONE DOOR, Stage 5, as a reading: it names
+   the selected pattern on purpose (the 4 November right rail ruling), and is
+   held to every other rule. The words read are the words drawn, its own
+   heading and segments, so what passed is what shows. */
+function insParaOk(p){
+ if(!p)return false;
+ /* a paragraph carrying the safety line is the door to help, never gated
+    (srcLineSafeSay, ui/storyui.js) */
+ if((p.segs||[]).some(function(sg){return typeof srcLineSafeSay==='function'&&srcLineSafeSay(String(sg.text||'').trim());}))return true;
+ var t=[p.h].concat((p.segs||[]).map(function(sg){return sg.text;})).filter(Boolean).join(' ');
+ return typeof srcLineOk==='function'&&srcLineOk(t,{kind:'reading'});}
 function insParaHtml(p){
  return '<p class="ins-p src-ai"><b>'+esc(p.h)+'</b> '
   +p.segs.map(insSegHtml).join(' ')+'</p>';}
-/* THE FIVE-DOT RULE IN ONE PLACE: the rail never offers a page that has no
-   data, so a dot always leads somewhere */
-function insPagesHtml(out){
- return '<div class="ins-pgs">'+out.pages.map(function(pg,i){
-  return '<div class="ins-pg" data-pg="'+i+'"'+(i===INS_PAGE?' data-on="1"':' aria-hidden="true"')+'>'
-   +pg.paras.map(insParaHtml).join('')+'</div>';}).join('')+'</div>';}
-function insDotsHtml(out){
- if(out.pages.length<2)return '';
- return '<div class="ins-dots" role="group" aria-label="Pages of this reading">'
-  +out.pages.map(function(pg,i){
-   return '<button type="button" class="ins-dot" data-pg="'+i+'"'+(i===INS_PAGE?' aria-current="true"':'')
-    +' aria-label="'+esc(pg.aria)+'" data-tip-k="'+esc('Page '+(i+1))+'" data-tip="'+esc(pg.tip+'.')+'"><i></i></button>';}).join('')+'</div>';}
-function insNoneHtml(){
- return '<div class="ins-none"><b>Nothing selected.</b>'
-  +'<span>Pick an address, a pattern or a row below to read it here.</span></div>';}
+/* OVERRIDDEN, 4 December, same day, by the owner's brief (R13, R31): the empty
+   halo and its tooltip of "Nothing selected" that the Imprints pass drew here
+   (a ring with nothing in it, GL_HALO, its two sentences on hover) is replaced
+   by the wave below. The halo's reasoning stands, the mark carries the empty
+   state and the sentences are reached on hover, tap and focus, and so does the
+   declaration of an empty state (data-say). What changed is the words: they
+   said "Nothing selected" beside a Selection card that could stand open, and
+   the brief rules that contradiction out. */
+/* THE IDLE PANEL IS EMPTY, 5 December, OVERRIDING the wave of 4 December
+   (brief R13, R31) that stood here as insNoneHtml. His words: "The waveform
+   design is terrible... That waveform becomes a button, a harmonic button the
+   user can play just to the left of the source AI button. Remove it from
+   where it is right now." So nothing picked draws nothing here, the display
+   folds away (.ins-disp:has(#insight:empty)), and the first thing under the
+   header is the Selection card when the page has one open (the Body page's
+   region was under a 64 pixel band and the whole Chain), or the Chain when
+   it has none. The halo's and the wave's rule still holds by construction:
+   an empty Insight claims no selection, because it says nothing at all. The
+   button is #insharm (shell/body.html, ui/insharm.js). */
 /* WHERE THE INSIGHT AUDIO BUTTON ATTACHES. The unmerged branch (50c53a04)
    adds a button that speaks one paragraph and opens its release. This is the
    one slot it goes in, called with what is on screen, and it draws nothing
@@ -196,58 +334,286 @@ function insightAudioSlot(out,r){
     from out.pages[INS_PAGE].paras: speak:true segments only, in the order they
     stand, one request a paragraph (the voice server refuses more than 600
     characters at once), the safety line first and never behind the button, and
-    the word release only opening the card (insRunRelease), never starting a
+    the word release only opening the picker (insRelOpen), never starting a
     run. stkSayHold keys on INS_KEY, the selection, since STACK_TAB is gone. */
  return '';}
 
+/* ---------- the display ---------- */
+function insRegName(pg){return INS_REG_NAME[INS_REG.indexOf(pg.reg)]||pg.reg;}
+/* THE FIRST REGISTER CARRIES WHAT THE SELECTION IS MADE OF. The sentence is
+   moved, not written: it is the engine's own "It joins ..." segment, taken
+   off the mechanic page, so What it is never stands as one line in a 600
+   pixel screen. A copy, because insightRead's pages are also what the voice
+   reads, and the move is the screen's. */
+function insPagesOf(out){
+ var pages=out.pages.map(function(pg){return {reg:pg.reg,aria:pg.aria,tip:pg.tip,
+  paras:pg.paras.map(function(p){return {h:p.h,segs:p.segs.slice()};})};});
+ var w=pages.filter(function(p){return p.reg==='what';})[0], m=pages.filter(function(p){return p.reg==='mechanic';})[0];
+ if(w&&m&&w.paras[0])m.paras.forEach(function(p){
+  for(var i=0;i<p.segs.length;i++)if(/^It joins /.test(p.segs[i].text)){w.paras[0].segs.push(p.segs[i]); p.segs.splice(i,1); break;}});
+ return pages;}
+/* A SCREEN OF A REGISTER: Source AI's mark and the register's name, then its
+   words. The page's own heading replaces the bold label each paragraph opened
+   on, which said the same name a second time. A register that continues
+   repeats the mark and name and says which part it is to a screen reader;
+   the sighted reader has the pager's pips. */
+function insRegTip(pg){
+ var g=pg.reg==='inversion'?unpackOf('the inversion'):'';
+ return pg.tip+'.'+(g?' '+g:'');}
+function insSecHtml(pg,reg,sub,subs,inner){
+ var nm=insRegName(pg);
+ return '<section class="ins-pg" data-pg="'+reg+'" data-sub="'+sub+'" data-reg="'+esc(pg.reg||'')+'"'
+  +(subs>1?' aria-label="'+esc(nm+', part '+(sub+1)+' of '+subs)+'"':'')+'>'
+  +'<div class="ins-rg">'+srcMark()+'<span class="ins-rn" tabindex="0" data-tip-k="'+esc(nm)+'" data-tip="'+esc(insRegTip(pg))+'">'+esc(nm)+'</span></div>'
+  +'<p class="ins-p src-ai">'+inner+'</p></section>';}
+/* the clauses of a page, every paragraph's, in order: the unit a screen is
+   filled with, and never cut inside */
+function insAtoms(pg){
+ /* a paragraph the one door refuses (Stage 5, insParaOk) is not drawn, here as everywhere */
+ var a=[]; pg.paras.forEach(function(p){if(!insParaOk({segs:p.segs}))return; p.segs.forEach(function(sg){a.push({html:insSegHtml(sg),text:sg.text});});});
+ return a;}
+/* THE TRACK, 4 December: every register on one row, one screen wide each,
+   slid sideways. Built a screen a register and then fitted (insPaginate). */
+function insPagesHtml(pages){
+ return '<div class="ins-pgs">'+pages.map(function(pg,i){
+  return insSecHtml(pg,i,0,1,insAtoms(pg).map(function(x){return x.html;}).join(' '));}).join('')+'</div>';}
+/* THE FLAT LIST OF SCREENS, and where the current one is in it */
+function insFlatten(){
+ INS_FLAT=[]; var L=INS_OUT?INS_OUT.pages.length:0;
+ for(var i=0;i<L;i++)for(var j=0;j<(INS_SUBS[i]||1);j++)INS_FLAT.push({reg:i,sub:j});}
+function insFlatAt(reg,sub){
+ for(var i=0;i<INS_FLAT.length;i++)if(INS_FLAT[i].reg===reg&&INS_FLAT[i].sub===sub)return i;
+ return 0;}
+/* A REGISTER THAT DOES NOT FIT CONTINUES, never scrolls, never shrinks and is
+   never cut (the owner's brief, R08: "Vertical scrolling: Replace with lateral
+   pagination, no vertical scroll in the Insight experience."). Measured on the
+   screen as it is drawn: a section is the height of the screen, so its
+   content running past it is exactly "does not fit". The register's clauses
+   go in one at a time and a new screen starts at the clause that overflows. A
+   single clause taller than the whole screen, which no record holds at any
+   width measured, is split at a word so the rule holds even then. A hidden
+   rail measures nothing and is fitted on its next render. */
+function insWordParts(text,fits){
+ var w=String(text).split(/\s+/), out=[], i=0;
+ while(i<w.length){
+  var lo=1, hi=w.length-i, best=1;
+  while(lo<=hi){var mid=(lo+hi)>>1; if(fits(esc(w.slice(i,i+mid).join(' ')))){best=mid; lo=mid+1;} else hi=mid-1;}
+  out.push(esc(w.slice(i,i+best).join(' '))); i+=best;}
+ return out;}
+function insPaginate(){
+ var rd=document.getElementById('insrd'); if(!rd||!INS_OUT)return false;
+ var tr=rd.querySelector('.ins-pgs'); if(!tr||!rd.clientWidth||!rd.clientHeight)return false;
+ var secs=[].slice.call(tr.children), subs=[];
+ secs.forEach(function(sec,i){
+  var pg=INS_OUT.pages[i], p=sec.querySelector('.ins-p'), atoms=insAtoms(pg);
+  var fits=function(h){p.innerHTML=h; return sec.scrollHeight<=sec.clientHeight+1;};
+  if(fits(atoms.map(function(x){return x.html;}).join(' '))){subs[i]=1; return;}
+  var groups=[], cur=[];
+  atoms.forEach(function(a){
+   if(cur.length&&fits(cur.concat([a.html]).join(' '))){cur.push(a.html); return;}
+   if(cur.length){groups.push(cur); cur=[];}
+   if(fits(a.html)){cur=[a.html]; return;}
+   var parts=insWordParts(a.text,fits); cur=[parts.pop()]; parts.forEach(function(x){groups.push([x]);});});
+  if(cur.length)groups.push(cur);
+  subs[i]=groups.length;
+  sec.insertAdjacentHTML('beforebegin',groups.map(function(g,j){return insSecHtml(pg,i,j,groups.length,g.join(' '));}).join(''));
+  sec.parentNode.removeChild(sec);});
+ INS_SUBS=subs; insFlatten();
+ if(INS_PAGE>=subs.length)INS_PAGE=0;
+ if(INS_SUB>=(subs[INS_PAGE]||1))INS_SUB=0;
+ return true;}
+/* the track slid to the current screen, or set there with no slide (a new
+   build of the track is not a movement). Quiet and reduced motion never slide
+   either, in the stylesheet, so the screen simply changes. */
+function insTrack(slide){
+ var tr=document.querySelector('#insrd .ins-pgs'); if(!tr)return;
+ var fp=insFlatAt(INS_PAGE,INS_SUB);
+ if(!slide)tr.classList.add('ins-nt');
+ tr.style.setProperty('--fp',fp);
+ tr.querySelectorAll('.ins-pg').forEach(function(sec){
+  var on=+sec.getAttribute('data-pg')===INS_PAGE&&+sec.getAttribute('data-sub')===INS_SUB;
+  if(on)sec.setAttribute('data-on','1'); else sec.removeAttribute('data-on');});
+ if(!slide){void tr.offsetWidth; tr.classList.remove('ins-nt');}}
+/* THE HEADER, ONE LINE: the ring, the name, the percent. The kind rides on
+   the ring, a 44 pixel target round a 24 pixel ring, with the glossary's
+   meaning on hover, tap and focus. An overshot pattern says what overshot
+   means after what its kind means. */
+function insIdHtml(sel,r,out,srcAttr){
+ var col=insColFor(sel,r), kw=out.id.kindWord||'';
+ var fig=out.id.fig&&out.id.fig!==PCT_DASH?'<span class="ins-fg">'+esc(out.id.fig)+'</span>':'';
+ var say='';
+ try{say=unpackOf(kw.split(',')[0].toLowerCase())||''; if(/overshot/i.test(kw)){var o2=unpackOf('overshot'); if(o2)say+=' '+o2;}}catch(e){}
+ return '<div class="ins-id" style="--c:'+col+'">'
+  +'<span class="ins-rk" tabindex="0" role="img" aria-label="'+esc(kw)+'"'+(say?' data-tip-k="'+esc(kw)+'" data-tip="'+esc(say)+'"':'')+'>'
+  +'<span class="ins-ring" aria-hidden="true">'+svgI('<path d="'+insGlyphFor(sel)+'"/>')+'</span></span>'
+  +'<span class="ins-idt"'+srcAttr+' style="--lc:'+col+'"><span class="ins-nm">'+esc(out.id.title)+'</span></span>'+fig+'</div>';}
+/* the name holds one line from 16 down to the 14 pixel floor, then breaks
+   once, balanced. Measured on a rail that is drawn: a hidden rail measures
+   nothing, and the next render, which every tab change is, fits it then. */
+function insFit(){
+ var el=document.querySelector('#insight .ins-nm'); if(!el||!el.clientWidth)return;
+ el.classList.remove('ins-wrap');
+ for(var z=16;z>=14;z-=0.5){el.style.fontSize=z+'px'; if(el.scrollWidth<=el.clientWidth+0.5)return;}
+ el.style.fontSize='14px'; el.classList.add('ins-wrap');}
+
 function railInsight(r){
  var host=document.getElementById('insight'); if(!host)return;
+ /* Revoke the old voice session before the rail paints a new selection. */
+ if(typeof fieldSayHold==='function')fieldSayHold();
+ /* the talk ring's words follow the page it is on (ui/stksay.js) */
+ if(typeof fieldSayHelloPaint==='function')fieldSayHelloPaint();
  var slot=document.getElementById('insaudio');
+ /* ON THE JOURNAL THE PANEL SUMS UP THE CONVERSATION, and only that, 1
+    December (stConvSumHtml, ui/storyui.js, has his words). No selection is
+    read here, so nothing here says Nothing selected, and the Chain under it
+    stands down too (railChain, ui/inforail.js) */
+ if(typeof TAB!=='undefined'&&S.tab===TAB.STORY&&typeof stConvSumHtml==='function'){
+  INS_OUT=null; INS_KEY=''; host.innerHTML=stConvSumHtml(); if(slot)slot.innerHTML='';
+  /* no focus is read here, but a profile switched on the Journal still
+     changes whose field the hum plays (insHarmReread, ui/insharm.js) */
+  if(typeof insHarmReread==='function'&&typeof INSH!=='undefined'&&INSH.seen)insHarmReread(r||computeSeen());
+  var none=document.getElementById('insnone'); if(none)none.onclick=stType; return;}
+ /* ON THE AVATAR'S BECOMING VIEW THE PANEL IS SOURCE AI'S QUESTION, AVF-S3a,
+    11 December, the Journal's pattern above: the corner that stood in the
+    middle of the work row moved here, and avAiPaint (ui/avatarui.js) owns
+    what it writes. Every other Avatar view reads a selection as before. */
+ if(typeof TAB!=='undefined'&&S.tab===TAB.INTAKE&&typeof avAiPaint==='function'&&avAiPaint()){
+  INS_OUT=null; INS_KEY=''; if(slot)slot.innerHTML=''; return;}
  r=r||computeSeen();
  INS_OUT=null;
  /* a record nobody has read says nothing here: the doors are the one thing
     that speaks (#start), and a zero nobody entered is not a reading */
- if(r.unread){INS_KEY=''; host.innerHTML=''; if(slot)slot.innerHTML=''; return;}
+ if(r.unread){INS_KEY=''; INS_HIST=[]; insFollow(null,r); host.innerHTML=''; if(slot)slot.innerHTML=''; return;}
  var sel=insSelNow();
  /* a selection that was put down and picked up again is a new selection, so it
     starts on its first page: the key is forgotten whenever nothing is read */
- if(!sel){INS_KEY=''; host.innerHTML=insNoneHtml(); if(slot)slot.innerHTML=''; return;}
+ if(!sel){INS_KEY=''; INS_HIST=[]; insFollow(null,r); host.innerHTML=''; if(slot)slot.innerHTML=''; return;}
  var ctx=insCtx();
  var out=insightRead(sel,r,insGraph(),ctx);
- if(!out.ok){INS_KEY=''; host.innerHTML=insNoneHtml(); if(slot)slot.innerHTML=''; return;}
- if(out.id.key!==INS_KEY){INS_KEY=out.id.key; INS_PAGE=0;}
+ if(!out.ok){INS_KEY=''; INS_HIST=[]; insFollow(null,r); host.innerHTML=''; if(slot)slot.innerHTML=''; return;}
+ if(out.id.key!==INS_KEY){INS_KEY=out.id.key; INS_PAGE=0; INS_SUB=0; if(!INS_GO)INS_HIST=[];}
  if(INS_PAGE>=out.pages.length)INS_PAGE=0;
- INS_OUT=out;
- var rel=insightCanRelease(sel,r,ctx);
- var fig=out.id.fig&&out.id.fig!==PCT_DASH?'<span class="ins-fg">'+esc(out.id.fig)+'</span>':'';
- host.innerHTML=
-  '<div class="ins-id" style="--c:'+insColFor(sel,r)+'">'
-   +'<span class="ins-ring" aria-hidden="true">'+svgI('<path d="'+insGlyphFor(sel)+'"/>')+'</span>'
-   +'<span class="ins-idt"><span class="ins-nm">'+esc(out.id.title)+'</span>'
-   +'<span class="ins-kd">'+esc(out.id.kindWord)+'</span></span>'+fig+'</div>'
+ var pages=insPagesOf(out); out.pages=pages; INS_OUT=out;
+ insFollow(sel,r);
+ (INS_SEEN[INS_KEY]=INS_SEEN[INS_KEY]||{})[INS_PAGE]=1;
+ /* THE RECEIPT. A mask or an archetype reached here from its own cell on the
+    squarified treemap, round <ana-squarified-treemap>, his words on Mockup
+    C: "receipts" cross-linking the reading back to the cell it is about.
+    data-src carries the same key format the treemap cell wears
+    (data-lens + ':' + data-nm), so ui/analytics.js's hover/focus delegate
+    can light the two together without this file knowing a treemap exists.
+    Harmless on every other kind of selection: the key is simply never
+    matched there. */
+ var srcKey=(sel.kind==='mask'||sel.kind==='dom'||sel.kind==='arch')?sel.kind+':'+sel.nm:'';
+ var srcAttr=srcKey?' data-src="'+esc(srcKey)+'"':'';
+ host.innerHTML=insBackHtml(r)+insIdHtml(sel,r,out,srcAttr)
   +'<div class="ins-rd" id="insrd" tabindex="0" role="group" aria-roledescription="carousel"'
-   +' aria-label="Source AI\'s reading of '+esc(out.id.title)+'">'
-   +'<div class="ins-mk">'+srcMark()+'<span>Source AI\'s reading</span></div>'
-   +insPagesHtml(out)+'</div>'
-  +insDotsHtml(out)
-  +(rel.ok?'<div class="ins-rel"><button type="button" class="btn" id="bRel"'
-    +' data-tip-k="Release" data-tip="Starts the release at the heaviest place this holds. Pause and End stay on its screen.">'
-    +svgI(INS_RUNGLYPH)+'Release</button></div>':'');
+   +' aria-label="Source AI\'s reading of '+esc(out.id.title)+'">'+insPagesHtml(pages)+'</div>';
+ /* fit the registers to the screen, then set the track where the reader is,
+    with no slide: a render is not a movement */
+ INS_SUBS=[]; insFlatten(); insPaginate(); insTrack(false); insFit();
  if(slot)slot.innerHTML=insightAudioSlot(out,r);}
+/* THE HOOK THE SOUND BUILT ON, 4 December. insHarmFollow(sel,r) is told when
+   the focused selection changes, and when it clears (sel null: idle), and at
+   no other time: not on a page, a continuation screen, a mark for release or
+   any render that leaves the focus where it was. The first call after a load
+   is the first idle or the first selection. The Journal does not call, since
+   it reads no selection there and leaves the focus where it stands. Whoever
+   implements it owns it; this file only says when. */
+function insFollow(sel,r){
+ var k=sel?insSelKey(sel):'';
+ /* A TAB CHANGE IS ITS OWN BOUNDARY, 7 December, his words: "if I click off
+    the field page to the body page, the audio should stop... and pick up on
+    the body page." Before this, a tab change with the same focus key (the
+    common case: nothing picked on either page, or the same pattern picked
+    on both) fell into the branch below and only re-read the reading in
+    place, so two different pages of the same person's same field crossfade
+    silently into no audible change at all -- correct for "the reading did
+    not move," wrong for "I left the page." So the tab is checked first and
+    stop-and-restart, never a crossfade, on whichever branch follows: a hard
+    insHarmQuiet() first, since the old page's voices belong to a page that
+    is gone, then the normal follow/reread onto the new page's own reading. */
+ var tab=typeof S!=='undefined'?S.tab:null, tabChanged=INS_FTAB!==null&&tab!==INS_FTAB;
+ INS_FTAB=tab;
+ if(tabChanged&&typeof insHarmQuiet==='function')insHarmQuiet();
+ /* the focus stayed but the reading under it may not have: a profile switch
+    with nothing picked keeps k at '' (insHarmReread, ui/insharm.js) */
+ if(k===INS_FKEY&&!tabChanged){if(typeof insHarmReread==='function')insHarmReread(r); return;}
+ INS_FKEY=k;
+ if(typeof insHarmFollow==='function')insHarmFollow(sel,r);
+ /* THE FIELD ECHO, EXPERIMENT ONLY (R28, R35, 4 December brief): told on the
+    same change and at no other time, the same rule as the sound hook just
+    above. ui/map.js owns what it draws with it; this file only says when. */
+ if(typeof insFieldEchoFollow==='function')insFieldEchoFollow(sel,r);}
 
-/* the page, changed in place: nothing is rebuilt, so nothing jumps, and the
-   selection and the stack are never touched by paging */
+/* ---------- the pager, under Release at the foot of the Chain ---------- */
+/* back, one ring a register on one line, forward. Each ring is a 44 pixel
+   target and names its register on hover, tap and focus; a ring already read
+   is drawn in the accent's tint and the one on screen in the accent, wider,
+   and none is ever filled. Drawn by railChain (ui/inforail.js), painted here,
+   so paging never rebuilds the Chain. */
+function insPagerHtml(){
+ var out=INS_OUT; if(!out||out.pages.length<2)return '';
+ return '<div class="ins-pager" role="group" aria-label="Pages of this reading">'
+  +'<button type="button" class="ins-pb" data-dir="-1">'+svgI(INS_BACK)+'</button>'
+  +'<div class="ins-trk">'+out.pages.map(function(pg,i){var nm=insRegName(pg);
+    return '<button type="button" class="ins-dot" data-pg="'+i+'" aria-label="'+esc(pg.aria)+'"'
+     +' data-tip-k="'+esc(nm)+'" data-tip="'+esc(insRegTip(pg))+'"><i></i><u class="ins-sp" aria-hidden="true"></u></button>';}).join('')+'</div>'
+  +'<button type="button" class="ins-pb" data-dir="1">'+svgI(INS_FWD)+'</button></div>';}
+/* THE POSITION, SAID HONESTLY. A register that took more than one screen at
+   this width draws a pip a screen under its ring, the one on screen wider;
+   a register on one screen draws none. The pips are rings too. The same
+   position is on the ring's hover and tap, and on a screen reader's label
+   for back and forward, so nothing rides on the drawing alone. */
+function insPartWord(reg,sub){
+ var n=INS_SUBS[reg]||1; return n>1?'part '+(sub+1)+' of '+n:'';}
+function insPagerPaint(){
+ var pg=document.querySelector('.ins-pager'); if(!pg||!INS_OUT)return;
+ var L=INS_FLAT.length, f=insFlatAt(INS_PAGE,INS_SUB), n=INS_PAGE, seen=INS_SEEN[INS_KEY]||{};
+ pg.querySelectorAll('.ins-pb').forEach(function(b){
+  var d=+b.getAttribute('data-dir'), to=f+d, word=d<0?'Back':'Forward';
+  if(to<0||to>=L){b.setAttribute('aria-disabled','true'); b.removeAttribute('data-go');
+   b.setAttribute('aria-label',word+', none'); b.setAttribute('data-tip-k',word); b.setAttribute('data-tip','This is the '+(d<0?'first':'last')+' page.'); return;}
+  var t=INS_FLAT[to], nm=insRegName(INS_OUT.pages[t.reg]), part=insPartWord(t.reg,t.sub);
+  b.removeAttribute('aria-disabled'); b.setAttribute('data-go',to);
+  b.setAttribute('aria-label',word+', '+nm+(part?', '+part:'')); b.setAttribute('data-tip-k',word);
+  b.setAttribute('data-tip',INS_OUT.pages[t.reg].tip+'.'+(part?' '+insCap1(part)+'.':''));});
+ pg.querySelectorAll('.ins-dot').forEach(function(d){var i=+d.getAttribute('data-pg'), subs=INS_SUBS[i]||1, pg0=INS_OUT.pages[i];
+  if(i===n)d.setAttribute('aria-current','true'); else d.removeAttribute('aria-current');
+  d.classList.toggle('seen',!!seen[i]&&i!==n);
+  var sp=d.querySelector('.ins-sp'), h='';
+  if(sp){for(var j=0;j<subs&&subs>1;j++)h+='<b'+(i===n&&j===INS_SUB?' class="on"':'')+'></b>'; sp.innerHTML=h;}
+  d.setAttribute('data-tip',insRegTip(pg0)+(subs>1?' It runs over '+subs+' screens.':''));});}
+/* the screen shown, lit, slid to, and the pager told. Nothing is rebuilt.
+   slide is false for a build of the track, true for a press. */
+function insSync(n,sub){
+ INS_PAGE=n; INS_SUB=sub||0; (INS_SEEN[INS_KEY]=INS_SEEN[INS_KEY]||{})[n]=1;
+ insTrack(true); insPagerPaint();}
+/* A PAGE PRESS GOES TO THE REGISTER'S FIRST SCREEN. The voice, the rings and
+   the arrow keys of a register all come through here; back and forward step
+   the flat list of screens (insGo) so a continuation is reached by the same
+   control and never by a scroll. */
 function insPage(n){
  if(!INS_OUT)return;
- var last=INS_OUT.pages.length-1;
- n=Math.max(0,Math.min(last,n)); if(n===INS_PAGE)return;
- INS_PAGE=n;
- document.querySelectorAll('#insight .ins-pg').forEach(function(p){
-  var on=+p.getAttribute('data-pg')===n;
-  if(on)p.setAttribute('data-on','1'); else p.removeAttribute('data-on');
-  p.setAttribute('aria-hidden',on?'false':'true');});
- document.querySelectorAll('#insight .ins-dot').forEach(function(d){
-  if(+d.getAttribute('data-pg')===n)d.setAttribute('aria-current','true'); else d.removeAttribute('aria-current');});}
+ insSync(Math.max(0,Math.min(INS_OUT.pages.length-1,n)),0);}
+function insGo(fp){
+ if(!INS_OUT||!INS_FLAT.length)return;
+ var t=INS_FLAT[Math.max(0,Math.min(INS_FLAT.length-1,fp))]; insSync(t.reg,t.sub);}
+function insLat(d){insGo(insFlatAt(INS_PAGE,INS_SUB)+d);}
+/* a new width or height is a new screen, so the registers are fitted again and
+   the reader is kept where they were, if that screen still exists */
+function insRefit(){
+ var tr=document.querySelector('#insrd .ins-pgs'); if(!tr||!INS_OUT)return;
+ var reg=INS_PAGE, sub=INS_SUB;
+ tr.outerHTML=insPagesHtml(INS_OUT.pages);
+ INS_SUBS=[]; insFlatten(); insPaginate();
+ INS_PAGE=reg; INS_SUB=sub; if(INS_PAGE>=INS_OUT.pages.length)INS_PAGE=0; if(INS_SUB>=(INS_SUBS[INS_PAGE]||1))INS_SUB=0;
+ insTrack(false); insPagerPaint();}
+var INS_RZ=0;
+addEventListener('resize',function(){
+ insFit();
+ if(!INS_OUT)return;
+ clearTimeout(INS_RZ); INS_RZ=setTimeout(insRefit,150);});
 
 /* ============================================================
    THE STACK, UNNESTED
@@ -276,315 +642,52 @@ function stkLineage(sel,r){
   (r.sabs||[]).forEach(function(s){if(leaves(s).some(function(m){return m.i===n.i;}))L['sab:'+s.nm]=1;});
   return L;}
  return null;}
-function stkSelKey(sel){
- if(!sel)return '';
- if(INS_LIST[sel.kind]||sel.kind==='fet')return sel.kind+':'+sel.nm;
- if(sel.kind==='addr')return 'amp:'+sel.i;
- return '';}
-/* THE BAR, A PATTERN'S AMOUNT. stkAmount is the rail's own bar drawn with the
-   left rail's classes at the same 16px track, written inside this row's button
-   because rbRow brings a button of its own. The run glyph is a second button
-   beside it, never inside it. */
-function stkAmount(o,nm,f){
- var lv=leaves(o), b=(lv[0]||{}).b||'Heart', p=Math.max(0,Math.min(100,pct('chain',o.w)||0));
- return '<span class="rb-row"><span class="rb-n"><span class="stk-nm">'+esc(nm)+'</span>'
-  +(o.unnamed?'<em>inferred</em>':'')+'</span><span class="rb-v">'+esc(f)+'</span></span>'
-  +'<span class="rb-t" aria-hidden="true" style="--c:'+seatCol(b)+'"><s style="left:25%"></s><s style="left:50%"></s><s style="left:75%"></s>'
-  +'<i class="rb-f" style="width:'+p.toFixed(2)+'%"></i></span>';}
-/* a child emotion's bar is the polar pair the Balance bar is drawn with, fetBar
-   in ui/component.js: the held pole at one end, the installed opposite at the
-   other, a line at the centre. The button around it is this rail's own. */
-function stkFetBar(ci,depth){
- var c=CHILD[ci], v=S.charge[c.nm]||0, p=S.replace[c.nm]||0, read=v>0||p>0;
- var fv=fmtPct('charge',v), fp=fmtPct('installed',p);
- var sayN=function(k,x){var q=pct(k,x); return q>0?q+' per cent':'zero';};
- var say=read?c.nm+' held '+sayN('charge',v)+', '+c.opp+' installed '+sayN('installed',p)+'.'
-  :'Not read yet.';
- return '<button type="button" class="stk-r stk-b" data-fet="'+ci+'"'
-  +' aria-label="'+esc(c.nm+' and '+c.opp+'. '+say+' Opens the reading.')+'"'
-  +' title="'+esc(read?c.nm+' held '+fv+', '+c.opp+' installed '+fp:c.nm+', not read yet')+'">'
-  +fetBar(ci,'stkf'+depth+'-'+ci)+'</button>';}
-/* BOTH POLES ON A PATTERN'S BAR, 20 November, his words on this rail: "The bars
-   on the right should have both poles." The child emotions already drew two
-   (stkFetBar). A saboteur and a hyper complex draw two now, with the opposite
-   read from the one place the reading already reads it, insPole in
-   engine/insight.js: SABCARD's op, the CHILD opposites of the charges the
-   saboteur keys on and checked by tests/engine.js against SAB33 (the guard
-   that caught Martyr's invented "Rest"), and HCXCARD's inverseName. So the
-   bar and the third paragraph can never name two different opposites.
-   The mark is placed the way fetBar places a child emotion's, held less
-   installed, from the means of n.held and n.rep over the pattern's own
-   addresses (compute.js gives a saboteur s.held and s.rep the same way). The
-   figure is the chain figure this row always printed while it leans to the
-   held pole, and the installed figure once the opposite outweighs it, which
-   is fetBar's rule.
-   NO OPPOSITE IS INVENTED. Superego, super complexes, complexes and an
-   overshot row have no sourced opposite (insPole answers null), and they keep
-   the one sided bar. Deriving one from the charge at an address is the exact
-   mistake the Martyr guard exists to catch, so those names are the owner's. */
-function stkPoleOf(o){
- var p=(typeof insPole==='function')?insPole(o):null;
- if(!p)return null;
- var def='';
- if(o.kind==='hy'){var h=HCXCARD[KB_KEY(insBase(o))]; def=(h&&h.inverseDefinition)||'';}
- else def='What opens as this saboteur lets go: the opposite of each charge it runs on.';
- return {nm:p.t, def:def};}
-function stkHeldRep(o){
- if(typeof o.held==='number'&&typeof o.rep==='number')return {h:o.held,p:o.rep};
- var lv=leaves(o); if(!lv.length)return {h:0,p:0};
- return {h:lv.reduce(function(a,n){return a+(n.held||0);},0)/lv.length,
-  p:lv.reduce(function(a,n){return a+(n.rep||0);},0)/lv.length};}
-function stkPolar(o,nm,f,pole){
- var b=(leaves(o)[0]||{}).b||'Heart', hr=stkHeldRep(o), read=hr.h>0||hr.p>0;
- var lean=clamp(50+(hr.h-hr.p)*5,0,100), side=!read?0:Math.round(lean)>50?-1:Math.round(lean)<50?1:0;
- var ic='<path d="'+CHAINGLYPH[o.kind]+'"/>';
- return rbPair('stkp-'+o.kind+'-'+KB_KEY(o.nm),{read:read, whole:true,
-  fig:!read?'–':side>0?fmtPct('installed',hr.p):f,
-  L:{nm:nm,ic:ic,c:seatCol(b),v:lean}, R:{nm:pole.nm,ic:ic,c:'var(--accent)',v:100-lean}});}
-/* the run glyph: a ring at the bar's right end. Not drawn (the slot is kept so
-   every bar ends at the same place) when a release has nothing to open here.
-   In Pick several it is the pick ring instead, in the same slot, so the two
-   never stand side by side and every bar still ends at the same place. */
-function stkRunHtml(attrs,ok,say,pk){
- if(!ok)return '<span class="stk-run off" aria-hidden="true"></span>';
- if(STK_PICKING){
-  var on=stkPickAt(pk)>=0;
-  return '<button type="button" class="stk-run stk-pk" role="checkbox" aria-checked="'+on+'" '+attrs.replace('data-run=','data-pk=')
-   +' aria-label="'+esc('Pick '+pk.label)+'" data-tip-k="Pick" data-tip="Adds this to the release you are building. Press again to take it out.">'
-   +svgI('<path d="'+(on?STK_PICKON:STK_PICKOFF)+'"/>')+'</button>';}
- return '<button type="button" class="stk-run" '+attrs+' aria-label="'+esc(say)+'"'
-  +' data-tip-k="Release" data-tip="Release: starts the release for this one.">'+svgI(INS_RUNGLYPH)+'</button>';}
-/* THE NERVE STATE MARK, 20 November, his words on this rail: "I want to see
-   those tiny little icons on these bars so people can see very clearly what
-   the state of their nerve is." Four rungs, read off the figure the bar
-   already prints through NERVESTATE (engine/data/canon.js), never chosen here.
-   One ring, the house mark, and what crosses it says the state, so the four
-   differ by shape and not by shade: empty, a bar to the centre, a bar right
-   across, and crossed out. Ring, not fill. It stands at the row's left, in the
-   column the level header's own glyph stands in, so every tier wears it in
-   the same place whatever its bar is (one sided, both poles or a child
-   emotion's pair), and no bar is rebuilt to carry it. Not a button: the bar
-   beside it already selects and the ring at the end already runs, so a third
-   target would only be a mispress. It is focusable and carries data-tip, so
-   tip.js unpacks it on hover, on a tap and on keyboard focus. */
-var STK_NSR=7.2;
-var STK_NSGLYPH={
- open:chainRing(12,12,STK_NSR),
- moderate:chainRing(12,12,STK_NSR)+'M4.8 12H12',
- heavy:chainRing(12,12,STK_NSR)+'M4.8 12h14.4',
- closed:chainRing(12,12,STK_NSR)+'M6.9 6.9l10.2 10.2M17.1 6.9L6.9 17.1'};
-function stkNsHtml(v,nm,f){
- var s=nerveStateOf(v), ci=s.k==='closed'?nerveClosedI(v):undefined;
- return '<span class="stk-ns" data-ns="'+s.k+'" tabindex="0" role="img"'
-  +(ci===undefined?'':' style="--ns-i:'+ci.toFixed(3)+'"')
-  +' aria-label="'+esc('Nerve state, '+s.nm+'. '+s.def)+'"'
-  +' data-tip-k="'+esc('Nerve state: '+s.nm)+'" data-tip="'+esc(s.def+' '+nm+' is at '+(f===PCT_DASH?'no charge':f)+'.')+'">'
-  +svgI('<path d="'+STK_NSGLYPH[s.k]+'"/>')+'</span>';}
-function stkRowClass(key,L,selKey,pk){
- return 'stk-row'+(key===selKey?' sel':'')+(L&&!L[key]?' dim':'')+(STK_PICKING&&pk&&stkPickAt(pk)>=0?' picked':'');}
-function stkPatternRow(o,r,L,selKey,ctx){
- var si=(r[INS_LIST[o.kind]]||[]).indexOf(o);
- var key=o.kind+':'+o.nm, nm=o.nm+(o.over?', overshot':''), f=fmtPct('chain',o.w);
- var can=insightCanRelease({kind:o.kind,nm:o.nm},r,ctx), pk={kind:o.kind,nm:o.nm,label:o.nm};
- var pole=o.over?null:stkPoleOf(o), hr=pole?stkHeldRep(o):null;
- var tip=o.over?'The opposite pushed past where it helps. A release has nothing to work here.'
-  :pole?pole.nm+'. '+pole.def:'';
- var says=pole?nm+' held '+f+', '+pole.nm+' installed '+fmtPct('installed',hr.p):nm;
- return '<div class="'+stkRowClass(key,L,selKey,pk)+'">'+stkNsHtml(o.w,o.nm,f)
-  +'<button type="button" class="stk-r '+(pole?'stk-b stk-pl':'stk-am')+'" data-sk="'+o.kind+'" data-si="'+si+'" title="'+esc(says)+'"'
-  +(tip?' data-tip-k="'+esc(pole?o.nm+' and its opposite':o.nm)+'" data-tip="'+esc(tip)+'"':'')+'>'
-  +(pole?stkPolar(o,nm,f,pole):stkAmount(o,nm,f))+'</button>'
-  +stkRunHtml('data-run="'+o.kind+'" data-si="'+si+'"',can.ok,'Release '+o.nm,pk)+'</div>';}
-function stkAmpRow(a,n,r,L,selKey,ctx){
- var key='amp:'+n.i, f=fmtPct('weight',n.sq), p=Math.max(0,Math.min(100,pct('weight',n.sq)||0));
- var can=insightCanRelease({kind:'addr',i:n.i},r,ctx);
- var tip=!n.cf?'No feeling is mapped to this address yet, so a release cannot run here.':'';
- return '<div class="'+stkRowClass(key,L,selKey,{kind:'addr',i:n.i})+'">'+stkNsHtml(n.sq,a.nm,f)
-  +'<button type="button" class="stk-r stk-am" data-amp="'+n.i+'" title="'+esc(a.nm)+'"'
-  +(tip?' data-tip-k="'+esc(a.nm)+'" data-tip="'+esc(tip)+'"':'')+'>'
-  +'<span class="rb-row"><span class="rb-n"><span class="stk-nm">'+esc(a.nm)+'</span></span><span class="rb-v">'+esc(f)+'</span></span>'
-  +'<span class="rb-t" aria-hidden="true" style="--c:'+seatCol(n.b)+'"><s style="left:25%"></s><s style="left:50%"></s><s style="left:75%"></s>'
-  +'<i class="rb-f" style="width:'+p.toFixed(2)+'%"></i></span></button>'
-  +stkRunHtml('data-run="addr" data-ri="'+n.i+'"',can.ok,'Release '+a.nm,{kind:'addr',i:n.i,label:a.nm})+'</div>';}
-function stkPickSame(a,b){
- return a.kind===b.kind&&(a.kind==='addr'?a.i===b.i:a.nm===b.nm);}
-function stkPickAt(pk){
- if(!pk)return -1;
- for(var j=0;j<STK_PICK.length;j++)if(stkPickSame(STK_PICK[j],pk))return j;
- return -1;}
-function stkPickFlip(pk){
- var j=stkPickAt(pk);
- if(j>=0)STK_PICK.splice(j,1);
- else STK_PICK.push(pk.kind==='addr'?{kind:'addr',i:pk.i,label:pk.label||''}:{kind:pk.kind,nm:pk.nm,label:pk.label||pk.nm});
- railStack(computeSeen());}
-function stkPickToggle(on){
- STK_PICKING=on===undefined?!STK_PICKING:!!on;
- if(!STK_PICKING)STK_PICK=[];
- railStack(computeSeen());}
-/* who the picks belong to: the record and the worked example on screen */
-function stkPickWho(){
- return (typeof CURP!=='undefined'?CURP:null)+'|'+(typeof S!=='undefined'?S.who:'');}
-/* every pick, resolved now, in the order picked, each address once. A pick
-   that no longer resolves (its pattern stopped running) is skipped and said. */
-function stkPickIds(){
- var rr=computeSeen(), ctx=insCtx(), ids=[], seen={}, lost=0;
- STK_PICK.forEach(function(pk){
-  var x=insightCanRelease(pk.kind==='addr'?{kind:'addr',i:pk.i}:{kind:pk.kind,nm:pk.nm},rr,ctx);
-  if(!x.ok){lost++; return;}
-  x.ids.forEach(function(i){if(!seen[i]){seen[i]=1; ids.push(i);}});});
- return {ids:ids,lost:lost};}
-/* HOW LONG IT WOULD RUN, before anything opens: the plan the card would build
-   (relPlan, the allowance's cap included) and the script's own clock
-   (relSecFrom), read with the picked addresses in RUN's queue and put back
-   untouched. Never while a release is open, whose queue this must not touch. */
-function stkPickSec(ids){
- if(typeof relPlan!=='function'||typeof relSecFrom!=='function'||RUN.open)return null;
- var q0=RUN.queue, p0=RUN.plan;
- try{
-  RUN.queue=ids.map(function(i){return BY[i];}).filter(function(n){return n&&n.cf;});
-  RUN.plan=relPlan();
-  return RUN.plan.length?relSecFrom(null):0;}
- catch(e){return null;}
- finally{RUN.queue=q0; RUN.plan=p0;}}
-/* THE TRAY. The toggle always; with it on, what is picked, how long it runs,
-   the dose the setup card used to ask for (the same REL_DOSES and RUN.dose,
-   so the card and the tray cannot disagree), and the one Release. */
-function stkTrayHtml(){
- var n=STK_PICK.length, hd='<button type="button" class="btn stk-pick-t" id="stkpick" aria-pressed="'+STK_PICKING+'"'
-  +' data-tip-k="Pick several" data-tip="Turns every release ring into a pick ring, so one release can run several patterns at once.">'
-  +svgI('<path d="'+STK_PICKON+'"/>')+(STK_PICKING?'Done picking':'Pick several')+'</button>'
-  +(STK_PICKING?'<span class="stk-tray-n" aria-live="polite">'+n+' picked</span>':''), body='';
- if(STK_PICKING&&!n)body='<p class="stk-tray-p">A press on any ring adds it.</p>';
- else if(STK_PICKING){
-  var got=stkPickIds(), sec=got.ids.length?stkPickSec(got.ids):null;
-  body='<ul class="stk-tray-l">'+STK_PICK.map(function(pk){return '<li>'+esc(pk.label||pk.nm||'')+'</li>';}).join('')+'</ul>'
-   +'<div class="stk-tray-f">'
-   +'<div class="seg" role="group" aria-label="Patterns, times each line is said, left and right" data-tip-k="Patterns"'
-   +' data-tip="How many times each line is said, left and right. More takes longer.">'
-   +REL_DOSES.map(function(d){return '<button type="button" data-stkdose="'+d+'" aria-pressed="'+(RUN.dose===d)+'">'+d+'</button>';}).join('')
-   +'</div>'
-   +(sec!=null&&sec>0?'<span class="stk-tray-t" data-tip-k="Time" data-tip="How long the release runs, start to finish, at this many patterns.">'
-    +svgI('<circle cx="12" cy="12" r="8.2"/><path d="M12 7.5V12l3 2"/>')+relMMSS(sec)+'</span>':'')
-   +'</div>'
-   +'<div class="stk-tray-b"><button type="button" class="btn" id="stkclear">Clear</button>'
-   +'<button type="button" class="btn pri" id="stkgo"'+(got.ids.length?'':' disabled')+'>'+svgI(INS_RUNGLYPH)+'Release '+n+'</button></div>';}
- return '<div class="stk-tray'+(STK_PICKING?' on':'')+'" id="relq"><div class="stk-tray-hd">'+hd+'</div>'+body+'</div>';}
-function stkPickGo(){
- var got=stkPickIds();
- if(!got.ids.length){status('Nothing picked can run a release right now.','warn'); return false;}
- var ok=insRunGo(got.ids);
- if(ok){STK_PICK=[]; STK_PICKING=false; railStack(computeSeen());
-  if(got.lost)status(got.lost+(got.lost===1?' pick has':' picks have')+' nothing to release now and '+(got.lost===1?'was':'were')+' left out.','warn');}
- return ok;}
-function stkLevelHtml(k,label,count,body){
- return '<section class="stk-lv" data-lv="'+k+'">'
-  +'<div class="stk-lh" tabindex="0" role="heading" aria-level="3" data-tip-k="'+esc(label)+'"'
-  +' data-tip="'+esc(stkTipOf(k))+'" aria-label="'+esc(label+(count!==''?', '+count:'')+'. '+stkTipOf(k))+'">'
-  +svgI('<path d="'+stkGlyphOf(k)+'"/>')+'<b>'+esc(label)+'</b>'
-  +(count!==''?'<span class="stk-lc">'+count+'</span>':'')+'</div>'+body+'</section>';}
-/* THE STACK. Six levels from Superego down, every one visible at once, flat,
-   bars only: no sentence, no tab, no chevron, no nested row. A level with
-   nothing running is not drawn, so there is no row of zeros. Each level shows
-   its six heaviest bars and any bar on the selection's lineage, and ends in
-   one 'N more' chip that opens the rest in the same list. */
-function railStack(r){
- var e=document.getElementById('stack'); if(!e)return;
- r=r||computeSeen();
- if(r.unread){e.innerHTML=''; return;}
- if(STK_PICK_FOR!==stkPickWho()){STK_PICK_FOR=stkPickWho(); STK_PICK=[]; STK_PICKING=false;}
- var sel=insSelNow(), L=stkLineage(sel,r), selKey=stkSelKey(sel), ctx=insCtx(), h=stkTrayHtml();
- /* SUPEREGO, the four addresses the left rail's own Superego section reads,
-    from the same table (AMPLIFIER, engine/data/registers.js) and the same
-    weights (BY[i].sq), so the two can never disagree */
- var amps=STK_AMP.map(function(nm){return AMPLIFIER.filter(function(a){return a.nm===nm;})[0];})
-  .filter(Boolean).map(function(a){return {a:a,n:BY[a.i]};}).filter(function(x){return x.n;});
- if(amps.some(function(x){return x.n.sq>=0.05;}))
-  h+=stkLevelHtml('ego','Superego',amps.length,
-   amps.map(function(x){return stkAmpRow(x.a,x.n,r,L,selKey,ctx);}).join(''));
- [['sup','sups'],['hy','hys'],['cx','cxs'],['sab','sabs']].forEach(function(lv){
-  var k=lv[0], label=STK_LEVELS.filter(function(x){return x[0]===k;})[0][1];
-  if(!lockSees(k)){h+=stkLevelHtml(k,label,'',lockPanelHtml(k,{brief:true})); return;}
-  var list=insByW(r[lv[1]]||[]);
-  if(!list.length)return;
-  var open=!!STK_MORE[k], shown=list.filter(function(o,i){return open||i<STK_CAP||(L&&L[o.kind+':'+o.nm]);});
-  var hidden=list.length-shown.length;
-  h+=stkLevelHtml(k,label,list.length,
-   shown.map(function(o){return stkPatternRow(o,r,L,selKey,ctx);}).join('')
-   +(hidden>0?'<button type="button" class="stk-more" data-more="'+k+'" data-tip-k="'+esc(label)
-    +'" data-tip="Opens the rest of this level in place.">'+hidden+' more</button>':'')
-   +(open&&list.length>STK_CAP?'<button type="button" class="stk-more" data-more="'+k+'" data-less="1">Fewer</button>':''));});
- /* the child emotions are a fixed set of nine and draw as nine, in the
-    table's own order, so a bar never moves from where it was */
- h+=stkLevelHtml('fet','Child emotions',CHILD.length,CHILD.map(function(c,ci){
-  var key='fet:'+c.nm, can=insightCanRelease({kind:'fet',nm:c.nm},r,ctx), pk={kind:'fet',nm:c.nm,label:c.nm};
-  var cv=S.charge[c.nm]||0;
-  return '<div class="'+stkRowClass(key,L,selKey,pk)+'">'+stkNsHtml(cv,c.nm,fmtPct('charge',cv))+stkFetBar(ci,0)
-   +stkRunHtml('data-run="fet" data-ri="'+ci+'"',can.ok,'Release '+c.nm,pk)+'</div>';}).join(''));
- e.innerHTML=h;
- /* A LEVEL THE PLAN CANNOT SEE IS GREYED, PADLOCKED AND DESCRIBED, as the five
-    tabs were before them. The header carries the lock (data-lock, the tier that
-    opens it, the sentence on hover and tap) and its brief panel sits under it,
-    so the rail says locked and never that nothing is running. lockApply is
-    idempotent and the rail is rebuilt on every render, so nothing is cleared. */
- ['sup','hy','cx','sab'].forEach(function(k){
-  if(!lockSees(k))lockApply(e.querySelector('.stk-lv[data-lv="'+k+'"] .stk-lh'),k);});}
+/* ============================================================
+   THE FIELD ECHO, EXPERIMENT ONLY, 4 December (R28, R35 of the owner's
+   Insight Panel brief, docs/briefs/insight-panel-v2-2026-12-04.md): a faint
+   ring on every bead the Field tab's own default view draws (ui/wheel.js,
+   the view fviewOn() leaves off, which is what the Field tab opens on) that
+   stands in the Insight panel's own current lineage, exactly what
+   stkLineage already resolves for the Chain above: the thing itself, its
+   ancestors, its descendants and its fetters. Reused rather than invented,
+   so the echo never shows a relationship the Chain itself would not also
+   show. FIELD_ECHO is that same lineage map, 'kind:nm' keys, the same
+   format wheel.js's own beads carry as o.kind and o.nm.
+   Told from insFollow, exactly when insHarmFollow is: never on a page
+   turn, a mark for release, or a render that leaves the focus where it
+   stood. Off by default; ?fecho=1 (ui/ui.js) turns it on. DRAW_SIG is
+   wheel.js's own redraw cache key; clearing it is the one safe way to tell
+   a file loaded earlier in MANIFEST to draw again without this file
+   reaching into its draw loop. The alternate Field sub-view, ringsDraw in
+   ui/rings.js, is not wired: a named limit, not a silent gap. */
+var FIELD_ECHO=null;
+function insFieldEchoFollow(sel,r){
+ FIELD_ECHO=sel?stkLineage(sel,r):null;
+ if(typeof DRAW_SIG!=='undefined')DRAW_SIG=null;}
+function fechoOn(){try{return document.body.classList.contains('fecho');}catch(e){return false;}}
 
 /* ============================================================
    THE PRESSES. One delegated handler, because the rail is rebuilt on every
    render and a listener a row is a leak with a name.
    ============================================================ */
 function insRefresh(){
- var r=computeSeen(); railInsight(r); railStack(r);
+ var r=computeSeen(); railInsight(r); if(typeof railChain==='function')railChain(r);
  if(typeof rbPairs==='function')rbPairs();}
 document.addEventListener('click',function(e){
  var t=e.target; if(!t||!t.closest)return;
- if(t.closest('#stkpick')){stkPickToggle(); var tg=document.getElementById('stkpick'); if(tg)tg.focus(); return;}
- if(t.closest('#stkclear')){STK_PICK=[]; railStack(computeSeen()); return;}
- if(t.closest('#stkgo')){stkPickGo(); return;}
- var dz=t.closest('[data-stkdose]');
- if(dz){RUN.dose=+dz.getAttribute('data-stkdose'); railStack(computeSeen()); return;}
- var pkb=t.closest('.stk-pk[data-pk]');
- if(pkb){
-  var pkk=pkb.getAttribute('data-pk'), pr=computeSeen(), pk=null;
-  if(pkk==='fet'){var pc=CHILD[+pkb.getAttribute('data-ri')]; if(pc)pk={kind:'fet',nm:pc.nm,label:pc.nm};}
-  else if(pkk==='addr'){var pi=+pkb.getAttribute('data-ri'), pa=AMPLIFIER.filter(function(a){return a.i===pi;})[0];
-   pk={kind:'addr',i:pi,label:pa?pa.nm:''};}
-  else{var po2=(pr[INS_LIST[pkk]]||[])[+pkb.getAttribute('data-si')]; if(po2)pk={kind:po2.kind,nm:po2.nm,label:po2.nm};}
-  if(pk){stkPickFlip(pk);
-   var back2=document.querySelector('#stack .stk-pk[data-pk="'+pkk+'"]['+(pkb.hasAttribute('data-si')?'data-si="'+pkb.getAttribute('data-si'):'data-ri="'+pkb.getAttribute('data-ri'))+'"]');
-   if(back2)back2.focus();}
-  return;}
- var run=t.closest('.stk-run[data-run]');
- if(run){
-  var k=run.getAttribute('data-run'), rr=computeSeen(), sel=null;
-  if(k==='fet'){var c=CHILD[+run.getAttribute('data-ri')]; if(c)sel={kind:'fet',nm:c.nm};}
-  else if(k==='addr'){sel={kind:'addr',i:+run.getAttribute('data-ri')};}
-  else{var o=(rr[INS_LIST[k]]||[])[+run.getAttribute('data-si')]; if(o)sel={kind:o.kind,nm:o.nm};}
-  if(sel)insRunRelease(sel);
-  return;}
- var more=t.closest('.stk-more[data-more]');
- if(more){var lv=more.getAttribute('data-more'); STK_MORE[lv]=!STK_MORE[lv]; railStack(computeSeen());
-  var back=document.querySelector('#stack .stk-lv[data-lv="'+lv+'"] .stk-more'); if(back)back.focus(); return;}
+ var bk=t.closest('.ins-bk'); if(bk){insBack(); return;}
+ var mk=t.closest('.ich-mk[data-mk]'); if(mk){insMarkToggle(mk.getAttribute('data-mk')); return;}
  var dot=t.closest('.ins-dot[data-pg]');
  if(dot){insPage(+dot.getAttribute('data-pg')); return;}
- if(t.closest('#bRel')){insRunRelease(insSelNow()); return;}
- var am=t.closest('.stk-r[data-amp]');
- if(am){var n=BY[+am.getAttribute('data-amp')]; if(n){S.pin=null; runNodeDrill(n);} return;}
- var fr=t.closest('.stk-r[data-fet]');
- if(fr){var fc=CHILD[+fr.getAttribute('data-fet')]; if(fc){S.pin=null; runFetterDrill(fc);} return;}
- var sr=t.closest('.stk-r[data-sk]');
- if(sr){
-  var rs=computeSeen(), po=(rs[INS_LIST[sr.getAttribute('data-sk')]]||[])[+sr.getAttribute('data-si')];
-  if(po){var same=S.pin&&S.pin.nm===po.nm&&S.pin.kind===po.kind; S.pin=same?null:po; runDrill(S.pin); render();
-   if(S.pin&&typeof innerWidth==='number'&&innerWidth<=720){
-    var ir=document.getElementById('insight'); if(ir&&ir.scrollIntoView)ir.scrollIntoView({block:'start'});}}
-  return;}},false);
+ var pb=t.closest('.ins-pb');
+ if(pb){if(pb.hasAttribute('data-go'))insGo(+pb.getAttribute('data-go')); return;}
+ if(t.closest('#bRel')){insRelOpen(insSelNow()); return;}},false);
 /* arrow keys page the reading when it has the focus */
 document.addEventListener('keydown',function(e){
  var rd=e.target&&e.target.closest?e.target.closest('#insrd'):null;
  if(!rd||!INS_OUT)return;
- if(e.key==='ArrowRight'){e.preventDefault(); insPage(INS_PAGE+1);}
- else if(e.key==='ArrowLeft'){e.preventDefault(); insPage(INS_PAGE-1);}});
+ if(e.key==='ArrowRight'){e.preventDefault(); insLat(1);}
+ else if(e.key==='ArrowLeft'){e.preventDefault(); insLat(-1);}});
 /* a swipe across the reading pages it, the main gesture on a phone */
 (function(){
  var X=null, Y=null;
@@ -594,5 +697,5 @@ document.addEventListener('keydown',function(e){
  document.addEventListener('pointerup',function(e){
   if(X===null||!INS_OUT)return;
   var dx=e.clientX-X, dy=e.clientY-Y; X=null;
-  if(Math.abs(dx)>40&&Math.abs(dx)>2*Math.abs(dy))insPage(INS_PAGE+(dx<0?1:-1));},true);
+  if(Math.abs(dx)>40&&Math.abs(dx)>2*Math.abs(dy))insLat(dx<0?1:-1);},true);
  document.addEventListener('pointercancel',function(){X=null;},true);})();

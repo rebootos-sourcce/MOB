@@ -18,13 +18,16 @@
    Add here joins, and a day set Once rides the plan's ex list, so a Thursday
    dropped on a weekday plan is that one Thursday and not every Thursday.
 
-   WHAT IS ON THIS DEVICE AND NOT ON THE RECORD. A plan's days and time ride
-   the plan beside the record, as plans always have. Affirmations and
-   challenges are not plans, so they get rows of their own under
-   atuned-ritual-sched, deliberately not inside the ritual more key, whose
-   writer rebuilds its entry from a fixed shape and would erase any field it
-   does not know. None of it travels with an export: moving rituals onto the
-   record is a schema change and his call (TASKS, ritual-move-to-record).
+   WHAT IS ON THE RECORD, 21 November. A plan's days and time ride the plan,
+   and affirmations and challenges are not plans, so they get rows of their
+   own, deliberately not inside the ritual more key, whose writer rebuilds
+   its entry from a fixed shape and would erase any field it does not know.
+   Both were beside the record in this browser until his ruling, "rituals
+   travel with the record, they don't stay on the device", and both are on
+   the practice object now (p.practice.plans and p.practice.sched, practice
+   schema 2, engine/practice.js), so they go with an export and a record
+   link. A row still under atuned-ritual-sched from before is moved onto the
+   record the first time the page reads it (ritAdopt, ui/ritual.js).
 
    IF I MISS, THE FRAME AND NOT THE CONTENT. Ruled 18 November
    (DECISIONS.md, "If I miss"): nothing can be forced, the app can only take
@@ -45,9 +48,9 @@
    purpose: a time picker cannot produce 24:00, so a refusal behind one would
    be a rule nothing could reach, and a typed time is what a phone keyboard
    and a screen reader both give. Nothing reminds anyone of the time yet, the
-   product has no push, and the pop-up says so where the time is set. */
-var RIT_AT_RX=/^([01]\d|2[0-3]):[0-5]\d$/;
-function ritAtOk(s){return typeof s==='string'&&RIT_AT_RX.test(s);}
+   product has no push, and the pop-up says so where the time is set.
+   RIT_AT_RX and ritAtOk are in engine/practice.js since 21 November, because
+   the boundary refuses a plan's time by the same rule the pop-up does. */
 function ritAtNo(s){
  return '"'+String(s).slice(0,12)+'" is not a time of day. Write hours and minutes, 00:00 to 23:59. Nothing changed.';}
 
@@ -213,6 +216,8 @@ function ritWhenSay(W,from,today){
    words (an avatar line, their own If I miss) never carry it. */
 function ritAiHtml(t,tag){
  tag=tag||'li';
+ /* through the one door as a reading, Stage 5; a held line is not drawn */
+ if(!(typeof srcLineOk==='function'&&srcLineOk(t,{kind:'reading'})))return '';
  return '<'+tag+' class="src-ai">'+((typeof srcMark==='function')?srcMark():'')+esc(t)+'</'+tag+'>';}
 
 /* ---------------- the card's kind ----------------
@@ -231,15 +236,18 @@ function ritAiHtml(t,tag){
    printed on the card and its meaning is on the word's hover and tap. Only
    practices reach Called for today; an affirmation or a challenge that ever
    does needs its own entry here, and the challenge's colour is his to pick. */
-var RIT_TRACK_SAY={
- Somatic:'Somatic practices work by attention on a place the body is holding.',
- Body:'Body practices work through the breath and the muscles.',
- Energy:'Energy practices work by holding attention on one point.',
- Mind:'Mind practices train attention itself.'};
+/* THE FILL IS THE KIND NOW, 21 November, and no longer the track. His D-4
+   words asked for exactly this, "the background color to define whether
+   something's an affirmation or a challenge", and the track was the nearest
+   table that existed then. The week's blocks are coloured by the four kinds
+   from today (ui/ritweek.js), and one page with colour meaning the kind on the
+   week and the track on the card beside it would be one colour meaning two
+   things. So the card wears its practice's kind, the same mark, word and
+   sentence the week's key carries. PTRACK still colours the builder's tiles,
+   which is a different surface. */
 function ritSugKind(x){
- var tr=x&&x.p&&x.p.track, col=(tr&&PTRACK[tr])||'var(--accent)';
- return {nm:tr||'Practice', col:col,
-  says:'The card\'s colour is its track. '+(RIT_TRACK_SAY[tr]||'A practice from the library.')};}
+ var K=ritKind(ritKindOf(x));
+ return {k:K.k, nm:K.nm, col:ritKindCol(K.k), says:'The card\'s colour is its kind. '+K.says};}
 
 /* ---------------- the card ----------------
    The Called for card's face. Since the D-4 grade of 20 November it is three
@@ -255,37 +263,30 @@ function ritBankCard(x,i,st){
     the browser as a white box on every card until a pop-up has opened */
  ritBankCss();
  var K=ritSugKind(x);
- /* ROUND QX, "add a text description. And the success of what it leads
-    to." The description is the library's own line for the practice. What
-    it leads to is the quality release installs at the place the card is
-    for, a canon word and not a measurement. The success is the person's own
-    record with this practice, because no measure of how well a practice
-    works exists anywhere in the engine and one made up here would be the
-    status lie. ui/ritcal.js says the same at ritSugRec. */
- var R=ritSugRec(x,(st.r.loaded||[]).length), T=ritSugToward(x), recSays=ritSugRecSays(x,R);
- /* the track's word leads the row, and it is also the finger's grip for a
-    drag onto a day: the badge was, and a touch drag needs a part of the card
-    that is not a press and carries touch-action:none */
- var chips='<div class="rv-sgo"><span class="rv-sgk" data-grip="1"'+rvTip(K.nm+' practice',K.says)+'>'+esc(K.nm)+'</span>'
-  +'<span class="rv-sgm">'+x.p.min+(x.p.min===1?' minute':' minutes')+'</span>'
-  +(T?'<span class="rv-sgc"'+rvTip('Toward '+T.opp.toLowerCase(),'What it is for: '+T.opp.toLowerCase()
-    +' is the quality release puts back where '+ritCfWord(T.nm)+' was held. You hold '+String(T.k).toLowerCase()+' at '+ritThe(T.b)+'.')+'>'
-    +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14 M14 7l5 5-5 5"/></svg>Toward '+esc(T.opp.toLowerCase())+'</span>':'')
-  +'<span class="rv-sgc'+(R.kept?'':' rv-sgc0')+'"'+rvTip('Your record with it',recSays.join(' '))+'>'
-   +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>'
-   +esc(ritSugRecWord(R))+'</span>'
-  +'<span class="rv-sgt">'+x.seats.map(function(sb){
-    return '<em class="rv-tg" style="--t:'+seatCol(sb)+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+(SEATGLYPH[sb]||SEATGLYPH._)+'</svg>'
-     +esc(ritTagNm(sb))+'</em>';}).join('')+'</span></div>';
- return '<li class="rv-sg1" style="--c:'+K.col+'" data-drag="sug" data-i="'+i+'">'
+ /* THE CARD IS SHORT, 21 November, his 18 November words: "Simplify them.
+    It just needs to be a little text and the buttons that I need to do ...
+    And if I click on it, then I got a pop-up that tells me information
+    about it." Its second row is the kind and the minutes, and nothing else:
+    Toward, the person's record with it, the seats and the library's line
+    moved into the pop-up the name opens (ritPopSug), nothing cut. The kind's
+    word is still the finger's grip for a drag onto a day. */
+ var chips='<div class="rv-sgo"><span class="rv-sgk" data-grip="1"'+rvTip(K.nm,K.says)+'>'+ritKindIc(K.k)+esc(K.nm)+'</span>'
+  +'<span class="rv-sgm">'+x.p.min+(x.p.min===1?' minute':' minutes')+'</span></div>';
+ return '<li class="rv-sg1" style="--c:'+K.col+'" data-kind="'+K.k+'" data-drag="sug" data-i="'+i+'">'
   /* THE NAME IS THE HEADLINE AND OPENS THE POP-UP. His words, D-4: "The text
      is a headline, like a news headline. It is the thing that calls my
      attention ... If I click the text, then it should give me the pop-up."
      Days, a time and a repeat are set there, the reasons and Save are there,
      and it is the keyboard's way to put the card on a day, the same thing a
      drag onto the week does. */
-  +'<div class="rv-sgh"><button type="button" class="rv-sgn rv-bko" data-act="bank" data-i="'+i+'" aria-label="'+esc(x.p.nm)+': why, days, time and repeat">'
-   +esc(x.p.nm)+'</button>'
+  /* A REFRAME CARD'S FACE IS THE REFRAME, 5 December: SRC_REFRAME's own
+     rule, its to is the face of a card and its line is that name's meaning
+     in the same place, so the line rides the name's hover and tap and is
+     the second reason in the pop-up. The practice's own name stays in the
+     accessible name, since that is what Add puts on the week. */
+  +'<div class="rv-sgh"><button type="button" class="rv-sgn rv-bko" data-act="bank" data-i="'+i+'" aria-label="'+esc((x.re?x.re.to+', ':'')+x.p.nm)+': why, days, time and repeat"'
+   +(x.re?' data-tip-t="'+esc(x.re.to)+'" data-tip="'+esc(x.re.line)+'"':'')+'>'
+   +esc(x.re?x.re.to:x.p.nm)+'</button>'
   /* GREEN ADDS, RED DISMISSES, D-4. His words: "Add is overwhelming, and the
      dismiss is ineffectual ... Maybe just like a green or red button, so they
      can either just press a green or press a red." Add was a 138 pixel pill
@@ -301,73 +302,64 @@ function ritBankCard(x,i,st){
    +' data-tip-t="Add" data-tip="Puts it on your week: every day, any time, for a week. Press the name to pick days and a time.">'
    +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></button>'
   +'<button type="button" class="rv-no" data-act="sug-x" data-i="'+i+'" aria-label="Dismiss '+esc(x.p.nm)+'"'
-   +' data-tip-t="Dismiss" data-tip="Takes it off Called for. Put back is offered in the same place.">'
+   /* "Takes it off Today", round SW: the card's own heading renamed
+      (ritstage.js), so its own tooltip reads the same word back */
+   +' data-tip-t="Dismiss" data-tip="Takes it off Today. Put back is offered in the same place.">'
    +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18"/></svg></button></span></div>'
-  +chips
-  /* ONE LINE STAYS VISIBLE, round QV, "with suggested add a little text".
-     Round QX made it what the practice is, his "text description". A
-     practice with no line prints no empty paragraph: the Truth Check's was
-     cut, engine/data/practice.js says why */
-  +(x.p.d?'<p class="rv-sgd">'+esc(x.p.d)+'</p>':'')+'</li>';}
+  +chips+'</li>';}
 
 /* ---------------- the schedule rows for affirmations and challenges ---------------- */
+/* THE OLD KEY, read once and emptied. The rows are on the record since 21
+   November (p.practice.sched, practice schema 2); this key is kept only so
+   ritAdopt can move what a browser still holds there, and so accForget can
+   clear what is left of a deleted profile. Nothing writes it. RIT_MISS and
+   the three text ceilings are in engine/practice.js, which refuses a row by
+   the same rule this file draws it by. */
 var RIT_SCHED_KEY='atuned-ritual-sched';
-var RIT_WHY_MAX=280, RIT_OWN_MAX=140, RIT_ANS_MAX=60;
-/* IF I MISS, the choices, one table. The team's default is the first, and it
-   is the one he may change: see the head of this file. The person's own is
-   their own sentence, so it is quoted back and never carries the Source AI
-   mark. */
-var RIT_MISS=[
- {k:'why', nm:'Answer why', says:'You answer the one question, what got in the way. Nothing else happens.'},
- {k:'own', nm:'In my words', says:'You write what you will do, and the app takes your word that you did it.'}];
 var RIT_MISS_AT=3;
 function ritSchedAll(){
  if(typeof STORE==='undefined')return {};
  try{var o=JSON.parse(STORE.get(RIT_SCHED_KEY)||'{}');
   return (o&&typeof o==='object'&&!Array.isArray(o))?o:{};}catch(e){return {};}}
-/* a row that is not the shape the writer puts there is left out on the read,
-   the boundary's posture, and a store that cannot be read is an empty one */
-function ritSchedOk(r){
- var str=function(s,n){return typeof s==='string'&&s.length<=n;};
- return !!(r&&typeof r==='object'&&typeof r.id==='string'&&r.id.length<=80
-  &&((r.kind==='aff'&&r.id==='aff')||(r.kind==='chal'&&/^ch:/.test(r.id)))
-  &&typeof r.from==='string'&&pracDay(r.from)!==null
-  &&typeof r.days==='number'&&r.days>=0&&r.days<=3660&&Math.floor(r.days)===r.days
-  &&(r.at==null||r.at===''||ritAtOk(r.at))
-  &&(r.on==null||(Array.isArray(r.on)&&r.on.length>=1&&r.on.length<=7
-   &&r.on.every(function(d,i){return typeof d==='number'&&d>=0&&d<=6&&Math.floor(d)===d&&r.on.indexOf(d)===i;})))
-  &&(r.ex==null||ritExOk(r.ex))
-  &&(r.miss==null||(typeof r.miss==='object'&&RIT_MISS.some(function(m){return m.k===r.miss.k;})&&str(r.miss.own||'',RIT_OWN_MAX)))
-  &&(r.ack==null||(typeof r.ack==='number'&&Math.floor(r.ack)===r.ack))
-  &&(r.ans==null||(Array.isArray(r.ans)&&r.ans.length<=RIT_ANS_MAX&&r.ans.every(function(a){
-   return a&&typeof a.d==='number'&&Math.floor(a.d)===a.d&&str(a.why,RIT_WHY_MAX);}))));}
+/* the boundary's rule asked whether it found anything, so a row the record
+   would refuse is never drawn and never adopted. One rule, two postures:
+   named on the record, a yes or no here. */
+function ritSchedOk(r){var e=[]; practiceSchedCheck(e,'sched',r); return !e.length;}
+/* the one shape a row is written in, so a row adopted off the device carries
+   nothing the record's closed key set would refuse */
+function ritSchedShape(r){
+ return {id:r.id, kind:r.kind, on:r.on?r.on.slice().sort():null, at:r.at||'', from:r.from, days:r.days,
+  ex:r.ex?r.ex.slice():null, miss:r.miss?{k:r.miss.k, own:r.miss.own||''}:null,
+  ack:(r.ack==null?null:r.ack), ans:(r.ans||[]).map(function(a){return {d:a.d, why:a.why};})};}
 function ritSched(){
  if(!CURP||!CURP.id)return [];
- var a=ritSchedAll()[CURP.id];
+ ritAdopt();
+ var a=CURP.practice&&CURP.practice.sched;
  if(!Array.isArray(a))return [];
- return a.filter(ritSchedOk).map(function(r){
-  return {id:r.id, kind:r.kind, on:r.on?r.on.slice().sort():null, at:r.at||'', from:r.from, days:r.days,
-   ex:r.ex?r.ex.slice():null, miss:r.miss?{k:r.miss.k, own:r.miss.own||''}:null,
-   ack:(r.ack==null?null:r.ack), ans:(r.ans||[]).map(function(a){return {d:a.d, why:a.why};})};});}
+ return a.filter(ritSchedOk).map(ritSchedShape);}
 function ritSchedOf(id){return ritSched().filter(function(r){return r.id===id;})[0]||null;}
-/* ONE WRITER for this key, the ritMoreWrite posture: a worked example is
-   refused by name, and a store that would not take it says so, so a control
-   never claims a save it does not have */
+/* ONE WRITER for the rows, the ritWrite posture: a worked example is refused
+   by name, the rows go onto the record and the record is saved, and a save
+   that did not land puts the rows back and says so, so a control never
+   claims a save it does not have. The message was "Your browser refused the
+   write" and stays so, because a refused pSave is exactly that. */
 function ritSchedWrite(fn,msg){
  if(!ritOwn()){status(ritWhose()+' is a worked example, so nothing was saved to it.','fail');return false;}
- var ok=false;
- if(typeof STORE_BOUND!=='undefined'&&STORE_BOUND){
-  try{var all=ritSchedAll(), cur=fn(ritSched());
-   if(cur){all[CURP.id]=cur; STORE.set(RIT_SCHED_KEY,JSON.stringify(all));}
-   ok=true;}
-  catch(err){ok=false;}}
- if(!ok){status('Not saved. Your browser refused the write. Nothing changed.','fail'); ritRender(); return false;}
+ var P=CURP.practice||(CURP.practice=practiceBlank()), was=P.sched, ok=false;
+ try{var cur=fn(ritSched());
+  if(cur){P.sched=cur.map(ritSchedShape); ok=ritSchedPutOk(P.sched)&&!!pSave();}
+  else ok=true;}
+ catch(err){ok=false;}
+ if(!ok){P.sched=was; try{pSave();}catch(e){}
+  status('Not saved. Your browser refused the write. Nothing changed.','fail'); ritRender(); return false;}
  if(msg)status(msg);
  ritRender(); return true;}
+/* a list the boundary would refuse is never saved: the next load would set
+   the whole record aside over one row */
+function ritSchedPutOk(list){
+ var e=[]; practicePlansCheck(e,'sched',list,PR_SCHED_CAP,practiceSchedCheck); return !e.length;}
 function ritSchedCovers(r,day){
  return ritCovers({from:r.from, days:r.days, on:r.on, stop:null, ex:r.ex},day);}
-function ritSchedActive(r,today){
- return ritActive({from:r.from, days:r.days, stop:null, ex:r.ex},today);}
 /* the challenge a row is for, found again by its id among the ones the
    reading names now. A row whose challenge the reading no longer names draws
    nothing: a challenge nothing points to is not offered, the rule ritChallenge
@@ -412,19 +404,43 @@ function ritMissOffer(r,st){var R=ritMissRun(r,st); return R.n>=RIT_MISS_AT?R:nu
    and nothing claims success before its writer answers. */
 function ritPopShell(col,head,sub,body,acts){
  return '<div class="rv-sh rv-pop" style="--c:'+col+'"><div class="rv-shh"><span class="rv-sht"><span class="sh-h plain">'+esc(head)+'</span>'
-  +(sub?'<span class="rv-shs">'+esc(sub)+'</span>':'')+'</span></div>'+body
+  +(sub?'<span class="rv-shs" data-say="value">'+esc(sub)+'</span>':'')+'</span></div>'+body
   +'<div class="sh-act rv-sha">'+acts+'<button type="button" class="btn rv-shx" data-sh="close">Close</button></div></div>';}
 function ritPopGone(t){return ritPopShell('var(--accent)',t,'','','');}
 function ritFold(nm,body){
  return body?'<details class="rv-pf"><summary>'+esc(nm)+'</summary>'+body+'</details>':'';}
+/* ---------------- what the Today list carried, in the pop-up ----------------
+   21 November. The Today card is gone (ui/ritcal.js lists where each of its
+   controls went), and a ritual that is running keeps its Timer, its Stop and,
+   for a release schedule tied to a place held at four or more, Release now,
+   here: on the block's pop-up (ritSashSheet) and on the Called for pop-up of
+   a practice already on the week. One helper, so the two cannot drift. The
+   presses are data-sh, the sheet's own attribute, and ritBankAct does them. */
+function ritRunActs(p,today){
+ if(!p||!ritActive(p,today))return '';
+ return '<div class="rv-prun" role="group" aria-label="Running">'
+  +ritTimerHtml(p).replace('data-act="timer"','data-sh="ptimer"')
+  +(p.rel!=null&&BY[p.rel]&&BY[p.rel].sq>=4?'<button type="button" class="btn" data-sh="prel" data-n="'+p.rel+'">Release now</button>':'')
+  +'<button type="button" class="btn" data-sh="pstop" data-id="'+p.id+'">Stop</button></div>';}
+/* a said or a did ring in a pop-up, the Today list's own press, today only */
+function ritPopTick(kind,id,line,on,col,ai){
+ return '<li class="rv-ptk'+(on?' rv-on':'')+'" style="--c:'+col+'"><button type="button" class="rv-log" data-sh="'+kind+'" data-id="'+esc(id)+'" aria-pressed="'+on+'" aria-label="'
+  +esc(on?(kind==='said'?'Said today':'Done today')+'. Press to take it off':(kind==='said'?'Mark said today':'Mark done today'))+'">'+ritTickHtml(on,col)+'</button>'
+  +'<span class="rv-ptq'+(ai?' src-ai':'')+'">'+line+'</span></li>';}
 function ritPopSug(st){
  var P=RIT.pop, x=(RIT.sug||[]).filter(function(s){return ritSugKey(s)===P.key;})[0]||P.x;
  if(!x)return ritPopGone('This one is no longer called for.');
  /* the pop-up wears its card's fill, the track, so the two read as one thing */
  var i=(RIT.sug||[]).indexOf(x), col=ritSugKind(x).col;
  var R=ritSugRec(x,(st.r.loaded||[]).length), T=ritSugToward(x);
- var steps=ritSteps({steps:[x.k]});
- var body=(x.p.d?'<p class="rv-pwhat">'+esc(x.p.d)+'</p>':'')
+ var steps=ritSteps({steps:[x.k]}), run=ritPlans().filter(function(p){return ritKey(p.steps)===x.k&&ritActive(p,st.today);})[0];
+ /* what the short card no longer prints: its kind, the seats it is for, and
+    the person's record with it, each a chip carrying its meaning */
+ var chips='<div class="rv-pchips">'+ritKindChip(ritKindOf(x))+x.seats.map(function(b){
+   return '<span class="rv-kch" style="--c:'+seatCol(b)+'"'+rvTip(ritTagNm(b)+' point','The place in your body this is for.')+'><svg viewBox="0 0 24 24" class="rv-kic" aria-hidden="true">'
+    +(SEATGLYPH[b]||SEATGLYPH._)+'</svg><span>'+esc(ritTagNm(b))+'</span></span>';}).join('')
+  +'<span class="rv-kch" style="--c:var(--mid)"'+rvTip('Your record with it',ritSugRecSays(x,R).join(' '))+'><span>'+esc(ritSugRecWord(R))+'</span></span></div>';
+ var body=chips+(x.p.d?'<p class="rv-pwhat">'+esc(x.p.d)+'</p>':'')+ritRunActs(run,st.today)
   +ritFold('Why here','<ul class="rv-pwl">'+x.why.map(function(w){return ritAiHtml(w);}).join('')+'</ul>'
    +(T?'<p class="rv-pp">Toward '+esc(T.opp.toLowerCase())+': the quality release puts back where '+esc(ritCfWord(T.nm))+' was held.</p>':'')
    +ritSugRecSays(x,R).map(function(w){return '<p class="rv-pp">'+esc(w)+'</p>';}).join(''))
@@ -433,15 +449,24 @@ function ritPopSug(st){
  var acts='<button type="button" class="btn pri" data-sh="badd">Add</button>'
   +(i>=0?'<button type="button" class="btn" data-sh="bsave" data-i="'+i+'">Save</button>'
    +'<button type="button" class="btn" data-sh="bdrop" data-i="'+i+'">Dismiss</button>':'');
- return ritPopShell(col,x.p.nm,x.p.min+(x.p.min===1?' minute':' minutes'),body,acts);}
+ /* a reframe's pop-up is headed by the name its card wears, and the
+    practice it starts is named under it, beside the minutes */
+ return ritPopShell(col,x.re?x.re.to:x.p.nm,(x.re?x.p.nm+', ':'')+x.p.min+(x.p.min===1?' minute':' minutes'),body,acts);}
 function ritPopAff(st){
  var P=RIT.pop, r=ritSchedOf('aff'), A=ritAffirm(st);
- var body='<ul class="rv-pafl">'+A.map(function(a){
-   return '<li class="rv-paf1'+(a.ai?' src-ai':'')+'">'+(a.ai&&typeof srcMark==='function'?srcMark():'')+(a.own?'"'+esc(a.line)+'"':esc(a.line))+'</li>';}).join('')+'</ul>'
+ var M=st._mo=st._mo||ritMore();
+ /* THE SAID RINGS LIVE HERE NOW, 21 November: they were on the Today list's
+    rows, which are gone. The same press through the same writer (ritDayMark),
+    today only, and a line Source AI composed keeps its mark. */
+ var body='<ul class="rv-pticks" aria-label="Said today">'+A.map(function(a){
+   /* a composed line through the one door as a card, Stage 5 */
+   if(a.ai&&!(typeof srcLineOk==='function'&&srcLineOk(a.line,{kind:'card'})))return '';
+   return ritPopTick('said',a.id,(a.ai&&typeof srcMark==='function'?srcMark():'')+(a.own?'"'+esc(a.line)+'"':esc(a.line)),
+    ritDayOn(M.said,st.today,a.id),a.b?seatCol(a.b):ritKindCol('aff'),a.ai);}).join('')+'</ul>'
   +ritWhenHtml(P.W);
  var acts='<button type="button" class="btn pri" data-sh="baff">'+(r?'Change days':'Add to my week')+'</button>'
   +(r?'<button type="button" class="btn" data-sh="bstop">Stop all days</button>':'');
- return ritPopShell('var(--accent)','Affirmations',r?'On your week, '+ritOften(r.on).toLowerCase():'Not on your week yet',body,acts);}
+ return ritPopShell(ritKindCol('aff'),'Affirmations',r?'On your week, '+ritOften(r.on).toLowerCase():'Not on your week yet',body,acts);}
 function ritMissHtml(P,r){
  var k=P.mk||(r&&r.miss&&r.miss.k)||RIT_MISS[0].k, own=P.own!=null?P.own:((r&&r.miss&&r.miss.own)||'');
  return '<div class="rv-pw rv-miss" id="rv-pmiss"><span class="rv-pwh"'+rvTip('If I miss','What you agree to do if '+RIT_MISS_AT
@@ -465,7 +490,10 @@ function ritPopChal(st){
    +'<p class="rv-pp">You agreed: '+(r.miss.k==='own'&&r.miss.own?'"'+esc(r.miss.own)+'"':esc((RIT_MISS.filter(function(m){return m.k===r.miss.k;})[0]||RIT_MISS[0]).nm.toLowerCase()))+'.</p>'
    +'<div class="rv-prow"><button type="button" class="btn pri" data-sh="bwhy">Save my answer</button></div></div>':'';
  var last=r&&r.ans.length?r.ans[r.ans.length-1]:null;
- var body=why+'<p class="rv-pwhat">'+esc(c.act)+'</p>'
+ var M=st._mo=st._mo||ritMore();
+ /* the did ring, which the Today list's row carried, today only */
+ var body=why+'<ul class="rv-pticks" aria-label="Done today">'+ritPopTick('did',c.id,esc(c.act),ritDayOn(M.did,st.today,c.id),col,false)+'</ul>'
+  +ritLevelHtml(c.id,col)
   +'<p class="rv-pp"><b>When it applies.</b> '+esc(c.when)+'</p>'
   +ritAiHtml('Who it answers: '+c.who+'.','p')
   +(last?'<p class="rv-pp">Your last answer: "'+esc(last.why)+'"</p>':'')
@@ -473,12 +501,31 @@ function ritPopChal(st){
  var acts='<button type="button" class="btn pri" data-sh="bagree">Agree</button>'
   +(r?'<button type="button" class="btn" data-sh="bstop">Stop all days</button>':'');
  return ritPopShell(col,c.nm,r?'On your week, '+ritOften(r.on).toLowerCase():'Challenge',body,acts);}
+/* THE GOAL'S POP-UP, 21 November. The Goal card left the centre for a tile
+   in the top row (ui/ritweek.js), and its whole markup opens here, with the
+   chain from the story to the work, which left Success over time when that
+   moved to the rail. Its presses are rewritten to the sheet's own attribute,
+   because the sheet is outside the page's listener. */
+function ritPopGoal(st){
+ var bc=ritBecoming();
+ var body=(ritGoalHtml(st)+ritChainHtml(st.c,st.r,st.act)).replace(/data-act="(why|go-story|go-bank)"/g,'data-sh="$1"');
+ return ritPopShell(bc?seatCol(bc.seat):'var(--accent)','Goal',RIT_TOP_SAY.goal,'<div class="rv-pgoal">'+body+'</div>','');}
+/* a block's pop-up is ritSashSheet (ui/ritcal.js), found again on its day by
+   its name after every write, the rule ritSheetWire already keeps, because a
+   planned day marked done moves in the day's list */
+function ritPopBlk(st){
+ var P=RIT.pop, s=ritWeekDay(P.d,st).filter(function(x){return x.nm===P.nm;})[0];
+ return s?ritSashSheet(s,P.d,st):ritPopGone('This is no longer on that day.');}
 function ritBankHtml(){
  var P=RIT.pop; if(!P)return '';
  var st=ritRead();
  if(P.t==='sug')return ritPopSug(st);
  if(P.t==='aff')return ritPopAff(st);
  if(P.t==='chal')return ritPopChal(st);
+ if(P.t==='goal')return ritPopGoal(st);
+ if(P.t==='blk')return ritPopBlk(st);
+ /* the law of the week, ui/ritlaw.js */
+ if(P.t==='law'&&typeof ritPopLaw==='function')return ritPopLaw(st);
  return '';}
 /* open a pop-up. sug is a Called for card (x, from RIT.sug or a host's own
    list), aff the affirmation set, chal a challenge by its row id ch:<id>. The
@@ -493,7 +540,7 @@ function ritBankOpen(P){
    P.W=run?ritWhen0(run):ritWhen0(null);}
   else P.W=ritWhen0(ritSchedOf(P.t==='aff'?'aff':P.id));}
  if(P.on){P.W.on=P.on.slice(); P.W.rep=1;}
- RIT.pop=P; ritCalCss(); ritBankCss(); sheetOpen(ritBankHtml()); ritSheetWire(); ritBankWireIn();
+ RIT.pop=P; ritCalCss(); ritBankCss(); if(typeof ritWeekCss==='function')ritWeekCss(); sheetOpen(ritBankHtml()); ritSheetWire(); ritBankWireIn();
  var f=P.at==='why'?document.getElementById('rv-mwhy'):null; if(f)f.focus();
  return true;}
 /* the two text fields write to the pop-up's state on the way past, so a
@@ -508,15 +555,19 @@ function ritBankWireIn(){
  if(c)c.onchange=function(ev){var s=ev.target;
   if(!s||s.tagName!=='SELECT'||!RIT.pop||!RIT.pop.W||!c.contains(s))return;
   var a=s.getAttribute('data-sh'); if(a!=='rc-rep'&&a!=='rc-for')return;
-  ritRecurAct(RIT.pop.W,a,s.value); ritBankRedraw(s);};}
+  ritRecurAct(RIT.pop.W,a,s.value); ritBankRedraw(s);};
+ /* the law of the week's scale carries data-a, the Intake page's attribute,
+    and not data-sh, so the sheet's listener does not see it: it is wired
+    here, after every draw, by ritlaw.js */
+ if(RIT.pop&&RIT.pop.t==='law'&&typeof ritLawWire==='function')ritLawWire(c);}
 /* redraw in place and keep the keyboard where it was, found by what the
    control does and not by where it sits */
 function ritBankRedraw(b){
  var c=document.getElementById('sheet-card'); if(!c)return;
- var key=b?b.getAttribute('data-sh')+'|'+(b.getAttribute('data-d')||''):'';
+ var key=b?b.getAttribute('data-sh')+'|'+(b.getAttribute('data-d')||b.getAttribute('data-id')||''):'';
  c.innerHTML=ritBankHtml(); ritBankWireIn();
  if(key){var f=[].slice.call(c.querySelectorAll('[data-sh]')).filter(function(x){
-   return x.getAttribute('data-sh')+'|'+(x.getAttribute('data-d')||'')===key;})[0]; if(f)f.focus();}}
+   return x.getAttribute('data-sh')+'|'+(x.getAttribute('data-d')||x.getAttribute('data-id')||'')===key;})[0]; if(f)f.focus();}}
 function ritBankShut(){sheetShut(); RIT.pop=null;}
 
 /* ---------------- the writers ---------------- */
@@ -613,6 +664,19 @@ function ritBankAct(a,b){
    var c=ritChallenge(ritRead()).filter(function(y){return 'ch:'+y.id===P.id;})[0];
    if(ritSchedSet(P.id,'chal',W,{k:k, own:k==='own'?own.slice(0,RIT_OWN_MAX):''},'Agreed. '+(c?c.nm:'The challenge')+' is on your week'))ritBankShut(); return;}
   case 'bstop': if(ritSchedStop(P.t==='aff'?'aff':P.id,'Stopped. The days you marked stay on your record.'))ritBankShut(); return;
+  /* what the Today list carried, 21 November. Each goes through the writer
+     it always went through; a write repaints the page under the pop-up, and
+     the pop-up is redrawn from a fresh read below. */
+  case 'said': case 'did': ritDayMark(a,b.getAttribute('data-id')); break;
+  case 'ptimer': ritTimer(b.getAttribute('data-id')); return;
+  case 'pstop': ritBankShut(); ritStop(b.getAttribute('data-id')); return;
+  case 'prel': ritBankShut(); if(typeof relPick==='function')relPick([+b.getAttribute('data-n')]); return;
+  case 'why': {var bc=ritBecoming(); ritBankShut(); if(bc)ritStartFor(bc,+b.getAttribute('data-d')); return;}
+  case 'go-story': ritBankShut(); if(typeof setTab==='function')setTab(TAB.STORY); return;
+  case 'go-bank': ritBankShut();
+   /* the bank is the Imprints page since 27 November, and stBank opens it
+      on the bank side of its switch */
+   if(typeof stBank==='function')stBank(); return;
   case 'bwhy': {var t=document.getElementById('rv-mwhy'); if(ritMissAnswer(P.id,t?t.value:''))ritBankRedraw(null); return;}
   default: return;}
  ritBankRedraw(b);}

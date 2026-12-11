@@ -1,0 +1,130 @@
+#!/usr/bin/env node
+'use strict';
+/* ============================================================
+   THE SCOPED DEPTH DRAFTS, INTO THE ENGINE. 6 December. Called by
+   atuned_src/BUILD.sh and atuned_src/BUILD-engine.sh, the way
+   tools/build-deep-psyche-app.js is, so the module can never be a build
+   behind the files it is read from.
+
+   WHY THIS EXISTS. records/depth/ held 206 draft depth records for seven
+   categories (generated and overshot saboteurs, hyper complexes, the descent,
+   masks, archetypes, domains, the celestial lines), merged as 32c702e2, and
+   tools/records.js --gate still read "0 of 404", because the registry reads
+   depth records from the engine (RECDEPTH) and never from a folder. The
+   drafts were checked by tests/scoped-depth.js and counted by nobody. This
+   writes them into engine/data/recdepth_scoped.js as RECDEPTH_SCOPED, which
+   tools/records.js now reads beside RECDEPTH.
+
+   WHY A SECOND TABLE AND NOT RECDEPTH. RECDEPTH is the Fetters and named
+   Saboteurs layer another seat wrote by hand in engine/data/recdepth.js,
+   merged the same day as 52767c78. Two modules declaring one const is a parse
+   error that takes every later module with it, and a generated file folded
+   into a hand written one is overwritten on the next build. So the two keep
+   their own names and records.js reads both, refusing a key in both, which
+   is two truths about one record.
+
+   WHAT IS REFUSED, AND WHY EACH ONE.
+     A record that is not reviewState draft and ownerApproved false. This
+       loader carries drafts and only drafts: an approval is the owner's, it
+       carries a name and a date (tools/records.js judgeDepth), and it does
+       not arrive by regenerating a file. The day one is approved, this rule
+       is changed on purpose, in a reviewed change, rather than passed.
+     A key in two files. Two drafts of one record.
+     A key in the other seat's scope, node:, axis: or a named sab:S01 code.
+       tests/scoped-depth.js holds the same line from the other side.
+     "</script" or "<!--" anywhere. source.html carries this module inline,
+       and either one can end the script block in the middle of a string.
+     An em dash. BUILD.sh refuses one in the build, and a refusal there names
+       source.html, not the JSON it came from.
+
+   The pilot file, saboteurs-pilot-2026-10-31.json, is not in the list on
+   purpose: it is the 31 October pilot of the named saboteurs, which are the
+   other seat's scope, and tests/scoped-depth.js does not check it.
+
+     node tools/build-recdepth-scoped.js           write the module
+     node tools/build-recdepth-scoped.js --check   fail if it is stale
+   ============================================================ */
+const fs = require('fs'), path = require('path');
+const ROOT = path.resolve(__dirname, '..');
+const DIR = path.join(ROOT, 'records', 'depth');
+const OUT = path.join(ROOT, 'atuned_src', 'engine', 'data', 'recdepth_scoped.js');
+const KEYS_OUT = path.join(ROOT, 'atuned_src', 'engine', 'data', 'depthkeys.js');
+const RECDEPTH_SRC = path.join(ROOT, 'atuned_src', 'engine', 'data', 'recdepth.js');
+// The same files, in the same order, as tests/scoped-depth.js. Named, never
+// globbed: a file dropped in the folder does not enter the product unread.
+const FILES = ['generated-overshot-saboteurs.json', 'hyper-complexes.json', 'descent-ladder.json', 'masks.json',
+  'archetypes.json', 'domains.json', 'celestial-lines.json',
+  // the six groups tools/build-scoped-depth.cjs added on 11 December
+  'laws-of-action.json', 'compass-poles.json', 'circles.json', 'governors.json', 'blueprint-inversions.json', 'cascade.json'];
+const OTHER_SEAT = /^(node:|axis:|sab:S\d)/;
+
+function build() {
+  const all = {}, from = {}, count = {};
+  for (const f of FILES) {
+    const recs = JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')).records || {};
+    count[f] = 0;
+    for (const [k, x] of Object.entries(recs)) {
+      if (all[k]) throw Error(k + ' is drafted in ' + from[k] + ' and again in ' + f + ': two drafts of one record');
+      if (OTHER_SEAT.test(k)) throw Error(k + ' in ' + f + ' is a Fetter or named Saboteur key, which is RECDEPTH\'s scope');
+      if (x.reviewState !== 'draft' || x.ownerApproved !== false)
+        throw Error(k + ' in ' + f + ' is not a draft (reviewState ' + JSON.stringify(x.reviewState) + ', ownerApproved '
+          + JSON.stringify(x.ownerApproved) + '). This loader carries drafts only');
+      all[k] = x; from[k] = f; count[f]++;
+    }
+  }
+  const body = JSON.stringify(all);
+  // "<!--" belongs with it: beside a "<script" it puts the HTML parser in
+  // the escaped state, and the block then ends somewhere nobody wrote.
+  if (/<\/script|<!--/i.test(body)) throw Error('a draft carries "</script" or "<!--", which would break the inline script in source.html');
+  if (body.indexOf('—') >= 0) throw Error('a draft carries an em dash, which BUILD.sh refuses');
+  const head = '/* Generated by tools/build-recdepth-scoped.js from records/depth/ ('
+    + FILES.map(f => f + ' ' + count[f]).join(', ') + '). Do not edit: edit the JSON and rebuild.\n'
+    + '   Every record is reviewState draft and ownerApproved false, and the generator refuses one that is not.\n'
+    + '   No renderer, reading or number reads this table. tools/records.js counts it and engine/depthtext.js\n'
+    + '   looks a record up by its registry key, saying on every answer that it is a draft. Left out of the app. */\n';
+  return { text: head + 'const RECDEPTH_SCOPED=' + body + ';\n', n: Object.keys(all).length, all };
+}
+
+/* THE KEYS ALONE, FOR THE GRAPH. 6 December. The graph joins a depth record
+   to the rung it describes (traceDepthJoin, engine/depthreg.js), and every
+   door of the graph asks whether an id is a depth record (traceNodeWhy). If
+   that question read the two tables, every caller of the graph would be a
+   reader of the drafts' text by the voice gate's closure rule
+   (.claude/skills/atuned-voice/check.py, NOT_COPY_ROUTES), and it would be
+   right to say so: the rule cannot tell a key lookup from a text lookup. So
+   the keys are written apart, with each one's state and nothing else, and
+   the text stays behind depthRegOf, the one route that hands it on.
+   The state is the rule tools/records.js judgeDepth holds: approved only with
+   reviewState owner-approved, approvedBy and approvedOn, else draft. */
+function buildKeys(scoped) {
+  const vm = require('vm');
+  let R = {};
+  if (fs.existsSync(RECDEPTH_SRC)) R = vm.runInNewContext(fs.readFileSync(RECDEPTH_SRC, 'utf8') + '\n;RECDEPTH', {});
+  const state = x => x.ownerApproved === true && x.reviewState === 'owner-approved' && x.approvedBy && x.approvedOn ? 'approved' : 'draft';
+  const keys = {};
+  Object.keys(R).forEach(k => { keys[k] = state(R[k]); });
+  Object.keys(scoped).forEach(k => {
+    if (keys[k]) throw Error(k + ' is carried by RECDEPTH and RECDEPTH_SCOPED: two truths about one record');
+    keys[k] = state(scoped[k]);
+  });
+  const sorted = {}; Object.keys(keys).sort().forEach(k => { sorted[k] = keys[k]; });
+  return '/* Generated by tools/build-recdepth-scoped.js. Do not edit. Every depth record key in the two depth\n'
+    + '   tables, with its state, draft or approved, and nothing else. The app carries this and neither table\n'
+    + '   (APP_OMIT, atuned_src/BUILD.sh): the graph joins a record by key, and the text stays in engine.js. */\n'
+    + 'const DEPTH_KEYS=' + JSON.stringify(sorted) + ';\n';
+}
+
+if (require.main === module) {
+  const { text, n, all } = build(), keys = buildKeys(all);
+  if (process.argv.includes('--check')) {
+    for (const [f, t] of [[OUT, text], [KEYS_OUT, keys]]) {
+      const now = fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '';
+      if (now !== t) { console.error('FAIL ' + path.relative(ROOT, f) + ' is stale: run node tools/build-recdepth-scoped.js'); process.exit(1); }
+    }
+    console.log('recdepth_scoped: ' + n + ' draft records, current; depthkeys current');
+  } else {
+    fs.writeFileSync(OUT, text); fs.writeFileSync(KEYS_OUT, keys);
+    console.log('recdepth_scoped: ' + n + ' draft records written; depthkeys written');
+  }
+}
+module.exports = { build, buildKeys, FILES };

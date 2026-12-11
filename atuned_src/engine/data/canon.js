@@ -344,17 +344,29 @@ const CHARGES=CHILD.map(c=>c.nm);
 /* Ten of the 33 are Shirzad Chamine's Positive Intelligence saboteurs, the
    Judge and its nine accomplices. They are marked so the product gives the
    source its due. The other 23 are SOURCE's own extension of the library. */
-/* the six gate glyphs, 24 unit box, stroked. the eye open and shut for
-   awareness and ignorance, the dot outside the ring for detachment, the
-   raised arrow for intention, the link for attachment, the path bending
-   around the dot for aversion. */
+/* the six gate glyphs, 24 unit box, stroked. what each one draws is in the
+   note below, which replaced the first set. */
+/* THE SIX AS THREE PAIRS, 5 December, the owner's note on the Field's left
+   rail: "I want those icons redesigned so they are symbolically, visually
+   representative." The team's pick (art direction, Petra Nikau on symbol),
+   open to his correction on the live app. Each move is drawn as the same
+   object as the move it stands across from (VERP_VS, engine/verp.js), with
+   one thing changed, so a pair reads as a pair before a word is read:
+     awareness / ignorance    the eye open, and the same eye shut
+     attachment / detachment  two links joined, and the same links opened
+     intention / aversion     a line straight into the centre of a target,
+                              and a line bending around one
+   The intention arrow was an up arrow, which Will on the same rail already
+   is; the detachment dot outside a ring read as a stray mark. 24 unit box,
+   stroked, ring and never fill, and each one checked at 15 pixels for the
+   wheel's own fan. */
 const GATEGLYPH={
- aware:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
- detach:'M10 14m-6 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0M19 5m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
- intent:'M12 20V5M6 11l6-6 6 6',
- ignore:'M2 12s4 5 10 5 10-5 10-5M6 15l-2 3M12 17v3M18 15l2 3',
- attach:'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.5 1.5M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5',
- averse:'M3 19C3 9 21 9 21 19M12 15m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0'};
+ aware:'M2.5 12C5 7.6 8.3 5.5 12 5.5s7 2.1 9.5 6.5c-2.5 4.4-5.8 6.5-9.5 6.5S5 16.4 2.5 12zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6',
+ detach:'M9 8.5H5.5a3.5 3.5 0 0 0 0 7H9M15 8.5h3.5a3.5 3.5 0 0 1 0 7H15M12 4v3M12 17v3',
+ intent:'M10.5 7a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13M10.5 11a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5M21 3l-8.7 8.7M15.3 11.7h-3v-3',
+ ignore:'M2.5 10.5c2.5 4 5.8 6 9.5 6s7-2 9.5-6M6.2 14.4l-1.7 2.6M12 16.5v3.2M17.8 14.4l1.7 2.6',
+ attach:'M5.5 8.5h5a3.5 3.5 0 0 1 0 7h-5a3.5 3.5 0 0 1 0-7zM13.5 8.5h5a3.5 3.5 0 0 1 0 7h-5a3.5 3.5 0 0 1 0-7z',
+ averse:'M12 11a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9M12 13.7a1.8 1.8 0 1 0 0 3.6a1.8 1.8 0 1 0 0-3.6M3.5 20C3.5 3 20.5 3 20.5 20M18.2 17.7l2.3 2.3 2.3-2.3'};
 /* THE FOUR SUPEREGO SYMBOLS, 18 November, his words: "super ego, make those
    icons. 4 icons horizontal. And make them symbolic." Keyed by the name the
    AMPLIFIER table carries (engine/data/registers.js), so the Field's row and
@@ -720,6 +732,25 @@ const MASKS=[
    sits at Solar and Heart now, so the reason for hiding it is gone and the
    hide itself is not. Bringing it back is his to rule. */
 const MASKS_READ=MASKS.filter(m=>m.nm!=='Professional');
+/* ONE MASK, TWO NAMES, 29 November. CANON-MERGE-PLAN.md D7, the systems
+   seat's recommendation applied on the owner's word: canon.json's Religious
+   or Moral mask, "Values held as position rather than practice", and the
+   Ideological mask here, which "answers from the position instead of the
+   moment", are the same idea. Kept the way SAB_PI_AS keeps Chamine's name for
+   S02: MOB's name, then the other name it is also known by. A display name
+   only. MASKS keeps one row, Ideological, at its own seat, so nothing a
+   reading stores or shows moves, and maskNamed in engine/codes.js answers with
+   that one row for either name. Adult against Relational are two different
+   ideas and stay two, and the seats are still his. */
+const MASK_AS={Ideological:'Religious or Moral'};
+/* THE NAME A PERSON READS, AVF-40, 11 December: the V14 review's own
+   proposed word, applied as the team's pick and open to his correction.
+   Ideological is read as Believer. A display name only, the way Wisdom
+   school is read for TAB.KNOW: the row's nm stays Ideological, so CURP.ui's
+   chmask, the poses and paths keyed by name (ui/chcloud.js), DEPTH_KEYS and
+   every stored reading are untouched. maskSay (engine/codes.js) is the one
+   read, and maskNamed answers to this name too. */
+const MASK_SAY={Ideological:'Believer'};
 
 /* ============================================================
    WHAT A LABEL OWES THE PERSON IT IS PUT ON.
@@ -1063,3 +1094,43 @@ function nerveClosedI(v){
  if(p<floor)return undefined;
  var i=(p-floor)/(100-floor);
  return i<0?0:i>1?1:i;}
+
+/* ============================================================
+   THE NERVE STATE, FIVE LINEAR RUNGS. Ruled 3 December, his words, answering
+   the Release flagship plan: "The nerve icon has 5 states: open, impaired,
+   moderately impaired, heavily impaired, blocked. And the math for it is
+   linear on a 0 to 10 scale, with 5 being moderate." DECISIONS.md reads it
+   as five even bands of 2 on the held weight the app stores: under 2 open,
+   2 to under 4 impaired, 4 to under 6 moderately impaired, 6 to under 8
+   heavily impaired, 8 and over blocked. That ruling overrides the four rungs
+   above (NERVESTATE, 20 November) and the uneven five beside them
+   (NODESTATE_PROPOSED), and says one table is read by every surface.
+
+   WHY THE FOUR ARE NOT REWRITTEN IN PLACE. NERVESTATE has no caller left on a
+   screen (its only drawer, stkNsHtml on the Insight rail, went with the 18
+   November one reading ruling) and tests/engine.js holds its four words by
+   name, so rewriting it would be a second change riding on this one. This is
+   the table the Imprints bank, the release column and the release's results
+   read, 5 December, the first surfaces to draw the five. Bringing the Body
+   page's flow steps (BMFLOW, ui/map.js, which reads pass and not weight) in
+   line is the Capture board's cap-nerve-icon-unify and not this.
+
+   THE STATE READS THE FIGURE THE SCREEN PRINTS, the tierOf lesson: compared
+   as the whole percent nervePct gives, so a pill that prints 40% wears the
+   moderately impaired mark and never the impaired one. A spot holding under
+   20% reads open, which DECISIONS.md names as the consequence he should see.
+   def is the one sentence the mark unpacks to on hover and tap. */
+const NERVE5=[
+ {k:'blocked',  nm:'blocked',             at:80, say:'fully held, nothing moves through it'},
+ {k:'heavy',    nm:'heavily impaired',    at:60, say:'running hard, very little moves through it'},
+ {k:'moderate', nm:'moderately impaired', at:40, say:'carrying charge, part of the flow is held back'},
+ {k:'impaired', nm:'impaired',            at:20, say:'carrying a little charge, most of the flow moves through'},
+ {k:'open',     nm:'open',                at:0,  say:'little or nothing held, the flow moves through'}];
+NERVE5.forEach(function(s,i){
+ var up=i?NERVE5[i-1].at-1:100;
+ s.range=s.at===0?'charge under '+NERVE5[i-1].at+'%':'charge from '+s.at+'% to '+up+'%';
+ s.def=s.nm.charAt(0).toUpperCase()+s.nm.slice(1)+': '+s.say+'. Reads '+s.range+'.';});
+function nerve5Of(v){
+ var p=nervePct(v);
+ for(var i=0;i<NERVE5.length;i++) if(p>=NERVE5[i].at)return NERVE5[i];
+ return NERVE5[NERVE5.length-1];}

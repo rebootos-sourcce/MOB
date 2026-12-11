@@ -508,28 +508,42 @@ function journeyClaimCheck(c,now){
  return {ok:true, body:body};}
 
 /* ---------------- what changed, after a release ---------------- */
-/* THE ANSWER TO "WHAT CHANGED?", written as evidence, one record per address
-   the run worked. System Congruency TDD section 15; CONGRUENCY-AUDIT.md's
-   next task, item 2. The vocabulary and its boundary are the evidence
-   domain's own (RV_METRIC, RV_ANSWERS and prCross in engine/practice.js);
-   this is the one host free door that builds the records, so the gate can
-   hold it without a browser.
+/* THE ANSWER TO "WHAT CHANGED?", written as evidence. System Congruency TDD
+   section 15; CONGRUENCY-AUDIT.md's next task, item 2. The vocabulary and its
+   boundary are the evidence domain's own (RV_METRIC, RV_ANSWERS and prCross
+   in engine/practice.js); this is the one host free door that builds the
+   records, so the gate can hold it without a browser.
+
+   ONE ANSWER IS ONE RECORD ABOUT THE SESSION, 5 December, the Release
+   flagship handoff of 3 December (its R09, "target-specific where
+   explicit"; the plan's R2.9, "writes a session answer once, with
+   pattern_id null. It writes a per-target record only when the person named
+   the target"). This wrote one record per address the run worked, so one
+   tap after a six address run put six verdicts on the record, each reading
+   as though the person had said it about that place, and the release card
+   had to print "Your answer is kept with each address" to own up to it. Now
+   the run's answer is one record: pattern_id null, session_id the run, addrs
+   what it worked. opt.target, an address the person named, writes that one
+   record about that address instead, still carrying the session. Nothing
+   here names a target for the person: only their own choice may.
 
    PURE, AND ALL OR NOTHING. It takes the practice object and returns a new
-   one, every record through practiceDo, so each one passes the same boundary
-   an import does. If any address is refused, none is written and the object
-   handed in comes back untouched: half a run's answer on the record would
-   read as the person having answered about some addresses and not others.
+   one, through practiceDo, so the record passes the same boundary an import
+   does. Refused, the object handed in comes back untouched.
 
-   answer   one of RV_ANSWERS, the five offered answers. A skip is not
-            an answer and is never written, see RV_METRIC
+   answer   one of RV_ANSWERS. A skip is not an answer and is never
+            written, see RV_METRIC
    addrs    the node ids the run worked, the queue after End cut it
-   opt      { story_t }: the entry the run was planned from, or nothing
-   now      the time, one for every record, so one answer reads as one moment
+   opt      { story_t, session_id, target }: the entry the run was planned
+            from, or nothing; the run's own id, which an answer about a
+            session cannot be without and is refused by name for lacking;
+            and an address the person named, which must be one the run
+            worked, or nothing
+   now      the time
 
    Returns { ok, P, ids } or { ok:false, P, errs } with every reason named. */
 function releaseVerify(P,answer,addrs,opt,now){
- var base=P||practiceBlank(), errs=[];
+ var base=P||practiceBlank(), errs=[], o=opt||{};
  if(RV_ANSWERS.indexOf(answer)<0)
   errs.push('a release verification is one of '+RV_ANSWERS.join(', ')+', not '+JSON.stringify(answer));
  var ids=[];
@@ -537,19 +551,32 @@ function releaseVerify(P,answer,addrs,opt,now){
  else addrs.forEach(function(a){
   if(!NUM(a)||!BY[a])errs.push('no address is '+JSON.stringify(a));
   else if(ids.indexOf(a)<0)ids.push(a);});
+ var tg=(o.target===undefined||o.target===null)?null:o.target;
+ if(!o.session_id)errs.push('a release verification names the session it answers, and none was given');
+ if(tg!==null&&ids.indexOf(tg)<0)
+  errs.push('a release verification about one address names one the release worked, and '+JSON.stringify(tg)+' is not');
  if(errs.length)return {ok:false, P:base, errs:errs};
- var t=now||new Date().toISOString(), st=(opt&&opt.story_t)||null, Q=base, out=[];
- for(var i=0;i<ids.length;i++){
-  var r=practiceDo(Q,'evidence_record',{source:'user', type:'internal', dimension:'affect',
-   pattern_id:'addr:'+ids[i], metric:RV_METRIC, value:answer, story_t:st, timestamp:t},t);
-  if(!r.ok)return {ok:false, P:base, errs:r.errs};
-  Q=r.P; out.push(r.id);}
- return {ok:true, P:Q, ids:out};}
-/* WHAT THE RECORD SAYS WAS ANSWERED AT ONE ADDRESS, newest last. Read off the
-   evidence and never stored. A run's answer is one record per address at one
-   timestamp, so at a single address every record is one release's answer. */
+ var t=now||new Date().toISOString();
+ var r=practiceDo(base,'evidence_record',{source:'user', type:'internal', dimension:'affect',
+  pattern_id:tg===null?null:'addr:'+tg, metric:RV_METRIC, value:answer,
+  story_t:o.story_t||null, session_id:o.session_id||null, addrs:tg===null?ids:[tg], timestamp:t},t);
+ if(!r.ok)return {ok:false, P:base, errs:r.errs};
+ return {ok:true, P:r.P, ids:[r.id]};}
+/* WHAT THE RECORD SAYS WAS ANSWERED ABOUT RELEASES THAT WORKED ONE ADDRESS,
+   newest last. Read off the evidence and never stored. scope says how the
+   answer was given: target when the person named this address, session when
+   it was the run's one answer and this address was among those it worked.
+   A record from before 5 December is one per address with no session_id,
+   which was always one session's answer copied out, so it reads as session
+   and never as target specific (plan R2.9). Every caller counts answers by
+   address (loopRead's row, the ritual card, journeyMade) and so still sees
+   each release that worked here, once. */
 function releaseVerifyAt(P,addr){
  var id='addr:'+addr, ev=(P&&Array.isArray(P.evidence))?P.evidence:[];
- return ev.filter(function(e){return e&&e.metric===RV_METRIC&&e.pattern_id===id;})
-  .map(function(e){return {value:e.value, at:e.timestamp, story_t:e.story_t||null};})
+ return ev.filter(function(e){
+   if(!e||e.metric!==RV_METRIC)return false;
+   if(e.pattern_id===id)return true;
+   return e.pattern_id===null&&Array.isArray(e.addrs)&&e.addrs.indexOf(+addr)>=0;})
+  .map(function(e){return {value:e.value, at:e.timestamp, story_t:e.story_t||null,
+   scope:(e.pattern_id===id&&e.session_id)?'target':'session', session_id:e.session_id||null};})
   .sort(function(a,b){return String(a.at)<String(b.at)?-1:String(a.at)>String(b.at)?1:0;});}

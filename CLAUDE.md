@@ -36,6 +36,8 @@ else may.
     node tests/boot.js                 the guard, against a real throwing extension
     python3 .claude/skills/atuned-voice/check.py --objections
                                        his own objections, as rules
+    node tests/srcline.js              one check on every Source AI line
+    node tests/srclinepage.js          and every place the mark is drawn asks it
 
 THE COUNTS ARE GONE FROM THIS COLUMN, AND THAT IS THE FIX. They read 279, 262,
 40 and 22, then 843, 740, 100 and 94, and every set was wrong within days. On
@@ -123,6 +125,15 @@ Changed anything a person can see:
 Then LOOK at the images. Reading CSS is not reviewing a screen.
 
 ## Rules learned the expensive way
+
+**This section used to only grow by someone remembering to write it down.**
+`.claude/skills/skill-observer/SKILL.md`, built 26 November, is this project's
+own version of a task observer: at the end of a round, or when asked to check
+whether a skill needs updating, it reads for a correction that landed twice,
+a review finding that recurred, or a real confirmed gap no skill covers, and
+drafts a proposed edit to the right file, named here or into the right
+`SKILL.md`, for the owner to approve. It never writes one on its own. Load it
+there; this section stays the place the approved result lands.
 
 **Symmetry in space, everywhere, forever.** Ruled 16 November, his words, as a
 standing instruction for the whole UI/UX team and not one screen: "symmetry in
@@ -250,10 +261,50 @@ it forced me." Named on the Account/Billing page's own dense paragraphs
 symbol and a hover could say instead), but the rule is general, across the
 board: a screen leads with a symbol or icon a person recognizes, a short
 header names it, and the explanatory paragraph a person is never forced to
-read moves behind a hover or a tap. This does not repeal "unpack every
-symbol" below. A symbol still carries its meaning, reachable on hover and tap
-per that rule; what changes is that the meaning is not also pasted onto the
-screen as a paragraph nobody asked to read.
+read moves behind a hover or a tap. The 27 November ruling under UNPACK EVERY SYMBOL makes this the only reading of both: reachable on hover and tap, never pasted on the screen.
+
+**No blockers. Pick the best real answer and ship it.** Ruled 21 November,
+after the status board held 5 Body map addresses marked blocked on his word
+choice for a nerve or plexus name, when the real position already had a
+real, cited landmark to place against; position and naming had been bundled
+as if both needed his sign-off, and only one of them did. His words: "we have
+no blockers. You should have no blockers. Blockers are reviewed in software
+where I can't progress anymore... the fact that you're waiting, you're
+failing me." This escalates "the seats decide and ask at most one question,
+only when blocked" (round PD, 1 October, below) by closing the gap that round
+left open: picking between two real, cited, defensible options is not a
+blocker, even where the choice is costly to redo or genuinely a matter of
+taste. It ships now, flagged as the team's pick, and the only thing that may
+still sit open on a board is a genuine, confirmed absence of any real
+material anywhere, not an undecided preference between two things that are
+both real. He also ruled, same breath, that a board must show this
+difference visually: a module that is stuck or stale reads as a flagged
+problem, never as a plain, neutral row indistinguishable from one that is
+simply in progress ("the fact that it's not written in red is pissing me
+off"). `DECISIONS.md`, "No blockers: position ships on any real, cited
+landmark now; naming can stay open", carries the ruling in full.
+
+**He reviews on atuned.world, not in a chat message. Ruled 6 December,
+escalating the no-blockers ruling above to cover reporting itself, not only
+building.** His words: "our primary motive is to stand everything up and get
+it on atuned world so I can see it and look at it. That's where I evaluate
+everything. I don't do everything in theory... my job is to catch it live on
+atuned world, not for you to flag it and then send me a wall of text and for
+me to miss it for two days." The named case: a Discord post sat on
+`status: draft`, an owner-approval switch, while it was explained to him in
+chat instead of simply being flipped. His call on it was exactly the no
+blockers rule already says: pick the default, ship it, let him catch a
+problem live rather than hold it for his reply. The same breath drew the
+line this does not erase: "should you have a question, you ask, but you
+don't make an assumption without me, unless I give you permission to
+continue doing it without me, like the banned words." A real pre-authorized
+default (the voice rules, a cited landmark, a design pick with no
+engineering reason to prefer one side) ships and is flagged in the board's
+own text, briefly, never as a chat message asking him to read and approve
+it first; a genuine missing-input gap, or anything he has not already
+pre-authorized a default for, is still asked, in one question, same as
+round PD below. What changes is where a flagged pick is caught: on the live
+site he opens, not in a paragraph sent to him first.
 
 ## Voice. These are rulings, not preferences.
 
@@ -475,9 +526,19 @@ profile, both widths.
 
 **OVERRIDDEN, round PH, 1 October: no fixed headings, plain words as if he is ten.** His words: "you don't need to say the order as if I was 10, just give me the output as if I was 10." Read as: drop the four-heading template and the ceremony around it. Write the reply itself in plain, short words a ten year old could follow, in bullets, with any term of art explained in the same sentence. Say what was done, what it changes for him, what is next, and ask only if blocked (round PD still holds). Recorded in `DECISIONS.md`.
 
+**The board carries the status. Chat carries only what needs him. Ruled 11 December, escalating PH and PD.** His words: "I don't want to read you talking to yourself. I don't want to read you debating with what you need to do... Excuses are for weak people... Your job is to make my life easier, not harder, and your wall of text makes things harder." What this changes, concretely:
+
+- No self-narration in a reply to him, ever: no "I was debating," no reasoning shown, no explaining why something went wrong before saying what's fixed. State the fact and the fix, in that order, nothing between them.
+- A reply to him is bullets, short, under what PH already called for, tighter than PH already called for: not a paragraph with bullets in it, a short list a person can scan in five seconds.
+- Status, progress, and what's running live on the board (`boards/main` and its modules, the "what's running" artifact), never narrated in chat as prose. A chat reply points at the board or quotes the one line that changed; it does not restate what the board already shows.
+- Chat is reserved for: a direct question that blocks something real, a link he needs, and the shortest possible statement of a result. Everything else is board content, said once, there.
+- A failure gets named and fixed, never excused. "This broke because X, here's the fix" in one line is fine; a paragraph of justification is not.
+- Nothing he already told the team gets lost for lack of being written down. A spec, a ruling, or a correction he gives goes into the board or this file the same round, in full, so it never has to be asked for twice.
+- Don't let a slow gate hold up what he can see live. The nightly-vs-day split (functional.js, design.js, boot.js, collide.js on nightly only; fast checks during the day, documented above and in `.github/workflows/deploy.yml`) exists precisely so a build reaches atuned.world fast; never reintroduce a slow local gate as a merge blocker during the day without his say-so.
+
 **A new instruction from him is new information, not a challenge to litigate. Ruled 15 November.** His words: "when you say you ruled last time, if I'm changing the plans, it's because I've got new information. So I need you to stop pushing back on me. If I make a change, then make that change." When he changes a prior ruling, the seats make the change. A prior ruling is named once, in one clause, so the record stays honest about what changed and when (the same `OVERRIDDEN` convention this file already uses throughout), never as a reason offered back to him for why the change should not happen. This does not retire the single standing exception already ruled: a seat still names a real, measured, technical reason a literal instruction would break something (a test floor, a load-bearing order, a security boundary) rather than silently comply, but names it once and moves on to his call, never as repeated pushback. And per the same round: "if I don't see it in software, it doesn't exist." A finding reported in text without a build, a push and a live confirmation has not shipped.
 
-**Source AI's own self-initiated content is marked, visually, everywhere it appears. Ruled 15 November.** His words, on a clarifying question Source AI asks unprompted and on a generated reading alike: "make sure when the AI does its own prompting that it looks like a slightly different format or color so I can draw my attention to it." A sentence Source AI composed (a reading, a self-triggered clarifying question, any narrated text built from `insightSay` or the same family of composers) carries a mark distinct from the person's own words and from plain computed facts, both an icon and a visual treatment (colour or format), never the icon alone. The mark's meaning is unpacked on hover and tap, per the standing "unpack every symbol" rule. One concept, one mark, reused everywhere Source AI composes rather than invented per surface.
+**Source AI's own self-initiated content is marked, visually, everywhere it appears. Ruled 15 November.** His words, on a clarifying question Source AI asks unprompted and on a generated reading alike: "make sure when the AI does its own prompting that it looks like a slightly different format or color so I can draw my attention to it." A sentence Source AI composed (a reading, a self-triggered clarifying question, any narrated text built from `insightSay` or the same family of composers) carries a mark distinct from the person's own words and from plain computed facts, both an icon and a visual treatment (colour or format), never the icon alone. The mark's meaning is unpacked on hover and tap, per the standing "unpack every symbol" rule. One concept, one mark, reused everywhere Source AI composes rather than invented per surface. Since 4 December the mark is drawn only over a line that passed `srcVetLine` (`engine/qcheck.js`), asked through `srcLineOk` (`ui/storyui.js`) at every site that draws it, the voice included; a held line is not shown, spoken or read out, and the safety line is never read by it.
 
 **The team is always asking. Ruled 25 September.** He is the executive
 producer who holds the vision; the seats are his eyes and ears technically.
@@ -536,4 +597,4 @@ as open. Read it before proposing anything it already settles.
 
 **DELIVER, DO NOT POINT. Ruled 2 October, round PL.** His words: "Don't make me have to hunt for shit." Anything he needs to read or look at is SENT to him in the reply (attached, rendered, as a file or picture), never described as "it is in folder X". Reviews end with their tally attached. Mockups are sent as a playable file plus pictures. The live plan is re-sent after any change he asks about. Documents also go to his Drive folder `Atuned / From Claude`. A reply that says "see REVIEW-arch/..." is a defect.
 
-**UNPACK EVERY SYMBOL. Ruled 2 October, round PO, for all information across the board.** His words: "you have to unpack blueprint. They don't know what that means. Earth, they don't know what that means. Architect, they don't know what that means... And this is going to be a general rule for all, all information across the board." A label, symbol, sign, number or term of art never stands alone. Wherever it is shown, its plain meaning is shown with it, in the same place and in one short sentence, and a phrase that is itself a claim ("freely given", "no transaction", "light that has a source") gets its meaning too. Nothing is left for the person to assume. This covers the blueprint born-on card (Earth, architect, life path nine), the teacher lines, signs and placements, axes, laws, and any new label. The check is a gate, not a habit: a surface that prints a term with no meaning beside it fails.
+**UNPACK EVERY SYMBOL, as hover and tap only. OVERRIDDEN in part, 27 November:** this retires the on-screen reading of the 2 October ruling (round PO, "in the same place and in one short sentence") and the 16 November clause "does not repeal unpack every symbol"; the two rulings now say one thing. His words: "Get rid of all the text that says an axis is a line from a feeling to its opposite… all that is junk. Strip it out. Everywhere on this page, even the things I didn't mention." What holds: every label, symbol, sign, number or term of art has a plain meaning a person can reach, from `engine/data/gloss.js`, through `unp()` or `unpAttr()`, on hover, tap and keyboard focus. A term with no reachable meaning still fails. What is gone: printing that meaning, or how a thing is drawn, counted, scored or sourced, or what to do with it, as a line beside or under a label. `unpSay()` is for a drill the person opened, never a surface. On a surface a person reads only the question, a name, a value, a reading about them, an empty state or refusal that names what puts it in, a `status()` report, and a disclosure about their data. A second control that sets what the questions already set is the same defect. `tests/nocaption.js` fails on anything else.

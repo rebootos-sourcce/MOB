@@ -1,37 +1,3 @@
-/* ============================================================
-   SUMMARY. Five lenses. None of them store anything; each is a pure
-   function of soul, axes and laws, so they cannot drift from what the
-   instrument already knows.
-   ============================================================ */
-/* WHAT EACH OF THE FOUR ROOTS IS lives in engine/data/gloss.js now, said once.
-   This held "Earth, fixed. Builds and holds." and its three siblings, which
-   named an element and a mode nobody had defined, and said fixed of every
-   Architect though a Capricorn is cardinal. The Western lens reads the table
-   and so does the card on the right of the story, so the two cannot say it
-   two ways. */
-function lensWestern(r){
- var d=DOMAINS[S.doms[0]]||{nm:'',r:''};
- return {t:'Western',a:d.r,b:unpackOf(String(d.r).toLowerCase()),c:'root domain as element'};}
-function lensEastern(r){
- var b=r.darkB||'Root';
-
- /* ROUND PO. Sanskrit names and seed sounds, said as what they are. */
- return {t:'Eastern',a:b,b:unpackOf(String(b).toLowerCase(),'yoga'),c:'the point carrying the most'};}
-function lensDesign(r){
- var a=ARCH[r.pi]||{nm:''};
- return {t:'Design',a:a.nm,b:'defined at the '+(r.darkB||'Root').toLowerCase()+', '
-  /* benign is null while CQ is still filling, and the clause waits with it */
-  +(r.benign===null?'':(r.benign?'initiates':'responds')+', ')+'authority at the '
-  +(r.darkB==='Heart'?'heart':'solar plexus'),c:'archetype and polarity'};}
-function lensGene(r){
- var top=W.filter(function(n){return n.sq>=4;}).sort(function(a,b){return b.sq-a.sq;})[0];
- if(!top)return {t:'Gene keys',a:'nothing held',b:'no shadow running',c:'shadow, gift, siddhi'};
- var c=CHILD.filter(function(x){return x.nm===top.cf;})[0]||{};
- var SID={Fear:'Trust as stillness',Anger:'Equanimity as mercy',Shame:'Worth as sovereignty',
-  Disgust:'Acceptance as purity',Apathy:'Vitality as devotion',Shock:'Groundedness as presence',
-  Sad:'Joy as bliss',Surprise:'Readiness as wonder',Anticipation:'Presence as timelessness'};
- return {t:'Gene keys',a:top.k,
-  b:top.cf+' to '+(c.opp||'')+' to '+(SID[top.cf]||''),c:'shadow, gift, siddhi'};}
 /* lensName is gone. It reduced a whole name to one digit and called that the
    name lens, which is the Expression and only one of six numbers, and it was
    computing it off a first name. numerology.js does the job properly and the
@@ -207,7 +173,11 @@ function seatB(nm,band,tk,tc){return sumB(nm,band?seatCol(band):null,tk,tc);}
 function sumUn(term,ctx){
  var s=unpackOf(term,ctx);
  return s?'<span class="s-un">'+esc(s)+'</span>':'';}
-function sumStory(r){
+/* THE READING'S PARAGRAPHS, as an array, built once. sumStory prints them and
+   ui/sumtalk.js speaks them, so what Source AI says on the Summary and what
+   the page shows are one text and cannot drift. Each carries its meaning spans
+   (.s-un) as the page prints them; the voice strips those. */
+function sumStoryParts(r){
  /* the reading sumBirth holds, which is the person's own when they typed a
     birth. converge asked for the roster name alone, and only a reference case
     has one in BIRTH, so the blueprint paragraph never opened for anyone real. */
@@ -379,10 +349,12 @@ function sumStory(r){
     +' the opposite quality has been pushed past the point where it helps, so some of the work is now costing.':'')
   +gapLine).trim());
 
+ return p;}
+/* THE "WRITTEN FROM" LINE IS GONE, 27 November, his words: "Written from the
+   nine axes" is struck. The Reading is the heading and its paragraphs. */
+function sumStory(r){
  return '<div class="s-story"><div class="pm-eye">Reading</div>'
-  +p.map(function(t){return '<p class="s-p">'+t+'</p>';}).join('')
-  +'<p class="s-src">Written from the nine '+unp('axis','axes')+', the twenty one '+unp('law','laws')+', the '
-  +unp('blueprint')+' and the birth data. Nothing here is generated from anything the instrument has not measured.</p>'
+  +sumStoryParts(r).map(function(t){return '<p class="s-p">'+t+'</p>';}).join('')
   +'</div>';}
 
 /* ---- structures at a glance. the right hand panel. ---- */
@@ -395,81 +367,6 @@ function sumStructRow(nm,sub,band,pct,raw,glyph,data,hot){
  return '<button type="button" class="s-row"'+(data||'')+'>'
   +cr(band,pct,{size:'sm',raw:raw,glyph:glyph,label:nm,hot:hot})
   +'<span class="s-row-t"><b>'+esc(nm)+'</b>'+(sub?'<em>'+esc(sub)+'</em>':'')+'</span></button>';}
-/* THE STRUCTURES, IN PIECES. sumStruct was one block of five headings in one
-   column, and the page now places them by what they mean, so each piece is its
-   own function. The markup of every row is the markup it always had, so the
-   drills, the gates and the delegated listener read them exactly as before. */
-function sumBlueprint(){
- /* the blueprint. a selection, drawn as a selection: icons and names, and no
-    ring on any of them, because a ring is a measurement and this is a choice. */
- var rootNow=(DOMAINS[S.doms[0]]||{}).r||'';
- return '<div class="pm-eye">'+unp('blueprint','Blueprint')+'</div><div class="s-sel">'
-  +'<span class="s-sel-r" style="--rc:'+(rootPlain(rootNow)||'var(--accent)')+'">'
-  +unp(String(rootNow).toLowerCase(),rootNow)+'</span>'
-  /* EACH DOMAIN NAME IS A TIPU CARRIER, audit of 4 November, round PO's
-     unpack rule. This printed a native title, "Knowledge. living by working
-     things out", which tip.js falls back to and makes tap reachable, but it
-     was never the product's one meaning table and it never read the
-     domain's clear and distorted expression, only its own short tagline.
-     unpAttr pulls domain:<name> from engine/data/gloss.js instead, the same
-     table and the same carrier the root chip just above already uses. */
-  +S.doms.map(function(di){var d=DOMAINS[di]; if(!d)return '';
-   return '<button type="button" class="s-dom" data-dom="'+di+'" style="--rc:'+rootPlain(d.r)+'">'
-    +svgI('<path d="'+d.ic+'"/>')
-    +'<span class="tipu"'+unpAttr(d.nm,'domain',d.nm)+'>'+esc(d.nm)+'</span></button>';}).join('')+'</div>';}
-function sumArch(r){
- /* the archetypes. these ARE measured: aff is a real proportion. */
- /* EVERY ARCHETYPE IN ITS OWN SEAT'S COLOUR. Ruled. Twelve named things were
-    passed the literal 'Heart' here, so a primary Warrior and a primary Sage
-    printed in the same green, and the family the mark belongs to was invisible
-    on the one surface that names it. The seat is on the record now. */
- /* EVERY NAMED THING IS DESCRIBED AS A BEHAVIOUR, NOT A LABEL. Ruled.
-
-    This printed "Warrior, primary" and "Innocent, secondary", which is a
-    label with a second label under it and tells a person nothing they can
-    act on. The behaviour was already on the record and had never been
-    rendered: ARCH carries a v, and the Warrior's is "moves on the threat".
-    The rank is still there, because first and second do mean something, but
-    it is carried by the order of the rows and by the percentage, which is
-    what an ordered list with a number on it already says. */
- var aff=(r.aff||[]).map(function(v,i){return {i:i,nm:(ARCH[i]||{}).nm||'',
-   ic:(ARCH[i]||{}).ic, b:(ARCH[i]||{}).b||'Heart', v:v};})
-  .filter(function(x){return x.nm;}).sort(function(a,b){return b.v-a.v;});
- /* AND THE PERCENT IS HOW FULLY IT IS EXPRESSED. Ruled 16 October, his
-    words: "the archetypes themselves should be 100%. The limiting beliefs are
-    going to drag it down." These rows printed each archetype's share of all
-    twelve, the soul map's lean, which no story or release ever moves. The lean
-    still orders the rows, first and second; the figure is archExpr
-    (engine/archexpr.js), ring and pill both, as on the glass bar's orb. */
- /* THE BEHAVIOUR LINE IS OFF THIS PAGE, ruled 3 November, his words: "all the
-    text versus ruler, orders the field, warrior moves the threat, sage reads
-    the situation. I fucking hate that." ARCH[i].v, the four word behaviour
-    ("moves on the threat", "orders the field"), used to print under the name
-    here as sub text. It stays ARCH's own field and keeps every other real
-    caller: the archetype drill's door line (ui.js), the Analytics archetype
-    card (analytics.js) and the intake's own archetype question (intakeui.js)
-    all still read ARCH[i].v for their own panels. Summary just stops asking
-    for it, so the row is the name, the ring and the share, nothing under it. */
- return '<div class="pm-eye">Primary and secondary</div>'
-  +aff.slice(0,4).map(function(x){var ax=archExpr(x.i);
-  return sumStructRow(x.nm, null, x.b,
-   pct('archetype',ax)||0, fmtPct('archetype',ax), x.ic?'<path d="'+x.ic+'"/>':null,
-   ' data-arch="'+x.i+'"', false);}).join('');}
-function sumMasks(r,from,to){
- /* masks. weight on 0 to 10, so the arc is the weight and the pill is the value. */
- if(!(r.maskRing&&r.maskRing.length))return '';
- /* THE MASKS ARE THE TIER'S, ruled 1 October. The list is replaced by the
-    lock's own line and not left empty or shortened, so the section never
-    reads as if a person had no masks. Said once, on the first slice. */
- if(!lockSees('mask'))return from?'':lockPanelHtml('mask',{brief:true});
- return r.maskRing.slice(from,to).map(function(m){
-   /* the mask's behaviour, not its two seats. the seats are the ring colour
-      and the drill, and a person cannot do anything with "Root and Sacral". */
-   var md=(MASKS.filter(function(x){return x.nm===m.nm;})[0]||{}).v
-     ||(m.bands||[]).join(' and ');
-   return sumStructRow(m.nm, md, (m.bands||['Heart'])[0],
-    /* a mask's load is a mean of sq, so it asks the weight kind, 17 October */
-    pct('weight',m.w)||0, fmtPct('weight',m.w), null, ' data-mask="'+esc(m.nm)+'"');}).join('');}
 function sumSeats(){
  /* the seats. load is measured and the ring is the load. */
  var seats=flSeats().filter(function(x){return x.load>0;})
@@ -488,27 +385,6 @@ function sumSeats(){
     x.p.n,
     pct('seatload',x.load)||0, fmtPct('seatload',x.load), null,
     ' data-seat="'+esc(x.p.n)+'"');}).join('');}
-/* THE BIND. His words, 7 November, corrected twice: not two states held at
-   once, a toggle across days -- "Monday you wake up feeling superior, the
-   next day inferior... confident... unconfident... that's how you can
-   tell" -- read at the fetter level ("the bind would be at the fetter
-   level"). bindAxes (engine/sniff.js) walks the person's own entries in
-   order and watches one fetter's shadow rise and fall; CHILD's own opp
-   field names the real opposite it toggles against, so the line names
-   it, Fear and Trust, not "its opposite". Folded, same as Heaviest seats
-   just above it, because most readings carry none and an empty heading
-   would be one more thing on the screen saying nothing. */
-function sumBind(){
- var ents=(CURP&&CURP.story&&CURP.story.entries)||[];
- var binds; try{binds=(typeof bindAxes==='function')?bindAxes(ents):[];}catch(e){binds=[];}
- if(!binds.length)return '';
- return binds.map(function(x){
-  var ch=CHILD.filter(function(c){return c.nm===x.fetter;})[0];
-  var opp=ch?ch.opp:'its opposite';
-  return sumStructRow(x.fetter,
-   'Bind: toggles between '+x.fetter.toLowerCase()+' and '+opp.toLowerCase()+', '
-    +x.flips+' time'+(x.flips===1?'':'s')+' across what you’ve written',
-   ch?ch.seat:'Root', 0, String(x.flips), null, ' data-bind="'+esc(x.fetter)+'"');}).join('');}
 function sumChain(r){
  /* the chain. counts, never against a total. */
  /* ONLY THE RUNGS THE PLAN CAN SEE ARE COUNTED, and the first one it cannot is
@@ -604,84 +480,7 @@ function sumChips(C){
  if(e.gk.gate!=null)out+=chip('gk',e.gk.gate,svgI(GATE_IC),
   'Gene key',e.gk.gate+'.'+e.gk.line,say(unpackOf('gene key'),unpackOf('gate')));
  return out+'</div>';}
-function sumConverge(C){
- var out='<p class="s-p">Five systems, read independently off one birth date. '
-  /* This was a fraction with a sentence after it explaining that it was not a
-     score, which is an admission that it read as one. Two facts in sequence
-     need no defending and say the same thing. */
-  +'<b>'+C.of+'</b> comparison'+(C.of===1?'':'s')+' could be made between them and the '
-  +'field. <b>'+C.agree.length+'</b> point the same way. That is what the convergence is.'
-  +(C.open&&C.open.length?' '+C.open.length+' could not be compared at all: '
-    +esc(C.open.join('; '))+'. Those count for neither side.':'')+'</p>';
- if(C.agree.length||C.differ.length){
-  out+='<div class="s-agree">';
-  out+=C.agree.map(function(a){return '<div class="s-ag">'+esc(a)+'</div>';}).join('');
-  out+=C.differ.map(function(d){return '<div class="s-dg">'+esc(d)+'</div>';}).join('');
-  out+='</div>';
-  /* HS sweep. A three sentence footnote under the list explained how to read
-     a disagreement in it. The Reading paragraph at the top of this page
-     already says what a split between blueprint and field means, in this
-     person's own names, which is the useful half of the same sentence. */}
- return out;}
-function sumSpirit(r){
- /* the person's own reading, for the reason sumStory gives */
- var B=sumBirth(), C=B.sp?converge(B.p.nm,r,B.sp):null;
- if(!C)return '<div class="s-spirit"><div class="pm-eye">The spiritual layer</div>'
-  /* HS sweep: the refusal keeps what is missing and what would put it in.
-     The tail on what is stored and why explained the section. */
-  +'<p class="s-p">No birth data on file. Date, time and place would let this run.</p></div>';
- return '<div class="s-spirit"><div class="pm-eye">The spiritual layer</div>'
-  +(function(){var cv=sumConverge(C), i=cv.indexOf('class="s-agree"');
-   if(i>=0)i=cv.lastIndexOf('<',i);
-   return i<0?cv+sumChips(C):cv.slice(0,i)+sumChips(C)+cv.slice(i);}())+'</div>';}
 
-/* ---- full numerology. six numbers, and every name part on its own. ---- */
-function sumNum(r,bare){
- /* NOTHING ENTERED MEANS NOTHING READ, AND THIS SURFACE SAID BOTH.
-    sumUnread prints "a number off a default is a number about the default and
-    not about you" and then called this, which fell back to the name "You" and
-    computed a full numerology reading off it, ending in a karmic debt line
-    about something built on a false footing coming down. Twenty lines under
-    the sentence forbidding exactly that. The guard belongs here rather than at
-    the caller, because any future caller has the same problem. */
- if(r&&r.unread)return '';
- var nm2=(PEOPLE[S.who]||{}).nm||'You';
- var N=numerologyOf(nm2,CURP);
- if(!N)return '';
- var rows=[
-  ['expression','Expression',N.expression,'Every letter of the full name'],
-  ['soul','Soul urge',N.soul,'The vowels. What is wanted when nobody is asked'],
-  ['personality','Personality',N.personality,'The consonants. What arrives first']];
- if(N.lifePath!==null)rows.unshift(['lifePath','Life path',N.lifePath,'The birth date']);
- if(N.birthday!==null)rows.push(['birthday','Birthday',N.birthday,'The day of the month, unreduced']);
- if(N.maturity!==null)rows.push(['maturity','Maturity',N.maturity,'Life path plus expression']);
- var out='<div class="s-numer">'+(bare?'':'<div class="pm-eye plain">Numerology, in full</div>')
-  /* HS sweep: the name it was read off stays, because a person checks the
-     spelling. The method sentence after it explained the arithmetic. */
-  +'<p class="s-p">Read off <b>'+esc(N.parts.map(function(p){
-    return p.charAt(0)+p.slice(1).toLowerCase();}).join(' '))+'</b>.</p>'
-  +'<div class="s-nrows">';
- out+=rows.map(function(x){
-  var v=x[2], master=NUM_MASTER.indexOf(v)>=0;
-  return '<button type="button" class="s-nrow'+(master?' master':'')+'" data-num="'+x[0]+'" '
-   +'title="'+esc(x[3])+'"><span class="s-nv">'+v+'</span>'
-   +'<span class="s-nt"><b>'+esc(x[1])+'</b><em>'
-   +esc(numSays(x[0],v)||x[3])+'</em></span></button>';}).join('');
- out+='</div>';
- /* every name part on its own, which is what was asked for */
- out+='<div class="pm-eye" style="margin-top:16px">Each name</div><div class="s-nparts">';
- out+=N.each.map(function(x){
-  return '<div class="s-npart"><span class="s-nv sm">'+x.v+'</span>'
-   +'<span class="s-nt"><b>'+esc(x.nm)+'</b><em>'+esc(x.role)+'. '+esc(x.says).toLowerCase()
-   +(x.debt?'. karmic debt '+x.debt:'')+'</em></span></div>';}).join('');
- out+='</div>';
- out+='<p class="s-src">Cornerstone <b>'+esc(N.cornerstone)+'</b>, '+esc(N.cornerSays)
-  +'. Capstone <b>'+esc(N.capstone)+'</b>, '+esc(N.capSays)+'.'
-  +(N.debt?' Karmic debt '+N.debt+' on the whole name. '+esc(NUM_DEBT_SAYS[N.debt]):'')
-  +(N.split?' The parts reduce to '+N.split.byPart+' and the flat sum to '+N.split.flat
-    +', which happens when one name carries a master. The parts are the reading.':'')
-  +'</p>';
- return out+'</div>';}
 
 /* ---- the two paths, each balanced, and one wrapper written once ---- */
 function sumRender(){
@@ -693,10 +492,8 @@ function sumRender(){
  var r=computeSeen();
  h.innerHTML='<div class="sum-wrap">'+(r.unread?sumUnread(r):sumFull(r))+'</div>';
  sumWire();
- /* and its side column, today's summary, off the same reading. A paint and
-    never a write: the day is frozen by sumDayOpen, after this returns. */
- if(typeof sumDayPaint==='function')sumDayPaint(r);
- sumRunPaint(r);}
+ /* the left rail's bars, off the same reading. A paint and never a write. */
+ if(typeof sumStackPaint==='function')sumStackPaint(r);}
 
 /* NOTHING READ YET IS ITS OWN PAGE.
 
@@ -707,7 +504,7 @@ function sumRender(){
    page is the way in instead. The spiritual layer stays: it is derived from a
    birth date a person entered, not from a default, so it is real or absent. */
 function sumUnread(r){
- var B=sumBirth(), rc=sumDrivers(B,r);
+ var B=sumBirth();
  var hero='<div class="sum-hero">'
   +cr(r.darkB,0,{size:'lg',label:'Coherence',raw:'–',hot:false,color:'var(--dim)'})
   /* ONE SLOT, ONE LABEL, the same correction as the analytics hero. The
@@ -721,17 +518,18 @@ function sumUnread(r){
      arithmetic is hidden, which is the product explaining itself to a person
      who did not ask, and then reassured them they would not need a term. The
      doors underneath are the route. */
-  +'<div class="sum-line">Nothing has been read yet.</div></div></div>'
-  +'<div class="sum-start">'+startHTML('Four ways in.')+'</div>';
- /* A NAME OR A BIRTH WAS ENTERED. Then what it says stands on the right, the
-    first drivers, and the four doors stand on the left, so the way in is on the
-    first screen beside it and the page is two equal halves, not one half and a
-    hole. Nothing here is read off the field, so nothing here is a reading. */
- if(rc)return sumWho(r,B,false)
-  +'<div class="sg-two sg-lead"><section class="sg-card sg-start" data-grp="start">'+hero+'</section>'+rc+'</div>'
-  +sumMarks(B,r)
-  +(B.N?'<div class="sg-folds sg-one">'+sgFold('num','Numerology, in full',sumNum(r,true))+'</div>':'');
- return sumWho(r,B,false)+hero+sumSpirit(r)+sumNum(r);}
+  /* AND THEN NOT EVEN THAT, Imprints pass, 4 December: the ring already
+     holds a dash, and "Nothing has been read yet." beside it was the second
+     of two copies on this one screen, over a doors block whose own lead said
+     "Four ways in." Both lines are cut; the dash and the four doors say it. */
+  +'</div></div>'
+  +'<div class="sum-start">'+startHTML()+'</div>';
+ /* A NAME OR A BIRTH WAS ENTERED. Then the name stands at the head, with
+    Source AI's button, and the four doors under it. The first drivers card
+    that stood beside the doors is struck (27 November), and the birth's own
+    marks are the left rail's bars. Nothing here is read off the field, so
+    nothing here is a reading. */
+ return sumWho(r,B,false)+hero;}
 
 /* ============================================================
    THE SUMMARY, REBUILT. Named wrong four times and this is the correction.
@@ -812,143 +610,6 @@ const SUM_IC={
  down:'<circle cx="12" cy="12" r="8.4"/><path d="M12 8v8M8.6 12.8L12 16.2l3.4-3.4"/>',
  chev:'<path d="M6 9.5l6 6 6-6"/>'};
 function sumIc(k,cls){return '<svg class="'+(cls||'sg-ic')+'" viewBox="0 0 24 24" aria-hidden="true">'+SUM_IC[k]+'</svg>';}
-function sgSvg(inner){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+inner+'</svg>';}
-function sgCap(t){t=String(t||'');return t.charAt(0).toUpperCase()+t.slice(1);}
-/* a mark in a ring, never a fill */
-function sgRing(inner,col,tipT,tip){
- return '<span class="sg-c-g" style="--rc:'+(col||'var(--accent)')+'"'
-  +(tip?' data-tip-t="'+esc(tipT)+'" data-tip="'+esc(tip)+'"':'')+'>'+inner+'</span>';}
-/* ============================================================
-   THE FIRST DRIVERS, ON THE RIGHT. Round OJ, his words: "for the summary, on
-   the right side, because this is information that won't change, we want the
-   root energetic meanings of their name... After you get your first root
-   energetics, after you are severed from your mother's umbilical cord, the
-   very next thing is your name... this is really kind of like a cascade of
-   drivers."
-
-   So the right hand card is the part of the person that does not move, in the
-   order it arrived: one, where they were born, the root energetics the four
-   systems give; two, what they were named, a meaning for each part of the
-   name; then everything else on the page, which is what those drivers are
-   running. A numbered ring on a line is the cascade, and nothing explains it.
-
-   THE ROOT OF A NAME HAS NO TABLE IN THIS PRODUCT, and this file does not
-   write one. NAME_MEANINGS below is the slot for it, read by name part, and it
-   holds the owner's three worked examples marked as his and nothing else. A
-   part with no entry says so and never shows a guess. DECISIONS.md, "No
-   etymology table", is the standing ruling this sits against, and DM and DZ in
-   TASKS.md found the references give other roots for the same three names,
-   which is held in each entry's note and not printed.
-   ============================================================ */
-const NAME_MEANINGS={
- /* RESEARCHED AGAIN, round OK, on his word: "Lance means to pierce, right?
-    It's a weapon that a knight uses. So you need to go do your research
-    again." The meaning of a name for this page is its root as a word, which is
-    what a person grows into, and not only the line of descent. Lance is the
-    lance, the knight's spear, from Latin lancea (a second line of descent runs
-    to Germanic land, which is the lesser one). O'Neill is the descendant of
-    Niall, which most authorities give as champion (also cloud, passionate).
-    Powell is ap Hywel, the son of Hywel, and Hywel is eminent, which is
-    exalted. Sources are Wikipedia's entries on Lance (given name), O'Neill
-    (surname) and Powell (surname), and Behind the Name. This is still a
-    stub of three, and the table that replaces it is vetted before it ships. */
- lance:{part:'Lance',says:'to pierce',
-  src:'Lance: Old French lance, Latin lancea, the knight\'s spear (Wikipedia, Lance given name; Ancestry; Behind the Name)',
-  note:'A second line runs to Germanic land. The weapon is the root as a word.'},
- oneill:{part:"O'Neill",says:'champion',
-  src:'O\'Neill: Ó Néill, descendant of Niall, champion (Wikipedia, O\'Neill surname; Library Ireland)',
-  note:'Niall is also given as cloud or passionate. Most authorities give champion.'},
- powell:{part:'Powell',says:'exalted',
-  src:'Powell: ap Hywel, son of Hywel, eminent (Wikipedia, Powell surname; Behind the Name)',
-  note:'Hywel is eminent, remarkable. Exalted is the same sense.'}};
-function nameKey(s){return String(s||'').toLowerCase().replace(/[^a-z]/g,'');}
-/* the parts of a name as the person entered them, first, middle and last. A
-   reference case has only a full name, so it is split the way numerology
-   splits it. An apostrophe stays inside its part. */
-function sumNameParts(B){
- var w=CURP&&CURP.who||{}, f=String(w.first||'').trim(), m=String(w.middle||'').trim(), l=String(w.last||'').trim();
- if(!(f||m||l)&&B.full){var ws=String(B.full).trim().split(/\s+/);
-  f=ws[0]||''; l=ws.length>1?ws[ws.length-1]:''; m=ws.slice(1,-1).join(' ');}
- var out=[]; if(f)out.push({role:'First',text:f}); if(m)out.push({role:'Middle',text:m}); if(l)out.push({role:'Last',text:l});
- return out;}
-function nameMeaning(text){
- var hit=NAME_MEANINGS[nameKey(text)]; if(hit)return hit;
- var ws=String(text).split(/\s+/);
- for(var i=0;i<ws.length;i++){if(NAME_MEANINGS[nameKey(ws[i])])return NAME_MEANINGS[nameKey(ws[i])];}
- return null;}
-/* one row of what a table says about a person, a mark in a ring, a label, a
-   title and the one line the table gives it */
-function sgMeet(src,glyph,k,t,say,tip,col,kh,th){
- /* ROUND PO. A row may carry its label and its title as markup, so each can be a
-    carrier of its own meaning, and it may carry several sentences, so the
-    meaning of the title and the meaning of what it came from both stand in the
-    row. Anything not given as markup is escaped, as it always was. */
- var says=(say instanceof Array?say:[say]).filter(Boolean);
- return '<div class="sg-m" data-src="'+esc(src)+'">'+sgRing(glyph,col,t,tip)
-  +'<div class="sg-m-t"><span class="sg-c-k">'+(kh||esc(k))+'</span><b>'+(th||esc(t))+'</b>'
-  +says.map(function(x){return '<p>'+esc(x)+'</p>';}).join('')+'</div></div>';}
-function sgStage(n,title,body){
- return '<div class="sg-st" data-stage="'+n+'"><div class="sg-st-h"><span class="sg-st-n">'+n+'</span>'
-  +'<b>'+esc(title)+'</b></div><div class="sg-st-b">'+body+'</div></div>';}
-/* the systems that met, in words, and how strongly only when it is more than
-   light, because most meetings are light and say so once under the stage */
-/* A SHARED ELEMENT NAMES TWO THINGS. Fire in the Western signs and Fire in the
-   Chinese calendar are one word for two systems, and a meeting between them is
-   about both, so the carrier says both. Wood and Metal are Chinese only. */
-function unpTheme(t){
- var k=String(t).toLowerCase(), w=unpackOf(k), c=unpackOf(k,'year');
- var say=[w,c].filter(function(x,i,a){return x&&a.indexOf(x)===i;}).join(' ');
- return say?'<span class="tipu" tabindex="0" data-tip-k="'+esc(t)+'" data-tip="'+esc(say)+'">'+esc(t)+'</span>':'';}
-function sgMeetRow(a){
- /* THE SYSTEMS ARE NAMED BY CARRIERS. "Western, Number" told a stranger nothing
-    about what Western or Number is, so each name carries its sentence. */
- var kh=a.sys.map(function(x){return unp(SYSNAME[x].toLowerCase(),SYSNAME[x]);}).join(', ')
-  +(a.strength==='light'?'':esc('. '+RS_STRENGTH[a.strength].replace(/\.$/,'')));
- return sgMeet('ROOT_SAYS',sgSvg(rsThemeIc(a)),'',a.t,ROOT_SAYS[a.t]||'',RS_BRIDGE[a.voc],null,kh,
-  a.voc==='el'?unpTheme(a.t):'');}
-/* STAGE ONE. Where they were born: the root the sun sign gives, then where the
-   four systems meet, led by the meeting least likely by chance, which is how
-   rootOverlap orders them. FV: "where they overlap, because that's the truth." */
-function sumBorn(B){
- var sp=B.sp, R=B.R, rows='', more=[];
- if(!sp)return sgStage(1,'Born',
-  '<p class="sg-note">No birth data on file. Date, time and place would put it in.</p>'
-  +'<button type="button" class="btn s-oact" data-sout="iq">Avatar</button>');
- /* ROUND PO. The stage says what a birth reading is before it reads one, and
-    the root names the sign it came from and the element it came through. The
-    old line, "Earth, fixed. Builds and holds.", described the root with two
-    words nobody had defined, and it said fixed of every Architect, though a
-    Capricorn is cardinal. */
- if(!sumSaid(unpackOf('symbolic reading')))rows+='<p class="sg-note">'+unpSay('symbolic reading')+'</p>';
- var elSay=unpackOf(sp.sunEl), sgSay=unpackOf(sp.sun,'sign');
- rows+=sgMeet('root',sgSvg(glyphPath(ROOTGLYPH[sp.root])),
-  'Root',sp.root,[unpackOf(sp.root.toLowerCase()),
-   sp.sun?unpackOf('sun sign'):'',sgSay,elSay].filter(function(x){return !sumSaid(x);}),'',rootPlain(sp.root),
-  unp('root','Root'),unp(sp.root.toLowerCase(),sp.root));
- var sh=R.shown||[], anyLight=sh.some(function(a){return a.strength==='light';});
- if(sh.length)rows+='<p class="sg-note"><span>'+unpSay('overlap')+'</span>'
-  +(anyLight?' A light one is shared by many people, and a strong one is rare.':'')+'</p>';
- sh.slice(0,2).forEach(function(a){rows+=sgMeetRow(a);});
- if(!sh.length)rows+='<p class="sg-note">These four do not land on the same thing.</p>';
- more=sh.slice(2).map(sgMeetRow).concat((R.range||[]).map(function(x){var say=rsSays(x); if(!say)return '';
-  return sgMeet('range',sgSvg(SYSGLYPH[x.sys]),'',rsName(x),[sgCap(say)+'.'].concat(rsMeans(x)),'',null,
-   unp(SYSNAME[x.sys].toLowerCase(),SYSNAME[x.sys]));}));
- return {stage:sgStage(1,'Born',rows),more:more.join('')};}
-/* STAGE TWO. What they were named: a root meaning for each part of the name,
-   from NAME_MEANINGS and from nowhere else, then the number the whole name
-   adds to. A part with no entry is said to have none. */
-function sumNamed(B){
- var parts=sumNameParts(B); if(!parts.length)return '';
- var any=false, rows='', N=B.N, c=N?NUM_CORE[N.expression]:null;
- parts.forEach(function(p){p.mn=nameMeaning(p.text); if(p.mn)any=true;});
- if(any)parts.forEach(function(p){
-  rows+=sgMeet('NAME_MEANINGS','<span class="s-num-g">'+esc(p.text.charAt(0).toUpperCase())+'</span>',
-   p.role,p.text,p.mn?sgCap(p.mn.says):'No meaning on file.',p.mn?'Source. '+p.mn.src+'.':'');});
- else rows+='<p class="sg-note">No root meaning on file for '
-  +parts.map(function(p){return esc(p.text);}).join(', ').replace(/, ([^,]*)$/,' or $1')+'.</p>';
- if(c)rows+=sgMeet('NUM_CORE','<span class="s-num-g">'+N.expression+'</span>','Expression',
-  String(N.expression),[sgCap(c.ex)+'.',unpackOf('expression')].filter(function(x){return !sumSaid(x);}),'',null,unp('expression','Expression'));
- return sgStage(2,'Named',rows);}
 /* the person's own name, or nothing. It knew one label the product gives a
    record, You, so "Web reading" printed as a person called Web on the first
    screen after the funnel, F3 of the 31 October walk. ownName in
@@ -960,71 +621,23 @@ function sumNameBlock(B,fallback){
  var line=(CURP&&CURP.who&&CURP.who.line)?'<div class="s-pwho">'+esc(CURP.who.line)+'</div>':'';
  var full=(B.full&&B.full!==first)?'<div class="s-pwho">'+esc(B.full)+'</div>':'';
  return first?'<div class="s-pname">'+esc(first)+'</div>'+full+line:'';}
-/* HOW MUCH HAS BEEN MEASURED, AS ONE WORD. 15 October, under the owner's 14
-   October ruling: no bare score on a daily surface. The plate's ring used to
-   print the coherence figure; it prints this word now. The figure and the
-   range it swings in sit one tap down, in the core drill the ring opens.
-   tests/golden.js holds the ladder, so a fourth word cannot appear unseen.
-   IT WAS READ OFF accuracy(), and that measured how high the answers were
-   rather than how many there were: every law answered at 10 read partial and
-   every law answered at 1 read early. It reads accCover now, the laws
-   answered and the stories written, and the lines are drawn on that scale
-   (engine/compute.js, accCoverWord), so a whole intake reads full whatever
-   the answers were. */
-function accWord(c){return accCoverWord(c);}
-/* THE PLATE IS THE NAME, AND ALMOST NOTHING ELSE NOW. Ruled 3 November, his
-   words, reading Derek's own plate back to him: "versus Derek partial, get
-   rid of that, get rid of six laws to answer... All that belongs in the
-   information side of things." Two things sat crammed against the name: the
-   coherence ring's own pill (early, partial, or CQ's percent once every law
-   is in) and the band line under it, tierSay(r), which read a real tier name
-   once CQ was complete and "N laws to answer" while it was still filling.
-
-   The ring stays, small and quiet, because tests/pct.js and tests/dailyui.js
-   both read it at this exact path, #sum .s-plate .cr[title^="Coherence"]:
-   dailyui.js's plate percent count and pct.js's S2 slice both depend on a
-   live, real completion reading sitting inside .s-plate, and a ring that
-   stops being real the moment it is unflattering is exactly what rule 6
-   forbids. What moved is everything that was text beside it: the band name,
-   "where it goes" and the gift line are sumStatus() now, read once in the
-   information column (sg-side, next to What drives it) rather than fighting
-   the name for the first line a person reads. */
-function sumPlate(r,B){
- var cov=(typeof accCover==='function')?accCover(r):null, aw=cov?accWord(cov):'';
- /* THE FIGURE COMES BACK ONCE IT IS A READING, 17 October, percent phase 2.
-    The 14 October ruling took the bare score off this plate and it stands:
-    a percent of a defined maximum is not a raw score. While the laws are
-    still being answered most of the coherence figure is the default answer,
-    so the plate keeps the word (early, partial) and prints no figure that
-    claims a reading not taken. Once every law is answered (accCover complete,
-    where CQ stops moving) the pill prints CQ as the registry does and equals
-    its ring. Default taken by the team, DECISIONS.md, his to overrule. */
- var cqp=(cov&&cov.complete&&!r.unread)?fmtPct('cq',r.CQ):null;
- return '<div class="s-plate">'
-  +'<div class="s-pl-l">'+sumNameBlock(B,true)+'</div>'
-  +'<div class="s-pl-r">'
-   +cr(r.darkB,pct('cq',r.CQ)||0,{size:'sm',label:'Coherence',raw:cqp||aw||'–',hot:false,act:true,data:'data-gl="core"',
-      title:'Coherence, '+(cqp?cqp:(aw?aw+' reading':'not read yet'))+'. Opens the figure and its range.',
-      color:TIERCOL[r.tier]||undefined})
-  +'</div>'
-  +'</div>';}
-/* the head of the page: the plate. On a read profile it is the name and the
-   coherence ring alone. On an unread one it is what was entered and nothing
-   else, so a name and a birth date still read and a default never does. */
+/* THE HEAD OF THE PAGE, 27 November: the name on the left and Source AI's
+   button on the right, on one line, with the gift line under them. "Who this
+   is" and its icon are struck, so there is no zone heading any more and no
+   coherence ring. On a read profile it is the name and the button. On an
+   unread one it is what was entered and nothing else, so a name and a birth
+   date still read and a default never does. */
 function sumWho(r,B,full){
  /* A NAME IS ENTERED OR IT IS NOT. A blank profile carries the roster word
     You, which is a default and not somebody, so it never counts. */
  if(!full&&!(B.sp||B.N||sumRealName()))return '';
- /* THE GIFT SITS UNDER THE NAME AGAIN, 20 November, because the column it
-    moved to is gone. His words on the live page: "where it says oscillating
-    50%, just get rid of that entirely." That was sumStatus(), the band, its
-    state and "Where it goes", and the gift rode inside it, so deleting the
-    band without moving the gift would have taken the one line tests/gift.js
-    holds on a new person's first screen off the page with it. Under the plate
-    it is above the fold at 390 as well, where inside the side column it sat
-    at 918 on an 844 screen (TASKS.md #137). */
- return sgZone('who','Who this is',
-  full?sumPlate(r,B)+sumGift():'<div class="s-plate sg-plain"><div class="s-pl-l">'+sumNameBlock(B,false)+'</div></div>');}
+ /* THE GIFT SITS UNDER THE NAME, 20 November, his words on the live page:
+    "where it says oscillating 50%, just get rid of that entirely." That was
+    sumStatus(), the band, its state and "Where it goes", and the gift rode
+    inside it, so the gift stays under the name: tests/gift.js holds that line
+    on a new person's first screen, and it was not struck. */
+ return '<header class="sg-name" data-grp="who"><div class="s-pl-l">'+sumNameBlock(B,full)+'</div>'
+  +(typeof sumTalkBtn==='function'?sumTalkBtn(r):'')+'</header>'+(full?sumGift():'');}
 /* THE BAND AND THE GIFT, MOVED OFF THE NAME AND INTO THE INFORMATION COLUMN.
    Read once, at the top of the drivers card (sg-side), next to "What drives
    it" rather than crowding the plate. Both pieces are unchanged, only their
@@ -1066,16 +679,6 @@ function sumGift(){
  if(typeof lockGift!=='function'||!lockGift())return '';
  return '<p class="s-src" id="sumgift">Your gift: '+GIFT_N+' '+unp('pattern','patterns','gift')
   +', no card. Everything is open.</p>';}
-/* the first drivers card. Unread or read, it is only what a birth and a name
-   say, so it is real or it is absent. */
-function sumDrivers(B,r){
- var parts=sumNameParts(B);
- if(!(B.sp||B.N||parts.length))return '';
- var born=sumBorn(B), isObj=typeof born==='object';
- return '<section class="sg-card sg-drive" data-grp="drive">'+sgHead('drive','What drives it')
-  +(isObj?born.stage:born)+sumNamed(B)
-  +'<span class="sg-down" aria-hidden="true">'+sumIc('down','sg-ic')+'</span>'
-  +(isObj?sgFold('range','Other ways this shows up',born.more):'')+'</section>';}
 /* the birth marks, one strip across the page under the story and the roots, so
    neither card has to make room for them and a five or a seven stands level.
    LABELLED "THE CELESTIAL LAYER" now, ruled 3 November, his words: "the
@@ -1089,19 +692,7 @@ function sumMarks(B,r){
  var C=B.sp?converge(B.p.nm,r,B.sp):null;
  return C?'<div class="sg-marks" data-grp="marks"><div class="pm-eye">The celestial layer</div>'
   +sumChips(C)+'</div>':'';}
-/* a zone is a heading with a mark and one body. The heading names the slot and
-   the slot keeps its name whatever the data says. */
-function sgHead(k,title){
- return '<h2 class="sg-zh" id="sg-h-'+k+'">'+sumIc(SUM_IC[k]?k:'src')+'<span>'+esc(title)+'</span></h2>';}
-function sgZone(k,title,body,cls){
- return '<section class="sg-z sg-'+k+(cls?' '+cls:'')+'" data-grp="'+k+'" aria-labelledby="sg-h-'+k+'">'
-  +sgHead(k,title)+body+'</section>';}
 var SUM_OPEN={};
-function sgFold(k,title,body){
- if(!body)return '';
- return '<details class="sg-fold" data-fold="'+k+'" data-grp="fold"'+(SUM_OPEN[k]?' open':'')+'>'
-  +'<summary><span>'+esc(title)+'</span>'+sumIc('chev','sg-chev')+'</summary>'
-  +'<div class="sg-fold-b">'+body+'</div></details>';}
 /* THE NINE, AS THE PERSON'S OWN SET. Nine cells in a fixed order, three by
    three, each with its mark, the place in the body it is felt and the weight.
    A fixed order because a slot keeps its place and the value carries the
@@ -1256,115 +847,36 @@ function sumOutput(r){
     :m?card('Next marker','None left','Every marker is behind you',''):'')
   +'</div>';}
 
-/* ============================================================
-   ONE MEANING, PRINTED ONCE PER PAGE. Measured 2 October by the visual
-   review and again here: 111 to 130 words printed twice on every worked
-   example's Summary, three times for Sofia's root. The Reading unpacks every
-   term inline, as round PO ruled for exactly that sentence, and the drivers
-   card beside it then printed the same table sentences again as rows, under
-   titles that already carry them as tooltips. Both halves were following
-   the unpack rule, and between them the page said each meaning twice.
-
-   So the Reading is built first and its text is held for the length of one
-   render, and a row on the drivers card leaves out any sentence the Reading
-   already printed. The term on the card keeps its carrier, so the meaning is
-   still one hover or tap away in the same place, which is the rule's own
-   second shape. On a page with no Reading, the unread one, nothing is held
-   and the card prints in full. */
-var SUM_SAID=null;
+/* THE PAGE'S TEXT AS PLAIN WORDS: tags out and entities back. Read by the voice
+   (ui/sumtalk.js). It also held a once per page set of printed sentences until
+   27 November (SUM_SAID), for a drivers card that is gone. */
 function sumPlain(html){
  return String(html||'').replace(/<[^>]*>/g,' ').replace(/&quot;/g,'"').replace(/&#39;/g,"'")
   .replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/\s+/g,' ');}
-function sumSaid(x){
- if(!SUM_SAID||!x)return false;
- return SUM_SAID.indexOf(String(x).replace(/\s+/g,' ').trim())>=0;}
 function sumFull(r){
  var B=sumBirth();
- var story=sumStory(r), drv;
- SUM_SAID=sumPlain(story);
- try{drv=sumDrivers(B,r);}finally{SUM_SAID=null;}
- /* THE ORDER IS THE ORDER A PERSON ASKS IN, and every group is one question.
-    Who is this. What is running, and what does it cost. What does the
-    celestial layer say. Then, folded away, where each of those comes from.
-    Every row is two equal halves or three equal thirds. */
- /* REDESIGNED 3 November, his own words reading Derek's page back to him:
-    the partial badge, "N laws to answer", the gift line, the raw "What you
-    told it" journal block, "the heaviest of the nine is sad at your weight
-    of 97" and the whole "What to do" column (Release this first, the
-    Protocol, Next marker) are all off this surface now. "All that belongs
-    in the information side of things": the band and the gift moved into
-    sumStatus() beside the
-    drivers card rather than vanishing, and What to do is gone outright
-    (sumOutput still exists, read directly by tests/record.js and free for
-    a future release-focused surface, just not rendered here).
-
-    WHAT REPLACED IT: "numerology, make sure that's exposed. The Eastern and
-    Western astrology, those need to be exposed as well... the summary needs
-    to show the celestial layer." Nothing here is new engineering: sumChips
-    (the sun, moon, rising, Chinese year and element, life path) and sumNum
-    (all six numerology numbers) already existed and already read real,
-    computed data (engine/astro.js, engine/numerology.js). sumChips was
-    rendered unlabelled through sumMarks, which now carries its own heading,
-    and sumNum sat collapsed in a closed <details> at the foot of the page;
-    both read the same way, just no longer hidden. */
+ /* WHO I AM TODAY AND WHAT SOURCE AI IS SEEING, 27 November, his words for
+    this page. The name on the left and her button on the right, the Reading
+    directly under them, and under the name only the conversation, which is
+    there while it has turns. Struck, each by his naming: Who this is and its
+    icon, the 15 percent ring, the three Today fields, What drives it, Your
+    Patterns, "Written from the nine axes", the right rail, What is running and
+    the masks. The conversation sits above the Reading and not below it,
+    because under a long Reading an answer would land off screen from the
+    button that asked for it. */
  return sumWho(r,B,true)
-  /* THE CENTRE IS THE STORY. Ruled. The reading built from a person's own
-     words, in the instrument's voice. It stands on the first screen, left of
-     the roots, and the phone reads it before them. The drivers card and the
-     band/gift status sit beside it, the information side of the page. */
-  +'<div class="sg-two sg-lead sg-lead2">'
-   +'<div class="sg-col">'
-    +'<section class="sg-card sg-story" data-grp="story">'
-     +'<div class="s-readbox sg-flat">'+story+'</div></section>'
-   +'</div>'
-   +'<div class="sg-side">'+drv+'</div>'
-  +'</div>'
-  /* the patterns block follows the lead on every width. On a phone it was
-     lifted above the story by an order rule written before it existed. */
-  +(typeof sumLoopSlot==='function'?sumLoopSlot(r):'');}
- /* AND THE PAGE ENDS AT YOUR PATTERNS, 20 November, his words: "everything
-    beneath your patterns... what's running is moving to the left panel. And
-    then the rest of that looks like it's in analytics." Under it stood the
-    celestial strip (sumMarks), What is running, What it costs, Numerology and
-    the Four lenses and Birth comparison folds. Every one of them is still
-    drawn somewhere a person can reach: the celestial placements and every
-    numerology number are the left rail's Root Energetics, which this tab now
-    shows flat (shell/head.html, "THE SUMMARY'S LEFT RAIL IS ONE FLAT
-    READING"); the blueprint and the archetypes are the rail's own grids; the
-    masks are the rail's new What is running (sumRunPaint below); the nine,
-    the seats, the binds and integrity over time are Analytics. Only the calls
-    went. The functions stay, because Analytics, the unread page and the gates
-    still call sumNum, sumMarks, sumGlance and sumIg by name. sumLoopSlot
-    stays, because Your patterns has had no other home since 14 November and
-    deleting it here would delete it from the product. The converge() this
-    function opened with went too: the Birth comparison fold was its only
-    reader on this page. */
-
-/* ============================================================
-   WHAT IS RUNNING, IN THE LEFT RAIL. Moved off the foot of the Summary on
-   the same ruling. The rail's own grids already carry what that card printed
-   first, the blueprint (#roots, #doms) and the two archetypes (#ar1), so
-   copying sumBlueprint and sumArch across would print each of them twice on
-   one screen. The masks are the one part the rail did not carry, so that is
-   all that moves: the first three as the rows they always were, and the rest
-   one tap down under the fold they always had. sumChain is not carried. He
-   named the chain as junk on 18 November, in the Psyche ruling recorded at
-   shell/body.html, and this is that same chain.
-
-   Painted from sumRender, so it is always the reading this page holds, and
-   emptied on an unread page, where there is nothing running to show and a
-   stale list would be a reading of somebody else.
-   ============================================================ */
-function sumRunPaint(r){
- var h=document.getElementById('sumrun'); if(!h)return;
- var body=r&&!r.unread?sumMasks(r,0,3):'';
- h.innerHTML=body?body+sgFold('masks','All masks',sumMasks(r,3,99)||''):'';
- var sec=h.closest?h.closest('.lsec'):null;
- if(sec)sec.classList.toggle('sum-empty',!body);
- /* the rows keep data-mask, so the one listener the page body uses opens them
-    here too, rather than a second copy of its routing */
- if(!h.dataset.wired){h.dataset.wired='1'; h.addEventListener('click',sumClick);
-  h.addEventListener('toggle',sumFoldKeep,true);}}
+  +'<section id="sumtalk" class="sum-talkp" aria-live="polite">'+(typeof sumTalkPanel==='function'?sumTalkPanel():'')+'</section>'
+  +'<section class="sg-card sg-story" data-grp="story"><div class="s-readbox sg-flat">'+sumStory(r)+'</div></section>';}
+ /* WHERE EACH STRUCK PART WENT, 27 November. The celestial placements, every
+    numerology number, the roots, the domain and the two archetypes are the
+    left rail's bars now (ui/sumstack.js). The masks, the seats, the binds and
+    integrity over time are Analytics. The functions stay, because Analytics,
+    the unread page, personas and the gates still call sumNum, sumChips,
+    sumMarks, sumGlance, sumIg, sumConverge and sumOutput by name. Your
+    Patterns, which sumLoopSlot drew here, has no other home since the Field's
+    copy went on 14 November, so it is off the product's screens and the
+    engine's loopRead stays. Today's summary (#sumday) is no longer painted
+    here, so nothing saves a day on opening this page (panels.js, ui.js). */
 
 /* ============================================================
    "THE HEAVIEST OF THE NINE IS SAD AT YOUR WEIGHT OF 97" IS GONE. Ruled 3
@@ -1379,96 +891,7 @@ function sumRunPaint(r){
    calling nothing. The nine still read here through sumNine() alone.
    ============================================================ */
 
-/* ============================================================
-   THE FIVE LENSES, ON THE PAGE AT LAST.
 
-   He has asked for Eastern and Western on this rail twice. Both were built:
-   lensWestern, lensEastern, lensDesign and lensGene sit at the top of this
-   file, pure functions of soul, axes and laws, four of them, and NOTHING IN
-   THE BUILD HAS EVER CALLED ONE. That is the third time this session the
-   thing he asked for was already written and simply not rendered, after the
-   archetype behaviours and the mask behaviours.
-
-   One lens is deliberately gone and stays gone: lensName reduced a whole name
-   to one digit and called that the name lens, which is the Expression and one
-   of six. numerology.js does that properly and the spiritual block reads it.
-
-   Each lens says what it read, what it means, and what it was read off, which
-   is the third thing a label owes the person it is put on. Nothing here is
-   stored, so none of it can drift from the instrument.
-   ============================================================ */
-function sumLens(r,bare){
- var L=[lensWestern(r),lensEastern(r),lensDesign(r),lensGene(r)]
-  .filter(function(x){return x&&x.a;});
- if(!L.length)return '';
- return (bare?'':'<div class="pm-eye" style="margin-top:18px">Four lenses</div>')
-  +'<div class="s-lens">'+L.map(function(x){
-   /* WHAT IT WAS READ OFF MOVES TO THE ROW'S TITLE, round HS. It was a
-      fourth line in small italics under every lens, "read off root domain as
-      element", the third tier text he asked to have swept off the site. It
-      is kept, one hover away, because it is the provenance of a label put
-      on a person; it is not printed on the page. */
-   return '<div class="s-ln" title="'+esc('Read off '+x.c+'.')+'">'
-    +'<span class="s-ln-t">'+esc(x.t)+'</span>'
-    +'<b class="s-ln-a">'+esc(x.a)+'</b>'
-    +'<span class="s-ln-b">'+esc(x.b)+'</span>'
-   +'</div>';}).join('')+'</div>';}
-
-/* ---- integrity over time ---- */
-function sumIg(r){
- var sr=(typeof seriesRead==='function')?seriesRead(CURP,SUM_SPAN,Date.now()):null;
- var head='<div class="s-ig"><div class="s-ig-h">'
-  +'<span class="pm-eye">Integrity over time</span>'
-  +'<div class="s-ig-sp">'+SPANS.map(function(sp){
-    return '<button type="button" class="cn-sb'+(sp.k===SUM_SPAN?' on':'')+'" '
-     +'data-igspan="'+sp.k+'" aria-pressed="'+(sp.k===SUM_SPAN)+'">'
-     +esc(sp.nm)+'</button>';}).join('')+'</div></div>';
- /* THE POINTS THAT HAVE AN INTEGRITY ON THEM, which is not all of them: the
-    field carries ig as null on any snapshot written before it was recorded,
-    and a null drawn as a zero is a claim that integrity was nothing. */
- var pts=sr?sr.pts.filter(function(x){return typeof x.ig==='number';}):[];
- /* ONE EXIT, ONE CLOSING TAG. Two returns each closing the same wrapper reads
-    correctly at run time and counts as one div too many to the build's
-    balance check, which walks the string literals and cannot know that only
-    one of the two ever runs. The check is right to be dumb about it: a
-    renderer with two exits is a renderer with two places to forget a tag. */
- var body;
- if(pts.length<2){
-  body='<p class="cn-gp">'
-   +(pts.length?'One reading with an integrity on it in this span, at <b>'
-     +fmtPct('integrity',pts[0].ig)+'</b>. Two makes a line.'
-    :'Nothing on the record for this span.')
-   +'</p>';}
- else {
-  var lo=0, hi=10;                       /* integrity's real scale, both ends */
-  var t0=sr.t0, tspan=(sr.t1-sr.t0)||1;
-  var xy=pts.map(function(x){
-   return {x:((x.ms-t0)/tspan*100), y:(100-((x.ig-lo)/(hi-lo)*100))};});
-  var d=xy.map(function(q,i){return (i?'L':'M')+q.x.toFixed(2)+','+q.y.toFixed(2);}).join(' ');
-  var area=d+' L'+xy[xy.length-1].x.toFixed(2)+',100 L'+xy[0].x.toFixed(2)+',100 Z';
-  var first=pts[0].ig, last=pts[pts.length-1].ig;
-  var mv=pctMove('integrity',first,last), dir=!mv||!mv.moved?'level':(mv.up?'up':'down');
-  var col=dir==='down'?'var(--bad)':(dir==='up'?'var(--good)':'var(--accent)');
-  body=''
-  +'<svg class="s-ig-g" viewBox="0 0 100 100" preserveAspectRatio="none" '
-  +'aria-label="Integrity over the last '+esc(sr.span.nm.toLowerCase())
-  +', from nothing to 100%">'
-  /* the axis is nought to ten and never the range that happens to be there.
-     integrity has two real ends, so a chart drawn to fit the data would make
-     a quiet month look like a cliff and a good one look flat. */
-  +'<line x1="0" y1="50" x2="100" y2="50" stroke="var(--edge)" stroke-width="1" '
-  +'vector-effect="non-scaling-stroke"/>'
-  +'<path d="'+area+'" fill="'+col+'" opacity=".12"/>'
-  +'<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="1.6" '
-  +'vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/>'
-  +'</svg>'
-  /* the two ends as percents, 17 October, percent phase 2: integrity's
-     scale is nought to ten (engine/pct.js), so 4.9 reads 49%. The word
-     between them is read off the two figures it sits between, so a move too
-     small to print is level and never "up" between two equal figures. */
-  +'<div class="s-ig-f"><span>'+fmtPct('integrity',first)+'</span>'
-  +'<b>'+dir+'</b><span>'+fmtPct('integrity',last)+'</span></div>';}
- return head+body+'</div>';}
 
 /* ---- one delegated listener for everything on this surface ---- */
 function sumWire(){

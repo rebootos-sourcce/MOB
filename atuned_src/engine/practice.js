@@ -35,8 +35,15 @@
    while the Ritual tab keeps writing the first, which is two truths. The
    cutover is the UI build's, when one writer replaces the other. See
    PRACTICE-AUDIT.md.
+
+   THE PLANS ARE ON THE RECORD NOW, practice schema 2, 21 November. The
+   paragraph above said they lived beside the record under
+   atuned-ritual-active, and that stopped being true here: see
+   practicePlansCheck below for what moved and why.
    ============================================================ */
-var PRACTICE_SCHEMA_V=1;
+/* 2 is the plans and the schedule rows, 21 November. A 1 still loads and
+   reads as a record with neither, which is what a 1 is. */
+var PRACTICE_SCHEMA_V=2;
 
 /* ---------------- the enums, exactly as the TDD writes them ---------------- */
 /* section 26. Never collapsed: a value moves only by a named action. */
@@ -181,15 +188,70 @@ var PR_COMPLETION='completion';
    change on affect alone, which is the TDD's "completion does not equal
    change" held from the other side. */
 var RV_METRIC='release_verification';
-var RV_ANSWERS=['feel_different','see_differently','something_moved','nothing_changed','not_sure'];
+/* HEAVIER IS THE SIXTH ANSWER, 5 December, the Release flagship handoff of 3
+   December (its R09, the plan's R2.9: "accept worse, same, lighter, unsure").
+   The five offered nothing for a release that left a person heavier than it
+   found them, so the only honest tap was Nothing changed, which is false, or
+   Not sure, which is not what they meant. Worse is said as Heavier, the
+   product's own word for weight the person feels (the Heavy mark). Same and
+   lighter are already Nothing changed and Something moved, and unsure is Not
+   sure, so one answer is added and none is renamed. Sits beside Nothing
+   changed so the question reads from moved, to still, to heavier, to unsure.
+   An older build refuses a record holding it by name at this same boundary
+   ("is not a release verification"), which is honest and loses nothing, so
+   PRACTICE_SCHEMA_V does not move: the plan asked for the bump only if that
+   check needed it. */
+var RV_ANSWERS=['feel_different','see_differently','something_moved','nothing_changed','heavier','not_sure'];
 /* the words each answer is shown in, one table, read by the question on the
    release card and by Your patterns, so the two never word one answer twice.
    The five are the TDD's minimum responses; "I'm not sure" is cut to the
    product's own Not sure, the wording onboarding already uses for the same
    tap. */
 var RV_SAY={feel_different:'I feel different', see_differently:'I see it differently',
- something_moved:'Something moved', nothing_changed:'Nothing changed', not_sure:'Not sure'};
+ something_moved:'Something moved', nothing_changed:'Nothing changed', heavier:'Heavier', not_sure:'Not sure'};
 function prIsVerify(e){return !!(e&&e.metric===RV_METRIC);}
+/* THE SAME QUESTION, ANSWERED ALOUD, 5 December, the Release flagship handoff
+   of 3 December (plan R4.4, "a closed-vocabulary parser maps the answer onto
+   the six RV answers"). At the end of a five minute rest with the eyes shut,
+   the buttons are the one way to answer and they need the eyes open, so the
+   question was never answered in the state it asks about. The spoken check
+   (relAskSpeak, ui/release.js) hears one reply and this maps it.
+
+   CLOSED, AND THE WHOLE REPLY. A reply is one of these phrases and nothing
+   else, so "I don't feel any different" is not read as feel_different, and
+   anything not here is no answer at all: the buttons stay, and nothing is
+   guessed onto the record. The handoff's own words are here as well as the
+   card's: worse is Heavier, the same and no change are Nothing changed,
+   lighter is Something moved, unsure is Not sure, so a person can answer in
+   the words they would use without reading the buttons first. Skip is heard
+   and writes nothing, as the Skip button does. */
+var RV_HEAR={
+ feel_different:['i feel different','feel different','different'],
+ see_differently:['i see it differently','see it differently','differently'],
+ something_moved:['something moved','it moved','moved','lighter','lighter now'],
+ nothing_changed:['nothing changed','nothing','the same','same','no change'],
+ heavier:['heavier','worse'],
+ not_sure:['not sure','i m not sure','unsure','i don t know','don t know']};
+var RV_HEAR_SKIP=['skip'];
+/* one reply heard, as an answer, a skip or a refusal, never a guess. The same
+   floor and the same normaliser as every other spoken command in a release
+   (RELHIT_VOICE_FLOOR, rhHeardNorm, engine/relhit.js), read at call time, so
+   load order between the two files does not matter.
+     {ok:true, answer}            one of RV_ANSWERS
+     {ok:true, skip:true}         skip, which writes nothing
+     {ok:false, kind, say}        silent, unknown or unsure; say is one plain
+                                  sentence for the screen, and carries none of
+                                  the heard words */
+function rvHear(heard,conf){
+ if(typeof heard!=='string'||!heard.replace(/\s+/g,''))return {ok:false, kind:'silent', say:''};
+ if(heard.length>RELHIT_VOICE_RAW_MAX)return {ok:false, kind:'unknown', say:'That was not one of the answers, so nothing was kept. Use the buttons.'};
+ var raw=rhHeardNorm(heard), k=null;
+ if(RV_HEAR_SKIP.indexOf(raw)>=0)k='skip';
+ else RV_ANSWERS.forEach(function(a){if(!k&&(RV_HEAR[a]||[]).indexOf(raw)>=0)k=a;});
+ if(!k)return {ok:false, kind:'unknown', say:'That was not one of the answers, so nothing was kept. Use the buttons.'};
+ if(typeof conf!=='number'||!(conf>=RELHIT_VOICE_FLOOR))
+  return {ok:false, kind:'unsure', say:'That was not heard clearly enough, so nothing was kept. Use the buttons.'};
+ return k==='skip'?{ok:true, skip:true}:{ok:true, answer:k};}
 
 /* ---------------- caps, refused above and never truncated ---------------- */
 var PR_CAP={goals:200, behavior_objectives:1000, protocols:2000, protocol_steps:10000,
@@ -248,6 +310,14 @@ var PR_SPEC={
   evidence_requirements:{t:'obj',keys:{evidence_types:{t:'list',max:PR_EVID_TYPE.length,uniq:1,
    of:{t:'enum',of:PR_EVID_TYPE}}}},
   adaptation_rules:{t:'obj',keys:{rule_ids:{t:'list',max:PR_STRS_MAX,of:{t:'id'}}}},
+  /* WHEN IT WAS READ ACROSS FROM THE BROWSER, AVF-10, 5 December. The kept
+     affirmations lived under their own browser key and are moved onto the
+     record once, as a protocol of affirmation steps (affKeptWrite, engine/
+     affirmgen.js). Additive and optional: every protocol before this has
+     none and is filled with null, and a protocol built on the record from
+     the start has none either. Kept on the version that did the move, so the
+     record itself says the move happened and it is never done twice. */
+  moved_at:PR_S.ndate,
   created_at:PR_S.date, updated_at:PR_S.date}),
  /* practice is the one field added to a step: the key of a row in the
     practice library a behavior step asks for, so Box Breathing is the
@@ -297,7 +367,20 @@ var PR_SPEC={
      a link written into a free string cannot be checked and is a second
      name for one thing. Not cross checked against story.entries: evidence
      is history and outlives the entry it points at. */
-  story_t:PR_S.ndate}),
+  story_t:PR_S.ndate,
+  /* THE SESSION A RELEASE VERIFICATION ANSWERS, 5 December (plan R2.9). The
+     answer used to be copied onto every address the run worked, one record
+     each, so a run over six addresses read as six separate verdicts about
+     six places the person never singled out. A run's answer is now one
+     record about the run: session_id is the run's own id, the one the hit
+     log keys it by, and addrs the addresses it worked, with pattern_id null.
+     Only when the person names one address is a record written about that
+     address, and it carries the session too. Additive and optional: every
+     record before this has neither and is filled with null and [], and an
+     older per-address record is read as part of one session's answer and
+     never as target specific (releaseVerifyAt, engine/journey.js). */
+  session_id:{t:'id',nul:1},
+  addrs:{t:'list',max:500,uniq:1,of:{t:'num',int:1,lo:0,hi:100000}}}),
  outcomes:prSpec({
   goal_id:{t:'id',req:1}, timestamp:PR_S.date, metric:{t:'str',max:80,min:1,req:1},
   before:PR_SN, current:PR_SN, target:PR_SN, status:{t:'enum',of:PR_OUT_ST,req:1},
@@ -319,9 +402,262 @@ var PR_LOG_SPEC={seq:{t:'num',int:1,lo:1,hi:1e9,req:1}, type:{t:'enum',of:PR_EVE
 
 function practiceBlank(){
  return {v:PRACTICE_SCHEMA_V, goals:[], behavior_objectives:[], protocols:[], protocol_steps:[],
-  rituals:[], practice_events:[], evidence:[], outcomes:[], log:[]};}
+  rituals:[], practice_events:[], evidence:[], outcomes:[], log:[], plans:[], sched:[]};}
 var PR_LISTS=['goals','behavior_objectives','protocols','protocol_steps','rituals',
  'practice_events','evidence','outcomes'];
+
+/* ============================================================
+   THE RITUAL TAB'S PLANS AND ROWS, ON THE RECORD. Practice schema 2, 21
+   November, his words: "rituals travel with the record, they don't stay on
+   the device."
+
+   Until today a plan (what is active, on which days, at what time, until
+   when) lived beside the record under atuned-ritual-active, and the
+   affirmation and challenge rows, with their If I miss cost and their why
+   answers, under atuned-ritual-sched, both keyed by profile id in the
+   browser. So an export, a record link and a second device all carried the
+   day log in p.rituals and none of the plan that wrote it: a person who
+   moved browsers kept every day they had done and lost every ritual they
+   had set. They are two lists on the practice object now, plans and sched,
+   and the UI's one writer for each writes here and saves the record.
+
+   NOT PR_LISTS. Those eight are the TDD's graph objects, with provenance,
+   versions and cross checks (prCross). A plan is the Ritual tab's own shape,
+   kept exactly as ui/ritual.js has always written it, so nothing that reads
+   a plan changes and no plan is translated on the way in.
+
+   THE RULE MOVED HERE AND NOT A SECOND COPY OF IT. ritPlanOk and ritSchedOk
+   in the UI used to hold these conditions as one long boolean, which was the
+   right posture beside the record: a row out of shape was left out on the
+   read. On the record that posture is the lie the boundary exists to stop,
+   so the same conditions are here as named refusals, and the UI's two
+   checks are this function asked whether it found anything. A missing list
+   is an older record and reads as empty; a wrong one is refused by name.
+
+   A CLOSED KEY SET, the posture vKeys takes for the rest of the record. The
+   two writers build every plan and row from these keys and nothing else,
+   and a row adopted off the device is rebuilt from them (ritPlanShape and
+   ritSchedShape, UI) before it lands, so an extra key here is a record
+   somebody else wrote.
+   ============================================================ */
+/* A TIME OF DAY, moved here from ui/ritbank.js, which still says why it is a
+   typed field: HH:MM, 00:00 to 23:59, and 24:00 and 7:5 are refused by name
+   and never rounded. */
+var RIT_AT_RX=/^([01]\d|2[0-3]):[0-5]\d$/;
+function ritAtOk(s){return typeof s==='string'&&RIT_AT_RX.test(s);}
+/* IF I MISS, the choices, one table, moved here from ui/ritbank.js so the
+   boundary and the pop-up read the same list. The team's default is the
+   first, and it is the one he may change: ui/ritbank.js's head says why.
+   The person's own is their own sentence, so it is quoted back and never
+   carries the Source AI mark. */
+var RIT_WHY_MAX=280, RIT_OWN_MAX=140, RIT_ANS_MAX=60;
+var RIT_MISS=[
+ {k:'why', nm:'Answer why', says:'You answer the one question, what got in the way. Nothing else happens.'},
+ {k:'own', nm:'In my words', says:'You write what you will do, and the app takes your word that you did it.'}];
+/* the days set Once on top of a running plan: day keys, whole and distinct,
+   at most a year of them. Moved here from ui/ritual.js. */
+function ritExOk(a){
+ return Array.isArray(a)&&a.length<=366&&a.every(function(d,i){
+  return typeof d==='number'&&Math.floor(d)===d&&d>=0&&a.indexOf(d)===i;});}
+/* How many of each a record holds. A plan is never deleted, only stopped,
+   so the list is every ritual a person has ever set: two thousand is a new
+   one every other day for ten years. A row is one per challenge plus the
+   affirmations. Refused over the ceiling, never truncated. */
+var PR_PLANS_CAP=2000, PR_SCHED_CAP=400;
+var PR_PLAN_KEYS=['id','steps','when','where','days','from','stop','band','track','rel','tc','tags','on','tm','at','ex'];
+var PR_SCHED_KEYS=['id','kind','on','at','from','days','ex','miss','ack','ans'];
+function prKeysOnly(errs,path,x,keys){
+ Object.keys(x).forEach(function(k){if(keys.indexOf(k)<0)errs.push(path+' may not carry '+k);});}
+/* a weekday list: Monday 0 to Sunday 6, whole and distinct, one to seven */
+function prWeekdays(errs,path,on){
+ if(on==null)return;
+ if(!Array.isArray(on)||on.length<1||on.length>7||!on.every(function(d,i){
+  return typeof d==='number'&&d>=0&&d<=6&&Math.floor(d)===d&&on.indexOf(d)===i;}))
+  errs.push(path+' is not a list of weekdays, 0 to 6, each once: '+JSON.stringify(on));}
+function prDayStr(s){return typeof s==='string'&&pracDay(s)!==null;}
+function prSpan(errs,path,d){
+ if(typeof d!=='number'||d<0||d>3660||Math.floor(d)!==d)
+  errs.push(path+' is '+JSON.stringify(d)+', not a whole number of days from 0 to 3660');}
+function practicePlanCheck(errs,path,p){
+ if(!p||typeof p!=='object'||Array.isArray(p)){errs.push(path+' is not an object'); return;}
+ prKeysOnly(errs,path,p,PR_PLAN_KEYS);
+ if(typeof p.id!=='string'||!p.id||p.id.length>=40)errs.push(path+'.id is not a plan id: '+JSON.stringify(p.id));
+ if(!Array.isArray(p.steps)||!p.steps.length||p.steps.length>PRACTICE.length)
+  errs.push(path+'.steps is not a list of one to '+PRACTICE.length+' practices');
+ else p.steps.forEach(function(k,j){if(!RIT_STEP[k])errs.push(path+'.steps['+j+'] names no practice: '+JSON.stringify(k));});
+ /* the spans are what the chooser offers. What is kept is any whole number
+    of days, because a ritual woken again runs on from where it is. */
+ prSpan(errs,path+'.days',p.days);
+ if(!prDayStr(p.from))errs.push(path+'.from is not a date: '+JSON.stringify(p.from));
+ if(p.stop!=null&&!prDayStr(p.stop))errs.push(path+'.stop is not a date: '+JSON.stringify(p.stop));
+ ['when','where'].forEach(function(k){
+  if(p[k]!=null&&(typeof p[k]!=='string'||p[k].length>RIT_PLAN_MAX))
+   errs.push(path+'.'+k+' is not text of '+RIT_PLAN_MAX+' characters or fewer');});
+ if(p.band&&BANDS.indexOf(p.band)<0)errs.push(path+'.band is not a point: '+JSON.stringify(p.band));
+ if(p.track&&!RIT_TRACK[p.track])errs.push(path+'.track is not a track in the practice library: '+JSON.stringify(p.track));
+ if(p.rel!=null&&(typeof p.rel!=='number'||!BY[p.rel]))errs.push(path+'.rel is not an address: '+JSON.stringify(p.rel));
+ /* tc is the teacher a ritual of becoming was started toward */
+ if(p.tc!=null&&(typeof p.tc!=='string'||!becomingOf(p.tc)))errs.push(path+'.tc names no teacher: '+JSON.stringify(p.tc));
+ /* TAGS ARE A CLOSED SET, TG4: the seven points, each once */
+ if(p.tags!=null&&!(Array.isArray(p.tags)&&p.tags.length<=BANDS.length
+  &&p.tags.every(function(b,i){return BANDS.indexOf(b)>=0&&p.tags.indexOf(b)===i;})))
+  errs.push(path+'.tags is not a list of points, each once: '+JSON.stringify(p.tags));
+ prWeekdays(errs,path+'.on',p.on);
+ /* the longest timer the builder offers is every practice in the library once */
+ if(p.tm!=null&&(typeof p.tm!=='number'||p.tm<1||p.tm>RIT_MIN_MAX||Math.floor(p.tm)!==p.tm))
+  errs.push(path+'.tm is '+JSON.stringify(p.tm)+', not a whole number of minutes from 1 to '+RIT_MIN_MAX);
+ if(p.at!=null&&!ritAtOk(p.at))errs.push(path+'.at is '+JSON.stringify(p.at)+', not a time of day, 00:00 to 23:59');
+ if(p.ex!=null&&!ritExOk(p.ex))errs.push(path+'.ex is not a list of distinct day numbers, a year at most');}
+function practiceSchedCheck(errs,path,r){
+ if(!r||typeof r!=='object'||Array.isArray(r)){errs.push(path+' is not an object'); return;}
+ prKeysOnly(errs,path,r,PR_SCHED_KEYS);
+ var str=function(s,n){return typeof s==='string'&&s.length<=n;};
+ /* the affirmations are one row, aff, and each challenge one row, ch: and its key */
+ if(!(typeof r.id==='string'&&r.id.length<=80&&((r.kind==='aff'&&r.id==='aff')||(r.kind==='chal'&&/^ch:/.test(r.id)))))
+  errs.push(path+' is not an affirmation row (aff) or a challenge row (ch:): '+JSON.stringify([r.id,r.kind]));
+ if(!prDayStr(r.from))errs.push(path+'.from is not a date: '+JSON.stringify(r.from));
+ prSpan(errs,path+'.days',r.days);
+ if(r.at!=null&&r.at!==''&&!ritAtOk(r.at))errs.push(path+'.at is '+JSON.stringify(r.at)+', not a time of day, 00:00 to 23:59');
+ prWeekdays(errs,path+'.on',r.on);
+ if(r.ex!=null&&!ritExOk(r.ex))errs.push(path+'.ex is not a list of distinct day numbers, a year at most');
+ if(r.miss!=null){
+  if(typeof r.miss!=='object'||Array.isArray(r.miss)){errs.push(path+'.miss is not an object');}
+  else {
+   prKeysOnly(errs,path+'.miss',r.miss,['k','own']);
+   if(!RIT_MISS.some(function(m){return m.k===r.miss.k;}))
+    errs.push(path+'.miss.k is not one of '+RIT_MISS.map(function(m){return m.k;}).join(', ')+': '+JSON.stringify(r.miss.k));
+   if(r.miss.own!=null&&!str(r.miss.own,RIT_OWN_MAX))errs.push(path+'.miss.own is not text of '+RIT_OWN_MAX+' characters or fewer');}}
+ if(r.ack!=null&&(typeof r.ack!=='number'||Math.floor(r.ack)!==r.ack))errs.push(path+'.ack is not a day number: '+JSON.stringify(r.ack));
+ if(r.ans!=null){
+  if(!Array.isArray(r.ans)||r.ans.length>RIT_ANS_MAX)errs.push(path+'.ans is not a list of '+RIT_ANS_MAX+' answers or fewer');
+  else r.ans.forEach(function(a,j){
+   var q=path+'.ans['+j+']';
+   if(!a||typeof a!=='object'||Array.isArray(a)){errs.push(q+' is not an object'); return;}
+   prKeysOnly(errs,q,a,['d','why']);
+   if(typeof a.d!=='number'||Math.floor(a.d)!==a.d)errs.push(q+'.d is not a day number');
+   if(!str(a.why,RIT_WHY_MAX))errs.push(q+'.why is not text of '+RIT_WHY_MAX+' characters or fewer');});}}
+/* both lists, for practiceValidate. Returns the list to keep: a copy of
+   what came in when it is whole, empty when it is missing or refused. */
+function practicePlansCheck(errs,path,v,cap,one){
+ if(v===undefined||v===null)return [];
+ if(!Array.isArray(v)){errs.push(path+' is not a list'); return [];}
+ if(v.length>cap){errs.push(path+' holds '+v.length+', more than '+cap); return [];}
+ var n=errs.length;
+ v.forEach(function(x,i){one(errs,path+'['+i+']',x);});
+ /* two plans with one id are two rituals the writer cannot tell apart */
+ var ids={};
+ v.forEach(function(x,i){if(x&&typeof x.id==='string'){
+  if(ids[x.id])errs.push(path+'['+i+'].id '+JSON.stringify(x.id)+' is already used'); ids[x.id]=1;}});
+ return errs.length>n?[]:JSON.parse(JSON.stringify(v));}
+
+/* ============================================================
+   A CHALLENGE DONE IS ON THE RECORD, and it has five levels. 5 December,
+   Avatar Stage 3c.
+
+   THE DEFECT THIS ENDS. AVF-02(d), reproduced at Stage 1 on 4 December: a
+   challenge marked done wrote its day only under the browser key
+   atuned-ritual-more (ritDayMark, ui/ritcal.js), and wholeDays reads the
+   record, so the Whole never moved for it. His 18 November words were "when
+   a ritual is marked done, it should move the slider", and his 3 December
+   words were "the challenge system is part of the rituals". The probe's
+   control, a ritual done entry on the same record, moved wholeDays by one on
+   the same day the challenge moved it by none. A challenge's done days were
+   also the one part of the Ritual tab still left on the device after the 21
+   November ruling, "rituals travel with the record", which is the same
+   defect seen from the other side: an export carried every challenge set and
+   none of the days it was done.
+
+   So each challenge done is a row here, by the challenge row's own id
+   (ch:<id>, the key practiceSchedCheck already keeps), with the day numbers
+   it was marked done on. A challenge marked done with no row on the week is
+   still a challenge done, which is why this is not a key on the sched row:
+   the tile's tick works before the challenge is put on any week.
+
+   FIVE LEVELS, RULED 3 December, his words: "So there'll be 5 levels to
+   every challenge", and "going up one level... let's have it go up 1
+   point... let's keep it 5 points, or 1 point per level." Provisional by his
+   own words until the points logic is built. THE TEAM'S PICK, open to his
+   correction, is what climbs a level: one level for each day the challenge
+   was marked done, up to five. The challenge library carries one act per
+   challenge (CHALLENGE in engine/data), so a level is that act done again on
+   another day, not a harder act nobody has written, and the writer only
+   marks today, so five points cannot be bought in one sitting. A level is
+   read off the days and never stored, so a day taken back takes its level
+   back with it and nothing can drift.
+
+   THAT PICK IS REPLACED, 6 December, by his 5 December rule in the V3
+   handoff: five levels across one challenge of 35 to 56 days, not five in
+   five days. One level a day climbed a whole challenge in a working week,
+   which is a streak in all but name. THE TEAM'S PICK, flagged on the board
+   (ca-01) for him to catch live: a level is a count of done days, not in a
+   row, at 7, 14, 21, 28 and 42, which is the handoff's own 42 day fixture.
+   Not in a row because nothing here punishes a missed day (DESIGN-ladder,
+   no streak). His 3 December words still stand untouched: one CQ point a
+   level, so a full challenge is still five points.
+
+   ONE TABLE, APPEND ONLY. A row is a rule version, its index, and a change
+   is a new row and CHAL_RULE moved to it, never an edit to a row, because a
+   challenge a person has taken on keeps the rule it was chosen under
+   (achEnrol pins r, engine/achieve.js). The gloss's numbers are held to this
+   row by tests/engine.js, so the hover cannot drift from the rule.
+
+   Not in practiceBlank, the meter's rule for a field added late: it appears
+   once written, so every older record reads back exactly as it went in.
+   ============================================================ */
+var CHAL_RULES=[null,[7,14,21,28,42]];
+var CHAL_RULE=1;
+var CHAL_LEVELS=CHAL_RULES[CHAL_RULE].length;
+/* the done days each level needs under a rule, the current one when the
+   rule asked for is not a row */
+function chalAt(rule){return CHAL_RULES[rule]||CHAL_RULES[CHAL_RULE];}
+/* the level n done days stand at, under a rule */
+function chalLevelOfDays(n,rule){return chalAt(rule).filter(function(x){return n>=x;}).length;}
+/* a year of days on one challenge. The writer keeps the newest when it is
+   full; levels need forty two and the Whole thirty, so neither runs short. */
+var CHAL_DID_CAP=366;
+var CHAL_KEYS=['id','did'];
+function practiceChalCheck(errs,path,r){
+ if(!r||typeof r!=='object'||Array.isArray(r)){errs.push(path+' is not an object'); return;}
+ prKeysOnly(errs,path,r,CHAL_KEYS);
+ if(!(typeof r.id==='string'&&r.id.length<=80&&/^ch:./.test(r.id)))
+  errs.push(path+'.id is not a challenge id (ch:): '+JSON.stringify(r.id));
+ /* A COMPASS STATION IS A CHALLENGE ROW HERE, 6 December (ca-02), so the
+    climb and the Ritual page mark days through one writer, ritChalMark, and
+    there is no second challenge engine. The station prefix is new, so it is
+    held to the XW table from its first day: ch:st:<key> must name a station
+    the climb draws, and AW or BO, the two axes read twice, are refused by
+    name because their days belong to the station they alias. The older
+    prefixes stay as loose as they were: a record already holding a tile id
+    the library has since dropped must still load. */
+ else if(/^ch:st:/.test(r.id)&&typeof xwIsChallenge==='function'&&!xwIsChallenge(r.id))
+  errs.push(path+'.id names no station on the climb: '+JSON.stringify(r.id));
+ if(!(Array.isArray(r.did)&&r.did.length<=CHAL_DID_CAP&&r.did.every(function(d,i){
+  return typeof d==='number'&&Math.floor(d)===d&&d>=0&&r.did.indexOf(d)===i;})))
+  errs.push(path+'.did is not a list of distinct day numbers, '+CHAL_DID_CAP+' at most');}
+/* the rows a record holds, read through the same rule, so a reader never
+   counts a row the boundary would refuse */
+function chalRows(p){
+ var a=p&&p.practice&&p.practice.chal;
+ if(!Array.isArray(a))return [];
+ return a.filter(function(r){var e=[]; practiceChalCheck(e,'chal',r); return !e.length;});}
+/* the level one row stands at, off its done days through the level table,
+   at most five. rule is the version the challenge was chosen under, when it
+   was (achEnrol); a row nobody chose reads the current rule. */
+function chalLevel(r,rule){return r&&Array.isArray(r.did)?chalLevelOfDays(r.did.length,rule):0;}
+/* every level climbed on the record, which is the coherence points the
+   ruling gives: one a level, five a full challenge */
+function chalPoints(p){return chalRows(p).reduce(function(t,r){return t+chalLevel(r);},0);}
+/* THE ONE WRITE, pure: a copy of the list with day d put on challenge id, or
+   taken off when it is already there. The UI's writer saves it and reports. */
+function chalToggle(list,id,d){
+ var out=(Array.isArray(list)?list:[]).map(function(r){return {id:r.id, did:r.did.slice()};});
+ var r=out.filter(function(x){return x.id===id;})[0];
+ if(!r){r={id:id, did:[]}; out.push(r);}
+ var at=r.did.indexOf(d);
+ if(at>=0)r.did.splice(at,1);
+ else {r.did.push(d); r.did.sort(function(a,b){return a-b;});
+  if(r.did.length>CHAL_DID_CAP)r.did=r.did.slice(-CHAL_DID_CAP);}
+ return out.filter(function(x){return x.did.length;});}
 
 /* ---------------- one field ---------------- */
 function prBlank(f){
@@ -411,7 +747,13 @@ function practiceValidate(errs,o,base){
  var path=base||'practice', P=practiceBlank();
  if(!o||typeof o!=='object'||Array.isArray(o)){errs.push(path+' is not an object'); return P;}
  Object.keys(o).forEach(function(k){
-  if(k!=='v'&&k!=='log'&&PR_LISTS.indexOf(k)<0)errs.push(path+' may not carry '+k);});
+  if(k!=='v'&&k!=='log'&&k!=='plans'&&k!=='sched'&&k!=='chal'&&PR_LISTS.indexOf(k)<0)errs.push(path+' may not carry '+k);});
+ /* schema 2's two lists. A 1 has neither and reads as empty, from the blank */
+ P.plans=practicePlansCheck(errs,path+'.plans',o.plans,PR_PLANS_CAP,practicePlanCheck);
+ P.sched=practicePlansCheck(errs,path+'.sched',o.sched,PR_SCHED_CAP,practiceSchedCheck);
+ /* the challenge done days, kept only once written (chalRows above) */
+ if(o.chal!==undefined&&o.chal!==null)
+  P.chal=practicePlansCheck(errs,path+'.chal',o.chal,PR_SCHED_CAP,practiceChalCheck);
  /* a newer practice schema than this build knows is refused rather than
     read with a guess. A missing one is the only version there has been. */
  if(o.v!==undefined&&(!NUM(o.v)||o.v<1||o.v>PRACTICE_SCHEMA_V||o.v%1!==0))
@@ -445,6 +787,21 @@ function prIndex(P){
   if(!e.latest||x.version>e.latest.version)e.latest=x;
   if(x.status==='accepted'&&(!e.accepted||x.version>e.accepted.version))e.accepted=x;});
  return ix;}
+/* Resolve the historical event version, not the current protocol. A
+   missing objective is unknown, not permission to invent a goal. */
+function prEventGoal(pe,ix){
+ var versions=ix.protocols[pe.protocol_id], protocol=versions&&versions.v[pe.protocol_version];
+ var objective=protocol&&ix.behavior_objectives[protocol.objective_id];
+ return objective?objective.goal_id:null;}
+function prEvidenceEventMismatch(e,pe,ix){
+ if(e.protocol_id&&e.protocol_id!==pe.protocol_id)return 'evidence protocol does not match the practice event';
+ if(e.ritual_id&&e.ritual_id!==pe.ritual_id)return 'evidence ritual does not match the practice event';
+ var goal=prEventGoal(pe,ix);
+ if(e.goal_id&&goal&&e.goal_id!==goal)return 'evidence goal does not match the practice event goal';
+ return null;}
+function prOutcomeGoalMismatch(o,ix){
+ var other=(o.evidence_ids||[]).some(function(id){var e=ix.evidence[id];return !!(e&&e.goal_id&&e.goal_id!==o.goal_id);});
+ return other?'outcome cites evidence for a different goal':null;}
 /* AN OUTCOME THAT CLAIMS A CHANGE NAMES THE EVIDENCE OF IT. Rule 4 and rule
    5, and section 13: the evidence has to be of effect, not of affect, not a
    record that the practice ran, and not evidence against. Unclear is the one
@@ -541,13 +898,19 @@ function prCross(errs,P,path){
   if(x.protocol_id&&!ix.protocols[x.protocol_id])errs.push(p2+'.protocol_id names no protocol: '+x.protocol_id);
   if(x.ritual_id&&!ix.rituals[x.ritual_id])errs.push(p2+'.ritual_id names no ritual: '+x.ritual_id);
   if(x.goal_id&&!ix.goals[x.goal_id])errs.push(p2+'.goal_id names no goal: '+x.goal_id);
-  /* a verification is the person's answer about one address, and it is one
-     of the five answers, refused by name otherwise. A skip is not one: it
-     records nothing, so a stored "skipped" is refused here like any other */
+  /* a verification is the person's answer about one release, and it is one
+     of RV_ANSWERS, refused by name otherwise. A skip is not one: it records
+     nothing, so a stored "skipped" is refused here like any other. It is
+     about one named address (pattern_id addr:), or about the whole session
+     (pattern_id null, with the session and the addresses it worked), and
+     never about nothing */
   if(prIsVerify(x)){
    if(RV_ANSWERS.indexOf(x.value)<0)
     errs.push(p2+'.value is not a release verification ('+RV_ANSWERS.join(', ')+'): '+JSON.stringify(x.value));
-   if(!(typeof x.pattern_id==='string'&&/^addr:/.test(x.pattern_id)))
+   if(x.pattern_id===null){
+    if(!x.session_id)errs.push(p2+' is a release verification about a session and names no session');
+    if(!(Array.isArray(x.addrs)&&x.addrs.length))errs.push(p2+' is a release verification about a session and names no address it worked');}
+   else if(!(typeof x.pattern_id==='string'&&/^addr:/.test(x.pattern_id)))
     errs.push(p2+' is a release verification and names no address');
    if(x.source!=='user')errs.push(p2+' is a release verification and its source is '+x.source+', not user');
    if(x.dimension!=='affect')errs.push(p2+' is a release verification and its dimension is '+x.dimension+', not affect');}});
@@ -708,7 +1071,8 @@ var PR_ACT={
    target_patterns:{pattern_ids:a.target_patterns||[]}, steps:{step_ids:stepIds},
    conditions:a.conditions, schedule:a.schedule, progression:a.progression,
    verification:a.verification, evidence_requirements:a.evidence_requirements,
-   adaptation_rules:a.adaptation_rules, created_at:t, updated_at:t},src,t,{id:id,generated_by:a.generated_by,
+   adaptation_rules:a.adaptation_rules, moved_at:a.moved_at==null?null:a.moved_at,
+   created_at:t, updated_at:t},src,t,{id:id,generated_by:a.generated_by,
    contract_version:a.contract_version, algorithm_version:a.algorithm_version});
   if(!gen)o.approved_by={user:true, at:t};
   P.protocols.push(o);
@@ -744,6 +1108,9 @@ var PR_ACT={
   var src=prCreateSrc(a,errs,'a revision');
   var nv=JSON.parse(JSON.stringify(old));
   nv.version=old.version+1; nv.created_at=t; nv.updated_at=t;
+ /* a revision is written here and was not read across from anywhere, so it
+    never inherits the version before it's moved_at (AVF-10) */
+ if(nv.moved_at!==undefined)nv.moved_at=null;
   var m=prMeta(src,t,a); Object.keys(m).forEach(function(k){nv[k]=m[k];});
   nv.status=gen?'proposed':'accepted'; nv.approved_by=gen?{user:false,at:null}:{user:true,at:t};
   var ch=a.set||{};
@@ -838,12 +1205,14 @@ var PR_ACT={
   var src=prCreateSrc({src:a.src||dflt, generated_by:a.generated_by},errs,'evidence');
   var f={timestamp:a.timestamp||t};
   ['source','type','dimension','context','pattern_id','protocol_id','ritual_id','goal_id','metric',
-   'value','unit','before','after','later','confidence','notes','story_t'].forEach(function(k){if(a[k]!==undefined)f[k]=a[k];});
+   'value','unit','before','after','later','confidence','notes','story_t','session_id','addrs'].forEach(function(k){if(a[k]!==undefined)f[k]=a[k];});
   var x=prNew('evidence',f,src,t,a);
   P.evidence.push(x);
   if(a.practice_event_id){
    var pe=prFind(P,'practice_events',a.practice_event_id);
    if(!pe){errs.push('no practice event is '+a.practice_event_id); return null;}
+   var mismatch=prEvidenceEventMismatch(x,pe,prIndex(P));
+   if(mismatch){errs.push(mismatch);return null;}
    pe.evidence_ids.push(x.id); pe.updated_at=t;}
   prEmit(ev,'EVIDENCE_RECORDED',{type:'evidence',id:x.id,version:null},src,t);
   return x.id;},
@@ -852,11 +1221,20 @@ var PR_ACT={
   var x=prNew('outcomes',{goal_id:a.goal_id, timestamp:a.timestamp||t, metric:a.metric,
    before:a.before, current:a.current, target:a.target, status:a.status,
    evidence_ids:a.evidence_ids||[], notes:a.notes},src,t,a);
+  /* Reject new explicit cross-goal links without rewriting older records. */
+  var ix=prIndex(P), mismatch=prOutcomeGoalMismatch(x,ix);
+  if(mismatch){errs.push(mismatch);return null;}
   P.outcomes.push(x);
   if(a.practice_event_id){
    var pe=prFind(P,'practice_events',a.practice_event_id);
    if(!pe){errs.push('no practice event is '+a.practice_event_id); return null;}
    if(pe.outcome_id){errs.push('practice event '+pe.id+' is already measured by outcome '+pe.outcome_id); return null;}
+   var goal=prEventGoal(pe,ix);
+   if(goal&&goal!==x.goal_id){errs.push('outcome goal does not match the practice event goal');return null;}
+   for(var j=0;j<x.evidence_ids.length;j++){
+    var item=ix.evidence[x.evidence_ids[j]];
+    if(item){var why=prEvidenceEventMismatch(item,pe,ix);if(why){errs.push(why);return null;}}
+   }
    pe.outcome_id=x.id; pe.updated_at=t;}
   prEmit(ev,'OUTCOME_RECORDED',{type:'outcome',id:x.id,version:null},src,t);
   return x.id;},
@@ -887,7 +1265,7 @@ var PR_ARGS={
   'quality_dimensions','priority'].concat(PR_GEN_ARGS),
  behavior_update:['id','set','to'], confirm:['kind','id'],
  protocol_add:['id','class','objective_id','target_patterns','steps','conditions','schedule','progression',
-  'verification','evidence_requirements','adaptation_rules'].concat(PR_GEN_ARGS),
+  'verification','evidence_requirements','adaptation_rules','moved_at'].concat(PR_GEN_ARGS),
  protocol_accept:['id'], protocol_reject:['id'],
  protocol_revise:['id','reason','set','adaptation','classification'].concat(PR_GEN_ARGS),
  ritual_create:['id','protocol_id','title','cadence','days','start_at','end_at','timer','order','tags','src'],
@@ -895,7 +1273,7 @@ var PR_ARGS={
  event_schedule:['id','ritual_id','scheduled_at','src'],
  event_move:['id','to','steps_completed','duration_seconds','quality','src'],
  evidence_record:['id','source','type','dimension','timestamp','context','pattern_id','protocol_id','ritual_id',
-  'goal_id','metric','value','unit','before','after','later','confidence','notes','story_t','practice_event_id','src','generated_by'],
+  'goal_id','metric','value','unit','before','after','later','confidence','notes','story_t','session_id','addrs','practice_event_id','src','generated_by'],
  outcome_record:['id','goal_id','timestamp','metric','before','current','target','status','evidence_ids','notes',
   'practice_event_id','src','generated_by'],
  adapt:['ritual_id','classification','adaptation']};
@@ -974,7 +1352,7 @@ function practiceEffectAffect(P,f){
  if(f.practice_event_id){var pe=ix.practice_events[f.practice_event_id]; pick={}; (pe?pe.evidence_ids:[]).forEach(function(id){pick[id]=1;});}
  var out={effect:{n:0, ids:[]}, affect:{n:0, ids:[], quality:[]}};
  P.evidence.forEach(function(e){
-  if(pick&&!pick[e.id])return;
+  if(pick&&(!pick[e.id]||!pe||prEvidenceEventMismatch(e,pe,ix)))return;
   if(f.goal_id&&e.goal_id!==f.goal_id)return;
   if(f.protocol_id&&e.protocol_id!==f.protocol_id)return;
   if(f.ritual_id&&e.ritual_id!==f.ritual_id)return;
@@ -992,25 +1370,206 @@ function practiceEffectAffect(P,f){
    improved: the direction of a metric is the person's to read, so the
    answer is that it is theirs. A completed practice with nothing linked to
    it is unclear, which is rule 4 as a function. */
+/* This is the read boundary, not a rewrite of an older evidence row.
+   A negative report stays evidence against, and verification stays the
+   person's answer, never support for an outcome claiming change. */
+function prEventOutcomeSupport(e,pe,ix){
+ return !!(e&&!prIsVerify(e)&&e.type!=='negative'&&e.dimension==='effect'&&e.metric!==PR_COMPLETION&&!prEvidenceEventMismatch(e,pe,ix));
+}
 function practiceOutcomeRead(P,peId){
  var ix=prIndex(P), x=ix.practice_events[peId]; if(!x)return null;
  var eff=x.evidence_ids.filter(function(id){var e=ix.evidence[id];
-  return e&&e.dimension==='effect'&&e.metric!==PR_COMPLETION;});
+  return prEventOutcomeSupport(e,x,ix);});
  if(!eff.length)return {status:'unclear', evidence:[],
   because:x.status==='completed'?'it was completed and nothing records what changed':'nothing records what changed'};
  return {status:null, evidence:eff, because:'there is evidence of effect, and whether it improved is read by the person'};}
 /* the stage after a status, read off what is linked, never stored */
 function practiceStage(P,peId){
  var ix=prIndex(P), x=ix.practice_events[peId]; if(!x)return null;
- if(x.outcome_id)return 'outcome';
+ var outcome=ix.outcomes[x.outcome_id], goal=prEventGoal(x,ix);
+ if(outcome&&(!goal||outcome.goal_id===goal)&&!prOutcomeGoalMismatch(outcome,ix)&&
+    !(outcome.evidence_ids||[]).some(function(id){var e=ix.evidence[id];return e&&prEvidenceEventMismatch(e,x,ix);})&&
+    (outcome.status==='unclear'||(outcome.evidence_ids||[]).some(function(id){return prEventOutcomeSupport(ix.evidence[id],x,ix); })))return 'outcome';
  if(x.evidence_ids.length){
-  var obs=x.evidence_ids.some(function(id){var e=ix.evidence[id]; return e&&e.source!=='user';});
-  var real=x.evidence_ids.some(function(id){var e=ix.evidence[id]; return e&&e.metric!==PR_COMPLETION;});
+  var obs=x.evidence_ids.some(function(id){var e=ix.evidence[id]; return e&&!prIsVerify(e)&&!prEvidenceEventMismatch(e,x,ix)&&e.source!=='user';});
+  var real=x.evidence_ids.some(function(id){var e=ix.evidence[id]; return e&&!prIsVerify(e)&&!prEvidenceEventMismatch(e,x,ix)&&e.metric!==PR_COMPLETION;});
   /* a person's own note that it ran verifies nothing; only an observation
      does, and only evidence that is not a completion is evidence */
   if(real)return 'evidence';
   if(obs)return 'verified';}
  return x.status;}
+
+/* A goal-scoped, read-only longitudinal evidence projection. These are
+   trailing UTC 24-hour windows, not a claim to reconstruct a historical
+   state or certify a 30/60/90-day milestone. The caller supplies asOf.
+   Read only recorded measurements, never infer a direction from a number,
+   completion from a schedule, or integration from internal change.
+   No text, notes, context labels, credentials or record writes. */
+function practiceLongitudinalRead(P,goalId,asOf){
+ var end=typeof asOf==='string'?Date.parse(asOf):NaN;
+ if(!P||!Array.isArray(P.goals)||!isFinite(end)||typeof goalId!=='string')return {ok:false,why:'goal and explicit readable as-of time required'};
+ var ix=prIndex(P), goal=ix.goals[goalId];
+ if(!goal)return {ok:false,why:'no such goal'};
+ var ms=function(v){return typeof v==='string'?Date.parse(v):NaN;};
+ var valid=function(v){return typeof v==='number'&&isFinite(v)?v:null;};
+ var beforeEnd=function(v){var n=ms(v);return isFinite(n)&&n<=end;};
+ if(!beforeEnd(goal.created_at))return {ok:false,why:'goal was not recorded by as-of time'};
+ var eventLinks=Object.create(null), selected=[];
+ P.practice_events.forEach(function(pe){
+  if(prEventGoal(pe,ix)!==goalId||!beforeEnd(pe.created_at))return;
+  selected.push(pe);
+  /* A later edit means we cannot reconstruct the earlier link set. */
+  if(!beforeEnd(pe.updated_at))return;
+  pe.evidence_ids.forEach(function(id){var e=ix.evidence[id];
+   if(e&&!prEvidenceEventMismatch(e,pe,ix))eventLinks[id]=true;});
+ });
+ var evidence=P.evidence.filter(function(e){
+  if(!beforeEnd(e.timestamp)||e.goal_id&&e.goal_id!==goalId)return false;
+  return e.goal_id===goalId||eventLinks[e.id]===true;
+ });
+ var scopedEvidence=Object.create(null);
+ evidence.forEach(function(e){scopedEvidence[e.id]=true;});
+ var windows=[30,60,90].map(function(days){
+  var start=end-days*86400000, inWindow=function(v){var n=ms(v);return isFinite(n)&&n>start&&n<=end;};
+  var fidelity={scheduled:0,attempted:0,completed:0,partial:0,missed:0,skipped:0,interrupted:0,statusUnknown:0,qualityReported:0,eventRefs:[]};
+  var dimensions={internal:[],behavioral:[],contextual:[],outcome:[]}, negative=[], completion=[], other=[], contexts=Object.create(null);
+  var patterns=Object.create(null), unassignedPatternEvidenceRefs=[], missedRefs=[], verificationRefs=[];
+  selected.forEach(function(pe){
+   if(!inWindow(pe.scheduled_at))return;
+   fidelity.scheduled++; fidelity.eventRefs.push(pe.id);
+   if(!beforeEnd(pe.updated_at)){fidelity.statusUnknown++;return;}
+   if(beforeEnd(pe.started_at))fidelity.attempted++;
+   if(pe.status==='completed'&&beforeEnd(pe.completed_at))fidelity.completed++;
+   else if(['partial','missed','skipped','interrupted'].indexOf(pe.status)>=0){
+    fidelity[pe.status]++; if(pe.status==='missed')missedRefs.push(pe.id);
+   }
+   if(pe.quality&&valid(pe.quality.self_reported_quality)!==null)fidelity.qualityReported++;
+  });
+  evidence.forEach(function(e){
+   if(!inWindow(e.timestamp))return;
+   if(e.metric===PR_COMPLETION){completion.push(e.id);return;}
+   if(prIsVerify(e)){verificationRefs.push(e.id);return;}
+   var patternId=practicePatternOk(e.pattern_id)?e.pattern_id:null;
+   var row={id:e.id,at:e.timestamp,dimension:e.dimension,patternId:patternId,
+    metric:typeof e.metric==='string'?e.metric:null,unit:typeof e.unit==='string'?e.unit:null,
+    before:valid(e.before),after:valid(e.after),later:valid(e.later),value:valid(e.value)};
+   if(patternId===null)unassignedPatternEvidenceRefs.push(e.id);
+   else (patterns[patternId]||(patterns[patternId]=[])).push(e.id);
+   if(e.type==='negative')negative.push(row);
+   else if(Object.prototype.hasOwnProperty.call(dimensions,e.type))dimensions[e.type].push(row);
+   else other.push(row);
+   if(typeof e.context==='string'&&e.context.trim())contexts[e.context]=true;
+  });
+  var outcomes=[], excludedOutcomeRefs=[], changeByPattern=Object.create(null), contextByPattern=Object.create(null);
+  var confirmed=function(x){return x&&(x.src==='known'||x.src==='observed'||x.src==='user_confirmed'&&x.approved_by&&x.approved_by.user===true)&&!(x.generated_by&&x.generated_by.system&&!(x.approved_by&&x.approved_by.user===true));};
+  P.outcomes.forEach(function(o){
+   if(o.goal_id!==goalId||!inWindow(o.timestamp))return;
+   var usable=(o.evidence_ids||[]).filter(function(id){var e=ix.evidence[id];return e&&beforeEnd(e.timestamp)&&ms(e.timestamp)<=ms(o.timestamp)&&scopedEvidence[id]===true&&e.type!=='negative'&&e.dimension==='effect'&&e.metric!==PR_COMPLETION&&!prIsVerify(e);});
+   if(prOutcomeGoalMismatch(o,ix)||(o.status!=='unclear'&&!usable.length)){excludedOutcomeRefs.push(o.id);return;}
+   outcomes.push({id:o.id,at:o.timestamp,reportedStatus:o.status,evidenceRefs:usable,before:valid(o.before),current:valid(o.current),target:valid(o.target)});
+   if(!confirmed(o)||!usable.length||usable.length!==(o.evidence_ids||[]).length)return;
+   /* Do not assign a goal-level verdict to multiple patterns or dimensions.
+      Only an explicit, homogeneous, in-window measurement can carry it. */
+   var first=ix.evidence[usable[0]];
+   if(!usable.every(function(id){var e=ix.evidence[id];return confirmed(e)&&inWindow(e.timestamp)&&practicePatternOk(e.pattern_id)&&e.pattern_id===first.pattern_id&&e.type===first.type&&e.metric&&e.metric===o.metric&&e.unit===first.unit&&Object.prototype.hasOwnProperty.call(dimensions,e.type);}))return;
+   /* A direction report cannot be distributed across distinct contexts.
+      Retain context labels only inside this local read. */
+   if(first.type==='internal'||first.type==='behavioral'){
+    var cp=contextByPattern[first.pattern_id]||(contextByPattern[first.pattern_id]={internal:Object.create(null),behavioral:Object.create(null)});
+    var key=JSON.stringify([first.metric,first.unit]);
+    var series=cp[first.type][key]||(cp[first.type][key]={contexts:Object.create(null),ambiguous:false});
+    var label=first.context;
+    if(typeof label!=='string'||!label.trim()||!usable.every(function(id){return ix.evidence[id].context===label;}))series.ambiguous=true;
+    else {
+     var ctx=series.contexts[label]||(series.contexts[label]=[]);
+     usable.forEach(function(id){ctx.push({status:o.status,outcomeRef:o.id,evidenceRef:id});});
+    }
+   }
+   usable.forEach(function(id){var e=ix.evidence[id];
+    var group=changeByPattern[e.pattern_id]||(changeByPattern[e.pattern_id]={internal:[],behavioral:[],contextual:[],outcome:[]});
+    group[e.type].push({status:o.status,outcomeRef:o.id,evidenceRef:id});
+   });
+  });
+  var changeSignals=[];
+  Object.keys(changeByPattern).sort().forEach(function(id){
+   var group=changeByPattern[id];
+   var all=function(kind,status){return group[kind].length>0&&group[kind].every(function(x){return x.status===status;});};
+   var classification=null, refs=[];
+   if(all('behavioral','improved')){classification='BEHAVIORAL_CHANGE';refs=group.behavioral;}
+   else if(all('internal','improved')&&all('behavioral','unchanged')&&all('outcome','unchanged')&&(!group.contextual.length||all('contextual','unchanged'))){
+    classification='INTERNAL_CHANGE_ONLY';refs=group.internal.concat(group.behavioral,group.outcome,group.contextual);
+   }
+   if(classification)changeSignals.push({classification:classification,patternId:id,scope:'recorded_reported_direction',
+    outcomeRefs:refs.map(function(x){return x.outcomeRef;}),evidenceRefs:refs.map(function(x){return x.evidenceRef;})});
+  });
+  var contextSignals=[];
+  Object.keys(contextByPattern).sort().forEach(function(id){
+   var cp=contextByPattern[id], ik=Object.keys(cp.internal), bk=Object.keys(cp.behavioral);
+   /* No arbitrary metric selection or cross-unit comparison. */
+   if(ik.length!==1||bk.length!==1)return;
+   var a=cp.internal[ik[0]], b=cp.behavioral[bk[0]], labels=Object.keys(a.contexts);
+   if(a.ambiguous||b.ambiguous||labels.length<2||labels.length!==Object.keys(b.contexts).length||!labels.every(function(k){return Object.prototype.hasOwnProperty.call(b.contexts,k);}))return;
+   var improved=0, limited=0, refs=[];
+   var coherent=labels.every(function(k){
+    var x=a.contexts[k], y=b.contexts[k];
+    var all=function(z,status){return z.length>0&&z.every(function(r){return r.status===status;});};
+    if(all(x,'improved')&&all(y,'improved'))improved++;
+    else if((all(x,'unchanged')||all(x,'worsened'))&&(all(y,'unchanged')||all(y,'worsened')))limited++;
+    else return false;
+    x.forEach(function(r){refs.push(r);});y.forEach(function(r){refs.push(r);});return true;
+   });
+   if(!coherent||!improved)return;
+   var classification=improved===labels.length?'CONTEXTUAL_TRANSFER':improved===1&&limited===labels.length-1?'CONTEXT_SPECIFIC':null;
+   if(classification)contextSignals.push({classification:classification,patternId:id,scope:'recorded_internal_and_behavioral_contexts',
+    comparedContexts:labels.length,improvedContexts:improved,outcomeRefs:refs.map(function(r){return r.outcomeRef;}),evidenceRefs:refs.map(function(r){return r.evidenceRef;})});
+  });
+  /* Opposing changes suggest investigation, not proof of replacement.
+     Require paired charge/intensity measurements at the same recorded
+     instant, context and unit, with concordant explicit verdicts. */
+  var replacementSignals=[], paired=Object.create(null);
+  Object.keys(contextByPattern).sort().forEach(function(id){
+   var cp=contextByPattern[id], keys=Object.keys(cp.internal);
+   var namespace=id.indexOf('addr:')===0?'addr':'fetter';
+   if(namespace==='addr'&&id!=='addr:'+Number(id.slice(5)))return;
+   if(keys.length!==1)return;
+   var series=cp.internal[keys[0]], identity=JSON.parse(keys[0]);
+   if(series.ambiguous||['charge','intensity'].indexOf(identity[0])<0||typeof identity[1]!=='string'||!identity[1].trim())return;
+   Object.keys(series.contexts).forEach(function(label){
+    var rows=series.contexts[label], status=rows[0].status;
+    if(['improved','worsened'].indexOf(status)<0||!rows.every(function(r){
+     var e=ix.evidence[r.evidenceRef], before=valid(e.before), after=valid(e.after);
+     return r.status===status&&before!==null&&after!==null&&(status==='improved'?after<before:after>before);
+    }))return;
+    rows.forEach(function(r){
+     var e=ix.evidence[r.evidenceRef], key=JSON.stringify([namespace,identity[0],identity[1],label,ms(e.timestamp)]);
+     var bucket=paired[key]||(paired[key]={improved:Object.create(null),worsened:Object.create(null),at:e.timestamp});
+     var group=bucket[status][id]||(bucket[status][id]=[]);
+     group.push(r);
+    });
+   });
+  });
+  Object.keys(paired).sort().forEach(function(key){
+   var b=paired[key], weak=Object.keys(b.improved), strong=Object.keys(b.worsened);
+   if(weak.length!==1||strong.length!==1||weak[0]===strong[0])return;
+   var refs=b.improved[weak[0]].concat(b.worsened[strong[0]]);
+   replacementSignals.push({classification:'PATTERN_REPLACEMENT',status:'CANDIDATE',
+    scope:'opposing_recorded_charge_trajectories',weakeningPatternId:weak[0],strengtheningPatternId:strong[0],at:b.at,
+    evidenceRefs:refs.map(function(r){return r.evidenceRef;}),outcomeRefs:refs.map(function(r){return r.outcomeRef;})});
+  });
+  return {days:days,fromExclusive:new Date(start).toISOString(),through:new Date(end).toISOString(),fidelity:fidelity,
+   dimensions:dimensions,negativeEvidence:negative,completionEvidenceRefs:completion,otherEvidence:other,
+   distinctReportedContexts:Object.keys(contexts).length,reportedOutcomes:outcomes,excludedOutcomeRefs:excludedOutcomeRefs,
+   patternEvidence:Object.keys(patterns).sort().map(function(id){return {patternId:id,evidenceRefs:patterns[id]};}),
+   unassignedPatternEvidenceRefs:unassignedPatternEvidenceRefs,
+   verificationEvidenceRefs:verificationRefs,changeSignals:changeSignals,contextSignals:contextSignals,replacementSignals:replacementSignals,
+   /* These are recorded signals, not a verdict about overall change. */
+   failureSignals:[{classification:'LOW_INTERVENTION_FIDELITY',scope:'recorded_missed_event',eventRefs:missedRefs},
+    {classification:'NEGATIVE_EVIDENCE',scope:'recorded_negative_evidence',evidenceRefs:negative.map(function(e){return e.id;})}]
+    .filter(function(signal){return (signal.eventRefs||signal.evidenceRefs).length>0;}),
+   integration:'NOT_ASSESSED',causation:'NOT_ASSESSED',contextTransfer:'NOT_ASSESSED',replacement:'NOT_ASSESSED'};
+ });
+ return {ok:true,goalId:goalId,asOf:new Date(end).toISOString(),scope:'RECORDED_EVIDENCE_ONLY',windows:windows};
+}
 
 /* ============================================================
    THE RELEASE PROTOCOL CALLS THE RELEASE ENGINE (section 8, rule 8).
@@ -1082,7 +1641,14 @@ function practiceTraceIntents(P){
  /* a release verification is never an edge, see RV_METRIC: no evidence node
     is made for it, so it cannot read as support, and the graph does not
     count it as evidence bearing on nothing either */
+ /* AND A POINT EMBODIED IS NEVER SUPPORT FOR THE PATTERN THERE (AVF-09,
+    embodyDid in engine/ladder.js). Its pattern_id only says which of the
+    seven points the person acted at, so the act read as "evidence supports"
+    the address would be the graph saying that doing the brave thing proves
+    the fear, the same inversion the release verification above is kept out
+    for. It stays evidence, and an outcome may still cite it. */
  P.evidence.forEach(function(e){
+  if(typeof EMB_METRIC==='string'&&e.metric===EMB_METRIC)return;
   if(e.pattern_id&&!prIsVerify(e))put('evidence',e.id,'pattern',e.pattern_id,e.type==='negative'?'contradicts':'supports',e.src);});
  P.outcomes.forEach(function(o){
   o.evidence_ids.forEach(function(id){var e=ix.evidence[id];
