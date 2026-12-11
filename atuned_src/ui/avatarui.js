@@ -1568,7 +1568,7 @@ function avHero(st){
  var ring=AV_FIG_RING||!AV_FIG_SHOWN, fig=ring?avRing(st):'<div class="avb-fig"><div class="avh-figslot"></div>'+avFigLaysHTML()+'</div>';
  return '<div class="avs-stage'+(ring?'':' avs-big')+'" style="--c:'+seatCol(b)+';--av-disc:'+avDisc()+'">'
   +'<div class="avs-half avs-fighalf">'+fig+'</div>'
-  +'<div class="avs-half">'+avMaskStage(st)+'</div></div>'
+  +'<div class="avs-half">'+avMaskStage(typeof avhStage==='function'?avhStage(st):st)+'</div></div>'
   /* the slot the left rail's sections move into on a phone, avDetPlace */
   +'<div class="avs-detail" id="avdetail"></div>';}
 /* the seven points as the Point section's picker, crown first, the order
@@ -1591,7 +1591,7 @@ function avPickHTML(st){
    release line, the box or the line as written, and the story menu, which
    loses its own seat head because the section's head already names it */
 function avPointWork(st){
- if(AV.sub!=='becoming'||st.past)return '';
+ if(!avHome()||st.past)return '';
  var S2=avSides(st);
  return '<div class="avin-work" data-avform="'+st.seat+'">'+S2[1]+'</div>'+avMenu(st,true);}
 /* what a written story keeps in the menu under the ring: the tags, the rule,
@@ -2000,6 +2000,8 @@ function avSubsShown(){return AV_SUBS.filter(function(s){return s[0]!=='arch'||A
    identity and its home: the header offers the others only, each a switch
    that a second press turns off, back to the Avatar (avSub), and a press on
    the bar's Avatar door lands on it too (the bar's wiring, ui/panels.js). */
+/* the Avatar's own page: Becoming, and Becoming with Harmonics switched on */
+function avHome(){return AV.sub==='becoming'||AV.sub==='harm';}
 function avSubsPill(){return avSubsShown().filter(function(s){return s[0]!=='becoming';});}
 function avSub(k){
  /* a change of view takes a playing signature down, AVF-17: a sound keeps
@@ -2032,7 +2034,7 @@ function avShowIntake(){
     every render and would otherwise take it home and hide it. */
  if(typeof S!=='undefined'&&S.tab===TAB.QUESTIONS)return;
  var slot=document.getElementById('avqslot');
- var show=AV.sub==='becoming'&&AV.face==='iq'&&!!slot;
+ var show=avHome()&&AV.face==='iq'&&!!slot;
  if(show&&iq.parentNode!==slot)slot.appendChild(iq);
  if(!show)avIqHome();
  iq.hidden=!show;}
@@ -2378,6 +2380,19 @@ var AV_CSS=[
  '.avf-lb:focus-visible,.avf-lt:focus-visible,.avf-pt:focus-visible{outline:2px solid var(--ink);outline-offset:2px}',
  /* the pill row's glyphs, one family, ring and stroke */
  '.avs-sbi{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}',
+ /* THE TWO SWITCHES, 11 December: no pill track and no lit pill. Each is
+    the Insight harmonic's own construction (.ins-harm, shell/head.html): a
+    44 pixel ring with a hairline edge, the glyph inside, aria-pressed the
+    state, the ring lit when on. The word stays beside it, symbol first. */
+ '#avbody .avs-hd1 .avs-subs{background:none;border:0;padding:0;gap:24px;width:auto;justify-content:center}',
+ '#avbody .avs-hd1 .avs-sb{gap:10px;padding:0 6px 0 0;background:none;border:0;color:var(--mid);min-width:0}',
+ '#avbody .avs-hd1 .avs-sb span{display:inline}',
+ '#avbody .avs-hd1 .avs-sbi{width:var(--tap);height:var(--tap);padding:12px;box-sizing:border-box;border-radius:50%;box-shadow:inset 0 0 0 1px var(--edge-2);stroke-width:1.4;transition:background-color var(--t-micro) var(--ease-out),box-shadow var(--t-micro) var(--ease-out)}',
+ '#avbody .avs-hd1 .avs-sb:hover .avs-sbi{background:var(--panel-2)}',
+ '#avbody .avs-hd1 .avs-sb.av-on{color:var(--ink);background:none}',
+ '#avbody .avs-hd1 .avs-sb.av-on .avs-sbi{box-shadow:inset 0 0 0 1.5px var(--accent);color:var(--accent)}',
+ '#avbody .avs-hd1 .avs-sb:focus-visible{outline:none}',
+ '#avbody .avs-hd1 .avs-sb:focus-visible .avs-sbi{outline:2px solid var(--ink);outline-offset:2px}',
  /* FOUR PILLS DO NOT FIT A PHONE ON ONE LINE WITH THEIR WORDS, measured at
     390: the row wrapped and Boundary took a second line under the other
     three. Symbol first, his 16 November ruling: on a narrow page each pill is
@@ -2761,7 +2776,12 @@ function renderAvatar(){
  else if(AV.sub==='purpose'){
   h+=avPurposeHTML();}
  else if(AV.sub==='harm'){
-  h+=avHarmHTML(st);}
+  /* HARMONICS IS A SWITCH OVER THE AVATAR, 11 December, his words: "That
+     needs a button that can be toggled on and off." On, the Avatar's own
+     stage stands and the signature card (the number, Play, the strip and
+     its rewind, Source AI's lines) opens under it; off, it closes. The
+     team's pick, open to his correction: AVF-35's rewind is kept whole. */
+  h+=avHero(st)+avHarmHTML(st);}
  else{
   var W2=avWheel(st);
   /* THE PARAGRAPH EXPLAINING WHAT THIS SECTION IS, AND HOW TO USE THE SCALE,
@@ -2821,7 +2841,7 @@ function avDetHome(){
 function avDetPlace(){
  var slot=document.getElementById('avdetail'), narrow=false;
  try{narrow=matchMedia(AV_DET_Q).matches;}catch(e){}
- if(!slot||!narrow||typeof S==='undefined'||S.tab!==TAB.INTAKE||AV.sub!=='becoming'){avDetHome(); return;}
+ if(!slot||!narrow||typeof S==='undefined'||S.tab!==TAB.INTAKE||!avHome()){avDetHome(); return;}
  avDetSecs().forEach(function(sec){slot.appendChild(sec);});
  document.body.classList.add('avdet');
  if(!AV.detWired){AV.detWired=true;
@@ -3550,7 +3570,7 @@ function avAiHTML(st){
    panel blank. Answers false off the Becoming view, so the panel reads a
    selection there as it always did. */
 function avAiPaint(){
- if(typeof S==='undefined'||S.tab!==TAB.INTAKE||AV.sub!=='becoming')return false;
+ if(typeof S==='undefined'||S.tab!==TAB.INTAKE||!avHome())return false;
  var host=document.getElementById('insight'); if(!host)return false;
  host.innerHTML=avAiHTML(avState()); avAiBind(host);
  return true;}
@@ -3733,7 +3753,7 @@ function avRbPaint(){
    switch when the page had been scrolled past it, never further down. */
 var AV_PANES=['fig','mask','sum'];
 function avPanePaint(){
- var cl=document.body.classList, live=typeof S!=='undefined'&&S.tab===TAB.INTAKE&&AV.sub==='becoming';
+ var cl=document.body.classList, live=typeof S!=='undefined'&&S.tab===TAB.INTAKE&&avHome();
  if(AV_PANES.indexOf(AV.pane)<0)AV.pane='fig';
  AV_PANES.forEach(function(k){cl.toggle('avpn-'+k,live&&AV.pane===k);});
  cl.toggle('avpn-on',live);
@@ -3762,11 +3782,11 @@ function avRailPaint(st){
  var own=avOwn(), edR=own&&AV.shedEdit, edB=own&&AV.idEdit&&!edR;
  /* the embody line and the one action, on Becoming only, over both panels so
     it shows whichever ring is picked (avPointWork has the release half) */
- if(E){var bec=AV.sub==='becoming', x=st.bySeat[st.seat], S2=bec?avSides(st):null;
+ if(E){var bec=avHome(), x=st.bySeat[st.seat], S2=bec?avSides(st):null;
   E.innerHTML=bec?'<div class="avin-work" data-avform="'+st.seat+'" style="--c:'+seatCol(st.seat)+'">'+S2[2]+(S2[3]?'<div class="avh-act">'+S2[3]+'</div>':'')+'</div>':'';
   if(bec)avBind(E,st,true);}
  if(L){L.innerHTML='<div class="avr-who">'+(edR?avShedForm():avShedHTML())+'</div>'+avRelRail(st)
-   +(AV.sub==='becoming'?avFirstHTML(st)+avPairs(st):'');
+   +(avHome()?avFirstHTML(st)+avPairs(st):'');
   avBind(L,st,true);
   L.querySelectorAll('[data-avhyes]').forEach(function(el){el.onclick=function(){
    var n=BY[+el.dataset.avhyes]; if(!n)return;
@@ -3834,7 +3854,7 @@ function avSumHTML(st){
   :avTagSummary(st)+(typeof avDialsHTML==='function'?avDialsHTML(r):''))
   /* Potential, off the stage since 11 December: the whole bank released by
      a share, which is the avatar added up, so it is summary */
-  +(AV.sub==='becoming'?avPotHTML(st):'')
+  +(avHome()?avPotHTML(st):'')
   /* THE SHARE DOWNLOAD, AVF-S5, 11 December: the avatar saved as a file the
      person keeps, through keepFile (ui/keep.js), the one file the account
      sheet's Save as a file writes, pExport's record, which carries the

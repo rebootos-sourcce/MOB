@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v8 8319b9cb0 2026-12-11 14:00"><head><meta charset="utf-8">
+<html lang="en" data-build="v9 9f384eb7b 2026-12-11 14:06"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -94691,7 +94691,7 @@ function avHero(st){
  var ring=AV_FIG_RING||!AV_FIG_SHOWN, fig=ring?avRing(st):'<div class="avb-fig"><div class="avh-figslot"></div>'+avFigLaysHTML()+'</div>';
  return '<div class="avs-stage'+(ring?'':' avs-big')+'" style="--c:'+seatCol(b)+';--av-disc:'+avDisc()+'">'
   +'<div class="avs-half avs-fighalf">'+fig+'</div>'
-  +'<div class="avs-half">'+avMaskStage(st)+'</div></div>'
+  +'<div class="avs-half">'+avMaskStage(typeof avhStage==='function'?avhStage(st):st)+'</div></div>'
   /* the slot the left rail's sections move into on a phone, avDetPlace */
   +'<div class="avs-detail" id="avdetail"></div>';}
 /* the seven points as the Point section's picker, crown first, the order
@@ -94714,7 +94714,7 @@ function avPickHTML(st){
    release line, the box or the line as written, and the story menu, which
    loses its own seat head because the section's head already names it */
 function avPointWork(st){
- if(AV.sub!=='becoming'||st.past)return '';
+ if(!avHome()||st.past)return '';
  var S2=avSides(st);
  return '<div class="avin-work" data-avform="'+st.seat+'">'+S2[1]+'</div>'+avMenu(st,true);}
 /* what a written story keeps in the menu under the ring: the tags, the rule,
@@ -95123,6 +95123,8 @@ function avSubsShown(){return AV_SUBS.filter(function(s){return s[0]!=='arch'||A
    identity and its home: the header offers the others only, each a switch
    that a second press turns off, back to the Avatar (avSub), and a press on
    the bar's Avatar door lands on it too (the bar's wiring, ui/panels.js). */
+/* the Avatar's own page: Becoming, and Becoming with Harmonics switched on */
+function avHome(){return AV.sub==='becoming'||AV.sub==='harm';}
 function avSubsPill(){return avSubsShown().filter(function(s){return s[0]!=='becoming';});}
 function avSub(k){
  /* a change of view takes a playing signature down, AVF-17: a sound keeps
@@ -95155,7 +95157,7 @@ function avShowIntake(){
     every render and would otherwise take it home and hide it. */
  if(typeof S!=='undefined'&&S.tab===TAB.QUESTIONS)return;
  var slot=document.getElementById('avqslot');
- var show=AV.sub==='becoming'&&AV.face==='iq'&&!!slot;
+ var show=avHome()&&AV.face==='iq'&&!!slot;
  if(show&&iq.parentNode!==slot)slot.appendChild(iq);
  if(!show)avIqHome();
  iq.hidden=!show;}
@@ -95501,6 +95503,19 @@ var AV_CSS=[
  '.avf-lb:focus-visible,.avf-lt:focus-visible,.avf-pt:focus-visible{outline:2px solid var(--ink);outline-offset:2px}',
  /* the pill row's glyphs, one family, ring and stroke */
  '.avs-sbi{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}',
+ /* THE TWO SWITCHES, 11 December: no pill track and no lit pill. Each is
+    the Insight harmonic's own construction (.ins-harm, shell/head.html): a
+    44 pixel ring with a hairline edge, the glyph inside, aria-pressed the
+    state, the ring lit when on. The word stays beside it, symbol first. */
+ '#avbody .avs-hd1 .avs-subs{background:none;border:0;padding:0;gap:24px;width:auto;justify-content:center}',
+ '#avbody .avs-hd1 .avs-sb{gap:10px;padding:0 6px 0 0;background:none;border:0;color:var(--mid);min-width:0}',
+ '#avbody .avs-hd1 .avs-sb span{display:inline}',
+ '#avbody .avs-hd1 .avs-sbi{width:var(--tap);height:var(--tap);padding:12px;box-sizing:border-box;border-radius:50%;box-shadow:inset 0 0 0 1px var(--edge-2);stroke-width:1.4;transition:background-color var(--t-micro) var(--ease-out),box-shadow var(--t-micro) var(--ease-out)}',
+ '#avbody .avs-hd1 .avs-sb:hover .avs-sbi{background:var(--panel-2)}',
+ '#avbody .avs-hd1 .avs-sb.av-on{color:var(--ink);background:none}',
+ '#avbody .avs-hd1 .avs-sb.av-on .avs-sbi{box-shadow:inset 0 0 0 1.5px var(--accent);color:var(--accent)}',
+ '#avbody .avs-hd1 .avs-sb:focus-visible{outline:none}',
+ '#avbody .avs-hd1 .avs-sb:focus-visible .avs-sbi{outline:2px solid var(--ink);outline-offset:2px}',
  /* FOUR PILLS DO NOT FIT A PHONE ON ONE LINE WITH THEIR WORDS, measured at
     390: the row wrapped and Boundary took a second line under the other
     three. Symbol first, his 16 November ruling: on a narrow page each pill is
@@ -95884,7 +95899,12 @@ function renderAvatar(){
  else if(AV.sub==='purpose'){
   h+=avPurposeHTML();}
  else if(AV.sub==='harm'){
-  h+=avHarmHTML(st);}
+  /* HARMONICS IS A SWITCH OVER THE AVATAR, 11 December, his words: "That
+     needs a button that can be toggled on and off." On, the Avatar's own
+     stage stands and the signature card (the number, Play, the strip and
+     its rewind, Source AI's lines) opens under it; off, it closes. The
+     team's pick, open to his correction: AVF-35's rewind is kept whole. */
+  h+=avHero(st)+avHarmHTML(st);}
  else{
   var W2=avWheel(st);
   /* THE PARAGRAPH EXPLAINING WHAT THIS SECTION IS, AND HOW TO USE THE SCALE,
@@ -95944,7 +95964,7 @@ function avDetHome(){
 function avDetPlace(){
  var slot=document.getElementById('avdetail'), narrow=false;
  try{narrow=matchMedia(AV_DET_Q).matches;}catch(e){}
- if(!slot||!narrow||typeof S==='undefined'||S.tab!==TAB.INTAKE||AV.sub!=='becoming'){avDetHome(); return;}
+ if(!slot||!narrow||typeof S==='undefined'||S.tab!==TAB.INTAKE||!avHome()){avDetHome(); return;}
  avDetSecs().forEach(function(sec){slot.appendChild(sec);});
  document.body.classList.add('avdet');
  if(!AV.detWired){AV.detWired=true;
@@ -96673,7 +96693,7 @@ function avAiHTML(st){
    panel blank. Answers false off the Becoming view, so the panel reads a
    selection there as it always did. */
 function avAiPaint(){
- if(typeof S==='undefined'||S.tab!==TAB.INTAKE||AV.sub!=='becoming')return false;
+ if(typeof S==='undefined'||S.tab!==TAB.INTAKE||!avHome())return false;
  var host=document.getElementById('insight'); if(!host)return false;
  host.innerHTML=avAiHTML(avState()); avAiBind(host);
  return true;}
@@ -96856,7 +96876,7 @@ function avRbPaint(){
    switch when the page had been scrolled past it, never further down. */
 var AV_PANES=['fig','mask','sum'];
 function avPanePaint(){
- var cl=document.body.classList, live=typeof S!=='undefined'&&S.tab===TAB.INTAKE&&AV.sub==='becoming';
+ var cl=document.body.classList, live=typeof S!=='undefined'&&S.tab===TAB.INTAKE&&avHome();
  if(AV_PANES.indexOf(AV.pane)<0)AV.pane='fig';
  AV_PANES.forEach(function(k){cl.toggle('avpn-'+k,live&&AV.pane===k);});
  cl.toggle('avpn-on',live);
@@ -96885,11 +96905,11 @@ function avRailPaint(st){
  var own=avOwn(), edR=own&&AV.shedEdit, edB=own&&AV.idEdit&&!edR;
  /* the embody line and the one action, on Becoming only, over both panels so
     it shows whichever ring is picked (avPointWork has the release half) */
- if(E){var bec=AV.sub==='becoming', x=st.bySeat[st.seat], S2=bec?avSides(st):null;
+ if(E){var bec=avHome(), x=st.bySeat[st.seat], S2=bec?avSides(st):null;
   E.innerHTML=bec?'<div class="avin-work" data-avform="'+st.seat+'" style="--c:'+seatCol(st.seat)+'">'+S2[2]+(S2[3]?'<div class="avh-act">'+S2[3]+'</div>':'')+'</div>':'';
   if(bec)avBind(E,st,true);}
  if(L){L.innerHTML='<div class="avr-who">'+(edR?avShedForm():avShedHTML())+'</div>'+avRelRail(st)
-   +(AV.sub==='becoming'?avFirstHTML(st)+avPairs(st):'');
+   +(avHome()?avFirstHTML(st)+avPairs(st):'');
   avBind(L,st,true);
   L.querySelectorAll('[data-avhyes]').forEach(function(el){el.onclick=function(){
    var n=BY[+el.dataset.avhyes]; if(!n)return;
@@ -96957,7 +96977,7 @@ function avSumHTML(st){
   :avTagSummary(st)+(typeof avDialsHTML==='function'?avDialsHTML(r):''))
   /* Potential, off the stage since 11 December: the whole bank released by
      a share, which is the avatar added up, so it is summary */
-  +(AV.sub==='becoming'?avPotHTML(st):'')
+  +(avHome()?avPotHTML(st):'')
   /* THE SHARE DOWNLOAD, AVF-S5, 11 December: the avatar saved as a file the
      person keeps, through keepFile (ui/keep.js), the one file the account
      sheet's Save as a file writes, pExport's record, which carries the
@@ -97621,26 +97641,11 @@ function avhStage(st){
  o.areas={}; for(k in st.areas){var a={}, j; for(j in st.areas[k])a[j]=st.areas[k][j]; a.held=null; a.pct=null; o.areas[k]=a;}
  o.r=r; o.past=f;
  return o;}
-/* THE STAGE ON THIS VIEW, AVF-35, 11 December. The seam above rewound the
-   Point section only, because the figure and the mask hero were drawn on
-   Becoming alone: avRing makes the one .avh-figslot avFigMount looks for,
-   and this view drew none, so tests/avharm.js had to ask avFigPts directly
-   at a past frame because nothing on the page drew it. This is the same
-   two halves avHero stands, the lens on the left and the masks on the
-   right, and both are fed the frame the strip shows: avFigMount reads the
-   seven points through avhStage, and avMaskStage is handed avhStage's
-   narrow reading, which says past and nothing per mask, so the hero draws
-   its not-recorded grid and a dash rather than today's stories under a
-   November date. No ring and no satellites here: a satellite says story
-   written and held, which a row never kept, and its press picks a seat for
-   the Becoming view this one is not. The lens is the figure alone. */
-function avhStageHTML(st){
- if(!AV_FIG_SHOWN||!st)return '';
- var at=avhStage(st);
- return '<div class="avs-stage avhm-stage'+(at.past?' avhm-was':'')+'" style="--c:'+seatCol(st.seat)+';--av-disc:'+avDisc()+'">'
-  +'<div class="avs-half avs-fighalf"><div class="avhm-lens"><div class="avh-figslot"></div></div></div>'
-  +'<div class="avs-half">'+avMaskStage(at)+'</div></div>';}
-
+/* THE STAGE ON THIS VIEW is the Avatar's own since 11 December (avHero,
+   renderAvatar's 'harm' branch): Harmonics is a switch over the Avatar now,
+   not a second stage, so the figure and the mask hero it rewinds are the
+   ones Becoming draws. avFigMount and avMaskStage read avhStage, which is
+   what AVF-35 built, so the past frame still reaches both. */
 /* ---------------- the glyph ----------------
    AVF-16: "The persistent glyph is shape only, with no number: a one-stroke
    Lissajous from the two strongest components, ratio capped at 7, drawn as
@@ -97726,7 +97731,7 @@ function avHarmHTML(st){
     unfilled, the shape a reading will fill. So the stage stands here too,
     unread, and the card carries the glyph's own dotted ring, the one the pill
     already wears for a reading nobody has made, over the line. */
- if(i<0)return avhStageHTML(st)+'<section class="av-card avhm avhm-none" aria-label="Harmonics">'
+ if(i<0)return '<section class="av-card avhm avhm-none" aria-label="Harmonics">'
   +avSvg(AVH_DOTS,'avhm-g0')+'<p class="avr-none" data-say="empty">Answer the questions or write a story, and your harmonic signature shows here.</p></section>';
  var f=AVH.fr[i], sig=f.sig, past=!f.now;
  var tot=sig.comps.reduce(function(a,c){return a+c.p;},0)||1;
@@ -97755,7 +97760,7 @@ function avHarmHTML(st){
    +unpAttr('harmonic timeline',null,'Harmonic timeline')+'><span class="avhm-tr" aria-hidden="true"></span>'
    +AVH.fr.map(function(x,j){return '<span class="avhm-st'+(j===i?' on':'')+(x.now?' now':'')+'" style="left:'+(j/(n-1)*100).toFixed(2)+'%" aria-hidden="true"></span>';}).join('')
    +'</div>';}
- return avhStageHTML(st)+'<section class="av-card avhm'+(past?' avhm-past':'')+'" aria-label="Harmonics">'
+ return '<section class="av-card avhm'+(past?' avhm-past':'')+'" aria-label="Harmonics">'
   +'<div class="avhm-top"><span class="avhm-n" data-say="value">'+Math.round(sig.hz)+'</span><span class="avhm-u">'+unp('seat tone','Hz')+'</span>'
   +'<button type="button" class="avhm-info" data-avhinfo aria-label="What the harmonic signature is">'+avSvg(AVH_INFO)+'</button></div>'
   +dl+play+tl
@@ -98042,8 +98047,6 @@ function avhState(){
 AV_CSS+='\n'+[
  /* the lens on this view, AVF-35: the hero's own size, so the two halves are
     one weight, and the Becoming lens's own edge */
- '.avhm-lens{position:relative;width:100%;max-width:min(100%,max(260px,calc(100vh - 390px)));aspect-ratio:1/1}',
- '.avhm-lens .avh-figslot{position:absolute;inset:0;border-radius:50%;overflow:hidden;box-shadow:inset 0 0 0 1px var(--edge-2)}',
  /* a past frame said so with a dashed stage edge until the stage lost its
     edge, 11 December; the figure greying (.avf.was, below) and the mask's
     not-recorded grid say it now */
@@ -138096,5 +138099,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010406427"></div>
+<div id="eof" hidden data-len="010406912"></div>
 </body></html>

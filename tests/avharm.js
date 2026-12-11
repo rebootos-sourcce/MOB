@@ -104,9 +104,9 @@ const ok=(c,m)=>{if(c)PASS++;else{FAIL++;console.log('  FAIL '+m);}};
      (avhStageHTML), so the points on the page are read as well */
   const stP=avhStage(avState());
   o.figMoved=avFigPts(stP)!==fig0; o.liveR=stP.r!==r0&&avState().r.seats.every((x,i)=>x.weight===r0.seats[i].weight);
-  const lens=document.querySelector('#avbody .avhm-lens .avf');
+  const lens=document.querySelector('#avbody .avb-fig .avf');
   o.lensPast=!!lens&&lens.classList.contains('was')&&lens.querySelector('.avf-pts').innerHTML===avFigPts(stP);
-  o.heroPast=document.querySelectorAll('#avbody .avhm-stage .avmk-px.unread').length>0&&!document.querySelector('#avbody .avhm-stage .avmk-px.on');
+  o.heroPast=document.querySelectorAll('#avbody .avs-stage .avmk-px.unread').length>0&&!document.querySelector('#avbody .avs-stage .avmk-px.on');
   /* a mask's sign pressed at a past stop writes nothing and saves nothing */
   let saves=0; const ps=window.pSave; window.pSave=function(){saves++; return ps.apply(this,arguments);};
   const mk=document.querySelector('#avmkin [data-avmask]:not([aria-pressed="true"])'); if(mk)mk.click(); await w(60);
@@ -116,7 +116,7 @@ const ok=(c,m)=>{if(c)PASS++;else{FAIL++;console.log('  FAIL '+m);}};
   document.querySelector('#avbody [data-avhnow]').click(); await w(80);
   o.back=vals(); o.wasBack=document.getElementById('avinsp').classList.contains('avin-was');
   o.figBack=avFigPts(avState())===fig0; o.same=L0===live();
-  const lens2=document.querySelector('#avbody .avhm-lens .avf');
+  const lens2=document.querySelector('#avbody .avb-fig .avf');
   o.lensNow=!!lens2&&!lens2.classList.contains('was')&&lens2.querySelector('.avf-pts').innerHTML===fig0;
   /* off the Harmonics view a stop left behind rewinds nothing */
   document.querySelector('#avbody [data-avhtl]').dispatchEvent(new KeyboardEvent('keydown',{key:'Home',bubbles:true})); await w(60);
