@@ -89,9 +89,12 @@ at all. The seam is built and proven offline; the remaining step is owner/infra:
 - validate the `gpt-4o-mini-tts` / `marin` configuration against the OpenAI speech docs before the
   first authorized, billable call.
 
-Until then, browser speech (`atuned/src/38_voice.js`'s on-device voice — free, instant, offline, no
-consent because nothing leaves the device) is the zero-backend way for press-play to work today; it
-is not Marin's voice, and it is the fallback, not the default the ruling names.
+**No robotic / browser-speech fallback.** Owner ruled 2026-12-11: "No robotic voices. This is an
+entertainment product. High quality." The on-device browser voice is therefore NOT used as a
+stand-in or fallback — press-play stays tied to real Marin. Until the keyed backend is deployed, the
+Marin audiobook is simply unavailable (the text read-along and copy-script path stay fully
+functional); the play control is not wired to any lesser voice. This supersedes the browser-speech
+fallback suggested in the R55/R56 integration handoff.
 
 ## Still unverified (no acceptance inflation)
 
