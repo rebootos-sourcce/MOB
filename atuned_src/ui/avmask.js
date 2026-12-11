@@ -346,6 +346,13 @@ function avMaskStageBind(host){
    for(var i=0;i<hit.length;i++)if(hit[i].classList&&hit[i].classList.contains('avmk-px'))return hit[i].getAttribute('data-avseat')||null;
    return null;};
   svg.onpointermove=svg.onpointerdown=function(e){var b=under(e); if(b!==AVMK.lk)avmkLink(b);};
+  /* a press on a lit place opens its story in the Point section, AVF-S3a
+     (avPlaceDrill). Read off the point like the link, because the frame over
+     the place takes the press; the frame still picks its saboteur first */
+  svg.onclick=function(e){
+   var hit=document.elementsFromPoint?document.elementsFromPoint(e.clientX,e.clientY):[];
+   for(var i=0;i<hit.length;i++)if(hit[i].classList&&hit[i].classList.contains('avmk-px')&&hit[i].hasAttribute('data-avsid')){
+    if(typeof avPlaceDrill==='function')avPlaceDrill(hit[i].getAttribute('data-avsid')); return;}};
   svg.onpointerleave=function(){if(AVMK.lk)avmkLink(null);};}}
 /* and the figure's points the other way, bound once by avFigEl on the lens
    it makes. The first cut bound it here, looking the lens up in #avbody, and

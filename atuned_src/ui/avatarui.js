@@ -1114,7 +1114,11 @@ function avInspHTML(st){
  var val=function(term,label,v){
   return '<div class="avin-v"><span class="avin-l">'+unp(term,label)+'</span><b class="avin-n">'+v+'</b></div>';};
  return '<div class="avin" style="--c:'+seatCol(b)+'">'
-  +'<div class="avin-hd">'+avSvg(AV_IC[A.k],'avin-ic')+'<span class="avin-t"><b>'+esc(A.nm)+'</b><i>'+esc(AV_THE[b])+'</i></span></div>'
+  +'<div class="avin-hd">'+avSvg(AV_IC[A.k],'avin-ic')+'<span class="avin-t"><b>'+esc(A.nm)+'</b><i>'+esc(AV_THE[b])+'</i></span>'
+  /* the point's reading, a drill the person opens (avReadDrill). Not at a
+     past stop: what it lists is today's addresses, which a row never kept */
+  +(unread||st.past?'':'<button type="button" class="avin-rd" data-avidread aria-label="What '+esc(AV_THE[b])+' holds" data-tip-t="'+esc(A.nm)+'" data-tip="What '+esc(AV_THE[b])+' holds, heaviest first.">'
+   +avSvg('<circle cx="12" cy="12" r="9.2"/><path d="M12 11v5.4"/><circle cx="12" cy="7.8" r=".6"/>')+'</button>')+'</div>'
   +'<div class="avin-vals">'
   +val('charge','Charge',unread?PCT_DASH:(p?p+'<small>%</small>':PCT_DASH))
   +val('cleared','Cleared',a.pct==null?PCT_DASH:fmtPct('complete',a.pct))
@@ -1139,6 +1143,40 @@ function avDrill(k,html){
  AV.drill={sub:AV.sub, k:k, html:html};
  if(typeof S!=='undefined'&&S.tab===TAB.INTAKE)avInspPaint(avState());
  var b=document.querySelector('#avinsp [data-avidback]'); if(b)b.focus();}
+/* THE DRILLS, AVF-S3a, 11 December: a reading, a mask place and a milestone,
+   all through avDrill above, the one host this page has. The milestone is
+   Harmonics' info ring (avhInfo, ui/avharm.js). These are the other two.
+
+   A READING: the addresses at the picked point that carry charge, heaviest
+   first, each with its charge, read off W exactly as the Point's own Charge
+   is read off r.seats, so the card is what the number is made of. */
+var AV_RD_MAX=8;
+function avReadDrill(b){
+ var A=AV_OF[b]; if(!A)return;
+ var L=W.filter(function(n){return n.b===b&&n.sq>0;}).sort(function(x,y){return y.sq-x.sq;});
+ var h='<div class="pm-eye">'+esc(A.nm)+', '+esc(AV_THE[b])+'</div>'
+  +'<p class="ad-p avin-p">'+unpSay('charge')+'</p>'
+  +(L.length?'<ul class="avr-list">'+L.slice(0,AV_RD_MAX).map(function(n){
+    return '<li class="avr-row" style="--c:'+seatCol(b)+'"><span class="avr-t"><b>'+esc(avTagNm(n.k))+'</b><i>'+fmtPct('weight',n.sq)+'</i></span></li>';}).join('')+'</ul>'
+   +(L.length>AV_RD_MAX?'<p class="avin-h">'+(L.length-AV_RD_MAX)+' more, lighter</p>':'')
+  :'<p class="avr-none">Nothing held here.</p>');
+ avDrill('reading',h);}
+/* A MASK PLACE: one story under the mask on screen, found by its own id
+   (data-avsid, AVF-37) in the same reading the hero drew, so the card names
+   the saboteur the frame round it names. The person's own words, so they
+   are printed. */
+function avPlaceDrill(id){
+ if(typeof avmkRead!=='function'||typeof MASKS_READ==='undefined')return;
+ var m=(AVMK.hov&&MASKS_READ.filter(function(x){return x.nm===AVMK.hov;})[0])||avMaskPick();
+ var rd=avmkRead(m,avState().r), x=rd.px.filter(function(p){return p.s&&String(p.s.id)===String(id);})[0];
+ if(!x)return;
+ var cl=x.c>=0?rd.cl[x.c]:null, seats=[];
+ Object.keys(x.s.ids||{}).forEach(function(i){var n=BY[i]; if(n&&seats.indexOf(n.b)<0)seats.push(n.b);});
+ var t=avmkText(x.s);
+ var h='<div class="pm-eye">'+esc(m.nm)+' mask, one story</div>'
+  +(t?'<p class="ad-p avin-p" data-say="reading">“'+esc(t.length>280?t.slice(0,277)+'...':t)+'”</p>':'')
+  +'<p class="avin-h">'+(cl?esc(cl.nm):'No saboteur')+(seats.length?', at '+esc(seats.map(function(b2){return AV_OF[b2]?AV_OF[b2].nm:b2;}).join(', ')):'')+'</p>';
+ avDrill('place',h);}
 function avDrillHTML(){
  return '<div class="avin avin-dr" data-avidrill="'+esc(AV.drill.k)+'">'
   +'<button type="button" class="btn avin-back" data-avidback>'+avSvg('<path d="M15 5l-7 7 7 7"/>')+'Back</button>'
@@ -1155,6 +1193,8 @@ function avInspPaint(st){
  var bk=el.querySelector('[data-avidback]');
  if(bk)bk.onclick=function(){AV.drill=null; avInspPaint(avState());
   var g=document.querySelector('#avinsp button'); if(g)g.focus();};
+ var rdb=el.querySelector('[data-avidread]');
+ if(rdb)rdb.onclick=function(){avReadDrill(st.seat);};
  var go=el.querySelector('[data-avifield]');
  /* the Field at the same reading: it reads the record that is open, the one
     this point was read off, so the route carries nothing and changes nothing */
@@ -1468,9 +1508,9 @@ function avSides(st){
    Release left and becoming right is his 20 September ruling and it
    holds, it only moved from flanking the ring to under it. The form is the
    row, so data-avform stays on the row while a pair is being written
-   (avSides says why). Under 980 of the page's own width Source AI takes the
-   row's top and the two lines share the line under it; under 560 all three
-   stack, release first. */
+   (avSides says why). Source AI's question left the middle for the Insight
+   panel on 11 December, AVF-S3a (avAiPaint), so the row is the two lines,
+   and under 560 of the page's own width they stack, release first. */
 /* THE ONE DISC GROUND, 6 December, found by the art and UX review in Snow:
    the figure's lens stood black beside a mask hero drawn on the light page,
    two lightings on one stage. The lens is the Body's stage, BMC.stage, on
@@ -1490,7 +1530,6 @@ function avHero(st){
   +'<div class="avs-detail" id="avdetail"></div>'
   +'<div class="av-hero avh-row avh-work" style="--c:'+seatCol(b)+'"'+(form?' data-avform="'+b+'"':'')+'>'
   +'<div class="avh-side avh-l">'+S2[1]+'</div>'
-  +'<div class="avh-ai">'+avAiHTML(st)+'</div>'
   +'<div class="avh-side avh-r">'+S2[2]+'</div>'
   +(S2[3]?'<div class="avh-act">'+S2[3]+'</div>':'')+'</div>';}
 /* what a written story keeps in the menu under the ring: the tags, the rule,
@@ -2065,13 +2104,13 @@ var AV_CSS=[
  ' #avbody .avmk2{grid-template-columns:minmax(0,1fr);gap:16px}',
  ' #avbody .avmk-rail{flex-direction:row;justify-content:center;flex-wrap:wrap;gap:12px}',
  ' .avmk-rail .chp-mk,.avmk-rail .chp-mk svg{width:48px;height:48px}}',
- /* THE WORK ROW under the stage: the release line, Source AI, the embody
-    line, three even columns, and the action centred under all three */
- '#avbody .av-hero.avh-work{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);'
-  +'grid-template-areas:"l ai r" "act act act";align-items:start;gap:16px 24px}',
+ /* THE WORK ROW under the stage: the release line and the embody line, two
+    even columns, and the action centred under both. Source AI's question
+    stood between them until it moved into Insight, AVF-S3a (avAiPaint). */
+ '#avbody .av-hero.avh-work{grid-template-columns:minmax(0,1fr) minmax(0,1fr);'
+  +'grid-template-areas:"l r" "act act";align-items:start;gap:16px 24px}',
  '.avh-work .avh-l{grid-area:l}',
  '.avh-work .avh-r{grid-area:r}',
- '.avh-work .avh-ai{grid-area:ai;min-width:0}',
  /* THE ACTION IS ITS OWN ROW, CENTRED UNDER THE RING, round LV: one button
     for the whole hero instead of one hanging off the embody column alone,
     which was the taller of the two sides purely because it carried the
@@ -2141,10 +2180,8 @@ var AV_CSS=[
  '.avh-side .avm-said .avs-said{margin:0}',
  '.avh-under{display:flex;justify-content:center}',
  '.avh-under .avm{width:100%;max-width:560px}',
- '@container (max-width:980px){',
- ' #avbody .av-hero.avh-work{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"ai ai" "l r" "act act"}}',
  '@container (max-width:560px){',
- ' #avbody .av-hero.avh-work{grid-template-columns:minmax(0,1fr);grid-template-areas:"l" "ai" "r" "act"}}',
+ ' #avbody .av-hero.avh-work{grid-template-columns:minmax(0,1fr);grid-template-areas:"l" "r" "act"}}',
  '#avbody .av-ring,#avbody .av-wheel{max-width:620px}',
  '#avbody .av-archg{grid-template-columns:minmax(0,3fr) minmax(280px,2fr)}',
  '#avbody .av-panel .av-pn{font-size:20px}',
@@ -2239,6 +2276,9 @@ var AV_CSS=[
  '.avin-hd{display:flex;align-items:center;gap:12px}',
  '.avin-ic{width:40px;height:40px;padding:9px;box-sizing:border-box;border-radius:50%;border:1.5px solid var(--c);fill:none;stroke:var(--c);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}',
  '.avin-t{display:flex;flex-direction:column;gap:2px;min-width:0}',
+ '.avin-rd{margin-left:auto;width:var(--tap);height:var(--tap);display:inline-flex;align-items:center;justify-content:center;border:0;background:none;color:var(--dim);cursor:pointer;border-radius:50%;flex:0 0 auto}',
+ '.avin-rd:hover,.avin-rd:focus-visible{color:var(--ink)}',
+ '.avin-rd svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}',
  '.avin-t b{font-size:16px;font-weight:600;color:var(--ink)}',
  '.avin-t i{font-style:normal;font-size:12.5px;color:var(--dim)}',
  '.avin-vals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}',
@@ -2615,6 +2655,9 @@ function renderAvatar(){
     three rail sections read the same state the stage was drawn from: the
     point and the mask on the left, the summary on the right */
  avFigMount(st); avInspPaint(st);
+ /* Source AI's question in Insight on Becoming, and on any other view the
+    panel handed back to its own reading rather than left asking */
+ if(!avAiPaint()&&document.querySelector('#insight .avai')&&typeof railInsight==='function')railInsight();
  if(typeof avMkInPaint==='function')avMkInPaint(st);
  avSumPaint(st); avPanePaint();}
 /* POINT AND MASK COME RIGHT AFTER THE STAGE ON A PHONE, 6 December, the
@@ -3355,6 +3398,18 @@ function avAiHTML(st){
 /* an answer, or a pass, moves the corner on: the next question at this
    point, and after its third the next point up, root to crown, which is
    also the ring the page selects, so the boxes beside the ring follow */
+/* THE CORNER IS INSIGHT'S, AVF-S3a, 11 December. It stood in the middle of
+   the work row; the plan moved it into the Insight panel, where every other
+   page's Source AI reading is, the way the Journal hands that panel its own
+   summary (railInsight, ui/insightui.js). Painted on every Avatar paint and
+   whenever railInsight runs here, so a render of the rails never leaves the
+   panel blank. Answers false off the Becoming view, so the panel reads a
+   selection there as it always did. */
+function avAiPaint(){
+ if(typeof S==='undefined'||S.tab!==TAB.INTAKE||AV.sub!=='becoming')return false;
+ var host=document.getElementById('insight'); if(!host)return false;
+ host.innerHTML=avAiHTML(avState()); avAiBind(host);
+ return true;}
 function avAiStep(key,said){
  var bi=key.split('|'), b=bi[0], i=+bi[1];
  if(!AV_ASK[b])return;

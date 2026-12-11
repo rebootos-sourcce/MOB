@@ -186,7 +186,7 @@ console.log('\n=== the 21 questions, each through the ten points ===');
  const ai=await p.evaluate(async()=>{
   const w=t=>new Promise(r=>setTimeout(r,t));
   loadP(0); CURP.avatar=avatarBlank(); setTab(TAB.INTAKE); AV.sub='becoming'; AV.seat='Root'; AV.ask={}; renderAvatar(); await w(40);
-  const o={corner:!!document.querySelector('.avh-ai .avai'), marked:!!document.querySelector('.avai .src-mk')&&!!document.querySelector('.avai-q.src-ai'),
+  const o={corner:!!document.querySelector('#insight .avai')&&!document.querySelector('#avbody .avai'), marked:!!document.querySelector('.avai .src-mk')&&!!document.querySelector('.avai-q.src-ai'),
    q:(document.querySelector('[data-avaiq]')||{}).textContent};
   document.querySelector('[data-avaiin]').value='I kept it to myself and felt ashamed';
   document.querySelector('[data-avaisay]').click(); await w(40);
@@ -202,12 +202,33 @@ console.log('\n=== the 21 questions, each through the ten points ===');
   o.quiet=[...document.querySelectorAll('#avrel .avr-heard b')].map(e=>e.textContent);
   o.lying=/Lying/.test(document.getElementById('avrel').innerText);
   return o;});
- ok(ai.corner&&ai.marked,'Source AI sits in the hero\'s right corner, with the mark and the src-ai treatment');
+ ok(ai.corner&&ai.marked,'Source AI\'s question sits in Insight and not in the work row (AVF-S3a), with the mark and the src-ai treatment');
  ok(ai.q==='Think of the last night you lay awake over money. What did your body do?','it asks the first Root question, '+ai.q);
  ok(ai.heard.indexOf('People Pleasing')>=0&&ai.tagsBefore==='{}','an answer is heard as Heard rows and nothing is written yet, '+ai.heard.join(', '));
  ok(ai.tagged&&ai.heardAfter.indexOf('People Pleasing')<0,'Yes puts it on the avatar, the release order, and the row leaves Heard');
  ok(ai.quiet.length===1&&ai.quiet[0]==='Self-Silencing','a pass reads as Self-Silencing, '+ai.quiet.join(', '));
  ok(!ai.lying,'and never as Lying');
+
+ /* THE DRILLS, AVF-S3a: a reading off the Point's own ring, and a mask
+    place, both landing in the Point section through avDrill */
+ const dr=await p.evaluate(async()=>{
+  const w=t=>new Promise(r=>setTimeout(r,t));
+  loadP(0); CURP.avatar=avatarBlank();
+  ['I am terrified of being abandoned and I panic and cannot breathe. My chest is tight.'].forEach(t=>{ST_TEXT=t; ST_PARSED=parseStory(t); stCommit();});
+  setTab(TAB.INTAKE); AV.sub='becoming'; AV.drill=null; AV.sig=''; renderAvatar(); await w(40);
+  const o={}; const b=AV.seat||avState().seat;
+  document.querySelector('#avinsp [data-avidread]').click(); await w(20);
+  o.rows=document.querySelectorAll('#avinsp [data-avidrill="reading"] .avr-row').length;
+  o.want=Math.min(AV_RD_MAX,W.filter(n=>n.b===avState().seat&&n.sq>0).length);
+  document.querySelector('#avinsp [data-avidback]').click(); await w(20);
+  o.back=!!document.querySelector('#avinsp [data-avidread]');
+  const px=document.querySelector('#avbody .avmk-px[data-avsid]');
+  if(px){const r=px.getBoundingClientRect(); document.querySelector('#avbody .avmk-hsvg').onclick({clientX:r.left+r.width/2,clientY:r.top+r.height/2}); await w(20);}
+  o.place=px?(document.querySelector('#avinsp [data-avidrill="place"] [data-say="reading"]')||{}).textContent||'':'none lit';
+  return o;});
+ ok(dr.rows===dr.want&&dr.rows>0,'the reading drill lists the point\'s charged addresses, heaviest first, '+dr.rows+' of '+dr.want);
+ ok(dr.back,'Back returns the Point section to the point');
+ ok(/terrified of being abandoned/.test(dr.place),'a lit mask place opens its own story in the Point section: '+dr.place);
 
  /* AVATAR, BOUNDARY AND MASKS, 21 November, his words: "we're going to
     revive the masks, but we're going to move them to the avatar page. So it'll
