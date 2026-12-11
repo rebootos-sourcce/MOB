@@ -653,7 +653,9 @@ fieldPinch($('frend'),false);
    new, so nothing that remembered either old section opens it by accident. */
 /* and avfield, the Field's Flow and six lent to the Avatar (AVF-19), open
    on arrival with Point and Mask beside it, for the same reason */
-var OPENSEC={left:{avinsp:1, avmkin:1, avfield:1}, right:{you:1, avsum:1, client:1}};
+/* and since 11 December the right rail is Insight alone on this tab, his
+   words, so Energy and Summary open on arrival on the left */
+var OPENSEC={left:{avinsp:1, avmkin:1, avnrg:1, avfield:1, avsum:1}, right:{you:1, client:1}};
 /* which surfaces have already had their sections seeded, so a tab opens what
    it is about the first time and never argues with a person who closed it. */
 var SEC_SEEDED={};

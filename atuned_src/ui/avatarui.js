@@ -1562,13 +1562,16 @@ function avDisc(){return (typeof BMC!=='undefined')?'rgb('+BMC.stage.join(',')+'
    right rail's (avRailPaint), and Release first and Potential went right too.
    The Source AI question was already in Insight (AVF-S3a). */
 var AV_FIG_RING=false;
-function avHero(st){
+function avHero(st,mid){
  var b=st.seat;
  /* with the figure flag off the old ring and its core stand, exactly */
  var ring=AV_FIG_RING||!AV_FIG_SHOWN, fig=ring?avRing(st):'<div class="avb-fig"><div class="avh-figslot"></div>'+avFigLaysHTML()+'</div>';
  return '<div class="avs-stage'+(ring?'':' avs-big')+'" style="--c:'+seatCol(b)+';--av-disc:'+avDisc()+'">'
   +'<div class="avs-half avs-fighalf">'+fig+'</div>'
   +'<div class="avs-half">'+avMaskStage(typeof avhStage==='function'?avhStage(st):st)+'</div></div>'
+  /* Harmonics' card when it is switched on, under the stage and above the
+     slot, so on a phone it reads before the lent sections */
+  +(mid||'')
   /* the slot the left rail's sections move into on a phone, avDetPlace */
   +'<div class="avs-detail" id="avdetail"></div>';}
 /* the seven points as the Point section's picker, crown first, the order
@@ -2220,7 +2223,9 @@ var AV_CSS=[
  /* the right rail's section bodies carry no inset of their own (Insight
     draws its own card), so Become takes the same 16 pixels Insight's text
     sits in at, and nothing in it is pressed against the rail's edge */
- '#avsum,#avrel,#avbec{padding:0 16px}',
+ '#avsum,#avrel,#avbec,#avemb{padding:0}',
+ '#avnrg .avd-card{background:none;border:0;box-shadow:none;padding:0;margin:0}',
+ '#avnrg .avd-hd{display:none}',
  /* THE RING SWITCH, AVF-33. Two rings in the header row, the two marks the
     sections used to carry, each inside a ring. The picked one is gold, ring
     and word, the colour an open header reads in; the other is the colour a
@@ -2781,7 +2786,7 @@ function renderAvatar(){
      stage stands and the signature card (the number, Play, the strip and
      its rewind, Source AI's lines) opens under it; off, it closes. The
      team's pick, open to his correction: AVF-35's rewind is kept whole. */
-  h+=avHero(st)+avHarmHTML(st);}
+  h+=avHero(st,avHarmHTML(st));}
  else{
   var W2=avWheel(st);
   /* THE PARAGRAPH EXPLAINING WHAT THIS SECTION IS, AND HOW TO USE THE SCALE,
@@ -2820,7 +2825,7 @@ function renderAvatar(){
    Point to keep in step with the first. The left column has nothing else
    on this tab, so while they are lent it is hidden (head.html, body.avdet),
    which leaves no empty card between the page and the right rail. */
-var AV_DET_Q='(max-width:1180px)', AV_DET_SECS=['avinsp','avmkin','avfield'];
+var AV_DET_Q='(max-width:1180px)', AV_DET_SECS=['avinsp','avmkin','avnrg','avfield','avrb','avsum'];
 /* THE FIELD'S FLOW AND SIX ON THIS RAIL, AVF-19 (shell/body.html says why).
    Lent by id, the way kbAnsTake lends the drill panel, and sent home in the
    order #fdock holds them, the six then Flow, its last two children. */
@@ -3851,7 +3856,7 @@ function avSumHTML(st){
   +'<div class="avin-v"><span class="avin-l">'+unp('lead mask','Lead')+'</span><b class="avin-n avsm-mk">'+(lead?esc(maskSay(lead.nm)):PCT_DASH)+'</b></div>'
   +'</div>';
  return o+(unread?'<p class="avr-none" data-say="empty">Write a story at a point and your avatar adds up here.</p>'
-  :avTagSummary(st)+(typeof avDialsHTML==='function'?avDialsHTML(r):''))
+  :avTagSummary(st))
   /* Potential, off the stage since 11 December: the whole bank released by
      a share, which is the avatar added up, so it is summary */
   +(avHome()?avPotHTML(st):'')
@@ -3862,13 +3867,23 @@ function avSumHTML(st){
      on the person's own record, where keepFile can write. */
   +(avOwn()&&typeof keepFile==='function'?'<div class="av-act avsm-save"><button type="button" class="btn" data-avsave>'
    +avSvg('<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/>')+'Save as a file</button></div>':'')+'</div>';}
+/* ENERGY, its own left rail section since 11 December (shell/body.html):
+   the four dials, read off the whole field. The section's head carries the
+   meaning the card's own head did, so the card's head is not drawn twice. */
+function avNrgPaint(st){
+ var el=document.getElementById('avnrg'); if(!el)return;
+ var r=st.r, on=!!r&&!r.unread&&typeof avDialsHTML==='function';
+ el.innerHTML=on?avDialsHTML(r):'<p class="avr-none" data-say="empty">Write a story at a point and your energy reads here.</p>';
+ var hd=el.closest('.lsec'); hd=hd&&hd.querySelector('.lsec-hd>span');
+ if(hd&&typeof rbSay==='function'&&!hd.dataset.tip){hd.dataset.tipT='Energy'; hd.dataset.tip=rbSay('Energy');}
+ if(on&&typeof avDialsBind==='function')avDialsBind(el,r);}
 function avSumPaint(st){
+ avNrgPaint(st);
  var el=document.getElementById('avsum'); if(!el)return;
  el.innerHTML=avSumHTML(st);
  el.querySelectorAll('[data-avgo]').forEach(function(b){b.onclick=function(){
   if(BANDS.indexOf(b.dataset.avgo)<0)return;
   AV.sub='becoming'; AV.seat=b.dataset.avgo; AV.face='story'; AV.edit=null; AV.tag=null; renderAvatar();};});
- if(typeof avDialsBind==='function'&&st.r&&!st.r.unread)avDialsBind(el,st.r);
  avPotBind(el,st);
  var sv=el.querySelector('[data-avsave]'); if(sv)sv.onclick=function(){keepFile();};}
 

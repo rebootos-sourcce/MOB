@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v9 9f384eb7b 2026-12-11 14:06"><head><meta charset="utf-8">
+<html lang="en" data-build="v10 8e8527033 2026-12-11 14:09"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -9406,24 +9406,24 @@ body.punch .av-card{border-color:transparent}
 /* the tile is a button, and a raised one: the light from the top left, a
    lip of light along the top edge and a shadow under, so a press can sink
    it. */
-:is(#avbody,#avsum) .avd{--c:var(--accent);position:relative;display:flex;align-items:center;justify-content:center;
+:is(#avbody,#avsum,#avnrg) .avd{--c:var(--accent);position:relative;display:flex;align-items:center;justify-content:center;
  min-width:0;min-height:var(--tap);margin:0;padding:12px;border-radius:14px;cursor:pointer;color:var(--ink);font:inherit;
  background:linear-gradient(165deg,color-mix(in srgb,var(--panel-2) 88%,var(--ink)) 0%,var(--panel-2) 55%,var(--panel) 100%);
  border:1px solid var(--edge);
  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 7%,transparent),inset 0 -2px 0 rgba(0,0,0,.3),0 8px 18px rgba(0,0,0,.32),0 2px 4px rgba(0,0,0,.35);
  transition:transform var(--t-element) var(--ease-land),box-shadow var(--t-element) var(--ease-out),border-color var(--t-micro) var(--ease-out);
  -webkit-tap-highlight-color:transparent;touch-action:manipulation}
-:is(#avbody,#avsum) .avd:hover{background:linear-gradient(165deg,color-mix(in srgb,var(--panel-2) 84%,var(--ink)) 0%,var(--panel-2) 55%,var(--panel) 100%);
+:is(#avbody,#avsum,#avnrg) .avd:hover{background:linear-gradient(165deg,color-mix(in srgb,var(--panel-2) 84%,var(--ink)) 0%,var(--panel-2) 55%,var(--panel) 100%);
  border-color:color-mix(in srgb,var(--c) 26%,transparent)}
 /* Study 1's press: in fast on an ease out and back on the landing
    overshoot. The study pressed in at 90ms; the product's motion has four
    named steps and design.js fails any duration off them, so the press goes
    in at the micro step, 120ms, and out at the element step, 220ms, the
    curve on the base rule being the one used on the way out. */
-:is(#avbody,#avsum) .avd.down{transform:translateY(1px) scale(.985);transition-duration:var(--t-micro);transition-timing-function:var(--ease-out);
+:is(#avbody,#avsum,#avnrg) .avd.down{transform:translateY(1px) scale(.985);transition-duration:var(--t-micro);transition-timing-function:var(--ease-out);
  box-shadow:inset 0 3px 10px rgba(0,0,0,.45),inset 0 -1px 0 color-mix(in srgb,var(--ink) 5%,transparent),0 1px 2px rgba(0,0,0,.3)}
-:is(#avbody,#avsum) .avd:focus-visible{outline:2px solid var(--c);outline-offset:3px}
-body.punch :is(#avbody,#avsum) .avd{border-color:transparent}
+:is(#avbody,#avsum,#avnrg) .avd:focus-visible{outline:2px solid var(--c);outline-offset:3px}
+body.punch :is(#avbody,#avsum,#avnrg) .avd{border-color:transparent}
 .avd-g{position:relative;display:block;width:100%;max-width:172px;aspect-ratio:1}
 .avd-g>svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
 .avd-f0{stop-color:color-mix(in srgb,var(--panel-2) 90%,var(--ink))}
@@ -9454,8 +9454,8 @@ body.punch :is(#avbody,#avsum) .avd{border-color:transparent}
 .avd-v small{font-size:11px;font-weight:500;opacity:.65;margin-left:1px}
 /* reduced motion, the floor Study 1 set: end states, no loop, and no
    transition on the press either */
-body.rm :is(#avbody,#avsum) .avd,body.quiet :is(#avbody,#avsum) .avd,body.rm :is(#avbody,#avsum) .avd.down,body.quiet :is(#avbody,#avsum) .avd.down{transition:none}
-@media (prefers-reduced-motion:reduce){:is(#avbody,#avsum) .avd,:is(#avbody,#avsum) .avd.down{transition:none}}
+body.rm :is(#avbody,#avsum,#avnrg) .avd,body.quiet :is(#avbody,#avsum,#avnrg) .avd,body.rm :is(#avbody,#avsum,#avnrg) .avd.down,body.quiet :is(#avbody,#avsum,#avnrg) .avd.down{transition:none}
+@media (prefers-reduced-motion:reduce){:is(#avbody,#avsum,#avnrg) .avd,:is(#avbody,#avsum,#avnrg) .avd.down{transition:none}}
 /* the ring. The svg draws, the satellites and the core sit over it as html so
    every one of them is a real control with a real tap target. */
 .av-ring,.av-wheel{position:relative;width:100%;aspect-ratio:1/1;max-width:440px;justify-self:center}
@@ -9631,8 +9631,9 @@ body.tab-intake .lsec[data-sec="energetics"],body.tab-intake .lsec[data-sec="sel
    and Insight follows them. Order and not a move in the markup, because
    Insight is every tab's and stays first everywhere else. Selection is
    hidden here, so nothing renders beneath it either way. */
-body.tab-intake #rpanel>.lsec[data-sec="avsum"]{order:-3}
-body.tab-intake #rpanel>.lsec[data-sec="avrb"]{order:-2}
+/* OVERRIDDEN 11 December: the right rail is Insight alone, his words, "The
+   right column is the insight panel." Summary, Release and Become moved to
+   the left rail (shell/body.html), so Insight stands first here again. */
 /* THE AVATAR'S PANE SWITCH, AVF-34 (shell/body.html says why). Drawn only
    while the columns stack and only on the Becoming view (body.avpn-on, set
    by avPanePaint). Keyed by the id and never by a class: the first cut put
@@ -9649,19 +9650,21 @@ body.tab-intake #rpanel>.lsec[data-sec="avrb"]{order:-2}
   box-shadow:0 0 0 1px var(--edge),0 6px 18px rgba(0,0,0,.28)}
  #avpn button{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;gap:8px}
  #avpn svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
- /* Avatar: the ring and the figure, Point, and the work. Not the mask
-    half, and not the Mask section lent to the slot under the stage. */
+ /* SINCE 11 DECEMBER every Avatar section is on the left rail and lent to
+    the slot under the stage here (AV_DET_SECS), so each pane names the
+    sections it keeps. Avatar: the figure, Point, and Release and Become,
+    the work on the point picked. */
  body.tab-intake.avpn-fig .avs-stage>.avs-half:not(.avs-fighalf),
- body.tab-intake.avpn-fig #avdetail>.lsec[data-sec="avmkin"]{display:none}
- /* Mask: the mask half, and the Mask section under it, and nothing of the
-    figure's own work, which is about the ring's picked point */
+ body.tab-intake.avpn-fig #avdetail>.lsec:is([data-sec="avmkin"],[data-sec="avnrg"],[data-sec="avfield"],[data-sec="avsum"]){display:none}
+ /* Mask: the mask half and the Mask section, and nothing of the figure's */
  body.tab-intake.avpn-mask .avs-stage>.avs-fighalf,
- body.tab-intake.avpn-mask #avdetail>.lsec[data-sec="avinsp"],
- body.tab-intake.avpn-mask #avdetail>.lsec[data-sec="avfield"],
+ body.tab-intake.avpn-mask #avdetail>.lsec:not([data-sec="avmkin"]),
  body.tab-intake.avpn-mask #avbody .av>:not(.av-hd):not(.avs-stage):not(.avs-detail){display:none}
- /* Summary: the right rail alone. The stage goes, its header with it, so
-    the switch is the first thing under the bar on every pane. */
- body.tab-intake.avpn-sum #stage{display:none}
+ /* Summary: the field and the avatar added up, Energy, the Field's Flow
+    and six, Summary, then Insight. The stage and its header go, so the
+    switch is the first thing under the bar on every pane. */
+ body.tab-intake.avpn-sum #avbody .av>:not(.avs-detail),
+ body.tab-intake.avpn-sum #avdetail>.lsec:is([data-sec="avinsp"],[data-sec="avmkin"],[data-sec="avrb"]){display:none}
  body.tab-intake.avpn-on:not(.avpn-sum) #rcol{display:none}}
 /* and on a phone, while Point and Mask are lent to the slot under the stage
    (avDetPlace, ui/avatarui.js), the left column holds nothing on this tab,
@@ -14504,18 +14507,44 @@ body.punch .en-rail .fb-b{border-color:transparent;box-shadow:none}
     <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M7.2 10.2c1.4-1.4 3-1.4 4 0M12.8 10.2c1-1.4 2.6-1.4 4 0"/><path d="M9 15.2c1.8 1.4 4.2 1.4 6 0"/></svg>Mask</span><i></i></button>
     <div class="lsec-bd"><div id="avmkin"></div></div>
    </div>
+   <!-- ENERGY, ITS OWN SECTION ON THE LEFT, and the right rail is Insight
+        alone, 11 December, his words: "The right column is the insight
+        panel." The four dials left Summary for here (avNrgPaint), and
+        Release and Become and Summary followed them from the right rail.
+        The order is the team's pick, open to his correction: what is picked
+        on the stage (Point, Mask), then the field read as a whole (Energy,
+        and the Field's Flow and six beside it), then the work (Release and
+        Become), then the avatar added up (Summary: Whole, Held, Lead, the
+        tags, Potential, the file). -->
+   <div class="lsec av-rail open" data-rail="left" data-sec="avnrg">
+    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4L18 18M6 18l1.6-1.6M16.4 7.6L18 6"/></svg>Energy</span><i></i></button>
+    <div class="lsec-bd"><div id="avnrg"></div></div>
+   </div>
    <!-- THE FIELD ON THE AVATAR'S RAIL, AVF-19, 11 December, the 3 December
         plan: the Field's left rail readings onto the Avatar's. Flow (#keylo)
         and the six moves (#actbar) are lent here, the nodes themselves and
         never a copy, while this tab shows (avFieldLend, ui/avatarui.js), and
         go home to #fdock on the way out (setTab), so one renderer writes one
         host wherever it stands and the Field keeps them on its own tab. The
-        four orbs are not lent: they are already on this page as Summary's
-        Energy dials, his 6 December split, and a second four would be the
+        four orbs are not lent: they are already on this page as the Energy
+        section's dials, and a second four would be the
         same reading drawn twice on one screen. -->
    <div class="lsec av-rail open" data-rail="left" data-sec="avfield">
     <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Field</span><i></i></button>
     <div class="lsec-bd"><div class="fdock avfdock" id="avfdock" role="group" aria-label="Flow and the six moves"></div></div>
+   </div>
+   <div class="lsec av-rail open" data-rail="left" data-sec="avrb" data-fixed>
+    <div class="lsec-hd avrb-hd" role="tablist" aria-label="Release or become">
+     <button type="button" role="tab" class="avrb-t" data-avrb="rel" aria-controls="avrel" data-tip-t="Release" data-tip="What Source AI heard, and what your body holds, in the order your release runs them."><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6" stroke-dasharray="2.2 2"/><path d="M5 20c.8-4 3.5-6 7-6s6.2 2 7 6" stroke-dasharray="2.2 2"/></svg><span>Release</span></button>
+     <button type="button" role="tab" class="avrb-t" data-avrb="bec" aria-controls="avbec" data-tip-t="Become" data-tip="The practices and lines to add to a ritual, from what you said is yours."><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5V5.5M6 11l6-6 6 6"/></svg><span>Become</span></button>
+    </div>
+    <!-- #avemb, the embody line and the one action, over both panels since 11
+         December so it shows whichever ring is picked (avRailPaint) -->
+    <div class="lsec-bd"><div id="avemb"></div><div id="avrel" role="tabpanel" aria-label="Release"></div><div id="avbec" role="tabpanel" aria-label="Become" hidden></div></div>
+   </div>
+   <div class="lsec av-rail open" data-rail="left" data-sec="avsum">
+    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M8 15.5v-3M12 15.5v-7M16 15.5v-5"/></svg>Summary</span><i></i></button>
+    <div class="lsec-bd"><div id="avsum"></div></div>
    </div>
    <!-- where Point and Mask go home to after a phone lends them to the slot
         under the stage (avDetPlace, ui/avatarui.js). Found by id. -->
@@ -15032,47 +15061,6 @@ body.punch .en-rail .fb-b{border-color:transparent;box-shadow:none}
         this rail's copy is gone; Summary's own zone, #sumloop, is a
         different reader of the same block and is untouched. -->
 
-   <!-- BECOME, THE AVATAR'S RIGHT PANEL, 21 November (avatar-become-panel).
-        On the Avatar page only; head.html hides it on every other tab.
-        Filled by avRailPaint. It sits directly ABOVE Selection and never
-        below it: the first cut put it after Selection, which broke the 18
-        November ruling that nothing renders beneath Selection, and the AFTER
-        check in tests/insightrail.js caught it on the integration build
-        (tab 5, after:["avbec"]). Selection stays the rail's last section. -->
-   <!-- THE AVATAR'S RIGHT RAIL IS SUMMARY INFORMATION, 6 December, his split
-        (the left rail's note above). Summary first, the whole avatar added
-        up (avSumPaint, ui/avatarui.js: Whole, Held, the leading mask, the
-        tags and the four Energy dials); then Release, the bank as a whole,
-        moved here from the left rail, and Become, one section since 11
-        December with a switch between them (below). Both sit ABOVE
-        Selection, which stays the rail's last section (the 18 November
-        ruling, tests/insightrail.js). The Point section that stood here
-        moved to the left rail. -->
-   <div class="lsec av-rail open" data-rail="right" data-sec="avsum">
-    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M8 15.5v-3M12 15.5v-7M16 15.5v-5"/></svg>Summary</span><i></i></button>
-    <div class="lsec-bd"><div id="avsum"></div></div>
-   </div>
-   <!-- RELEASE AND BECOME ARE ONE SECTION WITH A RING SWITCH, 11 December,
-        AVF-33, the team's pick open to his correction. They stood as two
-        open sections, two ranked lists stacked one under the other, and the
-        4 December baseline (AVF-S1) counted about 47 things to press on the
-        Avatar's first screen at 1600 against a target under 12. Each list
-        kept every row and every press; what changed is that one shows at a
-        time. The header is the switch: two rings, the same two marks the
-        sections carried, the picked one lit gold the way an open header is.
-        It is data-fixed, so it never folds, because a fold beside a switch
-        would be two controls for one question. #avrel and #avbec keep their
-        ids and their writer, avRailPaint; the switch only sets which is
-        hidden (avRbPaint, ui/avatarui.js). -->
-   <div class="lsec av-rail open" data-rail="right" data-sec="avrb" data-fixed>
-    <div class="lsec-hd avrb-hd" role="tablist" aria-label="Release or become">
-     <button type="button" role="tab" class="avrb-t" data-avrb="rel" aria-controls="avrel" data-tip-t="Release" data-tip="What Source AI heard, and what your body holds, in the order your release runs them."><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6" stroke-dasharray="2.2 2"/><path d="M5 20c.8-4 3.5-6 7-6s6.2 2 7 6" stroke-dasharray="2.2 2"/></svg><span>Release</span></button>
-     <button type="button" role="tab" class="avrb-t" data-avrb="bec" aria-controls="avbec" data-tip-t="Become" data-tip="The practices and lines to add to a ritual, from what you said is yours."><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5V5.5M6 11l6-6 6 6"/></svg><span>Become</span></button>
-    </div>
-    <!-- #avemb, the embody line and the one action, over both panels since 11
-         December so it shows whichever ring is picked (avRailPaint) -->
-    <div class="lsec-bd"><div id="avemb"></div><div id="avrel" role="tabpanel" aria-label="Release"></div><div id="avbec" role="tabpanel" aria-label="Become" hidden></div></div>
-   </div>
    <!-- THE CLIENT, THE PRACTITIONER'S INFO RAIL, 29 November. His words:
         "the right practitioner rail will give information on that particular
         user". On Clients only, where the practitioner's own Insight steps
@@ -94685,13 +94673,16 @@ function avDisc(){return (typeof BMC!=='undefined')?'rgb('+BMC.stage.join(',')+'
    right rail's (avRailPaint), and Release first and Potential went right too.
    The Source AI question was already in Insight (AVF-S3a). */
 var AV_FIG_RING=false;
-function avHero(st){
+function avHero(st,mid){
  var b=st.seat;
  /* with the figure flag off the old ring and its core stand, exactly */
  var ring=AV_FIG_RING||!AV_FIG_SHOWN, fig=ring?avRing(st):'<div class="avb-fig"><div class="avh-figslot"></div>'+avFigLaysHTML()+'</div>';
  return '<div class="avs-stage'+(ring?'':' avs-big')+'" style="--c:'+seatCol(b)+';--av-disc:'+avDisc()+'">'
   +'<div class="avs-half avs-fighalf">'+fig+'</div>'
   +'<div class="avs-half">'+avMaskStage(typeof avhStage==='function'?avhStage(st):st)+'</div></div>'
+  /* Harmonics' card when it is switched on, under the stage and above the
+     slot, so on a phone it reads before the lent sections */
+  +(mid||'')
   /* the slot the left rail's sections move into on a phone, avDetPlace */
   +'<div class="avs-detail" id="avdetail"></div>';}
 /* the seven points as the Point section's picker, crown first, the order
@@ -95343,7 +95334,9 @@ var AV_CSS=[
  /* the right rail's section bodies carry no inset of their own (Insight
     draws its own card), so Become takes the same 16 pixels Insight's text
     sits in at, and nothing in it is pressed against the rail's edge */
- '#avsum,#avrel,#avbec{padding:0 16px}',
+ '#avsum,#avrel,#avbec,#avemb{padding:0}',
+ '#avnrg .avd-card{background:none;border:0;box-shadow:none;padding:0;margin:0}',
+ '#avnrg .avd-hd{display:none}',
  /* THE RING SWITCH, AVF-33. Two rings in the header row, the two marks the
     sections used to carry, each inside a ring. The picked one is gold, ring
     and word, the colour an open header reads in; the other is the colour a
@@ -95904,7 +95897,7 @@ function renderAvatar(){
      stage stands and the signature card (the number, Play, the strip and
      its rewind, Source AI's lines) opens under it; off, it closes. The
      team's pick, open to his correction: AVF-35's rewind is kept whole. */
-  h+=avHero(st)+avHarmHTML(st);}
+  h+=avHero(st,avHarmHTML(st));}
  else{
   var W2=avWheel(st);
   /* THE PARAGRAPH EXPLAINING WHAT THIS SECTION IS, AND HOW TO USE THE SCALE,
@@ -95943,7 +95936,7 @@ function renderAvatar(){
    Point to keep in step with the first. The left column has nothing else
    on this tab, so while they are lent it is hidden (head.html, body.avdet),
    which leaves no empty card between the page and the right rail. */
-var AV_DET_Q='(max-width:1180px)', AV_DET_SECS=['avinsp','avmkin','avfield'];
+var AV_DET_Q='(max-width:1180px)', AV_DET_SECS=['avinsp','avmkin','avnrg','avfield','avrb','avsum'];
 /* THE FIELD'S FLOW AND SIX ON THIS RAIL, AVF-19 (shell/body.html says why).
    Lent by id, the way kbAnsTake lends the drill panel, and sent home in the
    order #fdock holds them, the six then Flow, its last two children. */
@@ -96974,7 +96967,7 @@ function avSumHTML(st){
   +'<div class="avin-v"><span class="avin-l">'+unp('lead mask','Lead')+'</span><b class="avin-n avsm-mk">'+(lead?esc(maskSay(lead.nm)):PCT_DASH)+'</b></div>'
   +'</div>';
  return o+(unread?'<p class="avr-none" data-say="empty">Write a story at a point and your avatar adds up here.</p>'
-  :avTagSummary(st)+(typeof avDialsHTML==='function'?avDialsHTML(r):''))
+  :avTagSummary(st))
   /* Potential, off the stage since 11 December: the whole bank released by
      a share, which is the avatar added up, so it is summary */
   +(avHome()?avPotHTML(st):'')
@@ -96985,13 +96978,23 @@ function avSumHTML(st){
      on the person's own record, where keepFile can write. */
   +(avOwn()&&typeof keepFile==='function'?'<div class="av-act avsm-save"><button type="button" class="btn" data-avsave>'
    +avSvg('<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/>')+'Save as a file</button></div>':'')+'</div>';}
+/* ENERGY, its own left rail section since 11 December (shell/body.html):
+   the four dials, read off the whole field. The section's head carries the
+   meaning the card's own head did, so the card's head is not drawn twice. */
+function avNrgPaint(st){
+ var el=document.getElementById('avnrg'); if(!el)return;
+ var r=st.r, on=!!r&&!r.unread&&typeof avDialsHTML==='function';
+ el.innerHTML=on?avDialsHTML(r):'<p class="avr-none" data-say="empty">Write a story at a point and your energy reads here.</p>';
+ var hd=el.closest('.lsec'); hd=hd&&hd.querySelector('.lsec-hd>span');
+ if(hd&&typeof rbSay==='function'&&!hd.dataset.tip){hd.dataset.tipT='Energy'; hd.dataset.tip=rbSay('Energy');}
+ if(on&&typeof avDialsBind==='function')avDialsBind(el,r);}
 function avSumPaint(st){
+ avNrgPaint(st);
  var el=document.getElementById('avsum'); if(!el)return;
  el.innerHTML=avSumHTML(st);
  el.querySelectorAll('[data-avgo]').forEach(function(b){b.onclick=function(){
   if(BANDS.indexOf(b.dataset.avgo)<0)return;
   AV.sub='becoming'; AV.seat=b.dataset.avgo; AV.face='story'; AV.edit=null; AV.tag=null; renderAvatar();};});
- if(typeof avDialsBind==='function'&&st.r&&!st.r.unread)avDialsBind(el,st.r);
  avPotBind(el,st);
  var sv=el.querySelector('[data-avsave]'); if(sv)sv.onclick=function(){keepFile();};}
 
@@ -136687,7 +136690,9 @@ fieldPinch($('frend'),false);
    new, so nothing that remembered either old section opens it by accident. */
 /* and avfield, the Field's Flow and six lent to the Avatar (AVF-19), open
    on arrival with Point and Mask beside it, for the same reason */
-var OPENSEC={left:{avinsp:1, avmkin:1, avfield:1}, right:{you:1, avsum:1, client:1}};
+/* and since 11 December the right rail is Insight alone on this tab, his
+   words, so Energy and Summary open on arrival on the left */
+var OPENSEC={left:{avinsp:1, avmkin:1, avnrg:1, avfield:1, avsum:1}, right:{you:1, client:1}};
 /* which surfaces have already had their sections seeded, so a tab opens what
    it is about the first time and never argues with a person who closed it. */
 var SEC_SEEDED={};
@@ -138099,5 +138104,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010406912"></div>
+<div id="eof" hidden data-len="010407431"></div>
 </body></html>

@@ -1139,18 +1139,44 @@
     <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M7.2 10.2c1.4-1.4 3-1.4 4 0M12.8 10.2c1-1.4 2.6-1.4 4 0"/><path d="M9 15.2c1.8 1.4 4.2 1.4 6 0"/></svg>Mask</span><i></i></button>
     <div class="lsec-bd"><div id="avmkin"></div></div>
    </div>
+   <!-- ENERGY, ITS OWN SECTION ON THE LEFT, and the right rail is Insight
+        alone, 11 December, his words: "The right column is the insight
+        panel." The four dials left Summary for here (avNrgPaint), and
+        Release and Become and Summary followed them from the right rail.
+        The order is the team's pick, open to his correction: what is picked
+        on the stage (Point, Mask), then the field read as a whole (Energy,
+        and the Field's Flow and six beside it), then the work (Release and
+        Become), then the avatar added up (Summary: Whole, Held, Lead, the
+        tags, Potential, the file). -->
+   <div class="lsec av-rail open" data-rail="left" data-sec="avnrg">
+    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4L18 18M6 18l1.6-1.6M16.4 7.6L18 6"/></svg>Energy</span><i></i></button>
+    <div class="lsec-bd"><div id="avnrg"></div></div>
+   </div>
    <!-- THE FIELD ON THE AVATAR'S RAIL, AVF-19, 11 December, the 3 December
         plan: the Field's left rail readings onto the Avatar's. Flow (#keylo)
         and the six moves (#actbar) are lent here, the nodes themselves and
         never a copy, while this tab shows (avFieldLend, ui/avatarui.js), and
         go home to #fdock on the way out (setTab), so one renderer writes one
         host wherever it stands and the Field keeps them on its own tab. The
-        four orbs are not lent: they are already on this page as Summary's
-        Energy dials, his 6 December split, and a second four would be the
+        four orbs are not lent: they are already on this page as the Energy
+        section's dials, and a second four would be the
         same reading drawn twice on one screen. -->
    <div class="lsec av-rail open" data-rail="left" data-sec="avfield">
     <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Field</span><i></i></button>
     <div class="lsec-bd"><div class="fdock avfdock" id="avfdock" role="group" aria-label="Flow and the six moves"></div></div>
+   </div>
+   <div class="lsec av-rail open" data-rail="left" data-sec="avrb" data-fixed>
+    <div class="lsec-hd avrb-hd" role="tablist" aria-label="Release or become">
+     <button type="button" role="tab" class="avrb-t" data-avrb="rel" aria-controls="avrel" data-tip-t="Release" data-tip="What Source AI heard, and what your body holds, in the order your release runs them."><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6" stroke-dasharray="2.2 2"/><path d="M5 20c.8-4 3.5-6 7-6s6.2 2 7 6" stroke-dasharray="2.2 2"/></svg><span>Release</span></button>
+     <button type="button" role="tab" class="avrb-t" data-avrb="bec" aria-controls="avbec" data-tip-t="Become" data-tip="The practices and lines to add to a ritual, from what you said is yours."><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5V5.5M6 11l6-6 6 6"/></svg><span>Become</span></button>
+    </div>
+    <!-- #avemb, the embody line and the one action, over both panels since 11
+         December so it shows whichever ring is picked (avRailPaint) -->
+    <div class="lsec-bd"><div id="avemb"></div><div id="avrel" role="tabpanel" aria-label="Release"></div><div id="avbec" role="tabpanel" aria-label="Become" hidden></div></div>
+   </div>
+   <div class="lsec av-rail open" data-rail="left" data-sec="avsum">
+    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M8 15.5v-3M12 15.5v-7M16 15.5v-5"/></svg>Summary</span><i></i></button>
+    <div class="lsec-bd"><div id="avsum"></div></div>
    </div>
    <!-- where Point and Mask go home to after a phone lends them to the slot
         under the stage (avDetPlace, ui/avatarui.js). Found by id. -->
@@ -1667,47 +1693,6 @@
         this rail's copy is gone; Summary's own zone, #sumloop, is a
         different reader of the same block and is untouched. -->
 
-   <!-- BECOME, THE AVATAR'S RIGHT PANEL, 21 November (avatar-become-panel).
-        On the Avatar page only; head.html hides it on every other tab.
-        Filled by avRailPaint. It sits directly ABOVE Selection and never
-        below it: the first cut put it after Selection, which broke the 18
-        November ruling that nothing renders beneath Selection, and the AFTER
-        check in tests/insightrail.js caught it on the integration build
-        (tab 5, after:["avbec"]). Selection stays the rail's last section. -->
-   <!-- THE AVATAR'S RIGHT RAIL IS SUMMARY INFORMATION, 6 December, his split
-        (the left rail's note above). Summary first, the whole avatar added
-        up (avSumPaint, ui/avatarui.js: Whole, Held, the leading mask, the
-        tags and the four Energy dials); then Release, the bank as a whole,
-        moved here from the left rail, and Become, one section since 11
-        December with a switch between them (below). Both sit ABOVE
-        Selection, which stays the rail's last section (the 18 November
-        ruling, tests/insightrail.js). The Point section that stood here
-        moved to the left rail. -->
-   <div class="lsec av-rail open" data-rail="right" data-sec="avsum">
-    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M8 15.5v-3M12 15.5v-7M16 15.5v-5"/></svg>Summary</span><i></i></button>
-    <div class="lsec-bd"><div id="avsum"></div></div>
-   </div>
-   <!-- RELEASE AND BECOME ARE ONE SECTION WITH A RING SWITCH, 11 December,
-        AVF-33, the team's pick open to his correction. They stood as two
-        open sections, two ranked lists stacked one under the other, and the
-        4 December baseline (AVF-S1) counted about 47 things to press on the
-        Avatar's first screen at 1600 against a target under 12. Each list
-        kept every row and every press; what changed is that one shows at a
-        time. The header is the switch: two rings, the same two marks the
-        sections carried, the picked one lit gold the way an open header is.
-        It is data-fixed, so it never folds, because a fold beside a switch
-        would be two controls for one question. #avrel and #avbec keep their
-        ids and their writer, avRailPaint; the switch only sets which is
-        hidden (avRbPaint, ui/avatarui.js). -->
-   <div class="lsec av-rail open" data-rail="right" data-sec="avrb" data-fixed>
-    <div class="lsec-hd avrb-hd" role="tablist" aria-label="Release or become">
-     <button type="button" role="tab" class="avrb-t" data-avrb="rel" aria-controls="avrel" data-tip-t="Release" data-tip="What Source AI heard, and what your body holds, in the order your release runs them."><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6" stroke-dasharray="2.2 2"/><path d="M5 20c.8-4 3.5-6 7-6s6.2 2 7 6" stroke-dasharray="2.2 2"/></svg><span>Release</span></button>
-     <button type="button" role="tab" class="avrb-t" data-avrb="bec" aria-controls="avbec" data-tip-t="Become" data-tip="The practices and lines to add to a ritual, from what you said is yours."><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5V5.5M6 11l6-6 6 6"/></svg><span>Become</span></button>
-    </div>
-    <!-- #avemb, the embody line and the one action, over both panels since 11
-         December so it shows whichever ring is picked (avRailPaint) -->
-    <div class="lsec-bd"><div id="avemb"></div><div id="avrel" role="tabpanel" aria-label="Release"></div><div id="avbec" role="tabpanel" aria-label="Become" hidden></div></div>
-   </div>
    <!-- THE CLIENT, THE PRACTITIONER'S INFO RAIL, 29 November. His words:
         "the right practitioner rail will give information on that particular
         user". On Clients only, where the practitioner's own Insight steps
