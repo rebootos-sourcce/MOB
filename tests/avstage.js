@@ -94,11 +94,11 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
  const r=await p.evaluate(()=>{
   const vis=e=>!!e&&e.getClientRects().length>0&&e.getBoundingClientRect().width>0;
   const sec=k=>document.querySelector('.lsec[data-sec="'+k+'"]');
-  return {sum:vis(sec('avsum'))&&sec('avsum').dataset.rail==='right', rel:vis(sec('avrel'))&&sec('avrel').dataset.rail==='right',
-   bec:vis(sec('avbec')), noPoint:!document.querySelector('#rpanel [data-sec="avinsp"]'),
+  return {sum:vis(sec('avsum'))&&sec('avsum').dataset.rail==='right', rel:vis(sec('avrb'))&&sec('avrb').dataset.rail==='right',
+   bec:!!document.querySelector('#rpanel [data-sec="avrb"] #avbec'), noPoint:!document.querySelector('#rpanel [data-sec="avinsp"]'),
    dials:document.querySelectorAll('#avsum .avd[data-avd]').length, dialsOff:document.querySelectorAll('#avbody .avd[data-avd]').length,
    whole:!!document.querySelector('#avsum [data-tip-t="Whole"]')};});
- ok(r.sum&&r.rel&&r.bec,'Summary, Release and Become stand in the right rail, '+JSON.stringify(r));
+ ok(r.sum&&r.rel&&r.bec,'Summary, and Release and Become in one section, stand in the right rail, '+JSON.stringify(r));
  ok(r.noPoint,'the Point section is no longer in the right rail');
  ok(r.dials===4&&r.dialsOff===0,'the four Energy dials are in Summary and nowhere on the stage, '+r.dials+' '+r.dialsOff);
  ok(r.whole,'Whole carries its meaning on hover');
@@ -141,13 +141,30 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
  const m=await p.evaluate(async()=>{
   const w=t=>new Promise(r=>setTimeout(r,t));
   loadP(8); setTab(TAB.INTAKE); AV.sub='becoming'; AV.sig=''; renderAvatar(); await w(200);
-  const ring=document.querySelector('#avbody .av-ring.avh'), mk=document.querySelector('#avbody .avmk2');
+  /* AVF-34, 11 December: a stacked screen shows one pane at a time, picked
+     by the switch over the stage, and opens on Avatar. The figure and the
+     masks used to be checked as one stack; each is checked in its pane. */
+  const sh=e=>!!e&&e.getClientRects().length>0&&e.getBoundingClientRect().width>0;
+  const q=s=>document.querySelector(s);
+  const pane=()=>({ring:sh(q('#avbody .av-ring.avh')), mk:sh(q('#avbody .avmk2')), pt:sh(q('.lsec[data-sec="avinsp"]')),
+   mkin:sh(q('.lsec[data-sec="avmkin"]')), stage:sh(q('#stage')), rcol:sh(q('#rcol')), work:sh(q('#avbody .avh-work'))});
+  const o={sw:sh(q('#avpn')), btns:[...document.querySelectorAll('#avpn [data-avpn]')].map(e=>e.getBoundingClientRect()), fig:pane()};
+  q('[data-avpn="mask"]').click(); await w(60);
+  o.mask=pane();
   const sg=[...document.querySelectorAll('#avbody .avmk-rail [data-avmask]')].map(e=>e.getBoundingClientRect());
-  return {stack:ring&&mk?ring.getBoundingClientRect().bottom<=mk.getBoundingClientRect().top+1:false,
-   row:sg.length>1&&Math.abs(sg[0].top-sg[1].top)<2, tap:sg.every(r=>r.width>=44&&r.height>=44),
-   over:document.documentElement.scrollWidth<=innerWidth+1};});
- ok(m.stack,'on a phone the figure comes first and the masks under it');
- ok(m.row&&m.tap,'the five signs are a row, each at least 44 pixels, '+JSON.stringify(m));
+  o.row=sg.length>1&&Math.abs(sg[0].top-sg[1].top)<2; o.tap=sg.every(r=>r.width>=44&&r.height>=44);
+  q('[data-avpn="sum"]').click(); await w(60);
+  o.sum=pane(); o.swSum=sh(q('#avpn'));
+  q('[data-avpn="fig"]').click(); await w(60);
+  o.over=document.documentElement.scrollWidth<=innerWidth+1;
+  return o;});
+ const B=m.btns, gaps=B.slice(1).map((r,i)=>Math.round(r.left-B[i].right)), wd=B.map(r=>Math.round(r.width));
+ ok(m.sw&&B.length===3&&gaps.every(g=>g===gaps[0])&&wd.every(x=>Math.abs(x-wd[0])<=1)&&B.every(r=>r.height>=44),
+  'the pane switch is three even buttons, each at least 44 high, gaps '+gaps+' widths '+wd);
+ ok(m.fig.ring&&!m.fig.mk&&m.fig.pt&&!m.fig.mkin&&m.fig.work&&!m.fig.rcol,'Avatar pane: the figure, Point and the work, '+JSON.stringify(m.fig));
+ ok(!m.mask.ring&&m.mask.mk&&!m.mask.pt&&m.mask.mkin&&!m.mask.work&&!m.mask.rcol,'Mask pane: the masks and Mask, '+JSON.stringify(m.mask));
+ ok(!m.sum.stage&&m.sum.rcol&&m.swSum,'Summary pane: the right rail, the switch still there, '+JSON.stringify(m.sum));
+ ok(m.row&&m.tap,'the five signs are a row, each at least 44 pixels, '+JSON.stringify(m.row)+' '+m.tap);
  ok(m.over,'no sideways scroll');
  const d=await p.evaluate(()=>{const st=document.querySelector('#avbody .avs-stage'), pt=document.querySelector('.lsec[data-sec="avinsp"]'),
    ai=document.querySelector('#avbody .avh-work');
@@ -159,6 +176,14 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
  await p.setViewportSize({width:1600,height:1000}); await p.waitForTimeout(300);
  const back=await p.evaluate(()=>{const pt=document.querySelector('.lsec[data-sec="avinsp"]'); return !!pt&&!!pt.closest('#lpanel')&&!document.body.classList.contains('avdet');});
  ok(back,'widened again, they go home to the left rail');
+ /* and a pane picked on a phone changes nothing on a wide screen: the switch
+    is not drawn and both halves of the stage and the right rail all stand */
+ const wide=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));
+  AV.pane='sum'; avPanePaint(); await w(60);
+  const sh=e=>!!e&&e.getClientRects().length>0&&e.getBoundingClientRect().width>0, q=s=>document.querySelector(s);
+  const o={sw:sh(q('#avpn')), ring:sh(q('#avbody .av-ring.avh')), mk:sh(q('#avbody .avmk2')), rcol:sh(q('#rcol')), stage:sh(q('#stage'))};
+  AV.pane='fig'; avPanePaint(); return o;});
+ ok(!wide.sw&&wide.ring&&wide.mk&&wide.rcol&&wide.stage,'at 1600 the pane switch is not drawn and every column stands, '+JSON.stringify(wide));
 
  ok(!errs.length,'no page errors, '+errs.join(' | '));
  await b.close();

@@ -648,8 +648,10 @@ fieldPinch($('frend'),false);
    left and summary right (shell/body.html): Point and Mask on the left,
    Summary, Release and Become on the right, every one of them open on
    arrival for the same reason. Release changed rails, so its key moved
-   with it. */
-var OPENSEC={left:{avinsp:1, avmkin:1}, right:{you:1, avsum:1, avrel:1, avbec:1, client:1}};
+   with it. Since 11 December (AVF-33) Release and Become are one section,
+   avrb, which is data-fixed and so open without an entry here; its key is
+   new, so nothing that remembered either old section opens it by accident. */
+var OPENSEC={left:{avinsp:1, avmkin:1}, right:{you:1, avsum:1, client:1}};
 /* which surfaces have already had their sections seeded, so a tab opens what
    it is about the first time and never argues with a person who closed it. */
 var SEC_SEEDED={};
