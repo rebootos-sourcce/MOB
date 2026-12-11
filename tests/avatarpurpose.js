@@ -80,7 +80,8 @@ const LAYOUT=()=>{
        rule here would, so this is the case that squeezes the centre */
     document.body.classList.add('lshut','rshut'); await f(80);
     o.shut=L(); document.body.classList.remove('lshut','rshut');
-    const back=document.querySelector('#avbody [data-avsub="becoming"]'); if(back)back.click(); await f(160);
+    /* no Avatar pill since 11 December: Boundary pressed again is the way back */
+    const back=document.querySelector('#avbody [data-avsub="purpose"]'); if(back)back.click(); await f(160);
     o.back=L();
     return o;},{who,LAYOUT:LAYOUT.toString()});
    ok(s.becoming.l&&s.becoming.r,tag+': Becoming keeps both rails, '+JSON.stringify(s.becoming));
@@ -100,7 +101,7 @@ const LAYOUT=()=>{
       hides. A build with no flag hides nothing. */
    const shown=typeof AV_ARCH_SHOWN==='undefined'?true:AV_ARCH_SHOWN;
    o.flag=shown;
-   o.want=AV_SUBS.filter(s=>s[0]!=='arch'||shown).map(s=>s[0]).join(',');
+   o.want=AV_SUBS.filter(s=>(s[0]!=='arch'||shown)&&s[0]!=='becoming').map(s=>s[0]).join(',');
    o.pills=[...document.querySelectorAll('#avbody .avs-subs [data-avsub]')].map(e=>e.dataset.avsub).join(',');
    /* nothing anywhere in the document names the hidden view as a place to go */
    o.anyArchPill=document.querySelectorAll('[data-avsub="arch"]').length;
@@ -113,7 +114,7 @@ const LAYOUT=()=>{
    /* a view left at 'arch', and one the page does not know, paint Becoming */
    AV.sub='arch'; AV.sig=''; renderAvatar(); await f(60);
    o.stale=AV.sub; o.staleWheel=!!document.querySelector('#avbody .av-arch');
-   o.stalePressed=(document.querySelector('#avbody .avs-sb[aria-pressed="true"]')||{}).dataset;
+   o.stalePressed=(document.querySelector('#avbody .avs-sb[data-avsub][aria-pressed="true"]')||{}).dataset;
    o.stalePressed=o.stalePressed?o.stalePressed.avsub:null;
    AV.sub='nonsense'; AV.sig=''; renderAvatar(); await f(60); o.junk=AV.sub;
    /* the Discover card. Off Discover since 27 November (the Journal draws
@@ -141,7 +142,7 @@ const LAYOUT=()=>{
   ok(d.archStillHidden,w+': Archetypes is hidden, AV_ARCH_SHOWN reads '+d.flag);
   ok(d.anyArchPill===0,w+': nothing in the document offers the hidden view, '+d.anyArchPill+' found');
   ok(d.avSub==='becoming'&&!d.avSubWheel,w+': avSub(\'arch\') lands on Becoming, AV.sub '+d.avSub);
-  ok(d.stale==='becoming'&&!d.staleWheel&&d.stalePressed==='becoming',w+': a view left at arch paints Becoming, pressed, '+JSON.stringify([d.stale,d.staleWheel,d.stalePressed]));
+  ok(d.stale==='becoming'&&!d.staleWheel&&d.stalePressed===null,w+': a view left at arch paints Becoming, no switch pressed (no Avatar pill since 11 December), '+JSON.stringify([d.stale,d.staleWheel,d.stalePressed]));
   ok(d.junk==='becoming',w+': a view the page does not know paints Becoming, got '+d.junk);
   ok(d.cardGone,w+': 27 November: no card of the seven is drawn on the Journal');
   ok(!!d.cardAria&&!/Archetypes/.test(d.cardSays)&&!/Archetypes/.test(d.cardAria),w+': the Discover card no longer says it opens Archetypes, '+d.cardSays+' | '+d.cardAria);

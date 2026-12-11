@@ -237,7 +237,7 @@ console.log('\n=== the 21 questions, each through the ten points ===');
  const fl=await p.evaluate(()=>{
   setTab(TAB.INTAKE); avRefresh();
   const o={here:[...document.querySelectorAll('#avfdock>*')].map(e=>e.id).join(','),
-   six:document.querySelectorAll('#avfdock #actbar .rb-orb').length,
+   six:document.querySelectorAll('#avbody #avsix #actbar .rb-orb').length,
    flowShown:getComputedStyle(document.getElementById('keylo')).display!=='none'};
   setTab(TAB.FIELD); o.home=[...document.getElementById('fdock').children].map(e=>e.id).filter(Boolean).join(',');
   o.left=document.getElementById('avfdock').children.length;
@@ -271,7 +271,8 @@ console.log('\n=== the 21 questions, each through the ten points ===');
  ok(nm.speech,'Throat reads Speech on its point, its key still voice');
  ok(nm.sign==='Believer mask'&&nm.cap==='Believer'&&nm.rail==='Believer','Ideological reads Believer on its sign, the hero and the Mask section, '+JSON.stringify(nm));
  ok(nm.key&&nm.named==='Ideological','and the row\'s own name, its identity, is unchanged; maskNamed answers to Believer');
- ok(fl.here==='actbar,keylo'&&fl.six===6&&fl.flowShown,'the six and Flow stand on the Avatar rail, '+fl.here);
+ /* 11 December: the six stand under the Layers ring on the stage, Flow stays on the rail */
+ ok(fl.here==='keylo'&&fl.six===6&&fl.flowShown,'Flow stands on the Avatar rail and the six under the Layers ring, '+fl.here+' '+fl.six);
  ok(/actbar,keylo$/.test(fl.home)&&fl.left===0,'and go home to the Field in its own order, '+fl.home);
 
  /* AVATAR, BOUNDARY AND MASKS, 21 November, his words: "we're going to
@@ -336,7 +337,7 @@ console.log('\n=== the 21 questions, each through the ten points ===');
     the left, the masks are to the right." The masks are drawn on the Avatar
     view's own stage (ui/avmask.js), so a view named masks paints that view,
     and every check below reads the masks there. */
- ok(mk.pills.slice(0,3).join()==='becoming=Avatar,harm=Harmonics,purpose=Boundary','the pills read Avatar, Harmonics, Boundary, '+mk.pills.join(', '));
+ ok(mk.pills.slice(0,2).join()==='harm=Harmonics,purpose=Boundary'&&!mk.pills.some(x=>/^becoming=/.test(x)),'the pills read Harmonics, Boundary, and no Avatar pill (11 December), '+mk.pills.join(', '));
  ok(mk.lowSees&&!mk.lowPanel&&mk.lowMasks===mk.lowRoster&&mk.lowRoster>0,'on free: the masks are open, no lock panel and every mask drawn, '+JSON.stringify([mk.lowSees,mk.lowPanel,mk.lowMasks]));
  ok(mk.sees&&mk.names===mk.roster&&mk.names.length>0,'at the tier: every mask MASKS_READ holds, in its order, '+mk.names);
  ok(mk.arcs===mk.charArcs,'every arc is the Character page\'s own arc on the same person, '+mk.arcs+' against '+mk.charArcs);

@@ -96,27 +96,36 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
  ok(l.stories>0&&l.own,'a saboteur pressed opens its stories in the person\'s own words, never a date, '+l.stories);
  ok(l.tipped===3,'three values, each label carrying its meaning on hover and tap, '+l.tipped);
 
- console.log('\n=== the right rail, summary ===');
+ console.log('\n=== the right rail is Insight alone, 11 December ===');
  const r=await p.evaluate(()=>{
   const vis=e=>!!e&&e.getClientRects().length>0&&e.getBoundingClientRect().width>0;
   const sec=k=>document.querySelector('.lsec[data-sec="'+k+'"]');
-  return {sum:vis(sec('avsum'))&&sec('avsum').dataset.rail==='right', rel:vis(sec('avrb'))&&sec('avrb').dataset.rail==='right',
-   bec:!!document.querySelector('#rpanel [data-sec="avrb"] #avbec'), noPoint:!document.querySelector('#rpanel [data-sec="avinsp"]'),
-   dials:document.querySelectorAll('#avsum .avd[data-avd]').length, dialsOff:document.querySelectorAll('#avbody .avd[data-avd]').length,
+  const L=k=>vis(sec(k))&&!!sec(k).closest('#lpanel');
+  const left=[...document.querySelectorAll('#lpanel>.lsec.av-rail')].filter(vis).map(e=>e.dataset.sec).join(',');
+  /* Insight is two sections that share its key on purpose (ins-chs, shell/body.html) */
+  const right=[...new Set([...document.querySelectorAll('#rpanel>.lsec')].filter(vis).map(e=>e.dataset.sec))].join(',');
+  return {left, right, sum:L('avsum'), rel:L('avrb'), nrg:L('avnrg'),
+   bec:!!document.querySelector('#lpanel [data-sec="avrb"] #avbec'), noPoint:!document.querySelector('#rpanel [data-sec="avinsp"]'),
+   dials:document.querySelectorAll('#avnrg .avd[data-avd]').length, dialsOff:document.querySelectorAll('#avbody .avd[data-avd],#avsum .avd[data-avd]').length,
    whole:!!document.querySelector('#avsum [data-tip-t="Whole"]')};});
- ok(r.sum&&r.rel&&r.bec,'Summary, and Release and Become in one section, stand in the right rail, '+JSON.stringify(r));
+ ok(r.sum&&r.rel&&r.nrg&&r.bec,'Energy, Release and Become, and Summary stand in the left rail, '+JSON.stringify(r));
+ ok(r.left==='avinsp,avmkin,avnrg,avfield,avrb,avsum','the left rail reads Point, Mask, Energy, Field, Release and Become, Summary, '+r.left);
+ ok(r.right==='you','the right rail is Insight and nothing else, '+r.right);
  ok(r.noPoint,'the Point section is no longer in the right rail');
- ok(r.dials===4&&r.dialsOff===0,'the four Energy dials are in Summary and nowhere on the stage, '+r.dials+' '+r.dialsOff);
+ ok(r.dials===4&&r.dialsOff===0,'the four Energy dials are in Energy and nowhere else, '+r.dials+' '+r.dialsOff);
  ok(r.whole,'Whole carries its meaning on hover');
  /* the 6 December review of this layout, its five blocking findings */
  const v=await p.evaluate(()=>{
-  const top=k=>{const e=document.querySelector('#rpanel .lsec[data-sec="'+k+'"]'); return e&&e.getClientRects().length?e.getBoundingClientRect().top:null;};
+  const top=k=>{const e=document.querySelector('.lsec[data-sec="'+k+'"]'); return e&&e.getClientRects().length?e.getBoundingClientRect().top:null;};
   const lens=document.querySelector('#avbody .avs-stage.avs-big'), disc=document.querySelector('#avbody .avmk-hsvg circle');
   return {sum:top('avsum'), ins:top('you'), lead:[...document.querySelectorAll('#avsum .avin-l')].map(e=>e.textContent.trim()),
-   lens:lens?getComputedStyle(lens).backgroundColor:'', disc:disc?getComputedStyle(disc).fill:''};});
- ok(v.sum!==null&&v.ins!==null&&v.sum<v.ins,'the summary rail opens on Summary, Insight under it, '+v.sum+' '+v.ins);
+   lens:lens?getComputedStyle(lens).backgroundColor:'', edge:lens?getComputedStyle(lens).borderTopWidth+' '+getComputedStyle(lens).borderTopStyle:'', disc:disc?getComputedStyle(disc).fill:''};});
+ ok(v.sum!==null&&v.ins!==null,'Summary and Insight both stand, in their own rails, '+v.sum+' '+v.ins);
  ok(v.lead.indexOf('Lead')>=0&&v.lead.indexOf('Mask')<0,'the Summary field is Lead, so Mask names one mask on screen, '+v.lead.join(','));
- ok(!!v.lens&&v.lens===v.disc,'the figure and the mask hero stand on one disc ground, the stage\'s own, '+v.lens+' against '+v.disc);
+ /* 11 December, his second red pen: no frame round the stage, it stands on
+    the centre panel's own ground the way the Body, the Field and the
+    Compass do, so no edge and no fill of its own */
+ ok(/^0px|none/.test(v.edge)&&/rgba\(0, 0, 0, 0\)|transparent/.test(v.lens),'the stage draws no frame and no ground of its own, '+v.edge+' '+v.lens);
 
  console.log('\n=== the Harmonics info card lands where it can be seen ===');
  const h=await p.evaluate(async()=>{
@@ -153,7 +162,8 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
   const sh=e=>!!e&&e.getClientRects().length>0&&e.getBoundingClientRect().width>0;
   const q=s=>document.querySelector(s);
   const pane=()=>({ring:sh(q('#avbody .avb-fig')), mk:sh(q('#avbody .avmk2')), pt:sh(q('.lsec[data-sec="avinsp"]')),
-   mkin:sh(q('.lsec[data-sec="avmkin"]')), stage:sh(q('#stage')), rcol:sh(q('#rcol')), work:sh(q('#avinsp .avin-work'))});
+   mkin:sh(q('.lsec[data-sec="avmkin"]')), stage:sh(q('#avbody .avs-stage')), rcol:sh(q('#rcol')), work:sh(q('#avinsp .avin-work')),
+   nrg:sh(q('.lsec[data-sec="avnrg"]')), sum:sh(q('.lsec[data-sec="avsum"]')), rb:sh(q('.lsec[data-sec="avrb"]'))});
   const o={sw:sh(q('#avpn')), btns:[...document.querySelectorAll('#avpn [data-avpn]')].map(e=>e.getBoundingClientRect()), fig:pane()};
   q('[data-avpn="mask"]').click(); await w(60);
   o.mask=pane();
@@ -168,9 +178,9 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
  const B=m.btns, gaps=B.slice(1).map((r,i)=>Math.round(r.left-B[i].right)), wd=B.map(r=>Math.round(r.width));
  ok(m.sw&&B.length===3&&gaps.every(g=>g===gaps[0])&&wd.every(x=>Math.abs(x-wd[0])<=1)&&B.every(r=>r.height>=44),
   'the pane switch is three even buttons, each at least 44 high, gaps '+gaps+' widths '+wd);
- ok(m.fig.ring&&!m.fig.mk&&m.fig.pt&&!m.fig.mkin&&m.fig.work&&!m.fig.rcol,'Avatar pane: the figure, and Point with the release line in it, '+JSON.stringify(m.fig));
- ok(!m.mask.ring&&m.mask.mk&&!m.mask.pt&&m.mask.mkin&&!m.mask.work&&!m.mask.rcol,'Mask pane: the masks and Mask, '+JSON.stringify(m.mask));
- ok(!m.sum.stage&&m.sum.rcol&&m.swSum,'Summary pane: the right rail, the switch still there, '+JSON.stringify(m.sum));
+ ok(m.fig.ring&&!m.fig.mk&&m.fig.pt&&!m.fig.mkin&&m.fig.work&&m.fig.rb&&!m.fig.nrg&&!m.fig.sum&&!m.fig.rcol,'Avatar pane: the figure, Point with the release line in it, and Release and Become, '+JSON.stringify(m.fig));
+ ok(!m.mask.ring&&m.mask.mk&&!m.mask.pt&&m.mask.mkin&&!m.mask.work&&!m.mask.rb&&!m.mask.nrg&&!m.mask.rcol,'Mask pane: the masks and Mask, '+JSON.stringify(m.mask));
+ ok(!m.sum.stage&&!m.sum.pt&&!m.sum.rb&&m.sum.nrg&&m.sum.sum&&m.sum.rcol&&m.swSum,'Summary pane: Energy, Summary and Insight, no stage, the switch still there, '+JSON.stringify(m.sum));
  ok(m.row&&m.tap,'the five signs are a row, each at least 44 pixels, '+JSON.stringify(m.row)+' '+m.tap);
  ok(m.over,'no sideways scroll');
  const d=await p.evaluate(()=>{const st=document.querySelector('#avbody .avs-stage'), pt=document.querySelector('.lsec[data-sec="avinsp"]'),
