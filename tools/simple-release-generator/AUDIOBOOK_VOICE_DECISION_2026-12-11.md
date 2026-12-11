@@ -14,69 +14,84 @@ and the acceptance gate in `NARRATION_GATE.md` where they differ.
 
 Read as four binding requirements:
 
-1. **Marin is the default voice.** Not opt-in-first — on by default for the audiobook.
-2. **Voices become user-selectable later.** Marin's licence is expected to lapse in ~1 month, so
-   the voice must be swappable without touching call sites.
+1. **Marin is the default voice.** On by default for the audiobook, not opt-in-first.
+2. **Voices become user-selectable later.** Marin may be swapped within ~1 month, so the voice must
+   be changeable without touching call sites.
 3. **Consent at most once, then never again.** A single remembered acknowledgement is acceptable;
    repeated consent is not.
 4. **Frictionless.** Press play → it reads. No extra steps in the common path.
 
-## The voice is ElevenLabs — already proven in Atüned
+## The voice is OpenAI's Marin (not ElevenLabs)
 
-"The mirrored voice from ChatGPT used in Atüned" is an **ElevenLabs** voice, id
-`BSon0EbNL3JIyrAcxA9Z`, model `eleven_multilingual_v2`. It is live today in the Atüned server
-(`atuned/server/src/voice.js`, route `POST /v1/voice/synthesize`). The release generator does not
-reinvent that integration; it reuses the design.
+Marin is an **OpenAI** text-to-speech voice, confirmed by the owner 2026-12-11:
+
+- Provider: **OpenAI**
+- Model: **`gpt-4o-mini-tts`**
+- Voice: **`marin`**
+- Endpoint: **`https://api.openai.com/v1/audio/speech`**
+- Auth: **`OPENAI_API_KEY`** (the same key the release generator already uses for text generation in
+  `server.mjs` → `/v1/responses`; no second vendor is introduced)
+- Playback format MP3; WAV as the production master. Direction: calm, grounded, natural, warm
+  without sentimentality, deliberate pronunciation, spacious pacing, gradual (never forced)
+  progression, no theatrical delivery — carried as the gpt-4o-mini-tts `instructions` string.
+
+The ElevenLabs route in the Atüned server (`atuned/server/src/voice.js`) is a *different* voice
+system; this seam borrows its **safeguard discipline** (key server-side only, nothing that names
+the person sent, render-once cache, per-account daily budget), not its vendor.
 
 ## What was built to the ruling (this commit)
 
-`voice-service.mjs` — the release generator's voice seam, mirroring Atüned's `voice.js`:
+`voice-service.mjs` — the release generator's voice seam:
 
 - **A voice registry keyed by name.** The client asks for a voice by KEY (`marin`), never a
-  provider voice id. `DEFAULT_VOICE = 'marin'`. Requirement 1 and 2 are the same line of code: a
+  provider voice name. `DEFAULT_VOICE = 'marin'`. Requirements 1 and 2 are the same line of code: a
   default key, and "let the user pick a voice" is adding a row to the registry and showing its
-  label. A client can never name an off-list voice, so it can never bill an arbitrary voice on the
-  account (the reason Atüned keeps voice ids off the client).
-- **Key never in the client.** ElevenLabs is called server-side; the API key is a backend secret,
+  label. A client can never name an off-list voice, so it can never bill one.
+- **Key never in the client.** OpenAI is called server-side; `OPENAI_API_KEY` is a backend secret,
   503-by-name when unset.
-- **Nothing that names the person is sent.** The outgoing body is exactly `{text, model_id,
-  voice_settings}` — no account id, email or research id. Proven by test: the account is passed in
-  and asserted absent from what leaves.
+- **Nothing that names the person is sent.** The outgoing body is exactly `{model, voice, input,
+  response_format, instructions}` — no account id, email or research id. Proven by test: the account
+  is passed in and asserted absent from what leaves.
 - **Render-once cache + daily budget.** A line rendered once is served from cache (keyed by
-  provider+voice+model+style+text, no account), never paid for twice; a day's new synthesis is
-  bounded per account; a failed render is refunded.
+  provider+voice+model+style+format+text, no account), never paid for twice; a day's new synthesis
+  is bounded per account; a failed render is refunded.
 
-`voice-service.test.mjs` — 24 offline checks against a mock provider, mock cache and in-memory
-budget. No network, no key, no generated audio. Proven to bite: a scratch copy that leaks the
-account into the body, or that trusts a client-supplied voice id, both turn the suite red.
+`voice-service.test.mjs` — 28 offline checks against a mock OpenAI endpoint, mock cache and
+in-memory budget. No network, no key, no generated audio. Proven to bite: a scratch copy that leaks
+the account into the body, or that trusts a client-supplied voice, both turn the suite red.
 
 ## Consent and frictionless — where they live (client, not this seam)
 
 Requirements 3 and 4 are UI behaviour and belong in `index.html`, not in this policy module. The
-agreed shape, for the integration round (recommended to the shared-file owner, GPT):
+agreed shape, recommended to the shared-file owner (GPT) for the integration round:
 
 - **One remembered acknowledgement.** The first time a person starts a Marin audiobook, a single
-  line states that the words of their release are sent to the voice service to be spoken, with no
-  name attached, and is remembered on the device. Never shown again. This is the one honest cost of
-  the ruling: a release carries the subject drawn from the person's own story, so its lines are not
-  Atüned's fixed canon — a de-identified fragment of the person's pattern does leave the device.
-  The owner accepted this explicitly in exchange for frictionless playback.
+  line states that the words of their release are sent, de-identified, to the voice service to be
+  spoken, and that the narration is AI-generated; it is remembered on the device and never shown
+  again. This is the one honest cost of the ruling: a release carries the subject drawn from the
+  person's own story, so a de-identified fragment of their pattern does leave the device. The owner
+  accepted this explicitly in exchange for frictionless playback.
 - **Press play → it reads.** After the one-time acknowledgement, no further gate. The existing
   `<audio id="marin-player">` element and `audiobook-player.mjs` controller are wired to fetch each
   chapter's audio from the voice backend and play, Marin by default.
 
 ## The one step this session cannot take, and why
 
-To hear Marin in the live app, a backend holding the ElevenLabs key must be deployed and the client
+To hear Marin in the live app, a backend holding `OPENAI_API_KEY` must be deployed and the client
 pointed at it. This session is barred from live provider/voice calls, cannot hold secrets, and the
-current public app is a **static Cloudflare Pages** build with no server, so it cannot call
-ElevenLabs at all. The seam is built and proven offline; deploying a keyed voice backend (or adding
-a `/api/voice` route to a deployed `server.mjs` and setting `ELEVENLABS_API_KEY`) is the remaining
-step, and it is an owner/infra action.
+current public app is a **static Cloudflare Pages** build with no server, so it cannot call OpenAI
+at all. The seam is built and proven offline; the remaining step is owner/infra:
 
-Until then, browser speech (`atuned/src/38_voice.js`'s existing on-device voice — free, instant,
-offline, no consent because nothing leaves the device) is the zero-backend way for press-play to
-work today; it is not Marin's voice, and it is the fallback, not the default the ruling names.
+- add a `POST /api/voice` route to a deployed `server.mjs` that calls `synthesize()` behind the
+  existing same-origin guard, with `OPENAI_API_KEY` set (the key needs OpenAI **audio/speech**
+  access; the same project/key used for text works if it has that scope), or deploy a small voice
+  backend; and
+- validate the `gpt-4o-mini-tts` / `marin` configuration against the OpenAI speech docs before the
+  first authorized, billable call.
+
+Until then, browser speech (`atuned/src/38_voice.js`'s on-device voice — free, instant, offline, no
+consent because nothing leaves the device) is the zero-backend way for press-play to work today; it
+is not Marin's voice, and it is the fallback, not the default the ruling names.
 
 ## Still unverified (no acceptance inflation)
 
