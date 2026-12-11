@@ -28,8 +28,8 @@ export async function scanTree(folder=root){
    // Its inline bundle is larger than the source-file safety cap and is
    // separately checked by the packaging tests. Exclude it only when
    // scanning the actual tool root, never for arbitrary caller directories.
-   if(dir===root&&folder===root&&item.name==='.cloudflare-preview'){
-    skipped.push(item.name+' (generated preview)');continue;
+   if(dir===root&&folder===root&&(item.name==='.cloudflare-preview'||item.name==='.cloudflare-online')){
+    skipped.push(item.name+' (generated build)');continue;
    }
    const absolute=join(dir,item.name),name=relative(folder,absolute),stat=await lstat(absolute);
    if(stat.isSymbolicLink()){skipped.push(name);continue}

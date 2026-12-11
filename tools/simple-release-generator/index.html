@@ -367,7 +367,7 @@ html[data-platform="android"] #story{touch-action:pan-y}
       <div id="story-card"></div>
     </header>
     <section class="panel practice-progress" aria-labelledby="progress-title" hidden inert><div class="library-heading"><h2 id="progress-title">Practice progress</h2><output id="progress-total">0 / 200</output></div><progress id="practice-meter" max="200" value="0" aria-label="Statements practiced"></progress><div id="progress-controls" class="progress-controls"></div><p class="subtle">Saving keeps this story and practice in this browser, unencrypted.</p><div class="library-actions"><button id="save-practice" type="button">Save on this device</button><button id="save-copy" type="button" class="text-button" hidden>Save as new copy</button></div><p id="save-status" role="status" aria-live="polite" class="subtle"></p></section><details id="marin-option" class="marin-option panel" hidden inert>
-      <summary>Marin narration <span class="subtle">Optional · no audio service connected</span></summary>
+      <summary>Marin narration <span class="subtle" id="marin-service">Optional · no audio service connected</span></summary>
       <h3 id="marin-subject"></h3>
       <audio id="marin-player" controls preload="none" hidden aria-label="Release audiobook"></audio>
       <p class="subtle">Prepare up to ten spoken statements. No audio is produced or sent anywhere.</p>
@@ -380,7 +380,16 @@ html[data-platform="android"] #story{touch-action:pan-y}
       <ol id="marin-lines" hidden aria-label="Narration script preview"></ol>
       <button id="marin-copy" type="button" class="text-button" disabled>Copy script</button>
       <p id="marin-status" role="status" aria-live="polite" class="subtle"></p>
-      <p class="subtle">Marin playback requires separate provider authorization and a human listening review.</p>
+      <div id="marin-listen-row" hidden>
+        <button id="marin-listen" type="button">▶ Listen with Marin</button>
+        <button id="marin-stop" type="button" class="text-button" hidden>Stop</button>
+      </div>
+      <div id="marin-send-consent-row" hidden>
+        <p class="subtle">Marin speaks your release aloud. The words are sent to the voice service to be spoken — de-identified, never stored with your name. Allow this once?</p>
+        <button id="marin-send-yes" type="button">Yes — play with Marin</button>
+        <button id="marin-send-no" type="button" class="text-button">Not now</button>
+      </div>
+      <p class="subtle">Text is generated on your device. Only audio is produced by the voice service, for a request you allow.</p>
     </details><article id="reading" class="reading"></article>
   </section>
 </main>
@@ -569,6 +578,50 @@ $('pair-suggest').addEventListener('click',async()=>{
  }catch(e){if(repairController===controller&&epoch===run&&pairAddress===address&&$('pair-editor').open)pairMessage(e.message)}finally{if(repairController===controller){repairController=null;$('pair-suggest').disabled=false}}
 });
 
+// Online Marin playback. Deliberately separate from the local script preview below: THIS is the
+// path that sends release words to the voice service, behind a remembered one-time consent. Network
+// happens only when the person opens this panel (probe) and presses Listen. On the offline build the
+// probe fails and Listen stays hidden; no audio path exists there.
+let voiceReady=false,voiceRun=0,voiceProbed=false,voiceWired=false;
+const VOICE_CONSENT_KEY='atuned.voice.listen-consent.v1';
+function voiceConsented(){try{return localStorage.getItem(VOICE_CONSENT_KEY)==='yes'}catch{return false}}
+async function probeVoice(){
+ if(voiceProbed&&voiceReady)return;voiceProbed=true;
+ try{const r=await fetch('/api/voice',{method:'GET',headers:{'accept':'application/json'}});
+  if(!r.ok){$('marin-service').textContent='Optional · voice not connected on this version';return}
+  const j=await r.json();
+  if(j&&j.configured===true){voiceReady=true;$('marin-service').textContent='Optional · Marin ready to speak';$('marin-listen-row').hidden=false;}
+  else $('marin-service').textContent='Optional · voice not connected on this version';
+ }catch{$('marin-service').textContent='Optional · voice not connected on this version';}
+}
+function voiceSpeakLines(){if(!artifact)return[];const a=C.portableArtifact(artifact),out=[{text:a.centralLimitingBelief,style:'frame'}];a.sections.forEach((sec,ch)=>sec.statements.forEach(line=>out.push({text:ch<2?a.releasePrompt+' '+line:line,style:'list'})));return out;}
+async function voiceFetch(text,style){const r=await fetch('/api/voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,style,voice:'marin',format:'mp3',consent:true})});if(!r.ok){let m='The voice could not be produced.';try{m=(await r.json()).error||m}catch{}throw Error(m)}return r.blob();}
+function voiceWireStop(){if(voiceWired)return;voiceWired=true;$('marin-player').addEventListener('emptied',()=>{voiceRun++;$('marin-stop').hidden=true;});}
+async function listenMarin(){
+ if(!voiceReady||!artifact)return;
+ if(!voiceConsented()){$('marin-send-consent-row').hidden=false;return;}
+ $('marin-send-consent-row').hidden=true;voiceWireStop();
+ const run=++voiceRun,player=$('marin-player'),stop=$('marin-stop'),lines=voiceSpeakLines();
+ player.hidden=false;stop.hidden=false;$('marin-listen').disabled=true;$('marin-status').textContent='Marin is speaking…';
+ try{for(let i=0;i<lines.length;i++){
+  if(run!==voiceRun)return;
+  const blob=await voiceFetch(lines[i].text,lines[i].style);
+  if(run!==voiceRun)return;
+  const url=URL.createObjectURL(blob);
+  try{await new Promise((res,rej)=>{player.onended=res;player.onerror=()=>rej(Error('Playback failed.'));player.src=url;const pl=player.play();if(pl&&pl.catch)pl.catch(rej);});}
+  finally{URL.revokeObjectURL(url);player.onended=null;player.onerror=null;}
+  if(run!==voiceRun)return;
+  $('marin-status').textContent='Marin · '+(i+1)+' of '+lines.length;
+ }
+ if(run===voiceRun)$('marin-status').textContent='Marin finished.';
+ }catch(e){if(run===voiceRun)$('marin-status').textContent=e.message||'The voice stopped.';}
+ finally{if(run===voiceRun)stop.hidden=true;$('marin-listen').disabled=false;}
+}
+$('marin-option').addEventListener('toggle',()=>{if($('marin-option').open)probeVoice();});
+$('marin-listen').addEventListener('click',listenMarin);
+$('marin-stop').addEventListener('click',()=>{voiceRun++;$('marin-player').pause();$('marin-stop').hidden=true;$('marin-status').textContent='Stopped.';});
+$('marin-send-yes').addEventListener('click',()=>{try{localStorage.setItem(VOICE_CONSENT_KEY,'yes')}catch{}listenMarin();});
+$('marin-send-no').addEventListener('click',()=>{$('marin-send-consent-row').hidden=true;$('marin-status').textContent='';});
 function clearMarinPreview(){marinPlan=null;$('marin-copy').disabled=true;$('marin-lines').replaceChildren();$('marin-lines').hidden=true;}
 function clearMarin(){const audio=$('marin-player');audio.pause();audio.removeAttribute('src');audio.hidden=true;$('marin-subject').textContent='';clearMarinPreview();$('marin-consent').checked=false;$('marin-prepare').disabled=true;$('marin-status').textContent='';$('marin-option').open=false;}
 function makeMarinPreview(){

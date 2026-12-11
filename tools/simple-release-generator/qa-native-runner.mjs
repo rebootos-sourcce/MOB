@@ -14,6 +14,7 @@ const tests=[
  'http-request-guard.test.mjs',
  'provider-gate.test.mjs','receipt-replay.test.mjs',
  'cloudflare-preview.test.mjs',
+ 'cloudflare-online.test.mjs',
  'library-stale-resume.test.mjs','library-delete-focus.test.mjs',
  'support-ui.test.mjs','library-import-race.test.mjs',
  'export-artifact-cleanliness.test.mjs',
@@ -30,7 +31,7 @@ const tests=[
  'one-click-service.test.mjs',
  'request-budget.test.mjs',
  'milestone-progress.test.mjs',
- 'marin-option.test.mjs','audiobook-player.test.mjs','voice-service.test.mjs','qa-native-runner.test.mjs',
+ 'marin-option.test.mjs','audiobook-player.test.mjs','voice-service.test.mjs','voice-function.test.mjs','qa-native-runner.test.mjs',
  'scope-secret-audit.mjs','scope-secret-audit.test.mjs'
 ];
 const args=process.argv.slice(2),offline=args.includes('--browser-offline'),online=args.includes('--browser-real');
