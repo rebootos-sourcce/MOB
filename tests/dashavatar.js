@@ -218,7 +218,7 @@ console.log('\n=== the 21 questions, each through the ten points ===');
   setTab(TAB.INTAKE); AV.sub='becoming'; AV.drill=null; AV.sig=''; renderAvatar(); await w(40);
   const o={}; const b=AV.seat||avState().seat;
   document.querySelector('#avinsp [data-avidread]').click(); await w(20);
-  o.rows=document.querySelectorAll('#avinsp [data-avidrill="reading"] .avr-row').length;
+  o.rows=document.querySelectorAll('#avinsp [data-avidrill="point"] .avr-row').length;
   o.want=Math.min(AV_RD_MAX,W.filter(n=>n.b===avState().seat&&n.sq>0).length);
   document.querySelector('#avinsp [data-avidback]').click(); await w(20);
   o.back=!!document.querySelector('#avinsp [data-avidread]');
@@ -226,7 +226,7 @@ console.log('\n=== the 21 questions, each through the ten points ===');
   if(px){const r=px.getBoundingClientRect(); document.querySelector('#avbody .avmk-hsvg').onclick({clientX:r.left+r.width/2,clientY:r.top+r.height/2}); await w(20);}
   o.place=px?(document.querySelector('#avinsp [data-avidrill="place"] [data-say="reading"]')||{}).textContent||'':'none lit';
   return o;});
- ok(dr.rows===dr.want&&dr.rows>0,'the reading drill lists the point\'s charged addresses, heaviest first, '+dr.rows+' of '+dr.want);
+ ok(dr.rows===dr.want&&dr.rows>0,'the point drill lists the point\'s charged addresses, heaviest first, '+dr.rows+' of '+dr.want);
  ok(dr.back,'Back returns the Point section to the point');
  ok(/terrified of being abandoned/.test(dr.place),'a lit mask place opens its own story in the Point section: '+dr.place);
 

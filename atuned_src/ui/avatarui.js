@@ -1145,9 +1145,11 @@ function avDrill(k,html){
  var b=document.querySelector('#avinsp [data-avidback]'); if(b)b.focus();}
 /* THE DRILLS, AVF-S3a, 11 December: a reading, a mask place and a milestone,
    all through avDrill above, the one host this page has. The milestone is
-   Harmonics' info ring (avhInfo, ui/avharm.js). These are the other two.
+   Harmonics' info ring (avhInfo) and the reading is a press on one of
+   Source AI's lines there (avhLineDrill), both in ui/avharm.js. The mask
+   place is here, and so is one more the Point earns on its own:
 
-   A READING: the addresses at the picked point that carry charge, heaviest
+   A POINT: the addresses at the picked point that carry charge, heaviest
    first, each with its charge, read off W exactly as the Point's own Charge
    is read off r.seats, so the card is what the number is made of. */
 var AV_RD_MAX=8;
@@ -1160,7 +1162,7 @@ function avReadDrill(b){
     return '<li class="avr-row" style="--c:'+seatCol(b)+'"><span class="avr-t"><b>'+esc(avTagNm(n.k))+'</b><i>'+fmtPct('weight',n.sq)+'</i></span></li>';}).join('')+'</ul>'
    +(L.length>AV_RD_MAX?'<p class="avin-h">'+(L.length-AV_RD_MAX)+' more, lighter</p>':'')
   :'<p class="avr-none">Nothing held here.</p>');
- avDrill('reading',h);}
+ avDrill('point',h);}
 /* A MASK PLACE: one story under the mask on screen, found by its own id
    (data-avsid, AVF-37) in the same reading the hero drew, so the card names
    the saboteur the frame round it names. The person's own words, so they

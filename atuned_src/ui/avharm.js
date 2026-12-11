@@ -258,7 +258,7 @@ function avhSayHTML(i){
  if(!L.length)return '';
  var mk=(typeof srcMark==='function')?srcMark('Source AI read these lines off your saved readings. They say what moved, never why.'):'';
  return '<div class="avhm-ai" aria-label="Source AI"><div class="avai-hd">'+mk+'<b>Source AI</b></div>'
-  +L.map(function(o){return '<p class="avhm-ln src-ai" data-say="reading" data-avhcite="'+esc(o.cite.join(' '))+'">'+esc(o.line)+'</p>';}).join('')+'</div>';}
+  +L.map(function(o){return '<p class="avhm-ln src-ai" data-say="reading" role="button" tabindex="0" data-avhcite="'+esc(o.cite.join(' '))+'">'+esc(o.line)+'</p>';}).join('')+'</div>';}
 function avhNextHTML(st){
  var d=avhNext(st); if(!d)return '';
  return '<div class="avhm-next" style="--c:'+d.c+'">'
@@ -285,6 +285,33 @@ function avhInfo(){
   +'<p class="ad-p avin-p"><b>Version.</b> Algorithm '+f.sig.alg+', fingerprint '+esc(f.sig.short)+'. Two people can share a fingerprint, so it never names anyone.</p>'
   +'<p class="ad-p avin-p"><b>Shown.</b> '+esc(avhWhenNm(f))+', '+Math.round(f.hz)+' Hz.</p>';
  if(onAv)avDrill('milestone',h); else rdShell(h);}
+/* A READING, the drill behind one of Source AI's lines, AVF-S3a, ported 11
+   December from the 6 December branch (5b296bcb), which wrote it against the
+   pill layout and stopped. The line again, wearing the mark and src-ai
+   together, and each thing it was read off by name and date, off the line's
+   own cite, so a person can see it was made from their record and nothing
+   else. A cite nobody can name is shown as what it is rather than dropped. */
+var AVH_TL_NM={first:'A first release', mark:'A mark', evidence:'Practice', outcome:'An outcome',
+ log:'A practice entry', review:'Your monthly look'};
+function avhItemWhen(t){return (typeof recWhen==='function')?recWhen(t):String(t).slice(0,16).replace('T',' ');}
+function avhCiteNm(c){
+ if(c==='now')return ['Your reading now',''];
+ var m=/^([a-z]+):(.*)$/.exec(c);
+ if(m&&AVH_TL_NM[m[1]]){var x=AVH.tl.filter(function(y){return y.type===m[1]&&String(y.id)===m[2];})[0];
+  return [AVH_TL_NM[m[1]], x?avhItemWhen(x.t):''];}
+ if(!isNaN(Date.parse(c)))return ['A saved reading', avhItemWhen(c)];
+ return [c,''];}
+function avhLineDrill(el){
+ if(typeof avDrill!=='function'||!el)return;
+ var line=el.textContent, cites=String(el.getAttribute('data-avhcite')||'').split(' ').filter(Boolean);
+ if(typeof srcLineOk==='function'&&!srcLineOk(line,{kind:'reading', text:'', ledger:null, target:null}))return;
+ var mk=(typeof srcMark==='function')?srcMark('Source AI read this line off your saved readings. It says what moved, never why.'):'';
+ avDrill('reading','<div class="avai-hd">'+mk+'<b>Source AI</b></div>'
+  +'<p class="avin-p src-ai">'+esc(line)+'</p>'
+  +'<p class="avin-h">Read from</p>'
+  +(cites.length?'<ul class="avin-list">'+cites.map(function(c){var n=avhCiteNm(c);
+    return '<li><span>'+esc(n[0])+'</span><i>'+esc(n[1])+'</i></li>';}).join('')+'</ul>'
+   :'<p class="avin-p">Nothing on the record. That is what the line says.</p>'));}
 
 /* ---------------- the strip ----------------
    Scrubbing writes nothing and is silent: it stops a sound that is
@@ -322,6 +349,11 @@ function avhBind(host,st){
   avhPlay(f);};
  var nw=q('[data-avhnow]'); if(nw)nw.onclick=function(){avhAt(AVH.fr.length-1);};
  var inf=q('[data-avhinfo]'); if(inf)inf.onclick=avhInfo;
+ /* a line is a press that opens what it was read from (avhLineDrill), by
+    keyboard too, since it is a paragraph and not a button by nature */
+ host.querySelectorAll('[data-avhcite]').forEach(function(ln){
+  ln.onclick=function(){avhLineDrill(ln);};
+  ln.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault(); avhLineDrill(ln);}};});
  var tl=q('[data-avhtl]');
  if(tl){
   tl.onkeydown=function(e){
@@ -524,6 +556,8 @@ AV_CSS+='\n'+[
  '.avhm-ai{display:flex;flex-direction:column;gap:8px;padding-top:4px;border-top:1px solid var(--edge-2)}',
  '.avhm-ai .avai-hd{display:flex;align-items:center;gap:8px;padding-top:12px}',
  '.avhm-ln{margin:0;font-size:15px;line-height:1.5}',
+ '.avhm-ln[data-avhcite]{min-height:44px;display:flex;align-items:center;cursor:pointer;border-radius:8px}',
+ '.avhm-ln[data-avhcite]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
  '.avhm-next{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}',
  '.avhm-go{min-height:var(--tap)}',
  'body.punch .avhm-st{border-color:transparent;background:var(--dim)}',

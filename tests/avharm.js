@@ -134,6 +134,19 @@ const ok=(c,m)=>{if(c)PASS++;else{FAIL++;console.log('  FAIL '+m);}};
  ok(rw.liveR&&rw.mid,'the live reading, W, S and the record are untouched while a past frame is shown');
  ok(JSON.stringify(rw.back)===JSON.stringify(rw.now0)&&!rw.wasBack&&rw.figBack&&rw.same,'Now puts back exactly what was there, read off the page: '+rw.back.join(' '));
  ok(JSON.stringify(rw.becoming)===JSON.stringify(rw.now0),'and on the Avatar view a stop left on the strip rewinds nothing');
+
+ /* AVF-S3a: a press on one of Source AI's lines opens what it was read off
+    in the Point section, the line again with the mark, and its sources */
+ const ld=await p.evaluate(async(setup)=>{
+  const w=t=>new Promise(r=>setTimeout(r,t));
+  eval(setup); AV.drill=null; await w(60);
+  const ln=document.querySelector('#avbody [data-avhcite]'); if(!ln)return {none:true};
+  const want=ln.textContent; ln.click(); await w(40);
+  const d=document.querySelector('#avinsp [data-avidrill="reading"]');
+  const o={line:d&&(d.querySelector('.src-ai')||{}).textContent===want, mark:!!(d&&d.querySelector('.src-mk')),
+   from:d?d.querySelectorAll('.avin-list li').length+(/Nothing on the record/.test(d.textContent)?1:0):0};
+  AV.drill=null; renderAvatar(); return o;},SETUP);
+ ok(!ld.none&&ld.line&&ld.mark&&ld.from>0,'a Source AI line opens its reading in the Point section, the line with the mark and what it was read from: '+JSON.stringify(ld));
  ok(!a.oneStrip&&!a.oneDelta&&a.oneN,'with one frame there is no strip and no move, and a row from before the signature is not a frame');
 
  console.log('\n=== AVF-16: the glyph ===');
