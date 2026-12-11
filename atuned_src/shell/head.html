@@ -9628,8 +9628,36 @@ body.tab-intake .lsec[data-sec="energetics"],body.tab-intake .lsec[data-sec="sel
    Insight is every tab's and stays first everywhere else. Selection is
    hidden here, so nothing renders beneath it either way. */
 body.tab-intake #rpanel>.lsec[data-sec="avsum"]{order:-3}
-body.tab-intake #rpanel>.lsec[data-sec="avrel"]{order:-2}
-body.tab-intake #rpanel>.lsec[data-sec="avbec"]{order:-1}
+body.tab-intake #rpanel>.lsec[data-sec="avrb"]{order:-2}
+/* THE AVATAR'S PANE SWITCH, AVF-34 (shell/body.html says why). Drawn only
+   while the columns stack and only on the Becoming view (body.avpn-on, set
+   by avPanePaint). Keyed by the id and never by a class: the first cut put
+   the class avpn on both the switch and the body, so the rule hiding the
+   switch on a wide screen hid the whole page, measured at 1600 as a body
+   0 pixels by 0. Sticky, so it stays reachable four screens down a pane;
+   the page is the scroller below 1181, so it sticks to the viewport. Its three
+   buttons share the row evenly, the same gap between each, and the row
+   stands one 10 pixel gap clear of the stage under it, the gap .mid already
+   keeps between its tracks. */
+#avpn{display:none}
+@media (max-width:1180px){
+ body.tab-intake.avpn-on #avpn{display:flex;order:-2;position:sticky;top:8px;z-index:20;
+  box-shadow:0 0 0 1px var(--edge),0 6px 18px rgba(0,0,0,.28)}
+ #avpn button{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+ #avpn svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+ /* Avatar: the ring and the figure, Point, and the work. Not the mask
+    half, and not the Mask section lent to the slot under the stage. */
+ body.tab-intake.avpn-fig .avs-stage>.avs-half:not(.avs-fighalf),
+ body.tab-intake.avpn-fig #avdetail>.lsec[data-sec="avmkin"]{display:none}
+ /* Mask: the mask half, and the Mask section under it, and nothing of the
+    figure's own work, which is about the ring's picked point */
+ body.tab-intake.avpn-mask .avs-stage>.avs-fighalf,
+ body.tab-intake.avpn-mask #avdetail>.lsec[data-sec="avinsp"],
+ body.tab-intake.avpn-mask #avbody .av>:not(.av-hd):not(.avs-stage):not(.avs-detail){display:none}
+ /* Summary: the right rail alone. The stage goes, its header with it, so
+    the switch is the first thing under the bar on every pane. */
+ body.tab-intake.avpn-sum #stage{display:none}
+ body.tab-intake.avpn-on:not(.avpn-sum) #rcol{display:none}}
 /* and on a phone, while Point and Mask are lent to the slot under the stage
    (avDetPlace, ui/avatarui.js), the left column holds nothing on this tab,
    so it goes rather than standing as an empty card */

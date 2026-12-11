@@ -2037,19 +2037,65 @@ function bmMaskGeo(G){
    px is in draw order, clusters first, heaviest saboteur first. When a
    patch has fewer places than stories, the ones that do not fit are counted
    in over and said in the name, never dropped without a word. */
+/* WHAT EACH STORY STILL CARRIES, AND WHO IT IS, read once per reading for the
+   whole record, so a story under two masks has one weight and one id in both.
+
+   THE WEIGHT, AVF-27. atomIndex hands every story's own deposit at every
+   address it landed on (a.amt), and bmMaskRead read that list to decide
+   which stories were under a mask and dropped the amount, so a lit place
+   could only ever say "carrying" and never "how much". An address's live
+   charge (n.sq) is not a sum of deposits: compute() spreads S.charge by
+   susceptibility and adds S.addr on top, both scaled. So a story's weight is
+   its share of what the address still carries, n.sq times its deposit over
+   every story's deposit there, summed over its addresses. A release lowers
+   n.sq, so the weight falls with it; a heavier story written beside a light
+   one takes the larger share. Charge an address holds from no story at all
+   (the intake, a seed) is shared out among the stories there, because a
+   story is the only thing a place can draw; that is an over count on a
+   profile with a heavy intake, said here and not hidden. ref is the heaviest
+   story on the record, so a ramp is read against the person's own heaviest
+   and not against a constant this file would have to guess.
+
+   THE ID, AVF-37. A place is not a story's identity: bmMaskRead centres the
+   blocks on every read, so one release can move a dozen stories a column.
+   The entry's index is not one either, it moves when anything before it
+   goes. The engine already keys an entry by its time, traceStoryIds (engine/
+   trace.js, 19.B7), with #1, #2 for two stamped the same instant, and the
+   trace graph and the Insight evidence both name a story that way, so this
+   is that id and not a third. */
+var BMSW={r:null, by:null, v:null};
+function bmStoryWeigh(r,by){
+ if(BMSW.v&&BMSW.r===r&&BMSW.by===by)return BMSW.v;
+ var cp=(typeof CURP!=='undefined')?CURP:null, ents=(cp&&cp.story&&cp.story.entries)||[];
+ var v={id:(typeof traceStoryIds==='function')?traceStoryIds(cp)
+  :ents.map(function(e,i){return 'entry#'+i;}), w:{}, ref:0};
+ W.forEach(function(n){var list=by[n.i]; if(!list||!list.length||!(n.sq>0))return;
+  var tot=list.reduce(function(a,x){return a+(x.amt>0?x.amt:0);},0); if(!(tot>0))return;
+  list.forEach(function(x){if(x.amt>0)v.w[x.ei]=(v.w[x.ei]||0)+n.sq*x.amt/tot;});});
+ Object.keys(v.w).forEach(function(ei){if(v.w[ei]>v.ref)v.ref=v.w[ei];});
+ BMSW.r=r; BMSW.by=by; BMSW.v=v;
+ return v;}
 function bmMaskRead(k,r){
  var by=(typeof atomIndex==='function')?(atomIndex()||{}):{};
  if(k.rd&&k.rd.r===r&&k.rd.by===by)return k.rd;
- var rd=k.rd={r:r,by:by,px:[],cl:[],loose:0,n:0,over:0,at:{}};
+ var rd=k.rd={r:r,by:by,px:[],cl:[],loose:0,n:0,over:0,at:{},wref:0,sid:{}};
  if(!r||r.unread)return rd;
- var st={}, list=[];
+ var st={}, list=[], wg=bmStoryWeigh(r,by);
  W.forEach(function(n){
   if(k.m.b.indexOf(n.b)<0||n.sq<1)return;
   (by[n.i]||[]).forEach(function(a){var s=st[a.ei];
-   if(!s){s=st[a.ei]={ei:a.ei,t:a.t,ids:{}};list.push(s);}
+   /* id and w are additive, AVF-37 and AVF-27, and nothing the Body draws
+      reads them: id is the entry's own identity, which survives the
+      re-centring below that moves every place a story is drawn on, and w is
+      the share of what still carries that this story put down, which this
+      reading used to see in a.amt and throw away */
+   if(!s){s=st[a.ei]={ei:a.ei,t:a.t,ids:{},id:wg.id[a.ei]||('entry#'+a.ei),w:wg.w[a.ei]||0};list.push(s);}
    s.ids[n.i]=1;});});
  list.sort(function(a,b){return a.ei-b.ei;});
- rd.n=list.length;
+ rd.n=list.length; rd.wref=wg.ref;
+ /* every story under the mask by id, drawn or counted in over, so a story
+    pushed out of a full patch is not read as one that left it */
+ rd.sid={}; list.forEach(function(s){rd.sid[s.id]=1;});
  /* r.sabs is heaviest first, so the first one a story touches is the
     heaviest. A named saboteur and an overshot one can stand on the same
     addresses; a story is one pixel, so it goes to one of them. */

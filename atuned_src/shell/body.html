@@ -887,6 +887,25 @@
  </div>
  <div class="mid">
 
+  <!-- THE AVATAR'S PANE SWITCH, PHONE AND STACKED WIDTHS ONLY, 11 December,
+       AVF-34, the team's pick open to his correction. Below 1181 the three
+       columns stack, and the Avatar's Becoming view ran about 5100 pixels
+       at 390: the ring, the masks, Point and Mask lent under them, the
+       work, then the whole right rail. Three panes, one showing: Avatar is
+       the ring and figure with Point and the work under it, Mask is the
+       mask stage with its Mask section, Summary is the right rail. It is
+       the app's own .seg, the segmented row the theme switch and the
+       Story's sort already use, rather than a new control. It is a child of
+       .mid and not of the stage, because the Summary pane hides the stage.
+       Shown only by body.avpn-on (avPanePaint, ui/avatarui.js) inside the
+       stacked media query in head.html, so at 1181 and up it is never
+       drawn and the desktop grid never sees it. -->
+  <nav class="seg" id="avpn" role="tablist" aria-label="Avatar panes">
+   <button type="button" role="tab" data-avpn="fig" aria-pressed="true" aria-selected="true"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-4 3.5-6 7-6s6.2 2 7 6"/></svg><span>Avatar</span></button>
+   <button type="button" role="tab" data-avpn="mask" aria-pressed="false" aria-selected="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M7.2 10.2c1.4-1.4 3-1.4 4 0M12.8 10.2c1-1.4 2.6-1.4 4 0"/><path d="M9 15.2c1.8 1.4 4.2 1.4 6 0"/></svg><span>Mask</span></button>
+   <button type="button" role="tab" data-avpn="sum" aria-pressed="false" aria-selected="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M8 15.5v-3M12 15.5v-7M16 15.5v-5"/></svg><span>Summary</span></button>
+  </nav>
+
   <!-- ============ LEFT RAIL ============ -->
   <div class="col" id="lcol"><div class="glass panel sc" id="lpanel">
    <!-- THE COLUMN CLOSES. EZ in TASKS.md, his words: "I want to be able to
@@ -1646,7 +1665,8 @@
         (the left rail's note above). Summary first, the whole avatar added
         up (avSumPaint, ui/avatarui.js: Whole, Held, the leading mask, the
         tags and the four Energy dials); then Release, the bank as a whole,
-        moved here from the left rail; then Become. All three sit ABOVE
+        moved here from the left rail, and Become, one section since 11
+        December with a switch between them (below). Both sit ABOVE
         Selection, which stays the rail's last section (the 18 November
         ruling, tests/insightrail.js). The Point section that stood here
         moved to the left rail. -->
@@ -1654,13 +1674,24 @@
     <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M8 15.5v-3M12 15.5v-7M16 15.5v-5"/></svg>Summary</span><i></i></button>
     <div class="lsec-bd"><div id="avsum"></div></div>
    </div>
-   <div class="lsec av-rail open" data-rail="right" data-sec="avrel">
-    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6" stroke-dasharray="2.2 2"/><path d="M5 20c.8-4 3.5-6 7-6s6.2 2 7 6" stroke-dasharray="2.2 2"/></svg>Release</span><i></i></button>
-    <div class="lsec-bd"><div id="avrel"></div></div>
-   </div>
-   <div class="lsec av-rail open" data-rail="right" data-sec="avbec">
-    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5V5.5M6 11l6-6 6 6"/></svg>Become</span><i></i></button>
-    <div class="lsec-bd"><div id="avbec"></div></div>
+   <!-- RELEASE AND BECOME ARE ONE SECTION WITH A RING SWITCH, 11 December,
+        AVF-33, the team's pick open to his correction. They stood as two
+        open sections, two ranked lists stacked one under the other, and the
+        4 December baseline (AVF-S1) counted about 47 things to press on the
+        Avatar's first screen at 1600 against a target under 12. Each list
+        kept every row and every press; what changed is that one shows at a
+        time. The header is the switch: two rings, the same two marks the
+        sections carried, the picked one lit gold the way an open header is.
+        It is data-fixed, so it never folds, because a fold beside a switch
+        would be two controls for one question. #avrel and #avbec keep their
+        ids and their writer, avRailPaint; the switch only sets which is
+        hidden (avRbPaint, ui/avatarui.js). -->
+   <div class="lsec av-rail open" data-rail="right" data-sec="avrb" data-fixed>
+    <div class="lsec-hd avrb-hd" role="tablist" aria-label="Release or become">
+     <button type="button" role="tab" class="avrb-t" data-avrb="rel" aria-controls="avrel" data-tip-t="Release" data-tip="What Source AI heard, and what your body holds, in the order your release runs them."><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6" stroke-dasharray="2.2 2"/><path d="M5 20c.8-4 3.5-6 7-6s6.2 2 7 6" stroke-dasharray="2.2 2"/></svg><span>Release</span></button>
+     <button type="button" role="tab" class="avrb-t" data-avrb="bec" aria-controls="avbec" data-tip-t="Become" data-tip="The practices and lines to add to a ritual, from what you said is yours."><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5V5.5M6 11l6-6 6 6"/></svg><span>Become</span></button>
+    </div>
+    <div class="lsec-bd"><div id="avrel" role="tabpanel" aria-label="Release"></div><div id="avbec" role="tabpanel" aria-label="Become" hidden></div></div>
    </div>
    <!-- THE CLIENT, THE PRACTITIONER'S INFO RAIL, 29 November. His words:
         "the right practitioner rail will give information on that particular

@@ -149,7 +149,11 @@ var AV={sel:null, area:null, arch:null, trace:null, q:null,
     questions passed over in silence, and the Heard rows a person said No to.
     None is on the record: a Heard row reaches the record only through its
     Yes, which is a tag (avTagSet), and the rest is a conversation. */
- said:{}, quiet:{}, no:{}};
+ said:{}, quiet:{}, no:{},
+ /* which of Release and Become the right rail's one section shows (AVF-33),
+    and which pane a stacked screen shows (AVF-34). Both are views, not the
+    record, so neither is saved; a new person starts on Release and Avatar. */
+ rail:'rel', pane:'fig'};
 var AV_KEY='atuned-avatar-side';
 /* the seven areas and their angles are redesign-GG's own, so a satellite sits
    where it sat on the page he approved. The one word names are placeholders
@@ -2007,11 +2011,11 @@ var AV_CSS=[
     longer does the darkening: it is already baked into the fill colour
     avmkHero now draws. .on therefore reads at full opacity, same as the
     light and unread states; it is the colour, not the alpha, that marks
-    an obstruction now. A charge-weighted ramp inside that dark range is
-    real and wanted (the review's own finding) but has no data to ramp on
-    yet: bmMaskRead (ui/map.js) reads and then discards a story's own
-    remaining amount, so it stays flat until that deposit-weighted charge
-    is built, tracked separately, not faked here with a guessed value. */
+    an obstruction now. The charge-weighted ramp inside that dark range,
+    the review's own finding, landed 11 December (AVF-27): bmMaskRead
+    (ui/map.js) stopped discarding a story's amount, and the fill runs from
+    24 percent for the lightest story still carrying down to 10 for the
+    heaviest, every step of it above the same floor (avmkMix, ui/avmask.js). */
  '.avmk-px{opacity:.55}',
  '.avmk-px.unread{opacity:.75}',
  '.avmk-px.on{opacity:1}',
@@ -2092,6 +2096,17 @@ var AV_CSS=[
     draws its own card), so Become takes the same 16 pixels Insight's text
     sits in at, and nothing in it is pressed against the rail's edge */
  '#avsum,#avrel,#avbec{padding:0 16px}',
+ /* THE RING SWITCH, AVF-33. Two rings in the header row, the two marks the
+    sections used to carry, each inside a ring. The picked one is gold, ring
+    and word, the colour an open header reads in; the other is the colour a
+    shut header reads in. Ring, never fill, the house rule for icons. */
+ '.avrb-hd{justify-content:flex-start;gap:8px;cursor:default}',
+ '.avrb-t{display:inline-flex;align-items:center;gap:8px;min-height:var(--tap,44px);padding:0 12px 0 0;border:0;border-radius:999px;background:transparent;color:var(--mid);font:inherit;letter-spacing:inherit;cursor:pointer;transition:color var(--t-micro,.12s) var(--ease-out,ease)}',
+ '.avrb-t:hover{color:var(--ink)}',
+ '.avrb-t:focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
+ '.avrb-t .lsec-ic{width:30px;height:30px;padding:6px;box-sizing:border-box;border-radius:50%;border:1px solid var(--edge-2)}',
+ '.avrb-t[aria-selected=true]{color:var(--gold)}',
+ '.avrb-t[aria-selected=true] .lsec-ic{border-color:var(--gold)}',
  '.avsm{display:flex;flex-direction:column;gap:16px;padding:4px 0 16px}',
  '.avsm .avh-tagsum{margin:0}',
  '.avsm-mk{font-size:15px}',
@@ -2542,6 +2557,7 @@ function renderAvatar(){
  if(AV.who!==who){AV.who=who; AV.arch=null; AV.trace=null; AV.q=null; AV.seat=null; AV.graphOpen=false;
   AV.ask={}; AV.drafts={}; AV.edit=null; AV.tag=null; AV.tagOpen=false; AV.tagQ='';
   AV.idEdit=false; AV.shedEdit=false; AV.side=null; AV.said={}; AV.quiet={}; AV.no={}; AVF.open=false; AV.drill=null;
+  AV.rail='rel'; AV.pane='fig';
   /* the saboteur picked in the Mask section is one person's too */
   if(typeof AVMK!=='undefined'){AVMK.sab=null; AVMK.hov=null;}
   /* and the Harmonics frame and its sound are one person's too (AVF-17) */
@@ -2592,7 +2608,7 @@ function renderAvatar(){
     point and the mask on the left, the summary on the right */
  avFigMount(st); avInspPaint(st);
  if(typeof avMkInPaint==='function')avMkInPaint(st);
- avSumPaint(st);}
+ avSumPaint(st); avPanePaint();}
 /* POINT AND MASK COME RIGHT AFTER THE STAGE ON A PHONE, 6 December, the
    review of the new layout: under 1180 the columns stack, centre first, so
    the left rail's two sections, the detail of what a person just tapped on
@@ -2656,7 +2672,7 @@ function avRefresh(){
  /* a showing with nothing to repaint still places Point and Mask: measured
     at 390, a profile loaded before the tab was pressed left them in the
     left rail four screens down, because only a paint called avDetPlace */
- else{avShowIntake(); avFigWake(); avDetPlace();}}
+ else{avShowIntake(); avFigWake(); avDetPlace(); avPanePaint();}}
 /* THE LENS WOKE ONLY ON A REPAINT, AND A REPAINT IS SKIPPED WHEN NOTHING
    MOVED. Found 6 December on branch avatar-finish-6dec (5b296bcb) and
    carried here, because the figure on the left half of the stage is the same
@@ -3318,6 +3334,10 @@ function avAiStep(key,said){
  var bi=key.split('|'), b=bi[0], i=+bi[1];
  if(!AV_ASK[b])return;
  if(said)AV.said[key]=said; else{AV.quiet[key]=true; delete AV.said[key];}
+ /* what an answer is heard as lands under Release's Heard, and since AVF-33
+    Release and Become share one section, so an answer given while Become
+    was showing turned up nowhere a person could see. It turns the switch. */
+ if(said)AV.rail='rel';
  AV.ask[b]=i+1;
  if(AV.ask[b]>=AV_ASK[b].ask.length){var nx=BANDS[BANDS.indexOf(b)+1]; if(nx){AV.seat=nx; AV.face='story';}}
  renderAvatar();}
@@ -3441,7 +3461,59 @@ function avBecRail(st){
     +(showOnly()?'':'<button type="button" class="btn avr-b" data-avbline="'+esc(x.key)+'" aria-label="Add '+esc(x.text)+'">Add</button>')+'</li>';}).join('')+'</ul>'
   :'<p class="avr-none" data-say="empty">Name who you are becoming, or tag a pattern, and its opposite shows here.</p>';
  return out+'</div>';}
+/* THE RING SWITCH OVER RELEASE AND BECOME, AVF-33, 11 December (shell/
+   body.html says why there is one section). Both lists are still painted on
+   every paint, so a hidden one is never stale when it is switched to and
+   everything that reads #avrel or #avbec reads what it always read. The
+   switch sets hidden on one panel and aria-selected on its ring, and does
+   not repaint the page: nothing either list reads has moved. */
+function avRbPaint(){
+ var on=AV.rail==='bec'?'bec':'rel';
+ document.querySelectorAll('[data-avrb]').forEach(function(b){
+  var me=b.dataset.avrb===on;
+  b.setAttribute('aria-selected',String(me)); b.tabIndex=me?0:-1;
+  if(!b._w){b._w=1; b.onclick=function(){AV.rail=b.dataset.avrb; avRbPaint();};
+   /* the arrow keys move between the two rings, as a tablist's do */
+   b.onkeydown=function(e){if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+    e.preventDefault(); AV.rail=AV.rail==='bec'?'rel':'bec'; avRbPaint();
+    var n=document.querySelector('[data-avrb="'+AV.rail+'"]'); if(n)n.focus();};}});
+ var L=document.getElementById('avrel'), R=document.getElementById('avbec');
+ if(L)L.hidden=on!=='rel';
+ if(R)R.hidden=on!=='bec';}
+/* THE PANE SWITCH ON A STACKED SCREEN, AVF-34 (shell/body.html says why).
+   body.avpn-on draws it and body.avpn-<pane> picks what shows; head.html's
+   stacked media query holds every rule, so above 1180 the classes are set
+   and change nothing. Only the Becoming view has three panes: Harmonics,
+   Boundary and Purpose are one column already, so there the switch goes
+   and nothing is hidden. A press puts the top of the new pane under the
+   switch when the page had been scrolled past it, never further down. */
+var AV_PANES=['fig','mask','sum'];
+function avPanePaint(){
+ var cl=document.body.classList, live=typeof S!=='undefined'&&S.tab===TAB.INTAKE&&AV.sub==='becoming';
+ if(AV_PANES.indexOf(AV.pane)<0)AV.pane='fig';
+ AV_PANES.forEach(function(k){cl.toggle('avpn-'+k,live&&AV.pane===k);});
+ cl.toggle('avpn-on',live);
+ document.querySelectorAll('[data-avpn]').forEach(function(b){
+  var me=b.dataset.avpn===AV.pane;
+  b.setAttribute('aria-pressed',String(me)); b.setAttribute('aria-selected',String(me));
+  if(!b._w){b._w=1; b.onclick=function(){
+   AV.pane=b.dataset.avpn; avPanePaint();
+   /* the page's scroller below 1181 is body and not the window, measured:
+      window.scrollY stayed 0 while the page moved, so it is found, not
+      assumed. Stuck, the switch sits lower than where .mid starts, and that
+      difference is how far up the new pane's top is. */
+   var nav=document.getElementById('avpn'), mid=nav&&nav.parentNode;
+   if(mid){var sc=mid.parentElement;
+    while(sc&&sc!==document.documentElement){var oy=getComputedStyle(sc).overflowY;
+     if((oy==='auto'||oy==='scroll')&&sc.scrollHeight>sc.clientHeight)break; sc=sc.parentElement;}
+    sc=sc||document.scrollingElement;
+    var d=nav.getBoundingClientRect().top-mid.getBoundingClientRect().top;
+    if(d>0&&sc)sc.scrollTop-=d;}
+   /* the figure's loop stops on a host with no box, so a pane that shows
+      it again hands the renderer back, the same wake a skipped repaint uses */
+   if(AV.pane==='fig')avFigWake();};}});}
 function avRailPaint(st){
+ avRbPaint();
  var L=document.getElementById('avrel'), R=document.getElementById('avbec');
  if(L){L.innerHTML=avRelRail(st);
   L.querySelectorAll('[data-avhyes]').forEach(function(el){el.onclick=function(){
