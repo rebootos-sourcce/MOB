@@ -2813,6 +2813,37 @@ ok(MIRROR.some(m=>m.k==='IL'&&m.up==='Grace'&&m.dn==='Shadow'),'light is Grace a
   ok(darkRead(0.9,70,{hys:[hy('Predatory',7)],psychopathy:{named:'Psychopathy'}}).step===null,
    'and nothing is named outside the dark read');}
 
+ /* THE DARK STEPS IN ONE ORDER, 11 December, board ref
+    hyper-complex-ordering-inferred. The book gives three orders (line 3525,
+    lines 5553 to 5554, lines 5564 to 5568 of the May 2026 manuscript) and the
+    27 October ruling settles only the rungs. The order is read off the axis
+    the book names at line 5568 and he named in TASKS.md SM16, empathy, and
+    each step's stage is data on its row. BOOK-ERRATA.md item 32. */
+ {const seqOf=nm=>E.descentSeq(E.descentStep(nm));
+  const order=['Narcissism','Machiavellianism','Sociopathy','Psychopathy'];
+  ok(JSON.stringify(E.DESCENT_EMPATHY)==='["selective","suppressed","absent","structural"]',
+   'the empathy axis runs selective, suppressed, absent, structural, the book\'s own "selective availability to suppression to structural absence" (line 5568), got '+JSON.stringify(E.DESCENT_EMPATHY));
+  ok(order.every((nm,i)=>seqOf(nm)===i),
+   'Narcissism, Machiavellianism, Sociopathy, Psychopathy, in that order on the empathy axis, as line 3525 and lines 5564 to 5568 have it and against line 5554\'s Machiavellianism last, got '+JSON.stringify(order.map(seqOf)));
+  ok(E.descentStep('Narcissism').empathy==='selective'&&E.descentStep('Machiavellianism').empathy==='suppressed',
+   'Narcissism keeps empathy selective (line 5564) and Machiavellianism suppresses it, "there is something to suppress" (line 5568)');
+  ok(E.descentStep('Sociopathy').empathy==='absent'&&E.descentStep('Psychopathy').empathy==='structural',
+   'Sociopathy has it absent (line 3525, "narcissism plus lack of empathy" at line 5553) and Psychopathy structurally absent, "from sociopath to psychopath" (TASKS.md SM16)');
+  /* the rungs agree with the 27 October ruling: no step on a lower rung sits deeper than one on a higher */
+  const rung={'complex':0,'hyper complex':1,'super complex':2};
+  ok(order.every((nm,i)=>i===0||rung[E.descentStep(nm).kind]>=rung[E.descentStep(order[i-1]).kind]),
+   'and the order never puts a hyper complex above the super complex, which the 27 October ruling makes Psychopathy');
+  /* darkRead walks the table deepest first by position, so the table must hold the order too */
+  const pos=order.map(nm=>DESCENT.indexOf(E.descentStep(nm)));
+  ok(pos.every((p,i)=>p>=0&&(i===0||p>pos[i-1])),
+   'and the DESCENT table holds them in that order, because the dark read lights the deepest tied step by its place in it, got '+JSON.stringify(pos));
+  ok(DESCENT.filter(d=>d.empathy!==undefined).every(d=>E.DESCENT_EMPATHY.indexOf(d.empathy)>=0),
+   'every stage a row names is one the axis carries, never a word the sequence cannot place');
+  ok(E.descentUntied(true)===E.descentStep('Machiavellianism')&&E.descentUntied(false)===E.descentStep('Narcissism'),
+   'with no chain behind it the floor names the deepest untied stage, Machiavellianism, and above the floor the shallowest, Narcissism, read off the stages and not off two typed names');
+  ok(darkRead(0.9,25).step===E.descentStep('Narcissism')&&darkRead(0.9,15).step===E.descentStep('Machiavellianism'),
+   'and the dark read still names the same untied step on either side of CQ 21 that it named before the stages existed');}
+
  /* THE NAMED SUPER COMPLEX IN THE ENGINE, 26 October. The contract, held on
     every field the roster and a drive at named saboteurs can make: r.psychopathy
     is set exactly when a Grandiosity and a Predatory hyper complex are both
