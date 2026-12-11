@@ -620,9 +620,13 @@ against a known good case on every run (AK, chData's coherence). The torus
 rings' own seat openness (charSeatState over seatField and bandIg) is printed
 beside auricField's, seat by seat, and reported, not gated.
 
-Checked both ways: on main at ac49c066 the 14 wiring checks fail and the
-other 33 pass; on a scratch build with `auraOf` reading `auricField` every
-paint check passes.
+It also holds the converse (AV8, AC8): Gordon painted with Rosa's field
+paints as Rosa does, with Vitality's breath divided out, so a second aura
+source cannot hide behind the first.
+
+Checked both ways: on main at ac49c066 it reads 36 passed, 17 failed, every
+red the wiring; merged with the wiring at 688232f3f it reads 53 passed, 0
+failed on three runs.
 
 ## Equivalence
 

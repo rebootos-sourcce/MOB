@@ -18,9 +18,14 @@
          on two real roster people far apart (Rosa, cleared; Gordon,
          collapsed). Green on main, because the function was always right.
      AS  part B, the source: auricField has a real caller under atuned_src/ui
-         once comments and strings are stripped, and nothing under ui writes
-         the aura's target (auraT) except its starting value or a function
-         that itself reads auricField. Red on main.
+         once comments and strings are stripped (red on main), and there is
+         one aura: at most one place under ui writes the aura's target
+         (auraT) besides its ember start. FIRST CUT WAS TOO NARROW: it also
+         demanded the writing function call auricField itself, which failed
+         the real wiring, where chData calls it once and the scene's auraOf
+         is handed the result through feed(). Whether that one writer is
+         driven by auricField and by nothing else is asked of the paint, in
+         AV5, AV6 and AV8, where it cannot be fooled by a name.
      AV  part C, the Avatar's aura layer, painted. The test that cannot pass
          for the wrong reason: Rosa and Gordon already paint differently on
          main, through coherence and the cloud's colours, so "the two differ"
@@ -31,9 +36,17 @@
      AC  the same, on the Character page's room light (chAura,
          ui/character.js), which reads the same scene colour. Held, not
          assumed, per Agent 3's audit.
+     AV8 nothing else decides: Gordon painted with Rosa's field must paint as
+         Rosa does, though his charges, coherence and pose are all still his.
+         A second, competing aura source would show here. Red on main. AC8
+         is the same on the Character page.
      AK  the method itself, against a known good case first: the same
-         replace-and-redraw on chData, which the scene is known to read,
-         must move the paint. If AK fails, AV and AC prove nothing.
+         replace-and-redraw on chData, forcing it to say unread, must take
+         the paint to nothing, which both pages do for an unread reading on
+         main and on the wiring alike. If AK fails, AV and AC prove nothing.
+         FIRST CUT forced chData's coherence to nought, which assumed
+         coherence drives the aura; the wiring retires exactly that, so the
+         control went red on a correct build.
      AT  REPORTED, NOT GATED. The torus rings on the same view take each
          seat's openness from charSeatState fed seatField's means and
          bandIg (chData, ui/character.js), not from auricField's r.seats
@@ -125,8 +138,8 @@ files.forEach(f=>{const s=strip(fs.readFileSync(path.join(UI,f),'utf8'));
 say('auricField called at: '+(calls.join(', ')||'nowhere'));
 writes.forEach(w=>say('auraT written at '+w.at+' in '+w.fn+' = '+w.rhs+(w.reads?'  (reads auricField)':'')));
 ok(calls.length>0,'AS1: auricField has a caller under atuned_src/ui; on main it has none, which is the bug');
-const rogue=writes.filter(w=>!w.reads&&!/^EMBER\.slice\(\)$/.test(w.rhs));
-ok(rogue.length===0,'AS2: nothing writes the aura target except its ember start or a function that reads auricField, '+JSON.stringify(rogue.map(w=>w.at+' '+w.fn)));
+const writers=[...new Set(writes.filter(w=>!/^EMBER\.slice\(\)$/.test(w.rhs)).map(w=>w.fn))];
+ok(writers.length<=1,'AS2: one aura, at most one function under ui writes its target besides the ember start, '+JSON.stringify(writers));
 
 /* ---------- parts C, the paint ---------- */
 let chromium=null;try{chromium=require('playwright').chromium;}catch(e){}
@@ -177,7 +190,7 @@ let chromium=null;try{chromium=require('playwright').chromium;}catch(e){}
      el=document.querySelector('#masksview .chp-aura');}
     const cs=el?el.style.getPropertyValue('--aura'):'';
     return {scene:!!sc,aura:sc&&sc.aura?sc.aura.map(v=>Math.round(v)):null,
-     css:cs?cs.split(',').map(Number):null,op:el?+el.style.opacity:null,calls:n,
+     css:cs?cs.split(',').map(Number):null,op:el?+el.style.opacity:null,calls:n,vit:sc?(sc.unread?0:+sc.vit||0):0,
      shown:!!el&&el.getClientRects().length>0,swapped:over?window[over.name]!==real:false};}
    finally{if(over)window[over.name]=real;}},[surface,nm,over]);
   const fieldOf=nm=>pg.evaluate(nm=>{loadP(PEOPLE.findIndex(x=>x.nm===nm));return auricField(compute());},nm);
@@ -205,17 +218,29 @@ let chromium=null;try{chromium=require('playwright').chromium;}catch(e){}
    /* and the other way: Gordon given Rosa's field moves toward Rosa */
    const gx=await read(surf,'Gordon',{name:'auricField',donor:rField});
    ok(moved(g0,gx),T+'6: '+tag+'Gordon painted with Rosa\'s field is not Gordon\'s paint, '+dsc(g0)+' against '+dsc(gx));
+   /* the pool's held opacity also carries Vitality's breath, ruled in
+      round PE and on both pages before this task: at rest it sits at
+      1-sw/2 of its strength, sw=.12+.2*vit. That is the one other reading
+      allowed to touch it, so it is divided out and the colour and the
+      strength left are compared. First cut compared the raw opacity and
+      read Gordon's lower Vitality as a competing aura. */
+   const str=a=>a.op/(1-(.12+.2*a.vit)/2);
+   ok(!!(r0.css&&gx.css)&&r0.css.every((v,k)=>Math.abs(v-gx.css[k])<6)&&Math.abs(str(r0)-str(gx))<.02,
+    T+'8: '+tag+'and nothing else decides it: Gordon painted with Rosa\'s field paints as Rosa does, Vitality\'s breath divided out, '
+    +dsc(r0)+' strength '+str(r0).toFixed(3)+' against '+dsc(gx)+' strength '+str(gx).toFixed(3));
    /* put back: the same person reads the same paint again, so 5 and 6 are
       not a drift of the clock */
    const r1=await read(surf,'Rosa');
    ok(!moved(r0,r1),T+'7: '+tag+'with auricField put back Rosa paints as she did, '+dsc(r1));
   }
 
-  /* AK, the method against a known good case: chData is read by both
-     scenes, so a coherence forced to nought through it must move the paint.
-     Run on the Avatar, where the layer is off by default. */
-  const k0=await read('avatar','Rosa'),kx=await read('avatar','Rosa',{name:'chData',patch:{coh:0}});
-  ok(kx.calls>0&&moved(k0,kx),'AK: '+tag+'the replace and redraw method catches an input the scene does read (chData coherence to nought), '+dsc(k0)+' against '+dsc(kx));
+  /* AK, the method against a known good case: chData feeds both scenes,
+     and an unread reading paints no aura on either, before the wiring and
+     after it. Forced through the same replace and redraw, it must move the
+     paint, or the method is blind. */
+  for(const surf of ['avatar','character']){
+   const k0=await read(surf,'Rosa'),kx=await read(surf,'Rosa',{name:'chData',patch:{unread:true}});
+   ok(kx.calls>0&&kx.op===0&&moved(k0,kx),'AK: '+tag+surf+': the replace and redraw method catches an input the scene does read (chData forced unread), '+dsc(k0)+' against '+dsc(kx));}
 
   /* AT, the torus against the auric field, on the page, the same people */
   if(W===1600)for(const nm of ['Rosa','Gordon']){const p=people[nm];

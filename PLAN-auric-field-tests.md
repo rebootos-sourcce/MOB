@@ -32,9 +32,8 @@ charfield.js belong to Agent 1 (branch harmonic-wire-auric-field-11dec).
        wiring) and record which checks go red. Those reds are the before.
 9. [x] Register the gate: tests/README.md and .github/workflows/deploy.yml.
 10. [x] Run node tests/engine.js and the new gate, three runs for flake.
-11. [ ] PENDING: Agent 1's branch had no commits and was not on origin at 11 Dec, last checked at commit time. When Agent 1's branch has the wiring, build it and run the gate on it.
-        If it is not there, write down exactly what is pending.
-12. [ ] Commit on harmonic-wire-auric-field-tests-11dec and push. Do not merge.
+11. [x] Agent 1's wiring at 688232f3f, merged in a scratch branch, built, run: 53 passed, 0 failed, three runs.
+12. [x] Commit on harmonic-wire-auric-field-tests-11dec and push. Do not merge.
 
 Results, 11 December, main at ac49c066:
 - tests/auricfield.js: 33 passed, 14 failed, identical on three runs. The 14 are
@@ -48,3 +47,16 @@ Results, 11 December, main at ac49c066:
 - Separate finding: under reduced motion the Character room light can keep the
   previous person's colour (Gordon painted 234,195,114, Rosa's). Repro in the
   report.
+
+Second pass, after the wiring landed (688232f3f):
+- Two of my own heuristics failed a correct build. AS2 demanded the aura
+  writer call auricField itself; the wiring calls it once in chData and feeds
+  the result. Now: one aura writer, and the paint checks prove what drives it.
+  AK forced coherence to nought, assuming coherence drives the aura; the
+  wiring retires that. Now: forced unread, which paints nothing on both builds.
+- Added AV8/AC8, nothing else decides: Gordon with Rosa's field paints as Rosa.
+  First version compared raw opacity and read Vitality's breath as a rival;
+  Vitality is divided out, by its ruled formula.
+- Main: 36 passed, 17 failed. Merged: 53 passed, 0 failed, three runs.
+  Engine 9372 passed, 0 failed on the merge.
+- The reduced motion stale colour is gone on the merged build.
