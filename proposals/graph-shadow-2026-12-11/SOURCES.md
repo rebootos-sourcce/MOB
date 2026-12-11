@@ -1,5 +1,15 @@
 # Greed against Fraud: the reading behind the layer 4 correction
 
+**Adopted, 11 December.** The owner made his call: the derived Greed fix
+stands and the candidate data is canon. The build now reads it through
+`tools/shadow-canon.js`, which carries this folder's method into
+`engine/data/infernofet.js` and ties twelve DESCENT figure rows to their
+layers. That tool's header says what changed from this proposal and why
+(every layer takes its derived row; layer 6 is re-traced and layers 5 and 9
+take a cited third fetter, so the nine rows are distinct). This folder is
+kept as the research record. Everything below is the proposal as it was
+written, and its "not canon" line is history now.
+
 A proposal for the owner. Not canon, not runtime. Nothing in `atuned_src/`,
 `engine.js` or `source.html` reads anything in this folder, and the DESCENT
 rows in `engine/data/compass.js` keep refusing fetter, saboteur and complex

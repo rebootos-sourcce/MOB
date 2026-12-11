@@ -148,7 +148,8 @@ function inventory(T) {
      (engine/data/codes.js) wrote canon.json's parts for every complex and
      hyper complex as codes, so Narcissism (X04: S02, S06, S11) and
      Machiavellianism (X27: X05, X01) carry their construction as data and
-     still read half here. fam and pair are the tie descentHeld() reads, and
+     still read half here. fam, pair and (since 11 December) layer are the
+     tie descentHeld() reads, and
      they are not added to a row to move this number: that changes what the
      dark read lights. So the part list counts too, read through the codes
      door by the step's own name, and a step whose structure code has no
@@ -158,7 +159,7 @@ function inventory(T) {
   const built = nm => { const r = T.codeOf ? T.codeOf(nm, { kind: 'structure' }) : null; return !!(r && r.ok && PARTS.has(r.code)); };
   T.DESCENT.forEach(d => {
     const c = d.content || {}, rp = (c.researchPasses || []).length;
-    add('Descent (' + d.kind + ')', 'descent:' + d.nm, d.nm, { def: +prose(d.d), prov: +prose(c.inferenceBasis), joins: (d.fam || d.pair || built(d.nm)) ? 1 : 0.5,
+    add('Descent (' + d.kind + ')', 'descent:' + d.nm, d.nm, { def: +prose(d.d), prov: +prose(c.inferenceBasis), joins: (d.fam || d.pair || d.layer || built(d.nm)) ? 1 : 0.5,
       poles: +prose(c.oppositeDefinition), trig: +prose(c.triggerMechanism), beh: +prose(c.behavior), cons: +prose(c.impact),
       scene: +prose(c.livedExample), inv: +prose(c.practice), ctr: 0, rq: 0, dis: 0, evc: +prose(c.oppositeStatus), rp4: rp >= 4 ? 1 : rp > 0 ? 0.5 : 0 });
   });

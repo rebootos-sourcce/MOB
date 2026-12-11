@@ -28,24 +28,21 @@
                     part of that challenge and never a second one
      research only  material that may be read and is never earned. The
                     handoff's registry records (Inferno, shadow, teacher
-                    opposite) are not on main, so this label has no row
-                    today. This header said they were not in this repository
-                    at all, which was wrong: they sit on two branches of it
-                    that were never merged, each marked not runtime and
-                    unapproved. atuned/compass-foundation-closure-20261026
-                    carries docs/data/compass/shadow_archetypes/v1/
-                    SHADOW_ARCHETYPES_REGISTRY_V1.json and
-                    docs/data/compass/teachers/v1/
-                    TEACHER_OPPOSITES_REGISTRY_V1.json;
-                    atuned/compass-realm-law-crosswalk-20261103 carries those
-                    and docs/data/compass/integration/v17/
-                    REALM_LAYER_ARCHETYPE_LAW_CROSSWALK_V17.json. Whether any
-                    of it is canon is the owner's call (board item
-                    graph-review-unmerged-mob-branches), and nothing here
-                    merges it. Read the record counts off those files, not
-                    off this comment. XW_RESEARCH is where an approved one
-                    goes, and a row there can never become a target, because
-                    achievementsRead reads only challenge and legacy mark rows.
+                    opposite) sat on two branches of this repository that
+                    were never merged, each marked not runtime and
+                    unapproved, and this label had no row. The owner
+                    approved them as canon on 11 December, on the shadow
+                    figure question. They are on main now under
+                    docs/data/compass/ (the shadow figure registry, the
+                    teacher opposites registry, the Inferno wiring overlay
+                    and the realm to law crosswalk), each with its approval
+                    and every marker it flipped recorded at its top, and
+                    XW_CANON (engine/data/xwcanon.js, written by
+                    tools/shadow-canon.js) carries them as rows here. They
+                    are still never targets: approval made them canon, not
+                    challenges, and achievementsRead reads only challenge
+                    and legacy mark rows. Read the record counts off those
+                    files or off xwRows, not off this comment.
 
    The ids are identity, like TAB integers: a challenge's id is the key its
    done days sit under on the record, so a renamed teacher keeps its id and
@@ -56,9 +53,13 @@
    data. Host free like everything under engine/.
    ============================================================ */
 var XW_LABELS=['challenge','legacy mark','alias','research only'];
-/* append only. See the header: empty because the registries are not on main
-   and none of them is approved. */
-var XW_RESEARCH=[];
+/* append only. The approved registries, with the fields every research only
+   row shares filled here once rather than written 300 times into the data
+   file: no seat, no recipe, no gate a person can pass, and src as the path
+   of the file the row came from. */
+var XW_RESEARCH=(typeof XW_CANON!=='undefined'?XW_CANON:[]).map(function(r){
+ return Object.assign({seat:null, recipe:null, gate:{kind:'none'}, status:'approved'}, r,
+  {src:(typeof XW_CANON_SRC!=='undefined'&&XW_CANON_SRC[r.src])||r.src});});
 /* the challenge id a source key takes on the record. One spelling, used by
    the Ritual page's tiles (ritChallenge, ui/ritcal.js) and by this table, so
    a saboteur's key with a space in it is the same id on both. */

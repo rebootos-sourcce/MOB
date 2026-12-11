@@ -1258,12 +1258,22 @@ function traceAboveRead(p,r,g,ix,node,edge){
                rated inferred, low, by the same research. A second reading of
                the figure would move it toward Predatory.
    Kept here as data so the next pass reads the result and does not redo the
-   check. None of them is a node, an edge or a rule. */
+   check. None of them is a node, an edge or a rule.
+
+   THE PAIR ROUTE IS STILL UNWIRED; THE FETTER ROUTE IS WIRED, 11 December.
+   The owner approved the figures' parentage as canon, and it landed at the
+   fetter rung, not the pair: DESCENT's Fraud row (Geryon) carries layer 8
+   and its Compulsive Craving row (Asmodeus) layers 2 and 7, held through
+   r.inferno (engine/data/compass.js, descentHeld). held names the DESCENT
+   row that carries each figure now. The two piece check above is unchanged
+   and still unanswered, and the graph still carries no figure: a layer is
+   not a rung of this chain, so traceDescentOf below still reads fam and
+   pair only. */
 var TRACE_SHADOW={
- Lucifer:{home:'ladder', of:'DESCENT', wired:true},
- Geryon:{home:'pair', pair:['Grandiosity','Predatory'], wired:false,
+ Lucifer:{home:'ladder', of:'DESCENT', wired:true, held:'Shadow'},
+ Geryon:{home:'pair', pair:['Grandiosity','Predatory'], wired:false, held:'Fraud',
   why:'the same pair Psychopathy already owns, and the engine has no measure to tell the two apart'},
- Asmodeus:{home:'pair', pair:['Dysregulation','Collapse'], wired:false,
+ Asmodeus:{home:'pair', pair:['Dysregulation','Collapse'], wired:false, held:'Compulsive Craving',
   why:'the nearest pair is an inference rated low, and a second reading of the figure moves it'}};
 function traceDescentOf(type,x){
  var D=typeof DESCENT!=='undefined'?DESCENT:[], hit=null;
