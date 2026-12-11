@@ -489,8 +489,22 @@ console.log('\n=== the real door goes straight to the dashboard, 18 November ===
  const errs=[]; page.on('pageerror',e=>errs.push(e.message));
  await page.goto(FILE,{waitUntil:'load'}); await booted(page);
  await page.waitForSelector('#loginb-go',{timeout:8000});
+ /* THE DOOR STILL STARTS THE FIRST VISIT, 11 December. The 18 November
+    change took obOpen out of this door, and obOpen's first line was the
+    only authFunnelStart a person walking in the ordinary way ever met, so
+    from that day no such person made a session on the server: its last
+    real one is dated 18 November, and only a quiz link (recordLinkBoot,
+    ui/panels.js) still made one. Counted by wrapping the real function,
+    which still runs: from a file page it returns without a request
+    (ui/auth.js, the copy rule of 16 October), so the count is of the
+    call and nothing leaves the machine. Checked against the build before
+    the fix first, where it reads 0. */
+ await page.evaluate(()=>{window.__fsN=0; const real=window.authFunnelStart;
+  window.authFunnelStart=function(){ window.__fsN++; return real.apply(this,arguments); };});
  await page.evaluate(()=>{loginClose(); if(typeof loginEnter==='function')loginEnter();});
  await page.waitForTimeout(500);
+ const fsN=await page.evaluate(()=>window.__fsN);
+ ok(fsN===1,'the door starts the first visit session once, with no sheet, authFunnelStart called '+fsN+' time(s)');
  const d=await page.evaluate(()=>({
   srcintro:!!document.getElementById('srcintro'),
   ob:!!(typeof OB!=='undefined'&&OB.open),
@@ -513,8 +527,14 @@ console.log('\n=== the real door goes straight to the dashboard, 18 November ===
  await page.reload({waitUntil:'load'}); await booted(page);
  const again=await page.evaluate(()=>!!(document.getElementById('login')
   &&getComputedStyle(document.getElementById('login')).display!=='none'));
- if(again)await page.evaluate(()=>{loginClose(); if(typeof loginEnter==='function')loginEnter();});
+ await page.evaluate(()=>{window.__fsN=0; const real=window.authFunnelStart;
+  window.authFunnelStart=function(){ window.__fsN++; return real.apply(this,arguments); };});
+ /* entered whether or not the card stood, so the count below is of the door
+    itself on a returning profile and not of a door that was never walked */
+ await page.evaluate(()=>{ if(typeof loginClose==='function')loginClose(); if(typeof loginEnter==='function')loginEnter();});
  await page.waitForTimeout(300);
+ const fsN2=await page.evaluate(()=>window.__fsN);
+ ok(fsN2===0,'and a returning profile does not start another first visit, the same as obOpen never reopening for it, called '+fsN2+' time(s)'+(again?'':' (no card stood)'));
  const d2=await page.evaluate(()=>({srcintro:!!document.getElementById('srcintro'),
   ob:!!(typeof OB!=='undefined'&&OB.open)}));
  ok(!d2.srcintro&&!d2.ob,'and a later visit opens neither sheet either, '+JSON.stringify(d2));
