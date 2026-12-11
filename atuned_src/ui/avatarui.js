@@ -2940,7 +2940,7 @@ function avpFigure(pu,sel){
  var f=function(n){return n.toFixed(1);};
  var arc=function(r,d0,d1){var a=pt(r,d0), b=pt(r,d1);
   return 'M'+f(a[0])+' '+f(a[1])+'A'+r+' '+r+' 0 0 1 '+f(b[0])+' '+f(b[1]);};
- var s='<svg class="avp-fig" viewBox="0 0 560 524" role="group" aria-label="Your purpose map: two triangles, and the six sides of the boundary around them">';
+ var s='<svg class="avp-fig" viewBox="0 0 560 524" role="group" aria-label="Your purpose map: two interlocking triangles, and the six sides of the boundary around them">';
  /* the boundary, six facets of five marks */
  AVP_ORDER.forEach(function(k){
   var c=AVP_ANG[k], on=sel===k, lines=((pu.sides&&pu.sides[k])||[]).filter(function(x){return x&&String(x).trim();});
@@ -2953,8 +2953,19 @@ function avpFigure(pu,sel){
    s+='<circle cx="'+f(q[0])+'" cy="'+f(q[1])+'" r="6" class="avp-tk'+(lit?' lit':'')+'"/>';});
   var lp=pt(R+26,c), anc=Math.abs(Math.cos(c*Math.PI/180))<0.2?'middle':(Math.cos(c*Math.PI/180)>0?'start':'end');
   s+='<text x="'+f(lp[0])+'" y="'+f(lp[1]+5)+'" text-anchor="'+anc+'" class="avp-sl">'+esc(say.nm)+'</text></g>';});
- /* the two triangles, and the gap between them */
- var up=[[280,128],[200,240],[360,240]], dn=[[200,284],[360,284],[280,396]];
+ /* THE TWO TRIANGLES INTERLOCK, AVF-36, 11 December, the V14 review. They
+    stood apart, up's base at 240 and down's at 284, the gap of limbo his
+    round HS description drew, and the review read a six sided ring round two
+    loose triangles as a hexagon missing its star. Now they are one hexagram
+    on the ring's own centre: each a triangle on the circle of radius HX, up
+    at -90, 30 and 150 degrees and down at 90, 210 and 330, so the two cross
+    and the six corners stand where the ring's six sides point. The apexes
+    keep their places, 128 and 396, so the figure is the same height. What
+    each corner reads does not move: up is soul, apex then left then right,
+    down is ego, left then right then apex, as before. HX is the team's pick,
+    open to correction. */
+ var HX=134, hx=Math.round(HX*Math.sqrt(3)/2), hy=HX/2;
+ var up=[[cx,cy-HX],[cx-hx,cy+hy],[cx+hx,cy+hy]], dn=[[cx-hx,cy-hy],[cx+hx,cy-hy],[cx,cy+HX]];
  var tri=function(P,col,vals,cls){
   var o='<path d="M'+P.map(function(q){return q[0]+' '+q[1];}).join('L')+'Z" class="avp-tri '+cls+'" style="--c:'+col+'"/>';
   P.forEach(function(q,i){var v=String(vals[i]||'').trim();
@@ -2962,15 +2973,21 @@ function avpFigure(pu,sel){
   return o;};
  s+=tri(up,crown,pu.soul||[],'avp-up')+tri(dn,root,pu.ego||[],'avp-dn');
  /* the values at their corners, short on the figure and whole in the fields */
- var lab=function(q,v,anc,dy,col){v=String(v||'').trim(); if(!v)return '';
-  return '<text x="'+q[0]+'" y="'+(q[1]+dy)+'" text-anchor="'+anc+'" class="avp-vl" style="--c:'+col+'">'+esc(avpShort(v,anc==='middle'?20:13))+'</text>';};
+ var lab=function(q,v,anc,dy,col,n){v=String(v||'').trim(); if(!v)return '';
+  return '<text x="'+q[0]+'" y="'+(q[1]+dy)+'" text-anchor="'+anc+'" class="avp-vl" style="--c:'+col+'">'+esc(avpShort(v,n||(anc==='middle'?20:13)))+'</text>';};
  var su=pu.soul||[], eg=pu.ego||[];
- s+=lab([280,128],su[0],'middle',-18,crown)+lab([186,240],su[1],'end',5,crown)+lab([374,240],su[2],'start',5,crown);
- s+=lab([186,284],eg[0],'end',5,root)+lab([374,284],eg[1],'start',5,root)+lab([280,396],eg[2],'middle',28,root);
+ /* the four side corners are labelled under or over the corner and not
+    beside it: out to the side, measured at 1600, a long value ran into the
+    ring's own marks, because the star's corners stand 36 further out than
+    the old bases did */
+ s+=lab(up[0],su[0],'middle',-18,crown)+lab(up[1],su[1],'middle',26,crown,13)+lab(up[2],su[2],'middle',26,crown,13);
+ s+=lab(dn[0],eg[0],'middle',-16,root,13)+lab(dn[1],eg[1],'middle',-16,root,13)+lab(dn[2],eg[2],'middle',28,root);
  var ready=purposeReady(pu);
- s+='<text x="280" y="210" text-anchor="middle" class="avp-cl" style="--c:'+crown+'">Spirit</text>'
-  +'<text x="280" y="324" text-anchor="middle" class="avp-cl" style="--c:'+root+'">Body</text>';
- if(ready)s+='<path d="M280 218V306" class="avp-btw"/>';
+ /* the two words inside the star's own hexagon, which runs 195 to 329, and
+    the ready line between them, shortened to the room the crossing leaves */
+ s+='<text x="280" y="240" text-anchor="middle" class="avp-cl" style="--c:'+crown+'">Spirit</text>'
+  +'<text x="280" y="296" text-anchor="middle" class="avp-cl" style="--c:'+root+'">Body</text>';
+ if(ready)s+='<path d="M280 248V282" class="avp-btw"/>';
  return s+'</svg>';}
 function avPurposeHTML(){
  var pu=(CURP&&CURP.purpose)||purposeBlank(), own=avOwn();
