@@ -23,6 +23,9 @@ check('worker inlines the voice service',worker.includes('api.openai.com/v1/audi
 check('worker inlines the route handlers',worker.includes('function onRequestGet')&&worker.includes('function onRequestPost'));
 check('worker routes /api/voice and serves assets',worker.includes("url.pathname==='/api/voice'")&&worker.includes('env.ASSETS.fetch'));
 check('worker enforces same-origin',worker.includes('Same-origin only.'));
+check('worker bakes the Atüned Marin upstream endpoint',worker.includes('https://atuned-api.lance-o-powell.workers.dev/v1/voice/synthesize'));
+check('worker defaults the upstream into the request env',worker.includes('Object.assign({VOICE_UPSTREAM:VOICE_UPSTREAM_DEFAULT}'));
+check('worker inlines the server-to-server upstream proxy',worker.includes('function proxyUpstream')&&worker.includes('x-voice-upstream'));
 check('worker embeds no credential',!worker.includes('voice-key-NOTPUBLISHED')&&!/sk-[A-Za-z0-9]{8}/.test(worker));
 const workerCheck=spawnSync(process.execPath,['--check',join(out,'_worker.js')],{encoding:'utf8',timeout:10000});
 check('worker is syntactically valid',workerCheck.status===0);
@@ -41,7 +44,9 @@ check('exactly three inline scripts, each hash-pinned',scripts.length===3&&scrip
 
 const info=JSON.parse(readFileSync(join(out,'build-info.json'),'utf8'));
 check('build advertises the online voice mode',info.mode==='online-marin-voice'&&info.aiBackendEnabled===true&&info.voiceProvider==='openai');
-check('build records the secret it requires',Array.isArray(info.requires)&&info.requires.some(x=>x.includes('OPENAI_API_KEY')));
+check('build records the Atüned Marin upstream backend',typeof info.voiceUpstream==='string'&&info.voiceUpstream.includes('/v1/voice/synthesize'));
+check('build honestly requires no key on this project',Array.isArray(info.requires)&&info.requires.length===0);
+check('build records that a local key is optional (overrides the upstream)',Array.isArray(info.optional)&&info.optional.some(x=>x.includes('OPENAI_API_KEY')));
 
 check('no published file contains a credential',readdirSync(out).every(f=>!readFileSync(join(out,f),'utf8').includes('voice-key-NOTPUBLISHED')));
 check('server.mjs is not published',!existsSync(join(out,'server.mjs')));

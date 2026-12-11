@@ -85,12 +85,17 @@ const worker=[
  vs.trim(),
  fn.trim(),
  'const DOC_HEADERS='+docHeaderLiteral+';',
+ // The Atüned Marin backend (OpenAI /v1/audio/speech, voice "marin") already holds the key; this
+ // build reaches it server-to-server so no key lives on this project. A public Worker URL, not a
+ // secret. An env var of the same name overrides it (e.g. to point at a staging backend).
+ 'const VOICE_UPSTREAM_DEFAULT="https://atuned-api.lance-o-powell.workers.dev/v1/voice/synthesize";',
  'export default {',
  '  async fetch(request, env){',
  '    const url=new URL(request.url);',
+ '    const e=Object.assign({VOICE_UPSTREAM:VOICE_UPSTREAM_DEFAULT},env);',
  "    if(url.pathname==='/api/voice'){",
- "      if(request.method==='GET') return onRequestGet({request,env});",
- "      if(request.method==='POST') return onRequestPost({request,env});",
+ "      if(request.method==='GET') return onRequestGet({request,env:e});",
+ "      if(request.method==='POST') return onRequestPost({request,env:e});",
  "      return json(405,{error:'Method not allowed.'});",
  '    }',
  '    const res=await env.ASSETS.fetch(request);',
@@ -118,14 +123,16 @@ if(!commit){
 const manifest={
  schema:'atuned.release-online-build',version:1,
  mode:'online-marin-voice',aiBackendEnabled:true,voiceProvider:'openai',voiceEndpoint:'/api/voice',
+ voiceUpstream:'https://atuned-api.lance-o-powell.workers.dev/v1/voice/synthesize',
+ voiceBackend:'atuned-api (Marin via OpenAI /v1/audio/speech); key held by that backend, never on this project',
  commit:commit&&/^[a-f0-9]{40}$/i.test(commit)?commit:null,
  sourceHtmlSha256:createHash('sha256').update(source,'utf8').digest('hex'),
  packagedHtmlSha256:createHash('sha256').update(html,'utf8').digest('hex'),
  workerSha256:createHash('sha256').update(worker,'utf8').digest('hex'),
  contents:['index.html','_worker.js','_headers','robots.txt','404.html','build-info.json'],
- requires:['OPENAI_API_KEY (Pages secret)'],
- optional:['VOICE_BUDGET (KV namespace for a daily character cap)','VOICE_DAILY_CHARS','OPENAI_TTS_MODEL'],
- notice:'Text generation runs on the device offline. Audio (Marin) is produced server-side via OpenAI only for a consented, same-origin request; the release words leave the device de-identified. No credential is built into these files.'
+ requires:[],
+ optional:['OPENAI_API_KEY (Pages secret) — overrides the upstream and calls OpenAI directly from this project','VOICE_UPSTREAM (override the baked Atüned Marin backend URL)','VOICE_BUDGET (KV namespace for a daily character cap, local-key mode)','VOICE_DAILY_CHARS','OPENAI_TTS_MODEL'],
+ notice:'Text generation runs on the device offline. Audio (Marin) is produced server-side via OpenAI: by default through the Atüned voice backend (atuned-api) that already holds the key, reached server-to-server, so no credential lives on this project; or directly from this project if an OPENAI_API_KEY secret is set here. Either way the request is consented, same-origin, and de-identified, and no credential is built into these files.'
 };
 await rm(output,{recursive:true,force:true});
 await mkdir(output,{recursive:true});

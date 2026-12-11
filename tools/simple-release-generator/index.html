@@ -595,7 +595,9 @@ async function probeVoice(){
  }catch{$('marin-service').textContent='Optional · voice not connected on this version';}
 }
 function voiceSpeakLines(){if(!artifact)return[];const a=C.portableArtifact(artifact),out=[{text:a.centralLimitingBelief,style:'frame'}];a.sections.forEach((sec,ch)=>sec.statements.forEach(line=>out.push({text:ch<2?a.releasePrompt+' '+line:line,style:'list'})));return out;}
-async function voiceFetch(text,style){const r=await fetch('/api/voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,style,voice:'marin',format:'mp3',consent:true})});if(!r.ok){let m='The voice could not be produced.';try{m=(await r.json()).error||m}catch{}throw Error(m)}return r.blob();}
+const VOICE_DEVICE_KEY='atuned.voice.device.v1';
+function voiceDevice(){try{let d=localStorage.getItem(VOICE_DEVICE_KEY);if(d&&/^[A-Za-z0-9_-]{16,64}$/.test(d))return d;const b=new Uint8Array(24);crypto.getRandomValues(b);const A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';d=Array.from(b,x=>A[x&63]).join('');localStorage.setItem(VOICE_DEVICE_KEY,d);return d;}catch{const b=new Uint8Array(24);crypto.getRandomValues(b);const A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';return Array.from(b,x=>A[x&63]).join('');}}
+async function voiceFetch(text,style){const r=await fetch('/api/voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,style,voice:'marin',format:'mp3',device:voiceDevice(),consent:true})});if(!r.ok){let m='The voice could not be produced.';try{m=(await r.json()).error||m}catch{}throw Error(m)}return r.blob();}
 function voiceWireStop(){if(voiceWired)return;voiceWired=true;$('marin-player').addEventListener('emptied',()=>{voiceRun++;$('marin-stop').hidden=true;});}
 async function listenMarin(){
  if(!voiceReady||!artifact)return;

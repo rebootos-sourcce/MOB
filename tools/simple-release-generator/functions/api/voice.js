@@ -66,13 +66,66 @@ function kvBudget(ns) {
   };
 }
 
+// UPSTREAM (SHARED-TOOL) MODE. This project need not hold the OpenAI key itself. When it has no
+// local key but VOICE_UPSTREAM names the Atüned voice backend — the Worker that already holds the
+// key and renders Marin through OpenAI (POST /v1/voice/synthesize) — this function speaks the line
+// through that backend instead, reached server-to-server. The key therefore never touches this
+// project or the browser, exactly as when the key is local; the only difference is which server
+// holds it. Same provider (OpenAI), same voice (Marin): the backend route IS an OpenAI
+// /v1/audio/speech call. VOICE_UPSTREAM is a public Worker URL, not a secret.
+function upstreamUrl(env) {
+  const u = ((env && env.VOICE_UPSTREAM) || '').trim();
+  return u || null;
+}
+// The Atüned voice backend budgets anonymous use per device code (16–64 of [A-Za-z0-9_-]). A stable
+// per-browser code (sent by the client) lets that budget accumulate sensibly; a request without one
+// still gets a valid random code, so it is never rejected and is still bounded by the backend's IP
+// and whole-server ceilings.
+const DEVICE_RE = /^[A-Za-z0-9_-]{16,64}$/;
+function randomDevice() {
+  const b = new Uint8Array(24);
+  (globalThis.crypto || crypto).getRandomValues(b);
+  const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+  return Array.from(b, (x) => A[x & 63]).join('');
+}
+
+// Speak the line through the upstream backend. The body sent upstream is de-identified exactly as a
+// direct provider call would be: the text, the style, the voice, and a budget code — and nothing
+// that names the person. The consent flag, any account, and the browser Origin are NOT forwarded.
+async function proxyUpstream(env, body) {
+  const url = upstreamUrl(env);
+  const text = typeof body.text === 'string' ? body.text.trim() : '';
+  if (!text) return json(400, { error: 'there is no text to say' });
+  if (text.length > VOICE_MAX_CHARS) return json(413, { error: 'a line can be at most ' + VOICE_MAX_CHARS + ' characters' });
+  const style = body.style === 'frame' ? 'frame' : 'list';
+  const voice = typeof body.voice === 'string' && /^[a-z]{2,16}$/.test(body.voice) ? body.voice : DEFAULT_VOICE;
+  const device = typeof body.device === 'string' && DEVICE_RE.test(body.device) ? body.device : randomDevice();
+  const doFetch = env.FETCH || fetch;
+  let res;
+  try {
+    res = await doFetch(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'audio/mpeg' },
+      body: JSON.stringify({ text, style, voice, device }),
+    });
+  } catch { return json(502, { error: 'The voice service could not be reached.' }); }
+  const ct = (res.headers.get('content-type') || '').toLowerCase();
+  if (res.ok && ct.indexOf('audio/') === 0) {
+    return new Response(res.body, { status: 200, headers: { ...SECURITY, 'content-type': ct, 'x-voice': voice, 'x-voice-upstream': '1' } });
+  }
+  let message = 'The voice could not be produced.';
+  try { const data = await res.json(); if (data && data.error) message = String(data.error); } catch {}
+  return json(res.status >= 400 ? res.status : 502, { error: message });
+}
+
 // GET /api/voice — the client asks whether the voice is connected and which voices it may offer.
-// It never reveals the key, only whether one is configured. The offline/static build has no backend,
-// so this request simply never resolves there (CSP connect-src 'none'); the client treats that as off.
+// It never reveals the key, only whether one is configured. Connected means a local key OR an
+// upstream backend. The offline/static build has no backend, so this request simply never resolves
+// there (CSP connect-src 'none'); the client treats that as off.
 export async function onRequestGet({ request, env }) {
   if (!sameOrigin(request)) return json(403, { error: 'Same-origin only.' });
   return json(200, {
-    configured: Boolean(env.OPENAI_API_KEY),
+    configured: Boolean(env.OPENAI_API_KEY) || Boolean(upstreamUrl(env)),
     voices: voiceChoices(),
     defaultVoice: DEFAULT_VOICE,
     maxChars: VOICE_MAX_CHARS,
@@ -92,6 +145,10 @@ export async function onRequestPost({ request, env }) {
   // Server-validated consent: the words of a release leave the device to be spoken, so the server
   // will not do it without the explicit flag, independent of anything the client remembers.
   if (!body || body.consent !== true) return json(403, { error: 'Explicit consent to send this line to the voice service is required.' });
+
+  // Shared-tool mode: no local key here, but the Atüned Marin backend is configured. Speak the
+  // line through it (server-to-server), so this project never needs the key at all.
+  if (!env.OPENAI_API_KEY && upstreamUrl(env)) return proxyUpstream(env, body);
 
   const senv = {
     OPENAI_API_KEY: env.OPENAI_API_KEY,

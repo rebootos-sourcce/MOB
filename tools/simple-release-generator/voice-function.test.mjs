@@ -84,4 +84,57 @@ stubProviderFail(429,'rate limited upstream');
 r=await onRequestPost({request:mkRequest({headers:{'content-type':'application/json','sec-fetch-site':'same-origin'},body:{text:LINE,style:'list',consent:true}}),env:{OPENAI_API_KEY:'k'}});
 check('provider failure is not a 200',r.status!==200&&r.status>=400);
 
+// ---- UPSTREAM (shared-tool) MODE: no local key, the Atüned Marin backend holds it ----
+const UP='https://atuned-api.example/v1/voice/synthesize';
+// A stub that answers like the Atüned backend: audio/mpeg on success, recording what it was sent.
+function stubUpstream(){
+  const calls=[];
+  globalThis.fetch=async(endpoint,init)=>{
+    calls.push({endpoint,init});
+    return {ok:true,status:200,headers:new Headers({'content-type':'audio/mpeg'}),body:new TextEncoder().encode('UPSTREAM-MP3'),json:async()=>({})};
+  };
+  return calls;
+}
+function stubUpstreamFail(status,message){
+  globalThis.fetch=async(endpoint,init)=>({ok:false,status,headers:new Headers({'content-type':'application/json'}),body:null,json:async()=>({error:message})});
+}
+
+// 10. GET with an upstream configured (and NO local key): reports connected.
+r=await onRequestGet({request:mkRequest({method:'GET'}),env:{VOICE_UPSTREAM:UP}});
+j=await r.json();
+check('GET reports configured when upstream set without a local key',j.configured===true);
+check('GET still names Marin in upstream mode',Array.isArray(j.voices)&&j.voices.some(v=>v.key==='marin'));
+
+// 11. POST upstream happy path: audio back; the backend is called, de-identified, correctly shaped.
+let ups=stubUpstream();
+r=await onRequestPost({request:mkRequest({headers:{'content-type':'application/json','sec-fetch-site':'same-origin'},body:{text:LINE,style:'list',voice:'marin',device:'browser-device-0001ABCD',consent:true}}),env:{VOICE_UPSTREAM:UP}});
+check('POST upstream returns 200',r.status===200);
+check('POST upstream returns audio content-type',(r.headers.get('content-type')||'').indexOf('audio/')===0);
+check('POST upstream marks the hop',r.headers.get('x-voice-upstream')==='1');
+const upBytes=new Uint8Array(await r.arrayBuffer());
+check('POST upstream returns audio bytes',upBytes.length>0);
+check('exactly one upstream call',ups.length===1);
+check('calls the configured Atüned voice endpoint',ups[0].endpoint===UP);
+const upSent=JSON.parse(ups[0].init.body);
+check('forwards the exact line, style, Marin voice and device',upSent.text===LINE&&upSent.style==='list'&&upSent.voice==='marin'&&upSent.device==='browser-device-0001ABCD');
+check('does NOT forward the consent flag upstream',!('consent' in upSent));
+check('nothing that names the person goes upstream',!('account' in upSent)&&!JSON.stringify(upSent).toLowerCase().includes('anonymous')&&!JSON.stringify(upSent).includes('@'));
+
+// 12. POST upstream with no client device: a valid random device code is minted (never rejected).
+ups=stubUpstream();
+r=await onRequestPost({request:mkRequest({headers:{'content-type':'application/json','sec-fetch-site':'same-origin'},body:{text:LINE,style:'frame',consent:true}}),env:{VOICE_UPSTREAM:UP}});
+check('POST upstream without a client device still returns 200',r.status===200);
+check('a valid device code was minted',/^[A-Za-z0-9_-]{16,64}$/.test(JSON.parse(ups[0].init.body).device));
+
+// 13. Upstream failure surfaces its status, not a false success.
+stubUpstreamFail(429,'the voice has reached today’s limit');
+r=await onRequestPost({request:mkRequest({headers:{'content-type':'application/json','sec-fetch-site':'same-origin'},body:{text:LINE,style:'list',consent:true}}),env:{VOICE_UPSTREAM:UP}});
+check('upstream failure is surfaced, not a 200',r.status===429);
+
+// 14. A local key takes precedence over an upstream URL (no upstream hop when the key is present).
+calls=stubProvider();
+r=await onRequestPost({request:mkRequest({headers:{'content-type':'application/json','sec-fetch-site':'same-origin'},body:{text:LINE,style:'list',consent:true}}),env:{OPENAI_API_KEY:'test-voice-key',VOICE_UPSTREAM:UP}});
+const sentDirect=JSON.parse(calls[0].init.body);
+check('with a local key the provider is OpenAI directly, not the upstream',calls[0].endpoint==='https://api.openai.com/v1/audio/speech'&&!('device' in sentDirect));
+
 console.log(JSON.stringify({passed,provider:'stubbed',liveCalls:0},null,2));
