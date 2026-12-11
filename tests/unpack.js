@@ -299,7 +299,10 @@ for(const [w,h,wn] of [[1600,1000,'1600'],[390,844,'390']]){
   const rulesFor=s=>[
    ['sanskrit','\\b'+s.sk+'\\b','yoga:'+seatKey(s)],
    ['hz','\\bHz\\b','seat tone'],
-   ['plexus','\\bplexus\\b','plexus'],
+   /* 11 December: a seat whose nerve line is not a plexus (the Crown, the
+      cerebral cortex) names the gloss term it is unpacked by as nk, and is
+      held to that term instead of to the plexus sentence it is not */
+   ['plexus',s.nk?'\\b'+s.nv+'\\b':'\\bplexus\\b',s.nk||'plexus'],
    ['citation','\\bsource \\d+|\\bcodex page\\b','codex page'],
    ['level','\\b'+s.vt.split(',')[0]+'\\b','level:'+s.k],
    ['spot','\\bsuprasternal notch\\b|\\bmid sternum\\b','spot:'+s.k],

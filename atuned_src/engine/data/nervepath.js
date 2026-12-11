@@ -144,8 +144,13 @@ var NERVEGAP=[
    +'right, the aortic arch on the left, p.278 items 2, 16, 21) needs a distance from the midline no page gives'},
  {nm:'Sacral splanchnic nerves, to the inferior hypogastric plexus',ids:[27,3],
   why:'p.335 items 34, 35 give the two, and nothing between them'},
- {nm:'One structure, one point',ids:[69,73,10,20,2,19,3,26,49,55,33,36,65,66,71],
+ {nm:'One structure, one point',ids:[10,20,2,19,3,26,49,55,33,36,65,66,71],
   why:'research.js SAME and INSIDE: these share their place, so there is no course between them to draw'}];
+/* 11 December: 73 was in this list, sharing 69's shoulder point. PR #305
+   (BI3a, Heart/Throat/Crown) moved 73's own ANAT place off that point to
+   C1, just below the foramen magnum (nodes.js's own "was" comment on 73),
+   so the two no longer stand together and this gap no longer applies to
+   them. 69 keeps its own place; nothing here draws a course for either. */
 
 /* The figure height of a vertebral level, ANATSPINE's own interpolation, the
    same arithmetic bmPlaces (ui/map.js) and pmAnat use. Copied rather than
