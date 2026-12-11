@@ -13,29 +13,29 @@
     "Re-read 11 December 2026 on branch graph-wire-shadow-canon-11dec off main 1bd9a34ec2, the change that wired 12 of the 19 Inferno shadow figures to real fetter parentage (tools/shadow-canon.js, atuned_src/engine/data/infernofet.js) and taught the scorer the join a held Inferno layer already carries as data: a descent step is joined where r.inferno names a layer this step's own fetter row carries. joins 314 to 326 is those 12 and nothing else. pass_all 201 to 213 and D2 201 to 213 are the same 12: each was already structurally complete on D1, D3 and D4, and only D2's joins check was waiting on this. owner_approved stays 0. records stays 404. Every value was read off this run's tools/records.js --gate.",
     "Re-read 11 December 2026 on branch body-saboteur-celestial-wire-11dec, merged with the graph-wire change above, the change that put the four field anchors, 109 to 112, into the chain as two inferred saboteurs, Field Anchor Above (S.field.above, Dissociation) and Field Anchor Below (S.field.below, Collapse), on the owner's word that day that the celestial layers be completely wired in. Each is a generated saboteur with an overshot, so tools/build-scoped-depth.cjs drafts four records by the same template as the inferred clusters before them, every one reviewState draft and ownerApproved false. Every value below was read off this run's tools/records.js --gate, merged with the graph change's own joins."
   ],
-  "records": 0,
-  "pass_all": 0,
+  "records": 408,
+  "pass_all": 217,
   "owner_approved": 0,
   "pass_depth": {
-    "D1": 0,
-    "D2": 0,
-    "D3": 0,
-    "D4": 0
+    "D1": 296,
+    "D2": 217,
+    "D3": 296,
+    "D4": 296
   },
   "components_full": {
-    "def": 0,
-    "prov": 0,
-    "joins": 0,
-    "poles": 0,
-    "trig": 0,
-    "beh": 0,
-    "cons": 0,
-    "scene": 0,
-    "inv": 0,
-    "ctr": 0,
-    "rq": 0,
-    "dis": 0,
-    "evc": 0,
-    "rp4": 0
+    "def": 296,
+    "prov": 296,
+    "joins": 330,
+    "poles": 285,
+    "trig": 296,
+    "beh": 296,
+    "cons": 296,
+    "scene": 296,
+    "inv": 296,
+    "ctr": 296,
+    "rq": 296,
+    "dis": 296,
+    "evc": 296,
+    "rp4": 296
   }
 }
