@@ -172,7 +172,8 @@
         },
         {
           "label": "Owner chooses and approves alpha runtime mode",
-          "done": false
+          "done": true,
+          "evidence": "ALPHA_BOUNDARIES_AND_PRICING_2026-12-11.md"
         },
         {
           "label": "Authentication/consent/retention/billing boundaries approved",
