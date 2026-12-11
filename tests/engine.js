@@ -8395,6 +8395,10 @@ require('./canonregistry.js')(E,ok,g);
 /* the law records, engine/data/lawrec.js and engine/lawrec.js, 6 December:
    one cited record per universal law and its join to the graph */
 require('./lawrec.js')(E,ok,g);
+/* the shadow canon, 11 December: the Inferno layer fetter rows, the figure
+   rows tied to them, and the approved registries. Its own file, run on a
+   private copy of the engine, reporting through this one's ok() */
+require('./shadowcanon.js')(E,ok,g);
 /* the depth records, engine/data/recdepth.js, 6 December: the first layer of
    the owner's four depth pass, the child fetters and the named saboteurs. Its
    own file, reporting through this one's ok() */
