@@ -17,6 +17,7 @@ const tests=[
  'library-stale-resume.test.mjs','library-delete-focus.test.mjs',
  'support-ui.test.mjs','library-import-race.test.mjs',
  'export-artifact-cleanliness.test.mjs',
+ 'accessibility-contract.test.mjs',
  'provider-consent-ui.test.mjs',
  'generate-ux.test.mjs',
  'one-click-service.test.mjs',
