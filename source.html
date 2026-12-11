@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4422 3138d2c4e 2026-12-11 22:32"><head><meta charset="utf-8">
+<html lang="en" data-build="v4419 bcbc7be05 2026-12-11 23:39"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -19750,6 +19750,96 @@ function outwardShare(stack){
 
 try{window.__at&&window.__at('engine/data/compass.js');}catch(e){}
 /* ============================================================
+   THE DOWNWARD SPIRAL, FIVE STEPS. Board ref inversion-behaviors-missing,
+   11 December.
+
+   The codex, its own heading "How the Downward Spiral Builds · Five-Step
+   Mechanism": "The downward spiral does not arrive fully formed. It
+   compounds. Each step makes the next one more likely." Separation,
+   Distortion, Compensation, Reinforcement, Inversion. "The interruption is
+   possible at any step. Earlier is easier", and it names three points where
+   it is made: step 1, step 3 and step 5. Every d and at below is the
+   codex's own line, cut and never reworded.
+
+   WHAT THE BOOK GIVES AND WHAT IT DOES NOT. It defines each step in words
+   and gives no number for any of them. So each step is held here against
+   the rung of compute()'s own chain that its words describe, and that
+   correspondence is the TEAM'S READING, marked inferred on every row, with
+   the phrase it rests on in why. No threshold is new: each rung is read at
+   the bar compute() already holds it to.
+
+   TWO WORDS THAT ARE ALREADY TAKEN, NAMED SO THEY ARE NOT MERGED BY
+   ACCIDENT. Distortion was struck from the formula on 13 May as a double
+   count of SQ; this is the codex's step name, a different thing, and it is
+   never a term in any number. Separation is also the Crown's fetter end in
+   SEAT_FETTER_PAIR (engine/data/compass.js); the step is the same idea read
+   as a moment rather than a seat, and the two are not wired to each other.
+   The keys are identity and the names are labels, the way MIRROR keeps both.
+   ============================================================ */
+const SPIRAL=[
+ {k:'SEP', n:1, nm:'Separation', rung:'carrying', interrupt:true,
+  d:'A thought separates from the unified field. The I-thought isolates an experience from its context.',
+  at:'The awareness can return to the whole before the distortion forms.',
+  inferred:true, why:'"The element is plucked from the whole and examined in isolation": an address holding any charge at all is an experience held apart, r.carrying'},
+ {k:'DIS', n:2, nm:'Distortion', rung:'loaded', interrupt:false,
+  d:'The isolated element is evaluated through the lens of accumulated charge. The signal bends.',
+  at:'',
+  inferred:true, why:'"The distortion is the product of separation meeting existing load": an address at or over compute()\'s own loaded bar, r.loaded'},
+ {k:'COM', n:3, nm:'Compensation', rung:'saboteur', interrupt:true,
+  d:'The distorted reading generates a behavioral response designed to manage the distortion.',
+  at:'The behavior can be recognized and stopped before the reinforcement arrives.',
+  inferred:true, why:'"A behavioral response designed to manage the distortion": the saboteur is the chain\'s behaviour rung, a fetter cluster at magnitude, r.sabs, its overshoot left out because that is the cure overdone and not load'},
+ {k:'REI', n:4, nm:'Reinforcement', rung:'complex', interrupt:false,
+  d:'The compensation behavior produces consequences. Those consequences are absorbed as further evidence for the original distortion. The pattern feeds itself.',
+  at:'',
+  inferred:true, why:'"The pattern feeds itself": a complex is two saboteurs interacting, the first rung where one behaviour feeds another, r.cxs, overshoot left out'},
+ {k:'INV', n:5, nm:'Inversion', rung:'axis', interrupt:true,
+  d:'At sufficient depth, the pattern reverses the polarity of the original intention.',
+  at:'The release protocol addresses the accumulated load that made the inversion possible.',
+  inferred:true, why:'"Same energy. Opposite direction. The client is somewhere between them on that axis" (the Eight Mirror Pairs): a mirror axis read nearer its inverted pole than its coherent one is the polarity reversed. "At sufficient depth" is held as Reinforcement reached first'}];
+
+/* THE FIGURE SET, A PICK BETWEEN TWO, AND THE TEAM'S. 11 December, on the
+   owner's 21 November rule: "no blockers, pick the best real answer and ship
+   it", flagged, his to correct on the live app.
+
+   The codex names two adversarial sets. The Decoherent Blueprint: "When DQ
+   reaches its ceiling, the four adversarial archetypes activate
+   simultaneously: Malak, Baal, Set, Lucifer... Their sum is the Decoherent
+   Blueprint." And the Eight Mirror Pairs: "Their counterpart at the
+   compression pole is the same quality at maximum inversion. Same energy.
+   Opposite direction."
+
+   THE MIRROR PAIRS NAME WHICH INVERSION, on three grounds:
+     1. The book's own words make them the answer to that question and the
+        Blueprint not. Step 5 is "the pattern reverses the polarity of the
+        original intention", and a mirror pair is that quality's reversal on
+        its own axis. The Blueprint is four at once, a sum, with no axis by
+        the book's own line: "You do not move from Malak to its coherent
+        opposite on the same axis. You dissolve the adversarial structure and
+        return to Source." Choosing one of the four for a person would
+        contradict the passage that defines them.
+     2. Fit to what is built. MIRROR carries a seat per axis, compassAt
+        already places a person on each, and the Insight reading already
+        names the lowest one. BLUEPRINT has no seat and no reader, and
+        DECISIONS.md records that Baal "has no axis and no derivable positive
+        pole".
+     3. Completeness. Each pair has a coherent line, an inverted line and a
+        diagnostic question in the book. Each Blueprint figure has one line.
+
+   THE BLUEPRINT IS KEPT FOR WHAT THE BOOK SAYS IT IS: the terminus, all four
+   together, only when DQ reaches its ceiling. The ceiling is read literally,
+   the top of DQ's own nought to a hundred scale, because the book gives no
+   other number and inventing one would be a ruling.
+
+   The word a person would read is the pole's behaviour word (MIRROR dn,
+   ruled 30 October, accepted 17 November), never the mythological name. */
+const SPIRAL_PICK={figures:'mirror', terminus:'blueprint',
+ status:'team-pick-11-december; open to the owner on the live app',
+ src:'The Mechanics of Being, May 2026 manuscript: "How the Downward Spiral Builds", "The Decoherent Blueprint", "The Eight Mirror Pairs"'};
+const SPIRAL_CEIL=100;
+
+try{window.__at&&window.__at('engine/data/spiral.js');}catch(e){}
+/* ============================================================
    INFERNO_FET. WRITTEN BY tools/shadow-canon.js emit. DO NOT EDIT BY HAND.
    node tools/shadow-canon.js check holds this file to what emit writes.
 
@@ -32024,6 +32114,70 @@ function childFound(r){
  return {read:CHILD_READ, found:out, at:at, n:out.length};}
 
 try{window.__at&&window.__at('engine/compute.js');}catch(e){}
+/* ============================================================
+   WHERE A PERSON SITS ON THE DOWNWARD SPIRAL. Read, never asked, and never
+   an input to anything. 11 December.
+
+   spiralAt takes a compute() result and returns which of the codex's five
+   steps (engine/data/spiral.js) the field holds, the furthest one reached,
+   where the next interruption the codex names can be made, the mirror axis
+   the field sits lowest on, and whether that axis has inverted.
+
+   READ ONLY, LIKE darkRead AND compassAt. It reads r and writes nothing: not
+   r, not S, not a node. CQ, DQ, SQ, PULL and expression do not see it, and
+   compute() does not call it, so the arithmetic core keeps its bodies.
+
+   THE FURTHEST STEP HELD, NOT A COUNT. Each step is held when its rung is
+   (SPIRAL's why says which), and the stage is the deepest one held, so a
+   saboteur at its own bar with no single address over the loaded bar still
+   reads Compensation: the thresholds are compute()'s and they were not set
+   as one ladder. held lists every step that is, so that gap is visible
+   rather than smoothed. Inversion alone also needs Reinforcement, because
+   the codex puts it "at sufficient depth".
+
+   THE LOWEST AXIS IS THE INSIGHT READING'S OWN RULE (insParasPath, engine/
+   insight.js): compassAt on each MIRROR seat, unanswered seats left out,
+   lowest first, ties in MIRROR order. One rule, so this and the reading a
+   person already sees can never name two different axes. Two axes share
+   the Heart and therefore always tie; tied names both.
+   ============================================================ */
+function spiralAxes(r){
+ var seats=(r&&r.seats)||[];
+ function row(b){for(var i=0;i<seats.length;i++)if(seats[i].seat===b)return seats[i];return null;}
+ return MIRROR.map(function(m){return {m:m,pos:compassAt(row(m.seat))};})
+  .filter(function(x){return x.pos!=null;})
+  .sort(function(a,b){return a.pos-b.pos;});}
+function spiralHeld(k,r){
+ if(k==='SEP')return (r.carrying||[]).length>0;
+ if(k==='DIS')return (r.loaded||[]).length>0;
+ if(k==='COM')return (r.sabs||[]).some(function(s){return !s.over;});
+ if(k==='REI')return (r.cxs||[]).some(function(c){return !c.over;});
+ return false;}
+function spiralAt(r){
+ if(!r||r.unread)return null;
+ var held=[];
+ SPIRAL.forEach(function(s){if(s.k!=='INV'&&spiralHeld(s.k,r))held.push(s.k);});
+ var ax=spiralAxes(r), lo=ax[0]||null;
+ var tied=lo?ax.filter(function(x){return x.pos===lo.pos;}).map(function(x){return x.m.k;}):[];
+ var inverted=!!(lo&&lo.pos<50);
+ if(inverted&&held.indexOf('REI')>=0)held.push('INV');
+ var step=null;
+ SPIRAL.forEach(function(s){if(held.indexOf(s.k)>=0)step=s;});
+ var stage=step?step.n:0, next=null;
+ for(var i=0;i<SPIRAL.length&&!next;i++)if(SPIRAL[i].interrupt&&SPIRAL[i].n>=Math.max(1,stage))next=SPIRAL[i];
+ var ceil=typeof r.DQ==='number'&&r.DQ>=SPIRAL_CEIL;
+ return {stage:stage, step:step?step.k:null, held:held,
+  interruptAt:stage?(next?next.k:null):null,
+  axis:lo?{k:lo.m.k, q:lo.m.q, seat:lo.m.seat, pos:lo.pos, dn:lo.m.dn, up:lo.m.up}:null,
+  tied:tied, inverted:inverted,
+  /* the figure is the axis's inverted pole, and only once the polarity has
+     reversed at depth; before that the axis is where it is heading, not what
+     it is */
+  figure:held.indexOf('INV')>=0?lo.m.dn:null,
+  terminus:ceil, blueprint:ceil?BLUEPRINT.map(function(b){return b.nm;}):[],
+  pick:SPIRAL_PICK.status};}
+
+try{window.__at&&window.__at('engine/spiral.js');}catch(e){}
 /* ============================================================
    THE PLAN. What a person is on, what it grants, and what it
    lets them see.
@@ -58042,6 +58196,8 @@ if(typeof module!=='undefined'&&module.exports){
                  CASCADE:CASCADE, DESCENT:DESCENT, DESCENT_REFER:DESCENT_REFER, INFERNO_FET:INFERNO_FET,
                  mirrorAt:mirrorAt, compassAt:compassAt, darkRead:darkRead, circleAt:circleAt,
                  descentStep:descentStep, descentHeld:descentHeld,
+                 SPIRAL:SPIRAL, SPIRAL_PICK:SPIRAL_PICK, SPIRAL_CEIL:SPIRAL_CEIL,
+                 spiralAt:spiralAt, spiralAxes:spiralAxes, spiralHeld:spiralHeld,
                  DARK_MAL:DARK_MAL, DARK_CQ:DARK_CQ,
                  GOVERN:GOVERN, quadrant:quadrant, outwardShare:outwardShare, organisedShare:organisedShare, ORG_W:ORG_W,
                  FAM_OUT:FAM_OUT, FAM_IN:FAM_IN, GOV_ORG:GOV_ORG, GOV_MAL:GOV_MAL, GOV_ANGEL:GOV_ANGEL,
@@ -139303,5 +139459,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010522992"></div>
+<div id="eof" hidden data-len="010532930"></div>
 </body></html>
