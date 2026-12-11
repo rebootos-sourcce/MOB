@@ -578,6 +578,26 @@ voice gate's serial-to-a-person rule reads "address 37" in that string as
 copy. Read off group 6 on the day: 99 and 108 still name no real
 structure. 29 and 40 are still held and go the same way.
 
+**Used, 11 December: pass 6 started, the first nerve paths drawn.** The owner
+lifted the pause on the Body map ("I want the body map 100% complete").
+`atuned_src/engine/data/nervepath.js` holds `NERVEPATH`, real nerves drawn
+between the addresses they join, and `NERVEGAP`, the real relationships left
+undrawn and why; `tests/nervepath.js` holds both, and prints each path and gap
+off the run. A guide point is never a typed coordinate: it is another
+address's placed point where the nerve really runs through that structure, or
+a vertebral level the atlas prints taken at an offset some address already
+carries. Pages read for it, off the text layer of `Anatomy_Atlas_Lite_Part_2`
+(printed = file page + 169), `Lite_Part_3` (+352), `90pg_02` (+76) and
+`90pg_03` (+166): p.278, 279, 280 (vagus, its pulmonary branches, the
+oesophageal plexus, the greater splanchnic nerve, the splenic and hepatic
+plexuses), p.327, 334, 335 (the autonomic chain, the splanchnic nerves into the
+celiac and aorticorenal ganglia, the vagal trunks), p.413 (brachial plexus,
+phrenic on scalenus anterior), p.207, 214, 218 (intercostal, pectoral,
+ilio-inguinal at the superficial ring), p.470 to 472 (lumbosacral plexus,
+lumbosacral trunk, pudendal nerve, the cone and cauda equina), p.137 (the
+visual pathway). The gaps say what each needs: the phrenic waits on 64, whose
+chart point sits low and near the midline where the cervical plexus is not.
+
 *(Extend this log, don't replace it, as more parts arrive or more pages
 get confirmed. Cite page numbers as PRINTED in the book, not a PDF file's
 own internal page index, which runs about 14 pages ahead of the printed

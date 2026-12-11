@@ -1688,6 +1688,7 @@ function bmInit(host){
    f:st[4]||null,da:st[5]?st[5].split(/[ ,]+/).map(Number):null,nm:e[1],d:circ?null:e[2],t:circ?'circle':'path'};});});
  G.places=bmPlaces();
  G.byId={};G.places.forEach(function(p){p.ids.forEach(function(id){(G.byId[id]=G.byId[id]||[]).push(p);});});
+ G.npath=bmNervePaths(G);
  G.child={};CHILD.forEach(function(c){G.child[c.nm]={ic:c.ic,p:new Path2D(c.ic)};});
  G.reg=[];
  ['front','back'].forEach(function(vn,v){BMREG[vn].forEach(function(r){var b=r[1];
@@ -2345,6 +2346,53 @@ function bmCable(s,v,t){
    out.push([x+bmVX(v),y,L,(a.ghost||b.ghost)?1:0]);}
   nodeQ.push(L);}
  c.samp=out;c.len=L;c.nodeQ=nodeQ.map(function(q){return q/(L||1);});return c;}
+/* ---------- the nerve paths: real courses between addresses ----------
+   NERVEPATH (engine/data/nervepath.js) is the table and its citations. This
+   only resolves each path against the places this figure already drew, so
+   a place that moves in ANAT moves its paths with it, and draws them.
+
+   NOT A CABLE. A cable bows off the body because a saboteur is a link and
+   not a nerve (bmCable says so); a path lies on the body through the guide
+   points the atlas gives, in the approved figure's own colour for its class,
+   thin and under the cables, so a held line still reads first.
+
+   AT REST, FAINT; LIT WHEN ASKED. Drawn with the addresses, under their
+   switch, at a weight that sits with the figure's own nerves. A path lights
+   when an address on it is pointed at, or stands under a held pattern, which
+   is the moment a person is asking what that address is joined to. */
+function bmNervePaths(G){
+ if(typeof NERVEPATH==='undefined')return [];
+ var at=function(id){return (G.byId[id]||[]).map(function(p){return [p.x,p.y];});}, out=[];
+ NERVEPATH.forEach(function(np){nervePathSides(np,at).forEach(function(sd){
+  var ids={};sd.pts.forEach(function(p){ids[p.id]=1;});
+  out.push({np:np,ids:ids,pts:sd.pts,bez:nervePathBez(sd.pts),
+   /* a point's surface is its address's, the way bmChain reads a cable's */
+   view:sd.pts.map(function(p){return {view:bmView(p.id)};}),
+   c:BMC[np.k]||BMC.som});});});
+ return out;}
+function bmNervePathsAt(ids){
+ return (BMG&&BMG.npath||[]).filter(function(q){return ids.some(function(id){return q.ids[id];});});}
+function bmDrawNervePaths(g,vs){
+ var L=BMG.npath;if(!L||!L.length)return;
+ var C=BM.conn||{}, hp=BM.hoverPlace, px=1/BM.pa.cam.z;
+ if(!BM.ov.on.addr&&!C.on&&!hp)return;
+ vs.forEach(function(v){bmTf(g);g.lineCap='round';g.lineJoin='round';
+  L.forEach(function(q){
+   var lit=(hp&&hp.ids.some(function(id){return q.ids[id];}))||(C.on&&Object.keys(q.ids).some(function(id){return C.ids[id];}));
+   if(!BM.ov.on.addr&&!lit)return;
+   var X=function(x){return (v?100-x:x)+bmVX(v);}, a=lit?.95:.26, w=(lit?1.8:.8)*px;
+   /* LIT IS LIFTED TOWARD WHITE AND CASED. In the class colour alone a lit
+      vagus was the same blue as the figure's own autonomic nerves under it,
+      and on the first screenshot the sympathetic trunk lit along the spine
+      could not be found at all. The casing is the cable's (bmDrawSabs). */
+   var col=lit?bmMix(q.c,[255,255,255],.45):q.c;
+   q.bez.forEach(function(b,i){var p=q.pts[i];
+    /* a span that reaches the far surface is dashed and faint, as a cable's is */
+    var ghost=!bmSolidOn(q.view[i],v)||!bmSolidOn(q.view[i+1],v);
+    var trace=function(){g.beginPath();g.moveTo(X(p.x),p.y);g.bezierCurveTo(X(b[0]),b[1],X(b[2]),b[3],X(b[4]),b[5]);};
+    if(ghost)g.setLineDash([2.5*px,3*px]);
+    else if(lit){trace();g.strokeStyle=bmRgba(BMC.casing,.6);g.lineWidth=w+2.2*px;g.stroke();}
+    trace();g.strokeStyle=bmRgba(col,a*(ghost?.45:1));g.lineWidth=w*(ghost?.8:1);g.stroke();g.setLineDash([]);});});});}
 /* the prototype's own defect, fixed on the way in and named here so it is
    not put back. Its chain held view local x and nothing added the back
    view's offset, so every back view cable was drawn on the front, mirrored,
@@ -2819,6 +2867,7 @@ function bmDraw(dt){
   /* 4. the live layer: pain lines, limb centres, cables, addresses, names */
   if(gain>0.02)bmPainLines(g,vs,gain);
   bmLimb(g,vs,dl);
+  bmDrawNervePaths(g,vs);
   bmDrawSabs(g,vs,dl,dt);
   bmDrawAddr(g,vs,dl,dt);
   /* the hubs last, so a complex's mark is never under the lines it joins */
@@ -3134,7 +3183,13 @@ function bmPlaceTip(p){
      it as a sentence, "Avoidance Of Grief, Joy at the great cardiac nerve",
      which reads as though joy sits there, when Joy is the fetter it is under */
   b:ids.map(function(id){var n=BY[id];
-   return n.k+' · '+(n.c||'no fetter')+' · '+String(n.n).toLowerCase()+' · '+fmtPct('weight',n.sq||0);}).join('. ')};}
+   return n.k+' · '+(n.c||'no fetter')+' · '+String(n.n).toLowerCase()+' · '+fmtPct('weight',n.sq||0);}).join('. ')
+   /* the thin lines that light when this is pointed at say what they are
+      here, the unpack rule's hover, by the nerve's own name */
+   +bmNervePathSay(p.ids)};}
+function bmNervePathSay(ids){
+ var nm=[];bmNervePathsAt(ids).forEach(function(q){if(nm.indexOf(q.np.nm)<0)nm.push(q.np.nm);});
+ return nm.length?'. Nerve '+(nm.length===1?'path':'paths')+': '+nm.join('; '):'';}
 
 /* ---------- the lines, touched ----------
    2 October, the owner: "And the body when you zoom in, close to the tension
