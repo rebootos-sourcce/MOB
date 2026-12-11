@@ -1,0 +1,481 @@
+{
+  "about": "Source grounded, inferred four-pass research drafts. Every canonical quote is checked against the current engine. These records are not deployed or owner approved; see tests/scoped-depth.js for the exact coverage contract.",
+  "records": {
+    "bp:Extractive Control": {
+      "nm": "Extractive Control",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "BLUEPRINT",
+          "key": "Extractive Control",
+          "field": "d",
+          "quote": "Cold, structured adversarial behaviour. Organised extraction. Order in service of control, not governance. The King inverted.",
+          "source": "atuned_src/engine/data/compass.js"
+        }
+      ],
+      "d1": {
+        "definition": "Extractive Control is the engine's name for this entry. The actual recorded wording is \"Cold, structured adversarial behaviour. Organised extraction. Order in service of control, not governance. The King inverted.\"; this is a source description inside this product, not an established clinical or astrological fact. It is one of the four behavioural modes the manuscript calls the Decoherent Blueprint, the DQ terminus. The manuscript names the mode by a figure, cited in provenance, and the engine prints only the behaviour word. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/compass.js#BLUEPRINT:Extractive Control exact table excerpt: \"Cold, structured adversarial behaviour. Organised extraction. Order in service of control, not governance. The King inverted.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2571-L2571: \"The Decoherent Blueprint has four named behavioral archetypes.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2572-L2572: \"Organized extraction. Calculated harm.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2573-L2573: \"Their coherent opposite is not another archetype. It is Source itself.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "The manuscript gives the whole blueprint one coherent opposite: \"Their coherent opposite is not another archetype. It is Source itself.\" For this mode in particular, the manuscript says the King archetype inverted."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Cold, structured adversarial behaviour. Organised extraction. Order in service of control, not governance. The King inverted.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"Cold, structured adversarial behaviour. Organised extraction. Order in service of control, not governance. The King inverted.\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Cold, structured adversarial behaviour. Organised extraction. Order in service of control, not governance. The King inverted.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses the manuscript gives the whole blueprint one coherent opposite: \"their coherent opposite is not another archetype. it is source itself.\" for this mode in particular, the manuscript says the king archetype inverted. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Cold, structured adversarial behaviour. Organised extraction. Order in service of control, not governance. The King inverted.\" rather than merely resembling the label Extractive Control?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Extractive Control: the available attestation is the current product table at atuned_src/engine/data/compass.js#BLUEPRINT:Extractive Control, which says exactly \"Cold, structured adversarial behaviour. Organised extraction. Order in service of control, not governance. The King inverted.\". It is one of the four behavioural modes the manuscript calls the Decoherent Blueprint, the DQ terminus. The manuscript names the mode by a figure, cited in provenance, and the engine prints only the behaviour word. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#BLUEPRINT:Extractive Control",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2571-L2571: \"The Decoherent Blueprint has four named behavioral archetypes.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2572-L2572: \"Organized extraction. Calculated harm.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2573-L2573: \"Their coherent opposite is not another archetype. It is Source itself.\""
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Extractive Control: BLUEPRINT keys the mode by its behaviour word. No address, seat, axis or family is mapped to it by key anywhere in the engine, so none is joined here. No parentage or anatomy is inferred from the name. The recorded phrase \"Cold, structured adversarial behaviour. Organised extraction. Order in service of control, not governance. The King inverted.\" is the field being interpreted, not a measured trait. The opposite used here, \"The manuscript gives the whole blueprint one coherent opposite: \"Their coherent opposite is not another archetype. It is Source itself.\" For this mode in particular, the manuscript says the King archetype inverted.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#BLUEPRINT:Extractive Control",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for Extractive Control: a possible gift is the useful intention behind \"Cold, structured adversarial behaviour. Organised extraction. Order in service of control, not governance. The King inverted.\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#BLUEPRINT:Extractive Control",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Extractive Control: the engine inventory key is bp:Extractive Control; BLUEPRINT keys the mode by its behaviour word. No address, seat, axis or family is mapped to it by key anywhere in the engine, so none is joined here. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "bp:Manipulation": {
+      "nm": "Manipulation",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "BLUEPRINT",
+          "key": "Manipulation",
+          "field": "d",
+          "quote": "Hot, chaotic, consuming. Appetite without direction. Destruction as the byproduct of appetite, not the goal. The Creator inverted.",
+          "source": "atuned_src/engine/data/compass.js"
+        }
+      ],
+      "d1": {
+        "definition": "Manipulation is the engine's name for this entry. The actual recorded wording is \"Hot, chaotic, consuming. Appetite without direction. Destruction as the byproduct of appetite, not the goal. The Creator inverted.\"; this is a source description inside this product, not an established clinical or astrological fact. It is one of the four behavioural modes the manuscript calls the Decoherent Blueprint, the DQ terminus. The manuscript names the mode by a figure, cited in provenance, and the engine prints only the behaviour word. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/compass.js#BLUEPRINT:Manipulation exact table excerpt: \"Hot, chaotic, consuming. Appetite without direction. Destruction as the byproduct of appetite, not the goal. The Creator inverted.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2571-L2571: \"The Decoherent Blueprint has four named behavioral archetypes.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2572-L2572: \"Appetite without direction.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2573-L2573: \"Their coherent opposite is not another archetype. It is Source itself.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "The manuscript gives the whole blueprint one coherent opposite: \"Their coherent opposite is not another archetype. It is Source itself.\" For this mode in particular, the manuscript says the Creator/Lover archetype inverted."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Hot, chaotic, consuming. Appetite without direction. Destruction as the byproduct of appetite, not the goal. The Creator inverted.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"Hot, chaotic, consuming. Appetite without direction. Destruction as the byproduct of appetite, not the goal. The Creator inverted.\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Hot, chaotic, consuming. Appetite without direction. Destruction as the byproduct of appetite, not the goal. The Creator inverted.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses the manuscript gives the whole blueprint one coherent opposite: \"their coherent opposite is not another archetype. it is source itself.\" for this mode in particular, the manuscript says the creator/lover archetype inverted. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Hot, chaotic, consuming. Appetite without direction. Destruction as the byproduct of appetite, not the goal. The Creator inverted.\" rather than merely resembling the label Manipulation?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Manipulation: the available attestation is the current product table at atuned_src/engine/data/compass.js#BLUEPRINT:Manipulation, which says exactly \"Hot, chaotic, consuming. Appetite without direction. Destruction as the byproduct of appetite, not the goal. The Creator inverted.\". It is one of the four behavioural modes the manuscript calls the Decoherent Blueprint, the DQ terminus. The manuscript names the mode by a figure, cited in provenance, and the engine prints only the behaviour word. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#BLUEPRINT:Manipulation",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2571-L2571: \"The Decoherent Blueprint has four named behavioral archetypes.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2572-L2572: \"Appetite without direction.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2573-L2573: \"Their coherent opposite is not another archetype. It is Source itself.\""
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Manipulation: BLUEPRINT keys the mode by its behaviour word. No address, seat, axis or family is mapped to it by key anywhere in the engine, so none is joined here. No parentage or anatomy is inferred from the name. The recorded phrase \"Hot, chaotic, consuming. Appetite without direction. Destruction as the byproduct of appetite, not the goal. The Creator inverted.\" is the field being interpreted, not a measured trait. The opposite used here, \"The manuscript gives the whole blueprint one coherent opposite: \"Their coherent opposite is not another archetype. It is Source itself.\" For this mode in particular, the manuscript says the Creator/Lover archetype inverted.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#BLUEPRINT:Manipulation",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for Manipulation: a possible gift is the useful intention behind \"Hot, chaotic, consuming. Appetite without direction. Destruction as the byproduct of appetite, not the goal. The Creator inverted.\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#BLUEPRINT:Manipulation",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Manipulation: the engine inventory key is bp:Manipulation; BLUEPRINT keys the mode by its behaviour word. No address, seat, axis or family is mapped to it by key anywhere in the engine, so none is joined here. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "bp:Engineered Chaos": {
+      "nm": "Engineered Chaos",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "BLUEPRINT",
+          "key": "Engineered Chaos",
+          "field": "d",
+          "quote": "Lies and disorder from within. It works from inside something whole to break it, instead of attacking from outside.",
+          "source": "atuned_src/engine/data/compass.js"
+        }
+      ],
+      "d1": {
+        "definition": "Engineered Chaos is the engine's name for this entry. The actual recorded wording is \"Lies and disorder from within. It works from inside something whole to break it, instead of attacking from outside.\"; this is a source description inside this product, not an established clinical or astrological fact. It is one of the four behavioural modes the manuscript calls the Decoherent Blueprint, the DQ terminus. The manuscript names the mode by a figure, cited in provenance, and the engine prints only the behaviour word. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/compass.js#BLUEPRINT:Engineered Chaos exact table excerpt: \"Lies and disorder from within. It works from inside something whole to break it, instead of attacking from outside.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2571-L2571: \"The Decoherent Blueprint has four named behavioral archetypes.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2572-L2572: \"The internal betrayer.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2573-L2573: \"Their coherent opposite is not another archetype. It is Source itself.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "The manuscript gives the whole blueprint one coherent opposite: \"Their coherent opposite is not another archetype. It is Source itself.\" For this mode in particular, the manuscript calls it the internal betrayer, working from inside a coherent system."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Lies and disorder from within. It works from inside something whole to break it, instead of attacking from outside.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"Lies and disorder from within. It works from inside something whole to break it, instead of attacking from outside.\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Lies and disorder from within. It works from inside something whole to break it, instead of attacking from outside.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses the manuscript gives the whole blueprint one coherent opposite: \"their coherent opposite is not another archetype. it is source itself.\" for this mode in particular, the manuscript calls it the internal betrayer, working from inside a coherent system. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Lies and disorder from within. It works from inside something whole to break it, instead of attacking from outside.\" rather than merely resembling the label Engineered Chaos?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Engineered Chaos: the available attestation is the current product table at atuned_src/engine/data/compass.js#BLUEPRINT:Engineered Chaos, which says exactly \"Lies and disorder from within. It works from inside something whole to break it, instead of attacking from outside.\". It is one of the four behavioural modes the manuscript calls the Decoherent Blueprint, the DQ terminus. The manuscript names the mode by a figure, cited in provenance, and the engine prints only the behaviour word. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#BLUEPRINT:Engineered Chaos",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2571-L2571: \"The Decoherent Blueprint has four named behavioral archetypes.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2572-L2572: \"The internal betrayer.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2573-L2573: \"Their coherent opposite is not another archetype. It is Source itself.\""
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Engineered Chaos: BLUEPRINT keys the mode by its behaviour word. No address, seat, axis or family is mapped to it by key anywhere in the engine, so none is joined here. No parentage or anatomy is inferred from the name. The recorded phrase \"Lies and disorder from within. It works from inside something whole to break it, instead of attacking from outside.\" is the field being interpreted, not a measured trait. The opposite used here, \"The manuscript gives the whole blueprint one coherent opposite: \"Their coherent opposite is not another archetype. It is Source itself.\" For this mode in particular, the manuscript calls it the internal betrayer, working from inside a coherent system.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#BLUEPRINT:Engineered Chaos",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for Engineered Chaos: a possible gift is the useful intention behind \"Lies and disorder from within. It works from inside something whole to break it, instead of attacking from outside.\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#BLUEPRINT:Engineered Chaos",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Engineered Chaos: the engine inventory key is bp:Engineered Chaos; BLUEPRINT keys the mode by its behaviour word. No address, seat, axis or family is mapped to it by key anywhere in the engine, so none is joined here. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "bp:Shadow": {
+      "nm": "Shadow",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "BLUEPRINT",
+          "key": "Shadow",
+          "field": "d",
+          "quote": "Pride that cuts a person off from Source. The most capable way of working against coherence, and the hardest to spot, because it uses the words of coherence to serve decoherence.",
+          "source": "atuned_src/engine/data/compass.js"
+        }
+      ],
+      "d1": {
+        "definition": "Shadow is the engine's name for this entry. The actual recorded wording is \"Pride that cuts a person off from Source. The most capable way of working against coherence, and the hardest to spot, because it uses the words of coherence to serve decoherence.\"; this is a source description inside this product, not an established clinical or astrological fact. It is one of the four behavioural modes the manuscript calls the Decoherent Blueprint, the DQ terminus. The manuscript names the mode by a figure, cited in provenance, and the engine prints only the behaviour word. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/compass.js#BLUEPRINT:Shadow exact table excerpt: \"Pride that cuts a person off from Source. The most capable way of working against coherence, and the hardest to spot, because it uses the words of coherence to serve decoherence.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2571-L2571: \"The Decoherent Blueprint has four named behavioral archetypes.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2572-L2572: \"pride as separation from Source.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2573-L2573: \"Their coherent opposite is not another archetype. It is Source itself.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "The manuscript gives the whole blueprint one coherent opposite: \"Their coherent opposite is not another archetype. It is Source itself.\" For this mode in particular, the manuscript calls it pride as separation from Source, using the vocabulary of coherence."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Pride that cuts a person off from Source. The most capable way of working against coherence, and the hardest to spot, because it uses the words of coherence to serve decoherence.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"Pride that cuts a person off from Source. The most capable way of working against coherence, and the hardest to spot, because it uses the words of coherence to serve decoherence.\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Pride that cuts a person off from Source. The most capable way of working against coherence, and the hardest to spot, because it uses the words of coherence to serve decoherence.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses the manuscript gives the whole blueprint one coherent opposite: \"their coherent opposite is not another archetype. it is source itself.\" for this mode in particular, the manuscript calls it pride as separation from source, using the vocabulary of coherence. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Pride that cuts a person off from Source. The most capable way of working against coherence, and the hardest to spot, because it uses the words of coherence to serve decoherence.\" rather than merely resembling the label Shadow?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Shadow: the available attestation is the current product table at atuned_src/engine/data/compass.js#BLUEPRINT:Shadow, which says exactly \"Pride that cuts a person off from Source. The most capable way of working against coherence, and the hardest to spot, because it uses the words of coherence to serve decoherence.\". It is one of the four behavioural modes the manuscript calls the Decoherent Blueprint, the DQ terminus. The manuscript names the mode by a figure, cited in provenance, and the engine prints only the behaviour word. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#BLUEPRINT:Shadow",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2571-L2571: \"The Decoherent Blueprint has four named behavioral archetypes.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2572-L2572: \"pride as separation from Source.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2573-L2573: \"Their coherent opposite is not another archetype. It is Source itself.\""
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Shadow: BLUEPRINT keys the mode by its behaviour word. No address, seat, axis or family is mapped to it by key anywhere in the engine, so none is joined here. No parentage or anatomy is inferred from the name. The recorded phrase \"Pride that cuts a person off from Source. The most capable way of working against coherence, and the hardest to spot, because it uses the words of coherence to serve decoherence.\" is the field being interpreted, not a measured trait. The opposite used here, \"The manuscript gives the whole blueprint one coherent opposite: \"Their coherent opposite is not another archetype. It is Source itself.\" For this mode in particular, the manuscript calls it pride as separation from Source, using the vocabulary of coherence.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#BLUEPRINT:Shadow",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for Shadow: a possible gift is the useful intention behind \"Pride that cuts a person off from Source. The most capable way of working against coherence, and the hardest to spot, because it uses the words of coherence to serve decoherence.\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#BLUEPRINT:Shadow",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Shadow: the engine inventory key is bp:Shadow; BLUEPRINT keys the mode by its behaviour word. No address, seat, axis or family is mapped to it by key anywhere in the engine, so none is joined here. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    }
+  }
+}

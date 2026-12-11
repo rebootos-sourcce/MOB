@@ -1,0 +1,677 @@
+{
+  "about": "Source grounded, inferred four-pass research drafts. Every canonical quote is checked against the current engine. These records are not deployed or owner approved; see tests/scoped-depth.js for the exact coverage contract.",
+  "records": {
+    "cascade:The Zombie": {
+      "nm": "The Zombie",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "CASCADE",
+          "key": "The Zombie",
+          "field": "d",
+          "quote": "Passive disengagement. Going through motions without presence. Still functional, still responding, nothing is home.",
+          "source": "atuned_src/engine/data/compass.js"
+        }
+      ],
+      "d1": {
+        "definition": "The Zombie is the engine's name for this entry. The actual recorded wording is \"Passive disengagement. Going through motions without presence. Still functional, still responding, nothing is home.\"; this is a source description inside this product, not an established clinical or astrological fact. It is one of six named states between early decoherence and full fragmentation in the manuscript's Behavioral Cascade. Nothing in the product renders the cascade. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/compass.js#CASCADE:The Zombie exact table excerpt: \"Passive disengagement. Going through motions without presence. Still functional, still responding, nothing is home.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5626-L5626: \"Decoherence Archetypes · The Behavioral Cascade\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5628-L5628: \"Passive disengagement. Going through motions without presence.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {},
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Passive disengagement. Going through motions without presence. Still functional, still responding, nothing is home.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"Passive disengagement. Going through motions without presence. Still functional, still responding, nothing is home.\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Passive disengagement. Going through motions without presence. Still functional, still responding, nothing is home.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response other than the recorded one, without borrowing a named opposite the source does not supply. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Passive disengagement. Going through motions without presence. Still functional, still responding, nothing is home.\" rather than merely resembling the label The Zombie?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for The Zombie: the available attestation is the current product table at atuned_src/engine/data/compass.js#CASCADE:The Zombie, which says exactly \"Passive disengagement. Going through motions without presence. Still functional, still responding, nothing is home.\". It is one of six named states between early decoherence and full fragmentation in the manuscript's Behavioral Cascade. Nothing in the product renders the cascade. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CASCADE:The Zombie",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5626-L5626: \"Decoherence Archetypes · The Behavioral Cascade\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5628-L5628: \"Passive disengagement. Going through motions without presence.\""
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for The Zombie: CASCADE keys the state by its name and carries nothing else. No address, seat, axis or family is mapped to it anywhere in the engine, so none is joined here. No parentage or anatomy is inferred from the name. The recorded phrase \"Passive disengagement. Going through motions without presence. Still functional, still responding, nothing is home.\" is the field being interpreted, not a measured trait. No opposite is used: neither the engine nor the manuscript names one for this entry, so the record leaves d2 empty rather than write one. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CASCADE:The Zombie",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for The Zombie: a possible gift is the useful intention behind \"Passive disengagement. Going through motions without presence. Still functional, still responding, nothing is home.\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CASCADE:The Zombie",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for The Zombie: the engine inventory key is cascade:The Zombie; CASCADE keys the state by its name and carries nothing else. No address, seat, axis or family is mapped to it anywhere in the engine, so none is joined here. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "cascade:The Drone": {
+      "nm": "The Drone",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "CASCADE",
+          "key": "The Drone",
+          "field": "d",
+          "quote": "Obedience without independent thought. The system has outsourced its own navigation.",
+          "source": "atuned_src/engine/data/compass.js"
+        }
+      ],
+      "d1": {
+        "definition": "The Drone is the engine's name for this entry. The actual recorded wording is \"Obedience without independent thought. The system has outsourced its own navigation.\"; this is a source description inside this product, not an established clinical or astrological fact. It is one of six named states between early decoherence and full fragmentation in the manuscript's Behavioral Cascade. Nothing in the product renders the cascade. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/compass.js#CASCADE:The Drone exact table excerpt: \"Obedience without independent thought. The system has outsourced its own navigation.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5626-L5626: \"Decoherence Archetypes · The Behavioral Cascade\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5628-L5628: \"Obedience without independent thought or self-direction.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {},
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Obedience without independent thought. The system has outsourced its own navigation.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"Obedience without independent thought. The system has outsourced its own navigation.\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Obedience without independent thought. The system has outsourced its own navigation.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response other than the recorded one, without borrowing a named opposite the source does not supply. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Obedience without independent thought. The system has outsourced its own navigation.\" rather than merely resembling the label The Drone?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for The Drone: the available attestation is the current product table at atuned_src/engine/data/compass.js#CASCADE:The Drone, which says exactly \"Obedience without independent thought. The system has outsourced its own navigation.\". It is one of six named states between early decoherence and full fragmentation in the manuscript's Behavioral Cascade. Nothing in the product renders the cascade. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CASCADE:The Drone",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5626-L5626: \"Decoherence Archetypes · The Behavioral Cascade\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5628-L5628: \"Obedience without independent thought or self-direction.\""
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for The Drone: CASCADE keys the state by its name and carries nothing else. No address, seat, axis or family is mapped to it anywhere in the engine, so none is joined here. No parentage or anatomy is inferred from the name. The recorded phrase \"Obedience without independent thought. The system has outsourced its own navigation.\" is the field being interpreted, not a measured trait. No opposite is used: neither the engine nor the manuscript names one for this entry, so the record leaves d2 empty rather than write one. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CASCADE:The Drone",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for The Drone: a possible gift is the useful intention behind \"Obedience without independent thought. The system has outsourced its own navigation.\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CASCADE:The Drone",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for The Drone: the engine inventory key is cascade:The Drone; CASCADE keys the state by its name and carries nothing else. No address, seat, axis or family is mapped to it anywhere in the engine, so none is joined here. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "cascade:The NPC": {
+      "nm": "The NPC",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "CASCADE",
+          "key": "The NPC",
+          "field": "d",
+          "quote": "Identity built from external narratives and approval. No interior reference point.",
+          "source": "atuned_src/engine/data/compass.js"
+        }
+      ],
+      "d1": {
+        "definition": "The NPC is the engine's name for this entry. The actual recorded wording is \"Identity built from external narratives and approval. No interior reference point.\"; this is a source description inside this product, not an established clinical or astrological fact. It is one of six named states between early decoherence and full fragmentation in the manuscript's Behavioral Cascade. Nothing in the product renders the cascade. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/compass.js#CASCADE:The NPC exact table excerpt: \"Identity built from external narratives and approval. No interior reference point.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5626-L5626: \"Decoherence Archetypes · The Behavioral Cascade\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5628-L5628: \"Identity built from external narratives and approval.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {},
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Identity built from external narratives and approval. No interior reference point.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"Identity built from external narratives and approval. No interior reference point.\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Identity built from external narratives and approval. No interior reference point.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response other than the recorded one, without borrowing a named opposite the source does not supply. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Identity built from external narratives and approval. No interior reference point.\" rather than merely resembling the label The NPC?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for The NPC: the available attestation is the current product table at atuned_src/engine/data/compass.js#CASCADE:The NPC, which says exactly \"Identity built from external narratives and approval. No interior reference point.\". It is one of six named states between early decoherence and full fragmentation in the manuscript's Behavioral Cascade. Nothing in the product renders the cascade. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CASCADE:The NPC",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5626-L5626: \"Decoherence Archetypes · The Behavioral Cascade\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5628-L5628: \"Identity built from external narratives and approval.\""
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for The NPC: CASCADE keys the state by its name and carries nothing else. No address, seat, axis or family is mapped to it anywhere in the engine, so none is joined here. No parentage or anatomy is inferred from the name. The recorded phrase \"Identity built from external narratives and approval. No interior reference point.\" is the field being interpreted, not a measured trait. No opposite is used: neither the engine nor the manuscript names one for this entry, so the record leaves d2 empty rather than write one. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CASCADE:The NPC",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for The NPC: a possible gift is the useful intention behind \"Identity built from external narratives and approval. No interior reference point.\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CASCADE:The NPC",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for The NPC: the engine inventory key is cascade:The NPC; CASCADE keys the state by its name and carries nothing else. No address, seat, axis or family is mapped to it anywhere in the engine, so none is joined here. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "cascade:The Energy Vampire": {
+      "nm": "The Energy Vampire",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "CASCADE",
+          "key": "The Energy Vampire",
+          "field": "d",
+          "quote": "Extracting emotional resource from others to sustain the self. No internal generative charge. It runs on borrowed current.",
+          "source": "atuned_src/engine/data/compass.js"
+        }
+      ],
+      "d1": {
+        "definition": "The Energy Vampire is the engine's name for this entry. The actual recorded wording is \"Extracting emotional resource from others to sustain the self. No internal generative charge. It runs on borrowed current.\"; this is a source description inside this product, not an established clinical or astrological fact. It is one of six named states between early decoherence and full fragmentation in the manuscript's Behavioral Cascade. Nothing in the product renders the cascade. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/compass.js#CASCADE:The Energy Vampire exact table excerpt: \"Extracting emotional resource from others to sustain the self. No internal generative charge. It runs on borrowed current.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5626-L5626: \"Decoherence Archetypes · The Behavioral Cascade\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5628-L5628: \"Extracting emotional resources from others to sustain the self.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {},
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Extracting emotional resource from others to sustain the self. No internal generative charge. It runs on borrowed current.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"Extracting emotional resource from others to sustain the self. No internal generative charge. It runs on borrowed current.\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Extracting emotional resource from others to sustain the self. No internal generative charge. It runs on borrowed current.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response other than the recorded one, without borrowing a named opposite the source does not supply. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Extracting emotional resource from others to sustain the self. No internal generative charge. It runs on borrowed current.\" rather than merely resembling the label The Energy Vampire?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for The Energy Vampire: the available attestation is the current product table at atuned_src/engine/data/compass.js#CASCADE:The Energy Vampire, which says exactly \"Extracting emotional resource from others to sustain the self. No internal generative charge. It runs on borrowed current.\". It is one of six named states between early decoherence and full fragmentation in the manuscript's Behavioral Cascade. Nothing in the product renders the cascade. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CASCADE:The Energy Vampire",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5626-L5626: \"Decoherence Archetypes · The Behavioral Cascade\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5628-L5628: \"Extracting emotional resources from others to sustain the self.\""
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for The Energy Vampire: CASCADE keys the state by its name and carries nothing else. No address, seat, axis or family is mapped to it anywhere in the engine, so none is joined here. No parentage or anatomy is inferred from the name. The recorded phrase \"Extracting emotional resource from others to sustain the self. No internal generative charge. It runs on borrowed current.\" is the field being interpreted, not a measured trait. No opposite is used: neither the engine nor the manuscript names one for this entry, so the record leaves d2 empty rather than write one. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CASCADE:The Energy Vampire",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for The Energy Vampire: a possible gift is the useful intention behind \"Extracting emotional resource from others to sustain the self. No internal generative charge. It runs on borrowed current.\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CASCADE:The Energy Vampire",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for The Energy Vampire: the engine inventory key is cascade:The Energy Vampire; CASCADE keys the state by its name and carries nothing else. No address, seat, axis or family is mapped to it anywhere in the engine, so none is joined here. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "cascade:The Demon": {
+      "nm": "The Demon",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "CASCADE",
+          "key": "The Demon",
+          "field": "d",
+          "quote": "Wild, damaging reaction with no self awareness. No gap between what lands and what the person does.",
+          "source": "atuned_src/engine/data/compass.js"
+        }
+      ],
+      "d1": {
+        "definition": "The Demon is the engine's name for this entry. The actual recorded wording is \"Wild, damaging reaction with no self awareness. No gap between what lands and what the person does.\"; this is a source description inside this product, not an established clinical or astrological fact. It is one of six named states between early decoherence and full fragmentation in the manuscript's Behavioral Cascade. Nothing in the product renders the cascade. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/compass.js#CASCADE:The Demon exact table excerpt: \"Wild, damaging reaction with no self awareness. No gap between what lands and what the person does.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5626-L5626: \"Decoherence Archetypes · The Behavioral Cascade\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5628-L5628: \"Chaotic destructive reactivity without self-awareness.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {},
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Wild, damaging reaction with no self awareness. No gap between what lands and what the person does.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"Wild, damaging reaction with no self awareness. No gap between what lands and what the person does.\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Wild, damaging reaction with no self awareness. No gap between what lands and what the person does.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response other than the recorded one, without borrowing a named opposite the source does not supply. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Wild, damaging reaction with no self awareness. No gap between what lands and what the person does.\" rather than merely resembling the label The Demon?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for The Demon: the available attestation is the current product table at atuned_src/engine/data/compass.js#CASCADE:The Demon, which says exactly \"Wild, damaging reaction with no self awareness. No gap between what lands and what the person does.\". It is one of six named states between early decoherence and full fragmentation in the manuscript's Behavioral Cascade. Nothing in the product renders the cascade. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CASCADE:The Demon",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5626-L5626: \"Decoherence Archetypes · The Behavioral Cascade\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5628-L5628: \"Chaotic destructive reactivity without self-awareness.\""
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for The Demon: CASCADE keys the state by its name and carries nothing else. No address, seat, axis or family is mapped to it anywhere in the engine, so none is joined here. No parentage or anatomy is inferred from the name. The recorded phrase \"Wild, damaging reaction with no self awareness. No gap between what lands and what the person does.\" is the field being interpreted, not a measured trait. No opposite is used: neither the engine nor the manuscript names one for this entry, so the record leaves d2 empty rather than write one. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CASCADE:The Demon",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for The Demon: a possible gift is the useful intention behind \"Wild, damaging reaction with no self awareness. No gap between what lands and what the person does.\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CASCADE:The Demon",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for The Demon: the engine inventory key is cascade:The Demon; CASCADE keys the state by its name and carries nothing else. No address, seat, axis or family is mapped to it anywhere in the engine, so none is joined here. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "cascade:The Devil": {
+      "nm": "The Devil",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "CASCADE",
+          "key": "The Devil",
+          "field": "d",
+          "quote": "Harm done on purpose, with a plan. It is not a reaction. The person sees clearly and uses what they see against coherence.",
+          "source": "atuned_src/engine/data/compass.js"
+        }
+      ],
+      "d1": {
+        "definition": "The Devil is the engine's name for this entry. The actual recorded wording is \"Harm done on purpose, with a plan. It is not a reaction. The person sees clearly and uses what they see against coherence.\"; this is a source description inside this product, not an established clinical or astrological fact. It is one of six named states between early decoherence and full fragmentation in the manuscript's Behavioral Cascade. Nothing in the product renders the cascade. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/compass.js#CASCADE:The Devil exact table excerpt: \"Harm done on purpose, with a plan. It is not a reaction. The person sees clearly and uses what they see against coherence.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5626-L5626: \"Decoherence Archetypes · The Behavioral Cascade\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5628-L5628: \"Calculated manipulation and deliberate domination.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {},
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Harm done on purpose, with a plan. It is not a reaction. The person sees clearly and uses what they see against coherence.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"Harm done on purpose, with a plan. It is not a reaction. The person sees clearly and uses what they see against coherence.\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Harm done on purpose, with a plan. It is not a reaction. The person sees clearly and uses what they see against coherence.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response other than the recorded one, without borrowing a named opposite the source does not supply. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Harm done on purpose, with a plan. It is not a reaction. The person sees clearly and uses what they see against coherence.\" rather than merely resembling the label The Devil?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for The Devil: the available attestation is the current product table at atuned_src/engine/data/compass.js#CASCADE:The Devil, which says exactly \"Harm done on purpose, with a plan. It is not a reaction. The person sees clearly and uses what they see against coherence.\". It is one of six named states between early decoherence and full fragmentation in the manuscript's Behavioral Cascade. Nothing in the product renders the cascade. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CASCADE:The Devil",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5626-L5626: \"Decoherence Archetypes · The Behavioral Cascade\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5628-L5628: \"Calculated manipulation and deliberate domination.\""
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for The Devil: CASCADE keys the state by its name and carries nothing else. No address, seat, axis or family is mapped to it anywhere in the engine, so none is joined here. No parentage or anatomy is inferred from the name. The recorded phrase \"Harm done on purpose, with a plan. It is not a reaction. The person sees clearly and uses what they see against coherence.\" is the field being interpreted, not a measured trait. No opposite is used: neither the engine nor the manuscript names one for this entry, so the record leaves d2 empty rather than write one. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CASCADE:The Devil",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for The Devil: a possible gift is the useful intention behind \"Harm done on purpose, with a plan. It is not a reaction. The person sees clearly and uses what they see against coherence.\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CASCADE:The Devil",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for The Devil: the engine inventory key is cascade:The Devil; CASCADE keys the state by its name and carries nothing else. No address, seat, axis or family is mapped to it anywhere in the engine, so none is joined here. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    }
+  }
+}
