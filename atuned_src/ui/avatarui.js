@@ -2245,6 +2245,9 @@ var AV_CSS=[
  '.avb-fig .avh-figslot{position:absolute;inset:0}',
  '.avb-fig .avf{border-radius:0;background:transparent!important}',
  '#avbody .avs-hd1{display:flex;justify-content:center}',
+ '.avsm-save{display:flex;justify-content:center;padding-top:12px}',
+ '.avsm-save .btn{display:inline-flex;align-items:center;gap:8px;min-height:var(--tap)}',
+ '.avsm-save svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}',
  /* the seven points as the Point section's picker: one row of seven, the
     satellite's own marks at rail size, even gaps, and the selected one in
     its seat's colour, the ring's own grammar */
@@ -3814,7 +3817,14 @@ function avSumHTML(st){
   :avTagSummary(st)+(typeof avDialsHTML==='function'?avDialsHTML(r):''))
   /* Potential, off the stage since 11 December: the whole bank released by
      a share, which is the avatar added up, so it is summary */
-  +(AV.sub==='becoming'?avPotHTML(st):'')+'</div>';}
+  +(AV.sub==='becoming'?avPotHTML(st):'')
+  /* THE SHARE DOWNLOAD, AVF-S5, 11 December: the avatar saved as a file the
+     person keeps, through keepFile (ui/keep.js), the one file the account
+     sheet's Save as a file writes, pExport's record, which carries the
+     avatar whole and which the importer reads back. No second format. Only
+     on the person's own record, where keepFile can write. */
+  +(avOwn()&&typeof keepFile==='function'?'<div class="av-act avsm-save"><button type="button" class="btn" data-avsave>'
+   +avSvg('<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/>')+'Save as a file</button></div>':'')+'</div>';}
 function avSumPaint(st){
  var el=document.getElementById('avsum'); if(!el)return;
  el.innerHTML=avSumHTML(st);
@@ -3822,7 +3832,8 @@ function avSumPaint(st){
   if(BANDS.indexOf(b.dataset.avgo)<0)return;
   AV.sub='becoming'; AV.seat=b.dataset.avgo; AV.face='story'; AV.edit=null; AV.tag=null; renderAvatar();};});
  if(typeof avDialsBind==='function'&&st.r&&!st.r.unread)avDialsBind(el,st.r);
- avPotBind(el,st);}
+ avPotBind(el,st);
+ var sv=el.querySelector('[data-avsave]'); if(sv)sv.onclick=function(){keepFile();};}
 
 /* ============================================================
    THE POTENTIAL SLIDER, 21 November (avatar-potential-slider). Along the
