@@ -3,6 +3,7 @@ shell/body.html
 shell/guard.html
 engine/data/nodes.js
 engine/data/figure.js
+engine/data/nervepath.js
 engine/data/nerves.js
 engine/data/canon.js
 engine/data/patterns96.js
