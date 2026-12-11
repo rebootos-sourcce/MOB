@@ -556,6 +556,9 @@ function tabTop(i){
   b.addEventListener('click',function(){if(typeof sfx==='function')sfx('tap');
    /* the Story door is the mini view, pressed from Reflect or anywhere */
    if(k===TAB.STORY&&typeof STV!=='undefined'&&STV)STV.dash=false;
+   /* and the Avatar door is the Avatar, 11 December, his words: "Avatar is
+      automatic when you click the link" (avSubsPill, ui/avatarui.js) */
+   if(k===TAB.INTAKE&&typeof AV!=='undefined'&&AV&&AV.sub!=='becoming'){AV.sub='becoming'; AV.sig='';}
    setTab(k);});});
 }());
 /* WHICH DOOR READS AS PRESSED, 4 December. Story and Reflect are one page,

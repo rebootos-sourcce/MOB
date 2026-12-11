@@ -184,8 +184,8 @@ var GUIDE={
   {q:'#insight', ic:'insight', nm:'Insight',
    say:'Reads whatever you pick: an address on the wheel, a pattern, or a row below.'}]},
  avatar:{nm:'Avatar', rows:[
-  {q:'#iq .avs-top .avs-subs', ic:'faces', nm:'Avatar, Boundary, Masks',
-   say:'Three faces of your avatar. This is the first.'},
+  {q:'#iq .avs-top .avs-subs', ic:'faces', nm:'Harmonics and Boundary',
+   say:'Two switches over your avatar. Press one to open it, and again to come back.'},
   {q:'#iq .avh-tagsum', ic:'tag', nm:'Tags',
    say:'Feelings you have tagged, grouped by point. Each group opens its point.'},
   {q:'#iq .av-ring', ic:'ring7', nm:'Seven assemblage points',

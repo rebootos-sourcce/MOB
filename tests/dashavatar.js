@@ -336,7 +336,7 @@ console.log('\n=== the 21 questions, each through the ten points ===');
     the left, the masks are to the right." The masks are drawn on the Avatar
     view's own stage (ui/avmask.js), so a view named masks paints that view,
     and every check below reads the masks there. */
- ok(mk.pills.slice(0,3).join()==='becoming=Avatar,harm=Harmonics,purpose=Boundary','the pills read Avatar, Harmonics, Boundary, '+mk.pills.join(', '));
+ ok(mk.pills.slice(0,2).join()==='harm=Harmonics,purpose=Boundary'&&!mk.pills.some(x=>/^becoming=/.test(x)),'the pills read Harmonics, Boundary, and no Avatar pill (11 December), '+mk.pills.join(', '));
  ok(mk.lowSees&&!mk.lowPanel&&mk.lowMasks===mk.lowRoster&&mk.lowRoster>0,'on free: the masks are open, no lock panel and every mask drawn, '+JSON.stringify([mk.lowSees,mk.lowPanel,mk.lowMasks]));
  ok(mk.sees&&mk.names===mk.roster&&mk.names.length>0,'at the tier: every mask MASKS_READ holds, in its order, '+mk.names);
  ok(mk.arcs===mk.charArcs,'every arc is the Character page\'s own arc on the same person, '+mk.arcs+' against '+mk.charArcs);

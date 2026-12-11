@@ -1995,6 +1995,12 @@ var AV_SUBIC={
    not know and a door that sets AV.sub directly never passed through avSub. */
 var AV_ARCH_SHOWN=false;
 function avSubsShown(){return AV_SUBS.filter(function(s){return s[0]!=='arch'||AV_ARCH_SHOWN;});}
+/* NO AVATAR PILL, 11 December, his second red pen: "Avatar is automatic when
+   you click the link. So get rid of that icon." 'becoming' stays the view's
+   identity and its home: the header offers the others only, each a switch
+   that a second press turns off, back to the Avatar (avSub), and a press on
+   the bar's Avatar door lands on it too (the bar's wiring, ui/panels.js). */
+function avSubsPill(){return avSubsShown().filter(function(s){return s[0]!=='becoming';});}
 function avSub(k){
  /* a change of view takes a playing signature down, AVF-17: a sound keeps
     going only on the view that shows what it is */
@@ -2003,7 +2009,7 @@ function avSub(k){
  AV.drill=null;
  if(k==='intake'){AV.sub='becoming'; AV.face='iq'; renderAvatar(); return;}
  if(!avSubsShown().some(function(s){return s[0]===k;}))return;
- AV.sub=k; renderAvatar();
+ AV.sub=(AV.sub===k&&k!=='becoming')?'becoming':k; renderAvatar();
  /* PURPOSE HAS NO RAILS, 18 November (shell/head.html, beside the fold
     rules), so its icon grids sat hidden while it was open, and fitGrid skips
     a hidden grid. A resize on Purpose left them fitted to the old width once
@@ -2701,7 +2707,7 @@ function avCss(){
 function avHead(st){
  var h='<header class="av-hd avs-top avs-hd1">'
   +'<div class="avs-subs" role="group" aria-label="Avatar">'
-  +avSubsShown().map(function(s){var on=AV.sub===s[0];
+  +avSubsPill().map(function(s){var on=AV.sub===s[0];
    return '<button type="button" class="avs-sb'+(on?' av-on':'')+'" aria-pressed="'+on+'" data-avsub="'+s[0]+'" aria-label="'+s[1]+'"'
     +' data-tip-t="'+s[1]+'">'
     +(s[0]==='harm'&&typeof avhGlyphNow==='function'?avSvg(avhGlyphNow(st),'avs-sbi')
