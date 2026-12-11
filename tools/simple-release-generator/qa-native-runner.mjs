@@ -20,6 +20,7 @@ const tests=[
  'accessibility-contract.test.mjs',
  'offline-redos-guard.test.mjs',
  'stem-consistency.test.mjs',
+ 'legacy-render.test.mjs',
  'provider-consent-ui.test.mjs',
  'generate-ux.test.mjs',
  'one-click-service.test.mjs',
