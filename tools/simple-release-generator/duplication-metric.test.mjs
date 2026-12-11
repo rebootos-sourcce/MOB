@@ -100,11 +100,11 @@ assert.ok(supportOk===5,`expected 5 support cases, got ${supportOk}`);
 
 // ---- Regression ceilings (the REAL measured baseline on this head; each
 // differentiation round lowers the matching ceiling to lock in the gain).
-// NOTE: adjacentNearDup baseline is 40 under this content-token Jaccard, not
-// the 0 reported in CL03_DUPLICATION_BASELINE (which stripped tokens
-// differently). 40 is a newly recorded gap to drive down, not an invariant. ----
+// NOTE: adjacentNearDup was 40 at R37 under this content-token Jaccard (not the
+// 0 CL03 reported with a looser tokenizer); R40 reworded the Release·L line-23
+// gated template that echoed line 24, driving it to 0. Ceiling now 0. ----
 const CEILING={'Release·L':40,'Release·R':36,'Reframe·L':39,'Reframe·R':44};
-const ADJ_CEILING=40;
+const ADJ_CEILING=0;
 let regressed=false;
 CH.forEach((c,i)=>{if(sameMax[i]>CEILING[c]){console.error(`REGRESSION ${c}: ${sameMax[i]} > ceiling ${CEILING[c]}`);regressed=true;}});
 if(adjacentNearDup>ADJ_CEILING){console.error(`REGRESSION adjacentNearDup: ${adjacentNearDup} > ceiling ${ADJ_CEILING}`);regressed=true;}

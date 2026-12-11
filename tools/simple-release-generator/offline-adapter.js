@@ -697,7 +697,7 @@
    if(d.id==='belonging-uncertainty'&&belongingLeft[i])pair=belongingLeft[i];
    if(d.id==='interest-disclosure'&&interestLeft[i])pair=interestLeft[i];
    // Social comparison is not a default manifestation of every concern.
-   if(!reported.comparison&&i===23&&pair[0].startsWith('disheartened by comparing myself'))pair=['uncertain how to evaluate my own progress toward {goal}','capable of evaluating progress in light of {resource} and my circumstances'];
+   if(!reported.comparison&&i===23&&pair[0].startsWith('disheartened by comparing myself'))pair=['uncertain how to tell whether I am making good use of {resource}','capable of judging what is enough in light of {resource} and my circumstances'];
    // Guilt, anger, or uncertainty is not evidence of self-punishment.
    // Keep the release/reframe pair indexed and retain explicit reports.
    if(!reported.selfPunishment){
