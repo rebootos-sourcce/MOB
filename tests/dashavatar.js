@@ -132,16 +132,25 @@ console.log('\n=== the 21 questions, each through the ten points ===');
   /* the left column starts shut by his ruling and setTab paints it so, so
      it is opened after each tab change: a shut column hides every section */
   setTab(TAB.INTAKE); colFoldPaint(false); AV.sub='becoming'; renderAvatar(); await w(60);
-  const av={rel:vis('.lsec[data-sec="avrel"]'), bec:vis('.lsec[data-sec="avbec"]'),
+  /* AVF-33, 11 December: Release and Become are one section, avrb, with a
+     ring switch, so one list shows at a time. Release is the default; the
+     Become ring shows Become and hides Release, and Release brings it back. */
+  const shown=id=>{const e=document.getElementById(id); return !!e&&!e.hidden&&e.getClientRects().length>0;};
+  const av={rb:vis('.lsec[data-sec="avrb"]'), rel:shown('avrel'), bec:shown('avbec'),
    en:vis('.lsec[data-sec="energetics"]'), sel:vis('.lsec[data-sec="sel"]'),
-   relTxt:document.getElementById('avrel').innerText, becTxt:document.getElementById('avbec').innerText};
+   relTxt:document.getElementById('avrel').textContent, becTxt:document.getElementById('avbec').textContent};
+  document.querySelector('[data-avrb="bec"]').click(); await w(20);
+  av.sw={rel:shown('avrel'), bec:shown('avbec'), sel:document.querySelector('[data-avrb="bec"]').getAttribute('aria-selected')};
+  document.querySelector('[data-avrb="rel"]').click(); await w(20);
+  av.back=shown('avrel')&&!shown('avbec');
   setTab(TAB.FIELD); colFoldPaint(false); await w(60);
-  const fd={rel:vis('.lsec[data-sec="avrel"]'), bec:vis('.lsec[data-sec="avbec"]'),
+  const fd={rb:vis('.lsec[data-sec="avrb"]'),
    en:vis('.lsec[data-sec="energetics"]'), sel:vis('.lsec[data-sec="sel"]')};
   return {av,fd};});
- ok(rails.av.rel&&!rails.av.en,'Avatar: Release shows and Root Energetics does not');
- ok(rails.av.bec&&!rails.av.sel,'Avatar: Become shows and Selection does not');
- ok(!rails.fd.rel&&!rails.fd.bec&&rails.fd.en&&rails.fd.sel,'Field: Root Energetics and Selection are back, the two panels are gone');
+ ok(rails.av.rb&&rails.av.rel&&!rails.av.bec&&!rails.av.en,'Avatar: the Release and Become section shows on Release, and Root Energetics does not');
+ ok(!rails.av.sw.rel&&rails.av.sw.bec&&rails.av.sw.sel==='true'&&rails.av.back,'the ring switch shows one list at a time, '+JSON.stringify(rails.av.sw));
+ ok(!rails.av.sel,'Avatar: Selection does not show');
+ ok(!rails.fd.rb&&rails.fd.en&&rails.fd.sel,'Field: Root Energetics and Selection are back, the section is gone');
  ok(/Heard/.test(rails.av.relTxt)&&/Banked/.test(rails.av.relTxt),'Release carries Heard and Banked');
  ok(/Rituals/.test(rails.av.becTxt)&&/Lines/.test(rails.av.becTxt),'Become carries Rituals and Lines');
 
