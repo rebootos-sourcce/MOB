@@ -209,7 +209,8 @@
         },
         {
           "label": "Claude independent review completed",
-          "done": false
+          "done": true,
+          "evidence": "A6_INDEPENDENT_REVIEW.md"
         },
         {
           "label": "Candidate handoff approved without unresolved P0",

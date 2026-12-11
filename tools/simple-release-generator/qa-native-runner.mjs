@@ -24,6 +24,7 @@ const tests=[
  'reduced-motion-contract.test.mjs',
  'print-contract.test.mjs',
  'provider-mode-failsafe.test.mjs',
+  'subject-extraction.test.mjs',
  'provider-consent-ui.test.mjs',
  'generate-ux.test.mjs',
  'one-click-service.test.mjs',
