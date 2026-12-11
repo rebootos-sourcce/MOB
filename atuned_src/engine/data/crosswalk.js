@@ -27,12 +27,25 @@
                     affirmed at its teacher's station (LAW_TEACHER), so it is
                     part of that challenge and never a second one
      research only  material that may be read and is never earned. The
-                    handoff's registry records (the 30, the 23 and the 38:
-                    Inferno, shadow, teacher opposite) are not in this
-                    repository at all, searched 6 December, so this label has
-                    no row today. XW_RESEARCH is where one goes, and a row
-                    there can never become a target, because achievementsRead
-                    reads only challenge and legacy mark rows.
+                    handoff's registry records (Inferno, shadow, teacher
+                    opposite) are not on main, so this label has no row
+                    today. This header said they were not in this repository
+                    at all, which was wrong: they sit on two branches of it
+                    that were never merged, each marked not runtime and
+                    unapproved. atuned/compass-foundation-closure-20261026
+                    carries docs/data/compass/shadow_archetypes/v1/
+                    SHADOW_ARCHETYPES_REGISTRY_V1.json and
+                    docs/data/compass/teachers/v1/
+                    TEACHER_OPPOSITES_REGISTRY_V1.json;
+                    atuned/compass-realm-law-crosswalk-20261103 carries those
+                    and docs/data/compass/integration/v17/
+                    REALM_LAYER_ARCHETYPE_LAW_CROSSWALK_V17.json. Whether any
+                    of it is canon is the owner's call (board item
+                    graph-review-unmerged-mob-branches), and nothing here
+                    merges it. Read the record counts off those files, not
+                    off this comment. XW_RESEARCH is where an approved one
+                    goes, and a row there can never become a target, because
+                    achievementsRead reads only challenge and legacy mark rows.
 
    The ids are identity, like TAB integers: a challenge's id is the key its
    done days sit under on the record, so a renamed teacher keeps its id and
@@ -43,7 +56,8 @@
    data. Host free like everything under engine/.
    ============================================================ */
 var XW_LABELS=['challenge','legacy mark','alias','research only'];
-/* append only. See the header: empty because the registries are not here. */
+/* append only. See the header: empty because the registries are not on main
+   and none of them is approved. */
 var XW_RESEARCH=[];
 /* the challenge id a source key takes on the record. One spelling, used by
    the Ritual page's tiles (ritChallenge, ui/ritcal.js) and by this table, so

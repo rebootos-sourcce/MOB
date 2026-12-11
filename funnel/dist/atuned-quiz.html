@@ -5484,12 +5484,21 @@ const DESCENT=[
     figure's name, per the 30 October ruling. No word here is new. The d
     line is the same figure's own line from the same table.
 
-    THESE ARE REFERENCE ROWS, THE SAME PRECEDENT AS DYSREGULATION AND
-    DISSOCIATION ABOVE. No fam and no pair, so descentHeld() never holds one
-    and darkRead() never chooses one as the step. The dark read lists them
-    and never lights one. Whether any of them is a super complex, a pair of
-    hyper complexes, is his open call (TASKS.md round SM, SM9 and SM16) and
-    nothing here answers it.
+    THESE ARE REFERENCE ROWS. No fam and no pair, so descentHeld() never
+    holds one and darkRead() never chooses one as the step. The dark read
+    lists them and never lights one. When they were added this was the same
+    state Dysregulation and Dissociation above were in, and each row's
+    content.crosswalk still names that precedent. It stopped being their
+    state on 6 December (bf07757c): the owner's alpha ruling gave both a fam,
+    so the tied rows of this table, as of that commit, are Sociopathy, Collapse, Unbending,
+    Dysregulation, Dissociation and Psychopathy, and every row below is
+    untied. Read the tied set off the fam and pair fields, not off this
+    sentence. Whether any of these is a super complex, a pair of hyper
+    complexes, is his open call (TASKS.md round SM, SM9 and SM16) and nothing
+    here answers it. Candidate fetter parentage for these figures exists off
+    this table (Reboot-OS PR 71, unmerged, and the reviewed proposal under
+    proposals/graph-shadow-2026-12-11/), and none of it is wired here until
+    he approves it.
 
     LEFT OUT ON PURPOSE. Manipulation (Baal): the narrative review's own
     call was to show nothing until an opposite is documented, and that is
@@ -7758,12 +7767,25 @@ var HARM_IC={
                     affirmed at its teacher's station (LAW_TEACHER), so it is
                     part of that challenge and never a second one
      research only  material that may be read and is never earned. The
-                    handoff's registry records (the 30, the 23 and the 38:
-                    Inferno, shadow, teacher opposite) are not in this
-                    repository at all, searched 6 December, so this label has
-                    no row today. XW_RESEARCH is where one goes, and a row
-                    there can never become a target, because achievementsRead
-                    reads only challenge and legacy mark rows.
+                    handoff's registry records (Inferno, shadow, teacher
+                    opposite) are not on main, so this label has no row
+                    today. This header said they were not in this repository
+                    at all, which was wrong: they sit on two branches of it
+                    that were never merged, each marked not runtime and
+                    unapproved. atuned/compass-foundation-closure-20261026
+                    carries docs/data/compass/shadow_archetypes/v1/
+                    SHADOW_ARCHETYPES_REGISTRY_V1.json and
+                    docs/data/compass/teachers/v1/
+                    TEACHER_OPPOSITES_REGISTRY_V1.json;
+                    atuned/compass-realm-law-crosswalk-20261103 carries those
+                    and docs/data/compass/integration/v17/
+                    REALM_LAYER_ARCHETYPE_LAW_CROSSWALK_V17.json. Whether any
+                    of it is canon is the owner's call (board item
+                    graph-review-unmerged-mob-branches), and nothing here
+                    merges it. Read the record counts off those files, not
+                    off this comment. XW_RESEARCH is where an approved one
+                    goes, and a row there can never become a target, because
+                    achievementsRead reads only challenge and legacy mark rows.
 
    The ids are identity, like TAB integers: a challenge's id is the key its
    done days sit under on the record, so a renamed teacher keeps its id and
@@ -7774,7 +7796,8 @@ var HARM_IC={
    data. Host free like everything under engine/.
    ============================================================ */
 var XW_LABELS=['challenge','legacy mark','alias','research only'];
-/* append only. See the header: empty because the registries are not here. */
+/* append only. See the header: empty because the registries are not on main
+   and none of them is approved. */
 var XW_RESEARCH=[];
 /* the challenge id a source key takes on the record. One spelling, used by
    the Ritual page's tiles (ritChallenge, ui/ritcal.js) and by this table, so
@@ -21827,9 +21850,15 @@ function traceAboveRead(p,r,g,ix,node,edge){
    So a rung the descent ties to compute()'s own chain carries the step it is
    (descent) and the ladder that step belongs to (ladder), as data. The ties
    are the ones the descent already holds, read the way descentHeld does: a
-   hyper complex by its family (fam, Sociopathy's Predatory) and the named
-   super complex by its name (Psychopathy, the pair). Nothing is lit by depth,
-   and nothing new is paired. Lucifer is a key here and is never printed: the
+   hyper complex by its family (fam) and the named super complex by its name
+   (Psychopathy, the pair). When this was written Sociopathy's Predatory was
+   the one fam row. As of 6 December (bf07757c) five rows carry one:
+   Sociopathy (Predatory), Collapse, Unbending, Dysregulation and
+   Dissociation, so six rungs of the ladder are tied with Psychopathy.
+   traceDescentOf below reads the fam and pair fields at call time, so the
+   code followed that change by itself; only this sentence had to. Read the
+   tied set off DESCENT, not off this comment. Nothing is lit by depth, and
+   nothing new is paired. Lucifer is a key here and is never printed: the
    word a person reads for him is the behaviour word compass.js carries.
 
    GERYON AND ASMODEUS ARE CHECKED AGAINST THE TWO-PIECE RULE AND NOT WIRED.

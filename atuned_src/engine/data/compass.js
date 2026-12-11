@@ -1157,12 +1157,21 @@ const DESCENT=[
     figure's name, per the 30 October ruling. No word here is new. The d
     line is the same figure's own line from the same table.
 
-    THESE ARE REFERENCE ROWS, THE SAME PRECEDENT AS DYSREGULATION AND
-    DISSOCIATION ABOVE. No fam and no pair, so descentHeld() never holds one
-    and darkRead() never chooses one as the step. The dark read lists them
-    and never lights one. Whether any of them is a super complex, a pair of
-    hyper complexes, is his open call (TASKS.md round SM, SM9 and SM16) and
-    nothing here answers it.
+    THESE ARE REFERENCE ROWS. No fam and no pair, so descentHeld() never
+    holds one and darkRead() never chooses one as the step. The dark read
+    lists them and never lights one. When they were added this was the same
+    state Dysregulation and Dissociation above were in, and each row's
+    content.crosswalk still names that precedent. It stopped being their
+    state on 6 December (bf07757c): the owner's alpha ruling gave both a fam,
+    so the tied rows of this table, as of that commit, are Sociopathy, Collapse, Unbending,
+    Dysregulation, Dissociation and Psychopathy, and every row below is
+    untied. Read the tied set off the fam and pair fields, not off this
+    sentence. Whether any of these is a super complex, a pair of hyper
+    complexes, is his open call (TASKS.md round SM, SM9 and SM16) and nothing
+    here answers it. Candidate fetter parentage for these figures exists off
+    this table (Reboot-OS PR 71, unmerged, and the reviewed proposal under
+    proposals/graph-shadow-2026-12-11/), and none of it is wired here until
+    he approves it.
 
     LEFT OUT ON PURPOSE. Manipulation (Baal): the narrative review's own
     call was to show nothing until an opposite is documented, and that is

@@ -1234,9 +1234,15 @@ function traceAboveRead(p,r,g,ix,node,edge){
    So a rung the descent ties to compute()'s own chain carries the step it is
    (descent) and the ladder that step belongs to (ladder), as data. The ties
    are the ones the descent already holds, read the way descentHeld does: a
-   hyper complex by its family (fam, Sociopathy's Predatory) and the named
-   super complex by its name (Psychopathy, the pair). Nothing is lit by depth,
-   and nothing new is paired. Lucifer is a key here and is never printed: the
+   hyper complex by its family (fam) and the named super complex by its name
+   (Psychopathy, the pair). When this was written Sociopathy's Predatory was
+   the one fam row. As of 6 December (bf07757c) five rows carry one:
+   Sociopathy (Predatory), Collapse, Unbending, Dysregulation and
+   Dissociation, so six rungs of the ladder are tied with Psychopathy.
+   traceDescentOf below reads the fam and pair fields at call time, so the
+   code followed that change by itself; only this sentence had to. Read the
+   tied set off DESCENT, not off this comment. Nothing is lit by depth, and
+   nothing new is paired. Lucifer is a key here and is never printed: the
    word a person reads for him is the behaviour word compass.js carries.
 
    GERYON AND ASMODEUS ARE CHECKED AGAINST THE TWO-PIECE RULE AND NOT WIRED.
