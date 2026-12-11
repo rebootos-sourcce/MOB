@@ -101,7 +101,7 @@ function avmkK(m){
  if(!k||k.m!==m)k=AVMK.ks[m.nm]={nm:m.nm, m:m, sl:G.sl, cols:G.cols, rd:null};
  return k;}
 function avmkRead(m,r){
- if(typeof bmMaskRead!=='function'||!r||r.unread)return {px:[], cl:[], loose:0, n:0, over:0, at:{}};
+ if(typeof bmMaskRead!=='function'||!r||r.unread)return {px:[], cl:[], loose:0, n:0, over:0, at:{}, wref:0, sid:{}};
  return bmMaskRead(avmkK(m),r);}
 function avmkPl(n,one,many){return n+' '+(n===1?one:many);}
 /* bmMaskRead hands a saboteur's colour as the rgb triple its canvas paints
@@ -142,7 +142,29 @@ function avmkText(s){
    fraction that clears 3 to 1 against the light on the two worst seats
    (Solar, Heart) with margin; CSS opacity on .on is full now, the colour
    carries the darkness, not the alpha. */
-var AVMK_LIGHT='#F2E6C4', AVMK_MIX='24%';
+var AVMK_LIGHT='#F2E6C4';
+/* THE RAMP INSIDE THE OBSTRUCTION, AVF-27, 11 December. A carrying place was
+   one flat 24 percent whatever the story under it still held, because
+   bmMaskRead dropped the amount; it hands each story's weight now (s.w, and
+   the record's heaviest as rd.wref, bmStoryWeigh in ui/map.js). The heaviest
+   story draws 10 percent hue into the ground, the lightest still carrying
+   draws the 24 above, so more charge reads as more obstruction, darker, and a
+   story thinning under release moves toward the light it is about to show.
+
+   24 IS THE CEILING AND NOT A MIDPOINT. Measured, the way the fraction above
+   was measured: the light at the place's own .55 over the disc ground
+   (BMC.stage), against the hue mixed into that ground, over all seven seat
+   colours. Contrast only rises as the hue fraction falls, because every seat
+   colour is lighter than the ground on all three channels, so every value
+   from 10 to 24 clears the floor the worst seat clears at 24: Solar 3.11 to
+   one at 24 and 4.37 at 10, Heart 3.14 and 4.39. A ramp that went above 24
+   for a light story would have crossed under 3 to 1 on those two seats at
+   30. Under 10 the mask's own hue is gone into the ground and a carrying
+   place reads as a hole and not as that mask's shadow. */
+var AVMK_MIXLO=10, AVMK_MIXHI=24;
+function avmkMix(s,ref){
+ var t=(ref>0&&s&&s.w>0)?Math.max(0,Math.min(1,s.w/ref)):1;
+ return (AVMK_MIXHI-(AVMK_MIXHI-AVMK_MIXLO)*t).toFixed(1)+'%';}
 function avmkHero(m,r,unread){
  var c=CHC.maskCols(m), ld=avMaskLoad(m,unread), rd=avmkRead(m,r), G=avmkGeo(), s=G.s;
  var R=26, C=2*Math.PI*R, id=m.nm.replace(/\W/g,'');
@@ -169,7 +191,7 @@ function avmkHero(m,r,unread){
   /* unread: a plain neutral place, nothing known yet. carrying: the mask's
      own hue, the obstruction. otherwise (a real record, cleared or simply
      never touched here): the shared light, showing through. */
-  var fill=unread?'var(--edge-2)':(lit?'color-mix(in srgb,'+c[1]+' '+AVMK_MIX+',var(--av-disc,var(--sunk)))':AVMK_LIGHT);
+  var fill=unread?'var(--edge-2)':(lit?'color-mix(in srgb,'+c[1]+' '+avmkMix(rd.px[i].s,rd.wref)+',var(--av-disc,var(--sunk)))':AVMK_LIGHT);
   o+='<rect class="avmk-px'+(lit?' on':'')+(unread?' unread':'')+'" x="'+(p.x-w/2).toFixed(3)+'" y="'+(p.y-w/2).toFixed(3)+'" width="'+w.toFixed(3)+'" height="'+w.toFixed(3)+'"'
    +(lit?avmkAddrAttr(rd.px[i].s):'')+' style="fill:'+fill+'"/>';
   var q=lit?rd.px[i].c:-1;
@@ -197,7 +219,10 @@ function avmkHero(m,r,unread){
 function avmkAddrAttr(s){
  var ids=Object.keys(s&&s.ids||{}), seats=[];
  ids.forEach(function(i){var n=BY[i]; if(n&&seats.indexOf(n.b)<0)seats.push(n.b);});
- return ids.length?' data-avaddr="'+ids.join(' ')+'" data-avseat="'+esc(seats.join(' '))+'"':'';}
+ /* and the story's own id, AVF-37, so a place can be matched to the same
+    story on the next paint wherever the re-centring has moved it */
+ return (s&&s.id!=null?' data-avsid="'+esc(String(s.id))+'"':'')
+  +(ids.length?' data-avaddr="'+ids.join(' ')+'" data-avseat="'+esc(seats.join(' '))+'"':'');}
 /* THE MOMENT A PLACE CLEARS, AVF-32, 10 December. Nothing drew a story
    leaving the shadow: a place simply went from the mask's hue to the light
    on the next paint, which reads as a redraw and not as a release. Each
@@ -207,31 +232,34 @@ function avmkAddrAttr(s){
    THREE WAYS IT COULD LIE, AND WHAT STOPS EACH. bmMaskRead centres the
    blocks on every read, so a story ADDED can shift a block a column and
    leave a place dark that nobody released; the rim therefore fires only
-   when a story that was under this mask before is under it no more, by the
-   entry's own index. The same centring means one story released can darken
-   three places while two others light, measured on Lance 15's Adult mask:
-   a rim on every place that went dark drew three rims for one release. So
-   there is one rim per story that left, on its own place from the last
-   paint when that place went dark, else on the nearest place that did,
-   else on its own place. And a first paint, a mask picked, a person changed
-   or an unread reading has no last paint to compare with, so it resets and
-   never fires. Until stories carry an id that survives the re-centring
-   (tracked on its own, not built here), "nearest place that went dark" is
-   the honest best this reading allows. Reduced motion and Quiet draw no rim
-   at all: the beat's end state is the light the place already shows. */
+   when a story that was under this mask before is under it no more. The
+   same centring means one story released can darken three places while two
+   others light, measured on Lance 15's Adult mask, so a rim on every place
+   that went dark drew three rims for one release; there is one rim per
+   story that left. And a first paint, a mask picked, a person changed or an
+   unread reading has no last paint to compare with, so it resets and never
+   fires. Reduced motion and Quiet draw no rim at all: the beat's end state
+   is the light the place already shows.
+
+   ON THAT STORY'S OWN SQUARE, AVF-37, 11 December. Until today a story was
+   matched across two paints by its entry index and its rim went to the
+   nearest place that had gone dark, because nothing said which square on
+   the last paint was which story once the blocks re-centred: the honest best
+   that reading allowed, and said so here. bmMaskRead carries the entry's own
+   id now (s.id, traceStoryIds, the time it was written), so the last paint
+   is remembered as id to square, a story that left is found by that id and
+   not by an index that moves when an entry before it goes (and not by the
+   squares drawn either: a story a new one pushed past the patch's room is
+   still under the mask, rd.sid, and is not a release), and its rim is
+   drawn on the square that story itself stood on. That square may hold a
+   neighbour by now, shifted in by the re-centring; the rim still marks
+   where the story that cleared was, which is the one thing it says. */
 function avmkCleared(m,rd,unread){
- var P=AVMK.prev, me=(typeof CURP!=='undefined')?CURP:null, out={};
- var lit={}, eis={}, G=avmkGeo();
- rd.px.forEach(function(x){lit[x.p.q]=1; eis[x.s.ei]=x.p.q;});
- if(!unread&&P&&P.nm===m.nm&&P.who===me&&!(typeof rbStill==='function'&&rbStill())){
-  var dark=Object.keys(P.lit).filter(function(q){return !lit[q];}).map(Number);
-  Object.keys(P.eis).forEach(function(e){if(e in eis)return;
-   var own=P.eis[e], at=own;
-   if(dark.length){var d=function(q){var a=G.sl[q], b=G.sl[own]; return (a.x-b.x)*(a.x-b.x)+(a.y-b.y)*(a.y-b.y);};
-    at=dark.reduce(function(best,q){return d(q)<d(best)?q:best;},dark[0]);
-    dark.splice(dark.indexOf(at),1);}
-   out[at]=1;});}
- AVMK.prev=unread?null:{nm:m.nm, who:me, lit:lit, eis:eis};
+ var P=AVMK.prev, me=(typeof CURP!=='undefined')?CURP:null, out={}, at={};
+ rd.px.forEach(function(x){if(x.s&&x.s.id!=null)at[x.s.id]=x.p.q;});
+ if(!unread&&P&&P.nm===m.nm&&P.who===me&&!(typeof rbStill==='function'&&rbStill()))
+  Object.keys(P.at).forEach(function(id){if(!(id in (rd.sid||at)))out[P.at[id]]=1;});
+ AVMK.prev=unread?null:{nm:m.nm, who:me, at:at};
  return out;}
 /* one seat list lit on both sides, or none. Matched on the space separated
    list each side carries, so a place on two seats lights both points */

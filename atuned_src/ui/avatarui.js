@@ -2007,11 +2007,11 @@ var AV_CSS=[
     longer does the darkening: it is already baked into the fill colour
     avmkHero now draws. .on therefore reads at full opacity, same as the
     light and unread states; it is the colour, not the alpha, that marks
-    an obstruction now. A charge-weighted ramp inside that dark range is
-    real and wanted (the review's own finding) but has no data to ramp on
-    yet: bmMaskRead (ui/map.js) reads and then discards a story's own
-    remaining amount, so it stays flat until that deposit-weighted charge
-    is built, tracked separately, not faked here with a guessed value. */
+    an obstruction now. The charge-weighted ramp inside that dark range,
+    the review's own finding, landed 11 December (AVF-27): bmMaskRead
+    (ui/map.js) stopped discarding a story's amount, and the fill runs from
+    24 percent for the lightest story still carrying down to 10 for the
+    heaviest, every step of it above the same floor (avmkMix, ui/avmask.js). */
  '.avmk-px{opacity:.55}',
  '.avmk-px.unread{opacity:.75}',
  '.avmk-px.on{opacity:1}',
