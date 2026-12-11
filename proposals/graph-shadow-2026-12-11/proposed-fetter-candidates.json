@@ -1,0 +1,2223 @@
+{
+  "schema_version": "1.0",
+  "status": "candidate-only",
+  "purpose": "Owner-directed candidate mapping from the nine Inferno behavior layers to the nine canonical fetter labels. These are provisional semantic candidates, not canonical edges.",
+  "rules": {
+    "I": "Behavior-level candidate requiring owner review",
+    "G": "Unresolved/no candidate asserted",
+    "canonical_edges_created": 0
+  },
+  "source": "atuned/data/canon.json#/registers/fetters",
+  "records": [
+    {
+      "id": "inferno-layer.01",
+      "layer": 1,
+      "behavior": "disbelief / rejection of truth",
+      "relationships": [
+        {
+          "fetter_id": "fetter.003",
+          "fetter_name": "Shame",
+          "source_locator": "canon.json#/registers/fetters/2",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        },
+        {
+          "fetter_id": "fetter.004",
+          "fetter_name": "Disgust",
+          "source_locator": "canon.json#/registers/fetters/3",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        },
+        {
+          "fetter_id": "fetter.005",
+          "fetter_name": "Apathy",
+          "source_locator": "canon.json#/registers/fetters/4",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        },
+        {
+          "fetter_id": "fetter.007",
+          "fetter_name": "Sad",
+          "source_locator": "canon.json#/registers/fetters/6",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        }
+      ],
+      "canonical_edges_created": 0,
+      "proposed": {
+        "corrected": false,
+        "fetters": [
+          {
+            "fetter_name": "Shame",
+            "key": "shame",
+            "band": null,
+            "share": 0,
+            "unsupported": "no saboteur this layer's own trace reaches carries Shame in SAB33"
+          },
+          {
+            "fetter_name": "Disgust",
+            "key": "disgust",
+            "band": [
+              5,
+              8
+            ],
+            "share": 0.836,
+            "from": [
+              "Skeptic",
+              "Nihilist",
+              "Cynic",
+              "Hyper-Rational",
+              "Judge"
+            ]
+          },
+          {
+            "fetter_name": "Apathy",
+            "key": "apathy",
+            "band": [
+              3,
+              6
+            ],
+            "share": 0.18,
+            "from": [
+              "Judge"
+            ]
+          },
+          {
+            "fetter_name": "Sad",
+            "key": "sadness",
+            "band": [
+              5,
+              7
+            ],
+            "share": 0.492,
+            "from": [
+              "Nihilist",
+              "Cynic",
+              "Pessimist"
+            ]
+          }
+        ],
+        "reached_saboteurs": [
+          "Skeptic",
+          "Nihilist",
+          "Cynic",
+          "Pessimist",
+          "Hyper-Rational",
+          "Judge"
+        ],
+        "via": {
+          "direct": [
+            "Skeptic",
+            "Nihilist",
+            "Cynic"
+          ],
+          "through_complexes": [
+            "Nihilist",
+            "Cynic",
+            "Pessimist",
+            "Hyper-Rational",
+            "Skeptic",
+            "Judge"
+          ]
+        },
+        "trace_all_fetters": [
+          {
+            "fetter_name": "Disgust",
+            "band": [
+              5,
+              8
+            ],
+            "share": 0.836
+          },
+          {
+            "fetter_name": "Sad",
+            "band": [
+              5,
+              7
+            ],
+            "share": 0.492
+          },
+          {
+            "fetter_name": "Shock",
+            "band": [
+              3,
+              5
+            ],
+            "share": 0.328
+          },
+          {
+            "fetter_name": "Anger",
+            "band": [
+              5,
+              7
+            ],
+            "share": 0.18
+          },
+          {
+            "fetter_name": "Apathy",
+            "band": [
+              3,
+              6
+            ],
+            "share": 0.18
+          },
+          {
+            "fetter_name": "Fear",
+            "band": [
+              4,
+              6
+            ],
+            "share": 0.164
+          }
+        ],
+        "sab33_shape": [
+          "disbelief / rejection of truth",
+          [
+            [
+              "disgust",
+              5,
+              8
+            ],
+            [
+              "apathy",
+              3,
+              6
+            ],
+            [
+              "sadness",
+              5,
+              7
+            ]
+          ]
+        ],
+        "status": "I",
+        "canonical_edges_created": 0
+      }
+    },
+    {
+      "id": "inferno-layer.02",
+      "layer": 2,
+      "behavior": "perverted lust",
+      "relationships": [
+        {
+          "fetter_id": "fetter.003",
+          "fetter_name": "Shame",
+          "source_locator": "canon.json#/registers/fetters/2",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        },
+        {
+          "fetter_id": "fetter.001",
+          "fetter_name": "Fear",
+          "source_locator": "canon.json#/registers/fetters/0",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        },
+        {
+          "fetter_id": "fetter.009",
+          "fetter_name": "Anticipation",
+          "source_locator": "canon.json#/registers/fetters/8",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        }
+      ],
+      "canonical_edges_created": 0,
+      "proposed": {
+        "corrected": false,
+        "fetters": [
+          {
+            "fetter_name": "Shame",
+            "key": "shame",
+            "band": [
+              4,
+              6
+            ],
+            "share": 0.4,
+            "from": [
+              "Enabler",
+              "Deflector"
+            ]
+          },
+          {
+            "fetter_name": "Fear",
+            "key": "fear",
+            "band": [
+              3,
+              8
+            ],
+            "share": 0.2,
+            "from": [
+              "Pleaser"
+            ]
+          },
+          {
+            "fetter_name": "Anticipation",
+            "key": "anticipation",
+            "band": null,
+            "share": 0,
+            "unsupported": "no saboteur this layer's own trace reaches carries Anticipation in SAB33"
+          }
+        ],
+        "reached_saboteurs": [
+          "Manipulator",
+          "Enabler",
+          "Pleaser",
+          "Aggressor",
+          "Deflector"
+        ],
+        "via": {
+          "direct": [
+            "Manipulator",
+            "Enabler",
+            "Pleaser"
+          ],
+          "through_complexes": [
+            "Manipulator",
+            "Aggressor",
+            "Deflector"
+          ]
+        },
+        "trace_all_fetters": [
+          {
+            "fetter_name": "Apathy",
+            "band": [
+              4,
+              6
+            ],
+            "share": 0.8
+          },
+          {
+            "fetter_name": "Anger",
+            "band": [
+              5,
+              8
+            ],
+            "share": 0.6
+          },
+          {
+            "fetter_name": "Shame",
+            "band": [
+              4,
+              6
+            ],
+            "share": 0.4
+          },
+          {
+            "fetter_name": "Fear",
+            "band": [
+              3,
+              8
+            ],
+            "share": 0.2
+          }
+        ],
+        "sab33_shape": [
+          "perverted lust",
+          [
+            [
+              "shame",
+              4,
+              6
+            ],
+            [
+              "fear",
+              3,
+              8
+            ]
+          ]
+        ],
+        "status": "I",
+        "canonical_edges_created": 0
+      }
+    },
+    {
+      "id": "inferno-layer.03",
+      "layer": 3,
+      "behavior": "overconsumption",
+      "relationships": [
+        {
+          "fetter_id": "fetter.005",
+          "fetter_name": "Apathy",
+          "source_locator": "canon.json#/registers/fetters/4",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        },
+        {
+          "fetter_id": "fetter.001",
+          "fetter_name": "Fear",
+          "source_locator": "canon.json#/registers/fetters/0",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        },
+        {
+          "fetter_id": "fetter.009",
+          "fetter_name": "Anticipation",
+          "source_locator": "canon.json#/registers/fetters/8",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        }
+      ],
+      "canonical_edges_created": 0,
+      "proposed": {
+        "corrected": false,
+        "fetters": [
+          {
+            "fetter_name": "Apathy",
+            "key": "apathy",
+            "band": [
+              4,
+              6
+            ],
+            "share": 0.8,
+            "from": [
+              "Restless",
+              "Pleaser",
+              "Hyper-Achiever",
+              "Dreamer"
+            ]
+          },
+          {
+            "fetter_name": "Fear",
+            "key": "fear",
+            "band": [
+              3,
+              7
+            ],
+            "share": 0.8,
+            "from": [
+              "Restless",
+              "Pleaser",
+              "Hyper-Achiever",
+              "Imposter"
+            ]
+          },
+          {
+            "fetter_name": "Anticipation",
+            "key": "anticipation",
+            "band": null,
+            "share": 0,
+            "unsupported": "no saboteur this layer's own trace reaches carries Anticipation in SAB33"
+          }
+        ],
+        "reached_saboteurs": [
+          "Restless",
+          "Pleaser",
+          "Hyper-Achiever",
+          "Dreamer",
+          "Imposter"
+        ],
+        "via": {
+          "direct": [
+            "Restless",
+            "Pleaser",
+            "Hyper-Achiever"
+          ],
+          "through_complexes": [
+            "Restless",
+            "Dreamer",
+            "Imposter"
+          ]
+        },
+        "trace_all_fetters": [
+          {
+            "fetter_name": "Fear",
+            "band": [
+              3,
+              7
+            ],
+            "share": 0.8
+          },
+          {
+            "fetter_name": "Apathy",
+            "band": [
+              4,
+              6
+            ],
+            "share": 0.8
+          },
+          {
+            "fetter_name": "Shame",
+            "band": [
+              5,
+              7
+            ],
+            "share": 0.2
+          },
+          {
+            "fetter_name": "Sad",
+            "band": [
+              2,
+              4
+            ],
+            "share": 0.2
+          }
+        ],
+        "sab33_shape": [
+          "overconsumption",
+          [
+            [
+              "apathy",
+              4,
+              6
+            ],
+            [
+              "fear",
+              3,
+              7
+            ]
+          ]
+        ],
+        "status": "I",
+        "canonical_edges_created": 0
+      }
+    },
+    {
+      "id": "inferno-layer.04",
+      "layer": 4,
+      "behavior": "greed",
+      "relationships": [
+        {
+          "fetter_id": "fetter.001",
+          "fetter_name": "Fear",
+          "source_locator": "canon.json#/registers/fetters/0",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        },
+        {
+          "fetter_id": "fetter.002",
+          "fetter_name": "Anger",
+          "source_locator": "canon.json#/registers/fetters/1",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        },
+        {
+          "fetter_id": "fetter.003",
+          "fetter_name": "Shame",
+          "source_locator": "canon.json#/registers/fetters/2",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        }
+      ],
+      "canonical_edges_created": 0,
+      "proposed": {
+        "corrected": true,
+        "fetters": [
+          {
+            "fetter_name": "Anger",
+            "key": "anger",
+            "band": [
+              5,
+              8
+            ],
+            "share": 0.756,
+            "from": [
+              "Micromanager",
+              "Manipulator",
+              "Judge"
+            ]
+          },
+          {
+            "fetter_name": "Apathy",
+            "key": "apathy",
+            "band": [
+              4,
+              7
+            ],
+            "share": 0.756,
+            "from": [
+              "Hyper-Achiever",
+              "Manipulator",
+              "Judge"
+            ]
+          },
+          {
+            "fetter_name": "Fear",
+            "key": "fear",
+            "band": [
+              6,
+              9
+            ],
+            "share": 0.488,
+            "from": [
+              "Micromanager",
+              "Hyper-Achiever"
+            ]
+          }
+        ],
+        "reached_saboteurs": [
+          "Micromanager",
+          "Hyper-Achiever",
+          "Manipulator",
+          "Judge"
+        ],
+        "via": {
+          "direct": [
+            "Micromanager",
+            "Hyper-Achiever",
+            "Manipulator"
+          ],
+          "through_complexes": [
+            "Micromanager",
+            "Judge",
+            "Hyper-Achiever"
+          ]
+        },
+        "trace_all_fetters": [
+          {
+            "fetter_name": "Anger",
+            "band": [
+              5,
+              8
+            ],
+            "share": 0.756
+          },
+          {
+            "fetter_name": "Apathy",
+            "band": [
+              4,
+              7
+            ],
+            "share": 0.756
+          },
+          {
+            "fetter_name": "Fear",
+            "band": [
+              6,
+              9
+            ],
+            "share": 0.488
+          },
+          {
+            "fetter_name": "Disgust",
+            "band": [
+              6,
+              8
+            ],
+            "share": 0.268
+          }
+        ],
+        "sab33_shape": [
+          "greed",
+          [
+            [
+              "anger",
+              5,
+              8
+            ],
+            [
+              "apathy",
+              4,
+              7
+            ],
+            [
+              "fear",
+              6,
+              9
+            ]
+          ]
+        ],
+        "status": "I",
+        "canonical_edges_created": 0,
+        "was": [
+          "Fear",
+          "Anger",
+          "Shame"
+        ]
+      }
+    },
+    {
+      "id": "inferno-layer.05",
+      "layer": 5,
+      "behavior": "wrath",
+      "relationships": [
+        {
+          "fetter_id": "fetter.002",
+          "fetter_name": "Anger",
+          "source_locator": "canon.json#/registers/fetters/1",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        },
+        {
+          "fetter_id": "fetter.004",
+          "fetter_name": "Disgust",
+          "source_locator": "canon.json#/registers/fetters/3",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        },
+        {
+          "fetter_id": "fetter.007",
+          "fetter_name": "Sad",
+          "source_locator": "canon.json#/registers/fetters/6",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        }
+      ],
+      "canonical_edges_created": 0,
+      "proposed": {
+        "corrected": false,
+        "fetters": [
+          {
+            "fetter_name": "Anger",
+            "key": "anger",
+            "band": [
+              5,
+              7
+            ],
+            "share": 1,
+            "from": [
+              "Aggressor",
+              "Micromanager",
+              "Judge",
+              "Victim",
+              "Deflector"
+            ]
+          },
+          {
+            "fetter_name": "Disgust",
+            "key": "disgust",
+            "band": [
+              6,
+              8
+            ],
+            "share": 0.212,
+            "from": [
+              "Judge"
+            ]
+          },
+          {
+            "fetter_name": "Sad",
+            "key": "sadness",
+            "band": [
+              6,
+              8
+            ],
+            "share": 0.212,
+            "from": [
+              "Victim"
+            ]
+          }
+        ],
+        "reached_saboteurs": [
+          "Aggressor",
+          "Micromanager",
+          "Judge",
+          "Victim",
+          "Deflector"
+        ],
+        "via": {
+          "direct": [
+            "Aggressor",
+            "Micromanager",
+            "Judge",
+            "Victim"
+          ],
+          "through_complexes": [
+            "Micromanager",
+            "Judge",
+            "Aggressor",
+            "Deflector"
+          ]
+        },
+        "trace_all_fetters": [
+          {
+            "fetter_name": "Anger",
+            "band": [
+              5,
+              7
+            ],
+            "share": 1
+          },
+          {
+            "fetter_name": "Apathy",
+            "band": [
+              3,
+              6
+            ],
+            "share": 0.615
+          },
+          {
+            "fetter_name": "Disgust",
+            "band": [
+              6,
+              8
+            ],
+            "share": 0.212
+          },
+          {
+            "fetter_name": "Sad",
+            "band": [
+              6,
+              8
+            ],
+            "share": 0.212
+          },
+          {
+            "fetter_name": "Fear",
+            "band": [
+              7,
+              10
+            ],
+            "share": 0.192
+          },
+          {
+            "fetter_name": "Shame",
+            "band": [
+              4,
+              6
+            ],
+            "share": 0.192
+          }
+        ],
+        "sab33_shape": [
+          "wrath",
+          [
+            [
+              "anger",
+              5,
+              7
+            ],
+            [
+              "disgust",
+              6,
+              8
+            ],
+            [
+              "sadness",
+              6,
+              8
+            ]
+          ]
+        ],
+        "status": "I",
+        "canonical_edges_created": 0
+      }
+    },
+    {
+      "id": "inferno-layer.06",
+      "layer": 6,
+      "behavior": "heresy",
+      "relationships": [
+        {
+          "fetter_id": "fetter.004",
+          "fetter_name": "Disgust",
+          "source_locator": "canon.json#/registers/fetters/3",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        },
+        {
+          "fetter_id": "fetter.002",
+          "fetter_name": "Anger",
+          "source_locator": "canon.json#/registers/fetters/1",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        },
+        {
+          "fetter_id": "fetter.005",
+          "fetter_name": "Apathy",
+          "source_locator": "canon.json#/registers/fetters/4",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        }
+      ],
+      "canonical_edges_created": 0,
+      "proposed": {
+        "corrected": false,
+        "fetters": [
+          {
+            "fetter_name": "Disgust",
+            "key": "disgust",
+            "band": [
+              5,
+              8
+            ],
+            "share": 0.836,
+            "from": [
+              "Nihilist",
+              "Skeptic",
+              "Cynic",
+              "Hyper-Rational",
+              "Judge"
+            ]
+          },
+          {
+            "fetter_name": "Anger",
+            "key": "anger",
+            "band": [
+              5,
+              7
+            ],
+            "share": 0.18,
+            "from": [
+              "Judge"
+            ]
+          },
+          {
+            "fetter_name": "Apathy",
+            "key": "apathy",
+            "band": [
+              3,
+              6
+            ],
+            "share": 0.18,
+            "from": [
+              "Judge"
+            ]
+          }
+        ],
+        "reached_saboteurs": [
+          "Nihilist",
+          "Skeptic",
+          "Cynic",
+          "Pessimist",
+          "Hyper-Rational",
+          "Judge"
+        ],
+        "via": {
+          "direct": [
+            "Nihilist",
+            "Skeptic",
+            "Cynic"
+          ],
+          "through_complexes": [
+            "Nihilist",
+            "Cynic",
+            "Pessimist",
+            "Hyper-Rational",
+            "Skeptic",
+            "Judge"
+          ]
+        },
+        "trace_all_fetters": [
+          {
+            "fetter_name": "Disgust",
+            "band": [
+              5,
+              8
+            ],
+            "share": 0.836
+          },
+          {
+            "fetter_name": "Sad",
+            "band": [
+              5,
+              7
+            ],
+            "share": 0.492
+          },
+          {
+            "fetter_name": "Shock",
+            "band": [
+              3,
+              5
+            ],
+            "share": 0.328
+          },
+          {
+            "fetter_name": "Anger",
+            "band": [
+              5,
+              7
+            ],
+            "share": 0.18
+          },
+          {
+            "fetter_name": "Apathy",
+            "band": [
+              3,
+              6
+            ],
+            "share": 0.18
+          },
+          {
+            "fetter_name": "Fear",
+            "band": [
+              4,
+              6
+            ],
+            "share": 0.164
+          }
+        ],
+        "sab33_shape": [
+          "heresy",
+          [
+            [
+              "disgust",
+              5,
+              8
+            ],
+            [
+              "anger",
+              5,
+              7
+            ],
+            [
+              "apathy",
+              3,
+              6
+            ]
+          ]
+        ],
+        "status": "I",
+        "canonical_edges_created": 0
+      }
+    },
+    {
+      "id": "inferno-layer.07",
+      "layer": 7,
+      "behavior": "violence",
+      "relationships": [
+        {
+          "fetter_id": "fetter.002",
+          "fetter_name": "Anger",
+          "source_locator": "canon.json#/registers/fetters/1",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        },
+        {
+          "fetter_id": "fetter.006",
+          "fetter_name": "Shock",
+          "source_locator": "canon.json#/registers/fetters/5",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        },
+        {
+          "fetter_id": "fetter.001",
+          "fetter_name": "Fear",
+          "source_locator": "canon.json#/registers/fetters/0",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        }
+      ],
+      "canonical_edges_created": 0,
+      "proposed": {
+        "corrected": false,
+        "fetters": [
+          {
+            "fetter_name": "Anger",
+            "key": "anger",
+            "band": [
+              5,
+              8
+            ],
+            "share": 1,
+            "from": [
+              "Aggressor",
+              "Micromanager",
+              "Deflector",
+              "Judge",
+              "Manipulator"
+            ]
+          },
+          {
+            "fetter_name": "Shock",
+            "key": "shock",
+            "band": null,
+            "share": 0,
+            "unsupported": "no saboteur this layer's own trace reaches carries Shock in SAB33"
+          },
+          {
+            "fetter_name": "Fear",
+            "key": "fear",
+            "band": [
+              7,
+              10
+            ],
+            "share": 0.196,
+            "from": [
+              "Micromanager"
+            ]
+          }
+        ],
+        "reached_saboteurs": [
+          "Aggressor",
+          "Micromanager",
+          "Deflector",
+          "Judge",
+          "Manipulator"
+        ],
+        "via": {
+          "direct": [
+            "Aggressor",
+            "Micromanager"
+          ],
+          "through_complexes": [
+            "Aggressor",
+            "Deflector",
+            "Micromanager",
+            "Judge",
+            "Manipulator"
+          ]
+        },
+        "trace_all_fetters": [
+          {
+            "fetter_name": "Anger",
+            "band": [
+              5,
+              8
+            ],
+            "share": 1
+          },
+          {
+            "fetter_name": "Apathy",
+            "band": [
+              4,
+              7
+            ],
+            "share": 0.608
+          },
+          {
+            "fetter_name": "Disgust",
+            "band": [
+              6,
+              8
+            ],
+            "share": 0.216
+          },
+          {
+            "fetter_name": "Fear",
+            "band": [
+              7,
+              10
+            ],
+            "share": 0.196
+          },
+          {
+            "fetter_name": "Shame",
+            "band": [
+              4,
+              6
+            ],
+            "share": 0.196
+          }
+        ],
+        "sab33_shape": [
+          "violence",
+          [
+            [
+              "anger",
+              5,
+              8
+            ],
+            [
+              "fear",
+              7,
+              10
+            ]
+          ]
+        ],
+        "status": "I",
+        "canonical_edges_created": 0
+      }
+    },
+    {
+      "id": "inferno-layer.08",
+      "layer": 8,
+      "behavior": "fraud",
+      "relationships": [
+        {
+          "fetter_id": "fetter.003",
+          "fetter_name": "Shame",
+          "source_locator": "canon.json#/registers/fetters/2",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        },
+        {
+          "fetter_id": "fetter.001",
+          "fetter_name": "Fear",
+          "source_locator": "canon.json#/registers/fetters/0",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        },
+        {
+          "fetter_id": "fetter.002",
+          "fetter_name": "Anger",
+          "source_locator": "canon.json#/registers/fetters/1",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        }
+      ],
+      "canonical_edges_created": 0,
+      "proposed": {
+        "corrected": false,
+        "fetters": [
+          {
+            "fetter_name": "Shame",
+            "key": "shame",
+            "band": [
+              4,
+              6
+            ],
+            "share": 0.5,
+            "from": [
+              "Deflector",
+              "Imposter",
+              "Overthinker"
+            ]
+          },
+          {
+            "fetter_name": "Fear",
+            "key": "fear",
+            "band": [
+              5,
+              7
+            ],
+            "share": 0.333,
+            "from": [
+              "Imposter",
+              "Overthinker"
+            ]
+          },
+          {
+            "fetter_name": "Anger",
+            "key": "anger",
+            "band": [
+              5,
+              8
+            ],
+            "share": 0.5,
+            "from": [
+              "Manipulator",
+              "Deflector",
+              "Aggressor"
+            ]
+          }
+        ],
+        "reached_saboteurs": [
+          "Manipulator",
+          "Deflector",
+          "Imposter",
+          "Skeptic",
+          "Aggressor",
+          "Overthinker"
+        ],
+        "via": {
+          "direct": [
+            "Manipulator",
+            "Deflector",
+            "Imposter",
+            "Skeptic"
+          ],
+          "through_complexes": [
+            "Manipulator",
+            "Skeptic",
+            "Aggressor",
+            "Deflector",
+            "Imposter",
+            "Overthinker"
+          ]
+        },
+        "trace_all_fetters": [
+          {
+            "fetter_name": "Anger",
+            "band": [
+              5,
+              8
+            ],
+            "share": 0.5
+          },
+          {
+            "fetter_name": "Shame",
+            "band": [
+              4,
+              6
+            ],
+            "share": 0.5
+          },
+          {
+            "fetter_name": "Fear",
+            "band": [
+              5,
+              7
+            ],
+            "share": 0.333
+          },
+          {
+            "fetter_name": "Apathy",
+            "band": [
+              4,
+              7
+            ],
+            "share": 0.333
+          },
+          {
+            "fetter_name": "Disgust",
+            "band": [
+              5,
+              7
+            ],
+            "share": 0.167
+          },
+          {
+            "fetter_name": "Shock",
+            "band": [
+              3,
+              5
+            ],
+            "share": 0.167
+          }
+        ],
+        "sab33_shape": [
+          "fraud",
+          [
+            [
+              "shame",
+              4,
+              6
+            ],
+            [
+              "fear",
+              5,
+              7
+            ],
+            [
+              "anger",
+              5,
+              8
+            ]
+          ]
+        ],
+        "status": "I",
+        "canonical_edges_created": 0
+      }
+    },
+    {
+      "id": "inferno-layer.09",
+      "layer": 9,
+      "behavior": "betrayal",
+      "relationships": [
+        {
+          "fetter_id": "fetter.003",
+          "fetter_name": "Shame",
+          "source_locator": "canon.json#/registers/fetters/2",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        },
+        {
+          "fetter_id": "fetter.001",
+          "fetter_name": "Fear",
+          "source_locator": "canon.json#/registers/fetters/0",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        },
+        {
+          "fetter_id": "fetter.007",
+          "fetter_name": "Sad",
+          "source_locator": "canon.json#/registers/fetters/6",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        },
+        {
+          "fetter_id": "fetter.002",
+          "fetter_name": "Anger",
+          "source_locator": "canon.json#/registers/fetters/1",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        }
+      ],
+      "canonical_edges_created": 0,
+      "proposed": {
+        "corrected": false,
+        "fetters": [
+          {
+            "fetter_name": "Shame",
+            "key": "shame",
+            "band": [
+              4,
+              6
+            ],
+            "share": 0.196,
+            "from": [
+              "Deflector"
+            ]
+          },
+          {
+            "fetter_name": "Fear",
+            "key": "fear",
+            "band": null,
+            "share": 0,
+            "unsupported": "no saboteur this layer's own trace reaches carries Fear in SAB33"
+          },
+          {
+            "fetter_name": "Sad",
+            "key": "sadness",
+            "band": [
+              6,
+              8
+            ],
+            "share": 0.216,
+            "from": [
+              "Victim"
+            ]
+          },
+          {
+            "fetter_name": "Anger",
+            "key": "anger",
+            "band": [
+              5,
+              8
+            ],
+            "share": 0.804,
+            "from": [
+              "Manipulator",
+              "Deflector",
+              "Aggressor",
+              "Victim"
+            ]
+          }
+        ],
+        "reached_saboteurs": [
+          "Manipulator",
+          "Deflector",
+          "Aggressor",
+          "Victim",
+          "Skeptic"
+        ],
+        "via": {
+          "direct": [
+            "Manipulator",
+            "Deflector",
+            "Aggressor",
+            "Victim"
+          ],
+          "through_complexes": [
+            "Manipulator",
+            "Aggressor",
+            "Deflector",
+            "Skeptic"
+          ]
+        },
+        "trace_all_fetters": [
+          {
+            "fetter_name": "Anger",
+            "band": [
+              5,
+              8
+            ],
+            "share": 0.804
+          },
+          {
+            "fetter_name": "Apathy",
+            "band": [
+              3,
+              6
+            ],
+            "share": 0.608
+          },
+          {
+            "fetter_name": "Sad",
+            "band": [
+              6,
+              8
+            ],
+            "share": 0.216
+          },
+          {
+            "fetter_name": "Disgust",
+            "band": [
+              5,
+              7
+            ],
+            "share": 0.196
+          },
+          {
+            "fetter_name": "Shame",
+            "band": [
+              4,
+              6
+            ],
+            "share": 0.196
+          },
+          {
+            "fetter_name": "Shock",
+            "band": [
+              3,
+              5
+            ],
+            "share": 0.196
+          }
+        ],
+        "sab33_shape": [
+          "betrayal",
+          [
+            [
+              "shame",
+              4,
+              6
+            ],
+            [
+              "sadness",
+              6,
+              8
+            ],
+            [
+              "anger",
+              5,
+              8
+            ]
+          ]
+        ],
+        "status": "I",
+        "canonical_edges_created": 0
+      }
+    }
+  ],
+  "unresolved_fetters": [
+    "Surprise"
+  ],
+  "note": "Omission is not evidence of absence. The mapping intentionally leaves nonselected fetters unasserted rather than labeling them false.",
+  "proposal": {
+    "status": "PROPOSAL, awaiting owner review. Not canon, not runtime, not read by any engine function. Every field PR 71 had is kept, so its own checker still passes.",
+    "written": "2026-12-11, MOB branch graph-intel-shadow-research-11dec",
+    "against": "Reboot-OS PR 71, atuned/data/psyche_super_complex_fetter_candidates.json and psyche_super_complex_archetype_register.json at 9700eb71c1bcc64a1cbff83d69798cf1b771efdf, copied unchanged into input/",
+    "change": "One set changes: layer 4 (greed) goes from Fear, Anger, Shame to the top three its own trace reaches. Layer 8 (fraud) keeps Shame, Fear, Anger, which is already the top three of its own trace. Every layer gains intensities.",
+    "method": "A layer reaches the saboteurs its register candidate_trace names, plus the saboteur parts of the complexes it names, through canon's own compositions (engine/data/canonrec.js; canon.json's Controller is SAB33's Micromanager, SAB_PI_AS). Each reached saboteur contributes its SAB33 fetter bands (engine/data/canon.js), weighted by its own SAB33 specificity, sabWeight. A fetter's share is its weighted count over the layer total, 0 to 1. Its band is the mean of the contributing SAB33 bands, rounded to whole points as SAB33 is. A derived row keeps the top shares up to SAB33's largest arity, SAB_ARITY. Hyper complexes are not expanded: doing so (variant B, printed by derive.js) pulls Psychopathy, Machiavellianism and Malignant Narcissism into five of nine layers and collapses them together because those three are shared across layers, not because the layers are alike. A figure on several layers takes each fetter's mean share over its layers. Separation is the engine's own test: at one layer's band middles, does its row reach SAB_NAME under sabConfidence while the other row does not.",
+    "sab_name": 0.5,
+    "arity_cap": 3,
+    "pr71_identical_layer_sets": [
+      "4 = 8 {Fear, Anger, Shame}"
+    ],
+    "proposed_identical_layer_sets": [],
+    "separation": {
+      "ordered_pairs": 72,
+      "separated": 68,
+      "not_separated": [
+        {
+          "at_middle_of": 4,
+          "also_names": 3,
+          "conf_own": 1,
+          "conf_other": 0.74
+        },
+        {
+          "at_middle_of": 4,
+          "also_names": 7,
+          "conf_own": 1,
+          "conf_other": 0.913
+        },
+        {
+          "at_middle_of": 8,
+          "also_names": 2,
+          "conf_own": 1,
+          "conf_other": 0.975
+        },
+        {
+          "at_middle_of": 8,
+          "also_names": 7,
+          "conf_own": 1,
+          "conf_other": 0.612
+        }
+      ]
+    },
+    "unsupported_by_own_trace": [
+      {
+        "layer": 1,
+        "fetters": [
+          "Shame"
+        ]
+      },
+      {
+        "layer": 2,
+        "fetters": [
+          "Anticipation"
+        ]
+      },
+      {
+        "layer": 3,
+        "fetters": [
+          "Anticipation"
+        ]
+      },
+      {
+        "layer": 7,
+        "fetters": [
+          "Shock"
+        ]
+      },
+      {
+        "layer": 9,
+        "fetters": [
+          "Fear"
+        ]
+      }
+    ],
+    "derived_rows_not_adopted": {
+      "why": "Adopting the derived top three on every layer would make layer 1 equal layer 6 and layer 5 equal layer 7, collisions PR 71 does not have, because the register traces those pairs through almost the same saboteurs. That is a defect in the trace, which is content and the owner's call, so those sets are left as PR 71 wrote them.",
+      "identical_if_adopted": [
+        "1 = 6 {Disgust, Sad, Shock}",
+        "5 = 7 {Anger, Apathy, Disgust}"
+      ]
+    },
+    "figures": {
+      "record_vs_layer_list_disagreements": [
+        "Druj: record says [8], layer figure lists say []",
+        "Set / Seth: record says [7], layer figure lists say []",
+        "Asmodeus / Ashmedai: record says [2,5], layer figure lists say []",
+        "Minos: record says [], layer figure lists say [2]",
+        "Belial: record says [6,7], layer figure lists say []",
+        "Mammon: record says [4], layer figure lists say []"
+      ],
+      "no_layer": [
+        "Charon",
+        "Ahriman / Angra Mainyu",
+        "Beelzebul / Beelzebub",
+        "Asha"
+      ],
+      "cross_layer_identical_pr71": [
+        "Druj = Mammon",
+        "Druj = Plutus",
+        "Geryon = Mammon",
+        "Geryon = Plutus"
+      ],
+      "cross_layer_identical_proposed": [],
+      "same_layer_identical_note": "Figures that sit on one layer and nothing else (Druj and Geryon on 8, Set and the Minotaur, Centaurs and Harpies on 7, Phlegyas and the Furies on 5, Mammon and Plutus on 4) inherit one set and cannot differ at the fetter rung by construction. Telling them apart needs figure level behaviour atoms carried down the chain, which the register has as text but not as traced edges.",
+      "rows": [
+        {
+          "name": "Druj",
+          "layers": [
+            8
+          ],
+          "set": [
+            "Anger",
+            "Fear",
+            "Shame"
+          ],
+          "weights": [
+            {
+              "fetter_name": "Anger",
+              "share": 0.5,
+              "band": [
+                5,
+                8
+              ]
+            },
+            {
+              "fetter_name": "Shame",
+              "share": 0.5,
+              "band": [
+                4,
+                6
+              ]
+            },
+            {
+              "fetter_name": "Fear",
+              "share": 0.333,
+              "band": [
+                5,
+                7
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Set / Seth",
+          "layers": [
+            7
+          ],
+          "set": [
+            "Anger",
+            "Fear",
+            "Shock"
+          ],
+          "weights": [
+            {
+              "fetter_name": "Anger",
+              "share": 1,
+              "band": [
+                5,
+                8
+              ]
+            },
+            {
+              "fetter_name": "Fear",
+              "share": 0.196,
+              "band": [
+                7,
+                10
+              ]
+            },
+            {
+              "fetter_name": "Shock",
+              "share": 0,
+              "band": null,
+              "unsupported_on_layers": 1
+            }
+          ]
+        },
+        {
+          "name": "Cerberus",
+          "layers": [
+            3
+          ],
+          "set": [
+            "Anticipation",
+            "Apathy",
+            "Fear"
+          ],
+          "weights": [
+            {
+              "fetter_name": "Fear",
+              "share": 0.8,
+              "band": [
+                3,
+                7
+              ]
+            },
+            {
+              "fetter_name": "Apathy",
+              "share": 0.8,
+              "band": [
+                4,
+                6
+              ]
+            },
+            {
+              "fetter_name": "Anticipation",
+              "share": 0,
+              "band": null,
+              "unsupported_on_layers": 1
+            }
+          ]
+        },
+        {
+          "name": "Geryon",
+          "layers": [
+            8
+          ],
+          "set": [
+            "Anger",
+            "Fear",
+            "Shame"
+          ],
+          "weights": [
+            {
+              "fetter_name": "Anger",
+              "share": 0.5,
+              "band": [
+                5,
+                8
+              ]
+            },
+            {
+              "fetter_name": "Shame",
+              "share": 0.5,
+              "band": [
+                4,
+                6
+              ]
+            },
+            {
+              "fetter_name": "Fear",
+              "share": 0.333,
+              "band": [
+                5,
+                7
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Asmodeus / Ashmedai",
+          "layers": [
+            2,
+            5
+          ],
+          "set": [
+            "Anger",
+            "Anticipation",
+            "Disgust",
+            "Fear",
+            "Sad",
+            "Shame"
+          ],
+          "weights": [
+            {
+              "fetter_name": "Anger",
+              "share": 0.5,
+              "band": [
+                5,
+                7
+              ]
+            },
+            {
+              "fetter_name": "Shame",
+              "share": 0.2,
+              "band": [
+                4,
+                6
+              ]
+            },
+            {
+              "fetter_name": "Disgust",
+              "share": 0.106,
+              "band": [
+                6,
+                8
+              ]
+            },
+            {
+              "fetter_name": "Sad",
+              "share": 0.106,
+              "band": [
+                6,
+                8
+              ]
+            },
+            {
+              "fetter_name": "Fear",
+              "share": 0.1,
+              "band": [
+                3,
+                8
+              ]
+            },
+            {
+              "fetter_name": "Anticipation",
+              "share": 0,
+              "band": null,
+              "unsupported_on_layers": 1
+            }
+          ]
+        },
+        {
+          "name": "Lucifer / Satan",
+          "layers": [
+            9
+          ],
+          "set": [
+            "Anger",
+            "Fear",
+            "Sad",
+            "Shame"
+          ],
+          "weights": [
+            {
+              "fetter_name": "Anger",
+              "share": 0.804,
+              "band": [
+                5,
+                8
+              ]
+            },
+            {
+              "fetter_name": "Sad",
+              "share": 0.216,
+              "band": [
+                6,
+                8
+              ]
+            },
+            {
+              "fetter_name": "Shame",
+              "share": 0.196,
+              "band": [
+                4,
+                6
+              ]
+            },
+            {
+              "fetter_name": "Fear",
+              "share": 0,
+              "band": null,
+              "unsupported_on_layers": 1
+            }
+          ]
+        },
+        {
+          "name": "Charon",
+          "layers": [],
+          "set": [],
+          "weights": []
+        },
+        {
+          "name": "Minos",
+          "layers": [
+            2
+          ],
+          "set": [
+            "Anticipation",
+            "Fear",
+            "Shame"
+          ],
+          "weights": [
+            {
+              "fetter_name": "Shame",
+              "share": 0.4,
+              "band": [
+                4,
+                6
+              ]
+            },
+            {
+              "fetter_name": "Fear",
+              "share": 0.2,
+              "band": [
+                3,
+                8
+              ]
+            },
+            {
+              "fetter_name": "Anticipation",
+              "share": 0,
+              "band": null,
+              "unsupported_on_layers": 1
+            }
+          ]
+        },
+        {
+          "name": "Ahriman / Angra Mainyu",
+          "layers": [],
+          "set": [],
+          "weights": []
+        },
+        {
+          "name": "Belial",
+          "layers": [
+            6,
+            7
+          ],
+          "set": [
+            "Anger",
+            "Apathy",
+            "Disgust",
+            "Fear",
+            "Shock"
+          ],
+          "weights": [
+            {
+              "fetter_name": "Anger",
+              "share": 0.59,
+              "band": [
+                5,
+                8
+              ]
+            },
+            {
+              "fetter_name": "Disgust",
+              "share": 0.418,
+              "band": [
+                5,
+                8
+              ]
+            },
+            {
+              "fetter_name": "Fear",
+              "share": 0.098,
+              "band": [
+                7,
+                10
+              ]
+            },
+            {
+              "fetter_name": "Apathy",
+              "share": 0.09,
+              "band": [
+                3,
+                6
+              ]
+            },
+            {
+              "fetter_name": "Shock",
+              "share": 0,
+              "band": null,
+              "unsupported_on_layers": 1
+            }
+          ]
+        },
+        {
+          "name": "Mammon",
+          "layers": [
+            4
+          ],
+          "set": [
+            "Anger",
+            "Apathy",
+            "Fear"
+          ],
+          "weights": [
+            {
+              "fetter_name": "Anger",
+              "share": 0.756,
+              "band": [
+                5,
+                8
+              ]
+            },
+            {
+              "fetter_name": "Apathy",
+              "share": 0.756,
+              "band": [
+                4,
+                7
+              ]
+            },
+            {
+              "fetter_name": "Fear",
+              "share": 0.488,
+              "band": [
+                6,
+                9
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Beelzebul / Beelzebub",
+          "layers": [],
+          "set": [],
+          "weights": []
+        },
+        {
+          "name": "Asha",
+          "layers": [],
+          "set": [],
+          "weights": []
+        },
+        {
+          "name": "Plutus",
+          "layers": [
+            4
+          ],
+          "set": [
+            "Anger",
+            "Apathy",
+            "Fear"
+          ],
+          "weights": [
+            {
+              "fetter_name": "Anger",
+              "share": 0.756,
+              "band": [
+                5,
+                8
+              ]
+            },
+            {
+              "fetter_name": "Apathy",
+              "share": 0.756,
+              "band": [
+                4,
+                7
+              ]
+            },
+            {
+              "fetter_name": "Fear",
+              "share": 0.488,
+              "band": [
+                6,
+                9
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Phlegyas",
+          "layers": [
+            5
+          ],
+          "set": [
+            "Anger",
+            "Disgust",
+            "Sad"
+          ],
+          "weights": [
+            {
+              "fetter_name": "Anger",
+              "share": 1,
+              "band": [
+                5,
+                7
+              ]
+            },
+            {
+              "fetter_name": "Disgust",
+              "share": 0.212,
+              "band": [
+                6,
+                8
+              ]
+            },
+            {
+              "fetter_name": "Sad",
+              "share": 0.212,
+              "band": [
+                6,
+                8
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Furies",
+          "layers": [
+            5
+          ],
+          "set": [
+            "Anger",
+            "Disgust",
+            "Sad"
+          ],
+          "weights": [
+            {
+              "fetter_name": "Anger",
+              "share": 1,
+              "band": [
+                5,
+                7
+              ]
+            },
+            {
+              "fetter_name": "Disgust",
+              "share": 0.212,
+              "band": [
+                6,
+                8
+              ]
+            },
+            {
+              "fetter_name": "Sad",
+              "share": 0.212,
+              "band": [
+                6,
+                8
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Minotaur",
+          "layers": [
+            7
+          ],
+          "set": [
+            "Anger",
+            "Fear",
+            "Shock"
+          ],
+          "weights": [
+            {
+              "fetter_name": "Anger",
+              "share": 1,
+              "band": [
+                5,
+                8
+              ]
+            },
+            {
+              "fetter_name": "Fear",
+              "share": 0.196,
+              "band": [
+                7,
+                10
+              ]
+            },
+            {
+              "fetter_name": "Shock",
+              "share": 0,
+              "band": null,
+              "unsupported_on_layers": 1
+            }
+          ]
+        },
+        {
+          "name": "Centaurs",
+          "layers": [
+            7
+          ],
+          "set": [
+            "Anger",
+            "Fear",
+            "Shock"
+          ],
+          "weights": [
+            {
+              "fetter_name": "Anger",
+              "share": 1,
+              "band": [
+                5,
+                8
+              ]
+            },
+            {
+              "fetter_name": "Fear",
+              "share": 0.196,
+              "band": [
+                7,
+                10
+              ]
+            },
+            {
+              "fetter_name": "Shock",
+              "share": 0,
+              "band": null,
+              "unsupported_on_layers": 1
+            }
+          ]
+        },
+        {
+          "name": "Harpies",
+          "layers": [
+            7
+          ],
+          "set": [
+            "Anger",
+            "Fear",
+            "Shock"
+          ],
+          "weights": [
+            {
+              "fetter_name": "Anger",
+              "share": 1,
+              "band": [
+                5,
+                8
+              ]
+            },
+            {
+              "fetter_name": "Fear",
+              "share": 0.196,
+              "band": [
+                7,
+                10
+              ]
+            },
+            {
+              "fetter_name": "Shock",
+              "share": 0,
+              "band": null,
+              "unsupported_on_layers": 1
+            }
+          ]
+        }
+      ]
+    },
+    "source_check": "Layers 4 and 8 are read against Inferno VII, XI and XVII and Aquinas, Summa II-II q.118, in SOURCES.md beside this file. The other seven are derived and not text checked in this pass."
+  }
+}

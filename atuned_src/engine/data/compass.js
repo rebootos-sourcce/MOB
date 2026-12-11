@@ -1157,12 +1157,24 @@ const DESCENT=[
     figure's name, per the 30 October ruling. No word here is new. The d
     line is the same figure's own line from the same table.
 
-    THESE ARE REFERENCE ROWS, THE SAME PRECEDENT AS DYSREGULATION AND
-    DISSOCIATION ABOVE. No fam and no pair, so descentHeld() never holds one
-    and darkRead() never chooses one as the step. The dark read lists them
-    and never lights one. Whether any of them is a super complex, a pair of
-    hyper complexes, is his open call (TASKS.md round SM, SM9 and SM16) and
-    nothing here answers it.
+    THEY WERE REFERENCE ROWS UNTIL 11 DECEMBER. No fam and no pair, so
+    descentHeld() never held one and darkRead() never chose one; the dark
+    read listed them and lit none. The owner then made his call on the
+    shadow figure question: adopt the derived Greed fix and approve the
+    candidate parentage as canon. So a row below that sits on an Inferno
+    layer carries layer, and descentHeld() holds it when compute()'s
+    r.inferno holds that layer at the fetter rung (INFERNO_FET, derived by
+    tools/shadow-canon.js; that tool's header is where every placement and
+    every one of the three edits to the register's trace is argued and
+    cited). Twelve rows carry one as of that day. Seven have no layer in any
+    source and stay as they were, untied, with no parentage invented:
+    Sacrificial Extraction, Extractive Control, Sabotage, Forced Growth,
+    Poisoning, Coercive Abduction and Forced Alteration. Read the tied set
+    off the fam, pair and layer fields, not off this paragraph, which has
+    already been wrong once about which rows are tied. Whether any of these
+    is a super complex, a pair of hyper complexes, is still his open call
+    (TASKS.md round SM, SM9 and SM16): the layer tie is the fetter rung, and
+    it does not answer the two-piece question.
 
     LEFT OUT ON PURPOSE. Manipulation (Baal): the narrative review's own
     call was to show nothing until an opposite is documented, and that is
@@ -1172,71 +1184,71 @@ const DESCENT=[
 
     THE TEAM'S PICK, under his 21 November ruling to stop the blockers from
     building. His to correct on the live app, by one word per row. */
- {nm:'Gatekeeping', kind:'circle governor',
+ {nm:'Gatekeeping', kind:'circle governor', layer:[1],
   d:'Threshold paralysis. Cannot cross what cannot be measured. The rational mind forever preparing to arrive.',
   get content(){return onFirstRead(this,'content',function(){return {inferred:true,
    inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: CIRCLES circle 1 (Limbo), by:\'Gatekeeping\', and MIRROR TR\'s dn, accepted 17 November (DECISIONS.md). d is TR\'s own dnd. The figure behind it, Charon, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
-   crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
+   crosswalk:'Tied by layer, approved as canon 11 December on the owner\'s shadow figure call: descentHeld() holds this row when compute()\'s own r.inferno carries one of its layers, read off INFERNO_FET by sabConfidence on the exact charge at SAB_NAME, the rule a saboteur is named by. The fetter row is derived from the layer\'s own saboteur trace through SAB33 (tools/shadow-canon.js), not typed, and the placement on the layer is read from CIRCLES, the approved Inferno wiring overlay and the register, as that tool prints. No saboteur or complex parentage is added beyond the trace. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
    reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'};});}},
- {nm:'Judgment', kind:'circle governor',
+ {nm:'Judgment', kind:'circle governor', layer:[2],
   d:'Grandiose entitlement. Appointing the self arbiter of all things.',
   get content(){return onFirstRead(this,'content',function(){return {inferred:true,
    inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: CIRCLES circle 2 (Lust), by:\'Judgment\', accepted 17 November as a circle governor (DECISIONS.md). d is circle 2\'s own p with its clinical first word and its person word taken out, so it names a pattern and not a person. The figure behind it, Minos, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
-   crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
+   crosswalk:'Tied by layer, approved as canon 11 December on the owner\'s shadow figure call: descentHeld() holds this row when compute()\'s own r.inferno carries one of its layers, read off INFERNO_FET by sabConfidence on the exact charge at SAB_NAME, the rule a saboteur is named by. The fetter row is derived from the layer\'s own saboteur trace through SAB33 (tools/shadow-canon.js), not typed, and the placement on the layer is read from CIRCLES, the approved Inferno wiring overlay and the register, as that tool prints. No saboteur or complex parentage is added beyond the trace. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
    reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'};});}},
- {nm:'Insatiability', kind:'circle governor',
+ {nm:'Insatiability', kind:'circle governor', layer:[3],
   d:'Consumption as substitution. Appetite replacing connection. Each mouth feeds and none is filled.',
   get content(){return onFirstRead(this,'content',function(){return {inferred:true,
    inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: CIRCLES circle 3 (Gluttony), by:\'Insatiability\', accepted 17 November (DECISIONS.md). d is circle 3\'s own p. The figure behind it, Cerberus, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
-   crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
+   crosswalk:'Tied by layer, approved as canon 11 December on the owner\'s shadow figure call: descentHeld() holds this row when compute()\'s own r.inferno carries one of its layers, read off INFERNO_FET by sabConfidence on the exact charge at SAB_NAME, the rule a saboteur is named by. The fetter row is derived from the layer\'s own saboteur trace through SAB33 (tools/shadow-canon.js), not typed, and the placement on the layer is read from CIRCLES, the approved Inferno wiring overlay and the register, as that tool prints. No saboteur or complex parentage is added beyond the trace. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
    reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'};});}},
- {nm:'Possessiveness', kind:'circle governor',
+ {nm:'Possessiveness', kind:'circle governor', layer:[4],
   d:'Scarcity identity. Accumulation as self proof. Worth measured in possession.',
   get content(){return onFirstRead(this,'content',function(){return {inferred:true,
    inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: CIRCLES circle 4 (Greed), by:\'Possessiveness\', accepted 17 November (DECISIONS.md). d is circle 4\'s own p. The figure behind it, Plutus, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
-   crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
+   crosswalk:'Tied by layer, approved as canon 11 December on the owner\'s shadow figure call: descentHeld() holds this row when compute()\'s own r.inferno carries one of its layers, read off INFERNO_FET by sabConfidence on the exact charge at SAB_NAME, the rule a saboteur is named by. The fetter row is derived from the layer\'s own saboteur trace through SAB33 (tools/shadow-canon.js), not typed, and the placement on the layer is read from CIRCLES, the approved Inferno wiring overlay and the register, as that tool prints. No saboteur or complex parentage is added beyond the trace. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
    reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'};});}},
- {nm:'Reactivity', kind:'circle governor',
+ {nm:'Reactivity', kind:'circle governor', layer:[5],
   d:'Charge split at the root. Outward as rage or inward as paralysis. The same current, no clean exit.',
   get content(){return onFirstRead(this,'content',function(){return {inferred:true,
    inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: CIRCLES circle 5 (Wrath and sloth), by:\'Reactivity\', and MIRROR CH\'s dn, accepted 17 November (DECISIONS.md). d is CH\'s own dnd. The figure behind it, Phlegyas, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
-   crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
+   crosswalk:'Tied by layer, approved as canon 11 December on the owner\'s shadow figure call: descentHeld() holds this row when compute()\'s own r.inferno carries one of its layers, read off INFERNO_FET by sabConfidence on the exact charge at SAB_NAME, the rule a saboteur is named by. The fetter row is derived from the layer\'s own saboteur trace through SAB33 (tools/shadow-canon.js), not typed, and the placement on the layer is read from CIRCLES, the approved Inferno wiring overlay and the register, as that tool prints. No saboteur or complex parentage is added beyond the trace. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
    reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'};});}},
- {nm:'Vengeance', kind:'circle governor',
+ {nm:'Vengeance', kind:'circle governor', layer:[6],
   d:'The map takes the place of the ground, for good. The belief system is guarded against any experience that contradicts it.',
   get content(){return onFirstRead(this,'content',function(){return {inferred:true,
    inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: CIRCLES circle 6 (Heresy), by:\'Vengeance\', and MIRROR RE\'s dn, accepted 17 November (DECISIONS.md). d is RE\'s own dnd. The figure behind it, The Furies, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
-   crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
+   crosswalk:'Tied by layer, approved as canon 11 December on the owner\'s shadow figure call: descentHeld() holds this row when compute()\'s own r.inferno carries one of its layers, read off INFERNO_FET by sabConfidence on the exact charge at SAB_NAME, the rule a saboteur is named by. The fetter row is derived from the layer\'s own saboteur trace through SAB33 (tools/shadow-canon.js), not typed, and the placement on the layer is read from CIRCLES, the approved Inferno wiring overlay and the register, as that tool prints. No saboteur or complex parentage is added beyond the trace. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
    reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'};});}},
- {nm:'Violence', kind:'circle governor',
+ {nm:'Violence', kind:'circle governor', layer:[7],
   d:'Against others, against the self, against order. The pattern has escaped containment.',
   get content(){return onFirstRead(this,'content',function(){return {inferred:true,
    inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: CIRCLES circle 7, by:\'Violence\', accepted 17 November (DECISIONS.md). d is circle 7\'s own p. The figure behind it, the Minotaur, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
-   crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
+   crosswalk:'Tied by layer, approved as canon 11 December on the owner\'s shadow figure call: descentHeld() holds this row when compute()\'s own r.inferno carries one of its layers, read off INFERNO_FET by sabConfidence on the exact charge at SAB_NAME, the rule a saboteur is named by. The fetter row is derived from the layer\'s own saboteur trace through SAB33 (tools/shadow-canon.js), not typed, and the placement on the layer is read from CIRCLES, the approved Inferno wiring overlay and the register, as that tool prints. No saboteur or complex parentage is added beyond the trace. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
    reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'};});}},
- {nm:'Fraud', kind:'circle governor',
+ {nm:'Fraud', kind:'circle governor', layer:[8],
   d:'Engineered surface. Beautiful above, serpentine beneath. Perception itself weaponised.',
   get content(){return onFirstRead(this,'content',function(){return {inferred:true,
    inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: CIRCLES circle 8, by:\'Fraud\', and MIRROR PE\'s dn. Ruled 30 October, his words "Geryon is fraud" (TASKS.md round SM, SM15). d is PE\'s own dnd. The figure behind it, Geryon, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
-   crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
+   crosswalk:'Tied by layer, approved as canon 11 December on the owner\'s shadow figure call: descentHeld() holds this row when compute()\'s own r.inferno carries one of its layers, read off INFERNO_FET by sabConfidence on the exact charge at SAB_NAME, the rule a saboteur is named by. The fetter row is derived from the layer\'s own saboteur trace through SAB33 (tools/shadow-canon.js), not typed, and the placement on the layer is read from CIRCLES, the approved Inferno wiring overlay and the register, as that tool prints. No saboteur or complex parentage is added beyond the trace. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
    reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'};});}},
- {nm:'Shadow', kind:'inversion',
+ {nm:'Shadow', kind:'inversion', layer:[9],
   d:'Pride as false light. Shine performed for reflection, not generated from Source.',
   get content(){return onFirstRead(this,'content',function(){return {inferred:true,
    inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: MIRROR IL\'s dn and BLUEPRINT\'s Shadow row, the word the vocabulary sweep settled (DECISIONS.md, "Grace against Shadow"), which replaced the 17 November False Light. d is IL\'s own dnd. The figure behind it, Lucifer, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
-   crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
+   crosswalk:'Tied by layer, approved as canon 11 December on the owner\'s shadow figure call: descentHeld() holds this row when compute()\'s own r.inferno carries one of its layers, read off INFERNO_FET by sabConfidence on the exact charge at SAB_NAME, the rule a saboteur is named by. The fetter row is derived from the layer\'s own saboteur trace through SAB33 (tools/shadow-canon.js), not typed, and the placement on the layer is read from CIRCLES, the approved Inferno wiring overlay and the register, as that tool prints. No saboteur or complex parentage is added beyond the trace. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
    reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'};});}},
- {nm:'Compulsive Craving', kind:'inversion',
+ {nm:'Compulsive Craving', kind:'inversion', layer:[2,7],
   d:'Craving without closure. Appetite that cannot satisfy. Having never resolves the wanting.',
   get content(){return onFirstRead(this,'content',function(){return {inferred:true,
    inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: MIRROR DE\'s dn, accepted 17 November (DECISIONS.md). d is DE\'s own dnd. The figure behind it, Asmodeus, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
-   crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
+   crosswalk:'Tied by layer, approved as canon 11 December on the owner\'s shadow figure call: descentHeld() holds this row when compute()\'s own r.inferno carries one of its layers, read off INFERNO_FET by sabConfidence on the exact charge at SAB_NAME, the rule a saboteur is named by. The fetter row is derived from the layer\'s own saboteur trace through SAB33 (tools/shadow-canon.js), not typed, and the placement on the layer is read from CIRCLES, the approved Inferno wiring overlay and the register, as that tool prints. No saboteur or complex parentage is added beyond the trace. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
    reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'};});}},
- {nm:'Engineered Chaos', kind:'inversion',
+ {nm:'Engineered Chaos', kind:'inversion', layer:[7],
   d:'Chaos engineered to prevent coherence. Betrayal as systemic strategy. Disruption from inside trusted systems.',
   get content(){return onFirstRead(this,'content',function(){return {inferred:true,
    inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: MIRROR OR\'s dn and BLUEPRINT\'s Engineered Chaos row, accepted 17 November (DECISIONS.md). d is OR\'s own dnd. The figure behind it, Set, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
-   crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
+   crosswalk:'Tied by layer, approved as canon 11 December on the owner\'s shadow figure call: descentHeld() holds this row when compute()\'s own r.inferno carries one of its layers, read off INFERNO_FET by sabConfidence on the exact charge at SAB_NAME, the rule a saboteur is named by. The fetter row is derived from the layer\'s own saboteur trace through SAB33 (tools/shadow-canon.js), not typed, and the placement on the layer is read from CIRCLES, the approved Inferno wiring overlay and the register, as that tool prints. No saboteur or complex parentage is added beyond the trace. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
    reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'};});}},
  {nm:'Sacrificial Extraction', kind:'inversion',
   d:'Power that extracts from others. The machine that must be fed. Discipline that others pay for.',
@@ -1250,11 +1262,11 @@ const DESCENT=[
    inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: BLUEPRINT\'s Extractive Control row, accepted 17 November as the word that replaced Malak (DECISIONS.md). d is that row\'s own d. The figure behind it, Malak, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
    crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
    reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'};});}},
- {nm:'Deception', kind:'inversion',
+ {nm:'Deception', kind:'inversion', layer:[8],
   d:'The smaller thing said to keep the room warm. The plumb line broken and turned aside.',
   get content(){return onFirstRead(this,'content',function(){return {inferred:true,
    inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: HOME_POLES TU\'s dn. Ruled 30 October, his words "is the lie instead of that is deception, more appropriate word, or deceiver" (TASKS.md round SM, SM13, opposite Honesty at SM14). d joins TU\'s own recipe line in teachers_recipes.js and the Lie\'s mark as the narrative review describes it. The figure behind it, Druj, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
-   crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
+   crosswalk:'Tied by layer, approved as canon 11 December on the owner\'s shadow figure call: descentHeld() holds this row when compute()\'s own r.inferno carries one of its layers, read off INFERNO_FET by sabConfidence on the exact charge at SAB_NAME, the rule a saboteur is named by. The fetter row is derived from the layer\'s own saboteur trace through SAB33 (tools/shadow-canon.js), not typed, and the placement on the layer is read from CIRCLES, the approved Inferno wiring overlay and the register, as that tool prints. No saboteur or complex parentage is added beyond the trace. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
    reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'};});}},
  {nm:'Sabotage', kind:'inversion',
   d:'Light taken in and nothing passed on.',
@@ -1377,13 +1389,21 @@ function descentStep(nm){
  for(var i=0;i<DESCENT.length;i++)if(DESCENT[i].nm===nm)return DESCENT[i];
  return null;}
 /* WHETHER A READING HOLDS THE STRUCTURE A STEP IS TIED TO. A step with
-   neither fam nor pair is not tied to the chain and is never held this way.
-   r is a compute() result, or what a plan may see of one (sightR in
-   ui/lock.js), so a rung the plan hides is never held here either. */
+   neither fam nor pair nor layer is not tied to the chain and is never held
+   this way. r is a compute() result, or what a plan may see of one (sightR
+   in ui/lock.js), so a rung the plan hides is never held here either.
+
+   layer, 11 December: a figure row is held when the field holds one of its
+   Inferno layers at the fetter rung, r.inferno, which compute() reads off
+   INFERNO_FET the way it reads the pair off Psychopathy's entry. The same
+   shape as fam: data on the entry, matched against a list compute() built,
+   never a position. A result made before r.inferno existed has no such
+   list, so it holds no figure, which is what every figure row read before. */
 function descentHeld(d,r){
  if(!d||!r)return false;
  if(d.pair)return !!(r.psychopathy&&r.psychopathy.named===d.nm);
  if(d.fam)return (r.hys||[]).some(function(h){return h.nm===d.fam&&!h.over;});
+ if(d.layer)return (r.inferno||[]).some(function(f){return d.layer.indexOf(f.layer)>=0;});
  return false;}
 function darkRead(mal01, CQ, r){
  /* mal01 is the malignancy axis, nought to one, and CQ is the coherence axis.
@@ -1401,6 +1421,12 @@ function darkRead(mal01, CQ, r){
     in them at all. Depth still chooses between the untied two. The referral
     below is not moved: it is a safety rule and not a label, so it keeps
     following depth alone, exactly as before. */
+ /* The figure rows sit between the five hyper complex rows and Psychopathy
+    in the table, so since they gained a layer (11 December) a held figure
+    is chosen before a held hyper complex and after Psychopathy, the same
+    deepest first walk. Two figure rows on exactly the same layers hold
+    together, and the walk lights the later one: tools/shadow-canon.js
+    prints which rows those are. */
  var tied=null;
  if(dark)for(var i=DESCENT.length-1;i>=0&&!tied;i--)if(descentHeld(DESCENT[i],r))tied=DESCENT[i];
  return {mal:Math.round(mal*100), cq:Math.round(CQ),
