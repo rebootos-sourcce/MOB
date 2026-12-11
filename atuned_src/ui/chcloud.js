@@ -831,23 +831,41 @@ var CHC=(function(){
 
  /* THE COLOUR THE AURA IS RADIATING, round RB: "I want the background of the
     character to reflect the combination color that the aura is radiating. And
-    I want that dynamic." It is not chosen here, it is summed. Every point the
-    cloud splats into the air carries its own colour at its own brightness, so
-    the mean of those splats, weighted the same way, is the one colour the
-    whole person gives off: the seats that are lit, the patterns that are
-    loaded, and the grey of whatever a saboteur is dimming. It is made bright
-    the way each cell of the air is, then drawn toward ember by how little
-    coherence there is, the way airWorld draws the world, so a compressed
-    field gives off a dim grey and a full spectrum one gives off colour.
-    The mean of many colours is always paler than any of them, so the spread
-    from its own grey is put back at SAT before that. Read on the frames the
-    air is rebuilt, every third, and eased in update(). */
+    I want that dynamic."
+
+    IT IS THE AURIC FIELD NOW, AND NOTHING HERE COMPUTES IT, 11 December. This
+    used to sum it: every point the cloud splatted into the air, its colour
+    mixed by its brightness, pulled toward ember by coherence. That was a
+    second, private answer to the question auricField (engine/charfield.js)
+    answers under the 22 October ruling, "how it shows outward is the auric
+    field, driven by how open or closed each chakra is", and auricField had
+    no caller while this ran every third frame. af is that function's own
+    result, handed in through feed().
+
+    The ruling names what drives it and not how a driver becomes a colour, so
+    this is the plainest reading, and the team's pick: the colour is the
+    seven seat colours, each weighted by how open that seat is, and the
+    strength is the biofield, the field's own total (sc.bioT, read by the
+    pages that draw the pool). Coherence is not applied a second time: open
+    is already lit at the seat, which is charLit of CQ. Two things the old
+    sum carried are gone on purpose, because neither is how open a seat is:
+    the grey of a saboteur's dimming and the mask's pose. A mask press moves
+    the figure and not the field.
+
+    What stays is presentation. The mean of colours is paler than any of
+    them, so the spread from its own grey is put back at SAT; it is brought
+    to a fixed brightness, because strength is the pool's opacity and not a
+    dimmer colour; and it is drawn toward ember as the field closes, so a
+    closed field gives off grey. Eased in update() on its 1.4 second clock. */
  var AURA_SAT=4;
- function auraOf(sc,r,g,b,w){var c;
+ function auraOf(sc,af){var c,bio=0,r=0,g=0,b=0,w=0;
+  if(af&&af.seats)for(var k=0;k<af.seats.length&&k<7;k++){var o=clamp(+af.seats[k].open||0,0,1);
+   r+=SEATC[k][0]*o;g+=SEATC[k][1]*o;b+=SEATC[k][2]*o;w+=o;}
+  if(af)bio=clamp(+af.biofield||0,0,1);
   if(w<1e-3)c=EMBER.slice();
   else{c=[r/w,g/w,b/w];var L=(c[0]+c[1]+c[2])/3;c=c.map(function(v){return clamp(L+(v-L)*AURA_SAT,0,255);});
-   var m=Math.max(c[0],c[1],c[2])||1,k=236/m;c=[c[0]*k,c[1]*k,c[2]*k];c=mixc(EMBER,c,.3+.7*sc.c);}
-  sc.auraT=c;if(!sc.aura||sc._still)sc.aura=c.slice();}
+   var m=Math.max(c[0],c[1],c[2])||1,s=236/m;c=[c[0]*s,c[1]*s,c[2]*s];c=mixc(EMBER,c,.3+.7*bio);}
+  sc.auraT=c;sc.bioT=bio;if(!sc.aura||sc._still){sc.aura=c.slice();sc.bio=bio;}}
 
  /* ---------- the body, drawn ---------- */
  function drawBody(sc){var g=sc.g,A=sc.mem.A,B=sc.mem.B,air=sc.air,d=sc.dpr,t=sc.t,F=sc.fig,C=F.caps,k=sc.k,cx=sc.cx,cy=sc.cy,c=sc.c;
@@ -857,7 +875,7 @@ var CHC=(function(){
      thirteen percent, and not black: "near black, not totally black". */
   var gain=(.13+.9*Math.pow(c,.9))*Math.min(1,Math.pow(F.scale,1.6)),szB=(sc.mobile?1.3:1.5)*(1+.14*sstep(0,.9,c));
   var doAir=sc.manual||sc.airNow,show=sc.ov.cloud;if(doAir)air.clear();
-  var sel=sc.sel,hov=sc.hov,stride=sc.stride,dimOn=sc.sabAny,ar=0,ag=0,ab=0,aw=0,nsp=0;B.reset();
+  var sel=sc.sel,hov=sc.hov,stride=sc.stride,dimOn=sc.sabAny,nsp=0;B.reset();
   for(var i=0;i<A.n;i+=1){var rk=A.sc7[i];
    /* the governor thins the cloud by skipping points that are not in this
       frame's share. A skipped point is still a point of the person, so the
@@ -882,12 +900,13 @@ var CHC=(function(){
    /* a quarter of the points drawn this frame, counted, and not every fourth
       index: under the governor's stride of 2, a frame whose number is odd
       draws only odd indices, none of them a multiple of four, so the air was
-      rebuilt from nothing on every other rebuild and went to bare ember, and
-      the aura's colour went with it. Found by round RB, measured on Rosa at
-      390 with the governor at its first step. */
-   if(doAir&&!((nsp++)&3)){var rb=RBASE[h],w=b>1?1:b*1.1;air.splat(qx,qy,rb[0],rb[1],rb[2],w);ar+=rb[0]*w;ag+=rb[1]*w;ab+=rb[2]*w;aw+=w;}}
+      rebuilt from nothing on every other rebuild and went to bare ember.
+      Found by round RB, measured on Rosa at 390 with the governor at its
+      first step. The aura's colour was summed here too until 11 December
+      and is auricField's now, through feed(). */
+   if(doAir&&!((nsp++)&3)){var rb=RBASE[h],w=b>1?1:b*1.1;air.splat(qx,qy,rb[0],rb[1],rb[2],w);}}
   if(show)B.flush(g,d,COLSB,ALB,SZB,szB);
-  if(doAir){air.ambient(c);air.finish(1.6);auraOf(sc,ar,ag,ab,aw);}
+  if(doAir){air.ambient(c);air.finish(1.6);}
   if(show)drawWorld(sc,airWorld(sc));}
 
  /* ---------- the heat map ----------
@@ -951,7 +970,7 @@ var CHC=(function(){
      the complex weight beside it, and the addresses of the three heaviest
      saboteurs, which are the ones joined to the place they dim */
   this.sab=new Float32Array(112);this.sabT=new Float32Array(112);this.cxw=new Float32Array(112);this.leadSab=[];this.sabAny=false;
-  this.aura=null;this.auraT=EMBER.slice();
+  this.aura=null;this.auraT=EMBER.slice();this.bio=0;this.bioT=0;
   this.tp=Object.assign({},REST);this.tm=0;this.tL=0;this.tpc=this.pc.slice();this.lead=0;
   /* the allocation, once: the cloud's points, the batches, the torus' scratch */
   var N=this.small?4600:9000,A=this.mem.A=bodySample(N,NSEED);this.mem.B=new Batch(N,NHB,NLB);
@@ -972,6 +991,9 @@ var CHC=(function(){
   if(d.ach)for(var j=0;j<112;j++)this.achT[j]=clamp(d.ach[j],0,1);
   if(d.sab){var any=false;for(var j2=0;j2<112;j2++){this.sabT[j2]=clamp(d.sab[j2],0,1);this.cxw[j2]=clamp(d.cx?d.cx[j2]:0,0,1);if(this.sabT[j2]>0)any=true;}
    this.sabAny=any||this.sabAny;this.leadSab=d.lead||[];}
+  /* auric is auricField(r), or null for a reading nobody has made; a feed
+     without the key leaves the field where it was */
+  if(d.auric!==undefined)auraOf(this,d.auric);
   /* THE FIRST FEED SETS THE LIGHT AND THE CHARGES WHERE THEY ARE GOING and
      leaves the pose to ease. The opening is charGrow's to make, from the dim
      floor to the real level, and a coherence that also eased up from nothing
@@ -985,7 +1007,7 @@ var CHC=(function(){
   /* charges, seen through the mask: a seat the mask does not wear is held back to a third */
   this.tpc=AX.map(function(a){return Math.min(1,(w[a.nm]||0)/9)*(M.b.indexOf(a.seat)>=0?1:.34);});
   this.lead=leadPat(w);this.per=PER[M.nm];};
- Scene.prototype.snap=function(){this.pv=Object.assign({},this.tp);this.m=this.tm;this.L=this.tL;this.pc=this.tpc.slice();this.fade=1;this.ready=true;this.cc=this.cT;this.ach.set(this.achT);this.sab.set(this.sabT);this.sabAny=this.sabT.some(function(v){return v>0;});if(this.auraT)this.aura=this.auraT.slice();};
+ Scene.prototype.snap=function(){this.pv=Object.assign({},this.tp);this.m=this.tm;this.L=this.tL;this.pc=this.tpc.slice();this.fade=1;this.ready=true;this.cc=this.cT;this.ach.set(this.achT);this.sab.set(this.sabT);this.sabAny=this.sabT.some(function(v){return v>0;});if(this.auraT)this.aura=this.auraT.slice();this.bio=this.bioT;};
  Scene.prototype.resize=function(){var r=this.host.getBoundingClientRect(),d=this.dpr,w=Math.round(r.width*d),h=Math.round(r.height*d);
   if(!w||!h)return false;
   if(this.cv.width!==w||this.cv.height!==h){this.cv.width=w;this.cv.height=h;this.heatDirty=true;}this.W=w;this.H=h;this.w2=r.width;this.h2=r.height;this.mobile=r.width<700;return true;};
@@ -1012,8 +1034,10 @@ var CHC=(function(){
   this.sabAny=sa;
   /* the aura's colour moves on a slower clock than anything it is made of,
      a time constant of 1.4 seconds, so the room changes like light changing
-     and never flickers with the points it is summed from */
-  if(this.aura){var qc=1-Math.exp(-dt/1.4);for(var c3=0;c3<3;c3++)this.aura[c3]+=(this.auraT[c3]-this.aura[c3])*qc;}
+     and never jumps when a reading lands. The biofield, its strength, rides
+     the same clock so colour and strength arrive together. */
+  if(this.aura){var qc=1-Math.exp(-dt/1.4);for(var c3=0;c3<3;c3++)this.aura[c3]+=(this.auraT[c3]-this.aura[c3])*qc;
+   this.bio+=(this.bioT-this.bio)*qc;}
   this.ts+=(this.tsT-this.ts)*(1-Math.exp(-dt*6));if(Math.abs(this.tsT-this.ts)<.002)this.ts=this.tsT;};
  Scene.prototype.update=function(dt,still){
   /* a person who asked for less motion gets the settled picture, held still:

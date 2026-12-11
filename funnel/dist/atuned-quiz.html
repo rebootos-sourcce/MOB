@@ -11001,7 +11001,7 @@ var UNPACK_BASE={
     its lock line, which tests/engine.js refuses. One sentence each, saying
     what the layer is and nothing about how it is drawn. */
  'torus':'The torus is the field round your figure, bent at each of your seven points by how open that point is.',
- 'auric field':'The auric field is the colour your figure gives off, mixed from the points that carry the most light.',
+ 'auric field':'The auric field is the colour your figure gives off: each seat\'s colour, as strong as that seat is open.',
  'energy body':'The energy body is your figure drawn as points of light, dense where your addresses carry charge.',
  /* and the Avatar's figure itself, 5 December (AVF-12 to AVF-15): the ring
     that opens the three layers, and the two counts the Point section of the
@@ -18139,7 +18139,9 @@ TABEXTRA[TAB.GAMES]={k:TAB.GAMES,id:'games',nm:'Games',cls:'tab-games'};
    code before it was hidden: the torus is drawn on this page (ui/chcloud.js),
    the auric field is computed and read by nothing (auricField,
    engine/charfield.js, no caller), and no energy body surface exists. Two of
-   his three are not there, so it is hidden.
+   his three are not there, so it is hidden. Since 11 December the auric
+   field has its caller: chData (ui/character.js) hands it to the scene, and
+   the Avatar's aura layer and this page's room both draw it.
 
    HELD IS GAMES' HIDE WITH ONE THING MORE. Like Games it keeps its integer
    11, its host #masksview and renderCharacter, and setTab still opens it, so
@@ -19853,7 +19855,7 @@ const SIGHT=[
  {k:'torus', nm:'the torus', need:'two', layer:false,
   what:'The torus round your figure: the field your seven points bend.'},
  {k:'aura', nm:'the auric field', need:'three', layer:false,
-  what:'The auric field round your figure: the colour your points give off.'},
+  what:'The auric field round your figure: the colour your open seats give off.'},
  {k:'ebody', nm:'the energy body', need:'four', layer:false,
   what:'The energy body: your figure as points of light, dense where you carry charge.'}];
 /* the rows a person can be told about: the table less any with no surface */
@@ -46589,6 +46591,9 @@ function charHeatT(v){return clamp((+v||0)/CHAR_HEAT_FULL,0,1);}
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{addrField:addrField, seatField:seatField, charAddrName:charAddrName,
   charLit:charLit, charGrow:charGrow, charCohWord:charCohWord, charSeatState:charSeatState,
+  /* auricField was left off this list while it had no caller, so no gate
+     could reach it either. It has one since 11 December, the drawn aura. */
+  auricField:auricField,
   charOscillation:charOscillation, charOscAt:charOscAt, charSeatMean:charSeatMean, charHeatT:charHeatT,
   CHAR_OSC_AMP0:CHAR_OSC_AMP0, CHAR_OSC_AMP1:CHAR_OSC_AMP1, CHAR_OSC_RATE0:CHAR_OSC_RATE0, CHAR_OSC_RATE1:CHAR_OSC_RATE1,
   CHAR_HEAT_FULL:CHAR_HEAT_FULL,
