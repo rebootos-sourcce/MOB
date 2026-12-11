@@ -602,6 +602,28 @@ motion pins the phase. FW4 reads the painted canvas, not the function, so a
 hue that never reaches the screen fails. Checked both ways: 14 of 18 fail on
 the build before the change, all pass on it.
 
+## The auric field, from the engine to the paint
+
+    node tests/auricfield.js
+
+Added 11 December for the harmonic-unification task wire-auric-field.
+`auricField()` (engine/charfield.js) is the ruled auric field and had no
+caller; the aura the Avatar and the Character page paint came from
+chcloud.js's own blend (`auraOf`). Part A holds the function itself headless,
+on two built states and on Rosa and Gordon. Part B reads the source: a real
+caller under `atuned_src/ui`, and no write of the aura target (`auraT`) from a
+function that does not read it. Part C is real Chromium at 1600 and 390: the
+aura is painted for both people, then `auricField`'s answer is replaced inside
+the page with the other person's and the aura redrawn. If the paint does not
+move, the paint is not driven by it. The replace and redraw method is held
+against a known good case on every run (AK, chData's coherence). The torus
+rings' own seat openness (charSeatState over seatField and bandIg) is printed
+beside auricField's, seat by seat, and reported, not gated.
+
+Checked both ways: on main at ac49c066 the 14 wiring checks fail and the
+other 33 pass; on a scratch build with `auraOf` reading `auricField` every
+paint check passes.
+
 ## Equivalence
 
 `tools/equiv.py` extracts every top-level declaration from two bundles and

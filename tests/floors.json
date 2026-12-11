@@ -200,7 +200,8 @@
     "6 December, nightly-gates red on 4f8a7482 (12 of 79). Raised to the count each gate printed, read off a local run on main and identical to the CI run's own count: design 209 to 261, lightmenu 5172 to 5476, quick-release-compose 2145 to 2910, avatarwhole 9 to 40, nocaption 34 to 38, insightrail 74 to 79 (each more than its slack above the old floor, which floors.js fails by design). releasechain 110 to 122 and allowance 84 to 86, both after their stale checks were fixed (a rest's outcome line and the struck caption under the release count). dailyui LOWERED 69 to 30, on purpose, by exactly the checks tests/dailyui.js RETIRES BY NAME in its own header after the owner struck #sumday from the Summary on 27 November; 30 passed, 0 failed, the whole of what it holds now. relwire given expected_red_max 0: it prints an expected red clause and had no ceiling, which was its whole failure. Nothing else lowered, no check let off.",
     "Added 6 December: haptics 27 (tests/haptics.js, new), read off a local run on main: 27 passed, 0 failed. Known bad cases: a buzzCan that ignores the pointer reads 24 passed, 3 failed; an sfx that ignores the vibration switch reads 26 passed, 1 failed. And vocab 17 (tests/vocab.js, wired the same day): 17 passed, 0 failed.",
     "Raised 6 December: engine 9046 to 9236, the depth records gate (tests/recdepth.js, RD1 to RD4) run from the engine gate on branch depth-records-fetters-saboteurs off main 9a107691. Read off a clean local run of tests/engine.js: 9236 passed, 0 failed, 0 expected red. Main at 9a107691 reads 9218 on the same machine, already 172 above the old floor; the new file adds the other 18. Checked against a known bad case first: run against main's engine.js, which has no RECDEPTH, the gate fails at its first check. Rebased again onto main after PR #275's 206 records landed; the real combined engine.js count is re-verified below, not assumed.",
-    "Raised 6 December: golden 150 to 156, read off a local run on main (156 passed, 0 failed, 1 expected red): three new checks that the account deletion receipt never says everything was removed while the server keeps a dated list, and reads the server's removed and retrying lists (Reboot-OS index.js quitAccount) instead of calling a deleted or pending first-visit record kept."
+    "Raised 6 December: golden 150 to 156, read off a local run on main (156 passed, 0 failed, 1 expected red): three new checks that the account deletion receipt never says everything was removed while the server keeps a dated list, and reads the server's removed and retrying lists (Reboot-OS index.js quitAccount) instead of calling a deleted or pending first-visit record kept.",
+    "Added 11 December: auricfield 47, the wire-auric-field gate (tests/auricfield.js), the Avatar's and the Character page's painted aura held to auricField() (engine/charfield.js). 47 is the whole check count, read off every run (P plus F is 47 on main and on a build with the wiring simulated). On main at ac49c066 it reads 33 passed, 14 failed: the 14 are the wiring itself (AS1, AS2, and AV4 to AV6 and AC4 to AC6 at both widths). On a scratch build with auraOf reading auricField it reads 45 passed and only the two source checks red, since that simulation was never in the tree. It lands with or after the wiring PR, branch harmonic-wire-auric-field-11dec, never before it."
   ],
   "expected_red_max": {
     "engine": 0,
@@ -314,7 +315,8 @@
     "srctalk2": 199,
     "srcmodelpage": 242,
     "cqai009": 14,
-    "haptics": 27
+    "haptics": 27,
+    "auricfield": 47
   },
   "no_count": {
     "monitor": "all surfaces render"
