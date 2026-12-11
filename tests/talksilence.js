@@ -228,6 +228,17 @@ const TEXTS = () => { const out = []; const w = document.createTreeWalker(docume
     if (!hid) { const r = e.getBoundingClientRect(); if (r.width < 3 || r.height < 3) hid = true; }
     if (!hid) out.push(t.slice(0, 80)); }
   return out.sort(); };
+/* WHERE AN ADDED WORD SITS, read only when the check below fails, so a
+   failure that does not reproduce on demand still says which element carried
+   it, how many copies are on the page and where they are. Seen once in six
+   runs on 11 December at 1600 ("Bank" and the history checkbox's label, both
+   on the page before Talk too) and not again in 36 pages driven the same way,
+   so the next one has to explain itself. */
+const WHERETEXT = ts => ts.map(t => { const hits = []; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let nd;
+  while ((nd = w.nextNode())) { if (nd.nodeValue.replace(/\s+/g, ' ').trim().slice(0, 80) !== t) continue; const e = nd.parentElement; const r = e ? e.getBoundingClientRect() : { left: 0, top: 0, width: 0, height: 0 };
+    const pth = []; for (let a = e; a && pth.length < 5; a = a.parentElement) pth.push(a.tagName.toLowerCase() + (a.id ? '#' + a.id : '') + (typeof a.className === 'string' && a.className ? '.' + a.className.split(' ')[0] : ''));
+    hits.push(pth.join('<') + ' @' + [r.left, r.top, r.width, r.height].map(Math.round).join(',')); }
+  return { t, hits }; });
 const addedText = (before, after) => { const left = before.slice(), add = [];
   after.forEach(t => { const i = left.indexOf(t); if (i >= 0) left.splice(i, 1); else add.push(t); }); return add; };
 const circleOf = p => p.evaluate(() => { const c = document.getElementById('srcface'); const r = c.getBoundingClientRect(); const R = Math.max(12, Math.min(r.width, r.height) / 2 - 2);
@@ -488,7 +499,19 @@ const lostOk = p => !(p.lost || []).length;
     const p = await open(browser, 1600, 1000);
     await p.evaluate(() => { window.__renders = 0; const f = window.stRender; window.stRender = function () { window.__renders++; return f.apply(this, arguments); }; });
     await p.click('.st-glow', { timeout: 6000 });
-    await p.waitForFunction(() => __mic.live() && !ST_HUSH, null, { timeout: 8000 }).catch(() => {});
+    /* THE GREETING'S OWN CYCLE IS OVER BEFORE THE COUNT STARTS, 11 December.
+       This waited on a live recogniser with no hold, which is also true in
+       the gap between the press and the greeting answering: stMicGo starts
+       the recogniser at the press, the greeting then holds it (stHush), and
+       stHushLift restarts it with one correct render once the line is over.
+       Traced with a stack on every stRender, four pages at once: 4 of 12
+       read one extra render inside the window below, stHushLift's every
+       time, with the trace reading live, then hush, then live again. The
+       count below then blamed eleven empty results for a render the
+       greeting made. Waiting on SRC_VOICE.said as well, as the safety door
+       group already does, starts the count after that cycle, so the check
+       measures only what the empty results do. */
+    await p.waitForFunction(() => SRC_VOICE.said && __mic.live() && !ST_HUSH, null, { timeout: 8000 }).catch(() => {});
     await p.waitForTimeout(400);
     const b0 = await p.evaluate(() => ({ text: ST_TEXT, chat: SRC_CHAT.length, renders: window.__renders, face: SrcFace.state().engaged, spoken: 0 }));
     const v0 = p.voice.length;
@@ -636,6 +659,7 @@ const lostOk = p => !(p.lost || []).length;
     const ra = await observe(A, pressTalk);
     const aState = await A.evaluate(() => ({ starts: window.__micCfg.starts, renders: window.__renders }));
     const xA = addedText(tA, await A.evaluate(TEXTS));
+    const wA = xA.length ? { before: tA, at: await A.evaluate(WHERETEXT, xA) } : null;
     await shot(A, 'talk-silent-after-soak-1600.png');
     await A.cx.close();
     const C = await open1({ w: 390, h: 844, silence: 6000 });
@@ -665,7 +689,8 @@ const lostOk = p => !(p.lost || []).length;
     const seen390 = await C.evaluate(SEEN);
     ok(seen390.length === 0, 'and at 390 there is no visible word Listening or Press again to stop: ' + JSON.stringify(seen390));
     const xC = addedText(tC, await C.evaluate(TEXTS));
-    ok(xA.length === 0 && xC.length === 0, 'forty seconds after Talk, at 1600 and at 390, the page shows no word it did not show before Talk: ' + JSON.stringify({ at1600: xA, at390: xC }));
+    const wC = xC.length ? { before: tC, at: await C.evaluate(WHERETEXT, xC) } : null;
+    ok(xA.length === 0 && xC.length === 0, 'forty seconds after Talk, at 1600 and at 390, the page shows no word it did not show before Talk: ' + JSON.stringify({ at1600: xA, at390: xC }) + (wA || wC ? ' where: ' + JSON.stringify({ at1600: wA, at390: wC }) : ''));
     await shot(C, 'talk-silent-tap-390.png');
     const errs = [A, B, C, D].map(p => p.errs.join(' | ')).filter(Boolean);
     ok(!errs.length, 'no page errors in any of the four pages: ' + errs.join(' || '));
