@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v3 896dda81 2026-12-11 01:58"><head><meta charset="utf-8">
+<html lang="en" data-build="v6 5c738ad8 2026-12-11 02:12"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -9628,8 +9628,36 @@ body.tab-intake .lsec[data-sec="energetics"],body.tab-intake .lsec[data-sec="sel
    Insight is every tab's and stays first everywhere else. Selection is
    hidden here, so nothing renders beneath it either way. */
 body.tab-intake #rpanel>.lsec[data-sec="avsum"]{order:-3}
-body.tab-intake #rpanel>.lsec[data-sec="avrel"]{order:-2}
-body.tab-intake #rpanel>.lsec[data-sec="avbec"]{order:-1}
+body.tab-intake #rpanel>.lsec[data-sec="avrb"]{order:-2}
+/* THE AVATAR'S PANE SWITCH, AVF-34 (shell/body.html says why). Drawn only
+   while the columns stack and only on the Becoming view (body.avpn-on, set
+   by avPanePaint). Keyed by the id and never by a class: the first cut put
+   the class avpn on both the switch and the body, so the rule hiding the
+   switch on a wide screen hid the whole page, measured at 1600 as a body
+   0 pixels by 0. Sticky, so it stays reachable four screens down a pane;
+   the page is the scroller below 1181, so it sticks to the viewport. Its three
+   buttons share the row evenly, the same gap between each, and the row
+   stands one 10 pixel gap clear of the stage under it, the gap .mid already
+   keeps between its tracks. */
+#avpn{display:none}
+@media (max-width:1180px){
+ body.tab-intake.avpn-on #avpn{display:flex;order:-2;position:sticky;top:8px;z-index:20;
+  box-shadow:0 0 0 1px var(--edge),0 6px 18px rgba(0,0,0,.28)}
+ #avpn button{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+ #avpn svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+ /* Avatar: the ring and the figure, Point, and the work. Not the mask
+    half, and not the Mask section lent to the slot under the stage. */
+ body.tab-intake.avpn-fig .avs-stage>.avs-half:not(.avs-fighalf),
+ body.tab-intake.avpn-fig #avdetail>.lsec[data-sec="avmkin"]{display:none}
+ /* Mask: the mask half, and the Mask section under it, and nothing of the
+    figure's own work, which is about the ring's picked point */
+ body.tab-intake.avpn-mask .avs-stage>.avs-fighalf,
+ body.tab-intake.avpn-mask #avdetail>.lsec[data-sec="avinsp"],
+ body.tab-intake.avpn-mask #avbody .av>:not(.av-hd):not(.avs-stage):not(.avs-detail){display:none}
+ /* Summary: the right rail alone. The stage goes, its header with it, so
+    the switch is the first thing under the bar on every pane. */
+ body.tab-intake.avpn-sum #stage{display:none}
+ body.tab-intake.avpn-on:not(.avpn-sum) #rcol{display:none}}
 /* and on a phone, while Point and Mask are lent to the slot under the stage
    (avDetPlace, ui/avatarui.js), the left column holds nothing on this tab,
    so it goes rather than standing as an empty card */
@@ -14219,6 +14247,25 @@ body.punch .en-rail .fb-b{border-color:transparent;box-shadow:none}
  </div>
  <div class="mid">
 
+  <!-- THE AVATAR'S PANE SWITCH, PHONE AND STACKED WIDTHS ONLY, 11 December,
+       AVF-34, the team's pick open to his correction. Below 1181 the three
+       columns stack, and the Avatar's Becoming view ran about 5100 pixels
+       at 390: the ring, the masks, Point and Mask lent under them, the
+       work, then the whole right rail. Three panes, one showing: Avatar is
+       the ring and figure with Point and the work under it, Mask is the
+       mask stage with its Mask section, Summary is the right rail. It is
+       the app's own .seg, the segmented row the theme switch and the
+       Story's sort already use, rather than a new control. It is a child of
+       .mid and not of the stage, because the Summary pane hides the stage.
+       Shown only by body.avpn-on (avPanePaint, ui/avatarui.js) inside the
+       stacked media query in head.html, so at 1181 and up it is never
+       drawn and the desktop grid never sees it. -->
+  <nav class="seg" id="avpn" role="tablist" aria-label="Avatar panes">
+   <button type="button" role="tab" data-avpn="fig" aria-pressed="true" aria-selected="true"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-4 3.5-6 7-6s6.2 2 7 6"/></svg><span>Avatar</span></button>
+   <button type="button" role="tab" data-avpn="mask" aria-pressed="false" aria-selected="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M7.2 10.2c1.4-1.4 3-1.4 4 0M12.8 10.2c1-1.4 2.6-1.4 4 0"/><path d="M9 15.2c1.8 1.4 4.2 1.4 6 0"/></svg><span>Mask</span></button>
+   <button type="button" role="tab" data-avpn="sum" aria-pressed="false" aria-selected="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M8 15.5v-3M12 15.5v-7M16 15.5v-5"/></svg><span>Summary</span></button>
+  </nav>
+
   <!-- ============ LEFT RAIL ============ -->
   <div class="col" id="lcol"><div class="glass panel sc" id="lpanel">
    <!-- THE COLUMN CLOSES. EZ in TASKS.md, his words: "I want to be able to
@@ -14978,7 +15025,8 @@ body.punch .en-rail .fb-b{border-color:transparent;box-shadow:none}
         (the left rail's note above). Summary first, the whole avatar added
         up (avSumPaint, ui/avatarui.js: Whole, Held, the leading mask, the
         tags and the four Energy dials); then Release, the bank as a whole,
-        moved here from the left rail; then Become. All three sit ABOVE
+        moved here from the left rail, and Become, one section since 11
+        December with a switch between them (below). Both sit ABOVE
         Selection, which stays the rail's last section (the 18 November
         ruling, tests/insightrail.js). The Point section that stood here
         moved to the left rail. -->
@@ -14986,13 +15034,24 @@ body.punch .en-rail .fb-b{border-color:transparent;box-shadow:none}
     <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M8 15.5v-3M12 15.5v-7M16 15.5v-5"/></svg>Summary</span><i></i></button>
     <div class="lsec-bd"><div id="avsum"></div></div>
    </div>
-   <div class="lsec av-rail open" data-rail="right" data-sec="avrel">
-    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6" stroke-dasharray="2.2 2"/><path d="M5 20c.8-4 3.5-6 7-6s6.2 2 7 6" stroke-dasharray="2.2 2"/></svg>Release</span><i></i></button>
-    <div class="lsec-bd"><div id="avrel"></div></div>
-   </div>
-   <div class="lsec av-rail open" data-rail="right" data-sec="avbec">
-    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5V5.5M6 11l6-6 6 6"/></svg>Become</span><i></i></button>
-    <div class="lsec-bd"><div id="avbec"></div></div>
+   <!-- RELEASE AND BECOME ARE ONE SECTION WITH A RING SWITCH, 11 December,
+        AVF-33, the team's pick open to his correction. They stood as two
+        open sections, two ranked lists stacked one under the other, and the
+        4 December baseline (AVF-S1) counted about 47 things to press on the
+        Avatar's first screen at 1600 against a target under 12. Each list
+        kept every row and every press; what changed is that one shows at a
+        time. The header is the switch: two rings, the same two marks the
+        sections carried, the picked one lit gold the way an open header is.
+        It is data-fixed, so it never folds, because a fold beside a switch
+        would be two controls for one question. #avrel and #avbec keep their
+        ids and their writer, avRailPaint; the switch only sets which is
+        hidden (avRbPaint, ui/avatarui.js). -->
+   <div class="lsec av-rail open" data-rail="right" data-sec="avrb" data-fixed>
+    <div class="lsec-hd avrb-hd" role="tablist" aria-label="Release or become">
+     <button type="button" role="tab" class="avrb-t" data-avrb="rel" aria-controls="avrel" data-tip-t="Release" data-tip="What Source AI heard, and what your body holds, in the order your release runs them."><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6" stroke-dasharray="2.2 2"/><path d="M5 20c.8-4 3.5-6 7-6s6.2 2 7 6" stroke-dasharray="2.2 2"/></svg><span>Release</span></button>
+     <button type="button" role="tab" class="avrb-t" data-avrb="bec" aria-controls="avbec" data-tip-t="Become" data-tip="The practices and lines to add to a ritual, from what you said is yours."><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5V5.5M6 11l6-6 6 6"/></svg><span>Become</span></button>
+    </div>
+    <div class="lsec-bd"><div id="avrel" role="tabpanel" aria-label="Release"></div><div id="avbec" role="tabpanel" aria-label="Become" hidden></div></div>
    </div>
    <!-- THE CLIENT, THE PRACTITIONER'S INFO RAIL, 29 November. His words:
         "the right practitioner rail will give information on that particular
@@ -93181,7 +93240,11 @@ var AV={sel:null, area:null, arch:null, trace:null, q:null,
     questions passed over in silence, and the Heard rows a person said No to.
     None is on the record: a Heard row reaches the record only through its
     Yes, which is a tag (avTagSet), and the rest is a conversation. */
- said:{}, quiet:{}, no:{}};
+ said:{}, quiet:{}, no:{},
+ /* which of Release and Become the right rail's one section shows (AVF-33),
+    and which pane a stacked screen shows (AVF-34). Both are views, not the
+    record, so neither is saved; a new person starts on Release and Avatar. */
+ rail:'rel', pane:'fig'};
 var AV_KEY='atuned-avatar-side';
 /* the seven areas and their angles are redesign-GG's own, so a satellite sits
    where it sat on the page he approved. The one word names are placeholders
@@ -95124,6 +95187,17 @@ var AV_CSS=[
     draws its own card), so Become takes the same 16 pixels Insight's text
     sits in at, and nothing in it is pressed against the rail's edge */
  '#avsum,#avrel,#avbec{padding:0 16px}',
+ /* THE RING SWITCH, AVF-33. Two rings in the header row, the two marks the
+    sections used to carry, each inside a ring. The picked one is gold, ring
+    and word, the colour an open header reads in; the other is the colour a
+    shut header reads in. Ring, never fill, the house rule for icons. */
+ '.avrb-hd{justify-content:flex-start;gap:8px;cursor:default}',
+ '.avrb-t{display:inline-flex;align-items:center;gap:8px;min-height:var(--tap,44px);padding:0 12px 0 0;border:0;border-radius:999px;background:transparent;color:var(--mid);font:inherit;letter-spacing:inherit;cursor:pointer;transition:color var(--t-micro,.12s) var(--ease-out,ease)}',
+ '.avrb-t:hover{color:var(--ink)}',
+ '.avrb-t:focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
+ '.avrb-t .lsec-ic{width:30px;height:30px;padding:6px;box-sizing:border-box;border-radius:50%;border:1px solid var(--edge-2)}',
+ '.avrb-t[aria-selected=true]{color:var(--gold)}',
+ '.avrb-t[aria-selected=true] .lsec-ic{border-color:var(--gold)}',
  '.avsm{display:flex;flex-direction:column;gap:16px;padding:4px 0 16px}',
  '.avsm .avh-tagsum{margin:0}',
  '.avsm-mk{font-size:15px}',
@@ -95574,6 +95648,7 @@ function renderAvatar(){
  if(AV.who!==who){AV.who=who; AV.arch=null; AV.trace=null; AV.q=null; AV.seat=null; AV.graphOpen=false;
   AV.ask={}; AV.drafts={}; AV.edit=null; AV.tag=null; AV.tagOpen=false; AV.tagQ='';
   AV.idEdit=false; AV.shedEdit=false; AV.side=null; AV.said={}; AV.quiet={}; AV.no={}; AVF.open=false; AV.drill=null;
+  AV.rail='rel'; AV.pane='fig';
   /* the saboteur picked in the Mask section is one person's too */
   if(typeof AVMK!=='undefined'){AVMK.sab=null; AVMK.hov=null;}
   /* and the Harmonics frame and its sound are one person's too (AVF-17) */
@@ -95624,7 +95699,7 @@ function renderAvatar(){
     point and the mask on the left, the summary on the right */
  avFigMount(st); avInspPaint(st);
  if(typeof avMkInPaint==='function')avMkInPaint(st);
- avSumPaint(st);}
+ avSumPaint(st); avPanePaint();}
 /* POINT AND MASK COME RIGHT AFTER THE STAGE ON A PHONE, 6 December, the
    review of the new layout: under 1180 the columns stack, centre first, so
    the left rail's two sections, the detail of what a person just tapped on
@@ -95688,7 +95763,7 @@ function avRefresh(){
  /* a showing with nothing to repaint still places Point and Mask: measured
     at 390, a profile loaded before the tab was pressed left them in the
     left rail four screens down, because only a paint called avDetPlace */
- else{avShowIntake(); avFigWake(); avDetPlace();}}
+ else{avShowIntake(); avFigWake(); avDetPlace(); avPanePaint();}}
 /* THE LENS WOKE ONLY ON A REPAINT, AND A REPAINT IS SKIPPED WHEN NOTHING
    MOVED. Found 6 December on branch avatar-finish-6dec (5b296bcb) and
    carried here, because the figure on the left half of the stage is the same
@@ -96350,6 +96425,10 @@ function avAiStep(key,said){
  var bi=key.split('|'), b=bi[0], i=+bi[1];
  if(!AV_ASK[b])return;
  if(said)AV.said[key]=said; else{AV.quiet[key]=true; delete AV.said[key];}
+ /* what an answer is heard as lands under Release's Heard, and since AVF-33
+    Release and Become share one section, so an answer given while Become
+    was showing turned up nowhere a person could see. It turns the switch. */
+ if(said)AV.rail='rel';
  AV.ask[b]=i+1;
  if(AV.ask[b]>=AV_ASK[b].ask.length){var nx=BANDS[BANDS.indexOf(b)+1]; if(nx){AV.seat=nx; AV.face='story';}}
  renderAvatar();}
@@ -96473,7 +96552,59 @@ function avBecRail(st){
     +(showOnly()?'':'<button type="button" class="btn avr-b" data-avbline="'+esc(x.key)+'" aria-label="Add '+esc(x.text)+'">Add</button>')+'</li>';}).join('')+'</ul>'
   :'<p class="avr-none" data-say="empty">Name who you are becoming, or tag a pattern, and its opposite shows here.</p>';
  return out+'</div>';}
+/* THE RING SWITCH OVER RELEASE AND BECOME, AVF-33, 11 December (shell/
+   body.html says why there is one section). Both lists are still painted on
+   every paint, so a hidden one is never stale when it is switched to and
+   everything that reads #avrel or #avbec reads what it always read. The
+   switch sets hidden on one panel and aria-selected on its ring, and does
+   not repaint the page: nothing either list reads has moved. */
+function avRbPaint(){
+ var on=AV.rail==='bec'?'bec':'rel';
+ document.querySelectorAll('[data-avrb]').forEach(function(b){
+  var me=b.dataset.avrb===on;
+  b.setAttribute('aria-selected',String(me)); b.tabIndex=me?0:-1;
+  if(!b._w){b._w=1; b.onclick=function(){AV.rail=b.dataset.avrb; avRbPaint();};
+   /* the arrow keys move between the two rings, as a tablist's do */
+   b.onkeydown=function(e){if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+    e.preventDefault(); AV.rail=AV.rail==='bec'?'rel':'bec'; avRbPaint();
+    var n=document.querySelector('[data-avrb="'+AV.rail+'"]'); if(n)n.focus();};}});
+ var L=document.getElementById('avrel'), R=document.getElementById('avbec');
+ if(L)L.hidden=on!=='rel';
+ if(R)R.hidden=on!=='bec';}
+/* THE PANE SWITCH ON A STACKED SCREEN, AVF-34 (shell/body.html says why).
+   body.avpn-on draws it and body.avpn-<pane> picks what shows; head.html's
+   stacked media query holds every rule, so above 1180 the classes are set
+   and change nothing. Only the Becoming view has three panes: Harmonics,
+   Boundary and Purpose are one column already, so there the switch goes
+   and nothing is hidden. A press puts the top of the new pane under the
+   switch when the page had been scrolled past it, never further down. */
+var AV_PANES=['fig','mask','sum'];
+function avPanePaint(){
+ var cl=document.body.classList, live=typeof S!=='undefined'&&S.tab===TAB.INTAKE&&AV.sub==='becoming';
+ if(AV_PANES.indexOf(AV.pane)<0)AV.pane='fig';
+ AV_PANES.forEach(function(k){cl.toggle('avpn-'+k,live&&AV.pane===k);});
+ cl.toggle('avpn-on',live);
+ document.querySelectorAll('[data-avpn]').forEach(function(b){
+  var me=b.dataset.avpn===AV.pane;
+  b.setAttribute('aria-pressed',String(me)); b.setAttribute('aria-selected',String(me));
+  if(!b._w){b._w=1; b.onclick=function(){
+   AV.pane=b.dataset.avpn; avPanePaint();
+   /* the page's scroller below 1181 is body and not the window, measured:
+      window.scrollY stayed 0 while the page moved, so it is found, not
+      assumed. Stuck, the switch sits lower than where .mid starts, and that
+      difference is how far up the new pane's top is. */
+   var nav=document.getElementById('avpn'), mid=nav&&nav.parentNode;
+   if(mid){var sc=mid.parentElement;
+    while(sc&&sc!==document.documentElement){var oy=getComputedStyle(sc).overflowY;
+     if((oy==='auto'||oy==='scroll')&&sc.scrollHeight>sc.clientHeight)break; sc=sc.parentElement;}
+    sc=sc||document.scrollingElement;
+    var d=nav.getBoundingClientRect().top-mid.getBoundingClientRect().top;
+    if(d>0&&sc)sc.scrollTop-=d;}
+   /* the figure's loop stops on a host with no box, so a pane that shows
+      it again hands the renderer back, the same wake a skipped repaint uses */
+   if(AV.pane==='fig')avFigWake();};}});}
 function avRailPaint(st){
+ avRbPaint();
  var L=document.getElementById('avrel'), R=document.getElementById('avbec');
  if(L){L.innerHTML=avRelRail(st);
   L.querySelectorAll('[data-avhyes]').forEach(function(el){el.onclick=function(){
@@ -136126,8 +136257,10 @@ fieldPinch($('frend'),false);
    left and summary right (shell/body.html): Point and Mask on the left,
    Summary, Release and Become on the right, every one of them open on
    arrival for the same reason. Release changed rails, so its key moved
-   with it. */
-var OPENSEC={left:{avinsp:1, avmkin:1}, right:{you:1, avsum:1, avrel:1, avbec:1, client:1}};
+   with it. Since 11 December (AVF-33) Release and Become are one section,
+   avrb, which is data-fixed and so open without an entry here; its key is
+   new, so nothing that remembered either old section opens it by accident. */
+var OPENSEC={left:{avinsp:1, avmkin:1}, right:{you:1, avsum:1, client:1}};
 /* which surfaces have already had their sections seeded, so a tab opens what
    it is about the first time and never argues with a person who closed it. */
 var SEC_SEEDED={};
@@ -137539,5 +137672,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010363253"></div>
+<div id="eof" hidden data-len="010373404"></div>
 </body></html>
