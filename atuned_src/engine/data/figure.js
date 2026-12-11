@@ -338,7 +338,7 @@ var ANAT=[
     is at L1 (p.328 and 40 above); the inferior has no vertebra on any page
     read and is taken at L3, standard. L2, 21, is the middle, on the
     aorta's left like 40. A team pick, open to correction. */
- {s:'Aortic plexus, on the abdominal aorta between the two mesenteric arteries, L2', ids:[35], v:[[21,1]]},
+ {s:'Abdominal aortic plexus, on the abdominal aorta between the two mesenteric arteries, L2', ids:[35], v:[[21,1]]},
  /* 52, the thoracic aortic plexus. The plexus is unlabelled on every page
     read; the descending aorta is p.278's item 25, from the aortic arch (19)
     to the diaphragm, where p.334's schematic carries it into the abdomen.
@@ -399,9 +399,10 @@ var ANAT=[
     a little below the pubic tubercle. The drawn obturator nerve (BMNERVE,
     map.js) passes within a unit of it. A team pick, open to correction, and
     the canal and not the thigh because the canal is the one landmark the
-    figure can be held to. research.js SAME says 10 and 20 are one nerve,
-    so both stand on it. */
- {s:'Obturator nerve, at the obturator canal under the pubic bone, where it leaves for the inner thigh', ids:[10,20], v:[[28.4,-3.1],[28.4,3.1]]},
+    figure can be held to. 10 and 20 were one name on one nerve until 11
+    December and are its two branches since, which divide at this canal
+    (Rohen 7e p.481), so both stand on it, one row. */
+ {s:'Obturator nerve, at the obturator canal under the pubic bone, where it divides into its anterior and posterior branches for the inner thigh', ids:[10,20], v:[[28.4,-3.1],[28.4,3.1]]},
  /* FROM THE TWO CHARTS. Graded a fail again on 26 September against a
     classical marma chart and a 112 node chart, with "as close as 1:1 as
     possible". Measured before this (proto/anatomy-ref, 26 September): of 48
@@ -457,7 +458,7 @@ var ANAT=[
     research.js INSIDE carries the relation. */
  {s:'Basti, above the pubic bone: the hypogastric plexuses, the pelvic splanchnic nerves that drive the bladder, the ganglia inside the plexus, and its uterovaginal part',
   ids:[3,26,22,5,24,21,30,29,25], c:['m.basti','112.belly'], f:[[50,47.7]]},
- {s:'Guda: the pudendal nerve, its perineal branch and its dorsal nerve',
+ {s:'Guda: the pudendal nerve, its perineal branch, its dorsal nerve and its inferior rectal nerve',
   ids:[2,19,11,32], c:['m.guda'], f:[[50,53.93]]},
  {s:'The pelvic floor: the nerve to levator ani', ids:[12], c:['112.floor','m.guda'], f:[[50,52.28]]},
  {s:'Kukundara, the dimples over the sacroiliac joints: the sacral plexus and its roots',

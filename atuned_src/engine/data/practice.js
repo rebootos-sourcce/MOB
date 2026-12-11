@@ -255,14 +255,34 @@ var PMBANDS=[
    constrictor (Rohen 7e p.165), at C2 to C3, the level figure.js already
    places address 68 on. Its spot is the front of the neck, which holds both
    that level and the point the Body page draws at the bottom of the neck. */
+/* THE ROOT AND SACRAL LINES WERE CORRECTED ON 11 DECEMBER (TASKS.md BI3c).
+   Root read "Lumbar plexus, L1 to L4, into the pelvic floor, the base of the
+   spine", and the lumbar plexus is none of the three: Rohen 7e p.470 gives it
+   L1 to L4, which on this figure's own spine ruler stands above the Sacral
+   marker, its branches go to the abdominal wall and the front of the thigh
+   and not the pelvic floor, and it is nowhere near the base of the spine. The
+   catalogue's own Root line (catalog.js APC) already said "Coccygeal / Sacral
+   Plexus (S4-Co1)", and the figure already draws Root at the tailbone
+   (PMBANDS, ANATSPINE's last knot), where address 6, the coccygeal plexus,
+   stands. So Root names the coccygeal plexus, S4 to Co1, the standard root
+   span; it is not labelled on any page of Rohen 7e read, and its landmark is:
+   p.472 labels the coccyx and p.334 (item 38) the ganglion impar in front of
+   it, and p.471 (item 9) levator ani, the floor of the pelvis. The floor's
+   back part, coccygeus, takes its nerves from S4 and S5, this plexus's own
+   roots, which is standard anatomy and on no page read. Sacral read "Hypogastric plexus", which is
+   two plexuses, and its own level, L5 at the aortic bifurcation, is the
+   superior one (Rohen 7e p.335 item 13, p.359 item 13), address 22. Team
+   pick, open to correction. Address 1 is still the lumbar plexus and still
+   filed at Root, which is the book's own canon (canon.json, Fear), so the
+   seat's text is fixed and the address's seat is not this change's to move. */
 var FLOWSEAT=[
  {k:'crown', n:'Crown', sk:'Sahasrara',   nv:'Cerebral cortex', nk:'cortex', vt:'the outer layer of the brain', seat:'the top of the head', src:26, hz:963},
  {k:'eye',   n:'Brow',  sk:'Ajna',        nv:'Cavernous plexus', vt:'cavernous sinus, beside the sella', seat:'between the eyebrows',           src:90, hz:852},
  {k:'throat',n:'Throat',sk:'Vishuddha',   nv:'Pharyngeal plexus',vt:'C2 to C3',                          seat:'the front of the neck',           src:188,hz:741},
  {k:'heart', n:'Heart', sk:'Anahata',     nv:'Cardiac plexus',   vt:'T4 to T5, the aortic arch',         seat:'mid sternum',                    src:276,hz:639},
  {k:'solar', n:'Solar', sk:'Manipura',    nv:'Celiac plexus',    vt:'T12 to L1',                         seat:'below the ribs, above the navel',src:372,hz:528},
- {k:'sacral',n:'Sacral',sk:'Svadhisthana',nv:'Hypogastric plexus',vt:'L5, the aortic bifurcation',       seat:'below the navel',                src:438,hz:417},
- {k:'root',  n:'Root',  sk:'Muladhara',   nv:'Lumbar plexus',    vt:'L1 to L4, into the pelvic floor',   seat:'the base of the spine',          src:502,hz:396}];
+ {k:'sacral',n:'Sacral',sk:'Svadhisthana',nv:'Superior hypogastric plexus',vt:'L5, the aortic bifurcation',       seat:'below the navel',                src:438,hz:417},
+ {k:'root',  n:'Root',  sk:'Muladhara',   nv:'Coccygeal plexus', vt:'S4 to Co1, the tailbone and the pelvic floor', seat:'the base of the spine',          src:502,hz:396}];
 /* THE SEAT'S TONE, BY THE NAME EVERY ADDRESS CARRIES.
 
    The release sounds the seat of the address it is on, and an address knows

@@ -69,7 +69,10 @@ const OLDNAME=[
   near:'Pectoral nerves',cite:'Rohen 7e p.207, p.214'},
  /* 29 November */
  {i:62,src:'BI3a',why:'"Great Cardiac Nerve" is the older name for the middle cervical cardiac nerve.',
-  near:'Middle cervical cardiac nerve',cite:'Rohen 7e p.162'}];
+  near:'Middle cervical cardiac nerve',cite:'Rohen 7e p.162'},
+ /* 11 December */
+ {i:15,src:'BI3c',why:'"Lumbar Sympathetic Chain" is the informal name; the atlas says trunk.',
+  near:'Lumbar sympathetic trunk',cite:'Rohen 7e p.335, p.471'}];
 
 /* ---------- view 1c: a real name that means two or more structures ---------- */
 /* The "about twenty more" the three passes counted as real but ambiguous
@@ -91,15 +94,38 @@ const AMBIG=[
  {i:72,src:'BI3a',why:'Sympathetic or dorsal root ganglia.',near:'Cervical sympathetic ganglia',cite:'Rohen 7e p.185, p.334'},
  {i:84,src:'BI3b',why:'Greater, lesser or third.',near:'Greater occipital nerve',cite:'Rohen 7e p.77, p.81, p.85'},
  {i:9,src:'BI3c',why:'Superior or inferior.',near:'Inferior gluteal nerve',cite:'Rohen 7e p.483, p.484'},
- {i:11,src:'BI3c',why:'The pudendal\'s or the posterior femoral cutaneous nerve\'s.',near:'Perineal nerve',cite:'Rohen 7e p.471, p.484'}];
+ {i:11,src:'BI3c',why:'The pudendal\'s or the posterior femoral cutaneous nerve\'s.',near:'Perineal nerve',cite:'Rohen 7e p.471, p.484'},
+ /* 11 December */
+ {i:35,src:'BI3c',why:'Thoracic or abdominal, and the thoracic is 52.',near:'Abdominal aortic plexus',cite:'Rohen 7e p.335, p.328'}];
+
+/* ---------- view 1d: one real nerve named on two addresses, split ---------- */
+/* 11 December. The 26 September ruling lets a plexus branch across more than
+   one address, so a plexus named twice (3 and 26, 33 and 36) stands and is
+   in SAME below. A single nerve named twice is a naming error: each address
+   moved onto a real part of that nerve a page labels, and no point moved.
+   nodes.js says which page beside each row. */
+const DUP=[
+ {i:10,src:'BI3c',dupOf:20,why:'"Obturator Nerve", the same name as 20.',near:'Posterior branch of the obturator nerve',cite:'Rohen 7e p.481'},
+ {i:20,src:'BI3c',dupOf:10,why:'"Obturator Nerve", the same name as 10.',near:'Anterior branch of the obturator nerve',cite:'Rohen 7e p.481'},
+ {i:19,src:'BI3c',dupOf:2,why:'"Internal Pudendal Nerve" is an older name for the pudendal nerve, which is 2.',near:'Inferior rectal nerve, the one pudendal branch no address held',cite:'Rohen 7e p.471'}];
+
+/* ---------- view 1e: a real structure only one body has ---------- */
+/* 11 December, TASKS.md Q7. Every profile is scored on every address, so a
+   name only one body carries is false on the other. Named for both, as 32
+   already is. */
+const ONEBODY=[
+ {i:25,src:'BI3c',why:'The uterovaginal plexus exists in a female body only.',near:'Uterovaginal or prostatic plexus, the inferior hypogastric plexus\'s part for either',cite:'standard anatomy; no Rohen 7e page labels either'}];
 
 /* ---------- view 2: one real structure, more than one address ---------- */
 /* sure 'named'   identical name, or a synonym a source states
    sure 'reading' the research seat's own reading: the names cannot be
                   told apart, but no source says they are one */
 const SAME=[
- {s:'Obturator nerve',ids:[10,20],sure:'named',how:'Identical name',src:'BI3c'},
- {s:'Pudendal nerve',ids:[2,19],sure:'named',how:'Internal Pudendal Nerve is its older name',src:'BI3c'},
+ /* {s:'Obturator nerve',ids:[10,20]} and {s:'Pudendal nerve',ids:[2,19]} stood
+    here. Taken out 11 December: nodes.js names 10 and 20 the two branches of
+    the obturator nerve and 19 the inferior rectal nerve (DUP above). 10 and
+    20 still share one ANAT row at the canal where the nerve divides, and 19
+    is a branch of 2 (INSIDE below). */
  {s:'Pelvic splanchnic nerves',ids:[5,24,21,30],sure:'named',how:'5 and 24 share a name. 30 runs in these nerves',src:'BI3c'},
  {s:'Inferior hypogastric plexus',ids:[3,26],sure:'named',how:'Identical name',src:'BI3c'},
  /* {s:'Iliac branch',ids:[7,31]} stood here, the research's reading that it
@@ -122,10 +148,10 @@ const SAME=[
    place or on the same nerve, cited to a Rohen 7e page; the first keeps the
    parent name (69 must: canon.json writes it as an amplifier's nerve). Each
    row in nodes.js carries the page and the reason. */
-const DUP=[
+DUP.push(
  {i:51,src:'BI3a',dupOf:65,why:'"Vagus Nerve", the same name as 65.',near:'Esophageal plexus',cite:'Rohen 7e p.275, p.276, p.278, p.279, p.280'},
  {i:55,src:'BI3a',dupOf:49,why:'"Cardiac Nerve Plexus", 49\'s plexus under a second spelling.',near:'Cervical cardiac branches of the vagus nerve',cite:'Rohen 7e p.274, p.276'},
- {i:73,src:'BI3a',dupOf:69,why:'"Spinal Accessory Nerve", the other common name of 69\'s accessory nerve.',near:'Spinal root of the accessory nerve',cite:'Rohen 7e p.31, p.67, p.71'}];
+ {i:73,src:'BI3a',dupOf:69,why:'"Spinal Accessory Nerve", the other common name of 69\'s accessory nerve.',near:'Spinal root of the accessory nerve',cite:'Rohen 7e p.31, p.67, p.71'});
 
 /* one structure inside another. BI3a's nine are its strict reading
    (onetoone.js NEST_STRICT). BI3b's are its nesting table. BI3c names
@@ -154,7 +180,9 @@ const INSIDE=[
   /* 30 November. 25 is the uterovaginal part of the inferior hypogastric
      plexus (3), and 32, the dorsal nerve of the penis or clitoris, is a
      branch of the pudendal nerve (2) */
-  [25,'is part of',3],[32,'is a branch of',2]],
+  [25,'is part of',3],[32,'is a branch of',2],
+  /* 11 December: 19 is the inferior rectal nerve */
+  [19,'is a branch of',2]],
   also:'29 sits inside 26 as well, since 3 and 26 are one plexus. This pass named nesting where it met it and did not count it.'}];
 
 /* the headline chain, drawn over the head on the plate */
@@ -218,4 +246,4 @@ const TORSO=[
   today:'On the hip, right of the midline',
   bar:'At Root, where it is filed'}];
 
-module.exports={NOSTRUCT,OLDNAME,AMBIG,DUP,SAME,INSIDE,CORTEX,HEADMAP,HEAD,RULER,TORSO};
+module.exports={NOSTRUCT,OLDNAME,AMBIG,DUP,ONEBODY,SAME,INSIDE,CORTEX,HEADMAP,HEAD,RULER,TORSO};
