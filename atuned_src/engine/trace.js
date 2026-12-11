@@ -1234,9 +1234,15 @@ function traceAboveRead(p,r,g,ix,node,edge){
    So a rung the descent ties to compute()'s own chain carries the step it is
    (descent) and the ladder that step belongs to (ladder), as data. The ties
    are the ones the descent already holds, read the way descentHeld does: a
-   hyper complex by its family (fam, Sociopathy's Predatory) and the named
-   super complex by its name (Psychopathy, the pair). Nothing is lit by depth,
-   and nothing new is paired. Lucifer is a key here and is never printed: the
+   hyper complex by its family (fam) and the named super complex by its name
+   (Psychopathy, the pair). When this was written Sociopathy's Predatory was
+   the one fam row. As of 6 December (bf07757c) five rows carry one:
+   Sociopathy (Predatory), Collapse, Unbending, Dysregulation and
+   Dissociation, so six rungs of the ladder are tied with Psychopathy.
+   traceDescentOf below reads the fam and pair fields at call time, so the
+   code followed that change by itself; only this sentence had to. Read the
+   tied set off DESCENT, not off this comment. Nothing is lit by depth, and
+   nothing new is paired. Lucifer is a key here and is never printed: the
    word a person reads for him is the behaviour word compass.js carries.
 
    GERYON AND ASMODEUS ARE CHECKED AGAINST THE TWO-PIECE RULE AND NOT WIRED.
@@ -1252,12 +1258,22 @@ function traceAboveRead(p,r,g,ix,node,edge){
                rated inferred, low, by the same research. A second reading of
                the figure would move it toward Predatory.
    Kept here as data so the next pass reads the result and does not redo the
-   check. None of them is a node, an edge or a rule. */
+   check. None of them is a node, an edge or a rule.
+
+   THE PAIR ROUTE IS STILL UNWIRED; THE FETTER ROUTE IS WIRED, 11 December.
+   The owner approved the figures' parentage as canon, and it landed at the
+   fetter rung, not the pair: DESCENT's Fraud row (Geryon) carries layer 8
+   and its Compulsive Craving row (Asmodeus) layers 2 and 7, held through
+   r.inferno (engine/data/compass.js, descentHeld). held names the DESCENT
+   row that carries each figure now. The two piece check above is unchanged
+   and still unanswered, and the graph still carries no figure: a layer is
+   not a rung of this chain, so traceDescentOf below still reads fam and
+   pair only. */
 var TRACE_SHADOW={
- Lucifer:{home:'ladder', of:'DESCENT', wired:true},
- Geryon:{home:'pair', pair:['Grandiosity','Predatory'], wired:false,
+ Lucifer:{home:'ladder', of:'DESCENT', wired:true, held:'Shadow'},
+ Geryon:{home:'pair', pair:['Grandiosity','Predatory'], wired:false, held:'Fraud',
   why:'the same pair Psychopathy already owns, and the engine has no measure to tell the two apart'},
- Asmodeus:{home:'pair', pair:['Dysregulation','Collapse'], wired:false,
+ Asmodeus:{home:'pair', pair:['Dysregulation','Collapse'], wired:false, held:'Compulsive Craving',
   why:'the nearest pair is an inference rated low, and a second reading of the figure moves it'}};
 function traceDescentOf(type,x){
  var D=typeof DESCENT!=='undefined'?DESCENT:[], hit=null;

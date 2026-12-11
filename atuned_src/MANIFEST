@@ -8,6 +8,7 @@ engine/data/canon.js
 engine/data/patterns96.js
 engine/data/researchanchors.js
 engine/data/compass.js
+engine/data/infernofet.js
 engine/data/ages.js
 engine/data/practice.js
 engine/data/teachers_recipes.js
@@ -16,6 +17,7 @@ engine/data/people.js
 engine/data/zones.js
 engine/data/catalog.js
 engine/data/kb.js
+engine/data/xwcanon.js
 engine/data/crosswalk.js
 engine/data/archdom.js
 engine/data/letgo.js
