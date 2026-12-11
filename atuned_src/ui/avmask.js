@@ -285,17 +285,23 @@ function avmkLink(seats){
 /* the column of five and the hero, the right half of the Avatar's stage */
 function avMaskStage(st){
  if(typeof MASKS_READ==='undefined'||typeof chMaskSvg!=='function'||typeof CHC==='undefined')return '';
- var unread=!st.r||!!st.r.unread, pick=avMaskPick(), col=CHC.maskCols(pick), ld=avMaskLoad(pick,unread);
+ /* A PAST FRAME IS NOT A READING OF THE MASKS, AVF-35. avhStage hands a
+    reading that kept seven clear shares and nothing per mask, and every read
+    below goes to the live charge (avMaskLoad reads S.charge, bmMaskRead reads
+    W), so at a past stop each would draw today under that date. It draws the
+    not-recorded grid instead, the unread look, and says why in its label. */
+ var was=!!(st.r&&st.r.past);
+ var unread=!st.r||!!st.r.unread||was, pick=avMaskPick(), col=CHC.maskCols(pick), ld=avMaskLoad(pick,unread);
  var rail=MASKS_READ.map(function(m){var on=m.nm===pick.nm, c=CHC.maskCols(m), l=avMaskLoad(m,unread);
   return '<button type="button" class="chp-mk" data-avmask="'+esc(m.nm)+'" aria-pressed="'+on+'"'
    +' aria-label="'+esc(m.nm)+' mask" data-tip-t="'+esc(m.nm)+'" data-tip="'+esc(avMaskTip(m,l,unread))+'"'
    +' style="--mc1:'+c[0]+';--mc2:'+c[1]+';--c:'+c[0]+'">'+chMaskSvg(m,'avm',l)+'</button>';}).join('');
- var rd=avmkRead(pick,st.r), p=unread?0:pct('portion',ld);
- var say=pick.nm+' mask. '+(unread?'Nothing read yet.'
+ var R=was?null:st.r, rd=avmkRead(pick,R), p=unread?0:pct('portion',ld);
+ var say=pick.nm+' mask. '+(was?'Not kept in this saved reading.':unread?'Nothing read yet.'
   :(p?fmtPct('portion',ld)+' charged. ':'Carrying nothing. ')+(rd.n?avmkPl(rd.n,'story','stories')+' held here.':'No story has landed here yet.'));
  return '<section class="avmk2" aria-label="Masks" style="--c:'+col[0]+'">'
   +'<div class="avmk-rail" role="group" aria-label="The five masks">'+rail+'</div>'
-  +'<div class="avmk-hero" role="img" aria-label="'+esc(say)+'">'+avmkHero(pick,st.r,unread)
+  +'<div class="avmk-hero" role="img" aria-label="'+esc(say)+'">'+avmkHero(pick,R,unread)
   +'<div class="avmk-cap"><b data-say="name">'+esc(pick.nm)+'</b>'
   +'<span class="avmk-v" data-say="value">'+(unread||!p?PCT_DASH:fmtPct('portion',ld))+'</span></div>'
   +'</div>'
@@ -363,7 +369,11 @@ function avmkLens(lens){
 function avMkInHTML(st){
  if(typeof MASKS_READ==='undefined'||typeof CHC==='undefined')return '';
  var m=(AVMK.hov&&MASKS_READ.filter(function(x){return x.nm===AVMK.hov;})[0])||avMaskPick();
- var unread=!st.r||!!st.r.unread, ld=avMaskLoad(m,unread), rd=avmkRead(m,st.r), c=CHC.maskCols(m), p=unread?0:pct('portion',ld);
+ /* the Mask section rewinds with the strip the way Point does (AVF-35), to
+    the not-recorded state, for the reason avMaskStage gives */
+ if(typeof avhStage==='function')st=avhStage(st);
+ var was=!!(st.r&&st.r.past);
+ var unread=!st.r||!!st.r.unread||was, ld=avMaskLoad(m,unread), rd=avmkRead(m,was?null:st.r), c=CHC.maskCols(m), p=unread?0:pct('portion',ld);
  var val=function(term,label,v){
   return '<div class="avin-v"><span class="avin-l">'+unp(term,label)+'</span><b class="avin-n">'+v+'</b></div>';};
  var seats=chSeats(m); seats=seats.charAt(0).toUpperCase()+seats.slice(1);
@@ -383,7 +393,7 @@ function avMkInHTML(st){
     cannot name a different saboteur */
  var tail;
  if(unread||!rd.cl.length)tail='<p class="avr-none" data-say="empty">'
-  +(unread?'Write a story and its charge shows here.':rd.n?'None of these stories runs a saboteur yet.':'No story has landed on this mask yet.')+'</p>';
+  +(was?'Not kept in this saved reading.':unread?'Write a story and its charge shows here.':rd.n?'None of these stories runs a saboteur yet.':'No story has landed on this mask yet.')+'</p>';
  else{
   var by={}; rd.px.forEach(function(x){if(x.c<0)return; (by[x.c]=by[x.c]||[]).push(x.s);});
   /* RELEASE FROM THE SABOTEUR, AVF-29, 10 December. Pressing a block picked

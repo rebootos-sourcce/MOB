@@ -104,6 +104,25 @@ function avhStage(st){
  o.areas={}; for(k in st.areas){var a={}, j; for(j in st.areas[k])a[j]=st.areas[k][j]; a.held=null; a.pct=null; o.areas[k]=a;}
  o.r=r; o.past=f;
  return o;}
+/* THE STAGE ON THIS VIEW, AVF-35, 11 December. The seam above rewound the
+   Point section only, because the figure and the mask hero were drawn on
+   Becoming alone: avRing makes the one .avh-figslot avFigMount looks for,
+   and this view drew none, so tests/avharm.js had to ask avFigPts directly
+   at a past frame because nothing on the page drew it. This is the same
+   two halves avHero stands, the lens on the left and the masks on the
+   right, and both are fed the frame the strip shows: avFigMount reads the
+   seven points through avhStage, and avMaskStage is handed avhStage's
+   narrow reading, which says past and nothing per mask, so the hero draws
+   its not-recorded grid and a dash rather than today's stories under a
+   November date. No ring and no satellites here: a satellite says story
+   written and held, which a row never kept, and its press picks a seat for
+   the Becoming view this one is not. The lens is the figure alone. */
+function avhStageHTML(st){
+ if(!AV_FIG_SHOWN||!st)return '';
+ var at=avhStage(st);
+ return '<div class="avs-stage avhm-stage'+(at.past?' avhm-was':'')+'" style="--c:'+seatCol(st.seat)+';--av-disc:'+avDisc()+'">'
+  +'<div class="avs-half avs-fighalf"><div class="avhm-lens"><div class="avh-figslot"></div></div></div>'
+  +'<div class="avs-half">'+avMaskStage(at)+'</div></div>';}
 
 /* ---------------- the glyph ----------------
    AVF-16: "The persistent glyph is shape only, with no number: a one-stroke
@@ -184,7 +203,14 @@ var AVH_INFO='<circle cx="12" cy="12" r="9.2"/><path d="M12 11v5.4"/><circle cx=
 function avHarmHTML(st){
  var F=avhFrames(st); AVH.fr=F.fr; AVH.tl=F.tl;
  var i=avhIdx();
- if(i<0)return '<section class="av-card avhm avhm-none" aria-label="Harmonics"><p class="avr-none" data-say="empty">Answer the questions or write a story, and your harmonic signature shows here.</p></section>';
+ /* THE BLANK STATE MIRRORS BECOMING'S, 11 December, the 6 December review:
+    nothing read put one line of type on an empty page, where Becoming on the
+    same profile shows the figure with its points dotted and the mask's grid
+    unfilled, the shape a reading will fill. So the stage stands here too,
+    unread, and the card carries the glyph's own dotted ring, the one the pill
+    already wears for a reading nobody has made, over the line. */
+ if(i<0)return avhStageHTML(st)+'<section class="av-card avhm avhm-none" aria-label="Harmonics">'
+  +avSvg(AVH_DOTS,'avhm-g0')+'<p class="avr-none" data-say="empty">Answer the questions or write a story, and your harmonic signature shows here.</p></section>';
  var f=AVH.fr[i], sig=f.sig, past=!f.now;
  var tot=sig.comps.reduce(function(a,c){return a+c.p;},0)||1;
  var rows=sig.comps.map(function(c){
@@ -212,7 +238,7 @@ function avHarmHTML(st){
    +unpAttr('harmonic timeline',null,'Harmonic timeline')+'><span class="avhm-tr" aria-hidden="true"></span>'
    +AVH.fr.map(function(x,j){return '<span class="avhm-st'+(j===i?' on':'')+(x.now?' now':'')+'" style="left:'+(j/(n-1)*100).toFixed(2)+'%" aria-hidden="true"></span>';}).join('')
    +'</div>';}
- return '<section class="av-card avhm'+(past?' avhm-past':'')+'" aria-label="Harmonics">'
+ return avhStageHTML(st)+'<section class="av-card avhm'+(past?' avhm-past':'')+'" aria-label="Harmonics">'
   +'<div class="avhm-top"><span class="avhm-n" data-say="value">'+Math.round(sig.hz)+'</span><span class="avhm-u">'+unp('seat tone','Hz')+'</span>'
   +'<button type="button" class="avhm-info" data-avhinfo aria-label="What the harmonic signature is">'+avSvg(AVH_INFO)+'</button></div>'
   +dl+play+tl
@@ -276,7 +302,9 @@ function avhAt(j){
 /* a frame other than now is shown: every control that would write says so
    and does nothing. Caught on the way down, before the control's own
    handler, so no writer needs to know this page has a past. */
-var AVH_WRITES='[data-avhnext],.avs-who .avw button,.avs-who .avw input,.avs-who .avw textarea,.avi-ed button';
+/* a mask's sign is here since AVF-35, and picking one writes CURP.ui
+   (uiSet), so it waits for Now like every other writer */
+var AVH_WRITES='[data-avhnext],[data-avmask],.avs-who .avw button,.avs-who .avw input,.avs-who .avw textarea,.avi-ed button';
 function avhGuard(host){
  if(host.__avhGuard)return; host.__avhGuard=true;
  host.addEventListener('click',function(e){
@@ -461,6 +489,14 @@ function avhState(){
 
 /* ---------------- the look ---------------- */
 AV_CSS+='\n'+[
+ /* the lens on this view, AVF-35: the hero's own size, so the two halves are
+    one weight, and the Becoming lens's own edge */
+ '.avhm-lens{position:relative;width:100%;max-width:min(100%,max(260px,calc(100vh - 390px)));aspect-ratio:1/1}',
+ '.avhm-lens .avh-figslot{position:absolute;inset:0;border-radius:50%;overflow:hidden;box-shadow:inset 0 0 0 1px var(--edge-2)}',
+ '.avhm-was{border-style:dashed}',
+ '.avf.was .avf-bm{opacity:.3;filter:grayscale(1)}',
+ '.avf.was .avf-ov,.avf.was .avf-aura{visibility:hidden}',
+ '.avhm-g0{display:block;width:64px;height:64px;margin:0 auto;fill:none;stroke:var(--dim);stroke-width:1.2}',
  '.avhm-top{position:relative}',
  '.avhm-info{position:absolute;right:0;top:50%;transform:translateY(-50%);width:var(--tap);height:var(--tap);display:inline-flex;align-items:center;justify-content:center;border:0;background:none;color:var(--dim);cursor:pointer;border-radius:50%}',
  '.avhm-info:hover,.avhm-info:focus-visible{color:var(--ink)}',

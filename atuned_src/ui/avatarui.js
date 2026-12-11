@@ -1004,7 +1004,15 @@ function avFigMount(st,light){
  if(!AV_FIG_SHOWN)return;
  var slot=document.querySelector('#avbody .avh-figslot'); if(!slot)return;
  var el=avFigEl(); if(el.parentNode!==slot)slot.appendChild(el);
- el.querySelector('.avf-pts').innerHTML=avFigPts(st);
+ /* AT A PAST STOP ON THE HARMONICS STRIP, AVF-35, the seven points read
+    that frame (avhStage) and everything else in the lens is today's: the
+    Body's canvas paints off W and the layers off the live reading, and a row
+    kept neither. So the lens wears .was, which sinks the canvas to a grey
+    ground and takes the layers off, and only the points are drawn at full
+    strength, because only they are that date. The team's pick, open. */
+ var at=(typeof avhStage==='function')?avhStage(st):st;
+ el.classList.toggle('was',!!at.past);
+ el.querySelector('.avf-pts').innerHTML=avFigPts(at);
  if(light)return;
  if(typeof bmRender==='function')bmRender(st.r,el.querySelector('#avfig'));
  avFigScene(st);}
