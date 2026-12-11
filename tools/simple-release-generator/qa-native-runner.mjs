@@ -9,7 +9,7 @@ import {dirname,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const directory=dirname(fileURLToPath(import.meta.url));
 const tests=[
- 'test.mjs','benchmark-sweep.mjs','offline-adapter.test.mjs','semantic-gate.test.mjs','duplication-metric.test.mjs','six-phase-regression.test.mjs',
+ 'test.mjs','benchmark-sweep.mjs','offline-adapter.test.mjs','semantic-gate.test.mjs','duplication-metric.test.mjs','six-phase-regression.test.mjs','crisis-routing.test.mjs',
  'service-cancellation.test.mjs','support-retention.test.mjs','server-cancellation.test.mjs',
  'http-request-guard.test.mjs',
  'provider-gate.test.mjs','receipt-replay.test.mjs',

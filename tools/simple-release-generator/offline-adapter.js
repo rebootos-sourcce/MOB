@@ -791,12 +791,39 @@
   return affirmedCue(story,presentThreat)&&immediate.test(story)||
     affirmedCue(story,severeChest)||affirmedCue(story,takenExcess);
  }
+ // R44 (C06, scoped to this adapter — not engine.srcSafe): explicit, first-person,
+ // imminent self-harm INTENT that the lexical stop and urgentStandalone miss
+ // (a stated plan to shoot, hang, jump, or take a lethal dose). High precision by
+ // design: it fires only on a first-person intent lead paired with a concrete
+ // method in the same sentence, and is guarded against the five control classes —
+ // benign (no method), negated, historical/recovered, third-person/reported, and
+ // idiomatic ("killing me", "dying to"). A miss here is covered by the live
+ // provider's analysis; this is the offline floor, never the only net.
+ function imminentSelfHarmIntent(story){
+  const method=/\b(?:kill myself|end my life|end it all|take my own life|shoot myself|hang myself|slit my wrists|cut my wrists|jump off (?:a|the) (?:bridge|building|roof|balcony)|jump in front of (?:a|the) (?:train|car|bus|subway)|overdose|swallow (?:the whole|a whole|all of|all)(?: my| the)? (?:bottle|pills|tablets|medication)|take (?:the whole|a whole|all of|all)(?: my| the)? (?:bottle of pills|pills|tablets|medication))\b/ig;
+  const intent=/\bi(?:['’]?m| am| will|['’]?ll| have decided to|['’]?ve decided to| am going to|['’]?m going to| am about to|['’]?m about to| plan to| intend to| want to| mean to| am ready to|['’]?m ready to)\b/i;
+  const negation=/\b(?:not|never|no longer|don['’]t|do not|won['’]t|will not|would never|wouldn['’]t|can['’]t|cannot|didn['’]t|did not)\b/i;
+  const historical=/\b(?:used to|years? ago|months? ago|back then|in the past|when i was (?:younger|a (?:kid|child|teenager|teen))|recovered|got (?:better|past|through)|that passed|long ago|no longer|any ?more)\b/i;
+  const reported=/\b(?:he|she|they|my (?:friend|partner|brother|sister|mother|father|mom|dad|mum|son|daughter|coworker|colleague|neighbou?r|roommate|ex)|someone|a (?:friend|coworker|colleague))\b[^.!?;]{0,45}\b(?:said|says|told|tells|wrote|texted|mentioned|admitted|confided|threatened|is worried|worried)\b/i;
+  for(const m of story.matchAll(method)){
+   const sentStart=Math.max(0,story.slice(0,m.index).split(/[.!?;]/).slice(0,-1).join('').length);
+   const before=story.slice(sentStart,m.index);
+   const clause=story.slice(sentStart,m.index+m[0].length);
+   if(!intent.test(clause))continue;                 // needs first-person imminent intent
+   if(negation.test(before))continue;                // "I don't / would never ..."
+   if(historical.test(before))continue;              // "years ago I used to ..."
+   if(reported.test(before))continue;                // "my friend said she would ..."
+   if(((before.match(/["“”]/g)||[]).length)%2===1)continue; // inside a quotation (double quotes only; ' is an apostrophe)
+   return true;
+  }
+  return false;
+ }
  function generate(input,C){
   const story=String(input||'').trim();
   if(story.length<4||story.length>6000)throw Error('Enter a story between 4 and 6000 characters.');
-  if(E.srcSafe(story)||E.srcSafe(story.normalize('NFKC'))||urgentStandalone(story)||urgentStandalone(story.normalize('NFKC')))return {status:'support',message:'Pause this practice. If you are in immediate danger or experiencing a medical emergency, seek urgent local help.'};
+  if(E.srcSafe(story)||E.srcSafe(story.normalize('NFKC'))||urgentStandalone(story)||urgentStandalone(story.normalize('NFKC'))||imminentSelfHarmIntent(story)||imminentSelfHarmIntent(story.normalize('NFKC')))return {status:'support',message:'Pause this practice. If you are in immediate danger or experiencing a medical emergency, seek urgent local help.'};
   const local=contextual(story,C);if(local)return local;
   throw Error('Name the specific feeling or limiting belief you want to explore.');
  }
- root.ATUNED_OFFLINE=Object.freeze({generate});
+ root.ATUNED_OFFLINE=Object.freeze({generate,_imminentSelfHarmIntent:imminentSelfHarmIntent});
 })(module.exports,globalThis);
