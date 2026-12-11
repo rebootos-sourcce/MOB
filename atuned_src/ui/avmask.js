@@ -293,10 +293,30 @@ function avMaskStage(st){
  var was=!!(st.r&&st.r.past);
  var unread=!st.r||!!st.r.unread||was, pick=avMaskPick(), col=CHC.maskCols(pick), ld=avMaskLoad(pick,unread);
  return avmkHeroWrap(st,was,unread,pick,col,ld);}
+/* THREE GROUPINGS, ONE RENDERER, AVF-S4a (AVF-23's three), 11 December.
+   Not superseded by AVF-30: the face aperture is the shape of one mask's
+   places, and this is the order of the five signs. Begun on 6 December on
+   branch avatar-finish-6dec (5b296bcb) as rows against the pill layout; the
+   picker is one row of five in a rail now, so each grouping is an order:
+     age     MASKS_READ's own, Child first, his round MZ ruling
+     body    by where each is worn, crown end first, the figure's top down
+     charge  the heaviest first, a tie kept in age order
+   AVMK_GROUP ships age, the team's pick, open to correction: the picker is
+   a control, and charge would move a sign out from under a finger whenever
+   a release moved the numbers. The blind score the plan asked for needs
+   people, so it is not claimed here. */
+var AVMK_GROUP='age';
+function avmkSeat(m){var ix=m.b.map(function(b){return BANDS.indexOf(b);}).filter(function(i){return i>=0;});
+ return ix.length?ix.reduce(function(a,i){return a+i;},0)/ix.length:0;}
+function avmkOrder(kind,unread){
+ var L=MASKS_READ.slice(), at=function(m){return MASKS_READ.indexOf(m);};
+ if(kind==='body')L.sort(function(a,b){return avmkSeat(b)-avmkSeat(a)||at(a)-at(b);});
+ else if(kind==='charge')L.sort(function(a,b){return avMaskLoad(b,unread)-avMaskLoad(a,unread)||at(a)-at(b);});
+ return L;}
 /* the five signs, for the Mask section's picker */
 function avmkSigns(unread){
  var pick=avMaskPick();
- return '<div class="avmk-rail" role="group" aria-label="The five masks">'+MASKS_READ.map(function(m){var on=m.nm===pick.nm, c=CHC.maskCols(m), l=avMaskLoad(m,unread);
+ return '<div class="avmk-rail" role="group" aria-label="The five masks">'+avmkOrder(AVMK_GROUP,unread).map(function(m){var on=m.nm===pick.nm, c=CHC.maskCols(m), l=avMaskLoad(m,unread);
   return '<button type="button" class="chp-mk" data-avmask="'+esc(m.nm)+'" aria-pressed="'+on+'"'
    +' aria-label="'+esc(m.nm)+' mask" data-tip-t="'+esc(m.nm)+'" data-tip="'+esc(avMaskTip(m,l,unread))+'"'
    +' style="--mc1:'+c[0]+';--mc2:'+c[1]+';--c:'+c[0]+'">'+chMaskSvg(m,'avm',l)+'</button>';}).join('')+'</div>';}
