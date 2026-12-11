@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4401 c6a80f56 2026-12-10 21:20"><head><meta charset="utf-8">
+<html lang="en" data-build="v6 970b361f 2026-12-10 23:55"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -23911,6 +23911,10 @@ var UNPACK_BASE={
  'rel:weight':'Weight at a point is the charge held at the addresses this release worked there, added up, and each address reads nought to ten.',
  'rel:bookmarked':'A bookmark marks a line from this release to come back to.',
  'rel:hit':'Reaching a pattern is not a hit, so mark Hit where you felt this release land, Hold to keep it for another pass, or Not a hit to set it aside.',
+ /* the signature across the release, AVF-39 (relAhsHtml, ui/release.js) */
+ 'rel:before':'Before is your harmonic signature the moment before this release was written to your record.',
+ 'rel:after':'After is your harmonic signature now, read the moment this release was written to your record.',
+ 'rel:moved':'Moved is how far your harmonic signature moved across this release, in whole hertz, and a move under one hertz is not shown.',
  'rel:every':'These are the addresses this release worked, each with its weight before, and Heavy marks the ones your body still holds.',
  /* THE LAWS OF ACTION, 22 October. The six gates took the name the three sets
     of laws share, read as right action against wrong action. Each sentence
@@ -56956,6 +56960,21 @@ function ahsSc(r){
 /* the reading now. compute() first: the field is whatever it last wrote. */
 function ahsNow(){ var sc=ahsSc(compute()); return sc?ahsOf(sc):null; }
 
+/* THE MOVE BETWEEN TWO READINGS, AVF-39, 10 December, for the release's
+   results card, which reads the signature before the write and after it.
+   It is avatarTimeline's own two guards (engine/avatar.js), the same lines,
+   so the card can never report a move the timeline would hide: nothing
+   between two different algorithms or two different CQ arithmetics, and
+   nothing that rounds to under one hertz. a and b are {alg, m, hz}.
+   avatarTimeline keeps its own copy on purpose, because it is shipped and
+   its body is hashed by tools/equiv.py; tests/engine.js holds the two equal
+   over the same rows instead. Pure. */
+function ahsMove(a,b){
+ if(!a||!b||a.alg!==b.alg||a.m!==b.m)return null;
+ if(typeof a.hz!=='number'||typeof b.hz!=='number'||!isFinite(a.hz)||!isFinite(b.hz))return null;
+ var d=Math.round((b.hz-a.hz)*100)/100;
+ return Math.abs(Math.round(d))>=1?d:null;}
+
 /* ============================================================
    WHAT SOURCE AI SAYS ABOUT A MILESTONE, AVF-18, 5 December. Stage 3b.
    Rules only, on the device, the insightSay family: a line is built from
@@ -57179,6 +57198,7 @@ if(typeof module!=='undefined'&&module.exports){
                   PRACTICE:PRACTICE, EXPR:EXPR, PMBANDS:PMBANDS, FLOWSEAT:FLOWSEAT, seatHz:seatHz, releaseRegister:releaseRegister, FIELDHZ:FIELDHZ, REGISTER_LO:REGISTER_LO, REGISTER_HI:REGISTER_HI, sonifyRegister:sonifyRegister, sonifyGroup:sonifyGroup, sonifyLink:sonifyLink, sonifyPatternIds:sonifyPatternIds, sonifyPatternKey:sonifyPatternKey, sonifyThread:sonifyThread, sonifyEnvelope:sonifyEnvelope, sonifyAddressKey:sonifyAddressKey, sonifyNerve:sonifyNerve, sonifyBand:sonifyBand, sonifyScope:sonifyScope, SONIFY_SCOPE_CAP:SONIFY_SCOPE_CAP,
                   /* the Avatar harmonic signature, AVF-07 */AHS_ALG:AHS_ALG, AHS_Q:AHS_Q, ahsSha256:ahsSha256, ahsLargestRemainder:ahsLargestRemainder, ahsOf:ahsOf, ahsSc:ahsSc, ahsNow:ahsNow,
                   /* and its milestone lines and Play voices, AVF-17 and AVF-18 */AHS_CAUSAL:AHS_CAUSAL, AHS_SAY_MAX:AHS_SAY_MAX, AHS_SAY_RISE:AHS_SAY_RISE, ahsSay:ahsSay, ahsVoices:ahsVoices,
+                  /* and the move across a release, AVF-39 */ahsMove:ahsMove,
                   TEACHER_PRACTICE:TEACHER_PRACTICE, BECOMING:BECOMING, becomingOf:becomingOf, becomingSteps:becomingSteps,
                   TEACHER_RECIPES:TEACHER_RECIPES, RECIPE_STEPS:RECIPE_STEPS, recipeOf:recipeOf,
                   recipeRitual:recipeRitual, recipeSteps:recipeSteps,
@@ -93866,6 +93886,30 @@ var AV_LAYERS=[
 /* the Layers ring itself: three plates stacked, stroked */
 var AV_LAY_IC='<path d="M12 4.5l8.5 4.2L12 13 3.5 8.7z"/><path d="M3.5 12.3L12 16.6l8.5-4.3"/><path d="M3.5 15.9L12 20.2l8.5-4.3"/>';
 var AVF={el:null, sc:null, raf:0, last:0, live:false, open:false, ov:null, dirty:true, auraKey:''};
+/* THE AURIC FIELD HAS AN EDGE, AVF-31, 10 December. It was a two stop
+   radial gradient, the same strength in every direction from the middle out,
+   which the creative review measured as a fog bubble: a glow, and no field.
+   A field is read at its boundary, so this is a band between two ellipses,
+   the outer one exactly the old wash's own ellipse at three quarters of its
+   radii (30 by 44 at 50 46, where the wash had faded out), the inner one a
+   little smaller and lower, so the band is widest over the crown and thins
+   down the sides to the feet; its fill fades the same way, top to bottom.
+   Inside it, the faintest tint of the same colour, so it reads as a field
+   with an edge and not a ring drawn round an empty figure. Every colour is
+   --aura, which avFigAura alone writes off coherence, and the strength and
+   the breath stay on the element's own opacity and scale: there is no
+   second read of anything here. Centred where the wash was, never moved to
+   meet the mask hero's light, the reversal of 10 December below. The blur
+   is the edge's softness at the lens's size, a few pixels, not a glow. */
+var AV_AURA_SVG='<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs>'
+ +'<linearGradient id="avfaurag" x1="0" y1="0" x2="0" y2="1">'
+ +'<stop offset="0" style="stop-color:rgb(var(--aura,0,0,0));stop-opacity:.8"/>'
+ +'<stop offset=".5" style="stop-color:rgb(var(--aura,0,0,0));stop-opacity:.5"/>'
+ +'<stop offset="1" style="stop-color:rgb(var(--aura,0,0,0));stop-opacity:.18"/></linearGradient>'
+ +'<filter id="avfauraf" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation=".9"/></filter></defs>'
+ +'<ellipse cx="50" cy="46" rx="22.5" ry="33" style="fill:rgba(var(--aura,0,0,0),.08)"/>'
+ +'<path filter="url(#avfauraf)" fill="url(#avfaurag)" fill-rule="evenodd" d="M27.5 46a22.5 33 0 1 0 45 0a22.5 33 0 1 0-45 0Z'
+ +'M30.5 47.6a19.5 29.2 0 1 0 39 0a19.5 29.2 0 1 0-39 0Z"/></svg>';
 var AVF_KEY='atuned-avatar-layers';
 /* WHICH LAYERS ARE ON, a per viewer convenience in the browser's store, the
    way the Character page keeps its overlays ('chov'). Never the record: a
@@ -93899,10 +93943,12 @@ function avFigEl(){
     ground and the saboteur lines behind it showed through the figure */
  el.setAttribute('style',(typeof BMOVTOK==='string'?BMOVTOK+';':'')
   +'background:'+avDisc());
- el.innerHTML='<div id="avfig" class="avf-bm"></div><div class="avf-aura" aria-hidden="true"></div>'
+ el.innerHTML='<div id="avfig" class="avf-bm"></div><div class="avf-aura" aria-hidden="true">'+AV_AURA_SVG+'</div>'
   +'<div class="avf-ov" aria-hidden="true"></div><div class="avf-pts" aria-hidden="true"></div>';
  el.addEventListener('click',function(e){
   var p=e.target&&e.target.closest&&e.target.closest('[data-avpt]'); if(p)avPickSeat(p.getAttribute('data-avpt'));});
+ /* the mask hero's link from a point, AVF-28, once with the lens itself */
+ if(typeof avmkLens==='function')avmkLens(el);
  return AVF.el=el;}
 /* the scene's figure unit and centre, from the Body's one-figure fit: the
    scene places its seats at SEATGY figure units from its centre, the Body at
@@ -93919,7 +93965,8 @@ function avFigPts(st){
   var a=st.areas[A.k], cl=(a&&a.pct!=null)?clamp(a.pct,0,1):0;
   var d=2*AV_PT_R*(1+(AV_PT_MAX-1)*w), on=st.seat===b.b;
   var col=(typeof bmRgba==='function'&&typeof bmSeatC==='function')?bmRgba(bmSeatC(b.b),1):seatCol(b.b);
-  return '<span class="avf-pt'+(on?' on':'')+(unread?' unread':'')+'" data-avpt="'+A.k+'" style="top:'+bmOneTop(b.yp)
+  /* data-avseat is the mask hero's link to this point (avmkLink, ui/avmask.js) */
+  return '<span class="avf-pt'+(on?' on':'')+(unread?' unread':'')+'" data-avpt="'+A.k+'" data-avseat="'+esc(b.b)+'" style="top:'+bmOneTop(b.yp)
    +';width:'+bmOneLen(d)+';height:'+bmOneLen(d)+';--c:'+col+';--q:'+Math.round(35+65*cl)+'%"></span>';}).join('');}
 /* the Layers ring and, when it is open, its three switches in a small card
    under it, over the ring's top right corner. A card and not a column,
@@ -94045,7 +94092,9 @@ function avInspHTML(st){
   +'<div class="avin-vals">'
   +val('charge','Charge',unread?PCT_DASH:(p?p+'<small>%</small>':PCT_DASH))
   +val('cleared','Cleared',a.pct==null?PCT_DASH:fmtPct('complete',a.pct))
-  +val('held','Held',unread?PCT_DASH:String(a.held||0))
+  /* a past frame's row never kept which address was held, so held is null
+     there (avhStage) and reads as the dash, never as a nought */
+  +val('held','Held',unread||a.held===null?PCT_DASH:String(a.held||0))
   +'</div>'
   +(P.length?'<div class="avin-pole"><span class="avh-from">'+avChildIc(P[0].from,'avh-gl')+esc(P[0].from)+'</span>'
    +avSvg(AV_ARROW,'avh-arr')+'<span class="avh-to">'+esc(P[0].to)+'</span></div>':'')
@@ -94070,6 +94119,11 @@ function avDrillHTML(){
   +AV.drill.html+'</div>';}
 function avInspPaint(st){
  var el=document.getElementById('avinsp'); if(!el)return;
+ /* at a past stop on the Harmonics strip the point reads that frame
+    (avhStage, ui/avharm.js), here and not at each caller, so a Back out of
+    a drill rewinds as well. The live st is never changed, only not used. */
+ if(typeof avhStage==='function')st=avhStage(st);
+ el.classList.toggle('avin-was',!!st.past);
  var dr=AV.drill&&AV.drill.sub===AV.sub;
  el.innerHTML=dr?avDrillHTML():avInspHTML(st);
  var bk=el.querySelector('[data-avidback]');
@@ -94949,6 +95003,24 @@ var AV_CSS=[
  '.avmk-px.on{opacity:1}',
  '.avmk-cl{fill:transparent;stroke-width:.42;cursor:pointer;pointer-events:all}',
  '.avmk-cl.on{stroke-width:.85}',
+ /* THE LINK, AVF-28: a place whose story sits on the seat under the pointer,
+    here or on the figure, takes a ring in the ink, and the figure's point
+    takes its own selected ring without the selected one's outer glow, so a
+    look and a pick never read the same. The first cut gave the point only
+    the halo at 24 percent, and at the lens's real size it was not visible
+    on a screenshot, measured at three times scale. A class flipped and
+    nothing eased, so there is no motion for reduced motion to stop. */
+ '.avmk-px.lk{stroke:var(--ink);stroke-width:.34}',
+ '.avf-pt.lk{border-width:2px;border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 45%,transparent)}',
+ /* THE RIM, AVF-32: once, out from the place and gone, in the shared light.
+    Not drawn at all under reduced motion or Quiet (avmkCleared), and held off
+    here as well, so a rim already on the page when the switch flips stops */
+ '.avmk-clr{fill:none;stroke-width:.5;pointer-events:none;opacity:0;transform-box:fill-box;transform-origin:center;'
+  +'animation:avmkclr var(--t-context) var(--ease-out) 1 both}',
+ '@keyframes avmkclr{0%{opacity:.95;transform:scale(1)}100%{opacity:0;transform:scale(2.4)}}',
+ 'body.rm .avmk-clr,body.quiet .avmk-clr{animation:none;display:none}',
+ '@media (prefers-reduced-motion:reduce){.avmk-clr{animation:none;display:none}}',
+ '.avmk-rel{align-self:flex-start;margin-left:13px}',
  '.avmk-cap{display:flex;align-items:baseline;justify-content:center;gap:10px}',
  '.avmk-cap b{font-size:17px;font-weight:600;color:var(--ink)}',
  '.avmk-v{font-size:15px;color:var(--mid);font-variant-numeric:tabular-nums}',
@@ -95089,9 +95161,10 @@ var AV_CSS=[
     of that same edit. This gradient is not a light, it is the auric field,
     the person's own field colour at a strength set by coherence (avFigAura,
     below), a reading and not a lighting choice. A reading never moves to
-    serve a lighting. Centred where it always was. */
- '.avf-aura{position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:screen;transition:opacity var(--t-context) var(--ease-out);'
-  +'background:radial-gradient(ellipse 30% 44% at 50% 46%,rgba(var(--aura,0,0,0),.62),rgba(var(--aura,0,0,0),.2) 55%,transparent 78%)}',
+    serve a lighting. Centred where it always was. The wash itself is the
+    contour in AV_AURA_SVG now, AVF-31, on the same centre. */
+ '.avf-aura{position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:screen;transition:opacity var(--t-context) var(--ease-out)}',
+ '.avf-aura svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}',
  'body.rm .avf-aura,body.quiet .avf-aura{transition:none}',
  '.avf-ov{position:absolute;inset:0;pointer-events:none}',
  '.avf-pts{position:absolute;inset:0}',
@@ -96556,12 +96629,31 @@ try{window.__at&&window.__at('ui/avatarui.js');}catch(e){}
    in the column shows that mask in the rail without picking it, and leaving
    puts the picked one back.
    ============================================================ */
-var AVMK={hov:null, sab:null, geo:null, ks:{}, shown:null};
+var AVMK={hov:null, sab:null, geo:null, ks:{}, shown:null, lk:null, prev:null};
 /* sixteen places across the circle: the hero is drawn at about 330 pixels
    at 1600 with both rails open, which puts a place near 14 pixels square,
    the size the round MX/MY addendum measured as reading as pixels and not
    as texture. The grid's radius stops short of the arc's track at 26. */
-var AVMK_N=16, AVMK_R=19, AVMK_ROWS=4;
+var AVMK_N=16, AVMK_R=19, AVMK_ROWS=4, AVMK_PHI=(1+Math.sqrt(5))/2;
+/* THE FACE APERTURE, AVF-30, 10 December. The places stood in a stepped
+   circle, which is a coin and not a face: a mask is worn on a face, and the
+   Character page's own signs (chMaskSvg) already put each mask's sign inside
+   a disc and an arc, so the face lives inside that same disc and arc here and
+   the two never disagree about what the round is.
+
+   A superellipse whose exponent is set per row, the art director's spec, i
+   rows from the vertical centre: k = 1+2i/5 over the brow and k = phi^(-i/5)
+   under it. i is measured upward, the way the spec writes it, so it is
+   negative under the centre and phi^(-i/5) climbs from 1.05 toward 2 at the
+   chin, while the brow climbs from 1.2 to 3.6. The spec's own sentence put
+   1+2i/5 under the centre, and built that way the face came out upside down,
+   measured on this grid: a larger exponent makes a row SQUARER, so wider, and
+   the ramp that grows fastest squared the chin to 4 and pinched the brow to a
+   diamond. The two ramps are the spec's to the digit; only the half each one
+   governs is the one its intent names, a wide brow over a narrowing chin.
+   166 places against the circle's 164, so bmMaskRead's capacity does not
+   shrink, and the top and bottom rows stay empty, as they were. */
+function avmkExp(i){return i>0?1+2*i/5:Math.pow(AVMK_PHI,-i/5);}
 function avmkGeo(){
  if(AVMK.geo)return AVMK.geo;
  var s=2*AVMK_R/AVMK_N, cols=[], sl=[];
@@ -96569,10 +96661,10 @@ function avmkGeo(){
   for(var cx=0;cx<AVMK_N;cx++){var col=[];
    for(var j=0;j<AVMK_ROWS;j++){var ry=band*AVMK_ROWS+j;
     var x=30-AVMK_R+(cx+.5)*s, y=30-AVMK_R+(ry+.5)*s;
-    /* a place is in when its whole square is inside the circle, so the edge
-       reads as a stepped circle and never as squares cut by a curve */
-    var dx=Math.abs(x-30)+s/2, dy=Math.abs(y-30)+s/2;
-    if(dx*dx+dy*dy>AVMK_R*AVMK_R+s*s*.6)continue;
+    /* a place is in when its whole square is inside the outline, so the edge
+       reads as stepped and never as squares cut by a curve */
+    var dx=Math.abs(x-30)+s/2, dy=Math.abs(y-30)+s/2, k=avmkExp((AVMK_N-1)/2-ry);
+    if(Math.pow(dx/AVMK_R,k)+Math.pow(dy/AVMK_R,k)>1)continue;
     var p={x:x, y:y, i:band*AVMK_N+cx, j:j, q:sl.length, band:band};
     sl.push(p); col.push(p);}
    col.byJ={}; col.forEach(function(p){p.c=cols.length; col.byJ[p.j]=p;});
@@ -96632,9 +96724,11 @@ function avmkHero(m,r,unread){
  var R=26, C=2*Math.PI*R, id=m.nm.replace(/\W/g,'');
  var o='<svg class="avmk-hsvg" viewBox="0 0 60 60" aria-hidden="true"><defs>'
   +'<linearGradient id="avmhlg'+id+'" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="'+c[0]+'"/><stop offset="1" stop-color="'+c[1]+'"/></linearGradient>'
-  /* ONE DECLARED LIGHT, upper left, the same position the figure's aura
-     gradient reads (.avf-aura, ui/avatarui.js): the hero and the figure
-     beside it are lit from one place, not two. */
+  /* ONE DECLARED LIGHT, upper left. This said it sat where the figure's
+     aura reads; the aura was moved here to match and moved back the same
+     day, because the aura is a reading and not a light (.avf-aura,
+     ui/avatarui.js), so the two no longer share a position and never
+     should. */
   +'<radialGradient id="avmhrg'+id+'" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="'+AVMK_LIGHT+'" stop-opacity=".22"/><stop offset="1" stop-color="'+AVMK_LIGHT+'" stop-opacity="0"/></radialGradient></defs>'
   /* the back disc on the stage's one disc ground (--av-disc, avHero), so
      the hero and the figure's lens beside it are one lighting in Snow too */
@@ -96646,14 +96740,14 @@ function avmkHero(m,r,unread){
      which reads as a charge of one */
   +(ld?'<circle class="avmk-ld" cx="30" cy="30" r="'+R+'" fill="none" stroke="url(#avmhlg'+id+')" stroke-width="1.8" stroke-linecap="round" transform="rotate(-90 30 30)"'
   +' stroke-dasharray="'+(C*ld).toFixed(2)+' '+C.toFixed(2)+'"/>':'');
- var gap=s*.16, w=s-gap, box={};
+ var gap=s*.16, w=s-gap, box={}, gone=avmkCleared(m,rd,unread);
  G.sl.forEach(function(p){var i=rd.at[p.q], lit=i!=null;
   /* unread: a plain neutral place, nothing known yet. carrying: the mask's
      own hue, the obstruction. otherwise (a real record, cleared or simply
      never touched here): the shared light, showing through. */
   var fill=unread?'var(--edge-2)':(lit?'color-mix(in srgb,'+c[1]+' '+AVMK_MIX+',var(--av-disc,var(--sunk)))':AVMK_LIGHT);
   o+='<rect class="avmk-px'+(lit?' on':'')+(unread?' unread':'')+'" x="'+(p.x-w/2).toFixed(3)+'" y="'+(p.y-w/2).toFixed(3)+'" width="'+w.toFixed(3)+'" height="'+w.toFixed(3)+'"'
-   +' style="fill:'+fill+'"/>';
+   +(lit?avmkAddrAttr(rd.px[i].s):'')+' style="fill:'+fill+'"/>';
   var q=lit?rd.px[i].c:-1;
   /* a block can run past the end of a band into the next, so a frame is
      one per saboteur per band, never one box spanning the gap between */
@@ -96662,7 +96756,67 @@ function avmkHero(m,r,unread){
  Object.keys(box).forEach(function(key){var x=box[key], cl=rd.cl[x.q], on=AVMK.sab===cl.nm;
   o+='<rect class="avmk-cl'+(on?' on':'')+'" data-avmkcl="'+esc(cl.nm)+'" x="'+(x.b[0]-.35).toFixed(3)+'" y="'+(x.b[1]-.35).toFixed(3)+'"'
    +' width="'+(x.b[2]-x.b[0]+.7).toFixed(3)+'" height="'+(x.b[3]-x.b[1]+.7).toFixed(3)+'" style="stroke:'+avmkCol(cl.col)+'"/>';});
+ /* the rims last, over the frames, so a place that cleared inside a block
+    is not drawn under that block's own outline */
+ G.sl.forEach(function(p){if(!gone[p.q])return;
+  o+='<rect class="avmk-clr" x="'+(p.x-w/2).toFixed(3)+'" y="'+(p.y-w/2).toFixed(3)+'" width="'+w.toFixed(3)+'" height="'+w.toFixed(3)+'" style="stroke:'+AVMK_LIGHT+'"/>';});
  return o+'</svg>';}
+/* THE PLACE AND THE BODY ARE ONE ADDRESS, AVF-28, 10 December. A lit place
+   is a story, and bmMaskRead already hands back the addresses that story
+   landed on under this mask (s.ids, keyed by the engine's own node id), so
+   the place carries those ids and the seats BY says they sit on. The figure
+   beside it has seven points, one per seat and not one per address
+   (avFigPts), so the link is drawn at the seat: a place lights the points of
+   the seats its story sits on, a point lights every place with a story on
+   its seat. The ids ride along so a later per address figure can match on
+   them without a second lookup. */
+function avmkAddrAttr(s){
+ var ids=Object.keys(s&&s.ids||{}), seats=[];
+ ids.forEach(function(i){var n=BY[i]; if(n&&seats.indexOf(n.b)<0)seats.push(n.b);});
+ return ids.length?' data-avaddr="'+ids.join(' ')+'" data-avseat="'+esc(seats.join(' '))+'"':'';}
+/* THE MOMENT A PLACE CLEARS, AVF-32, 10 December. Nothing drew a story
+   leaving the shadow: a place simply went from the mask's hue to the light
+   on the next paint, which reads as a redraw and not as a release. Each
+   place that was carrying on the last paint of THIS mask, for THIS person,
+   and is not carrying now gets one rim in the light, once.
+
+   THREE WAYS IT COULD LIE, AND WHAT STOPS EACH. bmMaskRead centres the
+   blocks on every read, so a story ADDED can shift a block a column and
+   leave a place dark that nobody released; the rim therefore fires only
+   when a story that was under this mask before is under it no more, by the
+   entry's own index. The same centring means one story released can darken
+   three places while two others light, measured on Lance 15's Adult mask:
+   a rim on every place that went dark drew three rims for one release. So
+   there is one rim per story that left, on its own place from the last
+   paint when that place went dark, else on the nearest place that did,
+   else on its own place. And a first paint, a mask picked, a person changed
+   or an unread reading has no last paint to compare with, so it resets and
+   never fires. Until stories carry an id that survives the re-centring
+   (tracked on its own, not built here), "nearest place that went dark" is
+   the honest best this reading allows. Reduced motion and Quiet draw no rim
+   at all: the beat's end state is the light the place already shows. */
+function avmkCleared(m,rd,unread){
+ var P=AVMK.prev, me=(typeof CURP!=='undefined')?CURP:null, out={};
+ var lit={}, eis={}, G=avmkGeo();
+ rd.px.forEach(function(x){lit[x.p.q]=1; eis[x.s.ei]=x.p.q;});
+ if(!unread&&P&&P.nm===m.nm&&P.who===me&&!(typeof rbStill==='function'&&rbStill())){
+  var dark=Object.keys(P.lit).filter(function(q){return !lit[q];}).map(Number);
+  Object.keys(P.eis).forEach(function(e){if(e in eis)return;
+   var own=P.eis[e], at=own;
+   if(dark.length){var d=function(q){var a=G.sl[q], b=G.sl[own]; return (a.x-b.x)*(a.x-b.x)+(a.y-b.y)*(a.y-b.y);};
+    at=dark.reduce(function(best,q){return d(q)<d(best)?q:best;},dark[0]);
+    dark.splice(dark.indexOf(at),1);}
+   out[at]=1;});}
+ AVMK.prev=unread?null:{nm:m.nm, who:me, lit:lit, eis:eis};
+ return out;}
+/* one seat list lit on both sides, or none. Matched on the space separated
+   list each side carries, so a place on two seats lights both points */
+function avmkLink(seats){
+ AVMK.lk=seats||null;
+ var want=seats?seats.split(' '):[];
+ document.querySelectorAll('#avbody [data-avseat]').forEach(function(el){
+  var mine=(el.getAttribute('data-avseat')||'').split(' ');
+  el.classList.toggle('lk',want.some(function(b){return mine.indexOf(b)>=0;}));});}
 /* THE PERSON'S OWN WORDS, 10 December, TRIED under the hero and REVERTED
    same day. The narrative finding stands -- a person arrives carrying
    something, and the first thing this stage shows them should be their own
@@ -96721,7 +96875,29 @@ function avMaskStageBind(host){
  host.querySelectorAll('[data-avmkcl]').forEach(function(el){el.onclick=function(){
   var nm=el.getAttribute('data-avmkcl'); AVMK.sab=AVMK.sab===nm?null:nm;
   host.querySelectorAll('[data-avmkcl]').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-avmkcl')===AVMK.sab);});
-  avMkInPaint(avState());};});}
+  avMkInPaint(avState());};});
+ /* the place under the pointer, read off the point and not off the place's
+    own events: a lit place sits under its saboteur's frame, whose fill takes
+    the pointer so the frame can be pressed, and a place's own enter never
+    fired inside a block. A paint drops every element the link was on, so it
+    starts clear rather than claiming a pointer it can no longer see. */
+ AVMK.lk=null;
+ var svg=host.querySelector('.avmk-hsvg');
+ if(svg){
+  var under=function(e){var hit=document.elementsFromPoint?document.elementsFromPoint(e.clientX,e.clientY):[];
+   for(var i=0;i<hit.length;i++)if(hit[i].classList&&hit[i].classList.contains('avmk-px'))return hit[i].getAttribute('data-avseat')||null;
+   return null;};
+  svg.onpointermove=svg.onpointerdown=function(e){var b=under(e); if(b!==AVMK.lk)avmkLink(b);};
+  svg.onpointerleave=function(){if(AVMK.lk)avmkLink(null);};}}
+/* and the figure's points the other way, bound once by avFigEl on the lens
+   it makes. The first cut bound it here, looking the lens up in #avbody, and
+   found nothing on every paint: this runs inside avBind, after the stage's
+   innerHTML has taken the lens out of its slot and before avFigMount puts it
+   back, so the point side of the link was never wired */
+function avmkLens(lens){
+ lens.addEventListener('pointerover',function(e){var p=e.target&&e.target.closest&&e.target.closest('.avf-pt[data-avseat]');
+  var b=p?p.getAttribute('data-avseat'):null; if(b!==AVMK.lk)avmkLink(b);});
+ lens.addEventListener('pointerleave',function(){if(AVMK.lk)avmkLink(null);});}
 
 /* ============================================================
    THE MASK SECTION OF THE LEFT RAIL, the pertinent information for the
@@ -96758,12 +96934,31 @@ function avMkInHTML(st){
   +(unread?'Write a story and its charge shows here.':rd.n?'None of these stories runs a saboteur yet.':'No story has landed on this mask yet.')+'</p>';
  else{
   var by={}; rd.px.forEach(function(x){if(x.c<0)return; (by[x.c]=by[x.c]||[]).push(x.s);});
+  /* RELEASE FROM THE SABOTEUR, AVF-29, 10 December. Pressing a block picked
+     its saboteur and showed its stories, and then the person had to go and
+     find those same addresses somewhere else to release them. The row opened
+     carries the release of exactly what it shows: the addresses its stories
+     landed on under this mask (bmMaskRead's own s.ids, still carrying, or the
+     story would not be lit), handed to relPick, the one route every other
+     Release button on this page takes. Here and not on the hero: the stage's
+     centre carries the name and the charge and nothing under them. */
+  var rel=AVMK.sab&&(typeof showOnly!=='function'||!showOnly())&&typeof relPick==='function';
   tail='<ul class="avr-list avmk-sabs">'+rd.cl.map(function(cl,q){var on=AVMK.sab===cl.nm, S=by[q]||[];
    return '<li><button type="button" class="avr-row avmk-sab'+(on?' on':'')+'" data-avmksab="'+esc(cl.nm)+'" aria-pressed="'+on+'" style="--c:'+avmkCol(cl.col)+'">'
     +'<span class="avr-t"><b>'+esc(cl.nm)+'</b><i data-say="value">'+avmkPl(cl.all,'story','stories')+'</i></span></button>'
     +(on&&S.length?'<ul class="avmk-st">'+S.slice(0,4).map(function(s){var t=avmkText(s);
-      return '<li data-say="reading">'+esc(t.length>140?t.slice(0,137)+'...':t)+'</li>';}).join('')+'</ul>':'')+'</li>';}).join('')+'</ul>';}
+      return '<li data-say="reading">'+esc(t.length>140?t.slice(0,137)+'...':t)+'</li>';}).join('')+'</ul>'
+     +(rel?'<button type="button" class="btn avr-b avmk-rel" data-avmkrel="'+q+'" aria-label="Release the stories under '+esc(cl.nm)+'">Release</button>':''):'')
+    +'</li>';}).join('')+'</ul>';}
  return o+tail+'</div>';}
+/* the addresses under one saboteur on the mask on screen, read off the same
+   reading the rail printed, so the release runs what the row showed */
+function avmkSabIds(q){
+ var m=(AVMK.hov&&MASKS_READ.filter(function(x){return x.nm===AVMK.hov;})[0])||avMaskPick();
+ var rd=avmkRead(m,avState().r), ids=[];
+ rd.px.forEach(function(x){if(x.c!==q)return;
+  Object.keys(x.s.ids).forEach(function(i){i=+i; if(ids.indexOf(i)<0)ids.push(i);});});
+ return ids;}
 function avMkInPaint(st){
  var el=document.getElementById('avmkin'); if(!el)return;
  el.innerHTML=avMkInHTML(st);
@@ -96773,7 +96968,11 @@ function avMkInPaint(st){
   var nm=b.getAttribute('data-avmksab'); AVMK.sab=AVMK.sab===nm?null:nm;
   document.querySelectorAll('#avbody [data-avmkcl]').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-avmkcl')===AVMK.sab);});
   avMkInPaint(avState());
-  var f=document.querySelector('#avmkin [data-avmksab="'+nm+'"]'); if(f)f.focus();};});}
+  var f=document.querySelector('#avmkin [data-avmksab="'+nm+'"]'); if(f)f.focus();};});
+ el.querySelectorAll('[data-avmkrel]').forEach(function(b){b.onclick=function(){
+  var ids=avmkSabIds(+b.getAttribute('data-avmkrel'));
+  if(!ids.length){if(typeof status==='function')status('Nothing under this saboteur is carrying now.'); return;}
+  relPick(ids); if(typeof avWatch==='function')avWatch(null);};});}
 
 try{window.__at&&window.__at('ui/avmask.js');}catch(e){}
 /* ============================================================
@@ -96842,6 +97041,46 @@ function avhBetween(i){
  if(i<1)return [];
  var a=Date.parse(AVH.fr[i-1].t), f=AVH.fr[i], b=f.t?Date.parse(f.t):Infinity;
  return AVH.tl.filter(function(x){var t=Date.parse(x.t); return x.type!=='reading'&&t>a&&t<=b;});}
+
+/* ---------------- the stage, rewound ----------------
+   AVF-35, 10 December: a past stop on the strip rewound the number and
+   nothing beside it, so the Point section in the left rail went on
+   printing today's charge under a signature from November.
+
+   WHAT A ROW CAN REWIND IS WHAT IT KEPT, and a row keeps seven clear
+   shares (sc, snapshot in engine/schema.js) and nothing per address. A
+   point's clear share is seatRows' open, one less its weight
+   (engine/compute.js), so the weight at each of the seven comes back off
+   the row exactly, to the three places the row rounds it to: the Point
+   section's Charge, and the size of each of the seven points on the figure
+   (avFigPts), both read r.seats[].weight and nothing else of the reading.
+   What a row never kept is not rebuilt: the stories under a mask, which
+   address is held, a seat's cleared share. Those are taken off the
+   synthetic reading and its areas, so a renderer reading one finds nothing
+   rather than finding today's value standing in for November's, and the
+   Point section prints its dash for them.
+
+   A NEW, NARROW OBJECT AND NEVER A COPY OF r. A copy would carry every
+   live field the row did not keep, and a renderer reading one of those
+   would draw today under a past date with nothing to say so. Nothing here
+   writes: not W, not S, not CURP, not the live r, which the caller still
+   holds and gets back the moment the strip is on Now. */
+function avhFrameR(sig){
+ if(!sig||!Array.isArray(sig.comps))return null;
+ var seats=[];
+ sig.comps.forEach(function(c){
+  var b=PMBANDS.filter(function(x){return x.k===c.k;})[0];
+  if(b&&typeof c.sc==='number')seats.push({seat:b.b, weight:Math.round((1-c.sc)*1000)/1000, open:c.sc});});
+ return seats.length===sig.comps.length?{seats:seats, unread:false, past:true}:null;}
+/* the state the page draws, at the frame the strip shows: st itself on
+   Now, on any other view, and for a reading nobody has made */
+function avhStage(st){
+ if(typeof AV==='undefined'||AV.sub!=='harm'||!st||!st.r||st.r.unread||!avhPast())return st;
+ var f=AVH.fr[avhIdx()], r=avhFrameR(f.sig); if(!r)return st;
+ var o={}, k; for(k in st)o[k]=st[k];
+ o.areas={}; for(k in st.areas){var a={}, j; for(j in st.areas[k])a[j]=st.areas[k][j]; a.held=null; a.pct=null; o.areas[k]=a;}
+ o.r=r; o.past=f;
+ return o;}
 
 /* ---------------- the glyph ----------------
    AVF-16: "The persistent glyph is shape only, with no number: a one-stroke
@@ -97092,6 +97331,12 @@ function avhBind(host,st){
    (insHarmGate, ui/insharm.js), so two sounds of one field never overlap.
    ============================================================ */
 var AVH_CEIL=0.06, AVH_MAX_S=20, AVH_IN=0.35, AVH_OUT=0.08;
+/* the arpeggio's step, AVF-38: 90 ms, a sixteenth at about 167 a minute.
+   Under 60 the seven smear back into one onset, and over 120 the last voice
+   starts after tests/avharm.js's own 700 ms look at a press, so a person
+   pressing Play and hearing nothing for most of a second would read it as
+   broken. Seven voices take 540 ms to arrive, inside the first rise. */
+var AVH_STEP=0.09;
 var AVH_WHY={quiet:'Play is silent while Quiet is on.', release:'Play waits until the release ends.',
  voice:'Play waits until Source AI stops speaking.', 'no audio':'This browser gave Play no audio.',
  none:'Answer the questions or write a story, and there is a signature to play.'};
@@ -97134,13 +97379,31 @@ function avhStart(ac,sig){
   if(typeof relAudioVolume==='function'){var v=relAudioVolume('toneVolume'); if(Number.isFinite(v))avhRamp(AVH.master.gain,ac,Math.max(0,Math.min(1,v)),0.03);}
   var V=ahsVoices(sig,AVH_CEIL);
   if(!V.length){avhStop('empty'); return;}
+  /* ARPEGGIATED, NOT HELD, AVF-38, 10 December. All seven started on one
+     currentTime, and the sound director's critical band (ERB) measurement
+     found that onset genuinely rough at several common readings: seven
+     sines landing in one instant inside each other's bands is heard as a
+     beat, not a chord. Each voice now starts AVH_STEP after the one under
+     it, lowest first, and its own rise starts at its own start, so the
+     signature is laid in from Root up. The seat anchors fall from Crown to
+     Root (FLOWSEAT, Crown first), so pitch order and seat order from the
+     root are one order here; rising was picked over falling because a
+     signature built up from its lowest note reads as an arpeggio and one
+     poured in from the top reads as a fall. A silent point is no voice
+     (ahsVoices), so the steps close up over the voices that sound and
+     never leave a gap. The levels, the ceiling and the bound are untouched,
+     and so is avhStop: it ramps from currentTime, which cancels a rise not
+     yet begun at the zero it holds, and a stop scheduled before a voice's
+     start means that voice never sounds at all. */
   var t=ac.currentTime;
-  AVH.voices=V.map(function(v){
-   var o=ac.createOscillator(), g=ac.createGain();
+  var up=V.map(function(v,i){return i;}).sort(function(a,b){return V[a].hz-V[b].hz||a-b;}), at={};
+  up.forEach(function(i,j){at[i]=t+j*AVH_STEP;});
+  AVH.voices=V.map(function(v,i){
+   var o=ac.createOscillator(), g=ac.createGain(), t0=at[i];
    o.type='sine'; o.frequency.setValueAtTime(v.hz,t); g.gain.setValueAtTime(0,t);
-   o.connect(g); g.connect(AVH.master); o.start(t);
-   g.gain.setTargetAtTime(v.amp,t,AVH_IN);
-   return {hz:v.hz, lv:v.amp, o:o, g:g};});
+   o.connect(g); g.connect(AVH.master); o.start(t0);
+   g.gain.setTargetAtTime(v.amp,t0,AVH_IN);
+   return {hz:v.hz, lv:v.amp, o:o, g:g, at:t0-t};});
   clearTimeout(AVH.end); AVH.end=setTimeout(function(){avhStop('end');},AVH_MAX_S*1000);
  }catch(e){avhStop('fail'); status(AVH_WHY['no audio']);}}
 /* down on a short curve and stopped after it has passed eight time
@@ -97169,7 +97432,8 @@ function avhState(){
  var ac=AVH.ac;
  return {on:AVH.on, voices:AVH.voices.length, hz:AVH.voices.map(function(v){return v.o.frequency.value;}),
   lv:AVH.voices.map(function(v){return v.lv;}), sum:AVH.voices.reduce(function(a,v){return a+v.lv;},0),
-  gain:AVH.voices.map(function(v){return v.g.gain.value;}), ctx:ac?ac.state:'none', why:AVH.why||'', seq:AVH.seq,
+  gain:AVH.voices.map(function(v){return v.g.gain.value;}), at:AVH.voices.map(function(v){return v.at;}), step:AVH_STEP,
+  ctx:ac?ac.state:'none', why:AVH.why||'', seq:AVH.seq,
   shared:!!ac&&typeof BED_AC!=='undefined'&&ac===BED_AC, ceil:AVH_CEIL, max:AVH_MAX_S};}
 
 /* ---------------- the look ---------------- */
@@ -97195,6 +97459,9 @@ AV_CSS+='\n'+[
  /* a past frame looks past: a dashed edge and the number in --mid */
  '.avhm-past{border-style:dashed}',
  '.avhm-past .avhm-n{color:var(--mid)}',
+ /* and the Point section read at that frame wears the same past (avhStage) */
+ '#avinsp.avin-was .avin-v{border-style:dashed}',
+ '#avinsp.avin-was .avin-n{color:var(--mid)}',
  '.avhm-ai{display:flex;flex-direction:column;gap:8px;padding-top:4px;border-top:1px solid var(--edge-2)}',
  '.avhm-ai .avai-hd{display:flex;align-items:center;gap:8px;padding-top:12px}',
  '.avhm-ln{margin:0;font-size:15px;line-height:1.5}',
@@ -99667,7 +99934,7 @@ function relPick(nodeIds,from){
  RUN.queue=nodeIds.map(function(i){return BY[i];}).filter(function(n){return n&&n.cf;});
  RUN.sec=0;RUN.idx=0;RUN.line=0;RUN.pass=0;RUN.cool=0;RUN.halted=false;
  RUN.phase='idle';RUN.done=false;RUN.log=[];RUN.freed=0;RUN.paused=false;
- RUN.proj=null;RUN.dq0=null;RUN.studioLost=false;
+ RUN.proj=null;RUN.dq0=null;RUN.ahs0=null;RUN.ahs1=null;RUN.studioLost=false;
  relTicker(false);
  RUN.t0=0;RUN.tEnd=0;RUN.pauseAt=0;RUN.pausedMs=0;
  RUN.tally=null;RUN.hits=null;RUN.settleAt=0;RUN.settled=false;
@@ -101206,6 +101473,9 @@ function relCoolDown(){
  RUN.dq0=_pre.DQ;
  /* and CQ, round QQ, so the results can say how far the laws were lifted */
  RUN.cq0=_pre.CQ;
+ /* and the harmonic signature, AVF-39, for the same reason: the card says
+    how far it moved across this write, so its before is read here */
+ RUN.ahs0=relAhsOf(_pre); RUN.ahs1=null;
  /* the release empties addresses and installs their opposites. it is the
     largest single write this product makes and it had no way back. */
  /* A refused durable save is not a new undoable change. Preserve both
@@ -101382,6 +101652,10 @@ function relCoolDown(){
     earned is one the ladder reads now and did not read before, so it is
     derived from the record and never awarded here. */
  var _post=compute(); RUN.bank1=relBankN(); RUN.vault1=relVaultN();
+ /* the signature after, off the same reading. A refused save restored the
+    record above, so this is the record's own signature either way and a
+    refused run reads as no move, which is the truth. */
+ RUN.ahs1=relAhsOf(_post);
  /* THE RECEIPT, 4 December (rcptWrite, engine/capture.js). Only for a run
     the record kept: a refused save restored the record above, so a receipt
     for it would claim a release the record does not hold. Keyed on the run's
@@ -103539,6 +103813,31 @@ function relFig(lbl,n,u,was,term){
    print, on the heading itself */
 function relSect(t,body,id,term){
  return '<section class="rel-rs"'+(id?' id="'+id+'"':'')+'><h3 class="rel-rs-h">'+(term?unp(term,t,'rel'):esc(t))+'</h3>'+body+'</section>';}
+/* THE SIGNATURE ACROSS THIS RELEASE, AVF-39, 10 December. A release is the
+   flow in discover, play, flow, embody, and the one place the harmonic
+   signature had no say was the minute it was earned: the Harmonics view
+   showed the move only after a person went looking. The before and after
+   are the reading either side of this run's write (relCoolDown), the same
+   two points CQ and the shadow weight are read at, so nothing else lands
+   between them, and the move is ahsMove (engine/harmonic.js), which is
+   avatarTimeline's own rule: whole hertz, signed, and hidden under one, so
+   the card and the timeline can never disagree about whether it moved.
+   Numbers only, under labels whose meanings are tips: nothing here is a
+   sentence Source AI composed, so nothing goes through srcLineOk, and
+   nothing says why it moved. */
+function relAhsOf(r){
+ var sc=(typeof ahsSc==='function')?ahsSc(r):null, s=sc?ahsOf(sc):null;
+ return s?{alg:s.alg, m:CQ_MODEL, hz:s.hz}:null;}
+function relAhsHtml(){
+ var a=RUN.ahs0, b=RUN.ahs1; if(!a||!b||typeof ahsMove!=='function')return '';
+ var d=ahsMove(a,b), fig=function(term,lbl,v){
+  return '<div class="rel-fig"><span class="tipu"'+unpAttr(term,'rel',lbl)+'>'+esc(lbl)+'</span><b>'+v+'</b></div>';};
+ /* a move under one hertz is no move, so the before is left off with it:
+    a before and an after a hertz apart over a hidden move would say both */
+ return relSect('Your signature','<div class="rel-clock" id="relrsahs">'
+  +(d===null?'':fig('before','Before',Math.round(a.hz)+' Hz'))
+  +fig(d===null?'harmonic signature':'after',d===null?'Signature':'After',Math.round(b.hz)+' Hz')
+  +(d===null?'':fig('moved','Moved',(d>0?'+':'−')+Math.abs(Math.round(d))+' Hz'))+'</div>');}
 function relResults(){
  var t=RUN.tally||{said:0,put:0,side:null}, out='';
  /* 1. the congratulations, and a mark if this run earned one */
@@ -103598,6 +103897,8 @@ function relResults(){
   +(RUN.rerun?'<div class="rel-rs-s" data-say="reading">A rerun opens no new lines, so it lifted nothing.</div>':''));
  else if(RUN.cq0!=null)out+=relSect('Your CQ','<div class="rel-clock" id="relrscq"><div class="rel-fig"><span>CQ</span><b>\u2013</b></div></div>'
   +'<div class="rel-rs-s" data-say="empty">Not read yet, because no law is answered. Answer one and each new line you open lifts it.</div>');
+ /* 4c. the harmonic signature before and after, AVF-39, beside CQ */
+ out+=relAhsHtml();
  /* 5. what changed moved to 1b, above every figure, 5 December */
  /* 5b. the lines bookmarked on the run, round QQ */
  out+=relBooksHtml();
@@ -137164,5 +137465,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010337363"></div>
+<div id="eof" hidden data-len="010358172"></div>
 </body></html>

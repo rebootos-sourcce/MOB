@@ -304,6 +304,47 @@ const SETUP=`window.__relSetup=function(dose,n,ids){
  ok(/You said: Heavier\. Kept on your record\./.test(r36.said),'the card says what was kept, '+J(r36.said));
  ok(r36.v===true,'and the record still crosses the boundary');
 
+ console.log('\nAVF-39 · the results card says how far the harmonic signature moved');
+ /* the before and after are read here independently of the card, off
+    compute() either side of the real writer, and the move is held to the
+    timeline's own rule by asking avatarTimeline about the row this release
+    wrote. Known bad: with relAhsHtml's call taken off the card, the four
+    checks that read the card fail (59 passed, 4 failed, 10 December); the
+    others read the record and the engine and pass either way. */
+ const a39=await ev(page,async()=>{
+  const wait=ms=>new Promise(x=>setTimeout(x,ms));
+  uiSet('restoff',true);
+  __relSetup(4,2);
+  var s0=ahsOf(ahsSc(compute())), n0=(CURP.history||[]).length;
+  RUN.idx=RUN.plan.length; RUN.pass=0; relCoolDown(); relRender(); await wait(80);
+  var s1=ahsOf(ahsSc(compute())), h=document.getElementById('rel'), box=document.getElementById('relrsahs');
+  var figs=box?[].slice.call(box.querySelectorAll('.rel-fig')).map(function(f){var l=f.querySelector('span');
+   return {l:l.textContent, v:f.querySelector('b').textContent, tip:!!l.getAttribute('data-tip')};}):[];
+  var H=CURP.history||[], last=H[H.length-1];
+  var tl=avatarTimeline(CURP,Date.now()).filter(function(x){return x.type==='reading'&&x.id===(last&&last.t);})[0];
+  var cq=document.getElementById('relrscq');
+  var after=!!(box&&cq&&(cq.compareDocumentPosition(box)&Node.DOCUMENT_POSITION_FOLLOWING));
+  var txt=box?box.closest('section').innerText:'';
+  /* a move under one hertz, set on the finished card's own before and
+     after: the card says the signature now with no before and no move */
+  RUN.ahs1={alg:RUN.ahs0.alg, m:RUN.ahs0.m, hz:RUN.ahs0.hz+0.4};
+  var flat=ahsMove(RUN.ahs0,RUN.ahs1); relRender(); await wait(60);
+  var still=document.getElementById('relrsahs');
+  var figs2=still?[].slice.call(still.querySelectorAll('.rel-fig span')).map(function(s){return s.textContent;}):[];
+  uiSet('restoff',false); relClose();
+  return {h0:s0&&s0.hz, h1:s1&&s1.hz, wrote:H.length===n0+1, rowHz:tl&&tl.hz, figs:figs, after:after, txt:txt, figs2:figs2, flat:flat};});
+ const want=(a39.h0!=null&&a39.h1!=null)?Math.round((a39.h1-a39.h0)*100)/100:null;
+ const wantD=(want!=null&&Math.abs(Math.round(want))>=1)?want:null;
+ ok(a39.h0!=null&&a39.h1!=null&&a39.wrote,'the run wrote its row and has a signature either side, '+J([a39.h0,a39.h1]));
+ ok(wantD!==null,'and this fixture moves it by a hertz or more, so the figures below are read on a real move: '+want);
+ ok(a39.figs.length===3&&a39.figs.map(f=>f.l).join()==='Before,After,Moved'&&a39.figs.every(f=>f.tip),'the card shows Before, After and Moved, each with its meaning on hover, '+J(a39.figs));
+ ok(a39.figs.length===3&&a39.figs[0].v===Math.round(a39.h0)+' Hz'&&a39.figs[1].v===Math.round(a39.h1)+' Hz'
+  &&a39.figs[2].v===(wantD>0?'+':'−')+Math.abs(Math.round(wantD))+' Hz','the numbers are the readings either side of the write, in whole hertz and signed, '+J(a39.figs.map(f=>f.v)));
+ ok(a39.rowHz===a39.h1,'After is the signature on the row this release wrote, '+a39.rowHz);
+ ok(a39.after,'it sits beside CQ, after it on the card');
+ ok(!/because|caused|led to|thanks to|as a result|due to/i.test(a39.txt),'and nothing on it says why');
+ ok(a39.figs2.join()==='Signature'&&a39.flat===null,'a move under one hertz shows the signature alone, with no before and no move, '+J(a39.figs2));
+
  console.log('\nSI3 · several imprints are read together, by the pattern they make');
  /* TASKS.md SI3: "press several and it tells you about each, and then how
     they work through you together", the engine's own complexes. Known bad:

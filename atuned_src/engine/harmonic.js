@@ -129,6 +129,21 @@ function ahsSc(r){
 /* the reading now. compute() first: the field is whatever it last wrote. */
 function ahsNow(){ var sc=ahsSc(compute()); return sc?ahsOf(sc):null; }
 
+/* THE MOVE BETWEEN TWO READINGS, AVF-39, 10 December, for the release's
+   results card, which reads the signature before the write and after it.
+   It is avatarTimeline's own two guards (engine/avatar.js), the same lines,
+   so the card can never report a move the timeline would hide: nothing
+   between two different algorithms or two different CQ arithmetics, and
+   nothing that rounds to under one hertz. a and b are {alg, m, hz}.
+   avatarTimeline keeps its own copy on purpose, because it is shipped and
+   its body is hashed by tools/equiv.py; tests/engine.js holds the two equal
+   over the same rows instead. Pure. */
+function ahsMove(a,b){
+ if(!a||!b||a.alg!==b.alg||a.m!==b.m)return null;
+ if(typeof a.hz!=='number'||typeof b.hz!=='number'||!isFinite(a.hz)||!isFinite(b.hz))return null;
+ var d=Math.round((b.hz-a.hz)*100)/100;
+ return Math.abs(Math.round(d))>=1?d:null;}
+
 /* ============================================================
    WHAT SOURCE AI SAYS ABOUT A MILESTONE, AVF-18, 5 December. Stage 3b.
    Rules only, on the device, the insightSay family: a line is built from

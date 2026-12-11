@@ -53,12 +53,31 @@
    in the column shows that mask in the rail without picking it, and leaving
    puts the picked one back.
    ============================================================ */
-var AVMK={hov:null, sab:null, geo:null, ks:{}, shown:null};
+var AVMK={hov:null, sab:null, geo:null, ks:{}, shown:null, lk:null, prev:null};
 /* sixteen places across the circle: the hero is drawn at about 330 pixels
    at 1600 with both rails open, which puts a place near 14 pixels square,
    the size the round MX/MY addendum measured as reading as pixels and not
    as texture. The grid's radius stops short of the arc's track at 26. */
-var AVMK_N=16, AVMK_R=19, AVMK_ROWS=4;
+var AVMK_N=16, AVMK_R=19, AVMK_ROWS=4, AVMK_PHI=(1+Math.sqrt(5))/2;
+/* THE FACE APERTURE, AVF-30, 10 December. The places stood in a stepped
+   circle, which is a coin and not a face: a mask is worn on a face, and the
+   Character page's own signs (chMaskSvg) already put each mask's sign inside
+   a disc and an arc, so the face lives inside that same disc and arc here and
+   the two never disagree about what the round is.
+
+   A superellipse whose exponent is set per row, the art director's spec, i
+   rows from the vertical centre: k = 1+2i/5 over the brow and k = phi^(-i/5)
+   under it. i is measured upward, the way the spec writes it, so it is
+   negative under the centre and phi^(-i/5) climbs from 1.05 toward 2 at the
+   chin, while the brow climbs from 1.2 to 3.6. The spec's own sentence put
+   1+2i/5 under the centre, and built that way the face came out upside down,
+   measured on this grid: a larger exponent makes a row SQUARER, so wider, and
+   the ramp that grows fastest squared the chin to 4 and pinched the brow to a
+   diamond. The two ramps are the spec's to the digit; only the half each one
+   governs is the one its intent names, a wide brow over a narrowing chin.
+   166 places against the circle's 164, so bmMaskRead's capacity does not
+   shrink, and the top and bottom rows stay empty, as they were. */
+function avmkExp(i){return i>0?1+2*i/5:Math.pow(AVMK_PHI,-i/5);}
 function avmkGeo(){
  if(AVMK.geo)return AVMK.geo;
  var s=2*AVMK_R/AVMK_N, cols=[], sl=[];
@@ -66,10 +85,10 @@ function avmkGeo(){
   for(var cx=0;cx<AVMK_N;cx++){var col=[];
    for(var j=0;j<AVMK_ROWS;j++){var ry=band*AVMK_ROWS+j;
     var x=30-AVMK_R+(cx+.5)*s, y=30-AVMK_R+(ry+.5)*s;
-    /* a place is in when its whole square is inside the circle, so the edge
-       reads as a stepped circle and never as squares cut by a curve */
-    var dx=Math.abs(x-30)+s/2, dy=Math.abs(y-30)+s/2;
-    if(dx*dx+dy*dy>AVMK_R*AVMK_R+s*s*.6)continue;
+    /* a place is in when its whole square is inside the outline, so the edge
+       reads as stepped and never as squares cut by a curve */
+    var dx=Math.abs(x-30)+s/2, dy=Math.abs(y-30)+s/2, k=avmkExp((AVMK_N-1)/2-ry);
+    if(Math.pow(dx/AVMK_R,k)+Math.pow(dy/AVMK_R,k)>1)continue;
     var p={x:x, y:y, i:band*AVMK_N+cx, j:j, q:sl.length, band:band};
     sl.push(p); col.push(p);}
    col.byJ={}; col.forEach(function(p){p.c=cols.length; col.byJ[p.j]=p;});
@@ -129,9 +148,11 @@ function avmkHero(m,r,unread){
  var R=26, C=2*Math.PI*R, id=m.nm.replace(/\W/g,'');
  var o='<svg class="avmk-hsvg" viewBox="0 0 60 60" aria-hidden="true"><defs>'
   +'<linearGradient id="avmhlg'+id+'" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="'+c[0]+'"/><stop offset="1" stop-color="'+c[1]+'"/></linearGradient>'
-  /* ONE DECLARED LIGHT, upper left, the same position the figure's aura
-     gradient reads (.avf-aura, ui/avatarui.js): the hero and the figure
-     beside it are lit from one place, not two. */
+  /* ONE DECLARED LIGHT, upper left. This said it sat where the figure's
+     aura reads; the aura was moved here to match and moved back the same
+     day, because the aura is a reading and not a light (.avf-aura,
+     ui/avatarui.js), so the two no longer share a position and never
+     should. */
   +'<radialGradient id="avmhrg'+id+'" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="'+AVMK_LIGHT+'" stop-opacity=".22"/><stop offset="1" stop-color="'+AVMK_LIGHT+'" stop-opacity="0"/></radialGradient></defs>'
   /* the back disc on the stage's one disc ground (--av-disc, avHero), so
      the hero and the figure's lens beside it are one lighting in Snow too */
@@ -143,14 +164,14 @@ function avmkHero(m,r,unread){
      which reads as a charge of one */
   +(ld?'<circle class="avmk-ld" cx="30" cy="30" r="'+R+'" fill="none" stroke="url(#avmhlg'+id+')" stroke-width="1.8" stroke-linecap="round" transform="rotate(-90 30 30)"'
   +' stroke-dasharray="'+(C*ld).toFixed(2)+' '+C.toFixed(2)+'"/>':'');
- var gap=s*.16, w=s-gap, box={};
+ var gap=s*.16, w=s-gap, box={}, gone=avmkCleared(m,rd,unread);
  G.sl.forEach(function(p){var i=rd.at[p.q], lit=i!=null;
   /* unread: a plain neutral place, nothing known yet. carrying: the mask's
      own hue, the obstruction. otherwise (a real record, cleared or simply
      never touched here): the shared light, showing through. */
   var fill=unread?'var(--edge-2)':(lit?'color-mix(in srgb,'+c[1]+' '+AVMK_MIX+',var(--av-disc,var(--sunk)))':AVMK_LIGHT);
   o+='<rect class="avmk-px'+(lit?' on':'')+(unread?' unread':'')+'" x="'+(p.x-w/2).toFixed(3)+'" y="'+(p.y-w/2).toFixed(3)+'" width="'+w.toFixed(3)+'" height="'+w.toFixed(3)+'"'
-   +' style="fill:'+fill+'"/>';
+   +(lit?avmkAddrAttr(rd.px[i].s):'')+' style="fill:'+fill+'"/>';
   var q=lit?rd.px[i].c:-1;
   /* a block can run past the end of a band into the next, so a frame is
      one per saboteur per band, never one box spanning the gap between */
@@ -159,7 +180,67 @@ function avmkHero(m,r,unread){
  Object.keys(box).forEach(function(key){var x=box[key], cl=rd.cl[x.q], on=AVMK.sab===cl.nm;
   o+='<rect class="avmk-cl'+(on?' on':'')+'" data-avmkcl="'+esc(cl.nm)+'" x="'+(x.b[0]-.35).toFixed(3)+'" y="'+(x.b[1]-.35).toFixed(3)+'"'
    +' width="'+(x.b[2]-x.b[0]+.7).toFixed(3)+'" height="'+(x.b[3]-x.b[1]+.7).toFixed(3)+'" style="stroke:'+avmkCol(cl.col)+'"/>';});
+ /* the rims last, over the frames, so a place that cleared inside a block
+    is not drawn under that block's own outline */
+ G.sl.forEach(function(p){if(!gone[p.q])return;
+  o+='<rect class="avmk-clr" x="'+(p.x-w/2).toFixed(3)+'" y="'+(p.y-w/2).toFixed(3)+'" width="'+w.toFixed(3)+'" height="'+w.toFixed(3)+'" style="stroke:'+AVMK_LIGHT+'"/>';});
  return o+'</svg>';}
+/* THE PLACE AND THE BODY ARE ONE ADDRESS, AVF-28, 10 December. A lit place
+   is a story, and bmMaskRead already hands back the addresses that story
+   landed on under this mask (s.ids, keyed by the engine's own node id), so
+   the place carries those ids and the seats BY says they sit on. The figure
+   beside it has seven points, one per seat and not one per address
+   (avFigPts), so the link is drawn at the seat: a place lights the points of
+   the seats its story sits on, a point lights every place with a story on
+   its seat. The ids ride along so a later per address figure can match on
+   them without a second lookup. */
+function avmkAddrAttr(s){
+ var ids=Object.keys(s&&s.ids||{}), seats=[];
+ ids.forEach(function(i){var n=BY[i]; if(n&&seats.indexOf(n.b)<0)seats.push(n.b);});
+ return ids.length?' data-avaddr="'+ids.join(' ')+'" data-avseat="'+esc(seats.join(' '))+'"':'';}
+/* THE MOMENT A PLACE CLEARS, AVF-32, 10 December. Nothing drew a story
+   leaving the shadow: a place simply went from the mask's hue to the light
+   on the next paint, which reads as a redraw and not as a release. Each
+   place that was carrying on the last paint of THIS mask, for THIS person,
+   and is not carrying now gets one rim in the light, once.
+
+   THREE WAYS IT COULD LIE, AND WHAT STOPS EACH. bmMaskRead centres the
+   blocks on every read, so a story ADDED can shift a block a column and
+   leave a place dark that nobody released; the rim therefore fires only
+   when a story that was under this mask before is under it no more, by the
+   entry's own index. The same centring means one story released can darken
+   three places while two others light, measured on Lance 15's Adult mask:
+   a rim on every place that went dark drew three rims for one release. So
+   there is one rim per story that left, on its own place from the last
+   paint when that place went dark, else on the nearest place that did,
+   else on its own place. And a first paint, a mask picked, a person changed
+   or an unread reading has no last paint to compare with, so it resets and
+   never fires. Until stories carry an id that survives the re-centring
+   (tracked on its own, not built here), "nearest place that went dark" is
+   the honest best this reading allows. Reduced motion and Quiet draw no rim
+   at all: the beat's end state is the light the place already shows. */
+function avmkCleared(m,rd,unread){
+ var P=AVMK.prev, me=(typeof CURP!=='undefined')?CURP:null, out={};
+ var lit={}, eis={}, G=avmkGeo();
+ rd.px.forEach(function(x){lit[x.p.q]=1; eis[x.s.ei]=x.p.q;});
+ if(!unread&&P&&P.nm===m.nm&&P.who===me&&!(typeof rbStill==='function'&&rbStill())){
+  var dark=Object.keys(P.lit).filter(function(q){return !lit[q];}).map(Number);
+  Object.keys(P.eis).forEach(function(e){if(e in eis)return;
+   var own=P.eis[e], at=own;
+   if(dark.length){var d=function(q){var a=G.sl[q], b=G.sl[own]; return (a.x-b.x)*(a.x-b.x)+(a.y-b.y)*(a.y-b.y);};
+    at=dark.reduce(function(best,q){return d(q)<d(best)?q:best;},dark[0]);
+    dark.splice(dark.indexOf(at),1);}
+   out[at]=1;});}
+ AVMK.prev=unread?null:{nm:m.nm, who:me, lit:lit, eis:eis};
+ return out;}
+/* one seat list lit on both sides, or none. Matched on the space separated
+   list each side carries, so a place on two seats lights both points */
+function avmkLink(seats){
+ AVMK.lk=seats||null;
+ var want=seats?seats.split(' '):[];
+ document.querySelectorAll('#avbody [data-avseat]').forEach(function(el){
+  var mine=(el.getAttribute('data-avseat')||'').split(' ');
+  el.classList.toggle('lk',want.some(function(b){return mine.indexOf(b)>=0;}));});}
 /* THE PERSON'S OWN WORDS, 10 December, TRIED under the hero and REVERTED
    same day. The narrative finding stands -- a person arrives carrying
    something, and the first thing this stage shows them should be their own
@@ -218,7 +299,29 @@ function avMaskStageBind(host){
  host.querySelectorAll('[data-avmkcl]').forEach(function(el){el.onclick=function(){
   var nm=el.getAttribute('data-avmkcl'); AVMK.sab=AVMK.sab===nm?null:nm;
   host.querySelectorAll('[data-avmkcl]').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-avmkcl')===AVMK.sab);});
-  avMkInPaint(avState());};});}
+  avMkInPaint(avState());};});
+ /* the place under the pointer, read off the point and not off the place's
+    own events: a lit place sits under its saboteur's frame, whose fill takes
+    the pointer so the frame can be pressed, and a place's own enter never
+    fired inside a block. A paint drops every element the link was on, so it
+    starts clear rather than claiming a pointer it can no longer see. */
+ AVMK.lk=null;
+ var svg=host.querySelector('.avmk-hsvg');
+ if(svg){
+  var under=function(e){var hit=document.elementsFromPoint?document.elementsFromPoint(e.clientX,e.clientY):[];
+   for(var i=0;i<hit.length;i++)if(hit[i].classList&&hit[i].classList.contains('avmk-px'))return hit[i].getAttribute('data-avseat')||null;
+   return null;};
+  svg.onpointermove=svg.onpointerdown=function(e){var b=under(e); if(b!==AVMK.lk)avmkLink(b);};
+  svg.onpointerleave=function(){if(AVMK.lk)avmkLink(null);};}}
+/* and the figure's points the other way, bound once by avFigEl on the lens
+   it makes. The first cut bound it here, looking the lens up in #avbody, and
+   found nothing on every paint: this runs inside avBind, after the stage's
+   innerHTML has taken the lens out of its slot and before avFigMount puts it
+   back, so the point side of the link was never wired */
+function avmkLens(lens){
+ lens.addEventListener('pointerover',function(e){var p=e.target&&e.target.closest&&e.target.closest('.avf-pt[data-avseat]');
+  var b=p?p.getAttribute('data-avseat'):null; if(b!==AVMK.lk)avmkLink(b);});
+ lens.addEventListener('pointerleave',function(){if(AVMK.lk)avmkLink(null);});}
 
 /* ============================================================
    THE MASK SECTION OF THE LEFT RAIL, the pertinent information for the
@@ -255,12 +358,31 @@ function avMkInHTML(st){
   +(unread?'Write a story and its charge shows here.':rd.n?'None of these stories runs a saboteur yet.':'No story has landed on this mask yet.')+'</p>';
  else{
   var by={}; rd.px.forEach(function(x){if(x.c<0)return; (by[x.c]=by[x.c]||[]).push(x.s);});
+  /* RELEASE FROM THE SABOTEUR, AVF-29, 10 December. Pressing a block picked
+     its saboteur and showed its stories, and then the person had to go and
+     find those same addresses somewhere else to release them. The row opened
+     carries the release of exactly what it shows: the addresses its stories
+     landed on under this mask (bmMaskRead's own s.ids, still carrying, or the
+     story would not be lit), handed to relPick, the one route every other
+     Release button on this page takes. Here and not on the hero: the stage's
+     centre carries the name and the charge and nothing under them. */
+  var rel=AVMK.sab&&(typeof showOnly!=='function'||!showOnly())&&typeof relPick==='function';
   tail='<ul class="avr-list avmk-sabs">'+rd.cl.map(function(cl,q){var on=AVMK.sab===cl.nm, S=by[q]||[];
    return '<li><button type="button" class="avr-row avmk-sab'+(on?' on':'')+'" data-avmksab="'+esc(cl.nm)+'" aria-pressed="'+on+'" style="--c:'+avmkCol(cl.col)+'">'
     +'<span class="avr-t"><b>'+esc(cl.nm)+'</b><i data-say="value">'+avmkPl(cl.all,'story','stories')+'</i></span></button>'
     +(on&&S.length?'<ul class="avmk-st">'+S.slice(0,4).map(function(s){var t=avmkText(s);
-      return '<li data-say="reading">'+esc(t.length>140?t.slice(0,137)+'...':t)+'</li>';}).join('')+'</ul>':'')+'</li>';}).join('')+'</ul>';}
+      return '<li data-say="reading">'+esc(t.length>140?t.slice(0,137)+'...':t)+'</li>';}).join('')+'</ul>'
+     +(rel?'<button type="button" class="btn avr-b avmk-rel" data-avmkrel="'+q+'" aria-label="Release the stories under '+esc(cl.nm)+'">Release</button>':''):'')
+    +'</li>';}).join('')+'</ul>';}
  return o+tail+'</div>';}
+/* the addresses under one saboteur on the mask on screen, read off the same
+   reading the rail printed, so the release runs what the row showed */
+function avmkSabIds(q){
+ var m=(AVMK.hov&&MASKS_READ.filter(function(x){return x.nm===AVMK.hov;})[0])||avMaskPick();
+ var rd=avmkRead(m,avState().r), ids=[];
+ rd.px.forEach(function(x){if(x.c!==q)return;
+  Object.keys(x.s.ids).forEach(function(i){i=+i; if(ids.indexOf(i)<0)ids.push(i);});});
+ return ids;}
 function avMkInPaint(st){
  var el=document.getElementById('avmkin'); if(!el)return;
  el.innerHTML=avMkInHTML(st);
@@ -270,4 +392,8 @@ function avMkInPaint(st){
   var nm=b.getAttribute('data-avmksab'); AVMK.sab=AVMK.sab===nm?null:nm;
   document.querySelectorAll('#avbody [data-avmkcl]').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-avmkcl')===AVMK.sab);});
   avMkInPaint(avState());
-  var f=document.querySelector('#avmkin [data-avmksab="'+nm+'"]'); if(f)f.focus();};});}
+  var f=document.querySelector('#avmkin [data-avmksab="'+nm+'"]'); if(f)f.focus();};});
+ el.querySelectorAll('[data-avmkrel]').forEach(function(b){b.onclick=function(){
+  var ids=avmkSabIds(+b.getAttribute('data-avmkrel'));
+  if(!ids.length){if(typeof status==='function')status('Nothing under this saboteur is carrying now.'); return;}
+  relPick(ids); if(typeof avWatch==='function')avWatch(null);};});}

@@ -247,6 +247,10 @@ var UNPACK_BASE={
  'rel:weight':'Weight at a point is the charge held at the addresses this release worked there, added up, and each address reads nought to ten.',
  'rel:bookmarked':'A bookmark marks a line from this release to come back to.',
  'rel:hit':'Reaching a pattern is not a hit, so mark Hit where you felt this release land, Hold to keep it for another pass, or Not a hit to set it aside.',
+ /* the signature across the release, AVF-39 (relAhsHtml, ui/release.js) */
+ 'rel:before':'Before is your harmonic signature the moment before this release was written to your record.',
+ 'rel:after':'After is your harmonic signature now, read the moment this release was written to your record.',
+ 'rel:moved':'Moved is how far your harmonic signature moved across this release, in whole hertz, and a move under one hertz is not shown.',
  'rel:every':'These are the addresses this release worked, each with its weight before, and Heavy marks the ones your body still holds.',
  /* THE LAWS OF ACTION, 22 October. The six gates took the name the three sets
     of laws share, read as right action against wrong action. Each sentence

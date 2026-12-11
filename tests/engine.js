@@ -13974,6 +13974,18 @@ g('AVF-08 · the derived timeline stores nothing and reads the record');
  const gone=avatarTimelineRef(q,R[0]);
  ok(gone.gone===true&&gone.say===AVT_GONE&&AVT_GONE==='no longer on the record','an undone row reads no longer on the record');
  ok(avatarTimeline(q,NOW).filter(x=>x.type==='reading').length===4,'and is simply gone from the timeline, corrections follow the record');
+ /* AVF-39: the results card's move is ahsMove, and ahsMove must be the
+    timeline's rule and no other, so every row above is read both ways */
+ const {ahsMove}=E;
+ let prev=null; const both=[];
+ p.history.forEach(h=>{const s=Array.isArray(h.sc)?ahsOf(h.sc):null; if(!s)return;
+  const cur={alg:s.alg, m:h.m, hz:s.hz}; both.push([prev?ahsMove(prev,cur):null, R.filter(x=>x.id===h.t)[0].dHz]); prev=cur;});
+ ok(both.length===4&&both.every(x=>x[0]===x[1]),'ahsMove gives the timeline\'s own dHz on every row, the hidden ones included: '+JSON.stringify(both));
+ ok(ahsMove({alg:1,m:CQ_MODEL,hz:600},{alg:1,m:CQ_MODEL,hz:600.4})===null&&ahsMove({alg:1,m:CQ_MODEL,hz:600},{alg:1,m:CQ_MODEL,hz:600.6})===0.6&&ahsMove({alg:1,m:CQ_MODEL,hz:600},{alg:1,m:CQ_MODEL,hz:601.5})===1.5
+  &&ahsMove({alg:1,m:CQ_MODEL,hz:610},{alg:1,m:CQ_MODEL,hz:600})===-10,'a move that rounds to under one hertz is null, one that rounds to one is shown, and a move keeps its sign and its hundredths');
+ ok(ahsMove({alg:1,m:CQ_MODEL,hz:600},{alg:2,m:CQ_MODEL,hz:640})===null&&ahsMove({alg:1,m:CQ_MODEL,hz:600},{alg:1,m:CQ_MODEL-1,hz:640})===null
+  &&ahsMove(null,{alg:1,m:CQ_MODEL,hz:640})===null&&ahsMove({alg:1,m:CQ_MODEL,hz:NaN},{alg:1,m:CQ_MODEL,hz:640})===null,
+  'and nothing across an algorithm, an arithmetic, a missing side or a number that is not one');
 }
 
 g('AVF-09 · a point is embodied by a confirmed act and fresh ground after it, never one alone');

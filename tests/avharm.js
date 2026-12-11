@@ -78,6 +78,49 @@ const ok=(c,m)=>{if(c)PASS++;else{FAIL++;console.log('  FAIL '+m);}};
  ok(a.right==='1'&&a.end==='2'&&!a.endPast,'arrow steps one, End returns to now');
  ok(a.backNow,'one tap on Now returns to now');
  ok(!a.wrote,'moving along the strip writes nothing to the record');
+
+ console.log('\n=== AVF-35: the stage rewinds with the strip, and writes nothing ===');
+ /* the Point section in the left rail is the part of the stage on this
+    view. The fixture's first row has Heart 0.4 less clear than now, so
+    Heart's Charge at that frame is a number that cannot be today's. Known
+    bad: against the build before this, the Point read today's Charge at
+    every stop and the first check fails. */
+ const rw=await p.evaluate(async(setup)=>{
+  const w=t=>new Promise(r=>setTimeout(r,t));
+  eval(setup);
+  const hb=PMBANDS.filter(x=>x.k===FLOWSEAT[3].k)[0].b;
+  AV.seat=hb; AV.drill=null; AV.sig=''; renderAvatar(); await w(80);
+  const vals=()=>[...document.querySelectorAll('#avinsp .avin-vals .avin-n')].map(e=>e.textContent);
+  const live=()=>JSON.stringify({p:CURP, w:W.map(n=>n.sq), c:S.charge, s:computeSeen().seats.map(x=>[x.seat,x.weight])});
+  const o={seat:hb, now0:vals(), was0:document.getElementById('avinsp').classList.contains('avin-was')};
+  const L0=live(), st0=avState(), fig0=avFigPts(st0), r0=st0.r;
+  const tl=document.querySelector('#avbody [data-avhtl]');
+  tl.dispatchEvent(new KeyboardEvent('keydown',{key:'Home',bubbles:true})); await w(80);
+  const f=AVH.fr[avhIdx()], c=f.sig.comps[3], wt=Math.round((1-c.sc)*1000)/1000;
+  o.past=vals(); o.want=(pct('weight',wt*10)||0)+'%'; o.was=document.getElementById('avinsp').classList.contains('avin-was');
+  o.dashed=getComputedStyle(document.querySelector('#avinsp .avin-v')).borderTopStyle;
+  /* the figure's seven points read the same seam; the figure is not on this
+     view, so its renderer is asked directly, at the past frame and now */
+  const stP=avhStage(avState());
+  o.figMoved=avFigPts(stP)!==fig0; o.liveR=stP.r!==r0&&avState().r.seats.every((x,i)=>x.weight===r0.seats[i].weight);
+  o.narrow=Object.keys(stP.r).sort().join(',');
+  o.mid=L0===live();
+  document.querySelector('#avbody [data-avhnow]').click(); await w(80);
+  o.back=vals(); o.wasBack=document.getElementById('avinsp').classList.contains('avin-was');
+  o.figBack=avFigPts(avState())===fig0; o.same=L0===live();
+  /* off the Harmonics view a stop left behind rewinds nothing */
+  document.querySelector('#avbody [data-avhtl]').dispatchEvent(new KeyboardEvent('keydown',{key:'Home',bubbles:true})); await w(60);
+  AV.sub='becoming'; AV.sig=''; renderAvatar(); await w(60);
+  o.becoming=vals(); AV.sub='harm'; AVH.at=null; AV.sig=''; renderAvatar();
+  return o;},SETUP);
+ ok(rw.past[0]===rw.want&&rw.past[0]!==rw.now0[0],'at the first stop the Point reads that frame\'s own Charge, '+rw.past[0]+', not today\'s '+rw.now0[0]);
+ ok(rw.past[1]==='–'&&rw.past[2]==='–','and what the row never kept, Cleared and Held, reads as the dash and not as today: '+rw.past.join(' '));
+ ok(rw.was&&!rw.was0&&rw.dashed==='dashed','the Point wears the past look at a past stop and not now');
+ ok(rw.figMoved,'the seven figure points read the same frame through the same seam');
+ ok(rw.narrow==='past,seats,unread','the frame\'s reading is a narrow object, never a copy of today\'s: '+rw.narrow);
+ ok(rw.liveR&&rw.mid,'the live reading, W, S and the record are untouched while a past frame is shown');
+ ok(JSON.stringify(rw.back)===JSON.stringify(rw.now0)&&!rw.wasBack&&rw.figBack&&rw.same,'Now puts back exactly what was there, read off the page: '+rw.back.join(' '));
+ ok(JSON.stringify(rw.becoming)===JSON.stringify(rw.now0),'and on the Avatar view a stop left on the strip rewinds nothing');
  ok(!a.oneStrip&&!a.oneDelta&&a.oneN,'with one frame there is no strip and no move, and a row from before the signature is not a frame');
 
  console.log('\n=== AVF-16: the glyph ===');
@@ -172,6 +215,11 @@ const ok=(c,m)=>{if(c)PASS++;else{FAIL++;console.log('  FAIL '+m);}};
  ok(on.voices===7&&on.ctx==='running'&&on.shared,'a real press on Play sounds seven voices on the shared context, '+JSON.stringify({v:on.voices,ctx:on.ctx}));
  ok(on.sum<=on.ceil+1e-12&&on.gain.every(x=>x>0),'the seven sum to the ceiling at most and every voice has risen, sum '+on.sum.toFixed(4));
  ok(on.pressed==='true'&&on.hum==='harmonizer','the button reads pressed and the Insight hum stands aside while it plays');
+ /* AVF-38: arpeggiated, lowest first, one step apart. Known bad: the build
+    before this started every voice at offset 0, which fails both checks */
+ const up=on.hz.map((h,i)=>i).sort((x,y)=>on.hz[x]-on.hz[y]);
+ ok(up.every((i,j)=>Math.abs(on.at[i]-j*on.step)<1e-9),'the seven start one step apart from the lowest up, '+up.map(i=>Math.round(on.hz[i])+'@'+Math.round(on.at[i]*1000)).join(' '));
+ ok(on.step>=0.06&&on.step<=0.12&&Math.max(...on.at)<0.7,'the step is '+on.step*1000+' ms and the last voice has started inside the 700 ms look');
  const ends={};
  await p.click('#avbody [data-avhplay]'); await p.waitForTimeout(150);
  ends.stop=await p.evaluate(()=>avhState());

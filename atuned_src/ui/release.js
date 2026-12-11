@@ -541,7 +541,7 @@ function relPick(nodeIds,from){
  RUN.queue=nodeIds.map(function(i){return BY[i];}).filter(function(n){return n&&n.cf;});
  RUN.sec=0;RUN.idx=0;RUN.line=0;RUN.pass=0;RUN.cool=0;RUN.halted=false;
  RUN.phase='idle';RUN.done=false;RUN.log=[];RUN.freed=0;RUN.paused=false;
- RUN.proj=null;RUN.dq0=null;RUN.studioLost=false;
+ RUN.proj=null;RUN.dq0=null;RUN.ahs0=null;RUN.ahs1=null;RUN.studioLost=false;
  relTicker(false);
  RUN.t0=0;RUN.tEnd=0;RUN.pauseAt=0;RUN.pausedMs=0;
  RUN.tally=null;RUN.hits=null;RUN.settleAt=0;RUN.settled=false;
@@ -2080,6 +2080,9 @@ function relCoolDown(){
  RUN.dq0=_pre.DQ;
  /* and CQ, round QQ, so the results can say how far the laws were lifted */
  RUN.cq0=_pre.CQ;
+ /* and the harmonic signature, AVF-39, for the same reason: the card says
+    how far it moved across this write, so its before is read here */
+ RUN.ahs0=relAhsOf(_pre); RUN.ahs1=null;
  /* the release empties addresses and installs their opposites. it is the
     largest single write this product makes and it had no way back. */
  /* A refused durable save is not a new undoable change. Preserve both
@@ -2256,6 +2259,10 @@ function relCoolDown(){
     earned is one the ladder reads now and did not read before, so it is
     derived from the record and never awarded here. */
  var _post=compute(); RUN.bank1=relBankN(); RUN.vault1=relVaultN();
+ /* the signature after, off the same reading. A refused save restored the
+    record above, so this is the record's own signature either way and a
+    refused run reads as no move, which is the truth. */
+ RUN.ahs1=relAhsOf(_post);
  /* THE RECEIPT, 4 December (rcptWrite, engine/capture.js). Only for a run
     the record kept: a refused save restored the record above, so a receipt
     for it would claim a release the record does not hold. Keyed on the run's
@@ -4413,6 +4420,31 @@ function relFig(lbl,n,u,was,term){
    print, on the heading itself */
 function relSect(t,body,id,term){
  return '<section class="rel-rs"'+(id?' id="'+id+'"':'')+'><h3 class="rel-rs-h">'+(term?unp(term,t,'rel'):esc(t))+'</h3>'+body+'</section>';}
+/* THE SIGNATURE ACROSS THIS RELEASE, AVF-39, 10 December. A release is the
+   flow in discover, play, flow, embody, and the one place the harmonic
+   signature had no say was the minute it was earned: the Harmonics view
+   showed the move only after a person went looking. The before and after
+   are the reading either side of this run's write (relCoolDown), the same
+   two points CQ and the shadow weight are read at, so nothing else lands
+   between them, and the move is ahsMove (engine/harmonic.js), which is
+   avatarTimeline's own rule: whole hertz, signed, and hidden under one, so
+   the card and the timeline can never disagree about whether it moved.
+   Numbers only, under labels whose meanings are tips: nothing here is a
+   sentence Source AI composed, so nothing goes through srcLineOk, and
+   nothing says why it moved. */
+function relAhsOf(r){
+ var sc=(typeof ahsSc==='function')?ahsSc(r):null, s=sc?ahsOf(sc):null;
+ return s?{alg:s.alg, m:CQ_MODEL, hz:s.hz}:null;}
+function relAhsHtml(){
+ var a=RUN.ahs0, b=RUN.ahs1; if(!a||!b||typeof ahsMove!=='function')return '';
+ var d=ahsMove(a,b), fig=function(term,lbl,v){
+  return '<div class="rel-fig"><span class="tipu"'+unpAttr(term,'rel',lbl)+'>'+esc(lbl)+'</span><b>'+v+'</b></div>';};
+ /* a move under one hertz is no move, so the before is left off with it:
+    a before and an after a hertz apart over a hidden move would say both */
+ return relSect('Your signature','<div class="rel-clock" id="relrsahs">'
+  +(d===null?'':fig('before','Before',Math.round(a.hz)+' Hz'))
+  +fig(d===null?'harmonic signature':'after',d===null?'Signature':'After',Math.round(b.hz)+' Hz')
+  +(d===null?'':fig('moved','Moved',(d>0?'+':'−')+Math.abs(Math.round(d))+' Hz'))+'</div>');}
 function relResults(){
  var t=RUN.tally||{said:0,put:0,side:null}, out='';
  /* 1. the congratulations, and a mark if this run earned one */
@@ -4472,6 +4504,8 @@ function relResults(){
   +(RUN.rerun?'<div class="rel-rs-s" data-say="reading">A rerun opens no new lines, so it lifted nothing.</div>':''));
  else if(RUN.cq0!=null)out+=relSect('Your CQ','<div class="rel-clock" id="relrscq"><div class="rel-fig"><span>CQ</span><b>\u2013</b></div></div>'
   +'<div class="rel-rs-s" data-say="empty">Not read yet, because no law is answered. Answer one and each new line you open lifts it.</div>');
+ /* 4c. the harmonic signature before and after, AVF-39, beside CQ */
+ out+=relAhsHtml();
  /* 5. what changed moved to 1b, above every figure, 5 December */
  /* 5b. the lines bookmarked on the run, round QQ */
  out+=relBooksHtml();
