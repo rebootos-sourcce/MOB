@@ -230,6 +230,19 @@ console.log('\n=== the 21 questions, each through the ten points ===');
  ok(dr.back,'Back returns the Point section to the point');
  ok(/terrified of being abandoned/.test(dr.place),'a lit mask place opens its own story in the Point section: '+dr.place);
 
+ /* AVF-19: the Field's Flow and six are lent to the Avatar's left rail, the
+    nodes themselves, and go home to the Field's dock in its own order */
+ const fl=await p.evaluate(()=>{
+  setTab(TAB.INTAKE); avRefresh();
+  const o={here:[...document.querySelectorAll('#avfdock>*')].map(e=>e.id).join(','),
+   six:document.querySelectorAll('#avfdock #actbar .rb-orb').length,
+   flowShown:getComputedStyle(document.getElementById('keylo')).display!=='none'};
+  setTab(TAB.FIELD); o.home=[...document.getElementById('fdock').children].map(e=>e.id).filter(Boolean).join(',');
+  o.left=document.getElementById('avfdock').children.length;
+  setTab(TAB.INTAKE); return o;});
+ ok(fl.here==='actbar,keylo'&&fl.six===6&&fl.flowShown,'the six and Flow stand on the Avatar rail, '+fl.here);
+ ok(/actbar,keylo$/.test(fl.home)&&fl.left===0,'and go home to the Field in its own order, '+fl.home);
+
  /* AVATAR, BOUNDARY AND MASKS, 21 November, his words: "we're going to
     revive the masks, but we're going to move them to the avatar page. So it'll
     be avatar, boundary, and masks." Character is held off the bar, so this is

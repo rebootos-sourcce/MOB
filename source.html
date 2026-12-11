@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v8 9855ebd00 2026-12-11 12:37"><head><meta charset="utf-8">
+<html lang="en" data-build="v9 58ab1f3fb 2026-12-11 12:46"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -2298,6 +2298,10 @@ body.punch .fb-v{background:var(--c);color:var(--on-flat);border-color:var(--c)}
    hairline that stood under the dock had nothing after them on any tab and
    pushed the panel 18 past its own height at 1000. */
 body:not(.tab-field) .fdock{display:none}
+/* the Avatar's own dock, AVF-19: Flow and the six, lent while that tab shows,
+   and Flow let through the Field-only rule on .keylo further down */
+body.tab-intake .fdock.avfdock{display:flex}
+body.tab-intake .avfdock .keylo{display:flex}
 /* CQ AND DQ, A PAIR. "Line those up so they don't look like a design element
    that's not quite designed right, but has a symmetry, and I do want the CQ
    number bigger, so it's in your face." CQ is the large circle, and the row
@@ -9653,6 +9657,7 @@ body.tab-intake #rpanel>.lsec[data-sec="avrb"]{order:-2}
     figure's own work, which is about the ring's picked point */
  body.tab-intake.avpn-mask .avs-stage>.avs-fighalf,
  body.tab-intake.avpn-mask #avdetail>.lsec[data-sec="avinsp"],
+ body.tab-intake.avpn-mask #avdetail>.lsec[data-sec="avfield"],
  body.tab-intake.avpn-mask #avbody .av>:not(.av-hd):not(.avs-stage):not(.avs-detail){display:none}
  /* Summary: the right rail alone. The stage goes, its header with it, so
     the switch is the first thing under the bar on every pane. */
@@ -14498,6 +14503,19 @@ body.punch .en-rail .fb-b{border-color:transparent;box-shadow:none}
    <div class="lsec av-rail open" data-rail="left" data-sec="avmkin">
     <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M7.2 10.2c1.4-1.4 3-1.4 4 0M12.8 10.2c1-1.4 2.6-1.4 4 0"/><path d="M9 15.2c1.8 1.4 4.2 1.4 6 0"/></svg>Mask</span><i></i></button>
     <div class="lsec-bd"><div id="avmkin"></div></div>
+   </div>
+   <!-- THE FIELD ON THE AVATAR'S RAIL, AVF-19, 11 December, the 3 December
+        plan: the Field's left rail readings onto the Avatar's. Flow (#keylo)
+        and the six moves (#actbar) are lent here, the nodes themselves and
+        never a copy, while this tab shows (avFieldLend, ui/avatarui.js), and
+        go home to #fdock on the way out (setTab), so one renderer writes one
+        host wherever it stands and the Field keeps them on its own tab. The
+        four orbs are not lent: they are already on this page as Summary's
+        Energy dials, his 6 December split, and a second four would be the
+        same reading drawn twice on one screen. -->
+   <div class="lsec av-rail open" data-rail="left" data-sec="avfield">
+    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Field</span><i></i></button>
+    <div class="lsec-bd"><div class="fdock avfdock" id="avfdock" role="group" aria-label="Flow and the six moves"></div></div>
    </div>
    <!-- where Point and Mask go home to after a phone lends them to the slot
         under the stage (avDetPlace, ui/avatarui.js). Found by id. -->
@@ -95736,7 +95754,7 @@ function renderAvatar(){
   h+='<section class="av-arch"><div class="av-row2 av-archg">'+W2.html+avDetail(st,W2.sel)+'</div></section>';}
  /* the intake host goes home before the paint, which would otherwise take it,
     and so do the left rail's two sections when a phone had lent them here */
- avIqHome(); avDetHome();
+ avIqHome(); avDetHome(); avFieldLend();
  host.innerHTML=h+'</div>';
  avShowIntake(); avDetPlace();
  AV.sig=avSig();
@@ -95762,7 +95780,19 @@ function renderAvatar(){
    Point to keep in step with the first. The left column has nothing else
    on this tab, so while they are lent it is hidden (head.html, body.avdet),
    which leaves no empty card between the page and the right rail. */
-var AV_DET_Q='(max-width:1180px)', AV_DET_SECS=['avinsp','avmkin'];
+var AV_DET_Q='(max-width:1180px)', AV_DET_SECS=['avinsp','avmkin','avfield'];
+/* THE FIELD'S FLOW AND SIX ON THIS RAIL, AVF-19 (shell/body.html says why).
+   Lent by id, the way kbAnsTake lends the drill panel, and sent home in the
+   order #fdock holds them, the six then Flow, its last two children. */
+var AV_FLD=['actbar','keylo'];
+function avFieldLend(){
+ /* only while this tab shows: renderAvatar also paints a hidden page when a
+    profile loads elsewhere, and that must not take the Field's own */
+ var h=document.getElementById('avfdock'); if(!h||typeof S==='undefined'||S.tab!==TAB.INTAKE)return;
+ AV_FLD.forEach(function(id){var e=document.getElementById(id); if(e&&e.parentNode!==h)h.appendChild(e);});}
+function avFieldHome(){
+ var d=document.getElementById('fdock'); if(!d)return;
+ AV_FLD.forEach(function(id){var e=document.getElementById(id); if(e&&e.parentNode!==d)d.appendChild(e);});}
 function avDetSecs(){return AV_DET_SECS.map(function(k){return document.querySelector('.lsec[data-sec="'+k+'"]');}).filter(Boolean);}
 function avDetHome(){
  var home=document.getElementById('avdethome'); if(!home)return;
@@ -95814,7 +95844,7 @@ function avRefresh(){
  /* a showing with nothing to repaint still places Point and Mask: measured
     at 390, a profile loaded before the tab was pressed left them in the
     left rail four screens down, because only a paint called avDetPlace */
- else{avShowIntake(); avFigWake(); avDetPlace(); avPanePaint();}}
+ else{avShowIntake(); avFigWake(); avFieldLend(); avDetPlace(); avPanePaint();}}
 /* THE LENS WOKE ONLY ON A REPAINT, AND A REPAINT IS SKIPPED WHEN NOTHING
    MOVED. Found 6 December on branch avatar-finish-6dec (5b296bcb) and
    carried here, because the figure on the left half of the stage is the same
@@ -119939,6 +119969,8 @@ function setTab(i){
  /* and Knowledge hands the drill panel back to the rail, which it lends to
     its answer layer while an answer is open (ui/knowledge.js, kbAnsTake) */
  if(S.tab===TAB.KNOW&&i!==TAB.KNOW&&typeof kbAnsHome==='function')kbAnsHome();
+ /* and the Avatar hands the Field its Flow and six back (AVF-19, avFieldLend) */
+ if(S.tab===TAB.INTAKE&&i!==TAB.INTAKE&&typeof avFieldHome==='function')avFieldHome();
  /* ACCOUNTABILITY HAS NO HOST TO EMPTY, round QF. It printed a record into
     #acct while it had a page, and it is the right rail's contents now, which
     ritRender empties itself the moment Flow is not the tab: the same rule, one
@@ -136399,7 +136431,9 @@ fieldPinch($('frend'),false);
    with it. Since 11 December (AVF-33) Release and Become are one section,
    avrb, which is data-fixed and so open without an entry here; its key is
    new, so nothing that remembered either old section opens it by accident. */
-var OPENSEC={left:{avinsp:1, avmkin:1}, right:{you:1, avsum:1, client:1}};
+/* and avfield, the Field's Flow and six lent to the Avatar (AVF-19), open
+   on arrival with Point and Mask beside it, for the same reason */
+var OPENSEC={left:{avinsp:1, avmkin:1, avfield:1}, right:{you:1, avsum:1, client:1}};
 /* which surfaces have already had their sections seeded, so a tab opens what
    it is about the first time and never argues with a person who closed it. */
 var SEC_SEEDED={};
@@ -137811,5 +137845,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010384598"></div>
+<div id="eof" hidden data-len="010387206"></div>
 </body></html>

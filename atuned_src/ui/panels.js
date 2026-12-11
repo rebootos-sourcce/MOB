@@ -226,6 +226,8 @@ function setTab(i){
  /* and Knowledge hands the drill panel back to the rail, which it lends to
     its answer layer while an answer is open (ui/knowledge.js, kbAnsTake) */
  if(S.tab===TAB.KNOW&&i!==TAB.KNOW&&typeof kbAnsHome==='function')kbAnsHome();
+ /* and the Avatar hands the Field its Flow and six back (AVF-19, avFieldLend) */
+ if(S.tab===TAB.INTAKE&&i!==TAB.INTAKE&&typeof avFieldHome==='function')avFieldHome();
  /* ACCOUNTABILITY HAS NO HOST TO EMPTY, round QF. It printed a record into
     #acct while it had a page, and it is the right rail's contents now, which
     ritRender empties itself the moment Flow is not the tab: the same rule, one
