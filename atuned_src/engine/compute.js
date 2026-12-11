@@ -1041,8 +1041,9 @@ function accCoverWord(c){
    ============================================================ */
 const CHILD_READ='axis';
 /* the parent of an address in the ladder: the first address in its band,
-   which is the plexus the seat is named for. Root is the lumbar plexus,
-   Heart is the cardiac plexus. Derived, so a reordering of NODES moves it. */
+   which for most seats is the plexus the seat is named for, Heart's the
+   cardiac plexus. Root's first is the lumbar plexus, which is not the seat's
+   own plexus since 11 December (FLOWSEAT, the coccygeal plexus). Derived, so a reordering of NODES moves it. */
 const SEATPRIM={};
 BANDS.forEach(function(b){SEATPRIM[b]=W.filter(function(n){return n.b===b;})[0];});
 function childFound(r){

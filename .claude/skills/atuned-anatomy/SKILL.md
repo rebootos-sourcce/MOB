@@ -578,6 +578,27 @@ voice gate's serial-to-a-person rule reads "address 37" in that string as
 copy. Read off group 6 on the day: 99 and 108 still name no real
 structure. 29 and 40 are still held and go the same way.
 
+**Used, 11 December: Root, Sacral and Solar (BI3c), no page newly read.**
+The Root seat's own line (FLOWSEAT, `engine/data/practice.js`) read the
+lumbar plexus, L1 to L4, which stands nearest the Solar marker on this
+figure; it names the coccygeal plexus, S4 to Co1, now, where address 6 and
+the figure's own Root marker already stood, and where the catalogue's Root
+line (catalog.js APC) already said. Sacral's "Hypogastric plexus" is the
+superior one (p.335, p.359). `tests/anatomy.js` group 6b holds Root, Sacral
+and Solar's lines to one of their own addresses standing nearest their own
+marker; the other four seats join when their text is fixed. The rule used
+for the duplicate groups, the team's pick: a plexus named twice stands (the
+26 September ruling, 3 and 26, 33 and 36), a nerve named twice is split onto
+its real parts. Renamed: 10 and 20 the posterior and anterior branches of
+the obturator nerve (p.481), 19 the inferior rectal nerve (p.471 item 25),
+15 the lumbar sympathetic trunk (p.335, p.471), 35 the abdominal aortic
+plexus, 25 the uterovaginal or prostatic plexus (no page; standard
+anatomy). research.js gained DUP and ONEBODY. Held: 5, 24 and 30 stand on
+21's pelvic splanchnic nerves and no page read labels a real alternative in
+their place (vesical plexus, hypogastric nerves, rectal plexus); the
+ontology hosts (EBI OLS) were refused by this session's network. No
+coordinate moved.
+
 *(Extend this log, don't replace it, as more parts arrive or more pages
 get confirmed. Cite page numbers as PRINTED in the book, not a PDF file's
 own internal page index, which runs about 14 pages ahead of the printed
