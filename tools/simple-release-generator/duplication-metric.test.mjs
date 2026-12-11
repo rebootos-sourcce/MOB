@@ -103,7 +103,7 @@ assert.ok(supportOk===5,`expected 5 support cases, got ${supportOk}`);
 // NOTE: adjacentNearDup was 40 at R37 under this content-token Jaccard (not the
 // 0 CL03 reported with a looser tokenizer); R40 reworded the Release·L line-23
 // gated template that echoed line 24, driving it to 0. Ceiling now 0. ----
-const CEILING={'Release·L':37,'Release·R':33,'Reframe·L':39,'Reframe·R':44};
+const CEILING={'Release·L':37,'Release·R':31,'Reframe·L':39,'Reframe·R':41};
 const ADJ_CEILING=0;
 let regressed=false;
 CH.forEach((c,i)=>{if(sameMax[i]>CEILING[c]){console.error(`REGRESSION ${c}: ${sameMax[i]} > ceiling ${CEILING[c]}`);regressed=true;}});

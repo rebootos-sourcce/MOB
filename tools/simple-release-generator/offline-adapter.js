@@ -675,7 +675,10 @@
   };
   const focusRight={
    1:'capable of making a considered decision about {described} rather than remaining caught in hesitation',
+   4:'able to prepare for what {described} realistically involves without rehearsing it endlessly',
+   8:'able to take a manageable step concerning {described} while some uncertainty remains',
    9:'capable of weighing each choice about {described} on its real merits',
+   16:'able to focus on the decisions about {described} that are actually mine',
    17:'capable of weighing real opportunities on their merits rather than withdrawing because of {described}',
    28:'capable of pausing to consider the consequences rather than reacting to {described}',
    44:'capable of applying what {described} has shown me to my present decisions'
@@ -693,7 +696,10 @@
   };
   const focusReleaseRight={
    1:'caught in hesitation about {described}',
+   4:'rehearsing worst-case scenarios about {described}',
+   8:'delaying choices until {described} feels resolved',
    9:'treating every choice about {described} as a threat',
+   16:'trying to control circumstances around {described} that are beyond me',
    17:'withdrawing from real opportunities because of {described}',
    28:'reacting to {described} without weighing the consequences',
    44:'stuck revisiting {described} instead of applying what it has shown me'
