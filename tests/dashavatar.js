@@ -237,7 +237,7 @@ console.log('\n=== the 21 questions, each through the ten points ===');
  const fl=await p.evaluate(()=>{
   setTab(TAB.INTAKE); avRefresh();
   const o={here:[...document.querySelectorAll('#avfdock>*')].map(e=>e.id).join(','),
-   six:document.querySelectorAll('#avfdock #actbar .rb-orb').length,
+   six:document.querySelectorAll('#avbody #avsix #actbar .rb-orb').length,
    flowShown:getComputedStyle(document.getElementById('keylo')).display!=='none'};
   setTab(TAB.FIELD); o.home=[...document.getElementById('fdock').children].map(e=>e.id).filter(Boolean).join(',');
   o.left=document.getElementById('avfdock').children.length;
@@ -271,7 +271,8 @@ console.log('\n=== the 21 questions, each through the ten points ===');
  ok(nm.speech,'Throat reads Speech on its point, its key still voice');
  ok(nm.sign==='Believer mask'&&nm.cap==='Believer'&&nm.rail==='Believer','Ideological reads Believer on its sign, the hero and the Mask section, '+JSON.stringify(nm));
  ok(nm.key&&nm.named==='Ideological','and the row\'s own name, its identity, is unchanged; maskNamed answers to Believer');
- ok(fl.here==='actbar,keylo'&&fl.six===6&&fl.flowShown,'the six and Flow stand on the Avatar rail, '+fl.here);
+ /* 11 December: the six stand under the Layers ring on the stage, Flow stays on the rail */
+ ok(fl.here==='keylo'&&fl.six===6&&fl.flowShown,'Flow stands on the Avatar rail and the six under the Layers ring, '+fl.here+' '+fl.six);
  ok(/actbar,keylo$/.test(fl.home)&&fl.left===0,'and go home to the Field in its own order, '+fl.home);
 
  /* AVATAR, BOUNDARY AND MASKS, 21 November, his words: "we're going to

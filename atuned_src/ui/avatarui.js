@@ -1014,7 +1014,10 @@ function avFigLaysHTML(){
   +(AVF.open?'<div class="avf-lm" role="group" aria-label="Layers">'+AV_LAYERS.map(function(L){var on=!!ov[L.k];
    return '<button type="button" class="avf-lt'+(on?' on':'')+'" data-avlay="'+L.k+'" aria-pressed="'+on+'"'
     +' data-tip-t="'+esc(L.nm)+'" data-tip="'+esc(u(L.term))+'">'+avSvg('<path d="'+L.ic+'"/>')+'<span>'+esc(L.nm)+'</span></button>';}).join('')+'</div>':'')
-  +'</div>';}
+  /* THE SIX MOVES STAND UNDER THE LAYERS RING, 11 December, his red pen:
+     "The 6 child icons go underneath the face icon." The Field's own #actbar,
+     lent here after the paint (avSixPlace), never a copy */
+  +'<div class="avf-six" id="avsix"></div></div>';}
 function avFigMount(st,light){
  if(!AV_FIG_SHOWN)return;
  var slot=document.querySelector('#avbody .avh-figslot'); if(!slot)return;
@@ -2377,6 +2380,10 @@ var AV_CSS=[
  '.avf-lb{width:44px;height:44px;border-radius:50%;border:1px solid var(--edge-2);background:var(--panel);color:var(--mid);display:grid;place-items:center;cursor:pointer;padding:0}',
  '.avf-lb svg,.avf-lt svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}',
  '.avf-lb:hover,.avf-lb.on{color:var(--ink);border-color:var(--accent)}',
+ '#avsix:empty{display:none}',
+ '#avsix #actbar{display:flex;flex-direction:column;gap:8px;margin:0;padding:0}',
+ '#avsix .rb-orb{width:var(--tap);height:var(--tap);min-width:0;padding:0;margin:0;border:0;background:none;box-shadow:none;display:grid;place-items:center}',
+ '#avsix .fb-nm{display:none}',
  '.avf-lm{display:flex;flex-direction:column;gap:8px;padding:8px;border-radius:16px;border:1px solid var(--edge-2);background:var(--panel);box-shadow:0 10px 24px rgba(0,0,0,.32)}',
  '.avf-lt{position:relative;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 16px 0 12px;border-radius:999px;border:1px solid var(--edge-2);'
   +'background:none;color:var(--mid);font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}',
@@ -2799,7 +2806,7 @@ function renderAvatar(){
   h+='<section class="av-arch"><div class="av-row2 av-archg">'+W2.html+avDetail(st,W2.sel)+'</div></section>';}
  /* the intake host goes home before the paint, which would otherwise take it,
     and so do the left rail's two sections when a phone had lent them here */
- avIqHome(); avDetHome(); avFieldLend();
+ avIqHome(); avDetHome(); avFieldLend(true);
  host.innerHTML=h+'</div>';
  avShowIntake(); avDetPlace();
  AV.sig=avSig();
@@ -2808,7 +2815,7 @@ function renderAvatar(){
  /* the figure is moved into the fresh ring's slot after the paint, and the
     three rail sections read the same state the stage was drawn from: the
     point and the mask on the left, the summary on the right */
- avFigMount(st); avInspPaint(st);
+ avFigMount(st); avFieldLend(); avInspPaint(st);
  /* Source AI's question in Insight on Becoming, and on any other view the
     panel handed back to its own reading rather than left asking */
  if(!avAiPaint()&&document.querySelector('#insight .avai')&&typeof railInsight==='function')railInsight();
@@ -2830,11 +2837,15 @@ var AV_DET_Q='(max-width:1180px)', AV_DET_SECS=['avinsp','avmkin','avnrg','avfie
    Lent by id, the way kbAnsTake lends the drill panel, and sent home in the
    order #fdock holds them, the six then Flow, its last two children. */
 var AV_FLD=['actbar','keylo'];
-function avFieldLend(){
+function avFieldLend(pre){
  /* only while this tab shows: renderAvatar also paints a hidden page when a
     profile loads elsewhere, and that must not take the Field's own */
  var h=document.getElementById('avfdock'); if(!h||typeof S==='undefined'||S.tab!==TAB.INTAKE)return;
- AV_FLD.forEach(function(id){var e=document.getElementById(id); if(e&&e.parentNode!==h)h.appendChild(e);});}
+ /* the six go under the Layers ring (#avsix) once the stage stands; before
+    a paint they wait in the rail's dock, or the paint would drop them */
+ var six=pre?null:document.getElementById('avsix');
+ AV_FLD.forEach(function(id){var e=document.getElementById(id), to=(id==='actbar'&&six)?six:h;
+  if(e&&e.parentNode!==to)to.appendChild(e);});}
 function avFieldHome(){
  var d=document.getElementById('fdock'); if(!d)return;
  AV_FLD.forEach(function(id){var e=document.getElementById(id); if(e&&e.parentNode!==d)d.appendChild(e);});}
