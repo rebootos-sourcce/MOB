@@ -900,7 +900,7 @@ function anaMaskCard(r,nm){
  var sb=(m2.bands||[]);
  var all=W.filter(function(n){return sb.indexOf(n.b)>=0;}).sort(anaBySq);
  var lv2=all.filter(function(n){return n.sq>=4;});
- var h=anaHead(unp('mask','Mask'),m2.nm,'speaks from '+esc(sb.join(' and ')));
+ var h=anaHead(unp('mask','Mask'),maskSay(m2.nm),'speaks from '+esc(sb.join(' and ')));
  h+=anaKv([['Load',crBadge(sb[0]||'Heart',pct('weight',m2.w)||0,{size:'md',raw:fmtPct('weight',m2.w),title:'The average charge left across these points'})],
   ['Held',anaN(lv2.length)]]);
  h+='<p class="ad-p">'+unpSay('mask')+' This is the age the output takes on the way out. Its load is the average charge left across every address at those points.</p>'

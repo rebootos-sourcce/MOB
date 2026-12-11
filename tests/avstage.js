@@ -38,15 +38,19 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
   const w=t=>new Promise(r=>setTimeout(r,t)), vis=e=>!!e&&e.getClientRects().length>0;
   const idx=PEOPLE.findIndex(x=>/^Ana\b/.test(x.name||''));
   loadP(idx<0?8:idx); setTab(TAB.INTAKE); AV.sub='becoming'; AV.sig=''; renderAvatar(); await w(200);
-  const ring=document.querySelector('#avbody .av-ring.avh'), mk=document.querySelector('#avbody .avmk2');
+  /* the figure stands alone on the stage since 11 December, his red pen:
+     no ring round it, and the five signs are the Mask section's picker */
+  const ring=document.querySelector('#avbody .avb-fig'), mk=document.querySelector('#avbody .avmk2');
   const o={ring:vis(ring), masks:vis(mk), left:ring&&mk?ring.getBoundingClientRect().right<=mk.getBoundingClientRect().left+1:false,
-   pill:document.querySelectorAll('#avbody [data-avsub="masks"]').length, signs:document.querySelectorAll('#avbody .avmk2 [data-avmask]').length,
-   roster:MASKS_READ.length, first:(document.querySelector('#avbody .avmk2 [data-avmask]')||{dataset:{}}).dataset.avmask};
+   pill:document.querySelectorAll('#avbody [data-avsub="masks"]').length, signs:document.querySelectorAll('#avmkin .avmk-rail [data-avmask]').length, stageSigns:document.querySelectorAll('#avbody [data-avmask]').length,
+   roster:MASKS_READ.length, first:(document.querySelector('#avmkin [data-avmask]')||{dataset:{}}).dataset.avmask,
+   ringGone:!document.querySelector('#avbody .av-ring')&&!document.querySelector('#avbody [data-avsat]'), under:!document.querySelector('#avbody .avh-work,#avbody .avh-under,#avbody .avq,#avbody .avpot'),
+   pick7:document.querySelectorAll('#avinsp .avin-pick [data-avsat]').length};
   /* the mask that carries the most stories on this person, so the squares
      have something to count */
   let best=MASKS_READ[0], bn=-1; const st=avState();
   MASKS_READ.forEach(m=>{const n=(typeof avmkRead==='function')?avmkRead(m,st.r).n:0; if(n>bn){bn=n;best=m;}});
-  const btn=document.querySelector('#avbody [data-avmask="'+best.nm+'"]'); if(btn){btn.click(); await w(120);}
+  const btn=document.querySelector('#avmkin [data-avmask="'+best.nm+'"]'); if(btn){btn.click(); await w(120);}
   const st2=avState();
   o.pick=best.nm; o.want=(typeof bmMaskRead==='function'&&typeof avmkK==='function')?bmMaskRead(avmkK(best),st2.r).px.length:-1;
   o.lit=document.querySelectorAll('#avbody .avmk-hsvg .avmk-px.on').length;
@@ -58,7 +62,9 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
  ok(s.ring&&s.masks,'the figure and the masks are on screen at once, '+JSON.stringify([s.ring,s.masks]));
  ok(s.left,'the figure stands left of the masks');
  ok(s.pill===0,'no Masks pill is left to swap one for the other, '+s.pill+' found');
- ok(s.signs===s.roster&&s.first==='Child','all five signs beside the hero, Child on top, '+s.signs+' '+s.first);
+ ok(s.signs===s.roster&&s.first==='Child'&&s.stageSigns===0,'all five signs are the Mask section\'s picker, Child first, none on the stage, '+s.signs+' '+s.first);
+ ok(s.ringGone&&s.pick7===7,'no ring and no satellite on the stage, and the seven points are the Point section\'s picker, '+s.pick7);
+ ok(s.under,'nothing stands under the stage');
  ok(s.want>0&&s.lit===s.want,'one lit square per story the Body figure\'s own reading places, '+s.lit+' against '+s.want+' on '+s.pick);
  ok(s.frames>=s.sabs&&s.sabs>0,'a frame round every saboteur\'s block, '+s.frames+' frames for '+s.sabs);
  ok(s.frameCol,'every frame wears its saboteur\'s colour, never the default grey');
@@ -71,10 +77,10 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
   const o={open:!document.body.classList.contains('lshut'), point:vis(sec('avinsp')), mask:vis(sec('avmkin')),
    pointLeft:!!sec('avinsp')&&sec('avinsp').dataset.rail==='left', maskLeft:!!sec('avmkin')&&sec('avmkin').dataset.rail==='left'};
   const pick=avMaskPick().nm; o.reads=(document.querySelector('#avmkin .avin-t b')||{}).textContent===pick;
-  const other=MASKS_READ.filter(m=>m.nm!==pick)[0].nm, el=document.querySelector('#avbody [data-avmask="'+other+'"]');
-  if(el){el.dispatchEvent(new MouseEvent('mouseenter')); await w(40);}
-  o.look=(document.querySelector('#avmkin .avin-t b')||{}).textContent===other;
-  if(el){el.dispatchEvent(new MouseEvent('mouseleave')); await w(40);}
+  const other=MASKS_READ.filter(m=>m.nm!==pick)[0].nm, el=document.querySelector('#avmkin [data-avmask="'+other+'"]');
+  if(el){el.click(); await w(80);}
+  o.look=(document.querySelector('#avmkin .avin-t b')||{}).textContent===other&&(document.querySelector('#avbody .avmk-cap b')||{}).textContent===other;
+  const el2=document.querySelector('#avmkin [data-avmask="'+pick+'"]'); if(el2){el2.click(); await w(80);}
   o.back=(document.querySelector('#avmkin .avin-t b')||{}).textContent===pick;
   const row=document.querySelector('#avmkin [data-avmksab]');
   if(row){row.click(); await w(60);}
@@ -86,7 +92,7 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
  ok(l.open,'the left column is open on arrival on the Avatar');
  ok(l.point&&l.mask&&l.pointLeft&&l.maskLeft,'Point and Mask stand in the left rail, '+JSON.stringify(l));
  ok(l.reads,'the Mask section reads the mask picked');
- ok(l.look&&l.back,'a hover on another sign shows it in the rail and leaving puts the picked one back');
+ ok(l.look&&l.back,'a press on a sign in the Mask section picks that mask for the section and the hero both, and back');
  ok(l.stories>0&&l.own,'a saboteur pressed opens its stories in the person\'s own words, never a date, '+l.stories);
  ok(l.tipped===3,'three values, each label carrying its meaning on hover and tap, '+l.tipped);
 
@@ -105,12 +111,12 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
  /* the 6 December review of this layout, its five blocking findings */
  const v=await p.evaluate(()=>{
   const top=k=>{const e=document.querySelector('#rpanel .lsec[data-sec="'+k+'"]'); return e&&e.getClientRects().length?e.getBoundingClientRect().top:null;};
-  const lens=document.querySelector('#avbody .avf'), disc=document.querySelector('#avbody .avmk-hsvg circle');
+  const lens=document.querySelector('#avbody .avs-stage.avs-big'), disc=document.querySelector('#avbody .avmk-hsvg circle');
   return {sum:top('avsum'), ins:top('you'), lead:[...document.querySelectorAll('#avsum .avin-l')].map(e=>e.textContent.trim()),
    lens:lens?getComputedStyle(lens).backgroundColor:'', disc:disc?getComputedStyle(disc).fill:''};});
  ok(v.sum!==null&&v.ins!==null&&v.sum<v.ins,'the summary rail opens on Summary, Insight under it, '+v.sum+' '+v.ins);
  ok(v.lead.indexOf('Lead')>=0&&v.lead.indexOf('Mask')<0,'the Summary field is Lead, so Mask names one mask on screen, '+v.lead.join(','));
- ok(!!v.lens&&v.lens===v.disc,'the figure\'s lens and the mask hero stand on one disc ground, '+v.lens+' against '+v.disc);
+ ok(!!v.lens&&v.lens===v.disc,'the figure and the mask hero stand on one disc ground, the stage\'s own, '+v.lens+' against '+v.disc);
 
  console.log('\n=== the Harmonics info card lands where it can be seen ===');
  const h=await p.evaluate(async()=>{
@@ -146,13 +152,14 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
      masks used to be checked as one stack; each is checked in its pane. */
   const sh=e=>!!e&&e.getClientRects().length>0&&e.getBoundingClientRect().width>0;
   const q=s=>document.querySelector(s);
-  const pane=()=>({ring:sh(q('#avbody .av-ring.avh')), mk:sh(q('#avbody .avmk2')), pt:sh(q('.lsec[data-sec="avinsp"]')),
-   mkin:sh(q('.lsec[data-sec="avmkin"]')), stage:sh(q('#stage')), rcol:sh(q('#rcol')), work:sh(q('#avbody .avh-work'))});
+  const pane=()=>({ring:sh(q('#avbody .avb-fig')), mk:sh(q('#avbody .avmk2')), pt:sh(q('.lsec[data-sec="avinsp"]')),
+   mkin:sh(q('.lsec[data-sec="avmkin"]')), stage:sh(q('#stage')), rcol:sh(q('#rcol')), work:sh(q('#avinsp .avin-work'))});
   const o={sw:sh(q('#avpn')), btns:[...document.querySelectorAll('#avpn [data-avpn]')].map(e=>e.getBoundingClientRect()), fig:pane()};
   q('[data-avpn="mask"]').click(); await w(60);
   o.mask=pane();
-  const sg=[...document.querySelectorAll('#avbody .avmk-rail [data-avmask]')].map(e=>e.getBoundingClientRect());
-  o.row=sg.length>1&&Math.abs(sg[0].top-sg[1].top)<2; o.tap=sg.every(r=>r.width>=44&&r.height>=44);
+  const sg=[...document.querySelectorAll('#avmkin .avmk-rail [data-avmask]')].map(e=>e.getBoundingClientRect());
+  /* one row by their centres: the picked sign is drawn a little larger */
+  o.row=sg.length>1&&sg.every(r=>Math.abs((r.top+r.bottom)/2-(sg[1].top+sg[1].bottom)/2)<2); o.tap=sg.every(r=>r.width>=44&&r.height>=44);
   q('[data-avpn="sum"]').click(); await w(60);
   o.sum=pane(); o.swSum=sh(q('#avpn'));
   q('[data-avpn="fig"]').click(); await w(60);
@@ -161,17 +168,17 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
  const B=m.btns, gaps=B.slice(1).map((r,i)=>Math.round(r.left-B[i].right)), wd=B.map(r=>Math.round(r.width));
  ok(m.sw&&B.length===3&&gaps.every(g=>g===gaps[0])&&wd.every(x=>Math.abs(x-wd[0])<=1)&&B.every(r=>r.height>=44),
   'the pane switch is three even buttons, each at least 44 high, gaps '+gaps+' widths '+wd);
- ok(m.fig.ring&&!m.fig.mk&&m.fig.pt&&!m.fig.mkin&&m.fig.work&&!m.fig.rcol,'Avatar pane: the figure, Point and the work, '+JSON.stringify(m.fig));
+ ok(m.fig.ring&&!m.fig.mk&&m.fig.pt&&!m.fig.mkin&&m.fig.work&&!m.fig.rcol,'Avatar pane: the figure, and Point with the release line in it, '+JSON.stringify(m.fig));
  ok(!m.mask.ring&&m.mask.mk&&!m.mask.pt&&m.mask.mkin&&!m.mask.work&&!m.mask.rcol,'Mask pane: the masks and Mask, '+JSON.stringify(m.mask));
  ok(!m.sum.stage&&m.sum.rcol&&m.swSum,'Summary pane: the right rail, the switch still there, '+JSON.stringify(m.sum));
  ok(m.row&&m.tap,'the five signs are a row, each at least 44 pixels, '+JSON.stringify(m.row)+' '+m.tap);
  ok(m.over,'no sideways scroll');
  const d=await p.evaluate(()=>{const st=document.querySelector('#avbody .avs-stage'), pt=document.querySelector('.lsec[data-sec="avinsp"]'),
-   ai=document.querySelector('#avbody .avh-work');
+   ai=null;
   return {inSlot:!!pt&&!!pt.closest('#avdetail'), after:st&&pt?pt.getBoundingClientRect().top>=st.getBoundingClientRect().bottom-1:false,
-   before:pt&&ai?pt.getBoundingClientRect().bottom<=ai.getBoundingClientRect().top+1:false,
+   before:!document.querySelector('#avbody .avh-work'),
    lcol:getComputedStyle(document.getElementById('lcol')).display};});
- ok(d.inSlot&&d.after&&d.before,'on a phone Point and Mask come right after the stage, before Source AI, '+JSON.stringify(d));
+ ok(d.inSlot&&d.after&&d.before,'on a phone Point and Mask come right after the stage, and no work row stands under them, '+JSON.stringify(d));
  ok(d.lcol==='none','and the emptied left column is not left standing as an empty card');
  await p.setViewportSize({width:1600,height:1000}); await p.waitForTimeout(300);
  const back=await p.evaluate(()=>{const pt=document.querySelector('.lsec[data-sec="avinsp"]'); return !!pt&&!!pt.closest('#lpanel')&&!document.body.classList.contains('avdet');});
@@ -181,7 +188,7 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
  const wide=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));
   AV.pane='sum'; avPanePaint(); await w(60);
   const sh=e=>!!e&&e.getClientRects().length>0&&e.getBoundingClientRect().width>0, q=s=>document.querySelector(s);
-  const o={sw:sh(q('#avpn')), ring:sh(q('#avbody .av-ring.avh')), mk:sh(q('#avbody .avmk2')), rcol:sh(q('#rcol')), stage:sh(q('#stage'))};
+  const o={sw:sh(q('#avpn')), ring:sh(q('#avbody .avb-fig')), mk:sh(q('#avbody .avmk2')), rcol:sh(q('#rcol')), stage:sh(q('#stage'))};
   AV.pane='fig'; avPanePaint(); return o;});
  ok(!wide.sw&&wide.ring&&wide.mk&&wide.rcol&&wide.stage,'at 1600 the pane switch is not drawn and every column stands, '+JSON.stringify(wide));
 

@@ -6086,9 +6086,11 @@ const kh=await page.evaluate(async()=>{
  CURP.avatar={built:true,at:new Date().toISOString(),pairs:[{be:'Someone who stays close when it gets hard.',notbe:line,seat:'Heart'}]};
  CURP.story={entries:[{t:new Date().toISOString(),text:line,imprints:1,bands:{}}]};
  AV.seat='Heart'; AV.face='story'; AV.tag=null; AV.tagOpen=false; renderAvatar();
- const host=document.getElementById('avbody'), $=s=>host.querySelector(s);
+ /* the seven points, the tags and the menu are the left rail's Point
+    section since 11 December (his red pen), so the page is the host */
+ const host=document.body, $=s=>host.querySelector(s);
  o.lede=($('.avh-lede')||{}).textContent;
- o.rings=host.querySelectorAll('.avh [data-avsat]').length;
+ o.rings=host.querySelectorAll('#avinsp .avin-pick [data-avsat]').length;
  o.prose=!!$('.avs-story');
  /* since round LO the menu sits under the ring and the two boxes take the
     ring's two sides, so what the ring must out measure is either column.
@@ -6101,8 +6103,8 @@ const kh=await page.evaluate(async()=>{
     without breaking the even halves he ruled. KH's "the majority of the
     space" now reads as the ring filling its own half and out measuring
     what stands beside it, the mask hero. */
- o.hero=$('.avh').getBoundingClientRect().width;
- o.half=$('.avs-fighalf').getBoundingClientRect().width;
+ o.hero=$('#avbody .avb-fig').getBoundingClientRect().width;
+ o.half=$('#avbody .avs-fighalf').getBoundingClientRect().width;
  o.menu=Math.max(...[...host.querySelectorAll('.avmk-hero')].map(x=>x.getBoundingClientRect().width));
  o.tags=[...host.querySelectorAll('[data-avtag]')].map(x=>x.dataset.avtag);
  o.charge=avLexOf('Heart','Charge');
@@ -6142,8 +6144,8 @@ const kh=await page.evaluate(async()=>{
    all, not merely emptied, so the check now holds the opposite: the host
    carries no lede element rather than one line held constant. */
 ok(kh.lede===undefined,'Becoming carries no lede any more, round LV, got '+kh.lede);
-ok(kh.rings===7&&!kh.prose,'seven rings to select, and no seat prose, got '+kh.rings+' rings, prose '+kh.prose);
-ok(kh.menu>0&&kh.hero>=kh.half-1&&kh.hero>kh.menu,'the ring fills its half of the stage and out measures the mask hero beside it, ring '
+ok(kh.rings===7&&!kh.prose,'seven points to select in the Point section, and no seat prose, got '+kh.rings+' rings, prose '+kh.prose);
+ok(kh.menu>0&&kh.hero>=kh.half-1,'the figure fills its half of the stage, no ring round it, figure '
  +Math.round(kh.hero)+' in a half of '+Math.round(kh.half)+', mask hero '+Math.round(kh.menu));
 ok(kh.tags.includes('Sad')&&kh.tags.includes('Happy')&&kh.tags.includes('Rejection'),
  'the found tags are the fetter, its replacement state and the fetter the words named, got '+JSON.stringify(kh.tags));

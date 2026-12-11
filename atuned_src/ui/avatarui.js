@@ -157,11 +157,16 @@ var AV={sel:null, area:null, arch:null, trace:null, q:null,
 var AV_KEY='atuned-avatar-side';
 /* the seven areas and their angles are redesign-GG's own, so a satellite sits
    where it sat on the page he approved. The one word names are placeholders
-   for his ruling and are marked as such in the report that carried them. */
+   for his ruling and are marked as such in the report that carried them.
+   THROAT READS SPEECH, AVF-40, 11 December, the V14 review's own proposed
+   word, applied as the team's pick and open to his correction: Voice is
+   also the name of the spoken narration switch on Release and the Story, so
+   one word was two concepts. Only nm moved: k stays voice, so AV_IC.voice,
+   data-avsat="voice", data-avpt and every gate that presses it keep it. */
 var AV_AREAS=[
  {k:'meaning', b:'Crown',   nm:'Meaning',  about:'purpose, faith, what it is for', a:-90},
  {k:'clarity', b:'3rd Eye', nm:'Clarity',  about:'seeing straight, deciding',      a:-38.57},
- {k:'voice',   b:'Throat',  nm:'Voice',    about:'saying it, being heard',         a:-141.43},
+ {k:'voice',   b:'Throat',  nm:'Speech',    about:'saying it, being heard',         a:-141.43},
  {k:'love',    b:'Heart',   nm:'Love',     about:'partner, family, closeness',     a:12.86},
  {k:'drive',   b:'Solar',   nm:'Drive',    about:'work, will, pressure',           a:167.14},
  {k:'pleasure',b:'Sacral',  nm:'Pleasure', about:'desire, play, making things',    a:64.29},
@@ -900,7 +905,17 @@ var AV_LAYERS=[
  {k:'aura', nm:'Auric field', term:'auric field',
   ic:'M12 8.4m-2.3 0a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0-4.6 0M8.2 18.4c.6-2.8 1.9-4.2 3.8-4.2s3.2 1.4 3.8 4.2M12 2.8a9.2 9.2 0 1 1 0 18.4a9.2 9.2 0 1 1 0-18.4'},
  {k:'ebody', nm:'Energy body', term:'energy body',
-  ic:'M12 4.6m-1.9 0a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0-3.8 0M12 8v7M12 15l-3 5.4M12 15l3 5.4M7.4 10.6h9.2M3.6 12.6a8.4 3 0 1 0 16.8 0'}];
+  ic:'M12 4.6m-1.9 0a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0-3.8 0M12 8v7M12 15l-3 5.4M12 15l3 5.4M7.4 10.6h9.2M3.6 12.6a8.4 3 0 1 0 16.8 0'},
+ /* THE WHOLE MASK ON THE BODY, 11 December, the 6 December backlog's
+    "visible full mask reading": the hero reads one mask place by place, and
+    the Body tab already has the switch that reads them all at once on the
+    figure, its Masks key (BMOVL.masks, ui/map.js), drawing every mask's
+    patch and a dot per story where it sits. The same switch, the same icon,
+    here: it sets the lens's own view (BMVIEW.avfig.on), never the Body
+    page's. The avfig view left the masks off when the figure was a small
+    lens, as noise at that size; the figure fills its half now. Open to every
+    tier, like the masks themselves (open:true), so no lock is applied. */
+ {k:'masks', nm:'Masks', term:'mask', open:true, ic:'M4 7.5h16v4.5a8 8 0 01-16 0zM8.2 11.4h2.6M13.2 11.4h2.6'}];
 /* the Layers ring itself: three plates stacked, stroked */
 var AV_LAY_IC='<path d="M12 4.5l8.5 4.2L12 13 3.5 8.7z"/><path d="M3.5 12.3L12 16.6l8.5-4.3"/><path d="M3.5 15.9L12 20.2l8.5-4.3"/>';
 var AVF={el:null, sc:null, raf:0, last:0, live:false, open:false, ov:null, dirty:true, auraKey:''};
@@ -943,7 +958,7 @@ function avFigSave(o){AVF.ov=o; try{localStorage.setItem(AVF_KEY,JSON.stringify(
 /* the layers a switch is on for AND the plan can see. A layer switched on
    and then locked by a lapsed plan draws nothing, and its switch reads off */
 function avFigWant(){var ov=avFigOv();
- return AV_LAYERS.filter(function(L){return ov[L.k]&&(typeof lockSees!=='function'||lockSees(L.k));}).map(function(L){return L.k;});}
+ return AV_LAYERS.filter(function(L){return ov[L.k]&&(L.open||typeof lockSees!=='function'||lockSees(L.k));}).map(function(L){return L.k;});}
 /* the one press that picks a seat, from its ring on the orbit or its point
    on the figure: the menu turns to that seat's story, and a tag chosen on
    another seat does not follow it there */
@@ -1004,8 +1019,19 @@ function avFigMount(st,light){
  if(!AV_FIG_SHOWN)return;
  var slot=document.querySelector('#avbody .avh-figslot'); if(!slot)return;
  var el=avFigEl(); if(el.parentNode!==slot)slot.appendChild(el);
- el.querySelector('.avf-pts').innerHTML=avFigPts(st);
+ /* AT A PAST STOP ON THE HARMONICS STRIP, AVF-35, the seven points read
+    that frame (avhStage) and everything else in the lens is today's: the
+    Body's canvas paints off W and the layers off the live reading, and a row
+    kept neither. So the lens wears .was, which sinks the canvas to a grey
+    ground and takes the layers off, and only the points are drawn at full
+    strength, because only they are that date. The team's pick, open. */
+ var at=(typeof avhStage==='function')?avhStage(st):st;
+ el.classList.toggle('was',!!at.past);
+ el.querySelector('.avf-pts').innerHTML=avFigPts(at);
  if(light)return;
+ /* the Masks layer is the lens view's own switch, and a past stop draws
+    none, because the patches read today's stories */
+ if(typeof BMVIEW!=='undefined'&&BMVIEW.avfig)BMVIEW.avfig.on.masks=(!at.past&&avFigWant().indexOf('masks')>=0)?1:0;
  if(typeof bmRender==='function')bmRender(st.r,el.querySelector('#avfig'));
  avFigScene(st);}
 /* THE LAYERS ARE CHCLOUD'S SCENE, the Character page's torus of round PE,
@@ -1017,7 +1043,9 @@ function avFigMount(st,light){
    stage of its own. It is made only when a layer is first switched on, so a
    person who never opens Layers pays nothing for it. */
 function avFigScene(st){
- var want=avFigWant(), el=AVF.el; if(!el)return;
+ /* the scene is the torus, the aura and the energy body; Masks is drawn by
+    the Body's own renderer and never needs a scene made for it */
+ var want=avFigWant().filter(function(k){return k!=='masks';}), el=AVF.el; if(!el)return;
  var aura=el.querySelector('.avf-aura');
  if(!want.length||typeof CHC==='undefined'){
   if(AVF.sc){if(AVF.sc.cv&&AVF.sc.cv.parentNode)AVF.sc.cv.parentNode.removeChild(AVF.sc.cv); AVF.sc=null;}
@@ -1078,7 +1106,8 @@ function avFigBind(host){
  if(lb)lb.onclick=function(){AVF.open=!AVF.open; renderAvatar();
   var f=document.querySelector('#avbody '+(AVF.open?'[data-avlay]':'[data-avlays]')); if(f)f.focus();};
  host.querySelectorAll('[data-avlay]').forEach(function(el){
-  if(typeof lockApply==='function')lockApply(el,el.getAttribute('data-avlay'),{corner:true});
+  var LL=AV_LAYERS.filter(function(L){return L.k===el.getAttribute('data-avlay');})[0];
+  if(typeof lockApply==='function'&&!(LL&&LL.open))lockApply(el,el.getAttribute('data-avlay'),{corner:true});
   el.onclick=function(){
    if(el.getAttribute('aria-disabled')==='true')return;
    var k=el.getAttribute('data-avlay'), ov={}, o=avFigOv(); for(var x in o)ov[x]=o[x];
@@ -1105,8 +1134,12 @@ function avInspHTML(st){
  var x=st.bySeat[b], P=x?avPoles(x.pair.notbe).slice(0,1):[];
  var val=function(term,label,v){
   return '<div class="avin-v"><span class="avin-l">'+unp(term,label)+'</span><b class="avin-n">'+v+'</b></div>';};
- return '<div class="avin" style="--c:'+seatCol(b)+'">'
-  +'<div class="avin-hd">'+avSvg(AV_IC[A.k],'avin-ic')+'<span class="avin-t"><b>'+esc(A.nm)+'</b><i>'+esc(AV_THE[b])+'</i></span></div>'
+ return '<div class="avin" style="--c:'+seatCol(b)+'">'+avPickHTML(st)
+  +'<div class="avin-hd">'+avSvg(AV_IC[A.k],'avin-ic')+'<span class="avin-t"><b>'+esc(A.nm)+'</b><i>'+esc(AV_THE[b])+'</i></span>'
+  /* the point's reading, a drill the person opens (avReadDrill). Not at a
+     past stop: what it lists is today's addresses, which a row never kept */
+  +(unread||st.past?'':'<button type="button" class="avin-rd" data-avidread aria-label="What '+esc(AV_THE[b])+' holds" data-tip-t="'+esc(A.nm)+'" data-tip="What '+esc(AV_THE[b])+' holds, heaviest first.">'
+   +avSvg('<circle cx="12" cy="12" r="9.2"/><path d="M12 11v5.4"/><circle cx="12" cy="7.8" r=".6"/>')+'</button>')+'</div>'
   +'<div class="avin-vals">'
   +val('charge','Charge',unread?PCT_DASH:(p?p+'<small>%</small>':PCT_DASH))
   +val('cleared','Cleared',a.pct==null?PCT_DASH:fmtPct('complete',a.pct))
@@ -1117,7 +1150,7 @@ function avInspHTML(st){
   +(P.length?'<div class="avin-pole"><span class="avh-from">'+avChildIc(P[0].from,'avh-gl')+esc(P[0].from)+'</span>'
    +avSvg(AV_ARROW,'avh-arr')+'<span class="avh-to">'+esc(P[0].to)+'</span></div>':'')
   +'<button type="button" class="btn avin-go" data-avifield>'+avSvg('<circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="3.4"/>')+'Open in the Field</button>'
-  +'</div>';}
+  +avPointWork(st)+'</div>';}
 /* A DRILL OPENED ON THIS PAGE LANDS IN THE POINT SECTION, ported 6 December
    from branch avatar-finish-6dec (5b296bcb). Selection is hidden on this tab,
    so rdShell, which writes into Selection's #rdrill, wrote into a 0 by 0 box
@@ -1131,6 +1164,42 @@ function avDrill(k,html){
  AV.drill={sub:AV.sub, k:k, html:html};
  if(typeof S!=='undefined'&&S.tab===TAB.INTAKE)avInspPaint(avState());
  var b=document.querySelector('#avinsp [data-avidback]'); if(b)b.focus();}
+/* THE DRILLS, AVF-S3a, 11 December: a reading, a mask place and a milestone,
+   all through avDrill above, the one host this page has. The milestone is
+   Harmonics' info ring (avhInfo) and the reading is a press on one of
+   Source AI's lines there (avhLineDrill), both in ui/avharm.js. The mask
+   place is here, and so is one more the Point earns on its own:
+
+   A POINT: the addresses at the picked point that carry charge, heaviest
+   first, each with its charge, read off W exactly as the Point's own Charge
+   is read off r.seats, so the card is what the number is made of. */
+var AV_RD_MAX=8;
+function avReadDrill(b){
+ var A=AV_OF[b]; if(!A)return;
+ var L=W.filter(function(n){return n.b===b&&n.sq>0;}).sort(function(x,y){return y.sq-x.sq;});
+ var h='<div class="pm-eye">'+esc(A.nm)+', '+esc(AV_THE[b])+'</div>'
+  +'<p class="ad-p avin-p">'+unpSay('charge')+'</p>'
+  +(L.length?'<ul class="avr-list">'+L.slice(0,AV_RD_MAX).map(function(n){
+    return '<li class="avr-row" style="--c:'+seatCol(b)+'"><span class="avr-t"><b>'+esc(avTagNm(n.k))+'</b><i>'+fmtPct('weight',n.sq)+'</i></span></li>';}).join('')+'</ul>'
+   +(L.length>AV_RD_MAX?'<p class="avin-h">'+(L.length-AV_RD_MAX)+' more, lighter</p>':'')
+  :'<p class="avr-none">Nothing held here.</p>');
+ avDrill('point',h);}
+/* A MASK PLACE: one story under the mask on screen, found by its own id
+   (data-avsid, AVF-37) in the same reading the hero drew, so the card names
+   the saboteur the frame round it names. The person's own words, so they
+   are printed. */
+function avPlaceDrill(id){
+ if(typeof avmkRead!=='function'||typeof MASKS_READ==='undefined')return;
+ var m=(AVMK.hov&&MASKS_READ.filter(function(x){return x.nm===AVMK.hov;})[0])||avMaskPick();
+ var rd=avmkRead(m,avState().r), x=rd.px.filter(function(p){return p.s&&String(p.s.id)===String(id);})[0];
+ if(!x)return;
+ var cl=x.c>=0?rd.cl[x.c]:null, seats=[];
+ Object.keys(x.s.ids||{}).forEach(function(i){var n=BY[i]; if(n&&seats.indexOf(n.b)<0)seats.push(n.b);});
+ var t=avmkText(x.s);
+ var h='<div class="pm-eye">'+esc(maskSay(m.nm))+' mask, one story</div>'
+  +(t?'<p class="ad-p avin-p" data-say="reading">“'+esc(t.length>280?t.slice(0,277)+'...':t)+'”</p>':'')
+  +'<p class="avin-h">'+(cl?esc(cl.nm):'No saboteur')+(seats.length?', at '+esc(seats.map(function(b2){return AV_OF[b2]?AV_OF[b2].nm:b2;}).join(', ')):'')+'</p>';
+ avDrill('place',h);}
 function avDrillHTML(){
  return '<div class="avin avin-dr" data-avidrill="'+esc(AV.drill.k)+'">'
   +'<button type="button" class="btn avin-back" data-avidback>'+avSvg('<path d="M15 5l-7 7 7 7"/>')+'Back</button>'
@@ -1147,6 +1216,12 @@ function avInspPaint(st){
  var bk=el.querySelector('[data-avidback]');
  if(bk)bk.onclick=function(){AV.drill=null; avInspPaint(avState());
   var g=document.querySelector('#avinsp button'); if(g)g.focus();};
+ var rdb=el.querySelector('[data-avidread]');
+ if(rdb)rdb.onclick=function(){avReadDrill(st.seat);};
+ /* the picker, the box and the menu moved here from the stage and keep the
+    stage's own handlers: avBind run on this section, the same function */
+ if(!dr)avBind(el,st,true);
+ avShowIntake();
  var go=el.querySelector('[data-avifield]');
  /* the Field at the same reading: it reads the record that is open, the one
     this point was read off, so the route carries nothing and changes nothing */
@@ -1460,9 +1535,9 @@ function avSides(st){
    Release left and becoming right is his 20 September ruling and it
    holds, it only moved from flanking the ring to under it. The form is the
    row, so data-avform stays on the row while a pair is being written
-   (avSides says why). Under 980 of the page's own width Source AI takes the
-   row's top and the two lines share the line under it; under 560 all three
-   stack, release first. */
+   (avSides says why). Source AI's question left the middle for the Insight
+   panel on 11 December, AVF-S3a (avAiPaint), so the row is the two lines,
+   and under 560 of the page's own width they stack, release first. */
 /* THE ONE DISC GROUND, 6 December, found by the art and UX review in Snow:
    the figure's lens stood black beside a mask hero drawn on the light page,
    two lightings on one stage. The lens is the Body's stage, BMC.stage, on
@@ -1473,18 +1548,52 @@ function avSides(st){
    signs already sit on the Character page's own dark disc on every
    lighting, so all three agree without a second token. */
 function avDisc(){return (typeof BMC!=='undefined')?'rgb('+BMC.stage.join(',')+')':'var(--sunk)';}
+/* THE STAGE IS THE BODY AND THE MASK, AND NOTHING ELSE, 11 December, his
+   red pen on the built page: the body fills the centre, "that weird gray
+   border around it is gone because it's not there in the field, the body of
+   the compass", and "you've got nothing beneath the body because everything's
+   moving to the left and right rail." So the ring, its seven satellites and
+   its Whole track are off the stage (AV_FIG_RING, below, keeps avRing for the
+   day he wants it back); the figure stands in a plain host the Body's own
+   way, on the Body's ground, with the Layers ring in its corner. The seven
+   points are the Point section's picker now, the five masks the Mask
+   section's (avPickHTML, avMkInHTML), the release line and the story menu
+   are the Point section's, the embody line, the names and the review are the
+   right rail's (avRailPaint), and Release first and Potential went right too.
+   The Source AI question was already in Insight (AVF-S3a). */
+var AV_FIG_RING=false;
 function avHero(st){
- var b=st.seat, x=st.bySeat[b], form=!x||AV.edit===x.i, S2=avSides(st);
- return '<div class="avs-stage" style="--c:'+seatCol(b)+';--av-disc:'+avDisc()+'">'
-  +'<div class="avs-half avs-fighalf">'+avRing(st)+'</div>'
+ var b=st.seat;
+ /* with the figure flag off the old ring and its core stand, exactly */
+ var ring=AV_FIG_RING||!AV_FIG_SHOWN, fig=ring?avRing(st):'<div class="avb-fig"><div class="avh-figslot"></div>'+avFigLaysHTML()+'</div>';
+ return '<div class="avs-stage'+(ring?'':' avs-big')+'" style="--c:'+seatCol(b)+';--av-disc:'+avDisc()+'">'
+  +'<div class="avs-half avs-fighalf">'+fig+'</div>'
   +'<div class="avs-half">'+avMaskStage(st)+'</div></div>'
-  /* the slot the left rail's two sections move into on a phone, avDetPlace */
-  +'<div class="avs-detail" id="avdetail"></div>'
-  +'<div class="av-hero avh-row avh-work" style="--c:'+seatCol(b)+'"'+(form?' data-avform="'+b+'"':'')+'>'
-  +'<div class="avh-side avh-l">'+S2[1]+'</div>'
-  +'<div class="avh-ai">'+avAiHTML(st)+'</div>'
-  +'<div class="avh-side avh-r">'+S2[2]+'</div>'
-  +(S2[3]?'<div class="avh-act">'+S2[3]+'</div>':'')+'</div>';}
+  /* the slot the left rail's sections move into on a phone, avDetPlace */
+  +'<div class="avs-detail" id="avdetail"></div>';}
+/* the seven points as the Point section's picker, crown first, the order
+   they stand on the figure. What each carried as a satellite it carries here:
+   the tick for a story written, the held count, the dashed pull ring, and the
+   same words on hover, tap and to a screen reader. */
+function avPickHTML(st){
+ return '<div class="avin-pick" role="group" aria-label="The seven points">'+PMBANDS.map(function(pb){
+  var x=AV_OF[pb.b]; if(!x)return '';
+  var A=st.areas[x.k]||{}, on=st.seat===x.b;
+  var say=(A.set?'Story written.':'Nothing written.')
+   +(st.r.unread||A.held==null?'':' '+(A.held?A.held+(A.held===1?' address':' addresses')+' held.':'Nothing held.'))
+   +(A.first?' '+A.first+(A.first===1?' address goes':' addresses go')+' first in your release, from your avatar.':'');
+  return '<button type="button" class="av-sat avin-pt'+(on?' av-on':'')+(A.first?' avh-first':'')+'" data-avsat="'+x.k+'" style="--c:'+seatCol(x.b)+'"'
+   +' aria-pressed="'+on+'" aria-label="'+x.nm+', '+AV_THE[x.b]+'. '+esc(say)+'" data-tip-t="'+x.nm+', '+AV_THE[x.b]+'" data-tip="'+esc(say)+'">'
+   +avSvg(AV_IC[x.k])
+   +(A.set?'<span class="avs-tick" aria-hidden="true">'+avSvg(AV_OK)+'</span>':'')
+   +(A.held?'<span class="avs-n" aria-hidden="true">'+A.held+'</span>':'')+'</button>';}).join('')+'</div>';}
+/* the work the Point section carries under its reading on Becoming: the
+   release line, the box or the line as written, and the story menu, which
+   loses its own seat head because the section's head already names it */
+function avPointWork(st){
+ if(AV.sub!=='becoming'||st.past)return '';
+ var S2=avSides(st);
+ return '<div class="avin-work" data-avform="'+st.seat+'">'+S2[1]+'</div>'+avMenu(st,true);}
 /* what a written story keeps in the menu under the ring: the tags, the rule,
    and the two presses that change it */
 function avSeatWritten(st,b,x){
@@ -1573,7 +1682,7 @@ function avGraphHTML(st){
  }
  return '<section class="avs-graph" aria-label="Connections">'+b+body+'</section>';
 }
-function avMenu(st){
+function avMenu(st,rail){
  var b=st.seat, A=AV_OF[b], x=st.bySeat[b];
  var tabs='<div class="avs-subs avm-tabs" role="group" aria-label="Menu">'+AV_FACES.map(function(f){var on=AV.face===f[0];
   return '<button type="button" class="avs-sb'+(on?' av-on':'')+'" aria-pressed="'+on+'" data-avface="'+f[0]+'">'+f[1]+'</button>';}).join('')
@@ -1583,7 +1692,7 @@ function avMenu(st){
  var hd='<div class="av-ph avm-hd"><span class="av-pic">'+avSvg(AV_IC[A.k])+'</span>'
   +'<div><div class="av-pn">'+A.nm+'</div><p class="av-pa">'+AV_THE[b]+'</p></div>'
   +(x&&x.c!=null?'<span class="av-pp">'+fmtPct('complete',x.c)+'<small>Whole</small></span>':'')+'</div>';
- return '<aside class="av-card av-panel avm" style="--c:'+seatCol(b)+'">'+tabs+hd
+ return '<aside class="av-card av-panel avm" style="--c:'+seatCol(b)+'">'+tabs+(rail?'':hd)
   +(x&&!editing?avSeatWritten(st,b,x):'')+avGraphHTML(st)+'</aside>';}
 /* what the sniffer hears while the release line is typed: where it lands,
    the person's own words that placed it, and any fetter it named, as chips.
@@ -2057,13 +2166,13 @@ var AV_CSS=[
  ' #avbody .avmk2{grid-template-columns:minmax(0,1fr);gap:16px}',
  ' #avbody .avmk-rail{flex-direction:row;justify-content:center;flex-wrap:wrap;gap:12px}',
  ' .avmk-rail .chp-mk,.avmk-rail .chp-mk svg{width:48px;height:48px}}',
- /* THE WORK ROW under the stage: the release line, Source AI, the embody
-    line, three even columns, and the action centred under all three */
- '#avbody .av-hero.avh-work{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);'
-  +'grid-template-areas:"l ai r" "act act act";align-items:start;gap:16px 24px}',
+ /* THE WORK ROW under the stage: the release line and the embody line, two
+    even columns, and the action centred under both. Source AI's question
+    stood between them until it moved into Insight, AVF-S3a (avAiPaint). */
+ '#avbody .av-hero.avh-work{grid-template-columns:minmax(0,1fr) minmax(0,1fr);'
+  +'grid-template-areas:"l r" "act act";align-items:start;gap:16px 24px}',
  '.avh-work .avh-l{grid-area:l}',
  '.avh-work .avh-r{grid-area:r}',
- '.avh-work .avh-ai{grid-area:ai;min-width:0}',
  /* THE ACTION IS ITS OWN ROW, CENTRED UNDER THE RING, round LV: one button
     for the whole hero instead of one hanging off the embody column alone,
     which was the taller of the two sides purely because it carried the
@@ -2131,12 +2240,50 @@ var AV_CSS=[
  '.avpot-tk{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums;padding:0 2px}',
  '.av-ring.avpot-on .av-sat{transition:opacity .2s}',
  '.avh-side .avm-said .avs-said{margin:0}',
- '.avh-under{display:flex;justify-content:center}',
- '.avh-under .avm{width:100%;max-width:560px}',
- '@container (max-width:980px){',
- ' #avbody .av-hero.avh-work{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"ai ai" "l r" "act act"}}',
+ /* THE STAGE AS HE MARKED IT, 11 December (avHero): the body large, on the
+    Body's own ground, no ring and no circle round it, and the mask beside it.
+    The whole stage takes the disc ground so the figure stands on it the way
+    it stands in the Body's well, and the mask hero's disc reads as part of
+    the same ground rather than a second one. */
+ '.avs-stage.avs-big{background:var(--av-disc)}',
+ '.avb-fig{position:relative;width:100%;max-width:min(100%,calc((100vh - 230px)*.75));aspect-ratio:3/4}',
+ '.avb-fig .avh-figslot{position:absolute;inset:0}',
+ '.avb-fig .avf{border-radius:0;background:transparent!important}',
+ '#avbody .avs-hd1{display:flex;justify-content:center}',
+ '.avsm-save{display:flex;justify-content:center;padding-top:12px}',
+ '.avsm-save .btn{display:inline-flex;align-items:center;gap:8px;min-height:var(--tap)}',
+ '.avsm-save svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}',
+ /* the seven points as the Point section's picker: one row of seven, the
+    satellite's own marks at rail size, even gaps, and the selected one in
+    its seat's colour, the ring's own grammar */
+ '.avin-pick{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}',
+ '.avin-pick .av-sat{position:relative;transform:none;width:100%;min-width:0;left:auto;top:auto;border:1.5px solid color-mix(in srgb,var(--c) 45%,var(--edge-2));background:var(--panel)}',
+ '.avin-pick .av-sat.av-on{border-color:var(--c);box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 30%,transparent)}',
+ '.avin-pick .av-sat:focus-visible{outline:2px solid var(--ink);outline-offset:2px}',
+ '.avin-pick .av-sat svg{width:52%}',
+ '.avin-pick .av-sat.av-on{background:color-mix(in srgb,var(--c) 16%,var(--panel))}',
+ '.avin-pick .av-sat .avs-n{left:auto;right:-6px;top:auto;bottom:-6px;transform:none;min-width:18px;height:18px;padding:0 4px;font-size:11px}',
+ '.avin-pick .av-sat .avs-tick{top:-5px;right:-5px;width:16px;height:16px}',
+ '.avin-pick .av-sat .avs-tick svg{width:10px;height:10px}',
+ '.avin-pick .av-sat.avh-first{border-style:dashed}',
+ /* the work under the point's reading, and the embody half in the right
+    rail: the boxes at rail width, one gap between every part */
+ '.avin-work{display:flex;flex-direction:column;gap:12px}',
+ '.avin-work .avs-col{display:flex;flex-direction:column;gap:8px}',
+ '#avinsp .avm{padding:12px;margin:0}',
+ '#avinsp .avm-tabs{display:grid;grid-template-columns:1fr 1fr}',
+ '#avinsp .avm-tabs .avs-sb{padding:0 8px;font-size:14px;white-space:nowrap}',
+ '#avemb:empty{display:none}',
+ '#avemb{padding:0 16px 16px}',
+ '.avr-who{padding:4px 0 12px}',
+ '.avr-who .avi{justify-content:flex-start}',
+ '.avr-who .avi-ed{grid-template-columns:minmax(0,1fr)}',
+ /* the five signs as the Mask section's picker */
+ '#avmkin .avmk-rail{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:0}',
+ '#avmkin .avmk-rail .chp-mk,#avmkin .avmk-rail .chp-mk svg{width:100%;height:auto;aspect-ratio:1/1}',
+ '#avbody .avmk2{grid-template-columns:minmax(0,1fr)}',
  '@container (max-width:560px){',
- ' #avbody .av-hero.avh-work{grid-template-columns:minmax(0,1fr);grid-template-areas:"l" "ai" "r" "act"}}',
+ ' #avbody .av-hero.avh-work{grid-template-columns:minmax(0,1fr);grid-template-areas:"l" "r" "act"}}',
  '#avbody .av-ring,#avbody .av-wheel{max-width:620px}',
  '#avbody .av-archg{grid-template-columns:minmax(0,3fr) minmax(280px,2fr)}',
  '#avbody .av-panel .av-pn{font-size:20px}',
@@ -2231,6 +2378,9 @@ var AV_CSS=[
  '.avin-hd{display:flex;align-items:center;gap:12px}',
  '.avin-ic{width:40px;height:40px;padding:9px;box-sizing:border-box;border-radius:50%;border:1.5px solid var(--c);fill:none;stroke:var(--c);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}',
  '.avin-t{display:flex;flex-direction:column;gap:2px;min-width:0}',
+ '.avin-rd{margin-left:auto;width:var(--tap);height:var(--tap);display:inline-flex;align-items:center;justify-content:center;border:0;background:none;color:var(--dim);cursor:pointer;border-radius:50%;flex:0 0 auto}',
+ '.avin-rd:hover,.avin-rd:focus-visible{color:var(--ink)}',
+ '.avin-rd svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}',
  '.avin-t b{font-size:16px;font-weight:600;color:var(--ink)}',
  '.avin-t i{font-style:normal;font-size:12.5px;color:var(--dim)}',
  '.avin-vals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}',
@@ -2417,8 +2567,18 @@ var AV_CSS=[
  '.avi-d{font-size:14px;line-height:1.45;color:var(--mid)}',
  '.avi-pen{flex:0 0 auto;width:var(--tap);height:var(--tap);border-radius:50%;border:1px solid var(--edge-2);background:none;color:var(--mid);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}',
  '.avi-pen:hover{color:var(--ink);border-color:var(--accent)}',
- '.avi-add{display:inline-flex;align-items:center;gap:10px;min-height:var(--tap);padding:0 18px 0 12px;border-radius:999px;border:1px dashed var(--edge-2);background:none;color:var(--mid);font:inherit;font-size:15px;cursor:pointer}',
+ '.avi-add{display:inline-flex;align-items:center;gap:8px;min-height:var(--tap);max-width:100%;min-width:0;padding:0 14px 0 12px;border-radius:999px;border:1px dashed var(--edge-2);background:none;color:var(--mid);font:inherit;font-size:15px;cursor:pointer}',
  '.avi-add:hover{color:var(--ink);border-color:var(--accent)}',
+ /* THE BLANK CORNERS, the 6 December review backlog. On a profile with no
+    one named, the two corners are these two pills, and at 1600 "Name who you
+    are releasing" broke over two lines in a 44 pixel pill beside a one line
+    row of pills, measured, the top left corner ragged against the centre; at
+    390 the two stacked at two different widths. One line always, the shorter
+    words a person reads (the full sentence is the press's own label), and on
+    a phone both run the full width, so the two read as one pair. The pill's
+    own gap and right padding came in by two and four to hold it at 1600. */
+ '.avi-add span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}',
+ '.avi-add svg{flex:0 0 auto}',
  '.avi-rv{font-size:13px;color:var(--dim)}',
  '.avi-due{color:var(--ink)}',
  '.avi-rb{min-height:var(--tap)}',
@@ -2449,7 +2609,8 @@ var AV_CSS=[
  '.avi-shed .avi-mk{border-style:dashed;border-color:var(--mid);color:var(--mid)}',
  '#avbody .av>.avi-ed{margin:12px 0 4px}',
  '@container (max-width:860px){#avbody .avs-who{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#avbody .avs-who .avs-subs{grid-column:1/-1;order:-1;justify-self:center}}',
- '@container (max-width:560px){#avbody .avs-who{grid-template-columns:minmax(0,1fr)}#avbody .avs-who .avw{justify-content:flex-start}}',
+ '@container (max-width:560px){#avbody .avs-who{grid-template-columns:minmax(0,1fr)}#avbody .avs-who .avw{justify-content:flex-start}'
+  +'#avbody .avs-who .avw>.avi{flex:1 1 auto}#avbody .avs-who .avi-add{flex:1 1 auto}}',
  /* AVS5, each seat says what it holds. The count is the seat's held
     addresses, set in the seat's colour on the ring's left edge, level with
     its middle: the lower left was tried first and at 1600 the Love badge sat
@@ -2526,17 +2687,20 @@ function avCss(){
    same left and right the columns under it keep, and even either side of the
    middle, by the standing symmetry ruling. An open editor takes the row under
    the header, full width, rather than squeezing into its own third. */
+/* THE TWO NAMES LEFT THIS ROW, 11 December, his red pen: the header is the
+   three pills and nothing beside them. What the two corners did is not lost:
+   naming who is released and who is becoming, and the monthly look, are
+   their own writes (avIdBind), so they moved to the right rail, at the head
+   of Release and of Become (avRailPaint), and nothing else does them. */
 function avHead(st){
- var own=avOwn(), edR=own&&AV.shedEdit, edB=own&&AV.idEdit&&!edR;
- var h='<header class="av-hd avs-top avs-who"><div class="avw avw-l">'+(edR?'':avShedHTML())+'</div>'
+ var h='<header class="av-hd avs-top avs-hd1">'
   +'<div class="avs-subs" role="group" aria-label="Avatar">'
   +avSubsShown().map(function(s){var on=AV.sub===s[0];
    return '<button type="button" class="avs-sb'+(on?' av-on':'')+'" aria-pressed="'+on+'" data-avsub="'+s[0]+'" aria-label="'+s[1]+'"'
     +' data-tip-t="'+s[1]+'">'
     +(s[0]==='harm'&&typeof avhGlyphNow==='function'?avSvg(avhGlyphNow(st),'avs-sbi')
      :AV_SUBIC[s[0]]?avSvg(AV_SUBIC[s[0]],'avs-sbi'):'')+'<span>'+s[1]+'</span></button>';}).join('')
-  +'</div><div class="avw avw-r">'+(edB?'':avIdHTML())+'</div></header>';
- if(edR)h+=avShedForm(); else if(edB)h+=avIdHTML();
+  +'</div></header>';
  /* THE TAG SUMMARY LEFT THIS HEADER FOR THE RIGHT RAIL, 6 December: it is
     the whole avatar's tags added up, which is summary information, and his
     split puts summary on the right (avSumPaint). */
@@ -2566,7 +2730,7 @@ function renderAvatar(){
  if(!avSubsShown().some(function(s){return s[0]===AV.sub;}))AV.sub='becoming';
  var st=avState(), h='<div class="av">'+avHead(st);
  if(AV.sub==='becoming'){
-  h+=avHero(st)+'<div class="avh-under">'+avMenu(st)+'</div>';
+  h+=avHero(st);
   /* CYCLES, RITUALS AND RUNNING ARE OFF THIS PAGE, 21 November, his words on
      the avatar system: as real a priority as the ritual, and these three
      cards were superseded and stale per the board's own tracking. Nothing
@@ -2580,7 +2744,8 @@ function renderAvatar(){
      own order (tests/becoming.js exercises the real click and the real
      order it produces), so removing it would take away tested, working
      behaviour rather than a superseded one. */
-  h+=avFirstHTML(st)+avPairs(st)+avPotHTML(st);}
+  /* Release first, the pairs with no point and Potential went to the right
+     rail on 11 December (avRailPaint, avSumPaint); the stage is the stage */}
  else if(AV.sub==='purpose'){
   h+=avPurposeHTML();}
  else if(AV.sub==='harm'){
@@ -2597,7 +2762,7 @@ function renderAvatar(){
   h+='<section class="av-arch"><div class="av-row2 av-archg">'+W2.html+avDetail(st,W2.sel)+'</div></section>';}
  /* the intake host goes home before the paint, which would otherwise take it,
     and so do the left rail's two sections when a phone had lent them here */
- avIqHome(); avDetHome();
+ avIqHome(); avDetHome(); avFieldLend();
  host.innerHTML=h+'</div>';
  avShowIntake(); avDetPlace();
  AV.sig=avSig();
@@ -2607,6 +2772,9 @@ function renderAvatar(){
     three rail sections read the same state the stage was drawn from: the
     point and the mask on the left, the summary on the right */
  avFigMount(st); avInspPaint(st);
+ /* Source AI's question in Insight on Becoming, and on any other view the
+    panel handed back to its own reading rather than left asking */
+ if(!avAiPaint()&&document.querySelector('#insight .avai')&&typeof railInsight==='function')railInsight();
  if(typeof avMkInPaint==='function')avMkInPaint(st);
  avSumPaint(st); avPanePaint();}
 /* POINT AND MASK COME RIGHT AFTER THE STAGE ON A PHONE, 6 December, the
@@ -2620,7 +2788,19 @@ function renderAvatar(){
    Point to keep in step with the first. The left column has nothing else
    on this tab, so while they are lent it is hidden (head.html, body.avdet),
    which leaves no empty card between the page and the right rail. */
-var AV_DET_Q='(max-width:1180px)', AV_DET_SECS=['avinsp','avmkin'];
+var AV_DET_Q='(max-width:1180px)', AV_DET_SECS=['avinsp','avmkin','avfield'];
+/* THE FIELD'S FLOW AND SIX ON THIS RAIL, AVF-19 (shell/body.html says why).
+   Lent by id, the way kbAnsTake lends the drill panel, and sent home in the
+   order #fdock holds them, the six then Flow, its last two children. */
+var AV_FLD=['actbar','keylo'];
+function avFieldLend(){
+ /* only while this tab shows: renderAvatar also paints a hidden page when a
+    profile loads elsewhere, and that must not take the Field's own */
+ var h=document.getElementById('avfdock'); if(!h||typeof S==='undefined'||S.tab!==TAB.INTAKE)return;
+ AV_FLD.forEach(function(id){var e=document.getElementById(id); if(e&&e.parentNode!==h)h.appendChild(e);});}
+function avFieldHome(){
+ var d=document.getElementById('fdock'); if(!d)return;
+ AV_FLD.forEach(function(id){var e=document.getElementById(id); if(e&&e.parentNode!==d)d.appendChild(e);});}
 function avDetSecs(){return AV_DET_SECS.map(function(k){return document.querySelector('.lsec[data-sec="'+k+'"]');}).filter(Boolean);}
 function avDetHome(){
  var home=document.getElementById('avdethome'); if(!home)return;
@@ -2672,7 +2852,7 @@ function avRefresh(){
  /* a showing with nothing to repaint still places Point and Mask: measured
     at 390, a profile loaded before the tab was pressed left them in the
     left rail four screens down, because only a paint called avDetPlace */
- else{avShowIntake(); avFigWake(); avDetPlace(); avPanePaint();}}
+ else{avShowIntake(); avFigWake(); avFieldLend(); avDetPlace(); avPanePaint();}}
 /* THE LENS WOKE ONLY ON A REPAINT, AND A REPAINT IS SKIPPED WHEN NOTHING
    MOVED. Found 6 December on branch avatar-finish-6dec (5b296bcb) and
    carried here, because the figure on the left half of the stage is the same
@@ -2708,7 +2888,7 @@ function avWatch(fromRule){
   AV.ruleRun=null;
   if(typeof S!=='undefined'&&S.tab===TAB.INTAKE)renderAvatar();},400);}
 
-function avBind(host,st){
+function avBind(host,st,rail){
  var on=function(sel,fn){host.querySelectorAll(sel).forEach(function(el){el.onclick=function(){fn(el);};});};
  on('[data-avsub]',function(el){avSub(el.dataset.avsub);});
  /* A RING PRESSED IS A SEAT SELECTED, round KH: "Select each ring and tell
@@ -2756,8 +2936,8 @@ function avBind(host,st){
  on('[data-avfirst]',function(){var q=st.first; if(!q.length)return;
   relPick(q.map(function(n){return n.i;})); avWatch(null);});
  on('[data-avdil]',function(el){avDilemma(+el.dataset.avdil,+el.dataset.avdv);});
- avIdBind(host); avPurBind(host);
- if(typeof avMaskStageBind==='function')avMaskStageBind(host);
+ avIdBind(host); if(!rail)avPurBind(host);
+ if(!rail&&typeof avMaskStageBind==='function')avMaskStageBind(host);
  /* the boxes. The lit layer takes the text at once, because the textarea's
     own text is transparent and a layer that lagged would be a box that ate
     keystrokes. The reading under it waits for a pause, as the journal's does. */
@@ -2770,24 +2950,27 @@ function avBind(host,st){
   grow(el);
   el.oninput=function(){
    grow(el);
-   var bb=el.dataset.avs, k=el.dataset.avf, d=avDraft(bb), form=el.closest('[data-avform]');
+   /* the release box is in Point and the embody box and its button in the
+      right rail since 11 December, so the two halves are found by name and
+      not through one wrapper round both */
+   var bb=el.dataset.avs, k=el.dataset.avf, d=avDraft(bb), dq=function(q){return document.querySelector(q);};
    d[k]=el.value;
    var hl=el.parentNode.querySelector('.st-hl'); if(hl)hl.textContent=el.value+'\n';
-   var sub=form&&form.querySelector('[data-avadd]');
+   var sub=dq('[data-avadd="'+bb+'"]');
    if(sub)sub.disabled=!(d.be.trim()&&d.notbe.trim());
    /* one timer a box: a shared one let typing in the second box cancel the
       first box's reading, measured, and its words stayed unlit */
    AV.liveT=AV.liveT||{}; var tk=bb+'|'+k;
    clearTimeout(AV.liveT[tk]); AV.liveT[tk]=setTimeout(function(){
     if(hl)hl.innerHTML=avHL(el.value)+'\n';
-    if(!form)return;
-    var lr=form.querySelector('[data-avlive="notbe"]'), lb=form.querySelector('[data-avlive="be"]');
+    var lr=dq('[data-avlive="notbe"]'), lb=dq('[data-avlive="be"]');
     if(lr)lr.innerHTML=avLive(avHeard(d.notbe),d);
     if(lb)lb.innerHTML=avLiveBe(d.notbe);},200);};
   el.onscroll=function(){var hl=el.parentNode.querySelector('.st-hl'); if(hl)hl.scrollTop=el.scrollTop;};});
  on('[data-avadd]',function(el){avSeatAdd(el.dataset.avadd);});
  on('[data-avdid]',function(el){avDid(el.dataset.avdid);});
- avAiBind(host,st); avPotBind(host,st); avFigBind(host);
+ if(rail){if(typeof avhGuard==='function')avhGuard(host); return;}
+ avAiBind(host,st); avFigBind(host);
  if(AV.sub==='harm'&&typeof avhBind==='function')avhBind(host,st);}
 
 /* ============================================================
@@ -2831,8 +3014,8 @@ function avIdHTML(){
    :'<span class="avi-rv">Next monthly look in '+avatarDaysLeft(av)+' days</span>';}
  if(!nm&&!de){
   if(!own)return rv?'<div class="avi"><span class="avi-rvw">'+rv+'</span></div>':'';
-  return '<div class="avi"><button type="button" class="avi-add" data-avidedit>'+avSvg(AVI_MK)
-   +'<span>Name who you are becoming</span></button>'+(rv?'<span class="avi-rvw">'+rv+'</span>':'')+'</div>';}
+  return '<div class="avi"><button type="button" class="avi-add" data-avidedit aria-label="Name who you are becoming">'+avSvg(AVI_MK)
+   +'<span>Who you are becoming</span></button>'+(rv?'<span class="avi-rvw">'+rv+'</span>':'')+'</div>';}
  return '<div class="avi"><span class="avi-main"><span class="avi-mk" aria-hidden="true">'+avSvg(AVI_MK)+'</span>'
   +'<span class="avi-t"><span class="avi-n"><b>'+esc(nm||'Unnamed')+'</b>'+(ti?'<em>'+esc(ti)+'</em>':'')+'</span>'
   +(de?'<span class="avi-d">'+esc(de)+'</span>':'')+'</span>'
@@ -2852,8 +3035,8 @@ function avShedHTML(){
  var nm=String(av.shedName||''), de=String(av.shedDescription||'');
  if(!nm&&!de){
   if(!own)return '';
-  return '<div class="avi avi-shed"><button type="button" class="avi-add" data-avshededit>'+avSvg(AVI_SHED)
-   +'<span>Name who you are releasing</span></button></div>';}
+  return '<div class="avi avi-shed"><button type="button" class="avi-add" data-avshededit aria-label="Name who you are releasing">'+avSvg(AVI_SHED)
+   +'<span>Who you are releasing</span></button></div>';}
  return '<div class="avi avi-shed"><span class="avi-main"><span class="avi-mk" aria-hidden="true">'+avSvg(AVI_SHED)+'</span>'
   +'<span class="avi-t"><span class="avi-n"><b>'+esc(nm||'Unnamed')+'</b></span>'
   +(de?'<span class="avi-d">'+esc(de)+'</span>':'')+'</span>'
@@ -2932,7 +3115,7 @@ function avpFigure(pu,sel){
  var f=function(n){return n.toFixed(1);};
  var arc=function(r,d0,d1){var a=pt(r,d0), b=pt(r,d1);
   return 'M'+f(a[0])+' '+f(a[1])+'A'+r+' '+r+' 0 0 1 '+f(b[0])+' '+f(b[1]);};
- var s='<svg class="avp-fig" viewBox="0 0 560 524" role="group" aria-label="Your purpose map: two triangles, and the six sides of the boundary around them">';
+ var s='<svg class="avp-fig" viewBox="0 0 560 524" role="group" aria-label="Your purpose map: two interlocking triangles, and the six sides of the boundary around them">';
  /* the boundary, six facets of five marks */
  AVP_ORDER.forEach(function(k){
   var c=AVP_ANG[k], on=sel===k, lines=((pu.sides&&pu.sides[k])||[]).filter(function(x){return x&&String(x).trim();});
@@ -2945,8 +3128,19 @@ function avpFigure(pu,sel){
    s+='<circle cx="'+f(q[0])+'" cy="'+f(q[1])+'" r="6" class="avp-tk'+(lit?' lit':'')+'"/>';});
   var lp=pt(R+26,c), anc=Math.abs(Math.cos(c*Math.PI/180))<0.2?'middle':(Math.cos(c*Math.PI/180)>0?'start':'end');
   s+='<text x="'+f(lp[0])+'" y="'+f(lp[1]+5)+'" text-anchor="'+anc+'" class="avp-sl">'+esc(say.nm)+'</text></g>';});
- /* the two triangles, and the gap between them */
- var up=[[280,128],[200,240],[360,240]], dn=[[200,284],[360,284],[280,396]];
+ /* THE TWO TRIANGLES INTERLOCK, AVF-36, 11 December, the V14 review. They
+    stood apart, up's base at 240 and down's at 284, the gap of limbo his
+    round HS description drew, and the review read a six sided ring round two
+    loose triangles as a hexagon missing its star. Now they are one hexagram
+    on the ring's own centre: each a triangle on the circle of radius HX, up
+    at -90, 30 and 150 degrees and down at 90, 210 and 330, so the two cross
+    and the six corners stand where the ring's six sides point. The apexes
+    keep their places, 128 and 396, so the figure is the same height. What
+    each corner reads does not move: up is soul, apex then left then right,
+    down is ego, left then right then apex, as before. HX is the team's pick,
+    open to correction. */
+ var HX=134, hx=Math.round(HX*Math.sqrt(3)/2), hy=HX/2;
+ var up=[[cx,cy-HX],[cx-hx,cy+hy],[cx+hx,cy+hy]], dn=[[cx-hx,cy-hy],[cx+hx,cy-hy],[cx,cy+HX]];
  var tri=function(P,col,vals,cls){
   var o='<path d="M'+P.map(function(q){return q[0]+' '+q[1];}).join('L')+'Z" class="avp-tri '+cls+'" style="--c:'+col+'"/>';
   P.forEach(function(q,i){var v=String(vals[i]||'').trim();
@@ -2954,15 +3148,21 @@ function avpFigure(pu,sel){
   return o;};
  s+=tri(up,crown,pu.soul||[],'avp-up')+tri(dn,root,pu.ego||[],'avp-dn');
  /* the values at their corners, short on the figure and whole in the fields */
- var lab=function(q,v,anc,dy,col){v=String(v||'').trim(); if(!v)return '';
-  return '<text x="'+q[0]+'" y="'+(q[1]+dy)+'" text-anchor="'+anc+'" class="avp-vl" style="--c:'+col+'">'+esc(avpShort(v,anc==='middle'?20:13))+'</text>';};
+ var lab=function(q,v,anc,dy,col,n){v=String(v||'').trim(); if(!v)return '';
+  return '<text x="'+q[0]+'" y="'+(q[1]+dy)+'" text-anchor="'+anc+'" class="avp-vl" style="--c:'+col+'">'+esc(avpShort(v,n||(anc==='middle'?20:13)))+'</text>';};
  var su=pu.soul||[], eg=pu.ego||[];
- s+=lab([280,128],su[0],'middle',-18,crown)+lab([186,240],su[1],'end',5,crown)+lab([374,240],su[2],'start',5,crown);
- s+=lab([186,284],eg[0],'end',5,root)+lab([374,284],eg[1],'start',5,root)+lab([280,396],eg[2],'middle',28,root);
+ /* the four side corners are labelled under or over the corner and not
+    beside it: out to the side, measured at 1600, a long value ran into the
+    ring's own marks, because the star's corners stand 36 further out than
+    the old bases did */
+ s+=lab(up[0],su[0],'middle',-18,crown)+lab(up[1],su[1],'middle',26,crown,13)+lab(up[2],su[2],'middle',26,crown,13);
+ s+=lab(dn[0],eg[0],'middle',-16,root,13)+lab(dn[1],eg[1],'middle',-16,root,13)+lab(dn[2],eg[2],'middle',28,root);
  var ready=purposeReady(pu);
- s+='<text x="280" y="210" text-anchor="middle" class="avp-cl" style="--c:'+crown+'">Spirit</text>'
-  +'<text x="280" y="324" text-anchor="middle" class="avp-cl" style="--c:'+root+'">Body</text>';
- if(ready)s+='<path d="M280 218V306" class="avp-btw"/>';
+ /* the two words inside the star's own hexagon, which runs 195 to 329, and
+    the ready line between them, shortened to the room the crossing leaves */
+ s+='<text x="280" y="240" text-anchor="middle" class="avp-cl" style="--c:'+crown+'">Spirit</text>'
+  +'<text x="280" y="296" text-anchor="middle" class="avp-cl" style="--c:'+root+'">Body</text>';
+ if(ready)s+='<path d="M280 248V282" class="avp-btw"/>';
  return s+'</svg>';}
 function avPurposeHTML(){
  var pu=(CURP&&CURP.purpose)||purposeBlank(), own=avOwn();
@@ -3330,6 +3530,18 @@ function avAiHTML(st){
 /* an answer, or a pass, moves the corner on: the next question at this
    point, and after its third the next point up, root to crown, which is
    also the ring the page selects, so the boxes beside the ring follow */
+/* THE CORNER IS INSIGHT'S, AVF-S3a, 11 December. It stood in the middle of
+   the work row; the plan moved it into the Insight panel, where every other
+   page's Source AI reading is, the way the Journal hands that panel its own
+   summary (railInsight, ui/insightui.js). Painted on every Avatar paint and
+   whenever railInsight runs here, so a render of the rails never leaves the
+   panel blank. Answers false off the Becoming view, so the panel reads a
+   selection there as it always did. */
+function avAiPaint(){
+ if(typeof S==='undefined'||S.tab!==TAB.INTAKE||AV.sub!=='becoming')return false;
+ var host=document.getElementById('insight'); if(!host)return false;
+ host.innerHTML=avAiHTML(avState()); avAiBind(host);
+ return true;}
 function avAiStep(key,said){
  var bi=key.split('|'), b=bi[0], i=+bi[1];
  if(!AV_ASK[b])return;
@@ -3443,8 +3655,22 @@ function avBecRits(st){
 function avBecLines(){
  if(typeof affGather!=='function')return [];
  return affGather({}).filter(function(x){return x.state==='confirmed'&&x.kind!=='typed';}).slice(0,6);}
+/* "I AM THE [QUALITY] THAT DISSOLVES [PATTERN]", 11 December, the 6
+   December backlog: affThat (engine/affirmgen.js, AVF-10) was built and
+   never placed. It belongs with Become's lines and not with sound, the
+   board's own note, so it is its own group here: one line for each pattern
+   the person tagged at any point, the tag being their own yes, and nothing
+   for a pattern CHILD does not name. Add hands the line to the affirmation
+   sheet as a draft, through the engine's own front door like a typed one. */
+var AV_THAT_MAX=4;
+function avBecThat(){
+ var tags=((CURP&&CURP.avatar)||{}).tags||{}, out=[], seen={};
+ if(typeof affThat!=='function')return out;
+ BANDS.forEach(function(b){var t=tags[b]; if(!t||!Array.isArray(t.add))return;
+  t.add.forEach(function(nm){var x=affThat(nm); if(x&&!seen[x.line]){seen[x.line]=1; out.push(x);}});});
+ return out.slice(0,AV_THAT_MAX);}
 function avBecRail(st){
- var R=avBecRits(st), L=avBecLines(), out='';
+ var R=avBecRits(st), L=avBecLines(), T=avBecThat(), out='';
  out+='<div class="avr-grp"><div class="avr-gh"><span>Rituals</span>'
   +'<i class="avr-q" tabindex="0" data-tip-t="Rituals" data-tip="A practice for each point a pattern you confirmed sits at. Add opens the ritual builder with it in.">?</i></div>';
  out+=R.length?'<ul class="avr-list">'+R.map(function(x){var A=AV_OF[x.at[0]];
@@ -3460,7 +3686,13 @@ function avBecRail(st){
     +'<span class="avr-t"><b>'+esc(x.text)+'</b><i>'+esc((typeof AFF_KIND!=='undefined'&&AFF_KIND[x.kind])||x.kind)+'</i></span>'
     +(showOnly()?'':'<button type="button" class="btn avr-b" data-avbline="'+esc(x.key)+'" aria-label="Add '+esc(x.text)+'">Add</button>')+'</li>';}).join('')+'</ul>'
   :'<p class="avr-none" data-say="empty">Name who you are becoming, or tag a pattern, and its opposite shows here.</p>';
- return out+'</div>';}
+ out+='</div>';
+ if(T.length)out+='<div class="avr-grp"><div class="avr-gh"><span>I am</span>'
+  +'<i class="avr-q" tabindex="0" data-tip-t="I am" data-tip="The quality opposite each pattern you tagged, dissolving it. Add turns one into lines for your ritual.">?</i></div>'
+  +'<ul class="avr-list">'+T.map(function(x,i){
+   return '<li class="avr-row" style="--c:'+(x.b?seatCol(x.b):'var(--accent)')+'"><span class="avr-t"><b data-say="reading">'+esc(x.line)+'</b><i>'+esc(x.pattern)+'</i></span>'
+    +(showOnly()?'':'<button type="button" class="btn avr-b" data-avbthat="'+i+'" aria-label="Add '+esc(x.line)+'">Add</button>')+'</li>';}).join('')+'</ul></div>';
+ return out;}
 /* THE RING SWITCH OVER RELEASE AND BECOME, AVF-33, 11 December (shell/
    body.html says why there is one section). Both lists are still painted on
    every paint, so a hidden one is never stale when it is switched to and
@@ -3514,8 +3746,16 @@ function avPanePaint(){
    if(AV.pane==='fig')avFigWake();};}});}
 function avRailPaint(st){
  avRbPaint();
- var L=document.getElementById('avrel'), R=document.getElementById('avbec');
- if(L){L.innerHTML=avRelRail(st);
+ var L=document.getElementById('avrel'), R=document.getElementById('avbec'), E=document.getElementById('avemb');
+ var own=avOwn(), edR=own&&AV.shedEdit, edB=own&&AV.idEdit&&!edR;
+ /* the embody line and the one action, on Becoming only, over both panels so
+    it shows whichever ring is picked (avPointWork has the release half) */
+ if(E){var bec=AV.sub==='becoming', x=st.bySeat[st.seat], S2=bec?avSides(st):null;
+  E.innerHTML=bec?'<div class="avin-work" data-avform="'+st.seat+'" style="--c:'+seatCol(st.seat)+'">'+S2[2]+(S2[3]?'<div class="avh-act">'+S2[3]+'</div>':'')+'</div>':'';
+  if(bec)avBind(E,st,true);}
+ if(L){L.innerHTML='<div class="avr-who">'+(edR?avShedForm():avShedHTML())+'</div>'+avRelRail(st)
+   +(AV.sub==='becoming'?avFirstHTML(st)+avPairs(st):'');
+  avBind(L,st,true);
   L.querySelectorAll('[data-avhyes]').forEach(function(el){el.onclick=function(){
    var n=BY[+el.dataset.avhyes]; if(!n)return;
    if(n.k===AV_QUIET_K)AV.quiet={};
@@ -3526,14 +3766,17 @@ function avRailPaint(st){
    renderAvatar();};});
   L.querySelectorAll('[data-avbrel]').forEach(function(el){el.onclick=function(){
    var i=+el.dataset.avbrel; if(!BY[i])return; relPick([i]); avWatch(null);};});}
- if(R){R.innerHTML=avBecRail(st);
+ if(R){R.innerHTML='<div class="avr-who">'+avIdHTML()+'</div>'+avBecRail(st);
+  avBind(R,st,true);
   R.querySelectorAll('[data-avbrit]').forEach(function(el){el.onclick=function(){
    var k=el.dataset.avbrit;
    /* the shipped builder is the one writer of a ritual, and opens with this
       practice in it, the same hand off avRitHTML made before 21 November */
    ritOpen(); RIT.sel={}; RIT.sel[k]=true; RIT.order=[k]; RIT.all=true; ritRender();};});
   R.querySelectorAll('[data-avbline]').forEach(function(el){el.onclick=function(){
-   if(typeof affOpen==='function')affOpen({from:'avatar', key:el.dataset.avbline});};});}}
+   if(typeof affOpen==='function')affOpen({from:'avatar', key:el.dataset.avbline});};});
+  R.querySelectorAll('[data-avbthat]').forEach(function(el){el.onclick=function(){
+   var x=avBecThat()[+el.dataset.avbthat]; if(x&&typeof affOpen==='function')affOpen({from:'avatar', draft:x.line});};});}}
 
 /* ============================================================
    THE SUMMARY, THE RIGHT RAIL'S FIRST AVATAR SECTION, 6 December. His split:
@@ -3573,17 +3816,29 @@ function avSumHTML(st){
   /* LEAD AND NOT MASK, 6 December, the review's naming collision: "Mask"
      here named the heaviest mask while the stage and the left rail's Mask
      named the one picked, two masks under one word on one screen */
-  +'<div class="avin-v"><span class="avin-l">'+unp('lead mask','Lead')+'</span><b class="avin-n avsm-mk">'+(lead?esc(lead.nm):PCT_DASH)+'</b></div>'
+  +'<div class="avin-v"><span class="avin-l">'+unp('lead mask','Lead')+'</span><b class="avin-n avsm-mk">'+(lead?esc(maskSay(lead.nm)):PCT_DASH)+'</b></div>'
   +'</div>';
  return o+(unread?'<p class="avr-none" data-say="empty">Write a story at a point and your avatar adds up here.</p>'
-  :avTagSummary(st)+(typeof avDialsHTML==='function'?avDialsHTML(r):''))+'</div>';}
+  :avTagSummary(st)+(typeof avDialsHTML==='function'?avDialsHTML(r):''))
+  /* Potential, off the stage since 11 December: the whole bank released by
+     a share, which is the avatar added up, so it is summary */
+  +(AV.sub==='becoming'?avPotHTML(st):'')
+  /* THE SHARE DOWNLOAD, AVF-S5, 11 December: the avatar saved as a file the
+     person keeps, through keepFile (ui/keep.js), the one file the account
+     sheet's Save as a file writes, pExport's record, which carries the
+     avatar whole and which the importer reads back. No second format. Only
+     on the person's own record, where keepFile can write. */
+  +(avOwn()&&typeof keepFile==='function'?'<div class="av-act avsm-save"><button type="button" class="btn" data-avsave>'
+   +avSvg('<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/>')+'Save as a file</button></div>':'')+'</div>';}
 function avSumPaint(st){
  var el=document.getElementById('avsum'); if(!el)return;
  el.innerHTML=avSumHTML(st);
  el.querySelectorAll('[data-avgo]').forEach(function(b){b.onclick=function(){
   if(BANDS.indexOf(b.dataset.avgo)<0)return;
   AV.sub='becoming'; AV.seat=b.dataset.avgo; AV.face='story'; AV.edit=null; AV.tag=null; renderAvatar();};});
- if(typeof avDialsBind==='function'&&st.r&&!st.r.unread)avDialsBind(el,st.r);}
+ if(typeof avDialsBind==='function'&&st.r&&!st.r.unread)avDialsBind(el,st.r);
+ avPotBind(el,st);
+ var sv=el.querySelector('[data-avsave]'); if(sv)sv.onclick=function(){keepFile();};}
 
 /* ============================================================
    THE POTENTIAL SLIDER, 21 November (avatar-potential-slider). Along the
@@ -3630,14 +3885,14 @@ function avPotBind(host,st){
  var el=host.querySelector('[data-avpot]'); if(!el)return;
  var lab=host.querySelector('[data-avpotv]'), live=false, tm=null;
  var show=function(){
-  var k=+el.value||0, ring=host.querySelector('.av-ring.avh');
-  if(!ring)return;
+  /* the preview is drawn on the seven points' picker in Point since the
+     ring left the stage, 11 December: its held counts read the preview, and
+     the real page is drawn again on letting go, which rebinds it */
+  var k=+el.value||0, pk=document.querySelector('#avinsp .avin-pick');
+  if(!pk)return;
   var V=avPotState(st,k), tmp=document.createElement('div');
-  tmp.innerHTML=avRing(V.st); var nr=tmp.firstChild;
-  nr.classList.add('avpot-on'); ring.replaceWith(nr);
-  /* the preview's ring has an empty slot of its own: the figure is moved
-     into it, the canvas untouched, and only its points read the preview */
-  avFigMount(V.st,true);
+  tmp.innerHTML=avPickHTML(V.st); var nr=tmp.firstChild;
+  nr.classList.add('avpot-on'); pk.replaceWith(nr);
   /* a release off the thumb lands wherever the pointer is, so the page
      listens for it, not the slider alone */
   if(!live)document.addEventListener('pointerup',back,{once:true});

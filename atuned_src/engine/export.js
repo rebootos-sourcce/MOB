@@ -525,7 +525,7 @@ if(typeof module!=='undefined'&&module.exports){
                   CODE_STRUCT:CODE_STRUCT, CODE_ARCH:CODE_ARCH, CODE_EMOTION:CODE_EMOTION,
                   CODE_ALIAS:CODE_ALIAS, CODE_UNMAPPED:CODE_UNMAPPED, CODE_RETIRED:CODE_RETIRED,
                   CODE_PARTS:CODE_PARTS, structPartsOf:structPartsOf, structsFiring:structsFiring,
-                  MASK_AS:MASK_AS, maskNamed:maskNamed,
+                  MASK_AS:MASK_AS, MASK_SAY:MASK_SAY, maskSay:maskSay, maskNamed:maskNamed,
                   CODE_SIGN:CODE_SIGN, CODE_ANIMAL:CODE_ANIMAL,
                   codeKey:codeKey, codeOf:codeOf, codeKind:codeKind, codeName:codeName,
                   codeList:codeList, codeOfEntry:codeOfEntry, codeEmotionOf:codeEmotionOf,

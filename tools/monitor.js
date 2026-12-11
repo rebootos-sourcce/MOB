@@ -155,6 +155,28 @@ const FLOOR_CANVAS=60;
      const cvBad=!cv||cv.lit<FLOOR_CANVAS;
      rows.push([wn,who,'practitioner figure',cvBad?'EMPTY':'ok',cv?cv.lit:0,0,cv?cv.w+'x'+cv.h:'no canvas']);
      if(cvBad)fails.push(wn+'/'+who+'/practitioner figure canvas lit '+(cv?cv.lit:0)+' sampled pixels, floor '+FLOOR_CANVAS);}
+    /* THE AVATAR'S LENS AND ITS MASK HERO, AVF-S3a, 11 December, the same gap
+       again. #iq is a div and passes on markup however the figure inside it
+       drew, and the lens has already failed silently once: a profile loaded
+       off the tab left it a 300 by 150 bitmap lighting nothing (avFigWake,
+       ui/avatarui.js says how). So its canvas is counted in lit samples
+       against FLOOR_CANVAS, the stride the practitioner's uses. Measured on
+       this build: 168 at 1600 blank and loaded, 109 at 390. The hero beside
+       it is SVG, so its places are counted instead: avmkGeo lays 166, and an
+       empty hero draws none, so the floor is half of that. */
+    if(hid==='iq'){
+     const av=await p.evaluate(()=>{
+      var c=[].slice.call(document.querySelectorAll('#avbody .avf canvas')).sort(function(a,b){return b.width*b.height-a.width*a.height;})[0];
+      var o={w:0,h:0,lit:0,px:document.querySelectorAll('#avbody .avmk-hsvg .avmk-px').length};
+      if(!c)return o; o.w=c.width; o.h=c.height; if(!o.w||!o.h)return o;
+      var d=null; try{ d=c.getContext('2d').getImageData(0,0,o.w,o.h).data; }catch(e){ o.lit=-1; return o; }
+      for(var i=3;i<d.length;i+=4*29)if(d[i]>8)o.lit++;
+      return o;});
+     const lb=av.lit<FLOOR_CANVAS, hb=av.px<83;
+     rows.push([wn,who,'avatar lens',lb?'EMPTY':'ok',av.lit,0,av.w+'x'+av.h]);
+     rows.push([wn,who,'avatar mask hero',hb?'EMPTY':'ok',av.px,0,av.px+' places']);
+     if(lb)fails.push(wn+'/'+who+'/avatar lens canvas lit '+av.lit+' sampled pixels, floor '+FLOOR_CANVAS);
+     if(hb)fails.push(wn+'/'+who+'/avatar mask hero drew '+av.px+' places, floor 83');}
     /* AND THE RAILS, WHICH NOTHING WAS WATCHING. The centre column is one
        host per surface and this walked it from the first day. The rails are
        not: they hold many hosts, they are shared across surfaces, and each

@@ -2298,6 +2298,10 @@ body.punch .fb-v{background:var(--c);color:var(--on-flat);border-color:var(--c)}
    hairline that stood under the dock had nothing after them on any tab and
    pushed the panel 18 past its own height at 1000. */
 body:not(.tab-field) .fdock{display:none}
+/* the Avatar's own dock, AVF-19: Flow and the six, lent while that tab shows,
+   and Flow let through the Field-only rule on .keylo further down */
+body.tab-intake .fdock.avfdock{display:flex}
+body.tab-intake .avfdock .keylo{display:flex}
 /* CQ AND DQ, A PAIR. "Line those up so they don't look like a design element
    that's not quite designed right, but has a symmetry, and I do want the CQ
    number bigger, so it's in your face." CQ is the large circle, and the row
@@ -9653,6 +9657,7 @@ body.tab-intake #rpanel>.lsec[data-sec="avrb"]{order:-2}
     figure's own work, which is about the ring's picked point */
  body.tab-intake.avpn-mask .avs-stage>.avs-fighalf,
  body.tab-intake.avpn-mask #avdetail>.lsec[data-sec="avinsp"],
+ body.tab-intake.avpn-mask #avdetail>.lsec[data-sec="avfield"],
  body.tab-intake.avpn-mask #avbody .av>:not(.av-hd):not(.avs-stage):not(.avs-detail){display:none}
  /* Summary: the right rail alone. The stage goes, its header with it, so
     the switch is the first thing under the bar on every pane. */

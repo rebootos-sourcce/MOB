@@ -473,6 +473,12 @@ function railInsight(r){
      changes whose field the hum plays (insHarmReread, ui/insharm.js) */
   if(typeof insHarmReread==='function'&&typeof INSH!=='undefined'&&INSH.seen)insHarmReread(r||computeSeen());
   var none=document.getElementById('insnone'); if(none)none.onclick=stType; return;}
+ /* ON THE AVATAR'S BECOMING VIEW THE PANEL IS SOURCE AI'S QUESTION, AVF-S3a,
+    11 December, the Journal's pattern above: the corner that stood in the
+    middle of the work row moved here, and avAiPaint (ui/avatarui.js) owns
+    what it writes. Every other Avatar view reads a selection as before. */
+ if(typeof TAB!=='undefined'&&S.tab===TAB.INTAKE&&typeof avAiPaint==='function'&&avAiPaint()){
+  INS_OUT=null; INS_KEY=''; if(slot)slot.innerHTML=''; return;}
  r=r||computeSeen();
  INS_OUT=null;
  /* a record nobody has read says nothing here: the doors are the one thing

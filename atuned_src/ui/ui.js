@@ -651,7 +651,9 @@ fieldPinch($('frend'),false);
    with it. Since 11 December (AVF-33) Release and Become are one section,
    avrb, which is data-fixed and so open without an entry here; its key is
    new, so nothing that remembered either old section opens it by accident. */
-var OPENSEC={left:{avinsp:1, avmkin:1}, right:{you:1, avsum:1, client:1}};
+/* and avfield, the Field's Flow and six lent to the Avatar (AVF-19), open
+   on arrival with Point and Mask beside it, for the same reason */
+var OPENSEC={left:{avinsp:1, avmkin:1, avfield:1}, right:{you:1, avsum:1, client:1}};
 /* which surfaces have already had their sections seeded, so a tab opens what
    it is about the first time and never argues with a person who closed it. */
 var SEC_SEEDED={};

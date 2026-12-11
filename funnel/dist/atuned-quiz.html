@@ -3687,6 +3687,14 @@ const MASKS_READ=MASKS.filter(m=>m.nm!=='Professional');
    that one row for either name. Adult against Relational are two different
    ideas and stay two, and the seats are still his. */
 const MASK_AS={Ideological:'Religious or Moral'};
+/* THE NAME A PERSON READS, AVF-40, 11 December: the V14 review's own
+   proposed word, applied as the team's pick and open to his correction.
+   Ideological is read as Believer. A display name only, the way Wisdom
+   school is read for TAB.KNOW: the row's nm stays Ideological, so CURP.ui's
+   chmask, the poses and paths keyed by name (ui/chcloud.js), DEPTH_KEYS and
+   every stored reading are untouched. maskSay (engine/codes.js) is the one
+   read, and maskNamed answers to this name too. */
+const MASK_SAY={Ideological:'Believer'};
 
 /* ============================================================
    WHAT A LABEL OWES THE PERSON IT IS PUT ON.
@@ -23320,7 +23328,9 @@ function insP4Pattern(o,r,g,sc){
  insChainTech(chainUp,r).forEach(function(x){tech.push(x);});
  upper.filter(function(u){return u.kind==='mask';}).forEach(function(u){
   var m=(r.maskRing||[]).filter(function(x){return x.nm===u.nm;})[0];
-  if(m)tech.push({nm:m.nm+' load',kind:'weight',v:m.w,src:'r.maskRing.'+m.nm+'.w'});});
+  /* the name a person reads, AVF-40 (maskSay, engine/codes.js); the source
+     path keeps the row's own nm, its identity */
+  if(m)tech.push({nm:maskSay(m.nm)+' load',kind:'weight',v:m.w,src:'r.maskRing.'+m.nm+'.w'});});
  upper.filter(function(u){return u.kind==='arch';}).forEach(function(u,j){
   var dq=insDepthArch(u.nm); if(dq)cl.push(insClause(dq,2+j));});
  /* WHY, IN WORDS: how its weight is read, the arithmetic compute() runs, said
@@ -23649,7 +23659,7 @@ function insParasMask(sel,r,o){
  if(!m)return insParasOther(sel,o);
  var sb=m.bands||[], cl1=[], cl2=[], cl3=[];
  var all=insBySq(W.filter(function(n){return sb.indexOf(n.b)>=0;})), held=all.filter(function(n){return n.sq>=4;});
- cl1.push(insClause(insSeg(m.nm+' is a mask, speaking from the '+insAnd(sb.map(insSeat))+(sb.length===1?' point':' points')
+ cl1.push(insClause(insSeg(maskSay(m.nm)+' is a mask, speaking from the '+insAnd(sb.map(insSeat))+(sb.length===1?' point':' points')
   +(insHeld('weight',m.w)?', and charge is held under it.':', with no load on it yet.'),
   ['r.maskRing.'+m.nm+'.w'],'mine',{place:true}),0));
  cl1.push(insClause(insSeg('The load is the average charge left across every address at those points.',['model:mask'],'model'),1));
@@ -23673,7 +23683,7 @@ function insParasMask(sel,r,o){
  cl4.push(insClause(under.length
   ?insSeg('It is worn over the point of '+insAnd(under.map(function(a){return a.nm;}))+', '+(under.length===1?'an archetype':'archetypes')+' your reading leads with.',['r.pi','r.si'],'mine')
   :insSeg('Neither archetype your reading leads with is seated under it.',['r.pi','r.si'],'mine'),1));
- var tmk=insTech([{nm:m.nm+' load',kind:'weight',v:m.w,src:'r.maskRing.'+m.nm+'.w'}].concat(top.map(function(n){return {nm:n.k,kind:'weight',v:n.sq,src:'NODES.'+n.i+'.k'};})));
+ var tmk=insTech([{nm:maskSay(m.nm)+' load',kind:'weight',v:m.w,src:'r.maskRing.'+m.nm+'.w'}].concat(top.map(function(n){return {nm:n.k,kind:'weight',v:n.sq,src:'NODES.'+n.i+'.k'};})));
  if(tmk)cl4.push(insClause(tmk,0));
  return [insPack(INS_HEAD[0],cl1,INS_MAX[0]),insPack(INS_HEAD[1],cl2,INS_MAX[1]),insPack(INS_HEAD[2],cl3,INS_MAX[2]),insPack(INS_HEAD[3],cl4,INS_MAX[3])];}
 
@@ -43434,11 +43444,13 @@ function structsFiring(sabs){
    slash for or, so its "Religious / Moral Mask" finds Ideological. It hands
    back a copy and null for anything else. Masks have no code kind, and the
    row's own nm is what a record stores, so this is a display name only. */
+/* the name a person reads for a mask (MASK_SAY, engine/data/canon.js) */
+function maskSay(nm){return (typeof MASK_SAY!=='undefined'&&MASK_SAY[nm])||nm;}
 function maskNamed(label){
  if(typeof label!=='string')return null;
  var k=codeKey(label.replace(/\s+mask\s*$/i,'').replace(/\s*\/\s*/g,' or '));
  if(!k)return null;
- var m=MASKS.filter(function(x){return codeKey(x.nm)===k||(MASK_AS[x.nm]&&codeKey(MASK_AS[x.nm])===k);})[0];
+ var m=MASKS.filter(function(x){return codeKey(x.nm)===k||(MASK_AS[x.nm]&&codeKey(MASK_AS[x.nm])===k)||codeKey(maskSay(x.nm))===k;})[0];
  return m?JSON.parse(JSON.stringify(m)):null;}
 
 function codeEmotionOf(a){
@@ -45310,7 +45322,7 @@ if(typeof module!=='undefined'&&module.exports){
                   CODE_STRUCT:CODE_STRUCT, CODE_ARCH:CODE_ARCH, CODE_EMOTION:CODE_EMOTION,
                   CODE_ALIAS:CODE_ALIAS, CODE_UNMAPPED:CODE_UNMAPPED, CODE_RETIRED:CODE_RETIRED,
                   CODE_PARTS:CODE_PARTS, structPartsOf:structPartsOf, structsFiring:structsFiring,
-                  MASK_AS:MASK_AS, maskNamed:maskNamed,
+                  MASK_AS:MASK_AS, MASK_SAY:MASK_SAY, maskSay:maskSay, maskNamed:maskNamed,
                   CODE_SIGN:CODE_SIGN, CODE_ANIMAL:CODE_ANIMAL,
                   codeKey:codeKey, codeOf:codeOf, codeKind:codeKind, codeName:codeName,
                   codeList:codeList, codeOfEntry:codeOfEntry, codeEmotionOf:codeEmotionOf,

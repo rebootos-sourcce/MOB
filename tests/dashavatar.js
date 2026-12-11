@@ -168,7 +168,9 @@ console.log('\n=== the 21 questions, each through the ten points ===');
  console.log('\n=== the potential slider, on the same profile ===');
  const pot=await p.evaluate(async()=>{
   const w=t=>new Promise(r=>setTimeout(r,t));
-  const held=()=>[...document.querySelectorAll('.av-ring.avh .avs-n')].reduce((t,e)=>t+(+e.textContent),0);
+  /* the held counts are the Point section's picker since 11 December, where
+     the ring's badges went with the ring */
+  const held=()=>[...document.querySelectorAll('#avinsp .avin-pick .avs-n')].reduce((t,e)=>t+(+e.textContent),0);
   const el=document.querySelector('[data-avpot]'), out={today:held(), min:el.min, max:el.max, step:el.step};
   el.value='100'; el.dispatchEvent(new Event('input')); await w(40);
   out.at100=held(); out.lab=document.querySelector('[data-avpotv]').textContent;
@@ -186,7 +188,7 @@ console.log('\n=== the 21 questions, each through the ten points ===');
  const ai=await p.evaluate(async()=>{
   const w=t=>new Promise(r=>setTimeout(r,t));
   loadP(0); CURP.avatar=avatarBlank(); setTab(TAB.INTAKE); AV.sub='becoming'; AV.seat='Root'; AV.ask={}; renderAvatar(); await w(40);
-  const o={corner:!!document.querySelector('.avh-ai .avai'), marked:!!document.querySelector('.avai .src-mk')&&!!document.querySelector('.avai-q.src-ai'),
+  const o={corner:!!document.querySelector('#insight .avai')&&!document.querySelector('#avbody .avai'), marked:!!document.querySelector('.avai .src-mk')&&!!document.querySelector('.avai-q.src-ai'),
    q:(document.querySelector('[data-avaiq]')||{}).textContent};
   document.querySelector('[data-avaiin]').value='I kept it to myself and felt ashamed';
   document.querySelector('[data-avaisay]').click(); await w(40);
@@ -202,12 +204,75 @@ console.log('\n=== the 21 questions, each through the ten points ===');
   o.quiet=[...document.querySelectorAll('#avrel .avr-heard b')].map(e=>e.textContent);
   o.lying=/Lying/.test(document.getElementById('avrel').innerText);
   return o;});
- ok(ai.corner&&ai.marked,'Source AI sits in the hero\'s right corner, with the mark and the src-ai treatment');
+ ok(ai.corner&&ai.marked,'Source AI\'s question sits in Insight and not in the work row (AVF-S3a), with the mark and the src-ai treatment');
  ok(ai.q==='Think of the last night you lay awake over money. What did your body do?','it asks the first Root question, '+ai.q);
  ok(ai.heard.indexOf('People Pleasing')>=0&&ai.tagsBefore==='{}','an answer is heard as Heard rows and nothing is written yet, '+ai.heard.join(', '));
  ok(ai.tagged&&ai.heardAfter.indexOf('People Pleasing')<0,'Yes puts it on the avatar, the release order, and the row leaves Heard');
  ok(ai.quiet.length===1&&ai.quiet[0]==='Self-Silencing','a pass reads as Self-Silencing, '+ai.quiet.join(', '));
  ok(!ai.lying,'and never as Lying');
+
+ /* THE DRILLS, AVF-S3a: a reading off the Point's own ring, and a mask
+    place, both landing in the Point section through avDrill */
+ const dr=await p.evaluate(async()=>{
+  const w=t=>new Promise(r=>setTimeout(r,t));
+  loadP(0); CURP.avatar=avatarBlank();
+  ['I am terrified of being abandoned and I panic and cannot breathe. My chest is tight.'].forEach(t=>{ST_TEXT=t; ST_PARSED=parseStory(t); stCommit();});
+  setTab(TAB.INTAKE); AV.sub='becoming'; AV.drill=null; AV.sig=''; renderAvatar(); await w(40);
+  const o={}; const b=AV.seat||avState().seat;
+  document.querySelector('#avinsp [data-avidread]').click(); await w(20);
+  o.rows=document.querySelectorAll('#avinsp [data-avidrill="point"] .avr-row').length;
+  o.want=Math.min(AV_RD_MAX,W.filter(n=>n.b===avState().seat&&n.sq>0).length);
+  document.querySelector('#avinsp [data-avidback]').click(); await w(20);
+  o.back=!!document.querySelector('#avinsp [data-avidread]');
+  const px=document.querySelector('#avbody .avmk-px[data-avsid]');
+  if(px){const r=px.getBoundingClientRect(); document.querySelector('#avbody .avmk-hsvg').onclick({clientX:r.left+r.width/2,clientY:r.top+r.height/2}); await w(20);}
+  o.place=px?(document.querySelector('#avinsp [data-avidrill="place"] [data-say="reading"]')||{}).textContent||'':'none lit';
+  return o;});
+ ok(dr.rows===dr.want&&dr.rows>0,'the point drill lists the point\'s charged addresses, heaviest first, '+dr.rows+' of '+dr.want);
+ ok(dr.back,'Back returns the Point section to the point');
+ ok(/terrified of being abandoned/.test(dr.place),'a lit mask place opens its own story in the Point section: '+dr.place);
+
+ /* AVF-19: the Field's Flow and six are lent to the Avatar's left rail, the
+    nodes themselves, and go home to the Field's dock in its own order */
+ const fl=await p.evaluate(()=>{
+  setTab(TAB.INTAKE); avRefresh();
+  const o={here:[...document.querySelectorAll('#avfdock>*')].map(e=>e.id).join(','),
+   six:document.querySelectorAll('#avfdock #actbar .rb-orb').length,
+   flowShown:getComputedStyle(document.getElementById('keylo')).display!=='none'};
+  setTab(TAB.FIELD); o.home=[...document.getElementById('fdock').children].map(e=>e.id).filter(Boolean).join(',');
+  o.left=document.getElementById('avfdock').children.length;
+  setTab(TAB.INTAKE); return o;});
+
+ /* the 6 December backlog: affThat's "I am the ... that dissolves ..." on
+    Become, one line per tagged pattern CHILD names, and the Masks layer
+    that draws every mask on the lens's own figure */
+ const th=await p.evaluate(()=>{
+  loadP(0); CURP.avatar=avatarBlank(); CURP.avatar.tags={Heart:{add:['Sad','Rejection']},Root:{add:['Fear']}};
+  setTab(TAB.INTAKE); AV.sub='becoming'; AV.sig=''; renderAvatar();
+  const o={lines:[...document.querySelectorAll('#avbec [data-avbthat]')].map(b=>b.closest('li').querySelector('b').textContent)};
+  o.want=['Fear','Sad'].map(n=>affThat(n).line).sort().join('|');
+  const was=AVF.ov; avFigSave({torus:false,aura:false,ebody:false,masks:true}); AV.sig=''; renderAvatar();
+  o.masksOn=BMVIEW.avfig.on.masks===1; avFigSave({torus:false,aura:false,ebody:false,masks:false}); renderAvatar();
+  o.masksOff=BMVIEW.avfig.on.masks===0; avFigSave(was||{}); return o;});
+ ok(th.lines.slice().sort().join('|')===th.want,'Become carries one I am line per tagged pattern, and none for a word CHILD does not name: '+th.lines.join(' / '));
+ ok(th.masksOn&&th.masksOff,'the Masks layer turns the lens\'s own masks on and off');
+
+ /* AVF-40: Throat reads Speech and Ideological reads Believer, the names a
+    person reads, while every key keeps its spelling */
+ const nm=await p.evaluate(async()=>{
+  const w=t=>new Promise(r=>setTimeout(r,t));
+  loadP(2); setTab(TAB.INTAKE); AV.sub='becoming'; AV.sig=''; renderAvatar(); await w(40);
+  const o={speech:/^Speech,/.test((document.querySelector('#avinsp [data-avsat="voice"]')||{getAttribute:()=>''}).getAttribute('aria-label')||'')};
+  const b=document.querySelector('#avmkin [data-avmask="Ideological"]'); o.sign=b?b.getAttribute('aria-label'):'';
+  CHV.pick='Ideological'; CURP.ui=CURP.ui||{}; CURP.ui.chmask='Ideological'; AV.sig=''; renderAvatar(); await w(40);
+  o.cap=(document.querySelector('#avbody .avmk-cap b')||{}).textContent; o.rail=(document.querySelector('#avmkin .avin-t b')||{}).textContent;
+  o.key=MASKS.some(m=>m.nm==='Ideological')&&!MASKS.some(m=>m.nm==='Believer'); o.named=(maskNamed('Believer')||{}).nm;
+  return o;});
+ ok(nm.speech,'Throat reads Speech on its point, its key still voice');
+ ok(nm.sign==='Believer mask'&&nm.cap==='Believer'&&nm.rail==='Believer','Ideological reads Believer on its sign, the hero and the Mask section, '+JSON.stringify(nm));
+ ok(nm.key&&nm.named==='Ideological','and the row\'s own name, its identity, is unchanged; maskNamed answers to Believer');
+ ok(fl.here==='actbar,keylo'&&fl.six===6&&fl.flowShown,'the six and Flow stand on the Avatar rail, '+fl.here);
+ ok(/actbar,keylo$/.test(fl.home)&&fl.left===0,'and go home to the Field in its own order, '+fl.home);
 
  /* AVATAR, BOUNDARY AND MASKS, 21 November, his words: "we're going to
     revive the masks, but we're going to move them to the avatar page. So it'll
@@ -228,11 +293,12 @@ console.log('\n=== the 21 questions, each through the ten points ===');
      whole roster and no lock panel. This held the opposite until then. */
   window.SIGHT_PLAN={tier:'free',status:'active'}; loadP(2); await draw();
   o.lowSees=!document.querySelector('#avbody .avmk2 .lk-page'); o.lowPanel=!!document.querySelector('#avbody .avmk2 .lk-panel');
-  o.lowMasks=document.querySelectorAll('#avbody [data-avmask]').length; o.lowRoster=MASKS_READ.length;
+  o.lowMasks=document.querySelectorAll('#avmkin [data-avmask]').length; o.lowRoster=MASKS_READ.length;
   window.SIGHT_PLAN={tier:'four',status:'active'}; loadP(2); await draw();
   o.sees=!document.querySelector('#avbody .avmk2 .lk-page');
   o.pills=[...document.querySelectorAll('#avbody .avs-subs [data-avsub]')].map(e=>e.dataset.avsub+'='+e.textContent.trim());
-  const B=()=>[...document.querySelectorAll('#avbody [data-avmask]')];
+  /* the five signs are the Mask section's picker since 11 December */
+  const B=()=>[...document.querySelectorAll('#avmkin [data-avmask]')];
   o.names=B().map(e=>e.dataset.avmask).join(); o.roster=MASKS_READ.map(m=>m.nm).join();
   o.arcs=B().map(e=>e.querySelector('.ld').getAttribute('stroke-dasharray')).join('|');
   o.lit=B().filter(e=>!/^0 /.test(e.querySelector('.ld').getAttribute('stroke-dasharray'))).length;
@@ -244,7 +310,7 @@ console.log('\n=== the 21 questions, each through the ten points ===');
   await draw();
   /* a build with no masks view fails the checks below by name, never by a throw */
   const two=B()[2]; if(two){two.click(); await w(60);}
-  o.picked=two?two.dataset.avmask:'(no mask drawn)'; o.pressed=(document.querySelector('#avbody [data-avmask][aria-pressed="true"]')||{dataset:{}}).dataset.avmask;
+  o.picked=two?two.dataset.avmask:'(no mask drawn)'; o.pressed=(document.querySelector('#avmkin [data-avmask][aria-pressed="true"]')||{dataset:{}}).dataset.avmask;
   o.kept=CURP.ui&&CURP.ui.chmask; o.head=(document.querySelector('#avbody .avmk-cap b')||{}).textContent;
   /* the first cut's Read this mask wrote into Selection, hidden on this page */
   o.selHidden=getComputedStyle(document.querySelector('.lsec[data-sec="sel"]')).display==='none';

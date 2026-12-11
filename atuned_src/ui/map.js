@@ -2223,7 +2223,7 @@ function bmMaskHits(r){
     +(rd.over?' '+rd.over+' more than the patch has room to draw.':'');
   var o='<rect class="pm-mask" data-bmmask="'+esc(k.nm)+'" x="'+b[0].toFixed(2)+'" y="'+y.toFixed(2)
    +'" width="'+(b[2]-b[0]).toFixed(2)+'" height="'+h.toFixed(2)+'" fill="transparent"><title>'
-   +esc(k.nm)+' mask. It '+esc(k.m.v)+'. '+say+'</title></rect>';
+   +esc(maskSay(k.nm))+' mask. It '+esc(k.m.v)+'. '+say+'</title></rect>';
   /* one target per saboteur's block, after the patch's so it is on top, and
      still a press on the mask: it names the saboteur, the mask opens */
   rd.cl.forEach(function(c,q){var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
@@ -2232,7 +2232,7 @@ function bmMaskHits(r){
    if(x0>x1)return;
    o+='<rect class="pm-mask" data-bmmask="'+esc(k.nm)+'" data-bmmasksab="'+esc(c.nm)+'" x="'+(x0-BMMP/2).toFixed(2)
     +'" y="'+(y0-BMMP/2).toFixed(2)+'" width="'+(x1-x0+BMMP).toFixed(2)+'" height="'+(y1-y0+BMMP).toFixed(2)
-    +'" fill="transparent"><title>'+esc(c.nm)+', a saboteur in the '+esc(k.nm)+' mask. '
+    +'" fill="transparent"><title>'+esc(c.nm)+', a saboteur in the '+esc(maskSay(k.nm))+' mask. '
     +pl(c.all,'story')+' landed on the addresses it is built on.'
     +(c.all>c.n?' The patch has room to draw '+c.n+'.':'')+'</title></rect>';});
   return o;}).join('');}
