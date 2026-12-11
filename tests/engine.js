@@ -595,6 +595,60 @@ g('OW1 · the character field: the 112, the seven seats, the light and the openi
  ref('Gordon');const AF=addrField(),cr=AF.filter(a=>a.field&&a.above),rt=AF.filter(a=>a.field&&!a.above);
  near(cr[0].sq,seatField()[6].mean*10,1e-9,'the anchors above carry the Crown\'s mean sq');
  near(rt[0].sq,seatField()[0].mean*10,1e-9,'and the anchors below carry the Root\'s');
+
+ /* THE TORUS AND THE AURA ON LANCE'S PHYSICS, 11 December. The contract
+    only: G is a series conductance, shape is relative, turbulence is steps
+    and not load, the aura is bounded, the flow climbs. No roster number is
+    copied in here; the roster is walked and each person held to an
+    inequality the model must satisfy whatever its constants are tuned to. */
+ const {torusField,torusRadiusAt,auricField,auraAt,chordOf,charOscillation,charOscAt,AURA_R,CHAR_SEAT_Y}=E;
+ const ONE=[1,1,1,1,1,1,1], CLR=[0,0,0,0,0,0,0];
+ const tf0=torusField(CLR,ONE);
+ ok(tf0.G===1&&tf0.V===1&&tf0.turb===0,'a clear chain conducts fully, runs at full speed and is smooth, G '+tf0.G+' V '+tf0.V+' turb '+tf0.turb);
+ ok([0,1,2,3,4,5,6].every(k=>{let p=1;for(let m=.2;m<=.521;m+=.02){const m7=CLR.slice();m7[k]=m;const G=torusField(m7,ONE).G;if(!(G<p))return false;p=G;}return true;}),
+  'closing any one seat, root to crown, lowers G strictly at every step between the thresholds');
+ const c1=CLR.slice();c1[2]=.7;const c2=c1.slice();c2[5]=.7;
+ ok(torusField(c2,ONE).G<torusField(c1,ONE).G,'a second closed seat lowers G further, which a running minimum would not: '+torusField(c1,ONE).G.toFixed(3)+' to '+torusField(c2,ONE).G.toFixed(3));
+ ok([0,.1,.3,.4,.7].every(m=>torusField([m,m,m,m,m,m,m],ONE).shape.every(v=>Math.abs(v-1)<1e-12)),'an evenly loaded chain has shape 1 at every seat, however heavy the load');
+ /* alternating against even at the same mean passage: find the even load by
+    bisection on torusField's own passage so the two chains carry the same
+    mean g */
+ const alt=[.7,0,.7,0,.7,0,.7], ta=torusField(alt,ONE), gbar=ta.g.reduce((a,x)=>a+x,0)/7;
+ let lo=0,hi=1;for(let i=0;i<60;i++){const md=(lo+hi)/2;if(torusField([md,0,0,0,0,0,0],ONE).g[0]>gbar)lo=md;else hi=md;}
+ const te=torusField([lo,lo,lo,lo,lo,lo,lo],ONE);
+ near(te.g.reduce((a,x)=>a+x,0)/7,gbar,1e-9,'the even chain carries the alternating chain\'s mean passage');
+ ok(ta.turb>te.turb&&te.turb>0,'an alternating chain is more turbulent than an even one at the same mean, '+ta.turb.toFixed(2)+' against '+te.turb.toFixed(2));
+ ok(te.V===ta.V?false:te.V<1&&ta.V<1,'and both run slower than a clear chain');
+ ok(torusField(CLR,null).s.every(v=>Math.abs(v-E.TORUS_IG0)<1e-12)&&torusField(CLR,[null,null,null,null,null,null,null]).s[3]<tf0.s[3],
+  'an unanswered seat radiates at the integrity floor, read as none and never as a guess of full');
+ const tfr=torusField(c1,ONE), tfr2=torusField(CLR,ONE,tfr);
+ ok(tfr2===tfr&&tfr.G===1,'a torus state handed back in is rewritten in place');
+ ok([-1.7,-1.1,-.5,0,.42,1,1.7].every(y=>{const v=torusRadiusAt(torusField(alt,ONE),y);return v>=.3&&v<=1.4;}),'the radius multiplier stays inside the renderer\'s .3 to 1.4 at every height');
+ ok(CHAR_SEAT_Y.length===7&&CHAR_SEAT_Y.every((y,k)=>k===0||y<CHAR_SEAT_Y[k-1]),'the seat heights run root first and climb toward the head, which is negative y');
+ /* the aura: bounded, and between the total and the strongest seat */
+ const AUR={level:1};
+ ok(auraAt(AUR,AURA_R,0)===0&&auraAt(AUR,AURA_R*1.0001,0)===0&&auraAt(AUR,5,-1)===0,'the aura is exactly zero at and beyond its reach, no tail');
+ ok(auraAt(AUR,0,-.99)>auraAt(AUR,0,.97)&&auraAt(AUR,AURA_R*.5,0)>0,'inside the reach it is there, and stronger at the head than at the feet');
+ let lvOK=true,lvBad='',seen=0;
+ PEOPLE.forEach(p=>{const x=ref(p.nm),af=auricField(x),mx=Math.max(...af.seats.map(s=>s.open));seen++;
+  if(!(af.aura.level>=af.biofield-1e-12&&af.aura.level<=mx+1e-12)){lvOK=false;lvBad+=p.nm+' ';}
+  if(!(Math.abs(af.aura.weights.reduce((a,v)=>a+v,0)-(af.aura.dominant?1:0))<1e-9))lvOK=false;});
+ ok(lvOK&&seen===PEOPLE.length,'every roster person\'s aura level lies between the biofield and the strongest seat, and its weights sum to one, '+seen+' people '+lvBad);
+ const afR=auricField(ref('Rosa'));
+ ok(afR.biofield===afR.seats.reduce((a,s)=>a+s.open,0)/7,'biofield is still the plain mean, unchanged, for the aura wire that reads it');
+ const afA=auricField(ref('Ana'));
+ ok(afA.aura.share>afR.aura.share,'a field closing toward one seat is owned by it more than an open field is by any one, Ana '+afA.aura.share.toFixed(2)+' against Rosa '+afR.aura.share.toFixed(2));
+ const xr=ref('Ana'),ch=chordOf(xr);
+ ok(ch&&ch.torus.G===torusField(xr.seats.map(s=>s.weight),xr.seats.map(s=>s.ig)).G&&ch.aura.level===auricField(xr).aura.level,'chordOf carries the torus and the aura of the reading');
+ ok(chordOf({unread:true})===null&&chordOf(null)===null,'and nothing for an unread reading');
+ /* the oscillation: the crest climbs toward the crown, and the old call is unchanged */
+ const OW={amp:1,wave:1,len:1.7}, crest=ph=>{let by=0,bv=-9;for(let y=-.2;y<=1.4;y+=.001){const v=charOscAt(OW,y,ph);if(v>bv){bv=v;by=y;}}return by;};
+ ok(crest(.05)<crest(0)&&crest(.1)<crest(.05),'as the phase grows the wave\'s crest moves toward negative y, up the body and out of the crown: '+[0,.05,.1].map(p=>crest(p).toFixed(3)).join(' '));
+ const O5=charOscillation(.7);
+ ok([-1.2,-.5,0,.42,.97].every(y=>[0,.13,.5,.81].every(p=>charOscAt(O5,y,p)===charOscAt(O5,y,p,0,0)&&charOscAt(O5,y,p)===charOscAt(O5,y,p,undefined,undefined))),
+  'three arguments give exactly the four and five argument form at no twist and no turbulence');
+ ok([0,.3,1].every(t=>[-1,0,1].every(y=>[0,.2,.7].every(p=>{const v=charOscAt(charOscillation(1),y,p,1.3,t);return v>.8&&v<1.2;}))),'the turbulence jitter keeps the swing small at full turbulence');
+ ok(charOscAt(O5,.3,.2,Math.PI/2)!==charOscAt(O5,.3,.2,0),'the twist moves the wave round the axis: a helix and not a ring');
 }
 
 

@@ -984,11 +984,12 @@ function avFigEl(){
  if(typeof avmkLens==='function')avmkLens(el);
  return AVF.el=el;}
 /* the scene's figure unit and centre, from the Body's one-figure fit: the
-   scene places its seats at SEATGY figure units from its centre, the Body at
+   scene places its seats at CHAR_SEAT_Y figure units from its centre (the
+   engine's since 11 December, where it was the scene's own SEATGY), the Body at
    PMYP world heights, and the two are tied at the root and the crown, so the
    torus bends at the same seven heights the points stand at */
 function avFigFit(w,h){
- var z=(h-BM_FIT_PAD)/BM_FIT_H, G=CHC.SEATGY, b=(PMYP.root-PMYP.crown)/(G[0]-G[6]), a=PMYP.root-G[0]*b;
+ var z=(h-BM_FIT_PAD)/BM_FIT_H, G=CHAR_SEAT_Y, b=(PMYP.root-PMYP.crown)/(G[0]-G[6]), a=PMYP.root-G[0]*b;
  return {cx:w/2, cy:(a-BM_FIT_Y)*z+h/2, k:b*z};}
 function avFigPts(st){
  var r=st.r, unread=!r||!!r.unread, seats=(!unread&&r.seats)||[];
