@@ -103,7 +103,7 @@ assert.ok(supportOk===5,`expected 5 support cases, got ${supportOk}`);
 // NOTE: adjacentNearDup baseline is 40 under this content-token Jaccard, not
 // the 0 reported in CL03_DUPLICATION_BASELINE (which stripped tokens
 // differently). 40 is a newly recorded gap to drive down, not an invariant. ----
-const CEILING={'Release·L':40,'Release·R':36,'Reframe·L':42,'Reframe·R':44};
+const CEILING={'Release·L':40,'Release·R':36,'Reframe·L':39,'Reframe·R':44};
 const ADJ_CEILING=40;
 let regressed=false;
 CH.forEach((c,i)=>{if(sameMax[i]>CEILING[c]){console.error(`REGRESSION ${c}: ${sameMax[i]} > ceiling ${CEILING[c]}`);regressed=true;}});

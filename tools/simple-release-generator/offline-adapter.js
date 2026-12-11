@@ -664,6 +664,15 @@
   // generic capability. Reframe side only; the release proposition is unchanged.
   const specialized=['apathy','email-perfectionism','application-uncertainty','schedule-uncertainty','belonging-uncertainty','interest-disclosure','grief'].includes(d.id)||!!actualLoss||conditionalOverCommitment||anticipatedDismissal;
   const groundReframe=!!subject&&!specialized;
+  // R39 (C02): story-specific LEFT reframes — the inner-experience repair side.
+  // Same grounded, premise-addressing approach; indices clear of every soft/gated
+  // override (soft maps live at 20-47). Reframe side only.
+  const focusLeft={
+   2:'able to consider {described} with care rather than only uncertainty',
+   6:'capable of returning my attention to what is known today rather than staying preoccupied with {described}',
+   12:'valuable regardless of {described}',
+   18:'able to make an informed choice about {described} without needing perfect certainty'
+  };
   const focusRight={
    1:'capable of making a considered decision about {described} rather than remaining caught in hesitation',
    9:'capable of weighing each choice about {described} on its real merits',
@@ -696,6 +705,7 @@
     if(i===25&&pair[1].includes('without punishing myself'))pair=[pair[0],'capable of examining what happened with {choice} and learning from the outcome'];
     if(i===42&&pair[1].includes('without endless self-punishment'))pair=[pair[0],'capable of distinguishing my actual responsibilities concerning {issue} from what I cannot control'];
    }
+   if(groundReframe&&focusLeft[i])pair=[pair[0],focusLeft[i]];
    return ['that I am '+fill(pair[0])+'.','I know that I am '+fill(pair[1])+'.'];
   });
   const R=right.map(([a,b],i)=>{
