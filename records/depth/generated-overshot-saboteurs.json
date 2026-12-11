@@ -1457,6 +1457,214 @@
         ]
       }
     },
+    "sab:S.field.above": {
+      "nm": "Field Anchor Above",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "ALL_SAB",
+          "key": "Field Anchor Above",
+          "field": "nm",
+          "quote": "Field Anchor Above",
+          "source": "atuned_src/engine/core.js"
+        }
+      ],
+      "d1": {
+        "definition": "Field Anchor Above is the engine's name for this entry. The actual recorded wording is \"Field Anchor Above\"; this is a source description inside this product, not an established clinical or astrological fact. The engine flags this entry unnamed and stores node addresses 109, 110; these are product data, not a manuscript definition. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/core.js#ALL_SAB:Field Anchor Above exact table excerpt: \"Field Anchor Above\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "A healthy alternative retains the useful intention behind Field Anchor Above while allowing a response to change when observable circumstances change. That alternative is an editorial interpretation, not a second canonical pole."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Field Anchor Above\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"Field Anchor Above\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Field Anchor Above\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses a healthy alternative retains the useful intention behind field anchor above while allowing a response to change when observable circumstances change. that alternative is an editorial interpretation, not a second canonical pole. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Field Anchor Above\" rather than merely resembling the label Field Anchor Above?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Field Anchor Above: the available attestation is the current product table at atuned_src/engine/core.js#ALL_SAB:Field Anchor Above, which says exactly \"Field Anchor Above\". The engine flags this entry unnamed and stores node addresses 109, 110; these are product data, not a manuscript definition. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/core.js#ALL_SAB:Field Anchor Above",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Field Anchor Above: The cluster code S.field.above is derived from codeIndex(); the engine's existing addresses are 109, 110. This draft does not manufacture a new description for an unnamed configuration. The source places this configuration in the Dissociation family and uses node names Sol Star, Stellar Gateway. These are existing engine joins, not new ones. The recorded phrase \"Field Anchor Above\" is the field being interpreted, not a measured trait. The opposite used here, \"A healthy alternative retains the useful intention behind Field Anchor Above while allowing a response to change when observable circumstances change. That alternative is an editorial interpretation, not a second canonical pole.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/core.js#ALL_SAB:Field Anchor Above",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for Field Anchor Above: a possible gift is the useful intention behind \"Field Anchor Above\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/core.js#ALL_SAB:Field Anchor Above",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Field Anchor Above: the engine inventory key is sab:S.field.above; The cluster code S.field.above is derived from codeIndex(); the engine's existing addresses are 109, 110. This draft does not manufacture a new description for an unnamed configuration. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "sab:S.field.below": {
+      "nm": "Field Anchor Below",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "ALL_SAB",
+          "key": "Field Anchor Below",
+          "field": "nm",
+          "quote": "Field Anchor Below",
+          "source": "atuned_src/engine/core.js"
+        }
+      ],
+      "d1": {
+        "definition": "Field Anchor Below is the engine's name for this entry. The actual recorded wording is \"Field Anchor Below\"; this is a source description inside this product, not an established clinical or astrological fact. The engine flags this entry unnamed and stores node addresses 111, 112; these are product data, not a manuscript definition. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/core.js#ALL_SAB:Field Anchor Below exact table excerpt: \"Field Anchor Below\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "A healthy alternative retains the useful intention behind Field Anchor Below while allowing a response to change when observable circumstances change. That alternative is an editorial interpretation, not a second canonical pole."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Field Anchor Below\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"Field Anchor Below\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Field Anchor Below\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses a healthy alternative retains the useful intention behind field anchor below while allowing a response to change when observable circumstances change. that alternative is an editorial interpretation, not a second canonical pole. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Field Anchor Below\" rather than merely resembling the label Field Anchor Below?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Field Anchor Below: the available attestation is the current product table at atuned_src/engine/core.js#ALL_SAB:Field Anchor Below, which says exactly \"Field Anchor Below\". The engine flags this entry unnamed and stores node addresses 111, 112; these are product data, not a manuscript definition. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/core.js#ALL_SAB:Field Anchor Below",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Field Anchor Below: The cluster code S.field.below is derived from codeIndex(); the engine's existing addresses are 111, 112. This draft does not manufacture a new description for an unnamed configuration. The source places this configuration in the Collapse family and uses node names Earth Star, Gaia Gateway. These are existing engine joins, not new ones. The recorded phrase \"Field Anchor Below\" is the field being interpreted, not a measured trait. The opposite used here, \"A healthy alternative retains the useful intention behind Field Anchor Below while allowing a response to change when observable circumstances change. That alternative is an editorial interpretation, not a second canonical pole.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/core.js#ALL_SAB:Field Anchor Below",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for Field Anchor Below: a possible gift is the useful intention behind \"Field Anchor Below\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/core.js#ALL_SAB:Field Anchor Below",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Field Anchor Below: the engine inventory key is sab:S.field.below; The cluster code S.field.below is derived from codeIndex(); the engine's existing addresses are 111, 112. This draft does not manufacture a new description for an unnamed configuration. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
     "over:S02": {
       "nm": "Micromanager overshot",
       "reviewState": "draft",
@@ -6232,6 +6440,214 @@
             "pass": "p4",
             "title": "ATUNED crosswalk and falsification",
             "finding": "ATUNED crosswalk and falsification for Diffuse Hider overshot: the engine inventory key is over:S.diffuse.Shame; tools/records.js maps this entry to over:S.diffuse.Shame; the overshot distinction is made by the engine band and cannot be asserted from the label alone. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "over:S.field.above": {
+      "nm": "Field Anchor Above overshot",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "ALL_SAB",
+          "key": "Field Anchor Above",
+          "field": "nm",
+          "quote": "Field Anchor Above",
+          "source": "atuned_src/engine/core.js"
+        }
+      ],
+      "d1": {
+        "definition": "Field Anchor Above overshot is the engine's name for this entry. The actual recorded wording is \"Field Anchor Above\"; this is a source description inside this product, not an established clinical or astrological fact. Overshot is the inventory's state beyond the normal band. The source describes Field Anchor Above, but supplies no separate attested overshot personality or clinical mechanism. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/core.js#ALL_SAB:Field Anchor Above exact table excerpt: \"Field Anchor Above\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "A healthy alternative retains the useful intention behind Field Anchor Above overshot while allowing a response to change when observable circumstances change. That alternative is an editorial interpretation, not a second canonical pole."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Field Anchor Above\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"Field Anchor Above\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Field Anchor Above\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses a healthy alternative retains the useful intention behind field anchor above overshot while allowing a response to change when observable circumstances change. that alternative is an editorial interpretation, not a second canonical pole. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Field Anchor Above\" rather than merely resembling the label Field Anchor Above overshot?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Field Anchor Above overshot: the available attestation is the current product table at atuned_src/engine/core.js#ALL_SAB:Field Anchor Above, which says exactly \"Field Anchor Above\". Overshot is the inventory's state beyond the normal band. The source describes Field Anchor Above, but supplies no separate attested overshot personality or clinical mechanism. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/core.js#ALL_SAB:Field Anchor Above",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Field Anchor Above overshot: tools/records.js maps this entry to over:S.field.above; the overshot distinction is made by the engine band and cannot be asserted from the label alone. The existing engine links Field Anchor Above to Dissociation and addresses 109, 110; this source record does not add parentage. The recorded phrase \"Field Anchor Above\" is the field being interpreted, not a measured trait. The opposite used here, \"A healthy alternative retains the useful intention behind Field Anchor Above overshot while allowing a response to change when observable circumstances change. That alternative is an editorial interpretation, not a second canonical pole.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/core.js#ALL_SAB:Field Anchor Above",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for Field Anchor Above overshot: a possible gift is the useful intention behind \"Field Anchor Above\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/core.js#ALL_SAB:Field Anchor Above",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Field Anchor Above overshot: the engine inventory key is over:S.field.above; tools/records.js maps this entry to over:S.field.above; the overshot distinction is made by the engine band and cannot be asserted from the label alone. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "over:S.field.below": {
+      "nm": "Field Anchor Below overshot",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "ALL_SAB",
+          "key": "Field Anchor Below",
+          "field": "nm",
+          "quote": "Field Anchor Below",
+          "source": "atuned_src/engine/core.js"
+        }
+      ],
+      "d1": {
+        "definition": "Field Anchor Below overshot is the engine's name for this entry. The actual recorded wording is \"Field Anchor Below\"; this is a source description inside this product, not an established clinical or astrological fact. Overshot is the inventory's state beyond the normal band. The source describes Field Anchor Below, but supplies no separate attested overshot personality or clinical mechanism. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/core.js#ALL_SAB:Field Anchor Below exact table excerpt: \"Field Anchor Below\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "A healthy alternative retains the useful intention behind Field Anchor Below overshot while allowing a response to change when observable circumstances change. That alternative is an editorial interpretation, not a second canonical pole."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Field Anchor Below\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"Field Anchor Below\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Field Anchor Below\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses a healthy alternative retains the useful intention behind field anchor below overshot while allowing a response to change when observable circumstances change. that alternative is an editorial interpretation, not a second canonical pole. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Field Anchor Below\" rather than merely resembling the label Field Anchor Below overshot?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Field Anchor Below overshot: the available attestation is the current product table at atuned_src/engine/core.js#ALL_SAB:Field Anchor Below, which says exactly \"Field Anchor Below\". Overshot is the inventory's state beyond the normal band. The source describes Field Anchor Below, but supplies no separate attested overshot personality or clinical mechanism. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/core.js#ALL_SAB:Field Anchor Below",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Field Anchor Below overshot: tools/records.js maps this entry to over:S.field.below; the overshot distinction is made by the engine band and cannot be asserted from the label alone. The existing engine links Field Anchor Below to Collapse and addresses 111, 112; this source record does not add parentage. The recorded phrase \"Field Anchor Below\" is the field being interpreted, not a measured trait. The opposite used here, \"A healthy alternative retains the useful intention behind Field Anchor Below overshot while allowing a response to change when observable circumstances change. That alternative is an editorial interpretation, not a second canonical pole.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/core.js#ALL_SAB:Field Anchor Below",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for Field Anchor Below overshot: a possible gift is the useful intention behind \"Field Anchor Below\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/core.js#ALL_SAB:Field Anchor Below",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Field Anchor Below overshot: the engine inventory key is over:S.field.below; tools/records.js maps this entry to over:S.field.below; the overshot distinction is made by the engine band and cannot be asserted from the label alone. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
             "sources": [
               "tools/records.js#inventory",
               "atuned_src/MANIFEST#engine-data"

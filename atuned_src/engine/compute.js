@@ -467,12 +467,16 @@ function compute(){
     above from the Crown and the two below from the Root, which is his torus.
     The simulation measured the heaviest of the seat as the alternative and
     could not tell the two apart (retest 0.06 of a point), so the simpler rule
-    stands. They hold no charge of their own, so held, rep, pole and jq stay 0
-    and nothing in the saboteur chain reads them. */
- const seatMean={Crown:0,Root:0};
- ['Crown','Root'].forEach(b=>{const g=W.filter(n=>n.b===b);
+    stands. They hold no charge of their own, so held, rep, pole and jq stay 0.
+    This comment said nothing in the saboteur chain reads them, and from 11
+    December that stopped being true: the sq set here is what the two field
+    clusters core.js builds are fired on, in the ALL_SAB loop below, the same
+    3.7 as every other cluster (THE FOUR FIELD ANCHORS ENTER THE CHAIN). The
+    seat each one extends is FIELD_SEAT, named there once. */
+ const seatMean={};
+ Object.keys(FIELD_SEAT).forEach(fb=>{const b=FIELD_SEAT[fb], g=W.filter(n=>n.b===b);
   seatMean[b]=g.reduce((a,n)=>a+n.sq,0)/g.length;});
- FIELD.forEach(n=>{n.sq=n.b==='Field-Above'?seatMean.Crown:seatMean.Root;
+ FIELD.forEach(n=>{n.sq=seatMean[FIELD_SEAT[n.b]];
   n.open=clamp(1-n.sq/10,0,1);n.held=0;n.rep=0;n.pole=0;n.jq=0;});
  const SQm=loaded.length?sum/loaded.length:0;
 
