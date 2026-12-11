@@ -4,7 +4,8 @@
  * distinguishable passes and preservation of the other seat's records. */
 const fs=require('fs'),path=require('path'),vm=require('vm'),cp=require('child_process');
 const root=path.resolve(__dirname,'..'),folder=path.join(root,'records/depth');
-const files=['generated-overshot-saboteurs.json','hyper-complexes.json','descent-ladder.json','masks.json','archetypes.json','domains.json','celestial-lines.json'];
+const files=['generated-overshot-saboteurs.json','hyper-complexes.json','descent-ladder.json','masks.json','archetypes.json','domains.json','celestial-lines.json',
+ 'laws-of-action.json','compass-poles.json','circles.json','governors.json','blueprint-inversions.json','cascade.json'];
 const book=fs.readFileSync(path.join(root,'index.html'),'utf8').split('\n');
 const bookHash=cp.execFileSync('git',['hash-object','index.html'],{cwd:root,encoding:'utf8'}).trim();
 assertBook();
@@ -14,7 +15,10 @@ const expected={
  'hyper-complexes.json':new Set(['Hyper complex, family','Hyper complex, overshoot']),
  'descent-ladder.json':new Set(['Descent (complex)','Descent (hyper complex)','Descent (circle governor)','Descent (inversion)','Descent (super complex)']),
  'masks.json':new Set(['Mask']), 'archetypes.json':new Set(['Archetype']),
- 'domains.json':new Set(['Domain']), 'celestial-lines.json':new Set(['Blueprint line'])
+ 'domains.json':new Set(['Domain']), 'celestial-lines.json':new Set(['Blueprint line']),
+ 'laws-of-action.json':new Set(['Law of action (gate)']), 'compass-poles.json':new Set(['Compass pole and recipe']),
+ 'circles.json':new Set(['Circle of the descent']), 'governors.json':new Set(['Governor corner']),
+ 'blueprint-inversions.json':new Set(['Blueprint inversion']), 'cascade.json':new Set(['Cascade state'])
 };
 const context=vm.createContext({console:{log(){},warn(){},error(){}}});
 vm.runInContext(fs.readFileSync(path.join(root,'engine.js'),'utf8'),context);
@@ -44,7 +48,9 @@ for(const f of files){
   for(const e of x.sourceEvidence||[]){
    assert(fs.existsSync(path.join(root,e.source)),`${id}: unavailable source ${e.source}`);
    let source=table(e.table),v;
-   if(Array.isArray(source))v=source.find(r=>r.nm===e.key);
+   // A row is found by its nm, or by its k where the table has no nm
+   // (MIRROR, PATHS, HOME_POLES and TEACHER_RECIPES key a pole by k).
+   if(Array.isArray(source))v=source.find(r=>r.nm===e.key)||source.find(r=>r.nm===undefined&&r.k===e.key);
    else v=source[e.key];
    v=e.field==='value'?v:e.field.split('.').reduce((o,k)=>o?.[k],v);
    assert(String(v).trim()===e.quote,`${id}: source excerpt drift (${e.table}/${e.key}/${e.field})`);

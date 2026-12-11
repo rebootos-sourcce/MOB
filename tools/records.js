@@ -189,12 +189,22 @@ function inventory(T) {
     beh: +prose(v.d), cons: 0, scene: 0, inv: 0, ctr: 0, rq: 0, dis: 0, evc: 0, rp4: 0 }));
   const REC = {}; T.TEACHER_RECIPES.forEach(r => { REC[r.k] = r; });
   const has = s => typeof s === 'string' ? s.trim().length > 0 : Array.isArray(s) ? s.length > 0 : s != null;
-  [].concat(T.MIRROR.map(m => ({ k: m.k, nm: m.up + ' / ' + m.dn, upd: m.upd, dnd: m.dnd, ask: m.ask, codex: true })),
-    T.PATHS.filter(p => !T.MIRROR.some(m => m.up === p.up && m.upd === p.upd)).map(p => ({ k: p.k, nm: p.up + ' / ' + p.dn, upd: p.upd, dnd: p.dnd, ask: null })),
-    T.HOME_POLES.map(p => ({ k: p.k, nm: p.up + ' / ' + p.dn, upd: null, dnd: null, ask: null })))
+  /* A POLE IS JOINED WHERE IT CARRIES A SEAT AS DATA. 11 December. joins
+     was codex ? 1 : 0.5, which stood in for the seat on the day it was
+     written, when only the eight mirror pairs had one. HOME_POLES has since
+     carried home, a seat of its own, for Honesty (Throat) and Natural Growth
+     (Crown), and LAW_TEACHER joins each of them to its laws by that seat
+     ("THE JOIN IS THE SEAT", compass.js, ruled 21 November). So the seat is
+     read, from MIRROR's seat and HOME_POLES' home, and a pole with neither
+     stays half: the three paths on no axis (FL, AL, HO) and Clarity (SA,
+     home null) have no seat, address, axis or family anywhere in the
+     engine, which the compass.js headers say on purpose. */
+  [].concat(T.MIRROR.map(m => ({ k: m.k, nm: m.up + ' / ' + m.dn, upd: m.upd, dnd: m.dnd, ask: m.ask, seat: m.seat })),
+    T.PATHS.filter(p => !T.MIRROR.some(m => m.up === p.up && m.upd === p.upd)).map(p => ({ k: p.k, nm: p.up + ' / ' + p.dn, upd: p.upd, dnd: p.dnd, ask: null, seat: null })),
+    T.HOME_POLES.map(p => ({ k: p.k, nm: p.up + ' / ' + p.dn, upd: null, dnd: null, ask: null, seat: p.home || null })))
     .forEach(p => {
       const r = REC[p.k] || {};
-      add('Compass pole and recipe', 'pole:' + p.k, p.nm, { def: +prose(p.upd), prov: 1, joins: p.codex ? 1 : 0.5, poles: +prose(p.dnd), trig: 0,
+      add('Compass pole and recipe', 'pole:' + p.k, p.nm, { def: +prose(p.upd), prov: 1, joins: p.seat ? 1 : 0.5, poles: +prose(p.dnd), trig: 0,
         beh: +has(r.release), cons: 0, scene: 0, inv: +has(r.install), ctr: 0, rq: +prose(p.ask), dis: 0, evc: 1, rp4: 0 });
     });
   T.CIRCLES.forEach(c => add('Circle of the descent', 'circle:' + c.c, c.c + ' ' + c.nm, { def: +prose(c.p), prov: 0.5, joins: 1, poles: 0,

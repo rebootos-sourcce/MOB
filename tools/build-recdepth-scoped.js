@@ -50,10 +50,12 @@ const DIR = path.join(ROOT, 'records', 'depth');
 const OUT = path.join(ROOT, 'atuned_src', 'engine', 'data', 'recdepth_scoped.js');
 const KEYS_OUT = path.join(ROOT, 'atuned_src', 'engine', 'data', 'depthkeys.js');
 const RECDEPTH_SRC = path.join(ROOT, 'atuned_src', 'engine', 'data', 'recdepth.js');
-// The same seven, in the same order, as tests/scoped-depth.js. Named, never
+// The same files, in the same order, as tests/scoped-depth.js. Named, never
 // globbed: a file dropped in the folder does not enter the product unread.
 const FILES = ['generated-overshot-saboteurs.json', 'hyper-complexes.json', 'descent-ladder.json', 'masks.json',
-  'archetypes.json', 'domains.json', 'celestial-lines.json'];
+  'archetypes.json', 'domains.json', 'celestial-lines.json',
+  // the six groups tools/build-scoped-depth.cjs added on 11 December
+  'laws-of-action.json', 'compass-poles.json', 'circles.json', 'governors.json', 'blueprint-inversions.json', 'cascade.json'];
 const OTHER_SEAT = /^(node:|axis:|sab:S\d)/;
 
 function build() {
