@@ -19,6 +19,7 @@ const tests=[
  'export-artifact-cleanliness.test.mjs',
  'accessibility-contract.test.mjs',
  'offline-redos-guard.test.mjs',
+ 'stem-consistency.test.mjs',
  'provider-consent-ui.test.mjs',
  'generate-ux.test.mjs',
  'one-click-service.test.mjs',
