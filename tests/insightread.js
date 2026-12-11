@@ -463,7 +463,8 @@ g('IN9 · a pattern takes the seat its charge sits in');
  let n=0; const off=[];
  PEOPLE.forEach(p=>{let r; try{r=load(p);}catch(e){return;}
   [].concat(r.sabs||[],r.cxs||[],r.hys||[],r.sups||[]).forEach(o=>{n++;
-   const by={}; leaves(o).forEach(a=>{if(a.sq>0)by[a.b]=(by[a.b]||0)+a.sq;});
+   /* a field anchor counts at the seat it extends, FIELD_SEAT, 11 December */
+   const by={}; leaves(o).forEach(a=>{const b=E.FIELD_SEAT[a.b]||a.b; if(a.sq>0)by[b]=(by[b]||0)+a.sq;});
    const top=BANDS.filter(b=>by[b]>0).sort((a,b)=>by[b]-by[a])[0]||null;
    if(patSeat(o)!==top&&off.length<4)off.push(p.nm+' '+o.nm+': '+patSeat(o)+' not '+top);});});
  ok(n>100&&off.length===0,'across the roster every pattern ('+n+') reads the seat holding most of its charge: '+off.join(' | '));
