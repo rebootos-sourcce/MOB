@@ -318,6 +318,28 @@ ceiling is `expected_red_max` in `tests/floors.json`. Checks are counted by
 group, not by address, so the count does not move when the table grows. Read
 every count off the run.
 
+## The nerve path gate, the Body page's curves
+
+Added 11 December, with `engine/data/nervepath.js`. Headless, under a second,
+in gates-fast.
+
+    ./atuned_src/BUILD-engine.sh
+    node tests/nervepath.js
+
+`NERVEPATH` is the anatomy skill's sixth pass: a real nerve drawn between the
+addresses it joins, as a curve through guide points that are either another
+address's placed point or a vertebral level the atlas prints, never a typed
+coordinate. `NERVEGAP` is every real relationship left undrawn and why. The
+gate places every address the way `bmPlaces` does and holds: every path is
+named, classed, cites a printed page and has at least three waypoints (two is a
+straight line, which the skill rules wrong); every waypoint is a placed somatic
+address and every guide level is on the spine ruler, never past its ends; each
+path resolves on at least one side; no span has no length; every curve stays
+inside the body outline between its guides, sampled along each span; a gap is
+not drawn by any path; and the one sided paths fall on the side their organ is.
+The last group damages a copy of the tables one way at a time and each damage
+must be named. It prints every path and every gap, read off the run.
+
 ## Becoming S1 to S3, Knowledge by seat, Summary's lead row
 
 Round RB. Two gates.

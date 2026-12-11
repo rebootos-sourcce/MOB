@@ -256,6 +256,12 @@ jobs:
       # a ceiling in tests/floors.json, so it is green and says what is open.
       - name: anatomy gate, the Body page's table
         run: node tests/anatomy.js 2>&1 | tee "$RUNNER_TEMP/gates/anatomy.log"
+      # THE NERVE PATHS BETWEEN ADDRESSES, 11 December. NERVEPATH draws curves
+      # through ANAT's places and atlas levels; without this a waypoint that
+      # stops being placed, a curve that leaves the body or a two point
+      # straight line would stand until somebody looked. Node only.
+      - name: nerve path gate, the Body page's curves
+        run: node tests/nervepath.js 2>&1 | tee "$RUNNER_TEMP/gates/nervepath.log"
       # Round SK: Source AI's evidence ledger and its question check, the
       # Journal Mode blueprint's P0. Node only, against the engine just built.
       - name: evidence ledger and question check
