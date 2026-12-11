@@ -22,6 +22,7 @@ const tests=[
  'stem-consistency.test.mjs',
  'legacy-render.test.mjs',
  'reduced-motion-contract.test.mjs',
+ 'print-contract.test.mjs',
  'provider-consent-ui.test.mjs',
  'generate-ux.test.mjs',
  'one-click-service.test.mjs',
