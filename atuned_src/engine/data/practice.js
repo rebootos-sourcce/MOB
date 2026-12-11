@@ -240,6 +240,21 @@ var PMBANDS=[
  {k:'solar', c:PAL.Solar,     nm:'Solar',     b:'Solar',  yp:40.21,r:11},
  {k:'sacral',c:PAL.Sacral,    nm:'Sacral',    b:'Sacral', yp:47.02,r:10},
  {k:'root',  c:PAL.Root,      nm:'Root',      b:'Root',   yp:53.55,r:12}];
+/* THE CROWN AND THE THROAT, CORRECTED 11 DECEMBER (TASKS.md BI3a, BI3b).
+   Crown said "Cranial plexus" at "pineal, cortical". No plexus of that name
+   exists, ten of the twelve cranial nerves attach at the brainstem and none
+   at the top of the head (Rohen 7e p.31, p.33 to 34, p.71), and the pineal
+   is address 80, filed at the 3rd Eye in nodes.js and in canon.json and
+   measured at brow height, not at the crown. So the pineal is the 3rd Eye's,
+   one seat, the team's pick, and the Crown names what is under the top of
+   the head: the cerebral cortex, which is also where the 1927 convention
+   (Rele) put Sahasrara. nk is the gloss term its nv is unpacked by, since a
+   cortex is not a plexus and the 'plexus' sentence would say it was.
+   Throat said C1 to C4 and the suprasternal notch, five vertebrae apart, and
+   its own plexus is neither: the pharyngeal plexus lies on the middle
+   constrictor (Rohen 7e p.165), at C2 to C3, the level figure.js already
+   places address 68 on. Its spot is the front of the neck, which holds both
+   that level and the point the Body page draws at the bottom of the neck. */
 /* THE ROOT AND SACRAL LINES WERE CORRECTED ON 11 DECEMBER (TASKS.md BI3c).
    Root read "Lumbar plexus, L1 to L4, into the pelvic floor, the base of the
    spine", and the lumbar plexus is none of the three: Rohen 7e p.470 gives it
@@ -261,9 +276,9 @@ var PMBANDS=[
    filed at Root, which is the book's own canon (canon.json, Fear), so the
    seat's text is fixed and the address's seat is not this change's to move. */
 var FLOWSEAT=[
- {k:'crown', n:'Crown', sk:'Sahasrara',   nv:'Cranial plexus',   vt:'pineal, cortical',                  seat:'the top of the head',            src:26, hz:963},
+ {k:'crown', n:'Crown', sk:'Sahasrara',   nv:'Cerebral cortex', nk:'cortex', vt:'the outer layer of the brain', seat:'the top of the head', src:26, hz:963},
  {k:'eye',   n:'Brow',  sk:'Ajna',        nv:'Cavernous plexus', vt:'cavernous sinus, beside the sella', seat:'between the eyebrows',           src:90, hz:852},
- {k:'throat',n:'Throat',sk:'Vishuddha',   nv:'Pharyngeal plexus',vt:'C1 to C4',                          seat:'the suprasternal notch',         src:188,hz:741},
+ {k:'throat',n:'Throat',sk:'Vishuddha',   nv:'Pharyngeal plexus',vt:'C2 to C3',                          seat:'the front of the neck',           src:188,hz:741},
  {k:'heart', n:'Heart', sk:'Anahata',     nv:'Cardiac plexus',   vt:'T4 to T5, the aortic arch',         seat:'mid sternum',                    src:276,hz:639},
  {k:'solar', n:'Solar', sk:'Manipura',    nv:'Celiac plexus',    vt:'T12 to L1',                         seat:'below the ribs, above the navel',src:372,hz:528},
  {k:'sacral',n:'Sacral',sk:'Svadhisthana',nv:'Superior hypogastric plexus',vt:'L5, the aortic bifurcation',       seat:'below the navel',                src:438,hz:417},

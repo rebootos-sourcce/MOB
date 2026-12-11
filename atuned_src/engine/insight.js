@@ -157,8 +157,9 @@ function insAtPlace(a){
  var s=String(a||'').toLowerCase();
  if(/^(below|above|behind|under|beside)\b/.test(s))return s;
  return 'at the '+s.replace(/^(prefrontal|sacral) and /,'$1 region and ');}
-/* WHERE AN ADDRESS SITS. A somatic address is seated at a named plexus or nerve
-   and says so. The four field anchors have none (their nerve is null) and sit
+/* WHERE AN ADDRESS SITS. A somatic address is seated at a named real
+   structure (a nerve or plexus below the neck, mostly brain tissue in the
+   head, nodes.js header) and says so. The four field anchors have none (their nerve is null) and sit
    above or below the body, which a scan of every reading found as 'at the
    null'. */
 function insNodeAt(n){

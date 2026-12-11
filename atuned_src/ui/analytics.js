@@ -841,7 +841,7 @@ function anaSeatCard(r,nm){
     sentence. Vritti is gone: the codex makes it the wave around a nerve,
     never a spine level. The reason is written at engine/data/gloss.js. The
     Hz wears its own seat's colour, as ruled 25 September (TASKS.md AX8). */
- var h=anaHead('Point',s2.p.n)+'<div class="ad-sub">'+unp(s2.p.n,s2.p.sk,'yoga')+' · '+unp('plexus',s2.p.nv)
+ var h=anaHead('Point',s2.p.n)+'<div class="ad-sub">'+unp(s2.p.n,s2.p.sk,'yoga')+' · '+unp(s2.p.nk||'plexus',s2.p.nv)
   +' · <span style="color:'+seatCol(bn)+'">'+unp('seat tone',s2.p.hz+' Hz')+'</span></div>';
  h+='<p class="ad-p">'+unpSay('level:'+s2.p.k)+' The point sits at '+unp('spot:'+s2.p.k,s2.p.seat)+'. It passes <b>'
   +fmtPct('pass',s2.pass)+'</b> of what reaches it. <b>'+s2.hot+'</b> address'

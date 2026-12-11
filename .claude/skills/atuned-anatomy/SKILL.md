@@ -578,6 +578,46 @@ voice gate's serial-to-a-person rule reads "address 37" in that string as
 copy. Read off group 6 on the day: 99 and 108 still name no real
 structure. 29 and 40 are still held and go the same way.
 
+**Used, 11 December: BI3a's three duplicate pairs resolved, two seat texts
+corrected, 99 and 108 still open.** Parts re-read off the Drive folder with
+`download_file_content`, then `pdftotext -layout`, each printed page checked
+against its own page head: `Anatomy_Atlas_90pg_01.pdf` is printed = file page
+- 14 (p.31 is file page 45), and the offsets logged above held for 90pg_02,
+90pg_03 and Lite Part 2.
+
+    51  Vagus Nerve -> Esophageal Plexus. p.275 (16), p.276 (15), p.278 (9,
+        24), p.279 (16), p.280 (7). Its ANAT row already stood on that
+        stretch; nothing moved.
+    55  Cardiac Nerve Plexus -> Cervical Cardiac Branches of the Vagus Nerve.
+        p.274 (9, 10), p.276 (8, 9). Stays on 49's point, where they end.
+        Still no cardiac plexus plate of its own in any page read.
+    73  Spinal Accessory Nerve -> Spinal Root of the Accessory Nerve. p.31
+        (the foramen magnum), p.67 (16), p.71 (19). Moved off 69's shoulder
+        point to `v:[[1,0]]`, C1 on the midline, the ruler's first knot. 69
+        could not move: canon.json writes it as an amplifier's nerve.
+
+The rule, the team's pick: addresses may share a place, not a name. research.js
+DUP lists the three, tests/anatomy.js group 6b holds them. And the Q4 pick: a
+branch and its parent both keep an address when each is a named structure
+with its own page; INSIDE records the nesting.
+
+Seat text, held by tests/anatomy.js group 8b: the Crown no longer claims a
+cranial plexus, a meeting of the head's nerves or the pineal (FLOWSEAT,
+gloss, APC); its nerve line is the cerebral cortex, unpacked by its own
+'cortex' gloss term (FLOWSEAT `nk`). The pineal is the 3rd Eye's, the seat
+address 80 is filed at. The Throat's level is C2 to C3, where ANAT places its
+own pharyngeal plexus (68, p.165), and its spot is the front of the neck, not
+the suprasternal notch. Not moved, and why: the Crown's nine misplaced
+addresses keep their seat, because a seat is written in canon.json with the
+address (canonrec.js carries it), so reseating goes through Reboot-OS's canon
+first, the route 37 took. Two traps met: sonification.js SONIFY_NERVE_ROWS
+finds ANAT rows by their exact `s`, so an ANAT sentence is identity; and
+tests/unpack.js held every seat's nerve line to the word plexus.
+
+Still open, for lack of any real candidate in reach: 99 (the precuneus is
+not in Rohen 7e p.1 to 166, only the cuneus at p.137, and no measured
+centroid is in this repository) and 108 (not anatomy).
+
 **Used, 11 December: Root, Sacral and Solar (BI3c), no page newly read.**
 The Root seat's own line (FLOWSEAT, `engine/data/practice.js`) read the
 lumbar plexus, L1 to L4, which stands nearest the Solar marker on this

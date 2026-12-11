@@ -67,7 +67,7 @@ function runSeatFlowDrill(k){
  var h='<div class="pm-eye">'+unp(sd.n,sd.sk,'yoga')+' · <span style="color:'+seatCol(bnd)+'">'
   +unp('seat tone',sd.hz+' Hz')+'</span>'
   +' · '+unp('codex page','codex page '+sd.src)+'</div>'
-  +'<div class="pm-dn">'+unp(sd.n,sd.n,'seat')+'</div><div class="pm-dm"><b>'+unp('plexus',sd.nv)+'</b><br>'
+  +'<div class="pm-dn">'+unp(sd.n,sd.n,'seat')+'</div><div class="pm-dm"><b>'+unp(sd.nk||'plexus',sd.nv)+'</b><br>'
   +unpSay('level:'+sd.k)
   +'<br>Seated at '+unp('spot:'+sd.k,sd.seat)+'.</div>'
   /* the Flow circle's step, KV, so the answer to a pressed seat says the

@@ -105,9 +105,9 @@ const AMBIG=[
    moved onto a real part of that nerve a page labels, and no point moved.
    nodes.js says which page beside each row. */
 const DUP=[
- {i:10,src:'BI3c',why:'"Obturator Nerve", the same name as 20.',near:'Posterior branch of the obturator nerve',cite:'Rohen 7e p.481'},
- {i:20,src:'BI3c',why:'"Obturator Nerve", the same name as 10.',near:'Anterior branch of the obturator nerve',cite:'Rohen 7e p.481'},
- {i:19,src:'BI3c',why:'"Internal Pudendal Nerve" is an older name for the pudendal nerve, which is 2.',near:'Inferior rectal nerve, the one pudendal branch no address held',cite:'Rohen 7e p.471'}];
+ {i:10,src:'BI3c',dupOf:20,why:'"Obturator Nerve", the same name as 20.',near:'Posterior branch of the obturator nerve',cite:'Rohen 7e p.481'},
+ {i:20,src:'BI3c',dupOf:10,why:'"Obturator Nerve", the same name as 10.',near:'Anterior branch of the obturator nerve',cite:'Rohen 7e p.481'},
+ {i:19,src:'BI3c',dupOf:2,why:'"Internal Pudendal Nerve" is an older name for the pudendal nerve, which is 2.',near:'Inferior rectal nerve, the one pudendal branch no address held',cite:'Rohen 7e p.471'}];
 
 /* ---------- view 1e: a real structure only one body has ---------- */
 /* 11 December, TASKS.md Q7. Every profile is scored on every address, so a
@@ -134,9 +134,24 @@ const SAME=[
     no longer let them share a point as one structure. */
  {s:'Celiac plexus',ids:[33,36],sure:'named',how:'Identical name',src:'BI3c'},
  {s:'Hepatic plexus',ids:[47,48],sure:'reading',how:'Read by the research as the liver’s nerve supply',src:'BI3c'},
- {s:'Cardiac plexus',ids:[49,55],sure:'named',how:'One structure under two spellings',src:'BI3a'},
- {s:'Vagus nerve',ids:[51,65],sure:'named',how:'Identical name',src:'BI3a'},
- {s:'Accessory nerve',ids:[69,73],sure:'named',how:'Spinal Accessory Nerve is its other common name',src:'BI3a'}];
+ /* Three pairs stood here from BI3a, each one structure under one name or
+    two: the cardiac plexus (49, 55), the vagus nerve (51, 65) and the
+    accessory nerve (69, 73). Taken out 11 December: the second address of
+    each now names a distinct structure (DUP below), so this list may no
+    longer let either name be shared. Where they still touch, INSIDE says how. */];
+
+/* ---------- view 1d: a real name another address already holds ---------- */
+/* BI3a's three exact duplicate pairs, the owner's Q2, resolved 11 December
+   on the "no blockers" ruling, the team's pick and open to correction: two
+   addresses may share a place (the 26 September ruling) but not a name. The
+   second address of each pair takes the distinct real structure at its own
+   place or on the same nerve, cited to a Rohen 7e page; the first keeps the
+   parent name (69 must: canon.json writes it as an amplifier's nerve). Each
+   row in nodes.js carries the page and the reason. */
+DUP.push(
+ {i:51,src:'BI3a',dupOf:65,why:'"Vagus Nerve", the same name as 65.',near:'Esophageal plexus',cite:'Rohen 7e p.275, p.276, p.278, p.279, p.280'},
+ {i:55,src:'BI3a',dupOf:49,why:'"Cardiac Nerve Plexus", 49\'s plexus under a second spelling.',near:'Cervical cardiac branches of the vagus nerve',cite:'Rohen 7e p.274, p.276'},
+ {i:73,src:'BI3a',dupOf:69,why:'"Spinal Accessory Nerve", the other common name of 69\'s accessory nerve.',near:'Spinal root of the accessory nerve',cite:'Rohen 7e p.31, p.67, p.71'});
 
 /* one structure inside another. BI3a's nine are its strict reading
    (onetoone.js NEST_STRICT). BI3b's are its nesting table. BI3c names
@@ -147,7 +162,10 @@ const INSIDE=[
   /* [54,'is part of',50] taken out 29 November: 50 is the dorsal rami now,
      and the intercostal nerves (54) are the ventral rami */
   [53,'is a branch of',57],[57,'is a branch of',64],
-  [61,'is part of',51],[63,'is part of',49],[62,'arises from',72],
+  /* 11 December: 51 is the oesophageal plexus now, so 61's parent is the
+     vagus trunk 65, and the three DUP rows say what they stand in */
+  [61,'is a branch of',65],[63,'is part of',49],[62,'arises from',72],
+  [51,'is formed by',65],[55,'is a branch of',65],[55,'ends in',49],[73,'is part of',69],
   [66,'is a branch of',65],[67,'is a branch of',65],[74,'is a branch of',75],
   /* 30 November: 71 is the internal branch of the superior laryngeal nerve now */
   [71,'is a branch of',66]]},
