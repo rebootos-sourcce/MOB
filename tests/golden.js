@@ -1170,6 +1170,15 @@ async function door(browser, SITE, cut, giftAt) {
      so the walk this test is about to drive reads as what it is, a first
      run genuinely still open, the same state tests/onboarding2.js's own
      profile is already in when it calls this. */
+  /* THE DOOR MAKES THE SESSION ITSELF AGAIN, 11 December. Until this date
+     the sentence above was the whole story: from 18 November the door made
+     no first visit at all and the server's last real one is dated that day.
+     So it is read here, before obOpen below has a chance to make it, and the
+     obOpen that follows finds it held and reuses it (authFunnelStart's own
+     reuse), which is what the count of one after it says. */
+  const doorMade = await po2.waitForFunction(() => typeof funnelSession === 'function' && !!funnelSession(), null, { timeout: 5000 }).then(() => true, () => false);
+  ok(doorMade && Object.values(wo.st.fun).length === 1, 'the door alone made the first visit session on the server, with no sheet open, '
+    + Object.values(wo.st.fun).length, 'nobody who walks in the ordinary door is counted in the funnel');
   await po2.evaluate(() => { if (CURP && CURP.ui) CURP.ui.onboarded = false;
     if (typeof obOpen === 'function') obOpen(false); });
   const obOn = await po2.waitForFunction(() => typeof OB !== 'undefined' && OB.open, null, { timeout: 8000 }).then(() => true, () => false);
