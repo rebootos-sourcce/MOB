@@ -256,6 +256,21 @@ console.log('\n=== the 21 questions, each through the ten points ===');
   o.masksOff=BMVIEW.avfig.on.masks===0; avFigSave(was||{}); return o;});
  ok(th.lines.slice().sort().join('|')===th.want,'Become carries one I am line per tagged pattern, and none for a word CHILD does not name: '+th.lines.join(' / '));
  ok(th.masksOn&&th.masksOff,'the Masks layer turns the lens\'s own masks on and off');
+
+ /* AVF-40: Throat reads Speech and Ideological reads Believer, the names a
+    person reads, while every key keeps its spelling */
+ const nm=await p.evaluate(async()=>{
+  const w=t=>new Promise(r=>setTimeout(r,t));
+  loadP(2); setTab(TAB.INTAKE); AV.sub='becoming'; AV.sig=''; renderAvatar(); await w(40);
+  const o={speech:/^Speech,/.test((document.querySelector('#avinsp [data-avsat="voice"]')||{getAttribute:()=>''}).getAttribute('aria-label')||'')};
+  const b=document.querySelector('#avmkin [data-avmask="Ideological"]'); o.sign=b?b.getAttribute('aria-label'):'';
+  CHV.pick='Ideological'; CURP.ui=CURP.ui||{}; CURP.ui.chmask='Ideological'; AV.sig=''; renderAvatar(); await w(40);
+  o.cap=(document.querySelector('#avbody .avmk-cap b')||{}).textContent; o.rail=(document.querySelector('#avmkin .avin-t b')||{}).textContent;
+  o.key=MASKS.some(m=>m.nm==='Ideological')&&!MASKS.some(m=>m.nm==='Believer'); o.named=(maskNamed('Believer')||{}).nm;
+  return o;});
+ ok(nm.speech,'Throat reads Speech on its point, its key still voice');
+ ok(nm.sign==='Believer mask'&&nm.cap==='Believer'&&nm.rail==='Believer','Ideological reads Believer on its sign, the hero and the Mask section, '+JSON.stringify(nm));
+ ok(nm.key&&nm.named==='Ideological','and the row\'s own name, its identity, is unchanged; maskNamed answers to Believer');
  ok(fl.here==='actbar,keylo'&&fl.six===6&&fl.flowShown,'the six and Flow stand on the Avatar rail, '+fl.here);
  ok(/actbar,keylo$/.test(fl.home)&&fl.left===0,'and go home to the Field in its own order, '+fl.home);
 

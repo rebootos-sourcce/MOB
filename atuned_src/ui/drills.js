@@ -305,7 +305,7 @@ function runDrill(o){
    var h2='<div class="pm-eye">Runs under</div>';
    if(under.length)return h2+'<div class="chv-rows">'+under.map(function(u){
      return '<button type="button" class="chv-row" data-rununder="'+esc(u.m.nm)+'">'
-      +'<span>'+esc(u.m.nm)+'</span><span class="chv-ru-n">'+chPl(u.n,'address','addresses')+'</span></button>';}).join('')
+      +'<span>'+esc(maskSay(u.m.nm))+'</span><span class="chv-ru-n">'+chPl(u.n,'address','addresses')+'</span></button>';}).join('')
     +'</div>';
    var covered=MASKS_READ.reduce(function(a,m){return a.concat(m.b);},[]);
    var uncov=bs.filter(function(b){return covered.indexOf(b)<0;})
@@ -1197,7 +1197,7 @@ function runMaskDrill(m){
     one the Knowledge row prints under its name. It leads now, and the
     general paragraph keeps its words under a label that says it is general. */
  var own=m.v?m.v.charAt(0).toUpperCase()+m.v.slice(1)+'.':'';
- var h='<div class="pm-eye">Mask</div><div class="ad-nm">'+esc(m.nm)+'</div>'
+ var h='<div class="pm-eye">Mask</div><div class="ad-nm">'+esc(maskSay(m.nm))+'</div>'
   +'<div class="ad-sub">worn over the '+esc(seats)+'</div>'
   +(own?'<div class="pm-eye">What it is</div><p class="ad-p">'+esc(own)+'</p>':kbGap())
   +'<div class="pm-eye">What a mask is</div><p class="ad-p">'

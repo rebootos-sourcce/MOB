@@ -743,6 +743,14 @@ const MASKS_READ=MASKS.filter(m=>m.nm!=='Professional');
    that one row for either name. Adult against Relational are two different
    ideas and stay two, and the seats are still his. */
 const MASK_AS={Ideological:'Religious or Moral'};
+/* THE NAME A PERSON READS, AVF-40, 11 December: the V14 review's own
+   proposed word, applied as the team's pick and open to his correction.
+   Ideological is read as Believer. A display name only, the way Wisdom
+   school is read for TAB.KNOW: the row's nm stays Ideological, so CURP.ui's
+   chmask, the poses and paths keyed by name (ui/chcloud.js), DEPTH_KEYS and
+   every stored reading are untouched. maskSay (engine/codes.js) is the one
+   read, and maskNamed answers to this name too. */
+const MASK_SAY={Ideological:'Believer'};
 
 /* ============================================================
    WHAT A LABEL OWES THE PERSON IT IS PUT ON.

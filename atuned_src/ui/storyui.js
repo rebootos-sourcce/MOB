@@ -269,7 +269,7 @@ function stmkTipShed(a){
  return stmkTip(a.shed.nm?'Releasing: '+a.shed.nm:'Who you are releasing',
   'The broken figure is the person you are releasing.'+(a.shed.nm?(a.shed.d?' '+a.shed.d:'')
    :' Not named yet. Name them on the Avatar page.'));}
-function stmkTipMask(s){return stmkTip(s.m.nm+', '+s.p+'%',stmkU('mask')+' '+s.m.nm+' reads '+s.p+' percent of the most it could.');}
+function stmkTipMask(s){return stmkTip(maskSay(s.m.nm)+', '+s.p+'%',stmkU('mask')+' '+maskSay(s.m.nm)+' reads '+s.p+' percent of the most it could.');}
 /* WORDS DICTATION HID, OFF THE FACE AND INTO ONE MARK, 17 November, his own
    note on a screenshot: "there shouldn't be text here." Same move as
    the worked example chip, stShowChip, which stood above until it was

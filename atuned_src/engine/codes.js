@@ -280,11 +280,13 @@ function structsFiring(sabs){
    slash for or, so its "Religious / Moral Mask" finds Ideological. It hands
    back a copy and null for anything else. Masks have no code kind, and the
    row's own nm is what a record stores, so this is a display name only. */
+/* the name a person reads for a mask (MASK_SAY, engine/data/canon.js) */
+function maskSay(nm){return (typeof MASK_SAY!=='undefined'&&MASK_SAY[nm])||nm;}
 function maskNamed(label){
  if(typeof label!=='string')return null;
  var k=codeKey(label.replace(/\s+mask\s*$/i,'').replace(/\s*\/\s*/g,' or '));
  if(!k)return null;
- var m=MASKS.filter(function(x){return codeKey(x.nm)===k||(MASK_AS[x.nm]&&codeKey(MASK_AS[x.nm])===k);})[0];
+ var m=MASKS.filter(function(x){return codeKey(x.nm)===k||(MASK_AS[x.nm]&&codeKey(MASK_AS[x.nm])===k)||codeKey(maskSay(x.nm))===k;})[0];
  return m?JSON.parse(JSON.stringify(m)):null;}
 
 function codeEmotionOf(a){

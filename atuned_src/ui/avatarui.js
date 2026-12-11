@@ -157,11 +157,16 @@ var AV={sel:null, area:null, arch:null, trace:null, q:null,
 var AV_KEY='atuned-avatar-side';
 /* the seven areas and their angles are redesign-GG's own, so a satellite sits
    where it sat on the page he approved. The one word names are placeholders
-   for his ruling and are marked as such in the report that carried them. */
+   for his ruling and are marked as such in the report that carried them.
+   THROAT READS SPEECH, AVF-40, 11 December, the V14 review's own proposed
+   word, applied as the team's pick and open to his correction: Voice is
+   also the name of the spoken narration switch on Release and the Story, so
+   one word was two concepts. Only nm moved: k stays voice, so AV_IC.voice,
+   data-avsat="voice", data-avpt and every gate that presses it keep it. */
 var AV_AREAS=[
  {k:'meaning', b:'Crown',   nm:'Meaning',  about:'purpose, faith, what it is for', a:-90},
  {k:'clarity', b:'3rd Eye', nm:'Clarity',  about:'seeing straight, deciding',      a:-38.57},
- {k:'voice',   b:'Throat',  nm:'Voice',    about:'saying it, being heard',         a:-141.43},
+ {k:'voice',   b:'Throat',  nm:'Speech',    about:'saying it, being heard',         a:-141.43},
  {k:'love',    b:'Heart',   nm:'Love',     about:'partner, family, closeness',     a:12.86},
  {k:'drive',   b:'Solar',   nm:'Drive',    about:'work, will, pressure',           a:167.14},
  {k:'pleasure',b:'Sacral',  nm:'Pleasure', about:'desire, play, making things',    a:64.29},
@@ -1191,7 +1196,7 @@ function avPlaceDrill(id){
  var cl=x.c>=0?rd.cl[x.c]:null, seats=[];
  Object.keys(x.s.ids||{}).forEach(function(i){var n=BY[i]; if(n&&seats.indexOf(n.b)<0)seats.push(n.b);});
  var t=avmkText(x.s);
- var h='<div class="pm-eye">'+esc(m.nm)+' mask, one story</div>'
+ var h='<div class="pm-eye">'+esc(maskSay(m.nm))+' mask, one story</div>'
   +(t?'<p class="ad-p avin-p" data-say="reading">“'+esc(t.length>280?t.slice(0,277)+'...':t)+'”</p>':'')
   +'<p class="avin-h">'+(cl?esc(cl.nm):'No saboteur')+(seats.length?', at '+esc(seats.map(function(b2){return AV_OF[b2]?AV_OF[b2].nm:b2;}).join(', ')):'')+'</p>';
  avDrill('place',h);}
@@ -3811,7 +3816,7 @@ function avSumHTML(st){
   /* LEAD AND NOT MASK, 6 December, the review's naming collision: "Mask"
      here named the heaviest mask while the stage and the left rail's Mask
      named the one picked, two masks under one word on one screen */
-  +'<div class="avin-v"><span class="avin-l">'+unp('lead mask','Lead')+'</span><b class="avin-n avsm-mk">'+(lead?esc(lead.nm):PCT_DASH)+'</b></div>'
+  +'<div class="avin-v"><span class="avin-l">'+unp('lead mask','Lead')+'</span><b class="avin-n avsm-mk">'+(lead?esc(maskSay(lead.nm)):PCT_DASH)+'</b></div>'
   +'</div>';
  return o+(unread?'<p class="avr-none" data-say="empty">Write a story at a point and your avatar adds up here.</p>'
   :avTagSummary(st)+(typeof avDialsHTML==='function'?avDialsHTML(r):''))

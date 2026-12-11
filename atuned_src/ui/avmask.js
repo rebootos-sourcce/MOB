@@ -318,17 +318,17 @@ function avmkSigns(unread){
  var pick=avMaskPick();
  return '<div class="avmk-rail" role="group" aria-label="The five masks">'+avmkOrder(AVMK_GROUP,unread).map(function(m){var on=m.nm===pick.nm, c=CHC.maskCols(m), l=avMaskLoad(m,unread);
   return '<button type="button" class="chp-mk" data-avmask="'+esc(m.nm)+'" aria-pressed="'+on+'"'
-   +' aria-label="'+esc(m.nm)+' mask" data-tip-t="'+esc(m.nm)+'" data-tip="'+esc(avMaskTip(m,l,unread))+'"'
+   +' aria-label="'+esc(maskSay(m.nm))+' mask" data-tip-t="'+esc(maskSay(m.nm))+'" data-tip="'+esc(avMaskTip(m,l,unread))+'"'
    +' style="--mc1:'+c[0]+';--mc2:'+c[1]+';--c:'+c[0]+'">'+chMaskSvg(m,'avm',l)+'</button>';}).join('')+'</div>';}
 function avmkHeroWrap(st,was,unread,pick,col,ld){
  var R=was?null:st.r, rd=avmkRead(pick,R), p=unread?0:pct('portion',ld);
- var say=pick.nm+' mask. '+(was?'Not kept in this saved reading.':unread?'Nothing read yet.'
+ var say=maskSay(pick.nm)+' mask. '+(was?'Not kept in this saved reading.':unread?'Nothing read yet.'
   :(p?fmtPct('portion',ld)+' charged. ':'Carrying nothing. ')+(rd.n?avmkPl(rd.n,'story','stories')+' held here.':'No story has landed here yet.'));
  return '<section class="avmk2" aria-label="Masks" style="--c:'+col[0]+'">'
   /* THE FIVE SIGNS ARE THE MASK SECTION'S PICKER since 11 December, his red
      pen (avMkInHTML); the hero stays here and still names what is picked */
   +'<div class="avmk-hero" role="img" aria-label="'+esc(say)+'">'+avmkHero(pick,R,unread)
-  +'<div class="avmk-cap"><b data-say="name">'+esc(pick.nm)+'</b>'
+  +'<div class="avmk-cap"><b data-say="name">'+esc(maskSay(pick.nm))+'</b>'
   +'<span class="avmk-v" data-say="value">'+(unread||!p?PCT_DASH:fmtPct('portion',ld))+'</span></div>'
   +'</div>'
   +'</section>';}
@@ -394,7 +394,7 @@ function avMkInHTML(st){
  var seats=chSeats(m); seats=seats.charAt(0).toUpperCase()+seats.slice(1);
  var o='<div class="avin" style="--c:'+c[0]+'">'+avmkSigns(unread)
   +'<div class="avin-hd"><span class="avin-sign" style="--mc1:'+c[0]+';--mc2:'+c[1]+'">'+chMaskSvg(m,'avmi',ld)+'</span>'
-  +'<span class="avin-t"><b tabindex="0" data-tip-t="'+esc(m.nm)+'" data-tip="'+esc(chSentence('It '+m.v))+'">'+esc(m.nm)+'</b><i data-say="value">'+esc(seats)+'</i></span></div>'
+  +'<span class="avin-t"><b tabindex="0" data-tip-t="'+esc(maskSay(m.nm))+'" data-tip="'+esc(chSentence('It '+m.v))+'">'+esc(maskSay(m.nm))+'</b><i data-say="value">'+esc(seats)+'</i></span></div>'
   +'<div class="avin-vals">'
   +val('mask charge','Charge',p?fmtPct('portion',ld).replace('%','<small>%</small>'):PCT_DASH)
   +val('mask stories','Stories',unread?PCT_DASH:String(rd.n))

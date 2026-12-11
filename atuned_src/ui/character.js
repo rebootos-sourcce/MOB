@@ -181,7 +181,7 @@ function chData(r){
    that". The description is on hover through the one tooltip. */
 function chMaskBtn(m){
  var c=CHC.maskCols(m);
- return '<button type="button" class="chp-mk" data-chmask="'+esc(m.nm)+'" aria-pressed="false" aria-label="'+esc(m.nm)+' mask. '+esc(m.v)+'"'
+ return '<button type="button" class="chp-mk" data-chmask="'+esc(m.nm)+'" aria-pressed="false" aria-label="'+esc(maskSay(m.nm))+' mask. '+esc(m.v)+'"'
   +' data-tip-t="'+esc(m.nm)+'" data-tip="'+esc(chSeats(m).charAt(0).toUpperCase()+chSeats(m).slice(1)+'. '+chSentence(m.v))+'" style="--mc1:'+c[0]+';--mc2:'+c[1]+';--c:'+c[0]+'">'
   +chMaskSvg(m,'ch',0)+'</button>';}
 /* THE MASK'S SIGN, ON ITS OWN, 21 November (avatar-boundary-masks-revived).
@@ -639,7 +639,7 @@ function renderCharacter(r){
    with how closed each is, and the addresses under it carrying the most. */
 function chDrill(m){
  var r=compute(), SF=seatField(), AF=addrField();
- var h='<div class="pm-eye">Mask</div><div class="ad-nm">'+esc(m.nm)+'</div>'
+ var h='<div class="pm-eye">Mask</div><div class="ad-nm">'+esc(maskSay(m.nm))+'</div>'
   +'<div class="ad-sub">Worn over the '+esc(chSeats(m))+'</div>'
   +'<div class="pm-eye">What it does</div><p class="ad-p">'+esc(chSentence('It '+m.v))+'</p>';
  if(r.unread){

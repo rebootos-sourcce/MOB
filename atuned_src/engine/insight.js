@@ -729,7 +729,9 @@ function insP4Pattern(o,r,g,sc){
  insChainTech(chainUp,r).forEach(function(x){tech.push(x);});
  upper.filter(function(u){return u.kind==='mask';}).forEach(function(u){
   var m=(r.maskRing||[]).filter(function(x){return x.nm===u.nm;})[0];
-  if(m)tech.push({nm:m.nm+' load',kind:'weight',v:m.w,src:'r.maskRing.'+m.nm+'.w'});});
+  /* the name a person reads, AVF-40 (maskSay, engine/codes.js); the source
+     path keeps the row's own nm, its identity */
+  if(m)tech.push({nm:maskSay(m.nm)+' load',kind:'weight',v:m.w,src:'r.maskRing.'+m.nm+'.w'});});
  upper.filter(function(u){return u.kind==='arch';}).forEach(function(u,j){
   var dq=insDepthArch(u.nm); if(dq)cl.push(insClause(dq,2+j));});
  /* WHY, IN WORDS: how its weight is read, the arithmetic compute() runs, said
@@ -1058,7 +1060,7 @@ function insParasMask(sel,r,o){
  if(!m)return insParasOther(sel,o);
  var sb=m.bands||[], cl1=[], cl2=[], cl3=[];
  var all=insBySq(W.filter(function(n){return sb.indexOf(n.b)>=0;})), held=all.filter(function(n){return n.sq>=4;});
- cl1.push(insClause(insSeg(m.nm+' is a mask, speaking from the '+insAnd(sb.map(insSeat))+(sb.length===1?' point':' points')
+ cl1.push(insClause(insSeg(maskSay(m.nm)+' is a mask, speaking from the '+insAnd(sb.map(insSeat))+(sb.length===1?' point':' points')
   +(insHeld('weight',m.w)?', and charge is held under it.':', with no load on it yet.'),
   ['r.maskRing.'+m.nm+'.w'],'mine',{place:true}),0));
  cl1.push(insClause(insSeg('The load is the average charge left across every address at those points.',['model:mask'],'model'),1));
@@ -1082,7 +1084,7 @@ function insParasMask(sel,r,o){
  cl4.push(insClause(under.length
   ?insSeg('It is worn over the point of '+insAnd(under.map(function(a){return a.nm;}))+', '+(under.length===1?'an archetype':'archetypes')+' your reading leads with.',['r.pi','r.si'],'mine')
   :insSeg('Neither archetype your reading leads with is seated under it.',['r.pi','r.si'],'mine'),1));
- var tmk=insTech([{nm:m.nm+' load',kind:'weight',v:m.w,src:'r.maskRing.'+m.nm+'.w'}].concat(top.map(function(n){return {nm:n.k,kind:'weight',v:n.sq,src:'NODES.'+n.i+'.k'};})));
+ var tmk=insTech([{nm:maskSay(m.nm)+' load',kind:'weight',v:m.w,src:'r.maskRing.'+m.nm+'.w'}].concat(top.map(function(n){return {nm:n.k,kind:'weight',v:n.sq,src:'NODES.'+n.i+'.k'};})));
  if(tmk)cl4.push(insClause(tmk,0));
  return [insPack(INS_HEAD[0],cl1,INS_MAX[0]),insPack(INS_HEAD[1],cl2,INS_MAX[1]),insPack(INS_HEAD[2],cl3,INS_MAX[2]),insPack(INS_HEAD[3],cl4,INS_MAX[3])];}
 
