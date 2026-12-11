@@ -239,6 +239,13 @@
   ],
   "lastVerifiedCodeCommit": "cdc84c9a140ca1cc0b922522960fcb8422314d93",
   "lastVerifiedWorkflowUrl": "https://github.com/rebootos-sourcce/MOB/actions/runs/48610997349",
-  "lastVerifiedPublicAppUrl": "https://47abd1c1.atuned-release-alpha-preview.pages.dev",
-  "lastValidationScope": "Browser acceptance at verified head a980b05 (docs-only over 0a43673; app code identical): localhost 138 + packaged 159 real-Chromium checks pass, provider mock-only, zero provider POSTs, semanticEvaluation not run. Real Tab/Enter keyboard + visible focus, reduced-motion + AX tree, two-tab localStorage conflict, reopen/print/legacy, real-origin disconnect all exercised; 8 desktop/mobile screenshots inspected (both themes). See BROWSER_ACCEPTANCE_EVIDENCE.md. 23/38 evidence-backed checklist; no claim of independent UX approval, live provider runtime, human semantic scoring, or owner acceptance."
+  "lastVerifiedPublicAppUrl": "https://atuned-release-generator.pages.dev",
+  "lastValidationScope": "Browser acceptance at verified head a980b05 (docs-only over 0a43673; app code identical): localhost 138 + packaged 159 real-Chromium checks pass, provider mock-only, zero provider POSTs, semanticEvaluation not run. Real Tab/Enter keyboard + visible focus, reduced-motion + AX tree, two-tab localStorage conflict, reopen/print/legacy, real-origin disconnect all exercised; 8 desktop/mobile screenshots inspected (both themes). See BROWSER_ACCEPTANCE_EVIDENCE.md. 23/38 evidence-backed checklist; no claim of independent UX approval, live provider runtime, human semantic scoring, or owner acceptance.",
+  "publicAppDeploy": {
+    "url": "https://atuned-release-generator.pages.dev",
+    "commit": "cb17bfccec5662de58a7e0d90a916e4b4bbc36f3",
+    "htmlSha256": "7e3a9f8a55f4a3dfacd0991bd724208ed83ee9fef27da839edb038ed4667e1f1",
+    "status": "deploy-confirmed (Cloudflare Pages Production, green); byte-identical to tested cb17bfc build; not load-verified from this session (pages.dev not reachable here)",
+    "date": "2026-12-11"
+  }
 }
