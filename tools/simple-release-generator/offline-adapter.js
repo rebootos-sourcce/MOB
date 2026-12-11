@@ -680,6 +680,24 @@
    28:'capable of pausing to consider the consequences rather than reacting to {described}',
    44:'capable of applying what {described} has shown me to my present decisions'
   };
+  // R42 (C03): story-specific RELEASE propositions at the same indices the reframe
+  // is already grounded, so each grounded release (the distress premise about the
+  // reported experience) stays indexed to the grounded reframe that repairs it.
+  // Generic domains only; the release stem "that I am …" is preserved by fill().
+  const groundRelease=groundReframe;
+  const focusReleaseLeft={
+   2:'uncertain what to make of {described}',
+   6:'preoccupied with {described}',
+   12:'afraid that {described} diminishes my worth',
+   18:'tense about making a choice about {described} without being certain'
+  };
+  const focusReleaseRight={
+   1:'caught in hesitation about {described}',
+   9:'treating every choice about {described} as a threat',
+   17:'withdrawing from real opportunities because of {described}',
+   28:'reacting to {described} without weighing the consequences',
+   44:'stuck revisiting {described} instead of applying what it has shown me'
+  };
   const L=left.map(([a,b],i)=>{
    let pair=[a,b];
    if((!reported.anger||i===25&&!reported.selfAnger)&&softAnger[i])pair=softAnger[i];
@@ -705,6 +723,7 @@
     if(i===25&&pair[1].includes('without punishing myself'))pair=[pair[0],'capable of examining what happened with {choice} and learning from the outcome'];
     if(i===42&&pair[1].includes('without endless self-punishment'))pair=[pair[0],'capable of distinguishing my actual responsibilities concerning {issue} from what I cannot control'];
    }
+   if(groundRelease&&focusReleaseLeft[i])pair=[focusReleaseLeft[i],pair[1]];
    if(groundReframe&&focusLeft[i])pair=[pair[0],focusLeft[i]];
    return ['that I am '+fill(pair[0])+'.','I know that I am '+fill(pair[1])+'.'];
   });
@@ -728,6 +747,7 @@
     if(i===25&&pair[0].startsWith('making comparisons'))pair=['setting priorities around {goal} without considering {limit}','capable of choosing priorities that fit my circumstances and available resources'];
    }
    if(!reported.selfPunishment&&i===24&&pair[0].startsWith('punishing myself'))pair=['revisiting past decisions about {choice} without identifying what I can learn','able to identify what I can learn from a previous decision and apply it when appropriate'];
+   if(groundRelease&&focusReleaseRight[i])pair=[focusReleaseRight[i],pair[1]];
    if(groundReframe&&focusRight[i])pair=[pair[0],focusRight[i]];
    return ['that I am '+fill(pair[0])+'.','I know that I am '+fill(pair[1])+'.'];
   });
