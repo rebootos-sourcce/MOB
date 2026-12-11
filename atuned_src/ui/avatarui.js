@@ -2089,8 +2089,16 @@ var AV_CSS=[
     sized against its half now, and by the height left under the header so
     the stage sits in the first screen at 1600 by 1000. */
  '.avs-stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center;'
-  +'padding:24px;border-radius:var(--r);background:var(--sunk);border:1px solid var(--edge)}',
- 'body.punch .avs-stage{border-color:transparent}',
+  +'padding:24px'+'}',
+ /* NO FRAME ROUND THE STAGE, 11 December, his second red pen: "You see that
+    gray border around the center column? It's not in the field. It's not in
+    the body. It's not in the compass. It doesn't belong here." Measured on
+    the three: #emap, #cone and the Field's .stage each paint their ground
+    edge to edge of the centre panel with no inner box, no edge and no
+    second radius. This stage had both, a 1 pixel var(--edge) border and a
+    var(--sunk) fill one step off the panel, so it read as a card inside the
+    card. Both are gone: the figure and the mask stand on the centre panel's
+    own ground, the way the Body's figure stands on #emap's. */
  '.avs-half{min-width:0;display:flex;justify-content:center;align-items:center}',
  '#avbody .avs-fighalf .av-ring.avh{width:100%;max-width:min(100%,max(300px,calc(100vh - 330px)))}',
  /* the masks' half: the column of five and the hero beside it, the gap
@@ -2240,12 +2248,10 @@ var AV_CSS=[
  '.avpot-tk{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums;padding:0 2px}',
  '.av-ring.avpot-on .av-sat{transition:opacity .2s}',
  '.avh-side .avm-said .avs-said{margin:0}',
- /* THE STAGE AS HE MARKED IT, 11 December (avHero): the body large, on the
-    Body's own ground, no ring and no circle round it, and the mask beside it.
-    The whole stage takes the disc ground so the figure stands on it the way
-    it stands in the Body's well, and the mask hero's disc reads as part of
-    the same ground rather than a second one. */
- '.avs-stage.avs-big{background:var(--av-disc)}',
+ /* THE STAGE AS HE MARKED IT, 11 December (avHero): the body large, no
+    ring and no circle round it, and the mask beside it. The stage's own
+    disc fill came off with its border the same night (above): the ground
+    is the centre panel's, the render ground the Body stands on. */
  '.avb-fig{position:relative;width:100%;max-width:min(100%,calc((100vh - 230px)*.75));aspect-ratio:3/4}',
  '.avb-fig .avh-figslot{position:absolute;inset:0}',
  '.avb-fig .avf{border-radius:0;background:transparent!important}',

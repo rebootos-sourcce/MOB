@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v17 8a4318cc7 2026-12-11 13:38"><head><meta charset="utf-8">
+<html lang="en" data-build="v7 6f74b29d3 2026-12-11 13:59"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -95212,8 +95212,16 @@ var AV_CSS=[
     sized against its half now, and by the height left under the header so
     the stage sits in the first screen at 1600 by 1000. */
  '.avs-stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center;'
-  +'padding:24px;border-radius:var(--r);background:var(--sunk);border:1px solid var(--edge)}',
- 'body.punch .avs-stage{border-color:transparent}',
+  +'padding:24px'+'}',
+ /* NO FRAME ROUND THE STAGE, 11 December, his second red pen: "You see that
+    gray border around the center column? It's not in the field. It's not in
+    the body. It's not in the compass. It doesn't belong here." Measured on
+    the three: #emap, #cone and the Field's .stage each paint their ground
+    edge to edge of the centre panel with no inner box, no edge and no
+    second radius. This stage had both, a 1 pixel var(--edge) border and a
+    var(--sunk) fill one step off the panel, so it read as a card inside the
+    card. Both are gone: the figure and the mask stand on the centre panel's
+    own ground, the way the Body's figure stands on #emap's. */
  '.avs-half{min-width:0;display:flex;justify-content:center;align-items:center}',
  '#avbody .avs-fighalf .av-ring.avh{width:100%;max-width:min(100%,max(300px,calc(100vh - 330px)))}',
  /* the masks' half: the column of five and the hero beside it, the gap
@@ -95363,12 +95371,10 @@ var AV_CSS=[
  '.avpot-tk{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums;padding:0 2px}',
  '.av-ring.avpot-on .av-sat{transition:opacity .2s}',
  '.avh-side .avm-said .avs-said{margin:0}',
- /* THE STAGE AS HE MARKED IT, 11 December (avHero): the body large, on the
-    Body's own ground, no ring and no circle round it, and the mask beside it.
-    The whole stage takes the disc ground so the figure stands on it the way
-    it stands in the Body's well, and the mask hero's disc reads as part of
-    the same ground rather than a second one. */
- '.avs-stage.avs-big{background:var(--av-disc)}',
+ /* THE STAGE AS HE MARKED IT, 11 December (avHero): the body large, no
+    ring and no circle round it, and the mask beside it. The stage's own
+    disc fill came off with its border the same night (above): the ground
+    is the centre panel's, the render ground the Body stands on. */
  '.avb-fig{position:relative;width:100%;max-width:min(100%,calc((100vh - 230px)*.75));aspect-ratio:3/4}',
  '.avb-fig .avh-figslot{position:absolute;inset:0}',
  '.avb-fig .avf{border-radius:0;background:transparent!important}',
@@ -98032,7 +98038,9 @@ AV_CSS+='\n'+[
     one weight, and the Becoming lens's own edge */
  '.avhm-lens{position:relative;width:100%;max-width:min(100%,max(260px,calc(100vh - 390px)));aspect-ratio:1/1}',
  '.avhm-lens .avh-figslot{position:absolute;inset:0;border-radius:50%;overflow:hidden;box-shadow:inset 0 0 0 1px var(--edge-2)}',
- '.avhm-was{border-style:dashed}',
+ /* a past frame said so with a dashed stage edge until the stage lost its
+    edge, 11 December; the figure greying (.avf.was, below) and the mask's
+    not-recorded grid say it now */
  '.avf.was .avf-bm{opacity:.3;filter:grayscale(1)}',
  '.avf.was .avf-ov,.avf.was .avf-aura{visibility:hidden}',
  '.avhm-g0{display:block;width:64px;height:64px;margin:0 auto;fill:none;stroke:var(--dim);stroke-width:1.2}',
@@ -138079,5 +138087,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010405055"></div>
+<div id="eof" hidden data-len="010405630"></div>
 </body></html>

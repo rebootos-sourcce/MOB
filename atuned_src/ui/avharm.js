@@ -527,7 +527,9 @@ AV_CSS+='\n'+[
     one weight, and the Becoming lens's own edge */
  '.avhm-lens{position:relative;width:100%;max-width:min(100%,max(260px,calc(100vh - 390px)));aspect-ratio:1/1}',
  '.avhm-lens .avh-figslot{position:absolute;inset:0;border-radius:50%;overflow:hidden;box-shadow:inset 0 0 0 1px var(--edge-2)}',
- '.avhm-was{border-style:dashed}',
+ /* a past frame said so with a dashed stage edge until the stage lost its
+    edge, 11 December; the figure greying (.avf.was, below) and the mask's
+    not-recorded grid say it now */
  '.avf.was .avf-bm{opacity:.3;filter:grayscale(1)}',
  '.avf.was .avf-ov,.avf.was .avf-aura{visibility:hidden}',
  '.avhm-g0{display:block;width:64px;height:64px;margin:0 auto;fill:none;stroke:var(--dim);stroke-width:1.2}',

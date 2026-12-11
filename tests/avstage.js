@@ -113,10 +113,13 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
   const top=k=>{const e=document.querySelector('#rpanel .lsec[data-sec="'+k+'"]'); return e&&e.getClientRects().length?e.getBoundingClientRect().top:null;};
   const lens=document.querySelector('#avbody .avs-stage.avs-big'), disc=document.querySelector('#avbody .avmk-hsvg circle');
   return {sum:top('avsum'), ins:top('you'), lead:[...document.querySelectorAll('#avsum .avin-l')].map(e=>e.textContent.trim()),
-   lens:lens?getComputedStyle(lens).backgroundColor:'', disc:disc?getComputedStyle(disc).fill:''};});
+   lens:lens?getComputedStyle(lens).backgroundColor:'', edge:lens?getComputedStyle(lens).borderTopWidth+' '+getComputedStyle(lens).borderTopStyle:'', disc:disc?getComputedStyle(disc).fill:''};});
  ok(v.sum!==null&&v.ins!==null&&v.sum<v.ins,'the summary rail opens on Summary, Insight under it, '+v.sum+' '+v.ins);
  ok(v.lead.indexOf('Lead')>=0&&v.lead.indexOf('Mask')<0,'the Summary field is Lead, so Mask names one mask on screen, '+v.lead.join(','));
- ok(!!v.lens&&v.lens===v.disc,'the figure and the mask hero stand on one disc ground, the stage\'s own, '+v.lens+' against '+v.disc);
+ /* 11 December, his second red pen: no frame round the stage, it stands on
+    the centre panel's own ground the way the Body, the Field and the
+    Compass do, so no edge and no fill of its own */
+ ok(/^0px|none/.test(v.edge)&&/rgba\(0, 0, 0, 0\)|transparent/.test(v.lens),'the stage draws no frame and no ground of its own, '+v.edge+' '+v.lens);
 
  console.log('\n=== the Harmonics info card lands where it can be seen ===');
  const h=await p.evaluate(async()=>{
