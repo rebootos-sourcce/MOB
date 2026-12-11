@@ -1183,8 +1183,12 @@ function traceAboveRead(p,r,g,ix,node,edge){
   var addrs=traceDescendants(g,sk).filter(function(k){return /^pattern:[0-9]+$/.test(k);})
    .map(function(k){return BY[+k.slice(8)];}).filter(Boolean);
   if(!addrs.length)return;
+  /* a field anchor is worn under the mask of the seat it extends (FIELD_SEAT,
+     engine/core.js), the torus ruling of 25 September, since no mask is worn
+     over a point outside the body. 11 December, when the anchors entered the
+     chain. */
   r.maskRing.forEach(function(m){
-   var n=addrs.filter(function(a){return m.bands.indexOf(a.b)>=0;}).length;
+   var n=addrs.filter(function(a){return m.bands.indexOf(FIELD_SEAT[a.b]||a.b)>=0;}).length;
    if(!n)return;
    var mk=node('mask',m.nm,'inferred',{w:Math.round(m.w*10)/10, bands:m.bands.slice()});
    if(!mk)return;
