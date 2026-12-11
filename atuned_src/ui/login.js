@@ -439,6 +439,18 @@ function loginEnter(){
  var seen=false;
  try{ seen=!!(CURP&&CURP.ui&&CURP.ui.onboarded); }catch(e){}
  if(seen)return;
+ /* THE FIRST VISIT STILL STARTS HERE, restored 11 December. The change above
+    took obOpen out of this door, and obOpen's own first line was the only
+    authFunnelStart a person walking in this way ever reached, so from 18
+    November nobody who came through it made a session on the server: its
+    last real one is dated that day, and only a quiz link (recordLinkBoot,
+    ui/panels.js) still made one. Called where obOpen was, behind the same
+    seen check, so a returning profile starts nothing, exactly as before.
+    Only the start comes back. The ground mark (selectedGroundId) and the
+    end of the opening (tutorialCompleted) are sent from inside the sheet,
+    on a pick and a finish that no longer happen, so they stay unsent rather
+    than reporting a choice nobody made. */
+ if(typeof authFunnelStart==='function')try{ authFunnelStart(); }catch(e){}
  try{
   if(CURP){ if(!CURP.ui||typeof CURP.ui!=='object')CURP.ui={};
    CURP.ui.onboarded=true;
