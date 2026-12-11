@@ -241,6 +241,9 @@ function charHeatT(v){return clamp((+v||0)/CHAR_HEAT_FULL,0,1);}
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{addrField:addrField, seatField:seatField, charAddrName:charAddrName,
   charLit:charLit, charGrow:charGrow, charCohWord:charCohWord, charSeatState:charSeatState,
+  /* auricField was left off this list while it had no caller, so no gate
+     could reach it either. It has one since 11 December, the drawn aura. */
+  auricField:auricField,
   charOscillation:charOscillation, charOscAt:charOscAt, charSeatMean:charSeatMean, charHeatT:charHeatT,
   CHAR_OSC_AMP0:CHAR_OSC_AMP0, CHAR_OSC_AMP1:CHAR_OSC_AMP1, CHAR_OSC_RATE0:CHAR_OSC_RATE0, CHAR_OSC_RATE1:CHAR_OSC_RATE1,
   CHAR_HEAT_FULL:CHAR_HEAT_FULL,

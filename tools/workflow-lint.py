@@ -305,6 +305,10 @@ BROWSER = {
     'fieldwash':     ('node tests/fieldwash.js', 20),
 # Haptics, 6 December. Report only until three green runs.
     'haptics':       ('node tests/haptics.js', 20),
+# The auric field held from engine to paint, 11 December (wire-auric-field):
+# the Avatar's and the Character page's aura must follow auricField(). Real
+# Chromium, in deploy.yml's gates-browser matrix, same R2 rule as fieldwash.
+    'auricfield':    ('node tests/auricfield.js', 20),
 }
 # THE DAY SMOKE SET, each one mutation-tested in BREAKS so a refactor cannot
 # silently return it to report only. OVERRIDDEN, 2 December, his words: "we'll

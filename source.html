@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4419 d01a51afd 2026-12-11 20:28"><head><meta charset="utf-8">
+<html lang="en" data-build="v4417 688232f3f 2026-12-11 22:06"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -24648,7 +24648,7 @@ var UNPACK_BASE={
     its lock line, which tests/engine.js refuses. One sentence each, saying
     what the layer is and nothing about how it is drawn. */
  'torus':'The torus is the field round your figure, bent at each of your seven points by how open that point is.',
- 'auric field':'The auric field is the colour your figure gives off, mixed from the points that carry the most light.',
+ 'auric field':'The auric field is the colour your figure gives off: each seat\'s colour, as strong as that seat is open.',
  'energy body':'The energy body is your figure drawn as points of light, dense where your addresses carry charge.',
  /* and the Avatar's figure itself, 5 December (AVF-12 to AVF-15): the ring
     that opens the three layers, and the two counts the Point section of the
@@ -30424,7 +30424,9 @@ TABEXTRA[TAB.GAMES]={k:TAB.GAMES,id:'games',nm:'Games',cls:'tab-games'};
    code before it was hidden: the torus is drawn on this page (ui/chcloud.js),
    the auric field is computed and read by nothing (auricField,
    engine/charfield.js, no caller), and no energy body surface exists. Two of
-   his three are not there, so it is hidden.
+   his three are not there, so it is hidden. Since 11 December the auric
+   field has its caller: chData (ui/character.js) hands it to the scene, and
+   the Avatar's aura layer and this page's room both draw it.
 
    HELD IS GAMES' HIDE WITH ONE THING MORE. Like Games it keeps its integer
    11, its host #masksview and renderCharacter, and setTab still opens it, so
@@ -32146,7 +32148,7 @@ const SIGHT=[
  {k:'torus', nm:'the torus', need:'two', layer:false,
   what:'The torus round your figure: the field your seven points bend.'},
  {k:'aura', nm:'the auric field', need:'three', layer:false,
-  what:'The auric field round your figure: the colour your points give off.'},
+  what:'The auric field round your figure: the colour your open seats give off.'},
  {k:'ebody', nm:'the energy body', need:'four', layer:false,
   what:'The energy body: your figure as points of light, dense where you carry charge.'}];
 /* the rows a person can be told about: the table less any with no surface */
@@ -58728,6 +58730,9 @@ function charHeatT(v){return clamp((+v||0)/CHAR_HEAT_FULL,0,1);}
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{addrField:addrField, seatField:seatField, charAddrName:charAddrName,
   charLit:charLit, charGrow:charGrow, charCohWord:charCohWord, charSeatState:charSeatState,
+  /* auricField was left off this list while it had no caller, so no gate
+     could reach it either. It has one since 11 December, the drawn aura. */
+  auricField:auricField,
   charOscillation:charOscillation, charOscAt:charOscAt, charSeatMean:charSeatMean, charHeatT:charHeatT,
   CHAR_OSC_AMP0:CHAR_OSC_AMP0, CHAR_OSC_AMP1:CHAR_OSC_AMP1, CHAR_OSC_RATE0:CHAR_OSC_RATE0, CHAR_OSC_RATE1:CHAR_OSC_RATE1,
   CHAR_HEAT_FULL:CHAR_HEAT_FULL,
@@ -80835,23 +80840,41 @@ var CHC=(function(){
 
  /* THE COLOUR THE AURA IS RADIATING, round RB: "I want the background of the
     character to reflect the combination color that the aura is radiating. And
-    I want that dynamic." It is not chosen here, it is summed. Every point the
-    cloud splats into the air carries its own colour at its own brightness, so
-    the mean of those splats, weighted the same way, is the one colour the
-    whole person gives off: the seats that are lit, the patterns that are
-    loaded, and the grey of whatever a saboteur is dimming. It is made bright
-    the way each cell of the air is, then drawn toward ember by how little
-    coherence there is, the way airWorld draws the world, so a compressed
-    field gives off a dim grey and a full spectrum one gives off colour.
-    The mean of many colours is always paler than any of them, so the spread
-    from its own grey is put back at SAT before that. Read on the frames the
-    air is rebuilt, every third, and eased in update(). */
+    I want that dynamic."
+
+    IT IS THE AURIC FIELD NOW, AND NOTHING HERE COMPUTES IT, 11 December. This
+    used to sum it: every point the cloud splatted into the air, its colour
+    mixed by its brightness, pulled toward ember by coherence. That was a
+    second, private answer to the question auricField (engine/charfield.js)
+    answers under the 22 October ruling, "how it shows outward is the auric
+    field, driven by how open or closed each chakra is", and auricField had
+    no caller while this ran every third frame. af is that function's own
+    result, handed in through feed().
+
+    The ruling names what drives it and not how a driver becomes a colour, so
+    this is the plainest reading, and the team's pick: the colour is the
+    seven seat colours, each weighted by how open that seat is, and the
+    strength is the biofield, the field's own total (sc.bioT, read by the
+    pages that draw the pool). Coherence is not applied a second time: open
+    is already lit at the seat, which is charLit of CQ. Two things the old
+    sum carried are gone on purpose, because neither is how open a seat is:
+    the grey of a saboteur's dimming and the mask's pose. A mask press moves
+    the figure and not the field.
+
+    What stays is presentation. The mean of colours is paler than any of
+    them, so the spread from its own grey is put back at SAT; it is brought
+    to a fixed brightness, because strength is the pool's opacity and not a
+    dimmer colour; and it is drawn toward ember as the field closes, so a
+    closed field gives off grey. Eased in update() on its 1.4 second clock. */
  var AURA_SAT=4;
- function auraOf(sc,r,g,b,w){var c;
+ function auraOf(sc,af){var c,bio=0,r=0,g=0,b=0,w=0;
+  if(af&&af.seats)for(var k=0;k<af.seats.length&&k<7;k++){var o=clamp(+af.seats[k].open||0,0,1);
+   r+=SEATC[k][0]*o;g+=SEATC[k][1]*o;b+=SEATC[k][2]*o;w+=o;}
+  if(af)bio=clamp(+af.biofield||0,0,1);
   if(w<1e-3)c=EMBER.slice();
   else{c=[r/w,g/w,b/w];var L=(c[0]+c[1]+c[2])/3;c=c.map(function(v){return clamp(L+(v-L)*AURA_SAT,0,255);});
-   var m=Math.max(c[0],c[1],c[2])||1,k=236/m;c=[c[0]*k,c[1]*k,c[2]*k];c=mixc(EMBER,c,.3+.7*sc.c);}
-  sc.auraT=c;if(!sc.aura||sc._still)sc.aura=c.slice();}
+   var m=Math.max(c[0],c[1],c[2])||1,s=236/m;c=[c[0]*s,c[1]*s,c[2]*s];c=mixc(EMBER,c,.3+.7*bio);}
+  sc.auraT=c;sc.bioT=bio;if(!sc.aura||sc._still){sc.aura=c.slice();sc.bio=bio;}}
 
  /* ---------- the body, drawn ---------- */
  function drawBody(sc){var g=sc.g,A=sc.mem.A,B=sc.mem.B,air=sc.air,d=sc.dpr,t=sc.t,F=sc.fig,C=F.caps,k=sc.k,cx=sc.cx,cy=sc.cy,c=sc.c;
@@ -80861,7 +80884,7 @@ var CHC=(function(){
      thirteen percent, and not black: "near black, not totally black". */
   var gain=(.13+.9*Math.pow(c,.9))*Math.min(1,Math.pow(F.scale,1.6)),szB=(sc.mobile?1.3:1.5)*(1+.14*sstep(0,.9,c));
   var doAir=sc.manual||sc.airNow,show=sc.ov.cloud;if(doAir)air.clear();
-  var sel=sc.sel,hov=sc.hov,stride=sc.stride,dimOn=sc.sabAny,ar=0,ag=0,ab=0,aw=0,nsp=0;B.reset();
+  var sel=sc.sel,hov=sc.hov,stride=sc.stride,dimOn=sc.sabAny,nsp=0;B.reset();
   for(var i=0;i<A.n;i+=1){var rk=A.sc7[i];
    /* the governor thins the cloud by skipping points that are not in this
       frame's share. A skipped point is still a point of the person, so the
@@ -80886,12 +80909,13 @@ var CHC=(function(){
    /* a quarter of the points drawn this frame, counted, and not every fourth
       index: under the governor's stride of 2, a frame whose number is odd
       draws only odd indices, none of them a multiple of four, so the air was
-      rebuilt from nothing on every other rebuild and went to bare ember, and
-      the aura's colour went with it. Found by round RB, measured on Rosa at
-      390 with the governor at its first step. */
-   if(doAir&&!((nsp++)&3)){var rb=RBASE[h],w=b>1?1:b*1.1;air.splat(qx,qy,rb[0],rb[1],rb[2],w);ar+=rb[0]*w;ag+=rb[1]*w;ab+=rb[2]*w;aw+=w;}}
+      rebuilt from nothing on every other rebuild and went to bare ember.
+      Found by round RB, measured on Rosa at 390 with the governor at its
+      first step. The aura's colour was summed here too until 11 December
+      and is auricField's now, through feed(). */
+   if(doAir&&!((nsp++)&3)){var rb=RBASE[h],w=b>1?1:b*1.1;air.splat(qx,qy,rb[0],rb[1],rb[2],w);}}
   if(show)B.flush(g,d,COLSB,ALB,SZB,szB);
-  if(doAir){air.ambient(c);air.finish(1.6);auraOf(sc,ar,ag,ab,aw);}
+  if(doAir){air.ambient(c);air.finish(1.6);}
   if(show)drawWorld(sc,airWorld(sc));}
 
  /* ---------- the heat map ----------
@@ -80955,7 +80979,7 @@ var CHC=(function(){
      the complex weight beside it, and the addresses of the three heaviest
      saboteurs, which are the ones joined to the place they dim */
   this.sab=new Float32Array(112);this.sabT=new Float32Array(112);this.cxw=new Float32Array(112);this.leadSab=[];this.sabAny=false;
-  this.aura=null;this.auraT=EMBER.slice();
+  this.aura=null;this.auraT=EMBER.slice();this.bio=0;this.bioT=0;
   this.tp=Object.assign({},REST);this.tm=0;this.tL=0;this.tpc=this.pc.slice();this.lead=0;
   /* the allocation, once: the cloud's points, the batches, the torus' scratch */
   var N=this.small?4600:9000,A=this.mem.A=bodySample(N,NSEED);this.mem.B=new Batch(N,NHB,NLB);
@@ -80976,6 +81000,9 @@ var CHC=(function(){
   if(d.ach)for(var j=0;j<112;j++)this.achT[j]=clamp(d.ach[j],0,1);
   if(d.sab){var any=false;for(var j2=0;j2<112;j2++){this.sabT[j2]=clamp(d.sab[j2],0,1);this.cxw[j2]=clamp(d.cx?d.cx[j2]:0,0,1);if(this.sabT[j2]>0)any=true;}
    this.sabAny=any||this.sabAny;this.leadSab=d.lead||[];}
+  /* auric is auricField(r), or null for a reading nobody has made; a feed
+     without the key leaves the field where it was */
+  if(d.auric!==undefined)auraOf(this,d.auric);
   /* THE FIRST FEED SETS THE LIGHT AND THE CHARGES WHERE THEY ARE GOING and
      leaves the pose to ease. The opening is charGrow's to make, from the dim
      floor to the real level, and a coherence that also eased up from nothing
@@ -80989,7 +81016,7 @@ var CHC=(function(){
   /* charges, seen through the mask: a seat the mask does not wear is held back to a third */
   this.tpc=AX.map(function(a){return Math.min(1,(w[a.nm]||0)/9)*(M.b.indexOf(a.seat)>=0?1:.34);});
   this.lead=leadPat(w);this.per=PER[M.nm];};
- Scene.prototype.snap=function(){this.pv=Object.assign({},this.tp);this.m=this.tm;this.L=this.tL;this.pc=this.tpc.slice();this.fade=1;this.ready=true;this.cc=this.cT;this.ach.set(this.achT);this.sab.set(this.sabT);this.sabAny=this.sabT.some(function(v){return v>0;});if(this.auraT)this.aura=this.auraT.slice();};
+ Scene.prototype.snap=function(){this.pv=Object.assign({},this.tp);this.m=this.tm;this.L=this.tL;this.pc=this.tpc.slice();this.fade=1;this.ready=true;this.cc=this.cT;this.ach.set(this.achT);this.sab.set(this.sabT);this.sabAny=this.sabT.some(function(v){return v>0;});if(this.auraT)this.aura=this.auraT.slice();this.bio=this.bioT;};
  Scene.prototype.resize=function(){var r=this.host.getBoundingClientRect(),d=this.dpr,w=Math.round(r.width*d),h=Math.round(r.height*d);
   if(!w||!h)return false;
   if(this.cv.width!==w||this.cv.height!==h){this.cv.width=w;this.cv.height=h;this.heatDirty=true;}this.W=w;this.H=h;this.w2=r.width;this.h2=r.height;this.mobile=r.width<700;return true;};
@@ -81016,8 +81043,10 @@ var CHC=(function(){
   this.sabAny=sa;
   /* the aura's colour moves on a slower clock than anything it is made of,
      a time constant of 1.4 seconds, so the room changes like light changing
-     and never flickers with the points it is summed from */
-  if(this.aura){var qc=1-Math.exp(-dt/1.4);for(var c3=0;c3<3;c3++)this.aura[c3]+=(this.auraT[c3]-this.aura[c3])*qc;}
+     and never jumps when a reading lands. The biofield, its strength, rides
+     the same clock so colour and strength arrive together. */
+  if(this.aura){var qc=1-Math.exp(-dt/1.4);for(var c3=0;c3<3;c3++)this.aura[c3]+=(this.auraT[c3]-this.aura[c3])*qc;
+   this.bio+=(this.bioT-this.bio)*qc;}
   this.ts+=(this.tsT-this.ts)*(1-Math.exp(-dt*6));if(Math.abs(this.tsT-this.ts)<.002)this.ts=this.tsT;};
  Scene.prototype.update=function(dt,still){
   /* a person who asked for less motion gets the settled picture, held still:
@@ -81352,7 +81381,14 @@ function chData(r){
   /* VITALITY IS r.X, the figure the left menu prints beside the leaf. A reading
      nobody has made yet is unread, the menu prints a dash for it, and the torus
      holds flat: a breath with nothing to be the breath of. */
-  vit:unread?0:clamp(+r.X||0,0,1)};}
+  vit:unread?0:clamp(+r.X||0,0,1),
+  /* THE AURIC FIELD, 11 December. The aura used to be summed in the scene
+     from every point it splatted, a second answer to a question the engine
+     already answers and nothing asked: auricField, ruled 22 October, how
+     open or closed each seat is. The scene reads this now and sums nothing.
+     Unread has no field to show, and auricField would read seats nobody
+     answered as wide open. */
+  auric:unread?null:auricField(r)};}
 
 /* ============================================================
    THE STAGE, built once. The scene's canvas goes in first, then the mask icons
@@ -81758,15 +81794,17 @@ function chFrame(ts){
    background of the character to ... reflect the combination color that the
    aura is radiating. And I want that dynamic." The Body's red is drawAura in
    ui/wheel.js, pools of the darkest seat at a strength read off the reading.
-   This is the same idea with the page's own number: the colour is the scene's
-   aura (chcloud.js auraOf, every point's colour mixed by its brightness), and
-   the strength is coherence, so a compressed field sits in a faint grey room
-   and a lit one in its own colour. Nothing is drawn for a profile nobody has
-   read.
+   This is the same idea with the page's own number: the colour is the auric
+   field (auricField, engine/charfield.js, through chcloud.js auraOf: the open
+   seats' colours), and the strength is its biofield, so a closed field sits
+   in a faint grey room and an open one in its own colour. Until 11 December
+   the colour was the scene's own sum of its points and the strength was
+   coherence. Nothing is drawn for a profile nobody has read.
 
    DYNAMIC, THREE WAYS, AND NONE OF THEM INVENTED HERE. The colour follows the
-   cloud, so a mask press, a story or a release moves it, eased over 1.4
-   seconds in the scene. The pool breathes on the torus's own phase (oscPh,
+   seats, so a story or a release moves it, eased over 1.4 seconds in the
+   scene. A mask press no longer does: a mask is the figure's pose, not how
+   open a seat is. The pool breathes on the torus's own phase (oscPh,
    from Vitality through charOscillation), so the room and the field inhale on
    the same beat: the Field's own wash breathes .82 to 1 and this one swings
    between 12 and 32 percent of its strength as Vitality goes from nothing to
@@ -81785,7 +81823,7 @@ function chAura(sc){
  if(!el||!sc.aura)return;
  var key=sc.aura.map(function(v){return Math.round(v/3)*3;}).join(',');
  if(key!==CHAU.key){CHAU.key=key;el.style.setProperty('--aura',key);}
- var lvl=sc.unread?0:.2+.5*sc.c, still=!!sc._still, vit=sc.unread?0:sc.vit,
+ var lvl=sc.unread?0:.2+.5*sc.bio*sc.og, still=!!sc._still, vit=sc.unread?0:sc.vit,
   br=still?0:Math.sin((sc.oscPh||0)*Math.PI*2), sw=.12+.2*vit;
  el.style.opacity=(lvl*(1-sw*.5+sw*.5*br)).toFixed(3);
  el.style.transform=still?'none':'scale('+(1+(.012+.02*vit)*br).toFixed(4)+')';}
@@ -95042,19 +95080,22 @@ function avFigFrame(ts){
    if(!still&&raw>0&&raw<250)sc.govern(raw);}}
  if(still){AVF.raf=0; return;}
  AVF.raf=requestAnimationFrame(avFigFrame);}
-/* THE AURIC FIELD is the scene's aura colour, every lit point's colour mixed
-   by its brightness (chcloud.js auraOf), as a soft pool round the figure,
-   the Character page's own room light (chAura) brought inside the lens. Its
-   strength is coherence and it breathes on the torus's phase, which is
-   Vitality, so nothing about it moves that is not a reading. Nothing at all
-   for a reading nobody has made. */
+/* THE AURIC FIELD is auricField (engine/charfield.js), as a soft pool round
+   the figure, the Character page's own room light (chAura) brought inside
+   the lens. Its colour is the open seats' colours (chcloud.js auraOf) and its
+   strength is the biofield, sc.bio, grown with the page (sc.og) the way the
+   rest of the scene opens. Until 11 December both were the scene's own sum
+   of its points and coherence, and the auric field this layer is named for
+   had no caller. It breathes on the torus's phase, which is Vitality, so
+   nothing about it moves that is not a reading. Nothing at all for a reading
+   nobody has made. */
 function avFigAura(sc){
  var el=AVF.el&&AVF.el.querySelector('.avf-aura'); if(!el)return;
  if(!AVF.aura||!sc.aura||sc.unread){el.style.opacity='0'; return;}
  var key=sc.aura.map(function(v){return Math.round(v/3)*3;}).join(',');
  if(key!==AVF.auraKey){AVF.auraKey=key; el.style.setProperty('--aura',key);}
  var still=!!sc._still, vit=sc.vit, br=still?0:Math.sin((sc.oscPh||0)*Math.PI*2), sw=.12+.2*vit;
- el.style.opacity=((.3+.6*sc.c)*(1-sw*.5+sw*.5*br)).toFixed(3);
+ el.style.opacity=((.3+.6*sc.bio*sc.og)*(1-sw*.5+sw*.5*br)).toFixed(3);
  el.style.transform=still?'none':'scale('+(1+(.015+.025*vit)*br).toFixed(4)+')';}
 function avFigBind(host){
  if(!AV_FIG_SHOWN)return;
@@ -139003,5 +139044,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010504046"></div>
+<div id="eof" hidden data-len="010506613"></div>
 </body></html>

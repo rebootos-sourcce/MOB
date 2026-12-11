@@ -438,6 +438,9 @@ jobs:
           - { gate: protocol, timeout: 20, command: node tests/protocol.js }
           - { gate: achclimb, timeout: 20, command: node tests/achclimb.js }
           - { gate: fieldwash, timeout: 20, command: node tests/fieldwash.js }
+          # wire-auric-field, 11 December: the painted aura follows auricField().
+          # Red on main until the wiring PR lands; merge this with or after it.
+          - { gate: auricfield, timeout: 20, command: node tests/auricfield.js }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
