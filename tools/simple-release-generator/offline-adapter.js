@@ -239,6 +239,11 @@
   const roots={scarcity:['I cannot sustain myself without guaranteeing enough resources','worthy of support and capable of taking responsible steps toward security','free to manage my resources, seek appropriate support and take practical steps without letting fear govern every choice'],overwhelm:['I must carry everything to be enough','worthy of rest and capable of carrying only what I can responsibly sustain','free to prioritize, set boundaries and receive help while meeting my responsibilities'],rejection:['other people’s acceptance determines my worth and belonging','inherently worthy of respect and capable of seeking mutual connection','free to express my needs, respect protective boundaries and choose relationships that support mutual respect']};
   const [root,repairTail,actionTail]=roots[d.id]||[d.root,d.repairTail,d.actionTail],context={...d,root,repairTail,actionTail};
   if(subject){context.cue='considering '+contextQuote;context.issue=d.issue+' in relation to '+contextQuote;}
+  // A stable, grammatical citation of the person's own reported words, reused
+  // verbatim (never paraphrased, never inferred). Right reframes anchored to it
+  // repair the specific premise of their paired release instead of a generic
+  // capability, and two same-domain stories diverge because their quotes differ.
+  context.described=subject?contextQuote:'';
   // Ground an actual loss only in the specific event reported by the person.
   // A feared possibility without a past-loss statement stays in the fear route.
   const actualLoss=d.id==='grief'?story.match(/\bmy\s+(?:friend|partner|parent|father|mother|sister|brother|spouse|wife|husband)\s+(?:died|passed away|left)\b/i)||
@@ -651,6 +656,21 @@
    40:['setting aside an interest I might otherwise want to discuss in order to be liked','able to enjoy my own interests whether or not I discuss them with friends'],
    48:['using the wish to be liked as the only criterion for deciding which interests I share','free to choose what to share based on privacy, trust, interest and actual responses']
   };
+  // R38 (C02): story-specific right reframes. Only for generic multi-case
+  // domains that use the base templates — the hand-crafted specialized decks
+  // (apathy, grief, email/application/schedule/belonging/interest, extra-task,
+  // anticipated-dismissal) keep their bespoke reframes untouched. Each anchor's
+  // paired release behavior is named so the reframe repairs that premise, not a
+  // generic capability. Reframe side only; the release proposition is unchanged.
+  const specialized=['apathy','email-perfectionism','application-uncertainty','schedule-uncertainty','belonging-uncertainty','interest-disclosure','grief'].includes(d.id)||!!actualLoss||conditionalOverCommitment||anticipatedDismissal;
+  const groundReframe=!!subject&&!specialized;
+  const focusRight={
+   1:'capable of making a considered decision about {described} rather than remaining caught in hesitation',
+   9:'capable of weighing each choice about {described} on its real merits',
+   17:'capable of weighing real opportunities on their merits rather than withdrawing because of {described}',
+   28:'capable of pausing to consider the consequences rather than reacting to {described}',
+   44:'capable of applying what {described} has shown me to my present decisions'
+  };
   const L=left.map(([a,b],i)=>{
    let pair=[a,b];
    if((!reported.anger||i===25&&!reported.selfAnger)&&softAnger[i])pair=softAnger[i];
@@ -698,6 +718,7 @@
     if(i===25&&pair[0].startsWith('making comparisons'))pair=['setting priorities around {goal} without considering {limit}','capable of choosing priorities that fit my circumstances and available resources'];
    }
    if(!reported.selfPunishment&&i===24&&pair[0].startsWith('punishing myself'))pair=['revisiting past decisions about {choice} without identifying what I can learn','able to identify what I can learn from a previous decision and apply it when appropriate'];
+   if(groundReframe&&focusRight[i])pair=[pair[0],focusRight[i]];
    return ['that I am '+fill(pair[0])+'.','I know that I am '+fill(pair[1])+'.'];
   });
   if(L.length!==50||R.length!==50)throw Error('Contextual rule address mismatch.');
