@@ -340,6 +340,47 @@ not drawn by any path; and the one sided paths fall on the side their organ is.
 The last group damages a copy of the tables one way at a time and each damage
 must be named. It prints every path and every gap, read off the run.
 
+## The torus and the aura, as physics
+
+Added 11 December with the torus-aura-physics build (`engine/charfield.js`).
+Headless, about a second, in gates-fast.
+
+    ./atuned_src/BUILD-engine.sh
+    node tests/torusaura.js
+
+The owner ruled the physics: the torus is inverse square radiation off the
+spine read as an antenna, its shape and reach set by where the seats are
+blocked, its speed and turbulence by how continuous the flow is from feet to
+crown; the aura is not inverse square, reaches a few inches, is dominated by
+the strongest seat and weighted to the top. The gate re-derives `torusField()`
+from the spec's formulas, written here independently of the engine's code,
+with the constants read out of the engine, and holds the two equal on every
+reference person, so a tuned constant passes and a changed formula fails by
+name. It holds the contract besides: G is 1 only when clear and falls again
+for a second block (the case a weakest link misses), shape is 1 on any evenly
+loaded chain, turbulence comes from steps and not load, an unanswered seat
+radiates at the integrity floor. `auricField(r).biofield` is held to the plain
+mean of the opens exactly, because the auric wire reads it; the new `aura` is
+held to a power mean between that mean and the strongest seat, and `auraAt` to
+exactly zero past its reach. `charOscAt`'s crest is tracked as the phase grows
+and must climb toward the crown. `chordOf` is null when unread. The source
+check holds that every field a renderer reads off `charSeatState` still
+exists, and that `CHC.SEATGY` is exported while anything reads it.
+
+The method is checked first on every run: the crest tracker must read a wave
+built to fall as falling (a first cut started on a trough and read both waves
+as climbing; the check caught it), and a G off by one percent must read as off.
+`charSeatState` still reads an unanswered seat as full integrity; that is
+printed, not gated, because the fix is its own ruling.
+
+Checked both ways: on main at 62692eb8 it fails TF0, TF0b, AU1 and OS1 (OS1
+being the wave travelling to the feet); against seven mutant engines (the wave
+reverted, G as a weakest link, null integrity read as full, biofield swapped
+for the aura level, ties going up, an aura with a tail, the crown end left out
+of turbulence) six fail by name. Ties going up survives, because no real field
+produces an exact tie between two crown-weighted seats. Read every count off
+the run.
+
 ## Becoming S1 to S3, Knowledge by seat, Summary's lead row
 
 Round RB. Two gates.
