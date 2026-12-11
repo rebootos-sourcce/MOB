@@ -1078,19 +1078,22 @@ function avFigFrame(ts){
    if(!still&&raw>0&&raw<250)sc.govern(raw);}}
  if(still){AVF.raf=0; return;}
  AVF.raf=requestAnimationFrame(avFigFrame);}
-/* THE AURIC FIELD is the scene's aura colour, every lit point's colour mixed
-   by its brightness (chcloud.js auraOf), as a soft pool round the figure,
-   the Character page's own room light (chAura) brought inside the lens. Its
-   strength is coherence and it breathes on the torus's phase, which is
-   Vitality, so nothing about it moves that is not a reading. Nothing at all
-   for a reading nobody has made. */
+/* THE AURIC FIELD is auricField (engine/charfield.js), as a soft pool round
+   the figure, the Character page's own room light (chAura) brought inside
+   the lens. Its colour is the open seats' colours (chcloud.js auraOf) and its
+   strength is the biofield, sc.bio, grown with the page (sc.og) the way the
+   rest of the scene opens. Until 11 December both were the scene's own sum
+   of its points and coherence, and the auric field this layer is named for
+   had no caller. It breathes on the torus's phase, which is Vitality, so
+   nothing about it moves that is not a reading. Nothing at all for a reading
+   nobody has made. */
 function avFigAura(sc){
  var el=AVF.el&&AVF.el.querySelector('.avf-aura'); if(!el)return;
  if(!AVF.aura||!sc.aura||sc.unread){el.style.opacity='0'; return;}
  var key=sc.aura.map(function(v){return Math.round(v/3)*3;}).join(',');
  if(key!==AVF.auraKey){AVF.auraKey=key; el.style.setProperty('--aura',key);}
  var still=!!sc._still, vit=sc.vit, br=still?0:Math.sin((sc.oscPh||0)*Math.PI*2), sw=.12+.2*vit;
- el.style.opacity=((.3+.6*sc.c)*(1-sw*.5+sw*.5*br)).toFixed(3);
+ el.style.opacity=((.3+.6*sc.bio*sc.og)*(1-sw*.5+sw*.5*br)).toFixed(3);
  el.style.transform=still?'none':'scale('+(1+(.015+.025*vit)*br).toFixed(4)+')';}
 function avFigBind(host){
  if(!AV_FIG_SHOWN)return;

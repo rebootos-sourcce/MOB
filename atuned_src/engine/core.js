@@ -568,7 +568,9 @@ TABEXTRA[TAB.GAMES]={k:TAB.GAMES,id:'games',nm:'Games',cls:'tab-games'};
    code before it was hidden: the torus is drawn on this page (ui/chcloud.js),
    the auric field is computed and read by nothing (auricField,
    engine/charfield.js, no caller), and no energy body surface exists. Two of
-   his three are not there, so it is hidden.
+   his three are not there, so it is hidden. Since 11 December the auric
+   field has its caller: chData (ui/character.js) hands it to the scene, and
+   the Avatar's aura layer and this page's room both draw it.
 
    HELD IS GAMES' HIDE WITH ONE THING MORE. Like Games it keeps its integer
    11, its host #masksview and renderCharacter, and setTab still opens it, so
