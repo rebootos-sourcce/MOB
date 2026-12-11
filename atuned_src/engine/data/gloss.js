@@ -139,7 +139,7 @@ var UNPACK_BASE={
  'level:heart':'This bundle of nerves sits level with T4 to T5, the fourth and fifth bones of your upper back, where the big artery from your heart arches over.',
  'level:solar':'This bundle of nerves sits level with T12 to L1, where the last bone of your upper back meets the first bone of your lower back.',
  'level:sacral':'This bundle of nerves sits level with L5, the lowest bone of your lower back, just below where the big artery from your heart splits toward each leg.',
- 'level:root':'This bundle of nerves sits level with L1 to L4, the top four bones of your lower back, and its nerves run down into the floor of your pelvis.',
+ 'level:root':'This bundle of nerves sits level with S4 to Co1, the lowest bones of your sacrum and the first bone of your tailbone, and its nerves reach the floor of your pelvis.',
 
  /* THE STORY PAGE'S THREE COLUMNS, round QB. Each column title is a carrier
     of its own sentence, so the name over a column is never left for a person
