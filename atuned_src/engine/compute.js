@@ -622,6 +622,21 @@ function compute(){
     ang:meanAng(psyParts.map(p=>p.ang)),
     inSups:sups.some(s=>s.parts.indexOf(psyParts[0])>=0&&s.parts.indexOf(psyParts[1])>=0)}
   :null;
+ /* THE INFERNO LAYERS THIS FIELD HOLDS AT THE FETTER RUNG, 11 December, on
+    the owner's call to approve the shadow figures' parentage as canon. The
+    nineteen figure rows of DESCENT were name only: no fam and no pair, so
+    descentHeld() never held one and the dark read listed them and lit none.
+    Their parentage is a fetter row per Inferno layer, INFERNO_FET
+    (engine/data/infernofet.js, derived by tools/shadow-canon.js from each
+    layer's own saboteur trace through SAB33), and a figure row names its
+    layers. So this is read the way a saboteur is named a few lines up:
+    sabConfidence on the exact charge, sabL, named at SAB_NAME, never a band
+    typed here and never a lower bar. Heaviest first. Like psychopathy it is
+    its own list and never pushed into sups, so dist, the mask and every
+    count of the chain read exactly what they read before. */
+ const inferno=(typeof INFERNO_FET!=='undefined'?INFERNO_FET:[]).map(f=>({kind:'inferno',layer:f.layer,
+   parts:f.parts,conf:sabConfidence('L'+f.layer,f.parts,sabL)}))
+  .filter(f=>f.conf>=SAB_NAME).sort((a,b)=>b.conf-a.conf||a.layer-b.layer);
  /* the five masks a reading is taken on. Professional is hidden, round NE. */
  const maskRing=MASKS_READ.map(m=>{
   const seg=W.filter(n=>m.b.indexOf(n.b)>=0);
@@ -850,7 +865,7 @@ function compute(){
  const seatsRow=seatRows();
  const flow=seatsRow.reduce((a,s)=>a*s.pass,1);
  return {loaded,carrying,heaviest:carrying[0]||null,
-  sabs,cxs,hys,sups,psychopathy,maskRing,DQ,lawSQ,SQ,PULL,EX,Rz,vf:_vf,SQm,poleMean,JQ,excess,
+  sabs,cxs,hys,sups,psychopathy,inferno,maskRing,DQ,lawSQ,SQ,PULL,EX,Rz,vf:_vf,SQm,poleMean,JQ,excess,
   FAM_POLE,dist,Ig,It,seats:seatsRow,flow,CQ,answered,complete,tier,unread,measured,under,benign,malig,X,Y,Z,radiance,aff:af,pi,si,dch,steer,
   outward,organized,gov,
   will,drag,mask,darkB,darkV,root,rootsIn,weakL,balance:balance()};

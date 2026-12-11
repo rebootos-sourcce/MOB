@@ -1,0 +1,321 @@
+{
+  "schema_version": "1.0",
+  "status": "candidate-only",
+  "purpose": "Owner-directed candidate mapping from the nine Inferno behavior layers to the nine canonical fetter labels. These are provisional semantic candidates, not canonical edges.",
+  "rules": {
+    "I": "Behavior-level candidate requiring owner review",
+    "G": "Unresolved/no candidate asserted",
+    "canonical_edges_created": 0
+  },
+  "source": "atuned/data/canon.json#/registers/fetters",
+  "records": [
+    {
+      "id": "inferno-layer.01",
+      "layer": 1,
+      "behavior": "disbelief / rejection of truth",
+      "relationships": [
+        {
+          "fetter_id": "fetter.003",
+          "fetter_name": "Shame",
+          "source_locator": "canon.json#/registers/fetters/2",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        },
+        {
+          "fetter_id": "fetter.004",
+          "fetter_name": "Disgust",
+          "source_locator": "canon.json#/registers/fetters/3",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        },
+        {
+          "fetter_id": "fetter.005",
+          "fetter_name": "Apathy",
+          "source_locator": "canon.json#/registers/fetters/4",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        },
+        {
+          "fetter_id": "fetter.007",
+          "fetter_name": "Sad",
+          "source_locator": "canon.json#/registers/fetters/6",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        }
+      ],
+      "canonical_edges_created": 0
+    },
+    {
+      "id": "inferno-layer.02",
+      "layer": 2,
+      "behavior": "perverted lust",
+      "relationships": [
+        {
+          "fetter_id": "fetter.003",
+          "fetter_name": "Shame",
+          "source_locator": "canon.json#/registers/fetters/2",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        },
+        {
+          "fetter_id": "fetter.001",
+          "fetter_name": "Fear",
+          "source_locator": "canon.json#/registers/fetters/0",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        },
+        {
+          "fetter_id": "fetter.009",
+          "fetter_name": "Anticipation",
+          "source_locator": "canon.json#/registers/fetters/8",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        }
+      ],
+      "canonical_edges_created": 0
+    },
+    {
+      "id": "inferno-layer.03",
+      "layer": 3,
+      "behavior": "overconsumption",
+      "relationships": [
+        {
+          "fetter_id": "fetter.005",
+          "fetter_name": "Apathy",
+          "source_locator": "canon.json#/registers/fetters/4",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        },
+        {
+          "fetter_id": "fetter.001",
+          "fetter_name": "Fear",
+          "source_locator": "canon.json#/registers/fetters/0",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        },
+        {
+          "fetter_id": "fetter.009",
+          "fetter_name": "Anticipation",
+          "source_locator": "canon.json#/registers/fetters/8",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        }
+      ],
+      "canonical_edges_created": 0
+    },
+    {
+      "id": "inferno-layer.04",
+      "layer": 4,
+      "behavior": "greed",
+      "relationships": [
+        {
+          "fetter_id": "fetter.001",
+          "fetter_name": "Fear",
+          "source_locator": "canon.json#/registers/fetters/0",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        },
+        {
+          "fetter_id": "fetter.002",
+          "fetter_name": "Anger",
+          "source_locator": "canon.json#/registers/fetters/1",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        },
+        {
+          "fetter_id": "fetter.003",
+          "fetter_name": "Shame",
+          "source_locator": "canon.json#/registers/fetters/2",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        }
+      ],
+      "canonical_edges_created": 0
+    },
+    {
+      "id": "inferno-layer.05",
+      "layer": 5,
+      "behavior": "wrath",
+      "relationships": [
+        {
+          "fetter_id": "fetter.002",
+          "fetter_name": "Anger",
+          "source_locator": "canon.json#/registers/fetters/1",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        },
+        {
+          "fetter_id": "fetter.004",
+          "fetter_name": "Disgust",
+          "source_locator": "canon.json#/registers/fetters/3",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        },
+        {
+          "fetter_id": "fetter.007",
+          "fetter_name": "Sad",
+          "source_locator": "canon.json#/registers/fetters/6",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        }
+      ],
+      "canonical_edges_created": 0
+    },
+    {
+      "id": "inferno-layer.06",
+      "layer": 6,
+      "behavior": "heresy",
+      "relationships": [
+        {
+          "fetter_id": "fetter.004",
+          "fetter_name": "Disgust",
+          "source_locator": "canon.json#/registers/fetters/3",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        },
+        {
+          "fetter_id": "fetter.002",
+          "fetter_name": "Anger",
+          "source_locator": "canon.json#/registers/fetters/1",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        },
+        {
+          "fetter_id": "fetter.005",
+          "fetter_name": "Apathy",
+          "source_locator": "canon.json#/registers/fetters/4",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        }
+      ],
+      "canonical_edges_created": 0
+    },
+    {
+      "id": "inferno-layer.07",
+      "layer": 7,
+      "behavior": "violence",
+      "relationships": [
+        {
+          "fetter_id": "fetter.002",
+          "fetter_name": "Anger",
+          "source_locator": "canon.json#/registers/fetters/1",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        },
+        {
+          "fetter_id": "fetter.006",
+          "fetter_name": "Shock",
+          "source_locator": "canon.json#/registers/fetters/5",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        },
+        {
+          "fetter_id": "fetter.001",
+          "fetter_name": "Fear",
+          "source_locator": "canon.json#/registers/fetters/0",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        }
+      ],
+      "canonical_edges_created": 0
+    },
+    {
+      "id": "inferno-layer.08",
+      "layer": 8,
+      "behavior": "fraud",
+      "relationships": [
+        {
+          "fetter_id": "fetter.003",
+          "fetter_name": "Shame",
+          "source_locator": "canon.json#/registers/fetters/2",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        },
+        {
+          "fetter_id": "fetter.001",
+          "fetter_name": "Fear",
+          "source_locator": "canon.json#/registers/fetters/0",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        },
+        {
+          "fetter_id": "fetter.002",
+          "fetter_name": "Anger",
+          "source_locator": "canon.json#/registers/fetters/1",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        }
+      ],
+      "canonical_edges_created": 0
+    },
+    {
+      "id": "inferno-layer.09",
+      "layer": 9,
+      "behavior": "betrayal",
+      "relationships": [
+        {
+          "fetter_id": "fetter.003",
+          "fetter_name": "Shame",
+          "source_locator": "canon.json#/registers/fetters/2",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        },
+        {
+          "fetter_id": "fetter.001",
+          "fetter_name": "Fear",
+          "source_locator": "canon.json#/registers/fetters/0",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        },
+        {
+          "fetter_id": "fetter.007",
+          "fetter_name": "Sad",
+          "source_locator": "canon.json#/registers/fetters/6",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        },
+        {
+          "fetter_id": "fetter.002",
+          "fetter_name": "Anger",
+          "source_locator": "canon.json#/registers/fetters/1",
+          "relation": "candidate-behavioral-component",
+          "status": "I",
+          "rationale": "Behavior-level hypothesis only; no canonical edge or owner ruling."
+        }
+      ],
+      "canonical_edges_created": 0
+    }
+  ],
+  "unresolved_fetters": [
+    "Surprise"
+  ],
+  "note": "Omission is not evidence of absence. The mapping intentionally leaves nonselected fetters unasserted rather than labeling them false."
+}
