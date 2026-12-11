@@ -292,41 +292,29 @@ function avMaskStage(st){
     not-recorded grid instead, the unread look, and says why in its label. */
  var was=!!(st.r&&st.r.past);
  var unread=!st.r||!!st.r.unread||was, pick=avMaskPick(), col=CHC.maskCols(pick), ld=avMaskLoad(pick,unread);
- var rail=MASKS_READ.map(function(m){var on=m.nm===pick.nm, c=CHC.maskCols(m), l=avMaskLoad(m,unread);
+ return avmkHeroWrap(st,was,unread,pick,col,ld);}
+/* the five signs, for the Mask section's picker */
+function avmkSigns(unread){
+ var pick=avMaskPick();
+ return '<div class="avmk-rail" role="group" aria-label="The five masks">'+MASKS_READ.map(function(m){var on=m.nm===pick.nm, c=CHC.maskCols(m), l=avMaskLoad(m,unread);
   return '<button type="button" class="chp-mk" data-avmask="'+esc(m.nm)+'" aria-pressed="'+on+'"'
    +' aria-label="'+esc(m.nm)+' mask" data-tip-t="'+esc(m.nm)+'" data-tip="'+esc(avMaskTip(m,l,unread))+'"'
-   +' style="--mc1:'+c[0]+';--mc2:'+c[1]+';--c:'+c[0]+'">'+chMaskSvg(m,'avm',l)+'</button>';}).join('');
+   +' style="--mc1:'+c[0]+';--mc2:'+c[1]+';--c:'+c[0]+'">'+chMaskSvg(m,'avm',l)+'</button>';}).join('')+'</div>';}
+function avmkHeroWrap(st,was,unread,pick,col,ld){
  var R=was?null:st.r, rd=avmkRead(pick,R), p=unread?0:pct('portion',ld);
  var say=pick.nm+' mask. '+(was?'Not kept in this saved reading.':unread?'Nothing read yet.'
   :(p?fmtPct('portion',ld)+' charged. ':'Carrying nothing. ')+(rd.n?avmkPl(rd.n,'story','stories')+' held here.':'No story has landed here yet.'));
  return '<section class="avmk2" aria-label="Masks" style="--c:'+col[0]+'">'
-  +'<div class="avmk-rail" role="group" aria-label="The five masks">'+rail+'</div>'
+  /* THE FIVE SIGNS ARE THE MASK SECTION'S PICKER since 11 December, his red
+     pen (avMkInHTML); the hero stays here and still names what is picked */
   +'<div class="avmk-hero" role="img" aria-label="'+esc(say)+'">'+avmkHero(pick,R,unread)
   +'<div class="avmk-cap"><b data-say="name">'+esc(pick.nm)+'</b>'
   +'<span class="avmk-v" data-say="value">'+(unread||!p?PCT_DASH:fmtPct('portion',ld))+'</span></div>'
   +'</div>'
   +'</section>';}
 function avMaskStageBind(host){
- host.querySelectorAll('[data-avmask]').forEach(function(el){
-  var nm=el.dataset.avmask;
-  el.onclick=function(){
-   if(!MASKS_READ.some(function(m){return m.nm===nm;}))return;
-   if(typeof CHV!=='undefined')CHV.pick=nm;
-   if(typeof uiSet==='function')uiSet('chmask',nm);
-   AVMK.hov=null; AVMK.sab=null;
-   renderAvatar();
-   var b=document.querySelector('#avbody [data-avmask="'+nm+'"]'); if(b)b.focus();};
-  /* a look, not a pick: the rail reads the mask under the pointer or the
-     focus and goes back to the picked one when it leaves */
-  /* AND IT REPAINTS ONLY WHEN THE MASK SHOWN CHANGES. Leaving the sign of the
-     mask already picked repainted the rail anyway, so a pointer on its way
-     from that sign to a saboteur row in the rail arrived at a row that had
-     just been replaced: measured, the press landed on a detached node and
-     did nothing. */
-  var show=function(){var want=AVMK.hov||avMaskPick().nm; if(want!==AVMK.shown)avMkInPaint(avState());};
-  var look=function(){AVMK.hov=nm; show();};
-  var back=function(){if(AVMK.hov!==nm)return; AVMK.hov=null; show();};
-  el.onmouseenter=look; el.onfocus=look; el.onmouseleave=back; el.onblur=back;});
+ /* the five signs and their look-on-hover left the stage for the Mask
+    section's picker, 11 December (avMkInPaint binds them there) */
  /* a frame pressed picks its saboteur in the rail. The frames are a pointer's
     convenience, like the seven points on the figure: a block is a few places
     wide, under any touch floor, so the rail's own rows are the controls */
@@ -384,7 +372,7 @@ function avMkInHTML(st){
  var val=function(term,label,v){
   return '<div class="avin-v"><span class="avin-l">'+unp(term,label)+'</span><b class="avin-n">'+v+'</b></div>';};
  var seats=chSeats(m); seats=seats.charAt(0).toUpperCase()+seats.slice(1);
- var o='<div class="avin" style="--c:'+c[0]+'">'
+ var o='<div class="avin" style="--c:'+c[0]+'">'+avmkSigns(unread)
   +'<div class="avin-hd"><span class="avin-sign" style="--mc1:'+c[0]+';--mc2:'+c[1]+'">'+chMaskSvg(m,'avmi',ld)+'</span>'
   +'<span class="avin-t"><b tabindex="0" data-tip-t="'+esc(m.nm)+'" data-tip="'+esc(chSentence('It '+m.v))+'">'+esc(m.nm)+'</b><i data-say="value">'+esc(seats)+'</i></span></div>'
   +'<div class="avin-vals">'
@@ -431,6 +419,17 @@ function avmkSabIds(q){
 function avMkInPaint(st){
  var el=document.getElementById('avmkin'); if(!el)return;
  el.innerHTML=avMkInHTML(st);
+ /* the picker, a press and not a look: hovering a sign here would repaint
+    the section under the pointer, the detached node defect the stage's own
+    hover note records. A past Harmonics stop refuses it (avhGuard), because
+    a pick writes CURP.ui. */
+ if(typeof avhGuard==='function')avhGuard(el);
+ el.querySelectorAll('[data-avmask]').forEach(function(b){b.onclick=function(){
+  var nm=b.dataset.avmask; if(!MASKS_READ.some(function(m){return m.nm===nm;}))return;
+  if(typeof CHV!=='undefined')CHV.pick=nm;
+  if(typeof uiSet==='function')uiSet('chmask',nm);
+  AVMK.hov=null; AVMK.sab=null; renderAvatar();
+  var f=document.querySelector('#avmkin [data-avmask="'+nm+'"]'); if(f)f.focus();};});
  AVMK.shown=(typeof MASKS_READ!=='undefined'&&AVMK.hov&&MASKS_READ.some(function(x){return x.nm===AVMK.hov;}))?AVMK.hov
   :(typeof MASKS_READ!=='undefined'?avMaskPick().nm:null);
  el.querySelectorAll('[data-avmksab]').forEach(function(b){b.onclick=function(){

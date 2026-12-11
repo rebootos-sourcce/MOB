@@ -331,7 +331,9 @@ function avhAt(j){
    handler, so no writer needs to know this page has a past. */
 /* a mask's sign is here since AVF-35, and picking one writes CURP.ui
    (uiSet), so it waits for Now like every other writer */
-var AVH_WRITES='[data-avhnext],[data-avmask],.avs-who .avw button,.avs-who .avw input,.avs-who .avw textarea,.avi-ed button';
+/* and the two names are the right rail's since 11 December, guarded there
+   by avhGuard on each rail host avBind is run on */
+var AVH_WRITES='[data-avhnext],[data-avmask],.avi button,.avi input,.avi textarea,.avi-ed button';
 function avhGuard(host){
  if(host.__avhGuard)return; host.__avhGuard=true;
  host.addEventListener('click',function(e){

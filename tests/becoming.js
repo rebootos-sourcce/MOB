@@ -82,7 +82,9 @@ require('./net.js').guardBrowser(b);
  console.log('\n=== S2: who the avatar is, the monthly look, the pair id ===');
  const s2=await p.evaluate(async()=>{
   AV.sub='becoming'; AV.sig=''; renderAvatar();
-  const host=document.getElementById('avbody'), o={};
+  /* the identity row is the head of the right rail's Become since 11 December
+     (his red pen took the header's two names), so it is read off the page */
+  const host=document.body, o={};
   o.pen=!!host.querySelector('[data-avidedit]');
   host.querySelector('[data-avidedit]').click();
   const set=(k,v)=>{const f=host.querySelector('[data-avid="'+k+'"]'); f.value=v;};
@@ -144,7 +146,7 @@ require('./net.js').guardBrowser(b);
   /* a worked example: what it carries, and nothing that saves */
   loadP(PEOPLE.findIndex(x=>x.nm==='Diane')); setTab(TAB.INTAKE); AV.sub='purpose'; AV.sig=''; renderAvatar();
   o.exDisabled=[...document.querySelectorAll('#avbody .avp-in')].every(f=>f.disabled);
-  o.exPen=!!document.querySelector('#avbody [data-avidedit]');
+  o.exPen=!!document.querySelector('#avbody [data-avidedit],#avbec [data-avidedit]');
   AV.sub='becoming';
   return o;});
  ok(s3.capV,'a value field stops where the boundary would refuse');
@@ -263,13 +265,15 @@ require('./net.js').guardBrowser(b);
   const w=t=>new Promise(r=>setTimeout(r,t));
   loadP(0); CURP.avatar=avatarBlank(); CURP.story={entries:[]};
   setTab(TAB.INTAKE); AV.sub='becoming'; AV.sig=''; renderAvatar(); await w(50);
-  const host=document.getElementById('avbody'), $=s=>host.querySelector(s), o={};
+  const host=document.body, $=s=>host.querySelector(s), o={};
   o.noCard=!$('.avq');
   /* the header is the two people, even either side of the subtabs */
-  const hd=$('.avs-who'), sb=hd&&hd.querySelector('.avs-subs');
+  const hd=$('#avbody .avs-hd1'), sb=hd&&hd.querySelector('.avs-subs');
   if(hd&&sb){const H=hd.getBoundingClientRect(), B=sb.getBoundingClientRect();
    o.mid=Math.round(Math.abs((B.left+B.right)/2-(H.left+H.right)/2));}
-  o.sides=!!$('.avw-l [data-avshededit]')&&!!$('.avw-r [data-avidedit]');
+  /* the two names left the header for the right rail, 11 December: who is
+     released heads Release, who is becoming heads Become */
+  o.sides=!!$('#avrel [data-avshededit]')&&!!$('#avbec [data-avidedit]')&&!$('#avbody [data-avshededit],#avbody [data-avidedit]');
   /* who is released, through its own editor, refused past the cap by name */
   $('[data-avshededit]').click(); await w(20);
   o.cap=+$('[data-avshed="shedName"]').maxLength===AV_CAP.shedName;
@@ -279,7 +283,7 @@ require('./net.js').guardBrowser(b);
   $('[data-avshed="shedName"]').value='The one who waits to be picked';
   $('[data-avshed="shedDescription"]').value='Goes quiet and feels alone when nobody calls first.';
   $('[data-avshedsave]').click(); await w(20);
-  o.shed=CURP.avatar.shedName; o.shedShown=($('.avw-l .avi-n b')||{}).textContent;
+  o.shed=CURP.avatar.shedName; o.shedShown=($('#avrel .avi-n b')||{}).textContent;
   /* two seats written through the page's own commit */
   const add=(b,be,nb)=>{AV.seat=b; AV.face='story'; AV.edit=null; AV.drafts[b]={be:be,notbe:nb}; avSeatAdd(b);};
   add('Heart','Someone who stays close when it gets hard.','My chest aches and I feel lonely and rejected when my partner goes quiet.');
@@ -327,9 +331,9 @@ require('./net.js').guardBrowser(b);
   o.trip=v.ok&&v.profile.avatar.shedName===o.shed&&v.profile.avatar.tags[lite.b].add.indexOf(lite.k)>=0;
   return o;});
  ok(av.noCard,'an avatar with nothing on it shows no release first card');
- ok(av.mid<=4&&av.sides,'the header is who is released left, who is become right, the subtabs centred within '+av.mid+'px');
+ ok(av.mid<=4&&av.sides,'the header is the subtabs alone, centred within '+av.mid+'px, and the two names head Release and Become in the right rail');
  ok(av.cap&&av.refused,'the releasing name stops at the boundary\'s cap, and a longer one is refused and not kept');
- ok(av.shed==='The one who waits to be picked'&&av.shedShown===av.shed,'who is released is kept and shown on the left, '+JSON.stringify(av.shedShown));
+ ok(av.shed==='The one who waits to be picked'&&av.shedShown===av.shed,'who is released is kept and shown at the head of Release, '+JSON.stringify(av.shedShown));
  ok(av.first>0&&av.firstAllPulled&&av.card&&av.cardSays,'release first lists what the avatar pulls, each with its reason, '+av.first+' addresses');
  ok(av.tips,'every seat on the ring carries what it holds on hover and tap');
  ok(av.ran,'one press runs the avatar\'s own order through the release');
@@ -345,7 +349,7 @@ require('./net.js').guardBrowser(b);
   loadP(PEOPLE.findIndex(x=>x.nm==='James')); setTab(TAB.INTAKE); AV.sub='becoming'; AV.sig=''; renderAvatar(); await w(50);
   const o={}, r=compute();
   /* each badge is the count of held addresses at that ring's own seat */
-  o.badges=[...document.querySelectorAll('#avbody [data-avsat]')].map(e=>{
+  o.badges=[...document.querySelectorAll('#avinsp [data-avsat]')].map(e=>{
    const A=AV_AREAS.find(x=>x.k===e.dataset.avsat), n=e.querySelector('.avs-n');
    return {want:r.loaded.filter(x=>x.b===A.b).length, got:n?+n.textContent:0};});
   o.badgeOk=o.badges.every(x=>x.want===x.got)&&o.badges.some(x=>x.got>0);

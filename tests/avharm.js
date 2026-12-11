@@ -109,7 +109,7 @@ const ok=(c,m)=>{if(c)PASS++;else{FAIL++;console.log('  FAIL '+m);}};
   o.heroPast=document.querySelectorAll('#avbody .avhm-stage .avmk-px.unread').length>0&&!document.querySelector('#avbody .avhm-stage .avmk-px.on');
   /* a mask's sign pressed at a past stop writes nothing and saves nothing */
   let saves=0; const ps=window.pSave; window.pSave=function(){saves++; return ps.apply(this,arguments);};
-  const mk=document.querySelector('#avbody .avhm-stage [data-avmask]:not([aria-pressed="true"])'); if(mk)mk.click(); await w(60);
+  const mk=document.querySelector('#avmkin [data-avmask]:not([aria-pressed="true"])'); if(mk)mk.click(); await w(60);
   window.pSave=ps; o.maskSaves=mk?saves:-1;
   o.narrow=Object.keys(stP.r).sort().join(',');
   o.mid=L0===live();

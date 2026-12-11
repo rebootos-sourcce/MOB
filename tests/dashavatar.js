@@ -168,7 +168,9 @@ console.log('\n=== the 21 questions, each through the ten points ===');
  console.log('\n=== the potential slider, on the same profile ===');
  const pot=await p.evaluate(async()=>{
   const w=t=>new Promise(r=>setTimeout(r,t));
-  const held=()=>[...document.querySelectorAll('.av-ring.avh .avs-n')].reduce((t,e)=>t+(+e.textContent),0);
+  /* the held counts are the Point section's picker since 11 December, where
+     the ring's badges went with the ring */
+  const held=()=>[...document.querySelectorAll('#avinsp .avin-pick .avs-n')].reduce((t,e)=>t+(+e.textContent),0);
   const el=document.querySelector('[data-avpot]'), out={today:held(), min:el.min, max:el.max, step:el.step};
   el.value='100'; el.dispatchEvent(new Event('input')); await w(40);
   out.at100=held(); out.lab=document.querySelector('[data-avpotv]').textContent;
@@ -262,11 +264,12 @@ console.log('\n=== the 21 questions, each through the ten points ===');
      whole roster and no lock panel. This held the opposite until then. */
   window.SIGHT_PLAN={tier:'free',status:'active'}; loadP(2); await draw();
   o.lowSees=!document.querySelector('#avbody .avmk2 .lk-page'); o.lowPanel=!!document.querySelector('#avbody .avmk2 .lk-panel');
-  o.lowMasks=document.querySelectorAll('#avbody [data-avmask]').length; o.lowRoster=MASKS_READ.length;
+  o.lowMasks=document.querySelectorAll('#avmkin [data-avmask]').length; o.lowRoster=MASKS_READ.length;
   window.SIGHT_PLAN={tier:'four',status:'active'}; loadP(2); await draw();
   o.sees=!document.querySelector('#avbody .avmk2 .lk-page');
   o.pills=[...document.querySelectorAll('#avbody .avs-subs [data-avsub]')].map(e=>e.dataset.avsub+'='+e.textContent.trim());
-  const B=()=>[...document.querySelectorAll('#avbody [data-avmask]')];
+  /* the five signs are the Mask section's picker since 11 December */
+  const B=()=>[...document.querySelectorAll('#avmkin [data-avmask]')];
   o.names=B().map(e=>e.dataset.avmask).join(); o.roster=MASKS_READ.map(m=>m.nm).join();
   o.arcs=B().map(e=>e.querySelector('.ld').getAttribute('stroke-dasharray')).join('|');
   o.lit=B().filter(e=>!/^0 /.test(e.querySelector('.ld').getAttribute('stroke-dasharray'))).length;
@@ -278,7 +281,7 @@ console.log('\n=== the 21 questions, each through the ten points ===');
   await draw();
   /* a build with no masks view fails the checks below by name, never by a throw */
   const two=B()[2]; if(two){two.click(); await w(60);}
-  o.picked=two?two.dataset.avmask:'(no mask drawn)'; o.pressed=(document.querySelector('#avbody [data-avmask][aria-pressed="true"]')||{dataset:{}}).dataset.avmask;
+  o.picked=two?two.dataset.avmask:'(no mask drawn)'; o.pressed=(document.querySelector('#avmkin [data-avmask][aria-pressed="true"]')||{dataset:{}}).dataset.avmask;
   o.kept=CURP.ui&&CURP.ui.chmask; o.head=(document.querySelector('#avbody .avmk-cap b')||{}).textContent;
   /* the first cut's Read this mask wrote into Selection, hidden on this page */
   o.selHidden=getComputedStyle(document.querySelector('.lsec[data-sec="sel"]')).display==='none';
