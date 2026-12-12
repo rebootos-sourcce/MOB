@@ -3543,7 +3543,7 @@ function onFirstRead(o,k,make){
  Object.defineProperty(o,k,{value:v,enumerable:true,writable:true,configurable:true});
  return v;}
 const DESCENT=[
- {nm:'Narcissism', kind:'complex',
+ {nm:'Narcissism', kind:'complex', empathy:'selective',
   d:'Grandiose entitlement; the self-appointed arbiter. Personal situations are interpreted through status, exceptionalism, entitlement, and the need to preserve a superior self-image.',
   get content(){return onFirstRead(this,'content',function(){return {
    inferred:false, inferenceBasis:'The complex name and core description are explicitly source-defined in this DESCENT registry. The detailed behavioral template is a research-informed expansion, not a clinical diagnosis.',
@@ -3562,7 +3562,7 @@ const DESCENT=[
     {pass:'C · counterpart/adversarial review',focus:'Test whether the inverse is overclaimed and whether practice could be mistaken for clinical treatment.',sources:['https://pubmed.ncbi.nlm.nih.gov/34860434/','https://www.sciencedirect.com/science/article/pii/S0092656622001428'],finding:'Grounded Self-Worth is a design hypothesis, not a validated one-to-one opposite. Emphasize observable humility, reciprocal regard and accountability; do not prescribe treatment.'}
    ]
   };});}},
- {nm:'Machiavellianism',kind:'hyper complex',
+ {nm:'Machiavellianism',kind:'hyper complex', empathy:'suppressed',
   d:'The narcissistic stack plus active suppression of empathy. Feeling right has become more important than feeling connected.',
   gate:'Malignancy begins where harm to others becomes instrumental.',
   get content(){return onFirstRead(this,'content',function(){return {
@@ -3597,7 +3597,7 @@ const DESCENT=[
     reads it only when compute()'s own r.hys carries an untouched row of
     that name; no fetter, saboteur or complex parentage is invented, each
     rides an edge the chain already produces. */
- {nm:'Sociopathy', kind:'hyper complex', fam:'Predatory',
+ {nm:'Sociopathy', kind:'hyper complex', fam:'Predatory', empathy:'absent',
   d:'other people are read as terrain, and the move is made before it is felt',
   get content(){return onFirstRead(this,'content',function(){return {
    inferred:false,
@@ -3984,7 +3984,7 @@ const DESCENT=[
     super complex. What 0e53d037 struck was it standing as a flat kind lit for
     anybody, and pair is the fix: it is held only where compute() finds both
     of these families' hyper complexes, read into r.psychopathy. */
- {nm:'Psychopathy',kind:'super complex',pair:['Grandiosity','Predatory'],
+ {nm:'Psychopathy',kind:'super complex',pair:['Grandiosity','Predatory'], empathy:'structural',
   d:'The Grandiosity and Predatory hyper complexes running at once. Structural absence of the empathy feedback loop. The Machiavellian suppresses, so there is something to suppress. This does not suppress, because harm is always a neutral option.',
   refer:true,
   get content(){return onFirstRead(this,'content',function(){return {
@@ -4004,6 +4004,67 @@ const DESCENT=[
     {pass:'C · adversarial/safety review',focus:'Test for deterministic or stigmatizing language against newer systematic evidence on behavioral outcomes.',sources:['https://pmc.ncbi.nlm.nih.gov/articles/PMC13422123/','https://pubmed.ncbi.nlm.nih.gov/35349788/'],finding:'Population-level associations do not diagnose individuals or establish inevitable harm. Empathic Accountability is an inferred behavioral pole; safeguards should emphasize observable conduct, boundaries, oversight and qualified support.'}
    ]
   };});}}];
+/* THE ORDER OF THE DARK STEPS, INFERRED FROM THE BOOK'S OWN DESCRIPTIONS.
+   11 December, board ref hyper-complex-ordering-inferred, on his instruction
+   to infer one real ordering from the descriptive text rather than leave it
+   open. The team's pick, flagged as such, built on his rulings and not over
+   them.
+
+   The book states the sequence three ways (mob-manuscript index.html, May
+   2026 lock; BOOK-ERRATA.md item 32 has the quotations):
+     A  line 3525, and its table at 4234: Narcissism, Machiavellianism,
+        Sociopathy, Psychopathy, Borderline-Sociopath, Megalomania.
+     B  lines 5553 to 5554, his dictation: Narcissism, Sociopath, Psychopath,
+        Malignant, Megalomania, Machiavellianism.
+     C  lines 5564 to 5568: Narcissism a complex, Machiavellianism a hyper
+        complex, Psychopathy "the dark triad as a super-complex".
+   And his ruling, DECISIONS.md, 27 October section: "Narcissism is a subset
+   of psychopathy and Machiavellianism... sociopath would be a hypercomplex
+   and psychopath would be a supercomplex." That settles the rungs (complex,
+   hyper complex, super complex) and leaves the order inside the hyper
+   complex rung open, which is where A and B disagree.
+
+   The book names the axis the sequence runs on, line 5568: "The heart-center
+   nodes move from selective availability to suppression to structural
+   absence." Each step's own text places it on that axis:
+     selective   Narcissism, "Empathy intact but selective" (5564)
+     suppressed  Machiavellianism, "active suppression of empathy" (3525,
+                 5568); "The Machiavellian suppresses, there is something to
+                 suppress" (5568)
+     absent      Sociopathy, "empathy absent, harm tolerated" (3525);
+                 "narcissism plus lack of empathy" (5553)
+     structural  Psychopathy, "empathy circuit structurally absent, not
+                 suppressed, absent" (3525); "The psychopath does not
+                 suppress. Harm is always a neutral option" (5568)
+   and he named the same axis himself, TASKS.md SM16, 30 October: "Inferno
+   itself, the nine layers is the descent of no empathy. That becomes
+   malignant behavior from sociopath to psychopath."
+
+   So the order is Narcissism, Machiavellianism, Sociopathy, Psychopathy.
+   It agrees with A on all four, with B on Narcissism, Sociopath, Psychopath,
+   with C whole, and with the ruling's rungs. Where it overrides:
+     B's Machiavellianism last. B builds each step as the one before plus a
+       node (5556), which would make Machiavellianism contain Psychopathy, no
+       empathy left to suppress, against the book's own 5568 and against the
+       ruling that puts Psychopathy on the rung above every hyper complex.
+     A's Borderline-Sociopath and Megalomania after Psychopathy. Both are
+       hyper complexes by the book's own word (5564 for Megalomania) and a
+       hyper complex cannot sit above the super complex rung. On the axis,
+       Borderline-Sociopath's "partial empathy suppression" (3525) is the
+       suppressed stage and Megalomania's "empathy absent" (3525) is the
+       absent stage. Neither is a DESCENT row: Megalomania is canon's X28 in
+       the hyper complex register, Borderline-Sociopath is canon's open ruling
+       12, unentered until its composition is ruled. When either lands here it
+       takes the stage above, not a slot after Psychopathy.
+     B's Malignant is not a step. "Any of the above where adversarial
+       behavior becomes the default programming" (5553) is a qualifier on any
+       step, and the engine already measures it on its own axis, DARK_MAL.
+
+   The stages are identity, compared and never renumbered; empathy on a row
+   names its stage, and a step's place in the sequence is that stage's index
+   here, read by descentSeq. Nothing stores the index. */
+const DESCENT_EMPATHY=['selective','suppressed','absent','structural'];
+function descentSeq(d){return d&&d.empathy?DESCENT_EMPATHY.indexOf(d.empathy):-1;}
 const DESCENT_REFER='Work at the address. Do not work the structural layer, and say so plainly. '
  +'This configuration needs a licensed clinician alongside, not instead.';
 
@@ -4087,6 +4148,19 @@ function descentHeld(d,r){
  if(d.fam)return (r.hys||[]).some(function(h){return h.nm===d.fam&&!h.over;});
  if(d.layer)return (r.inferno||[]).some(function(f){return d.layer.indexOf(f.layer)>=0;});
  return false;}
+/* THE UNTIED STEP, BY ITS STAGE ON THE EMPATHY AXIS. Depth chooses between
+   the steps the chain cannot hold (no fam, pair or layer) that carry a
+   stage: the deepest stage at the floor, the shallowest above it. It read
+   two names typed in here, Machiavellianism and Narcissism, which is the
+   same choice while those two are the only such steps, and which a third
+   at either stage would have bypassed without a word. */
+function descentUntied(deep){
+ var best=null;
+ DESCENT.forEach(function(d){
+  if(d.fam||d.pair||d.layer)return;
+  var k=descentSeq(d); if(k<0)return;
+  if(!best||(deep?k>descentSeq(best):k<descentSeq(best)))best=d;});
+ return best;}
 function darkRead(mal01, CQ, r){
  /* mal01 is the malignancy axis, nought to one, and CQ is the coherence axis.
     Two measurements, not one twice. An unreadable shape is never dark.
@@ -4114,7 +4188,7 @@ function darkRead(mal01, CQ, r){
  return {mal:Math.round(mal*100), cq:Math.round(CQ),
   dark:dark,
   /* which step of the descent, and only while both conditions hold */
-  step:!dark?null:(tied||descentStep(CQ<21?'Machiavellianism':'Narcissism')),
+  step:!dark?null:(tied||descentUntied(CQ<21)),
   refer:dark&&CQ<11,
   say:!dark?'':'The shape is malignant and your energy is decoherent at the same time. '
    +'That pair is what the descent describes. It is a reading of what is running, not of who is running it.'};}
@@ -43944,6 +44018,7 @@ if(typeof module!=='undefined'&&module.exports){
                  descentStep:descentStep, descentHeld:descentHeld,
                  SPIRAL:SPIRAL, SPIRAL_PICK:SPIRAL_PICK, SPIRAL_CEIL:SPIRAL_CEIL,
                  spiralAt:spiralAt, spiralAxes:spiralAxes, spiralHeld:spiralHeld,
+                 DESCENT_EMPATHY:DESCENT_EMPATHY, descentSeq:descentSeq, descentUntied:descentUntied,
                  DARK_MAL:DARK_MAL, DARK_CQ:DARK_CQ,
                  GOVERN:GOVERN, quadrant:quadrant, outwardShare:outwardShare, organisedShare:organisedShare, ORG_W:ORG_W,
                  FAM_OUT:FAM_OUT, FAM_IN:FAM_IN, GOV_ORG:GOV_ORG, GOV_MAL:GOV_MAL, GOV_ANGEL:GOV_ANGEL,
