@@ -16,9 +16,9 @@ const path=require('node:path'), fs=require('node:fs'), vm=require('node:vm');
    list and every name is read off a context of its own, tests/canoncite.js's
    route. */
 const ENG=path.resolve(process.env.ENGINE||'engine.js'), SRC=fs.readFileSync(ENG,'utf8');
-function load(){
+function load(src){
  const ctx={console:{log(){},warn(){},error(){}}};
- vm.createContext(ctx); vm.runInContext(SRC,ctx,{filename:ENG});
+ vm.createContext(ctx); vm.runInContext(src||SRC,ctx,{filename:ENG});
  return new Proxy({},{get:(_,n)=>vm.runInContext('typeof '+String(n)+'==="undefined"?undefined:'+String(n),ctx)});}
 const E=load();
 let n=0;
@@ -127,8 +127,13 @@ const cl=(type,text,evidence)=>({type:type,text:text,evidence:evidence});
  ok(Object.isFrozen(r.claims)&&Object.isFrozen(r.claims[0])&&Object.isFrozen(r.claims[0].refs),'a bound claim is frozen');
 
  const refused=[
-  ['the polarity flipped: "I did not say anything" read back as said',
+  /* this one changes a content word too ("something" for "anything"), so
+     it is held even with the polarity check gone. The case after it moves
+     the polarity alone, and section 5 proves that one is what holds it. */
+  ['"I did not say anything" read back as said, with a word changed',
    'You said something to her.',[cl('personal','You said something to her.',['r2'])]],
+  ['the polarity alone flipped, every content word the turn\'s own',
+   'Your sister did not cancel the meeting.',[cl('personal','Your sister did not cancel the meeting.',['r0'])]],
   ['a pattern no cited turn says',
    'Your sister keeps letting you down.',[cl('personal','Your sister keeps letting you down.',['r0'])]],
   ['a true sentence citing the wrong turn',
@@ -164,15 +169,36 @@ const cl=(type,text,evidence)=>({type:type,text:text,evidence:evidence});
  fine.forEach(function(x){ok(bind(x[1],x[2]).ok,'binds: '+x[0]);});
 }
 
-/* 5. THE CHECK AGAINST A KNOWN BAD BINDER. A binder that checks only that
-   each id is in scope is exactly what the server can prove, and it accepts
-   the polarity flip. srcClaimsBind refuses the same body, so what holds it
-   is the support check and not the shape. */
+/* 5. THE CHECKS AGAINST KNOWN BAD ENGINES. Each variant is this engine
+   with one check taken out, built here from the source text, and each must
+   go red on the case that check exists for. The anchor is asserted present
+   first, so a refactor that moves it fails this section instead of
+   quietly loading the unchanged engine as the "bad" one. */
 {
- const s=scope(), b=body('You said something to her.',[cl('personal','You said something to her.',['r2'])]);
- const membershipOnly=b.claims.every(c=>c.evidence.length&&c.evidence.every(id=>s.evidence.indexOf(id)>=0));
- ok(membershipOnly,'known bad: id membership alone accepts the flipped claim');
- ok(!E.srcClaimsBind(b,s).ok,'srcClaimsBind refuses it');
+ const variant=(anchor,with_)=>{
+  ok(SRC.split(anchor).length===2,'anchor present once for the variant: '+anchor.slice(0,48));
+  return load(SRC.replace(anchor,with_));};
+ const flip=body('Your sister did not cancel the meeting.',
+  [cl('personal','Your sister did not cancel the meeting.',['r0'])]);
+ const NOPOL=variant('if(pw.some(function(w){return SRC_CLAIMS_NEG.indexOf(w)>=0;})!==neg)return false;','');
+ ok(NOPOL.srcClaimsBind(flip,NOPOL.srcClaimsScope(RECENT,CUR,'question',TID)).ok,
+  'known bad: with the polarity check removed, the polarity-only flip binds');
+ ok(!E.srcClaimsBind(flip,scope()).ok,'the real engine refuses it');
+ const said=body('You said something to her.',[cl('personal','You said something to her.',['r2'])]);
+ const NOSUP=variant('function srcClaimsSupport(sentence,turns){','function srcClaimsSupport(sentence,turns){return true;');
+ ok(NOSUP.srcClaimsBind(said,NOSUP.srcClaimsScope(RECENT,CUR,'question',TID)).ok,
+  'known bad: with the support check removed, a claim its turn does not carry binds');
+ ok(!E.srcClaimsBind(said,scope()).ok,'the real engine refuses it');
+ const loose=body('Patterns repeat when nothing changes. You keep letting it happen.',
+  [cl('general','Patterns repeat when nothing changes.',[])]);
+ const NOUNC=variant("if(bare.some(srcClaimsPersonal))return no('unsupported_claim','unclaimed_personal');",'');
+ ok(NOUNC.srcClaimsBind(loose,NOUNC.srcClaimsScope(RECENT,CUR,'question',TID)).ok,
+  'known bad: with the unclaimed sentence check removed, an uncited sentence about the person binds');
+ ok(!E.srcClaimsBind(loose,scope()).ok,'the real engine refuses it');
+ /* and what the server can prove alone: id membership accepts both */
+ const s=scope();
+ ok([flip,said].every(b=>b.claims.every(c=>c.evidence.length&&c.evidence.every(id=>s.evidence.indexOf(id)>=0))),
+  'known bad: id membership alone, the server\'s proof, accepts both flipped claims');
  ok(E.srcClaimsSupport('You did not say anything to her.',[RECENT[2].text])&&
   !E.srcClaimsSupport('You did not say anything to her.',[RECENT[0].text]),
   'srcClaimsSupport reads only the turns it is handed');
