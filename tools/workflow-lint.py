@@ -309,6 +309,13 @@ BROWSER = {
 # the Avatar's and the Character page's aura must follow auricField(). Real
 # Chromium, in deploy.yml's gates-browser matrix, same R2 rule as fieldwash.
     'auricfield':    ('node tests/auricfield.js', 20),
+# Record sync turned on behind the person's own yes, 11 December
+# (tests/sync.js): real Chromium, the two-device conflict and consent cases.
+# Added to deploy.yml's gates-report matrix and not here at first, the same
+# miss as srclinepage and srcmodelpage above, caught by R2 on PR #311's own
+# first deploy run. Report only until three green runs, like every gate new
+# to CI.
+    'sync':          ('node tests/sync.js', 20),
 }
 # THE DAY SMOKE SET, each one mutation-tested in BREAKS so a refactor cannot
 # silently return it to report only. OVERRIDDEN, 2 December, his words: "we'll

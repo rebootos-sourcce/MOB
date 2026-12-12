@@ -318,7 +318,8 @@
     "cqai009": 14,
     "haptics": 27,
     "auricfield": 53,
-    "torusaura": 40
+    "torusaura": 40,
+    "sync": 29
   },
   "no_count": {
     "monitor": "all surfaces render"
