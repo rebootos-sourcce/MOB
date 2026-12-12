@@ -34225,6 +34225,76 @@ function srcTurn(heard,state){
   mentions:s.mentions, earlier:s.earlier};}
 
 /* ============================================================
+   JOURNAL CLAIMS AFTER COMPOSITION, R04 P1-11. srctalk2.js's own
+   srcClaimsOf (CQAI-006, PR #289) turns Insight's answer into
+   {text,evidenceIds} because insightConversationAnswer's segments already
+   carry real provenance (a trace key, a NODES id) at the moment the route
+   is decided. srcConversationRoute's own comment on the Journal branch
+   names exactly why that cannot be copied there unchanged: "a Journal
+   reply isn't composed yet at the point this function decides act/
+   eligibility... there is nothing yet to cite without inventing it." This
+   is the other half of that same sentence: once a Journal line IS
+   composed (the offline composers, or a model's line through srcModelLead/
+   srcModelTake), it can be checked against what grounds it, the same way
+   Insight's segments can.
+
+   WHAT A JOURNAL CLAIM MAY CITE, AND WHY IT IS NEVER CANON. Insight cites
+   the record's own computed structure (Field, Body, Compass). Journal may
+   not: this file's own header is the standing rule ("it never names an
+   address, a fetter or a saboteur to the person"), and P1-12's own scope
+   line is the same rule for the conversation seam, "Journal conversation
+   should not silently leak that same scope into a context where the
+   person hasn't engaged those surfaces." So a Journal claim's only
+   possible evidence is the one thing Journal is actually grounded in: the
+   person's own words for the entry, srcHear's own by-seat words array,
+   already exactly what Source AI is allowed to say back (the file header
+   again: "says back instead of a definition"). This function reads only
+   that; it has no access to NODES, canon.js, trace.js or any computed
+   reading, so it cannot leak Insight's scope by construction, never by a
+   promise checked at review time.
+
+   THE GAP THIS CLOSES, confirmed before building it (CQAI-010's own test,
+   tests/cqai010.js, already proved the Insight side refuses a canon
+   question with no match; there was no equivalent check anywhere for a
+   Journal line). srcModelTake (srcmodel.js) only checks a model's reply's
+   SHAPE: not empty, one paragraph, under the length cap, no leftover
+   [name]-style placeholder. Nothing checks whether the sentence it hands
+   back is actually about what the entry said. A model asked to compose
+   the words in front of the reading's own question (srcModelLead, the
+   'lead' kind) could name a feeling the person never wrote and it would
+   reach the screen unflagged: probed directly, srcModelTake('I can hear
+   how devastated and betrayed you are.',...) passes its own check clean
+   with nothing in the pipeline able to say the entry never used either
+   word. This function is that check, run on the finished line.
+
+   out is always one element, text unchanged, because a Journal turn is
+   one line and not Insight's several paragraphs; the shape still matches
+   srcClaimsOf's {text,evidenceIds} pairs so a caller can treat both
+   surfaces the same way (P1-12). evidenceIds is never a canon name: each
+   id is 'entry:'+the seat key heard.by already keys on (not a name, the
+   standing rule srcHyperSeats already states)+the person's own exact word
+   from that seat's words array, so an id is itself proof it came from
+   their own entry and never invented. A line with no match (heard nothing
+   at all, as on an opener or a social turn, or a model's line that said
+   something the entry does not) comes back with evidenceIds:[], the same
+   honest empty srcClaimsOf already returns for an ungrounded Insight
+   segment, never a fabricated id standing in for support that is not
+   there. Pure: reads only the two things handed in. */
+function srcJournalClaimsOf(line,heard){
+ var s=String(line==null?'':line);
+ var seats=(heard&&Array.isArray(heard.seats))?heard.seats:[];
+ var ids=[];
+ if(s.trim()&&seats.length){
+  var low=s.toLowerCase();
+  seats.forEach(function(o){
+   (o&&o.words||[]).forEach(function(w){
+    var word=String(w==null?'':w);
+    if(!word||low.indexOf(word.toLowerCase())<0)return;
+    var id='entry:'+o.seat+':'+word;
+    if(ids.indexOf(id)<0)ids.push(id);});});}
+ return [{text:s, evidenceIds:ids}];}
+
+/* ============================================================
    WHICH QUESTION, 20.H1. SOURCE-TDD-impression-excavation.md: "It selects
    the smallest useful question based on uncertainty reduction." The page's
    second button, "A question from what you wrote", walked four questions by
@@ -36588,7 +36658,25 @@ function srcVoiceCanon(kind,query,limit){
   }).map(function(r){return {id:r.id,name:r.name,recordKind:r.kind,
    sourceStatus:r.sourceStatus,sourceEvidenceDigest:r.sourceEvidenceDigest,
    scope:'PUBLIC_CATALOG_ONLY',personalReading:false};})});
- var inventory=registries.map(function(r){return {kind:r.kind,source:r.source,count:r.rows.length};});
+ /* THE INDEX MAY NOT OPEN ON A BARE 112. DECISIONS.md, "The voice prototype's
+    read only layer", 17 November, named this exact row as the one place the
+    structure still has to be said before this is ever shown: "its catalog
+    index, which lists the addresses as one count, must say 108 somatic and
+    4 field anchors and never a flat total." CLAUDE.md's 28 October ruling is
+    the same rule for the whole product. count stays the flat NODES.length
+    (tests/source-voice-intelligence.js asserts it, and the arithmetic has
+    never been wrong); structure is the one new field, additive and never
+    read by that gate, so a caller that only prints count still gets the
+    right number and a caller that prints the index whole no longer can open
+    on a bare 112. A field anchor is identified the same way canonregistry.js
+    already identifies one for canon.json's own rows (n>108), not a second
+    rule: NODES carries no nerve name for the four of them (engine/data/
+    nodes.js's own header). */
+ var somaticCount=NODES.filter(function(n){return n&&n.i<=108;}).length;
+ var inventory=registries.map(function(r){
+  var row={kind:r.kind,source:r.source,count:r.rows.length};
+  if(r.kind==='address')row.structure=somaticCount+' somatic, '+(r.rows.length-somaticCount)+' field anchor';
+  return row;});
  if(!q)return {status:'INDEX',source:'MOB canonical loaded tables',
   inventory:inventory,records:[],otherRegistries:'NOT_INDEXED_BY_VOICE'};
  var exact=[], matches=[];
@@ -44125,6 +44213,7 @@ if(typeof module!=='undefined'&&module.exports){
                  srcNegated:srcNegated, srcPrior:srcPrior, srcRung:srcRung,
                  srcHyperSeats:srcHyperSeats,
                  srcHear:srcHear, srcHear:srcHear, srcPrior:srcPrior, srcTurn:srcTurn,
+                 srcJournalClaimsOf:srcJournalClaimsOf,
                  srcVoiceSniff:srcVoiceSniff, srcVoiceNarrative:srcVoiceNarrative, srcVoiceChargeCycle:srcVoiceChargeCycle, SRC_TULA_LADDERS:SRC_TULA_LADDERS,
                  srcVoiceGraph:srcVoiceGraph, srcVoiceIntelligence:srcVoiceIntelligence, srcConfirmedStoryAddresses:srcConfirmedStoryAddresses, srcCheckingReflection:srcCheckingReflection, srcCheckingHistory:srcCheckingHistory, srcCheckingReframe:srcCheckingReframe, srcStoryReleaseIntegrity:srcStoryReleaseIntegrity, srcVoiceCanon:srcVoiceCanon, srcVoicePattern:srcVoicePattern, srcVoiceEvidenceBus:srcVoiceEvidenceBus,
                  SRC_DIM_ORDER:SRC_DIM_ORDER, SRC_DIM_CUE:SRC_DIM_CUE, SRC_DO:SRC_DO,
