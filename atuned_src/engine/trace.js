@@ -1230,11 +1230,15 @@ function traceAboveRead(p,r,g,ix,node,edge){
    is shown, and never sub, the clinical correspondence compute() calls
    internal: a graph that carried them would be one more place to print
    them from. */
-/* THE DESCENT IS ONE LADDER, AND LUCIFER IS ITS NAME. 21 November, TASKS.md SM16,
-   on the reading the board records as the plan unless the owner corrects it:
-   his "Inferno itself, the nine layers is the descent of no empathy" means
-   Lucifer is not a third two-piece super complex competing for Psychopathy's
-   pair. He names the whole ladder, the DESCENT table (engine/data/compass.js).
+/* THE DESCENT IS ONE LADDER, AND LUCIFER IS ITS NAME. Built 21 November,
+   TASKS.md SM16, on a reading of his "Inferno itself, the nine layers is the
+   descent of no empathy" that the board carried as the plan unless he
+   corrected it. He confirmed it on 12 December, his words: "Yes, with the
+   descent super complexes. Just get it all wired in." So this is a ruling
+   and no longer a reading: Lucifer is not a third two-piece super complex
+   competing for Psychopathy's pair. He names the whole ladder, the DESCENT
+   table (engine/data/compass.js), and Psychopathy is its far end. Nothing
+   below changed with the confirmation, because the code already did this.
    So a rung the descent ties to compute()'s own chain carries the step it is
    (descent) and the ladder that step belongs to (ladder), as data. The ties
    are the ones the descent already holds, read the way descentHeld does: a
@@ -1269,8 +1273,9 @@ function traceAboveRead(p,r,g,ix,node,edge){
    fetter rung, not the pair: DESCENT's Fraud row (Geryon) carries layer 8
    and its Compulsive Craving row (Asmodeus) layers 2 and 7, held through
    r.inferno (engine/data/compass.js, descentHeld). held names the DESCENT
-   row that carries each figure now. The two piece check above is unchanged
-   and still unanswered, and the graph still carries no figure: a layer is
+   row that carries each figure now; for Lucifer that is Shadow, the ninth
+   circle's stop, while of names the ladder he is. The two piece check above
+   is unchanged and, for Geryon, still unanswered (TASKS.md SM17), and the graph still carries no figure: a layer is
    not a rung of this chain, so traceDescentOf below still reads fam and
    pair only. */
 var TRACE_SHADOW={

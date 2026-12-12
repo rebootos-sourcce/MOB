@@ -5444,3 +5444,11 @@ His words, verbatim: "The avatar system design is completely wrong. I can't even
 - **Under the stage**, release left and becoming right as ruled 20 September: To release, Source AI's question, To embody, and the one action.
 - **The art and UX review of the same day, its five blocking findings, fixed before merge:** Summary, Release and Become open the right rail and Insight's chain follows them, since the chain is single patterns and not a summary; a narrow chain wraps its percent and kind word under the name instead of breaking the name mid word; the figure's lens and the mask hero share one disc ground (`--av-disc`, the Body's stage colour, which the figure needs on every lighting), so Snow no longer puts a black disc beside a peach one; Summary's field is Lead, so Mask never names two masks at once; on a phone Point and Mask move to just under the stage.
 - **Team picks, open to his correction live:** Lead in Summary is the mask with the most charge; Release counts as summary because it is the whole bank; the hero grid is sixteen squares across.
+
+## Lucifer is the descent ladder, not a pair. Ruled 12 December. Answers `TASKS.md` SM16.
+
+His words, verbatim, confirming the reading SM16 put to him: "Yes, with the descent super complexes. Just get it all wired in."
+
+- **What it settles.** Lucifer, the ninth circle's governor, is the whole nine layer descent, the `DESCENT` table in `engine/data/compass.js`, and never a two-piece super complex. Psychopathy (Grandiosity and Predatory, the one super complex the engine builds) is the ladder's far end, not a rival for Lucifer's place. SM9's "two cannot hold nine" mismatch is closed, and SM9's rule, a super complex is two hyper complexes, stands as it was.
+- **What was wired.** The code already carried this reading since 21 November (`TRACE_SHADOW.Lucifer` in `engine/trace.js`). The comments that called it open now state the ruling, and `tests/trace.js` fails if any DESCENT row but Psychopathy gains a pair, or the ninth circle's row, Shadow, gains a fam or pair.
+- **What it does not settle.** Geryon (Fraud, layer 8) still has Psychopathy's own pair as his nearest two-piece home, and the engine cannot tell the two apart. Open, his, as `TASKS.md` SM17.

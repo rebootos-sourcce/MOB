@@ -3880,16 +3880,33 @@ const DESCENT=[
     Sacrificial Extraction, Extractive Control, Sabotage, Forced Growth,
     Poisoning, Coercive Abduction and Forced Alteration. Read the tied set
     off the fam, pair and layer fields, not off this paragraph, which has
-    already been wrong once about which rows are tied. Whether any of these
-    is a super complex, a pair of hyper complexes, is still his open call
-    (TASKS.md round SM, SM9 and SM16): the layer tie is the fetter rung, and
-    it does not answer the two-piece question.
+    already been wrong once about which rows are tied. The layer tie is the
+    fetter rung, and it does not by itself answer the two-piece question.
+
+    LUCIFER IS THE LADDER, NOT A PAIR. Ruled 12 December (TASKS.md round SM,
+    SM16), his words: "Yes, with the descent super complexes. Just get it all
+    wired in." This comment read it as his open call until then, because SM9
+    (a super complex is two hyper complexes, 30 October) and his 27 October
+    Lucifer, all nine layers at once, could not both be true: two cannot hold
+    nine. They can now, because Lucifer was never a two-piece thing. He names
+    this whole table, the descent of empathy from Narcissism down, and
+    Psychopathy, the one super complex compute() builds (the pair on its row
+    below, at SUP_W), is the ladder's far end and not a rival for his place.
+    So Shadow, the ninth circle's row, carries layer and never fam or pair:
+    held at the fetter rung like every row here, and offered to no pairing.
+    engine/trace.js carries the same ruling as data (TRACE_SHADOW.Lucifer,
+    home ladder), and tests/trace.js fails if this row, or any row other than
+    Psychopathy, gains a pair. Geryon is the one figure still asked the
+    two-piece question: Fraud below sits on layer 8 like the rest, but his
+    nearest pair is Psychopathy's own and the engine cannot tell the two
+    apart, which SM16 did not answer and SM17 carries, open.
 
     LEFT OUT ON PURPOSE. Manipulation (Baal): the narrative review's own
     call was to show nothing until an opposite is documented, and that is
     honoured here. The Harpies, Nimrod and Ephialtes: no table in the engine
     carries them, so there is no shipped word to reuse. Satan frozen, the
-    ninth governor: it is Lucifer at the ninth circle, so Shadow carries it.
+    ninth governor: it is Lucifer at the ninth circle, so Shadow carries it,
+    as the ladder's ninth stop and not as the ladder, which is the table.
 
     THE TEAM'S PICK, under his 21 November ruling to stop the blockers from
     building. His to correct on the live app, by one word per row. */
@@ -12882,7 +12899,12 @@ const CODE_STRUCT=[
     resolve without a structure code, the same gap X33 and X34 closed. New
     codes, never renamed ones. Tagged I: the names are shipped and ruled
     words, but filing them in this register is the gate's need and not a
-    ruling on their tier, which stays his (TASKS.md round SM, SM9, SM16). */
+    ruling on their tier, which stays his (TASKS.md round SM, SM9, SM17).
+    One of them has a ruling now and it is not a tier: X43, Shadow, is the
+    ninth stop of the ladder Lucifer names, ruled 12 December (SM16), so
+    Lucifer is neither this hyper complex nor a super complex. The row stays
+    filed as it is because a code is identity, and the filing still rules
+    nothing. */
  ["X35","Gatekeeping","hyper_complex",11,"I"],
  ["X36","Judgment","hyper_complex",12,"I"],
  ["X37","Insatiability","hyper_complex",13,"I"],
@@ -20942,11 +20964,15 @@ function traceAboveRead(p,r,g,ix,node,edge){
    is shown, and never sub, the clinical correspondence compute() calls
    internal: a graph that carried them would be one more place to print
    them from. */
-/* THE DESCENT IS ONE LADDER, AND LUCIFER IS ITS NAME. 21 November, TASKS.md SM16,
-   on the reading the board records as the plan unless the owner corrects it:
-   his "Inferno itself, the nine layers is the descent of no empathy" means
-   Lucifer is not a third two-piece super complex competing for Psychopathy's
-   pair. He names the whole ladder, the DESCENT table (engine/data/compass.js).
+/* THE DESCENT IS ONE LADDER, AND LUCIFER IS ITS NAME. Built 21 November,
+   TASKS.md SM16, on a reading of his "Inferno itself, the nine layers is the
+   descent of no empathy" that the board carried as the plan unless he
+   corrected it. He confirmed it on 12 December, his words: "Yes, with the
+   descent super complexes. Just get it all wired in." So this is a ruling
+   and no longer a reading: Lucifer is not a third two-piece super complex
+   competing for Psychopathy's pair. He names the whole ladder, the DESCENT
+   table (engine/data/compass.js), and Psychopathy is its far end. Nothing
+   below changed with the confirmation, because the code already did this.
    So a rung the descent ties to compute()'s own chain carries the step it is
    (descent) and the ladder that step belongs to (ladder), as data. The ties
    are the ones the descent already holds, read the way descentHeld does: a
@@ -20981,8 +21007,9 @@ function traceAboveRead(p,r,g,ix,node,edge){
    fetter rung, not the pair: DESCENT's Fraud row (Geryon) carries layer 8
    and its Compulsive Craving row (Asmodeus) layers 2 and 7, held through
    r.inferno (engine/data/compass.js, descentHeld). held names the DESCENT
-   row that carries each figure now. The two piece check above is unchanged
-   and still unanswered, and the graph still carries no figure: a layer is
+   row that carries each figure now; for Lucifer that is Shadow, the ninth
+   circle's stop, while of names the ladder he is. The two piece check above
+   is unchanged and, for Geryon, still unanswered (TASKS.md SM17), and the graph still carries no figure: a layer is
    not a rung of this chain, so traceDescentOf below still reads fam and
    pair only. */
 var TRACE_SHADOW={

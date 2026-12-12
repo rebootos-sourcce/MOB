@@ -1198,16 +1198,33 @@ const DESCENT=[
     Sacrificial Extraction, Extractive Control, Sabotage, Forced Growth,
     Poisoning, Coercive Abduction and Forced Alteration. Read the tied set
     off the fam, pair and layer fields, not off this paragraph, which has
-    already been wrong once about which rows are tied. Whether any of these
-    is a super complex, a pair of hyper complexes, is still his open call
-    (TASKS.md round SM, SM9 and SM16): the layer tie is the fetter rung, and
-    it does not answer the two-piece question.
+    already been wrong once about which rows are tied. The layer tie is the
+    fetter rung, and it does not by itself answer the two-piece question.
+
+    LUCIFER IS THE LADDER, NOT A PAIR. Ruled 12 December (TASKS.md round SM,
+    SM16), his words: "Yes, with the descent super complexes. Just get it all
+    wired in." This comment read it as his open call until then, because SM9
+    (a super complex is two hyper complexes, 30 October) and his 27 October
+    Lucifer, all nine layers at once, could not both be true: two cannot hold
+    nine. They can now, because Lucifer was never a two-piece thing. He names
+    this whole table, the descent of empathy from Narcissism down, and
+    Psychopathy, the one super complex compute() builds (the pair on its row
+    below, at SUP_W), is the ladder's far end and not a rival for his place.
+    So Shadow, the ninth circle's row, carries layer and never fam or pair:
+    held at the fetter rung like every row here, and offered to no pairing.
+    engine/trace.js carries the same ruling as data (TRACE_SHADOW.Lucifer,
+    home ladder), and tests/trace.js fails if this row, or any row other than
+    Psychopathy, gains a pair. Geryon is the one figure still asked the
+    two-piece question: Fraud below sits on layer 8 like the rest, but his
+    nearest pair is Psychopathy's own and the engine cannot tell the two
+    apart, which SM16 did not answer and SM17 carries, open.
 
     LEFT OUT ON PURPOSE. Manipulation (Baal): the narrative review's own
     call was to show nothing until an opposite is documented, and that is
     honoured here. The Harpies, Nimrod and Ephialtes: no table in the engine
     carries them, so there is no shipped word to reuse. Satan frozen, the
-    ninth governor: it is Lucifer at the ninth circle, so Shadow carries it.
+    ninth governor: it is Lucifer at the ninth circle, so Shadow carries it,
+    as the ladder's ninth stop and not as the ladder, which is the table.
 
     THE TEAM'S PICK, under his 21 November ruling to stop the blockers from
     building. His to correct on the live app, by one word per row. */
