@@ -574,10 +574,12 @@ function stRender(){
      to change. It has to be a real element and not a third pseudo on .st-pe,
      because that panel already spends both of its own, ::before and
      ::after, on the passing light and the scan; see the same CSS. */
-  /* ROUND PW PUTS THE FIELD ON ITS FLOOR, see srcComb below and the CSS at
-     .src-comb. It is a sibling of #stsrc and not inside it, for the reason
-     the halo is: srcPaint rewrites #stsrc on every key, and the floor is
-     painted once a render. srcLock puts every loop in here on one clock. */
+  /* ROUND PW PUT THE FIELD ON ITS FLOOR, srcComb and the CSS at .src-comb,
+     removed R04 P0-02, 12 December (the note above SRC_SHOWN below in this
+     file has why). It was a sibling of #stsrc and not inside it, for the
+     reason the halo is: srcPaint rewrites #stsrc on every key, and the
+     floor was painted once a render. srcLock puts every loop in here on
+     one clock. */
   /* THE EYEBROW IS GONE, round of 29 October, his words: "get rid of that
      text that says talk." The Talk button named on the left is the label
      now; Source AI's own line carries no second name above it. */
@@ -586,8 +588,9 @@ function stRender(){
      (srcComb's seat-colour gradient, not the trace canvas): missed twice
      before a photo made it obvious it sat right over the reply box. His
      words both times were "get rid of those rainbow colours," and this is
-     the one that was still there. srcComb() itself stays defined, in case a
-     later screen wants it, only this call is cut. */
+     the one that was still there. srcComb() stayed defined after this cut,
+     until R04 P0-02, 12 December removed it outright: this was its last
+     call, and nothing had called it since. */
   /* THE GLOW LEAVES ENTIRELY WHILE TYPING, 14 November. His words, on the
      same screenshot as the keyboard move above: "When I press that
      keyboard, it takes me to just a type display only, no visual design.
