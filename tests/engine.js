@@ -15002,5 +15002,88 @@ g('FW · every one of the 112 addresses resolves to a rung of the chain, the fou
  ok(climbed>0&&top>0,'every anchor supports its cluster in the graph ('+climbed+'), and from the anchors the climb reaches the character on '+top);
 }
 
+g('SPIRAL · the downward spiral is read off the chain, five steps, and it moves nothing, 11 December');
+{
+ const {SPIRAL,SPIRAL_PICK,SPIRAL_CEIL,spiralAt,MIRROR,BLUEPRINT,blankProfile}=E;
+ /* the book's five, in its order, keyed once */
+ ok(SPIRAL.map(s=>s.nm).join()==='Separation,Distortion,Compensation,Reinforcement,Inversion','the five steps are the codex\'s five, in its order');
+ ok(SPIRAL.every((s,i)=>s.n===i+1)&&new Set(SPIRAL.map(s=>s.k)).size===SPIRAL.length,'each step has its own key and its number is its place in the book');
+ ok(SPIRAL.filter(s=>s.interrupt).map(s=>s.n).join()==='1,3,5','the interruption points are the three the codex names, steps one, three and five');
+ ok(SPIRAL.every(s=>s.interrupt?!!s.at:s.at===''),'every interruption point carries the book\'s line for it and no other step does');
+ ok(SPIRAL.every(s=>s.inferred===true&&s.why.length>20),'every step\'s rung is marked as the team\'s reading, with the phrase it rests on');
+ ok(SPIRAL_PICK.figures==='mirror'&&SPIRAL_PICK.terminus==='blueprint'&&/team-pick/.test(SPIRAL_PICK.status),'the figure set is recorded as the team\'s pick: the mirror pairs name the inversion, the blueprint is the terminus');
+ ok(SPIRAL_CEIL===100,'the blueprint waits for the ceiling of DQ\'s own scale and no invented number below it');
+
+ /* a clear field is on no step. reset(0,0,6) alone is not this case: it sets
+    S.law directly and clears LAW_UNSET, but measured (compute.js) reads the
+    SAVED profile's own p.laws through lawRec(), which reset() never touches,
+    so a bare reset(0,0,6) is still unread and spiralAt of it is null, same as
+    the Summary and Insight panels already read it. The laws have to go in
+    through the boundary, the way the rest of this file's own ownnamed3 group
+    already does, to get a field that is read and still holds nothing. */
+ const zp=blankProfile('spiral clear'); SINAMES.forEach(l=>{zp.laws[l]=6;}); E.loadProfile(zp);
+ const z=compute(), sz=spiralAt(z);
+ ok(z.unread===false&&z.loaded.length===0,'the laws are answered and nothing is held, so this is read and not unread');
+ ok(sz&&sz.stage===0&&sz.step===null&&sz.held.length===0,'a field holding nothing is on no step of the spiral');
+ ok(sz.interruptAt===null&&sz.figure===null&&!sz.inverted,'and has no interruption to make and no inversion');
+ ok(sz.axis&&MIRROR.some(m=>m.k===sz.axis.k),'its lowest axis is still read, off MIRROR, because the laws were answered');
+ ok(spiralAt(null)===null&&spiralAt({unread:true})===null,'nothing to read, or an unread field, returns no reading at all');
+
+ /* read only: nothing it reads changes */
+ const h=reset(8,0,2), snap=JSON.stringify([h.CQ,h.DQ,h.PULL,h.EX,h.SQ]), sS=JSON.stringify(S);
+ const sh=spiralAt(h);
+ ok(JSON.stringify([h.CQ,h.DQ,h.PULL,h.EX,h.SQ])===snap,'reading the spiral moves no CQ, DQ, PULL, expression or SQ in the result');
+ ok(JSON.stringify(S)===sS,'and writes nothing into the profile');
+ const h2=compute();
+ ok(JSON.stringify([h2.CQ,h2.DQ,h2.PULL,h2.EX,h2.SQ])===snap,'and a fresh compute after it reads exactly the same');
+
+ /* a heavy, low integrity field reaches the inversion */
+ ok(sh.stage===5&&sh.step==='INV','a heavily held field with its laws low reaches step five, '+sh.stage);
+ ok(sh.held.join()==='SEP,DIS,COM,REI,INV','and it holds every step on the way, '+sh.held.join());
+ ok(sh.inverted&&sh.axis.pos<50,'its lowest axis sits nearer the inverted pole, '+sh.axis.pos);
+ ok(sh.figure===sh.axis.dn&&MIRROR.some(m=>m.dn===sh.figure),'the figure it names is that axis\'s own inverted pole, '+sh.figure);
+ const myth=/Lucifer|Asmodeus|\bSet\b|Moloch|Geryon|Charon|Phlegyas|Furies|Malak|Baal/;
+ ok(!myth.test(sh.figure),'and it is the behaviour word, never the mythological name');
+ ok(sh.interruptAt==='INV','at step five the interruption the codex names is the release at step five');
+ ok(sh.tied.indexOf(sh.axis.k)===0,'the lowest axis heads its own tie list');
+ const hearts=MIRROR.filter(m=>m.seat==='Heart').map(m=>m.k);
+ if(hearts.indexOf(sh.axis.k)>=0)ok(hearts.every(k=>sh.tied.indexOf(k)>=0),'the two Heart axes share a seat, so when one is lowest both are named');
+
+ /* the same lowest axis the Insight reading names, one rule */
+ const ins=MIRROR.map(m=>({m,pos:E.compassAt((h.seats||[]).filter(s=>s.seat===m.seat)[0]||null)})).filter(x=>x.pos!=null).sort((a,b)=>a.pos-b.pos)[0];
+ ok(ins&&ins.m.k===sh.axis.k,'its lowest axis is the one the Insight reading\'s rule picks, '+(ins&&ins.m.k));
+
+ /* inversion needs depth */
+ const shallow=Object.assign({},h,{cxs:[],sabs:[]});
+ const ss=spiralAt(shallow);
+ ok(ss.inverted&&ss.held.indexOf('INV')<0&&ss.figure===null,'an inverted axis with no reinforcement under it is not yet the inversion, the codex\'s "at sufficient depth"');
+ ok(ss.stage===2&&ss.interruptAt==='COM','that field is at distortion, and its next interruption is at compensation');
+ ok(spiralAt(Object.assign({},h,{cxs:h.cxs.map(c=>Object.assign({},c,{over:true}))})).held.indexOf('REI')<0,'an overshot complex is the cure overdone and does not count as reinforcement');
+
+ /* the terminus only at the ceiling */
+ ok(sh.terminus===(h.DQ>=100)&&(sh.terminus?sh.blueprint.length===4:sh.blueprint.length===0),'below the ceiling of DQ the blueprint is not named, DQ '+Math.round(h.DQ));
+ const top=spiralAt(Object.assign({},h,{DQ:100}));
+ ok(top.terminus&&top.blueprint.join()===BLUEPRINT.map(b=>b.nm).join(),'at the ceiling all four of the blueprint are named together, never one of them');
+
+ /* deeper charge never reads a shallower step */
+ let prev=-1, mono=true;
+ for(let c=0;c<=10;c++){const st=spiralAt(reset(c,0,2)).stage; if(st<prev)mono=false; prev=st;}
+ ok(mono,'more charge on the same laws never reads an earlier step');
+
+ /* the worked examples all read, and they spread */
+ const seen=new Set(); let bad=0;
+ PEOPLE.forEach(p=>{
+  S.doms=[p.dom];S.arcs=[p.a1,p.a2];S.roots=[];buildSoul();
+  CHARGES.forEach(c=>{S.charge[c]=(p.c&&p.c[c])||0;S.replace[c]=(p.rep&&p.rep[c])||0;});
+  const LS=LAWSET[p.nm]||{_:E.LAW_DEFAULT};
+  SINAMES.forEach(l=>S.law[l]=LS[l]!==undefined?LS[l]:LS._); lawsIn();
+  const s=spiralAt(compute());
+  if(s&&!(s.stage>=0&&s.stage<=5))bad++;
+  if(s)seen.add(s.stage);});
+ ok(bad===0,'every worked example reads a stage from nought to five');
+ ok(seen.size>=2,'and they do not all land on one step, '+[...seen].sort().join());
+ reset(0,0,6);
+}
+
 console.log('\n===== '+P+' passed, '+F+' failed, '+XF+' expected red =====');
 process.exit(F?1:0);
