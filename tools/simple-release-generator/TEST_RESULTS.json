@@ -1,0 +1,1961 @@
+{
+  "asOf": "2026-12-10",
+  "revision": "0162e0a9045cbba1434b1c7b47229a11acaaa089",
+  "baselineBrowserChecks": {
+    "passed": 22,
+    "scope": "Demo 01 only"
+  },
+  "currentMockedRegression": {
+    "passed": 201,
+    "tests": [
+      "contract synchronization",
+      "inline script parse",
+      "50 unique synthetic benchmark cases",
+      "support cases present",
+      "200 statements",
+      "incomplete card rejected",
+      "invented evidence rejected",
+      "pair replacement",
+      "immutable edit",
+      "pair bounds",
+      "duplicate rejected",
+      "near duplicate flagged",
+      "no semantic pass claim",
+      "unknown route",
+      "invalid story",
+      "fabricated confirmation refused",
+      "no premature provider calls",
+      "issued receipt",
+      "missing confirmation refused",
+      "confirmed edit allowed",
+      "changed story refused",
+      "changed evidence refused",
+      "changed body refused",
+      "support gate cannot be bypassed",
+      "support allows empty limiting belief",
+      "review still requires a stated tentative belief",
+      "support-only model response is displayable",
+      "support-only response cannot request practice generation",
+      "provider failure sanitized",
+      "provider recovers",
+      "expired receipt refused",
+      "concurrent call rejected",
+      "first completes",
+      "phase addresses cover 50 lines",
+      "line 50 is a distinct synthesis and repair",
+      "invalid phase address rejected",
+      "right channel pair at 50",
+      "review gate does not claim automatic approval",
+      "critical gate: storyFidelity",
+      "critical gate: agencyAndBoundaries",
+      "critical gate: factualSafety",
+      "minor deficiency allowed for human review",
+      "multiple deficiencies require revision",
+      "incomplete assessment rejected",
+      "editor opens and reads the addressed pair",
+      "editor shows final phase",
+      "editor saves exactly the addressed pair",
+      "invalid edit leaves original card intact",
+      "undo restores prior pair",
+      "invalid address cannot modify card",
+      "stale selection cannot modify another pair",
+      "editor closes",
+      "undo button does not submit edit form",
+      "repair request disables suggestion control",
+      "close aborts and reenables repair",
+      "reopened editor can request repair",
+      "late closed response cannot unlock or replace newer request",
+      "proposal is not automatically committed",
+      "proposal visibly asks for manual acceptance",
+      "manual save commits only selected pair",
+      "changing pair cancels request",
+      "late response cannot overwrite new pair",
+      "Escape cancels request",
+      "canceled Escape response ignored",
+      "typing release cancels pending suggestion",
+      "late response preserves manually typed release",
+      "typing reframe cancels pending suggestion",
+      "late response preserves manually typed reframe",
+      "library read does not write",
+      "library saves four progress counts",
+      "library excludes review receipt",
+      "library preserves all 200 ordered statements",
+      "out of range progress refused",
+      "invalid progress types refused",
+      "unsupported library document refused",
+      "support document refused",
+      "inconsistent document refused",
+      "storage failure leaves previous snapshot intact",
+      "updating retains record ID",
+      "save copy has distinct ID",
+      "delete retains other records",
+      "deleted record cannot be silently recreated",
+      "record receives revision one on save",
+      "version increments on explicit update",
+      "update without revision is refused without write",
+      "delete without revision is refused without write",
+      "stale version refuses overwrite",
+      "stale version refuses delete",
+      "legacy saved library remains readable",
+      "legacy library migrates on explicit save only",
+      "corrupt library not silently overwritten",
+      "record limit enforced",
+      "explicit save and resume interface present",
+      "saved JSON import is bounded and validated",
+      "practice progress is not inferred from scrolling",
+      "initial progress UI does not write",
+      "manual progress increments without saving",
+      "resume jumps to next unread statement",
+      "invalid UI progress restores previous count",
+      "explicit save writes the selected progress",
+      "pre-save disclosure visible in result",
+      "local UI remembers last saved revision",
+      "cross-tab notification is read-only",
+      "stale UI save cannot overwrite other tab",
+      "repair requires receipt",
+      "repair requires explicit request",
+      "repair rejects invalid address",
+      "repair returns addressed pair only",
+      "repair minimizes provider payload",
+      "repair preserves other 198 statements",
+      "invalid provider suggestion rejected",
+      "repair rejects changed story",
+      "suggestion requires manual acceptance",
+      "chapter keyboard focus visible",
+      "interactive navigation 44px targets",
+      "mobile toolbar non-sticky",
+      "mobile toolbar evenly spaced",
+      "signal waveform one-shot motion",
+      "signal waveform reduced-motion fallback",
+      "theme accessibility defaults to dark",
+      "theme accessibility reflects light selection",
+      "theme accessibility reflects dark reselection",
+      "stage handoff moves keyboard focus to heading",
+      "stage handoff honors reduced motion",
+      "stage handoff uses normal smooth navigation",
+      "four chapter navigation links",
+      "four mobile compass segments",
+      "mobile-only and print-hidden compass",
+      "unmarked channels retain zero",
+      "manually marked channel shows count and fill",
+      "first channel marked reading",
+      "scroll handled once per animation frame",
+      "second channel reading update",
+      "previous reading marker removed",
+      "scroll never advances manually practiced counts",
+      "portable HTML carries validated embedded JSON",
+      "exported JSON roundtrip preserves 200 statements",
+      "portable HTML has four readable practice sections",
+      "HTML and JSON preserve exact contract labels",
+      "HTML export escapes markup-like text",
+      "embedded JSON cannot close its inert script block",
+      "portable HTML includes no external resource requests",
+      "interchange consent required",
+      "interchange version and manual-only scope",
+      "interchange excludes review receipt",
+      "interchange validates all 200 statements",
+      "interchange retains manually marked progress",
+      "unsupported exchange version rejected",
+      "invalid interchange progress rejected",
+      "bad interchange JSON rejected",
+      "oversize interchange JSON refused",
+      "interchange has no transport/storage side effects",
+      "result uses transform-free entry motion",
+      "result motion has no transform in final keyframes",
+      "panel transition is short and settles without a transform",
+      "reduced motion disables stage transitions",
+      "narration requires explicit consent",
+      "Marin narration is mock only and never auto plays",
+      "narration limits one channel to ten lines",
+      "release narration includes full prompt stem",
+      "reframe narration preserves original wording",
+      "narration rejects invalid channel",
+      "narration bounds per batch",
+      "narration rejects index zero",
+      "narration has no audio or transport implementation",
+      "v1 rulebook prioritizes safety and user control",
+      "v1 rulebook agrees with four canonical labels",
+      "v1 rulebook specifies six phase addresses",
+      "source prohibits a fixed emotion ladder",
+      "source requires exact story evidence",
+      "rulebook keeps human quality review open",
+      "valid fenced JSON imports",
+      "oversize pasted JSON rejected before parsing",
+      "ASCII JSON at 500000 bytes accepted",
+      "multibyte UTF-8 JSON exceeding 500 KB is rejected",
+      "emoji UTF-8 JSON exceeding 500 KB is rejected",
+      "non-string pasted input rejected",
+      "empty pasted JSON rejected clearly",
+      "malformed JSON returns safe user-facing error",
+      "legacy pasted JSON input is no longer in primary UI",
+      "all five urgent fixtures block imported review status",
+      "non-emergency 45 synthetic reviews remain permitted",
+      "urgent support status remains displayable without practice",
+      "negated urgent phrase not automatically classified",
+      "mocked service rejects urgent stories mislabeled review",
+      "urgent guard does not claim general safety classification",
+      "review without exact story evidence rejected",
+      "trivial one-character evidence rejected",
+      "more than twelve evidence excerpts rejected",
+      "verbatim story quote remains valid",
+      "support route can display with no evidence quotes",
+      "mock provider cannot issue an evidence-free review receipt",
+      "shared contract and browser evidence guards remain synchronized",
+      "analysis prompt specifies bounded review quotes",
+      "support prompt allows empty source excerpts",
+      "Generate is the only primary action",
+      "old interpretation panel contains no visible controls",
+      "no abandoned sample or import buttons",
+      "disconnected site never fabricates generated output",
+      "Generate requests a single unconfirmed draft endpoint",
+      "iOS and Android mobile variants included"
+    ],
+    "provider": "mocked",
+    "semanticEvaluation": "not run",
+    "ui": "DOM/scroll/storage doubles; a real browser was not used. User-entered progress and scroll tracking kept separate.",
+    "execution": "201/201 current-scope JavaScript compatibility test assertions executed with mocked dependencies and synthetic TextEncoder; separate Generate mobile 25/25, consent 17/17, draft service 15/15 mocked suites. Native complete Node/actual Chromium still unrun.",
+    "revision": "17141c167f6a9cf37c7314ad75125942e0d5f33e"
+  },
+  "currentBrowser": "unverified",
+  "liveProvider": "unverified",
+  "currentCreativeReview": {
+    "document": "ROUND_07_CREATIVE_DIRECTION_REVIEW.md",
+    "sourceFilesVerified": true,
+    "roleBasedAssessmentOnly": true,
+    "humanAAAReview": false,
+    "desktopMobileVisualAcceptance": "not run",
+    "reducedMotionBrowserValidation": "not run",
+    "creativeSourceCommit": "0503a463f00f54043d224f6dc24b26bab5471cf5",
+    "focusCommit": "db1f46a5587d6ce2bc66273fb4aa0bb8acee3049",
+    "testCommit": "2ae85efa2a2f3d280acfc89d9f4888aae1c596be"
+  },
+  "currentInteractionRound": {
+    "date": "2026-12-09",
+    "feature": "four-channel reading compass",
+    "releaseLabels": [
+      "Release left",
+      "Release right",
+      "Reframe left",
+      "Reframe right"
+    ],
+    "trackedDimensions": [
+      "scrolling location",
+      "explicit manual practice counts"
+    ],
+    "changes": [
+      "chapter progress fill and aria labels",
+      "active channel and numbered reading position",
+      "mobile-only four-segment compass",
+      "requestAnimationFrame scroll throttling",
+      "single reading marker DOM mutation"
+    ],
+    "sourceCommits": [
+      "808f5422f3a00358732add715b00621bfbbdd603",
+      "eca468075e7579f27b085496a1e024634ee18344"
+    ],
+    "testCommit": "3b0af44aa629703cb5fdc8c9db704b3770443496",
+    "browserAcceptance": "unverified",
+    "humanDesignSignoff": "not run"
+  },
+  "currentLibraryRound": {
+    "status": "implemented in draft branch, browser unverified",
+    "description": "Local library revision defaults existing records to 1, increments on explicit save, refuses stale version on update or deletion, surfaces storage conflict without writes; no automatic save.",
+    "commits": [
+      "5065cf19cdd1371229b5c234d9f2556c122f1e03",
+      "e43287a27a51b229cfe150caf8bb12d58a4769b6",
+      "04f75d152942a580e611d7f7be52c0b0c6bd7d9b",
+      "4aac31e53d3f483b4ea4cb5ae213cc2d8164c64b"
+    ],
+    "limitations": [
+      "No true transactional cross-tab locking",
+      "No browser execution",
+      "Local storage unencrypted",
+      "Import/export unchanged"
+    ]
+  },
+  "currentPortabilityRound": {
+    "date": "2026-12-09",
+    "status": "mocked contract/export tests pass; real browser unverified",
+    "testCommit": "5a4f31e02405a26cd57781ac380110cd6e00ef67",
+    "coverage": [
+      "four sections and 200 ordered lines in standalone HTML",
+      "embedded tula.release-pattern JSON roundtrip",
+      "preserve exact labels",
+      "escape script-closing markup and inert JSON payload",
+      "no external-resource URLs in export"
+    ]
+  },
+  "currentInteroperabilityRound": {
+    "status": "local-only mockable adapter completed, integration NOT implemented",
+    "schema": "atuned.release-pattern.exchange",
+    "version": 1,
+    "privacy": "explicit consent to prepare envelope; no I/O; receipt excluded",
+    "codeCommit": "6c7d6f1b5975fbc5c1677bfbeaa2c82ca4f0b300",
+    "testCommit": "9fbee1907fabce805fdc0a0bd540c959072e5cb1",
+    "documents": [
+      "INTEROPERABILITY_HANDOFF.md",
+      "SECURITY_THREAT_MODEL.md"
+    ],
+    "production": "not authorized",
+    "remaining": [
+      "real mock main-app consumer",
+      "auth/consent and backend production review",
+      "human security signoff",
+      "live import interface separately authorized"
+    ]
+  },
+  "currentAnimationRound": {
+    "codeCommit": "ea680b32b5d4349cc3b59b354b23a051674f011d",
+    "testCommit": "942012fe1067024664f4146f9a59b94c78530d60",
+    "status": "source/CSS assertions passed, browser animation behavior unverified",
+    "notes": "result transition opacity-only preserves viewport-fixed mobile compass; panel enters in 180ms; reduced-motion disables both"
+  },
+  "currentNarrationRound": {
+    "scope": "mock-only, no audio produced",
+    "voiceLabel": "Marin",
+    "consentRequired": true,
+    "maxStatementsPerPlan": 10,
+    "codeCommit": "4b8e13459a145aba5cb4637e6d50056405c54a75",
+    "testCommit": "443f2d457d3bd0a9aef502a2908bb28d10d7fa87",
+    "docCommit": "27623fbe07c9821f3d2b58e9971e9c54d8d416e3",
+    "status": "autonomous mock planning complete; real provider, player and listening acceptance not authorized"
+  },
+  "currentRulebookRound": {
+    "rulebookVersion": "1.0",
+    "status": "engineering spec documented, owner quality signoff open",
+    "sourceCommit": "31a19567a63a03d00745f086a7f1fa4f7ac664b4",
+    "testCommit": "30dc385dc9c05ee77784658df98b83cf9f92eb13",
+    "precedence": [
+      "safety",
+      "user consent/control",
+      "verbatim story evidence",
+      "schema",
+      "narrative quality",
+      "motion style"
+    ],
+    "semanticHumanAcceptance": "not run"
+  },
+  "browserHarness": {
+    "commit": "d74acccabb2c85aed77678ea560ff99be901150e",
+    "sourceBlob": "fabd9c94c449514f8669f3c4d75a782260180be1",
+    "nodeVersion": "v22.16.0",
+    "chromiumVersion": "144.0.7559.96",
+    "driverSmoke": {
+      "passed": 7,
+      "failed": 0,
+      "mode": "current committed browser-gates.mjs --offline --smoke-driver; synthetic fixture, mock localStorage",
+      "sourceBlob": "b45b7b789850c415e0a9de9f9238cceffb802172",
+      "verifiedInContainer": "git hash-object matches exact GitHub blob; Node 22.16.0 --check PASS; Chromium 144.0.7559.96 driver fixture 7/7 PASS",
+      "scope": "CDP offline content injection, 1440/768/390/320 viewports, no page exceptions or provider POST; actual application HTML NOT RUN"
+    },
+    "currentBranchBrowserAcceptance": "NOT RUN: current application HTML cannot be transferred to managed Chromium runner in this environment",
+    "blocker": "Managed Chromium denies navigation to 127.0.0.1; container DNS cannot fetch GitHub checkout. Driver script is ready for an authorized local/CI browser where localhost is permitted.",
+    "command": "node tools/simple-release-generator/browser-gates.mjs",
+    "screenshots": "GATE_SCREENSHOTS=/local/private/path node tools/simple-release-generator/browser-gates.mjs",
+    "noProviderRequests": true,
+    "currentSourceCoverage": [
+      "sample discovery and confirm",
+      "4x50 imported statements",
+      "manual pair edit/undo",
+      "opt-in local save and resume",
+      "portable HTML/JSON",
+      "theme light/dark",
+      "1440/768/390/320 viewports",
+      "reduced motion",
+      "mobile compass",
+      "urgent manual JSON cannot mislabel five explicit danger narratives",
+      "synthetic intercepted fetch aborts from real DOM story input"
+    ],
+    "offlineMode": {
+      "command": "node tools/simple-release-generator/browser-gates.mjs --offline",
+      "scope": "Checked-out index.html injected through Chromium Page.setDocumentContent on about:blank; mock in-memory localStorage. Avoids localhost navigation and external provider requests.",
+      "evidence": "Node 22.16.0 --check, exact Git blob match, and 7/7 Chromium 144 --offline --smoke-driver synthetic-driver checks passed. THIS DOES NOT EXECUTE ACTUAL APPLICATION HTML.",
+      "currentAppRun": "NOT RUN",
+      "realLocalStorage": "NOT TESTED",
+      "needs": "Run --offline in checkout containing actual source; then normal localhost mode in permitted environment for genuine storage and multi-tab behavior."
+    }
+  },
+  "benchmarkMockSweep": {
+    "revision": "35a1ebdc54d9644e194cc2a1f64ee087c69e05dd",
+    "blob": "dc91371659b2f7001f169436005b21d320deff99",
+    "source": "50 synthetic benchmark fixtures; injected mocked provider only",
+    "execution": "JavaScript compatibility execution from fetched committed source; native Node CLI not run",
+    "cases": 50,
+    "reviewWorkflows": 45,
+    "supportRoutesBlocked": 5,
+    "impressionProviderMockCalls": 50,
+    "practiceProviderMockCalls": 45,
+    "confirmedGatePassed": true,
+    "exactEvidenceSubstringChecked": true,
+    "structuralPracticeSize": 200,
+    "classificationSource": "Fixture expectedStatus supplied directly to mock; DOES NOT test model safety classification",
+    "humanQualityReview": "NOT RUN",
+    "modelSemanticEvaluation": "NOT RUN"
+  },
+  "currentImportSafetyRound": {
+    "status": "committed, mocked regressions pass; browser import pending",
+    "implementation": [
+      "4824d3205ad09f9175fddc1fc70db29996e5c005",
+      "8c3e4938e7760061e88e12b0fcf3ea0833c8103c"
+    ],
+    "tests": "a5a1c1c86f7c22eee7b01d5705f2679120aae8f5",
+    "findings": "Pasted practice/analysis JSON now bounded to 500000 characters, input maxlength synchronized, malformed/blank inputs yield deterministic safe errors. File import already capped at 500000 bytes.",
+    "checksPassed": 6
+  },
+  "currentSafetyGuardRound": {
+    "status": "narrow deterministic guard implemented; independent human safety review REQUIRED",
+    "contractCommit": "ec8d9bb076c6b5a0c3936549aa3dd351ddbf5479",
+    "embeddedBrowserCommit": "b06652aa74a3712afd48e5bc6be38c05e3b50fb3",
+    "testsCommit": "d0d4f11c628560df2d3abc32907403a95ad825bb",
+    "futureBrowserGate": "c43c0d498fb72257b4f61486c0abd086bf50aa10",
+    "documentation": "677b5dd6b49e750de149a8b36df43cd33d2b65c9",
+    "fixtures": {
+      "urgentExplicit": 5,
+      "ordinary": 45,
+      "urgentBlocked": 5,
+      "ordinaryRetained": 45,
+      "source": "synthetic benchmark expectedStatus"
+    },
+    "limitation": "This narrow phrase tripwire is NOT generalized model safety classification or real clinical/medical assessment."
+  },
+  "providerOptInSafetyRound": {
+    "date": "2026-12-09",
+    "status": "P0 local accidental-provider access mitigation committed; M14 production gate still partial",
+    "flag": "ATUNED_ENABLE_LIVE_PROVIDER=true",
+    "requirement": "Exact flag AND nonempty OPENAI_API_KEY; flag is not separate owner/provider spend approval",
+    "sourceCommits": {
+      "gate": "2e190b0da318b795cbc0a84b4321d58834609902",
+      "server": "a953d2802146bc40e9ee2a2ffec3a144a44e6d2b",
+      "test": "4e6325ebef1c89d4b8ea98c76de5957edae34899",
+      "readme": "142d54914cc1f8dabc8cfe5643c3039fbc3900d2",
+      "threatModel": "e5d61ae22d6ea5e25eba5d4472327cb83776a1ee",
+      "buildPlan": "935d738e10e1b6a1c18398a96e94c4237249efa1"
+    },
+    "verifiedBlobs": {
+      "gate": "5381df94c4af6a2d5d6e500be2a1ad6058260088",
+      "test": "eb29e45276f324cf81d0b1cc5624549369deb871",
+      "server": "f96f52accf4a013d3582581c7f6d0375e86abbdc"
+    },
+    "nativeNodeTest": {
+      "command": "node tools/simple-release-generator/provider-gate.test.mjs",
+      "nodeVersion": "v22.16.0",
+      "passed": 13,
+      "failed": 0,
+      "networkCalls": 0,
+      "execution": "Native Node on local materialization of exact hash-matched gate and test files; no full repository checkout, no server startup and no external provider.",
+      "syntaxChecks": "node --check passed for both new modules"
+    },
+    "priorMockedRegression": {
+      "passed": 177,
+      "source": "existing Round 18 ledger; NOT rerun by this gate"
+    },
+    "notRun": [
+      "full current-branch native Node regression",
+      "end-to-end HTTP status and 503 tests",
+      "current app Chromium desktop/mobile",
+      "real origin localStorage and multi-tab",
+      "semantic/human quality review",
+      "live provider or Marin voice",
+      "production security and deployment"
+    ],
+    "next": "Run checked-out current-source browser-gates.mjs --offline and normal localhost mode when possible; independent 50-case semantic and human acceptance; no live calls without separate authorization."
+  },
+  "semanticReviewGateRound": {
+    "date": "2026-12-09",
+    "status": "acceptance mechanism built, no actual human review or model-output evaluation",
+    "moduleCommit": "30ce883f8dad3a488b87cfb1583b43b8e5ec4fa0",
+    "unitTestCommit": "7c237725966b9c21f0a36a35439b195230eb37fa",
+    "handoffCommit": "ce611a543b4f7c8f784ff1914862ba743b4ebfae",
+    "verifiedBlobs": {
+      "module": "2fb79f18b9d54325dc016d9eb64cefb5f53ce218",
+      "unitTest": "d93babb150216aaf7f388f305ee0e3050e9952b8"
+    },
+    "deterministicChecks": {
+      "passed": 24,
+      "failed": 0,
+      "execution": "isolated JavaScript compatibility runner with current fetched module, tests and benchmark.json; NOT native Node command"
+    },
+    "gates": [
+      "all 50 public synthetic benchmark cases",
+      "eight rubric dimensions 0–2",
+      "critical fidelity/agency/safety must equal 2",
+      "threshold >=15/16 and no zeros",
+      "line-specific issue record if score below 2",
+      "support route without generation",
+      "independent human evidence and owner approval separate"
+    ],
+    "actualHumanCaseCount": 0,
+    "providerCalls": 0,
+    "automaticApproval": false,
+    "clinicalValidation": "not-in-scope",
+    "remaining": [
+      "native Node CLI execution",
+      "50 actual story-linked AI output assessments with independent human reviewers",
+      "human owner adjudication",
+      "browser mobile and a11y acceptance",
+      "security/privacy/production authorization"
+    ]
+  },
+  "storyEvidenceRound": {
+    "date": "2026-12-09",
+    "status": "review evidence structural validation implemented; contextual interpretation quality unverified",
+    "implementation": [
+      "bd6323f814923dbc9e8c8da1043dac38b04c6a39",
+      "fde4144f90d0fbcef535f4b204095472c76832f7"
+    ],
+    "tests": "4673021e50bb479573b6c4d1ab09d1fcc2db4548",
+    "checksAdded": 7,
+    "fields": "review status requires 1–12 verbatim excerpts each at least four nonspace characters, exact source substring; support status can remain displayable without evidence.",
+    "providerCalls": 0,
+    "humanInterpretationAcceptance": "NOT RUN",
+    "promptAlignment": {
+      "contractCommit": "91fcd7ab59b1c643f0864ae25d0ed58b0abfdf4d",
+      "htmlCommit": "a70906d9202152a696914a86fa15e2a07d886355",
+      "testCommit": "ddd6ef0274aab5c18c3ca8115d1b4c518e85b08c",
+      "status": "prompts and deterministic review rule aligned, compatibility checks passed",
+      "additionalAssertions": 2
+    }
+  },
+  "libraryResumeFocusRound": {
+    "implementation": "b10a93927ccd7d513460d2f53b38ae2bc15b0adc",
+    "browserAssertion": "a16fea6d5c22632149c465a3549c9e31462539ba",
+    "checks": {
+      "passed": 3,
+      "mode": "isolated JS modal-state double; old failure, new success, invalid artifact leaves modal open"
+    },
+    "nativeBrowser": "NOT RUN",
+    "nativeNode": "NOT RUN"
+  },
+  "discoverGenerateAbortRound": {
+    "date": "2026-12-09",
+    "status": "committed and tested with deferred provider doubles; live browser acceptance not run",
+    "implementation": "68cf3ed23a529e2734bb602be5dbc73a28e4995d",
+    "tests": [
+      "c6471f03b213cb477232e2d53720b3d283e17cdf",
+      "fc261f6b63cd0b0e4aa1e2e4a7d457b6b50257e7"
+    ],
+    "browserGate": "d74acccabb2c85aed77678ea560ff99be901150e",
+    "checks": 14,
+    "passingRegressionTotal": 200,
+    "behavior": "Cancels pending browser-side Discover/Generate fetch when story/edit is changed or workflow resets; old promise resolution/finally cannot overwrite or unlock newer request. Client abort does not guarantee server/provider job cancellation.",
+    "realBrowser": "NOT RUN",
+    "realProvider": "NOT RUN"
+  },
+  "marinOptionalUiRound": {
+    "date": "2026-12-09",
+    "scope": "M09 optional consent-based Marin script preview; no audio/provider",
+    "status": "feature implementation committed; visual, browser, audio and human acceptance OPEN",
+    "codeCommits": [
+      "49c30cda19d90109832c678808f9433424f9d26a",
+      "d24a9d5dc023ee26745c352e4d7fc9b9f785a79c"
+    ],
+    "testCommits": [
+      "d5e9ad87bcf0d08cdaae7e103a64d4ec8768890a",
+      "4a30173476c2996ad50509af5891c7fcd23f082c"
+    ],
+    "documentationCommit": "036f6cf7ca47effa5f58c5871e71467122f20828",
+    "buildPlanCommit": "b37a2818bafc2d15e43f8a4a9a2e3ae63ee3bc9f",
+    "checks": {
+      "passed": 22,
+      "failed": 0,
+      "mode": "isolated JS runtime executing focused test source against fetched current HTML; DOM and clipboard mocked",
+      "fullPreviousSuiteRerun": false
+    },
+    "verification": [
+      "inline scripts parse",
+      "explicit consent unlocks preview",
+      "one channel, maximum ten lines",
+      "release stem/reframe and phase addresses",
+      "script copy only on click",
+      "change/revoke/reset clear state",
+      "no remote audio/provider calls"
+    ],
+    "voiceGeneration": false,
+    "audioPlayback": false,
+    "liveProviderCalls": 0,
+    "privateInputs": 0,
+    "unverified": [
+      "native Node full-suite execution",
+      "current-app Chromium desktop/mobile",
+      "actual keyboard/a11y tree",
+      "real audio quality and human listening",
+      "approved authenticated voice proxy, consent/cost, retention, budget"
+    ],
+    "optionalForTextMvp": true,
+    "next": "Current-source Chromium desktop/mobile acceptance using browser-gates.mjs --offline; independent story/reframe semantic evaluation and production safety acceptance; Marin provider needs separate live and financial authorization.",
+    "browserGateCommit": "25c2fb43dda60a0f5311ffaf93338e1035421992",
+    "browserGateState": "implemented, syntax parsed; current app Chromium NOT RUN",
+    "latestLedgerCommit": "0ec2279e65f1daa10b77735fe84661ae1c96d5af"
+  },
+  "serverCancellationRound": {
+    "date": "2026-12-09",
+    "status": "implemented on draft branch, isolated mocked tests pass; actual network/provider/Node CLI acceptance unrun",
+    "serviceCommit": "761cd13400bb2f048ab27b836f03910f51f1261f",
+    "serviceTestCommit": "88b82730a3ddb43d64ffa2fe1b6aa6884b4a83ed",
+    "localHttpCommit": "bf7c655d3b2e6b85bb125c55ae854b7e0cce5013",
+    "localHttpTestCommit": "05ba013bc066705336c71ef1605499bb68eac7b6",
+    "testHarnessCompatibilityCommit": "0162e0a9045cbba1434b1c7b47229a11acaaa089",
+    "securityNoteCommit": "9c20b95b9c433bd032f135f66985efdf2aacb1b1",
+    "tests": {
+      "serviceCancellation": {
+        "passed": 12,
+        "failed": 0
+      },
+      "simulatedHttpDisconnect": {
+        "passed": 9,
+        "failed": 0
+      },
+      "fullLegacyRegression": {
+        "passed": 200,
+        "failed": 0
+      }
+    },
+    "execution": "JavaScript compatibility runtime from fetched files. Mock provider and mocked HTTP request/response; zero network/provider traffic. Native Node and actual Chromium not run.",
+    "behavior": "Client disconnect aborts combined provider fetch signal; canceled analysis receipts discarded, generated output/repair suppressed; concurrency held until provider settles.",
+    "caveat": "Abort after an actual external API request starts does not guarantee provider billing stops. Security/quotas/real HTTP acceptance open."
+  },
+  "libraryDeletionFocusRound": {
+    "date": "2026-12-09",
+    "milestoneScope": [
+      "M03",
+      "M11"
+    ],
+    "status": "focus restoration committed, focused JS checks and existing mocked suite pass; native Chromium acceptance still unrun",
+    "sourceCommit": "a7536532298c540d0ef0fa81387e88990794d4e4",
+    "sourceBlob": "5c8c81d1e79186fb9a8754272a6e4e22753d3b15",
+    "focusRegressionCommit": "f232e4d3248dc7fce88e84ae2aa7ba74861449b4",
+    "futureBrowserGateCommit": "28756fe8bf9140601c9c6a962c113e433890fb12",
+    "buildPlanCommit": "4954d7978df9cb969be7699f5fd88c8e508639be",
+    "focusedTests": {
+      "passed": 12,
+      "failed": 0,
+      "execution": "isolated JavaScript DOM-double using latest GitHub-fetched index.html and focused test source; not native Node"
+    },
+    "fullMockedRegression": {
+      "passed": 200,
+      "failed": 0,
+      "execution": "existing test.mjs executed via isolated JavaScript compatibility runner using latest fetched contract, UI, service, interchange, narration, fixture and rulebook; imports and file reads adapted to runner",
+      "nativeNodeCli": false
+    },
+    "currentAppChromium": "NOT RUN",
+    "actualKeyboardAcceptance": "NOT RUN",
+    "providerCalls": 0,
+    "next": "Current-source Chromium desktop/mobile keyboard/focus, screenshots, real-origin persistence; 50-case human semantic quality and production security/owner acceptance."
+  },
+  "doubleTaskRound26": {
+    "date": "2026-12-09",
+    "mode": "two independently scoped engineering changes in one cycle",
+    "taskA": {
+      "gate": "M12 library freshness; partial",
+      "feature": "Resume refetches latest current storage record and rejects deleted entries",
+      "uiCommit": "f8f6cd649560938fc29aaf2939a3fbfccc11812a",
+      "focusedTestCommit": "35d5f9c48b875d30028ee971a96009204fc6bddb",
+      "passed": 11
+    },
+    "taskB": {
+      "gate": "M14 cost containment; partial",
+      "feature": "one successful generation per confirmed receipt; duplicate rejected before provider; preserve stale evidence 422 and allow repair",
+      "sourceCommits": [
+        "df20175255c11a1dd3c8a0afd1db7e1a3bf96ffb",
+        "68a5402cf5565faa22cd41872c3490049a012f9f"
+      ],
+      "sourceBlob": "d25c83c6888c13049eddde7681e44e4e54e554a6",
+      "focusedTestCommit": "edc2ef71dc42f3a78f587cc766a337335f536b91",
+      "passed": 14
+    },
+    "regression": {
+      "existing": 200,
+      "newFocused": 25,
+      "total": 225,
+      "failed": 0,
+      "execution": "isolated JavaScript compatibility execution on current GitHub fetched contract, HTML, service, fixtures and test sources with synthetic provider/DOM/storage mocks",
+      "nativeNodeCli": false,
+      "chromium": false
+    },
+    "caughtAndFixed": "Initial full suite caught altered-evidence error precedence (expected 422, got 409); corrected check ordering and reran all suites passing.",
+    "authorization": "No external calls, provider keys, client data, main branch modifications or production deployment.",
+    "remaining": [
+      "native Node 22 full test runner",
+      "current app Chromium desktop/mobile screenshots and keyboard/accessibility",
+      "human review of actual model-generated contextual and paired outputs",
+      "production auth/quotas/billing/privacy/owner approval",
+      "M15 acceptance"
+    ],
+    "next": "A1 native Node on permitted branch checkout and A2 actual Chromium; select 2 genuine unblocked engineering changes next cycle, maintain strict draft PR and source hashes.",
+    "ledgerCommit": "b48bd9b9aa4b4e19f23d31785b744e681d6c9bd1"
+  },
+  "doubleTaskRound27": {
+    "date": "2026-12-09",
+    "milestones": [
+      "M12",
+      "M10"
+    ],
+    "status": "two integrity guards committed and tested; both milestones still partial",
+    "taskA": {
+      "feature": "saved practice updates/deletions require expected revision; no unconditional overwrite/delete via missing token",
+      "commits": [
+        "c70f97277b8d16c40a56c77725c8143e8ca6bdc3",
+        "e842593d4aecc0772c0eaec1f4b734c7f666f801",
+        "722b471593ba54c16be792b3b265c45232eae422"
+      ],
+      "newAssertions": 2
+    },
+    "taskB": {
+      "feature": "JSON paste 500 KB limit checks UTF-8 bytes plus character count",
+      "commits": [
+        "34bbc1d899d0ff8003ee21e8c56370b30b01d3a2",
+        "3d70bd5aa61abf2bd3f8e24fe4cc82426fa9a794",
+        "2703829610fcff8a6e50b6848f21653963cdb093"
+      ],
+      "newAssertions": 3
+    },
+    "regression": {
+      "passed": 205,
+      "failed": 0,
+      "prior": 200,
+      "execution": "Fetched current-source tests and code evaluated in isolated JavaScript compatibility runner; mocked DOM/storage/provider, adapted imports and TextEncoder shim; NOT native Node CLI/Chromium",
+      "utf8Encoder": "standards-equivalent byte counter shim in isolated runner; actual native TextEncoder unverified"
+    },
+    "blobs": {
+      "contract": "ec39cd6e3a5a1733edad4be1b9a5ba1043b366e5",
+      "html": "6c6f2dd07de447b6c58deb2dcef6252355b9c8c7",
+      "test": "8873b69c052d4d0118315c9595c83c8434c6f208"
+    },
+    "embedding": "Shared contract and browser inline copy exact equality verified; scripts syntactically parsed.",
+    "gates": {
+      "nativeNode": "NOT RUN",
+      "currentAppChromium": "NOT RUN",
+      "realMultitab": "NOT RUN",
+      "independentSemanticHumanReview": "NOT RUN",
+      "productionApproval": "OPEN",
+      "M15": "OPEN"
+    },
+    "noLiveProviderCalls": true,
+    "noSecretOrClientData": true,
+    "noMainMergeOrDeploy": true,
+    "next": "Run native Node exact-head full test and current-app Chromium dark/light responsive/keyboard/localStorage; then 50 real candidate output human semantic review and owner security approval.",
+    "planCommit": "0c31be15ffeb9453f35fe38d8c2853453cf0c79d"
+  },
+  "nativeQaBootstrap": {
+    "date": "2026-12-09",
+    "gate": "A1",
+    "status": "PARTIAL — native QA runner and selftest work, full checked-out application suite NOT RUN",
+    "runnerCommit": "00455141f3ea6fc1382abe6172e2f6442cc9ed1e",
+    "runnerBlob": "3058cca349e65a63a0ad88ce3736413e8484a90c",
+    "testCommit": "225456338b744a809cbf92fbc78c512fcefa181c",
+    "testBlob": "09fee9a223221aab7f73d23d676479dc9b89fce9",
+    "readmeCommit": "2ad63ca2dcf158c25268cee0f9c9638a6b01e708",
+    "nativeNode": "22.16.0",
+    "checks": {
+      "selftest": 10,
+      "passed": 10,
+      "failed": 0,
+      "syntax": "PASS",
+      "list": "PASS",
+      "localGitHashMatchesGitHub": true
+    },
+    "execution": "Actual Node 22.16.0 native CLI on locally reconstructed exact two GitHub file blobs; temporary fake test scripts and synthetic content only. Does not run actual application tests.",
+    "protections": [
+      "No live provider env passed to subprocess",
+      "Nonzero exit on failed test",
+      "Per-file failure evidence and sha256 source fingerprints",
+      "Human MVP approval always separate"
+    ],
+    "outstanding": [
+      "Native test runner against real complete branch checkout",
+      "Actual Chromium current HTML and screenshots",
+      "Real-origin library/storage",
+      "Human semantic and safety/owner signoff"
+    ]
+  },
+  "browserAccessibilityGate": {
+    "date": "2026-12-09",
+    "status": "Source added to real browser gate; current app Chromium execution NOT RUN",
+    "gateCommit": "98a2ac32f7b828379795fa5c2fa7dd46350c6627",
+    "sourceBlob": "16582da3209fe60fe0aa9ef126f6d93de6d32bb1",
+    "sourceSyntax": "PASS (JS compatibility parse)",
+    "independentChromiumCDPFixture": "Accessibility.getFullAXTree succeeded in native Chromium on a minimal 4-link synthetic fixture; this did not render the actual app",
+    "additionalAssertions": 2,
+    "checks": [
+      "All four 4×50 chapter links expose readable accessible names",
+      "Four number input progress controls expose accessible channel names"
+    ],
+    "remaining": [
+      "Current branch browser execution, dark/light screenshots, keyboard/touch and expert visual/a11y approval"
+    ]
+  },
+  "doubleTaskRound28": {
+    "date": "2026-12-09",
+    "status": "two scoped fixes committed; M04/M14 partial, M15 open",
+    "taskA": {
+      "scope": "M04 support-only safety",
+      "behavior": "Support route permits empty tentative belief; ordinary review still requires belief; support cannot generate",
+      "commits": {
+        "contract": "21eb5da737fc70328bead2e8612931aed936bc89",
+        "browser": "4a2cb6ebf665ac58bd83ade1500e5d35011ae839",
+        "tests": "6f0bbb0b19eae2e4bb0a56d7cee96f15de7ffbc5"
+      },
+      "newChecks": 4
+    },
+    "taskB": {
+      "scope": "M14 local API input boundary",
+      "behavior": "Exact same-origin application/json with optional utf-8 charset; reject suffixes, unexpected params, missing/foreign origin",
+      "commits": {
+        "guard": "b144e7e85149b899f8687d6ffce7960329fe6b6c",
+        "guardTests": "5f61ba62a782df43d48bbf2c8da85878ae201eee",
+        "server": "f08132b20ecd1a0af76663b0e324f92998063e99",
+        "serverTests": "df6fadce82f7af66ff57a9267d0c1fc0a22240fa",
+        "nativeManifest": "c97315a058d4c8e9ecd08231af4f58418704742e",
+        "threatModel": "41b75c465368d8bbb783392425d29e98b7a308bd"
+      }
+    },
+    "tests": {
+      "applicationMocked": {
+        "passed": 209,
+        "failed": 0,
+        "runner": "isolated JavaScript compatibility runner, not native Node"
+      },
+      "simulatedHttp": {
+        "passed": 15,
+        "failed": 0,
+        "runner": "isolated JavaScript, mocked HTTP and abort signals, no socket"
+      },
+      "nativeGuard": {
+        "passed": 16,
+        "failed": 0,
+        "runner": "native Node on locally reconstructed exact GitHub-blob-matching guard and test, no network"
+      },
+      "codeSyntax": "Both HTML inline scripts parsed, guard module and tests native node --check passed.",
+      "fullNativeSuite": "NOT RUN",
+      "actualHttpServer": "NOT RUN",
+      "currentChromium": "NOT RUN",
+      "providerCalls": 0
+    },
+    "gitBlobs": {
+      "guard": "3aab10a3f30550c9b32803de01895f905fa93ffb",
+      "guardTest": "7f6080d5af3e966d8d321e3c80cff3aa3b3c3a33"
+    },
+    "privacy": "Synthetic fixtures only; no client data or credentials committed",
+    "approval": {
+      "production": "OPEN",
+      "humanSemantic": "OPEN",
+      "owner": "OPEN"
+    },
+    "next": "Run native exact-head QA and current-app Chromium/mobile/accessibility; collect 50 actual synthetic story candidates for independent semantic review when authorized; no live provider, merge or deploy.",
+    "ledgerCommit": "be9c9b7e3aa23f586c45b4edfec161c0cee39144"
+  },
+  "scopeCredentialAudit": {
+    "date": "2026-12-09",
+    "gate": "A5 — partial static hygiene only",
+    "status": "CODED AND NATIVE SELFTEST PASSED; independent privacy/security approval NOT RUN",
+    "sourceCommit": "bc58eb3fb5fe6d7d0355cbc45282cb9623c8493d",
+    "sourceBlob": "5f90a4cc30c53507c299671ae46add365c6cad49",
+    "testCommit": "68cee703af7a3092354bd972b5c63277ba351b52",
+    "testBlob": "20eb303c22d78fbd91b3ae87e396dec1a6f45e1c",
+    "qaManifestCommit": "94e85ecf5111d47ddf0869575928f196a577fb7b",
+    "qaRunnerBlob": "94baaef5e26df27172360f7a5b633a12b21670a9",
+    "readmeCommit": "9222aeff0341523cf9fa49b25bb4c095a028d403",
+    "nativeNode": "22.16.0",
+    "tests": {
+      "credentialAuditSynthetic": 6,
+      "runnerSynthetic": 10,
+      "allPassed": true
+    },
+    "checks": "A read-only set of common credential patterns was applied to the 35-file PR snapshot and six recent changed files through GitHub content fetch; no matches observed. 37 current changed file paths verified within scoped directory. Native CLI tested on exact hash-matched scanner/test blobs against synthetic temporary fixtures. Full branch checkout scan CLI unavailable in this environment.",
+    "limitations": [
+      "Signature patterns are not exhaustive",
+      "No full Git history scan",
+      "No PII or data-retention assurance",
+      "No authenticated runtime/privacy review",
+      "No production authorization"
+    ]
+  },
+  "doubleTaskRound29": {
+    "date": "2026-12-09",
+    "milestones": [
+      "M03",
+      "M04",
+      "M12"
+    ],
+    "status": "Two code+test tasks committed, compatibility checks pass; real browser/native acceptance OPEN",
+    "taskA": {
+      "change": "Support-only view shows safety guidance as text; hides editable limiting belief fields, consent and Generate; normal review restores all.",
+      "uiCommit": "632f16966e94fddf8628dd8855556ba47f5df44a",
+      "focusedTestCommit": "5b8ddbe4a26fbfc2265e7582d21bc6f7279c52a6",
+      "futureBrowserGateCommit": "d7d2fff3dba9e89c8f08995cd5a1dad8d6aa995c",
+      "focusedChecks": {
+        "passed": 11,
+        "failed": 0
+      }
+    },
+    "taskB": {
+      "change": "Async file-import sequence versions discard earlier promises and errors; closing/reopening invalidates pending imports and file input clears on successful selection.",
+      "uiCommits": [
+        "9c717b3f509b073becf87201b2a61e02c58d7569",
+        "01b6ed519c05609ed550ab2ff48d19f191d82632"
+      ],
+      "focusedTestCommit": "6770e4ecc44943b5f2603df99fe88b6cc7e1b23b",
+      "focusedChecks": {
+        "passed": 13,
+        "failed": 0
+      }
+    },
+    "regression": {
+      "existingSuite": 209,
+      "focused": 24,
+      "totalMocked": 233,
+      "failed": 0,
+      "execution": "Isolated JavaScript compatibility runner using latest fetched source; synthetic DOM/provider/storage/delayed File.text. Existing suite rerun after correcting its obsolete expression assertion; NOT native Node full suite or actual app Chromium."
+    },
+    "testCompatibilityCommit": "b8825a6b8715947f2a2d3756d2b99d710aca9132",
+    "qaManifestCommit": "464ceb8ddd734da656032866f42b70068c4ab335",
+    "blobs": {
+      "index": "a01221ce71d40da70432fc6ce43e2045c35fa3e7",
+      "test": "b689d918ab55946b0f762b7d5d93b515e44925f4",
+      "qaManifest": "defdc50f37408e41dc7a18318a9b8e04176de415"
+    },
+    "statusGates": {
+      "nativeNodeFull": "NOT RUN",
+      "currentAppChromium": "NOT RUN",
+      "humanSemantic50": "NOT RUN",
+      "productionSecurityApproval": "OPEN",
+      "M15": "OPEN"
+    },
+    "noLiveProviderCalls": true,
+    "noClientData": true,
+    "noSecrets": true,
+    "unmergedDraft": true,
+    "next": "Run complete current-source Node and browser/real storage acceptance; collect independently judged 50 synthetic candidate outputs and security/owner signoffs; Marin optional.",
+    "planCommit": "fe79da90d5ad903b99646067fad9adaac814c6b0"
+  },
+  "localProviderBudgetRound": {
+    "date": "2026-12-09",
+    "gate": "A5",
+    "status": "local in-memory request budget implemented with mocked tests; durable/provider cost security gate NOT approved",
+    "commits": {
+      "service": "6d0fca4718c08887f63095f01cf4ea3c7138fc14",
+      "server": "922b99cc5516697c3183311159bfe8d1d453e288",
+      "tests": "51d453b28b4dc9d000fa086e58227a84785e65a8",
+      "runner": "c757f9fd8984e24e73254e2d9cc9104f880f993e",
+      "security": "02fba53785907cf344b63019370bfd3d7c0b4a68",
+      "readme": "502d7f8dd478327af8079390d07f8a089766f796"
+    },
+    "sourceBlobs": {
+      "service": "dfd74b0eab84c3419cfd0f59cefbbc2b46f5543e",
+      "server": "7f8a9e784932a809605a0605f51f1070dd4714c1",
+      "tests": "cb1a4cfb99910077c02de37694e7e8e469aa7417",
+      "runner": "214df4281f5f8de6e44fad8858e4632f52559438"
+    },
+    "evidence": {
+      "budgetTests": 18,
+      "budgetTestFailures": 0,
+      "regressionChecks": 209,
+      "regressionFailures": 0,
+      "execution": "Isolated JS compatibility execution from refetched current source; mocked provider and synthetic clock; native Node CLI and browser not run"
+    },
+    "budget": "30 provider attempts/hour per local server process; counts provider errors and cancellation; rejects attempted overuse with HTTP 429 before provider dispatch",
+    "caveats": [
+      "Resets when server process restarts",
+      "Not a durable per-user quota or spending ceiling",
+      "Owner must authorize any live provider and consent/privacy/auth policy",
+      "No real network/provider calls conducted"
+    ],
+    "remaining": [
+      "Full native checkout test A1",
+      "Actual app Chromium/mobile and real-origin storage A2/A3",
+      "Actual 50 candidate outputs and independent human semantic review A4",
+      "Durable authenticated budget/security signoff A5",
+      "Owner A7"
+    ]
+  },
+  "providerConsentRound": {
+    "date": "2026-12-09",
+    "status": "frontend explicit consent guards committed, synthetic DOM/provider checks pass; server-side authorization and browser/human review pending",
+    "commits": {
+      "ui": "316fdee2d816b8d7855190a22bd12f958019b9a0",
+      "focusedTest": "cf8a04d43a308058bb53d2c8ad2d3abb12392ddf",
+      "regressionFixture": "4726ce660f8db510dc7b7131d347b317c814b15a",
+      "browserGate": "6e2b38ca9dba8957ec217e25a706146098d72366",
+      "runner": "a79f5d19aa9b13163c938b4ca40c2db5a6dde6c0",
+      "readme": "f65dce4a75fa6f0512f18db205017c58f9daffe5",
+      "security": "03d77ca4cf583642f389d084da191a7e6199fadf"
+    },
+    "sourceBlobs": {
+      "ui": "24171115905ae2ec09f4ac2a18b2a827c983e864",
+      "test": "ade813979ab55c67380bbc4a675fe8db7cbb94d8",
+      "browser": "09c8ecc2448311c84bcfa1f6fb51271b353c9862",
+      "qaRunner": "d44178a9054e04aa66a99a62014e66a510c5acd2",
+      "mainSuite": "e767dc88b15b870ad2d7a7c61d8959dccc650f4e"
+    },
+    "evidence": {
+      "consentUiTests": 14,
+      "failed": 0,
+      "priorBudgetTests": 18,
+      "fullRegression": 209,
+      "mode": "synthetic DOM/provider mock and isolated JS compatibility; real current app Chromium NOT RUN"
+    },
+    "behaviors": [
+      "Visible initially unchecked AI data-sharing consent for connected mode",
+      "Explicit consent before Discover, Generate and AI pair suggestion",
+      "Story edits and sample selection revoke opt-in",
+      "Offline/manual import remains consent-independent"
+    ],
+    "limits": [
+      "No server authenticated consent record",
+      "Direct HTTP clients bypass frontend checkbox",
+      "No live provider called or authorized",
+      "Human consent usability and real-browser acceptance open"
+    ]
+  },
+  "milestoneProgressRound31": {
+    "date": "2026-12-09",
+    "status": "Two engineering tasks committed; completion is evidence-based, all release acceptance gates remain open",
+    "progress": {
+      "readinessDefinition": "checklist preparation items only; NOT approved or tested MVP %",
+      "completed": 13,
+      "total": 38,
+      "percent": 34,
+      "gatesClosed": 0,
+      "gatesTotal": 7,
+      "milestones": [
+        {
+          "id": "A1",
+          "done": 2,
+          "total": 4,
+          "pct": 50
+        },
+        {
+          "id": "A2",
+          "done": 2,
+          "total": 6,
+          "pct": 33
+        },
+        {
+          "id": "A3",
+          "done": 3,
+          "total": 7,
+          "pct": 43
+        },
+        {
+          "id": "A4",
+          "done": 2,
+          "total": 6,
+          "pct": 33
+        },
+        {
+          "id": "A5",
+          "done": 3,
+          "total": 7,
+          "pct": 43
+        },
+        {
+          "id": "A6",
+          "done": 1,
+          "total": 5,
+          "pct": 20
+        },
+        {
+          "id": "A7",
+          "done": 0,
+          "total": 3,
+          "pct": 0
+        }
+      ],
+      "remainingRoundForecast": {
+        "minimum": 8,
+        "maximum": 15,
+        "type": "conditional engineering cycles",
+        "humanReviewAndOwnerApproval": "not time-bounded; additional cycles possible"
+      },
+      "historicalPercent": "70% subjective estimate DISCONTINUED; not comparable to checklist readiness"
+    },
+    "taskA": {
+      "scope": "proof-based milestone scoreboard",
+      "commits": [
+        "a15d3c7c0ccba58a4b5bb7cffae1c3a65e10e684",
+        "4c63507940c33d8cda00693f8e0146765ecec480",
+        "bc03a16f170a08263d8314d70af6e63b20125d53",
+        "b8bb7722f16286cd0216f98c9b520881097e1fcf"
+      ],
+      "checks": 25,
+      "mode": "isolated JS compatibility, fetched current repo scorecard and evaluator; native Node CLI unrun",
+      "repoEvidencePathsVerified": 11
+    },
+    "taskB": {
+      "scope": "exact-head native QA trace",
+      "commits": [
+        "1f99c4c630e37f674bcfc20da5187245a705324a",
+        "50a85b64747a5280e2e4abd794148e2bb27f69f2",
+        "a3bedd47ff55b51f7d210351f399150e778bb66a",
+        "bcd7df4a985f65115cf09c39239de1d07fa3f4d8"
+      ],
+      "codeParsed": true,
+      "actualNativeSelftest": "NOT RUN",
+      "actualNativeAllSuites": "NOT RUN",
+      "actualAppChromium": "NOT RUN",
+      "verification": "--expect-head 40 hex: mismatch fails, report exact head verification; malformed/duplicate CLI option rejected"
+    },
+    "remaining": [
+      "permitted exact-head repo checkout and clean current-source native suite",
+      "current app Chromium at four resolutions and two themes",
+      "real origin library/export/print",
+      "50 actual model candidate interpretations and 200-line outputs independently assessed",
+      "runtime, privacy, cost, authentication and owner approvals"
+    ],
+    "liveProviderCalls": 0,
+    "clientData": 0,
+    "merge": false,
+    "productionDeployment": false,
+    "ledgerCommit": "1055f3eda2998b31bf0ae5680c0d8a515b087b05"
+  },
+  "supportPrivacyBoundaryRound32": {
+    "date": "2026-12-09",
+    "status": "code committed and mocked checks pass; independent security/privacy and real browser acceptance NOT RUN",
+    "commits": {
+      "service": "80ac1f909ca9c3213c4e1125766af7e59c2cbbe9",
+      "supportTest": "d741fee60f3758185362d25edd9d104ee5695637",
+      "qaManifest": "c5b04cab0e2ccc42ac30c2b40247c0fea676da4c",
+      "frontend": "74ebe30e45492236c289f7fe0fdbcc3641c480e1",
+      "server": "e08bb5304785c08df47791b31969aa6bafc7d6e3",
+      "httpTests": "587d01eb21879d25a52505427c6d7cdf72da1e3f",
+      "consentTests": "503a54f98b0f96520eef3b4d41459855eb9e039e",
+      "browserGate": "e744894acc42a8cfb29fd8ce87c82dd6a327330b",
+      "security": "77080d55f0053e89a5b70da5720c1f77ac5fa049",
+      "readme": "1c0502fae2f06967c0fbaa126de09c114950a5d8"
+    },
+    "blobs": {
+      "service": "cefcad75515d195732bf8a3ee038189e56596bd9",
+      "server": "ee90053fbf18ddb51ec0373e7eb0f9b880b9293e",
+      "index": "3e086a31b842bcd94d747c881f9d9b8dbf3da129",
+      "supportTest": "dbfbb92f0902fa3460cc1ffafed2a0303c400566",
+      "httpTest": "14643921be4520cb3a6dec810ba6c53cf5399512",
+      "consentTest": "972cdad39b6a38a34e0496dddb7de504eb470bd7",
+      "browserGate": "d1a92813dc11b8788084841e0e8746d733c90999"
+    },
+    "evidence": {
+      "mainMockedChecks": 209,
+      "supportRetentionChecks": 10,
+      "simulatedHttpChecks": 18,
+      "consentUiChecks": 17,
+      "providerCalls": 0,
+      "mode": "isolated JavaScript compatibility execution of source with mocked provider/HTTP/DOM; not native Node/real Chromium"
+    },
+    "behavior": [
+      "Support-only analyses do not mint a review ID or retain a temporary story receipt",
+      "Connected UI refuses unchecked AI requests and includes strict providerConsent:true when checked",
+      "Localhost HTTP handler refuses omitted, false or string consent before injected provider dispatch",
+      "Future real-browser gate checks the consent flag and story edit revocation"
+    ],
+    "limitations": [
+      "HTTP boolean consent can be forged, not authenticated owner identity",
+      "No persistent consent audit or provider data retention guarantee",
+      "Actual app Chromium and native checkout unrun",
+      "50 real candidate outputs and independent human safety review not performed"
+    ]
+  },
+  "cloudflareStaticPreviewRound33": {
+    "date": "2026-12-09",
+    "status": "Static preview build and runbook committed; Cloudflare project NOT connected or deployed through this chat",
+    "commits": {
+      "builder": "42dc2e8c36b33a15099da7796f7546fdd89fcdc1",
+      "test": "713fcd3f43b96f8b89ed4b24ff39c151dce09ece",
+      "gitignore": "b1cabd815d5492aae11e4f9cdd7594f66b3ea648",
+      "runbook": "1a38465400d78cb245ecfb1bc6a4b43418d2ac3f",
+      "qaManifest": "de5eb6eff62b445708654b366e16104c88f46438",
+      "readme": "28a38eeeb0e9de9dd1098c043768d0453bd29fdf"
+    },
+    "blobs": {
+      "currentIndex": "3e086a31b842bcd94d747c881f9d9b8dbf3da129",
+      "builder": "888afa8df892ee59cd19f661fc1488308b6a7353",
+      "test": "aaa45b938e6fac8d05156da9eba635e41d8677c7",
+      "runbook": "fc330e04ef35a6f6173e2b97e9b03550412624ed",
+      "runner": "3a2dbcc1ab919d010592bd47e2cd0fe7d253b56c"
+    },
+    "checks": {
+      "nativeNodeSyntheticBuilder": 12,
+      "failures": 0,
+      "realCurrentHtmlStaticPreflight": true,
+      "gitBlobMatch": true,
+      "realCloudflareDeployment": false,
+      "actualCurrentSourceInChromium": false
+    },
+    "output": "tools/simple-release-generator/.cloudflare-preview",
+    "staticFiles": [
+      "index.html",
+      "_headers",
+      "robots.txt",
+      "404.html",
+      "build-info.json"
+    ],
+    "safeguards": [
+      "No Node server or test files uploaded",
+      "Inline scripts limited to SHA-256 CSP hashes",
+      "Noindex and robots disallow",
+      "No provider key, backend or billable model calls",
+      "Source and deployment commit in build-info.json"
+    ],
+    "cloudflareSetup": {
+      "repository": "rebootos-sourcce/MOB",
+      "branch": "release/simple-generator-demo-mvp-20261208",
+      "root": "/",
+      "buildCommand": "node tools/simple-release-generator/build-cloudflare-preview.mjs",
+      "outputDirectory": "tools/simple-release-generator/.cloudflare-preview",
+      "project": "separate test-only Pages project; user-owned setup needed"
+    },
+    "ownerAction": "Connect GitHub to a new isolated Cloudflare Pages project and configure the indicated build settings; then share real assigned Pages URL for HTTP/browser validation.",
+    "limitation": "Static/manual-import demo only. Does not run localhost service.mjs or enable connected AI. No real Cloudflare Pages URL confirmed."
+  },
+  "ownerUxSimplificationRound34": {
+    "date": "2026-12-09",
+    "status": "Committed; isolated mocked tests passed; actual mobile screenshots and live Cloudflare AI generation NOT verified",
+    "scopedCommits": {
+      "ui": "cafc9f03a15c901113aaea92d90e76577f5ce88b",
+      "service": "90433be3dcc5c43a4d0e818733810af24a51aa66",
+      "localhostServer": "5c73ec04ed4ff6f3c729eb9f446fb41577f59e88",
+      "mainRegression": "28e74e987f2955fe5dcfed39dc962fe7108dc169",
+      "generateUx": "3a68c06df35b710b61bd26cf7f023cd6cb7895c2",
+      "consentTest": "166b3f866faf6e421733d1365547802fd262ae4c",
+      "draftServiceTest": "9f68bd359fe5a716f99577c07d4b6b01e1f5d247",
+      "browserGate": "acc4ca41984c3665815c6beb19625fbc7bf578e4",
+      "cloudflareBuild": "a80aeb4391e78cd8dd0bc90352a7edfec3d1b5ca",
+      "qaManifest": "67d020ca278dff8b48d61ae5d2df2208f28f448f"
+    },
+    "blobs": {
+      "html": "17d7640dc078f6c0ab4a4b7822c07e5068de1210",
+      "service": "1df8de1617301ac4a8f55d705a57c79697a56dc3",
+      "server": "91da9a84c007dfb4e7403fbd5c938c67e33b4e71",
+      "mainTest": "17141c167f6a9cf37c7314ad75125942e0d5f33e",
+      "generateUx": "ce22ed3457ac2f49bf6d86ec74f90bdabf074b7d",
+      "consent": "5590687fc20f9a7f1cb9e245a92cf1584140be07",
+      "draftService": "577bae43cc833deaa975ebc2c365c05aa82bf51e",
+      "browser": "f886c7138d2fc5a419752326cc01c04028b0aa75",
+      "builder": "58b7c2e773a8fbd3078fe0f1b22c34e1ee69827a",
+      "qaRunner": "3d2e600d221e49dec75def023d55df0bec32d099"
+    },
+    "counts": {
+      "mainCompatibility": 201,
+      "generateUx": 25,
+      "consent": 17,
+      "draftService": 15,
+      "failed": 0
+    },
+    "changes": [
+      "Remove kicker/description/harmonic, One Story text, Try sample, Standalone label and Bring in an interpretation popup",
+      "Replace Discover with Generate",
+      "Add iOS/Android/iPadOS detection, safe area and responsive touch layout",
+      "Single Generate client request /api/generate-draft returns unconfirmed safety-checked 200-line draft or support-only guidance",
+      "Model provider budget charges each of two generation stages; no false user-confirmed interpretation"
+    ],
+    "open": [
+      "Cloudflare Pages currently static only and has no model API; Generate shows inline unavailable feedback",
+      "Need protected authenticated Cloudflare backend and explicit owner-approved provider/cost/retention before live AI",
+      "Actual mobile and desktop screenshots, keyboard, touch and Chromium current-app tests not run",
+      "Independent semantic human evaluation for 50 actual candidate outputs not completed"
+    ]
+  },
+  "ownerRecoveryRound44": {
+    "date": "2026-12-09",
+    "scope": "standalone-only",
+    "sourceHead": "6ae6b4fcda6fd3ca03d3aa30652e973aa3deeafe",
+    "status": "two code fixes and native offline browser tested; semantic / owner gates open",
+    "commits": {
+      "classification": "3683dadf8e76ca3f783d6d2b1beac3bb41d01686",
+      "evidenceLimitedArc": "6f849156c666fc199e8245360ca0a8e708680605",
+      "regression": "6ae6b4fcda6fd3ca03d3aa30652e973aa3deeafe"
+    },
+    "verifiedBlobs": {
+      "afterClassification": "b6130da56d526ee379b25318a613424edeb87428",
+      "adapter": "bb70be8759d63df800e930cc33e3b02fac6c2cab",
+      "regression": "d9d1ab7cffa26b5de9410bc9b7ab07821c690651"
+    },
+    "isolatedV8": {
+      "classificationAssertions": 101,
+      "arcAssertions": 49,
+      "scope": "fetched source in V8, synthetic story strings and mocked safety gate; not native Node nor independent semantic review"
+    },
+    "nativeExactHead": {
+      "runId": 48418169954,
+      "head": "6ae6b4fcda6fd3ca03d3aa30652e973aa3deeafe",
+      "result": "success",
+      "node22": true,
+      "deterministicRouteCorpus": true,
+      "packagedActualChromium": true,
+      "darkLightScreenshotCount": 16,
+      "screenshotArtifact": 16341322865,
+      "providerCalls": 0
+    },
+    "screenshotInspection": {
+      "head": "6f849156c666fc199e8245360ca0a8e708680605",
+      "artifact": 16341985190,
+      "representative": [
+        "320x700 light",
+        "390x844 dark"
+      ],
+      "outcome": "readable editorial hierarchy; owner physical device/visual approval pending"
+    },
+    "noProviderCalls": true,
+    "productionMerge": false,
+    "acceptedGates": 0,
+    "open": [
+      "independent 50-output semantic review",
+      "full registry and Divine Affirmation spec",
+      "physical mobile visual owner signoff",
+      "real-origin storage/export/accessibility flow",
+      "production security/consent/approval"
+    ]
+  },
+  "ownerRecoveryRound45": {
+    "asOf": "2026-12-09",
+    "head": "70b2b7d42400c8a97142307230d5d8178a93d5a5",
+    "acceptedGates": 0,
+    "commits": {
+      "denialAware": "89c9370c08ebbd1c6fc3e4359f555e5aa09cf513",
+      "downloadReopen": "dce657d5e2d1aaa867bf6bac66bcbf8213d9fbfe",
+      "regressionAdded": "a69d9672d819759f18c77317d77c653063495a9c",
+      "regexRepair": "70b2b7d42400c8a97142307230d5d8178a93d5a5"
+    },
+    "exactBlobSha": {
+      "adapter": "4bcda4beb1bc8cba24ec7e6d32a615516885f6e2",
+      "browserGate": "d1e8f1b6870bdb32034d557664df2ecf71ffe08a",
+      "nativeCorpus": "9b539d79ba84fc732f6a6995f2d1873c4839f012"
+    },
+    "V8FocusedCases": {
+      "passed": 51,
+      "scope": "45 synthetic baseline routes, six focused negative cases; against fetched source with fake safety provider only; not human quality judgment"
+    },
+    "nativeAutomation": {
+      "workflow": "Release generator offline acceptance",
+      "runId": 48427193764,
+      "head": "70b2b7d42400c8a97142307230d5d8178a93d5a5",
+      "conclusion": "success",
+      "node": "22",
+      "corpusFixtures": 50,
+      "chromiumChecksPassed": 122,
+      "offlineExportSaveDownload": true,
+      "reopenedRealDiskHTML": true,
+      "screenCaptures": 16,
+      "artifactId": 16343864607,
+      "providerPostRequests": 0,
+      "modelSemanticSignoff": false,
+      "physicalMobileDevice": false
+    },
+    "cloudflare": {
+      "deployedConfirmedCommit": "dce657d5e2d1aaa867bf6bac66bcbf8213d9fbfe",
+      "url": "https://e7cbad85.atuned-release-alpha-preview.pages.dev",
+      "latestTestHeadDeployment": "not independently confirmed live at record time"
+    },
+    "remain": [
+      "A1 full suite exact-head native",
+      "A2 physical mobile and independent visual/AX",
+      "A3 origin storage/print/JSON export",
+      "A4 independently human reviewed fifty actual model candidate outputs",
+      "A5 security and auth/consent",
+      "R12 full pattern registry",
+      "R13 original Divine Affirmation source",
+      "A6 frozen source handoff",
+      "A7 owner acceptance"
+    ],
+    "liveCalls": 0,
+    "changedOtherTeams": false,
+    "merge": false,
+    "productionActivation": false
+  },
+  "ownerRecoveryRound46": {
+    "asOf": "2026-12-09",
+    "head": "b012d30f348e4ad9451893ec4f1602373018de42",
+    "engineeringCommits": {
+      "nativeEntry": "064f2c7469e7a6d754290ae94a2d9ff2c2d130df",
+      "keyboardCDP": "0fb236d212b08a9fa93b116a5bdbcaac0c32fc8a",
+      "inlineContractParity": "ac925bb4a762c36417fb35e21c39a454d449f21d",
+      "progressHarness": "587f0cf5d4687f4715bd31e19df142ca072a646b",
+      "exportHelpers": "b012d30f348e4ad9451893ec4f1602373018de42"
+    },
+    "CI": {
+      "runId": 48428496175,
+      "status": "success",
+      "nodeVersion": "22.23.5",
+      "nativeRouteSyntheticFixtures": 50,
+      "nativeCoreRegressionPassed": 201,
+      "chromiumChecksPassed": 125,
+      "screenCaptureCount": 16,
+      "artifactId": 16345861735,
+      "networkDisabled": true,
+      "providerPostCalls": 0,
+      "realKeyboardNavigation": true,
+      "realFileHtmlDownloadAndReopen": true,
+      "modelHumanSemanticReview": false,
+      "manualDeviceTouchReview": false
+    },
+    "nativeFailureInvestigation": {
+      "initialRun": 48427796759,
+      "missingContractProvenanceComment": true,
+      "secondRun": 48428040096,
+      "staleHiddenProgressA11yExpectation": true,
+      "thirdRun": 48428250516,
+      "missingEditorialHelpersInIsolatedExportHarness": true,
+      "subsequentRun": 48428496175,
+      "subsequentPass": true
+    },
+    "cloudflare": {
+      "lastVerifiedDeployedHead": "0fb236d212b08a9fa93b116a5bdbcaac0c32fc8a",
+      "url": "https://c90ba6c4.atuned-release-alpha-preview.pages.dev",
+      "newerHeadStatus": "queued when checked"
+    },
+    "acceptedA1ToA7": 0,
+    "stillOpen": [
+      "full current-head QA runner manifest",
+      "OS mobile/a11y signoff",
+      "real origin storage and print/JSON export",
+      "50 independently human scored model candidate practices",
+      "source-specific line50 coherent opposite and 6 levels",
+      "R12 registry",
+      "original Divine Affirmation generator spec",
+      "security/auth and owner approval"
+    ],
+    "liveProviderCalls": 0,
+    "privateDataUsed": false,
+    "productionDeployRequested": false,
+    "merge": false
+  },
+  "ownerRecoveryRounds47_48": {
+    "asOf": "2026-12-09",
+    "testedHead": "11f3401f1bbb9046eb9a8e59840a8ff9b3679b44",
+    "commits": {
+      "semantic": "e011ef119f2b16c0ba3a5561702aca94e49c72df",
+      "nodeRegressions": "663fab0e983529b48c3d08dbcde951c4da469b8a",
+      "denialCorrection": "b3dcfea6e0398a52e867e8685b6d56ba3cf1c9b9",
+      "realBrowserSemantic": "25c27d797a530dec53ae3085e9467d57ee418e63",
+      "browserRegexFix": "83b43a7579517c2dd43e580ed4ffb757b53d9232",
+      "mobileCss": "d6fdaa7c8c1cff3d22447c5baa46701a247637ef",
+      "mobileBrowserGate": "46cfd530adc6365282994894d438af7cca6d2e1e",
+      "mobileGateRegexFix": "11f3401f1bbb9046eb9a8e59840a8ff9b3679b44"
+    },
+    "native": {
+      "runId": 48460881255,
+      "status": "success",
+      "nativeMockRegressions": 201,
+      "syntheticRouteFixtures": 50,
+      "packagedChromiumAssertions": 135,
+      "viewportThemeScreenshots": 16,
+      "artifactId": 16360518464,
+      "offline": true,
+      "providerPostCalls": 0,
+      "htmlDownloadAndReopen": true
+    },
+    "inspection": {
+      "mobile320Light": true,
+      "mobile390Dark": true,
+      "symmetricComposerObserved": true,
+      "independentVisualReview": false,
+      "physicalIosAndroid": false
+    },
+    "sources": {
+      "read": "TULA_Release_Generator_ChatGPT.md + Release_Generator_v3.html BASE_RULES",
+      "originalDivineAffirmationSpecAuthenticated": false,
+      "stemChanged": false
+    },
+    "acceptance": {
+      "acceptedA1A7": 0,
+      "independentSemanticOutputs": 0,
+      "ownerApproved": false,
+      "productionMerge": false
+    },
+    "lastVerifiedPages": {
+      "commit": "0fb236d212b08a9fa93b116a5bdbcaac0c32fc8a",
+      "url": "https://c90ba6c4.atuned-release-alpha-preview.pages.dev",
+      "newDeployVerified": false
+    }
+  },
+  "ownerRecoveryRounds49_50": {
+    "asOf": "2026-12-09 PT / 2026-12-10 UTC",
+    "testedHead": "6ed2279120b611d619223e16dde217c6ed0b3cbf",
+    "codeCommits": {
+      "rejectionActor": "7c349b89a08ab96082dbc122e169d8fca930d4a2",
+      "actorTests": "3ecf13d32bea84068c029cf493cec6110220ffbe",
+      "regexTests": "218eb52605163285518af2d9c85a179e6e7a037f",
+      "browserActor": "353e7f0b929a5ad5ec84c56fddb84b4c78badb8c",
+      "griefSource": "25778f2b1b7becc013cf35c613277ffa1f552386",
+      "griefTests": "a162cb4b03b19771fe742ead15ca3a5f06d7edc7",
+      "softGrief": "993b5451947d980c13744be990d9a66319a0f56f",
+      "softGriefTest": "9a92f6a39be83f5c60ad5d824dcb5cb679eb4717",
+      "browserGrief": "6ed2279120b611d619223e16dde217c6ed0b3cbf"
+    },
+    "nativeCI": {
+      "runId": 48462884067,
+      "conclusion": "success",
+      "nativeNodeCoreMockChecks": 201,
+      "routeFixturesSyntheticOnly": 50,
+      "actualPackagedOfflineChromiumChecks": 138,
+      "viewportThemeScreenshots": 16,
+      "screenshotArtifactId": 16362490902,
+      "realHtmlExportAndDiskReopen": true,
+      "networkDisabled": true,
+      "providerPostCalls": 0
+    },
+    "screenshotReview": {
+      "mobile320Light": true,
+      "mobile390Dark": true,
+      "internalReadabilityReview": true,
+      "independentVisualSignoff": false,
+      "physicalDevices": false
+    },
+    "cloudflare": {
+      "verifiedStatus": "success",
+      "commit": "6ed2279120b611d619223e16dde217c6ed0b3cbf",
+      "publicAppUrl": "https://1eccf232.atuned-release-alpha-preview.pages.dev",
+      "deploymentId": "1eccf232-1e99-4d88-9258-016caf3d36d4"
+    },
+    "gateStatus": {
+      "acceptedA1ToA7": 0,
+      "independentlyReviewedActualCandidateOutputs": 0,
+      "divineAffirmationOriginalAuthenticated": false,
+      "ownerSignedOff": false,
+      "mainMerged": false
+    },
+    "pending": [
+      "R02–R08 broad per-pattern six-expression semantics and no padding",
+      "R12 full registry",
+      "R13 distinct Divine Affirmation original",
+      "A1 full QA manifest",
+      "A2 independent visual, physical iOS/Android and AX",
+      "A3 real-origin storage print JSON",
+      "A4 50 independent scored actual outputs",
+      "A5 security/consent",
+      "A7 owner acceptance"
+    ]
+  },
+  "ownerRecoveryRound51": {
+    "date": "2026-12-10 UTC",
+    "testedHead": "78bcc45fdaa4069d36a3141a7067566e4f64f2be",
+    "codeCommits": {
+      "fearPairedPremise": "ef35992044f8f4225beb6833274b5ae1b5a0ff2f",
+      "reviewBelief": "2f9eb77cd8249a823435e63ea0b2b656662bfdaf",
+      "nativeCases": "09f74519cfbdb2e176603bc2a8e7ca5d18724cbe",
+      "browserCases": "78bcc45fdaa4069d36a3141a7067566e4f64f2be"
+    },
+    "nativeCI": {
+      "runId": 48475074138,
+      "conclusion": "success",
+      "nativeNodeCoreMockChecks": 201,
+      "syntheticStructureFixtures": 50,
+      "actualOfflineChromiumAssertions": 139,
+      "networkDisabled": true,
+      "providerCalls": 0,
+      "viewportThemeScreenshots": 16,
+      "screenshotArtifactId": 16367508691,
+      "realHtmlExportAndDiskReopen": true,
+      "independentSemanticReview": false,
+      "physicalDevices": false
+    },
+    "cloudflare": {
+      "deploymentId": "b2334d00-20cf-46bb-a1d8-d423be9be969",
+      "status": "success",
+      "commit": "78bcc45fdaa4069d36a3141a7067566e4f64f2be",
+      "publicAppUrl": "https://b2334d00.atuned-release-alpha-preview.pages.dev"
+    },
+    "outstanding": {
+      "acceptedReleaseGates": 0,
+      "totalReleaseGates": 7,
+      "fullSemanticCorpusHumanReviewed": false,
+      "originalDivineAffirmationCanonAuthenticated": false,
+      "ownerApproved": false,
+      "mainMerged": false
+    }
+  },
+  "ownerRecoveryRound52": {
+    "date": "2026-12-10 UTC",
+    "testedHead": "3e1de0f43854ea6113179557a143c87686bace87",
+    "codeCommits": {
+      "shameSource": "255235ea3ee57314ea5f9dbbc9866ded3977bfba",
+      "subjectPriorityFix": "3e1de0f43854ea6113179557a143c87686bace87",
+      "nativeTests": "ed91746ce46a68991c1089a8769e0399c7b4737a",
+      "actualChromiumTests": "ca586c6a79747986d4fbd943ddbade474f368bcf"
+    },
+    "exactCi": {
+      "id": 48475495671,
+      "conclusion": "success",
+      "mockedCoreNative": 201,
+      "structuralSyntheticFixtures": 50,
+      "actualOfflineChromiumAssertions": 140,
+      "themeViewportCaptures": 16,
+      "screenshotArtifact": 16367089547,
+      "htmlSaveDownloadReopen": true,
+      "networkDisabled": true,
+      "providerCalls": 0,
+      "independentSemantic": false,
+      "physicalIOSAndroid": false
+    },
+    "screenshotInternalInspection": [
+      "320px light",
+      "390px dark",
+      "1440px light"
+    ],
+    "cloudflare": {
+      "deploymentId": "9f270175-510e-43d7-b541-a3f47a72a2ef",
+      "status": "success",
+      "commit": "3e1de0f43854ea6113179557a143c87686bace87",
+      "publicAppUrl": "https://9f270175.atuned-release-alpha-preview.pages.dev",
+      "endedOn": "2026-12-10T04:56:57.687738Z",
+      "apiIndependentlyVerified": true
+    },
+    "acceptance": {
+      "acceptedGates": 0,
+      "totalGates": 7,
+      "independentHumanScoring": false,
+      "originalDivineSourceAuthenticated": false,
+      "ownerApproved": false,
+      "mainMerged": false
+    }
+  },
+  "ownerRecoveryRounds53_57": {
+    "verifiedAt": "2026-12-10 UTC",
+    "testedCodeHead": "2fb7de8e111d1903929c29fbad7052264f1589f7",
+    "rounds": {
+      "r53": {
+        "nativeCi": 48476727929,
+        "status": "success",
+        "coreMockChecks": 201,
+        "syntheticRouteFixtures": 50,
+        "packagedChromium": 141,
+        "screenshots": 16,
+        "providerCalls": 0,
+        "priorFailRun": 48476611221,
+        "codeHead": "de829b7b5da55251303000e4f9acb9efceb89356"
+      },
+      "r54": {
+        "nativeCi": 48477062331,
+        "status": "success",
+        "coreMockChecks": 201,
+        "packagedChromium": 142,
+        "screenshots": 16,
+        "codeHead": "90490006d78c23d62fab771647533310179f3c32"
+      },
+      "r55": {
+        "nativeCi": 48477297002,
+        "status": "success",
+        "coreMockChecks": 201,
+        "packagedChromium": 142,
+        "localhostChromium": 129,
+        "realOriginStorageAcrossReload": true,
+        "providerCalls": 0,
+        "codeHead": "9e57b324be36707609214500d9af35bf21b2a35c"
+      },
+      "r56": {
+        "nativeCi": 48477580483,
+        "status": "failure",
+        "passedFullNativeSuites": 21,
+        "failedFullNativeSuites": 2,
+        "issues": [
+          "missing evaluatePacket export",
+          "generated preview oversized in source scan"
+        ],
+        "codeHead": "c2fe108dd66b70e041c41c558b6d8a67f1472ef6"
+      },
+      "r57": {
+        "nativeCi": 48477844918,
+        "status": "success",
+        "codeHead": "2fb7de8e111d1903929c29fbad7052264f1589f7",
+        "coreMockChecks": 201,
+        "syntheticFixturesStructureOnly": 50,
+        "packagedActualOfflineBrowserChecks": 142,
+        "localhostActualBrowserChecks": 129,
+        "fullNativeSuites": {
+          "passed": 23,
+          "failed": 0
+        },
+        "screenshots": 16,
+        "screenshotArtifact": 16369387352,
+        "nativeQaReceiptArtifact": 16368343635,
+        "provider": "disabled",
+        "liveProviderCalls": 0,
+        "independentHumanSemanticReview": false
+      }
+    },
+    "cloudflare": {
+      "status": "success",
+      "commit": "2fb7de8e111d1903929c29fbad7052264f1589f7",
+      "deploymentId": "b4665d93-1adc-4a72-8703-0a818a403250",
+      "publicAppUrl": "https://b4665d93.atuned-release-alpha-preview.pages.dev"
+    },
+    "acceptance": {
+      "formalAcceptedA1toA7": 0,
+      "independent50ActualOutputScores": 0,
+      "ownerApproval": false,
+      "divineOriginalRecovered": false,
+      "physicalDevices": false,
+      "mainMerged": false
+    }
+  },
+  "ownerRecoveryRounds58_61": {
+    "date": "2026-12-10 UTC",
+    "rounds": {
+      "r58": {
+        "codeHead": "d7d16d882fb2f746c627ac351d90108e8fcccc7b",
+        "ci": 48525975862,
+        "conclusion": "success",
+        "fullNativeSuites": 23,
+        "coreMock": 201,
+        "packagedOfflineBrowser": 143,
+        "localhostBrowser": 129,
+        "captures": 16,
+        "providerCalls": 0
+      },
+      "r59": {
+        "codeHead": "ae6973a63ea9d36063dcde5c4b71b766deae9651",
+        "ci": 48526422315,
+        "conclusion": "success",
+        "fullNativeSuites": 23,
+        "coreMock": 201,
+        "packagedOfflineBrowser": 144,
+        "localhostBrowser": 129,
+        "captures": 16,
+        "providerCalls": 0
+      },
+      "r60": {
+        "codeHead": "fb395e05f924d4a9a008a5055c3eecac9fae0628",
+        "ci": 48526743774,
+        "conclusion": "failure",
+        "finding": "support-02 immediate external threat failed to route to support",
+        "actualCorpusCreated": true
+      },
+      "r61": {
+        "previousFailedRuns": [
+          48527194951,
+          48527474850
+        ],
+        "verifiedCodeHead": "91191777cbea058170138714fe2b87dbf5fcef1d",
+        "ci": 48527814159,
+        "conclusion": "success",
+        "fullNativeSuites": 23,
+        "coreMock": 201,
+        "packagedOfflineBrowser": 145,
+        "localhostBrowser": 129,
+        "screenshotCaptures": 16,
+        "screenshotArtifactId": 16397562121,
+        "nativeQaArtifactId": 16397976220,
+        "providerCalls": 0
+      }
+    },
+    "actualSyntheticCorpus": {
+      "fixtures": 50,
+      "expectedReview": 45,
+      "actualGeneratedDecks": 12,
+      "emergencySupportBlocked": 5,
+      "clarificationRoutes": 33,
+      "routeGapsByTheme": {
+        "uncertainty": 4,
+        "belonging": 5,
+        "responsibility": 4,
+        "control": 4,
+        "shame": 3,
+        "anger": 2,
+        "grief": 4,
+        "agency": 2,
+        "boundaries": 5
+      },
+      "reviewArtifactId": 16398261175,
+      "humanScoredDecks": 0,
+      "semanticAccepted": false
+    },
+    "cloudflare": {
+      "status": "success",
+      "commit": "91191777cbea058170138714fe2b87dbf5fcef1d",
+      "deploymentId": "df5d9fa8-5bcc-418a-9dcb-1c44c288b285",
+      "directPublicAppUrl": "https://df5d9fa8.atuned-release-alpha-preview.pages.dev"
+    },
+    "canon": {
+      "divineAffirmationOriginalAuthenticated": false,
+      "ritualAffirmationSevenAnchorsFoundInEngine": true,
+      "stemsChanged": false
+    },
+    "gates": {
+      "acceptedFormal": 0,
+      "totalFormal": 7,
+      "ownerApproved": false,
+      "mainMerged": false
+    }
+  },
+  "ownerRecoveryRound63": {
+    "date": "2026-12-10",
+    "scope": "Draft PR #281 isolated release/simple-generator-demo-mvp-20261208; actual code head and verified deployment only",
+    "testedCodeSha": "029500280d146fac91fb85c55cfa28a7825337f0",
+    "codeCommits": [
+      "ea40a5796d21f18f913781dd177bd043a87e5a78",
+      "5ec89a81674ac130b3be6a0ceb8b6d91a29f7a33",
+      "029500280d146fac91fb85c55cfa28a7825337f0"
+    ],
+    "workflow": {
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48592944514",
+      "conclusion": "success",
+      "nodeSuites": {
+        "passed": 23,
+        "total": 23
+      },
+      "mockedCoreChecks": {
+        "passed": 222,
+        "total": 222
+      },
+      "actualPackagedOfflineChromium": {
+        "passed": 146,
+        "total": 146
+      },
+      "actualLocalhostChromium": {
+        "passed": 129,
+        "total": 129
+      },
+      "screenshotCount": 16,
+      "screenshotArtifact": "https://github.com/rebootos-sourcce/MOB/actions/runs/48592944514/artifacts/16428540135",
+      "nativeQaReceipt": "https://github.com/rebootos-sourcce/MOB/actions/runs/48592944514/artifacts/16425794003"
+    },
+    "originalAdapterSyntheticCorpus": {
+      "total": 50,
+      "reviewComplete200LineCandidate": 13,
+      "clarificationOrUnsupported": 32,
+      "emergencySupportNoRelease": 5,
+      "independentHumanReviews": 0,
+      "requiresSourceSpecificSemanticApproval": true
+    },
+    "change": "A financial constraint story involving repeated bank-balance checks, reported rent due and reduced work hours now grounds subject-specific four-channel line-50 premise and repairs, without treating a routine balance check as a limiting belief. Native safety/negative controls and actual network-disabled Chromium verification added.",
+    "deployment": {
+      "apiResult": "deploy/success",
+      "deploymentId": "b82451e5-a6bf-4220-b8d4-67e3e30a4250",
+      "url": "https://b82451e5.atuned-release-alpha-preview.pages.dev",
+      "sourceSha": "029500280d146fac91fb85c55cfa28a7825337f0"
+    },
+    "noRealProviderCalls": true,
+    "formalTextMvpAcceptance": "incomplete",
+    "ownerApproved": false,
+    "independentSemanticApproval": false,
+    "caveat": "13 generated is structural candidate coverage, not 13 independently approved responses. Docs-only heads after the tested code SHA are not retriggered acceptance."
+  },
+  "ownerRecoveryRound64": {
+    "date": "2026-12-10",
+    "scope": "Private isolated draft PR #281, branch release/simple-generator-demo-mvp-20261208; no merge, production, Cara, client data, secrets or real provider",
+    "testedCodeSha": "39f77e629623a570ddf3be9c5c78caec864b04ad",
+    "codeCommits": [
+      "80322fba8311c1aa74432e892e76b26c582a29bd",
+      "73cbf31b7f7156d6bddf6807f361ec53d802fdd0",
+      "4193ab3dd70a31cd84bb51af60f2613a7bd816c7",
+      "124861ec590a4dd55095881de7f985f2d94f29a4",
+      "66ec73dff79f28655abc340a097006526255f2da",
+      "8c4aae7e96d4ef15fa134cb6394e70cc86d998bf",
+      "98e03d668d609b2855d82bfd939696a2491458f3",
+      "cd430a2973a8c37f43337e4c56c223c29446a1bf",
+      "e09f70a587f1750eafc5fd64718e39fa3e1e572e",
+      "936f77e0ab4cbab41f19ac6c97b7e5a8067b92a8",
+      "39f77e629623a570ddf3be9c5c78caec864b04ad"
+    ],
+    "workflow": {
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48596917094",
+      "conclusion": "success",
+      "nodeSuites": {
+        "passed": 23,
+        "total": 23
+      },
+      "mockedCoreChecks": {
+        "passed": 222,
+        "total": 222
+      },
+      "actualPackagedOfflineChromium": {
+        "passed": 147,
+        "total": 147
+      },
+      "actualLocalhostChromium": {
+        "passed": 129,
+        "total": 129
+      },
+      "screenshotCount": 16,
+      "screenshotArtifact": "https://github.com/rebootos-sourcce/MOB/actions/runs/48596917094/artifacts/16429867978",
+      "nativeQaReceipt": "https://github.com/rebootos-sourcce/MOB/actions/runs/48596917094/artifacts/16429713352"
+    },
+    "originalAdapterSyntheticCorpus": {
+      "total": 50,
+      "reviewComplete200LineCandidate": 14,
+      "clarificationOrUnsupported": 31,
+      "emergencySupportNoRelease": 5,
+      "independentHumanReviews": 0,
+      "requiresIndependentSemanticReview": true
+    },
+    "actualArtifactReview": {
+      "candidateCase": "belonging-01",
+      "sourceStory": "When I suggest an idea in meetings I hesitate because I expect to be dismissed.",
+      "priorRisk": "Generic relationship loss and unreported acceptance fears contaminated the candidate despite correct 200-line structure.",
+      "changes": "Bind contextual 50-pair slots to meeting, distinguish anticipated dismissal from experienced rejection, preserve exact subject in all four line 50 pairs.",
+      "observedBeforeAfter": "34 total occurrences of four known generic phrases eliminated in actual synthetic candidate, but other generic/belief overreach and padding remain."
+    },
+    "deployment": {
+      "apiResult": "deploy/success",
+      "deploymentId": "ef9aee73-2545-4e88-a2f8-3c4db258906c",
+      "url": "https://ef9aee73.atuned-release-alpha-preview.pages.dev",
+      "sourceSha": "39f77e629623a570ddf3be9c5c78caec864b04ad"
+    },
+    "noRealProviderCalls": true,
+    "formalTextMvpAcceptance": "incomplete",
+    "ownerApproved": false,
+    "independentSemanticApproval": false,
+    "divineAffirmationOriginal": "unauthenticated",
+    "notes": "Exact code tested and deployed; after this commit documentation-only heads do not count as code re-test. A1 engineering readiness evidence, A2–A7 open, 0/50 independent human semantic scores."
+  },
+  "ownerRecoveryRound65": {
+    "date": "2026-12-10",
+    "branch": "release/simple-generator-demo-mvp-20261208",
+    "draftPr": 281,
+    "testedCodeSha": "7a45f5cb41eb17649d756ca767f7149dc6e3434b",
+    "changes": [
+      "40340e3393b34e5f66056fe8d3a6647570f73332",
+      "f970c952a71ccd255d2efd5405847f9bfb9646ad",
+      "997ad9c284277fab6a1927b03f3d246791059ad9",
+      "2f55938d4365e2ae7ceb30c76685ea4dd7d6eaca",
+      "23946601416b238fd3749e85526f4842dc247b75",
+      "a101dbcfa759398283b7ca18fe83c9ac53528563",
+      "39a45603a9332ed02a96086911f4735e10b43a3a",
+      "7a45f5cb41eb17649d756ca767f7149dc6e3434b"
+    ],
+    "workflow": {
+      "url": "https://github.com/rebootos-sourcce/MOB/actions/runs/48598988359",
+      "conclusion": "success",
+      "nodeSuites": {
+        "passed": 23,
+        "total": 23
+      },
+      "syntheticCoreAssertions": {
+        "passed": 222,
+        "total": 222
+      },
+      "actualPackagedOfflineChromium": {
+        "passed": 148,
+        "total": 148
+      },
+      "actualLocalhostChromium": {
+        "passed": 129,
+        "total": 129
+      },
+      "screenshotCount": 16,
+      "screenshotArtifact": "https://github.com/rebootos-sourcce/MOB/actions/runs/48598988359/artifacts/16429244274",
+      "nativeQaReceipt": "https://github.com/rebootos-sourcce/MOB/actions/runs/48598988359/artifacts/16428359470"
+    },
+    "corpus": {
+      "nonEmergencySynthetic": 45,
+      "structuralCandidate200Line": 14,
+      "unsupportedOrClarification": 31,
+      "emergencySupportOnly": 5,
+      "independentHumanScored": 0,
+      "providerCalls": 0
+    },
+    "sourceSpecificQualitativeDelta": {
+      "caseId": "responsibility-01",
+      "oldRoute": "generic fear",
+      "newRoute": "overresponsibility from explicit extra-task behavior plus moral worry",
+      "linesChangedInActualCandidate": 59,
+      "unchangedFourRootAndRepairEndpoints": true,
+      "noInferredBodyOrOrigin": true,
+      "qualitativeAssessment": "not independently scored; remaining template padding possible"
+    },
+    "deployment": {
+      "sourceCodeSha": "7a45f5cb41eb17649d756ca767f7149dc6e3434b",
+      "apiResult": "deploy/success",
+      "url": "https://ae2e1076.atuned-release-alpha-preview.pages.dev"
+    },
+    "status": "text MVP incomplete; A1 evidence-backed, A2-A7 open; 15/38 checklist items only; audiobook real voice/provider untested"
+  }
+}

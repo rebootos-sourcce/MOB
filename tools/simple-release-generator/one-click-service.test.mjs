@@ -1,0 +1,42 @@
+// Synthetic single-click draft service checks. Never uses real providers.
+import assert from 'node:assert/strict';
+import './contract.js';
+import {createReleaseService} from './service.mjs';
+const C=globalThis.ATUNED,passed=[];
+const check=(label,v)=>{assert.ok(v,label);passed.push(label)};
+const story='I hesitate to share my synthetic idea because I expect dismissal.';
+const analysis={...Object.fromEntries(C.fields.map(k=>[k,''])),title:'Synthetic hesitation',
+ coreStory:'I expect ideas to be dismissed.',centralBelief:'I should not speak.',evidence:['I hesitate to share'],status:'review'};
+const practice={sections:C.LABELS.map((label,i)=>({label,statements:Array.from({length:50},(_,j)=>
+ i<2?'that I notice synthetic case '+i+' statement '+j+' in context.':'I know I can choose synthetic response '+i+' statement '+j+' in context.')}))};
+let requests=[],issued=0,time=0;
+const provider=async(_prompt,_data,_schema,name)=>{requests.push(name);return name==='impression'?analysis:practice};
+const service=createReleaseService(C,provider,{makeId:()=>String(++issued),now:()=>time,maxCallsPerWindow:3});
+const draft=await service('/api/generate-draft',{story});
+check('single draft endpoint returns 200',draft.status===200);
+check('draft never claims user review confirmation',draft.body.reviewStatus==='unconfirmed-draft');
+check('draft returns grounded analysis and practice',draft.body.analysis.title===analysis.title&&draft.body.practice.sections.length===4);
+check('one API request performs exactly two model stages',requests.join(',')==='impression,practice');
+check('no review receipt minted or retained for draft',issued===0&&!Object.hasOwn(draft.body.analysis,'reviewId'));
+const again=await service('/api/generate-draft',{story});
+check('budget counts both provider attempts',again.status===429&&requests.length===3&&requests[2]==='impression');
+check('partial first stage does not generate false practice',!again.body.practice&&issued===0);
+const supportService=createReleaseService(C,async(_p,_d,_s,name)=>{if(name!=='impression')throw Error('Practice must not start');return {...analysis,status:'support',centralBelief:'',evidence:[]};});
+const support=await supportService('/api/generate-draft',{story});
+check('support-only returns guidance without practice',support.status===200&&support.body.status==='support'&&!support.body.practice);
+const invalidService=createReleaseService(C,async(_p,_d,_s,name)=>name==='impression'?analysis:{sections:[]});
+const invalid=await invalidService('/api/generate-draft',{story});
+check('malformed generated practice fails validation',invalid.status===422&&!invalid.body.practice);
+let calls=0;const abortController=new AbortController();
+const pending=[];
+const deferred=createReleaseService(C,(_p,_d,_s,name)=>new Promise(resolve=>{calls++;pending.push({name,resolve})}));
+const onFlight=deferred('/api/generate-draft',{story},{signal:abortController.signal});
+check('first stage starts and can be canceled',pending.length===1);
+abortController.abort();pending[0].resolve(analysis);
+check('aborted draft returns 499',(await onFlight).status===499);
+check('aborted draft cannot start second stage',calls===1);
+const preAbort=new AbortController();preAbort.abort();
+check('pre-aborted draft makes no provider request',(await deferred('/api/generate-draft',{story},{signal:preAbort.signal})).status===499&&calls===1);
+check('unrecognized path rejected',(await service('/api/unknown',{story})).status===404);
+check('no real provider or network access',requests.length===3&&calls===1);
+console.log(JSON.stringify({passed:passed.length,tests:passed,provider:'deferred mock',networkCalls:0},null,2));

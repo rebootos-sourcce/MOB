@@ -1,0 +1,252 @@
+{
+  "schema": "atuned.release-generator.milestone-progress",
+  "version": 1,
+  "date": "2026-12-11",
+  "method": "Checklist readiness = evidence-backed done items / total checklist items (round to whole percent). This is NOT overall product completion, independent semantic quality, physical mobile acceptance, or approval. An A-gate counts checklist-complete only when every item is true. A7 owner approval still required. Full QA must rerun on final frozen source SHA.",
+  "governance": "Gate A7 and external human/provider approvals cannot be auto-completed by code. The historical ~70% estimate is discontinued.",
+  "remainingRoundEstimate": {
+    "minimum": 8,
+    "maximum": 15,
+    "unit": "engineering build cycles",
+    "conditional": true,
+    "assumptions": [
+      "Permitted full current-head Node/Chromium checkout",
+      "Real source-specific defects can be fixed within scoped cycles",
+      "Independent 50-case human reviewers and approved model outputs provided",
+      "Owner selects offline or authenticated live-alpha mode"
+    ],
+    "humanGates": "Additional review/approval cycles; no finite guarantee without reviewer availability or approved provider/runtime decisions."
+  },
+  "gates": [
+    {
+      "id": "A1",
+      "name": "Native test baseline",
+      "items": [
+        {
+          "label": "Native QA runner implemented",
+          "done": true,
+          "evidence": "qa-native-runner.mjs"
+        },
+        {
+          "label": "Mock regression suites implemented",
+          "done": true,
+          "evidence": "test.mjs"
+        },
+        {
+          "label": "All current-head tests run via native Node",
+          "done": true,
+          "evidence": "R62_NATIVE_ACCEPTANCE_EVIDENCE.md"
+        },
+        {
+          "label": "Exact-head native test logs archived and checked",
+          "done": true,
+          "evidence": "R62_NATIVE_ACCEPTANCE_EVIDENCE.md"
+        }
+      ]
+    },
+    {
+      "id": "A2",
+      "name": "Desktop/mobile & accessibility",
+      "items": [
+        {
+          "label": "Chromium CDP acceptance harness implemented",
+          "done": true,
+          "evidence": "browser-gates.mjs"
+        },
+        {
+          "label": "Responsive dark/light interface implemented",
+          "done": true,
+          "evidence": "index.html"
+        },
+        {
+          "label": "Eight current-head desktop/mobile screenshots inspected",
+          "done": true,
+          "evidence": "BROWSER_ACCEPTANCE_EVIDENCE.md"
+        },
+        {
+          "label": "Real keyboard/touch/focus flow verified",
+          "done": true,
+          "evidence": "BROWSER_ACCEPTANCE_EVIDENCE.md"
+        },
+        {
+          "label": "Current-app AX/reduced motion checks verified",
+          "done": true,
+          "evidence": "BROWSER_ACCEPTANCE_EVIDENCE.md"
+        },
+        {
+          "label": "Independent UX visual approval recorded",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "A3",
+      "name": "Workflow/storage/portability",
+      "items": [
+        {
+          "label": "Four 50-statement sections and pair editing implemented",
+          "done": true,
+          "evidence": "contract.js"
+        },
+        {
+          "label": "Opt-in library save/update/delete code implemented",
+          "done": true,
+          "evidence": "index.html"
+        },
+        {
+          "label": "Portable HTML/JSON export implemented",
+          "done": true,
+          "evidence": "index.html"
+        },
+        {
+          "label": "Actual origin story-to-practice browser workflow verified",
+          "done": true,
+          "evidence": "R62_NATIVE_ACCEPTANCE_EVIDENCE.md"
+        },
+        {
+          "label": "Actual localStorage and multi-tab conflict verified",
+          "done": true,
+          "evidence": "BROWSER_ACCEPTANCE_EVIDENCE.md"
+        },
+        {
+          "label": "Reopened HTML/JSON, print and legacy imports verified",
+          "done": true,
+          "evidence": "BROWSER_ACCEPTANCE_EVIDENCE.md"
+        },
+        {
+          "label": "Real-browser user workflow accepted",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "A4",
+      "name": "Semantic story and pair quality",
+      "items": [
+        {
+          "label": "Fifty synthetic benchmark scenarios prepared",
+          "done": true,
+          "evidence": "benchmark.json"
+        },
+        {
+          "label": "Eight-dimensional human quality rubric implemented",
+          "done": true,
+          "evidence": "QUALITY_RUBRIC.md"
+        },
+        {
+          "label": "All 50 actual candidate model responses captured",
+          "done": false
+        },
+        {
+          "label": "All 50 candidates independently scored by people",
+          "done": false
+        },
+        {
+          "label": "Failed lines and pairs repaired then re-evaluated",
+          "done": false
+        },
+        {
+          "label": "Independent semantic/safety approval recorded",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "A5",
+      "name": "Closed-alpha security/runtime",
+      "items": [
+        {
+          "label": "Threat model documented",
+          "done": true,
+          "evidence": "SECURITY_THREAT_MODEL.md"
+        },
+        {
+          "label": "Localhost Origin/JSON and provider opt-in guard implemented",
+          "done": true,
+          "evidence": "server.mjs"
+        },
+        {
+          "label": "In-process provider attempt quota implemented",
+          "done": true,
+          "evidence": "service.mjs"
+        },
+        {
+          "label": "Owner chooses and approves alpha runtime mode",
+          "done": true,
+          "evidence": "ALPHA_BOUNDARIES_AND_PRICING_2026-12-11.md"
+        },
+        {
+          "label": "Authentication/consent/retention/billing boundaries approved",
+          "done": false
+        },
+        {
+          "label": "Real-origin security and disconnect testing completed",
+          "done": true,
+          "evidence": "BROWSER_ACCEPTANCE_EVIDENCE.md"
+        },
+        {
+          "label": "Independent security/privacy review signed",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "A6",
+      "name": "Frozen-head handoff",
+      "items": [
+        {
+          "label": "Draft PR and engineering ledger available",
+          "done": true,
+          "evidence": "BUILD_PLAN.md"
+        },
+        {
+          "label": "Evidence frozen to one verified commit",
+          "done": true,
+          "evidence": "A6_ACCEPTANCE_PACKET.md"
+        },
+        {
+          "label": "QA/screenshots/semantic/security acceptance packet complete",
+          "done": false
+        },
+        {
+          "label": "Claude independent review completed",
+          "done": true,
+          "evidence": "A6_INDEPENDENT_REVIEW.md"
+        },
+        {
+          "label": "Candidate handoff approved without unresolved P0",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "A7",
+      "name": "Owner acceptance",
+      "items": [
+        {
+          "label": "Owner reviews actual screens and example outputs",
+          "done": false
+        },
+        {
+          "label": "Human alpha pilot and issue disposition complete",
+          "done": false
+        },
+        {
+          "label": "Explicit owner acceptance and merge/deploy decision",
+          "done": false
+        }
+      ]
+    }
+  ],
+  "lastVerifiedCodeCommit": "cdc84c9a140ca1cc0b922522960fcb8422314d93",
+  "lastVerifiedWorkflowUrl": "https://github.com/rebootos-sourcce/MOB/actions/runs/48610997349",
+  "lastVerifiedPublicAppUrl": "https://atuned-release-generator.pages.dev",
+  "lastValidationScope": "Browser acceptance at verified head a980b05 (docs-only over 0a43673; app code identical): localhost 138 + packaged 159 real-Chromium checks pass, provider mock-only, zero provider POSTs, semanticEvaluation not run. Real Tab/Enter keyboard + visible focus, reduced-motion + AX tree, two-tab localStorage conflict, reopen/print/legacy, real-origin disconnect all exercised; 8 desktop/mobile screenshots inspected (both themes). See BROWSER_ACCEPTANCE_EVIDENCE.md. 23/38 evidence-backed checklist; no claim of independent UX approval, live provider runtime, human semantic scoring, or owner acceptance.",
+  "publicAppDeploy": {
+    "url": "https://atuned-release-generator.pages.dev",
+    "commit": "cb17bfccec5662de58a7e0d90a916e4b4bbc36f3",
+    "htmlSha256": "7e3a9f8a55f4a3dfacd0991bd724208ed83ee9fef27da839edb038ed4667e1f1",
+    "status": "deploy-confirmed (Cloudflare Pages Production, green); byte-identical to tested cb17bfc build; not load-verified from this session (pages.dev not reachable here)",
+    "date": "2026-12-11"
+  }
+}

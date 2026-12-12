@@ -1,0 +1,60 @@
+name: Release generator offline acceptance
+on:
+  push:
+    branches: [release/simple-generator-demo-mvp-20261208]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: release-generator-offline-acceptance-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  packaged-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Deterministic route corpus
+        run: node tools/simple-release-generator/offline-adapter.test.mjs
+      - name: Build static preview
+        run: node tools/simple-release-generator/build-cloudflare-preview.mjs
+      - name: Actual Chromium offline click and viewport captures
+        run: |
+          export CHROMIUM_BIN="$(command -v google-chrome || command -v chromium)"
+          test -n "$CHROMIUM_BIN"
+          GATE_SCREENSHOTS="$RUNNER_TEMP/release-screens" node tools/simple-release-generator/browser-gates.mjs --packaged
+      - name: Actual localhost Chromium consent and real-origin storage
+        run: |
+          export CHROMIUM_BIN="$(command -v google-chrome || command -v chromium)"
+          test -n "$CHROMIUM_BIN"
+          node tools/simple-release-generator/browser-gates.mjs
+      - name: Full standalone native QA manifest (synthetic and mock-only)
+        run: |
+          node tools/simple-release-generator/qa-native-runner.mjs --expect-head "$GITHUB_SHA" --json "$RUNNER_TEMP/release-native-qa.json"
+      - name: Emit actual offline synthetic candidate decks for independent semantic review
+        run: |
+          node tools/simple-release-generator/synthetic-candidate-bundle.mjs "$RUNNER_TEMP/release-synthetic-candidates"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-generator-actual-synthetic-candidates
+          path: ${{ runner.temp }}/release-synthetic-candidates
+          if-no-files-found: warn
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-generator-native-qa-receipt
+          path: ${{ runner.temp }}/release-native-qa.json
+          if-no-files-found: warn
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-generator-synthetic-screens
+          path: ${{ runner.temp }}/release-screens
+          if-no-files-found: warn
+          retention-days: 7
