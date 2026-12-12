@@ -192,9 +192,27 @@ consent, a visible list of who has sight, **and revocation** for any
 practitioner grant — whether our live system already has a working,
 atomic revocation path, or the r07 branch is the only place that exists,
 is the real question and hasn't been checked line by line yet.
-**Dispatched a research agent** to read both sides against the real code
-(not the branch's own claims) and answer plainly: redundant (ours already
-covers it, close the branch) or real and missing (land it).
+**ANSWERED.** The branch's own description was wrong about its own
+content. Checked the real diff (`gh api .../compare/main...alpha/
+practitioner-r07-scope-atomic`): it touches exactly 3 files, all in
+`prac.js`/`prac.test.mjs`. Zero lines touch checkout, gift or payment
+code — those three claims are moot, nothing to land, nothing to close
+(there was never anything there). The claimed "migration 0015 conflict"
+is also false: the branch proposes no migration at all. All three of
+those features (checkout-attempt dedup, gift reconciliation, payment
+entitlement receipts) already exist live on Reboot-OS main independently
+(`stripe.js`'s `createCheckout` 409-refuses a second checkout, `syncSubscription`
+writes durable paid-amount receipts, `0007_atomic_starter_gift_transfer.sql`
+is a real atomic transfer with its own gate `tests/gift.js`). Consent
+revocation also already works today, both the revoke route itself
+(`POST /v1/prac/grants/:id/end`, wired from MOB's own Disconnect buttons)
+and the visible list CLAUDE.md's rule requires (`pracPrivacyHtml` in
+`praclive.js`, gated by `tests/practitioner.js`). What the branch really
+adds, real and small: a race-condition fix in `prac.js`'s scope/snapshot
+reads during a concurrent revoke (decryption yields the event loop, so a
+revoke can land mid-read) — worth cherry-picking on its own, not as "land
+the whole branch." Not acted on tonight, per his own "stop there" after
+Source AI / harmonic / Jim's somatic; flagged below as a small follow-up.
 
 ## Order for tonight, his correction 12 Dec
 
@@ -246,6 +264,7 @@ empty character node) come after R04, per his explicit order.
 - Address 99's name: merge into 89's "Hubris", or pick a different word. Nothing else is held on this.
 - "Atune Studio" (Electron app, 287 files, 2 open PRs): is this a real product line?
 - The ~19 unreviewed Reboot-OS PRs beyond the r07 branch above: nobody is reviewing them. Needs an owner assigned, not necessarily him.
+- Small, real, low-priority: the r07 branch's one genuine fix (a TOCTOU race in `prac.js`'s scope/snapshot reads during a concurrent revoke) is worth cherry-picking on its own. Not done tonight, named so it isn't lost.
 
 ## Mailbox note, 12 Dec, not urgent, no action by this session
 
