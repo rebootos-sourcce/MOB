@@ -18,9 +18,11 @@ real CI run, never a guess.
 
 ## Deploy / live
 
-- **Live now:** commit `49106b6d5`, confirmed by `curl -sL https://atuned.world/atuned.html | grep data-build` reading `v1 49106b6 2026-12-12 10:15`.
-- Last seven PRs merged tonight: #309 (hyper-complex ordering), #310 (downward spiral inversion read), #311 (accounts record sync), #313 (engineering depth joins), #312 (112-address prose), #314 (SM16 descent ruling), #315 (99/108 rename), plus three direct-to-main fixes: two CI-registry fixes after #311 (`b881750`, `d409cdf`) for a gate-wiring miss and a hardcoded sandbox chromium path, and the 25/99/109/110/112 address-prose closures (`b2dda7341`, `2cdf066d6`). All caught by real CI failures or Lance's own direct catches, independently verified before pushing.
+- **Live now:** commit `33d0abc04`, confirmed by `curl -sL https://atuned.world/atuned.html | grep data-build` reading `v1 33d0abc 2026-12-12 13:02`. This is the Source AI R04 integration merge (#317); the achievements merge (#316, `ee8d298f7`) went live first at 12:13 and R04 landed on top of it.
+- Nine PRs merged tonight: #309 (hyper-complex ordering), #310 (downward spiral inversion read), #311 (accounts record sync), #313 (engineering depth joins), #312 (112-address prose), #314 (SM16 descent ruling), #315 (99/108 rename), #316 (achievements Phase 2), #317 (Source AI R04 round 0/1), plus direct-to-main fixes: two CI-registry fixes after #311 (`b881750`, `d409cdf`), the 25/99/109/110/112 address-prose closures (`b2dda7341`, `2cdf066d6`). All caught by real CI failures or Lance's own direct catches, independently verified before pushing.
 - **#315's one real flake, caught and ruled out before merge:** `gates-browser (boot)` failed once on a timing-sensitive CSS-animation assertion (a pending fade's own `animationend` didn't fire before the removal watchdog ran, under CI load). Nothing in the diff touches CSS, animation or boot code. Re-ran that one job: clean on the second run. Confirmed real: `Cloudflare Pages` red on this PR's head, independently confirmed identically red on main's current tip — pre-existing, unrelated.
+- **#317's merge-conflict and byte-ceiling fix, full detail under Source AI R04 below.** `Cloudflare Pages` red on both #316 and #317, confirmed the same pre-existing preview-build condition (no deploy secrets on PR previews) every other PR carried tonight.
+- **Separate, benign, not a gate:** the `whats running discord` workflow's own `post` job shows `failure` on this commit — by its own design, since `docs/WHATS-RUNNING.md` (the Discord-facing digest, distinct from this file) carries `status: draft`. It refuses to post until Lance flips that to `approved`; nothing was posted, nothing is broken.
 
 ## Active right now
 
@@ -157,7 +159,7 @@ call):
   investigation); the law-to-shadow crosswalk wiring question (already
   tracked below).
 
-## Achievements: is the unmerged branch really ours? Investigating, his direct ask 12 Dec
+## Achievements: is the unmerged branch really ours? DONE, merged and live
 
 He asked directly: "that achievements page, is that our achievements page
 and it belongs here? Is that part of our achievement system? Can you get
@@ -169,11 +171,20 @@ open tasks — `ca-20-tab` (an Achievements door, TAB integer 18), `ca-21-page`
 segments), `ca-22-insight` through `ca-27-avatar-move` — all still
 `done:false`. The dormant sweep found a branch, `achievements-phase2-6dec`,
 carrying a finished 298-line `ui/achievements.js` and a 220-line test
-file, never opened as a PR. On the shape alone this reads as exactly that
-Phase 2 work, real and ours. **Dispatched a verification build agent** to
-confirm the branch's content actually matches `ca-20` through `ca-27`
-task by task (not assumed), run the real gates, open a PR, and report
-back plainly if it's a mismatch instead.
+file, never opened as a PR. Dispatched a verification build agent, which
+confirmed the branch's content matches `ca-20` through `ca-27` and
+`ca-40-gate` task by task, real and ours. **Merged, PR #316, squash
+`ee8d298f75`, live** (`atuned.world`'s own build stamp read `v1 ee8d298
+2026-12-12 12:13` on confirmation). One real byte-ceiling fix needed
+before merge, redirected to the same agent rather than raising the ceiling
+or asking him to pick trim-vs-raise for something this small: removed 3
+confirmed zero-caller declarations from `storyui.js`
+(`ST_RLH_KEY`/`ST_RLH_STEP`, `srcModelWhyNotRow`, `srcHasTurn`), raised
+`tools/pack.js`'s zopfli iterations from 5 to 300 (measured, no further
+gain past that), reverted a CSS trim that measured larger after gzip.
+Final packed size 1,999,233-1,999,239 bytes, real margin under the
+2,000,000-byte ceiling. Full CI green, independently re-verified
+(`BUILD.sh`, `BUILD-engine.sh`, `tests/engine.js` 9445/0) before merging.
 
 ## Billing/consent: ours or theirs? Investigating, his direct ask 12 Dec
 
@@ -218,16 +229,17 @@ Source AI / harmonic / Jim's somatic; flagged below as a small follow-up.
 
 "Do source AI first, then the harmonic stuff second. And then Jim's
 somatic stuff third. And then stop there." Supersedes the queue list
-above: 1) Source AI R04 (below), 2) harmonic-unification's 9 remaining
-build tasks, 3) the two real gaps on `cqai-tdd-v2-review` (Jim's
-Somatic-Harmonic TDD v2: a benign-side behavioral scale, a length cap on
-Source AI's own conversational turns). Stop after those three — body
-map's engineering gaps wait for him to pick the queue back up. The
-achievements-branch and billing/consent investigations he asked about in
-the same conversation are separate, already-dispatched research, not part
-of this three-item build order.
+above: 1) Source AI R04 (below, **round 0/1 DONE, merged**), 2)
+harmonic-unification's 9 remaining build tasks (next), 3) the two real
+gaps on `cqai-tdd-v2-review` (Jim's Somatic-Harmonic TDD v2: a
+benign-side behavioral scale, a length cap on Source AI's own
+conversational turns). Stop after those three — body map's engineering
+gaps wait for him to pick the queue back up. The achievements-branch and
+billing/consent investigations he asked about in the same conversation
+were separate, already-dispatched research, not part of this three-item
+build order; achievements is also now done (above).
 
-## Source AI R04: listening, speed, natural talk — STARTING NOW, his direct order 12 Dec
+## Source AI R04: listening, speed, natural talk — round 0/1 DONE, merged
 
 "Do source AI R04 now." This overrides the module's own documented start
 gate ("Body map live + Lance says go") — body map is not live (70%, 16 of
@@ -311,10 +323,35 @@ another's `git stash`/commit) until each agent moved to its own isolated
 worktree. All four ultimately did. Noted so the next multi-agent round
 starts isolated from the first agent, not the fourth.
 
-**Integration now running:** one agent merging all four branches, resolving
-the one real overlap (two agents both touched `storyui.js`, at different,
-non-overlapping functions), rebuilding, running the full gate suite, and
-opening one combined PR for independent verification before merge.
+**Integration: DONE, merged, PR #317, squash `33d0abc04`.** One agent
+merged all four branches (resolving the one real overlap, two agents both
+touching `storyui.js` at different, non-overlapping functions), rebuilt,
+ran the full gate suite, opened the combined PR. Three real CI-caught
+wiring gaps found and fixed directly (not re-delegated) before merge: the
+integration agent's own three new test files weren't wired into any CI
+job (`tools/orphans.js` caught it); `tests/talklong.js` launches a real
+Chromium and was wrongly placed in the no-browser `gates-fast` job
+(`Cannot find module 'playwright'` caught it); a new `gates-browser`
+matrix entry needs a registered floor and a `workflow-lint.py` entry too,
+not just a deploy.yml line (`tools/floors.js`/`workflow-lint.py`'s own
+documented convention caught it, the same mistake that bit `srclinepage`/
+`srcmodelpage`/`achclimb` before). A fourth, real one: merging main (the
+achievements landing in the meantime) into the integration branch gave a
+genuine merge conflict on the two build products (`source.html`,
+`atuned-packed.html`, resolved by rebuilding fresh, never hand-merged)
+and pushed the packed size to 2,000,471, 471 over the ceiling. Fixed by
+removing Agent 4's heard-content ledger (`srcHeardLedger`/`srcHeardSummary`
+were never exported or called by anything, not even a test; once those
+two readers are gone nothing reads the ledger array at all, so the whole
+write side — `srcHeardShown`/`srcHeardRecord`/`srcHeardReset` and
+`stSrcSpeak`'s fin-wrapping hook — was pure cost with zero observable
+effect). P2-02/P2-03 is round 2 scope, not this round's; removed rather
+than carried unwired. 1,999,819 bytes committed, full CI green
+(`gates-fast`, `gates-pass`, all 15 `gates-browser` legs including the
+new `talklong` and `achievements`), independently re-verified
+(`BUILD.sh`, `BUILD-engine.sh`, `hostfree.py`, `tests/engine.js` 9445/0,
+`tools/products.js`, `tools/orphans.js`, `workflow-lint.py`) before
+merging.
 
 Body map's 4 real unstaffed engineering gaps (mask face selection, mask
 naming collision, Field-vs-Body-page color disagreement, empty character
