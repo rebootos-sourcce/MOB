@@ -61,27 +61,33 @@ Was at 60% (3 of 5 tasks) before tonight's dispatch. Both open items closed:
 - **That same screenshot showed the Jim module at "undefined%" — a real board bug, not a Lance question.** The doc has 0 of 11 tasks marked done, but most of those 11 are review findings already closed out ("not a gap", "filed, no action", "already built") rather than open work — the done/total math was never meant to carry a real percent for a review doc shaped like this, so no `pct` field was ever set and the renderer shows `undefined`. Since writes to that board are off per his own instruction, this isn't getting fixed there; noting it here so it's not read as a mystery.
 - **Super-complex classification (SM16, TASKS.md): DONE, merged (#314, squash `2296a8ab1`).** His confirm — "Yes, with the descent super complexes. Just get it all wired in." — is now ruled in `TASKS.md`, dated and quoted exact. No code behavior needed fixing: the engine already carried this as data since 21 November (`trace.js`'s `TRACE_SHADOW.Lucifer`, `home:'ladder'`); `compute()`'s pairing logic never touched the ninth-circle row at all, and the `DESCENT` table's Shadow row carries no `fam`/`pair` field to begin with, so there was no code bug, only a documentation/ruling gap. Closed that gap: `compass.js`, `trace.js` and `codes.js` comments now state the ruling instead of calling it open, and a new `tests/trace.js` check fails if any `DESCENT` row but Psychopathy ever gains a `pair`, or if Shadow ever gains a `fam`/`pair` (verified against a deliberately broken build first). One real question stayed open rather than get folded in: Geryon (Fraud, SM15) sits on the ladder like everything else, but whether he's ALSO a two-piece super complex sharing Psychopathy's own pair is a separate, genuinely unresolved question — given its own line, SM17, not decided here. I independently re-ran `tests/engine.js` (9445/0) and `tests/trace.js` (485/0) on the merged branch before merging, matching the agent's own numbers exactly; `hostfree.py` clean on all three touched engine files; the 3 red browser gates (functional, design, insightrail) confirmed identically red on plain main, not caused by this change.
 
-## Address renames 99 and 108, his direct ruling 12 Dec
+## Address renames 99 and 108: DONE, merged and live
 
 "It's definitely not default. Remove default mode network. And knowing
 better than God is hubris. Change it to hubris... it's not ascension. Get
-rid of that forever. Change endless seeking to restless." **DONE, merged
-(#315, squash `49106b6d5`), live.** 108 is renamed Restless, nerve null.
-99's nerve is null (no more false default-mode-network claim), but **99's
-name is NOT changed** — the build agent found a real naming collision my
-own earlier check missed: address 89 is already named Hubris (`"i":89,
-"k":"Hubris","b":"Crown"`), confirmed directly off the live `nodes.js`.
-`codes.js` refuses two addresses sharing one name on purpose (name lookup
-has to resolve to exactly one row), so 99 stays "Knowing Better Than God"
-until you pick one of two real options: merge 99 into 89 (same address,
-one name), or give 99 a different word. Everything else in the ruling
-shipped: `figure.js`'s description no longer calls the default mode
-network one structure, `address-prose.json` kept 99 closed with a null
-nerve (same shape field anchors already use) and 108 open with its name
-and reasoning updated, `codes.js` got a new alias row so "Endless Seeking"
-still finds address 108 from the book's own old name, and five UI screens
-that assumed only a field anchor can have a null nerve are fixed. One
-real CI flake hit and cleared on this PR (see Deploy/live above).
+rid of that forever. Change endless seeking to restless." 108 is renamed
+Restless, nerve null (#315, squash `49106b6d5`). 99's nerve is null too
+(no more false default-mode-network claim), and its name is now
+**Defiance** (`932425d76`, deployed, confirmed), his own direct pick: two
+earlier candidates both turned out to already be real addresses (Arrogance
+is 34, Rebellion is 39, same as Hubris already being 89), so he picked
+from a free-word shortlist once the real collisions were found. Same
+pattern as 108: a new `codes.js` alias row so "Knowing Better Than God"
+still finds address 99 from the book's own old name, `address-prose.json`
+and `kbsay.js` updated, a new test closing the gap that nothing checked
+this rule or either rename before (99 renamed to Hubris in a copy is
+caught as a real collision). `figure.js`'s description no longer calls
+the default mode network one structure, and five UI screens that assumed
+only a field anchor can have a null nerve are fixed. One real CI flake
+hit and cleared on #315 (see Deploy/live above). Packed file now at
+1,999,698 bytes, 302 bytes of headroom left under the ceiling; the next
+content change will likely need the packer looked at.
+
+Left alone on purpose: `records/LOCATIONS.json` is a dated, unread sweep
+output from 8 November that already disagreed with 108's own rename too;
+editing one name by hand would misstate what that run produced, and
+nothing reads it, so it stays as a separate, named follow-up if it's ever
+wanted current.
 
 ## Foundation review, his direct question 12 Dec: does the 112-address schema hold
 
