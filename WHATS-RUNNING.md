@@ -252,9 +252,73 @@ and independent reviewer (no agent certifies its own code).
   frozen 200+60-pair test cohort from day one. Owns `stSrcSpeak`/voice
   paths and tests.
 
-All 4 dispatched. Body map's 4 real unstaffed engineering gaps (mask face
-selection, mask naming collision, Field-vs-Body-page color disagreement,
-empty character node) come after R04, per his explicit order.
+**All 4 reported back. Headline finding, his call, not a code change:**
+Agent 1 measured the real production route today (a live Reboot-OS
+diagnostic run, not a guess) and found the client already has the full
+V2 conversation layer built — real memory of what it said, can resolve
+"why do you keep saying that" — but the server has it switched off
+(`TALK_V2_ENABLED` not set). This is the single biggest lever for "Source
+AI doesn't listen/doesn't talk like a peer," and it's a real production
+behavior-and-cost change (a live server flag, not a merge), so it needs
+his own explicit go, not a silent flip. Separately, two agents
+independently confirmed the "ElevenLabs" references in CLAUDE.md, the
+October handoff doc and one `storyui.js` comment are all stale — live
+voice has been OpenAI TTS for a while, client and server already agree
+with each other; only the docs/comments are wrong.
+
+What each agent actually built, real and gated (full integration PR
+pending, see below):
+
+- **Agent 1 (runtime/delivery):** found and fixed one real silent gap —
+  a turn truncated at the 600-character cap was the one truncation
+  reason never told to the person (every other reason already is). Two
+  guarded one-line fixes, new test `tests/talklong.js`, 9/9 twice.
+- **Agent 2 (dialogue/policy):** named the existing style-vs-safety rule
+  split explicitly (`TALK_RULES`) and found a real bug while measuring
+  it first, per the method: a bare `'great'` in the praise-word list was
+  false-holding ordinary, non-praising lines ("there's a great deal in
+  this entry..."). Fixed, re-measured, the real safety case stayed held.
+  Audited 8 more R3 tasks and found them already satisfied by existing
+  code — nothing rebuilt where nothing was missing. Wrote
+  `SOURCE-R04-TDD-LEDGER.md` reconciling this spec against the one on
+  file.
+- **Agent 3 (evidence/knowledge):** verified canon retrieval already
+  refuses to fabricate (probed with a made-up term, got a clean refusal,
+  not an invented answer), then built the one real missing piece — a
+  Journal-surface claims-grounding function matching the pattern the
+  Insight surface already has, so a Journal reply can't claim a feeling
+  the entry never stated. Caught and fixed a real cross-agent file
+  contamination in its own branch before reporting (a stray line from
+  another agent's in-progress file leaked into a shared export list);
+  flagged that every other branch needs the same check before merging,
+  not just a trusted gate log.
+- **Agent 4 (voice/social/acceptance):** confirmed the greeting-once
+  rule is already correct in code (couldn't confirm live in-browser
+  tonight, host contention); built a frozen 36-case/10-pair test cohort
+  (v1, versioned, meant to grow); built a real heard-content ledger
+  (what was actually displayed vs. actually played); caught itself
+  mid-task writing a wrong cohort case about crisis-line interruption,
+  re-read the real code, corrected it, and surfaced the real open
+  question instead (should a crisis line be interruptible, unlike an
+  ordinary reply?). Also confirmed a pre-existing `tests/voicefall.js`
+  failure is host-contention (Chromium getting OOM-killed under tonight's
+  concurrent agent load), not a logic defect, on unmodified main.
+
+**Operational note, for the record:** `/home/user/MOB` is a shared,
+mutable checkout; running four agents in it concurrently caused real
+cross-contamination (uncommitted changes from one agent landing in
+another's `git stash`/commit) until each agent moved to its own isolated
+worktree. All four ultimately did. Noted so the next multi-agent round
+starts isolated from the first agent, not the fourth.
+
+**Integration now running:** one agent merging all four branches, resolving
+the one real overlap (two agents both touched `storyui.js`, at different,
+non-overlapping functions), rebuilding, running the full gate suite, and
+opening one combined PR for independent verification before merge.
+
+Body map's 4 real unstaffed engineering gaps (mask face selection, mask
+naming collision, Field-vs-Body-page color disagreement, empty character
+node) come after R04, per his explicit order.
 
 ## Open items needing Lance's own call (not a team pick)
 
@@ -265,6 +329,8 @@ empty character node) come after R04, per his explicit order.
 - "Atune Studio" (Electron app, 287 files, 2 open PRs): is this a real product line?
 - The ~19 unreviewed Reboot-OS PRs beyond the r07 branch above: nobody is reviewing them. Needs an owner assigned, not necessarily him.
 - Small, real, low-priority: the r07 branch's one genuine fix (a TOCTOU race in `prac.js`'s scope/snapshot reads during a concurrent revoke) is worth cherry-picking on its own. Not done tonight, named so it isn't lost.
+- **The real lever for Source AI's listening/peer-talk problem: flip `TALK_V2_ENABLED` on the Reboot-OS server.** Already built on both sides, measured live today. This is a production behavior/cost change, not a code merge — needs your explicit go.
+- Stale "ElevenLabs" references (CLAUDE.md, the October handoff doc, one `storyui.js` comment): live voice has been OpenAI for a while. Small doc fix, not urgent, naming it so it stops confusing the next pass.
 
 ## Mailbox note, 12 Dec, not urgent, no action by this session
 
