@@ -568,7 +568,6 @@ var SRC_LINE_SELF=['i feel','i felt','i am feeling','im feeling','i remember','i
    done, not a thing been. A verdict word anywhere in Source AI's own voice
    is held too, because "That was lazy of you." puts the label on without
    the "you are". */
-var SRC_LINE_YOUARE=['you are','youre','you re'];
 var SRC_LINE_LABEL_ON=['a','an','so','such','the','one','kind','type','just','too','very','basically','truly',
  'clearly','obviously','definitely','being','always','never','totally','completely'];
 var SRC_LINE_SKIP=['still','really','not','also','both'];

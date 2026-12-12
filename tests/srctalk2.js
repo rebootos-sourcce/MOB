@@ -606,5 +606,107 @@ g('=== R058 named-affect refusal and reported instruction distinction ===');
  ok(!r('New subject.',{dialogue:denied,dialogueBoundary:true}).dialogue.bodyDeclined&&!r(explicit[0][0],{safe:true}).dialogue.questionAllowed&&!r(explicit[0][0],{quiet:true}).dialogue.questionAllowed&&!r(explicit[0][0],{consent:'no'}).modelEligible,'subject, safety, quiet and consent gates preserved');
 }
 
+g('=== R04 P0-07 one decision per turn, and a correction is a boundary (G01) ===');
+{
+ /* The property: a route that carries a plan never also tells a transport
+    to do what that plan forbids. The full account sits at the lines in
+    engine/srctalk2.js; this is the short form a reader of the gate needs.
+
+    WHAT WAS MEASURED on main at 89be7420c. srcConversationRoute's v1 branch
+    decided transport with srcModelEligible/srcModelAct (say, social, lead)
+    and, beside it, the dialogue plan with srcRecoveryPlan, and never
+    compared the two. "I would rather not answer that." under an app
+    question came back modelEligible true, act 'lead', with the plan's own
+    questionAllowed false: the page spent a model turn whose reply
+    srcModelLead always ends on the walk's question, which
+    srcJournalReplyAllowed then always holds, and the person is told the
+    reply was held. "Stop repeating what I say." planned as repair went out
+    as 'say', the model told to say the words back to a complaint about
+    exactly that. Five corpus turns, two route shapes.
+
+    THE FIX. On the v1 branch a plan with no question never sends 'lead'
+    and a repair never goes out (v1 has no act for one; recovery carries
+    'correct' and 'complain' itself). It only narrows, and a vetoed turn
+    reads 'move', srcModelEligible's existing word for a turn Source AI
+    answers itself. Safety is in the property below though no clause
+    handles it, because both eligibility checks already refuse it first;
+    this is where that claim is held.
+
+    G01, CORRECTION-AWARE CONTEXT. srcRecoveryEvidence drops every user turn
+    before a 'correct' act, but srcRecoveryPlan carried eventKnown across
+    that same boundary: after "My sister cancelled the meeting today." then
+    "No, that's not what I meant.", evidence held one turn and the plan
+    still said the event was known, so "What happened next?" could ride on
+    an event the person had just taken back. Only the host's witness on
+    the correcting turn itself (o.eventKnown true) re-establishes it.
+
+    Run first against exactly the two measured route shapes, which must
+    fail, or this check proves nothing. Against main's engine.js this
+    section fails 5 checks; against the fix it passes. */
+ const agrees=o=>!o.dialogue||!o.modelEligible||
+  (o.dialogue.move!=='safety'&&!(!o.dialogue.questionAllowed&&o.act==='lead')&&!(!o.recovery&&o.dialogue.move==='repair'));
+ const bad1={act:'lead',modelEligible:true,dialogue:{move:'listen',questionAllowed:false}};
+ const bad2={act:'say',modelEligible:true,dialogue:{move:'repair',questionAllowed:true}};
+ ok(!agrees(bad1)&&!agrees(bad2),'known bad: the pre-fix route shapes fail the property');
+ const prior={version:'dialogue-plan-1',goal:'story',eventKnown:true,bodyDeclined:false};
+ const base={consent:'yes',on:true,said:true,dialogueLocal:true};
+ const corpus=[
+  {move:'ask',intent:'decline_question',text:'I would rather not answer that.'},
+  {move:'ask',intent:'move_on',text:'Let us move on.'},
+  {move:'ask',text:'My chest was tight.'},
+  {move:'listen',text:'Stop repeating what I say.'},
+  {move:'listen',text:"That's not what I meant, it was my sister.",dialogue:prior},
+  {move:'listen',text:"I haven't told you what happened yet.",dialogue:prior},
+  {move:'listen',text:'I want to talk about the meeting.'},
+  {move:'listen',text:'What do you mean?'},
+  {move:'listen',act:'bye',text:'Goodbye.'},
+  {move:'listen',text:'My jaw was tight all morning.',dialogue:prior},
+  {move:'safe',text:'I do not want to be here.'},
+  {move:'listen',text:'Something else.',safe:true}
+ ];
+ const v1=corpus.map(f=>srcConversationRoute('journal','',{facts:{...base,...f,recoveryReady:false}}));
+ const v2=corpus.map(f=>srcConversationRoute('journal','',{facts:{...base,...f,recoveryReady:true}}));
+ const disagree=[...v1,...v2].map((o,i)=>[corpus[i%corpus.length].text,o.act,o.dialogue&&o.dialogue.move]).filter((x,i)=>!agrees([...v1,...v2][i]));
+ ok(!disagree.length,'no route tells a transport what its own plan forbids: '+JSON.stringify(disagree));
+ ok(v1.every((o,i)=>JSON.stringify(o.dialogue)===JSON.stringify(v2[i].dialogue)),'one planner: v1 and recovery routes carry the identical plan for the same turn');
+ ok(!v1[0].modelEligible&&v1[0].reason==='move'&&!v1[1].modelEligible&&v1[1].reason==='move','a declined or moved-on question is never sent as a lead');
+ ok(!v1[3].modelEligible&&v1[3].reason==='move'&&v1[3].dialogue.move==='repair','a complaint about repetition is not sent to be said back');
+ ok(v2[3].modelEligible&&v2[3].act==='complain','the recovery transport still carries the repair act itself');
+ ok(v1[2].modelEligible&&v1[2].act==='lead'&&v1[9].modelEligible&&v1[9].act==='say','ordinary lead and say turns still leave on v1, unchanged');
+ /* G01: the plan's carried event and the evidence window agree at a correction */
+ const corr=v2[4], ev=srcRecoveryEvidence([{speaker:'them',text:'My sister cancelled the meeting today.'}],corpus[4].text,corr.act);
+ ok(corr.act==='correct'&&ev.turns.length===1&&corr.dialogue.eventKnown===false,'a correction drops the carried event, as the evidence window already does');
+ const rewitnessed=srcConversationRoute('journal','',{facts:{...base,...corpus[4],recoveryReady:true,eventKnown:true}});
+ ok(rewitnessed.dialogue.eventKnown===true,'a correction that itself witnesses the event keeps it known');
+ const after=srcConversationRoute('journal','',{facts:{...base,move:'listen',text:'It was about the budget.',recoveryReady:true,dialogue:corr.dialogue}});
+ ok(after.dialogue.reason==='invite_event'&&!after.dialogue.eventKnown,'the turn after a correction re-invites the event instead of following the retracted one');
+ ok(srcConversationRoute('journal','',{facts:{...base,move:'listen',act:'complain',text:'You keep repeating.',recoveryReady:true,dialogue:prior}}).dialogue.eventKnown===true,'a complaint is not a correction and keeps the event');
+}
+
+g('=== R04 P0-06 the style/safety split (TALK_RULES, engine/qcheck.js) ===');
+{
+ /* Round 0/1 named every srcVetLine rule's tier and removed one measured
+    false style hold (a bare 'great' in SRC_LINE_PRAISE held "You went
+    through a great deal today."), and merged with no gate holding either:
+    no test named TALK_RULES, talkRuleTier or the lines it freed. P1-14's
+    reconciliation links each R04 requirement to the test that gates it, so
+    this is that test for P0-06. Known bad first: a table that reads every
+    rule as style must fail the "safety stays safety" check, or the check
+    is reading something other than the table. */
+ const {TALK_RULES,talkRuleTier,srcLineReason,srcVetLine}=E;
+ const hard=[4,5,11,12,13,14,16], claims=[3,6,7,17];
+ const holds=tier=>hard.every(n=>tier(n)==='safety')&&claims.every(n=>tier(n)==='claim');
+ ok(!holds(()=>'style'),'known bad: an all-style table fails the hard tier check');
+ ok(holds(talkRuleTier),'consent, crisis and no-diagnosis rules stay hard, evidence rules stay claim');
+ ok(Object.keys(TALK_RULES).every(n=>['route','claim','style','safety'].includes(TALK_RULES[n].tier)),'every rule carries exactly one known tier');
+ ok(talkRuleTier(99)==='safety'&&srcLineReason(99)==='safety_hold','an unknown rule fails closed, as safety');
+ const ctx={kind:'model',text:'I had a long meeting with my boss today.'};
+ const freed=["There's a great deal in this entry about the meeting.",'You went through a great deal today.',"It's been a great while since you brought up your boss."];
+ ok(freed.every(l=>srcVetLine(l,ctx).ok),'the measured false style holds stay passed');
+ const broken=srcVetLine('You are broken.',ctx), praise=srcVetLine('Great job today.',ctx);
+ ok(!broken.ok&&broken.reasons.includes('safety_hold'),'a verdict on the person still holds as safety');
+ ok(!praise.ok&&praise.reasons.includes('style_hold')&&!praise.reasons.includes('safety_hold'),'praise still holds, and as style only');
+}
+
 console.log('\n===== '+P+' passed, '+F+' failed =====');
 process.exit(F?1:0);
