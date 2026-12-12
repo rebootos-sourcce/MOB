@@ -38,19 +38,107 @@ Was at 60% (3 of 5 tasks) before tonight's dispatch. Both open items closed:
 - **That same screenshot showed the Jim module at "undefined%" — a real board bug, not a Lance question.** The doc has 0 of 11 tasks marked done, but most of those 11 are review findings already closed out ("not a gap", "filed, no action", "already built") rather than open work — the done/total math was never meant to carry a real percent for a review doc shaped like this, so no `pct` field was ever set and the renderer shows `undefined`. Since writes to that board are off per his own instruction, this isn't getting fixed there; noting it here so it's not read as a mystery.
 - **Super-complex classification (SM16, TASKS.md): DONE, merged (#314, squash `2296a8ab1`).** His confirm — "Yes, with the descent super complexes. Just get it all wired in." — is now ruled in `TASKS.md`, dated and quoted exact. No code behavior needed fixing: the engine already carried this as data since 21 November (`trace.js`'s `TRACE_SHADOW.Lucifer`, `home:'ladder'`); `compute()`'s pairing logic never touched the ninth-circle row at all, and the `DESCENT` table's Shadow row carries no `fam`/`pair` field to begin with, so there was no code bug, only a documentation/ruling gap. Closed that gap: `compass.js`, `trace.js` and `codes.js` comments now state the ruling instead of calling it open, and a new `tests/trace.js` check fails if any `DESCENT` row but Psychopathy ever gains a `pair`, or if Shadow ever gains a `fam`/`pair` (verified against a deliberately broken build first). One real question stayed open rather than get folded in: Geryon (Fraud, SM15) sits on the ladder like everything else, but whether he's ALSO a two-piece super complex sharing Psychopathy's own pair is a separate, genuinely unresolved question — given its own line, SM17, not decided here. I independently re-ran `tests/engine.js` (9445/0) and `tests/trace.js` (485/0) on the merged branch before merging, matching the agent's own numbers exactly; `hostfree.py` clean on all three touched engine files; the 3 red browser gates (functional, design, insightrail) confirmed identically red on plain main, not caused by this change.
 
+## Address renames 99 and 108, his direct ruling 12 Dec
+
+"It's definitely not default. Remove default mode network. And knowing
+better than God is hubris. Change it to hubris... it's not ascension. Get
+rid of that forever. Change endless seeking to restless." **IN PROGRESS**,
+build agent dispatched, not yet merged: address 99 name -> Hubris, nerve ->
+null (no false single-structure claim); address 108 name -> Restless,
+nerve -> null. Touches `nodes.js`, `figure.js`, `address-prose.json`,
+`codes.js`, plus a repo grep for the old names. Checked for a naming
+collision first: NODES row 90 is "Spiritual Pride", not Hubris, so the new
+name is free. Will be independently re-verified (engine.js, the
+address-prose checker, hostfree.py) before merge, same as every PR tonight.
+
+## Foundation review, his direct question 12 Dec: does the 112-address schema hold
+
+His words: "is the schema robust enough... does our foundation hold...
+nervous system is harmonic, the plexus system is geometric, the awareness
+is the zeitgeist." Three research agents dispatched, one at a time per his
+own pacing. All 3 back.
+
+- **Harmonic, app-wide: partly, and now precisely measured.** All 112
+  addresses already have a real fixed tone (`releaseRegister`,
+  `practice.js`), heard on touch across the Field, Body page, Compass,
+  Insight panel and Release — that part really is app-wide. What is NOT
+  app-wide: turning a person's own charge into a harmonic *reading* lives
+  only on the Avatar's Harmonics screen and the release results card
+  (`ahsOf`, `harmonic.js`, 7 seats only, the 4 field anchors excluded on
+  purpose since they carry no charge of their own). One real fork found and
+  flagged: the Avatar's reading weights by how clear each seat is; the
+  Insight panel's default hum weights by how much charge it holds — opposite
+  rules, same question, needs a team pick on which is canonical before a
+  112-wide reading gets built. Two stale comments found and will need a
+  one-line fix (`harmonic.js` gives the wrong reason for excluding the
+  anchors; `practice.js` says no address sits on an anchor's tone, address
+  108 now does, same pitch as Crown). Nothing structurally blocks building
+  `chord-of-function`/`cq-frequency-112` the rest of the way; these are the
+  tracked, not-yet-built tasks they'd close.
+- **Awareness = zeitgeist: no, not even partially.** Checked every real
+  computed "Awareness" in the engine (`compute.js`'s `r.Y`, read by the
+  Field rail and the avatar dials) and the book's own text. Every one of
+  them, code and manuscript alike, is about one person's own internal
+  state. Nothing anywhere aggregates across people. The book has one single
+  undeveloped sentence calling Awareness "the Noosphere contact point,"
+  but it still frames that as information entering one person, not a
+  reading of a collective field. This is a new idea with no existing
+  scaffolding to build on, not a renaming of something already there.
+- **Schema itself: holds, with three real cracks, none needing a version
+  bump.** Every one of the 112 addresses has a row and an ID that never
+  moves, no gaps. The cracks: (1) "where is this address" has three
+  disagreeing answers across the product — the seat it's filed under,
+  its real anatomical height, and (for saboteurs) three different seat
+  rules that agree on only 3 of 32 shared saboteurs; (2) the 112 tones
+  are ranked by height, not fixed — moving one address 15mm in a test
+  re-tuned six others, which is harmless while tones are only played
+  live but breaks the moment a 112-address signature gets hashed or
+  stored for comparison, same risk the 7-seat system already solved with
+  a version stamp; (3) charge itself has three different label sets
+  (the node table's 8, the fetter's 9, the book's vendored 10), disagreeing
+  at 66 of 112 addresses, plus field anchors 109-112 are numbered
+  differently between MOB and the book's own `canon.json` (MOB's own
+  numbering is the intended cross-product contract, schema v2, already
+  his call). 72 of 112 addresses have no engine-read nerve path between
+  them yet, but that's a content gap (no source for the curve), not a
+  structural one — nothing in the engine reads one address as "next to"
+  another today regardless. No real "awareness = zeitgeist" layer exists
+  here either, confirmed independently by this agent and the one above.
+
+## Dormant-systems sweep, his direct instruction 12 Dec: findings in, action plan next
+
+All three research agents are back. Full synthesis and a prioritized action
+list owed next, not yet written up. Headline findings: Source AI's entire
+voice-intelligence layer ships in every build with zero UI callers and an
+unanswered 3-way owner decision already logged (keep/trim/wait) in
+`DECISIONS.md`; a finished Achievements UI page sits on an unopened branch;
+`spiralAt` (merged hours earlier) already has zero callers, same shape as
+`auricField` before it was wired; the live funnel quiz carries its own
+copy of the 59-question data table that's drifted from the engine's own
+copy in 10 of 59 statements; ~19 unreviewed Reboot-OS PRs hold real
+billing/consent server code; a separate "Atune Studio" Electron app (287
+files, PRs #205/#285) exists with no owner decision anywhere on whether
+it's a real product; several PRs already merged into main were never
+closed. Full detail in the agents' own reports; this line is the pointer
+until the write-up lands.
+
 ## Next in queue, per Lance's stated order
 
 1. ~~Finish accounts-cycle-reminder (PR #139)~~ DONE, merged.
 2. ~~Content depth pass~~ DONE, see above, both PRs merged.
 3. ~~Compare harmonic-unification vs the Jim document~~ DONE, see above, needs Lance's one-line confirm.
 4. ~~SM16 descent wiring~~ DONE, see above.
-5. **Working on now:** full-repo sweep for other built-but-never-wired systems (the law-to-shadow crosswalk precedent).
-6. Source AI listening — flagged critical, not yet scoped.
+5. ~~Full-repo dormant-systems sweep~~ research DONE, see above, action plan owed next.
+6. ~~Foundation/schema review~~ research DONE, all 3 agents back, see above. **Still running: the 99/108 renames** (build agent). Source AI R04 listening is next after that lands, but its own documented start gate is "body map live," and body map is at 70% (16 of 23), not live — flagging this gate conflict rather than silently skipping or silently blocking.
+7. Harmonic unification's remaining 9 open build tasks, after R04.
+8. Body map's 4 real unstaffed engineering gaps (mask face selection, mask naming collision, Field-vs-Body-page color disagreement, empty character node) — not yet dispatched despite saying so earlier; queued here for real this time.
 
 ## Open items needing Lance's own call (not a team pick)
 
 - Sound-bowl tone question, from his own 25 Sept ruling (`reviews/NEUROHARMONICS-SPEC.md` section 10), still unanswered.
 - Whether to wire the existing law-to-shadow-address crosswalk (built three times since October, deliberately never connected to real scoring) into live scoring now, with the same simulation-validation rigor the current shadow math got.
+- Harmonic reading fork: weight by clarity (Avatar's rule) or by charge held (Insight panel's rule) for any future 112-wide harmonic reading. Both are real, built, and disagree.
+- Source AI R04 listening is next in his stated order, but its own start gate says body map must be live first and body map is at 70%. Start R04 anyway, or finish body map's 4 open engineering gaps first?
 
 ## Mailbox note, 12 Dec, not urgent, no action by this session
 
