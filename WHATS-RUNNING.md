@@ -370,11 +370,20 @@ dispatched on round 2-4 tasks: Agent A (runtime/delivery), Agent B
   (fresh merge against main, `engine.js` 9445/0, `srctalk2.js` 217/0,
   `chordfunc.js` 22/0, `torusaura.js` 40/0, build clean, packed 1,999,248
   bytes), CI green, merged to main (commit `c9e062c36`). Deploy to
-  atuned.world not yet confirmed live as of this write, still finishing.
-- **Agent C: reported, not yet merged.** PR #318 (canon cited by id and
-  version with provenance, shared surface route held). Not yet
-  independently re-verified against current main.
-- **Agent A: still running.**
+  atuned.world confirmed live.
+- **Agent C: reported, re-verify and merge in progress.** PR #318 (canon
+  cited by id and version with provenance, shared surface route held).
+  Went conflicted against main once #320 merged (normal, same generated-file
+  pattern every round-2 PR hits). A second agent is independently
+  re-verifying and merging it now, in its own worktree.
+- **Agent A: reported, re-verify and merge in progress.** PR #321 (latency
+  baseline by cohort, proof that animation never blocks a reply but does
+  compete for CPU under load, a reason code on every silence in
+  `stSrcSpeak`). Same conflict, same reason. A second agent is
+  independently re-verifying and merging it now, in its own worktree,
+  including the two edits the agent flagged as going slightly beyond
+  timing code, checked against #320's and #318's own changes to the same
+  conversation files before anything merges.
 
 ## Harmonizer tone: IN PROGRESS, his direct pick tonight
 
@@ -401,11 +410,19 @@ context instead of one per voice; the filter dropped since it was not
 doing real work; levels and timing picked to keep today's loudness
 exactly and not clip when several voices stack.
 
-**Build: IN PROGRESS.** Dispatched with the full spec to build it into
-`insharm.js` for real, run the existing browser gates (`tests/insharm.js`,
-`tests/avharm.js`, `tests/sound.js`, `tests/insightrail.js`), fix a known
-stub in `tests/sound.js` that will need updating to the new voice shape,
-hold the packed-size ceiling, and open a PR. Not merged yet.
+**Build: IN PROGRESS, committed locally, not yet pushed or opened as a
+PR.** Built into `insharm.js` for real: every voice is three sines
+(tone, octave, fifth); octave and fifth swell in only while exactly one
+tone is sounding and ease back down, two or more tones stay bare sines
+exactly as today; one shared reverb bus built once per audio context,
+not one per voice; no filter on any tone, since it did nothing audible
+at the app's real pitches. No pitch changed anywhere. The packed file
+came out 70 bytes over the 2,000,000 ceiling, so a flagged-dead function
+(`coreAt`, zero callers) was removed for margin, landing at 1,999,942.
+`tests/sound.js`'s `insHarmVoice` stub updated to the new voice shape.
+Still running its own full gate sweep (`tests/engine.js`, `insightread`,
+`insharm`, `sound`, `avharm`, and this repo's full pre-commit list)
+before it pushes and opens a PR. Not merged, not deployed.
 
 ## Harmonic unification: IN PROGRESS, his order item 2 ("harmonic stuff second")
 
