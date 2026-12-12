@@ -18,7 +18,7 @@ real CI run, never a guess.
 
 ## Deploy / live
 
-- **Live now:** deploy running for `2296a8ab1` (SM16 merge, #314). Confirm with `curl -sL https://atuned.world/atuned.html | grep data-build` once the run completes.
+- **Live now:** commit `b78b606c0`, confirmed by `curl -sL https://atuned.world/atuned.html | grep data-build` reading `v1 b78b606 2026-12-12 07:50`.
 - Last six PRs merged tonight: #309 (hyper-complex ordering), #310 (downward spiral inversion read), #311 (accounts record sync), #313 (engineering depth joins), #312 (112-address prose), #314 (SM16 descent ruling), plus three direct-to-main fixes: two CI-registry fixes after #311 (`b881750`, `d409cdf`) for a gate-wiring miss and a hardcoded sandbox chromium path, and the 25/99/109/110/112 address-prose closures (`b2dda7341`, `2cdf066d6`). All caught by real CI failures or Lance's own direct catches, independently verified before pushing.
 
 ## Active right now
