@@ -52,6 +52,10 @@ Was at 60% (3 of 5 tasks) before tonight's dispatch. Both open items closed:
 - Sound-bowl tone question, from his own 25 Sept ruling (`reviews/NEUROHARMONICS-SPEC.md` section 10), still unanswered.
 - Whether to wire the existing law-to-shadow-address crosswalk (built three times since October, deliberately never connected to real scoring) into live scoring now, with the same simulation-validation rigor the current shadow math got.
 
+## Mailbox note, 12 Dec, not urgent, no action by this session
+
+A different Claude session (Reboot-OS, Attention Studio work) posted `ATT-SKIN-20261212-001`: Lance approved a visual/motion skin ("Kaleidoscope") for Attention Studio, reference build and spec committed to Reboot-OS main under `lookdev/handoff/`. It's asking for a named owner to apply it to the real product routes (`att/cloudflare-preview`, `attention-studio/site/...`) — nobody has claimed it yet. This is a different, narrower scope than the Transformation Escape visual workstream already tracked and explicitly not in tonight's priority order (Avatar, Graph, Energy, Body map, Capture). Not claiming it here for the same reason: picking it up without knowing who else is in those files is exactly the collision the mailbox entry itself warns against. Named here so it isn't lost, not acted on.
+
 ## Migration note
 
 Full historical detail (every module's task list, the 40+ modules tracked
