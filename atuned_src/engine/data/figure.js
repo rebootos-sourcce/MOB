@@ -143,7 +143,12 @@ var ANAT=[
     structure share its two halves rather than landing on each other. */
  {s:'Cerebral cortex, and the lobe and regions inside it', ids:[94,106,93,89],
   h:[[30.6,15.1],[-30.3,14.8]]},
- {s:'Default mode network, its core regions', ids:[99], h:[[-18.5,12.5],[21.2,14.8]]},
+ /* 99 said "Default mode network, its core regions" until 12 December, as
+    though the network were one structure. It is a set of connected regions,
+    and the owner ruled the name off the address (nodes.js, n null). The two
+    points are unchanged: the second pass's atlas centroids for those core
+    regions, which is all this row ever measured, so only the sentence moved */
+ {s:'No one structure. Atlas centroids of connected regions', ids:[99], h:[[-18.5,12.5],[21.2,14.8]]},
  {s:'Temporal lobe', ids:[102], h:[[42.5,-20.0],[-41.8,-20.2]]},
  {s:'Hippocampus', ids:[104], h:[[-25.4,-15.0],[27.0,-14.9]]},
  /* measured as the ventral diencephalon, which holds the hypothalamus. The
@@ -172,7 +177,9 @@ var ANAT=[
     nerves leave the pons, inside the reticular formation's own span. */
  {s:'Midbrain: dorsal raphe, oculomotor nerve', ids:[92,77], h:[[0.5,-16.5]]},
  {s:'Brainstem: reticular formation, trigeminal and abducens nerves', ids:[96,81,78], h:[[0.6,-34.0]]},
- /* Ascension Column is not anatomy (BQ). It stands where it is filed. */
+ /* 108 named the Ascension Column until 12 December, which is not anatomy
+    (BQ), and the owner ruled the name off for good (nodes.js, n null). It
+    stands where it is filed. */
  {s:'No structure. Filed at the Crown', ids:[108], at:'crown'},
  /* Torso. The addresses sourced to a vertebral level, by the passes and,
     since 12 November, by the atlas. */

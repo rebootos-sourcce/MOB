@@ -379,6 +379,10 @@ const CODE_ALIAS=[
  ['canon','address','Knowing Better than Source','99',"canon.json's Source for God. MOB names it Knowing Better Than God"],
  ['canon','address','Fear of Source','102',"canon.json's Source for God. MOB names it Fear Of God"],
  ['canon','address','Anger at Source','103',"canon.json's Source for God. MOB names it Anger At God"],
+ /* 108's old name, kept finding it. Its old nerve, the Ascension Column, and
+    99's, the Default Mode Network, get no row: the door has no nerve kind
+    (CODE_KINDS), and both rows carry n null now (nodes.js says why) */
+ [['canon','book','mob'],'address','Endless Seeking','108',"canon.json and the book (v192 line 8883) name this Crown address so, and MOB did until 12 December, when the owner renamed it Restless, his words: \"Change endless seeking to restless.\""],
  [['canon','book'],'address','109','112',"canon.json and the book (v192 line 8886) number the field nodes in another order. Their 109 is Gaia Gateway, MOB's 112"],
  [['canon','book'],'address','110','111',"canon.json and the book number the field nodes in another order. Their 110 is Earth Star, MOB's 111"],
  [['canon','book'],'address','111','109',"canon.json and the book number the field nodes in another order. Their 111 is Soul Star, MOB's 109, Sol Star"],

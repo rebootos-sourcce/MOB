@@ -24,8 +24,8 @@ table. Of the 108 somatic addresses:
          proto/anatomy-ref/measure.js against a real page; either one fails
          if a row has drifted. BUILD.sh runs neither: this file used to say
          measure.js "fails the build", and it never did). One more, 108
-         (Ascension Column), is explicitly filed with no anatomy at all
-         (`at:'crown'`).
+         (Restless, which named the Ascension Column until 12 December), is
+         explicitly filed with no anatomy at all (`at:'crown'`).
     some have NO derived coordinate. They live only in
          atuned_src/ui/map.js as BMPROP, hand-researched estimates from
          standard anatomy, never measured, which the comment there calls
@@ -45,8 +45,9 @@ is allowed to be approximate. This file's job is to replace "roughly" with
 "sourced," not to overturn the ruling that a shared place is fine.
 
 **The nerve NAMES are a separate, worse problem than the coordinates.**
-`atuned_src/engine/data/nodes.js`: every one of the 108 somatic rows has a
-non-null `n` (a specific nerve/plexus name) beside its seat label `b`. Three
+`atuned_src/engine/data/nodes.js`: every one of the 108 somatic rows had a
+non-null `n` (a specific nerve/plexus name) beside its seat label `b`, until
+99 and 108 took `null` on 12 December (the log below). Three
 regional audits (TASKS.md, BI3a addresses 49-75, BI3b addresses 76-108,
 BI3c addresses 1-48) checked every one of those 108 names against real
 anatomical reference identifiers (UBERON, FMA, SNOMED CT, an NIH atlas) and
@@ -658,6 +659,23 @@ anatomy). research.js gained DUP and ONEBODY. Held: 5, 24 and 30 stand on
 their place (vesical plexus, hypogastric nerves, rectal plexus); the
 ontology hosts (EBI OLS) were refused by this session's network. No
 coordinate moved.
+
+**Used, 12 December: 99 and 108 carry no structure name, the owner's ruling.
+No page newly read.** His words, on 99: "It's definitely not default. Remove
+default mode network. And knowing better than God is hubris. Change it to
+hubris." On 108: "Okay, it's not ascension. Get rid of that forever. Change
+endless seeking to restless." Both `n` are `null`, the value the field anchors
+already carry, because NOSTRUCT already said neither names one structure.
+tests/anatomy.js group 6 allows a null somatic `n` only where NOSTRUCT lists
+the address, PINNED holds both at null, and two known bad cases hold the rule
+(a null on 16, a real structure, and the old name typed back onto 108). 99's
+ANAT row keeps its atlas centroids; only its sentence moved, so it no longer
+calls the network one structure. 108 is named Restless. **One trap met:** 99's
+new name, Hubris, is already address 89's, and codes.js refuses two addresses
+one name (the codes door resolves a name to one address), so 99's `k` was held
+for his call. Before renaming any address's `k`, grep NODES for the new name,
+not only for the old one. Read off group 6 on the day: 0 still name no real
+structure by a false name; 99 and 108 name none.
 
 *(Extend this log, don't replace it, as more parts arrive or more pages
 get confirmed. Cite page numbers as PRINTED in the book, not a PDF file's

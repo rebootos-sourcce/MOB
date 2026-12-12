@@ -4661,7 +4661,9 @@ function relRender(){
      a percent. Just a number." crNode's own bare format. */
   var plate='<div class="rel-plate" style="--c:'+c+'">'+crNode(Object.assign({},n,{sq:sqNow}),'xs',{raw:sqNow.toFixed(1)})
    +'<span><span class="rel-node" style="color:'+c+'">'+esc(n.k)+'</span>'
-   +'<span class="rel-sub">'+esc(n.b)+' · '+esc(n.n||'')+'</span>'
+   /* 99 and 108 carry n null since 12 December (nodes.js), which left
+      "Crown · " with nothing after the dot */
+   +'<span class="rel-sub">'+esc(n.b)+(n.n?' · '+esc(n.n):'')+'</span>'
    /* "PASS 2 OF 100 · ADDRESS 1 OF 3 · 600 RELEASE LINES THIS SESSION" IS
       GONE, 1 December, struck on his screenshot. The row number on the live
       line is the pass, and the top right already says how long is left. */

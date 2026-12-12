@@ -156,7 +156,10 @@ const PINNED={16:'Conus Medullaris', 28:'Lumbosacral Trunk',
     (OLDNAME), one disambiguated (AMBIG), one named for both bodies (ONEBODY) */
  10:'Posterior Branch of the Obturator Nerve', 20:'Anterior Branch of the Obturator Nerve',
  19:'Inferior Rectal Nerve', 15:'Lumbar Sympathetic Trunk', 35:'Abdominal Aortic Plexus',
- 25:'Uterovaginal or Prostatic Plexus'};
+ 25:'Uterovaginal or Prostatic Plexus',
+ /* added 12 December, the owner's ruling, both NOSTRUCT: no real structure,
+    so no name. null is pinned, so a name typed back in is a named diff */
+ 99:null, 108:null};
 /* The seats whose FLOWSEAT line this gate holds (group 6c), and the line each
    reads, pinned so a change to one is a named diff here. */
 const SEATLINE={root:'Coccygeal plexus', sacral:'Superior hypogastric plexus', solar:'Celiac plexus'};
@@ -357,7 +360,13 @@ function audit(D){
  info.nearest=near;
 
  /* 6 names */
+ /* null is honest only where the owner ruled that no real structure exists.
+    99 and 108 carry it since 12 December, on his word, where a name had
+    claimed one (nodes.js). NOSTRUCT alone is not enough: it also lists the
+    addresses whose false name was corrected to a real one, like 16, so the
+    row must carry his ruling. Anywhere else a null is a name lost, and fails */
  somatic.forEach(n=>{
+  if(n.n===null&&nostruct.has(n.i)&&nostruct.get(n.i).ruled)return;
   if(typeof n.n!=='string'||!n.n.trim())out.names.push('address '+n.i+' has no nerve name (n is '+JSON.stringify(n.n)+')');
   else if(n.n!==n.n.trim()||/\s{2,}/.test(n.n))out.names.push('address '+n.i+' has stray spaces in its name: '+JSON.stringify(n.n));});
  anchors.forEach(n=>{if(n.n!==null)out.names.push('field anchor '+n.i+' is outside the body and carries no nerve, and its n is '+JSON.stringify(n.n));});
@@ -509,7 +518,7 @@ g('5 · identical: no two addresses on one point unless the table says they shar
 if(I.nearest)say('closest two places in different rows: addresses '+I.nearest.a.join(',')+' and '+I.nearest.b.join(',')+', '+I.nearest.d.toFixed(2)+' units apart');
 ok(O.identical.length===0,'identical points: '+O.identical.join('; '));
 
-g('6 · names: a nerve name on every somatic address, and the open ones counted');
+g('6 · names: a nerve name on every somatic address, or null where the owner ruled none exists, and the open ones counted');
 say('research.js NOSTRUCT lists '+I.nostruct.length+' addresses that name no real structure: '+I.nostruct.join(', '));
 say('nodes.js records a correction beside '+I.corrected.length+' of them: '+I.corrected.join(', '));
 say(I.open.length+' still name no real structure, read as the first list less the second: '+I.open.join(', '));
@@ -621,6 +630,11 @@ const BAD=[
  ['a DUP name shared with a third address','dup',d=>{d.NODES.find(t=>t.i===1).n=d.NODES.find(t=>t.i===73).n;},[73]],
  ['a DUP rename with no correction recorded','names',d=>{d.fixed=d.fixed.filter(f=>f.i!==55);},[55]],
  ['the Crown claiming the pineal again','seat',d=>{d.FLOWSEAT.find(s=>s.k==='crown').vt='pineal, cortical';},[80]],
+ /* 12 December: null is allowed only on a NOSTRUCT row the owner ruled, so
+    a null on a real structure, or on a NOSTRUCT row with no ruling, is named */
+ ['a null nerve on an address research says is real','names',d=>{d.NODES.find(t=>t.i===1).n=null;},[1]],
+ ['a null nerve on a non structure nobody ruled','names',d=>{d.R.NOSTRUCT.find(r=>r.i===99).ruled=undefined;},[99]],
+ ['a name typed back onto a ruled null','names',d=>{d.NODES.find(t=>t.i===108).n='Ascension Column';},[108]],
  ['the Crown called a plexus again','seat',d=>{d.FLOWSEAT.find(s=>s.k==='crown').nv='Cranial plexus';},[]],
  ['the Crown text claiming a meeting of nerves again','seat',d=>{d.APC.find(c=>c.b==='Crown').d+=' It is a meeting point of nerves.';},[]],
  ['the Throat spotted at the suprasternal notch again','seat',d=>{d.FLOWSEAT.find(s=>s.k==='throat').seat='the suprasternal notch';},[]],
