@@ -306,6 +306,14 @@ jobs:
       # composition (engine/sourceai.js srcJournalClaimsOf). Node only.
       - name: Journal claims are grounded in what the entry actually said
         run: node tests/journalclaims.js 2>&1 | tee "$RUNNER_TEMP/gates/journalclaims.log"
+      # Source AI R04 P1-10, 12 December: canon cited by id, versioned, and a
+      # miss said as a miss (engine/sourceai.js srcCanonCite). Node only.
+      - name: canon retrieval is versioned, cited by id, and says when it has nothing
+        run: node tests/canoncite.js 2>&1 | tee "$RUNNER_TEMP/gates/canoncite.log"
+      # Source AI R04 P1-12, 12 December: Journal and Insight share identity
+      # and intent, never evidence. Two known route divergences pinned. Node only.
+      - name: Journal and Insight route the same turn the same way, scopes apart
+        run: node tests/sharedsurfaces.js 2>&1 | tee "$RUNNER_TEMP/gates/sharedsurfaces.log"
       # Source AI R04 P0-10, 12 December: the frozen voice/social test cohort
       # (tests/fixtures/source_r04_voice_cohort_v1.json), schema and
       # uniqueness only. Node only.
