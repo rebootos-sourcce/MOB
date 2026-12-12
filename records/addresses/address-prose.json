@@ -2863,21 +2863,63 @@
      "atuned_src/engine/data/nodes.js NODES row 111 (seat Field-Below)"
     ]
    }
-  }
- },
- "open": {
+  },
   "addr:25": {
    "nm": "Manipulation Through Emotion",
    "address": 25,
-   "missing": "anatomy",
-   "why": "No page of Rohen 7e read labels a uterovaginal or a prostatic plexus, and its index lists the uterine plexus only as venous (p.367). The name stands on standard anatomy alone (research.js ONEBODY), so no cited place sentence can be written. The book row exists (index.html L7948)."
+   "seat": "Sacral",
+   "nerve": "Uterovaginal or Prostatic Plexus",
+   "charge": "Anger",
+   "reviewState": "draft",
+   "ownerApproved": false,
+   "sourceStatus": "source-defined",
+   "anatomyTier": "chart",
+   "place": "Part of the group the engine's own body map places at Basti, above the pubic bone: the hypogastric plexuses, the pelvic splanchnic nerves that drive the bladder, and the ganglia inside the plexus. This address is that group's part for a body with a uterus; the prostatic plexus is the same place for a body with a prostate (research.js ONEBODY). No page of Rohen 7e labels either name on its own, so the citation is the plexus group it belongs to, not a dedicated plate.",
+   "reading": "The book ties this place to control. Held, it runs as emotional blackmail.",
+   "sources": {
+    "anatomy": [
+     "atuned_src/engine/data/figure.js ANAT row, ids [3,26,22,5,24,21,30,29,25], chart points m.basti and 112.belly",
+     "proto/anatomy-check/research.js ONEBODY (BI3c, 11 December): a real structure, present in one anatomical sex only"
+    ],
+    "book": [
+     "index.html L7948 (Appendix B master table: Manipulation Through Emotion, Uterovaginal Plexus, Control)",
+     "index.html L8061 (Appendix B card deck, wrong action: Emotional blackmail)"
+    ],
+    "engine": [
+     "atuned_src/engine/data/nodes.js NODES row 25 (a \"Control\", d \"Emotional blackmail\")"
+    ]
+   },
+   "sourceNote": "Closed 12 December: the engine's own ANAT row already carries a citable group placement (chart points m.basti, 112.belly) that the first prose pass did not use, holding out for a dedicated atlas page no source gives either name on its own."
   },
   "addr:99": {
    "nm": "Knowing Better Than God",
    "address": 99,
-   "missing": "anatomy",
-   "why": "A real network, not one structure (BI3b, research.js NOSTRUCT). Its best single hub, the precuneus, is in no page of Rohen 7e or its index, and the brain atlas regions behind its ANAT point are not named in this repository. The book row exists (index.html L8027)."
-  },
+   "seat": "Crown",
+   "nerve": "Default Mode Network",
+   "charge": "Resentment",
+   "reviewState": "draft",
+   "ownerApproved": false,
+   "sourceStatus": "source-defined",
+   "anatomyTier": "brain-atlas",
+   "place": "Not one structure. The default mode network is a pattern of connected brain regions, read here by the engine's own brain-atlas centroids for its core regions (figure.js ANAT row, h: coordinates). Its most cited single hub, the posterior cingulate cortex, is already address 95 in this table (research.js NOSTRUCT, BI3b).",
+   "reading": "The book ties this place to will. Held, it runs as arrogance.",
+   "sources": {
+    "anatomy": [
+     "atuned_src/engine/data/figure.js ANAT row, ids [99], brain-atlas centroids h: [[-18.5,12.5],[21.2,14.8]]",
+     "proto/anatomy-check/research.js NOSTRUCT (BI3b, kind none): a real network, not one structure; its hubs, such as the posterior cingulate, are already address 95"
+    ],
+    "book": [
+     "index.html L8027 (Appendix B master table: Knowing Better Than God, Default Mode Network, Will)",
+     "index.html L8076 (Appendix B card deck, wrong action: Arrogance)"
+    ],
+    "engine": [
+     "atuned_src/engine/data/nodes.js NODES row 99 (a \"Will\", d \"Arrogance\")"
+    ]
+   },
+   "sourceNote": "Closed 12 December: the engine's own ANAT row already carries real brain-atlas centroids for this address that the first prose pass did not use, holding out for a single-point atlas page a distributed network cannot have."
+  }
+ },
+ "open": {
   "addr:108": {
    "nm": "Endless Seeking",
    "address": 108,
