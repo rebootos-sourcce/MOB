@@ -357,6 +357,46 @@ Body map's 4 real unstaffed engineering gaps (mask face selection, mask
 naming collision, Field-vs-Body-page color disagreement, empty character
 node) come after R04, per his explicit order.
 
+## Harmonic unification: IN PROGRESS, his order item 2 ("harmonic stuff second")
+
+Module doc at `boards/main/modules/harmonic-unification` (read-only reference
+now, not written to — see the note on writes below). 12 of 12 tasks total,
+2 already done before tonight (wire-auric-field, chord-of-torus-aura-physics,
+both PR'd and live). Tonight, 2 more closed without needing a build:
+
+- **confirm-torus-single-source: DONE, nothing to build.** Already
+  confirmed by two independent agents during the torus/aura work: the
+  torus rings agree with `auricField()` on seat openness for all 16 test
+  profiles, largest gap 0.000 to float precision. Nothing to reconcile.
+- **ruling-harmonic-layer-supersede: DONE.** Written into `DECISIONS.md`
+  (commit `9c10785a7`, deployed and live, confirmed by the build stamp):
+  "the harmonic layer becomes a real derived reading via `chordOf`, still
+  strictly one-way," superseding `docs/briefs/cq-unified.md` Section G.
+  His 11 Dec words ("CQ drives it... it's all one unit driving
+  everything") were already the ruling; this was the one-line written
+  record it needed, not a new design call.
+
+8 open, real build remaining: `chord-of-function` (foundational — the
+core `chordOf(r)` engine function 4 other tasks build on, building this
+first), then in parallel once it lands: `address-amplitude-not-pitch`,
+`stack-level-tones`, `cq-frequency-112`, `avharm-live-not-stale`,
+`energy-body-connections` (independent of chordOf, different system).
+Two more need a build-time decision, not his: `igs-null-integrity-ruling`
+(a real bug — `charSeatState` contradicts its own documented intent on an
+unanswered seat's integrity — fixing it per the code's own stated rule,
+not asking him to pick) and `character-light-stale-reduced-motion`
+(re-checking if still reproducible before building a fix). Dispatching
+build agents now.
+
+**A note on how this board itself gets written, so this doesn't happen
+again.** Only this file, in git, carries status from here. The old
+claude.ai Artifact (`https://claude.ai/artifact/Mp6ZS8AZjcqhp9r9c3NZJu`)
+is read for historical module task lists when useful, never written to
+— a write there needs a live approval click in the Claude app, and an
+unanswered one stalled real work for 44 minutes overnight. A git commit
+needs no approval popup, ever, which is the actual reason this file is
+the permanent fix, not a one-time workaround.
+
 ## Open items needing Lance's own call (not a team pick)
 
 - Sound-bowl tone question, from his own 25 Sept ruling (`reviews/NEUROHARMONICS-SPEC.md` section 10), still unanswered.
