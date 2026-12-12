@@ -2892,7 +2892,7 @@
    "sourceNote": "Closed 12 December: the engine's own ANAT row already carries a citable group placement (chart points m.basti, 112.belly) that the first prose pass did not use, holding out for a dedicated atlas page no source gives either name on its own."
   },
   "addr:99": {
-   "nm": "Knowing Better Than God",
+   "nm": "Defiance",
    "address": 99,
    "seat": "Crown",
    "nerve": null,
@@ -2917,7 +2917,7 @@
      "atuned_src/engine/data/nodes.js NODES row 99 (a \"Will\", d \"Arrogance\")"
     ]
    },
-   "sourceNote": "Closed 12 December: the engine's own ANAT row already carries real brain-atlas centroids for this address that the first prose pass did not use, holding out for a single-point atlas page a distributed network cannot have. Nerve set to null 12 December with NODES: the place was always the atlas centroids, never one named structure, so the record stays closed on them. nm is unchanged: the owner also ruled the name Hubris, which address 89 already carries, and codes.js refuses one name on two addresses, so that part waits on his call."
+   "sourceNote": "Closed 12 December: the engine's own ANAT row already carries real brain-atlas centroids for this address that the first prose pass did not use, holding out for a single-point atlas page a distributed network cannot have. Nerve set to null 12 December with NODES: the place was always the atlas centroids, never one named structure, so the record stays closed on them. nm is Defiance since later on 12 December: the owner ruled Hubris first, which address 89 already carries, and codes.js refuses one name on two addresses, so he picked Defiance from words checked free. The book still prints Knowing Better than God (the book line above, quoted as the book has it), and codes.js keeps that name finding 99."
   },
   "addr:109": {
    "nm": "Sol Star",
