@@ -209,7 +209,12 @@ const CODE_STRUCT=[
     resolve without a structure code, the same gap X33 and X34 closed. New
     codes, never renamed ones. Tagged I: the names are shipped and ruled
     words, but filing them in this register is the gate's need and not a
-    ruling on their tier, which stays his (TASKS.md round SM, SM9, SM16). */
+    ruling on their tier, which stays his (TASKS.md round SM, SM9, SM17).
+    One of them has a ruling now and it is not a tier: X43, Shadow, is the
+    ninth stop of the ladder Lucifer names, ruled 12 December (SM16), so
+    Lucifer is neither this hyper complex nor a super complex. The row stays
+    filed as it is because a code is identity, and the filing still rules
+    nothing. */
  ["X35","Gatekeeping","hyper_complex",11,"I"],
  ["X36","Judgment","hyper_complex",12,"I"],
  ["X37","Insatiability","hyper_complex",13,"I"],

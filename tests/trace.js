@@ -935,9 +935,11 @@ function suite(T,E,ok,g){
   const gs=T.traceNew(); T.traceAddNode(gs,'pattern','12','known');
   const ap=T.traceApply(gs,[{from:{type:'pattern',id:'12'},to:{type:'archetype',id:'Sage'},edge:'supports',src:'proposed'}],'2026-11-21T00:00:00.000Z');
   ok(ap.refused.length===1&&/read off the reading/.test(ap.refused[0].why),'an intent naming a rung above the chain is refused by name');
-  /* THE DESCENT IS ONE LADDER (SM16, 21 November). A rung the descent ties to
-     the chain carries its step and the ladder, Lucifer, as data; Geryon and
-     Asmodeus were checked against the two-piece rule and are not wired */
+  /* THE DESCENT IS ONE LADDER (SM16, built 21 November, ruled 12 December:
+     "Yes, with the descent super complexes. Just get it all wired in."). A
+     rung the descent ties to the chain carries its step and the ladder,
+     Lucifer, as data; Geryon and Asmodeus were checked against the two-piece
+     rule and are not wired */
   const PN=namedRec(E,true);
   if(PN){
    const RN=E.read(JSON.parse(J(PN))).reading, GN=T.traceFromRecord(PN,undefined,RN);
@@ -950,6 +952,17 @@ function suite(T,E,ok,g){
    ok(!!psy&&psy.descent==='Psychopathy'&&psy.ladder==='Lucifer','Psychopathy is a step on the ladder Lucifer names, not a rival to it');}
   const SH=T.TRACE_SHADOW||{};
   ok(SH.Lucifer&&SH.Lucifer.home==='ladder'&&SH.Lucifer.wired===true,'Lucifer names the ladder');
+  /* and the ruling held in the table, not only in the graph: Lucifer was
+     never a two-piece thing, so nothing in DESCENT but Psychopathy may carry
+     a pair, and the ninth circle's row, the one SM16 was about, is held at
+     the fetter rung by its layer and offered to no pairing. Before 12
+     December this was a reading; a pair typed onto Shadow would have made it
+     the rival claim the ruling says it never was. */
+  {const D=E.DESCENT||[], paired=D.filter(d=>d.pair).map(d=>d.nm);
+   ok(paired.length===1&&paired[0]==='Psychopathy','Psychopathy is the only DESCENT row carrying a pair, got '+J(paired));
+   const L=D.find(d=>d.layer&&d.layer.indexOf(9)>=0&&d.layer.length===1);
+   ok(!!L&&L.nm===SH.Lucifer.held&&!L.pair&&!L.fam,
+    'the ninth circle row is the one Lucifer is held at, by layer alone, with no fam or pair, got '+J(L&&{nm:L.nm,layer:L.layer,fam:L.fam,pair:L.pair}));}
   ok(['Geryon','Asmodeus'].every(k=>SH[k]&&SH[k].home==='pair'&&SH[k].pair.length===2&&SH[k].wired===false&&SH[k].why),
    'Geryon and Asmodeus each carry the pair they were checked against, and why neither is wired');
   ok(['Lucifer','Geryon','Asmodeus'].every(k=>T.TRACE_NODE_TYPES.indexOf(k.toLowerCase())<0),'no shadow figure is a node type');
