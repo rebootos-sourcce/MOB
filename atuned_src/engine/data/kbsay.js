@@ -158,7 +158,11 @@ const ADDR_SAY=[
  {i:96,k:"Condemnation",m:"Mercy is switched off, and every wrong gets a sentence instead of a hearing."},
  {i:97,k:"Need To Be Special",m:"Who you are depends on standing apart, so ordinary feels like being erased."},
  {i:98,k:"Unworthy Of God",m:"You shut the door on the divine because you have decided you do not belong inside."},
- {i:99,k:"Knowing Better Than God",m:"Your will overrides the larger order, and you argue with the current instead of reading it."},
+ /* 99 was Knowing Better Than God until 12 December, the owner's rename to
+    Defiance (nodes.js says why not Hubris). The line was read again against
+    Defiance, the same seat, Will and Arrogance, and still says how that
+    runs, so it stands unchanged */
+ {i:99,k:"Defiance",m:"Your will overrides the larger order, and you argue with the current instead of reading it."},
  {i:100,k:"Denial Of Truth",m:"The insight is already in you, and you brace against it to keep it out."},
  {i:101,k:"Rejection Of Spirit",m:"You drop the line to anything larger than you, and you are left holding only yourself."},
  {i:102,k:"Fear Of God",m:"What could hold you as love reads as a threat, and you brace for the blow."},

@@ -376,13 +376,16 @@ const CODE_ALIAS=[
  [['canon','book'],'address','Using Spiritual Language to Manipulate','75',"canon.json and the book (v192 line 8847) name this Throat address so. MOB names it Spiritual Language To Manipulate"],
  ['canon','address','Doubt of Source','88',"canon.json writes Source where MOB, the book and the app write God, by its own lock that the divine term is Source. MOB names it Doubt Of God"],
  ['canon','address','Unworthy of Source','98',"canon.json's Source for God. MOB names it Unworthy Of God"],
- ['canon','address','Knowing Better than Source','99',"canon.json's Source for God. MOB names it Knowing Better Than God"],
+ ['canon','address','Knowing Better than Source','99',"canon.json's Source for God. MOB named it Knowing Better Than God until 12 December, and names it Defiance since"],
  ['canon','address','Fear of Source','102',"canon.json's Source for God. MOB names it Fear Of God"],
  ['canon','address','Anger at Source','103',"canon.json's Source for God. MOB names it Anger At God"],
  /* 108's old name, kept finding it. Its old nerve, the Ascension Column, and
     99's, the Default Mode Network, get no row: the door has no nerve kind
     (CODE_KINDS), and both rows carry n null now (nodes.js says why) */
  [['canon','book','mob'],'address','Endless Seeking','108',"canon.json and the book (v192 line 8883) name this Crown address so, and MOB did until 12 December, when the owner renamed it Restless, his words: \"Change endless seeking to restless.\""],
+ /* 99's old name, the same way. canon.json is not a source of this row: it
+    writes Source for God, and its spelling is the row above */
+ [['book','mob'],'address','Knowing Better Than God','99',"the book (v192 line 8873) names this Crown address Knowing Better than God, and MOB named it Knowing Better Than God until 12 December, when the owner renamed it Defiance. He ruled Hubris first, his words: \"knowing better than God is hubris. Change it to hubris.\" 89 already carries Hubris, so he picked Defiance"],
  [['canon','book'],'address','109','112',"canon.json and the book (v192 line 8886) number the field nodes in another order. Their 109 is Gaia Gateway, MOB's 112"],
  [['canon','book'],'address','110','111',"canon.json and the book number the field nodes in another order. Their 110 is Earth Star, MOB's 111"],
  [['canon','book'],'address','111','109',"canon.json and the book number the field nodes in another order. Their 111 is Soul Star, MOB's 109, Sol Star"],
