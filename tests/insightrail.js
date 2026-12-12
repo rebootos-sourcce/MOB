@@ -850,10 +850,18 @@ async function gate(browser,file,ok){
     fix added, so the check cannot agree with a wrong helper. A pattern whose
     addresses carry no charge must paint no seat colour at all. Every record,
     every row on the rail, and the Insight ring for each pattern whose first
-    address is not where its charge sits. */
+    address is not where its charge sits.
+
+    12 December: this check's own heavy() did not know the 11 December
+    ruling that a field anchor counts at the seat it extends (FIELD_SEAT,
+    engine/insight.js's patSeat), so Field Anchor Above and Field Anchor
+    Below read back as holding charge in no seat and failed against the
+    app correctly painting them Crown and Root. The fix is the same one
+    line patSeat already carries, kept here so the two still cannot agree
+    on a wrong helper. */
  const tint=await pg.evaluate(()=>{
   const SEATS=BANDS.map(b=>String(seatCol(b)).toLowerCase());
-  const heavy=o=>{const by={}; leaves(o).forEach(n=>{const v=+n.sq||0; if(v>0)by[n.b]=(by[n.b]||0)+v;});
+  const heavy=o=>{const by={}; leaves(o).forEach(n=>{const v=+n.sq||0, b=n&&(FIELD_SEAT[n.b]||n.b); if(b&&v>0)by[b]=(by[b]||0)+v;});
    let best=null,bv=0; BANDS.forEach(b=>{if((by[b]||0)>bv){bv=by[b];best=b;}}); return best;};
   const varOf=(st,v)=>{const m=new RegExp('(?:^|;)\\s*'+v+':\\s*([^;]+)').exec(st||''); return m?m[1].trim().toLowerCase():'';};
   const want=o=>{const h=heavy(o); return h?String(seatCol(h)).toLowerCase():null;};
@@ -891,7 +899,7 @@ async function gate(browser,file,ok){
     check must also find saboteurs whose first address is not where their
     charge sits, or it proved nothing. */
  const field=await pg.evaluate(async()=>{
-  const heavy=o=>{const by={}; leaves(o).forEach(n=>{const v=+n.sq||0; if(v>0)by[n.b]=(by[n.b]||0)+v;});
+  const heavy=o=>{const by={}; leaves(o).forEach(n=>{const v=+n.sq||0, b=n&&(FIELD_SEAT[n.b]||n.b); if(b&&v>0)by[b]=(by[b]||0)+v;});
    let best=null,bv=0; BANDS.forEach(b=>{if((by[b]||0)>bv){bv=by[b];best=b;}}); return best;};
   const same=(a,b)=>a&&b&&a.length>=3&&a[0]===b[0]&&a[1]===b[1]&&a[2]===b[2];
   const bad=[]; let beads=0, away=0;
