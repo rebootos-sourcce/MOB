@@ -26,6 +26,14 @@ real CI run, never a guess.
 
 ## Active right now
 
+**Six real, loaded-profile screens sent to Lance directly, 12 Dec, for
+an outside skinning pass.** Journal, Imprints, Field, Body, Compass and
+Avatar, screenshotted at 1600px off a real build with a real person
+loaded, no JS errors. Sent to feed another AI a visual reskin, with the
+instruction that Field's and Body's own center-column content (the
+canvas, the map) is not to be touched, only Body's and Compass's visual
+skin.
+
 **Accounts module: DONE, 6 of 6, 100%.**
 - `accounts-auth` (record sync): DONE, live, PR #311 (squash `f24f1d3d`, now `d409cdfb4` after two CI-registry fixes).
 - `accounts-cycle-reminder`: DONE, merged on Reboot-OS as `ea8dbf4a` (PR #139). Real server reads an end-to-end check: two flaky checks caught and ruled out before merging. "Workers Builds: atuned-os" failed on the PR's own commit, succeeded on local `wrangler deploy --dry-run` and succeeded again on the merge commit — confirmed flake, not caused by the change. "server" (the real npm test suite) failed once on the merge commit on a step named "check the Supabase credential against the project" — the exact same tree had passed that same check 3.5 hours earlier at the PR tip, so this was an external/transient failure, not a code regression; re-ran once per standing flake rule, passed clean. Remaining red: two Cloudflare Pages checks (`attention-studio-isolated`, `reboot-os`), confirmed identically red on Reboot-OS main itself, unrelated to anything built tonight.
@@ -387,15 +395,22 @@ dispatched on round 2-4 tasks: Agent A (runtime/delivery), Agent B
   28/28, the full standard gate list, packed build 1,999,247 bytes, voice
   check exit 0. Merged as `3002a08`, deploy to atuned.world confirmed
   live.
-- **Agent A: re-verify and merge in progress.** PR #321 (latency baseline
-  by cohort, proof that animation never blocks a reply but does compete
-  for CPU under load, a reason code on every silence in `stSrcSpeak`).
-  Went conflicted against main for the same reason as #318 above, now
-  twice over since #318 also landed. A second agent is independently
-  re-verifying and merging it now, in its own worktree, including the two
-  edits the agent flagged as going slightly beyond timing code, checked
-  against #320's and #318's own changes to the same conversation files
-  before anything merges.
+- **Agent A: DONE, merged.** PR #321 (latency baseline by cohort, proof
+  that animation never blocks a reply but does compete for CPU under
+  load, a reason code on every silence in `stSrcSpeak`). Independently
+  re-verified, including the two edits the agent flagged as going
+  slightly beyond timing code, checked against #320's and #318's own
+  changes to the same conversation files. Merged to main as `bd85878cb`.
+
+All three round-2 agents are now in: A, B and C, all independently
+re-verified and merged. **A real gap found along the way, fixed and
+pushed directly, not a round-2 agent's work:** `tests/insightrail.js`'s
+own TINT and FIELD checks did not know the 11 December ruling that a
+field anchor counts at the seat it extends (Field Anchor Above at Crown,
+Field Anchor Below at Root, the same `FIELD_SEAT` line `patSeat` already
+carries in `engine/insight.js`), so they failed against the app correctly
+painting those two patterns. Fixed the check, not the app: 79/0 now.
+Pushed directly to main as `da01db28e`.
 
 ## Harmonizer tone: IN PROGRESS, his direct pick tonight
 
@@ -437,12 +452,10 @@ sweep came back clean (`engine.js` 9445/0, `insharm.js` 40/0, `sound.js`
 (`insightrail.js`, `design.js`, `functional.js`) failing identically on
 a plain main build, confirmed pre-existing and unrelated. A second agent
 is now independently re-verifying the build against the sound director's
-exact spec, point by point, before merging.
-
-**Found along the way, pre-existing, not caused by this change, not yet
-triaged:** `tests/insightrail.js` fails 2 of 79 on plain main too. The
-Field Anchor saboteur beads and Insight rings are painted a seat colour
-although their charge sits in no seat. Named here so it is not lost.
+exact spec, point by point, before merging. The `insightrail.js` failure
+named in its own gate run is the test bug fixed above (`da01db28e`), not
+a real app problem; `design.js` and `functional.js` stay unresolved,
+pre-existing and unrelated to this change.
 
 ## Harmonic unification: IN PROGRESS, his order item 2 ("harmonic stuff second")
 
