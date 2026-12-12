@@ -18058,7 +18058,14 @@ const TAB={STORY:0,SUMMARY:1,FIELD:2,ENERGY:3,ANALYTICS:4,INTAKE:5,KNOW:6,GAMES:
     not a second button on 0, because the bar's own gates hold one button
     per TABDEF entry by integer, and a press on Reflect has to be told apart
     from a press on Story by what it carries, never by where it sits. */
- REFLECT:17};
+ REFLECT:17,
+ /* ACHIEVEMENTS IS 18, APPENDED, 6 December, Compass and Achievements Phase
+    2 (board task ca-20), on the rule every integer above it follows. The
+    marks engine, the five levels a challenge and the climb's seals were on
+    the record from Phase 1 with no page a person could open, which is the
+    gap he called theory: "get this software up online so I can review it,
+    stop making things theory." Host #ach, ui/achievements.js. */
+ ACHIEVE:18};
 /* TABDEF is DISPLAY order. TAB above is identity and does not move: the
    integers are persisted, compared and passed around, and renumbering them
    is the bug this file already warns about. Compass is a new integer at the
@@ -18364,6 +18371,11 @@ const TABDEF=[
     above TABDEF. #ana is body.html's own sibling of #sum now, never nested
     inside it, and anaRender in ui/analytics.js is unchanged. */
  {k:TAB.ANALYTICS, id:'ana', nm:'Analytics', cls:'tab-analytics', sec:'embody'},
+ /* ACHIEVEMENTS, LAST IN EMBODY, 6 December (ca-20). Embody is where a
+    person sees what they have become, and every mark on this page is a thing
+    that happened, so it closes the section after the readings. Knowledge
+    stays first, so secGo still opens the section on it. */
+ {k:TAB.ACHIEVE, id:'ach', nm:'Achievements', cls:'tab-achieve', sec:'embody'},
  /* The practitioner section's one door. Clients and not Practitioner, on the
     menu rule above: the section says who a person is being, the tab says
     what the surface does, and a tab carrying its section's own word is two

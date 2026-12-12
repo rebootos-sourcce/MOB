@@ -8568,6 +8568,73 @@ body.tab-analytics:has(#ana) #lcol{display:none}
 @media (min-width:1181px){
  body.tab-analytics:has(#ana) .mid{grid-template-columns:minmax(0,1fr) 336px}
  body.tab-analytics.rshut:has(#ana) .mid{grid-template-columns:minmax(0,1fr) 58px}}
+/* ============================================================
+   THE ACHIEVEMENTS PAGE, 6 December (ca-21, ui/achievements.js).
+   No left rail, the Analytics posture above: the page and the right rail,
+   whose drill is the card a press opens. One band a card, the seven from
+   the Crown down and the saboteurs under them, each the same width, the
+   same padding and the same gap, the 16 November ruling: "your spacing
+   should be even... I like space." The icons sit in a grid whose cells
+   share the row's width evenly, so no row ends with a wide gap on one side.
+   Ring, not fill: a challenge's five segments and a mark's one ring are
+   strokes, and earned is the only state drawn at full strength.
+   ============================================================ */
+body.tab-achieve:has(#ach) #lcol{display:none}
+@media (min-width:1181px){
+ body.tab-achieve:has(#ach) .mid{grid-template-columns:minmax(0,1fr) 336px}
+ body.tab-achieve.rshut:has(#ach) .mid{grid-template-columns:minmax(0,1fr) 58px}}
+.ach{display:flex;flex-direction:column;gap:16px;width:100%;padding:6px;box-sizing:border-box}
+.ach-band{display:grid;grid-template-columns:136px minmax(0,1fr);gap:20px;align-items:start;
+ padding:20px;border:1px solid var(--edge);border-radius:var(--r);background:var(--panel-2)}
+/* the band's name stands level with the middle of the first row of rings:
+   the cell's top padding and half the ring, less half the heading */
+.ach-hd{display:flex;align-items:center;gap:10px;min-height:var(--tap);margin-top:18px;color:var(--c)}
+.ach-hm{width:22px;height:22px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.ach-hn{font-size:14px;font-weight:600;color:var(--ink)}
+.ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:16px 12px}
+.ach-ic{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:var(--tap);min-height:var(--tap);
+ padding:8px 4px;border:0;border-radius:var(--r-s);background:none;color:inherit;font:inherit;cursor:pointer;
+ -webkit-tap-highlight-color:transparent}
+.ach-ic:hover{background:var(--sunk)}
+.ach-ic:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ach-ic.sel{background:var(--sunk);box-shadow:inset 0 0 0 1px var(--edge-2)}
+.ach-orb{position:relative;width:64px;height:64px;flex:0 0 auto}
+.ach-ring{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-linecap:round}
+.ach-seg,.ach-rg{stroke:var(--edge-2);stroke-width:4}
+.ach-seg.on,.ach-rg.on{stroke:var(--c)}
+.ach-gl{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;
+ fill:none;stroke:var(--c);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* the three states. Available is the glyph in the quiet ink with an empty
+   ring; active keeps its colour and is dimmed, never off; earned is the
+   only state at full strength, and its ring carries a little of its light */
+.ach-ic[data-state="available"] .ach-gl{stroke:var(--dim);opacity:.6}
+.ach-ic[data-state="active"] .ach-gl{opacity:.62}
+.ach-ic[data-state="earned"] .ach-gl{opacity:1}
+.ach-ic[data-state="earned"] .ach-ring{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--c) 50%,transparent))}
+/* a name breaks between words and never inside one: "Transmutati on" was
+   the first phone shot with overflow-wrap:anywhere */
+.ach-nm{max-width:96px;font-size:11.5px;line-height:1.3;text-align:center;color:var(--mid);overflow-wrap:normal;word-break:normal}
+.ach-ic[data-state="earned"] .ach-nm{color:var(--ink)}
+.ach-ic.paused .ach-seg.on{stroke-dasharray:3 5}
+/* a pattern the reading matches keeps a ring in its seat's colour, and the
+   one recommended target breathes until a card is open (ca-25) */
+.ach-ic.match .ach-orb::after{content:'';position:absolute;inset:-5px;border-radius:50%;
+ border:1px solid color-mix(in srgb,var(--c) 60%,transparent)}
+.ach-ic.match[data-state="available"] .ach-gl{stroke:var(--c);opacity:.8}
+.ach-ic.pulse .ach-orb::after{border-width:1.5px;animation:achpulse 2.4s ease-in-out infinite}
+@keyframes achpulse{0%,100%{transform:scale(1);opacity:.95}50%{transform:scale(1.12);opacity:.3}}
+@media (prefers-reduced-motion:reduce){.ach-ic.pulse .ach-orb::after{animation:none;border-width:2px}}
+body.rm .ach-ic.pulse .ach-orb::after,body.quiet .ach-ic.pulse .ach-orb::after{animation:none;border-width:2px}
+@media (max-width:720px){
+ .ach-band{grid-template-columns:minmax(0,1fr);gap:12px;padding:16px}
+ .ach-hd{margin-top:0}
+ .ach-grid{grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:12px 4px}
+ /* the longest names, Catastrophizer and Procrastinator, measured 2 to 5px
+    over a cell with side padding, so a cell's name has its full width */
+ .ach-ic{padding:8px 0}
+ .ach-orb{width:56px;height:56px}
+ .ach-nm{max-width:100%;font-size:10.5px}}
+.ld-ach{margin-top:12px}
 /* inside a card: the trail, the figure row, the splits */
 .ana-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:2px 2px;margin:0 0 8px}
 .ana-crumb{min-height:var(--tap);padding:4px 10px;border:1px solid var(--edge);border-radius:999px;
@@ -13256,6 +13323,13 @@ body:not(.tab-summary) #lcol .sum-lvl.re-lvl{display:block}
 .cl-av.below .cl-avq{text-anchor:start}
 @keyframes clpulse{0%,100%{stroke-opacity:.9}50%{stroke-opacity:.25}}
 @media (prefers-reduced-motion:reduce){.cl-av .halo{animation:none}}
+/* the avatar's walk to a new coherence (clAvMove, ui/cone.js, ca-27): from
+   where it stood, on the rail's own out curve; reduced motion stands it at
+   the new place without the walk */
+.cl-av.mv{animation:clavmv .9s cubic-bezier(.22,1,.36,1) both}
+@keyframes clavmv{from{transform:translate(var(--dx,0),var(--dy,0))}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.cl-av.mv{animation:none}}
+body.rm .cl-av.mv,body.quiet .cl-av.mv{animation:none}
 .cl-card{display:flex;flex-direction:column;gap:10px}
 .cl-hd{display:flex;gap:12px;align-items:center}
 .cl-hic svg{width:34px;height:34px;fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
