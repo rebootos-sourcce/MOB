@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4426 018919ef9 2026-12-12 00:56"><head><meta charset="utf-8">
+<html lang="en" data-build="v4426 f9879f842 2026-12-12 05:15"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -18369,6 +18369,21 @@ const BLUEPRINT=[
  {nm:'Manipulation', d:'Hot, chaotic, consuming. Appetite without direction. Destruction as the byproduct of appetite, not the goal. The Creator inverted.'},
  {nm:'Engineered Chaos', d:'Lies and disorder from within. It works from inside something whole to break it, instead of attacking from outside.'},
  {nm:'Shadow', d:'Pride that cuts a person off from Source. The most capable way of working against coherence, and the hardest to spot, because it uses the words of coherence to serve decoherence.'}];
+/* WHERE THE BLUEPRINT SITS. 12 December. The four modes had no key into the
+   body or the psyche, so tools/records.js read them unjoined. The book gives
+   one, in its own stack, manuscript line 3558: "The Adversary Archetype sits
+   at the Jungian layer (Solar Plexus / Third Eye dominant address) as a
+   container", and the same paragraph: "Their behavioral sum corresponds to
+   Malak, Baal, Set, and Lucifer as named modes", the four rows above by the
+   figures behind them. So every mode is keyed where its container is, the
+   Solar and the third eye, spelled the way BANDS spells a seat.
+   That is the container's address read onto its modes, the team's reading
+   under the 21 November ruling and his to correct by one word. It is not a
+   seat per mode, because the book gives none: Engineered Chaos and Shadow
+   share their word with a mirror pair's inverted end (the Throat, the
+   Heart), and the book never says the mode sits there, so that is not used.
+   Read by the records registry and nothing else. */
+const BLUEPRINT_AT={seats:['Solar','3rd Eye']};
 
 /* ---- THE NINE CIRCLES, THE DESCENT ----
    Depth, governor, the pattern and where it sits in the body. The
@@ -18395,6 +18410,18 @@ const CASCADE=[
  {nm:'The Energy Vampire',d:'Extracting emotional resource from others to sustain the self. No internal generative charge. It runs on borrowed current.'},
  {nm:'The Demon',         d:'Wild, damaging reaction with no self awareness. No gap between what lands and what the person does.'},
  {nm:'The Devil',         d:'Harm done on purpose, with a plan. It is not a reaction. The person sees clearly and uses what they see against coherence.'}];
+/* WHERE THE CASCADE RUNS. 12 December. The six states had no key either, and
+   the book gives one across two lines. Line 2537, on the Z axis: "The
+   downward spiral is the negative dynamics south of zero." Line 5627, on
+   these six: "The downward spiral produces recognizable behavioral
+   configurations at each stage of compression. Six named states, in sequence
+   from early decoherence to full fragmentation." So the cascade runs on
+   Ananda, the axis MASTERS marks Z, south of its zero, and the table's order
+   above is the book's sequence. A coordinate on the book's three axes of the
+   field and not a seat: the book puts none of the six in the body. Not SPIRAL
+   either, whose five steps would have to be stretched over six states with
+   no line saying how. Read by the records registry and nothing else. */
+const CASCADE_AT={ax:'Z', side:'south'};
 
 /* ---- THE ICONS FOR EVERYTHING ELSE WITH A NAME ----
    Ruled: "every figure gets an icon. Rumi, Buddha, Geryon, Moloch, all of
@@ -27856,6 +27883,22 @@ var VERP=[
    renderer's constant, and a second copy in the drill is a pairing that can
    drift from the one the dial draws. */
 var VERP_VS={aware:'ignore',ignore:'aware',detach:'attach',attach:'detach',intent:'averse',averse:'intent'};
+/* THE LAW THE SIX GATES SIT IN. 12 December. No gate carried a seat, an
+   address or an axis anywhere in the engine, so tools/records.js read all six
+   half joined and the depth drafts said none could be inferred. One was
+   already a row. HARM's E21, The Three Axes, a Law of Human Nature, reads
+   "Every signal routes through three axes: Aware or Ignorant, Detached or
+   Attached, Intentional or Avoidant", which is these six by their own pairs,
+   the same pairs VERP_VS holds. canon.json files it as law 21 with the type
+   "gate" and the opposite "Ignorant, attached, avoidant. The poisons
+   selecting the pole". The book runs the signal through the same three,
+   manuscript line 2664: "Then through the three axes, aware, detached,
+   intentional, or their opposites: ignorant, attached, avoidant."
+   So the seat is a law, on the psyche side. It is not a place in the body:
+   the book gives the gates none, and none is drawn here. Keyed by HARM's
+   code, which is identity. Read by the records registry and nothing else, so
+   no reading, multiplier or surface moves. */
+var VERP_LAW='E21';
 var VERPMULT={aware:0.7, detach:0.6, intent:0.75, ignore:1.3, attach:1.35, averse:1.25};
 var VERPMIX={aware:0,detach:0,intent:0,ignore:0,attach:0,averse:0};
 var VERPCUE={
@@ -139849,5 +139892,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010558707"></div>
+<div id="eof" hidden data-len="010561755"></div>
 </body></html>

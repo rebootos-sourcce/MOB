@@ -188,6 +188,21 @@ const BLUEPRINT=[
  {nm:'Manipulation', d:'Hot, chaotic, consuming. Appetite without direction. Destruction as the byproduct of appetite, not the goal. The Creator inverted.'},
  {nm:'Engineered Chaos', d:'Lies and disorder from within. It works from inside something whole to break it, instead of attacking from outside.'},
  {nm:'Shadow', d:'Pride that cuts a person off from Source. The most capable way of working against coherence, and the hardest to spot, because it uses the words of coherence to serve decoherence.'}];
+/* WHERE THE BLUEPRINT SITS. 12 December. The four modes had no key into the
+   body or the psyche, so tools/records.js read them unjoined. The book gives
+   one, in its own stack, manuscript line 3558: "The Adversary Archetype sits
+   at the Jungian layer (Solar Plexus / Third Eye dominant address) as a
+   container", and the same paragraph: "Their behavioral sum corresponds to
+   Malak, Baal, Set, and Lucifer as named modes", the four rows above by the
+   figures behind them. So every mode is keyed where its container is, the
+   Solar and the third eye, spelled the way BANDS spells a seat.
+   That is the container's address read onto its modes, the team's reading
+   under the 21 November ruling and his to correct by one word. It is not a
+   seat per mode, because the book gives none: Engineered Chaos and Shadow
+   share their word with a mirror pair's inverted end (the Throat, the
+   Heart), and the book never says the mode sits there, so that is not used.
+   Read by the records registry and nothing else. */
+const BLUEPRINT_AT={seats:['Solar','3rd Eye']};
 
 /* ---- THE NINE CIRCLES, THE DESCENT ----
    Depth, governor, the pattern and where it sits in the body. The
@@ -214,6 +229,18 @@ const CASCADE=[
  {nm:'The Energy Vampire',d:'Extracting emotional resource from others to sustain the self. No internal generative charge. It runs on borrowed current.'},
  {nm:'The Demon',         d:'Wild, damaging reaction with no self awareness. No gap between what lands and what the person does.'},
  {nm:'The Devil',         d:'Harm done on purpose, with a plan. It is not a reaction. The person sees clearly and uses what they see against coherence.'}];
+/* WHERE THE CASCADE RUNS. 12 December. The six states had no key either, and
+   the book gives one across two lines. Line 2537, on the Z axis: "The
+   downward spiral is the negative dynamics south of zero." Line 5627, on
+   these six: "The downward spiral produces recognizable behavioral
+   configurations at each stage of compression. Six named states, in sequence
+   from early decoherence to full fragmentation." So the cascade runs on
+   Ananda, the axis MASTERS marks Z, south of its zero, and the table's order
+   above is the book's sequence. A coordinate on the book's three axes of the
+   field and not a seat: the book puts none of the six in the body. Not SPIRAL
+   either, whose five steps would have to be stretched over six states with
+   no line saying how. Read by the records registry and nothing else. */
+const CASCADE_AT={ax:'Z', side:'south'};
 
 /* ---- THE ICONS FOR EVERYTHING ELSE WITH A NAME ----
    Ruled: "every figure gets an icon. Rumi, Buddha, Geryon, Moloch, all of
