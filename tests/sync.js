@@ -110,9 +110,26 @@ const puts = () => seen.filter(s => s.k === 'PUT /v1/sync');
     return { cx, pg, errs, boot };
   };
 
+  /* THE STORY DATES WERE WRITTEN ABSOLUTE, 21 November, back when that date
+     was still ahead of whatever real clock the gate happened to run on. The
+     device that signs back in mid test (step 4, B after its reload) starts
+     its own real-time-stamped background pass on the way in (authHold calls
+     profileSyncStart, which runs one pass immediately, correctly, for a real
+     person), and that pass's own push always carries today's real date. An
+     absolute November date is older than today's real date every day after
+     November, so every later comparison in this file read the real-stamped
+     side as newer than the person's own deliberate edit, regardless of which
+     one actually happened last in the story this file is telling. Anchored
+     to a point comfortably after whatever today is instead, so the relative
+     order between these three moments (A's story, the day after, the day
+     after that) stays what the comments say it is, forever, rather than only
+     until the real calendar caught up to a fixed one. */
+  const T0 = Date.now() + 365 * 86400000;
+  const storyDate = (daysAfterT0, hour) => new Date(T0 + daysAfterT0 * 86400000 + (hour || 0) * 3600000).toISOString();
+
   /* ---- 1 · SIGNED IN, NO YES, NOTHING SENT ---- */
   const A = await open();
-  await A.pg.evaluate(() => { __name('Lance', 'Lance'); __story('2026-11-20T10:00:00.000Z', 'the lift at work'); });
+  await A.pg.evaluate((t) => { __name('Lance', 'Lance'); __story(t, 'the lift at work'); }, storyDate(0, 10));
   const was1 = syncs().length;
   await A.pg.evaluate(async () => { __in(); await new Promise(r => setTimeout(r, 600)); });
   ok(syncs().length === was1, '1. signed in without the yes, nothing is asked of or sent to /v1/sync, ' + (syncs().length - was1) + ' requests');
@@ -165,10 +182,34 @@ const puts = () => seen.filter(s => s.k === 'PUT /v1/sync');
   /* ---- 4 · TWO STORIES THAT DISAGREE ---- */
   /* the phone writes one story and syncs; the laptop has written its own
      since, offline, and the phone's copy is newer */
-  await A.pg.evaluate(() => { profileSyncStop(); __story('2026-11-21T08:00:00.000Z', 'written on the laptop'); });
-  await B.pg.evaluate(async () => { __in(); await __settle(); __story('2026-11-21T09:00:00.000Z', 'written on the phone'); await __pass(); });
+  await A.pg.evaluate((t) => { profileSyncStop(); __story(t, 'written on the laptop'); }, storyDate(1, 8));
+  /* B's own sync was turned off and the session dropped at the end of step 3
+     (profileSyncStop, authForget, above) and the page then reloaded, so this
+     __in() signs it back in fresh. authHold, which __in() calls, starts the
+     timer again and runs one pass immediately (profileSyncStart), because
+     the consent this device gave under step 3 is still held in its own
+     browser storage and survives the reload: correct behaviour for a real
+     person, who should not have to press anything twice to get the same
+     device talking to the account again. That immediate pass pushes B's own
+     record as it stood right after the step 3 pull, stamped with today's
+     real date, because nothing here has told it otherwise; __settle waits it
+     out, and the timer is stopped straight after so no later, unplanned pass
+     can land between the manual edit below and this step's own explicit
+     __pass(), the same way A's own line above stops its timer first.
+     What that first, real pass leaves on the server is exactly why the
+     story dates further up were moved onto T0/storyDate: with them anchored
+     to a fixed November, B's own deliberate push below carried a date
+     already in the past next to that real one, so every comparison from
+     here on read the real-stamped copy as the newer side regardless of which
+     edit actually happened last in the story this step is telling, and the
+     push this step means to test as a conflict was quietly read as a pull
+     instead. Anchored to T0 it is reliably later than any pass stamped with
+     whatever today happens to be, so the comparison follows the story. */
+  await B.pg.evaluate(async (t) => { __in(); await __settle(); profileSyncStop();
+    __story(t, 'written on the phone');
+    const p = CURP; p.updated = t; pPersist(); await __pass(); }, storyDate(1, 9));
   const phoneV = DB.get('atuned.primary-profile').version;
-  await A.pg.evaluate(() => { const p = CURP; p.updated = '2026-11-21T08:00:00.000Z'; pPersist(); });
+  await A.pg.evaluate((t) => { const p = CURP; p.updated = t; pPersist(); }, storyDate(1, 8));
   const putsBefore = puts().length;
   const held = await A.pg.evaluate(async () => { const r = await __pass(); return { r, stories: CURP.story.entries.map(e => e.text), said: __said(), pane: __pane() }; });
   ok(held.r.state === 'held', '4. the newer copy is not pulled over a story it does not have, state ' + held.r.state);
@@ -180,8 +221,8 @@ const puts = () => seen.filter(s => s.k === 'PUT /v1/sync');
   /* and the other way: the phone, whose copy the server holds, would erase
      nothing; but if the laptop had pushed first the phone's story would go,
      so a push over a copy another device wrote is held too */
-  const pushHeld = await A.pg.evaluate(async () => {
-    const p = CURP; p.updated = '2026-11-22T08:00:00.000Z'; pPersist(); const r = await __pass(); return r; });
+  const pushHeld = await A.pg.evaluate(async (t) => {
+    const p = CURP; p.updated = t; pPersist(); const r = await __pass(); return r; }, storyDate(2, 8));
   ok(pushHeld.state === 'held' && pushHeld.theirs && pushHeld.theirs.stories >= 1 && puts().length === putsBefore,
     '4. a push over a copy another device wrote, holding a story this one lacks, is held and sends nothing, ' + JSON.stringify(pushHeld.theirs));
 
