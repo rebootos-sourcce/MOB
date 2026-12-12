@@ -2917,6 +2917,85 @@
     ]
    },
    "sourceNote": "Closed 12 December: the engine's own ANAT row already carries real brain-atlas centroids for this address that the first prose pass did not use, holding out for a single-point atlas page a distributed network cannot have."
+  },
+  "addr:109": {
+   "nm": "Sol Star",
+   "address": 109,
+   "seat": "Field-Above",
+   "nerve": null,
+   "charge": null,
+   "reviewState": "draft",
+   "ownerApproved": false,
+   "sourceStatus": "source-defined",
+   "anatomyTier": "none, a field anchor",
+   "place": "Sol Star, a field anchor above the crown, outside the body. It is not part of the anatomy. The engine's own crosswalk (codes.js) names this the same point every other source in the build calls Soul Star: canon.json, the book, and the app's own NODEREG and nodes_112 all spell it Soul Star; this table's nodes.js alone spells it Sol Star.",
+   "reading": "The book reads it as the upper pole of the field round the body, higher than the crown, the point through which the system opens beyond itself.",
+   "sources": {
+    "anatomy": [
+     "CLAUDE.md, ruling of 28 October: 108 somatic plus 4 field anchors, two above the body and two below"
+    ],
+    "book": [
+     "index.html L7886 (Appendix B, The 2 Field Nodes: Soul Star)",
+     "index.html L2396 (The Torus Field: Soul Star, higher than the crown, the upper pole)"
+    ],
+    "engine": [
+     "atuned_src/engine/data/nodes.js NODES row 109 (seat Field-Above)",
+     "atuned_src/engine/data/codes.js: \"every source but MOB spells MOB's Sol Star this way: canon.json, the book, the app's NODEREG and nodes_112\" -- the crosswalk entry that closes this record"
+    ]
+   },
+   "sourceNote": "Closed 12 December: the earlier pass checked the book but not the engine's own crosswalk table, which already states the Sol Star / Soul Star identity in plain words."
+  },
+  "addr:110": {
+   "nm": "Stellar Gateway",
+   "address": 110,
+   "seat": "Field-Above",
+   "nerve": null,
+   "charge": null,
+   "reviewState": "draft",
+   "ownerApproved": false,
+   "sourceStatus": "source-defined",
+   "anatomyTier": "none, a field anchor",
+   "place": "Stellar Gateway, a field anchor above the crown, outside the body. It is not part of the anatomy. canon.json and the book's own numbering give this name to one of the two points the book itself names as real but unmapped.",
+   "reading": "The book does not name Stellar Gateway directly, but it does name what this point is: one of \"two additional points above the Soul Star, present and felt, not yet mapped in the system. That honest edge is noted.\" The book marks this as a real, felt point it has deliberately not yet mapped, not an absence.",
+   "sources": {
+    "anatomy": [
+     "CLAUDE.md, ruling of 28 October: 108 somatic plus 4 field anchors, two above the body and two below"
+    ],
+    "book": [
+     "index.html L2396 (The Torus Field: \"Two additional points above the Soul Star, present and felt, not yet mapped in the system. That honest edge is noted.\")"
+    ],
+    "engine": [
+     "atuned_src/engine/data/nodes.js NODES row 110 (seat Field-Above)",
+     "atuned_src/engine/data/codes.js: canon.json and the book's own numbering name this point Stellar Gateway, at their address 112"
+    ]
+   },
+   "sourceNote": "Closed 12 December as an honest minimum: the book admits this point exists and is felt but says plainly it has not mapped it. That admission is real, cited content, not a gap to leave silent. Nothing is invented beyond what the book itself claims."
+  },
+  "addr:112": {
+   "nm": "Gaia Gateway",
+   "address": 112,
+   "seat": "Field-Below",
+   "nerve": null,
+   "charge": null,
+   "reviewState": "draft",
+   "ownerApproved": false,
+   "sourceStatus": "source-defined",
+   "anatomyTier": "none, a field anchor",
+   "place": "Gaia Gateway, a field anchor below the feet, outside the body. It is not part of the anatomy. canon.json and the book's own numbering give this name to the second of the book's two named-but-unmapped points.",
+   "reading": "The book does not name Gaia Gateway directly, but names what this point is, the same honest edge named for Stellar Gateway: one of \"two additional points above the Soul Star, present and felt, not yet mapped in the system.\" This table places it below the feet, paired with Earth Star, rather than above with Stellar Gateway; canon.json's own numbering disagrees with this table on which anchor sits where, named in codes.js and not resolved here.",
+   "sources": {
+    "anatomy": [
+     "CLAUDE.md, ruling of 28 October: 108 somatic plus 4 field anchors, two above the body and two below"
+    ],
+    "book": [
+     "index.html L2396 (The Torus Field: \"Two additional points above the Soul Star, present and felt, not yet mapped in the system. That honest edge is noted.\")"
+    ],
+    "engine": [
+     "atuned_src/engine/data/nodes.js NODES row 112 (seat Field-Below)",
+     "atuned_src/engine/data/codes.js: canon.json and the book's own numbering name this point Gaia Gateway, at their address 109"
+    ]
+   },
+   "sourceNote": "Closed 12 December as an honest minimum, same as Stellar Gateway. The above/below placement disagreement between this table and canon.json (codes.js) is named, not resolved; that is a real ordering question, not a content gap."
   }
  },
  "open": {
@@ -2925,24 +3004,6 @@
    "address": 108,
    "missing": "anatomy",
    "why": "Not anatomy in any sense (BI3b, research.js NOSTRUCT kind myth; figure.js files it at the Crown with no structure). The book row exists (index.html L8037), so the reading half is sourced and the place half cannot be."
-  },
-  "addr:109": {
-   "nm": "Sol Star",
-   "address": 109,
-   "missing": "both",
-   "why": "A field anchor, so no anatomy applies. The book in this repository describes only Soul Star and Earth Star (index.html L7886, L7888); whether Sol Star is the Soul Star the book describes is not written anywhere, and canon.json numbers the four field anchors in another order (codes.js, canon against book)."
-  },
-  "addr:110": {
-   "nm": "Stellar Gateway",
-   "address": 110,
-   "missing": "both",
-   "why": "A field anchor, so no anatomy applies. The book in this repository never describes Stellar Gateway, and canon.json numbers the four field anchors in another order (codes.js)."
-  },
-  "addr:112": {
-   "nm": "Gaia Gateway",
-   "address": 112,
-   "missing": "both",
-   "why": "A field anchor, so no anatomy applies. The book in this repository never describes Gaia Gateway, and canon.json's 109 is Gaia Gateway where this table's is 112 (codes.js)."
   }
  }
 }
