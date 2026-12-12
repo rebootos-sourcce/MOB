@@ -113,6 +113,8 @@ if(typeof module!=='undefined'&&module.exports){
                  CASCADE:CASCADE, DESCENT:DESCENT, DESCENT_REFER:DESCENT_REFER, INFERNO_FET:INFERNO_FET,
                  mirrorAt:mirrorAt, compassAt:compassAt, darkRead:darkRead, circleAt:circleAt,
                  descentStep:descentStep, descentHeld:descentHeld,
+                 SPIRAL:SPIRAL, SPIRAL_PICK:SPIRAL_PICK, SPIRAL_CEIL:SPIRAL_CEIL,
+                 spiralAt:spiralAt, spiralAxes:spiralAxes, spiralHeld:spiralHeld,
                  DESCENT_EMPATHY:DESCENT_EMPATHY, descentSeq:descentSeq, descentUntied:descentUntied,
                  DARK_MAL:DARK_MAL, DARK_CQ:DARK_CQ,
                  GOVERN:GOVERN, quadrant:quadrant, outwardShare:outwardShare, organisedShare:organisedShare, ORG_W:ORG_W,
