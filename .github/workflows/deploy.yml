@@ -376,6 +376,12 @@ jobs:
           && node tests/source-evidence-bus.js
       - name: voice check, his own objections as rules
         run: python3 .claude/skills/atuned-voice/check.py --objections
+      # atuned.world/status, 12 December. The page is drawn from
+      # boards/status.json in the deploy job below; this holds what may reach
+      # it (no pull request number, no deny list term, no person's name) on
+      # every pull request, so a bad line is caught here and never at publish.
+      - name: the status page shows module, status and count only
+        run: node tests/statuspage.js
       - name: workflow lint, this file held to its own shape
         run: python3 tools/workflow-lint.py && python3 tools/workflow-lint.py --self-test
       # The lint counts the deploy job's Discord steps as a success without
@@ -1137,6 +1143,31 @@ jobs:
           cp funnel/dist/consumer-health-data.html deploy/
           cp source.html deploy/atuned.html
           cp funnel/dist/atuned-funnel.html deploy/index.html
+      # THE STATUS PAGE, atuned.world/status, 12 December. It replaces the
+      # retired claude.ai board as the owner's bookmark: drawn here from
+      # boards/status.json by tools/status-page.js, so it is published by the
+      # same push, with no approval of any kind, and names the commit it was
+      # drawn from. Its own step and not a line in the stage step, because
+      # tests/funnel.js runs the stage step's lines in a scratch folder that
+      # holds only funnel/dist and source.html.
+      #
+      # IT NEVER FAILS THE SITE. tests/statuspage.js already ran on this
+      # commit in gates-fast, so a refusal here is close to impossible; if one
+      # comes, the site still publishes without the page and the run says
+      # why. A refused page is not written at all, so nothing half drawn
+      # reaches atuned.world. A rollback to a commit from before the page
+      # existed has no generator to run and says so.
+      - name: draw the status page
+        if: inputs.rollback_ref != '' || steps.order.outputs.publish == 'true'
+        run: |
+          if [ ! -f tools/status-page.js ] || [ ! -f boards/status.json ]; then
+            echo "::notice::This commit has no status page to draw, so atuned.world/status is not published by this run."
+            exit 0
+          fi
+          if ! node tools/status-page.js --in boards/status.json --out deploy/status.html --build "$(git rev-parse HEAD)" --when "$(date -u +%Y-%m-%dT%H:%M:%SZ)"; then
+            rm -f deploy/status.html
+            echo "::warning::tools/status-page.js refused boards/status.json, so atuned.world/status is not published by this run. The site itself publishes."
+          fi
       - name: install wrangler
         if: inputs.rollback_ref != '' || steps.order.outputs.publish == 'true'
         run: npm install --no-audit --no-fund wrangler@4.151.1

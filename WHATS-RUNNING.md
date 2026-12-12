@@ -16,6 +16,18 @@ Updated in place, in git, same discipline as DECISIONS.md and TASKS.md:
 read before writing, state only what's confirmed against real code or a
 real CI run, never a guess.
 
+**The bookmark is https://atuned.world/status, and it is drawn from
+`boards/status.json`, one line per module.** Whoever updates a module's
+state in this file updates its line there in the same commit: a name, one
+of `live`, `building`, `partial`, `held`, `repo`, and `done`/`total` when
+there is a count (the percent is worked out, never typed). Change
+`updated` to today's date whenever you touch it; the page turns red and
+says how old it is once that date is more than two days behind. It
+publishes with the site on the same push, no approval of any kind. Public
+page, so names of modules only: no PR numbers, no people, nothing waiting
+on Lance. `tests/statuspage.js` fails the gates otherwise, and the
+deploy waits until the line is fixed.
+
 ## Deploy / live
 
 - **Live now:** commit `85b0c4992`, confirmed by `curl -sL https://atuned.world/atuned.html | grep data-build` reading `v1 85b0c49 2026-12-12 20:54`. This is the harmonizer tone merge (#322), the last change with real app behaviour since. Main has since taken four more commits, all board/comment only (`da01db28e`, `e73b5e51c`, `3f041a4b0`, `a7642621f`), whose own deploy run was still finishing its gate matrix as this was written; none of the four touches anything a person can see or hear, so nothing changes live when it lands.
