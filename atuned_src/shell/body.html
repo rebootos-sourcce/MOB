@@ -416,6 +416,17 @@
   cx="214.75" cy="12.5" r="9.5"/><circle cx="264.75" cy="12.5" r="9.5"/></g></svg><sup
   class="btm">™</sup></span>
   <span class="bs"><span class="bs-by">Powered by</span><span class="bs-nm">Source OS</span></span>
+  <!-- THE TAGLINE, 7 December, a different thing from the sentence "THE WORDS
+       ARE GONE" removed below. That ruling struck a full line that stood at
+       the very bottom of the whole boot sheet, under the boot figure; this is
+       a short line attached to the wordmark card itself, under Powered by
+       Source OS, his own words, exact: "release and align, this is the path
+       home." Sentence case, no all caps: it is a sentence, not a logotype,
+       the same reasoning the wordmark comment above already gives for "Powered
+       by". Never italic: the embedded Inter carries no italic face, and the
+       one italic this build fakes is reserved for Source AI's own composed
+       lines (the mark rule, CLAUDE.md), which this is not. -->
+  <span class="bt">Release and align, this is the path home.</span>
   <!-- THE BUILD STAMP CAME OFF THIS CARD. Ruled: "remove those numbers."
 
        It was put here for a real reason. Two builds went out with a fix in
@@ -880,6 +891,25 @@
  </div>
  <div class="mid">
 
+  <!-- THE AVATAR'S PANE SWITCH, PHONE AND STACKED WIDTHS ONLY, 11 December,
+       AVF-34, the team's pick open to his correction. Below 1181 the three
+       columns stack, and the Avatar's Becoming view ran about 5100 pixels
+       at 390: the ring, the masks, Point and Mask lent under them, the
+       work, then the whole right rail. Three panes, one showing: Avatar is
+       the ring and figure with Point and the work under it, Mask is the
+       mask stage with its Mask section, Summary is the right rail. It is
+       the app's own .seg, the segmented row the theme switch and the
+       Story's sort already use, rather than a new control. It is a child of
+       .mid and not of the stage, because the Summary pane hides the stage.
+       Shown only by body.avpn-on (avPanePaint, ui/avatarui.js) inside the
+       stacked media query in head.html, so at 1181 and up it is never
+       drawn and the desktop grid never sees it. -->
+  <nav class="seg" id="avpn" role="tablist" aria-label="Avatar panes">
+   <button type="button" role="tab" data-avpn="fig" aria-pressed="true" aria-selected="true"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-4 3.5-6 7-6s6.2 2 7 6"/></svg><span>Avatar</span></button>
+   <button type="button" role="tab" data-avpn="mask" aria-pressed="false" aria-selected="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M7.2 10.2c1.4-1.4 3-1.4 4 0M12.8 10.2c1-1.4 2.6-1.4 4 0"/><path d="M9 15.2c1.8 1.4 4.2 1.4 6 0"/></svg><span>Mask</span></button>
+   <button type="button" role="tab" data-avpn="sum" aria-pressed="false" aria-selected="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M8 15.5v-3M12 15.5v-7M16 15.5v-5"/></svg><span>Summary</span></button>
+  </nav>
+
   <!-- ============ LEFT RAIL ============ -->
   <div class="col" id="lcol"><div class="glass panel sc" id="lpanel">
    <!-- THE COLUMN CLOSES. EZ in TASKS.md, his words: "I want to be able to
@@ -1094,15 +1124,67 @@
     </div>
     </div>
    </div>
-   <!-- RELEASE, THE AVATAR'S LEFT PANEL, 21 November (avatar-release-panel).
-        On the Avatar page this stands where Root Energetics stands, and only
-        there: head.html hides Root Energetics on body.tab-intake and shows
-        this on that tab alone, so every other page keeps Root Energetics
-        exactly as it was. Filled by avRailPaint, ui/avatarui.js. -->
-   <div class="lsec av-rail open" data-rail="left" data-sec="avrel">
-    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6" stroke-dasharray="2.2 2"/><path d="M5 20c.8-4 3.5-6 7-6s6.2 2 7 6" stroke-dasharray="2.2 2"/></svg>Release</span><i></i></button>
-    <div class="lsec-bd"><div id="avrel"></div></div>
+   <!-- THE AVATAR'S LEFT RAIL IS PERTINENT INFORMATION, 6 December, his
+        words: "Pertinent information goes in the left rail. Summary
+        information goes in the right." Two sections, the detail of the two
+        things a person picks on the stage: the point picked on the figure
+        (Point, avInspPaint, which stood in the right rail from 5 December)
+        and the mask picked beside it (Mask, avMkInPaint, ui/avmask.js).
+        Release, which stood here from 21 November, is the whole bank added
+        up, so it moved to the right rail under Summary. On this tab only:
+        head.html hides every .av-rail elsewhere, and the column opens here
+        by default (colKey 'lcolav', ui/ui.js), so the detail is never behind
+        a shut column. -->
+   <div class="lsec av-rail open" data-rail="left" data-sec="avinsp">
+    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="3.4"/></svg>Point</span><i></i></button>
+    <div class="lsec-bd"><div id="avinsp"></div></div>
    </div>
+   <div class="lsec av-rail open" data-rail="left" data-sec="avmkin">
+    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M7.2 10.2c1.4-1.4 3-1.4 4 0M12.8 10.2c1-1.4 2.6-1.4 4 0"/><path d="M9 15.2c1.8 1.4 4.2 1.4 6 0"/></svg>Mask</span><i></i></button>
+    <div class="lsec-bd"><div id="avmkin"></div></div>
+   </div>
+   <!-- ENERGY, ITS OWN SECTION ON THE LEFT, and the right rail is Insight
+        alone, 11 December, his words: "The right column is the insight
+        panel." The four dials left Summary for here (avNrgPaint), and
+        Release and Become and Summary followed them from the right rail.
+        The order is the team's pick, open to his correction: what is picked
+        on the stage (Point, Mask), then the field read as a whole (Energy,
+        and the Field's Flow and six beside it), then the work (Release and
+        Become), then the avatar added up (Summary: Whole, Held, Lead, the
+        tags, Potential, the file). -->
+   <div class="lsec av-rail open" data-rail="left" data-sec="avnrg">
+    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4L18 18M6 18l1.6-1.6M16.4 7.6L18 6"/></svg>Energy</span><i></i></button>
+    <div class="lsec-bd"><div id="avnrg"></div></div>
+   </div>
+   <!-- THE FIELD ON THE AVATAR'S RAIL, AVF-19, 11 December, the 3 December
+        plan: the Field's left rail readings onto the Avatar's. Flow (#keylo)
+        and the six moves (#actbar) are lent here, the nodes themselves and
+        never a copy, while this tab shows (avFieldLend, ui/avatarui.js), and
+        go home to #fdock on the way out (setTab), so one renderer writes one
+        host wherever it stands and the Field keeps them on its own tab. The
+        four orbs are not lent: they are already on this page as the Energy
+        section's dials, and a second four would be the
+        same reading drawn twice on one screen. -->
+   <div class="lsec av-rail open" data-rail="left" data-sec="avfield">
+    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Field</span><i></i></button>
+    <div class="lsec-bd"><div class="fdock avfdock" id="avfdock" role="group" aria-label="Flow and the six moves"></div></div>
+   </div>
+   <div class="lsec av-rail open" data-rail="left" data-sec="avrb" data-fixed>
+    <div class="lsec-hd avrb-hd" role="tablist" aria-label="Release or become">
+     <button type="button" role="tab" class="avrb-t" data-avrb="rel" aria-controls="avrel" data-tip-t="Release" data-tip="What Source AI heard, and what your body holds, in the order your release runs them."><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6" stroke-dasharray="2.2 2"/><path d="M5 20c.8-4 3.5-6 7-6s6.2 2 7 6" stroke-dasharray="2.2 2"/></svg><span>Release</span></button>
+     <button type="button" role="tab" class="avrb-t" data-avrb="bec" aria-controls="avbec" data-tip-t="Become" data-tip="The practices and lines to add to a ritual, from what you said is yours."><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5V5.5M6 11l6-6 6 6"/></svg><span>Become</span></button>
+    </div>
+    <!-- #avemb, the embody line and the one action, over both panels since 11
+         December so it shows whichever ring is picked (avRailPaint) -->
+    <div class="lsec-bd"><div id="avemb"></div><div id="avrel" role="tabpanel" aria-label="Release"></div><div id="avbec" role="tabpanel" aria-label="Become" hidden></div></div>
+   </div>
+   <div class="lsec av-rail open" data-rail="left" data-sec="avsum">
+    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M8 15.5v-3M12 15.5v-7M16 15.5v-5"/></svg>Summary</span><i></i></button>
+    <div class="lsec-bd"><div id="avsum"></div></div>
+   </div>
+   <!-- where Point and Mask go home to after a phone lends them to the slot
+        under the stage (avDetPlace, ui/avatarui.js). Found by id. -->
+   <i id="avdethome" hidden></i>
    <!-- THE LEFT RAIL COMES BACK FOR PRACTITIONER, round [Phase 1]. His words:
         "Bring back the left rail, and move the clients there." pracCss hides
         every other .lsec on this tab the way the rest of this column already
@@ -1619,27 +1701,6 @@
         this rail's copy is gone; Summary's own zone, #sumloop, is a
         different reader of the same block and is untouched. -->
 
-   <!-- BECOME, THE AVATAR'S RIGHT PANEL, 21 November (avatar-become-panel).
-        On the Avatar page only; head.html hides it on every other tab.
-        Filled by avRailPaint. It sits directly ABOVE Selection and never
-        below it: the first cut put it after Selection, which broke the 18
-        November ruling that nothing renders beneath Selection, and the AFTER
-        check in tests/insightrail.js caught it on the integration build
-        (tab 5, after:["avbec"]). Selection stays the rail's last section. -->
-   <!-- THE POINT, THE AVATAR'S INSPECTOR, 5 December (AVF-12). Selection is
-        hidden on this tab, so the selected point's drill lands here: its
-        name, its charge, what has cleared, what is held, the pattern and its
-        opposite, and one route to the Field. Filled by avInspPaint,
-        ui/avatarui.js. Above Become and so above Selection, which stays the
-        rail's last section (the 18 November ruling, tests/insightrail.js). -->
-   <div class="lsec av-rail open" data-rail="right" data-sec="avinsp">
-    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="3.4"/></svg>Point</span><i></i></button>
-    <div class="lsec-bd"><div id="avinsp"></div></div>
-   </div>
-   <div class="lsec av-rail open" data-rail="right" data-sec="avbec">
-    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5V5.5M6 11l6-6 6 6"/></svg>Become</span><i></i></button>
-    <div class="lsec-bd"><div id="avbec"></div></div>
-   </div>
    <!-- THE CLIENT, THE PRACTITIONER'S INFO RAIL, 29 November. His words:
         "the right practitioner rail will give information on that particular
         user". On Clients only, where the practitioner's own Insight steps

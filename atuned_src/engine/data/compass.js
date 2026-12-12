@@ -188,6 +188,21 @@ const BLUEPRINT=[
  {nm:'Manipulation', d:'Hot, chaotic, consuming. Appetite without direction. Destruction as the byproduct of appetite, not the goal. The Creator inverted.'},
  {nm:'Engineered Chaos', d:'Lies and disorder from within. It works from inside something whole to break it, instead of attacking from outside.'},
  {nm:'Shadow', d:'Pride that cuts a person off from Source. The most capable way of working against coherence, and the hardest to spot, because it uses the words of coherence to serve decoherence.'}];
+/* WHERE THE BLUEPRINT SITS. 12 December. The four modes had no key into the
+   body or the psyche, so tools/records.js read them unjoined. The book gives
+   one, in its own stack, manuscript line 3558: "The Adversary Archetype sits
+   at the Jungian layer (Solar Plexus / Third Eye dominant address) as a
+   container", and the same paragraph: "Their behavioral sum corresponds to
+   Malak, Baal, Set, and Lucifer as named modes", the four rows above by the
+   figures behind them. So every mode is keyed where its container is, the
+   Solar and the third eye, spelled the way BANDS spells a seat.
+   That is the container's address read onto its modes, the team's reading
+   under the 21 November ruling and his to correct by one word. It is not a
+   seat per mode, because the book gives none: Engineered Chaos and Shadow
+   share their word with a mirror pair's inverted end (the Throat, the
+   Heart), and the book never says the mode sits there, so that is not used.
+   Read by the records registry and nothing else. */
+const BLUEPRINT_AT={seats:['Solar','3rd Eye']};
 
 /* ---- THE NINE CIRCLES, THE DESCENT ----
    Depth, governor, the pattern and where it sits in the body. The
@@ -214,6 +229,18 @@ const CASCADE=[
  {nm:'The Energy Vampire',d:'Extracting emotional resource from others to sustain the self. No internal generative charge. It runs on borrowed current.'},
  {nm:'The Demon',         d:'Wild, damaging reaction with no self awareness. No gap between what lands and what the person does.'},
  {nm:'The Devil',         d:'Harm done on purpose, with a plan. It is not a reaction. The person sees clearly and uses what they see against coherence.'}];
+/* WHERE THE CASCADE RUNS. 12 December. The six states had no key either, and
+   the book gives one across two lines. Line 2537, on the Z axis: "The
+   downward spiral is the negative dynamics south of zero." Line 5627, on
+   these six: "The downward spiral produces recognizable behavioral
+   configurations at each stage of compression. Six named states, in sequence
+   from early decoherence to full fragmentation." So the cascade runs on
+   Ananda, the axis MASTERS marks Z, south of its zero, and the table's order
+   above is the book's sequence. A coordinate on the book's three axes of the
+   field and not a seat: the book puts none of the six in the body. Not SPIRAL
+   either, whose five steps would have to be stretched over six states with
+   no line saying how. Read by the records registry and nothing else. */
+const CASCADE_AT={ax:'Z', side:'south'};
 
 /* ---- THE ICONS FOR EVERYTHING ELSE WITH A NAME ----
    Ruled: "every figure gets an icon. Rumi, Buddha, Geryon, Moloch, all of
@@ -838,10 +865,32 @@ CASCADE.forEach(function(c){c.ic=icOf(c.nm);});
    hyper complex (ui/ui.js), for anybody carrying one. This table prints
    only inside the dark read, beside the referral. A clinical name belongs
    behind that gate. */
+/* EACH STEP'S content IS COMPILED THE FIRST TIME IT IS READ, NOT AT START UP.
+   6 December, on the owner's ruling that the Compass data load after the
+   first screen. The research records under content were 148 KB of this
+   table's 152 and nothing a person sees reads them: compute() reads nm and
+   pair on every reading (engine/compute.js, psyD), the dark read and the
+   drills read nm and d, and content is read only by the gates and the record
+   tools. But as one object literal the whole of it was parsed and allocated
+   before the first screen could paint.
+
+   So each content is the return value of a function, and V8 does not compile
+   a function body until it is called; the literal is only scanned at start
+   up. The getter calls it once and puts the value in its own place, so a
+   second read is a plain property and every read gets the same object. Not
+   parenthesised and not invoked here, because a parenthesised function is
+   the shape V8 compiles eagerly, which would undo the point. The getter is
+   enumerable, so JSON.stringify, Object.values and the export see the same
+   keys in the same order as before, which tools/equiv.py's named diff and a
+   JSON compare of the table before and after both showed. */
+function onFirstRead(o,k,make){
+ var v=make();
+ Object.defineProperty(o,k,{value:v,enumerable:true,writable:true,configurable:true});
+ return v;}
 const DESCENT=[
- {nm:'Narcissism', kind:'complex',
+ {nm:'Narcissism', kind:'complex', empathy:'selective',
   d:'Grandiose entitlement; the self-appointed arbiter. Personal situations are interpreted through status, exceptionalism, entitlement, and the need to preserve a superior self-image.',
-  content:{
+  get content(){return onFirstRead(this,'content',function(){return {
    inferred:false, inferenceBasis:'The complex name and core description are explicitly source-defined in this DESCENT registry. The detailed behavioral template is a research-informed expansion, not a clinical diagnosis.',
    behavior:'May overstate personal importance or achievements, expect special treatment, seek admiration, discount other perspectives, or respond defensively to criticism. Vulnerable shame or humiliation may sit beneath grandiosity; presentation can vary by context.',
    triggerMechanism:'A perceived status threat, criticism, loss of admiration, boundary, or another person’s independent need can activate a defensive move to restore superiority or control. Treat this as a hypothesis to check against observed behavior, not a claim about every person.',
@@ -857,11 +906,11 @@ const DESCENT=[
     {pass:'B · dimension and evidence check',focus:'Meta-analytic work on grandiose/vulnerable narcissism, empathy facets and interpersonal functioning.',sources:['https://pubmed.ncbi.nlm.nih.gov/34860434/','https://www.sciencedirect.com/science/article/pii/S0092656622001428','https://pubmed.ncbi.nlm.nih.gov/35913765/'],finding:'Narcissism is multidimensional; interpersonal and empathy associations vary by facet and measure. Keep triggers probabilistic and behavior-specific.'},
     {pass:'C · counterpart/adversarial review',focus:'Test whether the inverse is overclaimed and whether practice could be mistaken for clinical treatment.',sources:['https://pubmed.ncbi.nlm.nih.gov/34860434/','https://www.sciencedirect.com/science/article/pii/S0092656622001428'],finding:'Grounded Self-Worth is a design hypothesis, not a validated one-to-one opposite. Emphasize observable humility, reciprocal regard and accountability; do not prescribe treatment.'}
    ]
-  }},
- {nm:'Machiavellianism',kind:'hyper complex',
+  };});}},
+ {nm:'Machiavellianism',kind:'hyper complex', empathy:'suppressed',
   d:'The narcissistic stack plus active suppression of empathy. Feeling right has become more important than feeling connected.',
   gate:'Malignancy begins where harm to others becomes instrumental.',
-  content:{
+  get content(){return onFirstRead(this,'content',function(){return {
    inferred:false, inferenceBasis:'The higher-order placement and brief description are explicitly source-defined in this DESCENT registry. Detailed behavior and opposite are research-informed expansions, not diagnoses.',
    behavior:'May use strategic impression management, selective disclosure, deception, cynical assumptions, or a hold over other people to pursue an outcome. Empathy may be used instrumentally rather than to guide care; research does not support treating every person with this trait as identical.',
    triggerMechanism:'A desired outcome, competition, perceived vulnerability, or distrust can shift the decision rule from mutual agreement toward control of information and other people’s choices.',
@@ -877,7 +926,7 @@ const DESCENT=[
     {pass:'B · context and outcome check',focus:'Examine ethical leadership, workplace behavior and newer meta-analytic leadership evidence.',sources:['https://pmc.ncbi.nlm.nih.gov/articles/PMC6031853/','https://onlinelibrary.wiley.com/doi/10.1002/job.2877?af=R'],finding:'Context and ethical constraints can shape observed outcomes; avoid portraying every person or setting as identical or behavior as inevitable.'},
     {pass:'C · adversarial/counterpart review',focus:'Check newer systematic synthesis of dishonest behavior and test the proposed opposite against agency and consent.',sources:['https://pmc.ncbi.nlm.nih.gov/articles/PMC13422123/','https://pubmed.ncbi.nlm.nih.gov/34636074/'],finding:'Associations vary by outcome and construct measurement. Transparent Reciprocal Agency is an inferred practice pole, not a validated clinical opposite; focus on disclosure, consent and verifiable accountability.'}
    ]
-  }},
+  };});}},
  /* THE FIVE FAMILY HYPER COMPLEXES, RESEARCHED AND MERGED, 7 November 2026.
     Ruled 26 October that each HCX_LIB family can build up into a hyper
     complex of its own, named here Sociopathy for Predatory and, for the
@@ -893,9 +942,9 @@ const DESCENT=[
     reads it only when compute()'s own r.hys carries an untouched row of
     that name; no fetter, saboteur or complex parentage is invented, each
     rides an edge the chain already produces. */
- {nm:'Sociopathy', kind:'hyper complex', fam:'Predatory',
+ {nm:'Sociopathy', kind:'hyper complex', fam:'Predatory', empathy:'absent',
   d:'other people are read as terrain, and the move is made before it is felt',
-  content:{
+  get content(){return onFirstRead(this,'content',function(){return {
    inferred:false,
    inferenceBasis:'The hyper-complex placement, the name Sociopathy, and the tie to the Predatory family are owner-ruled, 26 October 2026, as that family\'s own buildup, distinct from the Grandiosity-side Machiavellianism entry above. The behavior, trigger, lived example, impact, practice and opposite below are a research-informed pass, not a clinical diagnosis. HCX_LIB\'s own bundle for this family, machiavellian and antisocial, pairs a subclinical trait construct with a clinical disorder category by formal status, an asymmetry pass A named rather than smoothed over. Pass B found a partial empirical bridge underneath that formal split, shared trait domains in the DSM-5 Alternative Model and a meta-analytic overlap between Machiavellianism and psychopathy measures, without resolving whether the bundle should still be split. Pass C independently confirmed the base-rate guard figure in impact and found that the overlap figure Pass B used was a single derived number where the same source actually carries two different, method-dependent estimates; the entry now states a range instead of one headline figure, so the empirical bridge is not overstated. Pass C also found and fixed a naming collision between the opposite and the product\'s own name. Pass D traced this entry\'s real wiring into compute()\'s chain, confirmed no fabricated parentage, and found that the content object below has no live renderer caller in the current build at all, and that the consent/sight/revocation scaffolding CLAUDE.md requires for any practitioner view of it does not exist yet.',
    behavior:'May treat another person’s stated need, boundary or distress as information to route around rather than as a reason to stop; the read can happen fast, and the response can follow before any felt check on the other person’s welfare runs at all. Research on this pattern, however it is named, treats it as a matter of degree rather than a trait a person simply has or lacks; taxometric studies of antisocial personality disorder, its nearest formal clinical referent, have repeatedly failed to find a natural break between people who show it and people who do not. Within this family the literature loosely separates two shapes, and nothing here assumes a person runs only one, or that the split is a clean typology: a more impulsive, reactive shape, closer to what the literature calls secondary psychopathy, meaning repeated rule-breaking, in-the-moment deceit, irritability, recklessness and hostile reaction to provocation, and a more calculated, long-horizon shape, closer to primary psychopathy and to the manipulative-tactics side of Machiavellianism specifically rather than to cynical belief on its own, meaning selective disclosure, impression management and planning several moves ahead with little fear response. Studies that try to sort people cleanly into these two groups get mixed results from one sample to the next, so the split is read here as a loose orientation rather than two fixed categories. A decision looking self-serving is not on its own evidence that either shape is present.',
@@ -946,10 +995,10 @@ const DESCENT=[
      sources:['atuned_src/engine/data/compass.js','atuned_src/engine/data/nodes.js','atuned_src/engine/compute.js','atuned_src/ui/lock.js','atuned_src/ui/practitioner.js','DESIGN-tooltip-copy.md','TASKS.md'],
      finding:'descentHeld() ties this entry to compute()’s own chain strictly by name-match on fam:\'Predatory\' against r.hys, a rung compute() builds bottom-up from sabs through cxs independently of this table; nodes.js’s HCX_LIB carries the same family as sub:\'machiavellian · antisocial\'. No fetter, saboteur or complex parentage is invented. The content object (behavior/practice/opposite/research fields) has no live renderer caller anywhere in the current build; only nm, d, kind, gate and refer are read by the engine today. Falsification signs are concrete and observable: generalization across unrelated relationships versus one person or one acute stressor; reported felt cost after the fact; a documented history of costly reciprocal cooperation; whether the read rests on one decision rather than a repeated pattern; and the arithmetic gate itself (r.hys, DARK_MAL, DARK_CQ), which controls before any narrative impression does. The consent/sight/revocation scaffolding CLAUDE.md requires before a practitioner sees this does not exist (ui/practitioner.js is a switch with no grant, no store, no sign-in-backed sight); HCX_LIB’s own sub field, one level below this entry, is already ruled internal and never shown to a person (DESIGN-tooltip-copy.md, ui.js:1131), and this content should be held to the same rule once a view exists. Whether this Descent content ships to a practitioner view at all remains an explicit open owner decision (TASKS.md SN3a); this pass states the boundary the feature would have to satisfy and does not resolve that question.'}
    ]
-  }},
+  };});}},
  {nm:'Collapse', kind:'hyper complex', fam:'Collapse',
  d:'the structure gives way downward and stays down',
- content:{
+ get content(){return onFirstRead(this,'content',function(){return {
   inferred:false,
   inferenceBasis:'The family name, its one-line description and its point at the root are explicitly source-defined in HCX_LIB; the sub field\'s "depression · BPD · anxiety" is this product\'s own translation label naming three distinct DSM-5 categories, a mood disorder, a personality disorder and a category of anxiety disorders, and is not a claim that they are one clinical construct. The behavioral template below is a research-informed expansion built from literature on the three named conditions, their documented comorbidity, and their own internal structure, not a diagnosis of any of them.',
   behavior:'May show low mood, loss of interest, and fatigue that does not lift on its own, though a reanalysis of 3,703 outpatients found more than a thousand distinct symptom combinations meeting a clinical case definition of depression, so this is one picture among many rather than a fixed profile; may show a pervasive pattern of unstable mood, relationships, and self-image with impulsivity and a strong fear of abandonment, and where a depressive period sits inside this pattern specifically, a 35-study meta-analysis found it running with more anger, hostility, and self-criticism than depression on its own, though with high variation across the studies pooled, not simply a quieter version of the same low mood; may show excessive, hard-to-control worry about several areas of life most days, measured mainly through screening tools whose own factor structure is not settled in the literature. These are three different presentations, each internally variable in its own research base, and a field read as Collapse does not mean all three are present, or present at clinical severity, in any one person.',
@@ -999,10 +1048,10 @@ const DESCENT=[
     sources:['/home/user/MOB/atuned_src/engine/data/nodes.js (HCX_LIB, line 521)','/home/user/MOB/atuned_src/engine/compute.js (FAMS/sabs/cxs/hys, lines 467-486)','/home/user/MOB/atuned_src/engine/data/compass.js (DESCENT, descentStep, descentHeld, darkRead, lines 489-667)','/home/user/MOB/atuned_src/ui/drills.js (dark-read render, lines 1207-1259)','/home/user/MOB/atuned_src/ui/practitioner.js (grant stub, lines 1-25, 717-739)','/home/user/MOB/CLAUDE.md (practitioner consent ruling)'],
     finding:'Confirmed the link is a name-only DESCENT correspondence to a real HCX_LIB/compute() family (Collapse), never a fabricated chain edge. Found that as drafted this entry carries no fam or pair field, so compass.js\'s own descentHeld() does not treat it as tied, and darkRead()\'s untied fallback only ever names Machiavellianism or Narcissism, making this entry currently unreachable by any surface; wiring it is a one-line, precedent-following change (fam:\'Collapse\', matching Sociopathy\'s fam:\'Predatory\') left as an open decision rather than applied silently. Also found the task\'s framing of the trust boundary was imprecise: no practitioner-sight mechanism exists in this codebase at all yet (pracSightList() returns [] unconditionally), and the short d/nm/kind fields of a tied DESCENT step are not practitioner-gated today but render directly to the person themselves inside the self-facing dark-read drill; only the detailed content.* template drafted here is unwired to any surface, self or practitioner. Falsification signs and the trust boundary are written into the new fields above on that corrected basis.'}
   ]
- }},
+ };});}},
  {nm:'Unbending',kind:'hyper complex',fam:'Unbending',
  d:'nothing is allowed out of its cell, including you',
- content:{
+ get content(){return onFirstRead(this,'content',function(){return {
   inferred:false, inferenceBasis:'The hyper-complex placement and HCX_LIB\'s own d line are owner-ruled and reused verbatim, not rewritten. The family\'s own name moved from Rigidity to Unbending on 7 November 2026, his words: "change rigidity to stubborn. Or unbending. Probably better," and this entry\'s nm follows it, the same way Collapse, Sociopathy, Dysregulation and Dissociation already take their nm from their own family. HCX_LIB\'s sub line for this family, "OCPD · paranoia," bundles a real DSM-5/DSM-5-TR personality disorder (obsessive-compulsive personality disorder, Cluster C) with a lay, cross-condition word for suspicion rather than a second disorder; this repo\'s own nodes.js comment shows "paranoia" is being used in its hypervigilant, narrative-spinning behavioral sense (SABAUTH node 83), not as a claim that this family meets the criteria for the nearest real clinical term for that word, paranoid personality disorder, which is a different Cluster A disorder built on distrust rather than control. The behavior, trigger, lived example, impact, practice and opposite below are a research-informed first pass, not a clinical diagnosis.',
   behavior:'May hold rigid rules, for self and others, about how a task must be done; may delay or block finishing a task by chasing a more perfect result; may work past the point of being useful rather than rest. These three are the best-supported part of the pattern: wanting things done exactly right, and keeping to order, track most clearly with being careful and dutiful at the narrow trait level, less clearly at the broad level. A second, separable thread is control that reaches into other people: treating a change from the plan as a threat to watch rather than an ordinary change, which in the research tracks with anger and annoyance more than with broad suspicion. That tracking is this family\'s own use of the word paranoia, a watchful stance toward risk, and is a different claim from the clinical disorder nearest that word. A third thread, struggling to hand tasks to others or let go of things unless the result matches their own standard exactly, is real in clinical writing but rests on the weakest-supported part of the pattern as measured (the "holding on tight" factor is repeatedly too thin and poor-fitting when the numbers are run), so it is named here with less certainty than the first two.',
   triggerMechanism:'A loss of control over a process, timeline or standard; an unplanned change; or facts that a rule was not followed as specified can read as a threat to the order the person is holding together, and the response is to tighten the rule or the watch rather than loosen it. Research on how this pattern is built finds this tightening response (the control-over-others side) tracking with anger and lashing out, while the perfect-it side tracks instead with low mood and blaming themselves, suggesting these are two different responses under one label rather than one single cause. This is one working idea either way, not a rule true for everyone, and not a claim about why any one person acts this way.',
@@ -1035,10 +1084,21 @@ const DESCENT=[
     sources:[],
     finding:'fam:\'Rigidity\' is held exactly as Sociopathy\'s fam:\'Predatory\' already is: compute.js builds r.hys off HCX_LIB\'s own family rows and compass.js\'s descentHeld() reads this entry only when r.hys carries an untouched Rigidity row, so wiring it invents no new edge, it rides one the engine already builds. The dark read that would print it (darkRead() in compass.js, malignant 0.55 or higher and coherent under 31) already prints Narcissism, Machiavellianism, Sociopathy and Psychopathy by name on the compass screen (ui/drills.js) directly to the person themselves, with no practitioner mode check anywhere in that path; practitioner mode (ui/practitioner.js) currently reads nobody\'s record at all, pending exactly the consent, visible-sight-list and revocation machinery CLAUDE.md requires and that file says does not exist yet. So the trust-boundary premise carried into this pass from A/B/C, that this correspondence is seen only under a practitioner\'s grant, does not match the current build: today this entry\'s nm and d would be the fifth clinical name shown directly to the person in a dark read, same as its four siblings, and the richer content object (behavior, triggerMechanism, livedExample, impact, practice, opposite*, confidence, researchSources) is wired to no UI at all yet, the "knowledge generator" compass.js\'s own comment names has no implementation in this repo. HCX_LIB\'s own clinical sub label, "OCPD · paranoia", is unaffected by any of this and stays off every person-facing surface under nodes.js\'s separate, flat rule. Falsification signs and the corrected trust boundary are written into the new crosswalk, falsification and trustBoundary fields on this content object; nothing here is a new risk this entry creates, since the exposure already exists for its four siblings, but it is now stated rather than assumed.'}
   ]
- }},
- {nm:'Dysregulation', kind:'hyper complex',
+ };});}},
+ /* TIED, 6 December, on the owner's ruling for alpha. His words: "use them
+    for now, and once we get through our alpha, we'll tighten all that up. I
+    don't want this to block unless somehow there's a conflict." Until then
+    this row and Dissociation's below were reference rows with no fam, because
+    their own pass D (content.crosswalk) asked whether a non harm construct
+    belongs behind the dark read's malignancy gate. fam is the same tie
+    Collapse got on 7 November: descentHeld() now holds the step when the
+    reading's own hyper complex of this family forms, and the dark read can
+    name it. The research's question stays in content.reviewStatus, open for
+    the tightening he named, and the clinical sub line stays off every
+    screen exactly as before. */
+ {nm:'Dysregulation', kind:'hyper complex', fam:'Dysregulation',
  d:'the swing overshoots at both ends and never settles at the middle',
- content:{
+ get content(){return onFirstRead(this,'content',function(){return {
   inferred:false,
   inferenceBasis:'The hyper-complex placement, the name Dysregulation, and the sub line "bipolar · ADHD" are source-defined in HCX_LIB (engine/data/nodes.js), not separately owner-ruled the way Sociopathy was on 26 October. The behavior, trigger, lived example, impact, practice and opposite below are a research-informed first pass, not a clinical diagnosis, and they describe a structural pattern, overshoot without settling, rather than either named disorder on its own. HCX_LIB bundles two distinct DSM-5-TR categories under one family name, a mood disorder and a neurodevelopmental disorder, from two different clinical chapters, and that bundling is addressed rather than assumed, in the pass A research finding below. Pass B went further and found the construct is not dimensionally uniform even within each half of the bundle: ADHD\u2019s own three presentations differ in whether a high or expansive pole exists at all, and bipolar disorder\u2019s own spectrum, from cyclothymic temperament through bipolar II to bipolar I, is itself an unresolved dimensional-versus-categorical question in the literature, not a settled single axis the way this entry\u2019s "overshoots at both ends" image implies. Pass C reviewed the wording above for deterministic or stigmatizing phrasing, for whether the proposed opposite is overclaimed as validated rather than an inferred coinage, and for whether any line reads as clinically labeling an individual rather than describing a pattern, and confirmed two of pass B\u2019s most load-bearing numeric claims against the published record; none of the three wording defects were found, and the numbers held up. Pass D traced the entry into the real engine, confirmed no fabricated edge, found that the gate this entry would sit behind asserts a harm-to-others lineage this research does not support, named concrete falsification signs, and stated the consent and trust boundary. See crosswalk, falsification and trustBoundary below, and the pass D finding.',
   behavior:'May show swings between high-energy, expansive or irritable stretches and low-energy, depleted or inattentive stretches, with difficulty holding a steady middle state. Can look like elevated mood, rapid or urgent speech, reduced need for sleep, or risky decisions at one end, and flat affect, exhaustion, trouble starting or finishing tasks, or low mood at the other. Two differently-shaped patterns sit inside this one family name, and nothing here assumes a person runs only one: a mood disorder\u2019s episodic shift, days to weeks of a distinct high or low that stands apart from the person\u2019s own baseline, and a neurodevelopmental disorder\u2019s more continuous pattern of inattention and or hyperactivity-impulsivity present since childhood, without that same episodic break from baseline. A swing between energy and flatness is not on its own evidence that either pattern is present. The two patterns are also not mirror images of one mechanism: a direct adult comparison (Richard-Lepouriel et al, 2016, Journal of Affective Disorders) found ADHD participants reporting higher emotional intensity than bipolar participants on one standard measure (the Affect Intensity Measure) and bipolar participants scoring higher than ADHD participants on a second, lability-focused measure (the Affective Lability Scale), so neither condition reliably owns the "high" pole or the "low" pole. The swing\u2019s shape also depends on which ADHD presentation is present: the combined presentation, by most prevalence estimates roughly half to three quarters of ADHD cases, fits a high and low swing picture, while the predominantly inattentive presentation, roughly a fifth to a third of cases, centers on attentional and energy depletion without a hyperactive or expansive pole at all. This entry\u2019s swing language may describe only part of the ADHD side of this family.',
@@ -1072,10 +1132,10 @@ const DESCENT=[
     sources:[],
     finding:'No fabricated edge: this entry is a DESCENT-table correspondence read only inside the gated dark read, by name lookup against HCX_LIB\u2019s own Dysregulation hyper complex, the same bare nm match Narcissism and Machiavellianism already use; compute() builds no fam or pair tie for it the way it does for Sociopathy and Psychopathy. But the dark read\u2019s own gate condition, shape outward and control organized, is a harm-to-others malignancy reading, the one the other four DESCENT entries share and this entry\u2019s own research never establishes for bipolar disorder or ADHD, so the placement itself, not the code, is this pass\u2019s sharpest finding and is named in crosswalk above rather than resolved: the owner should rule whether this belongs in DESCENT at all, or whether it needs a surface with no malignancy gate, the way HCXCARD.dysregulation already serves every person carrying the pattern with no gate and no clinical name. Falsification is listed concretely above rather than left as "it might not apply": episode structure, age of onset, presentation type, an identifiable external cause that resolves the swing, and the stronger-evidenced borderline personality disorder comparison a practitioner should also weigh. The trust boundary follows this product\u2019s own existing rule for a practitioner\u2019s sight of psychological self report, explicit consent, a visible list, revocation, never a silent default, and adds the two rules specific to a clinical correspondence: the cluster name is never spoken to the client, and the structural layer is referred out, never worked directly, per DESCENT_REFER.'}
   ]
- }},
- {nm:'Dissociation',kind:'hyper complex',
+ };});}},
+ {nm:'Dissociation',kind:'hyper complex', fam:'Dissociation',
  d:'the outline holds and there is nobody inside it',
- content:{
+ get content(){return onFirstRead(this,'content',function(){return {
   inferred:false,
   inferenceBasis:'The hyper-complex name Dissociation, its d line ("the outline holds and there is nobody inside it"), its HCX_LIB sub correspondence ("schizoid \u00b7 withdrawal") and its tie to this family\u2019s own saboteur notes (Hyper-Rational, Escapist) are source-defined / owner-ruled, in engine/data/nodes.js. The behavior, trigger, lived example, impact, practice and opposite below are a research-informed expansion across two passes (construct/source check, then dimension/evidence check), not a clinical diagnosis. HCX_LIB\u2019s own sub line bundles one accepted clinical category, schizoid personality disorder, with a lay descriptive word, withdrawal, that names no clinical category on its own; passes A and B below find that word closer in mechanism to depersonalization/derealization disorder than to avoidant personality disorder, and that finding is carried into the wording below rather than used to silently rename HCX_LIB\u2019s sub line, which stays the owner\u2019s call.',
   behavior:'May show little interest in forming or keeping close relationships and seem indifferent to praise or criticism, which dimensional personality research ties to low antagonism specifically, distinct from the fear-and-negative-affect profile that marks avoidant patterns. Separately, under load, a person may stay reasoned, accurate and outwardly composed while reporting that nothing felt present behind the response, as if watching it from outside, or may exit a conversation, task or relationship before an uncomfortable feeling has run its course. What is reported is an absence of felt experience at the time, not a demonstrated global absence of affect: a 2025 embodiment study found people scoring higher on this kind of detachment were not uniformly unreactive, some stayed responsive to specific high-arousal states, so "nobody inside it" describes what is noticed, not a settled fact about what is or is not happening underneath. These may not be the same person or the same mechanism, and this entry does not assume HCX_LIB\u2019s bundling of the two under one sub line is correct as written.',
@@ -1111,7 +1171,7 @@ const DESCENT=[
     sources:[],
     finding:'The crosswalk is exact and not invented: HCX_LIB\u2019s Dissociation row is built from the two saboteurs the library itself ties to it, Hyper-Rational and Escapist, and compute() compounds them into the Dissociation hyper complex only when both have formed and their paired weight reaches the same 6.5 gate every hyper complex uses; were this wired into this table it would be read exactly the way Sociopathy already reads Predatory, never a new kind of edge. Because malig in this engine is computed from CQ alone rather than an independent outward-harm measure, the dark gate can fire for this withdrawal-shaped family on low coherence alone, the same as for an outward-pointing family, which the falsification checks above account for. No practitioner-sight machinery for this content exists yet: CLAUDE.md requires explicit consent, a visible list of who has sight, and revocation before any practitioner sees a person\u2019s self report, and engine/practitioner.js\u2019s own header says none of the three is built, so this object is not ship-ready for any screen, practitioner included, until that grant exists; the one piece of this family already reaching a screen, HCX_LIB\u2019s d line, reaches only the person it is about, and the product\u2019s own ruling keeps the clinical correspondence off that same screen by name.'}
   ]
- }},
+ };});}},
  /* THE REST OF THE ROSTER, ADDED 21 NOVEMBER. His words: "for compass
     descent unreachable, there should be way more than 8 entries. You should
     have Charon as whatever its behavior name is, Geryon as whatever its
@@ -1124,143 +1184,172 @@ const DESCENT=[
     figure's name, per the 30 October ruling. No word here is new. The d
     line is the same figure's own line from the same table.
 
-    THESE ARE REFERENCE ROWS, THE SAME PRECEDENT AS DYSREGULATION AND
-    DISSOCIATION ABOVE. No fam and no pair, so descentHeld() never holds one
-    and darkRead() never chooses one as the step. The dark read lists them
-    and never lights one. Whether any of them is a super complex, a pair of
-    hyper complexes, is his open call (TASKS.md round SM, SM9 and SM16) and
-    nothing here answers it.
+    THEY WERE REFERENCE ROWS UNTIL 11 DECEMBER. No fam and no pair, so
+    descentHeld() never held one and darkRead() never chose one; the dark
+    read listed them and lit none. The owner then made his call on the
+    shadow figure question: adopt the derived Greed fix and approve the
+    candidate parentage as canon. So a row below that sits on an Inferno
+    layer carries layer, and descentHeld() holds it when compute()'s
+    r.inferno holds that layer at the fetter rung (INFERNO_FET, derived by
+    tools/shadow-canon.js; that tool's header is where every placement and
+    every one of the three edits to the register's trace is argued and
+    cited). Twelve rows carry one as of that day. Seven have no layer in any
+    source and stay as they were, untied, with no parentage invented:
+    Sacrificial Extraction, Extractive Control, Sabotage, Forced Growth,
+    Poisoning, Coercive Abduction and Forced Alteration. Read the tied set
+    off the fam, pair and layer fields, not off this paragraph, which has
+    already been wrong once about which rows are tied. The layer tie is the
+    fetter rung, and it does not by itself answer the two-piece question.
+
+    LUCIFER IS THE LADDER, NOT A PAIR. Ruled 12 December (TASKS.md round SM,
+    SM16), his words: "Yes, with the descent super complexes. Just get it all
+    wired in." This comment read it as his open call until then, because SM9
+    (a super complex is two hyper complexes, 30 October) and his 27 October
+    Lucifer, all nine layers at once, could not both be true: two cannot hold
+    nine. They can now, because Lucifer was never a two-piece thing. He names
+    this whole table, the descent of empathy from Narcissism down, and
+    Psychopathy, the one super complex compute() builds (the pair on its row
+    below, at SUP_W), is the ladder's far end and not a rival for his place.
+    So Shadow, the ninth circle's row, carries layer and never fam or pair:
+    held at the fetter rung like every row here, and offered to no pairing.
+    engine/trace.js carries the same ruling as data (TRACE_SHADOW.Lucifer,
+    home ladder), and tests/trace.js fails if this row, or any row other than
+    Psychopathy, gains a pair. Geryon is the one figure still asked the
+    two-piece question: Fraud below sits on layer 8 like the rest, but his
+    nearest pair is Psychopathy's own and the engine cannot tell the two
+    apart, which SM16 did not answer and SM17 carries, open.
 
     LEFT OUT ON PURPOSE. Manipulation (Baal): the narrative review's own
     call was to show nothing until an opposite is documented, and that is
     honoured here. The Harpies, Nimrod and Ephialtes: no table in the engine
     carries them, so there is no shipped word to reuse. Satan frozen, the
-    ninth governor: it is Lucifer at the ninth circle, so Shadow carries it.
+    ninth governor: it is Lucifer at the ninth circle, so Shadow carries it,
+    as the ladder's ninth stop and not as the ladder, which is the table.
 
     THE TEAM'S PICK, under his 21 November ruling to stop the blockers from
     building. His to correct on the live app, by one word per row. */
- {nm:'Gatekeeping', kind:'circle governor',
+ {nm:'Gatekeeping', kind:'circle governor', layer:[1],
   d:'Threshold paralysis. Cannot cross what cannot be measured. The rational mind forever preparing to arrive.',
-  content:{inferred:true,
+  get content(){return onFirstRead(this,'content',function(){return {inferred:true,
    inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: CIRCLES circle 1 (Limbo), by:\'Gatekeeping\', and MIRROR TR\'s dn, accepted 17 November (DECISIONS.md). d is TR\'s own dnd. The figure behind it, Charon, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
-   crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
-   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'}},
- {nm:'Judgment', kind:'circle governor',
+   crosswalk:'Tied by layer, approved as canon 11 December on the owner\'s shadow figure call: descentHeld() holds this row when compute()\'s own r.inferno carries one of its layers, read off INFERNO_FET by sabConfidence on the exact charge at SAB_NAME, the rule a saboteur is named by. The fetter row is derived from the layer\'s own saboteur trace through SAB33 (tools/shadow-canon.js), not typed, and the placement on the layer is read from CIRCLES, the approved Inferno wiring overlay and the register, as that tool prints. No saboteur or complex parentage is added beyond the trace. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
+   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'};});}},
+ {nm:'Judgment', kind:'circle governor', layer:[2],
   d:'Grandiose entitlement. Appointing the self arbiter of all things.',
-  content:{inferred:true,
+  get content(){return onFirstRead(this,'content',function(){return {inferred:true,
    inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: CIRCLES circle 2 (Lust), by:\'Judgment\', accepted 17 November as a circle governor (DECISIONS.md). d is circle 2\'s own p with its clinical first word and its person word taken out, so it names a pattern and not a person. The figure behind it, Minos, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
-   crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
-   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'}},
- {nm:'Insatiability', kind:'circle governor',
+   crosswalk:'Tied by layer, approved as canon 11 December on the owner\'s shadow figure call: descentHeld() holds this row when compute()\'s own r.inferno carries one of its layers, read off INFERNO_FET by sabConfidence on the exact charge at SAB_NAME, the rule a saboteur is named by. The fetter row is derived from the layer\'s own saboteur trace through SAB33 (tools/shadow-canon.js), not typed, and the placement on the layer is read from CIRCLES, the approved Inferno wiring overlay and the register, as that tool prints. No saboteur or complex parentage is added beyond the trace. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
+   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'};});}},
+ {nm:'Insatiability', kind:'circle governor', layer:[3],
   d:'Consumption as substitution. Appetite replacing connection. Each mouth feeds and none is filled.',
-  content:{inferred:true,
+  get content(){return onFirstRead(this,'content',function(){return {inferred:true,
    inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: CIRCLES circle 3 (Gluttony), by:\'Insatiability\', accepted 17 November (DECISIONS.md). d is circle 3\'s own p. The figure behind it, Cerberus, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
-   crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
-   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'}},
- {nm:'Possessiveness', kind:'circle governor',
+   crosswalk:'Tied by layer, approved as canon 11 December on the owner\'s shadow figure call: descentHeld() holds this row when compute()\'s own r.inferno carries one of its layers, read off INFERNO_FET by sabConfidence on the exact charge at SAB_NAME, the rule a saboteur is named by. The fetter row is derived from the layer\'s own saboteur trace through SAB33 (tools/shadow-canon.js), not typed, and the placement on the layer is read from CIRCLES, the approved Inferno wiring overlay and the register, as that tool prints. No saboteur or complex parentage is added beyond the trace. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
+   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'};});}},
+ {nm:'Possessiveness', kind:'circle governor', layer:[4],
   d:'Scarcity identity. Accumulation as self proof. Worth measured in possession.',
-  content:{inferred:true,
+  get content(){return onFirstRead(this,'content',function(){return {inferred:true,
    inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: CIRCLES circle 4 (Greed), by:\'Possessiveness\', accepted 17 November (DECISIONS.md). d is circle 4\'s own p. The figure behind it, Plutus, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
-   crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
-   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'}},
- {nm:'Reactivity', kind:'circle governor',
+   crosswalk:'Tied by layer, approved as canon 11 December on the owner\'s shadow figure call: descentHeld() holds this row when compute()\'s own r.inferno carries one of its layers, read off INFERNO_FET by sabConfidence on the exact charge at SAB_NAME, the rule a saboteur is named by. The fetter row is derived from the layer\'s own saboteur trace through SAB33 (tools/shadow-canon.js), not typed, and the placement on the layer is read from CIRCLES, the approved Inferno wiring overlay and the register, as that tool prints. No saboteur or complex parentage is added beyond the trace. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
+   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'};});}},
+ {nm:'Reactivity', kind:'circle governor', layer:[5],
   d:'Charge split at the root. Outward as rage or inward as paralysis. The same current, no clean exit.',
-  content:{inferred:true,
+  get content(){return onFirstRead(this,'content',function(){return {inferred:true,
    inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: CIRCLES circle 5 (Wrath and sloth), by:\'Reactivity\', and MIRROR CH\'s dn, accepted 17 November (DECISIONS.md). d is CH\'s own dnd. The figure behind it, Phlegyas, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
-   crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
-   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'}},
- {nm:'Vengeance', kind:'circle governor',
+   crosswalk:'Tied by layer, approved as canon 11 December on the owner\'s shadow figure call: descentHeld() holds this row when compute()\'s own r.inferno carries one of its layers, read off INFERNO_FET by sabConfidence on the exact charge at SAB_NAME, the rule a saboteur is named by. The fetter row is derived from the layer\'s own saboteur trace through SAB33 (tools/shadow-canon.js), not typed, and the placement on the layer is read from CIRCLES, the approved Inferno wiring overlay and the register, as that tool prints. No saboteur or complex parentage is added beyond the trace. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
+   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'};});}},
+ {nm:'Vengeance', kind:'circle governor', layer:[6],
   d:'The map takes the place of the ground, for good. The belief system is guarded against any experience that contradicts it.',
-  content:{inferred:true,
+  get content(){return onFirstRead(this,'content',function(){return {inferred:true,
    inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: CIRCLES circle 6 (Heresy), by:\'Vengeance\', and MIRROR RE\'s dn, accepted 17 November (DECISIONS.md). d is RE\'s own dnd. The figure behind it, The Furies, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
-   crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
-   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'}},
- {nm:'Violence', kind:'circle governor',
+   crosswalk:'Tied by layer, approved as canon 11 December on the owner\'s shadow figure call: descentHeld() holds this row when compute()\'s own r.inferno carries one of its layers, read off INFERNO_FET by sabConfidence on the exact charge at SAB_NAME, the rule a saboteur is named by. The fetter row is derived from the layer\'s own saboteur trace through SAB33 (tools/shadow-canon.js), not typed, and the placement on the layer is read from CIRCLES, the approved Inferno wiring overlay and the register, as that tool prints. No saboteur or complex parentage is added beyond the trace. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
+   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'};});}},
+ {nm:'Violence', kind:'circle governor', layer:[7],
   d:'Against others, against the self, against order. The pattern has escaped containment.',
-  content:{inferred:true,
+  get content(){return onFirstRead(this,'content',function(){return {inferred:true,
    inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: CIRCLES circle 7, by:\'Violence\', accepted 17 November (DECISIONS.md). d is circle 7\'s own p. The figure behind it, the Minotaur, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
-   crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
-   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'}},
- {nm:'Fraud', kind:'circle governor',
+   crosswalk:'Tied by layer, approved as canon 11 December on the owner\'s shadow figure call: descentHeld() holds this row when compute()\'s own r.inferno carries one of its layers, read off INFERNO_FET by sabConfidence on the exact charge at SAB_NAME, the rule a saboteur is named by. The fetter row is derived from the layer\'s own saboteur trace through SAB33 (tools/shadow-canon.js), not typed, and the placement on the layer is read from CIRCLES, the approved Inferno wiring overlay and the register, as that tool prints. No saboteur or complex parentage is added beyond the trace. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
+   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'};});}},
+ {nm:'Fraud', kind:'circle governor', layer:[8],
   d:'Engineered surface. Beautiful above, serpentine beneath. Perception itself weaponised.',
-  content:{inferred:true,
+  get content(){return onFirstRead(this,'content',function(){return {inferred:true,
    inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: CIRCLES circle 8, by:\'Fraud\', and MIRROR PE\'s dn. Ruled 30 October, his words "Geryon is fraud" (TASKS.md round SM, SM15). d is PE\'s own dnd. The figure behind it, Geryon, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
-   crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
-   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'}},
- {nm:'Shadow', kind:'inversion',
+   crosswalk:'Tied by layer, approved as canon 11 December on the owner\'s shadow figure call: descentHeld() holds this row when compute()\'s own r.inferno carries one of its layers, read off INFERNO_FET by sabConfidence on the exact charge at SAB_NAME, the rule a saboteur is named by. The fetter row is derived from the layer\'s own saboteur trace through SAB33 (tools/shadow-canon.js), not typed, and the placement on the layer is read from CIRCLES, the approved Inferno wiring overlay and the register, as that tool prints. No saboteur or complex parentage is added beyond the trace. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
+   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'};});}},
+ {nm:'Shadow', kind:'inversion', layer:[9],
   d:'Pride as false light. Shine performed for reflection, not generated from Source.',
-  content:{inferred:true,
+  get content(){return onFirstRead(this,'content',function(){return {inferred:true,
    inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: MIRROR IL\'s dn and BLUEPRINT\'s Shadow row, the word the vocabulary sweep settled (DECISIONS.md, "Grace against Shadow"), which replaced the 17 November False Light. d is IL\'s own dnd. The figure behind it, Lucifer, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
-   crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
-   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'}},
- {nm:'Compulsive Craving', kind:'inversion',
+   crosswalk:'Tied by layer, approved as canon 11 December on the owner\'s shadow figure call: descentHeld() holds this row when compute()\'s own r.inferno carries one of its layers, read off INFERNO_FET by sabConfidence on the exact charge at SAB_NAME, the rule a saboteur is named by. The fetter row is derived from the layer\'s own saboteur trace through SAB33 (tools/shadow-canon.js), not typed, and the placement on the layer is read from CIRCLES, the approved Inferno wiring overlay and the register, as that tool prints. No saboteur or complex parentage is added beyond the trace. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
+   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'};});}},
+ {nm:'Compulsive Craving', kind:'inversion', layer:[2,7],
   d:'Craving without closure. Appetite that cannot satisfy. Having never resolves the wanting.',
-  content:{inferred:true,
+  get content(){return onFirstRead(this,'content',function(){return {inferred:true,
    inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: MIRROR DE\'s dn, accepted 17 November (DECISIONS.md). d is DE\'s own dnd. The figure behind it, Asmodeus, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
-   crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
-   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'}},
- {nm:'Engineered Chaos', kind:'inversion',
+   crosswalk:'Tied by layer, approved as canon 11 December on the owner\'s shadow figure call: descentHeld() holds this row when compute()\'s own r.inferno carries one of its layers, read off INFERNO_FET by sabConfidence on the exact charge at SAB_NAME, the rule a saboteur is named by. The fetter row is derived from the layer\'s own saboteur trace through SAB33 (tools/shadow-canon.js), not typed, and the placement on the layer is read from CIRCLES, the approved Inferno wiring overlay and the register, as that tool prints. No saboteur or complex parentage is added beyond the trace. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
+   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'};});}},
+ {nm:'Engineered Chaos', kind:'inversion', layer:[7],
   d:'Chaos engineered to prevent coherence. Betrayal as systemic strategy. Disruption from inside trusted systems.',
-  content:{inferred:true,
+  get content(){return onFirstRead(this,'content',function(){return {inferred:true,
    inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: MIRROR OR\'s dn and BLUEPRINT\'s Engineered Chaos row, accepted 17 November (DECISIONS.md). d is OR\'s own dnd. The figure behind it, Set, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
-   crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
-   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'}},
+   crosswalk:'Tied by layer, approved as canon 11 December on the owner\'s shadow figure call: descentHeld() holds this row when compute()\'s own r.inferno carries one of its layers, read off INFERNO_FET by sabConfidence on the exact charge at SAB_NAME, the rule a saboteur is named by. The fetter row is derived from the layer\'s own saboteur trace through SAB33 (tools/shadow-canon.js), not typed, and the placement on the layer is read from CIRCLES, the approved Inferno wiring overlay and the register, as that tool prints. No saboteur or complex parentage is added beyond the trace. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
+   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'};});}},
  {nm:'Sacrificial Extraction', kind:'inversion',
   d:'Power that extracts from others. The machine that must be fed. Discipline that others pay for.',
-  content:{inferred:true,
+  get content(){return onFirstRead(this,'content',function(){return {inferred:true,
    inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: MIRROR PO\'s dn, accepted 17 November (DECISIONS.md). d is PO\'s own dnd. The figure behind it, Moloch, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
    crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
-   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'}},
+   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'};});}},
  {nm:'Extractive Control', kind:'inversion',
   d:'Cold, structured adversarial behaviour. Organised extraction. Order in service of control, not governance. The King inverted.',
-  content:{inferred:true,
+  get content(){return onFirstRead(this,'content',function(){return {inferred:true,
    inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: BLUEPRINT\'s Extractive Control row, accepted 17 November as the word that replaced Malak (DECISIONS.md). d is that row\'s own d. The figure behind it, Malak, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
    crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
-   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'}},
- {nm:'Deception', kind:'inversion',
+   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'};});}},
+ {nm:'Deception', kind:'inversion', layer:[8],
   d:'The smaller thing said to keep the room warm. The plumb line broken and turned aside.',
-  content:{inferred:true,
+  get content(){return onFirstRead(this,'content',function(){return {inferred:true,
    inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: HOME_POLES TU\'s dn. Ruled 30 October, his words "is the lie instead of that is deception, more appropriate word, or deceiver" (TASKS.md round SM, SM13, opposite Honesty at SM14). d joins TU\'s own recipe line in teachers_recipes.js and the Lie\'s mark as the narrative review describes it. The figure behind it, Druj, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
-   crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
-   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'}},
+   crosswalk:'Tied by layer, approved as canon 11 December on the owner\'s shadow figure call: descentHeld() holds this row when compute()\'s own r.inferno carries one of its layers, read off INFERNO_FET by sabConfidence on the exact charge at SAB_NAME, the rule a saboteur is named by. The fetter row is derived from the layer\'s own saboteur trace through SAB33 (tools/shadow-canon.js), not typed, and the placement on the layer is read from CIRCLES, the approved Inferno wiring overlay and the register, as that tool prints. No saboteur or complex parentage is added beyond the trace. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
+   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'};});}},
  {nm:'Sabotage', kind:'inversion',
   d:'Light taken in and nothing passed on.',
-  content:{inferred:true,
+  get content(){return onFirstRead(this,'content',function(){return {inferred:true,
    inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: HOME_POLES SA\'s dn, accepted 17 November (DECISIONS.md). d is SA\'s own recipe line in teachers_recipes.js, "Take it in and pass nothing on", read as a pattern rather than an instruction. The figure behind it, Apep, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
    crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
-   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'}},
+   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'};});}},
  {nm:'Forced Growth', kind:'inversion',
   d:'The shoot pulled up to help it grow. The hand meant to help breaks the root.',
-  content:{inferred:true,
+  get content(){return onFirstRead(this,'content',function(){return {inferred:true,
    inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: HOME_POLES NA\'s dn, accepted 17 November (DECISIONS.md). d is NA\'s own recipe line in teachers_recipes.js and the mechanic in compass.js\'s own note over HOME_POLES. The figure behind it, the farmer of Song, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
    crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
-   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'}},
+   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'};});}},
  {nm:'Poisoning', kind:'inversion',
   d:'Flow held in one pool until it turns to poison. The river still runs, and nothing downstream can drink from it.',
-  content:{inferred:true,
+  get content(){return onFirstRead(this,'content',function(){return {inferred:true,
    inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: PATHS FL\'s dn, accepted 17 November (DECISIONS.md). d is FL\'s own dnd. The figure behind it, Kaliya, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
    crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
-   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'}},
+   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'};});}},
  {nm:'Coercive Abduction', kind:'inversion',
   d:'Learning and power with no line held. The law is known and crossed, because the wanting outranks it.',
-  content:{inferred:true,
+  get content(){return onFirstRead(this,'content',function(){return {inferred:true,
    inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: PATHS AL\'s dn, accepted 17 November (DECISIONS.md). d is AL\'s own dnd with its person word taken out. The figure behind it, Ravana, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
    crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
-   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'}},
+   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'};});}},
  {nm:'Forced Alteration', kind:'inversion',
   d:'Haste that means well. Openings forced into what was whole, one a day, until it died.',
-  content:{inferred:true,
+  get content(){return onFirstRead(this,'content',function(){return {inferred:true,
    inferenceBasis:'Name-correspondence reference row. The shown word and its d line are already shipped elsewhere in this build: PATHS HO\'s dn, accepted 17 November (DECISIONS.md). d is HO\'s own dnd with its person words taken out. The figure behind it, Shu and Hu, is a trace name from reviews/shadow-figure-research-2026-10-30.md, Pass 1 roster, and is never printed. Added 21 November 2026 as the team’s own pick, from already ruled material with no new word.',
    crosswalk:'No fam and no pair, the same precedent Dysregulation and Dissociation set: read by name only through descentStep(), never held by descentHeld(), never chosen by darkRead(), so it is listed in the dark read and never lit. No fetter, saboteur or complex parentage is invented. Its code in engine/data/codes.js exists because the codes gate needs every DESCENT name to resolve to a structure, and that filing is not a ruling on its tier.',
-   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'}},
+   reviewStatus:'team-pick-21-november; open to the owner on the live app; no research pass of its own, the word and the line are both reused'};});}},
  /* A SUPER COMPLEX, AND ONE PARTICULAR ONE. The kind stands: he ruled it a
     super complex. What 0e53d037 struck was it standing as a flat kind lit for
     anybody, and pair is the fix: it is held only where compute() finds both
     of these families' hyper complexes, read into r.psychopathy. */
- {nm:'Psychopathy',kind:'super complex',pair:['Grandiosity','Predatory'],
+ {nm:'Psychopathy',kind:'super complex',pair:['Grandiosity','Predatory'], empathy:'structural',
   d:'The Grandiosity and Predatory hyper complexes running at once. Structural absence of the empathy feedback loop. The Machiavellian suppresses, so there is something to suppress. This does not suppress, because harm is always a neutral option.',
   refer:true,
-  content:{
+  get content(){return onFirstRead(this,'content',function(){return {
    inferred:false, inferenceBasis:'The super-complex placement and core phrasing are explicitly source-defined in this DESCENT registry. The added behavioral template is research-informed and must not be used to diagnose an individual.',
    behavior:'The source model describes harm-related feedback as structurally unavailable or not constraining choice. In real-world research, psychopathy is a complex pattern with varied measures; do not infer it from a single action, conflict, or perceived lack of warmth.',
    triggerMechanism:'In the source model, a choice point occurs where another person’s welfare would normally constrain an action, but the anticipated harm does not function as a meaningful stop signal. This is a model description, not a validated clinical mechanism for an individual.',
@@ -1276,7 +1365,68 @@ const DESCENT=[
     {pass:'B · evidence and facet check',focus:'Review meta-analysis of empathy domains and systematic work on dark-trait measurement.',sources:['https://pubmed.ncbi.nlm.nih.gov/35349788/','https://www.sciencedirect.com/science/article/abs/pii/S0191886923003549'],finding:'Empathy associations differ by dimension and measurement; avoid assuming global absence of empathy or inferring a trait from one action.'},
     {pass:'C · adversarial/safety review',focus:'Test for deterministic or stigmatizing language against newer systematic evidence on behavioral outcomes.',sources:['https://pmc.ncbi.nlm.nih.gov/articles/PMC13422123/','https://pubmed.ncbi.nlm.nih.gov/35349788/'],finding:'Population-level associations do not diagnose individuals or establish inevitable harm. Empathic Accountability is an inferred behavioral pole; safeguards should emphasize observable conduct, boundaries, oversight and qualified support.'}
    ]
-  }}];
+  };});}}];
+/* THE ORDER OF THE DARK STEPS, INFERRED FROM THE BOOK'S OWN DESCRIPTIONS.
+   11 December, board ref hyper-complex-ordering-inferred, on his instruction
+   to infer one real ordering from the descriptive text rather than leave it
+   open. The team's pick, flagged as such, built on his rulings and not over
+   them.
+
+   The book states the sequence three ways (mob-manuscript index.html, May
+   2026 lock; BOOK-ERRATA.md item 32 has the quotations):
+     A  line 3525, and its table at 4234: Narcissism, Machiavellianism,
+        Sociopathy, Psychopathy, Borderline-Sociopath, Megalomania.
+     B  lines 5553 to 5554, his dictation: Narcissism, Sociopath, Psychopath,
+        Malignant, Megalomania, Machiavellianism.
+     C  lines 5564 to 5568: Narcissism a complex, Machiavellianism a hyper
+        complex, Psychopathy "the dark triad as a super-complex".
+   And his ruling, DECISIONS.md, 27 October section: "Narcissism is a subset
+   of psychopathy and Machiavellianism... sociopath would be a hypercomplex
+   and psychopath would be a supercomplex." That settles the rungs (complex,
+   hyper complex, super complex) and leaves the order inside the hyper
+   complex rung open, which is where A and B disagree.
+
+   The book names the axis the sequence runs on, line 5568: "The heart-center
+   nodes move from selective availability to suppression to structural
+   absence." Each step's own text places it on that axis:
+     selective   Narcissism, "Empathy intact but selective" (5564)
+     suppressed  Machiavellianism, "active suppression of empathy" (3525,
+                 5568); "The Machiavellian suppresses, there is something to
+                 suppress" (5568)
+     absent      Sociopathy, "empathy absent, harm tolerated" (3525);
+                 "narcissism plus lack of empathy" (5553)
+     structural  Psychopathy, "empathy circuit structurally absent, not
+                 suppressed, absent" (3525); "The psychopath does not
+                 suppress. Harm is always a neutral option" (5568)
+   and he named the same axis himself, TASKS.md SM16, 30 October: "Inferno
+   itself, the nine layers is the descent of no empathy. That becomes
+   malignant behavior from sociopath to psychopath."
+
+   So the order is Narcissism, Machiavellianism, Sociopathy, Psychopathy.
+   It agrees with A on all four, with B on Narcissism, Sociopath, Psychopath,
+   with C whole, and with the ruling's rungs. Where it overrides:
+     B's Machiavellianism last. B builds each step as the one before plus a
+       node (5556), which would make Machiavellianism contain Psychopathy, no
+       empathy left to suppress, against the book's own 5568 and against the
+       ruling that puts Psychopathy on the rung above every hyper complex.
+     A's Borderline-Sociopath and Megalomania after Psychopathy. Both are
+       hyper complexes by the book's own word (5564 for Megalomania) and a
+       hyper complex cannot sit above the super complex rung. On the axis,
+       Borderline-Sociopath's "partial empathy suppression" (3525) is the
+       suppressed stage and Megalomania's "empathy absent" (3525) is the
+       absent stage. Neither is a DESCENT row: Megalomania is canon's X28 in
+       the hyper complex register, Borderline-Sociopath is canon's open ruling
+       12, unentered until its composition is ruled. When either lands here it
+       takes the stage above, not a slot after Psychopathy.
+     B's Malignant is not a step. "Any of the above where adversarial
+       behavior becomes the default programming" (5553) is a qualifier on any
+       step, and the engine already measures it on its own axis, DARK_MAL.
+
+   The stages are identity, compared and never renumbered; empathy on a row
+   names its stage, and a step's place in the sequence is that stage's index
+   here, read by descentSeq. Nothing stores the index. */
+const DESCENT_EMPATHY=['selective','suppressed','absent','structural'];
+function descentSeq(d){return d&&d.empathy?DESCENT_EMPATHY.indexOf(d.empathy):-1;}
 const DESCENT_REFER='Work at the address. Do not work the structural layer, and say so plainly. '
  +'This configuration needs a licensed clinician alongside, not instead.';
 
@@ -1344,14 +1494,35 @@ function descentStep(nm){
  for(var i=0;i<DESCENT.length;i++)if(DESCENT[i].nm===nm)return DESCENT[i];
  return null;}
 /* WHETHER A READING HOLDS THE STRUCTURE A STEP IS TIED TO. A step with
-   neither fam nor pair is not tied to the chain and is never held this way.
-   r is a compute() result, or what a plan may see of one (sightR in
-   ui/lock.js), so a rung the plan hides is never held here either. */
+   neither fam nor pair nor layer is not tied to the chain and is never held
+   this way. r is a compute() result, or what a plan may see of one (sightR
+   in ui/lock.js), so a rung the plan hides is never held here either.
+
+   layer, 11 December: a figure row is held when the field holds one of its
+   Inferno layers at the fetter rung, r.inferno, which compute() reads off
+   INFERNO_FET the way it reads the pair off Psychopathy's entry. The same
+   shape as fam: data on the entry, matched against a list compute() built,
+   never a position. A result made before r.inferno existed has no such
+   list, so it holds no figure, which is what every figure row read before. */
 function descentHeld(d,r){
  if(!d||!r)return false;
  if(d.pair)return !!(r.psychopathy&&r.psychopathy.named===d.nm);
  if(d.fam)return (r.hys||[]).some(function(h){return h.nm===d.fam&&!h.over;});
+ if(d.layer)return (r.inferno||[]).some(function(f){return d.layer.indexOf(f.layer)>=0;});
  return false;}
+/* THE UNTIED STEP, BY ITS STAGE ON THE EMPATHY AXIS. Depth chooses between
+   the steps the chain cannot hold (no fam, pair or layer) that carry a
+   stage: the deepest stage at the floor, the shallowest above it. It read
+   two names typed in here, Machiavellianism and Narcissism, which is the
+   same choice while those two are the only such steps, and which a third
+   at either stage would have bypassed without a word. */
+function descentUntied(deep){
+ var best=null;
+ DESCENT.forEach(function(d){
+  if(d.fam||d.pair||d.layer)return;
+  var k=descentSeq(d); if(k<0)return;
+  if(!best||(deep?k>descentSeq(best):k<descentSeq(best)))best=d;});
+ return best;}
 function darkRead(mal01, CQ, r){
  /* mal01 is the malignancy axis, nought to one, and CQ is the coherence axis.
     Two measurements, not one twice. An unreadable shape is never dark.
@@ -1368,12 +1539,18 @@ function darkRead(mal01, CQ, r){
     in them at all. Depth still chooses between the untied two. The referral
     below is not moved: it is a safety rule and not a label, so it keeps
     following depth alone, exactly as before. */
+ /* The figure rows sit between the five hyper complex rows and Psychopathy
+    in the table, so since they gained a layer (11 December) a held figure
+    is chosen before a held hyper complex and after Psychopathy, the same
+    deepest first walk. Two figure rows on exactly the same layers hold
+    together, and the walk lights the later one: tools/shadow-canon.js
+    prints which rows those are. */
  var tied=null;
  if(dark)for(var i=DESCENT.length-1;i>=0&&!tied;i--)if(descentHeld(DESCENT[i],r))tied=DESCENT[i];
  return {mal:Math.round(mal*100), cq:Math.round(CQ),
   dark:dark,
   /* which step of the descent, and only while both conditions hold */
-  step:!dark?null:(tied||descentStep(CQ<21?'Machiavellianism':'Narcissism')),
+  step:!dark?null:(tied||descentUntied(CQ<21)),
   refer:dark&&CQ<11,
   say:!dark?'':'The shape is malignant and your energy is decoherent at the same time. '
    +'That pair is what the descent describes. It is a reading of what is running, not of who is running it.'};}

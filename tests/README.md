@@ -12,9 +12,10 @@ contract rather than today's numbers, so a legitimate tuning change passes and a
 broken invariant does not.
 
     ./atuned_src/BUILD-engine.sh
-    node tests/engine.js       279 checks in 22 groups
+    node tests/engine.js       read the count off the run
 
-The 17 groups: data integrity, determinism, the poled binary (jouissance begins
+The counts are not written here: the product grows past any number typed
+into a document (CLAUDE.md). Some of the groups: data integrity, determinism, the poled binary (jouissance begins
 at 6), monotonicity, CQ bounds and ceiling, saboteur charge ranges are bands and
 not floors, the six gates multiply resistance, the lean, schema round trip,
 partial intake scoring, the sniffer, the expression deficit model, accuracy,
@@ -108,6 +109,24 @@ It first runs on two known bad copies of the app, one that never reads the
 link and one whose importer skips the boundary, and each must fail its check.
 Read the counts off the run.
 
+## The record on the account
+
+Sync went on 21 November, behind the person's own yes, on the owner's approval
+of temporary consent words pending a legal review. One gate, and the engine
+group that holds what a pull may never erase.
+
+    node tests/engine.js                                         group 27e
+    NODE_PATH=/opt/node22/lib/node_modules node tests/sync.js
+
+`tests/sync.js` is the first gate that ever drove `authProfileSync` against a
+server, a stub that keeps the Worker's own higher-version rule. Signed in
+without the yes nothing reaches `/v1/sync`; the yes sends the record without
+the name; a blank second device gets the story with its own name and one
+record under that id after a reload; two devices that each wrote a story the
+other lacks are held, nothing replaced or sent, and the person is told by
+count; a server refusal is said in its own words; off sends a removal above the
+highest version held, and on again writes past it.
+
 ## Quitting
 
 The two ways out of a paid account, the owner's words of 9 October: "If they
@@ -136,25 +155,28 @@ stopped and kept; a refusal, an ended sign in and no network each say what
 happened and keep what they should. It failed on the build before the change.
 Read the counts off the run.
 
-## The Insight well talks
+## Source AI talks on the Summary
 
-One button on the Insight well's Reading row (`ui/stksay.js`) speaks a pattern
-and talks it through. It runs the real voice route against the stand-in in
-`tests/net.js` and a stand-in speech recogniser, from file://.
+One ring already in the Insight panel's corner (`#sumhello`, `ui/stksay.js`'s
+"THE FIELD'S TALK" and `ui/sumtalk.js`) speaks the panel's current reading and
+talks it through, on the Summary and on every other tab but the Story. It runs
+the real voice route against the stand-in in `tests/net.js` and a stand-in
+speech recogniser, from file://. Called directly from `deploy.yml`.
 
-    NODE_PATH=/opt/node22/lib/node_modules node tests/stksay.js
-    STKSAY_ONLY=N1,N4 ... node tests/stksay.js                   groups, one or more
-    ATUNED_FILE=/path/mutant.html ... node tests/stksay.js       any build
+    NODE_PATH=/opt/node22/lib/node_modules node tests/sumtalk.js
+    SUMTALK_MUTANT=journal ... node tests/sumtalk.js             a known bad case
+    ATUNED_FILE=/path/mutant.html ... node tests/sumtalk.js      any build
 
-`tests/stksay.js` holds the flow, the Escape that stops the button and closes
-its tip on one press, pressed meaning playing, silence ending listening, a
-second voice line leaving the microphone closed, the closed set of commands,
-the safety door, a page opened from a file, and that the sentence shown is the
-sentence sent. Two seams are named in the page and documented where they are
-read: `window.STKSAY_WAIT_MS`, which can only shorten the listening wait, and
-`SRC_VOICE_STANDIN`, set for every page `tests/net.js` guards, which stands in
-for the hosted copy. Every check was run against a mutant of the real build
-first, and a mutant must fail its check. Read the counts off the run.
+`tests/sumtalk.js` holds the press and the opening line, the stack and the
+reading, that nothing said reaches the Journal, leaving the Summary or
+switching profiles, the refusals (nothing read, a worked example, the safety
+door), one microphone shared with the Journal's Talk, and, migrated from the
+retired `tests/stksay.js` (N5), the closed set of commands through
+`stkSayIntent`. `ui/stksay.js` first built this talk as one button on the old
+stack rail's own per-tier Reading row, 17 November; that rail was unnested 18
+November and the button lost its surface with it. The real decision landed 1
+December: the talk moved to `#sumhello`, reading the Insight panel's actual
+selection, which is what this gate holds. Read the counts off the run.
 
 ## Talk
 
@@ -314,6 +336,69 @@ ceiling is `expected_red_max` in `tests/floors.json`. Checks are counted by
 group, not by address, so the count does not move when the table grows. Read
 every count off the run.
 
+## The nerve path gate, the Body page's curves
+
+Added 11 December, with `engine/data/nervepath.js`. Headless, under a second,
+in gates-fast.
+
+    ./atuned_src/BUILD-engine.sh
+    node tests/nervepath.js
+
+`NERVEPATH` is the anatomy skill's sixth pass: a real nerve drawn between the
+addresses it joins, as a curve through guide points that are either another
+address's placed point or a vertebral level the atlas prints, never a typed
+coordinate. `NERVEGAP` is every real relationship left undrawn and why. The
+gate places every address the way `bmPlaces` does and holds: every path is
+named, classed, cites a printed page and has at least three waypoints (two is a
+straight line, which the skill rules wrong); every waypoint is a placed somatic
+address and every guide level is on the spine ruler, never past its ends; each
+path resolves on at least one side; no span has no length; every curve stays
+inside the body outline between its guides, sampled along each span; a gap is
+not drawn by any path; and the one sided paths fall on the side their organ is.
+The last group damages a copy of the tables one way at a time and each damage
+must be named. It prints every path and every gap, read off the run.
+
+## The torus and the aura, as physics
+
+Added 11 December with the torus-aura-physics build (`engine/charfield.js`).
+Headless, about a second, in gates-fast.
+
+    ./atuned_src/BUILD-engine.sh
+    node tests/torusaura.js
+
+The owner ruled the physics: the torus is inverse square radiation off the
+spine read as an antenna, its shape and reach set by where the seats are
+blocked, its speed and turbulence by how continuous the flow is from feet to
+crown; the aura is not inverse square, reaches a few inches, is dominated by
+the strongest seat and weighted to the top. The gate re-derives `torusField()`
+from the spec's formulas, written here independently of the engine's code,
+with the constants read out of the engine, and holds the two equal on every
+reference person, so a tuned constant passes and a changed formula fails by
+name. It holds the contract besides: G is 1 only when clear and falls again
+for a second block (the case a weakest link misses), shape is 1 on any evenly
+loaded chain, turbulence comes from steps and not load, an unanswered seat
+radiates at the integrity floor. `auricField(r).biofield` is held to the plain
+mean of the opens exactly, because the auric wire reads it; the new `aura` is
+held to a power mean between that mean and the strongest seat, and `auraAt` to
+exactly zero past its reach. `charOscAt`'s crest is tracked as the phase grows
+and must climb toward the crown. `chordOf` is null when unread. The source
+check holds that every field a renderer reads off `charSeatState` still
+exists, and that `CHC.SEATGY` is exported while anything reads it.
+
+The method is checked first on every run: the crest tracker must read a wave
+built to fall as falling (a first cut started on a trough and read both waves
+as climbing; the check caught it), and a G off by one percent must read as off.
+`charSeatState` still reads an unanswered seat as full integrity; that is
+printed, not gated, because the fix is its own ruling.
+
+Checked both ways: on main at 62692eb8 it fails TF0, TF0b, AU1 and OS1 (OS1
+being the wave travelling to the feet); against seven mutant engines (the wave
+reverted, G as a weakest link, null integrity read as full, biofield swapped
+for the aura level, ties going up, an aura with a tail, the crown end left out
+of turbulence) six fail by name. Ties going up survives, because no real field
+produces an exact tie between two crown-weighted seats. Read every count off
+the run.
+
 ## Becoming S1 to S3, Knowledge by seat, Summary's lead row
 
 Round RB. Two gates.
@@ -363,11 +448,11 @@ binds `localStorage`.
 ## The browser gates
 
     npm install playwright
-    node tests/design.js       17 checks · shell, one surface per tab, CSS coverage,
+    node tests/design.js       shell, one surface per tab, CSS coverage,
                                11px type floor, no all-caps
-    node tests/functional.js   262 checks · 10 personas x 5 tabs x 4 depths x 7 layers,
+    node tests/functional.js   10 personas x 5 tabs x 4 depths x 7 layers,
                                drills, figure fallback, zero JS errors
-    node tests/collide.js      40 checks · zero overlapping wheel nameplates,
+    node tests/collide.js      zero overlapping wheel nameplates,
                                every persona x every depth
     node tests/unpack.js       round PO, unpack every symbol: on the Summary reading,
                                the blueprint card, the sign chips, the left rail and
@@ -575,6 +660,32 @@ a field at CQ 76 or over gets exactly the accent it always had, and reduced
 motion pins the phase. FW4 reads the painted canvas, not the function, so a
 hue that never reaches the screen fails. Checked both ways: 14 of 18 fail on
 the build before the change, all pass on it.
+
+## The auric field, from the engine to the paint
+
+    node tests/auricfield.js
+
+Added 11 December for the harmonic-unification task wire-auric-field.
+`auricField()` (engine/charfield.js) is the ruled auric field and had no
+caller; the aura the Avatar and the Character page paint came from
+chcloud.js's own blend (`auraOf`). Part A holds the function itself headless,
+on two built states and on Rosa and Gordon. Part B reads the source: a real
+caller under `atuned_src/ui`, and no write of the aura target (`auraT`) from a
+function that does not read it. Part C is real Chromium at 1600 and 390: the
+aura is painted for both people, then `auricField`'s answer is replaced inside
+the page with the other person's and the aura redrawn. If the paint does not
+move, the paint is not driven by it. The replace and redraw method is held
+against a known good case on every run (AK, chData's coherence). The torus
+rings' own seat openness (charSeatState over seatField and bandIg) is printed
+beside auricField's, seat by seat, and reported, not gated.
+
+It also holds the converse (AV8, AC8): Gordon painted with Rosa's field
+paints as Rosa does, with Vitality's breath divided out, so a second aura
+source cannot hide behind the first.
+
+Checked both ways: on main at ac49c066 it reads 36 passed, 17 failed, every
+red the wiring; merged with the wiring at 688232f3f it reads 53 passed, 0
+failed on three runs.
 
 ## Equivalence
 

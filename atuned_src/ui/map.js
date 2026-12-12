@@ -1688,6 +1688,7 @@ function bmInit(host){
    f:st[4]||null,da:st[5]?st[5].split(/[ ,]+/).map(Number):null,nm:e[1],d:circ?null:e[2],t:circ?'circle':'path'};});});
  G.places=bmPlaces();
  G.byId={};G.places.forEach(function(p){p.ids.forEach(function(id){(G.byId[id]=G.byId[id]||[]).push(p);});});
+ G.npath=bmNervePaths(G);
  G.child={};CHILD.forEach(function(c){G.child[c.nm]={ic:c.ic,p:new Path2D(c.ic)};});
  G.reg=[];
  ['front','back'].forEach(function(vn,v){BMREG[vn].forEach(function(r){var b=r[1];
@@ -2037,19 +2038,65 @@ function bmMaskGeo(G){
    px is in draw order, clusters first, heaviest saboteur first. When a
    patch has fewer places than stories, the ones that do not fit are counted
    in over and said in the name, never dropped without a word. */
+/* WHAT EACH STORY STILL CARRIES, AND WHO IT IS, read once per reading for the
+   whole record, so a story under two masks has one weight and one id in both.
+
+   THE WEIGHT, AVF-27. atomIndex hands every story's own deposit at every
+   address it landed on (a.amt), and bmMaskRead read that list to decide
+   which stories were under a mask and dropped the amount, so a lit place
+   could only ever say "carrying" and never "how much". An address's live
+   charge (n.sq) is not a sum of deposits: compute() spreads S.charge by
+   susceptibility and adds S.addr on top, both scaled. So a story's weight is
+   its share of what the address still carries, n.sq times its deposit over
+   every story's deposit there, summed over its addresses. A release lowers
+   n.sq, so the weight falls with it; a heavier story written beside a light
+   one takes the larger share. Charge an address holds from no story at all
+   (the intake, a seed) is shared out among the stories there, because a
+   story is the only thing a place can draw; that is an over count on a
+   profile with a heavy intake, said here and not hidden. ref is the heaviest
+   story on the record, so a ramp is read against the person's own heaviest
+   and not against a constant this file would have to guess.
+
+   THE ID, AVF-37. A place is not a story's identity: bmMaskRead centres the
+   blocks on every read, so one release can move a dozen stories a column.
+   The entry's index is not one either, it moves when anything before it
+   goes. The engine already keys an entry by its time, traceStoryIds (engine/
+   trace.js, 19.B7), with #1, #2 for two stamped the same instant, and the
+   trace graph and the Insight evidence both name a story that way, so this
+   is that id and not a third. */
+var BMSW={r:null, by:null, v:null};
+function bmStoryWeigh(r,by){
+ if(BMSW.v&&BMSW.r===r&&BMSW.by===by)return BMSW.v;
+ var cp=(typeof CURP!=='undefined')?CURP:null, ents=(cp&&cp.story&&cp.story.entries)||[];
+ var v={id:(typeof traceStoryIds==='function')?traceStoryIds(cp)
+  :ents.map(function(e,i){return 'entry#'+i;}), w:{}, ref:0};
+ W.forEach(function(n){var list=by[n.i]; if(!list||!list.length||!(n.sq>0))return;
+  var tot=list.reduce(function(a,x){return a+(x.amt>0?x.amt:0);},0); if(!(tot>0))return;
+  list.forEach(function(x){if(x.amt>0)v.w[x.ei]=(v.w[x.ei]||0)+n.sq*x.amt/tot;});});
+ Object.keys(v.w).forEach(function(ei){if(v.w[ei]>v.ref)v.ref=v.w[ei];});
+ BMSW.r=r; BMSW.by=by; BMSW.v=v;
+ return v;}
 function bmMaskRead(k,r){
  var by=(typeof atomIndex==='function')?(atomIndex()||{}):{};
  if(k.rd&&k.rd.r===r&&k.rd.by===by)return k.rd;
- var rd=k.rd={r:r,by:by,px:[],cl:[],loose:0,n:0,over:0,at:{}};
+ var rd=k.rd={r:r,by:by,px:[],cl:[],loose:0,n:0,over:0,at:{},wref:0,sid:{}};
  if(!r||r.unread)return rd;
- var st={}, list=[];
+ var st={}, list=[], wg=bmStoryWeigh(r,by);
  W.forEach(function(n){
   if(k.m.b.indexOf(n.b)<0||n.sq<1)return;
   (by[n.i]||[]).forEach(function(a){var s=st[a.ei];
-   if(!s){s=st[a.ei]={ei:a.ei,t:a.t,ids:{}};list.push(s);}
+   /* id and w are additive, AVF-37 and AVF-27, and nothing the Body draws
+      reads them: id is the entry's own identity, which survives the
+      re-centring below that moves every place a story is drawn on, and w is
+      the share of what still carries that this story put down, which this
+      reading used to see in a.amt and throw away */
+   if(!s){s=st[a.ei]={ei:a.ei,t:a.t,ids:{},id:wg.id[a.ei]||('entry#'+a.ei),w:wg.w[a.ei]||0};list.push(s);}
    s.ids[n.i]=1;});});
  list.sort(function(a,b){return a.ei-b.ei;});
- rd.n=list.length;
+ rd.n=list.length; rd.wref=wg.ref;
+ /* every story under the mask by id, drawn or counted in over, so a story
+    pushed out of a full patch is not read as one that left it */
+ rd.sid={}; list.forEach(function(s){rd.sid[s.id]=1;});
  /* r.sabs is heaviest first, so the first one a story touches is the
     heaviest. A named saboteur and an overshot one can stand on the same
     addresses; a story is one pixel, so it goes to one of them. */
@@ -2177,7 +2224,7 @@ function bmMaskHits(r){
     +(rd.over?' '+rd.over+' more than the patch has room to draw.':'');
   var o='<rect class="pm-mask" data-bmmask="'+esc(k.nm)+'" x="'+b[0].toFixed(2)+'" y="'+y.toFixed(2)
    +'" width="'+(b[2]-b[0]).toFixed(2)+'" height="'+h.toFixed(2)+'" fill="transparent"><title>'
-   +esc(k.nm)+' mask. It '+esc(k.m.v)+'. '+say+'</title></rect>';
+   +esc(maskSay(k.nm))+' mask. It '+esc(k.m.v)+'. '+say+'</title></rect>';
   /* one target per saboteur's block, after the patch's so it is on top, and
      still a press on the mask: it names the saboteur, the mask opens */
   rd.cl.forEach(function(c,q){var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
@@ -2186,7 +2233,7 @@ function bmMaskHits(r){
    if(x0>x1)return;
    o+='<rect class="pm-mask" data-bmmask="'+esc(k.nm)+'" data-bmmasksab="'+esc(c.nm)+'" x="'+(x0-BMMP/2).toFixed(2)
     +'" y="'+(y0-BMMP/2).toFixed(2)+'" width="'+(x1-x0+BMMP).toFixed(2)+'" height="'+(y1-y0+BMMP).toFixed(2)
-    +'" fill="transparent"><title>'+esc(c.nm)+', a saboteur in the '+esc(k.nm)+' mask. '
+    +'" fill="transparent"><title>'+esc(c.nm)+', a saboteur in the '+esc(maskSay(k.nm))+' mask. '
     +pl(c.all,'story')+' landed on the addresses it is built on.'
     +(c.all>c.n?' The patch has room to draw '+c.n+'.':'')+'</title></rect>';});
   return o;}).join('');}
@@ -2299,6 +2346,53 @@ function bmCable(s,v,t){
    out.push([x+bmVX(v),y,L,(a.ghost||b.ghost)?1:0]);}
   nodeQ.push(L);}
  c.samp=out;c.len=L;c.nodeQ=nodeQ.map(function(q){return q/(L||1);});return c;}
+/* ---------- the nerve paths: real courses between addresses ----------
+   NERVEPATH (engine/data/nervepath.js) is the table and its citations. This
+   only resolves each path against the places this figure already drew, so
+   a place that moves in ANAT moves its paths with it, and draws them.
+
+   NOT A CABLE. A cable bows off the body because a saboteur is a link and
+   not a nerve (bmCable says so); a path lies on the body through the guide
+   points the atlas gives, in the approved figure's own colour for its class,
+   thin and under the cables, so a held line still reads first.
+
+   AT REST, FAINT; LIT WHEN ASKED. Drawn with the addresses, under their
+   switch, at a weight that sits with the figure's own nerves. A path lights
+   when an address on it is pointed at, or stands under a held pattern, which
+   is the moment a person is asking what that address is joined to. */
+function bmNervePaths(G){
+ if(typeof NERVEPATH==='undefined')return [];
+ var at=function(id){return (G.byId[id]||[]).map(function(p){return [p.x,p.y];});}, out=[];
+ NERVEPATH.forEach(function(np){nervePathSides(np,at).forEach(function(sd){
+  var ids={};sd.pts.forEach(function(p){ids[p.id]=1;});
+  out.push({np:np,ids:ids,pts:sd.pts,bez:nervePathBez(sd.pts),
+   /* a point's surface is its address's, the way bmChain reads a cable's */
+   view:sd.pts.map(function(p){return {view:bmView(p.id)};}),
+   c:BMC[np.k]||BMC.som});});});
+ return out;}
+function bmNervePathsAt(ids){
+ return (BMG&&BMG.npath||[]).filter(function(q){return ids.some(function(id){return q.ids[id];});});}
+function bmDrawNervePaths(g,vs){
+ var L=BMG.npath;if(!L||!L.length)return;
+ var C=BM.conn||{}, hp=BM.hoverPlace, px=1/BM.pa.cam.z;
+ if(!BM.ov.on.addr&&!C.on&&!hp)return;
+ vs.forEach(function(v){bmTf(g);g.lineCap='round';g.lineJoin='round';
+  L.forEach(function(q){
+   var lit=(hp&&hp.ids.some(function(id){return q.ids[id];}))||(C.on&&Object.keys(q.ids).some(function(id){return C.ids[id];}));
+   if(!BM.ov.on.addr&&!lit)return;
+   var X=function(x){return (v?100-x:x)+bmVX(v);}, a=lit?.95:.26, w=(lit?1.8:.8)*px;
+   /* LIT IS LIFTED TOWARD WHITE AND CASED. In the class colour alone a lit
+      vagus was the same blue as the figure's own autonomic nerves under it,
+      and on the first screenshot the sympathetic trunk lit along the spine
+      could not be found at all. The casing is the cable's (bmDrawSabs). */
+   var col=lit?bmMix(q.c,[255,255,255],.45):q.c;
+   q.bez.forEach(function(b,i){var p=q.pts[i];
+    /* a span that reaches the far surface is dashed and faint, as a cable's is */
+    var ghost=!bmSolidOn(q.view[i],v)||!bmSolidOn(q.view[i+1],v);
+    var trace=function(){g.beginPath();g.moveTo(X(p.x),p.y);g.bezierCurveTo(X(b[0]),b[1],X(b[2]),b[3],X(b[4]),b[5]);};
+    if(ghost)g.setLineDash([2.5*px,3*px]);
+    else if(lit){trace();g.strokeStyle=bmRgba(BMC.casing,.6);g.lineWidth=w+2.2*px;g.stroke();}
+    trace();g.strokeStyle=bmRgba(col,a*(ghost?.45:1));g.lineWidth=w*(ghost?.8:1);g.stroke();g.setLineDash([]);});});});}
 /* the prototype's own defect, fixed on the way in and named here so it is
    not put back. Its chain held view local x and nothing added the back
    view's offset, so every back view cable was drawn on the front, mirrored,
@@ -2773,6 +2867,7 @@ function bmDraw(dt){
   /* 4. the live layer: pain lines, limb centres, cables, addresses, names */
   if(gain>0.02)bmPainLines(g,vs,gain);
   bmLimb(g,vs,dl);
+  bmDrawNervePaths(g,vs);
   bmDrawSabs(g,vs,dl,dt);
   bmDrawAddr(g,vs,dl,dt);
   /* the hubs last, so a complex's mark is never under the lines it joins */
@@ -3088,7 +3183,16 @@ function bmPlaceTip(p){
      it as a sentence, "Avoidance Of Grief, Joy at the great cardiac nerve",
      which reads as though joy sits there, when Joy is the fetter it is under */
   b:ids.map(function(id){var n=BY[id];
-   return n.k+' · '+(n.c||'no fetter')+' · '+String(n.n).toLowerCase()+' · '+fmtPct('weight',n.sq||0);}).join('. ')};}
+   /* 99 and 108 carry n null since 12 December, no real structure, and
+      String(null) printed the word null into the hover. No structure, no
+      segment */
+   return n.k+' · '+(n.c||'no fetter')+(n.n?' · '+String(n.n).toLowerCase():'')+' · '+fmtPct('weight',n.sq||0);}).join('. ')
+   /* the thin lines that light when this is pointed at say what they are
+      here, the unpack rule's hover, by the nerve's own name */
+   +bmNervePathSay(p.ids)};}
+function bmNervePathSay(ids){
+ var nm=[];bmNervePathsAt(ids).forEach(function(q){if(nm.indexOf(q.np.nm)<0)nm.push(q.np.nm);});
+ return nm.length?'. Nerve '+(nm.length===1?'path':'paths')+': '+nm.join('; '):'';}
 
 /* ---------- the lines, touched ----------
    2 October, the owner: "And the body when you zoom in, close to the tension
@@ -4247,8 +4351,3 @@ function bmRender(r,host){
  BM.stage=bmGround(host); BM.stillKey=''; BM.dirty=true;
  if(!BM.ctx)return;          /* no canvas: the outline and the seats stand alone */
  if(!BM.raf){BM.last=0;BM.raf=requestAnimationFrame(bmFrame);}}
-/* THE MASKS DOOR ALWAYS DRAWS THE MAP. It goes to bmRender and not through
-   renderMap, so PMLAYER is neither read nor written for it: the Intake's
-   seven older layers are not this door's, and setting the global here would
-   hand the Intake a layer it did not choose on the way back. */
-function renderMasks(r){bmRender(r,document.getElementById('masksview'));}

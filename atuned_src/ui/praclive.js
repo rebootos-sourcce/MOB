@@ -134,7 +134,6 @@ function pracLiveRead(){
 function pracLiveGrants(){return (PL.roster&&PL.roster.grants)||[];}
 function pracLiveActive(){return pracLiveGrants().filter(function(g){return g.status==='active';});}
 
-function plLevel(g){var t='Summary'; if(g.sight.body)t+=' +Body'; if(g.sight.field)t+=' +Field'; return t;}
 
 /* P4, one client. Summary always; Body and Field read locked while the
    client has not switched them on, and no button that asks. */
@@ -159,10 +158,6 @@ function plOpen(gid,keep){
 function plRO(h){
  return '<div class="pl-ro">'+String(h).replace(/<button type="button" class="([^"]*)" data-pr[a-z]+="[^"]*"([^>]*)>/g,'<div class="$1"$2>')
   .replace(/<\/button>/g,'</div>')+'</div>';}
-function plLocked(nm,k){
- return '<div class="ac-grp pl-span"><div class="ac-gh">'+plLay()[k].nm+'</div><div class="pl-locked">'
-  +plGl(ACC_SECS.filter(function(x){return x.k==='privacy';})[0].ic,'var(--dim)')
-  +'<b>'+esc(nm)+' has not shared this</b><span class="ac-rv">Only '+esc(nm)+' can turn it on, on their own device.</span></div></div>';}
 function plFieldR(f){return {loop:{patterns:f.loop.patterns, confirmed:f.loop.confirmed, unanswered:f.loop.unanswered,
  declined:f.loop.declined, practice:{events:f.loop.practised}, misses:f.loop.misses}, days:f.days};}
 

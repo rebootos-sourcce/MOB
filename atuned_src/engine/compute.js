@@ -467,12 +467,16 @@ function compute(){
     above from the Crown and the two below from the Root, which is his torus.
     The simulation measured the heaviest of the seat as the alternative and
     could not tell the two apart (retest 0.06 of a point), so the simpler rule
-    stands. They hold no charge of their own, so held, rep, pole and jq stay 0
-    and nothing in the saboteur chain reads them. */
- const seatMean={Crown:0,Root:0};
- ['Crown','Root'].forEach(b=>{const g=W.filter(n=>n.b===b);
+    stands. They hold no charge of their own, so held, rep, pole and jq stay 0.
+    This comment said nothing in the saboteur chain reads them, and from 11
+    December that stopped being true: the sq set here is what the two field
+    clusters core.js builds are fired on, in the ALL_SAB loop below, the same
+    3.7 as every other cluster (THE FOUR FIELD ANCHORS ENTER THE CHAIN). The
+    seat each one extends is FIELD_SEAT, named there once. */
+ const seatMean={};
+ Object.keys(FIELD_SEAT).forEach(fb=>{const b=FIELD_SEAT[fb], g=W.filter(n=>n.b===b);
   seatMean[b]=g.reduce((a,n)=>a+n.sq,0)/g.length;});
- FIELD.forEach(n=>{n.sq=n.b==='Field-Above'?seatMean.Crown:seatMean.Root;
+ FIELD.forEach(n=>{n.sq=seatMean[FIELD_SEAT[n.b]];
   n.open=clamp(1-n.sq/10,0,1);n.held=0;n.rep=0;n.pole=0;n.jq=0;});
  const SQm=loaded.length?sum/loaded.length:0;
 
@@ -622,6 +626,21 @@ function compute(){
     ang:meanAng(psyParts.map(p=>p.ang)),
     inSups:sups.some(s=>s.parts.indexOf(psyParts[0])>=0&&s.parts.indexOf(psyParts[1])>=0)}
   :null;
+ /* THE INFERNO LAYERS THIS FIELD HOLDS AT THE FETTER RUNG, 11 December, on
+    the owner's call to approve the shadow figures' parentage as canon. The
+    nineteen figure rows of DESCENT were name only: no fam and no pair, so
+    descentHeld() never held one and the dark read listed them and lit none.
+    Their parentage is a fetter row per Inferno layer, INFERNO_FET
+    (engine/data/infernofet.js, derived by tools/shadow-canon.js from each
+    layer's own saboteur trace through SAB33), and a figure row names its
+    layers. So this is read the way a saboteur is named a few lines up:
+    sabConfidence on the exact charge, sabL, named at SAB_NAME, never a band
+    typed here and never a lower bar. Heaviest first. Like psychopathy it is
+    its own list and never pushed into sups, so dist, the mask and every
+    count of the chain read exactly what they read before. */
+ const inferno=(typeof INFERNO_FET!=='undefined'?INFERNO_FET:[]).map(f=>({kind:'inferno',layer:f.layer,
+   parts:f.parts,conf:sabConfidence('L'+f.layer,f.parts,sabL)}))
+  .filter(f=>f.conf>=SAB_NAME).sort((a,b)=>b.conf-a.conf||a.layer-b.layer);
  /* the five masks a reading is taken on. Professional is hidden, round NE. */
  const maskRing=MASKS_READ.map(m=>{
   const seg=W.filter(n=>m.b.indexOf(n.b)>=0);
@@ -850,7 +869,7 @@ function compute(){
  const seatsRow=seatRows();
  const flow=seatsRow.reduce((a,s)=>a*s.pass,1);
  return {loaded,carrying,heaviest:carrying[0]||null,
-  sabs,cxs,hys,sups,psychopathy,maskRing,DQ,lawSQ,SQ,PULL,EX,Rz,vf:_vf,SQm,poleMean,JQ,excess,
+  sabs,cxs,hys,sups,psychopathy,inferno,maskRing,DQ,lawSQ,SQ,PULL,EX,Rz,vf:_vf,SQm,poleMean,JQ,excess,
   FAM_POLE,dist,Ig,It,seats:seatsRow,flow,CQ,answered,complete,tier,unread,measured,under,benign,malig,X,Y,Z,radiance,aff:af,pi,si,dch,steer,
   outward,organized,gov,
   will,drag,mask,darkB,darkV,root,rootsIn,weakL,balance:balance()};
@@ -1022,8 +1041,9 @@ function accCoverWord(c){
    ============================================================ */
 const CHILD_READ='axis';
 /* the parent of an address in the ladder: the first address in its band,
-   which is the plexus the seat is named for. Root is the lumbar plexus,
-   Heart is the cardiac plexus. Derived, so a reordering of NODES moves it. */
+   which for most seats is the plexus the seat is named for, Heart's the
+   cardiac plexus. Root's first is the lumbar plexus, which is not the seat's
+   own plexus since 11 December (FLOWSEAT, the coccygeal plexus). Derived, so a reordering of NODES moves it. */
 const SEATPRIM={};
 BANDS.forEach(function(b){SEATPRIM[b]=W.filter(function(n){return n.b===b;})[0];});
 function childFound(r){

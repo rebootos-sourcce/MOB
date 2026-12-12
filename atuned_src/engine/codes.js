@@ -46,7 +46,7 @@ function codeTables(){
  return {SAB33:SAB33,SABDEF:SABDEF,SAB_LIB:SAB_LIB,SABCARD:SABCARD,SAB_PI:SAB_PI,SAB_PI_AS:SAB_PI_AS,
   SABAUTH:SABAUTH,ALL_SAB:ALL_SAB,HCX_LIB:HCX_LIB,FAM_POLE:FAM_POLE,CHILD:CHILD,CHARGES:CHARGES,
   ARCH:ARCH,ARCH18:ARCH18,NODES:NODES,DESCENT:DESCENT,BANDS:BANDS,B2K:B2K,INFER_NOUN:INFER_NOUN,
-  CHG2FET:CHG2FET,REROUTE:REROUTE,
+  CHG2FET:CHG2FET,REROUTE:REROUTE,FIELD_SEAT:FIELD_SEAT,FIELD_NM:FIELD_NM,
   CODE_SOURCES:CODE_SOURCES,CODE_KINDS:CODE_KINDS,CODE_FAMILY:CODE_FAMILY,CODE_STRUCT:CODE_STRUCT,
   CODE_ARCH:CODE_ARCH,CODE_EMOTION:CODE_EMOTION,CODE_ALIAS:CODE_ALIAS,CODE_UNMAPPED:CODE_UNMAPPED,
   CODE_RETIRED:CODE_RETIRED,CODE_PARTS:CODE_PARTS,
@@ -75,6 +75,13 @@ function codeIndexOf(t){
    put(c,'cluster',nm,{seat:b,emotion:e}); ix.cluster[codeKey(nm)]=c; named(nm,c);});
   var d='S.diffuse.'+e, dn='Diffuse '+noun;
   put(d,'cluster',dn,{seat:null,emotion:e}); ix.cluster[codeKey(dn)]=d; named(dn,d);});
+ /* the two field clusters, 11 December (core.js, THE FOUR FIELD ANCHORS ENTER
+    THE CHAIN): one per side, at the field band itself and with no emotion,
+    because the anchors hold no charge of their own. S.field.above and
+    S.field.below, the side read off the band, so the name is FIELD_NM's */
+ Object.keys(t.FIELD_SEAT||{}).forEach(function(fb){
+  var c='S.field.'+fb.split('-')[1].toLowerCase(), nm=t.FIELD_NM[fb];
+  put(c,'cluster',nm,{seat:fb,emotion:null,field:true}); ix.cluster[codeKey(nm)]=c; named(nm,c);});
  t.ALL_SAB.forEach(function(s){if(s.unnamed){var c=ix.cluster[codeKey(s.nm)]; if(c)ix.live[c]=true;}});
  /* families and their poles */
  t.CODE_FAMILY.forEach(function(r){put(r[0],'family',r[1],{cluster:r[2]}); named(r[1],r[0]);
@@ -280,11 +287,13 @@ function structsFiring(sabs){
    slash for or, so its "Religious / Moral Mask" finds Ideological. It hands
    back a copy and null for anything else. Masks have no code kind, and the
    row's own nm is what a record stores, so this is a display name only. */
+/* the name a person reads for a mask (MASK_SAY, engine/data/canon.js) */
+function maskSay(nm){return (typeof MASK_SAY!=='undefined'&&MASK_SAY[nm])||nm;}
 function maskNamed(label){
  if(typeof label!=='string')return null;
  var k=codeKey(label.replace(/\s+mask\s*$/i,'').replace(/\s*\/\s*/g,' or '));
  if(!k)return null;
- var m=MASKS.filter(function(x){return codeKey(x.nm)===k||(MASK_AS[x.nm]&&codeKey(MASK_AS[x.nm])===k);})[0];
+ var m=MASKS.filter(function(x){return codeKey(x.nm)===k||(MASK_AS[x.nm]&&codeKey(MASK_AS[x.nm])===k)||codeKey(maskSay(x.nm))===k;})[0];
  return m?JSON.parse(JSON.stringify(m)):null;}
 
 function codeEmotionOf(a){
@@ -354,7 +363,7 @@ function codesCheckInto(t,out){
   var c=ix.cluster[codeKey(s.nm)];
   if(!c){no('ALL_SAB carries the inferred '+JSON.stringify(s.nm)+', which is not a name the cluster rule builds'); return;}
   var e=ix.code[c], off=s.nids.filter(function(i){var n=byI[i];
-   return !n||n.cf!==e.emotion||(e.seat!==null&&n.b!==e.seat);});
+   return !n||(n.cf||null)!==e.emotion||(e.seat!==null&&n.b!==e.seat);});
   if(off.length)no('the inferred '+s.nm+' is coded '+c+', and its addresses '+off.join(', ')+' do not carry '
    +e.emotion+(e.seat?' in the '+e.seat:''));
   if(!!s.diffuse!==(e.seat===null))no('the inferred '+s.nm+' is '+(s.diffuse?'diffuse':'in one point')+', and its code '+c+' says otherwise');});

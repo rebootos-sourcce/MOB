@@ -157,7 +157,15 @@ var TRACE_DERIVED=TRACE_CHAIN.concat(TRACE_ABOVE);
    name and canon.json's row for it. Reference for the same reasons a canon
    record is: its existence is a fact about a table, so it is known, and it
    is joined on every read, so it is refused at every door. */
-var TRACE_REFERENCE=['canon','law'];
+/* AND A DEPTH RECORD, 6 December (engine/depthreg.js): a four depth draft
+   from the fetters and saboteurs table or the scoped drafts table, keyed the
+   way tools/records.js keys it,
+   joined on a read to the address, fetter or rung it is the record of. Every
+   one is a draft and the node says so (draft, on the node itself), so a
+   consumer that walks to one cannot take it for canon without reading past
+   that field. Reference for the same reasons: its existence is a fact about a
+   table, and a stored copy would be a second answer. */
+var TRACE_REFERENCE=['canon','law','depth'];
 /* TDD section 16, exactly: its first block, the types that may be added,
    then the chain, the rungs above it and the reference block. */
 var TRACE_NODE_TYPES=['story','impression','pattern','goal','behavior','protocol',
@@ -271,6 +279,15 @@ var TRACE_RULES=[
  ['story','associated_with','law','16, reference only: the entry\'s words carry a cue of this law, LAWCUE'],
  ['domain','associated_with','law','16, reference only: the law of the same name as this domain, HARM'],
  ['law','associated_with','canon','16, reference only: canon.json\'s row for this law'],
+ /* the depth records, 6 December (engine/depthreg.js). associated_with for
+    the same reason again: a draft describing a rung is not evidence for it */
+ ['pattern','associated_with','depth','16, reference only: the depth draft of this fetter'],
+ ['saboteur','associated_with','depth','16, reference only: the depth draft of this saboteur or its overshoot'],
+ ['hyper_complex','associated_with','depth','16, reference only: the depth draft of this family, its overshoot, or its descent step'],
+ ['super_complex','associated_with','depth','16, reference only: the depth draft of the named descent step'],
+ ['mask','associated_with','depth','16, reference only: the depth draft of this mask'],
+ ['archetype','associated_with','depth','16, reference only: the depth draft of this archetype'],
+ ['domain','associated_with','depth','16, reference only: the depth draft of this domain'],
  /* section 12 and 13: observation and the somatic state */
  ['practice_event','produces','observation','12, source observation'],
  ['observation','supports','evidence','12, source observation'],
@@ -474,6 +491,7 @@ function traceNodeWhy(type,id,src){
  if(TRACE_REFERENCE.indexOf(type)>=0){
   if(src!=='known')return traceKey(type,id)+' is a row of the '+type+' records, so it is known, not '+src;
   if(type==='law'){if(typeof lawRecHas!=='function'||!lawRecHas(id))return id+' is not one of the law records';}
+  else if(type==='depth'){if(typeof depthRegHas!=='function'||!depthRegHas(id))return id+' is not one of the depth records';}
   else if(typeof canonRecHas!=='function'||!canonRecHas(id))return id+' is not one of the canon records';}
  return null;}
 
@@ -1165,8 +1183,12 @@ function traceAboveRead(p,r,g,ix,node,edge){
   var addrs=traceDescendants(g,sk).filter(function(k){return /^pattern:[0-9]+$/.test(k);})
    .map(function(k){return BY[+k.slice(8)];}).filter(Boolean);
   if(!addrs.length)return;
+  /* a field anchor is worn under the mask of the seat it extends (FIELD_SEAT,
+     engine/core.js), the torus ruling of 25 September, since no mask is worn
+     over a point outside the body. 11 December, when the anchors entered the
+     chain. */
   r.maskRing.forEach(function(m){
-   var n=addrs.filter(function(a){return m.bands.indexOf(a.b)>=0;}).length;
+   var n=addrs.filter(function(a){return m.bands.indexOf(FIELD_SEAT[a.b]||a.b)>=0;}).length;
    if(!n)return;
    var mk=node('mask',m.nm,'inferred',{w:Math.round(m.w*10)/10, bands:m.bands.slice()});
    if(!mk)return;
@@ -1208,17 +1230,27 @@ function traceAboveRead(p,r,g,ix,node,edge){
    is shown, and never sub, the clinical correspondence compute() calls
    internal: a graph that carried them would be one more place to print
    them from. */
-/* THE DESCENT IS ONE LADDER, AND LUCIFER IS ITS NAME. 21 November, TASKS.md SM16,
-   on the reading the board records as the plan unless the owner corrects it:
-   his "Inferno itself, the nine layers is the descent of no empathy" means
-   Lucifer is not a third two-piece super complex competing for Psychopathy's
-   pair. He names the whole ladder, the DESCENT table (engine/data/compass.js).
+/* THE DESCENT IS ONE LADDER, AND LUCIFER IS ITS NAME. Built 21 November,
+   TASKS.md SM16, on a reading of his "Inferno itself, the nine layers is the
+   descent of no empathy" that the board carried as the plan unless he
+   corrected it. He confirmed it on 12 December, his words: "Yes, with the
+   descent super complexes. Just get it all wired in." So this is a ruling
+   and no longer a reading: Lucifer is not a third two-piece super complex
+   competing for Psychopathy's pair. He names the whole ladder, the DESCENT
+   table (engine/data/compass.js), and Psychopathy is its far end. Nothing
+   below changed with the confirmation, because the code already did this.
    So a rung the descent ties to compute()'s own chain carries the step it is
    (descent) and the ladder that step belongs to (ladder), as data. The ties
    are the ones the descent already holds, read the way descentHeld does: a
-   hyper complex by its family (fam, Sociopathy's Predatory) and the named
-   super complex by its name (Psychopathy, the pair). Nothing is lit by depth,
-   and nothing new is paired. Lucifer is a key here and is never printed: the
+   hyper complex by its family (fam) and the named super complex by its name
+   (Psychopathy, the pair). When this was written Sociopathy's Predatory was
+   the one fam row. As of 6 December (bf07757c) five rows carry one:
+   Sociopathy (Predatory), Collapse, Unbending, Dysregulation and
+   Dissociation, so six rungs of the ladder are tied with Psychopathy.
+   traceDescentOf below reads the fam and pair fields at call time, so the
+   code followed that change by itself; only this sentence had to. Read the
+   tied set off DESCENT, not off this comment. Nothing is lit by depth, and
+   nothing new is paired. Lucifer is a key here and is never printed: the
    word a person reads for him is the behaviour word compass.js carries.
 
    GERYON AND ASMODEUS ARE CHECKED AGAINST THE TWO-PIECE RULE AND NOT WIRED.
@@ -1234,12 +1266,23 @@ function traceAboveRead(p,r,g,ix,node,edge){
                rated inferred, low, by the same research. A second reading of
                the figure would move it toward Predatory.
    Kept here as data so the next pass reads the result and does not redo the
-   check. None of them is a node, an edge or a rule. */
+   check. None of them is a node, an edge or a rule.
+
+   THE PAIR ROUTE IS STILL UNWIRED; THE FETTER ROUTE IS WIRED, 11 December.
+   The owner approved the figures' parentage as canon, and it landed at the
+   fetter rung, not the pair: DESCENT's Fraud row (Geryon) carries layer 8
+   and its Compulsive Craving row (Asmodeus) layers 2 and 7, held through
+   r.inferno (engine/data/compass.js, descentHeld). held names the DESCENT
+   row that carries each figure now; for Lucifer that is Shadow, the ninth
+   circle's stop, while of names the ladder he is. The two piece check above
+   is unchanged and, for Geryon, still unanswered (TASKS.md SM17), and the graph still carries no figure: a layer is
+   not a rung of this chain, so traceDescentOf below still reads fam and
+   pair only. */
 var TRACE_SHADOW={
- Lucifer:{home:'ladder', of:'DESCENT', wired:true},
- Geryon:{home:'pair', pair:['Grandiosity','Predatory'], wired:false,
+ Lucifer:{home:'ladder', of:'DESCENT', wired:true, held:'Shadow'},
+ Geryon:{home:'pair', pair:['Grandiosity','Predatory'], wired:false, held:'Fraud',
   why:'the same pair Psychopathy already owns, and the engine has no measure to tell the two apart'},
- Asmodeus:{home:'pair', pair:['Dysregulation','Collapse'], wired:false,
+ Asmodeus:{home:'pair', pair:['Dysregulation','Collapse'], wired:false, held:'Compulsive Craving',
   why:'the nearest pair is an inference rated low, and a second reading of the figure moves it'}};
 function traceDescentOf(type,x){
  var D=typeof DESCENT!=='undefined'?DESCENT:[], hit=null;

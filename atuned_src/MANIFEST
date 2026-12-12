@@ -3,11 +3,14 @@ shell/body.html
 shell/guard.html
 engine/data/nodes.js
 engine/data/figure.js
+engine/data/nervepath.js
 engine/data/nerves.js
 engine/data/canon.js
 engine/data/patterns96.js
 engine/data/researchanchors.js
 engine/data/compass.js
+engine/data/spiral.js
+engine/data/infernofet.js
 engine/data/ages.js
 engine/data/practice.js
 engine/data/teachers_recipes.js
@@ -16,6 +19,7 @@ engine/data/people.js
 engine/data/zones.js
 engine/data/catalog.js
 engine/data/kb.js
+engine/data/xwcanon.js
 engine/data/crosswalk.js
 engine/data/archdom.js
 engine/data/letgo.js
@@ -33,6 +37,9 @@ engine/data/crisis.js
 engine/data/registers.js
 engine/data/canonrec.js
 engine/data/lawrec.js
+engine/data/recdepth.js
+engine/data/recdepth_scoped.js
+engine/data/depthkeys.js
 engine/data/codes.js
 engine/data/safe.js
 engine/pct.js
@@ -42,6 +49,7 @@ engine/core.js
 engine/expression.js
 engine/undo.js
 engine/compute.js
+engine/spiral.js
 engine/plan.js
 engine/avatar.js
 engine/trace.js
@@ -55,12 +63,14 @@ engine/relstate.js
 engine/practice.js
 engine/valuefelt.js
 engine/loop.js
+engine/avatargraph.js
 engine/pracex.js
 engine/pracshare.js
 engine/exdepth.js
 engine/intake.js
 engine/intakemore.js
 engine/sniff.js
+engine/source_identity.js
 engine/sourceai.js
 engine/voice_sniffer.js
 engine/evidence.js
@@ -70,6 +80,7 @@ engine/voice_intelligence.js
 engine/source_evidence_bus.js
 engine/qcheck.js
 engine/srcmodel.js
+engine/srctalk2.js
 engine/safe.js
 engine/astro.js
 engine/birth.js
@@ -86,6 +97,8 @@ engine/codes.js
 engine/registers.js
 engine/canonrec.js
 engine/lawrec.js
+engine/depthreg.js
+engine/depthtext.js
 engine/sonification.js
 engine/harmonic.js
 engine/export.js
@@ -126,6 +139,7 @@ ui/daily.js
 ui/analytics.js
 ui/avdials.js
 ui/avatarui.js
+ui/avmask.js
 ui/avharm.js
 ui/intakeui.js
 ui/release.js

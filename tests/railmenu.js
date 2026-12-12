@@ -208,7 +208,18 @@ async function railMenuGate(browser,FILE,ok,booted){
     halo:typeof GL_HALO==='string'?GL_HALO:'', fork:typeof GL_FORK==='string'?GL_FORK:'',
     marks:__rmBareMarks(d), words:__rmBareWords(d,'rail'),
     dockR:d.getBoundingClientRect().right, panelR:document.getElementById('lpanel').getBoundingClientRect().right,
-    panelScroll:document.getElementById('lpanel').scrollWidth-document.getElementById('lpanel').clientWidth};});
+    panelScroll:document.getElementById('lpanel').scrollWidth-document.getElementById('lpanel').clientWidth,
+    /* THE COLOUR AS DRAWN, 6 December. Every check above reads the inline
+       --c on the button, which was right for five days while .fb-orb's own
+       --c:var(--accent) painted all ten tiles the accent: the owner saw it on
+       the fourth ask, no gate did. So each tile's button --c is resolved by
+       a probe that inherits it, and the mark and the ring must draw that.
+       Run against the build from before the fix first: it failed all ten. */
+    drawn:[...d.querySelectorAll('#keytop .rb-orb,#actbar .rb-orb')].filter(__rmVis).map(e=>{
+     const pr=document.createElement('i'); pr.style.color='var(--c)'; e.appendChild(pr);
+     const want=getComputedStyle(pr).color; pr.remove();
+     return {nm:e.querySelector('.fb-nm').textContent.trim(),want,
+      mark:getComputedStyle(e.querySelector('.fb-gl')).color,ring:getComputedStyle(e.querySelector('.fb-arc .val')).stroke};})};});
   ok(!st.missing,'RM1: '+tag+'the readings block is on the page');
   if(!st.missing){
    /* NAMED CHANGE, 1 December, screenshot 117: the DQ row is gone and
@@ -276,6 +287,9 @@ async function railMenuGate(browser,FILE,ok,booted){
    ok(['Awareness','Detachment','Intention'].every(k=>actCol[k]===st.heart)
      &&['Ignorance','Attachment','Aversion'].every(k=>actCol[k]===st.root),
     'RM6: '+tag+'the three higher gates in Heart\'s colour and the three lower in Root\'s, '+JSON.stringify({got:actCol,heart:st.heart,root:st.root}));
+   const off=st.drawn.filter(x=>x.mark!==x.want||x.ring!==x.want);
+   ok(st.drawn.length===10&&off.length===0,
+    'RM6: '+tag+'all ten tiles draw their own colour in the mark and the ring, not the accent, '+JSON.stringify(off.length?off:st.drawn.length));
    ok(st.marks.length===0,'RM7: '+tag+'no mark stands alone in the block, '+JSON.stringify(st.marks));
    const words=st.words.map(x=>x.word);
    ok(['CQ','DQ','Vitality','Awareness','Will','Radiance','Flow','Positive','Negative','Masculine','Feminine',

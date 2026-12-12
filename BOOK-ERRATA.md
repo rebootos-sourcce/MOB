@@ -275,6 +275,32 @@ item 29 cites, has it the other way and matches the standard: delta is
 near sleep band. Nothing to fix in the book here, the book already carries
 the correct pairing; noted so the note is never read as a correction to it.
 
+**32. The dark descent is ordered three ways, and the book's own empathy axis
+orders it.** Found 11 December, `mob-manuscript` `index.html`, May 2026 lock.
+Line 3525, repeated in the table at line 4234: "Narcissism ... → Machiavellianism
+(active suppression of empathy ...) → Sociopathy (empathy absent, harm
+tolerated ...) → Psychopathy (empathy circuit structurally absent, not
+suppressed, absent) → Borderline-Sociopath (partial empathy suppression ...) →
+Megalomania". Lines 5553 to 5554, his dictation: "Sociopath: narcissism plus
+lack of empathy ... Psychopath: sociopath plus willingness to see others
+harmed ... Malignant: any of the above ... Megalomania / Grandiosity:
+malignant base plus superiority complex ... Machiavellianism: above plus
+manipulation and strategy". Lines 5564 to 5568: Narcissism with "Empathy intact
+but selective", Machiavellianism "a hyper-complex", Psychopathy "the dark triad
+as a super-complex ... The Machiavellian suppresses, there is something to
+suppress. The psychopath does not suppress." His ruling, `DECISIONS.md`, 27
+October section, settles the rungs and not the order inside the hyper complex
+rung. The book names the axis at line 5568, "selective availability to
+suppression to structural absence", and he named it again, `TASKS.md` SM16:
+"the descent of no empathy ... from sociopath to psychopath". Read on that
+axis the order is Narcissism, Machiavellianism, Sociopathy, Psychopathy. The
+book moves in two places: line 5554 puts Machiavellianism last, which would
+leave it no empathy to suppress, and line 3525 puts two hyper complexes
+(Borderline-Sociopath, Megalomania) after the super complex. Malignant is a
+qualifier on any step, not a step. Built as `DESCENT_EMPATHY` and `descentSeq`
+in `engine/data/compass.js`, held by `tests/engine.js`. The team's pick,
+flagged, his to overturn.
+
 ## Where the engine and the book disagree, and the engine moved
 
 **The Ascension distance. Twice, and the second one is the book's problem.**
@@ -317,6 +343,20 @@ twelve in one place fixes it.** Ramakrishna, Elijah and Meister Eckhart appear
 only as poles and never on the coordinate system, which is the other half of
 the same gap.
 
+
+**Addresses 99 and 108, two structures that are not structures. Ruled 12
+December.** Appendix B's master table prints `99 Knowing Better than God ·
+Default Mode Network · Will` (index.html line 8027) and `108 Endless Seeking`
+at the Ascension Column (line 8037; v192 lines 8873 and 8883). The default
+mode network is a network of connected brain regions, not one structure, and
+the Ascension Column is not anatomy in any sense (TASKS.md BI3b). The owner,
+his words: "It's definitely not default. Remove default mode network," and
+"it's not ascension. Get rid of that forever. Change endless seeking to
+restless." The engine carries no structure name on either address now, and
+calls 108 Restless. He also ruled 99 "Hubris"; the engine has not moved that
+name, because address 89 is already Hubris in the book and the engine both,
+and the engine refuses one name on two addresses. **The book's to settle,
+both rows, and 99's name with 89 in view.**
 
 ## The balance strip is mirrored against the body
 

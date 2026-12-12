@@ -1,0 +1,761 @@
+{
+  "about": "Source grounded, inferred four-pass research drafts. Every canonical quote is checked against the current engine. These records are not deployed or owner approved; see tests/scoped-depth.js for the exact coverage contract.",
+  "records": {
+    "gate:Awareness": {
+      "nm": "Awareness",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "VERP",
+          "key": "Awareness",
+          "field": "d",
+          "quote": "I was present with the sensation.",
+          "source": "atuned_src/engine/verp.js"
+        },
+        {
+          "table": "VERP",
+          "key": "Ignorance",
+          "field": "d",
+          "quote": "I did not see it coming, or I chose not to look.",
+          "source": "atuned_src/engine/verp.js"
+        }
+      ],
+      "d1": {
+        "definition": "Awareness is the engine's name for this entry. The actual recorded wording is \"I was present with the sensation.\"; this is a source description inside this product, not an established clinical or astrological fact. The engine files Awareness on the right action side of the Laws of Action (side key higher) and reads it in a committed story from cue phrases such as \"i noticed\", \"i was aware\", \"i felt it\". The manuscript does not name the six gates; the pairing is canon.json's own. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/verp.js#VERP:Awareness exact table excerpt: \"I was present with the sensation.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "vendor/reboot-os/canon.json registers.axes, the pair [\"Aware\",\"Ignorant\"], filed by REG_MAP (atuned_src/engine/registers.js) as this repository's VERP",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2664-L2664: \"Then through the three axes, aware, detached, intentional, or their opposites: ignorant, attached, avoidant.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "atuned_src/engine/data/kb.js#HARM:E21, The Three Axes, and vendor/reboot-os/canon.json registers.laws.human_nature law 21, type \"gate\", the seat VERP_LAW names",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "The engine's own counterpart for Awareness is Ignorance (VERP_VS), whose line is \"I did not see it coming, or I chose not to look.\". canon.json files the same pair as Aware against Ignorant."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"I was present with the sensation.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"I was present with the sensation.\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"I was present with the sensation.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses the engine's own counterpart for awareness is ignorance (verp_vs), whose line is \"i did not see it coming, or i chose not to look.\". canon.json files the same pair as aware against ignorant. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"I was present with the sensation.\" rather than merely resembling the label Awareness?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Awareness: the available attestation is the current product table at atuned_src/engine/verp.js#VERP:Awareness, which says exactly \"I was present with the sensation.\". The engine files Awareness on the right action side of the Laws of Action (side key higher) and reads it in a committed story from cue phrases such as \"i noticed\", \"i was aware\", \"i felt it\". The manuscript does not name the six gates; the pairing is canon.json's own. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/verp.js#VERP:Awareness",
+              "tools/records.js#inventory",
+              "vendor/reboot-os/canon.json registers.axes, the pair [\"Aware\",\"Ignorant\"], filed by REG_MAP (atuned_src/engine/registers.js) as this repository's VERP",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2664-L2664: \"Then through the three axes, aware, detached, intentional, or their opposites: ignorant, attached, avoidant.\"",
+              "atuned_src/engine/data/kb.js#HARM:E21, The Three Axes, and vendor/reboot-os/canon.json registers.laws.human_nature law 21, type \"gate\", the seat VERP_LAW names"
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Awareness: VERP keys this gate as aware and VERP_VS pairs it with ignore. VERP_LAW (engine/verp.js) seats all six gates in HARM's E21, The Three Axes, a Law of Human Nature whose own line names the six by their pairs; that law is the join the registry reads. It is a seat on the psyche side: no address or seat in the body carries a gate, and none is inferred here. No parentage or anatomy is inferred from the name. The recorded phrase \"I was present with the sensation.\" is the field being interpreted, not a measured trait. The opposite used here, \"The engine's own counterpart for Awareness is Ignorance (VERP_VS), whose line is \"I did not see it coming, or I chose not to look.\". canon.json files the same pair as Aware against Ignorant.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/verp.js#VERP:Awareness",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for Awareness: a possible gift is the useful intention behind \"I was present with the sensation.\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/verp.js#VERP:Awareness",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Awareness: the engine inventory key is gate:Awareness; VERP keys this gate as aware and VERP_VS pairs it with ignore. VERP_LAW (engine/verp.js) seats all six gates in HARM's E21, The Three Axes, a Law of Human Nature whose own line names the six by their pairs; that law is the join the registry reads. It is a seat on the psyche side: no address or seat in the body carries a gate, and none is inferred here. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "gate:Detachment": {
+      "nm": "Detachment",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "VERP",
+          "key": "Detachment",
+          "field": "d",
+          "quote": "I felt it and stayed out of the story.",
+          "source": "atuned_src/engine/verp.js"
+        },
+        {
+          "table": "VERP",
+          "key": "Attachment",
+          "field": "d",
+          "quote": "The story had me. I went with it.",
+          "source": "atuned_src/engine/verp.js"
+        }
+      ],
+      "d1": {
+        "definition": "Detachment is the engine's name for this entry. The actual recorded wording is \"I felt it and stayed out of the story.\"; this is a source description inside this product, not an established clinical or astrological fact. The engine files Detachment on the right action side of the Laws of Action (side key higher) and reads it in a committed story from cue phrases such as \"let it pass\", \"did not take it\", \"stayed out of\". The manuscript does not name the six gates; the pairing is canon.json's own. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/verp.js#VERP:Detachment exact table excerpt: \"I felt it and stayed out of the story.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "vendor/reboot-os/canon.json registers.axes, the pair [\"Detached\",\"Attached\"], filed by REG_MAP (atuned_src/engine/registers.js) as this repository's VERP",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2664-L2664: \"Then through the three axes, aware, detached, intentional, or their opposites: ignorant, attached, avoidant.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "atuned_src/engine/data/kb.js#HARM:E21, The Three Axes, and vendor/reboot-os/canon.json registers.laws.human_nature law 21, type \"gate\", the seat VERP_LAW names",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "The engine's own counterpart for Detachment is Attachment (VERP_VS), whose line is \"The story had me. I went with it.\". canon.json files the same pair as Detached against Attached."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"I felt it and stayed out of the story.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"I felt it and stayed out of the story.\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"I felt it and stayed out of the story.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses the engine's own counterpart for detachment is attachment (verp_vs), whose line is \"the story had me. i went with it.\". canon.json files the same pair as detached against attached. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"I felt it and stayed out of the story.\" rather than merely resembling the label Detachment?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Detachment: the available attestation is the current product table at atuned_src/engine/verp.js#VERP:Detachment, which says exactly \"I felt it and stayed out of the story.\". The engine files Detachment on the right action side of the Laws of Action (side key higher) and reads it in a committed story from cue phrases such as \"let it pass\", \"did not take it\", \"stayed out of\". The manuscript does not name the six gates; the pairing is canon.json's own. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/verp.js#VERP:Detachment",
+              "tools/records.js#inventory",
+              "vendor/reboot-os/canon.json registers.axes, the pair [\"Detached\",\"Attached\"], filed by REG_MAP (atuned_src/engine/registers.js) as this repository's VERP",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2664-L2664: \"Then through the three axes, aware, detached, intentional, or their opposites: ignorant, attached, avoidant.\"",
+              "atuned_src/engine/data/kb.js#HARM:E21, The Three Axes, and vendor/reboot-os/canon.json registers.laws.human_nature law 21, type \"gate\", the seat VERP_LAW names"
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Detachment: VERP keys this gate as detach and VERP_VS pairs it with attach. VERP_LAW (engine/verp.js) seats all six gates in HARM's E21, The Three Axes, a Law of Human Nature whose own line names the six by their pairs; that law is the join the registry reads. It is a seat on the psyche side: no address or seat in the body carries a gate, and none is inferred here. No parentage or anatomy is inferred from the name. The recorded phrase \"I felt it and stayed out of the story.\" is the field being interpreted, not a measured trait. The opposite used here, \"The engine's own counterpart for Detachment is Attachment (VERP_VS), whose line is \"The story had me. I went with it.\". canon.json files the same pair as Detached against Attached.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/verp.js#VERP:Detachment",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for Detachment: a possible gift is the useful intention behind \"I felt it and stayed out of the story.\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/verp.js#VERP:Detachment",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Detachment: the engine inventory key is gate:Detachment; VERP keys this gate as detach and VERP_VS pairs it with attach. VERP_LAW (engine/verp.js) seats all six gates in HARM's E21, The Three Axes, a Law of Human Nature whose own line names the six by their pairs; that law is the join the registry reads. It is a seat on the psyche side: no address or seat in the body carries a gate, and none is inferred here. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "gate:Intention": {
+      "nm": "Intention",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "VERP",
+          "key": "Intention",
+          "field": "d",
+          "quote": "It rose and it did not move me off what I was doing.",
+          "source": "atuned_src/engine/verp.js"
+        },
+        {
+          "table": "VERP",
+          "key": "Aversion",
+          "field": "d",
+          "quote": "I went around it. I avoided the thing.",
+          "source": "atuned_src/engine/verp.js"
+        }
+      ],
+      "d1": {
+        "definition": "Intention is the engine's name for this entry. The actual recorded wording is \"It rose and it did not move me off what I was doing.\"; this is a source description inside this product, not an established clinical or astrological fact. The engine files Intention on the right action side of the Laws of Action (side key higher) and reads it in a committed story from cue phrases such as \"kept going\", \"did it anyway\", \"stayed on\". The manuscript does not name the six gates; the pairing is canon.json's own. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/verp.js#VERP:Intention exact table excerpt: \"It rose and it did not move me off what I was doing.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "vendor/reboot-os/canon.json registers.axes, the pair [\"Intentional\",\"Avoidant\"], filed by REG_MAP (atuned_src/engine/registers.js) as this repository's VERP",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2664-L2664: \"Then through the three axes, aware, detached, intentional, or their opposites: ignorant, attached, avoidant.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "atuned_src/engine/data/kb.js#HARM:E21, The Three Axes, and vendor/reboot-os/canon.json registers.laws.human_nature law 21, type \"gate\", the seat VERP_LAW names",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "The engine's own counterpart for Intention is Aversion (VERP_VS), whose line is \"I went around it. I avoided the thing.\". canon.json files the same pair as Intentional against Avoidant."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"It rose and it did not move me off what I was doing.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"It rose and it did not move me off what I was doing.\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"It rose and it did not move me off what I was doing.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses the engine's own counterpart for intention is aversion (verp_vs), whose line is \"i went around it. i avoided the thing.\". canon.json files the same pair as intentional against avoidant. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"It rose and it did not move me off what I was doing.\" rather than merely resembling the label Intention?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Intention: the available attestation is the current product table at atuned_src/engine/verp.js#VERP:Intention, which says exactly \"It rose and it did not move me off what I was doing.\". The engine files Intention on the right action side of the Laws of Action (side key higher) and reads it in a committed story from cue phrases such as \"kept going\", \"did it anyway\", \"stayed on\". The manuscript does not name the six gates; the pairing is canon.json's own. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/verp.js#VERP:Intention",
+              "tools/records.js#inventory",
+              "vendor/reboot-os/canon.json registers.axes, the pair [\"Intentional\",\"Avoidant\"], filed by REG_MAP (atuned_src/engine/registers.js) as this repository's VERP",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2664-L2664: \"Then through the three axes, aware, detached, intentional, or their opposites: ignorant, attached, avoidant.\"",
+              "atuned_src/engine/data/kb.js#HARM:E21, The Three Axes, and vendor/reboot-os/canon.json registers.laws.human_nature law 21, type \"gate\", the seat VERP_LAW names"
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Intention: VERP keys this gate as intent and VERP_VS pairs it with averse. VERP_LAW (engine/verp.js) seats all six gates in HARM's E21, The Three Axes, a Law of Human Nature whose own line names the six by their pairs; that law is the join the registry reads. It is a seat on the psyche side: no address or seat in the body carries a gate, and none is inferred here. No parentage or anatomy is inferred from the name. The recorded phrase \"It rose and it did not move me off what I was doing.\" is the field being interpreted, not a measured trait. The opposite used here, \"The engine's own counterpart for Intention is Aversion (VERP_VS), whose line is \"I went around it. I avoided the thing.\". canon.json files the same pair as Intentional against Avoidant.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/verp.js#VERP:Intention",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for Intention: a possible gift is the useful intention behind \"It rose and it did not move me off what I was doing.\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/verp.js#VERP:Intention",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Intention: the engine inventory key is gate:Intention; VERP keys this gate as intent and VERP_VS pairs it with averse. VERP_LAW (engine/verp.js) seats all six gates in HARM's E21, The Three Axes, a Law of Human Nature whose own line names the six by their pairs; that law is the join the registry reads. It is a seat on the psyche side: no address or seat in the body carries a gate, and none is inferred here. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "gate:Ignorance": {
+      "nm": "Ignorance",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "VERP",
+          "key": "Ignorance",
+          "field": "d",
+          "quote": "I did not see it coming, or I chose not to look.",
+          "source": "atuned_src/engine/verp.js"
+        },
+        {
+          "table": "VERP",
+          "key": "Awareness",
+          "field": "d",
+          "quote": "I was present with the sensation.",
+          "source": "atuned_src/engine/verp.js"
+        }
+      ],
+      "d1": {
+        "definition": "Ignorance is the engine's name for this entry. The actual recorded wording is \"I did not see it coming, or I chose not to look.\"; this is a source description inside this product, not an established clinical or astrological fact. The engine files Ignorance on the wrong action side of the Laws of Action (side key lower) and reads it in a committed story from cue phrases such as \"did not see\", \"had no idea\", \"did not notice\". The manuscript does not name the six gates; the pairing is canon.json's own. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/verp.js#VERP:Ignorance exact table excerpt: \"I did not see it coming, or I chose not to look.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "vendor/reboot-os/canon.json registers.axes, the pair [\"Aware\",\"Ignorant\"], filed by REG_MAP (atuned_src/engine/registers.js) as this repository's VERP",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2664-L2664: \"Then through the three axes, aware, detached, intentional, or their opposites: ignorant, attached, avoidant.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "atuned_src/engine/data/kb.js#HARM:E21, The Three Axes, and vendor/reboot-os/canon.json registers.laws.human_nature law 21, type \"gate\", the seat VERP_LAW names",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "The engine's own counterpart for Ignorance is Awareness (VERP_VS), whose line is \"I was present with the sensation.\". canon.json files the same pair as Aware against Ignorant."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"I did not see it coming, or I chose not to look.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"I did not see it coming, or I chose not to look.\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"I did not see it coming, or I chose not to look.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses the engine's own counterpart for ignorance is awareness (verp_vs), whose line is \"i was present with the sensation.\". canon.json files the same pair as aware against ignorant. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"I did not see it coming, or I chose not to look.\" rather than merely resembling the label Ignorance?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Ignorance: the available attestation is the current product table at atuned_src/engine/verp.js#VERP:Ignorance, which says exactly \"I did not see it coming, or I chose not to look.\". The engine files Ignorance on the wrong action side of the Laws of Action (side key lower) and reads it in a committed story from cue phrases such as \"did not see\", \"had no idea\", \"did not notice\". The manuscript does not name the six gates; the pairing is canon.json's own. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/verp.js#VERP:Ignorance",
+              "tools/records.js#inventory",
+              "vendor/reboot-os/canon.json registers.axes, the pair [\"Aware\",\"Ignorant\"], filed by REG_MAP (atuned_src/engine/registers.js) as this repository's VERP",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2664-L2664: \"Then through the three axes, aware, detached, intentional, or their opposites: ignorant, attached, avoidant.\"",
+              "atuned_src/engine/data/kb.js#HARM:E21, The Three Axes, and vendor/reboot-os/canon.json registers.laws.human_nature law 21, type \"gate\", the seat VERP_LAW names"
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Ignorance: VERP keys this gate as ignore and VERP_VS pairs it with aware. VERP_LAW (engine/verp.js) seats all six gates in HARM's E21, The Three Axes, a Law of Human Nature whose own line names the six by their pairs; that law is the join the registry reads. It is a seat on the psyche side: no address or seat in the body carries a gate, and none is inferred here. No parentage or anatomy is inferred from the name. The recorded phrase \"I did not see it coming, or I chose not to look.\" is the field being interpreted, not a measured trait. The opposite used here, \"The engine's own counterpart for Ignorance is Awareness (VERP_VS), whose line is \"I was present with the sensation.\". canon.json files the same pair as Aware against Ignorant.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/verp.js#VERP:Ignorance",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for Ignorance: a possible gift is the useful intention behind \"I did not see it coming, or I chose not to look.\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/verp.js#VERP:Ignorance",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Ignorance: the engine inventory key is gate:Ignorance; VERP keys this gate as ignore and VERP_VS pairs it with aware. VERP_LAW (engine/verp.js) seats all six gates in HARM's E21, The Three Axes, a Law of Human Nature whose own line names the six by their pairs; that law is the join the registry reads. It is a seat on the psyche side: no address or seat in the body carries a gate, and none is inferred here. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "gate:Attachment": {
+      "nm": "Attachment",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "VERP",
+          "key": "Attachment",
+          "field": "d",
+          "quote": "The story had me. I went with it.",
+          "source": "atuned_src/engine/verp.js"
+        },
+        {
+          "table": "VERP",
+          "key": "Detachment",
+          "field": "d",
+          "quote": "I felt it and stayed out of the story.",
+          "source": "atuned_src/engine/verp.js"
+        }
+      ],
+      "d1": {
+        "definition": "Attachment is the engine's name for this entry. The actual recorded wording is \"The story had me. I went with it.\"; this is a source description inside this product, not an established clinical or astrological fact. The engine files Attachment on the wrong action side of the Laws of Action (side key lower) and reads it in a committed story from cue phrases such as \"could not stop\", \"went with it\", \"took it personally\". The manuscript does not name the six gates; the pairing is canon.json's own. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/verp.js#VERP:Attachment exact table excerpt: \"The story had me. I went with it.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "vendor/reboot-os/canon.json registers.axes, the pair [\"Detached\",\"Attached\"], filed by REG_MAP (atuned_src/engine/registers.js) as this repository's VERP",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2664-L2664: \"Then through the three axes, aware, detached, intentional, or their opposites: ignorant, attached, avoidant.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "atuned_src/engine/data/kb.js#HARM:E21, The Three Axes, and vendor/reboot-os/canon.json registers.laws.human_nature law 21, type \"gate\", the seat VERP_LAW names",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "The engine's own counterpart for Attachment is Detachment (VERP_VS), whose line is \"I felt it and stayed out of the story.\". canon.json files the same pair as Detached against Attached."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"The story had me. I went with it.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"The story had me. I went with it.\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"The story had me. I went with it.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses the engine's own counterpart for attachment is detachment (verp_vs), whose line is \"i felt it and stayed out of the story.\". canon.json files the same pair as detached against attached. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"The story had me. I went with it.\" rather than merely resembling the label Attachment?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Attachment: the available attestation is the current product table at atuned_src/engine/verp.js#VERP:Attachment, which says exactly \"The story had me. I went with it.\". The engine files Attachment on the wrong action side of the Laws of Action (side key lower) and reads it in a committed story from cue phrases such as \"could not stop\", \"went with it\", \"took it personally\". The manuscript does not name the six gates; the pairing is canon.json's own. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/verp.js#VERP:Attachment",
+              "tools/records.js#inventory",
+              "vendor/reboot-os/canon.json registers.axes, the pair [\"Detached\",\"Attached\"], filed by REG_MAP (atuned_src/engine/registers.js) as this repository's VERP",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2664-L2664: \"Then through the three axes, aware, detached, intentional, or their opposites: ignorant, attached, avoidant.\"",
+              "atuned_src/engine/data/kb.js#HARM:E21, The Three Axes, and vendor/reboot-os/canon.json registers.laws.human_nature law 21, type \"gate\", the seat VERP_LAW names"
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Attachment: VERP keys this gate as attach and VERP_VS pairs it with detach. VERP_LAW (engine/verp.js) seats all six gates in HARM's E21, The Three Axes, a Law of Human Nature whose own line names the six by their pairs; that law is the join the registry reads. It is a seat on the psyche side: no address or seat in the body carries a gate, and none is inferred here. No parentage or anatomy is inferred from the name. The recorded phrase \"The story had me. I went with it.\" is the field being interpreted, not a measured trait. The opposite used here, \"The engine's own counterpart for Attachment is Detachment (VERP_VS), whose line is \"I felt it and stayed out of the story.\". canon.json files the same pair as Detached against Attached.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/verp.js#VERP:Attachment",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for Attachment: a possible gift is the useful intention behind \"The story had me. I went with it.\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/verp.js#VERP:Attachment",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Attachment: the engine inventory key is gate:Attachment; VERP keys this gate as attach and VERP_VS pairs it with detach. VERP_LAW (engine/verp.js) seats all six gates in HARM's E21, The Three Axes, a Law of Human Nature whose own line names the six by their pairs; that law is the join the registry reads. It is a seat on the psyche side: no address or seat in the body carries a gate, and none is inferred here. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "gate:Aversion": {
+      "nm": "Aversion",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "VERP",
+          "key": "Aversion",
+          "field": "d",
+          "quote": "I went around it. I avoided the thing.",
+          "source": "atuned_src/engine/verp.js"
+        },
+        {
+          "table": "VERP",
+          "key": "Intention",
+          "field": "d",
+          "quote": "It rose and it did not move me off what I was doing.",
+          "source": "atuned_src/engine/verp.js"
+        }
+      ],
+      "d1": {
+        "definition": "Aversion is the engine's name for this entry. The actual recorded wording is \"I went around it. I avoided the thing.\"; this is a source description inside this product, not an established clinical or astrological fact. The engine files Aversion on the wrong action side of the Laws of Action (side key lower) and reads it in a committed story from cue phrases such as \"avoided\", \"went around\", \"put it off\". The manuscript does not name the six gates; the pairing is canon.json's own. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/verp.js#VERP:Aversion exact table excerpt: \"I went around it. I avoided the thing.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "vendor/reboot-os/canon.json registers.axes, the pair [\"Intentional\",\"Avoidant\"], filed by REG_MAP (atuned_src/engine/registers.js) as this repository's VERP",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2664-L2664: \"Then through the three axes, aware, detached, intentional, or their opposites: ignorant, attached, avoidant.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "atuned_src/engine/data/kb.js#HARM:E21, The Three Axes, and vendor/reboot-os/canon.json registers.laws.human_nature law 21, type \"gate\", the seat VERP_LAW names",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "The engine's own counterpart for Aversion is Intention (VERP_VS), whose line is \"It rose and it did not move me off what I was doing.\". canon.json files the same pair as Intentional against Avoidant."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"I went around it. I avoided the thing.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"I went around it. I avoided the thing.\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"I went around it. I avoided the thing.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses the engine's own counterpart for aversion is intention (verp_vs), whose line is \"it rose and it did not move me off what i was doing.\". canon.json files the same pair as intentional against avoidant. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"I went around it. I avoided the thing.\" rather than merely resembling the label Aversion?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Aversion: the available attestation is the current product table at atuned_src/engine/verp.js#VERP:Aversion, which says exactly \"I went around it. I avoided the thing.\". The engine files Aversion on the wrong action side of the Laws of Action (side key lower) and reads it in a committed story from cue phrases such as \"avoided\", \"went around\", \"put it off\". The manuscript does not name the six gates; the pairing is canon.json's own. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/verp.js#VERP:Aversion",
+              "tools/records.js#inventory",
+              "vendor/reboot-os/canon.json registers.axes, the pair [\"Intentional\",\"Avoidant\"], filed by REG_MAP (atuned_src/engine/registers.js) as this repository's VERP",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2664-L2664: \"Then through the three axes, aware, detached, intentional, or their opposites: ignorant, attached, avoidant.\"",
+              "atuned_src/engine/data/kb.js#HARM:E21, The Three Axes, and vendor/reboot-os/canon.json registers.laws.human_nature law 21, type \"gate\", the seat VERP_LAW names"
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Aversion: VERP keys this gate as averse and VERP_VS pairs it with intent. VERP_LAW (engine/verp.js) seats all six gates in HARM's E21, The Three Axes, a Law of Human Nature whose own line names the six by their pairs; that law is the join the registry reads. It is a seat on the psyche side: no address or seat in the body carries a gate, and none is inferred here. No parentage or anatomy is inferred from the name. The recorded phrase \"I went around it. I avoided the thing.\" is the field being interpreted, not a measured trait. The opposite used here, \"The engine's own counterpart for Aversion is Intention (VERP_VS), whose line is \"It rose and it did not move me off what I was doing.\". canon.json files the same pair as Intentional against Avoidant.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/verp.js#VERP:Aversion",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for Aversion: a possible gift is the useful intention behind \"I went around it. I avoided the thing.\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/verp.js#VERP:Aversion",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Aversion: the engine inventory key is gate:Aversion; VERP keys this gate as averse and VERP_VS pairs it with intent. VERP_LAW (engine/verp.js) seats all six gates in HARM's E21, The Three Axes, a Law of Human Nature whose own line names the six by their pairs; that law is the join the registry reads. It is a seat on the psyche side: no address or seat in the body carries a gate, and none is inferred here. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    }
+  }
+}

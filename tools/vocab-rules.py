@@ -88,6 +88,18 @@ rule('ui/storyui.js', r'\bholding the most tension\b', 'holding the most charge'
 
 # ---------------------------------------------------------------- seat, the verb
 
+# the depth records (engine/data/recdepth.js, 6 December): seat as a verb in
+# the research prose, a chair in a scene, and a strain between people
+rule('engine/data/recdepth.js', r'\bseats (it|at|[A-Z][\w ]*?) (at|in)\b', r'places \1 \2',
+     'seat as a verb, to place: "SAB_LIB seats it at", "CHILD seats Apathy at"')
+rule('engine/data/recdepth.js', r'\bthe book seats at\b', 'the book places at', 'seat as a verb')
+rule('engine/data/recdepth.js', r'\bseats the Escapist at\b', 'places the Escapist at', 'seat as a verb')
+rule('engine/data/recdepth.js', r'\bCHILD seats Anticipation\b', 'CHILD places Anticipation', 'seat as a verb')
+rule('engine/data/recdepth.js', r'\bchooses the seat facing the door\b', 'chooses the chair facing the door',
+     'a chair at a wedding in a behaviour scene, not a point')
+rule('engine/data/recdepth.js', r'\bwith no tension in either\b', 'with no strain in either',
+     'a strain between people in a scene, not charge at a place')
+
 rule('ui/drills.js', r'\bThis domain seats\b', 'This domain holds', 'seat as a verb, to place')
 rule('ui/drills.js', r'\bdoes not seat the\b', 'does not reach the', 'seat as a verb, to place')
 rule('engine/lexicon.js', r'\brefuses to seat\b', 'refuses to place', 'seat as a verb')

@@ -37,8 +37,11 @@
       beside the display tables: d1 {definition, provenance[]}, d2 {opposite},
       d3 {trigger, move, payoff, cost, scene, inversion, counterexamples[],
       neighbours[]}, d4 {recognition[], disconfirmers[], evidenceClass,
-      researchPasses[4]}, reviewState, ownerApproved. Read from RECDEPTH in
-      the engine when it exists (it does not yet), or from --drafts FILE. Each
+      researchPasses[4]}, reviewState, ownerApproved. Read from the engine's
+      two depth tables, RECDEPTH (the Fetters and named Saboteurs, hand
+      written in engine/data/recdepth.js) and RECDEPTH_SCOPED (the other seven
+      categories, generated from records/depth/ by tools/build-recdepth-scoped.js),
+      or from --drafts FILE. A key in both tables is refused: two truths. Each
       component is checked mechanically and strictly, because T1 says in its
       first paragraph that four nonempty fields are not four passes: four
       passes must be four, numbered p1 to p4 once each, each substantial and
@@ -63,7 +66,11 @@
    directions. Below it is a regression. Above it is progress nobody wrote
    down, and it fails too, naming the number to write, because a ledger left
    behind by the product is the stale count this file exists to retire. It
-   never reads drafts: a draft is not canon.
+   never reads a --drafts file. It does read the engine's depth tables, and
+   since 6 December those hold drafts (every record in RECDEPTH_SCOPED is
+   one), which is why pass_all and owner_approved are two numbers and the
+   gate fails on any engine record judgeDepth refuses: structurally complete
+   is counted, and approved is counted apart, and today it is 0.
    ============================================================ */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -96,9 +103,12 @@ function loadEngine(file) {
   ['SAB_LIB', 'HCX_LIB', 'SABDEF', 'SABCARD', 'SAB33', 'CHILD', 'AXCARD', 'MASKS', 'ARCH', 'DOMAINS', 'DOMDEF', 'MIRROR',
     'PATHS', 'HOME_POLES', 'CIRCLES', 'CASCADE', 'BLUEPRINT', 'DESCENT', 'TEACHER_RECIPES', 'GOVERN', 'NODES', 'ALL_SAB',
     'CHALLENGE', 'ARCH18', 'SAB_PI', 'VERP', 'FAM_POLE', 'SIGN_RUNS', 'CH_RUNS', 'CE_RUNS', 'LP_RUNS', 'HD_RUNS',
-    'HD_LINE_RUNS', 'ROOT_SAYS', 'NUM_DEBT_SAYS', 'RECDEPTH'].forEach(n => { T[n] = get(n); });
+    'HD_LINE_RUNS', 'ROOT_SAYS', 'NUM_DEBT_SAYS', 'RECDEPTH', 'RECDEPTH_SCOPED', 'CODE_PARTS', 'ZSIGN', 'ELEM2ROOT',
+    'LP2ARCH', 'MASTERS', 'MASTER_POLE', 'BANDS', 'HARM', 'VERP_LAW', 'BLUEPRINT_AT', 'CASCADE_AT', 'ASTRO_OVERLAY',
+    'ROOT_RULER'].forEach(n => { T[n] = get(n); });
   T.cluster = get('codeIndex') ? vm.runInContext('codeIndex().cluster', ctx) : {};
   T.codeKey = get('codeKey');
+  T.codeOf = get('codeOf');
   return T;
 }
 
@@ -114,6 +124,30 @@ const key = s => String(s || '').replace(/^[Tt]he\s+/, '').toLowerCase().replace
 function inventory(T) {
   const R = [];
   const add = (cat, id, nm, c) => R.push({ cat, id, nm, canon: c });
+  /* THE KEYS A POLE, A BLUEPRINT MODE AND A CASCADE STATE CAN CARRY, read
+     once here because the descent below reads them too. 12 December.
+     A pole's coordinate is its teacher's row in MASTERS, found through
+     MASTER_POLE by the pole's key: the codex places every master on its Sat,
+     Chit and Ananda system (manuscript line 7380, "Every ascended master held
+     a specific position on the Sat/Chit/Ananda coordinate system"), Akhenaten
+     at the Sat apex, Krishna in Ananda's motion, Rama with all three held,
+     Lao Tzu perpendicular to all three. That is a key on the psyche side and
+     it is not a seat: compassClimbSeat still answers null for the three
+     paths, and Clarity's Crown stays CLIMB_SEAT_PICK's pick, which is not
+     read here. Each key counts only when its far end exists, so a teacher
+     MASTERS lost, a seat BANDS does not spell or a law HARM dropped reads
+     unjoined again on the next run. */
+  const coordOf = k => {
+    const nm = Object.keys(T.MASTER_POLE || {}).find(n => T.MASTER_POLE[n] === k);
+    const m = nm && (T.MASTERS || []).find(x => x.nm === nm);
+    return m && m.ax ? m.ax : null;
+  };
+  const POLES = [].concat(T.MIRROR.map(m => ({ k: m.k, up: m.up, dn: m.dn, upd: m.upd, dnd: m.dnd, ask: m.ask, seat: m.seat })),
+    T.PATHS.filter(p => !T.MIRROR.some(m => m.up === p.up && m.upd === p.upd)).map(p => ({ k: p.k, up: p.up, dn: p.dn, upd: p.upd, dnd: p.dnd, ask: null, seat: null })),
+    T.HOME_POLES.map(p => ({ k: p.k, up: p.up, dn: p.dn, upd: null, dnd: null, ask: null, seat: p.home || null })));
+  const poleJoined = p => !!(p.seat || coordOf(p.k));
+  const bpAt = T.BLUEPRINT_AT || {}, bpKeyed = Array.isArray(bpAt.seats) && bpAt.seats.length > 0 && bpAt.seats.every(s => (T.BANDS || []).includes(s));
+  const cascadeKeyed = !!(T.CASCADE_AT && (T.MASTERS || []).some(m => m.ax === T.CASCADE_AT.ax));
   const PI = new Set(T.SAB_PI || []);
   Object.keys(T.SABDEF).forEach(k => {
     const d = T.SABDEF[k], c = (T.SABCARD || {})[k] || {};
@@ -133,9 +167,38 @@ function inventory(T) {
     { def: +prose(h.d), prov: 0, joins: 1, poles: 0.5, trig: 0, beh: 0, cons: 0, scene: 0, inv: 0, ctr: 0, rq: 0, dis: 0, evc: 0, rp4: 0 }));
   Object.keys(T.FAM_POLE || {}).forEach(f => add('Hyper complex, overshoot', 'hcxo:' + f, T.FAM_POLE[f],
     { def: 0, prov: 0, joins: 1, poles: 0.5, trig: 0, beh: 0, cons: 0, scene: 0, inv: 0, ctr: 0, rq: 0, dis: 0, evc: 0, rp4: 0 }));
+  /* A DESCENT STEP IS JOINED WHEN WHAT IT IS BUILT FROM IS DATA. The first
+     cut read joins off fam and pair alone, which was the whole truth on 31
+     October when the descent had four rows. On 29 November CODE_PARTS
+     (engine/data/codes.js) wrote canon.json's parts for every complex and
+     hyper complex as codes, so Narcissism (X04: S02, S06, S11) and
+     Machiavellianism (X27: X05, X01) carry their construction as data and
+     still read half here. fam, pair and (since 11 December) layer are the
+     tie descentHeld() reads, and
+     they are not added to a row to move this number: that changes what the
+     dark read lights. So the part list counts too, read through the codes
+     door by the step's own name, and a step whose structure code has no
+     parts (X33 to X53, which CODE_PARTS says have no canon.json record and
+     so no parts written anywhere) stays half, which is the data being right.
+
+     AND WHERE THE STEP IS A WORD THE COMPASS ALREADY KEYS. 12 December. Seven
+     inversions had no layer in any source and still have none, because a
+     layer is what the dark read lights. But every figure row is shown by a
+     word this product already prints somewhere else, and compass.js's header
+     over them says so ("No word here is new"): Sacrificial Extraction is
+     MIRROR PO's inverted end, Forced Growth and Sabotage HOME_POLES', Poisoning,
+     Coercive Abduction and Forced Alteration PATHS', Extractive Control a
+     BLUEPRINT mode. The step is joined through that word when the pole or the
+     mode it names is itself joined, read off the same keys the pole and the
+     blueprint rows below are read off, never a second copy. The word is the
+     row's identity here because the header makes it one; if a rename moves
+     one side and not the other, the join drops and the ledger fails on it. */
+  const PARTS = new Map(T.CODE_PARTS || []);
+  const built = nm => { const r = T.codeOf ? T.codeOf(nm, { kind: 'structure' }) : null; return !!(r && r.ok && PARTS.has(r.code)); };
+  const keyedWord = nm => POLES.some(p => p.dn === nm && poleJoined(p)) || (bpKeyed && T.BLUEPRINT.some(b => b.nm === nm));
   T.DESCENT.forEach(d => {
     const c = d.content || {}, rp = (c.researchPasses || []).length;
-    add('Descent (' + d.kind + ')', 'descent:' + d.nm, d.nm, { def: +prose(d.d), prov: +prose(c.inferenceBasis), joins: (d.fam || d.pair) ? 1 : 0.5,
+    add('Descent (' + d.kind + ')', 'descent:' + d.nm, d.nm, { def: +prose(d.d), prov: +prose(c.inferenceBasis), joins: (d.fam || d.pair || d.layer || built(d.nm) || keyedWord(d.nm)) ? 1 : 0.5,
       poles: +prose(c.oppositeDefinition), trig: +prose(c.triggerMechanism), beh: +prose(c.behavior), cons: +prose(c.impact),
       scene: +prose(c.livedExample), inv: +prose(c.practice), ctr: 0, rq: 0, dis: 0, evc: +prose(c.oppositeStatus), rp4: rp >= 4 ? 1 : rp > 0 ? 0.5 : 0 });
   });
@@ -162,29 +225,100 @@ function inventory(T) {
     add('Domain', 'dom:' + d.nm, d.nm, { def: +prose(x && x.c), prov: 0.5, joins: 1, poles: x ? 1 : 0, trig: 0, beh: x ? 0.5 : 0, cons: 0,
       scene: 0, inv: 0, ctr: 0, rq: 0, dis: 0, evc: 0, rp4: 0 });
   });
-  T.VERP.forEach(v => add('Law of action (gate)', 'gate:' + v.nm, v.nm, { def: +prose(v.d), prov: 0, joins: 0.5, poles: 1, trig: 0,
+  /* A GATE IS JOINED THROUGH THE LAW IT SITS IN. 12 December. joins was the
+     typed constant 0.5. VERP_LAW (engine/verp.js) names HARM's E21, The
+     Three Axes, whose own line names the six by their pairs; it counts only
+     while HARM still carries that row. */
+  const gateLaw = !!(T.VERP_LAW && (T.HARM || []).some(h => h.c === T.VERP_LAW));
+  T.VERP.forEach(v => add('Law of action (gate)', 'gate:' + v.nm, v.nm, { def: +prose(v.d), prov: 0, joins: gateLaw ? 1 : 0.5, poles: 1, trig: 0,
     beh: +prose(v.d), cons: 0, scene: 0, inv: 0, ctr: 0, rq: 0, dis: 0, evc: 0, rp4: 0 }));
   const REC = {}; T.TEACHER_RECIPES.forEach(r => { REC[r.k] = r; });
   const has = s => typeof s === 'string' ? s.trim().length > 0 : Array.isArray(s) ? s.length > 0 : s != null;
-  [].concat(T.MIRROR.map(m => ({ k: m.k, nm: m.up + ' / ' + m.dn, upd: m.upd, dnd: m.dnd, ask: m.ask, codex: true })),
-    T.PATHS.filter(p => !T.MIRROR.some(m => m.up === p.up && m.upd === p.upd)).map(p => ({ k: p.k, nm: p.up + ' / ' + p.dn, upd: p.upd, dnd: p.dnd, ask: null })),
-    T.HOME_POLES.map(p => ({ k: p.k, nm: p.up + ' / ' + p.dn, upd: null, dnd: null, ask: null })))
-    .forEach(p => {
+  /* A POLE IS JOINED WHERE IT CARRIES A SEAT AS DATA. 11 December. joins
+     was codex ? 1 : 0.5, which stood in for the seat on the day it was
+     written, when only the eight mirror pairs had one. HOME_POLES has since
+     carried home, a seat of its own, for Honesty (Throat) and Natural Growth
+     (Crown), and LAW_TEACHER joins each of them to its laws by that seat
+     ("THE JOIN IS THE SEAT", compass.js, ruled 21 November). So the seat is
+     read, from MIRROR's seat and HOME_POLES' home.
+     A pole with neither read half until 12 December: the three paths on no
+     axis (FL, AL, HO) and Clarity (SA, home null) have no seat, address or
+     mirror axis anywhere in the engine, which the compass.js headers say on
+     purpose and which still holds. What each does carry is its teacher's
+     codex coordinate in MASTERS (coordOf, above), so that is read as the
+     join and no seat is invented for any of the four. */
+  POLES.forEach(p => {
       const r = REC[p.k] || {};
-      add('Compass pole and recipe', 'pole:' + p.k, p.nm, { def: +prose(p.upd), prov: 1, joins: p.codex ? 1 : 0.5, poles: +prose(p.dnd), trig: 0,
+      add('Compass pole and recipe', 'pole:' + p.k, p.up + ' / ' + p.dn, { def: +prose(p.upd), prov: 1, joins: poleJoined(p) ? 1 : 0.5, poles: +prose(p.dnd), trig: 0,
         beh: +has(r.release), cons: 0, scene: 0, inv: +has(r.install), ctr: 0, rq: +prose(p.ask), dis: 0, evc: 1, rp4: 0 });
     });
   T.CIRCLES.forEach(c => add('Circle of the descent', 'circle:' + c.c, c.c + ' ' + c.nm, { def: +prose(c.p), prov: 0.5, joins: 1, poles: 0,
     trig: 0, beh: +prose(c.p), cons: 0, scene: 0, inv: 0, ctr: 0, rq: +prose(c.see), dis: 0, evc: 0, rp4: 0 }));
   T.GOVERN.forEach(g => add('Governor corner', 'gov:' + g.nm, g.nm, { def: +prose(g.d), prov: 0, joins: 1, poles: 0.5, trig: 0, beh: +prose(g.d),
     cons: 0, scene: 0, inv: 0, ctr: 0, rq: 0, dis: 0, evc: 0, rp4: 0 }));
-  T.BLUEPRINT.forEach(b => add('Blueprint inversion', 'bp:' + b.nm, b.nm, { def: +prose(b.d), prov: 0.5, joins: 0, poles: 0.5, trig: 0,
+  /* The blueprint and the cascade were the typed constant 0, absent. Each is
+     keyed now by one engine row the book's own lines give it, BLUEPRINT_AT
+     and CASCADE_AT in compass.js, and reads absent again if that row goes or
+     its far end does. */
+  T.BLUEPRINT.forEach(b => add('Blueprint inversion', 'bp:' + b.nm, b.nm, { def: +prose(b.d), prov: 0.5, joins: bpKeyed ? 1 : 0, poles: 0.5, trig: 0,
     beh: +prose(b.d), cons: 0, scene: 0, inv: 0, ctr: 0, rq: 0, dis: 0, evc: 0, rp4: 0 }));
-  T.CASCADE.forEach(c => add('Cascade state', 'cascade:' + c.nm, c.nm, { def: +prose(c.d), prov: 0, joins: 0, poles: 0, trig: 0, beh: +prose(c.d),
+  T.CASCADE.forEach(c => add('Cascade state', 'cascade:' + c.nm, c.nm, { def: +prose(c.d), prov: 0, joins: cascadeKeyed ? 1 : 0, poles: 0, trig: 0, beh: +prose(c.d),
     cons: 0, scene: 0, inv: 0, ctr: 0, rq: 0, dis: 0, evc: 0, rp4: 0 }));
+  /* A LINE IS JOINED WHERE THE ENGINE ALREADY MAPS ITS KEY INTO THE STACK.
+     joins was the typed constant 0.5 for all seventy, which is the defect this
+     file's header names: a number that can only print what it was born with.
+     Two of the eight tables were mapped when this was written, and both maps
+     are read by birth.js for real people:
+       SIGN_RUNS  ZSIGN gives the sign its element and ELEM2ROOT the element
+                  its root, the family DOMAINS files its domains under.
+       LP_RUNS    LP2ARCH gives the life path its archetype, an ARCH row.
+     Each counts only when the far end exists, so a root no domain carries or
+     an archetype ARCH lost reads half again. The other six, the animals, the
+     Chinese elements, the Human Design types and lines, the meeting point
+     lines and the debts, have no map into an address, seat, axis or family
+     anywhere in the engine. They stay half, and a map is not written here to
+     move them: the element names Fire, Earth and Water match ELEM2ROOT's
+     keys, and borrowing a Western map for a Chinese element is a crosswalk
+     nobody ruled.
+
+     TWO MORE ARE MAPPED, 12 December, each by a table already in the engine:
+       CH_RUNS    ASTRO_OVERLAY.load_map, canon.json's own charge for each
+                  animal, read through the codes door as an emotion and
+                  counted where it lands on a CHILD axis. Eight do. The Ox and
+                  the Snake carry resent and the Horse and the Pig joy, which
+                  CODE_UNMAPPED refuses as child emotions, so those four stay
+                  half. The overlay is under canon.json's lock, "Display-only
+                  overlay ... Never enters a number", and a join is not a
+                  number: nothing here reaches compute().
+       ROOT_SAYS  the nine planets, through ROOT_RULER, the bridge overlap.js
+                  itself uses. A planet's line is only ever said where a sign
+                  it rules took part, since numerology is the only other
+                  system that speaks in planets, so each planet is joined
+                  through every sign it rules, by the SIGN_RUNS path above,
+                  and counts only when all of them land. The five element
+                  lines stay half: an element meeting can be Eastern and
+                  Design with no sign in it at all.
+     Still unmapped, and not mapped here: the Chinese elements, the Human
+     Design types and profile lines, the five element meeting lines and the
+     debts. No engine table, canon.json register or manuscript line ties any
+     of them to an address, seat, axis or family. */
+  const signJoined = s => { const z = (T.ZSIGN || []).find(r => r[2] === s), root = z && (T.ELEM2ROOT || {})[z[3]]; return !!root && T.DOMAINS.some(d => d.r === root); };
+  const lineJoined = (t, k) => {
+    if (t === 'SIGN_RUNS') return signJoined(k);
+    if (t === 'LP_RUNS') { const a = (T.LP2ARCH || {})[k]; return !!a && T.ARCH.some(x => x.nm === a); }
+    if (t === 'CH_RUNS') {
+      const ch = ((T.ASTRO_OVERLAY || {}).load_map || {})[k], r = ch && T.codeOf ? T.codeOf(ch, { source: 'canon', kind: 'emotion' }) : null;
+      return !!(r && r.ok && T.CHILD.some(c => c.nm === r.nm));
+    }
+    if (t === 'ROOT_SAYS') {
+      const ruled = Object.keys(T.ROOT_RULER || {}).filter(s => (T.ROOT_RULER[s] || []).includes(k));
+      return ruled.length > 0 && ruled.every(signJoined);
+    }
+    return false;
+  };
   ['SIGN_RUNS', 'CH_RUNS', 'CE_RUNS', 'LP_RUNS', 'HD_RUNS', 'HD_LINE_RUNS', 'ROOT_SAYS', 'NUM_DEBT_SAYS'].forEach(t =>
     Object.entries(T[t] || {}).forEach(([k, v]) => add('Blueprint line', 'line:' + t + ':' + k, t + ' ' + k, { def: +prose(v), prov: 0,
-      joins: 0.5, poles: 0, trig: 0, beh: +prose(v), cons: /cost/.test(v) ? 0.5 : 0, scene: 0, inv: 0, ctr: 0, rq: 0, dis: 0, evc: 0, rp4: 0 })));
+      joins: lineJoined(t, k) ? 1 : 0.5, poles: 0, trig: 0, beh: +prose(v), cons: /cost/.test(v) ? 0.5 : 0, scene: 0, inv: 0, ctr: 0, rq: 0, dis: 0, evc: 0, rp4: 0 })));
   return R;
 }
 
@@ -272,8 +406,12 @@ function grade(c) {
 }
 
 function registry(T, drafts) {
-  const R = inventory(T), depth = Object.assign({}, T.RECDEPTH || {}), source = {};
-  Object.keys(depth).forEach(k => { source[k] = 'engine'; });
+  // Both engine tables, RECDEPTH first. A key in both is collected and never
+  // silently resolved by which table was read last: the gate fails on it.
+  const R = inventory(T), depth = {}, source = {}, collide = [];
+  [['RECDEPTH', T.RECDEPTH], ['RECDEPTH_SCOPED', T.RECDEPTH_SCOPED]].forEach(([nm, tb]) => Object.keys(tb || {}).forEach(k => {
+    if (depth[k]) collide.push(k + ' (' + source[k] + ' and ' + nm + ')'); else { depth[k] = tb[k]; source[k] = nm; }
+  }));
   Object.keys(drafts || {}).forEach(k => { depth[k] = drafts[k]; source[k] = 'draft'; });
   const ids = new Set(R.map(r => r.id)), orphanDepth = Object.keys(depth).filter(k => !ids.has(k));
   R.forEach(r => {
@@ -281,7 +419,9 @@ function registry(T, drafts) {
     r.why = {};
     if (depth[r.id]) {
       const j = judgeDepth(depth[r.id]);
-      r.depthFrom = source[r.id]; r.errors = j.errors; r.why = j.why;
+      // depthFrom stays 'engine' or 'draft', which tests/scoped-depth.js and
+      // --missing read; depthTable says which engine table it came from.
+      r.depthFrom = source[r.id] === 'draft' ? 'draft' : 'engine'; r.depthTable = source[r.id]; r.errors = j.errors; r.why = j.why;
       // a refused record contributes nothing: it is not half a record
       if (!j.errors.length) COMP.forEach(k => { if (k !== 'joins' && c[k] !== 'n' && j.o[k] > c[k]) c[k] = j.o[k]; });
       r.ownerApproved = !j.errors.length && depth[r.id].ownerApproved === true;
@@ -290,7 +430,7 @@ function registry(T, drafts) {
     r.pass = Object.values(r.g).every(v => v === 'P' || v === 'N');
     r.missing = COMP.filter(k => c[k] !== 'n' && c[k] < 1).map(k => c[k] > 0 ? k + '~' : k);
   });
-  return { R, orphanDepth };
+  return { R, orphanDepth, collide };
 }
 
 function measure(R) {
@@ -398,8 +538,13 @@ function gate(T) {
   const st = selfTest(T);
   const lines = st.lines.slice(); let P = st.P, F = st.F;
   const ok = (cond, msg) => { lines.push((cond ? '  ok   ' : 'FAIL ') + msg); cond ? P++ : F++; };
-  const { R, orphanDepth } = registry(T, {});
+  const { R, orphanDepth, collide } = registry(T, {});
   ok(!orphanDepth.length, 'every engine depth record names a record that exists' + (orphanDepth.length ? '; not: ' + orphanDepth.join(', ') : ''));
+  ok(!collide.length, 'no record is carried by both RECDEPTH and RECDEPTH_SCOPED' + (collide.length ? '; both: ' + collide.join(', ') : ''));
+  // An engine depth record is a draft until the owner approves it, and today
+  // nothing is approved. A refused record is named, never quietly uncounted.
+  const refusedEng = R.filter(r => r.depthFrom === 'engine' && r.errors && r.errors.length);
+  ok(!refusedEng.length, 'every engine depth record is accepted by judgeDepth' + (refusedEng.length ? '; refused: ' + refusedEng.map(r => r.id + ' (' + r.errors[0] + ')').join('; ') : ''));
   const m = measure(R);
   let L = null;
   try { L = JSON.parse(fs.readFileSync(LEDGER, 'utf8')); } catch (e) { ok(false, 'tests/records-coverage.json cannot be read: ' + e.message); }
@@ -566,7 +711,7 @@ function main(argv) {
       }
     } catch (e) { console.log('FAIL ' + drafts + ': ' + e.message); return 1; }
   }
-  const { R, orphanDepth } = registry(T, D0);
+  const { R, orphanDepth, collide } = registry(T, D0);
   if (mode === 'sweep') {
     const notes = sweep(T, R);
     notes.forEach(n => console.log('  ' + n));
@@ -592,7 +737,7 @@ function main(argv) {
   if (mode === 'record') {
     const r = R.find(x => x.id === rec);
     if (!r) { console.log('FAIL no record ' + rec + '. Keys look like sab:S06, sab:S.sacral.Anger, node:40, hcx:Collapse.'); return 1; }
-    console.log(r.id + '  ' + r.nm + '  (' + r.cat + ')' + (r.depthFrom ? '  depth record from ' + r.depthFrom : '  no depth record'));
+    console.log(r.id + '  ' + r.nm + '  (' + r.cat + ')' + (r.depthFrom ? '  depth record from ' + (r.depthTable || r.depthFrom) : '  no depth record'));
     (r.errors || []).forEach(e => console.log('  REFUSED ' + e));
     Object.keys(D).forEach(d => console.log('  ' + d + ' ' + r.g[d] + '  ' + D[d].map(k => k + '=' + (r.c[k] === 'n' ? 'n/a' : r.c[k] === 1 ? 'full' : r.c[k] > 0 ? 'partial' : 'absent')
       + (r.why[k] && r.c[k] !== 1 ? ' (wants ' + r.why[k] + ')' : '')).join(', ')));
@@ -602,9 +747,10 @@ function main(argv) {
   if (mode === 'missing') R.forEach(r => console.log(r.id.padEnd(34) + (r.pass ? 'pass' : r.missing.join(' ')) + (r.depthFrom ? '  [' + r.depthFrom + ']' : '')));
   else console.log(table(R));
   orphanDepth.forEach(k => console.log('FAIL depth record ' + k + ' names no record'));
+  collide.forEach(k => console.log('FAIL depth record ' + k + ' is carried by both engine tables'));
   if (drafts) console.log('\nwith ' + Object.keys(D0).length + ' draft depth records from ' + drafts + ' laid over the canon. Drafts are not canon.');
   console.log('\n' + headline(measure(R)));
-  return orphanDepth.length ? 1 : 0;
+  return orphanDepth.length || collide.length ? 1 : 0;
 }
 
 if (require.main === module) process.exit(main(process.argv.slice(2)));

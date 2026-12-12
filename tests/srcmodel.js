@@ -158,9 +158,13 @@ ok(leadOf('Afraid in the car.','')==='','a lead with no question of the app\'s w
 
 g('CONSENT');
 ok(srcModelConsent(null,'Anthropic')==='','nothing stored is not a yes');
-ok(srcModelConsent({c:'yes',by:'Anthropic'},'Anthropic')==='yes','a yes to this company');
-ok(srcModelConsent({c:'yes',by:'Anthropic'},'OpenAI')==='','a yes to one company is a yes to another');
-ok(srcModelConsent({c:'yes',by:'Anthropic'},'')==='','a yes stands while the server has named nobody');
+const scoped={c:'yes',by:'Anthropic',v:2,scopes:{utterance:true,session:false,localHistory:false,shareHistory:false}};
+ok(srcModelConsent(scoped,'Anthropic')==='yes','a scoped yes to this company');
+ok(srcModelConsent(scoped,'OpenAI')==='','a yes to one company is a yes to another');
+ok(srcModelConsent(scoped,'')==='','a yes stands while the server has named nobody');
+ok(srcModelConsent({c:'yes',by:'Anthropic'},'Anthropic')==='','the earlier unversioned consent cannot authorize this scope');
+ok(srcModelConsent({...scoped,v:1},'Anthropic')==='','an old consent version cannot authorize a new send');
+ok(srcModelConsent({...scoped,scopes:{utterance:false}},'Anthropic')==='','a session grant cannot stand in for utterance permission');
 ok(srcModelConsent({c:'no',by:'Anthropic'},'OpenAI')==='no','a no became a question again');
 ok(srcModelConsent({c:'maybe'},'Anthropic')==='','an unknown answer was read as one');
 ok(srcModelConsent('yes','Anthropic')==='','a bare string was read as a yes');
@@ -186,6 +190,330 @@ ok(srcModelTake('[name], your jaw held it.')==='','a bracket came back to the sc
 ok(srcModelTake('One.\nTwo.')==='','two paragraphs were taken');
 ok(srcModelTake('a'.repeat(SRC_MODEL_MAX_REPLY+1))==='','a lecture was taken');
 ok(srcModelTake('')===''&&srcModelTake(null)===''&&srcModelTake(42)==='','nothing became something');
+
+g('DIALOGUE ECHO');
+[
+ [
+  "What is coherence?",
+  "What is coherence?",
+  "question",
+  "",
+  "",
+  "echo_hold"
+ ],
+ [
+  "WHAT IS COHERENCE? It describes how things fit together.",
+  "What is coherence?",
+  "question",
+  "",
+  "It describes how things fit together.",
+  "echo_repair"
+ ],
+ [
+  "What is coherence? What is coherence?",
+  "What is coherence?",
+  "question",
+  "",
+  "",
+  "echo_hold"
+ ],
+ [
+  "I hear you.",
+  "You keep saying that.",
+  "complain",
+  "I hear you.",
+  "",
+  "echo_hold"
+ ],
+ [
+  "What do you want to understand?",
+  "What is coherence?",
+  "question",
+  "",
+  "What do you want to understand?",
+  ""
+ ],
+ [
+  "Please repeat this question?",
+  "Please repeat this question?",
+  "question",
+  "",
+  "Please repeat this question?",
+  ""
+ ],
+ [
+  "I was tired.",
+  "I was tired.",
+  "say",
+  "",
+  "I was tired.",
+  ""
+ ]
+].forEach(c=>{const actual=E.srcModelDialogueLine(...c.slice(0,4));ok(actual.line===c[4]&&actual.reason===c[5],'dialogue echo boundary: '+JSON.stringify(c));});
+
+ok(E.srcModelDialogueLine('I hear you.','You repeat my questions.','complain','I hear you.').reason==='echo_hold','a complaint about repetition is not a request to repeat');
+
+g('SHORT AND REPEATED QUESTIONS');
+[
+ [
+  "Why?",
+  "Why?",
+  "question",
+  "",
+  "",
+  "echo_hold"
+ ],
+ [
+  "Why? Why? Because it takes time.",
+  "Why?",
+  "question",
+  "",
+  "Because it takes time.",
+  "echo_repair"
+ ],
+ [
+  "Why?Why?",
+  "Why?",
+  "question",
+  "",
+  "",
+  "echo_hold"
+ ],
+ [
+  "What now?",
+  "What now?",
+  "question",
+  "",
+  "",
+  "echo_hold"
+ ],
+ [
+  "Why?",
+  "why",
+  "question",
+  "",
+  "",
+  "echo_hold"
+ ],
+ [
+  "Why？ Why？ A different answer.",
+  "Why？",
+  "question",
+  "",
+  "A different answer.",
+  "echo_repair"
+ ],
+ [
+  "What is coherence? What is coherence? Here is an answer.",
+  "What is coherence?",
+  "question",
+  "",
+  "Here is an answer.",
+  "echo_repair"
+ ],
+ [
+  "Why? Would you like an example?",
+  "Why?",
+  "question",
+  "",
+  "Would you like an example?",
+  "echo_repair"
+ ],
+ [
+  "What now?",
+  "What now?",
+  "say",
+  "",
+  "What now?",
+  ""
+ ],
+ [
+  "Yes.",
+  "Yes.",
+  "clarify",
+  "",
+  "Yes.",
+  ""
+ ],
+ [
+  "Why?",
+  "Please repeat the question.",
+  "question",
+  "",
+  "Why?",
+  ""
+ ],
+ [
+  "Could you quote that?",
+  "Could you quote that?",
+  "question",
+  "",
+  "Could you quote that?",
+  ""
+ ]
+].forEach(c=>{const actual=E.srcModelDialogueLine(...c.slice(0,4));ok(actual.line===c[4]&&actual.reason===c[5],'short/repeated question boundary: '+JSON.stringify(c));});
+
+g('MULTIPLE QUESTIONS');
+[
+ [
+  "Why? What now? Because context matters.",
+  "Why? What now?",
+  "question",
+  "",
+  "Because context matters.",
+  "echo_repair"
+ ],
+ [
+  "Why? What now? Why? What now? Here is an answer.",
+  "Why? What now?",
+  "question",
+  "",
+  "Here is an answer.",
+  "echo_repair"
+ ],
+ [
+  "Why? What now? Why? What now?",
+  "Why? What now?",
+  "question",
+  "",
+  "",
+  "echo_hold"
+ ],
+ [
+  "Why？ What now？ Here is an answer.",
+  "Why？ What now？",
+  "question",
+  "",
+  "Here is an answer.",
+  "echo_repair"
+ ],
+ [
+  "Why? What else? Here is an answer.",
+  "Why? What now?",
+  "question",
+  "",
+  "Why? What else? Here is an answer.",
+  ""
+ ],
+ [
+  "Why? What now? Here is an answer.",
+  "Why? What now?",
+  "say",
+  "",
+  "Why? What now? Here is an answer.",
+  ""
+ ],
+ [
+  "Can you repeat this? Why? What now?",
+  "Can you repeat this?",
+  "question",
+  "",
+  "Can you repeat this? Why? What now?",
+  ""
+ ]
+].forEach(c=>{const actual=E.srcModelDialogueLine(srcModelTake(c[0],true),...c.slice(1,4));ok(actual.line===c[4]&&actual.reason===c[5],'multiple question boundary: '+JSON.stringify(c));});
+
+g('CLASSIFIED SHORT REQUESTS');
+[
+ [
+  "Can you",
+  "Can you?",
+  "question",
+  "",
+  "echo_hold"
+ ],
+ [
+  "Could you",
+  "Could you?",
+  "question",
+  "",
+  "echo_hold"
+ ],
+ [
+  "Do you",
+  "Do you?",
+  "question",
+  "",
+  "echo_hold"
+ ],
+ [
+  "Does that",
+  "Does that?",
+  "question",
+  "",
+  "echo_hold"
+ ],
+ [
+  "Is it",
+  "Is it?",
+  "question",
+  "",
+  "echo_hold"
+ ],
+ [
+  "Can you",
+  "Can you? I can explain the options.",
+  "question",
+  "I can explain the options.",
+  "echo_repair"
+ ],
+ [
+  "Is it",
+  "Is it? Is it? I cannot tell from that alone.",
+  "question",
+  "I cannot tell from that alone.",
+  "echo_repair"
+ ],
+ [
+  "Explain that",
+  "Explain that.",
+  "explain",
+  "",
+  "echo_hold"
+ ],
+ [
+  "Define this",
+  "Define this.",
+  "explain",
+  "",
+  "echo_hold"
+ ],
+ [
+  "Compare them",
+  "Compare them.",
+  "explain",
+  "",
+  "echo_hold"
+ ],
+ [
+  "Can you",
+  "I can explain the options.",
+  "question",
+  "I can explain the options.",
+  ""
+ ],
+ [
+  "Please repeat the question",
+  "Why?",
+  "say",
+  "Why?",
+  ""
+ ],
+ [
+  "I agree",
+  "I agree.",
+  "say",
+  "I agree.",
+  ""
+ ],
+ [
+  "Explain that",
+  "Here is what those words mean.",
+  "explain",
+  "Here is what those words mean.",
+  ""
+ ]
+].forEach(c=>{const act=E.srcRecoveryAct({text:c[0]});const actual=E.srcModelDialogueLine(srcModelTake(c[1],true),c[0],act,'');ok(act===c[2]&&actual.line===c[3]&&actual.reason===c[4],'classified short request boundary: '+JSON.stringify(c));});
 
 g('DOOR');
 /* the lines a model is most likely to write that this product never says,
@@ -220,6 +548,133 @@ try{
 }catch(e){ voice='refused'; console.log((e.stdout||'')+(e.stderr||'')); }
 console.log('  voice check: '+voice);
 ok(voice==='clean','the house voice check refused a sentence');
+
+g('=== Phase III Unicode known-name redaction ===');
+{
+ const cases=[
+ {
+  "name": "Álvaro",
+  "input": "I was called Álvaro.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "Álvaro",
+  "input": "I was called Álvaro.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "Álvaro",
+  "input": "I was called Álvaro.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "Álvaro",
+  "input": "I was called Álvaro.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "Zoë",
+  "input": "I was called Zoë.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "Zoë",
+  "input": "I was called Zoë.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "Zoë",
+  "input": "I was called Zoë.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "Zoë",
+  "input": "I was called Zoë.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "Élodie",
+  "input": "I was called Élodie.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "Élodie",
+  "input": "I was called Élodie.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "Élodie",
+  "input": "I was called Élodie.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "Élodie",
+  "input": "I was called Élodie.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "가나다",
+  "input": "I was called 가나다.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "가나다",
+  "input": "I was called 가나다.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "가나다",
+  "input": "I was called 가나다.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "가나다",
+  "input": "I was called 가나다.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "Álvaro",
+  "input": "Álvaros are plants.",
+  "expected": "Álvaros are plants."
+ },
+ {
+  "name": "Hope",
+  "input": "I hope it stops.",
+  "expected": "I hope it stops."
+ },
+ {
+  "name": "Hope",
+  "input": "Hope, please listen.",
+  "expected": "[name], please listen."
+ },
+ {
+  "name": "Zoë",
+  "input": "I wrote café.",
+  "expected": "I wrote café."
+ },
+ {
+  "name": "Élodie",
+  "input": "I heard Élodie’s voice.",
+  "expected": "I heard [name]’s voice."
+ },
+ {
+  "name": "Élodie",
+  "input": "I heard ÉLODIE.",
+  "expected": "I heard [name]."
+ },
+ {
+  "name": "New profile",
+  "input": "A new profile.",
+  "expected": "A new profile."
+ },
+ {
+  "name": "Zoë",
+  "input": "I slept 8 hours.",
+  "expected": "I slept 8 hours."
+ }
+];
+ cases.forEach(({name,input,expected})=>ok(srcModelStrip(input,{names:[name]}).text===expected,'Unicode known-name boundary: '+JSON.stringify({name,input})));
+}
 
 console.log('\n'+P+' passed, '+F+' failed');
 process.exit(F?1:0);

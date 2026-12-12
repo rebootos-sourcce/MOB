@@ -166,7 +166,14 @@ function chData(r){
   /* VITALITY IS r.X, the figure the left menu prints beside the leaf. A reading
      nobody has made yet is unread, the menu prints a dash for it, and the torus
      holds flat: a breath with nothing to be the breath of. */
-  vit:unread?0:clamp(+r.X||0,0,1)};}
+  vit:unread?0:clamp(+r.X||0,0,1),
+  /* THE AURIC FIELD, 11 December. The aura used to be summed in the scene
+     from every point it splatted, a second answer to a question the engine
+     already answers and nothing asked: auricField, ruled 22 October, how
+     open or closed each seat is. The scene reads this now and sums nothing.
+     Unread has no field to show, and auricField would read seats nobody
+     answered as wide open. */
+  auric:unread?null:auricField(r)};}
 
 /* ============================================================
    THE STAGE, built once. The scene's canvas goes in first, then the mask icons
@@ -181,7 +188,7 @@ function chData(r){
    that". The description is on hover through the one tooltip. */
 function chMaskBtn(m){
  var c=CHC.maskCols(m);
- return '<button type="button" class="chp-mk" data-chmask="'+esc(m.nm)+'" aria-pressed="false" aria-label="'+esc(m.nm)+' mask. '+esc(m.v)+'"'
+ return '<button type="button" class="chp-mk" data-chmask="'+esc(m.nm)+'" aria-pressed="false" aria-label="'+esc(maskSay(m.nm))+' mask. '+esc(m.v)+'"'
   +' data-tip-t="'+esc(m.nm)+'" data-tip="'+esc(chSeats(m).charAt(0).toUpperCase()+chSeats(m).slice(1)+'. '+chSentence(m.v))+'" style="--mc1:'+c[0]+';--mc2:'+c[1]+';--c:'+c[0]+'">'
   +chMaskSvg(m,'ch',0)+'</button>';}
 /* THE MASK'S SIGN, ON ITS OWN, 21 November (avatar-boundary-masks-revived).
@@ -339,7 +346,7 @@ function chGraph(){
  /* and the canon records each node on it is described by, 29 November
     (engine/canonrec.js), joined by associated_with, which neither the card
     nor the climb walks, so nothing it prints moves either */
- var g=null,ids=null; try{g=traceFromRecord(p,undefined,rd);if(typeof traceLawJoin==='function')traceLawJoin(g,p);traceCanonJoin(g);ids=traceStoryIds(p);}catch(e){g=null;}
+ var g=null,ids=null; try{g=traceFromRecord(p,undefined,rd);if(typeof traceLawJoin==='function')traceLawJoin(g,p);if(typeof traceFieldAnchorEnsure==='function')traceFieldAnchorEnsure(g);traceCanonJoin(g);ids=traceStoryIds(p);}catch(e){g=null;}
  CHV.tg=g?{key:key,g:g,ids:ids,entries:p.story.entries}:{key:key,g:null};
  return CHV.tg.g?CHV.tg:null;}
 function chChain(k){
@@ -572,15 +579,17 @@ function chFrame(ts){
    background of the character to ... reflect the combination color that the
    aura is radiating. And I want that dynamic." The Body's red is drawAura in
    ui/wheel.js, pools of the darkest seat at a strength read off the reading.
-   This is the same idea with the page's own number: the colour is the scene's
-   aura (chcloud.js auraOf, every point's colour mixed by its brightness), and
-   the strength is coherence, so a compressed field sits in a faint grey room
-   and a lit one in its own colour. Nothing is drawn for a profile nobody has
-   read.
+   This is the same idea with the page's own number: the colour is the auric
+   field (auricField, engine/charfield.js, through chcloud.js auraOf: the open
+   seats' colours), and the strength is its biofield, so a closed field sits
+   in a faint grey room and an open one in its own colour. Until 11 December
+   the colour was the scene's own sum of its points and the strength was
+   coherence. Nothing is drawn for a profile nobody has read.
 
    DYNAMIC, THREE WAYS, AND NONE OF THEM INVENTED HERE. The colour follows the
-   cloud, so a mask press, a story or a release moves it, eased over 1.4
-   seconds in the scene. The pool breathes on the torus's own phase (oscPh,
+   seats, so a story or a release moves it, eased over 1.4 seconds in the
+   scene. A mask press no longer does: a mask is the figure's pose, not how
+   open a seat is. The pool breathes on the torus's own phase (oscPh,
    from Vitality through charOscillation), so the room and the field inhale on
    the same beat: the Field's own wash breathes .82 to 1 and this one swings
    between 12 and 32 percent of its strength as Vitality goes from nothing to
@@ -599,7 +608,7 @@ function chAura(sc){
  if(!el||!sc.aura)return;
  var key=sc.aura.map(function(v){return Math.round(v/3)*3;}).join(',');
  if(key!==CHAU.key){CHAU.key=key;el.style.setProperty('--aura',key);}
- var lvl=sc.unread?0:.2+.5*sc.c, still=!!sc._still, vit=sc.unread?0:sc.vit,
+ var lvl=sc.unread?0:.2+.5*sc.bio*sc.og, still=!!sc._still, vit=sc.unread?0:sc.vit,
   br=still?0:Math.sin((sc.oscPh||0)*Math.PI*2), sw=.12+.2*vit;
  el.style.opacity=(lvl*(1-sw*.5+sw*.5*br)).toFixed(3);
  el.style.transform=still?'none':'scale('+(1+(.012+.02*vit)*br).toFixed(4)+')';}
@@ -639,7 +648,7 @@ function renderCharacter(r){
    with how closed each is, and the addresses under it carrying the most. */
 function chDrill(m){
  var r=compute(), SF=seatField(), AF=addrField();
- var h='<div class="pm-eye">Mask</div><div class="ad-nm">'+esc(m.nm)+'</div>'
+ var h='<div class="pm-eye">Mask</div><div class="ad-nm">'+esc(maskSay(m.nm))+'</div>'
   +'<div class="ad-sub">Worn over the '+esc(chSeats(m))+'</div>'
   +'<div class="pm-eye">What it does</div><p class="ad-p">'+esc(chSentence('It '+m.v))+'</p>';
  if(r.unread){

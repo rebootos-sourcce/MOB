@@ -232,17 +232,46 @@ async function soundGate(browser,FILE,ok,booted){
  /* the broken engine: the hooks taken out, the same two presses */
  await pg.waitForTimeout(1400);
  /* the atmosphere's click is taken out with them, because a tab press whose
-    fitting is gone is otherwise answered by the layer under it, round OU */
+    fitting is gone is otherwise answered by the layer under it, round OU.
+    THE INSIGHT HUM'S OWN OSCILLATOR IS ALSO TAKEN OUT, 7 December: a real
+    tab press now legitimately stops and restarts it (ui/insightui.js
+    insFollow, "the audio should stop... and pick up on the body page"),
+    its own system and its own gate, neither sfx() nor atmPlay(). Left in,
+    this negative control would read its honest new oscillators as a false
+    confound in the two presses above, which is not what it is testing. */
  const deaf=await pg.evaluate(()=>{ window.__sfxKeep=window.sfx; window.sfx=function(){return false;};
-  if(typeof atmPlay==='function'){ window.__atmKeep=window.atmPlay; window.atmPlay=function(){return false;}; } return true; });
+  if(typeof atmPlay==='function'){ window.__atmKeep=window.atmPlay; window.atmPlay=function(){return false;}; }
+  if(typeof insHarmVoice==='function'){ window.__ihvKeep=window.insHarmVoice; window.insHarmVoice=function(){return {hz:0,o:{frequency:{value:0},stop:function(){},onended:null},g:{gain:{setTargetAtTime:function(){}}}};}; }
+  return true; });
  const dtab=await pressTab();
  let dfield=null;
  if(pt){ const o1=await pg.evaluate(()=>window.__osc); await pg.mouse.click(pt.x,pt.y); await pg.waitForTimeout(220);
   dfield=await pg.evaluate(o1=>window.__osc-o1,o1); }
- await pg.evaluate(()=>{ window.sfx=window.__sfxKeep; if(window.__atmKeep)window.atmPlay=window.__atmKeep; });
+ await pg.evaluate(()=>{ window.sfx=window.__sfxKeep; if(window.__atmKeep)window.atmPlay=window.__atmKeep;
+  if(window.__ihvKeep)window.insHarmVoice=window.__ihvKeep; });
  ok(dtab&&dtab.osc===0&&dfield===0,'and with the hooks and the layer under them taken out the same two presses start none, so the counts above are readings, tab '
   +(dtab&&dtab.osc)+', field '+dfield);
  await pg.waitForTimeout(1400);
+
+ /* ---------- 8b. A TAB CHANGE STOPS THE FIELD HUM AND PICKS IT UP AGAIN,
+    7 December. His words, live: "if I click off the field page to the body
+    page, the audio should stop... and pick up on the body page." Before
+    this, a tab change that left the same focus key (the common case: nothing
+    picked on either page) only re-read the reading in place (insHarmReread),
+    which reuses a matching oscillator by Hz and starts nothing new, so two
+    different pages of the same person's same field crossfaded into no
+    audible change at all. Held here by the real oscillator count on a real
+    tab press, not by reading insHarmState alone, which cannot tell a reused
+    voice from a restarted one. ---------- */
+ await pg.evaluate(()=>{ loadP(1); CURP.ui.sfxoff=false; CURP.ui.quiet=false; setTab(TAB.FIELD); render(); });
+ await pg.waitForTimeout(1400);
+ const beforeTabHum=await pg.evaluate(()=>({voices:insHarmState().voices, osc:window.__osc}));
+ const tabHumPress=await pressTab();
+ await pg.waitForTimeout(50);
+ const afterTabHum=await pg.evaluate(o0=>({voices:insHarmState().voices, started:window.__osc-o0}),beforeTabHum.osc);
+ ok(!!tabHumPress&&afterTabHum.voices>0&&afterTabHum.started>=afterTabHum.voices,
+  'a real tab press restarts the field hum with fresh oscillators, not a silent crossfade of the old ones, '
+  +JSON.stringify({before:beforeTabHum,after:afterTabHum}));
 
  /* ---------- 10. EVERY PRESS ON THE FIELD SOUNDS, AND LOUDER CLOSER IN ----------
     Round OU: "if I click on the field, if I zoom in, this field sounds a

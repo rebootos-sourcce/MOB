@@ -237,6 +237,17 @@ jobs:
       # contract. Both missing coverage and unrecorded changes must fail.
       - name: canonical records inventory gate
         run: node tools/records.js --gate 2>&1 | tee "$RUNNER_TEMP/gates/records.log"
+      # Four field anchors must resolve as public reference identities only.
+      # A missing anchor or personal evidence edge is a required gate failure.
+      - name: field-anchor reference graph coverage
+        run: node tests/fieldanchorref.js
+      # The Avatar's Connections door reads the canonical trace graph only;
+      # a noncanonical node or edge must be flagged, never shown as evidence.
+      - name: read-only Avatar graph gates
+        run: |
+          node tests/avatargraph.js
+          node tests/avatargraph-runtime.js
+          node tests/avatargraph-ui-contract.js
       # THE BODY PAGE'S TABLE, held headless, 18 November. Nothing read ANAT,
       # BMPROP or a nerve name before, and proto/anatomy-ref/measure.js, which
       # figure.js says re-derives the chart rows, was run by no job. Node only,
@@ -245,6 +256,18 @@ jobs:
       # a ceiling in tests/floors.json, so it is green and says what is open.
       - name: anatomy gate, the Body page's table
         run: node tests/anatomy.js 2>&1 | tee "$RUNNER_TEMP/gates/anatomy.log"
+      # THE NERVE PATHS BETWEEN ADDRESSES, 11 December. NERVEPATH draws curves
+      # through ANAT's places and atlas levels; without this a waypoint that
+      # stops being placed, a curve that leaves the body or a two point
+      # straight line would stand until somebody looked. Node only.
+      - name: nerve path gate, the Body page's curves
+        run: node tests/nervepath.js 2>&1 | tee "$RUNNER_TEMP/gates/nervepath.log"
+      # THE TORUS AND THE AURA AS PHYSICS, 11 December. torusField and the
+      # aura on auricField re-derived from the spec on every reference person,
+      # biofield held to the mean the auric wire reads, and the torus wave held
+      # climbing to the crown. Node only, against the engine just built.
+      - name: torus and aura physics gate
+        run: node tests/torusaura.js 2>&1 | tee "$RUNNER_TEMP/gates/torusaura.log"
       # Round SK: Source AI's evidence ledger and its question check, the
       # Journal Mode blueprint's P0. Node only, against the engine just built.
       - name: evidence ledger and question check
@@ -263,6 +286,22 @@ jobs:
       # srcVetLine as Stage 5. A known bad strip is run first and must leak.
       - name: written replies, the device half
         run: node tests/srcmodel.js 2>&1 | tee "$RUNNER_TEMP/gates/srcmodel.log"
+      # CQAI-004/005, 7 December, the owner's direct ask to build the smarter
+      # conversation layer now (engine/srctalk2.js). The richer act a v2
+      # reply is told, read off the same facts srcModelKind already reads;
+      # one SRC_CHAT row reduced and redacted; the bounded recent-turn
+      # window, oldest first, current turn excluded; the session-scope
+      # grant never standing without the first yes. Checked against a
+      # mapper that always answers 'say' first, which this file's own test
+      # catches failing.
+      - name: the smarter conversation layer, the device half
+        run: node tests/srctalk2.js 2>&1 | tee "$RUNNER_TEMP/gates/srctalk2.log"
+      - name: CQAI-007 model reply safety and style boundary
+        run: node tests/cqai007.js 2>&1 | tee "$RUNNER_TEMP/gates/cqai007.log"
+      - name: CQAI-008 shared Source identity
+        run: node tests/cqai008.js 2>&1 | tee "$RUNNER_TEMP/gates/cqai008.log"
+      - name: CQAI-010 shared Journal and Insight route
+        run: node tests/cqai010.js 2>&1 | tee "$RUNNER_TEMP/gates/cqai010.log"
       # Read-only capability diagnostic; fixed scenarios are not human quality ratings.
       - name: SOURCE peer capability diagnostic
         run: node tests/source-peer-capability.js
@@ -346,7 +385,7 @@ jobs:
       # A gate that lost its tests still exits 0. The floors are in
       # tests/floors.json and are raised on purpose, never lowered to get green.
       - name: floors
-        run: node tools/floors.js --self-test && node tools/floors.js engine funnel-package plan-selfgrant anatomy records relflagship quick-release-plan quick-release-response quick-release-lifecycle quick-release-native-safety capture srcline srcmodel
+        run: node tools/floors.js --self-test && node tools/floors.js engine funnel-package plan-selfgrant anatomy records relflagship quick-release-plan quick-release-response quick-release-lifecycle quick-release-native-safety capture srcline srcmodel srctalk2 torusaura
 
   # The required browser gates, one job each, in parallel, each on its own
   # runner with the chromium that playwright 1.56.1 installs. CHROME carries
@@ -400,11 +439,15 @@ jobs:
           - { gate: safepage, timeout: 20, command: node tests/safepage.js }
           - { gate: srclinepage, timeout: 20, command: node tests/srclinepage.js }
           - { gate: srcmodelpage, timeout: 20, command: node tests/srcmodelpage.js }
+          - { gate: cqai009, timeout: 20, command: node tests/cqai009.js }
           - { gate: alpha-journey, timeout: 20, command: ATUNED_ALPHA_QUIZ_ONLY=1 node tests/golden.js }
           - { gate: protocol, timeout: 20, command: node tests/protocol.js }
           - { gate: achclimb, timeout: 20, command: node tests/achclimb.js }
           - { gate: fieldwash, timeout: 20, command: node tests/fieldwash.js }
           - { gate: achievements, timeout: 20, command: node tests/achievements.js }
+          # wire-auric-field, 11 December: the painted aura follows auricField().
+          # Red on main until the wiring PR lands; merge this with or after it.
+          - { gate: auricfield, timeout: 20, command: node tests/auricfield.js }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -463,6 +506,7 @@ jobs:
           - { gate: reset, timeout: 20, command: node tests/reset.js }
           - { gate: landing, timeout: 20, command: node tests/landing.js }
           - { gate: quit, timeout: 20, command: node tests/quit.js }
+          - { gate: sync, timeout: 20, command: node tests/sync.js }
           - { gate: sniffpage, timeout: 20, command: node tests/sniffpage.js }
           - { gate: srcchat, timeout: 20, command: node tests/srcchat.js }
           - { gate: source-alpha-flow, timeout: 20, command: node tests/source-alpha-flow.js }
@@ -620,6 +664,12 @@ jobs:
           # moves the Whole and each of its five levels is one CQ point, the
           # Imprints avatar sort, and Complete on the monthly look.
           - { gate: avstage3c, timeout: 20, command: node tests/avstage3c.js }
+          # ADDED 6 December, the Avatar and Masks on one stage: the figure
+          # left of the masks with no pill to swap one for the other, the
+          # left rail's Point and Mask detail, the right rail's Summary,
+          # Release and Become, and the four Energy dials. Real Chromium
+          # gate, orphaned at first the same way avatarwhole was.
+          - { gate: avstage, timeout: 20, command: node tests/avstage.js }
           # ADDED 21 November, the Avatar module round: avatarBecoming, the one
           # read the Avatar page and the Discover card share, the Release and
           # Become panels, the potential slider, the Source AI corner and the
@@ -982,6 +1032,14 @@ jobs:
       - name: install typescript for the delivery build's comment stripper
         if: inputs.rollback_ref != '' || steps.order.outputs.publish == 'true'
         run: npm install --no-audit --no-fund --no-save typescript@5.9.3
+      # tools/pack.js writes the packed file's gzip with zopfli, which searches
+      # harder for the same deflate stream: about 4.5 percent smaller, and the
+      # difference between the shipped file being under the owner's 2,000,000
+      # byte ceiling and over it. Without it zlib writes the payload and the
+      # pack says so on stderr; tools/products.js holds the committed file.
+      - name: install zopfli for the packed download's gzip
+        if: inputs.rollback_ref != '' || steps.order.outputs.publish == 'true'
+        run: python3 -m pip install --quiet zopfli==0.4.3
       - name: test funnel system
         if: inputs.rollback_ref != '' || steps.order.outputs.publish == 'true'
         run: |

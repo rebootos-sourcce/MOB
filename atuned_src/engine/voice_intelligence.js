@@ -53,7 +53,7 @@ function srcVoiceGraph(text,record,opts){
   * description, counted in structures as canon, never a match below */
  /* and the laws, 6 December, first, so canon's law rows have their node */
  if(typeof traceLawJoin==='function')traceLawJoin(g,record);
- if(typeof traceCanonJoin==='function')traceCanonJoin(g);
+ if(typeof traceFieldAnchorEnsure==='function')traceFieldAnchorEnsure(g);if(typeof traceCanonJoin==='function')traceCanonJoin(g);
  base.status=(g.refused||[]).length?'PARTIAL':'READ';
  base.graphNodes=g.nodes.length;base.graphEdges=g.edges.length;
  var typeCounts={};
@@ -142,11 +142,81 @@ function srcKnowledgePair(db){
  }
  var left=edges(from,to),right=edges(to,from);
  if(left.length!==1||right.length!==1||left[0].sourceRef!==right[0].sourceRef)return [];
+ if(left[0].confidence!==right[0].confidence||
+  (left[0].confidence!==undefined&&(typeof left[0].confidence!=='number'||!Number.isFinite(left[0].confidence)||left[0].confidence<0||left[0].confidence>1)))return [];
+
  if(!/^[a-f0-9]{64}$/.test(from.sourceEvidenceDigest||'')||
     !/^[a-f0-9]{64}$/.test(to.sourceEvidenceDigest||''))return [];
  return [{from:from.id,to:to.id,relationship:left[0].type,source:left[0].sourceRef,
   status:left[0].status,scope:'PUBLIC_CATALOG_ONLY',personalReading:false,
   evidenceDigests:[from.sourceEvidenceDigest,to.sourceEvidenceDigest]}];
+}
+/* Read only an explicitly requested pair of named public records. Match
+ * the generator's two reciprocal provenance conventions without rewriting
+ * the source direction, or converting a reference into personal evidence. */
+function srcKnowledgeRelationships(db,a,b){
+ if(!db||!Array.isArray(db.records)||typeof a!=='string'||typeof b!=='string'||a===b)return [];
+ var left=db.records.filter(function(r){return r&&r.id===a;});
+ var right=db.records.filter(function(r){return r&&r.id===b;});
+ if(left.length!==1||right.length!==1)return [];
+ var x=left[0], y=right[0];
+ if(x.displaySlotOnly!==false||y.displaySlotOnly!==false||
+  typeof x.name!=='string'||!x.name.trim()||typeof y.name!=='string'||!y.name.trim()||
+  !/^[a-f0-9]{64}$/.test(x.sourceEvidenceDigest||'')||
+  !/^[a-f0-9]{64}$/.test(y.sourceEvidenceDigest||'')||
+  !Array.isArray(x.linkedIds)||!Array.isArray(y.linkedIds)||
+  !x.linkedIds.includes(b)||!y.linkedIds.includes(a))return [];
+ function same(e,v,reverse){
+  return v&&v.fromId===(reverse?e.toId:e.fromId)&&v.toId===(reverse?e.fromId:e.toId)&&
+   v.type===e.type&&v.status===e.status&&v.sourceRef===e.sourceRef&&
+   v.confidence===e.confidence&&v.reciprocalRequired===true;
+ }
+ /* Only known source-declared type/status pairs can be exposed. These
+  * are provenance labels, never owner approval or personal evidence. */
+ var allowedTypeStatus={
+  source_table_membership:'source_backed_open_ruling',
+  v341_roster_cluster_membership:'source_roster_membership_cross_version_root_provisional',
+  cultural_table_target_label:'SOURCE_ROW_LABEL_NOT_SEMANTIC_EQUIVALENCE',
+  cross_version_exact_label_candidate:'exact_label_only_not_semantic_equivalence',
+  versioned_domain_to_blueprint_model:'SOURCE_LEVEL_STRUCTURE_VERSIONED_NO_EQUIVALENCE',
+  cultural_table_target_label_candidate:'CANDIDATE_DEVOTION_LABEL_TO_LONGER_DOMAIN_NAME',
+  source_row_archetype_label:'source_table_reference_not_semantic_approval',
+  blueprint_to_archetype_expression:'SOURCE_LEVEL_STRUCTURE_CANON_ARCHETYPE_SET_OPEN',
+  source_conscious_domain_containment:'source_declared_state_relationship_without_affirmation_assignment',
+  conscious_domain_collection_member:'SOURCE_GROUPING_NOT_SEMANTIC_EQUIVALENCE',
+  source_row_cultural_figure_domain_label:'source_table_reference_not_semantic_approval',
+  source_row_domain_label:'source_table_reference_not_semantic_approval',
+  visual_slot_of_blueprint_view:'DISPLAY_SLOT_ONLY_NOT_DOMAIN',
+  universal_domain_to_blueprint_model:'SOURCE_LEVEL_STRUCTURE_NONINDIVIDUAL_CONFIG',
+  related_consciousness_concept:'SOURCE_GROUPING_NOT_SEMANTIC_EQUIVALENCE'
+ };
+ var le=Array.isArray(x.relationships)?x.relationships:[],
+     re=Array.isArray(y.relationships)?y.relationships:[];
+ return le.filter(function(e){
+  if(!e||typeof e.type!=='string'||!e.type.trim()||typeof e.status!=='string'||!e.status.trim()||
+   typeof e.sourceRef!=='string'||!e.sourceRef.trim()||e.reciprocalRequired!==true)return false;
+  if(!Object.prototype.hasOwnProperty.call(allowedTypeStatus,e.type)||allowedTypeStatus[e.type]!==e.status)return false;
+  if(e.confidence!==undefined&&(typeof e.confidence!=='number'||!Number.isFinite(e.confidence)||e.confidence<0||e.confidence>1))return false;
+  var directed=e.type==='source_table_membership';
+  if(!(e.fromId===a&&e.toId===b)&&!(directed&&e.fromId===b&&e.toId===a))return false;
+  return le.filter(function(v){return same(e,v,false);}).length===1&&
+   re.filter(function(v){return same(e,v,!directed);}).length===1;
+ }).map(function(e){
+  return {from:e.fromId,to:e.toId,relationship:e.type,source:e.sourceRef,status:e.status,
+   direction:e.type==='source_table_membership'?'SOURCE_DIRECTED':'RECIPROCAL',
+   scope:'PUBLIC_CATALOG_ONLY',personalReading:false,
+   evidenceDigests:e.fromId===a?[x.sourceEvidenceDigest,y.sourceEvidenceDigest]:
+    [y.sourceEvidenceDigest,x.sourceEvidenceDigest]};
+ });
+}
+/* An opt-in catalog pilot does not turn a mention or a refusal into a
+ * relationship request. Require affirmative current-turn intent first. */
+function srcKnowledgeExplicitRequest(text){
+ var q=String(text||'').trim();
+ if(!/^(?:(?:how|what|which|why|is|are|can|could|do|does)\b|(?:please\s+)?(?:show|explain|describe|tell|compare|trace)\b)/i.test(q))return false;
+ if(!/\b(?:relat\w*|connect\w*|link\w*)\b/i.test(q))return false;
+ if(/\b(?:do\s+not|don't|never|stop|avoid|cancel|(?:can|could|would|will)\s+you\s+not\b(?!\s+only\b)|(?:i\s+)?chang(?:ed|e)\s+my\s+mind|no[\s,]+thanks|rather\s+not|retract|revoke|not\s+asking|not\s+now|not\s+today|no\s+need|ignore|skip|withdraw|disregard|scratch\s+that|forget\s+(?:that\s+question|it)|never\s+mind)\b/i.test(q.replace(/[\u2018\u2019]/g,"'")))return false;
+ return true;
 }
 function srcVoiceIntelligence(text,record,opts){
  var o=opts||{}, t=String(text||'');
@@ -171,9 +241,14 @@ function srcVoiceIntelligence(text,record,opts){
   * No historic raw journal or user identifiers leave this function. */
  if(o.knowledgeGraphPilot===true){
   out.knowledgeEvidence=[];
-  if(/\bknowledge domain\b/i.test(t)&&/\bpersonal blueprint\b/i.test(t)&&
-     /\b(?:relat\w*|connect\w*|link\w*)\b/i.test(t)&&
-     typeof DEEP_PSYCHE!=='undefined')out.knowledgeEvidence=srcKnowledgePair(DEEP_PSYCHE);
+  if(srcKnowledgeExplicitRequest(t)&&typeof DEEP_PSYCHE!=='undefined'){
+   /* Exact record IDs must appear in this turn. No caller-supplied pair,
+    * implicit profile lookup, fuzzy name guessing or unbounded traversal. */
+   var ids=Array.from(new Set(t.match(/[A-Za-z][A-Za-z0-9_-]*:[A-Za-z0-9_-]+(?::[A-Za-z0-9_-]+)*/g)||[]));
+   if(ids.length===2)out.knowledgeEvidence=srcKnowledgeRelationships(DEEP_PSYCHE,ids[0],ids[1]);
+   else if(!ids.length&&/\bknowledge domain\b/i.test(t)&&/\bpersonal blueprint\b/i.test(t))
+    out.knowledgeEvidence=srcKnowledgePair(DEEP_PSYCHE);
+  }
  }
  /* Keep positions for the session-local references but do not let a
   * held earlier turn become narrative or charge evidence on a later turn. */
@@ -235,15 +310,28 @@ function srcVoiceCanon(kind,query,limit){
   {kind:'canon',source:'CANON_REC',rows:CANON_REC.map(function(r){
    return {name:r.nm||(r.parts?r.parts.join(', '):r.c),id:r.c,section:r.sec};})}
  ];
+ /* The shipped psychology registry is public reference data, not a
+  * person's record. Exclude unresolved display slots and preserve the
+  * source status rather than promoting provisional entries to canon. */
+ if(typeof DEEP_PSYCHE!=='undefined'&&DEEP_PSYCHE&&Array.isArray(DEEP_PSYCHE.records))
+  registries.push({kind:'psychology',source:'DEEP_PSYCHE',rows:DEEP_PSYCHE.records.filter(function(r){
+   return r&&r.displaySlotOnly===false&&typeof r.id==='string'&&typeof r.name==='string'&&r.name.trim();
+  }).map(function(r){return {id:r.id,name:r.name,recordKind:r.kind,
+   sourceStatus:r.sourceStatus,sourceEvidenceDigest:r.sourceEvidenceDigest,
+   scope:'PUBLIC_CATALOG_ONLY',personalReading:false};})});
  var inventory=registries.map(function(r){return {kind:r.kind,source:r.source,count:r.rows.length};});
  if(!q)return {status:'INDEX',source:'MOB canonical loaded tables',
   inventory:inventory,records:[],otherRegistries:'NOT_INDEXED_BY_VOICE'};
- var matches=[];
+ var exact=[], matches=[];
  registries.forEach(function(r){
   if(k!=='all'&&k!==r.kind)return;
   r.rows.forEach(function(x){
-   if(String(x.name||'').toLowerCase().indexOf(q)>=0)matches.push({
-    kind:r.kind,source:r.source,record:x});});});
+   var item={kind:r.kind,source:r.source,record:x};
+   if(x.id!==undefined&&x.id!==null&&String(x.id).toLowerCase()===q)exact.push(item);
+   else if(String(x.name||'').toLowerCase().indexOf(q)>=0)matches.push(item);});});
+ /* Identity lookup wins over a coincidental name substring. Never use a
+  * partial id as proof of identity; duplicate ids remain separate results. */
+ if(exact.length)matches=exact;
  return {status:matches.length?'READ':'UNREAD',
   source:'MOB canonical loaded tables',inventory:inventory,
   records:matches.slice(0,cap),

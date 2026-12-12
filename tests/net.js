@@ -24,7 +24,8 @@
    refuse the voice up front, as a real downloaded copy now does (the voice
    server turns an origin of null away on purpose, CLAUDE.md 29 October;
    ui/storyui.js, srcVoiceWhyNot). A gate that needs the real file case sets
-   SRC_VOICE_STANDIN = false after the page has loaded (tests/stksay.js).
+   SRC_VOICE_STANDIN = false after the page has loaded, to reach the real
+   file:// case srcVoiceWhyNot refuses by name.
    ============================================================ */
 const WAV = (() => {
   const rate = 8000, n = 240, b = Buffer.alloc(44 + n, 128);
@@ -33,10 +34,11 @@ const WAV = (() => {
   b.writeUInt32LE(rate, 28); b.writeUInt16LE(1, 32); b.writeUInt16LE(8, 34); b.write('data', 36); b.writeUInt32LE(n, 40);
   return b;
 })();
-const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'POST, OPTIONS' };
-const ROUTE = /\.workers\.dev\/v1\/voice\/synthesize/;
+const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
+const ROUTE = /\.workers\.dev\/(?:v1\/voice\/synthesize|v2\/voice\/(?:capabilities|stream))$/;
 function answer(route) {
   if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
+  if(/\/v2\/voice\//.test(route.request().url()))return route.fulfill({status:/\/stream$/.test(route.request().url())?503:200,headers:Object.assign({'content-type':'application/json'},CORS),body:JSON.stringify({revision:'voice-stream-mp3-1',state:'configured-off'})});
   return route.fulfill({ status: 200, headers: Object.assign({ 'content-type': 'audio/wav' }, CORS), body: WAV });
 }
 const STANDIN = () => { window.SRC_VOICE_STANDIN = true; };
@@ -49,12 +51,14 @@ const STANDIN = () => { window.SRC_VOICE_STANDIN = true; };
    product it saw before Stage 7: the offline composers, and no sentence
    asking for consent. tests/srcmodelpage.js registers its own answers after
    this and wins, as tests/voice.js does for the voice. */
-const TALK = /\.workers\.dev\/v1\/talk(\/reply)?$/;
+const TALK = /\.workers\.dev\/(?:v1\/talk(?:\/reply)?|v2\/talk\/(?:capabilities|reply))$/;
 function talkOff(route) {
   if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
   const reply = /\/reply$/.test(route.request().url());
   return route.fulfill({ status: reply ? 503 : 200, headers: Object.assign({ 'content-type': 'application/json' }, CORS),
-    body: JSON.stringify(reply ? { error: 'written replies are not connected (tests/net.js)', code: 'off' } : { on: false }) });
+    body: JSON.stringify(reply ? { error: 'written replies are not connected (tests/net.js)', code: 'off' } :
+      /\/v2\//.test(route.request().url()) ?
+       { version:2, apiRevision:'talk-capabilities-1', v1:{state:'configured-off'}, v2:{state:'configured-off'}, provider:null, model:null } : { on:false }) });
 }
 function guardBrowser(browser) {
   const newPage = browser.newPage.bind(browser), newContext = browser.newContext.bind(browser);

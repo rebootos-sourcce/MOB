@@ -78,6 +78,75 @@ const ok=(c,m)=>{if(c)PASS++;else{FAIL++;console.log('  FAIL '+m);}};
  ok(a.right==='1'&&a.end==='2'&&!a.endPast,'arrow steps one, End returns to now');
  ok(a.backNow,'one tap on Now returns to now');
  ok(!a.wrote,'moving along the strip writes nothing to the record');
+
+ console.log('\n=== AVF-35: the stage rewinds with the strip, and writes nothing ===');
+ /* the Point section in the left rail is the part of the stage on this
+    view. The fixture's first row has Heart 0.4 less clear than now, so
+    Heart's Charge at that frame is a number that cannot be today's. Known
+    bad: against the build before this, the Point read today's Charge at
+    every stop and the first check fails. */
+ const rw=await p.evaluate(async(setup)=>{
+  const w=t=>new Promise(r=>setTimeout(r,t));
+  eval(setup);
+  const hb=PMBANDS.filter(x=>x.k===FLOWSEAT[3].k)[0].b;
+  AV.seat=hb; AV.drill=null; AV.sig=''; renderAvatar(); await w(80);
+  const vals=()=>[...document.querySelectorAll('#avinsp .avin-vals .avin-n')].map(e=>e.textContent);
+  const live=()=>JSON.stringify({p:CURP, w:W.map(n=>n.sq), c:S.charge, s:computeSeen().seats.map(x=>[x.seat,x.weight])});
+  const o={seat:hb, now0:vals(), was0:document.getElementById('avinsp').classList.contains('avin-was')};
+  const L0=live(), st0=avState(), fig0=avFigPts(st0), r0=st0.r;
+  const tl=document.querySelector('#avbody [data-avhtl]');
+  tl.dispatchEvent(new KeyboardEvent('keydown',{key:'Home',bubbles:true})); await w(80);
+  const f=AVH.fr[avhIdx()], c=f.sig.comps[3], wt=Math.round((1-c.sc)*1000)/1000;
+  o.past=vals(); o.want=(pct('weight',wt*10)||0)+'%'; o.was=document.getElementById('avinsp').classList.contains('avin-was');
+  o.dashed=getComputedStyle(document.querySelector('#avinsp .avin-v')).borderTopStyle;
+  /* the figure's seven points read the same seam, asked directly at the past
+     frame and now, and since 11 December the figure stands on this view too
+     (avhStageHTML), so the points on the page are read as well */
+  const stP=avhStage(avState());
+  o.figMoved=avFigPts(stP)!==fig0; o.liveR=stP.r!==r0&&avState().r.seats.every((x,i)=>x.weight===r0.seats[i].weight);
+  const lens=document.querySelector('#avbody .avb-fig .avf');
+  o.lensPast=!!lens&&lens.classList.contains('was')&&lens.querySelector('.avf-pts').innerHTML===avFigPts(stP);
+  o.heroPast=document.querySelectorAll('#avbody .avs-stage .avmk-px.unread').length>0&&!document.querySelector('#avbody .avs-stage .avmk-px.on');
+  /* a mask's sign pressed at a past stop writes nothing and saves nothing */
+  let saves=0; const ps=window.pSave; window.pSave=function(){saves++; return ps.apply(this,arguments);};
+  const mk=document.querySelector('#avmkin [data-avmask]:not([aria-pressed="true"])'); if(mk)mk.click(); await w(60);
+  window.pSave=ps; o.maskSaves=mk?saves:-1;
+  o.narrow=Object.keys(stP.r).sort().join(',');
+  o.mid=L0===live();
+  document.querySelector('#avbody [data-avhnow]').click(); await w(80);
+  o.back=vals(); o.wasBack=document.getElementById('avinsp').classList.contains('avin-was');
+  o.figBack=avFigPts(avState())===fig0; o.same=L0===live();
+  const lens2=document.querySelector('#avbody .avb-fig .avf');
+  o.lensNow=!!lens2&&!lens2.classList.contains('was')&&lens2.querySelector('.avf-pts').innerHTML===fig0;
+  /* off the Harmonics view a stop left behind rewinds nothing */
+  document.querySelector('#avbody [data-avhtl]').dispatchEvent(new KeyboardEvent('keydown',{key:'Home',bubbles:true})); await w(60);
+  AV.sub='becoming'; AV.sig=''; renderAvatar(); await w(60);
+  o.becoming=vals(); AV.sub='harm'; AVH.at=null; AV.sig=''; renderAvatar();
+  return o;},SETUP);
+ ok(rw.past[0]===rw.want&&rw.past[0]!==rw.now0[0],'at the first stop the Point reads that frame\'s own Charge, '+rw.past[0]+', not today\'s '+rw.now0[0]);
+ ok(rw.past[1]==='–'&&rw.past[2]==='–','and what the row never kept, Cleared and Held, reads as the dash and not as today: '+rw.past.join(' '));
+ ok(rw.was&&!rw.was0&&rw.dashed==='dashed','the Point wears the past look at a past stop and not now');
+ ok(rw.figMoved,'the seven figure points read the same frame through the same seam');
+ ok(rw.lensPast&&rw.lensNow,'the figure stands on Harmonics, its points drawn at the past frame and back at Now');
+ ok(rw.heroPast,'the mask hero at a past stop draws its not-recorded grid, never today\'s stories');
+ ok(rw.maskSaves===0,'a mask\'s sign pressed at a past stop saves nothing, '+rw.maskSaves);
+ ok(rw.narrow==='past,seats,unread','the frame\'s reading is a narrow object, never a copy of today\'s: '+rw.narrow);
+ ok(rw.liveR&&rw.mid,'the live reading, W, S and the record are untouched while a past frame is shown');
+ ok(JSON.stringify(rw.back)===JSON.stringify(rw.now0)&&!rw.wasBack&&rw.figBack&&rw.same,'Now puts back exactly what was there, read off the page: '+rw.back.join(' '));
+ ok(JSON.stringify(rw.becoming)===JSON.stringify(rw.now0),'and on the Avatar view a stop left on the strip rewinds nothing');
+
+ /* AVF-S3a: a press on one of Source AI's lines opens what it was read off
+    in the Point section, the line again with the mark, and its sources */
+ const ld=await p.evaluate(async(setup)=>{
+  const w=t=>new Promise(r=>setTimeout(r,t));
+  eval(setup); AV.drill=null; await w(60);
+  const ln=document.querySelector('#avbody [data-avhcite]'); if(!ln)return {none:true};
+  const want=ln.textContent; ln.click(); await w(40);
+  const d=document.querySelector('#avinsp [data-avidrill="reading"]');
+  const o={line:d&&(d.querySelector('.src-ai')||{}).textContent===want, mark:!!(d&&d.querySelector('.src-mk')),
+   from:d?d.querySelectorAll('.avin-list li').length+(/Nothing on the record/.test(d.textContent)?1:0):0};
+  AV.drill=null; renderAvatar(); return o;},SETUP);
+ ok(!ld.none&&ld.line&&ld.mark&&ld.from>0,'a Source AI line opens its reading in the Point section, the line with the mark and what it was read from: '+JSON.stringify(ld));
  ok(!a.oneStrip&&!a.oneDelta&&a.oneN,'with one frame there is no strip and no move, and a row from before the signature is not a frame');
 
  console.log('\n=== AVF-16: the glyph ===');
@@ -172,10 +241,17 @@ const ok=(c,m)=>{if(c)PASS++;else{FAIL++;console.log('  FAIL '+m);}};
  ok(on.voices===7&&on.ctx==='running'&&on.shared,'a real press on Play sounds seven voices on the shared context, '+JSON.stringify({v:on.voices,ctx:on.ctx}));
  ok(on.sum<=on.ceil+1e-12&&on.gain.every(x=>x>0),'the seven sum to the ceiling at most and every voice has risen, sum '+on.sum.toFixed(4));
  ok(on.pressed==='true'&&on.hum==='harmonizer','the button reads pressed and the Insight hum stands aside while it plays');
+ /* AVF-38: arpeggiated, lowest first, one step apart. Known bad: the build
+    before this started every voice at offset 0, which fails both checks */
+ const up=on.hz.map((h,i)=>i).sort((x,y)=>on.hz[x]-on.hz[y]);
+ ok(up.every((i,j)=>Math.abs(on.at[i]-j*on.step)<1e-9),'the seven start one step apart from the lowest up, '+up.map(i=>Math.round(on.hz[i])+'@'+Math.round(on.at[i]*1000)).join(' '));
+ ok(on.step>=0.06&&on.step<=0.12&&Math.max(...on.at)<0.7,'the step is '+on.step*1000+' ms and the last voice has started inside the 700 ms look');
  const ends={};
  await p.click('#avbody [data-avhplay]'); await p.waitForTimeout(150);
  ends.stop=await p.evaluate(()=>avhState());
- await play(); await p.click('#avbody [data-avsub="masks"]'); await p.waitForTimeout(150);
+ /* the Boundary pill since 6 December: the Masks pill is gone, and any other
+    pill is the same change of view */
+ await play(); await p.click('#avbody [data-avsub="purpose"]'); await p.waitForTimeout(150);
  ends.mode=await p.evaluate(()=>avhState());
  await p.evaluate(()=>{AV.sub='harm'; AV.sig=''; renderAvatar();});
  await play(); await p.evaluate(()=>setTab(TAB.FIELD)); await p.waitForTimeout(150);

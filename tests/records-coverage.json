@@ -2,34 +2,41 @@
   "about": [
     "What tools/records.js --gate holds the registry to, in both directions. Below a value is coverage going backwards; above it is progress not written down, and both fail. Change a value only in the change that moves it, read off that run, never by hand from a document.",
     "Written 31 October 2026 off main d46be066 (engine.js md5 prefix 4e5becaf), the first run of the registry. On that run it agreed with the 31 October audit's pass A (reviews/records-template-audit-2026-10-31.md) on all 379 records, component by component. components_full counts the records holding each component in full; partial counts as absent, per T1 and T2: a record does not pass merely because every field contains text.",
-    "Draft depth records (records/depth/saboteurs-pilot-2026-10-31.json) are never read by the gate. A draft is not canon, and owner_approved moves only with an approval carrying reviewState owner-approved, a name and a date.",
+    "Draft depth records in records/depth/saboteurs-pilot-2026-10-31.json are never read by the gate. Since 6 December the seven other files in that folder are, through the engine: tools/build-recdepth-scoped.js writes them into RECDEPTH_SCOPED at build time, every one reviewState draft and ownerApproved false. A draft is counted as structurally complete and never as approved; owner_approved moves only with an approval carrying reviewState owner-approved, a name and a date.",
     "Re-read 8 November 2026, the registry's own first merge, off real main at the commit this file ships in. 379 to 383 records and every components_full value below moved up, never down, over the 8 days this registry sat unmerged: real coverage work landed in that window, not a ledger error. Read off this run, not retyped from memory.",
     "Re-read 25 November 2026 from the engine on main a0863bc. The 23-category inventory holds 402 records. The inventory and D1 counts grew by 19. D3, D4 and owner approval remain at zero.",
-    "Re-read 29 November 2026 on the change that named address 8 Entitlement (Root) and gave it the Anger fetter. Address 8 is the one free Root address carrying Anger, so the engine's leftover pass files it as a new inferred saboteur, Diffuse Striker (S.diffuse.Anger), and its overshot: 402 to 404 records, joins 281 to 284 and evc 48 to 50, read off this run. Nothing moved down."
+    "Re-read 29 November 2026 on the change that named address 8 Entitlement (Root) and gave it the Anger fetter. Address 8 is the one free Root address carrying Anger, so the engine's leftover pass files it as a new inferred saboteur, Diffuse Striker (S.diffuse.Anger), and its overshot: 402 to 404 records, joins 281 to 284 and evc 48 to 50, read off this run. Nothing moved down.",
+    "Re-read 6 December 2026 on branch depth-records-fetters-saboteurs off main 9a107691, the change that added RECDEPTH (engine/data/recdepth.js): the first layer of the owner's four depth pass, a record for each of the nine child fetters CHILD carries and each of the named saboteurs SABDEF carries. Every value below was read off this run's tools/records.js --gate, which named each one to write. pass_all moves 0 to 41, not to the 42 records written: the Innocent (sab:S28) has no SAB_LIB row, so its joins stays partial and its D2 does not pass, which is the registry being right. owner_approved stays 0: every record is a draft. records stays 404, because a depth record adds depth to a record the inventory already counted and adds no record.",
+    "Re-read 6 December 2026 on branch depth-integration-6dec merged with main 52767c78 (which carries RECDEPTH, the note above), the change that put the 206 drafts of 32c702e2 (records/depth/, seven files) into the engine as RECDEPTH_SCOPED and taught the scorer two joins the engine already carried as data: a descent step whose structure code has parts in CODE_PARTS (Narcissism X04, Machiavellianism X27), and a SIGN_RUNS or LP_RUNS line mapped into the stack by ZSIGN and ELEM2ROOT or by LP2ARCH (24 lines). joins 284 to 310 is those 26 and nothing else. pass_all 41 to 180, which is RECDEPTH's 41 and 139 of the 206: 113 already passed and the 26 joins lift 26 more; the other 67 are a descent step with no parts written anywhere (21) or a line with no map into the stack (46), and stay partial, which is the registry being right. owner_approved stays 0. records stays 404: a depth record adds depth to a record the inventory already counted. Every value was read off this run's tools/records.js --gate. Structurally complete is all those 139 mean. Measured on the same run across the 206 drafts: d3.payoff is one sentence in all 206, the counterexample one sentence, the two disconfirmers one pair, 198 of the moves open on one template sentence with the engine phrase inserted, and no research pass cites any source outside this repository. judgeDepth checks that a record's four passes differ from each other and cannot see that every record says the same thing; that is the audit's pass B, a reader's job, and it is not claimed here.",
+    "Re-read 6 December 2026 on the same branch, the change that tied Dysregulation and Dissociation to their families (fam) on the owner's ruling for alpha: \"use them for now, and once we get through our alpha, we'll tighten all that up.\" Two descent steps gain joins: joins 310 to 312, D2 188 to 190, pass_all 180 to 182, read off this run. owner_approved stays 0.",
+    "Re-read 11 December 2026 on branch depth-records-triage-11dec off main 13d1e8db8, the change that drafted the six categories tools/build-scoped-depth.cjs had never reached (the Laws of Action 6, the compass poles 14, the circles 9, the governor corners 5, the blueprint inversions 4, the cascade states 6: 44 drafts, the same method and the same labels as the 206 before them) and taught the scorer one join the engine already carried as data: a compass pole is joined where it carries a seat, MIRROR's seat or HOME_POLES' home, which adds Honesty (TU, Throat) and Natural Growth (NA, Crown); joins 312 to 314 is those two and nothing else. pass_all 182 to 201 is 19 records: the 8 mirror poles plus those 2, the 5 governor corners, and the 4 circles whose governor is a mirror pair's inverted pole, the only circles with a counterpart in engine data. The other 25 of the 44 stay partial, which is the registry being right: the 6 gates, the 4 blueprint inversions and the 6 cascade states have no seat, address, axis or family mapped by key anywhere in the engine (joins), 4 poles have no seat (FL, AL, HO on no axis; SA home null), the cascade and 5 circles have no opposite in the engine or the book, and the records leave d2 empty rather than write one. owner_approved stays 0. records stays 404. Every value was read off this run's tools/records.js --gate. The 6 December caveat holds for these 44 word for word: structurally complete is all they mean, and the d3 and d4 prose past the quoted engine and book lines is the same template inference.",
+    "Re-read 11 December 2026 on branch graph-wire-shadow-canon-11dec off main 1bd9a34ec2, the change that wired 12 of the 19 Inferno shadow figures to real fetter parentage (tools/shadow-canon.js, atuned_src/engine/data/infernofet.js) and taught the scorer the join a held Inferno layer already carries as data: a descent step is joined where r.inferno names a layer this step's own fetter row carries. joins 314 to 326 is those 12 and nothing else. pass_all 201 to 213 and D2 201 to 213 are the same 12: each was already structurally complete on D1, D3 and D4, and only D2's joins check was waiting on this. owner_approved stays 0. records stays 404. Every value was read off this run's tools/records.js --gate.",
+    "Re-read 11 December 2026 on branch body-saboteur-celestial-wire-11dec, merged with the graph-wire change above, the change that put the four field anchors, 109 to 112, into the chain as two inferred saboteurs, Field Anchor Above (S.field.above, Dissociation) and Field Anchor Below (S.field.below, Collapse), on the owner's word that day that the celestial layers be completely wired in. Each is a generated saboteur with an overshot, so tools/build-scoped-depth.cjs drafts four records by the same template as the inferred clusters before them, every one reviewState draft and ownerApproved false. Every value below was read off this run's tools/records.js --gate, merged with the graph change's own joins.",
+    "Re-read 12 December 2026 on branch depth-join-gaps-12dec off main f9879f842, the change that closed the joins the depth-records board item listed as engineering. Each is read off one engine row, cited to the manuscript or to canon.json, and none is a layer, fam or pair, so the dark read lights nothing new. joins 330 to 374 is 44 records and nothing else: the 7 inversions with no layer, joined through the compass pole or blueprint mode whose word they are (Sacrificial Extraction, Forced Growth, Sabotage, Poisoning, Coercive Abduction, Forced Alteration, Extractive Control); the 6 gates, through VERP_LAW, HARM's E21 The Three Axes; the 4 poles with no seat (FL, AL, HO, SA), through their teacher's codex coordinate in MASTERS, no seat invented; the 4 blueprint modes, through BLUEPRINT_AT, the Adversary Archetype's address at manuscript line 3558; the 6 cascade states, through CASCADE_AT, the Ananda axis south of zero, lines 2537 and 5627; 8 Chinese animals, through canon.json's own load_map onto a CHILD axis; and the 9 planet lines, through ROOT_RULER onto the signs they rule. pass_all 217 to 255 and D2 217 to 255 are 38 of those 44: the 6 cascade states join and still fail D2, because neither the engine nor the book names an opposite for any one of them and the records leave d2 empty. 29 lines stay half and are not mapped: the 5 Chinese elements, the 5 Human Design types, the 6 profile lines, the 5 element meeting lines, the 4 debts, and the Ox, Snake, Horse and Pig, whose canon.json charge (resent, joy) is no child emotion. owner_approved stays 0. records stays 408. Every value was read off this run's tools/records.js --gate."
   ],
-  "records": 404,
-  "pass_all": 0,
+  "records": 408,
+  "pass_all": 255,
   "owner_approved": 0,
   "pass_depth": {
-    "D1": 48,
-    "D2": 36,
-    "D3": 0,
-    "D4": 0
+    "D1": 296,
+    "D2": 255,
+    "D3": 296,
+    "D4": 296
   },
   "components_full": {
-    "def": 207,
-    "prov": 51,
-    "joins": 284,
-    "poles": 49,
-    "trig": 49,
-    "beh": 170,
-    "cons": 8,
-    "scene": 41,
-    "inv": 64,
-    "ctr": 0,
-    "rq": 17,
-    "dis": 0,
-    "evc": 50,
-    "rp4": 5
+    "def": 296,
+    "prov": 296,
+    "joins": 374,
+    "poles": 285,
+    "trig": 296,
+    "beh": 296,
+    "cons": 296,
+    "scene": 296,
+    "inv": 296,
+    "ctr": 296,
+    "rq": 296,
+    "dis": 296,
+    "evc": 296,
+    "rp4": 296
   }
 }

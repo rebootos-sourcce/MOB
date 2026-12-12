@@ -4,3 +4,6 @@ slim-check.html
 /deploy
 /.wrangler
 __pycache__/
+
+# agent worktrees: scratch copies of this repo made by the Agent tool, never committed
+.claude/worktrees/

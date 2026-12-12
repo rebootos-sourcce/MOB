@@ -129,6 +129,7 @@ BROWSER = {
 # made again: added to the gates-browser matrix and not here, and R2 failed
 # gates-fast on the pull request's first run.
     'srcmodelpage':  ('node tests/srcmodelpage.js', 20),
+    'cqai009':       ('node tests/cqai009.js', 20),
     'source-alpha-flow': ('node tests/source-alpha-flow.js', 20),
     'practitioner':  ('node tests/practitioner.js', 20),
     'release-screen': ('node tests/release-screen.js', 20),
@@ -157,6 +158,13 @@ BROWSER = {
 # record moves the Whole, one CQ point a level, the Imprints avatar sort, and
 # Complete on the monthly look. Wired the day it lands.
     'avstage3c': ('node tests/avstage3c.js', 20),
+# the Avatar and the masks on one stage, 6 December (tests/avstage.js): the
+# figure left of the masks with no pill to swap one for the other, the left
+# rail's Point and Mask detail, the right rail's Summary, Release and Become,
+# and the four Energy dials. Orphaned at first the same way avatarwhole was;
+# wired into deploy.yml's gates-report matrix the same round this registry
+# entry lands.
+    'avstage': ('node tests/avstage.js', 20),
     'release-percent': ('node tests/release-percent.js', 20),
     'unpack':        ('node tests/unpack.js', 20),
     'recordlink':    ('node tests/recordlink.js', 20),
@@ -301,6 +309,17 @@ BROWSER = {
     'achievements':  ('node tests/achievements.js', 20),
 # Haptics, 6 December. Report only until three green runs.
     'haptics':       ('node tests/haptics.js', 20),
+# The auric field held from engine to paint, 11 December (wire-auric-field):
+# the Avatar's and the Character page's aura must follow auricField(). Real
+# Chromium, in deploy.yml's gates-browser matrix, same R2 rule as fieldwash.
+    'auricfield':    ('node tests/auricfield.js', 20),
+# Record sync turned on behind the person's own yes, 11 December
+# (tests/sync.js): real Chromium, the two-device conflict and consent cases.
+# Added to deploy.yml's gates-report matrix and not here at first, the same
+# miss as srclinepage and srcmodelpage above, caught by R2 on PR #311's own
+# first deploy run. Report only until three green runs, like every gate new
+# to CI.
+    'sync':          ('node tests/sync.js', 20),
 }
 # THE DAY SMOKE SET, each one mutation-tested in BREAKS so a refactor cannot
 # silently return it to report only. OVERRIDDEN, 2 December, his words: "we'll

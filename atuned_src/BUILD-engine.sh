@@ -4,6 +4,7 @@
 set -e
 cd "$(dirname "$0")"
 node ../tools/build-deep-psyche-app.js
+node ../tools/build-recdepth-scoped.js
 OUT="${1:-../engine.js}"
 MODS=$(grep '^engine/' MANIFEST)
 for f in $MODS; do node --check "$f" || exit 1; done

@@ -29,6 +29,22 @@ var VERP=[
    renderer's constant, and a second copy in the drill is a pairing that can
    drift from the one the dial draws. */
 var VERP_VS={aware:'ignore',ignore:'aware',detach:'attach',attach:'detach',intent:'averse',averse:'intent'};
+/* THE LAW THE SIX GATES SIT IN. 12 December. No gate carried a seat, an
+   address or an axis anywhere in the engine, so tools/records.js read all six
+   half joined and the depth drafts said none could be inferred. One was
+   already a row. HARM's E21, The Three Axes, a Law of Human Nature, reads
+   "Every signal routes through three axes: Aware or Ignorant, Detached or
+   Attached, Intentional or Avoidant", which is these six by their own pairs,
+   the same pairs VERP_VS holds. canon.json files it as law 21 with the type
+   "gate" and the opposite "Ignorant, attached, avoidant. The poisons
+   selecting the pole". The book runs the signal through the same three,
+   manuscript line 2664: "Then through the three axes, aware, detached,
+   intentional, or their opposites: ignorant, attached, avoidant."
+   So the seat is a law, on the psyche side. It is not a place in the body:
+   the book gives the gates none, and none is drawn here. Keyed by HARM's
+   code, which is identity. Read by the records registry and nothing else, so
+   no reading, multiplier or surface moves. */
+var VERP_LAW='E21';
 var VERPMULT={aware:0.7, detach:0.6, intent:0.75, ignore:1.3, attach:1.35, averse:1.25};
 var VERPMIX={aware:0,detach:0,intent:0,ignore:0,attach:0,averse:0};
 var VERPCUE={

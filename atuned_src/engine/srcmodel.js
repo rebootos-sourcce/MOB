@@ -119,7 +119,7 @@ function srcModelStrip(text,who){
  s=s.replace(/\+?\d[\d\s().-]{4,}\d/g,function(m){
   if(m.replace(/\D/g,'').length<7)return m;
   n++; return SRC_MODEL_PH.number;});
- srcModelNameParts(who.names).forEach(function(w){
+ srcModelNameParts(who.names).flatMap(function(w){return Array.from(new Set([w,w.normalize('NFC'),w.normalize('NFD')]));}).forEach(function(w){
   var word=SRC_MODEL_WORD_NAMES.indexOf(w.toLowerCase())>=0;
   var re=new RegExp('(^|[^\\p{L}\\p{M}\\p{N}])('+srcModelEsc(w)+')((?:[\'’]s)?)(?=$|[^\\p{L}\\p{M}\\p{N}])','giu');
   s=s.replace(re,function(m,pre,hit,poss){
@@ -231,8 +231,20 @@ function srcModelBudget(month,left){
 function srcModelConsent(stored,by){
  if(!stored||typeof stored!=='object')return '';
  if(stored.c==='no')return 'no';
- if(stored.c==='yes'&&by&&stored.by===by)return 'yes';
+ /* Version 2 grants only the current redacted utterance. Local earlier entries
+    and outbound session/history context need separate, affirmative grants. */
+ if(stored.c==='yes'&&stored.v===2&&by&&stored.by===by&&stored.scopes&&
+    stored.scopes.utterance===true)return 'yes';
  return '';}
+/* THE SECOND GRANT, CQAI-003's own separation of scopes. A yes to the first
+   sentence (srcModelConsent) is a yes to the current turn alone; sending the
+   turns before it is new data leaving the device that sentence never named,
+   so it stays off until its own switch is on, under the same utterance yes
+   (a session grant with no utterance grant is not a grant: revoking the
+   first silently revokes the second too, never leaving a stale 'session' on
+   its own). Answers true only on an unambiguous yes to both. */
+function srcModelConsentSession(stored,by){
+ return srcModelConsent(stored,by)==='yes'&&!!stored&&!!stored.scopes&&stored.scopes.session===true;}
 
 /* A REPLY, OR NOT. Trimmed; the quotation marks a model sometimes wraps its
    answer in come off; a dash used as punctuation becomes a comma, since this
@@ -241,13 +253,50 @@ function srcModelConsent(stored,by){
    paragraph, longer than a reply, or carrying back one of the brackets the
    strip put in, which would print "[name]" at a person. Nothing else in the
    words is changed: whether they may be shown is srcVetLine's to say. */
-function srcModelTake(raw){
+function srcModelTake(raw,recovery){
  var s=typeof raw==='string'?raw.trim():'';
  var q=s.match(/^["“‘'](.*)["”’']$/);
  if(q)s=q[1].trim();
  s=s.replace(/\s*[\u2014\u2013]\s*/g,', ').replace(/\s+-\s+/g,', ');
- if(!s||/[\r\n]/.test(s)||s.length>SRC_MODEL_MAX_REPLY||/\[[a-z]+\]/i.test(s))return '';
+ if(!s||/[\r\n]/.test(s)||s.length>(recovery?SRC_MODEL_MAX_TURN:SRC_MODEL_MAX_REPLY)||/\[[a-z]+\]/i.test(s))return '';
  return s;}
+
+/* A narrow dialogue guard for negotiated recovery, not a semantic judge.
+   A question is not answered by playing it back. Preserve deliberate
+   quotation requests and all other non-identical, potentially useful lines.
+   Any trimmed remainder still has to pass the original evidence gate. */
+function srcModelDialogueLine(line,current,act,previous){
+ var s=String(line||'').trim(),u=String(current||'').trim();
+ if(['question','explain','clarify','complain'].indexOf(act)<0||!u||!s)return {line:s,reason:''};
+ if(act!=='complain'&&/^(?:(?:(?:can|could|would|will) you\s+)?please\s+|(?:can|could|would|will) you\s+)?(?:repeat|quote|say back|read back)\b/i.test(u))return {line:s,reason:''};
+ var norm=function(v){return String(v||'').normalize('NFKC').toLowerCase().replace(/[’‘]/g,"'").replace(/[^\p{L}\p{N}']+/gu,' ').trim();};
+ var key=norm(u),reply=norm(s),prior=norm(previous);
+ // Short explicit questions also require an answer; retain ordinary short affirmations.
+ var questionMark=/[?？]$/.test(u),shortQuestion=act==='question'&&/^(?:why|how|what|when|where|who|which|whose|whom|can you|could you|do you|does that|is it)(?:\s|$)/.test(key);
+ // Match the explicit short request forms already classified by srcRecoveryAct.
+ var shortExplanation=act==='explain'&&/^(?:explain|define|compare)(?:\s|$)/.test(key);
+ var eligible=!!key&&(key.split(/\s+/).length>=3||questionMark||shortQuestion||shortExplanation);
+ if((eligible&&reply===key)||(act==='complain'&&prior&&reply===prior))return {line:'',reason:'echo_hold'};
+ // Consume repeated literal prefixes, not paraphrases. Every remainder still goes through the door.
+ if(eligible&&(questionMark||shortQuestion)){
+  var rest=s,removed=false;
+  // Match the complete question even when the user asked more than one.
+  // A partial match must never consume a different question.
+  while(rest){
+   var marks=/[?？]/g,mark,end=-1;
+   while((mark=marks.exec(rest))){
+    var prefix=norm(rest.slice(0,mark.index+1));
+    if(prefix===key){end=mark.index+1;break;}
+    if(key.indexOf(prefix+' ')!==0)break;
+   }
+   if(end<0)break;
+   rest=rest.slice(end).trim();removed=true;
+   if(!rest||norm(rest)===key)return {line:'',reason:'echo_hold'};
+  }
+  if(removed)return {line:rest,reason:'echo_repair'};
+ }
+ return {line:s,reason:''};
+}
 
 /* THE WORDS A PERSON READS ABOUT IT. One plain sentence before the first
    turn that would ever leave, the plan's term, and the switch that changes
@@ -259,16 +308,24 @@ function srcModelTake(raw){
    read as what is actually true, that the device strips the name first and
    only the stripped words travel. */
 var SRC_MODEL_SAY={
- ask:function(by){return 'Source AI can answer in its own words by sending what you just said, without your name, to '+by+', where minimal data is passed through.';},
+ ask:function(by){return 'Source AI sends only what you just said, with your name removed, to '+by+' for a written reply; earlier entries stay here, words already sent cannot be recalled, and '+by+' handles them under its data policy.';},
  yes:'Send my words',
  no:'Keep them here',
  toggle:function(by){return 'Let '+by+' write Source AI’s replies';},
  saidYes:function(by){return 'Saved. Source AI’s replies are written by '+by+' now. Your name is taken out before anything is sent.';},
  saidNo:'Saved. Source AI’s replies stay on this device.',
+ /* THE SECOND YES, CQAI-003. Off by default, asked for only once the first
+    yes already stands, since a session grant means nothing on its own. */
+ session:function(by){return 'Also let '+by+' see the last few lines of this conversation, not just what you just said, so a reply can answer what you meant instead of only the newest line.';},
+ sessionOn:'Let the last few lines through',
+ sessionOff:'Keep it to one line at a time',
+ savedSessionYes:'Saved. The last few lines of this conversation go with each turn now.',
+ savedSessionNo:'Saved. Only the current line is sent, as before.',
  unsaved:'This browser would not save the choice, so it lasts until this page closes.',
  cap:'This month’s written replies are used up. Source AI answers from this device until the month turns.',
  upstream:'The written reply did not arrive. This reply is from this device.',
  held:'A written reply failed the line check. This reply is from this device.',
+ provider:'The reply provider changed. Source AI is answering from this device until you choose again.',
  off:'Written replies are switched off on the server. Source AI answers from this device.'
 };
 

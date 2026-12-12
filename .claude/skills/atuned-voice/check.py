@@ -213,8 +213,54 @@ NOT_COPY = (
      'reference and never as copy (engine/data/canonrec.js). The names and '
      'members the graph join and the Source AI catalogue read stay under '
      'every gate'),
+    ('RECDEPTH', (),
+     'the depth records, 6 December (engine/data/recdepth.js): a four pass '
+     'research record per child fetter and per named saboteur, quoting the '
+     'book, the engine\'s tables and canon.json word for word, with the '
+     'clinical words and address serials those sources use, written for the '
+     'owner and a reviewer and never for a person. The whole table is set '
+     'aside, by the closure rule below: nothing names it outside its own '
+     'declaration and the lookups in engine/depthtext.js, so no string in it '
+     'can reach a screen. The day a renderer reads it, the rule lapses and '
+     'every line is copy again'),
+    ('RECDEPTH_SCOPED', (),
+     'the scoped depth drafts, 6 December (engine/data/recdepth_scoped.js, '
+     'generated from records/depth/ by tools/build-recdepth-scoped.js): a four '
+     'pass draft per generated and overshot saboteur, hyper complex, descent '
+     'step, mask, archetype, domain and celestial line, and since 11 December '
+     'per Law of Action, compass pole, circle, governor corner, blueprint '
+     'inversion and cascade state, every one reviewState '
+     'draft and ownerApproved false, written for the owner and a reviewer and '
+     'never for a person. On its first run every failure this gate reported '
+     'was in it. The whole table is set aside by the closure rule '
+     'below, and the day a renderer calls one of its routes the rule lapses '
+     'and every line is copy again'),
 )
 NOT_COPY_ROUTES = {
+    # RECDEPTH and RECDEPTH_SCOPED leave their files only through the three
+    # lookups in engine/depthtext.js, which call each other and nothing else.
+    # The graph join (engine/depthreg.js) asks DEPTH_KEYS, keys and a state,
+    # and neither table, so a graph reader is not a reader of the drafts'
+    # text; depthRegOf is. Both tables and depthtext.js are also left out of
+    # the app by BUILD.sh's APP_OMIT, which refuses any app module naming them.
+    # RECDEPTH had no route at all until 6 December, when the one registry
+    # lookup for both depth tables was added; it is the same three names for
+    # both, so the two tables are held one way. A caller of any of them under
+    # atuned_src lapses both rules, by design: that caller is the first
+    # reader, and it has to be named here with a reason. tests/recdepth.js
+    # RD4 holds the same line for RECDEPTH from the other side.
+    'RECDEPTH': (
+        ('depthRegTables', 'the depth tables this build carries, read by the '
+         'three below'),
+        ('depthRegCollide', 'the keys carried by two tables, for the gate'),
+        ('depthRegOf', 'one whole record by its key, a copy, marked draft'),
+    ),
+    'RECDEPTH_SCOPED': (
+        ('depthRegTables', 'the depth tables this build carries, read by the '
+         'three below'),
+        ('depthRegCollide', 'the keys carried by two tables, for the gate'),
+        ('depthRegOf', 'one whole record by its key, a copy, marked draft'),
+    ),
     'PATTERN96': (
         ('PATTERN96_BY_LAYER', 'the same rows split by layer, built beside '
          'the table'),
@@ -325,6 +371,8 @@ def _close(s, i):
 
 
 _NC_KEY = re.compile(r'[A-Za-z_$][\w$]*')
+_NC_LAZY = re.compile(r"get\s+([A-Za-z_$][\w$]*)\s*\(\s*\)\s*\{\s*return\s+onFirstRead\(\s*this\s*,"
+                      r"\s*'\1'\s*,\s*function\s*\(\s*\)\s*\{\s*return\s*\{")
 
 
 def _members(s, i):
@@ -338,6 +386,26 @@ def _members(s, i):
             j = _js_skip(s, i)
             key = s[i + 1:j - 1]
         else:
+            # A VALUE COMPILED ON FIRST READ, 6 December. DESCENT's content
+            # became get content(){return onFirstRead(this,'content',
+            # function(){return {...};});} so the browser compiles it only
+            # when read (engine/data/compass.js). It is still the same
+            # literal, so the walk reads the object the getter returns, and
+            # only in exactly this shape: anything else still ends the walk.
+            g = _NC_LAZY.match(s, i)
+            if g:
+                a = s.index('{', g.end() - 1)
+                b = _close(s, a)
+                end = _close(s, s.index('{', i + len('get ')))
+                if b < 0 or end < 0:
+                    return out
+                out.append((g.group(1), a, b))
+                i = _ws(s, end)
+                if i < n and s[i] == ',':
+                    i = _ws(s, i + 1)
+                elif i < n and s[i] != '}':
+                    return out
+                continue
             m = _NC_KEY.match(s, i)
             if not m:
                 return out

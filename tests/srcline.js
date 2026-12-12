@@ -336,5 +336,25 @@ g('COST · one line, median, in node, warm');
     they draw on a cold repaint */
  ok(med<4,'the median line costs under 4 ms, got '+med.toFixed(3));}
 
+
+g('CR-04 · negotiated model claims cannot borrow fragmented or reported evidence');
+{
+ const recovery=turns=>ctxOf(turns.join('\n'),{kind:'model',last:turns[turns.length-1],evidenceTurns:turns});
+ const quote='You said “tired today”.';
+ ok(!ns(srcVetLine(quote,recovery(['I was tired today.']))).includes(3),'a quotation in one user turn retains quote support');
+ ok(ns(srcVetLine(quote,recovery(['I was tired','Today was better.']))).includes(3),'a quote assembled across user turns is held by rule 3');
+ ok(ns(srcVetLine(quote,recovery(['I was fine.']))).includes(3),'an invented quotation is held by rule 3');
+ const stance='You are afraid of heights.';
+ ok(!ns(srcVetLine(stance,recovery(['I am afraid of heights.']))).includes(12),'a complete first-person stance retains its existing exemption');
+ for(const turns of [['I am not afraid of heights.'],['My sister said I am afraid of heights.'],['I am afraid','of heights.'],['You are afraid of heights.']]){
+  ok(ns(srcVetLine(stance,recovery(turns))).includes(12),'fragment, denial, reported or second-person statement is not an own-state exemption: '+JSON.stringify(turns));
+ }
+ const force='The gym makes you anxious.';
+ ok(!ns(srcVetLine(force,recovery(['The gym makes me anxious.']))).includes(5),'complete direct user wording retains existing agency exemption');
+ ok(ns(srcVetLine(force,recovery(['My sister said the gym makes me anxious.']))).includes(5),'reported assertion cannot acquire an agency exemption');
+ ok(ns(srcVetLine('You should call her.',recovery(['I should call her.']))).includes(5),'imperative never becomes an exemption');
+ ok(!ns(srcVetLine(stance,ctxOf('My sister said I am afraid of heights.'))).includes(12),'existing non-negotiated substring behavior is deliberately unchanged');
+}
+
 console.log('\n===== '+P+' passed, '+F+' failed =====');
 process.exit(F?1:0);

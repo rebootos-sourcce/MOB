@@ -810,9 +810,62 @@ function qrMarkOf(prov,key,pass,tail){
    ============================================================ */
 var QUICK_RELEASE_ENABLED=true;
 var QR_JOURNEY=null;
-/* whether Go may be pressed, and why not. n is how many addresses are
-   ticked for release. why is shown in the panel when ok is false. */
-function qrGoReady(profile,n){
+/* WHAT THE WORDS IN THIS BOX REACH, read fresh every time, 6 December. P0,
+   Lance's own words: "when I type in what I want to run in quick release,
+   the quick release button does not activate." It never could: readiness
+   was n, read from the ordinary Release's own ticked list (stRelModel().sel,
+   driven by the Story tab's last committed entry), never from this box's
+   own text. A person who opened Quick Release and typed straight into it,
+   the one thing the panel invites, could type all day and the button would
+   stay dark, because nothing here ever asked what the typing itself named.
+   parseStory is the same pure, host free reading the Story box already uses
+   for its own live draft preview (stFound); calling it directly on this
+   box's own text, rather than going through stFound's cached fallback,
+   keeps this panel answerable to its own words and nobody else's box.
+   parseStory's own srcSafe gate already empties imprints on unsafe text, so
+   nothing here re-checks safety a second time against a different box. */
+function qrFoundFromText(text){
+ /* qrPlain, the same read the actual Go press checks, 7 December, P0. A
+    plain trim here and a strict qrPlain at the real boundary let the two
+    disagree: a stray control, format or surrogate character, the kind some
+    dictation and autocorrect paths insert and a person never sees, still
+    reads as a feeling word to a loose trim, so the button lit up here and
+    Go, checking the same text with qrPlain, found nothing to work with and
+    refused with qrStartSay('input') on the very press that looked ready.
+    One reading, used here and at the boundary, closes that gap; qrPlain
+    already lived above where a test harness slices this file from
+    (panelCode in tests/quick-release-plan.js starts at QUICK_RELEASE_ENABLED)
+    and is spliced into that sandbox the same way meterBudget already is.
+    parseStory and BY are guarded the same way qrGoReady already guards
+    qrSafetyCheck and friends: an isolated probe of the panel's own markup,
+    with none of the sniffer loaded, reads an empty box rather than
+    throwing. */
+ var t=qrPlain(text,1200);
+ if(!t||typeof parseStory!=='function'||typeof BY==='undefined')return [];
+ var p=parseStory(t), found=[];
+ p.imprints.forEach(function(im){var n=BY[im.node]; if(n&&n.cf&&found.indexOf(n)<0)found.push(n);});
+ return found;
+}
+/* whether Go may be pressed, and why not. n is how many addresses the
+   typed words reach. why is shown in the panel when ok is false and why is
+   not empty; an empty why (nothing typed yet) earns no note, his own
+   instruction, 6 December: "get rid of that tick an address to release."
+
+   TYPED WORDS THAT REACH NOTHING ARE NOT THE SAME AS AN EMPTY BOX, 7
+   December, P0. Before this, n===0 printed the same empty why whether the
+   box was untouched or carried real words Quick Release could not use,
+   crisis words among them: parseStory already reads an unsafe entry as one
+   that named no feeling at all (engine/sniff.js's own documented 17 October
+   change, so a crisis sentence and a blank box produced the identical dead
+   button, in silence, with no route anywhere. qrStartSay's own
+   'safety-route' line already existed for exactly this text, written and
+   tested, and was unreachable from the panel because the button can never
+   be pressed while disabled. This reads text is now passed in so a real,
+   non-empty, non-working entry gets that line, or a plain one when the
+   words simply named nothing Quick Release recognizes, instead of nothing
+   at all. The button stays disabled either way: there is still no address
+   to release, so there is still nothing Go can do. */
+function qrGoReady(profile,n,text){
  if(!QUICK_RELEASE_ENABLED)return {ok:false,why:'Not available yet. Regular Release is still available below.'};
  if(typeof qrSafetyCheck!=='function'||typeof qrRuleReviewer!=='function'||typeof qrCompose!=='function')
   return {ok:false,why:'Quick Release review is not available. Regular Release is still available below.'};
@@ -821,12 +874,20 @@ function qrGoReady(profile,n){
  if(!profile||(typeof showOnly==='function'&&showOnly()))return {ok:false,why:'Open your own profile to use Quick Release.'};
  var b=meterBudget(profile);
  if(!b.allow||!(b.left>0))return {ok:false,why:'No patterns left in your allowance.'};
- /* below, not above, 5 December. stRelPanel (ui/storyui.js) draws this
-    panel first and the list after it, the only place it is drawn, so
-    "above" pointed at empty space. Nobody saw it while the list arrived
-    ticked; since the release asks which addresses fit (ASKED, NOT PICKED,
-    stRelModel) every fresh entry shows it. */
- if(!(n>0))return {ok:false,why:'Tick an address below to release.'};
+ if(!(n>0)){
+  /* NOTHING TYPED YET IS NOT A REFUSAL, 6 December. An empty box earns no
+     printed reason; the box itself, empty, says it. raw, a plain trim,
+     decides only that: it is never what decides whether the words
+     underneath are usable, which is qrPlain's question, 7 December, the
+     same one qrFoundFromText above and the real Go press both ask. */
+  var raw=typeof text==='string'?text.trim():'';
+  if(!raw)return {ok:false,why:''};
+  var t=qrPlain(text,1200);
+  if(!t)return {ok:false,why:'That text has a character Quick Release cannot read. Try retyping it.'};
+  if(typeof srcSafe==='function'&&(srcSafe(t)||srcSafe(t.normalize('NFKC'))))
+   return {ok:false,why:qrStartSay('safety-route')};
+  return {ok:false,why:'Nothing here names what Quick Release reads yet. Regular Release is still available below.'};
+ }
  return {ok:true,why:''};}
 /* lines said per half, read off the acknowledged count the way relCounts
    reads the ordinary walker: each plan key said dose times, in plan order */
@@ -959,7 +1020,7 @@ function qrAllSaid(profile,pick){
  return !!(pick&&pick.length)&&pick.every(function(n){
   return CHAN.every(function(c){return meterNext(profile,n.i,c[0]+c[2])<0;});});}
 function qrGo(text,ids,limit){
- var ready=qrGoReady(CURP,(ids||[]).length);
+ var ready=qrGoReady(CURP,(ids||[]).length,text);
  if(!ready.ok){status(ready.why,'fail');return Promise.resolve(qrFail('not-ready'));}
  var t=qrPlain(text,1200);
  if(!t){status(qrStartSay('input'),'fail');return Promise.resolve(qrFail('input'));}
@@ -1040,11 +1101,16 @@ function qrPanelGiftHtml(profile,limit){
  return '<button type="button" class="qr-gift" id="qr-allowance" data-tip-k="'+k+'" data-tip="'+esc(tip)+'" aria-label="'+esc(k+'. '+tip)+'">'
   +'<svg viewBox="0 0 24 24" aria-hidden="true">'+(gift?QR_GIFT_GL:'<circle cx="12" cy="12" r="8"/>')+'</svg>'
   +'<span data-say="value">'+(a?a.left+' left':'\u2013')+'</span></button>';}
-/* n is how many addresses are ticked, and draft the words already in the box,
-   so a repaint of the panel never empties what a person was typing */
+/* n, the caller's own count, is no longer read: a box answerable to another
+   list is exactly the P0 this fixed, 6 December. draft, the words already
+   in the box, is parsed fresh here with the same pure reading the live
+   oninput handler below uses, so the first paint and every one after it
+   agree on what counts. the parameter stays so a caller passing the old
+   shape does not throw; it is simply unused now. */
 function qrPanelHtml(profile,limit,n,draft){
  limit=qrPanelLimit(limit);
- var g=qrGoReady(profile,n), off=g.ok?'':' disabled', said=g.ok?'':' aria-describedby="qr-unavailable"';
+ var g=qrGoReady(profile,qrFoundFromText(draft).length,draft), off=g.ok?'':' disabled',
+  said=(!g.ok&&g.why)?' aria-describedby="qr-unavailable"':'';
  return '<section class="qr-panel" aria-label="Quick Release">'
   /* A SECTION HEADER, NOT A SECOND BUTTON LABEL, Imprints pass, 4 December.
      "What needs to be released?" sat in bold over the box and "Quick Release"
@@ -1076,12 +1142,14 @@ function qrPanelHtml(profile,limit,n,draft){
    if(!cells)return '<div class="qr-controls"><label class="qr-patterns"><span>Patterns</span>'+sel+'</label></div>';
    return '<div class="qr-controls rel-fields st-fields" style="--fldn:'+(2+stSoundN())+'">'
     +stPaceFld('qr')+stFld('dose','Patterns',sel)+stSoundFlds('qr')+'</div>';})()
-  +(g.ok?'':'<p id="qr-unavailable" class="qr-note">'+esc(g.why)+'</p>')
+  +((!g.ok&&g.why)?'<p id="qr-unavailable" class="qr-note">'+esc(g.why)+'</p>':'')
   +'<button class="st-go" id="qr-go" type="button"'+off+said+'>Quick Release</button>'
   +'</section>';
 }
-/* readIds, optional, answers the addresses ticked now; Go is bound only
-   when the panel was drawn ready, and asks again on the press */
+/* readIds is accepted but no longer called for the Go press: ids now come
+   from this box's own text (qrFoundFromText), the same fix as above, so a
+   stale or unrelated list can never again decide whether typed words run.
+   Kept in the signature only so an older call site does not throw. */
 function qrPanelBind(host,readProfile,readIds){
  var limit=host.querySelector('#qr-limit'),note=host.querySelector('#qr-allowance');
  if(!limit||!note)return;
@@ -1092,9 +1160,27 @@ function qrPanelBind(host,readProfile,readIds){
   note.setAttribute('data-tip',tip);
   note.setAttribute('aria-label',note.getAttribute('data-tip-k')+'. '+tip);
  };
- var go=host.querySelector('#qr-go'),box=host.querySelector('#qr-text');
- if(go&&box&&typeof readIds==='function')go.onclick=function(){
+ var go=host.querySelector('#qr-go'),box=host.querySelector('#qr-text'),
+  unavail=host.querySelector('#qr-unavailable');
+ /* THE LIVE FIX ITSELF, 6 December. Nothing in this panel ever told the
+    button what had just been typed; this is the one line that does,
+    on every keystroke, through the exact same qrGoReady the first paint
+    used, so the two can never disagree. */
+ if(go&&box)box.oninput=function(){
+  var g=qrGoReady(readProfile(),qrFoundFromText(box.value).length,box.value);
+  go.disabled=!g.ok;
+  if(g.ok||!g.why){
+   if(unavail){unavail.remove();unavail=null;}
+   box.removeAttribute('aria-describedby'); go.removeAttribute('aria-describedby');
+  } else {
+   if(!unavail){
+    unavail=document.createElement('p'); unavail.id='qr-unavailable'; unavail.className='qr-note';
+    go.insertAdjacentElement('beforebegin',unavail);}
+   unavail.textContent=g.why;
+   box.setAttribute('aria-describedby','qr-unavailable'); go.setAttribute('aria-describedby','qr-unavailable');
+  }};
+ if(go&&box)go.onclick=function(){
   if(go.disabled)return;
-  qrGo(box.value,readIds(),+limit.value);};
+  qrGo(box.value,qrFoundFromText(box.value).map(function(n){return n.i;}),+limit.value);};
 }
 

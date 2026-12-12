@@ -4829,7 +4829,9 @@ console.log('\n=== sign in, against a stub of the real server, and keeps nothing
  ok(!seen.some(s=>s.email==='probe@example'||s.email==='new@example.invalid'),'and neither of those two was sent');
  ok(o.taken[0]==='An account already uses that email. Log in instead.','a taken email names the way out, got '+JSON.stringify(o.taken));
  ok(o.noSessionYet,'nothing is held after seven refusals');
- ok(o.good[0]==='Signed in as probe@example.invalid. Your story stays on this device; it does not come over from another one yet.'&&o.good[1]==='ok','a sign in says who, got '+JSON.stringify(o.good));
+ /* since 21 November sync is on behind a yes, so a device this account has
+    never synced names the switch instead of saying the story cannot come over */
+ ok(o.good[0]==='Signed in as probe@example.invalid. Your story stays on this device. To open it on your other devices, turn on Keep my record on my account, under Account.'&&o.good[1]==='ok','a sign in says who, got '+JSON.stringify(o.good));
  ok(/"token":"t-probe"/.test(o.heldAfter)&&/probe@example.invalid/.test(o.heldAfter),'the session is held under its own key, got '+o.heldAfter);
  ok(o.recordSame&&o.exportClean&&o.diskClean,'and never on the record: the profile, its export and the profile store carry no token');
  ok(!o.pwLeak,'no password typed in any attempt reaches storage');
@@ -4854,7 +4856,7 @@ console.log('\n=== sign in, against a stub of the real server, and keeps nothing
   'the forgotten password says the server\'s one answer for both cases, got '+JSON.stringify(o.forgot));
  ok(seen.some(x=>x.u==='/v1/auth/forgot'&&x.email==='probe@example.invalid'),'and the request reached the server');
  ok(o.cardWrong&&o.cardWrong[0]==='No account matches that email and password.','the card shows a refusal, got '+JSON.stringify(o.cardWrong));
- ok(o.cardIn&&o.cardInSaid[0]==='Signed in as probe@example.invalid. Your story stays on this device; it does not come over from another one yet.'&&/t-probe/.test(o.cardHeld),'a yes closes the card, says who, and holds the session');
+ ok(o.cardIn&&o.cardInSaid[0]==='Signed in as probe@example.invalid. Your story stays on this device. To open it on your other devices, turn on Keep my record on my account, under Account.'&&/t-probe/.test(o.cardHeld),'a yes closes the card, says who, and holds the session');
  ok(o.bootSkipped,'a person already signed in is not shown the door');
  /* Manage billing used to answer "not built yet. Email support" on every
     press. It goes to /v1/billing/portal now, through ui/auth.js. */
@@ -6088,14 +6090,26 @@ const kh=await page.evaluate(async()=>{
  CURP.avatar={built:true,at:new Date().toISOString(),pairs:[{be:'Someone who stays close when it gets hard.',notbe:line,seat:'Heart'}]};
  CURP.story={entries:[{t:new Date().toISOString(),text:line,imprints:1,bands:{}}]};
  AV.seat='Heart'; AV.face='story'; AV.tag=null; AV.tagOpen=false; renderAvatar();
- const host=document.getElementById('avbody'), $=s=>host.querySelector(s);
+ /* the seven points, the tags and the menu are the left rail's Point
+    section since 11 December (his red pen), so the page is the host */
+ const host=document.body, $=s=>host.querySelector(s);
  o.lede=($('.avh-lede')||{}).textContent;
- o.rings=host.querySelectorAll('.avh [data-avsat]').length;
+ o.rings=host.querySelectorAll('#avinsp .avin-pick [data-avsat]').length;
  o.prose=!!$('.avs-story');
  /* since round LO the menu sits under the ring and the two boxes take the
-    ring's two sides, so what the ring must out measure is either column */
- o.hero=$('.avh').getBoundingClientRect().width;
- o.menu=Math.max(...[...host.querySelectorAll('.avh-side')].map(x=>x.getBoundingClientRect().width));
+    ring's two sides, so what the ring must out measure is either column.
+    NOT SINCE 6 DECEMBER: his one stage layout puts the figure and the masks
+    in two even halves of one frame (avHero, ui/avatarui.js), and the two
+    boxes moved to the work row under it. This kept comparing the ring with
+    those boxes, and at 1600 with both rails open the work row stands two
+    across, so a box measured 430 against a ring of 405 that filled its half
+    to the pixel: the check failed on a ring that could not be larger
+    without breaking the even halves he ruled. KH's "the majority of the
+    space" now reads as the ring filling its own half and out measuring
+    what stands beside it, the mask hero. */
+ o.hero=$('#avbody .avb-fig').getBoundingClientRect().width;
+ o.half=$('#avbody .avs-fighalf').getBoundingClientRect().width;
+ o.menu=Math.max(...[...host.querySelectorAll('.avmk-hero')].map(x=>x.getBoundingClientRect().width));
  o.tags=[...host.querySelectorAll('[data-avtag]')].map(x=>x.dataset.avtag);
  o.charge=avLexOf('Heart','Charge');
  $('[data-avtagadd]').click();
@@ -6134,8 +6148,9 @@ const kh=await page.evaluate(async()=>{
    all, not merely emptied, so the check now holds the opposite: the host
    carries no lede element rather than one line held constant. */
 ok(kh.lede===undefined,'Becoming carries no lede any more, round LV, got '+kh.lede);
-ok(kh.rings===7&&!kh.prose,'seven rings to select, and no seat prose, got '+kh.rings+' rings, prose '+kh.prose);
-ok(kh.hero>kh.menu,'the ring takes more of the row than either column beside it, '+Math.round(kh.hero)+' against '+Math.round(kh.menu));
+ok(kh.rings===7&&!kh.prose,'seven points to select in the Point section, and no seat prose, got '+kh.rings+' rings, prose '+kh.prose);
+ok(kh.menu>0&&kh.hero>=kh.half-1,'the figure fills its half of the stage, no ring round it, figure '
+ +Math.round(kh.hero)+' in a half of '+Math.round(kh.half)+', mask hero '+Math.round(kh.menu));
 ok(kh.tags.includes('Sad')&&kh.tags.includes('Happy')&&kh.tags.includes('Rejection'),
  'the found tags are the fetter, its replacement state and the fetter the words named, got '+JSON.stringify(kh.tags));
 ok(!kh.tags.includes('Martyrdom')&&!kh.tags.includes('Separation'),
@@ -9046,27 +9061,22 @@ await require('./stfull.js').stRailPixelGate(browser,FILE,ok,booted);
 console.log('\n=== when voice cannot run, the Journal still takes words ===');
 await require('./voicefall.js').voiceFallGate(browser,FILE,ok,booted);
 
-/* THE INSIGHT WELL TALKS, tests/stksay.js, 17 November, NOT CALLED HERE,
-   19 November, extraction of integ/wave-b. His words on the feature itself:
-   "if i press it, i can talk to source ai about the parent and children and
-   how it works through me and run a protocol to release it." It is built
-   against the stack's own per-tier summary row (Built from, Feeds, Reading,
-   railStkKids/railStkParent/insightSpeak, ui/ui.js), which the insight-rail
-   unnesting (18 November, "Let's unnest them") removed outright: the well
-   and insightSay are gone, the rail is six flat levels of bars with no
-   per-tier summary left for the button to sit on. Calling stkSayGate here
-   is not a report of failure, it is a crash: #stksay never exists, so its
-   own page.click times out after 30 seconds and throws past this call's own
-   try-free await, taking down every later section of this file with it, a
-   blocking gate, not a report-only one. Reproduced directly: node
-   tests/stksay.js alone reads 2 passed, 4 failed, then "the gate threw",
-   exit 1, not a hang and not a silent pass. tests/stksay.js itself stays,
-   unregistered in CI, as the record of what the button is meant to do; it
-   needs a real decision on where it attaches in the unnested rail (the new
-   top-of-rail reading, a per-bar affordance, or a redesign) before it is
-   called from anywhere again. floors.json's own "stksay" floor is removed
-   in the same change: a floor for a gate that cannot reach the real page is
-   the same defect as a number typed into one that can. */
+/* THE INSIGHT WELL TALKS: resolved, 8 December. tests/stksay.js, 17
+   November, built one button on the stack's own per-tier summary row
+   (railStkKids/railStkParent/insightSay, the old ui/ui.js); the insight-rail
+   unnesting, 18 November, removed that row outright, and this file stopped
+   calling the gate the same day (that entry stood here until this one,
+   "needs a real decision on where it attaches... before it is called from
+   anywhere again"). The decision landed 1 December, in ui/stksay.js's own
+   "THE FIELD'S TALK": the control moved to the ring already in the Insight
+   panel's corner, #sumhello, reading the panel's actual current selection.
+   It is built, shipped and gated, tests/sumtalk.js, its own file, called
+   directly from deploy.yml rather than from here. The old
+   per-row functions and tests/stksay.js, which existed only as "the record
+   of what the button is meant to do" pending that decision, are retired now
+   that the decision is built; tests/sumtalk.js's own N5 section carries the
+   one piece of that file's coverage (the stkSayIntent command table) that
+   survives the control it was written for. */
 
 /* TYPE INSTEAD, tests/typein.js, 4 November. His words: "We should probably
    just add the typing panel, closed, to the bottom of the journal. And if a

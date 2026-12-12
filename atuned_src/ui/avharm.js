@@ -65,6 +65,50 @@ function avhBetween(i){
  var a=Date.parse(AVH.fr[i-1].t), f=AVH.fr[i], b=f.t?Date.parse(f.t):Infinity;
  return AVH.tl.filter(function(x){var t=Date.parse(x.t); return x.type!=='reading'&&t>a&&t<=b;});}
 
+/* ---------------- the stage, rewound ----------------
+   AVF-35, 10 December: a past stop on the strip rewound the number and
+   nothing beside it, so the Point section in the left rail went on
+   printing today's charge under a signature from November.
+
+   WHAT A ROW CAN REWIND IS WHAT IT KEPT, and a row keeps seven clear
+   shares (sc, snapshot in engine/schema.js) and nothing per address. A
+   point's clear share is seatRows' open, one less its weight
+   (engine/compute.js), so the weight at each of the seven comes back off
+   the row exactly, to the three places the row rounds it to: the Point
+   section's Charge, and the size of each of the seven points on the figure
+   (avFigPts), both read r.seats[].weight and nothing else of the reading.
+   What a row never kept is not rebuilt: the stories under a mask, which
+   address is held, a seat's cleared share. Those are taken off the
+   synthetic reading and its areas, so a renderer reading one finds nothing
+   rather than finding today's value standing in for November's, and the
+   Point section prints its dash for them.
+
+   A NEW, NARROW OBJECT AND NEVER A COPY OF r. A copy would carry every
+   live field the row did not keep, and a renderer reading one of those
+   would draw today under a past date with nothing to say so. Nothing here
+   writes: not W, not S, not CURP, not the live r, which the caller still
+   holds and gets back the moment the strip is on Now. */
+function avhFrameR(sig){
+ if(!sig||!Array.isArray(sig.comps))return null;
+ var seats=[];
+ sig.comps.forEach(function(c){
+  var b=PMBANDS.filter(function(x){return x.k===c.k;})[0];
+  if(b&&typeof c.sc==='number')seats.push({seat:b.b, weight:Math.round((1-c.sc)*1000)/1000, open:c.sc});});
+ return seats.length===sig.comps.length?{seats:seats, unread:false, past:true}:null;}
+/* the state the page draws, at the frame the strip shows: st itself on
+   Now, on any other view, and for a reading nobody has made */
+function avhStage(st){
+ if(typeof AV==='undefined'||AV.sub!=='harm'||!st||!st.r||st.r.unread||!avhPast())return st;
+ var f=AVH.fr[avhIdx()], r=avhFrameR(f.sig); if(!r)return st;
+ var o={}, k; for(k in st)o[k]=st[k];
+ o.areas={}; for(k in st.areas){var a={}, j; for(j in st.areas[k])a[j]=st.areas[k][j]; a.held=null; a.pct=null; o.areas[k]=a;}
+ o.r=r; o.past=f;
+ return o;}
+/* THE STAGE ON THIS VIEW is the Avatar's own since 11 December (avHero,
+   renderAvatar's 'harm' branch): Harmonics is a switch over the Avatar now,
+   not a second stage, so the figure and the mask hero it rewinds are the
+   ones Becoming draws. avFigMount and avMaskStage read avhStage, which is
+   what AVF-35 built, so the past frame still reaches both. */
 /* ---------------- the glyph ----------------
    AVF-16: "The persistent glyph is shape only, with no number: a one-stroke
    Lissajous from the two strongest components, ratio capped at 7, drawn as
@@ -144,7 +188,14 @@ var AVH_INFO='<circle cx="12" cy="12" r="9.2"/><path d="M12 11v5.4"/><circle cx=
 function avHarmHTML(st){
  var F=avhFrames(st); AVH.fr=F.fr; AVH.tl=F.tl;
  var i=avhIdx();
- if(i<0)return '<section class="av-card avhm avhm-none" aria-label="Harmonics"><p class="avr-none" data-say="empty">Answer the questions or write a story, and your harmonic signature shows here.</p></section>';
+ /* THE BLANK STATE MIRRORS BECOMING'S, 11 December, the 6 December review:
+    nothing read put one line of type on an empty page, where Becoming on the
+    same profile shows the figure with its points dotted and the mask's grid
+    unfilled, the shape a reading will fill. So the stage stands here too,
+    unread, and the card carries the glyph's own dotted ring, the one the pill
+    already wears for a reading nobody has made, over the line. */
+ if(i<0)return '<section class="av-card avhm avhm-none" aria-label="Harmonics">'
+  +avSvg(AVH_DOTS,'avhm-g0')+'<p class="avr-none" data-say="empty">Answer the questions or write a story, and your harmonic signature shows here.</p></section>';
  var f=AVH.fr[i], sig=f.sig, past=!f.now;
  var tot=sig.comps.reduce(function(a,c){return a+c.p;},0)||1;
  var rows=sig.comps.map(function(c){
@@ -192,7 +243,7 @@ function avhSayHTML(i){
  if(!L.length)return '';
  var mk=(typeof srcMark==='function')?srcMark('Source AI read these lines off your saved readings. They say what moved, never why.'):'';
  return '<div class="avhm-ai" aria-label="Source AI"><div class="avai-hd">'+mk+'<b>Source AI</b></div>'
-  +L.map(function(o){return '<p class="avhm-ln src-ai" data-say="reading" data-avhcite="'+esc(o.cite.join(' '))+'">'+esc(o.line)+'</p>';}).join('')+'</div>';}
+  +L.map(function(o){return '<p class="avhm-ln src-ai" data-say="reading" role="button" tabindex="0" data-avhcite="'+esc(o.cite.join(' '))+'">'+esc(o.line)+'</p>';}).join('')+'</div>';}
 function avhNextHTML(st){
  var d=avhNext(st); if(!d)return '';
  return '<div class="avhm-next" style="--c:'+d.c+'">'
@@ -202,15 +253,50 @@ function avhNextHTML(st){
 /* the drill behind the info ring: what the number is, what goes into it,
    its unit and which version of the arithmetic made it. A drill the person
    opened, so its sentences are allowed here and nowhere on the surface. */
+/* ON THE AVATAR IT IS THE POINT SECTION'S, ported 6 December from branch
+   avatar-finish-6dec (5b296bcb). rdShell writes into Selection, which this
+   tab hides, so this card opened into a 0 by 0 box from the day it shipped.
+   avDrill (ui/avatarui.js) puts it on the Point section, in the left rail
+   since the same day, and that rail opens on this tab. Anywhere else it is
+   still rdShell's. */
 function avhInfo(){
- var i=avhIdx(); if(i<0||typeof rdShell!=='function')return;
- var f=AVH.fr[i];
- rdShell('<div class="pm-eye">Harmonic signature</div>'
-  +'<p class="ad-p">'+unpSay('harmonic signature')+'</p>'
-  +'<p class="ad-p"><b>Inputs.</b> The clear share at each of the seven points, Crown first. A point fully released counts whole and a loaded one counts less.</p>'
-  +'<p class="ad-p"><b>Units.</b> Hertz. Each point\'s note comes from its point tone, and the number is the average of the seven notes, each weighted by its clear share squared.</p>'
-  +'<p class="ad-p"><b>Version.</b> Algorithm '+f.sig.alg+', fingerprint '+esc(f.sig.short)+'. Two people can share a fingerprint, so it never names anyone.</p>'
-  +'<p class="ad-p"><b>Shown.</b> '+esc(avhWhenNm(f))+', '+Math.round(f.hz)+' Hz.</p>');}
+ var i=avhIdx(); if(i<0)return;
+ var f=AVH.fr[i], onAv=typeof avDrill==='function'&&typeof S!=='undefined'&&S.tab===TAB.INTAKE;
+ if(!onAv&&typeof rdShell!=='function')return;
+ var h='<div class="pm-eye">Harmonic signature</div>'
+  +'<p class="ad-p avin-p">'+unpSay('harmonic signature')+'</p>'
+  +'<p class="ad-p avin-p"><b>Inputs.</b> The clear share at each of the seven points, Crown first. A point fully released counts whole and a loaded one counts less.</p>'
+  +'<p class="ad-p avin-p"><b>Units.</b> Hertz. Each point\'s note comes from its point tone, and the number is the average of the seven notes, each weighted by its clear share squared.</p>'
+  +'<p class="ad-p avin-p"><b>Version.</b> Algorithm '+f.sig.alg+', fingerprint '+esc(f.sig.short)+'. Two people can share a fingerprint, so it never names anyone.</p>'
+  +'<p class="ad-p avin-p"><b>Shown.</b> '+esc(avhWhenNm(f))+', '+Math.round(f.hz)+' Hz.</p>';
+ if(onAv)avDrill('milestone',h); else rdShell(h);}
+/* A READING, the drill behind one of Source AI's lines, AVF-S3a, ported 11
+   December from the 6 December branch (5b296bcb), which wrote it against the
+   pill layout and stopped. The line again, wearing the mark and src-ai
+   together, and each thing it was read off by name and date, off the line's
+   own cite, so a person can see it was made from their record and nothing
+   else. A cite nobody can name is shown as what it is rather than dropped. */
+var AVH_TL_NM={first:'A first release', mark:'A mark', evidence:'Practice', outcome:'An outcome',
+ log:'A practice entry', review:'Your monthly look'};
+function avhItemWhen(t){return (typeof recWhen==='function')?recWhen(t):String(t).slice(0,16).replace('T',' ');}
+function avhCiteNm(c){
+ if(c==='now')return ['Your reading now',''];
+ var m=/^([a-z]+):(.*)$/.exec(c);
+ if(m&&AVH_TL_NM[m[1]]){var x=AVH.tl.filter(function(y){return y.type===m[1]&&String(y.id)===m[2];})[0];
+  return [AVH_TL_NM[m[1]], x?avhItemWhen(x.t):''];}
+ if(!isNaN(Date.parse(c)))return ['A saved reading', avhItemWhen(c)];
+ return [c,''];}
+function avhLineDrill(el){
+ if(typeof avDrill!=='function'||!el)return;
+ var line=el.textContent, cites=String(el.getAttribute('data-avhcite')||'').split(' ').filter(Boolean);
+ if(typeof srcLineOk==='function'&&!srcLineOk(line,{kind:'reading', text:'', ledger:null, target:null}))return;
+ var mk=(typeof srcMark==='function')?srcMark('Source AI read this line off your saved readings. It says what moved, never why.'):'';
+ avDrill('reading','<div class="avai-hd">'+mk+'<b>Source AI</b></div>'
+  +'<p class="avin-p src-ai">'+esc(line)+'</p>'
+  +'<p class="avin-h">Read from</p>'
+  +(cites.length?'<ul class="avin-list">'+cites.map(function(c){var n=avhCiteNm(c);
+    return '<li><span>'+esc(n[0])+'</span><i>'+esc(n[1])+'</i></li>';}).join('')+'</ul>'
+   :'<p class="avin-p">Nothing on the record. That is what the line says.</p>'));}
 
 /* ---------------- the strip ----------------
    Scrubbing writes nothing and is silent: it stops a sound that is
@@ -228,7 +314,11 @@ function avhAt(j){
 /* a frame other than now is shown: every control that would write says so
    and does nothing. Caught on the way down, before the control's own
    handler, so no writer needs to know this page has a past. */
-var AVH_WRITES='[data-avhnext],.avs-who .avw button,.avs-who .avw input,.avs-who .avw textarea,.avi-ed button';
+/* a mask's sign is here since AVF-35, and picking one writes CURP.ui
+   (uiSet), so it waits for Now like every other writer */
+/* and the two names are the right rail's since 11 December, guarded there
+   by avhGuard on each rail host avBind is run on */
+var AVH_WRITES='[data-avhnext],[data-avmask],.avi button,.avi input,.avi textarea,.avi-ed button';
 function avhGuard(host){
  if(host.__avhGuard)return; host.__avhGuard=true;
  host.addEventListener('click',function(e){
@@ -246,6 +336,11 @@ function avhBind(host,st){
   avhPlay(f);};
  var nw=q('[data-avhnow]'); if(nw)nw.onclick=function(){avhAt(AVH.fr.length-1);};
  var inf=q('[data-avhinfo]'); if(inf)inf.onclick=avhInfo;
+ /* a line is a press that opens what it was read from (avhLineDrill), by
+    keyboard too, since it is a paragraph and not a button by nature */
+ host.querySelectorAll('[data-avhcite]').forEach(function(ln){
+  ln.onclick=function(){avhLineDrill(ln);};
+  ln.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault(); avhLineDrill(ln);}};});
  var tl=q('[data-avhtl]');
  if(tl){
   tl.onkeydown=function(e){
@@ -306,6 +401,12 @@ function avhBind(host,st){
    (insHarmGate, ui/insharm.js), so two sounds of one field never overlap.
    ============================================================ */
 var AVH_CEIL=0.06, AVH_MAX_S=20, AVH_IN=0.35, AVH_OUT=0.08;
+/* the arpeggio's step, AVF-38: 90 ms, a sixteenth at about 167 a minute.
+   Under 60 the seven smear back into one onset, and over 120 the last voice
+   starts after tests/avharm.js's own 700 ms look at a press, so a person
+   pressing Play and hearing nothing for most of a second would read it as
+   broken. Seven voices take 540 ms to arrive, inside the first rise. */
+var AVH_STEP=0.09;
 var AVH_WHY={quiet:'Play is silent while Quiet is on.', release:'Play waits until the release ends.',
  voice:'Play waits until Source AI stops speaking.', 'no audio':'This browser gave Play no audio.',
  none:'Answer the questions or write a story, and there is a signature to play.'};
@@ -348,13 +449,31 @@ function avhStart(ac,sig){
   if(typeof relAudioVolume==='function'){var v=relAudioVolume('toneVolume'); if(Number.isFinite(v))avhRamp(AVH.master.gain,ac,Math.max(0,Math.min(1,v)),0.03);}
   var V=ahsVoices(sig,AVH_CEIL);
   if(!V.length){avhStop('empty'); return;}
+  /* ARPEGGIATED, NOT HELD, AVF-38, 10 December. All seven started on one
+     currentTime, and the sound director's critical band (ERB) measurement
+     found that onset genuinely rough at several common readings: seven
+     sines landing in one instant inside each other's bands is heard as a
+     beat, not a chord. Each voice now starts AVH_STEP after the one under
+     it, lowest first, and its own rise starts at its own start, so the
+     signature is laid in from Root up. The seat anchors fall from Crown to
+     Root (FLOWSEAT, Crown first), so pitch order and seat order from the
+     root are one order here; rising was picked over falling because a
+     signature built up from its lowest note reads as an arpeggio and one
+     poured in from the top reads as a fall. A silent point is no voice
+     (ahsVoices), so the steps close up over the voices that sound and
+     never leave a gap. The levels, the ceiling and the bound are untouched,
+     and so is avhStop: it ramps from currentTime, which cancels a rise not
+     yet begun at the zero it holds, and a stop scheduled before a voice's
+     start means that voice never sounds at all. */
   var t=ac.currentTime;
-  AVH.voices=V.map(function(v){
-   var o=ac.createOscillator(), g=ac.createGain();
+  var up=V.map(function(v,i){return i;}).sort(function(a,b){return V[a].hz-V[b].hz||a-b;}), at={};
+  up.forEach(function(i,j){at[i]=t+j*AVH_STEP;});
+  AVH.voices=V.map(function(v,i){
+   var o=ac.createOscillator(), g=ac.createGain(), t0=at[i];
    o.type='sine'; o.frequency.setValueAtTime(v.hz,t); g.gain.setValueAtTime(0,t);
-   o.connect(g); g.connect(AVH.master); o.start(t);
-   g.gain.setTargetAtTime(v.amp,t,AVH_IN);
-   return {hz:v.hz, lv:v.amp, o:o, g:g};});
+   o.connect(g); g.connect(AVH.master); o.start(t0);
+   g.gain.setTargetAtTime(v.amp,t0,AVH_IN);
+   return {hz:v.hz, lv:v.amp, o:o, g:g, at:t0-t};});
   clearTimeout(AVH.end); AVH.end=setTimeout(function(){avhStop('end');},AVH_MAX_S*1000);
  }catch(e){avhStop('fail'); status(AVH_WHY['no audio']);}}
 /* down on a short curve and stopped after it has passed eight time
@@ -383,11 +502,20 @@ function avhState(){
  var ac=AVH.ac;
  return {on:AVH.on, voices:AVH.voices.length, hz:AVH.voices.map(function(v){return v.o.frequency.value;}),
   lv:AVH.voices.map(function(v){return v.lv;}), sum:AVH.voices.reduce(function(a,v){return a+v.lv;},0),
-  gain:AVH.voices.map(function(v){return v.g.gain.value;}), ctx:ac?ac.state:'none', why:AVH.why||'', seq:AVH.seq,
+  gain:AVH.voices.map(function(v){return v.g.gain.value;}), at:AVH.voices.map(function(v){return v.at;}), step:AVH_STEP,
+  ctx:ac?ac.state:'none', why:AVH.why||'', seq:AVH.seq,
   shared:!!ac&&typeof BED_AC!=='undefined'&&ac===BED_AC, ceil:AVH_CEIL, max:AVH_MAX_S};}
 
 /* ---------------- the look ---------------- */
 AV_CSS+='\n'+[
+ /* the lens on this view, AVF-35: the hero's own size, so the two halves are
+    one weight, and the Becoming lens's own edge */
+ /* a past frame said so with a dashed stage edge until the stage lost its
+    edge, 11 December; the figure greying (.avf.was, below) and the mask's
+    not-recorded grid say it now */
+ '.avf.was .avf-bm{opacity:.3;filter:grayscale(1)}',
+ '.avf.was .avf-ov,.avf.was .avf-aura{visibility:hidden}',
+ '.avhm-g0{display:block;width:64px;height:64px;margin:0 auto;fill:none;stroke:var(--dim);stroke-width:1.2}',
  '.avhm-top{position:relative}',
  '.avhm-info{position:absolute;right:0;top:50%;transform:translateY(-50%);width:var(--tap);height:var(--tap);display:inline-flex;align-items:center;justify-content:center;border:0;background:none;color:var(--dim);cursor:pointer;border-radius:50%}',
  '.avhm-info:hover,.avhm-info:focus-visible{color:var(--ink)}',
@@ -409,9 +537,14 @@ AV_CSS+='\n'+[
  /* a past frame looks past: a dashed edge and the number in --mid */
  '.avhm-past{border-style:dashed}',
  '.avhm-past .avhm-n{color:var(--mid)}',
+ /* and the Point section read at that frame wears the same past (avhStage) */
+ '#avinsp.avin-was .avin-v{border-style:dashed}',
+ '#avinsp.avin-was .avin-n{color:var(--mid)}',
  '.avhm-ai{display:flex;flex-direction:column;gap:8px;padding-top:4px;border-top:1px solid var(--edge-2)}',
  '.avhm-ai .avai-hd{display:flex;align-items:center;gap:8px;padding-top:12px}',
  '.avhm-ln{margin:0;font-size:15px;line-height:1.5}',
+ '.avhm-ln[data-avhcite]{min-height:44px;display:flex;align-items:center;cursor:pointer;border-radius:8px}',
+ '.avhm-ln[data-avhcite]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
  '.avhm-next{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}',
  '.avhm-go{min-height:var(--tap)}',
  'body.punch .avhm-st{border-color:transparent;background:var(--dim)}',

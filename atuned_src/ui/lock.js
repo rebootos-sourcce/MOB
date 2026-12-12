@@ -118,8 +118,6 @@ const LOCK_OF_LAYER={saboteurs:'sab',complexes:'cx',hyper:'hy',character:'sup',
     keys in ui/avatarui.js's AV_LAYERS are the SIGHT keys themselves */
  torus:'torus',aura:'aura',ebody:'ebody'};
 function lockFor(layer){ return LOCK_OF_LAYER[layer]||null; }
-/* which gate a pattern's kind belongs to, for a list that mixes the four */
-function lockKind(kind){ return LOCK_OF_LAYER[kind]||null; }
 
 /* THE ONE SENTENCE PAIR a lock says. What is locked, then which tier unlocks
    it. Both are read off SIGHT, so the words and the tier cannot disagree with
@@ -232,6 +230,10 @@ function sightR(r){
  v.sups=planSees(pl,'sup',gf)?r.sups:[];
  /* the named super complex is that rung, so it locks with it */
  v.psychopathy=planSees(pl,'sup',gf)?r.psychopathy:null;
+ /* and so do the Inferno layers a figure row is held by: the register files
+    every figure as a super complex archetype, so a plan that hides that rung
+    must not light a figure through the dark read's side door either */
+ v.inferno=planSees(pl,'sup',gf)?r.inferno:[];
  v.mask=v.sups[0]||v.hys[0]||v.cxs[0]||v.sabs[0]||null;
  /* the layers the plan cannot see, so a renderer can say why a list is empty
     instead of saying nothing is running */

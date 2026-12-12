@@ -46,19 +46,21 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   setTab(TAB.INTAKE); AV.sub='becoming'; AV.sig=''; renderAvatar(); await w(80);
   const before=avState();
   const o={rowsBefore:before.rows.length, overallBefore:before.overall,
-   ringBefore:!!document.querySelector('#avbody .av-prog')};
+   /* the Whole is Summary's number since the ring left the stage, 11
+      December: a dash while nothing is read, a figure once it moves */
+   ringBefore:/\d/.test((document.querySelector('#avsum .avin-n')||{}).textContent||'')};
   CURP.rituals.push({t:Date.now(), min:5, steps:['embody'], done:true});
   renderAvatar(); await w(80);
   const after=avState(), direct=wholeOf(CURP);
   o.overallAfter=after.overall; o.direct=direct;
-  o.ringAfter=!!document.querySelector('#avbody .av-prog');
+  o.ringAfter=/\d/.test((document.querySelector('#avsum .avin-n')||{}).textContent||'');
   return o;});
  ok(w1.rowsBefore===0,'the fixture carries no avatar story, so the old mean had nothing to read either way');
  ok(w1.overallBefore===null,'with nothing done at all, the hero reads unread, the dash, not a bare zero');
  ok(w1.direct&&w1.direct.reason==='read'&&w1.direct.n.D===1,'wholeOf itself reads the one ritual day, '+JSON.stringify(w1.direct&&w1.direct.n));
  ok(w1.overallAfter!==null&&Math.round(w1.overallAfter*100)===w1.direct.pct,
   'avState().overall now reads the same pct wholeOf does, '+w1.overallAfter+' vs '+(w1.direct&&w1.direct.pct));
- ok(w1.ringBefore===false&&w1.ringAfter===true,'the ring is undrawn while nothing is read and drawn once the ritual day moves it');
+ ok(w1.ringBefore===false&&w1.ringAfter===true,'the Whole reads the dash while nothing is read and a figure once the ritual day moves it');
 
  console.log('\n=== AVS-WHOLE: the three removed cards are gone, Release first still lives ===');
  const w2=await p.evaluate(async()=>{
@@ -72,8 +74,8 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   const st=avState();
   return {rows:st.rows.length,
    avc:!!document.querySelector('#avbody .avc'), avrit:!!document.querySelector('#avbody .av-rit'),
-   avrun:!!document.querySelector('#avbody .av-run'), avq:!!document.querySelector('#avbody .avq'),
-   avqOne:document.querySelectorAll('#avbody .avq-one').length, first:st.first.length};});
+   avrun:!!document.querySelector('#avbody .av-run'), avq:!!document.querySelector('#avrel .avq'),
+   avqOne:document.querySelectorAll('#avrel .avq-one').length, first:st.first.length};});
  ok(w2.rows>0,'the fixture now carries a written seat');
  ok(!w2.avc&&!w2.avrit&&!w2.avrun,'Cycles, Rituals and Running are off the Avatar page, '+JSON.stringify(w2));
  ok(w2.avq&&w2.avqOne===w2.first&&w2.first>0,'Release first still renders, carrying the avatar\'s own queue, '+JSON.stringify(w2));
@@ -131,7 +133,9 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   const R=slot.getBoundingClientRect(), pts=[...slot.querySelectorAll('[data-avpt]')];
   o.keys=pts.map(e=>e.getAttribute('data-avpt')).join();
   const at=pts.map(e=>{const r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,d:r.width,bg:getComputedStyle(e).backgroundColor};});
-  o.inLens=at.every(q=>Math.hypot(q.x-(R.left+R.width/2),q.y-(R.top+R.height/2))<R.width/2);
+  /* inside the figure's host: a circle until 11 December, a plain upright
+     host since the ring left the stage, so the box and not the disc */
+  o.inLens=at.every(q=>q.x>R.left&&q.x<R.right&&q.y>R.top&&q.y<R.bottom);
   o.midline=at.every(q=>Math.abs(q.x-(R.left+R.width/2))<1.5);
   o.down=at.every((q,i)=>i===0||q.y>at[i-1].y);
   const ds=at.map(q=>q.d); o.ratio=Math.max(...ds)/Math.min(...ds);
@@ -179,7 +183,10 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   o.empty=!!document.querySelector('#avbody .avhm-none')&&!document.querySelector('#avbody .avhm-n');
   AV.sub='becoming'; renderAvatar();
   return o;});
- ok(f2.keys==='becoming,masks,harm,purpose','one row, in the plan\'s order, Archetypes still hidden, got '+f2.keys);
+ /* CHANGED 6 December, named: no Masks pill, the masks stand beside the
+    figure on the Avatar view's own stage (ui/avmask.js) */
+ /* CHANGED 11 December: no Avatar pill, "Avatar is automatic when you click the link" */
+ ok(f2.keys==='harm,purpose','one row, Harmonics and Boundary, Archetypes still hidden, got '+f2.keys);
  ok(f2.glyphs&&f2.names,'every pill leads with a ring glyph and keeps its name as its accessible name');
  ok(!f2.wrote,'switching to Harmonics writes nothing to the record');
  ok(f2.hz===f2.want&&f2.rows===7,'Harmonics prints the signature in whole hertz, '+f2.hz+', and the seven seat tones');

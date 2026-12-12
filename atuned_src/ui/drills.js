@@ -211,7 +211,7 @@ function runDrillRail(o){
  var h='<div class="pm-eye">'+(TN[o.kind]||'Pattern')+(o.over?', overshot':'')+'</div>'
   +'<div class="ad-nm">'+esc(traceSummaryBase(o.nm))+'</div>'
   +'<div class="ad-sub">'+esc(fmtPct('chain',o.w))+(o.auth?'. '+esc(o.auth):'')+'</div>'
-  +(o.kind==='sab'&&o.unnamed?'<div class="ad-sub">Inferred. The library has no name for this cluster, so it is named for its point and its child emotion.</div>':'')
+  +(o.kind==='sab'&&o.unnamed?'<div class="ad-sub">Inferred. The library has no name for this cluster, so it is named for its point'+(infFieldNm(o.nm)?'':' and its child emotion')+'.</div>':'')
   +'<div class="pm-eye">Addresses</div><div class="ad-rows">'
   +lv.slice(0,8).map(addrRow).join('')
   +(lv.length>8?'<div class="pm-more">and '+(lv.length-8)+' more</div>':'')+'</div>';
@@ -253,7 +253,7 @@ function runDrill(o){
  var h='<div class="pm-eye">'+(TN[o.kind]||'Pattern')+(o.over?', overshot':'')+'</div>'
   +'<div class="ad-nm">'+esc(o.nm)+'</div>'
   +(o.auth?'<div class="ad-sub">'+esc(o.auth)+'</div>':'')
-  +(o.kind==='sab'&&o.unnamed?'<div class="ad-sub">Inferred. The library has no name for this cluster, so it is named for its point and its child emotion.</div>'
+  +(o.kind==='sab'&&o.unnamed?'<div class="ad-sub">Inferred. The library has no name for this cluster, so it is named for its point'+(infFieldNm(o.nm)?'':' and its child emotion')+'.</div>'
    :(o.kind==='sab'&&SAB_PI.indexOf(o.nm)>=0?'<div class="ad-sub">One of the ten Positive Intelligence saboteurs, after Shirzad Chamine'
      +(SAB_PI_AS[o.nm]?', who calls it the '+esc(SAB_PI_AS[o.nm]):'')+'.</div>':''))
   /* HOW IT RUNS THROUGH YOU, FROM THE RECORD. 4 November, his live reaction
@@ -305,7 +305,7 @@ function runDrill(o){
    var h2='<div class="pm-eye">Runs under</div>';
    if(under.length)return h2+'<div class="chv-rows">'+under.map(function(u){
      return '<button type="button" class="chv-row" data-rununder="'+esc(u.m.nm)+'">'
-      +'<span>'+esc(u.m.nm)+'</span><span class="chv-ru-n">'+chPl(u.n,'address','addresses')+'</span></button>';}).join('')
+      +'<span>'+esc(maskSay(u.m.nm))+'</span><span class="chv-ru-n">'+chPl(u.n,'address','addresses')+'</span></button>';}).join('')
     +'</div>';
    var covered=MASKS_READ.reduce(function(a,m){return a.concat(m.b);},[]);
    var uncov=bs.filter(function(b){return covered.indexOf(b)<0;})
@@ -451,6 +451,9 @@ function lawDrillHtml(l,o){
    are open, and the torus field they may belong on is not built), so this
    does not invent more. Null for every address that is not one of the four,
    so a caller can branch on it. */
+/* a field cluster (core.js, THE FOUR FIELD ANCHORS ENTER THE CHAIN) carries no
+   child emotion, so its inferred line names only its point. 11 December. */
+function infFieldNm(nm){return Object.keys(FIELD_NM).some(function(k){return FIELD_NM[k]===nm;});}
 function anchorSeat(n){return !n?null:n.b==='Field-Above'?'Crown':n.b==='Field-Below'?'Root':null;}
 function anchorSays(n){var s=anchorSeat(n); if(!s)return null;
  var p=Math.max(0,Math.min(100,Math.round((n.sq||0)*10)));
@@ -505,7 +508,10 @@ function nodeDrillHtml(n,o){
      now says what it counts. SQ is compute.js's own sentence for it: what is
      left of the held state after the opposite is in. DESIGN-tooltip-copy.md,
      example 1. */
-  +'<div class="ad-sub">'+esc(n.n||'just outside the body')+(n.a?' · '+esc(n.a):'')+'</div>'
+  /* a null n meant a field anchor until 12 December, when 99 and 108 took
+     null too (nodes.js, no real structure), and this line put both of them
+     "just outside the body". Only an anchor is; a somatic null says nothing */
+  +'<div class="ad-sub">'+[n.n||(/^Field/.test(n.b)?'just outside the body':''),n.a||''].filter(Boolean).map(esc).join(' · ')+'</div>'
   +(ampSay?'<p class="ad-p amp-say">'+esc(ampSay)+'</p>':'')
   /* both ends of the pole, the same bar the codex row draws. Round JQ. */
   +(typeof poleDrillHead==='function'?poleDrillHead(n):'')
@@ -1197,7 +1203,7 @@ function runMaskDrill(m){
     one the Knowledge row prints under its name. It leads now, and the
     general paragraph keeps its words under a label that says it is general. */
  var own=m.v?m.v.charAt(0).toUpperCase()+m.v.slice(1)+'.':'';
- var h='<div class="pm-eye">Mask</div><div class="ad-nm">'+esc(m.nm)+'</div>'
+ var h='<div class="pm-eye">Mask</div><div class="ad-nm">'+esc(maskSay(m.nm))+'</div>'
   +'<div class="ad-sub">worn over the '+esc(seats)+'</div>'
   +(own?'<div class="pm-eye">What it is</div><p class="ad-p">'+esc(own)+'</p>':kbGap())
   +'<div class="pm-eye">What a mask is</div><p class="ad-p">'

@@ -209,7 +209,12 @@ const CODE_STRUCT=[
     resolve without a structure code, the same gap X33 and X34 closed. New
     codes, never renamed ones. Tagged I: the names are shipped and ruled
     words, but filing them in this register is the gate's need and not a
-    ruling on their tier, which stays his (TASKS.md round SM, SM9, SM16). */
+    ruling on their tier, which stays his (TASKS.md round SM, SM9, SM17).
+    One of them has a ruling now and it is not a tier: X43, Shadow, is the
+    ninth stop of the ladder Lucifer names, ruled 12 December (SM16), so
+    Lucifer is neither this hyper complex nor a super complex. The row stays
+    filed as it is because a code is identity, and the filing still rules
+    nothing. */
  ["X35","Gatekeeping","hyper_complex",11,"I"],
  ["X36","Judgment","hyper_complex",12,"I"],
  ["X37","Insatiability","hyper_complex",13,"I"],
@@ -374,6 +379,10 @@ const CODE_ALIAS=[
  ['canon','address','Knowing Better than Source','99',"canon.json's Source for God. MOB names it Knowing Better Than God"],
  ['canon','address','Fear of Source','102',"canon.json's Source for God. MOB names it Fear Of God"],
  ['canon','address','Anger at Source','103',"canon.json's Source for God. MOB names it Anger At God"],
+ /* 108's old name, kept finding it. Its old nerve, the Ascension Column, and
+    99's, the Default Mode Network, get no row: the door has no nerve kind
+    (CODE_KINDS), and both rows carry n null now (nodes.js says why) */
+ [['canon','book','mob'],'address','Endless Seeking','108',"canon.json and the book (v192 line 8883) name this Crown address so, and MOB did until 12 December, when the owner renamed it Restless, his words: \"Change endless seeking to restless.\""],
  [['canon','book'],'address','109','112',"canon.json and the book (v192 line 8886) number the field nodes in another order. Their 109 is Gaia Gateway, MOB's 112"],
  [['canon','book'],'address','110','111',"canon.json and the book number the field nodes in another order. Their 110 is Earth Star, MOB's 111"],
  [['canon','book'],'address','111','109',"canon.json and the book number the field nodes in another order. Their 111 is Soul Star, MOB's 109, Sol Star"],

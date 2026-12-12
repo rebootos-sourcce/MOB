@@ -131,15 +131,16 @@ var UNPACK_BASE={
  'codex page':'The codex is the book this instrument is built on, and this number is the page this point comes from.',
  /* Two of the seven places a seat is found on the skin are anatomy words,
     printed on the same two lines. The other five are already plain. */
- 'spot:throat':'The suprasternal notch is the soft dip at the bottom of your neck, between your two collarbones.',
+ 'spot:throat':'The front of your neck, from under your jaw down to the soft dip between your two collarbones.',
  'spot:heart':'Mid sternum is the middle of your breastbone, the flat bone down the centre of your chest.',
- 'level:crown':'This bundle of nerves sits at the pineal gland, a small gland deep in the middle of your brain, and in the cortex, the wrinkled outer layer of your brain.',
+ 'level:crown':'No bundle of nerves sits under the top of your head, only the outer layer of the brain, and most of the nerves of your head join lower down at the brainstem.',
+ 'cortex':'The cortex is the wrinkled outer layer of your brain under the top of your head, and it is not a bundle of nerves.',
  'level:eye':'This bundle of nerves sits in the cavernous sinus, a pool of veins beside the small bony cup in the middle of your skull.',
- 'level:throat':'This bundle of nerves sits level with C1 to C4, the top four bones of your neck.',
+ 'level:throat':'This bundle of nerves sits level with C2 to C3, the second and third bones of your neck, behind your throat.',
  'level:heart':'This bundle of nerves sits level with T4 to T5, the fourth and fifth bones of your upper back, where the big artery from your heart arches over.',
  'level:solar':'This bundle of nerves sits level with T12 to L1, where the last bone of your upper back meets the first bone of your lower back.',
  'level:sacral':'This bundle of nerves sits level with L5, the lowest bone of your lower back, just below where the big artery from your heart splits toward each leg.',
- 'level:root':'This bundle of nerves sits level with L1 to L4, the top four bones of your lower back, and its nerves run down into the floor of your pelvis.',
+ 'level:root':'This bundle of nerves sits level with S4 to Co1, the lowest bones of your sacrum and the first bone of your tailbone, and its nerves reach the floor of your pelvis.',
 
  /* THE STORY PAGE'S THREE COLUMNS, round QB. Each column title is a carrier
     of its own sentence, so the name over a column is never left for a person
@@ -186,6 +187,10 @@ var UNPACK_BASE={
     gains "you grow into" and the point, and GLOSS now opens on the same words.
     tests/unpack.js holds the two places to one sentence. */
  'mask':'A mask is a way of showing up that you grow into, such as Child or Teen, read from the charge held at the points it speaks from.',
+ /* the Mask section of the Avatar's left rail, 6 December (ui/avmask.js) */
+ 'mask charge':'A mask\'s charge is how much of the most it can carry is held now at the points it is worn over.',
+ 'mask stories':'Each lit square on a mask is one story you wrote that landed at the points it is worn over and still carries.',
+ 'lead mask':'Lead is the mask carrying the most charge across your whole field right now, whichever mask you have picked.',
  /* THE PAYWALL'S SEVENTH RING HAD NO ENTRY HERE, so pwMean (ui/paywall.js)
     fell back to SIGHT's own lock sentence (engine/plan.js, the 'reg' row)
     while the other six rings (saboteur, complex, hyper complex, super
@@ -200,7 +205,7 @@ var UNPACK_BASE={
     its lock line, which tests/engine.js refuses. One sentence each, saying
     what the layer is and nothing about how it is drawn. */
  'torus':'The torus is the field round your figure, bent at each of your seven points by how open that point is.',
- 'auric field':'The auric field is the colour your figure gives off, mixed from the points that carry the most light.',
+ 'auric field':'The auric field is the colour your figure gives off: each seat\'s colour, as strong as that seat is open.',
  'energy body':'The energy body is your figure drawn as points of light, dense where your addresses carry charge.',
  /* and the Avatar's figure itself, 5 December (AVF-12 to AVF-15): the ring
     that opens the three layers, and the two counts the Point section of the
@@ -243,6 +248,10 @@ var UNPACK_BASE={
  'rel:weight':'Weight at a point is the charge held at the addresses this release worked there, added up, and each address reads nought to ten.',
  'rel:bookmarked':'A bookmark marks a line from this release to come back to.',
  'rel:hit':'Reaching a pattern is not a hit, so mark Hit where you felt this release land, Hold to keep it for another pass, or Not a hit to set it aside.',
+ /* the signature across the release, AVF-39 (relAhsHtml, ui/release.js) */
+ 'rel:before':'Before is your harmonic signature the moment before this release was written to your record.',
+ 'rel:after':'After is your harmonic signature now, read the moment this release was written to your record.',
+ 'rel:moved':'Moved is how far your harmonic signature moved across this release, in whole hertz, and a move under one hertz is not shown.',
  'rel:every':'These are the addresses this release worked, each with its weight before, and Heavy marks the ones your body still holds.',
  /* THE LAWS OF ACTION, 22 October. The six gates took the name the three sets
     of laws share, read as right action against wrong action. Each sentence

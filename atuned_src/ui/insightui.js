@@ -94,7 +94,7 @@ var INS_SEL=null, INS_PENDING=null, INS_PAGE=0, INS_KEY='', INS_OUT=null;
    next. INS_SUBS says how many screens each register took at this width, and
    INS_FLAT lists every screen in order, {reg, sub}, which is what back and
    forward walk. INS_FKEY is the last focus the harmonic hook was told. */
-var INS_SUB=0, INS_SUBS=[], INS_FLAT=[], INS_FKEY=null;
+var INS_SUB=0, INS_SUBS=[], INS_FLAT=[], INS_FKEY=null, INS_FTAB=null;
 /* which registers of this selection have been on screen, so the pager can
    draw a read one apart from one still ahead. In memory only, and keyed by
    the selection, so a new selection starts unread. */
@@ -117,13 +117,35 @@ function insSelNow(){
  if(typeof S!=='undefined'&&S.pin&&S.pin.kind&&INS_LIST[S.pin.kind])return {kind:S.pin.kind,nm:S.pin.nm};
  return null;}
 /* what the engine is told that only the host knows */
+/* THE PERSON'S OWN WORDS, for the reading, 6 December (R03). insightEvidence
+   (engine/insight.js) reads them off the loaded record; this only decides
+   when it may and keeps the answer while nothing it depends on has moved.
+   It may only while S.rec names CURP, the binding readHeld asks, so a
+   worked example or a profile switched mid read hands the reading nothing.
+   The key holds each entry's time, length, verdicts, Yes answers and place
+   answers, so a correction or a rejection reads fresh on the next render
+   and a stale interpretation is never repeated. The index stays in memory
+   on this page and is never stored or sent. */
+var INS_EV={key:'',ev:null};
+function insEvidenceNow(){
+ try{
+  var p=(typeof CURP!=='undefined')?CURP:null;
+  if(!p||typeof p.id!=='string'||!p.id||S.rec!==p.id||typeof insightEvidence!=='function')return null;
+  if(typeof showOnly==='function'&&showOnly(p))return null;
+  var ents=(p.story&&Array.isArray(p.story.entries))?p.story.entries:[];
+  var key=JSON.stringify([p.id,ents.map(function(e){return e?[e.t,String(e.text||'').length,(e.verdicts||[]).length,
+   JSON.stringify(e.verdicts||[]),(e.ob&&e.ob.yes||[]).join(','),(e.placed||[]).length]:0;})]);
+  if(INS_EV.key!==key){INS_EV.key=key; INS_EV.ev=insightEvidence(p);}
+  return INS_EV.ev;
+ }catch(e){return null;}}
 function insCtx(){
  var rel={};
  try{((CURP&&CURP.meter&&CURP.meter.unique)||[]).forEach(function(k){rel[String(k).split(':')[0]]=true;});}catch(e){}
  var from='default';
  try{from=(CURP&&CURP.soul&&CURP.soul.from)||'default';}catch(e){}
  return {safe:(typeof stSafe==='function')&&!!stSafe(), released:rel,
-  rank:(typeof avRank==='function')?avRank:null, soulFrom:from};}
+  rank:(typeof avRank==='function')?avRank:null, soulFrom:from,
+  rec:(typeof S!=='undefined'&&typeof S.rec==='string')?S.rec:'', evidence:insEvidenceNow()};}
 function insGraph(){
  try{return (typeof tsCurrentGraph==='function')?tsCurrentGraph():null;}catch(e){return null;}}
 /* ONE ANSWER, FOR THE PILL, THE RUN GLYPH ON A BAR AND THE THIRD PARAGRAPH.
@@ -451,6 +473,12 @@ function railInsight(r){
      changes whose field the hum plays (insHarmReread, ui/insharm.js) */
   if(typeof insHarmReread==='function'&&typeof INSH!=='undefined'&&INSH.seen)insHarmReread(r||computeSeen());
   var none=document.getElementById('insnone'); if(none)none.onclick=stType; return;}
+ /* ON THE AVATAR'S BECOMING VIEW THE PANEL IS SOURCE AI'S QUESTION, AVF-S3a,
+    11 December, the Journal's pattern above: the corner that stood in the
+    middle of the work row moved here, and avAiPaint (ui/avatarui.js) owns
+    what it writes. Every other Avatar view reads a selection as before. */
+ if(typeof TAB!=='undefined'&&S.tab===TAB.INTAKE&&typeof avAiPaint==='function'&&avAiPaint()){
+  INS_OUT=null; INS_KEY=''; if(slot)slot.innerHTML=''; return;}
  r=r||computeSeen();
  INS_OUT=null;
  /* a record nobody has read says nothing here: the doors are the one thing
@@ -494,9 +522,23 @@ function railInsight(r){
    implements it owns it; this file only says when. */
 function insFollow(sel,r){
  var k=sel?insSelKey(sel):'';
+ /* A TAB CHANGE IS ITS OWN BOUNDARY, 7 December, his words: "if I click off
+    the field page to the body page, the audio should stop... and pick up on
+    the body page." Before this, a tab change with the same focus key (the
+    common case: nothing picked on either page, or the same pattern picked
+    on both) fell into the branch below and only re-read the reading in
+    place, so two different pages of the same person's same field crossfade
+    silently into no audible change at all -- correct for "the reading did
+    not move," wrong for "I left the page." So the tab is checked first and
+    stop-and-restart, never a crossfade, on whichever branch follows: a hard
+    insHarmQuiet() first, since the old page's voices belong to a page that
+    is gone, then the normal follow/reread onto the new page's own reading. */
+ var tab=typeof S!=='undefined'?S.tab:null, tabChanged=INS_FTAB!==null&&tab!==INS_FTAB;
+ INS_FTAB=tab;
+ if(tabChanged&&typeof insHarmQuiet==='function')insHarmQuiet();
  /* the focus stayed but the reading under it may not have: a profile switch
     with nothing picked keeps k at '' (insHarmReread, ui/insharm.js) */
- if(k===INS_FKEY){if(typeof insHarmReread==='function')insHarmReread(r); return;}
+ if(k===INS_FKEY&&!tabChanged){if(typeof insHarmReread==='function')insHarmReread(r); return;}
  INS_FKEY=k;
  if(typeof insHarmFollow==='function')insHarmFollow(sel,r);
  /* THE FIELD ECHO, EXPERIMENT ONLY (R28, R35, 4 December brief): told on the

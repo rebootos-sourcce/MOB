@@ -644,7 +644,18 @@ fieldPinch($('frend'),false);
    on arrival: they are that page's content, not a reading to unfold. client,
    the practitioner's info rail (pracRail, ui/practitioner.js), the same, 29
    November: it is what that rail is for, and shut it read as an empty rail. */
-var OPENSEC={left:{avrel:1}, right:{you:1, avinsp:1, avbec:1, client:1}};
+/* AND SINCE 6 December the Avatar's rails are split by his rule, pertinent
+   left and summary right (shell/body.html): Point and Mask on the left,
+   Summary, Release and Become on the right, every one of them open on
+   arrival for the same reason. Release changed rails, so its key moved
+   with it. Since 11 December (AVF-33) Release and Become are one section,
+   avrb, which is data-fixed and so open without an entry here; its key is
+   new, so nothing that remembered either old section opens it by accident. */
+/* and avfield, the Field's Flow and six lent to the Avatar (AVF-19), open
+   on arrival with Point and Mask beside it, for the same reason */
+/* and since 11 December the right rail is Insight alone on this tab, his
+   words, so Energy and Summary open on arrival on the left */
+var OPENSEC={left:{avinsp:1, avmkin:1, avnrg:1, avfield:1, avsum:1}, right:{you:1, client:1}};
 /* which surfaces have already had their sections seeded, so a tab opens what
    it is about the first time and never argues with a person who closed it. */
 var SEC_SEEDED={};
@@ -807,6 +818,7 @@ function colKey(){
  if(S.tab===TAB.SUMMARY)return 'lcolsum';
  if(S.tab===TAB.ENERGY)return 'lcolb';
  if(S.tab===TAB.PRACTITIONER)return 'lcolpr';
+ if(S.tab===TAB.INTAKE)return 'lcolav';
  return 'lcol'; }
 function colShut(){
  /* RITUAL'S OWN RAIL NEVER SHUTS, round SW, his words: "get rid of the
@@ -853,7 +865,13 @@ function colShut(){
     with no way to reach a client or ask for one: tests/praclive.js could
     not press Invite without opening the column itself first. Its own key,
     so a practitioner who shuts it here keeps it shut here. */
- var dflt=(k==='lcolf'||k==='lcols'||k==='lcolsum'||k==='lcolb'||k==='lcolc'||k==='lcolen'||k==='lcolpr')?false:(k==='lcolk')?true:beside;
+ /* AND THE AVATAR, 6 December, open, Flow's reason. It fell through to the
+    Field's 'lcol', shut beside the stage, and from today its left column is
+    the pertinent information for what a person picks on the stage, his
+    words: "Pertinent information goes in the left rail." A detail that
+    lands behind a shut column is a detail nobody sees, so it has its own
+    key, and a fold made on the Field no longer moves it. */
+ var dflt=(k==='lcolf'||k==='lcols'||k==='lcolsum'||k==='lcolb'||k==='lcolc'||k==='lcolen'||k==='lcolpr'||k==='lcolav')?false:(k==='lcolk')?true:beside;
  var shut=dflt;
  /* THE JOURNAL'S OWN RAIL FOLDS AGAIN, 17 November, OVERRIDDEN from the
     10 November ruling kept below for the record: his new annotated
@@ -1295,8 +1313,24 @@ function render(){
       all (unpackKey's bare-key fallback made Awareness and Intention look
       fine by accident, off an unrelated bare entry, which is how this stayed
       hidden). */
+   /* THE ZONE'S COLOUR WHETHER OR NOT A STORY HAS LIT IT, 6 December, his
+      words on the six drawn grey: "These colors should also reflect the zone
+      that they represent." The zone is the side, right action in Heart and
+      wrong action in Root, the split the wheel's own fan already draws, and
+      no gate has a seat of its own in the engine to colour it by instead
+      (VERP, engine/verp.js, carries a side and nothing else), so a seat per
+      gate would be canon written here. hue keeps that colour on a tile no
+      story has read yet (rbOrb, ui/component.js); the pill still says dash.
+
+      THE FIGURE IS THE SNIFFER'S. verpRead's pct is VERPMIX's share, and
+      VERPMIX is filled by verpApply beside applyStory on every committed
+      story (engine/read.js) and saved with the record (gatesSave). An
+      example profile's stories are never applied (showRefuse) and none of
+      Marcus's four carries a phrase VERPCUE knows, measured 6 December by
+      running verpScan over each of them, so his six print a dash because
+      nothing in his words says which move he made. */
    return rbOrb('verp:'+v.k,v.nm,evid?v.pct:0,evid?fmtPct('gate',v.pct):'–',
-    {unread:!evid,fk:'verp',ic:'<path d="'+GATEGLYPH[v.k]+'"/>',
+    {unread:!evid,hue:true,fk:'verp',ic:'<path d="'+GATEGLYPH[v.k]+'"/>',
      col:seatCol(v.side==='higher'?'Heart':'Root'),title:unpackOf(v.nm,'gate')});};
   ag.innerHTML=hi.map(tile).join('')+lo.map(tile).join('');})();
  /* THE READINGS ARE BARS, round OG. His words, on the circles under Root

@@ -1077,6 +1077,19 @@ async function door(browser, SITE, cut, giftAt) {
       && /dated list of when the account signed in and paid/i.test(deleteLocal.receipt)
       && /linked by that random account ID and with no email/i.test(deleteLocal.receipt),
     'the receipt names the first-visit record, its random account-ID link, and the dated audit data retained on the server');
+  /* 6 December: the receipt never overclaims, and reads the server's removed
+     and retrying lists (Reboot-OS index.js quitAccount) */
+  ok(!/everything it held under the account/i.test(deleteLocal.receipt),
+    'the deletion receipt does not say everything was removed while the server keeps a dated list');
+  const rcpt = await page.evaluate(() => ({
+    removed: authGone({stopped:0, kept:['activity_log'], removed:['first_visit'], retrying:[]}).lines,
+    retry: authGone({stopped:0, kept:['first_visit','activity_log'], removed:[], retrying:['first_visit']}).lines }));
+  ok(rcpt.removed.some(l => /^Removed from our server: your first-visit record/.test(l))
+      && !rcpt.removed.some(l => /Kept on our server: your first-visit record/.test(l)),
+    'a first-visit record the server deleted is said as removed, never as kept: ' + J(rcpt.removed));
+  ok(rcpt.retry.some(l => /^Not removed yet: your first-visit record/.test(l) && /every hour/.test(l))
+      && !rcpt.retry.some(l => /Kept on our server: your first-visit record/.test(l)),
+    'a first-visit delete still pending is said as pending and retried hourly, never as kept: ' + J(rcpt.retry));
   ok(/This record is still on this device/i.test(deleteLocal.receipt) && deleteLocal.rec,
     'the receipt is clear that the local record stays and remains available to delete separately');
   sv = await Q.saved();
@@ -1157,6 +1170,15 @@ async function door(browser, SITE, cut, giftAt) {
      so the walk this test is about to drive reads as what it is, a first
      run genuinely still open, the same state tests/onboarding2.js's own
      profile is already in when it calls this. */
+  /* THE DOOR MAKES THE SESSION ITSELF AGAIN, 11 December. Until this date
+     the sentence above was the whole story: from 18 November the door made
+     no first visit at all and the server's last real one is dated that day.
+     So it is read here, before obOpen below has a chance to make it, and the
+     obOpen that follows finds it held and reuses it (authFunnelStart's own
+     reuse), which is what the count of one after it says. */
+  const doorMade = await po2.waitForFunction(() => typeof funnelSession === 'function' && !!funnelSession(), null, { timeout: 5000 }).then(() => true, () => false);
+  ok(doorMade && Object.values(wo.st.fun).length === 1, 'the door alone made the first visit session on the server, with no sheet open, '
+    + Object.values(wo.st.fun).length, 'nobody who walks in the ordinary door is counted in the funnel');
   await po2.evaluate(() => { if (CURP && CURP.ui) CURP.ui.onboarded = false;
     if (typeof obOpen === 'function') obOpen(false); });
   const obOn = await po2.waitForFunction(() => typeof OB !== 'undefined' && OB.open, null, { timeout: 8000 }).then(() => true, () => false);

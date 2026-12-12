@@ -33,10 +33,12 @@
                      address's charge. Hover one and the right panel names it.
      the torus       one tube round the body's axis, drawn as cubic Bezier
                      curves in three dimensions. Coherence sets its size,
-                     brightness and how complete it is. Each seat pinches,
-                     pulls or swells it at its own height by how closed it is,
-                     and a closed seat runs slow, stutters and breaks into
-                     gaps. Vitality makes it breathe.
+                     brightness and how complete it is. Its shape is the
+                     inverse square off the spine, narrowed where a seat is
+                     blocked; a block anywhere slows the whole flow, a choppy
+                     chain flickers, and a closed seat breaks into gaps.
+                     Vitality makes it breathe, and the breath climbs to the
+                     crown as a helix.
      the seat rings  seven bold rings, one per seat, half the seat's colour
                      and half the colour of the air at that place. A closed
                      ring is narrow, broken and dim.
@@ -102,7 +104,10 @@ var CHC=(function(){
  function maskDef(nm){for(var i=0;i<MASKS_READ.length;i++)if(MASKS_READ[i].nm===nm)return MASKS_READ[i];return MASKS_READ[0];}
  /* the seats run down the body where the body map seats them, crown at the
     head, root at the pelvis. A pair of patterns in one seat takes the body's
-    left and its right. The legs carry Root. */
+    left and its right. The legs carry Root. This is where a pattern's
+    addresses are placed and is NOT the torus's seat height, which is the
+    engine's CHAR_SEAT_Y (engine/charfield.js): three tables under three
+    names once meant three things here and nobody could tell which was which. */
  var SEATY={Crown:-1.0,'3rd Eye':-.9,Throat:-.72,Heart:-.5,Solar:-.3,Sacral:-.12,Root:.06};
  var PFIELD=AX.map(function(a){var pair=AX.filter(function(b){return b.seat===a.seat;}),idx=pair.indexOf(a);
   return {y:SEATY[a.seat],x:pair.length>1?(idx?.17:-.17):0,sx:pair.length>1?.26:.6,sy:.12};});
@@ -119,7 +124,8 @@ var CHC=(function(){
     blends between them and nothing else. s runs 0 (root) to 6 (crown). */
  function specAt(s){s=clamp(s,0,5.9999);var i=s|0;return mixc(SEATC[i],SEATC[i+1],s-i);}
  /* where on the rest figure a seat sits. the legs carry Root, so the spectrum
-    starts at the feet and has climbed to the sacral seat by the pelvis */
+    starts at the feet and has climbed to the sacral seat by the pelvis. This
+    is lighting by height and is NOT the torus's seat height, CHAR_SEAT_Y. */
  var SEATYS=[.96,-.12,-.3,-.5,-.72,-.9,-1.04];
  function seatF(y){if(y>=SEATYS[0])return 0;for(var i=0;i<6;i++){if(y>=SEATYS[i+1]){return i+(SEATYS[i]-y)/(SEATYS[i]-SEATYS[i+1]);}}return 6;}
 
@@ -550,18 +556,28 @@ var CHC=(function(){
     THE SEATS BEND IT. Each seat owns a height and a reach (a gaussian). At that
     height the anchors of every loop are moved by what the seat is, so the
     handles, which are made from the moved anchors, follow. What the seat is
-    comes from charSeatState (engine/charfield.js): pinch pulls the radius in to
-    a waist, bulge swells an open and whole seat, pull drags a half loaded seat
-    sideways. A closed seat also does not animate well: the flow there runs
-    slow, flickers in held steps, falls out of step with its neighbours, breaks
-    into gaps in runs and radiates short dim rays.
+    comes from torusField (engine/charfield.js) since 11 December, Lance's
+    antenna: the radius is the inverse square from the seven seats and the two
+    poles, narrowed where a seat is blocked and pushed out where a clear seat
+    sits beside blocked ones; a block anywhere slows the whole loop; the step
+    between a closed seat and an open one drags the loop sideways and makes it
+    flicker. Before that it was charSeatState's pinch, bulge, pull, slow and
+    stut, fitted by eye, which still light the seats and name the leaks. A
+    closed seat still breaks into gaps in runs and radiates short dim rays.
 
     ROUND PE: THE FLOW IS ONLY A SUGGESTION. The mockup's pulses were the
     brightest thing on the page and read as streaks. They are a broad faint
     swell now, a third of the contrast, and the lamps with tails that rode the
     meridians are gone. What moves the torus is the oscillation, from Vitality. */
  var TY0=-1.7,TY1=1.7,TN=136,TSC=(TN-1)/(TY1-TY0);
- var SEATGY=[.42,-.12,-.30,-.50,-.72,-.90,-1.10],SEATSG=[.30,.12,.12,.13,.13,.12,.14];
+ /* THE TORUS'S SEAT HEIGHTS ARE THE ENGINE'S since 11 December, CHAR_SEAT_Y,
+    because the inverse square needs to know where its sources sit and the
+    engine can hold one table; this file's private SEATGY carried the same
+    values and is gone. SEATSG is each seat's reach and stays a drawing
+    decision. YSET carries the same seven heights as literals among its
+    anchors, and drawSeatRings finds a seat's ring by strict equality against
+    them: change CHAR_SEAT_Y and YSET moves with it, or the rings vanish. */
+ var SEATSG=[.30,.12,.12,.13,.13,.12,.14];
  var YSET=[-1.22,-1.10,-.90,-.72,-.50,-.30,-.12,.14,.42,.70,.98];
  var PW=.8,TILT=.30,PD=5.2,RHOMIN=.1,SUB=4,KAP=.5523;
  function hi(y){var q=((y-TY0)*TSC+.5)|0;return q<0?0:q>=TN?TN-1:q;}
@@ -581,21 +597,33 @@ var CHC=(function(){
   for(var k=0;k<7;k++){var L=BYSEAT[k],s=0;for(var i=0;i<L.length;i++)s+=A[L[i]];ss.mean[k]=s/L.length;ss.psi[k]=hash(k,90)*6.2832;}
   /* the state is rewritten in place, one per key, so the frame's and the card's never overwrite each other */
   ss.st=charSeatState(ss.mean,sc.ig,sc.c,ss.st);
+  /* the torus's shape and motion are torusField's since 11 December, Lance's
+     antenna; ss.st still carries the lighting and the leaks */
+  ss.tor=torusField(ss.mean,sc.ig,ss.tor);
   return ss;}
  /* the same state as a table over height, so a vertex does one lookup and not
     seven gaussians */
- function buildH(sc){var st=sc.ss.st,ss=sc.ss,H=sc.HT||(sc.HT={m:new Float32Array(TN),px:new Float32Array(TN),pz:new Float32Array(TN),lit:new Float32Array(TN),sh:new Float32Array(TN),op:new Float32Array(TN),
-   v:new Float32Array(TN),cl:new Float32Array(TN),ray:new Float32Array(TN)}),c=sc.c,osc=sc.osc,ph=sc.oscPh;
+ function buildH(sc){var st=sc.ss.st,T=sc.ss.tor,ss=sc.ss,H=sc.HT||(sc.HT={m:new Float32Array(TN),m0:new Float32Array(TN),px:new Float32Array(TN),pz:new Float32Array(TN),lit:new Float32Array(TN),sh:new Float32Array(TN),op:new Float32Array(TN),
+   v:new Float32Array(TN),cl:new Float32Array(TN),ray:new Float32Array(TN)}),c=sc.c,osc=sc.osc,ph=sc.oscPh,SY=CHAR_SEAT_Y;
   /* seats in order of height, crown at the top: linear between them, so a height between two seats is between their states */
   var ord=[6,5,4,3,2,1,0];
-  for(var q=0;q<TN;q++){var y=TY0+q/TSC,rad=0,px=0,pz=0;
-   for(var k=0;k<7;k++){var d=(y-SEATGY[k])/SEATSG[k],w=Math.exp(-d*d);if(w<.01)continue;rad+=w*(st.bulge[k]-st.pinch[k]);px+=w*st.pull[k]*Math.cos(ss.psi[k]);pz+=w*st.pull[k]*Math.sin(ss.psi[k]);}
-   /* THE OSCILLATION IS ONE MORE FACTOR ON THE RADIUS, applied after the seats,
-      so a pinched seat still breathes with the rest: the shape is the seats'
-      influence and the breath rides it. */
-   H.m[q]=clamp((1+rad)*charOscAt(osc,y,ph),.3,1.4);H.px[q]=px;H.pz[q]=pz;
-   var sh;if(y<=SEATGY[6]){sh=st.sh[6];}else if(y>=SEATGY[0]){sh=st.sh[0];}else{var i=0;while(i<5&&y>SEATGY[ord[i+1]])i++;var a=ord[i],b=ord[i+1],f=(y-SEATGY[a])/(SEATGY[b]-SEATGY[a]);sh=st.sh[a]+(st.sh[b]-st.sh[a])*f;}
-   var lit=.3+.7*charLit(seatF(y),c);H.lit[q]=lit;H.sh[q]=sh;H.op[q]=lit*(1-.85*sh);H.v[q]=1-.72*Math.pow(sh,1.1);H.cl[q]=sstep(.35,.85,sh);H.ray[q]=.03+.14*H.op[q];}}
+  for(var q=0;q<TN;q++){var y=TY0+q/TSC,px=0,pz=0;
+   /* the pull is still a gaussian blend at each seat's own reach, fed the
+      step into and out of the seat rather than how half loaded it is */
+   for(var k=0;k<7;k++){var d=(y-SY[k])/SEATSG[k],w=Math.exp(-d*d);if(w<.01)continue;px+=w*T.pull[k]*Math.cos(ss.psi[k]);pz+=w*T.pull[k]*Math.sin(ss.psi[k]);}
+   /* THE RADIUS IS THE INVERSE SQUARE'S, 11 December, and no longer a blend
+      of seven gaussians of bulge minus pinch: the intensity is already smooth
+      in y, so it is read straight off the height. m0 is the shape alone, for
+      evalM to put its own twist on; m carries the breath at no twist, for
+      everything drawn as a ring. THE OSCILLATION IS STILL ONE MORE FACTOR,
+      applied after, so a narrowed seat breathes with the rest. */
+   H.m0[q]=torusRadiusAt(T,y);
+   H.m[q]=clamp(H.m0[q]*charOscAt(osc,y,ph,0,T.turb),.3,1.4);H.px[q]=px;H.pz[q]=pz;
+   var sh,cl;if(y<=SY[6]){sh=st.sh[6];cl=T.tl[6];}else if(y>=SY[0]){sh=st.sh[0];cl=T.tl[0];}else{var i=0;while(i<5&&y>SY[ord[i+1]])i++;var a=ord[i],b=ord[i+1],f=(y-SY[a])/(SY[b]-SY[a]);sh=st.sh[a]+(st.sh[b]-st.sh[a])*f;cl=T.tl[a]+(T.tl[b]-T.tl[a])*f;}
+   /* the speed is the chain's, the same at every height: in series the
+      current is one current, so a block anywhere slows the whole loop. The
+      flicker is the local step, where it was how closed the seat was. */
+   var lit=.3+.7*charLit(seatF(y),c);H.lit[q]=lit;H.sh[q]=sh;H.op[q]=lit*(1-.85*sh);H.v[q]=T.V;H.cl[q]=cl;H.ray[q]=.03+.14*H.op[q];}}
  function viewState(sc){var Phi=sc.acc('rot',.07*(1-sc.ts)),V=sc.V||(sc.V={});V.Phi=Phi;V.cp=Math.cos(Phi);V.sp=Math.sin(Phi);V.ct=Math.cos(TILT);V.st=Math.sin(TILT);V.y0=-.02;return V;}
  function proj(V,X,Y,Z,S,v){var x1=X*V.cp+Z*V.sp,z1=-X*V.sp+Z*V.cp,yy=Y-V.y0,y2=yy*V.ct+z1*V.st,z2=z1*V.ct-yy*V.st,pf=PD/(PD-z2);S.X[v]=x1*pf;S.Y[v]=V.y0+y2*pf;S.Z[v]=z2;S.OY[v]=Y;}
  function newS(n){return {X:new Float32Array(n),Y:new Float32Array(n),Z:new Float32Array(n),OY:new Float32Array(n)};}
@@ -633,7 +661,10 @@ var CHC=(function(){
   fr.psi=sc.acc('flow'+T.id,T.omega/fr.slowf);return fr;}
  /* one meridian, evaluated: its vertices in figure units after the turn and the perspective */
  function evalM(sc,T,fr,phi,mi,S){var th=fr.th,n=fr.n,H=sc.HT,V=sc.V,jt=T.jit,AXx=fr.ax,AYy=fr.ay,AZz=fr.az,cph=Math.cos(phi),sph=Math.sin(phi),tt=sc.t;
-  for(var j=0;j<n;j++){var y=fr.ya[j],q=hi(y),rho=fr.ra[j]*H.m[q];if(rho<.07)rho=.07;var X=rho*cph+H.px[q],Z=rho*sph+H.pz[q],Y=y;
+  /* the meridian's own azimuth twists the breath, so the swell climbs the
+     tube as a helix; the rings keep H.m, the breath at no twist */
+  var osc=sc.osc,oph=sc.oscPh,tb=sc.ss.tor.turb;
+  for(var j=0;j<n;j++){var y=fr.ya[j],q=hi(y),rho=fr.ra[j]*clamp(H.m0[q]*charOscAt(osc,y,oph,phi,tb),.3,1.4);if(rho<.07)rho=.07;var X=rho*cph+H.px[q],Z=rho*sph+H.pz[q],Y=y;
    if(jt>.001){X+=jt*Math.sin(tt*1.1+mi*2.3+j*1.9);Z+=jt*Math.sin(tt*.9+mi*1.7+j*2.7);Y+=jt*.5*Math.sin(tt*1.3+mi*.9+j*3.1);}AXx[j]=X;AYy[j]=Y;AZz[j]=Z;}
   var v=0;
   for(j=0;j<n;j++){var j0=(j+n-1)%n,j2=(j+1)%n,j3=(j+2)%n,x1=AXx[j],y1=AYy[j],z1=AZz[j],x2=AXx[j2],y2=AYy[j2],z2=AZz[j2];
@@ -658,7 +689,7 @@ var CHC=(function(){
  function lvl(b){var l=(b*6.5)|0;return l>4?4:l;}
  /* the seat the torus is leaking at, as a place on the outer wall of the
     outermost tube: object azimuth, then turned to the world */
- function leakPoint(sc,T,k,rank,out){var H=sc.HT,V=sc.V,y=SEATGY[k],q=hi(y),v0=(T.cy-y)/T.b,s=profS(v0);
+ function leakPoint(sc,T,k,rank,out){var H=sc.HT,V=sc.V,y=CHAR_SEAT_Y[k],q=hi(y),v0=(T.cy-y)/T.b,s=profS(v0);
   var rho=(RHOMIN+T.A*s)*H.m[q],objAz=hash(k,95)*6.2832,wa=Math.PI-(.28+.12*rank),dd=((wa+V.Phi-objAz)%6.2832+9.4248)%6.2832-3.1416,az=objAz+dd*sc.ts;
   var X=H.px[q]+rho*Math.cos(az),Z=H.pz[q]+rho*Math.sin(az),S=sc.mem.S1;proj(V,X,y,Z,S,0);out[0]=S.X[0];out[1]=S.Y[0];out[2]=S.Z[0];out[3]=az;out[4]=rho;out[5]=y;out[6]=H.px[q];out[7]=H.pz[q];return out;}
  /* the spray of points leaving at a leak: out through the wall, then dropping. A closed seat loses more. */
@@ -710,7 +741,7 @@ var CHC=(function(){
     is narrow, broken, dim and its beads stutter; where it is open and whole it
     swells. A bead goes round each ring, one lamp, faint. */
  function drawSeatRings(sc,T,fr,o){var st=sc.ss.st,S=sc.mem.S2,air=sc.air,k=sc.k,cx=sc.cx,cy=sc.cy,c=sc.c,DB=o.DB,t=sc.t,psi=fr.psi,desync=Math.pow(1-c,.8),f=T.fc;
-  for(var kk=0;kk<7;kk++){var Y=SEATGY[kk],R=null;for(var i=0;i<fr.ring.length;i++)if(fr.ring[i]&&fr.ring[i].Y===Y)R=fr.ring[i];if(!R)continue;
+  for(var kk=0;kk<7;kk++){var Y=CHAR_SEAT_Y[kk],R=null;for(var i=0;i<fr.ring.length;i++)if(fr.ring[i]&&fr.ring[i].Y===Y)R=fr.ring[i];if(!R)continue;
    var sh=st.sh[kk],op=st.open[kk],rate=(.1+.28*c)*(1-.65*sh),ph=frac(sc.acc('rb'+kk,rate)),off=hash(kk,4)*desync;
    var I=0;for(var p=0;p<3;p++){var hp=frac(psi+p/3+off),e=pulse(R.o,hp);if(e>I)I=e;}
    var sides=[1,-1];
@@ -719,7 +750,7 @@ var CHC=(function(){
      var mx=(S.X[v]+S.X[v2])*.5,my=(S.Y[v]+S.Y[v2])*.5,rgb=air.rgbAt(mx,my),mc=mixc(rgb,SEATC[kk],.5),mk=Math.max(mc[0],mc[1],mc[2])||1,bin=binOf(mc[0]*236/mk,mc[1]*236/mk,mc[2]*236/mk);
      var ang=v/nv,dd=frac(ph-ang),bead=Math.exp(-dd*7);
      var b=(.12+.88*op)*pm*depthF((S.Z[v]+S.Z[v2])*.5)*(.66+.16*I+.18*bead)*(big?1:.4)*o.gain;
-     if(sh>.35&&hash(kk*17+(v>>2),(t*5+kk)|0)<.5*st.stut[kk])b*=.35;if(b<.04)continue;
+     if(sh>.35&&hash(kk*17+(v>>2),(t*5+kk)|0)<.5*sc.ss.tor.tl[kk])b*=.35;if(b<.04)continue;
      o.LB2.add(cx+S.X[v]*k,cy+S.Y[v]*k,cx+S.X[v2]*k,cy+S.Y[v2]*k,bin,lvl(b));
      if(big&&!(v&1))DB.add(cx+S.X[v]*k,cy+S.Y[v]*k,bin,lvl(b*1.2),.6+.7*bead);}}}}
 
@@ -800,23 +831,41 @@ var CHC=(function(){
 
  /* THE COLOUR THE AURA IS RADIATING, round RB: "I want the background of the
     character to reflect the combination color that the aura is radiating. And
-    I want that dynamic." It is not chosen here, it is summed. Every point the
-    cloud splats into the air carries its own colour at its own brightness, so
-    the mean of those splats, weighted the same way, is the one colour the
-    whole person gives off: the seats that are lit, the patterns that are
-    loaded, and the grey of whatever a saboteur is dimming. It is made bright
-    the way each cell of the air is, then drawn toward ember by how little
-    coherence there is, the way airWorld draws the world, so a compressed
-    field gives off a dim grey and a full spectrum one gives off colour.
-    The mean of many colours is always paler than any of them, so the spread
-    from its own grey is put back at SAT before that. Read on the frames the
-    air is rebuilt, every third, and eased in update(). */
+    I want that dynamic."
+
+    IT IS THE AURIC FIELD NOW, AND NOTHING HERE COMPUTES IT, 11 December. This
+    used to sum it: every point the cloud splatted into the air, its colour
+    mixed by its brightness, pulled toward ember by coherence. That was a
+    second, private answer to the question auricField (engine/charfield.js)
+    answers under the 22 October ruling, "how it shows outward is the auric
+    field, driven by how open or closed each chakra is", and auricField had
+    no caller while this ran every third frame. af is that function's own
+    result, handed in through feed().
+
+    The ruling names what drives it and not how a driver becomes a colour, so
+    this is the plainest reading, and the team's pick: the colour is the
+    seven seat colours, each weighted by how open that seat is, and the
+    strength is the biofield, the field's own total (sc.bioT, read by the
+    pages that draw the pool). Coherence is not applied a second time: open
+    is already lit at the seat, which is charLit of CQ. Two things the old
+    sum carried are gone on purpose, because neither is how open a seat is:
+    the grey of a saboteur's dimming and the mask's pose. A mask press moves
+    the figure and not the field.
+
+    What stays is presentation. The mean of colours is paler than any of
+    them, so the spread from its own grey is put back at SAT; it is brought
+    to a fixed brightness, because strength is the pool's opacity and not a
+    dimmer colour; and it is drawn toward ember as the field closes, so a
+    closed field gives off grey. Eased in update() on its 1.4 second clock. */
  var AURA_SAT=4;
- function auraOf(sc,r,g,b,w){var c;
+ function auraOf(sc,af){var c,bio=0,r=0,g=0,b=0,w=0;
+  if(af&&af.seats)for(var k=0;k<af.seats.length&&k<7;k++){var o=clamp(+af.seats[k].open||0,0,1);
+   r+=SEATC[k][0]*o;g+=SEATC[k][1]*o;b+=SEATC[k][2]*o;w+=o;}
+  if(af)bio=clamp(+af.biofield||0,0,1);
   if(w<1e-3)c=EMBER.slice();
   else{c=[r/w,g/w,b/w];var L=(c[0]+c[1]+c[2])/3;c=c.map(function(v){return clamp(L+(v-L)*AURA_SAT,0,255);});
-   var m=Math.max(c[0],c[1],c[2])||1,k=236/m;c=[c[0]*k,c[1]*k,c[2]*k];c=mixc(EMBER,c,.3+.7*sc.c);}
-  sc.auraT=c;if(!sc.aura||sc._still)sc.aura=c.slice();}
+   var m=Math.max(c[0],c[1],c[2])||1,s=236/m;c=[c[0]*s,c[1]*s,c[2]*s];c=mixc(EMBER,c,.3+.7*bio);}
+  sc.auraT=c;sc.bioT=bio;if(!sc.aura||sc._still){sc.aura=c.slice();sc.bio=bio;}}
 
  /* ---------- the body, drawn ---------- */
  function drawBody(sc){var g=sc.g,A=sc.mem.A,B=sc.mem.B,air=sc.air,d=sc.dpr,t=sc.t,F=sc.fig,C=F.caps,k=sc.k,cx=sc.cx,cy=sc.cy,c=sc.c;
@@ -826,7 +875,7 @@ var CHC=(function(){
      thirteen percent, and not black: "near black, not totally black". */
   var gain=(.13+.9*Math.pow(c,.9))*Math.min(1,Math.pow(F.scale,1.6)),szB=(sc.mobile?1.3:1.5)*(1+.14*sstep(0,.9,c));
   var doAir=sc.manual||sc.airNow,show=sc.ov.cloud;if(doAir)air.clear();
-  var sel=sc.sel,hov=sc.hov,stride=sc.stride,dimOn=sc.sabAny,ar=0,ag=0,ab=0,aw=0,nsp=0;B.reset();
+  var sel=sc.sel,hov=sc.hov,stride=sc.stride,dimOn=sc.sabAny,nsp=0;B.reset();
   for(var i=0;i<A.n;i+=1){var rk=A.sc7[i];
    /* the governor thins the cloud by skipping points that are not in this
       frame's share. A skipped point is still a point of the person, so the
@@ -851,12 +900,13 @@ var CHC=(function(){
    /* a quarter of the points drawn this frame, counted, and not every fourth
       index: under the governor's stride of 2, a frame whose number is odd
       draws only odd indices, none of them a multiple of four, so the air was
-      rebuilt from nothing on every other rebuild and went to bare ember, and
-      the aura's colour went with it. Found by round RB, measured on Rosa at
-      390 with the governor at its first step. */
-   if(doAir&&!((nsp++)&3)){var rb=RBASE[h],w=b>1?1:b*1.1;air.splat(qx,qy,rb[0],rb[1],rb[2],w);ar+=rb[0]*w;ag+=rb[1]*w;ab+=rb[2]*w;aw+=w;}}
+      rebuilt from nothing on every other rebuild and went to bare ember.
+      Found by round RB, measured on Rosa at 390 with the governor at its
+      first step. The aura's colour was summed here too until 11 December
+      and is auricField's now, through feed(). */
+   if(doAir&&!((nsp++)&3)){var rb=RBASE[h],w=b>1?1:b*1.1;air.splat(qx,qy,rb[0],rb[1],rb[2],w);}}
   if(show)B.flush(g,d,COLSB,ALB,SZB,szB);
-  if(doAir){air.ambient(c);air.finish(1.6);auraOf(sc,ar,ag,ab,aw);}
+  if(doAir){air.ambient(c);air.finish(1.6);}
   if(show)drawWorld(sc,airWorld(sc));}
 
  /* ---------- the heat map ----------
@@ -920,7 +970,7 @@ var CHC=(function(){
      the complex weight beside it, and the addresses of the three heaviest
      saboteurs, which are the ones joined to the place they dim */
   this.sab=new Float32Array(112);this.sabT=new Float32Array(112);this.cxw=new Float32Array(112);this.leadSab=[];this.sabAny=false;
-  this.aura=null;this.auraT=EMBER.slice();
+  this.aura=null;this.auraT=EMBER.slice();this.bio=0;this.bioT=0;
   this.tp=Object.assign({},REST);this.tm=0;this.tL=0;this.tpc=this.pc.slice();this.lead=0;
   /* the allocation, once: the cloud's points, the batches, the torus' scratch */
   var N=this.small?4600:9000,A=this.mem.A=bodySample(N,NSEED);this.mem.B=new Batch(N,NHB,NLB);
@@ -941,6 +991,9 @@ var CHC=(function(){
   if(d.ach)for(var j=0;j<112;j++)this.achT[j]=clamp(d.ach[j],0,1);
   if(d.sab){var any=false;for(var j2=0;j2<112;j2++){this.sabT[j2]=clamp(d.sab[j2],0,1);this.cxw[j2]=clamp(d.cx?d.cx[j2]:0,0,1);if(this.sabT[j2]>0)any=true;}
    this.sabAny=any||this.sabAny;this.leadSab=d.lead||[];}
+  /* auric is auricField(r), or null for a reading nobody has made; a feed
+     without the key leaves the field where it was */
+  if(d.auric!==undefined)auraOf(this,d.auric);
   /* THE FIRST FEED SETS THE LIGHT AND THE CHARGES WHERE THEY ARE GOING and
      leaves the pose to ease. The opening is charGrow's to make, from the dim
      floor to the real level, and a coherence that also eased up from nothing
@@ -954,7 +1007,7 @@ var CHC=(function(){
   /* charges, seen through the mask: a seat the mask does not wear is held back to a third */
   this.tpc=AX.map(function(a){return Math.min(1,(w[a.nm]||0)/9)*(M.b.indexOf(a.seat)>=0?1:.34);});
   this.lead=leadPat(w);this.per=PER[M.nm];};
- Scene.prototype.snap=function(){this.pv=Object.assign({},this.tp);this.m=this.tm;this.L=this.tL;this.pc=this.tpc.slice();this.fade=1;this.ready=true;this.cc=this.cT;this.ach.set(this.achT);this.sab.set(this.sabT);this.sabAny=this.sabT.some(function(v){return v>0;});if(this.auraT)this.aura=this.auraT.slice();};
+ Scene.prototype.snap=function(){this.pv=Object.assign({},this.tp);this.m=this.tm;this.L=this.tL;this.pc=this.tpc.slice();this.fade=1;this.ready=true;this.cc=this.cT;this.ach.set(this.achT);this.sab.set(this.sabT);this.sabAny=this.sabT.some(function(v){return v>0;});if(this.auraT)this.aura=this.auraT.slice();this.bio=this.bioT;};
  Scene.prototype.resize=function(){var r=this.host.getBoundingClientRect(),d=this.dpr,w=Math.round(r.width*d),h=Math.round(r.height*d);
   if(!w||!h)return false;
   if(this.cv.width!==w||this.cv.height!==h){this.cv.width=w;this.cv.height=h;this.heatDirty=true;}this.W=w;this.H=h;this.w2=r.width;this.h2=r.height;this.mobile=r.width<700;return true;};
@@ -981,8 +1034,10 @@ var CHC=(function(){
   this.sabAny=sa;
   /* the aura's colour moves on a slower clock than anything it is made of,
      a time constant of 1.4 seconds, so the room changes like light changing
-     and never flickers with the points it is summed from */
-  if(this.aura){var qc=1-Math.exp(-dt/1.4);for(var c3=0;c3<3;c3++)this.aura[c3]+=(this.auraT[c3]-this.aura[c3])*qc;}
+     and never jumps when a reading lands. The biofield, its strength, rides
+     the same clock so colour and strength arrive together. */
+  if(this.aura){var qc=1-Math.exp(-dt/1.4);for(var c3=0;c3<3;c3++)this.aura[c3]+=(this.auraT[c3]-this.aura[c3])*qc;
+   this.bio+=(this.bioT-this.bio)*qc;}
   this.ts+=(this.tsT-this.ts)*(1-Math.exp(-dt*6));if(Math.abs(this.tsT-this.ts)<.002)this.ts=this.tsT;};
  Scene.prototype.update=function(dt,still){
   /* a person who asked for less motion gets the settled picture, held still:
@@ -1144,6 +1199,6 @@ var CHC=(function(){
 
  return {Scene:Scene,SIGN:SIGN,glyph:glyph,maskCols:maskCols,maskDef:maskDef,AX:AX,PCOL:PCOL,SEATC:SEATC,PER:PER,
   addr:function(){addrInit();return ADDR;},bySeat:function(){addrInit();return BYSEAT;},seatState:seatState,
-  leadPat:leadPat,maskLoad:maskLoad,seatF:seatF,SEATGY:SEATGY,mixPose:mixPose,buildFig:buildFig,REST:REST,
+  leadPat:leadPat,maskLoad:maskLoad,seatF:seatF,mixPose:mixPose,buildFig:buildFig,REST:REST,
   heatRamp:heatRamp,NBIN:NBIN};
 })();

@@ -40,19 +40,6 @@ var CHAN=[['L','Left','limit'],['R','Right','limit'],['L','Left','truth'],['R','
    run already uses for a side everywhere else (CHAN, relBucket's "left
    channel"), so one side has one name on the screen. */
 var REL_SIDE={L:'Left channel',R:'Right channel'};
-/* WHICH NERVOUS SYSTEM A SIDE IS, AND WHICH POLE. Asked 27 September, his
-   words: "the release protocol is a list of the parasympathetic and
-   sympathetic nerves, left and right channels, masculine and feminine." The
-   engine already carried all of it and the card said none of it. C3_POLE in
-   engine/data/cards.js is his printed cards' own split, feminine, left and
-   parasympathetic as one thing and masculine, right and sympathetic as the
-   other, and relLine already picks the side of the card by it. The card said
-   "Left, inward" and stopped, so the pole a line was addressing was known to
-   the engine and to nobody reading. Read off C3_POLE by the side letter, so
-   there is one table and this is not a second one. */
-function relPole(side){
- var k=side==='L'?'f':'m';
- return (typeof C3_POLE!=='undefined'&&C3_POLE.filter(function(p){return p.k===k;})[0])||null;}
 /* ============================================================
    THE SCRIPT. DESIGN-release.md section 6, line for line.
 
@@ -554,7 +541,7 @@ function relPick(nodeIds,from){
  RUN.queue=nodeIds.map(function(i){return BY[i];}).filter(function(n){return n&&n.cf;});
  RUN.sec=0;RUN.idx=0;RUN.line=0;RUN.pass=0;RUN.cool=0;RUN.halted=false;
  RUN.phase='idle';RUN.done=false;RUN.log=[];RUN.freed=0;RUN.paused=false;
- RUN.proj=null;RUN.dq0=null;RUN.studioLost=false;
+ RUN.proj=null;RUN.dq0=null;RUN.ahs0=null;RUN.ahs1=null;RUN.studioLost=false;
  relTicker(false);
  RUN.t0=0;RUN.tEnd=0;RUN.pauseAt=0;RUN.pausedMs=0;
  RUN.tally=null;RUN.hits=null;RUN.settleAt=0;RUN.settled=false;
@@ -1140,7 +1127,9 @@ function relShade(dq,dq0){
  if(dq==null||dq0==null)return '';
  return '<div class="rel-clock">'
   +'<div class="rel-fig"><span class="tipu"'+unpAttr('dq',null,'DQ')+'>DQ</span><b>'+dq.toFixed(2)+'</b></div>'
-  +'<div class="rel-fig"><span>Down</span><b>'+Math.max(0,dq0-dq).toFixed(2)+'</b></div></div>';}
+  /* Down carries its meaning here as it did on the run's row, now that this
+     is the only place it prints (THE FIGURES ARE HELD FOR THE END) */
+  +'<div class="rel-fig"><span class="tipu"'+unpAttr('down','rel','Down')+'>Down</span><b>'+Math.max(0,dq0-dq).toFixed(2)+'</b></div></div>';}
 /* ============================================================
    THE TWO COUNTS. His words, 27 September: "You should have a
    countdown of how much is counting. Every time you release one, it
@@ -1200,7 +1189,7 @@ function relClosePlan(){COOLING=relClosing(relCounts(true),false);}
    the same place Remaining and Installed's own numbers are earned. A worked
    example has a plan but no meter worth reading as a lifetime, so history
    is shown only on the person's own record. */
-function relTally(c,live){
+function relTally(c){
  if(!c||!c.of)return '';
  /* the person's own record only, the same guard relProject and relCoolDown
     already read S.who by, not a worked example's */
@@ -1222,25 +1211,19 @@ function relTally(c,live){
     is (the plate in relRender), and the row keeps Remaining, which counts down, and the
     readings that count down and up. Six across wrapped CQ onto a row of its
     own at 390; five fit. */
- return '<div class="rel-clock rel-figs">'
-  /* REMAINING IS GONE, 1 December. His words on the same screenshot: "I
-     should have crossed out the time at the bottom as well, because we
-     already have it at the upper right-hand side." Remaining was the one
-     countdown left in the bottom cluster, the lines still to say, and the
-     top right's Left says the same run's end as time. */
-  +(live&&live.dq!=null?'<div class="rel-fig"><span class="tipu"'+unpAttr('dq',null,'DQ')+'>DQ</span><b>'+live.dq.toFixed(2)+'</b></div>'
-    +'<div class="rel-fig"><span class="tipu"'+unpAttr('down','rel','Down')+'>Down</span><b>'+Math.max(0,live.dq0-live.dq).toFixed(2)+'</b></div>':'')
-  /* CQ and how far it has come up, round QQ, see CQ, COUNTED UP above */
-  +(live&&live.cq!=null?'<div class="rel-fig" id="relcq"><span class="tipu"'+unpAttr('cq',null,'CQ')+'>CQ</span><b>'+live.cq.toFixed(2)+'</b></div>'
-    +'<div class="rel-fig" id="relcqup"><span class="tipu"'+unpAttr('up','rel','Up')+'>Up</span><b>'+Math.max(0,live.cq-live.cq0).toFixed(2)+'</b></div>'
-    :live&&live.cqUnread?'<div class="rel-fig" id="relcq"><span class="tipu"'+unpAttr('cq',null,'CQ')+'>CQ</span><b>\u2013</b></div>':'')
-  +'</div>'
-  /* THE CAPTION UNDER THE ROW IS GONE, 1 December, struck on his
-     screenshot ("CQ is your coherence number ..."). Round PO printed what
-     each figure means beside it; the 27 November ruling (UNPACK EVERY SYMBOL)
-     keeps that meaning on hover and tap only, and every figure on the row
-     carries it there now, Up and Down included. */
-  +((tw||at)?'<div class="rel-ct rel-figs-s">'+esc([tw,at].filter(Boolean).join(' '))+'</div>':'');}
+ /* THE FIGURES ARE HELD FOR THE END, 6 December. OVERRIDES round IW's "you
+    should see SQ lowering in real time" for DQ and CQ only. His words on the
+    live screen: "the CQ, DQ stuff, save that for the congratulations end
+    screen." So DQ, Down, CQ and Up no longer print here while the list runs;
+    relResults prints DQ and Down under Shadow weight and CQ and Up under
+    Your CQ, the same commit's numbers, once the run has finished. SQ stays
+    live on the plate's ring, which he did not name. relLive still projects
+    both, because the ring reads it and tests/release-screen.js holds the
+    projection to the number the record reads after the write.
+    REMAINING WENT on 1 December (the top right's Left says it) and the
+    caption that explained each figure went the same day, struck on his
+    screenshot. */
+ return ((tw||at)?'<div class="rel-ct rel-figs-s">'+esc([tw,at].filter(Boolean).join(' '))+'</div>':'');}
 /* THE CLOCK IN THE CORNER, round QM. Elapsed and Left sat in their own row
    under the counts and fell below the first screen once the list took the
    screen's height. They are the rail's companions, so they sit beside it:
@@ -1844,9 +1827,13 @@ function relLvCan(){
   &&!(typeof showOnly==='function'&&showOnly());}
 function relLvRow(){
  if(!relLvCan()||typeof accTog!=='function')return '';
- return accTog('Mark by voice','rellv',!!RUN.lv,
-  'Your browser\'s speech service hears the microphone while the run plays.',null,
-  'Say heavy or hit to mark the line you are hearing. Say pause or stop to pause. A word the narrator is reading is not taken for yours.');}
+ /* THE LINE UNDER THE SWITCH IS GONE, 6 December, crossed out in red on his
+    screenshot of this card: "third-tier text underneath what looks like
+    primary navigation options. Take all that out." Who hears the microphone
+    is a disclosure and stays reachable, first in the name's tip, on hover and
+    tap, beside how to use it. */
+ return accTog('Mark by voice','rellv',!!RUN.lv,'',null,
+  'Your browser\'s speech service hears the microphone while the run plays. Say heavy or hit to mark the line you are hearing. Say pause or stop to pause. A word the narrator is reading is not taken for yours.',true);}
 /* THE LINE IN THE ROOM. relStep calls this for every step it starts, so the
    echo test knows what the narrator could have said, and the binder knows
    which line was playing and which had just ended. Only a list line belongs
@@ -2093,6 +2080,9 @@ function relCoolDown(){
  RUN.dq0=_pre.DQ;
  /* and CQ, round QQ, so the results can say how far the laws were lifted */
  RUN.cq0=_pre.CQ;
+ /* and the harmonic signature, AVF-39, for the same reason: the card says
+    how far it moved across this write, so its before is read here */
+ RUN.ahs0=relAhsOf(_pre); RUN.ahs1=null;
  /* the release empties addresses and installs their opposites. it is the
     largest single write this product makes and it had no way back. */
  /* A refused durable save is not a new undoable change. Preserve both
@@ -2269,6 +2259,10 @@ function relCoolDown(){
     earned is one the ladder reads now and did not read before, so it is
     derived from the record and never awarded here. */
  var _post=compute(); RUN.bank1=relBankN(); RUN.vault1=relVaultN();
+ /* the signature after, off the same reading. A refused save restored the
+    record above, so this is the record's own signature either way and a
+    refused run reads as no move, which is the truth. */
+ RUN.ahs1=relAhsOf(_post);
  /* THE RECEIPT, 4 December (rcptWrite, engine/capture.js). Only for a run
     the record kept: a refused save restored the record above, so a receipt
     for it would claim a release the record does not hold. Keyed on the run's
@@ -2484,9 +2478,10 @@ function relToneRow(n){
  var st=bedState(), hz=(st.on&&n)?st.carrier:0;
  /* ROUND QM: named Binaural tone, his word, because that is what it is, two
     tones one per ear (see THE BINAURAL TONE, SAID). The note stays the bare
-    hertz in the seat's colour, which tests/functional.js holds it to; the
-    line under the switches says what the two ears are hearing. */
- return accTog('Binaural tone','reltone',relToneOn(),hz?hz+' Hz':'',hz?seatCol(n.b):'');}
+    hertz in the seat's colour, which tests/functional.js holds it to. What the
+    two ears are hearing was a line printed under the switches, and since 6
+    December it is this name's tip (relBinSay), the same move as Voice's. */
+ return accTog('Binaural tone','reltone',relToneOn(),hz?hz+' Hz':'',hz?seatCol(n.b):'',relBinSay(),true);}
 /* the voice's own switch. Its note is the standing privacy line cut to its
    facts, said before the voice says a word: who says it and what they are
    given. The Atüned server uses OpenAI for narration.
@@ -2497,16 +2492,23 @@ function relToneRow(n){
    line carries instead of denying it. In a browser that cannot play audio the
    same row says why nothing will be heard, since a switch that is on and
    silent with no word is the failure this row exists to prevent. */
+/* THE DISCLOSURE MOVED TO THE NAME, 6 December. He circled it in red on the
+   live Release screen: a two line paragraph under a switch read as third tier
+   text under a primary control, and his words were "Take all that out." It is
+   still the whole disclosure, word for word, on the name Voice, on hover, tap
+   and focus, before a line is asked for. The refusal stays on the screen: a
+   browser that cannot play is a state, and a switch that is on and silent with
+   no word is the failure the paragraph above names. */
 function relVoiceRow(){
  if(typeof accTog!=='function')return '';
- var note;
+ var note='', tip='';
  if(typeof studioCan!=='function'||!studioCan())note='This browser cannot play the voice. The run reads on the screen.';
- else note='AI narration by OpenAI over the network. The requested lines include your pattern words. Audiobook may send the next line before you hear it. Turn Voice off to stop new requests.';
+ else tip='AI narration by OpenAI over the network. The requested lines include your pattern words. Audiobook may send the next line before you hear it. Turn Voice off to stop new requests.';
  var pick=relVoiceName();
  var choices=['marin','cedar','coral','sage'].map(function(v){
   return '<option value="'+v+'"'+(v===pick?' selected':'')+'>'+v.charAt(0).toUpperCase()+v.slice(1)+'</option>';
  }).join('');
- return '<div class="rel-voice-box">'+accTog('Voice','relvoice',relVoiceWanted(),note)
+ return '<div class="rel-voice-box">'+accTog('Voice','relvoice',relVoiceWanted(),note,null,tip,true)
   +'<div class="rel-voice-tools">'
   +'<label class="rel-voice-field"><span>'+unp('Narrator')+'</span><select id="relvoicepick" aria-label="Narrator voice">'+choices+'</select></label>'
   +'<label class="rel-voice-field"><span>'+unp('Release mode')+'</span><select id="relplaymode" aria-label="Release playback mode">'
@@ -2527,8 +2529,19 @@ function relAudioControls(){
   +'<option value="harmonic"'+(p.harmonic?' selected':'')+'>Harmonic</option></select></label>'
   +'<label class="rel-voice-field"><span>'+unp('Acoustic volume')+'</span><input type="range" id="reltonevolume" min="0" max="100" value="'+Math.round(relAudioVolume('toneVolume')*100)+'"></label>';
  if(relVoiceCan())fields+='<label class="rel-voice-field"><span>'+unp('Narration volume')+'</span><input type="range" id="relvoicevolume" min="0" max="100" value="'+Math.round(relAudioVolume('voiceVolume')*100)+'"></label>';
- return fields?'<div class="rel-voice-box"><div class="rel-voice-tools">'+fields+'</div></div>':'';}
-function relSwitches(n){return relVoiceRow()+relLvRow()+relToneRow(n)+relBuzzRow()+relRestRow()+relAudioControls();}
+ return fields?'<div class="rel-voice-box"><div class="rel-voice-tools rel-aud">'+fields+'</div></div>':'';}
+/* THE SWITCHES SIT IN ONE GRID, 6 December. His words on the live screen:
+   "Everything's spaced out, nothing's symmetrical. My eye has to go all over
+   the place." Measured at 1600 before this: Voice ran the full 720, Mark by
+   voice started 27 to the right of it, Binaural tone floated in a 145 wide
+   cell beside it, and Rest after release shared a row with a select and two
+   sliders whose labels sat 24 apart, so the block had four left edges. The
+   switches go in a two column grid of their own (.rel-tg) under the Voice
+   box, every row label left and switch right like Voice's, and a lone last
+   switch takes the whole row rather than leaving half of one empty. */
+function relSwitches(n){
+ var tg=relLvRow()+relToneRow(n)+relBuzzRow()+relRestRow();
+ return relVoiceRow()+(tg?'<div class="rel-tg">'+tg+'</div>':'')+relAudioControls();}
 /* ============================================================
    THE LIST, IN FRONT OF THE PERSON. His words, 27 September: "For
    the letting go of believing list and the reframes, it needs to be
@@ -3236,13 +3249,42 @@ function relCss(){
   ' transition:transform var(--t-element) var(--ease-out)}',
   '.rel-lr-m.m-ref .rel-lr-b i{background:var(--au)}',
   '.rel-lr-L .rel-lr-b i{transform-origin:100% 50%}.rel-lr-R .rel-lr-b i{transform-origin:0 50%}',
-  /* ---- the switches, one centred row ---- */
-  '.rel-sws{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 30px;margin:18px auto 0}',
-  '.rel-fs .rel-sws .ac-tog,.rel-fs .rel-sws .ac-tog+.ac-tog{margin:0;padding:4px 0;border:0;min-height:0;gap:12px;text-align:left}',
-  '.rel-bin{font-size:12.5px;line-height:1.55;color:var(--dim);max-width:520px;margin:8px auto 0}',
+  /* ---- the switches, one grid on one 16 rhythm, 6 December ----
+     It was a centred flex row that wrapped wherever the words ran out, so
+     every row had its own left edge and its own gap (2 down, 30 across, 10
+     in the tools, 18 above). One column the width of the story above it
+     (720, .rel-gi), 16 between every row, 24 between the two columns, every
+     switch row 44 tall with its name left and its switch right. The sliders
+     are 44 tall like the select beside them so the three controls share a
+     bottom edge and their labels share a baseline. */
+  '.rel-sws{display:grid;grid-template-columns:minmax(0,1fr);row-gap:16px;width:100%;max-width:720px;margin:24px auto 0}',
+  '.rel-sws>.rel-voice-box{min-width:0;max-width:none}',
+  '.rel-fs .rel-sws .ac-tog,.rel-fs .rel-sws .ac-tog+.ac-tog{margin:0;padding:0;border:0;min-height:44px;gap:12px;text-align:left}',
+  '.rel-sws .rel-voice-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px;margin:16px 0 0}',
+  '.rel-sws .rel-aud{grid-template-columns:repeat(3,minmax(0,1fr));margin:0}',
+  '.rel-sws .rel-voice-field{align-items:stretch;text-align:left}',
+  '.rel-sws .rel-voice-field input[type=range]{width:100%;height:44px;margin:0}',
+  '.rel-tg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px}',
+  '.rel-tg>.ac-tog:last-child:nth-child(odd){grid-column:1/-1}',
+  /* the tone's hertz sits beside its name, so a row with a note is the same
+     44 as the row without one beside it */
+  '.rel-tg .ac-rl em{display:inline;margin:0 0 0 10px}',
   /* ---- the setup's toggle on the centre line ---- */
   '.rel-fs .rel-hdt{display:flex;justify-content:center;margin:4px 0 2px}',
   '.rel-fs .rel-gc{--gh:clamp(220px,calc(100dvh - 540px),400px)}',
+  /* ---- the setup's four fields, on the switches' own grid, 6 December ----
+     They sat as a centred 494 wide strip over a 720 wide block of switches,
+     so the screen had two left edges a hand apart, and Left and right stood
+     50 tall beside two 44 tall boxes. Equal columns across the same 720, the
+     same 24 between them, every control 44 tall and the full width of its
+     column. A phone takes them two by two, since three quick picks in a
+     quarter of 362 fall under the tap floor. */
+  '.rel-fs .rel-fields{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:16px 24px;width:100%;max-width:720px;margin:24px auto 0}',
+  '.rel-fs .rel-fields .rel-field{align-items:stretch;min-width:0}',
+  '.rel-fs .rel-fields .rel-field input,.rel-fs .rel-fields .rel-time{width:100%;min-width:0;height:44px;box-sizing:border-box}',
+  '.rel-fs .rel-fields .seg{display:flex;width:100%;height:44px;padding:0;box-sizing:border-box}',
+  '.rel-fs .rel-fields .seg button{flex:1 1 0;min-width:44px;min-height:0;height:100%}',
+  '@media (max-width:520px){.rel-fs .rel-fields{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}}',
   /* ---- the results ---- */
   '.rel-res{display:flex;flex-direction:column;align-items:center;gap:4px;max-width:720px;margin:0 auto}',
   '.rel-res .rel-rs-hero{font-size:clamp(24px,2.3vw,32px);font-weight:500;line-height:1.3;text-wrap:balance;margin:8px 0 6px}',
@@ -3314,7 +3356,14 @@ function relCss(){
   ' .rel-fs .rel-cr{--ch:clamp(200px,calc(100dvh - 480px),380px)}',
   ' .rel-fs .rel-gc{--gh:clamp(200px,calc(100dvh - 600px),300px)}',
   ' .rel-foot.rel-act{padding:10px 12px calc(14px + env(safe-area-inset-bottom,0px));gap:8px}',
-  ' .rel-sws{gap:0 18px}.rel-rs-n{font-size:28px}}',
+  /* a phone stacks the switches one to a row, since two names and two
+     switches do not fit 362 without the longer name wrapping, and gives the
+     frequency model the row over the two sliders, so no row is two and a
+     half controls wide */
+  ' .rel-tg{grid-template-columns:minmax(0,1fr)}',
+  ' .rel-sws .rel-aud{grid-template-columns:repeat(2,minmax(0,1fr))}',
+  ' .rel-sws .rel-aud>.rel-voice-field:first-child:nth-last-child(3){grid-column:1/-1}',
+  ' .rel-rs-n{font-size:28px}}',
   '@media (prefers-reduced-motion:reduce){.rel-fs>.rel-far{animation:none;transition:none}',
   ' .rel-fill,.rel-dot,.rel-lr,.rel-lr-b i,.rel-cr .rel-cr-i{transition:none}',
   ' .rel-res-in>*,.rel-res-in>.rel-mark,.rel-mark{animation:none}}'].join('\n');
@@ -3703,12 +3752,6 @@ function relGcBind(){
  var u=document.getElementById('relgup'), d=document.getElementById('relgdn');
  if(u)u.onclick=function(){relGcTo(G,(RUN.gfocus||0)-1,true);};
  if(d)d.onclick=function(){relGcTo(G,(RUN.gfocus||0)+1,true);};}
-/* THE TWO STRIPS, left and right, with the live one lit. The heading says the
-   side in words as well, so the colour is never the only carrier. */
-function relStrips(side){
- return ['L','R'].map(function(s){
-  return '<div class="rel-strip rel-strip-'+s+(s===side?' on':'')+'" aria-hidden="true"><span>'
-   +REL_SIDE[s]+'</span></div>';}).join('');}
 /* angular progress, because a circle has no last place */
 function relDial(p,id){
  var r=22, C=2*Math.PI*r, off=C*(1-Math.max(0,Math.min(1,p)));
@@ -4283,7 +4326,7 @@ function relBooksHtml(){
      not saved is a disclosure about their data, which a surface may say */
   +'</div><div class="rel-rs-s" data-say="disclosure">Kept here until you press Done, and not saved to your record.</div>','relbooks','bookmarked');}
 /* the switches as one centred row, his "toggles for my options" */
-function relSws(n){var s=relSwitches(n); return s?'<div class="rel-sws">'+s+'</div>'+relBinSay():'';}
+function relSws(n){var s=relSwitches(n); return s?'<div class="rel-sws">'+s+'</div>':'';}
 /* ============================================================
    THE BINAURAL TONE, SAID. His words: "my binaural audio, that switches
    dynamically with the hertz of the pattern associated with the patterns
@@ -4296,16 +4339,17 @@ function relSws(n){var s=relSwitches(n); return s?'<div class="rel-sws">'+s+'</d
    the release and alpha, 10, under the reframe. relTone moves it to each
    address's seat as the list reaches it. Nothing in the audio is rebuilt.
    What changes is the switch's name, Binaural tone, his word for it, and
-   one line under the switches while it sounds, read off the oscillators
-   themselves (bedState), so it can never claim a sound that is not playing.
-   Every number carries its meaning beside it, the round PO ruling.
-   ============================================================ */
+   what the two ears hear, read off the oscillators themselves (bedState), so
+   it can never claim a sound that is not playing. It was a line printed under
+   the switches on the round PO ruling, which 27 November retired; on 6
+   December it became the tip on the name Binaural tone, plain text, since
+   accTog escapes it into an attribute. */
 function relBinSay(){
  if(typeof bedState!=='function')return '';
  var b=bedState(); if(!b.on||!b.carrier)return '';
- return '<div class="rel-bin" id="relbin">Left ear '+Math.round(b.carrier-b.beat/2)+' Hz, right ear '
+ return 'Left ear '+Math.round(b.carrier-b.beat/2)+' Hz, right ear '
   +Math.round(b.carrier+b.beat/2)+' Hz. Hz is how many times a second the tone shakes. The gap of '+b.beat
-  +' is the slow pulse you hear between your ears, so use headphones.</div>';}
+  +' is the slow pulse you hear between your ears, so use headphones.';}
 /* ============================================================
    THE TWO SIDES OF THE NERVE, ONE PANEL EACH. "We want visual
    representations for left and right, how many have been released and how
@@ -4376,6 +4420,31 @@ function relFig(lbl,n,u,was,term){
    print, on the heading itself */
 function relSect(t,body,id,term){
  return '<section class="rel-rs"'+(id?' id="'+id+'"':'')+'><h3 class="rel-rs-h">'+(term?unp(term,t,'rel'):esc(t))+'</h3>'+body+'</section>';}
+/* THE SIGNATURE ACROSS THIS RELEASE, AVF-39, 10 December. A release is the
+   flow in discover, play, flow, embody, and the one place the harmonic
+   signature had no say was the minute it was earned: the Harmonics view
+   showed the move only after a person went looking. The before and after
+   are the reading either side of this run's write (relCoolDown), the same
+   two points CQ and the shadow weight are read at, so nothing else lands
+   between them, and the move is ahsMove (engine/harmonic.js), which is
+   avatarTimeline's own rule: whole hertz, signed, and hidden under one, so
+   the card and the timeline can never disagree about whether it moved.
+   Numbers only, under labels whose meanings are tips: nothing here is a
+   sentence Source AI composed, so nothing goes through srcLineOk, and
+   nothing says why it moved. */
+function relAhsOf(r){
+ var sc=(typeof ahsSc==='function')?ahsSc(r):null, s=sc?ahsOf(sc):null;
+ return s?{alg:s.alg, m:CQ_MODEL, hz:s.hz}:null;}
+function relAhsHtml(){
+ var a=RUN.ahs0, b=RUN.ahs1; if(!a||!b||typeof ahsMove!=='function')return '';
+ var d=ahsMove(a,b), fig=function(term,lbl,v){
+  return '<div class="rel-fig"><span class="tipu"'+unpAttr(term,'rel',lbl)+'>'+esc(lbl)+'</span><b>'+v+'</b></div>';};
+ /* a move under one hertz is no move, so the before is left off with it:
+    a before and an after a hertz apart over a hidden move would say both */
+ return relSect('Your signature','<div class="rel-clock" id="relrsahs">'
+  +(d===null?'':fig('before','Before',Math.round(a.hz)+' Hz'))
+  +fig(d===null?'harmonic signature':'after',d===null?'Signature':'After',Math.round(b.hz)+' Hz')
+  +(d===null?'':fig('moved','Moved',(d>0?'+':'−')+Math.abs(Math.round(d))+' Hz'))+'</div>');}
 function relResults(){
  var t=RUN.tally||{said:0,put:0,side:null}, out='';
  /* 1. the congratulations, and a mark if this run earned one */
@@ -4435,6 +4504,8 @@ function relResults(){
   +(RUN.rerun?'<div class="rel-rs-s" data-say="reading">A rerun opens no new lines, so it lifted nothing.</div>':''));
  else if(RUN.cq0!=null)out+=relSect('Your CQ','<div class="rel-clock" id="relrscq"><div class="rel-fig"><span>CQ</span><b>\u2013</b></div></div>'
   +'<div class="rel-rs-s" data-say="empty">Not read yet, because no law is answered. Answer one and each new line you open lifts it.</div>');
+ /* 4c. the harmonic signature before and after, AVF-39, beside CQ */
+ out+=relAhsHtml();
  /* 5. what changed moved to 1b, above every figure, 5 December */
  /* 5b. the lines bookmarked on the run, round QQ */
  out+=relBooksHtml();
@@ -4590,12 +4661,14 @@ function relRender(){
      a percent. Just a number." crNode's own bare format. */
   var plate='<div class="rel-plate" style="--c:'+c+'">'+crNode(Object.assign({},n,{sq:sqNow}),'xs',{raw:sqNow.toFixed(1)})
    +'<span><span class="rel-node" style="color:'+c+'">'+esc(n.k)+'</span>'
-   +'<span class="rel-sub">'+esc(n.b)+' · '+esc(n.n||'')+'</span>'
+   /* 99 and 108 carry n null since 12 December (nodes.js), which left
+      "Crown · " with nothing after the dot */
+   +'<span class="rel-sub">'+esc(n.b)+(n.n?' · '+esc(n.n):'')+'</span>'
    /* "PASS 2 OF 100 · ADDRESS 1 OF 3 · 600 RELEASE LINES THIS SESSION" IS
       GONE, 1 December, struck on his screenshot. The row number on the live
       line is the pass, and the top right already says how long is left. */
    +'</span></div>';
-  var info=relTally(cts,live)+relSws(n);
+  var info=relTally(cts)+relSws(n);
   /* PAUSE AND END ON THE CENTRE LINE, round QM, his words: "You can keep the
      buttons organized center screen." Round LY had put them at the lower
      right of a card; there is no card now, and the foot they sit in is

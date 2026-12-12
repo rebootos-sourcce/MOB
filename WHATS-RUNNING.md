@@ -1,0 +1,260 @@
+# What's running
+
+**This is the only board as of 12 Dec, by Lance's own direct instruction.**
+The claude.ai Artifact ("Atuned, what's running") kept surfacing a
+permission popup on writes, settings.json is already at the ceiling
+(`bypassPermissions` plus `Artifact`/`ArtifactData` explicitly allowed —
+checked again 12 Dec, nothing higher exists in this repo to grant), and the
+popup is a claude.ai-side gate this repo's config cannot reach. Lance's
+words: "you're authorized to always turn off the what's running board."
+Reading it is: no more writes to the Artifact from here. This file carries
+every status update from now on. The old Artifact
+(https://claude.ai/artifact/Mp6ZS8AZjcqhp9r9c3NZJu) stays up as historical
+record of everything through 12 Dec; nothing further is written there.
+
+Updated in place, in git, same discipline as DECISIONS.md and TASKS.md:
+read before writing, state only what's confirmed against real code or a
+real CI run, never a guess.
+
+## Deploy / live
+
+- **Live now:** commit `49106b6d5`, confirmed by `curl -sL https://atuned.world/atuned.html | grep data-build` reading `v1 49106b6 2026-12-12 10:15`.
+- Last seven PRs merged tonight: #309 (hyper-complex ordering), #310 (downward spiral inversion read), #311 (accounts record sync), #313 (engineering depth joins), #312 (112-address prose), #314 (SM16 descent ruling), #315 (99/108 rename), plus three direct-to-main fixes: two CI-registry fixes after #311 (`b881750`, `d409cdf`) for a gate-wiring miss and a hardcoded sandbox chromium path, and the 25/99/109/110/112 address-prose closures (`b2dda7341`, `2cdf066d6`). All caught by real CI failures or Lance's own direct catches, independently verified before pushing.
+- **#315's one real flake, caught and ruled out before merge:** `gates-browser (boot)` failed once on a timing-sensitive CSS-animation assertion (a pending fade's own `animationend` didn't fire before the removal watchdog ran, under CI load). Nothing in the diff touches CSS, animation or boot code. Re-ran that one job: clean on the second run. Confirmed real: `Cloudflare Pages` red on this PR's head, independently confirmed identically red on main's current tip — pre-existing, unrelated.
+
+## Active right now
+
+**Accounts module: DONE, 6 of 6, 100%.**
+- `accounts-auth` (record sync): DONE, live, PR #311 (squash `f24f1d3d`, now `d409cdfb4` after two CI-registry fixes).
+- `accounts-cycle-reminder`: DONE, merged on Reboot-OS as `ea8dbf4a` (PR #139). Real server reads an end-to-end check: two flaky checks caught and ruled out before merging. "Workers Builds: atuned-os" failed on the PR's own commit, succeeded on local `wrangler deploy --dry-run` and succeeded again on the merge commit — confirmed flake, not caused by the change. "server" (the real npm test suite) failed once on the merge commit on a step named "check the Supabase credential against the project" — the exact same tree had passed that same check 3.5 hours earlier at the PR tip, so this was an external/transient failure, not a code regression; re-ran once per standing flake rule, passed clean. Remaining red: two Cloudflare Pages checks (`attention-studio-isolated`, `reboot-os`), confirmed identically red on Reboot-OS main itself, unrelated to anything built tonight.
+- accounts-paywall, accounts-push, accounts-badges, accounts-practitioner: already done before tonight.
+
+## Content depth pass: DONE, both PRs merged and independently re-verified
+
+Was at 60% (3 of 5 tasks) before tonight's dispatch. Both open items closed:
+
+- **112 node-address prose: 111 of 112, up from 106, fixed 12 Dec, twice, both times Lance caught it.** First catch: addresses 25 and 99 weren't missing sources, the first pass just held out for a dedicated Rohen 7e atlas page. The engine's own `figure.js` ANAT table already places both, with its own citable text. Commit `b2dda7341`. Second catch: he said non-physical field-anchor content exists somewhere and told me to find it. He was right again. `atuned_src/engine/data/codes.js` already states outright that "every source but MOB spells MOB's Sol Star [109] this way: canon.json, the book, the app's NODEREG and nodes_112" call it Soul Star — closed 109 on that alone. For 110 (Stellar Gateway) and 112 (Gaia Gateway), the book itself says plainly it has two more field points, real and felt, that it hasn't mapped yet ("Two additional points above the Soul Star, present and felt, not yet mapped in the system. That honest edge is noted.", index.html L2396) — that admission is real, citable content, not silence, so both are now drafted on it. Commit `2cdf066d6`. **Only 108 left open**, and for a different reason: it's "not anatomy in any sense" per the BI3b audit, found only on meditation pages — nothing to find there, confirmed twice now.
+- **Engineering join gaps: DONE, merged (#313, squash `a6075b0ea`).** Registry gate moved 217 of 404 to 255 of 408 (the total grew because an earlier PR added field-anchor saboteurs). I independently re-ran `node tools/records.js --gate` on the merged branch before merging: 255/408, 52/52, matches exactly. Fixed: inversions 4→11 of 11 (joined through the compass pole or blueprint mode each one mirrors), laws of action 0→6 (seated at law 21, "The Three Axes," manuscript line 2664), the three seatless compass poles plus Clarity 10→14 of 14 (joined by the teacher's Sat/Chit/Ananda position, manuscript lines 7380-7388, not the team's placeholder Crown pick), blueprint inversions 0→4 (seated at Solar/3rd Eye per the Adversary Archetype, line 3558), cascade states keyed to the Ananda axis (lines 2537, 5627, though none have an opposite yet, so they still fail D2). Blueprint lines: 24→41 of 70, using canon.json's own animal-emotion table and planet-to-sign-to-domain path, both already-locked sources, no new correspondences invented. Left genuinely open, no source anywhere: 29 lines (Chinese elements, Human Design centres, karmic debts, 4 animal emotions the engine's own rules refuse) plus the super-complex classification question, which stays the owner's call per `compass.js`'s own header. 3 pre-existing browser-gate failures (functional.js, insightrail.js, design.js) confirmed identical on main before this PR, not caused by it.
+- **"Gem somatic" was "Jim's Somatic" all along — the "Jim" guess was right, I just didn't check the one place that would have confirmed it.** Lance sent a screenshot of the actual claude.ai board: a module tile titled "Jim's Somatic-Harmonic TDD..." sits right next to Harmonic unification. That module IS the `cqai-tdd-v2-review` doc (full title: "Jim's Somatic-Harmonic TDD v2: alignment and gap review") — the coherence-formula/crosswalk review from the document Jim sent Lance. My repo-text search never found "gem somatic" because the name only ever lived in board metadata, not in any file. Lesson, named so it isn't repeated: when a term doesn't turn up in the code, check the board itself before telling Lance it doesn't exist anywhere. The original comparison answer stands as given: harmonic unification (torus/aura/tones) and the Jim document (what goes into the score) don't overlap and shouldn't merge.
+- **That same screenshot showed the Jim module at "undefined%" — a real board bug, not a Lance question.** The doc has 0 of 11 tasks marked done, but most of those 11 are review findings already closed out ("not a gap", "filed, no action", "already built") rather than open work — the done/total math was never meant to carry a real percent for a review doc shaped like this, so no `pct` field was ever set and the renderer shows `undefined`. Since writes to that board are off per his own instruction, this isn't getting fixed there; noting it here so it's not read as a mystery.
+- **Super-complex classification (SM16, TASKS.md): DONE, merged (#314, squash `2296a8ab1`).** His confirm — "Yes, with the descent super complexes. Just get it all wired in." — is now ruled in `TASKS.md`, dated and quoted exact. No code behavior needed fixing: the engine already carried this as data since 21 November (`trace.js`'s `TRACE_SHADOW.Lucifer`, `home:'ladder'`); `compute()`'s pairing logic never touched the ninth-circle row at all, and the `DESCENT` table's Shadow row carries no `fam`/`pair` field to begin with, so there was no code bug, only a documentation/ruling gap. Closed that gap: `compass.js`, `trace.js` and `codes.js` comments now state the ruling instead of calling it open, and a new `tests/trace.js` check fails if any `DESCENT` row but Psychopathy ever gains a `pair`, or if Shadow ever gains a `fam`/`pair` (verified against a deliberately broken build first). One real question stayed open rather than get folded in: Geryon (Fraud, SM15) sits on the ladder like everything else, but whether he's ALSO a two-piece super complex sharing Psychopathy's own pair is a separate, genuinely unresolved question — given its own line, SM17, not decided here. I independently re-ran `tests/engine.js` (9445/0) and `tests/trace.js` (485/0) on the merged branch before merging, matching the agent's own numbers exactly; `hostfree.py` clean on all three touched engine files; the 3 red browser gates (functional, design, insightrail) confirmed identically red on plain main, not caused by this change.
+
+## Address renames 99 and 108, his direct ruling 12 Dec
+
+"It's definitely not default. Remove default mode network. And knowing
+better than God is hubris. Change it to hubris... it's not ascension. Get
+rid of that forever. Change endless seeking to restless." **DONE, merged
+(#315, squash `49106b6d5`), live.** 108 is renamed Restless, nerve null.
+99's nerve is null (no more false default-mode-network claim), but **99's
+name is NOT changed** — the build agent found a real naming collision my
+own earlier check missed: address 89 is already named Hubris (`"i":89,
+"k":"Hubris","b":"Crown"`), confirmed directly off the live `nodes.js`.
+`codes.js` refuses two addresses sharing one name on purpose (name lookup
+has to resolve to exactly one row), so 99 stays "Knowing Better Than God"
+until you pick one of two real options: merge 99 into 89 (same address,
+one name), or give 99 a different word. Everything else in the ruling
+shipped: `figure.js`'s description no longer calls the default mode
+network one structure, `address-prose.json` kept 99 closed with a null
+nerve (same shape field anchors already use) and 108 open with its name
+and reasoning updated, `codes.js` got a new alias row so "Endless Seeking"
+still finds address 108 from the book's own old name, and five UI screens
+that assumed only a field anchor can have a null nerve are fixed. One
+real CI flake hit and cleared on this PR (see Deploy/live above).
+
+## Foundation review, his direct question 12 Dec: does the 112-address schema hold
+
+His words: "is the schema robust enough... does our foundation hold...
+nervous system is harmonic, the plexus system is geometric, the awareness
+is the zeitgeist." Three research agents dispatched, one at a time per his
+own pacing. All 3 back.
+
+- **Harmonic, app-wide: partly, and now precisely measured.** All 112
+  addresses already have a real fixed tone (`releaseRegister`,
+  `practice.js`), heard on touch across the Field, Body page, Compass,
+  Insight panel and Release — that part really is app-wide. What is NOT
+  app-wide: turning a person's own charge into a harmonic *reading* lives
+  only on the Avatar's Harmonics screen and the release results card
+  (`ahsOf`, `harmonic.js`, 7 seats only, the 4 field anchors excluded on
+  purpose since they carry no charge of their own). One real fork found and
+  flagged: the Avatar's reading weights by how clear each seat is; the
+  Insight panel's default hum weights by how much charge it holds — opposite
+  rules, same question, needs a team pick on which is canonical before a
+  112-wide reading gets built. Two stale comments found and will need a
+  one-line fix (`harmonic.js` gives the wrong reason for excluding the
+  anchors; `practice.js` says no address sits on an anchor's tone, address
+  108 now does, same pitch as Crown). Nothing structurally blocks building
+  `chord-of-function`/`cq-frequency-112` the rest of the way; these are the
+  tracked, not-yet-built tasks they'd close.
+- **Awareness = zeitgeist: no, not even partially.** Checked every real
+  computed "Awareness" in the engine (`compute.js`'s `r.Y`, read by the
+  Field rail and the avatar dials) and the book's own text. Every one of
+  them, code and manuscript alike, is about one person's own internal
+  state. Nothing anywhere aggregates across people. The book has one single
+  undeveloped sentence calling Awareness "the Noosphere contact point,"
+  but it still frames that as information entering one person, not a
+  reading of a collective field. This is a new idea with no existing
+  scaffolding to build on, not a renaming of something already there.
+- **Schema itself: holds, with three real cracks, none needing a version
+  bump.** Every one of the 112 addresses has a row and an ID that never
+  moves, no gaps. The cracks: (1) "where is this address" has three
+  disagreeing answers across the product — the seat it's filed under,
+  its real anatomical height, and (for saboteurs) three different seat
+  rules that agree on only 3 of 32 shared saboteurs; (2) the 112 tones
+  are ranked by height, not fixed — moving one address 15mm in a test
+  re-tuned six others, which is harmless while tones are only played
+  live but breaks the moment a 112-address signature gets hashed or
+  stored for comparison, same risk the 7-seat system already solved with
+  a version stamp; (3) charge itself has three different label sets
+  (the node table's 8, the fetter's 9, the book's vendored 10), disagreeing
+  at 66 of 112 addresses, plus field anchors 109-112 are numbered
+  differently between MOB and the book's own `canon.json` (MOB's own
+  numbering is the intended cross-product contract, schema v2, already
+  his call). 72 of 112 addresses have no engine-read nerve path between
+  them yet, but that's a content gap (no source for the curve), not a
+  structural one — nothing in the engine reads one address as "next to"
+  another today regardless. No real "awareness = zeitgeist" layer exists
+  here either, confirmed independently by this agent and the one above.
+
+## Dormant-systems sweep, his direct instruction 12 Dec: DONE
+
+**DONE.** All three research agents reported back, synthesized, and the
+ranked action list was given to Lance directly in chat 12 Dec (the "ship
+now / build next / his call" breakdown below) — this board entry was slow
+to catch up to that and is corrected now. Headline findings: Source AI's entire
+voice-intelligence layer ships in every build with zero UI callers and an
+unanswered 3-way owner decision already logged (keep/trim/wait) in
+`DECISIONS.md`; a finished Achievements UI page sits on an unopened branch;
+`spiralAt` (merged hours earlier) already has zero callers, same shape as
+`auricField` before it was wired; the live funnel quiz carries its own
+copy of the 59-question data table that's drifted from the engine's own
+copy in 10 of 59 statements; ~19 unreviewed Reboot-OS PRs hold real
+billing/consent server code; a separate "Atune Studio" Electron app (287
+files, PRs #205/#285) exists with no owner decision anywhere on whether
+it's a real product; several PRs already merged into main were never
+closed. Full detail in the agents' own reports; this line is the pointer
+until the write-up lands.
+
+Lance's own ranked read of this, given in chat 12 Dec (ship now vs. his
+call):
+
+- **Shipping now, no decision needed:** closing 9 PRs already merged into
+  main but never closed (paperwork only); opening a PR for the finished
+  Achievements branch (see new section below, now under its own
+  investigation); fixing a generator that silently mislabels unknown data
+  instead of failing loud.
+- **Building next, team's own default, flagged not asked:** wiring
+  `spiralAt` into a real screen (zero callers, one day old, same shape as
+  `auricField` before it was wired); deleting dead code already flagged
+  once before (`coreAt`, a small zero-caller cluster).
+- **Explicitly OUT OF SCOPE right now, his words 12 Dec: "we're not
+  touching the quiz right now, we're not touching the funnel right now."**
+  The FUNNELQ/live-funnel-quiz drift finding (10 of 59 statements out of
+  sync) is parked. Do not touch `funnel/quiz.html` or `FUNNELQ` under this
+  sweep.
+- **His call, not ours:** "Atune Studio" (Electron app, 287 files, two open
+  PRs, no decision anywhere on whether it's a real product); the Reboot-OS
+  billing/consent branch question (see new section below, now under
+  investigation); the law-to-shadow crosswalk wiring question (already
+  tracked below).
+
+## Achievements: is the unmerged branch really ours? Investigating, his direct ask 12 Dec
+
+He asked directly: "that achievements page, is that our achievements page
+and it belongs here? Is that part of our achievement system? Can you get
+that?" Checked against the real board doc first: `compass-achievements`
+(the Compass and Achievements V3 handoff, paused 7 Dec by his own
+instruction to work Insight/Source AI/Avatar first) lists Phase 2 as 8
+open tasks — `ca-20-tab` (an Achievements door, TAB integer 18), `ca-21-page`
+(`ui/achievements.js`, ring icons by seat, three states, five level
+segments), `ca-22-insight` through `ca-27-avatar-move` — all still
+`done:false`. The dormant sweep found a branch, `achievements-phase2-6dec`,
+carrying a finished 298-line `ui/achievements.js` and a 220-line test
+file, never opened as a PR. On the shape alone this reads as exactly that
+Phase 2 work, real and ours. **Dispatched a verification build agent** to
+confirm the branch's content actually matches `ca-20` through `ca-27`
+task by task (not assumed), run the real gates, open a PR, and report
+back plainly if it's a mismatch instead.
+
+## Billing/consent: ours or theirs? Investigating, his direct ask 12 Dec
+
+His words: "if our billing consent stuff trumps that billing consent
+stuff, then we don't need it. If that is our billing consent stuff, then
+you need to get that." Refers to the Reboot-OS branch
+`alpha/practitioner-r07-scope-atomic` the dormant sweep found: real,
+substantial, unmerged server code (checkout-attempt dedup, gift
+reconciliation, payment entitlement receipts, atomic consent revocation),
+11 days old, with a migration-numbering conflict against main. Our own
+live Accounts module already ships real billing (`accounts-paywall`, full
+live Stripe webhook, confirmed against the real account) and real
+practitioner consent (`accounts-practitioner`, double opt-in, a real
+settings toggle, a real test gate). CLAUDE.md's own standing rule requires
+consent, a visible list of who has sight, **and revocation** for any
+practitioner grant — whether our live system already has a working,
+atomic revocation path, or the r07 branch is the only place that exists,
+is the real question and hasn't been checked line by line yet.
+**Dispatched a research agent** to read both sides against the real code
+(not the branch's own claims) and answer plainly: redundant (ours already
+covers it, close the branch) or real and missing (land it).
+
+## Order for tonight, his correction 12 Dec
+
+"Do source AI first, then the harmonic stuff second. And then Jim's
+somatic stuff third. And then stop there." Supersedes the queue list
+above: 1) Source AI R04 (below), 2) harmonic-unification's 9 remaining
+build tasks, 3) the two real gaps on `cqai-tdd-v2-review` (Jim's
+Somatic-Harmonic TDD v2: a benign-side behavioral scale, a length cap on
+Source AI's own conversational turns). Stop after those three — body
+map's engineering gaps wait for him to pick the queue back up. The
+achievements-branch and billing/consent investigations he asked about in
+the same conversation are separate, already-dispatched research, not part
+of this three-item build order.
+
+## Source AI R04: listening, speed, natural talk — STARTING NOW, his direct order 12 Dec
+
+"Do source AI R04 now." This overrides the module's own documented start
+gate ("Body map live + Lance says go") — body map is not live (70%, 16 of
+23), but he said go, so the gate is overridden by his own direct word, not
+silently skipped. Staffing is already his own ruling from 11 Dec, applied
+exactly as written on `boards/main/modules/source-cqai-r04`: 4 agents, all
+on Sonnet 5, one writer per hot file, this session as integration owner
+and independent reviewer (no agent certifies its own code).
+
+- **Agent 1, runtime and delivery:** R0 route truth and latency baseline,
+  then R1 streaming, voice startup, animation A/B, silent-fallback
+  tracing, long stories. Owns `auth.js`, `talk.js`, `storyui.js` timing.
+- **Agent 2, dialogue and policy:** the rule-conflict ledger and style-vs-
+  safety split, then the one dialogue executive (correction-aware state,
+  perception, direct answers, curiosity, repair, boundaries). Owns
+  `srctalk2.js`, `qcheck.js`.
+- **Agent 3, evidence and knowledge:** canon retrieval with provenance,
+  Journal claims after composition, Journal/Insight parity, scoped
+  context, anti-sycophancy holdout. Owns `sourceai.js`, `srcmodel.js`.
+- **Agent 4, voice/social/acceptance:** greeting and re-entry,
+  endpointing, interruption, heard-content ledger, cadence, and the
+  frozen 200+60-pair test cohort from day one. Owns `stSrcSpeak`/voice
+  paths and tests.
+
+All 4 dispatched. Body map's 4 real unstaffed engineering gaps (mask face
+selection, mask naming collision, Field-vs-Body-page color disagreement,
+empty character node) come after R04, per his explicit order.
+
+## Open items needing Lance's own call (not a team pick)
+
+- Sound-bowl tone question, from his own 25 Sept ruling (`reviews/NEUROHARMONICS-SPEC.md` section 10), still unanswered.
+- Whether to wire the existing law-to-shadow-address crosswalk (built three times since October, deliberately never connected to real scoring) into live scoring now, with the same simulation-validation rigor the current shadow math got.
+- Harmonic reading fork: weight by clarity (Avatar's rule) or by charge held (Insight panel's rule) for any future 112-wide harmonic reading. Both are real, built, and disagree.
+- Address 99's name: merge into 89's "Hubris", or pick a different word. Nothing else is held on this.
+- "Atune Studio" (Electron app, 287 files, 2 open PRs): is this a real product line?
+- The ~19 unreviewed Reboot-OS PRs beyond the r07 branch above: nobody is reviewing them. Needs an owner assigned, not necessarily him.
+
+## Mailbox note, 12 Dec, not urgent, no action by this session
+
+A different Claude session (Reboot-OS, Attention Studio work) posted `ATT-SKIN-20261212-001`: Lance approved a visual/motion skin ("Kaleidoscope") for Attention Studio, reference build and spec committed to Reboot-OS main under `lookdev/handoff/`. It's asking for a named owner to apply it to the real product routes (`att/cloudflare-preview`, `attention-studio/site/...`) — nobody has claimed it yet. This is a different, narrower scope than the Transformation Escape visual workstream already tracked and explicitly not in tonight's priority order (Avatar, Graph, Energy, Body map, Capture). Not claiming it here for the same reason: picking it up without knowing who else is in those files is exactly the collision the mailbox entry itself warns against. Named here so it isn't lost, not acted on.
+
+## Migration note
+
+Full historical detail (every module's task list, the 40+ modules tracked
+tonight) stays in the old Artifact for now, read-only. This file carries
+forward only what's active or newly true from 12 Dec onward. Porting the
+rest over happens incrementally, as those modules come back into active work,
+not as one large copy-paste.

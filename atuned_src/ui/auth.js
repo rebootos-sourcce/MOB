@@ -13,9 +13,12 @@
    WHAT IT DOES AND DOES NOT CARRY. Sign up, sign in, the forgotten password
    request, the new password its link sets, and sign out, against the routes
    the reboot-os Worker serves for them.
-   It does not sync. Every story, reading and imprint stays in this browser
-   exactly as before. One field of a profile is written from here and nothing
-   else is: the plan, read back off the account by authPlanTake at the foot of
+   It syncs only on the person's yes. Since 21 November a person signed in
+   can turn on Keep my record on my account, and only then does the record,
+   without its name, go to the account and come back on another device
+   (PROFILE SYNC IS ON, below). Without that yes every story, reading and
+   imprint stays in this browser exactly as before. Apart from a pull, one
+   field of a profile is written from here and nothing else is: the plan, read back off the account by authPlanTake at the foot of
    this file, because only the server knows what was paid for. The session
    is held under its own key beside the profiles and never inside one: Export
    copies a profile to the clipboard, so a token written onto one would leave
@@ -82,6 +85,7 @@ function authSession(){
 function authKeep(s){
  var changed=AUTH_S!==s||!s;
  AUTH_S=s; AUTH_READ=true;
+ if(changed&&typeof srcModelInvalidate==='function')srcModelInvalidate();
  /* A local Source history opt-in belongs to the session that made it.
     Do not carry it into sign-in, sign-out or a replacement session. */
  if(changed&&typeof srcChangeHistory==='function')srcChangeHistory(null);
@@ -244,12 +248,93 @@ function authFunnelAttach(){
   });
 }
 function authFunnelClear(){ return funnelKeep(null); }
-/* Owner ruling in DECISIONS.md: profile sync is not part of alpha. The stored profile contains identity, birth details and story entries. Keep this false until privacy copy, consent and retention are approved together. */
-var PROFILE_SYNC_ENABLED=false;
+/* ============================================================
+   PROFILE SYNC IS ON, 21 November. The owner, that day: "let's approve the
+   privacy copy for now. We'll have a lawyer review that later... We can use
+   temporary consent privacy wording for now." The ruling it replaces, 18
+   November, held this false "until privacy copy, consent and retention are
+   approved together". They are approved now, on a temporary footing, and the
+   legal pass is still owed (SYNC_CONSENT_V, below).
+
+   ON IS NOT A DEFAULT FOR A PERSON. This switch makes the feature exist and
+   nothing more. Nothing leaves a device until the person signed in on it
+   presses Turn on under Settings, Account, beside the words in
+   SYNC_CONSENT_SAY, and that yes is held per account, on this device, never
+   inside the record (syncConsented). CLAUDE.md's posture for a consequential
+   grant is explicit consent, a visible state and revocation, and the group
+   that holds the switch carries all three.
+
+   IT WAS NEVER RUN BEFORE TODAY, and two defects were waiting. The eligibility
+   test asked for a profiles() that has never existed anywhere in the build
+   (DECISIONS.md, "Profile sync, 9 October", found that and it was still
+   true), so with the flag on it still skipped every call; and the pull took
+   the older copy of the record out of PROFILES after pImport had already
+   saved, so the store kept both under one id and the next boot loaded the
+   older one beside the new. Both are fixed below, and tests/sync.js is the
+   first gate that ever drove this against a server. */
+var PROFILE_SYNC_ENABLED=true;
 var PROFILE_SYNC_ID='atuned.primary-profile';
 var PROFILE_SYNC_META_KEY='source.profile.sync';
 var PROFILE_SYNC_TIMER=null;
 var PROFILE_SYNC_BUSY=false;
+/* the last thing a pass found, for the Account group to show and so the
+   status line speaks once per change and not every thirty seconds */
+var PROFILE_SYNC_LAST=null, PROFILE_SYNC_SAID='';
+
+/* ============================================================
+   THE CONSENT WORDS. TEMPORARY, PENDING LEGAL REVIEW.
+   Approved by the owner on 21 November as temporary wording, his words: "add
+   a note that needs to be reviewed by legal, but that shouldn't stop us from
+   moving forward." Counsel has not read these sentences. They are written to
+   be complete and true of the code as it stands (what goes, where, who can
+   reach it, how long, how to stop), because a person is agreeing to them
+   today, and "temporary" means a lawyer will revise them, not that they are
+   loose. Every sentence was read off this file and the reboot-os Worker
+   (atuned/server/src/index.js PUT and GET /v1/sync, seal.js, deleteAccount)
+   on 21 November.
+
+   WHEN COUNSEL CHANGES THEM, BUMP SYNC_CONSENT_V. A yes is held against the
+   version it was given to, so a person who agreed to these words is asked
+   again under the new ones rather than carried over to text they never read.
+   The same review covers PRIVACY-POLICY.md section 4, 6 and 7, which say the
+   same thing at length, and its counsel notes list this item.
+
+   THE NAME IS NOT IN THE COPY. DECISIONS.md, "The name never leaves", is a
+   standing ruling and the sync is held to it: profileSyncBare takes the
+   profile name and the first, middle and last name off before anything is
+   sent, and a pull puts this device's own back (profileSyncDress). Birth
+   details do go, and the words say so, because a record brought to a new
+   device without them cannot draw the blueprint it was read from. */
+var SYNC_CONSENT_V='2026-11-21-temporary';
+var SYNC_CONSENT_KEY='source.sync.consent';
+var SYNC_CONSENT_SAY=[
+ 'Turned on, a copy of this record is kept on our server under your account, so it opens on any device you log in on.',
+ 'The copy holds your stories, answers, readings, snapshots, imprints, releases, practices, avatar, purpose, plan and birth details.',
+ 'It never holds the name you enter. That stays on this device, and on a new device you enter it again.',
+ 'The copy is sealed with a key before it is stored. Only the people who run Atüned can open it, to fix a fault or answer you.',
+ 'It is never sold, never used for ads, never shared for research, and no AI model is trained on it.',
+ 'Turn this off and the copy on our server is removed. Delete this account removes it too. The record on this device stays either way.'];
+function syncConsentRead(){
+ if(typeof STORE_BOUND==='undefined'||!STORE_BOUND)return null;
+ try{ var o=JSON.parse(STORE.get(SYNC_CONSENT_KEY)||'null'); return o&&typeof o==='object'?o:null; }
+ catch(e){ return null; }}
+/* a yes counts for the account it was given under and the words it was given
+   to, and for nothing else */
+function syncConsented(){
+ var o=syncConsentRead(), id=profileSyncIdentity();
+ return !!(o&&id&&o.id===id&&o.v===SYNC_CONSENT_V);}
+/* True when the yes landed, read back, the way authKeep proves its own. A yes
+   the browser would not keep is refused rather than held for the visit: it
+   would read as on until a reload quietly turned it off, which is a state the
+   person never chose. */
+function syncConsentGive(){
+ var id=profileSyncIdentity();
+ if(!id||typeof STORE_BOUND==='undefined'||!STORE_BOUND)return false;
+ var txt=JSON.stringify({id:id, v:SYNC_CONSENT_V, at:new Date().toISOString()});
+ try{ STORE.set(SYNC_CONSENT_KEY,txt); return STORE.get(SYNC_CONSENT_KEY)===txt; }catch(e){ return false; }}
+function syncConsentDrop(){
+ if(typeof STORE_BOUND==='undefined'||!STORE_BOUND)return false;
+ try{ STORE.set(SYNC_CONSENT_KEY,''); return !STORE.get(SYNC_CONSENT_KEY); }catch(e){ return false; }}
 
 function profileSyncMeta(){
  try{
@@ -274,29 +359,56 @@ function profileSyncMetaSave(meta){
  if(typeof STORE_BOUND==='undefined'||!STORE_BOUND)return false;
  try{ STORE.set(PROFILE_SYNC_META_KEY,JSON.stringify(meta)); return true; }catch(e){ return false; }
 }
+/* PROFILES, NOT profiles(). The second never existed, so this was false on
+   every call from the day it was written. And the open record must be the one
+   this account synced: with two records on a device, opening the second and
+   letting a pass run would push it over the first one's account copy, so a
+   record that is not the synced one is left alone (meta.profileId). */
 function profileSyncEligible(){
- return !!(PROFILE_SYNC_ENABLED&&authSession()&&typeof CURP!=='undefined'&&CURP&&typeof pExport==='function'
-  &&typeof pImport==='function'&&typeof S!=='undefined'&&(!S.who||S.who===0)
-  &&typeof profiles==='function');
+ if(!(PROFILE_SYNC_ENABLED&&authSession()&&syncConsented()&&typeof CURP!=='undefined'&&CURP
+  &&typeof pExport==='function'&&typeof pImport==='function'&&typeof S!=='undefined'&&(!S.who||S.who===0)
+  &&typeof PROFILES!=='undefined'&&Array.isArray(PROFILES)))return false;
+ var m=profileSyncMeta();
+ return !(m.accountId===profileSyncIdentity()&&m.profileId&&m.profileId!==CURP.id);
 }
+/* The name off, a copy. DECISIONS.md: "The name never leaves." */
+function profileSyncBare(p){
+ var o=JSON.parse(JSON.stringify(p));
+ delete o.name;
+ if(o.who&&typeof o.who==='object'){o.who.first=''; o.who.middle=''; o.who.last='';}
+ return o;}
+/* and this device's own name back onto a copy that came without one */
+function profileSyncDress(remote,local){
+ var o=JSON.parse(JSON.stringify(remote));
+ o.name=(local&&typeof local.name==='string'&&local.name)||o.name||'You';
+ var lw=(local&&local.who)||{};
+ if(o.who&&typeof o.who==='object')['first','middle','last'].forEach(function(f){
+  o.who[f]=typeof lw[f]==='string'?lw[f]:'';});
+ return o;}
+/* the live row, and the highest version the server holds for this id, live
+   or removed. A removed row still owns its version on the server, which keeps
+   only a higher one: a push after Turn off and Turn on again that started
+   back at one would be answered stale for ever. */
 function profileSyncReadRemote(){
  var s=authSession();
  if(!s)return Promise.resolve({ok:false,status:0,body:null});
  return authCall('GET','/v1/sync',null,s.token).then(function(r){
   if(!r.ok)return r;
   var rows=(r.body&&Array.isArray(r.body.records))?r.body.records:[];
-  var found=null;
+  var found=null, top=0;
   rows.forEach(function(x){
-   if(x&&x.kind==='state'&&x.id===PROFILE_SYNC_ID&&!x.deleted)found=x;
+   if(!x||x.kind!=='state'||x.id!==PROFILE_SYNC_ID)return;
+   if(Number.isInteger(x.version)&&x.version>top)top=x.version;
+   found=x.deleted?null:x;
   });
-  return {ok:true,status:r.status,body:found};
+  return {ok:true,status:r.status,body:found,version:top};
  });
 }
-function profileSyncPush(profile,version){
+function profileSyncPush(profile,version,gone){
  var s=authSession();
  if(!s)return Promise.resolve({ok:false,status:0,body:null});
  return authCall('PUT','/v1/sync',{
-  records:[{kind:'state',id:PROFILE_SYNC_ID,version:version,body:profile,deleted:false}]
+  records:[{kind:'state',id:PROFILE_SYNC_ID,version:version,body:gone?null:profileSyncBare(profile),deleted:!!gone}]
  },s.token).then(function(r){
   if(!r.ok)return r;
   var kept=(r.body&&Array.isArray(r.body.kept))?r.body.kept:[];
@@ -306,117 +418,223 @@ function profileSyncPush(profile,version){
   return {ok:accepted,status:r.status,body:r.body};
  });
 }
+/* THE PULL, AND IT SAVES WHAT IT LEAVES. pImport pushes the incoming copy and
+   saves, and the older copy under the same id was spliced out after that save,
+   so the store still held both and the next boot read two records with one id
+   (every verb keyed by id reaches only the first). The splice is saved now,
+   and a save that fails says so through the same status the import uses. A
+   copy with a different id is a different record: it is opened beside the one
+   already here, which pImport keeps, and beside says so. */
 function profileSyncImport(remote,remoteVersion){
  var text=JSON.stringify(remote);
- /* keepId: this is a replace of the same record, and the loop below removes
-    the older entry, so pImport must not give it a fresh id as a copy */
  var imported=pImport(text,true);
- if(!imported)return {ok:false};
+ if(!imported)return {ok:false, why:(typeof importError==='function'&&importError())||null};
+ /* studioScopeSync, main's own addition since this branch forked: the voice
+    cache is keyed to CURP and the session, and an import can swap CURP out
+    from under it, so the cache is rescoped here the same way every other
+    caller that can change CURP or the session already does. */
  if(typeof studioScopeSync==='function')studioScopeSync();
- var list=profiles();
+ var list=PROFILES, beside=false;
  for(var i=list.length-1;i>=0;i--){
-  if(list[i]&&list[i].id===imported.id&&list[i]!==imported)list.splice(i,1);
+  if(list[i]&&list[i]!==imported){ if(list[i].id===imported.id)list.splice(i,1); else beside=true; }
  }
- return {ok:true,text:text,version:remoteVersion,updated:imported.updated||null};
+ if(typeof pPersist==='function'&&!pPersist())return {ok:false, why:['could not save: '+((typeof SAVE_ERR!=='undefined'&&SAVE_ERR)||'error')]};
+ return {ok:true,text:text,version:remoteVersion,updated:imported.updated||null,beside:beside};
 }
 function authProfileSync(){
  if(PROFILE_SYNC_BUSY||!profileSyncEligible())return Promise.resolve({state:'skip'});
  PROFILE_SYNC_BUSY=true;
+ var done=function(r){PROFILE_SYNC_BUSY=false; return r;};
+ /* THE RECORD AS SAVED, NOT pExport. pExport runs saveProfile, which stamps
+    updated with the moment of the call, so every pass read this side as just
+    written: its hash never matched the last one and it was pushed every
+    thirty seconds, and no copy from another device could ever be newer, so
+    the pull below never ran. The saved record carries the stamp of its last
+    real save, which is the fact the comparison needs. */
  var localText;
- try{ localText=pExport(); }catch(e){PROFILE_SYNC_BUSY=false;return Promise.resolve({state:'refused'});}
- if(localText==null){PROFILE_SYNC_BUSY=false;return Promise.resolve({state:'refused'});}
+ try{ localText=JSON.stringify(CURP); }catch(e){return Promise.resolve(done({state:'refused'}));}
+ if(!localText)return Promise.resolve(done({state:'refused'}));
  var local;
- try{ local=JSON.parse(localText); }catch(e){PROFILE_SYNC_BUSY=false;return Promise.resolve({state:'refused'});}
- if(!local||typeof local!=='object'){PROFILE_SYNC_BUSY=false;return Promise.resolve({state:'refused'});}
+ try{ local=JSON.parse(localText); }catch(e){return Promise.resolve(done({state:'refused'}));}
+ if(!local||typeof local!=='object')return Promise.resolve(done({state:'refused'}));
  return Promise.all([profileSyncHash(localText),profileSyncReadRemote()]).then(function(pair){
   var localHash=pair[0], rr=pair[1], meta=profileSyncMeta(), identity=profileSyncIdentity();
-  var remote=rr.body&&rr.body.body&&typeof rr.body.body==='object'?rr.body.body:null;
+  if(!rr.ok)return done({state:'retry',status:rr.status,why:rr.body&&rr.body.error});
+  var remote=rr.body&&rr.body.body&&typeof rr.body.body==='object'?profileSyncDress(rr.body.body,local):null;
   var remoteVersion=rr.body&&Number.isInteger(rr.body.version)?rr.body.version:0;
-  if(!rr.ok){PROFILE_SYNC_BUSY=false;return {state:'retry',status:rr.status};}
+  var topVersion=Math.max(remoteVersion,rr.version||0);
 
-  /* First association with an account is deliberately conservative. */
   /* ALWAYS KEEP THE HIGHER NUMBER, accounts-badges. Both pulls below used to
      import the remote profile whole, so a device with the newer stamp and
      the shorter record took every badge the other had earned off it.
      ladderKeep (engine/ladder.js) carries the ritual list and the ground
      opened across from this side, and names any mark it cannot carry; while
-     it names one nothing is pulled and nothing is pushed, because the rule
-     for a record conflict is still the owner's to pick. Read on the pull
+     it names one nothing is pulled and nothing is pushed. Read on the pull
      only: a push sends this side, which is the higher one by then, and
      holding it as well would leave the higher record unable to leave. */
   var keep=remote&&typeof ladderKeep==='function'?ladderKeep(local,remote,Date.now()):null;
   if(keep&&!keep.lost.length)keep.remote=keep.kept;
+  /* AND NEVER ERASE A STORY OR A SNAPSHOT, 21 November. A record this device
+     holds under the same id is replaced by a pull, so what it has that the
+     incoming copy lacks is counted first (syncAtRisk) and the pull is held
+     while anything would go. A copy under another id replaces nothing. */
+  var same=remote&&remote.id===local.id;
+  var mine=same&&typeof syncAtRisk==='function'?syncAtRisk(local,remote):null;
+  var held=function(){
+   return done({state:'held',lost:(keep&&keep.lost)||[],mine:mine||{stories:0,snaps:0},theirs:{stories:0,snaps:0}});};
+  var blocked=function(){return (keep&&keep.lost.length)||(mine&&syncAtRiskAny(mine));};
   /* the hash a pull records is the server's copy and not the kept one, so a
      pull that carried this side's rituals across differs from it on the next
      pass and is pushed, and the other device gets the union too. Where
      nothing was carried the two are the same text, as before. */
   var remoteText=remote?JSON.stringify(remote):'';
-  if(meta.accountId!==identity){
-   if(remote){
-    if(keep&&keep.lost.length){PROFILE_SYNC_BUSY=false;return {state:'held',lost:keep.lost};}
-    if(keep)remote=keep.remote;
-    var pulled=profileSyncImport(remote,remoteVersion);
-    if(!pulled.ok){PROFILE_SYNC_BUSY=false;return {state:'refused'};}
-    return profileSyncHash(remoteText).then(function(remoteHash){
-     profileSyncMetaSave({accountId:identity,version:remoteVersion,hash:remoteHash,updated:pulled.updated});
-     PROFILE_SYNC_BUSY=false;
-     if(typeof render==='function')render();
-     return {state:'pulled-first',version:remoteVersion};
-    });
-   }
-   profileSyncMetaSave({accountId:identity,version:0,hash:localHash,updated:local.updated||null});
-   PROFILE_SYNC_BUSY=false;
-   return {state:'associated',version:0};
-  }
+  var pull=function(first){
+   if(blocked())return held();
+   var pulled=profileSyncImport(keep?keep.remote:remote,remoteVersion);
+   if(!pulled.ok)return done({state:'refused',why:pulled.why});
+   return profileSyncHash(remoteText).then(function(remoteHash){
+    profileSyncMetaSave({accountId:identity,profileId:CURP&&CURP.id,version:remoteVersion,hash:remoteHash,updated:pulled.updated});
+    if(typeof render==='function')render();
+    return done({state:first?'pulled-first':'pulled',version:remoteVersion,beside:pulled.beside});
+   });
+  };
 
-  if(remote){
+  /* First association with an account is deliberately conservative. */
+  if(meta.accountId!==identity){
+   if(remote)return pull(true);
+   meta={accountId:identity,profileId:local.id,version:topVersion,hash:'',updated:local.updated||null};
+   profileSyncMetaSave(meta);
+  }
+  else if(remote){
    var lu=local.updated?Date.parse(local.updated):0;
    var ru=remote.updated?Date.parse(remote.updated):0;
-   if(ru>lu){
-    if(keep&&keep.lost.length){PROFILE_SYNC_BUSY=false;return {state:'held',lost:keep.lost};}
-    if(keep)remote=keep.remote;
-    var pulled2=profileSyncImport(remote,remoteVersion);
-    if(!pulled2.ok){PROFILE_SYNC_BUSY=false;return {state:'refused'};}
-    return profileSyncHash(remoteText).then(function(remoteHash2){
-     profileSyncMetaSave({accountId:identity,version:remoteVersion,hash:remoteHash2,updated:pulled2.updated});
-     PROFILE_SYNC_BUSY=false;
-     if(typeof render==='function')render();
-     return {state:'pulled',version:remoteVersion};
-    });
-   }
+   if(ru>lu)return pull(false);
   }
 
-  if(meta.hash===localHash&&remoteVersion===meta.version){
-   PROFILE_SYNC_BUSY=false;
-   return {state:'clean',version:meta.version};
-  }
+  if(meta.hash===localHash&&topVersion===meta.version)return done({state:'clean',version:meta.version});
 
-  var nextVersion=Math.max(meta.version||0,remoteVersion)+1;
+  /* THE PUSH HAS THE SAME DUTY THE OTHER WAY. Another device that wrote since
+     this one last synced moved the server's version on; if its copy holds a
+     story or a snapshot this side does not, sending this side would erase it
+     from the account, so the push is held and named too. A copy this device
+     itself sent last time is not checked: what it lacks now, this person took
+     out here on purpose. */
+  if(remote&&remoteVersion>(meta.version||0)&&typeof syncAtRisk==='function'){
+   var theirs=syncAtRisk(remote,local);
+   if(syncAtRiskAny(theirs))return done({state:'held',lost:[],mine:{stories:0,snaps:0},theirs:theirs});
+  }
+  var nextVersion=Math.max(meta.version||0,topVersion)+1;
   return profileSyncPush(local,nextVersion).then(function(pr){
-   PROFILE_SYNC_BUSY=false;
-   if(!pr.ok)return {state:'retry',status:pr.status};
-   profileSyncMetaSave({accountId:identity,version:nextVersion,hash:localHash,updated:local.updated||null});
-   return {state:'pushed',version:nextVersion};
+   if(!pr.ok)return done({state:'retry',status:pr.status,why:pr.body&&pr.body.error});
+   profileSyncMetaSave({accountId:identity,profileId:local.id,version:nextVersion,hash:localHash,updated:local.updated||null});
+   return done({state:'pushed',version:nextVersion});
   });
  }).catch(function(){
-  PROFILE_SYNC_BUSY=false;
-  return {state:'retry'};
+  return done({state:'retry'});
  });
 }
+/* WHAT A PASS FOUND, SAID TO THE PERSON. Every pass resolved to a state and
+   nothing read it, so a held pull was held in silence and a refusal from the
+   server looked like a sync that worked. Each state that changes what the
+   person has is said once through status(), the channel every other write in
+   the product reports through, and the Account group reads the same answer
+   (profileSyncLine). A pass that found nothing new says nothing. */
+function profileSyncCount(n,one,many){return n+' '+(n===1?one:many);}
+function profileSyncWhat(x){
+ var a=[];
+ if(x&&x.stories)a.push(profileSyncCount(x.stories,'story','stories'));
+ if(x&&x.snaps)a.push(profileSyncCount(x.snaps,'snapshot','snapshots'));
+ return a.join(' and ');}
+function profileSyncLine(r){
+ r=r||PROFILE_SYNC_LAST;
+ if(!r)return '';
+ if(r.state==='held'){
+  var nm=(r.lost||[]).map(function(k){
+   var m=(typeof MARKS!=='undefined')&&MARKS.filter(function(x){return x.k===k;})[0];
+   return m?m.nm:k;});
+  var why=r.mine&&syncAtRiskAny(r.mine)?'This device has '+profileSyncWhat(r.mine)+' the account copy does not.'
+   :r.theirs&&syncAtRiskAny(r.theirs)?'The account copy has '+profileSyncWhat(r.theirs)+' from another device that this one does not.'
+   :'The account copy would take '+nm.join(', ')+' off this record.';
+  return 'Not synced. '+why+' Nothing was replaced or sent, so both copies are as they were. '
+   +'Export this record, under Privacy, keeps a copy of this one.';}
+ if(r.state==='refused')return 'Not synced. The account copy did not load'
+  +(r.why&&r.why.length?': '+r.why.join('; '):'')+'. This record is as it was.';
+ if(r.state==='retry'&&r.status===401)return 'Not synced. The server has ended this sign in. Log in again from Account.';
+ if(r.state==='retry'&&r.status===413)return 'Not synced. This record is too large for the account copy. It is safe on this device.';
+ if(r.state==='retry'&&r.status)return 'Not synced. '
+  +(r.why?authSay(r.why):'The server refused it, with code '+r.status+'.')+' This record is safe on this device.';
+ if(r.state==='retry')return 'Not synced yet. The server could not be reached. This record is safe on this device.';
+ if(r.state==='pulled-first'||r.state==='pulled')return 'Brought your record over from your account.'
+  +(r.beside?' The record that was already on this device is kept under Profiles.':'');
+ if(r.state==='pushed'||r.state==='clean')return 'Synced. The account copy matches this record.';
+ return '';}
+function profileSyncSay(r){
+ if(!r||r.state==='skip')return r;
+ var shown=profileSyncLine(PROFILE_SYNC_LAST);
+ PROFILE_SYNC_LAST=r;
+ var line=profileSyncLine(r);
+ /* clean and pushed are the ordinary pass, every thirty seconds: shown on the
+    Account group, never put on the status line */
+ var loud=r.state!=='clean'&&r.state!=='pushed';
+ if(loud&&line&&line!==PROFILE_SYNC_SAID&&typeof status==='function')
+  status(line,(r.state==='held'||r.state==='refused'||r.state==='retry')?'warn':undefined);
+ PROFILE_SYNC_SAID=loud?line:'';
+ /* redrawn only when the line moved, so a pass every thirty seconds never
+    rebuilds a page somebody is reading */
+ if(line!==shown&&typeof S!=='undefined'&&typeof TAB!=='undefined'&&S.tab===TAB.SETTINGS&&typeof renderAccount==='function'
+  &&typeof ACC_OPEN!=='undefined'&&ACC_OPEN==='account')renderAccount();
+ return r;}
+function profileSyncRun(){ return authProfileSync().then(profileSyncSay); }
 function profileSyncStart(){
- /* A dormant adapter is not permission to transfer a profile. This call stays
-    in the auth path so enabling sync later has one owner, but alpha never polls
-    or sends a profile until its privacy and consent design is approved. */
- if(!PROFILE_SYNC_ENABLED){profileSyncStop();return false;}
+ /* the timer runs only with the person's yes for this account; without it a
+    sign in is a sign in and nothing else, as it was before sync existed */
+ if(!PROFILE_SYNC_ENABLED||!authSession()||!syncConsented()){profileSyncStop();return false;}
  if(PROFILE_SYNC_TIMER)clearInterval(PROFILE_SYNC_TIMER);
- PROFILE_SYNC_TIMER=setInterval(function(){authProfileSync();},30000);
- authProfileSync();
+ PROFILE_SYNC_TIMER=setInterval(function(){profileSyncRun();},30000);
+ profileSyncRun();
  return true;
 }
 function profileSyncStop(){
  if(PROFILE_SYNC_TIMER){clearInterval(PROFILE_SYNC_TIMER);PROFILE_SYNC_TIMER=null;}
  PROFILE_SYNC_BUSY=false;
 }
+/* TURN ON. The yes is held first and the first pass runs on it. Resolves
+   {ok, say}, never rejects. */
+function profileSyncOn(){
+ if(!authSession())return Promise.resolve({ok:false, say:'Log in first. The copy is kept under an account.'});
+ if(!syncConsentGive())return Promise.resolve({ok:false,
+  say:'Storage is blocked in this browser, so the yes could not be kept. Nothing was sent.'});
+ PROFILE_SYNC_LAST=null; PROFILE_SYNC_SAID='';
+ if(PROFILE_SYNC_TIMER)clearInterval(PROFILE_SYNC_TIMER);
+ PROFILE_SYNC_TIMER=setInterval(function(){profileSyncRun();},30000);
+ return authProfileSync().then(function(r){
+  profileSyncSay(r);
+  return {ok:true, say:'Kept on your account. '+(profileSyncLine(r)||'')};});}
+/* TURN OFF, AND THE COPY GOES. The words promise "turn this off and the copy
+   on our server is removed", so off is a removal sent to the server and not
+   only a timer stopped. The server keeps only a higher version, so the
+   removal is sent one above the highest it holds. The yes is dropped here
+   whatever the server answers, because off is what the person chose; what
+   the server did is said as it is, and a removal that did not land says how
+   to finish it. */
+function profileSyncOff(){
+ var s=authSession();
+ profileSyncStop();
+ var dropped=syncConsentDrop();
+ PROFILE_SYNC_LAST=null; PROFILE_SYNC_SAID='';
+ if(!s)return Promise.resolve({ok:dropped, say:'Turned off.'});
+ return profileSyncReadRemote().then(function(rr){
+  if(!rr.ok)return {ok:false, say:'Turned off on this device. The server could not be reached, so the account copy is still there. '
+   +'Turn it on and off again once you are online, or Delete this account, to remove it.'};
+  var meta=profileSyncMeta();
+  if(!rr.body){ profileSyncMetaSave({accountId:null,version:0,hash:'',updated:null});
+   return {ok:true, say:'Turned off. There was no account copy to remove.'}; }
+  var v=Math.max(meta.version||0,rr.version||0)+1;
+  return profileSyncPush(null,v,true).then(function(pr){
+   if(!pr.ok)return {ok:false, say:'Turned off on this device. The server did not remove the account copy'
+    +(pr.body&&pr.body.error?': '+authSay(pr.body.error):'.')+' Turn it on and off again, or Delete this account, to remove it.'};
+   profileSyncMetaSave({accountId:null,version:0,hash:'',updated:null});
+   return {ok:true, say:'Turned off. The copy on our server is removed. This record stays on this device.'};});});}
 /* One request. Resolves to {ok, status, body, late}, and never rejects. With
    blob set, a yes comes back as the bytes and not as parsed text, because the
    voice route answers audio; a no is still the server's json and still read
@@ -424,12 +642,18 @@ function profileSyncStop(){
    base is the host the path is appended to, AUTH_API unless a caller names
    another: the feedback relay is on the site's own host and not the Worker's,
    and a second fetch for it would be a second seam. */
-function authCall(method,path,body,token,blob,base,extraHeaders,wait){
+function authCall(method,path,body,token,blob,base,extraHeaders,wait,abortSignal){
  return new Promise(function(done){
-  var ctl=null, timer=null, over=false;
-  var end=function(r){ if(over)return; over=true; clearTimeout(timer); done(r); };
+  var ctl=null, timer=null, over=false, onAbort=null;
+  var end=function(r){ if(over)return; over=true; clearTimeout(timer);
+   if(abortSignal&&onAbort)abortSignal.removeEventListener('abort',onAbort); done(r); };
   if(typeof fetch!=='function'){ end({ok:false, status:0, body:null}); return; }
   try{ ctl=new AbortController(); }catch(e){ ctl=null; }
+  if(abortSignal){
+   onAbort=function(){if(ctl)try{ctl.abort();}catch(e){} end({ok:false,status:0,body:null,cancelled:true});};
+   if(abortSignal.aborted){onAbort();return;}
+   abortSignal.addEventListener('abort',onAbort,{once:true});
+  }
   timer=setTimeout(function(){
    if(ctl)try{ ctl.abort(); }catch(e){}
    end({ok:false, status:0, body:null, late:true}); },wait||AUTH_WAIT_MS);
@@ -577,13 +801,20 @@ var AUTH_UNKEPT=' Storage is blocked in this browser, so the sign in ends on rel
    account has never been seen on this device, read off the same identity
    key profileSyncMeta already keys sync by) rather than guessing from
    whether the profile looks empty, which would be wrong for a returning
-   device with a real, full record. */
+   device with a real, full record.
+   SYNC WENT ON 21 November, behind the person's own yes, so the sentence
+   names the door instead of saying the record cannot come over. With the yes
+   already given for this account it says nothing here: the pass that just
+   started says what it brought (profileSyncSay). */
 function authSyncNote(acc,mail){
- if(PROFILE_SYNC_ENABLED)return '';
+ if(PROFILE_SYNC_ENABLED&&typeof syncConsented==='function'&&syncConsented())return '';
  var identity=(typeof acc.id==='string'&&acc.id)||String(mail||'').toLowerCase();
  var seen=false;
  try{ seen=profileSyncMeta().accountId===identity; }catch(e){}
- return seen?'':' Your story stays on this device; it does not come over from another one yet.';}
+ if(seen)return '';
+ return PROFILE_SYNC_ENABLED
+  ?' Your story stays on this device. To open it on your other devices, turn on Keep my record on my account, under Account.'
+  :' Your story stays on this device; it does not come over from another one yet.';}
 function authEnter(route,mail,pw){
  var bad=authFieldsWhy(mail,pw,route==='signup');
  if(bad)return Promise.resolve({ok:false, say:bad});
@@ -752,10 +983,12 @@ function authSignOut(){
    ON A YES the account's session, the first visit's session and the sync
    marker go from this browser, because each names an account that no longer
    exists, and a paid plan on the open record drops to free, because the
-   account that paid is gone. The record itself stays: it was never on the
-   server (the sync does not run, DECISIONS.md, "Profile sync, 9 October"), and
-   deleting a person's record because they closed an account is a second
-   delete they did not ask for. The receipt says where it is and how to remove
+   account that paid is gone. The record on this device stays: the server's
+   copy of it, if the person turned sync on, is one of the rows the Worker's
+   deleteAccount removes ("everything it held under the account", below), and
+   deleting the device's own record because they closed an account is a second
+   delete they did not ask for. The yes to sync goes too, because it was given
+   under an account that no longer exists. The receipt says where it is and how to remove
    it.
 
    ON A NO nothing here moves, so the same press is the retry, except a 401,
@@ -782,6 +1015,7 @@ function authGone(b){
  var kept=authForget();
  authFunnelClear();
  try{ if(typeof STORE_BOUND!=='undefined'&&STORE_BOUND)STORE.set(PROFILE_SYNC_META_KEY,''); }catch(e){}
+ syncConsentDrop(); PROFILE_SYNC_LAST=null; PROFILE_SYNC_SAID='';
  var dropped=authPlanDrop();
  var lines=[], stopped=(typeof b.stopped==='number')?b.stopped:null;
  if(stopped===null)lines.push('The server did not say whether a paid plan was stopped. '
@@ -790,8 +1024,16 @@ function authGone(b){
  if(b.billedElsewhere==='apple'||b.billedElsewhere==='google')
   lines.push('A plan bought through '+(b.billedElsewhere==='apple'?'the App Store':'Google Play')
    +' keeps charging until you cancel it there.');
- lines.push('Removed from our server: your email, your password, your sign in on every device, '
-  +'and everything it held under the account.');
+ /* 6 December: this said "and everything it held under the account", which
+    overclaims, because the server keeps the dated activity list named below.
+    The server's own lists are read now (index.js quitAccount in Reboot-OS):
+    removed, kept, and retrying, so a first-visit record it deleted is said as
+    deleted and one still pending is said as pending, never as kept. */
+ lines.push('Removed from our server: your email, your password and your sign in on every device.');
+ var retrying=Array.isArray(b.retrying)?b.retrying:[];
+ if(Array.isArray(b.removed)&&b.removed.indexOf('first_visit')>=0)
+  lines.push('Removed from our server: your first-visit record, which is the topic you picked, '
+   +'when you finished each step, your starter gift and the pass that joined it to the account.');
  /* the server's own names for what it kept, each said once. A name this
     build does not know is still said, in the server's word, because a thing
     kept and not mentioned is the defect this receipt exists for */
@@ -802,6 +1044,9 @@ function authGone(b){
   payment_history:'Kept by Stripe, the company that takes the card: its own record of your past payments.'};
  (Array.isArray(b.kept)?b.kept:[]).forEach(function(k){
   if(typeof k!=='string')return;
+  if(k==='first_visit'&&retrying.indexOf(k)>=0){
+   lines.push('Not removed yet: your first-visit record. The server did not finish deleting it '
+    +'and tries again every hour until it is gone.'); return;}
   lines.push(said[k]||('Kept on our server: '+k.replace(/_/g,' ')+'.'));});
  lines.push('This record is still on this device'+(dropped?', and its plan reads Free now':'')
   +'. Delete it under Profiles to remove it here too.');
@@ -932,15 +1177,66 @@ function authVoiceDevice(){
  VOICE_DEV=v;
  try{ if(typeof STORE_BOUND!=='undefined'&&STORE_BOUND)STORE.set(VOICE_DEV_KEY,v); }catch(e){}
  return v;}
-function authVoice(text,style,voice){
+function authVoice(text,style,voice,signal){
  // The UI offers four allowlisted OpenAI voices. Send only the name, not a model or key.
  var pick=voice||(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.voiceName)||'marin';
  if(['marin','cedar','coral','sage'].indexOf(pick)<0)pick='marin';
  var s=authSession(), b={text:text, style:style||'list', voice:pick};
  if(!s)b.device=authVoiceDevice();
- return authCall('POST','/v1/voice/synthesize',b,s?s.token:null,true).then(function(r){
+ return authCall('POST','/v1/voice/synthesize',b,s?s.token:null,true,undefined,undefined,undefined,signal).then(function(r){
   if(r.ok&&r.body&&typeof r.body.size==='number'&&r.body.size>0)return {ok:true, blob:r.body};
   return {ok:false, status:r.ok?502:r.status, late:!!r.late};});}
+/* CR-06: a capability probe contains no conversation, device or account.
+   Choose the buffered route before spending if the browser or server cannot
+   stream. Once a streaming POST is made, never synthesize that line again. */
+var VOICE_STREAM_REV='voice-stream-mp3-1', VOICE_STREAM_CAP=null, VOICE_STREAM_PROBE=0;
+function authVoiceStreamSupported(){
+ try{return typeof MediaSource==='function'&&MediaSource.isTypeSupported('audio/mpeg')&&typeof ReadableStream==='function'&&typeof AbortController==='function';}
+ catch(e){return false;}
+}
+/* A greeting never waits for a cold capability request. */
+function authVoiceStreamCached(){
+ var c=VOICE_STREAM_CAP,now=Date.now();
+ return !!(authVoiceStreamSupported()&&c&&c.base===AUTH_API&&now>=c.at&&now-c.at<60000&&c.ready);
+}
+function authVoiceStreamReady(signal){
+ if(!authVoiceStreamSupported()||(signal&&signal.aborted))return Promise.resolve(false);
+ var base=AUTH_API,now=Date.now(),c=VOICE_STREAM_CAP;
+ if(c&&c.base===base&&now>=c.at&&now-c.at<60000)return Promise.resolve(c.ready);
+ // Only the newest outstanding probe may establish a fresh capability.
+ var probe=++VOICE_STREAM_PROBE;
+ return authCall('GET','/v2/voice/capabilities',null,null,false,base,undefined,1500,signal).then(function(r){
+  if((signal&&signal.aborted)||base!==AUTH_API||probe!==VOICE_STREAM_PROBE)return false;
+  var ready=!!(r.ok&&r.body&&r.body.state==='ready'&&r.body.revision===VOICE_STREAM_REV);
+  VOICE_STREAM_CAP={base:base,at:Date.now(),ready:ready};return ready;
+ });
+}
+function authVoiceStream(text,style,voice,signal){
+ if(signal&&signal.aborted)return Promise.resolve({ok:false,cancelled:true,status:0});
+ var pick=voice||(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.voiceName)||'marin';
+ if(['marin','cedar','coral','sage'].indexOf(pick)<0)pick='marin';
+ var s=authSession(),b={text:text,style:style,voice:pick,delivery:VOICE_STREAM_REV};
+ if(!s)b.device=authVoiceDevice();
+ var ctl=new AbortController(),closed=false,timer;
+ var close=function(){
+  if(closed)return;closed=true;clearTimeout(timer);
+  if(signal)signal.removeEventListener('abort',close);
+  try{ctl.abort();}catch(e){}
+ };
+ if(signal)signal.addEventListener('abort',close,{once:true});
+ timer=setTimeout(close,AUTH_WAIT_MS);
+ var h={'Content-Type':'application/json'};if(s)h.Authorization='Bearer '+s.token;
+ return Promise.resolve().then(function(){
+  if(ctl.signal.aborted)throw Error('cancelled');
+  return fetch(AUTH_API+'/v2/voice/stream',{method:'POST',headers:h,body:JSON.stringify(b),
+   signal:ctl.signal,cache:'no-store',credentials:'omit'});
+ }).then(function(r){
+  if(closed||!r.ok||!r.body||!/^audio\/mpeg(?:;|$)/i.test(r.headers.get('content-type')||'')){
+   close();return {ok:false,status:r.ok?502:r.status,cancelled:!!(signal&&signal.aborted)};
+  }
+  return {ok:true,stream:r.body,close:close};
+ },function(){close();return {ok:false,status:0,cancelled:!!(signal&&signal.aborted)};});
+}
 /* SOURCE AI'S WRITTEN REPLIES, Stage 7 of the Source AI Companion plan, the
    reboot-os Worker's GET /v1/talk and POST /v1/talk/reply (atuned/server/src/
    talk.js). The same shape as the voice above and for the same reason: the
@@ -970,19 +1266,75 @@ function authVoice(text,style,voice){
    server answered. */
 var AUTH_TALK_WAIT_MS=11000;
 function authTalkState(){
- return authCall('GET','/v1/talk',null,null,false,undefined,undefined,AUTH_TALK_WAIT_MS).then(function(r){
+ return authCall('GET','/v2/talk/capabilities',null,null,false,undefined,undefined,AUTH_TALK_WAIT_MS).then(function(r){
+  if(r.status===404)return authCall('GET','/v1/talk',null,null,false,undefined,undefined,AUTH_TALK_WAIT_MS)
+   .then(function(old){var v1=authTalkStateV1(old);
+    /* A v1 Worker cannot enforce a provider match at dispatch. Stay local. */
+    return v1.on?{ok:true,on:false,by:'',state:'incompatible',version:1,legacy:true}:v1;});
+  var b=r.body;
+  /* v2ready names only whether the conversation route itself may be called
+     (reboot-os talkCapabilities, b.v2.state), never v1's own readiness: a
+     server with v1 on and v2 still configured-off answers v2ready false,
+     and srcModelAsk falls back to the v1 call it has always made. */
+  if(r.ok&&b&&b.version===2&&b.v1&&b.v1.state==='ready'&&
+     typeof b.provider==='string'&&b.provider)return {ok:true,on:true,by:b.provider,state:'ready',version:2,
+   v2ready:!!(b.v2&&b.v2.state==='ready'&&b.identityVersion===SRC_IDENTITY.version),
+   recoveryReady:!!(b.v2&&b.v2.state==='ready'&&b.identityVersion===SRC_IDENTITY.version&&b.conversationRevision===SRC_TALK_RECOVERY_REVISION)};
+  if(r.ok&&b&&b.version===2&&b.v1&&b.v1.state==='configured-off')
+   return {ok:true,on:false,by:'',state:'configured-off',version:2,v2ready:false};
+  return {ok:false,on:false,by:'',state:r.late||!r.status||r.status>=500&&r.status!==503?
+   'temporarily-unavailable':r.status===429?'capped':r.status===503?'configured-off':'incompatible',
+   version:0,status:r.status||0,v2ready:false};
+ });}
+function authTalkStateV1(r){
   var b=r&&r.body;
-  if(r.ok&&b&&b.on===true&&typeof b.by==='string'&&b.by)return {ok:true, on:true, by:b.by};
-  return {ok:!!r.ok, on:false, by:''};});}
+  if(r.ok&&b&&b.on===true&&typeof b.by==='string'&&b.by)
+   return {ok:true,on:true,by:b.by,state:'ready',version:1};
+  var state=r.late?'temporarily-unavailable':!r.status?'temporarily-unavailable':
+   r.status===404?'incompatible':r.status===429?'capped':
+   r.status>=500&&r.status!==503?'temporarily-unavailable':
+   r.ok&&b&&b.on===false?'configured-off':r.status===503?'configured-off':'incompatible';
+  return {ok:!!r.ok,on:false,by:'',state:state,version:0,status:r.status||0};}
 /* kind is one of the three engine/srcmodel.js names (srcModelKind), which
    picks one of the server's own fixed instructions and shapes nothing else;
    a server from before it ignores the field and answers as a said back turn */
-function authTalk(text,kind){
- var b={text:String(text||''), kind:String(kind||'say'), device:authVoiceDevice()};
- return authCall('POST','/v1/talk/reply',b,null,false,undefined,undefined,AUTH_TALK_WAIT_MS).then(function(r){
+function authTalk(text,kind,abortSignal,provider){
+ var b={text:String(text||''), kind:String(kind||'say'), device:authVoiceDevice(),
+  provider:String(provider||''), consentVersion:2};
+ return authCall('POST','/v1/talk/reply',b,null,false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
   var j=r&&r.body;
   if(r.ok&&j&&typeof j.line==='string')return {ok:true, line:j.line, left:typeof j.left==='number'?j.left:null};
-  return {ok:false, status:r.status, code:(j&&typeof j.code==='string')?j.code:(r.status?'upstream':'net')};});}
+  return {ok:false, status:r.status, code:r.cancelled?'cancelled':r.late?'timeout':
+   (j&&typeof j.code==='string')?j.code:r.status===429?'cap':r.status===503?'off':
+   r.status===404?'incompatible':r.status?'upstream':'net'};});}
+/* CQAI-006. act is one of engine/srctalk2.js's srcModelAct names; recent is
+   engine/srctalk2.js's srcTalkRecent, already redacted per entry, or [] when
+   the session-scope grant (srcModelConsentSession) is not standing -- sent
+   either way, since an empty list and no field name the same thing to the
+   route (reboot-os src/talk.js), and always sending the field keeps one
+   shape rather than two. Same answer shape as authTalk, plus act, so a
+   caller does not need to know which version answered it. */
+function authTalk2(text,act,recent,abortSignal,provider,revision){
+ var b={text:String(text||''), act:String(act||'say'), device:authVoiceDevice(),
+  recent:Array.isArray(recent)?recent:[], provider:String(provider||''), consentVersion:2,
+  identityVersion:SRC_IDENTITY.version};
+ if(revision)b.conversationRevision=revision;
+ return authCall('POST','/v2/talk/reply',b,null,false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
+  var j=r&&r.body;
+  // Recovery-1 already promises these response fields. The echoed act is
+  // transport consistency, not a judgment of what the reply actually does.
+  if(r.ok&&revision&&(revision!==SRC_TALK_RECOVERY_REVISION||!j||
+     j.version!==2||j.identityVersion!==SRC_IDENTITY.version||
+     j.conversationRevision!==revision||j.act!==b.act||
+     typeof j.requestId!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(j.requestId)||
+     !Number.isSafeInteger(j.left)||j.left<0||
+     typeof j.text!=='string'||!j.text.trim()||j.text.length>600))
+   return {ok:false,status:r.status,code:'invalid_schema'};
+  if(r.ok&&j&&j.version===2&&j.identityVersion===SRC_IDENTITY.version&&typeof j.text==='string'&&(!revision||j.conversationRevision===revision))
+   return {ok:true, line:j.text, left:typeof j.left==='number'?j.left:null, act:j.act,version:2,conversationRevision:j.conversationRevision};
+  return {ok:false, status:r.status, code:r.cancelled?'cancelled':r.late?'timeout':
+   (j&&typeof j.code==='string')?j.code:r.status===429?'cap':r.status===503?'off':
+   r.status===404?'incompatible':r.status?'upstream':'net'};});}
 /* MANAGE BILLING, the second half of the same seam. The server asks Stripe for a Customer
    Portal session for this account's own customer and hands back its URL, and that page is
    where a plan is moved, a card replaced or a plan stopped. Nothing is sent but the session:

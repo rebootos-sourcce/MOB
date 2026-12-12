@@ -595,6 +595,60 @@ g('OW1 · the character field: the 112, the seven seats, the light and the openi
  ref('Gordon');const AF=addrField(),cr=AF.filter(a=>a.field&&a.above),rt=AF.filter(a=>a.field&&!a.above);
  near(cr[0].sq,seatField()[6].mean*10,1e-9,'the anchors above carry the Crown\'s mean sq');
  near(rt[0].sq,seatField()[0].mean*10,1e-9,'and the anchors below carry the Root\'s');
+
+ /* THE TORUS AND THE AURA ON LANCE'S PHYSICS, 11 December. The contract
+    only: G is a series conductance, shape is relative, turbulence is steps
+    and not load, the aura is bounded, the flow climbs. No roster number is
+    copied in here; the roster is walked and each person held to an
+    inequality the model must satisfy whatever its constants are tuned to. */
+ const {torusField,torusRadiusAt,auricField,auraAt,chordOf,charOscillation,charOscAt,AURA_R,CHAR_SEAT_Y}=E;
+ const ONE=[1,1,1,1,1,1,1], CLR=[0,0,0,0,0,0,0];
+ const tf0=torusField(CLR,ONE);
+ ok(tf0.G===1&&tf0.V===1&&tf0.turb===0,'a clear chain conducts fully, runs at full speed and is smooth, G '+tf0.G+' V '+tf0.V+' turb '+tf0.turb);
+ ok([0,1,2,3,4,5,6].every(k=>{let p=1;for(let m=.2;m<=.521;m+=.02){const m7=CLR.slice();m7[k]=m;const G=torusField(m7,ONE).G;if(!(G<p))return false;p=G;}return true;}),
+  'closing any one seat, root to crown, lowers G strictly at every step between the thresholds');
+ const c1=CLR.slice();c1[2]=.7;const c2=c1.slice();c2[5]=.7;
+ ok(torusField(c2,ONE).G<torusField(c1,ONE).G,'a second closed seat lowers G further, which a running minimum would not: '+torusField(c1,ONE).G.toFixed(3)+' to '+torusField(c2,ONE).G.toFixed(3));
+ ok([0,.1,.3,.4,.7].every(m=>torusField([m,m,m,m,m,m,m],ONE).shape.every(v=>Math.abs(v-1)<1e-12)),'an evenly loaded chain has shape 1 at every seat, however heavy the load');
+ /* alternating against even at the same mean passage: find the even load by
+    bisection on torusField's own passage so the two chains carry the same
+    mean g */
+ const alt=[.7,0,.7,0,.7,0,.7], ta=torusField(alt,ONE), gbar=ta.g.reduce((a,x)=>a+x,0)/7;
+ let lo=0,hi=1;for(let i=0;i<60;i++){const md=(lo+hi)/2;if(torusField([md,0,0,0,0,0,0],ONE).g[0]>gbar)lo=md;else hi=md;}
+ const te=torusField([lo,lo,lo,lo,lo,lo,lo],ONE);
+ near(te.g.reduce((a,x)=>a+x,0)/7,gbar,1e-9,'the even chain carries the alternating chain\'s mean passage');
+ ok(ta.turb>te.turb&&te.turb>0,'an alternating chain is more turbulent than an even one at the same mean, '+ta.turb.toFixed(2)+' against '+te.turb.toFixed(2));
+ ok(te.V===ta.V?false:te.V<1&&ta.V<1,'and both run slower than a clear chain');
+ ok(torusField(CLR,null).s.every(v=>Math.abs(v-E.TORUS_IG0)<1e-12)&&torusField(CLR,[null,null,null,null,null,null,null]).s[3]<tf0.s[3],
+  'an unanswered seat radiates at the integrity floor, read as none and never as a guess of full');
+ const tfr=torusField(c1,ONE), tfr2=torusField(CLR,ONE,tfr);
+ ok(tfr2===tfr&&tfr.G===1,'a torus state handed back in is rewritten in place');
+ ok([-1.7,-1.1,-.5,0,.42,1,1.7].every(y=>{const v=torusRadiusAt(torusField(alt,ONE),y);return v>=.3&&v<=1.4;}),'the radius multiplier stays inside the renderer\'s .3 to 1.4 at every height');
+ ok(CHAR_SEAT_Y.length===7&&CHAR_SEAT_Y.every((y,k)=>k===0||y<CHAR_SEAT_Y[k-1]),'the seat heights run root first and climb toward the head, which is negative y');
+ /* the aura: bounded, and between the total and the strongest seat */
+ const AUR={level:1};
+ ok(auraAt(AUR,AURA_R,0)===0&&auraAt(AUR,AURA_R*1.0001,0)===0&&auraAt(AUR,5,-1)===0,'the aura is exactly zero at and beyond its reach, no tail');
+ ok(auraAt(AUR,0,-.99)>auraAt(AUR,0,.97)&&auraAt(AUR,AURA_R*.5,0)>0,'inside the reach it is there, and stronger at the head than at the feet');
+ let lvOK=true,lvBad='',seen=0;
+ PEOPLE.forEach(p=>{const x=ref(p.nm),af=auricField(x),mx=Math.max(...af.seats.map(s=>s.open));seen++;
+  if(!(af.aura.level>=af.biofield-1e-12&&af.aura.level<=mx+1e-12)){lvOK=false;lvBad+=p.nm+' ';}
+  if(!(Math.abs(af.aura.weights.reduce((a,v)=>a+v,0)-(af.aura.dominant?1:0))<1e-9))lvOK=false;});
+ ok(lvOK&&seen===PEOPLE.length,'every roster person\'s aura level lies between the biofield and the strongest seat, and its weights sum to one, '+seen+' people '+lvBad);
+ const afR=auricField(ref('Rosa'));
+ ok(afR.biofield===afR.seats.reduce((a,s)=>a+s.open,0)/7,'biofield is still the plain mean, unchanged, for the aura wire that reads it');
+ const afA=auricField(ref('Ana'));
+ ok(afA.aura.share>afR.aura.share,'a field closing toward one seat is owned by it more than an open field is by any one, Ana '+afA.aura.share.toFixed(2)+' against Rosa '+afR.aura.share.toFixed(2));
+ const xr=ref('Ana'),ch=chordOf(xr);
+ ok(ch&&ch.torus.G===torusField(xr.seats.map(s=>s.weight),xr.seats.map(s=>s.ig)).G&&ch.aura.level===auricField(xr).aura.level,'chordOf carries the torus and the aura of the reading');
+ ok(chordOf({unread:true})===null&&chordOf(null)===null,'and nothing for an unread reading');
+ /* the oscillation: the crest climbs toward the crown, and the old call is unchanged */
+ const OW={amp:1,wave:1,len:1.7}, crest=ph=>{let by=0,bv=-9;for(let y=-.2;y<=1.4;y+=.001){const v=charOscAt(OW,y,ph);if(v>bv){bv=v;by=y;}}return by;};
+ ok(crest(.05)<crest(0)&&crest(.1)<crest(.05),'as the phase grows the wave\'s crest moves toward negative y, up the body and out of the crown: '+[0,.05,.1].map(p=>crest(p).toFixed(3)).join(' '));
+ const O5=charOscillation(.7);
+ ok([-1.2,-.5,0,.42,.97].every(y=>[0,.13,.5,.81].every(p=>charOscAt(O5,y,p)===charOscAt(O5,y,p,0,0)&&charOscAt(O5,y,p)===charOscAt(O5,y,p,undefined,undefined))),
+  'three arguments give exactly the four and five argument form at no twist and no turbulence');
+ ok([0,.3,1].every(t=>[-1,0,1].every(y=>[0,.2,.7].every(p=>{const v=charOscAt(charOscillation(1),y,p,1.3,t);return v>.8&&v<1.2;}))),'the turbulence jitter keeps the swing small at full turbulence');
+ ok(charOscAt(O5,.3,.2,Math.PI/2)!==charOscAt(O5,.3,.2,0),'the twist moves the wave round the axis: a helix and not a ring');
 }
 
 
@@ -2759,6 +2813,37 @@ ok(MIRROR.some(m=>m.k==='IL'&&m.up==='Grace'&&m.dn==='Shadow'),'light is Grace a
   ok(darkRead(0.9,70,{hys:[hy('Predatory',7)],psychopathy:{named:'Psychopathy'}}).step===null,
    'and nothing is named outside the dark read');}
 
+ /* THE DARK STEPS IN ONE ORDER, 11 December, board ref
+    hyper-complex-ordering-inferred. The book gives three orders (line 3525,
+    lines 5553 to 5554, lines 5564 to 5568 of the May 2026 manuscript) and the
+    27 October ruling settles only the rungs. The order is read off the axis
+    the book names at line 5568 and he named in TASKS.md SM16, empathy, and
+    each step's stage is data on its row. BOOK-ERRATA.md item 32. */
+ {const seqOf=nm=>E.descentSeq(E.descentStep(nm));
+  const order=['Narcissism','Machiavellianism','Sociopathy','Psychopathy'];
+  ok(JSON.stringify(E.DESCENT_EMPATHY)==='["selective","suppressed","absent","structural"]',
+   'the empathy axis runs selective, suppressed, absent, structural, the book\'s own "selective availability to suppression to structural absence" (line 5568), got '+JSON.stringify(E.DESCENT_EMPATHY));
+  ok(order.every((nm,i)=>seqOf(nm)===i),
+   'Narcissism, Machiavellianism, Sociopathy, Psychopathy, in that order on the empathy axis, as line 3525 and lines 5564 to 5568 have it and against line 5554\'s Machiavellianism last, got '+JSON.stringify(order.map(seqOf)));
+  ok(E.descentStep('Narcissism').empathy==='selective'&&E.descentStep('Machiavellianism').empathy==='suppressed',
+   'Narcissism keeps empathy selective (line 5564) and Machiavellianism suppresses it, "there is something to suppress" (line 5568)');
+  ok(E.descentStep('Sociopathy').empathy==='absent'&&E.descentStep('Psychopathy').empathy==='structural',
+   'Sociopathy has it absent (line 3525, "narcissism plus lack of empathy" at line 5553) and Psychopathy structurally absent, "from sociopath to psychopath" (TASKS.md SM16)');
+  /* the rungs agree with the 27 October ruling: no step on a lower rung sits deeper than one on a higher */
+  const rung={'complex':0,'hyper complex':1,'super complex':2};
+  ok(order.every((nm,i)=>i===0||rung[E.descentStep(nm).kind]>=rung[E.descentStep(order[i-1]).kind]),
+   'and the order never puts a hyper complex above the super complex, which the 27 October ruling makes Psychopathy');
+  /* darkRead walks the table deepest first by position, so the table must hold the order too */
+  const pos=order.map(nm=>DESCENT.indexOf(E.descentStep(nm)));
+  ok(pos.every((p,i)=>p>=0&&(i===0||p>pos[i-1])),
+   'and the DESCENT table holds them in that order, because the dark read lights the deepest tied step by its place in it, got '+JSON.stringify(pos));
+  ok(DESCENT.filter(d=>d.empathy!==undefined).every(d=>E.DESCENT_EMPATHY.indexOf(d.empathy)>=0),
+   'every stage a row names is one the axis carries, never a word the sequence cannot place');
+  ok(E.descentUntied(true)===E.descentStep('Machiavellianism')&&E.descentUntied(false)===E.descentStep('Narcissism'),
+   'with no chain behind it the floor names the deepest untied stage, Machiavellianism, and above the floor the shallowest, Narcissism, read off the stages and not off two typed names');
+  ok(darkRead(0.9,25).step===E.descentStep('Narcissism')&&darkRead(0.9,15).step===E.descentStep('Machiavellianism'),
+   'and the dark read still names the same untied step on either side of CQ 21 that it named before the stages existed');}
+
  /* THE NAMED SUPER COMPLEX IN THE ENGINE, 26 October. The contract, held on
     every field the roster and a drive at named saboteurs can make: r.psychopathy
     is set exactly when a Grandiosity and a Predatory hyper complex are both
@@ -4124,6 +4209,29 @@ console.log('\n27e · the reminder speaks after a missed day, and a sync keeps t
   ['minutes','done','ground','lines'].forEach(f=>{n++; if(lk[f]<Math.max(la[f],lb[f]))worse++;});
   ['days','best'].forEach(f=>{n++; if(sk[f]<Math.max(sa[f],sb[f]))worse++;});}
  ok(n===1800&&worse===0,'across 300 random pairs no count falls below the higher side, '+worse+' of '+n+' fell');
+
+ /* WHAT NO MARK COUNTS, 21 November. Two different stories on two devices
+    both earn First story, so ladderKeep's lost is empty and only syncAtRisk
+    sees that a pull would erase one of them. Known bad first. */
+ {const {syncAtRisk,syncAtRiskAny}=E;
+  const st=(p,t,x)=>{p.story.entries.push({t:day(t),text:x,imprints:[],bands:[]});return p;};
+  const lap=st(st(mk([2]),2,'the lift at work'),3,'my father'), ph=st(mk([2]),1,'a different day');
+  ok(ladderKeep(lap,ph,NOW).lost.length===0,
+   'known bad: two devices with different stories both hold First story, so ladderKeep sees nothing to hold');
+  const r=syncAtRisk(lap,ph);
+  ok(r.stories===2&&r.snaps===0&&syncAtRiskAny(r),
+   'and syncAtRisk counts the two stories the incoming copy would erase, got '+JSON.stringify(r));
+  ok(syncAtRisk(ph,lap).stories===1,'and the one the other way, so a push is held too');
+  const same=JSON.parse(JSON.stringify(lap)); st(same,0,'one more since');
+  ok(!syncAtRiskAny(syncAtRisk(lap,same)),'a copy that holds every story and more erases nothing');
+  ok(syncAtRisk(same,lap).stories===1,'and the newer one names the one it would lose');
+  const twice=st(st(mk([]),4,'same words'),4,'same words'), once=st(mk([]),4,'same words');
+  ok(syncAtRisk(twice,once).stories===1,'two identical entries on one side are two, so one is counted');
+  const sn=mk([]); sn.history.push({t:day(5),cq:1},{t:day(4),cq:2});
+  const sn2=mk([]); sn2.history.push({t:day(5),cq:1});
+  ok(syncAtRisk(sn,sn2).snaps===1&&syncAtRisk(sn2,sn).snaps===0,'a snapshot only one side holds is counted, by its stamp');
+  ok(!syncAtRiskAny(syncAtRisk(blankProfile('K'),lap)),'a blank device erases nothing, so a first pull goes ahead');
+  ok(JSON.stringify(lap).indexOf('my father')>0&&lap.story.entries.length===2,'and neither side is changed');}
 }
 
 console.log('\n27c · a save never costs a person data, and a drain never leaks');
@@ -8396,6 +8504,14 @@ require('./canonregistry.js')(E,ok,g);
 /* the law records, engine/data/lawrec.js and engine/lawrec.js, 6 December:
    one cited record per universal law and its join to the graph */
 require('./lawrec.js')(E,ok,g);
+/* the shadow canon, 11 December: the Inferno layer fetter rows, the figure
+   rows tied to them, and the approved registries. Its own file, run on a
+   private copy of the engine, reporting through this one's ok() */
+require('./shadowcanon.js')(E,ok,g);
+/* the depth records, engine/data/recdepth.js, 6 December: the first layer of
+   the owner's four depth pass, the child fetters and the named saboteurs. Its
+   own file, reporting through this one's ok() */
+require('./recdepth.js')(E,ok,g);
 /* the loop read over it, engine/loop.js: the one read of the graph a screen
    asks. Its own file, reporting through this one's ok() */
 require('./loop.js')(E,ok,g);
@@ -13649,7 +13765,7 @@ g('the Let Go list: its phrases found in a story (engine/letgo.js) and its packs
  /* THE PACKS */
  const vm=require('vm'),fs=require('fs'),path=require('path');
  const cx={};vm.createContext(cx);
- vm.runInContext(fs.readFileSync(path.join(__dirname,'..','atuned_src','ui','letgopacks.js'),'utf8')+';this.LP=LETGO_PACKS;',cx);
+ vm.runInContext(fs.readFileSync(path.join(__dirname,'..','atuned_src','ui','letgopacks.js'),'utf8')+';this.LP=letgoPacks();',cx);
  const LP=cx.LP, all=[].concat(...LP.packs.map(p=>p.lines));
  ok(LP.packs.length>1&&all.length===LP.counts.carried,'the packs carry '+all.length+' lines, the count the snapshot records');
  ok(LP.counts.carried+LP.counts.dropped+LP.counts.held+LP.counts.voice===LP.counts.distinct,'every distinct line of the cards is carried or left out by name: '+JSON.stringify(LP.counts));
@@ -13693,7 +13809,7 @@ g('the Field colours a saboteur at the seat its charge sits in, not its first ad
   const LS=LAWSET[p.nm]||{_:E.LAW_DEFAULT};
   SINAMES.forEach(l=>S.law[l]=LS[l]!==undefined?LS[l]:LS._); lawsIn();
   compute().sabs.forEach(s=>{const b=ps(s), at={};
-   s.parts.forEach(n=>{if(n.sq>0)at[n.b]=(at[n.b]||0)+n.sq;});
+   s.parts.forEach(n=>{const sb=E.FIELD_SEAT[n.b]||n.b; if(n.sq>0)at[sb]=(at[sb]||0)+n.sq;});
    if(b!==null&&!BANDS.includes(b))bad.push(p.nm+' '+s.nm+' no such seat');
    if(b===null&&Object.keys(at).length)bad.push(p.nm+' '+s.nm+' carries charge and claims no seat');
    if(b&&Object.keys(at).some(x=>at[x]>at[b]))bad.push(p.nm+' '+s.nm+' a seat holds more than '+b);
@@ -13971,6 +14087,18 @@ g('AVF-08 · the derived timeline stores nothing and reads the record');
  const gone=avatarTimelineRef(q,R[0]);
  ok(gone.gone===true&&gone.say===AVT_GONE&&AVT_GONE==='no longer on the record','an undone row reads no longer on the record');
  ok(avatarTimeline(q,NOW).filter(x=>x.type==='reading').length===4,'and is simply gone from the timeline, corrections follow the record');
+ /* AVF-39: the results card's move is ahsMove, and ahsMove must be the
+    timeline's rule and no other, so every row above is read both ways */
+ const {ahsMove}=E;
+ let prev=null; const both=[];
+ p.history.forEach(h=>{const s=Array.isArray(h.sc)?ahsOf(h.sc):null; if(!s)return;
+  const cur={alg:s.alg, m:h.m, hz:s.hz}; both.push([prev?ahsMove(prev,cur):null, R.filter(x=>x.id===h.t)[0].dHz]); prev=cur;});
+ ok(both.length===4&&both.every(x=>x[0]===x[1]),'ahsMove gives the timeline\'s own dHz on every row, the hidden ones included: '+JSON.stringify(both));
+ ok(ahsMove({alg:1,m:CQ_MODEL,hz:600},{alg:1,m:CQ_MODEL,hz:600.4})===null&&ahsMove({alg:1,m:CQ_MODEL,hz:600},{alg:1,m:CQ_MODEL,hz:600.6})===0.6&&ahsMove({alg:1,m:CQ_MODEL,hz:600},{alg:1,m:CQ_MODEL,hz:601.5})===1.5
+  &&ahsMove({alg:1,m:CQ_MODEL,hz:610},{alg:1,m:CQ_MODEL,hz:600})===-10,'a move that rounds to under one hertz is null, one that rounds to one is shown, and a move keeps its sign and its hundredths');
+ ok(ahsMove({alg:1,m:CQ_MODEL,hz:600},{alg:2,m:CQ_MODEL,hz:640})===null&&ahsMove({alg:1,m:CQ_MODEL,hz:600},{alg:1,m:CQ_MODEL-1,hz:640})===null
+  &&ahsMove(null,{alg:1,m:CQ_MODEL,hz:640})===null&&ahsMove({alg:1,m:CQ_MODEL,hz:NaN},{alg:1,m:CQ_MODEL,hz:640})===null,
+  'and nothing across an algorithm, an arithmetic, a missing side or a number that is not one');
 }
 
 g('AVF-09 · a point is embodied by a confirmed act and fresh ground after it, never one alone');
@@ -14727,8 +14855,11 @@ g('COV-06 · the four fast module suites run from here, and srcmodel and qrgen a
  ok(!/Mary|Ann|Lee|mal@|mary@|p_abcdef123|5551234567/.test(st.text),'every name part, both emails, the id and the long number are taken out: '+st.text);
  ok(st.removed>=7&&st.text.indexOf(E.SRC_MODEL_PH.name)>=0&&st.text.indexOf(E.SRC_MODEL_PH.email)>=0,'and each is replaced by its placeholder, '+st.removed+' removed');
  ok(E.srcModelStrip('I keep checking every detail.',who).removed===0,'words with no name in them leave untouched');
- ok(E.srcModelConsent({c:'yes',by:'Acme'},'Acme')==='yes'&&E.srcModelConsent({c:'yes',by:'Acme'},'Other')===''&&E.srcModelConsent({c:'no',by:'Acme'},'Other')==='no'&&E.srcModelConsent(null,'Acme')==='',
-  'a yes is a yes to the named company only; a no stays a no whoever is named');
+ const scope={c:'yes',by:'Acme',v:2,scopes:{utterance:true,session:false,localHistory:false,shareHistory:false}};
+ ok(E.srcModelConsent(scope,'Acme')==='yes'&&E.srcModelConsent(scope,'Other')===''&&
+    E.srcModelConsent({c:'yes',by:'Acme'},'Acme')===''&&
+    E.srcModelConsent({c:'no',by:'Acme'},'Other')==='no'&&E.srcModelConsent(null,'Acme')==='',
+  'only a scoped current version yes reaches its named company; a no stays a no');
  const base={consent:'yes',on:true,said:true,move:'listen',text:'I am afraid.'};
  ok(E.srcModelEligible(base)===''&&E.srcModelEligible(Object.assign({},base,{consent:''}))==='consent'&&E.srcModelEligible(Object.assign({},base,{safe:true}))==='safe'
   &&E.srcModelEligible(Object.assign({},base,{example:true}))==='example'&&E.srcModelEligible(Object.assign({},base,{capped:true}))==='cap'&&E.srcModelEligible(Object.assign({},base,{text:'  '}))==='empty',
@@ -14744,6 +14875,215 @@ g('COV-06 · the four fast module suites run from here, and srcmodel and qrgen a
   'a trigger clause runs from its opener to the punctuation, text mode only');
  ok(E.qrTailOk('safe in my own body',true)&&!E.qrTailOk('http://x.com',true)&&!E.qrTailOk(' safe ',true)&&!E.qrTailOk('one two three four five six seven eight nine',true),
   'a tail is refused when it is a link, untrimmed, or longer than the install\'s eight words');
+}
+
+g('DEPTH-REG · a reading entry finds its depth record by identity, and every answer says draft');
+/* 6 December. 206 drafts went into the engine as RECDEPTH_SCOPED and nothing
+   inside the product could find one from what a reading holds. depthRegKeyOf
+   is that bridge, and it keys the way tools/records.js keys, by code and
+   family, never by a display name. Asserted on real readings, the roster and
+   a field driven hard enough to overshoot, so the walk is never empty. */
+{
+ ok(E.depthRegOf===undefined&&E.depthRegTables===undefined&&E.RECDEPTH_SCOPED===undefined&&E.depthRegHas('sab:S06')&&E.depthRegHas('hcx:Collapse'),
+  'the keys of both depth tables are in the engine, and neither table nor its text lookup is exported (both are left out of the app)');
+ ok(E.depthRegState('axis:Fear')==='draft'&&E.depthRegState('sab:S06')==='draft'&&E.depthRegState('no such key')===null&&!E.depthRegHas(42)
+  &&E.depthRegKeyOf(null)===null&&E.depthRegKeyOf({kind:'cx',nm:'A + B'})===null,
+  'a child fetter and a named saboteur are keys and drafts; an unknown key, a non string, no entry and a complex answer null');
+ ok(E.depthRegKeyOf({kind:'sab',nm:'No Such Voice'})===null&&E.depthRegKeyOf({kind:'hy',nm:'No Such Family'})===null
+  &&E.depthRegKeyOf({kind:'hy',nm:'No Such Pole',over:true})===null&&E.depthRegKeyOf({kind:'sup',nm:'A / B',named:'No Such Step'})===null,
+  'a name the codes, HCX_LIB, FAM_POLE or DESCENT do not carry keys to nothing, never to a guess');
+ const runs=[];
+ PEOPLE.forEach(p=>{Object.keys(S.addr).forEach(k=>{delete S.addr[k];});
+  S.doms=p.doms?p.doms.slice():[p.dom]; S.arcs=p.arcs?p.arcs.slice():[p.a1,p.a2];
+  S.roots=p.roots?p.roots.slice():[]; buildSoul();
+  CHARGES.forEach(c=>{S.charge[c]=(p.c&&p.c[c])||0; S.replace[c]=(p.rep&&p.rep[c])||0;});
+  const LS=LAWSET[p.nm]||{_:E.LAW_DEFAULT};
+  SINAMES.forEach(l=>S.law[l]=(LS[l]!==undefined)?LS[l]:(LS._!==undefined?LS._:E.LAW_DEFAULT)); lawsIn();
+  runs.push(compute());});
+ Object.keys(S.addr).forEach(k=>{delete S.addr[k];}); runs.push(reset(10,10,1));
+ const ents=[].concat(...runs.map(r=>[].concat(r.sabs||[],r.hys||[],r.psychopathy?[r.psychopathy]:[])));
+ const kinds={sab:0,over:0,hy:0,hyo:0};
+ const lost=[], wrong=[];
+ ents.forEach(o=>{
+  const k=E.depthRegKeyOf(o);
+  if(o.kind==='sab')kinds[o.over?'over':'sab']++; if(o.kind==='hy')kinds[o.over?'hyo':'hy']++;
+  /* a named saboteur keys to its SABDEF code, the fetters and saboteurs
+     table's scope; everything else is one of the seven scoped categories */
+  if(o.kind==='sab'&&!o.over&&!o.unnamed&&!/^sab:S\d\d$/.test(k||''))wrong.push(o.nm+' -> '+k);
+  if(!E.depthRegHas(k))lost.push(o.nm+' -> '+k); else if(E.depthRegState(k)!=='draft')wrong.push(o.nm+' is '+E.depthRegState(k));});
+ ok(kinds.sab&&kinds.over&&kinds.hy&&kinds.hyo,'the walk holds every entry kind it keys: '+JSON.stringify(kinds));
+ ok(!lost.length,'every saboteur, overshot and hyper complex a reading holds finds its record'+(lost.length?': not '+lost.slice(0,5).join(', '):''));
+ ok(!wrong.length,'a named saboteur keys to its SABDEF code, and every record found is a draft'+(wrong.length?': '+wrong.slice(0,5).join(', '):''));
+ /* THE GRAPH, 6 December. Joined on a read beside each address, fetter and
+    rung of the roster's own graphs, by key, every one a draft, and the
+    cascade walks parent to child through the same supports edges the chain
+    and the climb above it write */
+ let refused=0, nodes=0, notDraft=0, wrongEdge=0, again=0, reachedRung=0, cascades=0, cascadeHits=0;
+ const kinds2=new Set();
+ PEOPLE.forEach((p,i)=>{const r=runs[i]; r.rec='dr:'+p.nm;
+  const gr=E.traceFromRecord({id:'dr:'+p.nm},[],r), j=E.traceDepthJoin(gr);
+  refused+=j.refused.length;
+  gr.nodes.filter(n=>n.type==='depth').forEach(n=>{nodes++; kinds2.add(n.id.split(':')[0]); if(n.draft!==true||n.state!=='draft'||n.src!=='known')notDraft++;});
+  gr.edges.filter(e=>/^depth:/.test(e.to)).forEach(e=>{if(e.edge!=='associated_with')wrongEdge++; if(!/^pattern:/.test(e.from))reachedRung++;});
+  const j2=E.traceDepthJoin(gr); again+=j2.depth+j2.edges;
+  gr.nodes.filter(n=>n.type==='saboteur').forEach(n=>{const c=E.traceDepthCascade(gr,'saboteur:'+n.id); cascades++;
+   if(c&&c.depth.length&&c.up.some(x=>x.depth.length))cascadeHits++;});});
+ ok(nodes>0&&refused===0,'the roster\'s graphs take '+nodes+' depth nodes and refuse none, '+refused);
+ ok(notDraft===0&&wrongEdge===0,'every depth node is known and says draft, and every edge to one is associated_with, never supports');
+ ok(again===0,'a second join adds nothing');
+ ok(['axis','sab','hcx','arch','dom','mask'].every(k=>kinds2.has(k))&&reachedRung>0,'fetters, saboteurs, hyper complexes, masks, archetypes and domains all reach their records: '+[...kinds2].sort().join(' '));
+ ok(cascadeHits>0,'from a saboteur the cascade climbs to a parent that carries its own depth record, on '+cascadeHits+' of '+cascades);
+ ok(E.traceDepthCascade(null,'x')===null&&E.traceDepthJoin(null).ok===false&&E.depthKeysOfNode({type:'complex',id:'A + B'}).length===0,
+  'no graph answers null or not ok, and a complex has no depth record');
+}
+
+g('FW · every one of the 112 addresses resolves to a rung of the chain, the four field anchors included, 11 December');
+{
+ /* The owner, 11 December: "the celestial layers need to be completely wired
+    in... the whole thing needs to be 100% complete." Measured before this
+    group: the 108 somatic addresses all sat in a library row or an inferred
+    cluster, and the four field anchors, 109 to 112, sat in none, because they
+    carry no charge and both rules are built on one. core.js, THE FOUR FIELD
+    ANCHORS ENTER THE CHAIN, gives them a cluster per side. Read off the
+    tables, never typed: how many addresses there are, which seat each field
+    band extends, and which family that seat is in HCX_LIB. */
+ const {ALL_SAB,FIELD_SEAT,FIELD_NM,HCX_LIB}=E;
+ const held=new Set(); ALL_SAB.forEach(s=>s.nids.forEach(i=>held.add(i)));
+ const out=NODES.filter(n=>!held.has(n.i)).map(n=>n.i);
+ ok(out.length===0,'every one of the '+NODES.length+' addresses is held by a library row or an inferred cluster, out: '+out.join(', '));
+ const noFet=W.filter(n=>!n.cf).map(n=>n.i);
+ ok(noFet.length===0,'and every somatic address carries a child emotion, so none is left without a fetter: '+noFet.join(', '));
+ const fieldBands=[...new Set(NODES.filter(n=>BANDS.indexOf(n.b)<0).map(n=>n.b))].sort();
+ ok(JSON.stringify(fieldBands)===JSON.stringify(Object.keys(FIELD_SEAT).sort()),'FIELD_SEAT names every field band and nothing else: '+fieldBands.join(', '));
+ Object.keys(FIELD_SEAT).forEach(fb=>{
+  const rows=ALL_SAB.filter(s=>s.field===fb), want=NODES.filter(n=>n.b===fb).map(n=>n.i);
+  const fam=HCX_LIB.filter(h=>h.b===FIELD_SEAT[fb])[0];
+  ok(rows.length===1&&rows[0].unnamed&&rows[0].nm===FIELD_NM[fb],fb+' is one inferred cluster, '+(rows[0]&&rows[0].nm));
+  ok(rows[0]&&JSON.stringify(rows[0].nids)===JSON.stringify(want),'and it holds exactly the anchors of '+fb+', '+want.join(', '));
+  ok(rows[0]&&fam&&rows[0].hcx===fam.nm,'and compounds in '+(fam&&fam.nm)+', the family HCX_LIB seats at the '+FIELD_SEAT[fb]+' it extends');
+  ok(NODES.filter(n=>n.b===fb).every(n=>n.c===null),'and the anchors of '+fb+' still carry no charge of their own');
+  const c=E.codeOf(FIELD_NM[fb]);
+  ok(c.ok&&c.kind==='cluster'&&c.live,'the codes door gives it a live cluster code, '+(c.code||c.why));});
+
+ /* compute() reads them: a crown and a root loaded to the top fire both, on
+    the anchors themselves and at the seat mean, and never as overshot */
+ reset(0,0,6); Object.keys(S.addr).forEach(k=>{delete S.addr[k];});
+ W.forEach(n=>{if(n.b==='Crown'||n.b==='Root')S.addr[n.i]=9;});
+ const x=compute();
+ Object.keys(FIELD_SEAT).forEach(fb=>{
+  const s=x.sabs.filter(o=>o.nm===FIELD_NM[fb]&&!o.over)[0];
+  const seat=W.filter(n=>n.b===FIELD_SEAT[fb]), mean=seat.reduce((a,n)=>a+n.sq,0)/seat.length;
+  ok(!!s,'a loaded '+FIELD_SEAT[fb]+' names '+FIELD_NM[fb]+' on the address route');
+  ok(s&&s.parts.every(n=>n.b===fb)&&Math.abs(s.w-mean)<1e-9,'on its own anchors, at the '+FIELD_SEAT[fb]+'\'s mean load, '+(s&&s.w.toFixed(2))+' against '+mean.toFixed(2));
+  ok(s&&E.patSeat(s)===FIELD_SEAT[fb],'and it is coloured at the '+FIELD_SEAT[fb]+', the seat it extends, '+(s&&E.patSeat(s)));
+  ok(!x.sabs.some(o=>o.nm===FIELD_NM[fb]+' overshot'),'and it is never overshot, since the anchors hold no opposite');});
+ reset(0,0,6); Object.keys(S.addr).forEach(k=>{delete S.addr[k];});
+ const z=compute();
+ ok(!z.sabs.some(o=>o.parts.some(n=>n.i>108)),'an empty field names no field cluster');
+
+ /* and the graph climbs from them: on the worked examples the four anchors
+    are patterns that support their cluster, and the climb from the cluster
+    reaches the character, the top of the chain, at least once */
+ let fired=0, climbed=0, refused=0, top=0;
+ PEOPLE.forEach(p=>{
+  S.doms=[p.dom];S.arcs=[p.a1,p.a2];S.roots=[];buildSoul();
+  CHARGES.forEach(c=>{S.charge[c]=(p.c&&p.c[c])||0;S.replace[c]=(p.rep&&p.rep[c])||0;});
+  const LS=LAWSET[p.nm]||{_:E.LAW_DEFAULT};
+  SINAMES.forEach(l=>S.law[l]=LS[l]!==undefined?LS[l]:LS._); lawsIn();
+  const r=compute(); r.rec='fw:'+p.nm;
+  const fs=r.sabs.filter(o=>o.parts.some(n=>n.i>108)); if(!fs.length)return; fired++;
+  const gr=E.traceFromRecord({id:'fw:'+p.nm},[],r); refused+=gr.refused.length;
+  fs.forEach(o=>{if(o.parts.every(n=>gr.edges.some(e=>e.from==='pattern:'+n.i&&e.edge==='supports'&&e.to==='saboteur:'+o.nm)))climbed++;});
+  const seen=new Set(), q=NODES.filter(n=>n.i>108).map(n=>'pattern:'+n.i);
+  while(q.length){const k=q.shift(); if(seen.has(k))continue; seen.add(k);
+   gr.edges.forEach(e=>{if(e.from===k&&e.edge==='supports')q.push(e.to);});}
+  if([...seen].some(k=>/^character:/.test(k)))top++;});
+ ok(fired>0,'a field cluster fires on '+fired+' of the '+PEOPLE.length+' worked examples');
+ ok(refused===0,'and their graphs refuse no edge, '+refused);
+ ok(climbed>0&&top>0,'every anchor supports its cluster in the graph ('+climbed+'), and from the anchors the climb reaches the character on '+top);
+}
+
+g('SPIRAL · the downward spiral is read off the chain, five steps, and it moves nothing, 11 December');
+{
+ const {SPIRAL,SPIRAL_PICK,SPIRAL_CEIL,spiralAt,MIRROR,BLUEPRINT,blankProfile}=E;
+ /* the book's five, in its order, keyed once */
+ ok(SPIRAL.map(s=>s.nm).join()==='Separation,Distortion,Compensation,Reinforcement,Inversion','the five steps are the codex\'s five, in its order');
+ ok(SPIRAL.every((s,i)=>s.n===i+1)&&new Set(SPIRAL.map(s=>s.k)).size===SPIRAL.length,'each step has its own key and its number is its place in the book');
+ ok(SPIRAL.filter(s=>s.interrupt).map(s=>s.n).join()==='1,3,5','the interruption points are the three the codex names, steps one, three and five');
+ ok(SPIRAL.every(s=>s.interrupt?!!s.at:s.at===''),'every interruption point carries the book\'s line for it and no other step does');
+ ok(SPIRAL.every(s=>s.inferred===true&&s.why.length>20),'every step\'s rung is marked as the team\'s reading, with the phrase it rests on');
+ ok(SPIRAL_PICK.figures==='mirror'&&SPIRAL_PICK.terminus==='blueprint'&&/team-pick/.test(SPIRAL_PICK.status),'the figure set is recorded as the team\'s pick: the mirror pairs name the inversion, the blueprint is the terminus');
+ ok(SPIRAL_CEIL===100,'the blueprint waits for the ceiling of DQ\'s own scale and no invented number below it');
+
+ /* a clear field is on no step. reset(0,0,6) alone is not this case: it sets
+    S.law directly and clears LAW_UNSET, but measured (compute.js) reads the
+    SAVED profile's own p.laws through lawRec(), which reset() never touches,
+    so a bare reset(0,0,6) is still unread and spiralAt of it is null, same as
+    the Summary and Insight panels already read it. The laws have to go in
+    through the boundary, the way the rest of this file's own ownnamed3 group
+    already does, to get a field that is read and still holds nothing. */
+ const zp=blankProfile('spiral clear'); SINAMES.forEach(l=>{zp.laws[l]=6;}); E.loadProfile(zp);
+ const z=compute(), sz=spiralAt(z);
+ ok(z.unread===false&&z.loaded.length===0,'the laws are answered and nothing is held, so this is read and not unread');
+ ok(sz&&sz.stage===0&&sz.step===null&&sz.held.length===0,'a field holding nothing is on no step of the spiral');
+ ok(sz.interruptAt===null&&sz.figure===null&&!sz.inverted,'and has no interruption to make and no inversion');
+ ok(sz.axis&&MIRROR.some(m=>m.k===sz.axis.k),'its lowest axis is still read, off MIRROR, because the laws were answered');
+ ok(spiralAt(null)===null&&spiralAt({unread:true})===null,'nothing to read, or an unread field, returns no reading at all');
+
+ /* read only: nothing it reads changes */
+ const h=reset(8,0,2), snap=JSON.stringify([h.CQ,h.DQ,h.PULL,h.EX,h.SQ]), sS=JSON.stringify(S);
+ const sh=spiralAt(h);
+ ok(JSON.stringify([h.CQ,h.DQ,h.PULL,h.EX,h.SQ])===snap,'reading the spiral moves no CQ, DQ, PULL, expression or SQ in the result');
+ ok(JSON.stringify(S)===sS,'and writes nothing into the profile');
+ const h2=compute();
+ ok(JSON.stringify([h2.CQ,h2.DQ,h2.PULL,h2.EX,h2.SQ])===snap,'and a fresh compute after it reads exactly the same');
+
+ /* a heavy, low integrity field reaches the inversion */
+ ok(sh.stage===5&&sh.step==='INV','a heavily held field with its laws low reaches step five, '+sh.stage);
+ ok(sh.held.join()==='SEP,DIS,COM,REI,INV','and it holds every step on the way, '+sh.held.join());
+ ok(sh.inverted&&sh.axis.pos<50,'its lowest axis sits nearer the inverted pole, '+sh.axis.pos);
+ ok(sh.figure===sh.axis.dn&&MIRROR.some(m=>m.dn===sh.figure),'the figure it names is that axis\'s own inverted pole, '+sh.figure);
+ const myth=/Lucifer|Asmodeus|\bSet\b|Moloch|Geryon|Charon|Phlegyas|Furies|Malak|Baal/;
+ ok(!myth.test(sh.figure),'and it is the behaviour word, never the mythological name');
+ ok(sh.interruptAt==='INV','at step five the interruption the codex names is the release at step five');
+ ok(sh.tied.indexOf(sh.axis.k)===0,'the lowest axis heads its own tie list');
+ const hearts=MIRROR.filter(m=>m.seat==='Heart').map(m=>m.k);
+ if(hearts.indexOf(sh.axis.k)>=0)ok(hearts.every(k=>sh.tied.indexOf(k)>=0),'the two Heart axes share a seat, so when one is lowest both are named');
+
+ /* the same lowest axis the Insight reading names, one rule */
+ const ins=MIRROR.map(m=>({m,pos:E.compassAt((h.seats||[]).filter(s=>s.seat===m.seat)[0]||null)})).filter(x=>x.pos!=null).sort((a,b)=>a.pos-b.pos)[0];
+ ok(ins&&ins.m.k===sh.axis.k,'its lowest axis is the one the Insight reading\'s rule picks, '+(ins&&ins.m.k));
+
+ /* inversion needs depth */
+ const shallow=Object.assign({},h,{cxs:[],sabs:[]});
+ const ss=spiralAt(shallow);
+ ok(ss.inverted&&ss.held.indexOf('INV')<0&&ss.figure===null,'an inverted axis with no reinforcement under it is not yet the inversion, the codex\'s "at sufficient depth"');
+ ok(ss.stage===2&&ss.interruptAt==='COM','that field is at distortion, and its next interruption is at compensation');
+ ok(spiralAt(Object.assign({},h,{cxs:h.cxs.map(c=>Object.assign({},c,{over:true}))})).held.indexOf('REI')<0,'an overshot complex is the cure overdone and does not count as reinforcement');
+
+ /* the terminus only at the ceiling */
+ ok(sh.terminus===(h.DQ>=100)&&(sh.terminus?sh.blueprint.length===4:sh.blueprint.length===0),'below the ceiling of DQ the blueprint is not named, DQ '+Math.round(h.DQ));
+ const top=spiralAt(Object.assign({},h,{DQ:100}));
+ ok(top.terminus&&top.blueprint.join()===BLUEPRINT.map(b=>b.nm).join(),'at the ceiling all four of the blueprint are named together, never one of them');
+
+ /* deeper charge never reads a shallower step */
+ let prev=-1, mono=true;
+ for(let c=0;c<=10;c++){const st=spiralAt(reset(c,0,2)).stage; if(st<prev)mono=false; prev=st;}
+ ok(mono,'more charge on the same laws never reads an earlier step');
+
+ /* the worked examples all read, and they spread */
+ const seen=new Set(); let bad=0;
+ PEOPLE.forEach(p=>{
+  S.doms=[p.dom];S.arcs=[p.a1,p.a2];S.roots=[];buildSoul();
+  CHARGES.forEach(c=>{S.charge[c]=(p.c&&p.c[c])||0;S.replace[c]=(p.rep&&p.rep[c])||0;});
+  const LS=LAWSET[p.nm]||{_:E.LAW_DEFAULT};
+  SINAMES.forEach(l=>S.law[l]=LS[l]!==undefined?LS[l]:LS._); lawsIn();
+  const s=spiralAt(compute());
+  if(s&&!(s.stage>=0&&s.stage<=5))bad++;
+  if(s)seen.add(s.stage);});
+ ok(bad===0,'every worked example reads a stage from nought to five');
+ ok(seen.size>=2,'and they do not all land on one step, '+[...seen].sort().join());
+ reset(0,0,6);
 }
 
 console.log('\n===== '+P+' passed, '+F+' failed, '+XF+' expected red =====');

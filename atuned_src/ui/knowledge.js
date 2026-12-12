@@ -105,7 +105,7 @@ function kbRows(sec){
    than being put in a seat that would be a guess. */
 function kbSeatsOf(x){
  if(x.k==='mask')return ((x.o&&x.o.b)||[]).filter(function(b){return BANDS.indexOf(b)>=0;});
- if(x.k==='dom'||x.k==='psyche'||x.k==='band'||x.k==='kind'||x.k==='pole'||x.k==='gloss')return [];
+ if(x.k==='dom'||x.k==='psyche'||x.k==='band'||x.k==='kind'||x.k==='pole'||x.k==='gloss'||x.k==='pattern96')return [];
  if(x.k==='axcard'&&!(x.o&&x.o.ax))return [];
  return BANDS.indexOf(x.seat)>=0?[x.seat]:[];}
 function kbRowsOf(sec){
@@ -340,6 +340,22 @@ function kbRowsOf(sec){
  if(sec==='gloss') GLOSS.forEach(function(g){
   out.push(kbRow('gloss', g.t, 'definition', glossBand(g.t), null,
    glossMark(g.t), g));});
+ /* THE 96-PATTERN SHELF, search only, same reasoning as the glossary just
+    above: a reference shelf Source AI reads from only when it already has
+    a name, never a Source-AI-initiated feature. A search here is a person
+    naming it, which is the same door. No seat ring: the library's own
+    three layers, ancestral, generational and parental, read as one word,
+    "family pattern," never the jargon, and none of the 96 carries an
+    address the way a fetter does, so a ring colour would be a guess the
+    data's own header already refuses to make. PATTERN96 is the engine's
+    own table, exported already (engine/export.js) but, until now, read by
+    nothing under ui/ or shell/: no row was printed, spoken, asked or
+    written anywhere. This is the first UI surface for it, and it stays
+    the narrowest one the data's own scientificStatus field allows: a
+    reference shelf, never a reading of the person searching. */
+ if(sec==='pattern96'&&typeof PATTERN96!=='undefined') PATTERN96.forEach(function(pt){
+  out.push(kbRow('pattern96', pt.name, 'family pattern', null, null,
+   GLOSS_IC, pt));});
  /* NOTHING READ, SO NO PERCENT ON ANY ROW. The archetype, domain and blueprint
     rows take their share off the blueprint that is selected, so a person who
     had entered nothing read "Warrior 100%" down a whole deck. The dash is the
@@ -417,16 +433,6 @@ const KB_OF={
  harm:'of the law kept, where the intake scores it',
  gloss:'',psyche:''};
 
-/* the axis headings on the universal laws, which is the only deck that breaks
-   into sections. The words are the book's own: Sat, Chit and Ananda are what
-   chapters 08, 09 and 10 call their axes, and the flow he asked for is that
-   order. Which laws belong on the coherence axis is open and is not touched. */
-const KB_AXHD={
- nature:'Laws of nature · Sat, how the field behaves',
- human:'Laws of human nature · Chit, how awareness comes into a body',
- spirit:'Laws of Moral Integrity · Ananda, what keeps you in one piece',
- express:'Laws of expression · what it comes out as',
- emotion:'The nine architectures', measure:'The instruments', meta:'The frame'};
 
 function kbMatch(row,q){
  if(!q)return true;
@@ -568,6 +574,10 @@ function kbRender(){
   per[s[0]]=n; total+=n;});
  /* and the glossary, which is not a deck and answers above the rows */
  var gl=q?rowsOf('gloss').filter(function(x){return kbMatch(x,q);}):[];
+ /* the 96-pattern shelf, the same way: not a deck, answers only a search
+    that already names one. See kbRowsOf's own note on the pick this is
+    built from. */
+ var pt96=q?rowsOf('pattern96').filter(function(x){return kbMatch(x,q);}):[];
  /* the formula leads wherever laws are listed: every seat's page carries some,
     the two law decks are nothing else, and a search shows it, and counts it,
     when it matches */
@@ -624,6 +634,23 @@ function kbRender(){
   gl.slice(0,4).forEach(function(g){
    h+='<div class="kb-g"><div class="kb-gt">'+esc(g.t)+'</div>'
     +'<p class="kb-gd">'+esc(g.o.d)+'</p></div>';});
+  h+='</div>';}
+ /* THE 96-PATTERN SHELF ANSWERS THE SAME WAY, its own card so it never
+    reads as the glossary's own one-line definitions: a family pattern
+    carries a mechanic and a protective move, not a definition, and
+    every card says once, in its own words, what the data's own
+    scientificStatus field already states on every row: a catalog entry
+    informed by research, never a measurement of the person searching. */
+ if(pt96.length){
+  h+='<div class="kb-gloss kb-pat96">';
+  pt96.slice(0,3).forEach(function(x){
+   var p=x.o;
+   h+='<div class="kb-g"><div class="kb-gt">'+esc(p.name)+'<span class="kb-pat96-tag">family pattern</span></div>'
+    +'<p class="kb-gd">'+esc(p.functionalDefinition||'')+'</p>'
+    +(p.protectiveCountermechanism?'<p class="kb-gd kb-pat96-pm"><b>A protective move:</b> '+esc(p.protectiveCountermechanism)+'</p>':'')
+    +'<p class="kb-pat96-note">A named loop a family can repeat, from a reference shelf: '
+    +'a design category informed by research, not a diagnosis, and not a reading of you or anyone in your story.</p>'
+    +'</div>';});
   h+='</div>';}
 
  /* every row on the page, in the order drawn, so a press finds its row */
@@ -797,7 +824,9 @@ function kbsCss(){
    nothing was saved. Nothing is stored and nothing is sent anywhere.
    ============================================================ */
 var LG_OPEN=null, LG_SHOW=12;
-function lgPacks(){return (typeof LETGO_PACKS!=='undefined'&&LETGO_PACKS&&LETGO_PACKS.packs)||[];}
+/* letgoPacks() compiles the list the first time it is asked for, which is
+   here, when the packs are opened, and not at start up (ui/letgopacks.js). */
+function lgPacks(){var t=typeof letgoPacks==='function'?letgoPacks():null;return (t&&t.packs)||[];}
 function lgPackOf(id){var a=lgPacks();for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null;}
 /* what a pack holds, in one sentence, so the name never stands alone */
 function lgPackSay(p){
@@ -1386,7 +1415,9 @@ function deckRender(){
   +'<div class="card-hd"><span class="card-rk">'+rk+'</span>'
    +'<span class="card-suit">'+esc(n.b)+'</span></div>'
   +'<div class="card-mid"><div class="card-nm">'+esc(n.k)+'</div>'
-   +'<div class="card-ad">'+esc(n.n||'field')+'</div></div>'
+   /* null was only ever a field anchor's n until 99 and 108 took it on 12
+      December (nodes.js), and "field" would file both outside the body */
+   +'<div class="card-ad">'+esc(n.n||(/^Field/.test(n.b)?'field':''))+'</div></div>'
   +'<div class="card-say"><div class="pm-eye">Say it</div>'
    /* the sweep, off the one stem. This typed two of the channels out by
       hand, believing and feeling, which was a third list of them. */

@@ -24,8 +24,8 @@ table. Of the 108 somatic addresses:
          proto/anatomy-ref/measure.js against a real page; either one fails
          if a row has drifted. BUILD.sh runs neither: this file used to say
          measure.js "fails the build", and it never did). One more, 108
-         (Ascension Column), is explicitly filed with no anatomy at all
-         (`at:'crown'`).
+         (Restless, which named the Ascension Column until 12 December), is
+         explicitly filed with no anatomy at all (`at:'crown'`).
     some have NO derived coordinate. They live only in
          atuned_src/ui/map.js as BMPROP, hand-researched estimates from
          standard anatomy, never measured, which the comment there calls
@@ -45,8 +45,9 @@ is allowed to be approximate. This file's job is to replace "roughly" with
 "sourced," not to overturn the ruling that a shared place is fine.
 
 **The nerve NAMES are a separate, worse problem than the coordinates.**
-`atuned_src/engine/data/nodes.js`: every one of the 108 somatic rows has a
-non-null `n` (a specific nerve/plexus name) beside its seat label `b`. Three
+`atuned_src/engine/data/nodes.js`: every one of the 108 somatic rows had a
+non-null `n` (a specific nerve/plexus name) beside its seat label `b`, until
+99 and 108 took `null` on 12 December (the log below). Three
 regional audits (TASKS.md, BI3a addresses 49-75, BI3b addresses 76-108,
 BI3c addresses 1-48) checked every one of those 108 names against real
 anatomical reference identifiers (UBERON, FMA, SNOMED CT, an NIH atlas) and
@@ -577,6 +578,104 @@ is single quoted, so an apostrophe breaks the engine at parse; and the
 voice gate's serial-to-a-person rule reads "address 37" in that string as
 copy. Read off group 6 on the day: 99 and 108 still name no real
 structure. 29 and 40 are still held and go the same way.
+
+**Used, 11 December: pass 6 started, the first nerve paths drawn.** The owner
+lifted the pause on the Body map ("I want the body map 100% complete").
+`atuned_src/engine/data/nervepath.js` holds `NERVEPATH`, real nerves drawn
+between the addresses they join, and `NERVEGAP`, the real relationships left
+undrawn and why; `tests/nervepath.js` holds both, and prints each path and gap
+off the run. A guide point is never a typed coordinate: it is another
+address's placed point where the nerve really runs through that structure, or
+a vertebral level the atlas prints taken at an offset some address already
+carries. Pages read for it, off the text layer of `Anatomy_Atlas_Lite_Part_2`
+(printed = file page + 169), `Lite_Part_3` (+352), `90pg_02` (+76) and
+`90pg_03` (+166): p.278, 279, 280 (vagus, its pulmonary branches, the
+oesophageal plexus, the greater splanchnic nerve, the splenic and hepatic
+plexuses), p.327, 334, 335 (the autonomic chain, the splanchnic nerves into the
+celiac and aorticorenal ganglia, the vagal trunks), p.413 (brachial plexus,
+phrenic on scalenus anterior), p.207, 214, 218 (intercostal, pectoral,
+ilio-inguinal at the superficial ring), p.470 to 472 (lumbosacral plexus,
+lumbosacral trunk, pudendal nerve, the cone and cauda equina), p.137 (the
+visual pathway). The gaps say what each needs: the phrenic waits on 64, whose
+chart point sits low and near the midline where the cervical plexus is not.
+
+**Used, 11 December: BI3a's three duplicate pairs resolved, two seat texts
+corrected, 99 and 108 still open.** Parts re-read off the Drive folder with
+`download_file_content`, then `pdftotext -layout`, each printed page checked
+against its own page head: `Anatomy_Atlas_90pg_01.pdf` is printed = file page
+- 14 (p.31 is file page 45), and the offsets logged above held for 90pg_02,
+90pg_03 and Lite Part 2.
+
+    51  Vagus Nerve -> Esophageal Plexus. p.275 (16), p.276 (15), p.278 (9,
+        24), p.279 (16), p.280 (7). Its ANAT row already stood on that
+        stretch; nothing moved.
+    55  Cardiac Nerve Plexus -> Cervical Cardiac Branches of the Vagus Nerve.
+        p.274 (9, 10), p.276 (8, 9). Stays on 49's point, where they end.
+        Still no cardiac plexus plate of its own in any page read.
+    73  Spinal Accessory Nerve -> Spinal Root of the Accessory Nerve. p.31
+        (the foramen magnum), p.67 (16), p.71 (19). Moved off 69's shoulder
+        point to `v:[[1,0]]`, C1 on the midline, the ruler's first knot. 69
+        could not move: canon.json writes it as an amplifier's nerve.
+
+The rule, the team's pick: addresses may share a place, not a name. research.js
+DUP lists the three, tests/anatomy.js group 6b holds them. And the Q4 pick: a
+branch and its parent both keep an address when each is a named structure
+with its own page; INSIDE records the nesting.
+
+Seat text, held by tests/anatomy.js group 8b: the Crown no longer claims a
+cranial plexus, a meeting of the head's nerves or the pineal (FLOWSEAT,
+gloss, APC); its nerve line is the cerebral cortex, unpacked by its own
+'cortex' gloss term (FLOWSEAT `nk`). The pineal is the 3rd Eye's, the seat
+address 80 is filed at. The Throat's level is C2 to C3, where ANAT places its
+own pharyngeal plexus (68, p.165), and its spot is the front of the neck, not
+the suprasternal notch. Not moved, and why: the Crown's nine misplaced
+addresses keep their seat, because a seat is written in canon.json with the
+address (canonrec.js carries it), so reseating goes through Reboot-OS's canon
+first, the route 37 took. Two traps met: sonification.js SONIFY_NERVE_ROWS
+finds ANAT rows by their exact `s`, so an ANAT sentence is identity; and
+tests/unpack.js held every seat's nerve line to the word plexus.
+
+Still open, for lack of any real candidate in reach: 99 (the precuneus is
+not in Rohen 7e p.1 to 166, only the cuneus at p.137, and no measured
+centroid is in this repository) and 108 (not anatomy).
+
+**Used, 11 December: Root, Sacral and Solar (BI3c), no page newly read.**
+The Root seat's own line (FLOWSEAT, `engine/data/practice.js`) read the
+lumbar plexus, L1 to L4, which stands nearest the Solar marker on this
+figure; it names the coccygeal plexus, S4 to Co1, now, where address 6 and
+the figure's own Root marker already stood, and where the catalogue's Root
+line (catalog.js APC) already said. Sacral's "Hypogastric plexus" is the
+superior one (p.335, p.359). `tests/anatomy.js` group 6b holds Root, Sacral
+and Solar's lines to one of their own addresses standing nearest their own
+marker; the other four seats join when their text is fixed. The rule used
+for the duplicate groups, the team's pick: a plexus named twice stands (the
+26 September ruling, 3 and 26, 33 and 36), a nerve named twice is split onto
+its real parts. Renamed: 10 and 20 the posterior and anterior branches of
+the obturator nerve (p.481), 19 the inferior rectal nerve (p.471 item 25),
+15 the lumbar sympathetic trunk (p.335, p.471), 35 the abdominal aortic
+plexus, 25 the uterovaginal or prostatic plexus (no page; standard
+anatomy). research.js gained DUP and ONEBODY. Held: 5, 24 and 30 stand on
+21's pelvic splanchnic nerves and no page read labels a real alternative in
+their place (vesical plexus, hypogastric nerves, rectal plexus); the
+ontology hosts (EBI OLS) were refused by this session's network. No
+coordinate moved.
+
+**Used, 12 December: 99 and 108 carry no structure name, the owner's ruling.
+No page newly read.** His words, on 99: "It's definitely not default. Remove
+default mode network. And knowing better than God is hubris. Change it to
+hubris." On 108: "Okay, it's not ascension. Get rid of that forever. Change
+endless seeking to restless." Both `n` are `null`, the value the field anchors
+already carry, because NOSTRUCT already said neither names one structure.
+tests/anatomy.js group 6 allows a null somatic `n` only where NOSTRUCT lists
+the address, PINNED holds both at null, and two known bad cases hold the rule
+(a null on 16, a real structure, and the old name typed back onto 108). 99's
+ANAT row keeps its atlas centroids; only its sentence moved, so it no longer
+calls the network one structure. 108 is named Restless. **One trap met:** 99's
+new name, Hubris, is already address 89's, and codes.js refuses two addresses
+one name (the codes door resolves a name to one address), so 99's `k` was held
+for his call. Before renaming any address's `k`, grep NODES for the new name,
+not only for the old one. Read off group 6 on the day: 0 still name no real
+structure by a false name; 99 and 108 name none.
 
 *(Extend this log, don't replace it, as more parts arrive or more pages
 get confirmed. Cite page numbers as PRINTED in the book, not a PDF file's

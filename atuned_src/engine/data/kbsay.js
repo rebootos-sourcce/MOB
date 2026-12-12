@@ -167,7 +167,10 @@ const ADDR_SAY=[
  {i:105,k:"Denial Of Light",m:"When something is shown to you, you look away and keep to the dark you know."},
  {i:106,k:"Rejection Of Unity",m:"You cut the wires that join you to everything else and call the silence independence."},
  {i:107,k:"Self-Exclusion",m:"You step outside the circle first, so nobody gets to leave you out."},
- {i:108,k:"Endless Seeking",m:"You keep moving toward an arrival you do not let happen, and nothing you find is ever enough."}];
+ /* 108 was Endless Seeking until 12 December, the owner's rename. The line
+    was read again against Restless, the same seat, meaning and distortion,
+    and still says how that runs, so it stands unchanged */
+ {i:108,k:"Restless",m:"You keep moving toward an arrival you do not let happen, and nothing you find is ever enough."}];
 
 /* THE INFERRED SABOTEURS, keyed by the name UNNAMED gives them
    (engine/core.js: the seat and INFER_NOUN's agent noun, or Diffuse and the
@@ -180,6 +183,11 @@ const ADDR_SAY=[
    pelvis, Solar the upper abdomen, Heart the chest), and the Crown, which
    CHILD gives no loc, as the top of the head. A diffuse cluster has no one
    seat and its line names none.
+
+   The two field clusters, 11 December (core.js, THE FOUR FIELD ANCHORS ENTER
+   THE CHAIN), carry no charge of their own, so their lines name none: each
+   says the seat it extends and the anchors' own d words, Identity drift and
+   Signal loss above, Ungrounded and Undertow below.
 
    Diffuse Freezer is one address, Possession, because the leftover pass in
    core.js has no floor of two where the band pass does. Diffuse Striker is
@@ -205,7 +213,9 @@ const INFER_SAY={
  "Diffuse Bracer":"Anticipation across several points: the body braced forward and unable to set it down.",
  "Diffuse Startler":"Surprise across several points: each arrival lands as a jolt before it is read.",
  "Diffuse Recoiler":"Disgust across several points: what is present is refused and another person's weight picked up instead.",
- "Diffuse Hider":"Shame across several points, measured against others and waiting to be told it passes."};
+ "Diffuse Hider":"Shame across several points, measured against others and waiting to be told it passes.",
+ "Field Anchor Above":"The weight of the whole crown, carried above the head: the sense of self drifts and the signal from anything larger goes quiet.",
+ "Field Anchor Below":"The weight of the whole root, carried below the feet: the ground stops holding and an undertow pulls down."};
 /* one address's line by its storage index, '' when none is on file */
 function addrSay(n){
  if(!n)return '';
