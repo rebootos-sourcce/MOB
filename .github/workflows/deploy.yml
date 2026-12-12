@@ -306,11 +306,6 @@ jobs:
       # composition (engine/sourceai.js srcJournalClaimsOf). Node only.
       - name: Journal claims are grounded in what the entry actually said
         run: node tests/journalclaims.js 2>&1 | tee "$RUNNER_TEMP/gates/journalclaims.log"
-      # Source AI R04 P0-09, 12 December: a turn cut by the 600-character cap
-      # now tells the person why, the same as every other truncation reason.
-      # Node only.
-      - name: a long turn tells the person it was cut, not silently
-        run: node tests/talklong.js 2>&1 | tee "$RUNNER_TEMP/gates/talklong.log"
       # Source AI R04 P0-10, 12 December: the frozen voice/social test cohort
       # (tests/fixtures/source_r04_voice_cohort_v1.json), schema and
       # uniqueness only. Node only.
@@ -461,6 +456,11 @@ jobs:
           # wire-auric-field, 11 December: the painted aura follows auricField().
           # Red on main until the wiring PR lands; merge this with or after it.
           - { gate: auricfield, timeout: 20, command: node tests/auricfield.js }
+          # Source AI R04 P0-09, 12 December: a turn cut by the 600-character
+          # cap now tells the person why, the same as every other
+          # truncation reason. Real browser, not node-only (launches
+          # chromium).
+          - { gate: talklong, timeout: 20, command: node tests/talklong.js }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
