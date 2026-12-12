@@ -26,7 +26,8 @@ vm.runInContext(fs.readFileSync(path.join(ROOT,'engine.js'),'utf8'),ctx);
 const get=n=>vm.runInContext(n,ctx);
 const T={};
 for(const n of ['ALL_SAB','SABDEF','HCX_LIB','FAM_POLE','DESCENT','MASKS','ARCH','DOMAINS','DOMDEF','SIGN_RUNS','CH_RUNS','CE_RUNS','LP_RUNS','HD_RUNS','HD_LINE_RUNS','ROOT_SAYS','NUM_DEBT_SAYS','NODES',
- 'VERP','VERP_VS','VERPCUE','MIRROR','PATHS','HOME_POLES','TEACHER_RECIPES','CIRCLES','GOVERN','BLUEPRINT','CASCADE'])T[n]=get(n);
+ 'VERP','VERP_VS','VERPCUE','MIRROR','PATHS','HOME_POLES','TEACHER_RECIPES','CIRCLES','GOVERN','BLUEPRINT','CASCADE',
+ 'MASTERS','MASTER_POLE','VERP_LAW','BLUEPRINT_AT','CASCADE_AT'])T[n]=get(n);
 const cluster=get('codeIndex().cluster'),codeKey=get('codeKey');
 const SOURCE={ALL_SAB:'atuned_src/engine/core.js',SABDEF:'atuned_src/engine/data/kb.js',HCX_LIB:'atuned_src/engine/data/nodes.js',FAM_POLE:'atuned_src/engine/core.js',DESCENT:'atuned_src/engine/data/compass.js',MASKS:'atuned_src/engine/data/canon.js',ARCH:'atuned_src/engine/data/canon.js',DOMAINS:'atuned_src/engine/data/canon.js',DOMDEF:'atuned_src/engine/data/kb.js',SIGN_RUNS:'atuned_src/engine/data/people.js',CH_RUNS:'atuned_src/engine/data/people.js',CE_RUNS:'atuned_src/engine/data/people.js',LP_RUNS:'atuned_src/engine/data/people.js',HD_RUNS:'atuned_src/engine/data/people.js',HD_LINE_RUNS:'atuned_src/engine/data/people.js',ROOT_SAYS:'atuned_src/engine/data/people.js',NUM_DEBT_SAYS:'atuned_src/engine/numerology.js',
  VERP:'atuned_src/engine/verp.js',MIRROR:'atuned_src/engine/data/compass.js',PATHS:'atuned_src/engine/data/compass.js',HOME_POLES:'atuned_src/engine/data/compass.js',TEACHER_RECIPES:'atuned_src/engine/data/teachers_recipes.js',CIRCLES:'atuned_src/engine/data/compass.js',GOVERN:'atuned_src/engine/data/compass.js',BLUEPRINT:'atuned_src/engine/data/compass.js',CASCADE:'atuned_src/engine/data/compass.js'};
@@ -135,9 +136,29 @@ for(const h of T.HCX_LIB){
 for(const [family,pole] of Object.entries(T.FAM_POLE)){
  push('hyper-complexes.json',{id:'hcxo:'+family,nm:pole,table:'FAM_POLE',srcKey:family,field:'value',phrase:pole,status:'inferred',extra:`The engine names ${pole} as the pole associated with ${family}; it gives no separate historical or clinical definition of this overshoot.`,opposite:`A proportionate expression can respond to context without staying fixed at ${pole} or ${family}. This comparison is an inferred test, not a measured polarity.`,relation:`The recorded FAM_POLE key is ${family} and its value is ${pole}; the record does not claim a new hyper-complex or store another graph edge.`});
 }
+// 12 December. A pole with no seat (the three paths and Clarity) is joined by
+// its teacher's codex coordinate in MASTERS, found through MASTER_POLE, which
+// is what tools/records.js reads. Each master's own line on the coordinate
+// system is cited, read off index.html at BOOK_SHA like every line in this file.
+const MASTER_BOOK={Akhenaten:[7383,'Akhenaten, Sat apex'],Krishna:[7386,'Krishna, Ananda in motion'],Rama:[7387,'Rama, All three axes held'],'Lao Tzu':[7388,'Lao Tzu / Wu Wei, Horizontal']};
+const masterOf=k=>{const nm=Object.keys(T.MASTER_POLE).find(n=>T.MASTER_POLE[n]===k);return nm?T.MASTERS.find(x=>x.nm===nm)||null:null;};
+const bookLine=(n,q)=>({source:`rebootos-sourcce/MOB-Manuscript index.html ${BOOK_SHA} L${n}-L${n}: ${JSON.stringify(q)}`,class:'source-originated'});
+// 12 December. A figure row with no fam, pair or layer is joined by the
+// registry through the word it shares with a compass pole's inverted end or a
+// blueprint mode (tools/records.js keyedWord); the draft names which, so it
+// never says less than the registry counts or more than it reads.
+const DN_POLE=[...T.MIRROR.map(m=>({k:m.k,dn:m.dn,seat:m.seat})),...T.PATHS.map(p=>({k:p.k,dn:p.dn,seat:null})),...T.HOME_POLES.map(p=>({k:p.k,dn:p.dn,seat:p.home||null}))];
+const wordJoin=d=>{
+ if(d.fam||d.pair||d.layer)return '';
+ const p=DN_POLE.find(x=>x.dn===d.nm);
+ if(p){const ms=p.seat?null:masterOf(p.k);
+  if(p.seat)return ` Its word is the inverted end of the compass pole ${p.k}, which sits at the ${p.seat}, and the registry joins it through that seat. The dark read still never lights it, because it has no layer.`;
+  if(ms)return ` Its word is the inverted end of the compass pole ${p.k}, whose teacher stands at ${ms.ax}, ${ms.of}, on the codex's coordinate system, and the registry joins it through that coordinate. It has no seat, and the dark read still never lights it, because it has no layer.`;}
+ if(T.BLUEPRINT.some(b=>b.nm===d.nm))return ` Its word is a mode of the Decoherent Blueprint, which BLUEPRINT_AT keys at the ${T.BLUEPRINT_AT.seats.join(' and the ')}, where the book seats the Adversary Archetype, and the registry joins it through that key. The dark read still never lights it, because it has no layer.`;
+ return '';};
 for(const d of T.DESCENT){
  const content=d.content||{},phrase=d.d;
- push('descent-ladder.json',{id:'descent:'+d.nm,nm:d.nm,table:'DESCENT',srcKey:d.nm,field:'d',phrase,status:content.inferred?'inferred':'source-defined',extra:`The engine classifies this row as ${d.kind}. ${content.inferenceBasis||'The source has no separate origin narrative for this particular row.'} The label is not a clinical finding.`,opposite:content.oppositeDefinition||`An alternative to ${d.nm} is to examine actual behavior, preserve consent and proportion, and allow a choice that responds to the present situation.`,relation:`The DESCENT row has kind ${d.kind}${d.fam?', family '+d.fam:''}${d.pair?', pair '+d.pair.join(' + '):''}. Missing family or pair is left unassigned, as the engine does.`,sourceContent:content});
+ push('descent-ladder.json',{id:'descent:'+d.nm,nm:d.nm,table:'DESCENT',srcKey:d.nm,field:'d',phrase,status:content.inferred?'inferred':'source-defined',extra:`The engine classifies this row as ${d.kind}. ${content.inferenceBasis||'The source has no separate origin narrative for this particular row.'} The label is not a clinical finding.`,opposite:content.oppositeDefinition||`An alternative to ${d.nm} is to examine actual behavior, preserve consent and proportion, and allow a choice that responds to the present situation.`,relation:`The DESCENT row has kind ${d.kind}${d.fam?', family '+d.fam:''}${d.pair?', pair '+d.pair.join(' + '):''}. Missing family or pair is left unassigned, as the engine does.${wordJoin(d)}`,sourceContent:content});
 }
 for(const m of T.MASKS){
  push('masks.json',{id:'mask:'+m.nm,nm:m.nm,table:'MASKS',srcKey:m.nm,field:'v',phrase:m.v,status:'inferred',extra:`The table lists body labels ${m.b.join(', ')}. The manuscript calls its wider model seven mask layers, whereas this engine table contains six entries; neither count is silently substituted for the other.`,opposite:`The person can notice a change of presentation, retain the protection they actually need, and choose when to speak from their current experience rather than automatically doing "${m.v}".`,relation:`The live MASKS row names ${m.nm} and body labels ${m.b.join(', ')}. These labels are product metadata; they do not establish anatomical mechanism.`});
@@ -171,9 +192,13 @@ for(const v of T.VERP){
  push('laws-of-action.json',{id:'gate:'+v.nm,nm:v.nm,table:'VERP',srcKey:v.nm,field:'d',phrase:v.d,
   extra:`The engine files ${v.nm} on the ${v.side==='higher'?'right action':'wrong action'} side of the Laws of Action (side key ${v.side}) and reads it in a committed story from cue phrases such as ${T.VERPCUE[v.k].slice(0,3).map(c=>'"'+c+'"').join(', ')}. The manuscript does not name the six gates; the pairing is canon.json's own.`,
   opposite:`The engine's own counterpart for ${v.nm} is ${vs.nm} (VERP_VS), whose line is "${vs.d}". canon.json files the same pair as ${pair[0]} against ${pair[1]}.`,
-  relation:`VERP keys this gate as ${v.k} and VERP_VS pairs it with ${vs.k}. No gate carries a seat, address or axis of its own in the engine (the 6 December note on the six tiles in ui/ui.js), so none is inferred here.`,
+  // 12 December: the gate's seat is the law VERP_LAW names, read off the
+  // engine here so the draft says what the registry joins and nothing else.
+  relation:`VERP keys this gate as ${v.k} and VERP_VS pairs it with ${vs.k}. VERP_LAW (engine/verp.js) seats all six gates in HARM's ${T.VERP_LAW}, The Three Axes, a Law of Human Nature whose own line names the six by their pairs; that law is the join the registry reads. It is a seat on the psyche side: no address or seat in the body carries a gate, and none is inferred here.`,
   supplementalEvidence:[evidence('VERP',vs.nm,'d',vs.d)],
-  provExtra:[{source:`vendor/reboot-os/canon.json registers.axes, the pair ${JSON.stringify(pair)}, filed by REG_MAP (atuned_src/engine/registers.js) as this repository's VERP`,class:'source-originated'}]});
+  provExtra:[{source:`vendor/reboot-os/canon.json registers.axes, the pair ${JSON.stringify(pair)}, filed by REG_MAP (atuned_src/engine/registers.js) as this repository's VERP`,class:'source-originated'},
+   {source:`rebootos-sourcce/MOB-Manuscript index.html ${BOOK_SHA} L2664-L2664: "Then through the three axes, aware, detached, intentional, or their opposites: ignorant, attached, avoidant."`,class:'source-originated'},
+   {source:`atuned_src/engine/data/kb.js#HARM:${T.VERP_LAW}, The Three Axes, and vendor/reboot-os/canon.json registers.laws.human_nature law 21, type "gate", the seat VERP_LAW names`,class:'source-originated'}]});
 }
 // THE FOURTEEN POLES, in tools/records.js's order and keyed the same way.
 const REC=Object.fromEntries(T.TEACHER_RECIPES.map(r=>[r.k,r]));
@@ -182,6 +207,7 @@ const REC=Object.fromEntries(T.TEACHER_RECIPES.map(r=>[r.k,r]));
  ...T.HOME_POLES.map(p=>({p,table:'HOME_POLES'}))].forEach(({p,table})=>{
  const r=REC[p.k]; if(!r)throw Error('No recipe for pole '+p.k);
  const codex=table==='MIRROR', hasLine=!!p.upd, seat=codex?p.seat:table==='HOME_POLES'?p.home:null;
+ const ms=seat?null:masterOf(p.k), coord=ms?` Its teacher, ${ms.nm}, stands at ${ms.ax}, ${ms.of}, on the codex's Sat, Chit and Ananda coordinate system (MASTERS), and that coordinate is the join the registry reads. It is not a seat and gives no place in the body.`:'';
  const ev=[evidence('TEACHER_RECIPES',p.k,'release.0',r.release[0]),evidence('TEACHER_RECIPES',p.k,'release.1',r.release[1]),evidence('TEACHER_RECIPES',p.k,'install.0',r.install[0])];
  if(hasLine)ev.push(evidence('TEACHER_RECIPES',p.k,'line',r.line),evidence(table,p.k,'dnd',p.dnd));
  push('compass-poles.json',{id:'pole:'+p.k,nm:p.up+' / '+p.dn,table:hasLine?table:'TEACHER_RECIPES',srcKey:p.k,field:hasLine?'upd':'line',phrase:hasLine?p.upd:r.line,
@@ -194,11 +220,12 @@ const REC=Object.fromEntries(T.TEACHER_RECIPES.map(r=>[r.k,r]));
     :`The recipe's first behaviour to install is "${r.install[0]}". Try it once, with consent, and check what actually followed.`},
   gift:hasLine?p.upd:p.up, shadow:hasLine?p.dnd:p.dn,
   relation:codex?`MIRROR seats this pole at the ${p.seat}, where the product already measures the quality ${p.q}.`
-   :table==='PATHS'?`PATHS carries this pole on no seat and no axis (compassOffAxis, compass.js), and MASTER_POLE ties it to its teacher by the key ${p.k}.`
-   :`HOME_POLES gives it ${seat?'the home seat '+seat:'no seat'}; a home seat gives no position on an axis (the HOME_POLES header, compass.js).`,
+   :table==='PATHS'?`PATHS carries this pole on no seat and no mirror axis (compassOffAxis, compass.js), and MASTER_POLE ties it to its teacher by the key ${p.k}.${coord}`
+   :`HOME_POLES gives it ${seat?'the home seat '+seat:'no seat'}; a home seat gives no position on an axis (the HOME_POLES header, compass.js).${coord}`,
   bookSpecific:codex?bk(MIRROR_BOOK,p.k):null, askExtra:p.ask?[p.ask]:[], supplementalEvidence:ev,
   provExtra:[...(codex?[]:[{source:`${p.src}, the text atuned_src/engine/data/compass.js ${table} ${p.k} cites for this pole (from:'${p.from}', a team reading checked against the text, not codex)`,class:'editorial-hypothesis'}]),
-   {source:`atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:${p.k} (draft:${r.draft}, the owner's flag to clear)`,class:'editorial-hypothesis'}]});
+   {source:`atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:${p.k} (draft:${r.draft}, the owner's flag to clear)`,class:'editorial-hypothesis'},
+   ...(ms&&MASTER_BOOK[ms.nm]?[bookLine(7380,'Every ascended master held a specific position on the Sat/Chit/Ananda coordinate system.'),bookLine(...MASTER_BOOK[ms.nm])]:[])]});
 });
 // THE NINE CIRCLES. A circle has no counterpart of its own anywhere. Four
 // are governed by a word that is a mirror pair's inverted pole (MIRROR dn),
@@ -238,17 +265,23 @@ for(const b of T.BLUEPRINT){
  push('blueprint-inversions.json',{id:'bp:'+b.nm,nm:b.nm,table:'BLUEPRINT',srcKey:b.nm,field:'d',phrase:b.d,
   extra:`It is one of the four behavioural modes the manuscript calls the Decoherent Blueprint, the DQ terminus. The manuscript names the mode by a figure, cited in provenance, and the engine prints only the behaviour word.`,
   opposite:`The manuscript gives the whole blueprint one coherent opposite: "Their coherent opposite is not another archetype. It is Source itself." For this mode in particular, ${BP_OPP[b.nm]}.`,
-  relation:`BLUEPRINT keys the mode by its behaviour word. No address, seat, axis or family is mapped to it by key anywhere in the engine, so none is joined here.`,
+  // 12 December: keyed by BLUEPRINT_AT, the container's address in the book.
+  relation:`BLUEPRINT keys the mode by its behaviour word. BLUEPRINT_AT (compass.js) keys all four modes at the ${T.BLUEPRINT_AT.seats.join(' and the ')}, the address the book gives the Adversary Archetype whose named modes they are, and that is the join the registry reads. It is the container's address read onto its modes, not a seat the book gives this mode alone.`,
   bookSpecific:bk(BLUEPRINT_BOOK,b.nm),
-  provExtra:[{source:`rebootos-sourcce/MOB-Manuscript index.html ${BOOK_SHA} L2573-L2573: "Their coherent opposite is not another archetype. It is Source itself."`,class:'source-originated'}]});
+  provExtra:[{source:`rebootos-sourcce/MOB-Manuscript index.html ${BOOK_SHA} L2573-L2573: "Their coherent opposite is not another archetype. It is Source itself."`,class:'source-originated'},
+   bookLine(3558,'The Adversary Archetype sits at the Jungian layer (Solar Plexus / Third Eye dominant address) as a container.'),
+   bookLine(3558,'Their behavioral sum corresponds to Malak, Baal, Set, and Lucifer as named modes.')]});
 }
 // THE SIX CASCADE STATES. Neither the engine nor the book names an opposite
 // for any one of them, so none is written.
 for(const c of T.CASCADE){
  push('cascade.json',{id:'cascade:'+c.nm,nm:c.nm,table:'CASCADE',srcKey:c.nm,field:'d',phrase:c.d,noOpposite:true,
   extra:`It is one of six named states between early decoherence and full fragmentation in the manuscript's Behavioral Cascade. Nothing in the product renders the cascade.`,
-  relation:`CASCADE keys the state by its name and carries nothing else. No address, seat, axis or family is mapped to it anywhere in the engine, so none is joined here.`,
-  bookSpecific:bk(CASCADE_BOOK,c.nm)});
+  // 12 December: keyed by CASCADE_AT, the downward spiral's side of Ananda.
+  relation:`CASCADE keys the state by its name. CASCADE_AT (compass.js) keys all six on the ${T.CASCADE_AT.ax} axis, Ananda, ${T.CASCADE_AT.side} of its zero, where the book puts the downward spiral that produces them, in the table's order, which is the book's sequence. That coordinate is the join the registry reads. No address or seat in the body is mapped to any state.`,
+  bookSpecific:bk(CASCADE_BOOK,c.nm),
+  provExtra:[bookLine(2537,'The downward spiral is the negative dynamics south of zero.'),
+   bookLine(5627,'The downward spiral produces recognizable behavioral configurations at each stage of compression.')]});
 }
 for(const [f,rows] of Object.entries(specs)){
  const records=Object.fromEntries(rows);

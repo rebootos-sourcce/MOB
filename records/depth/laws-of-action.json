@@ -34,6 +34,14 @@
             "class": "source-originated"
           },
           {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2664-L2664: \"Then through the three axes, aware, detached, intentional, or their opposites: ignorant, attached, avoidant.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "atuned_src/engine/data/kb.js#HARM:E21, The Three Axes, and vendor/reboot-os/canon.json registers.laws.human_nature law 21, type \"gate\", the seat VERP_LAW names",
+            "class": "source-originated"
+          },
+          {
             "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
             "class": "editorial-hypothesis"
           }
@@ -80,14 +88,16 @@
             "sources": [
               "atuned_src/engine/verp.js#VERP:Awareness",
               "tools/records.js#inventory",
-              "vendor/reboot-os/canon.json registers.axes, the pair [\"Aware\",\"Ignorant\"], filed by REG_MAP (atuned_src/engine/registers.js) as this repository's VERP"
+              "vendor/reboot-os/canon.json registers.axes, the pair [\"Aware\",\"Ignorant\"], filed by REG_MAP (atuned_src/engine/registers.js) as this repository's VERP",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2664-L2664: \"Then through the three axes, aware, detached, intentional, or their opposites: ignorant, attached, avoidant.\"",
+              "atuned_src/engine/data/kb.js#HARM:E21, The Three Axes, and vendor/reboot-os/canon.json registers.laws.human_nature law 21, type \"gate\", the seat VERP_LAW names"
             ],
             "evidence": "source-originated"
           },
           {
             "pass": "p2",
             "title": "Symbolic and technical construction",
-            "finding": "Symbolic and technical construction for Awareness: VERP keys this gate as aware and VERP_VS pairs it with ignore. No gate carries a seat, address or axis of its own in the engine (the 6 December note on the six tiles in ui/ui.js), so none is inferred here. No parentage or anatomy is inferred from the name. The recorded phrase \"I was present with the sensation.\" is the field being interpreted, not a measured trait. The opposite used here, \"The engine's own counterpart for Awareness is Ignorance (VERP_VS), whose line is \"I did not see it coming, or I chose not to look.\". canon.json files the same pair as Aware against Ignorant.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "finding": "Symbolic and technical construction for Awareness: VERP keys this gate as aware and VERP_VS pairs it with ignore. VERP_LAW (engine/verp.js) seats all six gates in HARM's E21, The Three Axes, a Law of Human Nature whose own line names the six by their pairs; that law is the join the registry reads. It is a seat on the psyche side: no address or seat in the body carries a gate, and none is inferred here. No parentage or anatomy is inferred from the name. The recorded phrase \"I was present with the sensation.\" is the field being interpreted, not a measured trait. The opposite used here, \"The engine's own counterpart for Awareness is Ignorance (VERP_VS), whose line is \"I did not see it coming, or I chose not to look.\". canon.json files the same pair as Aware against Ignorant.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
             "sources": [
               "atuned_src/engine/verp.js#VERP:Awareness",
               "atuned_src/MANIFEST#engine-data"
@@ -107,7 +117,7 @@
           {
             "pass": "p4",
             "title": "ATUNED crosswalk and falsification",
-            "finding": "ATUNED crosswalk and falsification for Awareness: the engine inventory key is gate:Awareness; VERP keys this gate as aware and VERP_VS pairs it with ignore. No gate carries a seat, address or axis of its own in the engine (the 6 December note on the six tiles in ui/ui.js), so none is inferred here. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "finding": "ATUNED crosswalk and falsification for Awareness: the engine inventory key is gate:Awareness; VERP keys this gate as aware and VERP_VS pairs it with ignore. VERP_LAW (engine/verp.js) seats all six gates in HARM's E21, The Three Axes, a Law of Human Nature whose own line names the six by their pairs; that law is the join the registry reads. It is a seat on the psyche side: no address or seat in the body carries a gate, and none is inferred here. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
             "sources": [
               "tools/records.js#inventory",
               "atuned_src/MANIFEST#engine-data"
@@ -147,6 +157,14 @@
           },
           {
             "source": "vendor/reboot-os/canon.json registers.axes, the pair [\"Detached\",\"Attached\"], filed by REG_MAP (atuned_src/engine/registers.js) as this repository's VERP",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2664-L2664: \"Then through the three axes, aware, detached, intentional, or their opposites: ignorant, attached, avoidant.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "atuned_src/engine/data/kb.js#HARM:E21, The Three Axes, and vendor/reboot-os/canon.json registers.laws.human_nature law 21, type \"gate\", the seat VERP_LAW names",
             "class": "source-originated"
           },
           {
@@ -196,14 +214,16 @@
             "sources": [
               "atuned_src/engine/verp.js#VERP:Detachment",
               "tools/records.js#inventory",
-              "vendor/reboot-os/canon.json registers.axes, the pair [\"Detached\",\"Attached\"], filed by REG_MAP (atuned_src/engine/registers.js) as this repository's VERP"
+              "vendor/reboot-os/canon.json registers.axes, the pair [\"Detached\",\"Attached\"], filed by REG_MAP (atuned_src/engine/registers.js) as this repository's VERP",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2664-L2664: \"Then through the three axes, aware, detached, intentional, or their opposites: ignorant, attached, avoidant.\"",
+              "atuned_src/engine/data/kb.js#HARM:E21, The Three Axes, and vendor/reboot-os/canon.json registers.laws.human_nature law 21, type \"gate\", the seat VERP_LAW names"
             ],
             "evidence": "source-originated"
           },
           {
             "pass": "p2",
             "title": "Symbolic and technical construction",
-            "finding": "Symbolic and technical construction for Detachment: VERP keys this gate as detach and VERP_VS pairs it with attach. No gate carries a seat, address or axis of its own in the engine (the 6 December note on the six tiles in ui/ui.js), so none is inferred here. No parentage or anatomy is inferred from the name. The recorded phrase \"I felt it and stayed out of the story.\" is the field being interpreted, not a measured trait. The opposite used here, \"The engine's own counterpart for Detachment is Attachment (VERP_VS), whose line is \"The story had me. I went with it.\". canon.json files the same pair as Detached against Attached.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "finding": "Symbolic and technical construction for Detachment: VERP keys this gate as detach and VERP_VS pairs it with attach. VERP_LAW (engine/verp.js) seats all six gates in HARM's E21, The Three Axes, a Law of Human Nature whose own line names the six by their pairs; that law is the join the registry reads. It is a seat on the psyche side: no address or seat in the body carries a gate, and none is inferred here. No parentage or anatomy is inferred from the name. The recorded phrase \"I felt it and stayed out of the story.\" is the field being interpreted, not a measured trait. The opposite used here, \"The engine's own counterpart for Detachment is Attachment (VERP_VS), whose line is \"The story had me. I went with it.\". canon.json files the same pair as Detached against Attached.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
             "sources": [
               "atuned_src/engine/verp.js#VERP:Detachment",
               "atuned_src/MANIFEST#engine-data"
@@ -223,7 +243,7 @@
           {
             "pass": "p4",
             "title": "ATUNED crosswalk and falsification",
-            "finding": "ATUNED crosswalk and falsification for Detachment: the engine inventory key is gate:Detachment; VERP keys this gate as detach and VERP_VS pairs it with attach. No gate carries a seat, address or axis of its own in the engine (the 6 December note on the six tiles in ui/ui.js), so none is inferred here. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "finding": "ATUNED crosswalk and falsification for Detachment: the engine inventory key is gate:Detachment; VERP keys this gate as detach and VERP_VS pairs it with attach. VERP_LAW (engine/verp.js) seats all six gates in HARM's E21, The Three Axes, a Law of Human Nature whose own line names the six by their pairs; that law is the join the registry reads. It is a seat on the psyche side: no address or seat in the body carries a gate, and none is inferred here. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
             "sources": [
               "tools/records.js#inventory",
               "atuned_src/MANIFEST#engine-data"
@@ -263,6 +283,14 @@
           },
           {
             "source": "vendor/reboot-os/canon.json registers.axes, the pair [\"Intentional\",\"Avoidant\"], filed by REG_MAP (atuned_src/engine/registers.js) as this repository's VERP",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2664-L2664: \"Then through the three axes, aware, detached, intentional, or their opposites: ignorant, attached, avoidant.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "atuned_src/engine/data/kb.js#HARM:E21, The Three Axes, and vendor/reboot-os/canon.json registers.laws.human_nature law 21, type \"gate\", the seat VERP_LAW names",
             "class": "source-originated"
           },
           {
@@ -312,14 +340,16 @@
             "sources": [
               "atuned_src/engine/verp.js#VERP:Intention",
               "tools/records.js#inventory",
-              "vendor/reboot-os/canon.json registers.axes, the pair [\"Intentional\",\"Avoidant\"], filed by REG_MAP (atuned_src/engine/registers.js) as this repository's VERP"
+              "vendor/reboot-os/canon.json registers.axes, the pair [\"Intentional\",\"Avoidant\"], filed by REG_MAP (atuned_src/engine/registers.js) as this repository's VERP",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2664-L2664: \"Then through the three axes, aware, detached, intentional, or their opposites: ignorant, attached, avoidant.\"",
+              "atuned_src/engine/data/kb.js#HARM:E21, The Three Axes, and vendor/reboot-os/canon.json registers.laws.human_nature law 21, type \"gate\", the seat VERP_LAW names"
             ],
             "evidence": "source-originated"
           },
           {
             "pass": "p2",
             "title": "Symbolic and technical construction",
-            "finding": "Symbolic and technical construction for Intention: VERP keys this gate as intent and VERP_VS pairs it with averse. No gate carries a seat, address or axis of its own in the engine (the 6 December note on the six tiles in ui/ui.js), so none is inferred here. No parentage or anatomy is inferred from the name. The recorded phrase \"It rose and it did not move me off what I was doing.\" is the field being interpreted, not a measured trait. The opposite used here, \"The engine's own counterpart for Intention is Aversion (VERP_VS), whose line is \"I went around it. I avoided the thing.\". canon.json files the same pair as Intentional against Avoidant.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "finding": "Symbolic and technical construction for Intention: VERP keys this gate as intent and VERP_VS pairs it with averse. VERP_LAW (engine/verp.js) seats all six gates in HARM's E21, The Three Axes, a Law of Human Nature whose own line names the six by their pairs; that law is the join the registry reads. It is a seat on the psyche side: no address or seat in the body carries a gate, and none is inferred here. No parentage or anatomy is inferred from the name. The recorded phrase \"It rose and it did not move me off what I was doing.\" is the field being interpreted, not a measured trait. The opposite used here, \"The engine's own counterpart for Intention is Aversion (VERP_VS), whose line is \"I went around it. I avoided the thing.\". canon.json files the same pair as Intentional against Avoidant.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
             "sources": [
               "atuned_src/engine/verp.js#VERP:Intention",
               "atuned_src/MANIFEST#engine-data"
@@ -339,7 +369,7 @@
           {
             "pass": "p4",
             "title": "ATUNED crosswalk and falsification",
-            "finding": "ATUNED crosswalk and falsification for Intention: the engine inventory key is gate:Intention; VERP keys this gate as intent and VERP_VS pairs it with averse. No gate carries a seat, address or axis of its own in the engine (the 6 December note on the six tiles in ui/ui.js), so none is inferred here. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "finding": "ATUNED crosswalk and falsification for Intention: the engine inventory key is gate:Intention; VERP keys this gate as intent and VERP_VS pairs it with averse. VERP_LAW (engine/verp.js) seats all six gates in HARM's E21, The Three Axes, a Law of Human Nature whose own line names the six by their pairs; that law is the join the registry reads. It is a seat on the psyche side: no address or seat in the body carries a gate, and none is inferred here. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
             "sources": [
               "tools/records.js#inventory",
               "atuned_src/MANIFEST#engine-data"
@@ -379,6 +409,14 @@
           },
           {
             "source": "vendor/reboot-os/canon.json registers.axes, the pair [\"Aware\",\"Ignorant\"], filed by REG_MAP (atuned_src/engine/registers.js) as this repository's VERP",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2664-L2664: \"Then through the three axes, aware, detached, intentional, or their opposites: ignorant, attached, avoidant.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "atuned_src/engine/data/kb.js#HARM:E21, The Three Axes, and vendor/reboot-os/canon.json registers.laws.human_nature law 21, type \"gate\", the seat VERP_LAW names",
             "class": "source-originated"
           },
           {
@@ -428,14 +466,16 @@
             "sources": [
               "atuned_src/engine/verp.js#VERP:Ignorance",
               "tools/records.js#inventory",
-              "vendor/reboot-os/canon.json registers.axes, the pair [\"Aware\",\"Ignorant\"], filed by REG_MAP (atuned_src/engine/registers.js) as this repository's VERP"
+              "vendor/reboot-os/canon.json registers.axes, the pair [\"Aware\",\"Ignorant\"], filed by REG_MAP (atuned_src/engine/registers.js) as this repository's VERP",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2664-L2664: \"Then through the three axes, aware, detached, intentional, or their opposites: ignorant, attached, avoidant.\"",
+              "atuned_src/engine/data/kb.js#HARM:E21, The Three Axes, and vendor/reboot-os/canon.json registers.laws.human_nature law 21, type \"gate\", the seat VERP_LAW names"
             ],
             "evidence": "source-originated"
           },
           {
             "pass": "p2",
             "title": "Symbolic and technical construction",
-            "finding": "Symbolic and technical construction for Ignorance: VERP keys this gate as ignore and VERP_VS pairs it with aware. No gate carries a seat, address or axis of its own in the engine (the 6 December note on the six tiles in ui/ui.js), so none is inferred here. No parentage or anatomy is inferred from the name. The recorded phrase \"I did not see it coming, or I chose not to look.\" is the field being interpreted, not a measured trait. The opposite used here, \"The engine's own counterpart for Ignorance is Awareness (VERP_VS), whose line is \"I was present with the sensation.\". canon.json files the same pair as Aware against Ignorant.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "finding": "Symbolic and technical construction for Ignorance: VERP keys this gate as ignore and VERP_VS pairs it with aware. VERP_LAW (engine/verp.js) seats all six gates in HARM's E21, The Three Axes, a Law of Human Nature whose own line names the six by their pairs; that law is the join the registry reads. It is a seat on the psyche side: no address or seat in the body carries a gate, and none is inferred here. No parentage or anatomy is inferred from the name. The recorded phrase \"I did not see it coming, or I chose not to look.\" is the field being interpreted, not a measured trait. The opposite used here, \"The engine's own counterpart for Ignorance is Awareness (VERP_VS), whose line is \"I was present with the sensation.\". canon.json files the same pair as Aware against Ignorant.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
             "sources": [
               "atuned_src/engine/verp.js#VERP:Ignorance",
               "atuned_src/MANIFEST#engine-data"
@@ -455,7 +495,7 @@
           {
             "pass": "p4",
             "title": "ATUNED crosswalk and falsification",
-            "finding": "ATUNED crosswalk and falsification for Ignorance: the engine inventory key is gate:Ignorance; VERP keys this gate as ignore and VERP_VS pairs it with aware. No gate carries a seat, address or axis of its own in the engine (the 6 December note on the six tiles in ui/ui.js), so none is inferred here. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "finding": "ATUNED crosswalk and falsification for Ignorance: the engine inventory key is gate:Ignorance; VERP keys this gate as ignore and VERP_VS pairs it with aware. VERP_LAW (engine/verp.js) seats all six gates in HARM's E21, The Three Axes, a Law of Human Nature whose own line names the six by their pairs; that law is the join the registry reads. It is a seat on the psyche side: no address or seat in the body carries a gate, and none is inferred here. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
             "sources": [
               "tools/records.js#inventory",
               "atuned_src/MANIFEST#engine-data"
@@ -495,6 +535,14 @@
           },
           {
             "source": "vendor/reboot-os/canon.json registers.axes, the pair [\"Detached\",\"Attached\"], filed by REG_MAP (atuned_src/engine/registers.js) as this repository's VERP",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2664-L2664: \"Then through the three axes, aware, detached, intentional, or their opposites: ignorant, attached, avoidant.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "atuned_src/engine/data/kb.js#HARM:E21, The Three Axes, and vendor/reboot-os/canon.json registers.laws.human_nature law 21, type \"gate\", the seat VERP_LAW names",
             "class": "source-originated"
           },
           {
@@ -544,14 +592,16 @@
             "sources": [
               "atuned_src/engine/verp.js#VERP:Attachment",
               "tools/records.js#inventory",
-              "vendor/reboot-os/canon.json registers.axes, the pair [\"Detached\",\"Attached\"], filed by REG_MAP (atuned_src/engine/registers.js) as this repository's VERP"
+              "vendor/reboot-os/canon.json registers.axes, the pair [\"Detached\",\"Attached\"], filed by REG_MAP (atuned_src/engine/registers.js) as this repository's VERP",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2664-L2664: \"Then through the three axes, aware, detached, intentional, or their opposites: ignorant, attached, avoidant.\"",
+              "atuned_src/engine/data/kb.js#HARM:E21, The Three Axes, and vendor/reboot-os/canon.json registers.laws.human_nature law 21, type \"gate\", the seat VERP_LAW names"
             ],
             "evidence": "source-originated"
           },
           {
             "pass": "p2",
             "title": "Symbolic and technical construction",
-            "finding": "Symbolic and technical construction for Attachment: VERP keys this gate as attach and VERP_VS pairs it with detach. No gate carries a seat, address or axis of its own in the engine (the 6 December note on the six tiles in ui/ui.js), so none is inferred here. No parentage or anatomy is inferred from the name. The recorded phrase \"The story had me. I went with it.\" is the field being interpreted, not a measured trait. The opposite used here, \"The engine's own counterpart for Attachment is Detachment (VERP_VS), whose line is \"I felt it and stayed out of the story.\". canon.json files the same pair as Detached against Attached.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "finding": "Symbolic and technical construction for Attachment: VERP keys this gate as attach and VERP_VS pairs it with detach. VERP_LAW (engine/verp.js) seats all six gates in HARM's E21, The Three Axes, a Law of Human Nature whose own line names the six by their pairs; that law is the join the registry reads. It is a seat on the psyche side: no address or seat in the body carries a gate, and none is inferred here. No parentage or anatomy is inferred from the name. The recorded phrase \"The story had me. I went with it.\" is the field being interpreted, not a measured trait. The opposite used here, \"The engine's own counterpart for Attachment is Detachment (VERP_VS), whose line is \"I felt it and stayed out of the story.\". canon.json files the same pair as Detached against Attached.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
             "sources": [
               "atuned_src/engine/verp.js#VERP:Attachment",
               "atuned_src/MANIFEST#engine-data"
@@ -571,7 +621,7 @@
           {
             "pass": "p4",
             "title": "ATUNED crosswalk and falsification",
-            "finding": "ATUNED crosswalk and falsification for Attachment: the engine inventory key is gate:Attachment; VERP keys this gate as attach and VERP_VS pairs it with detach. No gate carries a seat, address or axis of its own in the engine (the 6 December note on the six tiles in ui/ui.js), so none is inferred here. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "finding": "ATUNED crosswalk and falsification for Attachment: the engine inventory key is gate:Attachment; VERP keys this gate as attach and VERP_VS pairs it with detach. VERP_LAW (engine/verp.js) seats all six gates in HARM's E21, The Three Axes, a Law of Human Nature whose own line names the six by their pairs; that law is the join the registry reads. It is a seat on the psyche side: no address or seat in the body carries a gate, and none is inferred here. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
             "sources": [
               "tools/records.js#inventory",
               "atuned_src/MANIFEST#engine-data"
@@ -611,6 +661,14 @@
           },
           {
             "source": "vendor/reboot-os/canon.json registers.axes, the pair [\"Intentional\",\"Avoidant\"], filed by REG_MAP (atuned_src/engine/registers.js) as this repository's VERP",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2664-L2664: \"Then through the three axes, aware, detached, intentional, or their opposites: ignorant, attached, avoidant.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "atuned_src/engine/data/kb.js#HARM:E21, The Three Axes, and vendor/reboot-os/canon.json registers.laws.human_nature law 21, type \"gate\", the seat VERP_LAW names",
             "class": "source-originated"
           },
           {
@@ -660,14 +718,16 @@
             "sources": [
               "atuned_src/engine/verp.js#VERP:Aversion",
               "tools/records.js#inventory",
-              "vendor/reboot-os/canon.json registers.axes, the pair [\"Intentional\",\"Avoidant\"], filed by REG_MAP (atuned_src/engine/registers.js) as this repository's VERP"
+              "vendor/reboot-os/canon.json registers.axes, the pair [\"Intentional\",\"Avoidant\"], filed by REG_MAP (atuned_src/engine/registers.js) as this repository's VERP",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2664-L2664: \"Then through the three axes, aware, detached, intentional, or their opposites: ignorant, attached, avoidant.\"",
+              "atuned_src/engine/data/kb.js#HARM:E21, The Three Axes, and vendor/reboot-os/canon.json registers.laws.human_nature law 21, type \"gate\", the seat VERP_LAW names"
             ],
             "evidence": "source-originated"
           },
           {
             "pass": "p2",
             "title": "Symbolic and technical construction",
-            "finding": "Symbolic and technical construction for Aversion: VERP keys this gate as averse and VERP_VS pairs it with intent. No gate carries a seat, address or axis of its own in the engine (the 6 December note on the six tiles in ui/ui.js), so none is inferred here. No parentage or anatomy is inferred from the name. The recorded phrase \"I went around it. I avoided the thing.\" is the field being interpreted, not a measured trait. The opposite used here, \"The engine's own counterpart for Aversion is Intention (VERP_VS), whose line is \"It rose and it did not move me off what I was doing.\". canon.json files the same pair as Intentional against Avoidant.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "finding": "Symbolic and technical construction for Aversion: VERP keys this gate as averse and VERP_VS pairs it with intent. VERP_LAW (engine/verp.js) seats all six gates in HARM's E21, The Three Axes, a Law of Human Nature whose own line names the six by their pairs; that law is the join the registry reads. It is a seat on the psyche side: no address or seat in the body carries a gate, and none is inferred here. No parentage or anatomy is inferred from the name. The recorded phrase \"I went around it. I avoided the thing.\" is the field being interpreted, not a measured trait. The opposite used here, \"The engine's own counterpart for Aversion is Intention (VERP_VS), whose line is \"It rose and it did not move me off what I was doing.\". canon.json files the same pair as Intentional against Avoidant.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
             "sources": [
               "atuned_src/engine/verp.js#VERP:Aversion",
               "atuned_src/MANIFEST#engine-data"
@@ -687,7 +747,7 @@
           {
             "pass": "p4",
             "title": "ATUNED crosswalk and falsification",
-            "finding": "ATUNED crosswalk and falsification for Aversion: the engine inventory key is gate:Aversion; VERP keys this gate as averse and VERP_VS pairs it with intent. No gate carries a seat, address or axis of its own in the engine (the 6 December note on the six tiles in ui/ui.js), so none is inferred here. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "finding": "ATUNED crosswalk and falsification for Aversion: the engine inventory key is gate:Aversion; VERP keys this gate as averse and VERP_VS pairs it with intent. VERP_LAW (engine/verp.js) seats all six gates in HARM's E21, The Three Axes, a Law of Human Nature whose own line names the six by their pairs; that law is the join the registry reads. It is a seat on the psyche side: no address or seat in the body carries a gate, and none is inferred here. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
             "sources": [
               "tools/records.js#inventory",
               "atuned_src/MANIFEST#engine-data"

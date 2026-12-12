@@ -31,6 +31,14 @@
             "class": "source-originated"
           },
           {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2537-L2537: \"The downward spiral is the negative dynamics south of zero.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5627-L5627: \"The downward spiral produces recognizable behavioral configurations at each stage of compression.\"",
+            "class": "source-originated"
+          },
+          {
             "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
             "class": "editorial-hypothesis"
           }
@@ -76,14 +84,16 @@
               "atuned_src/engine/data/compass.js#CASCADE:The Zombie",
               "tools/records.js#inventory",
               "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5626-L5626: \"Decoherence Archetypes · The Behavioral Cascade\"",
-              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5628-L5628: \"Passive disengagement. Going through motions without presence.\""
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5628-L5628: \"Passive disengagement. Going through motions without presence.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2537-L2537: \"The downward spiral is the negative dynamics south of zero.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5627-L5627: \"The downward spiral produces recognizable behavioral configurations at each stage of compression.\""
             ],
             "evidence": "source-originated"
           },
           {
             "pass": "p2",
             "title": "Symbolic and technical construction",
-            "finding": "Symbolic and technical construction for The Zombie: CASCADE keys the state by its name and carries nothing else. No address, seat, axis or family is mapped to it anywhere in the engine, so none is joined here. No parentage or anatomy is inferred from the name. The recorded phrase \"Passive disengagement. Going through motions without presence. Still functional, still responding, nothing is home.\" is the field being interpreted, not a measured trait. No opposite is used: neither the engine nor the manuscript names one for this entry, so the record leaves d2 empty rather than write one. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "finding": "Symbolic and technical construction for The Zombie: CASCADE keys the state by its name. CASCADE_AT (compass.js) keys all six on the Z axis, Ananda, south of its zero, where the book puts the downward spiral that produces them, in the table's order, which is the book's sequence. That coordinate is the join the registry reads. No address or seat in the body is mapped to any state. No parentage or anatomy is inferred from the name. The recorded phrase \"Passive disengagement. Going through motions without presence. Still functional, still responding, nothing is home.\" is the field being interpreted, not a measured trait. No opposite is used: neither the engine nor the manuscript names one for this entry, so the record leaves d2 empty rather than write one. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
             "sources": [
               "atuned_src/engine/data/compass.js#CASCADE:The Zombie",
               "atuned_src/MANIFEST#engine-data"
@@ -103,7 +113,7 @@
           {
             "pass": "p4",
             "title": "ATUNED crosswalk and falsification",
-            "finding": "ATUNED crosswalk and falsification for The Zombie: the engine inventory key is cascade:The Zombie; CASCADE keys the state by its name and carries nothing else. No address, seat, axis or family is mapped to it anywhere in the engine, so none is joined here. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "finding": "ATUNED crosswalk and falsification for The Zombie: the engine inventory key is cascade:The Zombie; CASCADE keys the state by its name. CASCADE_AT (compass.js) keys all six on the Z axis, Ananda, south of its zero, where the book puts the downward spiral that produces them, in the table's order, which is the book's sequence. That coordinate is the join the registry reads. No address or seat in the body is mapped to any state. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
             "sources": [
               "tools/records.js#inventory",
               "atuned_src/MANIFEST#engine-data"
@@ -140,6 +150,14 @@
           },
           {
             "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5628-L5628: \"Obedience without independent thought or self-direction.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2537-L2537: \"The downward spiral is the negative dynamics south of zero.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5627-L5627: \"The downward spiral produces recognizable behavioral configurations at each stage of compression.\"",
             "class": "source-originated"
           },
           {
@@ -188,14 +206,16 @@
               "atuned_src/engine/data/compass.js#CASCADE:The Drone",
               "tools/records.js#inventory",
               "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5626-L5626: \"Decoherence Archetypes · The Behavioral Cascade\"",
-              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5628-L5628: \"Obedience without independent thought or self-direction.\""
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5628-L5628: \"Obedience without independent thought or self-direction.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2537-L2537: \"The downward spiral is the negative dynamics south of zero.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5627-L5627: \"The downward spiral produces recognizable behavioral configurations at each stage of compression.\""
             ],
             "evidence": "source-originated"
           },
           {
             "pass": "p2",
             "title": "Symbolic and technical construction",
-            "finding": "Symbolic and technical construction for The Drone: CASCADE keys the state by its name and carries nothing else. No address, seat, axis or family is mapped to it anywhere in the engine, so none is joined here. No parentage or anatomy is inferred from the name. The recorded phrase \"Obedience without independent thought. The system has outsourced its own navigation.\" is the field being interpreted, not a measured trait. No opposite is used: neither the engine nor the manuscript names one for this entry, so the record leaves d2 empty rather than write one. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "finding": "Symbolic and technical construction for The Drone: CASCADE keys the state by its name. CASCADE_AT (compass.js) keys all six on the Z axis, Ananda, south of its zero, where the book puts the downward spiral that produces them, in the table's order, which is the book's sequence. That coordinate is the join the registry reads. No address or seat in the body is mapped to any state. No parentage or anatomy is inferred from the name. The recorded phrase \"Obedience without independent thought. The system has outsourced its own navigation.\" is the field being interpreted, not a measured trait. No opposite is used: neither the engine nor the manuscript names one for this entry, so the record leaves d2 empty rather than write one. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
             "sources": [
               "atuned_src/engine/data/compass.js#CASCADE:The Drone",
               "atuned_src/MANIFEST#engine-data"
@@ -215,7 +235,7 @@
           {
             "pass": "p4",
             "title": "ATUNED crosswalk and falsification",
-            "finding": "ATUNED crosswalk and falsification for The Drone: the engine inventory key is cascade:The Drone; CASCADE keys the state by its name and carries nothing else. No address, seat, axis or family is mapped to it anywhere in the engine, so none is joined here. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "finding": "ATUNED crosswalk and falsification for The Drone: the engine inventory key is cascade:The Drone; CASCADE keys the state by its name. CASCADE_AT (compass.js) keys all six on the Z axis, Ananda, south of its zero, where the book puts the downward spiral that produces them, in the table's order, which is the book's sequence. That coordinate is the join the registry reads. No address or seat in the body is mapped to any state. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
             "sources": [
               "tools/records.js#inventory",
               "atuned_src/MANIFEST#engine-data"
@@ -252,6 +272,14 @@
           },
           {
             "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5628-L5628: \"Identity built from external narratives and approval.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2537-L2537: \"The downward spiral is the negative dynamics south of zero.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5627-L5627: \"The downward spiral produces recognizable behavioral configurations at each stage of compression.\"",
             "class": "source-originated"
           },
           {
@@ -300,14 +328,16 @@
               "atuned_src/engine/data/compass.js#CASCADE:The NPC",
               "tools/records.js#inventory",
               "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5626-L5626: \"Decoherence Archetypes · The Behavioral Cascade\"",
-              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5628-L5628: \"Identity built from external narratives and approval.\""
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5628-L5628: \"Identity built from external narratives and approval.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2537-L2537: \"The downward spiral is the negative dynamics south of zero.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5627-L5627: \"The downward spiral produces recognizable behavioral configurations at each stage of compression.\""
             ],
             "evidence": "source-originated"
           },
           {
             "pass": "p2",
             "title": "Symbolic and technical construction",
-            "finding": "Symbolic and technical construction for The NPC: CASCADE keys the state by its name and carries nothing else. No address, seat, axis or family is mapped to it anywhere in the engine, so none is joined here. No parentage or anatomy is inferred from the name. The recorded phrase \"Identity built from external narratives and approval. No interior reference point.\" is the field being interpreted, not a measured trait. No opposite is used: neither the engine nor the manuscript names one for this entry, so the record leaves d2 empty rather than write one. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "finding": "Symbolic and technical construction for The NPC: CASCADE keys the state by its name. CASCADE_AT (compass.js) keys all six on the Z axis, Ananda, south of its zero, where the book puts the downward spiral that produces them, in the table's order, which is the book's sequence. That coordinate is the join the registry reads. No address or seat in the body is mapped to any state. No parentage or anatomy is inferred from the name. The recorded phrase \"Identity built from external narratives and approval. No interior reference point.\" is the field being interpreted, not a measured trait. No opposite is used: neither the engine nor the manuscript names one for this entry, so the record leaves d2 empty rather than write one. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
             "sources": [
               "atuned_src/engine/data/compass.js#CASCADE:The NPC",
               "atuned_src/MANIFEST#engine-data"
@@ -327,7 +357,7 @@
           {
             "pass": "p4",
             "title": "ATUNED crosswalk and falsification",
-            "finding": "ATUNED crosswalk and falsification for The NPC: the engine inventory key is cascade:The NPC; CASCADE keys the state by its name and carries nothing else. No address, seat, axis or family is mapped to it anywhere in the engine, so none is joined here. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "finding": "ATUNED crosswalk and falsification for The NPC: the engine inventory key is cascade:The NPC; CASCADE keys the state by its name. CASCADE_AT (compass.js) keys all six on the Z axis, Ananda, south of its zero, where the book puts the downward spiral that produces them, in the table's order, which is the book's sequence. That coordinate is the join the registry reads. No address or seat in the body is mapped to any state. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
             "sources": [
               "tools/records.js#inventory",
               "atuned_src/MANIFEST#engine-data"
@@ -364,6 +394,14 @@
           },
           {
             "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5628-L5628: \"Extracting emotional resources from others to sustain the self.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2537-L2537: \"The downward spiral is the negative dynamics south of zero.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5627-L5627: \"The downward spiral produces recognizable behavioral configurations at each stage of compression.\"",
             "class": "source-originated"
           },
           {
@@ -412,14 +450,16 @@
               "atuned_src/engine/data/compass.js#CASCADE:The Energy Vampire",
               "tools/records.js#inventory",
               "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5626-L5626: \"Decoherence Archetypes · The Behavioral Cascade\"",
-              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5628-L5628: \"Extracting emotional resources from others to sustain the self.\""
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5628-L5628: \"Extracting emotional resources from others to sustain the self.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2537-L2537: \"The downward spiral is the negative dynamics south of zero.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5627-L5627: \"The downward spiral produces recognizable behavioral configurations at each stage of compression.\""
             ],
             "evidence": "source-originated"
           },
           {
             "pass": "p2",
             "title": "Symbolic and technical construction",
-            "finding": "Symbolic and technical construction for The Energy Vampire: CASCADE keys the state by its name and carries nothing else. No address, seat, axis or family is mapped to it anywhere in the engine, so none is joined here. No parentage or anatomy is inferred from the name. The recorded phrase \"Extracting emotional resource from others to sustain the self. No internal generative charge. It runs on borrowed current.\" is the field being interpreted, not a measured trait. No opposite is used: neither the engine nor the manuscript names one for this entry, so the record leaves d2 empty rather than write one. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "finding": "Symbolic and technical construction for The Energy Vampire: CASCADE keys the state by its name. CASCADE_AT (compass.js) keys all six on the Z axis, Ananda, south of its zero, where the book puts the downward spiral that produces them, in the table's order, which is the book's sequence. That coordinate is the join the registry reads. No address or seat in the body is mapped to any state. No parentage or anatomy is inferred from the name. The recorded phrase \"Extracting emotional resource from others to sustain the self. No internal generative charge. It runs on borrowed current.\" is the field being interpreted, not a measured trait. No opposite is used: neither the engine nor the manuscript names one for this entry, so the record leaves d2 empty rather than write one. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
             "sources": [
               "atuned_src/engine/data/compass.js#CASCADE:The Energy Vampire",
               "atuned_src/MANIFEST#engine-data"
@@ -439,7 +479,7 @@
           {
             "pass": "p4",
             "title": "ATUNED crosswalk and falsification",
-            "finding": "ATUNED crosswalk and falsification for The Energy Vampire: the engine inventory key is cascade:The Energy Vampire; CASCADE keys the state by its name and carries nothing else. No address, seat, axis or family is mapped to it anywhere in the engine, so none is joined here. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "finding": "ATUNED crosswalk and falsification for The Energy Vampire: the engine inventory key is cascade:The Energy Vampire; CASCADE keys the state by its name. CASCADE_AT (compass.js) keys all six on the Z axis, Ananda, south of its zero, where the book puts the downward spiral that produces them, in the table's order, which is the book's sequence. That coordinate is the join the registry reads. No address or seat in the body is mapped to any state. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
             "sources": [
               "tools/records.js#inventory",
               "atuned_src/MANIFEST#engine-data"
@@ -476,6 +516,14 @@
           },
           {
             "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5628-L5628: \"Chaotic destructive reactivity without self-awareness.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2537-L2537: \"The downward spiral is the negative dynamics south of zero.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5627-L5627: \"The downward spiral produces recognizable behavioral configurations at each stage of compression.\"",
             "class": "source-originated"
           },
           {
@@ -524,14 +572,16 @@
               "atuned_src/engine/data/compass.js#CASCADE:The Demon",
               "tools/records.js#inventory",
               "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5626-L5626: \"Decoherence Archetypes · The Behavioral Cascade\"",
-              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5628-L5628: \"Chaotic destructive reactivity without self-awareness.\""
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5628-L5628: \"Chaotic destructive reactivity without self-awareness.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2537-L2537: \"The downward spiral is the negative dynamics south of zero.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5627-L5627: \"The downward spiral produces recognizable behavioral configurations at each stage of compression.\""
             ],
             "evidence": "source-originated"
           },
           {
             "pass": "p2",
             "title": "Symbolic and technical construction",
-            "finding": "Symbolic and technical construction for The Demon: CASCADE keys the state by its name and carries nothing else. No address, seat, axis or family is mapped to it anywhere in the engine, so none is joined here. No parentage or anatomy is inferred from the name. The recorded phrase \"Wild, damaging reaction with no self awareness. No gap between what lands and what the person does.\" is the field being interpreted, not a measured trait. No opposite is used: neither the engine nor the manuscript names one for this entry, so the record leaves d2 empty rather than write one. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "finding": "Symbolic and technical construction for The Demon: CASCADE keys the state by its name. CASCADE_AT (compass.js) keys all six on the Z axis, Ananda, south of its zero, where the book puts the downward spiral that produces them, in the table's order, which is the book's sequence. That coordinate is the join the registry reads. No address or seat in the body is mapped to any state. No parentage or anatomy is inferred from the name. The recorded phrase \"Wild, damaging reaction with no self awareness. No gap between what lands and what the person does.\" is the field being interpreted, not a measured trait. No opposite is used: neither the engine nor the manuscript names one for this entry, so the record leaves d2 empty rather than write one. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
             "sources": [
               "atuned_src/engine/data/compass.js#CASCADE:The Demon",
               "atuned_src/MANIFEST#engine-data"
@@ -551,7 +601,7 @@
           {
             "pass": "p4",
             "title": "ATUNED crosswalk and falsification",
-            "finding": "ATUNED crosswalk and falsification for The Demon: the engine inventory key is cascade:The Demon; CASCADE keys the state by its name and carries nothing else. No address, seat, axis or family is mapped to it anywhere in the engine, so none is joined here. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "finding": "ATUNED crosswalk and falsification for The Demon: the engine inventory key is cascade:The Demon; CASCADE keys the state by its name. CASCADE_AT (compass.js) keys all six on the Z axis, Ananda, south of its zero, where the book puts the downward spiral that produces them, in the table's order, which is the book's sequence. That coordinate is the join the registry reads. No address or seat in the body is mapped to any state. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
             "sources": [
               "tools/records.js#inventory",
               "atuned_src/MANIFEST#engine-data"
@@ -588,6 +638,14 @@
           },
           {
             "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5628-L5628: \"Calculated manipulation and deliberate domination.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2537-L2537: \"The downward spiral is the negative dynamics south of zero.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5627-L5627: \"The downward spiral produces recognizable behavioral configurations at each stage of compression.\"",
             "class": "source-originated"
           },
           {
@@ -636,14 +694,16 @@
               "atuned_src/engine/data/compass.js#CASCADE:The Devil",
               "tools/records.js#inventory",
               "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5626-L5626: \"Decoherence Archetypes · The Behavioral Cascade\"",
-              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5628-L5628: \"Calculated manipulation and deliberate domination.\""
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5628-L5628: \"Calculated manipulation and deliberate domination.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2537-L2537: \"The downward spiral is the negative dynamics south of zero.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5627-L5627: \"The downward spiral produces recognizable behavioral configurations at each stage of compression.\""
             ],
             "evidence": "source-originated"
           },
           {
             "pass": "p2",
             "title": "Symbolic and technical construction",
-            "finding": "Symbolic and technical construction for The Devil: CASCADE keys the state by its name and carries nothing else. No address, seat, axis or family is mapped to it anywhere in the engine, so none is joined here. No parentage or anatomy is inferred from the name. The recorded phrase \"Harm done on purpose, with a plan. It is not a reaction. The person sees clearly and uses what they see against coherence.\" is the field being interpreted, not a measured trait. No opposite is used: neither the engine nor the manuscript names one for this entry, so the record leaves d2 empty rather than write one. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "finding": "Symbolic and technical construction for The Devil: CASCADE keys the state by its name. CASCADE_AT (compass.js) keys all six on the Z axis, Ananda, south of its zero, where the book puts the downward spiral that produces them, in the table's order, which is the book's sequence. That coordinate is the join the registry reads. No address or seat in the body is mapped to any state. No parentage or anatomy is inferred from the name. The recorded phrase \"Harm done on purpose, with a plan. It is not a reaction. The person sees clearly and uses what they see against coherence.\" is the field being interpreted, not a measured trait. No opposite is used: neither the engine nor the manuscript names one for this entry, so the record leaves d2 empty rather than write one. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
             "sources": [
               "atuned_src/engine/data/compass.js#CASCADE:The Devil",
               "atuned_src/MANIFEST#engine-data"
@@ -663,7 +723,7 @@
           {
             "pass": "p4",
             "title": "ATUNED crosswalk and falsification",
-            "finding": "ATUNED crosswalk and falsification for The Devil: the engine inventory key is cascade:The Devil; CASCADE keys the state by its name and carries nothing else. No address, seat, axis or family is mapped to it anywhere in the engine, so none is joined here. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "finding": "ATUNED crosswalk and falsification for The Devil: the engine inventory key is cascade:The Devil; CASCADE keys the state by its name. CASCADE_AT (compass.js) keys all six on the Z axis, Ananda, south of its zero, where the book puts the downward spiral that produces them, in the table's order, which is the book's sequence. That coordinate is the join the registry reads. No address or seat in the body is mapped to any state. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
             "sources": [
               "tools/records.js#inventory",
               "atuned_src/MANIFEST#engine-data"

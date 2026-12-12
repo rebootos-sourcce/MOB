@@ -1266,6 +1266,14 @@
             "class": "editorial-hypothesis"
           },
           {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L7380-L7380: \"Every ascended master held a specific position on the Sat/Chit/Ananda coordinate system.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L7386-L7386: \"Krishna, Ananda in motion\"",
+            "class": "source-originated"
+          },
+          {
             "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
             "class": "editorial-hypothesis"
           }
@@ -1313,14 +1321,16 @@
               "atuned_src/engine/data/compass.js#PATHS:FL",
               "tools/records.js#inventory",
               "Bhagavata Purana, canto 10, chapter 16, the text atuned_src/engine/data/compass.js PATHS FL cites for this pole (from:'research', a team reading checked against the text, not codex)",
-              "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:FL (draft:true, the owner's flag to clear)"
+              "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:FL (draft:true, the owner's flag to clear)",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L7380-L7380: \"Every ascended master held a specific position on the Sat/Chit/Ananda coordinate system.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L7386-L7386: \"Krishna, Ananda in motion\""
             ],
             "evidence": "source-originated"
           },
           {
             "pass": "p2",
             "title": "Symbolic and technical construction",
-            "finding": "Symbolic and technical construction for Free Flow / Poisoning: PATHS carries this pole on no seat and no axis (compassOffAxis, compass.js), and MASTER_POLE ties it to its teacher by the key FL. No parentage or anatomy is inferred from the name. The recorded phrase \"The field wants to move, and most suffering is the result of blocking that motion.\" is the field being interpreted, not a measured trait. The opposite used here, \"The engine's own inverted pole is Poisoning: \"Flow held in one pool until it turns to poison. The river still runs, and nothing downstream can drink from it.\"\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "finding": "Symbolic and technical construction for Free Flow / Poisoning: PATHS carries this pole on no seat and no mirror axis (compassOffAxis, compass.js), and MASTER_POLE ties it to its teacher by the key FL. Its teacher, Krishna, stands at Z, Ananda in motion, on the codex's Sat, Chit and Ananda coordinate system (MASTERS), and that coordinate is the join the registry reads. It is not a seat and gives no place in the body. No parentage or anatomy is inferred from the name. The recorded phrase \"The field wants to move, and most suffering is the result of blocking that motion.\" is the field being interpreted, not a measured trait. The opposite used here, \"The engine's own inverted pole is Poisoning: \"Flow held in one pool until it turns to poison. The river still runs, and nothing downstream can drink from it.\"\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
             "sources": [
               "atuned_src/engine/data/compass.js#PATHS:FL",
               "atuned_src/MANIFEST#engine-data"
@@ -1340,7 +1350,7 @@
           {
             "pass": "p4",
             "title": "ATUNED crosswalk and falsification",
-            "finding": "ATUNED crosswalk and falsification for Free Flow / Poisoning: the engine inventory key is pole:FL; PATHS carries this pole on no seat and no axis (compassOffAxis, compass.js), and MASTER_POLE ties it to its teacher by the key FL. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "finding": "ATUNED crosswalk and falsification for Free Flow / Poisoning: the engine inventory key is pole:FL; PATHS carries this pole on no seat and no mirror axis (compassOffAxis, compass.js), and MASTER_POLE ties it to its teacher by the key FL. Its teacher, Krishna, stands at Z, Ananda in motion, on the codex's Sat, Chit and Ananda coordinate system (MASTERS), and that coordinate is the join the registry reads. It is not a seat and gives no place in the body. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
             "sources": [
               "tools/records.js#inventory",
               "atuned_src/MANIFEST#engine-data"
@@ -1415,6 +1425,14 @@
             "class": "editorial-hypothesis"
           },
           {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L7380-L7380: \"Every ascended master held a specific position on the Sat/Chit/Ananda coordinate system.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L7387-L7387: \"Rama, All three axes held\"",
+            "class": "source-originated"
+          },
+          {
             "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
             "class": "editorial-hypothesis"
           }
@@ -1462,14 +1480,16 @@
               "atuned_src/engine/data/compass.js#PATHS:AL",
               "tools/records.js#inventory",
               "Valmiki Ramayana, the text atuned_src/engine/data/compass.js PATHS AL cites for this pole (from:'research', a team reading checked against the text, not codex)",
-              "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:AL (draft:true, the owner's flag to clear)"
+              "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:AL (draft:true, the owner's flag to clear)",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L7380-L7380: \"Every ascended master held a specific position on the Sat/Chit/Ananda coordinate system.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L7387-L7387: \"Rama, All three axes held\""
             ],
             "evidence": "source-originated"
           },
           {
             "pass": "p2",
             "title": "Symbolic and technical construction",
-            "finding": "Symbolic and technical construction for Duty / Coercive Abduction: PATHS carries this pole on no seat and no axis (compassOffAxis, compass.js), and MASTER_POLE ties it to its teacher by the key AL. No parentage or anatomy is inferred from the name. The recorded phrase \"Sat, Chit and Ananda clear at once. Duty as the spine that keeps all three upright under pressure.\" is the field being interpreted, not a measured trait. The opposite used here, \"The engine's own inverted pole is Coercive Abduction: \"Learning and power with no line held. He knows the law and crosses it, because the wanting outranks it.\"\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "finding": "Symbolic and technical construction for Duty / Coercive Abduction: PATHS carries this pole on no seat and no mirror axis (compassOffAxis, compass.js), and MASTER_POLE ties it to its teacher by the key AL. Its teacher, Rama, stands at ∑, all three held, on the codex's Sat, Chit and Ananda coordinate system (MASTERS), and that coordinate is the join the registry reads. It is not a seat and gives no place in the body. No parentage or anatomy is inferred from the name. The recorded phrase \"Sat, Chit and Ananda clear at once. Duty as the spine that keeps all three upright under pressure.\" is the field being interpreted, not a measured trait. The opposite used here, \"The engine's own inverted pole is Coercive Abduction: \"Learning and power with no line held. He knows the law and crosses it, because the wanting outranks it.\"\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
             "sources": [
               "atuned_src/engine/data/compass.js#PATHS:AL",
               "atuned_src/MANIFEST#engine-data"
@@ -1489,7 +1509,7 @@
           {
             "pass": "p4",
             "title": "ATUNED crosswalk and falsification",
-            "finding": "ATUNED crosswalk and falsification for Duty / Coercive Abduction: the engine inventory key is pole:AL; PATHS carries this pole on no seat and no axis (compassOffAxis, compass.js), and MASTER_POLE ties it to its teacher by the key AL. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "finding": "ATUNED crosswalk and falsification for Duty / Coercive Abduction: the engine inventory key is pole:AL; PATHS carries this pole on no seat and no mirror axis (compassOffAxis, compass.js), and MASTER_POLE ties it to its teacher by the key AL. Its teacher, Rama, stands at ∑, all three held, on the codex's Sat, Chit and Ananda coordinate system (MASTERS), and that coordinate is the join the registry reads. It is not a seat and gives no place in the body. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
             "sources": [
               "tools/records.js#inventory",
               "atuned_src/MANIFEST#engine-data"
@@ -1564,6 +1584,14 @@
             "class": "editorial-hypothesis"
           },
           {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L7380-L7380: \"Every ascended master held a specific position on the Sat/Chit/Ananda coordinate system.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L7388-L7388: \"Lao Tzu / Wu Wei, Horizontal\"",
+            "class": "source-originated"
+          },
+          {
             "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
             "class": "editorial-hypothesis"
           }
@@ -1611,14 +1639,16 @@
               "atuned_src/engine/data/compass.js#PATHS:HO",
               "tools/records.js#inventory",
               "Zhuangzi, chapter 7, the text atuned_src/engine/data/compass.js PATHS HO cites for this pole (from:'research', a team reading checked against the text, not codex)",
-              "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:HO (draft:true, the owner's flag to clear)"
+              "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:HO (draft:true, the owner's flag to clear)",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L7380-L7380: \"Every ascended master held a specific position on the Sat/Chit/Ananda coordinate system.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L7388-L7388: \"Lao Tzu / Wu Wei, Horizontal\""
             ],
             "evidence": "source-originated"
           },
           {
             "pass": "p2",
             "title": "Symbolic and technical construction",
-            "finding": "Symbolic and technical construction for Non Resistance / Forced Alteration: PATHS carries this pole on no seat and no axis (compassOffAxis, compass.js), and MASTER_POLE ties it to its teacher by the key HO. No parentage or anatomy is inferred from the name. The recorded phrase \"Perpendicular to the vertical axes. Stop the activity generating the interference.\" is the field being interpreted, not a measured trait. The opposite used here, \"The engine's own inverted pole is Forced Alteration: \"Haste that means well. They forced openings into what was whole, one a day, and on the seventh day it died.\"\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "finding": "Symbolic and technical construction for Non Resistance / Forced Alteration: PATHS carries this pole on no seat and no mirror axis (compassOffAxis, compass.js), and MASTER_POLE ties it to its teacher by the key HO. Its teacher, Lao Tzu, stands at ⊥, horizontal, on the codex's Sat, Chit and Ananda coordinate system (MASTERS), and that coordinate is the join the registry reads. It is not a seat and gives no place in the body. No parentage or anatomy is inferred from the name. The recorded phrase \"Perpendicular to the vertical axes. Stop the activity generating the interference.\" is the field being interpreted, not a measured trait. The opposite used here, \"The engine's own inverted pole is Forced Alteration: \"Haste that means well. They forced openings into what was whole, one a day, and on the seventh day it died.\"\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
             "sources": [
               "atuned_src/engine/data/compass.js#PATHS:HO",
               "atuned_src/MANIFEST#engine-data"
@@ -1638,7 +1668,7 @@
           {
             "pass": "p4",
             "title": "ATUNED crosswalk and falsification",
-            "finding": "ATUNED crosswalk and falsification for Non Resistance / Forced Alteration: the engine inventory key is pole:HO; PATHS carries this pole on no seat and no axis (compassOffAxis, compass.js), and MASTER_POLE ties it to its teacher by the key HO. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "finding": "ATUNED crosswalk and falsification for Non Resistance / Forced Alteration: the engine inventory key is pole:HO; PATHS carries this pole on no seat and no mirror axis (compassOffAxis, compass.js), and MASTER_POLE ties it to its teacher by the key HO. Its teacher, Lao Tzu, stands at ⊥, horizontal, on the codex's Sat, Chit and Ananda coordinate system (MASTERS), and that coordinate is the join the registry reads. It is not a seat and gives no place in the body. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
             "sources": [
               "tools/records.js#inventory",
               "atuned_src/MANIFEST#engine-data"
@@ -1699,6 +1729,14 @@
             "class": "editorial-hypothesis"
           },
           {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L7380-L7380: \"Every ascended master held a specific position on the Sat/Chit/Ananda coordinate system.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L7383-L7383: \"Akhenaten, Sat apex\"",
+            "class": "source-originated"
+          },
+          {
             "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
             "class": "editorial-hypothesis"
           }
@@ -1746,14 +1784,16 @@
               "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:SA",
               "tools/records.js#inventory",
               "Amduat, hour seven, and the Book of Gates’ own telling of the same voyage, the text atuned_src/engine/data/compass.js HOME_POLES SA cites for this pole (from:'research', a team reading checked against the text, not codex)",
-              "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:SA (draft:true, the owner's flag to clear)"
+              "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:SA (draft:true, the owner's flag to clear)",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L7380-L7380: \"Every ascended master held a specific position on the Sat/Chit/Ananda coordinate system.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L7383-L7383: \"Akhenaten, Sat apex\""
             ],
             "evidence": "source-originated"
           },
           {
             "pass": "p2",
             "title": "Symbolic and technical construction",
-            "finding": "Symbolic and technical construction for Clarity / Sabotage: HOME_POLES gives it no seat; a home seat gives no position on an axis (the HOME_POLES header, compass.js). No parentage or anatomy is inferred from the name. The recorded phrase \"Hand it on and name the source instead of keeping it\" is the field being interpreted, not a measured trait. The opposite used here, \"The engine's own inverted pole is Sabotage, and the recipe's first behaviour to release is \"Take it in and pass nothing on\".\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "finding": "Symbolic and technical construction for Clarity / Sabotage: HOME_POLES gives it no seat; a home seat gives no position on an axis (the HOME_POLES header, compass.js). Its teacher, Akhenaten, stands at X, Sat apex, on the codex's Sat, Chit and Ananda coordinate system (MASTERS), and that coordinate is the join the registry reads. It is not a seat and gives no place in the body. No parentage or anatomy is inferred from the name. The recorded phrase \"Hand it on and name the source instead of keeping it\" is the field being interpreted, not a measured trait. The opposite used here, \"The engine's own inverted pole is Sabotage, and the recipe's first behaviour to release is \"Take it in and pass nothing on\".\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
             "sources": [
               "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:SA",
               "atuned_src/MANIFEST#engine-data"
@@ -1773,7 +1813,7 @@
           {
             "pass": "p4",
             "title": "ATUNED crosswalk and falsification",
-            "finding": "ATUNED crosswalk and falsification for Clarity / Sabotage: the engine inventory key is pole:SA; HOME_POLES gives it no seat; a home seat gives no position on an axis (the HOME_POLES header, compass.js). This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "finding": "ATUNED crosswalk and falsification for Clarity / Sabotage: the engine inventory key is pole:SA; HOME_POLES gives it no seat; a home seat gives no position on an axis (the HOME_POLES header, compass.js). Its teacher, Akhenaten, stands at X, Sat apex, on the codex's Sat, Chit and Ananda coordinate system (MASTERS), and that coordinate is the join the registry reads. It is not a seat and gives no place in the body. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
             "sources": [
               "tools/records.js#inventory",
               "atuned_src/MANIFEST#engine-data"

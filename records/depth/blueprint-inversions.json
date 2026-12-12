@@ -35,6 +35,14 @@
             "class": "source-originated"
           },
           {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3558-L3558: \"The Adversary Archetype sits at the Jungian layer (Solar Plexus / Third Eye dominant address) as a container.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3558-L3558: \"Their behavioral sum corresponds to Malak, Baal, Set, and Lucifer as named modes.\"",
+            "class": "source-originated"
+          },
+          {
             "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
             "class": "editorial-hypothesis"
           }
@@ -83,14 +91,16 @@
               "tools/records.js#inventory",
               "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2571-L2571: \"The Decoherent Blueprint has four named behavioral archetypes.\"",
               "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2572-L2572: \"Organized extraction. Calculated harm.\"",
-              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2573-L2573: \"Their coherent opposite is not another archetype. It is Source itself.\""
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2573-L2573: \"Their coherent opposite is not another archetype. It is Source itself.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3558-L3558: \"The Adversary Archetype sits at the Jungian layer (Solar Plexus / Third Eye dominant address) as a container.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3558-L3558: \"Their behavioral sum corresponds to Malak, Baal, Set, and Lucifer as named modes.\""
             ],
             "evidence": "source-originated"
           },
           {
             "pass": "p2",
             "title": "Symbolic and technical construction",
-            "finding": "Symbolic and technical construction for Extractive Control: BLUEPRINT keys the mode by its behaviour word. No address, seat, axis or family is mapped to it by key anywhere in the engine, so none is joined here. No parentage or anatomy is inferred from the name. The recorded phrase \"Cold, structured adversarial behaviour. Organised extraction. Order in service of control, not governance. The King inverted.\" is the field being interpreted, not a measured trait. The opposite used here, \"The manuscript gives the whole blueprint one coherent opposite: \"Their coherent opposite is not another archetype. It is Source itself.\" For this mode in particular, the manuscript says the King archetype inverted.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "finding": "Symbolic and technical construction for Extractive Control: BLUEPRINT keys the mode by its behaviour word. BLUEPRINT_AT (compass.js) keys all four modes at the Solar and the 3rd Eye, the address the book gives the Adversary Archetype whose named modes they are, and that is the join the registry reads. It is the container's address read onto its modes, not a seat the book gives this mode alone. No parentage or anatomy is inferred from the name. The recorded phrase \"Cold, structured adversarial behaviour. Organised extraction. Order in service of control, not governance. The King inverted.\" is the field being interpreted, not a measured trait. The opposite used here, \"The manuscript gives the whole blueprint one coherent opposite: \"Their coherent opposite is not another archetype. It is Source itself.\" For this mode in particular, the manuscript says the King archetype inverted.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
             "sources": [
               "atuned_src/engine/data/compass.js#BLUEPRINT:Extractive Control",
               "atuned_src/MANIFEST#engine-data"
@@ -110,7 +120,7 @@
           {
             "pass": "p4",
             "title": "ATUNED crosswalk and falsification",
-            "finding": "ATUNED crosswalk and falsification for Extractive Control: the engine inventory key is bp:Extractive Control; BLUEPRINT keys the mode by its behaviour word. No address, seat, axis or family is mapped to it by key anywhere in the engine, so none is joined here. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "finding": "ATUNED crosswalk and falsification for Extractive Control: the engine inventory key is bp:Extractive Control; BLUEPRINT keys the mode by its behaviour word. BLUEPRINT_AT (compass.js) keys all four modes at the Solar and the 3rd Eye, the address the book gives the Adversary Archetype whose named modes they are, and that is the join the registry reads. It is the container's address read onto its modes, not a seat the book gives this mode alone. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
             "sources": [
               "tools/records.js#inventory",
               "atuned_src/MANIFEST#engine-data"
@@ -151,6 +161,14 @@
           },
           {
             "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2573-L2573: \"Their coherent opposite is not another archetype. It is Source itself.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3558-L3558: \"The Adversary Archetype sits at the Jungian layer (Solar Plexus / Third Eye dominant address) as a container.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3558-L3558: \"Their behavioral sum corresponds to Malak, Baal, Set, and Lucifer as named modes.\"",
             "class": "source-originated"
           },
           {
@@ -202,14 +220,16 @@
               "tools/records.js#inventory",
               "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2571-L2571: \"The Decoherent Blueprint has four named behavioral archetypes.\"",
               "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2572-L2572: \"Appetite without direction.\"",
-              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2573-L2573: \"Their coherent opposite is not another archetype. It is Source itself.\""
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2573-L2573: \"Their coherent opposite is not another archetype. It is Source itself.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3558-L3558: \"The Adversary Archetype sits at the Jungian layer (Solar Plexus / Third Eye dominant address) as a container.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3558-L3558: \"Their behavioral sum corresponds to Malak, Baal, Set, and Lucifer as named modes.\""
             ],
             "evidence": "source-originated"
           },
           {
             "pass": "p2",
             "title": "Symbolic and technical construction",
-            "finding": "Symbolic and technical construction for Manipulation: BLUEPRINT keys the mode by its behaviour word. No address, seat, axis or family is mapped to it by key anywhere in the engine, so none is joined here. No parentage or anatomy is inferred from the name. The recorded phrase \"Hot, chaotic, consuming. Appetite without direction. Destruction as the byproduct of appetite, not the goal. The Creator inverted.\" is the field being interpreted, not a measured trait. The opposite used here, \"The manuscript gives the whole blueprint one coherent opposite: \"Their coherent opposite is not another archetype. It is Source itself.\" For this mode in particular, the manuscript says the Creator/Lover archetype inverted.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "finding": "Symbolic and technical construction for Manipulation: BLUEPRINT keys the mode by its behaviour word. BLUEPRINT_AT (compass.js) keys all four modes at the Solar and the 3rd Eye, the address the book gives the Adversary Archetype whose named modes they are, and that is the join the registry reads. It is the container's address read onto its modes, not a seat the book gives this mode alone. No parentage or anatomy is inferred from the name. The recorded phrase \"Hot, chaotic, consuming. Appetite without direction. Destruction as the byproduct of appetite, not the goal. The Creator inverted.\" is the field being interpreted, not a measured trait. The opposite used here, \"The manuscript gives the whole blueprint one coherent opposite: \"Their coherent opposite is not another archetype. It is Source itself.\" For this mode in particular, the manuscript says the Creator/Lover archetype inverted.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
             "sources": [
               "atuned_src/engine/data/compass.js#BLUEPRINT:Manipulation",
               "atuned_src/MANIFEST#engine-data"
@@ -229,7 +249,7 @@
           {
             "pass": "p4",
             "title": "ATUNED crosswalk and falsification",
-            "finding": "ATUNED crosswalk and falsification for Manipulation: the engine inventory key is bp:Manipulation; BLUEPRINT keys the mode by its behaviour word. No address, seat, axis or family is mapped to it by key anywhere in the engine, so none is joined here. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "finding": "ATUNED crosswalk and falsification for Manipulation: the engine inventory key is bp:Manipulation; BLUEPRINT keys the mode by its behaviour word. BLUEPRINT_AT (compass.js) keys all four modes at the Solar and the 3rd Eye, the address the book gives the Adversary Archetype whose named modes they are, and that is the join the registry reads. It is the container's address read onto its modes, not a seat the book gives this mode alone. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
             "sources": [
               "tools/records.js#inventory",
               "atuned_src/MANIFEST#engine-data"
@@ -270,6 +290,14 @@
           },
           {
             "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2573-L2573: \"Their coherent opposite is not another archetype. It is Source itself.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3558-L3558: \"The Adversary Archetype sits at the Jungian layer (Solar Plexus / Third Eye dominant address) as a container.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3558-L3558: \"Their behavioral sum corresponds to Malak, Baal, Set, and Lucifer as named modes.\"",
             "class": "source-originated"
           },
           {
@@ -321,14 +349,16 @@
               "tools/records.js#inventory",
               "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2571-L2571: \"The Decoherent Blueprint has four named behavioral archetypes.\"",
               "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2572-L2572: \"The internal betrayer.\"",
-              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2573-L2573: \"Their coherent opposite is not another archetype. It is Source itself.\""
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2573-L2573: \"Their coherent opposite is not another archetype. It is Source itself.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3558-L3558: \"The Adversary Archetype sits at the Jungian layer (Solar Plexus / Third Eye dominant address) as a container.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3558-L3558: \"Their behavioral sum corresponds to Malak, Baal, Set, and Lucifer as named modes.\""
             ],
             "evidence": "source-originated"
           },
           {
             "pass": "p2",
             "title": "Symbolic and technical construction",
-            "finding": "Symbolic and technical construction for Engineered Chaos: BLUEPRINT keys the mode by its behaviour word. No address, seat, axis or family is mapped to it by key anywhere in the engine, so none is joined here. No parentage or anatomy is inferred from the name. The recorded phrase \"Lies and disorder from within. It works from inside something whole to break it, instead of attacking from outside.\" is the field being interpreted, not a measured trait. The opposite used here, \"The manuscript gives the whole blueprint one coherent opposite: \"Their coherent opposite is not another archetype. It is Source itself.\" For this mode in particular, the manuscript calls it the internal betrayer, working from inside a coherent system.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "finding": "Symbolic and technical construction for Engineered Chaos: BLUEPRINT keys the mode by its behaviour word. BLUEPRINT_AT (compass.js) keys all four modes at the Solar and the 3rd Eye, the address the book gives the Adversary Archetype whose named modes they are, and that is the join the registry reads. It is the container's address read onto its modes, not a seat the book gives this mode alone. No parentage or anatomy is inferred from the name. The recorded phrase \"Lies and disorder from within. It works from inside something whole to break it, instead of attacking from outside.\" is the field being interpreted, not a measured trait. The opposite used here, \"The manuscript gives the whole blueprint one coherent opposite: \"Their coherent opposite is not another archetype. It is Source itself.\" For this mode in particular, the manuscript calls it the internal betrayer, working from inside a coherent system.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
             "sources": [
               "atuned_src/engine/data/compass.js#BLUEPRINT:Engineered Chaos",
               "atuned_src/MANIFEST#engine-data"
@@ -348,7 +378,7 @@
           {
             "pass": "p4",
             "title": "ATUNED crosswalk and falsification",
-            "finding": "ATUNED crosswalk and falsification for Engineered Chaos: the engine inventory key is bp:Engineered Chaos; BLUEPRINT keys the mode by its behaviour word. No address, seat, axis or family is mapped to it by key anywhere in the engine, so none is joined here. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "finding": "ATUNED crosswalk and falsification for Engineered Chaos: the engine inventory key is bp:Engineered Chaos; BLUEPRINT keys the mode by its behaviour word. BLUEPRINT_AT (compass.js) keys all four modes at the Solar and the 3rd Eye, the address the book gives the Adversary Archetype whose named modes they are, and that is the join the registry reads. It is the container's address read onto its modes, not a seat the book gives this mode alone. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
             "sources": [
               "tools/records.js#inventory",
               "atuned_src/MANIFEST#engine-data"
@@ -389,6 +419,14 @@
           },
           {
             "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2573-L2573: \"Their coherent opposite is not another archetype. It is Source itself.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3558-L3558: \"The Adversary Archetype sits at the Jungian layer (Solar Plexus / Third Eye dominant address) as a container.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3558-L3558: \"Their behavioral sum corresponds to Malak, Baal, Set, and Lucifer as named modes.\"",
             "class": "source-originated"
           },
           {
@@ -440,14 +478,16 @@
               "tools/records.js#inventory",
               "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2571-L2571: \"The Decoherent Blueprint has four named behavioral archetypes.\"",
               "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2572-L2572: \"pride as separation from Source.\"",
-              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2573-L2573: \"Their coherent opposite is not another archetype. It is Source itself.\""
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L2573-L2573: \"Their coherent opposite is not another archetype. It is Source itself.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3558-L3558: \"The Adversary Archetype sits at the Jungian layer (Solar Plexus / Third Eye dominant address) as a container.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L3558-L3558: \"Their behavioral sum corresponds to Malak, Baal, Set, and Lucifer as named modes.\""
             ],
             "evidence": "source-originated"
           },
           {
             "pass": "p2",
             "title": "Symbolic and technical construction",
-            "finding": "Symbolic and technical construction for Shadow: BLUEPRINT keys the mode by its behaviour word. No address, seat, axis or family is mapped to it by key anywhere in the engine, so none is joined here. No parentage or anatomy is inferred from the name. The recorded phrase \"Pride that cuts a person off from Source. The most capable way of working against coherence, and the hardest to spot, because it uses the words of coherence to serve decoherence.\" is the field being interpreted, not a measured trait. The opposite used here, \"The manuscript gives the whole blueprint one coherent opposite: \"Their coherent opposite is not another archetype. It is Source itself.\" For this mode in particular, the manuscript calls it pride as separation from Source, using the vocabulary of coherence.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "finding": "Symbolic and technical construction for Shadow: BLUEPRINT keys the mode by its behaviour word. BLUEPRINT_AT (compass.js) keys all four modes at the Solar and the 3rd Eye, the address the book gives the Adversary Archetype whose named modes they are, and that is the join the registry reads. It is the container's address read onto its modes, not a seat the book gives this mode alone. No parentage or anatomy is inferred from the name. The recorded phrase \"Pride that cuts a person off from Source. The most capable way of working against coherence, and the hardest to spot, because it uses the words of coherence to serve decoherence.\" is the field being interpreted, not a measured trait. The opposite used here, \"The manuscript gives the whole blueprint one coherent opposite: \"Their coherent opposite is not another archetype. It is Source itself.\" For this mode in particular, the manuscript calls it pride as separation from Source, using the vocabulary of coherence.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
             "sources": [
               "atuned_src/engine/data/compass.js#BLUEPRINT:Shadow",
               "atuned_src/MANIFEST#engine-data"
@@ -467,7 +507,7 @@
           {
             "pass": "p4",
             "title": "ATUNED crosswalk and falsification",
-            "finding": "ATUNED crosswalk and falsification for Shadow: the engine inventory key is bp:Shadow; BLUEPRINT keys the mode by its behaviour word. No address, seat, axis or family is mapped to it by key anywhere in the engine, so none is joined here. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "finding": "ATUNED crosswalk and falsification for Shadow: the engine inventory key is bp:Shadow; BLUEPRINT keys the mode by its behaviour word. BLUEPRINT_AT (compass.js) keys all four modes at the Solar and the 3rd Eye, the address the book gives the Adversary Archetype whose named modes they are, and that is the join the registry reads. It is the container's address read onto its modes, not a seat the book gives this mode alone. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
             "sources": [
               "tools/records.js#inventory",
               "atuned_src/MANIFEST#engine-data"
