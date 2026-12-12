@@ -115,10 +115,12 @@ own pacing. All 3 back.
   another today regardless. No real "awareness = zeitgeist" layer exists
   here either, confirmed independently by this agent and the one above.
 
-## Dormant-systems sweep, his direct instruction 12 Dec: findings in, action plan next
+## Dormant-systems sweep, his direct instruction 12 Dec: DONE
 
-All three research agents are back. Full synthesis and a prioritized action
-list owed next, not yet written up. Headline findings: Source AI's entire
+**DONE.** All three research agents reported back, synthesized, and the
+ranked action list was given to Lance directly in chat 12 Dec (the "ship
+now / build next / his call" breakdown below) — this board entry was slow
+to catch up to that and is corrected now. Headline findings: Source AI's entire
 voice-intelligence layer ships in every build with zero UI callers and an
 unanswered 3-way owner decision already logged (keep/trim/wait) in
 `DECISIONS.md`; a finished Achievements UI page sits on an unopened branch;
@@ -193,6 +195,19 @@ is the real question and hasn't been checked line by line yet.
 **Dispatched a research agent** to read both sides against the real code
 (not the branch's own claims) and answer plainly: redundant (ours already
 covers it, close the branch) or real and missing (land it).
+
+## Order for tonight, his correction 12 Dec
+
+"Do source AI first, then the harmonic stuff second. And then Jim's
+somatic stuff third. And then stop there." Supersedes the queue list
+above: 1) Source AI R04 (below), 2) harmonic-unification's 9 remaining
+build tasks, 3) the two real gaps on `cqai-tdd-v2-review` (Jim's
+Somatic-Harmonic TDD v2: a benign-side behavioral scale, a length cap on
+Source AI's own conversational turns). Stop after those three — body
+map's engineering gaps wait for him to pick the queue back up. The
+achievements-branch and billing/consent investigations he asked about in
+the same conversation are separate, already-dispatched research, not part
+of this three-item build order.
 
 ## Source AI R04: listening, speed, natural talk — STARTING NOW, his direct order 12 Dec
 
