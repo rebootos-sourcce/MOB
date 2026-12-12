@@ -85,7 +85,18 @@ function dec85(B){
    reads it unchanged and nothing in the page moves. Measured on the slim
    build that day: zlib level 9 1,608,972 bytes, zopfli at 5 iterations
    1,536,069 in about eight seconds. 15 iterations bought 400 bytes more for
-   twice the time.
+   twice the time, and 5 was kept because the file had margin to spare then.
+
+   RAISED TO 100, 12 December. Compass and Achievements Phase 2 landing on
+   main left the committed file with no margin at all (measured on the slim
+   build that day at 5 iterations: 1,597,321 bytes; at 100, 1,596,299, about
+   1,000 bytes smaller, for roughly 57 seconds against 6). Nothing about the
+   payload changes, only how hard this search looks for the same deflate
+   stream, so the decoder and every byte it produces are exactly as before;
+   this is margin bought with build time, never with content. Measured past
+   this point the search keeps paying less for more time (30 iterations:
+   1,596,660; 200: 1,596,109, so doubling again from 100 buys under 200 more
+   bytes for another minute), which is why 100 and not higher.
 
    It is the Python package (pip install zopfli==0.4.3), since slim.py
    already makes Python a build requirement and there is no zopfli in node.
@@ -99,7 +110,7 @@ function dec85(B){
    not a page that opens to "did not inflate". */
 function gzipBest(raw){
  const r=require('child_process').spawnSync('python3',['-c',
-  'import sys,zopfli.gzip as z;sys.stdout.buffer.write(z.compress(sys.stdin.buffer.read(),numiterations=5))'],
+  'import sys,zopfli.gzip as z;sys.stdout.buffer.write(z.compress(sys.stdin.buffer.read(),numiterations=100))'],
   {input:raw,maxBuffer:1<<28});
  let gz, by='zopfli';
  if(r.status===0&&r.stdout&&r.stdout.length){ gz=r.stdout; }
