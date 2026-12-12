@@ -36,7 +36,9 @@ MODS=$(grep -v '^[[:space:]]*$' MANIFEST)
 # hand a record's text on. The app keeps engine/data/depthkeys.js, keys and a
 # draft or approved state and no text, so the graph can join a record by key
 # (engine/depthreg.js) without carrying a word of it.
-APP_OMIT="engine/data/recdepth.js engine/data/recdepth_scoped.js engine/depthtext.js"
+# And 12 December, engine/srccanon.js, the canon citation layer (R04 P1-10):
+# no app module calls it, and carrying it put the download 1,208 bytes over.
+APP_OMIT="engine/data/recdepth.js engine/data/recdepth_scoped.js engine/depthtext.js engine/srccanon.js"
 APP_OMIT="$APP_OMIT" python3 - $MODS <<'PY' || exit 1
 import os,re,sys
 omit=set(os.environ['APP_OMIT'].split())
