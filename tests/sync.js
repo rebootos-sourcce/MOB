@@ -80,7 +80,7 @@ const puts = () => seen.filter(s => s.k === 'PUT /v1/sync');
 (async () => {
   await new Promise(r => stub.listen(0, '127.0.0.1', r));
   const API = 'http://127.0.0.1:' + stub.address().port;
-  const browser = guard(await chromium.launch({ executablePath: process.env.CHROME || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' }));
+  const browser = guard(await chromium.launch({ executablePath: process.env.CHROME || chromium.executablePath() }));
   const real = [];
   const open = async () => {
     const cx = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
