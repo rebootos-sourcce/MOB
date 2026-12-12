@@ -230,7 +230,8 @@ Source AI / harmonic / Jim's somatic; flagged below as a small follow-up.
 "Do source AI first, then the harmonic stuff second. And then Jim's
 somatic stuff third. And then stop there." Supersedes the queue list
 above: 1) Source AI R04 (below, **round 0/1 DONE, merged**), 2)
-harmonic-unification's 9 remaining build tasks (next), 3) the two real
+harmonic-unification's remaining build tasks (next, 6 of 12 open per the
+section below), 3) the two real
 gaps on `cqai-tdd-v2-review` (Jim's Somatic-Harmonic TDD v2: a
 benign-side behavioral scale, a length cap on Source AI's own
 conversational turns). Stop after those three — body map's engineering
@@ -357,6 +358,55 @@ Body map's 4 real unstaffed engineering gaps (mask face selection, mask
 naming collision, Field-vs-Body-page color disagreement, empty character
 node) come after R04, per his explicit order.
 
+**Round 2, per "get 3 agents on Source AI right now."** Three more agents
+dispatched on round 2-4 tasks: Agent A (runtime/delivery), Agent B
+(dialogue/policy), Agent C (evidence/knowledge).
+
+- **Agent B: DONE, merged.** P0-07 (one decision per turn, `srcConversationRoute`
+  no longer disagreeing with `srcRecoveryPlan` about whether a turn is a
+  question or a repair) and G01 (a correction clears the known event instead
+  of leaving it live), plus P1-14 (the ledger's spec reconciled into
+  `SOURCE-TDD.md` section 52). Opened as PR #320, independently re-verified
+  (fresh merge against main, `engine.js` 9445/0, `srctalk2.js` 217/0,
+  `chordfunc.js` 22/0, `torusaura.js` 40/0, build clean, packed 1,999,248
+  bytes), CI green, merged to main (commit `c9e062c36`). Deploy to
+  atuned.world not yet confirmed live as of this write, still finishing.
+- **Agent C: reported, not yet merged.** PR #318 (canon cited by id and
+  version with provenance, shared surface route held). Not yet
+  independently re-verified against current main.
+- **Agent A: still running.**
+
+## Harmonizer tone: IN PROGRESS, his direct pick tonight
+
+He heard an A/B demo of eight tone textures for the selection harmonic
+(the ambient hum, `atuned_src/ui/insharm.js`) at the same pitch each time
+and picked the richest one: octave and fifth overtones, a slow swell, a
+warm filter, a touch of room, his words "more energy behind it... that
+singing bowl, it's a good touch." He asked for the sound designer and
+sound engineers on it before it ships.
+
+**Sound director review: DONE.** The demo's literal recipe was built for
+one isolated note and would not survive the live app, where several tones
+often sound at once through a shared bus. Found and fixed before any
+code was touched: the filter sweep does nothing audible at the app's real
+seat/address pitches (checked against `FLOWSEAT`); a reverb per voice
+would mean up to 32 convolvers running at once on a real reading and
+stutter on low-end phones; the demo's gain would clip hard ported
+literally, since the live hum's whole budget is 34 dB under full scale
+split across up to 8 tones. Final spec: octave and fifth overtones only
+while exactly one tone is sounding, his own harmony rule applied for
+real (they are only safe when the result is one pitch, and the field hum
+is usually several at once); one shared reverb bus built once per audio
+context instead of one per voice; the filter dropped since it was not
+doing real work; levels and timing picked to keep today's loudness
+exactly and not clip when several voices stack.
+
+**Build: IN PROGRESS.** Dispatched with the full spec to build it into
+`insharm.js` for real, run the existing browser gates (`tests/insharm.js`,
+`tests/avharm.js`, `tests/sound.js`, `tests/insightrail.js`), fix a known
+stub in `tests/sound.js` that will need updating to the new voice shape,
+hold the packed-size ceiling, and open a PR. Not merged yet.
+
 ## Harmonic unification: IN PROGRESS, his order item 2 ("harmonic stuff second")
 
 Module doc at `boards/main/modules/harmonic-unification` (read-only reference
@@ -376,17 +426,36 @@ both PR'd and live). Tonight, 2 more closed without needing a build:
   everything") were already the ruling; this was the one-line written
   record it needed, not a new design call.
 
-8 open, real build remaining: `chord-of-function` (foundational — the
-core `chordOf(r)` engine function 4 other tasks build on, building this
-first), then in parallel once it lands: `address-amplitude-not-pitch`,
-`stack-level-tones`, `cq-frequency-112`, `avharm-live-not-stale`,
-`energy-body-connections` (independent of chordOf, different system).
-Two more need a build-time decision, not his: `igs-null-integrity-ruling`
-(a real bug — `charSeatState` contradicts its own documented intent on an
-unanswered seat's integrity — fixing it per the code's own stated rule,
-not asking him to pick) and `character-light-stale-reduced-motion`
-(re-checking if still reproducible before building a fix). Dispatching
-build agents now.
+Two more closed tonight:
+
+- **chord-of-function: DONE, merged and live.** `chordOf(r)` built (PR
+  #319, commit `63e4b3494`), extends the torus/aura-only stub to also
+  return `mode:'harmonic'`, `addr` (all 112 addresses with amplitude and
+  tone), `hz` (amplitude-weighted composite tone), and `sabs`/`cxs`/`hys`/
+  `sups` (amplitude-weighted mean tone per live saboteur/complex/
+  hyper-complex/super-complex). Independently re-verified before merge:
+  fresh clone, `hostfree.py` clean, `BUILD-engine.sh` clean (1549
+  exports), `tests/chordfunc.js` 22/22, `tests/engine.js` 9445/0,
+  `tests/torusaura.js` 40/0, `tests/auricfield.js` 53/0, packed build
+  1,999,250 bytes (under the 2,000,000 ceiling), GitHub CI green. This
+  unblocks `address-amplitude-not-pitch`, `stack-level-tones`,
+  `cq-frequency-112`, `avharm-live-not-stale` below.
+- **igs-null-integrity-ruling: DONE, merged and live.** `charSeatState`
+  (`atuned_src/engine/charfield.js`) contradicted its own documented
+  intent: an unanswered seat's integrity defaulted to full (`ig=1`)
+  instead of unanswered (`ig=0`). Fixed per the code's own stated rule,
+  not a design call needing his input (commit `bc8453cb4`, pushed
+  directly to main, verified: `hostfree.py` clean, `tests/engine.js`
+  9445/0 matching main, `tests/torusaura.js` 40/0 with its own
+  diagnostic confirming the fix, `tests/auricfield.js` 53/0, packed
+  build 1,999,866 bytes).
+
+6 open, real build remaining: in parallel now that `chordOf` has landed,
+`address-amplitude-not-pitch`, `stack-level-tones`, `cq-frequency-112`,
+`avharm-live-not-stale`, plus `energy-body-connections` (independent of
+chordOf, different system). One more needs a build-time check, not his:
+`character-light-stale-reduced-motion` (re-checking if still reproducible
+before building a fix).
 
 **A note on how this board itself gets written, so this doesn't happen
 again.** Only this file, in git, carries status from here. The old

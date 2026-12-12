@@ -13522,8 +13522,10 @@ var PCT_KIND={
              say:'will'},
  radiance:  {lo:0, hi:1, src:'engine/compute.js', find:'const radiance=Math.sqrt(X*X+Y*Y+Z*Z)/Math.sqrt(3);',
              say:'radiance, vitality, awareness and will together'},
- /* ui/summary.js:76, the mean of the three above */
- energy:    {lo:0, hi:1, src:'ui/summary.js', find:'var e=(r.X+r.Y+r.Z)/3;',
+ /* the mean of the three above, as the Energy drill prints it. This cited
+    ui/summary.js's glance strip until 12 December, when that strip went with
+    no caller left and the drill became the one place the mean is taken. */
+ energy:    {lo:0, hi:1, src:'ui/drills.js', find:'var mean=(r.X+r.Y+r.Z)/3;',
              say:'energy, the mean of vitality, awareness and will'},
  /* compute.js:280, the bell normalised by its own top, so 10 pulls 1, and
     PULL is the mean of it over the 112 (compute.js:447) */
@@ -16756,8 +16758,6 @@ function affinity(){
   for(let j=0;j<12;j++){const a0=j*30,a1=a0+30;
    a[j]+=DOMAIN[d]*(Math.max(0,Math.min(d1,a1)-Math.max(d0,a0))/DARC);}}
  const mx=Math.max(...a)||1;return a.map(v=>v/mx);}
-function coreAt(ang){const deg=((ang+Math.PI/2)/TAU*360+3600)%360,f=deg/DARC,i=Math.floor(f),t=f-i,
- s=t*t*(3-2*t);return DOMAIN[i%19]*(1-s)+DOMAIN[(i+1)%19]*s;}
 function meanAng(l){let x=0,y=0;l.forEach(a=>{x+=Math.cos(a);y+=Math.sin(a);});return Math.atan2(y,x);}
 function bandIg(b){const g=SI.filter(l=>l.b===b);return g.reduce((a,l)=>a+S.law[l.nm],0)/g.length;}
 
@@ -37400,7 +37400,6 @@ var SRC_LINE_SELF=['i feel','i felt','i am feeling','im feeling','i remember','i
    done, not a thing been. A verdict word anywhere in Source AI's own voice
    is held too, because "That was lazy of you." puts the label on without
    the "you are". */
-var SRC_LINE_YOUARE=['you are','youre','you re'];
 var SRC_LINE_LABEL_ON=['a','an','so','such','the','one','kind','type','just','too','very','basically','truly',
  'clearly','obviously','definitely','being','always','never','totally','completely'];
 var SRC_LINE_SKIP=['still','really','not','also','both'];
@@ -38385,6 +38384,20 @@ function srcRecoveryPlan(o,act){
  // The host may invalidate its prior event evidence after an edit.
  if(typeof o.eventKnown==='boolean')eventKnown=o.eventKnown;
  if(srcRecoveryProcessAct(t)==='correct')eventKnown=false;
+ /* A CORRECTION IS A BOUNDARY HERE TOO, R04 P0-07 (gap G01, correction
+    aware context). srcRecoveryEvidence above already drops every user turn
+    before a 'correct' act, so the evidence a reply may lean on is only the
+    correction itself. This plan kept the prior turn's eventKnown across that
+    same boundary, measured on main at 89be7420c: after "My sister cancelled
+    the meeting today." then "No, that's not what I meant.", the evidence
+    carried one turn and the plan still said eventKnown true, so one turn's
+    two halves disagreed on whether the event was still known, and
+    srcJournalReplyAllowed would let "What happened next?" ride on an event
+    the person had just taken back. Only the host's own witness on THIS turn
+    (o.eventKnown true, srcJournalContext) re-establishes it. The line above
+    is left as it was: it reads the process sentence and ignores a witness,
+    and widening it is not this fix. */
+ if(act==='correct'&&o.eventKnown!==true)eventKnown=false;
  var mode='listen',why='ordinary_turn',questionAllowed=true;
  if(o.safe||o.move==='safe'){mode='safety';why='safety';questionAllowed=false;}
  else if(o.quiet||o.move==='vent'||o.move==='pass'||['move_on','vent','listen_pause','decline_question'].indexOf(o.intent)>=0||['decline_question','listen_pause','decline_advice'].indexOf(o.act)>=0){mode='listen';why='boundary';questionAllowed=false;}
@@ -38456,7 +38469,37 @@ function srcConversationRoute(surface,text,o){
    modelEligible:!oldWhy,reason:oldWhy,answer:null,claims:[]};
   // Explicit local planner opt-in for the host when recovery is unavailable.
   // It must not authorize any model call or change legacy transport fields.
-  if(facts.dialogueLocal===true)local.dialogue=srcRecoveryPlan(facts,srcRecoveryAct(facts));
+  if(facts.dialogueLocal===true){
+   var d=local.dialogue=srcRecoveryPlan(facts,srcRecoveryAct(facts));
+   /* ONE DECISION PER TURN, R04 P0-07. This branch answered one turn with
+      two classifiers and never compared them: srcModelEligible and
+      srcModelAct (v1's say, social, lead) decided whether the turn left and
+      what the model was told, and srcRecoveryPlan just above decided what
+      the turn was. Measured on main at 89be7420c: "I would rather not
+      answer that." under an app question came back modelEligible with act
+      'lead' while its own plan said questionAllowed false, so the page spent
+      a model turn whose reply srcModelLead always ends on the walk's
+      question and srcJournalReplyAllowed therefore always holds, and the
+      person was told a reply was held; and "Stop repeating what I say.",
+      planned as repair, went out as 'say', the model told to say the words
+      back to a complaint about exactly that.
+
+      The plan is the decision. v1 has no repair act and no way to say "no
+      question", so where the plan needs either, the turn stays on the
+      device as 'move', the word srcModelEligible already gives a turn
+      Source AI answers itself and one srcModelRouteCount already counts.
+      It only narrows: a turn v1 refused keeps v1's own reason.
+
+      NOT IN THE RECOVERY BRANCH ABOVE, on purpose. There the same two
+      conflicts cannot happen: srcRecoveryAct never answers 'lead', and the
+      recovery transport carries 'correct' and 'complain' as acts. A safety
+      plan is not checked here either, because srcModelEligible and
+      srcRecoveryEligible both refuse o.safe and a 'safe' move first. A
+      clause for a case that cannot arise would be shipped bytes against a
+      packed ceiling this build sat 133 bytes under. tests/srctalk2.js
+      holds the property, safety included, across both branches. */
+   if(local.modelEligible&&(d.move==='repair'||!d.questionAllowed&&local.act==='lead')){
+    local.modelEligible=false;local.reason='move';}}
   return local;}
  if(surface!=='insight')return {surface:surface,identityVersion:identity,
   act:'',modelEligible:false,reason:'route_ineligible',answer:null,claims:[]};
@@ -44922,7 +44965,16 @@ function charSeatState(means,igs,c,out){
  var o=out||{sh:[],lit:[],open:[],pinch:[],bulge:[],pull:[],slow:[],stut:[],ray:[],lk:[],leaks:[]};
  c=clamp(c,0,1);
  for(var k=0;k<7;k++){
-  var sh=charSmooth(CHAR_SEAT_LO,CHAR_SEAT_FULL,means[k]||0), lit=charLit(k,c), ig=clamp(igs&&igs[k]!=null?igs[k]:1,0,1);
+  /* NAMED DEFECT, FIXED 12 DEC. An unanswered seat (igs[k] null) defaulted
+     to ig=1, full integrity, which this very function's own comment above
+     says should not happen: "a seat that has not been answered for does
+     not swell on the strength of a good guess." Defaults to 0 now, the
+     same floor tests/torusaura.js's own independent reference model
+     (specTorus) already used for exactly this reason. tests/torusaura.js's
+     CS probe (reported, not gated) names the before/after; nothing in
+     tests/engine.js gated the old value (checked: every existing assertion
+     here passes a real numeric igs array, never a null element). */
+  var sh=charSmooth(CHAR_SEAT_LO,CHAR_SEAT_FULL,means[k]||0), lit=charLit(k,c), ig=clamp(igs&&igs[k]!=null?igs[k]:0,0,1);
   o.sh[k]=sh; o.lit[k]=lit; o.open[k]=lit*(1-.85*sh);
   o.pinch[k]=.3*Math.pow(sh,1.1);
   o.bulge[k]=.13*Math.pow(1-sh,1.4)*lit*(.35+.65*ig);
@@ -45140,19 +45192,87 @@ function auraAt(a,delta,y){
  var t=clamp((CHAR_POLE_FEET-y)/(CHAR_POLE_FEET+.99),0,1);
  return a.level*q*(AURA_TOP0+(1-AURA_TOP0)*t);}
 
-/* THE CHORD, TORUS AND AURA HALF ONLY. The board's chord-of-function task
+/* THE CHORD. The board's chord-of-function task
    (boards/main/modules/harmonic-unification) is the one read API a surface
    asks instead of calling these one by one, so no second surface re-derives a
-   torus with its own constants. Its amplitude and tone are that task's and
-   are not built here; this holds the two fields the 11 December physics owns,
-   derived from a compute() result every time and never stored. Unread is
-   null, as the auric wire already treats it. The per-height functions
-   (torusRadiusAt, auraAt, charOscAt) stay free functions the renderer calls
-   against .torus and .aura, because they need geometry a reading lacks. */
+   torus with its own constants. It held the torus and the aura alone until
+   12 December, when the amplitude and the tone it left to that task landed
+   beside them. Derived from a compute() result every time and never stored.
+   Unread is null, as the auric wire already treats it. The per-height
+   functions (torusRadiusAt, auraAt, charOscAt) stay free functions the
+   renderer calls against .torus and .aura, because they need geometry a
+   reading lacks.
+
+     torus  torusField of the seven seat weights and integrities, unchanged
+     aura   auricField(r).aura, unchanged
+     mode   the register the tones are read in, CHORD_MODE
+     addr   the 112 in NODES order, {i, key, b, sq, amp, hz}: sq the charge
+            this reading left, 0 to 10, amp the address's power, 0 to 1, and
+            hz its own register tone, or null if it has none
+     hz     the composite: the power weighted mean tone of all 112, to a
+            hundredth of a hertz, or null when no address has any power
+     sabs, cxs, hys, sups
+            one entry per live instance on r, in r's own order,
+            {kind, nm, key, ids, amp, hz}: ids its leaf addresses once each,
+            ascending, amp their mean power and hz their power weighted mean
+            tone, null when no leaf has power. key is sonifyPatternKey, the
+            identity the hum already uses, because a display name alone is
+            not unique
+
+   POWER IS THE CLEAR SHARE SQUARED, ahsOf's own rule taken down from the seat
+   to the address: clear is 1 less sq/10, which is seatRows' open read one
+   address at a time, so the seven means of these powers' roots are exactly
+   the seven shares the signature is built on. Not n.open: that adds the
+   installed pole and reaches 1.18, and ahsOf's input never carried the pole.
+   A loaded address sounds quiet and a released one at its whole level.
+
+   THE CHARGE IS r.SQ, the array compute() returns in NODES order, and not the
+   live n.sq, so the chord is of the reading it was handed even when compute()
+   has run again since. A hand built r without it reads the live field.
+
+   THE TONES ARE THE REGISTER'S, one per address, all 112, ruled by the owner
+   (releaseRegister, engine/data/practice.js), asked through sonifyRegister as
+   the signature asks it. No table is invented here. They are constants of the
+   figure, so they are read once into CHORD_HZ and never per frame.
+
+   A MEAN TONE IS A READING, NOT A CARRIER. sonifyScope rules that a pattern
+   hums its leaves' distinct tones and never an average; that governs what
+   sounds. This is a centroid, the number the signature's hz already is, and
+   nothing here plays it.
+
+   READ ONLY, ONE WAY. Nothing here writes into r, a node, CQ, DQ, SQ, the
+   pull, intention or expression, and nothing calls compute(). */
+var CHORD_MODE='harmonic', CHORD_HZ=null;
+/* harmonic and not linear for the reason ahsOf gives for its seats: the
+   signature must not move when the person's release setting does, so the
+   reading fixes one register rather than following the setting */
+function chordHz(){
+ if(CHORD_HZ)return CHORD_HZ;
+ var out={};
+ NODES.forEach(function(n){var reg=sonifyRegister({kind:'address',id:n.i},CHORD_MODE);
+  out[n.i]=reg&&typeof reg.hz==='number'&&isFinite(reg.hz)?reg.hz:null;});
+ CHORD_HZ=out; return out;}
+/* the power weighted mean tone of a set of addresses, and their mean power.
+   by is the address table keyed by id. An address with no tone adds no
+   weight, so it cannot drag a mean toward a number it does not have. */
+function chordMean(ids,by){
+ var w=0, f=0, a=0;
+ ids.forEach(function(i){var x=by[i]; if(!x)return; a+=x.amp;
+  if(x.hz==null)return; w+=x.amp; f+=x.amp*x.hz;});
+ return {amp:ids.length?a/ids.length:0, hz:w>0?Math.round(f/w*100)/100:null};}
 function chordOf(r){
  if(!r||r.unread)return null;
+ var hz=chordHz(), sq=Array.isArray(r.SQ)&&r.SQ.length===NODES.length?r.SQ:null, by={};
+ var addr=NODES.map(function(n,j){
+  var v=clamp(+(sq?sq[j]:n.sq)||0,0,10), c=1-v/10;
+  return by[n.i]={i:n.i, key:n.k, b:n.b, sq:v, amp:c*c, hz:hz[n.i]};});
+ var rung=function(list){return (list||[]).map(function(o){
+  var ids=sonifyPatternIds(o), m=chordMean(ids,by);
+  return {kind:o.kind, nm:o.nm, key:sonifyPatternKey(o), ids:ids, amp:m.amp, hz:m.hz};});};
  return {torus:torusField(r.seats.map(function(s){return s.weight;}),r.seats.map(function(s){return s.ig;})),
-  aura:auricField(r).aura};}
+  aura:auricField(r).aura, mode:CHORD_MODE, addr:addr,
+  hz:chordMean(addr.map(function(x){return x.i;}),by).hz,
+  sabs:rung(r.sabs), cxs:rung(r.cxs), hys:rung(r.hys), sups:rung(r.sups)};}
 
 /* THE TORUS OSCILLATES, AND VITALITY SETS HOW. Round PE: "its oscillation, a
    breathing of radius and a slow wave along its height, has an amplitude and a
@@ -45245,7 +45365,10 @@ if(typeof module!=='undefined'&&module.exports){
   CHAR_SEAT_Y:CHAR_SEAT_Y, CHAR_POLE_FEET:CHAR_POLE_FEET, CHAR_POLE_CROWN:CHAR_POLE_CROWN,
   TORUS_BLOCK:TORUS_BLOCK, TORUS_IG0:TORUS_IG0, TORUS_EPS:TORUS_EPS, TORUS_RHO:TORUS_RHO,
   TORUS_REACH_FLOOR:TORUS_REACH_FLOOR, TORUS_V_FLOOR:TORUS_V_FLOOR, TORUS_PULL:TORUS_PULL,
-  AURA_P:AURA_P, AURA_CROWN_B:AURA_CROWN_B, AURA_R:AURA_R, AURA_TOP0:AURA_TOP0});}
+  AURA_P:AURA_P, AURA_CROWN_B:AURA_CROWN_B, AURA_R:AURA_R, AURA_TOP0:AURA_TOP0});
+ /* the chord's amplitude and tone half, 12 December, its own block for the
+    same reason the block above has one */
+ Object.assign(module.exports,{chordHz:chordHz, chordMean:chordMean, CHORD_MODE:CHORD_MODE});}
 /* ============================================================
    THE KUNDALINI RISE. Ported 27 October from proto/avatar/rise.js, the
    finished, measured prototype `engine/plan.js`'s own comment already names:

@@ -126,6 +126,27 @@ Then LOOK at the images. Reading CSS is not reviewing a screen.
 
 ## Rules learned the expensive way
 
+**The claude.ai Artifact board is never written to again. `WHATS-RUNNING.md` is
+the only board, permanently. Ruled 12 December, after it cost him a night's
+sleep twice.** A write to that Artifact (`https://claude.ai/artifact/
+Mp6ZS8AZjcqhp9r9c3NZJu`, "Atuned, what's running") shows him a live "Allow
+Claude to edit the data" prompt in the app. He is not always there to click
+it. Two separate times the same night, a write sat on that unanswered prompt
+for most of an hour while he slept, and he woke up to a board that looked
+exactly like nothing had happened, after real work had. His words, the second
+time: "had I gone back to sleep, you just would have fucked up my whole night
+again. Again." This is not a preference or a tooling inconvenience to work
+around with retries or by timing writes for when he's likely awake: the
+Artifact is permanently retired as a status surface, full stop, no exception
+for a module doc, a task list, or anything else that used to live there.
+`WHATS-RUNNING.md`, committed to git in this repo, is the only board a
+session reports status through. A git push needs no approval from him, ever,
+which is the whole reason it is the permanent fix and not a one-time
+workaround: read `WHATS-RUNNING.md` before writing to it, same discipline as
+`DECISIONS.md` and `TASKS.md`, and push there. The old Artifact may still be
+read for historical reference (task lists written before 12 December), never
+written to, by any session, for any reason, again.
+
 **This section used to only grow by someone remembering to write it down.**
 `.claude/skills/skill-observer/SKILL.md`, built 26 November, is this project's
 own version of a task observer: at the end of a round, or when asked to check

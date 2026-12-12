@@ -33,94 +33,6 @@
 /* which span the integrity chart is showing. its own, not the compass's, so
    a person looking at a year here does not change what the compass shows. */
 var SUM_SPAN='quarter';
-/* ---- the strip. all analytics at a glance, which is what was asked for. ---- */
-function sumGlance(r,noCQ){
- var acc=(typeof accuracy==='function')?accuracy(r):null;
- var e=(r.X+r.Y+r.Z)/3;
- var U={unread:r.unread};
- var row=[
-  /* the glance row's coherence ring reads the tier too, for the same reason */
-  /* A PERCENT IS ALREADY OUT OF A HUNDRED. The third line read "of 100" under
-     every figure that already ends in a percent sign, which is the same
-     number's scale said twice on one tile, the "of the same 90 days" he struck
-     (V17), and the third tier small print he named in GX: "I don't need this
-     like third tier tiny information that no one's ever going to read." The
-     line stays only where the figure has no unit of its own, which is where
-     the scale is information. */
-  /* EVERY TILE PRINTS ITS RING, 17 October, percent phase 2. Each row is
-     [label, seat, fill, figure, title, small print]; the fill is pct(kind) and
-     the figure is fmtPct(kind) off the same value (engine/pct.js), so the arc
-     and the pill are one reading. Before this the ring of carried depth drew
-     SQm*10 and its pill printed SQm to one decimal, pole and energy printed
-     two, and coherence and the shadow printed bare under round PQ, which the
-     16 October ruling supersedes for both, his words: "Instead of 0.0, site
-     wide, we need to convert those numbers into percent." Nought, or a
-     profile nothing has been read for, prints the dash. */
-  ['coherence', r.darkB, pct('cq',r.CQ)||0, fmtPct('cq',r.CQ,U), 'How closely you keep the 21 laws, all added up.',
-   '', TIERCOL[r.tier]],
-  /* THE LABEL SAID 0 TO 10 AND THE NUMBER GOES PAST 54. Measured across the
-     roster: Gordon 54.7, Tomas 45.9, Ana 22.8. It is a sum over every address
-     carrying, so it has no ceiling of ten or of anything else, and a stated
-     range the data walks straight through is a lie on the surface.
-
-     The ring was a second half of the same lie: r.DQ*10 clamped at 100, so
-     every profile past ten drew an identical full ring.
-
-     BOTH ARE FIXED BY THE RULING OF 25 SEPTEMBER rather than here. DQ is the
-     total shadow on all 112 over the most they can hold, so it has a ceiling
-     of 100 and the ring is the figure, on the same scale as coherence. */
-  ['shadow weight', 'Root', pct('dq',r.DQ)||0, fmtPct('dq',r.DQ,U),
-   'All the charge on your 108 addresses and 4 field anchors, against the most they could hold.',
-   ''],
-  /* THIS PRINTED THE OPPOSITE OF WHAT IT MEASURES. It was labelled "installed"
-     and glossed "what has been filled in". SQm is built in compute.js from
-     sum+=n.sq over the loaded addresses, and n.sq is HELD charge: an address
-     joins `loaded` precisely because it is carrying. Installed is the other
-     pole, n.rep, and it is not in this figure at all. So the second screen of
-     the product printed a person's carried load and told them it was the part
-     of them that had been filled in, which is not a wording problem, it is a
-     reading that says the reverse of the truth. */
-  ['carried depth', 'Root', pct('weight',r.SQm)||0, fmtPct('weight',r.SQm,U),
-   'How deep the charge runs, on average, across the addresses carrying it.', ''],
-  /* and this said 0 to 1 while reading 8.49. It is a mean of values clamped
-     to 0 and 10, so ten is the ceiling and always was. */
-  ['pole', 'Heart', pct('pole',r.poleMean)||0, fmtPct('pole',r.poleMean,U),
-   'How much of each opposite is installed, on average, across the body.', ''],
-  ['energy', 'Solar', pct('energy',e)||0, fmtPct('energy',e,U),
-   'The average of vitality, awareness and will.', '']];
- /* THE TOLERANCE CAME OFF THIS ROW TOO. It read "of 100, plus or minus 11"
-    on the third line of a glance tile, which is the smallest place in the
-    product and the last place a lab readout belongs. Ruled with the rest of
-    the class. The scale stays: every number says what it is out of, and that
-    rule is the reason the third line exists at all. */
- if(acc)row.push(['identification','3rd Eye',pct('accuracy',acc.pct)||0,fmtPct('accuracy',acc.pct,U),
-  'How much of you the instrument has actually measured.','']);
- /* SUPERSEDED ON 2 OCTOBER, CO-31: the third line no longer carries "of 10" or
-    "of 1". A count against a total is a score at any scale, and he read it as
-    one. What follows is the ruling it replaced.
-
-    THE SCALE IS ON THE SCREEN, NOT IN A TOOLTIP. Two rulings meet here and
-    both were being broken by the same line.
-
-    "You read 13, what does that mean." Every number says what it is out of.
-    This row printed 8.49 beside the word pole and 0.83 beside the word
-    energy, on two different scales, with nothing to measure either against.
-
-    And a title attribute is not an answer, because a phone has no hover. Eight
-    definitions in this product live only in a title and a person on a phone
-    can reach none of them. The scale is now a third line in the button, where
-    everybody can see it, and the title keeps the longer sentence. */
- return '<div class="s-glance">'+row.filter(function(x){return !(noCQ&&x[0]==='coherence');}).map(function(x){
-  return '<button type="button" class="s-gl" data-gl="'+esc(x[0])+'" title="'+esc(x[4])+'">'
-   +cr(x[1],x[2],{size:'sm',label:x[0],raw:x[3],color:x[6]||undefined,
-     /* A READING WHERE HIGH IS THE GOOD END NEVER PRINTS RED. Ruled: "96 per
-        cent flow accuracy and yet it is red. Red is a colour of danger. That
-        is bad colouring." cr reddens anything past ninety, which is correct
-        for shadow weight and exactly backwards for coherence, energy and
-        identification. */
-     hot:(x[0]==='shadow weight'||x[0]==='carried depth')?undefined:false})
-   +'<span class="s-gl-k">'+esc(x[0])
-   +'<em class="s-gl-s">'+esc(x[5]||'')+'</em></span></button>';}).join('')+'</div>';}
 
 /* ---- the story. three paragraphs, in the instrument's voice. ----
 
@@ -356,46 +268,6 @@ function sumStory(r){
  return '<div class="s-story"><div class="pm-eye">Reading</div>'
   +sumStoryParts(r).map(function(t){return '<p class="s-p">'+t+'</p>';}).join('')
   +'</div>';}
-
-/* ---- structures at a glance. the right hand panel. ---- */
-/* hot is handed in because these rows carry two opposite kinds of reading.
-   A mask weight and a seat load are charge, where high is the cost. An
-   archetype share is a proportion of a blueprint, where high is only how
-   much of the blueprint it is. The alarm colour belongs to the first kind
-   and nowhere near the second. */
-function sumStructRow(nm,sub,band,pct,raw,glyph,data,hot){
- return '<button type="button" class="s-row"'+(data||'')+'>'
-  +cr(band,pct,{size:'sm',raw:raw,glyph:glyph,label:nm,hot:hot})
-  +'<span class="s-row-t"><b>'+esc(nm)+'</b>'+(sub?'<em>'+esc(sub)+'</em>':'')+'</span></button>';}
-function sumSeats(){
- /* the seats. load is measured and the ring is the load. */
- var seats=flSeats().filter(function(x){return x.load>0;})
-  .sort(function(a,b){return b.load-a.load;}).slice(0,4);
- if(!seats.length)return '';
- /* "Where it sits" labelled a list of body places with a pronoun that has
-    nothing to point back to. His words, GX: "'where it sits, crown, third
-    eye, throat,' and then the patterns underneath, I don't understand the
-    screen." A label names the slot, and this slot is the four seats carrying
-    the most, sorted by load. "In the body" is already the axes' eyebrow on
-    this page, and ui/mapshelf.js already calls the top one "Heaviest seat". */
- return '<div class="pm-eye">Heaviest points</div>'+seats.map(function(x){
-   /* and a seat says what a closed one does rather than the word closed */
-   return sumStructRow(x.p.n,
-    x.held?'shut, so charge sits under it':'open, so charge passes through',
-    x.p.n,
-    pct('seatload',x.load)||0, fmtPct('seatload',x.load), null,
-    ' data-seat="'+esc(x.p.n)+'"');}).join('');}
-function sumChain(r){
- /* the chain. counts, never against a total. */
- /* ONLY THE RUNGS THE PLAN CAN SEE ARE COUNTED, and the first one it cannot is
-    said to be locked: a "0" under saboteurs on a person who has some would be
-    a false count, and a row of four zeros says the chain is empty. */
- return '<div class="pm-eye">The chain</div><div class="s-chain">'
-  +[['saboteurs',r.sabs.length,'sab'],['complexes',r.cxs.length,'cx'],
-    ['hyper',r.hys.length,'hy'],['super',r.sups.length,'sup']].filter(function(x){
-   return lockSees(x[2]);}).map(function(x){
-   return '<span class="s-ch"><b>'+x[1]+'</b>'+x[0]+'</span>';}).join('')+'</div>'
-  +(r.locked&&r.locked.length?lockPanelHtml(r.locked[0],{brief:true}):'');}
 
 /* ---- the spiritual layer. glyphs, no boxes. ----
    The owner ruled the little boxes out and icons in: a sign, an animal with
@@ -693,19 +565,6 @@ function sumMarks(B,r){
  return C?'<div class="sg-marks" data-grp="marks"><div class="pm-eye">The celestial layer</div>'
   +sumChips(C)+'</div>':'';}
 var SUM_OPEN={};
-/* THE NINE, AS THE PERSON'S OWN SET. Nine cells in a fixed order, three by
-   three, each with its mark, the place in the body it is felt and the weight.
-   A fixed order because a slot keeps its place and the value carries the
-   state: a person finds Fear where Fear was. */
-function sumNine(){
- var C=(typeof CHILD!=='undefined')?CHILD:[]; if(!C.length)return '';
- var top=C.map(function(c){return +(S.charge[c.nm]||0);});
- var mx=Math.max.apply(null,top);
- return '<div class="sg-nine">'+C.map(function(c,i){var sq=top[i];
-  return '<div class="sg-n'+(sq>0&&sq===mx?' top':'')+'" data-nine="'+esc(c.nm)+'">'
-   /* the charge on the axis as a percent, 17 October, percent phase 2 */
-   +cr(c.seat,pct('charge',sq)||0,{size:'sm',raw:fmtPct('charge',sq),glyph:'<path d="'+c.ic+'"/>',label:c.nm})
-   +'<span class="sg-n-t"><b>'+esc(c.nm)+'</b><em>'+esc(c.loc)+'</em></span></div>';}).join('')+'</div>';}
 /* THE DAY SLOT MOVED TO THE SIDE. It stood here, under the story and above
    the output row, full width, holding nothing until the daily summary was
    built. It was built on 2 October in ui/daily.js, and it went to this page's
@@ -872,7 +731,12 @@ function sumFull(r){
     left rail's bars now (ui/sumstack.js). The masks, the seats, the binds and
     integrity over time are Analytics. The functions stay, because Analytics,
     the unread page, personas and the gates still call sumNum, sumChips,
-    sumMarks, sumGlance, sumIg, sumConverge and sumOutput by name. Your
+    sumMarks, sumIg, sumConverge and sumOutput by name. sumGlance, sumSeats,
+    sumChain, sumNine and the row sumStructRow drew them with were in that
+    list or beside it and had no caller at all, measured 12 December by a
+    whole word search over atuned_src, tests and tools with comments set
+    aside; they went to make room under the packed ceiling for the chord's
+    amplitude and tone (engine/charfield.js chordOf). Your
     Patterns, which sumLoopSlot drew here, has no other home since the Field's
     copy went on 14 November, so it is off the product's screens and the
     engine's loopRead stays. Today's summary (#sumday) is no longer painted
@@ -888,7 +752,8 @@ function sumFull(r){
    (sumFull) and no test depends on it (tests/dailyui.js's duplicate-sentence
    probe runs on the page as rendered, not on this function, so it still
    covers the page with sumAxes gone), so it is removed rather than left
-   calling nothing. The nine still read here through sumNine() alone.
+   calling nothing. The nine still read here through sumNine() alone, until
+   sumNine itself lost its last caller and went, 12 December.
    ============================================================ */
 
 
