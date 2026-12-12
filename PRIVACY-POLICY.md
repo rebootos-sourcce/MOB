@@ -1,6 +1,6 @@
 # Privacy
 
-Last changed 5 December 2026.
+Last changed 11 December 2026.
 
 ## 1. Who we are
 
@@ -14,6 +14,7 @@ Write to hello@atuned.world about anything on this page.
 
 - What you type in the app is saved in your browser, on your device. That includes your name, your birth details, your stories and your answers.
 - Your profile name is not sent as a separate field. Text you send for speech or Help can itself contain identifying details.
+- If you log in and turn on **Keep my record on my account**, a copy of your record, without your name, is kept on our server so it opens on your other devices. It is off until you turn it on, and turning it off removes the copy.
 - A first visit sends our server a random code made for this browser and the topic you pick, and later a mark for each step you finish.
 - An account sends our server your email and your password.
 - The AI voice that reads a release out loud sends the lines it needs to OpenAI, a company that turns text into speech. In Audiobook mode it may also request the next line before you hear it. A line can contain personal pattern words. Voice is on unless you turn it off; choosing Audiobook enables it.
@@ -38,7 +39,7 @@ It holds:
 - the avatar, which is the figure that stands for you in the app, and the purpose you set, which is what you said you are becoming
 - the name of your plan, and never a card
 
-We do not keep a server copy of your local record through the speech feature. Text sent through the features in section 4 is a separate matter. If you clear your browser's data or lose the device, your local record is gone unless you copied it with Export this record (section 8).
+We do not keep a server copy of your local record through the speech feature. Text sent through the features in section 4 is a separate matter. We also do not have a copy of your record through any other feature unless you turn on **Keep my record on my account** (section 4). Without that, if you clear your browser's data or lose the device, your local record is gone unless you copied it with Export this record (section 8).
 
 Your local record is not a public profile. The app has no way to show your full record to anyone yet. If we add one, it will work only after you say yes, it will list who can see what, and one press will take it back.
 
@@ -55,6 +56,7 @@ The app and the pages load no ads, no tracking tools, no outside fonts and no ou
 | You open the app for the first time, and the opening starts | A random code made for this browser. Then the topic you pick under What brought you here, such as grief or money. Then a mark when you finish the opening, finish your first release, or answer What changed. What you answered is not sent. | Our server, which keeps it in a database run by Supabase | So this first visit, and the starter gift that comes with it, can join your account if you make one. The starter gift is a set of free patterns to release. |
 | You make an account or log in | Your email and your password. Then the random code from your first visit, which joins the topic and the marks to your account. | Our server, run by Cloudflare | To open your account and keep you logged in. |
 | You open the app while logged in | Your sign in, which is a long random key our server gave you | Our server | So the app shows your plan. |
+| You turn on Keep my record on my account, under Settings, Account, and then every half minute while you are logged in with it on | A copy of your record: your stories, answers, readings, snapshots, imprints, releases, practices, avatar, purpose, plan and birth details. Not the name you enter: that is taken off first. | Our server, which seals the copy with a key before it stores it, in its database run by Cloudflare | So your record opens on any device you log in on. Nothing is sent until you turn it on. Turn it off and the copy is removed. |
 | You press Forgot your password | Your email | Our server, then Resend, a company that sends email | Resend sends a link to that email. The link works once, for one hour. |
 | The voice reads a release | The line to be spoken, which may name one of your patterns, and in Audiobook mode the next line prepared in advance. Our server also receives your sign-in key or a random browser code. | Our server, which passes the requested text, voice and speaking instructions to OpenAI | To generate AI narration. We do not send your email, account ID, browser code or IP address to OpenAI as part of the speech request. The text itself may contain identifying details. Turn Voice off to stop new Release narration requests; this does not recall text already sent. |
 | You press Record to speak a story | The sound of your voice | Your browser's maker, and not us. Chrome sends it to Google and Edge sends it to Microsoft. Other browsers may do the same. | To turn what you say into text. We never get the sound. Type instead and nothing is sent. |
@@ -70,7 +72,7 @@ Every time your browser reaches our site or our server, it carries your IP addre
 
 ## 5. The companies that help run Atüned
 
-- **Cloudflare** hosts atuned.world, runs our server, and holds our main database. It sees every request, with your IP address.
+- **Cloudflare** hosts atuned.world, runs our server, and holds our main database, which includes the sealed copy of your record if you turn on Keep my record on my account. It sees every request, with your IP address.
 - **Supabase** runs the database that holds your first visit: the random code, the topic, the marks and the starter gift.
 - **OpenAI** generates AI speech from the requested text, and, only after you say yes, writes Source AI's replies from the one turn described in section 4. Its published API data controls say speech inputs are not used for training by default and abuse-monitoring logs may be retained for up to 30 days, with exceptions for legal or safety requirements. See [OpenAI API data controls](https://developers.openai.com/api/docs/guides/your-data). We do not promise zero retention.
 - **Resend** sends the password reset email. It gets your email address and the link.
@@ -89,8 +91,9 @@ Each company handles what it gets under its own privacy policy. They are based i
 - **Voice counts.** How many letters the voice spoke each day, for about two days. Not the lines.
 - **Reply counts.** How many written replies a scrambled browser code and a scrambled IP address got in a month, until the month after it ends. Not the words and not the replies.
 - **An error log.** What broke on our server and where. It holds no story text.
+- **Your record, only if you turned on Keep my record on my account.** The copy section 4 describes, sealed with a key, under your account. It never holds the name you enter. The people who run Atüned hold the key, so they can open it to fix a fault or answer you, and for nothing else.
 
-Our server does not keep your name, your birth details, your stories or your answers. We share nothing for research, and no research sharing is offered. Nobody at Atüned can see what stays on your device. The people who run Atüned can see what our server keeps, so they can fix faults and answer you.
+Our server never keeps your name. Unless you turn on Keep my record on my account, it does not keep your birth details, your stories or your answers either. We share nothing for research, and no research sharing is offered. Nobody at Atüned can see what stays on your device. The people who run Atüned can see what our server keeps, so they can fix faults and answer you.
 
 ## 7. How long we keep it
 
@@ -105,6 +108,7 @@ Our server does not keep your name, your birth details, your stories or your ans
 | Voice text sent to OpenAI | Subject to OpenAI's API data controls described in section 5. Our speech route does not store a shared audio cache or the spoken text. |
 | Reply counts | Until the month after the count's month ends |
 | A turn sent to OpenAI for a written reply | Our server stores neither the turn nor the reply. What OpenAI keeps is under its own API terms (section 5). |
+| Your synced record copy, if Keep my record on my account is on | Until you turn it off or delete the account, either of which removes it |
 | A first visit that joined an account | Until you delete the account |
 | A first visit that never joined an account | No end date is set yet. It holds the random code, the topic and the marks, and nothing that names you. |
 | The activity list | 24 months after you delete the account, under the random account code and with no email |
@@ -121,7 +125,9 @@ Our server does not keep your name, your birth details, your stories or your ans
 
 **Delete what is on your device.** Settings, Privacy, Delete this record. It is gone from this browser at once, and it cannot be undone.
 
-**Delete your account.** Settings, Account, Delete this account. It first stops any paid plan. Then it deletes from our server your email, your password, your sign ins, your voice counts and your first visit at Supabase. Two things are kept: the activity list (section 7), and Stripe's record of your past payments if you ever paid. If the first visit cannot be deleted at that moment, the app says so and our server tries again every hour until it is gone. Deleting the account does not touch the record on your device. Delete this record does that.
+**Delete your account.** Settings, Account, Delete this account. It first stops any paid plan. Then it deletes from our server your email, your password, your sign ins, your voice counts, your synced record copy if Keep my record on my account was on, and your first visit at Supabase. Two things are kept: the activity list (section 7), and Stripe's record of your past payments if you ever paid. If the first visit cannot be deleted at that moment, the app says so and our server tries again every hour until it is gone. Deleting the account does not touch the record on your device. Delete this record does that.
+
+**Turn off Keep my record on my account.** Settings, Account. The copy on our server is removed. The record on your device is not touched.
 
 **Correct.** Change anything you entered, in the app. To change your email, write to us.
 

@@ -158,6 +158,7 @@ if(typeof module!=='undefined'&&module.exports){
                   intentionRead:intentionRead, INTENT_DAYS:INTENT_DAYS,
                   streakRead:streakRead, pracDays:pracDays, pracDay:pracDay, STREAK_MEANS:STREAK_MEANS,
                   remindDue:remindDue, REMIND_GAP:REMIND_GAP, ladderKeep:ladderKeep,
+                  syncAtRisk:syncAtRisk, syncAtRiskAny:syncAtRiskAny,
   /* points, engine/progress.js */PG_V:PG_V, PG_RULE:PG_RULE, PG_RATES:PG_RATES, PG_CAP:PG_CAP, PG_ACTS:PG_ACTS,
                   progressBlank:progressBlank, progressValidate:progressValidate, progressEvents:progressEvents,
                   progressSettle:progressSettle, progressApply:progressApply, pointsRead:pointsRead, progressWhy:progressWhy,

@@ -1,6 +1,6 @@
 # Consumer health data
 
-Last changed 28 November 2026.
+Last changed 12 December 2026.
 
 ## 1. Who this is from, and what it covers
 
@@ -12,7 +12,7 @@ The [Privacy](privacy.html) page covers everything else.
 
 ## 2. What we collect, and why
 
-Most of what you enter never reaches us. Your profile fields, stories, answers and readings stay on your device, except for the text you send through features described below. Text can contain identifying details.
+Most of what you enter never reaches us. Your profile fields, stories, answers and readings stay on your device, except for the text you send through features described below, or your whole record if you turn on Keep my record on my account. Text can contain identifying details.
 
 This is what can reach us, or pass through our server:
 
@@ -20,6 +20,7 @@ This is what can reach us, or pass through our server:
 |---|---|
 | The topic you pick on a first visit, such as anxiety, grief or pain | To join your first visit, and the free patterns that come with it, to your account if you make one |
 | A mark when you finish the opening, finish your first release, or answer What changed. Never what you answered. | The same |
+| If you turn on Keep my record on my account, under Settings, Account: a copy of your stories, answers, readings, snapshots, imprints, releases, practices, avatar, purpose and birth details. Never the name you enter. | So your record opens on any device you log in on. Off until you turn it on; turning it off removes the copy. |
 | The lines requested for AI narration in a release, which may name your patterns. Audiobook mode may request the next line in advance. | To say the line out loud. Our server passes the text, voice and speaking instructions to OpenAI; the speech route does not store the text or a shared audio cache. |
 | What you write when you send a comment, a question or a report from Help, if it says something about your health | So our team can read it. It goes to a channel on our Discord server, and anyone who can read that channel can read it. |
 
@@ -35,7 +36,7 @@ We do not sell consumer health data. We do not give it to any other company for 
 
 These companies handle it for us, and only to run Atüned:
 
-- **Cloudflare** runs our server, so everything above passes through it.
+- **Cloudflare** runs our server, so everything above passes through it, and holds the sealed copy of your record if you turn on Keep my record on my account.
 - **Supabase** holds the topic and the marks from your first visit.
 - **OpenAI** receives the requested narration text, voice and speaking instructions, not your account ID, email, browser code or IP address as separate fields. Text may itself contain identifying details. Its published API data controls describe no training by default and up to 30 days of abuse-monitoring retention, subject to exceptions. See [OpenAI API data controls](https://developers.openai.com/api/docs/guides/your-data).
 - **Discord** holds what you send from Help, in a channel on our Discord server, and anyone who can read that channel can read it.
@@ -44,7 +45,7 @@ If you press Record to speak a story, your browser's maker turns the sound into 
 
 ## 5. Your choice
 
-The opening says what it sends before you pick a topic. Picking a topic is your choice. Press Not now and no topic is sent. Turn Voice off in the release panel to stop new Release narration requests. Choosing Audiobook enables Voice. Turning it off cannot recall text that was already sent.
+The opening says what it sends before you pick a topic. Picking a topic is your choice. Press Not now and no topic is sent. Turn Voice off in the release panel to stop new Release narration requests. Choosing Audiobook enables Voice. Turning it off cannot recall text that was already sent. Keep my record on my account, under Settings, Account, is off until you turn it on; turning it off removes the copy on our server.
 
 ## 6. Your rights
 
@@ -55,7 +56,7 @@ You may:
 - take back a yes you gave
 - have it deleted
 
-**Deleting.** Settings, Account, Delete this account deletes your first visit at Supabase along with the account. If you never made an account, your first visit sits under a random code and nothing that names you, so we cannot tell which one is yours.
+**Deleting.** Settings, Account, Delete this account deletes your first visit at Supabase, your synced record copy if Keep my record on my account was on, along with the account. If you never made an account, your first visit sits under a random code and nothing that names you, so we cannot tell which one is yours.
 
 ## 7. How to use a right, and how to appeal
 
