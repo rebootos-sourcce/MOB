@@ -13522,8 +13522,10 @@ var PCT_KIND={
              say:'will'},
  radiance:  {lo:0, hi:1, src:'engine/compute.js', find:'const radiance=Math.sqrt(X*X+Y*Y+Z*Z)/Math.sqrt(3);',
              say:'radiance, vitality, awareness and will together'},
- /* ui/summary.js:76, the mean of the three above */
- energy:    {lo:0, hi:1, src:'ui/summary.js', find:'var e=(r.X+r.Y+r.Z)/3;',
+ /* the mean of the three above, as the Energy drill prints it. This cited
+    ui/summary.js's glance strip until 12 December, when that strip went with
+    no caller left and the drill became the one place the mean is taken. */
+ energy:    {lo:0, hi:1, src:'ui/drills.js', find:'var mean=(r.X+r.Y+r.Z)/3;',
              say:'energy, the mean of vitality, awareness and will'},
  /* compute.js:280, the bell normalised by its own top, so 10 pulls 1, and
     PULL is the mean of it over the 112 (compute.js:447) */
@@ -45149,19 +45151,87 @@ function auraAt(a,delta,y){
  var t=clamp((CHAR_POLE_FEET-y)/(CHAR_POLE_FEET+.99),0,1);
  return a.level*q*(AURA_TOP0+(1-AURA_TOP0)*t);}
 
-/* THE CHORD, TORUS AND AURA HALF ONLY. The board's chord-of-function task
+/* THE CHORD. The board's chord-of-function task
    (boards/main/modules/harmonic-unification) is the one read API a surface
    asks instead of calling these one by one, so no second surface re-derives a
-   torus with its own constants. Its amplitude and tone are that task's and
-   are not built here; this holds the two fields the 11 December physics owns,
-   derived from a compute() result every time and never stored. Unread is
-   null, as the auric wire already treats it. The per-height functions
-   (torusRadiusAt, auraAt, charOscAt) stay free functions the renderer calls
-   against .torus and .aura, because they need geometry a reading lacks. */
+   torus with its own constants. It held the torus and the aura alone until
+   12 December, when the amplitude and the tone it left to that task landed
+   beside them. Derived from a compute() result every time and never stored.
+   Unread is null, as the auric wire already treats it. The per-height
+   functions (torusRadiusAt, auraAt, charOscAt) stay free functions the
+   renderer calls against .torus and .aura, because they need geometry a
+   reading lacks.
+
+     torus  torusField of the seven seat weights and integrities, unchanged
+     aura   auricField(r).aura, unchanged
+     mode   the register the tones are read in, CHORD_MODE
+     addr   the 112 in NODES order, {i, key, b, sq, amp, hz}: sq the charge
+            this reading left, 0 to 10, amp the address's power, 0 to 1, and
+            hz its own register tone, or null if it has none
+     hz     the composite: the power weighted mean tone of all 112, to a
+            hundredth of a hertz, or null when no address has any power
+     sabs, cxs, hys, sups
+            one entry per live instance on r, in r's own order,
+            {kind, nm, key, ids, amp, hz}: ids its leaf addresses once each,
+            ascending, amp their mean power and hz their power weighted mean
+            tone, null when no leaf has power. key is sonifyPatternKey, the
+            identity the hum already uses, because a display name alone is
+            not unique
+
+   POWER IS THE CLEAR SHARE SQUARED, ahsOf's own rule taken down from the seat
+   to the address: clear is 1 less sq/10, which is seatRows' open read one
+   address at a time, so the seven means of these powers' roots are exactly
+   the seven shares the signature is built on. Not n.open: that adds the
+   installed pole and reaches 1.18, and ahsOf's input never carried the pole.
+   A loaded address sounds quiet and a released one at its whole level.
+
+   THE CHARGE IS r.SQ, the array compute() returns in NODES order, and not the
+   live n.sq, so the chord is of the reading it was handed even when compute()
+   has run again since. A hand built r without it reads the live field.
+
+   THE TONES ARE THE REGISTER'S, one per address, all 112, ruled by the owner
+   (releaseRegister, engine/data/practice.js), asked through sonifyRegister as
+   the signature asks it. No table is invented here. They are constants of the
+   figure, so they are read once into CHORD_HZ and never per frame.
+
+   A MEAN TONE IS A READING, NOT A CARRIER. sonifyScope rules that a pattern
+   hums its leaves' distinct tones and never an average; that governs what
+   sounds. This is a centroid, the number the signature's hz already is, and
+   nothing here plays it.
+
+   READ ONLY, ONE WAY. Nothing here writes into r, a node, CQ, DQ, SQ, the
+   pull, intention or expression, and nothing calls compute(). */
+var CHORD_MODE='harmonic', CHORD_HZ=null;
+/* harmonic and not linear for the reason ahsOf gives for its seats: the
+   signature must not move when the person's release setting does, so the
+   reading fixes one register rather than following the setting */
+function chordHz(){
+ if(CHORD_HZ)return CHORD_HZ;
+ var out={};
+ NODES.forEach(function(n){var reg=sonifyRegister({kind:'address',id:n.i},CHORD_MODE);
+  out[n.i]=reg&&typeof reg.hz==='number'&&isFinite(reg.hz)?reg.hz:null;});
+ CHORD_HZ=out; return out;}
+/* the power weighted mean tone of a set of addresses, and their mean power.
+   by is the address table keyed by id. An address with no tone adds no
+   weight, so it cannot drag a mean toward a number it does not have. */
+function chordMean(ids,by){
+ var w=0, f=0, a=0;
+ ids.forEach(function(i){var x=by[i]; if(!x)return; a+=x.amp;
+  if(x.hz==null)return; w+=x.amp; f+=x.amp*x.hz;});
+ return {amp:ids.length?a/ids.length:0, hz:w>0?Math.round(f/w*100)/100:null};}
 function chordOf(r){
  if(!r||r.unread)return null;
+ var hz=chordHz(), sq=Array.isArray(r.SQ)&&r.SQ.length===NODES.length?r.SQ:null, by={};
+ var addr=NODES.map(function(n,j){
+  var v=clamp(+(sq?sq[j]:n.sq)||0,0,10), c=1-v/10;
+  return by[n.i]={i:n.i, key:n.k, b:n.b, sq:v, amp:c*c, hz:hz[n.i]};});
+ var rung=function(list){return (list||[]).map(function(o){
+  var ids=sonifyPatternIds(o), m=chordMean(ids,by);
+  return {kind:o.kind, nm:o.nm, key:sonifyPatternKey(o), ids:ids, amp:m.amp, hz:m.hz};});};
  return {torus:torusField(r.seats.map(function(s){return s.weight;}),r.seats.map(function(s){return s.ig;})),
-  aura:auricField(r).aura};}
+  aura:auricField(r).aura, mode:CHORD_MODE, addr:addr,
+  hz:chordMean(addr.map(function(x){return x.i;}),by).hz,
+  sabs:rung(r.sabs), cxs:rung(r.cxs), hys:rung(r.hys), sups:rung(r.sups)};}
 
 /* THE TORUS OSCILLATES, AND VITALITY SETS HOW. Round PE: "its oscillation, a
    breathing of radius and a slow wave along its height, has an amplitude and a
@@ -45254,7 +45324,10 @@ if(typeof module!=='undefined'&&module.exports){
   CHAR_SEAT_Y:CHAR_SEAT_Y, CHAR_POLE_FEET:CHAR_POLE_FEET, CHAR_POLE_CROWN:CHAR_POLE_CROWN,
   TORUS_BLOCK:TORUS_BLOCK, TORUS_IG0:TORUS_IG0, TORUS_EPS:TORUS_EPS, TORUS_RHO:TORUS_RHO,
   TORUS_REACH_FLOOR:TORUS_REACH_FLOOR, TORUS_V_FLOOR:TORUS_V_FLOOR, TORUS_PULL:TORUS_PULL,
-  AURA_P:AURA_P, AURA_CROWN_B:AURA_CROWN_B, AURA_R:AURA_R, AURA_TOP0:AURA_TOP0});}
+  AURA_P:AURA_P, AURA_CROWN_B:AURA_CROWN_B, AURA_R:AURA_R, AURA_TOP0:AURA_TOP0});
+ /* the chord's amplitude and tone half, 12 December, its own block for the
+    same reason the block above has one */
+ Object.assign(module.exports,{chordHz:chordHz, chordMean:chordMean, CHORD_MODE:CHORD_MODE});}
 /* ============================================================
    THE KUNDALINI RISE. Ported 27 October from proto/avatar/rise.js, the
    finished, measured prototype `engine/plan.js`'s own comment already names:
