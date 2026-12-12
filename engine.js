@@ -46088,10 +46088,10 @@ function archExprAll(){return ARCH.map(function(a,i){return archExpr(i);});}
    a second way.
 
    affinity() never actually returns twelve zeros on a real build: a
-   blueprint always leaves something under it (engine/core.js, coreAt). The
-   equal-twelfths fallback below only answers a call made before any
-   blueprint exists at all, the same guard affinity() keeps for its own
-   early call. */
+   blueprint always leaves something under it (engine/core.js, affinity's
+   own domain fallback). The equal-twelfths fallback below only answers a
+   call made before any blueprint exists at all, the same guard affinity()
+   keeps for its own early call. */
 function affinityShare(){
  var a=affinity(), sum=a.reduce(function(x,y){return x+y;},0);
  return sum>0?a.map(function(v){return v/sum;}):a.map(function(){return 1/a.length;});}

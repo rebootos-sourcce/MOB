@@ -39,10 +39,43 @@
    under the release bed's 0.025 in each ear (BED_GAIN) and well under every
    fitting. It is a first value for the sound seat to tune by ear, which
    cannot be done in a headless browser.
+
+   THE TEXTURE, 12 December. Lance heard an A/B demo of tone textures and
+   picked the one with "more energy... that singing bowl". The demo was one
+   isolated note. The sound director reviewed it for the live hum, where the
+   field is usually several pitches at once, and found the literal recipe
+   would clip and judder at scale: overtones on every voice of a group stack
+   into intervals nobody chose, a reverb per voice multiplies the convolution
+   cost by the voice count, and its lowpass sweep did nothing audible at the
+   real seat pitches, or sounded uneven across them. His spec, built here:
+
+   - Every voice carries three sines, the tone, its octave and its fifth, and
+     never gains or loses one. Only their gains move, so a tone kept across a
+     scope change still keeps its oscillators.
+   - The octave and fifth sound only while exactly one tone sounds. His
+     harmony rule: they are safe when the result is one pitch, and nowhere
+     else. With two or more tones they sit at zero and the hum is today's
+     bare sines.
+   - Alone, a new tone swells to 1 : 0.175 : 0.15 on INSH_RISE, and from 0.6 s
+     eases to 1 : 0.09 : 0.075 on a 0.9 s curve. Every weight is divided by
+     INSH_NORM, 1.026, so the three together play as loud as the bare sine
+     did. A tone already sounding when the count changes does not swell again:
+     it glides straight to the settled weights, or to zero, on INSH_FADE.
+   - One reverb send per context, built once in insHarmGraph and fed from the
+     master, so the duck and the person's volume reach it for nothing. Its
+     impulse is seeded noise, so it is the same room on every load.
+   - No filter on any tone. The demo's sweep was cut for the reason above.
    ============================================================ */
 var INSH_LEVEL=0.02, INSH_FADE=0.35, INSH_DUCK_TO=0.25, INSH_DUCK_IN=0.08, INSH_DUCK_OUT=0.6,
     INSH_SYNC_MS=400, INSH_RETIRE_MAX=24;
-var INSH={ac:null, master:null, user:null, voices:[], retiring:[], latest:{sel:null,r:null},
+/* the texture, 12 December, above. Ratios are of the voice's own hz; weights
+   are of its level; NORM keeps the three as loud as one bare sine */
+var INSH_RISE=0.2, INSH_OCT=2, INSH_FIFTH=1.5, INSH_NORM=1.026,
+    INSH_OCT_SWELL=0.175, INSH_OCT_REST=0.09, INSH_FIFTH_SWELL=0.15, INSH_FIFTH_REST=0.075,
+    INSH_SETTLE_AT=0.6, INSH_SETTLE_TAU=0.9,
+    INSH_WET=0.22, INSH_WET_LP=2000, INSH_WET_Q=0.707, INSH_VERB_S=1.1, INSH_VERB_POW=2.6,
+    INSH_VERB_SEED=0x1a7e2d;
+var INSH={ac:null, master:null, user:null, wet:null, voices:[], retiring:[], latest:{sel:null,r:null},
  scope:null, mode:null, why:'', ducked:false, timer:null, vol:null, seen:false, iso:false};
 function insHarmLive(){ return INSH.voices.length>0; }
 /* why it is silent, or '' when it may sound. sfxWhy covers the switch, Quiet,
@@ -64,45 +97,105 @@ function insHarmRamp(p,ac,target,tau){
  var t=ac.currentTime;
  try{ if(typeof p.cancelAndHoldAtTime==='function')p.cancelAndHoldAtTime(t); else p.cancelScheduledValues(t);
   p.setTargetAtTime(target,t,tau); }catch(e){}}
+/* the room's impulse: two channels of noise under (1 - t/T)^2.6. Seeded
+   (mulberry32, one fixed seed) and not Math.random, so the room is the same
+   on every load and a change in how the hum sounds is never the dice. One
+   generator runs through both channels, so left and right are different noise
+   and the tail has width. */
+function insHarmImpulse(ac){
+ var sr=ac.sampleRate, len=Math.max(1,Math.round(INSH_VERB_S*sr)), buf=ac.createBuffer(2,len,sr), s=INSH_VERB_SEED>>>0;
+ for(var ch=0;ch<2;ch++){
+  var d=buf.getChannelData(ch);
+  for(var i=0;i<len;i++){
+   s=(s+0x6D2B79F5)>>>0;
+   var z=Math.imul(s^(s>>>15),s|1); z^=z+Math.imul(z^(z>>>7),z|61);
+   d[i]=(((z^(z>>>14))>>>0)/4294967296*2-1)*Math.pow(1-i/len,INSH_VERB_POW);}}
+ return buf;}
 function insHarmGraph(ac){
  if(INSH.ac===ac&&INSH.master)return true;
  try{
   var m=ac.createGain(), u=ac.createGain();
   m.connect(u); u.connect(sndOut(ac));
-  INSH.ac=ac; INSH.master=m; INSH.user=u; INSH.voices=[]; INSH.retiring=[]; INSH.vol=null;
+  INSH.ac=ac; INSH.master=m; INSH.user=u; INSH.wet=null; INSH.voices=[]; INSH.retiring=[]; INSH.vol=null;
   insHarmRamp(m.gain,ac,INSH.ducked?INSH_DUCK_TO:1,0.001);
-  return true;
- }catch(e){ INSH.master=null; return false; }}
+ }catch(e){ INSH.master=null; return false; }
+ /* the one reverb send, master to wet to room to lowpass to user, beside the
+    dry master to user. Its own try: a browser that cannot build a convolver
+    still hums, dry, rather than going silent for want of a room. The send
+    level goes through insHarmRamp like every other gain, set once here
+    before any voice exists; the filter is fixed and never automated. */
+ try{
+  var wet=ac.createGain(), conv=ac.createConvolver(), lp=ac.createBiquadFilter();
+  conv.normalize=true; conv.buffer=insHarmImpulse(ac);
+  lp.type='lowpass'; lp.frequency.value=INSH_WET_LP; lp.Q.value=INSH_WET_Q;
+  insHarmRamp(wet.gain,ac,INSH_WET,0.001);
+  m.connect(wet); wet.connect(conv); conv.connect(lp); lp.connect(u);
+  INSH.wet=wet;
+ }catch(e){ INSH.wet=null; }
+ return true;}
 function insHarmVolume(v){
  if(!INSH.ac||!INSH.user)return;
  var x=Math.max(0,Math.min(1,Number.isFinite(v)?v:1));
  if(INSH.vol===x)return;
  INSH.vol=x; insHarmRamp(INSH.user.gain,INSH.ac,x,0.03);}
-function insHarmVoice(ac,hz,level){
- var o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime;
+/* the settled gains of a voice's three sines, at its level. Alone, the
+   overtones sound and all three carry NORM; with company the tone is the bare
+   sine it always was and the overtones are zero. */
+function insHarmMix(level,solo){
+ return solo?{f:level/INSH_NORM, o:level*INSH_OCT_REST/INSH_NORM, q:level*INSH_FIFTH_REST/INSH_NORM}
+  :{f:level, o:0, q:0};}
+/* one sine into the master, born at zero, started; the caller moves its gain */
+function insHarmOsc(ac,hz,t){
+ var o=ac.createOscillator(), g=ac.createGain();
  o.type='sine'; o.frequency.setValueAtTime(hz,t);
  g.gain.setValueAtTime(0,t);
  o.connect(g); g.connect(INSH.master); o.start(t);
- g.gain.setTargetAtTime(level,t,INSH_FADE);
- return {hz:hz,o:o,g:g};}
+ return [o,g];}
+/* a new voice: always three sines, so being alone or not is only ever a gain.
+   Alone it swells to the SWELL weights and, scheduled now on the same param,
+   eases to the REST weights from SETTLE_AT; the two curves do not overlap in
+   time, so nothing cancels between them */
+function insHarmVoice(ac,hz,level,solo){
+ var t=ac.currentTime, a=insHarmOsc(ac,hz,t), b=insHarmOsc(ac,hz*INSH_OCT,t), c=insHarmOsc(ac,hz*INSH_FIFTH,t);
+ var w=insHarmMix(level,solo);
+ a[1].gain.setTargetAtTime(w.f,t,INSH_RISE);
+ if(solo){
+  b[1].gain.setTargetAtTime(level*INSH_OCT_SWELL/INSH_NORM,t,INSH_RISE);
+  b[1].gain.setTargetAtTime(w.o,t+INSH_SETTLE_AT,INSH_SETTLE_TAU);
+  c[1].gain.setTargetAtTime(level*INSH_FIFTH_SWELL/INSH_NORM,t,INSH_RISE);
+  c[1].gain.setTargetAtTime(w.q,t+INSH_SETTLE_AT,INSH_SETTLE_TAU);
+ }else{
+  b[1].gain.setTargetAtTime(0,t,INSH_RISE);
+  c[1].gain.setTargetAtTime(0,t,INSH_RISE);}
+ return {hz:hz,o:a[0],g:a[1],o2:b[0],g2:b[1],o3:c[0],g3:c[1]};}
+/* all three sines fade and stop together. The fundamental's onended is the
+   one clock for when the voice is gone, as it was with one sine; the other
+   two are stopped at the same instant, so their gains are torn down with it */
 function insHarmRetire(v,fast){
  var ac=INSH.ac; if(!ac)return;
- var tau=fast?0.05:INSH_FADE;
+ var tau=fast?0.05:INSH_FADE, end=ac.currentTime+tau*8;
  INSH.retiring.push(v);
- insHarmRamp(v.g.gain,ac,0,tau);
- try{ v.o.stop(ac.currentTime+tau*8); }catch(e){}
+ insHarmRamp(v.g.gain,ac,0,tau); insHarmRamp(v.g2.gain,ac,0,tau); insHarmRamp(v.g3.gain,ac,0,tau);
+ try{ v.o.stop(end); }catch(e){}
+ try{ v.o2.stop(end); }catch(e){}
+ try{ v.o3.stop(end); }catch(e){}
  v.o.onended=function(){
   INSH.retiring=INSH.retiring.filter(function(x){return x!==v;});
-  try{ v.g.disconnect(); }catch(e){}};}
+  try{ v.g.disconnect(); }catch(e){}
+  try{ v.g2.disconnect(); }catch(e){}
+  try{ v.g3.disconnect(); }catch(e){}};}
 /* the voices become exactly these carriers. A tone in both scopes keeps its
-   oscillator and only moves its level, so a change that shares a tone does not
-   restart it. */
+   oscillators and only moves its levels, so a change that shares a tone does
+   not restart it. A kept tone whose company changed (alone now, or no longer
+   alone) glides to the settled mix for the new count; it does not swell
+   again, because it never stopped sounding. */
 function insHarmSet(ac,carriers){
- var n=carriers.length, level=n?INSH_LEVEL/n:0, keep=[], next=[];
+ var n=carriers.length, level=n?INSH_LEVEL/n:0, solo=n===1, w=insHarmMix(level,solo), keep=[], next=[];
  carriers.forEach(function(c){
   var v=INSH.voices.filter(function(x){return x.hz===c.hz&&keep.indexOf(x)<0;})[0];
-  if(v){ keep.push(v); insHarmRamp(v.g.gain,ac,level,INSH_FADE); }
-  else v=insHarmVoice(ac,c.hz,level);
+  if(v){ keep.push(v);
+   insHarmRamp(v.g.gain,ac,w.f,INSH_FADE); insHarmRamp(v.g2.gain,ac,w.o,INSH_FADE); insHarmRamp(v.g3.gain,ac,w.q,INSH_FADE); }
+  else v=insHarmVoice(ac,c.hz,level,solo);
   next.push(v);});
  INSH.voices.forEach(function(v){ if(keep.indexOf(v)<0)insHarmRetire(v,INSH.retiring.length>=INSH_RETIRE_MAX); });
  INSH.voices=next;}

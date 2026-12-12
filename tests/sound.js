@@ -241,7 +241,12 @@ async function soundGate(browser,FILE,ok,booted){
     confound in the two presses above, which is not what it is testing. */
  const deaf=await pg.evaluate(()=>{ window.__sfxKeep=window.sfx; window.sfx=function(){return false;};
   if(typeof atmPlay==='function'){ window.__atmKeep=window.atmPlay; window.atmPlay=function(){return false;}; }
-  if(typeof insHarmVoice==='function'){ window.__ihvKeep=window.insHarmVoice; window.insHarmVoice=function(){return {hz:0,o:{frequency:{value:0},stop:function(){},onended:null},g:{gain:{setTargetAtTime:function(){}}}};}; }
+  /* the stub has the real voice's shape, three sines since 12 December
+     (ui/insharm.js, THE TEXTURE), so a retire or a glide that reaches it
+     finds o2, g2, o3 and g3 and does not throw */
+  if(typeof insHarmVoice==='function'){ window.__ihvKeep=window.insHarmVoice; window.insHarmVoice=function(){
+   const o=()=>({frequency:{value:0},stop:function(){},onended:null}), g=()=>({gain:{setTargetAtTime:function(){}}});
+   return {hz:0,o:o(),g:g(),o2:o(),g2:g(),o3:o(),g3:g()};}; }
   return true; });
  const dtab=await pressTab();
  let dfield=null;
