@@ -18,8 +18,9 @@ real CI run, never a guess.
 
 ## Deploy / live
 
-- **Live now:** commit `b78b606c0`, confirmed by `curl -sL https://atuned.world/atuned.html | grep data-build` reading `v1 b78b606 2026-12-12 07:50`.
-- Last six PRs merged tonight: #309 (hyper-complex ordering), #310 (downward spiral inversion read), #311 (accounts record sync), #313 (engineering depth joins), #312 (112-address prose), #314 (SM16 descent ruling), plus three direct-to-main fixes: two CI-registry fixes after #311 (`b881750`, `d409cdf`) for a gate-wiring miss and a hardcoded sandbox chromium path, and the 25/99/109/110/112 address-prose closures (`b2dda7341`, `2cdf066d6`). All caught by real CI failures or Lance's own direct catches, independently verified before pushing.
+- **Live now:** commit `49106b6d5`, confirmed by `curl -sL https://atuned.world/atuned.html | grep data-build` reading `v1 49106b6 2026-12-12 10:15`.
+- Last seven PRs merged tonight: #309 (hyper-complex ordering), #310 (downward spiral inversion read), #311 (accounts record sync), #313 (engineering depth joins), #312 (112-address prose), #314 (SM16 descent ruling), #315 (99/108 rename), plus three direct-to-main fixes: two CI-registry fixes after #311 (`b881750`, `d409cdf`) for a gate-wiring miss and a hardcoded sandbox chromium path, and the 25/99/109/110/112 address-prose closures (`b2dda7341`, `2cdf066d6`). All caught by real CI failures or Lance's own direct catches, independently verified before pushing.
+- **#315's one real flake, caught and ruled out before merge:** `gates-browser (boot)` failed once on a timing-sensitive CSS-animation assertion (a pending fade's own `animationend` didn't fire before the removal watchdog ran, under CI load). Nothing in the diff touches CSS, animation or boot code. Re-ran that one job: clean on the second run. Confirmed real: `Cloudflare Pages` red on this PR's head, independently confirmed identically red on main's current tip — pre-existing, unrelated.
 
 ## Active right now
 
@@ -42,14 +43,23 @@ Was at 60% (3 of 5 tasks) before tonight's dispatch. Both open items closed:
 
 "It's definitely not default. Remove default mode network. And knowing
 better than God is hubris. Change it to hubris... it's not ascension. Get
-rid of that forever. Change endless seeking to restless." **IN PROGRESS**,
-build agent dispatched, not yet merged: address 99 name -> Hubris, nerve ->
-null (no false single-structure claim); address 108 name -> Restless,
-nerve -> null. Touches `nodes.js`, `figure.js`, `address-prose.json`,
-`codes.js`, plus a repo grep for the old names. Checked for a naming
-collision first: NODES row 90 is "Spiritual Pride", not Hubris, so the new
-name is free. Will be independently re-verified (engine.js, the
-address-prose checker, hostfree.py) before merge, same as every PR tonight.
+rid of that forever. Change endless seeking to restless." **DONE, merged
+(#315, squash `49106b6d5`), live.** 108 is renamed Restless, nerve null.
+99's nerve is null (no more false default-mode-network claim), but **99's
+name is NOT changed** — the build agent found a real naming collision my
+own earlier check missed: address 89 is already named Hubris (`"i":89,
+"k":"Hubris","b":"Crown"`), confirmed directly off the live `nodes.js`.
+`codes.js` refuses two addresses sharing one name on purpose (name lookup
+has to resolve to exactly one row), so 99 stays "Knowing Better Than God"
+until you pick one of two real options: merge 99 into 89 (same address,
+one name), or give 99 a different word. Everything else in the ruling
+shipped: `figure.js`'s description no longer calls the default mode
+network one structure, `address-prose.json` kept 99 closed with a null
+nerve (same shape field anchors already use) and 108 open with its name
+and reasoning updated, `codes.js` got a new alias row so "Endless Seeking"
+still finds address 108 from the book's own old name, and five UI screens
+that assumed only a field anchor can have a null nerve are fixed. One
+real CI flake hit and cleared on this PR (see Deploy/live above).
 
 ## Foundation review, his direct question 12 Dec: does the 112-address schema hold
 
@@ -122,23 +132,105 @@ it's a real product; several PRs already merged into main were never
 closed. Full detail in the agents' own reports; this line is the pointer
 until the write-up lands.
 
-## Next in queue, per Lance's stated order
+Lance's own ranked read of this, given in chat 12 Dec (ship now vs. his
+call):
 
-1. ~~Finish accounts-cycle-reminder (PR #139)~~ DONE, merged.
-2. ~~Content depth pass~~ DONE, see above, both PRs merged.
-3. ~~Compare harmonic-unification vs the Jim document~~ DONE, see above, needs Lance's one-line confirm.
-4. ~~SM16 descent wiring~~ DONE, see above.
-5. ~~Full-repo dormant-systems sweep~~ research DONE, see above, action plan owed next.
-6. ~~Foundation/schema review~~ research DONE, all 3 agents back, see above. **Still running: the 99/108 renames** (build agent). Source AI R04 listening is next after that lands, but its own documented start gate is "body map live," and body map is at 70% (16 of 23), not live — flagging this gate conflict rather than silently skipping or silently blocking.
-7. Harmonic unification's remaining 9 open build tasks, after R04.
-8. Body map's 4 real unstaffed engineering gaps (mask face selection, mask naming collision, Field-vs-Body-page color disagreement, empty character node) — not yet dispatched despite saying so earlier; queued here for real this time.
+- **Shipping now, no decision needed:** closing 9 PRs already merged into
+  main but never closed (paperwork only); opening a PR for the finished
+  Achievements branch (see new section below, now under its own
+  investigation); fixing a generator that silently mislabels unknown data
+  instead of failing loud.
+- **Building next, team's own default, flagged not asked:** wiring
+  `spiralAt` into a real screen (zero callers, one day old, same shape as
+  `auricField` before it was wired); deleting dead code already flagged
+  once before (`coreAt`, a small zero-caller cluster).
+- **Explicitly OUT OF SCOPE right now, his words 12 Dec: "we're not
+  touching the quiz right now, we're not touching the funnel right now."**
+  The FUNNELQ/live-funnel-quiz drift finding (10 of 59 statements out of
+  sync) is parked. Do not touch `funnel/quiz.html` or `FUNNELQ` under this
+  sweep.
+- **His call, not ours:** "Atune Studio" (Electron app, 287 files, two open
+  PRs, no decision anywhere on whether it's a real product); the Reboot-OS
+  billing/consent branch question (see new section below, now under
+  investigation); the law-to-shadow crosswalk wiring question (already
+  tracked below).
+
+## Achievements: is the unmerged branch really ours? Investigating, his direct ask 12 Dec
+
+He asked directly: "that achievements page, is that our achievements page
+and it belongs here? Is that part of our achievement system? Can you get
+that?" Checked against the real board doc first: `compass-achievements`
+(the Compass and Achievements V3 handoff, paused 7 Dec by his own
+instruction to work Insight/Source AI/Avatar first) lists Phase 2 as 8
+open tasks — `ca-20-tab` (an Achievements door, TAB integer 18), `ca-21-page`
+(`ui/achievements.js`, ring icons by seat, three states, five level
+segments), `ca-22-insight` through `ca-27-avatar-move` — all still
+`done:false`. The dormant sweep found a branch, `achievements-phase2-6dec`,
+carrying a finished 298-line `ui/achievements.js` and a 220-line test
+file, never opened as a PR. On the shape alone this reads as exactly that
+Phase 2 work, real and ours. **Dispatched a verification build agent** to
+confirm the branch's content actually matches `ca-20` through `ca-27`
+task by task (not assumed), run the real gates, open a PR, and report
+back plainly if it's a mismatch instead.
+
+## Billing/consent: ours or theirs? Investigating, his direct ask 12 Dec
+
+His words: "if our billing consent stuff trumps that billing consent
+stuff, then we don't need it. If that is our billing consent stuff, then
+you need to get that." Refers to the Reboot-OS branch
+`alpha/practitioner-r07-scope-atomic` the dormant sweep found: real,
+substantial, unmerged server code (checkout-attempt dedup, gift
+reconciliation, payment entitlement receipts, atomic consent revocation),
+11 days old, with a migration-numbering conflict against main. Our own
+live Accounts module already ships real billing (`accounts-paywall`, full
+live Stripe webhook, confirmed against the real account) and real
+practitioner consent (`accounts-practitioner`, double opt-in, a real
+settings toggle, a real test gate). CLAUDE.md's own standing rule requires
+consent, a visible list of who has sight, **and revocation** for any
+practitioner grant — whether our live system already has a working,
+atomic revocation path, or the r07 branch is the only place that exists,
+is the real question and hasn't been checked line by line yet.
+**Dispatched a research agent** to read both sides against the real code
+(not the branch's own claims) and answer plainly: redundant (ours already
+covers it, close the branch) or real and missing (land it).
+
+## Source AI R04: listening, speed, natural talk — STARTING NOW, his direct order 12 Dec
+
+"Do source AI R04 now." This overrides the module's own documented start
+gate ("Body map live + Lance says go") — body map is not live (70%, 16 of
+23), but he said go, so the gate is overridden by his own direct word, not
+silently skipped. Staffing is already his own ruling from 11 Dec, applied
+exactly as written on `boards/main/modules/source-cqai-r04`: 4 agents, all
+on Sonnet 5, one writer per hot file, this session as integration owner
+and independent reviewer (no agent certifies its own code).
+
+- **Agent 1, runtime and delivery:** R0 route truth and latency baseline,
+  then R1 streaming, voice startup, animation A/B, silent-fallback
+  tracing, long stories. Owns `auth.js`, `talk.js`, `storyui.js` timing.
+- **Agent 2, dialogue and policy:** the rule-conflict ledger and style-vs-
+  safety split, then the one dialogue executive (correction-aware state,
+  perception, direct answers, curiosity, repair, boundaries). Owns
+  `srctalk2.js`, `qcheck.js`.
+- **Agent 3, evidence and knowledge:** canon retrieval with provenance,
+  Journal claims after composition, Journal/Insight parity, scoped
+  context, anti-sycophancy holdout. Owns `sourceai.js`, `srcmodel.js`.
+- **Agent 4, voice/social/acceptance:** greeting and re-entry,
+  endpointing, interruption, heard-content ledger, cadence, and the
+  frozen 200+60-pair test cohort from day one. Owns `stSrcSpeak`/voice
+  paths and tests.
+
+All 4 dispatched. Body map's 4 real unstaffed engineering gaps (mask face
+selection, mask naming collision, Field-vs-Body-page color disagreement,
+empty character node) come after R04, per his explicit order.
 
 ## Open items needing Lance's own call (not a team pick)
 
 - Sound-bowl tone question, from his own 25 Sept ruling (`reviews/NEUROHARMONICS-SPEC.md` section 10), still unanswered.
 - Whether to wire the existing law-to-shadow-address crosswalk (built three times since October, deliberately never connected to real scoring) into live scoring now, with the same simulation-validation rigor the current shadow math got.
 - Harmonic reading fork: weight by clarity (Avatar's rule) or by charge held (Insight panel's rule) for any future 112-wide harmonic reading. Both are real, built, and disagree.
-- Source AI R04 listening is next in his stated order, but its own start gate says body map must be live first and body map is at 70%. Start R04 anyway, or finish body map's 4 open engineering gaps first?
+- Address 99's name: merge into 89's "Hubris", or pick a different word. Nothing else is held on this.
+- "Atune Studio" (Electron app, 287 files, 2 open PRs): is this a real product line?
+- The ~19 unreviewed Reboot-OS PRs beyond the r07 branch above: nobody is reviewing them. Needs an owner assigned, not necessarily him.
 
 ## Mailbox note, 12 Dec, not urgent, no action by this session
 
