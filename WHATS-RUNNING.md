@@ -358,6 +358,55 @@ Body map's 4 real unstaffed engineering gaps (mask face selection, mask
 naming collision, Field-vs-Body-page color disagreement, empty character
 node) come after R04, per his explicit order.
 
+**Round 2, per "get 3 agents on Source AI right now."** Three more agents
+dispatched on round 2-4 tasks: Agent A (runtime/delivery), Agent B
+(dialogue/policy), Agent C (evidence/knowledge).
+
+- **Agent B: DONE, merged.** P0-07 (one decision per turn, `srcConversationRoute`
+  no longer disagreeing with `srcRecoveryPlan` about whether a turn is a
+  question or a repair) and G01 (a correction clears the known event instead
+  of leaving it live), plus P1-14 (the ledger's spec reconciled into
+  `SOURCE-TDD.md` section 52). Opened as PR #320, independently re-verified
+  (fresh merge against main, `engine.js` 9445/0, `srctalk2.js` 217/0,
+  `chordfunc.js` 22/0, `torusaura.js` 40/0, build clean, packed 1,999,248
+  bytes), CI green, merged to main (commit `c9e062c36`). Deploy to
+  atuned.world not yet confirmed live as of this write, still finishing.
+- **Agent C: reported, not yet merged.** PR #318 (canon cited by id and
+  version with provenance, shared surface route held). Not yet
+  independently re-verified against current main.
+- **Agent A: still running.**
+
+## Harmonizer tone: IN PROGRESS, his direct pick tonight
+
+He heard an A/B demo of eight tone textures for the selection harmonic
+(the ambient hum, `atuned_src/ui/insharm.js`) at the same pitch each time
+and picked the richest one: octave and fifth overtones, a slow swell, a
+warm filter, a touch of room, his words "more energy behind it... that
+singing bowl, it's a good touch." He asked for the sound designer and
+sound engineers on it before it ships.
+
+**Sound director review: DONE.** The demo's literal recipe was built for
+one isolated note and would not survive the live app, where several tones
+often sound at once through a shared bus. Found and fixed before any
+code was touched: the filter sweep does nothing audible at the app's real
+seat/address pitches (checked against `FLOWSEAT`); a reverb per voice
+would mean up to 32 convolvers running at once on a real reading and
+stutter on low-end phones; the demo's gain would clip hard ported
+literally, since the live hum's whole budget is 34 dB under full scale
+split across up to 8 tones. Final spec: octave and fifth overtones only
+while exactly one tone is sounding, his own harmony rule applied for
+real (they are only safe when the result is one pitch, and the field hum
+is usually several at once); one shared reverb bus built once per audio
+context instead of one per voice; the filter dropped since it was not
+doing real work; levels and timing picked to keep today's loudness
+exactly and not clip when several voices stack.
+
+**Build: IN PROGRESS.** Dispatched with the full spec to build it into
+`insharm.js` for real, run the existing browser gates (`tests/insharm.js`,
+`tests/avharm.js`, `tests/sound.js`, `tests/insightrail.js`), fix a known
+stub in `tests/sound.js` that will need updating to the new voice shape,
+hold the packed-size ceiling, and open a PR. Not merged yet.
+
 ## Harmonic unification: IN PROGRESS, his order item 2 ("harmonic stuff second")
 
 Module doc at `boards/main/modules/harmonic-unification` (read-only reference
