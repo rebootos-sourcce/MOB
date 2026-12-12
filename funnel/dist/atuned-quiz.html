@@ -46818,7 +46818,16 @@ function charSeatState(means,igs,c,out){
  var o=out||{sh:[],lit:[],open:[],pinch:[],bulge:[],pull:[],slow:[],stut:[],ray:[],lk:[],leaks:[]};
  c=clamp(c,0,1);
  for(var k=0;k<7;k++){
-  var sh=charSmooth(CHAR_SEAT_LO,CHAR_SEAT_FULL,means[k]||0), lit=charLit(k,c), ig=clamp(igs&&igs[k]!=null?igs[k]:1,0,1);
+  /* NAMED DEFECT, FIXED 12 DEC. An unanswered seat (igs[k] null) defaulted
+     to ig=1, full integrity, which this very function's own comment above
+     says should not happen: "a seat that has not been answered for does
+     not swell on the strength of a good guess." Defaults to 0 now, the
+     same floor tests/torusaura.js's own independent reference model
+     (specTorus) already used for exactly this reason. tests/torusaura.js's
+     CS probe (reported, not gated) names the before/after; nothing in
+     tests/engine.js gated the old value (checked: every existing assertion
+     here passes a real numeric igs array, never a null element). */
+  var sh=charSmooth(CHAR_SEAT_LO,CHAR_SEAT_FULL,means[k]||0), lit=charLit(k,c), ig=clamp(igs&&igs[k]!=null?igs[k]:0,0,1);
   o.sh[k]=sh; o.lit[k]=lit; o.open[k]=lit*(1-.85*sh);
   o.pinch[k]=.3*Math.pow(sh,1.1);
   o.bulge[k]=.13*Math.pow(1-sh,1.4)*lit*(.35+.65*ig);
