@@ -87,16 +87,23 @@ function dec85(B){
    1,536,069 in about eight seconds. 15 iterations bought 400 bytes more for
    twice the time, and 5 was kept because the file had margin to spare then.
 
-   RAISED TO 100, 12 December. Compass and Achievements Phase 2 landing on
-   main left the committed file with no margin at all (measured on the slim
-   build that day at 5 iterations: 1,597,321 bytes; at 100, 1,596,299, about
-   1,000 bytes smaller, for roughly 57 seconds against 6). Nothing about the
-   payload changes, only how hard this search looks for the same deflate
-   stream, so the decoder and every byte it produces are exactly as before;
-   this is margin bought with build time, never with content. Measured past
-   this point the search keeps paying less for more time (30 iterations:
-   1,596,660; 200: 1,596,109, so doubling again from 100 buys under 200 more
-   bytes for another minute), which is why 100 and not higher.
+   RAISED TO 300, 12 December. Compass and Achievements Phase 2 landing on
+   main left the committed file with no margin at all, and the three dead
+   declarations removed the same day from ui/storyui.js (see that commit)
+   were not enough on their own: comments are already gone by this point
+   (slim.py, above) and most of what Phase 2 added is unique content, which
+   does not compress away. Measured on the slim build that day: 5
+   iterations 1,597,315 bytes, 100 iterations 1,596,294 (about 1,000 bytes
+   smaller for roughly 57 seconds against 6), 300 iterations 1,595,946
+   (another 350 or so for about two more minutes). Nothing about the
+   payload changes at any of these, only how hard this search looks for the
+   same deflate stream, so the decoder and every byte it produces are
+   exactly as before; this is margin bought with build time, never with
+   content. The return keeps falling as the count rises (200 iterations
+   measured 1,596,109, so 100 to 200 bought under half of what 5 to 100
+   did), which is why 300 and not an order of magnitude higher: a few more
+   minutes of build time for a few hundred more bytes stops being worth
+   asking for well before 3,000.
 
    It is the Python package (pip install zopfli==0.4.3), since slim.py
    already makes Python a build requirement and there is no zopfli in node.
@@ -110,7 +117,7 @@ function dec85(B){
    not a page that opens to "did not inflate". */
 function gzipBest(raw){
  const r=require('child_process').spawnSync('python3',['-c',
-  'import sys,zopfli.gzip as z;sys.stdout.buffer.write(z.compress(sys.stdin.buffer.read(),numiterations=100))'],
+  'import sys,zopfli.gzip as z;sys.stdout.buffer.write(z.compress(sys.stdin.buffer.read(),numiterations=300))'],
   {input:raw,maxBuffer:1<<28});
  let gz, by='zopfli';
  if(r.status===0&&r.stdout&&r.stdout.length){ gz=r.stdout; }
