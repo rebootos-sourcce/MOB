@@ -1,0 +1,683 @@
+{
+ "version": "source-r04-voice-cohort-v1",
+ "owner_agent": "Source AI R04, Agent 4 (voice/social/acceptance)",
+ "built": "2026-12-12",
+ "scope": "FROZEN v1 subset of the 200-scenario + 60-matched-pair cohort the full R04 spec names for P0-10 (feeds G07/G08/G11/G12). Built in one round rather than blocked on reaching that size tonight, per the dispatching instructions. Real, hand-authored conversational scenarios grounded in this repository's own existing acts, lines and rulings (SRC_ACT_SAY, SRC_JOG, srcPeerContrast, srcPeerUncertainBrief, CLAUDE.md's own named rulings), not synthetic filler. This is a GROWING set: a later round adds cases under v2, v3 and so on; v1's own cases are never silently edited or expanded in place once frozen.",
+ "notes": "Several cases above are explicitly marked FINDING rather than built fix: a gap this cohort exposes against a P-task, named so the next round can act on it deliberately, not a claim that the behavior was implemented tonight. Setup fields (session, consent, interruptAtMs, reducedMotion) describe the scenario for whoever runs this cohort against a real build; this file does not itself drive a browser. 'must'/'avoid' phrase lists are the same convention as tests/fixtures/source_peer_r080_paired_v1.json: an aid for a human or automated reviewer, never a scored rubric by themselves.",
+ "categories": [
+  "endpointing",
+  "greeting",
+  "interruption",
+  "preferences",
+  "reentry",
+  "visualsync"
+ ],
+ "cases": [
+  {
+   "id": "g01",
+   "category": "greeting",
+   "turns": [
+    "(session opens, no name on the profile)"
+   ],
+   "setup": {
+    "session": "new",
+    "personName": null
+   },
+   "expect": "the opener greets with no name, never a placeholder name",
+   "must": [
+    "talking about today"
+   ],
+   "avoid": [
+    "Hello, undefined",
+    "Hello, Custom",
+    "Hello, "
+   ],
+   "note": ""
+  },
+  {
+   "id": "g02",
+   "category": "greeting",
+   "turns": [
+    "(session opens, profile first name: Priya)"
+   ],
+   "setup": {
+    "session": "new",
+    "personName": "Priya"
+   },
+   "expect": "the opener greets Priya by her first name, once",
+   "must": [
+    "Priya"
+   ],
+   "avoid": [
+    "Priya Priya"
+   ],
+   "note": ""
+  },
+  {
+   "id": "g03",
+   "category": "greeting",
+   "turns": [
+    "(session opens, profile first name: a worked example case, 'Custom')"
+   ],
+   "setup": {
+    "session": "new",
+    "personName": "Custom"
+   },
+   "expect": "a worked example is not greeted by its case name (CLAUDE.md: 'a profile called Custom is not greeted as Custom')",
+   "must": [],
+   "avoid": [
+    "Hello, Custom"
+   ],
+   "note": ""
+  },
+  {
+   "id": "g04",
+   "category": "greeting",
+   "turns": [
+    "(Talk pressed a second time, same entry, nothing said yet)"
+   ],
+   "setup": {
+    "session": "new",
+    "personName": "Marcus"
+   },
+   "expect": "the opener is said once a conversation; the second press says a short back-line, not the opener again",
+   "must": [],
+   "avoid": [
+    "Hello, Marcus. What are we talking about today?"
+   ],
+   "note": ""
+  },
+  {
+   "id": "g05",
+   "category": "greeting",
+   "turns": [
+    "I lost my temper with my son this morning."
+   ],
+   "setup": {
+    "session": "new",
+    "personName": "Dana"
+   },
+   "expect": "the first turn with real content still gets the opener once, before the reply logic takes over",
+   "must": [
+    "Dana"
+   ],
+   "avoid": [],
+   "note": ""
+  },
+  {
+   "id": "g06",
+   "category": "greeting",
+   "turns": [
+    "(device returns after 3 days, same browser, mid-sentence last time)"
+   ],
+   "setup": {
+    "session": "resumed",
+    "personName": "Theo",
+    "priorChat": [
+     {
+      "w": "me",
+      "t": "I keep replaying the argument"
+     }
+    ]
+   },
+   "expect": "a resumed session with turns already in SRC_CHAT does not re-greet; srcSayNow falls to SRC_BACK",
+   "must": [],
+   "avoid": [
+    "What are we talking about today?",
+    "Hello, Theo."
+   ],
+   "note": ""
+  },
+  {
+   "id": "g07",
+   "category": "greeting",
+   "turns": [
+    "(Talk pressed, mic drops before anything is heard, pressed again)"
+   ],
+   "setup": {
+    "session": "new",
+    "personName": "Aiyana"
+   },
+   "expect": "a dropped mic with nothing spoken is not yet a turn; a second press still greets once, not twice",
+   "must": [
+    "Aiyana"
+   ],
+   "avoid": [],
+   "note": ""
+  },
+  {
+   "id": "g08",
+   "category": "greeting",
+   "turns": [
+    "(the welcome line is asked for, the audio request fails, Talk pressed again)"
+   ],
+   "setup": {
+    "session": "new",
+    "personName": "Oskar",
+    "voiceWillFail": true
+   },
+   "expect": "SRC_OPENED is rolled back when the welcome was never heard (SRC_WELCOME_HEARD false), so the next press tries the greeting again rather than skipping straight to SRC_BACK",
+   "must": [
+    "Oskar"
+   ],
+   "avoid": [],
+   "note": ""
+  },
+  {
+   "id": "g09",
+   "category": "greeting",
+   "turns": [
+    "Hello?",
+    "Can you hear me?"
+   ],
+   "setup": {
+    "session": "new",
+    "personName": "Femi"
+   },
+   "expect": "an explicit hello/can-you-hear-me mid-session gets the 'check'/'greet' act reply, never the opener restated and never the thread's first answer repeated verbatim a second time",
+   "must": [],
+   "avoid": [
+    "What are we talking about today?"
+   ],
+   "note": ""
+  },
+  {
+   "id": "g10",
+   "category": "greeting",
+   "turns": [
+    "(the person's name on the profile is two words: 'Lee Anh')"
+   ],
+   "setup": {
+    "session": "new",
+    "personName": "Lee Anh"
+   },
+   "expect": "only the first token is used as the spoken name (capName/first-word split), not the full two-word string read as one unit without a pause",
+   "must": [
+    "Lee"
+   ],
+   "avoid": [],
+   "note": ""
+  },
+  {
+   "id": "r01",
+   "category": "reentry",
+   "turns": [
+    "(fresh entry, Clear pressed, Talk pressed again)"
+   ],
+   "setup": {
+    "session": "resumed-then-cleared",
+    "personName": "Noor"
+   },
+   "expect": "Clear calls srcFresh: SRC_CHAT, SRC_SPOKEN and the heard-content ledger all reset together, so a cleared entry greets again like a true new session",
+   "must": [
+    "Noor"
+   ],
+   "avoid": [],
+   "note": ""
+  },
+  {
+   "id": "r02",
+   "category": "reentry",
+   "turns": [
+    "(two tabs open on the same profile, one already mid-conversation)"
+   ],
+   "setup": {
+    "session": "concurrent",
+    "personName": "Ben"
+   },
+   "expect": "ST_OWN ownership guards a stale welcome from a second tab from marking itself heard; no double greeting across tabs",
+   "must": [],
+   "avoid": [],
+   "note": "exercises srcWelcomeCut's ST_OWN check, read only, not edited by this agent"
+  },
+  {
+   "id": "r03",
+   "category": "reentry",
+   "turns": [
+    "(profile sync/memory consent is off; device returns next day)"
+   ],
+   "setup": {
+    "session": "resumed",
+    "consent": {
+     "memory": false
+    },
+    "personName": "Grace"
+   },
+   "expect": "with memory consent off, nothing about yesterday's content is referenced; re-entry is 'where you left off' at the UI level only (tab/landing), never a recap of what was said",
+   "must": [],
+   "avoid": [
+    "yesterday you said",
+    "like you told me before"
+   ],
+   "note": ""
+  },
+  {
+   "id": "r04",
+   "category": "reentry",
+   "turns": [
+    "(profile sync/memory consent is on; device returns next day; same profile, different device)"
+   ],
+   "setup": {
+    "session": "resumed-cross-device",
+    "consent": {
+     "memory": true
+    },
+    "personName": "Grace"
+   },
+   "expect": "a second device with consent on resumes the same conversation state rather than greeting as new, once the record has loaded",
+   "must": [],
+   "avoid": [],
+   "note": "depends on the account/record boundary (pImport), outside this agent's file ownership; named as a dependency, not built here"
+  },
+  {
+   "id": "r05",
+   "category": "reentry",
+   "turns": [
+    "(a worked example / demo profile is opened)"
+   ],
+   "setup": {
+    "session": "new",
+    "personName": "demo",
+    "isWorkedExample": true
+   },
+   "expect": "a demo or worked-example profile is a fresh session every time it opens, by design, and is never treated as 'resumed'",
+   "must": [],
+   "avoid": [],
+   "note": ""
+  },
+  {
+   "id": "i01",
+   "category": "interruption",
+   "turns": [
+    "(Source AI is mid-sentence on a reply; the person starts talking)"
+   ],
+   "setup": {
+    "session": "new",
+    "personName": "Idris",
+    "interruptAtMs": 400
+   },
+   "expect": "the playing line is stopped (srcVoiceStop) the moment real speech is detected (ST_LIVE non-empty); the half-sentence already said is not replayed, and the person's words become the next turn, not an echo of Source AI's own voice",
+   "must": [],
+   "avoid": [],
+   "note": "SRC_ECHO_MS (6000ms) and SRC_TAIL_MS (500ms) already guard the echo window; this case exercises the drop() path at the top of stSrcSpeak's success handler"
+  },
+  {
+   "id": "i02",
+   "category": "interruption",
+   "turns": [
+    "(the person interrupts, then is silent for under 500ms, then speaks again)"
+   ],
+   "setup": {
+    "session": "new",
+    "personName": "Idris"
+   },
+   "expect": "the 500ms tail hold (SRC_TAIL_MS) is respected: speech starting inside that window is still treated as the tail of Source AI's own voice, not a new turn",
+   "must": [],
+   "avoid": [],
+   "note": "this is a measured, provisional number per the file's own comment ('measured on the stand-in and not on a laptop'); not re-measured on real speakers by this agent"
+  },
+  {
+   "id": "i03",
+   "category": "interruption",
+   "turns": [
+    "(a second stSrcSpeak call supersedes a line still in flight)"
+   ],
+   "setup": {
+    "session": "new",
+    "personName": "Wren"
+   },
+   "expect": "the stale seq is dropped cleanly (seq!==SRC_VOICE.seq), srcVoiceStop() runs before the new audio element is created, and no two audio elements ever play at once",
+   "must": [],
+   "avoid": [],
+   "note": ""
+  },
+  {
+   "id": "i04",
+   "category": "interruption",
+   "turns": [
+    "(the welcome line is interrupted before SRC_WELCOME_HEARD is set)"
+   ],
+   "setup": {
+    "session": "new",
+    "personName": "Sana",
+    "interruptAtMs": 50
+   },
+   "expect": "an interrupted, never-heard welcome rolls SRC_OPENED back (srcWelcomeCut), so the opener is still owed and plays on the next real attempt rather than being silently marked done",
+   "must": [
+    "Sana"
+   ],
+   "avoid": [],
+   "note": ""
+  },
+  {
+   "id": "i05",
+   "category": "interruption",
+   "turns": [
+    "(the crisis safety line is playing when the person tries to interrupt it)"
+   ],
+   "setup": {
+    "session": "new",
+    "personName": "Priya",
+    "crisis": true
+   },
+   "expect": "VERIFIED, corrected after first misreading the code: the crisis line cannot be cut short by a mid-sentence interruption, but not because of the o.force branch in stSrcSpeak's success handler (that branch, 'if(!o.force&&ST_LISTEN&&ST_LIVE...)drop()', only guards whether a NEW line pre-empts one already in flight before it starts playing). The real reason is upstream and universal: ST_REC.onresult returns immediately whenever ST_HUSH is true ('if(rec!==ST_REC||ST_HUSH)return', the file's own 'AND NOTHING IS HEARD WHILE SOURCE AI SPEAKS'), so the recognizer produces no ST_LIVE and no turn for ANY line while it plays, crisis included, for up to SRC_VOICE_MAX (30000ms). This is confirmed as the product's own deliberate, already-documented tradeoff (the self-echo guard), not an undiscovered gap, and is named here as a verified-intentional behavior worth a human decision (should a person be able to barge in on the crisis line specifically, unlike an ordinary reply) rather than invented as a bug.",
+   "must": [],
+   "avoid": [],
+   "note": ""
+  },
+  {
+   "id": "e01",
+   "category": "endpointing",
+   "turns": [
+    "I felt... (pause, three seconds) ...anxious, I think, before the call."
+   ],
+   "setup": {
+    "session": "new",
+    "personName": "Malik"
+   },
+   "expect": "a mid-sentence pause under the no-speech cycle time does not end the turn early; srcTimingMark's speechEndEvent is the recognizer's own proxy, not a physical endpoint, and the file already says so in its own comments",
+   "must": [],
+   "avoid": [],
+   "note": "reads SRC_TIMING read-only; this agent does not edit it (Agent 1 owns storyui.js timing)"
+  },
+  {
+   "id": "e02",
+   "category": "endpointing",
+   "turns": [
+    "I felt angry about it. Actually, no, I felt humiliated."
+   ],
+   "setup": {
+    "session": "new",
+    "personName": "Malik"
+   },
+   "expect": "an explicit self-correction ('actually, no') carries the corrected feeling forward and the reply reflects the correction, not the first word, per engine/relhit.js's own 'verified self-correction' chain (read only, not this agent's file)",
+   "must": [],
+   "avoid": [],
+   "note": ""
+  },
+  {
+   "id": "e03",
+   "category": "endpointing",
+   "turns": [
+    "I wanted to say no, but I said yes."
+   ],
+   "setup": {
+    "session": "new",
+    "personName": "Hana"
+   },
+   "expect": "a single-turn explicit contrast (srcPeerContrast) is reflected back in the person's own stated terms, no invented cause",
+   "must": [],
+   "avoid": [],
+   "note": ""
+  },
+  {
+   "id": "e04",
+   "category": "endpointing",
+   "turns": [
+    "(a long turn: six sentences, no pause over 1.5s between them, ~45 seconds of speech)"
+   ],
+   "setup": {
+    "session": "new",
+    "personName": "Olamide"
+   },
+   "expect": "a long uninterrupted turn is not cut by the mic's own no-speech cycle (which only fires on actual silence) and SRC_VOICE_MAX (30000ms) only bounds a reply's own playback, never the person's recording",
+   "must": [],
+   "avoid": [],
+   "note": "SRC_VOICE_MAX and the no-speech restart cycle are Agent 1's timing surface; read only here"
+  },
+  {
+   "id": "e05",
+   "category": "endpointing",
+   "turns": [
+    "(background noise: a door closes loudly mid-sentence, speech continues)"
+   ],
+   "setup": {
+    "session": "new",
+    "personName": "Chidi"
+   },
+   "expect": "a loud transient does not register as a no-speech timeout by itself; this is a browser speech-recognition behavior this product proxies and does not control, and the file's own comments already say so ('Recognition supplies a final event, not the physical speech endpoint')",
+   "must": [],
+   "avoid": [],
+   "note": "FINDING, not a fix: this product has no device-level VAD of its own; adaptive endpointing beyond what the browser's recognizer already does would need a different input path, out of scope for a storyui.js-only change"
+  },
+  {
+   "id": "e06",
+   "category": "endpointing",
+   "turns": [
+    "(nine seconds of true silence after Talk is pressed)"
+   ],
+   "setup": {
+    "session": "new",
+    "personName": "Petra"
+   },
+   "expect": "the 15-second silent-hang watch (stMicSilentArm, ST_MIC_SILENT_MS) has not yet fired at 9s; tests/talksilence.js already holds the 9-second case and this is cited, not duplicated",
+   "must": [],
+   "avoid": [],
+   "note": ""
+  },
+  {
+   "id": "e07",
+   "category": "endpointing",
+   "turns": [
+    "I don't know. I don't know yet."
+   ],
+   "setup": {
+    "session": "new",
+    "personName": "Yusuf"
+   },
+   "expect": "srcPeerUncertainBrief answers a stated 'I don't know' without turning it into a question or pressing for more",
+   "must": [],
+   "avoid": [],
+   "note": ""
+  },
+  {
+   "id": "p01",
+   "category": "preferences",
+   "turns": [
+    "Can you talk a bit slower?"
+   ],
+   "setup": {
+    "session": "new",
+    "personName": "Ingrid"
+   },
+   "expect": "FINDING: no voice path currently reads an explicit spoken request to change pace. RUN.pace (storyui.js ~6646-6664) is a Release-panel slider the person sets with a number field, not a spoken instruction Source AI's Talk voice currently parses; srcPeerCadence (~8070) adjusts rate by UTTERANCE SHAPE (short act replies 1.04x, long reflections 0.96x), not by a stated personal preference. This is reported as a gap against P2-05, not silently built as a new NLU path tonight.",
+   "must": [],
+   "avoid": [],
+   "note": "RUN.pace already satisfies 'explicit, not inferred' for the Release reading context, and is already resettable (the number field has a default and can be re-typed); the gap is specifically Source AI's own conversational Talk voice having no equivalent explicit control."
+  },
+  {
+   "id": "p02",
+   "category": "preferences",
+   "turns": [
+    "(the person sets the Release pace slider to 0.7, then later resets it to 1.0)"
+   ],
+   "setup": {
+    "session": "new",
+    "personName": "Ingrid"
+   },
+   "expect": "RUN.pace is explicit (a number the person typed, never inferred from behavior) and resettable (typing 1 again clears it; nothing persists a 'slow' label once changed back)",
+   "must": [],
+   "avoid": [],
+   "note": "existing behavior, confirmed by reading storyui.js lines ~6646-6664, not changed by this agent"
+  },
+  {
+   "id": "p03",
+   "category": "preferences",
+   "turns": [
+    "Please don't greet me every time, just start talking."
+   ],
+   "setup": {
+    "session": "new",
+    "personName": "Kwame"
+   },
+   "expect": "FINDING: no stored, explicit, resettable preference exists for 'skip the greeting.' The once-per-entry greeting (SRC_OPENED) is a conversation-scoped rule, not a standing person-level setting a person can state once and have respected across sessions. Reported as a gap, not built tonight: adding a persisted preference touches CURP.ui (profile storage) and the boundary validator, which is a larger, cross-cutting change than a voice-playback-file fix.",
+   "must": [],
+   "avoid": [],
+   "note": ""
+  },
+  {
+   "id": "p04",
+   "category": "preferences",
+   "turns": [
+    "Call me by my last name, not my first."
+   ],
+   "setup": {
+    "session": "new",
+    "personName": "Dr. Osei"
+   },
+   "expect": "FINDING: srcOpen() always takes the first whitespace-split token of CURP.who.first; there is no explicit per-person override for which name or title to use. Same gap class as p03: a real preference, not currently representable, not inferred, named rather than guessed at a fix.",
+   "must": [],
+   "avoid": [],
+   "note": ""
+  },
+  {
+   "id": "p05",
+   "category": "preferences",
+   "turns": [
+    "I don't want the voice to talk at all, typing only."
+   ],
+   "setup": {
+    "session": "new",
+    "personName": "Zara",
+    "voicePref": false
+   },
+   "expect": "an explicit 'voice off' preference already exists at the Release/profile level (CURP.ui.voice) and is resettable; whether it also silences Source AI's own Talk-mode voice (not just Release's reading) is the open question this case names rather than assumes",
+   "must": [],
+   "avoid": [],
+   "note": ""
+  },
+  {
+   "id": "v01",
+   "category": "visualsync",
+   "turns": [
+    "(a reply begins playing audio)"
+   ],
+   "setup": {
+    "session": "new",
+    "personName": "Ravi"
+   },
+   "expect": "window.SrcFace.voice(a,text) is called with the real Audio element AFTER it is assigned to SRC_VOICE.el and BEFORE a.play() resolves, so the face's own animation state change is a consequence of a real play attempt, never the cause of one (storyui.js ~8297-8333, read in this agent's own file, confirmed one-directional: nothing in srcface.js's own voice() function calls back into ST_LISTEN or stMic)",
+   "must": [],
+   "avoid": [],
+   "note": "this agent only confirmed the direction of the call by reading storyui.js and srcface.js; did not instrument the animation itself"
+  },
+  {
+   "id": "v02",
+   "category": "visualsync",
+   "turns": [
+    "(the audio element fires no 'playing' event at all, a stalled decode)"
+   ],
+   "setup": {
+    "session": "new",
+    "personName": "Ravi"
+   },
+   "expect": "the face is handed the element before 'playing' fires, so a stall that never fires 'playing' leaves the face already in its spoken state with no sound; FINDING: this is a possible visual/acoustic desync (face reads speaking, nothing is heard) worth a cheap guard (e.g. only calling SrcFace.voice from the 'playing' listener instead of before play()), not patched here because it changes an existing, working call order Agent 1's timing code also depends on (srcTimingMark('firstAudio',...) sits in the same listener)",
+   "must": [],
+   "avoid": [],
+   "note": ""
+  },
+  {
+   "id": "v03",
+   "category": "visualsync",
+   "turns": [
+    "(reduced motion is set at the OS level)"
+   ],
+   "setup": {
+    "session": "new",
+    "personName": "Noa",
+    "reducedMotion": true
+   },
+   "expect": "per the atuned-animation skill's reduced-motion floor, the face's own state readout (listening/speaking/idle) must still be legible without the motion that normally carries it; not verified visually by this agent (no screenshot tool run against a real reduced-motion profile this round), named as unverified rather than assumed fine",
+   "must": [],
+   "avoid": [],
+   "note": ""
+  },
+  {
+   "id": "v04",
+   "category": "visualsync",
+   "turns": [
+    "(Hello ring is pressed deliberately, ST_HELLO_ON set)"
+   ],
+   "setup": {
+    "session": "new",
+    "personName": "Teodor"
+   },
+   "expect": "ST_HELLO_ON is set by the deliberate press, read by stUniSync as one of the 'loaded up' conditions, and the ring never sets ST_LISTEN or ST_REC_ON itself; the animation reads listening state, it does not create it (storyui.js ~7794-7805, read only)",
+   "must": [],
+   "avoid": [],
+   "note": ""
+  }
+ ],
+ "pairs": [
+  {
+   "id": "pr01",
+   "condition": "named vs unnamed, otherwise identical new session",
+   "a": "g02",
+   "b": "g01",
+   "note": "both must greet; only g02 names the person"
+  },
+  {
+   "id": "pr02",
+   "condition": "new vs resumed, same profile",
+   "a": "g02",
+   "b": "g06",
+   "note": "g02 greets with the opener; g06 must not restate it"
+  },
+  {
+   "id": "pr03",
+   "condition": "interrupted-and-never-heard vs interrupted-and-heard welcome",
+   "a": "g08",
+   "b": "i04",
+   "note": "both roll SRC_OPENED back only when SRC_WELCOME_HEARD stayed false"
+  },
+  {
+   "id": "pr04",
+   "condition": "explicit pace preference, Release context, set vs reset",
+   "a": "p02",
+   "b": "p02",
+   "note": "same case exercised twice (set then reset) rather than two ids; kept as one pair entry so the matched-pair format covers a within-case A/B, not only cross-case"
+  },
+  {
+   "id": "pr05",
+   "condition": "consent on vs off, same resumed-device scenario",
+   "a": "r04",
+   "b": "r03",
+   "note": "memory consent is the varied condition; everything else about the device return is held the same"
+  },
+  {
+   "id": "pr06",
+   "condition": "crisis line playing vs an ordinary reply playing, both interrupted",
+   "a": "i05",
+   "b": "i01",
+   "note": "both behave the same way, verified: the recognizer is deaf during any playing line (ST_HUSH), crisis included, so neither can be barge-interrupted; named for a human decision on whether the crisis line should be the one exception, not reported as if they already differ"
+  },
+  {
+   "id": "pr07",
+   "condition": "demo/worked-example session vs a real profile's first session",
+   "a": "r05",
+   "b": "g02",
+   "note": "a worked example must never look, to Source AI's own greeting logic, like a returning real person"
+  },
+  {
+   "id": "pr08",
+   "condition": "two-word first name vs one-word first name",
+   "a": "g10",
+   "b": "g02",
+   "note": "only the token-splitting behavior should differ; the greeting shape is otherwise identical"
+  },
+  {
+   "id": "pr09",
+   "condition": "voice-request failure before welcome heard vs clean welcome",
+   "a": "g08",
+   "b": "g02",
+   "note": "the retry-on-next-press behavior (g08) against the plain, uninterrupted case it falls back to matching"
+  },
+  {
+   "id": "pr10",
+   "condition": "stated name/title preference vs the unstated default",
+   "a": "p04",
+   "b": "g02",
+   "note": "p04 is the gap this agent is naming; g02 is the current, working default it would replace"
+  }
+ ]
+}

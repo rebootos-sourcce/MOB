@@ -302,6 +302,15 @@ jobs:
         run: node tests/cqai008.js 2>&1 | tee "$RUNNER_TEMP/gates/cqai008.log"
       - name: CQAI-010 shared Journal and Insight route
         run: node tests/cqai010.js 2>&1 | tee "$RUNNER_TEMP/gates/cqai010.log"
+      # Source AI R04 P1-11, 12 December: Journal-surface claims after
+      # composition (engine/sourceai.js srcJournalClaimsOf). Node only.
+      - name: Journal claims are grounded in what the entry actually said
+        run: node tests/journalclaims.js 2>&1 | tee "$RUNNER_TEMP/gates/journalclaims.log"
+      # Source AI R04 P0-10, 12 December: the frozen voice/social test cohort
+      # (tests/fixtures/source_r04_voice_cohort_v1.json), schema and
+      # uniqueness only. Node only.
+      - name: the R04 voice cohort is well formed and its pairs resolve
+        run: node tests/cohort-r04.js 2>&1 | tee "$RUNNER_TEMP/gates/cohort-r04.log"
       # Read-only capability diagnostic; fixed scenarios are not human quality ratings.
       - name: SOURCE peer capability diagnostic
         run: node tests/source-peer-capability.js
@@ -448,6 +457,11 @@ jobs:
           # wire-auric-field, 11 December: the painted aura follows auricField().
           # Red on main until the wiring PR lands; merge this with or after it.
           - { gate: auricfield, timeout: 20, command: node tests/auricfield.js }
+          # Source AI R04 P0-09, 12 December: a turn cut by the 600-character
+          # cap now tells the person why, the same as every other
+          # truncation reason. Real browser, not node-only (launches
+          # chromium).
+          - { gate: talklong, timeout: 20, command: node tests/talklong.js }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

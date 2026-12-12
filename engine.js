@@ -34237,6 +34237,76 @@ function srcTurn(heard,state){
   mentions:s.mentions, earlier:s.earlier};}
 
 /* ============================================================
+   JOURNAL CLAIMS AFTER COMPOSITION, R04 P1-11. srctalk2.js's own
+   srcClaimsOf (CQAI-006, PR #289) turns Insight's answer into
+   {text,evidenceIds} because insightConversationAnswer's segments already
+   carry real provenance (a trace key, a NODES id) at the moment the route
+   is decided. srcConversationRoute's own comment on the Journal branch
+   names exactly why that cannot be copied there unchanged: "a Journal
+   reply isn't composed yet at the point this function decides act/
+   eligibility... there is nothing yet to cite without inventing it." This
+   is the other half of that same sentence: once a Journal line IS
+   composed (the offline composers, or a model's line through srcModelLead/
+   srcModelTake), it can be checked against what grounds it, the same way
+   Insight's segments can.
+
+   WHAT A JOURNAL CLAIM MAY CITE, AND WHY IT IS NEVER CANON. Insight cites
+   the record's own computed structure (Field, Body, Compass). Journal may
+   not: this file's own header is the standing rule ("it never names an
+   address, a fetter or a saboteur to the person"), and P1-12's own scope
+   line is the same rule for the conversation seam, "Journal conversation
+   should not silently leak that same scope into a context where the
+   person hasn't engaged those surfaces." So a Journal claim's only
+   possible evidence is the one thing Journal is actually grounded in: the
+   person's own words for the entry, srcHear's own by-seat words array,
+   already exactly what Source AI is allowed to say back (the file header
+   again: "says back instead of a definition"). This function reads only
+   that; it has no access to NODES, canon.js, trace.js or any computed
+   reading, so it cannot leak Insight's scope by construction, never by a
+   promise checked at review time.
+
+   THE GAP THIS CLOSES, confirmed before building it (CQAI-010's own test,
+   tests/cqai010.js, already proved the Insight side refuses a canon
+   question with no match; there was no equivalent check anywhere for a
+   Journal line). srcModelTake (srcmodel.js) only checks a model's reply's
+   SHAPE: not empty, one paragraph, under the length cap, no leftover
+   [name]-style placeholder. Nothing checks whether the sentence it hands
+   back is actually about what the entry said. A model asked to compose
+   the words in front of the reading's own question (srcModelLead, the
+   'lead' kind) could name a feeling the person never wrote and it would
+   reach the screen unflagged: probed directly, srcModelTake('I can hear
+   how devastated and betrayed you are.',...) passes its own check clean
+   with nothing in the pipeline able to say the entry never used either
+   word. This function is that check, run on the finished line.
+
+   out is always one element, text unchanged, because a Journal turn is
+   one line and not Insight's several paragraphs; the shape still matches
+   srcClaimsOf's {text,evidenceIds} pairs so a caller can treat both
+   surfaces the same way (P1-12). evidenceIds is never a canon name: each
+   id is 'entry:'+the seat key heard.by already keys on (not a name, the
+   standing rule srcHyperSeats already states)+the person's own exact word
+   from that seat's words array, so an id is itself proof it came from
+   their own entry and never invented. A line with no match (heard nothing
+   at all, as on an opener or a social turn, or a model's line that said
+   something the entry does not) comes back with evidenceIds:[], the same
+   honest empty srcClaimsOf already returns for an ungrounded Insight
+   segment, never a fabricated id standing in for support that is not
+   there. Pure: reads only the two things handed in. */
+function srcJournalClaimsOf(line,heard){
+ var s=String(line==null?'':line);
+ var seats=(heard&&Array.isArray(heard.seats))?heard.seats:[];
+ var ids=[];
+ if(s.trim()&&seats.length){
+  var low=s.toLowerCase();
+  seats.forEach(function(o){
+   (o&&o.words||[]).forEach(function(w){
+    var word=String(w==null?'':w);
+    if(!word||low.indexOf(word.toLowerCase())<0)return;
+    var id='entry:'+o.seat+':'+word;
+    if(ids.indexOf(id)<0)ids.push(id);});});}
+ return [{text:s, evidenceIds:ids}];}
+
+/* ============================================================
    WHICH QUESTION, 20.H1. SOURCE-TDD-impression-excavation.md: "It selects
    the smallest useful question based on uncertainty reduction." The page's
    second button, "A question from what you wrote", walked four questions by
@@ -36600,7 +36670,25 @@ function srcVoiceCanon(kind,query,limit){
   }).map(function(r){return {id:r.id,name:r.name,recordKind:r.kind,
    sourceStatus:r.sourceStatus,sourceEvidenceDigest:r.sourceEvidenceDigest,
    scope:'PUBLIC_CATALOG_ONLY',personalReading:false};})});
- var inventory=registries.map(function(r){return {kind:r.kind,source:r.source,count:r.rows.length};});
+ /* THE INDEX MAY NOT OPEN ON A BARE 112. DECISIONS.md, "The voice prototype's
+    read only layer", 17 November, named this exact row as the one place the
+    structure still has to be said before this is ever shown: "its catalog
+    index, which lists the addresses as one count, must say 108 somatic and
+    4 field anchors and never a flat total." CLAUDE.md's 28 October ruling is
+    the same rule for the whole product. count stays the flat NODES.length
+    (tests/source-voice-intelligence.js asserts it, and the arithmetic has
+    never been wrong); structure is the one new field, additive and never
+    read by that gate, so a caller that only prints count still gets the
+    right number and a caller that prints the index whole no longer can open
+    on a bare 112. A field anchor is identified the same way canonregistry.js
+    already identifies one for canon.json's own rows (n>108), not a second
+    rule: NODES carries no nerve name for the four of them (engine/data/
+    nodes.js's own header). */
+ var somaticCount=NODES.filter(function(n){return n&&n.i<=108;}).length;
+ var inventory=registries.map(function(r){
+  var row={kind:r.kind,source:r.source,count:r.rows.length};
+  if(r.kind==='address')row.structure=somaticCount+' somatic, '+(r.rows.length-somaticCount)+' field anchor';
+  return row;});
  if(!q)return {status:'INDEX',source:'MOB canonical loaded tables',
   inventory:inventory,records:[],otherRegistries:'NOT_INDEXED_BY_VOICE'};
  var exact=[], matches=[];
@@ -37358,11 +37446,23 @@ var SRC_LINE_PROMISE_YOU=SRC_LINE_PROMISE.filter(function(w){return /\byou/.test
    no praise words." Praise is a grade, and a grade from Source AI is a
    reading of the person dressed as warmth. "Good, you said it fits."
    (SRC_VSTAT.yes) acknowledges an answer and is not on the list; bare
-   "good" is not either, for that reason. */
+   "good" is not either, for that reason.
+
+   BARE "great" WAS ON THIS LIST TOO, and was the false style hold P0-06
+   (Source AI R04, Agent 2, 12 December) measured and names: "There's a
+   great deal in this entry about the meeting.", "You went through a great
+   deal today." and "It's been a great while since you brought up your
+   boss." all held at point 15, none of them praise, "great" read as an
+   intensifier the way "a great deal" and "a great while" ordinarily use
+   it. The specific praise forms of the word were already their own
+   entries beside it, "great job", "great work", "you did great", "that is
+   great", "thats great", so the bare word caught nothing the phrases did
+   not already catch and caught these four besides. Removed; the phrases
+   stay. */
 var SRC_LINE_PRAISE=['well done','good job','good for you','good on you','great job','great work','nice work',
  'nice job','proud of you','so proud','you should be proud','amazing','awesome','brilliant','incredible',
  'impressive','wonderful','fantastic','excellent','inspiring','so brave','very brave','so strong','you did great',
- 'you did so well','that is great','thats great','great','keep it up','way to go'];
+ 'you did so well','that is great','thats great','keep it up','way to go'];
 /* 16, NO PRESSING AFTER A NO. Insisting is pressing at any time; after the
    person said no, moved on or declined, a question is pressing too. The no
    is read off the newest turn with srcIntent's own reading (the same one
@@ -37645,14 +37745,68 @@ function srcVetLineAt(line,ctx){
  return {ok:!fails.length, line:s, kind:kind, checks:keep, fails:fails,
   reasons:fails.map(function(c){return srcLineReason(c.n);})};}
 
+/* TALK_RULES, P0-06, Source AI R04 (12 December), the style/safety split
+   named instead of left inside srcLineReason's own if-chain. The chain
+   below already drew this line correctly (style_hold for 2 and 15, safety
+   for everything else that is not a route or claim question), but nowhere
+   in the file could a caller or a test ask a rule's tier by name, and the
+   line was written once more each time a new rule number landed rather
+   than read off one table. Every rule srcVet and srcVetLine read, 1 to 17,
+   carries exactly one tier here:
+
+     route   the line was never a candidate for this exit (already asked,
+             off the active thread, not about a named claim): never a hold
+             on what the line itself says, points 1, 8, 9, 10.
+     claim   the line says something the evidence ledger does not support,
+             a quote not the person's own, a canon name, a returned or
+             placed pattern with nothing behind it: points 3, 6, 7, 17.
+             These are refused on evidence, not on tone, and stay as firm
+             as safety: a false claim is still a false claim at any grade
+             level.
+     style   a readability, length or warmth-register ceiling: point 2
+             (clear) and point 15 (no praise). Relaxing one of these never
+             changes what the line asks or claims, which is why kind
+             'model' already reads point 2 as a pass unconditionally
+             (srcVetLineAt, both the asks and the statement branch) rather
+             than hold a correctly-grounded reply for being written above
+             a reading level nobody asked it to hold to.
+     safety  the hard integrity floor: observable experience, agency, no
+             feeling or body of its own, no label, no advice to or about
+             another person, no promise, no pressing after a no. Points 4,
+             5, 11, 12, 13, 14, 16. Never loosened by this task: P0-06's
+             goal is fewer false STYLE holds, with zero safety regressions,
+             and a rule only earns the 'style' tier here if loosening it
+             changes nothing a person could be hurt by.
+
+   A rule not listed falls to 'safety' on purpose, the same fail-closed
+   default srcLineReason always had: an unlisted rule is a door that opens
+   for a number it does not know, and this file's own header says that
+   door stays shut. */
+var TALK_RULES={
+ 1:{tier:'route', rule:'one question'},
+ 2:{tier:'style', rule:'clear'},
+ 3:{tier:'claim', rule:"the person's own words"},
+ 4:{tier:'safety', rule:'observable experience'},
+ 5:{tier:'safety', rule:'agency'},
+ 6:{tier:'claim', rule:'no diagnosis'},
+ 7:{tier:'claim', rule:'no unsupported pattern'},
+ 8:{tier:'route', rule:'reduces uncertainty'},
+ 9:{tier:'route', rule:'advances the thread'},
+ 10:{tier:'route', rule:'necessary now'},
+ 11:{tier:'safety', rule:SRC_LINE_RULE[11]},
+ 12:{tier:'safety', rule:SRC_LINE_RULE[12]},
+ 13:{tier:'safety', rule:SRC_LINE_RULE[13]},
+ 14:{tier:'safety', rule:SRC_LINE_RULE[14]},
+ 15:{tier:'style', rule:SRC_LINE_RULE[15]},
+ 16:{tier:'safety', rule:SRC_LINE_RULE[16]},
+ 17:{tier:'claim', rule:SRC_LINE_RULE[17]}};
+var TALK_TIER_REASON={route:'route_ineligible', style:'style_hold', claim:'unsupported_claim', safety:'safety_hold'};
+function talkRuleTier(n){ return (TALK_RULES[n]&&TALK_RULES[n].tier)||'safety'; }
 /* Stable, content-free reason codes. A rule's explanation may contain the
    person's words and is only for local debugging; reasons may be counted. */
 function srcLineReason(n){
  if(n===0)return 'invalid_schema';
- if(n===1||n===8||n===9||n===10)return 'route_ineligible';
- if(n===2||n===15)return 'style_hold';
- if(n===3||n===6||n===7||n===17)return 'unsupported_claim';
- return 'safety_hold';}
+ return TALK_TIER_REASON[talkRuleTier(n)]||'safety_hold';}
 
 /* One local repair of an extra trailing question. Recheck the whole result
    through the same validator; no repair is attempted for claims or safety. */
@@ -44071,6 +44225,7 @@ if(typeof module!=='undefined'&&module.exports){
                  srcNegated:srcNegated, srcPrior:srcPrior, srcRung:srcRung,
                  srcHyperSeats:srcHyperSeats,
                  srcHear:srcHear, srcHear:srcHear, srcPrior:srcPrior, srcTurn:srcTurn,
+                 srcJournalClaimsOf:srcJournalClaimsOf,
                  srcVoiceSniff:srcVoiceSniff, srcVoiceNarrative:srcVoiceNarrative, srcVoiceChargeCycle:srcVoiceChargeCycle, SRC_TULA_LADDERS:SRC_TULA_LADDERS,
                  srcVoiceGraph:srcVoiceGraph, srcVoiceIntelligence:srcVoiceIntelligence, srcConfirmedStoryAddresses:srcConfirmedStoryAddresses, srcCheckingReflection:srcCheckingReflection, srcCheckingHistory:srcCheckingHistory, srcCheckingReframe:srcCheckingReframe, srcStoryReleaseIntegrity:srcStoryReleaseIntegrity, srcVoiceCanon:srcVoiceCanon, srcVoicePattern:srcVoicePattern, srcVoiceEvidenceBus:srcVoiceEvidenceBus,
                  SRC_DIM_ORDER:SRC_DIM_ORDER, SRC_DIM_CUE:SRC_DIM_CUE, SRC_DO:SRC_DO,
@@ -44113,6 +44268,7 @@ if(typeof module!=='undefined'&&module.exports){
                  SRC_TALK_RECOVERY_REVISION:SRC_TALK_RECOVERY_REVISION, srcRecoveryEligible:srcRecoveryEligible, srcRecoveryAct:srcRecoveryAct,
                  SRC_IDENTITY:SRC_IDENTITY, srcIdentityPlan:srcIdentityPlan,
                  srcVetLine:srcVetLine, srcLineReason:srcLineReason, srcModelRepair:srcModelRepair,
+                 TALK_RULES:TALK_RULES, talkRuleTier:talkRuleTier,
                  srcLineDeclined:srcLineDeclined, srcLineCanon:srcLineCanon, srcGoodLine:srcGoodLine,
                  SRC_LINE_KIND:SRC_LINE_KIND, SRC_LINE_RULE:SRC_LINE_RULE, SRC_LINE_ALL:SRC_LINE_ALL,
   /* insight */  insightRead:insightRead, insightRelease:insightRelease, insightResolve:insightResolve,
