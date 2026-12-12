@@ -2768,7 +2768,7 @@ function srcFresh(){SRC_VERDICT_TEXT='';SRC_DQ='';SRC_DW='';SRC_DN=0;SRC_DNONE=f
  SRC_CHAT=[];SRC_CPRESS=false;SRC_CDRAFT='';
  /* a new entry is a new conversation, so it is greeted once again and the
     short lines a press said before are free to be said */
- srcWelcomeCut();SRC_OPENED=false;SRC_WELCOME_HEARD=false;SRC_WELCOME_ATTEMPT++;SRC_SPOKEN=[];srcVoiceReconcilePeer();srcHeardReset();}
+ srcWelcomeCut();SRC_OPENED=false;SRC_WELCOME_HEARD=false;SRC_WELCOME_ATTEMPT++;SRC_SPOKEN=[];srcVoiceReconcilePeer();}
 /* THE BUTTON'S QUESTIONS, ONE PER DIMENSION, 20.H1. It walked four of these
    by how many times it was pressed; srcNext now picks the dimension the
    entry has not answered, in the order written in engine/sourceai.js. Each
@@ -7889,52 +7889,6 @@ function srcVoiceWhyNot(){
  return '';}
 /* An audible welcome belongs to Talk activation, not the contents of the journal. */
 function srcWelcomeLine(){var line=srcOpen();return line===SRC_OPEN?'Hello. '+line:line;}
-/* THE HEARD-CONTENT LEDGER, Source AI R04 P2-02/P2-03, Agent 4 (voice,
-   social, acceptance), 12 December. What was actually DISPLAYED (a line on
-   screen, SRC_CHAT's own last 'src' row, or the opener, or a reading the
-   Insight well and Summary already hold word for word) against what was
-   actually PLAYED BACK (the 'playing' event stSrcSpeak itself already
-   waits for, never a request that merely resolved). The two have never
-   been the same claim: a line can be shown and never heard (voice refused,
-   blocked by autoplay, cut by srcVoiceWhyNot) and, now that interruption
-   exists, a line already heard in part is not "unplayed" either. This
-   ledger is additive and read only against everything else in this file:
-   it does not change what plays, stops, or is said, only what is counted
-   about it. It never holds a crisis line (stSafe's own line is excluded
-   below, the same door the voice's own lock already protects) and it
-   keeps text only as long as SRC_SPOKEN already does, in memory, cleared
-   with the entry, never sent anywhere.
-   NO COUNT IS TYPED ABOUT IT HERE. srcHeardSummary() reads its own array;
-   a report reads the summary off a real call, never a number copied into
-   prose (the standing rule, CLAUDE.md, "read the count off the run"). */
-var SRC_HEARD_LEDGER=[], SRC_HEARD_MAX=120;
-function srcHeardShown(text,o){
- o=o||{};
- if(!text)return false;
- if(o.kind==='reading')return true; // ui/stksay.js and ui/sumtalk.js print this exact line before it is ever handed here
- if(text===srcWelcomeLine()||text===SRC_OPEN)return true;
- var row=SRC_CHAT[SRC_CHAT.length-1];
- return !!(row&&row.w==='src'&&row.q===text);
-}
-function srcHeardRecord(entry){
- if(!entry||!entry.text||stSafe())return; // the safety line is never counted, the same door stSrcSpeak's own lock keeps shut
- SRC_HEARD_LEDGER.push(entry);
- if(SRC_HEARD_LEDGER.length>SRC_HEARD_MAX)SRC_HEARD_LEDGER.shift();
-}
-/* a copy, never the live array: nothing outside this file may push to it */
-function srcHeardLedger(){return SRC_HEARD_LEDGER.slice();}
-function srcHeardSummary(){
- var rows=SRC_HEARD_LEDGER;
- var played=rows.filter(function(r){return r.played;});
- var shownNotPlayed=rows.filter(function(r){return r.shown&&!r.played;});
- var playedNotShown=rows.filter(function(r){return r.played&&!r.shown;});
- var superseded=rows.filter(function(r){return r.superseded;});
- return {total:rows.length, played:played.length, shownNotPlayed:shownNotPlayed.length,
-  playedNotShown:playedNotShown.length, superseded:superseded.length,
-  proxy:'played is the browser "playing" event stSrcSpeak already gates on, not measured acoustic output'};
-}
-/* cleared with the entry, the same moment SRC_SPOKEN and SRC_CHAT are */
-function srcHeardReset(){SRC_HEARD_LEDGER=[];}
 function srcSayNow(){
  /* the safe line, while it stands in the reply's place: the line spoken is
     the line on screen, so pressing Talk never reads an earlier question.
@@ -8198,23 +8152,6 @@ function stSrcSpeak(line,o){
  o=o||{};
  var quiet=!!o.quiet, ended=false;
  var fin=function(played){ if(ended)return; ended=true; if(typeof o.onEnd==='function')try{o.onEnd(!!played);}catch(e){} };
- /* THE LEDGER'S OWN HOOK, wrapped around the base fin above exactly the
-    way the opener branch below wraps it again: whichever path this call
-    takes, success, refusal, supersession or an interruption that dropped
-    it before it ever played, fin is the one place all of them end, so it
-    is the one place this is counted once. text, opener and seq are read
-    here by reference (var, hoisted): they do not exist yet on the lines
-    that return early above this point, and read as undefined there, which
-    is itself the honest answer for a call that never got far enough to
-    have a line. */
- var finLedger=fin;
- fin=function(played){
-  try{srcHeardRecord({ts:Date.now(), text:typeof text!=='undefined'?text:'',
-   kind:o.kind||'talk', welcome:typeof opener!=='undefined'&&!!opener, quiet:quiet,
-   played:!!played, shown:srcHeardShown(typeof text!=='undefined'?text:'',o),
-   superseded:typeof seq!=='undefined'&&seq!==SRC_VOICE.seq});}catch(e){}
-  finLedger(played);
- };
  var say=function(m){ if(!quiet)status(m,'fail'); };
  var historyGrant=o.historyGrant||null, peerTicket=o.peerTicket||null;
  if(peerTicket&&!o.force&&!srcPeerVoiceCurrent(peerTicket)){fin(false); return;}
