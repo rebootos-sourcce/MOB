@@ -221,8 +221,10 @@ var PCT_KIND={
              say:'will'},
  radiance:  {lo:0, hi:1, src:'engine/compute.js', find:'const radiance=Math.sqrt(X*X+Y*Y+Z*Z)/Math.sqrt(3);',
              say:'radiance, vitality, awareness and will together'},
- /* ui/summary.js:76, the mean of the three above */
- energy:    {lo:0, hi:1, src:'ui/summary.js', find:'var e=(r.X+r.Y+r.Z)/3;',
+ /* the mean of the three above, as the Energy drill prints it. This cited
+    ui/summary.js's glance strip until 12 December, when that strip went with
+    no caller left and the drill became the one place the mean is taken. */
+ energy:    {lo:0, hi:1, src:'ui/drills.js', find:'var mean=(r.X+r.Y+r.Z)/3;',
              say:'energy, the mean of vitality, awareness and will'},
  /* compute.js:280, the bell normalised by its own top, so 10 pulls 1, and
     PULL is the mean of it over the 112 (compute.js:447) */

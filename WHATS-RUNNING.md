@@ -230,7 +230,8 @@ Source AI / harmonic / Jim's somatic; flagged below as a small follow-up.
 "Do source AI first, then the harmonic stuff second. And then Jim's
 somatic stuff third. And then stop there." Supersedes the queue list
 above: 1) Source AI R04 (below, **round 0/1 DONE, merged**), 2)
-harmonic-unification's 9 remaining build tasks (next), 3) the two real
+harmonic-unification's remaining build tasks (next, 6 of 12 open per the
+section below), 3) the two real
 gaps on `cqai-tdd-v2-review` (Jim's Somatic-Harmonic TDD v2: a
 benign-side behavioral scale, a length cap on Source AI's own
 conversational turns). Stop after those three — body map's engineering
@@ -376,17 +377,36 @@ both PR'd and live). Tonight, 2 more closed without needing a build:
   everything") were already the ruling; this was the one-line written
   record it needed, not a new design call.
 
-8 open, real build remaining: `chord-of-function` (foundational — the
-core `chordOf(r)` engine function 4 other tasks build on, building this
-first), then in parallel once it lands: `address-amplitude-not-pitch`,
-`stack-level-tones`, `cq-frequency-112`, `avharm-live-not-stale`,
-`energy-body-connections` (independent of chordOf, different system).
-Two more need a build-time decision, not his: `igs-null-integrity-ruling`
-(a real bug — `charSeatState` contradicts its own documented intent on an
-unanswered seat's integrity — fixing it per the code's own stated rule,
-not asking him to pick) and `character-light-stale-reduced-motion`
-(re-checking if still reproducible before building a fix). Dispatching
-build agents now.
+Two more closed tonight:
+
+- **chord-of-function: DONE, merged and live.** `chordOf(r)` built (PR
+  #319, commit `63e4b3494`), extends the torus/aura-only stub to also
+  return `mode:'harmonic'`, `addr` (all 112 addresses with amplitude and
+  tone), `hz` (amplitude-weighted composite tone), and `sabs`/`cxs`/`hys`/
+  `sups` (amplitude-weighted mean tone per live saboteur/complex/
+  hyper-complex/super-complex). Independently re-verified before merge:
+  fresh clone, `hostfree.py` clean, `BUILD-engine.sh` clean (1549
+  exports), `tests/chordfunc.js` 22/22, `tests/engine.js` 9445/0,
+  `tests/torusaura.js` 40/0, `tests/auricfield.js` 53/0, packed build
+  1,999,250 bytes (under the 2,000,000 ceiling), GitHub CI green. This
+  unblocks `address-amplitude-not-pitch`, `stack-level-tones`,
+  `cq-frequency-112`, `avharm-live-not-stale` below.
+- **igs-null-integrity-ruling: DONE, merged and live.** `charSeatState`
+  (`atuned_src/engine/charfield.js`) contradicted its own documented
+  intent: an unanswered seat's integrity defaulted to full (`ig=1`)
+  instead of unanswered (`ig=0`). Fixed per the code's own stated rule,
+  not a design call needing his input (commit `bc8453cb4`, pushed
+  directly to main, verified: `hostfree.py` clean, `tests/engine.js`
+  9445/0 matching main, `tests/torusaura.js` 40/0 with its own
+  diagnostic confirming the fix, `tests/auricfield.js` 53/0, packed
+  build 1,999,866 bytes).
+
+6 open, real build remaining: in parallel now that `chordOf` has landed,
+`address-amplitude-not-pitch`, `stack-level-tones`, `cq-frequency-112`,
+`avharm-live-not-stale`, plus `energy-body-connections` (independent of
+chordOf, different system). One more needs a build-time check, not his:
+`character-light-stale-reduced-motion` (re-checking if still reproducible
+before building a fix).
 
 **A note on how this board itself gets written, so this doesn't happen
 again.** Only this file, in git, carries status from here. The old
