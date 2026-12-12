@@ -61,6 +61,7 @@ if(typeof module!=='undefined'&&module.exports){
                  SRC_TALK_RECOVERY_REVISION:SRC_TALK_RECOVERY_REVISION, srcRecoveryEligible:srcRecoveryEligible, srcRecoveryAct:srcRecoveryAct,
                  SRC_IDENTITY:SRC_IDENTITY, srcIdentityPlan:srcIdentityPlan,
                  srcVetLine:srcVetLine, srcLineReason:srcLineReason, srcModelRepair:srcModelRepair,
+                 TALK_RULES:TALK_RULES, talkRuleTier:talkRuleTier,
                  srcLineDeclined:srcLineDeclined, srcLineCanon:srcLineCanon, srcGoodLine:srcGoodLine,
                  SRC_LINE_KIND:SRC_LINE_KIND, SRC_LINE_RULE:SRC_LINE_RULE, SRC_LINE_ALL:SRC_LINE_ALL,
   /* insight */  insightRead:insightRead, insightRelease:insightRelease, insightResolve:insightResolve,
