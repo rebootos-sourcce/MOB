@@ -371,19 +371,31 @@ dispatched on round 2-4 tasks: Agent A (runtime/delivery), Agent B
   `chordfunc.js` 22/0, `torusaura.js` 40/0, build clean, packed 1,999,248
   bytes), CI green, merged to main (commit `c9e062c36`). Deploy to
   atuned.world confirmed live.
-- **Agent C: reported, re-verify and merge in progress.** PR #318 (canon
-  cited by id and version with provenance, shared surface route held).
-  Went conflicted against main once #320 merged (normal, same generated-file
-  pattern every round-2 PR hits). A second agent is independently
-  re-verifying and merging it now, in its own worktree.
-- **Agent A: reported, re-verify and merge in progress.** PR #321 (latency
-  baseline by cohort, proof that animation never blocks a reply but does
-  compete for CPU under load, a reason code on every silence in
-  `stSrcSpeak`). Same conflict, same reason. A second agent is
-  independently re-verifying and merging it now, in its own worktree,
-  including the two edits the agent flagged as going slightly beyond
-  timing code, checked against #320's and #318's own changes to the same
-  conversation files before anything merges.
+- **Agent C: DONE, merged.** PR #318 (canon cited by id and version with
+  provenance, shared surface route held). Went conflicted once #320
+  merged, the usual generated-file pattern; the merge itself was clean,
+  but independent re-verification found a real gap the agent's own report
+  did not mention: the new module names two research-citation tables
+  directly, and the voice check's own copy-vs-reference rule did not yet
+  know its new reader was safe, so it failed 4 real citation-title checks
+  that were already failing in CI before this reached main. Fixed the
+  right way, not by touching any citation text: the voice check
+  (`.claude/skills/atuned-voice/check.py`) now lists the module's four
+  entry points as declared, reasoned routes onto the one table that
+  needed it, the same mechanism two other tables already use. Re-verified
+  clean: `engine.js` 9445/0, `canoncite.js` 32/32, `sharedsurfaces.js`
+  28/28, the full standard gate list, packed build 1,999,247 bytes, voice
+  check exit 0. Merged as `3002a08`, deploy to atuned.world confirmed
+  live.
+- **Agent A: re-verify and merge in progress.** PR #321 (latency baseline
+  by cohort, proof that animation never blocks a reply but does compete
+  for CPU under load, a reason code on every silence in `stSrcSpeak`).
+  Went conflicted against main for the same reason as #318 above, now
+  twice over since #318 also landed. A second agent is independently
+  re-verifying and merging it now, in its own worktree, including the two
+  edits the agent flagged as going slightly beyond timing code, checked
+  against #320's and #318's own changes to the same conversation files
+  before anything merges.
 
 ## Harmonizer tone: IN PROGRESS, his direct pick tonight
 
@@ -410,19 +422,27 @@ context instead of one per voice; the filter dropped since it was not
 doing real work; levels and timing picked to keep today's loudness
 exactly and not clip when several voices stack.
 
-**Build: IN PROGRESS, committed locally, not yet pushed or opened as a
-PR.** Built into `insharm.js` for real: every voice is three sines
-(tone, octave, fifth); octave and fifth swell in only while exactly one
-tone is sounding and ease back down, two or more tones stay bare sines
-exactly as today; one shared reverb bus built once per audio context,
-not one per voice; no filter on any tone, since it did nothing audible
-at the app's real pitches. No pitch changed anywhere. The packed file
-came out 70 bytes over the 2,000,000 ceiling, so a flagged-dead function
-(`coreAt`, zero callers) was removed for margin, landing at 1,999,942.
-`tests/sound.js`'s `insHarmVoice` stub updated to the new voice shape.
-Still running its own full gate sweep (`tests/engine.js`, `insightread`,
-`insharm`, `sound`, `avharm`, and this repo's full pre-commit list)
-before it pushes and opens a PR. Not merged, not deployed.
+**Build: PR #322 open, re-verify and merge in progress.** Built into
+`insharm.js` for real: every voice is three sines (tone, octave, fifth);
+octave and fifth swell in only while exactly one tone is sounding and
+ease back down, two or more tones stay bare sines exactly as today; one
+shared reverb bus built once per audio context, not one per voice; no
+filter on any tone, since it did nothing audible at the app's real
+pitches. No pitch changed anywhere. The packed file came out 70 bytes
+over the 2,000,000 ceiling, so a flagged-dead function (`coreAt`, zero
+callers) was removed for margin, landing at 1,999,942. `tests/sound.js`'s
+`insHarmVoice` stub updated to the new voice shape. Its own full gate
+sweep came back clean (`engine.js` 9445/0, `insharm.js` 40/0, `sound.js`
+144/0, `avharm.js` 55/0, the full pre-commit list), with three gates
+(`insightrail.js`, `design.js`, `functional.js`) failing identically on
+a plain main build, confirmed pre-existing and unrelated. A second agent
+is now independently re-verifying the build against the sound director's
+exact spec, point by point, before merging.
+
+**Found along the way, pre-existing, not caused by this change, not yet
+triaged:** `tests/insightrail.js` fails 2 of 79 on plain main too. The
+Field Anchor saboteur beads and Insight rings are painted a seat colour
+although their charge sits in no seat. Named here so it is not lost.
 
 ## Harmonic unification: IN PROGRESS, his order item 2 ("harmonic stuff second")
 
