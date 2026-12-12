@@ -412,7 +412,7 @@ carries in `engine/insight.js`), so they failed against the app correctly
 painting those two patterns. Fixed the check, not the app: 79/0 now.
 Pushed directly to main as `da01db28e`.
 
-## Harmonizer tone: IN PROGRESS, his direct pick tonight
+## Harmonizer tone: DONE, merged and live
 
 He heard an A/B demo of eight tone textures for the selection harmonic
 (the ambient hum, `atuned_src/ui/insharm.js`) at the same pitch each time
@@ -437,25 +437,28 @@ context instead of one per voice; the filter dropped since it was not
 doing real work; levels and timing picked to keep today's loudness
 exactly and not clip when several voices stack.
 
-**Build: PR #322 open, re-verify and merge in progress.** Built into
-`insharm.js` for real: every voice is three sines (tone, octave, fifth);
-octave and fifth swell in only while exactly one tone is sounding and
-ease back down, two or more tones stay bare sines exactly as today; one
-shared reverb bus built once per audio context, not one per voice; no
-filter on any tone, since it did nothing audible at the app's real
-pitches. No pitch changed anywhere. The packed file came out 70 bytes
-over the 2,000,000 ceiling, so a flagged-dead function (`coreAt`, zero
-callers) was removed for margin, landing at 1,999,942. `tests/sound.js`'s
-`insHarmVoice` stub updated to the new voice shape. Its own full gate
-sweep came back clean (`engine.js` 9445/0, `insharm.js` 40/0, `sound.js`
-144/0, `avharm.js` 55/0, the full pre-commit list), with three gates
-(`insightrail.js`, `design.js`, `functional.js`) failing identically on
-a plain main build, confirmed pre-existing and unrelated. A second agent
-is now independently re-verifying the build against the sound director's
-exact spec, point by point, before merging. The `insightrail.js` failure
-named in its own gate run is the test bug fixed above (`da01db28e`), not
-a real app problem; `design.js` and `functional.js` stay unresolved,
-pre-existing and unrelated to this change.
+**Build: DONE, merged as `85b0c4992` (PR #322), deployed and live.**
+Built into `insharm.js` for real: every voice is three sines (tone,
+octave, fifth); octave and fifth swell in only while exactly one tone is
+sounding and ease back down, two or more tones stay bare sines exactly
+as today; one shared reverb bus built once per audio context, not one
+per voice; no filter on any tone, since it did nothing audible at the
+app's real pitches. No pitch changed anywhere. The packed file came out
+70 bytes over the 2,000,000 ceiling, so a flagged-dead function
+(`coreAt`, zero callers) was removed for margin. `tests/sound.js`'s
+`insHarmVoice` stub updated to the new voice shape.
+
+Independently re-verified point by point against the sound director's
+spec before merging, including one real question settled by his own
+written spec rather than guessed: a new voice's fundamental rises on the
+new 0.2s `INSH_RISE` the same as its octave and fifth, not the older
+0.35s `INSH_FADE`, because the spec says `INSH_RISE` governs the
+fade-in of every partial and `INSH_FADE` is for fade-out and level
+changes on an already-sounding voice, not birth. `design.js` and
+`functional.js` stay failing, identically on main, pre-existing and
+unrelated; `insightrail.js` is clean (79/0) now that the field-anchor
+test fix above has landed. Packed build after the final merge: 1,999,572
+bytes. Deploy to atuned.world confirmed green.
 
 ## Harmonic unification: IN PROGRESS, his order item 2 ("harmonic stuff second")
 
