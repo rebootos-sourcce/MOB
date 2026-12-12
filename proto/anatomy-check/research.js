@@ -47,9 +47,12 @@ const NOSTRUCT=[
  {i:98,kind:'none',src:'BI3b',why:'Not an established term, and it looks invented. One review, from a publisher whose standing could not be confirmed, proposes something similar.',
   near:'None found'},
  {i:99,kind:'none',src:'BI3b',why:'A real brain network, spread from front to back. A pattern of activity, not one structure.',
-  near:'Its hubs, such as the posterior cingulate, which is already 95'},
+  near:'Its hubs, such as the posterior cingulate, which is already 95',
+  /* nodes.js carries n null here since 12 December, the owner's ruling */
+  ruled:'2026-12-12, n null. "It\'s definitely not default. Remove default mode network."'},
  {i:108,kind:'myth',src:'BI3b',why:'Not anatomy. Found only on New Age meditation pages, as a pillar of light built in meditation.',
-  near:'None'}];
+  near:'None',
+  ruled:'2026-12-12, n null, k Restless. "Okay, it\'s not ascension. Get rid of that forever."'}];
 
 /* ---------- view 1b: a real structure, under a retired name ---------- */
 /* BI3a counted "2 are real under an older name" and BI3c "6 older names",

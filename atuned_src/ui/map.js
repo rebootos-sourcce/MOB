@@ -3183,7 +3183,10 @@ function bmPlaceTip(p){
      it as a sentence, "Avoidance Of Grief, Joy at the great cardiac nerve",
      which reads as though joy sits there, when Joy is the fetter it is under */
   b:ids.map(function(id){var n=BY[id];
-   return n.k+' · '+(n.c||'no fetter')+' · '+String(n.n).toLowerCase()+' · '+fmtPct('weight',n.sq||0);}).join('. ')
+   /* 99 and 108 carry n null since 12 December, no real structure, and
+      String(null) printed the word null into the hover. No structure, no
+      segment */
+   return n.k+' · '+(n.c||'no fetter')+(n.n?' · '+String(n.n).toLowerCase():'')+' · '+fmtPct('weight',n.sq||0);}).join('. ')
    /* the thin lines that light when this is pointed at say what they are
       here, the unpack rule's hover, by the nerve's own name */
    +bmNervePathSay(p.ids)};}

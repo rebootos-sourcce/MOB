@@ -1415,7 +1415,9 @@ function deckRender(){
   +'<div class="card-hd"><span class="card-rk">'+rk+'</span>'
    +'<span class="card-suit">'+esc(n.b)+'</span></div>'
   +'<div class="card-mid"><div class="card-nm">'+esc(n.k)+'</div>'
-   +'<div class="card-ad">'+esc(n.n||'field')+'</div></div>'
+   /* null was only ever a field anchor's n until 99 and 108 took it on 12
+      December (nodes.js), and "field" would file both outside the body */
+   +'<div class="card-ad">'+esc(n.n||(/^Field/.test(n.b)?'field':''))+'</div></div>'
   +'<div class="card-say"><div class="pm-eye">Say it</div>'
    /* the sweep, off the one stem. This typed two of the channels out by
       hand, believing and feeling, which was a third list of them. */

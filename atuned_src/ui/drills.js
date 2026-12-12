@@ -508,7 +508,10 @@ function nodeDrillHtml(n,o){
      now says what it counts. SQ is compute.js's own sentence for it: what is
      left of the held state after the opposite is in. DESIGN-tooltip-copy.md,
      example 1. */
-  +'<div class="ad-sub">'+esc(n.n||'just outside the body')+(n.a?' · '+esc(n.a):'')+'</div>'
+  /* a null n meant a field anchor until 12 December, when 99 and 108 took
+     null too (nodes.js, no real structure), and this line put both of them
+     "just outside the body". Only an anchor is; a somatic null says nothing */
+  +'<div class="ad-sub">'+[n.n||(/^Field/.test(n.b)?'just outside the body':''),n.a||''].filter(Boolean).map(esc).join(' · ')+'</div>'
   +(ampSay?'<p class="ad-p amp-say">'+esc(ampSay)+'</p>':'')
   /* both ends of the pole, the same bar the codex row draws. Round JQ. */
   +(typeof poleDrillHead==='function'?poleDrillHead(n):'')

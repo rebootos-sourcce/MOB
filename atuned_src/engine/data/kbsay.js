@@ -167,7 +167,10 @@ const ADDR_SAY=[
  {i:105,k:"Denial Of Light",m:"When something is shown to you, you look away and keep to the dark you know."},
  {i:106,k:"Rejection Of Unity",m:"You cut the wires that join you to everything else and call the silence independence."},
  {i:107,k:"Self-Exclusion",m:"You step outside the circle first, so nobody gets to leave you out."},
- {i:108,k:"Endless Seeking",m:"You keep moving toward an arrival you do not let happen, and nothing you find is ever enough."}];
+ /* 108 was Endless Seeking until 12 December, the owner's rename. The line
+    was read again against Restless, the same seat, meaning and distortion,
+    and still says how that runs, so it stands unchanged */
+ {i:108,k:"Restless",m:"You keep moving toward an arrival you do not let happen, and nothing you find is ever enough."}];
 
 /* THE INFERRED SABOTEURS, keyed by the name UNNAMED gives them
    (engine/core.js: the seat and INFER_NOUN's agent noun, or Diffuse and the

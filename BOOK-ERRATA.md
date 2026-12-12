@@ -344,6 +344,20 @@ only as poles and never on the coordinate system, which is the other half of
 the same gap.
 
 
+**Addresses 99 and 108, two structures that are not structures. Ruled 12
+December.** Appendix B's master table prints `99 Knowing Better than God ·
+Default Mode Network · Will` (index.html line 8027) and `108 Endless Seeking`
+at the Ascension Column (line 8037; v192 lines 8873 and 8883). The default
+mode network is a network of connected brain regions, not one structure, and
+the Ascension Column is not anatomy in any sense (TASKS.md BI3b). The owner,
+his words: "It's definitely not default. Remove default mode network," and
+"it's not ascension. Get rid of that forever. Change endless seeking to
+restless." The engine carries no structure name on either address now, and
+calls 108 Restless. He also ruled 99 "Hubris"; the engine has not moved that
+name, because address 89 is already Hubris in the book and the engine both,
+and the engine refuses one name on two addresses. **The book's to settle,
+both rows, and 99's name with 89 in view.**
+
 ## The balance strip is mirrored against the body
 
 `atuned_src/engine/data/cards.js` states the codex position plainly: masculine

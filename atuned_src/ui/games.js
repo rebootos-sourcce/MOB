@@ -213,7 +213,9 @@ function gmRender(){
    if(LG.open!==null){
     var n=LG.cards[LG.open].n, L=lgLine(n);
     var pl=C3_POLE.filter(function(p){return p.k===LG.pole;})[0];
-    h+='<div class="gm-say"><div class="pm-eye">'+esc(n.b)+', '+esc(n.n||'field')+'</div>'
+    /* "field" for a null n filed 99 and 108 outside the body once both took
+       null on 12 December (nodes.js); only an anchor's seat says Field */
+    h+='<div class="gm-say"><div class="pm-eye">'+esc(n.b)+(n.n?', '+esc(n.n):/^Field/.test(n.b)?', field':'')+'</div>'
      +(L.track&&lgSays(L,L.track)?'<p class="gm-track'+(lgAi(L)?' src-ai':'')+'">'+lgMk(L)+esc(L.track)+'</p>':'')
      +(lgSays(L,L.rel)?'<p class="gm-line'+(lgAi(L)?' src-ai':'')+'">'+lgMk(L)+esc(L.rel)+'</p>':'')
      +(lgSays(L,L.tru)?'<p class="gm-line tru'+(lgAi(L)?' src-ai':'')+'">'+lgMk(L)+esc(L.tru)+'</p>':'')

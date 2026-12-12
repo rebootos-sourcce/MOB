@@ -2895,18 +2895,19 @@
    "nm": "Knowing Better Than God",
    "address": 99,
    "seat": "Crown",
-   "nerve": "Default Mode Network",
+   "nerve": null,
    "charge": "Resentment",
    "reviewState": "draft",
    "ownerApproved": false,
    "sourceStatus": "source-defined",
    "anatomyTier": "brain-atlas",
-   "place": "Not one structure. The default mode network is a pattern of connected brain regions, read here by the engine's own brain-atlas centroids for its core regions (figure.js ANAT row, h: coordinates). Its most cited single hub, the posterior cingulate cortex, is already address 95 in this table (research.js NOSTRUCT, BI3b).",
+   "place": "Not one structure, and so no structure name. The default mode network, the name this address carried until 12 December, is a pattern of connected brain regions and not a structure, and the owner ruled the name off the address that day. It is placed by the engine's own brain-atlas centroids for those core regions (figure.js ANAT row, h: coordinates). Its most cited single hub, the posterior cingulate cortex, is already address 95 in this table (research.js NOSTRUCT, BI3b).",
    "reading": "The book ties this place to will. Held, it runs as arrogance.",
    "sources": {
     "anatomy": [
      "atuned_src/engine/data/figure.js ANAT row, ids [99], brain-atlas centroids h: [[-18.5,12.5],[21.2,14.8]]",
-     "proto/anatomy-check/research.js NOSTRUCT (BI3b, kind none): a real network, not one structure; its hubs, such as the posterior cingulate, are already address 95"
+     "proto/anatomy-check/research.js NOSTRUCT (BI3b, kind none): a real network, not one structure; its hubs, such as the posterior cingulate, are already address 95",
+     "atuned_src/engine/data/nodes.js NODES row 99, n null since 12 December, the owner's words: \"It's definitely not default. Remove default mode network.\""
     ],
     "book": [
      "index.html L8027 (Appendix B master table: Knowing Better Than God, Default Mode Network, Will)",
@@ -2916,7 +2917,7 @@
      "atuned_src/engine/data/nodes.js NODES row 99 (a \"Will\", d \"Arrogance\")"
     ]
    },
-   "sourceNote": "Closed 12 December: the engine's own ANAT row already carries real brain-atlas centroids for this address that the first prose pass did not use, holding out for a single-point atlas page a distributed network cannot have."
+   "sourceNote": "Closed 12 December: the engine's own ANAT row already carries real brain-atlas centroids for this address that the first prose pass did not use, holding out for a single-point atlas page a distributed network cannot have. Nerve set to null 12 December with NODES: the place was always the atlas centroids, never one named structure, so the record stays closed on them. nm is unchanged: the owner also ruled the name Hubris, which address 89 already carries, and codes.js refuses one name on two addresses, so that part waits on his call."
   },
   "addr:109": {
    "nm": "Sol Star",
@@ -3000,10 +3001,10 @@
  },
  "open": {
   "addr:108": {
-   "nm": "Endless Seeking",
+   "nm": "Restless",
    "address": 108,
    "missing": "anatomy",
-   "why": "Not anatomy in any sense (BI3b, research.js NOSTRUCT kind myth; figure.js files it at the Crown with no structure). The book row exists (index.html L8037), so the reading half is sourced and the place half cannot be."
+   "why": "Not anatomy in any sense (BI3b, research.js NOSTRUCT kind myth; figure.js files it at the Crown with no structure). The owner confirmed it 12 December, his words: \"Okay, it's not ascension. Get rid of that forever. Change endless seeking to restless.\" So NODES carries n null and k Restless, and the Ascension Column is not a candidate for this record again. The book row exists (index.html L8037, still printing Endless Seeking), so the reading half is sourced and the place half cannot be: there is no structure to write it from."
   }
  }
 }
