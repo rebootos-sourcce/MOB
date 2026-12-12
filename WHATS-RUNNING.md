@@ -18,7 +18,7 @@ real CI run, never a guess.
 
 ## Deploy / live
 
-- **Live now:** commit `d409cdfb4`, confirmed by `curl -sL https://atuned.world/atuned.html | grep data-build` reading `v1 d409cdf 2026-12-12 02:10`.
+- **Live now:** commit `c2eaa7d44`, confirmed by `curl -sL https://atuned.world/atuned.html | grep data-build` reading `v1 c2eaa7d 2026-12-12 05:50`. Carries only this file's own board-migration fix, no product change.
 - Last three PRs merged tonight: #309 (hyper-complex ordering), #310 (downward spiral inversion read), #311 (accounts record sync), plus two direct-to-main CI-registry fixes after #311 (`b881750`, `d409cdf`) for a gate-wiring miss and a hardcoded sandbox chromium path, both caught by real CI failures and independently verified before pushing.
 
 ## Active right now
