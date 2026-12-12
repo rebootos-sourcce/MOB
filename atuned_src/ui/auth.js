@@ -212,13 +212,10 @@ function authFunnelJoin(){
  FUNNEL_JOINING=true;
  return authFunnelAttach().then(function(r){ FUNNEL_JOINING=false; return r; });
 }
-function authFunnelRead(){
- var f=funnelSession(); if(!f)return Promise.resolve({ok:false,status:0,body:null});
- var s=authSession();
- var token=s&&s.token, path='/v1/funnel/session/'+encodeURIComponent(f.id);
- if(token)return authCall('GET',path,null,token);
- return authCall('GET',path,null,null,false);
-}
+/* authFunnelRead, a GET of /v1/funnel/session/<id>, stood here with no
+   caller in the product since it was written (tests/golden.js E2 records the
+   read back as not built). Removed 12 December (R04) for the packed file's
+   room; the route is one authCall('GET', ...) away when the read back is. */
 function authFunnelCheckpoint(patch){
  var f=funnelSession(), s=authSession(), extra=f&&f.credential?{'x-funnel-credential':f.credential}:null;
  if(!f||!f.id||!patch)return Promise.resolve({ok:false,status:0});
