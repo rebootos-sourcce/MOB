@@ -319,7 +319,25 @@ function srcVoiceCanon(kind,query,limit){
   }).map(function(r){return {id:r.id,name:r.name,recordKind:r.kind,
    sourceStatus:r.sourceStatus,sourceEvidenceDigest:r.sourceEvidenceDigest,
    scope:'PUBLIC_CATALOG_ONLY',personalReading:false};})});
- var inventory=registries.map(function(r){return {kind:r.kind,source:r.source,count:r.rows.length};});
+ /* THE INDEX MAY NOT OPEN ON A BARE 112. DECISIONS.md, "The voice prototype's
+    read only layer", 17 November, named this exact row as the one place the
+    structure still has to be said before this is ever shown: "its catalog
+    index, which lists the addresses as one count, must say 108 somatic and
+    4 field anchors and never a flat total." CLAUDE.md's 28 October ruling is
+    the same rule for the whole product. count stays the flat NODES.length
+    (tests/source-voice-intelligence.js asserts it, and the arithmetic has
+    never been wrong); structure is the one new field, additive and never
+    read by that gate, so a caller that only prints count still gets the
+    right number and a caller that prints the index whole no longer can open
+    on a bare 112. A field anchor is identified the same way canonregistry.js
+    already identifies one for canon.json's own rows (n>108), not a second
+    rule: NODES carries no nerve name for the four of them (engine/data/
+    nodes.js's own header). */
+ var somaticCount=NODES.filter(function(n){return n&&n.i<=108;}).length;
+ var inventory=registries.map(function(r){
+  var row={kind:r.kind,source:r.source,count:r.rows.length};
+  if(r.kind==='address')row.structure=somaticCount+' somatic, '+(r.rows.length-somaticCount)+' field anchor';
+  return row;});
  if(!q)return {status:'INDEX',source:'MOB canonical loaded tables',
   inventory:inventory,records:[],otherRegistries:'NOT_INDEXED_BY_VOICE'};
  var exact=[], matches=[];

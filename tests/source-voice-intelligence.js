@@ -57,6 +57,11 @@ assert.equal(neg.voice.axes.some(x=>x.axis==='Anger'&&x.shadow>0),false);
 const inventory=E.srcVoiceCanon('all','');
 assert.equal(inventory.status,'INDEX');
 assert.equal(inventory.inventory.find(x=>x.kind==='address').count,E.NODES.length);
+/* R04/P1-10: the index may not open on a bare 112 if this is ever shown
+ * (DECISIONS.md, "The voice prototype's read only layer", 17 November;
+ * CLAUDE.md's 28 October ruling). count stays the flat total this file
+ * already asserts above; structure is the additive field that says it. */
+assert.equal(inventory.inventory.find(x=>x.kind==='address').structure,'108 somatic, 4 field anchor');
 assert.equal(inventory.inventory.find(x=>x.kind==='saboteur').count,E.SAB33.length);
 /* The registries are named, not counted: a hand typed length is the failure
  * this repository's counts rule names, and it fell over here once already
