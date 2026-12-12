@@ -4400,7 +4400,6 @@ function srcModelRowFacts(turn,cur){
   recoveryReady:SRC_MODEL.recoveryReady&&SRC_MODEL.state==='ready',quiet:!!(SRC_PASSED||SRC_VENT||SRC_LISTEN_PAUSE),
   guided:!!SRC_CPRESS,history:!!turn.history,
   said:turn.move==='ask'?!!(q&&cur.ask&&q.indexOf(cur.ask)>=0):!!q, text:user?user.t:''},srcJournalContext(user)||{});}
-function srcModelWhyNotRow(turn,cur){return srcModelEligible(srcModelRowFacts(turn,cur));}
 function srcModelKindRow(turn,cur){return srcModelKind(srcModelRowFacts(turn,cur));}
 function srcModelCarry(from,to){
  if(!from.mt)return;
@@ -6694,8 +6693,12 @@ function stRelPanel(){
     Release that stood short under empty air was the dead zone the
     Dashboard ruling forbids, so the panel fills its pane and Run sits level
     with the bank's own foot bar, the "button level with Bank" goal of
-    0ba711c8 held by the frame rather than by fitting. stRelSize and
-    stRelGripWire stay defined, uncalled; the strelh key is orphaned. */
+    0ba711c8 held by the frame rather than by fitting. The drag-to-resize
+    code this replaced (stRelSize, stRelGripWire, the strelh height key,
+    once ST_RLH_KEY/ST_RLH_STEP below this function) is gone with it, not
+    merely unused; 12 December found no caller of any of the three left
+    anywhere in the tree and removed them rather than leave a comment
+    naming code that no longer exists. */
  /* Quick Release belongs above the existing ordinary controls. The preview
     is inert until approved generation and usage authority exist.
     A WORKED EXAMPLE SHOWS IT, DISABLED, 5 December, P0, his words: "when I
@@ -6997,42 +7000,6 @@ function stRelPanel(){
   relPick(ids,storyT?{story_t:storyT}:null);
   var begin=document.getElementById('relgo'); if(begin)begin.click();};
 }
-
-/* ============================================================
-   RELEASE RISES WITH WHAT IS ADDED, AND A PERSON CAN SET ITS HEIGHT.
-   22 November, his words on the redesigned column: "for the release, have
-   its height slidable, but give more height to the imprints. So as you add
-   stuff from the imprints to the release will kind of naturally rise with
-   it."
-
-   What it replaced. On a desktop .st-rl filled its whole column (flex
-   1 1 auto), so an empty Release and one holding six addresses were the
-   same tall box, and nothing moved when a pick landed. On a phone it was a
-   fixed 310 for the reason the phone rule in shell/head.html records.
-
-   STANDS ON THE FLOOR, GROWS UP. The panel is anchored to the bottom of its
-   column (margin-top:auto in the shell), so its Release press stays level
-   with the Imprints column's Bank press opposite it (the 13 November
-   ruling at #stapply) and what moves is the top edge, which is the rise he
-   described. With nothing set by hand the height is the panel's own
-   content, measured, between the 310 floor (.st-rl's min-height, whose
-   measured reason is in the shell) and the column's own height; past the
-   column, .st-rlmid scrolls as it always has.
-
-   DRAGGED, THEN STILL RISING. A drag stores the height and the number of
-   rows on the panel at that moment, per viewer in STORE (a layout
-   preference, not part of the record, the same place zfold's state
-   lives). A later paint adds or takes away one row's step for every row
-   added or removed since, so a hand-set Release still rises as picks land
-   rather than turning back into the fixed box this replaced. The grip's
-   double press clears it, back to fitting its content.
-
-   NO NEW WIDGET. There was no resize handle anywhere in this product to
-   reuse; the drag is written the way the law track in ui/panels.js
-   numField is, pointer capture on press, arrows on the keyboard, so it is
-   the one idiom this codebase already has for dragging a value.
-   ============================================================ */
-var ST_RLH_KEY='strelh', ST_RLH_STEP=24;
 
 /* ============================================================
    THE ANALYTICS PREVIEW, CLOSED, AT THE FOOT OF THE RELEASE COLUMN.
@@ -7954,10 +7921,6 @@ function srcWelcomeCut(){
    lines are never the same one twice running; cleared with the entry */
 var SRC_SPOKEN=[];
 var SRC_BACK=['Go ahead.','I’m here.','Back with you.','Go on, I’m listening.'];
-/* the person has said something in this conversation: a turn in the thread,
-   or words in the entry from the box */
-function srcHasTurn(){
- return !!ST_TEXT.trim()||SRC_CHAT.some(function(r){return r.w==='me';});}
 function srcVoiceStop(){
  var audio=SRC_VOICE.el, url=SRC_VOICE.url, finish=SRC_VOICE.finish, dispose=SRC_VOICE.dispose;
  clearTimeout(SRC_VOICE.t);

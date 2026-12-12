@@ -303,6 +303,10 @@ BROWSER = {
 # The Field background answering to coherence, 6 December (the board's own
 # 14 November ask). Real Chromium gate, same R2 registry rule as achclimb.
     'fieldwash':     ('node tests/fieldwash.js', 20),
+# Compass and Achievements Phase 2, 6 December (ca-40): the Achievements page
+# in a real browser. Wired into deploy.yml's gates-browser matrix in the same
+# change, so R2 does not fail on the next build (achclimb's two step miss).
+    'achievements':  ('node tests/achievements.js', 20),
 # Haptics, 6 December. Report only until three green runs.
     'haptics':       ('node tests/haptics.js', 20),
 # The auric field held from engine to paint, 11 December (wire-auric-field):

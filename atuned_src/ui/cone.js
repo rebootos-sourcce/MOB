@@ -1615,6 +1615,8 @@ function coneOpen(inTab){
     two places the streak can be wrong from. */
  var lb=document.getElementById('ldrit');
  if(lb)lb.onclick=function(){if(typeof ritOpen==='function')ritOpen(null);};
+ var la=document.getElementById('ldach');
+ if(la)la.onclick=function(){if(typeof setTab==='function')setTab(TAB.ACHIEVE);};
  /* the four switches. Each toggles a reading on the figure and repaints the
     card, so the state of the button and the state of the drawing cannot
     disagree. */
@@ -1853,6 +1855,11 @@ function ladderHtml(){
   /* what it takes, never what it means once held: the d line is past tense
      and read as a mark already earned (L2, engine/ladder.js) */
   h+='<p class="ld-next"><b>'+esc(L.next.nm)+'</b> '+esc(L.next.to)+'</p>';
+ /* A DOOR, NOT A SECOND LEDGER, 6 December (ca-24). This record keeps its
+    rule, the marks earned and the next one only, and every target with its
+    state is on the Achievements page, so the record hands over to it. */
+ if(typeof TAB!=='undefined'&&TAB.ACHIEVE!==undefined)
+  h+='<button type="button" class="btn ld-ach" id="ldach">Achievements</button>';
  return h+'</div>';}
 
 
@@ -2168,7 +2175,8 @@ function clSvg(W,H,stk){
     fill, for the radiance; the field itself is the small core. */
  var avAt=function(x,y,cls,lab){
   var g=clamp(cq/100,0,1), rc=(stk?5:6), rr=(stk?9:11)+(stk?8:11)*g;
-  return '<g class="cl-av'+cls+'" style="--g:'+g.toFixed(2)+'" role="img" aria-label="Your field, its glow set by your coherence, '+Math.round(cq)+'"'
+  var mv=clAvMove(x,y,W,H,cq);
+  return '<g class="cl-av'+cls+(mv?' mv':'')+'" style="--g:'+g.toFixed(2)+mv+'" role="img" aria-label="Your field, its glow set by your coherence, '+Math.round(cq)+'"'
    +' data-tip-k="You" data-tip="Your field. How far and how bright it glows is your coherence, '+Math.round(cq)+'.'
    +(cls?' The climb starts at '+CQ_CLIMB_FLOOR+'.':'')+'">'
    +'<circle cx="'+x+'" cy="'+y+'" r="'+rr.toFixed(1)+'" class="rad"/>'
@@ -2182,6 +2190,29 @@ function clSvg(W,H,stk){
  else if(cq!==null){
   o+=avAt(cx,(wy+22).toFixed(1),' below','<text x="'+(cx+14)+'" y="'+(wy+26).toFixed(1)+'" class="cl-avq">You, '+Math.round(cq)+'</text>');}
  return o+'</svg>';}
+/* THE AVATAR WALKS TO ITS NEW COHERENCE, 6 December (ca-27). A level
+   finished is one coherence point (chalLift), and the climb redrew the
+   avatar at the new number in a single frame, so the one movement the whole
+   loop exists to produce was never seen. The last place it was drawn is
+   kept, and when the next draw stands it somewhere else on a board of the
+   same size, it walks from there on the house curve the rail already moves
+   on (RM_OUT, ui/railmotion.js), over the 900ms the climb's halo breathes
+   in thirds. A board that is redrawn mid walk carries the walk on with a
+   negative delay rather than starting it again or cutting it. A board of a
+   new size, the first draw, and the same coherence drawn again are a place
+   and not a move. Reduced motion stands it at the new place without the
+   walk (the stylesheet, .cl-av.mv). Answers the style to add, or ''. */
+var CL_AV={x:null,y:null,W:0,H:0,cq:null,dx:0,dy:0,t:0};
+var CL_AV_MS=900;
+function clAvMove(x,y,W,H,cq){
+ x=+x; y=+y;
+ var A=CL_AV, now=Date.now();
+ if(A.x!==null&&A.W===W&&A.H===H&&A.cq!==cq&&(Math.abs(A.x-x)>0.5||Math.abs(A.y-y)>0.5)){
+  A.dx=A.x-x; A.dy=A.y-y; A.t=now;}
+ else if(A.W!==W||A.H!==H){A.t=0;}
+ var run=A.t&&now-A.t<CL_AV_MS;
+ A.x=x; A.y=y; A.W=W; A.H=H; A.cq=cq;
+ return run?';--dx:'+A.dx.toFixed(1)+'px;--dy:'+A.dy.toFixed(1)+'px;animation-delay:-'+(now-A.t)+'ms':'';}
 /* THE TWO ARROWS. The down arrow is the descent door's own (clCard), and the
    up arrow is the same stroke turned over, so the pair is one drawing. */
 /* A CLOUD OVER, A FIRE UNDER, 21 November, his words on the climb as
@@ -2322,19 +2353,29 @@ function clPress(k){
  var bk=document.getElementById('rdback'), fig=document.getElementById('cnclimb');
  if(bk&&fig&&fig.closest('.cone-fig.stk')){var shut=bk.onclick;
   bk.onclick=function(e){if(shut)shut(e); fig.scrollIntoView({block:'start'});};}
+ clWire(k,function(){clPress(k);});}
+/* THE CARD'S PRESSES, BOUND ONCE FOR EITHER PAGE, 6 December (ca-23). The
+   station card is the same card on the Compass and on the Achievements page
+   (ui/achievements.js), so its presses are bound by one function and each
+   page says how to draw the card again after a press lands. They were bound
+   inside clPress, and a card opened from the other page would have redrawn
+   the climb behind a surface that is not showing it. Every press still goes
+   through the one writer it always did: clSeal, chalEnrolSave, ritChalMark,
+   ritRecipeAdd. Choosing from either page lands one record. */
+function clWire(k,again){
  document.querySelectorAll('[data-clmk]').forEach(function(b){
   b.onclick=function(){var p=b.getAttribute('data-clmk').split(':');
-   if(clSeal(p[0],p[1]))clPress(k);};});
+   if(clSeal(p[0],p[1]))again();};});
  /* the challenge's presses (clChalHtml): a day through the one writer, and
     the four that say it was chosen */
  document.querySelectorAll('[data-clen]').forEach(function(b){
-  b.onclick=function(){if(clEnrol(k,b.getAttribute('data-clen')))clPress(k);};});
+  b.onclick=function(){if(clEnrol(k,b.getAttribute('data-clen')))again();};});
  document.querySelectorAll('[data-cldo]').forEach(function(b){
-  b.onclick=function(){if(ritChalMark('st:'+k))clPress(k);};});
+  b.onclick=function(){if(ritChalMark('st:'+k))again();};});
  /* the recipes' presses (clRecipes): Add is the Path card's own writer, and
     a redraw after it is what turns the row to On your ritual */
  document.querySelectorAll('[data-clrc]').forEach(function(b){
-  b.onclick=function(){if(ritRecipeAdd(b.getAttribute('data-clrc')))clPress(k);};});
+  b.onclick=function(){if(ritRecipeAdd(b.getAttribute('data-clrc')))again();};});
  document.querySelectorAll('[data-clgo]').forEach(function(b){
   b.onclick=function(){if(typeof setTab==='function')setTab(TAB.RITUAL);};});}
 /* THE CARD'S TITLE UNDER THE BACK BAR. The rail's "Back to the compass" row
@@ -2362,7 +2403,10 @@ function clReveal(){
  var edge=sc.getBoundingClientRect().top+sc.clientTop+(parseFloat(cs.paddingTop)||0);
  sc.scrollTop+=cc.getBoundingClientRect().top-(edge+bar);}
 function clList(a){return '<ul class="cl-ul">'+a.map(function(s){return '<li>'+esc(s)+'</li>';}).join('')+'</ul>';}
-function clCard(k){
+/* more, when given, goes at the foot of a station's card: the Achievements
+   page puts the evidence there (achWhyHtml, ui/achievements.js), so the
+   card both pages open is one card and the evidence is not a second one */
+function clCard(k,more){
  var V=clView(), hi=V.hi, D=V.done;
  var H=function(ic,h,sub){return '<div class="cl-hd">'+(ic?'<span class="cl-hic"><svg viewBox="0 0 24 24"><path d="'+ic+'"/></svg></span>':'')
   +'<div><div class="sh-h plain">'+esc(h)+'</div>'+(sub?'<div class="cl-sub">'+sub+'</div>':'')+'</div></div>';};
@@ -2397,7 +2441,7 @@ function clCard(k){
   +'<div class="cl-sec">The seal, three parts</div><div class="cl-mks">'+mk('rel','Release')+mk('rit','Ritual')+(laws.length?mk('aff','Affirm'):mk('aff','Hold it'))+'</div>'
   +'<p class="cl-note">You mark each part once it is done. A mark is kept and never taken back.</p>'
   +clChalHtml(k,open)
-  +clRecipes([k])+'</div>';}
+  +clRecipes([k])+(more||'')+'</div>';}
 /* ============================================================
    THE STATION AS A CHALLENGE, 6 December (ca-13). A station's days are a
    challenge row like any other (ch:st:<key>, ca-02), so this section is the
@@ -2409,7 +2453,13 @@ function clCard(k){
    ============================================================ */
 function clChalHtml(k,open){
  if(typeof achEnrolOf!=='function'||typeof ritLevelHtml!=='function')return '';
- var id='ch:st:'+k, e=achEnrolOf(CURP,id), st=e?e.st:null, b=compassClimbSeat(k);
+ /* WHAT WAS TAKEN ON IS READ OFF THE ONE PROJECTION, 6 December (ca-23):
+    achievementsRead, through achOne (ui/achievements.js), the read the
+    Achievements page draws its icon from, so the card and the icon cannot
+    disagree about whether a station was chosen. achEnrolOf stays the
+    fallback for a build without the page. */
+ var id='ch:st:'+k, one=(typeof achOne==='function')?achOne(id):null, e=one?null:achEnrolOf(CURP,id);
+ var st=one?one.taken:(e?e.st:null), b=compassClimbSeat(k);
  var row=(typeof chalRows==='function')?chalRows(CURP).filter(function(x){return x.id===id;})[0]:null;
  var today=(typeof ritToday0==='function')?ritToday0():null, did=!!(row&&row.did.indexOf(today)>=0);
  var dis=open?'':' disabled';
@@ -2441,9 +2491,13 @@ function clChalHtml(k,open){
 /* ONE PRESS ON THE CHALLENGE, onto the record. The clSeal posture. */
 var CL_ENROL_SAID={enrol:'Taken on.', pause:'Paused. Every day you did is kept.',
  resume:'Resumed.', complete:'Completed. Every level you reached stays.'};
-function clEnrol(k,act){
+function clEnrol(k,act){return chalEnrolSave('ch:st:'+k,act);}
+/* any challenge, by its id on the record: the station card above and the
+   Achievements page's own card (ui/achievements.js) both write through
+   this, so a challenge has one writer for what was taken on */
+function chalEnrolSave(id,act){
  if(typeof ritOwn==='function'&&!ritOwn()){status(ritWhose()+' is a worked example, so nothing was saved to it.','fail'); return false;}
- var was=CURP.achieve, r=achEnrol(CURP,'ch:st:'+k,act,Date.now());
+ var was=CURP.achieve, r=achEnrol(CURP,id,act,Date.now());
  if(!r.ok){status('Nothing changed: '+r.err+'.','fail'); return false;}
  CURP.achieve=r.achieve;
  if(!pSave()){if(was===undefined)delete CURP.achieve; else CURP.achieve=was;
