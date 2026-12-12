@@ -272,6 +272,16 @@ NOT_COPY_ROUTES = {
         ('srcVoiceCanon', 'the catalog search, which hands on label, id and '
          'namespace'),
         ('srcVoicePattern', 'the anchors of one pattern row, whole'),
+        # engine/srccanon.js, 12 December, R04 P1-10. A caller of a route is a
+        # reader, so the four are declared together: Tables feeds Version,
+        # and Cite and Resolve each call Version. Nothing under atuned_src
+        # calls Cite or Resolve, and BUILD.sh's APP_OMIT keeps the module out
+        # of the app and refuses any app module that names them.
+        ('srcCanonTables', 'every table this build loads, folded into a '
+         'version hash and never read out by field'),
+        ('srcCanonVersion', 'that hash, a version string and the table names'),
+        ('srcCanonCite', 'srcVoiceCanon\'s rows as frozen copies, cited by id'),
+        ('srcCanonResolve', 'one cited row back by its id, a frozen copy'),
     ),
 }
 NOT_COPY_READERS = ('atuned_src', 'funnel', 'marketing', 'functions')

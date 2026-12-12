@@ -26,6 +26,14 @@ real CI run, never a guess.
 
 ## Active right now
 
+**Six real, loaded-profile screens sent to Lance directly, 12 Dec, for
+an outside skinning pass.** Journal, Imprints, Field, Body, Compass and
+Avatar, screenshotted at 1600px off a real build with a real person
+loaded, no JS errors. Sent to feed another AI a visual reskin, with the
+instruction that Field's and Body's own center-column content (the
+canvas, the map) is not to be touched, only Body's and Compass's visual
+skin.
+
 **Accounts module: DONE, 6 of 6, 100%.**
 - `accounts-auth` (record sync): DONE, live, PR #311 (squash `f24f1d3d`, now `d409cdfb4` after two CI-registry fixes).
 - `accounts-cycle-reminder`: DONE, merged on Reboot-OS as `ea8dbf4a` (PR #139). Real server reads an end-to-end check: two flaky checks caught and ruled out before merging. "Workers Builds: atuned-os" failed on the PR's own commit, succeeded on local `wrangler deploy --dry-run` and succeeded again on the merge commit — confirmed flake, not caused by the change. "server" (the real npm test suite) failed once on the merge commit on a step named "check the Supabase credential against the project" — the exact same tree had passed that same check 3.5 hours earlier at the PR tip, so this was an external/transient failure, not a code regression; re-ran once per standing flake rule, passed clean. Remaining red: two Cloudflare Pages checks (`attention-studio-isolated`, `reboot-os`), confirmed identically red on Reboot-OS main itself, unrelated to anything built tonight.
@@ -357,6 +365,97 @@ merging.
 Body map's 4 real unstaffed engineering gaps (mask face selection, mask
 naming collision, Field-vs-Body-page color disagreement, empty character
 node) come after R04, per his explicit order.
+
+**Round 2, per "get 3 agents on Source AI right now."** Three more agents
+dispatched on round 2-4 tasks: Agent A (runtime/delivery), Agent B
+(dialogue/policy), Agent C (evidence/knowledge).
+
+- **Agent B: DONE, merged.** P0-07 (one decision per turn, `srcConversationRoute`
+  no longer disagreeing with `srcRecoveryPlan` about whether a turn is a
+  question or a repair) and G01 (a correction clears the known event instead
+  of leaving it live), plus P1-14 (the ledger's spec reconciled into
+  `SOURCE-TDD.md` section 52). Opened as PR #320, independently re-verified
+  (fresh merge against main, `engine.js` 9445/0, `srctalk2.js` 217/0,
+  `chordfunc.js` 22/0, `torusaura.js` 40/0, build clean, packed 1,999,248
+  bytes), CI green, merged to main (commit `c9e062c36`). Deploy to
+  atuned.world confirmed live.
+- **Agent C: DONE, merged.** PR #318 (canon cited by id and version with
+  provenance, shared surface route held). Went conflicted once #320
+  merged, the usual generated-file pattern; the merge itself was clean,
+  but independent re-verification found a real gap the agent's own report
+  did not mention: the new module names two research-citation tables
+  directly, and the voice check's own copy-vs-reference rule did not yet
+  know its new reader was safe, so it failed 4 real citation-title checks
+  that were already failing in CI before this reached main. Fixed the
+  right way, not by touching any citation text: the voice check
+  (`.claude/skills/atuned-voice/check.py`) now lists the module's four
+  entry points as declared, reasoned routes onto the one table that
+  needed it, the same mechanism two other tables already use. Re-verified
+  clean: `engine.js` 9445/0, `canoncite.js` 32/32, `sharedsurfaces.js`
+  28/28, the full standard gate list, packed build 1,999,247 bytes, voice
+  check exit 0. Merged as `3002a08`, deploy to atuned.world confirmed
+  live.
+- **Agent A: DONE, merged.** PR #321 (latency baseline by cohort, proof
+  that animation never blocks a reply but does compete for CPU under
+  load, a reason code on every silence in `stSrcSpeak`). Independently
+  re-verified, including the two edits the agent flagged as going
+  slightly beyond timing code, checked against #320's and #318's own
+  changes to the same conversation files. Merged to main as `bd85878cb`.
+
+All three round-2 agents are now in: A, B and C, all independently
+re-verified and merged. **A real gap found along the way, fixed and
+pushed directly, not a round-2 agent's work:** `tests/insightrail.js`'s
+own TINT and FIELD checks did not know the 11 December ruling that a
+field anchor counts at the seat it extends (Field Anchor Above at Crown,
+Field Anchor Below at Root, the same `FIELD_SEAT` line `patSeat` already
+carries in `engine/insight.js`), so they failed against the app correctly
+painting those two patterns. Fixed the check, not the app: 79/0 now.
+Pushed directly to main as `da01db28e`.
+
+## Harmonizer tone: IN PROGRESS, his direct pick tonight
+
+He heard an A/B demo of eight tone textures for the selection harmonic
+(the ambient hum, `atuned_src/ui/insharm.js`) at the same pitch each time
+and picked the richest one: octave and fifth overtones, a slow swell, a
+warm filter, a touch of room, his words "more energy behind it... that
+singing bowl, it's a good touch." He asked for the sound designer and
+sound engineers on it before it ships.
+
+**Sound director review: DONE.** The demo's literal recipe was built for
+one isolated note and would not survive the live app, where several tones
+often sound at once through a shared bus. Found and fixed before any
+code was touched: the filter sweep does nothing audible at the app's real
+seat/address pitches (checked against `FLOWSEAT`); a reverb per voice
+would mean up to 32 convolvers running at once on a real reading and
+stutter on low-end phones; the demo's gain would clip hard ported
+literally, since the live hum's whole budget is 34 dB under full scale
+split across up to 8 tones. Final spec: octave and fifth overtones only
+while exactly one tone is sounding, his own harmony rule applied for
+real (they are only safe when the result is one pitch, and the field hum
+is usually several at once); one shared reverb bus built once per audio
+context instead of one per voice; the filter dropped since it was not
+doing real work; levels and timing picked to keep today's loudness
+exactly and not clip when several voices stack.
+
+**Build: PR #322 open, re-verify and merge in progress.** Built into
+`insharm.js` for real: every voice is three sines (tone, octave, fifth);
+octave and fifth swell in only while exactly one tone is sounding and
+ease back down, two or more tones stay bare sines exactly as today; one
+shared reverb bus built once per audio context, not one per voice; no
+filter on any tone, since it did nothing audible at the app's real
+pitches. No pitch changed anywhere. The packed file came out 70 bytes
+over the 2,000,000 ceiling, so a flagged-dead function (`coreAt`, zero
+callers) was removed for margin, landing at 1,999,942. `tests/sound.js`'s
+`insHarmVoice` stub updated to the new voice shape. Its own full gate
+sweep came back clean (`engine.js` 9445/0, `insharm.js` 40/0, `sound.js`
+144/0, `avharm.js` 55/0, the full pre-commit list), with three gates
+(`insightrail.js`, `design.js`, `functional.js`) failing identically on
+a plain main build, confirmed pre-existing and unrelated. A second agent
+is now independently re-verifying the build against the sound director's
+exact spec, point by point, before merging. The `insightrail.js` failure
+named in its own gate run is the test bug fixed above (`da01db28e`), not
+a real app problem; `design.js` and `functional.js` stay unresolved,
+pre-existing and unrelated to this change.
 
 ## Harmonic unification: IN PROGRESS, his order item 2 ("harmonic stuff second")
 

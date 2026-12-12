@@ -356,7 +356,8 @@ function stMiniMasks(r){
    his 18 November ruling on the rail this card mirrors ("4 icons
    horizontal") without this card's own gate noticing, and is reverted
    here to stay the same four as the rail. */
-var STMK_SUPEREGO_FOUR=['Justification','Entitlement','Perfectionism','Obsession'];
+/* STMK_SUPEREGO_FOUR, the four names this note described, stood here
+   unread by any code; removed 12 December (R04) for the packed file's room. */
 
 /* ---- the journal ---- */
 function stRender(){
@@ -573,10 +574,12 @@ function stRender(){
      to change. It has to be a real element and not a third pseudo on .st-pe,
      because that panel already spends both of its own, ::before and
      ::after, on the passing light and the scan; see the same CSS. */
-  /* ROUND PW PUTS THE FIELD ON ITS FLOOR, see srcComb below and the CSS at
-     .src-comb. It is a sibling of #stsrc and not inside it, for the reason
-     the halo is: srcPaint rewrites #stsrc on every key, and the floor is
-     painted once a render. srcLock puts every loop in here on one clock. */
+  /* ROUND PW PUT THE FIELD ON ITS FLOOR, srcComb and the CSS at .src-comb,
+     removed R04 P0-02, 12 December (the note above SRC_SHOWN below in this
+     file has why). It was a sibling of #stsrc and not inside it, for the
+     reason the halo is: srcPaint rewrites #stsrc on every key, and the
+     floor was painted once a render. srcLock puts every loop in here on
+     one clock. */
   /* THE EYEBROW IS GONE, round of 29 October, his words: "get rid of that
      text that says talk." The Talk button named on the left is the label
      now; Source AI's own line carries no second name above it. */
@@ -585,8 +588,9 @@ function stRender(){
      (srcComb's seat-colour gradient, not the trace canvas): missed twice
      before a photo made it obvious it sat right over the reply box. His
      words both times were "get rid of those rainbow colours," and this is
-     the one that was still there. srcComb() itself stays defined, in case a
-     later screen wants it, only this call is cut. */
+     the one that was still there. srcComb() stayed defined after this cut,
+     until R04 P0-02, 12 December removed it outright: this was its last
+     call, and nothing had called it since. */
   /* THE GLOW LEAVES ENTIRELY WHILE TYPING, 14 November. His words, on the
      same screenshot as the keyboard move above: "When I press that
      keyboard, it takes me to just a type display only, no visual design.
@@ -3477,23 +3481,10 @@ function srcLock(el){
    so it follows the lighting; the two outside the body wear the seat they
    extend, his torus, the rule compute already uses for their charge. Nothing is printed and nothing is
    interactive: aria-hidden, and the reading it draws is the Field's. */
-function srcComb(){
- var lo=FIELD.filter(function(n){return n.b==='Field-Below';}),
-     hi=FIELD.filter(function(n){return n.b==='Field-Above';}),
-     L=lo.concat(W,hi), N=L.length; if(!N)return '';
- var seat=function(n){return n.b==='Field-Below'?'Root':(n.b==='Field-Above'?'Crown':n.b);};
- var r='';
- for(var i=0;i<N;i++){var v=Math.sqrt(clamp((+L[i].sq||0)/10,0,1)),h=2+8*v;
-  r+='<rect x="'+(i+.3)+'" y="'+(10-h).toFixed(2)+'" width=".4" height="'+h.toFixed(2)+'"/>';}
- var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+N+' 10" preserveAspectRatio="none">'+r+'</svg>';
- var m='url(&quot;data:image/svg+xml,'+encodeURIComponent(svg).replace(/'/g,'%27')+'&quot;)';
- var stops=[],a=0;
- while(a<N){var s=seat(L[a]),b=a; while(b<N&&seat(L[b])===s)b++;
-  var c=seatCol(s);
-  stops.push(c+' '+(a/N*100).toFixed(2)+'%',c+' '+(b/N*100).toFixed(2)+'%'); a=b;}
- return '<i class="src-comb" aria-hidden="true" style="-webkit-mask-image:'+m+';mask-image:'+m+'">'
-  +'<i class="src-seats" style="background:linear-gradient(90deg,'+stops.join(',')+')"></i>'
-  +'<i class="src-wind"></i></i>';}
+/* srcComb, the function this note described, is removed (R04 P0-02, 12
+   December): its one call was cut on 29 October and nothing has called it
+   since, and the packed download needed the room for the turn timing above.
+   Its CSS (.src-comb, shell/head.html) is shell's to retire. */
 /* WHAT WAS LAST ON SCREEN, so a repaint that changes nothing moves nothing.
    The column is rewritten on every key, and a question that faded in on
    every key would be motion saying something new landed when nothing had. */
@@ -4034,7 +4025,7 @@ var SRC_MODEL={on:null, by:'', state:'unknown', asking:false, n:0, told:{}, page
  reasons:{},routes:{}};
 /* Local timing samples contain no words, audio, device code or account id.
    Recognition supplies a final event, not the physical speech endpoint. */
-var SRC_TIMING={active:null,samples:[],recognition:[]};
+var SRC_TIMING={active:null,samples:[],recognition:[],n:0};
 var ST_REC_TIMING=null;
 /* Browser recognition events are service proxies, not physical microphone or
    speech endpoints. Keep only bounded numeric observations on this device. */
@@ -4048,6 +4039,15 @@ function srcRecognitionEvent(rec,event){
 }
 var SRC_TIMING_MARKS=["speechEndEvent","finalEvent","transcriptFinal","planning","modelDispatch","modelResult","approvedText","firstAudio","audioEnd","listeningReady","interrupted","interruptStop","superseded"];
 var SRC_TIMING_WORK=["parseMs","refreshMs","draftMs","uniMs","faceMs"];
+/* WHICH DOOR AND WHICH START, R04 P0-02. The baseline asks for typed and
+   spoken, warm and cold, and every sample this ring held was spoken: the one
+   srcTimingStart call sat in ST_REC.onresult, so a typed turn (the keyboard
+   box closing, stType) filed nothing at all. Measured on the page before
+   this: a typed turn with its reply on screen left SRC_TIMING.samples at 0.
+   Both tags are the number 1 or absent, so a filed sample is still numbers
+   and nothing else. cold is the first turn this page has started, the one
+   that pays the capability probe and the first voice connection. */
+var SRC_TIMING_TAGS=["typed","cold"];
 function srcTimingValid(v){return typeof v==='number'&&Number.isFinite(v)&&v>=0;}
 function srcTimingMark(name,sample){
  var a=SRC_TIMING.active;
@@ -4055,9 +4055,15 @@ function srcTimingMark(name,sample){
  var now=performance.now();
  if(!srcTimingValid(now))return;
  if(!Object.prototype.hasOwnProperty.call(a,name))a[name]=now;
- if(name==='listeningReady'||name==='superseded'){
+ /* A typed turn is never spoken (srcPaint and srcModelLand both speak only
+    while !STV.typed and ST_WANT_LISTEN, and stType clears ST_WANT_LISTEN on
+    the way in), so it never reaches listeningReady. Its approved text is the
+    end of its turn. Left open it sat until the next turn started and was
+    filed as superseded, which would have counted every finished typed turn
+    as one the person cut off. */
+ if(name==='listeningReady'||name==='superseded'||name==='approvedText'&&a.typed){
   var clean={};
-  SRC_TIMING_MARKS.concat(SRC_TIMING_WORK).forEach(function(k){if(srcTimingValid(a[k]))clean[k]=a[k];});
+  SRC_TIMING_MARKS.concat(SRC_TIMING_WORK,SRC_TIMING_TAGS).forEach(function(k){if(srcTimingValid(a[k]))clean[k]=a[k];});
   SRC_TIMING.samples.push(clean);
   if(SRC_TIMING.samples.length>40)SRC_TIMING.samples.shift();
   SRC_TIMING.active=null;
@@ -4067,6 +4073,7 @@ function srcTimingStart(speechEndEvent){
  if(SRC_TIMING.active)srcTimingMark('superseded');
  var now=performance.now();
  SRC_TIMING.active=srcTimingValid(now)?{finalEvent:now}:null;
+ if(SRC_TIMING.active&&!SRC_TIMING.n++)SRC_TIMING.active.cold=1;
  if(SRC_TIMING.active&&srcTimingValid(speechEndEvent)&&speechEndEvent<=now)SRC_TIMING.active.speechEndEvent=speechEndEvent;
  return SRC_TIMING.active;
 }
@@ -4091,11 +4098,15 @@ function srcTimingDelta(samples,from,to){
   return x&&srcTimingValid(x[from])&&srcTimingValid(x[to])&&x[to]>=x[from];
  }).map(function(x){return x[to]-x[from];}));
 }
-function srcTimingSummary(){
- var samples=SRC_TIMING.samples;
+/* only narrows the ring to one cohort (a typed cold turn, say) so every stage
+   below is read per cohort without a second summary to keep in step */
+function srcTimingSummary(only){
+ var samples=only?SRC_TIMING.samples.filter(only):SRC_TIMING.samples;
  var result=srcTimingDelta(samples,'finalEvent','firstAudio');
  result.proxy='recognition final event to first audio, not end of speech';
  result.totalSamples=samples.length;
+ // a turn filed with no approved line: cut off, held, or never answered
+ result.noApprovedText=samples.filter(function(x){return x&&!srcTimingValid(x.approvedText);}).length;
  result.interrupted=samples.filter(function(x){return x&&srcTimingValid(x.interrupted);}).length;
  result.superseded=samples.filter(function(x){return x&&srcTimingValid(x.superseded);}).length;
  // Distinguish recorded playback from pending cancellation. Neither a
@@ -4148,7 +4159,8 @@ function srcModelRouteCount(code){
  var allowed=['recovery','legacy','consent','off','example','safe','cap','move','empty','long','route_ineligible','startup_timeout','startup_stale'];
  var k=allowed.indexOf(code)>=0?code:'route_ineligible';SRC_MODEL.routes[k]=(SRC_MODEL.routes[k]||0)+1;
 }
-function srcModelRouteSummary(){return {state:SRC_MODEL.state,recoveryReady:!!SRC_MODEL.recoveryReady,consent:srcModelConsentNow(),routes:Object.assign({},SRC_MODEL.routes),outcomes:Object.assign({},SRC_MODEL.reasons)};}
+/* voice is how each line the voice was asked for ended (stSrcSpeak, fin) */
+function srcModelRouteSummary(){return {state:SRC_MODEL.state,recoveryReady:!!SRC_MODEL.recoveryReady,consent:srcModelConsentNow(),routes:Object.assign({},SRC_MODEL.routes),outcomes:Object.assign({},SRC_MODEL.reasons),voice:Object.assign({},SRC_VOICE.why)};}
 /* devGet answers what the browser kept; a choice it would not keep lives on
    this page in SRC_MODEL.page and is read first (srcModelSet) */
 function srcModelStored(){return SRC_MODEL.page||(typeof devGet==='function'?devGet('srcModel'):null);}
@@ -4538,8 +4550,17 @@ function srcModelLand(ticket,mt,r){
    evidenceTurns:ticket.evidenceTurns||[],
    ledger:evLedger(ticket.evidenceText||'',[],{}),asked:srcSaidBefore(),passed:SRC_PASSED}:
    srcTalkCtx({kind:r.version===2?'model':'talk'});
+  /* A V1 LINE THAT PASSED WAS COUNTED AS HELD, R04 P0-08. The v1 branch
+     carried reason 'safety_hold' whether srcLineOk passed or not, and the
+     reason is counted below on both outcomes, so every v1 reply the person
+     actually read was tallied as a safety hold. Measured before this on
+     tests/srcruntime.js's baseline: 18 replies landed on screen, 18 safety
+     holds, 0 accepted. v1 is the route production takes while
+     TALK_V2_ENABLED is unset, so the outcome tally was wrong on every
+     real reply. v2 already says 'accepted' (srcModelRepair). */
+  var ok1=!!line&&r.version!==2&&srcLineOk(line,ctx);
   var repaired=line?(r.version===2?srcModelRepair(line,ctx):
-   {line:srcLineOk(line,ctx)?line:'',reason:'safety_hold'}):{line:'',reason:'invalid_schema'};
+   {line:ok1?line:'',reason:ok1?'accepted':'safety_hold'}):{line:'',reason:'invalid_schema'};
   if(repaired.line&&srcJournalReplyAllowed(repaired.line,ticket.dialogue)&&srcLineOk(repaired.line,ctx)){
    row.tq=row.q; row.q=repaired.line; row.mq=repaired.line;row.mg=ticket.generation;
    row.mv2=r.version===2;
@@ -7595,7 +7616,12 @@ function stType(){
     closing the box is what makes them one, in a single row covering the
     whole of what was typed, the way tests/typein.js's own item 4 always
     read it. */
- if(STV.typed){ STV.typed=false; srcChatSync(); stRender();
+ /* the typed turn's clock starts when the box closes, the moment the words
+    become a turn, and only when they did: closing a box with nothing new in
+    it is not a turn and starts nothing (srcTimingStart, R04 P0-02) */
+ if(STV.typed){ STV.typed=false; var was=SRC_CHAT[SRC_CHAT.length-1]; srcChatSync();
+  if(SRC_CHAT[SRC_CHAT.length-1]!==was){var tm=srcTimingStart(); if(tm)tm.typed=1;}
+  stRender();
   var b=document.getElementById('sttype'); if(b)b.focus(); return; }
  ST_WANT_LISTEN=false;
  srcWelcomeCut();srcVoiceReconcilePeer();
@@ -7841,7 +7867,7 @@ function stMic(){
    stopped (0 while it plays), which is what the microphone door reads to
    tell Source AI's own voice coming back from the person (srcMicDoor). tail
    is the timer that holds the recording a moment after a line ends. */
-var SRC_VOICE={seq:0, el:null, url:'', t:0, muteFail:false, said:'', endAt:0, tail:0, pendingHistory:null, playingHistory:null, playingPeer:null, finish:null, pendingPeer:null,pendingAbort:null,dispose:null};
+var SRC_VOICE={seq:0, el:null, url:'', t:0, muteFail:false, said:'', endAt:0, tail:0, pendingHistory:null, playingHistory:null, playingPeer:null, finish:null, pendingPeer:null,pendingAbort:null,dispose:null,why:{}};
 /* THE HOLD OUTLASTS THE LINE, 18 November. The recording came back the same
    tick the audio ended, and a speaker and a room do not stop that fast: what
    was left of Source AI's own voice was heard as the person's next turn and
@@ -8151,12 +8177,22 @@ function srcVoiceRequest(text,style,current,ticket,o,ctl){
 function stSrcSpeak(line,o){
  o=o||{};
  var quiet=!!o.quiet, ended=false;
- var fin=function(played){ if(ended)return; ended=true; if(typeof o.onEnd==='function')try{o.onEnd(!!played);}catch(e){} };
+ /* EVERY LINE ENDS WITH A REASON, R04 P0-08. A line that was not heard left
+    nothing behind to say why: held by the line check, dropped as stale
+    because the person had moved on, dropped because they were mid
+    sentence, a refused synthesis, a decode failure and a blocked play all
+    ended in the same fin(false), and SRC_VOICE.fail kept only the last
+    status. Measured before this: four different causes left SRC_VOICE in
+    states a reader could not tell apart. Counted here, once per line, as a
+    stable code and never the line (srcModelRouteSummary reads it). */
+ var fin=function(played,why){ if(ended)return; ended=true;
+  why=why||(played?'played':'unplayed'); SRC_VOICE.why[why]=(SRC_VOICE.why[why]||0)+1;
+  if(typeof o.onEnd==='function')try{o.onEnd(!!played);}catch(e){} };
  var say=function(m){ if(!quiet)status(m,'fail'); };
  var historyGrant=o.historyGrant||null, peerTicket=o.peerTicket||null;
- if(peerTicket&&!o.force&&!srcPeerVoiceCurrent(peerTicket)){fin(false); return;}
- if(historyGrant&&!srcHistoryAllowed(historyGrant)){fin(false); return;}
- var text=String(line==null?srcSayNow():line).trim(); if(!text){ fin(false); return; }
+ if(peerTicket&&!o.force&&!srcPeerVoiceCurrent(peerTicket)){fin(false,'stale'); return;}
+ if(historyGrant&&!srcHistoryAllowed(historyGrant)){fin(false,'revoked'); return;}
+ var text=String(line==null?srcSayNow():line).trim(); if(!text){ fin(false,'empty'); return; }
  /* THE VOICE'S OWN LOCK, Stage 5. Every line spoken is read through the one
     check first, as talk unless the caller says it is a reading (the Insight
     well, the Summary's talk, the intro's worked example). A line that is held
@@ -8165,7 +8201,7 @@ function stSrcSpeak(line,o){
     spoken straight, because a fault in the check may only ever silence
     Source AI, never the door to help. */
  if(!o.force&&!stSafe()&&!srcLineOk(text,o.modelContext||(o.kind==='model'?srcTalkCtx({kind:'model'}):
-  o.kind&&o.kind!=='talk'?{kind:o.kind}:srcTalkCtx()))){ fin(false); return; }
+  o.kind&&o.kind!=='talk'?{kind:o.kind}:srcTalkCtx()))){ fin(false,'held'); return; }
  /* a press with no line given speaks what srcSayNow chose: if that was the
     opener and the voice never plays it, the next press may say it again,
     and every other line it chose is remembered so it is not said twice
@@ -8174,15 +8210,15 @@ function stSrcSpeak(line,o){
  if(line==null&&!opener&&!stSafe())SRC_SPOKEN.push(text);
  if(opener){
   var attempt=++SRC_WELCOME_ATTEMPT;SRC_WELCOME_ACTIVE=attempt;SRC_OPENED=true;SRC_WELCOME_HEARD=false;
-  var f0=fin;fin=function(played){
+  var f0=fin;fin=function(played,why){
    if(!ended&&attempt===SRC_WELCOME_ATTEMPT){SRC_WELCOME_ACTIVE=0;if(!played)SRC_OPENED=false;}
-   f0(played);
+   f0(played,why);
   };
   o=Object.assign({},o,{welcome:true,welcomeAttempt:attempt,welcomeOwner:ST_OWN});
  }
- if(typeof authVoice!=='function'){ fin(false); return; }
+ if(typeof authVoice!=='function'){ fin(false,'off'); return; }
  var why=srcVoiceWhyNot();
- if(why){ say(why); fin(false); return; }
+ if(why){ say(why); fin(false,'origin'); return; }
  srcVoiceCancelPending();
  var seq=++SRC_VOICE.seq,ctl=typeof AbortController==='function'?new AbortController():null;
  SRC_VOICE.pendingAbort=ctl;SRC_VOICE.pendingPeer=o.force?null:peerTicket;
@@ -8219,7 +8255,7 @@ function stSrcSpeak(line,o){
     if(!muted)say('Source AI could not speak that line. Try again in a moment.');
    }
   }
-  fin(false);
+  fin(false,'request');
  };
  var request;
  try{request=srcVoiceRequest(text,srcPeerVoiceStyle(peerTicket,text,o),function(){
@@ -8229,11 +8265,11 @@ function stSrcSpeak(line,o){
  },peerTicket,o,ctl);}
  catch(e){requestFailed(); return;}
  Promise.resolve(request).then(function(r){
-  var drop=function(){if(r&&r.close)r.close();fin(false);};
-  if(seq!==SRC_VOICE.seq||o.welcome&&(SRC_WELCOME_ACTIVE!==o.welcomeAttempt||ST_OWN!==o.welcomeOwner||stSafe())){drop();return;}
+  var drop=function(why){if(r&&r.close)r.close();fin(false,why);};
+  if(seq!==SRC_VOICE.seq||o.welcome&&(SRC_WELCOME_ACTIVE!==o.welcomeAttempt||ST_OWN!==o.welcomeOwner||stSafe())){drop('stale');return;}
   SRC_VOICE.pendingHistory=null;SRC_VOICE.pendingAbort=null;SRC_VOICE.pendingPeer=null;
-  if(peerTicket&&!o.force&&!srcPeerVoiceCurrent(peerTicket)){drop();return;}
-  if(historyGrant&&!srcHistoryAllowed(historyGrant)){drop();return;}
+  if(peerTicket&&!o.force&&!srcPeerVoiceCurrent(peerTicket)){drop('stale');return;}
+  if(historyGrant&&!srcHistoryAllowed(historyGrant)){drop('revoked');return;}
   /* the route's own status, kept for whoever has to know why: the Insight
      well's button reads 429 to draw itself at today's limit (ui/stksay.js) */
   SRC_VOICE.fail=r&&r.ok?0:((r&&r.status)||-1);
@@ -8241,7 +8277,7 @@ function stSrcSpeak(line,o){
    var muteFail=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
    if(!muteFail)say('Source AI could not speak that line. '+
     (r&&r.status===429?'The voice has reached today\'s limit.':'Try again in a moment.'));
-   fin(false); return;}
+   fin(false,r&&r.status===429?'cap':r&&r.late?'timeout':r&&r.status?'refused':'offline'); return;}
   SRC_VOICE.muteFail=false;
   /* THE PERSON IS MID SENTENCE, 18 November. The line was asked for before
      they started and arrived while they talked: playing it held the
@@ -8251,7 +8287,7 @@ function stSrcSpeak(line,o){
      text display holds it); what they are saying lands as their turn. The
      crisis line is never dropped for this, the door to help is not
      optional. */
-  if(!o.force&&ST_LISTEN&&ST_LIVE&&String(ST_LIVE).trim()){drop();return;}
+  if(!o.force&&ST_LISTEN&&ST_LIVE&&String(ST_LIVE).trim()){drop('talkedOver');return;}
   srcVoiceStop();
   /* A successful synthesis can still fail during local media setup.
      Release the previous hold and any newly allocated URL; a voice error
@@ -8263,7 +8299,7 @@ function stSrcSpeak(line,o){
    stHush(false);
    var muteSetup=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
    if(!muteSetup)say('Source AI could not speak that line. Try again in a moment.');
-   fin(false); return;
+   fin(false,'setup'); return;
   }
   srcApplyPeerCadence(a,peerTicket,text,o);
   SRC_VOICE.el=a; SRC_VOICE.url=url; SRC_VOICE.playingHistory=historyGrant;SRC_VOICE.dispose=media?media.close:null;
@@ -8280,17 +8316,23 @@ function stSrcSpeak(line,o){
      ui/sound.js), read off this element's own playing and stopping */
   if(typeof sndDuckEl==='function')sndDuckEl(a);
   SRC_VOICE.said=text; SRC_VOICE.endAt=0;
-  var played=false;
-  SRC_VOICE.finish=function(){fin(played);};
+  /* endWhy is set by done() before it calls srcVoiceStop, whose finish() is
+     what completes the line first; any other stop (a new line, the person
+     cutting in, Talk off) reaches finish() with endWhy unset and is a cut */
+  var played=false, endWhy=0;
+  SRC_VOICE.finish=function(){fin(played,endWhy||'cut');};
   a.addEventListener('playing',function(){ if(played||ended||SRC_VOICE.el!==a)return; played=true;
    if(o.welcome&&o.welcomeAttempt===SRC_WELCOME_ATTEMPT)SRC_WELCOME_HEARD=true;
    if(peerTicket)srcTimingMark('firstAudio',peerTicket.timing);
    if(typeof o.onPlay==='function')try{o.onPlay();}catch(e){} });
   /* Explicit stops complete independently of browser pause events. A
      delayed event from a detached element cannot complete a newer line. */
-  a.addEventListener('pause',function(){ if(SRC_VOICE.el===a&&!a.ended)fin(played); });
-  var done=function(){ if(SRC_VOICE.el!==a){ fin(played); return; }
-   if(peerTicket)srcTimingMark('audioEnd',peerTicket.timing);srcVoiceStop(); stHush(false); fin(played); };
+  a.addEventListener('pause',function(){ if(SRC_VOICE.el===a&&!a.ended)fin(played,'cut'); });
+  /* why is a string only from the two failure calls below; as onended it is
+     the browser's event and the line ended the ordinary way */
+  var done=function(why){ endWhy=typeof why==='string'?why:played?'played':'unplayed';
+   if(SRC_VOICE.el!==a){ fin(played,endWhy); return; }
+   if(peerTicket)srcTimingMark('audioEnd',peerTicket.timing);srcVoiceStop(); stHush(false); fin(played,endWhy); };
   /* A DECODE OR LOAD FAILURE MUST STILL BE SAID, 13 November, his own
      report: "it listens, but it can't talk." onerror and onended shared
      this same done(), which clears SRC_VOICE.el before play()'s own
@@ -8303,10 +8345,10 @@ function stSrcSpeak(line,o){
      synthesis failure already uses, since a decode failure is not an
      autoplay block and the line below stays for the case that is. */
   a.onended=done;
-  a.onerror=function(){ if(SRC_VOICE.el!==a)return; done();
+  a.onerror=function(){ if(SRC_VOICE.el!==a)return; done('decode');
    var muteFail=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
    if(!muteFail)say('Source AI could not speak that line. Try again in a moment.'); };
-  SRC_VOICE.t=setTimeout(done,SRC_VOICE_MAX);
+  SRC_VOICE.t=setTimeout(function(){done('maxed');},SRC_VOICE_MAX);
   stHush(true);
   if(media)media.start(function(){if(SRC_VOICE.el===a&&a.onerror)a.onerror();});
   if(SRC_VOICE.el!==a)return;
@@ -8314,7 +8356,7 @@ function stSrcSpeak(line,o){
   try{pl=a.play();}
   catch(e){
    if(seq===SRC_VOICE.seq&&SRC_VOICE.el===a){
-    done(); var mutePlay=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
+    done('blocked'); var mutePlay=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
     if(!mutePlay)say('Source AI could not speak that line. Try again in a moment.');
    }
    return;
@@ -8327,7 +8369,7 @@ function stSrcSpeak(line,o){
      the real line on screen. A refusal for a line nothing else said
      anything about is still said. */
   if(pl&&pl.catch)pl.catch(function(){ if(seq!==SRC_VOICE.seq||SRC_VOICE.el!==a)return;
-   done(); var muteFail=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
+   done('blocked'); var muteFail=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
    if(!muteFail)say('Source AI\'s voice is ready but the browser blocked playing it.');});
  },requestFailed);}
 /* THE RECORDING, HELD WHILE SOURCE AI SPEAKS. ST_HUSH is the hold.
