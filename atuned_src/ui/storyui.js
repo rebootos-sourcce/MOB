@@ -3223,6 +3223,19 @@ function srcPaint(){
   var toModel=fresh&&(modelPlan.modelEligible&&srcModelAsk(cur,modelPlan.recovery?modelPlan.act:srcModelKindRow(turn,cur),turn,modelPlan)||startupWait&&srcModelStartupWait(cur,turn));
   if(fresh&&!toModel&&(startupWait||recoveryPlan&&recoveryPlan.modelEligible)&&turn.move==='ask')srcLog(turn.why,turn.seat);
   if(fresh&&!cur.mStartup)srcModelRouteCount(toModel?(modelPlan.recovery?'recovery':'legacy'):modelPlan.reason||'route_ineligible');
+  /* CQAI R04, P0-09. Every other reason a turn skips the written reply is
+     told once (cap, off, provider, upstream, held, srcModelTell below and
+     at srcModelLand); a turn over the per-turn cap (SRC_MODEL_MAX_TURN,
+     engine/srcmodel.js) was the one silent exception. The line above
+     already counted it correctly, as 'long', in the local route tally
+     (srcModelRouteCount) nothing on screen reads, but nothing ever told
+     the person, so a long real story got the offline line with no reason
+     and no way to tell that case apart from a server outage. Told once
+     per entry like the others, through the same srcModelTell dedupe, and
+     the literal 600 is never repeated here: the number belongs to
+     srcmodel.js and would go stale the day that file's own cap changes. */
+  if(fresh&&!cur.mStartup&&!toModel&&modelPlan.reason==='long')
+   srcModelTell('long','That turn is longer than a written reply can take. This reply is from this device.');
   if(fresh&&!toModel&&cur.q&&!cur.mp)srcTimingMark('approvedText');
   if(fresh&&!toModel&&ST_WANT_LISTEN&&!STV.typed){var ticket=srcPeerVoiceTicket(cur); if(ticket)stSrcSpeak(cur.q,{historyGrant:cur.historyGrant,peerTicket:ticket});}
   o=srcThread(turn,heard,cur,acts,why);}
@@ -4213,6 +4226,11 @@ function srcModelStartupWait(cur,turn){
   var facts=srcModelRowFacts(turn,cur),plan=srcConversationRoute('journal','',{facts:facts});
   var toModel=!timedOut&&generation===SRC_MODEL.generation&&plan.recovery&&plan.modelEligible&&srcModelAsk(cur,plan.act,turn,plan);
   srcModelRouteCount(toModel?'recovery':timedOut?'startup_timeout':plan.reason||'route_ineligible');
+  /* Same CQAI R04 P0-09 telling as the other dispatch site above, srcPaint's
+     fresh-turn branch: the startup wait has its own route decision and its
+     own silent 'long' case, told once the same way. */
+  if(!toModel&&!timedOut&&plan.reason==='long')
+   srcModelTell('long','That turn is longer than a written reply can take. This reply is from this device.');
   if(toModel)cur.mStartup=false;
   else{if(turn.move==='ask')srcLog(turn.why,turn.seat);if(cur.q)srcTimingMark('approvedText');}
   // Keep the settled fallback through this repaint, then release the hold.
