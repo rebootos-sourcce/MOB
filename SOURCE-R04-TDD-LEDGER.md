@@ -1,5 +1,9 @@
 # Source AI R04, task P1-14: the conflict ledger
 
+**Folded into `SOURCE-TDD.md` section 52 on 12 December.** That section is
+the policy and carries the requirement to test map; this file keeps the
+research behind it. One bullet below was wrong and is corrected in place.
+
 Written by Agent 2 (dialogue and policy), Source AI R04, 12 December. Owned
 by this task because it governs the policy this agent built tonight
 (P0-06, P0-07), not because it is code.
@@ -79,7 +83,20 @@ directly, as asked, rather than assumed:
   rule 12/safety_hold, unchanged, proving the fix is style-only. See the
   commit on `source-r04-agent2-dialogue` for the full before/after and the
   gate run.
-- **P0-07 needed no new code.** Audited rather than rebuilt: `grep` across
+- **P0-07 needed no new code. WRONG, corrected 12 December.** The audit
+  below counted decision points by function name and found two, which is
+  true, and concluded they agreed, which was not checked and was false.
+  `srcConversationRoute`'s v1 branch returned its own transport decision
+  (`srcModelEligible`, `srcModelAct`) beside a `srcRecoveryPlan` plan it
+  never read: a declined question came back eligible as `lead` under a
+  plan that allowed no question, and "Stop repeating what I say." was
+  planned as repair and sent as `say`. A correction also cleared the
+  evidence window but not the plan's carried event (G01). Fixed on branch
+  `source-r04-agent-b-dialogue2`; `tests/srctalk2.js` section "R04 P0-07"
+  fails 5 checks on main's engine and passes on the fix. The original
+  audit text follows for the record.
+
+  Audited rather than rebuilt: `grep` across
   `atuned_src/engine/*.js` and `atuned_src/ui/storyui.js` for any
   `function src*Plan` or `*Route(` found exactly two live decision points
   (`srcRecoveryPlan`, `srcConversationRoute`) and one thin precomputation

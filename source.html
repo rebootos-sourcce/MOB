@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4450 89be7420c 2026-12-12 15:36"><head><meta charset="utf-8">
+<html lang="en" data-build="v4452 46d4a0ac4 2026-12-12 16:34"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -31021,8 +31021,6 @@ function affinity(){
   for(let j=0;j<12;j++){const a0=j*30,a1=a0+30;
    a[j]+=DOMAIN[d]*(Math.max(0,Math.min(d1,a1)-Math.max(d0,a0))/DARC);}}
  const mx=Math.max(...a)||1;return a.map(v=>v/mx);}
-function coreAt(ang){const deg=((ang+Math.PI/2)/TAU*360+3600)%360,f=deg/DARC,i=Math.floor(f),t=f-i,
- s=t*t*(3-2*t);return DOMAIN[i%19]*(1-s)+DOMAIN[(i+1)%19]*s;}
 function meanAng(l){let x=0,y=0;l.forEach(a=>{x+=Math.cos(a);y+=Math.sin(a);});return Math.atan2(y,x);}
 function bandIg(b){const g=SI.filter(l=>l.b===b);return g.reduce((a,l)=>a+S.law[l.nm],0)/g.length;}
 
@@ -51731,7 +51729,6 @@ var SRC_LINE_SELF=['i feel','i felt','i am feeling','im feeling','i remember','i
    done, not a thing been. A verdict word anywhere in Source AI's own voice
    is held too, because "That was lazy of you." puts the label on without
    the "you are". */
-var SRC_LINE_YOUARE=['you are','youre','you re'];
 var SRC_LINE_LABEL_ON=['a','an','so','such','the','one','kind','type','just','too','very','basically','truly',
  'clearly','obviously','definitely','being','always','never','totally','completely'];
 var SRC_LINE_SKIP=['still','really','not','also','both'];
@@ -52720,6 +52717,20 @@ function srcRecoveryPlan(o,act){
  // The host may invalidate its prior event evidence after an edit.
  if(typeof o.eventKnown==='boolean')eventKnown=o.eventKnown;
  if(srcRecoveryProcessAct(t)==='correct')eventKnown=false;
+ /* A CORRECTION IS A BOUNDARY HERE TOO, R04 P0-07 (gap G01, correction
+    aware context). srcRecoveryEvidence above already drops every user turn
+    before a 'correct' act, so the evidence a reply may lean on is only the
+    correction itself. This plan kept the prior turn's eventKnown across that
+    same boundary, measured on main at 89be7420c: after "My sister cancelled
+    the meeting today." then "No, that's not what I meant.", the evidence
+    carried one turn and the plan still said eventKnown true, so one turn's
+    two halves disagreed on whether the event was still known, and
+    srcJournalReplyAllowed would let "What happened next?" ride on an event
+    the person had just taken back. Only the host's own witness on THIS turn
+    (o.eventKnown true, srcJournalContext) re-establishes it. The line above
+    is left as it was: it reads the process sentence and ignores a witness,
+    and widening it is not this fix. */
+ if(act==='correct'&&o.eventKnown!==true)eventKnown=false;
  var mode='listen',why='ordinary_turn',questionAllowed=true;
  if(o.safe||o.move==='safe'){mode='safety';why='safety';questionAllowed=false;}
  else if(o.quiet||o.move==='vent'||o.move==='pass'||['move_on','vent','listen_pause','decline_question'].indexOf(o.intent)>=0||['decline_question','listen_pause','decline_advice'].indexOf(o.act)>=0){mode='listen';why='boundary';questionAllowed=false;}
@@ -52791,7 +52802,37 @@ function srcConversationRoute(surface,text,o){
    modelEligible:!oldWhy,reason:oldWhy,answer:null,claims:[]};
   // Explicit local planner opt-in for the host when recovery is unavailable.
   // It must not authorize any model call or change legacy transport fields.
-  if(facts.dialogueLocal===true)local.dialogue=srcRecoveryPlan(facts,srcRecoveryAct(facts));
+  if(facts.dialogueLocal===true){
+   var d=local.dialogue=srcRecoveryPlan(facts,srcRecoveryAct(facts));
+   /* ONE DECISION PER TURN, R04 P0-07. This branch answered one turn with
+      two classifiers and never compared them: srcModelEligible and
+      srcModelAct (v1's say, social, lead) decided whether the turn left and
+      what the model was told, and srcRecoveryPlan just above decided what
+      the turn was. Measured on main at 89be7420c: "I would rather not
+      answer that." under an app question came back modelEligible with act
+      'lead' while its own plan said questionAllowed false, so the page spent
+      a model turn whose reply srcModelLead always ends on the walk's
+      question and srcJournalReplyAllowed therefore always holds, and the
+      person was told a reply was held; and "Stop repeating what I say.",
+      planned as repair, went out as 'say', the model told to say the words
+      back to a complaint about exactly that.
+
+      The plan is the decision. v1 has no repair act and no way to say "no
+      question", so where the plan needs either, the turn stays on the
+      device as 'move', the word srcModelEligible already gives a turn
+      Source AI answers itself and one srcModelRouteCount already counts.
+      It only narrows: a turn v1 refused keeps v1's own reason.
+
+      NOT IN THE RECOVERY BRANCH ABOVE, on purpose. There the same two
+      conflicts cannot happen: srcRecoveryAct never answers 'lead', and the
+      recovery transport carries 'correct' and 'complain' as acts. A safety
+      plan is not checked here either, because srcModelEligible and
+      srcRecoveryEligible both refuse o.safe and a 'safe' move first. A
+      clause for a case that cannot arise would be shipped bytes against a
+      packed ceiling this build sat 133 bytes under. tests/srctalk2.js
+      holds the property, safety included, across both branches. */
+   if(local.modelEligible&&(d.move==='repair'||!d.questionAllowed&&local.act==='lead')){
+    local.modelEligible=false;local.reason='move';}}
   return local;}
  if(surface!=='insight')return {surface:surface,identityVersion:identity,
   act:'',modelEligible:false,reason:'route_ineligible',answer:null,claims:[]};
@@ -140571,5 +140612,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010606465"></div>
+<div id="eof" hidden data-len="010609200"></div>
 </body></html>
