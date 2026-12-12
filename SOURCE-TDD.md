@@ -1610,3 +1610,54 @@ DISCOVERY
 ```
 
 That is how SOURCE can evolve without becoming an uncontrolled pattern generator.
+
+---
+
+# 52. SOURCE AI R04 RECONCILIATION AND REQUIREMENT TO TEST MAP
+
+**Dated 12 December 2026.** Source AI R04, task P1-14. Folded in from `SOURCE-R04-TDD-LEDGER.md`, which keeps the research behind every ruling below (what was checked, where each text lives, the quotations). This section is the policy; the ledger is its evidence. Where they disagree, read the code and fix whichever is wrong.
+
+## 52.1 Why this is numbered 52
+
+- **49 is taken, off main.** `docs/ATUNED_SOURCE_AI_CONVERSATION_QUALITY_TDD_ADDENDUM_2026-12-06.md`, the CQAI addendum, calls itself section 49 and "an append-ready extension" to this file. It sits only on branch `docs/source-conversation-quality-tdd-20261206` (commit `2f6954c2a`) and was never merged. The code cites it throughout (CQAI-003 to CQAI-010).
+- **50 and 51 are the R04 spec's own numbers.** The R04 dispatch names its spec as sections 50 and 51. That text is not in this repository; what is here is the task list the four R04 seats were handed and `WHATS-RUNNING.md`'s "Source AI R04" heading.
+- Taking 49, 50 or 51 here would collide with text that already carries those numbers. Nothing in sections 1 to 48 changes.
+
+## 52.2 Where the texts agree
+
+The same instruction in both, already built:
+
+- **Style against safety.** CQAI-007 and R04 P0-06: classify every line rule, narrow only the style tier, prove no safety drift. Built as `TALK_RULES` in `engine/qcheck.js`.
+- **One planner, no duplicate reply.** CQAI-005/007 and R04 P0-07. `srcRecoveryPlan` is the one planner, `srcConversationRoute` the one route, both in `engine/srctalk2.js`.
+- **Reason codes, never private content.** CQAI-007's list and `srcLineReason`'s codes match name for name.
+- **Canon stays authoritative.** Section 39 here, CQAI-008 and the R04 dispatch: no new canon math, no second dialogue planner.
+
+## 52.3 Where they differ, and what wins
+
+| Topic | Addendum (49) | Built, and R04 | Wins, and why |
+|---|---|---|---|
+| Planner modes | CQAI-005 names nine: listen, answer, reflect, clarify, explore, explain, acknowledge, close, safety | `srcRecoveryPlan` answers safety, listen, close, repair, answer, explore, guided. Reflect, clarify and acknowledge are acts that choose a mode (`srcRecoveryAct`), not modes | **The built planner.** The addendum describes a target shape written before the planner existed and says itself it is pending a read against real code. Adding three modes nobody calls would be the second planner R04 forbids |
+| How wide the style tier is | CQAI-007: "remove universal paraphrase style restrictions", no floor named | P0-06: vocabulary level, length and question cadence are style; consent, invented history, crisis and diagnosis stay hard | **P0-06**, because it is testable. Rule 15 (no praise) is style; rules 3, 6, 7 and 17 are claim, held as firmly as safety |
+| Who owns the plan | CQAI-006 proposes a server route, `POST /v2/talk/reply`, as the decision seam | The plan is decided on the device, host free, and only the decided act and text go to the server's existing `v2/talk/reply` | **The device**, already shipped (PR #282, 10 December). Consent scopes (CQAI-003) are unchanged |
+
+## 52.4 Ruled this round: one decision per turn (P0-07, G01)
+
+- **The plan decides; a transport only narrows it.** On main at `89be7420c`, `srcConversationRoute`'s v1 branch chose transport with v1's own classifier (`srcModelEligible`, `srcModelAct`: say, social, lead) and, beside it, the plan with `srcRecoveryPlan`, and never compared them. Measured: a declined question came back eligible as `lead` while its own plan said no question was allowed, so a model turn was spent on a reply the page always held. "Stop repeating what I say." was planned as repair and sent as `say`. Now, where v1 cannot carry the plan (a repair, or a lead under a plan with no question), the turn stays on the device as `move`. A turn v1 refused keeps v1's own reason.
+- **A correction is a context boundary in the plan, as it already was in the evidence (G01).** `srcRecoveryEvidence` dropped every turn before a correction. `srcRecoveryPlan` still carried the earlier event as known, so "What happened next?" could follow an event the person had just taken back. Now a correction clears it, unless that same turn states the event again.
+- **One planner.** For the same turn, the v1 and recovery routes carry the identical plan.
+
+## 52.5 Requirement to test
+
+Every link below is a test that runs on every change and fails on the named defect. A requirement not in this table has no gate on this date and is not claimed covered.
+
+| Requirement | Gate | Job | What it holds | What it does not hold |
+|---|---|---|---|---|
+| R04 P0-06, style against safety | `tests/srctalk2.js`, section "R04 P0-06" | gates-fast | Hard rules stay `safety`, evidence rules stay `claim`, an unknown rule fails closed, the three measured false style holds stay passed, "You are broken." still holds as safety | Whether a style rule should be loosened further |
+| R04 P0-07 and G01, one decision per turn | `tests/srctalk2.js`, section "R04 P0-07" | gates-fast | No route tells a transport what its own plan forbids; v1 and recovery carry the same plan; a correction clears a carried event in both plan and evidence. Fails 5 checks on main's engine at `89be7420c` | The page's own call order in `ui/storyui.js`, which still computes the plan through `srcJournalPlan` before it asks the route. Same inputs, same pure function, so the same plan |
+| R04 P0-09, a long turn is told | `tests/talklong.js` | gates-browser | A turn over the per-turn cap is told once per entry, through the same status line as every other skipped reply | |
+| R04 P0-10, the voice cohort | `tests/cohort-r04.js` | gates-fast | The frozen cohort is well formed: unique ids, pairs that resolve, declared categories | **It does not grade a build against the cohort.** No gate does yet |
+| R04 P1-10, no bare 112 | `tests/source-voice-intelligence.js` | gates-fast | The canon index reports address structure as 108 somatic and 4 field anchors | |
+| R04 P1-11, Journal claims after composition | `tests/journalclaims.js` | gates-fast | `srcJournalClaimsOf` cites only the person's own words, after the line is composed | |
+| R04 P1-12, Journal never cites canon | `tests/journalclaims.js`, the two P1-12 checks | gates-fast | A canon-shaped line with nothing the person said behind it gets no evidence | |
+| CQAI-006, claims on the Insight reply (pre-R04, cited above) | `tests/cqai010.js` | gates-fast | `claims` is the answer's own segments, never a second evidence system | |
+| R04 P1-14, this section | This table | | Each row names a file and section that exist on this branch | A row that goes stale. Re-read the gate before trusting a row |
