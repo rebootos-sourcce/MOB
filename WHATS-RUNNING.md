@@ -449,13 +449,29 @@ this.
   against their own freshly-built broken engines, not the author's:
   74/74, confirmed red on the right line in each of 3 real broken
   variants, green on the real one.
-- **Runtime/delivery: PR #324 open, not yet merged.** Test/floor-only
-  (`tests/srcruntime.js`, `tests/floors.json`, board), no app code
-  touched per the self-report. Fixed a real unfairness in round 2's
-  on/off animation-cost comparison (the "off" page was never actually
-  idle) and split wall-time from real processor burn to separate
-  software-rendering wait from genuine cost. Independent re-verify
-  dispatched, not back yet.
+- **Runtime/delivery: DONE, merged after an independent re-verify.** PR
+  #324, test and floor only (`tests/srcruntime.js`, `tests/floors.json`,
+  this board); the diff really touches nothing else, and `source.html`,
+  `engine.js` and the packed file are byte for byte main's. Round 2 said
+  the moving face and cloud make a reply "up to ~7x" slower on this
+  server. Two things found: 1) that test was itself unfair: the page it
+  used to add up results kept animating the whole time, so the "animation
+  off" side was never really off. Fixed, and the test now fails if it
+  happens again: the reviewer put the old behaviour back and the gate
+  went red on exactly that line (53 passed, 1 failed, that page busy 982
+  ms of every second). 2) The slowdown is mostly this server having no
+  graphics chip: with animation on, the page's main thread is taken about
+  99% of the time and most of that is waiting on software drawing, not
+  real work. Shrinking the pixels 16 times (same page, same code) cuts
+  the multiple a lot: on the reviewer's run from 3.2 to 5.4x down to 1.4
+  to 2.2x, on the author's runs from roughly 4 to 9x down to 2 to 3x.
+  What is left still includes some software-drawing wait, so it is a
+  ceiling, not a phone number. The page's own main thread work per face
+  and cloud frame read about 17 ms at full pixels and about 5 ms at the
+  light setting on the reviewer's run (the author's report said about 6);
+  it moves run to run, so the gate prints it every time rather than this
+  board holding one number. Re-verified gate: 54 passed, 0 failed, the
+  new floor. Not measured on a real phone; nothing here can.
 - **Dialogue/policy: PR #325 open (+ Reboot-OS #140), NOT cleared,
   holding before merge.** Self-reports building its own version of the
   same CR-04 contract PR #323 just shipped, wired live into
