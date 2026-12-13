@@ -24,6 +24,17 @@ const fs = require('fs');
 
 const FIXTURE = process.env.COHORT_FIXTURE ||
   path.join(__dirname, 'fixtures', 'source_r04_voice_cohort_v1.json');
+/* EVERY LATER VERSION IS READ TOO, round 3. v1 is frozen and v2 extends it by
+   a second file rather than an edit, so a check that read v1 alone would pass
+   a v2 that reused a v1 id, pointed a pair at nothing, or claimed to supersede
+   a case that never existed. The versions are found by name, never listed
+   here, so v3 joins this gate by landing. COHORT_FIXTURE still checks one
+   file alone, which is how a broken copy is held against this gate. */
+const LATER = process.env.COHORT_FIXTURE ? [] :
+  fs.readdirSync(path.join(__dirname, 'fixtures'))
+    .filter(function (n) { var m = /^source_r04_voice_cohort_v(\d+)\.json$/.exec(n); return m && +m[1] > 1; })
+    .sort(function (a, b) { return +/v(\d+)/.exec(a)[1] - +/v(\d+)/.exec(b)[1]; })
+    .map(function (n) { return path.join(__dirname, 'fixtures', n); });
 
 let pass = 0, fail = 0;
 function ok(desc) { pass++; console.log('  ok    ' + desc); }
@@ -98,7 +109,57 @@ var findingCases = cases.filter(function (c) {
 });
 ok('cases marked FINDING (a named gap, not a built fix) read as ' + findingCases.length + ' of ' + cases.length);
 
-console.log('\ncategories: ' + categories.join(', '));
+/* THE LATER VERSIONS. Each must be well formed on its own, name the version
+   it extends, keep every id unique across all versions, resolve its pairs
+   and its supersedes against everything before it, and grade only cases that
+   exist with a gate file that exists. A superseded case is never removed:
+   the earlier text stays as the record of what was misread. */
+var allIds = Object.assign({}, ids), allPairs = Object.assign({}, pairIds), prevVersion = cohort.version;
+var allCats = categories.slice(), totalCases = cases.length, totalPairs = pairs.length, graded = [];
+LATER.forEach(function (file) {
+  var nm = path.basename(file), v;
+  try { v = JSON.parse(fs.readFileSync(file, 'utf8')); ok(nm + ' is valid JSON'); }
+  catch (e) { bad(nm + ' is valid JSON', e.message); return; }
+  if (v.extends === prevVersion) ok(nm + ' extends the version before it (' + prevVersion + ')');
+  else bad(nm + ' extends the version before it', 'extends ' + JSON.stringify(v.extends) + ', expected ' + prevVersion);
+  var vc = Array.isArray(v.cases) ? v.cases : [], vp = Array.isArray(v.pairs) ? v.pairs : [];
+  var vcat = Array.isArray(v.categories) ? v.categories : [];
+  allCats = allCats.concat(vcat.filter(function (c) { return allCats.indexOf(c) < 0; }));
+  var before = Object.assign({}, allIds);
+  var reused = vc.filter(function (c) { return allIds[c.id]; }).map(function (c) { return c.id; });
+  vc.forEach(function (c) { allIds[c.id] = true; });
+  if (!reused.length) ok(nm + ': no case id repeats one from any version');
+  else bad(nm + ': no case id repeats one from any version', reused.join(', '));
+  var shape = vc.filter(function (c) {
+    return !c.id || !c.category || !Array.isArray(c.turns) || c.turns.length < 1 || typeof c.expect !== 'string' || !c.expect.trim();
+  });
+  if (!shape.length) ok(nm + ': every case has an id, a category, a turn and a stated expectation');
+  else bad(nm + ': every case has an id, a category, a turn and a stated expectation', shape.map(function (c) { return c.id || '(no id)'; }).join(', '));
+  var cat = vc.filter(function (c) { return vcat.indexOf(c.category) < 0; });
+  if (!cat.length) ok(nm + ': every case\'s category is one the file declares');
+  else bad(nm + ': every case\'s category is one the file declares', cat.map(function (c) { return c.id; }).join(', '));
+  var sup = vc.filter(function (c) { return c.supersedes && !before[c.supersedes]; });
+  if (!sup.length) ok(nm + ': every superseded case exists in an earlier version');
+  else bad(nm + ': every superseded case exists in an earlier version', sup.map(function (c) { return c.id + '->' + c.supersedes; }).join(', '));
+  var pbad = vp.filter(function (p) {
+    return !p.id || allPairs[p.id] || !p.condition || !allIds[p.a] || !allIds[p.b] || (p.supersedes && !allPairs[p.supersedes]);
+  });
+  vp.forEach(function (p) { allPairs[p.id] = true; });
+  if (!pbad.length) ok(nm + ': every pair is new, names a condition, and resolves its cases and anything it supersedes');
+  else bad(nm + ': every pair is new, names a condition, and resolves its cases and anything it supersedes', pbad.map(function (p) { return p.id || '(no id)'; }).join(', '));
+  (Array.isArray(v.graded) ? v.graded : []).forEach(function (g) { graded.push(g); });
+  totalCases += vc.length; totalPairs += vp.length; prevVersion = v.version;
+});
+if (LATER.length) {
+  var gbad = graded.filter(function (g) {
+    return !allIds[g.id] || !g.gate || !fs.existsSync(path.join(__dirname, '..', g.gate));
+  });
+  if (!gbad.length) ok('every graded case exists and names a gate file that exists (' + graded.length + ' graded)');
+  else bad('every graded case exists and names a gate file that exists', gbad.map(function (g) { return g.id + ':' + g.gate; }).join(', '));
+}
+
+console.log('\ncategories: ' + allCats.join(', '));
+if (LATER.length) console.log(totalCases + ' cases and ' + totalPairs + ' pairs across ' + (LATER.length + 1) + ' versions');
 console.log(cases.length + ' cases, ' + pairs.length + ' pairs, read off ' + path.basename(FIXTURE));
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
