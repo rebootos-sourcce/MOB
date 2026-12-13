@@ -854,8 +854,17 @@ function runXYZDrill(){
       what is left after apathy and the shadow weight.
       law reach against distortion.
       your laws carried through a clear segment. Your laws, lifted by what is
-      installed and pulled down by overshoot, read ... */
- var A=[['Vitality',r.X,'Solar','Two things drain it: apathy, and all the charge your body carries. Of the two, the charge counts for more. '
+      installed and pulled down by overshoot, read ...
+
+    Two fixes found by independent review before merge. Vitality's own
+    tooltip for shadow weight already says "all the charge you carry", not
+    "your body carries": the weight also counts the 4 field anchors outside
+    the body, so the line was narrower than the term it names. And on a
+    profile with no address holding any charge (r.loaded.length is 0), the
+    mean-depth figure prints a dash; the old line still claimed "it sits
+    deep on average" over that dash, which reads as broken rather than
+    empty, so Will now names the empty case in words instead. */
+ var A=[['Vitality',r.X,'Solar','Two things drain it: apathy, and all the charge you carry. Of the two, the charge counts for more. '
    +unp('feeling:apathy','Apathy')+' <b>'
    +fmtPct('charge',S.charge.Apathy||0)+'</b>, '+unp('shadow weight','shadow weight')+' <b>'+fmtPct('dq',r.DQ)+'</b>.','vitality'],
   ['Awareness',r.Y,'3rd Eye','Keeping your laws raises it. The '+unp('saboteur','saboteurs')+' and '+unp('complex','complexes')
@@ -867,7 +876,7 @@ function runXYZDrill(){
      ruling as the Compass paragraph (ui/cone.js), 18 November */
   ['Will',r.Z,'Root','Keeping your laws builds it. Deep charge cuts it down. Your laws read <b>'+fmtPct('integrity',r.Ig)
    +'</b>, raised by what you have '+unp('installed','installed')
-   +' and lowered by '+unp('overshoot','overshoot')+'. Where your body holds charge, it sits <b>'+fmtPct('weight',r.SQm)+'</b> deep on average.','will']];
+   +' and lowered by '+unp('overshoot','overshoot')+'. '+(r.loaded.length?'Where your body holds charge, it sits <b>'+fmtPct('weight',r.SQm)+'</b> deep on average.':'No address holds enough charge to read a depth.'),'will']];
  var mean=(r.X+r.Y+r.Z)/3;
  var low=A.slice().sort(function(a,b){return a[1]-b[1];})[0];
  var h='<div class="pm-eye">Energy</div><div class="ad-nm">'+(r.unread?'\u2013':fmtPct('energy',mean)+' across all three')+'</div>'

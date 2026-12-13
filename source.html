@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4475 8e3ca2c16 2026-12-13 01:29"><head><meta charset="utf-8">
+<html lang="en" data-build="v4484 136cc67cc 2026-12-13 02:37"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -91451,7 +91451,17 @@ function srcSayNow(){
     it always did. A press after that, or on an entry that already has the
     person's words, says a short line that is not a question and not the
     line before it (SRC_BACK). Not the standing question either: the 11
-    November reason for that still holds. */
+    November reason for that still holds.
+    THE ENTRY'S WORDS NO LONGER COUNT, CQAI phase II, 8 December (bad105255),
+    named once so the paragraph above is not read as the rule: "or on an
+    entry that already has the person's words" was this line's
+    !srcHasTurn(), and phase II took it out on purpose, "An audible welcome
+    belongs to Talk activation, not the contents of the journal"
+    (srcWelcomeLine). So the first press of a page session greets even over
+    a draft a reload put back, and every press after it says SRC_BACK.
+    tests/srcmodelpage.js ("Phase II welcome belongs to the session") holds
+    it, and so does tests/cohortlive.js, case r06: putting the entry back
+    into this test fails both. */
  if(!SRC_OPENED)return srcWelcomeLine();
  return srcPick(SRC_BACK,SRC_SPOKEN);}
 /* whether the opener has been said in this conversation: set when a press
@@ -118101,8 +118111,17 @@ function runXYZDrill(){
       what is left after apathy and the shadow weight.
       law reach against distortion.
       your laws carried through a clear segment. Your laws, lifted by what is
-      installed and pulled down by overshoot, read ... */
- var A=[['Vitality',r.X,'Solar','Two things drain it: apathy, and all the charge your body carries. Of the two, the charge counts for more. '
+      installed and pulled down by overshoot, read ...
+
+    Two fixes found by independent review before merge. Vitality's own
+    tooltip for shadow weight already says "all the charge you carry", not
+    "your body carries": the weight also counts the 4 field anchors outside
+    the body, so the line was narrower than the term it names. And on a
+    profile with no address holding any charge (r.loaded.length is 0), the
+    mean-depth figure prints a dash; the old line still claimed "it sits
+    deep on average" over that dash, which reads as broken rather than
+    empty, so Will now names the empty case in words instead. */
+ var A=[['Vitality',r.X,'Solar','Two things drain it: apathy, and all the charge you carry. Of the two, the charge counts for more. '
    +unp('feeling:apathy','Apathy')+' <b>'
    +fmtPct('charge',S.charge.Apathy||0)+'</b>, '+unp('shadow weight','shadow weight')+' <b>'+fmtPct('dq',r.DQ)+'</b>.','vitality'],
   ['Awareness',r.Y,'3rd Eye','Keeping your laws raises it. The '+unp('saboteur','saboteurs')+' and '+unp('complex','complexes')
@@ -118114,7 +118133,7 @@ function runXYZDrill(){
      ruling as the Compass paragraph (ui/cone.js), 18 November */
   ['Will',r.Z,'Root','Keeping your laws builds it. Deep charge cuts it down. Your laws read <b>'+fmtPct('integrity',r.Ig)
    +'</b>, raised by what you have '+unp('installed','installed')
-   +' and lowered by '+unp('overshoot','overshoot')+'. Where your body holds charge, it sits <b>'+fmtPct('weight',r.SQm)+'</b> deep on average.','will']];
+   +' and lowered by '+unp('overshoot','overshoot')+'. '+(r.loaded.length?'Where your body holds charge, it sits <b>'+fmtPct('weight',r.SQm)+'</b> deep on average.':'No address holds enough charge to read a depth.'),'will']];
  var mean=(r.X+r.Y+r.Z)/3;
  var low=A.slice().sort(function(a,b){return a[1]-b[1];})[0];
  var h='<div class="pm-eye">Energy</div><div class="ad-nm">'+(r.unread?'\u2013':fmtPct('energy',mean)+' across all three')+'</div>'
@@ -140715,5 +140734,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010616769"></div>
+<div id="eof" hidden data-len="010618091"></div>
 </body></html>
