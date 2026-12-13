@@ -31,7 +31,9 @@
        Insight never says nothing is selected while Selection shows a card
      the reading is five registers in his order, each headed by Source AI's
        mark and its name, in a display of fixed size that never scrolls: the
-       registers are laid on one row and paged sideways, 4 December
+       screens are laid on one row and paged sideways, 4 December, and since
+       13 December the registers pour down each screen as a cascade, as many
+       as fit, so What it is never stands alone over empty glass
      the header is one line, ring, name and percent; the kind is on the ring,
        unpacked; every example profile's pattern names fit it, never cut and
        never under 14 pixels
@@ -366,21 +368,28 @@ async function gate(browser,file,ok){
    firstBack:pb[0]&&pb[0].getAttribute('aria-disabled')==='true',
    fwdName:pb[1]&&pb[1].getAttribute('aria-label')};
   const cur=()=>INS_PAGE;
-  pb[1].click(); o.a=cur(); pb[1].click(); o.b=cur(); document.querySelectorAll('#inspath .ins-pb')[0].click(); o.c=cur();
+  /* THE CASCADE, 13 December: a screen holds as many registers as fit, so
+     forward and back step screens, and what they light is the first part on
+     the screen they reach, which is what forward names */
+  const f=k=>INS_FLAT[Math.min(k,INS_FLAT.length-1)];
+  o.want=[f(1).reg,f(2).reg,f(1).reg]; o.wantName='Forward, '+insRegName(INS_OUT.pages[f(1).reg])+(insPartWord(f(1).reg,f(1).sub)?', '+insPartWord(f(1).reg,f(1).sub):'');
+  o.screens=INS_FLAT.length;
+  pb[1].click(); o.a=cur(); o.slid=insFlatAt(INS_PAGE,INS_SUB); pb[1].click(); o.b=cur(); document.querySelectorAll('#inspath .ins-pb')[0].click(); o.c=cur();
   const p=document.querySelector('#inspath .ins-pager').getBoundingClientRect(), rel=document.getElementById('bRel');
   o.under=!!rel&&rel.getBoundingClientRect().bottom<=p.top+1;
   return o;});
  ok(lr.pb===2&&lr.sizes.every(s=>s==='44x44')&&lr.backLeft&&lr.row&&lr.rightward,
   'PAGER: left and right, back at the left, forward at the right, the rings between them in reading order, all on one row, '+JSON.stringify(lr));
- ok(lr.firstBack&&/^Forward, How it works$/.test(lr.fwdName||'')&&lr.a===1&&lr.b===2&&lr.c===1&&lr.under,
-  'PAGER: on the first page back is off and forward names the next register, forward and back page it, and it sits under Release, '+JSON.stringify(lr));
+ ok(lr.firstBack&&lr.screens>=3&&lr.fwdName===lr.wantName&&lr.slid===1&&[lr.a,lr.b,lr.c].join()===lr.want.join()&&lr.under,
+  'PAGER: on the first screen back is off and forward names what the next screen opens on, forward and back page it a screen at a time, and it sits under Release, '+JSON.stringify(lr));
  const keys=await pg.evaluate(()=>{
   const rdb=document.getElementById('insrd'); rdb.focus();
   const cur=()=>[...document.querySelectorAll('#inspath .ins-dot')].findIndex(d=>d.getAttribute('aria-current')==='true');
   const k=(key)=>rdb.dispatchEvent(new KeyboardEvent('keydown',{key:key,bubbles:true}));
-  insPage(0); const a=cur(); k('ArrowRight'); const b=cur(); k('ArrowRight'); const c=cur(); k('ArrowLeft'); const d=cur();
-  return [a,b,c,d];});
- ok(keys.join()==='0,1,2,1','PAGER: the arrow keys page it, right and left, from the reading, '+keys.join());
+  insPage(0); const f=j=>INS_FLAT[Math.min(j,INS_FLAT.length-1)].reg, want=[0,f(1),f(2),f(1)].join();
+  const a=cur(); k('ArrowRight'); const b=cur(); k('ArrowRight'); const c=cur(); k('ArrowLeft'); const d=cur();
+  return {got:[a,b,c,d].join(),want};});
+ ok(keys.got===keys.want,'PAGER: the arrow keys page it a screen at a time, right and left, from the reading, '+JSON.stringify(keys));
  const swipe=await pg.evaluate(()=>{
   const rdb=document.getElementById('insrd'); insPage(0);
   const cur=()=>[...document.querySelectorAll('#inspath .ins-dot')].findIndex(d=>d.getAttribute('aria-current')==='true');
@@ -388,8 +397,8 @@ async function gate(browser,file,ok){
   ev('pointerdown',300,200); ev('pointerup',200,205); const a=cur();
   ev('pointerdown',200,200); ev('pointerup',300,205); const b=cur();
   ev('pointerdown',200,200); ev('pointerup',205,380); const c=cur();
-  return [a,b,c];});
- ok(swipe.join()==='1,0,0','PAGER: a swipe left pages forward, a swipe right pages back, a scroll does neither, '+swipe.join());
+  return {got:[a,b,c].join(),want:[INS_FLAT[1].reg,0,0].join()};});
+ ok(swipe.got===swipe.want,'PAGER: a swipe left pages forward a screen, a swipe right pages back, a scroll does neither, '+JSON.stringify(swipe));
  const reset=await pg.evaluate(()=>{
   const r=computeSeen(); insPage(2);
   S.pin=r.sabs[1];runDrill(S.pin);render();
@@ -398,25 +407,36 @@ async function gate(browser,file,ok){
 
  /* SLICE A, 4 December, THE OWNER'S BRIEF (docs/briefs/insight-panel-v2-2026-12-04.md).
     R07 and R08: five registers, paged laterally, no vertical scroll anywhere
-    in the reading, one register a screen, and a register that does not fit
-    continues on the next screen of the SAME register, reached by the same
-    control. R26: the fifth register, the inversion. R13 and R31: the wave.
+    in the reading, and a register that does not fit continues on the next
+    screen as the SAME register, reached by the same control. "One register a
+    screen" is OVERRIDDEN, 13 December, by his words on the Imprints page:
+    "The insight panel should be showing a cascade of insightful information
+    from the top of the selection down to the bottom." A screen now holds as
+    many registers as fit, one under another (CASCADE, below). R26: the fifth register, the inversion. R13 and R31: the wave.
     The hook for the sound builder. */
  const lat=await pg.evaluate(async()=>{
   const r=computeSeen(); S.pin=r.hys[0]; runDrill(S.pin); render(); insPage(0); await new Promise(z=>setTimeout(z,300));
   const rdb=document.getElementById('insrd'), b=e=>e.getBoundingClientRect(), rb=b(rdb);
   const secs=[...rdb.querySelectorAll('.ins-pg')], on=secs.filter(x=>x.hasAttribute('data-on'));
+  /* THE CASCADE, 13 December: the screen, .ins-scr, is what lies on the row
+     and slides; the registers stand one under another inside it, the one
+     being read lit. Off the current screen, off to the side and hidden. */
+  const scrs=[...rdb.querySelectorAll('.ins-scr')], sOn=scrs.filter(x=>x.hasAttribute('data-on')), away=scrs.filter(x=>!x.hasAttribute('data-on'));
   const o={n:secs.length,on:on.length,onIn:on[0]&&Math.abs(b(on[0]).left-rb.left)<=14&&Math.abs(b(on[0]).width-rb.width)<=14,
-   rest:secs.filter(x=>!x.hasAttribute('data-on')).every(x=>b(x).left>=rb.right-1||b(x).right<=rb.left+1),
-   hidden:secs.filter(x=>!x.hasAttribute('data-on')).every(x=>getComputedStyle(x).visibility==='hidden'),
+   scr:scrs.length,scrOn:sOn.length,lit:sOn[0]?[...sOn[0].querySelectorAll('.ins-pg')].filter(x=>x.hasAttribute('data-on')).length:0,
+   first:scrs[0]?scrs[0].querySelectorAll('.ins-pg').length:0,
+   seen:sOn[0]?getComputedStyle(sOn[0]).visibility==='visible':false,
+   rest:away.every(x=>b(x).left>=rb.right-1||b(x).right<=rb.left+1),
+   hidden:away.every(x=>getComputedStyle(x).visibility==='hidden'),
    ov:getComputedStyle(rdb).overflowY, ovx:getComputedStyle(rdb).overflowX, scrollY:rdb.scrollHeight>rdb.clientHeight+1,
-   secOver:secs.filter(x=>x.scrollHeight>x.clientHeight+1).length, track:getComputedStyle(rdb.querySelector('.ins-pgs')).transitionDuration,
+   secOver:scrs.filter(x=>x.scrollHeight>x.clientHeight+1).length, track:getComputedStyle(rdb.querySelector('.ins-pgs')).transitionDuration,
    fs:Math.min.apply(null,[...rdb.querySelectorAll('.ins-p')].map(p=>parseFloat(getComputedStyle(p).fontSize)))};
   /* every register in turn, each on its own screen, at its own place on the row */
   o.walk=[]; for(let i=0;i<5;i++){insPage(i); await new Promise(z=>setTimeout(z,500));
    const cur=[...rdb.querySelectorAll('.ins-pg[data-on]')]; o.walk.push([INS_PAGE,cur.length,cur[0]&&cur[0].dataset.reg,Math.round(Math.abs(b(cur[0]).left-rb.left))]);}
   insPage(0); return o;});
- ok(lat.n>=5&&lat.on===1&&lat.onIn&&lat.rest&&lat.hidden,'LATERAL: the registers lie on one row, one screen wide each, one on screen and the rest off to the side and hidden from the eye and the tab key, '+JSON.stringify(lat));
+ ok(lat.n>=5&&lat.on===1&&lat.onIn&&lat.scrOn===1&&lat.lit===1&&lat.seen&&lat.rest&&lat.hidden,'LATERAL: the screens lie on one row, one screen wide each, one on screen with the register being read lit, and the rest off to the side and hidden from the eye and the tab key, '+JSON.stringify(lat));
+ ok(lat.first>=2&&lat.scr<lat.n,'CASCADE: the first screen pours on past What it is, registers one under another, so a short register never stands alone over empty glass, '+JSON.stringify({first:lat.first,screens:lat.scr,parts:lat.n}));
  ok(lat.ov==='hidden'&&lat.ovx==='hidden'&&!lat.scrollY&&lat.secOver===0,'LATERAL: nothing in the reading can scroll, vertical or sideways, and no screen holds words past its own edge, '+JSON.stringify({ov:lat.ov,ovx:lat.ovx,scrollY:lat.scrollY,over:lat.secOver}));
  ok(lat.fs>=14&&lat.walk.map(w=>w[2]).join()==='what,how,behaviour,mechanic,inversion'&&lat.walk.every(w=>w[0]===lat.walk.indexOf(w)&&w[1]===1&&w[3]<=14),
   'LATERAL: the five in his order, each brought to the front in turn, none under the 14 pixel floor, '+JSON.stringify({walk:lat.walk,fs:lat.fs}));
@@ -428,10 +448,10 @@ async function gate(browser,file,ok){
    loadP(pi); setTab(TAB.FIELD); const r=computeSeen(); if(r.unread)continue;
    for(const k of ['sups','hys','cxs','sabs'])for(const o of (r[k]||[])){
     S.pin=o; railInsight(r); const rdb=document.getElementById('insrd'); if(!rdb)continue; out.n++;
-    const secs=[...rdb.querySelectorAll('.ins-pg')];
-    if(secs.some(x=>x.scrollHeight>x.clientHeight+1)||rdb.scrollHeight>rdb.clientHeight+1)out.bad.push(PEOPLE[pi].nm+' '+o.nm);
-    if(INS_FLAT.length>5)out.cont++; out.max=Math.max(out.max,INS_FLAT.length);
-    if(INS_FLAT.length!==INS_SUBS.reduce((a,b)=>a+b,0)||secs.length!==INS_FLAT.length)out.bad.push('flat '+o.nm);}}
+    const secs=[...rdb.querySelectorAll('.ins-pg')], scrs=[...rdb.querySelectorAll('.ins-scr')];
+    if(scrs.some(x=>x.scrollHeight>x.clientHeight+1)||rdb.scrollHeight>rdb.clientHeight+1)out.bad.push(PEOPLE[pi].nm+' '+o.nm);
+    if(INS_SUBS.some(n=>n>1))out.cont++; out.max=Math.max(out.max,INS_FLAT.length);
+    if(secs.length!==INS_SUBS.reduce((a,b)=>a+b,0)||scrs.length!==INS_FLAT.length)out.bad.push('flat '+o.nm);}}
   loadP(PERSON('Lance 15')); setTab(TAB.FIELD); S.pin=null; render(); return out;});
  ok(noscroll.n>50&&noscroll.bad.length===0,'NOSCROLL: at 1600 every pattern in every example profile, '+noscroll.n+' readings, fits its screens with nothing to scroll, '+JSON.stringify(noscroll.bad.slice(0,3))+', most screens '+noscroll.max+', continued '+noscroll.cont);
 
@@ -453,9 +473,12 @@ async function gate(browser,file,ok){
   /* forward from the first register walks every screen, the continuation included, by the same control */
   insPage(0); const seq=[]; const pb=()=>document.querySelectorAll('#inspath .ins-pb')[1];
   for(let i=0;i<20&&!pb().hasAttribute('aria-disabled');i++){pb().click(); await new Promise(z=>setTimeout(z,40)); seq.push(INS_PAGE+'.'+INS_SUB);}
-  o.seq=seq.join(' '); o.fwdLabel=null;
+  o.seq=seq.join(' '); o.fwdLabel=null; o.seqWant=INS_FLAT.slice(1).map(f=>f.reg+'.'+f.sub).join(' ');
+  /* every part in reading order across the screens: a continuation always after its own register */
+  o.order=[].concat(...INS_SCRS).map(x=>x.reg+'.'+x.sub).join(' ');
   const keys=[]; rdb.focus(); const k=key=>rdb.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true}));
-  insPage(4); k('ArrowRight'); keys.push(INS_PAGE+'.'+INS_SUB); k('ArrowLeft'); keys.push(INS_PAGE+'.'+INS_SUB);
+  insPage(4); const back4=INS_FLAT[insFlatAt(4,0)]; o.keysWant='4.1 '+back4.reg+'.'+back4.sub;
+  k('ArrowRight'); keys.push(INS_PAGE+'.'+INS_SUB); k('ArrowLeft'); keys.push(INS_PAGE+'.'+INS_SUB);
   o.keys=keys.join(' '); o.back=document.querySelectorAll('#inspath .ins-pb')[0].getAttribute('aria-label');
   insPage(0); return o;});
  ok(cont.secs>=2&&cont.subs[4]===cont.secs&&cont.fits&&cont.whole&&!cont.scroll&&cont.fs>=14,
@@ -470,9 +493,9 @@ async function gate(browser,file,ok){
  const pipWant=cont.subs.map((n,i)=>i===4?cont.secs:(n>1?n:0)).join();
  ok(cont.pips===pipWant&&cont.pipOn===1&&/runs over \d+ screens/.test(cont.tip),
   'CONT: the pager shows the position honestly, a pip a screen under the register\'s ring, one lit, the same said on hover, '+JSON.stringify({pips:cont.pips,on:cont.pipOn,tip:cont.tip}));
- const seqWant=[].concat(...cont.subs.map((n,i)=>Array.from({length:n},(_,j)=>i+'.'+j))).slice(1).join(' ');
- ok(cont.seq===seqWant,'CONT: forward walks every screen in order, each continuation after its own register, by the same control, '+cont.seq+' against '+seqWant);
- ok(cont.keys==='4.1 4.0','CONT: the arrow keys step into a continuation and back out of it, '+cont.keys);
+ const orderWant=[].concat(...cont.subs.map((n,i)=>Array.from({length:n},(_,j)=>i+'.'+j))).join(' ');
+ ok(cont.seq===cont.seqWant&&cont.order===orderWant,'CONT: forward walks every screen in order, by the same control, and the parts stand in reading order across them, each continuation after its own register, '+JSON.stringify({seq:cont.seq,want:cont.seqWant,order:cont.order}));
+ ok(cont.keys===cont.keysWant,'CONT: the arrow keys step into a continuation and back to the screen it continued from, '+cont.keys+' against '+cont.keysWant);
  await pg.evaluate(()=>{const r=computeSeen();S.pin=r.hys[0];runDrill(S.pin);render();});
 
  /* THE INVERSION on screen: the opposite named, as potential */
@@ -565,8 +588,8 @@ async function gate(browser,file,ok){
    backH:Math.round((document.querySelector('#insight .ins-bk')||{getBoundingClientRect:()=>({height:0})}).getBoundingClientRect().height),
    pin:S.pin&&S.pin.nm};
   calls.length=0;
-  insPage(3); document.querySelectorAll('#inspath .ins-pb')[0].click(); await w(60);
-  o.pagerBack={hist:INS_HIST.length,key:INS_KEY,pg:INS_PAGE,calls:calls.length};
+  insPage(3); const pbWant=(INS_FLAT[insFlatAt(3,0)-1]||{reg:-1}).reg; document.querySelectorAll('#inspath .ins-pb')[0].click(); await w(60);
+  o.pagerBack={hist:INS_HIST.length,key:INS_KEY,pg:INS_PAGE,want:pbWant,calls:calls.length};
   insPage(3);
   const k2=document.querySelector('#inspath .ich-parts .ich-b'); o.kid2=k2.textContent.trim(); k2.click(); await w(200);
   o.depth={hist:INS_HIST.length,key:INS_KEY}; calls.length=0;
@@ -586,7 +609,7 @@ async function gate(browser,file,ok){
   delete window.insHarmFollow; return o;});
  ok(EXP.start&&!EXP.startBack&&EXP.a.key!==EXP.start&&EXP.a.name===EXP.kid&&EXP.a.pg===0&&EXP.a.hist===1&&EXP.a.back&&EXP.a.calls.length===1&&EXP.a.backH>=44,
   'EXPLORE: a press on a part refocuses the reading on it, on its first page, a visible Back appears, and the focus hook is told once, '+JSON.stringify(EXP.a));
- ok(EXP.a.backName&&EXP.a.backName.length>2&&EXP.pagerBack.hist===1&&EXP.pagerBack.key===EXP.a.key&&EXP.pagerBack.pg===2&&EXP.pagerBack.calls===0,
+ ok(EXP.a.backName&&EXP.a.backName.length>2&&EXP.pagerBack.hist===1&&EXP.pagerBack.key===EXP.a.key&&EXP.pagerBack.want>=0&&EXP.pagerBack.pg===EXP.pagerBack.want&&EXP.pagerBack.calls===0,
   'BACK: the pager\'s back steps a screen and Back steps a subject, two controls, and the first leaves the trail and the focus alone, '+JSON.stringify(EXP.pagerBack));
  ok(EXP.depth.hist===2&&EXP.b1.hist===1&&EXP.b1.pg===3&&EXP.b1.key===EXP.a.key&&EXP.b1.calls.length===1&&EXP.b1.calls[0]===EXP.b1.key.replace(/^(\w+):/,'$1:')&&EXP.b2.hist===0&&!EXP.b2.back&&EXP.b2.key===EXP.start&&EXP.b2.pg===2&&EXP.b2.calls.length===1,
   'BACK: back through two levels returns each subject on the screen it was left on, one hook call a step, and the control goes when the trail is empty, '+JSON.stringify({d:EXP.depth,b1:EXP.b1,b2:EXP.b2}));
