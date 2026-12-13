@@ -156,7 +156,7 @@ require('./net.js').guardBrowser(browser);
      every assertion after it either timed out at the 90 second mark or read
      a RUN that did not exist. Found 28 November, same fix tests/releasechain.js
      and tests/source-alpha-flow.js already carry for the same move. */
-  await p.evaluate(() => { setTab(TAB.IMPRINTS); [].slice.call(document.querySelectorAll('#strel [data-rq]')).forEach(b => b.click()); const g = document.getElementById('strun'); if (g && !g.disabled) g.click(); });
+  await p.evaluate(() => { setTab(TAB.IMPRINTS); [].slice.call(document.querySelectorAll('#strel [data-rq]')).forEach(b => b.click()); const g = document.getElementById('strun'); if (g && !g.disabled) g.click(); const bg = document.getElementById('relbegin'); if (bg) bg.click(); });
   await p.evaluate(() => { RUN.dose = 1; });
   const done = await p.waitForFunction(() => typeof RUN !== 'undefined' && RUN.phase === 'done' && RUN.cool >= COOLING.length, null, { timeout: 90000 }).then(() => true, () => false);
   ok(done, 'the release runs to its end');
@@ -170,7 +170,7 @@ require('./net.js').guardBrowser(browser);
      sets RUN.ask only when RUN.saved. Until 16 October this probe pressed an
      answer here and read #relsaid, a card that cannot appear on this path, so
      it read "" and was red for the wrong reason with no job running it. */
-  await p.evaluate(() => { const x = document.getElementById('relrest'); if (x) x.click(); }); await p.waitForTimeout(150);
+  await p.evaluate(() => { const x = (RUN.settleAt&&(RUN.settleAt-=REL_REST_FLOOR_S*1000,relSecond()),document.getElementById('relrest')); if (x) x.click(); }); await p.waitForTimeout(150);
   const asked = await p.evaluate(() => ({ ask: RUN.ask, card: !!document.getElementById('relask'), btn: !!document.querySelector('[data-relsaid]') }));
   ok(!asked.ask && !asked.card && !asked.btn, 'a release the browser would not save is not asked What changed: ' + JSON.stringify(asked));
   await p.evaluate(() => { try { relClose && relClose(); } catch (e) {} }); await p.waitForTimeout(200);
@@ -201,14 +201,14 @@ require('./net.js').guardBrowser(browser);
   await send(p, STORY); await p.waitForTimeout(500);
   await press(p, '#stapply'); await p.waitForTimeout(500);
   /* same reason as the section above: #strun lives on the Imprints page now */
-  await p.evaluate(() => { setTab(TAB.IMPRINTS); [].slice.call(document.querySelectorAll('#strel [data-rq]')).forEach(b => b.click()); const g = document.getElementById('strun'); if (g && !g.disabled) g.click(); });
+  await p.evaluate(() => { setTab(TAB.IMPRINTS); [].slice.call(document.querySelectorAll('#strel [data-rq]')).forEach(b => b.click()); const g = document.getElementById('strun'); if (g && !g.disabled) g.click(); const bg = document.getElementById('relbegin'); if (bg) bg.click(); });
   await p.evaluate(() => { RUN.dose = 1; });
   const done2 = await p.waitForFunction(() => typeof RUN !== 'undefined' && RUN.phase === 'done' && RUN.cool >= COOLING.length, null, { timeout: 90000 }).then(() => true, () => false);
   const run2 = await p.evaluate(() => { const g = document.getElementById('strun');
     return { phase: RUN.phase, saved: RUN.saved, queue: (RUN.queue || []).length, open: RUN.open, tab: S.tab,
       strun: g ? { disabled: g.disabled, text: g.textContent.trim().slice(0, 60) } : null }; });
   ok(done2 && run2.saved === true, 'a release with a working store runs to its end and is saved: ' + JSON.stringify(run2));
-  await p.evaluate(() => { const x = document.getElementById('relrest'); if (x) x.click(); }); await p.waitForTimeout(150);
+  await p.evaluate(() => { const x = (RUN.settleAt&&(RUN.settleAt-=REL_REST_FLOOR_S*1000,relSecond()),document.getElementById('relrest')); if (x) x.click(); }); await p.waitForTimeout(150);
   ok(await p.evaluate(() => RUN.ask === true && !!document.querySelector('[data-relsaid="not_sure"]')), 'and it is asked What changed');
   await refuse(p, true); await clearLog(p);
   await p.evaluate(() => { const b = document.querySelector('[data-relsaid="not_sure"]'); if (b) b.click(); }); await p.waitForTimeout(250);

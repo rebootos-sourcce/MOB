@@ -857,10 +857,12 @@ async function door(browser, SITE, cut, giftAt) {
   const sel = await page.evaluate(() => document.querySelectorAll('#strel [data-rq][aria-pressed="true"]').length);
   ok(sel === offer.rows, 'and each one ticked is in the release, ' + sel);
   ok(await Q.click('#strun'), 'Run release is there to press', 'no way to start a release');
+  ok(await Q.click('#relbegin'), 'the ready screen holds for Begin, and Begin is there to press');
   const doneQ = await Q.runDone();
   const runQ = await page.evaluate(() => ({ phase: typeof RUN !== 'undefined' ? RUN.phase : null, id: typeof RUN !== 'undefined' ? RUN.id : null }));
   ok(doneQ, 'the release runs to its end, phase ' + runQ.phase, 'a release that never finishes');
   /* the results are drawn when the two minutes end, or are skipped */
+  await page.evaluate(() => { if (RUN.settleAt) { RUN.settleAt -= REL_REST_FLOOR_S * 1000; relSecond(); } });
   ok(await Q.click('#relrest'), 'Skip the two minutes is there to press, and opens the results');
   await page.waitForSelector('#relrscq', { timeout: 5000 }).catch(() => {});
   const relCQ = await page.evaluate(() => { const b = document.querySelector('#relrscq .rel-fig b'); return b ? b.textContent : null; });
@@ -1229,6 +1231,7 @@ async function door(browser, SITE, cut, giftAt) {
   await po2.evaluate(SHRINK);
   await po2.evaluate(() => { const d = document.getElementById('reldose'); if (d) { d.value = '1'; d.dispatchEvent(new Event('change')); } });
   await O.click('#relgo');
+  await O.click('#relbegin');
   const doneO = await O.runDone();
   const run = await po2.evaluate(() => ({ phase: RUN.phase, id: RUN.id, lost: !!RUN.studioLost }));
   ok(doneO, 'the release runs to its end, phase ' + run.phase, 'a release that never finishes');
@@ -1236,7 +1239,7 @@ async function door(browser, SITE, cut, giftAt) {
   ok(voice.length > 0 && voice.every(q => q.me === accO.id && q.body && (q.body.style === 'list' || q.body.style === 'frame')),
     'the studio voice asked the server for its lines, signed in, by style: ' + voice.length + ' lines');
   ok(!run.lost, 'and every line it asked for played, so the run never fell back to the browser voice', 'the studio voice drops out mid release');
-  await po2.evaluate(() => { const r = document.getElementById('relrest'); if (r) r.click(); });
+  await po2.evaluate(() => { const r = (RUN.settleAt&&(RUN.settleAt-=REL_REST_FLOOR_S*1000,relSecond()),document.getElementById('relrest')); if (r) r.click(); });
   await po2.waitForTimeout(150);
   ok(await O.click('[data-relsaid="something_moved"]'), 'What changed is asked, and answered');
   await po2.waitForTimeout(300);

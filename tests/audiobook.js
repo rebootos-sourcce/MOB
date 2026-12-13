@@ -73,7 +73,7 @@ const CHROME=process.env.CHROME||chromium.executablePath();
    window.studioWarm=function(){};
    let stable=false,layout=null;
    try{
-    click('relgo');
+    click('relgo');click('relbegin');
     const snapshot=()=>JSON.stringify([RUN.phase,RUN.line,RUN.idx,RUN.pass,RUN.tok,calls,CURP.meter]);
     const before=snapshot();
     const gone=['relvoice','relvoicepick','relplaymode','relregister','reltone','reltonevolume','relvoicevolume','rellv','relrestsw'];
@@ -304,7 +304,7 @@ const CHROME=process.env.CHROME||chromium.executablePath();
     attempts++;
     setTimeout(()=>onfail(502),0);return true;
    };
-   start.click();
+   start.click();document.getElementById('relbegin').click();
    await new Promise(r=>setTimeout(r,80));
    const before={paused:RUN.paused,phase:RUN.phase,line:RUN.line,
     idx:RUN.idx,pass:RUN.pass,attempts,studioLost:RUN.studioLost};
@@ -347,7 +347,7 @@ const CHROME=process.env.CHROME||chromium.executablePath();
    const oldSay=window.speakStudio,oldWarm=window.studioWarm,oldTimeout=window.setTimeout;
    window.speakStudio=function(){return true;};
    window.studioWarm=function(){};
-   start.click();
+   start.click();document.getElementById('relbegin').click();
    RUN.phase='opening';RUN.line=0;RUN.paused=false;
    let held=null;
    window.setTimeout=function(fn,ms,...args){
@@ -413,7 +413,7 @@ const CHROME=process.env.CHROME||chromium.executablePath();
     attempts++;setTimeout(()=>onend(10000,1),0);return true;
    };
    try{
-    document.getElementById('relgo').click();
+    document.getElementById('relgo').click();document.getElementById('relbegin').click();
     await new Promise(r=>setTimeout(r,75));
     const before={paused:RUN.paused,phase:RUN.phase,line:RUN.line,
      idx:RUN.idx,pass:RUN.pass,attempts};

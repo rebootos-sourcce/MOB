@@ -249,10 +249,11 @@ for(const [W,H] of WIDTHS){
  await page.evaluate(SHRINK);
  await page.evaluate(()=>{const d=document.getElementById('reldose'); if(d){d.value='1'; d.dispatchEvent(new Event('change'));}});
  await click('#relgo');
+ await click('#relbegin');
  await page.waitForFunction(()=>typeof RUN!=='undefined'&&RUN.phase==='done'&&RUN.cool>=COOLING.length,null,{timeout:90000}).catch(()=>{});
  rel=await page.evaluate(()=>({ph:RUN.phase,lines:(CURP.meter&&CURP.meter.unique||[]).length}));
  ok(rel.ph==='done'&&rel.lines===size,tag+'the release ran to its end and opened '+rel.lines+' lines of new ground');
- await page.evaluate(()=>{const r=document.getElementById('relrest'); if(r)r.click();}); await page.waitForTimeout(150);
+ await page.evaluate(()=>{const r=(RUN.settleAt&&(RUN.settleAt-=REL_REST_FLOOR_S*1000,relSecond()),document.getElementById('relrest')); if(r)r.click();}); await page.waitForTimeout(150);
  const said=await page.evaluate(()=>{const b=document.querySelector('[data-relsaid="something_moved"]'); if(b){b.click(); return true;} return false;});
  ok(said,tag+'What changed is asked, and answered');
  await page.waitForTimeout(150);
@@ -369,8 +370,9 @@ console.log('\n=== a walk the tutorial door left: the same resume, the same end 
  await page.evaluate(SHRINK);
  await page.evaluate(()=>{const d=document.getElementById('reldose'); if(d){d.value='1'; d.dispatchEvent(new Event('change'));}});
  await click('#relgo');
+ await click('#relbegin');
  await page.waitForFunction(()=>typeof RUN!=='undefined'&&RUN.phase==='done'&&RUN.cool>=COOLING.length,null,{timeout:90000}).catch(()=>{});
- await page.evaluate(()=>{const r=document.getElementById('relrest'); if(r)r.click();}); await page.waitForTimeout(150);
+ await page.evaluate(()=>{const r=(RUN.settleAt&&(RUN.settleAt-=REL_REST_FLOOR_S*1000,relSecond()),document.getElementById('relrest')); if(r)r.click();}); await page.waitForTimeout(150);
  await click('#relclose'); await page.waitForTimeout(500);
  const end=await page.evaluate(()=>({open:!!(typeof OB!=='undefined'&&OB.open),step:typeof OB!=='undefined'?OB.step:null,
   end:typeof OB_END==='number'?OB_END:-1, card:(document.querySelector('#ob .ob-card')||{}).innerText||''}));

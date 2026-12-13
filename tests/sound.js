@@ -607,7 +607,7 @@ async function soundGate(browser,FILE,ok,booted){
     probes.push({ph:p+(p==='done'?' cooldown':''), r:a, atm:atm});}};
   var go=document.getElementById('relgo'); if(!go){ window.relRender=orig; window.sfxRoomHeld=keepRoom; return {go:false}; }
   n0=window.__nodes; var p0=SFX_PLAYED, last0=Object.assign({},SFX_LAST);
-  go.click();
+  go.click(); document.getElementById('relbegin').click();
   var t0=Date.now();
   while(!(RUN.phase==='done'&&RUN.cool>=COOLING.length)&&Date.now()-t0<60000)
    await new Promise(r=>setTimeout(r,40));
@@ -1468,7 +1468,7 @@ async function atmGate(browser,FILE,ok,booted){
   loadP(0); CHARGES.forEach(c=>{S.charge[c]=7;});
   CURP.ui.sfxoff=false; CURP.ui.quiet=false; CURP.ui.voice=false; CURP.ui.tone=false;
   relPick(compute().carrying.slice(0,1).map(n=>n.i));
-  var go=document.getElementById('relgo'); if(!go)return false; go.click(); return true; });
+  var go=document.getElementById('relgo'); if(!go)return false; go.click(); document.getElementById('relbegin').click(); return true; });
  let inRun=null;
  if(runGo){
   await pg.waitForFunction(()=>RUN&&RUN.phase==='run',null,{timeout:20000}).catch(()=>{});
