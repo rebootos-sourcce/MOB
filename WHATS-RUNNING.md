@@ -61,27 +61,33 @@ Was at 60% (3 of 5 tasks) before tonight's dispatch. Both open items closed:
 - **That same screenshot showed the Jim module at "undefined%" — a real board bug, not a Lance question.** The doc has 0 of 11 tasks marked done, but most of those 11 are review findings already closed out ("not a gap", "filed, no action", "already built") rather than open work — the done/total math was never meant to carry a real percent for a review doc shaped like this, so no `pct` field was ever set and the renderer shows `undefined`. Since writes to that board are off per his own instruction, this isn't getting fixed there; noting it here so it's not read as a mystery.
 - **Super-complex classification (SM16, TASKS.md): DONE, merged (#314, squash `2296a8ab1`).** His confirm — "Yes, with the descent super complexes. Just get it all wired in." — is now ruled in `TASKS.md`, dated and quoted exact. No code behavior needed fixing: the engine already carried this as data since 21 November (`trace.js`'s `TRACE_SHADOW.Lucifer`, `home:'ladder'`); `compute()`'s pairing logic never touched the ninth-circle row at all, and the `DESCENT` table's Shadow row carries no `fam`/`pair` field to begin with, so there was no code bug, only a documentation/ruling gap. Closed that gap: `compass.js`, `trace.js` and `codes.js` comments now state the ruling instead of calling it open, and a new `tests/trace.js` check fails if any `DESCENT` row but Psychopathy ever gains a `pair`, or if Shadow ever gains a `fam`/`pair` (verified against a deliberately broken build first). One real question stayed open rather than get folded in: Geryon (Fraud, SM15) sits on the ladder like everything else, but whether he's ALSO a two-piece super complex sharing Psychopathy's own pair is a separate, genuinely unresolved question — given its own line, SM17, not decided here. I independently re-ran `tests/engine.js` (9445/0) and `tests/trace.js` (485/0) on the merged branch before merging, matching the agent's own numbers exactly; `hostfree.py` clean on all three touched engine files; the 3 red browser gates (functional, design, insightrail) confirmed identically red on plain main, not caused by this change.
 
-## Address renames 99 and 108, his direct ruling 12 Dec
+## Address renames 99 and 108: DONE, merged and live
 
 "It's definitely not default. Remove default mode network. And knowing
 better than God is hubris. Change it to hubris... it's not ascension. Get
-rid of that forever. Change endless seeking to restless." **DONE, merged
-(#315, squash `49106b6d5`), live.** 108 is renamed Restless, nerve null.
-99's nerve is null (no more false default-mode-network claim), but **99's
-name is NOT changed** — the build agent found a real naming collision my
-own earlier check missed: address 89 is already named Hubris (`"i":89,
-"k":"Hubris","b":"Crown"`), confirmed directly off the live `nodes.js`.
-`codes.js` refuses two addresses sharing one name on purpose (name lookup
-has to resolve to exactly one row), so 99 stays "Knowing Better Than God"
-until you pick one of two real options: merge 99 into 89 (same address,
-one name), or give 99 a different word. Everything else in the ruling
-shipped: `figure.js`'s description no longer calls the default mode
-network one structure, `address-prose.json` kept 99 closed with a null
-nerve (same shape field anchors already use) and 108 open with its name
-and reasoning updated, `codes.js` got a new alias row so "Endless Seeking"
-still finds address 108 from the book's own old name, and five UI screens
-that assumed only a field anchor can have a null nerve are fixed. One
-real CI flake hit and cleared on this PR (see Deploy/live above).
+rid of that forever. Change endless seeking to restless." 108 is renamed
+Restless, nerve null (#315, squash `49106b6d5`). 99's nerve is null too
+(no more false default-mode-network claim), and its name is now
+**Defiance** (`932425d76`, deployed, confirmed), his own direct pick: two
+earlier candidates both turned out to already be real addresses (Arrogance
+is 34, Rebellion is 39, same as Hubris already being 89), so he picked
+from a free-word shortlist once the real collisions were found. Same
+pattern as 108: a new `codes.js` alias row so "Knowing Better Than God"
+still finds address 99 from the book's own old name, `address-prose.json`
+and `kbsay.js` updated, a new test closing the gap that nothing checked
+this rule or either rename before (99 renamed to Hubris in a copy is
+caught as a real collision). `figure.js`'s description no longer calls
+the default mode network one structure, and five UI screens that assumed
+only a field anchor can have a null nerve are fixed. One real CI flake
+hit and cleared on #315 (see Deploy/live above). Packed file now at
+1,999,698 bytes, 302 bytes of headroom left under the ceiling; the next
+content change will likely need the packer looked at.
+
+Left alone on purpose: `records/LOCATIONS.json` is a dated, unread sweep
+output from 8 November that already disagreed with 108's own rename too;
+editing one name by hand would misstate what that run produced, and
+nothing reads it, so it stays as a separate, named follow-up if it's ever
+wanted current.
 
 ## Foundation review, his direct question 12 Dec: does the 112-address schema hold
 
@@ -424,6 +430,65 @@ carries in `engine/insight.js`), so they failed against the app correctly
 painting those two patterns. Fixed the check, not the app: 79/0 now.
 Pushed directly to main as `da01db28e`.
 
+**Round 3, his direct order 12 Dec: "4 agents on listening and talk, stop
+everything else."** All other work paused per his own word; he was told
+nothing was actually running to stop beyond the 4 he asked for and one
+small already-pushed fix. Same 4 lanes round 0/1 used, round 2 having
+only re-staffed 3 of them: runtime/delivery, dialogue/policy, evidence/
+knowledge, and voice/social/acceptance (unclaimed since round 0/1). All 4
+on Opus, his own instruction, wanting the strongest available model on
+this.
+
+- **Evidence/knowledge: DONE, merged and deployed live.** PR #323,
+  merge commit `9410690a2`, deploy run 49043738108 finished green. The
+  client half of the CR-04 claims/evidence contract: a new engine
+  module, `srcclaims.js`, kept out of the shipped app (`APP_OMIT`, same
+  route `srccanon.js` uses). Both review gaps (the polarity check never
+  really proven, the "3 broken engines" claim that was really 1) were
+  fixed and the fix independently reproduced by the merging reviewer
+  against their own freshly-built broken engines, not the author's:
+  74/74, confirmed red on the right line in each of 3 real broken
+  variants, green on the real one.
+- **Runtime/delivery: DONE, merged after an independent re-verify.** PR
+  #324, test and floor only (`tests/srcruntime.js`, `tests/floors.json`,
+  this board); the diff really touches nothing else, and `source.html`,
+  `engine.js` and the packed file are byte for byte main's. Round 2 said
+  the moving face and cloud make a reply "up to ~7x" slower on this
+  server. Two things found: 1) that test was itself unfair: the page it
+  used to add up results kept animating the whole time, so the "animation
+  off" side was never really off. Fixed, and the test now fails if it
+  happens again: the reviewer put the old behaviour back and the gate
+  went red on exactly that line (53 passed, 1 failed, that page busy 982
+  ms of every second). 2) The slowdown is mostly this server having no
+  graphics chip: with animation on, the page's main thread is taken about
+  99% of the time and most of that is waiting on software drawing, not
+  real work. Shrinking the pixels 16 times (same page, same code) cuts
+  the multiple a lot: on the reviewer's run from 3.2 to 5.4x down to 1.4
+  to 2.2x, on the author's runs from roughly 4 to 9x down to 2 to 3x.
+  What is left still includes some software-drawing wait, so it is a
+  ceiling, not a phone number. The page's own main thread work per face
+  and cloud frame read about 17 ms at full pixels and about 5 ms at the
+  light setting on the reviewer's run (the author's report said about 6);
+  it moves run to run, so the gate prints it every time rather than this
+  board holding one number. Re-verified gate: 54 passed, 0 failed, the
+  new floor. Not measured on a real phone; nothing here can.
+- **Dialogue/policy: PR #325 open (+ Reboot-OS #140), NOT cleared,
+  holding before merge.** Self-reports building its own version of the
+  same CR-04 contract PR #323 just shipped, wired live into
+  `qcheck.js`/`srctalk2.js` this time instead of left unused, and its
+  diff shows it deletes #323's whole `srcclaims.js`/`claimsbind.js`
+  module outright, something its own report to me never mentioned. That
+  may be the right call (retiring an unused scaffold for a real wired
+  version) or it may not be; also claims the packed build now sits only
+  4 bytes under the 2,000,000-byte ceiling, which if real leaves almost
+  no room for the next PR. Dispatched a dedicated investigation (not a
+  routine merge-verify) to settle whether the deletion is sound, whether
+  the new code is actually load-bearing or more unreached bulk, and
+  whether it should be `APP_OMIT`'d given `TALK_V2_ENABLED` is still off.
+  Holding both PRs until that comes back. Not merging on the self-report.
+- **Voice/social/acceptance: IN PROGRESS**, no PR opened yet as of this
+  write.
+
 ## Harmonizer tone: DONE, merged and live
 
 He heard an A/B demo of eight tone textures for the selection harmonic
@@ -536,11 +601,10 @@ the permanent fix, not a one-time workaround.
 - Sound-bowl tone question, from his own 25 Sept ruling (`reviews/NEUROHARMONICS-SPEC.md` section 10), still unanswered.
 - Whether to wire the existing law-to-shadow-address crosswalk (built three times since October, deliberately never connected to real scoring) into live scoring now, with the same simulation-validation rigor the current shadow math got.
 - Harmonic reading fork: weight by clarity (Avatar's rule) or by charge held (Insight panel's rule) for any future 112-wide harmonic reading. Both are real, built, and disagree.
-- Address 99's name: merge into 89's "Hubris", or pick a different word. Nothing else is held on this.
 - "Atune Studio" (Electron app, 287 files, 2 open PRs): is this a real product line?
 - The ~19 unreviewed Reboot-OS PRs beyond the r07 branch above: nobody is reviewing them. Needs an owner assigned, not necessarily him.
 - Small, real, low-priority: the r07 branch's one genuine fix (a TOCTOU race in `prac.js`'s scope/snapshot reads during a concurrent revoke) is worth cherry-picking on its own. Not done tonight, named so it isn't lost.
-- **The real lever for Source AI's listening/peer-talk problem: flip `TALK_V2_ENABLED` on the Reboot-OS server.** Already built on both sides, measured live today. This is a production behavior/cost change, not a code merge — needs your explicit go.
+- **The real lever for Source AI's listening/peer-talk problem: flip `TALK_V2_ENABLED` on the Reboot-OS server. Still open, told the full tradeoffs 12 Dec, no decision yet.** No new bill (same provider/model/key as v1, same quota caps, bounded reply lengths); turns on immediately for every live conversation, no staged rollout; the one real risk is that the claims/evidence-grounding work for V2 (so it can never assert a personal fact with no evidence) was flagged unbuilt in the Reboot-OS mailbox. That work (PR #323) is now merged and live. A second, overlapping build of the same contract (PR #325/Reboot-OS #140) is also in from a different agent and not yet cleared, see "Source AI R04" above. Recommendation on record: hold off on the flip until the dialogue/policy PR is reconciled and actually landed, then this becomes a safe flip instead of a guess.
 - Stale "ElevenLabs" references (CLAUDE.md, the October handoff doc, one `storyui.js` comment): live voice has been OpenAI for a while. Small doc fix, not urgent, naming it so it stops confusing the next pass.
 
 ## Mailbox note, 12 Dec, not urgent, no action by this session

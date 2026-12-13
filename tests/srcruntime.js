@@ -3,7 +3,10 @@
    SOURCE AI R04, RUNTIME. Three questions, each answered by a run and not
    by reading the code: how long a turn takes (P0-02), whether animation
    ever holds the text, the voice or the microphone (P0-03), and whether
-   every line the voice did not say left a reason behind (P0-08).
+   every line the voice did not say left a reason behind (P0-08). Round 3
+   adds why the animated arm is slower: the same A/B at a sixteenth of the
+   pixels, and each arm's main thread split into CPU burned and time spent
+   waiting on the GPU process, which this container runs in software.
 
         NODE_PATH=/opt/node22/lib/node_modules tools/gate-lock.sh node tests/srcruntime.js
         ATUNED_FILE=old.html   runs the same walk against another build
@@ -124,7 +127,7 @@ function init(opts) {
 }
 
 async function context(browser, opts) {
-  const cx = await browser.newContext({ viewport: { width: 1600, height: 1000 }, reducedMotion: opts.reduced ? 'reduce' : 'no-preference' });
+  const cx = await browser.newContext({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: opts.dsf || 1, reducedMotion: opts.reduced ? 'reduce' : 'no-preference' });
   await cx.route(TALK, r => {
     const q = r.request();
     if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: CORS });
@@ -178,6 +181,62 @@ async function frameRate(p, ms) {
     real(tick); setTimeout(() => { live = false; res({ frames: n, ms: performance.now() - t0, held: window.__rafHeld || 0 }); }, ms);
   }), ms);
 }
+
+/* WHERE THE ANIMATED ARM'S TIME GOES, R04 round 3. Round 2 reported the
+   animated arm several times slower and said, rightly, that this
+   container's software raster exaggerates it, but left the multiple bare.
+   This splits it. The page's main thread can be occupied two ways: burning
+   CPU on the page's own script, style, layout and paint recording, which a
+   phone pays too in proportion to its CPU, or blocked waiting on the GPU
+   process, which here is SwiftShader and a software display compositor and
+   on a phone is a GPU. Occupied is Chromium's own TaskDuration for the
+   page; burned is that process's main thread (tid equal to pid) read from
+   /proc, so the two are measured by different instruments and the gap
+   between them is the waiting. The GPU process is read the same way, its
+   display compositor thread named apart.
+
+   Measured 12 December by a probe on this container, Talk on and nobody
+   speaking: the page's main thread occupied 987 ms of every second, of
+   which it burned 63 ms of CPU; the GPU process's display compositor
+   thread alone burned 413. The multiple was mostly a wait on software
+   pixels, and the meter below exists so that is a reading on every run and
+   not a paragraph that goes stale. Those three numbers are that day's and
+   are not today's; read the run. Linux only, and it fails loudly rather
+   than reporting zeros. */
+const fs = require('fs');
+async function cpuMeter(browser) {
+  const cdp = await browser.newBrowserCDPSession();
+  return async () => {
+    const out = { rendererMain: 0, renderer: 0, gpu: 0, viz: 0, readable: false };
+    const info = (await cdp.send('SystemInfo.getProcessInfo')).processInfo;
+    for (const pr of info) {
+      if (pr.type !== 'renderer' && pr.type !== 'GPU') continue;
+      let tids; try { tids = fs.readdirSync('/proc/' + pr.id + '/task'); } catch (e) { continue; }
+      for (const t of tids) {
+        let st, comm;
+        try { st = fs.readFileSync('/proc/' + pr.id + '/task/' + t + '/stat', 'utf8'); comm = fs.readFileSync('/proc/' + pr.id + '/task/' + t + '/comm', 'utf8'); } catch (e) { continue; }
+        /* utime and stime are fields 14 and 15, counted after the command
+           name, which may itself hold spaces and is closed by the last ')' */
+        const f = st.slice(st.lastIndexOf(')') + 2).split(' ');
+        const ms = (+f[11] + +f[12]) * 1000 / CLK;
+        out.readable = true;
+        if (pr.type === 'renderer') { out.renderer += ms; if (+t === pr.id) out.rendererMain += ms; }
+        else { out.gpu += ms; if (/^VizCompositor/.test(comm)) out.viz += ms; }
+      }
+    }
+    return out;
+  };
+}
+/* clock ticks per second, which /proc counts in; 100 on every Linux this
+   runs on, read rather than assumed where getconf is there to ask */
+const CLK = (() => { try { return +require('child_process').execSync('getconf CLK_TCK').toString().trim() || 100; } catch (e) { return 100; } })();
+const occupied = async p => {
+  const c = await p.context().newCDPSession(p);
+  await c.send('Performance.enable');
+  return async () => { const m = (await c.send('Performance.getMetrics')).metrics.find(x => x.name === 'TaskDuration'); return m ? m.value * 1000 : NaN; };
+};
+const rendererName = p => p.evaluate(() => { try { const g = document.createElement('canvas').getContext('webgl2') || document.createElement('canvas').getContext('webgl');
+  if (!g) return 'no WebGL'; const e = g.getExtension('WEBGL_debug_renderer_info'); return String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)); } catch (e) { return 'unknown'; } });
 
 async function consent(p) {
   if (await p.evaluate(() => srcModelConsentNow() === 'yes')) return true;
@@ -325,68 +384,147 @@ function table(sum) {
 
   /* ================= P0-03 ================= */
   console.log('\n=== P0-03: animation on against animation off, same machine, same sentences ===');
-  /* run twice each, interleaved, so neither arm is always the warm one */
-  const arms = { on: { samples: [], landed: 0, fr: { frames: 0, ms: 0 }, text: [], held: 0 }, off: { samples: [], landed: 0, fr: { frames: 0, ms: 0 }, text: [], held: 0 } };
+  /* THE REPORT PAGE WAS ANIMATING THROUGH BOTH ARMS, found in round 3. rp is
+     opened on the Story with Talk's face and the cloud running and stays
+     open to summarise, so every arm, the animation off arm included, ran
+     beside a second animated page. Measured before this: rp drew 7 to 11
+     frames in every 800 ms of every arm. The off arm was never off for the
+     machine. It is held still now, the same way the off arm is, and its own
+     main thread is read across the A/B below so a regression says so. */
+  await animationOff(rp);
+  const rpBusy = await occupied(rp);
+  const cpu = await cpuMeter(browser);
   const ABN = +(process.env.SRCRT_AB || 3);
-  for (const arm of ['on', 'off', 'off', 'on']) {
-    const cx = await context(browser, { reduced: arm === 'off' });
-    const p = await openPage(cx, { animationOff: arm === 'off' });
-    await consent(p);
-    await talkOn(p);
-    const fr = await frameRate(p, 800);
-    /* text in the document when its approved mark lands: the check runs in
-       a microtask straight after the mark, before any frame can */
-    await p.evaluate(() => {
-      window.__rt.text = [];
-      const mark = srcTimingMark;
-      srcTimingMark = function (name) {
-        const r = mark.apply(this, arguments);
-        if (name === 'approvedText') {
-          const row = SRC_CHAT.filter(x => x.w === 'src').pop(), at = performance.now();
-          Promise.resolve().then(() => {
-            const q = row && row.q ? row.q.slice(0, 24) : '';
-            /* textContent and not innerText: innerText forces a layout, which
-               on the animated arm is the very cost under measurement */
-            window.__rt.text.push({ inDom: !!q && document.body.textContent.indexOf(q) >= 0, ms: performance.now() - at });
-          });
-        }
-        return r;
-      };
-    });
-    let landed = 0;
-    for (let t = 0; t < ABN; t++) if (await spoken(p, LINES[t % LINES.length])) landed++;
-    for (let t = 0; t < ABN; t++) if (await typed(p, LINES[(t + 4) % LINES.length])) landed++;
-    const h = await harvest(p); pageErrs.push(...p.errs);
-    const a = arms[arm];
-    a.samples.push(...h.samples); a.landed += landed; a.fr.frames += fr.frames; a.fr.ms += fr.ms;
-    a.text.push(...await p.evaluate(() => window.__rt.text)); a.held += await p.evaluate(() => window.__rafHeld || 0);
-    await cx.close();
+  /* TWO PIXEL DENSITIES, R04 round 3. The same A/B at the page's real
+     density and again at a quarter of it (a sixteenth of the pixels, the
+     same layout, the same script, the same draw calls). Script, style and
+     layout cost the same at both; raster and compositing shrink with the
+     pixels. Whatever part of the animated arm's extra time goes away at the
+     light density was pixels, which a phone's GPU carries and this
+     container's software raster carries on the CPU. What is left is the
+     upper bound of what the animation costs the reply on this CPU. */
+  const DSFS = [1, +(process.env.SRCRT_LIGHT || 0.25)];
+  const runs = {};
+  const rpAt = await rpBusy(), rpWall = Date.now();
+  const renderer = await rendererName(rp);
+  for (const dsf of DSFS) {
+    const arms = {};
+    for (const arm of ['on', 'off']) arms[arm] = { samples: [], landed: 0, fr: { frames: 0, ms: 0 }, text: [], held: 0, busy: 0, wall: 0, cpu: { rendererMain: 0, renderer: 0, gpu: 0, viz: 0 }, readable: true, idle: { frames: 0, main: 0 } };
+    /* run twice each, interleaved, so neither arm is always the warm one */
+    for (const arm of ['on', 'off', 'off', 'on']) {
+      const cx = await context(browser, { reduced: arm === 'off', dsf });
+      const p = await openPage(cx, { animationOff: arm === 'off' });
+      await consent(p);
+      await talkOn(p);
+      const fr = await frameRate(p, 800);
+      /* the page's own main thread CPU per animation frame, Talk on and
+         nobody speaking: the one figure here that does not depend on this
+         container's raster, since a GPU takes the pixels and not the script */
+      if (arm === 'on') {
+        const f0 = await p.evaluate(() => window.__rt.frames = 0), i0 = await cpu();
+        await p.evaluate(() => { const real = window.requestAnimationFrame; const tick = () => { window.__rt.frames++; if (window.__rt.frames >= 0) real(tick); }; real(tick); });
+        await p.waitForTimeout(2000);
+        const n = await p.evaluate(() => { const n = window.__rt.frames; window.__rt.frames = -1e9; return n; }), i1 = await cpu();
+        arms.on.idle.frames += n - f0; arms.on.idle.main += i1.rendererMain - i0.rendererMain;
+      }
+      /* text in the document when its approved mark lands: the check runs in
+         a microtask straight after the mark, before any frame can */
+      await p.evaluate(() => {
+        window.__rt.text = [];
+        const mark = srcTimingMark;
+        srcTimingMark = function (name) {
+          const r = mark.apply(this, arguments);
+          if (name === 'approvedText') {
+            const row = SRC_CHAT.filter(x => x.w === 'src').pop(), at = performance.now();
+            Promise.resolve().then(() => {
+              const q = row && row.q ? row.q.slice(0, 24) : '';
+              /* textContent and not innerText: innerText forces a layout, which
+                 on the animated arm is the very cost under measurement */
+              window.__rt.text.push({ inDom: !!q && document.body.textContent.indexOf(q) >= 0, ms: performance.now() - at });
+            });
+          }
+          return r;
+        };
+      });
+      const busy = await occupied(p), b0 = await busy(), c0 = await cpu(), w0 = Date.now();
+      let landed = 0;
+      for (let t = 0; t < ABN; t++) if (await spoken(p, LINES[t % LINES.length])) landed++;
+      for (let t = 0; t < ABN; t++) if (await typed(p, LINES[(t + 4) % LINES.length])) landed++;
+      const b1 = await busy(), c1 = await cpu(), w1 = Date.now();
+      const h = await harvest(p); pageErrs.push(...p.errs);
+      const a = arms[arm];
+      a.samples.push(...h.samples); a.landed += landed; a.fr.frames += fr.frames; a.fr.ms += fr.ms;
+      a.text.push(...await p.evaluate(() => window.__rt.text)); a.held += await p.evaluate(() => window.__rafHeld || 0);
+      a.busy += b1 - b0; a.wall += w1 - w0; a.readable = a.readable && c0.readable && c1.readable;
+      for (const k of Object.keys(a.cpu)) a.cpu[k] += c1[k] - c0[k];
+      await cx.close();
+    }
+    const ab = {};
+    for (const arm of Object.keys(arms)) {
+      Object.assign(ab, await summarise(rp, arms[arm].samples, { ['animation ' + arm + ', spoken']: '!x.typed', ['animation ' + arm + ', typed']: 'x.typed' }));
+      const a = arms[arm];
+      console.log('\n  density ' + dsf + ', animation ' + arm + ': ' + a.fr.frames + ' animation frames ran in ' + Math.round(a.fr.ms) + ' ms, ' + a.held + ' frame requests held and never run, ' + a.landed + ' turns filed');
+    }
+    if (dsf === 1) table(ab);
+    runs[dsf] = { arms, ab };
+    const turns = 4 * ABN, tag = dsf === 1 ? 'animation ' : 'density ' + dsf + ', animation ';
+    ok(arms.on.fr.frames > 0, tag + 'on really animated: ' + arms.on.fr.frames + ' frames in ' + Math.round(arms.on.fr.ms) + ' ms');
+    ok(arms.off.held > 0, tag + 'off really held frames the page asked for: ' + arms.off.held);
+    for (const arm of ['on', 'off']) {
+      const sp = ab['animation ' + arm + ', spoken'], ty = ab['animation ' + arm + ', typed'];
+      ok(arms[arm].landed === turns, tag + arm + ': every turn filed, ' + arms[arm].landed + ' of ' + turns);
+      ok(sp.stages.finalToApprovedText.samples === sp.totalSamples && sp.totalSamples > 0, tag + arm + ': every spoken turn reached its approved line');
+      ok(sp.stages.approvedTextToFirstAudio.samples === sp.totalSamples, tag + arm + ': every spoken turn reached first audio');
+      ok(sp.stages.audioEndToListeningStartRequest.samples === sp.totalSamples, tag + arm + ': every spoken turn restarted listening');
+      ok(ty.stages.finalToApprovedText.samples === ty.totalSamples && ty.totalSamples > 0, tag + arm + ': every typed turn reached its approved line');
+      const tx = arms[arm].text;
+      ok(tx.length > 0 && tx.every(r => r.inDom), tag + arm + ': the approved line was in the document before any frame, ' + tx.filter(r => r.inDom).length + ' of ' + tx.length);
+    }
   }
-  const ab = {};
-  for (const arm of Object.keys(arms)) {
-    const s = await summarise(rp, arms[arm].samples, { ['animation ' + arm + ', spoken']: '!x.typed', ['animation ' + arm + ', typed']: 'x.typed' });
-    Object.assign(ab, s);
-    const a = arms[arm];
-    console.log('\n  animation ' + arm + ': ' + a.fr.frames + ' animation frames ran in ' + Math.round(a.fr.ms) + ' ms, ' + a.held + ' frame requests held and never run, ' + a.landed + ' turns filed');
+  const rpPerSec = (await rpBusy() - rpAt) * 1000 / (Date.now() - rpWall);
+
+  /* THE SPLIT, per second of the turns themselves, so an arm that took
+     longer is not counted as costing more for that alone */
+  console.log('\n  renderer: ' + renderer + (/swiftshader|llvmpipe|software/i.test(renderer) ? '  (software: raster and compositing run on this CPU)' : ''));
+  console.log('  per second of turns       occupied  main CPU  waiting   GPU proc  of which compositor   frames/s');
+  const per = {};
+  for (const dsf of DSFS) for (const arm of ['on', 'off']) {
+    const a = runs[dsf].arms[arm], s = a.wall / 1000, r = x => Math.round(x / s);
+    const fps = a.fr.ms ? a.fr.frames * 1000 / a.fr.ms : 0;
+    per[dsf + arm] = { busy: r(a.busy), main: r(a.cpu.rendererMain), gpu: r(a.cpu.gpu), viz: r(a.cpu.viz), fps };
+    const q = per[dsf + arm];
+    console.log('  density ' + String(dsf).padEnd(4) + ' animation ' + arm.padEnd(3) + '  ' + String(q.busy).padStart(5) + ' ms ' + String(q.main).padStart(6) + ' ms ' + String(Math.max(0, q.busy - q.main)).padStart(6) + ' ms ' + String(q.gpu).padStart(7) + ' ms ' + String(q.viz).padStart(10) + ' ms ' + fps.toFixed(1).padStart(14));
   }
-  table(ab);
-  const turns = 4 * ABN;
-  ok(arms.on.fr.frames > 0, 'animation on really animated: ' + arms.on.fr.frames + ' frames in ' + Math.round(arms.on.fr.ms) + ' ms');
-  ok(arms.off.held > 0, 'animation off really held frames the page asked for: ' + arms.off.held);
-  for (const arm of ['on', 'off']) {
-    const sp = ab['animation ' + arm + ', spoken'], ty = ab['animation ' + arm + ', typed'];
-    ok(arms[arm].landed === turns, 'animation ' + arm + ': every turn filed, ' + arms[arm].landed + ' of ' + turns);
-    ok(sp.stages.finalToApprovedText.samples === sp.totalSamples && sp.totalSamples > 0, 'animation ' + arm + ': every spoken turn reached its approved line');
-    ok(sp.stages.approvedTextToFirstAudio.samples === sp.totalSamples, 'animation ' + arm + ': every spoken turn reached first audio');
-    ok(sp.stages.audioEndToListeningStartRequest.samples === sp.totalSamples, 'animation ' + arm + ': every spoken turn restarted listening');
-    ok(ty.stages.finalToApprovedText.samples === ty.totalSamples && ty.totalSamples > 0, 'animation ' + arm + ': every typed turn reached its approved line');
-    const tx = arms[arm].text;
-    ok(tx.length > 0 && tx.every(r => r.inDom), 'animation ' + arm + ': the approved line was in the document before any frame, ' + tx.filter(r => r.inDom).length + ' of ' + tx.length);
-  }
+  for (const dsf of DSFS) { const i = runs[dsf].arms.on.idle;
+    console.log('  density ' + String(dsf).padEnd(4) + ' idle, Talk on: the page\'s main thread burned ' + (i.frames ? (i.main / i.frames).toFixed(1) : '?') + ' ms of CPU per animation frame (' + i.frames + ' frames, ' + Math.round(i.main) + ' ms)'); }
+  console.log('  occupied is Chromium\'s TaskDuration for the page; main CPU is the same process\'s main thread from /proc; waiting is the gap, time the main thread was taken and not computing');
+  console.log('\n  reply time, p50 ms, animation on against off, at each density:');
   for (const k of ['finalToApprovedText', 'approvedTextToFirstAudio', 'audioEndToListeningStartRequest']) {
-    const on = ab['animation on, spoken'].stages[k], off = ab['animation off, spoken'].stages[k];
-    console.log('  ' + k.padEnd(34) + ' p50 on ' + on.p50 + ' ms, off ' + off.p50 + ' ms   p95 on ' + on.p95 + ' ms, off ' + off.p95 + ' ms   (n ' + on.samples + ' / ' + off.samples + ')');
+    const cells = DSFS.map(dsf => { const on = runs[dsf].ab['animation on, spoken'].stages[k], off = runs[dsf].ab['animation off, spoken'].stages[k];
+      return 'density ' + dsf + ': on ' + on.p50 + ', off ' + off.p50 + (off.p50 > 0 ? ' (' + (on.p50 / off.p50).toFixed(1) + 'x)' : ''); });
+    console.log('  ' + k.padEnd(34) + ' ' + cells.join('   '));
   }
+  {
+    const ty = DSFS.map(dsf => { const on = runs[dsf].ab['animation on, typed'].stages.finalToApprovedText, off = runs[dsf].ab['animation off, typed'].stages.finalToApprovedText;
+      return 'density ' + dsf + ': on ' + on.p50 + ', off ' + off.p50 + (off.p50 > 0 ? ' (' + (on.p50 / off.p50).toFixed(1) + 'x)' : ''); });
+    console.log('  ' + 'finalToApprovedText, typed'.padEnd(34) + ' ' + ty.join('   '));
+  }
+  console.log('  the multiple that survives the light density is the bound for this CPU; the part that does not is pixels a GPU would carry');
+
+  const on1 = per['1on'], off1 = per['1off'], onL = per[DSFS[1] + 'on'];
+  ok(runs[1].arms.on.readable && runs[1].arms.off.readable, 'the CPU meter could read the renderer and GPU process threads from /proc');
+  ok(on1.main > 0 && on1.gpu > 0, 'the CPU meter reads a real main thread and a real GPU process on the animated arm: ' + on1.main + ' and ' + on1.gpu + ' ms of CPU per second');
+  /* the meter checked against the case it must see: holding every frame
+     takes the GPU process's work away, so a meter reading the same in both
+     arms is reading the wrong thing */
+  ok(off1.gpu < on1.gpu, 'the meter sees animation in the GPU process: ' + on1.gpu + ' ms per second on, ' + off1.gpu + ' off');
+  /* and the dose: a sixteenth of the pixels must buy frames, or the light
+     density did not change what it claims to and its row means nothing.
+     A machine already drawing near its display rate at full density has
+     nothing to buy, and the line says that instead of passing silently. */
+  ok(onL.fps > on1.fps || on1.fps >= 50, on1.fps >= 50 ? 'full density already draws ' + on1.fps.toFixed(1) + ' frames per second, so pixels are not what this machine is short of'
+    : 'the light density really took pixel cost away: ' + onL.fps.toFixed(1) + ' frames per second against ' + on1.fps.toFixed(1));
+  ok(rpPerSec < 100, 'the report page stood still through the A/B: its main thread was taken ' + Math.round(rpPerSec) + ' ms per second');
 
   /* ================= P0-08 ================= */
   console.log('\n=== P0-08: every line the voice did not say carries its reason ===');
