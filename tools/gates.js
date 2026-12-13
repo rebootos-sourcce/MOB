@@ -122,7 +122,12 @@ const PROVIDED = [
     check: () => { const r = sh('npx', ['--no-install', 'tsc', '-v']);
       return r.ok ? [true, 'tsc ' + r.out.trim().replace(/^Version\s*/, '') + ', found by npx --no-install as tools/slim.py asks']
         : [false, 'npx --no-install tsc finds no tsc, and tools/slim.py needs it: npm install --no-save typescript'] } },
-  { what: 'playwright', rx: /^npm install -g --no-audit --no-fund playwright@([\d.]+)\nnpx playwright install --with-deps chromium$/,
+  { what: 'playwright', rx: { exec: (script) => {
+      const m = /^npm install -g --no-audit --no-fund playwright@([\d.]+)\n/.exec(script);
+      // PROVIDED skips this install locally: recognize only the reviewed retry script.
+      const digest = require('node:crypto').createHash('sha256').update(script).digest('hex');
+      return m && digest === '59b5696ac9ebc05fa603dde7fa07ed7e8dbed39ad8d1a080aabadcb0aa92a32e' ? m : null;
+    } },
     check: (m) => { const r = sh('bash', ['-c', 'NODE_PATH="$(npm root -g)" node -e "console.log(require(\'playwright/package.json\').version)"']);
       if (!r.ok) return [false, 'no playwright under npm root -g, where the next step looks: npm install -g playwright@' + m[1]];
       const v = r.out.trim();
