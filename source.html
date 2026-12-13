@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v59 70f32e40 2026-12-13 12:46"><head><meta charset="utf-8">
+<html lang="en" data-build="v61 0051e0a4 2026-12-13 14:02"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -69596,6 +69596,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
  const PI=Math.PI, TAU=PI*2;
  const clamp=(x,a,b)=>x<a?a:x>b?b:x;
  const mix=(a,b,t)=>a+(b-a)*t;
+ const hasKeys=o=>{ for(const k in o) return true; return false; };
  const easeOut=x=>1-Math.pow(1-clamp(x,0,1),3);
  const easeInOut=x=>{x=clamp(x,0,1);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;};
  /* the house curves, solved exactly, so the canvas and the CSS move on the same timing */
@@ -69676,6 +69677,24 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
  const L=document.createElement('canvas'), lx=L.getContext('2d');
  const B=[1,2,3].map(()=>{const c=document.createElement('canvas');return {c,x:c.getContext('2d')};});
  let W0=0,H0=0,DPR=1,running=false,raf=0, Rf=12;
+ /* THE RESTING ORB COSTS ALMOST NOTHING, 13 December. The face drew its full
+    screen bloom (four window wide composites and two canvas blurs) on every
+    animation frame, sixty a second, whether or not anything moved. Now paint()
+    sets, at the end of each frame, how soon the next one is wanted and draw()
+    honours it: the full rate while anything moves (a reading, the voice, the
+    engaged beat and trace, the entrance, the intro, an easing or a transient),
+    ~22fps at rest or in plain listening where the only motion is the slow
+    breath and drift, and ~6fps under reduced motion or Quiet where the frame
+    is the last one over again. The look does not change, only how often a frame
+    the same as the last is paid for. tests/srcorbcost.js holds the budget. */
+ const SCHED_ACTIVE=0;      // every animation frame: full rate, full richness
+ const SCHED_AMBIENT=45;    // ~22fps: at rest or plain listening (slow motion)
+ const SCHED_STATIC=167;    // ~6fps: reduced motion or Quiet, a frozen frame
+ let nextDelay=SCHED_ACTIVE, lastPaintTs=-9e9, wakeFlag=true, schedWhy=0;
+ /* wake the scheduler now: the next animation frame paints at once, whatever
+    the cadence was, so a reading, a spoken line, a click, a new listen or the
+    intro reacts on the very next frame and never waits out a throttled gap */
+ function wake(){ wakeFlag=true; }
  /* CHANGE 1. Sized off the box, read every frame through clientWidth, so the
     Dashboard toggle, which resizes #stuni without a window resize, is
     followed on the next frame. */
@@ -69855,7 +69874,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
  let domFrom=-1, domTo=-1;
  const CQ_DUR=1400;
  /* called by uniApply (ui/storyui.js) with the reading it has just taken */
- function sync(r){ readAddrs(); readChain(r||{});
+ function sync(r){ wake(); readAddrs(); readChain(r||{});
   if(CQ!=null){ if(!cqSeen){ cqFrom=cqTo=cqv=CQ; dqFrom=dqTo=dqv=DQ; domFrom=domTo=DOM; cqSeen=true; } else if(CQ!==cqTo||DQ!==dqTo||DOM!==domTo){ cqFrom=cqv; cqTo=CQ; dqFrom=dqv; dqTo=DQ; domFrom=domTo; domTo=DOM; cqT0=performance.now(); } }
   if(sabIdx>=CH.sabs.length){ sabIdx=0; sabStart=performance.now()+400; lastCyc={}; } }
 
@@ -69931,7 +69950,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
     listen(true|false) pushes a plain flag for any other caller. */
  let lisOn=false, lisSrc=null, lisE=0, actE=0, brPh=0;
  const attR=new Float32Array(7); let attC=0;
- function listen(on){ if(typeof on==='function'){ lisSrc=on; return true; } lisSrc=null; lisOn=!!on; return lisOn; }
+ function listen(on){ if(typeof on==='function'){ lisSrc=on; return true; } lisSrc=null; lisOn=!!on; if(lisOn) wake(); return lisOn; }
  /* the breath's shape at a phase: inhale on the house ease out, exhale on the ease in out */
  const brShape=f=>{ f=((f%1)+1)%1; return f<0.4?EOUT(f/0.4):1-easeInOut((f-0.4)/0.6); };
  let pendClick=null, clickP=null;
@@ -70013,7 +70032,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
     own entrance counted as done, the centre word fades back in and the
     pattern trace waits a moment before it starts. */
  function intro(clock){
-  if(typeof clock==='function'){ if(still()) return false; starPlan(); IN={clock,fired:false,last:0}; return true; }
+  if(typeof clock==='function'){ if(still()) return false; starPlan(); IN={clock,fired:false,last:0}; wake(); return true; }
   if(IN){ IN=null; const pn=performance.now(); inEndAt=pn; t0f=(prevNow!=null?prevNow:pn)-99000; sabStart=pn+1500; lastCyc={}; }
   return true;
  }
@@ -70029,7 +70048,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
   if(/[.!?]$/.test(wd)) voiceWave({t0:performance.now()+120,amp:1});
   wordE=1; }
  /* the file's click and touch, in this canvas's own coordinates rather than the window's */
- function poke(x,y){ const b=canvas.getBoundingClientRect(); clickP={t0:performance.now(),x:x-b.left,y:y-b.top}; pendClick={x:clickP.x,y:clickP.y}; }
+ function poke(x,y){ const b=canvas.getBoundingClientRect(); clickP={t0:performance.now(),x:x-b.left,y:y-b.top}; pendClick={x:clickP.x,y:clickP.y}; wake(); }
  canvas.addEventListener('click',e=>poke(e.clientX,e.clientY));
  canvas.addEventListener('touchstart',e=>{ if(e.touches&&e.touches[0]) poke(e.touches[0].clientX,e.touches[0].clientY); },{passive:true});
 
@@ -70050,10 +70069,10 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
   for(const k in RD.seats) clearTimeout(RD.seats[k].timer); RD.id++; clearTimeout(holdTimer);
   RD.on=true; RD.closed=false; RD.seats={}; RD.order=[]; RD.imp=imp; RD.hk=hk||{}; engaged=true;
   for(const k in resFx) delete resFx[k]; rawFx.length=0;
-  stateWord='Listening';
+  stateWord='Listening'; wake();
  }
  function fireHit(ring){
-  const pn=performance.now(); lastEvent=pn;
+  const pn=performance.now(); lastEvent=pn; wake();
   const st=RD.seats[ring]||(RD.seats[ring]={ring,resolved:false,timer:0,addrs:new Set()});
   /* the addresses this seat will land on, held as a cross until it decides */
   const ad=(RD.imp[ring]&&RD.imp[ring].addrs)||[];
@@ -70175,7 +70194,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
  }
  function voice(el,text){
   if(!el||typeof el.addEventListener!=='function') return;
-  if(VO)voiceEnd(VO.el);
+  if(VO)voiceEnd(VO.el); wake();
   const words=String(text||'').trim().split(/\s+/).filter(Boolean);
   const gaps=wordGaps(words), tot=gaps.reduce((a,b)=>a+b,0)||1; let acc=0;
   const starts=gaps.map(g=>{ const s=acc/tot; acc+=g; return s; });
@@ -70185,7 +70204,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
      all: the greeting that Talk speaks, with nothing said, used to set
      engaged and so start the centre beat and the pattern trace for good. A
      reading is what engages it (startReading), and the intro (cue). */
-  el.addEventListener('playing',()=>{ if(!VO||VO.el!==el) return; speaking=true; lastInput=performance.now(); voiceWave({t0:performance.now(),amp:0.8});
+  el.addEventListener('playing',()=>{ if(!VO||VO.el!==el) return; speaking=true; wake(); lastInput=performance.now(); voiceWave({t0:performance.now(),amp:0.8});
    /* a closed reading is answered too. This read !RD.on alone, so a line
       spoken over a reading the face was holding left the centre on
       Holding while the voice talked about it, which is the one moment the
@@ -70228,11 +70247,11 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
  // and the usual frame path has no additional clock reads when disabled.
  let FRAME_PROFILE=null;
  function frameProfileNew(){return {previous:null,frames:[],count:0};}
- function frameProfileRecord(p,now,cost,mode){
+ function frameProfileRecord(p,now,cost,mode,sched){
  if(!p||!Number.isFinite(now)||now<0||!Number.isFinite(cost)||cost<0||![0,1,2,3].includes(mode))return;
  const interval=p.previous!==null&&now>=p.previous?now-p.previous:null;
  p.previous=now;p.count++;
- p.frames.push({interval,cost,mode});if(p.frames.length>240)p.frames.shift();
+ p.frames.push({interval,cost,mode,sched:Number.isFinite(sched)&&sched>=0?sched:0});if(p.frames.length>240)p.frames.shift();
 }
  function frameProfileStats(values){
  const xs=values.filter(v=>Number.isFinite(v)&&v>=0).sort((a,b)=>a-b);
@@ -70242,7 +70261,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
  const frames=p?p.frames:[], result={enabled:!!p,totalFrames:p?p.count:0,retainedFrames:frames.length,windowFrames:240,modes:{}};
  ['idle','reading','speaking','readingAndSpeaking'].forEach((key,mode)=>{
   const rows=frames.filter(r=>r.mode===mode);
-  result.modes[key]={frames:rows.length,paintCpuMs:frameProfileStats(rows.map(r=>r.cost)),frameIntervalMs:frameProfileStats(rows.map(r=>r.interval)),intervalsOver50Ms:rows.filter(r=>r.interval!==null&&r.interval>50).length};
+  result.modes[key]={frames:rows.length,paintCpuMs:frameProfileStats(rows.map(r=>r.cost)),frameIntervalMs:frameProfileStats(rows.map(r=>r.interval)),scheduledMs:frameProfileStats(rows.map(r=>r.sched)),intervalsOver50Ms:rows.filter(r=>r.interval!==null&&r.interval>50).length};
  });
  return result;
 }
@@ -70253,11 +70272,17 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
  }
  function draw(now){
   if(!running) return; raf=requestAnimationFrame(draw);
+  /* THE THROTTLE. paint() set nextDelay from the richness of the last frame:
+     nought while anything moves, else SCHED_AMBIENT or SCHED_STATIC. The frame
+     still arrives at the display's rate; this returns without painting until
+     the gap has passed. wake() jumps it the instant something starts. */
+  if(!wakeFlag && nextDelay>0 && (now-lastPaintTs)<nextDelay) return;
+  wakeFlag=false; lastPaintTs=now;
   const p=FRAME_PROFILE;
   if(!p){paint(now);return;}
   const t=performance.now(),mode=(RD.on?1:0)+(speaking?2:0);
   try{paint(now);}finally{
-   if(FRAME_PROFILE===p)frameProfileRecord(p,now,performance.now()-t,mode);
+   if(FRAME_PROFILE===p)frameProfileRecord(p,now,performance.now()-t,mode,nextDelay);
   }
  }
  /* ONE FRAME, PAINTED NOW. draw is the loop; paint is the frame, split out
@@ -70969,6 +70994,25 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
      and by the intro's captions through state() and the hooks, and it is
      not drawn. The seat labels are the reading's answer, and stay. */
   ctx.globalAlpha=1;
+
+  /* HOW SOON THE NEXT FRAME IS WANTED, see the throttle note at the top. Full
+     rate while anything moves: the intro, a reading, the voice, the engaged
+     beat and trace, the opening entrance (boot), any easing still in flight
+     (coherence, the breath turning on or off, a reading landing) or any
+     transient on the face (a beat, its sparks, a raw hit, a resolved seat, a
+     word wave, a click, a mass landing). Otherwise SCHED_AMBIENT at rest, or
+     SCHED_STATIC when reduced motion or Quiet has frozen the frame. schedWhy
+     records which bit held it full, for the gate and for state(). */
+  const schedEasing=Math.abs((isHi||lockI?1:0)-hiE)>0.01
+   || Math.abs((speaking?1:0)-speakLvl)>0.01
+   || Math.abs((RD.on?1:0)-readE)>0.01
+   || Math.abs((lisOn?1:0)-lisE)>0.01
+   || (now-cqT0)<CQ_DUR;
+  const schedFlight=pulses.length||sparks.length||rawFx.length||waves.length||rimWaves.length
+   || clickP||pendClick||hasKeys(resFx)||hasKeys(RD.seats)||hasKeys(squash);
+  const schedActive=INT||RD.on||speaking||engaged||boot<2.6||schedEasing||schedFlight;
+  schedWhy=(INT?1:0)|(RD.on?2:0)|(speaking?4:0)|(engaged?8:0)|(boot<2.6?16:0)|(schedEasing?32:0)|(schedFlight?64:0);
+  nextDelay=schedActive?SCHED_ACTIVE:(RM?SCHED_STATIC:SCHED_AMBIENT);
  }
 
  /* LENT, THE FACE IS NOT MOVED. The intro borrows the one canvas for its own
@@ -70987,14 +71031,15 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
     the minimum of. Written on the host, so a move carries it. */
  function sizeVar(){ const hp=canvas.parentNode; if(hp&&hp.style) hp.style.setProperty('--sf-d',(2*Rf).toFixed(1)+'px'); }
  function show(host){ const moved=canvas.parentNode!==host; if(moved) host.appendChild(canvas); canvas.hidden=false; if(moved) sizeVar();
-  if(!running){ running=true; prevNow=null; raf=requestAnimationFrame(draw); }
+  wakeFlag=true;
+  if(!running){ running=true; prevNow=null; lastPaintTs=-9e9; nextDelay=SCHED_ACTIVE; raf=requestAnimationFrame(draw); }
   else if(moved) refit();
   return true; }
  /* A HOST THAT CHANGED SIZE UNDER THE CANVAS, painted at its new size now
     rather than on the next frame (paint, above). uniMount calls it after
     moving the face's whole widget, which leaves the canvas's own parent
     where it was, so show() alone cannot see the move. */
- function refit(){ if(!running||canvas.hidden) return; if(canvas.clientWidth!==W0||canvas.clientHeight!==H0) paint(performance.now()); }
+ function refit(){ if(!running||canvas.hidden) return; if(canvas.clientWidth!==W0||canvas.clientHeight!==H0){ paint(performance.now()); wake(); } }
  function mount(host){ if(!host) return false; if(lent) return true; return show(host); }
  function pause(){ if(lent) return; running=false; cancelAnimationFrame(raf); canvas.hidden=true; if(FRAME_PROFILE)FRAME_PROFILE.previous=null; }
  function take(host){ if(!host) return false; lent=host; return show(host); }
@@ -71005,7 +71050,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
     face's own curve. Answers how long, in ms, until that beat lands, read
     off the period the last frame used. A beat already inside its
     anticipation is left where it is, and reduced motion has no beat. */
- function cue(){ engaged=true; if(RM) return 0; pPh=Math.max(pPh,0.88); return Math.round((1-pPh)*curPeriod*1000); }
+ function cue(){ engaged=true; wake(); if(RM) return 0; pPh=Math.max(pPh,0.88); return Math.round((1-pPh)*curPeriod*1000); }
  /* DROP THE READING AT ONCE. A reading normally leaves on its own: closed,
     held for HOLD, then released over 2.2 seconds, about fourteen seconds in
     all. The intro's example must not still be on the face when the
@@ -71028,7 +71073,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
   key:()=>KEY,
   plan:t=>{ const q=plan(t); return q?{words:q.words.slice(),hits:q.hits.map(h=>Object.assign({},h))}:null; },
   /* what the gates read, the way window.Uni exposes chakraTags */
-  state:()=>({word:stateWord,engaged,lis:speakLvl,listen:lisOn,act:actE,breath:attC,W:W0,H:H0,running,speaking,cq:CQ,hi:hiE,addrs:addrs.length,
+  state:()=>({word:stateWord,engaged,lis:speakLvl,listen:lisOn,act:actE,breath:attC,W:W0,H:H0,running,speaking,cq:CQ,hi:hiE,addrs:addrs.length,schedMs:nextDelay,rm:RM,
    rings:ringList.map(l=>l.length),
    locked:[...LOCKED],rungs:{sab:CH.sabs.length,cx:CH.cxs.length,hy:CH.hys.length,sup:CH.sups.length},
    trace:CH.sabs[sabIdx]?{nm:CH.sabs[sabIdx].nm,parts:CH.sabs[sabIdx].parts.slice()}:null,
@@ -71036,7 +71081,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
    /* a reading in flight that has not resolved a seat yet is still a
       reading: what a gate reads to know clear() left nothing behind */
    reading:RD.on, held:Object.keys(RD.seats).length, lent:!!lent, host:canvas.parentNode?canvas.parentNode.id||canvas.parentNode.className||'':'',
-   voiceWord:VO?VO.idx:-1,voiceWaves:waves.length,
+   voiceWord:VO?VO.idx:-1,voiceWaves:waves.length,schedWhy,
    /* the intro's clock on the last frame, null when none is running */
    intro:IN?IN.last:null})};
 })();
@@ -140834,5 +140879,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010628171"></div>
+<div id="eof" hidden data-len="010631581"></div>
 </body></html>
