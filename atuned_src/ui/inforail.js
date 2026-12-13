@@ -46,8 +46,8 @@
    of tsChainUp (ui/tracesummaryui.js), so the rungs are the same real
    'supports' edges and never a second chain. It starts at the selection's
    heaviest address, or at the heaviest pattern's when nothing is selected,
-   and where a rung has more than one parent it keeps the one on the
-   selection's lineage (stkLineage), else the heaviest in the reading.
+   and where a rung has more than one parent it keeps the heaviest of those
+   on the selection's lineage (stkLineage), else the heaviest in the reading.
    A pattern rung presses the way its bar in the stack does; an address
    opens its card. Every kind word carries its meaning from the glossary on
    hover, tap and focus, and nothing is printed under a rung.
@@ -81,10 +81,27 @@ function irChainFrom(sel,r){
  return hn?hn.i:-1;}
 /* the one parent a rung keeps */
 function irPick(r,L,g){
+ /* THE HEAVIEST ON THE LINE, NOT THE FIRST, 13 December. This returned the
+    first parent on the lineage, and the graph lists parents by name, so on
+    an address, where every saboteur that runs on it is on its lineage, the
+    Chain climbed through whichever came first in the alphabet. Measured on
+    Lance 15 with Addiction picked: the reading above it said "Hyper-Achiever
+    and Escapist and others run on it" and the Chain climbed through Enabler,
+    the lightest of the five, so the two halves of the panel named different
+    patterns for the same press. The lineage still narrows the choice; the
+    weight decides inside it, the rule the paragraph at the top of this file
+    already stated, and a tie goes to the one the reading lists first, which
+    is insByW's own tie rule (engine/insight.js): Hyper-Achiever and Escapist
+    both hold 72 on that record, and the reading names Hyper-Achiever. */
+ var heaviest=function(list){var best=null, bw=-1, bj=Infinity;
+  list.forEach(function(pt){var k=IR_KIND[pt.type], o=k?insFind(r,k,pt.id):null; if(!o)return;
+   var j=(r[INS_LIST[k]]||[]).indexOf(o);
+   if(o.w>bw||(o.w===bw&&j<bj)){bw=o.w; bj=j; best=pt;}});
+  return best;};
  return function(ps){
-  if(L)for(var i=0;i<ps.length;i++){var k=IR_KIND[ps[i].type]; if(k&&L[k+':'+ps[i].id])return ps[i];}
-  var best=null, bw=-1;
-  ps.forEach(function(pt){var k=IR_KIND[pt.type], o=k?insFind(r,k,pt.id):null; if(o&&o.w>bw){bw=o.w; best=pt;}});
+  if(L){var on=ps.filter(function(pt){var k=IR_KIND[pt.type]; return k&&L[k+':'+pt.id];});
+   if(on.length)return heaviest(on)||on[0];}
+  var best=heaviest(ps);
   if(best)return best;
   /* above the patterns nothing carries a weight (a mask, an archetype), so
      the rung keeps the first that climbs on, and the line stops only where

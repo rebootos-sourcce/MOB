@@ -3949,11 +3949,20 @@ body.rm .ins-pg{transition:none}
 #insight .ins-pgs{display:flex;flex:0 0 100%;min-width:0;width:100%;
  transform:translateX(calc(var(--fp,0) * -100%));transition:transform var(--t-element) var(--ease-out)}
 #insight .ins-pgs.ins-nt{transition:none}
-#insight .ins-pg{flex:0 0 100%;min-width:0;box-sizing:border-box;overflow:hidden;margin:0;opacity:1;
- border-left-color:var(--srcl);visibility:hidden;transition:visibility 0s linear var(--t-element)}
-#insight .ins-pg[data-on]{visibility:visible;transition-delay:0s}
-@media (prefers-reduced-motion:reduce){#insight .ins-pgs,#insight .ins-pg{transition:none}}
-body.rm #insight .ins-pgs,body.quiet #insight .ins-pgs,body.rm #insight .ins-pg,body.quiet #insight .ins-pg{transition:none}
+/* A SCREEN HOLDS THE CASCADE, 13 December (THE CASCADE, ui/insightui.js):
+   the screen, .ins-scr, is what slides and what is hidden once it has slid
+   away; the registers stand one under another inside it, the one being read
+   lit and the rest at 62 percent, 30 November's rule, with the gap between
+   them the display's own 16 so the spacing is even top to bottom. Each
+   screen is contained, its size from the display and never its words, so
+   insPaginate's measures lay out the screen alone and not the whole page:
+   uncontained, the cascade took twice the old track's time a selection. */
+#insight .ins-scr{flex:0 0 100%;min-width:0;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;gap:16px;contain:strict;
+ visibility:hidden;transition:visibility 0s linear var(--t-element)}
+#insight .ins-scr[data-on]{visibility:visible;transition-delay:0s}
+#insight .ins-pg{flex:0 0 auto;min-width:0;box-sizing:border-box;margin:0}
+@media (prefers-reduced-motion:reduce){#insight .ins-pgs,#insight .ins-scr,#insight .ins-pg{transition:none}}
+body.rm #insight .ins-pgs,body.quiet #insight .ins-pgs,body.rm #insight .ins-scr,body.quiet #insight .ins-scr,body.rm #insight .ins-pg,body.quiet #insight .ins-pg{transition:none}
 /* THE POSITION INSIDE A REGISTER: a pip a screen under its ring, ring and not
    fill, the one on screen wider. None on a register that fits one screen. */
 .ins-sp{position:absolute;left:0;right:0;bottom:5px;display:flex;justify-content:center;align-items:center;gap:3px;
