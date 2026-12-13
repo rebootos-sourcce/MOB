@@ -77,7 +77,8 @@ g('R2.1 · the generator has a version, and a sentence cannot move without it');
    b4ce1623). This hashes every sentence relLine says, at every address,
    channel and position, and pins it to C3_GEN_V. Change a word and leave the
    version, and this fails; bump the version and re-pin the hash together. */
-const GEN_PIN={v:1, hash:'19ed44944c8d97df084ac3619381a6910a9b50ce2d16dcfcb9a9672532171f7d'};
+/* v2, 13 December: the printed lines moved to the top of the side (c3Top) */
+const GEN_PIN={v:2, hash:'cd9b65a2f69b5daf21d0a30c88d6915824bebe9aabaebb483ac98a8b8ce344c2'};
 function genHash(){
  const h=crypto.createHash('sha256');
  E.NODES.forEach(n=>CH.forEach(ch=>{for(let i=0;i<E.LINES_PER_CH;i++){
@@ -176,17 +177,20 @@ try{
 g('R1.3(b) and R2.5 · a release and its reframe stay paired after a stop before the reframe');
 /* End records the keys reached. Stopped after both release lines at line 1
    and before either reframe, main then planned release line 2 against
-   reframe line 1, two rows of the card said as one pair. Fails on main. */
+   reframe line 1, two rows of the card said as one pair. The 4 December fix
+   planned the two reframes alone, so the run opened on "Reframe, I know"
+   with no release, which the owner called the wrong mechanic on 13
+   December. Now the release opens the run at line 2 and the reframe says
+   line 2 with it. Fails on the 4 December build. */
 try{
  const p=fresh(); E.meterRun(p,[K('Llimit',1),K('Rlimit',1)],NOW);
  const plan=E.meterPlanWhole(p,[ADDR],CH,E.RUN_MAX);
- const line=ch=>{const k=plan.find(x=>x.split(':')[1]===ch); return k?+k.split(':')[2]:null;};
- ok(J(plan)===J([K('Ltruth',1),K('Rtruth',1)]),
-  'the next run says the two reframes at line 1 that answer the release lines already said, and no release line 2 against them, '+J(plan));
+ ok(J(plan)===J(CH.map(c=>K(c,2))),
+  'the next run opens on the release, left then right, and each reframe says the release\'s own line, '+J(plan));
  const u0=p.meter.unique.length, m=E.meterRun(p,plan,NOW);
- ok(m.added===2&&m.repeated===0&&p.meter.unique.length===u0+2,'every key it plans is new ground, '+J(m));
+ ok(m.added===4&&m.repeated===0&&p.meter.unique.length===u0+4,'every key it plans is new ground, '+J(m));
  const after=E.meterPlanWhole(p,[ADDR],CH,E.RUN_MAX);
- ok(J(after)===J(CH.map(c=>K(c,2))),'and the run after that is back in step at line 2 on every channel, '+J(after));
+ ok(J(after)===J(CH.map(c=>K(c,3))),'and the run after that stays in step at line 3 on every channel, '+J(after));
  const three=fresh('three'); three.meter.unique=Array.from({length:E.LINES_PER_CH},(_,i)=>K('Llimit',i));
  ok(E.meterPlanWhole(three,[ADDR],CH,3).length===3,'a side whose release is open and whose reframe is not still fits three patterns left');
  const q=E.blankProfile('new');
