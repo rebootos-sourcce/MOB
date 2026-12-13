@@ -23,7 +23,15 @@
      4  the rendered text leaks nothing: no pull request number, no deny
         term, no person's name but the owner's first, read off the persona
         files and git's own author list, no dash the voice bans.
-     5  the page fetches nothing and asks not to be indexed.
+     5  the page fetches nothing and asks not to be indexed. One link
+        leaves it, the feedback link, and it must be exactly the product's
+        own Discord invite, read out of atuned_src/ui/account.js at run
+        time so the two cannot drift, opened with no referrer.
+     7  the items behind a count, added 13 December. Every counted module
+        that lists items draws them as a list behind a button that says
+        whether it is open, exactly total of them, the first done marked
+        done and the rest open, and every item name is held to the same
+        refusals as a module name, planted bad items first.
      6  the command refuses loudly: a bad file exits non zero and writes no
         page at all, so a refusal can never leave a half page live.
 
@@ -69,6 +77,17 @@ const PLANTS = [
   ['a fraction', {...good, done: 1.5}],
   ['an em dash', {...good, name: 'Body map \u2014 nerves'}],
   ['markup', {...good, name: '<b>Body</b>'}],
+  ['items without a count', {name: 'Body map', status: 'held', items: ['Charge to body math', 'Nerve paths']}],
+  ['fewer items than the total', {...good, done: 1, total: 3, items: ['Charge to body math', 'Nerve paths']}],
+  ['items that are not a list', {...good, done: 1, total: 1, items: 'Charge to body math'}],
+  ['an item with a pull request number', {...good, done: 1, total: 2, items: ['Nerve paths #311', 'Body legend']}],
+  ['an item with a PR number spelled out', {...good, done: 1, total: 2, items: ['Nerve paths PR 311', 'Body legend']}],
+  ['an item with a deny term', {...good, done: 1, total: 2, items: ['Nerve paths', 'Billing page']}],
+  ['an item with a person', {...good, done: 1, total: 2, items: ['Nerve paths', "Jim's review"]}],
+  ['an item with an em dash', {...good, done: 1, total: 2, items: ['Nerve paths \u2014 cited', 'Body legend']}],
+  ['an item with markup', {...good, done: 1, total: 2, items: ['<i>Nerve</i> paths', 'Body legend']}],
+  ['an item that is not a string', {...good, done: 1, total: 2, items: ['Nerve paths', 7]}],
+  ['a repeated item', {...good, done: 1, total: 2, items: ['Nerve paths', 'nerve paths']}],
 ];
 for (const [what, m] of PLANTS) {
   const bad = S.check(one(m), NAMES);
@@ -97,7 +116,7 @@ const data = JSON.parse(fs.readFileSync(file, 'utf8'));
 const issues = S.check(data, NAMES);
 ok(issues.length === 0, 'boards/status.json is refused: ' + issues.join('; '));
 const html = S.render(data, {build: 'abcdef0123456789abcdef0123456789abcdef01', when: '2026-12-12T21:00:00Z'});
-const cards = html.match(/<article class="mod"/g) || [];
+const cards = html.match(/<article class="mod[ "]/g) || [];
 ok(cards.length === data.modules.length, 'the page draws ' + cards.length + ' cards for ' + data.modules.length + ' modules');
 for (const m of data.modules) {
   const esc = m.name.replace(/&/g, '&amp;').replace(/'/g, '&#39;');
@@ -125,7 +144,14 @@ for (const f of ['tools/status-page.js', 'tests/statuspage.js', 'boards/status.j
 console.log('  ' + NAMES.length + ' names and ' + S.DENY.length + ' deny terms, none in ' + text.length + ' characters');
 
 console.log('--- 5. the page fetches nothing and is not indexed ---');
-const outside = html.replace(/<svg[\s\S]*?<\/svg>/g, '').match(/(?:src|href)\s*=\s*"(?!data:|#)[^"]*"|url\((?!data:)[^)]*\)|@import/g) || [];
+const acct = fs.readFileSync(path.join(ROOT, 'atuned_src', 'ui', 'account.js'), 'utf8').match(/COMMUNITY_INVITE\s*=\s*'([^']+)'/);
+ok(!!acct && acct[1] === S.FEEDBACK_URL, 'the page\'s feedback link ' + S.FEEDBACK_URL + ' is not the product\'s own invite ' + (acct ? acct[1] : '(not found in account.js)'));
+const fbEsc = S.FEEDBACK_URL.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const fb = html.match(new RegExp('<a href="' + fbEsc + '"[^>]*>', 'g')) || [];
+ok(fb.length === 1, 'the feedback link is drawn ' + fb.length + ' times, and it should be once');
+ok(fb.length === 1 && /rel="noopener noreferrer"/.test(fb[0]) && /referrerpolicy="no-referrer"/.test(fb[0]), 'the feedback link does not open with no opener and no referrer');
+ok(fb.length === 1 && /<header>[\s\S]*<\/header>/.exec(html)[0].includes(fb[0]), 'the feedback link is not in the header');
+const outside = html.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(new RegExp('href="' + fbEsc + '"', 'g'), '').match(/(?:src|href)\s*=\s*"(?!data:|#)[^"]*"|url\((?!data:)[^)]*\)|@import/g) || [];
 ok(outside.length === 0, 'the page reaches outside itself: ' + outside.join(', '));
 ok(/<meta name="robots" content="noindex,nofollow">/.test(html), 'the page does not ask search engines to leave it out');
 ok(/Content-Security-Policy" content="default-src 'none'/.test(html), 'the page carries no content security policy refusing the network');
@@ -144,6 +170,33 @@ try {
 } finally {
   fs.rmSync(tmp, {recursive: true, force: true});
 }
+
+console.log('--- 7. the items behind a count ---');
+let listed = 0;
+data.modules.forEach((m, i) => {
+  if (!Array.isArray(m.items)) return;
+  listed++;
+  const id = 'items-' + (i + 1);
+  const btn = new RegExp('<button type="button" class="num open-items" aria-expanded="false" aria-controls="' + id + '"');
+  ok(btn.test(html), m.name + ' has items and no button that opens them');
+  const pop = html.match(new RegExp('<div class="pop" id="' + id + '"[^>]*><ul>([\\s\\S]*?)</ul></div>'));
+  ok(!!pop, m.name + ' has no list behind its count');
+  if (!pop) return;
+  const lis = pop[1].match(/<li[^>]*>[\s\S]*?<\/li>/g) || [];
+  ok(lis.length === m.total, m.name + ' lists ' + lis.length + ' items for ' + m.total);
+  const doneLis = lis.filter(l => l.startsWith('<li class="d">'));
+  ok(doneLis.length === m.done, m.name + ' marks ' + doneLis.length + ' done for ' + m.done);
+  lis.forEach((l, j) => {
+    const nm = m.items[j].replace(/&/g, '&amp;').replace(/'/g, '&#39;');
+    ok(l.includes(nm), m.name + ' item ' + (j + 1) + ' is not "' + m.items[j] + '"');
+    ok((j < m.done) === l.startsWith('<li class="d">') && l.includes(j < m.done ? 'Done: ' : 'Open: '), m.name + ' item ' + (j + 1) + ' is marked the wrong way round');
+  });
+});
+ok(listed > 0, 'no module in the real file lists its items, so nothing here was checked');
+ok(/document\.addEventListener\('keydown'[\s\S]*?Escape/.test(html), 'the list has no way to close from the keyboard');
+ok(/@media \(hover:hover\)\{\.mod\.has-items[^{]*:hover \.pop\{display:block\}/.test(html) && /button\.num:focus-visible\) \.pop\{display:block\}/.test(html),
+  'the list does not open on hover and on keyboard focus as well as on a press');
+console.log('  ' + listed + ' modules list their items, each one checked item by item');
 
 console.log('\nstatuspage: ' + PASS + ' passed, ' + FAIL + ' failed');
 process.exit(FAIL ? 1 : 0);
