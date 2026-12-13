@@ -2452,7 +2452,9 @@ g('20 \u00b7 the pattern catalog');
    k+' runs the Surprise card, marked composed: '+(L&&L.src));
   const R=n&&relLine(n,'Llimit',E.C3_SIDE-1);
   ok(R&&R.ai===true,'and relLine carries the mark for '+k);});
- const TOP=E.C3_SIDE-cardDepth('Anger','m');
+ /* the arc, 13 December: on Fear and Anger his lines sit at the peak, the end
+    of the rise (c3Top with the axis), and not at the top of the side */
+ const TOP=E.c3Top(cardDepth('Anger','m'),'Anger');
  const n8=E.BY[8], L8=addrLine(n8,'m',TOP);
  ok(L8&&L8.src==='Release protocol card, Anger'&&!L8.ai,'address 8 runs the printed Anger card: '+(L8&&L8.src));
  [['a printed card',onCard],['an axes card',onAx],['no card',bare]].forEach(([what,n])=>{
@@ -2470,7 +2472,7 @@ g('20 \u00b7 the pattern catalog');
  /* the side picks the pole on a printed card: right is masculine, left is
     feminine, which is how the printed cards label the same split */
  ok(relLine(onCard,'Rlimit',TOP).text===cardLine('Anger','m',0).rel
-   &&relLine(onCard,'Llimit',E.C3_SIDE-cardDepth('Anger','f')).text===cardLine('Anger','f',0).rel,
+   &&relLine(onCard,'Llimit',E.c3Top(cardDepth('Anger','f'),'Anger')).text===cardLine('Anger','f',0).rel,
   'right reads the masculine column of the card and left the feminine');
  /* the line index is the position on the card, so the same key is the same
     sentence and the next key is the next statement */
@@ -2482,6 +2484,8 @@ g('20 \u00b7 the pattern catalog');
   'a position past the side cycles rather than running off it');
  ok(relLine(onCard,'Rlimit',TOP-1).gen&&relLine(onCard,'Rlimit',0).gen,
   'and every position below his printed lines is generated, line 0 included');
+ ok(relLine(onCard,'Rlimit',TOP+5).gen&&relLine(onCard,'Rlimit',E.C3_SIDE-1).gen,
+  'and on the arc every position above them is the generated fall, line 49 included');
 
  /* THE GENERATOR, 1 December. The owner: "Source AI should be auto-generating
     these based off of the rules that I've given it." Each check below is one
@@ -2512,14 +2516,15 @@ g('20 \u00b7 the pattern catalog');
    truthLong=[], noBody=[], advice=[], bandOff=[], tdup=[];
   const tipOK=[];
   sides.forEach(([n,p])=>{
-   const d=cardDepth(n.cf,p)||1, axc=!CARD_BY[n.cf];
+   const d=cardDepth(n.cf,p)||1, axc=!CARD_BY[n.cf], top=E.c3Top(d,n.cf), arc=E.c3Arc(n.cf);
    const own=new Set(poolOf(p)), other=new Set(poolOf(p==='m'?'f':'m'));
    const ownShort=new Set(C3_SHORT[p].map(head));
    const seenRel={}, seenTru={};
+   let lastArc=-1, lastAt=-1;
    for(let i=0;i<C3_SIDE;i++){
     const L=addrLine(n,p,i);
     if(!L){bad.push(n.k+' '+p+' '+i);continue;}
-    if(i>=C3_SIDE-d){verb++; if(L.ai&&!(axc&&AXC_BY[n.cf]&&AXC_BY[n.cf].ai))marked.push(n.k+' '+i); continue;}
+    if(i>=top&&i<top+d){verb++; if(L.ai&&!(axc&&AXC_BY[n.cf]&&AXC_BY[n.cf].ai))marked.push(n.k+' '+i); continue;}
     if(!L.gen){fell++; continue;}
     gen++;
     if(!L.ai)unmarked.push(n.k+' '+p+' '+i);
@@ -2529,14 +2534,32 @@ g('20 \u00b7 the pattern catalog');
     if(L.rel.indexOf(C3_STEM)!==0||/\.\s/.test(tail)||!/\.$/.test(tail)||/undefined|null|NaN|#/.test(L.rel+L.tru))
      syntax.push(n.k+' '+p+' '+i+': '+tail);
     if(L.tru.indexOf(C3_TRUTH)!==0)syntax.push(n.k+' '+p+' '+i+' truth: '+L.tru);
+    const w=words(tail), b=E.C3_BAND.indexOf(band(i+1));
+    let mine;
+    if(arc){
+     /* ON THE ARC (Fear and Anger, c3Arc): the line opens on one word of its
+        band's family, the band's own three ladder ranks on the rise and the
+        fall family on bands four and five. A word holds a run of neighbouring
+        positions and is never said again once the next word starts, and the
+        words only climb, in the family's own order, mildest first. Both sides
+        say the same family, so the other pole's pool is not a borrow here. */
+     const at=arc[b].filter(x=>tail.indexOf(x+' in my ')===0);
+     if(at.length!==1){dup.push(n.k+' '+p+' '+i+' opens on '+at.length+' words of its band: '+tail); continue;}
+     const flat=b*100+arc[b].indexOf(at[0]);
+     if(flat<lastArc)bandOff.push(n.k+' '+p+' '+i+' '+at[0]+' falls back down its family');
+     if(seenRel[at[0]]!==undefined&&seenRel[at[0]]!==lastAt)dup.push(n.k+' '+p+' '+at[0]+' at '+seenRel[at[0]]+' and again at '+i);
+     seenRel[at[0]]=i; lastArc=flat; lastAt=i; mine=[at[0]];
+     if(/^(slightly|mildly|subtly|lightly|increasingly|deeply|profoundly|completely|utterly) /.test(tail))
+      dup.push(n.k+' '+p+' '+i+' puts a degree word on the ladder word: '+tail);
+    }else{
     /* one emotional word a line, never twice on a side, never the other pole's */
-    const w=words(tail), mine=w.filter(x=>own.has(x));
+    mine=w.filter(x=>own.has(x));
     if(mine.length!==1)dup.push(n.k+' '+p+' '+i+' carries '+mine.length+' state words: '+tail);
     mine.forEach(x=>{if(seenRel[x])dup.push(n.k+' '+p+' '+x+' at '+seenRel[x]+' and '+i); seenRel[x]=i;});
     if(w.some(x=>other.has(x)))cross.push(n.k+' '+p+' '+i+': '+tail);
     /* the band climbs: the state word sits in the band of its position */
-    const b=E.C3_BAND.indexOf(band(i+1));
     if(mine.length&&C3_STATE[p][b].map(head).indexOf(mine[0])<0)bandOff.push(n.k+' '+p+' '+i+' '+mine[0]);
+    }
     /* a body in every release line */
     if(!/ in my [a-z ]+ when /.test(tail))noBody.push(n.k+' '+p+' '+i+': '+tail);
     /* never advice: every line is said in the first person about the person,
@@ -2546,7 +2569,10 @@ g('20 \u00b7 the pattern catalog');
        and its emotional word is new on the side */
     const tfirst=L.tru.slice(C3_TRUTH.length).split(/\.\s/)[0].replace(/\.$/,'');
     if(tfirst.split(/\s+/).length>8)truthLong.push(tfirst);
-    const tw=i>=40?c3Ent(C3_SHORT[p].find(e=>c3Ent(e).s===tfirst)||{s:'',w:'?'}).w:mine[0];
+    /* on the arc a word holds a run, so it is the truth's whole first
+       sentence that may not repeat on the side, and it says the word */
+    if(arc&&i<40&&tfirst.indexOf(mine[0])<0)tdup.push(n.k+' '+p+' '+i+' truth does not answer '+mine[0]+': '+tfirst);
+    const tw=i>=40?c3Ent(C3_SHORT[p].find(e=>c3Ent(e).s===tfirst)||{s:'',w:'?'}).w:arc?tfirst:mine[0];
     if(seenTru[tw]!==undefined)tdup.push(n.k+' '+p+' '+tw); seenTru[tw]=i;
     if(i>=40&&!ownShort.has(tw))tdup.push(n.k+' '+p+' '+i+' short truth not from the pool: '+tfirst);
    }});
@@ -2558,9 +2584,9 @@ g('20 \u00b7 the pattern catalog');
   ok(tipOK.length===gen,'and carries the generator\'s own tip, '+tipOK.length+' of '+gen);
   ok(marked.length===0,'no printed line of his is marked'+(marked.length?': '+marked[0]:''));
   ok(syntax.length===0,'every generated line keeps the stem and one sentence'+(syntax.length?': '+syntax[0]:''));
-  ok(dup.length===0,'one state word a line and none repeated on a side'+(dup.length?': '+dup.slice(0,2).join(' | '):''));
+  ok(dup.length===0,'one state word a line, and none repeated on a side off the arc or outside its run on it'+(dup.length?': '+dup.slice(0,2).join(' | '):''));
   ok(cross.length===0,'no side borrows the other pole\'s words'+(cross.length?': '+cross[0]:''));
-  ok(bandOff.length===0,'each state word sits in its position\'s band'+(bandOff.length?': '+bandOff[0]:''));
+  ok(bandOff.length===0,'each state word sits in its position\'s band, and on the arc only climbs its family'+(bandOff.length?': '+bandOff[0]:''));
   ok(noBody.length===0,'every generated release names a place in the body'+(noBody.length?': '+noBody[0]:''));
   ok(advice.length===0,'no generated line turns into advice'+(advice.length?': '+advice[0]:''));
   ok(truthLong.length===0,'every generated truth\'s first sentence fits a pass'+(truthLong.length?': '+truthLong[0]:''));
@@ -2578,12 +2604,12 @@ g('20 \u00b7 the pattern catalog');
 
   /* his lines are untouched and in place: the printed five, and the axes card's one */
   ok(CARDSET.every(c=>['m','f'].every(p=>{const n=ADDR.find(x=>x.cf===c.ax);
-   return c[p].rel.every((r,i)=>{const L=addrLine(n,p,C3_SIDE-c[p].rel.length+i);
+   return c[p].rel.every((r,i)=>{const L=addrLine(n,p,E.c3Top(c[p].rel.length,c.ax)+i);
     return L.rel===C3_STEM+r+'.'&&L.tru===C3_TRUTH+c[p].tru[i]+'.'&&!L.gen&&L.src==='Release protocol card, '+c.ax;});})),
-   'every printed line is at its own position at the top of the side, word for word, on both sides');
+   'every printed line is at its own position, the top of the side or the arc\'s peak, word for word, on both sides');
   ok(Object.keys(AXC_BY).filter(ax=>!CARD_BY[ax]).every(ax=>{const n=ADDR.find(x=>x.cf===ax);
-   return !n||['m','f'].every(p=>{const L=addrLine(n,p,C3_SIDE-1);return L.rel===C3_STEM+AXC_BY[ax].rel&&L.tru===AXC_BY[ax].inst&&!L.gen;});}),
-   'every axes card\'s statement and install sit at the top position on both sides');
+   return !n||['m','f'].every(p=>{const L=addrLine(n,p,E.c3Top(1,ax));return L.rel===C3_STEM+AXC_BY[ax].rel&&L.tru===AXC_BY[ax].inst&&!L.gen;});}),
+   'every axes card\'s statement and install sit at the top position, or the arc\'s peak, on both sides');
 
   /* LEAST TENSE FIRST, 13 December, his words: "it's starting in the most
      tense words, and that's not what I want." Position 0 is what a fresh run
@@ -2591,6 +2617,54 @@ g('20 \u00b7 the pattern catalog');
      side and never his full strength printed line or axes statement. */
   const opens=sides.filter(([n,p])=>{const L=addrLine(n,p,0);return !(L&&L.gen&&band(1)===E.C3_BAND[0]);});
   ok(opens.length===0,'a fresh run opens on band one at every address'+(opens.length?': '+opens[0][0].k:''));
+
+  /* THE ARC, 13 December, his "Option A". On Fear and Anger one feeling's own
+     nine ladder words climb bands one to three, his printed lines sit at the
+     peak, and the same release falls through the shame family then the
+     sadness family on bands four and five (c3Arc in engine/data/cards.js). */
+  {
+   const lad=ch=>E.CHARGE_LADDER.find(l=>l.ch===ch).w.map(x=>x.toLowerCase());
+   ok(Object.keys(E.C3_ARC).sort().join()==='Anger,Fear',
+    'the arc runs on Fear and Anger only, his open questions are not guessed: '+Object.keys(E.C3_ARC).join());
+   ['Fear','Anger'].forEach(ax=>{const a=E.c3Arc(ax), r=lad(ax.toLowerCase());
+    ok(a&&a.map(x=>x.length).join()==='3,3,3,9,9',ax+' arc is three ladder ranks a band on the rise and a family a band on the fall');
+    ok(a&&a.slice(0,3).flat().join()===r.join(),ax+' rises through its own nine ladder words in order');
+    ok(a&&a[3].join()===lad('shame').join()&&a[4].join()===lad('sadness').join(),ax+' falls through shame then sadness, mildest first');});
+   ok(['Sad','Shame','Disgust','Shock','Apathy','Surprise','Anticipation'].every(ax=>E.c3Arc(ax)===null),
+    'every other axis keeps the shared bands');
+   const arcSides=sides.filter(([n])=>E.c3Arc(n.cf));
+   ok(arcSides.length>0,'there are arc addresses to read, '+arcSides.length+' sides');
+   const holes=[], parted=[];
+   arcSides.forEach(([n,p])=>{const a=E.c3Arc(n.cf), said=new Set();
+    for(let i=0;i<C3_SIDE;i++){const L=addrLine(n,p,i); if(!L.gen)continue;
+     const t=L.rel.slice(C3_STEM.length); a.flat().forEach(x=>{if(t.indexOf(x+' in my ')===0)said.add(x);});}
+    a.flat().forEach(x=>{if(!said.has(x))holes.push(n.k+' '+p+' never says '+x);});});
+   ok(holes.length===0,'every arc side says every word of its rise and its fall'+(holes.length?': '+holes[0]:''));
+   ADDR.filter(n=>E.c3Arc(n.cf)).forEach(n=>{for(let i=0;i<C3_SIDE;i++){
+    const m=addrLine(n,'m',i), f=addrLine(n,'f',i); if(!m.gen||!f.gen){if(m.gen!==f.gen)parted.push(n.k+' '+i);continue;}
+    const wm=E.c3Arc(n.cf).flat().find(x=>m.rel.indexOf(C3_STEM+x+' in my ')===0);
+    if(!wm||f.rel.indexOf(C3_STEM+wm+' in my ')!==0)parted.push(n.k+' '+i);}});
+   ok(parted.length===0,'both sides say the same family word at the same position'+(parted.length?': '+parted[0]:''));
+   /* the peak: his five at 25 to 29 on Anger, his one at 29 on Fear, and the
+      fall opens on the mildest shame word straight after */
+   const ang=byAx('Anger'), fr=byAx('Fear');
+   ok([25,26,27,28,29].every((i,k)=>addrLine(ang,'m',i).rel===cardLine('Anger','m',k).rel)&&addrLine(ang,'m',30).gen,
+    'Anger\'s printed five sit at the peak, 25 to 29, and 30 is generated');
+   ok(addrLine(fr,'f',29).rel===C3_STEM+AXC_BY.Fear.rel&&addrLine(fr,'f',49).gen,
+    'Fear\'s axes statement sits at the peak, 29, and 49 is generated');
+   ok(addrLine(fr,'m',28).rel.indexOf(C3_STEM+'paralyzed in my ')===0&&addrLine(fr,'m',30).rel.indexOf(C3_STEM+'embarrassed in my ')===0,
+    'the rise reaches paralyzed under the peak and the fall opens on embarrassed above it');
+   /* known bad: a ladder a word short drops the axis back to the shared bands
+      rather than printing a hole. A second copy of the engine, so the shared
+      one keeps its cache. */
+   const path=require('path').resolve(process.env.ENGINE||'engine.js');
+   delete require.cache[path]; const E2=require(path); delete require.cache[path];
+   E2.CHARGE_LADDER.find(l=>l.ch==='fear').w.pop();
+   const fr2=Object.values(E2.BY).find(n=>n&&n.cf==='Fear');
+   ok(E2.c3Arc('Fear')===null&&E2.c3Arc('Anger')!==null&&E2.c3Top(1,'Fear')===49
+    &&E2.addrLine(fr2,'m',49).rel===E2.C3_STEM+E2.AXC_BY.Fear.rel,
+    'known bad: a fear ladder of eight drops Fear back to the shared bands, its statement at 49');
+  }
 
   /* the same key is the same sentence: built twice, and from a copy of the
      address, nothing differs */
@@ -2610,8 +2684,10 @@ g('20 \u00b7 the pattern catalog');
   const plan=E.c3Plan({key:'card:Dry',v:5,txt:C3_STATE.m[2].map(e=>c3Ent(e).w).join(' ')},'m');
   ok(plan.slice(20,30).every(x=>x===null)&&E.c3Gen(onCard,{key:'card:Dry',v:5,txt:''},'m',25)===null,
    'a band whose every word the side already says generates nothing there');
-  /* and the release and truth of a position are paired on one state word */
-  const pr=addrLine(onCard,'m',23), sw=words(pr.rel.slice(C3_STEM.length)).find(x=>poolOf('m').indexOf(x)>=0);
+  /* and the release and truth of a position are paired on one state word,
+     read off the Grief card's Sad address, which is off the arc */
+  const offArc=byAx('Sad');
+  const pr=addrLine(offArc,'m',23), sw=words(pr.rel.slice(C3_STEM.length)).find(x=>poolOf('m').indexOf(x)>=0);
   ok(sw&&pr.tru.indexOf(sw)>0,'a generated truth answers its own release, on '+sw+': '+pr.tru);
   /* the strict syntax is still what an address with no card says */
   ok(!addrLine(bare,'m',7).gen&&!addrLine(bare,'m',7).ai,'an address with no card is never generated for');
