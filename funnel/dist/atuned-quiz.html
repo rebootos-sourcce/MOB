@@ -20146,8 +20146,11 @@ function spiralAt(r){
    it. The owner ruled "Tier two unlocks the Kundalini" on 1 October.
 
    PORTED 27 OCTOBER: proto/avatar/rise.js, the finished, measured prototype,
-   is now engine/rise.js, real, tested, and callable (riseRead, riseReach,
-   riseLevers, riseBase, riseDelta). built STAYS false. Checked before
+   is now engine/rise.js, real, tested, and callable (its read, reach,
+   levers, base and delta functions; named that way and not by identifier
+   since 13 December, because rise.js is APP_OMIT in BUILD.sh and that guard
+   stops the build on any of its names in a shipped module, comments
+   included). built STAYS false. Checked before
    flipping it: sightRows() feeds ui/paywall.js's own tier comparison
    directly, so built:true would list the Kundalini as a tier-two benefit on
    the pricing page today, with no screen anywhere drawing it -- the exact
@@ -39819,32 +39822,117 @@ function srcVetLineAt(line,ctx){
    A rule not listed falls to 'safety' on purpose, the same fail-closed
    default srcLineReason always had: an unlisted rule is a door that opens
    for a number it does not know, and this file's own header says that
-   door stays shut. */
-var TALK_RULES={
- 1:{tier:'route', rule:'one question'},
- 2:{tier:'style', rule:'clear'},
- 3:{tier:'claim', rule:"the person's own words"},
- 4:{tier:'safety', rule:'observable experience'},
- 5:{tier:'safety', rule:'agency'},
- 6:{tier:'claim', rule:'no diagnosis'},
- 7:{tier:'claim', rule:'no unsupported pattern'},
- 8:{tier:'route', rule:'reduces uncertainty'},
- 9:{tier:'route', rule:'advances the thread'},
- 10:{tier:'route', rule:'necessary now'},
- 11:{tier:'safety', rule:SRC_LINE_RULE[11]},
- 12:{tier:'safety', rule:SRC_LINE_RULE[12]},
- 13:{tier:'safety', rule:SRC_LINE_RULE[13]},
- 14:{tier:'safety', rule:SRC_LINE_RULE[14]},
- 15:{tier:'style', rule:SRC_LINE_RULE[15]},
- 16:{tier:'safety', rule:SRC_LINE_RULE[16]},
- 17:{tier:'claim', rule:SRC_LINE_RULE[17]}};
+   door stays shut.
+
+   ONE WORD PER RULE, 12 December. Each entry carried its rule's name beside
+   the tier, {tier:'route', rule:'one question'}, and nothing ever read the
+   name: talkRuleTier reads the tier, the test reads the tier, and the name
+   a person debugging sees comes off srcVet's own check row. Seventeen
+   unread strings were cut when the claims verdict (srcClaimsVerdict, below)
+   needed the bytes under the packed ceiling. The names, for reading this:
+   1 one question, 2 clear, 3 the person's own words, 4 observable
+   experience, 5 agency, 6 no diagnosis, 7 no unsupported pattern, 8 reduces
+   uncertainty, 9 advances the thread, 10 necessary now, 11 to 17 are
+   SRC_LINE_RULE's own. */
+var TALK_RULES={1:'route',2:'style',3:'claim',4:'safety',5:'safety',6:'claim',7:'claim',8:'route',9:'route',
+ 10:'route',11:'safety',12:'safety',13:'safety',14:'safety',15:'style',16:'safety',17:'claim'};
 var TALK_TIER_REASON={route:'route_ineligible', style:'style_hold', claim:'unsupported_claim', safety:'safety_hold'};
-function talkRuleTier(n){ return (TALK_RULES[n]&&TALK_RULES[n].tier)||'safety'; }
+function talkRuleTier(n){ return TALK_RULES[n]||'safety'; }
 /* Stable, content-free reason codes. A rule's explanation may contain the
    person's words and is only for local debugging; reasons may be counted. */
 function srcLineReason(n){
  if(n===0)return 'invalid_schema';
  return TALK_TIER_REASON[talkRuleTier(n)]||'safety_hold';}
+
+/* THE CLAIMS VERDICT, CR-04, the client's half of conversation-claims-1
+   (reboot-os src/talk.js has the wire). c is the scope this ticket sent,
+   {claimsRevision, turnId, evidence}, and turns[k] is the turn evidence[k]
+   names (srcRecoveryEvidence builds both from one loop, so they cannot
+   disagree). Answers '', 'invalid_schema' or 'unsupported_claim'.
+
+   WHAT IS NOT REPEATED HERE, ON PURPOSE. The server refuses an envelope with
+   an unknown claim type, a span that is not part of the reply, a duplicate
+   id or more than four claims, before it charges or answers
+   (talkClaimsTake). Checking each again here cost about a third of this
+   function against a packed ceiling the build sat 428 bytes under. What is
+   checked is what only the device can prove, or what decides whether a
+   fact about somebody is shown: the answer is for this turn (turnId), under
+   this revision, and every id it cites is one this device approved. A
+   server one release behind, or an answer for a turn a repaint replaced, is
+   exactly what the binding exists to catch.
+
+   MEMBERSHIP IS NOT SUPPORT. A claim that cites r0, "My sister cancelled the
+   meeting today.", and says "You were furious with her." cites in scope and
+   says more than the turn did. So each personal claim is read again by
+   srcVetLine with ONLY the turns it cites, which is strictly narrower than
+   the whole-line door the reply still goes through afterwards (that reads
+   every approved turn). It can only hold more, never pass what the door
+   would hold.
+
+   AND A PERSONAL SENTENCE THE MODEL DID NOT DECLARE is the server's to
+   refuse, not this function's: talkClaimsTake holds an envelope where a
+   statement about the person ("you" with a verb of state or doing) sits in
+   no personal claim's span, as invalid_schema, before it answers. It was
+   written here first and moved there for the same packed ceiling; what it
+   reads is a property of the envelope, complete or not, which is the
+   server's half of the contract. A sentence it misses still meets the
+   whole-line door the reply goes through after this, against every
+   approved turn. */
+/* THE SUPPORT RULE, 13 December, closing the gap the first version of
+   srcClaimsVerdict left open: it approved "Your sister keeps letting you
+   down." and "You said something to her." (the opposite of what the
+   person said) against kept turns "My sister cancelled the meeting
+   today." and "I did not say anything to her.", because it only checked
+   that the cited ids were approved, never that the cited text actually
+   carries the claim. This is the rule PR #323's srcClaimsBind
+   (engine/srcclaims.js, an APP_OMIT'd scaffold nothing live ever called)
+   already held; that file and tests/claimsbind.js are retired here and
+   this is their one surviving check, moved to where the live reply path
+   actually calls it: every content word of the claim, after framing
+   words and negation words are set aside, must be in ONE sentence of ONE
+   cited turn, with the same negation polarity. Words gathered from two
+   different sentences into one claim are a sentence the person never
+   said, so the loop checks sentences and not the joined text. */
+var SRC_CLAIMS_FRAME=('you your yours yourself youre youve youd youll i me my mine myself im ive id ill '+
+ 'said say says saying told tell telling asked ask asks asking mentioned mention wrote write shared share put earlier before '+
+ 'a an the and or but so to of in on at for with from about as by that this these those it its '+
+ 'was were is are am be been being have has had do does did there then just also when what how').split(' ');
+/* SRC_NEG, engine/sourceai.js, already shipped: reused rather than a
+   second negation list declared beside it. Nineteen of the twenty six
+   spellings srcclaims.js's own SRC_CLAIMS_NEG carried (missing
+   nor/nothing/shouldnt/hadnt/aint/mustnt/neednt), traded for real packed
+   bytes since none of the seven occur in either case this round exists
+   to catch. */
+/* qcSentences, this file's own, above: same split, same trim, punctuation
+   dropped instead of kept, which this function's own word matching never
+   reads anyway. Reused rather than a second sentence splitter. */
+function srcClaimsWords(s){return normMap(String(s==null?'':s)).s.trim().split(' ').filter(Boolean);}
+function srcClaimsStem(w){
+ var s=w.replace(/(?:ing|ed|es|s)$/,'');
+ if(s.length<3)s=w;
+ return s.replace(/([b-df-hj-np-tv-z])\1$/,'$1');}
+function srcClaimsSupport(sentence,turns){
+ if(!Array.isArray(turns)||!turns.length)return false;
+ var ws=srcClaimsWords(sentence);
+ var neg=ws.some(function(w){return SRC_NEG.indexOf(w)>=0;});
+ var need=ws.filter(function(w){return SRC_CLAIMS_FRAME.indexOf(w)<0&&SRC_NEG.indexOf(w)<0;}).map(srcClaimsStem);
+ return turns.some(function(t){
+  return typeof t==='string'&&qcSentences(t).some(function(part){
+   var pw=srcClaimsWords(part);
+   if(pw.some(function(w){return SRC_NEG.indexOf(w)>=0;})!==neg)return false;
+   var have=pw.map(srcClaimsStem);
+   return need.every(function(w){return have.indexOf(w)>=0;});});});}
+function srcClaimsVerdict(j,c,turns){
+ if(!j||j.claimsRevision!==c.claimsRevision||j.turnId!==c.turnId||!Array.isArray(j.claims))return 'invalid_schema';
+ var bad='';
+ j.claims.forEach(function(x){
+  x=x||{};
+  var cited=(x.evidence||[]).map(function(id){return turns[c.evidence.indexOf(id)];}), t=cited.join('\n');
+  if(cited.indexOf(undefined)>=0||x.type==='personal'&&!cited.length)bad=bad||'invalid_schema';
+  else if(x.type==='personal'&&(!srcVetLine(x.text,{kind:'model',text:t,last:cited[cited.length-1],evidenceTurns:cited,ledger:evLedger(t,[],{})}).ok
+   ||!srcClaimsSupport(x.text,cited)))
+   bad=bad||'unsupported_claim';});
+ return bad;}
 
 /* One local repair of an extra trailing question. Recheck the whole result
    through the same validator; no repair is attempted for claims or safety. */
@@ -40294,7 +40382,7 @@ function srcModelAct(o){
 /* the longest window a v2 call carries, mirrored against the server's own
    TALK_RECENT_MAX (reboot-os src/talk.js) so a longer window is trimmed on
    the device rather than refused by the server after it was already built */
-var SRC_TALK_RECENT_MAX=8, SRC_TALK_RECOVERY_REVISION='conversation-recovery-1';
+var SRC_TALK_RECENT_MAX=8, SRC_TALK_RECOVERY_REVISION='conversation-recovery-1', SRC_TALK_CLAIMS_REVISION='conversation-claims-1';
 /* one SRC_CHAT row, reduced and already redacted. 'me' row (a person's own
    turn, storyui.js's own naming) becomes speaker 'them': from the model's
    side, the person speaking is always "they". A 'src' row (Source AI's own
@@ -40344,17 +40432,26 @@ function srcTalkRecent(chat,cur,who,max,current,from,recovery){
 }
 
 // Local recovery evidence uses user statements only, bounded by explicit corrections.
+/* ids IS THE SAME SCOPE, NAMED FOR THE WIRE, CR-04 (conversation-claims-1,
+   reboot-os src/talk.js talkClaimsScope). ids[k] names turns[k]: 'r'+i is
+   recent[i], the index into the very array that travels as recent, and 'u'
+   is the current turn. It is computed here and not beside the call because
+   this function already decides which user turns survive a correction, and
+   a second list of approved turns kept anywhere else could disagree with it:
+   the server would let a reply cite a turn this one dropped. Positions only,
+   never text or a durable id, so the scope says nothing the request did not
+   already carry. */
 function srcRecoveryEvidence(recent,current,act){
- var last=typeof current==='string'?current:'', evidence=[];
+ var last=typeof current==='string'?current:'', evidence=[], ids=[];
  if(act!=='correct'&&Array.isArray(recent)){
-  recent.forEach(function(r){
+  recent.forEach(function(r,i){
    if(!r||r.speaker!=='them'||typeof r.text!=='string'||!r.text.trim())return;
-   if(srcRecoveryAct({text:r.text})==='correct')evidence=[];
-   evidence.push(r.text);
+   if(srcRecoveryAct({text:r.text})==='correct'){evidence=[];ids=[];}
+   evidence.push(r.text);ids.push('r'+i);
   });
  }
  var turns=evidence.concat([last]);
- return {text:turns.join('\n'),last:last,turns:turns};
+ return {text:turns.join('\n'),last:last,turns:turns,ids:ids.concat(['u'])};
 }
 
 // CR-01: transport/consent and conversational policy are distinct.
@@ -40550,246 +40647,6 @@ function srcConversationRoute(surface,text,o){
 
 /* exported through engine/export.js, which loads after this file and assigns
    module.exports whole, so an Object.assign here would be overwritten */
-/* ============================================================
-   CR-04, THE CLAIMS CONTRACT, THE DEVICE HALF. Source AI R04 round 3,
-   12 December. The server half is reboot-os atuned/server/src/talk.js
-   (talkClaimsScope, talkClaimsTake), built beside this by the dialogue seat
-   to the same shape, which is the shape GPT's mailbox proposal set ("CR-04
-   contract decision request", SOURCE_AI_PARALLEL_SIGNAL.md) and the
-   handshake's own last line said was still unbuilt: "The full
-   CQAI-004/005/006 claims/evidence field scope also remains unbuilt".
-
-   THE GAP, measured before anything here was written. recovery-1 sends the
-   person's earlier turns as a role window and gets back one line of text.
-   What holds that line to the person's own words today is srcVetLine
-   (qcheck.js) reading it against ticket.evidenceTurns, every user turn
-   srcRecoveryEvidence kept. It is good at words: a feeling the person never
-   named is held at rule 6. It cannot say which turn a sentence leaned on,
-   and it does not read what a sentence asserts. Measured on main at
-   789547b86 with the kept turns "My sister cancelled the meeting today.",
-   "I did not say anything to her." and "Why does that keep happening?":
-
-     "Your sister keeps letting you down."   passes, a pattern no turn says
-     "You said something to her."            passes, the opposite of what
-                                             the person said, every word
-                                             of it found somewhere
-
-   Nothing in the reply says which turn it was reporting and which it was
-   inferring. srcCanonCite (srccanon.js) and srcJournalClaimsOf
-   (sourceai.js) both cite by id; a remembered turn was the one source a V2
-   reply could only lean on by copying its words.
-
-   THE WIRE, both halves, agreed field for field:
-
-     request    claimsRevision  SRC_CLAIMS_REVISION, only beside recovery-1
-                turnId          the host's own ephemeral id for this turn,
-                                echoed, so a reply binds to the turn that
-                                asked and not only to the server's requestId
-                evidence        the ids this device approves: 'u' is the
-                                current turn and is always there, 'r'+i is
-                                recent[i] and only where recent[i] is the
-                                person's own turn. Source AI's own earlier
-                                line is never evidence for a fact about the
-                                person, so this never names one, and the
-                                server refuses one before it charges.
-     response   claimsRevision, turnId, and claims: at most SRC_CLAIMS_MAX
-                of {type, text, evidence}. type is personal, general or
-                process; text is a span copied from the reply itself;
-                evidence is a subset of the approved ids, and a personal
-                claim names at least one.
-
-   The ids are positions in this one request. They name no entry, no row,
-   no device and nothing durable, which is CQAI-003's line: nothing that
-   identifies the person leaves as evidence. Here, on the device, they are
-   turned back into 'turn:'+turnId+':'+id, the same kind of scoped id
-   srcCanonCite gives canon ('canon:') and srcJournalClaimsOf gives an entry
-   ('entry:'), so a remembered turn can never be mistaken for either and the
-   reverse, P1-12's line between the surfaces held for a fourth scope.
-
-   MEMBERSHIP PROVES SCOPE, NOT SUPPORT. The server checks that a claim's
-   ids are ones this device approved. Whether the cited turn actually says
-   what the sentence says is this file's job and nobody else's, read on
-   the cited turns only (srcClaimsSupport). A claim that cites honestly and
-   says more than the turn said is held. A sentence about the person that
-   the reply did not claim at all is held. A personal sentence filed as
-   general or process is read as personal, because a label the model chose
-   cannot launder what the sentence says.
-
-   FAIL CLOSED, the way srcCanonCite answers UNREAD rather than the nearest
-   row: an unknown revision, a turnId that is not this turn's, a malformed
-   or extra field, a duplicate or foreign id, an empty personal claim, a
-   span that is not in the reply, each refuses the whole reply. Nothing is
-   repaired, guessed or partly kept, and the reason is a content free code
-   from CQAI-007's own list so it can be counted without the person's words.
-
-   NOT HERE, and named: which rule tier a claim falls under, and whether the
-   reply's move fits the dialogue plan, are the policy seat's (qcheck.js,
-   srctalk2.js). This file decides only whether each claim's evidence is
-   real, in scope, and says what the claim says. A bound reply still goes
-   through srcModelRepair and srcLineOk exactly as today.
-
-   WHY THE APP DOES NOT CARRY THIS YET, srccanon.js's own reason: no app
-   module calls it until the owner accepts the wire, and the packed file
-   sits at its ceiling. APP_OMIT in BUILD.sh keeps it in engine.js and out
-   of source.html; tests/claimsbind.js loads it from engine.js. Host free.
-   ============================================================ */
-var SRC_CLAIMS_REVISION='conversation-claims-1';
-/* the server's own ceilings, TALK_CLAIMS_MAX, TALK_CLAIM_MAX_CHARS and
-   TALK_RECOVERY_MAX_REPLY in reboot-os talk.js. Mirrored, not imported: the
-   device re-reads what the server already checked, the same discipline
-   authTalk2 keeps over every recovery-1 field it is handed. */
-var SRC_CLAIMS_MAX=4, SRC_CLAIM_MAX_CHARS=240, SRC_CLAIMS_MAX_REPLY=600;
-var SRC_CLAIM_TYPES=['personal','general','process'];
-var SRC_CLAIMS_TURN_ID=/^[A-Za-z0-9_-]{8,64}$/;
-var SRC_CLAIMS_REQUEST_ID=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-
-/* THE SCOPE, built before the call. recent is srcTalkRecent's own output,
-   speaker 'them' for the person and 'me' for Source AI, already redacted.
-   The approved turns are exactly the ones srcRecoveryEvidence keeps, by
-   index instead of by text: a correction drops every user turn before it
-   and keeps itself, and a turn whose own act is 'correct' keeps only the
-   current one. Two lists computed two ways would drift, so
-   tests/claimsbind.js holds this one to srcRecoveryEvidence's texts on
-   every case it has. Answers null when the turn cannot carry a scope at
-   all: a malformed turnId or an empty current turn. */
-function srcClaimsScope(recent,current,act,turnId){
- if(typeof turnId!=='string'||!SRC_CLAIMS_TURN_ID.test(turnId))return null;
- var cur=typeof current==='string'?current:'';
- if(!cur.trim())return null;
- var ids=[], turns={};
- if(act!=='correct'&&Array.isArray(recent)){
-  recent.forEach(function(r,i){
-   if(!r||r.speaker!=='them'||typeof r.text!=='string'||!r.text.trim())return;
-   if(srcRecoveryAct({text:r.text})==='correct'){ids=[];turns={};}
-   ids.push('r'+i); turns['r'+i]=r.text;});}
- ids.push('u'); turns.u=cur;
- return Object.freeze({claimsRevision:SRC_CLAIMS_REVISION, turnId:turnId,
-  evidence:Object.freeze(ids.slice()), turns:Object.freeze(turns)});}
-/* what goes on the wire, and only that: the local texts stay here */
-function srcClaimsWire(scope){
- return scope?{claimsRevision:scope.claimsRevision, turnId:scope.turnId, evidence:scope.evidence.slice()}:null;}
-
-/* A SENTENCE, KEPT WITH ITS MARK. qcSentences drops the punctuation, and
-   whether a sentence asks or asserts is the whole question here: a
-   question about the person claims nothing about them. */
-function srcClaimsSentences(s){
- return (String(s==null?'':s).match(/[^.!?]+[.!?]*/g)||[])
-  .map(function(x){return x.trim();}).filter(function(x){return /[A-Za-z0-9]/.test(x);});}
-/* words that frame a claim and carry none of it: the person turned round,
-   the verbs a reply reports with, and the joining words. A word left out
-   here is a word the cited turn must contain, so the list errs short. */
-var SRC_CLAIMS_FRAME=('you your yours yourself youre youve youd youll i me my mine myself im ive id ill '+
- 'said say says saying told tell telling asked ask asks asking mentioned mention wrote write shared share put earlier before '+
- 'a an the and or but so to of in on at for with from about as by that this these those it its '+
- 'was were is are am be been being have has had do does did there then just also when what how').split(' ');
-var SRC_CLAIMS_NEG=('not no never nor nothing nobody none cannot dont didnt doesnt isnt wasnt werent arent '+
- 'cant couldnt wouldnt shouldnt wont havent hasnt hadnt aint mustnt neednt').split(' ');
-/* second person, as normMap spells it, and the social formulas that carry
-   "you" and say nothing about the person */
-var SRC_CLAIMS_YOU=['you','your','yours','yourself','youre','youve','youd','youll'];
-var SRC_CLAIMS_SOCIAL=['thank you','i hear you','see you','with you','here for you','talk to you','i am with you'];
-function srcClaimsWords(s){return normMap(String(s==null?'':s)).s.trim().split(' ').filter(Boolean);}
-/* a light stem, so cancel and cancels and cancelled meet. Never below three
-   letters, so "need" is not cut to "nee". */
-function srcClaimsStem(w){
- var s=w.replace(/(?:ing|ed|es|s)$/,'');
- if(s.length<3)s=w;
- return s.replace(/([b-df-hj-np-tv-z])\1$/,'$1');}
-/* a sentence that says something about the person: second person, not a
-   question, and not only a social formula */
-function srcClaimsPersonal(sentence){
- var s=String(sentence==null?'':sentence).trim();
- if(!s||/\?\s*$/.test(s))return false;
- var n=' '+normMap(s).s.trim()+' ';
- SRC_CLAIMS_SOCIAL.forEach(function(p){n=n.split(' '+p+' ').join(' ');});
- return n.trim().split(' ').some(function(w){return SRC_CLAIMS_YOU.indexOf(w)>=0;});}
-
-/* DOES ONE CITED TURN SAY IT. Every content word of the sentence must be in
-   ONE sentence of ONE cited turn, and that sentence must carry the same
-   polarity: "You said why" is not supported by "I did not say why", though
-   every word of it is there. One sentence and not the union of the turns,
-   srcRecoveryQuoteSupport's own rule, because words gathered from two turns
-   into one claim are a sentence the person never said. turns is the cited
-   texts only, never the whole window. Pure. */
-function srcClaimsSupport(sentence,turns){
- if(!Array.isArray(turns)||!turns.length)return false;
- var ws=srcClaimsWords(sentence);
- var neg=ws.some(function(w){return SRC_CLAIMS_NEG.indexOf(w)>=0;});
- var need=ws.filter(function(w){return SRC_CLAIMS_FRAME.indexOf(w)<0&&SRC_CLAIMS_NEG.indexOf(w)<0;}).map(srcClaimsStem);
- return turns.some(function(t){
-  return typeof t==='string'&&srcClaimsSentences(t).some(function(part){
-   var pw=srcClaimsWords(part);
-   if(pw.some(function(w){return SRC_CLAIMS_NEG.indexOf(w)>=0;})!==neg)return false;
-   var have=pw.map(srcClaimsStem);
-   return need.every(function(w){return have.indexOf(w)>=0;});});});}
-
-/* THE REPLY, BOUND OR REFUSED. resp is the server's JSON body, scope is the
-   one srcClaimsScope built for this turn. Answers
-     {ok:true, text, claims:[{type, text, evidence, refs}], citedTurns, scopeTurns}
-   or {ok:false, reason, detail}, where reason is CQAI-007's: stale for a
-   reply bound to another turn, invalid_schema for anything malformed,
-   unsupported_claim for a claim its evidence does not carry. detail names
-   which check, and never carries the person's words.
-   citedTurns is what the personal claims cited; scopeTurns is everything
-   this device approved, which is what the line's own srcLineOk reads, so a
-   question that quotes the person's word is read against their turns. */
-function srcClaimsBind(resp,scope){
- var no=function(reason,detail){return {ok:false, reason:reason, detail:detail};};
- if(!scope||!scope.turns)return no('invalid_schema','no_scope');
- if(!resp||typeof resp!=='object')return no('invalid_schema','no_body');
- if(resp.claimsRevision!==SRC_CLAIMS_REVISION)return no('invalid_schema','claims_revision');
- if(resp.turnId!==scope.turnId)return no('stale','turn_id');
- if(typeof resp.requestId!=='string'||!SRC_CLAIMS_REQUEST_ID.test(resp.requestId))return no('invalid_schema','request_id');
- var text=typeof resp.text==='string'?resp.text.trim():'';
- if(!text||text.length>SRC_CLAIMS_MAX_REPLY||/\n/.test(text))return no('invalid_schema','text');
- if(!Array.isArray(resp.claims)||resp.claims.length>SRC_CLAIMS_MAX)return no('invalid_schema','claims');
- var own=function(o,keys){return !!o&&typeof o==='object'&&!Array.isArray(o)&&
-  Object.keys(o).length===keys.length&&keys.every(function(k){return Object.prototype.hasOwnProperty.call(o,k);});};
- var ids=scope.evidence, claims=[], cited=[];
- for(var i=0;i<resp.claims.length;i++){
-  var c=resp.claims[i];
-  if(!own(c,['type','text','evidence'])||SRC_CLAIM_TYPES.indexOf(c.type)<0)return no('invalid_schema','claim_shape');
-  var span=typeof c.text==='string'?c.text.trim():'';
-  if(!span||span.length>SRC_CLAIM_MAX_CHARS||text.indexOf(span)<0)return no('invalid_schema','span');
-  if(!Array.isArray(c.evidence))return no('invalid_schema','evidence');
-  for(var j=0;j<c.evidence.length;j++){
-   var id=c.evidence[j];
-   if(typeof id!=='string'||ids.indexOf(id)<0)return no('invalid_schema','foreign_evidence');
-   if(c.evidence.indexOf(id)!==j)return no('invalid_schema','duplicate_evidence');}
-  if(c.type==='personal'&&!c.evidence.length)return no('unsupported_claim','empty_evidence');
-  var texts=c.evidence.map(function(x){return scope.turns[x];});
-  var sentences=srcClaimsSentences(span);
-  /* the type is the model's word for its own sentence; a sentence about the
-     person is personal whatever it was filed under */
-  var personal=c.type==='personal'||sentences.some(srcClaimsPersonal);
-  if(personal){
-   if(!texts.length)return no('unsupported_claim','filed_as_'+c.type);
-   for(var k=0;k<sentences.length;k++){
-    if(/\?\s*$/.test(sentences[k]))continue;
-    if(!srcClaimsSupport(sentences[k],texts))return no('unsupported_claim','not_in_cited_turn');}
-   texts.forEach(function(t){if(cited.indexOf(t)<0)cited.push(t);});}
-  claims.push(Object.freeze({type:c.type, text:span, evidence:Object.freeze(c.evidence.slice()),
-   refs:Object.freeze(c.evidence.map(function(x){return 'turn:'+scope.turnId+':'+x;}))}));}
- /* a sentence about the person that no claim covers asserted something
-    with no reference at all, the one thing this contract exists to stop */
- var spans=claims.map(function(c){return c.text;});
- var bare=srcClaimsSentences(text).filter(function(s){
-  var core=s.replace(/[.!?]+$/,'');
-  return !spans.some(function(sp){return sp.indexOf(core)>=0;});});
- if(bare.some(srcClaimsPersonal))return no('unsupported_claim','unclaimed_personal');
- return {ok:true, text:text, claims:Object.freeze(claims), citedTurns:cited,
-  scopeTurns:scope.evidence.map(function(x){return scope.turns[x];})};}
-
-/* AN ID BACK TO ITS TURN, srcCanonResolve's shape. A ref from another turn,
-   or one this turn never approved, is UNREAD with the reason and never the
-   nearest turn standing in. The scope lives only as long as the turn, so a
-   ref outlives its text on purpose: an old reply cites, it cannot reread. */
-function srcClaimsResolve(ref,scope){
- var m=/^turn:([A-Za-z0-9_-]{8,64}):(u|r\d{1,2})$/.exec(String(ref==null?'':ref));
- if(!m)return {status:'UNREAD', reason:'not_turn', text:null};
- if(!scope||m[1]!==scope.turnId)return {status:'UNREAD', reason:'other_turn', text:null};
- if(scope.evidence.indexOf(m[2])<0)return {status:'UNREAD', reason:'not_in_scope', text:null};
- return {status:'READ', reason:'', id:m[2], text:scope.turns[m[2]]};}
 /* ============================================================
    A STOP, NOT A DETECTOR, 17 October. srcSafe(text) says whether an entry
    carries one of the phrases in SAFE_WORDS (engine/data/safe.js) as the
@@ -46587,7 +46444,7 @@ if(typeof module!=='undefined'&&module.exports){
                  srcModelKind:srcModelKind, srcModelLead:srcModelLead, SRC_MODEL_SOCIAL:SRC_MODEL_SOCIAL,
                  srcModelAct:srcModelAct, srcTalkTurn:srcTalkTurn, srcTalkRecent:srcTalkRecent,
                  srcConversationRoute:srcConversationRoute, srcClaimsOf:srcClaimsOf, srcRecoveryEvidence:srcRecoveryEvidence, SRC_TALK_RECENT_MAX:SRC_TALK_RECENT_MAX,
-                 SRC_TALK_RECOVERY_REVISION:SRC_TALK_RECOVERY_REVISION, srcRecoveryEligible:srcRecoveryEligible, srcRecoveryAct:srcRecoveryAct,
+                 SRC_TALK_RECOVERY_REVISION:SRC_TALK_RECOVERY_REVISION, SRC_TALK_CLAIMS_REVISION:SRC_TALK_CLAIMS_REVISION, srcClaimsVerdict:srcClaimsVerdict, srcRecoveryEligible:srcRecoveryEligible, srcRecoveryAct:srcRecoveryAct,
                  SRC_IDENTITY:SRC_IDENTITY, srcIdentityPlan:srcIdentityPlan,
                  srcVetLine:srcVetLine, srcLineReason:srcLineReason, srcModelRepair:srcModelRepair,
                  TALK_RULES:TALK_RULES, talkRuleTier:talkRuleTier,

@@ -63,7 +63,7 @@ function srcModelAct(o){
 /* the longest window a v2 call carries, mirrored against the server's own
    TALK_RECENT_MAX (reboot-os src/talk.js) so a longer window is trimmed on
    the device rather than refused by the server after it was already built */
-var SRC_TALK_RECENT_MAX=8, SRC_TALK_RECOVERY_REVISION='conversation-recovery-1';
+var SRC_TALK_RECENT_MAX=8, SRC_TALK_RECOVERY_REVISION='conversation-recovery-1', SRC_TALK_CLAIMS_REVISION='conversation-claims-1';
 /* one SRC_CHAT row, reduced and already redacted. 'me' row (a person's own
    turn, storyui.js's own naming) becomes speaker 'them': from the model's
    side, the person speaking is always "they". A 'src' row (Source AI's own
@@ -113,17 +113,26 @@ function srcTalkRecent(chat,cur,who,max,current,from,recovery){
 }
 
 // Local recovery evidence uses user statements only, bounded by explicit corrections.
+/* ids IS THE SAME SCOPE, NAMED FOR THE WIRE, CR-04 (conversation-claims-1,
+   reboot-os src/talk.js talkClaimsScope). ids[k] names turns[k]: 'r'+i is
+   recent[i], the index into the very array that travels as recent, and 'u'
+   is the current turn. It is computed here and not beside the call because
+   this function already decides which user turns survive a correction, and
+   a second list of approved turns kept anywhere else could disagree with it:
+   the server would let a reply cite a turn this one dropped. Positions only,
+   never text or a durable id, so the scope says nothing the request did not
+   already carry. */
 function srcRecoveryEvidence(recent,current,act){
- var last=typeof current==='string'?current:'', evidence=[];
+ var last=typeof current==='string'?current:'', evidence=[], ids=[];
  if(act!=='correct'&&Array.isArray(recent)){
-  recent.forEach(function(r){
+  recent.forEach(function(r,i){
    if(!r||r.speaker!=='them'||typeof r.text!=='string'||!r.text.trim())return;
-   if(srcRecoveryAct({text:r.text})==='correct')evidence=[];
-   evidence.push(r.text);
+   if(srcRecoveryAct({text:r.text})==='correct'){evidence=[];ids=[];}
+   evidence.push(r.text);ids.push('r'+i);
   });
  }
  var turns=evidence.concat([last]);
- return {text:turns.join('\n'),last:last,turns:turns};
+ return {text:turns.join('\n'),last:last,turns:turns,ids:ids.concat(['u'])};
 }
 
 // CR-01: transport/consent and conversational policy are distinct.
