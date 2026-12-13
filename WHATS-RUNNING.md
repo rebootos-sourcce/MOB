@@ -450,7 +450,8 @@ this.
   74/74, confirmed red on the right line in each of 3 real broken
   variants, green on the real one.
 - **Runtime/delivery: DONE, merged after an independent re-verify**
-  (commit `749f98c69`), deploy confirming now. PR #324, test and floor
+  (commit `749f98c69`), deploy confirmed green (run 49047642695: gates-fast,
+  gates-browser, gates-pass and deploy all passed). PR #324, test and floor
   only (`tests/srcruntime.js`, `tests/floors.json`, this board); the diff
   really touches nothing else, and `source.html`, `engine.js` and the
   packed file are byte for byte main's. Round 2 said
@@ -497,10 +498,17 @@ this.
   elsewhere rather than a clean fix. Reboot-OS #140 (the server half) is
   clean on its own, tests pass, no conflicts, holding it to land with
   #325 once reconciled rather than merging it alone.
-- **Voice/social/acceptance: IN PROGRESS**, no PR opened yet as of this
-  write. Nothing from this lane should touch `qcheck.js`/`srctalk2.js`
-  bytes until the dialogue/policy byte question above is settled, since
-  both are fighting over the same thin margin.
+- **Voice/social/acceptance: PR #326 open, independent re-verify in
+  progress.** Comment-only change to shipped app code (one stale comment
+  fixed in `srcSayNow`); the rest is new test infrastructure, a real-
+  browser gate for greeting-once/barge-in behaviour that also ran against
+  the live deployed atuned.world build, and a second-version cohort gate.
+  Packed size claimed as the 1-byte build stamp only, under verify now
+  rather than trusted. Surfaced one real safety question with no existing
+  ruling, see "Open items" below: the crisis line currently cannot be
+  stopped by one press of Chat but can by two, nobody has ever ruled
+  whether it should be stoppable at all, and the agent correctly left
+  that behaviour alone and flagged it rather than picking a side.
 
 ## Harmonizer tone: DONE, merged and live
 
@@ -611,6 +619,7 @@ the permanent fix, not a one-time workaround.
 
 ## Open items needing Lance's own call (not a team pick)
 
+- **Can a person stop the crisis line once it starts? Found 13 Dec, no existing ruling covers it.** Today: one press of the Chat button cannot stop it (a guard keeps it playing); two presses can (the second press takes a different branch that happens to stop whatever is playing). Nothing in `CLAUDE.md`, `DECISIONS.md` or the TDD docs ever ruled on this directly; the nearest things are 3 Nov (the crisis line is spoken aloud) and 8 Dec CR-07 (the one-press "cut a reply" shortcut never applies to a safety line), neither of which answers whether the line should ever be stoppable at all. Three real options: never stoppable (close the second-press path too), always stoppable with one press (treat it like any other line under CR-07), or leave the current inconsistent behaviour as-is. Not touched pending his call.
 - Sound-bowl tone question, from his own 25 Sept ruling (`reviews/NEUROHARMONICS-SPEC.md` section 10), still unanswered.
 - Whether to wire the existing law-to-shadow-address crosswalk (built three times since October, deliberately never connected to real scoring) into live scoring now, with the same simulation-validation rigor the current shadow math got.
 - Harmonic reading fork: weight by clarity (Avatar's rule) or by charge held (Insight panel's rule) for any future 112-wide harmonic reading. Both are real, built, and disagree.
