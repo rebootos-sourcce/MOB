@@ -11500,6 +11500,10 @@ g('ID · one fixed code per thing the engine names, and one door every label goe
  bites('an inferred cluster renamed off the rule',t=>{t.ALL_SAB=t.ALL_SAB.map(s=>s.nm==='Heart Mourner'?Object.assign({},s,{nm:'Heart Weeper'}):s);},'Heart Weeper');
  bites('a library row that kept the old name of S02',t=>{t.SAB_LIB=t.SAB_LIB.map(s=>s.nm==='Micromanager'?Object.assign({},s,{nm:'Controller'}):s);},'Controller');
  bites('a child emotion renamed in CHILD and not frozen',t=>{t.CHILD=t.CHILD.map(c=>c.nm==='Sad'?Object.assign({},c,{nm:'Sorrow'}):c);},'Sorrow');
+ /* the refusal the 12 December rename chain for 99 ran into three times:
+    Hubris (89), Arrogance (34) and Rebellion (39) were each taken, and the
+    door resolves a name to one address. Nothing held it by a known bad case */
+ bites('two addresses given one name',t=>{t.NODES=t.NODES.map(n=>n.i===99?Object.assign({},n,{k:'Hubris'}):n);},'two addresses the name hubris');
  bites('a structure code given twice',t=>{t.CODE_STRUCT=t.CODE_STRUCT.concat([['X01','A Copy','complex',t.CODE_STRUCT.filter(r=>r[2]==='complex').length,'I']]);},'X01 twice');
 
  const is=(label,hint,code,m)=>{const r=codeOf(label,hint);
@@ -11538,6 +11542,13 @@ g('ID · one fixed code per thing the engine names, and one door every label goe
  is('Entitlement',{source:'canon',kind:'address'},'8','canon.json\'s Entitlement is address 8');
  is('Entitlement',{kind:'address'},'38','MOB\'s is 38');
  no('Entitlement',{source:'book'},'ambiguous','the book uses it for address 8 and as a band axis');
+ /* the owner's 12 December renames, and each old name still finds its address */
+ is('Defiance',{kind:'address'},'99','address 99 is Defiance since 12 December');
+ is('Knowing Better Than God',{kind:'address'},'99','99\'s old name still finds it');
+ is('Knowing Better than God',{source:'book'},'99','the book\'s spelling of the old name finds it');
+ is('Knowing Better than Source',{source:'canon'},'99','canon.json\'s Source for God finds it');
+ is('Restless',{kind:'address'},'108','address 108 is Restless since 12 December');
+ is('Endless Seeking',{kind:'address'},'108','108\'s old name still finds it');
  is('109',{source:'canon'},'112','canon.json numbers the field nodes another way');
  is('109',null,'109','MOB\'s own 109 is its own');
  is('Soul Star',{source:'canon'},'109','and spells Sol Star Soul Star');
