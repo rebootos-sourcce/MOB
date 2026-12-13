@@ -30,9 +30,31 @@ page, so names of modules only: no PR numbers, no people, nothing waiting
 on Lance. `tests/statuspage.js` fails the gates otherwise, and the
 deploy waits until the line is fixed.
 
+**Added 13 Dec, Lance caught it missing:** a "Release flow redesign" row,
+building, 0 of 7 (the 7 named asks from his AAA-pass request: skip the
+settings screen once configured, an Opening/setup screen, a Begin button,
+feel-the-words guidance, a 2-5 minute cooldown, Linear removed from the
+frequency model, the line-order and one-beat narration-pacing fixes).
+Zero of seven because neither Release agent has merged yet; this moves
+real as they land.
+
+**Queued, next free agent slot (cap is at 4, all 4 full right now):** a
+hover/tap popup on every `atuned.world/status` module row, so clicking
+"4 of 11" shows which of the 11 are done (greyed) and which are still
+building, same for every other counted row. Folded into the same build as
+the "DevOps board" ask from 13 Dec (MVP status, KPI status, real
+Avatar/Compass counts instead of bare "partial", a Discord feedback link
+in the header) since both touch the same two files
+(`tools/status-page.js`, `boards/status.json`). Will need a real itemized
+list behind each module, not just a count, so this also fixes the count
+itself: `boards/status.json`'s schema is closed to `name/status/done/total`
+today and will grow a `items` list per module, each line checked against
+the real checklist it names (the 11 CQAI items, the 7 Release asks above,
+Harmonic's 12, Achievements' 11), never hand-typed.
+
 ## Deploy / live
 
-- **Live now:** commit `85b0c4992`, confirmed by `curl -sL https://atuned.world/atuned.html | grep data-build` reading `v1 85b0c49 2026-12-12 20:54`. This is the harmonizer tone merge (#322), the last change with real app behaviour since. Main has since taken four more commits, all board/comment only (`da01db28e`, `e73b5e51c`, `3f041a4b0`, `a7642621f`), whose own deploy run was still finishing its gate matrix as this was written; none of the four touches anything a person can see or hear, so nothing changes live when it lands.
+- **Live now, 13 Dec 16:39:** commit `92e8236`, confirmed by `curl -sL https://atuned.world/atuned.html | grep data-build` reading `v1 92e8236 2026-12-13 16:39`. That deploy had one real-code gate fail on its first run (`gates-browser (srcmodelpage)`); the job log showed `packages.microsoft.com` returning 403 during the Playwright browser install, an apt-mirror outage, nothing in the diff (that push only touched this file). Re-ran the failed job, green, deploy went through. **So yes, both Harmonic (9 of 12, PR #338 merged 13:12 UTC) and Source AI (4 of 11, PR #335) are live on atuned.world right now**, well before this build.
 - Thirteen PRs merged tonight: #309 (hyper-complex ordering), #310 (downward spiral inversion read), #311 (accounts record sync), #313 (engineering depth joins), #312 (112-address prose), #314 (SM16 descent ruling), #315 (99/108 rename), #316 (achievements Phase 2), #317 (Source AI R04 round 0/1), #320/#318/#321 (Source AI R04 round 2, dialogue/evidence/runtime), #322 (harmonizer tone), plus direct-to-main fixes: two CI-registry fixes after #311 (`b881750`, `d409cdf`), the 25/99/109/110/112 address-prose closures (`b2dda7341`, `2cdf066d6`), the `insightrail.js` field-anchor test fix (`da01db28e`), and the dangling-`srcComb`-comment cleanup (`3f041a4b0`). All caught by real CI failures, independent re-verification, or Lance's own direct catches.
 - **#315's one real flake, caught and ruled out before merge:** `gates-browser (boot)` failed once on a timing-sensitive CSS-animation assertion (a pending fade's own `animationend` didn't fire before the removal watchdog ran, under CI load). Nothing in the diff touches CSS, animation or boot code. Re-ran that one job: clean on the second run. Confirmed real: `Cloudflare Pages` red on this PR's head, independently confirmed identically red on main's current tip — pre-existing, unrelated.
 - **#317's merge-conflict and byte-ceiling fix, full detail under Source AI R04 below.** `Cloudflare Pages` red on both #316 and #317, confirmed the same pre-existing preview-build condition (no deploy secrets on PR previews) every other PR carried tonight.
@@ -47,7 +69,7 @@ touched, ⏸ paused on his own instruction. This table is edited in place,
 not appended to, so it never grows stale rows: when an agent finishes,
 its row's mark changes here, in the same push as whatever it shipped.
 
-**4 agents running right now, 14 Dec (cap lifted, scaling to real work, not a number):**
+**4 agents running right now, 13 Dec (cap is back at 4, his instruction, enforced):**
 
 | Mark | Agent | Working on | Last real signal |
 |---|---|---|---|

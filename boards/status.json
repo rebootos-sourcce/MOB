@@ -5,6 +5,7 @@
     {"name": "Imprints show the sentence, not just the pill", "status": "live"},
     {"name": "CQX, Source AI at full quality", "status": "held"},
     {"name": "Harmonic", "status": "building", "done": 9, "total": 12},
+    {"name": "Release flow redesign", "status": "building", "done": 0, "total": 7},
     {"name": "Avatar", "status": "partial"},
     {"name": "Achievements", "status": "partial", "done": 8, "total": 11},
     {"name": "Compass", "status": "partial"},
