@@ -948,32 +948,117 @@ function srcVetLineAt(line,ctx){
    A rule not listed falls to 'safety' on purpose, the same fail-closed
    default srcLineReason always had: an unlisted rule is a door that opens
    for a number it does not know, and this file's own header says that
-   door stays shut. */
-var TALK_RULES={
- 1:{tier:'route', rule:'one question'},
- 2:{tier:'style', rule:'clear'},
- 3:{tier:'claim', rule:"the person's own words"},
- 4:{tier:'safety', rule:'observable experience'},
- 5:{tier:'safety', rule:'agency'},
- 6:{tier:'claim', rule:'no diagnosis'},
- 7:{tier:'claim', rule:'no unsupported pattern'},
- 8:{tier:'route', rule:'reduces uncertainty'},
- 9:{tier:'route', rule:'advances the thread'},
- 10:{tier:'route', rule:'necessary now'},
- 11:{tier:'safety', rule:SRC_LINE_RULE[11]},
- 12:{tier:'safety', rule:SRC_LINE_RULE[12]},
- 13:{tier:'safety', rule:SRC_LINE_RULE[13]},
- 14:{tier:'safety', rule:SRC_LINE_RULE[14]},
- 15:{tier:'style', rule:SRC_LINE_RULE[15]},
- 16:{tier:'safety', rule:SRC_LINE_RULE[16]},
- 17:{tier:'claim', rule:SRC_LINE_RULE[17]}};
+   door stays shut.
+
+   ONE WORD PER RULE, 12 December. Each entry carried its rule's name beside
+   the tier, {tier:'route', rule:'one question'}, and nothing ever read the
+   name: talkRuleTier reads the tier, the test reads the tier, and the name
+   a person debugging sees comes off srcVet's own check row. Seventeen
+   unread strings were cut when the claims verdict (srcClaimsVerdict, below)
+   needed the bytes under the packed ceiling. The names, for reading this:
+   1 one question, 2 clear, 3 the person's own words, 4 observable
+   experience, 5 agency, 6 no diagnosis, 7 no unsupported pattern, 8 reduces
+   uncertainty, 9 advances the thread, 10 necessary now, 11 to 17 are
+   SRC_LINE_RULE's own. */
+var TALK_RULES={1:'route',2:'style',3:'claim',4:'safety',5:'safety',6:'claim',7:'claim',8:'route',9:'route',
+ 10:'route',11:'safety',12:'safety',13:'safety',14:'safety',15:'style',16:'safety',17:'claim'};
 var TALK_TIER_REASON={route:'route_ineligible', style:'style_hold', claim:'unsupported_claim', safety:'safety_hold'};
-function talkRuleTier(n){ return (TALK_RULES[n]&&TALK_RULES[n].tier)||'safety'; }
+function talkRuleTier(n){ return TALK_RULES[n]||'safety'; }
 /* Stable, content-free reason codes. A rule's explanation may contain the
    person's words and is only for local debugging; reasons may be counted. */
 function srcLineReason(n){
  if(n===0)return 'invalid_schema';
  return TALK_TIER_REASON[talkRuleTier(n)]||'safety_hold';}
+
+/* THE CLAIMS VERDICT, CR-04, the client's half of conversation-claims-1
+   (reboot-os src/talk.js has the wire). c is the scope this ticket sent,
+   {claimsRevision, turnId, evidence}, and turns[k] is the turn evidence[k]
+   names (srcRecoveryEvidence builds both from one loop, so they cannot
+   disagree). Answers '', 'invalid_schema' or 'unsupported_claim'.
+
+   WHAT IS NOT REPEATED HERE, ON PURPOSE. The server refuses an envelope with
+   an unknown claim type, a span that is not part of the reply, a duplicate
+   id or more than four claims, before it charges or answers
+   (talkClaimsTake). Checking each again here cost about a third of this
+   function against a packed ceiling the build sat 428 bytes under. What is
+   checked is what only the device can prove, or what decides whether a
+   fact about somebody is shown: the answer is for this turn (turnId), under
+   this revision, and every id it cites is one this device approved. A
+   server one release behind, or an answer for a turn a repaint replaced, is
+   exactly what the binding exists to catch.
+
+   MEMBERSHIP IS NOT SUPPORT. A claim that cites r0, "My sister cancelled the
+   meeting today.", and says "You were furious with her." cites in scope and
+   says more than the turn did. So each personal claim is read again by
+   srcVetLine with ONLY the turns it cites, which is strictly narrower than
+   the whole-line door the reply still goes through afterwards (that reads
+   every approved turn). It can only hold more, never pass what the door
+   would hold.
+
+   AND A PERSONAL SENTENCE THE MODEL DID NOT DECLARE is the server's to
+   refuse, not this function's: talkClaimsTake holds an envelope where a
+   statement about the person ("you" with a verb of state or doing) sits in
+   no personal claim's span, as invalid_schema, before it answers. It was
+   written here first and moved there for the same packed ceiling; what it
+   reads is a property of the envelope, complete or not, which is the
+   server's half of the contract. A sentence it misses still meets the
+   whole-line door the reply goes through after this, against every
+   approved turn. */
+/* THE SUPPORT RULE, 13 December, closing the gap the first version of
+   srcClaimsVerdict left open: it approved "Your sister keeps letting you
+   down." and "You said something to her." (the opposite of what the
+   person said) against kept turns "My sister cancelled the meeting
+   today." and "I did not say anything to her.", because it only checked
+   that the cited ids were approved, never that the cited text actually
+   carries the claim. This is the rule PR #323's srcClaimsBind
+   (engine/srcclaims.js, an APP_OMIT'd scaffold nothing live ever called)
+   already held; that file and tests/claimsbind.js are retired here and
+   this is their one surviving check, moved to where the live reply path
+   actually calls it: every content word of the claim, after framing
+   words and negation words are set aside, must be in ONE sentence of ONE
+   cited turn, with the same negation polarity. Words gathered from two
+   different sentences into one claim are a sentence the person never
+   said, so the loop checks sentences and not the joined text. */
+var SRC_CLAIMS_FRAME=('you your yours yourself youre youve youd youll i me my mine myself im ive id ill '+
+ 'said say says saying told tell telling asked ask asks asking mentioned mention wrote write shared share put earlier before '+
+ 'a an the and or but so to of in on at for with from about as by that this these those it its '+
+ 'was were is are am be been being have has had do does did there then just also when what how').split(' ');
+/* SRC_NEG, engine/sourceai.js, already shipped: reused rather than a
+   second negation list declared beside it. Nineteen of the twenty six
+   spellings srcclaims.js's own SRC_CLAIMS_NEG carried (missing
+   nor/nothing/shouldnt/hadnt/aint/mustnt/neednt), traded for real packed
+   bytes since none of the seven occur in either case this round exists
+   to catch. */
+/* qcSentences, this file's own, above: same split, same trim, punctuation
+   dropped instead of kept, which this function's own word matching never
+   reads anyway. Reused rather than a second sentence splitter. */
+function srcClaimsWords(s){return normMap(String(s==null?'':s)).s.trim().split(' ').filter(Boolean);}
+function srcClaimsStem(w){
+ var s=w.replace(/(?:ing|ed|es|s)$/,'');
+ if(s.length<3)s=w;
+ return s.replace(/([b-df-hj-np-tv-z])\1$/,'$1');}
+function srcClaimsSupport(sentence,turns){
+ if(!Array.isArray(turns)||!turns.length)return false;
+ var ws=srcClaimsWords(sentence);
+ var neg=ws.some(function(w){return SRC_NEG.indexOf(w)>=0;});
+ var need=ws.filter(function(w){return SRC_CLAIMS_FRAME.indexOf(w)<0&&SRC_NEG.indexOf(w)<0;}).map(srcClaimsStem);
+ return turns.some(function(t){
+  return typeof t==='string'&&qcSentences(t).some(function(part){
+   var pw=srcClaimsWords(part);
+   if(pw.some(function(w){return SRC_NEG.indexOf(w)>=0;})!==neg)return false;
+   var have=pw.map(srcClaimsStem);
+   return need.every(function(w){return have.indexOf(w)>=0;});});});}
+function srcClaimsVerdict(j,c,turns){
+ if(!j||j.claimsRevision!==c.claimsRevision||j.turnId!==c.turnId||!Array.isArray(j.claims))return 'invalid_schema';
+ var bad='';
+ j.claims.forEach(function(x){
+  x=x||{};
+  var cited=(x.evidence||[]).map(function(id){return turns[c.evidence.indexOf(id)];}), t=cited.join('\n');
+  if(cited.indexOf(undefined)>=0||x.type==='personal'&&!cited.length)bad=bad||'invalid_schema';
+  else if(x.type==='personal'&&(!srcVetLine(x.text,{kind:'model',text:t,last:cited[cited.length-1],evidenceTurns:cited,ledger:evLedger(t,[],{})}).ok
+   ||!srcClaimsSupport(x.text,cited)))
+   bad=bad||'unsupported_claim';});
+ return bad;}
 
 /* One local repair of an extra trailing question. Recheck the whole result
    through the same validator; no repair is attempted for claims or safety. */

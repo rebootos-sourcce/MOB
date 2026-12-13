@@ -38,7 +38,15 @@ MODS=$(grep -v '^[[:space:]]*$' MANIFEST)
 # (engine/depthreg.js) without carrying a word of it.
 # And 12 December, engine/srccanon.js, the canon citation layer (R04 P1-10):
 # no app module calls it, and carrying it put the download 1,208 bytes over.
-APP_OMIT="engine/data/recdepth.js engine/data/recdepth_scoped.js engine/depthtext.js engine/srccanon.js engine/srcclaims.js"
+# And 13 December, two more no app module names, found when PR #325's real
+# support check put the download 840 bytes over: engine/rise.js, the Kundalini
+# rise, ported and tested with no screen drawing it (plan.js keeps the kund row
+# built:false for exactly that reason), and engine/data/funnelquiz.js, the 59
+# quiz statements, which the funnel quiz reads out of engine.js and the app
+# never asks for. Every name both declare was looked for in every shipped
+# module, strings included, and in every browser gate, before they came off.
+# When the Kundalini gets a surface, rise.js comes off this list with it.
+APP_OMIT="engine/data/recdepth.js engine/data/recdepth_scoped.js engine/depthtext.js engine/srccanon.js engine/rise.js engine/data/funnelquiz.js"
 APP_OMIT="$APP_OMIT" python3 - $MODS <<'PY' || exit 1
 import os,re,sys
 omit=set(os.environ['APP_OMIT'].split())
