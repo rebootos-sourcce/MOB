@@ -439,30 +439,39 @@ knowledge, and voice/social/acceptance (unclaimed since round 0/1). All 4
 on Opus, his own instruction, wanting the strongest available model on
 this.
 
-- **Evidence/knowledge: PR #323 open, re-verify in progress, second
-  pass.** The client half of the CR-04 claims/evidence contract this
-  project owed the V2 conversation layer before it could safely go live
-  (see "TALK_V2_ENABLED" below): a new engine module, `srcclaims.js`,
-  kept out of the shipped app (same `APP_OMIT` route `srccanon.js`
-  already uses), that refuses a V2 reply outright if it asserts something
-  about the person with no real evidence turn behind it, or turns their
-  own words around (citing "my sister cancelled the meeting" to support
-  "your sister did NOT cancel the meeting" is refused, not just the
-  simple word-for-word case). Built to the exact wire shape the server
-  half (a different agent, in Reboot-OS) is building independently, the
-  two coordinating directly rather than guessing at each other's field
-  names. First independent review found a real gap: the test gate never
-  actually proved the "said versus did not say" check works, since the
-  existing cases also changed content words and would fail for the wrong
-  reason with the real check deleted. Fixed: a case that changes only
-  polarity, checked by hand against an engine with that line deleted. A
-  second gap, a report that claimed "3 broken engines" when the file only
-  built one, is also fixed: the gate now really does build 3 broken
-  variants from the real engine's own source and checks each one. Merged
-  main's address-99 rename in cleanly. A second independent pass is
-  confirming the fix for real before this merges.
-- **Runtime/delivery, dialogue/policy, voice/social/acceptance: IN
-  PROGRESS**, no PRs opened yet as of this write.
+- **Evidence/knowledge: DONE, merged and deployed live.** PR #323,
+  merge commit `9410690a2`, deploy run 49043738108 finished green. The
+  client half of the CR-04 claims/evidence contract: a new engine
+  module, `srcclaims.js`, kept out of the shipped app (`APP_OMIT`, same
+  route `srccanon.js` uses). Both review gaps (the polarity check never
+  really proven, the "3 broken engines" claim that was really 1) were
+  fixed and the fix independently reproduced by the merging reviewer
+  against their own freshly-built broken engines, not the author's:
+  74/74, confirmed red on the right line in each of 3 real broken
+  variants, green on the real one.
+- **Runtime/delivery: PR #324 open, not yet merged.** Test/floor-only
+  (`tests/srcruntime.js`, `tests/floors.json`, board), no app code
+  touched per the self-report. Fixed a real unfairness in round 2's
+  on/off animation-cost comparison (the "off" page was never actually
+  idle) and split wall-time from real processor burn to separate
+  software-rendering wait from genuine cost. Independent re-verify
+  dispatched, not back yet.
+- **Dialogue/policy: PR #325 open (+ Reboot-OS #140), NOT cleared,
+  holding before merge.** Self-reports building its own version of the
+  same CR-04 contract PR #323 just shipped, wired live into
+  `qcheck.js`/`srctalk2.js` this time instead of left unused, and its
+  diff shows it deletes #323's whole `srcclaims.js`/`claimsbind.js`
+  module outright, something its own report to me never mentioned. That
+  may be the right call (retiring an unused scaffold for a real wired
+  version) or it may not be; also claims the packed build now sits only
+  4 bytes under the 2,000,000-byte ceiling, which if real leaves almost
+  no room for the next PR. Dispatched a dedicated investigation (not a
+  routine merge-verify) to settle whether the deletion is sound, whether
+  the new code is actually load-bearing or more unreached bulk, and
+  whether it should be `APP_OMIT`'d given `TALK_V2_ENABLED` is still off.
+  Holding both PRs until that comes back. Not merging on the self-report.
+- **Voice/social/acceptance: IN PROGRESS**, no PR opened yet as of this
+  write.
 
 ## Harmonizer tone: DONE, merged and live
 
@@ -576,11 +585,10 @@ the permanent fix, not a one-time workaround.
 - Sound-bowl tone question, from his own 25 Sept ruling (`reviews/NEUROHARMONICS-SPEC.md` section 10), still unanswered.
 - Whether to wire the existing law-to-shadow-address crosswalk (built three times since October, deliberately never connected to real scoring) into live scoring now, with the same simulation-validation rigor the current shadow math got.
 - Harmonic reading fork: weight by clarity (Avatar's rule) or by charge held (Insight panel's rule) for any future 112-wide harmonic reading. Both are real, built, and disagree.
-- Address 99's name: merge into 89's "Hubris", or pick a different word. Nothing else is held on this.
 - "Atune Studio" (Electron app, 287 files, 2 open PRs): is this a real product line?
 - The ~19 unreviewed Reboot-OS PRs beyond the r07 branch above: nobody is reviewing them. Needs an owner assigned, not necessarily him.
 - Small, real, low-priority: the r07 branch's one genuine fix (a TOCTOU race in `prac.js`'s scope/snapshot reads during a concurrent revoke) is worth cherry-picking on its own. Not done tonight, named so it isn't lost.
-- **The real lever for Source AI's listening/peer-talk problem: flip `TALK_V2_ENABLED` on the Reboot-OS server. Still open, told the full tradeoffs 12 Dec, no decision yet.** No new bill (same provider/model/key as v1, same quota caps, bounded reply lengths); turns on immediately for every live conversation, no staged rollout; the one real risk is that the claims/evidence-grounding work for V2 (so it can never assert a personal fact with no evidence) was flagged unbuilt in the Reboot-OS mailbox. That work is now underway (round 3, see "Source AI R04" above, PR #323). Recommendation on record: hold off until it lands, then this becomes a safe flip instead of a guess.
+- **The real lever for Source AI's listening/peer-talk problem: flip `TALK_V2_ENABLED` on the Reboot-OS server. Still open, told the full tradeoffs 12 Dec, no decision yet.** No new bill (same provider/model/key as v1, same quota caps, bounded reply lengths); turns on immediately for every live conversation, no staged rollout; the one real risk is that the claims/evidence-grounding work for V2 (so it can never assert a personal fact with no evidence) was flagged unbuilt in the Reboot-OS mailbox. That work (PR #323) is now merged and live. A second, overlapping build of the same contract (PR #325/Reboot-OS #140) is also in from a different agent and not yet cleared, see "Source AI R04" above. Recommendation on record: hold off on the flip until the dialogue/policy PR is reconciled and actually landed, then this becomes a safe flip instead of a guess.
 - Stale "ElevenLabs" references (CLAUDE.md, the October handoff doc, one `storyui.js` comment): live voice has been OpenAI for a while. Small doc fix, not urgent, naming it so it stops confusing the next pass.
 
 ## Mailbox note, 12 Dec, not urgent, no action by this session
