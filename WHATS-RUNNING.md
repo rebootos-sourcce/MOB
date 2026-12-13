@@ -439,16 +439,18 @@ knowledge, and voice/social/acceptance (unclaimed since round 0/1). All 4
 on Opus, his own instruction, wanting the strongest available model on
 this.
 
-- **Evidence/knowledge: DONE, merged and deployed live.** PR #323,
-  merge commit `9410690a2`, deploy run 49043738108 finished green. The
-  client half of the CR-04 claims/evidence contract: a new engine
-  module, `srcclaims.js`, kept out of the shipped app (`APP_OMIT`, same
-  route `srccanon.js` uses). Both review gaps (the polarity check never
-  really proven, the "3 broken engines" claim that was really 1) were
-  fixed and the fix independently reproduced by the merging reviewer
-  against their own freshly-built broken engines, not the author's:
-  74/74, confirmed red on the right line in each of 3 real broken
-  variants, green on the real one.
+- **Evidence/knowledge: DONE, merged and deployed** (commit `9410690a2`,
+  deploy run 49043738108 finished green), **but correcting this board's
+  own earlier wording: "merged and deployed" is not the same as "live."**
+  A full audit (see "Source AI: what's actually live" below) confirmed
+  `srcclaims.js` is `APP_OMIT`'d and nothing in the shipped app calls it
+  or anything downstream of it; it has zero effect on a real conversation
+  today. Both review gaps (the polarity check never really proven, the
+  "3 broken engines" claim that was really 1) were fixed and the fix
+  independently reproduced by the merging reviewer against their own
+  freshly-built broken engines, not the author's: 74/74, confirmed red on
+  the right line in each of 3 real broken variants, green on the real
+  one. The engineering is sound; it's just not reachable yet.
 - **Runtime/delivery: DONE, merged after an independent re-verify**
   (commit `749f98c69`), deploy confirmed green (run 49047642695: gates-fast,
   gates-browser, gates-pass and deploy all passed). PR #324, test and floor
@@ -475,14 +477,17 @@ this.
   board holding one number. Re-verified gate: 54 passed, 0 failed, the
   new floor. Not measured on a real phone; nothing here can.
 - **Dialogue/policy: PR #325 (+ Reboot-OS #140) sent back for one real
-  fix, this is the live bottleneck on flipping TALK_V2_ENABLED.**
-  Correcting the board's own last entry here: my first read of the diff
-  was wrong, it does NOT delete #323's module, that was my own misread
-  of a two-dot diff against the wrong base. A dedicated investigation
-  (not the routine merge-verify) found the real picture: `srcClaimsVerdict`
-  (the live version, wired for real into `srcModelLand` before a reply
-  is shown, confirmed by tracing the call, not trusted from the report)
-  is weaker than #323's `srcClaimsBind` (merged, but nothing calls it).
+  fix, this is the bottleneck on flipping TALK_V2_ENABLED safely.**
+  Correcting the board's own last entry here, twice over: first, my
+  first read of the diff was wrong, it does NOT delete #323's module,
+  that was my own misread of a two-dot diff against the wrong base.
+  Second, calling `srcClaimsVerdict` "the live version" was misleading:
+  it is wired for real into `srcModelLand` ON THIS BRANCH (confirmed by
+  tracing the call), but the branch is not merged, so as of this writing
+  it is live nowhere, not on main and not on atuned.world. "Wired" and
+  "live" are not the same thing on this project from now on, this board
+  included. `srcClaimsVerdict` is weaker than #323's `srcClaimsBind`
+  (merged, but nothing calls it).
   Tested side by side on #323's own example: both catch a reply that
   invents a feeling nobody stated, but the live one wrongly PASSES a
   reply that states a pattern never said ("your sister keeps letting you
@@ -509,6 +514,62 @@ this.
   stopped by one press of Chat but can by two, nobody has ever ruled
   whether it should be stoppable at all, and the agent correctly left
   that behaviour alone and flagged it rather than picking a side.
+
+## Source AI: what's actually live, a full audit, 13 Dec, his direct ask
+
+He asked for an honest audit, not a status report: what's really built and
+reachable versus what's claimed. Traced real code, not docs or PR
+descriptions, against the only real checklist that exists, the CQAI
+addendum (11 items, CQAI-001 to CQAI-011, never merged to main, lives on
+branch `docs/source-conversation-quality-tdd-20261206`).
+
+**The one finding that matters most: the live app still runs Source AI's
+original, short mode. Everything built to fix it is real, merged in large
+part, and switched off.** `TALK_V2_ENABLED` on the Reboot-OS server is off
+(confirmed by its own probe, 12 Dec). Every live reply today is still
+capped at 40 words and told to "say back what they said," exactly the
+behaviour the CQAI addendum was written to fix.
+
+Of the 11 real items: **3 are live and wired today** (the model-readiness
+states and retry logic; the one-planner recognition of what a person is
+doing, on the device; Insight's own local-answer route). **5 are partly
+live**, meaning the plumbing or the instruments are real and merged but the
+part that would actually change what a person hears waits on the v2 flag.
+**2 are entirely behind that one switch** (building the real context a
+reply should answer to; the v2 reply call itself). **1 isn't live**
+(real-provider staging tests). The claims/evidence check this board has
+been tracking all night (CR-04) is the thing meant to make flipping that
+switch safe, and it is not reachable anywhere yet, not on main, not on
+any merged branch.
+
+**The deeper "higher mind" capability (a discernment engine, a novel-
+signal engine, a verification engine, an emergent-pattern engine, named
+and speced in `SOURCE-TDD.md` sections 13 through 40) has no code
+anywhere.** Not a branch, not a draft, not a stub. It is a document. The
+one real overlap is the evidence ledger ("the system proposes, the person
+verifies"), which is genuinely live.
+
+**Found shipped but doing nothing, which is its own kind of waste:** a
+voice-pattern reading layer (`srcVoiceIntelligence` and siblings) whose
+own file header says plainly "nothing in the product calls it"; a Journal
+grounding check (`srcJournalClaimsOf`) this board once said "closes" a
+real gap, called only by its own test; canon citation by id
+(`srcCanonCite`), merged but `APP_OMIT`'d. One thing this board claimed
+was built no longer exists at all: a "heard-content ledger" was removed
+inside a later integration merge to win back bytes under the packed
+ceiling, and nobody updated the claim.
+
+**One process gap, named so it isn't repeated:** PR #280's own description
+read "DO NOT MERGE this source-only draft," and a session merged it
+anyway (9 Dec). Its content held up under this audit, so nothing is being
+undone, but the instruction in the PR itself should have stopped it.
+
+**What this changes, plainly:** the recommendation on `TALK_V2_ENABLED`
+below stands, stronger than before. Flipping it today would switch on
+everything in this audit's "behind the off switch" and "partly live"
+rows at once, with the one safety check meant to cover it still sitting
+unreachable. Hold the flip until the claims check (PR #325) is actually
+wired into a merged, deployed build.
 
 ## Harmonizer tone: DONE, merged and live
 
