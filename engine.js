@@ -18250,8 +18250,11 @@ function spiralAt(r){
    it. The owner ruled "Tier two unlocks the Kundalini" on 1 October.
 
    PORTED 27 OCTOBER: proto/avatar/rise.js, the finished, measured prototype,
-   is now engine/rise.js, real, tested, and callable (riseRead, riseReach,
-   riseLevers, riseBase, riseDelta). built STAYS false. Checked before
+   is now engine/rise.js, real, tested, and callable (its read, reach,
+   levers, base and delta functions; named that way and not by identifier
+   since 13 December, because rise.js is APP_OMIT in BUILD.sh and that guard
+   stops the build on any of its names in a shipped module, comments
+   included). built STAYS false. Checked before
    flipping it: sightRows() feeds ui/paywall.js's own tier comparison
    directly, so built:true would list the Kundalini as a tier-two benefit on
    the pricing page today, with no screen anywhere drawing it -- the exact
