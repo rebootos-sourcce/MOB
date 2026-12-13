@@ -91,9 +91,11 @@ var INS_SEL=null, INS_PENDING=null, INS_PAGE=0, INS_KEY='', INS_OUT=null;
 /* THE LATERAL PAGE, 4 December. INS_PAGE is still the register (0 to 4, what
    the voice and the pager's rings count). INS_SUB is the screen inside it, 0
    unless a register's words run past the fixed screen and continue on the
-   next. INS_SUBS says how many screens each register took at this width, and
-   INS_FLAT lists every screen in order, {reg, sub}, which is what back and
-   forward walk. INS_FKEY is the last focus the harmonic hook was told. */
+   next. INS_SUBS says how many parts each register took at this width, and
+   INS_FLAT lists every screen in order, which is what back and forward walk;
+   since 13 December a screen can hold several registers (THE CASCADE,
+   below), so INS_SCRS says which parts each screen holds. INS_FKEY is the
+   last focus the harmonic hook was told. */
 var INS_SUB=0, INS_SUBS=[], INS_FLAT=[], INS_FKEY=null, INS_FTAB=null;
 /* which registers of this selection have been on screen, so the pager can
    draw a read one apart from one still ahead. In memory only, and keyed by
@@ -372,27 +374,58 @@ function insAtoms(pg){
  /* a paragraph the one door refuses (Stage 5, insParaOk) is not drawn, here as everywhere */
  var a=[]; pg.paras.forEach(function(p){if(!insParaOk({segs:p.segs}))return; p.segs.forEach(function(sg){a.push({html:insSegHtml(sg),text:sg.text});});});
  return a;}
-/* THE TRACK, 4 December: every register on one row, one screen wide each,
-   slid sideways. Built a screen a register and then fitted (insPaginate). */
-function insPagesHtml(pages){
- return '<div class="ins-pgs">'+pages.map(function(pg,i){
+/* THE CASCADE, 13 December, OVERRIDING the one register a screen that 4
+   December's track built (the brief's R07, "five dedicated lateral pages").
+   The owner, on the Imprints page with Addiction picked: "That text is not
+   the text that's supposed to be displayed there in the insight panel. The
+   insight panel should be showing a cascade of insightful information from
+   the top of the selection down to the bottom." Measured before this, Tomas,
+   1600 by 1000: the reading had all five registers, but the 600 pixel screen
+   showed What it is alone, three lines over 430 pixels of empty glass, and
+   the pager that pages to the other four sat at y 1456 under a six rung
+   Chain, below the fold. So a person saw one short definition and no sign
+   anything followed, which is the dead space 30 November had already fixed
+   by standing the registers one under another, and which the track put back.
+
+   The registers now pour into the screens in order, top down, each under its
+   own mark and name, as many on a screen as fit, so the first screen reads
+   what it is, how it works through you and what it does, which is also his
+   18 November "the insight panel will always show 3 paragraphs". A register
+   that reaches the foot of a screen continues at the top of the next. R08
+   still holds exactly: nothing scrolls, nothing shrinks, nothing is cut, and
+   the next screen is reached sideways by the same pager. The register being
+   read is lit and the others on its screen sit back, 30 November's rule.
+
+   Each .ins-pg is still one part of one register, {reg, sub}, so the voice,
+   the rings and Back keep counting registers. What changed is that a screen,
+   .ins-scr, can hold several parts: INS_SCRS lists each screen's parts in
+   order, INS_FLAT is one entry a screen (its first part), and back and
+   forward walk screens. */
+var INS_SCRS=[];
+function insScrHtml(pages){
+ return '<div class="ins-scr">'+pages.map(function(pg,i){
   return insSecHtml(pg,i,0,1,insAtoms(pg).map(function(x){return x.html;}).join(' '));}).join('')+'</div>';}
-/* THE FLAT LIST OF SCREENS, and where the current one is in it */
+function insPagesHtml(pages){return '<div class="ins-pgs">'+insScrHtml(pages)+'</div>';}
+/* THE FLAT LIST OF SCREENS, and the screen a part is on */
 function insFlatten(){
- INS_FLAT=[]; var L=INS_OUT?INS_OUT.pages.length:0;
- for(var i=0;i<L;i++)for(var j=0;j<(INS_SUBS[i]||1);j++)INS_FLAT.push({reg:i,sub:j});}
+ /* not fitted yet (a hidden rail): the track is the one screen insPagesHtml
+    built, every register on it, until the next render fits it */
+ if(!INS_SCRS.length&&INS_OUT)INS_SCRS=[INS_OUT.pages.map(function(pg,i){return {reg:i,sub:0};})];
+ INS_FLAT=INS_SCRS.map(function(s,k){return {reg:s[0].reg,sub:s[0].sub,scr:k};});}
 function insFlatAt(reg,sub){
- for(var i=0;i<INS_FLAT.length;i++)if(INS_FLAT[i].reg===reg&&INS_FLAT[i].sub===sub)return i;
+ for(var k=0;k<INS_SCRS.length;k++)for(var j=0;j<INS_SCRS[k].length;j++)
+  if(INS_SCRS[k][j].reg===reg&&INS_SCRS[k][j].sub===sub)return k;
  return 0;}
-/* A REGISTER THAT DOES NOT FIT CONTINUES, never scrolls, never shrinks and is
+/* A SCREEN IS FILLED A CLAUSE AT A TIME, never scrolls, never shrinks and is
    never cut (the owner's brief, R08: "Vertical scrolling: Replace with lateral
-   pagination, no vertical scroll in the Insight experience."). Measured on the
-   screen as it is drawn: a section is the height of the screen, so its
-   content running past it is exactly "does not fit". The register's clauses
-   go in one at a time and a new screen starts at the clause that overflows. A
-   single clause taller than the whole screen, which no record holds at any
-   width measured, is split at a word so the rule holds even then. A hidden
-   rail measures nothing and is fitted on its next render. */
+   pagination, no vertical scroll in the Insight experience."). Measured on
+   the screen as it is drawn: a screen is the height of the display, so its
+   content running past it is exactly "does not fit". A register's heading
+   never stands alone at the foot of a screen: if not one clause of it fits
+   under its heading, the whole register starts the next screen. A single
+   clause taller than a whole screen, which no record holds at any width
+   measured, is split at a word so the rule holds even then. A hidden rail
+   measures nothing and is fitted on its next render. */
 function insWordParts(text,fits){
  var w=String(text).split(/\s+/), out=[], i=0;
  while(i<w.length){
@@ -403,33 +436,69 @@ function insWordParts(text,fits){
 function insPaginate(){
  var rd=document.getElementById('insrd'); if(!rd||!INS_OUT)return false;
  var tr=rd.querySelector('.ins-pgs'); if(!tr||!rd.clientWidth||!rd.clientHeight)return false;
- var secs=[].slice.call(tr.children), subs=[];
- secs.forEach(function(sec,i){
-  var pg=INS_OUT.pages[i], p=sec.querySelector('.ins-p'), atoms=insAtoms(pg);
-  var fits=function(h){p.innerHTML=h; return sec.scrollHeight<=sec.clientHeight+1;};
-  if(fits(atoms.map(function(x){return x.html;}).join(' '))){subs[i]=1; return;}
-  var groups=[], cur=[];
-  atoms.forEach(function(a){
-   if(cur.length&&fits(cur.concat([a.html]).join(' '))){cur.push(a.html); return;}
-   if(cur.length){groups.push(cur); cur=[];}
-   if(fits(a.html)){cur=[a.html]; return;}
-   var parts=insWordParts(a.text,fits); cur=[parts.pop()]; parts.forEach(function(x){groups.push([x]);});});
-  if(cur.length)groups.push(cur);
-  subs[i]=groups.length;
-  sec.insertAdjacentHTML('beforebegin',groups.map(function(g,j){return insSecHtml(pg,i,j,groups.length,g.join(' '));}).join(''));
-  sec.parentNode.removeChild(sec);});
- INS_SUBS=subs; insFlatten();
+ tr.innerHTML='';
+ var scrs=[], subs=[], scr=null, list=null;
+ var next=function(){scr=document.createElement('div'); scr.className='ins-scr'; tr.appendChild(scr); list=[]; scrs.push(list);};
+ var over=function(){return scr.scrollHeight>scr.clientHeight+1;};
+ var open=function(pg,i,sub){
+  scr.insertAdjacentHTML('beforeend',insSecHtml(pg,i,sub,1,'')); list.push({reg:i,sub:sub});
+  return scr.lastElementChild.querySelector('.ins-p');};
+ next();
+ /* A SCREEN WITH NO ROOM MEASURES NOTHING, like a hidden rail. A screen
+    shorter than one heading and one line (a display folded or collapsed
+    mid layout) would fit no clause at all, and every word would be split
+    onto a screen of its own: measured, that sat at boot for as long as it
+    liked. It keeps the unfitted track and the next render fits it. */
+ if(scr.clientHeight<72){tr.innerHTML=insScrHtml(INS_OUT.pages); return false;}
+ INS_OUT.pages.forEach(function(pg,i){
+  var atoms=insAtoms(pg), sub=0, have=0, p=open(pg,i,0);
+  /* a heading that does not fit even with nothing under it starts a screen */
+  if(over()&&list.length>1){scr.removeChild(scr.lastElementChild); list.pop(); next(); p=open(pg,i,0);}
+  /* how many of the clauses from a on fit under what this part already
+     holds: all of them in one measure when they do, which is the common
+     case, else a binary search, so a screen costs a handful of layouts and
+     never one a clause. The first cut measured one a clause and took up to
+     two seconds a selection on the full document. */
+  var take=function(a){
+   var was=p.innerHTML, pre=was?was+' ':'', fits=function(k){p.innerHTML=pre+atoms.slice(a,a+k).map(function(x){return x.html;}).join(' '); return !over();};
+   var lo=0, hi=atoms.length-a;
+   if(!fits(hi)){hi--; while(lo<hi){var mid=(lo+hi+1)>>1; if(fits(mid))lo=mid; else hi=mid-1;}} else lo=hi;
+   p.innerHTML=lo?pre+atoms.slice(a,a+lo).map(function(x){return x.html;}).join(' '):was;
+   return lo;};
+  var a=0;
+  while(a<atoms.length){
+   var k=take(a); a+=k; have+=k;
+   if(a>=atoms.length)break;
+   if(have||list.length>1){
+    /* nothing of this register on this screen yet: it starts the next one
+       whole; otherwise it continues there as its next part */
+    if(!have){scr.removeChild(scr.lastElementChild); list.pop(); next(); p=open(pg,i,sub);}
+    else{sub++; next(); p=open(pg,i,sub); have=0;}
+    continue;}
+   /* alone on a fresh screen and not one clause fits: split it at a word */
+   var parts=insWordParts(atoms[a].text,function(h){p.innerHTML=h; return !over();});
+   p.innerHTML=parts.shift(); have=1; a++;
+   parts.forEach(function(x){sub++; next(); p=open(pg,i,sub); p.innerHTML=x;});}
+  subs[i]=sub+1;});
+ /* a register that took several parts says which part each is, to a screen
+    reader; the sighted reader has the pager's pips */
+ tr.querySelectorAll('.ins-pg').forEach(function(sec){
+  var i=+sec.getAttribute('data-pg'), n=subs[i]||1;
+  if(n>1)sec.setAttribute('aria-label',insRegName(INS_OUT.pages[i])+', part '+(+sec.getAttribute('data-sub')+1)+' of '+n);});
+ INS_SUBS=subs; INS_SCRS=scrs; insFlatten();
  if(INS_PAGE>=subs.length)INS_PAGE=0;
  if(INS_SUB>=(subs[INS_PAGE]||1))INS_SUB=0;
  return true;}
-/* the track slid to the current screen, or set there with no slide (a new
-   build of the track is not a movement). Quiet and reduced motion never slide
-   either, in the stylesheet, so the screen simply changes. */
+/* the track slid to the screen the current part is on, or set there with no
+   slide (a new build of the track is not a movement). Quiet and reduced
+   motion never slide either, in the stylesheet, so the screen simply
+   changes. The screen is what is shown; the part is what is lit on it. */
 function insTrack(slide){
  var tr=document.querySelector('#insrd .ins-pgs'); if(!tr)return;
  var fp=insFlatAt(INS_PAGE,INS_SUB);
  if(!slide)tr.classList.add('ins-nt');
  tr.style.setProperty('--fp',fp);
+ tr.querySelectorAll('.ins-scr').forEach(function(s,k){if(k===fp)s.setAttribute('data-on','1'); else s.removeAttribute('data-on');});
  tr.querySelectorAll('.ins-pg').forEach(function(sec){
   var on=+sec.getAttribute('data-pg')===INS_PAGE&&+sec.getAttribute('data-sub')===INS_SUB;
   if(on)sec.setAttribute('data-on','1'); else sec.removeAttribute('data-on');});
@@ -511,7 +580,11 @@ function railInsight(r){
    +' aria-label="Source AI\'s reading of '+esc(out.id.title)+'">'+insPagesHtml(pages)+'</div>';
  /* fit the registers to the screen, then set the track where the reader is,
     with no slide: a render is not a movement */
- INS_SUBS=[]; insFlatten(); insPaginate(); insTrack(false); insFit();
+ /* the name is fitted first: a name that breaks onto a second line takes
+    eight pixels from the screen under it, and screens filled before that
+    ran past their foot by exactly that much (measured on Angela, Crown
+    Mourner overshot plus Heart Mourner overshot, 518 in a 510 screen) */
+ insFit(); INS_SUBS=[]; INS_SCRS=[]; insFlatten(); insPaginate(); insTrack(false);
  if(slot)slot.innerHTML=insightAudioSlot(out,r);}
 /* THE HOOK THE SOUND BUILT ON, 4 December. insHarmFollow(sel,r) is told when
    the focused selection changes, and when it clears (sel null: idle), and at
@@ -606,7 +679,7 @@ function insRefit(){
  var tr=document.querySelector('#insrd .ins-pgs'); if(!tr||!INS_OUT)return;
  var reg=INS_PAGE, sub=INS_SUB;
  tr.outerHTML=insPagesHtml(INS_OUT.pages);
- INS_SUBS=[]; insFlatten(); insPaginate();
+ INS_SUBS=[]; INS_SCRS=[]; insFlatten(); insPaginate();
  INS_PAGE=reg; INS_SUB=sub; if(INS_PAGE>=INS_OUT.pages.length)INS_PAGE=0; if(INS_SUB>=(INS_SUBS[INS_PAGE]||1))INS_SUB=0;
  insTrack(false); insPagerPaint();}
 var INS_RZ=0;
