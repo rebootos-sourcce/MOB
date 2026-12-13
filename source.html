@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4513 6349572cd 2026-12-13 07:29"><head><meta charset="utf-8">
+<html lang="en" data-build="v59 70f32e40 2026-12-13 12:46"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -66405,10 +66405,24 @@ function insHarmRetire(v,fast){
    oscillators and only moves its levels, so a change that shares a tone does
    not restart it. A kept tone whose company changed (alone now, or no longer
    alone) glides to the settled mix for the new count; it does not swell
-   again, because it never stopped sounding. */
+   again, because it never stopped sounding.
+
+   ADDRESS AMPLITUDE, NOT PITCH, 15 December, the board's own name for it. A
+   point's tone is its identity and never moves; charge is carried by how loud
+   the point is, not by a shift in pitch. So the ambient field hum is loudest
+   at the seat holding the most charge, the one with the most to work on. When
+   insHarmWeighField has attached a weight to each carrier, which it does for
+   the field scope alone, the level is split by those weights; they sum to one,
+   so the peak is still INSH_LEVEL and nothing is louder than the even split
+   was. A scope with no weights, which is every isolated pick, splits the level
+   evenly as it always did. The Avatar signature keeps the opposite rule for
+   the opposite surface, loudest where a point is most clear (ahsVoices): the
+   light that shows through, not the charge still held. */
 function insHarmSet(ac,carriers){
- var n=carriers.length, level=n?INSH_LEVEL/n:0, solo=n===1, w=insHarmMix(level,solo), keep=[], next=[];
+ var n=carriers.length, solo=n===1, tw=0, keep=[], next=[];
+ carriers.forEach(function(c){ if(c&&c.w>0)tw+=c.w; });
  carriers.forEach(function(c){
+  var level=n?(tw>0?INSH_LEVEL*(c.w>0?c.w:0)/tw:INSH_LEVEL/n):0, w=insHarmMix(level,solo);
   var v=INSH.voices.filter(function(x){return x.hz===c.hz&&keep.indexOf(x)<0;})[0];
   if(v){ keep.push(v);
    insHarmRamp(v.g.gain,ac,w.f,INSH_FADE); insHarmRamp(v.g2.gain,ac,w.o,INSH_FADE); insHarmRamp(v.g3.gain,ac,w.q,INSH_FADE); }
@@ -66416,6 +66430,20 @@ function insHarmSet(ac,carriers){
   next.push(v);});
  INSH.voices.forEach(function(v){ if(keep.indexOf(v)<0)insHarmRetire(v,INSH.retiring.length>=INSH_RETIRE_MAX); });
  INSH.voices=next;}
+/* the charge each field voice carries, read off the reading the hum was handed
+   and nothing else. The field scope's carriers are seat anchors keyed by the
+   seat key (sonifySeatCarrier's id), so a carrier's weight is its seat's own
+   charge, r.seats[].weight. Only the field scope is weighted: an isolated pick
+   is the collective sound, its leaves together, and stays evenly split. A
+   carrier whose seat is not in the reading, which a field scope built from the
+   reading never has, weighs zero rather than guessing a level for it. */
+function insHarmWeighField(sc,r){
+ if(!sc||sc.kind!=='field'||!Array.isArray(sc.carriers)||!r||r.unread||!Array.isArray(r.seats))return;
+ var byKey={};
+ r.seats.forEach(function(s){
+  var p=PMBANDS.filter(function(x){return x.b===s.seat;})[0];
+  if(p&&typeof s.weight==='number')byKey[p.k]=s.weight;});
+ sc.carriers.forEach(function(c){ var wv=byKey[c.id]; c.w=(typeof wv==='number'&&wv>0)?wv:0; });}
 function insHarmQuiet(){
  var ac=INSH.ac;
  if(ac&&INSH.voices.length){
@@ -66435,6 +66463,7 @@ function insHarmApply(){
     whole field sounds whatever is picked, and the pick's own composite
     sounds only while the button holds it */
  var sc=sonifyScope(INSH.iso?INSH.latest.sel:null,INSH.latest.r,mode);
+ insHarmWeighField(sc,INSH.latest.r);
  if(!sc||!sc.carriers.length){
   insHarmQuiet(); INSH.scope=sc||null; return; }
  var ac=sfxCtx();
@@ -140805,5 +140834,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010626247"></div>
+<div id="eof" hidden data-len="010628171"></div>
 </body></html>
