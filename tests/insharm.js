@@ -105,15 +105,24 @@ async function gate(browser,file,ok){
  await pg.evaluate(()=>window.__follow(null));
  await pg.waitForTimeout(500);
  const s0=await st(), c1=await cnt();
- ok(s0.audio==='waiting'&&s0.why==='no press yet'&&s0.voices===0&&c1.ctx===c0.ctx&&c1.osc===c0.osc,
-  'FIRST: before a trusted press nothing sounds, no context is opened, and the state says waiting, '+JSON.stringify({s0,c0,c1}));
+ ok(s0.audio==='off'&&s0.voices===0&&c1.ctx===c0.ctx&&c1.osc===c0.osc,
+  'FIRST: on arrival the harmonic is off, nothing sounds and no context is opened, '+JSON.stringify({s0,c0,c1}));
  /* a script click is not a press */
  await pg.evaluate(()=>document.body.click()); await pg.waitForTimeout(200);
  ok((await st()).voices===0,'FIRST: a script click is not a press either');
+ /* OFF ON EVERY ARRIVAL, 13 December, his words: "I want you to go to the
+    screen and it to be off." A real press on the Field itself is not the
+    harmonic's button, and on the build before this it started the hum */
+ await pg.mouse.click(800,500); await pg.waitForTimeout(1500);
+ const sOff=await st();
+ ok(sOff.voices===0&&sOff.audio==='off'&&await pg.evaluate(()=>document.getElementById('insharm').getAttribute('aria-pressed'))==='false',
+  'ARRIVAL: a real press on the Field does not start the hum, only its own button does, '+JSON.stringify({a:sOff.audio,v:sOff.voices,why:sOff.why}));
 
- /* FIELD: a real press, then the field hum */
- await pg.evaluate(()=>{window.__rec=true;});
- await pg.mouse.click(800,500); await pg.waitForTimeout(1800);
+ /* FIELD: the harmonic's own button, pressed for real, then the field hum */
+ /* the press also sounds the interface's own click, whose ramps are not this
+    module's, so CLICKS starts counting after it */
+ await pg.click('#insharm'); await pg.waitForTimeout(60);
+ await pg.evaluate(()=>{window.__rec=true;}); await pg.waitForTimeout(1740);
  const s1=await st();
  const wantField=S.field.carriers.map(c=>c.hz);
  ok(s1.audio==='playing'&&s1.kind==='field'&&JSON.stringify(s1.hz)===JSON.stringify(wantField)&&s1.shared&&s1.ctx==='running',
@@ -128,7 +137,10 @@ async function gate(browser,file,ok){
  await pg.waitForTimeout(200);
  ok((await cnt()).osc===o0&&(await st()).key===s1.key,'SAME: the same focus five more times creates no oscillator and keeps its key');
 
- /* AMBIENT AND ISOLATE, 5 December, his words: "When I'm on the field page, I
+ /* AMBIENT AND ISOLATE, OVERRIDDEN IN PART 13 December: the pick isolates
+    now and the button is on and off ("When you turn it on, it's already
+    playing the full thing. And when you select different stuff, then it
+    just plays those registers"). Kept below, the 5 December words: "When I'm on the field page, I
     hear the ambient sounds of all the ones running... If I press the sound
     button, it stops the ambient sound and isolates the sound and plays the
     collective sound, like the parent and its children... down to the
@@ -136,20 +148,25 @@ async function gate(browser,file,ok){
     the field hum sounding; the harmonic button, pressed for real, isolates
     the pick's own composite; pressed again it is the field. Everything after
     this runs isolated, so the scope checks below read the pick's own tones. */
- const am=await pg.evaluate(s=>{ insHarmFollow(s,window.__r); return insHarmState(); },S.parent);
- ok(am.kind==='field'&&am.key===s1.key&&am.iso===false,'AMBIENT: unpressed, a parent picked leaves the whole field sounding, '+JSON.stringify({kind:am.kind,iso:am.iso}));
  /* a real press on a button also sounds the interface's own click (the
     atmosphere, ui/sound.js), whose ramps are not this module's, so CLICKS
-    stops counting across the two presses and starts again after */
+    stops counting across the presses and starts again after */
  await pg.evaluate(()=>{window.__rec=false;});
- await pg.click('#insharm'); await pg.waitForTimeout(3500);
- const is=await pg.evaluate(()=>({st:insHarmState(),pressed:document.getElementById('insharm').getAttribute('aria-pressed')}));
+ const is=await pg.evaluate(s=>{ insHarmFollow(s,window.__r); return {st:insHarmState(),pressed:document.getElementById('insharm').getAttribute('aria-pressed')}; },S.parent);
+ await pg.waitForTimeout(3500);
+ const is2=await st();
  const wantP=await pg.evaluate(s=>sonifyScope(s,window.__r,sonifyMode()).carriers.map(c=>c.hz),S.parent);
- ok(is.st.iso&&is.pressed==='true'&&is.st.kind==='group'&&JSON.stringify(is.st.hz)===JSON.stringify(wantP)&&is.st.retiring===0,
-  'ISOLATE: the harmonic button pressed plays only the parent\'s composite, its children\'s tones together, '+JSON.stringify({kind:is.st.kind,hz:is.st.hz,want:wantP,p:is.pressed}));
+ ok(is.st.iso&&is.pressed==='true'&&is2.kind==='group'&&JSON.stringify(is2.hz)===JSON.stringify(wantP)&&is2.retiring===0,
+  'ISOLATE: on, a parent picked plays only its composite, its children\'s tones together, '+JSON.stringify({kind:is2.kind,hz:is2.hz,want:wantP,p:is.pressed}));
+ await pg.click('#insharm'); await pg.waitForTimeout(100);
+ const offSay=await pg.evaluate(()=>(document.getElementById('status')||{}).textContent||'');
+ await pg.waitForTimeout(3400);
+ const offd=await pg.evaluate(say=>({st:insHarmState(),pressed:document.getElementById('insharm').getAttribute('aria-pressed'),say}),offSay);
+ ok(offd.pressed==='false'&&offd.st.voices===0&&offd.st.audio==='off'&&/off/.test(offd.say),'OFF: pressed again it is off, nothing sounding, and says so, '+JSON.stringify({a:offd.st.audio,v:offd.st.voices,say:offd.say}));
  await pg.click('#insharm'); await pg.waitForTimeout(3500);
  const back=await pg.evaluate(()=>({st:insHarmState(),pressed:document.getElementById('insharm').getAttribute('aria-pressed')}));
- ok(!back.st.iso&&back.pressed==='false'&&back.st.kind==='field'&&back.st.key===s1.key,'ISOLATE: pressed again, the whole field is back, '+JSON.stringify({kind:back.st.kind,p:back.pressed}));
+ ok(!back.st.iso&&back.pressed==='true'&&back.st.kind==='field'&&back.st.key===s1.key&&back.st.audio==='playing',
+  'ON: pressed on with a parent still picked, it starts on the whole field, '+JSON.stringify({kind:back.st.kind,p:back.pressed,a:back.st.audio}));
  await pg.evaluate(()=>{ insHarmFollow(null,window.__r); insHarmIsolate(true); }); await pg.waitForTimeout(3500);
  await pg.evaluate(()=>{window.__rec=true;});
  /* SCOPE: a change crossfades */
@@ -267,6 +284,34 @@ async function gate(browser,file,ok){
  await pg.selectOption('#psel',String(await pg.evaluate(()=>PERSON('Lance 15')))); await pg.waitForTimeout(3500);
  const pf3=await st();
  ok(pf3.audio==='playing'&&JSON.stringify(pf3.hz)===JSON.stringify(wantField)&&pf3.retiring===0,'PROFILE: and back to Lance 15, his seven again, '+JSON.stringify(pf3.hz));
+
+ /* TABS, 13 December, his words, a P1: "when you go from screen to screen,
+    it remains active." Measured on the build before this: the field's voices
+    sounded on every tab. Leaving a screen turns it off, the next screen opens
+    off, and the button is drawn only on the Play surfaces. Driven through
+    setTab, the route the bar takes. */
+ const vis=()=>pg.evaluate(()=>{const b=document.getElementById('insharm'); return !!(b&&b.getClientRects().length&&getComputedStyle(b).display!=='none');});
+ ok((await st()).audio==='playing','TABS: on the Field, on and playing before leaving');
+ const away=[];
+ for(const t of ['STORY','IMPRINTS','SUMMARY','RITUAL','ENERGY','COMPASS','INTAKE','ENERGETICS']){
+  await pg.evaluate(()=>setTab(TAB.FIELD)); await pg.waitForTimeout(200);
+  if(await pg.evaluate(()=>document.getElementById('insharm').getAttribute('aria-pressed'))!=='true')await pg.click('#insharm');
+  await pg.waitForTimeout(1500);
+  const before=await st();
+  await pg.evaluate(t=>setTab(TAB[t]),t); await pg.waitForTimeout(4000);
+  const s=await st(), m=await meter(300);
+  away.push({t,before:before.audio,a:s.audio,v:s.voices,rms:+m.rms.toFixed(6),
+   pressed:await pg.evaluate(()=>document.getElementById('insharm').getAttribute('aria-pressed')),shown:await vis()});}
+ ok(away.every(x=>x.before==='playing'&&x.a==='off'&&x.v===0&&x.rms<0.00002&&x.pressed==='false'),
+  'TABS: turned on on the Field, every other screen opens with it off and silent, '+JSON.stringify(away));
+ const play=['ENERGY','COMPASS','INTAKE','ENERGETICS'];
+ ok(away.every(x=>x.shown===(play.indexOf(x.t)>=0)),'TABS: the button is drawn on the Play surfaces and nowhere else, '+JSON.stringify(away.map(x=>[x.t,x.shown])));
+ await pg.evaluate(()=>setTab(TAB.ENERGY)); await pg.waitForTimeout(300);
+ await pg.click('#insharm'); await pg.waitForTimeout(1800);
+ const onBody=await st();
+ ok(onBody.audio==='playing'&&onBody.kind==='field','TABS: on the Body its own button turns the whole field on again, '+JSON.stringify({a:onBody.audio,k:onBody.kind}));
+ await pg.evaluate(()=>setTab(TAB.FIELD)); await pg.waitForTimeout(4000);
+ ok((await st()).audio==='off','TABS: and moving back to the Field it is off again');
 
  /* ONE */
  const cf=await cnt();
