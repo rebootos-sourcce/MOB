@@ -52,7 +52,7 @@ its row's mark changes here, in the same push as whatever it shipped.
 | 🔧 | Energy-copy fix | PR #327, one real bug found in review, fixing and re-merging itself | waiting on its own build to finish |
 | 🔧 | Insight panel | Imprints panel stuck on one register instead of paging all four | still building |
 | 🔧 | Quick Release | collapsing the box to match what Lance asked for | still building |
-| 🔧 | Field left rail | spacing and slider symmetry, running past an hour with no visible progress | checked in on directly, waiting on a real status back |
+| 🔎 | Field left rail | PR #328 open: the three sliders now read as bordered cards like the rest of the rail, Celestial row untouched (verified separately) | under independent re-verify, including whether dropping CQ's figure to 14px conflicts with an older "bigger, in your face" ruling |
 | ✅ | 4-lens technical review | the Source AI strategy he asked for | done, the plan is below |
 
 **Source AI's own number, moved for real, not typed by hand.** The
