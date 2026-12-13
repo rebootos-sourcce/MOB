@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4488 4f086e797 2026-12-13 03:26"><head><meta charset="utf-8">
+<html lang="en" data-build="v4475 8e3ca2c16 2026-12-13 01:50"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -6513,7 +6513,11 @@ body.tab-story.st-full #stsrc:empty{display:none}
    colour, not a box, not a badge, because it is a person being told what a
    press would do and not an error. */
 .show-note{color:var(--mid);font-size:14px;line-height:1.6;margin:10px 0;max-width:56ch;font-weight:400}
-.show-note.st-show{margin:12px 2px}
+/* the Release a worked example shows in place of the live one, 13 December
+   (stRelPanel): the disabled button's own look, kept pressable so a tap can
+   say why through status() */
+.st-go.st-show[aria-disabled="true"]{opacity:.4;cursor:default}
+.st-go.st-show[aria-disabled="true"]:hover{filter:none}
 .show-note.rel-show{flex:1 1 220px;margin:0 12px 0 0;text-align:left}
 .show-note.iqa-show{margin:4px 0 12px}
 .st-ring{display:inline-block;width:12px;height:12px;border-radius:50%;flex:0 0 auto;
@@ -6698,68 +6702,43 @@ body.tab-story.st-full #stsrc:empty{display:none}
    frame row's own precedent for reusing it as a plain colour rather than a
    Root-seat reference (boards/main/modules/knowledge, kb-periodic-req-06);
    no new hex, tokens stay the law. */
-.qr-panel{display:flex;flex-direction:column;gap:8px;
- background:color-mix(in srgb,var(--root) 10%,var(--panel));
- border:1px solid color-mix(in srgb,var(--root) 26%,var(--edge));border-left:3px solid var(--root);
- border-radius:var(--r-s);padding:14px 14px 14px 12px;margin:0 0 14px}
-.qr-prompt{display:flex;align-items:center;gap:6px;color:var(--ink);font-weight:600;font-size:.95rem}
-/* the release's own mark, now in this panel's own signifier rather than the
-   page accent, at 16 because this header is a section's and not the page's */
-.qr-prompt svg{flex:none;width:16px;height:16px;fill:none;stroke:var(--root);stroke-width:1.6;
+.qr-panel{display:flex;flex-direction:column;gap:8px;margin:0 0 14px}
+/* ONE FIELD WITH ITS OWN RED, 13 December, his words: "the quick release is
+   probably just the search field with the quick release icon, so it's got
+   its own identity, a red background." The panel was a tinted card holding
+   a header, a box, a settings row and a button, at 10 percent of the red;
+   it is one bar now (qrPanelHtml, ui/quickrelease.js), so the red moves onto
+   the bar and is raised to read as a background rather than a tint. Still
+   var(--root), the signifier this panel has carried since 6 December, so no
+   new red enters the sheet beside the seat's own and the alarm --bad. The
+   mark, the words and Go sit on one 44px band with one even gap, and the
+   bar's inset equals that gap, so nothing in it presses on its edge. */
+.qr-bar{display:flex;align-items:center;gap:8px;min-width:0;padding:7px;
+ background:color-mix(in srgb,var(--root) 22%,var(--panel));
+ border:1px solid color-mix(in srgb,var(--root) 48%,var(--edge));border-radius:var(--r-s);
+ transition:border-color var(--t-micro) var(--ease-out)}
+.qr-bar:focus-within{border-color:var(--root)}
+.qr-lb{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);
+ clip-path:inset(50%);white-space:nowrap}
+.qr-mark,.qr-go{flex:none;display:grid;place-items:center;width:var(--tap);height:var(--tap);padding:0;
+ background:transparent;border:0;border-radius:999px;color:var(--ink);cursor:help}
+.qr-mark svg,.qr-go svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;
  stroke-linecap:round;stroke-linejoin:round}
-.qr-panel textarea::placeholder{color:var(--dim)}
-/* the header and the allowance chip on one line, the name left and the
-   figure right (qrPanelGiftHtml, ui/quickrelease.js) */
-.qr-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
-.qr-gift{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:var(--tap);padding:0 12px;
- background:transparent;border:1px solid var(--edge);border-radius:999px;color:var(--mid);
- font:inherit;font-size:12.5px;font-variant-numeric:tabular-nums;cursor:help;
- transition:border-color var(--t-micro) var(--ease-out),color var(--t-micro) var(--ease-out)}
-.qr-gift:hover{border-color:var(--edge-2);color:var(--ink)}
-.qr-gift:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.qr-gift svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;
- stroke-linecap:round;stroke-linejoin:round}
-.qr-panel textarea,.qr-patterns select{width:100%;min-width:0;background:var(--panel);color:var(--ink);border:1px solid var(--edge-2);border-radius:var(--r-xs);font:inherit;padding:8px}
-.qr-panel textarea{resize:none;min-height:56px}
-.qr-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr);gap:6px;align-items:end}
-.qr-controls .btn,.qr-patterns select{min-height:44px;width:100%}
-.qr-patterns{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:.78rem;color:var(--mid)}
-/* SPEED, PATTERNS, AUDIO, VOICE, 4 December: the row is the ordinary
-   Release's own cells (.rel-fields.st-fields, below), which outrank the
-   three track grid above, so the two panels read as one row twice. Its
-   Patterns is a select, which the cells' input rule does not reach, and its
-   controls stand at the 44px tap floor, the select, the box and the switch
-   bands alike, so the row is level with itself. */
-.qr-controls.st-fields{margin:0}
-/* each rule leads with .qr-panel: at the cells' own specificity it lost to
-   their 40px band on source order, measured 4 December */
-.qr-panel .qr-controls.st-fields .st-fld select{width:100%;max-width:72px;min-width:0;min-height:44px;height:44px;padding:0 4px;
- background:transparent;color:var(--ink);border:1px solid var(--edge-2);border-radius:var(--r-xs);
- font:inherit;font-variant-numeric:tabular-nums;font-size:15px;text-align:center}
-.qr-panel .qr-controls.st-fields .st-fld input{min-height:44px;height:44px}
-.qr-panel .qr-controls.st-fields .st-relsws .ac-row{min-height:44px;height:44px}
-/* BREATHING ROOM, SCOPED TO THIS PANEL ONLY, 6 December, his words:
-   "everything's too tight... give things up some breathing room so they
-   don't feel so crowded." The ordinary Release keeps .rel-fields.st-fields's
-   own equal-width grid (repeat(var(--fldn),minmax(0,1fr)), stretched across
-   its own wider row); inside this narrower panel the same grid stretched
-   Speed, Patterns, Audio and Voice across the full width, which read as
-   scattered rather than tight. Overridden here, scoped by .qr-panel so the
-   ordinary row is untouched: the group sits left rather than stretched,
-   each field its own width, with one even gap between them. Specificity
-   and source order both lead with .qr-panel, the same escalation the rules
-   above it already use. */
-.qr-panel .rel-fields.st-fields{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:20px;margin:0}
-/* LABEL UNDER THE FIELD, LEFT, NOT CENTRED, 6 December, his words: "put the
-   text underneath the field... left justify those icons." .st-fld is
-   shared with the ordinary Release (flex-direction:column, centred), so the
-   reorder is column-reverse here only: the value stays first in the
-   document (nothing about reading order or Tab order changes), its label
-   and icon draw after it, which places them visually underneath. */
-.qr-panel .st-fld{flex-direction:column-reverse;align-items:flex-start;gap:6px;flex:0 0 auto}
-.qr-panel .st-fldh{justify-content:flex-start}
-.qr-note{margin:0;font-size:.78rem;line-height:1.4;color:var(--mid)}
-.qr-panel .st-go{margin-top:0}
+.qr-mark{color:var(--root)}
+/* Go is a ring round its arrow, the house's ring and never a fill */
+.qr-go{cursor:pointer;border:1.5px solid color-mix(in srgb,var(--root) 70%,var(--ink));
+ transition:background var(--t-micro) var(--ease-out)}
+.qr-go:hover:not(:disabled){background:color-mix(in srgb,var(--root) 18%,transparent)}
+.qr-go:disabled{opacity:.4;cursor:default}
+.qr-mark:focus-visible,.qr-go:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* led by .qr-panel and typed: the Intake sheet's own field rule, .iq
+   input[type=text], reaches this page and painted a sunk box inside the red,
+   measured 13 December */
+.qr-panel .qr-bar input[type=text]{flex:1 1 auto;min-width:0;height:var(--tap);padding:0 4px;background:transparent;border:0;
+ color:var(--ink);font:inherit;font-size:15px}
+.qr-panel .qr-bar input[type=text]:focus{outline:none}
+.qr-panel .qr-bar input::placeholder{color:color-mix(in srgb,var(--ink) 62%,transparent)}
+.qr-note{margin:0 2px;font-size:.78rem;line-height:1.4;color:var(--mid)}
 
 /* THE SUMMARY PANEL, 12 November. His words: dark black, a touch darker than
    the app's own panel gray, reading as part of the design but as its own
@@ -10476,10 +10455,9 @@ body.tab-ritual:not(.lshut) #rit .rv-addx{display:none}
     button. Tightened so the button clears the edge with margin instead of
     sitting on it, which also means less scroll to reach it while the panel
     is this gated, disabled preview. */
- /* and the card's padding held even on all four sides at this width too,
-    rather than cut short only at the foot, the same 2 off the left for the
-    spine (4 December) */
- #imps .qr-panel{gap:6px;padding:10px 10px 10px 8px}
+ /* the card's padding is gone with the card, 13 December: the bar carries
+    its own even inset (.qr-bar), the same at every width */
+ #imps .qr-panel{gap:6px}
  #imps .st-rings{margin:4px 0 0}
  #imps .st-go{margin:0;min-height:48px}
  .src-open,.src-q{font-size:18px}
@@ -13095,42 +13073,10 @@ body.quiet .sp-pulse,body.rm .sp-pulse{display:none}
 .fdock .rb-orbs{gap:var(--rs)}
 .fdock .rb-orbs .rb-orb{height:104px;padding:11px 0;gap:10px}
 .fdock .rb-orbs .fb-nm{flex:0 0 auto}
+.fdock .fdrow{margin-top:calc(var(--rs) - 1.5px)}
+.fdock .fdial{margin-top:calc(var(--rs) - 5.5px);gap:calc(var(--rs) - 5.5px)}
+.fdock #actbar{margin-top:calc(var(--rs) - 4px)}
 .fdock .keylo{margin-top:var(--rs)}
-/* THE PAIRS ARE CARDS, 13 December, the owner on this rail with Root
-   Energetics open: "Note how the sliders are not as symmetrical with
-   everything else. The left-hand rail is just super tight." Measured at
-   1600 and 390 on a loaded profile before this rule: every other reading on
-   the rail is a bordered card with its contents inset, the four and the six
-   as tiles and Flow at --rg, and the three pairs (CQ against DQ, positive
-   against negative, masculine against feminine) were the only bare rows,
-   their marks and words 2 from the rail's edges, their names 12 against
-   Flow's 13 and their figures 15 against Flow's and the Summary stack's 14.
-   Three widgets of a fourth kind under a grid of cards.
-
-   So a pair is drawn the way Flow is drawn, because Flow is the other bar
-   on this rail: the same edge, the same corner, --rg inside on every side,
-   and no fill, which is Flow's own "no slab" rule. The figure takes Flow's
-   14. The names stay 12 and do not take Flow's 13, measured: at 13 inside
-   the card's inset, Masculine cut to "Masculi..." at 1600, and a cut word
-   is worse than a size one step off its neighbour's. Checked at 12 on every
-   demo profile at 1600, 1280 and 390, no name cut. Each half is still its
-   own door: the half reaches over
-   the card's border so its pole-coloured ring lands on the edge rather than
-   a pixel inside it. The card's border is the ink now, so every margin
-   between cards is the whole --rs, 16, the same as tile to tile, which
-   replaces the "less what the box already carries" sums above. */
-.fdock .rb2{padding:var(--rg);border:1px solid var(--edge-2);border-radius:var(--r-s);box-sizing:border-box;
- transition:border-color var(--t-micro) var(--ease-out)}
-.fdock .rb2-n{font-size:12px}
-.fdock .rb2-v{font-size:14px}
-.fdock .rb2-k{top:-1px;bottom:-1px;width:calc(50% + 1px)}
-.fdock .rb2-k.l{left:-1px;border-radius:var(--r-s) 0 0 var(--r-s)}
-.fdock .rb2-k.r{right:-1px;border-radius:0 var(--r-s) var(--r-s) 0}
-.fdial .polbar,.fdial .bal{border-radius:var(--r-s)}
-.fdial .bal:hover .rb2{box-shadow:none;border-color:var(--sc)}
-.fdock .fdrow{margin-top:var(--rs)}
-.fdock .fdial{margin-top:var(--rs);gap:var(--rs)}
-.fdock #actbar{margin-top:var(--rs)}
 
 
 /* THE AWARENESS FOLD, round OM, ui/railtiles.js awSum. Two lines of what was
@@ -13138,12 +13084,7 @@ body.quiet .sp-pulse,body.rm .sp-pulse{display:none}
    44px button and the circles in it are marks, drawn as the grid draws them:
    a disc, a ring carrying the reading, the glyph in the seat's colour, and
    the breath of the chosen. */
-/* AND THE TWO LINES STAND 10 APART, 13 December, "the left-hand rail is
-   just super tight". At 2 the domain's circle and the archetype's stood 8
-   apart on the ink, half the 16 between every tile below them. Each line
-   carries 6 of air around its 38 circles inside its 44, so 10 between the
-   lines lands the circles 16 apart, the rail's one gap. */
-.aw-sum{display:flex;flex-direction:column;gap:10px;padding-bottom:12px}
+.aw-sum{display:flex;flex-direction:column;gap:2px;padding-bottom:12px}
 .lsec.open .aw-sum{display:none}
 /* PSYCHOSPIRITUAL, A PLAIN HEADER, 1 December (shell/body.html says his
    words). The head is a heading, so it takes no pointer, no hover and the
@@ -32564,11 +32505,8 @@ try{window.__at&&window.__at('engine/spiral.js');}catch(e){}
    it. The owner ruled "Tier two unlocks the Kundalini" on 1 October.
 
    PORTED 27 OCTOBER: proto/avatar/rise.js, the finished, measured prototype,
-   is now engine/rise.js, real, tested, and callable (its read, reach,
-   levers, base and delta functions; named that way and not by identifier
-   since 13 December, because rise.js is APP_OMIT in BUILD.sh and that guard
-   stops the build on any of its names in a shipped module, comments
-   included). built STAYS false. Checked before
+   is now engine/rise.js, real, tested, and callable (riseRead, riseReach,
+   riseLevers, riseBase, riseDelta). built STAYS false. Checked before
    flipping it: sightRows() feeds ui/paywall.js's own tier comparison
    directly, so built:true would list the Kundalini as a tier-two benefit on
    the pricing page today, with no screen anywhere drawing it -- the exact
@@ -52165,117 +52103,32 @@ function srcVetLineAt(line,ctx){
    A rule not listed falls to 'safety' on purpose, the same fail-closed
    default srcLineReason always had: an unlisted rule is a door that opens
    for a number it does not know, and this file's own header says that
-   door stays shut.
-
-   ONE WORD PER RULE, 12 December. Each entry carried its rule's name beside
-   the tier, {tier:'route', rule:'one question'}, and nothing ever read the
-   name: talkRuleTier reads the tier, the test reads the tier, and the name
-   a person debugging sees comes off srcVet's own check row. Seventeen
-   unread strings were cut when the claims verdict (srcClaimsVerdict, below)
-   needed the bytes under the packed ceiling. The names, for reading this:
-   1 one question, 2 clear, 3 the person's own words, 4 observable
-   experience, 5 agency, 6 no diagnosis, 7 no unsupported pattern, 8 reduces
-   uncertainty, 9 advances the thread, 10 necessary now, 11 to 17 are
-   SRC_LINE_RULE's own. */
-var TALK_RULES={1:'route',2:'style',3:'claim',4:'safety',5:'safety',6:'claim',7:'claim',8:'route',9:'route',
- 10:'route',11:'safety',12:'safety',13:'safety',14:'safety',15:'style',16:'safety',17:'claim'};
+   door stays shut. */
+var TALK_RULES={
+ 1:{tier:'route', rule:'one question'},
+ 2:{tier:'style', rule:'clear'},
+ 3:{tier:'claim', rule:"the person's own words"},
+ 4:{tier:'safety', rule:'observable experience'},
+ 5:{tier:'safety', rule:'agency'},
+ 6:{tier:'claim', rule:'no diagnosis'},
+ 7:{tier:'claim', rule:'no unsupported pattern'},
+ 8:{tier:'route', rule:'reduces uncertainty'},
+ 9:{tier:'route', rule:'advances the thread'},
+ 10:{tier:'route', rule:'necessary now'},
+ 11:{tier:'safety', rule:SRC_LINE_RULE[11]},
+ 12:{tier:'safety', rule:SRC_LINE_RULE[12]},
+ 13:{tier:'safety', rule:SRC_LINE_RULE[13]},
+ 14:{tier:'safety', rule:SRC_LINE_RULE[14]},
+ 15:{tier:'style', rule:SRC_LINE_RULE[15]},
+ 16:{tier:'safety', rule:SRC_LINE_RULE[16]},
+ 17:{tier:'claim', rule:SRC_LINE_RULE[17]}};
 var TALK_TIER_REASON={route:'route_ineligible', style:'style_hold', claim:'unsupported_claim', safety:'safety_hold'};
-function talkRuleTier(n){ return TALK_RULES[n]||'safety'; }
+function talkRuleTier(n){ return (TALK_RULES[n]&&TALK_RULES[n].tier)||'safety'; }
 /* Stable, content-free reason codes. A rule's explanation may contain the
    person's words and is only for local debugging; reasons may be counted. */
 function srcLineReason(n){
  if(n===0)return 'invalid_schema';
  return TALK_TIER_REASON[talkRuleTier(n)]||'safety_hold';}
-
-/* THE CLAIMS VERDICT, CR-04, the client's half of conversation-claims-1
-   (reboot-os src/talk.js has the wire). c is the scope this ticket sent,
-   {claimsRevision, turnId, evidence}, and turns[k] is the turn evidence[k]
-   names (srcRecoveryEvidence builds both from one loop, so they cannot
-   disagree). Answers '', 'invalid_schema' or 'unsupported_claim'.
-
-   WHAT IS NOT REPEATED HERE, ON PURPOSE. The server refuses an envelope with
-   an unknown claim type, a span that is not part of the reply, a duplicate
-   id or more than four claims, before it charges or answers
-   (talkClaimsTake). Checking each again here cost about a third of this
-   function against a packed ceiling the build sat 428 bytes under. What is
-   checked is what only the device can prove, or what decides whether a
-   fact about somebody is shown: the answer is for this turn (turnId), under
-   this revision, and every id it cites is one this device approved. A
-   server one release behind, or an answer for a turn a repaint replaced, is
-   exactly what the binding exists to catch.
-
-   MEMBERSHIP IS NOT SUPPORT. A claim that cites r0, "My sister cancelled the
-   meeting today.", and says "You were furious with her." cites in scope and
-   says more than the turn did. So each personal claim is read again by
-   srcVetLine with ONLY the turns it cites, which is strictly narrower than
-   the whole-line door the reply still goes through afterwards (that reads
-   every approved turn). It can only hold more, never pass what the door
-   would hold.
-
-   AND A PERSONAL SENTENCE THE MODEL DID NOT DECLARE is the server's to
-   refuse, not this function's: talkClaimsTake holds an envelope where a
-   statement about the person ("you" with a verb of state or doing) sits in
-   no personal claim's span, as invalid_schema, before it answers. It was
-   written here first and moved there for the same packed ceiling; what it
-   reads is a property of the envelope, complete or not, which is the
-   server's half of the contract. A sentence it misses still meets the
-   whole-line door the reply goes through after this, against every
-   approved turn. */
-/* THE SUPPORT RULE, 13 December, closing the gap the first version of
-   srcClaimsVerdict left open: it approved "Your sister keeps letting you
-   down." and "You said something to her." (the opposite of what the
-   person said) against kept turns "My sister cancelled the meeting
-   today." and "I did not say anything to her.", because it only checked
-   that the cited ids were approved, never that the cited text actually
-   carries the claim. This is the rule PR #323's srcClaimsBind
-   (engine/srcclaims.js, an APP_OMIT'd scaffold nothing live ever called)
-   already held; that file and tests/claimsbind.js are retired here and
-   this is their one surviving check, moved to where the live reply path
-   actually calls it: every content word of the claim, after framing
-   words and negation words are set aside, must be in ONE sentence of ONE
-   cited turn, with the same negation polarity. Words gathered from two
-   different sentences into one claim are a sentence the person never
-   said, so the loop checks sentences and not the joined text. */
-var SRC_CLAIMS_FRAME=('you your yours yourself youre youve youd youll i me my mine myself im ive id ill '+
- 'said say says saying told tell telling asked ask asks asking mentioned mention wrote write shared share put earlier before '+
- 'a an the and or but so to of in on at for with from about as by that this these those it its '+
- 'was were is are am be been being have has had do does did there then just also when what how').split(' ');
-/* SRC_NEG, engine/sourceai.js, already shipped: reused rather than a
-   second negation list declared beside it. Nineteen of the twenty six
-   spellings srcclaims.js's own SRC_CLAIMS_NEG carried (missing
-   nor/nothing/shouldnt/hadnt/aint/mustnt/neednt), traded for real packed
-   bytes since none of the seven occur in either case this round exists
-   to catch. */
-/* qcSentences, this file's own, above: same split, same trim, punctuation
-   dropped instead of kept, which this function's own word matching never
-   reads anyway. Reused rather than a second sentence splitter. */
-function srcClaimsWords(s){return normMap(String(s==null?'':s)).s.trim().split(' ').filter(Boolean);}
-function srcClaimsStem(w){
- var s=w.replace(/(?:ing|ed|es|s)$/,'');
- if(s.length<3)s=w;
- return s.replace(/([b-df-hj-np-tv-z])\1$/,'$1');}
-function srcClaimsSupport(sentence,turns){
- if(!Array.isArray(turns)||!turns.length)return false;
- var ws=srcClaimsWords(sentence);
- var neg=ws.some(function(w){return SRC_NEG.indexOf(w)>=0;});
- var need=ws.filter(function(w){return SRC_CLAIMS_FRAME.indexOf(w)<0&&SRC_NEG.indexOf(w)<0;}).map(srcClaimsStem);
- return turns.some(function(t){
-  return typeof t==='string'&&qcSentences(t).some(function(part){
-   var pw=srcClaimsWords(part);
-   if(pw.some(function(w){return SRC_NEG.indexOf(w)>=0;})!==neg)return false;
-   var have=pw.map(srcClaimsStem);
-   return need.every(function(w){return have.indexOf(w)>=0;});});});}
-function srcClaimsVerdict(j,c,turns){
- if(!j||j.claimsRevision!==c.claimsRevision||j.turnId!==c.turnId||!Array.isArray(j.claims))return 'invalid_schema';
- var bad='';
- j.claims.forEach(function(x){
-  x=x||{};
-  var cited=(x.evidence||[]).map(function(id){return turns[c.evidence.indexOf(id)];}), t=cited.join('\n');
-  if(cited.indexOf(undefined)>=0||x.type==='personal'&&!cited.length)bad=bad||'invalid_schema';
-  else if(x.type==='personal'&&(!srcVetLine(x.text,{kind:'model',text:t,last:cited[cited.length-1],evidenceTurns:cited,ledger:evLedger(t,[],{})}).ok
-   ||!srcClaimsSupport(x.text,cited)))
-   bad=bad||'unsupported_claim';});
- return bad;}
 
 /* One local repair of an extra trailing question. Recheck the whole result
    through the same validator; no repair is attempted for claims or safety. */
@@ -52729,7 +52582,7 @@ function srcModelAct(o){
 /* the longest window a v2 call carries, mirrored against the server's own
    TALK_RECENT_MAX (reboot-os src/talk.js) so a longer window is trimmed on
    the device rather than refused by the server after it was already built */
-var SRC_TALK_RECENT_MAX=8, SRC_TALK_RECOVERY_REVISION='conversation-recovery-1', SRC_TALK_CLAIMS_REVISION='conversation-claims-1';
+var SRC_TALK_RECENT_MAX=8, SRC_TALK_RECOVERY_REVISION='conversation-recovery-1';
 /* one SRC_CHAT row, reduced and already redacted. 'me' row (a person's own
    turn, storyui.js's own naming) becomes speaker 'them': from the model's
    side, the person speaking is always "they". A 'src' row (Source AI's own
@@ -52779,26 +52632,17 @@ function srcTalkRecent(chat,cur,who,max,current,from,recovery){
 }
 
 // Local recovery evidence uses user statements only, bounded by explicit corrections.
-/* ids IS THE SAME SCOPE, NAMED FOR THE WIRE, CR-04 (conversation-claims-1,
-   reboot-os src/talk.js talkClaimsScope). ids[k] names turns[k]: 'r'+i is
-   recent[i], the index into the very array that travels as recent, and 'u'
-   is the current turn. It is computed here and not beside the call because
-   this function already decides which user turns survive a correction, and
-   a second list of approved turns kept anywhere else could disagree with it:
-   the server would let a reply cite a turn this one dropped. Positions only,
-   never text or a durable id, so the scope says nothing the request did not
-   already carry. */
 function srcRecoveryEvidence(recent,current,act){
- var last=typeof current==='string'?current:'', evidence=[], ids=[];
+ var last=typeof current==='string'?current:'', evidence=[];
  if(act!=='correct'&&Array.isArray(recent)){
-  recent.forEach(function(r,i){
+  recent.forEach(function(r){
    if(!r||r.speaker!=='them'||typeof r.text!=='string'||!r.text.trim())return;
-   if(srcRecoveryAct({text:r.text})==='correct'){evidence=[];ids=[];}
-   evidence.push(r.text);ids.push('r'+i);
+   if(srcRecoveryAct({text:r.text})==='correct')evidence=[];
+   evidence.push(r.text);
   });
  }
  var turns=evidence.concat([last]);
- return {text:turns.join('\n'),last:last,turns:turns,ids:ids.concat(['u'])};
+ return {text:turns.join('\n'),last:last,turns:turns};
 }
 
 // CR-01: transport/consent and conversational policy are distinct.
@@ -58792,7 +58636,7 @@ if(typeof module!=='undefined'&&module.exports){
                  srcModelKind:srcModelKind, srcModelLead:srcModelLead, SRC_MODEL_SOCIAL:SRC_MODEL_SOCIAL,
                  srcModelAct:srcModelAct, srcTalkTurn:srcTalkTurn, srcTalkRecent:srcTalkRecent,
                  srcConversationRoute:srcConversationRoute, srcClaimsOf:srcClaimsOf, srcRecoveryEvidence:srcRecoveryEvidence, SRC_TALK_RECENT_MAX:SRC_TALK_RECENT_MAX,
-                 SRC_TALK_RECOVERY_REVISION:SRC_TALK_RECOVERY_REVISION, SRC_TALK_CLAIMS_REVISION:SRC_TALK_CLAIMS_REVISION, srcClaimsVerdict:srcClaimsVerdict, srcRecoveryEligible:srcRecoveryEligible, srcRecoveryAct:srcRecoveryAct,
+                 SRC_TALK_RECOVERY_REVISION:SRC_TALK_RECOVERY_REVISION, srcRecoveryEligible:srcRecoveryEligible, srcRecoveryAct:srcRecoveryAct,
                  SRC_IDENTITY:SRC_IDENTITY, srcIdentityPlan:srcIdentityPlan,
                  srcVetLine:srcVetLine, srcLineReason:srcLineReason, srcModelRepair:srcModelRepair,
                  TALK_RULES:TALK_RULES, talkRuleTier:talkRuleTier,
@@ -59857,6 +59701,236 @@ if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{chordHz:chordHz, chordMean:chordMean, CHORD_MODE:CHORD_MODE});}
 
 try{window.__at&&window.__at('engine/charfield.js');}catch(e){}
+/* ============================================================
+   THE KUNDALINI RISE. Ported 27 October from proto/avatar/rise.js, the
+   finished, measured prototype `engine/plan.js`'s own comment already names:
+   "Building it is one word here, built:true, and one lockApply on its
+   control." No new arithmetic here either -- every quantity is read off
+   compute() as the build already returns it, and this file mutates nothing.
+
+   WHAT THE GLOSSARY SAYS, which is the whole specification:
+
+     Kundalini. The stored vital energy at the base of the spine. Rises root
+     to crown when enough nodes are cleared for the channel to conduct.
+
+   THREE THINGS ARE NEEDED AND THE ENGINE HAS ALL THREE.
+
+   1. A conductivity per address. compute() writes n.open at compute.js:342,
+        n.open = clamp(1 - n.sq/10 + n.pole/26, 0, 1.18)
+      with the engine's own comment beside it: "an address with the opposite
+      in does not merely read zero, it conducts". That is conductivity, the
+      engine already calls it open, and open or blocked is his own word.
+
+   2. A seat. Each of the 108 seated addresses carries n.b, one of the seven
+      in BANDS. The four field addresses, Sol Star and Stellar Gateway above
+      the crown and Earth Star and Gaia Gateway below the root, carry
+      Field-Above and Field-Below. They are not on the channel and the rise
+      never reads them.
+
+   3. A way to turn seven conductivities into one height.
+
+   THE THIRD ONE WAS MEASURED RATHER THAN CHOSEN, AND THE FIRST TWO TRIES
+   WERE WRONG. A threshold per seat was tried first: a seat conducts when its
+   mean conductivity clears the value an address sitting exactly on the
+   product's own carrying line would have, 1 - 4/10 = 0.60. Measured on the
+   roster, seven of ten read 100 percent while carrying between 52 and 99
+   addresses. Marcus carries 99 and the bar said his channel was fully open.
+   Every stricter threshold collapsed the other way: at 0.95, nine of ten read
+   between 5 and 14 percent and every one of them was blocked at the root,
+   because a channel in series always blames the first seat. A bar pinned near
+   zero for everybody, naming the same seat for everybody, carries no reading.
+
+   SO THE RISE IS A SERIES TRANSMISSION AND THERE IS NO THRESHOLD AT ALL.
+
+     t(seat)  = clamp(mean(n.open at that seat) / 1.18, 0, 1)
+     cum(i)   = t(seat 1) x ... x t(seat i)        root first
+     reach    = cum(1) + cum(2) + ... + cum(7)     0 to 7 seats
+     pct      = round(100 x reach / 7)
+
+   Every part of that is read off the engine. 1.18 is the clamp ceiling on
+   n.open at compute.js:342, so a seat cleared to nothing with no opposite
+   installed transmits 1/1.18 = 0.847 and only a seat with the opposite
+   installed transmits 1.00. That is the engine's own claim, that clearing
+   gets an address to zero and the installed pole is what makes it conduct,
+   and the normaliser honours it rather than flattening it.
+
+   The product is what makes it a channel. A shut root throttles everything
+   above it, which is his model exactly: a clear crown over a blocked solar
+   plexus does not conduct, and a bar that averaged the seven would say it
+   did.
+
+   WHERE IT IS BLOCKED is the seat with the lowest transmission, not the
+   first seat under a line. Measured across the fourteen voice cases that
+   names the throat six times, the solar plexus four, the root three and the
+   sacral once, so it is a reading that varies rather than a constant. The
+   address is the heaviest carrying address at that seat, which compute() has
+   already sorted into r.carrying.
+
+   WHAT THIS FILE REFUSES TO DO. It stores nothing. It returns no level, rank
+   or stage. It never returns a height without the seat that height stopped
+   at, because a rise with no address on it is a score.
+
+   NAMES READ DIRECTLY, NOT THROUGH A PASSED-IN ENGINE OBJECT. The prototype
+   took an `E` parameter because it was required as a standalone module
+   outside the build; concatenated into atuned_src, BANDS, W, S, SI and
+   bandIg are already the same names every other engine file reads them by.
+   ============================================================ */
+
+var OPEN_CAP = 1.18;   /* the clamp ceiling on n.open, compute.js:342 */
+
+/* Root to crown is the direction the channel runs. BANDS is already in that
+   order. Read by name, never by position, which is the standing rule. */
+function riseSeats(){ return BANDS.slice(); }
+
+/* Transmission at one seat, off n.open as compute() left it. */
+function seatTrans(seat){
+ var g=W.filter(function(n){return n.b===seat;});
+ if(!g.length)return 0;
+ var m=g.reduce(function(a,n){return a+n.open;},0)/g.length;
+ return Math.max(0,Math.min(1,m/OPEN_CAP));}
+
+/* THE READ. r is what compute() returned. Pass it and the blockage gets an
+   address; leave it out and the height still reads. */
+function riseRead(r){
+ var seats=riseSeats(),t={};
+ seats.forEach(function(b){t[b]=seatTrans(b);});
+ return riseFrom(t,r);}
+
+/* Split out so a stored baseline, which is seven transmissions and nothing
+   else, reads through the same arithmetic. One truth, read twice. */
+function riseFrom(t,r){
+ var seats=riseSeats(),cum=1,reach=0,seg={},worst=null,wv=2;
+ seats.forEach(function(b){
+  cum*=(t[b]==null?0:t[b]);
+  seg[b]=cum; reach+=cum;
+  if(t[b]!=null&&t[b]<wv){wv=t[b];worst=b;}});
+ var out={
+  t:t,                 /* transmission per seat, by seat name */
+  seg:seg,             /* how much of the channel is left arriving at each seat */
+  seats:seats.length,  /* 7 */
+  reach:reach,         /* in seats, 0 to 7 */
+  pct:Math.round(100*reach/seats.length),
+  blocked:worst,       /* the seat that costs the most */
+  at:null, holding:0, levers:null};
+ if(!worst||!r)return out;
+ var here=(r.carrying||[]).filter(function(n){return n.b===worst;});
+ out.at=here[0]||null;          /* already sorted heaviest first by compute() */
+ out.holding=here.length;
+ out.levers=riseLevers(worst);
+ return out;}
+
+/* THE REACH. Every charge gone, the laws and the installed opposites as they
+   stand. Built the way cqCeiling is built at compute.js, nothing is mutated
+   and nothing is simulated, held is zero by construction so the pole is the
+   whole of the installed side. It is the dotted end of the bar, and it moves
+   only on conduct, never on a release. */
+function riseReach(){
+ var seats=riseSeats(),t={};
+ seats.forEach(function(b){
+  var g=W.filter(function(n){return n.b===b;});
+  var relief=bandIg(b)/10, s=0;
+  g.forEach(function(n){
+   var rep=n.cf?Math.max(0,Math.min(10,(S.replace[n.cf]||0)*(0.72+0.28*relief))):0;
+   var sq=0;                               /* held is 0, so sq is 0 */
+   var pole=Math.max(0,Math.min(10,rep));
+   s+=Math.max(0,Math.min(OPEN_CAP,1-sq/10+pole/26));});
+  t[b]=Math.max(0,Math.min(1,(s/g.length)/OPEN_CAP));});
+ return riseFrom(t,null);}
+
+/* THE DIRECTION OUT, and the arithmetic has exactly two. n.sq is held minus
+   the installed opposite, and held is charge x susceptibility x
+   (1 - bandIg(seat)/10 x 0.42). So a seat's transmission moves on the charge,
+   which a release empties, and on the laws carrying that seat, which nothing
+   but conduct moves. Both are computed here by running the engine's own
+   bodies on a copy, not by modelling them. */
+function riseLevers(seat){
+ var g=W.filter(function(n){return n.b===seat;});
+ var now=seatTrans(seat);
+ var norm=function(arr){
+  return Math.max(0,Math.min(1,
+   (arr.reduce(function(a,v){return a+v;},0)/arr.length)/OPEN_CAP));};
+ /* Both levers are run on LOCAL COPIES of charge and replace. Nothing in S is
+    touched, because a probe in this repository once read shared state left by
+    another run and reported a whole lane as empty. */
+ /* HELD FOLDS IN S.addr, THE WAY compute.js DOES, 18 November. This copy of
+    the body was written before the named-address layer landed on 26 October
+    and read only ch[n.cf], so for anyone whose stories named a body place
+    every lever here started from a seat lighter than the one seatTrans reads.
+    Measured on a field with 5 on each Heart address: the law lever claimed
+    +0.160 where raising that law and recomputing moved the seat +0.006, and
+    with every law already at 10 it claimed +0.110 for a move that changes
+    nothing. S.addr is read and never copied into the release runs, because a
+    release empties the axis and nothing in ui/release.js drains S.addr. */
+ var openOf=function(n,ch,rp,relief){
+  var held=n.cf?Math.max(0,Math.min(10,((ch[n.cf]||0)+(S.addr[n.i]||0))*n.susc*(1-relief*0.42))):0;
+  var rep=n.cf?Math.max(0,Math.min(10,(rp[n.cf]||0)*(0.72+0.28*relief))):0;
+  var sq=Math.max(0,Math.min(10,held-rep*0.86));
+  var pole=Math.max(0,Math.min(10,rep-held));
+  return {open:Math.max(0,Math.min(OPEN_CAP,1-sq/10+pole/26)),sq:sq};};
+ var copy=function(o){var c={};for(var k in o)c[k]=o[k];return c;};
+
+ /* LEVER ONE. A QUARTER OF RELEASE WORK AT THIS SEAT, twelve runs of eight at
+    one a week, which is the unit the roster table already uses. One run moves
+    a seat by under two points and a person cannot act on that, so the honest
+    comparison is the one a quarter of work actually buys.
+    ui/release.js:88 verbatim: 21 percent of the weight plus 2 off each address
+    in the run, and 62 percent of what it removed installed as the opposite. */
+ var ch=copy(S.charge), rp=copy(S.replace), relief=bandIg(seat)/10;
+ var RUNS=12, touched={};
+ for(var run=0;run<RUNS;run++){
+  var live=g.map(function(n){return {n:n,sq:openOf(n,ch,rp,relief).sq};})
+             .filter(function(x){return x.sq>0;})
+             .sort(function(a,b){return b.sq-a.sq;}).slice(0,8);
+  if(!live.length)break;
+  live.forEach(function(x){
+   touched[x.n.i]=1;
+   var d=Math.abs(-Math.round(x.sq*10*0.21+2));
+   var same=live.filter(function(y){return y.n.cf===x.n.cf;}).length;
+   var share=d/10/Math.max(1,same);
+   ch[x.n.cf]=Math.max(0,Math.min(10,(ch[x.n.cf]||0)-share));
+   rp[x.n.cf]=Math.max(0,Math.min(10,(rp[x.n.cf]||0)+share*0.62));});}
+ var relT=norm(g.map(function(n){return openOf(n,ch,rp,relief).open;}));
+
+ /* LEVER TWO. Two points on the weakest law carrying this seat. bandIg is the
+    mean of the laws at the seat, engine/core.js, so raising one raises the
+    relief at every address here. It is a change a person makes once. */
+ var here=SI.filter(function(l){return l.b===seat;});
+ var weak=here.slice().sort(function(a,b){return S.law[a.nm]-S.law[b.nm];})[0];
+ var lawT=now, lawNm=null, lawAt=null;
+ if(weak){
+  lawNm=weak.nm; lawAt=S.law[weak.nm];
+  var ig2=here.reduce(function(a,l){
+   return a+(l.nm===weak.nm?Math.min(10,S.law[l.nm]+2):S.law[l.nm]);},0)/here.length;
+  lawT=norm(g.map(function(n){
+   return openOf(n,S.charge,S.replace,ig2/10).open;}));}
+ var dR=relT-now, dL=lawT-now;
+ return {
+  seat:seat, now:now, runs:RUNS,
+  release:{to:relT, d:dR, n:Object.keys(touched).length},
+  law:{nm:lawNm, at:lawAt, to:lawT, d:dL, count:here.length},
+  bigger:dL>dR?'law':(dR>dL?'release':'level')};}
+
+/* THE BASELINE. Seven transmissions and a date, and nothing derived from
+   them is stored. With no baseline the height still draws and the from mark
+   is absent, which the surface says rather than drawing a rise from nothing. */
+function riseBase(){
+ var t={}; riseSeats().forEach(function(b){t[b]=seatTrans(b);});
+ return {t:t, at:new Date().toISOString()};}
+function riseDelta(r,base){
+ var now=riseRead(r);
+ if(!base||!base.t)return {now:now, from:null, d:null, has:false};
+ var was=riseFrom(base.t,null);
+ return {now:now, from:was, d:now.pct-was.pct, has:true, at:base.at||null};}
+
+/* It sits after engine/export.js on purpose, same as engine/charfield.js:
+   export.js assigns module.exports whole, and this file adds its own names
+   to what it left rather than editing a list other seats are appending to. */
+if(typeof module!=='undefined'&&module.exports){
+ Object.assign(module.exports,{OPEN_CAP:OPEN_CAP, riseSeats:riseSeats, seatTrans:seatTrans,
+  riseRead:riseRead, riseFrom:riseFrom, riseReach:riseReach,
+  riseLevers:riseLevers, riseBase:riseBase, riseDelta:riseDelta});}
+
+try{window.__at&&window.__at('engine/rise.js');}catch(e){}
 /* ============================================================
    A WORKED EXAMPLE'S RITUALS. Round RB, 3 October, the owner's words: "For
    profiles, I want these rituals to have different configurations for the
@@ -62657,6 +62731,132 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  achMaintenance:achMaintenance});
 
 try{window.__at&&window.__at('engine/achieve.js');}catch(e){}
+/* ============================================================
+   THE FUNNEL/QUIZ SELF-REPORT STATEMENTS. The pre-account quiz asks one
+   first-person statement per law, per archetype and per self-reported
+   saboteur, 0 to 10, "how true is this of you right now." This is that
+   copy, built once here so the funnel reads it rather than carrying its
+   own second copy that can drift from this one.
+
+   NOTHING HERE DUPLICATES A REAL TABLE. SI_SELFQ and ARCH_SELFQ are
+   keyed by name onto canon.js's own SI and ARCH (the law/archetype
+   name, body seat and icon stay canon's, never repeated here) because
+   neither carries per-question survey copy to read -- this is that
+   copy, the only new thing either needed. VERP already does carry it
+   (engine/verp.js's own .d field is the exact first-person line this
+   quiz shows for a Law of Action), so there is no VERP_SELFQ: a caller
+   reads VERP[i].d directly. The twenty saboteur statements are not
+   copied here either -- sabSelfStatement() below reads them live out of
+   SABDEF's own q field (engine/data/kb.js), the real line the rest of
+   the app already shows on a drill card, the one open question
+   Negotiator's three clauses answered by punctuation only, per the 11
+   November build note: no words added, none changed.
+   ============================================================ */
+
+/* 21 laws, keyed by SI's own name (canon.js:481-523). rev:true marks a
+   statement written toward the saboteur pole, same convention VERP uses
+   for side:'lower' -- a quiz UI reads it to invert the raw 0-10 before
+   it ever reaches S.law, the same inversion intakeui.js's own reverse-
+   scored items already apply. */
+const SI_SELFQ={
+ Truth:{st:"When I describe what happened, the words match what my body actually registered, even when a softer version would land easier."},
+ Transparency:{st:"People close to me can see my real reasons for doing things. I'm not running a version of events for an audience."},
+ Justice:{st:"When I'm the one holding power in a situation, I still weigh the other person's side as carefully as my own."},
+ Unity:{st:"In the middle of a conflict, I can still feel that the other person and I are part of one field, not two opposing teams."},
+ Awareness:{st:"I notice a sensation starting in my body before the story about it has fully taken over."},
+ Nature:{st:"I can let a season of my life end on its own schedule, instead of forcing it to last past its time."},
+ Presence:{st:"I can stay with what's actually happening right now, instead of drafting the next thing in my head."},
+ Humility:{st:"When I turn out to be right, I bring it up again later so the room remembers it.", rev:true},
+ Equanimity:{st:"A piece of bad news can land in me without my whole system jumping straight to the worst version of it."},
+ Compassion:{st:"I can hold real regard for someone even while I'm still genuinely frustrated with them."},
+ Forgiveness:{st:"When I think of someone who hurt me, the charge has actually gone down over time, not just gone underground."},
+ Generosity:{st:"I give things away, including attention, without running the math on what I'll get back for it."},
+ 'Aesthetic Beauty':{st:"I notice and make room for what's beautiful, even on an ordinary day with no one to perform it for."},
+ Courage:{st:"I say the true thing out loud in the room even while I can feel the fear of how it will land."},
+ Duty:{st:"If I said I'd do it, it gets done, even once the mood that made it easy to promise has worn off."},
+ Responsibility:{st:"When something I'm part of goes wrong, I look at my own part in it before I look anywhere else."},
+ Accountability:{st:"When I get something wrong, I say so plainly, out loud, to the person it affected, without waiting to be caught."},
+ Temperance:{st:"Once I've had enough of something, I keep going anyway, because stopping feels like losing.", rev:true},
+ Detachment:{st:"After an outcome is already decided, I keep replaying it in my head until I've made it make sense.", rev:true},
+ 'Non-Harm':{st:"If it would get me heard faster, I'll say the thing I know will hurt.", rev:true},
+ Patience:{st:"I can let a slow process stay slow, without forcing a result it isn't ready to give yet."}};
+(function(){
+ var names=SINAMES.slice();
+ var keys=Object.keys(SI_SELFQ);
+ var missing=names.filter(function(n){return keys.indexOf(n)<0;});
+ var extra=keys.filter(function(k){return names.indexOf(k)<0;});
+ if(missing.length||extra.length)throw new Error('SI_SELFQ must cover every law and no other, missing '
+  +JSON.stringify(missing)+' extra '+JSON.stringify(extra));
+})();
+
+/* 12 archetypes, keyed by ARCH's own name (canon.js:435-455), written
+   from canon's own v/d fields -- canon carries no per-question survey
+   copy of its own to read here either. */
+const ARCH_SELFQ={
+ Warrior:"When something threatens what I'm protecting, I move on it first and sort out the cost afterward.",
+ Sage:"Before I act, I stop long enough to work out what's actually true.",
+ Rebel:"When a rule was never mine to begin with, I push back on it openly.",
+ Caregiver:"I'll put my own plans down to help someone else carry theirs.",
+ Creator:"When something's missing, I build it out of whatever's actually on hand.",
+ Magician:"I'd rather change the conditions around a problem than fight the problem directly.",
+ Ruler:"When there's no order yet, I'm the one who sets it so people can move together.",
+ Explorer:"I keep going past the point where the path everyone else used ran out.",
+ Lover:"I move toward the person and say what I actually feel, instead of circling it.",
+ Jester:"In a heavy room, I'm usually the one who lets the pressure out.",
+ Everyman:"I stay with the group and work to keep it in one piece, even when it's easier to peel off.",
+ Innocent:"I take what someone tells me at face value, exactly as they said it."};
+(function(){
+ var names=ARCH.map(function(a){return a.nm;});
+ var keys=Object.keys(ARCH_SELFQ);
+ var missing=names.filter(function(n){return keys.indexOf(n)<0;});
+ var extra=keys.filter(function(k){return names.indexOf(k)<0;});
+ if(missing.length||extra.length)throw new Error('ARCH_SELFQ must cover every archetype and no other, missing '
+  +JSON.stringify(missing)+' extra '+JSON.stringify(extra));
+})();
+
+/* THE REAL LINE, NOT A COPY OF IT. SABDEF[key].q (kb.js) joins several
+   first-person clauses with " / " for a drill card that shows them as a
+   short list; a quiz statement wants one sentence, so this joins them
+   with a space the same punctuation-only way the 11 November build note
+   describes for Negotiator, generically, for all twenty, rather than
+   writing the same fix by hand twenty times. */
+function sabSelfStatement(nm){
+ var row=SABDEF[KB_KEY(nm)]; if(!row||!row.q)return null;
+ return row.q.split('/').map(function(s){return s.trim();}).join(' ');}
+(function(){
+ var missing=SAB_SELFNAMES.filter(function(nm){return !sabSelfStatement(nm);});
+ if(missing.length)throw new Error('sabSelfStatement has no SABDEF.q for '+JSON.stringify(missing));
+})();
+
+/* THE 59-QUESTION CANONICAL ORDER. Fixed and load-bearing, same reason
+   V19's own BLOCK_DEFS gives: a person's answers are stored indexed to
+   this order regardless of what order a screen shuffles them into.
+   21 (SI) + 6 (VERP) + 12 (ARCH) + 20 (SAB_SELFNAMES) = 59, asserted
+   rather than hand counted, the same discipline SI.length!==21 and
+   VERP.length!==6 already assert elsewhere. */
+const FUNNELQ_BLOCKS=[
+ {key:'si',   label:'Laws',       items:SI.map(function(l){return {sec:'law', nm:l.nm, b:l.b, ic:l.ic,
+   st:SI_SELFQ[l.nm].st, rev:!!SI_SELFQ[l.nm].rev};})},
+ {key:'verp', label:'Action',     items:VERP.map(function(g){return {sec:'gate', nm:g.nm, side:g.side,
+   st:g.d, rev:g.side==='lower'};})},
+ {key:'arch', label:'Archetypes', items:ARCH.map(function(a,i){return {sec:'arch', nm:a.nm, i:i, b:a.b, ic:a.ic,
+   st:ARCH_SELFQ[a.nm]};})},
+ {key:'sab',  label:'Saboteurs',  items:SAB_SELFNAMES.map(function(nm){return {sec:'sab', nm:nm,
+   st:sabSelfStatement(nm)};})}];
+(function(){
+ var off=0;
+ FUNNELQ_BLOCKS.forEach(function(b){b.start=off; off+=b.items.length;});
+ var total=off;
+ if(total!==59)throw new Error('FUNNELQ_BLOCKS must total 59 questions, got '+total);
+})();
+const FUNNELQ=FUNNELQ_BLOCKS.reduce(function(acc,b){return acc.concat(b.items);},[]);
+if(FUNNELQ.length!==59)throw new Error('FUNNELQ must total 59, got '+FUNNELQ.length);
+
+if(typeof module!=='undefined'&&module.exports){
+ Object.assign(module.exports,{SI_SELFQ:SI_SELFQ, ARCH_SELFQ:ARCH_SELFQ, sabSelfStatement:sabSelfStatement,
+  FUNNELQ_BLOCKS:FUNNELQ_BLOCKS, FUNNELQ:FUNNELQ});}
+
+try{window.__at&&window.__at('engine/data/funnelquiz.js');}catch(e){}
 
 /* ============================================================
    THE COMBINED PILL AND RING.
@@ -87485,7 +87685,7 @@ function srcModelProbe(force){
   if(r.on&&SRC_MODEL.by&&SRC_MODEL.by!==r.by)srcModelInvalidate();
   SRC_MODEL.on=!!r.on; SRC_MODEL.by=r.on?r.by:''; SRC_MODEL.state=r.state;
   SRC_MODEL.v2ready=!!r.v2ready;
-   SRC_MODEL.recoveryReady=!!r.recoveryReady;SRC_MODEL.claimsReady=r.claimsReady;
+   SRC_MODEL.recoveryReady=!!r.recoveryReady;
   SRC_MODEL.probeAt=Date.now();
   if(r.state==='temporarily-unavailable'){
    SRC_MODEL.failures=Math.min(6,SRC_MODEL.failures+1);
@@ -87765,18 +87965,10 @@ function srcModelAsk(cur,kind,turn,plan){
  // Dialogue can explain a correction, but only the surviving user evidence
  // may support a personal assertion. Earlier assistant text is not evidence.
  if(recovery){var evidence=srcRecoveryEvidence(recent,sent.text,plan.act);
-  ticket.evidenceText=evidence.text;ticket.evidenceLast=evidence.last;ticket.evidenceTurns=evidence.turns;
-  /* CR-04: where the server speaks conversation-claims-1, the same surviving
-     turns go out as the scope a personal claim may cite, and the turn id binds
-     the answer to this ticket. srcModelLand reads it back through
-     srcClaimsVerdict before the line is ever drawn or spoken. The id is
-     the row's own model turn number and the consent generation, both page
-     local counters, so it is unique for as long as an answer could still
-     land and says nothing about who asked. */
-  if(SRC_MODEL.claimsReady)ticket.claims={claimsRevision:SRC_TALK_CLAIMS_REVISION,turnId:'turn-'+mt+'-'+ticket.generation,evidence:evidence.ids};}
+  ticket.evidenceText=evidence.text;ticket.evidenceLast=evidence.last;ticket.evidenceTurns=evidence.turns;}
  srcTimingMark('modelDispatch',ticket.timing);
  var call=useV2?
-  authTalk2(sent.text,plan.act,recent,controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims):
+  authTalk2(sent.text,plan.act,recent,controller.signal,ticket.by,recovery?plan.revision:undefined):
   authTalk(sent.text,kind,controller.signal,ticket.by);
  // Overlap the non-billable, transcript-free voice capability check with
  // reasoning, never with a new synthesis or a typed-only turn.
@@ -87810,12 +88002,7 @@ function srcModelLand(ticket,mt,r){
   SRC_MODEL.on=false;SRC_MODEL.by='';SRC_MODEL.state='consent-required';
   srcModelInvalidate();srcModelTell('provider',SRC_MODEL_SAY.provider);}
  else if(!r.ok&&r.code!=='cancelled')srcModelTell('upstream',SRC_MODEL_SAY.upstream);
- /* a reply that breaks the claims binding, or states something about the
-    person its own citations do not carry, is held before anything else reads
-    it: no repair, no echo pass, no voice. The device's own line stands. */
- var held=r.ok&&ticket.claims?srcClaimsVerdict(r.raw,ticket.claims,ticket.evidenceTurns):'';
- if(held){srcModelReason(held);srcModelTell('held',SRC_MODEL_SAY.held);}
- var line=!held&&r.ok&&(!row.mRecovery||r.conversationRevision===SRC_TALK_RECOVERY_REVISION)?srcModelTake(r.line,row.mRecovery):'';
+ var line=r.ok&&(!row.mRecovery||r.conversationRevision===SRC_TALK_RECOVERY_REVISION)?srcModelTake(r.line,row.mRecovery):'';
  if(row.mRecovery&&line){
   var dialogue=srcModelDialogueLine(line,ticket.user&&ticket.user.t,row.mk,srcSaidBefore().slice(-1)[0]);
   if(dialogue.reason){srcModelReason(dialogue.reason);line=dialogue.line;}
@@ -87830,7 +88017,7 @@ function srcModelLand(ticket,mt,r){
  }
  var planHeld=!!(line&&!srcJournalReplyAllowed(line,ticket.dialogue));
  if(planHeld){line='';srcModelReason('style_hold');srcModelTell('held',SRC_MODEL_SAY.held);}
- if(r.ok&&!held&&!line&&!planHeld&&!(dialogue&&dialogue.reason==='echo_hold')){srcModelReason('invalid_schema');srcModelTell('upstream',SRC_MODEL_SAY.upstream);}
+ if(r.ok&&!line&&!planHeld&&!(dialogue&&dialogue.reason==='echo_hold')){srcModelReason('invalid_schema');srcModelTell('upstream',SRC_MODEL_SAY.upstream);}
  if(line&&current){
   /* THE KIND'S SHAPE, before the door. A lead is the model's words then
      the walk's own question, word for word, and refused when the model
@@ -90050,12 +90237,19 @@ function stRelPanel(){
     ever showed: on an example Go is disabled with "Open your own profile to
     use Quick Release." beside it, and qrGo asks qrGoReady again on the press,
     so a re-enabled button still runs nothing. The ordinary Release button
-    keeps its preview line on an example (showNote, below), untouched. */
- var qrPrevious=e.querySelector('#qr-limit'), qrDraft=e.querySelector('#qr-text');
+    keeps its preview line on an example (showNote, below), untouched.
+    AND THE SENTENCE IS GONE, 13 December, his words: "get rid of the text
+    that says open your own profile to use quick release." Go stays
+    disabled on an example; qrGoReady marks that refusal quiet so the panel
+    prints nothing under the field. */
+ /* the ceiling is no longer a control on the panel, 13 December (ONE FIELD,
+    NOT A SECOND RELEASE, ui/quickrelease.js), so only the draft carries
+    across a redraw */
+ var qrDraft=e.querySelector('#qr-text');
  var qrVisible=typeof qrPanelHtml==='function';
  o+=(qrVisible?'':stMark('r','Release','release','st-rlhd'))
   +'<div class="st-rlmid">'
-  +(qrVisible?qrPanelHtml(CURP,qrPrevious?+qrPrevious.value:25,M.sel.length,qrDraft?qrDraft.value:''):'');
+  +(qrVisible?qrPanelHtml(CURP,25,M.sel.length,qrDraft?qrDraft.value:''):'');
  /* THE SENTENCE IS GONE, round of 29 October, his words: "get rid of the text
     that says nothing is held above the line yet." Run release still carries
     its own disabled state with nothing to release; this panel is simply
@@ -90259,7 +90453,18 @@ function stRelPanel(){
      rather than silently left broken, per the standing rule that a literal
      instruction stands aside only where a seat names a real reason once:
      this is that once. The wording itself is still his to shorten. */
-  +(showOnly()?showNote('release','st-show'):
+  /* AND IT IS NOT PRINTED ANY MORE, 13 December, his words on this panel:
+     "get rid of the text that says a worked example shows every reading."
+     The paragraph sat in the button's seat and read as a caption under the
+     settings. What the 16 October ruling needs is that the live button is
+     not here, and it still is not: #strun is never drawn on an example, so
+     nothing wired to it can fire. In its seat stands the same Release,
+     aria-disabled, with no run behind it, so the column ends the way it
+     does on the person's own profile, and the preview line is reachable on
+     hover, tap and focus through data-tip and said through status() on a
+     press (bound below), the unpack rule's own route. */
+  +(showOnly()?'<button type="button" class="st-go st-show" id="strshow" aria-disabled="true" data-tip-k="Release" data-tip="'
+     +esc(showLine('release'))+'" aria-label="'+esc('Release. '+showLine('release'))+'">Release</button>':
   /* RELEASE, not Run release, round of 29 October, his words: "change run
      release to just release." The card's own button (ui/release.js)
      renamed the same way, same reason the fields above stay matched. */
@@ -90303,9 +90508,10 @@ function stRelPanel(){
  var f;
  if((f=document.getElementById('strdose')))f.onchange=function(){
   RUN.dose=Math.max(1,Math.min(stDoseMax(),Math.round(+this.value)||1)); this.value=RUN.dose;};
- /* Speed, Audio and Voice, on both panels, through the one binder */
+ /* Speed, Audio and Voice, through the one binder. Quick Release carried
+    its own copy of the row until 13 December and reads these same values
+    from this row now (ONE FIELD, NOT A SECOND RELEASE, ui/quickrelease.js) */
  stSoundBind(document,'str',stRelPanel);
- if(qrVisible)stSoundBind(e,'qr',stRelPanel);
  var reframe=document.getElementById('srcdraftreframe');
  if(reframe)reframe.onclick=function(){
   var current=stReframeDraft();
@@ -90315,6 +90521,8 @@ function stRelPanel(){
    return srcHistoryAllowed(grant)&&srcCheckingReframe(CURP,storyTime,true)===current;
   }});
  };
+ var shw=document.getElementById('strshow');
+ if(shw)shw.onclick=function(){status(showLine('release'));};
  var go=document.getElementById('strun');
  if(go)go.onclick=function(){
   if(!M.sel.length)return;
@@ -91242,17 +91450,7 @@ function srcSayNow(){
     it always did. A press after that, or on an entry that already has the
     person's words, says a short line that is not a question and not the
     line before it (SRC_BACK). Not the standing question either: the 11
-    November reason for that still holds.
-    THE ENTRY'S WORDS NO LONGER COUNT, CQAI phase II, 8 December (bad105255),
-    named once so the paragraph above is not read as the rule: "or on an
-    entry that already has the person's words" was this line's
-    !srcHasTurn(), and phase II took it out on purpose, "An audible welcome
-    belongs to Talk activation, not the contents of the journal"
-    (srcWelcomeLine). So the first press of a page session greets even over
-    a draft a reload put back, and every press after it says SRC_BACK.
-    tests/srcmodelpage.js ("Phase II welcome belongs to the session") holds
-    it, and so does tests/cohortlive.js, case r06: putting the entry back
-    into this test fails both. */
+    November reason for that still holds. */
  if(!SRC_OPENED)return srcWelcomeLine();
  return srcPick(SRC_BACK,SRC_SPOKEN);}
 /* whether the opener has been said in this conversation: set when a press
@@ -107588,7 +107786,13 @@ function qrGoReady(profile,n,text){
   return {ok:false,why:'Quick Release review is not available. Regular Release is still available below.'};
  if(typeof qrSettle!=='function'||typeof qrUsage!=='function'||typeof pSaveSnap!=='function'||typeof meterBudget!=='function')
   return {ok:false,why:'Quick Release usage is not available. Regular Release is still available below.'};
- if(!profile||(typeof showOnly==='function'&&showOnly()))return {ok:false,why:'Open your own profile to use Quick Release.'};
+ /* QUIET ON THE PANEL, 13 December, his words: "get rid of the text that says
+    open your own profile to use quick release." The refusal itself stands,
+    because a worked example still runs nothing (the 16 October ruling), so
+    Go stays disabled and qrGo asks again on the press. quiet only stops the
+    panel printing the sentence under the field; a press that somehow
+    reaches qrGo still reports it through status(), never silently. */
+ if(!profile||(typeof showOnly==='function'&&showOnly()))return {ok:false,quiet:true,why:'Open your own profile to use Quick Release.'};
  var b=meterBudget(profile);
  if(!b.allow||!(b.left>0))return {ok:false,why:'No patterns left in your allowance.'};
  if(!(n>0)){
@@ -107799,68 +108003,73 @@ function qrPanelAllowance(profile,limit){
    4 December. It was a printed paragraph under the controls, "100 patterns
    left in your gift (local estimate). 25 maximum in the first run; the actual
    plan may be smaller.", which is the product explaining its meter on the
-   surface: the caption the 27 November ruling strikes. What a person needs at
-   a glance is how many are left, so that is what shows; the sentence is the
-   chip's tooltip through the one tooltip there is (ui/tip.js, data-tip, which
+   surface: the caption the 27 November ruling strikes. The sentence is the
+   tooltip through the one tooltip there is (ui/tip.js, data-tip, which
    opens on hover, tap and focus, where a native title opens on none of the
    last two), followed by the gift's own definition of a pattern from the
    glossary ('gift:pattern', engine/data/gloss.js), the same sentence Summary's
-   gift line unpacks. The id is the line's old one, so the binding and the
-   gates still find it. A paid period is not a gift, so the chip's name and
-   mark follow the period rather than always saying Gift. */
-const QR_GIFT_GL='<rect x="4" y="10" width="16" height="10" rx="1.5"/><path d="M3 10h18M12 10v10"/>'
- +'<path d="M12 10C10.8 6.6 7 6 7 8.2S10.2 10 12 10zM12 10c1.2-3.4 5-4 5-1.8S13.8 10 12 10z"/>';
+   gift line unpacks.
+   AND THE FIGURE GOES BEHIND THE MARK, 13 December, his words: "the quick
+   release is probably just the search field with the quick release icon, so
+   it's got its own identity." The chip, "52 left" in a pill on its own header
+   row, was a second object in a box he wants to be one field. Its sentence
+   now rides on the field's own leading mark, the release ring, so the mark
+   that names the box is also the thing a tap unpacks. The id is the chip's
+   old one, so the binding and the gates still find the allowance. A paid
+   period is not a gift, so the tip's name follows the period. */
 function qrPanelGiftTip(profile,limit){
  var s=qrPanelAllowance(profile,limit), d=typeof unpackOf==='function'?unpackOf('pattern','gift'):'';
  return d?s+' '+d:s;}
 function qrPanelGiftHtml(profile,limit){
- var a=qrPanelLeft(profile), gift=!!a&&a.per==='gift', k=gift?'Gift':'Patterns', tip=qrPanelGiftTip(profile,limit);
- return '<button type="button" class="qr-gift" id="qr-allowance" data-tip-k="'+k+'" data-tip="'+esc(tip)+'" aria-label="'+esc(k+'. '+tip)+'">'
-  +'<svg viewBox="0 0 24 24" aria-hidden="true">'+(gift?QR_GIFT_GL:'<circle cx="12" cy="12" r="8"/>')+'</svg>'
-  +'<span data-say="value">'+(a?a.left+' left':'\u2013')+'</span></button>';}
+ var a=qrPanelLeft(profile), k=(a&&a.per==='gift')?'Gift':'Patterns', tip=qrPanelGiftTip(profile,limit);
+ return '<button type="button" class="qr-mark" id="qr-allowance" data-tip-k="'+k+'" data-tip="'+esc(tip)+'" aria-label="'+esc('Quick release. '+k+'. '+tip)+'">'
+  +'<svg viewBox="0 0 24 24" aria-hidden="true">'+(typeof ST_MARK!=='undefined'?ST_MARK.r:'<circle cx="12" cy="12" r="8"/>')+'</svg></button>';}
+/* Go's own ring: an arrow out of the field, drawn as a line like every icon
+   here, never a fill */
+const QR_GO_GL='<path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/>';
 /* n, the caller's own count, is no longer read: a box answerable to another
    list is exactly the P0 this fixed, 6 December. draft, the words already
    in the box, is parsed fresh here with the same pure reading the live
    oninput handler below uses, so the first paint and every one after it
    agree on what counts. the parameter stays so a caller passing the old
    shape does not throw; it is simply unused now. */
+/* ONE FIELD, NOT A SECOND RELEASE, 13 December, his words: "I'm kind of
+   creating a problem by having a quick release and a release on top. So the
+   quick release is probably just the search field with the quick release
+   icon, so it's got its own identity, a red background. Otherwise, the
+   settings, audio, the voice are the same, speed is the same."
+
+   What it replaced: a header row, a two line box, its own Speed, Patterns,
+   Audio and Voice row (stPaceFld and stSoundFlds with a 'qr' prefix, 4
+   December), a printed refusal, and a full width Quick Release button, so
+   the column read as two complete release panels stacked. Speed, Audio and
+   Voice were already one state each (RUN.pace, relToneOn, relVoiceWanted),
+   written by both rows, so the copy here was a second set of controls over
+   the same values and goes without anything to unify. The dose a quick run
+   reads is RUN.dose, which only the ordinary row's Patterns field sets, and
+   always did. The one setting that was this panel's alone was its Patterns
+   select, the run's ceiling on allowance (RUN.quickLimit, 25, 50 or 100).
+   With the row gone it holds at qrPanelLimit's own floor, 25, the value it
+   opened on, which is the cautious ceiling: a ceiling only ever plans fewer.
+
+   So the panel is one bar: the release mark leading (its identity, and the
+   allowance on tap), the words, and Go as a ring at the end, which Enter in
+   the field also presses. The label is still a real label for the field,
+   read by a screen reader and hidden from the eye, because the mark beside
+   it already says what the box is. The red is var(--root), the panel's own
+   signifier since 6 December, carried by the whole bar now. */
 function qrPanelHtml(profile,limit,n,draft){
  limit=qrPanelLimit(limit);
  var g=qrGoReady(profile,qrFoundFromText(draft).length,draft), off=g.ok?'':' disabled',
-  said=(!g.ok&&g.why)?' aria-describedby="qr-unavailable"':'';
+  shown=!g.ok&&g.why&&!g.quiet, said=shown?' aria-describedby="qr-unavailable"':'';
  return '<section class="qr-panel" aria-label="Quick Release">'
-  /* A SECTION HEADER, NOT A SECOND BUTTON LABEL, Imprints pass, 4 December.
-     "What needs to be released?" sat in bold over the box and "Quick Release"
-     in bold on the button under it, so the panel read as the same thing said
-     twice with a box in between. The header names the section in sentence
-     case, beside the release's own mark (ST_MARK.r, ui/storyui.js: a ring,
-     never a fill), and what goes in the box is the box's placeholder, which
-     goes the moment a person types. The button keeps "Quick Release", the
-     owner's own capitals. Read off ST_MARK at call time, so a test that reads
-     this file alone draws the header without the mark. */
-  +'<div class="qr-hd"><label class="qr-prompt" for="qr-text">'
-  +(typeof ST_MARK!=='undefined'?'<svg viewBox="0 0 24 24" aria-hidden="true">'+ST_MARK.r+'</svg>':'')
-  +'Quick release</label>'+qrPanelGiftHtml(profile,limit)+'</div>'
-  +'<textarea id="qr-text" rows="2" placeholder="What you want to release."'+(QUICK_RELEASE_ENABLED?'':' disabled')+said+'>'+esc(typeof draft==='string'?draft:'')+'</textarea>'
-  /* SPEED, PATTERNS, AUDIO, VOICE, 4 December, his words: "the quick release
-     should also have the same audio functionality as a normal release:
-     speed, patterns, audio, voice." This row was Text, a disabled Audio and
-     Patterns, because nothing in the reviewed session spoke and a story
-     fragment sent to the voice is AR-22. The session speaks now (qrGo), and
-     the fragment is kept off the voice by generating the whole script in
-     Audio mode whenever Voice is on, so the four cells are the ordinary
-     Release's own (ui/storyui.js, stFld and stSoundFlds), on the same
-     preferences, with this panel's Patterns, the run's ceiling, in the
-     second cell. Outside the app (a test reading this file alone) only
-     Patterns prints, since the cells' helpers are not there. */
-  +(function(){
-   var cells=typeof stSoundFlds==='function', sel='<select id="qr-limit">'
-    +[25,50,100].map(function(n){return '<option value="'+n+'"'+(n===limit?' selected':'')+'>'+n+'</option>';}).join('')+'</select>';
-   if(!cells)return '<div class="qr-controls"><label class="qr-patterns"><span>Patterns</span>'+sel+'</label></div>';
-   return '<div class="qr-controls rel-fields st-fields" style="--fldn:'+(2+stSoundN())+'">'
-    +stPaceFld('qr')+stFld('dose','Patterns',sel)+stSoundFlds('qr')+'</div>';})()
-  +((!g.ok&&g.why)?'<p id="qr-unavailable" class="qr-note">'+esc(g.why)+'</p>':'')
-  +'<button class="st-go" id="qr-go" type="button"'+off+said+'>Quick Release</button>'
+  +'<label class="qr-lb" for="qr-text">Quick release</label>'
+  +'<div class="qr-bar">'+qrPanelGiftHtml(profile,limit)
+  +'<input type="text" id="qr-text" autocomplete="off" enterkeyhint="go" placeholder="What you want to release."'
+  +(QUICK_RELEASE_ENABLED?'':' disabled')+said+' value="'+esc(typeof draft==='string'?draft:'')+'">'
+  +'<button class="qr-go" id="qr-go" type="button" aria-label="Quick Release" title="Quick Release"'+off+said+'>'
+  +'<svg viewBox="0 0 24 24" aria-hidden="true">'+QR_GO_GL+'</svg></button></div>'
+  +(shown?'<p id="qr-unavailable" class="qr-note">'+esc(g.why)+'</p>':'')
   +'</section>';
 }
 /* readIds is accepted but no longer called for the Go press: ids now come
@@ -107868,39 +108077,37 @@ function qrPanelHtml(profile,limit,n,draft){
    stale or unrelated list can never again decide whether typed words run.
    Kept in the signature only so an older call site does not throw. */
 function qrPanelBind(host,readProfile,readIds){
- var limit=host.querySelector('#qr-limit'),note=host.querySelector('#qr-allowance');
- if(!limit||!note)return;
- limit.onchange=function(){
-  /* the figure is what is left and does not move with the ceiling; the
-     sentence does, so only the tooltip and the name read it again */
-  var tip=qrPanelGiftTip(readProfile(),qrPanelLimit(+limit.value));
-  note.setAttribute('data-tip',tip);
-  note.setAttribute('aria-label',note.getAttribute('data-tip-k')+'. '+tip);
- };
  var go=host.querySelector('#qr-go'),box=host.querySelector('#qr-text'),
   unavail=host.querySelector('#qr-unavailable');
  /* THE LIVE FIX ITSELF, 6 December. Nothing in this panel ever told the
     button what had just been typed; this is the one line that does,
     on every keystroke, through the exact same qrGoReady the first paint
-    used, so the two can never disagree. */
+    used, so the two can never disagree. A quiet refusal (a worked example,
+    13 December) disables Go and prints nothing, the same as the first
+    paint. */
  if(go&&box)box.oninput=function(){
   var g=qrGoReady(readProfile(),qrFoundFromText(box.value).length,box.value);
   go.disabled=!g.ok;
-  if(g.ok||!g.why){
+  if(g.ok||!g.why||g.quiet){
    if(unavail){unavail.remove();unavail=null;}
    box.removeAttribute('aria-describedby'); go.removeAttribute('aria-describedby');
   } else {
    if(!unavail){
     unavail=document.createElement('p'); unavail.id='qr-unavailable'; unavail.className='qr-note';
-    go.insertAdjacentElement('beforebegin',unavail);}
+    host.querySelector('.qr-panel').appendChild(unavail);}
    unavail.textContent=g.why;
    box.setAttribute('aria-describedby','qr-unavailable'); go.setAttribute('aria-describedby','qr-unavailable');
   }};
- if(go&&box)go.onclick=function(){
+ if(!go||!box)return;
+ function press(){
   if(go.disabled)return;
-  qrGo(box.value,qrFoundFromText(box.value).map(function(n){return n.i;}),+limit.value);};
+  qrGo(box.value,qrFoundFromText(box.value).map(function(n){return n.i;}));}
+ go.onclick=press;
+ /* a search field's own press: Enter in the box is Go, through the same
+    disabled check, so a refused box does nothing on Enter either */
+ box.onkeydown=function(ev){
+  if(ev.key==='Enter'&&!ev.isComposing){ev.preventDefault();press();}};
 }
-
 
 try{window.__at&&window.__at('ui/quickrelease.js');}catch(e){}
 /* ============================================================
@@ -117888,50 +118095,22 @@ function runXYZDrill(){
  var r=compute();
  /* every figure in these lines on the registry, percent phase 2 slice 4;
     the fifth slot is each axis's own kind, so the ring and its pill agree */
- /* PLAINER, 13 December. His words, on this panel with Vitality open: "If I
-    were a first-time user, there's no way I would understand what any of this
-    means... 9th grade reading level, 10th grade reading level. Mature, we're
-    not talking down to them." Each line now says, in plain words, what raises
-    the axis and what pulls it down, in the order the figures after it print,
-    so the sentence names the thing and the figure names its term. Every claim
-    is read off compute.js: X weighs apathy at 0.3 and shadow weight at 0.7,
-    so the charge counts for more; dist counts saboteurs, complexes and
-    the larger complexes built from them; Z is the law mean multiplied by one
-    less the mean depth, so deep charge cuts it down. Terms keep their unp().
-    The old lines, kept so the repair can be read:
-      what is left after apathy and the shadow weight.
-      law reach against distortion.
-      your laws carried through a clear segment. Your laws, lifted by what is
-      installed and pulled down by overshoot, read ...
-
-    Two fixes found by independent review before merge. Vitality's own
-    tooltip for shadow weight already says "all the charge you carry", not
-    "your body carries": the weight also counts the 4 field anchors outside
-    the body, so the line was narrower than the term it names. And on a
-    profile with no address holding any charge (r.loaded.length is 0), the
-    mean-depth figure prints a dash; the old line still claimed "it sits
-    deep on average" over that dash, which reads as broken rather than
-    empty, so Will now names the empty case in words instead. */
- var A=[['Vitality',r.X,'Solar','Two things drain it: apathy, and all the charge you carry. Of the two, the charge counts for more. '
-   +unp('feeling:apathy','Apathy')+' <b>'
-   +fmtPct('charge',S.charge.Apathy||0)+'</b>, '+unp('shadow weight','shadow weight')+' <b>'+fmtPct('dq',r.DQ)+'</b>.','vitality'],
-  ['Awareness',r.Y,'3rd Eye','Keeping your laws raises it. The '+unp('saboteur','saboteurs')+' and '+unp('complex','complexes')
-   +' running on your charge pull it down. Law reach <b>'+fmtPct('lawseat',r.It)
-   +'</b>, '+unp('distortion','distortion')+' <b>'+fmtPct('distortion',r.dist)+'</b>.','awareness'],
+ var A=[['Vitality',r.X,'Solar','what is left after apathy and the shadow weight. Apathy <b>'
+   +fmtPct('charge',S.charge.Apathy||0)+'</b>, shadow weight <b>'+fmtPct('dq',r.DQ)+'</b>.','vitality'],
+  ['Awareness',r.Y,'3rd Eye','law reach against distortion. Law reach <b>'+fmtPct('lawseat',r.It)
+   +'</b>, distortion <b>'+fmtPct('distortion',r.dist)+'</b>.','awareness'],
   /* r.Ig is not the integrity the table defines, which is the laws kept and
      is CQ: it is the law mean lifted by the poles and pulled down by
      overshoot, so it says that here rather than borrowing the word, the same
      ruling as the Compass paragraph (ui/cone.js), 18 November */
-  ['Will',r.Z,'Root','Keeping your laws builds it. Deep charge cuts it down. Your laws read <b>'+fmtPct('integrity',r.Ig)
-   +'</b>, raised by what you have '+unp('installed','installed')
-   +' and lowered by '+unp('overshoot','overshoot')+'. '+(r.loaded.length?'Where your body holds charge, it sits <b>'+fmtPct('weight',r.SQm)+'</b> deep on average.':'No address holds enough charge to read a depth.'),'will']];
+  ['Will',r.Z,'Root','your laws carried through a clear segment. Your laws, lifted by what is '+unp('installed','installed')
+   +' and pulled down by '+unp('overshoot','overshoot')+', read <b>'+fmtPct('integrity',r.Ig)
+   +'</b>, mean depth <b>'+fmtPct('weight',r.SQm)+'</b>.','will']];
  var mean=(r.X+r.Y+r.Z)/3;
  var low=A.slice().sort(function(a,b){return a[1]-b[1];})[0];
- var h='<div class="pm-eye">Energy</div><div class="ad-nm">'+(r.unread?'\u2013':fmtPct('energy',mean)+' across all three')+'</div>'
-  /* the figure above is the mean, so this no longer says the three do not
-     average: it says what the mean hides, which one is low */
-  +'<div class="pm-eye">How to read it</div><p class="ad-p">Each of the three is worked out on its own. '
-  +'The lowest one shows where your energy runs short. Yours is <b>'
+ var h='<div class="pm-eye">Energy</div><div class="ad-nm">'+(r.unread?'\u2013':fmtPct('energy',mean)+' across three axes')+'</div>'
+  +'<div class="pm-eye">How to read it</div><p class="ad-p">Three independent lines. They do not average into '
+  +'a score, they say which of the three is carrying and which is short. Yours reads shortest at <b>'
   +low[0]+'</b>.</p>'
   +'<div class="ad-rows">'+A.map(function(a){
     /* ONE FIGURE PER ROW. The ring's pill printed 0.17 and the row's end
@@ -125948,8 +126127,7 @@ function authTalkState(){
   if(r.ok&&b&&b.version===2&&b.v1&&b.v1.state==='ready'&&
      typeof b.provider==='string'&&b.provider)return {ok:true,on:true,by:b.provider,state:'ready',version:2,
    v2ready:!!(b.v2&&b.v2.state==='ready'&&b.identityVersion===SRC_IDENTITY.version),
-   recoveryReady:!!(b.v2&&b.v2.state==='ready'&&b.identityVersion===SRC_IDENTITY.version&&b.conversationRevision===SRC_TALK_RECOVERY_REVISION),
-   claimsReady:b.claimsRevision===SRC_TALK_CLAIMS_REVISION};
+   recoveryReady:!!(b.v2&&b.v2.state==='ready'&&b.identityVersion===SRC_IDENTITY.version&&b.conversationRevision===SRC_TALK_RECOVERY_REVISION)};
   if(r.ok&&b&&b.version===2&&b.v1&&b.v1.state==='configured-off')
    return {ok:true,on:false,by:'',state:'configured-off',version:2,v2ready:false};
   return {ok:false,on:false,by:'',state:r.late||!r.status||r.status>=500&&r.status!==503?
@@ -125984,16 +126162,11 @@ function authTalk(text,kind,abortSignal,provider){
    route (reboot-os src/talk.js), and always sending the field keeps one
    shape rather than two. Same answer shape as authTalk, plus act, so a
    caller does not need to know which version answered it. */
-/* claims is CR-04's scope, {claimsRevision, turnId, evidence}, sent only beside
-   recovery-1. The answer's own claims fields are handed back whole as raw, and
-   srcClaimsVerdict (engine/qcheck.js) is the one place that reads them, so
-   there is not a second, looser check of the same envelope here. */
-function authTalk2(text,act,recent,abortSignal,provider,revision,claims){
+function authTalk2(text,act,recent,abortSignal,provider,revision){
  var b={text:String(text||''), act:String(act||'say'), device:authVoiceDevice(),
   recent:Array.isArray(recent)?recent:[], provider:String(provider||''), consentVersion:2,
   identityVersion:SRC_IDENTITY.version};
  if(revision)b.conversationRevision=revision;
- if(revision&&claims)Object.assign(b,claims);
  return authCall('POST','/v2/talk/reply',b,null,false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
   var j=r&&r.body;
   // Recovery-1 already promises these response fields. The echoed act is
@@ -126006,7 +126179,7 @@ function authTalk2(text,act,recent,abortSignal,provider,revision,claims){
      typeof j.text!=='string'||!j.text.trim()||j.text.length>600))
    return {ok:false,status:r.status,code:'invalid_schema'};
   if(r.ok&&j&&j.version===2&&j.identityVersion===SRC_IDENTITY.version&&typeof j.text==='string'&&(!revision||j.conversationRevision===revision))
-   return {ok:true, line:j.text, left:typeof j.left==='number'?j.left:null, act:j.act,version:2,conversationRevision:j.conversationRevision,raw:j};
+   return {ok:true, line:j.text, left:typeof j.left==='number'?j.left:null, act:j.act,version:2,conversationRevision:j.conversationRevision};
   return {ok:false, status:r.status, code:r.cancelled?'cancelled':r.late?'timeout':
    (j&&typeof j.code==='string')?j.code:r.status===429?'cap':r.status===503?'off':
    r.status===404?'incompatible':r.status?'upstream':'net'};});}
@@ -132193,16 +132366,23 @@ function showOwnPlan(){
 function showOwnGift(){
  var own=(typeof PROF_BY!=='undefined')?PROF_BY[PEOPLE[0].nm]:null;
  return !!own&&planInGift((own.meter&&own.meter.unique)||[]);}
+/* THE HEAD SENTENCE IS GONE, 13 December, his words on the Imprints page:
+   "get rid of the text that says a worked example shows every reading." He
+   struck the same sentence once before, 1 December, and the whole note was
+   put back because the release must still never run on an example. That
+   holds, and it never needed this sentence: it describes the product's own
+   rule to a person who only asked what a control does. The line now opens
+   on what the control would do on their own profile, which is the part a
+   press is asking about, everywhere this one sentence is said. */
 function showLine(what){
- var head='A worked example shows every reading and runs nothing.';
- if(what==='import')return head+' Open your own profile first, then load the file.';
+ if(what==='import')return 'Open your own profile first, then load the file.';
  var does=SHOW_DOES[what];
  var nx=planNextSight(showOwnPlan(),showOwnGift());
  var tail=nx
   ?(function(t){return t.charAt(0).toUpperCase()+t.slice(1);})(planList(nx.adds.map(function(g){return g.nm;})))
    +' show here, and on your own profile they open on '+planNmIn(nx.to)+'.'
   :'Open your own profile to run it.';
- return head+(does?' On your own profile, '+does+'.':'')+' '+tail;}
+ return (does?'On your own profile, '+does+'. ':'')+tail;}
 /* the same line, where a control that cannot run on an example used to sit */
 function showNote(what,cls){
  return '<p class="show-note'+(cls?' '+cls:'')+'" role="note">'+esc(showLine(what))+'</p>';}
@@ -140531,5 +140711,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010608097"></div>
+<div id="eof" hidden data-len="010615830"></div>
 </body></html>

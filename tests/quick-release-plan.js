@@ -119,7 +119,8 @@ const panelCode=qr.slice(qr.indexOf('var QUICK_RELEASE_ENABLED='));
 const panel=new Function(get(schema,'meterBudget','allow:a};}')+'\n'+get(src,'relPer',"return t?t.per:'';}")+'\n'+get(qr,'qrPlain','return t?t:null;\n}')+'\n'+panelCode+'\n'+[
  "var RUN_MAX=25, PLAN_BY={free:{per:'week'},one:{per:'month'},two:{per:'month'}}, p={meter:{unique:[]}}, allowance={source:'one',left:400};",
  "function meterGiftAt(){return null;} function planAllowance(){return allowance;}",
- "function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}",
+ /* the real esc (ui/component.js), quotes included, since the draft is an attribute value now */
+ "function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;');}",
  "return {p,html:qrPanelHtml,summary:qrPanelAllowance,bind:qrPanelBind,limit:qrPanelLimit,set:a=>allowance=a,flag:v=>QUICK_RELEASE_ENABLED=v,ready:qrGoReady};"
 ].join('\n'))();
 ok('paid period and native cap displayed',panel.summary(panel.p,100)==='400 patterns left this month, by local estimate. This run opens at most 25; your plan may open fewer.');
@@ -135,34 +136,32 @@ panel.set({source:'one',left:NaN});ok('invalid allowance fails closed',panel.sum
 panel.set({source:'one',left:400});
 panel.flag(false);
 const h=panel.html(panel.p,50);
-ok('header and exactly three count options',h.includes('>Quick release</label>')&&h.includes('placeholder="What you want to release."')&&(h.match(/<option/g)||[]).length===3&&h.includes('value="50" selected'));
-/* 4 December: the Text and Audio mode buttons are gone, replaced by the
-   ordinary Release's Speed, Audio and Voice cells (ui/storyui.js), which this
-   sandbox does not load, so only Patterns prints here; the browser gate
-   holds the four cells on the real page */
-ok('box and start disabled, no mode buttons, Patterns alone outside the app',/<textarea[^>]+disabled/.test(h)&&/id="qr-go"[^>]+disabled/.test(h)
- &&!/>Text<|>Audio</.test(h)&&/<label class="qr-patterns"><span>Patterns<\/span><select id="qr-limit">/.test(h));
-/* the allowance is a figure on a chip and its sentence the chip's tooltip,
-   Imprints pass, 4 December: no printed paragraph about the meter */
-ok('allowance is a chip: figure shown, sentence in data-tip, no printed line',/<button type="button" class="qr-gift" id="qr-allowance" data-tip-k="Patterns" data-tip="400 patterns left this month, by local estimate\. This run opens at most 25;[^"]*"/.test(h)&&/<span data-say="value">400 left<\/span>/.test(h)&&!/<p id="qr-allowance"/.test(h));
+/* ONE FIELD, NOT A SECOND RELEASE, 13 December (ui/quickrelease.js): the
+   panel is the release mark, one text field and Go. No settings row of its
+   own, no Patterns select, no Quick Release word button, because Speed,
+   Patterns, Audio and Voice are the ordinary row's, read off the same state */
+ok('one labelled field, the placeholder, no select of its own',h.includes('>Quick release</label>')&&h.includes('placeholder="What you want to release."')
+ &&/<input type="text" id="qr-text"/.test(h)&&!/<select|<option|qr-limit|qr-controls|qrpace|qrtone|qrvoice/.test(h));
+ok('box and start disabled, no mode buttons, no word button',/id="qr-text"[^>]+disabled/.test(h)&&/id="qr-go"[^>]+disabled/.test(h)
+ &&!/>Text<|>Audio<|>Quick Release</.test(h)&&/id="qr-go"[^>]+aria-label="Quick Release"/.test(h));
+/* the allowance is the mark's tooltip, 4 December and 13 December: no
+   printed paragraph about the meter, and no figure on the field either */
+ok('allowance rides on the mark: sentence in data-tip, no printed line or figure',/<button type="button" class="qr-mark" id="qr-allowance" data-tip-k="Patterns" data-tip="400 patterns left this month, by local estimate\. This run opens at most 25;[^"]*"/.test(h)&&!/data-say="value"/.test(h)&&!/<p id="qr-allowance"/.test(h));
 panel.set({source:'gift',inGift:true,left:100});
-ok('in the gift the chip is named Gift',/class="qr-gift" id="qr-allowance" data-tip-k="Gift" data-tip="100 patterns left in your gift, by local estimate/.test(panel.html(panel.p,25)));
+ok('in the gift the tip on the mark is named Gift',/class="qr-mark" id="qr-allowance" data-tip-k="Gift" data-tip="100 patterns left in your gift, by local estimate/.test(panel.html(panel.p,25)));
 panel.set({source:'one',left:400});
 ok('flag off: the panel says it is not available yet',h.includes('id="qr-unavailable"')&&h.includes('Not available yet.'));
 panel.flag(true);
 let g=panel.ready(panel.p,0),h2=panel.html(panel.p,50,0);
-ok('flag on, the reviewer and usage authority not loaded: Go disabled and the reason names review',!g.ok&&/review is not available/.test(g.why)&&/id="qr-go"[^>]+disabled/.test(h2)&&!/<textarea[^>]+disabled/.test(h2));
-ok('a draft is kept and escaped, never an attribute',panel.html(panel.p,50,0,'a <b> & c').includes('>a &lt;b> &amp; c</textarea>'));
+ok('flag on, the reviewer and usage authority not loaded: Go disabled and the reason names review',!g.ok&&/review is not available/.test(g.why)&&/id="qr-go"[^>]+disabled/.test(h2)&&!/id="qr-text"[^>]+disabled/.test(h2));
+ok('a draft is kept and escaped as the value',panel.html(panel.p,50,0,'a <b> & c "q"').includes('value="a &lt;b&gt; &amp; c &quot;q&quot;"'));
 panel.flag(false);
-ok('no input value or inline network event',!/<textarea[^>]+value=/.test(h)&&!h.includes('onclick=')&&!h.includes('http'));
-ok('invalid selection resets to allowed default',panel.limit(99)===25&&panel.html(panel.p,99).includes('value="25" selected'));
-const select={value:'100'},note={a:{'data-tip-k':'Patterns'},setAttribute(k,v){this.a[k]=v;},getAttribute(k){return this.a[k];}};
-panel.bind({querySelector:q=>q==='#qr-limit'?select:note},()=>panel.p);
-panel.set({source:'free',left:3});select.onchange();
-ok('change reads current native allowance',note.a['data-tip'].startsWith('3 patterns left this week')&&note.a['data-tip'].includes('at most 3;')&&note.a['aria-label']==='Patterns. '+note.a['data-tip']);
+ok('no inline network event',!h.includes('onclick=')&&!h.includes('http'));
+ok('invalid ceiling resets to the allowed default',panel.limit(99)===25&&panel.limit(undefined)===25);
 ok('panel is wired before ordinary release markup and binding after render',story.indexOf('qrPanelHtml(CURP')<story.indexOf('id="strun"')&&story.includes('qrPanelBind(e,function(){return CURP;}'));
-ok('ordinary action and worked example branch retained',story.includes('if(go)go.onclick=function(){')&&story.includes('srcStoryReleaseIntegrity(entry,ids).ok')&&story.includes("var qrVisible=typeof qrPanelHtml==='function';")&&story.includes("showOnly()?showNote('release','st-show')"));
-ok('preview uses scoped responsive controls',sheet.includes('.qr-controls{display:grid;')&&sheet.includes('minmax(0,1fr)'));
+ok('ordinary action retained, and a worked example never draws the live button',story.includes('if(go)go.onclick=function(){')&&story.includes('srcStoryReleaseIntegrity(entry,ids).ok')&&story.includes("var qrVisible=typeof qrPanelHtml==='function';")&&story.includes('showOnly()?\'<button type="button" class="st-go st-show" id="strshow" aria-disabled="true"'));
+ok('the bar sits at the tap floor, mark, field and Go alike',/\.qr-mark,\.qr-go\{[^}]*width:var\(--tap\);height:var\(--tap\)/.test(sheet)&&/\.qr-panel \.qr-bar input\[type=text\]\{[^}]*height:var\(--tap\)/.test(sheet));
+ok('the red is the token, raised onto the bar',/\.qr-bar\{[^}]*background:color-mix\(in srgb,var\(--root\) 22%,var\(--panel\)\)/.test(sheet));
 /* THE VOICE DECIDES THE MODE, read off qrGo's own body: one mode, from
    relVoiceOn, into the generator, the reviewer and the mount, so a script
    that speaks was built and reviewed in Audio, where no clause of the
@@ -172,10 +171,6 @@ ok('qrGo reads one mode off relVoiceOn and hands it to generator, reviewer and m
  /var mode=\(typeof relVoiceOn==='function'&&relVoiceOn\(\)\)\?'audio':'text';/.test(goBody)
  &&goBody.includes('qrLocalTransport(mode,null)')&&goBody.includes('qrRuleReviewer(mode,null)')
  &&goBody.includes("{voice:mode==='audio'}")&&!/qrLocalTransport\('text'|qrRuleReviewer\('text'/.test(goBody));
-ok('the row sits at the tap floor, select, box and switch alike',
- sheet.includes('.qr-panel .qr-controls.st-fields .st-fld select{')&&/\.qr-panel \.qr-controls\.st-fields \.st-fld select\{[^}]*height:44px/.test(sheet)
- &&sheet.includes('.qr-panel .qr-controls.st-fields .st-fld input{min-height:44px;height:44px}')
- &&sheet.includes('.qr-panel .qr-controls.st-fields .st-relsws .ac-row{min-height:44px;height:44px}'));
 
 /* P0, 7 December: typed words that reach no address are not the same as an
    untouched box. Before this, qrGoReady(profile,0) returned the same empty
