@@ -37,8 +37,9 @@
    repository has been bitten a dozen times by a number typed beside the
    thing it counts. A module with no count shows no number.
 
-   WHAT MAY REACH THE PAGE. A module name, a status word from VOCAB, and a
-   count. The schema is closed: an unknown key is refused by name rather
+   WHAT MAY REACH THE PAGE. A module name, a status word from VOCAB, a
+   count, and the names of the items that count is made of. The schema is
+   closed: an unknown key is refused by name rather
    than ignored, so a "note" field cannot be added and quietly published
    before this script and tests/statuspage.js are taught what it may say.
    Every name is held to a short character allowlist, and refused if it
@@ -50,6 +51,25 @@
    matched as whole words because a three letter name squashed would refuse
    half the dictionary. The owner's first name is allowed; nothing here
    prints it.
+
+   THE ITEMS BEHIND A COUNT, 13 December. The owner asked to press "4 of
+   11" and see which four, done ones greyed and the rest not. A count with
+   nothing behind it could not answer that, and a list typed beside a count
+   is the same defect as a percent typed beside one: the two drift apart
+   the first time somebody moves one and forgets the other. So items is
+   the count, not a note beside it. It may only appear with done and
+   total, it must hold exactly total names, and the first done of them are
+   the finished ones, so moving an item to done is moving it up the list
+   and raising done by one in the same edit, and a list that disagrees
+   with its own count is refused rather than drawn. Every item is held to
+   the same allowlist and the same three refusals as a module name: an
+   item is printed on the same public page, and a list is where a pull
+   request number or a person's name would slip through first.
+
+   THE FEEDBACK LINK is the product's own Discord invite, COMMUNITY_INVITE
+   in atuned_src/ui/account.js, and the gate reads it from there so the two
+   cannot drift. It is the one address on the page that leaves the page,
+   and it is a link a person chooses to follow, never a fetch.
 
      node tools/status-page.js --out <page.html> [--in boards/status.json]
           [--build <commit>] [--when <ISO time>]
@@ -87,7 +107,8 @@ const DENY = ['need you', 'ruled', 'Reboot-OS', 'Rapid Release', 'Mysterium', 'b
 const NAMES_FIXED = ['Powell', 'Claude', 'Jim', 'Emmy', 'Alexander', 'Anthropic', 'ChatGPT'];
 
 const KEYS_TOP = ['updated', 'modules'];
-const KEYS_MOD = ['name', 'status', 'done', 'total'];
+const KEYS_MOD = ['name', 'status', 'done', 'total', 'items'];
+const FEEDBACK_URL = 'https://discord.gg/VRP8NApj2d';
 const NAME_OK = /^[A-Za-z0-9][A-Za-z0-9 ,'()&+./-]{1,47}$/;
 
 const squash = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -148,6 +169,19 @@ function check(data, names) {
         bad.push(at + ' needs whole numbers with 0 <= done <= total and total >= 1');
       }
     }
+    if ('items' in m) {
+      if (!hasT) bad.push(at + ' carries items without a count, and items are the count, so they need done and total');
+      if (!Array.isArray(m.items)) { bad.push(at + ' has items that are not a list'); return; }
+      if (Number.isInteger(m.total) && m.items.length !== m.total) bad.push(at + ' lists ' + m.items.length + ' items for a total of ' + m.total);
+      const mine = new Set();
+      m.items.forEach((it, j) => {
+        const ia = at + ' item ' + (j + 1);
+        if (typeof it !== 'string' || !NAME_OK.test(it)) { bad.push(ia + ' needs a name of 2 to 48 letters, digits, spaces or , \' ( ) & + . / -'); return; }
+        for (const l of leaks(it, names)) bad.push(ia + ' "' + it + '" carries ' + l);
+        if (mine.has(it.toLowerCase())) bad.push(ia + ' repeats "' + it + '"');
+        mine.add(it.toLowerCase());
+      });
+    }
   });
   return bad;
 }
@@ -184,13 +218,38 @@ const ring = (colour, size, stroke) =>
 
 const pill = st => '<span class="pill" style="--c:' + VOCAB[st].colour + '" title="' + esc(VOCAB[st].tip) + '" tabindex="0">' + ring(VOCAB[st].colour, 10, 2) + esc(VOCAB[st].label) + '</span>';
 
-function card(m) {
+const TICK = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4.2 7.2l1.9 1.9 3.7-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/* The list behind a count. Finished first and greyed with a ticked ring,
+   then what is still open in full ink with an empty ring, which is the
+   order the owner described: the greyed ones done, the ungreyed ones the
+   ones being built. Done or open is also said in words for a screen
+   reader, because grey is not a meaning a reader of the markup can see. */
+function itemList(m, id) {
+  return '<div class="pop" id="' + id + '" role="region" aria-label="' + esc(m.name) + ', ' + m.done + ' of ' + m.total + ' done"><ul>'
+    + m.items.map((it, j) => j < m.done
+      ? '<li class="d">' + TICK + '<span class="sr">Done: </span>' + esc(it) + '</li>'
+      : '<li>' + ring('currentColor', 14, 1.5) + '<span class="sr">Open: </span>' + esc(it) + '</li>').join('')
+    + '</ul></div>';
+}
+
+/* A counted module with items wears its number as a button: tap or Enter
+   opens the list, a pointer that can hover opens it by hovering, keyboard
+   focus opens it by arriving. The number keeps its own two spans, in the
+   same order, so the percent a person reads and the one the gate checks
+   are the same markup either way. */
+function card(m, i) {
   const counted = 'done' in m;
   const pct = counted ? Math.round(100 * m.done / m.total) : null;
-  return '<article class="mod" data-status="' + m.status + '">'
+  const listed = counted && Array.isArray(m.items) && m.items.length > 0;
+  const id = 'items-' + (i + 1);
+  const num = '<span class="pct">' + pct + '%</span><span class="of">' + m.done + ' of ' + m.total + '</span>';
+  return '<article class="mod' + (listed ? ' has-items' : '') + '" data-status="' + m.status + '">'
     + '<div class="mh"><h2>' + esc(m.name) + '</h2>' + pill(m.status) + '</div>'
     + (counted
-      ? '<div class="num"><span class="pct">' + pct + '%</span><span class="of">' + m.done + ' of ' + m.total + '</span></div>'
+      ? (listed
+        ? '<button type="button" class="num open-items" aria-expanded="false" aria-controls="' + id + '" title="Show the ' + m.total + ' items">' + num + '</button>' + itemList(m, id)
+        : '<div class="num">' + num + '</div>')
         + '<div class="bar" role="img" aria-label="' + pct + ' percent"><i style="width:' + pct + '%;background:' + VOCAB[m.status].colour + '"></i></div>'
       : '<div class="num"><span class="none" title="This module carries no task count.">No count</span></div><div class="bar"></div>')
     + '</article>';
@@ -256,20 +315,71 @@ border:1px solid color-mix(in srgb,var(--c) 50%,transparent);border-radius:999px
 .none{font-size:15px;color:var(--dim);line-height:36px;cursor:help}
 .bar{height:6px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:3px}
+.links{display:flex;align-items:center;gap:16px;font-size:15px}
+.links a{color:var(--sky);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--sky) 40%,transparent);padding:4px 0}
+.links a:hover{border-bottom-color:var(--sky)}
+.links a:focus-visible{outline:2px solid var(--sky);outline-offset:4px;border-radius:2px}
+/* the counted number as a button keeps the look of the number it was, so a
+   card with a list and a card without one still read as one row */
+.mod.has-items{position:relative}
+/* a phone painted its own blue tap block over the whole number on the first
+   draw, the full width of the card, so the highlight is off and the button
+   is as wide as what it says */
+button.num{font:inherit;color:inherit;background:none;border:0;text-align:left;cursor:pointer;border-radius:8px;padding:0;margin-top:auto;
+align-self:flex-start;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button.num .of{border-bottom:1px dashed var(--dim)}
+button.num:hover .of,button.num[aria-expanded=true] .of{color:var(--mid);border-bottom-color:var(--mid)}
+button.num:focus-visible{outline:2px solid var(--sky);outline-offset:4px}
+.pop{display:none;position:absolute;left:12px;right:12px;top:calc(100% - 12px);z-index:5;background:#242834;border:1px solid var(--edge-2);
+border-radius:12px;padding:16px;box-shadow:0 12px 32px rgba(0,0,0,.5);max-height:60vh;overflow:auto}
+.pop ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+.pop li{display:flex;align-items:flex-start;gap:10px;font-size:14px;line-height:1.35;color:var(--ink)}
+.pop li svg{flex:0 0 auto;margin-top:2px;color:var(--sky)}
+.pop li.d{color:var(--dim)}
+.pop li.d svg{color:var(--dim)}
+.mod.open .pop{display:block}
+.mod.open{z-index:6}
+@media (hover:hover){.mod.has-items:not(.shut):hover .pop{display:block}.mod.has-items:not(.shut):hover{z-index:6}}
+.mod.has-items:not(.shut):has(button.num:focus-visible) .pop{display:block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding-top:24px;border-top:1px solid var(--edge);font-size:14px;color:var(--dim)}
 #live{color:var(--mid);font-variant-numeric:tabular-nums}
 </style></head><body><main>
 <header>
 <div class="id"><div class="mark">${mark || '<span class="word">At&uuml;ned</span>'}</div><span class="sep"></span><h1>What's running</h1></div>
-<p class="fresh" id="fresh" data-updated="${esc(data.updated)}" title="The date the module list was last updated.">${ring('#B4B0A8', 12, 2)}<span id="freshtxt">Updated ${esc(day(data.updated))}</span></p>
+<nav class="links" aria-label="Links"><p class="fresh" id="fresh" data-updated="${esc(data.updated)}" title="The date the module list was last updated.">${ring('#B4B0A8', 12, 2)}<span id="freshtxt">Updated ${esc(day(data.updated))}</span></p><a href="${FEEDBACK_URL}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" title="Tell us what you think, on the community Discord.">Feedback on Discord</a></nav>
 </header>
 <div class="tally" aria-label="Modules by status">${tally.map(([k, n]) => pill(k).replace('</span>', ' <b>' + n + '</b></span>')).join('')}</div>
 <section class="grid" aria-label="Modules">
-${data.modules.map(card).join('\n')}
+${data.modules.map((m, i) => card(m, i)).join('\n')}
 </section>
 <footer><span>${build ? 'Build ' + esc(build) + (when ? ', deployed ' + esc(when) : '') : 'Local preview'}</span><span id="live" data-build="${esc(build)}" title="This page checks itself for a newer build and reloads on its own. The time here is when it last confirmed it is current."></span><span>atuned.world</span></footer>
 </main>
 <script>
+/* THE LIST BEHIND A COUNT opens three ways and closes the way it opened.
+   A tap or Enter toggles it, which is the only route on a phone, where
+   there is no hover and a tap does not count as keyboard focus. A pointer
+   that can hover opens it by hovering, and keyboard focus by arriving, both
+   in the style sheet. Closing by press, Escape or a press elsewhere marks
+   the card shut until the pointer or the focus leaves it: a list closed
+   under a hovering pointer is opened again at once by the hover rule, so
+   without the mark a press to close it would do nothing a person can see. */
+(function(){
+  var cards=document.querySelectorAll('.mod.has-items');
+  function shut(c,keep){c.classList.remove('open');var b=c.querySelector('button.num');if(b)b.setAttribute('aria-expanded','false');if(keep)c.classList.add('shut');}
+  function shutAll(except){for(var i=0;i<cards.length;i++)if(cards[i]!==except&&cards[i].classList.contains('open'))shut(cards[i],false);}
+  for(var i=0;i<cards.length;i++)(function(c){
+    var b=c.querySelector('button.num');if(!b)return;
+    b.addEventListener('click',function(ev){ev.stopPropagation();
+      if(c.classList.contains('open')){shut(c,true);return;}
+      shutAll(c);c.classList.remove('shut');c.classList.add('open');b.setAttribute('aria-expanded','true');});
+    c.addEventListener('mouseleave',function(){c.classList.remove('shut');});
+    c.addEventListener('focusout',function(ev){if(!c.contains(ev.relatedTarget)){c.classList.remove('shut');if(c.classList.contains('open')&&ev.relatedTarget)shut(c,false);}});
+  })(cards[i]);
+  document.addEventListener('click',function(ev){var t=ev.target;for(var i=0;i<cards.length;i++)if(cards[i].contains(t))return;shutAll(null);});
+  document.addEventListener('keydown',function(ev){if(ev.key!=='Escape')return;
+    for(var i=0;i<cards.length;i++){var c=cards[i];if(c.classList.contains('open')||c.matches(':hover')||c.contains(document.activeElement))shut(c,true);}});
+})();
 /* Staleness is read at the moment the page is opened, not when it was built,
    because a static page can sit in a bookmark for days. Past ${STALE_DAYS} days the
    line turns red and says how old the list is. */
@@ -369,5 +479,5 @@ function main() {
   console.log('status-page: ' + o.out + ', ' + data.modules.length + ' modules, ' + Buffer.byteLength(html) + ' bytes, updated ' + data.updated);
 }
 
-module.exports = {VOCAB, DENY, STALE_DAYS, check, render, leaks, visibleText, personNames};
+module.exports = {VOCAB, DENY, STALE_DAYS, FEEDBACK_URL, check, render, leaks, visibleText, personNames};
 if (require.main === module) main();
