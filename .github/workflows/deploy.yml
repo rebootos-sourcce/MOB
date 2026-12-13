@@ -469,6 +469,12 @@ jobs:
           - { gate: safepage, timeout: 20, command: node tests/safepage.js }
           - { gate: srclinepage, timeout: 20, command: node tests/srclinepage.js }
           - { gate: srcmodelpage, timeout: 20, command: node tests/srcmodelpage.js }
+          # CQAI-007, 13 December: the claims grounding actually runs on the
+          # live v1 reply path, not only behind the v2 flag. A real browser
+          # drives srcModelLand with v2 configured-off and proves an
+          # ungrounded claim is held and a grounded one is accepted. Reads
+          # "live" off the run instead of a hand-typed word.
+          - { gate: cqai007live, timeout: 20, command: node tests/cqai007live.js }
           - { gate: cqai009, timeout: 20, command: node tests/cqai009.js }
           - { gate: alpha-journey, timeout: 20, command: ATUNED_ALPHA_QUIZ_ONLY=1 node tests/golden.js }
           - { gate: protocol, timeout: 20, command: node tests/protocol.js }

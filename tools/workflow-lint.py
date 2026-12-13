@@ -129,6 +129,12 @@ BROWSER = {
 # made again: added to the gates-browser matrix and not here, and R2 failed
 # gates-fast on the pull request's first run.
     'srcmodelpage':  ('node tests/srcmodelpage.js', 20),
+# CQAI-007, 13 December: the claims grounding runs on the live v1 reply path,
+# not only behind the v2 flag. The real-browser half (cqai007 runs headless in
+# gates-fast). Added to deploy.yml's gates-browser matrix and here the same
+# round, and a floor in tests/floors.json, so R2 and R5 do not fail the way
+# srclinepage and srcmodelpage once did above.
+    'cqai007live':   ('node tests/cqai007live.js', 20),
     'cqai009':       ('node tests/cqai009.js', 20),
     'source-alpha-flow': ('node tests/source-alpha-flow.js', 20),
     'practitioner':  ('node tests/practitioner.js', 20),

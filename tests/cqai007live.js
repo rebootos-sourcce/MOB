@@ -1,0 +1,152 @@
+#!/usr/bin/env node
+/* ============================================================
+   CQAI-007 / CR-04, THE CLAIMS GROUNDING IS LIVE IN V1, PROVEN IN A REAL
+   BROWSER. The engine half (srcVetLine's model door, srcClaimsVerdict) has
+   its own gate in tests/cqai007.js and tests/srctalk2.js. What nothing
+   proved until now is that the shipped v1 reply path actually RUNS that
+   grounding. Production has TALK_V2_ENABLED unset (WHATS-RUNNING.md), so
+   every real reply takes the v1 route, and before this change that route
+   read a reply only against the broad story, never against the one turn the
+   v1 model was actually sent.
+
+        NODE_PATH=/opt/node22/lib/node_modules node tests/cqai007live.js
+        ATUNED_FILE=old.html   runs the same walk against a build without
+                               the fix, where the ungrounded claim is shown
+
+   THE WALK. Talk on, consent given once, two typed turns down the same
+   journal. The first turn seeds a word ("furious") into the story. The
+   second turn, the current utterance, does not carry it, and that is the
+   only turn authTalk sends the model. The stand-in v1 server answers the
+   second turn with a claim that quotes the earlier word, "You said
+   “furious”." On the broad whole-story door that claim passes, because the
+   word is somewhere in the text; against the one turn the model saw it is
+   ungrounded. The control turn is the same claim where the current turn
+   does carry the word, which must still be accepted, so the gate is shown
+   to tighten exactly the gap and nothing else.
+
+   No count is typed into this file. Read the result off the run.
+   ============================================================ */
+'use strict';
+const path = require('path');
+const { chromium } = require('playwright');
+const { guardBrowser, TALK } = require('./net.js');
+const FILE = 'file://' + path.resolve(process.env.ATUNED_FILE || path.join(__dirname, '..', 'source.html')) + '?dev=1';
+let PASS = 0, FAIL = 0;
+const ok = (c, m) => { if (c) { PASS++; console.log('  ok    ' + m); } else { FAIL++; console.log('  FAIL  ' + m); } };
+const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
+const JSONH = Object.assign({ 'content-type': 'application/json' }, CORS);
+const VOICE = /\.workers\.dev\/v1\/voice\/synthesize$/;
+
+/* the v1 reply the stand-in server gives for a turn. A turn that mentions
+   the sister gets the quoting claim; anything else gets a safe reflection. */
+const QUOTE_CLAIM = 'You said “furious”.';
+function replyFor(text) {
+  return /sister|cancel/i.test(text) ? QUOTE_CLAIM : 'That sounds hard.';
+}
+
+async function context(browser) {
+  const cx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await cx.route(TALK, r => {
+    const q = r.request();
+    if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: CORS });
+    // capabilities: v1 ready, v2 configured-off -> the production v1 route
+    if (q.method() === 'GET') return r.fulfill({ status: 200, headers: JSONH, body: JSON.stringify({
+      version: 2, apiRevision: 'talk-capabilities-1', identityVersion: 'source-identity-1',
+      v1: { state: 'ready' }, v2: { state: 'configured-off' }, provider: 'Anthropic', model: 'stand-in' }) });
+    const text = (q.postDataJSON() || {}).text || '';
+    return r.fulfill({ status: 200, headers: JSONH, body: JSON.stringify({ line: replyFor(text), left: 40 }) });
+  });
+  await cx.route(VOICE, r => r.request().method() === 'OPTIONS'
+    ? r.fulfill({ status: 204, headers: CORS })
+    : r.fulfill({ status: 200, headers: Object.assign({ 'content-type': 'audio/wav' }, CORS), body: Buffer.alloc(44) }));
+  return cx;
+}
+
+async function openPage(cx) {
+  const p = await cx.newPage();
+  p.errs = []; p.on('pageerror', e => p.errs.push(String(e && e.message || e)));
+  await p.goto(FILE, { waitUntil: 'load' });
+  await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 20000 });
+  await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open && typeof obClose === 'function') obClose(); setTab(TAB.STORY); render(); });
+  await p.waitForTimeout(200);
+  return p;
+}
+
+async function consent(p) {
+  if (await p.evaluate(() => srcModelConsentNow() === 'yes')) return true;
+  await p.evaluate(() => { STV.typed = false; STV.chat = true; srcTurnCommit('Hello.'); });
+  await p.waitForSelector('#srcmodelyes', { timeout: 8000 }).catch(() => {});
+  await p.evaluate(() => { const y = document.querySelector('#srcmodelyes'); if (y) y.click(); });
+  return p.evaluate(() => srcModelConsentNow() === 'yes');
+}
+
+/* a typed turn committed the way a person's typing would, appended to the
+   running journal; waits for the model turn to file through srcModelLand */
+async function typed(p, line) {
+  const before = await p.evaluate(() => (srcModelRouteSummary().outcomes.accepted || 0)
+    + Object.values(srcModelRouteSummary().outcomes).reduce((a, b) => a + b, 0));
+  await p.evaluate(() => { if (ST_LISTEN) stMic(); if (!STV.typed) stType(); });
+  const ta = p.locator('#sttext'); await ta.waitFor({ timeout: 5000 });
+  const prior = await ta.inputValue();
+  await ta.fill((prior ? prior.replace(/\s+$/, '') + '\n' : '') + line);
+  await p.evaluate(() => stType());
+  // the model reply lands asynchronously; wait until an outcome is recorded
+  await p.waitForFunction(n => (Object.values(srcModelRouteSummary().outcomes).reduce((a, b) => a + b, 0)) > n,
+    before, { timeout: 15000 }).catch(() => {});
+  await p.waitForTimeout(150);
+}
+
+const snap = p => p.evaluate(m => {
+  const row = SRC_CHAT.filter(x => x.w === 'src').pop();
+  return {
+    outcomes: srcModelRouteSummary().outcomes,
+    shownQ: row ? String(row.q || '') : '',
+    shownIsClaim: !!row && String(row.q || '').indexOf(m) >= 0,
+    stText: ST_TEXT,
+    userTurn: (srcLatestUserTurn() || {}).t || ''
+  };
+}, 'furious');
+
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || require('playwright').chromium.executablePath(), args: ['--autoplay-policy=no-user-gesture-required'] });
+  guardBrowser(browser);
+  try {
+    console.log('build: ' + path.basename(process.env.ATUNED_FILE || 'source.html'));
+
+    // SCENARIO A: the current turn does NOT carry the quoted word.
+    {
+      const cx = await context(browser); const p = await openPage(cx);
+      ok(await consent(p), 'A: written-reply consent given once through the real #srcmodelyes');
+      await typed(p, 'I was furious last week.');            // seeds the word into the story
+      const a0 = await snap(p);
+      await typed(p, 'My sister cancelled the meeting today.'); // current turn; model quotes the earlier word
+      const a = await snap(p);
+      console.log('    A story=' + JSON.stringify(a.stText) + ' turn=' + JSON.stringify(a.userTurn));
+      console.log('    A outcomes=' + JSON.stringify(a.outcomes) + ' shownQ=' + JSON.stringify(a.shownQ));
+      ok(!a.userTurn.includes('furious') && a.stText.includes('furious'),
+        'A: the model saw a turn without the word, but the story carries it (the exact gap)');
+      ok(!a.shownIsClaim, 'A: the ungrounded quoting claim is NOT shown as the reply');
+      ok((a.outcomes.unsupported_claim || 0) > (a0.outcomes.unsupported_claim || 0),
+        'A: the held turn is counted unsupported_claim, not accepted');
+      await p.close(); await cx.close();
+    }
+
+    // SCENARIO B (control): the current turn DOES carry the word.
+    {
+      const cx = await context(browser); const p = await openPage(cx);
+      await consent(p);
+      await typed(p, 'My sister cancelled and I was furious.'); // current turn carries the word
+      const b = await snap(p);
+      console.log('    B turn=' + JSON.stringify(b.userTurn));
+      console.log('    B outcomes=' + JSON.stringify(b.outcomes) + ' shownQ=' + JSON.stringify(b.shownQ));
+      ok(b.userTurn.includes('furious'), 'B: the model saw the word in the current turn');
+      ok(b.shownIsClaim && (b.outcomes.accepted || 0) >= 1,
+        'B: the same claim, now grounded in the turn the model saw, is accepted and shown');
+      await p.close(); await cx.close();
+    }
+  } finally {
+    await browser.close();
+  }
+  console.log('\n===== ' + PASS + ' passed, ' + FAIL + ' failed =====');
+  process.exit(FAIL ? 1 : 0);
+})();

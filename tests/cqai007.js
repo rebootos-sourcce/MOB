@@ -29,4 +29,15 @@ const repair=E.srcModelRepair('I hear you. What happened? Do you want to add mor
 assert.equal(repair.reason,'repair_pass');
 assert.equal(repair.line,'I hear you. What happened?');n++;
 assert.deepEqual(E.srcVetLine('You are broken.',{...base,kind:'model'}).reasons,['safety_hold']);n++;
+/* THE GAP srcModelLand NOW CLOSES FOR V1. A v1 reply sends the model one
+   turn and no prior turns, so a claim the whole story carries but that one
+   turn does not is ungrounded relative to what the model saw. The broad
+   whole-story door passes it (the word is somewhere in the text); the
+   single-turn model door, read against only the turn the model saw, holds
+   it. This is the same door the v2 path runs, now reached in v1. */
+const whole='I was furious last week. My sister cancelled the meeting today.';
+const seen='My sister cancelled the meeting today.';
+assert.equal(E.srcVetLine('You said “furious”.',{text:whole,ledger:E.evLedger(whole,[],{}),kind:'talk'}).ok,true);n++;
+assert.equal(E.srcVetLine('You said “furious”.',{kind:'model',text:seen,last:seen,
+ evidenceTurns:[seen],ledger:E.evLedger(seen,[],{})}).ok,false);n++;
 console.log(`CQAI-007 ${n}/${n} checks passed, 0 failed`);
