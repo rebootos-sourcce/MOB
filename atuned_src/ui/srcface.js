@@ -186,6 +186,8 @@
  const L=document.createElement('canvas'), lx=L.getContext('2d');
  const B=[1,2,3].map(()=>{const c=document.createElement('canvas');return {c,x:c.getContext('2d')};});
  let W0=0,H0=0,DPR=1,running=false,raf=0, Rf=12;
+ let nextDelay=0, lastPaintTs=-9e9, wakeFlag=true;  // resting throttle: ms, 0 full / 45 rest / 167 quiet
+ function wake(){ wakeFlag=true; }
  /* CHANGE 1. Sized off the box, read every frame through clientWidth, so the
     Dashboard toggle, which resizes #stuni without a window resize, is
     followed on the next frame. */
@@ -441,7 +443,7 @@
     listen(true|false) pushes a plain flag for any other caller. */
  let lisOn=false, lisSrc=null, lisE=0, actE=0, brPh=0;
  const attR=new Float32Array(7); let attC=0;
- function listen(on){ if(typeof on==='function'){ lisSrc=on; return true; } lisSrc=null; lisOn=!!on; return lisOn; }
+ function listen(on){ if(typeof on==='function'){ lisSrc=on; return true; } lisSrc=null; lisOn=!!on; if(lisOn) wake(); return lisOn; }
  /* A THIRD SOURCE INTO THE BREATH, the "I heard you, I'm thinking" state. From
     the moment the person finishes a turn to the first word of the reply there
     is a real wait: the model's round trip, then the voice synthesised. The
@@ -459,7 +461,7 @@
  let thinking=false, thinkE=0, thinkTimer=0;
  function think(on){
   clearTimeout(thinkTimer); thinkTimer=0;
-  if(on){ thinking=true;
+  if(on){ thinking=true; wake();
    /* a swell visible within the first frame, not an ease up from nothing */
    if(!still()&&thinkE<0.22) thinkE=0.22;
    thinkTimer=setTimeout(()=>{ thinking=false; }, SRC_THINK_MAX);
@@ -562,7 +564,7 @@
   if(/[.!?]$/.test(wd)) voiceWave({t0:performance.now()+120,amp:1});
   wordE=1; }
  /* the file's click and touch, in this canvas's own coordinates rather than the window's */
- function poke(x,y){ const b=canvas.getBoundingClientRect(); clickP={t0:performance.now(),x:x-b.left,y:y-b.top}; pendClick={x:clickP.x,y:clickP.y}; }
+ function poke(x,y){ const b=canvas.getBoundingClientRect(); clickP={t0:performance.now(),x:x-b.left,y:y-b.top}; pendClick={x:clickP.x,y:clickP.y}; wake(); }
  canvas.addEventListener('click',e=>poke(e.clientX,e.clientY));
  canvas.addEventListener('touchstart',e=>{ if(e.touches&&e.touches[0]) poke(e.touches[0].clientX,e.touches[0].clientY); },{passive:true});
 
@@ -583,7 +585,7 @@
   for(const k in RD.seats) clearTimeout(RD.seats[k].timer); RD.id++; clearTimeout(holdTimer);
   RD.on=true; RD.closed=false; RD.seats={}; RD.order=[]; RD.imp=imp; RD.hk=hk||{}; engaged=true;
   for(const k in resFx) delete resFx[k]; rawFx.length=0;
-  stateWord='Listening';
+  stateWord='Listening'; wake();
  }
  function fireHit(ring){
   const pn=performance.now(); lastEvent=pn;
@@ -718,7 +720,7 @@
      all: the greeting that Talk speaks, with nothing said, used to set
      engaged and so start the centre beat and the pattern trace for good. A
      reading is what engages it (startReading), and the intro (cue). */
-  el.addEventListener('playing',()=>{ if(!VO||VO.el!==el) return; speaking=true; think(false); lastInput=performance.now(); voiceWave({t0:performance.now(),amp:0.8});
+  el.addEventListener('playing',()=>{ if(!VO||VO.el!==el) return; speaking=true; wake(); think(false); lastInput=performance.now(); voiceWave({t0:performance.now(),amp:0.8});
    /* a closed reading is answered too. This read !RD.on alone, so a line
       spoken over a reading the face was holding left the centre on
       Holding while the voice talked about it, which is the one moment the
@@ -786,6 +788,8 @@
  }
  function draw(now){
   if(!running) return; raf=requestAnimationFrame(draw);
+  if(!wakeFlag && (now-lastPaintTs)<nextDelay) return;  // resting throttle; wake() overrides
+  wakeFlag=false; lastPaintTs=now;
   const p=FRAME_PROFILE;
   if(!p){paint(now);return;}
   const t=performance.now(),mode=(RD.on?1:0)+(speaking?2:0);
@@ -1503,6 +1507,10 @@
      and by the intro's captions through state() and the hooks, and it is
      not drawn. The seat labels are the reading's answer, and stay. */
   ctx.globalAlpha=1;
+
+  const schedBusy=INT||engaged||boot<2.6||actE>0.01||anyRead||(now-cqT0)<CQ_DUR
+    ||pulses.length||sparks.length||rawFx.length||rimWaves.length||clickP;
+  nextDelay=schedBusy?0:(RM?167:45);
  }
 
  /* LENT, THE FACE IS NOT MOVED. The intro borrows the one canvas for its own
@@ -1521,7 +1529,8 @@
     the minimum of. Written on the host, so a move carries it. */
  function sizeVar(){ const hp=canvas.parentNode; if(hp&&hp.style) hp.style.setProperty('--sf-d',(2*Rf).toFixed(1)+'px'); }
  function show(host){ const moved=canvas.parentNode!==host; if(moved) host.appendChild(canvas); canvas.hidden=false; if(moved) sizeVar();
-  if(!running){ running=true; prevNow=null; raf=requestAnimationFrame(draw); }
+  wakeFlag=true;
+  if(!running){ running=true; prevNow=null; lastPaintTs=-9e9; nextDelay=0; raf=requestAnimationFrame(draw); }
   else if(moved) refit();
   return true; }
  /* A HOST THAT CHANGED SIZE UNDER THE CANVAS, painted at its new size now
@@ -1562,7 +1571,7 @@
   key:()=>KEY,
   plan:t=>{ const q=plan(t); return q?{words:q.words.slice(),hits:q.hits.map(h=>Object.assign({},h))}:null; },
   /* what the gates read, the way window.Uni exposes chakraTags */
-  state:()=>({word:stateWord,engaged,thinking,lis:speakLvl,listen:lisOn,act:actE,breath:attC,W:W0,H:H0,running,speaking,cq:CQ,hi:hiE,addrs:addrs.length,
+  state:()=>({word:stateWord,engaged,thinking,lis:speakLvl,listen:lisOn,act:actE,breath:attC,W:W0,H:H0,running,speaking,cq:CQ,hi:hiE,addrs:addrs.length,rm:RM,
    rings:ringList.map(l=>l.length),
    locked:[...LOCKED],rungs:{sab:CH.sabs.length,cx:CH.cxs.length,hy:CH.hys.length,sup:CH.sups.length},
    trace:CH.sabs[sabIdx]?{nm:CH.sabs[sabIdx].nm,parts:CH.sabs[sabIdx].parts.slice()}:null,

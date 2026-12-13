@@ -66,33 +66,56 @@ real manuscript), real cause confirmed, not guessed:
    next. When a prior run ended between an address's release and its
    reframe, the next plan kept only the reframe, dropped the release
    entirely. That is exactly the screenshot: opens on "I know" because
-   there was no release line left to open on. Fixed in PR #345.
+   there was no release line left to open on. **DONE, merged and live,
+   PR #345 (`bbc97c3a`).** Its own agent resolved the merge conflict with
+   main itself (main carried PR #347 in first, both PRs regenerate the
+   same build products) by rebuilding fresh rather than hand-merging
+   generated HTML/JS; I independently re-ran all six test suites it
+   touches against the merged tree (`engine.js` 9464/0, `release-screen.js`
+   238/0, `relflagship.js` 77/0, `audiobook.js` 13/0,
+   `quick-release-browser.js` 98/0, `releasechain.js` 122/0) before
+   confirming CI and merging. Only `Cloudflare Pages` red, confirmed
+   pre-existing on main's own tip.
 2. **The real second bug: Quick Release skipped the orientation screen
    outright.** `qrGo` went straight into reading, no "sit down, feet on
    the floor, turn your awareness inside your body" screen first, ever,
    by design, before today. The full, slow Release had this screen; Quick
-   Release never did. Fixed in PR #346, a held setup screen with a Begin
-   button, for both.
-3. **"Escalation of the ladder" is a real, separate, still-open question,
-   not a bug.** Two genuinely different things could be meant: lines
-   climbing in intensity within one pass ("tense" to "terrified"), or the
-   book's own month-by-month gate count (month 1 believing only, month 3+
-   the full chain). Neither is built. Told both Release agents not to
-   build either until he says which. Still open, asked below.
-
-**Status: #345 and #346 both opened as real PRs, each independently
-reproduced the bug before fixing it and measured the fix after, CI
-verifying now.** They touch the same lines of `release.js` (the welcome
-screen render), so they will not merge cleanly back to back by accident.
-Plan, already handed to the #346 agent directly: #345 lands first (the
-planning fix), then #346 merges main in and resolves the one real
-conflicting hunk by hand (keep the held ready screen, no settings panel
-on it, matching #345's own "settings at setup only" change), re-runs every
-test both PRs touch, re-checks the packed file against the 2,000,000-byte
-ceiling with both changes in (each alone is already within a few hundred
-bytes of it), then pushes for one more review before merge. Nothing
-claimed live until both are actually on atuned.world and re-verified
-there, not from either agent's own report.
+   Release never did. Building in PR #346, a held setup screen with a
+   Begin button, for both; notified once #345 landed so it can rebase.
+3. **"Escalation of the ladder" is answered. His own words, 13 Dec:
+   "Option A."** The word-by-word intensity climb is the real mechanic,
+   not the book's month-by-month gate count. And it is more precise than
+   a plain A/B pick: his hand-drawn note (`docs/field-notes/02-release-
+   steps-curve.jpg`, already cited in `TASKS.md` BP3) draws one continuous
+   rise-then-fall curve, not one emotion escalating through 9 ranks in
+   place. One feeling's modifiers climb, then the SAME release falls
+   through a DIFFERENT family on the other side. The book's own text
+   independently says the same for Anger (`engine/data/recdepth.js`:
+   "the rise builds the primary node, and the fall afterward lays down a
+   second cluster... Anger is the rise; Shame is what the fall lays
+   down"). **Correction to this entry's first draft: `CHARGE_LADDER`
+   (`engine/data/registers.js`) is NOT wired into any release line today
+   — its own comment says "Nothing reads these," confirmed by the agent
+   now scoped on this. The real source of a release line's words is
+   `relLine → addrLine → c3Gen` in `engine/data/cards.js`: every address
+   climbs the same shared five-band word list (subtle, tension,
+   flooding, identity, existential), never its own emotion's words. So
+   today there is no per-emotion climb at all, on either side.** Design
+   now picked by that agent (team's pick, flagged, not yet built): rise
+   on lines 1-30 using the address's own `CHARGE_LADDER` words (3 per
+   band), fall on lines 31-50 through the shame words then the sadness
+   words, mildest first, inside the existing 50-line-per-side ceiling
+   (`SAID_TOP=2^50` in `engine/relstate.js` can't grow). One real
+   consequence flagged, not decided: this moves his own printed lines
+   (fixed to 45-49 by PR #345, per his direct complaint) up to the peak
+   at 26-30 for Fear and Anger addresses, because his note places the
+   full-strength line at the peak, not the end. Three real open owner
+   questions found and left alone rather than guessed (`TASKS.md` BN2):
+   which side (masculine/feminine) carries the rise vs the fall (Q2),
+   whether Resentment is just Anger on a loop (Q6), and the Disgust/
+   Shock/Apathy/Surprise curves (Q7). Paused mid-research per the drop
+   to 2 agents below, nothing committed, resumes clean the moment a slot
+   frees.
 
 ## Deploy / live
 
@@ -111,18 +134,21 @@ touched, ⏸ paused on his own instruction. This table is edited in place,
 not appended to, so it never grows stale rows: when an agent finishes,
 its row's mark changes here, in the same push as whatever it shipped.
 
-**5 agents running right now, 13 Dec, one over the 4 cap on purpose: his own P0, "no blockers, ship," justifies the extra seat until it clears.**
+**2 agents running right now, 13 Dec evening: his own instruction, dropping from 4 to 2 on credit.**
 
 | Mark | Agent | Working on | Last real signal |
 |---|---|---|---|
-| 🔧 | Orb to 60fps | cutting the CQX orb's resting cost to near-zero (it paints full-screen bloom every frame even idle), full richness only while thinking/speaking, feel kept identical; locking it with a new CI frame-budget gate so it can't regress | building, real-browser before/after measurement in progress |
+| 🔧 | Orb to 60fps | cutting the CQX orb's resting cost to near-zero (it paints full-screen bloom every frame even idle), full richness only while thinking/speaking, feel kept identical; locking it with a new CI frame-budget gate so it can't regress | resolved its own post-#345 conflict (`eb141d61`), watching its own CI now, merges the instant it's green |
 | ✅ | Never dead air | the orb now reacts within one frame of him speaking, holding a calm "considering" breath through the whole model wait and voice synthesis instead of freezing; audio-first streaming checked and found already built end to end and safety-correct, just scoped narrow and behind a server flag | merged `f47c8d5`, live; one real open question for him below |
-| 🔎 | Release P0: planning fix, line order, pause, Harmonic only | his P0: the stale-plan bug that opened a run on "I know" with no release line at all; also the heaviest-first line order, a 0.6s beat between lines, Linear removed, settings moved off the live run | PR #345 open, CI clearing, not yet merged |
+| ✅ | Release P0: planning fix, line order, pause, Harmonic only | his P0: the stale-plan bug that opened a run on "I know" with no release line at all; also the heaviest-first line order, a 0.6s beat between lines, Linear removed, settings moved off the live run | merged `bbc97c3a` (#345), resolved its own post-#347 conflict by rebuild, deploy confirming |
 | ✅ | Insight panel + visual unification | hid the Insight panel on Imprints (confirmed dead there, genuinely wired elsewhere; Field and Journal keep it), unified type/weight/fill across both remaining panes with a measured before/after | merged `0e26df9` (#343), live |
 | ✅ | Status board: hover detail + DevOps board | clicking a module shows which real checklist items are done vs still building (not just a count); adds MVP status, KPI status, real Avatar/Compass counts, a Discord feedback link in the header | merged `7aea7418` (#344), deploy confirming |
-| 🔎 | Release P0: held setup screen, Begin, rest | his P0: the missing "sit down, feet on the floor, turn your awareness inward" screen that Quick Release skipped outright; adds the same rest after the lines Quick Release never had | PR #346 open, holding for #345 to land first, then merges main and resolves the one real conflicting hunk itself |
-| 🔧 | Source AI talk-quality: the body question | his top priority, 13 Dec: why it "doesn't ask me questions" during ordinary conversation; the body-location follow-up is only allowed in a separate "guided" mode, off by rule in normal story-listening | building, investigating in an isolated worktree before touching anything |
+| 🔧 | Release P0: held setup screen, Begin, rest | his P0: the missing "sit down, feet on the floor, turn your awareness inward" screen that Quick Release skipped outright; adds the same rest after the lines Quick Release never had | PR #346, notified #345 landed (`bbc97c3a`), rebasing against main now |
+| ✅ | Source AI talk-quality: the body question | his top priority, 13 Dec: why it "doesn't ask me questions" during ordinary conversation; the body-location follow-up was locked out of ordinary story-listening by rule, plus a separate bigger cause (every ask silently downgraded to listen for a whole conversation, not just the plan's own turns) | merged `f6cbee9d` (#347), live |
 | ✅ | Quick Release, named and separated | flat red matching the Bank button's flat-fill, a darker typeable field, "Quick release" named above it, a separator from the full Release below | merged `d107f15b`, deploy confirming |
+| ⏸ | Release ladder: the fall through a different family | the real build behind item 3 above; paused clean mid-research on his own "drop to 2" instruction, nothing committed, picks back up the moment a slot frees | paused, full findings on the board above |
+
+**Stopped, not paused:** the agent that built #345 had nothing left once it merged; told to stand down rather than sit idle on a slot.
 
 **Shipped and live since the last table rewrite, 13-14 Dec:** Source AI 3→4 of 11 (PR #335, claims grounding on the live v1 path, gate `cqai007live` proves it, 4 is the honest on-device ceiling until `TALK_V2_ENABLED` flips — see open items for what that unblocks); CQX orb dimmed off its blown-out core and the quick-release launcher built under it (PR #333, #334); the orb's instant "I heard you, I'm thinking" reaction (PR #342); Avatar's stage fixed to one even horizon (PR #336); Harmonic 6→9 of 12 (PR #337 field-live Play, PR #338 charge-weighted hum; three rows folded into one); Compass fully audited, sound, nothing to build, four owner-decisions logged; the status board now heals its own staleness (self-check, reload, no-store); the Insight panel cascade and Chain-picks-heaviest fix (PR #330), with the ruling written into DECISIONS.md and the ledger, not just the PR comments; CR-04 claims contract merged both repos; Quick Release's original tightening and now its name and visual boundary (PR #329, #331, #332, #340); and the Imprints sentence-capture (PR #339).
 | ✅ | Field left rail | PR #328 merged: the three sliders are bordered cards like the rest of the rail, one 16 gap down it, Celestial row pixel-identical | commit `e09acee87`, deploy green |
@@ -859,8 +885,8 @@ the permanent fix, not a one-time workaround.
 
 ## Open items needing Lance's own call (not a team pick)
 
-- **Which "escalation of the ladder" did he mean on the P0, 13 Dec? Two real, different, both-unbuilt things.** (a) Lines climbing in intensity within one pass, word by word ("apprehensive" to "terrified" to "petrified," `CHARGE_LADDER`, `engine/data/registers.js`, his own dictated example on file: "I'm tense with anxiety, bothered with anxiety... terrified, paralyzed"). (b) The book's own month-by-month gate count: month 1 believing only, month 2 believing/thinking/feeling, month 3+ the full ten-gate chain (manuscript line 2318) — today's build always opens all 6 gates regardless of how long someone's been doing this. Neither is built; told both Release agents not to guess and not to build either until he says which (or both, on different timelines).
-- **Top priority now, his direct instruction 13 Dec: the actual talk experience, not just the orb's feel.** Re-read `srcConversationRoute` (`engine/srctalk2.js`) looking for why he feels it "doesn't ask me questions" and found a real candidate: the question that traces WHERE a feeling sits in the body, the thing this product is actually for, is only allowed (`bodyQuestionAllowed`) when the conversation is in a separate "guided" mode. In ordinary story-listening mode (`explore`, the normal case when he's just talking), that question is off by rule, not by model judgement. Not yet fixed; dispatching into the next free agent slot, ahead of the status-board/DevOps-board work already running. Latency itself (the real listen/process/speak time) stays the known, separate, not-app-fixable browser-and-model-round-trip item from earlier rounds.
+- **"Escalation of the ladder," resolved, moved up to the P0 section above.** No longer an open owner call.
+- **DONE, merged and live: the real "doesn't ask me questions" fix, PR #347 (`f6cbee9d`).** The body-location question (where a feeling sits, the thing this product is actually for) was locked out of ordinary story-listening mode by rule, not model judgement; also, a separate, bigger cause: every `ask` turn was silently downgraded to `listen` for the whole length of any named-subject conversation, not just the turns the scripted plan actually owns. Both fixed. The agent reproduced the real `tests/srcchat.js` conversation before and after on each fix, quoted exact before/after reply sequences, and separately confirmed 5 pre-existing `srcchat.js` failures are unrelated by running the untouched build. I independently verified: diffs sound, no file overlap with the Release PRs, CI green except the same pre-existing `Cloudflare Pages` failure, confirmed red on main's own tip before merging.
 - **`functional.js` nightly gate, 5 failures found 13 Dec by the Insight-panel agent after its own merge, not yet confirmed pre-existing.** None touch Imprints/Insight/release (its own change's area); the PR's and deploy's blocking CI were green. Candidates, unverified against the pre-#343 build: Avatar mask-button order doesn't match the roster; folded nav sections don't roll in to the pressed one; two "open your own profile" refusal checks expect a short preview line but get the full sentence (likely just a stale test after the 13 Dec text cut, not a real bug); Embody's list now includes Achievements, which a 20 November check doesn't expect (likely the same, a stale test after Achievements shipped). Nightly-only, not merge-blocking. Whoever next touches `functional.js` should confirm which of these are real regressions vs. stale expectations before changing either side.
 - **Per-sentence streaming of Source AI's reply, or hold at the whole-line vet? Found 14 Dec, genuinely touches the safety contract.** Audio-first streaming of an ALREADY-VETTED line is done, live, and safe (PR #342): the claims-grounding vet (`srcVetLine`, CQAI-007) runs on the whole reply before synthesis starts, streaming only moves the already-approved bytes faster. Going further, streaming the model's words sentence-by-sentence as they're generated, would need vetting each sentence alone before the rest exists, and the vet today checks a claim against the WHOLE line, including a later clause that might be the only evidence or the only contradiction. Vetting sentence-by-sentence could let something pass in isolation that the full line would have held. This is not a plumbing change, it's a real redesign of the safety check itself. Two real options: (a) keep today's shape, the orb's instant reaction plus whole-line audio streaming covers the felt wait without touching the vet; (b) ask for per-sentence streaming, which means redesigning the vet to be sentence-safe first, a real scoped project, not a quick follow-up. Not built pending his call.
 - **Can a person stop the crisis line once it starts? Found 13 Dec, no existing ruling covers it.** Today: one press of the Chat button cannot stop it (a guard keeps it playing); two presses can (the second press takes a different branch that happens to stop whatever is playing). Nothing in `CLAUDE.md`, `DECISIONS.md` or the TDD docs ever ruled on this directly; the nearest things are 3 Nov (the crisis line is spoken aloud) and 8 Dec CR-07 (the one-press "cut a reply" shortcut never applies to a safety line), neither of which answers whether the line should ever be stoppable at all. Three real options: never stoppable (close the second-press path too), always stoppable with one press (treat it like any other line under CR-07), or leave the current inconsistent behaviour as-is. Not touched pending his call.
