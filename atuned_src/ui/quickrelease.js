@@ -871,7 +871,13 @@ function qrGoReady(profile,n,text){
   return {ok:false,why:'Quick Release review is not available. Regular Release is still available below.'};
  if(typeof qrSettle!=='function'||typeof qrUsage!=='function'||typeof pSaveSnap!=='function'||typeof meterBudget!=='function')
   return {ok:false,why:'Quick Release usage is not available. Regular Release is still available below.'};
- if(!profile||(typeof showOnly==='function'&&showOnly()))return {ok:false,why:'Open your own profile to use Quick Release.'};
+ /* QUIET ON THE PANEL, 13 December, his words: "get rid of the text that says
+    open your own profile to use quick release." The refusal itself stands,
+    because a worked example still runs nothing (the 16 October ruling), so
+    Go stays disabled and qrGo asks again on the press. quiet only stops the
+    panel printing the sentence under the field; a press that somehow
+    reaches qrGo still reports it through status(), never silently. */
+ if(!profile||(typeof showOnly==='function'&&showOnly()))return {ok:false,quiet:true,why:'Open your own profile to use Quick Release.'};
  var b=meterBudget(profile);
  if(!b.allow||!(b.left>0))return {ok:false,why:'No patterns left in your allowance.'};
  if(!(n>0)){
@@ -1082,68 +1088,73 @@ function qrPanelAllowance(profile,limit){
    4 December. It was a printed paragraph under the controls, "100 patterns
    left in your gift (local estimate). 25 maximum in the first run; the actual
    plan may be smaller.", which is the product explaining its meter on the
-   surface: the caption the 27 November ruling strikes. What a person needs at
-   a glance is how many are left, so that is what shows; the sentence is the
-   chip's tooltip through the one tooltip there is (ui/tip.js, data-tip, which
+   surface: the caption the 27 November ruling strikes. The sentence is the
+   tooltip through the one tooltip there is (ui/tip.js, data-tip, which
    opens on hover, tap and focus, where a native title opens on none of the
    last two), followed by the gift's own definition of a pattern from the
    glossary ('gift:pattern', engine/data/gloss.js), the same sentence Summary's
-   gift line unpacks. The id is the line's old one, so the binding and the
-   gates still find it. A paid period is not a gift, so the chip's name and
-   mark follow the period rather than always saying Gift. */
-const QR_GIFT_GL='<rect x="4" y="10" width="16" height="10" rx="1.5"/><path d="M3 10h18M12 10v10"/>'
- +'<path d="M12 10C10.8 6.6 7 6 7 8.2S10.2 10 12 10zM12 10c1.2-3.4 5-4 5-1.8S13.8 10 12 10z"/>';
+   gift line unpacks.
+   AND THE FIGURE GOES BEHIND THE MARK, 13 December, his words: "the quick
+   release is probably just the search field with the quick release icon, so
+   it's got its own identity." The chip, "52 left" in a pill on its own header
+   row, was a second object in a box he wants to be one field. Its sentence
+   now rides on the field's own leading mark, the release ring, so the mark
+   that names the box is also the thing a tap unpacks. The id is the chip's
+   old one, so the binding and the gates still find the allowance. A paid
+   period is not a gift, so the tip's name follows the period. */
 function qrPanelGiftTip(profile,limit){
  var s=qrPanelAllowance(profile,limit), d=typeof unpackOf==='function'?unpackOf('pattern','gift'):'';
  return d?s+' '+d:s;}
 function qrPanelGiftHtml(profile,limit){
- var a=qrPanelLeft(profile), gift=!!a&&a.per==='gift', k=gift?'Gift':'Patterns', tip=qrPanelGiftTip(profile,limit);
- return '<button type="button" class="qr-gift" id="qr-allowance" data-tip-k="'+k+'" data-tip="'+esc(tip)+'" aria-label="'+esc(k+'. '+tip)+'">'
-  +'<svg viewBox="0 0 24 24" aria-hidden="true">'+(gift?QR_GIFT_GL:'<circle cx="12" cy="12" r="8"/>')+'</svg>'
-  +'<span data-say="value">'+(a?a.left+' left':'\u2013')+'</span></button>';}
+ var a=qrPanelLeft(profile), k=(a&&a.per==='gift')?'Gift':'Patterns', tip=qrPanelGiftTip(profile,limit);
+ return '<button type="button" class="qr-mark" id="qr-allowance" data-tip-k="'+k+'" data-tip="'+esc(tip)+'" aria-label="'+esc('Quick release. '+k+'. '+tip)+'">'
+  +'<svg viewBox="0 0 24 24" aria-hidden="true">'+(typeof ST_MARK!=='undefined'?ST_MARK.r:'<circle cx="12" cy="12" r="8"/>')+'</svg></button>';}
+/* Go's own ring: an arrow out of the field, drawn as a line like every icon
+   here, never a fill */
+const QR_GO_GL='<path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/>';
 /* n, the caller's own count, is no longer read: a box answerable to another
    list is exactly the P0 this fixed, 6 December. draft, the words already
    in the box, is parsed fresh here with the same pure reading the live
    oninput handler below uses, so the first paint and every one after it
    agree on what counts. the parameter stays so a caller passing the old
    shape does not throw; it is simply unused now. */
+/* ONE FIELD, NOT A SECOND RELEASE, 13 December, his words: "I'm kind of
+   creating a problem by having a quick release and a release on top. So the
+   quick release is probably just the search field with the quick release
+   icon, so it's got its own identity, a red background. Otherwise, the
+   settings, audio, the voice are the same, speed is the same."
+
+   What it replaced: a header row, a two line box, its own Speed, Patterns,
+   Audio and Voice row (stPaceFld and stSoundFlds with a 'qr' prefix, 4
+   December), a printed refusal, and a full width Quick Release button, so
+   the column read as two complete release panels stacked. Speed, Audio and
+   Voice were already one state each (RUN.pace, relToneOn, relVoiceWanted),
+   written by both rows, so the copy here was a second set of controls over
+   the same values and goes without anything to unify. The dose a quick run
+   reads is RUN.dose, which only the ordinary row's Patterns field sets, and
+   always did. The one setting that was this panel's alone was its Patterns
+   select, the run's ceiling on allowance (RUN.quickLimit, 25, 50 or 100).
+   With the row gone it holds at qrPanelLimit's own floor, 25, the value it
+   opened on, which is the cautious ceiling: a ceiling only ever plans fewer.
+
+   So the panel is one bar: the release mark leading (its identity, and the
+   allowance on tap), the words, and Go as a ring at the end, which Enter in
+   the field also presses. The label is still a real label for the field,
+   read by a screen reader and hidden from the eye, because the mark beside
+   it already says what the box is. The red is var(--root), the panel's own
+   signifier since 6 December, carried by the whole bar now. */
 function qrPanelHtml(profile,limit,n,draft){
  limit=qrPanelLimit(limit);
  var g=qrGoReady(profile,qrFoundFromText(draft).length,draft), off=g.ok?'':' disabled',
-  said=(!g.ok&&g.why)?' aria-describedby="qr-unavailable"':'';
+  shown=!g.ok&&g.why&&!g.quiet, said=shown?' aria-describedby="qr-unavailable"':'';
  return '<section class="qr-panel" aria-label="Quick Release">'
-  /* A SECTION HEADER, NOT A SECOND BUTTON LABEL, Imprints pass, 4 December.
-     "What needs to be released?" sat in bold over the box and "Quick Release"
-     in bold on the button under it, so the panel read as the same thing said
-     twice with a box in between. The header names the section in sentence
-     case, beside the release's own mark (ST_MARK.r, ui/storyui.js: a ring,
-     never a fill), and what goes in the box is the box's placeholder, which
-     goes the moment a person types. The button keeps "Quick Release", the
-     owner's own capitals. Read off ST_MARK at call time, so a test that reads
-     this file alone draws the header without the mark. */
-  +'<div class="qr-hd"><label class="qr-prompt" for="qr-text">'
-  +(typeof ST_MARK!=='undefined'?'<svg viewBox="0 0 24 24" aria-hidden="true">'+ST_MARK.r+'</svg>':'')
-  +'Quick release</label>'+qrPanelGiftHtml(profile,limit)+'</div>'
-  +'<textarea id="qr-text" rows="2" placeholder="What you want to release."'+(QUICK_RELEASE_ENABLED?'':' disabled')+said+'>'+esc(typeof draft==='string'?draft:'')+'</textarea>'
-  /* SPEED, PATTERNS, AUDIO, VOICE, 4 December, his words: "the quick release
-     should also have the same audio functionality as a normal release:
-     speed, patterns, audio, voice." This row was Text, a disabled Audio and
-     Patterns, because nothing in the reviewed session spoke and a story
-     fragment sent to the voice is AR-22. The session speaks now (qrGo), and
-     the fragment is kept off the voice by generating the whole script in
-     Audio mode whenever Voice is on, so the four cells are the ordinary
-     Release's own (ui/storyui.js, stFld and stSoundFlds), on the same
-     preferences, with this panel's Patterns, the run's ceiling, in the
-     second cell. Outside the app (a test reading this file alone) only
-     Patterns prints, since the cells' helpers are not there. */
-  +(function(){
-   var cells=typeof stSoundFlds==='function', sel='<select id="qr-limit">'
-    +[25,50,100].map(function(n){return '<option value="'+n+'"'+(n===limit?' selected':'')+'>'+n+'</option>';}).join('')+'</select>';
-   if(!cells)return '<div class="qr-controls"><label class="qr-patterns"><span>Patterns</span>'+sel+'</label></div>';
-   return '<div class="qr-controls rel-fields st-fields" style="--fldn:'+(2+stSoundN())+'">'
-    +stPaceFld('qr')+stFld('dose','Patterns',sel)+stSoundFlds('qr')+'</div>';})()
-  +((!g.ok&&g.why)?'<p id="qr-unavailable" class="qr-note">'+esc(g.why)+'</p>':'')
-  +'<button class="st-go" id="qr-go" type="button"'+off+said+'>Quick Release</button>'
+  +'<label class="qr-lb" for="qr-text">Quick release</label>'
+  +'<div class="qr-bar">'+qrPanelGiftHtml(profile,limit)
+  +'<input type="text" id="qr-text" autocomplete="off" enterkeyhint="go" placeholder="What you want to release."'
+  +(QUICK_RELEASE_ENABLED?'':' disabled')+said+' value="'+esc(typeof draft==='string'?draft:'')+'">'
+  +'<button class="qr-go" id="qr-go" type="button" aria-label="Quick Release" title="Quick Release"'+off+said+'>'
+  +'<svg viewBox="0 0 24 24" aria-hidden="true">'+QR_GO_GL+'</svg></button></div>'
+  +(shown?'<p id="qr-unavailable" class="qr-note">'+esc(g.why)+'</p>':'')
   +'</section>';
 }
 /* readIds is accepted but no longer called for the Go press: ids now come
@@ -1151,36 +1162,34 @@ function qrPanelHtml(profile,limit,n,draft){
    stale or unrelated list can never again decide whether typed words run.
    Kept in the signature only so an older call site does not throw. */
 function qrPanelBind(host,readProfile,readIds){
- var limit=host.querySelector('#qr-limit'),note=host.querySelector('#qr-allowance');
- if(!limit||!note)return;
- limit.onchange=function(){
-  /* the figure is what is left and does not move with the ceiling; the
-     sentence does, so only the tooltip and the name read it again */
-  var tip=qrPanelGiftTip(readProfile(),qrPanelLimit(+limit.value));
-  note.setAttribute('data-tip',tip);
-  note.setAttribute('aria-label',note.getAttribute('data-tip-k')+'. '+tip);
- };
  var go=host.querySelector('#qr-go'),box=host.querySelector('#qr-text'),
   unavail=host.querySelector('#qr-unavailable');
  /* THE LIVE FIX ITSELF, 6 December. Nothing in this panel ever told the
     button what had just been typed; this is the one line that does,
     on every keystroke, through the exact same qrGoReady the first paint
-    used, so the two can never disagree. */
+    used, so the two can never disagree. A quiet refusal (a worked example,
+    13 December) disables Go and prints nothing, the same as the first
+    paint. */
  if(go&&box)box.oninput=function(){
   var g=qrGoReady(readProfile(),qrFoundFromText(box.value).length,box.value);
   go.disabled=!g.ok;
-  if(g.ok||!g.why){
+  if(g.ok||!g.why||g.quiet){
    if(unavail){unavail.remove();unavail=null;}
    box.removeAttribute('aria-describedby'); go.removeAttribute('aria-describedby');
   } else {
    if(!unavail){
     unavail=document.createElement('p'); unavail.id='qr-unavailable'; unavail.className='qr-note';
-    go.insertAdjacentElement('beforebegin',unavail);}
+    host.querySelector('.qr-panel').appendChild(unavail);}
    unavail.textContent=g.why;
    box.setAttribute('aria-describedby','qr-unavailable'); go.setAttribute('aria-describedby','qr-unavailable');
   }};
- if(go&&box)go.onclick=function(){
+ if(!go||!box)return;
+ function press(){
   if(go.disabled)return;
-  qrGo(box.value,qrFoundFromText(box.value).map(function(n){return n.i;}),+limit.value);};
+  qrGo(box.value,qrFoundFromText(box.value).map(function(n){return n.i;}));}
+ go.onclick=press;
+ /* a search field's own press: Enter in the box is Go, through the same
+    disabled check, so a refused box does nothing on Enter either */
+ box.onkeydown=function(ev){
+  if(ev.key==='Enter'&&!ev.isComposing){ev.preventDefault();press();}};
 }
-

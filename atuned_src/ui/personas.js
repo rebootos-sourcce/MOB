@@ -882,16 +882,23 @@ function showOwnPlan(){
 function showOwnGift(){
  var own=(typeof PROF_BY!=='undefined')?PROF_BY[PEOPLE[0].nm]:null;
  return !!own&&planInGift((own.meter&&own.meter.unique)||[]);}
+/* THE HEAD SENTENCE IS GONE, 13 December, his words on the Imprints page:
+   "get rid of the text that says a worked example shows every reading." He
+   struck the same sentence once before, 1 December, and the whole note was
+   put back because the release must still never run on an example. That
+   holds, and it never needed this sentence: it describes the product's own
+   rule to a person who only asked what a control does. The line now opens
+   on what the control would do on their own profile, which is the part a
+   press is asking about, everywhere this one sentence is said. */
 function showLine(what){
- var head='A worked example shows every reading and runs nothing.';
- if(what==='import')return head+' Open your own profile first, then load the file.';
+ if(what==='import')return 'Open your own profile first, then load the file.';
  var does=SHOW_DOES[what];
  var nx=planNextSight(showOwnPlan(),showOwnGift());
  var tail=nx
   ?(function(t){return t.charAt(0).toUpperCase()+t.slice(1);})(planList(nx.adds.map(function(g){return g.nm;})))
    +' show here, and on your own profile they open on '+planNmIn(nx.to)+'.'
   :'Open your own profile to run it.';
- return head+(does?' On your own profile, '+does+'.':'')+' '+tail;}
+ return (does?'On your own profile, '+does+'. ':'')+tail;}
 /* the same line, where a control that cannot run on an example used to sit */
 function showNote(what,cls){
  return '<p class="show-note'+(cls?' '+cls:'')+'" role="note">'+esc(showLine(what))+'</p>';}

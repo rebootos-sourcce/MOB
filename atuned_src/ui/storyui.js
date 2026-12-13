@@ -6767,12 +6767,19 @@ function stRelPanel(){
     ever showed: on an example Go is disabled with "Open your own profile to
     use Quick Release." beside it, and qrGo asks qrGoReady again on the press,
     so a re-enabled button still runs nothing. The ordinary Release button
-    keeps its preview line on an example (showNote, below), untouched. */
- var qrPrevious=e.querySelector('#qr-limit'), qrDraft=e.querySelector('#qr-text');
+    keeps its preview line on an example (showNote, below), untouched.
+    AND THE SENTENCE IS GONE, 13 December, his words: "get rid of the text
+    that says open your own profile to use quick release." Go stays
+    disabled on an example; qrGoReady marks that refusal quiet so the panel
+    prints nothing under the field. */
+ /* the ceiling is no longer a control on the panel, 13 December (ONE FIELD,
+    NOT A SECOND RELEASE, ui/quickrelease.js), so only the draft carries
+    across a redraw */
+ var qrDraft=e.querySelector('#qr-text');
  var qrVisible=typeof qrPanelHtml==='function';
  o+=(qrVisible?'':stMark('r','Release','release','st-rlhd'))
   +'<div class="st-rlmid">'
-  +(qrVisible?qrPanelHtml(CURP,qrPrevious?+qrPrevious.value:25,M.sel.length,qrDraft?qrDraft.value:''):'');
+  +(qrVisible?qrPanelHtml(CURP,25,M.sel.length,qrDraft?qrDraft.value:''):'');
  /* THE SENTENCE IS GONE, round of 29 October, his words: "get rid of the text
     that says nothing is held above the line yet." Run release still carries
     its own disabled state with nothing to release; this panel is simply
@@ -6976,7 +6983,18 @@ function stRelPanel(){
      rather than silently left broken, per the standing rule that a literal
      instruction stands aside only where a seat names a real reason once:
      this is that once. The wording itself is still his to shorten. */
-  +(showOnly()?showNote('release','st-show'):
+  /* AND IT IS NOT PRINTED ANY MORE, 13 December, his words on this panel:
+     "get rid of the text that says a worked example shows every reading."
+     The paragraph sat in the button's seat and read as a caption under the
+     settings. What the 16 October ruling needs is that the live button is
+     not here, and it still is not: #strun is never drawn on an example, so
+     nothing wired to it can fire. In its seat stands the same Release,
+     aria-disabled, with no run behind it, so the column ends the way it
+     does on the person's own profile, and the preview line is reachable on
+     hover, tap and focus through data-tip and said through status() on a
+     press (bound below), the unpack rule's own route. */
+  +(showOnly()?'<button type="button" class="st-go st-show" id="strshow" aria-disabled="true" data-tip-k="Release" data-tip="'
+     +esc(showLine('release'))+'" aria-label="'+esc('Release. '+showLine('release'))+'">Release</button>':
   /* RELEASE, not Run release, round of 29 October, his words: "change run
      release to just release." The card's own button (ui/release.js)
      renamed the same way, same reason the fields above stay matched. */
@@ -7020,9 +7038,10 @@ function stRelPanel(){
  var f;
  if((f=document.getElementById('strdose')))f.onchange=function(){
   RUN.dose=Math.max(1,Math.min(stDoseMax(),Math.round(+this.value)||1)); this.value=RUN.dose;};
- /* Speed, Audio and Voice, on both panels, through the one binder */
+ /* Speed, Audio and Voice, through the one binder. Quick Release carried
+    its own copy of the row until 13 December and reads these same values
+    from this row now (ONE FIELD, NOT A SECOND RELEASE, ui/quickrelease.js) */
  stSoundBind(document,'str',stRelPanel);
- if(qrVisible)stSoundBind(e,'qr',stRelPanel);
  var reframe=document.getElementById('srcdraftreframe');
  if(reframe)reframe.onclick=function(){
   var current=stReframeDraft();
@@ -7032,6 +7051,8 @@ function stRelPanel(){
    return srcHistoryAllowed(grant)&&srcCheckingReframe(CURP,storyTime,true)===current;
   }});
  };
+ var shw=document.getElementById('strshow');
+ if(shw)shw.onclick=function(){status(showLine('release'));};
  var go=document.getElementById('strun');
  if(go)go.onclick=function(){
   if(!M.sel.length)return;

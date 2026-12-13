@@ -26,77 +26,47 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
     await p.waitForTimeout(600);
     await p.evaluate(()=>{if(typeof OB!=='undefined'&&OB.open&&typeof obClose==='function')obClose();loadP(0);setTab(TAB.IMPRINTS);render();});
     await p.locator('#strel .qr-panel').waitFor({state:'visible',timeout:15000});
+    /* ONE FIELD, NOT A SECOND RELEASE, 13 December (ui/quickrelease.js): the
+       panel is the release mark, the field and Go. Speed, Patterns, Audio and
+       Voice are the ordinary row's alone, so no qr copy of any cell exists */
     const state=await p.evaluate(()=>{
-     const panel=document.querySelector('#strel .qr-panel'),sel=panel.querySelector('#qr-limit');
+     const panel=document.querySelector('#strel .qr-panel');
      const ordinary=document.getElementById('strun'), budget=meterBudget(CURP);
-     const cells=Array.from(panel.querySelectorAll('.qr-controls > .st-fld'));
-     const orow=document.querySelector('#strel .st-rlfoot .rel-fields');
      return {personal:!showOnly(),prompt:panel.querySelector('label[for="qr-text"]').textContent,ph:panel.querySelector('#qr-text').placeholder,
-      /* the flag is on since 4 December: the box is open and Go is exactly
-         what qrGoReady says for what the box's own words reach now, 6
-         December's fix (ui/quickrelease.js, qrFoundFromText) */
       disabled:(function(){const box=panel.querySelector('#qr-text'),g=qrGoReady(CURP,qrFoundFromText(box.value).length);
        return !box.disabled&&panel.querySelector('#qr-go').disabled===!g.ok;})(),
-      /* SPEED, PATTERNS, AUDIO, VOICE, 4 December: the ordinary row's four
-         cells, its headers in its order, on its preferences, no mode buttons */
-      heads:cells.map(c=>c.querySelector('.st-fldh').textContent.trim()).join(','),
-      oheads:Array.from(orow.querySelectorAll(':scope > .st-fld')).map(c=>c.querySelector('.st-fldh').textContent.trim()).join(','),
-      fldn:panel.querySelector('.qr-controls').style.getPropertyValue('--fldn')===orow.style.getPropertyValue('--fldn'),
-      prefs:document.getElementById('qrpace').value===String(RUN.pace)&&
-       document.getElementById('qrtone').getAttribute('aria-checked')===String(relToneOn())&&
-       document.getElementById('qrvoice').getAttribute('aria-checked')===String(relVoiceWanted())&&
-       document.getElementById('qrtone').getAttribute('aria-checked')===document.getElementById('strtone').getAttribute('aria-checked')&&
-       document.getElementById('qrvoice').getAttribute('aria-checked')===document.getElementById('strvoice').getAttribute('aria-checked'),
-      modes:!Array.from(panel.querySelectorAll('button')).some(x=>/^(Text|Audio)$/.test(x.textContent.trim())),
-      options:Array.from(sel.options).map(x=>x.value).join(','),
-      value:sel.value,summary:panel.querySelector('#qr-allowance').getAttribute('data-tip'),shown:panel.querySelector('#qr-allowance').textContent,left:budget.left,
+      modes:!Array.from(panel.querySelectorAll('button')).some(x=>/^(Text|Audio|Quick Release)$/.test(x.textContent.trim())),
+      own:!panel.querySelector('select,.st-fld,#qr-limit,#qrpace,#qrtone,#qrvoice'),
+      shared:['strpace','strdose'].every(id=>document.querySelectorAll('#'+id).length===1),
+      summary:panel.querySelector('#qr-allowance').getAttribute('data-tip'),left:budget.left,
       first:Math.min(budget.cap,25),above:!!(ordinary&&(panel.compareDocumentPosition(ordinary)&Node.DOCUMENT_POSITION_FOLLOWING)),
-      ordinaryHeading:!!document.querySelector('#strel .st-rlhd'),ids:['qr-text','qr-limit','qr-go','qr-allowance','qrpace','qrtone','qrvoice'].every(id=>document.querySelectorAll('#'+id).length===1)};
+      ordinaryHeading:!!document.querySelector('#strel .st-rlhd'),ids:['qr-text','qr-go','qr-allowance'].every(id=>document.querySelectorAll('#'+id).length===1)};
     });
-    ok(state.personal&&state.prompt==='Quick release'&&state.ph==='What you want to release.',tag+'personal Imprints header, the guidance in the placeholder');
-    ok(state.disabled&&state.modes,tag+'box open, Go as qrGoReady says, no Text or Audio mode button');
-    ok(state.heads==='Speed,Patterns,Audio,Voice'&&state.heads===state.oheads&&state.fldn,tag+'the ordinary Release row\'s four cells, in its order: '+state.heads);
-    ok(state.prefs,tag+'Speed, Audio and Voice read the same preferences the ordinary row shows');
-    ok(state.options==='25,50,100'&&state.value==='25',tag+'pattern options');
-    ok(state.summary.startsWith(state.left+' ')&&state.summary.includes('by local estimate')&&state.summary.includes('at most '+state.first+';')&&state.shown===state.left+' left',tag+'native allowance and bounded first run, the figure shown and the sentence its tooltip');
+    ok(state.personal&&state.prompt==='Quick release'&&state.ph==='What you want to release.',tag+'personal Imprints field, labelled, the guidance in the placeholder');
+    ok(state.disabled&&state.modes,tag+'box open, Go as qrGoReady says, no mode or word button');
+    ok(state.own&&state.shared,tag+'no settings of its own: Speed and Patterns exist once, on the ordinary row');
+    ok(state.summary.startsWith(state.left+' ')&&state.summary.includes('by local estimate')&&state.summary.includes('at most '+state.first+';'),tag+'native allowance and bounded first run, on the mark as its tooltip');
     ok(state.above&&!state.ordinaryHeading&&state.ids,tag+'single panel above ordinary Release');
-    await p.locator('#qr-limit').scrollIntoViewIfNeeded();
-    await p.locator('#qr-limit').selectOption('100');
-    ok(await p.locator('#qr-limit').inputValue()==='100',tag+'real selector change');
-    await p.evaluate(()=>stRelPanel());
-    ok(await p.locator('#qr-limit').inputValue()==='100',tag+'selection survives redraw');
+    /* one band: mark, field and Go level, each at the tap floor, the gaps
+       even and the inset equal to them (symmetry in space, 16 November) */
     const geometry=await p.evaluate(()=>{
-     const panel=document.querySelector('.qr-panel'),row=panel.querySelector('.qr-controls'),r=row.getBoundingClientRect();
-     const c=[...row.querySelectorAll(':scope > .st-fld')].map(x=>x.getBoundingClientRect());
-     const k=[...row.querySelectorAll('input,select')].map(x=>x.getBoundingClientRect());
-     const q=panel.getBoundingClientRect();
-     /* NOT EQUAL CELLS ANY MORE, 6 December, his words: "everything's too
-        tight... give things up some breathing room". The row no longer
-        stretches every cell to the same width across the panel (that
-        stretch was the crowding); each cell is its own width now, left
-        rather than spread, with one even gap between, and at the narrow
-        width wraps onto a second line rather than being forced to crowd one.
-        Still real: cells never overlap, whether beside each other or on the
-        line below, stay inside the row, the box and the select hold the
-        44px floor level with each other, and the panel never overflows. */
-     return {fits:c.length>=2&&c.every(x=>x.width>0&&x.left>=r.left-1&&x.right<=r.right+1)
-       &&c.every((x,i)=>!i||(Math.abs(x.top-c[i-1].top)<=1?x.left>=c[i-1].right-1:x.top>c[i-1].top+1)),
-      touch:k.length===2&&k.every(x=>x.height>=43.5)&&Math.abs(k[0].top-k[1].top)<=1,
-      row:r.width>0&&r.left>=q.left-1&&r.right<=q.right+1,overflow:panel.scrollWidth<=panel.clientWidth+1};
+     const bar=document.querySelector('.qr-panel .qr-bar'),b=bar.getBoundingClientRect(),cs=getComputedStyle(bar);
+     const k=['#qr-allowance','#qr-text','#qr-go'].map(s=>document.querySelector(s).getBoundingClientRect());
+     const gaps=[k[1].left-k[0].right,k[2].left-k[1].right], inL=k[0].left-b.left, inR=b.right-k[2].right;
+     return {touch:k.every(x=>x.height>=43.5)&&k.every(x=>Math.abs(x.top-k[0].top)<=1),
+      even:Math.abs(gaps[0]-gaps[1])<=1&&Math.abs(inL-inR)<=1&&Math.abs(inL-gaps[0])<=1,
+      inside:k.every(x=>x.left>=b.left&&x.right<=b.right),overflow:bar.scrollWidth<=bar.clientWidth+1,gaps,inL,inR};
     });
-    ok(geometry.fits&&geometry.touch&&geometry.row&&geometry.overflow,tag+'cells no longer stretched or overlapping, controls at the tap floor and level, no overflow '+JSON.stringify(geometry));
-    // A horizontal bounding box can pass while a scroll parent clips the row.
-    // Every preview control and the allowance must be inside the middle pane
-    // and above the ordinary footer, before any scroll into view.
+    ok(geometry.touch&&geometry.even&&geometry.inside&&geometry.overflow,tag+'one band at the tap floor, even gaps and inset, no overflow '+JSON.stringify(geometry));
     const vertical=await p.evaluate(()=>{
      const mid=document.querySelector('#strel .st-rlmid'),foot=document.querySelector('#strel .st-rlfoot');
      const mr=mid.getBoundingClientRect(),fr=foot.getBoundingClientRect();
-     return [...mid.querySelectorAll('.qr-panel textarea,.qr-controls .st-fld,#qr-limit,#qr-allowance,#qr-go')].every(el=>{
+     return [...mid.querySelectorAll('#qr-text,#qr-allowance,#qr-go')].every(el=>{
       const r=el.getBoundingClientRect();
       return r.height>0&&r.top>=mr.top-1&&r.bottom<=mr.bottom+1&&r.bottom<=fr.top+1;
      });
     });
-    ok(vertical,tag+'preview controls and allowance not clipped by ordinary footer');
+    ok(vertical,tag+'field, mark and Go not clipped by ordinary footer');
     const go=p.locator('#qr-go');
     await go.scrollIntoViewIfNeeded();
     const visible=await go.evaluate(el=>{
@@ -399,9 +369,12 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
      const panel=document.querySelector('#strel .qr-panel'),input=panel&&panel.querySelector('#qr-text'),go=panel&&panel.querySelector('#qr-go');
      /* the Text button this drove to open the box is gone, 4 December; the
         test-only handler below opens the box itself */
-     const select=panel&&panel.querySelector('#qr-limit');
+     /* no Patterns of its own since 13 December: the dose is the ordinary
+        row's own field, set here the way a person sets it, and the ceiling is
+        the panel's fixed floor */
+     const dose=document.getElementById('strdose');
      const n=Object.values(BY).find(x=>x&&x.cf);
-     if(!input||!go||!select||!n||!input.disabled||!go.disabled)return {ok:false,why:'preview'};
+     if(!input||!go||!dose||panel.querySelector('#qr-limit')||!n||!input.disabled||!go.disabled)return {ok:false,why:'preview'};
      const before=JSON.stringify(CURP.meter),work=JSON.stringify(CURP.work),profile=CURP,priorDose=RUN.dose;
      let sent=0,reviewed=0,scope='synthetic-text-control',journey=null,owner=null,task=null,seq=0,jobs=new Map();
      const surface=document.createElement('div'),clock={set(fn){const id=++seq;jobs.set(id,fn);return id;},clear(id){jobs.delete(id);}};
@@ -410,8 +383,8 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
       // Test-only handler on the actual panel controls; never registered by app.
       go.onclick=()=>{
        if(task||input.value!==fixture)return;
-       const limit=+select.value;input.value='';go.disabled=true;
-       relPick([n.i],{quickLimit:limit});RUN.dose=25;
+       input.value='';go.disabled=true;
+       relPick([n.i],{quickLimit:qrPanelLimit()});
        const id=RUN.id;
        owner=qrRequestOwner(()=>({run:RUN,profile:CURP,scope}),async req=>{
         sent++;if(req.text!==fixture)throw Error('not fixture');
@@ -420,10 +393,11 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
        journey=qrTextJourney(owner,()=>RUN.open&&RUN.id===id&&CURP===profile&&scope==='synthetic-text-control',h=>relReviewedHost(h,surface,clock));
        task=journey.start('text-control-fixture',fixture);
       };
-      input.disabled=false;go.disabled=false;input.value=fixture;select.value='50';select.dispatchEvent(new Event('change'));go.click();go.click();
+      dose.value='25';dose.dispatchEvent(new Event('change'));
+      input.disabled=false;go.disabled=false;input.value=fixture;go.click();go.click();
       if(!task||!(await task).ok)return {ok:false,why:'launch'};
       const row=surface.querySelector('[aria-current="true"]');
-      const started=!!row&&row.textContent.includes('holding concern 0')&&RUN.quickLimit===50&&input.value===''&&sent===1&&reviewed===1&&journey.state().acknowledged===0;
+      const started=!!row&&row.textContent.includes('holding concern 0')&&RUN.quickLimit===25&&RUN.dose===25&&input.value===''&&sent===1&&reviewed===1&&journey.state().acknowledged===0;
       while(jobs.size)Array.from(jobs.values())[0]();
       const end=journey.state(),prefix=journey.settlement();
       const exact=end.phase==='complete'&&!!prefix&&prefix.reach===RUN.plan.length&&JSON.stringify(prefix.keys)===JSON.stringify(RUN.plan)&&jobs.size===0&&surface.innerHTML==='';
@@ -435,7 +409,7 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
      }
     });
     await p.evaluate(()=>{QUICK_RELEASE_ENABLED=true;stRelPanel();});
-    ok(textJourney.ok,tag+'real panel box, Patterns and Go through reviewed native candidate journey '+JSON.stringify(textJourney));
+    ok(textJourney.ok,tag+'real panel box, the ordinary row\'s Patterns and Go through reviewed native candidate journey '+JSON.stringify(textJourney));
 
     // The connected native mount, 3 December: the same reviewed host, on the
     // one surface a person can see (relReviewedOpen in the Release screen),
@@ -671,12 +645,18 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
         release options, which the owner saw as the feature vanishing. It
         shows both now and runs neither: Go disabled with its own refusal,
         and the ordinary Release still a preview line with no live button. */
-     const go=document.querySelector('#strel #qr-go'), why=document.getElementById('qr-unavailable');
-     return showOnly()&&!!document.querySelector('#strel .qr-panel')&&!!go&&go.disabled&&
-      !!why&&/your own profile/.test(why.textContent)&&!!document.querySelector('#strel .rel-fields')&&
-      !document.getElementById('strun');
+     /* 13 December, his words: "get rid of the text that says open your own
+        profile to use quick release, and also get rid of the text that says a
+        worked example shows every reading." Go is still disabled and the live
+        Release still absent; neither refusal is printed, the inert Release
+        carries its line on tap instead */
+     const go=document.querySelector('#strel #qr-go'), why=document.getElementById('qr-unavailable'), shw=document.getElementById('strshow');
+     return showOnly()&&!!document.querySelector('#strel .qr-panel')&&!!go&&go.disabled&&!why&&
+      !document.querySelector('#strel .show-note')&&!/worked example|your own profile to use/i.test(document.getElementById('strel').innerText)&&
+      !!shw&&shw.getAttribute('aria-disabled')==='true'&&shw.getAttribute('data-tip')===showLine('release')&&
+      !!document.querySelector('#strel .rel-fields')&&!document.getElementById('strun');
     });
-    ok(example,tag+'worked example shows the panel and options, disabled, and runs nothing');
+    ok(example,tag+'worked example shows the panel and options, disabled, runs nothing, and prints neither refusal');
     await p.evaluate(()=>{loadP(0);setTab(TAB.STORY);render();stRelPanel();});
     ok(await p.locator('#strel .qr-panel').count()===0,tag+'panel removed outside Imprints');
     ok(errors.length===0,tag+'no page errors '+errors.join(' | '));
@@ -851,26 +831,28 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
      const qc=qrCompose;qrCompose=function(req,o){T.modes.push(o&&o.mode);return qc(req,o);};
      const bf=bedFollow;bedFollow=function(hz){T.bed.push(hz);return bf.apply(this,arguments);};
      stRelPanel();});
-    /* SPEED, through the row's own field */
-    await p.locator('#qrpace').scrollIntoViewIfNeeded();
-    await p.fill('#qrpace','2');await p.locator('#qrpace').press('Tab');
-    const paced=await p.evaluate(()=>({pace:RUN.pace,ord:document.getElementById('strpace').value}));
-    ok(paced.pace===2&&paced.ord==='2',tag+'Speed on the Quick Release row sets the one pace, and the ordinary row reads it '+JSON.stringify(paced));
+    /* SPEED, through the ordinary row's field, the only one since 13
+       December: Quick Release has no row of its own and must play at it */
+    await p.locator('#strpace').scrollIntoViewIfNeeded();
+    await p.fill('#strpace','2');await p.locator('#strpace').press('Tab');
+    const paced=await p.evaluate(()=>({pace:RUN.pace,qr:!!document.getElementById('qrpace')}));
+    ok(paced.pace===2&&!paced.qr,tag+'Speed on the one row sets the one pace, and no second Speed field exists '+JSON.stringify(paced));
     /* AUDIO, through the row's own switch, off and on again */
     /* on a touch screen the first tap on a switch opens its meaning (the
        unpack rule, the same on the ordinary row's switch before this change)
        and the next one acts, so this taps until it moves, at most twice */
     const press=async id=>{const was=await p.evaluate(()=>relToneOn());let taps=0;
      while(taps<2&&await p.evaluate(w=>relToneOn()===w,was)){await p.click('#'+id);taps++;}return taps;};
-    const t1=await press('qrtone');
-    const off=await p.evaluate(()=>({tone:relToneOn(),ord:document.getElementById('strtone').getAttribute('aria-checked'),me:document.getElementById('qrtone').getAttribute('aria-checked')}));
-    const t2=await press('qrtone');
+    const t1=await press('strtone');
+    const off=await p.evaluate(()=>({tone:relToneOn(),ord:document.getElementById('strtone').getAttribute('aria-checked'),qr:!!document.getElementById('qrtone')}));
+    const t2=await press('strtone');
     const on=await p.evaluate(()=>relToneOn());
-    ok(!off.tone&&off.ord==='false'&&off.me==='false'&&on&&t1===(w<600?2:1)&&t2===t1,tag+'Audio on the Quick Release row is the one tone switch, both rows agree '+JSON.stringify({off,on,taps:[t1,t2]}));
+    ok(!off.tone&&off.ord==='false'&&!off.qr&&on&&t1===(w<600?2:1)&&t2===t1,tag+'Audio on the one row is the one tone switch, and the Quick Release run below plays its bed '+JSON.stringify({off,on,taps:[t1,t2]}));
     const before=await p.evaluate(()=>({left:meterBudget(CURP).left,runs:CURP.meter.qr.runs.length}));
     const words='I keep bracing for the worst when my boss calls';
     await p.fill('#qr-text',words);
-    await p.click('#qr-go');
+    /* Enter in the field is Go, the search field's own press, 13 December */
+    await p.press('#qr-text','Enter');
     await p.waitForSelector('#relqr [data-relh]',{timeout:60000});
     /* three lines heard to their end */
     await p.waitForFunction(()=>RUN.spokeW>0&&__qs.voice.length>=3,null,{timeout:60000});

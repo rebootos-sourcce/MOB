@@ -320,7 +320,10 @@ def find_unit(file, rx, layer=None):
 
 REAL = [
     ('atuned_src/ui/release.js', r'^that I am$', 'flow', 'DISCOVER'),
-    ('atuned_src/ui/personas.js', r'^A worked example shows every reading and runs nothing', 'information', 'none'),
+    # this row read 'A worked example shows every reading and runs nothing'
+    # until 13 December, when the owner struck that sentence (ui/personas.js,
+    # showLine); the extractor is held on another statement in the same file
+    ('atuned_src/ui/personas.js', r'^Moral integrity, signal and expression are all full', 'information', 'none'),
     ('atuned_src/ui/storyui.js', r'^What happened\. Write it', 'discovery', 'DISCOVER'),
     ('atuned_src/ui/fieldbar.js', r'^Your 108 addresses, plus 4 field anchors', 'tooltip', 'PLAY'),
     ('atuned_src/ui/summary.js', r'^There is no birth data on file', 'mirror', 'PLAY'),

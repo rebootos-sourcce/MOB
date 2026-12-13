@@ -147,8 +147,13 @@ const TEXT='I was furious and ashamed and I could not stop going over it. I said
        Prove it stays a preview even with a real bank selection, and that
        selecting changes no record or stored bytes. */
     const rawBefore=STORE.get(PKEY), fpBefore=fp(), phaseBefore=RUN.phase;
-    const preview=()=>!document.getElementById('strun')&&
-     ((document.querySelector('#strel .show-note')||{}).textContent||'')===line('release');
+    /* NOT PRINTED SINCE 13 December, his words: "get rid of the text that
+       says a worked example shows every reading." The live button is still
+       never drawn; in its seat an inert Release carries the preview line as
+       its tip, and a press says it through status() */
+    const preview=()=>{const x=document.getElementById('strshow');
+     return !document.getElementById('strun')&&!document.querySelector('#strel .show-note')&&
+      !!x&&x.getAttribute('aria-disabled')==='true'&&x.getAttribute('data-tip')===line('release');};
     const before=preview(); let chosen=null;
     if(stRelModel().sel.length===0){
      const pill=[...document.querySelectorAll('#imp button[data-imp]')].find(e=>!e.disabled&&BY[+e.dataset.imp]?.cf);
