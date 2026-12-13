@@ -2,6 +2,7 @@
   "updated": "2026-12-13",
   "modules": [
     {"name": "Source AI listening and talk", "status": "building", "done": 4, "total": 11},
+    {"name": "Imprints show the sentence, not just the pill", "status": "building"},
     {"name": "CQX, Source AI at full quality", "status": "held"},
     {"name": "Harmonic", "status": "building", "done": 9, "total": 12},
     {"name": "Avatar", "status": "partial"},
