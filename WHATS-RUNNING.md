@@ -449,10 +449,12 @@ this.
   against their own freshly-built broken engines, not the author's:
   74/74, confirmed red on the right line in each of 3 real broken
   variants, green on the real one.
-- **Runtime/delivery: DONE, merged after an independent re-verify.** PR
-  #324, test and floor only (`tests/srcruntime.js`, `tests/floors.json`,
-  this board); the diff really touches nothing else, and `source.html`,
-  `engine.js` and the packed file are byte for byte main's. Round 2 said
+- **Runtime/delivery: DONE, merged after an independent re-verify**
+  (commit `749f98c69`), deploy confirmed green (run 49047642695: gates-fast,
+  gates-browser, gates-pass and deploy all passed). PR #324, test and floor
+  only (`tests/srcruntime.js`, `tests/floors.json`, this board); the diff
+  really touches nothing else, and `source.html`, `engine.js` and the
+  packed file are byte for byte main's. Round 2 said
   the moving face and cloud make a reply "up to ~7x" slower on this
   server. Two things found: 1) that test was itself unfair: the page it
   used to add up results kept animating the whole time, so the "animation
@@ -472,22 +474,41 @@ this.
   it moves run to run, so the gate prints it every time rather than this
   board holding one number. Re-verified gate: 54 passed, 0 failed, the
   new floor. Not measured on a real phone; nothing here can.
-- **Dialogue/policy: PR #325 open (+ Reboot-OS #140), NOT cleared,
-  holding before merge.** Self-reports building its own version of the
-  same CR-04 contract PR #323 just shipped, wired live into
-  `qcheck.js`/`srctalk2.js` this time instead of left unused, and its
-  diff shows it deletes #323's whole `srcclaims.js`/`claimsbind.js`
-  module outright, something its own report to me never mentioned. That
-  may be the right call (retiring an unused scaffold for a real wired
-  version) or it may not be; also claims the packed build now sits only
-  4 bytes under the 2,000,000-byte ceiling, which if real leaves almost
-  no room for the next PR. Dispatched a dedicated investigation (not a
-  routine merge-verify) to settle whether the deletion is sound, whether
-  the new code is actually load-bearing or more unreached bulk, and
-  whether it should be `APP_OMIT`'d given `TALK_V2_ENABLED` is still off.
-  Holding both PRs until that comes back. Not merging on the self-report.
-- **Voice/social/acceptance: IN PROGRESS**, no PR opened yet as of this
-  write.
+- **Dialogue/policy: PR #325 (+ Reboot-OS #140) sent back for one real
+  fix, this is the live bottleneck on flipping TALK_V2_ENABLED.**
+  Correcting the board's own last entry here: my first read of the diff
+  was wrong, it does NOT delete #323's module, that was my own misread
+  of a two-dot diff against the wrong base. A dedicated investigation
+  (not the routine merge-verify) found the real picture: `srcClaimsVerdict`
+  (the live version, wired for real into `srcModelLand` before a reply
+  is shown, confirmed by tracing the call, not trusted from the report)
+  is weaker than #323's `srcClaimsBind` (merged, but nothing calls it).
+  Tested side by side on #323's own example: both catch a reply that
+  invents a feeling nobody stated, but the live one wrongly PASSES a
+  reply that states a pattern never said ("your sister keeps letting you
+  down") and one that flips what the person actually said ("you said
+  something to her" when they said they didn't). Sent back with the
+  exact fix: reuse #323's `srcClaimsSupport` check (already reviewed
+  twice) inside the live path, add those two cases to `tests/srctalk2.js`
+  as must-refuse, then retire #323's now-redundant scaffold for real and
+  say so in the commit message. One real constraint: the packed build
+  has only 86 bytes of margin under the 2,000,000 ceiling (not 4, that
+  was the agent's stale self-measurement), and the fix will likely cost
+  more than that, so the agent may come back needing bytes found
+  elsewhere rather than a clean fix. Reboot-OS #140 (the server half) is
+  clean on its own, tests pass, no conflicts, holding it to land with
+  #325 once reconciled rather than merging it alone.
+- **Voice/social/acceptance: PR #326 open, independent re-verify in
+  progress.** Comment-only change to shipped app code (one stale comment
+  fixed in `srcSayNow`); the rest is new test infrastructure, a real-
+  browser gate for greeting-once/barge-in behaviour that also ran against
+  the live deployed atuned.world build, and a second-version cohort gate.
+  Packed size claimed as the 1-byte build stamp only, under verify now
+  rather than trusted. Surfaced one real safety question with no existing
+  ruling, see "Open items" below: the crisis line currently cannot be
+  stopped by one press of Chat but can by two, nobody has ever ruled
+  whether it should be stoppable at all, and the agent correctly left
+  that behaviour alone and flagged it rather than picking a side.
 
 ## Harmonizer tone: DONE, merged and live
 
@@ -598,6 +619,7 @@ the permanent fix, not a one-time workaround.
 
 ## Open items needing Lance's own call (not a team pick)
 
+- **Can a person stop the crisis line once it starts? Found 13 Dec, no existing ruling covers it.** Today: one press of the Chat button cannot stop it (a guard keeps it playing); two presses can (the second press takes a different branch that happens to stop whatever is playing). Nothing in `CLAUDE.md`, `DECISIONS.md` or the TDD docs ever ruled on this directly; the nearest things are 3 Nov (the crisis line is spoken aloud) and 8 Dec CR-07 (the one-press "cut a reply" shortcut never applies to a safety line), neither of which answers whether the line should ever be stoppable at all. Three real options: never stoppable (close the second-press path too), always stoppable with one press (treat it like any other line under CR-07), or leave the current inconsistent behaviour as-is. Not touched pending his call.
 - Sound-bowl tone question, from his own 25 Sept ruling (`reviews/NEUROHARMONICS-SPEC.md` section 10), still unanswered.
 - Whether to wire the existing law-to-shadow-address crosswalk (built three times since October, deliberately never connected to real scoring) into live scoring now, with the same simulation-validation rigor the current shadow math got.
 - Harmonic reading fork: weight by clarity (Avatar's rule) or by charge held (Insight panel's rule) for any future 112-wide harmonic reading. Both are real, built, and disagree.
@@ -606,6 +628,7 @@ the permanent fix, not a one-time workaround.
 - Small, real, low-priority: the r07 branch's one genuine fix (a TOCTOU race in `prac.js`'s scope/snapshot reads during a concurrent revoke) is worth cherry-picking on its own. Not done tonight, named so it isn't lost.
 - **The real lever for Source AI's listening/peer-talk problem: flip `TALK_V2_ENABLED` on the Reboot-OS server. Still open, told the full tradeoffs 12 Dec, no decision yet.** No new bill (same provider/model/key as v1, same quota caps, bounded reply lengths); turns on immediately for every live conversation, no staged rollout; the one real risk is that the claims/evidence-grounding work for V2 (so it can never assert a personal fact with no evidence) was flagged unbuilt in the Reboot-OS mailbox. That work (PR #323) is now merged and live. A second, overlapping build of the same contract (PR #325/Reboot-OS #140) is also in from a different agent and not yet cleared, see "Source AI R04" above. Recommendation on record: hold off on the flip until the dialogue/policy PR is reconciled and actually landed, then this becomes a safe flip instead of a guess.
 - Stale "ElevenLabs" references (CLAUDE.md, the October handoff doc, one `storyui.js` comment): live voice has been OpenAI for a while. Small doc fix, not urgent, naming it so it stops confusing the next pass.
+- **Lance asked 13 Dec whether an "enlightened mode" tied to a "CQX" field at 100 was wired into Source AI listening/talk over the last 2 days. Searched the real engine directly: no `CQX` anywhere in the codebase, no "enlightened" mode gated on a CQ value, in any file touched this round or otherwise. Nothing by that name exists in software.** If this is a real feature he wants, it needs a spec from him (what CQX is, what "100" means, what an enlightened mode actually changes) before anyone can build it; it is not something this round silently dropped, since there is no trace of it ever existing.
 
 ## Mailbox note, 12 Dec, not urgent, no action by this session
 
