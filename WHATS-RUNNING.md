@@ -38,24 +38,89 @@ deploy waits until the line is fixed.
 
 ## Active right now, 13 Dec, one line each
 
-Ten agents running. Nothing below is reported done until it's merged and
-independently re-verified; this is a live snapshot, re-read this section
-rather than trusting it's still accurate an hour from now.
-
-- Fixing: CR-04 claims check needs more bytes under the packed ceiling before it can merge.
-- Re-verifying: PR #326, the voice/listening gate, before merge.
+- Fixing: PR #325, CR-04 claims check, now mergeable again after the main restore below, finishing its own gates.
+- Re-verifying: PR #326, the voice/listening gate, rebasing onto the restored main.
+- Re-verifying: PR #327, the Field Energy plain-language copy rewrite.
 - Fixing: Imprints Insight panel stuck on one register instead of paging through all four.
 - Fixing: Quick Release box, collapsing it to match what Lance asked for.
-- Fixing: Field left rail spacing and the sliders not matching the rest of the rail.
-- Rewriting: the Field Energy panel's copy to plain, 9th/10th-grade words.
-- Reviewing (AI lens): why Source AI's intelligence keeps shipping built-but-off.
-- Reviewing (build/bytes lens): whether the 2,000,000-byte ceiling is strangling this feature.
-- Reviewing (wiring lens): why finished code keeps ending up with nothing calling it.
-- Reviewing (proof lens): what would have actually caught "claimed live, not live" before tonight.
+- Fixing: Field left rail spacing, waiting on its own design gate to finish clean.
+- Done: the 4-lens technical review Lance asked for. The plan it produced is below.
 
-The last four are the "look at this like professionals, several times
-together" pass he asked for 13 Dec. A fifth pass takes all four reports
-and turns them into one ordered plan, once they're back.
+## Source AI: the one plan, from 4 independent passes, 13 Dec
+
+He asked what the strategy is to stop talking about this. Four reviewers
+(AI/inference, build and byte budget, wiring and state, verification)
+worked separately, never saw each other's answer, and landed on the same
+fix. This is that fix, in order.
+
+**What "not connected well" actually means, so it's not read as "badly
+written."** Every piece found tonight passes its own tests. The problem is
+that four different places in the code each decide, on their own, which
+checks a reply has to pass, under three names for the same idea stacked on
+top of each other. A fix made in one of those places doesn't reach the
+others. That's why a real correctness fix (the style-rule relaxation,
+CQAI-007) only ever applied to half of what ships. It's a wiring defect
+at the architecture level, not a code-quality problem, and it has one
+clean fix.
+
+1. **One function decides what a reply must pass, not four.** Today
+   `srcModelLand` (`storyui.js`) picks a different rule set depending on
+   `kind`, a word that means three different things in three different
+   files (what wrote the line, which rule tier applies, which code path
+   returned it). Replace it with one state, computed once per turn,
+   `SRC_MODES` (`local`/`v1`/`v2-recovery`/`v2-claims`), and one verdict
+   function every reply goes through regardless of route. This is the
+   single highest-leverage fix: it closes the class of bug that split
+   CQAI-007, and it's why the next 3 steps become possible at all.
+2. **Run the real claims-grounding check (`srcClaimsSupport`) in that one
+   verdict, for every mode, today**, not just once PR #325's server
+   half (Reboot-OS #140) lands. The check is deterministic and
+   device-side; it does not need the server to be ready. This is what
+   makes flipping `TALK_V2_ENABLED` safe without waiting on a second
+   repo's PR.
+3. **Stop hiding Source AI from the live site to protect a limit that
+   doesn't apply there.** atuned.world does not serve the small packed
+   file; it serves the full `source.html` (10.6 MB, no size limit). The
+   2,000,000-byte ceiling is real and is Lance's own rule, but it only
+   governs the file handed to him as a download. Code marked `APP_OMIT`
+   to dodge that ceiling is ALSO cut from the live site, for no reason,
+   and that's the mechanism, found independently by two of the four
+   reviewers, that made #323's real work invisible on atuned.world.
+   Split the build into two outputs: the live site gets everything, the
+   handover file keeps its 2,000,000-byte limit.
+4. **Build the gate that would have caught tonight's own mistakes:** one
+   static check (does any real user action reach this function) and one
+   real-browser check (did it actually run, under the real flag state),
+   replacing hand-typed words like "live" with a measured one. A working
+   version of the static half was built and proven tonight in 5 seconds
+   against the real build; it agreed with the hand audit on every case
+   and found one more on its own (an 11-second welcome intro that ships
+   and nothing calls). This becomes a required gate once built.
+5. **Before the flag flips:** the claims check genuinely live (step 2),
+   plus a real run against the real model at a volume that actually
+   proves something (600 real turns, frozen cohort, zero critical
+   failures is the bar four independent reviewers converged on, not the
+   current 20 cases), plus staged on Lance's own devices first, never
+   everyone at once.
+
+Nothing in this plan is new work on top of the pile. It's wiring and
+deletion: one state table, one verdict function, one build split, one
+gate, then the flag. The CQX idea (Source AI's own output judged against
+the 21 laws) is real and worth building, but after this, not instead of
+it or alongside it: building a fifth disconnected thing while four are
+still disconnected is the exact mistake this plan exists to stop.
+
+## The main-wipe incident, 13 Dec, and the fix
+
+A git technique used to edit this file lightly on a disk-constrained
+night was misconfigured and silently corrupted the local index, so two
+board-only commits actually recorded deleting the whole repository except
+this file. Caught by two independent review agents within minutes,
+before anything merged onto the broken state. Fixed: the full tree
+restored from the last good commit, both lost board edits kept exactly as
+written, nothing lost. That technique is retired for good; every future
+board edit checks a full diff stat before pushing, not just the one file
+meant to change.
 
 **Six real, loaded-profile screens sent to Lance directly, 12 Dec, for
 an outside skinning pass.** Journal, Imprints, Field, Body, Compass and
