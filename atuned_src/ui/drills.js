@@ -840,22 +840,41 @@ function runXYZDrill(){
  var r=compute();
  /* every figure in these lines on the registry, percent phase 2 slice 4;
     the fifth slot is each axis's own kind, so the ring and its pill agree */
- var A=[['Vitality',r.X,'Solar','what is left after apathy and the shadow weight. Apathy <b>'
-   +fmtPct('charge',S.charge.Apathy||0)+'</b>, shadow weight <b>'+fmtPct('dq',r.DQ)+'</b>.','vitality'],
-  ['Awareness',r.Y,'3rd Eye','law reach against distortion. Law reach <b>'+fmtPct('lawseat',r.It)
-   +'</b>, distortion <b>'+fmtPct('distortion',r.dist)+'</b>.','awareness'],
+ /* PLAINER, 13 December. His words, on this panel with Vitality open: "If I
+    were a first-time user, there's no way I would understand what any of this
+    means... 9th grade reading level, 10th grade reading level. Mature, we're
+    not talking down to them." Each line now says, in plain words, what raises
+    the axis and what pulls it down, in the order the figures after it print,
+    so the sentence names the thing and the figure names its term. Every claim
+    is read off compute.js: X weighs apathy at 0.3 and shadow weight at 0.7,
+    so the charge counts for more; dist counts saboteurs, complexes and
+    the larger complexes built from them; Z is the law mean multiplied by one
+    less the mean depth, so deep charge cuts it down. Terms keep their unp().
+    The old lines, kept so the repair can be read:
+      what is left after apathy and the shadow weight.
+      law reach against distortion.
+      your laws carried through a clear segment. Your laws, lifted by what is
+      installed and pulled down by overshoot, read ... */
+ var A=[['Vitality',r.X,'Solar','Two things drain it: apathy, and all the charge your body carries. Of the two, the charge counts for more. '
+   +unp('feeling:apathy','Apathy')+' <b>'
+   +fmtPct('charge',S.charge.Apathy||0)+'</b>, '+unp('shadow weight','shadow weight')+' <b>'+fmtPct('dq',r.DQ)+'</b>.','vitality'],
+  ['Awareness',r.Y,'3rd Eye','Keeping your laws raises it. The '+unp('saboteur','saboteurs')+' and '+unp('complex','complexes')
+   +' running on your charge pull it down. Law reach <b>'+fmtPct('lawseat',r.It)
+   +'</b>, '+unp('distortion','distortion')+' <b>'+fmtPct('distortion',r.dist)+'</b>.','awareness'],
   /* r.Ig is not the integrity the table defines, which is the laws kept and
      is CQ: it is the law mean lifted by the poles and pulled down by
      overshoot, so it says that here rather than borrowing the word, the same
      ruling as the Compass paragraph (ui/cone.js), 18 November */
-  ['Will',r.Z,'Root','your laws carried through a clear segment. Your laws, lifted by what is '+unp('installed','installed')
-   +' and pulled down by '+unp('overshoot','overshoot')+', read <b>'+fmtPct('integrity',r.Ig)
-   +'</b>, mean depth <b>'+fmtPct('weight',r.SQm)+'</b>.','will']];
+  ['Will',r.Z,'Root','Keeping your laws builds it. Deep charge cuts it down. Your laws read <b>'+fmtPct('integrity',r.Ig)
+   +'</b>, raised by what you have '+unp('installed','installed')
+   +' and lowered by '+unp('overshoot','overshoot')+'. Where your body holds charge, it sits <b>'+fmtPct('weight',r.SQm)+'</b> deep on average.','will']];
  var mean=(r.X+r.Y+r.Z)/3;
  var low=A.slice().sort(function(a,b){return a[1]-b[1];})[0];
- var h='<div class="pm-eye">Energy</div><div class="ad-nm">'+(r.unread?'\u2013':fmtPct('energy',mean)+' across three axes')+'</div>'
-  +'<div class="pm-eye">How to read it</div><p class="ad-p">Three independent lines. They do not average into '
-  +'a score, they say which of the three is carrying and which is short. Yours reads shortest at <b>'
+ var h='<div class="pm-eye">Energy</div><div class="ad-nm">'+(r.unread?'\u2013':fmtPct('energy',mean)+' across all three')+'</div>'
+  /* the figure above is the mean, so this no longer says the three do not
+     average: it says what the mean hides, which one is low */
+  +'<div class="pm-eye">How to read it</div><p class="ad-p">Each of the three is worked out on its own. '
+  +'The lowest one shows where your energy runs short. Yours is <b>'
   +low[0]+'</b>.</p>'
   +'<div class="ad-rows">'+A.map(function(a){
     /* ONE FIGURE PER ROW. The ring's pill printed 0.17 and the row's end
