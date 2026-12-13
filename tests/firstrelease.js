@@ -134,9 +134,14 @@ async function runFrom(page,beginSel){
   settle:typeof REL_SETTLE_S==='number'?REL_SETTLE_S:null}));
  await page.evaluate(()=>{window.__said=[]; window.__steps=[]; window.__shots=[];});
  if(setup.go)await page.click('#relgo');
+ /* the ready screen holds for Begin since 13 December */
+ await page.waitForSelector('#relbegin',{timeout:10000}).catch(()=>{});
+ if(await page.$('#relbegin'))await page.click('#relbegin');
  await page.waitForFunction(()=>RUN.phase==='done'&&RUN.cool>=COOLING.length,null,{timeout:150000}).catch(()=>{});
  await page.waitForTimeout(120);
  const rest=await page.evaluate(()=>!!document.getElementById('relrest'));
+ /* past the two minute floor, so Skip is pressable */
+ await page.evaluate(()=>{if(RUN.settleAt){RUN.settleAt-=REL_REST_FLOOR_S*1000;relSecond();}});
  if(rest){await page.click('#relrest'); await page.waitForTimeout(200);}
  const walk=await page.evaluate(()=>({said:window.__said.slice(), steps:window.__steps.slice(),
   shots:window.__shots.slice(), done:RUN.phase==='done', cool:COOLING.length}));

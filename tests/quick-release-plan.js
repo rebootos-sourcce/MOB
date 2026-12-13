@@ -101,7 +101,9 @@ ok('quick rerun cannot bypass authorization',fence.RUN.phase==='idle'&&blocked()
 reset(null);fence.begin();
 ok('ordinary begin retains native entry and ticker',fence.RUN.phase==='welcome'&&fence.events.includes('example-check')&&fence.events.includes('begin-sound')&&fence.events.includes('ticker')&&fence.events.includes('script-read'));
 reset(null);fence.RUN.listen=true;fence.begin();
-ok('ordinary audiobook begin keeps native opening entry',fence.RUN.phase==='opening'&&fence.events.includes('script-read'));fence.RUN.listen=false;
+/* THE READY SCREEN, 13 December: Audiobook opens on it too, and its Begin
+   (relStart) is the press into the opening line */
+ok('ordinary audiobook begin opens on the ready screen, as Guided does',fence.RUN.phase==='welcome'&&fence.events.includes('script-read'));fence.RUN.listen=false;
 reset(25);fence.RUN.listen=true;fence.begin();
 ok('quick audiobook begin cannot bypass authorization',fence.RUN.phase==='idle'&&blocked());fence.RUN.listen=false;
 reset(null,'idle');fence.advance();

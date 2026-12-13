@@ -208,6 +208,7 @@ const ev = async (page, fn, arg) => { try { return await page.evaluate(fn, arg);
         return { setup: b[1] ? +b[1].textContent : null, plan: RUN.plan.length, u0: CURP.meter.unique.length };
       });
       await page.click('#relgo');
+      await page.click('#relbegin');
       await page.waitForFunction(() => RUN.phase === 'run', null, { timeout: 20000 }).catch(() => { });
       await page.waitForTimeout(100);
       /* 1 December: the plate's "N release lines this session" was struck on
@@ -230,7 +231,7 @@ const ev = async (page, fn, arg) => { try { return await page.evaluate(fn, arg);
         + J(r.shown.filter(x => x.st !== x.dom).slice(0, 2)));
       ok(listAsked.length > 0 && listAsked.every(b => onScreen.has(b.text)), '4. and every list line the voice was handed was one of them, ' + listAsked.length + ' handed');
       ok(r.fresh === s6.plan && r.unique.length - s6.u0 === s6.plan, '7. the run opened its whole plan on the record: ' + J({ plan: s6.plan, added: r.fresh }));
-      await ev(page, () => { var b = document.getElementById('relrest'); if (b) b.click(); var c = document.getElementById('relclose'); if (c) c.click(); });
+      await ev(page, () => { var b = (RUN.settleAt&&(RUN.settleAt-=REL_REST_FLOOR_S*1000,relSecond()),document.getElementById('relrest')); if (b) b.click(); var c = document.getElementById('relclose'); if (c) c.click(); });
       await reloadBooted(page);
       const back = await ev(page, () => ({ unique: CURP.meter.unique.slice(), vault: relVaultN() }));
       ok(J(back.unique) === J(r.unique) && back.vault === r.vault, '7. and it is still there after a reload: ' + J({ before: [r.unique.length, r.vault], after: [back.unique.length, back.vault] }));
@@ -266,8 +267,9 @@ const ev = async (page, fn, arg) => { try { return await page.evaluate(fn, arg);
       });
       ok(pick && pick.sab && pick.ids.length > 0, '8. a charged field has a saboteur to run on: ' + J(pick));
       await page.click('#relgo');
+      await page.click('#relbegin');
       await page.waitForFunction(() => RUN.phase === 'done', null, { timeout: 180000 }).catch(() => { });
-      await ev(page, () => { var b = document.getElementById('relrest'); if (b) b.click(); });
+      await ev(page, () => { var b = (RUN.settleAt&&(RUN.settleAt-=REL_REST_FLOOR_S*1000,relSecond()),document.getElementById('relrest')); if (b) b.click(); });
       await page.waitForFunction(() => document.querySelector('#rel [data-relhit]'), null, { timeout: 20000 }).catch(() => { });
       const s0 = await ev(page, () => {
         var s = relHitSession(CURP, RUN.id), r = compute();
@@ -390,7 +392,7 @@ const ev = async (page, fn, arg) => { try { return await page.evaluate(fn, arg);
         });
         ok(s9.kept && s9.kept[0] === '1.5' && s9.kept[1] === 1.5 && Math.abs(s9.kept[2] - 2.2 / 1.5) < 1e-9, '9. SR3: 1.5 is kept, with the card\'s own run speed to match: ' + J(s9.kept));
         /* the press, and the run it opens, to its end */
-        await ev(page, () => { document.getElementById('strun').click(); });
+        await ev(page, () => { document.getElementById('strun').click(); var bg = document.getElementById('relbegin'); if (bg) bg.click(); });
         await page.waitForFunction(() => RUN.phase === 'run' || RUN.phase === 'done', null, { timeout: 20000 }).catch(() => { });
         const r9 = await ev(page, () => ({ pick: RUN.pick.map(function (n) { return n.i; }).sort(function (a, b) { return a - b; }),
           plan: RUN.plan.slice(), pace: RUN.pace, speed: RUN.speed, phase: RUN.phase }));

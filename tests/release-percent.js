@@ -62,7 +62,7 @@ require('./net.js').guardBrowser(browser);
   RUN.halted=true; relCoolDown();
   /* round QH: the two minutes are their own screen before the finished card,
      so the card is reached the way a person reaches it early, by Skip */
-  var rest=document.getElementById('relrest'); o.rest=!!rest; if(rest)rest.click();
+  var rest=(RUN.settleAt&&(RUN.settleAt-=REL_REST_FLOOR_S*1000,relSecond()),document.getElementById('relrest')); o.rest=!!rest; if(rest)rest.click();
   o.dqFig=Array.from(document.querySelectorAll('.rel-fig')).map(function(e){return e.textContent;});
   o.cardHtml=document.getElementById('rel').innerHTML;
   return o;});

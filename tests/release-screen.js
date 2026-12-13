@@ -177,7 +177,7 @@ require('./net.js').guardBrowser(browser);
   }catch(e){ok(false,'section 5 swipe could not run: '+e.message.split('\n')[0]);}
   try{
   /* 7. the results */
-  await page.evaluate(()=>{var b=document.getElementById('relrest'); if(b)b.click();});
+  await page.evaluate(()=>{var b=(RUN.settleAt&&(RUN.settleAt-=REL_REST_FLOOR_S*1000,relSecond()),document.getElementById('relrest')); if(b)b.click();});
   await page.waitForTimeout(500);
   const r7=await ev(page,()=>({sec:[].slice.call(document.querySelectorAll('#rel .rel-rs-h')).map(function(e){return e.textContent;}),
    hero:(document.querySelector('#rel .rel-rs-hero')||{}).textContent||'',
@@ -352,7 +352,7 @@ require('./net.js').guardBrowser(browser);
    var j=RUN.idx; o.want=o.proj?o.proj[j]+(RUN.pass/RUN.dose)*(o.proj[j+1]-o.proj[j]):null;
    RUN.halted=false; RUN.idx=RUN.plan.length; relCoolDown();
    o.after=compute().CQ; o.end=o.proj?o.proj[o.proj.length-1]:null; o.rec0=RUN.cq0;
-   var b=document.getElementById('relrest'); if(b)b.click();
+   var b=(RUN.settleAt&&(RUN.settleAt-=REL_REST_FLOOR_S*1000,relSecond()),document.getElementById('relrest')); if(b)b.click();
    o.res=[].slice.call(document.querySelectorAll('#relrscq .rel-fig b')).map(function(e){return +e.textContent;});
    o.tips=[].slice.call(document.querySelectorAll('#rel .rel-fig > span')).map(function(e){return [e.textContent,e.getAttribute('data-tip')||''];});
    o.sec=[].slice.call(document.querySelectorAll('#rel .rel-rs-h')).map(function(e){return e.textContent;});

@@ -494,6 +494,14 @@ jobs:
           # and off A/B, and a counted reason for every line the voice did
           # not say. Real Chromium, about five minutes on a laptop.
           - { gate: srcruntime, timeout: 20, command: node tests/srcruntime.js }
+          # CQX orb cost, 13 December: the centrepiece orb (ui/srcface.js) now
+          # throttles its repaint to ~22fps at rest and in plain listening and
+          # ~6fps under reduced motion or Quiet, at full rate only while
+          # reading, speaking or reacting. This holds that cadence and the per
+          # frame cost to a budget so it cannot regress to painting its full
+          # screen bloom sixty times a second over a face that is only
+          # breathing. Real Chromium, about ninety seconds.
+          - { gate: srcorbcost, timeout: 20, command: node tests/srcorbcost.js }
           # Source AI R04 round 3, 13 December: the frozen voice cohort
           # graded against the build (greeting once and by name, re-entry
           # over a saved draft, a press and speech over a reply and over the
