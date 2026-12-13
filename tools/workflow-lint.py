@@ -327,6 +327,12 @@ BROWSER = {
 # the voice's counted reasons (tests/srcruntime.js). Real Chromium, in
 # deploy.yml's gates-browser matrix, same R2 rule as talklong.
     'srcruntime':    ('node tests/srcruntime.js', 20),
+# CQX orb cost, 13 December: the centrepiece orb's resting repaint throttled to
+# ~22fps (rest and plain listening) and ~6fps (reduced motion or Quiet), full
+# rate only while reading, speaking or reacting, held to a budget
+# (tests/srcorbcost.js). Real Chromium, in deploy.yml's gates-browser matrix in
+# the same change, same R2 rule as srcruntime.
+    'srcorbcost':    ('node tests/srcorbcost.js', 20),
 # Source AI R04 round 3, 13 December: the frozen voice cohort graded against a
 # real build (tests/cohortlive.js). Real Chromium, in deploy.yml's
 # gates-browser matrix in the same change, same R2 rule as srcruntime.
