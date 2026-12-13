@@ -698,6 +698,10 @@ function stRender(){
      above, the one line of height that keeps the circle still. */
   +(ST_LISTEN?'<p class="src-livecap" id="stlivecap"></p>':'')
   +'</div>')
+  /* THE QUICK RELEASE LAUNCHER SITS UNDER THE ORB, 13 December. See
+     stQrLaunch below for the ruling; it is '' in every state but the Story
+     simple conversation, so it draws under CQX and nowhere else. */
+  +stQrLaunch()
   /* THE FETTERS LIGHT UP IN THE PERSON'S OWN SENTENCE.
 
      The sniffer already names every word it is reading and which seat that
@@ -6733,6 +6737,78 @@ function stReframeDraft(){
  if(!srcHistoryAllowed(SRC_HISTORY_GRANT)||STV.unsaved||ST_TEXT.trim())return null;
  return srcCheckingReframe(CURP,STV.lastT,true);
 }
+/* ============================================================
+   THE QUICK RELEASE LAUNCHER, UNDER CQX ON THE STORY SIMPLE VIEW. Ruled 13
+   December, on the approved mini-dashboard mockup (the large soft CQX orb
+   centred, a talk bar below it): under the orb an icon opens a small panel
+   offering two ways through what was just said, talk it through with Source
+   AI, or run a quick release out loud in the audiobook voice.
+
+   OVERRIDES the 4 December "Story is purely conversational" ruling for this
+   one surface, named once here and not relitigated: he asked for the icon on
+   Story directly, and a new instruction is new information (CLAUDE.md). The
+   two destinations already exist and are reused, not rebuilt: stMic starts
+   the Source AI conversation, and the Imprints page carries the real quick
+   release (qrPanelHtml/qrGo) with its own voice toggle, which this routes to
+   with voice turned on.
+
+   DO NEITHER AND IT IS STILL KEPT. A turn said on Story stays in the entry
+   (stDraft) and Reflect's bank commits it, already true before this; the
+   panel says so plainly, as a disclosure about the person's own data, not a
+   caption about the screen. */
+function stQrLaunch(){
+ /* Only where the orb conversation is actually up: STV.chat is the orb view,
+    and the box doors (crisis, novoice forced box, the type door) all set
+    STV.chat false or STV.typed true, where there is no orb to sit under. */
+ if(!STV.chat||STV.dash||STV.crisis||STV.typed)return '';
+ return '<div class="st-qrl">'
+  +'<button type="button" class="st-qrl-btn" id="stqrlaunch" aria-haspopup="dialog" aria-label="Open quick release"'
+  +unpAttr('release',null,'Quick release')+'>'
+  /* an exhale: a soft arc with three strokes rising off it, charge leaving,
+     the gloss sentence for 'release'. Ring, never fill, and distinct from the
+     theme control's own mark so it does not read as brightness. */
+  +'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">'
+  +'<path d="M7 17a5 5 0 0110 0"/>'
+  +'<path d="M9 12.5V8M12 11.5V6M15 12.5V8"/>'
+  +'</svg></button></div>';}
+/* The panel is a sheet (ui/panels.js), hidden until the launcher is pressed,
+   so the nocaption walk (tests/nocaption.js, which reads tabs at rest) never
+   meets it; the two choices are buttons that name themselves and the one
+   sentence is a data-say disclosure. */
+function stQrPanel(){
+ if(typeof sheetOpen!=='function')return;
+ var h='<div class="st-qrp" role="group" aria-label="Quick release">'
+  +'<h2 class="st-qrp-h" data-say="question">What would you like to do next?</h2>'
+  +'<div class="st-qrp-opts">'
+  +'<button type="button" class="btn pri st-qrp-opt" id="stqr-talk">'
+  +'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">'
+  +'<path d="M20 11.5a7.5 7.5 0 01-10.9 6.7L4 19.5l1.3-4.1A7.5 7.5 0 1120 11.5z"/></svg>'
+  +'<span>Talk it through</span></button>'
+  +'<button type="button" class="btn pri st-qrp-opt" id="stqr-rel">'
+  +'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">'
+  +'<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg>'
+  +'<span>Release out loud</span></button>'
+  +'</div>'
+  +'<p class="st-qrp-note" data-say="disclosure">Do neither and what you said is still kept in your imprints.</p>'
+  +'<button type="button" class="btn st-qrp-close" id="stqr-close">Close</button>'
+  +'</div>';
+ sheetOpen(h);
+ var c=document.getElementById('sheet-card'); if(!c)return;
+ var talk=c.querySelector('#stqr-talk');
+ if(talk)talk.onclick=function(){ if(typeof sheetShut==='function')sheetShut();
+  if(typeof stMic==='function'&&!ST_LISTEN)stMic(); };
+ var rel=c.querySelector('#stqr-rel');
+ if(rel)rel.onclick=function(){ if(typeof sheetShut==='function')sheetShut();
+  if(typeof relAudioSet==='function')relAudioSet('voice',true);
+  if(typeof setTab==='function'&&typeof TAB!=='undefined')setTab(TAB.IMPRINTS); };
+ var x=c.querySelector('#stqr-close');
+ if(x)x.onclick=function(){ if(typeof sheetShut==='function')sheetShut(); };}
+/* ONE DELEGATED PRESS, the same shape ui/stdash.js uses for its rail: the
+   launcher is rebuilt on every stRender, so the handler lives on the
+   document rather than on the button. */
+addEventListener('click',function(e){
+ var b=e.target&&e.target.closest?e.target.closest('#stqrlaunch'):null;
+ if(b){ e.preventDefault(); stQrPanel(); }});
 function stRelPanel(){
  var e=document.getElementById('strel'); if(!e)return;
  /* ONLY ON THE IMPRINTS PAGE, 27 November. #strel is a static host there,

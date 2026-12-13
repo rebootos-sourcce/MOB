@@ -5366,6 +5366,25 @@ body.st-zshut .st-flow:not(.st-simple){grid-template-columns:1.64fr 1.64fr 58px!
 .st-flow.st-simple{grid-template-columns:1fr}
 .st-flow.st-simple .st-colb,.st-flow.st-simple .st-colz{display:none}
 .st-flow.st-simple .st-colw{flex:1 1 0;max-width:900px;margin:0 auto;width:100%}
+/* THE QUICK RELEASE LAUNCHER UNDER CQX, 13 December (ui/storyui.js stQrLaunch).
+   A ring icon that sits centred below the orb with even air round it, the
+   standing symmetry ruling, dark at rest and lifting on hover and focus. It
+   is drawn only in the Story simple conversation, so the Full view and the
+   box doors never carry it. */
+.st-qrl{display:flex;justify-content:center;margin:14px 0 2px}
+.st-qrl-btn{width:var(--tap);height:var(--tap);display:flex;align-items:center;justify-content:center;
+ border:1px solid var(--edge-2);border-radius:999px;background:transparent;color:var(--dim);
+ cursor:pointer;transition:color .18s ease,border-color .18s ease,transform .18s ease}
+.st-qrl-btn:hover,.st-qrl-btn:focus-visible{color:var(--ink);border-color:var(--ink);transform:translateY(-1px);outline:none}
+.st-qrl-btn svg{display:block}
+/* the panel inside the shell sheet: a question, two even options, one line */
+.st-qrp{display:flex;flex-direction:column;gap:18px;padding:4px 2px;text-align:center}
+.st-qrp-h{font-size:17px;font-weight:600;color:var(--ink);margin:0}
+.st-qrp-opts{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.st-qrp-opt{flex:1 1 180px;min-height:var(--tap);display:flex;align-items:center;justify-content:center;gap:10px}
+.st-qrp-note{font-size:13px;color:var(--mid);margin:0}
+.st-qrp-close{align-self:center;min-height:var(--tap)}
+@media (max-width:480px){.st-qrp-opts{flex-direction:column}.st-qrp-opt{flex:1 1 auto}}
 /* WIDTH:100% AT EVERY WIDTH, NOT ONLY ON A PHONE, 16 November, his words:
    "When I load up the dashboard, the animation does not load on the mini
    dashboard." .st-flow is a grid, and a grid item with auto margins on the
