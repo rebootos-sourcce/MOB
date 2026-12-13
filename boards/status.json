@@ -2,15 +2,13 @@
   "updated": "2026-12-13",
   "modules": [
     {"name": "Source AI listening and talk", "status": "building", "done": 3, "total": 11},
-    {"name": "Harmonic unification", "status": "building", "done": 6, "total": 12},
+    {"name": "Harmonic", "status": "building", "done": 6, "total": 12},
+    {"name": "Avatar", "status": "partial"},
     {"name": "Achievements", "status": "partial", "done": 8, "total": 11},
     {"name": "Compass", "status": "partial"},
-    {"name": "Avatar", "status": "partial"},
+    {"name": "Body map", "status": "held", "done": 16, "total": 23},
     {"name": "Accounts", "status": "live", "done": 6, "total": 6},
     {"name": "Content depth", "status": "live", "done": 5, "total": 5},
-    {"name": "Harmonizer tone", "status": "live"},
-    {"name": "Address renames 99 and 108", "status": "live"},
-    {"name": "Body map", "status": "held", "done": 16, "total": 23},
-    {"name": "Somatic harmonic review", "status": "partial", "done": 9, "total": 11}
+    {"name": "Address renames 99 and 108", "status": "live"}
   ]
 }
