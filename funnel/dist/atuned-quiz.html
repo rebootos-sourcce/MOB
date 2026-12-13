@@ -40604,8 +40604,33 @@ function srcRecoveryPlan(o,act){
  else if(!topicRequest&&['question','explain','clarify'].indexOf(act)>=0){mode='answer';why='answer_first';}
  else if(goal==='story'){mode='explore';why=eventKnown?'follow_stated_event':'invite_event';}
  else if(o.guided){mode='guided';why='explicit_guidance';}
+ /* A STORY MAY BE ASKED WHERE, AFTER ITS OPENING TURN, 13 December. This
+    read mode==='guided' alone, and goal 'story' is tested above guided, so
+    a person who opened with "I want to talk about my brother" was never
+    asked where they feel it for the rest of that subject: srcJournalReplyAllowed
+    (ui/storyui.js) holds every body question while goal is story and this
+    is false. Measured on the real composer before this fix, the PLACE
+    conversation tests/srcchat.js already holds, with that one opener put
+    in front: srcPlaceReady said yes on the fourth turn and the reply was
+    "You said “furious” twice." where the same words without the opener
+    asked "Where do you feel it right now?". The owner, the same day: "not
+    sensitive enough to picking up my stories and then asking me questions."
+
+    The narrow reading this had a reason, kept: the turn that names the
+    subject invites the event first ("What happened?"), never the body,
+    which is what tests/srctalk2.js calls invite event before body. So the
+    opening turn still holds it, and so does a later turn that names a new
+    subject. It is not tied to eventKnown, because the body question asks
+    about a feeling and not an event, and srcJournalEventWitness only knows
+    a handful of sentence shapes: "My manager yelled at me in front of
+    everyone at the meeting." never makes the event known, so a gate on it
+    would have reopened this same hole for nearly every real story. When the
+    feeling is ripe enough to ask about stays srcPlaceReady's call
+    (engine/sourceai.js, the owner's own 5 December ruling), exactly as it
+    already is for a conversation with no stated subject. bodyDeclined and
+    every boundary that sets questionAllowed false still win. */
  return {version:'dialogue-plan-1',goal:goal,eventKnown:eventKnown,bodyDeclined:bodyDeclined,move:mode,reason:why,questionAllowed:questionAllowed,
-  bodyQuestionAllowed:questionAllowed&&!bodyDeclined&&mode==='guided'};
+  bodyQuestionAllowed:questionAllowed&&!bodyDeclined&&(mode==='guided'||mode==='explore'&&!topicRequest)};
 }
 function srcRecoveryAct(o){
  o=o||{};var a=o.act||'',t=String(o.text||'').trim().replace(/[‘’]/g,"'");
