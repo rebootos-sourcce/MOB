@@ -287,23 +287,34 @@ e.querySelector('circle').setAttribute('stroke','#E07A6E');t.textContent+=', '+d
    line shows the moment it last confirmed it is current, so a frozen snapshot,
    whose clock never moves, gives itself away. */
 (function(){
-  var mine=(document.getElementById('live')||{}).getAttribute?document.getElementById('live').getAttribute('data-build'):'';
   var live=document.getElementById('live');
+  var mine=live&&live.getAttribute?live.getAttribute('data-build'):'';
   function two(n){return(n<10?'0':'')+n;}
   function stamp(){if(!live)return;var d=new Date();live.textContent='Live · checked '+two(d.getHours())+':'+two(d.getMinutes())+':'+two(d.getSeconds());}
+  /* A reload may fire at most once per session. A proxied or embedded browser
+     (Claude's in-app pane, a preview iframe) can serve the self-check fetch a
+     different build than the one it rendered, or report every restore as
+     persisted; without this guard that would reload forever and the page would
+     read as broken. One reload cures a genuinely stale tab; a second in the
+     same session means the environment is lying, so stop and just show the
+     page it has. Any failure here is swallowed: the page must render. */
+  function once(){try{if(sessionStorage.getItem('wr-reloaded'))return false;sessionStorage.setItem('wr-reloaded','1');}catch(e){}return true;}
+  function heal(){if(once())location.reload();}
   var busy=false;
   function check(){
     if(busy||!mine)return;busy=true;
     fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(h){
       busy=false;var m=h.match(/data-build="([0-9a-f]{7})"/);
-      if(m&&m[1]&&m[1]!==mine){location.reload();return;}
+      if(m&&m[1]&&m[1]!==mine){heal();return;}
       stamp();
     }).catch(function(){busy=false;});
   }
-  window.addEventListener('pageshow',function(ev){if(ev.persisted){location.reload();return;}check();});
-  document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});
+  try{
+    window.addEventListener('pageshow',function(ev){if(ev.persisted){heal();return;}check();});
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});
+    setInterval(check,9e4);
+  }catch(e){}
   stamp();check();
-  setInterval(check,9e4);
 })();
 </script>
 </body></html>
