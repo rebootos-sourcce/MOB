@@ -436,6 +436,34 @@ reset(6,0,6); const calmBefore=Object.assign({},S.charge);
 E.applyStory('i felt calm and grateful and settled and peaceful');
 ok(CHARGES.some(c=>S.charge[c]<calmBefore[c]),'coherent words pull the other way');
 
+g('11b · storySay quotes the sentence each counted register sits in');
+/* THE CONTRACT, NOT THE NUMBERS, 13 December. storySay is what the Imprints
+   Story door reads to show a person their own sentences with the register
+   marked. It must quote the person's own letters, mark a word that really
+   sits inside the sentence it is quoted in, and never mark a word the engine
+   set aside: a word said with a no, or a word about someone else. */
+{
+ const ss='I feel so angry at my boss. He shouted at me and I was terrified. '+
+  'I am not sad about it. My chest is tight and I feel worthless.';
+ const sp=E.storyPlace(E.parseStory(ss),null);
+ const rows=E.storySay(ss,sp);
+ ok(rows.length>0,'returns at least one sentence for a story that counts something');
+ ok(rows.every(r=>r.marks.length>0),'every sentence returned carries at least one mark');
+ ok(rows.every(r=>r.text===ss.slice(r.s,r.e)),'the sentence is the person’s own letters, cut from the text');
+ ok(rows.every(r=>r.marks.every(m=>ss.slice(m.s,m.e)===m.word)),'each mark’s span is the word it reports');
+ ok(rows.every(r=>r.marks.every(m=>m.s>=r.s&&m.e<=r.e)),'every mark sits inside its own sentence, never across a boundary');
+ const allWords=rows.reduce((a,r)=>a.concat(r.marks.map(m=>m.word.toLowerCase())),[]);
+ ok(allWords.indexOf('angry')>=0&&allWords.indexOf('terrified')>=0&&allWords.indexOf('worthless')>=0,
+  'marks the registers it counts: angry, terrified, worthless');
+ ok(allWords.indexOf('sad')<0,'never marks a word said with a no (not sad)');
+ ok(allWords.indexOf('shouted')<0,'never marks a word about someone else (he shouted)');
+ ok(rows.every(r=>!/\bnot sad\b/i.test(r.text)||r.marks.length>0),
+  'a sentence is returned only because something in it counts, not because a word was denied');
+ ok(rows.every(r=>r.marks.every(m=>m.seat!=null||m.band!=null)),'a mark names where it seated, for the colour that maps it to its pill');
+ ok(E.storySay('',null).length===0&&E.storySay('the kettle is on the counter',E.storyPlace(E.parseStory('the kettle is on the counter'),null)).length===0,
+  'a story with nothing to count returns no sentences');
+}
+
 g('12 · expression is a deficit model');
 reset(0,0,10);
 ok(E.exprRead().every(e=>e.fill>9.9),'clear field and open laws, expression is full');
