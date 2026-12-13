@@ -30,13 +30,14 @@ page, so names of modules only: no PR numbers, no people, nothing waiting
 on Lance. `tests/statuspage.js` fails the gates otherwise, and the
 deploy waits until the line is fixed.
 
-**Added 13 Dec, Lance caught it missing:** a "Release flow redesign" row,
-building, 0 of 7 (the 7 named asks from his AAA-pass request: skip the
-settings screen once configured, an Opening/setup screen, a Begin button,
-feel-the-words guidance, a 2-5 minute cooldown, Linear removed from the
-frequency model, the line-order and one-beat narration-pacing fixes).
-Zero of seven because neither Release agent has merged yet; this moves
-real as they land.
+**Added 13 Dec, Lance caught it missing:** a "Release flow redesign" row
+on `atuned.world/status` (the 7 named asks from his AAA-pass request: skip
+the settings screen once configured, an Opening/setup screen, a Begin
+button, feel-the-words guidance, a 2-5 minute cooldown, Linear removed
+from the frequency model, the line-order and one-beat narration-pacing
+fixes). Both #345 and #346 are merged and live now (full detail under P0
+below); `boards/status.json` needs its count moved up to reflect that,
+not yet done as of this edit.
 
 **Dispatched 13 Dec, the slot the Insight-panel agent freed:** a
 hover/tap popup on every `atuned.world/status` module row, so clicking
@@ -77,11 +78,29 @@ real manuscript), real cause confirmed, not guessed:
    confirming CI and merging. Only `Cloudflare Pages` red, confirmed
    pre-existing on main's own tip.
 2. **The real second bug: Quick Release skipped the orientation screen
-   outright.** `qrGo` went straight into reading, no "sit down, feet on
-   the floor, turn your awareness inside your body" screen first, ever,
-   by design, before today. The full, slow Release had this screen; Quick
-   Release never did. Building in PR #346, a held setup screen with a
-   Begin button, for both; notified once #345 landed so it can rebase.
+   outright. DONE, merged and live, PR #346 (`72eb99ed`).** `qrGo` went
+   straight into reading, no "sit down, feet on the floor, turn your
+   awareness inside your body" screen first, ever, by design, before
+   today. Built: a held setup screen (doesn't auto-advance) before both
+   Quick Release and full Release, naming what's being released, four
+   ring-icon instruction rows, a Begin button, and the rest-after-lines
+   timer (5 minutes, Skip unlocks at 2 min, Done always available). Its
+   own merge conflict against main (after #341 landed first, same
+   generated-build-file pattern) resolved by rebuild, not hand-merge. I
+   independently re-ran the full test matrix against the merged tree:
+   `engine.js` 9464/0, `quick-release-plan.js` 89/0, `release-screen.js`
+   238/0, `releasechain.js` 122/0, `audiobook.js` 13/0,
+   `quick-release-browser.js` 100/0, `relwire.js` 63/0, `relvoice.js`
+   70/0, `protocol.js` 18/0, `golden.js` 158/0 (+1 expected red),
+   `onboarding2.js` 261/0 on both the PR head and main (ruling out the
+   agent's own flagged flake), `boot.js` clean. CI: two real-looking
+   `gates-browser` failures (`auricfield`, `srcruntime`) traced by job
+   log to the same known `packages.microsoft.com` 403 apt-mirror outage
+   already seen tonight, confirmed by re-run, both green after. Only
+   `Cloudflare Pages` red, confirmed pre-existing on main's own tip.
+   One open item the agent flagged, not fixed: the tone's fade-in on the
+   setup screen may not line up with the first line now that the screen
+   waits for Begin instead of auto-advancing on a timer.
 3. **"Escalation of the ladder" is answered. His own words, 13 Dec:
    "Option A."** The word-by-word intensity climb is the real mechanic,
    not the book's month-by-month gate count. And it is more precise than
@@ -134,16 +153,16 @@ touched, ⏸ paused on his own instruction. This table is edited in place,
 not appended to, so it never grows stale rows: when an agent finishes,
 its row's mark changes here, in the same push as whatever it shipped.
 
-**2 agents running right now, 13 Dec evening: his own instruction, dropping from 4 to 2 on credit.**
+**0 agents running right now, 13 Dec evening: both P0 Release items landed. The ladder agent below stays paused on the "drop to 2" instruction until a new build is dispatched.**
 
 | Mark | Agent | Working on | Last real signal |
 |---|---|---|---|
-| 🔧 | Orb to 60fps | cutting the CQX orb's resting cost to near-zero (it paints full-screen bloom every frame even idle), full richness only while thinking/speaking, feel kept identical; locking it with a new CI frame-budget gate so it can't regress | resolved its own post-#345 conflict (`eb141d61`), watching its own CI now, merges the instant it's green |
+| ✅ | Orb to 60fps | cutting the CQX orb's resting cost to near-zero (it paints full-screen bloom every frame even idle), full richness only while thinking/speaking, feel kept identical; locked with a new CI frame-budget gate (`srcorbcost`, floor 14) so it can't regress | merged `3d5aa702` (#341), measured before/after: reduced-motion static 37.9→5.5 paints/s, main-thread CPU 75.8→12.1 ms/s, full rate unchanged while active. Flagged: packed build sitting within ~200 bytes of the 2,000,000 ceiling |
 | ✅ | Never dead air | the orb now reacts within one frame of him speaking, holding a calm "considering" breath through the whole model wait and voice synthesis instead of freezing; audio-first streaming checked and found already built end to end and safety-correct, just scoped narrow and behind a server flag | merged `f47c8d5`, live; one real open question for him below |
 | ✅ | Release P0: planning fix, line order, pause, Harmonic only | his P0: the stale-plan bug that opened a run on "I know" with no release line at all; also the heaviest-first line order, a 0.6s beat between lines, Linear removed, settings moved off the live run | merged `bbc97c3a` (#345), resolved its own post-#347 conflict by rebuild, deploy confirming |
 | ✅ | Insight panel + visual unification | hid the Insight panel on Imprints (confirmed dead there, genuinely wired elsewhere; Field and Journal keep it), unified type/weight/fill across both remaining panes with a measured before/after | merged `0e26df9` (#343), live |
 | ✅ | Status board: hover detail + DevOps board | clicking a module shows which real checklist items are done vs still building (not just a count); adds MVP status, KPI status, real Avatar/Compass counts, a Discord feedback link in the header | merged `7aea7418` (#344), deploy confirming |
-| 🔧 | Release P0: held setup screen, Begin, rest | his P0: the missing "sit down, feet on the floor, turn your awareness inward" screen that Quick Release skipped outright; adds the same rest after the lines Quick Release never had | PR #346, notified #345 landed (`bbc97c3a`), rebasing against main now |
+| ✅ | Release P0: held setup screen, Begin, rest | his P0: the missing "sit down, feet on the floor, turn your awareness inward" screen that Quick Release skipped outright; adds the same rest after the lines Quick Release never had | merged `72eb99ed` (#346), deploy confirming |
 | ✅ | Source AI talk-quality: the body question | his top priority, 13 Dec: why it "doesn't ask me questions" during ordinary conversation; the body-location follow-up was locked out of ordinary story-listening by rule, plus a separate bigger cause (every ask silently downgraded to listen for a whole conversation, not just the plan's own turns) | merged `f6cbee9d` (#347), live |
 | ✅ | Quick Release, named and separated | flat red matching the Bank button's flat-fill, a darker typeable field, "Quick release" named above it, a separator from the full Release below | merged `d107f15b`, deploy confirming |
 | ⏸ | Release ladder: the fall through a different family | the real build behind item 3 above; paused clean mid-research on his own "drop to 2" instruction, nothing committed, picks back up the moment a slot frees | paused, full findings on the board above |
