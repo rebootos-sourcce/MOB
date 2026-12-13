@@ -38,7 +38,7 @@ frequency model, the line-order and one-beat narration-pacing fixes).
 Zero of seven because neither Release agent has merged yet; this moves
 real as they land.
 
-**Queued, next free agent slot (cap is at 4, all 4 full right now):** a
+**Dispatched 13 Dec, the slot the Insight-panel agent freed:** a
 hover/tap popup on every `atuned.world/status` module row, so clicking
 "4 of 11" shows which of the 11 are done (greyed) and which are still
 building, same for every other counted row. Folded into the same build as
@@ -76,7 +76,8 @@ its row's mark changes here, in the same push as whatever it shipped.
 | 🔧 | Orb to 60fps | cutting the CQX orb's resting cost to near-zero (it paints full-screen bloom every frame even idle), full richness only while thinking/speaking, feel kept identical; locking it with a new CI frame-budget gate so it can't regress | building, real-browser before/after measurement in progress |
 | ✅ | Never dead air | the orb now reacts within one frame of him speaking, holding a calm "considering" breath through the whole model wait and voice synthesis instead of freezing; audio-first streaming checked and found already built end to end and safety-correct, just scoped narrow and behind a server flag | merged `f47c8d5`, live; one real open question for him below |
 | 🔧 | Release engine fixes | the four named bugs: settings panel showing mid-run, the Linear option, the heaviest-first line-ordering bug, the narration pacing beat | building |
-| 🔧 | Insight panel + visual unification | hiding the Insight panel on Imprints (confirmed dead there, genuinely wired elsewhere), unifying font/icon/symbol language across the page against the house rules | building |
+| ✅ | Insight panel + visual unification | hid the Insight panel on Imprints (confirmed dead there, genuinely wired elsewhere; Field and Journal keep it), unified type/weight/fill across both remaining panes with a measured before/after | merged `0e26df9` (#343), live |
+| 🔧 | Status board: hover detail + DevOps board | clicking a module shows which real checklist items are done vs still building (not just a count); adds MVP status, KPI status, real Avatar/Compass counts, a Discord feedback link in the header | building |
 | 🔧 | Quick-Release launch flow | rebuilding the whole launch sequence to his exact spec: skip settings, straight to setup, Begin, feel-the-words release, 2-5 min cooldown | building |
 | ✅ | Quick Release, named and separated | flat red matching the Bank button's flat-fill, a darker typeable field, "Quick release" named above it, a separator from the full Release below | merged `d107f15b`, deploy confirming |
 
