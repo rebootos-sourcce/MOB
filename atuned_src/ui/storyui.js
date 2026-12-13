@@ -6974,8 +6974,18 @@ function stRelPanel(){
     ?(' type="button" class="st-rq" data-rq="'+a.i+'" data-addr="'+a.i+'" aria-pressed="'+on+'" aria-label="'+esc(nm)+'" title="'+esc(nm)+'"')
     :(' class="st-rq st-rq-set" data-addr="'+a.i+'" aria-pressed="true" title="'+esc(nm+'. Picked in your bank; it runs with this release.')+'"');
    return '<li class="st-rq-wrap'+(why?' st-rq-av':'')+'"><'+tag+attrs+'>'
-    +'<span class="st-rq-ring">'+crNode(a,'sm',{raw:'',title:''})+'</span>'
-    +'<span class="st-rq-t"><span class="st-rq-lb">'+nerve5Html(a.sq)+esc(a.k)+'</span>'
+    /* ONE MARK OPENS THE ROW, 13 December, the art direction pass on his
+       "the iconography and the symbols... everything has a different
+       language". The row opened on two symbols before the name: crNode's
+       seat medallion (a filled disc carrying the seat glyph and a weight
+       arc) and then this nerve mark, so the weight was drawn twice and the
+       seat said three times with its word and its colour beside it. The
+       bank pill the row comes from wears the nerve mark alone. So the
+       nerve mark takes the ring's slot, at the 24 of the check ring that
+       closes the row, and the row is bracketed by two rings of one size and
+       one stroke. The avatar's dashed mark still sits on .st-rq-ring. */
+    +'<span class="st-rq-ring">'+nerve5Html(a.sq)+'</span>'
+    +'<span class="st-rq-t"><span class="st-rq-lb">'+esc(a.k)+'</span>'
     +'<span class="st-rq-pt" style="color:'+seatCol(a.b)+'">'+esc(a.b)+'</span></span>'
     +'<svg class="st-rq-ck" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/>'
     +(on?'<path d="M6.4 10.2l2.4 2.4 4.8-5"/>':'')+'</svg>'
