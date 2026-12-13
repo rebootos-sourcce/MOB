@@ -47,28 +47,30 @@ touched, ⏸ paused on his own instruction. This table is edited in place,
 not appended to, so it never grows stale rows: when an agent finishes,
 its row's mark changes here, in the same push as whatever it shipped.
 
+**3 agents running right now, 14 Dec:**
+
 | Mark | Agent | Working on | Last real signal |
 |---|---|---|---|
-| ✅ | Source AI, moved the number | 3 to 4 of 11 for real: CQAI-007 claims grounding now runs on the live v1 path, not behind the off flag (PR #335), proven by a new CI gate that fails on the old build. A follow-on check proved 4 is the honest on-device ceiling: 5 and 6 need the flag flip (see open items) | merged `b7f1b7546`, live; gate `cqai007live` 6/6 |
-| ✅ | Mini dashboard | CQX orb dimmed off the blown-out core (PR #333) and the quick-release launcher built under it, one icon opening a sheet with "Talk it through" / "Release out loud" (PR #334) | both live on Story; sentence-first imprints (C2) is build-ready but queued for his voice copy + one engine field, not shipped blind |
-| ✅ | Avatar | stage now sits on one horizon, 104:104 even air, fixing an 18:190 dead band that broke the symmetry ruling (PR #336); Avatar is ~90% shipped | merged `036ed2a5d`, live; remaining: the seven seat-point buttons are under the 44px tap floor and need a real rail relayout, flagged not rushed |
-| ✅ | Harmonic | 6 to 8 of 12: avahrm Play now reads the live field, char-light reduced-motion verified (PR #337); folded the three harmonic rows into one | merged `34f489468`, live; 4 remain, all needing his ear or a design call, see open items |
-| ✅ | Compass | full audit, no measured defect: climb board, descent, lock logic all sound and live; nothing to build | shipped work confirmed; four owner-decisions and the PR #172 call logged in open items; skin is out for the active reskin pass |
-| ✅ | Status board heals itself | the board a frozen or bookmarked tab could show days stale: it now carries the commit it was drawn from, checks the server on open, on tab-show, on bfcache restore and every 90s, and reloads itself to the live build; a live clock in the footer proves it is current; Cloudflare now serves it no-store | live, build `4698e02` deployed 05:34 UTC, confirmed on the live site |
-| ✅ | Insight panel cascade | PR #330 merged: the panel was showing one register with no visible pager and a Chain row naming the wrong pattern (alphabetical-first instead of heaviest); now pages all 5 registers and chains the real heaviest saboteur | merged `b4b314a4e` after independent re-verify (rebased on main, every gate re-run, design and functional failures identical to main); live via deploy `49072549179` on `eca4e9f99`, "Cloudflare serves this commit in production" green |
-| ✅ | CR-04 claims contract | PR #325 + Reboot-OS #140, byte overflow genuinely closed (2 dead modules found, not a cut to the claims check), both halves merged | MOB merge `84d6eb9e0`, Reboot-OS merge `b6da1c1c0` |
-| ✅ | Quick Release | PR #329 merged and live, plus two follow-ups (#331 rebuild, #332 floors) that unbroke the deploy the merge had stalled | live since deploy `49070731444`, ~05:40 UTC; the 25-pattern cap is the team's pick, open to his overrule |
+| 🔧 | Orb to 60fps | cutting the CQX orb's resting cost to near-zero (it paints full-screen bloom every frame even idle), full richness only while thinking/speaking, feel kept identical; locking it with a new CI frame-budget gate so it can't regress | building, real-browser before/after measurement in progress |
+| 🔧 | Never dead air | the orb reacts the instant he speaks (client-only, no server), plus audio-first streaming on an already-vetted line so the voice starts on its first chunk instead of waiting for the whole file; the claims-grounding vet stays intact | building; will flag rather than guess if the safe win needs a design call on the safety contract |
+| 🔧 | Quick Release, separated | his 13 Dec live feedback, refined just now: flat red (not opaque, matching the Bank button's flat-fill), a darker input field so it reads as typeable, "Quick release" named above it, a visual separator from the full Release below | resumed mid-build with his exact new spec; was mid-way through a more general "visual signature" pass |
+
+**Shipped and live since the last table rewrite, 13-14 Dec:** Source AI 3→4 of 11 (PR #335, claims grounding on the live v1 path, gate `cqai007live` proves it, 4 is the honest on-device ceiling until `TALK_V2_ENABLED` flips — see open items for what that unblocks); CQX orb dimmed off its blown-out core and the quick-release launcher built under it (PR #333, #334); Avatar's stage fixed to one even horizon (PR #336); Harmonic 6→9 of 12 (PR #337 field-live Play, PR #338 charge-weighted hum; three rows folded into one); Compass fully audited, sound, nothing to build, four owner-decisions logged; the status board now heals its own staleness (self-check, reload, no-store); the Insight panel cascade and Chain-picks-heaviest fix (PR #330), with the ruling written into DECISIONS.md and the ledger, not just the PR comments; CR-04 claims contract merged both repos; Quick Release's original tightening (PR #329, #331, #332); and the Imprints sentence-capture (PR #339, just merged, deploy confirming now — see below).
 | ✅ | Field left rail | PR #328 merged: the three sliders are bordered cards like the rest of the rail, one 16 gap down it, Celestial row pixel-identical | commit `e09acee87`, deploy green |
 | ✅ | Voice/listening gate, Energy copy | PR #326 and #327, merged | `04b9e62c4`, `e0a692c9a`, deploys clean |
 | ✅ | 4-lens technical review | the Source AI strategy he asked for | done, the plan is below |
 
 **Source AI's own number, moved for real, not typed by hand.** The
-4-review audit measured exactly 3 of the 11 real checklist items
-(CQAI-001 to CQAI-011) as live and wired in the app today. `atuned.world/
-status` now shows that as 3 of 11 instead of a bare "partial" with no
-count, same discipline as every other module on that page. It moves
-again only when another item is independently confirmed live the same
-way, traced to real code, not claimed.
+4-review audit first measured 3 of the 11 real checklist items
+(CQAI-001 to CQAI-011) as live and wired in the app today. It is now **4 of
+11**: CQAI-007's claims grounding moved from "behind the off flag" to
+genuinely live on the production v1 path (PR #335), proven by a CI gate
+(`cqai007live`) that fails on the old build. A full trace of all 11 then
+confirmed 4 is the honest on-device ceiling: 5 and 6 need the owner to flip
+`TALK_V2_ENABLED`, now de-risked and safe to flip, see the open item below.
+`atuned.world/status` shows the real count, same discipline as every other
+module on that page. It moves again only when another item is independently
+confirmed live the same way, traced to real code, not claimed.
 
 ## Source AI: the one plan, from 4 independent passes, 13 Dec
 

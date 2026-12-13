@@ -442,6 +442,29 @@
  let lisOn=false, lisSrc=null, lisE=0, actE=0, brPh=0;
  const attR=new Float32Array(7); let attC=0;
  function listen(on){ if(typeof on==='function'){ lisSrc=on; return true; } lisSrc=null; lisOn=!!on; return lisOn; }
+ /* A THIRD SOURCE INTO THE BREATH, the "I heard you, I'm thinking" state. From
+    the moment the person finishes a turn to the first word of the reply there
+    is a real wait: the model's round trip, then the voice synthesised. The
+    breath is already the owner's signal that Source AI is active (3 December,
+    above), so the wait wears it too, at the slow considering tempo, so the
+    face is never frozen between the person finishing and the voice starting.
+    It drives only actE, never engaged: a reply with no reading still leaves
+    the centre beat and the pattern trace off (17 and 18 November, and
+    tests/srcconvo.js holds "a yes is a turn and the circle reads nothing for
+    it"), so this is the breath and nothing else. Self limiting: a ceiling past
+    the model's own 11s wait drops it if no reply ever lands, so the face can
+    never breathe on at rest. Cleared the instant the voice starts (voice,
+    below) or the reply is decided without one (ui/storyui.js, srcModelLand). */
+ const SRC_THINK_LVL=0.62, SRC_THINK_MAX=14000;
+ let thinking=false, thinkE=0, thinkTimer=0;
+ function think(on){
+  clearTimeout(thinkTimer); thinkTimer=0;
+  if(on){ thinking=true;
+   /* a swell visible within the first frame, not an ease up from nothing */
+   if(!still()&&thinkE<0.22) thinkE=0.22;
+   thinkTimer=setTimeout(()=>{ thinking=false; }, SRC_THINK_MAX);
+   return true; }
+  thinking=false; return false; }
  /* the breath's shape at a phase: inhale on the house ease out, exhale on the ease in out */
  const brShape=f=>{ f=((f%1)+1)%1; return f<0.4?EOUT(f/0.4):1-easeInOut((f-0.4)/0.6); };
  let pendClick=null, clickP=null;
@@ -695,7 +718,7 @@
      all: the greeting that Talk speaks, with nothing said, used to set
      engaged and so start the centre beat and the pattern trace for good. A
      reading is what engages it (startReading), and the intro (cue). */
-  el.addEventListener('playing',()=>{ if(!VO||VO.el!==el) return; speaking=true; lastInput=performance.now(); voiceWave({t0:performance.now(),amp:0.8});
+  el.addEventListener('playing',()=>{ if(!VO||VO.el!==el) return; speaking=true; think(false); lastInput=performance.now(); voiceWave({t0:performance.now(),amp:0.8});
    /* a closed reading is answered too. This read !RD.on alone, so a line
       spoken over a reading the face was holding left the centre on
       Holding while the voice talked about it, which is the one moment the
@@ -896,7 +919,8 @@
   /* SOURCE AI IS ON: the breath, see lisOn above */
   if(lisSrc){ try{ lisOn=!!lisSrc(); }catch(e){ lisOn=false; } }
   lisE+=((lisOn?1:0)-lisE)*(1-Math.exp(-dt/0.35));
-  actE=RM?((lisOn||speaking)?1:0):Math.max(lisE,speakLvl);
+  thinkE+=((thinking?SRC_THINK_LVL:0)-thinkE)*(1-Math.exp(-dt/0.30));
+  actE=RM?((lisOn||speaking||thinking)?1:0):Math.max(lisE,speakLvl,thinkE);
   const spkShare=actE>1e-3?clamp(speakLvl/actE,0,1):0;
   if(actE<0.005) brPh=0; else if(!RM) brPh+=dt/mix(2.4,1.2,spkShare);
   attC=RM?0.7:brShape(brPh);
@@ -1532,13 +1556,13 @@
   RD.id++; RD.on=false; RD.closed=false; RD.seats={}; RD.order=[]; RD.imp={}; RD.hk={};
   for(const k in resFx) delete resFx[k]; rawFx.length=0;
   for(const k in flares) delete flares[k]; for(const k in squash) delete squash[k];
-  readE=0; engaged=speaking; stateWord=speaking?'Answering':IDLE; }
+  readE=0; engaged=speaking; stateWord=speaking?'Answering':IDLE; think(false); }
  readAddrs();
- window.SrcFace={mount,pause,sync,read,voice,voiceEnd,cue,clear,take,give,intro,refit,listen,frameProfile,
+ window.SrcFace={mount,pause,sync,read,voice,voiceEnd,cue,clear,take,give,intro,refit,listen,think,frameProfile,
   key:()=>KEY,
   plan:t=>{ const q=plan(t); return q?{words:q.words.slice(),hits:q.hits.map(h=>Object.assign({},h))}:null; },
   /* what the gates read, the way window.Uni exposes chakraTags */
-  state:()=>({word:stateWord,engaged,lis:speakLvl,listen:lisOn,act:actE,breath:attC,W:W0,H:H0,running,speaking,cq:CQ,hi:hiE,addrs:addrs.length,
+  state:()=>({word:stateWord,engaged,thinking,lis:speakLvl,listen:lisOn,act:actE,breath:attC,W:W0,H:H0,running,speaking,cq:CQ,hi:hiE,addrs:addrs.length,
    rings:ringList.map(l=>l.length),
    locked:[...LOCKED],rungs:{sab:CH.sabs.length,cx:CH.cxs.length,hy:CH.hys.length,sup:CH.sups.length},
    trace:CH.sabs[sabIdx]?{nm:CH.sabs[sabIdx].nm,parts:CH.sabs[sabIdx].parts.slice()}:null,
