@@ -88,23 +88,34 @@ real manuscript), real cause confirmed, not guessed:
    a plain A/B pick: his hand-drawn note (`docs/field-notes/02-release-
    steps-curve.jpg`, already cited in `TASKS.md` BP3) draws one continuous
    rise-then-fall curve, not one emotion escalating through 9 ranks in
-   place. One feeling's modifiers climb (nervous, annoyed, bothered →
-   afraid, anxious → terrified, horrified, scared at the peak), then the
-   SAME release falls through a DIFFERENT family on the other side
-   (disappointed, ashamed, guilty → sad, depressed, deflated). The book's
-   own text independently says the same thing for Anger
-   (`engine/data/recdepth.js`: "the rise builds the primary node, and the
-   fall afterward lays down a second cluster... Anger is the rise; Shame
-   is what the fall lays down"). The engine already has the right table
-   for the climbing half, `CHARGE_LADDER` in
-   `engine/data/registers.js`, verified word-for-word against the book's
-   cited anchors for Anger. The other ladder in the codebase,
-   `SRC_TULA_LADDERS` in `voice_charge_cycle.js`, is a flagged,
-   never-reviewed prototype revival that disagrees with the book and
-   feeds only an internal evidence-bus field nobody sees; leave it alone.
-   Not yet built: the fall-through-a-different-family half. Writing this
-   up as the next Release task, precise spec attached, into the next
-   free agent slot.
+   place. One feeling's modifiers climb, then the SAME release falls
+   through a DIFFERENT family on the other side. The book's own text
+   independently says the same for Anger (`engine/data/recdepth.js`:
+   "the rise builds the primary node, and the fall afterward lays down a
+   second cluster... Anger is the rise; Shame is what the fall lays
+   down"). **Correction to this entry's first draft: `CHARGE_LADDER`
+   (`engine/data/registers.js`) is NOT wired into any release line today
+   — its own comment says "Nothing reads these," confirmed by the agent
+   now scoped on this. The real source of a release line's words is
+   `relLine → addrLine → c3Gen` in `engine/data/cards.js`: every address
+   climbs the same shared five-band word list (subtle, tension,
+   flooding, identity, existential), never its own emotion's words. So
+   today there is no per-emotion climb at all, on either side.** Design
+   now picked by that agent (team's pick, flagged, not yet built): rise
+   on lines 1-30 using the address's own `CHARGE_LADDER` words (3 per
+   band), fall on lines 31-50 through the shame words then the sadness
+   words, mildest first, inside the existing 50-line-per-side ceiling
+   (`SAID_TOP=2^50` in `engine/relstate.js` can't grow). One real
+   consequence flagged, not decided: this moves his own printed lines
+   (fixed to 45-49 by PR #345, per his direct complaint) up to the peak
+   at 26-30 for Fear and Anger addresses, because his note places the
+   full-strength line at the peak, not the end. Three real open owner
+   questions found and left alone rather than guessed (`TASKS.md` BN2):
+   which side (masculine/feminine) carries the rise vs the fall (Q2),
+   whether Resentment is just Anger on a loop (Q6), and the Disgust/
+   Shock/Apathy/Surprise curves (Q7). Paused mid-research per the drop
+   to 2 agents below, nothing committed, resumes clean the moment a slot
+   frees.
 
 ## Deploy / live
 
@@ -123,11 +134,11 @@ touched, ⏸ paused on his own instruction. This table is edited in place,
 not appended to, so it never grows stale rows: when an agent finishes,
 its row's mark changes here, in the same push as whatever it shipped.
 
-**4 agents running right now, 13 Dec, back at cap: #345 and #347 both landed, which freed the extra seat.**
+**2 agents running right now, 13 Dec evening: his own instruction, dropping from 4 to 2 on credit.**
 
 | Mark | Agent | Working on | Last real signal |
 |---|---|---|---|
-| 🔧 | Orb to 60fps | cutting the CQX orb's resting cost to near-zero (it paints full-screen bloom every frame even idle), full richness only while thinking/speaking, feel kept identical; locking it with a new CI frame-budget gate so it can't regress | watching its own CI, merges the instant it's green |
+| 🔧 | Orb to 60fps | cutting the CQX orb's resting cost to near-zero (it paints full-screen bloom every frame even idle), full richness only while thinking/speaking, feel kept identical; locking it with a new CI frame-budget gate so it can't regress | resolved its own post-#345 conflict (`eb141d61`), watching its own CI now, merges the instant it's green |
 | ✅ | Never dead air | the orb now reacts within one frame of him speaking, holding a calm "considering" breath through the whole model wait and voice synthesis instead of freezing; audio-first streaming checked and found already built end to end and safety-correct, just scoped narrow and behind a server flag | merged `f47c8d5`, live; one real open question for him below |
 | ✅ | Release P0: planning fix, line order, pause, Harmonic only | his P0: the stale-plan bug that opened a run on "I know" with no release line at all; also the heaviest-first line order, a 0.6s beat between lines, Linear removed, settings moved off the live run | merged `bbc97c3a` (#345), resolved its own post-#347 conflict by rebuild, deploy confirming |
 | ✅ | Insight panel + visual unification | hid the Insight panel on Imprints (confirmed dead there, genuinely wired elsewhere; Field and Journal keep it), unified type/weight/fill across both remaining panes with a measured before/after | merged `0e26df9` (#343), live |
@@ -135,6 +146,9 @@ its row's mark changes here, in the same push as whatever it shipped.
 | 🔧 | Release P0: held setup screen, Begin, rest | his P0: the missing "sit down, feet on the floor, turn your awareness inward" screen that Quick Release skipped outright; adds the same rest after the lines Quick Release never had | PR #346, notified #345 landed (`bbc97c3a`), rebasing against main now |
 | ✅ | Source AI talk-quality: the body question | his top priority, 13 Dec: why it "doesn't ask me questions" during ordinary conversation; the body-location follow-up was locked out of ordinary story-listening by rule, plus a separate bigger cause (every ask silently downgraded to listen for a whole conversation, not just the plan's own turns) | merged `f6cbee9d` (#347), live |
 | ✅ | Quick Release, named and separated | flat red matching the Bank button's flat-fill, a darker typeable field, "Quick release" named above it, a separator from the full Release below | merged `d107f15b`, deploy confirming |
+| ⏸ | Release ladder: the fall through a different family | the real build behind item 3 above; paused clean mid-research on his own "drop to 2" instruction, nothing committed, picks back up the moment a slot frees | paused, full findings on the board above |
+
+**Stopped, not paused:** the agent that built #345 had nothing left once it merged; told to stand down rather than sit idle on a slot.
 
 **Shipped and live since the last table rewrite, 13-14 Dec:** Source AI 3→4 of 11 (PR #335, claims grounding on the live v1 path, gate `cqai007live` proves it, 4 is the honest on-device ceiling until `TALK_V2_ENABLED` flips — see open items for what that unblocks); CQX orb dimmed off its blown-out core and the quick-release launcher built under it (PR #333, #334); the orb's instant "I heard you, I'm thinking" reaction (PR #342); Avatar's stage fixed to one even horizon (PR #336); Harmonic 6→9 of 12 (PR #337 field-live Play, PR #338 charge-weighted hum; three rows folded into one); Compass fully audited, sound, nothing to build, four owner-decisions logged; the status board now heals its own staleness (self-check, reload, no-store); the Insight panel cascade and Chain-picks-heaviest fix (PR #330), with the ruling written into DECISIONS.md and the ledger, not just the PR comments; CR-04 claims contract merged both repos; Quick Release's original tightening and now its name and visual boundary (PR #329, #331, #332, #340); and the Imprints sentence-capture (PR #339).
 | ✅ | Field left rail | PR #328 merged: the three sliders are bordered cards like the rest of the rail, one 16 gap down it, Celestial row pixel-identical | commit `e09acee87`, deploy green |
