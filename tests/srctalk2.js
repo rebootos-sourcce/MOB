@@ -325,6 +325,23 @@ g('=== R021 executive response planning and process feedback ===');
   const r=route({text:'I want to discuss this.',dialogue:plan,...fact});
   ok(!r.modelEligible&&r.dialogue&&!r.dialogue.questionAllowed&&!r.dialogue.bodyQuestionAllowed,'protected boundary: '+JSON.stringify(fact));
  }
+ /* A STORY MAY BE ASKED WHERE AFTER ITS OPENING TURN, 13 December (the
+    comment at srcRecoveryPlan's return). Red on the build before it: every
+    explore turn answered false, so a named subject was never asked where. */
+ {
+  const open=route({text:'I want to talk about my brother.'}).dialogue||{};
+  ok(open.move==='explore'&&!open.bodyQuestionAllowed,'story opener still invites the event before the body');
+  const told=route({text:'He yelled at me in front of everyone.',dialogue:open}).dialogue||{};
+  ok(told.move==='explore'&&told.reason==='invite_event'&&told.bodyQuestionAllowed===true,'after the opener, an unwitnessed story turn may be asked where');
+  const known=route({text:'At the meeting my colleague interrupted me.',eventKnown:true,dialogue:open}).dialogue||{};
+  ok(known.reason==='follow_stated_event'&&known.bodyQuestionAllowed===true,'a witnessed event may be asked where');
+  const again=route({text:'I want to talk about my sister too.',dialogue:told}).dialogue||{};
+  ok(again.move==='explore'&&!again.bodyQuestionAllowed,'a newly named subject invites its event first again');
+  const declined=route({text:'He yelled at me.',dialogue:{...told,bodyDeclined:true}}).dialogue||{};
+  ok(declined.move==='explore'&&!declined.bodyQuestionAllowed,'a declined body stays declined inside the story');
+  for(const fact of [{safe:true},{quiet:true},{move:'vent'},{move:'pass'}])
+   ok(!(route({text:'He yelled at me.',dialogue:told,...fact}).dialogue||{}).bodyQuestionAllowed,'boundary still holds the body question: '+JSON.stringify(fact));
+ }
  const no=route({text:'Can we discuss this?',consent:'no',dialogue:plan});
  ok(!no.modelEligible&&no.reason==='consent','plan never grants consent');
  const guided=route({text:'Continue.',guided:true,move:'ask'});

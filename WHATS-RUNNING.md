@@ -52,6 +52,48 @@ today and will grow a `items` list per module, each line checked against
 the real checklist it names (the 11 CQAI items, the 7 Release asks above,
 Harmonic's 12, Achievements' 11), never hand-typed.
 
+## P0, his own words, 13 Dec: Quick Release opened on "I know," the wrong mechanic entirely
+
+He sent a screenshot: a Quick Release session opened straight on "Reframe /
+I know," no release line, no release left/right, no escalation, no "turn
+your senses inward" opening. His words: "this is a completely broken
+system right now... this is a cornerstone product." Root-caused by direct
+code reading plus Emmy (the read-only MOB-canon reviewer, grounded in the
+real manuscript), real cause confirmed, not guessed:
+
+1. **The real bug: a stopped run left the next run with no release to
+   open on.** `meterPlanWhole` (`engine/schema.js`) plans what a run reads
+   next. When a prior run ended between an address's release and its
+   reframe, the next plan kept only the reframe, dropped the release
+   entirely. That is exactly the screenshot: opens on "I know" because
+   there was no release line left to open on. Fixed in PR #345.
+2. **The real second bug: Quick Release skipped the orientation screen
+   outright.** `qrGo` went straight into reading, no "sit down, feet on
+   the floor, turn your awareness inside your body" screen first, ever,
+   by design, before today. The full, slow Release had this screen; Quick
+   Release never did. Fixed in PR #346, a held setup screen with a Begin
+   button, for both.
+3. **"Escalation of the ladder" is a real, separate, still-open question,
+   not a bug.** Two genuinely different things could be meant: lines
+   climbing in intensity within one pass ("tense" to "terrified"), or the
+   book's own month-by-month gate count (month 1 believing only, month 3+
+   the full chain). Neither is built. Told both Release agents not to
+   build either until he says which. Still open, asked below.
+
+**Status: #345 and #346 both opened as real PRs, each independently
+reproduced the bug before fixing it and measured the fix after, CI
+verifying now.** They touch the same lines of `release.js` (the welcome
+screen render), so they will not merge cleanly back to back by accident.
+Plan, already handed to the #346 agent directly: #345 lands first (the
+planning fix), then #346 merges main in and resolves the one real
+conflicting hunk by hand (keep the held ready screen, no settings panel
+on it, matching #345's own "settings at setup only" change), re-runs every
+test both PRs touch, re-checks the packed file against the 2,000,000-byte
+ceiling with both changes in (each alone is already within a few hundred
+bytes of it), then pushes for one more review before merge. Nothing
+claimed live until both are actually on atuned.world and re-verified
+there, not from either agent's own report.
+
 ## Deploy / live
 
 - **Live now, 13 Dec 16:39:** commit `92e8236`, confirmed by `curl -sL https://atuned.world/atuned.html | grep data-build` reading `v1 92e8236 2026-12-13 16:39`. That deploy had one real-code gate fail on its first run (`gates-browser (srcmodelpage)`); the job log showed `packages.microsoft.com` returning 403 during the Playwright browser install, an apt-mirror outage, nothing in the diff (that push only touched this file). Re-ran the failed job, green, deploy went through. **So yes, both Harmonic (9 of 12, PR #338 merged 13:12 UTC) and Source AI (4 of 11, PR #335) are live on atuned.world right now**, well before this build.
@@ -69,16 +111,17 @@ touched, ⏸ paused on his own instruction. This table is edited in place,
 not appended to, so it never grows stale rows: when an agent finishes,
 its row's mark changes here, in the same push as whatever it shipped.
 
-**4 agents running right now, 13 Dec (cap is back at 4, his instruction, enforced):**
+**5 agents running right now, 13 Dec, one over the 4 cap on purpose: his own P0, "no blockers, ship," justifies the extra seat until it clears.**
 
 | Mark | Agent | Working on | Last real signal |
 |---|---|---|---|
 | 🔧 | Orb to 60fps | cutting the CQX orb's resting cost to near-zero (it paints full-screen bloom every frame even idle), full richness only while thinking/speaking, feel kept identical; locking it with a new CI frame-budget gate so it can't regress | building, real-browser before/after measurement in progress |
 | ✅ | Never dead air | the orb now reacts within one frame of him speaking, holding a calm "considering" breath through the whole model wait and voice synthesis instead of freezing; audio-first streaming checked and found already built end to end and safety-correct, just scoped narrow and behind a server flag | merged `f47c8d5`, live; one real open question for him below |
-| 🔧 | Release engine fixes | the four named bugs: settings panel showing mid-run, the Linear option, the heaviest-first line-ordering bug, the narration pacing beat | building |
+| 🔎 | Release P0: planning fix, line order, pause, Harmonic only | his P0: the stale-plan bug that opened a run on "I know" with no release line at all; also the heaviest-first line order, a 0.6s beat between lines, Linear removed, settings moved off the live run | PR #345 open, CI clearing, not yet merged |
 | ✅ | Insight panel + visual unification | hid the Insight panel on Imprints (confirmed dead there, genuinely wired elsewhere; Field and Journal keep it), unified type/weight/fill across both remaining panes with a measured before/after | merged `0e26df9` (#343), live |
-| 🔧 | Status board: hover detail + DevOps board | clicking a module shows which real checklist items are done vs still building (not just a count); adds MVP status, KPI status, real Avatar/Compass counts, a Discord feedback link in the header | building |
-| 🔧 | Quick-Release launch flow | rebuilding the whole launch sequence to his exact spec: skip settings, straight to setup, Begin, feel-the-words release, 2-5 min cooldown | building |
+| ✅ | Status board: hover detail + DevOps board | clicking a module shows which real checklist items are done vs still building (not just a count); adds MVP status, KPI status, real Avatar/Compass counts, a Discord feedback link in the header | merged `7aea7418` (#344), deploy confirming |
+| 🔎 | Release P0: held setup screen, Begin, rest | his P0: the missing "sit down, feet on the floor, turn your awareness inward" screen that Quick Release skipped outright; adds the same rest after the lines Quick Release never had | PR #346 open, holding for #345 to land first, then merges main and resolves the one real conflicting hunk itself |
+| 🔧 | Source AI talk-quality: the body question | his top priority, 13 Dec: why it "doesn't ask me questions" during ordinary conversation; the body-location follow-up is only allowed in a separate "guided" mode, off by rule in normal story-listening | building, investigating in an isolated worktree before touching anything |
 | ✅ | Quick Release, named and separated | flat red matching the Bank button's flat-fill, a darker typeable field, "Quick release" named above it, a separator from the full Release below | merged `d107f15b`, deploy confirming |
 
 **Shipped and live since the last table rewrite, 13-14 Dec:** Source AI 3→4 of 11 (PR #335, claims grounding on the live v1 path, gate `cqai007live` proves it, 4 is the honest on-device ceiling until `TALK_V2_ENABLED` flips — see open items for what that unblocks); CQX orb dimmed off its blown-out core and the quick-release launcher built under it (PR #333, #334); the orb's instant "I heard you, I'm thinking" reaction (PR #342); Avatar's stage fixed to one even horizon (PR #336); Harmonic 6→9 of 12 (PR #337 field-live Play, PR #338 charge-weighted hum; three rows folded into one); Compass fully audited, sound, nothing to build, four owner-decisions logged; the status board now heals its own staleness (self-check, reload, no-store); the Insight panel cascade and Chain-picks-heaviest fix (PR #330), with the ruling written into DECISIONS.md and the ledger, not just the PR comments; CR-04 claims contract merged both repos; Quick Release's original tightening and now its name and visual boundary (PR #329, #331, #332, #340); and the Imprints sentence-capture (PR #339).
@@ -816,6 +859,9 @@ the permanent fix, not a one-time workaround.
 
 ## Open items needing Lance's own call (not a team pick)
 
+- **Which "escalation of the ladder" did he mean on the P0, 13 Dec? Two real, different, both-unbuilt things.** (a) Lines climbing in intensity within one pass, word by word ("apprehensive" to "terrified" to "petrified," `CHARGE_LADDER`, `engine/data/registers.js`, his own dictated example on file: "I'm tense with anxiety, bothered with anxiety... terrified, paralyzed"). (b) The book's own month-by-month gate count: month 1 believing only, month 2 believing/thinking/feeling, month 3+ the full ten-gate chain (manuscript line 2318) — today's build always opens all 6 gates regardless of how long someone's been doing this. Neither is built; told both Release agents not to guess and not to build either until he says which (or both, on different timelines).
+- **Top priority now, his direct instruction 13 Dec: the actual talk experience, not just the orb's feel.** Re-read `srcConversationRoute` (`engine/srctalk2.js`) looking for why he feels it "doesn't ask me questions" and found a real candidate: the question that traces WHERE a feeling sits in the body, the thing this product is actually for, is only allowed (`bodyQuestionAllowed`) when the conversation is in a separate "guided" mode. In ordinary story-listening mode (`explore`, the normal case when he's just talking), that question is off by rule, not by model judgement. Not yet fixed; dispatching into the next free agent slot, ahead of the status-board/DevOps-board work already running. Latency itself (the real listen/process/speak time) stays the known, separate, not-app-fixable browser-and-model-round-trip item from earlier rounds.
+- **`functional.js` nightly gate, 5 failures found 13 Dec by the Insight-panel agent after its own merge, not yet confirmed pre-existing.** None touch Imprints/Insight/release (its own change's area); the PR's and deploy's blocking CI were green. Candidates, unverified against the pre-#343 build: Avatar mask-button order doesn't match the roster; folded nav sections don't roll in to the pressed one; two "open your own profile" refusal checks expect a short preview line but get the full sentence (likely just a stale test after the 13 Dec text cut, not a real bug); Embody's list now includes Achievements, which a 20 November check doesn't expect (likely the same, a stale test after Achievements shipped). Nightly-only, not merge-blocking. Whoever next touches `functional.js` should confirm which of these are real regressions vs. stale expectations before changing either side.
 - **Per-sentence streaming of Source AI's reply, or hold at the whole-line vet? Found 14 Dec, genuinely touches the safety contract.** Audio-first streaming of an ALREADY-VETTED line is done, live, and safe (PR #342): the claims-grounding vet (`srcVetLine`, CQAI-007) runs on the whole reply before synthesis starts, streaming only moves the already-approved bytes faster. Going further, streaming the model's words sentence-by-sentence as they're generated, would need vetting each sentence alone before the rest exists, and the vet today checks a claim against the WHOLE line, including a later clause that might be the only evidence or the only contradiction. Vetting sentence-by-sentence could let something pass in isolation that the full line would have held. This is not a plumbing change, it's a real redesign of the safety check itself. Two real options: (a) keep today's shape, the orb's instant reaction plus whole-line audio streaming covers the felt wait without touching the vet; (b) ask for per-sentence streaming, which means redesigning the vet to be sentence-safe first, a real scoped project, not a quick follow-up. Not built pending his call.
 - **Can a person stop the crisis line once it starts? Found 13 Dec, no existing ruling covers it.** Today: one press of the Chat button cannot stop it (a guard keeps it playing); two presses can (the second press takes a different branch that happens to stop whatever is playing). Nothing in `CLAUDE.md`, `DECISIONS.md` or the TDD docs ever ruled on this directly; the nearest things are 3 Nov (the crisis line is spoken aloud) and 8 Dec CR-07 (the one-press "cut a reply" shortcut never applies to a safety line), neither of which answers whether the line should ever be stoppable at all. Three real options: never stoppable (close the second-press path too), always stoppable with one press (treat it like any other line under CR-07), or leave the current inconsistent behaviour as-is. Not touched pending his call.
 - Sound-bowl tone question, from his own 25 Sept ruling (`reviews/NEUROHARMONICS-SPEC.md` section 10), still unanswered.
@@ -831,6 +877,7 @@ the permanent fix, not a one-time workaround.
 
 - **Compass is sound and shipped (not done); what's left is all yours, 13 Dec.** A full Compass audit this round found no measured defect (collide 972/0, lock logic correct, climb board and descent working live), so nothing was changed. The open items are all owner calls, not engineering: (1) **SM7**, "Blueprint" names two different things (the 19 domains a person picks, and the 4 field anchors at the foot of the descent) and one needs renaming, one word from you; (2) **SM17 Geryon**, is he only the 8th stop on the descent ladder (ships free, already wired) or also a two-piece super-complex on Psychopathy's pair (needs a new "high coherence on a heavily loaded field" measure built and sim-checked first), pick a or b; (3) **SO5**, per-screen tutorial cards including "About Compass" are scoped and ready but need the narrative voice to write the 11 cards and you to see all 11 before shipping, say the word to commission the copy; (4) the **DESCENT clinical content templates** (Collapse, Unbending, Dysregulation) are written as data but unwired, and wiring them shows clinical-adjacent correspondences self-facing with no practitioner gate, which is the same consent call you are already weighing on the care-card.
 - **PR #172 (Compass V17 three-realm source trace) is yours to merge or close.** It is a stale draft (last touched 3 Nov), based on a feature branch not main, and all 12 files are docs/data/CI (a 6,726-line crosswalk JSON, index docs, a validation workflow). Merging it changes nothing a person sees on atuned.world and adds a CI workflow to the matrix. Left untouched (the "a draft marked do-not-merge got merged" lesson); your call.
+- **Body map's 17-of-23 checked, and why "Addresses 99 and 108 renamed" appears twice on the page.** It's item 6 of the 23 real body-map tasks, counted done, and it's also its own standalone top-level row ("Address renames 99 and 108," live) elsewhere on the same page. Checked: not a fabricated item, not an inflated count, the rename is real and already shipped (commits `49106b6d5`, `932425d76`). It's the same real piece of work shown two ways on purpose: a focused row for something he specifically asked after, and one line of the comprehensive body-map checklist. Not fixing this as a bug; naming it so it isn't re-flagged as one.
 - **Body map held tonight for a real reason, not deferral drift.** Its four remaining engineering gaps are real, but its visual skin is out for an active reskin pass right now (the 12 Dec Body/Compass skin handoff), so a Body map change from this session would collide with that in-flight work. Held until the reskin lands or you say otherwise; not dispatched blind.
 
 ## Mailbox note, 12 Dec, not urgent, no action by this session

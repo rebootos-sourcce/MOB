@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v67 28d327ea 2026-12-13 18:37"><head><meta charset="utf-8">
+<html lang="en" data-build="v72 db85b2e6 2026-12-13 19:09"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -53069,8 +53069,33 @@ function srcRecoveryPlan(o,act){
  else if(!topicRequest&&['question','explain','clarify'].indexOf(act)>=0){mode='answer';why='answer_first';}
  else if(goal==='story'){mode='explore';why=eventKnown?'follow_stated_event':'invite_event';}
  else if(o.guided){mode='guided';why='explicit_guidance';}
+ /* A STORY MAY BE ASKED WHERE, AFTER ITS OPENING TURN, 13 December. This
+    read mode==='guided' alone, and goal 'story' is tested above guided, so
+    a person who opened with "I want to talk about my brother" was never
+    asked where they feel it for the rest of that subject: srcJournalReplyAllowed
+    (ui/storyui.js) holds every body question while goal is story and this
+    is false. Measured on the real composer before this fix, the PLACE
+    conversation tests/srcchat.js already holds, with that one opener put
+    in front: srcPlaceReady said yes on the fourth turn and the reply was
+    "You said “furious” twice." where the same words without the opener
+    asked "Where do you feel it right now?". The owner, the same day: "not
+    sensitive enough to picking up my stories and then asking me questions."
+
+    The narrow reading this had a reason, kept: the turn that names the
+    subject invites the event first ("What happened?"), never the body,
+    which is what tests/srctalk2.js calls invite event before body. So the
+    opening turn still holds it, and so does a later turn that names a new
+    subject. It is not tied to eventKnown, because the body question asks
+    about a feeling and not an event, and srcJournalEventWitness only knows
+    a handful of sentence shapes: "My manager yelled at me in front of
+    everyone at the meeting." never makes the event known, so a gate on it
+    would have reopened this same hole for nearly every real story. When the
+    feeling is ripe enough to ask about stays srcPlaceReady's call
+    (engine/sourceai.js, the owner's own 5 December ruling), exactly as it
+    already is for a conversation with no stated subject. bodyDeclined and
+    every boundary that sets questionAllowed false still win. */
  return {version:'dialogue-plan-1',goal:goal,eventKnown:eventKnown,bodyDeclined:bodyDeclined,move:mode,reason:why,questionAllowed:questionAllowed,
-  bodyQuestionAllowed:questionAllowed&&!bodyDeclined&&mode==='guided'};
+  bodyQuestionAllowed:questionAllowed&&!bodyDeclined&&(mode==='guided'||mode==='explore'&&!topicRequest)};
 }
 function srcRecoveryAct(o){
  o=o||{};var a=o.act||'',t=String(o.text||'').trim().replace(/[‘’]/g,"'");
@@ -71158,7 +71183,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
   ctx.globalAlpha=1;
 
   const schedBusy=INT||engaged||boot<2.6||actE>0.01||anyRead||(now-cqT0)<CQ_DUR
-    ||pulses.length||sparks.length||rawFx.length||waves.length||rimWaves.length||clickP;
+    ||pulses.length||sparks.length||rawFx.length||rimWaves.length||clickP;
   nextDelay=schedBusy?0:(RM?167:45);
  }
 
@@ -86697,7 +86722,20 @@ function srcPaint(){
  // The local plan precedes automatic question selection/logging. Keep
  // explicit guided, quiet, history and safety routes on their existing path.
  var journalPlan=STV.chat?srcJournalPlan(turn):null;
- if(turn.move==='ask'&&srcJournalActive(journalPlan,turn))turn=Object.assign({},turn,{move:'listen'});
+ /* ONLY WHERE THE PLAN HAS A LINE OF ITS OWN, OR WOULD HOLD THIS ONE, 13
+    December. This turned every ask into a listen whenever the plan was
+    active, which is every turn of a conversation whose subject was named.
+    The plan only writes a line on two of those turns (srcJournalFallback:
+    the one "What happened?", and a repair), so on every other turn nothing
+    asked anything: measured after "I want to talk about my brother.", one
+    question in the whole subject and then reflections, which is the
+    owner's own complaint that it was not asking him questions. The ask now
+    stands unless the fallback owns the turn or srcJournalReplyAllowed would
+    hold the walk's question, which keeps the reason this was written: a
+    question the plan refuses is never logged as asked and then blanked. */
+ if(turn.move==='ask'&&srcJournalActive(journalPlan,turn)&&
+    (srcJournalFallback(journalPlan,turn,srcSaidBefore())||!srcJournalReplyAllowed(srcAskVetted(turn,heard),journalPlan)))
+  turn=Object.assign({},turn,{move:'listen'});
  // Decide negotiated V2 eligibility independently of the fallback wording.
  var recoveryPlan=STV.chat&&SRC_MODEL.recoveryReady?
   srcConversationRoute('journal','',{facts:srcModelRowFacts(turn,null)}):null;
@@ -141141,5 +141179,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010648218"></div>
+<div id="eof" hidden data-len="010650961"></div>
 </body></html>

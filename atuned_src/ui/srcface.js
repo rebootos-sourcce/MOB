@@ -1509,7 +1509,7 @@
   ctx.globalAlpha=1;
 
   const schedBusy=INT||engaged||boot<2.6||actE>0.01||anyRead||(now-cqT0)<CQ_DUR
-    ||pulses.length||sparks.length||rawFx.length||waves.length||rimWaves.length||clickP;
+    ||pulses.length||sparks.length||rawFx.length||rimWaves.length||clickP;
   nextDelay=schedBusy?0:(RM?167:45);
  }
 
