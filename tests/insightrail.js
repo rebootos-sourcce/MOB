@@ -839,11 +839,35 @@ async function gate(browser,file,ok){
      stands first inside it and the Chain is real rungs. This overrides the
      29 November "Source AI at its very top" on that one tab and is flagged
      to him as the team's pick. */
+  /* OVERRIDDEN 13 December for Imprints, his words on the live page: "that
+     insight panel needs to go, hide it for now." Insight read nothing a
+     person does there (it reads S.pin and the page never sets it), so the
+     column is gone on that tab until a Detail drill opens Selection, and
+     held to that here: no column, so nothing in it can be first. */
+  :e.nm==='Imprints'?e.col
   :e.nm==='Avatar'?(!e.col||e.first!=='you'||e.rungs<3||e.low||e.bare||!e.head||!(e.hello&&e.helloFirst))
   :(!e.col||e.first!=='you'||e.rungs<3||e.low||e.bare||!e.head||(e.aside?e.hello:!(e.hello&&e.helloFirst))));
  ok(every.length>=9&&wrong.length===0,
   'EVERYWHERE: the rail, Insight first, Talk to Source AI at its top and the Chain under the reading, on every page on the bar, '
   +JSON.stringify(wrong.slice(0,3))+' of '+every.length);
+ /* IMPRINTS, 13 December: Insight hidden there and nowhere else. No column
+    and the panes take its track; a Detail drill brings the column back with
+    Selection in it and Insight still hidden; the Field keeps Insight. */
+ const impHide=await pg.evaluate(async()=>{
+  const vis=e=>!!e&&e.getClientRects().length>0&&getComputedStyle(e).display!=='none';
+  const w=()=>new Promise(z=>setTimeout(z,120));
+  setTab(TAB.IMPRINTS); render(); await w();
+  const rc=document.getElementById('rcol'), you=document.querySelector('#rpanel .lsec[data-sec="you"]');
+  const o={col:vis(rc), you:vis(you), wide:Math.round(document.getElementById('imps').getBoundingClientRect().right)>=innerWidth-40||innerWidth<=1180};
+  const pill=document.querySelector('#imp [data-imp]');
+  if(pill){pill.click(); await w(); const d=document.getElementById('impinfo'); if(d&&!d.disabled)d.click(); await w();
+   o.drill={col:vis(rc), sel:vis(document.querySelector('#rpanel .lsec[data-sec="sel"]')), you:vis(you)};
+   if(typeof rdClose==='function')rdClose();}
+  setTab(TAB.FIELD); render(); await w();
+  o.field=vis(document.getElementById('rcol'))&&vis(document.querySelector('#rpanel .lsec[data-sec="you"]'));
+  return o;});
+ ok(!impHide.col&&!impHide.you&&impHide.wide&&(!impHide.drill||(impHide.drill.col&&impHide.drill.sel&&!impHide.drill.you))&&impHide.field,
+  'IMPRINTS: Insight is off the Imprints page and its column with it, the panes take the track, a Detail drill brings Selection back alone, and the Field still shows Insight, '+JSON.stringify(impHide));
  const follow=await pg.evaluate(async()=>{
   setTab(TAB.FIELD); const r=computeSeen(); S.pin=r.cxs[2]; runDrill(S.pin); render(); await new Promise(z=>setTimeout(z,60));
   const rows=[...document.querySelectorAll('#inspath .ich:not(.ich-parts) .ich-r')];
