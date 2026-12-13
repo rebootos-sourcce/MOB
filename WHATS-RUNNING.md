@@ -36,7 +36,26 @@ deploy waits until the line is fixed.
 - **#317's merge-conflict and byte-ceiling fix, full detail under Source AI R04 below.** `Cloudflare Pages` red on both #316 and #317, confirmed the same pre-existing preview-build condition (no deploy secrets on PR previews) every other PR carried tonight.
 - **Separate, benign, not a gate:** the `whats running discord` workflow's own `post` job shows `failure` on this commit — by its own design, since `docs/WHATS-RUNNING.md` (the Discord-facing digest, distinct from this file) carries `status: draft`. It refuses to post until Lance flips that to `approved`; nothing was posted, nothing is broken.
 
-## Active right now
+## Active right now, 13 Dec, one line each
+
+Ten agents running. Nothing below is reported done until it's merged and
+independently re-verified; this is a live snapshot, re-read this section
+rather than trusting it's still accurate an hour from now.
+
+- Fixing: CR-04 claims check needs more bytes under the packed ceiling before it can merge.
+- Re-verifying: PR #326, the voice/listening gate, before merge.
+- Fixing: Imprints Insight panel stuck on one register instead of paging through all four.
+- Fixing: Quick Release box, collapsing it to match what Lance asked for.
+- Fixing: Field left rail spacing and the sliders not matching the rest of the rail.
+- Rewriting: the Field Energy panel's copy to plain, 9th/10th-grade words.
+- Reviewing (AI lens): why Source AI's intelligence keeps shipping built-but-off.
+- Reviewing (build/bytes lens): whether the 2,000,000-byte ceiling is strangling this feature.
+- Reviewing (wiring lens): why finished code keeps ending up with nothing calling it.
+- Reviewing (proof lens): what would have actually caught "claimed live, not live" before tonight.
+
+The last four are the "look at this like professionals, several times
+together" pass he asked for 13 Dec. A fifth pass takes all four reports
+and turns them into one ordered plan, once they're back.
 
 **Six real, loaded-profile screens sent to Lance directly, 12 Dec, for
 an outside skinning pass.** Journal, Imprints, Field, Body, Compass and
