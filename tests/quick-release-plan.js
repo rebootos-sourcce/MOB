@@ -161,7 +161,12 @@ ok('invalid ceiling resets to the allowed default',panel.limit(99)===25&&panel.l
 ok('panel is wired before ordinary release markup and binding after render',story.indexOf('qrPanelHtml(CURP')<story.indexOf('id="strun"')&&story.includes('qrPanelBind(e,function(){return CURP;}'));
 ok('ordinary action retained, and a worked example never draws the live button',story.includes('if(go)go.onclick=function(){')&&story.includes('srcStoryReleaseIntegrity(entry,ids).ok')&&story.includes("var qrVisible=typeof qrPanelHtml==='function';")&&story.includes('showOnly()?\'<button type="button" class="st-go st-show" id="strshow" aria-disabled="true"'));
 ok('the bar sits at the tap floor, mark, field and Go alike',/\.qr-mark,\.qr-go\{[^}]*width:var\(--tap\);height:var\(--tap\)/.test(sheet)&&/\.qr-panel \.qr-bar input\[type=text\]\{[^}]*height:var\(--tap\)/.test(sheet));
-ok('the red is the token, raised onto the bar',/\.qr-bar\{[^}]*background:color-mix\(in srgb,var\(--root\) 22%,var\(--panel\)\)/.test(sheet));
+/* FLAT RED, A DARKER FIELD, 13 December round 2: the block is a flat var(--root)
+   fill, the same solid token the Bank/Vault pill uses, and the typing field
+   inside it is the same red mixed down with black, darker than its frame on
+   every theme (head.html, FLAT RED, A TITLE, A DARKER FIELD). */
+ok('the red is flat on the block, the field a darker red inside it',/\.qr-block\{[^}]*background:var\(--root\)/.test(sheet)&&/\.qr-bar\{[^}]*background:color-mix\(in srgb,var\(--root\) 72%,#000\)/.test(sheet));
+ok('the title sits inside the flat red block, above the field',/<div class="qr-block"><label class="qr-lb" for="qr-text">Quick release<\/label><div class="qr-bar">/.test(h));
 /* THE VOICE DECIDES THE MODE, read off qrGo's own body: one mode, from
    relVoiceOn, into the generator, the reviewer and the mount, so a script
    that speaks was built and reviewed in Audio, where no clause of the

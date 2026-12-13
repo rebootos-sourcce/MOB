@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v62 8aaa306c 2026-12-13 15:09"><head><meta charset="utf-8">
+<html lang="en" data-build="v59 99deda2f 2026-12-13 15:20"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -6758,47 +6758,52 @@ body.tab-story.st-full #stsrc:empty{display:none}
    stop competing for the one read. A name is all a surface may print (nocaption):
    "Quick release" and "Release" are names, nothing says what either one does. */
 .qr-panel{display:flex;flex-direction:column;gap:5px;margin:0}
-/* ONE FIELD WITH ITS OWN RED, 13 December, his words: "the quick release is
-   probably just the search field with the quick release icon, so it's got
-   its own identity, a red background." The panel was a tinted card holding
-   a header, a box, a settings row and a button, at 10 percent of the red;
-   it is one bar now (qrPanelHtml, ui/quickrelease.js), so the red moves onto
-   the bar and is raised to read as a background rather than a tint. Still
-   var(--root), the signifier this panel has carried since 6 December, so no
-   new red enters the sheet beside the seat's own and the alarm --bad. The
-   mark, the words and Go sit on one 44px band with one even gap, and the
-   bar's inset equals that gap, so nothing in it presses on its edge. */
-.qr-bar{display:flex;align-items:center;gap:8px;min-width:0;padding:7px;
- background:color-mix(in srgb,var(--root) 22%,var(--panel));
- border:1px solid color-mix(in srgb,var(--root) 48%,var(--edge));border-radius:var(--r-s);
+/* FLAT RED, A TITLE, A DARKER FIELD, 13 December (round 2), his words on the
+   live page: "instead of making the red opaque, make it flat red, like that
+   flat blue is for the bank button. It's really calling attention to itself,"
+   the typing area "a bit darker than the surrounding bar," a title above it,
+   and a separator from the Release below.
+   What it replaced: a 22 percent var(--root) wash on a single bar, which read
+   as a muddy tint rather than a signal. The block is a flat var(--root) fill
+   now, the same solid-token treatment the Bank/Vault switch gives its pressed
+   pill (.imps-swb[aria-pressed="true"], a flat var(--accent) with
+   var(--on-accent)); here the on-red colour is --qr-on, carrying the title,
+   the mark and Go. The field inside is the same red mixed down with black, so
+   it reads as a sunk box a person types into, darker than its frame on every
+   theme (mixing with --sunk would lighten on the light themes). One name only,
+   no caption; the mark's meaning stays on hover and tap. */
+.qr-block{--qr-on:color-mix(in srgb,#fff 90%,var(--root));
+ display:flex;flex-direction:column;gap:6px;padding:8px 9px;
+ background:var(--root);border-radius:var(--r-s)}
+/* the title, inside the red, in its on-red colour. was screen-reader-only */
+.qr-lb{display:block;margin:0 1px;font-size:11.5px;font-weight:600;letter-spacing:.04em;
+ line-height:1.2;color:var(--qr-on)}
+.qr-bar{display:flex;align-items:center;gap:8px;min-width:0;padding:4px 6px;
+ background:color-mix(in srgb,var(--root) 72%,#000);
+ border:1px solid color-mix(in srgb,#000 18%,var(--root));border-radius:var(--r-xs);
  transition:border-color var(--t-micro) var(--ease-out)}
-.qr-bar:focus-within{border-color:var(--root)}
-/* was screen-reader-only; now the quick path's visible name, in its own red */
-.qr-lb{display:block;margin:0 2px;font-size:11.5px;font-weight:600;letter-spacing:.04em;
- line-height:1.2;color:var(--root)}
+.qr-bar:focus-within{border-color:var(--qr-on)}
 /* the boundary between the two regions, even space on both sides (symmetry) */
 .st-reldiv{height:1px;background:var(--edge);margin:16px 0;border:0}
-/* the ordinary Release's own eyebrow, muted so it reads apart from the red one */
+/* the ordinary Release's own eyebrow, muted so it reads apart from the red block */
 .st-releb{display:block;margin:0 2px 8px;font-size:11.5px;font-weight:600;
  letter-spacing:.04em;line-height:1.2;color:var(--mid)}
 .qr-mark,.qr-go{flex:none;display:grid;place-items:center;width:var(--tap);height:var(--tap);padding:0;
- background:transparent;border:0;border-radius:999px;color:var(--ink);cursor:help}
+ background:transparent;border:0;border-radius:999px;color:var(--qr-on);cursor:help}
 .qr-mark svg,.qr-go svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;
  stroke-linecap:round;stroke-linejoin:round}
-.qr-mark{color:var(--root)}
+.qr-mark{color:var(--qr-on)}
 /* Go is a ring round its arrow, the house's ring and never a fill */
-.qr-go{cursor:pointer;border:1.5px solid color-mix(in srgb,var(--root) 70%,var(--ink));
+.qr-go{cursor:pointer;border:1.5px solid color-mix(in srgb,var(--qr-on) 65%,var(--root));
  transition:background var(--t-micro) var(--ease-out)}
-.qr-go:hover:not(:disabled){background:color-mix(in srgb,var(--root) 18%,transparent)}
-.qr-go:disabled{opacity:.4;cursor:default}
-.qr-mark:focus-visible,.qr-go:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-/* led by .qr-panel and typed: the Intake sheet's own field rule, .iq
-   input[type=text], reaches this page and painted a sunk box inside the red,
-   measured 13 December */
+.qr-go:hover:not(:disabled){background:color-mix(in srgb,var(--qr-on) 16%,transparent)}
+.qr-go:disabled{opacity:.45;cursor:default}
+.qr-mark:focus-visible,.qr-go:focus-visible{outline:2px solid var(--qr-on);outline-offset:2px}
+/* the typing area: on-red text on the darker field inside the red block */
 .qr-panel .qr-bar input[type=text]{flex:1 1 auto;min-width:0;height:var(--tap);padding:0 4px;background:transparent;border:0;
- color:var(--ink);font:inherit;font-size:15px}
+ color:var(--qr-on);font:inherit;font-size:15px}
 .qr-panel .qr-bar input[type=text]:focus{outline:none}
-.qr-panel .qr-bar input::placeholder{color:color-mix(in srgb,var(--ink) 62%,transparent)}
+.qr-panel .qr-bar input::placeholder{color:color-mix(in srgb,var(--qr-on) 60%,transparent)}
 .qr-note{margin:0 2px;font-size:.78rem;line-height:1.4;color:var(--mid)}
 
 /* THE SUMMARY PANEL, 12 November. His words: dark black, a touch darker than
@@ -108193,6 +108198,11 @@ const QR_GO_GL='<path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/>';
    quick release is probably just the search field with the quick release
    icon, so it's got its own identity, a red background. Otherwise, the
    settings, audio, the voice are the same, speed is the same."
+   REFINED SAME DAY (round 2): the red is flat now, not a wash, with a title
+   above the field and the field itself darker (FLAT RED, A TITLE, A DARKER
+   FIELD, head.html). The markup below gains one wrapper, .qr-block, and is
+   otherwise the same one field it was; everything in this paragraph still
+   holds, the settings and voice still live on the ordinary Release row.
 
    What it replaced: a header row, a two line box, its own Speed, Patterns,
    Audio and Voice row (stPaceFld and stSoundFlds with a 'qr' prefix, 4
@@ -108218,12 +108228,16 @@ function qrPanelHtml(profile,limit,n,draft){
  var g=qrGoReady(profile,qrFoundFromText(draft).length,draft), off=g.ok?'':' disabled',
   shown=!g.ok&&g.why&&!g.quiet, said=shown?' aria-describedby="qr-unavailable"':'';
  return '<section class="qr-panel" aria-label="Quick Release">'
+  /* the flat red block: the title above the field, the darker field below it
+     (FLAT RED, A TITLE, A DARKER FIELD, head.html, 13 December round 2) */
+  +'<div class="qr-block">'
   +'<label class="qr-lb" for="qr-text">Quick release</label>'
   +'<div class="qr-bar">'+qrPanelGiftHtml(profile,limit)
   +'<input type="text" id="qr-text" autocomplete="off" enterkeyhint="go" placeholder="What you want to release."'
   +(QUICK_RELEASE_ENABLED?'':' disabled')+said+' value="'+esc(typeof draft==='string'?draft:'')+'">'
   +'<button class="qr-go" id="qr-go" type="button" aria-label="Quick Release" title="Quick Release"'+off+said+'>'
   +'<svg viewBox="0 0 24 24" aria-hidden="true">'+QR_GO_GL+'</svg></button></div>'
+  +'</div>'
   +(shown?'<p id="qr-unavailable" class="qr-note">'+esc(g.why)+'</p>':'')
   +'</section>';
 }
@@ -140990,5 +141004,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010638062"></div>
+<div id="eof" hidden data-len="010638984"></div>
 </body></html>
