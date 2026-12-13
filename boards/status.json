@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-12",
+  "updated": "2026-12-13",
   "modules": [
     {"name": "Harmonic unification", "status": "building", "done": 6, "total": 12},
-    {"name": "Source AI listening and talk", "status": "partial"},
+    {"name": "Source AI listening and talk", "status": "building", "done": 3, "total": 11},
     {"name": "Address renames 99 and 108", "status": "partial"},
     {"name": "Body map", "status": "held", "done": 16, "total": 23},
     {"name": "Somatic harmonic review", "status": "held"},

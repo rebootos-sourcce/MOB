@@ -36,15 +36,32 @@ deploy waits until the line is fixed.
 - **#317's merge-conflict and byte-ceiling fix, full detail under Source AI R04 below.** `Cloudflare Pages` red on both #316 and #317, confirmed the same pre-existing preview-build condition (no deploy secrets on PR previews) every other PR carried tonight.
 - **Separate, benign, not a gate:** the `whats running discord` workflow's own `post` job shows `failure` on this commit — by its own design, since `docs/WHATS-RUNNING.md` (the Discord-facing digest, distinct from this file) carries `status: draft`. It refuses to post until Lance flips that to `approved`; nothing was posted, nothing is broken.
 
-## Active right now, 13 Dec, one line each
+## Agents right now, 13 Dec, updated every time one moves
 
-- Fixing: PR #325, CR-04 claims check, now mergeable again after the main restore below, finishing its own gates.
-- Re-verifying: PR #326, the voice/listening gate, rebasing onto the restored main.
-- Re-verifying: PR #327, the Field Energy plain-language copy rewrite.
-- Fixing: Imprints Insight panel stuck on one register instead of paging through all four.
-- Fixing: Quick Release box, collapsing it to match what Lance asked for.
-- Fixing: Field left rail spacing, waiting on its own design gate to finish clean.
-- Done: the 4-lens technical review Lance asked for. The plan it produced is below.
+Lance asked for this exactly: a visual marker per agent, changed the
+moment that agent moves off. 🔧 building, 🔎 independently re-verifying
+before merge, ✅ merged and deployed since the last time this table was
+touched, ⏸ paused on his own instruction. This table is edited in place,
+not appended to, so it never grows stale rows: when an agent finishes,
+its row's mark changes here, in the same push as whatever it shipped.
+
+| Mark | Agent | Working on | Last real signal |
+|---|---|---|---|
+| 🔧 | CR-04 byte-fix | PR #325, finishing its own gates after the main restore | mergeable again, CI running |
+| ✅ | Voice/listening gate | PR #326, merged | commit `04b9e62c4`, deploy running |
+| 🔧 | Energy-copy fix | PR #327, one real bug found in review, fixing and re-merging itself | fixing the empty-depth line now |
+| 🔧 | Insight panel | Imprints panel stuck on one register instead of paging all four | still building |
+| 🔧 | Quick Release | collapsing the box to match what Lance asked for | still building |
+| 🔧 | Field left rail | spacing and slider symmetry | waiting on its own design gate |
+| ✅ | 4-lens technical review | the Source AI strategy he asked for | done, the plan is below |
+
+**Source AI's own number, moved for real, not typed by hand.** The
+4-review audit measured exactly 3 of the 11 real checklist items
+(CQAI-001 to CQAI-011) as live and wired in the app today. `atuned.world/
+status` now shows that as 3 of 11 instead of a bare "partial" with no
+count, same discipline as every other module on that page. It moves
+again only when another item is independently confirmed live the same
+way, traced to real code, not claimed.
 
 ## Source AI: the one plan, from 4 independent passes, 13 Dec
 
