@@ -210,16 +210,19 @@ require('./net.js').guardBrowser(browser);
      the list still never moves the run, and with the hand off the list goes
      back to the line being said on its own, which is what Now did. Known
      bad: against 281fe849's source.html the absence check fails. */
-  const s6=await ev(page,()=>{relPick(RUN.pick.map(function(n){return n.i;})); RUN.dose=4; RUN.plan=relPlan();
+  const s6=await ev(page,()=>{relPick(RUN.pick.map(function(n){return n.i;}));
+   /* the switch is read on the setup: since 13 December the live run carries
+      no settings ("I don't want to see more settings") */
+   var tg0=document.getElementById('reltone'), lab0=tg0?tg0.getAttribute('aria-label'):null;
+   RUN.dose=4; RUN.plan=relPlan();
    relTicker(false); RUN.phase='run'; RUN.idx=0; RUN.pass=1; RUN.paused=true; RUN.look=false; relRender();
    var L=document.getElementById('relcarl'); if(!L)return null;
    var gone=['relscrub','relscrnow','relback','relnow','relfwd','relhv'].filter(function(id){return !!document.getElementById(id);})
     .concat(document.querySelector('#rel .rel-scr, #rel .rel-cr-nav')?['scrub or nav']:[]);
    var before=[RUN.idx,RUN.pass,L.scrollTop];
    REL_LOOK_MS=150; L.dispatchEvent(new WheelEvent('wheel',{deltaY:200})); L.scrollTop=L.scrollHeight;
-   var tg=document.getElementById('reltone');
    return {gone:gone,before:before,after:[RUN.idx,RUN.pass,L.scrollTop],look:RUN.look,
-    label:tg?tg.getAttribute('aria-label'):null};});
+    label:lab0,onRun:!!document.querySelector('#rel .rel-sws')||!!document.getElementById('reltone')};});
   ok(s6&&s6.gone.length===0,'the scrub, Back, Now, Forward and the hint are off the run screen: '+JSON.stringify(s6&&s6.gone));
   ok(s6&&s6.after[2]>s6.before[2]&&s6.look,'a hand on the list moves it and counts as looking: '+JSON.stringify(s6));
   ok(s6&&s6.after[0]===s6.before[0]&&s6.after[1]===s6.before[1],'and never moves the run');
@@ -229,6 +232,7 @@ require('./net.js').guardBrowser(browser);
    return {look:RUN.look,off:r};});
   ok(s6b&&s6b.look===false&&s6b.off!=null&&s6b.off<4,'with the hand off it, the list goes back to the line being said on its own: '+JSON.stringify(s6b));
   ok(s6&&s6.label==='Binaural tone','the tone switch is named for what it is, Binaural tone: '+(s6&&s6.label));
+  ok(s6&&s6.onRun===false,'and the settings are on the setup and not on the live run');
 
   }catch(e){ok(false,'section 6 and 8 scrub and switch could not run: '+e.message.split('\n')[0]);}
   /* ============================================================
@@ -481,7 +485,8 @@ require('./net.js').guardBrowser(browser);
     /* row 0 is the head, said whole, and row 50 is a pass on the same line,
        said short, so the cycle is read from row 1 */
     ok(rows.slice(51).every((r,i)=>r.tail===rows[i+1].tail),nm+' block '+b+' then comes round, pass 51 on is pass 1 on again, the same key the same sentence');
-    const his=rows.filter(r=>r.p%50<d), src=rows.filter(r=>r.p%50>=d);
+    /* his lines sit at the top of the side since 13 December (c3Top) */
+    const his=rows.filter(r=>r.p%50>=50-d), src=rows.filter(r=>r.p%50<50-d);
     ok(his.every(r=>!r.ai&&!r.tip),nm+' block '+b+': his '+d+' printed line'+(d>1?'s carry':' carries')+' no mark');
     ok(src.length&&src.every(r=>r.ai&&r.tip===gn.tip),nm+' block '+b+': every generated line wears the mark and the src-ai treatment, with the generator\'s tip, '
      +src.filter(r=>r.ai&&r.tip===gn.tip).length+' of '+src.length);});});

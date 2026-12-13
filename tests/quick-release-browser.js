@@ -759,8 +759,15 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
       for(let i=0;i<100&&!(document.querySelector('.rel-qrend')&&!/Saving\./.test(document.querySelector('.rel-qrend').textContent));i++)await new Promise(r=>setTimeout(r,50));
       document.getElementById('relqrdone').click();}
      return {g2:g2.ok,card2:card2.slice(0,60),added,lone:lone.length,g3:g3.ok,code:g3.code||null,mounted,bare:/could not start/.test(say)};});
-    ok(again.g2&&/Saved to your record\./.test(again.card2)&&again.added%4!==0&&again.lone>0,
-     tag+'a second Go on the same addresses, ended part way through an address, leaves a reframe without its release '+JSON.stringify(again));
+    /* REVERSED, 13 December. This line used to require lone>0, which pinned
+       the defect the owner then reported from a live Quick Release: the next
+       session opened on "I know", a reframe, and never said the release left
+       or right. meterPlanWhole now always plans the release and moves a
+       lagging reframe up to its line, so a run ended part way through an
+       address still leaves a part address (added is not a multiple of four)
+       and the next plan carries no reframe without its release. */
+    ok(again.g2&&/Saved to your record\./.test(again.card2)&&again.added%4!==0&&again.lone===0,
+     tag+'a second Go on the same addresses, ended part way through an address, plans no reframe without its release '+JSON.stringify(again));
     ok(again.g3&&again.mounted&&!again.bare,tag+'and a third Go on the same addresses starts its session, never "could not start" '+JSON.stringify(again));
     ok(errors.length===0,tag+'no page errors '+errors.join(' | '));
     await p.evaluate(()=>localStorage.clear());
