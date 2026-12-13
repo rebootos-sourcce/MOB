@@ -51,7 +51,7 @@ its row's mark changes here, in the same push as whatever it shipped.
 | ✅ | Voice/listening gate | PR #326, merged | commit `04b9e62c4`, deploy running |
 | ✅ | Energy-copy fix | PR #327, merged | squash commit `e0a692c9a`, fixed the empty-depth dash and the Vitality wording the review flagged, deploy queued |
 | 🔧 | Insight panel | Imprints panel stuck on one register instead of paging all four | still building |
-| 🔧 | Quick Release | collapsing the box to match what Lance asked for | still building |
+| 🔎 | Quick Release | PR #329 open, red bar built per his spec | under independent re-verify now (shared-state claim, `showLine` edit, conflict check against PR #328) |
 | 🔎 | Field left rail | PR #328 open: the three sliders now read as bordered cards like the rest of the rail, Celestial row untouched (verified separately) | under independent re-verify, including whether dropping CQ's figure to 14px conflicts with an older "bigger, in your face" ruling |
 | ✅ | 4-lens technical review | the Source AI strategy he asked for | done, the plan is below |
 
