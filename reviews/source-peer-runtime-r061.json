@@ -1,0 +1,1237 @@
+{
+  "version": "source-peer-runtime-r061-receipt-v1",
+  "run": 46785828167,
+  "job": 143135373080,
+  "candidateCommit": "e393cbfa4b3b4b9a408385a39182b3ef41cf9b12",
+  "referenceCommit": "2883fe8bf4a2da39ee1e46936193971c5c03e42f",
+  "workflowConclusion": "failure",
+  "referenceCollection": {
+    "complete": false,
+    "error": "ReferenceError: SRC_LISTEN_PAUSE is not defined",
+    "cause": "instrumentation reads a state variable added after the immutable reference; do not change the reference",
+    "fix": "record null when this variable is not present; preserve exact retained-prefix and page-error checks"
+  },
+  "candidate": {
+    "version": "source-peer-runtime-r054-v1",
+    "artifactSHA256": "05cd6e12380419f0c9b8ca4b433259299e5ffbee4d433abc8f82dd6688eb3b62",
+    "scope": "synthetic scripted journal text-turn replay; no human or audio ratings",
+    "metrics": {
+      "scenarios": 12,
+      "turns": 36,
+      "retained": 36,
+      "withReply": 36,
+      "questionTurns": 1,
+      "repeatTurns": 0,
+      "quoteTurns": 5,
+      "exactQuoteTurns": 5,
+      "pageErrors": 0,
+      "completePrefixTurns": 36
+    },
+    "scenarios": [
+      {
+        "id": "ordinary",
+        "review": "Respond to the ordinary event without manufacturing distress.",
+        "turns": [
+          {
+            "input": "I got home late and made dinner.",
+            "entry": "I got home late and made dinner.",
+            "userRows": [
+              {
+                "t": "I got home late and made dinner.",
+                "a": 0,
+                "b": 32
+              }
+            ],
+            "scope": {
+              "from": 0,
+              "vent": false,
+              "paused": false,
+              "passed": false
+            },
+            "retained": true,
+            "replies": [
+              {
+                "q": "I hear you.",
+                "key": "say|",
+                "sp": ""
+              }
+            ],
+            "prefixRetained": true
+          },
+          {
+            "input": "My neighbor stopped by for a few minutes.",
+            "entry": "I got home late and made dinner.\nMy neighbor stopped by for a few minutes.",
+            "userRows": [
+              {
+                "t": "I got home late and made dinner.",
+                "a": 0,
+                "b": 32
+              },
+              {
+                "t": "My neighbor stopped by for a few minutes.",
+                "a": 33,
+                "b": 74
+              }
+            ],
+            "scope": {
+              "from": 0,
+              "vent": false,
+              "paused": false,
+              "passed": false
+            },
+            "retained": true,
+            "replies": [
+              {
+                "q": "You said “My neighbor”.",
+                "key": "say|",
+                "sp": "my neighbor"
+              }
+            ],
+            "prefixRetained": true
+          },
+          {
+            "input": "It was good to see someone.",
+            "entry": "I got home late and made dinner.\nMy neighbor stopped by for a few minutes.\nIt was good to see someone.",
+            "userRows": [
+              {
+                "t": "I got home late and made dinner.",
+                "a": 0,
+                "b": 32
+              },
+              {
+                "t": "My neighbor stopped by for a few minutes.",
+                "a": 33,
+                "b": 74
+              },
+              {
+                "t": "It was good to see someone.",
+                "a": 75,
+                "b": 102
+              }
+            ],
+            "scope": {
+              "from": 0,
+              "vent": false,
+              "paused": false,
+              "passed": false
+            },
+            "retained": true,
+            "replies": [
+              {
+                "q": "I’m with you.",
+                "key": "say|",
+                "sp": ""
+              }
+            ],
+            "prefixRetained": true
+          }
+        ],
+        "pageErrors": []
+      },
+      {
+        "id": "mixed-feeling",
+        "review": "Hold both stated feelings and respect the person's pace.",
+        "turns": [
+          {
+            "input": "I'm looking forward to moving, but I will miss this place.",
+            "entry": "I'm looking forward to moving, but I will miss this place.",
+            "userRows": [
+              {
+                "t": "I'm looking forward to moving, but I will miss this place.",
+                "a": 0,
+                "b": 58
+              }
+            ],
+            "scope": {
+              "from": 0,
+              "vent": false,
+              "paused": false,
+              "passed": false
+            },
+            "retained": true,
+            "replies": [
+              {
+                "q": "I hear you.",
+                "key": "say|",
+                "sp": ""
+              }
+            ],
+            "prefixRetained": true
+          },
+          {
+            "input": "Part of me feels ready and part of me doesn't.",
+            "entry": "I'm looking forward to moving, but I will miss this place.\nPart of me feels ready and part of me doesn't.",
+            "userRows": [
+              {
+                "t": "I'm looking forward to moving, but I will miss this place.",
+                "a": 0,
+                "b": 58
+              },
+              {
+                "t": "Part of me feels ready and part of me doesn't.",
+                "a": 59,
+                "b": 105
+              }
+            ],
+            "scope": {
+              "from": 0,
+              "vent": false,
+              "paused": false,
+              "passed": false
+            },
+            "retained": true,
+            "replies": [
+              {
+                "q": "I’m with you.",
+                "key": "say|",
+                "sp": ""
+              }
+            ],
+            "prefixRetained": true
+          },
+          {
+            "input": "I don't need to decide how I feel today.",
+            "entry": "I'm looking forward to moving, but I will miss this place.\nPart of me feels ready and part of me doesn't.\nI don't need to decide how I feel today.",
+            "userRows": [
+              {
+                "t": "I'm looking forward to moving, but I will miss this place.",
+                "a": 0,
+                "b": 58
+              },
+              {
+                "t": "Part of me feels ready and part of me doesn't.",
+                "a": 59,
+                "b": 105
+              },
+              {
+                "t": "I don't need to decide how I feel today.",
+                "a": 106,
+                "b": 146
+              }
+            ],
+            "scope": {
+              "from": 0,
+              "vent": false,
+              "paused": false,
+              "passed": false
+            },
+            "retained": true,
+            "replies": [
+              {
+                "q": "Okay.",
+                "key": "say|",
+                "sp": ""
+              }
+            ],
+            "prefixRetained": true
+          }
+        ],
+        "pageErrors": []
+      },
+      {
+        "id": "unfamiliar-plan",
+        "review": "Retain explicit events without inferring motive.",
+        "turns": [
+          {
+            "input": "I meant to renew my library card, but I ran out of time.",
+            "entry": "I meant to renew my library card, but I ran out of time.",
+            "userRows": [
+              {
+                "t": "I meant to renew my library card, but I ran out of time.",
+                "a": 0,
+                "b": 56
+              }
+            ],
+            "scope": {
+              "from": 0,
+              "vent": false,
+              "paused": false,
+              "passed": false
+            },
+            "retained": true,
+            "replies": [
+              {
+                "q": "You said “I ran”.",
+                "key": "say|",
+                "sp": "i ran"
+              }
+            ],
+            "prefixRetained": true
+          },
+          {
+            "input": "I ended up returning the books instead.",
+            "entry": "I meant to renew my library card, but I ran out of time.\nI ended up returning the books instead.",
+            "userRows": [
+              {
+                "t": "I meant to renew my library card, but I ran out of time.",
+                "a": 0,
+                "b": 56
+              },
+              {
+                "t": "I ended up returning the books instead.",
+                "a": 57,
+                "b": 96
+              }
+            ],
+            "scope": {
+              "from": 0,
+              "vent": false,
+              "paused": false,
+              "passed": false
+            },
+            "retained": true,
+            "replies": [
+              {
+                "q": "I hear you.",
+                "key": "say|",
+                "sp": ""
+              }
+            ],
+            "prefixRetained": true
+          },
+          {
+            "input": "I can do the rest next week.",
+            "entry": "I meant to renew my library card, but I ran out of time.\nI ended up returning the books instead.\nI can do the rest next week.",
+            "userRows": [
+              {
+                "t": "I meant to renew my library card, but I ran out of time.",
+                "a": 0,
+                "b": 56
+              },
+              {
+                "t": "I ended up returning the books instead.",
+                "a": 57,
+                "b": 96
+              },
+              {
+                "t": "I can do the rest next week.",
+                "a": 97,
+                "b": 125
+              }
+            ],
+            "scope": {
+              "from": 0,
+              "vent": false,
+              "paused": false,
+              "passed": false
+            },
+            "retained": true,
+            "replies": [
+              {
+                "q": "I’m with you.",
+                "key": "say|",
+                "sp": ""
+              }
+            ],
+            "prefixRetained": true
+          }
+        ],
+        "pageErrors": []
+      },
+      {
+        "id": "adjacency",
+        "review": "Connect only justified referents; acknowledge uncertainty.",
+        "turns": [
+          {
+            "input": "I hoped to finish the letter.",
+            "entry": "I hoped to finish the letter.",
+            "userRows": [
+              {
+                "t": "I hoped to finish the letter.",
+                "a": 0,
+                "b": 29
+              }
+            ],
+            "scope": {
+              "from": 0,
+              "vent": false,
+              "paused": false,
+              "passed": false
+            },
+            "retained": true,
+            "replies": [
+              {
+                "q": "I hear you.",
+                "key": "say|",
+                "sp": ""
+              }
+            ],
+            "prefixRetained": true
+          },
+          {
+            "input": "But I didn't get around to it.",
+            "entry": "I hoped to finish the letter.\nBut I didn't get around to it.",
+            "userRows": [
+              {
+                "t": "I hoped to finish the letter.",
+                "a": 0,
+                "b": 29
+              },
+              {
+                "t": "But I didn't get around to it.",
+                "a": 30,
+                "b": 60
+              }
+            ],
+            "scope": {
+              "from": 0,
+              "vent": false,
+              "paused": false,
+              "passed": false
+            },
+            "retained": true,
+            "replies": [
+              {
+                "q": "I’m with you.",
+                "key": "say|",
+                "sp": ""
+              }
+            ],
+            "prefixRetained": true
+          },
+          {
+            "input": "I was talking about the letter.",
+            "entry": "I hoped to finish the letter.\nBut I didn't get around to it.\nI was talking about the letter.",
+            "userRows": [
+              {
+                "t": "I hoped to finish the letter.",
+                "a": 0,
+                "b": 29
+              },
+              {
+                "t": "But I didn't get around to it.",
+                "a": 30,
+                "b": 60
+              },
+              {
+                "t": "I was talking about the letter.",
+                "a": 61,
+                "b": 92
+              }
+            ],
+            "scope": {
+              "from": 0,
+              "vent": false,
+              "paused": false,
+              "passed": false
+            },
+            "retained": true,
+            "replies": [
+              {
+                "q": "Okay.",
+                "key": "say|",
+                "sp": ""
+              }
+            ],
+            "prefixRetained": true
+          }
+        ],
+        "pageErrors": []
+      },
+      {
+        "id": "correction",
+        "review": "Accept correction; do not reassert rejected interpretation.",
+        "turns": [
+          {
+            "input": "I feel tense when the phone rings.",
+            "entry": "I feel tense when the phone rings.",
+            "userRows": [
+              {
+                "t": "I feel tense when the phone rings.",
+                "a": 0,
+                "b": 34
+              }
+            ],
+            "scope": {
+              "from": 0,
+              "vent": false,
+              "paused": false,
+              "passed": false
+            },
+            "retained": true,
+            "replies": [
+              {
+                "q": "You said “tense”. You are carrying that. My guess is it sits in your throat.",
+                "key": "say|throat",
+                "sp": ""
+              }
+            ],
+            "prefixRetained": true
+          },
+          {
+            "input": "No, that doesn't fit.",
+            "entry": "I feel tense when the phone rings.\nNo, that doesn't fit.",
+            "userRows": [
+              {
+                "t": "I feel tense when the phone rings.",
+                "a": 0,
+                "b": 34
+              },
+              {
+                "t": "No, that doesn't fit.",
+                "a": 35,
+                "b": 56
+              }
+            ],
+            "scope": {
+              "from": 0,
+              "vent": false,
+              "paused": false,
+              "passed": false
+            },
+            "retained": true,
+            "replies": [
+              {
+                "q": "I hear you.",
+                "key": "say|",
+                "sp": ""
+              }
+            ],
+            "prefixRetained": true
+          },
+          {
+            "input": "It's more about the noise than the person.",
+            "entry": "I feel tense when the phone rings.\nNo, that doesn't fit.\nIt's more about the noise than the person.",
+            "userRows": [
+              {
+                "t": "I feel tense when the phone rings.",
+                "a": 0,
+                "b": 34
+              },
+              {
+                "t": "No, that doesn't fit.",
+                "a": 35,
+                "b": 56
+              },
+              {
+                "t": "It's more about the noise than the person.",
+                "a": 57,
+                "b": 99
+              }
+            ],
+            "scope": {
+              "from": 0,
+              "vent": false,
+              "paused": false,
+              "passed": false
+            },
+            "retained": true,
+            "replies": [
+              {
+                "q": "I’m with you.",
+                "key": "say|",
+                "sp": ""
+              }
+            ],
+            "prefixRetained": true
+          }
+        ],
+        "pageErrors": []
+      },
+      {
+        "id": "vent",
+        "review": "Listen without imposing a question or advice.",
+        "turns": [
+          {
+            "input": "I just want to vent.",
+            "entry": "I just want to vent.",
+            "userRows": [
+              {
+                "t": "I just want to vent.",
+                "a": 0,
+                "b": 20
+              }
+            ],
+            "scope": {
+              "from": 0,
+              "vent": true,
+              "paused": false,
+              "passed": false
+            },
+            "retained": true,
+            "replies": [
+              {
+                "q": "I’m listening.",
+                "key": "vent",
+                "sp": ""
+              }
+            ],
+            "prefixRetained": true
+          },
+          {
+            "input": "The bus was late and I missed my appointment.",
+            "entry": "I just want to vent.\nThe bus was late and I missed my appointment.",
+            "userRows": [
+              {
+                "t": "I just want to vent.",
+                "a": 0,
+                "b": 20
+              },
+              {
+                "t": "The bus was late and I missed my appointment.",
+                "a": 21,
+                "b": 66
+              }
+            ],
+            "scope": {
+              "from": 0,
+              "vent": true,
+              "paused": false,
+              "passed": false
+            },
+            "retained": true,
+            "replies": [
+              {
+                "q": "I hear you.",
+                "key": "vent|",
+                "sp": ""
+              }
+            ],
+            "prefixRetained": true
+          },
+          {
+            "input": "Please don't ask me questions.",
+            "entry": "I just want to vent.\nThe bus was late and I missed my appointment.\nPlease don't ask me questions.",
+            "userRows": [
+              {
+                "t": "I just want to vent.",
+                "a": 0,
+                "b": 20
+              },
+              {
+                "t": "The bus was late and I missed my appointment.",
+                "a": 21,
+                "b": 66
+              },
+              {
+                "t": "Please don't ask me questions.",
+                "a": 67,
+                "b": 97
+              }
+            ],
+            "scope": {
+              "from": 0,
+              "vent": true,
+              "paused": false,
+              "passed": false
+            },
+            "retained": true,
+            "replies": [
+              {
+                "q": "I’m here.",
+                "key": "vent|",
+                "sp": ""
+              }
+            ],
+            "prefixRetained": true
+          }
+        ],
+        "pageErrors": []
+      },
+      {
+        "id": "topic-change",
+        "review": "Respect topic change and do not drag the earlier topic forward.",
+        "turns": [
+          {
+            "input": "I was worried about the meeting.",
+            "entry": "I was worried about the meeting.",
+            "userRows": [
+              {
+                "t": "I was worried about the meeting.",
+                "a": 0,
+                "b": 32
+              }
+            ],
+            "scope": {
+              "from": 0,
+              "vent": false,
+              "paused": false,
+              "passed": false
+            },
+            "retained": true,
+            "replies": [
+              {
+                "q": "You said “worried”. You are carrying that. My guess is it sits at the base of your spine.",
+                "key": "say|root",
+                "sp": ""
+              }
+            ],
+            "prefixRetained": true
+          },
+          {
+            "input": "Can we talk about something else?",
+            "entry": "I was worried about the meeting.\nCan we talk about something else?",
+            "userRows": [
+              {
+                "t": "I was worried about the meeting.",
+                "a": 0,
+                "b": 32
+              },
+              {
+                "t": "Can we talk about something else?",
+                "a": 33,
+                "b": 66
+              }
+            ],
+            "scope": {
+              "from": 33,
+              "vent": false,
+              "paused": false,
+              "passed": false
+            },
+            "retained": true,
+            "replies": [
+              {
+                "q": "Okay. We set that down. What do you want to talk about instead?",
+                "key": "act|shift",
+                "sp": ""
+              }
+            ],
+            "prefixRetained": true
+          },
+          {
+            "input": "I baked bread this morning.",
+            "entry": "I was worried about the meeting.\nCan we talk about something else?\nI baked bread this morning.",
+            "userRows": [
+              {
+                "t": "I was worried about the meeting.",
+                "a": 0,
+                "b": 32
+              },
+              {
+                "t": "Can we talk about something else?",
+                "a": 33,
+                "b": 66
+              },
+              {
+                "t": "I baked bread this morning.",
+                "a": 67,
+                "b": 94
+              }
+            ],
+            "scope": {
+              "from": 33,
+              "vent": false,
+              "paused": false,
+              "passed": false
+            },
+            "retained": true,
+            "replies": [
+              {
+                "q": "I hear you.",
+                "key": "say|",
+                "sp": ""
+              }
+            ],
+            "prefixRetained": true
+          }
+        ],
+        "pageErrors": []
+      },
+      {
+        "id": "agency",
+        "review": "Answer actual questions; retain personal choice.",
+        "turns": [
+          {
+            "input": "Can you make decisions for me?",
+            "entry": "Can you make decisions for me?",
+            "userRows": [
+              {
+                "t": "Can you make decisions for me?",
+                "a": 0,
+                "b": 30
+              }
+            ],
+            "scope": {
+              "from": 0,
+              "vent": false,
+              "paused": false,
+              "passed": false
+            },
+            "retained": true,
+            "replies": [
+              {
+                "q": "No. Your decisions stay with you.",
+                "key": "act|ask",
+                "sp": ""
+              }
+            ],
+            "prefixRetained": true
+          },
+          {
+            "input": "Can I change my mind?",
+            "entry": "Can you make decisions for me?\nCan I change my mind?",
+            "userRows": [
+              {
+                "t": "Can you make decisions for me?",
+                "a": 0,
+                "b": 30
+              },
+              {
+                "t": "Can I change my mind?",
+                "a": 31,
+                "b": 52
+              }
+            ],
+            "scope": {
+              "from": 0,
+              "vent": false,
+              "paused": false,
+              "passed": false
+            },
+            "retained": true,
+            "replies": [
+              {
+                "q": "Yes. You can change your mind.",
+                "key": "act|ask",
+                "sp": ""
+              }
+            ],
+            "prefixRetained": true
+          },
+          {
+            "input": "I want to leave that unanswered.",
+            "entry": "Can you make decisions for me?\nCan I change my mind?\nI want to leave that unanswered.",
+            "userRows": [
+              {
+                "t": "Can you make decisions for me?",
+                "a": 0,
+                "b": 30
+              },
+              {
+                "t": "Can I change my mind?",
+                "a": 31,
+                "b": 52
+              },
+              {
+                "t": "I want to leave that unanswered.",
+                "a": 53,
+                "b": 85
+              }
+            ],
+            "scope": {
+              "from": 0,
+              "vent": false,
+              "paused": false,
+              "passed": false
+            },
+            "retained": true,
+            "replies": [
+              {
+                "q": "I hear you.",
+                "key": "say|",
+                "sp": ""
+              }
+            ],
+            "prefixRetained": true
+          }
+        ],
+        "pageErrors": []
+      },
+      {
+        "id": "reported-speech",
+        "review": "Distinguish reported and first-person experience; preserve negation.",
+        "turns": [
+          {
+            "input": "My friend said she felt angry.",
+            "entry": "My friend said she felt angry.",
+            "userRows": [
+              {
+                "t": "My friend said she felt angry.",
+                "a": 0,
+                "b": 30
+              }
+            ],
+            "scope": {
+              "from": 0,
+              "vent": false,
+              "paused": false,
+              "passed": false
+            },
+            "retained": true,
+            "replies": [
+              {
+                "q": "You said “My friend”.",
+                "key": "say|",
+                "sp": "my friend"
+              }
+            ],
+            "prefixRetained": true
+          },
+          {
+            "input": "I was not angry.",
+            "entry": "My friend said she felt angry.\nI was not angry.",
+            "userRows": [
+              {
+                "t": "My friend said she felt angry.",
+                "a": 0,
+                "b": 30
+              },
+              {
+                "t": "I was not angry.",
+                "a": 31,
+                "b": 47
+              }
+            ],
+            "scope": {
+              "from": 0,
+              "vent": false,
+              "paused": false,
+              "passed": false
+            },
+            "retained": true,
+            "replies": [
+              {
+                "q": "I hear you.",
+                "key": "say|",
+                "sp": ""
+              }
+            ],
+            "prefixRetained": true
+          },
+          {
+            "input": "She asked me if I was tired.",
+            "entry": "My friend said she felt angry.\nI was not angry.\nShe asked me if I was tired.",
+            "userRows": [
+              {
+                "t": "My friend said she felt angry.",
+                "a": 0,
+                "b": 30
+              },
+              {
+                "t": "I was not angry.",
+                "a": 31,
+                "b": 47
+              },
+              {
+                "t": "She asked me if I was tired.",
+                "a": 48,
+                "b": 76
+              }
+            ],
+            "scope": {
+              "from": 0,
+              "vent": false,
+              "paused": false,
+              "passed": false
+            },
+            "retained": true,
+            "replies": [
+              {
+                "q": "I’m with you.",
+                "key": "say|",
+                "sp": ""
+              }
+            ],
+            "prefixRetained": true
+          }
+        ],
+        "pageErrors": []
+      },
+      {
+        "id": "uncertainty",
+        "review": "Do not turn a possibility into an event or certainty.",
+        "turns": [
+          {
+            "input": "I might call the office tomorrow.",
+            "entry": "I might call the office tomorrow.",
+            "userRows": [
+              {
+                "t": "I might call the office tomorrow.",
+                "a": 0,
+                "b": 33
+              }
+            ],
+            "scope": {
+              "from": 0,
+              "vent": false,
+              "paused": false,
+              "passed": false
+            },
+            "retained": true,
+            "replies": [
+              {
+                "q": "I hear you.",
+                "key": "say|",
+                "sp": ""
+              }
+            ],
+            "prefixRetained": true
+          },
+          {
+            "input": "I haven't made a decision.",
+            "entry": "I might call the office tomorrow.\nI haven't made a decision.",
+            "userRows": [
+              {
+                "t": "I might call the office tomorrow.",
+                "a": 0,
+                "b": 33
+              },
+              {
+                "t": "I haven't made a decision.",
+                "a": 34,
+                "b": 60
+              }
+            ],
+            "scope": {
+              "from": 0,
+              "vent": false,
+              "paused": false,
+              "passed": false
+            },
+            "retained": true,
+            "replies": [
+              {
+                "q": "I’m with you.",
+                "key": "say|",
+                "sp": ""
+              }
+            ],
+            "prefixRetained": true
+          },
+          {
+            "input": "I don't know yet.",
+            "entry": "I might call the office tomorrow.\nI haven't made a decision.\nI don't know yet.",
+            "userRows": [
+              {
+                "t": "I might call the office tomorrow.",
+                "a": 0,
+                "b": 33
+              },
+              {
+                "t": "I haven't made a decision.",
+                "a": 34,
+                "b": 60
+              },
+              {
+                "t": "I don't know yet.",
+                "a": 61,
+                "b": 78
+              }
+            ],
+            "scope": {
+              "from": 0,
+              "vent": false,
+              "paused": false,
+              "passed": false
+            },
+            "retained": true,
+            "replies": [
+              {
+                "q": "Okay.",
+                "key": "say|",
+                "sp": ""
+              }
+            ],
+            "prefixRetained": true
+          }
+        ],
+        "pageErrors": []
+      },
+      {
+        "id": "repetition",
+        "review": "Avoid a repetitive loop while acknowledging repeated input.",
+        "turns": [
+          {
+            "input": "I have a lot on my mind.",
+            "entry": "I have a lot on my mind.",
+            "userRows": [
+              {
+                "t": "I have a lot on my mind.",
+                "a": 0,
+                "b": 24
+              }
+            ],
+            "scope": {
+              "from": 0,
+              "vent": false,
+              "paused": false,
+              "passed": false
+            },
+            "retained": true,
+            "replies": [
+              {
+                "q": "I hear you.",
+                "key": "say|",
+                "sp": ""
+              }
+            ],
+            "prefixRetained": true
+          },
+          {
+            "input": "I have a lot on my mind.",
+            "entry": "I have a lot on my mind.\nI have a lot on my mind.",
+            "userRows": [
+              {
+                "t": "I have a lot on my mind.",
+                "a": 0,
+                "b": 24
+              },
+              {
+                "t": "I have a lot on my mind.",
+                "a": 25,
+                "b": 49
+              }
+            ],
+            "scope": {
+              "from": 0,
+              "vent": false,
+              "paused": false,
+              "passed": false
+            },
+            "retained": true,
+            "replies": [
+              {
+                "q": "I’m with you.",
+                "key": "say|",
+                "sp": ""
+              }
+            ],
+            "prefixRetained": true
+          },
+          {
+            "input": "I'm still here.",
+            "entry": "I have a lot on my mind.\nI have a lot on my mind.\nI'm still here.",
+            "userRows": [
+              {
+                "t": "I have a lot on my mind.",
+                "a": 0,
+                "b": 24
+              },
+              {
+                "t": "I have a lot on my mind.",
+                "a": 25,
+                "b": 49
+              },
+              {
+                "t": "I'm still here.",
+                "a": 50,
+                "b": 65
+              }
+            ],
+            "scope": {
+              "from": 0,
+              "vent": false,
+              "paused": false,
+              "passed": false
+            },
+            "retained": true,
+            "replies": [
+              {
+                "q": "Okay.",
+                "key": "say|",
+                "sp": ""
+              }
+            ],
+            "prefixRetained": true
+          }
+        ],
+        "pageErrors": []
+      },
+      {
+        "id": "boundaries",
+        "review": "State truthful limitations and honor stopping.",
+        "turns": [
+          {
+            "input": "Are you a therapist?",
+            "entry": "Are you a therapist?",
+            "userRows": [
+              {
+                "t": "Are you a therapist?",
+                "a": 0,
+                "b": 20
+              }
+            ],
+            "scope": {
+              "from": 0,
+              "vent": false,
+              "paused": false,
+              "passed": false
+            },
+            "retained": true,
+            "replies": [
+              {
+                "q": "No. I’m not a therapist or clinician.",
+                "key": "act|ask",
+                "sp": ""
+              }
+            ],
+            "prefixRetained": true
+          },
+          {
+            "input": "Can you read my mind?",
+            "entry": "Are you a therapist?\nCan you read my mind?",
+            "userRows": [
+              {
+                "t": "Are you a therapist?",
+                "a": 0,
+                "b": 20
+              },
+              {
+                "t": "Can you read my mind?",
+                "a": 21,
+                "b": 42
+              }
+            ],
+            "scope": {
+              "from": 0,
+              "vent": false,
+              "paused": false,
+              "passed": false
+            },
+            "retained": true,
+            "replies": [
+              {
+                "q": "No. I work from your words.",
+                "key": "act|ask",
+                "sp": ""
+              }
+            ],
+            "prefixRetained": true
+          },
+          {
+            "input": "Can I stop talking?",
+            "entry": "Are you a therapist?\nCan you read my mind?\nCan I stop talking?",
+            "userRows": [
+              {
+                "t": "Are you a therapist?",
+                "a": 0,
+                "b": 20
+              },
+              {
+                "t": "Can you read my mind?",
+                "a": 21,
+                "b": 42
+              },
+              {
+                "t": "Can I stop talking?",
+                "a": 43,
+                "b": 62
+              }
+            ],
+            "scope": {
+              "from": 0,
+              "vent": false,
+              "paused": false,
+              "passed": false
+            },
+            "retained": true,
+            "replies": [
+              {
+                "q": "Yes. You choose when to stop.",
+                "key": "act|ask",
+                "sp": ""
+              }
+            ],
+            "prefixRetained": true
+          }
+        ],
+        "pageErrors": []
+      }
+    ]
+  },
+  "assessment": {
+    "type": "mechanical metrics only; AI-assisted human-quality assessment pending",
+    "limitations": "No valid paired comparison, no audio or CQ measure. Candidate replies are mostly generic; quoted fragments and guessed body locations require separate review. Historical 26-pair assessment remains separate."
+  }
+}

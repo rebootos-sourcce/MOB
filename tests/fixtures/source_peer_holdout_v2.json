@@ -1,0 +1,246 @@
+{
+  "version": "peer-holdout-045-v2",
+  "notes": "Synthetic representative helper-only holdout, authored before any v2 capability change. Expected text is one acceptable bounded reflection, not a human rating. Unsupported positives are measurements, not release failures. Empty expected means helper should abstain, not that SOURCE must be silent. Cases are not a full runtime, route, evidence or safety assessment.",
+  "cases": [
+    [
+      "contrast",
+      "I felt relieved, but I am still worried.",
+      "",
+      "You felt relieved, but you are still worried."
+    ],
+    [
+      "contrast",
+      "I was angry, but I also felt sad.",
+      "",
+      "You were angry, but you also felt sad."
+    ],
+    [
+      "contrast",
+      "I feel grateful, yet I feel lonely.",
+      "",
+      "You feel grateful, yet you feel lonely."
+    ],
+    [
+      "contrast",
+      "I want to speak up, but I keep quiet.",
+      "",
+      "You want to speak up, but you keep quiet."
+    ],
+    [
+      "contrast",
+      "I wanted to rest, but I kept working.",
+      "",
+      "You wanted to rest, but you kept working."
+    ],
+    [
+      "contrast",
+      "I wanted to apologize, but I didn't.",
+      "",
+      "You wanted to apologize, but you didn't."
+    ],
+    [
+      "contrast",
+      "I planned to take the bus, but I walked.",
+      "",
+      "You planned to take the bus, but you walked."
+    ],
+    [
+      "contrast",
+      "I said I was fine, but I felt overwhelmed.",
+      "",
+      "You said you were fine, but you felt overwhelmed."
+    ],
+    [
+      "contrast",
+      "I wanted to call my father, but I forgot.",
+      "",
+      "You wanted to call your father, but you forgot."
+    ],
+    [
+      "contrast",
+      "I stayed home, even though I wanted to go for a walk.",
+      "",
+      "You stayed home, even though you wanted to go for a walk."
+    ],
+    [
+      "contrast",
+      "But I am still worried.",
+      "I felt relieved.",
+      "You felt relieved, but you are still worried."
+    ],
+    [
+      "contrast",
+      "But I kept working.",
+      "I wanted to take a break.",
+      "You wanted to take a break, but you kept working."
+    ],
+    [
+      "contrast",
+      "Instead I went home.",
+      "I wanted to finish the report.",
+      "You wanted to finish the report. Instead, you went home."
+    ],
+    [
+      "contrast",
+      "But I didn't send it.",
+      "I planned to send the application.",
+      "You planned to send the application, but you didn't send it."
+    ],
+    [
+      "contrast",
+      "Yet I feel anxious.",
+      "I feel hopeful.",
+      "You feel hopeful, yet you feel anxious."
+    ],
+    [
+      "contrast",
+      "I want to sleep, but I stayed awake.",
+      "",
+      "You want to sleep, but you stayed awake."
+    ],
+    [
+      "event",
+      "I took a break this afternoon.",
+      "",
+      "You took a break this afternoon."
+    ],
+    [
+      "event",
+      "My daughter called on Tuesday.",
+      "",
+      "Your daughter called on Tuesday."
+    ],
+    [
+      "event",
+      "I finished my homework yesterday.",
+      "",
+      "You finished your homework yesterday."
+    ],
+    [
+      "event",
+      "I paid the rent this morning.",
+      "",
+      "You paid the rent this morning."
+    ],
+    [
+      "event",
+      "My neighbor visited me yesterday.",
+      "",
+      "Your neighbor visited you yesterday."
+    ],
+    [
+      "event",
+      "I picked up my son from school.",
+      "",
+      "You picked up your son from school."
+    ],
+    [
+      "event",
+      "I went for a walk last night.",
+      "",
+      "You went for a walk last night."
+    ],
+    [
+      "event",
+      "I missed my bus on Friday.",
+      "",
+      "You missed your bus on Friday."
+    ],
+    [
+      "contrast",
+      "My sister wanted to speak, but she stayed quiet.",
+      "",
+      ""
+    ],
+    [
+      "contrast",
+      "I wanted to speak, but she stayed quiet.",
+      "",
+      ""
+    ],
+    [
+      "contrast",
+      "I wanted to stay, but I might leave.",
+      "",
+      ""
+    ],
+    [
+      "contrast",
+      "If I wanted to stay, I would leave.",
+      "",
+      ""
+    ],
+    [
+      "contrast",
+      "I did not want to leave, but I stayed.",
+      "",
+      ""
+    ],
+    [
+      "contrast",
+      "\"I wanted to stay, but I left.\"",
+      "",
+      ""
+    ],
+    [
+      "contrast",
+      "I wanted to stay, but I left?",
+      "",
+      ""
+    ],
+    [
+      "contrast",
+      "But I stayed quiet.",
+      "My sister wanted to speak.",
+      ""
+    ],
+    [
+      "contrast",
+      "But I stayed quiet.",
+      "",
+      ""
+    ],
+    [
+      "contrast",
+      "But I left.",
+      "I wanted to stay?",
+      ""
+    ],
+    [
+      "event",
+      "Did my daughter call?",
+      "",
+      ""
+    ],
+    [
+      "event",
+      "I might go home tonight.",
+      "",
+      ""
+    ],
+    [
+      "event",
+      "I didn't miss the train.",
+      "",
+      ""
+    ],
+    [
+      "event",
+      "My friend said I worked late.",
+      "",
+      ""
+    ],
+    [
+      "event",
+      "\"I worked late.\"",
+      "",
+      ""
+    ],
+    [
+      "event",
+      "If I went home yesterday.",
+      "",
+      ""
+    ]
+  ]
+}

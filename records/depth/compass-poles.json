@@ -1,0 +1,2097 @@
+{
+  "about": "Source grounded, inferred four-pass research drafts. Every canonical quote is checked against the current engine. These records are not deployed or owner approved; see tests/scoped-depth.js for the exact coverage contract.",
+  "records": {
+    "pole:IL": {
+      "nm": "Grace / Shadow",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "MIRROR",
+          "key": "IL",
+          "field": "upd",
+          "quote": "Love generated from within. Freely given. No transaction. Light that has a source.",
+          "source": "atuned_src/engine/data/compass.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "IL",
+          "field": "release.0",
+          "quote": "Warm in the room, flat when it empties",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "IL",
+          "field": "release.1",
+          "quote": "Keep count of who noticed the kindness",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "IL",
+          "field": "install.0",
+          "quote": "Give one thing away and tell nobody",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "IL",
+          "field": "line",
+          "quote": "Give with no audience instead of for the room",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "MIRROR",
+          "key": "IL",
+          "field": "dnd",
+          "quote": "Pride as false light. Shine performed for reflection, not generated from Source.",
+          "source": "atuned_src/engine/data/compass.js"
+        }
+      ],
+      "d1": {
+        "definition": "Grace / Shadow is the engine's name for this entry. The actual recorded wording is \"Love generated from within. Freely given. No transaction. Light that has a source.\"; this is a source description inside this product, not an established clinical or astrological fact. It is one of the eight mirror pairs, the codex's own, read at the Heart; the manuscript's row for IL is cited in provenance. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/compass.js#MIRROR:IL exact table excerpt: \"Love generated from within. Freely given. No transaction. Light that has a source.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5665-L5665: \"Love generated from within.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:IL (draft:true, the owner's flag to clear)",
+            "class": "editorial-hypothesis"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "The engine's own inverted pole is Shadow: \"Pride as false light. Shine performed for reflection, not generated from Source.\""
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Love generated from within. Freely given. No transaction. Light that has a source.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "The engine's recipe for this pole, marked draft, names the behaviour to release as \"Warm in the room, flat when it empties\" and \"Keep count of who noticed the kindness\". These are the product's drafted signs, not observations of a person.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Love generated from within. Freely given. No transaction. Light that has a source.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "The recipe's line is \"Give with no audience instead of for the room\", and its first behaviour to install is \"Give one thing away and tell nobody\". Try it once, with consent, and check what actually followed.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Love generated from within. Freely given. No transaction. Light that has a source.\" rather than merely resembling the label Grace / Shadow?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?",
+          "Does this person’s warmth cost them anything, or does it require an audience?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Grace / Shadow: the available attestation is the current product table at atuned_src/engine/data/compass.js#MIRROR:IL, which says exactly \"Love generated from within. Freely given. No transaction. Light that has a source.\". It is one of the eight mirror pairs, the codex's own, read at the Heart; the manuscript's row for IL is cited in provenance. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#MIRROR:IL",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5665-L5665: \"Love generated from within.\"",
+              "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:IL (draft:true, the owner's flag to clear)"
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Grace / Shadow: MIRROR seats this pole at the Heart, where the product already measures the quality Light. No parentage or anatomy is inferred from the name. The recorded phrase \"Love generated from within. Freely given. No transaction. Light that has a source.\" is the field being interpreted, not a measured trait. The opposite used here, \"The engine's own inverted pole is Shadow: \"Pride as false light. Shine performed for reflection, not generated from Source.\"\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#MIRROR:IL",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow and lived experience for Grace / Shadow: the product describes a constructive capacity as \"Love generated from within. Freely given. No transaction. Light that has a source.\" and its distortion as \"Pride as false light. Shine performed for reflection, not generated from Source.\". An inferred loop starts when the useful capacity feels at risk; the person might use the same capacity rigidly, briefly gain control or relief, then lose contact with the original purpose. In a concrete conversation ask what was said, whether the choice remained voluntary, and what actually followed. A healthy inversion keeps the constructive capacity and loosens the distortion; counterevidence includes a deliberate choice to stop or a real external constraint that explains the action.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#MIRROR:IL",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Grace / Shadow: the engine inventory key is pole:IL; MIRROR seats this pole at the Heart, where the product already measures the quality Light. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "pole:DE": {
+      "nm": "Devotion / Compulsive Craving",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "MIRROR",
+          "key": "DE",
+          "field": "upd",
+          "quote": "Will surrendered to Source. Desire as devotion. Wanting that moves toward something beyond the self.",
+          "source": "atuned_src/engine/data/compass.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "DE",
+          "field": "release.0",
+          "quote": "Get it, then reach for the next one within the hour",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "DE",
+          "field": "release.1",
+          "quote": "Say \"one more\" and keep going",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "DE",
+          "field": "install.0",
+          "quote": "Name one want and find where it pulls",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "DE",
+          "field": "line",
+          "quote": "Stop at enough instead of reaching for more",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "MIRROR",
+          "key": "DE",
+          "field": "dnd",
+          "quote": "Craving without closure. Appetite that cannot satisfy. Having never resolves the wanting.",
+          "source": "atuned_src/engine/data/compass.js"
+        }
+      ],
+      "d1": {
+        "definition": "Devotion / Compulsive Craving is the engine's name for this entry. The actual recorded wording is \"Will surrendered to Source. Desire as devotion. Wanting that moves toward something beyond the self.\"; this is a source description inside this product, not an established clinical or astrological fact. It is one of the eight mirror pairs, the codex's own, read at the Sacral; the manuscript's row for DE is cited in provenance. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/compass.js#MIRROR:DE exact table excerpt: \"Will surrendered to Source. Desire as devotion. Wanting that moves toward something beyond the self.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5666-L5666: \"Will surrendered to Source.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:DE (draft:true, the owner's flag to clear)",
+            "class": "editorial-hypothesis"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "The engine's own inverted pole is Compulsive Craving: \"Craving without closure. Appetite that cannot satisfy. Having never resolves the wanting.\""
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Will surrendered to Source. Desire as devotion. Wanting that moves toward something beyond the self.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "The engine's recipe for this pole, marked draft, names the behaviour to release as \"Get it, then reach for the next one within the hour\" and \"Say \"one more\" and keep going\". These are the product's drafted signs, not observations of a person.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Will surrendered to Source. Desire as devotion. Wanting that moves toward something beyond the self.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "The recipe's line is \"Stop at enough instead of reaching for more\", and its first behaviour to install is \"Name one want and find where it pulls\". Try it once, with consent, and check what actually followed.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Will surrendered to Source. Desire as devotion. Wanting that moves toward something beyond the self.\" rather than merely resembling the label Devotion / Compulsive Craving?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?",
+          "Does wanting move them toward something, or does having never satisfy?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Devotion / Compulsive Craving: the available attestation is the current product table at atuned_src/engine/data/compass.js#MIRROR:DE, which says exactly \"Will surrendered to Source. Desire as devotion. Wanting that moves toward something beyond the self.\". It is one of the eight mirror pairs, the codex's own, read at the Sacral; the manuscript's row for DE is cited in provenance. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#MIRROR:DE",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5666-L5666: \"Will surrendered to Source.\"",
+              "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:DE (draft:true, the owner's flag to clear)"
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Devotion / Compulsive Craving: MIRROR seats this pole at the Sacral, where the product already measures the quality Desire and will. No parentage or anatomy is inferred from the name. The recorded phrase \"Will surrendered to Source. Desire as devotion. Wanting that moves toward something beyond the self.\" is the field being interpreted, not a measured trait. The opposite used here, \"The engine's own inverted pole is Compulsive Craving: \"Craving without closure. Appetite that cannot satisfy. Having never resolves the wanting.\"\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#MIRROR:DE",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow and lived experience for Devotion / Compulsive Craving: the product describes a constructive capacity as \"Will surrendered to Source. Desire as devotion. Wanting that moves toward something beyond the self.\" and its distortion as \"Craving without closure. Appetite that cannot satisfy. Having never resolves the wanting.\". An inferred loop starts when the useful capacity feels at risk; the person might use the same capacity rigidly, briefly gain control or relief, then lose contact with the original purpose. In a concrete conversation ask what was said, whether the choice remained voluntary, and what actually followed. A healthy inversion keeps the constructive capacity and loosens the distortion; counterevidence includes a deliberate choice to stop or a real external constraint that explains the action.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#MIRROR:DE",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Devotion / Compulsive Craving: the engine inventory key is pole:DE; MIRROR seats this pole at the Sacral, where the product already measures the quality Desire and will. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "pole:OR": {
+      "nm": "Liberation / Engineered Chaos",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "MIRROR",
+          "key": "OR",
+          "field": "upd",
+          "quote": "Structure in service of liberation. Law that creates freedom. Order others can stand within.",
+          "source": "atuned_src/engine/data/compass.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "OR",
+          "field": "release.0",
+          "quote": "Change the rule after others have built on it",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "OR",
+          "field": "release.1",
+          "quote": "Agree in the meeting and say something else afterwards",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "OR",
+          "field": "install.0",
+          "quote": "Set one rule others can lean on",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "OR",
+          "field": "line",
+          "quote": "Keep the rule others stand on instead of bending it",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "MIRROR",
+          "key": "OR",
+          "field": "dnd",
+          "quote": "Chaos engineered to prevent coherence. Betrayal as systemic strategy. Disruption from inside trusted systems.",
+          "source": "atuned_src/engine/data/compass.js"
+        }
+      ],
+      "d1": {
+        "definition": "Liberation / Engineered Chaos is the engine's name for this entry. The actual recorded wording is \"Structure in service of liberation. Law that creates freedom. Order others can stand within.\"; this is a source description inside this product, not an established clinical or astrological fact. It is one of the eight mirror pairs, the codex's own, read at the Throat; the manuscript's row for OR is cited in provenance. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/compass.js#MIRROR:OR exact table excerpt: \"Structure in service of liberation. Law that creates freedom. Order others can stand within.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5667-L5667: \"Structure in service of liberation.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:OR (draft:true, the owner's flag to clear)",
+            "class": "editorial-hypothesis"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "The engine's own inverted pole is Engineered Chaos: \"Chaos engineered to prevent coherence. Betrayal as systemic strategy. Disruption from inside trusted systems.\""
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Structure in service of liberation. Law that creates freedom. Order others can stand within.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "The engine's recipe for this pole, marked draft, names the behaviour to release as \"Change the rule after others have built on it\" and \"Agree in the meeting and say something else afterwards\". These are the product's drafted signs, not observations of a person.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Structure in service of liberation. Law that creates freedom. Order others can stand within.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "The recipe's line is \"Keep the rule others stand on instead of bending it\", and its first behaviour to install is \"Set one rule others can lean on\". Try it once, with consent, and check what actually followed.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Structure in service of liberation. Law that creates freedom. Order others can stand within.\" rather than merely resembling the label Liberation / Engineered Chaos?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?",
+          "Does this person build structures others can stand in, or dismantle what others depend on?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Liberation / Engineered Chaos: the available attestation is the current product table at atuned_src/engine/data/compass.js#MIRROR:OR, which says exactly \"Structure in service of liberation. Law that creates freedom. Order others can stand within.\". It is one of the eight mirror pairs, the codex's own, read at the Throat; the manuscript's row for OR is cited in provenance. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#MIRROR:OR",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5667-L5667: \"Structure in service of liberation.\"",
+              "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:OR (draft:true, the owner's flag to clear)"
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Liberation / Engineered Chaos: MIRROR seats this pole at the Throat, where the product already measures the quality Order. No parentage or anatomy is inferred from the name. The recorded phrase \"Structure in service of liberation. Law that creates freedom. Order others can stand within.\" is the field being interpreted, not a measured trait. The opposite used here, \"The engine's own inverted pole is Engineered Chaos: \"Chaos engineered to prevent coherence. Betrayal as systemic strategy. Disruption from inside trusted systems.\"\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#MIRROR:OR",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow and lived experience for Liberation / Engineered Chaos: the product describes a constructive capacity as \"Structure in service of liberation. Law that creates freedom. Order others can stand within.\" and its distortion as \"Chaos engineered to prevent coherence. Betrayal as systemic strategy. Disruption from inside trusted systems.\". An inferred loop starts when the useful capacity feels at risk; the person might use the same capacity rigidly, briefly gain control or relief, then lose contact with the original purpose. In a concrete conversation ask what was said, whether the choice remained voluntary, and what actually followed. A healthy inversion keeps the constructive capacity and loosens the distortion; counterevidence includes a deliberate choice to stop or a real external constraint that explains the action.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#MIRROR:OR",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Liberation / Engineered Chaos: the engine inventory key is pole:OR; MIRROR seats this pole at the Throat, where the product already measures the quality Order. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "pole:PO": {
+      "nm": "Discipline / Sacrificial Extraction",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "MIRROR",
+          "key": "PO",
+          "field": "upd",
+          "quote": "Mastery that costs the practitioner. Power in service of precision. Discipline the self bears.",
+          "source": "atuned_src/engine/data/compass.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "PO",
+          "field": "release.0",
+          "quote": "Meet your standard with other people’s time",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "PO",
+          "field": "release.1",
+          "quote": "Say \"somebody will cover it\" and move on",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "PO",
+          "field": "install.0",
+          "quote": "Do the same hard thing at the same hour",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "PO",
+          "field": "line",
+          "quote": "Pay for your own standard instead of billing others",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "MIRROR",
+          "key": "PO",
+          "field": "dnd",
+          "quote": "Power that extracts from others. The machine that must be fed. Discipline that others pay for.",
+          "source": "atuned_src/engine/data/compass.js"
+        }
+      ],
+      "d1": {
+        "definition": "Discipline / Sacrificial Extraction is the engine's name for this entry. The actual recorded wording is \"Mastery that costs the practitioner. Power in service of precision. Discipline the self bears.\"; this is a source description inside this product, not an established clinical or astrological fact. It is one of the eight mirror pairs, the codex's own, read at the Solar; the manuscript's row for PO is cited in provenance. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/compass.js#MIRROR:PO exact table excerpt: \"Mastery that costs the practitioner. Power in service of precision. Discipline the self bears.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5668-L5668: \"Mastery that costs the practitioner.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:PO (draft:true, the owner's flag to clear)",
+            "class": "editorial-hypothesis"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "The engine's own inverted pole is Sacrificial Extraction: \"Power that extracts from others. The machine that must be fed. Discipline that others pay for.\""
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Mastery that costs the practitioner. Power in service of precision. Discipline the self bears.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "The engine's recipe for this pole, marked draft, names the behaviour to release as \"Meet your standard with other people’s time\" and \"Say \"somebody will cover it\" and move on\". These are the product's drafted signs, not observations of a person.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Mastery that costs the practitioner. Power in service of precision. Discipline the self bears.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "The recipe's line is \"Pay for your own standard instead of billing others\", and its first behaviour to install is \"Do the same hard thing at the same hour\". Try it once, with consent, and check what actually followed.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Mastery that costs the practitioner. Power in service of precision. Discipline the self bears.\" rather than merely resembling the label Discipline / Sacrificial Extraction?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?",
+          "Who pays the cost of this person’s discipline?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Discipline / Sacrificial Extraction: the available attestation is the current product table at atuned_src/engine/data/compass.js#MIRROR:PO, which says exactly \"Mastery that costs the practitioner. Power in service of precision. Discipline the self bears.\". It is one of the eight mirror pairs, the codex's own, read at the Solar; the manuscript's row for PO is cited in provenance. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#MIRROR:PO",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5668-L5668: \"Mastery that costs the practitioner.\"",
+              "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:PO (draft:true, the owner's flag to clear)"
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Discipline / Sacrificial Extraction: MIRROR seats this pole at the Solar, where the product already measures the quality Power. No parentage or anatomy is inferred from the name. The recorded phrase \"Mastery that costs the practitioner. Power in service of precision. Discipline the self bears.\" is the field being interpreted, not a measured trait. The opposite used here, \"The engine's own inverted pole is Sacrificial Extraction: \"Power that extracts from others. The machine that must be fed. Discipline that others pay for.\"\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#MIRROR:PO",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow and lived experience for Discipline / Sacrificial Extraction: the product describes a constructive capacity as \"Mastery that costs the practitioner. Power in service of precision. Discipline the self bears.\" and its distortion as \"Power that extracts from others. The machine that must be fed. Discipline that others pay for.\". An inferred loop starts when the useful capacity feels at risk; the person might use the same capacity rigidly, briefly gain control or relief, then lose contact with the original purpose. In a concrete conversation ask what was said, whether the choice remained voluntary, and what actually followed. A healthy inversion keeps the constructive capacity and loosens the distortion; counterevidence includes a deliberate choice to stop or a real external constraint that explains the action.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#MIRROR:PO",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Discipline / Sacrificial Extraction: the engine inventory key is pole:PO; MIRROR seats this pole at the Solar, where the product already measures the quality Power. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "pole:PE": {
+      "nm": "Discernment / Fraud",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "MIRROR",
+          "key": "PE",
+          "field": "upd",
+          "quote": "Clear seeing. Reality without overlay. The compositor running on present signal.",
+          "source": "atuned_src/engine/data/compass.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "PE",
+          "field": "release.0",
+          "quote": "Manage the gap between how you look and how you are",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "PE",
+          "field": "release.1",
+          "quote": "Edit yourself before the words leave your mouth",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "PE",
+          "field": "install.0",
+          "quote": "Name what you feel and do nothing with it",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "PE",
+          "field": "line",
+          "quote": "See it as it is instead of managing how it looks",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "MIRROR",
+          "key": "PE",
+          "field": "dnd",
+          "quote": "Engineered surface. Beautiful above, serpentine beneath. Perception itself weaponised.",
+          "source": "atuned_src/engine/data/compass.js"
+        }
+      ],
+      "d1": {
+        "definition": "Discernment / Fraud is the engine's name for this entry. The actual recorded wording is \"Clear seeing. Reality without overlay. The compositor running on present signal.\"; this is a source description inside this product, not an established clinical or astrological fact. It is one of the eight mirror pairs, the codex's own, read at the 3rd Eye; the manuscript's row for PE is cited in provenance. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/compass.js#MIRROR:PE exact table excerpt: \"Clear seeing. Reality without overlay. The compositor running on present signal.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5669-L5669: \"Clear seeing.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:PE (draft:true, the owner's flag to clear)",
+            "class": "editorial-hypothesis"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "The engine's own inverted pole is Fraud: \"Engineered surface. Beautiful above, serpentine beneath. Perception itself weaponised.\""
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Clear seeing. Reality without overlay. The compositor running on present signal.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "The engine's recipe for this pole, marked draft, names the behaviour to release as \"Manage the gap between how you look and how you are\" and \"Edit yourself before the words leave your mouth\". These are the product's drafted signs, not observations of a person.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Clear seeing. Reality without overlay. The compositor running on present signal.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "The recipe's line is \"See it as it is instead of managing how it looks\", and its first behaviour to install is \"Name what you feel and do nothing with it\". Try it once, with consent, and check what actually followed.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Clear seeing. Reality without overlay. The compositor running on present signal.\" rather than merely resembling the label Discernment / Fraud?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?",
+          "Does this person’s self presentation match their interior state?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Discernment / Fraud: the available attestation is the current product table at atuned_src/engine/data/compass.js#MIRROR:PE, which says exactly \"Clear seeing. Reality without overlay. The compositor running on present signal.\". It is one of the eight mirror pairs, the codex's own, read at the 3rd Eye; the manuscript's row for PE is cited in provenance. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#MIRROR:PE",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5669-L5669: \"Clear seeing.\"",
+              "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:PE (draft:true, the owner's flag to clear)"
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Discernment / Fraud: MIRROR seats this pole at the 3rd Eye, where the product already measures the quality Perception. No parentage or anatomy is inferred from the name. The recorded phrase \"Clear seeing. Reality without overlay. The compositor running on present signal.\" is the field being interpreted, not a measured trait. The opposite used here, \"The engine's own inverted pole is Fraud: \"Engineered surface. Beautiful above, serpentine beneath. Perception itself weaponised.\"\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#MIRROR:PE",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow and lived experience for Discernment / Fraud: the product describes a constructive capacity as \"Clear seeing. Reality without overlay. The compositor running on present signal.\" and its distortion as \"Engineered surface. Beautiful above, serpentine beneath. Perception itself weaponised.\". An inferred loop starts when the useful capacity feels at risk; the person might use the same capacity rigidly, briefly gain control or relief, then lose contact with the original purpose. In a concrete conversation ask what was said, whether the choice remained voluntary, and what actually followed. A healthy inversion keeps the constructive capacity and loosens the distortion; counterevidence includes a deliberate choice to stop or a real external constraint that explains the action.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#MIRROR:PE",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Discernment / Fraud: the engine inventory key is pole:PE; MIRROR seats this pole at the 3rd Eye, where the product already measures the quality Perception. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "pole:TR": {
+      "nm": "Communion / Gatekeeping",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "MIRROR",
+          "key": "TR",
+          "field": "upd",
+          "quote": "Direct encounter with the field. Felt knowing. The heart as the instrument.",
+          "source": "atuned_src/engine/data/compass.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "TR",
+          "field": "release.0",
+          "quote": "Wait at the edge of a feeling until it can be proven",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "TR",
+          "field": "release.1",
+          "quote": "Ask for more information about what you already feel",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "TR",
+          "field": "install.0",
+          "quote": "Stop for what moves you and stay before you explain it",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "TR",
+          "field": "line",
+          "quote": "Let it land before you explain it",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "MIRROR",
+          "key": "TR",
+          "field": "dnd",
+          "quote": "Threshold paralysis. Cannot cross what cannot be measured. The rational mind forever preparing to arrive.",
+          "source": "atuned_src/engine/data/compass.js"
+        }
+      ],
+      "d1": {
+        "definition": "Communion / Gatekeeping is the engine's name for this entry. The actual recorded wording is \"Direct encounter with the field. Felt knowing. The heart as the instrument.\"; this is a source description inside this product, not an established clinical or astrological fact. It is one of the eight mirror pairs, the codex's own, read at the Heart; the manuscript's row for TR is cited in provenance. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/compass.js#MIRROR:TR exact table excerpt: \"Direct encounter with the field. Felt knowing. The heart as the instrument.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5674-L5674: \"Direct encounter with the field.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:TR (draft:true, the owner's flag to clear)",
+            "class": "editorial-hypothesis"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "The engine's own inverted pole is Gatekeeping: \"Threshold paralysis. Cannot cross what cannot be measured. The rational mind forever preparing to arrive.\""
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Direct encounter with the field. Felt knowing. The heart as the instrument.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "The engine's recipe for this pole, marked draft, names the behaviour to release as \"Wait at the edge of a feeling until it can be proven\" and \"Ask for more information about what you already feel\". These are the product's drafted signs, not observations of a person.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Direct encounter with the field. Felt knowing. The heart as the instrument.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "The recipe's line is \"Let it land before you explain it\", and its first behaviour to install is \"Stop for what moves you and stay before you explain it\". Try it once, with consent, and check what actually followed.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Direct encounter with the field. Felt knowing. The heart as the instrument.\" rather than merely resembling the label Communion / Gatekeeping?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?",
+          "Does this person feel things straight away, or wait for proof before they let themselves feel?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Communion / Gatekeeping: the available attestation is the current product table at atuned_src/engine/data/compass.js#MIRROR:TR, which says exactly \"Direct encounter with the field. Felt knowing. The heart as the instrument.\". It is one of the eight mirror pairs, the codex's own, read at the Heart; the manuscript's row for TR is cited in provenance. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#MIRROR:TR",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5674-L5674: \"Direct encounter with the field.\"",
+              "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:TR (draft:true, the owner's flag to clear)"
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Communion / Gatekeeping: MIRROR seats this pole at the Heart, where the product already measures the quality Trust. No parentage or anatomy is inferred from the name. The recorded phrase \"Direct encounter with the field. Felt knowing. The heart as the instrument.\" is the field being interpreted, not a measured trait. The opposite used here, \"The engine's own inverted pole is Gatekeeping: \"Threshold paralysis. Cannot cross what cannot be measured. The rational mind forever preparing to arrive.\"\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#MIRROR:TR",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow and lived experience for Communion / Gatekeeping: the product describes a constructive capacity as \"Direct encounter with the field. Felt knowing. The heart as the instrument.\" and its distortion as \"Threshold paralysis. Cannot cross what cannot be measured. The rational mind forever preparing to arrive.\". An inferred loop starts when the useful capacity feels at risk; the person might use the same capacity rigidly, briefly gain control or relief, then lose contact with the original purpose. In a concrete conversation ask what was said, whether the choice remained voluntary, and what actually followed. A healthy inversion keeps the constructive capacity and loosens the distortion; counterevidence includes a deliberate choice to stop or a real external constraint that explains the action.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#MIRROR:TR",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Communion / Gatekeeping: the engine inventory key is pole:TR; MIRROR seats this pole at the Heart, where the product already measures the quality Trust. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "pole:CH": {
+      "nm": "Grounded Fire / Reactivity",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "MIRROR",
+          "key": "CH",
+          "field": "upd",
+          "quote": "Grounded fire. Intensity moving through the body without destroying the container or the target.",
+          "source": "atuned_src/engine/data/compass.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "CH",
+          "field": "release.0",
+          "quote": "Let it go off at somebody",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "CH",
+          "field": "release.1",
+          "quote": "Go flat for the afternoon",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "CH",
+          "field": "install.0",
+          "quote": "Walk or lift until the heat has somewhere to go",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "CH",
+          "field": "line",
+          "quote": "Move the heat through the body instead of aiming it",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "MIRROR",
+          "key": "CH",
+          "field": "dnd",
+          "quote": "Charge split at the root. Outward as rage or inward as paralysis. The same current, no clean exit.",
+          "source": "atuned_src/engine/data/compass.js"
+        }
+      ],
+      "d1": {
+        "definition": "Grounded Fire / Reactivity is the engine's name for this entry. The actual recorded wording is \"Grounded fire. Intensity moving through the body without destroying the container or the target.\"; this is a source description inside this product, not an established clinical or astrological fact. It is one of the eight mirror pairs, the codex's own, read at the Root; the manuscript's row for CH is cited in provenance. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/compass.js#MIRROR:CH exact table excerpt: \"Grounded fire. Intensity moving through the body without destroying the container or the target.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5675-L5675: \"Grounded fire.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:CH (draft:true, the owner's flag to clear)",
+            "class": "editorial-hypothesis"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "The engine's own inverted pole is Reactivity: \"Charge split at the root. Outward as rage or inward as paralysis. The same current, no clean exit.\""
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Grounded fire. Intensity moving through the body without destroying the container or the target.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "The engine's recipe for this pole, marked draft, names the behaviour to release as \"Let it go off at somebody\" and \"Go flat for the afternoon\". These are the product's drafted signs, not observations of a person.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Grounded fire. Intensity moving through the body without destroying the container or the target.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "The recipe's line is \"Move the heat through the body instead of aiming it\", and its first behaviour to install is \"Walk or lift until the heat has somewhere to go\". Try it once, with consent, and check what actually followed.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Grounded fire. Intensity moving through the body without destroying the container or the target.\" rather than merely resembling the label Grounded Fire / Reactivity?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?",
+          "Where does this person’s intensity go when it has nowhere to land?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Grounded Fire / Reactivity: the available attestation is the current product table at atuned_src/engine/data/compass.js#MIRROR:CH, which says exactly \"Grounded fire. Intensity moving through the body without destroying the container or the target.\". It is one of the eight mirror pairs, the codex's own, read at the Root; the manuscript's row for CH is cited in provenance. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#MIRROR:CH",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5675-L5675: \"Grounded fire.\"",
+              "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:CH (draft:true, the owner's flag to clear)"
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Grounded Fire / Reactivity: MIRROR seats this pole at the Root, where the product already measures the quality Charge. No parentage or anatomy is inferred from the name. The recorded phrase \"Grounded fire. Intensity moving through the body without destroying the container or the target.\" is the field being interpreted, not a measured trait. The opposite used here, \"The engine's own inverted pole is Reactivity: \"Charge split at the root. Outward as rage or inward as paralysis. The same current, no clean exit.\"\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#MIRROR:CH",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow and lived experience for Grounded Fire / Reactivity: the product describes a constructive capacity as \"Grounded fire. Intensity moving through the body without destroying the container or the target.\" and its distortion as \"Charge split at the root. Outward as rage or inward as paralysis. The same current, no clean exit.\". An inferred loop starts when the useful capacity feels at risk; the person might use the same capacity rigidly, briefly gain control or relief, then lose contact with the original purpose. In a concrete conversation ask what was said, whether the choice remained voluntary, and what actually followed. A healthy inversion keeps the constructive capacity and loosens the distortion; counterevidence includes a deliberate choice to stop or a real external constraint that explains the action.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#MIRROR:CH",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Grounded Fire / Reactivity: the engine inventory key is pole:CH; MIRROR seats this pole at the Root, where the product already measures the quality Charge. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "pole:RE": {
+      "nm": "Transmutation / Vengeance",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "MIRROR",
+          "key": "RE",
+          "field": "upd",
+          "quote": "Love as the highest charge. The state every other frequency reorganises around, and the one that transmutes what it meets rather than opposing it.",
+          "source": "atuned_src/engine/data/compass.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "RE",
+          "field": "release.0",
+          "quote": "Steer away from what would test the belief",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "RE",
+          "field": "release.1",
+          "quote": "Answer before the other person has finished",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "RE",
+          "field": "install.0",
+          "quote": "Hold what cuts against you for one minute before you answer",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "RE",
+          "field": "line",
+          "quote": "Update the belief instead of guarding it",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "MIRROR",
+          "key": "RE",
+          "field": "dnd",
+          "quote": "The map takes the place of the ground, for good. The belief system is guarded against any experience that contradicts it.",
+          "source": "atuned_src/engine/data/compass.js"
+        }
+      ],
+      "d1": {
+        "definition": "Transmutation / Vengeance is the engine's name for this entry. The actual recorded wording is \"Love as the highest charge. The state every other frequency reorganises around, and the one that transmutes what it meets rather than opposing it.\"; this is a source description inside this product, not an established clinical or astrological fact. It is one of the eight mirror pairs, the codex's own, read at the Crown; the manuscript's row for RE is cited in provenance. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/compass.js#MIRROR:RE exact table excerpt: \"Love as the highest charge. The state every other frequency reorganises around, and the one that transmutes what it meets rather than opposing it.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5676-L5676: \"Direct knowing.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:RE (draft:true, the owner's flag to clear)",
+            "class": "editorial-hypothesis"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "The engine's own inverted pole is Vengeance: \"The map takes the place of the ground, for good. The belief system is guarded against any experience that contradicts it.\""
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Love as the highest charge. The state every other frequency reorganises around, and the one that transmutes what it meets rather than opposing it.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "The engine's recipe for this pole, marked draft, names the behaviour to release as \"Steer away from what would test the belief\" and \"Answer before the other person has finished\". These are the product's drafted signs, not observations of a person.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Love as the highest charge. The state every other frequency reorganises around, and the one that transmutes what it meets rather than opposing it.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "The recipe's line is \"Update the belief instead of guarding it\", and its first behaviour to install is \"Hold what cuts against you for one minute before you answer\". Try it once, with consent, and check what actually followed.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Love as the highest charge. The state every other frequency reorganises around, and the one that transmutes what it meets rather than opposing it.\" rather than merely resembling the label Transmutation / Vengeance?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?",
+          "Can this person change what they believe when what they live through says otherwise?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Transmutation / Vengeance: the available attestation is the current product table at atuned_src/engine/data/compass.js#MIRROR:RE, which says exactly \"Love as the highest charge. The state every other frequency reorganises around, and the one that transmutes what it meets rather than opposing it.\". It is one of the eight mirror pairs, the codex's own, read at the Crown; the manuscript's row for RE is cited in provenance. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#MIRROR:RE",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5676-L5676: \"Direct knowing.\"",
+              "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:RE (draft:true, the owner's flag to clear)"
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Transmutation / Vengeance: MIRROR seats this pole at the Crown, where the product already measures the quality Revelation. No parentage or anatomy is inferred from the name. The recorded phrase \"Love as the highest charge. The state every other frequency reorganises around, and the one that transmutes what it meets rather than opposing it.\" is the field being interpreted, not a measured trait. The opposite used here, \"The engine's own inverted pole is Vengeance: \"The map takes the place of the ground, for good. The belief system is guarded against any experience that contradicts it.\"\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#MIRROR:RE",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow and lived experience for Transmutation / Vengeance: the product describes a constructive capacity as \"Love as the highest charge. The state every other frequency reorganises around, and the one that transmutes what it meets rather than opposing it.\" and its distortion as \"The map takes the place of the ground, for good. The belief system is guarded against any experience that contradicts it.\". An inferred loop starts when the useful capacity feels at risk; the person might use the same capacity rigidly, briefly gain control or relief, then lose contact with the original purpose. In a concrete conversation ask what was said, whether the choice remained voluntary, and what actually followed. A healthy inversion keeps the constructive capacity and loosens the distortion; counterevidence includes a deliberate choice to stop or a real external constraint that explains the action.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#MIRROR:RE",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Transmutation / Vengeance: the engine inventory key is pole:RE; MIRROR seats this pole at the Crown, where the product already measures the quality Revelation. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "pole:FL": {
+      "nm": "Free Flow / Poisoning",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "PATHS",
+          "key": "FL",
+          "field": "upd",
+          "quote": "The field wants to move, and most suffering is the result of blocking that motion.",
+          "source": "atuned_src/engine/data/compass.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "FL",
+          "field": "release.0",
+          "quote": "Hold one routine or grievance in place until it sours",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "FL",
+          "field": "release.1",
+          "quote": "Tell the same complaint a fourth time",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "FL",
+          "field": "install.0",
+          "quote": "Make the call you were holding",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "FL",
+          "field": "line",
+          "quote": "Let the plan move instead of holding it in place",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "PATHS",
+          "key": "FL",
+          "field": "dnd",
+          "quote": "Flow held in one pool until it turns to poison. The river still runs, and nothing downstream can drink from it.",
+          "source": "atuned_src/engine/data/compass.js"
+        }
+      ],
+      "d1": {
+        "definition": "Free Flow / Poisoning is the engine's name for this entry. The actual recorded wording is \"The field wants to move, and most suffering is the result of blocking that motion.\"; this is a source description inside this product, not an established clinical or astrological fact. The engine marks this pole from:'research', not codex, and names Bhagavata Purana, canto 10, chapter 16 as the text its inversion, Poisoning, is read from. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/compass.js#PATHS:FL exact table excerpt: \"The field wants to move, and most suffering is the result of blocking that motion.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Bhagavata Purana, canto 10, chapter 16, the text atuned_src/engine/data/compass.js PATHS FL cites for this pole (from:'research', a team reading checked against the text, not codex)",
+            "class": "editorial-hypothesis"
+          },
+          {
+            "source": "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:FL (draft:true, the owner's flag to clear)",
+            "class": "editorial-hypothesis"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L7380-L7380: \"Every ascended master held a specific position on the Sat/Chit/Ananda coordinate system.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L7386-L7386: \"Krishna, Ananda in motion\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "The engine's own inverted pole is Poisoning: \"Flow held in one pool until it turns to poison. The river still runs, and nothing downstream can drink from it.\""
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"The field wants to move, and most suffering is the result of blocking that motion.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "The engine's recipe for this pole, marked draft, names the behaviour to release as \"Hold one routine or grievance in place until it sours\" and \"Tell the same complaint a fourth time\". These are the product's drafted signs, not observations of a person.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"The field wants to move, and most suffering is the result of blocking that motion.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "The recipe's line is \"Let the plan move instead of holding it in place\", and its first behaviour to install is \"Make the call you were holding\". Try it once, with consent, and check what actually followed.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"The field wants to move, and most suffering is the result of blocking that motion.\" rather than merely resembling the label Free Flow / Poisoning?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Free Flow / Poisoning: the available attestation is the current product table at atuned_src/engine/data/compass.js#PATHS:FL, which says exactly \"The field wants to move, and most suffering is the result of blocking that motion.\". The engine marks this pole from:'research', not codex, and names Bhagavata Purana, canto 10, chapter 16 as the text its inversion, Poisoning, is read from. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#PATHS:FL",
+              "tools/records.js#inventory",
+              "Bhagavata Purana, canto 10, chapter 16, the text atuned_src/engine/data/compass.js PATHS FL cites for this pole (from:'research', a team reading checked against the text, not codex)",
+              "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:FL (draft:true, the owner's flag to clear)",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L7380-L7380: \"Every ascended master held a specific position on the Sat/Chit/Ananda coordinate system.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L7386-L7386: \"Krishna, Ananda in motion\""
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Free Flow / Poisoning: PATHS carries this pole on no seat and no mirror axis (compassOffAxis, compass.js), and MASTER_POLE ties it to its teacher by the key FL. Its teacher, Krishna, stands at Z, Ananda in motion, on the codex's Sat, Chit and Ananda coordinate system (MASTERS), and that coordinate is the join the registry reads. It is not a seat and gives no place in the body. No parentage or anatomy is inferred from the name. The recorded phrase \"The field wants to move, and most suffering is the result of blocking that motion.\" is the field being interpreted, not a measured trait. The opposite used here, \"The engine's own inverted pole is Poisoning: \"Flow held in one pool until it turns to poison. The river still runs, and nothing downstream can drink from it.\"\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#PATHS:FL",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow and lived experience for Free Flow / Poisoning: the product describes a constructive capacity as \"The field wants to move, and most suffering is the result of blocking that motion.\" and its distortion as \"Flow held in one pool until it turns to poison. The river still runs, and nothing downstream can drink from it.\". An inferred loop starts when the useful capacity feels at risk; the person might use the same capacity rigidly, briefly gain control or relief, then lose contact with the original purpose. In a concrete conversation ask what was said, whether the choice remained voluntary, and what actually followed. A healthy inversion keeps the constructive capacity and loosens the distortion; counterevidence includes a deliberate choice to stop or a real external constraint that explains the action.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#PATHS:FL",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Free Flow / Poisoning: the engine inventory key is pole:FL; PATHS carries this pole on no seat and no mirror axis (compassOffAxis, compass.js), and MASTER_POLE ties it to its teacher by the key FL. Its teacher, Krishna, stands at Z, Ananda in motion, on the codex's Sat, Chit and Ananda coordinate system (MASTERS), and that coordinate is the join the registry reads. It is not a seat and gives no place in the body. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "pole:AL": {
+      "nm": "Duty / Coercive Abduction",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "PATHS",
+          "key": "AL",
+          "field": "upd",
+          "quote": "Sat, Chit and Ananda clear at once. Duty as the spine that keeps all three upright under pressure.",
+          "source": "atuned_src/engine/data/compass.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "AL",
+          "field": "release.0",
+          "quote": "Know the rule and cross it because you want the thing more",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "AL",
+          "field": "release.1",
+          "quote": "Decide this one is an exception",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "AL",
+          "field": "install.0",
+          "quote": "Do what you said, without a grudge",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "AL",
+          "field": "line",
+          "quote": "Hold the line you named instead of making an exception",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "PATHS",
+          "key": "AL",
+          "field": "dnd",
+          "quote": "Learning and power with no line held. He knows the law and crosses it, because the wanting outranks it.",
+          "source": "atuned_src/engine/data/compass.js"
+        }
+      ],
+      "d1": {
+        "definition": "Duty / Coercive Abduction is the engine's name for this entry. The actual recorded wording is \"Sat, Chit and Ananda clear at once. Duty as the spine that keeps all three upright under pressure.\"; this is a source description inside this product, not an established clinical or astrological fact. The engine marks this pole from:'research', not codex, and names Valmiki Ramayana as the text its inversion, Coercive Abduction, is read from. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/compass.js#PATHS:AL exact table excerpt: \"Sat, Chit and Ananda clear at once. Duty as the spine that keeps all three upright under pressure.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Valmiki Ramayana, the text atuned_src/engine/data/compass.js PATHS AL cites for this pole (from:'research', a team reading checked against the text, not codex)",
+            "class": "editorial-hypothesis"
+          },
+          {
+            "source": "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:AL (draft:true, the owner's flag to clear)",
+            "class": "editorial-hypothesis"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L7380-L7380: \"Every ascended master held a specific position on the Sat/Chit/Ananda coordinate system.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L7387-L7387: \"Rama, All three axes held\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "The engine's own inverted pole is Coercive Abduction: \"Learning and power with no line held. He knows the law and crosses it, because the wanting outranks it.\""
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Sat, Chit and Ananda clear at once. Duty as the spine that keeps all three upright under pressure.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "The engine's recipe for this pole, marked draft, names the behaviour to release as \"Know the rule and cross it because you want the thing more\" and \"Decide this one is an exception\". These are the product's drafted signs, not observations of a person.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Sat, Chit and Ananda clear at once. Duty as the spine that keeps all three upright under pressure.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "The recipe's line is \"Hold the line you named instead of making an exception\", and its first behaviour to install is \"Do what you said, without a grudge\". Try it once, with consent, and check what actually followed.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Sat, Chit and Ananda clear at once. Duty as the spine that keeps all three upright under pressure.\" rather than merely resembling the label Duty / Coercive Abduction?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Duty / Coercive Abduction: the available attestation is the current product table at atuned_src/engine/data/compass.js#PATHS:AL, which says exactly \"Sat, Chit and Ananda clear at once. Duty as the spine that keeps all three upright under pressure.\". The engine marks this pole from:'research', not codex, and names Valmiki Ramayana as the text its inversion, Coercive Abduction, is read from. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#PATHS:AL",
+              "tools/records.js#inventory",
+              "Valmiki Ramayana, the text atuned_src/engine/data/compass.js PATHS AL cites for this pole (from:'research', a team reading checked against the text, not codex)",
+              "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:AL (draft:true, the owner's flag to clear)",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L7380-L7380: \"Every ascended master held a specific position on the Sat/Chit/Ananda coordinate system.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L7387-L7387: \"Rama, All three axes held\""
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Duty / Coercive Abduction: PATHS carries this pole on no seat and no mirror axis (compassOffAxis, compass.js), and MASTER_POLE ties it to its teacher by the key AL. Its teacher, Rama, stands at ∑, all three held, on the codex's Sat, Chit and Ananda coordinate system (MASTERS), and that coordinate is the join the registry reads. It is not a seat and gives no place in the body. No parentage or anatomy is inferred from the name. The recorded phrase \"Sat, Chit and Ananda clear at once. Duty as the spine that keeps all three upright under pressure.\" is the field being interpreted, not a measured trait. The opposite used here, \"The engine's own inverted pole is Coercive Abduction: \"Learning and power with no line held. He knows the law and crosses it, because the wanting outranks it.\"\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#PATHS:AL",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow and lived experience for Duty / Coercive Abduction: the product describes a constructive capacity as \"Sat, Chit and Ananda clear at once. Duty as the spine that keeps all three upright under pressure.\" and its distortion as \"Learning and power with no line held. He knows the law and crosses it, because the wanting outranks it.\". An inferred loop starts when the useful capacity feels at risk; the person might use the same capacity rigidly, briefly gain control or relief, then lose contact with the original purpose. In a concrete conversation ask what was said, whether the choice remained voluntary, and what actually followed. A healthy inversion keeps the constructive capacity and loosens the distortion; counterevidence includes a deliberate choice to stop or a real external constraint that explains the action.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#PATHS:AL",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Duty / Coercive Abduction: the engine inventory key is pole:AL; PATHS carries this pole on no seat and no mirror axis (compassOffAxis, compass.js), and MASTER_POLE ties it to its teacher by the key AL. Its teacher, Rama, stands at ∑, all three held, on the codex's Sat, Chit and Ananda coordinate system (MASTERS), and that coordinate is the join the registry reads. It is not a seat and gives no place in the body. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "pole:HO": {
+      "nm": "Non Resistance / Forced Alteration",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "PATHS",
+          "key": "HO",
+          "field": "upd",
+          "quote": "Perpendicular to the vertical axes. Stop the activity generating the interference.",
+          "source": "atuned_src/engine/data/compass.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "HO",
+          "field": "release.0",
+          "quote": "Hurry in to help and make it worse",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "HO",
+          "field": "release.1",
+          "quote": "Offer the fix nobody asked for",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "HO",
+          "field": "install.0",
+          "quote": "Find the one thing making the noise and stop it for the day",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "HO",
+          "field": "line",
+          "quote": "Stop one thing and wait instead of rushing in to help",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "PATHS",
+          "key": "HO",
+          "field": "dnd",
+          "quote": "Haste that means well. They forced openings into what was whole, one a day, and on the seventh day it died.",
+          "source": "atuned_src/engine/data/compass.js"
+        }
+      ],
+      "d1": {
+        "definition": "Non Resistance / Forced Alteration is the engine's name for this entry. The actual recorded wording is \"Perpendicular to the vertical axes. Stop the activity generating the interference.\"; this is a source description inside this product, not an established clinical or astrological fact. The engine marks this pole from:'research', not codex, and names Zhuangzi, chapter 7 as the text its inversion, Forced Alteration, is read from. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/compass.js#PATHS:HO exact table excerpt: \"Perpendicular to the vertical axes. Stop the activity generating the interference.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Zhuangzi, chapter 7, the text atuned_src/engine/data/compass.js PATHS HO cites for this pole (from:'research', a team reading checked against the text, not codex)",
+            "class": "editorial-hypothesis"
+          },
+          {
+            "source": "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:HO (draft:true, the owner's flag to clear)",
+            "class": "editorial-hypothesis"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L7380-L7380: \"Every ascended master held a specific position on the Sat/Chit/Ananda coordinate system.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L7388-L7388: \"Lao Tzu / Wu Wei, Horizontal\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "The engine's own inverted pole is Forced Alteration: \"Haste that means well. They forced openings into what was whole, one a day, and on the seventh day it died.\""
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Perpendicular to the vertical axes. Stop the activity generating the interference.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "The engine's recipe for this pole, marked draft, names the behaviour to release as \"Hurry in to help and make it worse\" and \"Offer the fix nobody asked for\". These are the product's drafted signs, not observations of a person.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Perpendicular to the vertical axes. Stop the activity generating the interference.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "The recipe's line is \"Stop one thing and wait instead of rushing in to help\", and its first behaviour to install is \"Find the one thing making the noise and stop it for the day\". Try it once, with consent, and check what actually followed.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Perpendicular to the vertical axes. Stop the activity generating the interference.\" rather than merely resembling the label Non Resistance / Forced Alteration?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Non Resistance / Forced Alteration: the available attestation is the current product table at atuned_src/engine/data/compass.js#PATHS:HO, which says exactly \"Perpendicular to the vertical axes. Stop the activity generating the interference.\". The engine marks this pole from:'research', not codex, and names Zhuangzi, chapter 7 as the text its inversion, Forced Alteration, is read from. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#PATHS:HO",
+              "tools/records.js#inventory",
+              "Zhuangzi, chapter 7, the text atuned_src/engine/data/compass.js PATHS HO cites for this pole (from:'research', a team reading checked against the text, not codex)",
+              "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:HO (draft:true, the owner's flag to clear)",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L7380-L7380: \"Every ascended master held a specific position on the Sat/Chit/Ananda coordinate system.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L7388-L7388: \"Lao Tzu / Wu Wei, Horizontal\""
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Non Resistance / Forced Alteration: PATHS carries this pole on no seat and no mirror axis (compassOffAxis, compass.js), and MASTER_POLE ties it to its teacher by the key HO. Its teacher, Lao Tzu, stands at ⊥, horizontal, on the codex's Sat, Chit and Ananda coordinate system (MASTERS), and that coordinate is the join the registry reads. It is not a seat and gives no place in the body. No parentage or anatomy is inferred from the name. The recorded phrase \"Perpendicular to the vertical axes. Stop the activity generating the interference.\" is the field being interpreted, not a measured trait. The opposite used here, \"The engine's own inverted pole is Forced Alteration: \"Haste that means well. They forced openings into what was whole, one a day, and on the seventh day it died.\"\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#PATHS:HO",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow and lived experience for Non Resistance / Forced Alteration: the product describes a constructive capacity as \"Perpendicular to the vertical axes. Stop the activity generating the interference.\" and its distortion as \"Haste that means well. They forced openings into what was whole, one a day, and on the seventh day it died.\". An inferred loop starts when the useful capacity feels at risk; the person might use the same capacity rigidly, briefly gain control or relief, then lose contact with the original purpose. In a concrete conversation ask what was said, whether the choice remained voluntary, and what actually followed. A healthy inversion keeps the constructive capacity and loosens the distortion; counterevidence includes a deliberate choice to stop or a real external constraint that explains the action.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#PATHS:HO",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Non Resistance / Forced Alteration: the engine inventory key is pole:HO; PATHS carries this pole on no seat and no mirror axis (compassOffAxis, compass.js), and MASTER_POLE ties it to its teacher by the key HO. Its teacher, Lao Tzu, stands at ⊥, horizontal, on the codex's Sat, Chit and Ananda coordinate system (MASTERS), and that coordinate is the join the registry reads. It is not a seat and gives no place in the body. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "pole:SA": {
+      "nm": "Clarity / Sabotage",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "SA",
+          "field": "line",
+          "quote": "Hand it on and name the source instead of keeping it",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "SA",
+          "field": "release.0",
+          "quote": "Take it in and pass nothing on",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "SA",
+          "field": "release.1",
+          "quote": "Tell it as if it started with you",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "SA",
+          "field": "install.0",
+          "quote": "Hand on what you were given",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        }
+      ],
+      "d1": {
+        "definition": "Clarity / Sabotage is the engine's name for this entry. The actual recorded wording is \"Hand it on and name the source instead of keeping it\"; this is a source description inside this product, not an established clinical or astrological fact. The engine marks this pole from:'research' and names Amduat, hour seven, and the Book of Gates’ own telling of the same voyage as the text it is read from. The codex gives it no line at either end, so the quoted wording is the recipe's line, which is a draft. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:SA exact table excerpt: \"Hand it on and name the source instead of keeping it\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Amduat, hour seven, and the Book of Gates’ own telling of the same voyage, the text atuned_src/engine/data/compass.js HOME_POLES SA cites for this pole (from:'research', a team reading checked against the text, not codex)",
+            "class": "editorial-hypothesis"
+          },
+          {
+            "source": "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:SA (draft:true, the owner's flag to clear)",
+            "class": "editorial-hypothesis"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L7380-L7380: \"Every ascended master held a specific position on the Sat/Chit/Ananda coordinate system.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L7383-L7383: \"Akhenaten, Sat apex\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "The engine's own inverted pole is Sabotage, and the recipe's first behaviour to release is \"Take it in and pass nothing on\"."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Hand it on and name the source instead of keeping it\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "The engine's recipe for this pole, marked draft, names the behaviour to release as \"Take it in and pass nothing on\" and \"Tell it as if it started with you\". These are the product's drafted signs, not observations of a person.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Hand it on and name the source instead of keeping it\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "The recipe's first behaviour to install is \"Hand on what you were given\". Try it once, with consent, and check what actually followed.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Hand it on and name the source instead of keeping it\" rather than merely resembling the label Clarity / Sabotage?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Clarity / Sabotage: the available attestation is the current product table at atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:SA, which says exactly \"Hand it on and name the source instead of keeping it\". The engine marks this pole from:'research' and names Amduat, hour seven, and the Book of Gates’ own telling of the same voyage as the text it is read from. The codex gives it no line at either end, so the quoted wording is the recipe's line, which is a draft. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:SA",
+              "tools/records.js#inventory",
+              "Amduat, hour seven, and the Book of Gates’ own telling of the same voyage, the text atuned_src/engine/data/compass.js HOME_POLES SA cites for this pole (from:'research', a team reading checked against the text, not codex)",
+              "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:SA (draft:true, the owner's flag to clear)",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L7380-L7380: \"Every ascended master held a specific position on the Sat/Chit/Ananda coordinate system.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L7383-L7383: \"Akhenaten, Sat apex\""
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Clarity / Sabotage: HOME_POLES gives it no seat; a home seat gives no position on an axis (the HOME_POLES header, compass.js). Its teacher, Akhenaten, stands at X, Sat apex, on the codex's Sat, Chit and Ananda coordinate system (MASTERS), and that coordinate is the join the registry reads. It is not a seat and gives no place in the body. No parentage or anatomy is inferred from the name. The recorded phrase \"Hand it on and name the source instead of keeping it\" is the field being interpreted, not a measured trait. The opposite used here, \"The engine's own inverted pole is Sabotage, and the recipe's first behaviour to release is \"Take it in and pass nothing on\".\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:SA",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow and lived experience for Clarity / Sabotage: the product describes a constructive capacity as \"Clarity\" and its distortion as \"Sabotage\". An inferred loop starts when the useful capacity feels at risk; the person might use the same capacity rigidly, briefly gain control or relief, then lose contact with the original purpose. In a concrete conversation ask what was said, whether the choice remained voluntary, and what actually followed. A healthy inversion keeps the constructive capacity and loosens the distortion; counterevidence includes a deliberate choice to stop or a real external constraint that explains the action.",
+            "sources": [
+              "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:SA",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Clarity / Sabotage: the engine inventory key is pole:SA; HOME_POLES gives it no seat; a home seat gives no position on an axis (the HOME_POLES header, compass.js). Its teacher, Akhenaten, stands at X, Sat apex, on the codex's Sat, Chit and Ananda coordinate system (MASTERS), and that coordinate is the join the registry reads. It is not a seat and gives no place in the body. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "pole:TU": {
+      "nm": "Honesty / Deception",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "TU",
+          "field": "line",
+          "quote": "Say the plain true sentence instead of the softer one",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "TU",
+          "field": "release.0",
+          "quote": "Say the smaller thing to keep the room warm",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "TU",
+          "field": "release.1",
+          "quote": "Say \"it is probably nothing\" about the thing that is something",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "TU",
+          "field": "install.0",
+          "quote": "Say the true thing once, in one sentence",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        }
+      ],
+      "d1": {
+        "definition": "Honesty / Deception is the engine's name for this entry. The actual recorded wording is \"Say the plain true sentence instead of the softer one\"; this is a source description inside this product, not an established clinical or astrological fact. The engine marks this pole from:'research' and names Yasna 30.3-6, continued in Yasna 31 as the text it is read from. The codex gives it no line at either end, so the quoted wording is the recipe's line, which is a draft. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:TU exact table excerpt: \"Say the plain true sentence instead of the softer one\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Yasna 30.3-6, continued in Yasna 31, the text atuned_src/engine/data/compass.js HOME_POLES TU cites for this pole (from:'research', a team reading checked against the text, not codex)",
+            "class": "editorial-hypothesis"
+          },
+          {
+            "source": "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:TU (draft:true, the owner's flag to clear)",
+            "class": "editorial-hypothesis"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "The engine's own inverted pole is Deception, and the recipe's first behaviour to release is \"Say the smaller thing to keep the room warm\"."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Say the plain true sentence instead of the softer one\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "The engine's recipe for this pole, marked draft, names the behaviour to release as \"Say the smaller thing to keep the room warm\" and \"Say \"it is probably nothing\" about the thing that is something\". These are the product's drafted signs, not observations of a person.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Say the plain true sentence instead of the softer one\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "The recipe's first behaviour to install is \"Say the true thing once, in one sentence\". Try it once, with consent, and check what actually followed.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Say the plain true sentence instead of the softer one\" rather than merely resembling the label Honesty / Deception?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Honesty / Deception: the available attestation is the current product table at atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:TU, which says exactly \"Say the plain true sentence instead of the softer one\". The engine marks this pole from:'research' and names Yasna 30.3-6, continued in Yasna 31 as the text it is read from. The codex gives it no line at either end, so the quoted wording is the recipe's line, which is a draft. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:TU",
+              "tools/records.js#inventory",
+              "Yasna 30.3-6, continued in Yasna 31, the text atuned_src/engine/data/compass.js HOME_POLES TU cites for this pole (from:'research', a team reading checked against the text, not codex)",
+              "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:TU (draft:true, the owner's flag to clear)"
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Honesty / Deception: HOME_POLES gives it the home seat Throat; a home seat gives no position on an axis (the HOME_POLES header, compass.js). No parentage or anatomy is inferred from the name. The recorded phrase \"Say the plain true sentence instead of the softer one\" is the field being interpreted, not a measured trait. The opposite used here, \"The engine's own inverted pole is Deception, and the recipe's first behaviour to release is \"Say the smaller thing to keep the room warm\".\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:TU",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow and lived experience for Honesty / Deception: the product describes a constructive capacity as \"Honesty\" and its distortion as \"Deception\". An inferred loop starts when the useful capacity feels at risk; the person might use the same capacity rigidly, briefly gain control or relief, then lose contact with the original purpose. In a concrete conversation ask what was said, whether the choice remained voluntary, and what actually followed. A healthy inversion keeps the constructive capacity and loosens the distortion; counterevidence includes a deliberate choice to stop or a real external constraint that explains the action.",
+            "sources": [
+              "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:TU",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Honesty / Deception: the engine inventory key is pole:TU; HOME_POLES gives it the home seat Throat; a home seat gives no position on an axis (the HOME_POLES header, compass.js). This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "pole:NA": {
+      "nm": "Natural Growth / Forced Growth",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "NA",
+          "field": "line",
+          "quote": "Tend it at its own pace instead of pulling it faster",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "NA",
+          "field": "release.0",
+          "quote": "Pull the shoot up to help it grow",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "NA",
+          "field": "release.1",
+          "quote": "Ask \"why is this taking so long\" every day",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        },
+        {
+          "table": "TEACHER_RECIPES",
+          "key": "NA",
+          "field": "install.0",
+          "quote": "Tend what is growing and keep the hours it asks",
+          "source": "atuned_src/engine/data/teachers_recipes.js"
+        }
+      ],
+      "d1": {
+        "definition": "Natural Growth / Forced Growth is the engine's name for this entry. The actual recorded wording is \"Tend it at its own pace instead of pulling it faster\"; this is a source description inside this product, not an established clinical or astrological fact. The engine marks this pole from:'research' and names Mencius 2A2, and Confucius’ own line at Analects 17.19 as the text it is read from. The codex gives it no line at either end, so the quoted wording is the recipe's line, which is a draft. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:NA exact table excerpt: \"Tend it at its own pace instead of pulling it faster\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Mencius 2A2, and Confucius’ own line at Analects 17.19, the text atuned_src/engine/data/compass.js HOME_POLES NA cites for this pole (from:'research', a team reading checked against the text, not codex)",
+            "class": "editorial-hypothesis"
+          },
+          {
+            "source": "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:NA (draft:true, the owner's flag to clear)",
+            "class": "editorial-hypothesis"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "The engine's own inverted pole is Forced Growth, and the recipe's first behaviour to release is \"Pull the shoot up to help it grow\"."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Tend it at its own pace instead of pulling it faster\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "The engine's recipe for this pole, marked draft, names the behaviour to release as \"Pull the shoot up to help it grow\" and \"Ask \"why is this taking so long\" every day\". These are the product's drafted signs, not observations of a person.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Tend it at its own pace instead of pulling it faster\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "The recipe's first behaviour to install is \"Tend what is growing and keep the hours it asks\". Try it once, with consent, and check what actually followed.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Tend it at its own pace instead of pulling it faster\" rather than merely resembling the label Natural Growth / Forced Growth?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Natural Growth / Forced Growth: the available attestation is the current product table at atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:NA, which says exactly \"Tend it at its own pace instead of pulling it faster\". The engine marks this pole from:'research' and names Mencius 2A2, and Confucius’ own line at Analects 17.19 as the text it is read from. The codex gives it no line at either end, so the quoted wording is the recipe's line, which is a draft. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:NA",
+              "tools/records.js#inventory",
+              "Mencius 2A2, and Confucius’ own line at Analects 17.19, the text atuned_src/engine/data/compass.js HOME_POLES NA cites for this pole (from:'research', a team reading checked against the text, not codex)",
+              "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:NA (draft:true, the owner's flag to clear)"
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Natural Growth / Forced Growth: HOME_POLES gives it the home seat Crown; a home seat gives no position on an axis (the HOME_POLES header, compass.js). No parentage or anatomy is inferred from the name. The recorded phrase \"Tend it at its own pace instead of pulling it faster\" is the field being interpreted, not a measured trait. The opposite used here, \"The engine's own inverted pole is Forced Growth, and the recipe's first behaviour to release is \"Pull the shoot up to help it grow\".\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:NA",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow and lived experience for Natural Growth / Forced Growth: the product describes a constructive capacity as \"Natural Growth\" and its distortion as \"Forced Growth\". An inferred loop starts when the useful capacity feels at risk; the person might use the same capacity rigidly, briefly gain control or relief, then lose contact with the original purpose. In a concrete conversation ask what was said, whether the choice remained voluntary, and what actually followed. A healthy inversion keeps the constructive capacity and loosens the distortion; counterevidence includes a deliberate choice to stop or a real external constraint that explains the action.",
+            "sources": [
+              "atuned_src/engine/data/teachers_recipes.js#TEACHER_RECIPES:NA",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Natural Growth / Forced Growth: the engine inventory key is pole:NA; HOME_POLES gives it the home seat Crown; a home seat gives no position on an axis (the HOME_POLES header, compass.js). This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    }
+  }
+}

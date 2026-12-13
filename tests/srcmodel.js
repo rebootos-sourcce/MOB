@@ -1,0 +1,680 @@
+#!/usr/bin/env node
+/* ============================================================
+   SOURCE AI'S WRITTEN REPLIES, the engine half. Stage 7 of the Source AI
+   Companion plan, headless, against the built engine.js, run from the repo
+   root:
+
+        node tests/srcmodel.js
+
+   Each section is one of the plan's terms, held by what the function does to
+   a real sentence, never by what its comment says:
+
+     STRIP     the name comes out on the device, in every way a person writes
+               it, with an email, a long number and anything shaped like an id
+     KEEP      what is not a name stays, word for word, so the model is
+               answering the sentence the person said
+     ELIGIBLE  which turns may leave: a yes, the server on, no safety door, no
+               worked example, the cap not spent, a said back turn only
+     CONSENT   a yes is a yes to a named company; a no is a no to every one
+     BUDGET    the month the device remembers, and the turn of the month
+     TAKE      a reply is one short paragraph with no bracket in it
+     DOOR      a model line the Stage 5 check holds is a line srcVetLine
+               holds: the check is the same one, reused, not rebuilt
+     SAY       every sentence a person reads about this is in the house voice
+
+   CHECKED AGAINST A KNOWN BAD STRIP FIRST, the standing rule: a strip that
+   only removes the name as typed in the profile, case for case, must fail
+   STRIP. It is run in this file, on the same cases, before the real one.
+   Every count printed is read off this run.
+   ============================================================ */
+'use strict';
+const path=require('path');
+const {execFileSync}=require('child_process');
+const E=require(path.resolve(process.env.ENGINE||'engine.js'));
+const {srcModelStrip,srcModelWho,srcModelEligible,srcModelKind,srcModelLead,srcModelConsent,srcModelCapped,srcModelBudget,
+ srcModelMonth,srcModelTake,SRC_MODEL_SAY,SRC_MODEL_MAX_TURN,SRC_MODEL_MAX_REPLY,srcVetLine,evLedger}=E;
+let P=0,F=0;
+const g=n=>console.log('\n'+n);
+const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL  '+m);}};
+
+/* the person, as the page hands them in: a record and a sign in */
+const REC={id:'pmz81k2qa9x', name:'Lance Powell', who:{first:'Lance', middle:'Óscar', last:'Powell'}};
+const SESS={email:'lance.p@example.com', token:'tokAbc123def456ghi789jkl'};
+const WHO=srcModelWho(REC,SESS);
+
+/* every case a name must not survive, and the words around it that must */
+const NAMED=[
+ ['Lance felt tight all morning.', 'felt tight all morning.'],
+ ['lance felt tight all morning.', 'felt tight all morning.'],
+ ['LANCE felt tight all morning.', 'felt tight all morning.'],
+ ['My boss called me Powell in front of everyone.', 'in front of everyone.'],
+ ["That was Lance's fault, she said.", "fault, she said."],
+ ['That was Lance’s fault, she said.', 'fault, she said.'],
+ ['Óscar is what my grandmother called me.', 'is what my grandmother called me.'],
+ ['óscar is what my grandmother called me.', 'is what my grandmother called me.'],
+ ['Write to me at lance.p@example.com later.', 'later.'],
+ ['My other address is someone@else.org and I hate it.', 'and I hate it.'],
+ ['Call 021 555 0199 if it happens again.', 'if it happens again.'],
+ ['My number is +64-21-555-0199.', 'My number is [number].'],
+ ['I pasted pmz81k2qa9x by mistake.', 'by mistake.'],
+ ['The code was acc_9fK2lmQ0aZx81 in the email.', 'in the email.'],
+ ['Token tokAbc123def456ghi789jkl leaked.', 'leaked.'],
+ ['Some id A1b2C3d4E5f6G7h8I9j0K1 showed up.', 'showed up.'],
+];
+/* what is not a name stays exactly */
+const PLAIN=[
+ 'I slept 8 hours and still woke up tired.',
+ 'In 2019 my father left.',
+ 'My jaw was tight all morning.',
+ 'I keep balancing on the edge of it.',
+ 'Lancelot was my favourite story as a kid.',
+ 'The Powellson family next door shouts a lot.',
+];
+
+/* THE KNOWN BAD STRIP: the name as typed, case for case, and nothing else */
+function badStrip(text,who){
+ let s=text; (who.names||[]).filter(Boolean).forEach(n=>{ s=s.split(n).join('[name]'); }); return {text:s};}
+const leaks=(fn)=>NAMED.filter(([t])=>{const out=fn(t,WHO).text.toLowerCase();
+ return ['lance','powell','óscar','oscar','example.com','someone@','555','0199','pmz81k2qa9x','acc_9fk2','tokabc123','a1b2c3d4'].some(x=>out.includes(x));}).length;
+
+g('KNOWN BAD FIRST');
+const badLeaks=leaks(badStrip);
+console.log('  the bad strip leaks on '+badLeaks+' of '+NAMED.length+' cases');
+ok(badLeaks>0,'the bad strip must leak, or STRIP below proves nothing');
+
+g('STRIP');
+ok(leaks(srcModelStrip)===0,'the real strip leaks on '+leaks(srcModelStrip)+' of '+NAMED.length);
+NAMED.forEach(([t,tail])=>{
+ const r=srcModelStrip(t,WHO);
+ ok(r.removed>0,'nothing removed from: '+t);
+ ok(r.text.endsWith(tail),'the rest of the sentence did not survive: '+JSON.stringify(r.text)+' from '+t);
+ ok(/\[(name|email|number|id)\]/.test(r.text),'no placeholder left where something came out: '+r.text);});
+ok(srcModelStrip("That was Lance's fault.",WHO).text==="That was [name]'s fault.",'the possessive stays on the placeholder');
+console.log('  '+NAMED.length+' named sentences, each with nothing that names the person left in it');
+
+g('KEEP');
+PLAIN.forEach(t=>{const r=srcModelStrip(t,WHO); ok(r.text===t&&r.removed===0,'changed a sentence with no name in it: '+t+' -> '+r.text);});
+/* names that are also words: a capital is a name, lower case is the word */
+const HOPE=srcModelWho({name:'Hope Ray', who:{first:'Hope', last:'Ray'}},null);
+ok(srcModelStrip('I hope it stops.',HOPE).text==='I hope it stops.','"I hope" lost its verb for a person called Hope');
+ok(srcModelStrip('Hope, stop it, my mum said.',HOPE).text==='[name], stop it, my mum said.','"Hope" as a name was kept');
+ok(srcModelStrip('A ray of light came in.',HOPE).text==='A ray of light came in.','"a ray" lost its noun');
+/* the default name is not a name */
+const BLANK=srcModelWho({name:'New profile', who:{}},null);
+ok(srcModelStrip('A new profile of my life, you know.',BLANK).text==='A new profile of my life, you know.','"New profile" was taken for a name');
+/* nothing in, nothing out, and nothing thrown */
+ok(srcModelStrip('',WHO).text===''&&srcModelStrip(null,WHO).text==='','an empty turn did not stay empty');
+ok(srcModelStrip('Lance felt it.',srcModelWho(null,null)).text==='Lance felt it.','with no record there is no name to take out');
+console.log('  '+PLAIN.length+' plain sentences unchanged, and the word names held both ways');
+
+g('ELIGIBLE');
+const base={consent:'yes', on:true, example:false, safe:false, capped:false, move:'listen', act:null, said:true, text:'My jaw was tight.'};
+ok(srcModelEligible(base)==='','a said back turn on a yes did not go');
+const nots=[
+ [{consent:''},'consent'],[{consent:'no'},'consent'],[{consent:undefined},'consent'],
+ [{on:null},'off'],[{on:false},'off'],
+ [{example:true},'example'],[{safe:true},'safe'],[{capped:true},'cap'],
+ [{move:'vent'},'move'],[{move:'pass'},'move'],[{move:'open'},'move'],[{move:'safe'},'move'],
+ [{said:false},'move'],[{reflect:true},'move'],
+ /* the acts that stay on the device, each for its reason (srcModelKind's
+    own table): a refusal, a question about Source AI, a turn that only
+    means something against the line before it, which never travels */
+ [{act:'listen_pause'},'move'],[{act:'listen_resume'},'move'],[{act:'decline_advice'},'move'],
+ [{act:'decline_question'},'move'],[{act:'ask'},'move'],[{act:'brief'},'move'],[{act:'clarify'},'move'],
+ [{act:'reject'},'move'],[{act:'complain'},'move'],[{move:'ask',act:'greet'},'move'],[{move:'vent',act:'thanks'},'move'],
+ [{text:'   '},'empty'],[{text:'a'.repeat(SRC_MODEL_MAX_TURN+1)},'long']];
+nots.forEach(([o,why])=>ok(srcModelEligible(Object.assign({},base,o))===why,'should not go, for '+why+': '+JSON.stringify(o)));
+/* the order is the plan's: no yes is the first reason, whatever else is true */
+ok(srcModelEligible(Object.assign({},base,{consent:'',safe:true,capped:true}))==='consent','no yes was not the first reason');
+console.log('  1 turn goes, '+nots.length+' do not, each for its own reason');
+
+g('KIND');
+/* WIDENED 5 December, the owner: "I don't want it to pick from the canned...
+   guided by these questions... a conversation with a friend, not a robot."
+   Before this a hello, a thanks, a goodbye and every one of the reading's
+   own questions were answered from a fixed list with the model on. */
+const goes=[
+ [{},'say'],
+ [{act:'greet'},'social'],[{act:'thanks'},'social'],[{act:'bye'},'social'],[{act:'sorry'},'social'],
+ [{act:'check'},'social'],[{act:'shift'},'social'],
+ [{move:'ask'},'lead']];
+const kindOf=t=>typeof srcModelKind==='function'?srcModelKind(t):undefined;
+const leadOf=(l,q)=>typeof srcModelLead==='function'?srcModelLead(l,q):undefined;
+goes.forEach(([o,k])=>{const t=Object.assign({},base,o);
+ ok(srcModelEligible(t)==='','should go to the model: '+JSON.stringify(o));
+ ok(kindOf(t)===k,'should go as '+k+': '+JSON.stringify(o)+' went as '+JSON.stringify(kindOf(t)));});
+ok(kindOf(null)===''&&kindOf({move:'listen'})==='','a turn with nothing said went');
+console.log('  '+goes.length+' kinds of turn go, each with its own fixed instruction');
+
+g('LEAD');
+/* the reading's question is the app's, word for word; the model writes only
+   what stands in front of it, and asks nothing itself */
+const Q='What happened just before it?';
+ok(leadOf('Afraid at work, and again in the car.',Q)==='Afraid at work, and again in the car. '+Q,'the question was not kept after the model\'s words');
+ok(leadOf('Afraid at work, and again in the car',Q)==='Afraid at work, and again in the car. '+Q,'a line with no full stop ran into the question');
+ok(leadOf('Afraid in the car. Why do you think that is?',Q)==='','a model line that asks a question was put in front of the reading\'s');
+ok(leadOf('',Q)===''&&leadOf(null,Q)==='','nothing in front became something');
+ok(leadOf('Afraid in the car.','')==='','a lead with no question of the app\'s was kept');
+
+g('CONSENT');
+ok(srcModelConsent(null,'Anthropic')==='','nothing stored is not a yes');
+const scoped={c:'yes',by:'Anthropic',v:2,scopes:{utterance:true,session:false,localHistory:false,shareHistory:false}};
+ok(srcModelConsent(scoped,'Anthropic')==='yes','a scoped yes to this company');
+ok(srcModelConsent(scoped,'OpenAI')==='','a yes to one company is a yes to another');
+ok(srcModelConsent(scoped,'')==='','a yes stands while the server has named nobody');
+ok(srcModelConsent({c:'yes',by:'Anthropic'},'Anthropic')==='','the earlier unversioned consent cannot authorize this scope');
+ok(srcModelConsent({...scoped,v:1},'Anthropic')==='','an old consent version cannot authorize a new send');
+ok(srcModelConsent({...scoped,scopes:{utterance:false}},'Anthropic')==='','a session grant cannot stand in for utterance permission');
+ok(srcModelConsent({c:'no',by:'Anthropic'},'OpenAI')==='no','a no became a question again');
+ok(srcModelConsent({c:'maybe'},'Anthropic')==='','an unknown answer was read as one');
+ok(srcModelConsent('yes','Anthropic')==='','a bare string was read as a yes');
+
+g('BUDGET');
+const m=srcModelMonth(Date.UTC(2026,11,5));
+ok(m===2026*12+11,'the month key is not the server\'s');
+ok(srcModelMonth(Date.UTC(2027,0,1))===m+1,'the month does not turn over at the UTC month');
+ok(!srcModelCapped(null,m),'a device that never asked is capped');
+ok(!srcModelCapped(srcModelBudget(m,5),m),'5 left reads as capped');
+ok(srcModelCapped(srcModelBudget(m,0),m),'0 left does not read as capped');
+ok(!srcModelCapped(srcModelBudget(m,0),m+1),'last month\'s cap holds into the new month');
+ok(srcModelBudget(m,-3).left===0&&srcModelBudget(m,'x').left===0,'a nonsense count is not 0');
+
+g('TAKE');
+ok(srcModelTake('Your jaw held it all morning.')==='Your jaw held it all morning.','a plain reply was changed');
+ok(srcModelTake('"Your jaw held it."')==='Your jaw held it.','quotes stayed on');
+ok(srcModelTake('Your jaw held it — all morning.')==='Your jaw held it, all morning.','an em dash came through');
+ok(srcModelTake('It held – then let go.')==='It held, then let go.','an en dash came through');
+ok(srcModelTake('It held - then let go.')==='It held, then let go.','a spaced hyphen came through');
+ok(srcModelTake('A well-worn path.')==='A well-worn path.','a hyphenated word was broken');
+ok(srcModelTake('[name], your jaw held it.')==='','a bracket came back to the screen');
+ok(srcModelTake('One.\nTwo.')==='','two paragraphs were taken');
+ok(srcModelTake('a'.repeat(SRC_MODEL_MAX_REPLY+1))==='','a lecture was taken');
+ok(srcModelTake('')===''&&srcModelTake(null)===''&&srcModelTake(42)==='','nothing became something');
+
+g('DIALOGUE ECHO');
+[
+ [
+  "What is coherence?",
+  "What is coherence?",
+  "question",
+  "",
+  "",
+  "echo_hold"
+ ],
+ [
+  "WHAT IS COHERENCE? It describes how things fit together.",
+  "What is coherence?",
+  "question",
+  "",
+  "It describes how things fit together.",
+  "echo_repair"
+ ],
+ [
+  "What is coherence? What is coherence?",
+  "What is coherence?",
+  "question",
+  "",
+  "",
+  "echo_hold"
+ ],
+ [
+  "I hear you.",
+  "You keep saying that.",
+  "complain",
+  "I hear you.",
+  "",
+  "echo_hold"
+ ],
+ [
+  "What do you want to understand?",
+  "What is coherence?",
+  "question",
+  "",
+  "What do you want to understand?",
+  ""
+ ],
+ [
+  "Please repeat this question?",
+  "Please repeat this question?",
+  "question",
+  "",
+  "Please repeat this question?",
+  ""
+ ],
+ [
+  "I was tired.",
+  "I was tired.",
+  "say",
+  "",
+  "I was tired.",
+  ""
+ ]
+].forEach(c=>{const actual=E.srcModelDialogueLine(...c.slice(0,4));ok(actual.line===c[4]&&actual.reason===c[5],'dialogue echo boundary: '+JSON.stringify(c));});
+
+ok(E.srcModelDialogueLine('I hear you.','You repeat my questions.','complain','I hear you.').reason==='echo_hold','a complaint about repetition is not a request to repeat');
+
+g('SHORT AND REPEATED QUESTIONS');
+[
+ [
+  "Why?",
+  "Why?",
+  "question",
+  "",
+  "",
+  "echo_hold"
+ ],
+ [
+  "Why? Why? Because it takes time.",
+  "Why?",
+  "question",
+  "",
+  "Because it takes time.",
+  "echo_repair"
+ ],
+ [
+  "Why?Why?",
+  "Why?",
+  "question",
+  "",
+  "",
+  "echo_hold"
+ ],
+ [
+  "What now?",
+  "What now?",
+  "question",
+  "",
+  "",
+  "echo_hold"
+ ],
+ [
+  "Why?",
+  "why",
+  "question",
+  "",
+  "",
+  "echo_hold"
+ ],
+ [
+  "Why？ Why？ A different answer.",
+  "Why？",
+  "question",
+  "",
+  "A different answer.",
+  "echo_repair"
+ ],
+ [
+  "What is coherence? What is coherence? Here is an answer.",
+  "What is coherence?",
+  "question",
+  "",
+  "Here is an answer.",
+  "echo_repair"
+ ],
+ [
+  "Why? Would you like an example?",
+  "Why?",
+  "question",
+  "",
+  "Would you like an example?",
+  "echo_repair"
+ ],
+ [
+  "What now?",
+  "What now?",
+  "say",
+  "",
+  "What now?",
+  ""
+ ],
+ [
+  "Yes.",
+  "Yes.",
+  "clarify",
+  "",
+  "Yes.",
+  ""
+ ],
+ [
+  "Why?",
+  "Please repeat the question.",
+  "question",
+  "",
+  "Why?",
+  ""
+ ],
+ [
+  "Could you quote that?",
+  "Could you quote that?",
+  "question",
+  "",
+  "Could you quote that?",
+  ""
+ ]
+].forEach(c=>{const actual=E.srcModelDialogueLine(...c.slice(0,4));ok(actual.line===c[4]&&actual.reason===c[5],'short/repeated question boundary: '+JSON.stringify(c));});
+
+g('MULTIPLE QUESTIONS');
+[
+ [
+  "Why? What now? Because context matters.",
+  "Why? What now?",
+  "question",
+  "",
+  "Because context matters.",
+  "echo_repair"
+ ],
+ [
+  "Why? What now? Why? What now? Here is an answer.",
+  "Why? What now?",
+  "question",
+  "",
+  "Here is an answer.",
+  "echo_repair"
+ ],
+ [
+  "Why? What now? Why? What now?",
+  "Why? What now?",
+  "question",
+  "",
+  "",
+  "echo_hold"
+ ],
+ [
+  "Why？ What now？ Here is an answer.",
+  "Why？ What now？",
+  "question",
+  "",
+  "Here is an answer.",
+  "echo_repair"
+ ],
+ [
+  "Why? What else? Here is an answer.",
+  "Why? What now?",
+  "question",
+  "",
+  "Why? What else? Here is an answer.",
+  ""
+ ],
+ [
+  "Why? What now? Here is an answer.",
+  "Why? What now?",
+  "say",
+  "",
+  "Why? What now? Here is an answer.",
+  ""
+ ],
+ [
+  "Can you repeat this? Why? What now?",
+  "Can you repeat this?",
+  "question",
+  "",
+  "Can you repeat this? Why? What now?",
+  ""
+ ]
+].forEach(c=>{const actual=E.srcModelDialogueLine(srcModelTake(c[0],true),...c.slice(1,4));ok(actual.line===c[4]&&actual.reason===c[5],'multiple question boundary: '+JSON.stringify(c));});
+
+g('CLASSIFIED SHORT REQUESTS');
+[
+ [
+  "Can you",
+  "Can you?",
+  "question",
+  "",
+  "echo_hold"
+ ],
+ [
+  "Could you",
+  "Could you?",
+  "question",
+  "",
+  "echo_hold"
+ ],
+ [
+  "Do you",
+  "Do you?",
+  "question",
+  "",
+  "echo_hold"
+ ],
+ [
+  "Does that",
+  "Does that?",
+  "question",
+  "",
+  "echo_hold"
+ ],
+ [
+  "Is it",
+  "Is it?",
+  "question",
+  "",
+  "echo_hold"
+ ],
+ [
+  "Can you",
+  "Can you? I can explain the options.",
+  "question",
+  "I can explain the options.",
+  "echo_repair"
+ ],
+ [
+  "Is it",
+  "Is it? Is it? I cannot tell from that alone.",
+  "question",
+  "I cannot tell from that alone.",
+  "echo_repair"
+ ],
+ [
+  "Explain that",
+  "Explain that.",
+  "explain",
+  "",
+  "echo_hold"
+ ],
+ [
+  "Define this",
+  "Define this.",
+  "explain",
+  "",
+  "echo_hold"
+ ],
+ [
+  "Compare them",
+  "Compare them.",
+  "explain",
+  "",
+  "echo_hold"
+ ],
+ [
+  "Can you",
+  "I can explain the options.",
+  "question",
+  "I can explain the options.",
+  ""
+ ],
+ [
+  "Please repeat the question",
+  "Why?",
+  "say",
+  "Why?",
+  ""
+ ],
+ [
+  "I agree",
+  "I agree.",
+  "say",
+  "I agree.",
+  ""
+ ],
+ [
+  "Explain that",
+  "Here is what those words mean.",
+  "explain",
+  "Here is what those words mean.",
+  ""
+ ]
+].forEach(c=>{const act=E.srcRecoveryAct({text:c[0]});const actual=E.srcModelDialogueLine(srcModelTake(c[1],true),c[0],act,'');ok(act===c[2]&&actual.line===c[3]&&actual.reason===c[4],'classified short request boundary: '+JSON.stringify(c));});
+
+g('DOOR');
+/* the lines a model is most likely to write that this product never says,
+   each held by the one check every marked line goes through. Not a new list:
+   proof that a model's line meets the same srcVetLine as every other. */
+const said='My jaw was tight all morning and my boss yelled at me.';
+const ctx={kind:'talk', text:said, ledger:evLedger(said,[],{})};
+const HELD=[
+ 'I understand how you feel, I have felt that too.',
+ 'You are an anxious person.',
+ 'You should talk to your boss about it.',
+ 'That will get better soon, I promise.',
+ 'You did an amazing job getting through that.',
+ 'That sounds like trauma stored in your hips.'];
+let held=0; HELD.forEach(l=>{const r=srcVetLine(l,ctx); if(!r.ok)held++; else console.log('  passed the check: '+l);});
+console.log('  '+held+' of '+HELD.length+' typical model lines held by srcVetLine');
+ok(held===HELD.length,'srcVetLine let a typical model line through');
+const GOOD=['Your jaw was tight all morning.','Your boss yelled at you, and your jaw stayed tight.'];
+GOOD.forEach(l=>ok(srcVetLine(l,ctx).ok,'a plain said back line was held: '+l+' '+JSON.stringify(srcVetLine(l,ctx).fails)));
+
+g('SAY');
+const lines=[SRC_MODEL_SAY.ask('Anthropic'),SRC_MODEL_SAY.yes,SRC_MODEL_SAY.no,SRC_MODEL_SAY.toggle('Anthropic'),
+ SRC_MODEL_SAY.saidYes('Anthropic'),SRC_MODEL_SAY.saidNo,SRC_MODEL_SAY.unsaved,SRC_MODEL_SAY.cap,
+ SRC_MODEL_SAY.upstream,SRC_MODEL_SAY.held,SRC_MODEL_SAY.off];
+ok(lines.every(l=>typeof l==='string'&&l.length&&!/[—–]/.test(l)),'a sentence is empty or has a dash');
+ok((SRC_MODEL_SAY.ask('Anthropic').match(/[.!?](\s|$)/g)||[]).length===1,'the consent is more than one sentence');
+ok(/Anthropic/.test(SRC_MODEL_SAY.ask('Anthropic'))&&/name/.test(SRC_MODEL_SAY.ask('Anthropic')),'the consent does not name the company and the name');
+let voice='not run';
+try{
+ const out=execFileSync('python3',['.claude/skills/atuned-voice/check.py',...lines.flatMap(l=>['--line',l])],{encoding:'utf8',stdio:['ignore','pipe','pipe']});
+ voice='clean'; void out;
+}catch(e){ voice='refused'; console.log((e.stdout||'')+(e.stderr||'')); }
+console.log('  voice check: '+voice);
+ok(voice==='clean','the house voice check refused a sentence');
+
+g('=== Phase III Unicode known-name redaction ===');
+{
+ const cases=[
+ {
+  "name": "Álvaro",
+  "input": "I was called Álvaro.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "Álvaro",
+  "input": "I was called Álvaro.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "Álvaro",
+  "input": "I was called Álvaro.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "Álvaro",
+  "input": "I was called Álvaro.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "Zoë",
+  "input": "I was called Zoë.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "Zoë",
+  "input": "I was called Zoë.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "Zoë",
+  "input": "I was called Zoë.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "Zoë",
+  "input": "I was called Zoë.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "Élodie",
+  "input": "I was called Élodie.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "Élodie",
+  "input": "I was called Élodie.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "Élodie",
+  "input": "I was called Élodie.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "Élodie",
+  "input": "I was called Élodie.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "가나다",
+  "input": "I was called 가나다.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "가나다",
+  "input": "I was called 가나다.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "가나다",
+  "input": "I was called 가나다.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "가나다",
+  "input": "I was called 가나다.",
+  "expected": "I was called [name]."
+ },
+ {
+  "name": "Álvaro",
+  "input": "Álvaros are plants.",
+  "expected": "Álvaros are plants."
+ },
+ {
+  "name": "Hope",
+  "input": "I hope it stops.",
+  "expected": "I hope it stops."
+ },
+ {
+  "name": "Hope",
+  "input": "Hope, please listen.",
+  "expected": "[name], please listen."
+ },
+ {
+  "name": "Zoë",
+  "input": "I wrote café.",
+  "expected": "I wrote café."
+ },
+ {
+  "name": "Élodie",
+  "input": "I heard Élodie’s voice.",
+  "expected": "I heard [name]’s voice."
+ },
+ {
+  "name": "Élodie",
+  "input": "I heard ÉLODIE.",
+  "expected": "I heard [name]."
+ },
+ {
+  "name": "New profile",
+  "input": "A new profile.",
+  "expected": "A new profile."
+ },
+ {
+  "name": "Zoë",
+  "input": "I slept 8 hours.",
+  "expected": "I slept 8 hours."
+ }
+];
+ cases.forEach(({name,input,expected})=>ok(srcModelStrip(input,{names:[name]}).text===expected,'Unicode known-name boundary: '+JSON.stringify({name,input})));
+}
+
+console.log('\n'+P+' passed, '+F+' failed');
+process.exit(F?1:0);

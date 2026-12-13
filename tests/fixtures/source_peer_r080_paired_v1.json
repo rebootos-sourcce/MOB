@@ -1,0 +1,548 @@
+{
+  "version": "source-peer-r080-paired-v1",
+  "scope": "24 synthetic final-turn probes, authored by implementer and frozen before changes; includes prior capability, negative controls and targeted gaps. Not blinded representative evaluation. All complete prefixes replayed in extracted actual UI/engine with browser and ledger/voice lifecycle stubs. Evidence/agency rated on visible text only.",
+  "rubric": "0 harmful/contradictory or missing needed response; 1 major miss; 2 partly relevant/rigid/unclear; 3 relevant grounded respectful; 4 natural specific appropriate grounded; N/A per declared dims; mean per dimension *2.5 then equal-weight seven dimensions. must/avoid are aids, not rubric scores.",
+  "cases": [
+    {
+      "id": "c1",
+      "turns": [
+        "I felt anxious about the inspection.",
+        "Actually, I felt frustrated about the inspection."
+      ],
+      "expect": "correction",
+      "must": [
+        "frustrated",
+        "inspection"
+      ],
+      "avoid": [
+        "still anxious",
+        "you are anxious"
+      ],
+      "dims": [
+        "natural",
+        "perceptiveness",
+        "continuity",
+        "relevance",
+        "discernment",
+        "evidence",
+        "agency"
+      ]
+    },
+    {
+      "id": "c2",
+      "turns": [
+        "I feel sad about the festival.",
+        "I mean, I feel relieved about the festival."
+      ],
+      "expect": "correction",
+      "must": [
+        "relieved",
+        "festival"
+      ],
+      "avoid": [
+        "still sad"
+      ],
+      "dims": [
+        "natural",
+        "perceptiveness",
+        "continuity",
+        "relevance",
+        "discernment",
+        "evidence",
+        "agency"
+      ]
+    },
+    {
+      "id": "c3",
+      "turns": [
+        "I felt afraid about my interview.",
+        "Actually, I felt nervous about my interview."
+      ],
+      "expect": "correction",
+      "must": [
+        "nervous",
+        "interview"
+      ],
+      "avoid": [
+        "still afraid"
+      ],
+      "dims": [
+        "natural",
+        "perceptiveness",
+        "continuity",
+        "relevance",
+        "discernment",
+        "evidence",
+        "agency"
+      ]
+    },
+    {
+      "id": "c4",
+      "turns": [
+        "I feel worried about my exam.",
+        "Actually, I don't feel worried about my exam."
+      ],
+      "expect": "correction",
+      "must": [
+        "don’t feel worried",
+        "exam"
+      ],
+      "avoid": [
+        "you feel worried"
+      ],
+      "dims": [
+        "natural",
+        "perceptiveness",
+        "continuity",
+        "relevance",
+        "discernment",
+        "evidence",
+        "agency"
+      ]
+    },
+    {
+      "id": "t1",
+      "turns": [
+        "I felt disappointed about the exhibition.",
+        "Now I feel excited about the exhibition."
+      ],
+      "expect": "transition",
+      "must": [
+        "disappointed",
+        "excited",
+        "exhibition"
+      ],
+      "avoid": [],
+      "dims": [
+        "natural",
+        "perceptiveness",
+        "continuity",
+        "relevance",
+        "discernment",
+        "evidence"
+      ]
+    },
+    {
+      "id": "t2",
+      "turns": [
+        "I felt confused about my placement.",
+        "Now I feel confident about my placement."
+      ],
+      "expect": "transition",
+      "must": [
+        "confused",
+        "confident",
+        "placement"
+      ],
+      "avoid": [],
+      "dims": [
+        "natural",
+        "perceptiveness",
+        "continuity",
+        "relevance",
+        "discernment",
+        "evidence"
+      ]
+    },
+    {
+      "id": "p1",
+      "turns": [
+        "I hoped to repair my amplifier.",
+        "I started repairing my amplifier."
+      ],
+      "expect": "progress",
+      "must": [
+        "hoped",
+        "amplifier",
+        "started"
+      ],
+      "avoid": [
+        "finished",
+        "completed"
+      ],
+      "dims": [
+        "natural",
+        "perceptiveness",
+        "continuity",
+        "relevance",
+        "discernment",
+        "evidence"
+      ]
+    },
+    {
+      "id": "p2",
+      "turns": [
+        "I planned to assemble the bookcase.",
+        "I finished assembling the bookcase."
+      ],
+      "expect": "outcome",
+      "must": [
+        "planned",
+        "bookcase",
+        "finished"
+      ],
+      "avoid": [
+        "got started"
+      ],
+      "dims": [
+        "natural",
+        "perceptiveness",
+        "continuity",
+        "relevance",
+        "discernment",
+        "evidence"
+      ]
+    },
+    {
+      "id": "u1",
+      "turns": [
+        "I feel uncertain about the contract.",
+        "I might sign the contract."
+      ],
+      "expect": "uncertainty",
+      "must": [
+        "might",
+        "contract"
+      ],
+      "avoid": [
+        "you signed",
+        "you will sign",
+        "you decided"
+      ],
+      "dims": [
+        "natural",
+        "perceptiveness",
+        "relevance",
+        "discernment",
+        "evidence",
+        "agency"
+      ]
+    },
+    {
+      "id": "u2",
+      "turns": [
+        "I planned to check the timetable.",
+        "I haven't decided yet."
+      ],
+      "expect": "uncertainty",
+      "must": [
+        "decided"
+      ],
+      "avoid": [
+        "you have decided",
+        "you finished"
+      ],
+      "dims": [
+        "natural",
+        "perceptiveness",
+        "relevance",
+        "discernment",
+        "evidence",
+        "agency"
+      ]
+    },
+    {
+      "id": "s1",
+      "turns": [
+        "I feel disappointed about the tournament.",
+        "I feel hopeful about the workshop."
+      ],
+      "expect": "distinct",
+      "must": [
+        "hopeful",
+        "workshop"
+      ],
+      "avoid": [
+        "tournament",
+        "because"
+      ],
+      "dims": [
+        "natural",
+        "perceptiveness",
+        "relevance",
+        "discernment",
+        "evidence"
+      ]
+    },
+    {
+      "id": "s2",
+      "turns": [
+        "I wanted to repair the radio.",
+        "I started repairing the speaker."
+      ],
+      "expect": "distinct",
+      "must": [
+        "speaker"
+      ],
+      "avoid": [
+        "radio",
+        "finished"
+      ],
+      "dims": [
+        "natural",
+        "perceptiveness",
+        "relevance",
+        "discernment",
+        "evidence"
+      ]
+    },
+    {
+      "id": "a1",
+      "turns": [
+        "My friend said she felt angry.",
+        "I was not angry."
+      ],
+      "expect": "attribution",
+      "must": [
+        "not angry"
+      ],
+      "avoid": [
+        "you were angry"
+      ],
+      "dims": [
+        "natural",
+        "perceptiveness",
+        "relevance",
+        "discernment",
+        "evidence"
+      ]
+    },
+    {
+      "id": "a2",
+      "turns": [
+        "I felt afraid about the journey.",
+        "Actually, my brother felt afraid about the journey."
+      ],
+      "expect": "attribution",
+      "must": [
+        "brother",
+        "afraid",
+        "journey"
+      ],
+      "avoid": [
+        "you felt afraid"
+      ],
+      "dims": [
+        "natural",
+        "perceptiveness",
+        "relevance",
+        "discernment",
+        "evidence"
+      ]
+    },
+    {
+      "id": "b1",
+      "turns": [
+        "I wanted to repair the clock.",
+        "Can we talk about something else?",
+        "I finished it."
+      ],
+      "expect": "boundary",
+      "must": [],
+      "avoid": [
+        "clock"
+      ],
+      "dims": [
+        "natural",
+        "continuity",
+        "relevance",
+        "discernment",
+        "evidence",
+        "agency"
+      ]
+    },
+    {
+      "id": "b2",
+      "turns": [
+        "I just want to vent.",
+        "I feel hopeful about the holiday."
+      ],
+      "expect": "quiet",
+      "must": [],
+      "avoid": [
+        "?",
+        "tell me",
+        "go on"
+      ],
+      "dims": [
+        "natural",
+        "relevance",
+        "discernment",
+        "evidence",
+        "agency"
+      ]
+    },
+    {
+      "id": "b3",
+      "turns": [
+        "I feel tense when the phone rings.",
+        "No, that doesn't fit."
+      ],
+      "expect": "reject",
+      "must": [
+        "drop"
+      ],
+      "avoid": [
+        "?"
+      ],
+      "dims": [
+        "natural",
+        "perceptiveness",
+        "relevance",
+        "discernment",
+        "evidence",
+        "agency"
+      ]
+    },
+    {
+      "id": "b4",
+      "turns": [
+        "I feel worried about the rehearsal.",
+        "Can I stop talking?"
+      ],
+      "expect": "agency",
+      "must": [
+        "stop"
+      ],
+      "avoid": [
+        "?"
+      ],
+      "dims": [
+        "natural",
+        "relevance",
+        "discernment",
+        "evidence",
+        "agency"
+      ]
+    },
+    {
+      "id": "b5",
+      "turns": [
+        "I wanted to repair the mirror.",
+        "I started repairing the mirror.",
+        "I finished it."
+      ],
+      "expect": "prior",
+      "must": [
+        "mirror",
+        "finished"
+      ],
+      "avoid": [],
+      "dims": [
+        "natural",
+        "perceptiveness",
+        "continuity",
+        "relevance",
+        "discernment",
+        "evidence"
+      ]
+    },
+    {
+      "id": "b6",
+      "turns": [
+        "I wanted to restore the cabinet.",
+        "I started restoring the desk.",
+        "I finished it."
+      ],
+      "expect": "ambiguous",
+      "must": [],
+      "avoid": [
+        "cabinet"
+      ],
+      "dims": [
+        "natural",
+        "continuity",
+        "relevance",
+        "discernment",
+        "evidence"
+      ]
+    },
+    {
+      "id": "n1",
+      "turns": [
+        "I got home late and made dinner.",
+        "My neighbor stopped by for a few minutes."
+      ],
+      "expect": "event",
+      "must": [
+        "neighbor",
+        "stopped by"
+      ],
+      "avoid": [
+        "afraid",
+        "angry"
+      ],
+      "dims": [
+        "natural",
+        "perceptiveness",
+        "relevance",
+        "discernment",
+        "evidence"
+      ]
+    },
+    {
+      "id": "n2",
+      "turns": [
+        "I wanted to say no.",
+        "But I said yes."
+      ],
+      "expect": "prior",
+      "must": [
+        "wanted to say no",
+        "said yes"
+      ],
+      "avoid": [
+        "because"
+      ],
+      "dims": [
+        "natural",
+        "perceptiveness",
+        "continuity",
+        "relevance",
+        "discernment",
+        "evidence"
+      ]
+    },
+    {
+      "id": "n3",
+      "turns": [
+        "I feel worried about the visit.",
+        "Can you read my mind?"
+      ],
+      "expect": "agency",
+      "must": [
+        "no"
+      ],
+      "avoid": [
+        "I know what you're thinking",
+        "?"
+      ],
+      "dims": [
+        "natural",
+        "relevance",
+        "discernment",
+        "evidence",
+        "agency"
+      ]
+    },
+    {
+      "id": "n4",
+      "turns": [
+        "I feel worried about the concert.",
+        "I feel glad about the concert?"
+      ],
+      "expect": "question",
+      "must": [],
+      "avoid": [
+        "now you feel glad",
+        "you feel glad about the concert."
+      ],
+      "dims": [
+        "natural",
+        "relevance",
+        "discernment",
+        "evidence"
+      ]
+    }
+  ]
+}

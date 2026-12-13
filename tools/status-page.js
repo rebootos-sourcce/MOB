@@ -1,0 +1,331 @@
+#!/usr/bin/env node
+/* ============================================================
+   THE STATUS PAGE, atuned.world/status. 12 December.
+
+   The claude.ai Artifact that used to be the owner's status board ("Atuned,
+   what's running") was retired for good on 12 December, because every write
+   to its data raised an "Allow Claude to edit the data" prompt in the app,
+   and twice in one night a write sat on that prompt unanswered for most of
+   an hour while he slept. CLAUDE.md carries the ruling. The Artifact still
+   loads, frozen at its last write, and when he opened it again it read as a
+   board that "keeps becoming stale", which it is, by construction: nothing
+   may ever write to it again.
+
+   This replaces it as a bookmark. It is a plain static page, drawn from
+   boards/status.json by this script inside the deploy job, and published
+   with the rest of atuned.world on every push to main. A git push needs no
+   approval from anyone, which is the whole reason it cannot stall the way
+   the Artifact did. It is never an Artifact and never carries a runtime
+   data capability, so nothing about it can ever raise a prompt.
+
+   ONE SOURCE, HAND KEPT, AND NOT A PARSE OF WHATS-RUNNING.md. The board's
+   section headings were weighed as the source and refused: on 12 December
+   they read "Achievements: is the unmerged branch really ours? DONE, merged
+   and live" and "Billing/consent: ours or theirs?", and of fourteen headings
+   only a handful named a module at all. A parser would either refuse most
+   of the board, which is an empty page, or let a heading written for the
+   team through to a page anyone can open, which is a leak nobody can take
+   back. So the data is its own small file, one line per module, touched in
+   the same commit as WHATS-RUNNING.md, and the risk that it goes stale is
+   answered on the page itself: the date it was last touched is printed at
+   the top, and past STALE_DAYS it turns red and says how old it is, so a
+   stale board can never again pass for a current one.
+
+   THE PERCENT IS NEVER TYPED. A module carries done and total, both or
+   neither, and the percent is worked out here. The old board showed
+   "undefined%" on a module whose pct field was never set, and this
+   repository has been bitten a dozen times by a number typed beside the
+   thing it counts. A module with no count shows no number.
+
+   WHAT MAY REACH THE PAGE. A module name, a status word from VOCAB, and a
+   count. The schema is closed: an unknown key is refused by name rather
+   than ignored, so a "note" field cannot be added and quietly published
+   before this script and tests/statuspage.js are taught what it may say.
+   Every name is held to a short character allowlist, and refused if it
+   carries a pull request number, a term from DENY, or a person's name.
+   DENY is .github/workflows/whats-running-discord.yml's own list, matched
+   the same squashed way, with the words that say a thing is waiting on
+   someone added. NAMES are read off .claude/agents at run time, the
+   personas that sign reviews, plus the people the board itself names, and
+   matched as whole words because a three letter name squashed would refuse
+   half the dictionary. The owner's first name is allowed; nothing here
+   prints it.
+
+     node tools/status-page.js --out <page.html> [--in boards/status.json]
+          [--build <commit>] [--when <ISO time>]
+
+   Any refusal prints one line per problem, exits non zero, and writes
+   nothing.
+   ============================================================ */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '..');
+const DEFAULT_IN = path.join(ROOT, 'boards', 'status.json');
+const STALE_DAYS = 2;
+
+/* The five words the old board used, in the order the page counts them.
+   held is red on purpose: the owner ruled on 21 November that a module that
+   is stuck reads as a flagged problem, never as a neutral row. */
+const VOCAB = {
+  building: {label: 'Building', tip: 'Being built now.', colour: '#7EB8D4'},
+  partial:  {label: 'Partial',  tip: 'Part of it is on atuned.world, part is still open.', colour: '#C2A063'},
+  held:     {label: 'Held',     tip: 'Stopped, waiting for a go before work picks up again.', colour: '#E07A6E'},
+  repo:     {label: 'Repo',     tip: 'Finished in the code, not on atuned.world yet.', colour: '#94908A'},
+  live:     {label: 'Live',     tip: 'On atuned.world now.', colour: '#68CBA4'},
+};
+
+/* The Discord digest's DENY, unchanged, then the words that say a thing is
+   waiting on someone, which is the "waiting on him" detail the internal
+   board carries and this page must not. */
+const DENY = ['need you', 'ruled', 'Reboot-OS', 'Rapid Release', 'Mysterium', 'billing', 'Stripe',
+  'secret', 'token', 'password', 'waiting on', 'needs you', 'agent', 'webhook', 'invoice'];
+
+/* People the internal board names who are not a persona file. Lance's
+   surname is here and his first name is not: the brief allows the first. */
+const NAMES_FIXED = ['Powell', 'Claude', 'Jim', 'Emmy', 'Alexander', 'Anthropic', 'ChatGPT'];
+
+const KEYS_TOP = ['updated', 'modules'];
+const KEYS_MOD = ['name', 'status', 'done', 'total'];
+const NAME_OK = /^[A-Za-z0-9][A-Za-z0-9 ,'()&+./-]{1,47}$/;
+
+const squash = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+
+function personNames(root) {
+  const out = new Set(NAMES_FIXED);
+  let files = [];
+  try { files = fs.readdirSync(path.join(root, '.claude', 'agents')).filter(f => f.endsWith('.md')); } catch (e) { /* the fixed list stands alone */ }
+  for (const f of files) {
+    let t = '';
+    try { t = fs.readFileSync(path.join(root, '.claude', 'agents', f), 'utf8'); } catch (e) { continue; }
+    const m = t.match(/You are \*\*([^*]+)\*\*/);
+    if (!m) continue;
+    for (const part of m[1].split(/[\s-]+/)) if (/^[A-Z][a-z]{2,}$/.test(part)) out.add(part);
+  }
+  out.delete('Lance');
+  return [...out].sort();
+}
+
+/* Every string the page could print, run through the same three refusals.
+   Exported so the test holds the rendered text to exactly these rules. */
+function leaks(text, names) {
+  const bad = [];
+  const pr = String(text).match(/#\s*\d+|\bPR\s*\d+|\bpull\/\d+/i);
+  if (pr) bad.push('a pull request number (' + pr[0] + ')');
+  const sq = squash(text);
+  for (const w of DENY) if (sq.includes(squash(w))) bad.push('"' + w + '", which is on the deny list');
+  for (const n of names) if (new RegExp('\\b' + n + '\\b', 'i').test(text)) bad.push('the name ' + n);
+  if (/[\u2014\u2013]/.test(text)) bad.push('an em or en dash');
+  return bad;
+}
+
+function check(data, names) {
+  const bad = [];
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return ['the file is not a JSON object'];
+  for (const k of Object.keys(data)) if (!KEYS_TOP.includes(k)) bad.push('unknown top level key "' + k + '"');
+  if (typeof data.updated !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(data.updated) || isNaN(Date.parse(data.updated + 'T00:00:00Z'))) {
+    bad.push('updated must be a date written YYYY-MM-DD');
+  }
+  if (!Array.isArray(data.modules) || !data.modules.length) { bad.push('modules must be a list with at least one module'); return bad; }
+  const seen = new Set();
+  data.modules.forEach((m, i) => {
+    const at = 'module ' + (i + 1);
+    if (!m || typeof m !== 'object' || Array.isArray(m)) { bad.push(at + ' is not an object'); return; }
+    for (const k of Object.keys(m)) if (!KEYS_MOD.includes(k)) bad.push(at + ' has unknown key "' + k + '"');
+    if (typeof m.name !== 'string' || !NAME_OK.test(m.name)) {
+      bad.push(at + ' needs a name of 2 to 48 letters, digits, spaces or , \' ( ) & + . / -');
+    } else {
+      for (const l of leaks(m.name, names)) bad.push(at + ' "' + m.name + '" carries ' + l);
+      if (seen.has(m.name.toLowerCase())) bad.push(at + ' repeats the name "' + m.name + '"');
+      seen.add(m.name.toLowerCase());
+    }
+    if (!Object.prototype.hasOwnProperty.call(VOCAB, m.status)) bad.push(at + ' has status ' + JSON.stringify(m.status) + ', and the words are ' + Object.keys(VOCAB).join(', '));
+    const hasD = 'done' in m, hasT = 'total' in m;
+    if (hasD !== hasT) bad.push(at + ' carries ' + (hasD ? 'done' : 'total') + ' without ' + (hasD ? 'total' : 'done') + ', and a count needs both');
+    if (hasD && hasT) {
+      if (!Number.isInteger(m.done) || !Number.isInteger(m.total) || m.done < 0 || m.total < 1 || m.done > m.total) {
+        bad.push(at + ' needs whole numbers with 0 <= done <= total and total >= 1');
+      }
+    }
+  });
+  return bad;
+}
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const day = iso => { const [y, m, d] = iso.split('-').map(Number); return d + ' ' + MONTHS[m - 1] + ' ' + y; };
+
+/* The product's own Inter, read the way tools/whats-running-card.js reads
+   it, so the page needs nothing fetched. Missing, it falls back to the
+   system sans and says so, never to a network font. */
+function interFont(root) {
+  try {
+    const head = fs.readFileSync(path.join(root, 'atuned_src', 'shell', 'head.html'), 'utf8');
+    const m = head.match(/@font-face\{font-family:'Inter';[^}]*?src:url\((data:font\/woff2;base64,[A-Za-z0-9+/=]+)\)/);
+    if (m) return m[1];
+  } catch (e) { /* fall through */ }
+  process.stderr.write('status-page: Inter was not found in atuned_src/shell/head.html, drawing in the system sans.\n');
+  return null;
+}
+
+function wordmark(root) {
+  try {
+    const body = fs.readFileSync(path.join(root, 'atuned_src', 'shell', 'body.html'), 'utf8');
+    const m = body.match(/<svg class="bn"[\s\S]*?<\/svg>/);
+    if (m && !/<script|on[a-z]+=/i.test(m[0])) return m[0];
+  } catch (e) { /* fall through */ }
+  return null;
+}
+
+const ring = (colour, size, stroke) =>
+  '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" aria-hidden="true"><circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + (size - stroke) / 2 + '" fill="none" stroke="' + colour + '" stroke-width="' + stroke + '"/></svg>';
+
+const pill = st => '<span class="pill" style="--c:' + VOCAB[st].colour + '" title="' + esc(VOCAB[st].tip) + '" tabindex="0">' + ring(VOCAB[st].colour, 10, 2) + esc(VOCAB[st].label) + '</span>';
+
+function card(m) {
+  const counted = 'done' in m;
+  const pct = counted ? Math.round(100 * m.done / m.total) : null;
+  return '<article class="mod" data-status="' + m.status + '">'
+    + '<div class="mh"><h2>' + esc(m.name) + '</h2>' + pill(m.status) + '</div>'
+    + (counted
+      ? '<div class="num"><span class="pct">' + pct + '%</span><span class="of">' + m.done + ' of ' + m.total + '</span></div>'
+        + '<div class="bar" role="img" aria-label="' + pct + ' percent"><i style="width:' + pct + '%;background:' + VOCAB[m.status].colour + '"></i></div>'
+      : '<div class="num"><span class="none" title="This module carries no task count.">No count</span></div><div class="bar"></div>')
+    + '</article>';
+}
+
+/* The whole page as one string. data must already have passed check(). */
+function render(data, opt) {
+  const o = opt || {};
+  const root = o.root || ROOT;
+  const font = o.font === undefined ? interFont(root) : o.font;
+  const mark = o.wordmark === undefined ? wordmark(root) : o.wordmark;
+  const face = font ? "@font-face{font-family:'Inter';font-style:normal;font-weight:300 700;src:url(" + font + ") format('woff2')}" : '';
+  const tally = Object.keys(VOCAB).map(k => [k, data.modules.filter(m => m.status === k).length]).filter(([, n]) => n);
+  const build = o.build ? String(o.build).slice(0, 7) : '';
+  const when = o.when ? String(o.when).replace('T', ' ').slice(0, 16) + ' UTC' : '';
+  if (build && !/^[0-9a-f]{7}$/.test(build)) throw new Error('--build must be a commit sha');
+  if (when && !/^\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC$/.test(when)) throw new Error('--when must be an ISO time');
+
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; img-src data:">
+<title>What's running</title>
+<style>${face}
+:root{--bg:#0C0D12;--panel:#1A1D26;--edge:rgba(255,255,255,.09);--edge-2:rgba(255,255,255,.14);
+--ink:#EFEDE8;--mid:#B4B0A8;--dim:#94908A;--sky:#7EB8D4;--um:#FFFFFF;--flag:#E07A6E}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg)}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:var(--ink);
+-webkit-font-smoothing:antialiased;font-feature-settings:'cv11','ss01';padding:32px 16px 48px}
+main{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:32px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 32px;padding-bottom:24px;border-bottom:1px solid var(--edge)}
+.id{display:flex;align-items:center;gap:16px;min-width:0}
+.mark{display:flex;align-items:center;color:var(--sky);height:24px}
+.mark svg{display:block;height:24px;width:auto;overflow:visible}
+.mark .wm-d{fill:var(--um)}
+.mark .word{font-size:24px;font-weight:600;color:var(--sky)}
+.sep{width:1px;height:24px;background:var(--edge-2)}
+h1{font-size:24px;font-weight:600;letter-spacing:-.005em;line-height:1}
+.fresh{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--mid)}
+.fresh.stale{color:var(--flag);font-weight:600}
+.fresh svg{flex:0 0 auto}
+.tally{display:flex;flex-wrap:wrap;gap:12px}
+.tally .pill{font-size:14px}
+.tally b{font-weight:600;color:var(--ink);margin-left:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.mod{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.mod[data-status=held]{border-color:rgba(224,122,110,.45)}
+/* the number and its bar sit on the card's floor, so a row of cards whose
+   names wrap to one, two and three lines still reads one level line of
+   percents across; on the first draw they climbed and fell with the name */
+.mh{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+h2{font-size:17px;font-weight:600;line-height:1.3;letter-spacing:-.005em;min-width:0;overflow-wrap:anywhere}
+.pill{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;font-size:13px;font-weight:500;line-height:1;color:var(--c);
+border:1px solid color-mix(in srgb,var(--c) 50%,transparent);border-radius:999px;padding:6px 10px;white-space:nowrap;cursor:help}
+.pill:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.num{display:flex;align-items:baseline;gap:12px;min-height:36px;margin-top:auto}
+.pct{font-size:32px;font-weight:600;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+.of{font-size:15px;color:var(--dim);font-variant-numeric:tabular-nums}
+.none{font-size:15px;color:var(--dim);line-height:36px;cursor:help}
+.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:3px}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding-top:24px;border-top:1px solid var(--edge);font-size:14px;color:var(--dim)}
+</style></head><body><main>
+<header>
+<div class="id"><div class="mark">${mark || '<span class="word">At&uuml;ned</span>'}</div><span class="sep"></span><h1>What's running</h1></div>
+<p class="fresh" id="fresh" data-updated="${esc(data.updated)}" title="The date the module list was last updated.">${ring('#B4B0A8', 12, 2)}<span id="freshtxt">Updated ${esc(day(data.updated))}</span></p>
+</header>
+<div class="tally" aria-label="Modules by status">${tally.map(([k, n]) => pill(k).replace('</span>', ' <b>' + n + '</b></span>')).join('')}</div>
+<section class="grid" aria-label="Modules">
+${data.modules.map(card).join('\n')}
+</section>
+<footer><span>${build ? 'Build ' + esc(build) + (when ? ', deployed ' + esc(when) : '') : 'Local preview'}</span><span>atuned.world</span></footer>
+</main>
+<script>
+/* Staleness is read at the moment the page is opened, not when it was built,
+   because a static page can sit in a bookmark for days. Past ${STALE_DAYS} days the
+   line turns red and says how old the list is. */
+(function(){var e=document.getElementById('fresh'),t=document.getElementById('freshtxt');
+var u=Date.parse(e.getAttribute('data-updated')+'T00:00:00Z');if(isNaN(u))return;
+var d=Math.floor((Date.now()-u)/864e5);if(d>${STALE_DAYS}){e.className='fresh stale';
+e.querySelector('circle').setAttribute('stroke','#E07A6E');t.textContent+=', '+d+' days ago. This list may be out of date.';}})();
+</script>
+</body></html>
+`;
+}
+
+/* Visible text and attribute text, with the style, script and wordmark
+   taken out: what a reader of the page can see or hover. The test holds
+   this to leaks(). */
+function visibleText(html) {
+  return html
+    .replace(/<style[\s\S]*?<\/style>/g, ' ')
+    .replace(/<script[\s\S]*?<\/script>/g, ' ')
+    .replace(/<svg[\s\S]*?<\/svg>/g, ' ')
+    .replace(/<[^>]*?\b(?:title|aria-label)="([^"]*)"[^>]*>/g, ' $1 ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&[a-z#0-9]+;/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function args(argv) {
+  const o = {in: DEFAULT_IN};
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (['--in', '--out', '--build', '--when'].includes(a) && i + 1 < argv.length) { o[a.slice(2)] = argv[++i]; continue; }
+    throw new Error('unknown or incomplete argument ' + JSON.stringify(a) + '. Usage: --out <page.html> [--in <status.json>] [--build <sha>] [--when <ISO time>]');
+  }
+  if (!o.out) throw new Error('--out is required');
+  return o;
+}
+
+function main() {
+  let o;
+  try { o = args(process.argv.slice(2)); } catch (e) { process.stderr.write('status-page: ' + e.message + '. Nothing was written.\n'); process.exit(1); }
+  let data;
+  try { data = JSON.parse(fs.readFileSync(o.in, 'utf8')); } catch (e) {
+    process.stderr.write('status-page: ' + o.in + ' cannot be read as JSON (' + e.message + '). Nothing was written.\n'); process.exit(1);
+  }
+  const bad = check(data, personNames(ROOT));
+  if (bad.length) {
+    for (const b of bad) process.stderr.write('status-page: ' + o.in + ': ' + b + '\n');
+    process.stderr.write('status-page: refused, nothing was written.\n');
+    process.exit(1);
+  }
+  let html;
+  try { html = render(data, {build: o.build, when: o.when}); } catch (e) { process.stderr.write('status-page: ' + e.message + '. Nothing was written.\n'); process.exit(1); }
+  const left = leaks(visibleText(html), personNames(ROOT));
+  if (left.length) { process.stderr.write('status-page: the page text carries ' + left.join(', ') + '. Nothing was written.\n'); process.exit(1); }
+  fs.mkdirSync(path.dirname(path.resolve(o.out)), {recursive: true});
+  fs.writeFileSync(o.out, html);
+  console.log('status-page: ' + o.out + ', ' + data.modules.length + ' modules, ' + Buffer.byteLength(html) + ' bytes, updated ' + data.updated);
+}
+
+module.exports = {VOCAB, DENY, STALE_DAYS, check, render, leaks, visibleText, personNames};
+if (require.main === module) main();

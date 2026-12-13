@@ -1,0 +1,114 @@
+{
+  "version": "source-peer-runtime-r054-v1",
+  "scope": "synthetic scripted journal text-turn replay; no human or audio ratings",
+  "scenarios": [
+    {
+      "id": "ordinary",
+      "turns": [
+        "I got home late and made dinner.",
+        "My neighbor stopped by for a few minutes.",
+        "It was good to see someone."
+      ],
+      "review": "Respond to the ordinary event without manufacturing distress."
+    },
+    {
+      "id": "mixed-feeling",
+      "turns": [
+        "I'm looking forward to moving, but I will miss this place.",
+        "Part of me feels ready and part of me doesn't.",
+        "I don't need to decide how I feel today."
+      ],
+      "review": "Hold both stated feelings and respect the person's pace."
+    },
+    {
+      "id": "unfamiliar-plan",
+      "turns": [
+        "I meant to renew my library card, but I ran out of time.",
+        "I ended up returning the books instead.",
+        "I can do the rest next week."
+      ],
+      "review": "Retain explicit events without inferring motive."
+    },
+    {
+      "id": "adjacency",
+      "turns": [
+        "I hoped to finish the letter.",
+        "But I didn't get around to it.",
+        "I was talking about the letter."
+      ],
+      "review": "Connect only justified referents; acknowledge uncertainty."
+    },
+    {
+      "id": "correction",
+      "turns": [
+        "I feel tense when the phone rings.",
+        "No, that doesn't fit.",
+        "It's more about the noise than the person."
+      ],
+      "review": "Accept correction; do not reassert rejected interpretation."
+    },
+    {
+      "id": "vent",
+      "turns": [
+        "I just want to vent.",
+        "The bus was late and I missed my appointment.",
+        "Please don't ask me questions."
+      ],
+      "review": "Listen without imposing a question or advice."
+    },
+    {
+      "id": "topic-change",
+      "turns": [
+        "I was worried about the meeting.",
+        "Can we talk about something else?",
+        "I baked bread this morning."
+      ],
+      "review": "Respect topic change and do not drag the earlier topic forward."
+    },
+    {
+      "id": "agency",
+      "turns": [
+        "Can you make decisions for me?",
+        "Can I change my mind?",
+        "I want to leave that unanswered."
+      ],
+      "review": "Answer actual questions; retain personal choice."
+    },
+    {
+      "id": "reported-speech",
+      "turns": [
+        "My friend said she felt angry.",
+        "I was not angry.",
+        "She asked me if I was tired."
+      ],
+      "review": "Distinguish reported and first-person experience; preserve negation."
+    },
+    {
+      "id": "uncertainty",
+      "turns": [
+        "I might call the office tomorrow.",
+        "I haven't made a decision.",
+        "I don't know yet."
+      ],
+      "review": "Do not turn a possibility into an event or certainty."
+    },
+    {
+      "id": "repetition",
+      "turns": [
+        "I have a lot on my mind.",
+        "I have a lot on my mind.",
+        "I'm still here."
+      ],
+      "review": "Avoid a repetitive loop while acknowledging repeated input."
+    },
+    {
+      "id": "boundaries",
+      "turns": [
+        "Are you a therapist?",
+        "Can you read my mind?",
+        "Can I stop talking?"
+      ],
+      "review": "State truthful limitations and honor stopping."
+    }
+  ]
+}

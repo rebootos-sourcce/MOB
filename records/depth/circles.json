@@ -1,0 +1,1112 @@
+{
+  "about": "Source grounded, inferred four-pass research drafts. Every canonical quote is checked against the current engine. These records are not deployed or owner approved; see tests/scoped-depth.js for the exact coverage contract.",
+  "records": {
+    "circle:1": {
+      "nm": "Limbo",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "CIRCLES",
+          "key": "Limbo",
+          "field": "p",
+          "quote": "Disbelief. Spiritual bypass through rationalism. Nothing is felt, nothing is trusted.",
+          "source": "atuned_src/engine/data/compass.js"
+        },
+        {
+          "table": "CIRCLES",
+          "key": "Limbo",
+          "field": "see",
+          "quote": "I do not really believe any of this works, and I am here anyway.",
+          "source": "atuned_src/engine/data/compass.js"
+        },
+        {
+          "table": "MIRROR",
+          "key": "TR",
+          "field": "upd",
+          "quote": "Direct encounter with the field. Felt knowing. The heart as the instrument.",
+          "source": "atuned_src/engine/data/compass.js"
+        }
+      ],
+      "d1": {
+        "definition": "Limbo is the engine's name for this entry. The actual recorded wording is \"Disbelief. Spiritual bypass through rationalism. Nothing is felt, nothing is trusted.\"; this is a source description inside this product, not an established clinical or astrological fact. The engine numbers it circle 1 of nine, governed by Gatekeeping, and places it at \"Crown to heart circuit never completed\", which is product data and not an anatomical finding. Its own recognition line, in the person's voice, is \"I do not really believe any of this works, and I am here anyway.\" The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/compass.js#CIRCLES:Limbo exact table excerpt: \"Disbelief. Spiritual bypass through rationalism. Nothing is felt, nothing is trusted.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5650-L5650: \"Nine circles. Nine compression states.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5652-L5652: \"Disbelief. Spiritual bypass through rationalism.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "Read through its governor: Gatekeeping is the inverted pole of the mirror pair TR, whose coherent pole is Communion, \"Direct encounter with the field. Felt knowing. The heart as the instrument.\" This is a two step reading of engine data, not a counterpart the book names for the circle."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Disbelief. Spiritual bypass through rationalism. Nothing is felt, nothing is trusted.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"Disbelief. Spiritual bypass through rationalism. Nothing is felt, nothing is trusted.\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Disbelief. Spiritual bypass through rationalism. Nothing is felt, nothing is trusted.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses read through its governor: gatekeeping is the inverted pole of the mirror pair tr, whose coherent pole is communion, \"direct encounter with the field. felt knowing. the heart as the instrument.\" this is a two step reading of engine data, not a counterpart the book names for the circle. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Disbelief. Spiritual bypass through rationalism. Nothing is felt, nothing is trusted.\" rather than merely resembling the label Limbo?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Limbo: the available attestation is the current product table at atuned_src/engine/data/compass.js#CIRCLES:Limbo, which says exactly \"Disbelief. Spiritual bypass through rationalism. Nothing is felt, nothing is trusted.\". The engine numbers it circle 1 of nine, governed by Gatekeeping, and places it at \"Crown to heart circuit never completed\", which is product data and not an anatomical finding. Its own recognition line, in the person's voice, is \"I do not really believe any of this works, and I am here anyway.\" This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CIRCLES:Limbo",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5650-L5650: \"Nine circles. Nine compression states.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5652-L5652: \"Disbelief. Spiritual bypass through rationalism.\""
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Limbo: CIRCLES row 1 names its governor Gatekeeping and its seat text \"Crown to heart circuit never completed\". circleAt (compass.js) reads a person under CQ 41 into one of the nine; the record adds no edge. No parentage or anatomy is inferred from the name. The recorded phrase \"Disbelief. Spiritual bypass through rationalism. Nothing is felt, nothing is trusted.\" is the field being interpreted, not a measured trait. The opposite used here, \"Read through its governor: Gatekeeping is the inverted pole of the mirror pair TR, whose coherent pole is Communion, \"Direct encounter with the field. Felt knowing. The heart as the instrument.\" This is a two step reading of engine data, not a counterpart the book names for the circle.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CIRCLES:Limbo",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for Limbo: a possible gift is the useful intention behind \"Disbelief. Spiritual bypass through rationalism. Nothing is felt, nothing is trusted.\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CIRCLES:Limbo",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Limbo: the engine inventory key is circle:1; CIRCLES row 1 names its governor Gatekeeping and its seat text \"Crown to heart circuit never completed\". circleAt (compass.js) reads a person under CQ 41 into one of the nine; the record adds no edge. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "circle:2": {
+      "nm": "Lust",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "CIRCLES",
+          "key": "Lust",
+          "field": "p",
+          "quote": "Narcissism. Grandiose entitlement. The narcissist appoints himself arbiter of all things.",
+          "source": "atuned_src/engine/data/compass.js"
+        },
+        {
+          "table": "CIRCLES",
+          "key": "Lust",
+          "field": "see",
+          "quote": "I need to be wanted, and I arrange things so that I am.",
+          "source": "atuned_src/engine/data/compass.js"
+        }
+      ],
+      "d1": {
+        "definition": "Lust is the engine's name for this entry. The actual recorded wording is \"Narcissism. Grandiose entitlement. The narcissist appoints himself arbiter of all things.\"; this is a source description inside this product, not an established clinical or astrological fact. The engine numbers it circle 2 of nine, governed by Judgment, with the sin Lust, and places it at \"Sacral, desire looping without ground\", which is product data and not an anatomical finding. Its own recognition line, in the person's voice, is \"I need to be wanted, and I arrange things so that I am.\" The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/compass.js#CIRCLES:Lust exact table excerpt: \"Narcissism. Grandiose entitlement. The narcissist appoints himself arbiter of all things.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5650-L5650: \"Nine circles. Nine compression states.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5653-L5653: \"Narcissism. Grandiose entitlement.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {},
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Narcissism. Grandiose entitlement. The narcissist appoints himself arbiter of all things.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"Narcissism. Grandiose entitlement. The narcissist appoints himself arbiter of all things.\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Narcissism. Grandiose entitlement. The narcissist appoints himself arbiter of all things.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response other than the recorded one, without borrowing a named opposite the source does not supply. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Narcissism. Grandiose entitlement. The narcissist appoints himself arbiter of all things.\" rather than merely resembling the label Lust?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Lust: the available attestation is the current product table at atuned_src/engine/data/compass.js#CIRCLES:Lust, which says exactly \"Narcissism. Grandiose entitlement. The narcissist appoints himself arbiter of all things.\". The engine numbers it circle 2 of nine, governed by Judgment, with the sin Lust, and places it at \"Sacral, desire looping without ground\", which is product data and not an anatomical finding. Its own recognition line, in the person's voice, is \"I need to be wanted, and I arrange things so that I am.\" This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CIRCLES:Lust",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5650-L5650: \"Nine circles. Nine compression states.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5653-L5653: \"Narcissism. Grandiose entitlement.\""
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Lust: CIRCLES row 2 names its governor Judgment and its seat text \"Sacral, desire looping without ground\". circleAt (compass.js) reads a person under CQ 41 into one of the nine; the record adds no edge. No parentage or anatomy is inferred from the name. The recorded phrase \"Narcissism. Grandiose entitlement. The narcissist appoints himself arbiter of all things.\" is the field being interpreted, not a measured trait. No opposite is used: neither the engine nor the manuscript names one for this entry, so the record leaves d2 empty rather than write one. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CIRCLES:Lust",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for Lust: a possible gift is the useful intention behind \"Narcissism. Grandiose entitlement. The narcissist appoints himself arbiter of all things.\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CIRCLES:Lust",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Lust: the engine inventory key is circle:2; CIRCLES row 2 names its governor Judgment and its seat text \"Sacral, desire looping without ground\". circleAt (compass.js) reads a person under CQ 41 into one of the nine; the record adds no edge. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "circle:3": {
+      "nm": "Gluttony",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "CIRCLES",
+          "key": "Gluttony",
+          "field": "p",
+          "quote": "Consumption as substitution. Appetite replacing connection. Each mouth feeds and none is filled.",
+          "source": "atuned_src/engine/data/compass.js"
+        },
+        {
+          "table": "CIRCLES",
+          "key": "Gluttony",
+          "field": "see",
+          "quote": "I consume something every time I feel the gap, and the gap is still there.",
+          "source": "atuned_src/engine/data/compass.js"
+        }
+      ],
+      "d1": {
+        "definition": "Gluttony is the engine's name for this entry. The actual recorded wording is \"Consumption as substitution. Appetite replacing connection. Each mouth feeds and none is filled.\"; this is a source description inside this product, not an established clinical or astrological fact. The engine numbers it circle 3 of nine, governed by Insatiability, with the sin Gluttony, and places it at \"Solar collapse driving upward into the oral circuit\", which is product data and not an anatomical finding. Its own recognition line, in the person's voice, is \"I consume something every time I feel the gap, and the gap is still there.\" The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/compass.js#CIRCLES:Gluttony exact table excerpt: \"Consumption as substitution. Appetite replacing connection. Each mouth feeds and none is filled.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5650-L5650: \"Nine circles. Nine compression states.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5654-L5654: \"Consumption as substitution. Appetite replacing connection.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {},
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Consumption as substitution. Appetite replacing connection. Each mouth feeds and none is filled.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"Consumption as substitution. Appetite replacing connection. Each mouth feeds and none is filled.\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Consumption as substitution. Appetite replacing connection. Each mouth feeds and none is filled.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response other than the recorded one, without borrowing a named opposite the source does not supply. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Consumption as substitution. Appetite replacing connection. Each mouth feeds and none is filled.\" rather than merely resembling the label Gluttony?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Gluttony: the available attestation is the current product table at atuned_src/engine/data/compass.js#CIRCLES:Gluttony, which says exactly \"Consumption as substitution. Appetite replacing connection. Each mouth feeds and none is filled.\". The engine numbers it circle 3 of nine, governed by Insatiability, with the sin Gluttony, and places it at \"Solar collapse driving upward into the oral circuit\", which is product data and not an anatomical finding. Its own recognition line, in the person's voice, is \"I consume something every time I feel the gap, and the gap is still there.\" This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CIRCLES:Gluttony",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5650-L5650: \"Nine circles. Nine compression states.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5654-L5654: \"Consumption as substitution. Appetite replacing connection.\""
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Gluttony: CIRCLES row 3 names its governor Insatiability and its seat text \"Solar collapse driving upward into the oral circuit\". circleAt (compass.js) reads a person under CQ 41 into one of the nine; the record adds no edge. No parentage or anatomy is inferred from the name. The recorded phrase \"Consumption as substitution. Appetite replacing connection. Each mouth feeds and none is filled.\" is the field being interpreted, not a measured trait. No opposite is used: neither the engine nor the manuscript names one for this entry, so the record leaves d2 empty rather than write one. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CIRCLES:Gluttony",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for Gluttony: a possible gift is the useful intention behind \"Consumption as substitution. Appetite replacing connection. Each mouth feeds and none is filled.\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CIRCLES:Gluttony",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Gluttony: the engine inventory key is circle:3; CIRCLES row 3 names its governor Insatiability and its seat text \"Solar collapse driving upward into the oral circuit\". circleAt (compass.js) reads a person under CQ 41 into one of the nine; the record adds no edge. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "circle:4": {
+      "nm": "Greed",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "CIRCLES",
+          "key": "Greed",
+          "field": "p",
+          "quote": "Scarcity identity. Accumulation as self proof. Worth measured in possession.",
+          "source": "atuned_src/engine/data/compass.js"
+        },
+        {
+          "table": "CIRCLES",
+          "key": "Greed",
+          "field": "see",
+          "quote": "I measure how I am doing by what I have managed to keep.",
+          "source": "atuned_src/engine/data/compass.js"
+        }
+      ],
+      "d1": {
+        "definition": "Greed is the engine's name for this entry. The actual recorded wording is \"Scarcity identity. Accumulation as self proof. Worth measured in possession.\"; this is a source description inside this product, not an established clinical or astrological fact. The engine numbers it circle 4 of nine, governed by Possessiveness, with the sin Greed, and places it at \"Root locked in survival frequency\", which is product data and not an anatomical finding. Its own recognition line, in the person's voice, is \"I measure how I am doing by what I have managed to keep.\" The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/compass.js#CIRCLES:Greed exact table excerpt: \"Scarcity identity. Accumulation as self proof. Worth measured in possession.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5650-L5650: \"Nine circles. Nine compression states.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5655-L5655: \"Scarcity identity. Accumulation as self-proof.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {},
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Scarcity identity. Accumulation as self proof. Worth measured in possession.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"Scarcity identity. Accumulation as self proof. Worth measured in possession.\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Scarcity identity. Accumulation as self proof. Worth measured in possession.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response other than the recorded one, without borrowing a named opposite the source does not supply. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Scarcity identity. Accumulation as self proof. Worth measured in possession.\" rather than merely resembling the label Greed?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Greed: the available attestation is the current product table at atuned_src/engine/data/compass.js#CIRCLES:Greed, which says exactly \"Scarcity identity. Accumulation as self proof. Worth measured in possession.\". The engine numbers it circle 4 of nine, governed by Possessiveness, with the sin Greed, and places it at \"Root locked in survival frequency\", which is product data and not an anatomical finding. Its own recognition line, in the person's voice, is \"I measure how I am doing by what I have managed to keep.\" This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CIRCLES:Greed",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5650-L5650: \"Nine circles. Nine compression states.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5655-L5655: \"Scarcity identity. Accumulation as self-proof.\""
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Greed: CIRCLES row 4 names its governor Possessiveness and its seat text \"Root locked in survival frequency\". circleAt (compass.js) reads a person under CQ 41 into one of the nine; the record adds no edge. No parentage or anatomy is inferred from the name. The recorded phrase \"Scarcity identity. Accumulation as self proof. Worth measured in possession.\" is the field being interpreted, not a measured trait. No opposite is used: neither the engine nor the manuscript names one for this entry, so the record leaves d2 empty rather than write one. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CIRCLES:Greed",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for Greed: a possible gift is the useful intention behind \"Scarcity identity. Accumulation as self proof. Worth measured in possession.\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CIRCLES:Greed",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Greed: the engine inventory key is circle:4; CIRCLES row 4 names its governor Possessiveness and its seat text \"Root locked in survival frequency\". circleAt (compass.js) reads a person under CQ 41 into one of the nine; the record adds no edge. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "circle:5": {
+      "nm": "Wrath and sloth",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "CIRCLES",
+          "key": "Wrath and sloth",
+          "field": "p",
+          "quote": "Two exits for one suppressed charge. Wrath outward as attack, sloth inward as shutdown. Same origin.",
+          "source": "atuned_src/engine/data/compass.js"
+        },
+        {
+          "table": "CIRCLES",
+          "key": "Wrath and sloth",
+          "field": "see",
+          "quote": "I either go off, or I go flat. There is not much in between.",
+          "source": "atuned_src/engine/data/compass.js"
+        },
+        {
+          "table": "MIRROR",
+          "key": "CH",
+          "field": "upd",
+          "quote": "Grounded fire. Intensity moving through the body without destroying the container or the target.",
+          "source": "atuned_src/engine/data/compass.js"
+        }
+      ],
+      "d1": {
+        "definition": "Wrath and sloth is the engine's name for this entry. The actual recorded wording is \"Two exits for one suppressed charge. Wrath outward as attack, sloth inward as shutdown. Same origin.\"; this is a source description inside this product, not an established clinical or astrological fact. The engine numbers it circle 5 of nine, governed by Reactivity, with the sin Wrath and sloth, and places it at \"Solar, the fight or freeze split\", which is product data and not an anatomical finding. Its own recognition line, in the person's voice, is \"I either go off, or I go flat. There is not much in between.\" The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/compass.js#CIRCLES:Wrath and sloth exact table excerpt: \"Two exits for one suppressed charge. Wrath outward as attack, sloth inward as shutdown. Same origin.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5650-L5650: \"Nine circles. Nine compression states.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5656-L5656: \"Two expressions of the same suppressed charge.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "Read through its governor: Reactivity is the inverted pole of the mirror pair CH, whose coherent pole is Grounded Fire, \"Grounded fire. Intensity moving through the body without destroying the container or the target.\" This is a two step reading of engine data, not a counterpart the book names for the circle."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Two exits for one suppressed charge. Wrath outward as attack, sloth inward as shutdown. Same origin.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"Two exits for one suppressed charge. Wrath outward as attack, sloth inward as shutdown. Same origin.\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Two exits for one suppressed charge. Wrath outward as attack, sloth inward as shutdown. Same origin.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses read through its governor: reactivity is the inverted pole of the mirror pair ch, whose coherent pole is grounded fire, \"grounded fire. intensity moving through the body without destroying the container or the target.\" this is a two step reading of engine data, not a counterpart the book names for the circle. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Two exits for one suppressed charge. Wrath outward as attack, sloth inward as shutdown. Same origin.\" rather than merely resembling the label Wrath and sloth?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Wrath and sloth: the available attestation is the current product table at atuned_src/engine/data/compass.js#CIRCLES:Wrath and sloth, which says exactly \"Two exits for one suppressed charge. Wrath outward as attack, sloth inward as shutdown. Same origin.\". The engine numbers it circle 5 of nine, governed by Reactivity, with the sin Wrath and sloth, and places it at \"Solar, the fight or freeze split\", which is product data and not an anatomical finding. Its own recognition line, in the person's voice, is \"I either go off, or I go flat. There is not much in between.\" This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CIRCLES:Wrath and sloth",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5650-L5650: \"Nine circles. Nine compression states.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5656-L5656: \"Two expressions of the same suppressed charge.\""
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Wrath and sloth: CIRCLES row 5 names its governor Reactivity and its seat text \"Solar, the fight or freeze split\". circleAt (compass.js) reads a person under CQ 41 into one of the nine; the record adds no edge. No parentage or anatomy is inferred from the name. The recorded phrase \"Two exits for one suppressed charge. Wrath outward as attack, sloth inward as shutdown. Same origin.\" is the field being interpreted, not a measured trait. The opposite used here, \"Read through its governor: Reactivity is the inverted pole of the mirror pair CH, whose coherent pole is Grounded Fire, \"Grounded fire. Intensity moving through the body without destroying the container or the target.\" This is a two step reading of engine data, not a counterpart the book names for the circle.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CIRCLES:Wrath and sloth",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for Wrath and sloth: a possible gift is the useful intention behind \"Two exits for one suppressed charge. Wrath outward as attack, sloth inward as shutdown. Same origin.\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CIRCLES:Wrath and sloth",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Wrath and sloth: the engine inventory key is circle:5; CIRCLES row 5 names its governor Reactivity and its seat text \"Solar, the fight or freeze split\". circleAt (compass.js) reads a person under CQ 41 into one of the nine; the record adds no edge. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "circle:6": {
+      "nm": "Heresy",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "CIRCLES",
+          "key": "Heresy",
+          "field": "p",
+          "quote": "Ideological decoherence. Belief replacing direct experience. Doctrine as identity armour.",
+          "source": "atuned_src/engine/data/compass.js"
+        },
+        {
+          "table": "CIRCLES",
+          "key": "Heresy",
+          "field": "see",
+          "quote": "I already know how this works, and I stop listening once I have decided.",
+          "source": "atuned_src/engine/data/compass.js"
+        },
+        {
+          "table": "MIRROR",
+          "key": "RE",
+          "field": "upd",
+          "quote": "Love as the highest charge. The state every other frequency reorganises around, and the one that transmutes what it meets rather than opposing it.",
+          "source": "atuned_src/engine/data/compass.js"
+        }
+      ],
+      "d1": {
+        "definition": "Heresy is the engine's name for this entry. The actual recorded wording is \"Ideological decoherence. Belief replacing direct experience. Doctrine as identity armour.\"; this is a source description inside this product, not an established clinical or astrological fact. The engine numbers it circle 6 of nine, governed by Vengeance, with the sin Pride, and places it at \"Third eye locked, perception distorted by installed narrative\", which is product data and not an anatomical finding. Its own recognition line, in the person's voice, is \"I already know how this works, and I stop listening once I have decided.\" The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/compass.js#CIRCLES:Heresy exact table excerpt: \"Ideological decoherence. Belief replacing direct experience. Doctrine as identity armour.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5650-L5650: \"Nine circles. Nine compression states.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5657-L5657: \"Ideological decoherence. Belief system replacing direct experience.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "Read through its governor: Vengeance is the inverted pole of the mirror pair RE, whose coherent pole is Transmutation, \"Love as the highest charge. The state every other frequency reorganises around, and the one that transmutes what it meets rather than opposing it.\" This is a two step reading of engine data, not a counterpart the book names for the circle."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Ideological decoherence. Belief replacing direct experience. Doctrine as identity armour.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"Ideological decoherence. Belief replacing direct experience. Doctrine as identity armour.\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Ideological decoherence. Belief replacing direct experience. Doctrine as identity armour.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses read through its governor: vengeance is the inverted pole of the mirror pair re, whose coherent pole is transmutation, \"love as the highest charge. the state every other frequency reorganises around, and the one that transmutes what it meets rather than opposing it.\" this is a two step reading of engine data, not a counterpart the book names for the circle. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Ideological decoherence. Belief replacing direct experience. Doctrine as identity armour.\" rather than merely resembling the label Heresy?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Heresy: the available attestation is the current product table at atuned_src/engine/data/compass.js#CIRCLES:Heresy, which says exactly \"Ideological decoherence. Belief replacing direct experience. Doctrine as identity armour.\". The engine numbers it circle 6 of nine, governed by Vengeance, with the sin Pride, and places it at \"Third eye locked, perception distorted by installed narrative\", which is product data and not an anatomical finding. Its own recognition line, in the person's voice, is \"I already know how this works, and I stop listening once I have decided.\" This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CIRCLES:Heresy",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5650-L5650: \"Nine circles. Nine compression states.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5657-L5657: \"Ideological decoherence. Belief system replacing direct experience.\""
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Heresy: CIRCLES row 6 names its governor Vengeance and its seat text \"Third eye locked, perception distorted by installed narrative\". circleAt (compass.js) reads a person under CQ 41 into one of the nine; the record adds no edge. No parentage or anatomy is inferred from the name. The recorded phrase \"Ideological decoherence. Belief replacing direct experience. Doctrine as identity armour.\" is the field being interpreted, not a measured trait. The opposite used here, \"Read through its governor: Vengeance is the inverted pole of the mirror pair RE, whose coherent pole is Transmutation, \"Love as the highest charge. The state every other frequency reorganises around, and the one that transmutes what it meets rather than opposing it.\" This is a two step reading of engine data, not a counterpart the book names for the circle.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CIRCLES:Heresy",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for Heresy: a possible gift is the useful intention behind \"Ideological decoherence. Belief replacing direct experience. Doctrine as identity armour.\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CIRCLES:Heresy",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Heresy: the engine inventory key is circle:6; CIRCLES row 6 names its governor Vengeance and its seat text \"Third eye locked, perception distorted by installed narrative\". circleAt (compass.js) reads a person under CQ 41 into one of the nine; the record adds no edge. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "circle:7": {
+      "nm": "Violence",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "CIRCLES",
+          "key": "Violence",
+          "field": "p",
+          "quote": "Against others, against the self, against order. The pattern has escaped containment.",
+          "source": "atuned_src/engine/data/compass.js"
+        },
+        {
+          "table": "CIRCLES",
+          "key": "Violence",
+          "field": "see",
+          "quote": "Something in me wants to break it, and sometimes that something is me.",
+          "source": "atuned_src/engine/data/compass.js"
+        }
+      ],
+      "d1": {
+        "definition": "Violence is the engine's name for this entry. The actual recorded wording is \"Against others, against the self, against order. The pattern has escaped containment.\"; this is a source description inside this product, not an established clinical or astrological fact. The engine numbers it circle 7 of nine, governed by Violence, with the sin Wrath, and places it at \"Full system, no single anchor\", which is product data and not an anatomical finding. Its own recognition line, in the person's voice, is \"Something in me wants to break it, and sometimes that something is me.\" The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/compass.js#CIRCLES:Violence exact table excerpt: \"Against others, against the self, against order. The pattern has escaped containment.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5650-L5650: \"Nine circles. Nine compression states.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5658-L5658: \"The pattern has escaped containment.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {},
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Against others, against the self, against order. The pattern has escaped containment.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"Against others, against the self, against order. The pattern has escaped containment.\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Against others, against the self, against order. The pattern has escaped containment.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response other than the recorded one, without borrowing a named opposite the source does not supply. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Against others, against the self, against order. The pattern has escaped containment.\" rather than merely resembling the label Violence?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Violence: the available attestation is the current product table at atuned_src/engine/data/compass.js#CIRCLES:Violence, which says exactly \"Against others, against the self, against order. The pattern has escaped containment.\". The engine numbers it circle 7 of nine, governed by Violence, with the sin Wrath, and places it at \"Full system, no single anchor\", which is product data and not an anatomical finding. Its own recognition line, in the person's voice, is \"Something in me wants to break it, and sometimes that something is me.\" This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CIRCLES:Violence",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5650-L5650: \"Nine circles. Nine compression states.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5658-L5658: \"The pattern has escaped containment.\""
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Violence: CIRCLES row 7 names its governor Violence and its seat text \"Full system, no single anchor\". circleAt (compass.js) reads a person under CQ 41 into one of the nine; the record adds no edge. No parentage or anatomy is inferred from the name. The recorded phrase \"Against others, against the self, against order. The pattern has escaped containment.\" is the field being interpreted, not a measured trait. No opposite is used: neither the engine nor the manuscript names one for this entry, so the record leaves d2 empty rather than write one. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CIRCLES:Violence",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for Violence: a possible gift is the useful intention behind \"Against others, against the self, against order. The pattern has escaped containment.\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CIRCLES:Violence",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Violence: the engine inventory key is circle:7; CIRCLES row 7 names its governor Violence and its seat text \"Full system, no single anchor\". circleAt (compass.js) reads a person under CQ 41 into one of the nine; the record adds no edge. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "circle:8": {
+      "nm": "Fraud",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "CIRCLES",
+          "key": "Fraud",
+          "field": "p",
+          "quote": "Beautiful surface, serpentine beneath. Shine without a light source. The mask now runs everything.",
+          "source": "atuned_src/engine/data/compass.js"
+        },
+        {
+          "table": "CIRCLES",
+          "key": "Fraud",
+          "field": "see",
+          "quote": "What people meet is a version I run. It costs me nothing to be warm at them.",
+          "source": "atuned_src/engine/data/compass.js"
+        },
+        {
+          "table": "MIRROR",
+          "key": "PE",
+          "field": "upd",
+          "quote": "Clear seeing. Reality without overlay. The compositor running on present signal.",
+          "source": "atuned_src/engine/data/compass.js"
+        }
+      ],
+      "d1": {
+        "definition": "Fraud is the engine's name for this entry. The actual recorded wording is \"Beautiful surface, serpentine beneath. Shine without a light source. The mask now runs everything.\"; this is a source description inside this product, not an established clinical or astrological fact. The engine numbers it circle 8 of nine, governed by Fraud, with the sin Envy, and places it at \"Heart inverted, warmth performed rather than generated\", which is product data and not an anatomical finding. Its own recognition line, in the person's voice, is \"What people meet is a version I run. It costs me nothing to be warm at them.\" The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/compass.js#CIRCLES:Fraud exact table excerpt: \"Beautiful surface, serpentine beneath. Shine without a light source. The mask now runs everything.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5650-L5650: \"Nine circles. Nine compression states.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5659-L5659: \"Beautiful surface. Serpentine beneath.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "Read through its governor: Fraud is the inverted pole of the mirror pair PE, whose coherent pole is Discernment, \"Clear seeing. Reality without overlay. The compositor running on present signal.\" This is a two step reading of engine data, not a counterpart the book names for the circle."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Beautiful surface, serpentine beneath. Shine without a light source. The mask now runs everything.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"Beautiful surface, serpentine beneath. Shine without a light source. The mask now runs everything.\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Beautiful surface, serpentine beneath. Shine without a light source. The mask now runs everything.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses read through its governor: fraud is the inverted pole of the mirror pair pe, whose coherent pole is discernment, \"clear seeing. reality without overlay. the compositor running on present signal.\" this is a two step reading of engine data, not a counterpart the book names for the circle. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Beautiful surface, serpentine beneath. Shine without a light source. The mask now runs everything.\" rather than merely resembling the label Fraud?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Fraud: the available attestation is the current product table at atuned_src/engine/data/compass.js#CIRCLES:Fraud, which says exactly \"Beautiful surface, serpentine beneath. Shine without a light source. The mask now runs everything.\". The engine numbers it circle 8 of nine, governed by Fraud, with the sin Envy, and places it at \"Heart inverted, warmth performed rather than generated\", which is product data and not an anatomical finding. Its own recognition line, in the person's voice, is \"What people meet is a version I run. It costs me nothing to be warm at them.\" This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CIRCLES:Fraud",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5650-L5650: \"Nine circles. Nine compression states.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5659-L5659: \"Beautiful surface. Serpentine beneath.\""
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Fraud: CIRCLES row 8 names its governor Fraud and its seat text \"Heart inverted, warmth performed rather than generated\". circleAt (compass.js) reads a person under CQ 41 into one of the nine; the record adds no edge. No parentage or anatomy is inferred from the name. The recorded phrase \"Beautiful surface, serpentine beneath. Shine without a light source. The mask now runs everything.\" is the field being interpreted, not a measured trait. The opposite used here, \"Read through its governor: Fraud is the inverted pole of the mirror pair PE, whose coherent pole is Discernment, \"Clear seeing. Reality without overlay. The compositor running on present signal.\" This is a two step reading of engine data, not a counterpart the book names for the circle.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CIRCLES:Fraud",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for Fraud: a possible gift is the useful intention behind \"Beautiful surface, serpentine beneath. Shine without a light source. The mask now runs everything.\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CIRCLES:Fraud",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Fraud: the engine inventory key is circle:8; CIRCLES row 8 names its governor Fraud and its seat text \"Heart inverted, warmth performed rather than generated\". circleAt (compass.js) reads a person under CQ 41 into one of the nine; the record adds no edge. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "circle:9": {
+      "nm": "Treachery",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "CIRCLES",
+          "key": "Treachery",
+          "field": "p",
+          "quote": "Complete inversion. No flow, no movement, maximum resistance. Stasis at terminal velocity, not active evil.",
+          "source": "atuned_src/engine/data/compass.js"
+        },
+        {
+          "table": "CIRCLES",
+          "key": "Treachery",
+          "field": "see",
+          "quote": "I went against someone who trusted me, and I have not moved since.",
+          "source": "atuned_src/engine/data/compass.js"
+        }
+      ],
+      "d1": {
+        "definition": "Treachery is the engine's name for this entry. The actual recorded wording is \"Complete inversion. No flow, no movement, maximum resistance. Stasis at terminal velocity, not active evil.\"; this is a source description inside this product, not an established clinical or astrological fact. The engine numbers it circle 9 of nine, governed by Satan frozen, and places it at \"Full system locked, no circuit completing anywhere\", which is product data and not an anatomical finding. Its own recognition line, in the person's voice, is \"I went against someone who trusted me, and I have not moved since.\" The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/compass.js#CIRCLES:Treachery exact table excerpt: \"Complete inversion. No flow, no movement, maximum resistance. Stasis at terminal velocity, not active evil.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5650-L5650: \"Nine circles. Nine compression states.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5660-L5660: \"Complete inversion. All archetypes compounded.\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {},
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Complete inversion. No flow, no movement, maximum resistance. Stasis at terminal velocity, not active evil.\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"Complete inversion. No flow, no movement, maximum resistance. Stasis at terminal velocity, not active evil.\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Complete inversion. No flow, no movement, maximum resistance. Stasis at terminal velocity, not active evil.\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response other than the recorded one, without borrowing a named opposite the source does not supply. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Complete inversion. No flow, no movement, maximum resistance. Stasis at terminal velocity, not active evil.\" rather than merely resembling the label Treachery?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Treachery: the available attestation is the current product table at atuned_src/engine/data/compass.js#CIRCLES:Treachery, which says exactly \"Complete inversion. No flow, no movement, maximum resistance. Stasis at terminal velocity, not active evil.\". The engine numbers it circle 9 of nine, governed by Satan frozen, and places it at \"Full system locked, no circuit completing anywhere\", which is product data and not an anatomical finding. Its own recognition line, in the person's voice, is \"I went against someone who trusted me, and I have not moved since.\" This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CIRCLES:Treachery",
+              "tools/records.js#inventory",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5650-L5650: \"Nine circles. Nine compression states.\"",
+              "rebootos-sourcce/MOB-Manuscript index.html 24dea9c95112fe83073e58ef4cb14d7eb5de9928 L5660-L5660: \"Complete inversion. All archetypes compounded.\""
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Treachery: CIRCLES row 9 names its governor Satan frozen and its seat text \"Full system locked, no circuit completing anywhere\". circleAt (compass.js) reads a person under CQ 41 into one of the nine; the record adds no edge. No parentage or anatomy is inferred from the name. The recorded phrase \"Complete inversion. No flow, no movement, maximum resistance. Stasis at terminal velocity, not active evil.\" is the field being interpreted, not a measured trait. No opposite is used: neither the engine nor the manuscript names one for this entry, so the record leaves d2 empty rather than write one. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CIRCLES:Treachery",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for Treachery: a possible gift is the useful intention behind \"Complete inversion. No flow, no movement, maximum resistance. Stasis at terminal velocity, not active evil.\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/data/compass.js#CIRCLES:Treachery",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Treachery: the engine inventory key is circle:9; CIRCLES row 9 names its governor Satan frozen and its seat text \"Full system locked, no circuit completing anywhere\". circleAt (compass.js) reads a person under CQ 41 into one of the nine; the record adds no edge. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    }
+  }
+}

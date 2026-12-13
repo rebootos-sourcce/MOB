@@ -1,0 +1,1482 @@
+{
+  "schema_version": "1.0",
+  "status": "research-candidate-register",
+  "purpose": "Owner-directed research and provisional mapping layer for super-complex archetypes. Captures a nine-layer Inferno behavior vector, source-backed archetype motifs, and candidate traces into existing canonical ATUNED records. Does not create canonical hierarchy edges or diagnose real people.",
+  "provenance_rules": {
+    "R": "Directly supported by cited source or explicit owner ruling",
+    "I": "Interpretive candidate, not canonical relationship",
+    "G": "Unresolved or no exact match",
+    "no_promotion": "Do not promote I/G from lexical similarity, score, literary analogy, or public-figure speculation."
+  },
+  "owner_model": {
+    "super_complex_definition": "A specific combination of adversarial behaviors represented by an archetypal figure; components must be decomposable down to fetters and reconstructable upward with traceable relationships.",
+    "dante_inferno_as_structure": true,
+    "satan_vector": [
+      "disbelief / rejection of truth",
+      "perverted lust",
+      "overconsumption",
+      "greed",
+      "wrath",
+      "heresy",
+      "violence",
+      "fraud",
+      "betrayal"
+    ],
+    "satan_vector_status": "I",
+    "nervous_system_interpretation": "Owner model: Lucifer/Satan represents the integrated nine-layer adversarial configuration; frozen ice symbolizes a dysregulated nervous system locked into an adversarial state. Not a clinical conclusion from Dante scholarship.",
+    "dark_triad_rule": "Dark Triad remains a canonical hyper-complex. Do not retype it as a super-complex.",
+    "public_figure_mappings": "Examples discussed by owner remain hypotheses, not factual psychological assessments or canonical mappings.",
+    "angel_archetypes": "Schema supports constructive/angel archetypes and polarity links, but none are invented in this research pass.",
+    "constructive_archetypes": [
+      {
+        "id": "archetype.asha",
+        "name": "Asha",
+        "type": "constructive-principle",
+        "status": "I",
+        "note": "Source-backed truth/order principle; not an angel figure."
+      }
+    ]
+  },
+  "structure_contract": {
+    "entity_type": "super-complex-archetype",
+    "required_fields": [
+      "id",
+      "name",
+      "tradition",
+      "behavior_atoms",
+      "candidate_layers",
+      "downward_candidates",
+      "source_refs",
+      "status",
+      "record_kind",
+      "symbolic_or_literary_features"
+    ],
+    "downward_chain": [
+      "super-complex archetype",
+      "Inferno behavior layer(s)",
+      "hyper-complex",
+      "complex",
+      "saboteur",
+      "node",
+      "fetter"
+    ],
+    "relationship_fields": [
+      "from_id",
+      "to_id",
+      "target_type",
+      "relation",
+      "status",
+      "source_locator",
+      "rationale"
+    ],
+    "canonical_edge_policy": "Candidate relationships remain outside psyche_framework.relationships until source/owner ruling.",
+    "geometry": {
+      "coherence_match": "G: no defined mapping from numeric coherence to archetype-match percentage found in current canonical payload.",
+      "polarity": "G: angel/devil polarity pairings need owner-defined semantics and source-backed behavior vectors.",
+      "nervous_system_state": "I: owner model annotation, not a clinical measure."
+    },
+    "record_kind_values": [
+      "religious_or_mythic_figure",
+      "literary_mythic_figure",
+      "constructive_principle"
+    ],
+    "behavior_atom_separation": "Behavior atoms describe behaviors or values. Symbolic_or_literary_features describe narrative roles, iconography, and literary interpretation. Keep the owner's nine-layer Satan/Lucifer model hypothesis separate from source-backed Dante interpretation."
+  },
+  "inferno_layers": [
+    {
+      "layer": 1,
+      "owner_behavior": "disbelief / rejection of truth",
+      "dante_category": "Limbo",
+      "source_note": "Owner overlay: disbelief/rejection of truth. Dante's Circle 1 is Limbo, not a defined sin of disbelief.",
+      "figures": [],
+      "behavior_atoms": [
+        "disbelief",
+        "rejection of truth",
+        "refusal to recognize evidence"
+      ],
+      "source_refs": [
+        "https://danteworlds.laits.utexas.edu/textpopup/inf0000.html"
+      ],
+      "status": "I",
+      "candidate_trace": {
+        "nodes": [
+          {
+            "id": "node.013",
+            "name": "Disconnection",
+            "source_locator": "canon.json#/registers/nodes/12",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "node.037",
+            "name": "Judgment",
+            "source_locator": "canon.json#/registers/nodes/36",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "node.039",
+            "name": "Rebellion",
+            "source_locator": "canon.json#/registers/nodes/38",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "node.091",
+            "name": "Nihilism",
+            "source_locator": "canon.json#/registers/nodes/90",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          }
+        ],
+        "saboteurs": [
+          {
+            "id": "saboteur.017",
+            "name": "Skeptic",
+            "source_locator": "canon.json#/registers/saboteurs/16",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "saboteur.027",
+            "name": "Nihilist",
+            "source_locator": "canon.json#/registers/saboteurs/26",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "saboteur.023",
+            "name": "Cynic",
+            "source_locator": "canon.json#/registers/saboteurs/22",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          }
+        ],
+        "complexes": [
+          {
+            "id": "complex.016",
+            "name": "Meaning Withdrawal",
+            "source_locator": "canon.json#/registers/complexes/15",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "complex.018",
+            "name": "Cold Analysis",
+            "source_locator": "canon.json#/registers/complexes/17",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          }
+        ],
+        "hyper_complexes": []
+      },
+      "canonical_edges_created": 0
+    },
+    {
+      "layer": 2,
+      "owner_behavior": "perverted lust",
+      "dante_category": "Lust",
+      "source_note": "Desire that overrules restraint; Dante's Circle 2.",
+      "figures": [
+        "Minos"
+      ],
+      "behavior_atoms": [
+        "sexualized objectification",
+        "compulsive pursuit",
+        "instrumentalizing another"
+      ],
+      "source_refs": [
+        "https://danteworlds.laits.utexas.edu/textpopup/inf0000.html"
+      ],
+      "status": "I",
+      "candidate_trace": {
+        "nodes": [
+          {
+            "id": "node.018",
+            "name": "Lust",
+            "source_locator": "canon.json#/registers/nodes/17",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "node.023",
+            "name": "Hypersexuality",
+            "source_locator": "canon.json#/registers/nodes/22",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "node.025",
+            "name": "Manipulation through Emotion",
+            "source_locator": "canon.json#/registers/nodes/24",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "node.029",
+            "name": "Obsession",
+            "source_locator": "canon.json#/registers/nodes/28",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "node.028",
+            "name": "Infatuation",
+            "source_locator": "canon.json#/registers/nodes/27",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          }
+        ],
+        "saboteurs": [
+          {
+            "id": "saboteur.024",
+            "name": "Manipulator",
+            "source_locator": "canon.json#/registers/saboteurs/23",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "saboteur.031",
+            "name": "Enabler",
+            "source_locator": "canon.json#/registers/saboteurs/30",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "saboteur.005",
+            "name": "Pleaser",
+            "source_locator": "canon.json#/registers/saboteurs/4",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          }
+        ],
+        "complexes": [
+          {
+            "id": "complex.021",
+            "name": "Exploitation",
+            "source_locator": "canon.json#/registers/complexes/20",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          }
+        ],
+        "hyper_complexes": []
+      },
+      "canonical_edges_created": 0
+    },
+    {
+      "layer": 3,
+      "owner_behavior": "overconsumption",
+      "dante_category": "Gluttony",
+      "source_note": "Cerberus guards Circle 3, where gluttony is punished.",
+      "figures": [
+        "Cerberus"
+      ],
+      "behavior_atoms": [
+        "overconsumption",
+        "appetite without regulation",
+        "repetition despite consequence"
+      ],
+      "source_refs": [
+        "https://academic.oup.com/chicago-scholarship-online/book/22445/chapter-abstract/182724436"
+      ],
+      "status": "I",
+      "candidate_trace": {
+        "nodes": [
+          {
+            "id": "node.017",
+            "name": "Addiction",
+            "source_locator": "canon.json#/registers/nodes/16",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "node.012",
+            "name": "Compulsion",
+            "source_locator": "canon.json#/registers/nodes/11",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "node.018",
+            "name": "Lust",
+            "source_locator": "canon.json#/registers/nodes/17",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "node.009",
+            "name": "Possession",
+            "source_locator": "canon.json#/registers/nodes/8",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          }
+        ],
+        "saboteurs": [
+          {
+            "id": "saboteur.009",
+            "name": "Restless",
+            "source_locator": "canon.json#/registers/saboteurs/8",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "saboteur.005",
+            "name": "Pleaser",
+            "source_locator": "canon.json#/registers/saboteurs/4",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "saboteur.006",
+            "name": "Hyper-Achiever",
+            "source_locator": "canon.json#/registers/saboteurs/5",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          }
+        ],
+        "complexes": [
+          {
+            "id": "complex.013",
+            "name": "Scatter",
+            "source_locator": "canon.json#/registers/complexes/12",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          }
+        ],
+        "hyper_complexes": []
+      },
+      "canonical_edges_created": 0
+    },
+    {
+      "layer": 4,
+      "owner_behavior": "greed",
+      "dante_category": "Avarice and prodigality",
+      "source_note": "Dante pairs avarice with prodigality in Circle 4.",
+      "figures": [
+        "Plutus"
+      ],
+      "behavior_atoms": [
+        "hoarding",
+        "possessiveness",
+        "extractive accumulation",
+        "wasteful excess"
+      ],
+      "source_refs": [
+        "https://danteworlds.laits.utexas.edu/textpopup/inf0000.html"
+      ],
+      "status": "I",
+      "candidate_trace": {
+        "nodes": [
+          {
+            "id": "node.007",
+            "name": "Scarcity",
+            "source_locator": "canon.json#/registers/nodes/6",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "node.009",
+            "name": "Possession",
+            "source_locator": "canon.json#/registers/nodes/8",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "node.008",
+            "name": "Entitlement",
+            "source_locator": "canon.json#/registers/nodes/7",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          }
+        ],
+        "saboteurs": [
+          {
+            "id": "saboteur.002",
+            "name": "Controller",
+            "source_locator": "canon.json#/registers/saboteurs/1",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "saboteur.006",
+            "name": "Hyper-Achiever",
+            "source_locator": "canon.json#/registers/saboteurs/5",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "saboteur.024",
+            "name": "Manipulator",
+            "source_locator": "canon.json#/registers/saboteurs/23",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          }
+        ],
+        "complexes": [
+          {
+            "id": "complex.001",
+            "name": "Dominance Enforcement",
+            "source_locator": "canon.json#/registers/complexes/0",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "complex.004",
+            "name": "Narcissistic",
+            "source_locator": "canon.json#/registers/complexes/3",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          }
+        ],
+        "hyper_complexes": [
+          {
+            "id": "hyper-complex.004",
+            "name": "Machiavellianism",
+            "source_locator": "canon.json#/registers/hyper_complexes/3",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          }
+        ]
+      },
+      "canonical_edges_created": 0
+    },
+    {
+      "layer": 5,
+      "owner_behavior": "wrath",
+      "dante_category": "Wrath and sullenness",
+      "source_note": "Circle 5 includes active wrath and submerged/sullen hostility.",
+      "figures": [
+        "Phlegyas",
+        "Furies"
+      ],
+      "behavior_atoms": [
+        "attack",
+        "retaliation",
+        "hostility",
+        "suppressed resentment"
+      ],
+      "source_refs": [
+        "https://danteworlds.laits.utexas.edu/textpopup/inf0000.html"
+      ],
+      "status": "I",
+      "candidate_trace": {
+        "nodes": [
+          {
+            "id": "node.036",
+            "name": "Anger",
+            "source_locator": "canon.json#/registers/nodes/35",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "node.041",
+            "name": "Force",
+            "source_locator": "canon.json#/registers/nodes/40",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "node.004",
+            "name": "Control",
+            "source_locator": "canon.json#/registers/nodes/3",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "node.043",
+            "name": "Resentment",
+            "source_locator": "canon.json#/registers/nodes/42",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "node.037",
+            "name": "Judgment",
+            "source_locator": "canon.json#/registers/nodes/36",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          }
+        ],
+        "saboteurs": [
+          {
+            "id": "saboteur.021",
+            "name": "Aggressor",
+            "source_locator": "canon.json#/registers/saboteurs/20",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "saboteur.002",
+            "name": "Controller",
+            "source_locator": "canon.json#/registers/saboteurs/1",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "saboteur.011",
+            "name": "Judge",
+            "source_locator": "canon.json#/registers/saboteurs/10",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "saboteur.003",
+            "name": "Victim",
+            "source_locator": "canon.json#/registers/saboteurs/2",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          }
+        ],
+        "complexes": [
+          {
+            "id": "complex.001",
+            "name": "Dominance Enforcement",
+            "source_locator": "canon.json#/registers/complexes/0",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "complex.002",
+            "name": "Blame Displacement",
+            "source_locator": "canon.json#/registers/complexes/1",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "complex.006",
+            "name": "Antisocial",
+            "source_locator": "canon.json#/registers/complexes/5",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          }
+        ],
+        "hyper_complexes": [
+          {
+            "id": "hyper-complex.001",
+            "name": "Malignant Narcissism",
+            "source_locator": "canon.json#/registers/hyper_complexes/0",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "hyper-complex.003",
+            "name": "Psychopathy",
+            "source_locator": "canon.json#/registers/hyper_complexes/2",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          }
+        ]
+      },
+      "canonical_edges_created": 0
+    },
+    {
+      "layer": 6,
+      "owner_behavior": "heresy",
+      "dante_category": "Heresy",
+      "source_note": "Circle 6 concerns heresy. Keep it distinct from the owner's broader layer-1 'disbelief' overlay.",
+      "figures": [],
+      "behavior_atoms": [
+        "dogmatic denial",
+        "closed belief system",
+        "rejection of correction"
+      ],
+      "source_refs": [
+        "https://danteworlds.laits.utexas.edu/textpopup/inf0000.html"
+      ],
+      "status": "I",
+      "candidate_trace": {
+        "nodes": [
+          {
+            "id": "node.039",
+            "name": "Rebellion",
+            "source_locator": "canon.json#/registers/nodes/38",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "node.091",
+            "name": "Nihilism",
+            "source_locator": "canon.json#/registers/nodes/90",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "node.037",
+            "name": "Judgment",
+            "source_locator": "canon.json#/registers/nodes/36",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          }
+        ],
+        "saboteurs": [
+          {
+            "id": "saboteur.027",
+            "name": "Nihilist",
+            "source_locator": "canon.json#/registers/saboteurs/26",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "saboteur.017",
+            "name": "Skeptic",
+            "source_locator": "canon.json#/registers/saboteurs/16",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "saboteur.023",
+            "name": "Cynic",
+            "source_locator": "canon.json#/registers/saboteurs/22",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          }
+        ],
+        "complexes": [
+          {
+            "id": "complex.016",
+            "name": "Meaning Withdrawal",
+            "source_locator": "canon.json#/registers/complexes/15",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "complex.018",
+            "name": "Cold Analysis",
+            "source_locator": "canon.json#/registers/complexes/17",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          }
+        ],
+        "hyper_complexes": []
+      },
+      "canonical_edges_created": 0
+    },
+    {
+      "layer": 7,
+      "owner_behavior": "violence",
+      "dante_category": "Violence",
+      "source_note": "Circle 7 includes violence against others, self, and the divine/natural order.",
+      "figures": [
+        "Minotaur",
+        "Centaurs",
+        "Harpies"
+      ],
+      "behavior_atoms": [
+        "coercion",
+        "harm",
+        "self-destructive violence",
+        "domination by force"
+      ],
+      "source_refs": [
+        "https://danteworlds.laits.utexas.edu/textpopup/inf0000.html"
+      ],
+      "status": "I",
+      "candidate_trace": {
+        "nodes": [
+          {
+            "id": "node.036",
+            "name": "Anger",
+            "source_locator": "canon.json#/registers/nodes/35",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "node.041",
+            "name": "Force",
+            "source_locator": "canon.json#/registers/nodes/40",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "node.004",
+            "name": "Control",
+            "source_locator": "canon.json#/registers/nodes/3",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          }
+        ],
+        "saboteurs": [
+          {
+            "id": "saboteur.021",
+            "name": "Aggressor",
+            "source_locator": "canon.json#/registers/saboteurs/20",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "saboteur.002",
+            "name": "Controller",
+            "source_locator": "canon.json#/registers/saboteurs/1",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          }
+        ],
+        "complexes": [
+          {
+            "id": "complex.006",
+            "name": "Antisocial",
+            "source_locator": "canon.json#/registers/complexes/5",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "complex.001",
+            "name": "Dominance Enforcement",
+            "source_locator": "canon.json#/registers/complexes/0",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "complex.021",
+            "name": "Exploitation",
+            "source_locator": "canon.json#/registers/complexes/20",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          }
+        ],
+        "hyper_complexes": [
+          {
+            "id": "hyper-complex.003",
+            "name": "Psychopathy",
+            "source_locator": "canon.json#/registers/hyper_complexes/2",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "hyper-complex.001",
+            "name": "Malignant Narcissism",
+            "source_locator": "canon.json#/registers/hyper_complexes/0",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          }
+        ]
+      },
+      "canonical_edges_created": 0
+    },
+    {
+      "layer": 8,
+      "owner_behavior": "fraud",
+      "dante_category": "Fraud",
+      "source_note": "Circle 8's ten bolge distinguish multiple forms of fraud; Geryon is its emblematic figure.",
+      "figures": [
+        "Geryon"
+      ],
+      "behavior_atoms": [
+        "deceptive presentation",
+        "manipulation",
+        "instrumental flattery",
+        "corruption",
+        "false counsel",
+        "counterfeiting"
+      ],
+      "source_refs": [
+        "https://dante.princeton.edu/cgi-bin/dante/DispToynbeeByTitOrId.pl?INP_ID=212821",
+        "https://digitaldante.columbia.edu/dante/divine-comedy/inferno/inferno-11/inferno-11/"
+      ],
+      "status": "I",
+      "candidate_trace": {
+        "nodes": [
+          {
+            "id": "node.067",
+            "name": "Lying",
+            "source_locator": "canon.json#/registers/nodes/66",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "name": "Imposter",
+            "status": "G",
+            "rationale": "No exact canonical name match; semantic crosswalk required."
+          },
+          {
+            "id": "node.025",
+            "name": "Manipulation through Emotion",
+            "source_locator": "canon.json#/registers/nodes/24",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "node.037",
+            "name": "Judgment",
+            "source_locator": "canon.json#/registers/nodes/36",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          }
+        ],
+        "saboteurs": [
+          {
+            "id": "saboteur.024",
+            "name": "Manipulator",
+            "source_locator": "canon.json#/registers/saboteurs/23",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "saboteur.012",
+            "name": "Deflector",
+            "source_locator": "canon.json#/registers/saboteurs/11",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "saboteur.020",
+            "name": "Imposter",
+            "source_locator": "canon.json#/registers/saboteurs/19",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "saboteur.017",
+            "name": "Skeptic",
+            "source_locator": "canon.json#/registers/saboteurs/16",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          }
+        ],
+        "complexes": [
+          {
+            "id": "complex.005",
+            "name": "Machiavellian Tactics",
+            "source_locator": "canon.json#/registers/complexes/4",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "complex.021",
+            "name": "Exploitation",
+            "source_locator": "canon.json#/registers/complexes/20",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "complex.023",
+            "name": "Imposture",
+            "source_locator": "canon.json#/registers/complexes/22",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          }
+        ],
+        "hyper_complexes": [
+          {
+            "id": "hyper-complex.004",
+            "name": "Machiavellianism",
+            "source_locator": "canon.json#/registers/hyper_complexes/3",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "hyper-complex.003",
+            "name": "Psychopathy",
+            "source_locator": "canon.json#/registers/hyper_complexes/2",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          }
+        ]
+      },
+      "canonical_edges_created": 0
+    },
+    {
+      "layer": 9,
+      "owner_behavior": "betrayal",
+      "dante_category": "Treachery",
+      "source_note": "Circle 9 distinguishes betrayal of kin, political/civic community, guests, and benefactors; Lucifer is central in the frozen lake.",
+      "figures": [
+        "Lucifer / Satan"
+      ],
+      "behavior_atoms": [
+        "breach of special trust",
+        "betrayal of kin",
+        "betrayal of community",
+        "betrayal of guests",
+        "betrayal of benefactors"
+      ],
+      "source_refs": [
+        "https://danteworlds.laits.utexas.edu/circle9.html",
+        "https://academic.oup.com/chicago-scholarship-online/book/22445/chapter/182725812"
+      ],
+      "status": "I",
+      "candidate_trace": {
+        "nodes": [
+          {
+            "id": "node.052",
+            "name": "Betrayal",
+            "source_locator": "canon.json#/registers/nodes/51",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "node.009",
+            "name": "Possession",
+            "source_locator": "canon.json#/registers/nodes/8",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "node.043",
+            "name": "Resentment",
+            "source_locator": "canon.json#/registers/nodes/42",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "node.004",
+            "name": "Control",
+            "source_locator": "canon.json#/registers/nodes/3",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          }
+        ],
+        "saboteurs": [
+          {
+            "id": "saboteur.024",
+            "name": "Manipulator",
+            "source_locator": "canon.json#/registers/saboteurs/23",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "saboteur.012",
+            "name": "Deflector",
+            "source_locator": "canon.json#/registers/saboteurs/11",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "saboteur.021",
+            "name": "Aggressor",
+            "source_locator": "canon.json#/registers/saboteurs/20",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "saboteur.003",
+            "name": "Victim",
+            "source_locator": "canon.json#/registers/saboteurs/2",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          }
+        ],
+        "complexes": [
+          {
+            "id": "complex.021",
+            "name": "Exploitation",
+            "source_locator": "canon.json#/registers/complexes/20",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "complex.002",
+            "name": "Blame Displacement",
+            "source_locator": "canon.json#/registers/complexes/1",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "complex.005",
+            "name": "Machiavellian Tactics",
+            "source_locator": "canon.json#/registers/complexes/4",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          }
+        ],
+        "hyper_complexes": [
+          {
+            "id": "hyper-complex.003",
+            "name": "Psychopathy",
+            "source_locator": "canon.json#/registers/hyper_complexes/2",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "hyper-complex.004",
+            "name": "Machiavellianism",
+            "source_locator": "canon.json#/registers/hyper_complexes/3",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          },
+          {
+            "id": "hyper-complex.001",
+            "name": "Malignant Narcissism",
+            "source_locator": "canon.json#/registers/hyper_complexes/0",
+            "status": "I",
+            "rationale": "Owner-directed behavior candidate only; not a canonical edge."
+          }
+        ]
+      },
+      "canonical_edges_created": 0
+    }
+  ],
+  "archetypes": [
+    {
+      "id": "archetype.druj",
+      "name": "Druj",
+      "tradition": "Avestan / Zoroastrian",
+      "motif": "Falsehood, deceit, illusory or deceptive order.",
+      "behavior_atoms": [
+        "lying",
+        "deception",
+        "corrupting shared reality"
+      ],
+      "source_refs": [
+        "https://www.iranicaonline.org/articles/druj/"
+      ],
+      "source_motif_status": "R",
+      "owner_mapping_status": "I",
+      "candidate_layers": [
+        8
+      ],
+      "canonical_edges_created": 0,
+      "record_kind": "religious_or_mythic_figure",
+      "symbolic_or_literary_features": []
+    },
+    {
+      "id": "archetype.set",
+      "name": "Set / Seth",
+      "tradition": "Ancient Egyptian",
+      "motif": "Chaos, desert, storms, violence; also protector in some traditions.",
+      "behavior_atoms": [
+        "disruption",
+        "force",
+        "chaos"
+      ],
+      "source_refs": [
+        "https://www.britishmuseum.org/learn/schools/ages-7-11/ancient-egypt/ancient-egyptian-gods-and-goddesses"
+      ],
+      "source_motif_status": "R",
+      "owner_mapping_status": "I",
+      "candidate_layers": [
+        7
+      ],
+      "canonical_edges_created": 0,
+      "record_kind": "religious_or_mythic_figure",
+      "symbolic_or_literary_features": []
+    },
+    {
+      "id": "archetype.cerberus",
+      "name": "Cerberus",
+      "tradition": "Dante / classical",
+      "motif": "Guardian of Circle 3, gluttony.",
+      "behavior_atoms": [
+        "overconsumption",
+        "appetite without regulation"
+      ],
+      "source_refs": [
+        "https://academic.oup.com/chicago-scholarship-online/book/22445/chapter-abstract/182724436"
+      ],
+      "source_motif_status": "R",
+      "owner_mapping_status": "I",
+      "candidate_layers": [
+        3
+      ],
+      "canonical_edges_created": 0,
+      "record_kind": "literary_mythic_figure",
+      "symbolic_or_literary_features": []
+    },
+    {
+      "id": "archetype.geryon",
+      "name": "Geryon",
+      "tradition": "Dante / classical",
+      "motif": "Emblem of fraud; trustworthy-looking face contrasts with monstrous body.",
+      "behavior_atoms": [
+        "fraud",
+        "deceptive appearance",
+        "exploitation of trust"
+      ],
+      "source_refs": [
+        "https://dante.princeton.edu/cgi-bin/dante/DispToynbeeByTitOrId.pl?INP_ID=212821"
+      ],
+      "source_motif_status": "R",
+      "owner_mapping_status": "I",
+      "candidate_layers": [
+        8
+      ],
+      "canonical_edges_created": 0,
+      "record_kind": "literary_mythic_figure",
+      "symbolic_or_literary_features": []
+    },
+    {
+      "id": "archetype.asmodeus",
+      "name": "Asmodeus / Ashmedai",
+      "tradition": "Jewish, Christian, and Iranian-linked traditions",
+      "motif": "Traditions vary: destructive interference with marriage in Tobit; later lust associations; Aeshma has anger/rapine associations in some historical references.",
+      "behavior_atoms": [
+        "destructive interference",
+        "lust (tradition-dependent)",
+        "anger/rapine (tradition-dependent)"
+      ],
+      "source_refs": [
+        "https://www.ccel.org/ccel/schaff/encyc01.html?term=Asmodeus"
+      ],
+      "source_motif_status": "R",
+      "owner_mapping_status": "G",
+      "candidate_layers": [
+        2,
+        5
+      ],
+      "canonical_edges_created": 0,
+      "record_kind": "religious_or_mythic_figure",
+      "symbolic_or_literary_features": []
+    },
+    {
+      "id": "archetype.lucifer-satan",
+      "name": "Lucifer / Satan",
+      "tradition": "Dante / Christian literary tradition",
+      "motif": "Central frozen figure in Circle 9; treachery; wings sustain freezing wind.",
+      "behavior_atoms": [
+        "treachery",
+        "frozen immobilization (Dante image)",
+        "integrated all-layer adversarial configuration (owner model)"
+      ],
+      "source_refs": [
+        "https://danteworlds.laits.utexas.edu/circle9.html"
+      ],
+      "source_motif_status": "R",
+      "owner_mapping_status": "I",
+      "candidate_layers": [
+        9
+      ],
+      "canonical_edges_created": 0,
+      "record_kind": "literary_mythic_figure",
+      "symbolic_or_literary_features": [
+        "Dante's Satan is immobilized in the ice at the lowest region; this is a literary image, not a clinical nervous-system measure.",
+        "The integrated nine-layer adversarial configuration is the owner's model hypothesis, not a claim established by Dante scholarship."
+      ]
+    },
+    {
+      "id": "archetype.charon",
+      "name": "Charon",
+      "tradition": "Dante / classical",
+      "motif": "Ferryman across Acheron, not a simple guardian of a sin-circle.",
+      "behavior_atoms": [],
+      "source_refs": [
+        "https://danteworlds.laits.utexas.edu/textpopup/inf0000.html"
+      ],
+      "source_motif_status": "R",
+      "owner_mapping_status": "G",
+      "candidate_layers": [],
+      "canonical_edges_created": 0,
+      "record_kind": "literary_mythic_figure",
+      "symbolic_or_literary_features": [
+        "Threshold-crossing and transport role in the classical underworld tradition as adapted by Dante."
+      ]
+    },
+    {
+      "id": "archetype.minos",
+      "name": "Minos",
+      "tradition": "Dante / classical",
+      "motif": "Judge who assigns the damned to circles, not a simple circle-specific devil.",
+      "behavior_atoms": [],
+      "source_refs": [
+        "https://danteworlds.laits.utexas.edu/textpopup/inf0000.html"
+      ],
+      "source_motif_status": "R",
+      "owner_mapping_status": "I",
+      "candidate_layers": [],
+      "canonical_edges_created": 0,
+      "record_kind": "literary_mythic_figure",
+      "symbolic_or_literary_features": [
+        "Judge who classifies and assigns shades in Dante's infernal geography; literary function, not a behavior atom."
+      ]
+    },
+    {
+      "id": "archetype.ahriman",
+      "name": "Ahriman / Angra Mainyu",
+      "tradition": "Zoroastrian / Iranian",
+      "motif": "Hostile or destructive spirit; its role and relation to other divine/spiritual figures change across historical layers.",
+      "behavior_atoms": [
+        "destructive opposition",
+        "deception",
+        "worst thinking (source-context dependent)"
+      ],
+      "source_refs": [
+        "https://www.iranicaonline.org/articles/ahriman/",
+        "https://www.iranicaonline.org/articles/evil-i-in-ancient-iranian-religions/"
+      ],
+      "source_motif_status": "R",
+      "owner_mapping_status": "I",
+      "candidate_layers": [],
+      "canonical_edges_created": 0,
+      "qualification": "Do not collapse Ahriman into Dante's Lucifer or assume identical theology.",
+      "record_kind": "religious_or_mythic_figure",
+      "symbolic_or_literary_features": []
+    },
+    {
+      "id": "archetype.belial",
+      "name": "Belial",
+      "tradition": "Hebrew Bible / Second Temple Jewish / Christian",
+      "motif": "Originally a term associated with worthlessness, wickedness, or lawlessness; later texts use it as a name for Satan or an evil power.",
+      "behavior_atoms": [
+        "lawlessness",
+        "wickedness",
+        "destructive conduct"
+      ],
+      "source_refs": [
+        "https://www.biblegateway.com/resources/encyclopedia-of-the-bible/Belial",
+        "https://academic.oup.com/reference/62341/reference-article-abstract/554094632"
+      ],
+      "source_motif_status": "R",
+      "owner_mapping_status": "I",
+      "candidate_layers": [
+        6,
+        7
+      ],
+      "canonical_edges_created": 0,
+      "qualification": "Historical use varies; layer candidates are interpretive.",
+      "record_kind": "religious_or_mythic_figure",
+      "symbolic_or_literary_features": []
+    },
+    {
+      "id": "archetype.mammon",
+      "name": "Mammon",
+      "tradition": "Aramaic / Biblical / later Christian personification",
+      "motif": "Aramaic term for wealth or property; later traditions personify wealth as a master or demon of greed. Biblical use does not itself prove a separate wealth deity.",
+      "behavior_atoms": [
+        "wealth fixation",
+        "covetousness",
+        "wealth used for unscrupulous ends"
+      ],
+      "source_refs": [
+        "https://www.biblegateway.com/resources/encyclopedia-of-the-bible/Mammon",
+        "https://www.studylight.org/encyclopedias/eng/bri/m/mammon.html"
+      ],
+      "source_motif_status": "R",
+      "owner_mapping_status": "I",
+      "candidate_layers": [
+        4
+      ],
+      "canonical_edges_created": 0,
+      "qualification": "Keep the early lexical sense distinct from later personification.",
+      "record_kind": "religious_or_mythic_figure",
+      "symbolic_or_literary_features": []
+    },
+    {
+      "id": "archetype.beelzebul",
+      "name": "Beelzebul / Beelzebub",
+      "tradition": "Ancient Near Eastern / Jewish / Christian",
+      "motif": "A biblical and later demonological name with contested etymology and history; later Christian sources identify it with a prince of demons or Satan.",
+      "behavior_atoms": [],
+      "source_refs": [
+        "https://www.biblegateway.com/resources/encyclopedia-of-the-bible/Beelzebub-Beelzebul-Baalzebub",
+        "https://academic.oup.com/reference/62341/reference-article-abstract/554094632"
+      ],
+      "source_motif_status": "R",
+      "owner_mapping_status": "G",
+      "candidate_layers": [],
+      "canonical_edges_created": 0,
+      "qualification": "Insufficient source specificity for a distinct behavior vector; do not merge automatically with Satan.",
+      "record_kind": "religious_or_mythic_figure",
+      "symbolic_or_literary_features": [
+        "Adversarial authority is a later-tradition motif; the historical identity and interpretation remain tradition-dependent."
+      ]
+    },
+    {
+      "id": "archetype.asha",
+      "name": "Asha",
+      "tradition": "Avestan / Zoroastrian constructive principle",
+      "motif": "Truth, justice, righteousness, and cosmic/social order; conceptually opposed to Druj. This is a principle, not an angel figure.",
+      "behavior_atoms": [
+        "truthfulness",
+        "justice",
+        "right order",
+        "integrity"
+      ],
+      "source_refs": [
+        "https://www.iranicaonline.org/articles/druj/",
+        "https://www.iranicaonline.org/articles/ardwahist-av/"
+      ],
+      "source_motif_status": "R",
+      "owner_mapping_status": "I",
+      "candidate_layers": [],
+      "canonical_edges_created": 0,
+      "qualification": "Constructive counterpart candidate; do not force into an angel taxonomy.",
+      "record_kind": "constructive_principle",
+      "symbolic_or_literary_features": []
+    },
+    {
+      "id": "archetype.plutus",
+      "name": "Plutus",
+      "tradition": "Dante / classical",
+      "record_kind": "literary_mythic_figure",
+      "behavior_atoms": [
+        "avarice",
+        "prodigality",
+        "holding wealth too tightly",
+        "spending without measure"
+      ],
+      "symbolic_or_literary_features": [
+        "Guardian-symbol of Circle 4, which pairs avarice with prodigality; not a one-direction-only greed symbol."
+      ],
+      "source_refs": [
+        "https://danteworlds.laits.utexas.edu/circle4.html"
+      ],
+      "status": "I",
+      "canonical_edges_created": 0
+    },
+    {
+      "id": "archetype.phlegyas",
+      "name": "Phlegyas",
+      "tradition": "Dante / classical",
+      "record_kind": "literary_mythic_figure",
+      "behavior_atoms": [
+        "reactive anger"
+      ],
+      "symbolic_or_literary_features": [
+        "Boatman who transports Dante and Virgil across the Styx; his role is primarily narrative and threshold-related."
+      ],
+      "source_refs": [
+        "https://danteworlds.laits.utexas.edu/circle5.html"
+      ],
+      "status": "I",
+      "canonical_edges_created": 0
+    },
+    {
+      "id": "archetype.furies",
+      "name": "Furies",
+      "tradition": "Greek / Roman myth as adapted by Dante",
+      "record_kind": "literary_mythic_figure",
+      "behavior_atoms": [
+        "vengeance-seeking",
+        "threatening retaliation"
+      ],
+      "symbolic_or_literary_features": [
+        "Guarding/obstructing role at the walls of Dis; serpents and Medusa are literary imagery and must not be conflated with behavior atoms."
+      ],
+      "source_refs": [
+        "https://danteworlds.laits.utexas.edu/circle5.html"
+      ],
+      "status": "I",
+      "canonical_edges_created": 0
+    },
+    {
+      "id": "archetype.minotaur",
+      "name": "Minotaur",
+      "tradition": "Greek myth as adapted by Dante",
+      "record_kind": "literary_mythic_figure",
+      "behavior_atoms": [],
+      "symbolic_or_literary_features": [
+        "Danteworlds describes the Minotaur as guardian and likely symbol of the circle of violence; its bestial rage is a narrative feature."
+      ],
+      "source_refs": [
+        "https://danteworlds.laits.utexas.edu/circle7.html"
+      ],
+      "status": "I",
+      "canonical_edges_created": 0
+    },
+    {
+      "id": "archetype.centaurs",
+      "name": "Centaurs",
+      "tradition": "Greek myth as adapted by Dante",
+      "record_kind": "literary_mythic_figure",
+      "behavior_atoms": [
+        "violent assault",
+        "sexual coercion"
+      ],
+      "symbolic_or_literary_features": [
+        "In Dante's Circle 7 they patrol the river of blood and enforce assigned punishment; individual Centaurs vary in traditional characterization."
+      ],
+      "source_refs": [
+        "https://danteworlds.laits.utexas.edu/circle7.html"
+      ],
+      "status": "I",
+      "canonical_edges_created": 0
+    },
+    {
+      "id": "archetype.harpies",
+      "name": "Harpies",
+      "tradition": "Greek / Roman myth as adapted by Dante",
+      "record_kind": "literary_mythic_figure",
+      "behavior_atoms": [],
+      "symbolic_or_literary_features": [
+        "In Dante's forest of suicides they tear and eat leaves from the tree-souls, producing pain; this is a literary role, not a generalized behavior atom."
+      ],
+      "source_refs": [
+        "https://danteworlds.laits.utexas.edu/circle7.html"
+      ],
+      "status": "I",
+      "canonical_edges_created": 0
+    }
+  ],
+  "candidate_composition_examples": [
+    {
+      "id": "super-complex-candidate.satan",
+      "name": "Satan / Lucifer",
+      "behavior_vector": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "status": "I",
+      "meaning": "Owner-defined all-nine integrated adversarial archetype; not yet a scored or canonical relationship graph."
+    },
+    {
+      "id": "super-complex-candidate.geryon",
+      "name": "Geryon",
+      "behavior_vector": [
+        8
+      ],
+      "status": "I",
+      "meaning": "Fraud-focused archetype; full component expansion remains open."
+    },
+    {
+      "id": "super-complex-candidate.cerberus",
+      "name": "Cerberus",
+      "behavior_vector": [
+        3
+      ],
+      "status": "I",
+      "meaning": "Gluttony/overconsumption-focused archetype; owner noted additional components may be required."
+    }
+  ],
+  "open_gaps": [
+    {
+      "id": "PSY-SUPER-001",
+      "status": "G",
+      "gap": "Owner-defined super-complex schema and geometry are not fully specified.",
+      "close_when": "Capture owner fields and composition rules without blocking source-backed research."
+    },
+    {
+      "id": "PSY-SUPER-002",
+      "status": "G",
+      "gap": "Numeric coherence-to-archetype match semantics are undefined; coherence value 3 does not automatically mean 100% Lucifer match.",
+      "close_when": "Owner supplies formula, scale, and calibration basis."
+    },
+    {
+      "id": "PSY-SUPER-003",
+      "status": "G",
+      "gap": "Canonical saboteur-to-node composition remains unresolved; candidate paths cannot be traced to fetters as confirmed edges.",
+      "close_when": "Use source-supported links where present and preserve unresolved edges as G."
+    },
+    {
+      "id": "PSY-SUPER-004",
+      "status": "G",
+      "gap": "Constructive/angel archetype combinations and polarity pairings are not specified.",
+      "close_when": "Build separate constructive behavior vectors and explicit polarity links with provenance."
+    },
+    {
+      "id": "PSY-SUPER-005",
+      "status": "G",
+      "gap": "Some behavior atoms have no exact canonical node match; semantic crosswalk is needed.",
+      "close_when": "Review candidate labels against source definitions and record ruled mappings."
+    },
+    {
+      "id": "PSY-SUPER-006",
+      "status": "G",
+      "gap": "The owner-defined vector is a model overlay, not a one-to-one reproduction of Dante's circles. Literary figures can be symbols, judges, or transporters rather than behavioral exemplars.",
+      "close_when": "Keep literary roles distinct from behavior atoms and obtain owner ruling before converting a figure's narrative role into a behavioral component."
+    }
+  ],
+  "counts": {
+    "inferno_layers": 9,
+    "archetypes": 19,
+    "candidate_composition_examples": 3,
+    "canonical_edges_created": 0,
+    "owner_behavior_vector_length": 9,
+    "archetype_records": 19
+  }
+}

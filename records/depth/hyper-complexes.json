@@ -1,0 +1,1253 @@
+{
+  "about": "Source grounded, inferred four-pass research drafts. Every canonical quote is checked against the current engine. These records are not deployed or owner approved; see tests/scoped-depth.js for the exact coverage contract.",
+  "records": {
+    "hcx:Grandiosity": {
+      "nm": "Grandiosity",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "HCX_LIB",
+          "key": "Grandiosity",
+          "field": "d",
+          "quote": "the shape is held bigger than it is, and the gap is defended",
+          "source": "atuned_src/engine/data/nodes.js"
+        }
+      ],
+      "d1": {
+        "definition": "Grandiosity is the engine's name for this entry. The actual recorded wording is \"the shape is held bigger than it is, and the gap is defended\"; this is a source description inside this product, not an established clinical or astrological fact. The product also puts this family at Throat; the clinical-sounding examples in its sub field are internal labels, not diagnostic equivalences. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/nodes.js#HCX_LIB:Grandiosity exact table excerpt: \"the shape is held bigger than it is, and the gap is defended\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "Keep the useful capacity to respond while avoiding the extreme described as \"the shape is held bigger than it is, and the gap is defended\". This is an inferred behavioral contrast and requires observation."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"the shape is held bigger than it is, and the gap is defended\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"the shape is held bigger than it is, and the gap is defended\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"the shape is held bigger than it is, and the gap is defended\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses keep the useful capacity to respond while avoiding the extreme described as \"the shape is held bigger than it is, and the gap is defended\". this is an inferred behavioral contrast and requires observation. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"the shape is held bigger than it is, and the gap is defended\" rather than merely resembling the label Grandiosity?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Grandiosity: the available attestation is the current product table at atuned_src/engine/data/nodes.js#HCX_LIB:Grandiosity, which says exactly \"the shape is held bigger than it is, and the gap is defended\". The product also puts this family at Throat; the clinical-sounding examples in its sub field are internal labels, not diagnostic equivalences. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/nodes.js#HCX_LIB:Grandiosity",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Grandiosity: The family name Grandiosity is in HCX_LIB, and existing linked saboteurs are held in the engine; no diagnosis or new lower-level join is supplied here. No parentage or anatomy is inferred from the name. The recorded phrase \"the shape is held bigger than it is, and the gap is defended\" is the field being interpreted, not a measured trait. The opposite used here, \"Keep the useful capacity to respond while avoiding the extreme described as \"the shape is held bigger than it is, and the gap is defended\". This is an inferred behavioral contrast and requires observation.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/nodes.js#HCX_LIB:Grandiosity",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for Grandiosity: a possible gift is the useful intention behind \"the shape is held bigger than it is, and the gap is defended\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/data/nodes.js#HCX_LIB:Grandiosity",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Grandiosity: the engine inventory key is hcx:Grandiosity; The family name Grandiosity is in HCX_LIB, and existing linked saboteurs are held in the engine; no diagnosis or new lower-level join is supplied here. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "hcx:Predatory": {
+      "nm": "Predatory",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "HCX_LIB",
+          "key": "Predatory",
+          "field": "d",
+          "quote": "other people are read as terrain, and the move is made before it is felt",
+          "source": "atuned_src/engine/data/nodes.js"
+        }
+      ],
+      "d1": {
+        "definition": "Predatory is the engine's name for this entry. The actual recorded wording is \"other people are read as terrain, and the move is made before it is felt\"; this is a source description inside this product, not an established clinical or astrological fact. The product also puts this family at 3rd Eye; the clinical-sounding examples in its sub field are internal labels, not diagnostic equivalences. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/nodes.js#HCX_LIB:Predatory exact table excerpt: \"other people are read as terrain, and the move is made before it is felt\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "Keep the useful capacity to respond while avoiding the extreme described as \"other people are read as terrain, and the move is made before it is felt\". This is an inferred behavioral contrast and requires observation."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"other people are read as terrain, and the move is made before it is felt\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"other people are read as terrain, and the move is made before it is felt\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"other people are read as terrain, and the move is made before it is felt\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses keep the useful capacity to respond while avoiding the extreme described as \"other people are read as terrain, and the move is made before it is felt\". this is an inferred behavioral contrast and requires observation. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"other people are read as terrain, and the move is made before it is felt\" rather than merely resembling the label Predatory?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Predatory: the available attestation is the current product table at atuned_src/engine/data/nodes.js#HCX_LIB:Predatory, which says exactly \"other people are read as terrain, and the move is made before it is felt\". The product also puts this family at 3rd Eye; the clinical-sounding examples in its sub field are internal labels, not diagnostic equivalences. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/nodes.js#HCX_LIB:Predatory",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Predatory: The family name Predatory is in HCX_LIB, and existing linked saboteurs are held in the engine; no diagnosis or new lower-level join is supplied here. No parentage or anatomy is inferred from the name. The recorded phrase \"other people are read as terrain, and the move is made before it is felt\" is the field being interpreted, not a measured trait. The opposite used here, \"Keep the useful capacity to respond while avoiding the extreme described as \"other people are read as terrain, and the move is made before it is felt\". This is an inferred behavioral contrast and requires observation.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/nodes.js#HCX_LIB:Predatory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for Predatory: a possible gift is the useful intention behind \"other people are read as terrain, and the move is made before it is felt\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/data/nodes.js#HCX_LIB:Predatory",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Predatory: the engine inventory key is hcx:Predatory; The family name Predatory is in HCX_LIB, and existing linked saboteurs are held in the engine; no diagnosis or new lower-level join is supplied here. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "hcx:Collapse": {
+      "nm": "Collapse",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "HCX_LIB",
+          "key": "Collapse",
+          "field": "d",
+          "quote": "the structure gives way downward and stays down",
+          "source": "atuned_src/engine/data/nodes.js"
+        }
+      ],
+      "d1": {
+        "definition": "Collapse is the engine's name for this entry. The actual recorded wording is \"the structure gives way downward and stays down\"; this is a source description inside this product, not an established clinical or astrological fact. The product also puts this family at Root; the clinical-sounding examples in its sub field are internal labels, not diagnostic equivalences. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/nodes.js#HCX_LIB:Collapse exact table excerpt: \"the structure gives way downward and stays down\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "Keep the useful capacity to respond while avoiding the extreme described as \"the structure gives way downward and stays down\". This is an inferred behavioral contrast and requires observation."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"the structure gives way downward and stays down\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"the structure gives way downward and stays down\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"the structure gives way downward and stays down\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses keep the useful capacity to respond while avoiding the extreme described as \"the structure gives way downward and stays down\". this is an inferred behavioral contrast and requires observation. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"the structure gives way downward and stays down\" rather than merely resembling the label Collapse?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Collapse: the available attestation is the current product table at atuned_src/engine/data/nodes.js#HCX_LIB:Collapse, which says exactly \"the structure gives way downward and stays down\". The product also puts this family at Root; the clinical-sounding examples in its sub field are internal labels, not diagnostic equivalences. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/nodes.js#HCX_LIB:Collapse",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Collapse: The family name Collapse is in HCX_LIB, and existing linked saboteurs are held in the engine; no diagnosis or new lower-level join is supplied here. No parentage or anatomy is inferred from the name. The recorded phrase \"the structure gives way downward and stays down\" is the field being interpreted, not a measured trait. The opposite used here, \"Keep the useful capacity to respond while avoiding the extreme described as \"the structure gives way downward and stays down\". This is an inferred behavioral contrast and requires observation.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/nodes.js#HCX_LIB:Collapse",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for Collapse: a possible gift is the useful intention behind \"the structure gives way downward and stays down\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/data/nodes.js#HCX_LIB:Collapse",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Collapse: the engine inventory key is hcx:Collapse; The family name Collapse is in HCX_LIB, and existing linked saboteurs are held in the engine; no diagnosis or new lower-level join is supplied here. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "hcx:Unbending": {
+      "nm": "Unbending",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "HCX_LIB",
+          "key": "Unbending",
+          "field": "d",
+          "quote": "nothing is allowed out of its cell, including you",
+          "source": "atuned_src/engine/data/nodes.js"
+        }
+      ],
+      "d1": {
+        "definition": "Unbending is the engine's name for this entry. The actual recorded wording is \"nothing is allowed out of its cell, including you\"; this is a source description inside this product, not an established clinical or astrological fact. The product also puts this family at Solar; the clinical-sounding examples in its sub field are internal labels, not diagnostic equivalences. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/nodes.js#HCX_LIB:Unbending exact table excerpt: \"nothing is allowed out of its cell, including you\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "Keep the useful capacity to respond while avoiding the extreme described as \"nothing is allowed out of its cell, including you\". This is an inferred behavioral contrast and requires observation."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"nothing is allowed out of its cell, including you\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"nothing is allowed out of its cell, including you\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"nothing is allowed out of its cell, including you\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses keep the useful capacity to respond while avoiding the extreme described as \"nothing is allowed out of its cell, including you\". this is an inferred behavioral contrast and requires observation. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"nothing is allowed out of its cell, including you\" rather than merely resembling the label Unbending?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Unbending: the available attestation is the current product table at atuned_src/engine/data/nodes.js#HCX_LIB:Unbending, which says exactly \"nothing is allowed out of its cell, including you\". The product also puts this family at Solar; the clinical-sounding examples in its sub field are internal labels, not diagnostic equivalences. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/nodes.js#HCX_LIB:Unbending",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Unbending: The family name Unbending is in HCX_LIB, and existing linked saboteurs are held in the engine; no diagnosis or new lower-level join is supplied here. No parentage or anatomy is inferred from the name. The recorded phrase \"nothing is allowed out of its cell, including you\" is the field being interpreted, not a measured trait. The opposite used here, \"Keep the useful capacity to respond while avoiding the extreme described as \"nothing is allowed out of its cell, including you\". This is an inferred behavioral contrast and requires observation.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/nodes.js#HCX_LIB:Unbending",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for Unbending: a possible gift is the useful intention behind \"nothing is allowed out of its cell, including you\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/data/nodes.js#HCX_LIB:Unbending",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Unbending: the engine inventory key is hcx:Unbending; The family name Unbending is in HCX_LIB, and existing linked saboteurs are held in the engine; no diagnosis or new lower-level join is supplied here. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "hcx:Dysregulation": {
+      "nm": "Dysregulation",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "HCX_LIB",
+          "key": "Dysregulation",
+          "field": "d",
+          "quote": "the swing overshoots at both ends and never settles at the middle",
+          "source": "atuned_src/engine/data/nodes.js"
+        }
+      ],
+      "d1": {
+        "definition": "Dysregulation is the engine's name for this entry. The actual recorded wording is \"the swing overshoots at both ends and never settles at the middle\"; this is a source description inside this product, not an established clinical or astrological fact. The product also puts this family at Sacral; the clinical-sounding examples in its sub field are internal labels, not diagnostic equivalences. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/nodes.js#HCX_LIB:Dysregulation exact table excerpt: \"the swing overshoots at both ends and never settles at the middle\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "Keep the useful capacity to respond while avoiding the extreme described as \"the swing overshoots at both ends and never settles at the middle\". This is an inferred behavioral contrast and requires observation."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"the swing overshoots at both ends and never settles at the middle\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"the swing overshoots at both ends and never settles at the middle\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"the swing overshoots at both ends and never settles at the middle\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses keep the useful capacity to respond while avoiding the extreme described as \"the swing overshoots at both ends and never settles at the middle\". this is an inferred behavioral contrast and requires observation. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"the swing overshoots at both ends and never settles at the middle\" rather than merely resembling the label Dysregulation?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Dysregulation: the available attestation is the current product table at atuned_src/engine/data/nodes.js#HCX_LIB:Dysregulation, which says exactly \"the swing overshoots at both ends and never settles at the middle\". The product also puts this family at Sacral; the clinical-sounding examples in its sub field are internal labels, not diagnostic equivalences. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/nodes.js#HCX_LIB:Dysregulation",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Dysregulation: The family name Dysregulation is in HCX_LIB, and existing linked saboteurs are held in the engine; no diagnosis or new lower-level join is supplied here. No parentage or anatomy is inferred from the name. The recorded phrase \"the swing overshoots at both ends and never settles at the middle\" is the field being interpreted, not a measured trait. The opposite used here, \"Keep the useful capacity to respond while avoiding the extreme described as \"the swing overshoots at both ends and never settles at the middle\". This is an inferred behavioral contrast and requires observation.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/nodes.js#HCX_LIB:Dysregulation",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for Dysregulation: a possible gift is the useful intention behind \"the swing overshoots at both ends and never settles at the middle\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/data/nodes.js#HCX_LIB:Dysregulation",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Dysregulation: the engine inventory key is hcx:Dysregulation; The family name Dysregulation is in HCX_LIB, and existing linked saboteurs are held in the engine; no diagnosis or new lower-level join is supplied here. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "hcx:Dissociation": {
+      "nm": "Dissociation",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "HCX_LIB",
+          "key": "Dissociation",
+          "field": "d",
+          "quote": "the outline holds and there is nobody inside it",
+          "source": "atuned_src/engine/data/nodes.js"
+        }
+      ],
+      "d1": {
+        "definition": "Dissociation is the engine's name for this entry. The actual recorded wording is \"the outline holds and there is nobody inside it\"; this is a source description inside this product, not an established clinical or astrological fact. The product also puts this family at Crown; the clinical-sounding examples in its sub field are internal labels, not diagnostic equivalences. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/data/nodes.js#HCX_LIB:Dissociation exact table excerpt: \"the outline holds and there is nobody inside it\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "Keep the useful capacity to respond while avoiding the extreme described as \"the outline holds and there is nobody inside it\". This is an inferred behavioral contrast and requires observation."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"the outline holds and there is nobody inside it\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"the outline holds and there is nobody inside it\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"the outline holds and there is nobody inside it\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses keep the useful capacity to respond while avoiding the extreme described as \"the outline holds and there is nobody inside it\". this is an inferred behavioral contrast and requires observation. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"the outline holds and there is nobody inside it\" rather than merely resembling the label Dissociation?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Dissociation: the available attestation is the current product table at atuned_src/engine/data/nodes.js#HCX_LIB:Dissociation, which says exactly \"the outline holds and there is nobody inside it\". The product also puts this family at Crown; the clinical-sounding examples in its sub field are internal labels, not diagnostic equivalences. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/data/nodes.js#HCX_LIB:Dissociation",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Dissociation: The family name Dissociation is in HCX_LIB, and existing linked saboteurs are held in the engine; no diagnosis or new lower-level join is supplied here. No parentage or anatomy is inferred from the name. The recorded phrase \"the outline holds and there is nobody inside it\" is the field being interpreted, not a measured trait. The opposite used here, \"Keep the useful capacity to respond while avoiding the extreme described as \"the outline holds and there is nobody inside it\". This is an inferred behavioral contrast and requires observation.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/data/nodes.js#HCX_LIB:Dissociation",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for Dissociation: a possible gift is the useful intention behind \"the outline holds and there is nobody inside it\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/data/nodes.js#HCX_LIB:Dissociation",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Dissociation: the engine inventory key is hcx:Dissociation; The family name Dissociation is in HCX_LIB, and existing linked saboteurs are held in the engine; no diagnosis or new lower-level join is supplied here. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "hcxo:Dysregulation": {
+      "nm": "Numbness",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "FAM_POLE",
+          "key": "Dysregulation",
+          "field": "value",
+          "quote": "Numbness",
+          "source": "atuned_src/engine/core.js"
+        }
+      ],
+      "d1": {
+        "definition": "Numbness is the engine's name for this entry. The actual recorded wording is \"Numbness\"; this is a source description inside this product, not an established clinical or astrological fact. The engine names Numbness as the pole associated with Dysregulation; it gives no separate historical or clinical definition of this overshoot. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/core.js#FAM_POLE:Dysregulation exact table excerpt: \"Numbness\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "A proportionate expression can respond to context without staying fixed at Numbness or Dysregulation. This comparison is an inferred test, not a measured polarity."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Numbness\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"Numbness\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Numbness\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses a proportionate expression can respond to context without staying fixed at numbness or dysregulation. this comparison is an inferred test, not a measured polarity. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Numbness\" rather than merely resembling the label Numbness?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Numbness: the available attestation is the current product table at atuned_src/engine/core.js#FAM_POLE:Dysregulation, which says exactly \"Numbness\". The engine names Numbness as the pole associated with Dysregulation; it gives no separate historical or clinical definition of this overshoot. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/core.js#FAM_POLE:Dysregulation",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Numbness: The recorded FAM_POLE key is Dysregulation and its value is Numbness; the record does not claim a new hyper-complex or store another graph edge. No parentage or anatomy is inferred from the name. The recorded phrase \"Numbness\" is the field being interpreted, not a measured trait. The opposite used here, \"A proportionate expression can respond to context without staying fixed at Numbness or Dysregulation. This comparison is an inferred test, not a measured polarity.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/core.js#FAM_POLE:Dysregulation",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for Numbness: a possible gift is the useful intention behind \"Numbness\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/core.js#FAM_POLE:Dysregulation",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Numbness: the engine inventory key is hcxo:Dysregulation; The recorded FAM_POLE key is Dysregulation and its value is Numbness; the record does not claim a new hyper-complex or store another graph edge. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "hcxo:Collapse": {
+      "nm": "Mania",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "FAM_POLE",
+          "key": "Collapse",
+          "field": "value",
+          "quote": "Mania",
+          "source": "atuned_src/engine/core.js"
+        }
+      ],
+      "d1": {
+        "definition": "Mania is the engine's name for this entry. The actual recorded wording is \"Mania\"; this is a source description inside this product, not an established clinical or astrological fact. The engine names Mania as the pole associated with Collapse; it gives no separate historical or clinical definition of this overshoot. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/core.js#FAM_POLE:Collapse exact table excerpt: \"Mania\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "A proportionate expression can respond to context without staying fixed at Mania or Collapse. This comparison is an inferred test, not a measured polarity."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Mania\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"Mania\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Mania\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses a proportionate expression can respond to context without staying fixed at mania or collapse. this comparison is an inferred test, not a measured polarity. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Mania\" rather than merely resembling the label Mania?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Mania: the available attestation is the current product table at atuned_src/engine/core.js#FAM_POLE:Collapse, which says exactly \"Mania\". The engine names Mania as the pole associated with Collapse; it gives no separate historical or clinical definition of this overshoot. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/core.js#FAM_POLE:Collapse",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Mania: The recorded FAM_POLE key is Collapse and its value is Mania; the record does not claim a new hyper-complex or store another graph edge. No parentage or anatomy is inferred from the name. The recorded phrase \"Mania\" is the field being interpreted, not a measured trait. The opposite used here, \"A proportionate expression can respond to context without staying fixed at Mania or Collapse. This comparison is an inferred test, not a measured polarity.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/core.js#FAM_POLE:Collapse",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for Mania: a possible gift is the useful intention behind \"Mania\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/core.js#FAM_POLE:Collapse",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Mania: the engine inventory key is hcxo:Collapse; The recorded FAM_POLE key is Collapse and its value is Mania; the record does not claim a new hyper-complex or store another graph edge. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "hcxo:Unbending": {
+      "nm": "Indiscriminate",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "FAM_POLE",
+          "key": "Unbending",
+          "field": "value",
+          "quote": "Indiscriminate",
+          "source": "atuned_src/engine/core.js"
+        }
+      ],
+      "d1": {
+        "definition": "Indiscriminate is the engine's name for this entry. The actual recorded wording is \"Indiscriminate\"; this is a source description inside this product, not an established clinical or astrological fact. The engine names Indiscriminate as the pole associated with Unbending; it gives no separate historical or clinical definition of this overshoot. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/core.js#FAM_POLE:Unbending exact table excerpt: \"Indiscriminate\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "A proportionate expression can respond to context without staying fixed at Indiscriminate or Unbending. This comparison is an inferred test, not a measured polarity."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Indiscriminate\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"Indiscriminate\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Indiscriminate\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses a proportionate expression can respond to context without staying fixed at indiscriminate or unbending. this comparison is an inferred test, not a measured polarity. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Indiscriminate\" rather than merely resembling the label Indiscriminate?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Indiscriminate: the available attestation is the current product table at atuned_src/engine/core.js#FAM_POLE:Unbending, which says exactly \"Indiscriminate\". The engine names Indiscriminate as the pole associated with Unbending; it gives no separate historical or clinical definition of this overshoot. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/core.js#FAM_POLE:Unbending",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Indiscriminate: The recorded FAM_POLE key is Unbending and its value is Indiscriminate; the record does not claim a new hyper-complex or store another graph edge. No parentage or anatomy is inferred from the name. The recorded phrase \"Indiscriminate\" is the field being interpreted, not a measured trait. The opposite used here, \"A proportionate expression can respond to context without staying fixed at Indiscriminate or Unbending. This comparison is an inferred test, not a measured polarity.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/core.js#FAM_POLE:Unbending",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for Indiscriminate: a possible gift is the useful intention behind \"Indiscriminate\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/core.js#FAM_POLE:Unbending",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Indiscriminate: the engine inventory key is hcxo:Unbending; The recorded FAM_POLE key is Unbending and its value is Indiscriminate; the record does not claim a new hyper-complex or store another graph edge. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "hcxo:Predatory": {
+      "nm": "Enabling",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "FAM_POLE",
+          "key": "Predatory",
+          "field": "value",
+          "quote": "Enabling",
+          "source": "atuned_src/engine/core.js"
+        }
+      ],
+      "d1": {
+        "definition": "Enabling is the engine's name for this entry. The actual recorded wording is \"Enabling\"; this is a source description inside this product, not an established clinical or astrological fact. The engine names Enabling as the pole associated with Predatory; it gives no separate historical or clinical definition of this overshoot. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/core.js#FAM_POLE:Predatory exact table excerpt: \"Enabling\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "A proportionate expression can respond to context without staying fixed at Enabling or Predatory. This comparison is an inferred test, not a measured polarity."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Enabling\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"Enabling\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Enabling\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses a proportionate expression can respond to context without staying fixed at enabling or predatory. this comparison is an inferred test, not a measured polarity. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Enabling\" rather than merely resembling the label Enabling?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Enabling: the available attestation is the current product table at atuned_src/engine/core.js#FAM_POLE:Predatory, which says exactly \"Enabling\". The engine names Enabling as the pole associated with Predatory; it gives no separate historical or clinical definition of this overshoot. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/core.js#FAM_POLE:Predatory",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Enabling: The recorded FAM_POLE key is Predatory and its value is Enabling; the record does not claim a new hyper-complex or store another graph edge. No parentage or anatomy is inferred from the name. The recorded phrase \"Enabling\" is the field being interpreted, not a measured trait. The opposite used here, \"A proportionate expression can respond to context without staying fixed at Enabling or Predatory. This comparison is an inferred test, not a measured polarity.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/core.js#FAM_POLE:Predatory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for Enabling: a possible gift is the useful intention behind \"Enabling\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/core.js#FAM_POLE:Predatory",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Enabling: the engine inventory key is hcxo:Predatory; The recorded FAM_POLE key is Predatory and its value is Enabling; the record does not claim a new hyper-complex or store another graph edge. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "hcxo:Grandiosity": {
+      "nm": "Self-erasure",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "FAM_POLE",
+          "key": "Grandiosity",
+          "field": "value",
+          "quote": "Self-erasure",
+          "source": "atuned_src/engine/core.js"
+        }
+      ],
+      "d1": {
+        "definition": "Self-erasure is the engine's name for this entry. The actual recorded wording is \"Self-erasure\"; this is a source description inside this product, not an established clinical or astrological fact. The engine names Self-erasure as the pole associated with Grandiosity; it gives no separate historical or clinical definition of this overshoot. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/core.js#FAM_POLE:Grandiosity exact table excerpt: \"Self-erasure\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "A proportionate expression can respond to context without staying fixed at Self-erasure or Grandiosity. This comparison is an inferred test, not a measured polarity."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Self-erasure\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"Self-erasure\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Self-erasure\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses a proportionate expression can respond to context without staying fixed at self-erasure or grandiosity. this comparison is an inferred test, not a measured polarity. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Self-erasure\" rather than merely resembling the label Self-erasure?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Self-erasure: the available attestation is the current product table at atuned_src/engine/core.js#FAM_POLE:Grandiosity, which says exactly \"Self-erasure\". The engine names Self-erasure as the pole associated with Grandiosity; it gives no separate historical or clinical definition of this overshoot. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/core.js#FAM_POLE:Grandiosity",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Self-erasure: The recorded FAM_POLE key is Grandiosity and its value is Self-erasure; the record does not claim a new hyper-complex or store another graph edge. No parentage or anatomy is inferred from the name. The recorded phrase \"Self-erasure\" is the field being interpreted, not a measured trait. The opposite used here, \"A proportionate expression can respond to context without staying fixed at Self-erasure or Grandiosity. This comparison is an inferred test, not a measured polarity.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/core.js#FAM_POLE:Grandiosity",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for Self-erasure: a possible gift is the useful intention behind \"Self-erasure\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/core.js#FAM_POLE:Grandiosity",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Self-erasure: the engine inventory key is hcxo:Grandiosity; The recorded FAM_POLE key is Grandiosity and its value is Self-erasure; the record does not claim a new hyper-complex or store another graph edge. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    },
+    "hcxo:Dissociation": {
+      "nm": "Enmeshment",
+      "reviewState": "draft",
+      "ownerApproved": false,
+      "sourceStatus": "inferred",
+      "sourceEvidence": [
+        {
+          "table": "FAM_POLE",
+          "key": "Dissociation",
+          "field": "value",
+          "quote": "Enmeshment",
+          "source": "atuned_src/engine/core.js"
+        }
+      ],
+      "d1": {
+        "definition": "Enmeshment is the engine's name for this entry. The actual recorded wording is \"Enmeshment\"; this is a source description inside this product, not an established clinical or astrological fact. The engine names Enmeshment as the pole associated with Dissociation; it gives no separate historical or clinical definition of this overshoot. The source status is inferred: only the quoted wording is directly attested.",
+        "provenance": [
+          {
+            "source": "atuned_src/engine/core.js#FAM_POLE:Dissociation exact table excerpt: \"Enmeshment\"",
+            "class": "source-originated"
+          },
+          {
+            "source": "Inference: the scenario and alternative explanation are drafted from the source wording, not attested personal facts.",
+            "class": "editorial-hypothesis"
+          }
+        ]
+      },
+      "d2": {
+        "opposite": "A proportionate expression can respond to context without staying fixed at Enmeshment or Dissociation. This comparison is an inferred test, not a measured polarity."
+      },
+      "d3": {
+        "trigger": "Imagine an actual situation in which the recorded action \"Enmeshment\" would be tempting. Ask what happened just before the action and what the person wanted at that moment; neither the trigger nor the motive can be read from the label alone.",
+        "move": "One possible strategy is to act out the source wording \"Enmeshment\" when the observed situation calls for a choice. This is an inferred, testable description of conduct, not a statement that anybody does this.",
+        "payoff": "A plausible short-term benefit is relief, a sense of order, or progress. Which benefit is present must be asked of the person, not supplied by the model.",
+        "cost": "If repeated after it stops helping, that move could narrow choices or make communication harder. The cost is a hypothesis that an actual outcome can disprove.",
+        "scene": "For a concrete check, picture a meeting or conversation: a decision is due, and someone says or does something consistent with \"Enmeshment\". Record their exact words, the options available, the other person's response, and what changed afterwards. If those observations are absent, the scene is illustrative only and the record should not be applied to that person.",
+        "inversion": "At that choice point, pause, name the actual constraint, and choose one small response that expresses a proportionate expression can respond to context without staying fixed at enmeshment or dissociation. this comparison is an inferred test, not a measured polarity. Ask afterwards whether the action served the intended purpose and whether the other person experienced it differently.",
+        "counterexamples": [
+          {
+            "kind": "other-cause",
+            "text": "The same outward action could be a proportionate response to a real deadline, danger, or agreed role. Check the person's options and the outcome before treating this source label as the explanation."
+          }
+        ],
+        "neighbours": []
+      },
+      "d4": {
+        "recognition": [
+          "Does an observed event actually match the source wording \"Enmeshment\" rather than merely resembling the label Enmeshment?",
+          "Can the person choose a different response when the situation changes, and what happens when they do?"
+        ],
+        "disconfirmers": [
+          "In the next comparable situation, the person chooses a different response without pressure, and the predicted pattern does not recur even when the original cue is present.",
+          "The behavior appears only under a documented external requirement, and it stops when that requirement ends; an enduring internal pattern is not supported."
+        ],
+        "evidenceClass": {
+          "d1": "source-originated",
+          "d2": "editorial-hypothesis",
+          "d3": "editorial-hypothesis",
+          "d4": "editorial-hypothesis"
+        },
+        "researchPasses": [
+          {
+            "pass": "p1",
+            "title": "Historical identity and provenance",
+            "finding": "Historical and provenance read for Enmeshment: the available attestation is the current product table at atuned_src/engine/core.js#FAM_POLE:Dissociation, which says exactly \"Enmeshment\". The engine names Enmeshment as the pole associated with Dissociation; it gives no separate historical or clinical definition of this overshoot. This entry therefore does not claim a founding date, a clinical origin, or a traditional doctrine that the source does not document. Treat the product's label as its own taxonomy. A name shared with a historical tradition does not establish that the table reproduces that tradition.",
+            "sources": [
+              "atuned_src/engine/core.js#FAM_POLE:Dissociation",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "source-originated"
+          },
+          {
+            "pass": "p2",
+            "title": "Symbolic and technical construction",
+            "finding": "Symbolic and technical construction for Enmeshment: The recorded FAM_POLE key is Dissociation and its value is Enmeshment; the record does not claim a new hyper-complex or store another graph edge. No parentage or anatomy is inferred from the name. The recorded phrase \"Enmeshment\" is the field being interpreted, not a measured trait. The opposite used here, \"A proportionate expression can respond to context without staying fixed at Enmeshment or Dissociation. This comparison is an inferred test, not a measured polarity.\", is explicitly an editorial working contrast unless the source table directly names it. Inspect the actual table key before joining this record to any other; the depth file stores no joins, numerical thresholds, charge, or scoring instructions.",
+            "sources": [
+              "atuned_src/engine/core.js#FAM_POLE:Dissociation",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p3",
+            "title": "Gift, shadow and observable loop",
+            "finding": "Gift, shadow, and lived experience for Enmeshment: a possible gift is the useful intention behind \"Enmeshment\", but the source cannot tell us whether a given person's action was helpful. A possible stress loop begins with a situational cue, moves through the recorded conduct, gives a short-lived benefit, and may impose a cost if repeated beyond its usefulness. In a meeting, observe the exact action and consequence before interpreting motive. The healthy inversion keeps choice available. A real deadline or explicit responsibility can make the same action sensible; that is a direct counterexample, not a footnote.",
+            "sources": [
+              "atuned_src/engine/core.js#FAM_POLE:Dissociation",
+              "tools/records.js#inventory"
+            ],
+            "evidence": "editorial-hypothesis"
+          },
+          {
+            "pass": "p4",
+            "title": "ATUNED crosswalk and falsification",
+            "finding": "ATUNED crosswalk and falsification for Enmeshment: the engine inventory key is hcxo:Dissociation; The recorded FAM_POLE key is Dissociation and its value is Enmeshment; the record does not claim a new hyper-complex or store another graph edge. This draft contributes interpretation only: the build carries it as engine data (RECDEPTH_SCOPED) that no surface, reading or score reads, and it is not owner approved. Ask for consent before connecting a personal story to this label. Compare the recognition questions with observed actions and seek counterevidence, including a changed response under the same cue and a behavior that ends with an external constraint. If the evidence favors another cause, leave the identification open. No CQ, DQ, SQ, medical inference, or astrological score may be computed from this draft.",
+            "sources": [
+              "tools/records.js#inventory",
+              "atuned_src/MANIFEST#engine-data"
+            ],
+            "evidence": "editorial-hypothesis"
+          }
+        ]
+      }
+    }
+  }
+}

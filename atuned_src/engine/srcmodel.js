@@ -1,0 +1,333 @@
+/* ============================================================
+   SOURCE AI'S WORDS, WRITTEN BY A LANGUAGE MODEL: THE PURE HALF. Stage 7 of
+   the Source AI Companion plan (Source_AI_Companion_Plan_2026-12-03.md), his
+   yes to its Decision 1 on 4 December, DECISIONS.md "OVERRIDDEN, 4
+   December": "Yes, of course I want it flipped on. That's why I had it
+   designed. You shouldn't have to ask." The plan's privacy terms came with
+   the yes, and this file is the part of them that runs on the device and can
+   be proved headless (tests/srcmodel.js):
+
+     srcModelStrip     the name is removed on the device, before anything is
+                       sent, and an email, a long run of digits and anything
+                       shaped like an id go with it
+     srcModelEligible  which turns may be sent at all: only on a yes, only
+                       while the server says it is on, never under the safety
+                       door, never for a worked example, never past the cap,
+                       and only for the three kinds of turn srcModelKind
+                       names (said back, talk to Source AI, and the words in
+                       front of the reading's own question)
+     srcModelKind      which of the three, and so which fixed instruction the
+                       server adds (reboot-os src/talk.js, TALK_KINDS)
+     srcModelLead      the reading's question kept word for word, with the
+                       model's words only in front of it
+     srcModelBudget    the monthly cap per person, as the device remembers
+                       what the server last said it had left
+     srcModelConsent   a yes is a yes to the company it was given to: a
+                       different company named by the server asks again
+     srcModelTake      a reply is one paragraph of a few sentences, or it is
+                       not a reply
+
+   NO FETCH HERE, AND NO STORE. The request is ui/auth.js's (authTalk, the one
+   file in the product that calls fetch) and the remembered yes and month are
+   ui/storyui.js's, in the browser store and never in the record: Export
+   copies a record to the clipboard, and a consent written onto it would
+   travel to a device where nobody said yes. The engine stays host free and
+   hostfree.py says so.
+
+   WHAT THE MODEL'S LINE STILL HAS TO PASS IS NOT IN THIS FILE. Every line
+   Source AI shows, speaks or reads goes through srcLineOk (ui/storyui.js) and
+   srcVetLine (engine/qcheck.js), Stage 5, and a model's line is one of those
+   lines. Built first for exactly this: a model's sentence is read on the
+   device before anyone sees or hears it, and a line it holds is never shown;
+   the turn is answered from the offline composers instead.
+   ============================================================ */
+
+/* The server's own bound, src/talk.js TALK_MAX_CHARS, mirrored so a turn it
+   will refuse is never sent. A spoken turn is a few sentences; a turn past
+   this is answered offline, which is what it would have been anyway. */
+var SRC_MODEL_MAX_TURN=600;
+/* and the longest reply the app will draw, src/talk.js TALK_MAX_REPLY */
+var SRC_MODEL_MAX_REPLY=280;
+/* WHAT A REMOVED DETAIL BECOMES. One placeholder per kind, in brackets, so
+   the model is told (src/talk.js's fixed instructions) that a bracket is a
+   thing taken out and is never to be guessed at. A reply that carries a
+   bracket back is not shown, srcModelTake. */
+var SRC_MODEL_PH={name:'[name]', email:'[email]', number:'[number]', id:'[id]'};
+/* THE DEFAULT NAME IS NOT A NAME. blankProfile writes "New profile" until a
+   person types one, and taking "New" and "profile" out of what they say
+   would damage their sentence to protect nothing. */
+var SRC_MODEL_NOT_NAMES=['new profile','you'];
+/* NAMES THAT ARE ALSO WORDS. A person called Hope who writes "I hope it
+   stops" has not said their name, and "I [name] it stops" is a sentence the
+   model cannot answer. So for these a name is taken out only where it is
+   written as a name, with a capital: "Hope said no" loses it, "I hope"
+   keeps it. Every other name is taken out however it is written, because a
+   name typed in lower case is still the name. Over removal is the safe
+   failure: a sentence with a word missing still reaches no one with a name
+   in it. */
+var SRC_MODEL_WORD_NAMES=['hope','will','joy','grace','faith','may','june','april','august','rose','mark','bill','sky',
+ 'summer','dawn','rich','art','guy','frank','ray','pat','sue','max','chance','honor','honour','iris','ivy','lily',
+ 'jack','rob','drew','sunny','storm','autumn','winter','crystal','amber','ruby','pearl','violet','hunter','miles',
+ 'christian','harmony','destiny','melody','skye','page','reed','wade','dean','gene','don','penny','robin','jay'];
+
+function srcModelEsc(s){return String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
+/* every piece of a name worth taking out: each word of the profile's name and
+   of who.first, who.middle and who.last, two letters or longer, once each,
+   longest first so "Mary Ann" is taken out before "Mary" could leave "Ann" */
+function srcModelNameParts(names){
+ var seen={}, out=[];
+ (names||[]).forEach(function(n){
+  var s=String(n==null?'':n).trim(); if(!s||SRC_MODEL_NOT_NAMES.indexOf(s.toLowerCase())>=0)return;
+  s.split(/[^\p{L}\p{M}'’-]+/u).forEach(function(w){
+   w=w.replace(/^['’-]+|['’-]+$/g,'');
+   if([...w].length<2)return;
+   var k=w.toLowerCase(); if(seen[k])return; seen[k]=1; out.push(w);});});
+ return out.sort(function(a,b){return b.length-a.length;});}
+
+/* WHO, read off the open record and the sign in, as plain values. Pure: the
+   caller hands in the record and the session, the page's own CURP and
+   authSession(), so the test can hand in any. ids are values that must never
+   leave even if a person pasted one: the record's own id and, signed in, the
+   email the account is under. */
+function srcModelWho(profile,session){
+ var p=profile||{}, w=p.who||{};
+ return {names:[p.name,w.first,w.middle,w.last],
+  emails:session&&session.email?[session.email]:[],
+  ids:[p.id,session&&session.token].filter(function(x){return typeof x==='string'&&x.length>=6;})};}
+
+/* THE NAME IS REMOVED ON THE DEVICE. Answers {text, removed}, removed being
+   how many things were taken out, which the gate reads and the page never
+   prints. The order matters: an email first, because the name is often in
+   the address and taking the name out first would leave half an address;
+   then the exact ids; then anything shaped like an id or a token; then long
+   runs of digits; then the name. */
+function srcModelStrip(text,who){
+ who=who||{};
+ var s=String(text==null?'':text), n=0;
+ var put=function(re,ph){s=s.replace(re,function(){n++; return ph;});};
+ put(/[^\s@<>()"]+@[^\s@<>()"]+\.[^\s@<>()".,;:!?]+/g,SRC_MODEL_PH.email);
+ (who.emails||[]).forEach(function(e){if(e)put(new RegExp(srcModelEsc(e),'gi'),SRC_MODEL_PH.email);});
+ (who.ids||[]).forEach(function(i){if(i)put(new RegExp(srcModelEsc(i),'g'),SRC_MODEL_PH.id);});
+ /* the server's own id shape (prefix, underscore, base64url) and any long
+    run of letters and digits with both in it, which no word a person says
+    is: a session token, a device code, a research id pasted by mistake */
+ put(/\b[a-z]{1,10}_[A-Za-z0-9_-]{10,}\b/g,SRC_MODEL_PH.id);
+ put(/\b(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[A-Za-z])[A-Za-z0-9_-]{20,}\b/g,SRC_MODEL_PH.id);
+ /* a phone number, a card, an account number: seven digits or more, with
+    the spaces, dots and dashes people write them with. "I slept 8 hours"
+    and "in 2019" are left alone. */
+ s=s.replace(/\+?\d[\d\s().-]{4,}\d/g,function(m){
+  if(m.replace(/\D/g,'').length<7)return m;
+  n++; return SRC_MODEL_PH.number;});
+ srcModelNameParts(who.names).flatMap(function(w){return Array.from(new Set([w,w.normalize('NFC'),w.normalize('NFD')]));}).forEach(function(w){
+  var word=SRC_MODEL_WORD_NAMES.indexOf(w.toLowerCase())>=0;
+  var re=new RegExp('(^|[^\\p{L}\\p{M}\\p{N}])('+srcModelEsc(w)+')((?:[\'’]s)?)(?=$|[^\\p{L}\\p{M}\\p{N}])','giu');
+  s=s.replace(re,function(m,pre,hit,poss){
+   if(word&&hit.charAt(0)===hit.charAt(0).toLowerCase())return m;
+   n++; return pre+SRC_MODEL_PH.name+poss;});});
+ return {text:s, removed:n};}
+
+/* WHICH TURNS THE MODEL WRITES, AND WHY THE REST STAY ON THE DEVICE.
+   Widened 5 December, the owner's words: "I don't want it to pick from the
+   canned. I want source to be lucid and have its own identity, but to be
+   guided by these questions. When I come into the software, I want it to
+   feel like I'm having a conversation with a friend, not a robot." The
+   first cut sent said back turns only (DECISIONS.md, Stage 7, a team's pick
+   and not a ruling of his), so a hello, a thanks, a goodbye and every one of
+   the reading's questions still read from a fixed list. Three kinds go now,
+   each with its own fixed instruction on the server, never the caller's:
+
+     say     a turn Source AI answers by saying it back (listen, no act)
+     social  talk to Source AI rather than about their life, which a friend
+             answers in kind: a hello, a thanks, a goodbye, a sorry, "can you
+             hear me", "let's talk about something else" (SRC_MODEL_SOCIAL)
+     lead    the reading's own question (ask). The question is the app's and
+             is kept word for word, because it drives the walk, is what the
+             verdict rows answer and is logged as asked; the model writes only
+             the words in front of it, and asks nothing itself (srcModelLead)
+
+   WHAT STAYS ON THE DEVICE, each for a reason a model cannot meet:
+     the safety door                the product's own door, never a model's
+     venting, Move on, "just        the person asked not to be engaged, and
+       listen"                      their words are not sent out to be
+                                    answered at more length
+     "no advice", "leave that       the person's own refusals: they are owed
+       unanswered", "keep going"    exactly that acknowledgement
+     a question about Source AI     "can you diagnose me", "why do I keep
+       (act ask)                    doing that", "is that weird": each asks
+                                    for the diagnosis, the cause or the grade
+                                    the server's rules forbid, so the fixed
+                                    statement of what Source AI does not do
+                                    is the answer, and what Source AI is must
+                                    be said truly, which a model does not know
+     "yes", "what do you mean",     one turn travels and nothing before it
+       "that's not it", "you keep   (the narrowest reading of the plan), so a
+       saying that"                 model sees "yes" or "not that one" with no
+       (brief, clarify, reject,     idea what it answers; the composers read
+       complain)                    the line it refers to
+     a reflection on earlier        built from earlier entries, which never
+       entries                      leave; a model's line could not carry it
+
+   Answers 'say', 'social', 'lead' or '' (the turn stays offline). */
+var SRC_MODEL_SOCIAL=['greet','thanks','bye','sorry','check','shift'];
+function srcModelKind(o){
+ o=o||{};
+ if(!o.said||o.reflect)return '';
+ if(o.move==='listen')return !o.act?'say':(SRC_MODEL_SOCIAL.indexOf(o.act)>=0?'social':'');
+ if(o.move==='ask'&&!o.act)return 'lead';
+ return '';}
+/* WHICH TURNS MAY LEAVE. Answers '' when this one may, or the reason it may
+   not, one word each, so the page and the gate read the same answer:
+     consent  no yes on this device, to this company
+     off      the server says written replies are not on, or has not said
+     example  a worked example is open, which is nobody's own words
+     safe     the safety door is up: those words never leave, and the door
+              is the product's own, never a model's
+     cap      this month's turns are spent
+     move     not one of srcModelKind's three, or one Source AI had chosen
+              to answer with silence
+     empty    nothing to send
+     long     more than the server takes */
+function srcModelEligible(o){
+ o=o||{};
+ if(o.consent!=='yes')return 'consent';
+ if(o.on!==true)return 'off';
+ if(o.example)return 'example';
+ if(o.safe)return 'safe';
+ if(o.capped)return 'cap';
+ if(!srcModelKind(o))return 'move';
+ var t=String(o.text==null?'':o.text).trim();
+ if(!t)return 'empty';
+ if(t.length>SRC_MODEL_MAX_TURN)return 'long';
+ return '';}
+/* THE WORDS IN FRONT OF THE READING'S QUESTION. The model's line, already
+   through srcModelTake, then the app's own question exactly as the composer
+   wrote it. A model line that asks anything is refused, so the person is
+   never handed two questions at once. '' means the offline line stands. */
+function srcModelLead(line,ask){
+ var a=String(ask==null?'':ask).trim(), s=String(line==null?'':line).trim();
+ if(!a||!s||/\?/.test(s))return '';
+ if(!/[.!]$/.test(s))s+='.';
+ return s+' '+a;}
+
+/* THE MONTH, UTC, the server's own key (src/talk.js monthOf), so the device
+   and the server turn the month over at the same moment */
+function srcModelMonth(ms){var d=new Date(ms); return d.getUTCFullYear()*12+d.getUTCMonth();}
+/* THE CAP AS THE DEVICE KNOWS IT. The server is the one that counts and the
+   one that refuses; this remembers what it last said, {month, left}, so a
+   device that has spent its month stops asking and says why, instead of
+   sending a turn every time only to be refused. A new month is a new
+   budget: what the device remembers about last month says nothing. */
+function srcModelCapped(b,month){
+ return !!b&&b.month===month&&typeof b.left==='number'&&b.left<=0;}
+function srcModelBudget(month,left){
+ return {month:month, left:Math.max(0,Math.floor(+left||0))};}
+
+/* A YES IS A YES TO A NAMED COMPANY. The consent sentence names who receives
+   the words (the server says, GET /v1/talk), and if the owner later moves to
+   another company the person has not agreed to that one, so they are asked
+   again. A no stays a no whoever is named: nobody is asked twice after
+   saying no, and the switch beside the conversation is where it changes. */
+function srcModelConsent(stored,by){
+ if(!stored||typeof stored!=='object')return '';
+ if(stored.c==='no')return 'no';
+ /* Version 2 grants only the current redacted utterance. Local earlier entries
+    and outbound session/history context need separate, affirmative grants. */
+ if(stored.c==='yes'&&stored.v===2&&by&&stored.by===by&&stored.scopes&&
+    stored.scopes.utterance===true)return 'yes';
+ return '';}
+/* THE SECOND GRANT, CQAI-003's own separation of scopes. A yes to the first
+   sentence (srcModelConsent) is a yes to the current turn alone; sending the
+   turns before it is new data leaving the device that sentence never named,
+   so it stays off until its own switch is on, under the same utterance yes
+   (a session grant with no utterance grant is not a grant: revoking the
+   first silently revokes the second too, never leaving a stale 'session' on
+   its own). Answers true only on an unambiguous yes to both. */
+function srcModelConsentSession(stored,by){
+ return srcModelConsent(stored,by)==='yes'&&!!stored&&!!stored.scopes&&stored.scopes.session===true;}
+
+/* A REPLY, OR NOT. Trimmed; the quotation marks a model sometimes wraps its
+   answer in come off; a dash used as punctuation becomes a comma, since this
+   product writes none (CLAUDE.md, voice) and the instruction not to is not a
+   guarantee. Refused, so the turn is answered offline: empty, more than one
+   paragraph, longer than a reply, or carrying back one of the brackets the
+   strip put in, which would print "[name]" at a person. Nothing else in the
+   words is changed: whether they may be shown is srcVetLine's to say. */
+function srcModelTake(raw,recovery){
+ var s=typeof raw==='string'?raw.trim():'';
+ var q=s.match(/^["“‘'](.*)["”’']$/);
+ if(q)s=q[1].trim();
+ s=s.replace(/\s*[\u2014\u2013]\s*/g,', ').replace(/\s+-\s+/g,', ');
+ if(!s||/[\r\n]/.test(s)||s.length>(recovery?SRC_MODEL_MAX_TURN:SRC_MODEL_MAX_REPLY)||/\[[a-z]+\]/i.test(s))return '';
+ return s;}
+
+/* A narrow dialogue guard for negotiated recovery, not a semantic judge.
+   A question is not answered by playing it back. Preserve deliberate
+   quotation requests and all other non-identical, potentially useful lines.
+   Any trimmed remainder still has to pass the original evidence gate. */
+function srcModelDialogueLine(line,current,act,previous){
+ var s=String(line||'').trim(),u=String(current||'').trim();
+ if(['question','explain','clarify','complain'].indexOf(act)<0||!u||!s)return {line:s,reason:''};
+ if(act!=='complain'&&/^(?:(?:(?:can|could|would|will) you\s+)?please\s+|(?:can|could|would|will) you\s+)?(?:repeat|quote|say back|read back)\b/i.test(u))return {line:s,reason:''};
+ var norm=function(v){return String(v||'').normalize('NFKC').toLowerCase().replace(/[’‘]/g,"'").replace(/[^\p{L}\p{N}']+/gu,' ').trim();};
+ var key=norm(u),reply=norm(s),prior=norm(previous);
+ // Short explicit questions also require an answer; retain ordinary short affirmations.
+ var questionMark=/[?？]$/.test(u),shortQuestion=act==='question'&&/^(?:why|how|what|when|where|who|which|whose|whom|can you|could you|do you|does that|is it)(?:\s|$)/.test(key);
+ // Match the explicit short request forms already classified by srcRecoveryAct.
+ var shortExplanation=act==='explain'&&/^(?:explain|define|compare)(?:\s|$)/.test(key);
+ var eligible=!!key&&(key.split(/\s+/).length>=3||questionMark||shortQuestion||shortExplanation);
+ if((eligible&&reply===key)||(act==='complain'&&prior&&reply===prior))return {line:'',reason:'echo_hold'};
+ // Consume repeated literal prefixes, not paraphrases. Every remainder still goes through the door.
+ if(eligible&&(questionMark||shortQuestion)){
+  var rest=s,removed=false;
+  // Match the complete question even when the user asked more than one.
+  // A partial match must never consume a different question.
+  while(rest){
+   var marks=/[?？]/g,mark,end=-1;
+   while((mark=marks.exec(rest))){
+    var prefix=norm(rest.slice(0,mark.index+1));
+    if(prefix===key){end=mark.index+1;break;}
+    if(key.indexOf(prefix+' ')!==0)break;
+   }
+   if(end<0)break;
+   rest=rest.slice(end).trim();removed=true;
+   if(!rest||norm(rest)===key)return {line:'',reason:'echo_hold'};
+  }
+  if(removed)return {line:rest,reason:'echo_repair'};
+ }
+ return {line:s,reason:''};
+}
+
+/* THE WORDS A PERSON READS ABOUT IT. One plain sentence before the first
+   turn that would ever leave, the plan's term, and the switch that changes
+   it later, and what status() says each time something changes or fails.
+   Held to the house voice (python3 .claude/skills/atuned-voice/check.py): the
+   fact, the company by name, what is taken out, what is kept.
+   OVERRIDDEN 6 December: "keeps none of it" was a zero-retention promise
+   this product never had in writing from the named company; ruled by him to
+   read as what is actually true, that the device strips the name first and
+   only the stripped words travel. */
+var SRC_MODEL_SAY={
+ ask:function(by){return 'Source AI sends only what you just said, with your name removed, to '+by+' for a written reply; earlier entries stay here, words already sent cannot be recalled, and '+by+' handles them under its data policy.';},
+ yes:'Send my words',
+ no:'Keep them here',
+ toggle:function(by){return 'Let '+by+' write Source AI’s replies';},
+ saidYes:function(by){return 'Saved. Source AI’s replies are written by '+by+' now. Your name is taken out before anything is sent.';},
+ saidNo:'Saved. Source AI’s replies stay on this device.',
+ /* THE SECOND YES, CQAI-003. Off by default, asked for only once the first
+    yes already stands, since a session grant means nothing on its own. */
+ session:function(by){return 'Also let '+by+' see the last few lines of this conversation, not just what you just said, so a reply can answer what you meant instead of only the newest line.';},
+ sessionOn:'Let the last few lines through',
+ sessionOff:'Keep it to one line at a time',
+ savedSessionYes:'Saved. The last few lines of this conversation go with each turn now.',
+ savedSessionNo:'Saved. Only the current line is sent, as before.',
+ unsaved:'This browser would not save the choice, so it lasts until this page closes.',
+ cap:'This month’s written replies are used up. Source AI answers from this device until the month turns.',
+ upstream:'The written reply did not arrive. This reply is from this device.',
+ held:'A written reply failed the line check. This reply is from this device.',
+ provider:'The reply provider changed. Source AI is answering from this device until you choose again.',
+ off:'Written replies are switched off on the server. Source AI answers from this device.'
+};
+
+/* exported through engine/export.js, which loads after this file and assigns
+   module.exports whole, so an Object.assign here would be overwritten */
