@@ -164,7 +164,11 @@ Baseline behaviour, reproduced:  on main 1b4e768a, source.html as committed: tes
                                  332 passed, 0 failed; tests/engine.js 8651 passed, 0 failed. The panel is one vertical scroll of four registers
                                  (#insrd overflow-y:auto, insPage scrolls to a register), idle text is "Nothing selected."
                                  (insNoneHtml), and the pager draws four rings.
-Decision and rationale:          see DECISIONS.md, "The Insight panel pages sideways ...", which records the three overrides once.
+Decision and rationale:          see DECISIONS.md, "The Insight panel pages sideways ...", which records the three 4 December overrides once, plus the
+                                 13 December additions: the registers pour down each screen as a cascade (R07's "five dedicated lateral pages" is
+                                 overridden; the first screen shows three), and the Chain climbs the heaviest pattern on the line, not the first by
+                                 name. Shipped in PR #330 (merge b4b314a4e); tests/insightrail.js CASCADE, LATERAL, NOSCROLL and CHAIN hold them and
+                                 fail on the pre-13-December build by name.
 Files changed / boundaries:      the engine half is pure (no host); the screen half is only insightui.js and its CSS. stksay.js, storyui.js
                                  and sound.js are not touched. The voice reads out.pages through insPagesOf, so it now has five pages to read
                                  and says "That is all it holds" after the fifth: no voice code changed, and the later voice slice should
