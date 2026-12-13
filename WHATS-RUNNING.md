@@ -1,5 +1,9 @@
 # What's running
 
+**Imprints already shows the sentences he said, register marked in them. Already shipped, PR #339, live.** Confirmed 13 Dec evening when he asked if the code exists: it does, it merged earlier tonight and is part of what's live now below. Nothing new to build here.
+
+**Everything merged tonight is confirmed actually live on atuned.world, not just merged, as of 13 Dec 20:37, commit `c117067`.** Checked by curling the real site, not by merge state. Full detail under Deploy / live below.
+
 **Is the alpha ready for the community? `ALPHA-READINESS-2026-12-13.md`, repo root.** Honest verdict: not yet, one real safety gap named plainly (the crisis-help button, off since 11 Nov), everything else is either done or a named non-blocking gap. Sent to him directly, 13 Dec.
 
 **This is the only board as of 12 Dec, by Lance's own direct instruction.**
@@ -154,7 +158,7 @@ touched, ⏸ paused on his own instruction. This table is edited in place,
 not appended to, so it never grows stale rows: when an agent finishes,
 its row's mark changes here, in the same push as whatever it shipped.
 
-**0 agents running right now, 13 Dec evening: both P0 Release items landed. The ladder agent below stays paused on the "drop to 2" instruction until a new build is dispatched.**
+**2 agents running right now, 13 Dec evening, back up per his own instruction.**
 
 | Mark | Agent | Working on | Last real signal |
 |---|---|---|---|
@@ -166,7 +170,8 @@ its row's mark changes here, in the same push as whatever it shipped.
 | ✅ | Release P0: held setup screen, Begin, rest | his P0: the missing "sit down, feet on the floor, turn your awareness inward" screen that Quick Release skipped outright; adds the same rest after the lines Quick Release never had | merged `72eb99ed` (#346), deploy confirming |
 | ✅ | Source AI talk-quality: the body question | his top priority, 13 Dec: why it "doesn't ask me questions" during ordinary conversation; the body-location follow-up was locked out of ordinary story-listening by rule, plus a separate bigger cause (every ask silently downgraded to listen for a whole conversation, not just the plan's own turns) | merged `f6cbee9d` (#347), live |
 | ✅ | Quick Release, named and separated | flat red matching the Bank button's flat-fill, a darker typeable field, "Quick release" named above it, a separator from the full Release below | merged `d107f15b`, deploy confirming |
-| ⏸ | Release ladder: the fall through a different family | the real build behind item 3 above; paused clean mid-research on his own "drop to 2" instruction, nothing committed, picks back up the moment a slot frees | paused, full findings on the board above |
+| 🔧 | Release ladder: the fall through a different family | resumed, building the real rise-then-fall mechanic (`C3_ARC`/`c3Top` in `cards.js`) per the design already picked and flagged above | dispatched, building now |
+| 🔧 | functional.js nightly: confirm or fix the 5 unverified failures | found 13 Dec, never chased down since the gate is nightly-only; confirming each against current main (real regression vs. stale test) and fixing | dispatched, building now |
 
 **Stopped, not paused:** the agent that built #345 had nothing left once it merged; told to stand down rather than sit idle on a slot.
 
