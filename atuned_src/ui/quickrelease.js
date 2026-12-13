@@ -1123,6 +1123,11 @@ const QR_GO_GL='<path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/>';
    quick release is probably just the search field with the quick release
    icon, so it's got its own identity, a red background. Otherwise, the
    settings, audio, the voice are the same, speed is the same."
+   REFINED SAME DAY (round 2): the red is flat now, not a wash, with a title
+   above the field and the field itself darker (FLAT RED, A TITLE, A DARKER
+   FIELD, head.html). The markup below gains one wrapper, .qr-block, and is
+   otherwise the same one field it was; everything in this paragraph still
+   holds, the settings and voice still live on the ordinary Release row.
 
    What it replaced: a header row, a two line box, its own Speed, Patterns,
    Audio and Voice row (stPaceFld and stSoundFlds with a 'qr' prefix, 4
@@ -1148,12 +1153,16 @@ function qrPanelHtml(profile,limit,n,draft){
  var g=qrGoReady(profile,qrFoundFromText(draft).length,draft), off=g.ok?'':' disabled',
   shown=!g.ok&&g.why&&!g.quiet, said=shown?' aria-describedby="qr-unavailable"':'';
  return '<section class="qr-panel" aria-label="Quick Release">'
+  /* the flat red block: the title above the field, the darker field below it
+     (FLAT RED, A TITLE, A DARKER FIELD, head.html, 13 December round 2) */
+  +'<div class="qr-block">'
   +'<label class="qr-lb" for="qr-text">Quick release</label>'
   +'<div class="qr-bar">'+qrPanelGiftHtml(profile,limit)
   +'<input type="text" id="qr-text" autocomplete="off" enterkeyhint="go" placeholder="What you want to release."'
   +(QUICK_RELEASE_ENABLED?'':' disabled')+said+' value="'+esc(typeof draft==='string'?draft:'')+'">'
   +'<button class="qr-go" id="qr-go" type="button" aria-label="Quick Release" title="Quick Release"'+off+said+'>'
   +'<svg viewBox="0 0 24 24" aria-hidden="true">'+QR_GO_GL+'</svg></button></div>'
+  +'</div>'
   +(shown?'<p id="qr-unavailable" class="qr-note">'+esc(g.why)+'</p>':'')
   +'</section>';
 }

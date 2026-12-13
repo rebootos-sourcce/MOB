@@ -106,7 +106,6 @@
  const PI=Math.PI, TAU=PI*2;
  const clamp=(x,a,b)=>x<a?a:x>b?b:x;
  const mix=(a,b,t)=>a+(b-a)*t;
- const hasKeys=o=>{ for(const k in o) return true; return false; };
  const easeOut=x=>1-Math.pow(1-clamp(x,0,1),3);
  const easeInOut=x=>{x=clamp(x,0,1);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;};
  /* the house curves, solved exactly, so the canvas and the CSS move on the same timing */
@@ -187,14 +186,10 @@
  const L=document.createElement('canvas'), lx=L.getContext('2d');
  const B=[1,2,3].map(()=>{const c=document.createElement('canvas');return {c,x:c.getContext('2d')};});
  let W0=0,H0=0,DPR=1,running=false,raf=0, Rf=12;
- /* THE RESTING ORB COSTS ALMOST NOTHING, 13 December. The full screen bloom ran
-    every frame whether or not anything moved; paint() now sets how soon the next
-    frame is wanted and draw() honours it. Full rate active, ~22fps resting/
-    listening, ~6fps under reduced motion or Quiet. Look unchanged. The commit
-    and tests/srcorbcost.js have the detail and the budget. */
- const SCHED_ACTIVE=0, SCHED_AMBIENT=45, SCHED_STATIC=167;  // full, ~22fps, ~6fps
+ /* resting orb throttle, 13 December. tests/srcorbcost.js holds the budget. */
+ const SCHED_ACTIVE=0, SCHED_AMBIENT=45, SCHED_STATIC=167;  // ms: full, ~22fps, ~6fps
  let nextDelay=SCHED_ACTIVE, lastPaintTs=-9e9, wakeFlag=true;
- function wake(){ wakeFlag=true; }  // next frame paints at once, whatever the cadence
+ function wake(){ wakeFlag=true; }
  /* CHANGE 1. Sized off the box, read every frame through clientWidth, so the
     Dashboard toggle, which resizes #stuni without a window resize, is
     followed on the next frame. */
@@ -374,7 +369,7 @@
  let domFrom=-1, domTo=-1;
  const CQ_DUR=1400;
  /* called by uniApply (ui/storyui.js) with the reading it has just taken */
- function sync(r){ wake(); readAddrs(); readChain(r||{});
+ function sync(r){ readAddrs(); readChain(r||{});
   if(CQ!=null){ if(!cqSeen){ cqFrom=cqTo=cqv=CQ; dqFrom=dqTo=dqv=DQ; domFrom=domTo=DOM; cqSeen=true; } else if(CQ!==cqTo||DQ!==dqTo||DOM!==domTo){ cqFrom=cqv; cqTo=CQ; dqFrom=dqv; dqTo=DQ; domFrom=domTo; domTo=DOM; cqT0=performance.now(); } }
   if(sabIdx>=CH.sabs.length){ sabIdx=0; sabStart=performance.now()+400; lastCyc={}; } }
 
@@ -555,7 +550,7 @@
     own entrance counted as done, the centre word fades back in and the
     pattern trace waits a moment before it starts. */
  function intro(clock){
-  if(typeof clock==='function'){ if(still()) return false; starPlan(); IN={clock,fired:false,last:0}; wake(); return true; }
+  if(typeof clock==='function'){ if(still()) return false; starPlan(); IN={clock,fired:false,last:0}; return true; }
   if(IN){ IN=null; const pn=performance.now(); inEndAt=pn; t0f=(prevNow!=null?prevNow:pn)-99000; sabStart=pn+1500; lastCyc={}; }
   return true;
  }
@@ -595,7 +590,7 @@
   stateWord='Listening'; wake();
  }
  function fireHit(ring){
-  const pn=performance.now(); lastEvent=pn; wake();
+  const pn=performance.now(); lastEvent=pn;
   const st=RD.seats[ring]||(RD.seats[ring]={ring,resolved:false,timer:0,addrs:new Set()});
   /* the addresses this seat will land on, held as a cross until it decides */
   const ad=(RD.imp[ring]&&RD.imp[ring].addrs)||[];
@@ -717,7 +712,7 @@
  }
  function voice(el,text){
   if(!el||typeof el.addEventListener!=='function') return;
-  if(VO)voiceEnd(VO.el); wake();
+  if(VO)voiceEnd(VO.el);
   const words=String(text||'').trim().split(/\s+/).filter(Boolean);
   const gaps=wordGaps(words), tot=gaps.reduce((a,b)=>a+b,0)||1; let acc=0;
   const starts=gaps.map(g=>{ const s=acc/tot; acc+=g; return s; });
@@ -795,10 +790,8 @@
  }
  function draw(now){
   if(!running) return; raf=requestAnimationFrame(draw);
-  /* THE THROTTLE. paint() set nextDelay from the last frame; the frame still
-     arrives at the display rate but this skips painting until the gap passes.
-     wake() jumps it the instant something starts. */
-  if(!wakeFlag && nextDelay>0 && (now-lastPaintTs)<nextDelay) return;
+  /* throttle: skip painting until nextDelay has passed; wake() overrides it */
+  if(!wakeFlag && (now-lastPaintTs)<nextDelay) return;
   wakeFlag=false; lastPaintTs=now;
   const p=FRAME_PROFILE;
   if(!p){paint(now);return;}
@@ -1518,14 +1511,10 @@
      not drawn. The seat labels are the reading's answer, and stay. */
   ctx.globalAlpha=1;
 
-  /* HOW SOON THE NEXT FRAME IS WANTED (throttle note at the top). Full rate
-     while anything moves (intro, reading, voice, thinking, engaged, the
-     entrance, any easing or transient); else SCHED_AMBIENT, or SCHED_STATIC
-     when reduced motion or Quiet froze the frame. */
-  const ez=(t,v)=>Math.abs((t?1:0)-v)>0.01;                 // an eased value still gliding to its target
-  const schedEasing=ez(isHi||lockI,hiE)||ez(speaking,speakLvl)||ez(RD.on,readE)||ez(lisOn,lisE)||(now-cqT0)<CQ_DUR;
-  const schedFlight=pulses.length||sparks.length||rawFx.length||waves.length||rimWaves.length||clickP||pendClick||hasKeys(resFx)||hasKeys(RD.seats)||hasKeys(squash);
-  nextDelay=(INT||RD.on||speaking||thinking||engaged||boot<2.6||schedEasing||schedFlight)?SCHED_ACTIVE:(RM?SCHED_STATIC:SCHED_AMBIENT);
+  /* next frame cadence: full rate while anything moves, else ambient or static */
+  const schedBusy=Math.abs((isHi||lockI?1:0)-hiE)>0.01||actE>0.01||anyRead||(now-cqT0)<CQ_DUR
+    ||pulses.length||sparks.length||rawFx.length||waves.length||rimWaves.length||clickP||pendClick||Object.keys(RD.seats).length||Object.keys(squash).length;
+  nextDelay=(INT||engaged||boot<2.6||schedBusy)?SCHED_ACTIVE:(RM?SCHED_STATIC:SCHED_AMBIENT);
  }
 
  /* LENT, THE FACE IS NOT MOVED. The intro borrows the one canvas for its own
@@ -1552,7 +1541,7 @@
     rather than on the next frame (paint, above). uniMount calls it after
     moving the face's whole widget, which leaves the canvas's own parent
     where it was, so show() alone cannot see the move. */
- function refit(){ if(!running||canvas.hidden) return; if(canvas.clientWidth!==W0||canvas.clientHeight!==H0){ paint(performance.now()); wake(); } }
+ function refit(){ if(!running||canvas.hidden) return; if(canvas.clientWidth!==W0||canvas.clientHeight!==H0) paint(performance.now()); }
  function mount(host){ if(!host) return false; if(lent) return true; return show(host); }
  function pause(){ if(lent) return; running=false; cancelAnimationFrame(raf); canvas.hidden=true; if(FRAME_PROFILE)FRAME_PROFILE.previous=null; }
  function take(host){ if(!host) return false; lent=host; return show(host); }
@@ -1563,7 +1552,7 @@
     face's own curve. Answers how long, in ms, until that beat lands, read
     off the period the last frame used. A beat already inside its
     anticipation is left where it is, and reduced motion has no beat. */
- function cue(){ engaged=true; wake(); if(RM) return 0; pPh=Math.max(pPh,0.88); return Math.round((1-pPh)*curPeriod*1000); }
+ function cue(){ engaged=true; if(RM) return 0; pPh=Math.max(pPh,0.88); return Math.round((1-pPh)*curPeriod*1000); }
  /* DROP THE READING AT ONCE. A reading normally leaves on its own: closed,
     held for HOLD, then released over 2.2 seconds, about fourteen seconds in
     all. The intro's example must not still be on the face when the
