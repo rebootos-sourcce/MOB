@@ -71,6 +71,43 @@ function impGhosts(){
  return order.map(function(k){return out[k];});}
 function painOf(n,bandLoad){
  return Math.min(10,Math.round((bandLoad[n.b]||0)*0.9+n.sq*0.3));}
+/* THE SENTENCES A PERSON SAID, PER COMMITTED ENTRY, 13 December. His words,
+   live on the Journal: capture the actual sentence, not the pills, so he can
+   see how and why the scan picks up certain negative registers, with the child
+   emotion or the adjective marked in the sentence. storySay (engine/sniff.js)
+   is the one reader: it quotes the clause each counted register sits in and
+   points at the word, off the same marksOf every pill and Insight quote reads,
+   so the sentence and the pill can never name different words. A committed
+   entry never changes, so its sentences are worked out once and kept, rather
+   than reparsed on every keystroke while the Story door is open. Keyed by the
+   entry text, since that is what the parse reads and what the quote shows. */
+var IMP_SAY={};
+function impEntrySay(e){
+ if(!e||typeof e.text!=='string'||!e.text)return [];
+ var k=e.text; if(IMP_SAY[k])return IMP_SAY[k];
+ var out=[];
+ try{ var ps=storyPlace(parseStory(e.text,e.verdicts),e.placed);
+  if(ps)out=storySay(e.text,ps)||[]; }catch(err){out=[];}
+ IMP_SAY[k]=out; return out;}
+/* one sentence, the person's own letters, with every counted register wrapped
+   in its seat's colour and its feeling named on hover. The words are the
+   person's, not composed by Source AI, so nothing here wears the Source AI
+   mark: it is a plain quote, data-say="reading" on the line that carries it. */
+function impSayHtml(r){
+ var t=r.text, out='', pos=0;
+ r.marks.forEach(function(m){
+  var s=m.s-r.s, e=m.e-r.s;
+  if(s<pos||e>t.length)return;
+  out+=esc(t.slice(pos,s));
+  var feel=m.fet||m.charge||'';
+  if(feel)feel=feel.charAt(0).toUpperCase()+feel.slice(1);
+  var seat=m.seat?String(m.seat).toLowerCase():'';
+  var tip=(feel?feel+', read':'Read')+(seat?' at the '+seat:'')+'.';
+  out+='<mark class="ip-reg" style="--c:'+(m.band?seatCol(m.band):'var(--gold)')+'" '
+   +'title="'+esc(tip)+'">'+esc(t.slice(s,e))+'</mark>';
+  pos=e;});
+ out+=esc(t.slice(pos));
+ return out;}
 /* one engine pass, then one index. the original called compute() once per pill. */
 function impIndex(){
  /* the reading a person on this plan may see (ui/lock.js): feeds below counts
@@ -367,9 +404,21 @@ function impRender(){
   ents.slice().reverse().slice(0,6).forEach(function(e,i){
    var bandsIn=Object.keys(e.bands||{}).map(function(k){return K2BAND[k];}).filter(Boolean);
    var seg=live.filter(function(n){return bandsIn.indexOf(n.b)>=0;});
+   /* THE SENTENCES HE SAID, WITH THE REGISTER MARKED IN THEM, 13 December,
+      replacing the one truncated 130 character snippet this row used to
+      show. impEntrySay quotes the clause each counted register sits in and
+      impSayHtml wraps the word the scan read in its seat colour, so the row
+      shows the mapping from his words to the pills below it and not a flat
+      excerpt. An entry whose words crossed nothing to count keeps the plain
+      excerpt, because there is no register in it to mark. */
+   var says=impEntrySay(e);
+   var saysHtml=says.length
+    ? '<div class="ip-says">'+says.map(function(r){
+       return '<p class="ip-say" data-say="reading">'+impSayHtml(r)+'</p>';}).join('')+'</div>'
+    : '<div class="ad-q" data-say="reading">'+esc(e.text.slice(0,130))+(e.text.length>130?'…':'')+'</div>';
    h+='<div class="ip-bh" style="--c:var(--gold)">Entry '+(ents.length-i)
     +'<em class="plain">'+new Date(e.t).toLocaleDateString()+', '+e.imprints+' imprints</em></div>'
-    +'<div class="ad-q">'+esc(e.text.slice(0,130))+(e.text.length>130?'…':'')+'</div>'
+    +saysHtml
     +cloud(seg.slice(0,12));});
  } else if(IMP_GROUP==='child'){
   /* AND IT SAYS WHERE THE CHILD SITS, in the seat's own terms and not in a
