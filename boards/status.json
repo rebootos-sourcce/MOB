@@ -3,9 +3,9 @@
   "modules": [
     {"name": "Source AI listening and talk", "status": "building", "done": 3, "total": 11},
     {"name": "Harmonic unification", "status": "building", "done": 6, "total": 12},
-    {"name": "Achievements", "status": "live", "done": 8, "total": 11},
-    {"name": "Compass", "status": "live"},
-    {"name": "Avatar", "status": "live"},
+    {"name": "Achievements", "status": "partial", "done": 8, "total": 11},
+    {"name": "Compass", "status": "partial"},
+    {"name": "Avatar", "status": "partial"},
     {"name": "Accounts", "status": "live", "done": 6, "total": 6},
     {"name": "Content depth", "status": "live", "done": 5, "total": 5},
     {"name": "Harmonizer tone", "status": "live"},
