@@ -1537,6 +1537,44 @@ require('./net.js').guardBrowser(browser);
     await q.cx.close();
   }
 
+  console.log('\n=== PLACE IN A NAMED STORY, 13 December: opening with the subject does not silence the asking ===');
+  /* The owner, live: "not sensitive enough to picking up my stories and then
+     asking me questions." The same conversation as PLACE above with one
+     opener in front, "I want to talk about my brother.". Red on the build
+     before the fix: "What happened?" once, then reflections only, and on the
+     turn srcPlaceReady said yes the reply was "You said “furious” twice."
+     The plan made every ask a listen and held every body question while a
+     subject was named (srcRecoveryPlan in engine/srctalk2.js, and srcPaint's ask in ui/storyui.js). */
+  {
+    const q = await open(browser, 1600, 1000);
+    await q.evaluate(() => { STV.dash = true; stRender(); });
+    const turn = async t => { await q.evaluate(t => srcTurnCommit(t), t); await q.waitForTimeout(120);
+      return q.evaluate(() => { const s = SRC_CHAT.filter(r => r.w === 'src').slice(-1)[0] || {};
+        return { q: s.q || '', key: s.key || '', all: SRC_CHAT.filter(r => r.w === 'src').map(r => r.q) }; }); };
+    const WHERE = /Where do you feel it/;
+    const t0 = await turn('I want to talk about my brother.');
+    ok(t0.q === 'What happened?', 'the opener still invites the event, not the body: ' + JSON.stringify(t0.q));
+    await turn('I was furious at him.');
+    const t2 = await turn('He yelled at me in front of everyone.');
+    ok(!t2.all.some(x => WHERE.test(x)), 'still building the picture, nothing asks where yet: ' + JSON.stringify(t2.all));
+    const t3 = await turn('I am still furious tonight.');
+    ok(WHERE.test(t3.q) && /^ask\|/.test(t3.key), 'once the picture is built it asks where inside the named story too: ' + JSON.stringify(t3.q));
+    const t4 = await turn('It sits in my upper belly, like a knot.');
+    ok(t4.q === 'You said “upper belly”.', 'and says their answer back: ' + JSON.stringify(t4.q));
+    ok(!q.errs.length, 'no page errors: ' + q.errs.join(' | '));
+    await q.cx.close();
+    /* and the boundary the plan exists for still holds inside a story */
+    const d = await open(browser, 1600, 1000);
+    await d.evaluate(() => { STV.dash = true; stRender(); });
+    const dturn = async t => { await d.evaluate(t => srcTurnCommit(t), t); await d.waitForTimeout(120);
+      return d.evaluate(() => SRC_CHAT.filter(r => r.w === 'src').map(r => r.q)); };
+    for (const t of ['I want to talk about my brother, not physical sensations.', 'I was furious at him.', 'He yelled at me in front of everyone.', 'I am still furious tonight.'])
+      var dall = await dturn(t);
+    ok(!dall.some(x => WHERE.test(x)), 'a story that declined the body is never asked where: ' + JSON.stringify(dall));
+    ok(!d.errs.length, 'no page errors: ' + d.errs.join(' | '));
+    await d.cx.close();
+  }
+
   console.log('\n=== PLACE MOVES, 5 December: the place they answer moves the charge there, and the release asks which ===');
   /* The follow up the section above left open: the answer was said back
      and moved nothing. Failing first on the build before this: the entry

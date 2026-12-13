@@ -3104,7 +3104,20 @@ function srcPaint(){
  // The local plan precedes automatic question selection/logging. Keep
  // explicit guided, quiet, history and safety routes on their existing path.
  var journalPlan=STV.chat?srcJournalPlan(turn):null;
- if(turn.move==='ask'&&srcJournalActive(journalPlan,turn))turn=Object.assign({},turn,{move:'listen'});
+ /* ONLY WHERE THE PLAN HAS A LINE OF ITS OWN, OR WOULD HOLD THIS ONE, 13
+    December. This turned every ask into a listen whenever the plan was
+    active, which is every turn of a conversation whose subject was named.
+    The plan only writes a line on two of those turns (srcJournalFallback:
+    the one "What happened?", and a repair), so on every other turn nothing
+    asked anything: measured after "I want to talk about my brother.", one
+    question in the whole subject and then reflections, which is the
+    owner's own complaint that it was not asking him questions. The ask now
+    stands unless the fallback owns the turn or srcJournalReplyAllowed would
+    hold the walk's question, which keeps the reason this was written: a
+    question the plan refuses is never logged as asked and then blanked. */
+ if(turn.move==='ask'&&srcJournalActive(journalPlan,turn)&&
+    (srcJournalFallback(journalPlan,turn,srcSaidBefore())||!srcJournalReplyAllowed(srcAskVetted(turn,heard),journalPlan)))
+  turn=Object.assign({},turn,{move:'listen'});
  // Decide negotiated V2 eligibility independently of the fallback wording.
  var recoveryPlan=STV.chat&&SRC_MODEL.recoveryReady?
   srcConversationRoute('journal','',{facts:srcModelRowFacts(turn,null)}):null;
