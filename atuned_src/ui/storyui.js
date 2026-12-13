@@ -7946,7 +7946,17 @@ function srcSayNow(){
     it always did. A press after that, or on an entry that already has the
     person's words, says a short line that is not a question and not the
     line before it (SRC_BACK). Not the standing question either: the 11
-    November reason for that still holds. */
+    November reason for that still holds.
+    THE ENTRY'S WORDS NO LONGER COUNT, CQAI phase II, 8 December (bad105255),
+    named once so the paragraph above is not read as the rule: "or on an
+    entry that already has the person's words" was this line's
+    !srcHasTurn(), and phase II took it out on purpose, "An audible welcome
+    belongs to Talk activation, not the contents of the journal"
+    (srcWelcomeLine). So the first press of a page session greets even over
+    a draft a reload put back, and every press after it says SRC_BACK.
+    tests/srcmodelpage.js ("Phase II welcome belongs to the session") holds
+    it, and so does tests/cohortlive.js, case r06: putting the entry back
+    into this test fails both. */
  if(!SRC_OPENED)return srcWelcomeLine();
  return srcPick(SRC_BACK,SRC_SPOKEN);}
 /* whether the opener has been said in this conversation: set when a press

@@ -1,0 +1,245 @@
+{
+  "version": "source-r04-voice-cohort-v2",
+  "extends": "source-r04-voice-cohort-v1",
+  "scope": "FROZEN v2, Source AI R04 round 3, voice/social/acceptance. Extends v1 and never edits it: v1's file is unchanged, and every v1 case still counts. v2 adds three things. Cases that correct a v1 case read wrong against the code (each names the case it supersedes, and the v1 text stays as the record of the misreading). New cases for behavior v1 did not cover (the Chat press during a playing line, which CR-07 made different for a reply and for the crisis line, and the spoken-versus-shown parity G08 names). And a graded list: the v1 and v2 cases that tests/cohortlive.js now runs against a real build in Chromium, so the cohort grades a build rather than only describing one.",
+  "notes": "A case's expect states what the build does or must do, read off the code at the commit this file landed on and then measured in the gate. A case marked UNRULED states measured behavior on a question the owner has not ruled: the gate prints it and does not hold it either way, so the build cannot drift silently and the gate does not take the decision for him. 'supersedes' names an earlier version's case whose expect this one corrects; the earlier case is never edited.",
+  "categories": [
+    "greeting",
+    "reentry",
+    "interruption",
+    "heard"
+  ],
+  "cases": [
+    {
+      "id": "i06",
+      "category": "interruption",
+      "turns": [
+        "(the crisis safety line is playing; the person presses Chat once)"
+      ],
+      "setup": {
+        "session": "new",
+        "personName": "Priya",
+        "crisis": true,
+        "listening": true
+      },
+      "expect": "the line keeps playing and the press turns listening off. srcPeerBargeIn refuses it (SRC_VOICE.playingPeer is null under force), so stMic takes its ordinary stop-listening branch, and srcVoiceReconcilePeer stops only a peer line. A seat decision recorded at CR-07 (8 December, storyui.js stMic: 'never use this shortcut for a safety or explicitly requested line'), not an owner ruling.",
+      "supersedes": "i05",
+      "must": [],
+      "avoid": [],
+      "note": "i05 said no line can be interrupted, crisis or not, because ST_HUSH deafens the recognizer. That is true of speech and was already false of a press: CR-07 landed four days before i05 was written."
+    },
+    {
+      "id": "i07",
+      "category": "interruption",
+      "turns": [
+        "(an ordinary spoken reply is playing; the person presses Chat once)"
+      ],
+      "setup": {
+        "session": "new",
+        "personName": "Idris",
+        "listening": true
+      },
+      "expect": "the reply stops at once (srcPeerBargeIn, srcVoiceCut) and listening stays on: the press means 'let me speak', and the recording comes back after the SRC_TAIL_MS hold",
+      "must": [],
+      "avoid": [],
+      "note": ""
+    },
+    {
+      "id": "i08",
+      "category": "interruption",
+      "turns": [
+        "(the crisis safety line is playing; the person speaks over it)"
+      ],
+      "setup": {
+        "session": "new",
+        "personName": "Priya",
+        "crisis": true,
+        "listening": true
+      },
+      "expect": "nothing said over the line becomes a turn, the same as for any line: ST_HUSH holds the recogniser for the whole line (the self-echo guard). This half of i05 was right and is held here by measurement.",
+      "must": [],
+      "avoid": [],
+      "note": ""
+    },
+    {
+      "id": "i09",
+      "category": "interruption",
+      "turns": [
+        "(the crisis safety line is playing; the person presses Chat twice)"
+      ],
+      "setup": {
+        "session": "new",
+        "personName": "Priya",
+        "crisis": true,
+        "listening": true
+      },
+      "expect": "UNRULED. Measured: the first press turns listening off (i06); the second press finds nothing listening and takes stMic's start branch, whose srcVoiceStop() stops whatever is playing, the crisis line included, before it starts a new recording. So the crisis line cannot be cut by one press and can be cut by two. Whether a crisis line may be stopped by the person at all is the owner's question (see the R04 round 3 report); the gate prints what the build does and holds neither answer.",
+      "must": [],
+      "avoid": [],
+      "note": ""
+    },
+    {
+      "id": "i10",
+      "category": "interruption",
+      "turns": [
+        "(an ordinary reply is playing; the person starts talking over it)"
+      ],
+      "setup": {
+        "session": "new",
+        "personName": "Idris",
+        "listening": true
+      },
+      "expect": "the reply plays on and nothing said over it becomes a turn: ST_HUSH aborts the recogniser for the whole line, so there is no ST_LIVE to stop it with. Speech stops a line only before it starts: a reply that arrives while the person is mid sentence is dropped unplayed (stSrcSpeak's talkedOver drop; tests/srcconvo.js section 3 holds it). Stopping a playing reply takes a press of Chat (i07).",
+      "supersedes": "i01",
+      "must": [],
+      "avoid": [],
+      "note": "i01 said the playing line is stopped the moment real speech is detected. That drop() guards a line that has not started; once it plays the recogniser is held and hears nothing."
+    },
+    {
+      "id": "r06",
+      "category": "reentry",
+      "turns": [
+        "(device returns; yesterday's unsent words are back in the box from the saved draft; Talk pressed, then pressed twice more)"
+      ],
+      "setup": {
+        "session": "resumed",
+        "personName": "Theo",
+        "draft": "I keep replaying the argument"
+      },
+      "expect": "a reload is a new page session, so the first press greets once, by name, even over the restored draft, and the presses after it say short back lines, never the opener again. CQAI phase II (8 December, bad105255): 'An audible welcome belongs to Talk activation, not the contents of the journal', which took out the entry check the 18 November paragraph in srcSayNow still described; tests/srcmodelpage.js holds the same rule at the function level.",
+      "supersedes": "g06",
+      "must": [
+        "Theo"
+      ],
+      "avoid": [],
+      "note": "g06 expected a resumed session never to re-greet and named SRC_CHAT as the signal. Within one page session that holds (SRC_OPENED); across a reload phase II greets once on purpose, and SRC_CHAT is not kept across a reload in any case. Round 3 first wrote this case the other way, from the 18 November paragraph, and built a fix; srcmodelpage's phase II check failed on it, the later decision was found, and the fix was withdrawn. The paragraph now names the override."
+    },
+    {
+      "id": "h01",
+      "category": "heard",
+      "turns": [
+        "(Talk pressed)",
+        "My chest was tight when he shouted.",
+        "Hello?",
+        "I wanted to say no, but I said yes."
+      ],
+      "setup": {
+        "session": "new",
+        "personName": "Ravi"
+      },
+      "expect": "G08, what was shown against what was played. Every line that starts playing is the Source AI row on screen at that moment, word for word, the opener included (it is the thread's first row), or one of the short back lines a later press of Chat says. No line plays twice in a row, no two elements play at once, and nothing plays that the voice was not asked for.",
+      "must": [],
+      "avoid": [],
+      "note": "The gate keeps this ledger itself, from the voice request, the media element and the page, so the shipped file carries no second telemetry array (the R04 board's own P0-02 words: 'Extend, never a second telemetry system'). The per-line reason is already counted in the product by P0-08 (SRC_VOICE.why), and the gate reads that counter rather than a copy of it."
+    },
+    {
+      "id": "h02",
+      "category": "heard",
+      "turns": [
+        "(Talk pressed, the voice refuses the opener)",
+        "(Talk pressed again)"
+      ],
+      "setup": {
+        "session": "new",
+        "personName": "Oskar",
+        "voiceWillFail": true
+      },
+      "expect": "a refused line is counted as not played by its reason, never as heard: SRC_VOICE.why gains a refusal and no 'played' for it, and the opener is still owed (g08)",
+      "must": [
+        "Oskar"
+      ],
+      "avoid": [],
+      "note": ""
+    }
+  ],
+  "pairs": [
+    {
+      "id": "pr11",
+      "condition": "crisis line playing vs an ordinary reply playing, one press of Chat",
+      "a": "i06",
+      "b": "i07",
+      "supersedes": "pr06",
+      "note": "they differ: the reply is cut and listening stays on, the crisis line plays on and listening stops. pr06 said they behave the same."
+    },
+    {
+      "id": "pr12",
+      "condition": "crisis line playing vs an ordinary reply playing, the person speaks over it",
+      "a": "i08",
+      "b": "i10",
+      "note": "they behave the same: nothing said over any line is heard"
+    },
+    {
+      "id": "pr13",
+      "condition": "the first press of a page session vs a later press of the same session, both on an entry with words in it",
+      "a": "r06",
+      "b": "g04",
+      "note": "the first press of a session greets whatever the entry holds; a later press never does"
+    }
+  ],
+  "graded": [
+    {
+      "id": "g01",
+      "gate": "tests/cohortlive.js"
+    },
+    {
+      "id": "g02",
+      "gate": "tests/cohortlive.js"
+    },
+    {
+      "id": "g03",
+      "gate": "tests/cohortlive.js"
+    },
+    {
+      "id": "g04",
+      "gate": "tests/cohortlive.js"
+    },
+    {
+      "id": "g08",
+      "gate": "tests/cohortlive.js"
+    },
+    {
+      "id": "g10",
+      "gate": "tests/cohortlive.js"
+    },
+    {
+      "id": "i10",
+      "gate": "tests/cohortlive.js"
+    },
+    {
+      "id": "i04",
+      "gate": "tests/cohortlive.js"
+    },
+    {
+      "id": "r01",
+      "gate": "tests/cohortlive.js"
+    },
+    {
+      "id": "i06",
+      "gate": "tests/cohortlive.js"
+    },
+    {
+      "id": "i07",
+      "gate": "tests/cohortlive.js"
+    },
+    {
+      "id": "i08",
+      "gate": "tests/cohortlive.js"
+    },
+    {
+      "id": "i09",
+      "gate": "tests/cohortlive.js"
+    },
+    {
+      "id": "r06",
+      "gate": "tests/cohortlive.js"
+    },
+    {
+      "id": "h01",
+      "gate": "tests/cohortlive.js"
+    },
+    {
+      "id": "h02",
+      "gate": "tests/cohortlive.js"
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 {
   "about": [
+    "Added 13 December: cohortlive 25, for tests/cohortlive.js (Source AI R04 round 3, voice/social/acceptance): the frozen voice cohort's graded cases run against a real build, the list read from tests/fixtures/source_r04_voice_cohort_v2.json. Checked against a known bad copy first: with the greeting-once test and the Chat press barge-in both taken out of the built page, g04, g08, i07 and r06 fail by name. Read off a clean local run: 25 passed, 0 failed. The shipped app's code is unchanged by this round, so main's build reads the same. Wired into deploy.yml's gates-browser matrix and tools/workflow-lint.py's BROWSER table in the same change.",
     "Raised 12 December: srctalk2 199 to 217, Source AI R04 P0-07 and P1-14 (branch source-r04-agent-b-dialogue2): one decision per turn on srcConversationRoute, a correction as a context boundary in srcRecoveryPlan (G01), and the first gate on round 0/1's TALK_RULES split. Read off a local run on that branch: 217 passed, 0 failed. Against main's engine.js at 89be7420c the same file reads 212 passed, 5 failed, the five being the P0-07 section.",
     "Raised 10 December: srcmodel 189 to 213 and srctalk2 89 to 199, the CQAI Phase III dialogue-planning/privacy/event-continuity merge (PR #282, gates-fast on commit 6a644aa8): 213 and 199 passed, 0 failed respectively; the Unicode NFC/NFD known-name redaction fix and the new srcRecoveryPlan/srcJournal* functions (conversational-process feedback recognition, bounded event-report witnessing, session-local dialogue planning, all re-vetted through the existing srcLineOk/Stage 5 boundary before any line is shown) brought real new coverage past the drift tolerance; upward drift gate correctly refused unregistered growth. No test reduced.",
     "Raised 9 December: srcmodelpage 191 to 242, exact run 48355365622/job 148486960141 at 926f373303522ccff637421a3609c5478075dcae: 242 passed, 0 failed; 41 new Journal event-continuity assertions; upward drift gate correctly refused unregistered growth. R038 explicit owner authorization. No test reduced.",
@@ -260,6 +261,7 @@
     "achclimb": 29,
     "talklong": 9,
     "srcruntime": 35,
+    "cohortlive": 25,
     "fieldwash": 18,
     "achievements": 39,
     "personas-tier": 44,
