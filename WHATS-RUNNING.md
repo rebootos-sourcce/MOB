@@ -158,7 +158,7 @@ touched, ⏸ paused on his own instruction. This table is edited in place,
 not appended to, so it never grows stale rows: when an agent finishes,
 its row's mark changes here, in the same push as whatever it shipped.
 
-**2 agents running right now, 13 Dec evening, back up per his own instruction.**
+**3 agents running right now, 13 Dec evening.**
 
 | Mark | Agent | Working on | Last real signal |
 |---|---|---|---|
@@ -172,6 +172,7 @@ its row's mark changes here, in the same push as whatever it shipped.
 | ✅ | Quick Release, named and separated | flat red matching the Bank button's flat-fill, a darker typeable field, "Quick release" named above it, a separator from the full Release below | merged `d107f15b`, deploy confirming |
 | 🔧 | Release ladder: the fall through a different family | resumed, building the real rise-then-fall mechanic (`C3_ARC`/`c3Top` in `cards.js`) per the design already picked and flagged above | dispatched, building now |
 | 🔧 | functional.js nightly: confirm or fix the 5 unverified failures | found 13 Dec, never chased down since the gate is nightly-only; confirming each against current main (real regression vs. stale test) and fixing | dispatched, building now |
+| 🔧 | Ambient hum: per-screen auto-off + its toggle | his P1, his own words 13 Dec: the Field/Body/Avatar ambient frequency keeps playing after you navigate away. Fix: off by default, silences when you leave a screen that uses it, a deliberate button turns it back on (full field, then just the selected registers when you pick). Evaluating whether the existing Insight-panel harmonic button already covers this or a more prominent control is better; uiux/art/interaction call per his request | dispatched, building now |
 
 **Stopped, not paused:** the agent that built #345 had nothing left once it merged; told to stand down rather than sit idle on a slot.
 
