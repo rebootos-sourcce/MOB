@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v64 a3890906 2026-12-13 17:20"><head><meta charset="utf-8">
+<html lang="en" data-build="v67 28d327ea 2026-12-13 18:37"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -6908,6 +6908,12 @@ body.tab-story.st-full #stsrc:empty{display:none}
 /* the bank pill's nerve mark, carried onto the row (stRelPanel): before the
    name, on its line, the gap the pill gives it */
 .st-rq-lb .nv5{vertical-align:-3px;margin-right:6px}
+/* and since 13 December it is the row's one leading mark (stRelPanel), in
+   the ring's slot at 24, the check ring's size. 1.8 in its 24 box draws a
+   1.8 pixel line, the same the check ring's 1.5 in a 20 box draws at 24, so
+   the two rings that bracket the row are one weight. */
+.st-rq-ring .nv5{flex:0 0 24px;width:24px;height:24px;align-self:center;transform:none}
+.st-rq-ring .nv5 svg{width:24px;height:24px;stroke-width:1.8}
 .st-rq-pt{font-size:11.5px;line-height:1.2}
 /* in the run or out of it, as a ring with a check or an empty ring: icons
    are ring, never fill. 24 and not 20 since 4 December: the row opens on
@@ -9841,6 +9847,54 @@ body.tab-imprints #lcol{display:none}
 body.tab-imprints .lsec[data-rail="right"]:not([data-sec="sel"]):not([data-sec="you"]){display:none}
 @media (min-width:1181px){
  body.tab-imprints:has(#imps) .mid{grid-template-columns:minmax(0,1fr) var(--rtrack)}}
+/* INSIGHT IS OFF THIS PAGE, 13 December. OVERRIDDEN in part: the 29
+   November block above, for this one tab. His words on the live page: "The
+   insight panel on this page has never fully had an actual purpose... I
+   think that insight panel needs to go, hide it for now." Measured, not
+   guessed: Insight reads S.pin (insSelNow, ui/insightui.js), and nothing a
+   person does on this page sets it, so it sat at its idle shell beside
+   whatever the bank and the release were doing. The Insight frame and its
+   Chain both carry data-sec="you", so one rule takes both. Hidden by the
+   sheet only: railInsight still paints into it and every other tab still
+   shows it, unchanged. With Insight gone the column has nothing to stand
+   for until a Detail drill opens Selection (imp-sel, ui/drills.js), so it
+   goes and the two panes take its track, which is the 27 November
+   arrangement this page was first built to. The Detail drill brings the
+   column back with Selection alone in it. */
+body.tab-imprints #rpanel>.lsec[data-sec="you"]{display:none}
+body.tab-imprints:not(.imp-sel) #rcol{display:none}
+@media (min-width:1181px){
+ body.tab-imprints:has(#imps):not(.imp-sel) .mid{grid-template-columns:minmax(0,1fr)}}
+/* ONE LANGUAGE ACROSS THE TWO PANES, 13 December, his words: "The font
+   language and the iconography and the symbols... Everything has a
+   different language and it's kind of chaotic." The art direction pass
+   measured each of these at 1600 on a loaded profile before moving it.
+   ONE SMALL SIZE. The small tier ran three sizes on one page: the seat
+   heading 11, the reading beside it 12 (the reading larger than the
+   heading it belongs to), the count labels 11, while the release pane's
+   seat word and its Speed, Patterns, Audio, Voice labels are 11.5. All of
+   it is 11.5 here now, and weight and value carry the difference.
+   ONE CONTROL VOICE. Bank | Vault set its words at 14/400 and the six
+   grouping buttons under it at 12.5, with a weight change on press that
+   reflowed the row each time a grouping was picked. They are the same
+   44 tall pill, so they take the same 14/400, and the pressed one keeps
+   its weight the way the switch does.
+   A READOUT IS NOT A BUTTON. Held, Filled in and Pending sat on exactly
+   the fill the unpressed grouping buttons wear, rgb(37,40,51) measured on
+   both, directly above them, so a figure nobody can press wore a button's
+   coat. They are label and figure on the pane's own ground now, the way
+   the seat headings below them read.
+   ONE RHYTHM. 12 between the switch, the counts and the groupings (the
+   pane's own gap; the groupings were 10 under the counts), and 16 from the
+   controls to the first seat, the same 16 every seat stands from the one
+   above it. It was 32, double the rung, measured. */
+#imps .ip-hd{gap:12px;margin-bottom:0}
+#imps .ip-ns{gap:16px}
+#imps .ip-nc{background:none;padding:0}
+#imps .ip-nc .pm-eye,#imps .ip-bh,#imps .ip-bh em{font-size:11.5px}
+#imps .ip-g{font-size:14px;padding:0 14px}
+#imps .ip-g.on{font-weight:400}
+#imps .st-rq-lb{font-size:14px}
 .imps-l,.imps-r{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0}
 .imps-l{border-radius:var(--r-s);padding:14px 16px;background:var(--sunk);
  box-shadow:0 0 0 1px var(--edge)}
@@ -69781,9 +69835,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
  const L=document.createElement('canvas'), lx=L.getContext('2d');
  const B=[1,2,3].map(()=>{const c=document.createElement('canvas');return {c,x:c.getContext('2d')};});
  let W0=0,H0=0,DPR=1,running=false,raf=0, Rf=12;
- /* resting orb throttle, 13 December. tests/srcorbcost.js holds the budget. */
- const SCHED_ACTIVE=0, SCHED_AMBIENT=45, SCHED_STATIC=167;  // ms: full, ~22fps, ~6fps
- let nextDelay=SCHED_ACTIVE, lastPaintTs=-9e9, wakeFlag=true;
+ let nextDelay=0, lastPaintTs=-9e9, wakeFlag=true;  // resting throttle: ms, 0 full / 45 rest / 167 quiet
  function wake(){ wakeFlag=true; }
  /* CHANGE 1. Sized off the box, read every frame through clientWidth, so the
     Dashboard toggle, which resizes #stuni without a window resize, is
@@ -70385,8 +70437,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
  }
  function draw(now){
   if(!running) return; raf=requestAnimationFrame(draw);
-  /* throttle: skip painting until nextDelay has passed; wake() overrides it */
-  if(!wakeFlag && (now-lastPaintTs)<nextDelay) return;
+  if(!wakeFlag && (now-lastPaintTs)<nextDelay) return;  // resting throttle; wake() overrides
   wakeFlag=false; lastPaintTs=now;
   const p=FRAME_PROFILE;
   if(!p){paint(now);return;}
@@ -71106,10 +71157,9 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
      not drawn. The seat labels are the reading's answer, and stay. */
   ctx.globalAlpha=1;
 
-  /* next frame cadence: full rate while anything moves, else ambient or static */
-  const schedBusy=Math.abs((isHi||lockI?1:0)-hiE)>0.01||actE>0.01||anyRead||(now-cqT0)<CQ_DUR
-    ||pulses.length||sparks.length||rawFx.length||waves.length||rimWaves.length||clickP||pendClick||Object.keys(RD.seats).length||Object.keys(squash).length;
-  nextDelay=(INT||engaged||boot<2.6||schedBusy)?SCHED_ACTIVE:(RM?SCHED_STATIC:SCHED_AMBIENT);
+  const schedBusy=INT||engaged||boot<2.6||actE>0.01||anyRead||(now-cqT0)<CQ_DUR
+    ||pulses.length||sparks.length||rawFx.length||waves.length||rimWaves.length||clickP;
+  nextDelay=schedBusy?0:(RM?167:45);
  }
 
  /* LENT, THE FACE IS NOT MOVED. The intro borrows the one canvas for its own
@@ -71129,7 +71179,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
  function sizeVar(){ const hp=canvas.parentNode; if(hp&&hp.style) hp.style.setProperty('--sf-d',(2*Rf).toFixed(1)+'px'); }
  function show(host){ const moved=canvas.parentNode!==host; if(moved) host.appendChild(canvas); canvas.hidden=false; if(moved) sizeVar();
   wakeFlag=true;
-  if(!running){ running=true; prevNow=null; lastPaintTs=-9e9; nextDelay=SCHED_ACTIVE; raf=requestAnimationFrame(draw); }
+  if(!running){ running=true; prevNow=null; lastPaintTs=-9e9; nextDelay=0; raf=requestAnimationFrame(draw); }
   else if(moved) refit();
   return true; }
  /* A HOST THAT CHANGED SIZE UNDER THE CANVAS, painted at its new size now
@@ -90517,8 +90567,18 @@ function stRelPanel(){
     ?(' type="button" class="st-rq" data-rq="'+a.i+'" data-addr="'+a.i+'" aria-pressed="'+on+'" aria-label="'+esc(nm)+'" title="'+esc(nm)+'"')
     :(' class="st-rq st-rq-set" data-addr="'+a.i+'" aria-pressed="true" title="'+esc(nm+'. Picked in your bank; it runs with this release.')+'"');
    return '<li class="st-rq-wrap'+(why?' st-rq-av':'')+'"><'+tag+attrs+'>'
-    +'<span class="st-rq-ring">'+crNode(a,'sm',{raw:'',title:''})+'</span>'
-    +'<span class="st-rq-t"><span class="st-rq-lb">'+nerve5Html(a.sq)+esc(a.k)+'</span>'
+    /* ONE MARK OPENS THE ROW, 13 December, the art direction pass on his
+       "the iconography and the symbols... everything has a different
+       language". The row opened on two symbols before the name: crNode's
+       seat medallion (a filled disc carrying the seat glyph and a weight
+       arc) and then this nerve mark, so the weight was drawn twice and the
+       seat said three times with its word and its colour beside it. The
+       bank pill the row comes from wears the nerve mark alone. So the
+       nerve mark takes the ring's slot, at the 24 of the check ring that
+       closes the row, and the row is bracketed by two rings of one size and
+       one stroke. The avatar's dashed mark still sits on .st-rq-ring. */
+    +'<span class="st-rq-ring">'+nerve5Html(a.sq)+'</span>'
+    +'<span class="st-rq-t"><span class="st-rq-lb">'+esc(a.k)+'</span>'
     +'<span class="st-rq-pt" style="color:'+seatCol(a.b)+'">'+esc(a.b)+'</span></span>'
     +'<svg class="st-rq-ck" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/>'
     +(on?'<path d="M6.4 10.2l2.4 2.4 4.8-5"/>':'')+'</svg>'
@@ -141081,5 +141141,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010644399"></div>
+<div id="eof" hidden data-len="010648218"></div>
 </body></html>

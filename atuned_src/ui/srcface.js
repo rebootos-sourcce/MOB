@@ -186,9 +186,7 @@
  const L=document.createElement('canvas'), lx=L.getContext('2d');
  const B=[1,2,3].map(()=>{const c=document.createElement('canvas');return {c,x:c.getContext('2d')};});
  let W0=0,H0=0,DPR=1,running=false,raf=0, Rf=12;
- /* resting orb throttle, 13 December. tests/srcorbcost.js holds the budget. */
- const SCHED_ACTIVE=0, SCHED_AMBIENT=45, SCHED_STATIC=167;  // ms: full, ~22fps, ~6fps
- let nextDelay=SCHED_ACTIVE, lastPaintTs=-9e9, wakeFlag=true;
+ let nextDelay=0, lastPaintTs=-9e9, wakeFlag=true;  // resting throttle: ms, 0 full / 45 rest / 167 quiet
  function wake(){ wakeFlag=true; }
  /* CHANGE 1. Sized off the box, read every frame through clientWidth, so the
     Dashboard toggle, which resizes #stuni without a window resize, is
@@ -790,8 +788,7 @@
  }
  function draw(now){
   if(!running) return; raf=requestAnimationFrame(draw);
-  /* throttle: skip painting until nextDelay has passed; wake() overrides it */
-  if(!wakeFlag && (now-lastPaintTs)<nextDelay) return;
+  if(!wakeFlag && (now-lastPaintTs)<nextDelay) return;  // resting throttle; wake() overrides
   wakeFlag=false; lastPaintTs=now;
   const p=FRAME_PROFILE;
   if(!p){paint(now);return;}
@@ -1511,10 +1508,9 @@
      not drawn. The seat labels are the reading's answer, and stay. */
   ctx.globalAlpha=1;
 
-  /* next frame cadence: full rate while anything moves, else ambient or static */
-  const schedBusy=Math.abs((isHi||lockI?1:0)-hiE)>0.01||actE>0.01||anyRead||(now-cqT0)<CQ_DUR
-    ||pulses.length||sparks.length||rawFx.length||waves.length||rimWaves.length||clickP||pendClick||Object.keys(RD.seats).length||Object.keys(squash).length;
-  nextDelay=(INT||engaged||boot<2.6||schedBusy)?SCHED_ACTIVE:(RM?SCHED_STATIC:SCHED_AMBIENT);
+  const schedBusy=INT||engaged||boot<2.6||actE>0.01||anyRead||(now-cqT0)<CQ_DUR
+    ||pulses.length||sparks.length||rawFx.length||waves.length||rimWaves.length||clickP;
+  nextDelay=schedBusy?0:(RM?167:45);
  }
 
  /* LENT, THE FACE IS NOT MOVED. The intro borrows the one canvas for its own
@@ -1534,7 +1530,7 @@
  function sizeVar(){ const hp=canvas.parentNode; if(hp&&hp.style) hp.style.setProperty('--sf-d',(2*Rf).toFixed(1)+'px'); }
  function show(host){ const moved=canvas.parentNode!==host; if(moved) host.appendChild(canvas); canvas.hidden=false; if(moved) sizeVar();
   wakeFlag=true;
-  if(!running){ running=true; prevNow=null; lastPaintTs=-9e9; nextDelay=SCHED_ACTIVE; raf=requestAnimationFrame(draw); }
+  if(!running){ running=true; prevNow=null; lastPaintTs=-9e9; nextDelay=0; raf=requestAnimationFrame(draw); }
   else if(moved) refit();
   return true; }
  /* A HOST THAT CHANGED SIZE UNDER THE CANVAS, painted at its new size now
