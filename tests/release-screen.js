@@ -474,7 +474,10 @@ require('./net.js').guardBrowser(browser);
      (by[ip[0]]=by[ip[0]]||[]).push({p:+ip[1],tail:(r.querySelector('.rel-tail')||t).textContent,
       ai:!!(t&&t.classList.contains('src-ai')),tip:mk?mk.getAttribute('data-tip'):null,
       col:t?getComputedStyle(t).fontStyle:null});});
-    out[a[1]]={nm:(relAt(0)||{n:{}}).n.k,by:by,depth:cardDepth((relAt(0)||{n:{}}).n.cf,'f')};});
+    var at=(relAt(0)||{n:{}}).n, dp=cardDepth(at.cf,'f');
+    /* where his lines sit, read off the page's own c3Top: the peak on the
+       arc (Fear and Anger since 13 December), the top of the side elsewhere */
+    out[a[1]]={nm:at.k,by:by,depth:dp,top:typeof c3Top==='function'?c3Top(dp||1,at.cf):50-(dp||1)};});
    /* read so a build without the generator still draws, and fails by name */
    out.tip=typeof C3_GEN_TIP==='string'?C3_GEN_TIP:null; return out;});
   [['Pride',5],['Fear',1]].forEach(([nm,d])=>{
@@ -485,8 +488,10 @@ require('./net.js').guardBrowser(browser);
     /* row 0 is the head, said whole, and row 50 is a pass on the same line,
        said short, so the cycle is read from row 1 */
     ok(rows.slice(51).every((r,i)=>r.tail===rows[i+1].tail),nm+' block '+b+' then comes round, pass 51 on is pass 1 on again, the same key the same sentence');
-    /* his lines sit at the top of the side since 13 December (c3Top) */
-    const his=rows.filter(r=>r.p%50>=50-d), src=rows.filter(r=>r.p%50<50-d);
+    /* his lines sit at the top of the side since 13 December, and at the
+       peak of the arc on Fear and Anger since the arc (c3Top) */
+    const top=g.top, mine=r=>r.p%50>=top&&r.p%50<top+d;
+    const his=rows.filter(mine), src=rows.filter(r=>!mine(r));
     ok(his.every(r=>!r.ai&&!r.tip),nm+' block '+b+': his '+d+' printed line'+(d>1?'s carry':' carries')+' no mark');
     ok(src.length&&src.every(r=>r.ai&&r.tip===gn.tip),nm+' block '+b+': every generated line wears the mark and the src-ai treatment, with the generator\'s tip, '
      +src.filter(r=>r.ai&&r.tip===gn.tip).length+' of '+src.length);});});

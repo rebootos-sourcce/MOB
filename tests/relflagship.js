@@ -78,7 +78,9 @@ g('R2.1 · the generator has a version, and a sentence cannot move without it');
    channel and position, and pins it to C3_GEN_V. Change a word and leave the
    version, and this fails; bump the version and re-pin the hash together. */
 /* v2, 13 December: the printed lines moved to the top of the side (c3Top) */
-const GEN_PIN={v:2, hash:'cd9b65a2f69b5daf21d0a30c88d6915824bebe9aabaebb483ac98a8b8ce344c2'};
+/* v3, 13 December: the arc, Fear and Anger rise through their own ladder and
+   fall through shame then sadness, his lines at the peak (c3Arc) */
+const GEN_PIN={v:3, hash:'62b9a6b70508d87bf5bf529e6662eaa3341bf8bbb860c2b418cae7494f5cdbd2'};
 function genHash(){
  const h=crypto.createHash('sha256');
  E.NODES.forEach(n=>CH.forEach(ch=>{for(let i=0;i<E.LINES_PER_CH;i++){

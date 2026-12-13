@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v74 0668b976 2026-12-13 19:45"><head><meta charset="utf-8">
+<html lang="en" data-build="v80 ad9c4498 2026-12-13 22:09"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -23919,6 +23919,8 @@ function axLine(ax){var c=AXC_BY[ax]||AXC_UN.filter(function(x){return x.un===ax
      strength lines (cardLine), and the printed feminine truths are
      his C3_TRUTHRULE.last, the short last ten, so the top is where
      his own curve already put them. C3_GEN_V moved to 2 with it.
+     On an axis with an arc (THE ARC, above) they sit at the peak,
+     the end of the rise, instead, and C3_GEN_V is 3.
    - Every other position is built in the four parts of C3_PART:
      an intensity modifier (C3_MOD, band one is his C3_BAND words),
      a nervous system state at a place in the body (C3_STATE, at
@@ -23967,8 +23969,66 @@ function axLine(ax){var c=AXC_BY[ax]||AXC_UN.filter(function(x){return x.un===ax
    ============================================================ */
 /* positions a side, read off the curve rather than typed */
 const C3_SIDE=C3_BAND[C3_BAND.length-1].hi;
-/* the first of the top positions a side's v written lines hold */
-function c3Top(v){return C3_SIDE-v;}
+
+/* THE ARC, 13 December. The owner ruled "Option A": the word by word climb
+   is the mechanic. Every address climbed the same five shared band words
+   (C3_STATE), so a Fear address and an Anger address said "furious" and
+   "overwhelmed" at the same rank and neither ever said its own feeling.
+   His hand drawn note (docs/field-notes/02-release-steps-curve.jpg, TASKS.md
+   BP3) is one curve that rises and then falls, and his dictated practice is
+   the same shape: "tense with anxiety, bothered with anxiety ... terrified
+   with anxiety, paralyzed with anxiety. And then on the downside ... that
+   I'm embarrassed ... humiliated ... ashamed ... guilty ... defeated,
+   deflated, depressed, sorrowful." The book says it for Anger in its own
+   words (engine/data/recdepth.js): "the rise builds the primary node, and
+   the fall afterward lays down a second cluster".
+
+   So on an axis named here, bands one to three are the rise, the axis's own
+   nine CHARGE_LADDER words (engine/data/registers.js), ranks one to three,
+   four to six and seven to nine, and bands four and five are the fall, one
+   family a band, each mildest first. The ladder word IS the modifier, his
+   answer to BN2 Q4 at BP3, so an arc line carries no C3_MOD degree word on
+   top of it. Both sides say the same family words, as his practice does;
+   the side still chooses the body, the trigger and the identity clause.
+
+   His printed lines sit at the PEAK, the last positions of the rise, because
+   his note puts the full strength line there and not at the end. Counted
+   from one, a printed card's five are positions 26 to 30 and an axes card's
+   one is 30 (indexes 25 to 29 and 29, c3Top). That moves them off 46 to 50,
+   where 13 December's first fix put them on his own complaint; it is the
+   team's pick and flagged to him, and only on the arc: every other axis
+   keeps them at the top of the side.
+
+   Only Fear and Anger are here. Both have his own evidence for the rise and
+   the fall (BP3 for the fear family, the book for Anger). Sad and Shame are
+   not: the picked fall is the shame family then the sadness family, so on
+   either of them the fall would say the rise's own words again, which is
+   C3_FAIL's first failure. Disgust, Shock, Apathy, Surprise, Anticipation
+   and Resentment are his open questions (TASKS.md BN2 Q6 and Q7), and the
+   left and right channel question is Q2. Every axis not named keeps the
+   shared bands unchanged. A row added here is the whole change for an axis
+   once he rules it. */
+/* each axis names its rise charge; every arc falls through C3_FALL. Written
+   as a name and a shared fall, and not a row of both, since 13 December's
+   first cut put the packed file 241 bytes over his 2,000,000 byte ceiling
+   (tools/slim.py strips comments, so only code counts against it) */
+const C3_ARC={Fear:'fear',Anger:'anger'}, C3_FALL=['shame','sadness'];
+/* the words of an arc, one list per band, or null off the arc: the rise's
+   nine in threes on bands one to three, then one fall family a band. Read at
+   call time and never at load: registers.js loads after this file
+   (MANIFEST), so CHARGE_LADDER is not declared yet when this file runs. Null
+   too when a ladder is missing or not nine words, so a short ladder falls
+   back to the shared bands rather than printing undefined. */
+var C3_ARCW={};
+function c3Arc(ax){
+ if(!C3_ARC[ax]||ax in C3_ARCW)return C3_ARCW[ax]||null;
+ var w=[C3_ARC[ax]].concat(C3_FALL).map(function(ch){
+  var l=(typeof CHARGE_LADDER!=='undefined'?CHARGE_LADDER:[]).filter(function(x){return x.ch===ch;})[0];
+  return l&&l.w.length===9?l.w.join('|').toLowerCase().split('|'):null;});
+ return C3_ARCW[ax]=w.every(Boolean)?[w[0].slice(0,3),w[0].slice(3,6),w[0].slice(6)].concat(w.slice(1)):null;}
+/* the first of the top positions a side's v written lines hold. On an arc
+   that is the peak, the end of the rise; elsewhere the end of the side. */
+function c3Top(v,ax){return (c3Arc(ax)?C3_BAND[2].hi:C3_SIDE)-v;}
 /* part one, the intensity modifier, per band. Band one is his C3_BAND
    words. "completely" is his own top word, from the printed cards. */
 const C3_MOD=[C3_BAND[0].w,
@@ -24103,7 +24163,7 @@ const C3_GEN_TIP='Source AI wrote this line from the card\'s own rules. Lines wi
    the hash moves and this does not. Bump it with any change to a C3_ table,
    a printed card or the generator that changes a sentence, and re-pin the
    hash in that test in the same commit. */
-const C3_GEN_V=2;
+const C3_GEN_V=3;
 
 function c3Ent(e){return typeof e==='string'?{s:e,w:e}:e;}
 function c3Words(t){return String(t||'').toLowerCase().match(/[a-z]+/g)||[];}
@@ -24116,14 +24176,30 @@ function c3Plan(cd,pole){
  var said={}, out=[], i;
  c3Words(cd.txt).forEach(function(w){said[w]=1;});
  for(i=0;i<C3_SIDE;i++)out.push(null);
+ var arc=c3Arc(cd.ax), top=c3Top(cd.v,cd.ax);
+ /* ON THE ARC a band's three words, or its fall family's nine, are spread
+     over the positions the band generates, mildest first, each word on a run
+     of neighbouring positions. Ten positions and three words is a run of four
+     then three then three, so "one state word a position, never reused" is
+     gone here by design: fifty positions and twenty seven words cannot hold
+     it, and his practice says each word once a pass, which a dose walks. r is
+     the place in the run, and the truth steps its frame by it, so the truths
+     on one word never read the same sentence twice. The printed words are
+     not skipped: both sides say the one family, and a side that dropped a
+     word its own printed line says would part the two sides.
+    One loop serves both since the packed file went over its ceiling: off
+     the arc the word index is k and r stays 0, which is the plan this loop
+     made before the arc, sentence for sentence (tests/relflagship.js holds
+     the hash across the fold). */
+ var sh=C3_SHORT[pole].map(c3Ent).filter(function(e){return !said[e.w];});
  C3_BAND.forEach(function(bd,bi){
-  var st=C3_STATE[pole][bi].map(c3Ent).filter(function(e){return !said[e.w];});
-  var sh=C3_SHORT[pole].map(c3Ent).filter(function(e){return !said[e.w];});
-  var k=0, last=bi===C3_BAND.length-1;
-  for(i=bd.lo-1;i<bd.hi;i++){
-   if(i>=c3Top(cd.v))continue;
-   var e=st[k], t=last?sh[k]:null; k++;
-   out[i]=(e&&(!last||t))?{e:e,t:t,b:bi}:null;}});
+  var st=arc?arc[bi]:C3_STATE[pole][bi].map(c3Ent).filter(function(e){return !said[e.w];});
+  var at=[], last=bi===C3_BAND.length-1, prev=-1, r=0;
+  for(i=bd.lo-1;i<bd.hi;i++)if(i<top||i>=top+cd.v)at.push(i);
+  at.forEach(function(p,k){
+   var wi=arc?Math.floor(k*st.length/at.length):k, e=arc?{s:st[wi],w:st[wi]}:st[wi], t=last?sh[k]:null;
+   r=wi===prev?r+1:0; prev=wi;
+   out[p]=(e&&(!last||t))?{e:e,t:t,b:bi,arc:!!arc,r:r}:null;});});
  return C3_PLAN[key]=out;}
 /* the address picks the parts; its index is identity, its name the fallback */
 function c3Seed(n){
@@ -24135,9 +24211,10 @@ function c3Seed(n){
    them: what is already said there and how many positions it holds */
 function c3CardOf(c,pole){
  return {key:'card:'+c.nm, nm:'release protocol card, '+c.nm, v:c[pole].rel.length,
-  txt:c[pole].rel.join(' ')+' '+c[pole].tru.join(' ')};}
+  ax:c.ax, txt:c[pole].rel.join(' ')+' '+c[pole].tru.join(' ')};}
 function c3AxOf(a){
- return {key:'ax:'+(a.ax||a.un), nm:'letting go card, axis '+a.num, v:1, txt:a.rel+' '+a.inst};}
+ return {key:'ax:'+(a.ax||a.un), nm:'letting go card, axis '+a.num, v:1, ax:a.ax,
+  txt:a.rel+' '+a.inst};}
 /* one generated pair at one position, or null. Pure. */
 function c3Gen(n,cd,pole,i){
  var P=c3Plan(cd,pole)[i]; if(!P||!n)return null;
@@ -24147,9 +24224,12 @@ function c3Gen(n,cd,pole,i){
  var tg=[]; (C3_CARDTH[cd.key]||['overwhelm']).forEach(function(t){tg=tg.concat(C3_TRIG[t][pole]);});
  /* a stride of seven, so the lines either side of one never share its trigger */
  var trig=tg[(h*7)%tg.length], id=C3_IDENT[pole][bi];
- var mod=e.bare?'':C3_MOD[bi][h%C3_MOD[bi].length]+' ';
+ /* on the arc the ladder word is the modifier (BP3), so no degree word */
+ var mod=(e.bare||P.arc)?'':C3_MOD[bi][h%C3_MOD[bi].length]+' ';
+ /* the truth's frame steps by r, the place in an arc word's run; off the
+    arc r is 0 and the frame is the band's, as it always was */
  var tru=P.t?P.t.s+'.'
-  :C3_TFRAME[pole][bi].replace('#',e.s)+'. My '+body+' '+(C3_EASE[body]||'settles')+'.';
+  :C3_TFRAME[pole][(bi+P.r)%4].replace('#',e.s)+'. My '+body+' '+(C3_EASE[body]||'settles')+'.';
  return {rel:C3_STEM+mod+e.s+' in my '+body+' '+trig+', '+id[h%id.length]+'.',
   tru:C3_TRUTH+tru, track:null, src:'Source AI, from the '+cd.nm, split:true,
   ai:true, gen:true, aitip:C3_GEN_TIP};}
@@ -24163,23 +24243,25 @@ function c3Gen(n,cd,pole,i){
 function addrLine(n,pole,i){
  if(!n)return null;
  var ax=n.cf, p=(pole==='f')?'f':'m';
- var d=cardDepth(ax,p), j=Math.abs(i|0)%C3_SIDE, g;
+ var d=cardDepth(ax,p), j=Math.abs(i|0)%C3_SIDE, g, top;
  if(d){
-  /* below his five, the generator (THE GENERATOR, above); the printed card,
-     cycled, only where it comes back with nothing. j%d is what i%d was for
-     every i, because the side is a whole number of printed cards, and so
-     position 45 is still his first line and 49 his fifth. */
-  if(j<c3Top(d)&&(g=c3Gen(n,c3CardOf(CARD_BY[ax],p),p,j)))return g;
+  /* outside his five, the generator (THE GENERATOR, above); the printed
+     card, cycled, only where it comes back with nothing. Counted from top,
+     so his first line is at top wherever top is: 45 off the arc, 25 on it
+     (THE ARC, above), where the fall is generated above him. top is a whole
+     number of printed cards from zero, so the fallback is still j%d. */
+  top=c3Top(d,ax);
+  if((j<top||j>=top+d)&&(g=c3Gen(n,c3CardOf(CARD_BY[ax],p),p,j)))return g;
   var l=cardLine(ax,p,j%d);
   /* split: the printed cards say different things on the two sides, so both
      sides have to be run. */
   if(l)return {rel:l.rel, tru:l.tru, src:'Release protocol card, '+ax,
     track:null, split:true};}
  var a=AXC_BY[ax];
- /* the axes card's one statement is the top position, both sides; below it
-    each side is its own pole's generated line, so a dose no longer says it
-    alone */
- if(a&&j<c3Top(1)&&(g=c3Gen(n,c3AxOf(a),p,j)))return g;
+ /* the axes card's one statement is the top position, both sides, which on
+    an arc is the peak at 29 with the fall generated above it; every other
+    position is generated, so a dose no longer says it alone */
+ if(a&&j!==c3Top(1,ax)&&(g=c3Gen(n,c3AxOf(a),p,j)))return g;
  /* the axes card is one statement run bilaterally, and its install is written
     out on the card. Synthesising a truth from the coherent pole produced
     "that I am worth", which is not a sentence the owner wrote or would. */
@@ -25793,8 +25875,12 @@ try{window.__at&&window.__at('engine/data/crisis.js');}catch(e){}
 
    NOT C3_LADDER, which is the 3C card spec's one intensity ladder across
    every charge (engine/data/cards.js), and not the age ladder or the paid
-   ladder. Nothing reads these. The lexicon is not fed from them, and the
-   weight a word carries in a story is still the lexicon's alone.
+   ladder. The lexicon is not fed from them, and the weight a word carries
+   in a story is still the lexicon's alone. Since 13 December one thing
+   reads them: the release arc, c3Arc in engine/data/cards.js, which climbs
+   Fear and Anger addresses through their own ladder and falls through
+   shame then sadness. A ladder that is not nine words drops that axis back
+   to the shared bands rather than printing a hole.
 
    Blocked in canon.json by its open ruling 1, the nine base emotions: "Three
    incompatible rosters. Surprise against Shock unresolved." */
@@ -58967,7 +59053,7 @@ if(typeof module!=='undefined'&&module.exports){
                   cardLine:cardLine, cardDepth:cardDepth, axLine:axLine, addrLine:addrLine, relLine:relLine, c3Band:c3Band,
                   C3_SIDE:C3_SIDE, C3_MOD:C3_MOD, C3_STATE:C3_STATE, C3_SEATBODY:C3_SEATBODY, C3_EASE:C3_EASE,
                   C3_TRIG:C3_TRIG, C3_CARDTH:C3_CARDTH, C3_IDENT:C3_IDENT, C3_TFRAME:C3_TFRAME, C3_SHORT:C3_SHORT,
-                  C3_GEN_TIP:C3_GEN_TIP, c3Ent:c3Ent, c3Plan:c3Plan, c3Gen:c3Gen, c3CardOf:c3CardOf, c3AxOf:c3AxOf,
+                  C3_GEN_TIP:C3_GEN_TIP, c3Ent:c3Ent, c3Plan:c3Plan, c3Gen:c3Gen, c3Arc:c3Arc, c3Top:c3Top, c3CardOf:c3CardOf, c3AxOf:c3AxOf,
                   HARM_AX:HARM_AX, HARM_FILM:HARM_FILM, KB_RENAME:KB_RENAME, KB_KEY:KB_KEY, INFER_NOUN:INFER_NOUN,
                   SABAUTH:SABAUTH, ARCH18:ARCH18, CHILD:CHILD, CHILD_VAL:CHILD_VAL, CHARGES:CHARGES,
                   DOMAINS:DOMAINS, ARCH:ARCH, ARCH_CREDIT:ARCH_CREDIT, SI:SI, SINAMES:SINAMES, MASKS:MASKS, MASKS_READ:MASKS_READ,
@@ -122450,10 +122536,13 @@ function lgTurn(i){
    names the card. The cycle is now taken here, over the printed depth, which
    is exactly what addrLine did with n.i before; an axes card is depth 0 and
    stays on its one statement. Read at c3Top since 13 December, when his lines
-   moved to the top of the side so a release climbs into them. */
+   moved to the top of the side so a release climbs into them. The axis
+   goes in with the depth since the arc, because on Fear and Anger the top
+   is the peak at 25 and not 45, and c3Top(d) alone dealt generated fall
+   lines under the card's name. */
 function lgLine(n){
  var d=typeof cardDepth==='function'?cardDepth(n.cf,LG.pole):0;
- return addrLine(n,LG.pole,d?c3Top(d)+n.i%d:c3Top(1)); }
+ return addrLine(n,LG.pole,d?c3Top(d,n.cf)+n.i%d:c3Top(1,n.cf)); }
 /* a line off a card Source AI composed (the Surprise card, engine/data/
    cards.js) wears the one mark and the src-ai treatment, the 15 November
    ruling, never the icon alone */
@@ -141167,5 +141256,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010648790"></div>
+<div id="eof" hidden data-len="010654943"></div>
 </body></html>
