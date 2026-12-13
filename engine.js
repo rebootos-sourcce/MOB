@@ -8268,10 +8268,17 @@ function axLine(ax){var c=AXC_BY[ax]||AXC_UN.filter(function(x){return x.un===ax
    card address was one sentence a hundred times.
 
    WHAT RUNS, rule by rule, and each table below is named by it.
-   - The owner's lines keep their positions. A printed card's five
-     are positions 0 to 4 of its side and an axes card's one line
-     is position 0; nothing here is consulted for them, so a rerun
-     of an old key says the old sentence.
+   - The owner's lines sit at the TOP of the side, 13 December. A
+     printed card's five are positions 45 to 49 and an axes card's
+     one line is position 49 (c3Top). They were 0 to 4 and 0, the
+     bottom of "Subtle activation", so a fresh run opened on "pure
+     anxiety and cannot shut it off" and "completely unsafe in the
+     world", fell to "mildly uneasy" at position 5 and climbed
+     again. His words on the live run: "it's starting in the most
+     tense words, and that's not what I want." They are his full
+     strength lines (cardLine), and the printed feminine truths are
+     his C3_TRUTHRULE.last, the short last ten, so the top is where
+     his own curve already put them. C3_GEN_V moved to 2 with it.
    - Every other position is built in the four parts of C3_PART:
      an intensity modifier (C3_MOD, band one is his C3_BAND words),
      a nervous system state at a place in the body (C3_STATE, at
@@ -8320,6 +8327,8 @@ function axLine(ax){var c=AXC_BY[ax]||AXC_UN.filter(function(x){return x.un===ax
    ============================================================ */
 /* positions a side, read off the curve rather than typed */
 const C3_SIDE=C3_BAND[C3_BAND.length-1].hi;
+/* the first of the top positions a side's v written lines hold */
+function c3Top(v){return C3_SIDE-v;}
 /* part one, the intensity modifier, per band. Band one is his C3_BAND
    words. "completely" is his own top word, from the printed cards. */
 const C3_MOD=[C3_BAND[0].w,
@@ -8454,7 +8463,7 @@ const C3_GEN_TIP='Source AI wrote this line from the card\'s own rules. Lines wi
    the hash moves and this does not. Bump it with any change to a C3_ table,
    a printed card or the generator that changes a sentence, and re-pin the
    hash in that test in the same commit. */
-const C3_GEN_V=1;
+const C3_GEN_V=2;
 
 function c3Ent(e){return typeof e==='string'?{s:e,w:e}:e;}
 function c3Words(t){return String(t||'').toLowerCase().match(/[a-z]+/g)||[];}
@@ -8472,7 +8481,7 @@ function c3Plan(cd,pole){
   var sh=C3_SHORT[pole].map(c3Ent).filter(function(e){return !said[e.w];});
   var k=0, last=bi===C3_BAND.length-1;
   for(i=bd.lo-1;i<bd.hi;i++){
-   if(i<cd.v)continue;
+   if(i>=c3Top(cd.v))continue;
    var e=st[k], t=last?sh[k]:null; k++;
    out[i]=(e&&(!last||t))?{e:e,t:t,b:bi}:null;}});
  return C3_PLAN[key]=out;}
@@ -8516,19 +8525,21 @@ function addrLine(n,pole,i){
  var ax=n.cf, p=(pole==='f')?'f':'m';
  var d=cardDepth(ax,p), j=Math.abs(i|0)%C3_SIDE, g;
  if(d){
-  /* past his five, the generator (THE GENERATOR, above); the printed card,
+  /* below his five, the generator (THE GENERATOR, above); the printed card,
      cycled, only where it comes back with nothing. j%d is what i%d was for
-     every i, because the side is a whole number of printed cards. */
-  if(j>=d&&(g=c3Gen(n,c3CardOf(CARD_BY[ax],p),p,j)))return g;
+     every i, because the side is a whole number of printed cards, and so
+     position 45 is still his first line and 49 his fifth. */
+  if(j<c3Top(d)&&(g=c3Gen(n,c3CardOf(CARD_BY[ax],p),p,j)))return g;
   var l=cardLine(ax,p,j%d);
   /* split: the printed cards say different things on the two sides, so both
      sides have to be run. */
   if(l)return {rel:l.rel, tru:l.tru, src:'Release protocol card, '+ax,
     track:null, split:true};}
  var a=AXC_BY[ax];
- /* the axes card's one statement is position 0, both sides; past it each
-    side is its own pole's generated line, so a dose no longer says it alone */
- if(a&&j>0&&(g=c3Gen(n,c3AxOf(a),p,j)))return g;
+ /* the axes card's one statement is the top position, both sides; below it
+    each side is its own pole's generated line, so a dose no longer says it
+    alone */
+ if(a&&j<c3Top(1)&&(g=c3Gen(n,c3AxOf(a),p,j)))return g;
  /* the axes card is one statement run bilaterally, and its install is written
     out on the card. Synthesising a truth from the coherent pole produced
     "that I am worth", which is not a sentence the owner wrote or would. */
@@ -9604,7 +9615,6 @@ var UNPACK_BASE={
  /* THE RELEASE'S SOUND CONTROLS, USA-01 (PR 250). A select's options cannot
     carry a tooltip, so each field's meaning names its choices. */
  'release mode':'Release mode is how a release moves: Guided shows each line at a steady pace, and Audiobook has the voice read every line and waits for it to finish.',
- 'frequency model':'Frequency model is how an address gets its tone between two point tones: Linear moves in equal steps of hertz, and Harmonic in equal musical steps, the way the ear hears pitch.',
  'acoustic volume':'Acoustic volume is how loud the binaural tone plays.',
  'narration volume':'Narration volume is how loud the voice plays.',
  'narrator':'Narrator is which of four AI voices reads the release out loud.',
@@ -25815,14 +25825,26 @@ function meterPlanWhole(p,nodeIds,chans,cap,wts){
      This way every key planned is new ground, as it always was. Derived from
      unique every time and never stored, for the reason meterNext gives. Only
      when both halves of a side are in chans: a caller planning one half has
-     nothing to pair. */
-  var at={};
+     nothing to pair.
+     REVERSED, 13 December, the owner over a live Quick Release: "It does not
+     go to the prompt. It does not go to the release left or release right
+     ... It starts with 'I know' which is the wrong mechanic." Leaving the
+     release out made the next run open on "Reframe, I know" with no release
+     at that address at all, every time a run had ended between the halves.
+     So the release always goes in, at its own next line, and the reframe is
+     moved up to say that same line: the pair holds, the run opens on the
+     release, and every key is still new ground. The reframe the stopped run
+     never reached is passed over and comes back only once the release side
+     is fully open, when meterNext's own lowest gap is what is left. */
+  var at={}, have={};
+  ((p&&p.meter&&p.meter.unique)||[]).forEach(function(k){have[k]=1;});
   (chans||[]).forEach(function(ch){at[ch]=meterNext(p,id,ch);});
+  (chans||[]).forEach(function(ch){
+   var rl=/truth$/.test(ch)?ch.replace(/truth$/,'limit'):null;
+   if(rl&&rl in at&&at[rl]>=0&&at[ch]>=0&&at[ch]<at[rl]&&!have[meterKey(id,ch,at[rl])])at[ch]=at[rl];});
   var keys=[];
   (chans||[]).forEach(function(ch){
-   var n=at[ch], tw=/limit$/.test(ch)?ch.replace(/limit$/,'truth'):null;
-   if(tw&&tw in at&&at[tw]>=0&&(n<0||at[tw]<n))return;
-   if(n>=0)keys.push(meterKey(id,ch,n));});
+   if(at[ch]>=0)keys.push(meterKey(id,ch,at[ch]));});
   var w=(wts&&isFinite(+wts[a]))?+wts[a]:0;
   if(keys.length)blocks.push({a:a,w:w,keys:keys});});
  var room=lim, take={};

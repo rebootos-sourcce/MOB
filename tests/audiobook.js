@@ -38,16 +38,16 @@ const CHROME=process.env.CHROME||chromium.executablePath();
    await authVoice('A short release line.','list');
    window.authCall=old;
    const selected=body&&body.voice, style=body&&body.style;
-   const model=document.getElementById('relregister');
-   if(!model)return {error:'Frequency model missing'};
-   model.value='harmonic';model.dispatchEvent(new Event('change',{bubbles:true}));
+   /* Harmonic only, 13 December ("Get rid of linear, keep harmonic"): the
+      Frequency model select is gone and the register reads harmonic always */
+   if(document.getElementById('relregister'))return {error:'Frequency model select still offered'};
    const vol=document.getElementById('reltonevolume'),narr=document.getElementById('relvoicevolume');
    if(!vol||!narr)return {error:'Volume controls missing'};
    vol.value='40';vol.dispatchEvent(new Event('change',{bubbles:true}));
    narr.value='70';narr.dispatchEvent(new Event('change',{bubbles:true}));
    const copy=JSON.parse(JSON.stringify(CURP));
    const round=validateProfile(copy),ui=round.profile&&round.profile.ui;
-   const persisted=!!(round.ok&&ui&&ui.voiceName==='cedar'&&ui.releaseMode==='listen'&&ui.harmonic===true&&ui.toneVolume===.4&&ui.voiceVolume===.7&&ui.voice&&ui.tone);
+   const persisted=!!(round.ok&&ui&&ui.voiceName==='cedar'&&ui.releaseMode==='listen'&&ui.toneVolume===.4&&ui.voiceVolume===.7&&ui.voice&&ui.tone);
    const models=relRegisterMode()==='harmonic'&&NODES.some(n=>releaseRegister(n,'linear').hz!==releaseRegister(n,'harmonic').hz);
    // Every independent toggle combination is reachable in setup in both modes.
    // Audiobook's live walker still pauses when narration is disabled.
@@ -62,7 +62,9 @@ const CHROME=process.env.CHROME||chromium.executablePath();
     click('reltone');choices.push(read());click('relvoice');choices.push(read());
     click('reltone');choices.push(read());matrix[mode]=choices;
    }
-   // Active acoustic retarget must not request a fresh narrated line or move the cursor.
+   // The live run carries no settings, 13 December: "once I've already had my
+   // settings set, when I go to run it, I don't want to see more settings."
+   // Pause and End stay on screen at the tap floor.
    const playback=document.getElementById('relplaymode');
    playback.value='listen';playback.dispatchEvent(new Event('change',{bubbles:true}));
    const oldSay=window.speakStudio,oldWarm=window.studioWarm;
@@ -74,10 +76,10 @@ const CHROME=process.env.CHROME||chromium.executablePath();
     click('relgo');
     const snapshot=()=>JSON.stringify([RUN.phase,RUN.line,RUN.idx,RUN.pass,RUN.tok,calls,CURP.meter]);
     const before=snapshot();
-    const activeModel=document.getElementById('relregister');
-    activeModel.value='linear';activeModel.dispatchEvent(new Event('change',{bubbles:true}));
-    stable=calls>0&&snapshot()===before&&relRegisterMode()==='linear';
-    const ids=['relvoicepick','relplaymode','relregister','reltonevolume','relvoicevolume','relpause','relstop'];
+    const gone=['relvoice','relvoicepick','relplaymode','relregister','reltone','reltonevolume','relvoicevolume','rellv','relrestsw'];
+    stable=calls>0&&snapshot()===before&&relRegisterMode()==='harmonic'
+     &&!document.querySelector('#rel .rel-sws')&&gone.every(id=>!document.getElementById(id));
+    const ids=['relpause','relstop'];
     layout=ids.map(id=>{
      const e=document.getElementById(id);
      if(!e)return {id,ok:false};
@@ -312,7 +314,8 @@ const CHROME=process.env.CHROME||chromium.executablePath();
    };
    const play=document.getElementById('relpause');
    if(play)play.click();
-   await new Promise(r=>setTimeout(r,45));
+   // the walker holds one beat of silence after a spoken line, 13 December
+   await new Promise(r=>setTimeout(r,250+REL_GAP_S*1000));
    const after={paused:RUN.paused,phase:RUN.phase,line:RUN.line,
     idx:RUN.idx,pass:RUN.pass,attempts,studioLost:RUN.studioLost};
    relClose();
@@ -419,7 +422,7 @@ const CHROME=process.env.CHROME||chromium.executablePath();
     };
     const button=document.getElementById('relpause');
     if(button)button.click();
-    await new Promise(r=>setTimeout(r,65));
+    await new Promise(r=>setTimeout(r,250+REL_GAP_S*1000));
     const after={paused:RUN.paused,phase:RUN.phase,line:RUN.line,
      idx:RUN.idx,pass:RUN.pass,attempts};
     return {before,after,play:!!button};

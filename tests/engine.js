@@ -2445,12 +2445,15 @@ g('20 \u00b7 the pattern catalog');
  ok(!ADDR.some(n=>!CARD_BY[n.cf]&&!AXC_BY[n.cf]),'no real address falls back to the strict syntax');
  const bare={i:0,k:'Test Address',b:'Root',cf:'Nonesuch'};
  ['Panic','Oversensitivity','Betrayal'].forEach(k=>{const n=ADDR.find(x=>x.k===k);
-  const L=n&&addrLine(n,'m',0);
+  /* his lines sit at the top of the side since 13 December, so the axes
+     card's one statement is position 49 (c3Top in engine/data/cards.js) */
+  const L=n&&addrLine(n,'m',E.C3_SIDE-1);
   ok(n&&n.cf==='Surprise'&&L&&L.src==='Letting go card, axis 10'&&L.ai===true&&L.rel===C3_STEM+AXC_BY.Surprise.rel&&L.tru===AXC_BY.Surprise.inst,
    k+' runs the Surprise card, marked composed: '+(L&&L.src));
-  const R=n&&relLine(n,'Llimit',0);
+  const R=n&&relLine(n,'Llimit',E.C3_SIDE-1);
   ok(R&&R.ai===true,'and relLine carries the mark for '+k);});
- const n8=E.BY[8], L8=addrLine(n8,'m',0);
+ const TOP=E.C3_SIDE-cardDepth('Anger','m');
+ const n8=E.BY[8], L8=addrLine(n8,'m',TOP);
  ok(L8&&L8.src==='Release protocol card, Anger'&&!L8.ai,'address 8 runs the printed Anger card: '+(L8&&L8.src));
  [['a printed card',onCard],['an axes card',onAx],['no card',bare]].forEach(([what,n])=>{
   ok(!!n,'a reference address exists for '+what);
@@ -2466,19 +2469,19 @@ g('20 \u00b7 the pattern catalog');
     'a '+ch+' line at '+what+' installs, it does not release again');});});
  /* the side picks the pole on a printed card: right is masculine, left is
     feminine, which is how the printed cards label the same split */
- ok(relLine(onCard,'Rlimit',0).text===cardLine('Anger','m',0).rel
-   &&relLine(onCard,'Llimit',0).text===cardLine('Anger','f',0).rel,
+ ok(relLine(onCard,'Rlimit',TOP).text===cardLine('Anger','m',0).rel
+   &&relLine(onCard,'Llimit',E.C3_SIDE-cardDepth('Anger','f')).text===cardLine('Anger','f',0).rel,
   'right reads the masculine column of the card and left the feminine');
  /* the line index is the position on the card, so the same key is the same
     sentence and the next key is the next statement */
- ok(relLine(onCard,'Rlimit',1).text===cardLine('Anger','m',1).rel,
-  'line one of a pass is statement one of the card');
+ ok(relLine(onCard,'Rlimit',TOP+1).text===cardLine('Anger','m',1).rel,
+  'the position after his first line is his second statement');
  /* 1 December: past the printed lines the generator speaks, so the side is
     fifty long and it is the fifty that cycles, not the five */
  ok(relLine(onCard,'Rlimit',E.C3_SIDE).text===relLine(onCard,'Rlimit',0).text,
   'a position past the side cycles rather than running off it');
- ok(relLine(onCard,'Rlimit',cardDepth('Anger','m')).text!==relLine(onCard,'Rlimit',0).text,
-  'and the position after the printed lines is a new line, not line 0 again');
+ ok(relLine(onCard,'Rlimit',TOP-1).gen&&relLine(onCard,'Rlimit',0).gen,
+  'and every position below his printed lines is generated, line 0 included');
 
  /* THE GENERATOR, 1 December. The owner: "Source AI should be auto-generating
     these based off of the rules that I've given it." Each check below is one
@@ -2516,7 +2519,7 @@ g('20 \u00b7 the pattern catalog');
    for(let i=0;i<C3_SIDE;i++){
     const L=addrLine(n,p,i);
     if(!L){bad.push(n.k+' '+p+' '+i);continue;}
-    if(i<d){verb++; if(L.ai&&!(axc&&AXC_BY[n.cf]&&AXC_BY[n.cf].ai))marked.push(n.k+' '+i); continue;}
+    if(i>=C3_SIDE-d){verb++; if(L.ai&&!(axc&&AXC_BY[n.cf]&&AXC_BY[n.cf].ai))marked.push(n.k+' '+i); continue;}
     if(!L.gen){fell++; continue;}
     gen++;
     if(!L.ai)unmarked.push(n.k+' '+p+' '+i);
@@ -2567,7 +2570,7 @@ g('20 \u00b7 the pattern catalog');
   const anx=ADDR.find(n=>n.cf==='Anticipation');
   const said=new Set(words(CARD_BY.Anticipation.m.rel.join(' ')+' '+CARD_BY.Anticipation.m.tru.join(' ')));
   let again=[];
-  for(let i=5;i<C3_SIDE;i++){const L=addrLine(anx,'m',i);
+  for(let i=0;i<C3_SIDE-5;i++){const L=addrLine(anx,'m',i);
    const w=words(L.rel.slice(C3_STEM.length)).filter(x=>poolOf('m').indexOf(x)>=0);
    w.forEach(x=>{if(said.has(x))again.push(x);});}
   ok(said.has('overwhelmed')&&again.length===0,
@@ -2575,12 +2578,19 @@ g('20 \u00b7 the pattern catalog');
 
   /* his lines are untouched and in place: the printed five, and the axes card's one */
   ok(CARDSET.every(c=>['m','f'].every(p=>{const n=ADDR.find(x=>x.cf===c.ax);
-   return c[p].rel.every((r,i)=>{const L=addrLine(n,p,i);
+   return c[p].rel.every((r,i)=>{const L=addrLine(n,p,C3_SIDE-c[p].rel.length+i);
     return L.rel===C3_STEM+r+'.'&&L.tru===C3_TRUTH+c[p].tru[i]+'.'&&!L.gen&&L.src==='Release protocol card, '+c.ax;});})),
-   'every printed line is at its own position, word for word, on both sides');
+   'every printed line is at its own position at the top of the side, word for word, on both sides');
   ok(Object.keys(AXC_BY).filter(ax=>!CARD_BY[ax]).every(ax=>{const n=ADDR.find(x=>x.cf===ax);
-   return !n||['m','f'].every(p=>{const L=addrLine(n,p,0);return L.rel===C3_STEM+AXC_BY[ax].rel&&L.tru===AXC_BY[ax].inst&&!L.gen;});}),
-   'every axes card\'s statement and install stay at position 0 on both sides');
+   return !n||['m','f'].every(p=>{const L=addrLine(n,p,C3_SIDE-1);return L.rel===C3_STEM+AXC_BY[ax].rel&&L.tru===AXC_BY[ax].inst&&!L.gen;});}),
+   'every axes card\'s statement and install sit at the top position on both sides');
+
+  /* LEAST TENSE FIRST, 13 December, his words: "it's starting in the most
+     tense words, and that's not what I want." Position 0 is what a fresh run
+     says first at every address, so it is a generated band one line on every
+     side and never his full strength printed line or axes statement. */
+  const opens=sides.filter(([n,p])=>{const L=addrLine(n,p,0);return !(L&&L.gen&&band(1)===E.C3_BAND[0]);});
+  ok(opens.length===0,'a fresh run opens on band one at every address'+(opens.length?': '+opens[0][0].k:''));
 
   /* the same key is the same sentence: built twice, and from a copy of the
      address, nothing differs */

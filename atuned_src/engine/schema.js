@@ -2141,14 +2141,26 @@ function meterPlanWhole(p,nodeIds,chans,cap,wts){
      This way every key planned is new ground, as it always was. Derived from
      unique every time and never stored, for the reason meterNext gives. Only
      when both halves of a side are in chans: a caller planning one half has
-     nothing to pair. */
-  var at={};
+     nothing to pair.
+     REVERSED, 13 December, the owner over a live Quick Release: "It does not
+     go to the prompt. It does not go to the release left or release right
+     ... It starts with 'I know' which is the wrong mechanic." Leaving the
+     release out made the next run open on "Reframe, I know" with no release
+     at that address at all, every time a run had ended between the halves.
+     So the release always goes in, at its own next line, and the reframe is
+     moved up to say that same line: the pair holds, the run opens on the
+     release, and every key is still new ground. The reframe the stopped run
+     never reached is passed over and comes back only once the release side
+     is fully open, when meterNext's own lowest gap is what is left. */
+  var at={}, have={};
+  ((p&&p.meter&&p.meter.unique)||[]).forEach(function(k){have[k]=1;});
   (chans||[]).forEach(function(ch){at[ch]=meterNext(p,id,ch);});
+  (chans||[]).forEach(function(ch){
+   var rl=/truth$/.test(ch)?ch.replace(/truth$/,'limit'):null;
+   if(rl&&rl in at&&at[rl]>=0&&at[ch]>=0&&at[ch]<at[rl]&&!have[meterKey(id,ch,at[rl])])at[ch]=at[rl];});
   var keys=[];
   (chans||[]).forEach(function(ch){
-   var n=at[ch], tw=/limit$/.test(ch)?ch.replace(/limit$/,'truth'):null;
-   if(tw&&tw in at&&at[tw]>=0&&(n<0||at[tw]<n))return;
-   if(n>=0)keys.push(meterKey(id,ch,n));});
+   if(at[ch]>=0)keys.push(meterKey(id,ch,at[ch]));});
   var w=(wts&&isFinite(+wts[a]))?+wts[a]:0;
   if(keys.length)blocks.push({a:a,w:w,keys:keys});});
  var room=lim, take={};
