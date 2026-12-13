@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4493 a963247fd 2026-12-13 03:03"><head><meta charset="utf-8">
+<html lang="en" data-build="v4488 4f086e797 2026-12-13 03:26"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -13095,10 +13095,42 @@ body.quiet .sp-pulse,body.rm .sp-pulse{display:none}
 .fdock .rb-orbs{gap:var(--rs)}
 .fdock .rb-orbs .rb-orb{height:104px;padding:11px 0;gap:10px}
 .fdock .rb-orbs .fb-nm{flex:0 0 auto}
-.fdock .fdrow{margin-top:calc(var(--rs) - 1.5px)}
-.fdock .fdial{margin-top:calc(var(--rs) - 5.5px);gap:calc(var(--rs) - 5.5px)}
-.fdock #actbar{margin-top:calc(var(--rs) - 4px)}
 .fdock .keylo{margin-top:var(--rs)}
+/* THE PAIRS ARE CARDS, 13 December, the owner on this rail with Root
+   Energetics open: "Note how the sliders are not as symmetrical with
+   everything else. The left-hand rail is just super tight." Measured at
+   1600 and 390 on a loaded profile before this rule: every other reading on
+   the rail is a bordered card with its contents inset, the four and the six
+   as tiles and Flow at --rg, and the three pairs (CQ against DQ, positive
+   against negative, masculine against feminine) were the only bare rows,
+   their marks and words 2 from the rail's edges, their names 12 against
+   Flow's 13 and their figures 15 against Flow's and the Summary stack's 14.
+   Three widgets of a fourth kind under a grid of cards.
+
+   So a pair is drawn the way Flow is drawn, because Flow is the other bar
+   on this rail: the same edge, the same corner, --rg inside on every side,
+   and no fill, which is Flow's own "no slab" rule. The figure takes Flow's
+   14. The names stay 12 and do not take Flow's 13, measured: at 13 inside
+   the card's inset, Masculine cut to "Masculi..." at 1600, and a cut word
+   is worse than a size one step off its neighbour's. Checked at 12 on every
+   demo profile at 1600, 1280 and 390, no name cut. Each half is still its
+   own door: the half reaches over
+   the card's border so its pole-coloured ring lands on the edge rather than
+   a pixel inside it. The card's border is the ink now, so every margin
+   between cards is the whole --rs, 16, the same as tile to tile, which
+   replaces the "less what the box already carries" sums above. */
+.fdock .rb2{padding:var(--rg);border:1px solid var(--edge-2);border-radius:var(--r-s);box-sizing:border-box;
+ transition:border-color var(--t-micro) var(--ease-out)}
+.fdock .rb2-n{font-size:12px}
+.fdock .rb2-v{font-size:14px}
+.fdock .rb2-k{top:-1px;bottom:-1px;width:calc(50% + 1px)}
+.fdock .rb2-k.l{left:-1px;border-radius:var(--r-s) 0 0 var(--r-s)}
+.fdock .rb2-k.r{right:-1px;border-radius:0 var(--r-s) var(--r-s) 0}
+.fdial .polbar,.fdial .bal{border-radius:var(--r-s)}
+.fdial .bal:hover .rb2{box-shadow:none;border-color:var(--sc)}
+.fdock .fdrow{margin-top:var(--rs)}
+.fdock .fdial{margin-top:var(--rs);gap:var(--rs)}
+.fdock #actbar{margin-top:var(--rs)}
 
 
 /* THE AWARENESS FOLD, round OM, ui/railtiles.js awSum. Two lines of what was
@@ -13106,7 +13138,12 @@ body.quiet .sp-pulse,body.rm .sp-pulse{display:none}
    44px button and the circles in it are marks, drawn as the grid draws them:
    a disc, a ring carrying the reading, the glyph in the seat's colour, and
    the breath of the chosen. */
-.aw-sum{display:flex;flex-direction:column;gap:2px;padding-bottom:12px}
+/* AND THE TWO LINES STAND 10 APART, 13 December, "the left-hand rail is
+   just super tight". At 2 the domain's circle and the archetype's stood 8
+   apart on the ink, half the 16 between every tile below them. Each line
+   carries 6 of air around its 38 circles inside its 44, so 10 between the
+   lines lands the circles 16 apart, the rail's one gap. */
+.aw-sum{display:flex;flex-direction:column;gap:10px;padding-bottom:12px}
 .lsec.open .aw-sum{display:none}
 /* PSYCHOSPIRITUAL, A PLAIN HEADER, 1 December (shell/body.html says his
    words). The head is a heading, so it takes no pointer, no hover and the
@@ -140494,5 +140531,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010605682"></div>
+<div id="eof" hidden data-len="010608097"></div>
 </body></html>
