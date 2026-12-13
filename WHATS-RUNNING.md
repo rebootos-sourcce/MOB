@@ -461,8 +461,24 @@ this.
   variants from the real engine's own source and checks each one. Merged
   main's address-99 rename in cleanly. A second independent pass is
   confirming the fix for real before this merges.
-- **Runtime/delivery, dialogue/policy, voice/social/acceptance: IN
-  PROGRESS**, no PRs opened yet as of this write.
+- **Runtime/delivery: PR open, branch `source-r04-agent-a-runtime3`,
+  awaiting independent re-verify.** Round 2 said the moving face and
+  cloud make a reply "up to ~7x" slower on this server. Two things found:
+  1) that test was itself unfair: the page it used to add up results kept
+  animating the whole time, so the "animation off" side was never really
+  off (measured: 7 to 11 frames every 0.8 s, in both sides). Fixed, and the
+  test now fails if it happens again. 2) The slowdown is mostly this
+  server having no graphics chip: with animation on, the page's main
+  thread is taken about 99% of the time but only about 15 to 20% of that
+  is real work, the rest is waiting on software drawing. Shrinking the
+  pixels 16 times (same page, same code) cuts the multiple from roughly
+  4 to 9x down to roughly 2 to 3x, and even that leftover still includes
+  some software-drawing wait, so it is a ceiling, not a phone number. The
+  one figure a phone would really pay: about 6 ms of main thread work per
+  frame for the face and cloud on this server's CPU. No app code changed,
+  no file size change. Not measured on a real phone; nothing here can.
+- **Dialogue/policy, voice/social/acceptance: IN PROGRESS**, no PRs
+  opened yet as of this write.
 
 ## Harmonizer tone: DONE, merged and live
 
