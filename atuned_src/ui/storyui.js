@@ -3246,6 +3246,19 @@ function srcPaint(){
    srcModelTell('long','That turn is longer than a written reply can take. This reply is from this device.');
   if(fresh&&!toModel&&cur.q&&!cur.mp)srcTimingMark('approvedText');
   if(fresh&&!toModel&&ST_WANT_LISTEN&&!STV.typed){var ticket=srcPeerVoiceTicket(cur); if(ticket)stSrcSpeak(cur.q,{historyGrant:cur.historyGrant,peerTicket:ticket});}
+  /* THE ORB ACKNOWLEDGES THE MODEL'S THINKING AT ONCE, within a frame of the
+     person finishing, the Apple-grade bar that there is never dead air while
+     Source AI thinks. A model round trip is a real wait of seconds, so the
+     breath says "heard you, thinking" across it, from the dispatch here
+     through to the first word. Cleared when the model lands a text reply, a
+     held line or a failure (srcModelLand below), or, if it speaks, handed to
+     the voice, which clears it on its first audio (ui/srcface.js think).
+     Breath only, never engaged, so a reading-less turn still lights no centre
+     beat (the 18 November ruling, held by tests/srcconvo.js). The synthesis
+     leg of a local spoken reply wears the same breath, started by stSrcSpeak
+     itself the moment its own synthesis request goes out, so a reply that is
+     held or never synthesised leaves no breath behind. */
+  if(window.SrcFace&&typeof SrcFace.think==='function'&&fresh&&toModel)SrcFace.think(true);
   o=srcThread(turn,heard,cur,acts,why);}
  /* SAFE, TALKING: THE PERSON'S OWN WORDS STAY ON THE PAGE, 3 November. The
     conversation became the Journal's only state on 28 October, and the
@@ -4614,7 +4627,16 @@ function srcModelLand(ticket,mt,r){
  srcPaint();
  /* spoken now, the line on the screen, where the offline line would have
     been spoken the moment the row was noted */
- if(ST_WANT_LISTEN&&!STV.typed){var t2=srcPeerVoiceTicket(row); if(t2)stSrcSpeak(row.q,{historyGrant:row.historyGrant,peerTicket:t2,kind:row.mv2?'model':'talk',modelContext:row.mCtx,voiceProbe:ticket.voiceProbe});}}
+ var t2=ST_WANT_LISTEN&&!STV.typed?srcPeerVoiceTicket(row):null;
+ if(t2)stSrcSpeak(row.q,{historyGrant:row.historyGrant,peerTicket:t2,kind:row.mv2?'model':'talk',modelContext:row.mCtx,voiceProbe:ticket.voiceProbe});
+ /* THE ORB STOPS THINKING WHEN THE REPLY LANDS, unless a voice is about to
+    carry it. A spoken reply keeps the breath through synthesis and hands off
+    to the voice's own start (ui/srcface.js think, cleared on playing), so
+    there is no gap between the thinking breath and the first word; a text
+    reply, a held line or a failure has no voice coming, so the face rests now.
+    The ceiling in think() is only the backstop for a synthesis that never
+    plays. */
+ if(window.SrcFace&&typeof SrcFace.think==='function'&&!(t2&&row.q))SrcFace.think(false);}
 /* A TURN LANDS. The reply joins the entry on its own line, see the block
    above for why a newline and why the trailing spaces go, and the page
    reads it the way a key in the box is read: parse, then stRefresh, which
@@ -8328,9 +8350,23 @@ function stSrcSpeak(line,o){
     stable code and never the line (srcModelRouteSummary reads it). */
  var fin=function(played,why){ if(ended)return; ended=true;
   why=why||(played?'played':'unplayed'); SRC_VOICE.why[why]=(SRC_VOICE.why[why]||0)+1;
+  /* THE THINKING BREATH ENDS WITH THE LINE. A line that played handed the
+     face to the voice already (ui/srcface.js, think cleared on first audio);
+     a line that never played, held or refused or cut or empty, ends the
+     breath here, so a reply that is not spoken leaves no breath running on at
+     rest, the one thing the owner will not have (18 November). */
+  if(mayThink&&!played&&window.SrcFace&&typeof SrcFace.think==='function')SrcFace.think(false);
   if(typeof o.onEnd==='function')try{o.onEnd(!!played);}catch(e){} };
  var say=function(m){ if(!quiet)status(m,'fail'); };
  var historyGrant=o.historyGrant||null, peerTicket=o.peerTicket||null;
+ /* THE SYNTHESIS LEG WEARS THE THINKING BREATH. A conversational reply, local
+    or from the model, has a one to two second wait while the voice is
+    synthesised; the breath spans it, started the instant the request goes out
+    (below) and ended on the first audio or by fin above. Not the readings
+    (the Insight well, Summary, the intro example: no peerTicket), not the
+    greeting (o.rest, the face does not hear it), and never the crisis line
+    (o.force): the door is a door and not an alarm. */
+ var mayThink=!!(peerTicket&&!o.force&&!o.rest);
  if(peerTicket&&!o.force&&!srcPeerVoiceCurrent(peerTicket)){fin(false,'stale'); return;}
  if(historyGrant&&!srcHistoryAllowed(historyGrant)){fin(false,'revoked'); return;}
  var text=String(line==null?srcSayNow():line).trim(); if(!text){ fin(false,'empty'); return; }
@@ -8398,6 +8434,10 @@ function stSrcSpeak(line,o){
   }
   fin(false,'request');
  };
+ /* THE BREATH STARTS AS THE SYNTHESIS REQUEST DOES, so a local reply is never
+    a frozen face while the voice is made; requestFailed and fin above, and the
+    first audio (ui/srcface.js), all end it. */
+ if(mayThink&&window.SrcFace&&typeof SrcFace.think==='function')SrcFace.think(true);
  var request;
  try{request=srcVoiceRequest(text,srcPeerVoiceStyle(peerTicket,text,o),function(){
   return seq===SRC_VOICE.seq&&(!peerTicket||srcPeerVoiceCurrent(peerTicket))&&
