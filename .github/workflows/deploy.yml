@@ -1167,6 +1167,16 @@ jobs:
       - name: draw the status page
         if: inputs.rollback_ref != '' || steps.order.outputs.publish == 'true'
         run: |
+          # THE BOARD IS NEVER STORED. The owner twice opened a bookmarked tab
+          # to a build days old while the server had the current one: a frozen
+          # tab (the browser's back-forward cache, an OS snapshot) ignores the
+          # page's own revalidate hint on restore. Cloudflare Pages reads this
+          # _headers file at the site root and serves /status with no-store, so
+          # no browser keeps a copy to go stale, and the page's own script
+          # reloads a restored frozen tab on top of that. Written before the
+          # early-exit below, because the header is harmless even on a commit
+          # with no status page to draw.
+          printf '/status\n  Cache-Control: no-store, must-revalidate\n/status.html\n  Cache-Control: no-store, must-revalidate\n' > deploy/_headers
           if [ ! -f tools/status-page.js ] || [ ! -f boards/status.json ]; then
             echo "::notice::This commit has no status page to draw, so atuned.world/status is not published by this run."
             exit 0

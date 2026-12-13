@@ -213,7 +213,9 @@ function render(data, opt) {
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; img-src data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; img-src data:; connect-src 'self'">
+<meta http-equiv="Cache-Control" content="no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
 <title>What's running</title>
 <style>${face}
 :root{--bg:#0C0D12;--panel:#1A1D26;--edge:rgba(255,255,255,.09);--edge-2:rgba(255,255,255,.14);
@@ -255,6 +257,7 @@ border:1px solid color-mix(in srgb,var(--c) 50%,transparent);border-radius:999px
 .bar{height:6px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:3px}
 footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding-top:24px;border-top:1px solid var(--edge);font-size:14px;color:var(--dim)}
+#live{color:var(--mid);font-variant-numeric:tabular-nums}
 </style></head><body><main>
 <header>
 <div class="id"><div class="mark">${mark || '<span class="word">At&uuml;ned</span>'}</div><span class="sep"></span><h1>What's running</h1></div>
@@ -264,7 +267,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;pa
 <section class="grid" aria-label="Modules">
 ${data.modules.map(card).join('\n')}
 </section>
-<footer><span>${build ? 'Build ' + esc(build) + (when ? ', deployed ' + esc(when) : '') : 'Local preview'}</span><span>atuned.world</span></footer>
+<footer><span>${build ? 'Build ' + esc(build) + (when ? ', deployed ' + esc(when) : '') : 'Local preview'}</span><span id="live" data-build="${esc(build)}" title="This page checks itself for a newer build and reloads on its own. The time here is when it last confirmed it is current."></span><span>atuned.world</span></footer>
 </main>
 <script>
 /* Staleness is read at the moment the page is opened, not when it was built,
@@ -274,6 +277,34 @@ ${data.modules.map(card).join('\n')}
 var u=Date.parse(e.getAttribute('data-updated')+'T00:00:00Z');if(isNaN(u))return;
 var d=Math.floor((Date.now()-u)/864e5);if(d>${STALE_DAYS}){e.className='fresh stale';
 e.querySelector('circle').setAttribute('stroke','#E07A6E');t.textContent+=', '+d+' days ago. This list may be out of date.';}})();
+/* THE PAGE HEALS ITS OWN STALENESS. A bookmarked or frozen tab (the browser's
+   back-forward cache, an OS snapshot) can show a build from days ago while the
+   server has a newer one, and no cache header stops that on restore. So the
+   page carries the commit it was drawn from and checks the server for itself:
+   on open, whenever the tab is shown again, and every 90 seconds while open.
+   If the server's build differs, it reloads to it. A restore from the frozen
+   cache reloads at once, before the eye can trust the old number. The live
+   line shows the moment it last confirmed it is current, so a frozen snapshot,
+   whose clock never moves, gives itself away. */
+(function(){
+  var mine=(document.getElementById('live')||{}).getAttribute?document.getElementById('live').getAttribute('data-build'):'';
+  var live=document.getElementById('live');
+  function two(n){return(n<10?'0':'')+n;}
+  function stamp(){if(!live)return;var d=new Date();live.textContent='Live · checked '+two(d.getHours())+':'+two(d.getMinutes())+':'+two(d.getSeconds());}
+  var busy=false;
+  function check(){
+    if(busy||!mine)return;busy=true;
+    fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(h){
+      busy=false;var m=h.match(/data-build="([0-9a-f]{7})"/);
+      if(m&&m[1]&&m[1]!==mine){location.reload();return;}
+      stamp();
+    }).catch(function(){busy=false;});
+  }
+  window.addEventListener('pageshow',function(ev){if(ev.persisted){location.reload();return;}check();});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});
+  stamp();check();
+  setInterval(check,9e4);
+})();
 </script>
 </body></html>
 `;
