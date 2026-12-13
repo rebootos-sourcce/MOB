@@ -1,5 +1,7 @@
 # What's running
 
+**Is the alpha ready for the community? `ALPHA-READINESS-2026-12-13.md`, repo root.** Honest verdict: not yet, one real safety gap named plainly (the crisis-help button, off since 11 Nov), everything else is either done or a named non-blocking gap. Sent to him directly, 13 Dec.
+
 **This is the only board as of 12 Dec, by Lance's own direct instruction.**
 The claude.ai Artifact ("Atuned, what's running") kept surfacing a
 permission popup on writes, settings.json is already at the ceiling
