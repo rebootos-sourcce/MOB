@@ -85,10 +85,11 @@ function lgTurn(i){
    so a deal would have been mostly Source AI's lines under a source line that
    names the card. The cycle is now taken here, over the printed depth, which
    is exactly what addrLine did with n.i before; an axes card is depth 0 and
-   stays on its one statement. */
+   stays on its one statement. Read at c3Top since 13 December, when his lines
+   moved to the top of the side so a release climbs into them. */
 function lgLine(n){
  var d=typeof cardDepth==='function'?cardDepth(n.cf,LG.pole):0;
- return addrLine(n,LG.pole,d?n.i%d:0); }
+ return addrLine(n,LG.pole,d?c3Top(d)+n.i%d:c3Top(1)); }
 /* a line off a card Source AI composed (the Surprise card, engine/data/
    cards.js) wears the one mark and the src-ai treatment, the 15 November
    ruling, never the icon alone */

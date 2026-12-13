@@ -79,10 +79,11 @@ console.log('\n=== 1. no line reads an address name after "that I am" ===');
   ok(junk.length === 0, 'none is empty or carries a template word: ' + J(junk.slice(0, 3)));
   ok(bare.length === 0, 'and none says "I am" straight onto an address name: ' + J(bare.filter((x, i, a) => a.indexOf(x) === i).slice(0, 4)));
   /* the three Surprise addresses ran the strict syntax until 29 November;
-     they run the Surprise card now, the tenth axes card */
+     they run the Surprise card now, the tenth axes card, at the top position
+     of the side since 13 December (c3Top in engine/data/cards.js) */
   const sur = ADDR.find(n => n.cf === 'Surprise');
   if (sur) {
-    const t = relLine(sur, 'Llimit', 0).text;
+    const t = relLine(sur, 'Llimit', E.C3_SIDE - 1).text;
     ok(t === C3_STEM + E.AXC_BY.Surprise.rel, 'a Surprise address runs the Surprise card: ' + t.slice(C3_STEM.length - 10));
   }
 }

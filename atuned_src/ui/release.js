@@ -766,7 +766,16 @@ function relCur(reviewedStep){
    measured rate of this voice on this machine. Within a minute of
    starting, the number a person reads is a measurement.
    ============================================================ */
-var REL_WORD_S=0.40, REL_GAP_S=0.30, REL_HEAD_S=0.6, REL_FRAME_S=1.2;
+var REL_WORD_S=0.40, REL_GAP_S=0.60, REL_HEAD_S=0.6, REL_FRAME_S=1.2;
+/* ONE BEAT BETWEEN LINES, 13 December. His words on a voiced run: "there needs
+   to be about one beat between her reading the next one. It may be a little
+   too quick." REL_GAP_S was 0.30 and only an estimate: nothing waited it out.
+   With the voice on, the next line was asked for the moment the last one
+   ended, so Audiobook and any Guided line longer than the spacing ran line
+   into line, opening into first line included. It is the silence the walker
+   now holds after every spoken line (relBeat), and the same number still
+   prices a line on the clock, so the time on the setup stays true. */
+function relBeat(ms,gap){return Math.max(gap-ms,REL_GAP_S*1000);}
 /* FOUR SECONDS BETWEEN STATEMENTS. His words, 27 September: "The list timing
    is based off of the timing spacing. The default should be four seconds
    between." The walker had no spacing at all. A line lasted as long as it
@@ -861,7 +870,13 @@ function relMMSS(sec){
 function relAudioPrefs(){return (typeof CURP!=='undefined'&&CURP&&CURP.ui)||{};}
 function relVoiceWanted(){var p=relAudioPrefs();return p.voice!==false&&(relListenMode()||!p.tone||p.audioV2===true);}
 function relAudioVolume(key){var v=relAudioPrefs()[key];return typeof v==='number'&&Number.isFinite(v)?Math.max(0,Math.min(1,v)):1;}
-function relRegisterMode(){return relAudioPrefs().harmonic?'harmonic':'linear';}
+/* HARMONIC ONLY, 13 December. His words: "Get rid of linear, keep harmonic."
+   The Frequency model select is gone and this no longer reads ui.harmonic,
+   which defaulted false, so every record that never opened the select was
+   hearing Linear. The stored field still loads and is not read. Linear stays
+   a mode of releaseRegister (engine/data/practice.js) for the engine's own
+   tests; nothing a person can press reaches it. */
+function relRegisterMode(){return 'harmonic';}
 /* One save. An explicit new choice migrates legacy runtime records too. */
 function relAudioSet(k,v,enable){
  if(typeof CURP==='undefined'||!CURP)return false;
@@ -979,8 +994,7 @@ function relStep(){
      }
      clearTimeout(RUN.timer); RUN.timer=setTimeout(next,Math.max(0,est-ms)); return; }
     RUN.spokeMs+=measured; RUN.spokeW+=relWords(st.text);
-    if(ms<gap){ clearTimeout(RUN.timer); RUN.timer=setTimeout(next,gap-ms); return; }
-    next();},
+    clearTimeout(RUN.timer); RUN.timer=setTimeout(next,relBeat(ms,gap));},
    function(){
     if(tok!==RUN.tok)return;
     clearTimeout(RUN.timer);
@@ -2517,9 +2531,15 @@ function relTone(){
  bedFollow(hz, at.ch[2]==='truth'?BED_ALPHA:BED_THETA, fade, RUN.speed*REL_GLIDE);
  bedVolume(relAudioVolume('toneVolume'));}
 /* THE SWITCH, and it is the account page's own switch, so one control has one
-   look wherever it appears. It is on the opening and on the run as well as on
-   the panel before them, because a person finds out mid run, in a quiet room,
-   that they left it on, and the answer to that must not be to abandon the run.
+   look wherever it appears. It was on the welcome, the opening and the run as
+   well as the setup, so a person found out mid run that they had left it on.
+   SETUP ONLY, 13 December: the whole settings block (relSws) sat under the
+   live run, Voice, Narrator, Release mode, Mark by voice, this switch, Rest
+   and the sliders, and his words on that screen were "once I've already had
+   my settings set, when I go to run it, I don't want to see more settings."
+   They are set before Begin. Mid run, Pause stops the voice and the tone at
+   once, and End leaves, so a quiet room still has its answer without a
+   panel; the rest and results screens keep only the Voice row, unchanged.
 
    The hertz under it is read off the bed and not off the address, so it
    cannot claim a sound that is not playing. It is in the seat's own colour,
@@ -2576,11 +2596,8 @@ function relBuzzRow(){
  if(typeof buzzCan!=='function'||!buzzCan()||typeof accTog!=='function')return '';
  return accTog('Vibration','relbuzz',relBuzzOn(),'');}
 function relAudioControls(){
- var p=relAudioPrefs(), fields='';
- if(typeof bedCan==='function'&&bedCan())fields+='<label class="rel-voice-field"><span>'+unp('Frequency model')+'</span><select id="relregister">'
-  +'<option value="linear"'+(!p.harmonic?' selected':'')+'>Linear</option>'
-  +'<option value="harmonic"'+(p.harmonic?' selected':'')+'>Harmonic</option></select></label>'
-  +'<label class="rel-voice-field"><span>'+unp('Acoustic volume')+'</span><input type="range" id="reltonevolume" min="0" max="100" value="'+Math.round(relAudioVolume('toneVolume')*100)+'"></label>';
+ var fields='';
+ if(typeof bedCan==='function'&&bedCan())fields+='<label class="rel-voice-field"><span>'+unp('Acoustic volume')+'</span><input type="range" id="reltonevolume" min="0" max="100" value="'+Math.round(relAudioVolume('toneVolume')*100)+'"></label>';
  if(relVoiceCan())fields+='<label class="rel-voice-field"><span>'+unp('Narration volume')+'</span><input type="range" id="relvoicevolume" min="0" max="100" value="'+Math.round(relAudioVolume('voiceVolume')*100)+'"></label>';
  return fields?'<div class="rel-voice-box"><div class="rel-voice-tools rel-aud">'+fields+'</div></div>':'';}
 /* THE SWITCHES SIT IN ONE GRID, 6 December. His words on the live screen:
@@ -3320,7 +3337,9 @@ function relCss(){
   '.rel-sws>.rel-voice-box{min-width:0;max-width:none}',
   '.rel-fs .rel-sws .ac-tog,.rel-fs .rel-sws .ac-tog+.ac-tog{margin:0;padding:0;border:0;min-height:44px;gap:12px;text-align:left}',
   '.rel-sws .rel-voice-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px;margin:16px 0 0}',
-  '.rel-sws .rel-aud{grid-template-columns:repeat(3,minmax(0,1fr));margin:0}',
+  /* one column a slider, equal, since the Frequency model select left the
+     row: three tracks under two sliders was a third of the row empty */
+  '.rel-sws .rel-aud{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin:0}',
   '.rel-sws .rel-voice-field{align-items:stretch;text-align:left}',
   '.rel-sws .rel-voice-field input[type=range]{width:100%;height:44px;margin:0}',
   '.rel-tg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px}',
@@ -3416,12 +3435,8 @@ function relCss(){
   ' .rel-fs .rel-gc{--gh:clamp(200px,calc(100dvh - 600px),300px)}',
   ' .rel-foot.rel-act{padding:10px 12px calc(14px + env(safe-area-inset-bottom,0px));gap:8px}',
   /* a phone stacks the switches one to a row, since two names and two
-     switches do not fit 362 without the longer name wrapping, and gives the
-     frequency model the row over the two sliders, so no row is two and a
-     half controls wide */
+     switches do not fit 362 without the longer name wrapping */
   ' .rel-tg{grid-template-columns:minmax(0,1fr)}',
-  ' .rel-sws .rel-aud{grid-template-columns:repeat(2,minmax(0,1fr))}',
-  ' .rel-sws .rel-aud>.rel-voice-field:first-child:nth-last-child(3){grid-column:1/-1}',
   ' .rel-rs-n{font-size:28px}}',
   '@media (prefers-reduced-motion:reduce){.rel-fs>.rel-far{animation:none;transition:none}',
   ' .rel-fill,.rel-dot,.rel-lr,.rel-lr-b i,.rel-cr .rel-cr-i{transition:none}',
@@ -4243,7 +4258,7 @@ function relReviewedSound(voiced,onHalt){
       if(listen){halt('Audiobook paused because the line ended too soon. Press Play to retry it.');return;}
       hold(Math.max(0,est-ms));return;}
      RUN.spokeMs+=measured; RUN.spokeW+=relWords(st.text);
-     hold(ms<gap?gap-ms:0);},
+     hold(relBeat(ms,gap));},
     function(){
      if(listen)halt('Audiobook paused because the voice stopped. Press Play to retry this line, or choose Guided to read it.');
      else hold(est);})){
@@ -4706,7 +4721,7 @@ function relRender(){
   out=relShell({ph:'opening',col:col0,foot:openFoot,
    pre:'<div class="rel-pr in" id="relpr" data-k="'+esc(pr0.half)+'"><span>'+esc(pr0.half)+'</span><b>'+esc(pr0.text)+'</b></div>',
    body:'<div class="rel-stage"><div class="pm-eye" aria-live="polite">Release, opening</div>'
-    +'<div class="rel-speak">'+esc(st.text)+'</div>'+relClock()+'</div>'+relSws(relNow().n)});
+    +'<div class="rel-speak">'+esc(st.text)+'</div>'+relClock()+'</div>'});
  } else if(RUN.phase==='run'){
   var at=relNow();
   var ch=at.ch, n=at.n, c=seatCol(n.b), truth=ch[2]==='truth';
@@ -4734,7 +4749,7 @@ function relRender(){
       GONE, 1 December, struck on his screenshot. The row number on the live
       line is the pass, and the top right already says how long is left. */
    +'</span></div>';
-  var info=relTally(cts)+relSws(n);
+  var info=relTally(cts);
   /* PAUSE AND END ON THE CENTRE LINE, round QM, his words: "You can keep the
      buttons organized center screen." Round LY had put them at the lower
      right of a card; there is no card now, and the foot they sit in is
@@ -5042,7 +5057,6 @@ function relRender(){
   var live=RUN.open&&!RUN.paused&&RUN.phase!=='idle'&&!(RUN.phase==='done'&&RUN.cool>=COOLING.length);
   if(live){relHush();relStep();}else relRender();
  };
- if((b=document.getElementById('relregister')))b.onchange=function(){relAudioSet('harmonic',this.value==='harmonic');relRender();};
  if((b=document.getElementById('reltonevolume')))b.onchange=function(){relAudioSet('toneVolume',Math.max(0,Math.min(1,+this.value/100)));bedVolume(relAudioVolume('toneVolume'));};
  if((b=document.getElementById('relvoicevolume')))b.onchange=function(){relAudioSet('voiceVolume',Math.max(0,Math.min(1,+this.value/100)));studioVolume(relAudioVolume('voiceVolume'));};
  if((b=document.getElementById('relbuzz')))b.onclick=function(){uiSet('buzz',!relBuzzOn());relRender();};

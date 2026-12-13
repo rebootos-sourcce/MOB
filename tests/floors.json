@@ -1,5 +1,6 @@
 {
   "about": [
+    "Raised 13 December: srctalk2 241 to 250, a named story may be asked where after its opening turn (srcRecoveryPlan, engine/srctalk2.js; the owner's live report that Source AI was not asking him questions). Nine new checks: the opener still invites the event first, an unwitnessed and a witnessed story turn may be asked where, a newly named subject invites its event first again, a declined body stays declined, and four boundaries still hold the body question. Read off a local run: 250 passed, 0 failed. Known bad case first: against the engine.js built from main before the fix, the same file reads 248 passed, 2 failed, the two being the positive cases.",
     "Raised 13 December (round 2): quick-release-plan 88 to 89, the owner's refinement of the Quick Release signature on the live Imprints page (#340): the red is flat now, not a 22 percent wash, the same solid var(--root) the Bank/Vault pill uses, with the title inside the block above a darker typing field. The one CSS check that read the old wash was rewritten to read the flat block fill and the darker field, and one structural check was added that the title sits inside the block above the field. Read off a clean local run: 89 passed, 0 failed.",
     "Added 13 December: cqai007live 6, for tests/cqai007live.js (CQAI-007 / CR-04, the claims grounding running on the live v1 reply path, not only behind the v2 flag). A real browser drives srcModelLand with v2 configured-off, the route production takes, and proves a reply whose claim is grounded only in an earlier turn (not the one authTalk sent the model) is held and counted unsupported_claim, while the same claim grounded in the current turn is accepted and shown. Reproduced before the fix on the same build: the ungrounded claim was shown and counted accepted (2 of 6 checks failed). Read off a clean local run after the fix: 6 passed, 0 failed. Wired into deploy.yml's gates-browser matrix and tools/workflow-lint.py's BROWSER table in the same change.",
     "Lowered 13 December: quick-release-plan 89 to 88 and quick-release-browser 103 to 98, with #329, the Quick Release box collapsed to one field on Lance's words (\"the quick release is probably just the search field with the quick release icon\"). Its own Speed, Patterns, Audio and Voice row, the Patterns select (RUN.quickLimit), the header row and the allowance chip were deleted, and the checks that read them went with them; the field, the mark, Go, Enter and the shared Speed and Audio got their own checks in their place. #329 merged without moving these floors, so gates-fast went red on main at 768a89a5 (run 49068207024: 88 passed, below its floor of 89). Read off clean local runs of the merged tree: 88 passed, 0 failed and 98 passed, 0 failed.",
@@ -328,7 +329,7 @@
     "quick-release-browser": 98,
     "insharm": 40,
     "srcmodel": 213,
-    "srctalk2": 241,
+    "srctalk2": 250,
     "srcmodelpage": 258,
     "cqai007live": 6,
     "cqai009": 14,
