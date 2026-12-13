@@ -327,8 +327,9 @@ jobs:
       - name: a V2 reply's claims about the person cite a real turn and say what it said
         run: node tests/claimsbind.js 2>&1 | tee "$RUNNER_TEMP/gates/claimsbind.log"
       # Source AI R04 P0-10, 12 December: the frozen voice/social test cohort
-      # (tests/fixtures/source_r04_voice_cohort_v1.json), schema and
-      # uniqueness only. Node only.
+      # (tests/fixtures/source_r04_voice_cohort_v1.json and every later
+      # version beside it), schema, uniqueness and what each version
+      # supersedes. Node only. The grading is tests/cohortlive.js, below.
       - name: the R04 voice cohort is well formed and its pairs resolve
         run: node tests/cohort-r04.js 2>&1 | tee "$RUNNER_TEMP/gates/cohort-r04.log"
       # Read-only capability diagnostic; fixed scenarios are not human quality ratings.
@@ -493,6 +494,12 @@ jobs:
           # and off A/B, and a counted reason for every line the voice did
           # not say. Real Chromium, about five minutes on a laptop.
           - { gate: srcruntime, timeout: 20, command: node tests/srcruntime.js }
+          # Source AI R04 round 3, 13 December: the frozen voice cohort
+          # graded against the build (greeting once and by name, re-entry
+          # over a saved draft, a press and speech over a reply and over the
+          # crisis line, and the spoken line matched to the one on screen,
+          # G08). Real Chromium, a few minutes.
+          - { gate: cohortlive, timeout: 20, command: node tests/cohortlive.js }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
