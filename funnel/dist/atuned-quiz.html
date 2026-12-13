@@ -34610,7 +34610,13 @@ function marksOf(t,p){
   if(h.at==null)return;
   var a=h.at+1, b=h.at+String(h.t).length;
   if(a>=nm.map.length||b>=nm.map.length)return;
-  raw.push({s:nm.map[a], e:nm.map[b]+1, kind:h.kind, band:h.band||null,
+  /* THE HIT'S NORMALISED OFFSET, carried through so a reader can find the
+     clause the word sits in without working the raw-to-normalised map
+     backwards. clauseFloor and clauseCeil both read a normalised at (storySay
+     below), the same at scanStory produced and sniffDeny already reads. On a
+     merge of two overlapping marks the kept one keeps its own at, which is in
+     the same clause by construction. */
+  raw.push({at:h.at, s:nm.map[a], e:nm.map[b]+1, kind:h.kind, band:h.band||null,
    amt:(h.amt==null?null:h.amt), label:h.label||null, charge:h.charge||null,
    fet:h.fet||null, coh:h.band==='coherent',
    neg:!!h.neg, negFrom:(h.neg&&h.negAt!=null&&nm.map[h.negAt+1]!=null)?nm.map[h.negAt+1]:null,
@@ -34644,6 +34650,60 @@ function marksOf(t,p){
   keep.push(m); last=m.e;});
  keep.forEach(function(m,i){m.i=i;});
  return keep;}
+/* THE SENTENCES A PERSON SAID OUT LOUD, with the register the scan read marked
+   inside each, 13 December. His words, live on the Journal: "capture my story
+   as I'm saying it out loud, not these individual pills showing the individual
+   adversity or fetter, but the actual sentence, so I can start to see the how
+   and why it's picking up certain negative registers, and the sentences are
+   captured showing me in the sentence the child emotion or the adjective."
+
+   One reader off marksOf, so the word a sentence marks here is the exact same
+   word the imprint, the chart and the Insight quote read, never a second scan
+   that could disagree. Each kept mark carries its own normalised at, so the
+   clause it sits in is clauseFloor to clauseCeil, the same two walks the
+   sniffer and Source AI already bound a negation to, mapped back to the raw
+   letters the person typed. Marks in one clause fold into one sentence, in the
+   order they were typed.
+
+   Only a register that was counted is marked: a word said with a no, about
+   someone else, as a reported question, or a coherent word pulling the other
+   way is set aside by the engine and is not one of the negative registers he
+   asked to see picked up. asideSay already says why those are not counted,
+   elsewhere. A sentence with no counted register in it is not returned, so a
+   caller prints the sentences that drove something and nothing else.
+
+   Host free. It reads a parsed story and the raw text and returns plain data:
+   per sentence its own letters and, inside it, each marked word's span, the
+   feeling it read and the point it seated. The caller colours the word by the
+   seat and names the feeling on hover; this composes nothing a person reads,
+   so it never wears the Source AI mark. */
+function storySay(text,p){
+ text=String(text||'');
+ var marks=marksOf(text,p);
+ if(!marks.length)return [];
+ var nm=normMap(text), by={}, out=[];
+ marks.forEach(function(m){
+  if(m.at==null||m.neg||m.other||m.question||m.coh)return;
+  var f=clauseFloor(text,nm,m.at), c=clauseCeil(text,nm,m.at);
+  /* f is the normalised space before the clause, or -1 at the start of the
+     entry; the clause opens on the next character. c is the space after it,
+     or the end of the copy. Map both back to the raw text. */
+  var rs=(f>=0&&nm.map[f+1]!=null)?nm.map[f+1]:0;
+  var endRaw=(c<nm.s.length&&nm.map[c]!=null)?nm.map[c]:text.length;
+  /* keep the terminal mark a person typed, . ! ? ; or :, but never the
+     newline that also ends a clause, so a quote reads as one line */
+  var re=(endRaw<text.length&&'.!?;:'.indexOf(text.charAt(endRaw))>=0)?endRaw+1:endRaw;
+  while(rs<re&&/\s/.test(text.charAt(rs)))rs++;
+  while(re>rs&&/\s/.test(text.charAt(re-1)))re--;
+  if(re<=rs||m.s<rs||m.e>re)return;
+  var key=rs+'|'+re, row=by[key];
+  if(!row){row=by[key]={s:rs,e:re,text:text.slice(rs,re),marks:[]}; out.push(row);}
+  if(!row.marks.some(function(x){return x.s===m.s&&x.e===m.e;}))
+   row.marks.push({s:m.s,e:m.e,word:text.slice(m.s,m.e),
+    fet:m.fet||null,charge:m.charge||null,seat:m.seat||null,band:m.bn||null});});
+ out.sort(function(a,b){return a.s-b.s;});
+ out.forEach(function(r){r.marks.sort(function(a,b){return a.s-b.s;});});
+ return out;}
 /* WHAT WAS READ AND NOT COUNTED, quoted in the letters the person typed, each
    stretch once. Said with a no (S1), from its no to its word. About someone
    else (S2), from the person to the word, and unclear apart from it, because
@@ -46674,7 +46734,7 @@ if(typeof module!=='undefined'&&module.exports){
                   SEAT_FETTER_PAIR:SEAT_FETTER_PAIR, LAW_TEACHER:LAW_TEACHER, compassLawsOf:compassLawsOf,
   /* 30 November: the climb's patterns named for their own law where one is clean */
                   CLIMB_LAW:CLIMB_LAW, climbLawOf:climbLawOf, climbNameOf:climbNameOf,
-  /* sniffer */   scanStory:scanStory, normMap:normMap, maskedRuns:maskedRuns, maskedSay:maskedSay, clauseFloor:clauseFloor, clauseCeil:clauseCeil, marksOf:marksOf, parseStory:parseStory, parseStoryEntry:parseStoryEntry, storyPlace:storyPlace, applyStory:applyStory, applyStoryAddr:applyStoryAddr, uniFromParsed:uniFromParsed,
+  /* sniffer */   scanStory:scanStory, normMap:normMap, maskedRuns:maskedRuns, maskedSay:maskedSay, clauseFloor:clauseFloor, clauseCeil:clauseCeil, marksOf:marksOf, storySay:storySay, parseStory:parseStory, parseStoryEntry:parseStoryEntry, storyPlace:storyPlace, applyStory:applyStory, applyStoryAddr:applyStoryAddr, uniFromParsed:uniFromParsed,
                   wordsOf:wordsOf, unmarkedOf:unmarkedOf,
                   sniffDeny:sniffDeny, NEG_NOT_DENY:NEG_NOT_DENY, storyHits:storyHits,
                   asideOf:asideOf, asideSay:asideSay,
