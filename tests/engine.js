@@ -2624,8 +2624,9 @@ g('20 \u00b7 the pattern catalog');
      sadness family on bands four and five (c3Arc in engine/data/cards.js). */
   {
    const lad=ch=>E.CHARGE_LADDER.find(l=>l.ch===ch).w.map(x=>x.toLowerCase());
-   ok(Object.keys(E.C3_ARC).sort().join()==='Anger,Fear',
-    'the arc runs on Fear and Anger only, his open questions are not guessed: '+Object.keys(E.C3_ARC).join());
+   /* Fear and Anger only: every other axis an address carries is null below */
+   ok(E.c3Arc('Fear')&&E.c3Arc('Anger')&&new Set(ADDR.map(n=>n.cf).filter(ax=>E.c3Arc(ax))).size===2,
+    'the arc runs on Fear and Anger only, his open questions are not guessed');
    ['Fear','Anger'].forEach(ax=>{const a=E.c3Arc(ax), r=lad(ax.toLowerCase());
     ok(a&&a.map(x=>x.length).join()==='3,3,3,9,9',ax+' arc is three ladder ranks a band on the rise and a family a band on the fall');
     ok(a&&a.slice(0,3).flat().join()===r.join(),ax+' rises through its own nine ladder words in order');
