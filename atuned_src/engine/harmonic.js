@@ -21,8 +21,11 @@
    (engine/sonification.js), which reads FLOWSEAT's seat anchor and nothing
    else. That kind does not care whether a release runs Linear or Harmonic,
    so the signature cannot move when that setting does. The four field
-   anchors are never inputs: they have no seat of their own and no register
-   tone, and sc has seven places by construction.
+   anchors are never inputs: they are not one of the seven seats and carry no
+   charge of their own, so there is no clear share to read for them. They do
+   each have a register tone now (174 to 1185 Hz, the scale continued past Root
+   and Crown), which is not the reason they are left out; sc has seven places
+   by construction.
 
    POWER, CENTROID, FINGERPRINT. Power is the clear share squared. The
    composite is the power weighted mean of the seven anchors, to a hundredth

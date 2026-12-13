@@ -333,6 +333,16 @@ function avhBind(host,st){
  if(pb)pb.onclick=function(){
   if(AVH.on){avhStop('stop'); return;}
   var f=AVH.fr[avhIdx()]; if(!f)return;
+  /* AVF-40: Play sounds the live field, not the draw-time snapshot. AVH.fr is
+     built at the last render, and between that render and this press the
+     reading can move, a release, a story, an answer, without this view
+     redrawing. On the Now frame re-read the field fresh; if its signature has
+     moved, redraw first so the number and the sound are the one reading,
+     avhAt's own rule that a sound of one frame under the number of another is a
+     lie, then sound that. A past frame is its stored row and never recomputed. */
+  if(f.now&&typeof ahsNow==='function'){
+   var fresh=ahsNow();
+   if(fresh&&f.sig&&fresh.fp!==f.sig.fp){renderAvatar(); f=AVH.fr[avhIdx()]; if(!f)return;}}
   avhPlay(f);};
  var nw=q('[data-avhnow]'); if(nw)nw.onclick=function(){avhAt(AVH.fr.length-1);};
  var inf=q('[data-avhinfo]'); if(inf)inf.onclick=avhInfo;
