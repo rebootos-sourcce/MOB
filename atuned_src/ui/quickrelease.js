@@ -1025,17 +1025,26 @@ function qrJourneyClose(){
 function qrAllSaid(profile,pick){
  return !!(pick&&pick.length)&&pick.every(function(n){
   return CHAN.every(function(c){return meterNext(profile,n.i,c[0]+c[2])<0;});});}
-function qrGo(text,ids,limit){
+/* the plan Go and Begin both open: checked, picked, and the screen held on
+   ready. A refusal is said and answers its code; a pass answers the words. */
+function qrOpen(text,ids,limit,going){
  var ready=qrGoReady(CURP,(ids||[]).length,text);
- if(!ready.ok){status(ready.why,'fail');return Promise.resolve(qrFail('not-ready'));}
+ if(!ready.ok){status(ready.why,'fail');return {code:'not-ready'};}
  var t=qrPlain(text,1200);
- if(!t){status(qrStartSay('input'),'fail');return Promise.resolve(qrFail('input'));}
+ if(!t){status(qrStartSay('input'),'fail');return {code:'input'};}
  if(QR_JOURNEY)qrJourneyClose();
  relPick(ids,{quickLimit:qrPanelLimit(limit)});
- var runId=RUN.id, profile=CURP, scope='device:'+runId;
  if(!RUN.open||!RUN.plan.length){
-  var why=RUN.open&&qrAllSaid(profile,RUN.pick)?'spent':'authority';
-  relClose();status(qrStartSay(why),'fail');return Promise.resolve(qrFail(why==='spent'?'spent':'plan'));}
+  var why=RUN.open&&qrAllSaid(CURP,RUN.pick)?'spent':'authority';
+  relClose();status(qrStartSay(why),'fail');return {code:why==='spent'?'spent':'plan'};}
+ RUN.qrReady=Object.freeze({text:t,ids:(ids||[]).slice(),limit:limit,going:going});
+ relRender();
+ return {t:t};}
+function qrReady(text,ids,limit){return !!qrOpen(text,ids,limit,false).t;}
+function qrGo(text,ids,limit){
+ var o=qrOpen(text,ids,limit,true);
+ if(!o.t)return Promise.resolve(qrFail(o.code));
+ var t=o.t, runId=RUN.id, profile=CURP, scope='device:'+runId;
  /* THE VOICE DECIDES THE MODE, AT THE PRESS AND NEVER AFTER, 4 December. With
     Voice on, every line goes to the voice provider, and the person's own
     clause in a line there is unapproved external narrative processing
@@ -1195,7 +1204,7 @@ function qrPanelBind(host,readProfile,readIds){
  if(!go||!box)return;
  function press(){
   if(go.disabled)return;
-  qrGo(box.value,qrFoundFromText(box.value).map(function(n){return n.i;}));}
+  qrReady(box.value,qrFoundFromText(box.value).map(function(n){return n.i;}));}
  go.onclick=press;
  /* a search field's own press: Enter in the box is Go, through the same
     disabled check, so a refused box does nothing on Enter either */

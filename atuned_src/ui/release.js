@@ -129,6 +129,58 @@ var OPENING=['Each line names one pattern. Repeat it in thought as it lands.'];
 var REL_REST='Now rest for five minutes. Stay with what your body is doing.';
 var COOLING=[REL_REST];
 var REL_SETTLE_S=300;
+/* THE REST HAS A FLOOR, 13 December, his "2 to 5 minute cooldown". The
+   team's pick: five minutes as before, Skip opens at two and counts to it on
+   its own label, Done leaves at any time. */
+var REL_REST_FLOOR_S=120;
+/* THE READY SCREEN, 13 December. His words: "immediately launch me to my
+   setup ... you're going to release these patterns. Make sure that you're
+   sitting comfortable ... when you're ready, press begin ... You can say them
+   lightly to yourself or think it through. But feel the words." One held
+   screen for the ordinary run and Quick Release: nothing moves or speaks
+   until Begin. The welcome phase is this screen. The first two rows are the
+   book's welcome lines, the third his, the fourth the rest off REL_SETTLE_S. */
+var REL_READY_IC={
+ seat:'<path d="M7 4v9h10M7 13v7M17 13v7M7 9h8"/>',
+ body:'<circle cx="12" cy="5.5" r="2.5"/><path d="M12 8.5v7M7.5 11h9M9 21l3-5.5 3 5.5"/>',
+ say:'<path d="M5 6.5h14v9H11l-4 3.5v-3.5H5z"/>',
+ rest:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'};
+var REL_READY=[['seat','Sit down. Put both feet on the floor.'],
+ ['body','Keep your awareness inside your body.'],
+ ['say','Say each line lightly, or think it through. Feel the words.']];
+function relReadyRows(){
+ var rows=REL_READY.slice();
+ if(relRestOn())rows.push(['rest','Then rest for '+Math.round(REL_SETTLE_S/60)+' minutes.']);
+ return rows;}
+function relReadyHtml(head,t){
+ return '<div class="rel-stage rel-ready">'
+  +'<div class="rel-human" id="relreadyh">'+esc(head)+'</div>'
+  +'<ol class="rel-rd">'+relReadyRows().map(function(r){
+    return '<li><svg viewBox="0 0 24 24" class="rel-ic" aria-hidden="true">'+REL_READY_IC[r[0]]+'</svg><span>'+esc(r[1])+'</span></li>';}).join('')
+  +'</ol>'
+  +(t?'<div class="rel-fig rel-rdt"><span>Time</span><b>'+relMMSS(t)+'</b></div>':'')
+  +'</div>';}
+/* Begin: the opening line, and the clock starts here */
+function relStart(){
+ if(!RUN.open||RUN.phase!=='welcome'||RUN.quickLimit!=null)return;
+ if(typeof sfx==='function')sfx('begin',true);
+ RUN.phase='opening';RUN.line=0;RUN.paused=false;
+ RUN.t0=Date.now();RUN.pauseAt=0;RUN.pausedMs=0;
+ relStep();}
+function relRestFloorLeft(){
+ return RUN.settleAt?Math.max(0,REL_REST_FLOOR_S-(Date.now()-RUN.settleAt)/1000):REL_REST_FLOOR_S;}
+function relRestSkipW(f){return f>0?'Skip in '+relMMSS(f):'Skip the rest';}
+function relRestSkipHtml(id){
+ var f=relRestFloorLeft();
+ return '<button class="btn" id="'+id+'"'+(f>0?' disabled':'')+'>'+relRestSkipW(f)+'</button>';}
+/* the ring, its time and Skip, moved by the second in place */
+function relRestSync(id){
+ var left=relSettleLeft(), s=document.getElementById('relset'), d=document.getElementById('relsetd'),
+  b=document.getElementById(id), f=relRestFloorLeft();
+ if(s)s.textContent=relMMSS(left);
+ if(d)d.setAttribute('stroke-dashoffset',(parseFloat(d.getAttribute('stroke-dasharray'))*(1-left/REL_SETTLE_S)).toFixed(1));
+ if(b){if(b.textContent!==relRestSkipW(f))b.textContent=relRestSkipW(f); b.disabled=f>0;}
+ return left;}
 /* THE REST IS ON UNLESS THE PERSON TURNED IT OFF. The stored fact is the off
    (ui.restoff, engine/schema.js), sfxoff's shape, so a record written before
    the switch keeps the rest. Off, the run lands on its results after the
@@ -422,7 +474,9 @@ function relBegin(){
  /* the Insight well's funnel (ui/stksay.js): a card its voice opened, begun */
  if(typeof STK_SAY!=='undefined'&&STK_SAY.relId&&STK_SAY.relId===RUN.id){ STK_SAY.relId=''; stkSayNote('begin'); }
  if(typeof sfx==='function')sfx('begin',true);
- RUN.phase=relListenMode()?'opening':'welcome';RUN.line=0;RUN.idx=0;RUN.pass=0;RUN.halted=false;RUN.paused=false;
+ /* the ready screen first, in Audiobook too: Begin is pressed before the
+    eyes close, and the opening line is still the voice's first */
+ RUN.phase='welcome';RUN.line=0;RUN.idx=0;RUN.pass=0;RUN.halted=false;RUN.paused=false;
  RUN.t0=Date.now();RUN.tEnd=0;RUN.pauseAt=0;RUN.pausedMs=0;relTicker(true);
  /* the microphone the person switched on for this run, opened by this press */
  relLvStart();
@@ -551,6 +605,8 @@ function relPick(nodeIds,from){
   ?([25,50,100].indexOf(from.quickLimit)>=0?from.quickLimit:0):null;
  /* a token is this run's or nobody's: a new pick never inherits one */
  RUN.qrAuth=null;
+ /* and a ready screen is this pick's or nobody's (qrReady, ui/quickrelease.js) */
+ RUN.qrReady=null;
  RUN.resShown=false; RUN.ask=false; RUN.said=null; RUN.skip=false; RUN.storyT=(from&&typeof from.story_t==='string')?from.story_t:null;
  /* BUG #164: a release run against the entry the Story page's own panel is
     still offering closes that offer, so coming back to a blank page never
@@ -754,9 +810,9 @@ function relStepSec(st){
    {phase,line,idx,pass}; with no from it is the whole run. */
 function relSecFrom(from,reviewedStep){
  var reviewed=arguments.length>1;
- var f=from||{phase:relListenMode()?'opening':'welcome',line:0,idx:0,pass:0}, s=0, i;
- if(f.phase==='welcome'){var w=relWelcome();
-  for(i=f.line;i<w.length;i++)s+=relSec({kind:'welcome',text:w[i]});}
+ /* the ready screen holds for as long as the person reads it and is not on
+    the clock, so a run's length starts at the opening line */
+ var f=from||{phase:'opening',line:0,idx:0,pass:0}, s=0, i;
  if(f.phase==='welcome'||f.phase==='opening')
   for(i=(f.phase==='opening'?f.line:0);i<OPENING.length;i++)s+=relSec({kind:'open',text:OPENING[i]});
  if(f.phase==='welcome'||f.phase==='opening'||f.phase==='run'){
@@ -885,6 +941,9 @@ function relStep(){
  if(!RUN.open||RUN.paused)return;
  var st=relCur();
  if(!st){ if(RUN.phase==='run')relCoolDown(); return; }
+ /* THE READY SCREEN HOLDS. No timer and no voice: it waits for Begin
+    (relStart). Kept against a reload like any other place the run stands. */
+ if(RUN.phase==='welcome'){ relJournal(); relRender(); return; }
  if(relListenMode()&&(!relVoiceOn()||RUN.studioLost)){
   relListenPause('Audiobook paused. Turn Voice on and press Play to hear this line.');
   return;
@@ -967,10 +1026,6 @@ function relListNext(idx,pass,dose){
  return {idx:idx,pass:pass};}
 function relAdvance(){
  if(relQuickBlocked(true))return;
- if(RUN.phase==='welcome'){
-  RUN.line++;
-  if(RUN.line>=relWelcome().length){RUN.phase='opening';RUN.line=0;}
-  return relStep();}
  if(RUN.phase==='opening'){
   RUN.line++;
   if(RUN.line>=OPENING.length){RUN.phase='run';RUN.line=0;RUN.idx=0;RUN.pass=0;}
@@ -1263,10 +1318,8 @@ function relSecond(){
  if(!RUN.open){relTicker(false);return;}
  var e=document.getElementById('relel'); if(e)e.textContent=relMMSS(relElapsed());
  if(RUN.phase!=='done'||!RUN.settleAt||RUN.settled)return;
- var left=relSettleLeft(), s=document.getElementById('relset'), d=document.getElementById('relsetd');
- if(s)s.textContent=relMMSS(left);
+ var left=relRestSync('relrest');
  relTopSync();
- if(d)d.setAttribute('stroke-dashoffset',(parseFloat(d.getAttribute('stroke-dasharray'))*(1-left/REL_SETTLE_S)).toFixed(1));
  if(left<=0){RUN.settled=true; relTicker(false); relOutcome({cooldown:'full'},true);
   /* THE END OF THE REST IS HEARD, ONCE. Five minutes with the eyes closed
      needs a way to know they are over that is not looking at the screen. The
@@ -3201,6 +3254,12 @@ function relCss(){
   '.rel-stage{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:min(52vh,500px)}',
   '.rel-fs .rel-human,.rel-fs .rel-stage>.rel-speak{font-size:clamp(22px,2.1vw,30px);line-height:1.5;margin:22px auto;',
   ' min-height:0;max-width:680px;color:var(--ink);font-weight:300;text-wrap:balance}',
+  '.rel-ready .rel-rd{list-style:none;margin:8px auto 0;padding:0;display:flex;flex-direction:column;gap:18px;width:100%;max-width:520px}',
+  '.rel-ready .rel-rd li{display:grid;grid-template-columns:28px minmax(0,1fr);align-items:center;column-gap:16px;',
+  ' font-size:18px;line-height:1.45;color:var(--ink);text-align:left}',
+  '.rel-ready .rel-rd .rel-ic{width:24px;height:24px;color:var(--dim)}',
+  '.rel-ready .rel-rdt{margin-top:28px;display:flex;flex-direction:column;align-items:center}',
+  '.rel-qrrest.rel-stage{min-height:0;margin-top:8px}',
   /* ---- the list with a side of the nerve either side of it ---- */
   '.rel-mid{display:grid;grid-template-columns:minmax(140px,210px) minmax(0,660px) minmax(140px,210px);',
   ' justify-content:center;align-items:center;column-gap:clamp(16px,3vw,52px)}',
@@ -3853,14 +3912,14 @@ function relRailP(){
  if(k===2){var n=(RUN.plan||[]).length*RUN.dose; w=n?(RUN.idx*RUN.dose+RUN.pass)/n:0;}
  if(k===3)w=1-relSettleLeft()/REL_SETTLE_S;
  return Math.max(0,Math.min(1,(k+w)/(REL_STEPS.length-1)));}
-function relTop(right){
+function relTop(right,word,norail){
  var k=relStepNow();
  return '<div class="rel-top" id="reltop">'
-  +'<span class="rel-word">Release</span>'
-  +'<div class="rel-rail" role="img" aria-label="Step '+(k+1)+' of '+REL_STEPS.length+', '+REL_STEPS[k]+'">'
+  +'<span class="rel-word">'+esc(word||'Release')+'</span>'
+  +(norail?'<span></span>':'<div class="rel-rail" role="img" aria-label="Step '+(k+1)+' of '+REL_STEPS.length+', '+REL_STEPS[k]+'">'
   +'<span class="rel-trk"><i class="rel-fill" style="--p:'+relRailP().toFixed(3)+'"></i>'
   +REL_STEPS.map(function(_,i){return '<b class="rel-dot'+(i<k?' past':'')+(i===k?' on':'')+'"></b>';}).join('')+'</span>'
-  +'<span class="rel-stepw">'+esc(REL_STEPS[k])+'</span></div>'
+  +'<span class="rel-stepw">'+esc(REL_STEPS[k])+'</span></div>')
   +'<span class="rel-topr">'+(right||'')+'</span></div>';}
 /* the rail moved in place on the list, so the fill glides on the context
    duration rather than being rebuilt at its new length every line */
@@ -3878,7 +3937,7 @@ function relTopSync(){
 function relShell(o){
  return '<div class="rel-card rel-hz rel-fs'+(o.cls?' '+o.cls:'')+'" data-ph="'+esc(o.ph)+'">'
   +'<div class="rel-far" id="relfar" aria-hidden="true" style="--rc:'+(o.col||'var(--accent)')+'"></div>'
-  +relTop(o.right)+(o.pre||'')
+  +relTop(o.right,o.word,o.norail)+(o.pre||'')
   +'<div class="rel-scroll" id="relsc">'+(o.body||'')+'</div>'
   +(o.foot?'<div class="rel-foot rel-act" id="relfoot">'+o.foot+'</div>':'')+'</div>';}
 /* Pause and End, the same two on every phase that has them. NAMED IN HIS
@@ -4241,7 +4300,7 @@ function relReviewedOpen(handle,onEnd,opts){
  /* refused: the setup card comes back, and nothing was started */
  if(!host){relRender();return null;}
  var v=REL_REVIEWED_VIEW={id:RUN.id,host:host,surface:surface,obs:null,ended:false,
-  onEnd:typeof onEnd==='function'?onEnd:null};
+  onEnd:typeof onEnd==='function'?onEnd:null,voiced:voiced};
  var pause=document.getElementById('relqrpause'),stop=document.getElementById('relqrstop'),book=document.getElementById('relqrbook');
  function paused(on){
   pause.setAttribute('aria-label',on?'Play':'Pause');
@@ -4309,9 +4368,30 @@ function relReviewedEnded(v){
   Promise.resolve().then(function(){return end(ph);}).then(function(t){
    var box=sc&&sc.querySelector('.rel-qrend'); if(box&&t)box.textContent=lead+' '+t;},
    function(){var box=sc&&sc.querySelector('.rel-qrend'); if(box)box.textContent=lead+' The save could not be confirmed.';});}
- if(f){f.innerHTML='<button class="btn" id="relqrdone" type="button">Done</button>';
-  var d=document.getElementById('relqrdone'); d.onclick=relClose;
+ /* THE REST, 13 December: a walk that reached a line rests as the ordinary
+    run does. Said only on a finish, and only the product's own sentence. */
+ var rest=relRestOn()&&sc&&(ph==='complete'||(ph==='stopped'&&st&&st.reach>0));
+ if(rest&&!sc.querySelector('#relqrrest')){
+  RUN.settleAt=Date.now();
+  sc.insertAdjacentHTML('beforeend','<div class="rel-stage rel-qrrest" id="relqrrest">'
+   +'<div class="rel-cl"><div class="rel-cl-i" data-d="0">'+esc(REL_REST)+'</div></div>'+relSettle()+'</div>');
+  if(ph==='complete'&&v.voiced)relSay({kind:'cool',text:REL_REST},function(){},function(){});
+  v.rest=setInterval(function(){relReviewedRestTick(v);},1000);}
+ if(f){f.innerHTML=(rest?relRestSkipHtml('relqrskip'):'')+'<button class="btn" id="relqrdone" type="button">Done</button>';
+  var d=document.getElementById('relqrdone'); d.onclick=function(){relReviewedRestStop(v);relClose();};
+  var k=document.getElementById('relqrskip'); if(k)k.onclick=function(){if(relRestFloorLeft()>0)return;relReviewedRestEnd(v,false);};
   try{d.focus({preventScroll:true});}catch(e){}}}
+function relReviewedRestTick(v){
+ var box=document.getElementById('relqrrest');
+ if(REL_REVIEWED_VIEW!==v||!RUN.open||!box){relReviewedRestStop(v);return;}
+ if(relRestSync('relqrskip')<=0)relReviewedRestEnd(v,true);}
+function relReviewedRestStop(v){if(v&&v.rest){clearInterval(v.rest);v.rest=null;}}
+function relReviewedRestEnd(v,full){
+ relReviewedRestStop(v); RUN.settleAt=0;
+ if(!full)relHush();
+ var box=document.getElementById('relqrrest'); if(box)box.remove();
+ var k=document.getElementById('relqrskip'); if(k)k.remove();
+ if(full&&typeof sfx==='function')sfx('done',true);}
 
 /* the bookmarked lines on the results, in the order the run said them */
 function relBooksHtml(){
@@ -4609,26 +4689,12 @@ function relRender(){
     here closes without committing anything. */
  var openFoot='<button class="btn" id="relskip">Skip the opening</button>'+relPauseEnd();
  if(RUN.phase==='welcome'){
-  /* HIS VOICE'S SLOT. The line is set at the size .rel-speak sets and does not
-     carry that class, on purpose: .rel-speak and .rel-line mean "the line the
-     voice is saying", tests/design.js holds every one of them to what the
-     voice actually said, and this line is never said by the synthesiser. The
-     note says the voice starts at the list, and only while the voice is on,
-     because with it off that sentence is not true. */
-  var wl=relWelcome();
-  out=relShell({ph:'welcome',col:col0,foot:openFoot,
-   body:'<div class="rel-stage"><div class="pm-eye" aria-live="polite">Release, opening</div>'
-    +'<div class="rel-human">'+esc(st.text)+'</div>'
-    +'<div class="rel-dots">'+wl.map(function(_,i){return '<i class="'+(i<=RUN.line?'on':'')+'"></i>';}).join('')+'</div>'
-    /* THE STAND IN IS GONE, M28. The note opened "His recorded voice reads
-       this part. Until it is recorded, read it to yourself.", which told a
-       person on their first release about a recording this build does not
-       carry, and it showed with the voice off too. It was the first thing
-       Angela read after a card that promised silence. What is left is the one
-       sentence that is true of this build: with the voice on, nothing speaks
-       until the list, and the voice starts there. */
-    +(RUN.line===0&&relVoiceOn()?'<div class="rel-sub">The app voice starts with the list.</div>':'')
-    +relClock()+'</div>'+relSws(relNow().n)});
+  /* the heading never carries .rel-speak: nothing here is said */
+  /* THE READY SCREEN (REL_READY). No switches: they were set on the way in. */
+  out=relShell({ph:'welcome',col:col0,
+   foot:'<button class="btn pri" id="relbegin">Begin</button>'
+    +'<button class="btn rel-b" id="relstop" aria-label="End session">'+relIc('stop')+'<span>End session</span></button>',
+   body:relReadyHtml(relWelcome()[0],relSecFrom(null))});
  } else if(RUN.phase==='opening'){
   /* "Release and reframe" was the old name for the mechanic, two words where
      GS ruled one: "stick with release." The line is the synthetic voice's
@@ -4721,7 +4787,8 @@ function relRender(){
    body:'<div class="rel-stage"><div class="pm-eye">Released</div>'+relClosingCol()+relSettle()+relEndNote()+'</div>'
     /* the voice can still be silenced while the closing is being said */
     +(RUN.cool<COOLING.length?'<div class="rel-sws">'+relVoiceRow()+'</div>':''),
-   foot:'<button class="btn" id="relrest">Skip the rest</button><button class="btn" id="relclose">Done</button>'});
+   /* Skip opens at the floor, REL_REST_FLOOR_S; Done leaves at any time */
+   foot:relRestSkipHtml('relrest')+'<button class="btn" id="relclose">Done</button>'});
  } else if(RUN.phase==='done'){
   /* THE RESULTS, the screen he called congratulations, see relResults. "A
      release empties the story, that's gone." Struck by him at round IG, with
@@ -4737,6 +4804,13 @@ function relRender(){
    /* no Run another here: see 8 in relResults, no next run is pushed */
   foot:'<button class="btn" id="relclose">Done</button>'
     +'<button class="btn pri" id="relrit">Build a ritual</button>'});
+ } else if(RUN.quickLimit!=null&&RUN.qrReady){
+  /* QUICK RELEASE'S READY SCREEN: Begin runs qrGo, so nothing is spent before it */
+  var rq=RUN.qrReady;
+  out=relShell({ph:'ready',col:col0,word:'Quick Release',norail:true,body:relReadyHtml(relWelcome()[0],0),
+   right:'<button type="button" class="rel-x" id="relx" aria-label="Cancel">'+relIc('x')+'</button>',
+   foot:'<button class="btn pri" id="relqrgo"'+(rq.going?' disabled':'')+'>'+(rq.going?'Starting':'Begin')+'</button>'
+    +'<button class="btn" id="relcancel">Cancel</button>'});
  } else {
   var q=RUN.queue;
   /* CUT HARD, RULED 27 SEPTEMBER (round IG). His words: "a release empties
@@ -4864,11 +4938,17 @@ function relRender(){
     for two minutes" said over the card that ends them is the voice and the
     screen disagreeing, which this file does not allow. */
  if((b=document.getElementById('relrest')))b.onclick=function(){
+  if(relRestFloorLeft()>0)return;
   relHush(); RUN.cool=COOLING.length; RUN.settled=true; relTicker(false);
   relOutcome({cooldown:'skipped'},true); relRender();};
  /* BEGIN IS THE HAND OVER, and the press a browser needs before it will make
     a sound. The technical requirement and the ritual are the same press. */
  if((b=document.getElementById('relgo')))b.onclick=relBegin;
+ if((b=document.getElementById('relbegin')))b.onclick=relStart;
+ if((b=document.getElementById('relqrgo')))b.onclick=function(){
+  var r=RUN.qrReady; if(!r||r.going||typeof qrGo!=='function')return;
+  if(typeof sfx==='function')sfx('begin',true);
+  qrGo(r.text,r.ids,r.limit);};
  /* RERUN THESE, the empty card's first press: the rerun plan for what is
     picked, or for the heaviest addresses already opened when nothing picked
     is (relRerunPick), and the run begins on the same press. relMode narrows

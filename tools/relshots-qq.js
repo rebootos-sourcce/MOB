@@ -47,7 +47,7 @@ const STORIES=[
   await page.screenshot({path:OUT+'/run-reframe-'+w+'.png'});
   /* to the end and past the two minutes, onto the results */
   await page.evaluate(()=>{RUN.halted=false; RUN.idx=RUN.plan.length; relCoolDown();
-   var b=document.getElementById('relrest'); if(b)b.click();});
+   var b=(RUN.settleAt&&(RUN.settleAt-=REL_REST_FLOOR_S*1000,relSecond()),document.getElementById('relrest')); if(b)b.click();});
   await page.waitForTimeout(900);
   await page.screenshot({path:OUT+'/results-top-'+w+'.png'});
   await page.evaluate(()=>{var e=document.getElementById('relrscq'), s=document.getElementById('relsc');

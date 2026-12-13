@@ -126,7 +126,7 @@ const SPY = () => {
         onNow = typeof relVoiceOn === 'function' ? relVoiceOn() : null;
       const go = document.getElementById('relgo');
       if (!go) return { go: false };
-      go.click();
+      go.click(); document.getElementById('relbegin').click();
       const t0 = Date.now();
       while (!(RUN.phase === 'done' && RUN.cool >= COOLING.length) && Date.now() - t0 < 120000)
         await new Promise(r => setTimeout(r, 50));

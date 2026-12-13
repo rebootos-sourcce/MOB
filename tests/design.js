@@ -1700,7 +1700,7 @@ console.log('\n=== the release runs to its end in silence, and says what it spea
   const setup=(document.getElementById('rel').textContent||'').replace(/\s+/g,' ');
   const go=document.getElementById('relgo');
   if(!go)return {go:false,setup:setup};
-  go.click();
+  go.click(); document.getElementById('relbegin').click();
   const t0=Date.now();
   /* Four-way Chromium contention outlasted the fixed 90s deadline on the
      full default dose (four blocks x 100 passes); three solo runs passed.

@@ -94,6 +94,7 @@ const STORIES=[
    clock:(document.getElementById('relset')||{}).textContent||''}));
   console.log(w,'rest',JSON.stringify(rest));
   /* the results, from the top and then each screenful down */
+  await page.evaluate(()=>{if(RUN.settleAt){RUN.settleAt-=REL_REST_FLOOR_S*1000;relSecond();}});
   await page.click('#relrest'); await page.waitForTimeout(900);
   await page.screenshot({path:OUT+'/results-'+w+'.png'});
   const res=await page.evaluate(()=>{var sc=document.getElementById('relsc');

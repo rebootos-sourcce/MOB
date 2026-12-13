@@ -119,7 +119,7 @@ const SETUP=`window.__relSetup=function(dose,n,ids){
   const run=()=>{__relSetup(4,1); RUN.idx=RUN.plan.length; RUN.pass=0; relCoolDown(); return RUN.id;};
   /* skipped rest, skipped check */
   var a=run(); out.exec=!!relHitSession(CURP,a);
-  var b=document.getElementById('relrest'); out.restBtn=!!b; if(b)b.click(); await wait(80);
+  var b=(RUN.settleAt&&(RUN.settleAt-=REL_REST_FLOOR_S*1000,relSecond()),document.getElementById('relrest')); out.restBtn=!!b; if(b)b.click(); await wait(80);
   relAskSkip(); await wait(40);
   out.a=relHitSession(CURP,a); out.skipSaid=(document.getElementById('relsaid')||{}).textContent||'';
   /* the rest run out, the check answered */

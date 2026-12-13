@@ -90,8 +90,9 @@ const FAKE_SR = () => {
     });
     ok(pick && pick.ids && pick.ids.length > 0, 'a charged field has a saboteur to run on: ' + J(pick));
     await page.click('#relgo');
+    await page.click('#relbegin');
     await page.waitForFunction(() => RUN.phase === 'done', null, { timeout: 180000 }).catch(() => { });
-    await ev(page, () => { var b = document.getElementById('relrest'); if (b) b.click(); });
+    await ev(page, () => { var b = (RUN.settleAt&&(RUN.settleAt-=REL_REST_FLOOR_S*1000,relSecond()),document.getElementById('relrest')); if (b) b.click(); });
     await page.waitForFunction(() => document.querySelector('#rel [data-relhit]'), null, { timeout: 20000 }).catch(() => { });
     const items = await ev(page, () => { var s = relHitSession(CURP, RUN.id); return s ? s.items.map(function (x) { return x.id; }) : []; });
     ok(Array.isArray(items) && items.length >= 2, 'the finished card presents at least two patterns to mark: ' + J(items));

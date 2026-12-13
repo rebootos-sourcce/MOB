@@ -69,8 +69,10 @@ async function protocolGate(browser,FILE,ok,booted){
    relClose();
    return o;});
   for(const k of ['welcome','opening','run'])
-   ok(b[k].ph===k&&b[k].end&&b[k].endText==='End session'&&b[k].pause&&b[k].css&&b[k].inView,
-    'at '+w+', the '+k+' carries a visible End session (his words, round QQ) and a Pause, each at least 44 by 44, '+JSON.stringify(b[k]));
+   /* the welcome is the ready screen since 13 December: it holds still for
+      Begin, so there is nothing to pause, and End is what it must carry */
+   ok(b[k].ph===k&&b[k].end&&b[k].endText==='End session'&&(b[k].pause||k==='welcome')&&b[k].css&&b[k].inView,
+    'at '+w+', the '+k+' carries a visible End session (his words, round QQ)'+(k==='welcome'?'':' and a Pause')+', at least 44 by 44, '+JSON.stringify(b[k]));
   /* ---- 3 and 4. End charges what was released ---- */
   const c=await pg.evaluate(async()=>{
    const wait=ms=>new Promise(r=>setTimeout(r,ms)), o={};
@@ -79,6 +81,7 @@ async function protocolGate(browser,FILE,ok,booted){
    o.planN=RUN.plan.length; o.addrs=RUN.queue.length;
    o.u0=CURP.meter.unique.length;
    document.getElementById('relgo').click(); await wait(60);
+   document.getElementById('relbegin').click(); await wait(60);
    document.getElementById('relskip').click(); await wait(60);
    clearTimeout(RUN.timer);
    /* the very first line, nothing said: End closes and charges nothing */
@@ -89,6 +92,7 @@ async function protocolGate(browser,FILE,ok,booted){
    /* three lines said out of the plan: the first address, three channels */
    relPick(compute().carrying.slice(0,2).map(n=>n.i)); await wait(100);
    document.getElementById('relgo').click(); await wait(60);
+   document.getElementById('relbegin').click(); await wait(60);
    document.getElementById('relskip').click(); await wait(60);
    clearTimeout(RUN.timer); RUN.idx=2; RUN.pass=1;
    o.mid={reach:relReach(), planN:RUN.plan.length, addrs:RUN.queue.length};

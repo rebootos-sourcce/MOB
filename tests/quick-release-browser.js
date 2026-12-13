@@ -715,6 +715,16 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
     const before=await p.evaluate(()=>({left:meterBudget(CURP).left,u:CURP.meter.unique.length,runs:CURP.meter.qr.runs.length}));
     await p.evaluate(()=>{RUN.dose=25;REL_REVIEWED_CLOCK={set:function(fn){return setTimeout(fn,2);},clear:function(t){clearTimeout(t);}};});
     await p.click('#qr-go');
+    /* THE READY SCREEN, 13 December, his words: "immediately launch me to my
+       setup ... when you're ready, press begin". Go lands on it, nothing is
+       reserved, spent or mounted yet, and Begin starts the session */
+    await p.waitForSelector('#relqrgo',{timeout:30000});
+    const held=await p.evaluate(b=>({ph:document.querySelector('#rel [data-ph]').getAttribute('data-ph'),host:!!REL_REVIEWED_HOST,j:!!QR_JOURNEY,
+     left:meterBudget(CURP).left===b.left,rows:document.querySelectorAll('#rel .rel-rd li').length,begin:document.getElementById('relqrgo').textContent,
+     sws:!!document.querySelector('#rel .rel-sws')}),before);
+    ok(held.ph==='ready'&&!held.host&&!held.j&&held.left&&held.rows>=3&&held.begin==='Begin'&&!held.sws,
+     tag+'Go opens the ready screen with Begin, no settings, and nothing reserved or mounted '+JSON.stringify(held));
+    await p.click('#relqrgo');
     await p.waitForSelector('#relqr [data-relh]',{timeout:60000});
     const live=await p.evaluate(()=>{const id=RUN.id,had=!!RUN.qrAuth&&RUN.qrAuth.runId===id;relBegin();relStep();
      return {had,open:RUN.open,host:!!REL_REVIEWED_HOST,id:RUN.id===id,plan:RUN.plan.length};});
@@ -726,6 +736,15 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
       mine:CURP.meter.qr.runs.filter(x=>x.id===id).length,runs:CURP.meter.qr.runs.length,
       disk:disk.meter.qr.runs.filter(x=>x.id===id).length,plan:RUN.plan.length};});
     ok(/Saved to your record\. \d+ new lines? charged/.test(end.card),tag+'the card says what was saved, after it was '+JSON.stringify(end.card));
+    /* THE REST, 13 December: a finished walk rests five minutes, Skip opens at
+       two, and Done leaves at any time */
+    const rest=await p.evaluate(()=>{const k=document.getElementById('relqrskip');
+     const o={ring:!!document.querySelector('#relqrrest #relsetd'),say:(document.querySelector('#relqrrest .rel-cl-i')||{}).textContent,skip:k&&k.textContent,dis:k&&k.disabled,done:!!document.getElementById('relqrdone')};
+     RUN.settleAt-=REL_REST_FLOOR_S*1000;return o;});
+    await p.waitForFunction(()=>{const k=document.getElementById('relqrskip');return k&&!k.disabled;},null,{timeout:5000}).catch(()=>{});
+    const open2=await p.evaluate(()=>(document.getElementById('relqrskip')||{}).textContent);
+    ok(rest.ring&&rest.say===await p.evaluate(()=>REL_REST)&&/^Skip in /.test(rest.skip)&&rest.dis&&rest.done&&open2==='Skip the rest',
+     tag+'a finished Quick Release rests: the ring, the rest sentence, Skip held to the floor and then open, Done throughout '+JSON.stringify({rest,open2}));
     ok(end.left===before.left-end.plan&&end.u===before.u+end.plan&&end.runs===before.runs+1&&end.mine===1&&end.disk===1,
      tag+'one Go settles exactly once: '+end.plan+' keys, the allowance '+before.left+' to '+end.left+', one receipt on the record and the disk');
     await p.click('#relqrdone');
@@ -853,6 +872,7 @@ function ok(c,msg){if(c){pass++;console.log('PASS '+msg);}else{fail++;console.er
     await p.fill('#qr-text',words);
     /* Enter in the field is Go, the search field's own press, 13 December */
     await p.press('#qr-text','Enter');
+    await p.click('#relqrgo');
     await p.waitForSelector('#relqr [data-relh]',{timeout:60000});
     /* three lines heard to their end */
     await p.waitForFunction(()=>RUN.spokeW>0&&__qs.voice.length>=3,null,{timeout:60000});
