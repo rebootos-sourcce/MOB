@@ -188,10 +188,24 @@ function insHarmRetire(v,fast){
    oscillators and only moves its levels, so a change that shares a tone does
    not restart it. A kept tone whose company changed (alone now, or no longer
    alone) glides to the settled mix for the new count; it does not swell
-   again, because it never stopped sounding. */
+   again, because it never stopped sounding.
+
+   ADDRESS AMPLITUDE, NOT PITCH, 15 December, the board's own name for it. A
+   point's tone is its identity and never moves; charge is carried by how loud
+   the point is, not by a shift in pitch. So the ambient field hum is loudest
+   at the seat holding the most charge, the one with the most to work on. When
+   insHarmWeighField has attached a weight to each carrier, which it does for
+   the field scope alone, the level is split by those weights; they sum to one,
+   so the peak is still INSH_LEVEL and nothing is louder than the even split
+   was. A scope with no weights, which is every isolated pick, splits the level
+   evenly as it always did. The Avatar signature keeps the opposite rule for
+   the opposite surface, loudest where a point is most clear (ahsVoices): the
+   light that shows through, not the charge still held. */
 function insHarmSet(ac,carriers){
- var n=carriers.length, level=n?INSH_LEVEL/n:0, solo=n===1, w=insHarmMix(level,solo), keep=[], next=[];
+ var n=carriers.length, solo=n===1, tw=0, keep=[], next=[];
+ carriers.forEach(function(c){ if(c&&c.w>0)tw+=c.w; });
  carriers.forEach(function(c){
+  var level=n?(tw>0?INSH_LEVEL*(c.w>0?c.w:0)/tw:INSH_LEVEL/n):0, w=insHarmMix(level,solo);
   var v=INSH.voices.filter(function(x){return x.hz===c.hz&&keep.indexOf(x)<0;})[0];
   if(v){ keep.push(v);
    insHarmRamp(v.g.gain,ac,w.f,INSH_FADE); insHarmRamp(v.g2.gain,ac,w.o,INSH_FADE); insHarmRamp(v.g3.gain,ac,w.q,INSH_FADE); }
@@ -199,6 +213,20 @@ function insHarmSet(ac,carriers){
   next.push(v);});
  INSH.voices.forEach(function(v){ if(keep.indexOf(v)<0)insHarmRetire(v,INSH.retiring.length>=INSH_RETIRE_MAX); });
  INSH.voices=next;}
+/* the charge each field voice carries, read off the reading the hum was handed
+   and nothing else. The field scope's carriers are seat anchors keyed by the
+   seat key (sonifySeatCarrier's id), so a carrier's weight is its seat's own
+   charge, r.seats[].weight. Only the field scope is weighted: an isolated pick
+   is the collective sound, its leaves together, and stays evenly split. A
+   carrier whose seat is not in the reading, which a field scope built from the
+   reading never has, weighs zero rather than guessing a level for it. */
+function insHarmWeighField(sc,r){
+ if(!sc||sc.kind!=='field'||!Array.isArray(sc.carriers)||!r||r.unread||!Array.isArray(r.seats))return;
+ var byKey={};
+ r.seats.forEach(function(s){
+  var p=PMBANDS.filter(function(x){return x.b===s.seat;})[0];
+  if(p&&typeof s.weight==='number')byKey[p.k]=s.weight;});
+ sc.carriers.forEach(function(c){ var wv=byKey[c.id]; c.w=(typeof wv==='number'&&wv>0)?wv:0; });}
 function insHarmQuiet(){
  var ac=INSH.ac;
  if(ac&&INSH.voices.length){
@@ -218,6 +246,7 @@ function insHarmApply(){
     whole field sounds whatever is picked, and the pick's own composite
     sounds only while the button holds it */
  var sc=sonifyScope(INSH.iso?INSH.latest.sel:null,INSH.latest.r,mode);
+ insHarmWeighField(sc,INSH.latest.r);
  if(!sc||!sc.carriers.length){
   insHarmQuiet(); INSH.scope=sc||null; return; }
  var ac=sfxCtx();
