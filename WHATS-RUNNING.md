@@ -47,12 +47,12 @@ its row's mark changes here, in the same push as whatever it shipped.
 
 | Mark | Agent | Working on | Last real signal |
 |---|---|---|---|
-| 🔧 | CR-04 byte-fix | PR #325, finishing its own gates after the main restore | mergeable again, CI running |
+| 🔧 | CR-04 byte-fix | PR #325 + Reboot-OS #140, byte overflow genuinely closed (2 dead modules found, not a cut to the claims check), rebasing onto main post-#326 for the final merge | real claims fix verified against its own broken-engine copies, 241/0; merging both once the rebuild is clean |
 | ✅ | Voice/listening gate | PR #326, merged | commit `04b9e62c4`, deploy running |
-| 🔧 | Energy-copy fix | PR #327, one real bug found in review, fixing and re-merging itself | fixing the empty-depth line now |
+| ✅ | Energy-copy fix | PR #327, merged | squash commit `e0a692c9a`, fixed the empty-depth dash and the Vitality wording the review flagged, deploy queued |
 | 🔧 | Insight panel | Imprints panel stuck on one register instead of paging all four | still building |
 | 🔧 | Quick Release | collapsing the box to match what Lance asked for | still building |
-| 🔧 | Field left rail | spacing and slider symmetry | waiting on its own design gate |
+| 🔎 | Field left rail | PR #328 open: the three sliders now read as bordered cards like the rest of the rail, Celestial row untouched (verified separately) | under independent re-verify, including whether dropping CQ's figure to 14px conflicts with an older "bigger, in your face" ruling |
 | ✅ | 4-lens technical review | the Source AI strategy he asked for | done, the plan is below |
 
 **Source AI's own number, moved for real, not typed by hand.** The
