@@ -187,24 +187,14 @@
  const L=document.createElement('canvas'), lx=L.getContext('2d');
  const B=[1,2,3].map(()=>{const c=document.createElement('canvas');return {c,x:c.getContext('2d')};});
  let W0=0,H0=0,DPR=1,running=false,raf=0, Rf=12;
- /* THE RESTING ORB COSTS ALMOST NOTHING, 13 December. The face drew its full
-    screen bloom (four window wide composites and two canvas blurs) on every
-    animation frame, sixty a second, whether or not anything moved. Now paint()
-    sets, at the end of each frame, how soon the next one is wanted and draw()
-    honours it: the full rate while anything moves (a reading, the voice, the
-    engaged beat and trace, the entrance, the intro, an easing or a transient),
-    ~22fps at rest or in plain listening where the only motion is the slow
-    breath and drift, and ~6fps under reduced motion or Quiet where the frame
-    is the last one over again. The look does not change, only how often a frame
-    the same as the last is paid for. tests/srcorbcost.js holds the budget. */
- const SCHED_ACTIVE=0;      // every animation frame: full rate, full richness
- const SCHED_AMBIENT=45;    // ~22fps: at rest or plain listening (slow motion)
- const SCHED_STATIC=167;    // ~6fps: reduced motion or Quiet, a frozen frame
- let nextDelay=SCHED_ACTIVE, lastPaintTs=-9e9, wakeFlag=true, schedWhy=0;
- /* wake the scheduler now: the next animation frame paints at once, whatever
-    the cadence was, so a reading, a spoken line, a click, a new listen or the
-    intro reacts on the very next frame and never waits out a throttled gap */
- function wake(){ wakeFlag=true; }
+ /* THE RESTING ORB COSTS ALMOST NOTHING, 13 December. The full screen bloom ran
+    every frame whether or not anything moved; paint() now sets how soon the next
+    frame is wanted and draw() honours it. Full rate active, ~22fps resting/
+    listening, ~6fps under reduced motion or Quiet. Look unchanged. The commit
+    and tests/srcorbcost.js have the detail and the budget. */
+ const SCHED_ACTIVE=0, SCHED_AMBIENT=45, SCHED_STATIC=167;  // full, ~22fps, ~6fps
+ let nextDelay=SCHED_ACTIVE, lastPaintTs=-9e9, wakeFlag=true;
+ function wake(){ wakeFlag=true; }  // next frame paints at once, whatever the cadence
  /* CHANGE 1. Sized off the box, read every frame through clientWidth, so the
     Dashboard toggle, which resizes #stuni without a window resize, is
     followed on the next frame. */
@@ -461,6 +451,29 @@
  let lisOn=false, lisSrc=null, lisE=0, actE=0, brPh=0;
  const attR=new Float32Array(7); let attC=0;
  function listen(on){ if(typeof on==='function'){ lisSrc=on; return true; } lisSrc=null; lisOn=!!on; if(lisOn) wake(); return lisOn; }
+ /* A THIRD SOURCE INTO THE BREATH, the "I heard you, I'm thinking" state. From
+    the moment the person finishes a turn to the first word of the reply there
+    is a real wait: the model's round trip, then the voice synthesised. The
+    breath is already the owner's signal that Source AI is active (3 December,
+    above), so the wait wears it too, at the slow considering tempo, so the
+    face is never frozen between the person finishing and the voice starting.
+    It drives only actE, never engaged: a reply with no reading still leaves
+    the centre beat and the pattern trace off (17 and 18 November, and
+    tests/srcconvo.js holds "a yes is a turn and the circle reads nothing for
+    it"), so this is the breath and nothing else. Self limiting: a ceiling past
+    the model's own 11s wait drops it if no reply ever lands, so the face can
+    never breathe on at rest. Cleared the instant the voice starts (voice,
+    below) or the reply is decided without one (ui/storyui.js, srcModelLand). */
+ const SRC_THINK_LVL=0.62, SRC_THINK_MAX=14000;
+ let thinking=false, thinkE=0, thinkTimer=0;
+ function think(on){
+  clearTimeout(thinkTimer); thinkTimer=0;
+  if(on){ thinking=true; wake();
+   /* a swell visible within the first frame, not an ease up from nothing */
+   if(!still()&&thinkE<0.22) thinkE=0.22;
+   thinkTimer=setTimeout(()=>{ thinking=false; }, SRC_THINK_MAX);
+   return true; }
+  thinking=false; return false; }
  /* the breath's shape at a phase: inhale on the house ease out, exhale on the ease in out */
  const brShape=f=>{ f=((f%1)+1)%1; return f<0.4?EOUT(f/0.4):1-easeInOut((f-0.4)/0.6); };
  let pendClick=null, clickP=null;
@@ -714,7 +727,7 @@
      all: the greeting that Talk speaks, with nothing said, used to set
      engaged and so start the centre beat and the pattern trace for good. A
      reading is what engages it (startReading), and the intro (cue). */
-  el.addEventListener('playing',()=>{ if(!VO||VO.el!==el) return; speaking=true; wake(); lastInput=performance.now(); voiceWave({t0:performance.now(),amp:0.8});
+  el.addEventListener('playing',()=>{ if(!VO||VO.el!==el) return; speaking=true; wake(); think(false); lastInput=performance.now(); voiceWave({t0:performance.now(),amp:0.8});
    /* a closed reading is answered too. This read !RD.on alone, so a line
       spoken over a reading the face was holding left the centre on
       Holding while the voice talked about it, which is the one moment the
@@ -757,11 +770,11 @@
  // and the usual frame path has no additional clock reads when disabled.
  let FRAME_PROFILE=null;
  function frameProfileNew(){return {previous:null,frames:[],count:0};}
- function frameProfileRecord(p,now,cost,mode,sched){
+ function frameProfileRecord(p,now,cost,mode){
  if(!p||!Number.isFinite(now)||now<0||!Number.isFinite(cost)||cost<0||![0,1,2,3].includes(mode))return;
  const interval=p.previous!==null&&now>=p.previous?now-p.previous:null;
  p.previous=now;p.count++;
- p.frames.push({interval,cost,mode,sched:Number.isFinite(sched)&&sched>=0?sched:0});if(p.frames.length>240)p.frames.shift();
+ p.frames.push({interval,cost,mode});if(p.frames.length>240)p.frames.shift();
 }
  function frameProfileStats(values){
  const xs=values.filter(v=>Number.isFinite(v)&&v>=0).sort((a,b)=>a-b);
@@ -771,7 +784,7 @@
  const frames=p?p.frames:[], result={enabled:!!p,totalFrames:p?p.count:0,retainedFrames:frames.length,windowFrames:240,modes:{}};
  ['idle','reading','speaking','readingAndSpeaking'].forEach((key,mode)=>{
   const rows=frames.filter(r=>r.mode===mode);
-  result.modes[key]={frames:rows.length,paintCpuMs:frameProfileStats(rows.map(r=>r.cost)),frameIntervalMs:frameProfileStats(rows.map(r=>r.interval)),scheduledMs:frameProfileStats(rows.map(r=>r.sched)),intervalsOver50Ms:rows.filter(r=>r.interval!==null&&r.interval>50).length};
+  result.modes[key]={frames:rows.length,paintCpuMs:frameProfileStats(rows.map(r=>r.cost)),frameIntervalMs:frameProfileStats(rows.map(r=>r.interval)),intervalsOver50Ms:rows.filter(r=>r.interval!==null&&r.interval>50).length};
  });
  return result;
 }
@@ -782,17 +795,16 @@
  }
  function draw(now){
   if(!running) return; raf=requestAnimationFrame(draw);
-  /* THE THROTTLE. paint() set nextDelay from the richness of the last frame:
-     nought while anything moves, else SCHED_AMBIENT or SCHED_STATIC. The frame
-     still arrives at the display's rate; this returns without painting until
-     the gap has passed. wake() jumps it the instant something starts. */
+  /* THE THROTTLE. paint() set nextDelay from the last frame; the frame still
+     arrives at the display rate but this skips painting until the gap passes.
+     wake() jumps it the instant something starts. */
   if(!wakeFlag && nextDelay>0 && (now-lastPaintTs)<nextDelay) return;
   wakeFlag=false; lastPaintTs=now;
   const p=FRAME_PROFILE;
   if(!p){paint(now);return;}
   const t=performance.now(),mode=(RD.on?1:0)+(speaking?2:0);
   try{paint(now);}finally{
-   if(FRAME_PROFILE===p)frameProfileRecord(p,now,performance.now()-t,mode,nextDelay);
+   if(FRAME_PROFILE===p)frameProfileRecord(p,now,performance.now()-t,mode);
   }
  }
  /* ONE FRAME, PAINTED NOW. draw is the loop; paint is the frame, split out
@@ -921,7 +933,8 @@
   /* SOURCE AI IS ON: the breath, see lisOn above */
   if(lisSrc){ try{ lisOn=!!lisSrc(); }catch(e){ lisOn=false; } }
   lisE+=((lisOn?1:0)-lisE)*(1-Math.exp(-dt/0.35));
-  actE=RM?((lisOn||speaking)?1:0):Math.max(lisE,speakLvl);
+  thinkE+=((thinking?SRC_THINK_LVL:0)-thinkE)*(1-Math.exp(-dt/0.30));
+  actE=RM?((lisOn||speaking||thinking)?1:0):Math.max(lisE,speakLvl,thinkE);
   const spkShare=actE>1e-3?clamp(speakLvl/actE,0,1):0;
   if(actE<0.005) brPh=0; else if(!RM) brPh+=dt/mix(2.4,1.2,spkShare);
   attC=RM?0.7:brShape(brPh);
@@ -1505,24 +1518,14 @@
      not drawn. The seat labels are the reading's answer, and stay. */
   ctx.globalAlpha=1;
 
-  /* HOW SOON THE NEXT FRAME IS WANTED, see the throttle note at the top. Full
-     rate while anything moves: the intro, a reading, the voice, the engaged
-     beat and trace, the opening entrance (boot), any easing still in flight
-     (coherence, the breath turning on or off, a reading landing) or any
-     transient on the face (a beat, its sparks, a raw hit, a resolved seat, a
-     word wave, a click, a mass landing). Otherwise SCHED_AMBIENT at rest, or
-     SCHED_STATIC when reduced motion or Quiet has frozen the frame. schedWhy
-     records which bit held it full, for the gate and for state(). */
-  const schedEasing=Math.abs((isHi||lockI?1:0)-hiE)>0.01
-   || Math.abs((speaking?1:0)-speakLvl)>0.01
-   || Math.abs((RD.on?1:0)-readE)>0.01
-   || Math.abs((lisOn?1:0)-lisE)>0.01
-   || (now-cqT0)<CQ_DUR;
-  const schedFlight=pulses.length||sparks.length||rawFx.length||waves.length||rimWaves.length
-   || clickP||pendClick||hasKeys(resFx)||hasKeys(RD.seats)||hasKeys(squash);
-  const schedActive=INT||RD.on||speaking||engaged||boot<2.6||schedEasing||schedFlight;
-  schedWhy=(INT?1:0)|(RD.on?2:0)|(speaking?4:0)|(engaged?8:0)|(boot<2.6?16:0)|(schedEasing?32:0)|(schedFlight?64:0);
-  nextDelay=schedActive?SCHED_ACTIVE:(RM?SCHED_STATIC:SCHED_AMBIENT);
+  /* HOW SOON THE NEXT FRAME IS WANTED (throttle note at the top). Full rate
+     while anything moves (intro, reading, voice, thinking, engaged, the
+     entrance, any easing or transient); else SCHED_AMBIENT, or SCHED_STATIC
+     when reduced motion or Quiet froze the frame. */
+  const ez=(t,v)=>Math.abs((t?1:0)-v)>0.01;                 // an eased value still gliding to its target
+  const schedEasing=ez(isHi||lockI,hiE)||ez(speaking,speakLvl)||ez(RD.on,readE)||ez(lisOn,lisE)||(now-cqT0)<CQ_DUR;
+  const schedFlight=pulses.length||sparks.length||rawFx.length||waves.length||rimWaves.length||clickP||pendClick||hasKeys(resFx)||hasKeys(RD.seats)||hasKeys(squash);
+  nextDelay=(INT||RD.on||speaking||thinking||engaged||boot<2.6||schedEasing||schedFlight)?SCHED_ACTIVE:(RM?SCHED_STATIC:SCHED_AMBIENT);
  }
 
  /* LENT, THE FACE IS NOT MOVED. The intro borrows the one canvas for its own
@@ -1577,13 +1580,13 @@
   RD.id++; RD.on=false; RD.closed=false; RD.seats={}; RD.order=[]; RD.imp={}; RD.hk={};
   for(const k in resFx) delete resFx[k]; rawFx.length=0;
   for(const k in flares) delete flares[k]; for(const k in squash) delete squash[k];
-  readE=0; engaged=speaking; stateWord=speaking?'Answering':IDLE; }
+  readE=0; engaged=speaking; stateWord=speaking?'Answering':IDLE; think(false); }
  readAddrs();
- window.SrcFace={mount,pause,sync,read,voice,voiceEnd,cue,clear,take,give,intro,refit,listen,frameProfile,
+ window.SrcFace={mount,pause,sync,read,voice,voiceEnd,cue,clear,take,give,intro,refit,listen,think,frameProfile,
   key:()=>KEY,
   plan:t=>{ const q=plan(t); return q?{words:q.words.slice(),hits:q.hits.map(h=>Object.assign({},h))}:null; },
   /* what the gates read, the way window.Uni exposes chakraTags */
-  state:()=>({word:stateWord,engaged,lis:speakLvl,listen:lisOn,act:actE,breath:attC,W:W0,H:H0,running,speaking,cq:CQ,hi:hiE,addrs:addrs.length,schedMs:nextDelay,rm:RM,
+  state:()=>({word:stateWord,engaged,thinking,lis:speakLvl,listen:lisOn,act:actE,breath:attC,W:W0,H:H0,running,speaking,cq:CQ,hi:hiE,addrs:addrs.length,rm:RM,
    rings:ringList.map(l=>l.length),
    locked:[...LOCKED],rungs:{sab:CH.sabs.length,cx:CH.cxs.length,hy:CH.hys.length,sup:CH.sups.length},
    trace:CH.sabs[sabIdx]?{nm:CH.sabs[sabIdx].nm,parts:CH.sabs[sabIdx].parts.slice()}:null,
@@ -1591,7 +1594,7 @@
    /* a reading in flight that has not resolved a seat yet is still a
       reading: what a gate reads to know clear() left nothing behind */
    reading:RD.on, held:Object.keys(RD.seats).length, lent:!!lent, host:canvas.parentNode?canvas.parentNode.id||canvas.parentNode.className||'':'',
-   voiceWord:VO?VO.idx:-1,voiceWaves:waves.length,schedWhy,
+   voiceWord:VO?VO.idx:-1,voiceWaves:waves.length,
    /* the intro's clock on the last frame, null when none is running */
    intro:IN?IN.last:null})};
 })();
