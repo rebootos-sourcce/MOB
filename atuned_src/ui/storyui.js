@@ -6876,7 +6876,14 @@ function stRelPanel(){
  var qrVisible=typeof qrPanelHtml==='function';
  o+=(qrVisible?'':stMark('r','Release','release','st-rlhd'))
   +'<div class="st-rlmid">'
-  +(qrVisible?qrPanelHtml(CURP,25,M.sel.length,qrDraft?qrDraft.value:''):'');
+  /* Quick Release first, then a hairline and the ordinary Release's own
+     eyebrow, so the two read as separate named regions and not one column, 13
+     December (TWO NAMED REGIONS, head.html). Both names only, never a caption.
+     When Quick Release is not drawn the big Release lockup above still names
+     the column, so this lighter eyebrow is paired only with the quick bar. */
+  +(qrVisible?qrPanelHtml(CURP,25,M.sel.length,qrDraft?qrDraft.value:'')
+    +'<hr class="st-reldiv" aria-hidden="true">'
+    +'<span class="st-releb" data-say="name">Release</span>':'');
  /* THE SENTENCE IS GONE, round of 29 October, his words: "get rid of the text
     that says nothing is held above the line yet." Run release still carries
     its own disabled state with nothing to release; this panel is simply

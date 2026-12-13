@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v59 70f32e40 2026-12-13 12:46"><head><meta charset="utf-8">
+<html lang="en" data-build="v61 0051e0a4 2026-12-13 14:02"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -6743,7 +6743,21 @@ body.tab-story.st-full #stsrc:empty{display:none}
    frame row's own precedent for reusing it as a plain colour rather than a
    Root-seat reference (boards/main/modules/knowledge, kb-periodic-req-06);
    no new hex, tokens stay the law. */
-.qr-panel{display:flex;flex-direction:column;gap:8px;margin:0 0 14px}
+/* TWO NAMED REGIONS, ONE DIVIDER BETWEEN, 13 December, his words on the live
+   Imprints page: "I like that it's tighter now, but it doesn't say anything...
+   there's nothing that says quick release. And there's nothing that separates
+   it from the regular release... some indicator separating quick release from
+   release, so that they're different visual signatures." The bar stays tight
+   (ONE FIELD, above); what it was missing was a name of its own and a boundary
+   under it. So the field's own label (.qr-lb) stops being screen-reader-only
+   and reads as a small eyebrow in the panel's own red, which ties it to the
+   red bar below it, and a hairline (.st-reldiv) with even space above and
+   below sets the quick path apart from the ordinary Release, whose own matching
+   eyebrow (.st-releb) is muted, not red. Two eyebrows, same size and place, one
+   red and one quiet: the different visual signatures he asked for, so the two
+   stop competing for the one read. A name is all a surface may print (nocaption):
+   "Quick release" and "Release" are names, nothing says what either one does. */
+.qr-panel{display:flex;flex-direction:column;gap:5px;margin:0}
 /* ONE FIELD WITH ITS OWN RED, 13 December, his words: "the quick release is
    probably just the search field with the quick release icon, so it's got
    its own identity, a red background." The panel was a tinted card holding
@@ -6759,8 +6773,14 @@ body.tab-story.st-full #stsrc:empty{display:none}
  border:1px solid color-mix(in srgb,var(--root) 48%,var(--edge));border-radius:var(--r-s);
  transition:border-color var(--t-micro) var(--ease-out)}
 .qr-bar:focus-within{border-color:var(--root)}
-.qr-lb{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);
- clip-path:inset(50%);white-space:nowrap}
+/* was screen-reader-only; now the quick path's visible name, in its own red */
+.qr-lb{display:block;margin:0 2px;font-size:11.5px;font-weight:600;letter-spacing:.04em;
+ line-height:1.2;color:var(--root)}
+/* the boundary between the two regions, even space on both sides (symmetry) */
+.st-reldiv{height:1px;background:var(--edge);margin:16px 0;border:0}
+/* the ordinary Release's own eyebrow, muted so it reads apart from the red one */
+.st-releb{display:block;margin:0 2px 8px;font-size:11.5px;font-weight:600;
+ letter-spacing:.04em;line-height:1.2;color:var(--mid)}
 .qr-mark,.qr-go{flex:none;display:grid;place-items:center;width:var(--tap);height:var(--tap);padding:0;
  background:transparent;border:0;border-radius:999px;color:var(--ink);cursor:help}
 .qr-mark svg,.qr-go svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;
@@ -10498,7 +10518,9 @@ body.tab-ritual:not(.lshut) #rit .rv-addx{display:none}
     is this gated, disabled preview. */
  /* the card's padding is gone with the card, 13 December: the bar carries
     its own even inset (.qr-bar), the same at every width */
- #imps .qr-panel{gap:6px}
+ #imps .qr-panel{gap:5px}
+ /* the divider keeps even space on the phone too, a touch tighter */
+ #imps .st-reldiv{margin:12px 0}
  #imps .st-rings{margin:4px 0 0}
  #imps .st-go{margin:0;min-height:48px}
  .src-open,.src-q{font-size:18px}
@@ -90228,7 +90250,14 @@ function stRelPanel(){
  var qrVisible=typeof qrPanelHtml==='function';
  o+=(qrVisible?'':stMark('r','Release','release','st-rlhd'))
   +'<div class="st-rlmid">'
-  +(qrVisible?qrPanelHtml(CURP,25,M.sel.length,qrDraft?qrDraft.value:''):'');
+  /* Quick Release first, then a hairline and the ordinary Release's own
+     eyebrow, so the two read as separate named regions and not one column, 13
+     December (TWO NAMED REGIONS, head.html). Both names only, never a caption.
+     When Quick Release is not drawn the big Release lockup above still names
+     the column, so this lighter eyebrow is paired only with the quick bar. */
+  +(qrVisible?qrPanelHtml(CURP,25,M.sel.length,qrDraft?qrDraft.value:'')
+    +'<hr class="st-reldiv" aria-hidden="true">'
+    +'<span class="st-releb" data-say="name">Release</span>':'');
  /* THE SENTENCE IS GONE, round of 29 October, his words: "get rid of the text
     that says nothing is held above the line yet." Run release still carries
     its own disabled state with nothing to release; this panel is simply
@@ -140834,5 +140863,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010628171"></div>
+<div id="eof" hidden data-len="010630320"></div>
 </body></html>
