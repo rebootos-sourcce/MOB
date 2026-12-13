@@ -47,11 +47,11 @@ its row's mark changes here, in the same push as whatever it shipped.
 
 | Mark | Agent | Working on | Last real signal |
 |---|---|---|---|
-| 🔧 | CR-04 byte-fix | PR #325 + Reboot-OS #140, byte overflow genuinely closed (2 dead modules found, not a cut to the claims check), rebasing onto main post-#326 for the final merge | real claims fix verified against its own broken-engine copies, 241/0; merging both once the rebuild is clean |
+| ✅ | CR-04 byte-fix | PR #325 + Reboot-OS #140, byte overflow genuinely closed (2 dead modules found, not a cut to the claims check), merged | merge commit `84d6eb9e0` |
 | ✅ | Voice/listening gate | PR #326, merged | commit `04b9e62c4`, deploy running |
 | ✅ | Energy-copy fix | PR #327, merged | squash commit `e0a692c9a`, fixed the empty-depth dash and the Vitality wording the review flagged, deploy queued |
 | 🔧 | Insight panel | Imprints panel stuck on one register instead of paging all four | still building |
-| 🔎 | Quick Release | PR #329 open, red bar built per his spec | under independent re-verify now (shared-state claim, `showLine` edit, conflict check against PR #328) |
+| ✅ | Quick Release | PR #329, merged: one red field, its own icon, no second settings row, both flagged captions gone | squash commit `5d8be3a48`; independently re-verified the shared-state claim by reading `qrGo` itself, not trusting the PR's own comment: Speed/Audio/Voice really do read `RUN.pace`/`relToneOn`/`relVoiceOn()`, the same state the full Release panel writes, so nothing is silently reading from deleted controls. Screenshotted the real bar at 1600 and 390 on a loaded profile to confirm the red identity and that both captions are actually gone, not just hidden in the code |
 | ✅ | Field left rail | PR #328, merged: the three sliders are bordered cards like the rest of the rail, one 16 gap down it, Celestial row pixel-identical | commit `e09acee87`, deploy run 49061881453 green; CQ stays tied for the biggest figure on the dock (it already matched its sibling pairs before) |
 | ✅ | 4-lens technical review | the Source AI strategy he asked for | done, the plan is below |
 
