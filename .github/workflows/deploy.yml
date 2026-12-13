@@ -320,12 +320,6 @@ jobs:
       # and intent, never evidence. Two known route divergences pinned. Node only.
       - name: Journal and Insight route the same turn the same way, scopes apart
         run: node tests/sharedsurfaces.js 2>&1 | tee "$RUNNER_TEMP/gates/sharedsurfaces.log"
-      # Source AI R04 round 3, 12 December: CR-04's claims contract, the
-      # device half (engine/srcclaims.js). A V2 reply's claim about the
-      # person cites an approved turn by id and says what that turn said,
-      # or the whole reply is refused. Node only.
-      - name: a V2 reply's claims about the person cite a real turn and say what it said
-        run: node tests/claimsbind.js 2>&1 | tee "$RUNNER_TEMP/gates/claimsbind.log"
       # Source AI R04 P0-10, 12 December: the frozen voice/social test cohort
       # (tests/fixtures/source_r04_voice_cohort_v1.json), schema and
       # uniqueness only. Node only.

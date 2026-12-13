@@ -747,6 +747,30 @@ g('=== CR-04, conversation-claims-1: the scope, the binding, and support read pe
   ['personal, no id',J('Your sister cancelled.',[{type:'personal',text:'Your sister cancelled.',evidence:[]}])],
   ['an id never sent',J('Hi.',[{type:'process',text:'Hi.',evidence:['r9']}])]];
  schema.forEach(([n,j])=>ok(srcClaimsVerdict(j,scope,T)==='invalid_schema','invalid_schema: '+n));
+
+ /* THE GAP A FIRST VERSION OF srcClaimsVerdict LEFT OPEN, 13 December, and
+    PR #323's srcclaims.js own measured example for it: a verdict that only
+    checked srcVetLine's whole-line rules against the cited turns, never
+    whether the cited text actually carries the claim, passed a pattern no
+    turn says and the polarity-flipped opposite of what the person said.
+    Known bad first, by hand: with the srcClaimsSupport call removed from
+    srcClaimsVerdict (restore the three-line patch below to see it), both
+    read '' instead of 'unsupported_claim'. */
+ const recent2=[{speaker:'them',text:'My sister cancelled the meeting today.'},{speaker:'me',text:'How are you feeling?'},
+  {speaker:'them',text:'I did not say anything to her.'}];
+ const ev2=srcRecoveryEvidence(recent2,'Why does that keep happening?','say');
+ ok(JSON.stringify(ev2.ids)==='["r0","r2","u"]','the second fixture keeps both of the person\'s own turns');
+ const scope2={claimsRevision:'conversation-claims-1',turnId:'turn_abcdef34',evidence:ev2.ids}, T2=ev2.turns;
+ const J2=(text,claims)=>({claimsRevision:'conversation-claims-1',turnId:'turn_abcdef34',text,claims});
+ ok(srcClaimsVerdict(J2('Your sister keeps letting you down.',
+  [{type:'personal',text:'Your sister keeps letting you down.',evidence:['r0']}]),scope2,T2)==='unsupported_claim',
+  'a pattern no cited turn says is held, not passed on membership alone');
+ ok(srcClaimsVerdict(J2('You said something to her.',
+  [{type:'personal',text:'You said something to her.',evidence:['r2']}]),scope2,T2)==='unsupported_claim',
+  'the opposite of what the person said, every word of it found somewhere, is held on polarity');
+ ok(srcClaimsVerdict(J2('My sister cancelled the meeting today.',
+  [{type:'personal',text:'My sister cancelled the meeting today.',evidence:['r0']}]),scope2,T2)==='',
+  'the turn\'s own words, cited honestly, still pass');
 }
 
 console.log('\n===== '+P+' passed, '+F+' failed =====');

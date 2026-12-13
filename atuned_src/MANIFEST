@@ -82,7 +82,6 @@ engine/source_evidence_bus.js
 engine/qcheck.js
 engine/srcmodel.js
 engine/srctalk2.js
-engine/srcclaims.js
 engine/safe.js
 engine/astro.js
 engine/birth.js

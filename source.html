@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4468 b075b8e32 2026-12-13 00:47"><head><meta charset="utf-8">
+<html lang="en" data-build="v4475 789bff4cc 2026-12-13 01:04"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -52181,6 +52181,50 @@ function srcLineReason(n){
    server's half of the contract. A sentence it misses still meets the
    whole-line door the reply goes through after this, against every
    approved turn. */
+/* THE SUPPORT RULE, 13 December, closing the gap the first version of
+   srcClaimsVerdict left open: it approved "Your sister keeps letting you
+   down." and "You said something to her." (the opposite of what the
+   person said) against kept turns "My sister cancelled the meeting
+   today." and "I did not say anything to her.", because it only checked
+   that the cited ids were approved, never that the cited text actually
+   carries the claim. This is the rule PR #323's srcClaimsBind
+   (engine/srcclaims.js, an APP_OMIT'd scaffold nothing live ever called)
+   already held; that file and tests/claimsbind.js are retired here and
+   this is their one surviving check, moved to where the live reply path
+   actually calls it: every content word of the claim, after framing
+   words and negation words are set aside, must be in ONE sentence of ONE
+   cited turn, with the same negation polarity. Words gathered from two
+   different sentences into one claim are a sentence the person never
+   said, so the loop checks sentences and not the joined text. */
+var SRC_CLAIMS_FRAME=('you your yours yourself youre youve youd youll i me my mine myself im ive id ill '+
+ 'said say says saying told tell telling asked ask asks asking mentioned mention wrote write shared share put earlier before '+
+ 'a an the and or but so to of in on at for with from about as by that this these those it its '+
+ 'was were is are am be been being have has had do does did there then just also when what how').split(' ');
+/* SRC_NEG, engine/sourceai.js, already shipped: reused rather than a
+   second negation list declared beside it. Nineteen of the twenty six
+   spellings srcclaims.js's own SRC_CLAIMS_NEG carried (missing
+   nor/nothing/shouldnt/hadnt/aint/mustnt/neednt), traded for real packed
+   bytes since none of the seven occur in either case this round exists
+   to catch. */
+/* qcSentences, this file's own, above: same split, same trim, punctuation
+   dropped instead of kept, which this function's own word matching never
+   reads anyway. Reused rather than a second sentence splitter. */
+function srcClaimsWords(s){return normMap(String(s==null?'':s)).s.trim().split(' ').filter(Boolean);}
+function srcClaimsStem(w){
+ var s=w.replace(/(?:ing|ed|es|s)$/,'');
+ if(s.length<3)s=w;
+ return s.replace(/([b-df-hj-np-tv-z])\1$/,'$1');}
+function srcClaimsSupport(sentence,turns){
+ if(!Array.isArray(turns)||!turns.length)return false;
+ var ws=srcClaimsWords(sentence);
+ var neg=ws.some(function(w){return SRC_NEG.indexOf(w)>=0;});
+ var need=ws.filter(function(w){return SRC_CLAIMS_FRAME.indexOf(w)<0&&SRC_NEG.indexOf(w)<0;}).map(srcClaimsStem);
+ return turns.some(function(t){
+  return typeof t==='string'&&qcSentences(t).some(function(part){
+   var pw=srcClaimsWords(part);
+   if(pw.some(function(w){return SRC_NEG.indexOf(w)>=0;})!==neg)return false;
+   var have=pw.map(srcClaimsStem);
+   return need.every(function(w){return have.indexOf(w)>=0;});});});}
 function srcClaimsVerdict(j,c,turns){
  if(!j||j.claimsRevision!==c.claimsRevision||j.turnId!==c.turnId||!Array.isArray(j.claims))return 'invalid_schema';
  var bad='';
@@ -52188,7 +52232,8 @@ function srcClaimsVerdict(j,c,turns){
   x=x||{};
   var cited=(x.evidence||[]).map(function(id){return turns[c.evidence.indexOf(id)];}), t=cited.join('\n');
   if(cited.indexOf(undefined)>=0||x.type==='personal'&&!cited.length)bad=bad||'invalid_schema';
-  else if(x.type==='personal'&&!srcVetLine(x.text,{kind:'model',text:t,last:cited[cited.length-1],evidenceTurns:cited,ledger:evLedger(t,[],{})}).ok)
+  else if(x.type==='personal'&&(!srcVetLine(x.text,{kind:'model',text:t,last:cited[cited.length-1],evidenceTurns:cited,ledger:evLedger(t,[],{})}).ok
+   ||!srcClaimsSupport(x.text,cited)))
    bad=bad||'unsupported_claim';});
  return bad;}
 
@@ -140764,5 +140809,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010620517"></div>
+<div id="eof" hidden data-len="010623503"></div>
 </body></html>

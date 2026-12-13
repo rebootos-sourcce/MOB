@@ -1,5 +1,6 @@
 {
   "about": [
+    "Raised 13 December: srctalk2 237 to 241, same branch, same round, a second pass after an independent investigation found srcClaimsVerdict's first version only checked that a claim's cited ids were approved, never that the cited text actually carried the claim, so it passed 'Your sister keeps letting you down.' (a pattern no turn says) and 'You said something to her.' (the opposite of what was said). Added srcClaimsSupport (same rule PR #323's srcClaimsBind already held, moved to where the live reply path calls it, since nothing ever called srcClaimsBind) and the three cases that prove it: two known-bad, one honest-claim sanity check. Read off a local run: 241 passed, 0 failed. Known bad case first, by hand: with the srcClaimsSupport call removed, the same run reads 239 passed, 2 failed, the two being the new gap cases.",
     "Raised 13 December: srctalk2 217 to 237 and srcmodelpage 242 to 258, Source AI R04 round 3, CR-04 the claims contract (branch source-r04-agent-b-dialogue3): conversation-claims-1's scope ids, turn binding and per-claim support (srcClaimsVerdict), and the same through the page's real route. Read off local runs on that branch: srctalk2 237 passed, 0 failed; srcmodelpage 258 passed, 0 failed. Six of srcmodelpage's 16 are this change's new section; the other ten had already landed on main inside the old floor's slack.",
     "Raised 12 December: srcruntime 35 to 54, Source AI R04 round 3 (branch source-r04-agent-a-runtime3). The P0-03 A/B now runs at the page's real pixel density and again at a quarter of it, splits each arm's main thread time into CPU burned and time waiting on the GPU process (Chromium's TaskDuration against the main thread's own /proc counters), and holds the report page still: it had been animating through both arms, the animation off arm included. Read off two clean local runs, 54 passed, 0 failed each. Known bad case first: with the report page left animating it reads 53 passed, 1 failed, the report page taken 983 ms of every second.",
     "Raised 12 December: srctalk2 199 to 217, Source AI R04 P0-07 and P1-14 (branch source-r04-agent-b-dialogue2): one decision per turn on srcConversationRoute, a correction as a context boundary in srcRecoveryPlan (G01), and the first gate on round 0/1's TALK_RULES split. Read off a local run on that branch: 217 passed, 0 failed. Against main's engine.js at 89be7420c the same file reads 212 passed, 5 failed, the five being the P0-07 section.",
@@ -322,7 +323,7 @@
     "quick-release-browser": 103,
     "insharm": 40,
     "srcmodel": 213,
-    "srctalk2": 237,
+    "srctalk2": 241,
     "srcmodelpage": 258,
     "cqai009": 14,
     "haptics": 27,
