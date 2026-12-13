@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4510 b7f1b7546 2026-12-13 07:07"><head><meta charset="utf-8">
+<html lang="en" data-build="v4513 6349572cd 2026-12-13 07:29"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -1921,6 +1921,19 @@ body.tab-field .stage,body.tab-energy .stage,body.tab-compass .stage,body.tab-en
    stays on the panel, the scoping reason above. */
 body.tab-intake.avrender .stage{background:#101010}
 body.tab-intake.avrender #iq{border-radius:var(--r)}
+/* THE STAGE SITS ON ONE HORIZON, EVEN SPACE ABOVE AND BELOW, 13 December, the
+   standing symmetry ruling ("symmetry in space, even at the very start... I
+   like space"). Measured on Becoming at 1600 by 1000: #iq runs the full
+   centre panel (867 high) and #avbody tucked to the top of it, 18 pixels of
+   air above the stage and 190 below, which is the uneven, weird space the
+   ruling forbids. #iq is a column flex, so justify-content governs that
+   vertical axis; centred, the same air falls above and below. safe, not a
+   bare centre, because Harmonics open and a tall Boundary push the content
+   past the panel, and a bare centre would clip the top out of reach of the
+   scroll; safe reverts to flex-start the moment the content no longer fits.
+   Scoped to avrender (becoming and harm), so the Intake questions page, which
+   has no avrender and scrolls its own long host, is never centred. */
+body.tab-intake.avrender #iq{justify-content:safe center}
 /* and what stands on that ground reads in the dark ground's inks in every
    lighting, the way the Body's Front and Back and its seat chips do under
    Snow: measured on the first cut under Snow, the switches' words and the
@@ -140792,5 +140805,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010625281"></div>
+<div id="eof" hidden data-len="010626247"></div>
 </body></html>
