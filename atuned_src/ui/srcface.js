@@ -1039,7 +1039,11 @@
    const lift=litSeats.has(k)?0.05*traceAlpha:0;
    blit(ctx,NEB[k],nx,ny,Rf*(1.3+0.15*Math.sin(t*0.07+k*2)),(0.085+lift+0.035*speakLvl)*(1-0.15*hiE)*(0.75+0.25*Math.sin(t*0.3+k))*(1+0.25*beatE)*clamp(boot/1.2,0,1)*lensE*(1+0.3*brG));
   }
-  blit(ctx,COREH,cx,cy,R*(2.4+0.4*hiE)*(1+0.04*brG),(0.05+0.05*speakLvl+0.05*wordE+0.07*hiE+0.06*beatE+0.03*brG)*lensE);
+  /* THE CENTRE GLOW'S PEAK CUT WITH THE BLOOM, 13 December (see the bloom
+     note below). The resting 0.05 holds, so the orb at rest is unchanged;
+     every term that drove it brighter mid-voice drops about a third, so the
+     core and the bloom no longer stack into a white point. */
+  blit(ctx,COREH,cx,cy,R*(2.4+0.4*hiE)*(1+0.04*brG),(0.05+0.035*speakLvl+0.035*wordE+0.045*hiE+0.04*beatE+0.02*brG)*lensE);
   /* spherical depth: the face darkens toward its rim, like a lens */
   ctx.globalCompositeOperation='source-over';
   { const vg=ctx.createRadialGradient(cx,cy,Rf*0.55,cx,cy,Rf); vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,'+(0.42*lensE)+')');
@@ -1408,10 +1412,22 @@
   B[0].x.globalCompositeOperation='copy'; B[0].x.drawImage(L,0,0,B[0].c.width,B[0].c.height);
   B[1].x.globalCompositeOperation='copy'; B[1].x.filter='blur(1.5px)'; B[1].x.drawImage(B[0].c,0,0,B[1].c.width,B[1].c.height); B[1].x.filter='none';
   B[2].x.globalCompositeOperation='copy'; B[2].x.filter='blur(1.5px)'; B[2].x.drawImage(B[1].c,0,0,B[2].c.width,B[2].c.height); B[2].x.filter='none';
-  const bl=1+0.25*speakLvl+0.25*wordE+0.25*hiE;
-  ctx.globalAlpha=Math.min(1,0.38*bl); ctx.drawImage(B[0].c,0,0,w,h);
-  ctx.globalAlpha=Math.min(1,0.5*bl); ctx.drawImage(B[1].c,0,0,w,h);
-  ctx.globalAlpha=Math.min(1,0.65*bl); ctx.drawImage(B[2].c,0,0,w,h);
+  /* THE CORE STAYS REFINED, IT NEVER BLOWS OUT TO WHITE, 13 December. His
+     words on the approved mini-dashboard mockup: the orb's white core is
+     too hot for the muted palette, the sexier read is dimmer. Two dials
+     move, and only the loud end of each: the bloom's own base alphas drop
+     a touch (the resting spread softens about a tenth) and its speak/word/
+     high-energy gain drops from 0.25 to 0.15 a term, so the third, widest
+     bloom copy peaks near 0.72 under full voice instead of saturating to a
+     clamped 1.0, which was the white that read as blown out. The centre
+     glow's own peak is cut beside it (below), so the two loudest layers no
+     longer stack to a white point. Rest is all but unchanged; the dimming
+     lands where the orb was hottest, mid-voice, which is the state the
+     mockup was read against. */
+  const bl=1+0.15*speakLvl+0.15*wordE+0.15*hiE;
+  ctx.globalAlpha=Math.min(1,0.34*bl); ctx.drawImage(B[0].c,0,0,w,h);
+  ctx.globalAlpha=Math.min(1,0.45*bl); ctx.drawImage(B[1].c,0,0,w,h);
+  ctx.globalAlpha=Math.min(1,0.56*bl); ctx.drawImage(B[2].c,0,0,w,h);
 
   /* ---- resolved labels: drawn crisp, after the bloom, and kept inside the face ----
      The file placed each label off its point and pulled it in to the face's
