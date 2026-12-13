@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4510 cb9a7951f 2026-12-13 06:49"><head><meta charset="utf-8">
+<html lang="en" data-build="v4510 b7f1b7546 2026-12-13 07:07"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -20591,9 +20591,11 @@ var PAINREG=[
    ordered by height, then by raw height past the clamp, then by id, and the
    k-th of n takes the step (k+1)/(n+1) of that interval, equal hertz in the
    linear model and an equal ratio in the harmonic one, exactly the
-   interpolation the height used. No address sits on an anchor, so a seat's
-   own tone stays the seat's. The one address with no measured point keeps
-   its seat's tone, as before, rather than be given a guessed place.
+   interpolation the height used. No measured address sits on an anchor, so a
+   seat's own tone stays the seat's. The one address with no measured point
+   keeps its seat's tone rather than be given a guessed place: address 108,
+   Restless, with a null nerve, now does this and sounds at the Crown anchor's
+   963, the single somatic address that shares a seat's tone.
 
    THE FOUR FIELD ANCHORS continue the scale's own step outward. The solfeggio
    numbers this table borrows climb 111 at a time from Solar up, 528, 639,
@@ -58538,8 +58540,11 @@ try{window.__at&&window.__at('engine/sonification.js');}catch(e){}
    (engine/sonification.js), which reads FLOWSEAT's seat anchor and nothing
    else. That kind does not care whether a release runs Linear or Harmonic,
    so the signature cannot move when that setting does. The four field
-   anchors are never inputs: they have no seat of their own and no register
-   tone, and sc has seven places by construction.
+   anchors are never inputs: they are not one of the seven seats and carry no
+   charge of their own, so there is no clear share to read for them. They do
+   each have a register tone now (174 to 1185 Hz, the scale continued past Root
+   and Crown), which is not the reason they are left out; sc has seven places
+   by construction.
 
    POWER, CENTROID, FINGERPRINT. Power is the clear share squared. The
    composite is the power weighted mean of the seven anchors, to a hundredth
@@ -99739,6 +99744,16 @@ function avhBind(host,st){
  if(pb)pb.onclick=function(){
   if(AVH.on){avhStop('stop'); return;}
   var f=AVH.fr[avhIdx()]; if(!f)return;
+  /* AVF-40: Play sounds the live field, not the draw-time snapshot. AVH.fr is
+     built at the last render, and between that render and this press the
+     reading can move, a release, a story, an answer, without this view
+     redrawing. On the Now frame re-read the field fresh; if its signature has
+     moved, redraw first so the number and the sound are the one reading,
+     avhAt's own rule that a sound of one frame under the number of another is a
+     lie, then sound that. A past frame is its stored row and never recomputed. */
+  if(f.now&&typeof ahsNow==='function'){
+   var fresh=ahsNow();
+   if(fresh&&f.sig&&fresh.fp!==f.sig.fp){renderAvatar(); f=AVH.fr[avhIdx()]; if(!f)return;}}
   avhPlay(f);};
  var nw=q('[data-avhnow]'); if(nw)nw.onclick=function(){avhAt(AVH.fr.length-1);};
  var inf=q('[data-avhinfo]'); if(inf)inf.onclick=avhInfo;
@@ -140777,5 +140792,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010624224"></div>
+<div id="eof" hidden data-len="010625281"></div>
 </body></html>

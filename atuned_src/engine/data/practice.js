@@ -367,9 +367,11 @@ var PAINREG=[
    ordered by height, then by raw height past the clamp, then by id, and the
    k-th of n takes the step (k+1)/(n+1) of that interval, equal hertz in the
    linear model and an equal ratio in the harmonic one, exactly the
-   interpolation the height used. No address sits on an anchor, so a seat's
-   own tone stays the seat's. The one address with no measured point keeps
-   its seat's tone, as before, rather than be given a guessed place.
+   interpolation the height used. No measured address sits on an anchor, so a
+   seat's own tone stays the seat's. The one address with no measured point
+   keeps its seat's tone rather than be given a guessed place: address 108,
+   Restless, with a null nerve, now does this and sounds at the Crown anchor's
+   963, the single somatic address that shares a seat's tone.
 
    THE FOUR FIELD ANCHORS continue the scale's own step outward. The solfeggio
    numbers this table borrows climb 111 at a time from Solar up, 528, 639,
