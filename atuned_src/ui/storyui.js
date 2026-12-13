@@ -4465,6 +4465,10 @@ function srcModelAsk(cur,kind,turn,plan){
  var who=srcModelWho(CURP,authSession());
  var sent=srcModelStrip(user.t,who);
  if(!sent.text.trim()||sent.text.length>SRC_MODEL_MAX_TURN){cur.mp=false;SRC_MODEL.pending=null;srcModelReason('route_ineligible');return false;}
+ /* the one turn a v1 reply was written against: authTalk sends the model
+    this current utterance and no prior turns, so srcModelLand grounds the
+    v1 reply's claims about the person against exactly it. */
+ ticket.sent=sent.text;
  if(srcModelConsentNow()!=='yes'||ticket.generation!==SRC_MODEL.generation||
     ticket.session!==authSession()||stSafe()){
   cur.mp=false;SRC_MODEL.pending=null;srcModelReason('stale');return false;}
@@ -4552,6 +4556,23 @@ function srcModelLand(ticket,mt,r){
  var planHeld=!!(line&&!srcJournalReplyAllowed(line,ticket.dialogue));
  if(planHeld){line='';srcModelReason('style_hold');srcModelTell('held',SRC_MODEL_SAY.held);}
  if(r.ok&&!held&&!line&&!planHeld&&!(dialogue&&dialogue.reason==='echo_hold')){srcModelReason('invalid_schema');srcModelTell('upstream',SRC_MODEL_SAY.upstream);}
+ /* CQAI-007 / CR-04, CLAIMS GROUNDING LIVE IN V1, NOT ONLY BEHIND THE FLAG.
+    The v2 path reads a reply's claims about the person against the one turn
+    that carries them (srcClaimsVerdict, above, and srcVetLine's model door
+    with evidenceTurns); with TALK_V2_ENABLED unset that whole check never
+    runs, so a v1 reply was read only against the broad story, which holds
+    more than the model ever saw. authTalk sends the v1 model this turn and
+    no prior turns, so its reply is grounded against exactly that turn by the
+    same single-turn door. The model's own words only: the lead's walk
+    question and the history line are joined below and are the device's,
+    already vetted. It fires only on a line the broad door would have passed,
+    so it strictly tightens v1 and never rewrites a style or safety hold's
+    own reason. */
+ if(line&&!row.mRecovery&&r.version!==2){
+  var mSent=ticket.sent||'';
+  if(srcLineOk(line,srcTalkCtx({kind:'talk'}))&&!srcLineOk(line,{kind:'model',text:mSent,last:mSent,
+   evidenceTurns:[mSent],ledger:evLedger(mSent,[],{}),asked:srcSaidBefore(),passed:SRC_PASSED})){
+   line='';srcModelReason('unsupported_claim');srcModelTell('held',SRC_MODEL_SAY.held);}}
  if(line&&current){
   /* THE KIND'S SHAPE, before the door. A lead is the model's words then
      the walk's own question, word for word, and refused when the model
