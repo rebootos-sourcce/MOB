@@ -36,7 +36,91 @@ deploy waits until the line is fixed.
 - **#317's merge-conflict and byte-ceiling fix, full detail under Source AI R04 below.** `Cloudflare Pages` red on both #316 and #317, confirmed the same pre-existing preview-build condition (no deploy secrets on PR previews) every other PR carried tonight.
 - **Separate, benign, not a gate:** the `whats running discord` workflow's own `post` job shows `failure` on this commit — by its own design, since `docs/WHATS-RUNNING.md` (the Discord-facing digest, distinct from this file) carries `status: draft`. It refuses to post until Lance flips that to `approved`; nothing was posted, nothing is broken.
 
-## Active right now
+## Active right now, 13 Dec, one line each
+
+- Fixing: PR #325, CR-04 claims check, now mergeable again after the main restore below, finishing its own gates.
+- Re-verifying: PR #326, the voice/listening gate, rebasing onto the restored main.
+- Re-verifying: PR #327, the Field Energy plain-language copy rewrite.
+- Fixing: Imprints Insight panel stuck on one register instead of paging through all four.
+- Fixing: Quick Release box, collapsing it to match what Lance asked for.
+- Fixing: Field left rail spacing, waiting on its own design gate to finish clean.
+- Done: the 4-lens technical review Lance asked for. The plan it produced is below.
+
+## Source AI: the one plan, from 4 independent passes, 13 Dec
+
+He asked what the strategy is to stop talking about this. Four reviewers
+(AI/inference, build and byte budget, wiring and state, verification)
+worked separately, never saw each other's answer, and landed on the same
+fix. This is that fix, in order.
+
+**What "not connected well" actually means, so it's not read as "badly
+written."** Every piece found tonight passes its own tests. The problem is
+that four different places in the code each decide, on their own, which
+checks a reply has to pass, under three names for the same idea stacked on
+top of each other. A fix made in one of those places doesn't reach the
+others. That's why a real correctness fix (the style-rule relaxation,
+CQAI-007) only ever applied to half of what ships. It's a wiring defect
+at the architecture level, not a code-quality problem, and it has one
+clean fix.
+
+1. **One function decides what a reply must pass, not four.** Today
+   `srcModelLand` (`storyui.js`) picks a different rule set depending on
+   `kind`, a word that means three different things in three different
+   files (what wrote the line, which rule tier applies, which code path
+   returned it). Replace it with one state, computed once per turn,
+   `SRC_MODES` (`local`/`v1`/`v2-recovery`/`v2-claims`), and one verdict
+   function every reply goes through regardless of route. This is the
+   single highest-leverage fix: it closes the class of bug that split
+   CQAI-007, and it's why the next 3 steps become possible at all.
+2. **Run the real claims-grounding check (`srcClaimsSupport`) in that one
+   verdict, for every mode, today**, not just once PR #325's server
+   half (Reboot-OS #140) lands. The check is deterministic and
+   device-side; it does not need the server to be ready. This is what
+   makes flipping `TALK_V2_ENABLED` safe without waiting on a second
+   repo's PR.
+3. **Stop hiding Source AI from the live site to protect a limit that
+   doesn't apply there.** atuned.world does not serve the small packed
+   file; it serves the full `source.html` (10.6 MB, no size limit). The
+   2,000,000-byte ceiling is real and is Lance's own rule, but it only
+   governs the file handed to him as a download. Code marked `APP_OMIT`
+   to dodge that ceiling is ALSO cut from the live site, for no reason,
+   and that's the mechanism, found independently by two of the four
+   reviewers, that made #323's real work invisible on atuned.world.
+   Split the build into two outputs: the live site gets everything, the
+   handover file keeps its 2,000,000-byte limit.
+4. **Build the gate that would have caught tonight's own mistakes:** one
+   static check (does any real user action reach this function) and one
+   real-browser check (did it actually run, under the real flag state),
+   replacing hand-typed words like "live" with a measured one. A working
+   version of the static half was built and proven tonight in 5 seconds
+   against the real build; it agreed with the hand audit on every case
+   and found one more on its own (an 11-second welcome intro that ships
+   and nothing calls). This becomes a required gate once built.
+5. **Before the flag flips:** the claims check genuinely live (step 2),
+   plus a real run against the real model at a volume that actually
+   proves something (600 real turns, frozen cohort, zero critical
+   failures is the bar four independent reviewers converged on, not the
+   current 20 cases), plus staged on Lance's own devices first, never
+   everyone at once.
+
+Nothing in this plan is new work on top of the pile. It's wiring and
+deletion: one state table, one verdict function, one build split, one
+gate, then the flag. The CQX idea (Source AI's own output judged against
+the 21 laws) is real and worth building, but after this, not instead of
+it or alongside it: building a fifth disconnected thing while four are
+still disconnected is the exact mistake this plan exists to stop.
+
+## The main-wipe incident, 13 Dec, and the fix
+
+A git technique used to edit this file lightly on a disk-constrained
+night was misconfigured and silently corrupted the local index, so two
+board-only commits actually recorded deleting the whole repository except
+this file. Caught by two independent review agents within minutes,
+before anything merged onto the broken state. Fixed: the full tree
+restored from the last good commit, both lost board edits kept exactly as
+written, nothing lost. That technique is retired for good; every future
+board edit checks a full diff stat before pushing, not just the one file
+meant to change.
 
 **Six real, loaded-profile screens sent to Lance directly, 12 Dec, for
 an outside skinning pass.** Journal, Imprints, Field, Body, Compass and
@@ -439,30 +523,137 @@ knowledge, and voice/social/acceptance (unclaimed since round 0/1). All 4
 on Opus, his own instruction, wanting the strongest available model on
 this.
 
-- **Evidence/knowledge: PR #323 open, re-verify in progress, second
-  pass.** The client half of the CR-04 claims/evidence contract this
-  project owed the V2 conversation layer before it could safely go live
-  (see "TALK_V2_ENABLED" below): a new engine module, `srcclaims.js`,
-  kept out of the shipped app (same `APP_OMIT` route `srccanon.js`
-  already uses), that refuses a V2 reply outright if it asserts something
-  about the person with no real evidence turn behind it, or turns their
-  own words around (citing "my sister cancelled the meeting" to support
-  "your sister did NOT cancel the meeting" is refused, not just the
-  simple word-for-word case). Built to the exact wire shape the server
-  half (a different agent, in Reboot-OS) is building independently, the
-  two coordinating directly rather than guessing at each other's field
-  names. First independent review found a real gap: the test gate never
-  actually proved the "said versus did not say" check works, since the
-  existing cases also changed content words and would fail for the wrong
-  reason with the real check deleted. Fixed: a case that changes only
-  polarity, checked by hand against an engine with that line deleted. A
-  second gap, a report that claimed "3 broken engines" when the file only
-  built one, is also fixed: the gate now really does build 3 broken
-  variants from the real engine's own source and checks each one. Merged
-  main's address-99 rename in cleanly. A second independent pass is
-  confirming the fix for real before this merges.
-- **Runtime/delivery, dialogue/policy, voice/social/acceptance: IN
-  PROGRESS**, no PRs opened yet as of this write.
+- **Evidence/knowledge: DONE, merged and deployed** (commit `9410690a2`,
+  deploy run 49043738108 finished green), **but correcting this board's
+  own earlier wording: "merged and deployed" is not the same as "live."**
+  A full audit (see "Source AI: what's actually live" below) confirmed
+  `srcclaims.js` is `APP_OMIT`'d and nothing in the shipped app calls it
+  or anything downstream of it; it has zero effect on a real conversation
+  today. Both review gaps (the polarity check never really proven, the
+  "3 broken engines" claim that was really 1) were fixed and the fix
+  independently reproduced by the merging reviewer against their own
+  freshly-built broken engines, not the author's: 74/74, confirmed red on
+  the right line in each of 3 real broken variants, green on the real
+  one. The engineering is sound; it's just not reachable yet.
+- **Runtime/delivery: DONE, merged after an independent re-verify**
+  (commit `749f98c69`), deploy confirmed green (run 49047642695: gates-fast,
+  gates-browser, gates-pass and deploy all passed). PR #324, test and floor
+  only (`tests/srcruntime.js`, `tests/floors.json`, this board); the diff
+  really touches nothing else, and `source.html`, `engine.js` and the
+  packed file are byte for byte main's. Round 2 said
+  the moving face and cloud make a reply "up to ~7x" slower on this
+  server. Two things found: 1) that test was itself unfair: the page it
+  used to add up results kept animating the whole time, so the "animation
+  off" side was never really off. Fixed, and the test now fails if it
+  happens again: the reviewer put the old behaviour back and the gate
+  went red on exactly that line (53 passed, 1 failed, that page busy 982
+  ms of every second). 2) The slowdown is mostly this server having no
+  graphics chip: with animation on, the page's main thread is taken about
+  99% of the time and most of that is waiting on software drawing, not
+  real work. Shrinking the pixels 16 times (same page, same code) cuts
+  the multiple a lot: on the reviewer's run from 3.2 to 5.4x down to 1.4
+  to 2.2x, on the author's runs from roughly 4 to 9x down to 2 to 3x.
+  What is left still includes some software-drawing wait, so it is a
+  ceiling, not a phone number. The page's own main thread work per face
+  and cloud frame read about 17 ms at full pixels and about 5 ms at the
+  light setting on the reviewer's run (the author's report said about 6);
+  it moves run to run, so the gate prints it every time rather than this
+  board holding one number. Re-verified gate: 54 passed, 0 failed, the
+  new floor. Not measured on a real phone; nothing here can.
+- **Dialogue/policy: PR #325 (+ Reboot-OS #140) sent back for one real
+  fix, this is the bottleneck on flipping TALK_V2_ENABLED safely.**
+  Correcting the board's own last entry here, twice over: first, my
+  first read of the diff was wrong, it does NOT delete #323's module,
+  that was my own misread of a two-dot diff against the wrong base.
+  Second, calling `srcClaimsVerdict` "the live version" was misleading:
+  it is wired for real into `srcModelLand` ON THIS BRANCH (confirmed by
+  tracing the call), but the branch is not merged, so as of this writing
+  it is live nowhere, not on main and not on atuned.world. "Wired" and
+  "live" are not the same thing on this project from now on, this board
+  included. `srcClaimsVerdict` is weaker than #323's `srcClaimsBind`
+  (merged, but nothing calls it).
+  Tested side by side on #323's own example: both catch a reply that
+  invents a feeling nobody stated, but the live one wrongly PASSES a
+  reply that states a pattern never said ("your sister keeps letting you
+  down") and one that flips what the person actually said ("you said
+  something to her" when they said they didn't). Sent back with the
+  exact fix: reuse #323's `srcClaimsSupport` check (already reviewed
+  twice) inside the live path, add those two cases to `tests/srctalk2.js`
+  as must-refuse, then retire #323's now-redundant scaffold for real and
+  say so in the commit message. One real constraint: the packed build
+  has only 86 bytes of margin under the 2,000,000 ceiling (not 4, that
+  was the agent's stale self-measurement), and the fix will likely cost
+  more than that, so the agent may come back needing bytes found
+  elsewhere rather than a clean fix. Reboot-OS #140 (the server half) is
+  clean on its own, tests pass, no conflicts, holding it to land with
+  #325 once reconciled rather than merging it alone.
+- **Voice/social/acceptance: PR #326 open, independent re-verify in
+  progress.** Comment-only change to shipped app code (one stale comment
+  fixed in `srcSayNow`); the rest is new test infrastructure, a real-
+  browser gate for greeting-once/barge-in behaviour that also ran against
+  the live deployed atuned.world build, and a second-version cohort gate.
+  Packed size claimed as the 1-byte build stamp only, under verify now
+  rather than trusted. Surfaced one real safety question with no existing
+  ruling, see "Open items" below: the crisis line currently cannot be
+  stopped by one press of Chat but can by two, nobody has ever ruled
+  whether it should be stoppable at all, and the agent correctly left
+  that behaviour alone and flagged it rather than picking a side.
+
+## Source AI: what's actually live, a full audit, 13 Dec, his direct ask
+
+He asked for an honest audit, not a status report: what's really built and
+reachable versus what's claimed. Traced real code, not docs or PR
+descriptions, against the only real checklist that exists, the CQAI
+addendum (11 items, CQAI-001 to CQAI-011, never merged to main, lives on
+branch `docs/source-conversation-quality-tdd-20261206`).
+
+**The one finding that matters most: the live app still runs Source AI's
+original, short mode. Everything built to fix it is real, merged in large
+part, and switched off.** `TALK_V2_ENABLED` on the Reboot-OS server is off
+(confirmed by its own probe, 12 Dec). Every live reply today is still
+capped at 40 words and told to "say back what they said," exactly the
+behaviour the CQAI addendum was written to fix.
+
+Of the 11 real items: **3 are live and wired today** (the model-readiness
+states and retry logic; the one-planner recognition of what a person is
+doing, on the device; Insight's own local-answer route). **5 are partly
+live**, meaning the plumbing or the instruments are real and merged but the
+part that would actually change what a person hears waits on the v2 flag.
+**2 are entirely behind that one switch** (building the real context a
+reply should answer to; the v2 reply call itself). **1 isn't live**
+(real-provider staging tests). The claims/evidence check this board has
+been tracking all night (CR-04) is the thing meant to make flipping that
+switch safe, and it is not reachable anywhere yet, not on main, not on
+any merged branch.
+
+**The deeper "higher mind" capability (a discernment engine, a novel-
+signal engine, a verification engine, an emergent-pattern engine, named
+and speced in `SOURCE-TDD.md` sections 13 through 40) has no code
+anywhere.** Not a branch, not a draft, not a stub. It is a document. The
+one real overlap is the evidence ledger ("the system proposes, the person
+verifies"), which is genuinely live.
+
+**Found shipped but doing nothing, which is its own kind of waste:** a
+voice-pattern reading layer (`srcVoiceIntelligence` and siblings) whose
+own file header says plainly "nothing in the product calls it"; a Journal
+grounding check (`srcJournalClaimsOf`) this board once said "closes" a
+real gap, called only by its own test; canon citation by id
+(`srcCanonCite`), merged but `APP_OMIT`'d. One thing this board claimed
+was built no longer exists at all: a "heard-content ledger" was removed
+inside a later integration merge to win back bytes under the packed
+ceiling, and nobody updated the claim.
+
+**One process gap, named so it isn't repeated:** PR #280's own description
+read "DO NOT MERGE this source-only draft," and a session merged it
+anyway (9 Dec). Its content held up under this audit, so nothing is being
+undone, but the instruction in the PR itself should have stopped it.
+
+**What this changes, plainly:** the recommendation on `TALK_V2_ENABLED`
+below stands, stronger than before. Flipping it today would switch on
+everything in this audit's "behind the off switch" and "partly live"
+rows at once, with the one safety check meant to cover it still sitting
+unreachable. Hold the flip until the claims check (PR #325) is actually
+wired into a merged, deployed build.
 
 ## Harmonizer tone: DONE, merged and live
 
@@ -573,15 +764,16 @@ the permanent fix, not a one-time workaround.
 
 ## Open items needing Lance's own call (not a team pick)
 
+- **Can a person stop the crisis line once it starts? Found 13 Dec, no existing ruling covers it.** Today: one press of the Chat button cannot stop it (a guard keeps it playing); two presses can (the second press takes a different branch that happens to stop whatever is playing). Nothing in `CLAUDE.md`, `DECISIONS.md` or the TDD docs ever ruled on this directly; the nearest things are 3 Nov (the crisis line is spoken aloud) and 8 Dec CR-07 (the one-press "cut a reply" shortcut never applies to a safety line), neither of which answers whether the line should ever be stoppable at all. Three real options: never stoppable (close the second-press path too), always stoppable with one press (treat it like any other line under CR-07), or leave the current inconsistent behaviour as-is. Not touched pending his call.
 - Sound-bowl tone question, from his own 25 Sept ruling (`reviews/NEUROHARMONICS-SPEC.md` section 10), still unanswered.
 - Whether to wire the existing law-to-shadow-address crosswalk (built three times since October, deliberately never connected to real scoring) into live scoring now, with the same simulation-validation rigor the current shadow math got.
 - Harmonic reading fork: weight by clarity (Avatar's rule) or by charge held (Insight panel's rule) for any future 112-wide harmonic reading. Both are real, built, and disagree.
-- Address 99's name: merge into 89's "Hubris", or pick a different word. Nothing else is held on this.
 - "Atune Studio" (Electron app, 287 files, 2 open PRs): is this a real product line?
 - The ~19 unreviewed Reboot-OS PRs beyond the r07 branch above: nobody is reviewing them. Needs an owner assigned, not necessarily him.
 - Small, real, low-priority: the r07 branch's one genuine fix (a TOCTOU race in `prac.js`'s scope/snapshot reads during a concurrent revoke) is worth cherry-picking on its own. Not done tonight, named so it isn't lost.
-- **The real lever for Source AI's listening/peer-talk problem: flip `TALK_V2_ENABLED` on the Reboot-OS server. Still open, told the full tradeoffs 12 Dec, no decision yet.** No new bill (same provider/model/key as v1, same quota caps, bounded reply lengths); turns on immediately for every live conversation, no staged rollout; the one real risk is that the claims/evidence-grounding work for V2 (so it can never assert a personal fact with no evidence) was flagged unbuilt in the Reboot-OS mailbox. That work is now underway (round 3, see "Source AI R04" above, PR #323). Recommendation on record: hold off until it lands, then this becomes a safe flip instead of a guess.
+- **The real lever for Source AI's listening/peer-talk problem: flip `TALK_V2_ENABLED` on the Reboot-OS server. Still open, told the full tradeoffs 12 Dec, no decision yet.** No new bill (same provider/model/key as v1, same quota caps, bounded reply lengths); turns on immediately for every live conversation, no staged rollout; the one real risk is that the claims/evidence-grounding work for V2 (so it can never assert a personal fact with no evidence) was flagged unbuilt in the Reboot-OS mailbox. That work (PR #323) is now merged and live. A second, overlapping build of the same contract (PR #325/Reboot-OS #140) is also in from a different agent and not yet cleared, see "Source AI R04" above. Recommendation on record: hold off on the flip until the dialogue/policy PR is reconciled and actually landed, then this becomes a safe flip instead of a guess.
 - Stale "ElevenLabs" references (CLAUDE.md, the October handoff doc, one `storyui.js` comment): live voice has been OpenAI for a while. Small doc fix, not urgent, naming it so it stops confusing the next pass.
+- **Lance asked 13 Dec whether an "enlightened mode" tied to a "CQX" field at 100 was wired into Source AI listening/talk over the last 2 days. Searched the real engine directly: no `CQX` anywhere in the codebase, no "enlightened" mode gated on a CQ value, in any file touched this round or otherwise. Nothing by that name exists in software.** If this is a real feature he wants, it needs a spec from him (what CQX is, what "100" means, what an enlightened mode actually changes) before anyone can build it; it is not something this round silently dropped, since there is no trace of it ever existing.
 
 ## Mailbox note, 12 Dec, not urgent, no action by this session
 
