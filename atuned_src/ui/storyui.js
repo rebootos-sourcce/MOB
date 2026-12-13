@@ -4202,7 +4202,7 @@ function srcModelProbe(force){
   if(r.on&&SRC_MODEL.by&&SRC_MODEL.by!==r.by)srcModelInvalidate();
   SRC_MODEL.on=!!r.on; SRC_MODEL.by=r.on?r.by:''; SRC_MODEL.state=r.state;
   SRC_MODEL.v2ready=!!r.v2ready;
-   SRC_MODEL.recoveryReady=!!r.recoveryReady;
+   SRC_MODEL.recoveryReady=!!r.recoveryReady;SRC_MODEL.claimsReady=r.claimsReady;
   SRC_MODEL.probeAt=Date.now();
   if(r.state==='temporarily-unavailable'){
    SRC_MODEL.failures=Math.min(6,SRC_MODEL.failures+1);
@@ -4482,10 +4482,18 @@ function srcModelAsk(cur,kind,turn,plan){
  // Dialogue can explain a correction, but only the surviving user evidence
  // may support a personal assertion. Earlier assistant text is not evidence.
  if(recovery){var evidence=srcRecoveryEvidence(recent,sent.text,plan.act);
-  ticket.evidenceText=evidence.text;ticket.evidenceLast=evidence.last;ticket.evidenceTurns=evidence.turns;}
+  ticket.evidenceText=evidence.text;ticket.evidenceLast=evidence.last;ticket.evidenceTurns=evidence.turns;
+  /* CR-04: where the server speaks conversation-claims-1, the same surviving
+     turns go out as the scope a personal claim may cite, and the turn id binds
+     the answer to this ticket. srcModelLand reads it back through
+     srcClaimsVerdict before the line is ever drawn or spoken. The id is
+     the row's own model turn number and the consent generation, both page
+     local counters, so it is unique for as long as an answer could still
+     land and says nothing about who asked. */
+  if(SRC_MODEL.claimsReady)ticket.claims={claimsRevision:SRC_TALK_CLAIMS_REVISION,turnId:'turn-'+mt+'-'+ticket.generation,evidence:evidence.ids};}
  srcTimingMark('modelDispatch',ticket.timing);
  var call=useV2?
-  authTalk2(sent.text,plan.act,recent,controller.signal,ticket.by,recovery?plan.revision:undefined):
+  authTalk2(sent.text,plan.act,recent,controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims):
   authTalk(sent.text,kind,controller.signal,ticket.by);
  // Overlap the non-billable, transcript-free voice capability check with
  // reasoning, never with a new synthesis or a typed-only turn.
@@ -4519,7 +4527,12 @@ function srcModelLand(ticket,mt,r){
   SRC_MODEL.on=false;SRC_MODEL.by='';SRC_MODEL.state='consent-required';
   srcModelInvalidate();srcModelTell('provider',SRC_MODEL_SAY.provider);}
  else if(!r.ok&&r.code!=='cancelled')srcModelTell('upstream',SRC_MODEL_SAY.upstream);
- var line=r.ok&&(!row.mRecovery||r.conversationRevision===SRC_TALK_RECOVERY_REVISION)?srcModelTake(r.line,row.mRecovery):'';
+ /* a reply that breaks the claims binding, or states something about the
+    person its own citations do not carry, is held before anything else reads
+    it: no repair, no echo pass, no voice. The device's own line stands. */
+ var held=r.ok&&ticket.claims?srcClaimsVerdict(r.raw,ticket.claims,ticket.evidenceTurns):'';
+ if(held){srcModelReason(held);srcModelTell('held',SRC_MODEL_SAY.held);}
+ var line=!held&&r.ok&&(!row.mRecovery||r.conversationRevision===SRC_TALK_RECOVERY_REVISION)?srcModelTake(r.line,row.mRecovery):'';
  if(row.mRecovery&&line){
   var dialogue=srcModelDialogueLine(line,ticket.user&&ticket.user.t,row.mk,srcSaidBefore().slice(-1)[0]);
   if(dialogue.reason){srcModelReason(dialogue.reason);line=dialogue.line;}
@@ -4534,7 +4547,7 @@ function srcModelLand(ticket,mt,r){
  }
  var planHeld=!!(line&&!srcJournalReplyAllowed(line,ticket.dialogue));
  if(planHeld){line='';srcModelReason('style_hold');srcModelTell('held',SRC_MODEL_SAY.held);}
- if(r.ok&&!line&&!planHeld&&!(dialogue&&dialogue.reason==='echo_hold')){srcModelReason('invalid_schema');srcModelTell('upstream',SRC_MODEL_SAY.upstream);}
+ if(r.ok&&!held&&!line&&!planHeld&&!(dialogue&&dialogue.reason==='echo_hold')){srcModelReason('invalid_schema');srcModelTell('upstream',SRC_MODEL_SAY.upstream);}
  if(line&&current){
   /* THE KIND'S SHAPE, before the door. A lead is the model's words then
      the walk's own question, word for word, and refused when the model

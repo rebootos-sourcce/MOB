@@ -58,7 +58,7 @@ if(typeof module!=='undefined'&&module.exports){
                  srcModelKind:srcModelKind, srcModelLead:srcModelLead, SRC_MODEL_SOCIAL:SRC_MODEL_SOCIAL,
                  srcModelAct:srcModelAct, srcTalkTurn:srcTalkTurn, srcTalkRecent:srcTalkRecent,
                  srcConversationRoute:srcConversationRoute, srcClaimsOf:srcClaimsOf, srcRecoveryEvidence:srcRecoveryEvidence, SRC_TALK_RECENT_MAX:SRC_TALK_RECENT_MAX,
-                 SRC_TALK_RECOVERY_REVISION:SRC_TALK_RECOVERY_REVISION, srcRecoveryEligible:srcRecoveryEligible, srcRecoveryAct:srcRecoveryAct,
+                 SRC_TALK_RECOVERY_REVISION:SRC_TALK_RECOVERY_REVISION, SRC_TALK_CLAIMS_REVISION:SRC_TALK_CLAIMS_REVISION, srcClaimsVerdict:srcClaimsVerdict, srcRecoveryEligible:srcRecoveryEligible, srcRecoveryAct:srcRecoveryAct,
                  SRC_IDENTITY:SRC_IDENTITY, srcIdentityPlan:srcIdentityPlan,
                  srcVetLine:srcVetLine, srcLineReason:srcLineReason, srcModelRepair:srcModelRepair,
                  TALK_RULES:TALK_RULES, talkRuleTier:talkRuleTier,

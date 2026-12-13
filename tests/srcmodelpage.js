@@ -76,14 +76,14 @@ async function serve(cx, state) {
       const probe = state.probe || { status: 200, body: /\/v2\//.test(r.url()) ?
         { version:2, apiRevision:'talk-capabilities-1', v1:{state:state.on?'ready':'configured-off'},
           v2:{state:state.recovery?'ready':'configured-off'}, identityVersion:'source-identity-1',
-          ...(state.recovery?{conversationRevision:'conversation-recovery-1'}:{}),provider:state.on?(state.by||'Anthropic'):null, model:state.on?'mock-model':null } :
+          ...(state.recovery?{conversationRevision:'conversation-recovery-1'}:{}),...(state.claims?{claimsRevision:'conversation-claims-1'}:{}),provider:state.on?(state.by||'Anthropic'):null, model:state.on?'mock-model':null } :
         state.on ? { on: true, by: state.by || 'Anthropic' } : { on: false } };
       if (probe.delay) await new Promise(res => setTimeout(res, probe.delay));
       return route.fulfill({ status: probe.status, headers: Object.assign({ 'content-type': 'application/json' }, CORS), body: JSON.stringify(probe.body) });
     }
     const a = row.body && row.body.provider && row.body.provider !== (state.by || 'Anthropic')
       ? { status: 409, body: { error: 'the provider changed', code: 'provider-changed' } }
-      : state.reply || { status: 200, body: /\/v2\/talk\/reply$/.test(r.url())?
+      : typeof state.reply === 'function' ? state.reply(row.body) : state.reply || { status: 200, body: /\/v2\/talk\/reply$/.test(r.url())?
        {version:2,identityVersion:'source-identity-1',conversationRevision:'conversation-recovery-1',requestId:'550e8400-e29b-41d4-a716-446655440000',text:MODEL_LINE,left:41,act:row.body.act}:
        { line: MODEL_LINE, left: 41 } };
     if (a.delay) await new Promise(res => setTimeout(res, a.delay));
@@ -514,6 +514,47 @@ const said = p => p.evaluate(() => window.__st.slice());
   }
 
 
+
+  /* CR-04, conversation-claims-1, through the page's real route: srcModelAsk
+     sends the scope, srcModelLand reads the answer through srcClaimsVerdict
+     before anything is drawn. The fake server echoes whatever turn id the
+     page sent unless a case breaks it on purpose. */
+  console.log('\n=== CR-04 claims: the scope goes out, a reply is bound to its turn and held without support ===');
+  {
+    const st={on:true,recovery:true,claims:true};
+    const p=await open(browser,st);
+    await turn(p,'I felt frustrated when that happened.');
+    await p.evaluate(()=>document.querySelector('#srcmodelyes').click());
+    const env=(b,text,claims,o)=>({status:200,body:Object.assign({version:2,identityVersion:'source-identity-1',conversationRevision:'conversation-recovery-1',
+      requestId:'550e8400-e29b-41d4-a716-446655440000',text,act:b.act,left:40,claimsRevision:'conversation-claims-1',turnId:b.turnId,claims},o||{})});
+    st.reply=b=>env(b,'What happened next?',[]);
+    await turn(p,'I felt frustrated when that happened.');
+    let sent=posts(st), body=sent.length&&sent[sent.length-1].body;
+    ok(body&&body.claimsRevision==='conversation-claims-1'&&/^[A-Za-z0-9_-]{8,64}$/.test(body.turnId)&&JSON.stringify(body.evidence)==='["u"]',
+      'the scope goes out beside recovery-1: revision, a turn id, and only the current turn with no session grant');
+    ok((await lastSrc(p)).mq==='What happened next?','a reply with no personal claim and a bound turn id is shown');
+    const held=async(label,fn,reason)=>{
+      const before=await p.evaluate(k=>SRC_MODEL.reasons[k]||0,reason);
+      st.reply=fn;
+      await turn(p,'I felt frustrated when that happened.');
+      const last=await lastSrc(p), shown=await reply(p);
+      ok(await p.evaluate(([k,n])=>(SRC_MODEL.reasons[k]||0)>n,[reason,before])&&!last.mq&&!(shown&&/furious|betrayed|Hello/.test(shown.t)),label);
+    };
+    await held('an answer for another turn id is held as invalid_schema and never drawn',b=>env(b,'Hello there.',[],{turnId:'turn_someone_else'}),'invalid_schema');
+    await held('a personal claim its cited turn does not carry is held as unsupported_claim',
+      b=>env(b,'You were furious at your boss.',[{type:'personal',text:'You were furious at your boss.',evidence:['u']}]),'unsupported_claim');
+    ok(p.errs.length===0,'claims flow has no page errors: '+p.errs.join(' | '));
+    await p.cx.close();
+    const old={on:true,recovery:true};
+    const q=await open(browser,old);
+    await turn(q,'I felt frustrated when that happened.');
+    await q.evaluate(()=>document.querySelector('#srcmodelyes').click());
+    await turn(q,'I felt frustrated when that happened.');
+    const ob=posts(old).pop();
+    ok(ob&&ob.body.conversationRevision==='conversation-recovery-1'&&!('claimsRevision' in ob.body)&&!('turnId' in ob.body)&&!('evidence' in ob.body),
+      'a server that does not advertise claims gets recovery-1 exactly as before');
+    await q.cx.close();
+  }
 
   console.log('\n=== CR-04 negotiated response receipts and fail-closed transport ===');
   {

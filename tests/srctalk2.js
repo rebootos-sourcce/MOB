@@ -698,7 +698,7 @@ g('=== R04 P0-06 the style/safety split (TALK_RULES, engine/qcheck.js) ===');
  const holds=tier=>hard.every(n=>tier(n)==='safety')&&claims.every(n=>tier(n)==='claim');
  ok(!holds(()=>'style'),'known bad: an all-style table fails the hard tier check');
  ok(holds(talkRuleTier),'consent, crisis and no-diagnosis rules stay hard, evidence rules stay claim');
- ok(Object.keys(TALK_RULES).every(n=>['route','claim','style','safety'].includes(TALK_RULES[n].tier)),'every rule carries exactly one known tier');
+ ok(Object.keys(TALK_RULES).length===17&&Object.keys(TALK_RULES).every(n=>['route','claim','style','safety'].includes(TALK_RULES[n])),'every rule carries exactly one known tier');
  ok(talkRuleTier(99)==='safety'&&srcLineReason(99)==='safety_hold','an unknown rule fails closed, as safety');
  const ctx={kind:'model',text:'I had a long meeting with my boss today.'};
  const freed=["There's a great deal in this entry about the meeting.",'You went through a great deal today.',"It's been a great while since you brought up your boss."];
@@ -706,6 +706,47 @@ g('=== R04 P0-06 the style/safety split (TALK_RULES, engine/qcheck.js) ===');
  const broken=srcVetLine('You are broken.',ctx), praise=srcVetLine('Great job today.',ctx);
  ok(!broken.ok&&broken.reasons.includes('safety_hold'),'a verdict on the person still holds as safety');
  ok(!praise.ok&&praise.reasons.includes('style_hold')&&!praise.reasons.includes('safety_hold'),'praise still holds, and as style only');
+}
+
+g('=== CR-04, conversation-claims-1: the scope, the binding, and support read per claim ===');
+{
+ /* Known bad first: a verdict that only checks membership (the id is in
+    scope) must pass the over-reaching claim below, or the "membership is
+    not support" check is reading something else. */
+ const {srcClaimsVerdict,SRC_TALK_CLAIMS_REVISION}=E;
+ ok(SRC_TALK_CLAIMS_REVISION==='conversation-claims-1','the revision is named once, as the server names it');
+ const recent=[{speaker:'them',text:'My sister cancelled the meeting today.'},{speaker:'me',text:'What happened after that?'},
+  {speaker:'them',text:'I just went home.'}];
+ const ev=srcRecoveryEvidence(recent,'I keep thinking about it.','say');
+ ok(JSON.stringify(ev.ids)==='["r0","r2","u"]','ids name recent by position, user turns only, current last');
+ ok(ev.ids.length===ev.turns.length&&ev.turns[1]==='I just went home.','ids[k] names turns[k]');
+ const fixed=srcRecoveryEvidence(recent.concat([{speaker:'me',text:'Go on.'},{speaker:'them',text:"No, that's not what I meant."}]),'It was my brother.','say');
+ ok(JSON.stringify(fixed.ids)==='["r4","u"]','a correction drops the earlier ids with the earlier turns');
+ ok(JSON.stringify(srcRecoveryEvidence(recent,'No, I meant my brother.','correct').ids)==='["u"]','a correcting turn cites only itself');
+ const scope={claimsRevision:'conversation-claims-1',turnId:'turn_abcdef12',evidence:ev.ids}, T=ev.turns;
+ const J=(text,claims,o)=>Object.assign({claimsRevision:'conversation-claims-1',turnId:'turn_abcdef12',text,claims},o||{});
+ const over=J('You were furious with your sister. What did that change?',[{type:'personal',text:'You were furious with your sister.',evidence:['r0']}]);
+ const MEMBERSHIP_ONLY=(j,sc)=>j.claims.every(c=>c.evidence.every(id=>sc.evidence.includes(id)))?'':'invalid_schema';
+ ok(MEMBERSHIP_ONLY(over,scope)==='','known bad: a membership-only verdict passes the over-reaching claim');
+ ok(srcClaimsVerdict(over,scope,T)==='unsupported_claim','the real verdict holds a claim that says more than the turn it cites');
+ ok(srcClaimsVerdict(J('Your sister cancelled the meeting today. What did that change for you?',
+  [{type:'personal',text:'Your sister cancelled the meeting today.',evidence:['r0']}]),scope,T)==='','an honest cited claim passes');
+ ok(srcClaimsVerdict(J('You keep thinking about it. What stays with you most?',
+  [{type:'personal',text:'You keep thinking about it.',evidence:['u']}]),scope,T)==='','the current turn said back, citing u, passes');
+ ok(srcClaimsVerdict(J('You keep thinking about it.',[{type:'personal',text:'You keep thinking about it.',evidence:['r0']}]),scope,T)==='unsupported_claim',
+  'the same sentence citing the wrong turn is held: support is read against the cited turn only');
+ ok(srcClaimsVerdict(J('What did you feel when she cancelled?',[]),scope,T)==='','a question is not a claim');
+ ok(srcClaimsVerdict(J('You keep thinking about it.',[{type:'personal',text:'You keep thinking about it',evidence:['u']}]),scope,T)==='',
+  'a span copied without its full stop still covers its sentence');
+ ok(srcClaimsVerdict(J('An imprint is a stored charge. What made you ask?',[{type:'general',text:'An imprint is a stored charge.',evidence:[]}]),scope,T)==='',
+  'a general claim needs no personal evidence');
+ const schema=[
+  ['no envelope',null],['wrong revision',J('Hi.',[],{claimsRevision:'conversation-claims-0'})],
+  ['another turn',J('Hi.',[],{turnId:'turn_other99'})],['no claims list',J('Hi.',undefined)],
+  ['assistant cited',J('Hi.',[{type:'personal',text:'Hi.',evidence:['r1']}])],
+  ['personal, no id',J('Your sister cancelled.',[{type:'personal',text:'Your sister cancelled.',evidence:[]}])],
+  ['an id never sent',J('Hi.',[{type:'process',text:'Hi.',evidence:['r9']}])]];
+ schema.forEach(([n,j])=>ok(srcClaimsVerdict(j,scope,T)==='invalid_schema','invalid_schema: '+n));
 }
 
 console.log('\n===== '+P+' passed, '+F+' failed =====');
