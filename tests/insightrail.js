@@ -550,6 +550,35 @@ async function gate(browser,file,ok){
  ok(PARTS.graph===PARTS.kids&&PARTS.kids.length>0,'PARTS: they are the graph\'s own children of the selection, never inferred, '+JSON.stringify({graph:PARTS.graph,kids:PARTS.kids}));
  ok(PARTS.mk.every(m=>/^(BUTTON|SPAN):44x44$/.test(m))&&!/false/.test(PARTS.chainMk),'MARK: every row, parts and Chain, carries a 44 pixel mark for release, '+JSON.stringify({mk:PARTS.mk,chain:PARTS.chainMk}));
 
+ /* CHAIN KEEPS THE HEAVIEST SABOTEUR ON THE LINE, NOT THE FIRST BY NAME, 13
+    December. irPick returned the first parent on the lineage and the graph
+    lists parents by name, so the Chain climbed the alphabetically-first
+    saboteur even when a heavier one ran: on Lance 15 with Addiction it climbed
+    Enabler, the lightest of five, while the reading above named Hyper-Achiever,
+    so the two halves of the panel named different patterns for one press. This
+    holds irPick to the weight directly, with no gate before it: given the
+    saboteurs in name order, the order the graph presents them, it must return
+    the heaviest (a tie going to the one the reading lists first), never the
+    first by name when a heavier one exists. It picks a real record where the
+    two disagree so it fails by name on the pre-fix build. */
+ const HEAVY=await pg.evaluate(()=>{
+  var found=null, scanned=0, withTwo=0;
+  for(var pi=0;pi<PEOPLE.length&&!found;pi++){
+   loadP(pi); var r=computeSeen(); if(r.unread)continue; scanned++;
+   var sabs=(r.sabs||[]).slice(); if(sabs.length<2)continue; withTwo++;
+   var byW=sabs.slice().sort(function(a,b){return (b.w||0)-(a.w||0)||r.sabs.indexOf(a)-r.sabs.indexOf(b);});
+   var heaviest=byW[0];
+   var byName=sabs.map(function(s){return s.nm;}).sort();
+   if(heaviest.nm===byName[0])continue; /* need a record where weight and name order disagree */
+   var ps=byName.map(function(nm){return {type:'saboteur',id:nm};}); /* graph lists parents by name */
+   var L={}; sabs.forEach(function(s){L['sab:'+s.nm]=true;});
+   var pick=irPick(r,L,insGraph())(ps);
+   found={person:pi,pick:pick&&pick.id,heaviest:heaviest.nm,nameFirst:byName[0],heaviestW:heaviest.w,count:sabs.length};
+  }
+  return {found:found,scanned:scanned,withTwo:withTwo};});
+ ok(HEAVY.found&&HEAVY.found.pick===HEAVY.found.heaviest&&HEAVY.found.pick!==HEAVY.found.nameFirst,
+  'CHAIN: irPick keeps the heaviest saboteur on the line, not the first by name, '+JSON.stringify(HEAVY));
+
  /* the list pages when there are more than five, and paging it moves nothing else */
  const PP=await pg.evaluate(async()=>{
   const w=ms=>new Promise(z=>setTimeout(z,ms)), calls=[]; window.insHarmFollow=sel=>calls.push(sel?sel.kind:'idle');
