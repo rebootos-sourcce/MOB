@@ -47,12 +47,12 @@ its row's mark changes here, in the same push as whatever it shipped.
 
 | Mark | Agent | Working on | Last real signal |
 |---|---|---|---|
-| 🔧 | CR-04 byte-fix | PR #325, finishing its own gates after the main restore | mergeable again, CI running |
+| 🔧 | CR-04 byte-fix | PR #325 + Reboot-OS #140, byte overflow genuinely closed (2 dead modules found, not a cut to the claims check), rebasing onto main post-#326 for the final merge | real claims fix verified against its own broken-engine copies, 241/0; merging both once the rebuild is clean |
 | ✅ | Voice/listening gate | PR #326, merged | commit `04b9e62c4`, deploy running |
-| 🔧 | Energy-copy fix | PR #327, one real bug found in review, fixing and re-merging itself | fixing the empty-depth line now |
+| 🔧 | Energy-copy fix | PR #327, one real bug found in review, fixing and re-merging itself | waiting on its own build to finish |
 | 🔧 | Insight panel | Imprints panel stuck on one register instead of paging all four | still building |
 | 🔧 | Quick Release | collapsing the box to match what Lance asked for | still building |
-| 🔧 | Field left rail | spacing and slider symmetry | waiting on its own design gate |
+| 🔧 | Field left rail | spacing and slider symmetry, running past an hour with no visible progress | checked in on directly, waiting on a real status back |
 | ✅ | 4-lens technical review | the Source AI strategy he asked for | done, the plan is below |
 
 **Source AI's own number, moved for real, not typed by hand.** The
