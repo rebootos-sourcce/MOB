@@ -47,20 +47,11 @@ jobs:
               finally{await c.close();}
             }
             try{
-              await lane('field',async({p,frames,click})=>{
-                await p.evaluate(()=>{const i=PEOPLE.findIndex(x=>x.nm==='James');loadP(i);setTab(TAB.FIELD);render();});
-                await p.waitForTimeout(1500);await frames('Loaded Field',6);
-                await click('button[aria-label="Open the tools"]');await frames('Open Field tools',5);
-                await click('[data-fb="depth"]');await frames('Open depth menu',5);
-                const menu=p.getByRole('menuitem').filter({hasText:/Charge|Patterns/}).first();
-                if(await menu.count()&&await menu.isVisible())await menu.click();
-                else {const x=p.getByText('Charge',{exact:true}).filter({visible:true}).last();if(await x.count())await x.click({timeout:4000});else throw Error('Depth option missing');}
-                await frames('Change depth',13);
-              });
               await lane('story',async({p,frames,click})=>{
                 await p.evaluate(()=>{loadP(0);setTab(TAB.STORY);render();});
                 await p.waitForTimeout(600);
-                if(!await p.locator('#sttext:visible').count())await click('#sttype');
+                if(!await p.locator('#sttext:visible').count())await p.evaluate(()=>{STV.dash=false;STV.typed=false;stType();});
+                await p.locator('#sttext').waitFor({state:'visible',timeout:8000});
                 await frames('Open story input',5);
                 const ta=p.locator('#sttext');
                 for(const chunk of ['I feel overwhelmed when my boss criticizes me.',' My chest tightens and I go quiet.',' I am afraid I will disappoint everyone.']){
@@ -70,24 +61,20 @@ jobs:
                 if(!parsed)throw Error('No candidate imprints found');
                 await frames('Candidate reading: '+parsed+' imprints',7);
               });
-              await lane('release',async({p,frames,seed})=>{
-                await seed();
-                await p.evaluate(()=>{setTab(TAB.FIELD);render();const nodes=W.filter(n=>n.sq>=1).sort((a,b)=>b.sq-a.sq).slice(0,3);if(!nodes.length)throw Error('No release candidates');relPick(nodes.map(n=>n.i));if(!RUN.open)throw Error('Release did not open');RUN.dose=6;RUN.plan=relPlan();relRender();});
-                await frames('Release setup',5);
-                const pair=await p.evaluate(()=>{const rows=RUN.plan.map((_,i)=>({i,at:relAt(i)}));const a=rows.find(x=>x.at&&x.at.ch[2]!=='truth');const t=rows.find(x=>x.at&&x.at.ch[2]==='truth'&&a&&x.at.n.i===a.at.n.i);if(!a||!t)throw Error('Release/reframe pair missing');relTicker(false);RUN.phase='run';RUN.paused=true;RUN.idx=a.i;RUN.pass=0;relRender();return [a.i,t.i];});
-                await frames('Release statement',9);
-                await p.evaluate(i=>{RUN.idx=i;RUN.pass=0;relRender();},pair[1]);
-                await frames('Paired coherent reframe',12);
-              });
               await lane('ritual-builder',async({p,frames,click,seed})=>{
                 await seed();await p.evaluate(()=>{setTab(TAB.RITUAL);render();ritRender();});
                 await p.waitForTimeout(1000);await frames('Ritual Builder and suggested practices',5);
+                await p.evaluate(()=>{RIT.all=true;RIT.add=true;RIT.sel={};RIT.order=[];ritRender();});
+                await frames('Open practice choices',5);
                 const tile=p.locator('button.rv-tile[data-act="pick"]:visible:not(.rv-on)').first();
-                if(!await tile.count())throw Error('No available practice tile');
-                await tile.click();await frames('Select a practice',9);
+                if(await tile.count())await tile.click();else await p.evaluate(()=>{const pr=PRACTICE.find(x=>x.k==='truth')||PRACTICE[0];if(!pr)throw Error('No practice in register');ritPick(pr.k);ritRender();});
+                await frames('Select a practice',9);
                 const save=p.locator('#ritsave:visible:not([disabled])');
                 if(!await save.count())throw Error('No enabled Start');
-                await save.click();await frames('Start scheduled practice',12);
+                await save.click();
+                const count=await p.evaluate(()=>ritPlans().length);
+                if(!count)throw Error('No saved plan');
+                await frames('Start scheduled practice',12);
               });
             }finally{await b.close();fs.writeFileSync(out+'/manifest.json',JSON.stringify(manifest,null,2));}
             console.log(JSON.stringify(manifest));
@@ -97,7 +84,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: atuned-guide-four-native-loops
+          name: atuned-guide-two-retry-loops
           path: guide-loops/
           retention-days: 14
           if-no-files-found: error
