@@ -1,0 +1,69 @@
+name: Guide actual app screenshots
+on:
+  push:
+    branches: ['guide/actual-screen-capture-20261214']
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Chromium renderer
+        run: |
+          npm install --prefix "$RUNNER_TEMP/guide-browser" playwright@1.51.1
+          "$RUNNER_TEMP/guide-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Render the checked-in application
+        env:
+          NODE_PATH: ${{ runner.temp }}/guide-browser/node_modules
+        run: |
+          node <<'JS'
+          const {chromium}=require('playwright');
+          const fs=require('fs'),path=require('path'),crypto=require('crypto');
+          const {pathToFileURL}=require('url');
+          const file=path.resolve('source.html');
+          const out='guide-captures';
+          fs.mkdirSync(out,{recursive:true});
+          const manifest={commit:process.env.GITHUB_SHA,source:'source.html',sourceSHA256:crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'),fixture:'Synthetic local demo profile, no live account data',captures:[],failures:[]};
+          const tabs={story:0,journal:17,imprints:15,field:2,body:3,compass:8,avatar:5,energetics:16,'ritual-builder':10,'knowledge-base':6,summary:1,intake:13,analytics:4,achievements:18};
+          (async()=>{
+            const b=await chromium.launch();
+            try{
+              for(const [width,height] of [[1600,1000],[390,844]]){
+                const c=await b.newContext({viewport:{width,height},hasTouch:width<600,isMobile:width<600,reducedMotion:'reduce'});
+                const p=await c.newPage();
+                await p.route(/^https?:\/\//,r=>r.abort());
+                await p.addInitScript(()=>{window.SIGHT_PLAN={tier:'four',status:'active'};});
+                await p.goto(pathToFileURL(file).href+'?dev=1');
+                await p.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:30000});
+                await p.evaluate(()=>{if(typeof OB!=='undefined'&&OB.open&&typeof obClose==='function')obClose();loadP(0);for(const t of ['I feel overwhelmed and anxious at work. My chest tightens when I think I will disappoint everyone.','I feel lonely and afraid of being abandoned. I stay quiet when I need support.','I am exhausted and worried about speaking up. My throat feels tight.']){ST_TEXT=t;ST_PARSED=parseStory(t);stCommit();}compute();});
+                const go=t=>p.evaluate(t=>{setTab(t);render();},t);
+                async function shot(id,action,sel){
+                  try{await action();await p.waitForTimeout(800);const name=width+'-'+id+'.png';if(sel){const e=p.locator(sel);await e.waitFor({state:'visible',timeout:6000});await e.screenshot({path:out+'/'+name});}else{await p.screenshot({path:out+'/'+name});}manifest.captures.push({id,width,height,name});console.log('CAPTURED',name);}
+                  catch(e){manifest.failures.push({id,width,error:String(e.message)});console.error('FAILED',id,width,e.message);}
+                }
+                for(const [id,t] of Object.entries(tabs))await shot(id,()=>go(t));
+                await shot('accountability',()=>go(10),'#flowside');
+                await shot('quick-release',()=>go(15),'#strelqr .qr-panel');
+                await shot('release',async()=>{await go(2);await p.evaluate(()=>{const nodes=W.filter(n=>n.sq>=1).sort((a,b)=>b.sq-a.sq).slice(0,3);if(!nodes.length)throw Error('No release candidates');relPick(nodes.map(n=>n.i));if(!RUN.open)throw Error('Release did not open');});});
+                await c.close();
+              }
+            }finally{await b.close();fs.writeFileSync(out+'/manifest.json',JSON.stringify(manifest,null,2));}
+            console.log(manifest.captures.length+'/34 captures; '+manifest.failures.length+' failures');
+            if(manifest.failures.length)process.exitCode=1;
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          JS
+      - name: Store real screenshots and provenance
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: atuned-guide-actual-screens
+          path: guide-captures/
+          retention-days: 14
+          if-no-files-found: error
