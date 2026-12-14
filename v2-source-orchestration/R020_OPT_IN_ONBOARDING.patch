@@ -1,0 +1,155 @@
+diff --git a/atuned_src/ui/onboard.js b/atuned_src/ui/onboard.js
+--- a/atuned_src/ui/onboard.js
++++ b/atuned_src/ui/onboard.js
+@@ -635,11 +635,35 @@
+  return '<ol class="ob-loopr">'+OB_LOOP.map(function(x){
+    return '<li><svg class="ob-loopr-ic" viewBox="0 0 24 24" aria-hidden="true">'+x.ic+'</svg>'
+     +'<span class="ob-loopr-n">'+esc(x.nm)+'</span>'
+-    +'<span class="ob-loopr-s">'+esc(x.say)+'</span></li>';}).join('')+'</ol>';}
++    +'<span class="ob-loopr-s">'+esc(OB.v2Preview?({discover:'Tell your story and decide which patterns fit.',play:'Explore patterns, Body and tools for change.',flow:'Choose a release or ritual and practice at your pace.',embody:'Notice what changes, learn, and return to your story.'}[x.k]||x.say):x.say)+'</span></li>';}).join('')+'</ol>';}
+-function obOpen(replay){
++/* Optional developer V2 opening; normal login and replay are unchanged. */
++function obV2Enabled(options){
++ return !!(options&&options.v2===true&&typeof DEV_SKIP!=='undefined'&&DEV_SKIP
++  &&typeof S!=='undefined'&&S.who===0&&CURP&&typeof PROFILES!=='undefined'
++  &&PROFILES.indexOf(CURP)>=0);
++}
++function obV2RouteChoices(){
++ return '<div class="ob-acts" role="group" aria-label="Explore the app">'
++  +'<button type="button" class="btn" data-ob-route="discover">Discover: Journal</button>'
++  +'<button type="button" class="btn" data-ob-route="play">Play: Body</button>'
++  +'<button type="button" class="btn" data-ob-route="flow">Flow: Ritual</button>'
++  +'<button type="button" class="btn" data-ob-route="embody">Embody: Knowledge base</button></div>';
++}
++function obV2RouteGo(key){
++ if(!OB.v2Preview||!OB.open||(OB.step!==OB_NSTEPS-1&&OB.step!==OB_END)
++  ||!obV2Enabled({v2:true})||typeof setTab!=='function'||typeof TABDEF==='undefined')return false;
++ var map={discover:TAB.REFLECT,play:TAB.ENERGY,flow:TAB.RITUAL,embody:TAB.KNOW};
++ if(!Object.prototype.hasOwnProperty.call(map,key))return false;
++ var k=map[key];
++ if(!TABDEF.some(function(t){return t.k===k&&t.sec===key;}))return false;
++ obClose(OB.step===OB_END?'end':'done');
++ setTab(k); return true;
++}
++function obOpen(replay,options){
+  var h=document.getElementById('ob'); if(!h)return;
+  if(typeof authFunnelStart==='function')authFunnelStart();
+- OB.open=true; OB.step=0; OB.replay=!!replay;
++ OB.open=true; OB.step=0; OB.replay=!!replay;
++ OB.v2Preview=obV2Enabled(options);
+  OB.pick=null; OB.feel=null; OB.place=null;
+  OB.text=''; OB.commit=null; OB.corr=''; OB.fixes=[];
+  OB.read=null; OB.fixReads=[]; OB.ans={}; OB.more={}; OB.plan=null;
+@@ -904,7 +928,8 @@
+    carries only what changes from one step to the next. The column is wrapped
+    in .obx-in so a short card sits on the optical centre of the screen and a
+    long one, the mirror, scrolls from its top. */
+-function obCard(eye,title,body,acts){
++function obCard(eye,title,body,acts){
++ if(OB.v2Preview&&OB.open&&(OB.step===OB_NSTEPS-1||OB.step===OB_END))body+=obV2RouteChoices();
+  return '<div class="ob-card" role="dialog" aria-modal="true" aria-label="'+esc(title)+'">'
+   +'<div class="ob-scroll"><div class="obx-in">'
+   +'<span class="'+obEyeCls(eye)+' obx-eye">'+esc(eye)+'</span>'
+@@ -1717,7 +1742,9 @@
+   obRenderKeep(an); return; }
+  var mo=t.closest?t.closest('[data-obmore]'):null;
+  if(mo){ OB.more[mo.getAttribute('data-obmore')]=true; obRenderKeep(mo); return; }
+- var b=t.closest?t.closest('[data-ob]'):null; if(!b)return;
++ var route=t.closest?t.closest('[data-ob-route]'):null;
++ if(route){obV2RouteGo(route.getAttribute('data-ob-route')); return;}
++ var b=t.closest?t.closest('[data-ob]'):null; if(!b)return;
+  var k=b.getAttribute('data-ob');
+  if(k==='next'){ OB.step++; obRender(); return; }
+  if(k==='back'){ OB.step=Math.max(0,OB.step-1); obRender(); return; }
+@@ -1848,31 +1875,40 @@
+    factored out for the Day One tutorial first and reused here rather than a
+    third copy of it. The text is set again from OB.text, so what is committed
+    is exactly the story the mirror showed. ---- */
+-function obCommit(){
+- if(!OB.text||!OB.text.trim()){ OB.step=7; obRender(); return; }
+- ST_TEXT=OB.text; ST_PARSED=parseStory(OB.text); ST_OWN=CURP||null; OB.plan=null;
+- var r=stCommit();
+- OB.commit=r;
+- /* THE TAPS AND THE ANSWERS WRITE TO THE REAL PROFILE THE WAY THE STORY TAB
+-    ALREADY DOES: the same entry, the same CURP.story.entries array, the same
+-    pSave, never a second store. A tap is kept as exactly what it is, a tap,
+-    and is never run back through parseStory as if the person had typed it.
+-    yes and no are node ids, the decline record F11 will read; fixes are the
+-    corrections, word for word. */
+- try{
+-  if(r&&r.ok&&CURP&&CURP.story&&CURP.story.entries&&CURP.story.entries.length){
+-   var ent=CURP.story.entries[CURP.story.entries.length-1];
+-   ent.ob={pick:OB.pick,feel:OB.feel,place:OB.place,
+-    yes:obYes().map(function(n){return n.i;}),no:obNo().map(function(n){return n.i;})};
+-   if(OB.fixes.length)ent.ob.fixes=OB.fixes.slice();
+-   /* F13: how many places were confirmed and how many refused, by count */
+-   if(OB.rec){
+-    if(ent.ob.yes.length)obJy('story_signal_confirmed',null,{yes:ent.ob.yes.length});
+-    if(ent.ob.no.length)obJy('story_signal_rejected',null,{no:ent.ob.no.length});}
+-   if(!pSave()&&typeof status==='function')
+-    status('This browser would not save. The story is in the field and its answers are not.','fail');}
+- }catch(e){}
+- OB.step=7; obRender();}
++function obCommit(){
++ if(!OB.text||!OB.text.trim()){ OB.step=7; obRender(); return; }
++ ST_TEXT=OB.text; ST_PARSED=parseStory(OB.text); ST_OWN=CURP||null; OB.plan=null;
++ var owner=CURP, r=stCommit();
++ OB.commit=r;
++ if(r&&r.ok)r.answersSaved=false;
++ /* THE TAPS AND THE ANSWERS WRITE TO THE REAL PROFILE THE WAY THE STORY TAB
++    ALREADY DOES: the same entry, the same CURP.story.entries array, the same
++    pSave, never a second store. A tap is kept as exactly what it is, a tap,
++    and is never run back through parseStory as if the person had typed it.
++    yes and no are node ids, the decline record F11 will read; fixes are the
++    corrections, word for word. */
++ try{
++  if(r&&r.ok&&r.t&&CURP===owner&&CURP&&CURP.story&&Array.isArray(CURP.story.entries)){
++   var matches=CURP.story.entries.filter(function(e){return e&&e.t===r.t&&e.text===r.text;});
++   if(matches.length!==1){obJyFail('story identity changed'); OB.step=7; obRender(); return;}
++   var ent=matches[0];
++   if(OB.v2Preview&&(r.saved!==true||!obV2Enabled({v2:true}))){
++    obJyFail('story save or preview context unverified'); OB.step=7; obRender(); return;}
++   var hadOb=Object.prototype.hasOwnProperty.call(ent,'ob'), priorOb=ent.ob;
++   ent.ob={pick:OB.pick,feel:OB.feel,place:OB.place,
++    yes:obYes().map(function(n){return n.i;}),no:obNo().map(function(n){return n.i;})};
++   if(OB.fixes.length)ent.ob.fixes=OB.fixes.slice();
++   /* F13: how many places were confirmed and how many refused, by count */
++   if(OB.rec){
++    if(ent.ob.yes.length)obJy('story_signal_confirmed',null,{yes:ent.ob.yes.length});
++    if(ent.ob.no.length)obJy('story_signal_rejected',null,{no:ent.ob.no.length});}
++   try{r.answersSaved=!!pSave();}catch(e){if(!OB.v2Preview)throw e;}
++   if(OB.v2Preview&&!r.answersSaved){if(hadOb)ent.ob=priorOb;else delete ent.ob;}
++   if(!r.answersSaved&&typeof status==='function')
++    status('This browser would not save. The story is in the field and its answers are not.','fail');}
++ }catch(e){}
++ OB.step=7; obRender();}
++
+ /* an answer redraws the card and keeps the person where they were: the
+    scroll position, and focus on the same control, so a keyboard user is not
+    thrown back to the top of the sheet. */
+diff --git a/atuned_src/ui/account.js b/atuned_src/ui/account.js
+--- a/atuned_src/ui/account.js
++++ b/atuned_src/ui/account.js
+@@ -213,7 +213,8 @@
+     since an earlier redesign; the row kept the tutorial-era wording. Found
+     in the 23 October cross-repo audit. */
+  h+=accGroup('The opening',
+-   accAct('Replay the opening','acob',{btn:'Open it'}));
++   accAct('Replay the opening','acob',{btn:'Open it'})
++   +(typeof DEV_SKIP!=='undefined'&&DEV_SKIP?accAct('V2 opening preview','acobv2',{btn:'Open preview'}):''));
+  /* PRACTITIONER MODE, round LL: "Add a practitioner mode to the profile."
+     Account and not Display, because it changes what a person is in the
+     product, a practitioner with clients, and not how the screen looks; and
+@@ -813,7 +814,11 @@
+  var gi=$('acgoiq'); if(gi)gi.onclick=function(){setTab(TAB.INTAKE);};
+  var ob=$('acob'); if(ob)ob.onclick=function(){
+   if(typeof sheetShut==='function')sheetShut();
+-  if(typeof obOpen==='function')obOpen(true);};
++  if(typeof obOpen==='function')obOpen(true);};
++ var obv2=$('acobv2'); if(obv2)obv2.onclick=function(){
++  if(typeof obV2Enabled!=='function'||!obV2Enabled({v2:true}))return;
++  if(typeof sheetShut==='function')sheetShut();
++  if(typeof obOpen==='function')obOpen(true,{v2:true});};
+  /* the same three steps and the same setter as the bar menu. Two doors onto
+     one setter is not a duplicate: one is for changing it while looking at the
+     instrument, the other for finding it when you do not know where it is. */
