@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v106 9b2cd197 2026-12-14 15:36"><head><meta charset="utf-8">
+<html lang="en" data-build="v110 7f45d72b 2026-12-14 16:39"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -24129,16 +24129,16 @@ const C3_CARDTH={
    surface, emotion, identity, existential collapse). No state word of the
    same pole appears in one, so a side's emotional words stay one each. */
 const C3_IDENT={
- m:[['as if it is mine to fix','as if I must stay ready'],
-    ['as if I must carry it by myself','as if I cannot put it down'],
-    ['as if I cannot stop it','as if something will break'],
-    ['as if I am only my results','as if I have no say left'],
-    ['as if I will never be enough','as if there is nothing left of me']],
- f:[['as if I might be too much','as if I must keep quiet'],
-    ['as if no one would notice','as if I must hold it in'],
-    ['as if no one is coming','as if it will never pass'],
-    ['as if I do not matter','as if I am not worth holding'],
-    ['as if no one was ever there','as if I was never meant to be held']]};
+ m:[['convinced it is mine to fix','convinced I must stay ready'],
+    ['convinced I must carry it by myself','convinced I cannot put it down'],
+    ['convinced I cannot stop it','convinced something will break'],
+    ['convinced I am only my results','convinced I have no say left'],
+    ['convinced I will never be enough','convinced there is nothing left of me']],
+ f:[['certain I am too much','certain I must keep quiet'],
+    ['certain no one would notice','certain I must hold it in'],
+    ['certain no one is coming','certain it will never pass'],
+    ['certain I do not matter','certain I am not worth holding'],
+    ['certain no one was ever there','certain I was never meant to be held']]};
 /* the truth for bands one to four, # being the paired release's state. The
    masculine is his printed shape, "not controlled by", "not consumed by",
    "not defined by"; the feminine is permission, then staying, then company,
@@ -24166,7 +24166,7 @@ const C3_GEN_TIP='Source AI wrote this line from the card\'s own rules. Lines wi
    the hash moves and this does not. Bump it with any change to a C3_ table,
    a printed card or the generator that changes a sentence, and re-pin the
    hash in that test in the same commit. */
-const C3_GEN_V=3;
+const C3_GEN_V=4;
 
 function c3Ent(e){return typeof e==='string'?{s:e,w:e}:e;}
 function c3Words(t){return String(t||'').toLowerCase().match(/[a-z]+/g)||[];}
@@ -24227,8 +24227,13 @@ function c3Gen(n,cd,pole,i){
  var tg=[]; (C3_CARDTH[cd.key]||['overwhelm']).forEach(function(t){tg=tg.concat(C3_TRIG[t][pole]);});
  /* a stride of seven, so the lines either side of one never share its trigger */
  var trig=tg[(h*7)%tg.length], id=C3_IDENT[pole][bi];
- /* on the arc the ladder word is the modifier (BP3), so no degree word */
- var mod=(e.bare||P.arc)?'':C3_MOD[bi][h%C3_MOD[bi].length]+' ';
+ /* NO MANUFACTURED DEGREE WORD, 14 December, his words: "do not manufacture
+    levels with mildly, subtly, lightly... the adjective itself carries the
+    charge." The arc already ran this way (BP3, "the ladder word IS the
+    modifier"); this makes it the rule for every band and every axis, not
+    only Fear and Anger. C3_MOD is no longer read here; kept in the file as
+    a table because C3_PART and the header comment above still name it. */
+ var mod='';
  /* the truth's frame steps by r, the place in an arc word's run; off the
     arc r is 0 and the frame is the band's, as it always was */
  var tru=P.t?P.t.s+'.'
@@ -141493,5 +141498,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010669689"></div>
+<div id="eof" hidden data-len="010670066"></div>
 </body></html>

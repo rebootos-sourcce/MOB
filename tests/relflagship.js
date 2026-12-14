@@ -80,7 +80,10 @@ g('R2.1 · the generator has a version, and a sentence cannot move without it');
 /* v2, 13 December: the printed lines moved to the top of the side (c3Top) */
 /* v3, 13 December: the arc, Fear and Anger rise through their own ladder and
    fall through shame then sadness, his lines at the peak (c3Arc) */
-const GEN_PIN={v:3, hash:'62b9a6b70508d87bf5bf529e6662eaa3341bf8bbb860c2b418cae7494f5cdbd2'};
+/* v4, 14 December: no manufactured degree word (mildly, subtly, lightly...)
+   on any band, every axis, not only the arc; the identity clause (C3_IDENT)
+   dropped "as if" for a direct claim, his P0 on the generator's own rules */
+const GEN_PIN={v:4, hash:'96dd90031ac0c86cb1fbefa44713bff7d3349f06695fcc0fdbf30f0f04990921'};
 function genHash(){
  const h=crypto.createHash('sha256');
  E.NODES.forEach(n=>CH.forEach(ch=>{for(let i=0;i<E.LINES_PER_CH;i++){
@@ -93,9 +96,13 @@ try{
   ok(h0===GEN_PIN.hash,'the sentences relLine says are the ones pinned at version '+GEN_PIN.v
    +'. A word moved without a version bump: bump C3_GEN_V and re-pin GEN_PIN to '+h0);
  else ok(false,'C3_GEN_V is '+E.C3_GEN_V+' and the pin is '+GEN_PIN.v+': re-pin GEN_PIN to {v:'+E.C3_GEN_V+', hash:\''+h0+'\'}');
- /* known bad: one modifier changed in place changes the hash */
- const was=E.C3_MOD[0][0]; E.C3_MOD[0][0]='plainly';
- const h1=genHash(); E.C3_MOD[0][0]=was;
+ /* known bad: one identity word changed in place changes the hash. This was
+    C3_MOD until v4, 14 December: the degree word it held is no longer read
+    by the generator at all (his P0, no manufactured mildly/subtly/lightly),
+    so mutating it can no longer move the hash and the check needs a table
+    the generator still reads. C3_IDENT is that table now. */
+ const was=E.C3_IDENT.m[0][0]; E.C3_IDENT.m[0][0]='plainly different';
+ const h1=genHash(); E.C3_IDENT.m[0][0]=was;
  ok(h1!==h0&&genHash()===h0,'known bad: one changed word moves the hash, and putting it back restores it');
 }catch(e){F++; console.log('  FAIL  the group threw, which on a build without this work is the defect: '+e.message);}
 
