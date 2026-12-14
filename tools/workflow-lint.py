@@ -174,6 +174,7 @@ BROWSER = {
     'release-percent': ('node tests/release-percent.js', 20),
     'unpack':        ('node tests/unpack.js', 20),
     'recordlink':    ('node tests/recordlink.js', 20),
+    'srcthread':     ('node tests/srcthread.js', 20),
     'golden':        ('node tests/golden.js', 20),
     'alpha-journey': ('ATUNED_ALPHA_QUIZ_ONLY=1 node tests/golden.js', 20),
     'valuefelt':     ('node tests/valuefelt.js', 20),

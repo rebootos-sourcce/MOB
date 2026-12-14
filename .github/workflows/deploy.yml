@@ -596,6 +596,7 @@ jobs:
           - { gate: unpack, timeout: 20, command: node tests/unpack.js }
           - { gate: layer-observatory, timeout: 20, command: node tests/layer-observatory.js }
           - { gate: recordlink, timeout: 20, command: node tests/recordlink.js }
+          - { gate: srcthread, timeout: 20, command: node tests/srcthread.js }
           - { gate: golden, timeout: 20, command: node tests/golden.js }
           - { gate: valuefelt, timeout: 20, command: node tests/valuefelt.js }
           - { gate: claims, timeout: 20, command: node tests/claims.js }
