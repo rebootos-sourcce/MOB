@@ -1,5 +1,5 @@
 # ATÜNED V2 — milestone ledger
-Round 010 | 2026-12-14 | draft PR #351 | owner Lance Powell
+Round 011 | 2026-12-14 | draft PR #351 | owner Lance Powell
 Scoring: 30 equal-weight, evidence-backed checkpoints across six milestones. A checked checkpoint means the specifically named deliverable is present; it does not mean product acceptance. A milestone is accepted only at 5/5 and with its production gates verified. This is a newly fixed denominator, not a measured percentage of engineering effort or estimated launch readiness. Round 009 retrospectively scored against these same criteria: 11/30 (36.7%); Round 010: 15/30 (50%). Production milestones certified: 0/6. Update each round, preserve checkpoint IDs and prior counts; changes to scope must be explicit. Do not equate cumulative assertions with coverage.
 
 | Milestone | R009 | R010 | Percent | Remaining gate |
@@ -85,3 +85,14 @@ Source baseline: engine/schema.js pPersist 663, pSave 758, pSnap 783, pImport 27
 1. Storage: exhaustive PKEY/pPersist call-site inventory and actual migration design, including import/sync atomicity and unload recovery; no live source changes without scope clearance.
 2. SOURCE: integrate candidate gates into one host-free P01 orchestration harness with explicit release vs Becoming path, conflict block and candidate-only result; no duplicate graph mutator.
 3. QA: consolidate reproducible test runner, mutation/negative cases, and proposed exact source/UI file scope for independent review. Keep Journal lease and schema hold.
+
+## Round 011 — join, consolidated runner and storage design
+- orchestration-join.cjs (28e22eb19833fa2da31bba5d6e3e9a9a085dd24e): 18/18 new checks, actual engine, isolated dependency-injected candidate join. Release preview only on accepted matching protocol; Becoming proposes only; profile/authorization/unsaved/unknown branch/conflict/exception refused or clarification required. No writes or scheduling.
+- run-candidates.cjs (5262bb97e688d459fec02239c9a1f45aa5997e3a): executed exact runner in JS runtime against engine blob 687e1c20bc9797d5e69295f3fdd66ddeedea8039, 191/191; independently executed existing real-engine.cjs, 34/34. Total 225/225, 18 new checks; no double counting. Node CLI and full app/browser gates still unrun. Baseline Avatar discrepancy reproduced by original fixture, not corrected live.
+- SHARED_TRANSACTION_DESIGN.md (be8fa9577cd8f099c142587001d741ca5b0a7afc): expanded partial writer inventory, shared transaction architecture and migration/cutover/rollback plan. Wider scan hit connector call cap; exhaustive manifest scan and review remain pending. No migration implemented.
+- Engineering checkpoints unchanged at 15/30 (50%); 0/6 production milestones accepted. Candidate integration and test consolidation strengthen existing checked items, not new fixed checkpoint gates. No product source, schema, CI, main, production or budget changes.
+
+## Round 012 next three packages
+1. Storage: complete manifest inventory in bounded batches or real checkout; isolate transactional store fixture proving competing actions/revision, import rollback and migration recovery. Review strategy and obtain exact writer lease before product migration.
+2. SOURCE: extend joined candidate through separate explicit accepted protocol/ritual/event/behavioral evidence using existing engine; validate refusal/replay/no automatic schedule. Actual Journal lease remains protected.
+3. QA: independently re-run exact-head suite and full canonical gates where runner permits; scope browser/device harness; submit a concise review packet for Claude with actual proposed source boundaries and no acceptance claim. Do not merge/deploy.
