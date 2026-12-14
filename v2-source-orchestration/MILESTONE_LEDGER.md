@@ -1,0 +1,87 @@
+# ATÜNED V2 — milestone ledger
+Round 010 | 2026-12-14 | draft PR #351 | owner Lance Powell
+Scoring: 30 equal-weight, evidence-backed checkpoints across six milestones. A checked checkpoint means the specifically named deliverable is present; it does not mean product acceptance. A milestone is accepted only at 5/5 and with its production gates verified. This is a newly fixed denominator, not a measured percentage of engineering effort or estimated launch readiness. Round 009 retrospectively scored against these same criteria: 11/30 (36.7%); Round 010: 15/30 (50%). Production milestones certified: 0/6. Update each round, preserve checkpoint IDs and prior counts; changes to scope must be explicit. Do not equate cumulative assertions with coverage.
+
+| Milestone | R009 | R010 | Percent | Remaining gate |
+|---|---:|---:|---:|---|
+| M01 Engine / data integrity | 2/5 | 3/5 | 60% | Real shared writer and concurrent browser gate |
+| M02 Intelligence / graph | 2/5 | 3/5 | 60% | Product consumer wiring and display parity |
+| M03 SOURCE orchestration | 3/5 | 3/5 | 60% | Journal integration and real end-to-end |
+| M04 Rituals / progression | 2/5 | 3/5 | 60% | Trusted host acceptance and live behavioral evidence |
+| M05 Onboarding experience | 1/5 | 1/5 | 20% | Actual responsive, accessible pages and routes |
+| M06 Acceptance / release QA | 1/5 | 2/5 | 40% | Full gates, devices, independent review |
+| Total | 11/30 | 15/30 | 50% | 0/6 accepted |
+
+## Fixed checkpoint register
+M01
+- [x] 01 existing persistence and engine seams audited (R009)
+- [x] 02 schema-neutral exact confirmation validated in existing engine (R006)
+- [x] 03 writer coverage/refusal design with fixtures (R010)
+- [ ] 04 production exclusive writer across all competing write paths, stale revision/refusal/reconciliation
+- [ ] 05 browser multi-tab, sync, failure, reload and rollback acceptance
+
+M02
+- [x] 01 exact story/address provenance verified in real engine (R006)
+- [x] 02 basic Avatar/Loop confirmation and correction candidate parity (R008)
+- [x] 03 shared read-only conflict candidate and no automatic action (R010)
+- [ ] 04 production consumers use shared authorized current projection
+- [ ] 05 real UI parity including conflict, correction, no, and count consistency
+
+M03
+- [x] 01 SOURCE story/pattern preflight candidate (R004/R006)
+- [x] 02 existing Release handoff candidate (R007)
+- [x] 03 Becoming objective handoff candidate (R009)
+- [ ] 04 actual Journal exact-address selection and consent/save wiring
+- [ ] 05 real end-to-end Discover to Embody vertical slice, no invented outcomes
+
+M04
+- [x] 01 accepted protocol, ritual and separate evidence fixture (R006)
+- [x] 02 user-classified adaptation and revision candidate (R008/R009)
+- [x] 03 immutable proposal ticket and historical event/version preservation fixture (R010)
+- [ ] 04 actual trusted host acceptance, atomic save and replay/recovery
+- [ ] 05 live ritual and behavioral evidence path, including interruption and no change
+
+M05
+- [x] 01 onboarding experience and acceptance TDD (R008)
+- [ ] 02 integrated Discover/Play onboarding and story-first selection
+- [ ] 03 integrated Flow/Embody progression and body context
+- [ ] 04 responsive mobile and accessibility validation
+- [ ] 05 skip, resume, back, exit, consent and V1 route regression
+
+M06
+- [x] 01 targeted engine/negative candidate fixtures recorded and reproducible (R009)
+- [x] 02 explicit browser acceptance matrix with expected outcomes (R010, below)
+- [ ] 03 full CLAUDE.md gates + applicable parity/equiv and exact-head CI
+- [ ] 04 device acceptance on representative mobile and desktop
+- [ ] 05 Claude independent review, authorized merge and verified live deployment
+
+## Browser acceptance matrix (planned, not executed)
+| ID | Scenario | Required observable |
+|---|---|---|
+| B01 | Two tabs, same record, simultaneous story and ritual writes | shared exclusive transaction; stale intent refuses; neither committed record lost |
+| B02 | Debounced save, pagehide/visibilitychange during active transaction | no bypass; explicit unsaved/recovery if flush cannot finish |
+| B03 | Account sync pull between selection and acceptance | stale record/session refuses; no duplicate id or overwritten confirmed edge |
+| B04 | Storage set throws before/after mutation, readback mismatch | verified restore or reconciliation; no success UI; no blind retry |
+| B05 | Account/profile switch and developer example | old gesture refused; no cross-profile write |
+| B06 | Same-story no/correction, separate contrary stories | corrected link removed from active reading; separate conflict visible in both consumers; no automatic proposal |
+| B07 | Explicit yes, duplicate press, reload | exact canonical edge, one write, no duplicate charge, stable durable result |
+| B08 | Accept proposed ritual revision, switch session, edit proposal | stale/tampered intent refused; old event and protocol history unchanged |
+| B09 | Missed grace period, skip, interrupt, pause, resume | existing engine transitions; no motivation inference, no unconsented schedule |
+| B10 | Completed practice, user reports no change, negative or positive feedback | separate event/evidence/outcome; no unsupported score or claim |
+| B11 | Mobile onboarding navigation, skip/back/exit/resume, keyboard and screen reader | operable, no forced disclosure, correct active profile, clear save state |
+| B12 | V1 funnel, sign-in, record import, Journal, Release, Avatar, Compass | no regression in existing flows or schema; full gates |
+| B13 | Reload after partial/failed acceptance, remote update | no replay without renewed selection; reconcile current durable record |
+| B14 | SOURCE response without confirmed user gesture | no graph promotion or ritual mutation; source evidence bus session-only |
+
+## Round history
+R008: 29 targeted checks, 126 aggregate.
+R009: 44 targeted checks, 170 aggregate; 11/30 retrospective checkpoint baseline.
+R010: 37 targeted checks, 207 aggregate (14 writer-map gate synthetic + 13 real-engine revision ticket with simulated host + 10 real-engine in-memory conflict projection). No full browser or production gate. 15/30, +4 checkpoints; 0/6 milestones accepted. Candidate design progress only.
+
+## Round 010 writer map / blockers
+Source baseline: engine/schema.js pPersist 663, pSave 758, pSnap 783, pImport 2767, pNew 735; ui/personas.js saveYou 939, persistYou 965, persistNow 970 and pagehide/visibilitychange listener; ui/ui.js 1786 binds synchronous localStorage get/set/remove; ui/auth.js 425 profileSyncImport invokes pImport then another pPersist, replacing same-ID records; ui/panels.js 1351 recordLinkBoot import pathway. These are verified representative writer paths, not exhaustive call-site inventory. pPersist is synchronous read/write/readback with rollback and meter merge, not general CAS. A production async exclusive lock must migrate all producers, including debounce, import, sync pull, create/delete, snapshots, unload and rollback; the current pagehide flush cannot be assumed to await a lock. Do not hold a lock only around V2 while legacy writers bypass it. Decide reviewed shared storage strategy (e.g. transaction-backed store migration or full common-lock migration) before implementation; preserve V1 and offline semantics. Do not add a second writer. No production change authorized by this document.
+
+## Round 011 next three packages
+1. Storage: exhaustive PKEY/pPersist call-site inventory and actual migration design, including import/sync atomicity and unload recovery; no live source changes without scope clearance.
+2. SOURCE: integrate candidate gates into one host-free P01 orchestration harness with explicit release vs Becoming path, conflict block and candidate-only result; no duplicate graph mutator.
+3. QA: consolidate reproducible test runner, mutation/negative cases, and proposed exact source/UI file scope for independent review. Keep Journal lease and schema hold.
