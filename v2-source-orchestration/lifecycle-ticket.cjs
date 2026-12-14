@@ -14,6 +14,7 @@ function ticket(H,req,D,action,args){
  else if(action==='ritual_create'){p=find(args.protocol_id);if(!match(p)||p.status!=='accepted')return no('protocol_mismatch');}
  else if(action==='event_schedule'){r=rit(args.ritual_id);if(!r||!match(find(r.protocol_id)))return no('ritual_mismatch');}
  else if(action==='event_move'||action==='evidence_record'){ev=event(action==='event_move'?args.id:args.practice_event_id);r=ev&&rit(ev.ritual_id);if(!r||!match(find(r.protocol_id)))return no('event_mismatch');
+ if(action==='evidence_record'&&ev.status!=='completed')return no('practice_not_completed');
  if(action==='evidence_record'&&(args.source!=='user'||args.type!=='behavioral'||!['effect'].includes(args.dimension)||!Number.isFinite(args.before)||!Number.isFinite(args.after)))return no('user_feedback_required');}
  else return no('unsupported_action');
  const profile=s.profile.id,session=s.session,revision=s.revision,base=JSON.stringify(s.profile),payload=JSON.stringify(args);let used=false;
@@ -36,7 +37,7 @@ function tests(D){
  const commit=v=>{p=v.profile;s={...s,profile:p,revision:s.revision+1};};commit(a);
  const stale=issue('ritual_create',{id:'r',protocol_id:'pr',title:'Practice'});s.revision++;ck(!stale.accept('yes',t).ok,'stale revision');
  const go=(a,b)=>{const x=issue(a,b);if(!x.ok)throw Error(a+':'+x.reason);const v=x.accept('yes',t);if(!v.ok)throw Error(a+':'+v.reason);ck(v.writeAuthority==='NONE','candidate only '+a);commit(v);};
- go('ritual_create',{id:'r',protocol_id:'pr',title:'Practice'});ck(p.practice.practice_events.length===0,'no auto schedule');go('event_schedule',{id:'e',ritual_id:'r',scheduled_at:t});go('event_move',{id:'e',to:'available'});go('event_move',{id:'e',to:'started'});go('event_move',{id:'e',to:'completed'});ck(p.practice.evidence.length===0&&p.practice.outcomes.length===0,'completion is not evidence');
+ go('ritual_create',{id:'r',protocol_id:'pr',title:'Practice'});ck(p.practice.practice_events.length===0,'no auto schedule');go('event_schedule',{id:'e',ritual_id:'r',scheduled_at:t});ck(!issue('evidence_record',{id:'early',source:'user',type:'behavioral',dimension:'effect',metric:'needs stated',before:0,after:0,unit:'times',practice_event_id:'e'}).ok,'not yet completed');go('event_move',{id:'e',to:'available'});go('event_move',{id:'e',to:'started'});go('event_move',{id:'e',to:'completed'});ck(p.practice.evidence.length===0&&p.practice.outcomes.length===0,'completion is not evidence');
  const feedback={id:'f',source:'user',type:'behavioral',dimension:'effect',metric:'needs stated',before:1,after:1,unit:'times',practice_event_id:'e'};
  ck(!issue('evidence_record',{...feedback,source:'model'}).ok,'no inferred feedback');ck(!issue('evidence_record',{...feedback,practice_event_id:'other'}).ok,'wrong event');go('evidence_record',feedback);ck(p.practice.evidence.length===1&&p.practice.outcomes.length===0,'no change report, not outcome');
  ck(!issue('outcome_record',{}).ok,'no automatic outcome');const dup=issue('event_move',{id:'e',to:'completed'});ck(!dup.ok||!dup.accept('yes',t).ok,'duplicate completion');
