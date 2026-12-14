@@ -408,7 +408,7 @@ console.log('\n=== the six masks, as pixels on the figure ===');
    figure:!!(BM.cv&&host.contains(BM.cv)),emapFig:!!(BM.cv&&document.getElementById('emap').contains(BM.cv)),
    canvases:cvs.length,mine:!!(CHV.sc&&cvs[0]===CHV.sc.cv),role:cvs[0]&&cvs[0].getAttribute('role'),cvLabel:(cvs[0]&&cvs[0].getAttribute('aria-label'))||'',
    roster:MASKS_READ.map(m=>m.nm).join(),
-   masks:mk().map(b=>({nm:b.getAttribute('data-chmask'),label:b.getAttribute('aria-label')||'',on:b.getAttribute('aria-pressed')})),
+   masks:mk().map(b=>({nm:b.getAttribute('data-chmask'),say:maskSay(b.getAttribute('data-chmask')),label:b.getAttribute('aria-label')||'',on:b.getAttribute('aria-pressed')})),
    ovs:[...host.querySelectorAll('[data-chov]')].map(b=>b.getAttribute('data-chov')+':'+b.getAttribute('aria-pressed')).join(),
    stageText:(stage?stage.textContent:'x').trim(),
    railShown:(()=>{const s=document.querySelector('.lsec.ch-rail');return !!s&&getComputedStyle(s).display!=='none'&&!!rail&&rail.textContent.length>0;})(),
@@ -472,7 +472,9 @@ console.log('\n=== the six masks, as pixels on the figure ===');
  ok(mv.stageText==='','round PE: the centre carries no text, got '+JSON.stringify(mv.stageText.slice(0,60)));
  ok(mv.railShown,'and the page\'s words are in the right rail\'s own section, which is shown');
  ok(!mv.unread&&mv.lit>mv.px*0.05,'the canvas draws this person: '+mv.lit+' lit pixels of '+mv.px+', the floor is a twentieth');
- ok(mv.masks.map(c=>c.nm).join()===mv.roster&&mv.masks.every(c=>c.label.indexOf(c.nm+' mask')===0),
+ ok(mv.masks.map(c=>c.nm).join()===mv.roster&&mv.masks.every(c=>c.label.indexOf(c.say+' mask')===0),
+  /* named by the name a person reads, maskSay: AVF-40, 11 December, reads
+     Ideological as Believer while data-chmask keeps the row's nm */
   'every read mask is a button in the roster\'s order, each named for a screen reader, '+mv.masks.map(c=>c.nm).join(','));
  ok(mv.masks.filter(c=>c.on==='true').map(c=>c.nm).join()==='Child'&&mv.masks.every(c=>c.on==='true'||c.on==='false'),
   'MX: a first visit opens on Child, the one mask pressed, '+mv.masks.map(c=>c.nm+' '+c.on).join(', '));
@@ -1871,6 +1873,9 @@ const relsix=await page.evaluate(()=>{
  const o={plan:RUN.plan.length, begin:!!document.getElementById('relgo'), lines:[]};
  if(!o.begin){relClose(); return o;}
  document.getElementById('relgo').click();
+ /* #346, 13 December: Release now lands on a held ready screen first, and
+    its own Begin (relbegin) is the press into the opening */
+ document.getElementById('relbegin').click();
  document.getElementById('relskip').click();
  clearInterval(RUN.timer);
  /* the half and the side moved from the static eyebrow to the carousel's own
@@ -4068,7 +4073,10 @@ ok(relrun.refCarry,'and does not empty its carrying addresses');
    own profile. It is three short sentences where BA9's wall was one, because
    the line now carries what the press would do and what their plan shows, and
    it no longer holds on screen in the fail colour, which is what he struck. */
-ok(relrun.refKind!=='fail'&&/worked example/.test(relrun.refSaid)&&relrun.refSaid===relrun.refLine,
+/* #329, 12 December, his words: "get rid of the text that says a worked
+   example shows every reading." The line opens on what the press would do on
+   the person's own profile, which is still the reason, so that is asserted. */
+ok(relrun.refKind!=='fail'&&/^On your own profile, /.test(relrun.refSaid)&&relrun.refSaid===relrun.refLine,
  'the refusal is the preview line, plain and not a failure, and names its reason, said '+JSON.stringify(relrun.refSaid));
 ok(!/You are looking at/.test(relrun.refSaid)&&(relrun.refSaid.match(/[.!?](\s|$)/g)||[]).length<=3,
  'in short sentences, not the struck one');
@@ -4220,7 +4228,7 @@ console.log('\n=== a worked example never reaches the person\'s own record ===')
  /* the reason and not the words. This quoted "worked example rather than
     your record", which was the long form he struck in BA9; the refusal is one
     line now and still names why. */
- ok(/worked example/.test(leak.stSaid)&&!/You are looking at/.test(leak.stSaid),
+ ok(/^On your own profile, /.test(leak.stSaid)&&!/You are looking at/.test(leak.stSaid),
   'and it says why rather than clearing the box in silence, said '
   +JSON.stringify(leak.stSaid.slice(0,90)));
  console.log('  example '+leak.example+' holding '+leak.liveOnCase.toFixed(2)
@@ -4338,7 +4346,9 @@ const ipg=await page.evaluate(async()=>{
  setTab(TAB.FIELD); render();
  return o;});
 ok(ipg.shown&&ipg.inside&&ipg.laws>=21&&ipg.avatarHidden,'Intake opens its own page with the questions on it, '+JSON.stringify(ipg));
-ok(ipg.btn==='Knowledge base,Summary,Intake,Analytics'&&ipg.pressed==='true','20 November: Embody reads Knowledge base, Summary, Intake, Analytics and the Intake door is pressed, '+ipg.btn);
+/* Achievements closes Embody since 6 December, the nav check above holds the
+   order; this one was written before it and never moved */
+ok(ipg.btn==='Knowledge base,Summary,Intake,Analytics,Achievements'&&ipg.pressed==='true','Embody reads Knowledge base, Summary, Intake, Analytics, Achievements (6 December) and the Intake door is pressed, '+ipg.btn);
 ok(ipg.avatarOwns&&ipg.again>=21,'the Avatar still takes its page back and the questions come back to the Intake, '+JSON.stringify({a:ipg.avatarOwns,again:ipg.again}));
 
 console.log('\n=== the profile is a menu, and the glow fills the frame (round OI) ===');
@@ -5833,15 +5843,25 @@ const iq=await page.evaluate(async()=>{
     a person makes is that face's button now. */
  const sub=document.querySelector('[data-avface="iq"]'); if(sub)sub.click();
  await new Promise(r=>setTimeout(r,500));
- const el=document.getElementById('iq')||document.body;
+ /* THE SAME PRESS TWICE KEEPS THE QUESTIONS, 13 December. The menu's own
+    paint wrote over #avqslot with the host still in it, so a second press on
+    the face already open took #iqbody out of the document for the session. */
+ const again=document.querySelector('[data-avface="iq"]'); if(again)again.click();
+ await new Promise(r=>setTimeout(r,500));
+ const kept=!!document.getElementById('iqbody')&&document.getElementById('iqbody').isConnected;
+ /* read off the host itself. This read #iq, and since round KH the host is
+    lent to the menu's #avqslot, outside #iq, so it read the avatar instead
+    and four true facts failed as false */
+ const el=document.getElementById('iqbody')||document.body;
  const t=(el.innerText||'').replace(/\s+/g,' ');
  const qc=[...el.querySelectorAll('.iq-law.open .iq-qc em')].map(e=>e.textContent.trim());
  IQ_OPEN=null;
- return {mins:/fifteen minutes|15 minutes/i.test(t),
+ return {kept,mins:/fifteen minutes|15 minutes/i.test(t),
   three:qc.length===3&&new Set(qc).size===3,
   framings:qc,
   resume:/come back|stop whenever/i.test(t),
   left:/\bleft\b/i.test(t)};});
+ok(iq.kept,'a second press on the Questions face, already open, keeps the questions in the document');
 ok(iq.mins,'the intake states how long it takes');
 ok(iq.three,'and an open law shows its three framings side by side, each named, got '
  +JSON.stringify(iq.framings));
@@ -7404,6 +7424,7 @@ console.log('\n=== the seat tone is binaural, and it is the seat\'s own ===');
     for by name in DESIGN-release.md: the run renders and completes with the
     tone off, and nothing audio is touched on the way. */
  await tp.click('#relgo'); await tp.waitForTimeout(150);
+ await tp.click('#relbegin'); await tp.waitForTimeout(150);
  await tp.click('#relskip'); await tp.waitForTimeout(150);
  const quietRun=await tp.evaluate(()=>({phase:RUN.phase,
   node:(document.querySelector('#rel .rel-node')||{}).textContent||''}));
@@ -7465,12 +7486,15 @@ console.log('\n=== the seat tone is binaural, and it is the seat\'s own ===');
  ok(b2.on&&b2.ctx==='running'&&b2.carrier===want[0].hz&&b2.beat===THETA,
   'Begin opens the channel inside the press and sounds the first seat, '+want[0].b+' at '
   +want[0].hz+', under theta: '+JSON.stringify(b2));
- ok(s3&&s3.hz===want[0].hz+' Hz'&&s3.style.indexOf(want[0].col)>=0,
-  'and the switch prints that tone in the seat\'s own colour, '+JSON.stringify(s3));
+ /* SETTINGS AT SETUP, 13 December (#345), his words: "once I've already had
+    my settings set, when I go to run it, I don't want to see more settings."
+    The switch, and the hertz it printed, are on the setup only. */
+ ok(s3===null,'the ready screen carries no tone switch, it was set before Begin, '+JSON.stringify(s3));
  const b3=await lands(want[0].hz-THETA/2,want[0].hz+THETA/2);
  ok(Math.abs(b3.left-(want[0].hz-THETA/2))<0.05&&Math.abs(b3.right-(want[0].hz+THETA/2))<0.05,
   'the ears themselves sit either side of it, '+[b3.left,b3.right].map(r3).join(' and '));
  /* THE CROSS, AT THE SAME ADDRESS: the beat moves and the pitch does not */
+ await tp.click('#relbegin'); await tp.waitForTimeout(100);
  await tp.click('#relskip'); await tp.waitForTimeout(100);
  await tp.evaluate(()=>{ RUN.idx=RUN.plan.findIndex(function(k){var p=k.split(':');
   return +p[0]===RUN.queue[0].i&&/truth$/.test(p[1]);}); relRender(); });
@@ -7486,8 +7510,8 @@ console.log('\n=== the seat tone is binaural, and it is the seat\'s own ===');
  ok(want[1].b==='3rd Eye'&&b5.carrier===want[1].hz&&b5.beat===THETA
   &&Math.abs(b5.left-(want[1].hz-THETA/2))<0.05&&Math.abs(b5.right-(want[1].hz+THETA/2))<0.05,
   'the next address moves the tone to its own seat, '+want[1].b+' at '+want[1].hz+': '+JSON.stringify(b5));
- ok(s5&&s5.hz===want[1].hz+' Hz'&&s5.style.indexOf(want[1].col)>=0,
-  'and the switch follows it, '+JSON.stringify(s5));
+ const runSw=await tp.evaluate(()=>['reltone','relvoice'].filter(i=>document.getElementById(i)));
+ ok(s5===null&&runSw.length===0,'and nor does the run card, Binaural tone and Voice stay on the setup, '+JSON.stringify(runSw));
  /* NOTHING ON THE CARD PULSES AT THE BEAT. Six to ten a second is past the
     three flashes a second WCAG 2.3.1 allows, so the beat is never drawn. */
  const flash=await tp.evaluate(()=>document.getAnimations().filter(function(a){
@@ -7496,29 +7520,16 @@ console.log('\n=== the seat tone is binaural, and it is the seat\'s own ===');
  ok(flash===0,'and nothing on the card repeats faster than three times a second, '+flash+' do');
  /* PAUSE SILENCES IT, RESUME BRINGS IT BACK, AND THE SWITCH NEVER MOVES */
  await tp.click('#relpause'); await bedOffWait();
- const b6=await bed(), s6=await sw();
- ok(!b6.on&&s6.checked==='true'&&s6.hz==='','Pause silences the tone and leaves the switch on, '
-  +JSON.stringify([b6.on,s6]));
+ const b6=await bed(), on6=await tp.evaluate(()=>relToneOn());
+ ok(!b6.on&&on6===true,'Pause silences the tone and leaves the setting on, '
+  +JSON.stringify([b6.on,on6]));
  await tp.click('#relpause'); await bedOnWait(want[1].hz);
  const b7=await bed();
  ok(b7.on&&b7.carrier===want[1].hz,'and Resume brings back the seat the card is on, '+JSON.stringify(b7));
- /* OFF MID RUN, WITHOUT LEAVING THE RUN. The case the switch is on the card
-    for: somebody finds it on, in a quiet room, halfway through. */
- await tp.click('#reltone'); await toneSaved(false); await bedOffWait();
- const b8=await bed(), k8=await kept(), r8=await tp.evaluate(()=>({open:RUN.open,phase:RUN.phase}));
- ok(!b8.on&&k8===false&&r8.open&&r8.phase==='run',
-  'turned off mid run the tone stops, the record says off, and the run goes on, '
-  +JSON.stringify([b8.on,k8,r8]));
- await tp.click('#reltone'); await toneSaved(true); await bedOnWait(want[1].hz);
- const b9=await bed();
- ok(b9.on&&b9.carrier===want[1].hz,'and turned back on it returns at the seat the card is on, '
-  +JSON.stringify(b9));
- /* Both voice toggles leave the live acoustic bed and saved tone intact. */
- await tp.click('#relvoice'); await toneSaved(true); await bedOnWait(want[1].hz);
- const voiceAgain=await tp.evaluate(()=>relVoiceWanted()&&relToneOn());
- await tp.click('#relvoice'); await toneSaved(true); await bedOnWait(want[1].hz);
- const voiceOff=await tp.evaluate(()=>!relVoiceWanted()&&relToneOn()&&!STUDIO.el);
- ok(voiceOff&&voiceAgain,'Voice can stop and restart independently of the acoustic bed');
+ /* OFF MID RUN AND VOICE MID RUN WERE CHECKED HERE, by pressing #reltone and
+    #relvoice on the run card. Since 13 December (#345) neither is on the run
+    card, by his ruling above, so there is no press to make: Pause is the
+    quiet room's answer mid run, held just above. */
  /* STOP ENDS IT, AND THE CHANNEL IS PUT TO SLEEP ONCE THE FADE IS OVER */
  await tp.click('#relstop'); await tp.waitForTimeout(150);
  const b10=await bed(), end=await tp.evaluate(()=>({phase:RUN.phase,sw:!!document.getElementById('reltone')}));

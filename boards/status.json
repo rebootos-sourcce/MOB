@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-13",
+  "updated": "2026-12-14",
   "modules": [
     {"name": "MVP", "status": "partial", "done": 4, "total": 6, "items": [
       "Onboarding and tutorial",
@@ -53,7 +53,7 @@
       "A tone for every address",
       "Energy body connections"
     ]},
-    {"name": "Release flow redesign", "status": "building", "done": 0, "total": 7, "items": [
+    {"name": "Release flow redesign", "status": "live", "done": 7, "total": 7, "items": [
       "Skip settings once they are set",
       "An opening setup screen",
       "A Begin button",

@@ -1219,6 +1219,14 @@ function avInspPaint(st){
  if(typeof avhStage==='function')st=avhStage(st);
  el.classList.toggle('avin-was',!!st.past);
  var dr=AV.drill&&AV.drill.sub===AV.sub;
+ /* THE QUESTIONS WENT WITH THE PAINT, 13 December. renderAvatar sends the
+    intake host home before its own paint, then avShowIntake puts it back in
+    this menu's #avqslot, and this paint wrote over it. A second press on the
+    Questions face, the one already open, was enough: #iqbody left the
+    document and the questions were gone for the rest of the session, on this
+    face and on the Intake page. Found by tests/functional.js, round PP. The
+    host goes home first here too, and avShowIntake below puts it back. */
+ var iqb=document.getElementById('iqbody'); if(iqb&&el.contains(iqb))avIqHome();
  el.innerHTML=dr?avDrillHTML():avInspHTML(st);
  var bk=el.querySelector('[data-avidback]');
  if(bk)bk.onclick=function(){AV.drill=null; avInspPaint(avState());

@@ -23,6 +23,8 @@
      GATES   Quiet, the interface sound switch, a release run and a release bed
              each silence it, and clearing them brings it back
      VOLUME  the person's acoustic volume multiplies it
+     MODE    harmonic only, 13 December: the dead ui.harmonic field changes
+             nothing, whatever it holds
      CLEAR   clearing the focus is the field hum again
      PROFILE a profile switch through the picker carries the new person's
              reading to the hum: a blank goes silent, the next field sounds
@@ -176,7 +178,7 @@ async function gate(browser,file,ok){
  await pg.waitForTimeout(1500);
  const k2=await st();
  const addrHz=await pg.evaluate(s=>releaseRegister(BY[s.i],sonifyMode()).hz,S.addr);
- ok(k2.retiring===0&&JSON.stringify(k2.hz)===JSON.stringify([addrHz]),'SCOPE: the old voices have been stopped and released, and the address tone is the one sounding, '+JSON.stringify({ret:k2.retiring,hz:k2.hz,addrHz}));
+ ok(k2.retiring===0&&JSON.stringify(k2.hz)===JSON.stringify([Math.fround(addrHz)]),'SCOPE: the old voices have been stopped and released, and the address tone is the one sounding, '+JSON.stringify({ret:k2.retiring,hz:k2.hz,addrHz}));
  /* a seat, a parent, the second address: each is its own key, and the same hz is kept, not restarted */
  const seatHz=await pg.evaluate(()=>seatHz('Heart'));
  await pg.evaluate(s=>insHarmFollow(s,window.__r),S.seat); await pg.waitForTimeout(3500);
@@ -250,17 +252,28 @@ async function gate(browser,file,ok){
  ok((await meter(400)).rms<0.00002,'VOLUME: at zero it is silent');
  await pg.evaluate(()=>{ relAudioSet('toneVolume',1); bedVolume(1); }); await pg.waitForTimeout(800);
 
- /* MODE: the register model moves the tone, and the key with it */
+ /* MODE: HARMONIC ONLY, 13 December. His words: "Get rid of linear, keep
+    harmonic." relRegisterMode() (ui/release.js) is hardcoded to 'harmonic'
+    now; the Frequency model select is gone and ui.harmonic is a dead field
+    that still loads for an old record but nothing a person can press
+    writes through it. This used to test that field flipping the tone; it
+    now proves the opposite, that the dead field changes nothing. */
  const md=await pg.evaluate(()=>{ const n=NODES.find(x=>x.i<100&&releaseRegister(x,'linear').hz!==releaseRegister(x,'harmonic').hz);
   insHarmFollow({kind:'addr',i:n.i},window.__r); return {i:n.i,lin:releaseRegister(n,'linear').hz,har:releaseRegister(n,'harmonic').hz}; });
  await pg.waitForTimeout(3500);
  const m1=await st();
- await pg.evaluate(()=>{ CURP.ui.harmonic=true; }); await pg.waitForTimeout(4200);
+ const mode1=await pg.evaluate(()=>sonifyMode());
+ await pg.evaluate(()=>{ CURP.ui.harmonic=false; }); await pg.waitForTimeout(4200);
  const m2=await st();
- await pg.evaluate(()=>{ CURP.ui.harmonic=false; }); await pg.waitForTimeout(3800);
+ const mode2=await pg.evaluate(()=>sonifyMode());
+ await pg.evaluate(()=>{ CURP.ui.harmonic=true; }); await pg.waitForTimeout(3800);
  const m3=await st();
- ok(JSON.stringify(m1.hz)===JSON.stringify([Math.fround(md.lin)])&&JSON.stringify(m2.hz)===JSON.stringify([Math.fround(md.har)])&&m2.key!==m1.key&&m3.key===m1.key&&m2.retiring===0,
-  'MODE: switching the register model re-resolves the same focus to its other tone and back, '+JSON.stringify({md,m1:m1.hz,m2:m2.hz,m3:m3.hz}));
+ ok(mode1==='harmonic'&&mode2==='harmonic'
+  &&JSON.stringify(m1.hz)===JSON.stringify([Math.fround(md.har)])
+  &&JSON.stringify(m2.hz)===JSON.stringify([Math.fround(md.har)])
+  &&JSON.stringify(m3.hz)===JSON.stringify([Math.fround(md.har)])
+  &&m1.key===m2.key&&m2.key===m3.key&&m2.retiring===0,
+  'MODE: harmonic only, the dead ui.harmonic field changes nothing, '+JSON.stringify({md,mode1,mode2,m1:m1.hz,m2:m2.hz,m3:m3.hz}));
 
  /* PROFILE, 6 December, his words live: "If I switch between profiles, the
     field harmonizer doesn't stop. It plays the same tone." and "I have to
