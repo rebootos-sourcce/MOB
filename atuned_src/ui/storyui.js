@@ -3009,7 +3009,12 @@ function srcHistoryLine(row){
  if(!hit||hit.row!==row||hit.verdictKey!==verdictKey){
   var kept=srcConfirmedStoryAddresses(row.t,record,{allowProfile:true,verdicts:SRC_VERDICTS});
   var checking=!Object.keys(storyDeclinedSeats(SRC_VERDICTS)).length&&srcCheckingHistory(row.t,record,true);
-  hit=SRC_HISTORY_READ={row:row,verdictKey:verdictKey,connected:kept.length>0,checking:checking};
+  /* read once per turn with the other two, because it parses every entry of
+     the last few months again (srcThreadSeen, engine/srcthread.js) and this
+     runs on every key press; Date.now() is the turn's own time, not the
+     repaint's */
+  var thread=srcThreadSeen(srcHistoryEntries(),row.t,Date.now());
+  hit=SRC_HISTORY_READ={row:row,verdictKey:verdictKey,connected:kept.length>0,checking:checking,thread:thread};
  }
  /* 6 December: was "This connects to a pattern you confirmed in an earlier
     entry.", which srcVetLine holds (rules 6 and 7: "pattern" is a word the
@@ -3017,7 +3022,14 @@ function srcHistoryLine(row){
     and the reply fell back to the picked line alone. Same fact, their own
     act named, the shape of the checking line below. */
  if(hit.connected)return ' You confirmed this in an earlier entry, too.';
- return hit.checking?' You’ve described checking in another entry, too.':'';
+ if(hit.checking)return ' You’ve described checking in another entry, too.';
+ /* the same person across entries, 14 December. Their own word for the
+    person, never the folded key ("Your mum", never "Your mother"), and no
+    count and no reason: how it was noticed is the detector's business and
+    the unpack every symbol ruling keeps it off the screen. It is joined to
+    the pick and read through srcLineOk with the two lines above, so it
+    passes srcVetLine or the picked line is said alone. */
+ return hit.thread?' Your '+hit.thread.word+' came up in other entries, too.':'';
 }
 function srcPaint(){
  srcVoiceReconcilePeer();

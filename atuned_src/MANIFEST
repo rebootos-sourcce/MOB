@@ -83,6 +83,7 @@ engine/qcheck.js
 engine/srcmodel.js
 engine/srctalk2.js
 engine/safe.js
+engine/srcthread.js
 engine/astro.js
 engine/birth.js
 engine/numerology.js

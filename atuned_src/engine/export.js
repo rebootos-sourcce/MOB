@@ -28,6 +28,7 @@ if(typeof module!=='undefined'&&module.exports){
                  SRC_JUDGE:SRC_JUDGE, SRC_JUDGE_FRAME:SRC_JUDGE_FRAME, SRC_JUDGE_STEP:SRC_JUDGE_STEP, srcBehave:srcBehave,
                  SRC_REFRAME:SRC_REFRAME, SRC_REFRAME_LIVE:SRC_REFRAME_LIVE, SRC_BEHAVE_SAY:SRC_BEHAVE_SAY,
                  srcBehaveKept:srcBehaveKept, srcBehaveSeen:srcBehaveSeen, srcReframeCalled:srcReframeCalled, srcReframeWhy:srcReframeWhy,
+                 srcThreadIn:srcThreadIn, srcThreadSeen:srcThreadSeen, SRC_THREAD_FOLD:SRC_THREAD_FOLD,
   /* the stop */  SAFE_WORDS:SAFE_WORDS, SAFE_SAY_V:SAFE_SAY_V, SAFE_WORK:SAFE_WORK, SAFE_TOPIC:SAFE_TOPIC,
                  SAFE_ABOUT:SAFE_ABOUT, srcSafe:srcSafe, safeOf:safeOf,
                  SRC_KINDS:SRC_KINDS, SRC_OUTCOMES:SRC_OUTCOMES,
