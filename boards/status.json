@@ -24,16 +24,16 @@
       "KPI dashboard",
       "A first baseline"
     ]},
-    {"name": "Source AI listening and talk", "status": "building", "done": 4, "total": 11, "items": [
+    {"name": "Source AI listening and talk", "status": "building", "done": 7, "total": 11, "items": [
       "Knows when it is ready, and retries",
       "Reads what kind of turn it is",
       "Checks every claim against evidence",
       "One conversation across Journal and Insight",
-      "A measured baseline of how it talks",
       "Consent and cancel, scope by scope",
       "Remembers the recent turns",
-      "Fuller replies grounded in context",
       "One Source identity, in plain words",
+      "A measured baseline of how it talks",
+      "Fuller replies grounded in context",
       "Voice timing, fast and interruptible",
       "Tests, monitoring and cost limits"
     ]},
