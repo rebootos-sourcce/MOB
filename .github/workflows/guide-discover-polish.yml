@@ -1,0 +1,60 @@
+name: Guide Discover populated and clean views
+on:
+  push:
+    branches: ['guide/discover-polish-20261214']
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/guide-browser" playwright@1.51.1
+          "$RUNNER_TEMP/guide-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Capture actual Discover screens
+        env:
+          NODE_PATH: ${{ runner.temp }}/guide-browser/node_modules
+        run: |
+          node <<'JS'
+          const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),{pathToFileURL}=require('url');
+          const out='guide-discover';fs.mkdirSync(out,{recursive:true});
+          const m={source:'source.html',commit:process.env.GITHUB_SHA,captures:[],failures:[],previewOverrides:['Hide legacy right Insight rail on Reflect only, per owner guide direction; not a production change','Clear transient commit status before screenshot; do not suppress save failure or safety messages in production']};
+          const stories=['My father dismissed my ideas when I was young. Now I feel ashamed when I speak up, and my throat tightens. I keep quiet even when I disagree.','I feel afraid my partner will leave me. My chest tightens and I feel lonely and rejected. I withdraw before I ask for support.','At work I feel overwhelmed and anxious. I get angry and try to control everything. My jaw aches and my stomach knots.','My family always said I had to earn my worth. I feel guilty when I rest, and my shoulders tense. I fear disappointing everyone.'];
+          (async()=>{const b=await chromium.launch();try{
+            for(const [width,height] of [[1600,1000],[390,844]]){
+              const c=await b.newContext({viewport:{width,height},hasTouch:width<600,isMobile:width<600,reducedMotion:'reduce'});
+              try{
+                const p=await c.newPage();await p.route(/^https?:\/\//,r=>r.abort());
+                await p.addInitScript(()=>{window.SIGHT_PLAN={tier:'four',status:'active'};});
+                await p.goto(pathToFileURL(path.resolve('source.html')).href+'?dev=1');await p.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:30000});
+                await p.evaluate(()=>{if(typeof OB!=='undefined'&&OB.open&&typeof obClose==='function')obClose();});
+                async function capture(id,meta){await p.waitForTimeout(1200);const name=width+'-'+id+'.png';await p.screenshot({path:out+'/'+name});m.captures.push({name,width,height,id,...meta});}
+                const imp=await p.evaluate(()=>{const i=PEOPLE.findIndex(x=>x.nm==='James');if(i<1)throw Error('Example not found');loadP(i);setTab(TAB.IMPRINTS);render();const r=compute();if(r.CQ>=45)throw Error('CQ not below 45');return {profile:PEOPLE[i].nm,cq:r.CQ,held:W.filter(n=>n.sq>=1).length};});
+                await capture('imprints-populated',imp);
+                await p.evaluate(ts=>{loadP(0);for(const t of ts){ST_TEXT=t;ST_PARSED=parseStory(t);stCommit();}STV.dash=false;setTab(TAB.STORY);render();if(typeof status==='function')status('');},stories.slice(0,3));
+                const draft=stories.join(' ');
+                const story=await p.evaluate(t=>{ST_TEXT=t;ST_PARSED=parseStory(t);STV.dash=false;STV.typed=true;stRender();stRefresh();if(typeof status==='function')status('');return {profile:'Synthetic example',candidates:ST_PARSED.imprints.length};},stories[0]);
+                await capture('story-clean',story);
+                const journal=await p.evaluate(t=>{setTab(TAB.REFLECT);ST_TEXT=t;ST_PARSED=parseStory(t);stRender();stRefresh();if(typeof status==='function')status('');return {profile:'Synthetic example',candidates:ST_PARSED.imprints.length,entries:(CURP.story.entries||[]).length};},draft);
+                if(!journal.candidates)throw Error('No candidate imprints');
+                await p.addStyleTag({content:'body.tab-story.st-full #rcol{display:none!important} body.tab-story.st-full #insdisp{display:none!important}'});
+                await p.evaluate(()=>{window.dispatchEvent(new Event('resize'));});
+                await capture('journal-populated',journal);
+              }catch(e){m.failures.push({width,error:String(e.message)});}finally{await c.close();}
+            }
+          }finally{await b.close();fs.writeFileSync(out+'/manifest.json',JSON.stringify(m,null,2));}console.log(JSON.stringify(m));if(m.failures.length)process.exitCode=1;})().catch(e=>{console.error(e);process.exitCode=1;});
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atuned-guide-discover-polish
+          path: guide-discover/
+          retention-days: 14
+          if-no-files-found: error
