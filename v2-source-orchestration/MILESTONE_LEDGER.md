@@ -1,5 +1,5 @@
 # ATÜNED V2 — milestone ledger
-Round 013 | 2026-12-14 | draft PR #351 | owner Lance Powell
+Round 014 strategy reset | 2026-12-14 | draft PR #351 | owner Lance Powell
 Scoring: 30 equal-weight, evidence-backed checkpoints across six milestones. A checked checkpoint means the specifically named deliverable is present; it does not mean product acceptance. A milestone is accepted only at 5/5 and with its production gates verified. This is a newly fixed denominator, not a measured percentage of engineering effort or estimated launch readiness. Round 009 retrospectively scored against these same criteria: 11/30 (36.7%); Round 010: 15/30 (50%). Production milestones certified: 0/6. Update each round, preserve checkpoint IDs and prior counts; changes to scope must be explicit. Do not equate cumulative assertions with coverage.
 
 | Milestone | R009 | R010 | Percent | Remaining gate |
@@ -115,3 +115,6 @@ A: isolated concrete transaction adapter and browser harness, after review of wr
 
 ## Round 014 next three-wide
 A: execute concrete IndexedDB harness and full writer scan on approved runner; resolve shared writer scope and migration including create/delete/sync/unload, not just own-record update. B: trace actual Release line execution seam and bind explicit line confirmation to correct event/protocol without duplicate writes; no source edit before lease. C: map isolated onboarding route to existing app pages, durable resume decision and actual accessible UI gates; request Claude review/production scope again. Prioritize actual integration. No merge/deploy or schema change.
+
+## Round 014 strategy reset — blocked integration, not completed build
+Audit: R010–R013 remained 15/30 (50%) while executed candidate checks rose 207→325. 43 ahead commits, no product source change before reset. Fixed denominator preserved. INTEGRATION_RECOVERY_PLAN.md (f90be4feea1a79637c08b42bbae7c85f6f7efd6d) supersedes R014 prototype-first sequencing: five checkpoint-closing waves, three named integration lanes, real runner and lease handoff. Wave targets 18/30, 21/30, 25/30, 29/30, 30/30; not achieved counts. No new assertions or checkpoints claimed this reset. Production certification still 0/6. Further generic fixture expansion paused; report actual integration or named blocker. Claude production-manager action requested in mailbox; no accepted assignment assumed.
