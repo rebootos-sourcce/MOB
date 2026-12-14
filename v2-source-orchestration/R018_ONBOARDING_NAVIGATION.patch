@@ -1,0 +1,58 @@
+diff --git a/atuned_src/ui/onboard.js b/atuned_src/ui/onboard.js
+--- a/atuned_src/ui/onboard.js
++++ b/atuned_src/ui/onboard.js
+@@ -904,7 +904,8 @@
+    carries only what changes from one step to the next. The column is wrapped
+    in .obx-in so a short card sits on the optical centre of the screen and a
+    long one, the mirror, scrolls from its top. */
+-function obCard(eye,title,body,acts){
++function obCard(eye,title,body,acts){
++ if(OB.open&&(OB.step===7||OB.step===OB_END))body+=obRouteChoices();
+  return '<div class="ob-card" role="dialog" aria-modal="true" aria-label="'+esc(title)+'">'
+   +'<div class="ob-scroll"><div class="obx-in">'
+   +'<span class="'+obEyeCls(eye)+' obx-eye">'+esc(eye)+'</span>'
+@@ -1562,7 +1563,32 @@
+     +'<b class="ob-plan-n">'+esc(x.b)+'</b>'
+     +'<span class="ob-plan-v">'+ln+(ln===1?' line':' lines')+'</span></div>';}).join('')
+   +'</div>';}
+-function obBridgeCard(){
++/* V2 route continuation: existing tab identities, no new router or writer. */
++function obRouteChoices(){
++ return '<p class="ob-p ob-dim">Explore the app when you are ready.</p>'
++  +'<div class="ob-acts" role="group" aria-label="Explore the app">'
++  +'<button type="button" class="btn" data-ob-route="discover">Discover: Journal</button>'
++  +'<button type="button" class="btn" data-ob-route="play">Play: Body</button>'
++  +'<button type="button" class="btn" data-ob-route="flow">Flow: Ritual</button>'
++  +'<button type="button" class="btn" data-ob-route="embody">Embody: Knowledge base</button></div>';
++}
++function obRouteTab(key){
++ if(typeof TAB==='undefined'||typeof TABDEF==='undefined')return null;
++ var map={discover:TAB.REFLECT,play:TAB.ENERGY,flow:TAB.RITUAL,embody:TAB.KNOW};
++ if(!Object.prototype.hasOwnProperty.call(map,key))return null;
++ var k=map[key];
++ return TABDEF.some(function(t){return t.k===k&&t.sec===key;})?k:null;
++}
++function obRouteGo(key){
++ if(!OB.open||(OB.step!==7&&OB.step!==OB_END)||typeof setTab!=='function')return false;
++ if(typeof S==='undefined'||S.who!==0||!CURP||typeof PROFILES==='undefined'||PROFILES.indexOf(CURP)<0)return false;
++ var k=obRouteTab(key); if(k===null)return false;
++ if(typeof authFunnelCheckpoint==='function')authFunnelCheckpoint({tutorialCompleted:true});
++ obClose(OB.step===OB_END?'end':'done');
++ setTab(k);
++ return true;
++}
++function obBridgeCard(){
+  /* THE TUTORIAL'S DOOR, back on this card after a reload, F13: a walk the Day
+     One tutorial handed off has no yes rows, so its plan is read off what the
+     story read, as that sequence's own Release card read it. The tutorial was
+@@ -1717,7 +1743,9 @@
+   obRenderKeep(an); return; }
+  var mo=t.closest?t.closest('[data-obmore]'):null;
+  if(mo){ OB.more[mo.getAttribute('data-obmore')]=true; obRenderKeep(mo); return; }
+- var b=t.closest?t.closest('[data-ob]'):null; if(!b)return;
++ var route=t.closest?t.closest('[data-ob-route]'):null;
++ if(route){obRouteGo(route.getAttribute('data-ob-route')); return;}
++ var b=t.closest?t.closest('[data-ob]'):null; if(!b)return;
+  var k=b.getAttribute('data-ob');
+  if(k==='next'){ OB.step++; obRender(); return; }
+  if(k==='back'){ OB.step=Math.max(0,OB.step-1); obRender(); return; }
