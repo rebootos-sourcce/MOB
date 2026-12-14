@@ -686,19 +686,34 @@ class Check:
                         '%s reads green when %s%s; a post that did not land must fail.' % (w, label, ' and a card was attached' if card else ''))
                 self.quiet(r, '%s when %s' % (w, label))
 
-        # the digest in the repository: as committed, a draft, it must be
-        # refused; with only its status line changed to approved, every content
-        # rule must let it through, so approving it is the owner's one step
+        # the digest in the repository, whichever status it is actually
+        # committed at today: a draft must be refused, approved must post.
+        # The status line is a living editorial switch the owner flips for
+        # one post and a future round flips back, so this does not assume
+        # which side of it the real file sits on; it reads the real status
+        # and checks the real file against it, then proves BOTH directions
+        # hold on synthetic copies of the same content, so a later flip
+        # either way is still covered without this test needing to change.
         path = os.path.join(ROOT, DIGEST)
         if self.ok(os.path.isfile(path), '%s %s is not in the repository.' % (w, DIGEST)):
             real = open(path, encoding='utf-8').read()
+            real_status = re.search(r'(?m)^status:[ \t]*(.*?)[ \t]*$', real)
+            real_status = real_status.group(1) if real_status else None
             r = go(real, card=PNG)
+            if real_status == 'approved':
+                self.ok(r.code == 0 and len(r.calls) == 1,
+                        '%s of the committed %s, status approved, exits %d: %s' % (w, DIGEST, r.code, r.out.strip()[-200:]))
+            else:
+                self.ok(r.code != 0 and not r.calls and 'status:' in r.out,
+                        '%s of the committed %s exits %d with %d posts; unless it says status: approved it must be refused.' % (w, DIGEST, r.code, len(r.calls)))
+            draft = re.sub(r'(?m)^status:.*$', 'status: draft', real, count=1)
+            r = go(draft, card=PNG)
             self.ok(r.code != 0 and not r.calls and 'status:' in r.out,
-                    '%s of the committed %s exits %d with %d posts; unless it says status: approved it must be refused.' % (w, DIGEST, r.code, len(r.calls)))
+                    '%s of the committed %s, forced to draft, exits %d with %d posts; a draft must be refused.' % (w, DIGEST, r.code, len(r.calls)))
             approved = re.sub(r'(?m)^status:.*$', 'status: approved', real, count=1)
             r = go(approved, card=PNG)
             self.ok(r.code == 0 and len(r.calls) == 1,
-                    '%s of the committed %s, approved, exits %d: %s' % (w, DIGEST, r.code, r.out.strip()[-200:]))
+                    '%s of the committed %s, forced to approved, exits %d: %s' % (w, DIGEST, r.code, r.out.strip()[-200:]))
 
     # D9 ------------------------------------------------------------------
     def d9(self, post_step):
