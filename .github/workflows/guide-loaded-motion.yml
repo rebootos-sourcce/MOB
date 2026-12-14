@@ -1,0 +1,87 @@
+name: Guide populated tools and real motion
+on:
+  push:
+    branches: ['guide/loaded-motion-20261214']
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/guide-browser" playwright@1.51.1
+          "$RUNNER_TEMP/guide-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Capture native app views and interactions
+        env:
+          NODE_PATH: ${{ runner.temp }}/guide-browser/node_modules
+        run: |
+          node <<'JS'
+          const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),{pathToFileURL}=require('url');
+          const out='guide-captures';fs.mkdirSync(out,{recursive:true});
+          const manifest={commit:process.env.GITHUB_SHA,source:'source.html',captures:[],motion:[],failures:[]};
+          (async()=>{
+           const b=await chromium.launch();
+           try{
+            for(const [width,height] of [[1600,1000],[390,844]]){
+             const c=await b.newContext({viewport:{width,height},hasTouch:width<600,isMobile:width<600,reducedMotion:'no-preference'});
+             const p=await c.newPage();await p.route(/^https?:\/\//,r=>r.abort());
+             await p.addInitScript(()=>{window.SIGHT_PLAN={tier:'four',status:'active'};});
+             await p.goto(pathToFileURL(path.resolve('source.html')).href+'?dev=1');
+             await p.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:30000});
+             await p.evaluate(()=>{if(typeof OB!=='undefined'&&OB.open&&typeof obClose==='function')obClose();});
+             async function still(id,meta){await p.waitForTimeout(1200);const name=width+'-'+id+'.png';await p.screenshot({path:out+'/'+name});manifest.captures.push({id,width,height,name,...meta});}
+             async function sequence(id,actions){
+              if(width!==1600)return;
+              const dir=out+'/frames-'+id;fs.mkdirSync(dir,{recursive:true});let n=0;
+              async function frames(count){for(let j=0;j<count;j++){await p.screenshot({path:dir+'/'+String(n++).padStart(3,'0')+'.png'});await p.waitForTimeout(100);}}
+              await frames(5);let completed=0;
+              for(const action of actions){try{if(await action()){completed++;await frames(12);}}catch(e){manifest.failures.push({id,step:'motion',error:String(e.message)});}}
+              if(completed)manifest.motion.push({id,frames:n,actions:completed,source:'native browser screenshot sequence'});else{fs.rmSync(dir,{recursive:true,force:true});manifest.failures.push({id,step:'motion',error:'No native interaction available'});}
+             }
+             async function click(sel){const l=p.locator(sel).filter({visible:true}).first();if(!await l.count())return false;await l.click({timeout:3000});return true;}
+             // Built-in worked example; confirm displayed score is not edited.
+             const body=await p.evaluate(()=>{const i=PEOPLE.findIndex(x=>x.nm==='Lance 15');if(i<1)throw Error('CQ15 example missing');loadP(i);setTab(3);render();const r=compute();if(r.CQ<12||r.CQ>18)throw Error('Unexpected CQ '+r.CQ);return {profile:PEOPLE[i].nm,cq:r.CQ};});
+             await still('body-loaded',body);
+             await sequence('body',[()=>click('[data-bmov="pain"]'),()=>click('[data-bmov="pain"]')]);
+             // Existing worked example with replayed history and a measured tier.
+             const compass=await p.evaluate(()=>{const i=PEOPLE.findIndex(x=>x.nm==='Abraham');if(i<1)throw Error('Progression example missing');loadP(i);setTab(8);render();const r=compute();return {profile:PEOPLE[i].nm,cq:r.CQ,history:(CURP.history||[]).length,entries:(CURP.story?.entries||[]).length};});
+             await still('compass-progressed',compass);
+             await sequence('compass',[()=>click('button[data-cl^="seat:"]'),()=>click('button[data-cl]:not([data-cl^="seat:"]):not([data-cl^="badge:"])')]);
+             // Synthetic writable local profile, patterned after tools/flowshots.js.
+             const avatar=await p.evaluate(()=>{loadP(0);
+               const stories=['I feel afraid that I will be abandoned. My chest tightens and I cannot ask for support.','I keep quiet when I need to speak, and my throat feels tight. I feel ashamed when I disagree.','I feel overwhelmed at work. I get angry and try to control everything. My stomach knots.','I feel lonely and withdraw when I think I am not good enough.'];
+               for(const t of stories){ST_TEXT=t;ST_PARSED=parseStory(t);stCommit();}
+               const av=CURP.avatar=avatarBlank();Object.assign(av,{built:true,status:'active',at:new Date().toISOString(),name:'Grounded and free',title:'Grounded and free',description:'I speak with clarity, act with integrity and remain present under pressure.',shedName:'Living in reaction',shedDescription:'I let go of fear, self-silencing and the need to control.'});
+               av.pairs=[{be:'I feel safe in my body',notbe:'I am afraid of being abandoned',seat:'Root'},{be:'I express my needs freely',notbe:'I feel ashamed of my needs',seat:'Sacral'},{be:'I act with courage and choice',notbe:'I need to control everything',seat:'Solar'},{be:'I stay open and connected',notbe:'I withdraw when I feel rejected',seat:'Heart'},{be:'I speak my truth calmly',notbe:'I stay quiet when I need to speak',seat:'Throat'},{be:'I see clearly before reacting',notbe:'I assume the worst',seat:'3rd Eye'},{be:'I live with presence and purpose',notbe:'I believe I must prove my worth',seat:'Crown'}];
+               avatarFill(av);compute();av.load0=av.load0||{};avRows().forEach(x=>{if(x.gap)av.load0[x.pair.id]=x.gap.load;});pSave();setTab(5);render();return {profile:'Synthetic demonstration',pairs:av.pairs.length,entries:stories.length};});
+             await still('avatar-populated',avatar);
+             await sequence('avatar',[()=>click('[data-avpn="mask"]'),()=>click('[data-avpn="fig"]'),()=>click('[data-avsub="harm"]')]);
+             await c.close();
+            }
+           }finally{await b.close();fs.writeFileSync(out+'/manifest.json',JSON.stringify(manifest,null,2));}
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          JS
+      - name: Encode native capture frames as GIF and WebM
+        if: always()
+        run: |
+          for dir in guide-captures/frames-*; do
+            [ -d "$dir" ] || continue
+            name="${dir##*frames-}"
+            ffmpeg -hide_banner -loglevel error -y -framerate 6 -i "$dir/%03d.png" -vf "scale=1100:-2:flags=lanczos,split[a][b];[a]palettegen=max_colors=192[p];[b][p]paletteuse=dither=bayer" -loop 0 "guide-captures/$name.gif"
+            ffmpeg -hide_banner -loglevel error -y -framerate 6 -i "$dir/%03d.png" -vf "scale=1280:-2:flags=lanczos" -c:v libvpx-vp9 -crf 32 -b:v 0 -an "guide-captures/$name.webm"
+            rm -r "$dir"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atuned-guide-loaded-motion
+          path: guide-captures/
+          retention-days: 14
+          if-no-files-found: error
