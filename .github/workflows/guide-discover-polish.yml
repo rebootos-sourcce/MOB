@@ -35,7 +35,7 @@ jobs:
                 await p.addInitScript(()=>{window.SIGHT_PLAN={tier:'four',status:'active'};});
                 await p.goto(pathToFileURL(path.resolve('source.html')).href+'?dev=1');await p.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:30000});
                 await p.evaluate(()=>{if(typeof OB!=='undefined'&&OB.open&&typeof obClose==='function')obClose();});
-                async function capture(id,meta){await p.waitForTimeout(1200);const name=width+'-'+id+'.png';await p.screenshot({path:out+'/'+name});m.captures.push({name,width,height,id,...meta});}
+                async function capture(id,meta){await p.waitForTimeout(1000);const dismiss=p.getByRole('button',{name:'Dismiss',exact:true}).filter({visible:true});if(await dismiss.count())await dismiss.first().click();await p.waitForTimeout(300);const name=width+'-'+id+'.png';await p.screenshot({path:out+'/'+name});m.captures.push({name,width,height,id,...meta});}
                 const imp=await p.evaluate(()=>{const i=PEOPLE.findIndex(x=>x.nm==='James');if(i<1)throw Error('Example not found');loadP(i);setTab(TAB.IMPRINTS);render();const r=compute();if(r.CQ>=45)throw Error('CQ not below 45');return {profile:PEOPLE[i].nm,cq:r.CQ,held:W.filter(n=>n.sq>=1).length};});
                 await capture('imprints-populated',imp);
                 await p.evaluate(ts=>{loadP(0);for(const t of ts){ST_TEXT=t;ST_PARSED=parseStory(t);stCommit();}STV.dash=false;setTab(TAB.STORY);render();if(typeof status==='function')status('');},stories.slice(0,3));
@@ -44,7 +44,7 @@ jobs:
                 await capture('story-clean',story);
                 const journal=await p.evaluate(t=>{setTab(TAB.REFLECT);ST_TEXT=t;ST_PARSED=parseStory(t);stRender();stRefresh();if(typeof status==='function')status('');return {profile:'Synthetic example',candidates:ST_PARSED.imprints.length,entries:(CURP.story.entries||[]).length};},draft);
                 if(!journal.candidates)throw Error('No candidate imprints');
-                await p.addStyleTag({content:'body.tab-story.st-full #rcol{display:none!important} body.tab-story.st-full #insdisp{display:none!important}'});
+                await p.addStyleTag({content:'body.tab-story.st-full #rcol{display:none!important} body.tab-story.st-full #insdisp{display:none!important} body.tab-story.st-full #story{width:100%!important;flex:1 1 auto!important}'});
                 await p.evaluate(()=>{window.dispatchEvent(new Event('resize'));});
                 await capture('journal-populated',journal);
               }catch(e){m.failures.push({width,error:String(e.message)});}finally{await c.close();}
