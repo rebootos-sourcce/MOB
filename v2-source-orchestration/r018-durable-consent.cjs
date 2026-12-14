@@ -16,8 +16,8 @@ function readReceipt(req,readBytes,engine,preflight){
   const p=v.profile, es=(p.story&&p.story.entries)||[];
   const found=es.filter(x=>x&&x.t===req.storyId);
   if(found.length!==1||found[0].text!==req.text)return no('story_not_current');
-  const ob=found[0].ob;
-  if(!ob||!Array.isArray(ob.yes)||!ob.yes.includes(req.patternId)||(ob.no||[]).includes(req.patternId))return no('exact_answers_not_kept');
+  // Exact confirmation may be an onboarding answer or an existing stored trace edge.
+  // Preflight checks current filtered graph provenance for both on this durable profile.
   const checked=preflight({profile:p,activeProfileId:req.profileId,authorized:true,userSelected:true,saved:true,storyId:req.storyId,patternId:req.patternId,objective:req.objective},engine);
   if(!checked.ok)return checked;
   if(readBytes()!==bytes)return no('store_changed');
