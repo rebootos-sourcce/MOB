@@ -1006,7 +1006,7 @@ var LEXANT={
    the sense: "lost my keys" is not here because keys is not kin. */
 var LEXKIN=['mum','mom','mother','dad','father','husband','wife','son','daughter','brother',
  'sister','grandmother','grandfather','grandma','grandpa','nan','gran','partner','baby',
- 'best friend','boyfriend','girlfriend','fiance','fiancee'];
+ 'best friend','boyfriend','girlfriend','fiance','fiancee','ex'];
 var LEXKIN_FRAMES={died:['my K passed'], loss:['lost my K'], grieving:['miss my K','missing my K']};
 
 /* THE INHERITANCE. TASKS.md round RA (3 October) and TA8, restated 8

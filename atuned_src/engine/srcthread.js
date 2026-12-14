@@ -30,15 +30,15 @@
 
    WHAT IS LEFT OUT ON PURPOSE.
      An entry srcSafe stops, the rule srcPrior and srcBehaveSeen follow.
-     GRIEF, A SCOPE CUT AND NOT AN OVERSIGHT. Any LEXKIN_FRAMES frame for the
-       subject ("my dad passed", "lost my mum", "miss my dad") takes that
-       subject out of that entry altogether. A person who died coming up
-       again is a different and heavier thing than a living one, and saying
-       "your dad came up in other entries" to someone grieving him is not a
-       line this first increment should risk. Open for the owner's call.
-     "ex" and any other role neither LEXKIN nor SRC_DIM_CUE.contact names.
-       Those two lists are the product's people; a third list here would be
-       a second answer to "who is a person" that drifts from the first.
+     GRIEF WAS A SCOPE CUT HERE AND IS NOT ANY MORE. The owner's call, 14
+       December, on a direct question: grief is a pattern, so a death or a
+       loss named with feeling counts the same as any other mention. A
+       LEXKIN_FRAMES frame ("my dad passed", "lost my mum", "miss my dad")
+       no longer removes that subject from the entry.
+     "ex" is covered now too, 14 December, the same round: LEXKIN itself
+       carries the word, so "my ex" reads the same way "my brother" does,
+       through the one list of who is a person this file already uses. No
+       second list was added; a third one is still the thing to avoid.
 
    WHEN IT FIRES, all of:
      the current text has the subject with feeling
@@ -75,11 +75,8 @@ function srcThreadKey(w){return SRC_THREAD_FOLD.hasOwnProperty(w)?SRC_THREAD_FOL
 function srcThreadIn(text){
  var t=String(text||''), out={};
  if(!t.trim()||srcSafe(t))return out;
- var nm=normMap(t), ws=wordsOf(t,nm), byAt={}, feel={}, grief={};
+ var nm=normMap(t), ws=wordsOf(t,nm), byAt={}, feel={};
  ws.forEach(function(w,i){byAt[w.at]=i;});
- LEXKIN.forEach(function(kw){Object.keys(LEXKIN_FRAMES).forEach(function(h){
-  LEXKIN_FRAMES[h].forEach(function(f){
-   if(nm.s.indexOf(' '+f.replace('K',kw)+' ')>=0)grief[srcThreadKey(kw)]=1;});});});
  /* parseStory lists a word once for its seat and once for its charge, so a
     feeling is counted by where it sits, once */
  (parseStory(t).hits||[]).forEach(function(h){
@@ -93,7 +90,7 @@ function srcThreadIn(text){
   else if(whoPerson(a.w))word=a.w;
   if(!word)continue;
   var key=srcThreadKey(word), n=Object.keys(feel[c]||{}).length;
-  if(!n||grief[key]||srcNegated(nm.s,ws[i].at,clauseFloor(t,nm,ws[i].at)))continue;
+  if(!n||srcNegated(nm.s,ws[i].at,clauseFloor(t,nm,ws[i].at)))continue;
   var o=out[key]||(out[key]={word:word, n:0, at:ws[i].at, cs:{}});
   if(!o.cs[c]){o.cs[c]=1; o.n+=n;}}
  Object.keys(out).forEach(function(k){delete out[k].cs;});

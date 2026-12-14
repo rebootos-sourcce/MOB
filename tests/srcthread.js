@@ -77,15 +77,26 @@ ok(E.srcThreadSeen([ent(3,'It was not my brother, I was angry at work.'),ent(6,B
  ok(E.srcThreadSeen([ent(3,B1),ent(6,B2)],held,NOW)===null,'a current turn srcSafe holds does not fire');
 }
 
-/* 4. GRIEF, the deliberate scope cut. */
+/* 4. GRIEF. The owner's call, 14 December: it is a pattern, so a death or a
+   loss named with feeling counts the same as any other mention. */
 {
  const g1='I miss my dad so much, I feel sad all the time.', g2='Lost my dad last year and I am still hurting.';
- ok(E.srcThreadSeen([ent(3,g1),ent(6,g2)],'My dad would be angry at me today.',NOW)===null,
-  'grief frames in the history are not counted');
- ok(E.srcThreadSeen([ent(3,'My dad made me angry.'),ent(6,'I felt scared of my dad.')],'I miss my dad, I feel so sad.',NOW)===null,
-  'a grief frame in the current turn does not fire');
- ok(E.srcThreadSeen([ent(3,'My father made me angry.'),ent(6,'I felt scared of my father.')],'I miss my dad, I feel so sad.',NOW)===null,
-  'the grief cut follows the folded person: dad and father are one');
+ const r1=E.srcThreadSeen([ent(3,g1),ent(6,g2)],'My dad makes me so angry lately.',NOW);
+ ok(!!r1&&r1.key==='father'&&r1.word==='dad','grief frames in the history count toward the subject');
+ const r2=E.srcThreadSeen([ent(3,'My dad made me angry.'),ent(6,'I felt scared of my dad.')],'I miss my dad, I feel so sad.',NOW);
+ ok(!!r2&&r2.key==='father','a grief frame in the current turn fires like any other mention');
+ const r3=E.srcThreadSeen([ent(3,'My father made me angry.'),ent(6,'I felt scared of my father.')],'I miss my dad, I feel so sad.',NOW);
+ ok(!!r3&&r3.key==='father','the same folded person, dad and father, whether or not the turn is grief');
+}
+
+/* 4a. "EX". The owner's call, 14 December: covered through LEXKIN itself,
+   the one list of who is a person, no second list. */
+{
+ const x1='My ex made me so angry when he called.', x2='I felt hurt hearing from my ex again.';
+ const r=E.srcThreadSeen([ent(3,x1),ent(6,x2)],'My ex is calling me again and I feel anxious.',NOW);
+ ok(!!r&&r.key==='ex'&&r.word==='ex','an ex is a tracked subject, same rules as any other person');
+ ok(E.srcThreadSeen([ent(3,x1)],'My ex is calling me again and I feel anxious.',NOW)===null,
+  'one earlier mention of an ex is not enough, same floor as any other subject');
 }
 
 /* 5. THE QUIET PERIOD, read off the record and not written to it. */
