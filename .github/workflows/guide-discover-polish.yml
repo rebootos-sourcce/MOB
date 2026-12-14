@@ -44,7 +44,7 @@ jobs:
                 await capture('story-clean',story);
                 const journal=await p.evaluate(t=>{setTab(TAB.REFLECT);ST_TEXT=t;ST_PARSED=parseStory(t);stRender();stRefresh();if(typeof status==='function')status('');return {profile:'Synthetic example',candidates:ST_PARSED.imprints.length,entries:(CURP.story.entries||[]).length};},draft);
                 if(!journal.candidates)throw Error('No candidate imprints');
-                await p.addStyleTag({content:'body.tab-story.st-full #rcol{display:none!important} body.tab-story.st-full #insdisp{display:none!important} body.tab-story.st-full #story{width:100%!important;flex:1 1 auto!important}'});
+                await p.addStyleTag({content:'body.tab-story.st-full #rcol{display:none!important} body.tab-story.st-full #insdisp{display:none!important} body.tab-story.st-full #story{width:100%!important;flex:1 1 auto!important} @media(min-width:1181px){body.tab-story.st-full:not(.st-bank) .mid,body.tab-story.st-full.st-bank .mid{grid-template-columns:334px minmax(0,1fr)!important}body.tab-story.st-full.lshut:not(.st-bank) .mid,body.tab-story.st-full.lshut.st-bank .mid{grid-template-columns:58px minmax(0,1fr)!important}}'});
                 await p.evaluate(()=>{window.dispatchEvent(new Event('resize'));});
                 await capture('journal-populated',journal);
               }catch(e){m.failures.push({width,error:String(e.message)});}finally{await c.close();}
