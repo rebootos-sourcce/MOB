@@ -1,0 +1,350 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- THE TITLE CARRIES THE UMLAUT AND THE LANDING'S DOES NOT. See about.html's
+     own note; the same mechanism, the same reason. -->
+<title>Atüned, the mechanism</title>
+<meta name="description" content="Your story has a charge. The charge has an address. Atüned reads the words you give it, places the charge on a body of 108 named addresses plus 4 field anchors, and runs a scripted release against the exact sentence holding it. Not therapy. Not a scan. An instrument.">
+<style>
+/* FALLBACK TOKENS ONLY, tokens.css overrides every one. Carried verbatim from
+   funnel/about.html so this page reads as the same product and not a second
+   skin: a palette copied by hand drifts, so the shared sheet is the only
+   source either page trusts. */
+:root{
+ --bg:#0C0D12; --panel:#1A1D26;
+ --edge:rgba(255,255,255,.09); --edge-2:rgba(255,255,255,.14);
+ --ink:#EFEDE8; --mid:#B4B0A8; --dim:#94908A;
+ --root:#CF5953; --sacral:#D19255; --solar:#D4BC70;
+ --heart:#65CFA5; --eye:#8296DB;
+ --accent:#7EB8D4; --on-accent:#0B1418;
+ --au:#C2A063; --um:#FFFFFF;
+ --sans:'Inter','Inter Tight',system-ui,-apple-system,'Segoe UI',sans-serif;
+ --num:'Inter','Inter Tight',system-ui,-apple-system,sans-serif;
+ --r-s:11px; --tap:44px;
+ --ease-out:cubic-bezier(.22,1,.36,1); --t-micro:120ms;
+ --g2:10px; --g3:16px;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+ font-family:var(--sans);-webkit-text-size-adjust:100%}
+body{font-size:17px;line-height:1.62}
+
+:root{--measure:64ch}
+.wrap{max-width:1120px;margin:0 auto;padding:40px var(--g3) 64px}
+.m{max-width:var(--measure)}
+
+.mark{display:grid;gap:4px;justify-items:center;text-align:center}
+h1{font-size:44px;line-height:1;letter-spacing:-.025em;margin:0;font-weight:600}
+h1 .um{position:relative;display:inline-block}
+h1 .um::before,h1 .um::after{content:'';position:absolute;top:.08em;
+ width:.12em;height:.12em;border-radius:50%;background:var(--um)}
+h1 .um::before{left:.07em}
+h1 .um::after{left:.33em}
+.os{font-family:var(--num);font-size:12.5px;letter-spacing:.34em;
+ color:var(--au);margin:0;font-weight:500}
+.nav{margin:26px 0 0;display:flex;gap:var(--g3);flex-wrap:wrap;
+ font-size:13px;letter-spacing:.06em}
+.nav a{color:var(--dim);text-decoration:underline;
+ text-decoration-color:var(--edge-2);text-underline-offset:5px;
+ text-decoration-thickness:1px;
+ transition:color var(--t-micro) var(--ease-out),
+            text-decoration-color var(--t-micro) var(--ease-out)}
+.nav a:hover,.nav a:focus-visible{color:var(--ink);text-decoration-color:var(--ink)}
+.nav b{color:var(--ink);font-weight:600;text-decoration:underline;
+ text-decoration-color:var(--accent);text-underline-offset:5px;
+ text-decoration-thickness:1px}
+.foot-nav{margin-top:40px;padding-top:22px;border-top:1px solid var(--edge)}
+
+.lead{font-size:26px;line-height:1.34;margin:34px 0 0;letter-spacing:-.015em;
+ max-width:34ch}
+.lead b{font-weight:600;color:var(--ink)}
+.lead span{display:block;color:var(--mid)}
+
+p{margin:16px 0 0}
+section{margin-top:56px;padding-top:30px;border-top:1px solid var(--edge)}
+.eye{display:block;font-size:11.5px;letter-spacing:.01em;
+ color:var(--accent);margin:0 0 10px}
+h2{font-size:27px;line-height:1.18;margin:0;letter-spacing:-.018em;font-weight:600}
+h3{font-size:17px;margin:0;font-weight:600}
+.bd>p:first-child{margin-top:0}
+
+.box{margin:26px 0 0;padding:18px 18px 20px;border:1px solid var(--edge-2);
+ border-radius:var(--r-s);background:var(--panel)}
+.box h3{margin-bottom:6px}
+.box p{color:var(--mid);margin-top:8px}
+
+.nots{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:1px;
+ background:var(--edge);border:1px solid var(--edge);border-radius:var(--r-s);
+ overflow:hidden}
+.nots li{background:var(--panel);padding:12px 16px;color:var(--mid)}
+.nots li b{color:var(--ink);font-weight:600}
+
+/* ---- centred sections, 14 December. His call: "I would love to see this
+       more like pillars." The sticky-label-plus-prose pattern, repeated four
+       times, is what made this read as an FAQ; a centred head over a visual
+       block is the fix, so this page does not share .hd/.bd with the rest of
+       the funnel. ---- */
+.sec-c{text-align:center}
+.sec-c .eye,.sec-c h2{margin-left:auto;margin-right:auto;max-width:30ch}
+@media(min-width:1040px){section.sec-c{display:block}}
+
+/* ---- THE ORBIT. The avatar at the centre, four stations on a ring that
+       closes on itself, because the loop is a circle and never a list. Marks
+       are rings, never fills, per the Insight frame's own rule for a value
+       versus an icon. ---- */
+.orbit{margin:34px auto 0;max-width:640px}
+.orbit svg{display:block;width:100%;height:auto;overflow:visible}
+.orbit .ring{fill:none;stroke:var(--edge-2);stroke-width:1.5}
+.orbit .chev{fill:none;stroke:var(--dim);stroke-width:1.5;stroke-linecap:round}
+.orbit .st{fill:var(--bg);stroke-width:2}
+.orbit .ic{fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.orbit .lb{font:600 24px var(--sans);fill:var(--ink)}
+.orbit .body{fill:none;stroke:var(--edge-2);stroke-width:1.5}
+.orbit .glow{fill:var(--solar);opacity:.16}
+.k-story{stroke:var(--mid)} .k-addr{stroke:var(--eye)}
+.k-rel{stroke:var(--accent)} .k-av{stroke:var(--heart)} .k-chg{stroke:var(--solar)}
+@media(max-width:559px){.orbit .lb{display:none}}
+
+/* ---- the four pillars under the orbit, one station each ---- */
+.pillars{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:1px;
+ background:var(--edge);border:1px solid var(--edge);border-radius:var(--r-s);
+ overflow:hidden;text-align:left}
+.pillars li{background:var(--panel);padding:20px 18px 22px;display:grid;
+ grid-template-columns:40px 1fr;column-gap:14px;align-items:start}
+.pillars svg{width:40px;height:40px;fill:none;stroke-width:1.75;
+ stroke-linecap:round;stroke-linejoin:round}
+.pillars h3{font-size:17px;margin:2px 0 0}
+.pillars p{margin:4px 0 0;color:var(--mid);font-size:15.5px;line-height:1.45}
+@media(min-width:560px){.pillars{grid-template-columns:1fr 1fr}}
+@media(min-width:1040px){.pillars{grid-template-columns:repeat(4,1fr)}
+ .pillars li{grid-template-columns:1fr;row-gap:12px}}
+
+/* ---- hover and tap meaning, UNPACK EVERY SYMBOL: the detail moves here
+       instead of sitting on the page as a caption ---- */
+.tip{position:relative;border-bottom:1px dotted var(--edge-2);cursor:help}
+.tip:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.tip::after{content:attr(data-tip);position:absolute;left:50%;top:calc(100% + 8px);
+ transform:translateX(-50%);z-index:2;width:min(280px,80vw);padding:10px 12px;
+ background:var(--panel);border:1px solid var(--edge-2);border-radius:var(--r-s);
+ color:var(--ink);font-size:14px;line-height:1.45;opacity:0;pointer-events:none;
+ transition:opacity var(--t-micro) var(--ease-out)}
+.tip:hover::after,.tip:focus::after{opacity:1}
+
+/* ---- THE LOOP. A rail, not a row, because it closes: the last rung points
+       back to the first and nothing here is a numbered list that ends. ---- */
+.chain{list-style:none;margin:24px 0 0;padding:0 0 0 30px;position:relative}
+.chain::before{content:'';position:absolute;left:5px;top:8px;bottom:8px;
+ width:1px;background:var(--edge-2)}
+.chain li{position:relative;padding:0 0 16px}
+.chain li:last-child{padding-bottom:0}
+.chain li::before{content:'';position:absolute;left:-30px;top:8px;width:11px;
+ height:11px;border-radius:50%;border:1.5px solid var(--edge-2);
+ background:var(--bg)}
+.chain b{font-weight:600}
+.chain span{color:var(--mid)}
+.chain .tool::before{border-color:var(--accent);border-width:2.5px}
+.chain .tool b{color:var(--accent)}
+.chain .close-loop::before{border-color:var(--heart)}
+
+.three{display:grid;gap:1px;margin:24px 0 0;background:var(--edge);
+ border:1px solid var(--edge);border-radius:var(--r-s);overflow:hidden}
+.three div{background:var(--panel);padding:15px 17px}
+.three b{display:block;font-size:12px;letter-spacing:.01em;
+ color:var(--dim);font-weight:600}
+.three span{display:block;margin-top:5px;color:var(--ink);font-size:16px}
+
+.figs{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:1px;
+ background:var(--edge);border:1px solid var(--edge);border-radius:var(--r-s);
+ overflow:hidden}
+.figs li{background:var(--panel);padding:14px 16px 15px}
+.figs em{display:block;font-style:normal;font-size:11.5px;letter-spacing:.01em;
+ color:var(--dim);font-weight:600}
+.figs strong{display:block;font-family:var(--num);font-variant-numeric:tabular-nums;
+ font-size:21px;font-weight:600;margin-top:3px;letter-spacing:-.01em}
+.figs span{display:block;color:var(--mid);font-size:15.5px;margin-top:4px}
+.figs .c-addr strong{color:var(--eye)}
+.figs .c-axis strong{color:var(--solar)}
+.figs .c-ord strong{color:var(--sacral)}
+.figs .c-heart strong{color:var(--heart)}
+
+.cta{margin-top:30px;display:flex;gap:var(--g2);flex-wrap:wrap;align-items:center}
+a.btn{display:inline-block;background:var(--accent);color:var(--on-accent);
+ text-decoration:none;font-weight:600;font-size:18px;padding:16px 34px;
+ border-radius:9px;min-height:var(--tap);line-height:20px}
+a.btn.ghost{background:transparent;color:var(--ink);
+ box-shadow:inset 0 0 0 1px var(--edge-2)}
+a.btn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.meta{margin:14px 0 0;font-size:13px;color:var(--dim)}
+
+.close{margin-top:56px;padding-top:30px;border-top:1px solid var(--edge-2)}
+.close p{font-size:26px;line-height:1.36;margin:0;letter-spacing:-.015em}
+.close p+p{margin-top:2px}
+.close .last{color:var(--accent)}
+.foot{margin-top:48px;padding-top:20px;border-top:1px solid var(--edge);
+ font-size:13px;color:var(--dim)}
+.foot a{color:var(--mid)}
+
+.nav a,.nav b{display:inline-flex;align-items:center;justify-content:center;
+ min-height:var(--tap);min-width:var(--tap);padding-bottom:0;line-height:1.2}
+@media(max-width:700px){ .nav{gap:var(--g3) 18px} }
+
+@media(min-width:560px){
+ .three{grid-template-columns:repeat(3,1fr)}
+ .figs{grid-template-columns:1fr 1fr}
+ .nots{grid-template-columns:1fr 1fr}
+}
+@media(min-width:1040px){
+ body{font-size:17.5px}
+ section{display:grid;grid-template-columns:250px minmax(0,1fr);
+  column-gap:44px;align-items:start}
+ .hd{position:sticky;top:34px}
+ .bd{min-width:0}
+ .mark{justify-items:start;text-align:left}
+ h1{font-size:64px}
+ .lead{font-size:34px;margin-top:30px}
+ .m{max-width:70ch}
+ .figs{grid-template-columns:repeat(4,1fr)}
+}
+@media(max-width:400px){
+ h1{font-size:34px} .lead{font-size:21px} h2{font-size:22px}
+ .close p{font-size:20px}
+ .os{letter-spacing:.26em}
+}
+</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20fill%3D%22none%22%20stroke-linecap%3D%22butt%22%20viewBox%3D%22-3%20-3%20206%20206%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%20focusable%3D%22false%22%3E%3Cpath%20d%3D%22M100.000%20181.250A81.25%2081.25%200%200%200%20163.524%20150.659%22%20style%3D%22stroke%3A%23D6524C%3Bstroke-width%3A37.50%22%2F%3E%3Cpath%20d%3D%22M163.524%20150.659A81.25%2081.25%200%200%200%20179.213%2081.920%22%20style%3D%22stroke%3A%23D8924E%3Bstroke-width%3A37.50%22%2F%3E%3Cpath%20d%3D%22M179.213%2081.920A81.25%2081.25%200%200%200%20135.253%2026.796%22%20style%3D%22stroke%3A%23DABF6A%3Bstroke-width%3A37.50%22%2F%3E%3Cpath%20d%3D%22M135.253%2026.796A81.25%2081.25%200%200%200%2064.747%2026.796%22%20style%3D%22stroke%3A%235FD5A6%3Bstroke-width%3A37.50%22%2F%3E%3Cpath%20d%3D%22M64.747%2026.796A81.25%2081.25%200%200%200%2020.787%2081.920%22%20style%3D%22stroke%3A%235EBBDB%3Bstroke-width%3A37.50%22%2F%3E%3Cpath%20d%3D%22M20.787%2081.920A81.25%2081.25%200%200%200%2036.476%20150.659%22%20style%3D%22stroke%3A%237D93E0%3Bstroke-width%3A37.50%22%2F%3E%3Cpath%20d%3D%22M36.476%20150.659A81.25%2081.25%200%200%200%20100.000%20181.250%22%20style%3D%22stroke%3A%23A77EDB%3Bstroke-width%3A37.50%22%2F%3E%3C%2Fsvg%3E">
+<link rel="stylesheet" href="tokens.css">
+</head><body>
+<div class="wrap">
+
+<div class="mark">
+ <h1>At<span class="um">u</span>ned</h1>
+ <p class="os">Source OS</p>
+</div>
+
+<nav class="nav"><a href="index.html">What it reads</a>
+ <a href="about.html">About</a>
+ <b>The mechanism</b>
+ <a href="faq.html">FAQ</a>
+ <a href="quiz.html">Take quiz</a></nav>
+
+<p class="lead"><b>Your story has a charge. The charge has an address.</b>
+<span>The thing you can't say sits somewhere. The jaw. The throat. The pit of
+the stomach.</span></p>
+
+<!-- Three sections, each a different kind of statement: the mechanism (one
+     diagram, checked against engine/data/cards.js, engine/compute.js,
+     engine/sniff.js and engine/harmonic.js before a line of this was drawn),
+     what it is not (the refusal list, so a reader never has to guess what
+     claim was left out on purpose), and what comes back (figures, out of
+     their own ceiling, never an outcome this instrument cannot measure).
+     Centred and visual, not the sticky-label-plus-paragraph pattern the rest
+     of the funnel uses: that pattern, four times over, is what read as a
+     FAQ. His call, 14 December. -->
+
+<section class="sec-c">
+ <span class="eye">The mechanism</span>
+ <h2>Say the thing that tightened you.</h2>
+ <figure class="orbit" role="img" aria-label="A loop: story, address, release, avatar, then the next story">
+ <svg viewBox="0 0 760 640" aria-hidden="true">
+  <circle class="ring" cx="380" cy="320" r="230"/>
+  <path class="chev" d="M535 152l14 14-19 4M555 476l-4 19-14-14M225 488l-14-14 19-4M205 164l4-19 14 14"/>
+  <g class="body"><circle cx="380" cy="228" r="26"/>
+   <path d="M340 380v-82q0-34 40-34t40 34v82M354 380v62M406 380v62"/></g>
+  <circle class="glow" cx="380" cy="300" r="22"/>
+  <circle class="ic k-chg" cx="380" cy="300" r="8"/>
+  <circle class="st k-story" cx="380" cy="90" r="40"/>
+  <path class="ic k-story" d="M362 78h36M362 90h36M362 102h22"/>
+  <circle class="st k-addr" cx="610" cy="320" r="40"/>
+  <g class="ic k-addr"><circle cx="610" cy="320" r="14"/><path d="M610 296v8M610 336v8M586 320h8M626 320h8"/></g>
+  <circle class="st k-rel" cx="380" cy="550" r="40"/>
+  <path class="ic k-rel" d="M362 540a18 18 0 0 1 36 0M398 560a18 18 0 0 1-36 0"/>
+  <circle class="st k-av" cx="150" cy="320" r="40"/>
+  <g class="ic k-av"><circle cx="150" cy="310" r="9"/><path d="M132 340q18-20 36 0"/></g>
+  <text class="lb" x="436" y="98">Story</text>
+  <text class="lb" x="610" y="392" text-anchor="middle">Address</text>
+  <text class="lb" x="324" y="558" text-anchor="end">Release</text>
+  <text class="lb" x="150" y="258" text-anchor="middle">Avatar</text>
+ </svg></figure>
+ <ul class="pillars">
+  <li><svg viewBox="0 0 40 40" class="k-story"><path d="M10 10h20M10 20h20M10 30h12"/></svg>
+   <div><h3>Say it</h3><p>Typed or spoken. It keeps asking until you reach the
+   one sentence you held your breath on.</p></div></li>
+  <li><svg viewBox="0 0 40 40" class="k-addr"><circle cx="20" cy="20" r="9"/><path d="M20 4v6M20 30v6M4 20h6M30 20h6"/></svg>
+   <div><h3>It lands</h3><p>The charge goes to one named
+   <span class="tip" tabindex="0" data-tip="108 somatic addresses, each at a named plexus or nerve, plus 4 field anchors, two above the body and two below. A model, not a scan.">body address</span>.</p></div></li>
+  <li><svg viewBox="0 0 40 40" class="k-rel"><path d="M11 20a9 9 0 0 1 18 0M29 20a9 9 0 0 1-18 0"/></svg>
+   <div><h3>Run the release</h3><p>One sentence, one address, read through to
+   its <span class="tip" tabindex="0" data-tip="A fixed pair of lines at that address: the pattern, then its stated opposite. A formula lowers that address's stored charge when the run ends.">stated opposite</span>.</p></div></li>
+  <li><svg viewBox="0 0 40 40" class="k-av"><circle cx="20" cy="16" r="7"/><path d="M8 32q12-14 24 0"/></svg>
+   <div><h3>Your avatar moves</h3><p>Drawn from the same reading. It only
+   moves when the reading does.</p></div></li>
+ </ul>
+</section>
+
+<section class="sec-c">
+ <span class="eye">What this is not</span>
+ <h2>No couch. No timer. No pep talk.</h2>
+ <ul class="nots">
+  <li><b>Not therapy.</b> No clinician, no treatment plan.</li>
+  <li><b>Not a meditation app.</b> Nothing here runs a clock for its own
+   sake.</li>
+  <li><b>Not a journal.</b> A journal keeps the page. This reads it back to
+   you.</li>
+  <li><b>Not a coach.</b> It has no opinion about your life.</li>
+  <li><b>Not a sensor.</b> It never touches you. It hears what you
+   say.</li>
+  <li><b>Not a personality test.</b> A type is a label. This moves when
+   you do the work.</li>
+ </ul>
+ <div class="three">
+  <div><b>Open</b><span>Every table it reads with sits on the same screen
+   as your reading.</span></div>
+  <div><b>Private</b><span>Your stories stay in your browser unless you
+   choose otherwise, by name, and can take that back.</span></div>
+  <div><b>Checkable</b><span>Say it again next week. See if the weight
+   moved.</span></div>
+ </div>
+</section>
+
+<section class="sec-c">
+ <span class="eye">What you leave with</span>
+ <h2>The sentence. Where it sits. What it costs.</h2>
+ <ul class="figs">
+  <li class="c-addr"><em>Where</em><strong>108 + 4</strong>
+   <span>Named nerves and plexuses, plus 4 field anchors.</span></li>
+  <li class="c-axis"><em>What</em><strong>9 registers</strong>
+   <span>Fear, anger, shame, disgust, apathy, shock, sadness, surprise,
+   anticipation.</span></li>
+  <li class="c-ord"><em>The work</em><strong>1 sentence, 1 address</strong>
+   <span>Read through to its stated opposite. Both sides, in order.</span></li>
+  <li class="c-heart"><em>The proof</em><strong>yours to run</strong>
+   <span>Tell it again next week. If the weight came off, you will see
+   it.</span></li>
+ </ul>
+ <div class="box">
+  <p>It counts what came off. It does not measure your nerves, muscles,
+  hormones or disease, and makes no medical claim. What your life does
+  next is yours.</p>
+ </div>
+ <div class="cta">
+  <a class="btn" href="quiz.html">Take quiz</a>
+  <a class="btn ghost" href="about.html">Read the mission</a>
+ </div>
+ <p class="meta">One file, no account required to try it.</p>
+</section>
+
+<div class="close">
+ <p>Your story has a charge.</p>
+ <p class="last">The charge has an address.</p>
+</div>
+
+<nav class="nav foot-nav"><a href="index.html">What it reads</a>
+ <a href="about.html">About</a>
+ <a href="faq.html">FAQ</a>
+ <a href="buy.html">Tiers</a>
+ <a href="privacy.html">Privacy</a>
+ <a href="terms.html">Terms</a>
+ <a href="quiz.html">Take quiz</a></nav>
+<p class="foot">&copy; 2026 Tula Unified LLC. All rights reserved.</p>
+
+</div></body></html>

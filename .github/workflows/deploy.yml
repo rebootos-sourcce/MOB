@@ -15,7 +15,8 @@ name: deploy
 # the handover rule in CLAUDE.md gives source.html when it is sent to him, so
 # that a build sent as one file and a build served as one file are the same
 # name. Deployed here unchanged: atuned-funnel.html, atuned-quiz.html,
-# atuned-about.html, atuned-buy.html, atuned-faq.html and atuned.html land at
+# atuned-about.html, atuned-buy.html, atuned-faq.html, atuned-product.html
+# and atuned.html land at
 # the root of the Pages project exactly as the funnel already built them, and
 # atuned-funnel.html is copied to index.html so atuned.world itself opens on
 # the funnel, his ruling round LW: "the landing page is the funnel... Atuned
@@ -153,7 +154,7 @@ defaults:
 # pages sat in funnel/legal/, which this file never staged, so atuned.world
 # served no policy at all.
 env:
-  FUNNEL_PAGES: atuned-funnel atuned-quiz atuned-about atuned-buy atuned-faq privacy terms consumer-health-data
+  FUNNEL_PAGES: atuned-funnel atuned-quiz atuned-about atuned-buy atuned-faq atuned-product privacy terms consumer-health-data
 
 jobs:
   # The builds, then every gate that needs no browser. Skipped on a rollback.
@@ -1179,6 +1180,7 @@ jobs:
           cp funnel/dist/atuned-about.html deploy/
           cp funnel/dist/atuned-buy.html deploy/
           cp funnel/dist/atuned-faq.html deploy/
+          cp funnel/dist/atuned-product.html deploy/
           cp funnel/dist/privacy.html deploy/
           cp funnel/dist/terms.html deploy/
           cp funnel/dist/consumer-health-data.html deploy/

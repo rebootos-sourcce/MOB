@@ -54,7 +54,7 @@ uni  = uni.read_text(encoding='utf-8')
 # one of them opens alone.
 OUT = {'index.html':'atuned-funnel.html', 'quiz.html':'atuned-quiz.html',
        'about.html':'atuned-about.html',  'buy.html':'atuned-buy.html',
-       'faq.html':'atuned-faq.html',
+       'faq.html':'atuned-faq.html',       'product.html':'atuned-product.html',
        # THE THREE LEGAL PAGES KEEP THEIR OWN NAMES, 16 October. They are
        # rendered by funnel/legal/render.py and served at atuned.world/privacy,
        # /terms and /consumer-health-data, the addresses the app, Stripe and
