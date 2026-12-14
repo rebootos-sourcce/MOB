@@ -132,7 +132,7 @@ diff --git a/atuned_src/ui/account.js b/atuned_src/ui/account.js
   h+=accGroup('The opening',
 -   accAct('Replay the opening','acob',{btn:'Open it'}));
 +   accAct('Replay the opening','acob',{btn:'Open it'})
-+   +(typeof DEV_SKIP!=='undefined'&&DEV_SKIP?accAct('V2 opening (test record)','acobv2',{btn:'Open preview'}):''));
++   +(typeof DEV_SKIP!=='undefined'&&DEV_SKIP?accAct('V2 opening preview','acobv2',{btn:'Open preview'}):''));
   /* PRACTITIONER MODE, round LL: "Add a practitioner mode to the profile."
      Account and not Display, because it changes what a person is in the
      product, a practitioner with clients, and not how the screen looks; and
