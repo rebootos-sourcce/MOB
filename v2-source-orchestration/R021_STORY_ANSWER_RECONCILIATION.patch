@@ -1,0 +1,60 @@
+diff --git a/atuned_src/engine/schema.js b/atuned_src/engine/schema.js
+--- a/atuned_src/engine/schema.js
++++ b/atuned_src/engine/schema.js
+@@ -661,5 +661,49 @@
+   Object.keys(m).forEach(function(k){p.meter[k]=m[k];}); n++;});
+  return n;}
++/* V2 review: reconcile only exact story confirmations changed since our read.
++   Stage all changes before applying them. Ambiguous or competing edits refuse
++   the save. This is not a cross-tab transaction or a replacement for pPersist. */
++function storeMergeStoryAnswers(prior,seen){
++ var disk,base;
++ try{disk=JSON.parse(prior);base=JSON.parse(seen||'[]');}catch(e){return false;}
++ function index(list){
++  if(!Array.isArray(list))return null;
++  var out=Object.create(null),profiles=Object.create(null);
++  for(var i=0;i<list.length;i++){
++   var p=list[i]; if(!p||typeof p.id!=='string'||!p.id)continue;
++   if(profiles[p.id])return null; profiles[p.id]=true;
++   var rows=p.story&&p.story.entries;
++   if(!Array.isArray(rows))continue;
++   for(var j=0;j<rows.length;j++){
++    var e=rows[j]; if(!e||typeof e.t!=='string')continue;
++    var k=JSON.stringify([p.id,e.t]); if(out[k])return null;
++    var ob,errs=[];
++    if(e.ob!==undefined){ob=vEntryOb(errs,'story.ob',e.ob);if(!ob||errs.length)return null;}
++    out[k]={entry:e,ob:ob};
++   }
++  }
++  return out;
++ }
++ var d=index(disk),b=index(base),l=index(PROFILES);
++ if(!d||!b||!l)return false;
++ var changes=[],keys=Object.keys(Object.assign(Object.create(null),b,d));
++ function sig(x){return x&&x.ob!==undefined?JSON.stringify([x.entry.text,x.ob]):null;}
++ for(var i=0;i<keys.length;i++){
++  var k=keys[i],remote=d[k],before=b[k],local=l[k];
++  var ds=sig(remote),bs=sig(before),ls=sig(local);
++  if(ds===bs)continue;
++  if(!remote){if(local)return false;continue;}
++  if(!local||local.entry.text!==remote.entry.text)return false;
++  if(ls===ds)continue;
++  if(ls!==bs||(before&&before.entry.text!==remote.entry.text))return false;
++  changes.push({entry:local.entry,answer:remote.ob});
++ }
++ changes.forEach(function(c){
++  if(c.answer===undefined)delete c.entry.ob;
++  else c.entry.ob=JSON.parse(JSON.stringify(c.answer));
++ });
++ return true;
++}
+ function pPersist(){
+  if(!STORE_BOUND){ SAVE_OK=false; SAVE_ERR='NoStore'; return false; }
+  /* the one copy of a store nobody could read is still under the key */
+@@ -678,5 +722,6 @@
+     else's work to keep, and a single tab saves exactly what it saved before. */
+  if(STORE_SEEN_SET&&prior!==STORE_SEEN&&prior!==null&&prior!==undefined){
++  if(!storeMergeStoryAnswers(prior,STORE_SEEN)){SAVE_OK=false; SAVE_ERR='StoryAnswerConflict'; return false;}
+   storeMergeMeters(prior,STORE_SEEN); STORE_SEEN=prior;}
+  /* POINTS SETTLE ON EVERY DURABLE WRITE (engine/progress.js), for the record
+     in hand only, and never on a worked example. A settle that cannot apply
