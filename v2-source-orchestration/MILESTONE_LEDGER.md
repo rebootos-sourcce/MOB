@@ -1,5 +1,5 @@
 # ATÜNED V2 — milestone ledger
-Round 011 | 2026-12-14 | draft PR #351 | owner Lance Powell
+Round 012 | 2026-12-14 | draft PR #351 | owner Lance Powell
 Scoring: 30 equal-weight, evidence-backed checkpoints across six milestones. A checked checkpoint means the specifically named deliverable is present; it does not mean product acceptance. A milestone is accepted only at 5/5 and with its production gates verified. This is a newly fixed denominator, not a measured percentage of engineering effort or estimated launch readiness. Round 009 retrospectively scored against these same criteria: 11/30 (36.7%); Round 010: 15/30 (50%). Production milestones certified: 0/6. Update each round, preserve checkpoint IDs and prior counts; changes to scope must be explicit. Do not equate cumulative assertions with coverage.
 
 | Milestone | R009 | R010 | Percent | Remaining gate |
@@ -96,3 +96,13 @@ Source baseline: engine/schema.js pPersist 663, pSave 758, pSnap 783, pImport 27
 1. Storage: complete manifest inventory in bounded batches or real checkout; isolate transactional store fixture proving competing actions/revision, import rollback and migration recovery. Review strategy and obtain exact writer lease before product migration.
 2. SOURCE: extend joined candidate through separate explicit accepted protocol/ritual/event/behavioral evidence using existing engine; validate refusal/replay/no automatic schedule. Actual Journal lease remains protected.
 3. QA: independently re-run exact-head suite and full canonical gates where runner permits; scope browser/device harness; submit a concise review packet for Claude with actual proposed source boundaries and no acceptance claim. Do not merge/deploy.
+
+## Round 012 — transaction fixture, lifecycle ticket, independent review packet
+- Transaction fixture final commit 70b969794f0f7ba02908f39d6fb4f74f9f1cea0f, 26/26; isolated in-memory queue, migration abort, concurrent revisions, cross-profile/unscoped removal refusal, ambiguous receipt reconciliation. No actual durable shared writer; create/delete/sync migration remains open.
+- Lifecycle ticket final commit f1225ad399ca048c1c755cf2b2bc9cb0bd059010, 27/27; real engine + simulated host, explicit separate protocol/ritual/event actions and user effect feedback (including no change), stale and replay refusal. Completed event required for this narrow feedback path; no automatic outcomes or durable writes. Becoming lifecycle proven in fixture, not entire release lifecycle.
+- Consolidated runner 84400c33227a1003f8bd0bcdbc164399f87aa5c6, 244/244 at candidate source snapshot f1225ad; original real-engine fixture re-executed 34/34. Total 278/278 (53 new), JS runtime using engine blob 687e1c20bc9797d5e69295f3fdd66ddeedea8039. Full Node CLI, product and browser gates not executed.
+- Manifest scanner 46bec56fccf5c469070a767ae1addde0d5e0616c (written, full checkout execution pending); review packet 2d970d27503ed364810287e70efc5f1c6d9fda04 requests Claude's actual baseline gates, writer roster and lease confirmation. Main moved by board-only commit 95e00c7f; no product overlap observed. No production file, schema, CI, budget, main or deployment change.
+- Fixed milestone score remains 15/30 (50%), 0/6 accepted. No credit for simulations toward production checkpoints. Prioritize approved real integration rather than multiplying fixtures.
+
+## Round 013 three-wide
+A: isolated concrete transaction adapter and browser harness, after review of writer roster; B: complete release acceptance/lifecycle and preserve separate evidence; C: onboarding UI route/state contract (Discover/Play/Flow/Embody, skip/back/resume, Body context) plus independent gate results. See ROUND_012_REVIEW.md. Production writer and Journal lease remain hard gates.
