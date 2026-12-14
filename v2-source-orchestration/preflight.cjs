@@ -7,7 +7,7 @@
  * and explicit selection. Never supply these flags from model output.
  * The current Journal stores seat verdicts, not exact pattern confirmations;
  * those cannot promote a story to a confirmed address. Onboarding ob.yes
- * already supports exact addresses. No new graph, evidence, ritual writer,
+ * or an explicit confirmed edge in existing p.trace can support exact addresses. No new graph, evidence, ritual writer,
  * or endpoint; this gate only allows a proposal, never a mutation.
  * Dependency-injected synthetic tests: node v2-source-orchestration/preflight.cjs
  * Full real-engine and browser gates remain required before integration.
@@ -34,15 +34,18 @@ function preflight(req, engine) {
     if (engine.srcSafe(e.text)) return refuse('story_held');
     const ob = e.ob;
     if (ob && Array.isArray(ob.no) && ob.no.includes(req.patternId)) return refuse('pattern_rejected');
-    if (!ob || !Array.isArray(ob.yes) || !ob.yes.includes(req.patternId)) return refuse('exact_pattern_confirmation_required');
+    const from = 'story:' + req.storyId, to = 'pattern:' + req.patternId;
+    const matches = x => x && x.from === from && x.to === to && x.edge === 'supports' && x.src === 'user_confirmed';
+    const mirrorYes = !!(ob && Array.isArray(ob.yes) && ob.yes.includes(req.patternId));
+    const storedYes = !!(p.trace && Array.isArray(p.trace.edges) && p.trace.edges.some(matches));
+    if (!mirrorYes && !storedYes) return refuse('exact_pattern_confirmation_required');
     const g = engine.traceFromRecord(p, []);
     if (!g || !Array.isArray(g.nodes) || !Array.isArray(g.edges) || !Array.isArray(g.refused)) return refuse('invalid_graph');
-    const from = 'story:' + req.storyId, to = 'pattern:' + req.patternId;
     if (g.refused.length || (g.gaps || []).some(x => x && x.story === from && ['unread','no_text','undated'].includes(x.kind))) return refuse('graph_refused');
     const edges = engine.traceStorySupportReadEdges(g,p);
     if (!Array.isArray(edges)) return refuse('invalid_graph');
     if (!g.nodes.some(n => n && n.type === 'pattern' && String(n.id) === String(req.patternId))) return refuse('unknown_pattern');
-    if (!edges.some(x => x && x.from === from && x.to === to && x.edge === 'supports' && x.src === 'user_confirmed' && x.yes === true)) return refuse('confirmation_not_current');
+    if (!edges.some(x => matches(x) && (storedYes || (mirrorYes && x.yes === true)))) return refuse('confirmation_not_current');
     return {ok:true, status:'eligible_for_proposal', profileId:p.id, storyId:req.storyId, patternId:req.patternId, objective:req.objective, writeAuthority:'NONE'};
   } catch (_) { return refuse('engine_read_failed'); }
 }
@@ -75,6 +78,12 @@ function runTests(preflight) {
   check('rejection','pattern_rejected',r=>r.profile.story.entries[0].ob.no=[12]);
   check('seat yes not address yes','exact_pattern_confirmation_required',r=>{delete r.profile.story.entries[0].ob;r.profile.story.entries[0].verdicts=[{seat:'heart',v:'yes'}]});
   check('different pattern','exact_pattern_confirmation_required',r=>r.profile.story.entries[0].ob.yes=[13]);
+  const stored = r => {delete r.profile.story.entries[0].ob; r.profile.trace={edges:[{from:'story:'+t,to:'pattern:12',edge:'supports',src:'user_confirmed'}]};};
+  check('stored exact confirmation','eligible',stored,e=>{const f=e.traceFromRecord;e.traceFromRecord=()=>{const g=f();delete g.edges[0].yes;return g}});
+  check('stored edge filtered','confirmation_not_current',stored,e=>e.traceStorySupportReadEdges=()=>[]);
+  check('stored proposal not confirmation','exact_pattern_confirmation_required',r=>{stored(r);r.profile.trace.edges[0].src='proposed'});
+  check('stored edge cannot override explicit no','pattern_rejected',r=>{stored(r);r.profile.story.entries[0].ob={no:[12]}});
+  check('stored edge cannot override inferred read','confirmation_not_current',stored,e=>{const f=e.traceFromRecord;e.traceFromRecord=()=>{const g=f();g.edges[0].src='inferred';return g}});
   check('filtered correction','confirmation_not_current',null,e=>e.traceStorySupportReadEdges=()=>[]);
   check('inferred edge','confirmation_not_current',null,e=>{const f=e.traceFromRecord;e.traceFromRecord=()=>{const g=f();g.edges[0].src='inferred';return g}});
   check('unmarked edge','confirmation_not_current',null,e=>{const f=e.traceFromRecord;e.traceFromRecord=()=>{const g=f();delete g.edges[0].yes;return g}});
