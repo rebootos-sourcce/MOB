@@ -20,7 +20,9 @@ function memoryStore(validate){
   if(!intent||!host||host.own!==true||host.profileId!==intent.profileId||host.session!==intent.session||!host.confirm(intent))return no('unauthorized');
   if(intent.revision!==current.revision)return no('stale_revision');
   if(!current.records.some(x=>x.id===intent.profileId))return no('profile_missing');
-  let draft;try{draft=mutate(copy(current.records));if(!good(draft))return no('invalid_candidate');}catch(_){return no('mutation_refused');}
+  let draft;try{draft=mutate(copy(current.records));if(!good(draft))return no('invalid_candidate');
+  // This fixture supports own-record updates only; create/delete/sync need separately reviewed intents.
+  if(draft.length!==current.records.length||current.records.some(x=>!draft.some(y=>y.id===x.id))||current.records.some(x=>x.id!==intent.profileId&&JSON.stringify(x)!==JSON.stringify(draft.find(y=>y.id===x.id))))return no('scope_violation');}catch(_){return no('mutation_refused');}
   if(fail)return no('transaction_aborted');
   current={revision:current.revision+1,records:copy(draft)};
   if(ambiguous)return {...no('reconcile_required'),unknownCommit:true};
@@ -32,7 +34,7 @@ async function tests(){
  let n=0;const ck=(x,s)=>{if(!x)throw Error(s);n++},s=memoryStore(x=>Number.isInteger(x.n)&&x.n>=0),raw=JSON.stringify([{id:'p',n:0},{id:'q',n:1}]),session={},host={own:true,profileId:'p',session,confirm:i=>i.gesture==='yes'},i=revision=>({profileId:'p',session,revision,gesture:'yes'}),add=xs=>{xs[0].n++;return xs;};
  ck(!(await s.migrate(raw)).ok,'active legacy writer');ck(!(await s.migrate('bad',{quiescent:true})).ok,'corrupt');ck(!(await s.migrate(raw,{quiescent:true,fail:true})).ok&&!s.read(),'interrupted migration');ck((await s.migrate(raw,{quiescent:true})).ok,'migration');ck(s.backup()===raw,'immutable legacy backup');ck(!(await s.migrate(raw,{quiescent:true})).ok,'duplicate migration');
  const both=await Promise.all([s.transact(i(0),host,add),s.transact(i(0),host,add)]);ck(both[0].ok&&both[1].reason==='stale_revision','competing writes');ck(s.read().records[0].n===1,'no lost overwrite');ck((await s.transact(i(1),host,add)).ok,'fresh intent');ck(s.read().records[0].n===2,'second action');ck(!(await s.transact(i(2),{...host,session:{}},add)).ok,'session');ck(!(await s.transact(i(2),{...host,profileId:'q'},add)).ok,'profile');ck(!(await s.transact({...i(2),gesture:'no'},host,add)).ok,'gesture');
- const snap=JSON.stringify(s.read());ck(!(await s.transact(i(2),host,x=>[...x,x[0]])).ok,'duplicate imported ID');ck(!(await s.transact(i(2),host,x=>{x[0].n=-1;return x;})).ok,'invalid import');ck(!(await s.transact(i(2),host,()=>{throw Error('abort')})).ok,'mutator throws');ck(!(await s.transact(i(2),host,add,{fail:true})).ok,'transaction abort');ck(JSON.stringify(s.read())===snap,'all failures atomic');
+ const snap=JSON.stringify(s.read());ck((await s.transact(i(2),host,x=>{x[1].n++;return x;})).reason==='scope_violation','cross-profile mutation');ck((await s.transact(i(2),host,x=>x.filter(y=>y.id==='p'))).reason==='scope_violation','unscoped deletion');ck(!(await s.transact(i(2),host,x=>[...x,x[0]])).ok,'duplicate imported ID');ck(!(await s.transact(i(2),host,x=>{x[0].n=-1;return x;})).ok,'invalid import');ck(!(await s.transact(i(2),host,()=>{throw Error('abort')})).ok,'mutator throws');ck(!(await s.transact(i(2),host,add,{fail:true})).ok,'transaction abort');ck(JSON.stringify(s.read())===snap,'all failures atomic');
  const x=await s.transact(i(2),host,add,{ambiguous:true});ck(x.unknownCommit&&x.reason==='reconcile_required','uncertain receipt');ck(s.read().revision===3&&s.read().records[0].n===3,'readback reconciles');ck(!(await s.transact(i(2),host,add)).ok,'blind replay refused');let c=s.read();c.records[0].n=99;ck(s.read().records[0].n===3,'read copies');ck(s.backup()===raw,'backup preserved');ck(s.read().records[1].n===1,'unrelated record preserved');return {passed:n,failed:0};
 }
 module.exports={memoryStore,tests};
