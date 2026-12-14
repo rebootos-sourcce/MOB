@@ -20,6 +20,7 @@ echo "Source commit $COMMIT; worktree $WORK; evidence $LOG"
  git diff --check
  ./atuned_src/BUILD.sh
  ./atuned_src/BUILD-engine.sh
+ node v2-source-orchestration/r020-save-regression.cjs
  node v2-source-orchestration/r019-receipt-parity.cjs
  node v2-source-orchestration/r019-browser.cjs
  node tests/onboarding2.js
