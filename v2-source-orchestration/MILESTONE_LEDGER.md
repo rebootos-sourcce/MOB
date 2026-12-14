@@ -118,3 +118,12 @@ A: execute concrete IndexedDB harness and full writer scan on approved runner; r
 
 ## Round 014 strategy reset — blocked integration, not completed build
 Audit: R010–R013 remained 15/30 (50%) while executed candidate checks rose 207→325. 43 ahead commits, no product source change before reset. Fixed denominator preserved. INTEGRATION_RECOVERY_PLAN.md (f90be4feea1a79637c08b42bbae7c85f6f7efd6d) supersedes R014 prototype-first sequencing: five checkpoint-closing waves, three named integration lanes, real runner and lease handoff. Wave targets 18/30, 21/30, 25/30, 29/30, 30/30; not achieved counts. No new assertions or checkpoints claimed this reset. Production certification still 0/6. Further generic fixture expansion paused; report actual integration or named blocker. Claude production-manager action requested in mailbox; no accepted assignment assumed.
+
+## Round 015 — graph integration patch prepared
+R015 patch commit 2719bd0b57d3c121d8ae6559289cd1fd83bea567; three target files, no application to atuned_src. Existing 17 checks re-executed per mailbox, no new assertions counted. No new fixed checkpoint.
+
+## Round 016 — three-wide source integration review
+- A: confirmed onboarding's own pSave and unload/draft flush path, plus Journal, ritual, release, graph editor and sync callers; added to named writer migration roster. Full inventory and shared-writer runner remain blocked.
+- B: three R015 hunks reconstructed exactly (3/3); minimal existing Avatar test-caller regression reproduced: ready on baseline, unavailable after patch with legacy dependencies, ready with fixture-only new dependencies. Requires coordinated caller/test updates and conflict/count/Next review. No product source applied, no full test run.
+- C: mapped actual TABDEF, setTab, first landing, and existing durable journeyWalk/obResume state. Reuse existing host, no second router/persistence or altered V1 exit/replay semantics. Real UI acceptance pending.
+- Source-pinned review and actionable Claude handoff: WAVE1_EXECUTION_REVIEW_R016.md, 05584c524dbe9a7c21ace21ac294b2798c8721b3. Fixed score 15/30 (50%), delta 0; 0/6 certified. Prior 325 candidate checks unchanged; R016 patch applicability/probe reported separately. Next round requires actual scope claims and real checkout execution, not further general fixture expansion.
