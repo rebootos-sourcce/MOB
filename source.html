@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v84 7ad9ba7c 2026-12-13 23:10"><head><meta charset="utf-8">
+<html lang="en" data-build="v88 baf50718 2026-12-14 01:37"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -14088,7 +14088,7 @@ body.punch .en-rail .fb-b{border-color:transparent;box-shadow:none}
    <button type="button" class="secb" data-sec="flow" aria-pressed="false"
     title="Flow. Ritual sets what you will do. Accountability shows what you did."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.2c1.5-1.6 3-1.6 4.5 0s3 1.6 4.5 0 3-1.6 4.5 0 3 1.6 4.5 0M3 14.8c1.5-1.6 3-1.6 4.5 0s3 1.6 4.5 0 3-1.6 4.5 0 3 1.6 4.5 0"/></svg><span class="sn">Flow</span></button>
    <button type="button" class="secb" data-sec="embody" aria-pressed="false"
-    title="Embody. Knowledge base, Summary, Intake and Analytics."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.8" r="2.3"/><path d="M3.6 4.4c1.7 4.9 4.5 7.4 8.4 7.4s6.7-2.5 8.4-7.4M12 11.8v4.4M7.4 21c1.2-3.2 2.7-4.8 4.6-4.8s3.4 1.6 4.6 4.8"/></svg><span class="sn">Embody</span></button>
+    title="Embody. Knowledge base, Summary, Intake, Analytics, Achievements."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.8" r="2.3"/><path d="M3.6 4.4c1.7 4.9 4.5 7.4 8.4 7.4s6.7-2.5 8.4-7.4M12 11.8v4.4M7.4 21c1.2-3.2 2.7-4.8 4.6-4.8s3.4 1.6 4.6 4.8"/></svg><span class="sn">Embody</span></button>
    <!-- PRACTITIONER, round LL, and shut in the document. His words: "If I turn
         it on, it adds a new tab item called practitioner." The switch is in
         Account and is off on every profile until turned on, so the door is
@@ -96514,6 +96514,14 @@ function avInspPaint(st){
  if(typeof avhStage==='function')st=avhStage(st);
  el.classList.toggle('avin-was',!!st.past);
  var dr=AV.drill&&AV.drill.sub===AV.sub;
+ /* THE QUESTIONS WENT WITH THE PAINT, 13 December. renderAvatar sends the
+    intake host home before its own paint, then avShowIntake puts it back in
+    this menu's #avqslot, and this paint wrote over it. A second press on the
+    Questions face, the one already open, was enough: #iqbody left the
+    document and the questions were gone for the rest of the session, on this
+    face and on the Intake page. Found by tests/functional.js, round PP. The
+    host goes home first here too, and avShowIntake below puts it back. */
+ var iqb=document.getElementById('iqbody'); if(iqb&&el.contains(iqb))avIqHome();
  el.innerHTML=dr?avDrillHTML():avInspHTML(st);
  var bk=el.querySelector('[data-avidback]');
  if(bk)bk.onclick=function(){AV.drill=null; avInspPaint(avState());
@@ -141277,5 +141285,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010656340"></div>
+<div id="eof" hidden data-len="010656963"></div>
 </body></html>
