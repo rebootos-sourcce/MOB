@@ -1,0 +1,103 @@
+name: Guide four native interaction loops
+on:
+  push:
+    branches: ['guide/four-native-loops-20261214']
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/guide-browser" playwright@1.51.1
+          "$RUNNER_TEMP/guide-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Capture native four-lane demonstrations
+        env:
+          NODE_PATH: ${{ runner.temp }}/guide-browser/node_modules
+        run: |
+          node <<'JS'
+          const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),{pathToFileURL}=require('url');
+          const out='guide-loops';fs.mkdirSync(out,{recursive:true});
+          const manifest={commit:process.env.GITHUB_SHA,source:'source.html',data:'Built-in worked example and isolated synthetic demonstration profile; all HTTP blocked',lanes:[],failures:[]};
+          (async()=>{
+            const b=await chromium.launch();
+            const story='I feel overwhelmed when my boss criticizes me. My chest tightens and I go quiet. I am afraid I will disappoint everyone.';
+            async function lane(id,fn){
+              const dir=out+'/'+id;fs.mkdirSync(dir,{recursive:true});let n=0;const actions=[];
+              const c=await b.newContext({viewport:{width:1600,height:1000},reducedMotion:'no-preference'});
+              try{
+                const p=await c.newPage();await p.route(/^https?:\/\//,r=>r.abort());
+                await p.addInitScript(()=>{window.SIGHT_PLAN={tier:'four',status:'active'};});
+                await p.goto(pathToFileURL(path.resolve('source.html')).href+'?dev=1');
+                await p.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:30000});
+                await p.evaluate(()=>{if(typeof OB!=='undefined'&&OB.open&&typeof obClose==='function')obClose();});
+                const frames=async(label,count=8)=>{actions.push(label);for(let i=0;i<count;i++){await p.screenshot({path:dir+'/'+String(n++).padStart(3,'0')+'.jpg',type:'jpeg',quality:88});await p.waitForTimeout(120);}};
+                const click=async sel=>{const l=p.locator(sel+':visible').first();if(!await l.count())throw Error('Missing visible control '+sel);await l.click({timeout:5000});};
+                const seed=()=>p.evaluate(t=>{loadP(0);for(const x of [t,'I feel lonely and afraid of abandonment. My throat tightens when I need to speak.']){ST_TEXT=x;ST_PARSED=parseStory(x);stCommit();}compute();},story);
+                await fn({p,frames,click,seed});
+                manifest.lanes.push({id,frames:n,actions,ok:true});
+              }catch(e){manifest.failures.push({id,error:String(e.message),frames:n,actions});console.error(id,e.message);}
+              finally{await c.close();}
+            }
+            try{
+              await lane('field',async({p,frames,click})=>{
+                await p.evaluate(()=>{const i=PEOPLE.findIndex(x=>x.nm==='James');loadP(i);setTab(TAB.FIELD);render();});
+                await p.waitForTimeout(1500);await frames('Loaded Field',6);
+                await click('button[aria-label="Open the tools"]');await frames('Open Field tools',5);
+                await click('[data-fb="depth"]');await frames('Open depth menu',5);
+                const menu=p.getByRole('menuitem').filter({hasText:/Charge|Patterns/}).first();
+                if(await menu.count()&&await menu.isVisible())await menu.click();
+                else {const x=p.getByText('Charge',{exact:true}).filter({visible:true}).last();if(await x.count())await x.click({timeout:4000});else throw Error('Depth option missing');}
+                await frames('Change depth',13);
+              });
+              await lane('story',async({p,frames,click})=>{
+                await p.evaluate(()=>{loadP(0);setTab(TAB.STORY);render();});
+                await p.waitForTimeout(600);
+                if(!await p.locator('#sttext:visible').count())await click('#sttype');
+                await frames('Open story input',5);
+                const ta=p.locator('#sttext');
+                for(const chunk of ['I feel overwhelmed when my boss criticizes me.',' My chest tightens and I go quiet.',' I am afraid I will disappoint everyone.']){
+                  await ta.fill((await ta.inputValue())+chunk);await frames('Pattern candidates emerge from written words',7);
+                }
+                const parsed=await p.evaluate(()=>ST_PARSED?.imprints?.length||0);
+                if(!parsed)throw Error('No candidate imprints found');
+                await frames('Candidate reading: '+parsed+' imprints',7);
+              });
+              await lane('release',async({p,frames,seed})=>{
+                await seed();
+                await p.evaluate(()=>{setTab(TAB.FIELD);render();const nodes=W.filter(n=>n.sq>=1).sort((a,b)=>b.sq-a.sq).slice(0,3);if(!nodes.length)throw Error('No release candidates');relPick(nodes.map(n=>n.i));if(!RUN.open)throw Error('Release did not open');RUN.dose=6;RUN.plan=relPlan();relRender();});
+                await frames('Release setup',5);
+                const pair=await p.evaluate(()=>{const rows=RUN.plan.map((_,i)=>({i,at:relAt(i)}));const a=rows.find(x=>x.at&&x.at.ch[2]!=='truth');const t=rows.find(x=>x.at&&x.at.ch[2]==='truth'&&a&&x.at.n.i===a.at.n.i);if(!a||!t)throw Error('Release/reframe pair missing');relTicker(false);RUN.phase='run';RUN.paused=true;RUN.idx=a.i;RUN.pass=0;relRender();return [a.i,t.i];});
+                await frames('Release statement',9);
+                await p.evaluate(i=>{RUN.idx=i;RUN.pass=0;relRender();},pair[1]);
+                await frames('Paired coherent reframe',12);
+              });
+              await lane('ritual-builder',async({p,frames,click,seed})=>{
+                await seed();await p.evaluate(()=>{setTab(TAB.RITUAL);render();ritRender();});
+                await p.waitForTimeout(1000);await frames('Ritual Builder and suggested practices',5);
+                const tile=p.locator('button.rv-tile[data-act="pick"]:visible:not(.rv-on)').first();
+                if(!await tile.count())throw Error('No available practice tile');
+                await tile.click();await frames('Select a practice',9);
+                const save=p.locator('#ritsave:visible:not([disabled])');
+                if(!await save.count())throw Error('No enabled Start');
+                await save.click();await frames('Start scheduled practice',12);
+              });
+            }finally{await b.close();fs.writeFileSync(out+'/manifest.json',JSON.stringify(manifest,null,2));}
+            console.log(JSON.stringify(manifest));
+            if(manifest.failures.length)process.exitCode=1;
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atuned-guide-four-native-loops
+          path: guide-loops/
+          retention-days: 14
+          if-no-files-found: error
