@@ -6717,22 +6717,48 @@ body.tab-story.st-full #stsrc:empty{display:none}
 .qr-block{--qr-on:color-mix(in srgb,#fff 90%,var(--root));
  display:flex;flex-direction:column;gap:6px;padding:8px 9px;
  background:var(--root);border-radius:var(--r-s)}
-/* the title, inside the red, in its on-red colour. was screen-reader-only */
+/* ITS OWN CARD, 14 December, his words: Quick Release "feels like it's
+   embedded in the release one as opposed to being its own separate element."
+   The block left .st-rl for its own host, #strelqr, above it in .imps-r, so
+   it lost the frame it borrowed: .st-rl's 14/16 padding and its 1px ring and
+   long soft shadow. It carries the same three now, in its own red, so it
+   reads as a card standing beside the Release card and not as a smear of
+   colour on the page. The 12 between the two cards is .imps-r's own gap. */
+#strelqr{flex:0 0 auto}
+#strelqr:empty{display:none}
+#strelqr .qr-block{gap:10px;padding:14px 16px;
+ box-shadow:0 0 0 1px color-mix(in srgb,#000 18%,var(--root)),
+  0 18px 60px -18px color-mix(in srgb,var(--root) 50%,transparent)}
+/* the title, inside the red, in its on-red colour. was screen-reader-only,
+   then an 11.5 eyebrow; a card's name now, 14 December, at the 20 the
+   Release lockup's own h3 is set at (.st-mk h3), so the two cards' names
+   stand at one size, the red one carried by weight rather than by a size
+   the column has nowhere else */
 .qr-lb{display:block;margin:0 1px;font-size:11.5px;font-weight:600;letter-spacing:.04em;
  line-height:1.2;color:var(--qr-on)}
-.qr-bar{display:flex;align-items:center;gap:8px;min-width:0;padding:4px 6px;
- background:color-mix(in srgb,var(--root) 72%,#000);
+#strelqr .qr-lb{font-size:20px;font-weight:600;letter-spacing:0;line-height:1.15}
+/* THE BAR MATCHES RELEASE'S OWN BUTTON, 14 December (polish pass): 3/7
+   padding round a 44 tap target and its 1px border comes to 52 tall, the
+   exact height of .st-go below, so the column opens on Quick Release and
+   closes on Run Release at one control height, not two. The 7 horizontal
+   is not arbitrary: tests/quick-release-browser.js holds the inset equal
+   to the 8px gap between the mark, field and Go (symmetry in space, 16
+   November), and 7 plus the 1px border is that 8. The fill is darker too
+   (62% against 72%), which the placeholder and typed text both need once
+   the bar sits inside its own padded card instead of flush in the frame. */
+.qr-bar{display:flex;align-items:center;gap:8px;min-width:0;padding:3px 7px;
+ background:color-mix(in srgb,var(--root) 62%,#000);
  border:1px solid color-mix(in srgb,#000 18%,var(--root));border-radius:var(--r-xs);
  transition:border-color var(--t-micro) var(--ease-out)}
 .qr-bar:focus-within{border-color:var(--qr-on)}
-/* the boundary between the two regions, even space on both sides (symmetry) */
-.st-reldiv{height:1px;background:var(--edge);margin:16px 0;border:0}
-/* the ordinary Release's own eyebrow, muted so it reads apart from the red block */
-.st-releb{display:block;margin:0 2px 8px;font-size:11.5px;font-weight:600;
- letter-spacing:.04em;line-height:1.2;color:var(--mid)}
+/* .st-reldiv and .st-releb, the hairline and the muted Release eyebrow that
+   split the two regions inside one card, went with the shared card, 14
+   December: the two are separate cards now and Release keeps its lockup */
+/* 20, matching the card's own title icon, not the 22 it drew at beside the
+   old screen-reader-only label */
 .qr-mark,.qr-go{flex:none;display:grid;place-items:center;width:var(--tap);height:var(--tap);padding:0;
  background:transparent;border:0;border-radius:999px;color:var(--qr-on);cursor:help}
-.qr-mark svg,.qr-go svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;
+.qr-mark svg,.qr-go svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;
  stroke-linecap:round;stroke-linejoin:round}
 .qr-mark{color:var(--qr-on)}
 /* Go is a ring round its arrow, the house's ring and never a fill */
@@ -6745,7 +6771,10 @@ body.tab-story.st-full #stsrc:empty{display:none}
 .qr-panel .qr-bar input[type=text]{flex:1 1 auto;min-width:0;height:var(--tap);padding:0 4px;background:transparent;border:0;
  color:var(--qr-on);font:inherit;font-size:15px}
 .qr-panel .qr-bar input[type=text]:focus{outline:none}
-.qr-panel .qr-bar input::placeholder{color:color-mix(in srgb,var(--qr-on) 60%,transparent)}
+/* 72 against the bar's new 62% fill measures to roughly 4.65:1, where 60
+   against the old 72% fill measured roughly 3.21:1 and failed; typed text
+   (var(--qr-on) itself) rises with it, roughly 6.06:1 to 7.39:1 */
+.qr-panel .qr-bar input::placeholder{color:color-mix(in srgb,var(--qr-on) 72%,transparent)}
 .qr-note{margin:0 2px;font-size:.78rem;line-height:1.4;color:var(--mid)}
 
 /* THE SUMMARY PANEL, 12 November. His words: dark black, a touch darker than
@@ -9833,7 +9862,13 @@ body.tab-imprints:not(.imp-sel) #rcol{display:none}
  body.tab-imprints #imps{display:flex!important;flex-direction:column;padding:12px 16px;overflow:visible;gap:12px}
  /* 122 is the bar above the stage, measured at 390 by 844 (#stage's top);
     36 is this page's own two gutters and its gap. So Run's foot lands
-    inside the first screen with the bank as tall as that allows. */
+    inside the first screen with the bank as tall as that allows.
+    NOT TRUE SINCE 5 DECEMBER, AND LEFT, 14 December. Once Quick Release
+    drew on every profile the Release card grew past 310 and Run left the
+    first screen; it now stands in its own card above a 400 Release (the
+    phone rule further down). Keeping Run on screen would take the bank
+    under its own 240 floor, so the 310 here is kept as the bank's size and
+    no longer promises where Run lands. */
  #imps .imps-l{flex:0 0 auto;max-height:calc(100svh - 122px - 310px - 36px);min-height:240px}
  #imps .imps-r{flex:0 0 auto}}
 body.tab-energy #emap{display:flex!important;z-index:5}
@@ -10452,14 +10487,23 @@ body.tab-ritual:not(.lshut) #rit .rv-addx{display:none}
     The fixed 310 holds for the reason above. Pace and Patterns stay shown,
     because no focus is left to bring them back; the rings scroll in
     .st-rlmid as they always have. */
- #imps .st-rl{gap:10px;padding:12px;height:310px;min-height:310px;flex:0 0 auto}
- /* The Quick Release preview adds a complete control group. Let the personal
-    card grow with it, instead of clipping its controls behind the ordinary
-    footer. Worked examples keep the native 310px card. Long native picks
-    still scroll in their own bounded list. */
- #imps .st-rl:has(.qr-panel){height:auto}
- #imps .st-rl:has(.qr-panel)>.st-rlmid{flex:0 0 auto;overflow:visible}
- #imps .st-rl:has(.qr-panel) .st-rings{max-height:150px;overflow-y:auto}
+ #imps .st-rl{gap:10px;padding:12px;height:400px;min-height:400px;flex:0 0 auto}
+ /* THE :has(.qr-panel) GROWTH IS GONE, AND 310 BECAME 400, 14 December.
+    Quick Release sat inside this card, so the card grew to auto height to
+    keep its bar from clipping behind the footer, and since 5 December the
+    bar drew on every profile, so that auto height was the only one any
+    phone saw; it also gave the rings a 150 window (.st-rings max-height).
+    Quick Release is its own card now (#strelqr), so .st-rl never contains
+    .qr-panel and those three rules could never match again. Falling back to
+    the bare 310 above was measured at 390 with four rows offered: the
+    header 24, the footer 145, and 97 left for the question and the rings,
+    about one row and a sliver, a worse Release than the day before. 400 is
+    fixed, so the column is still one size whatever it holds (the stfull
+    lesson above), and it gives the question and the rings back most of the
+    window they had. The quick card takes its own height off its content;
+    its padding steps to the 12 this card uses on the phone, so the two
+    insets agree. */
+ #strelqr .qr-block{padding:12px}
  /* Found by tests/collide.js, a real browser Chromium check: on a 390 by 844
     phone, the gated preview's own Quick Release button landed with its
     centre a fraction of a pixel inside the raw page edge, which
@@ -10470,8 +10514,6 @@ body.tab-ritual:not(.lshut) #rit .rv-addx{display:none}
  /* the card's padding is gone with the card, 13 December: the bar carries
     its own even inset (.qr-bar), the same at every width */
  #imps .qr-panel{gap:5px}
- /* the divider keeps even space on the phone too, a touch tighter */
- #imps .st-reldiv{margin:12px 0}
  #imps .st-rings{margin:4px 0 0}
  #imps .st-go{margin:0;min-height:48px}
  .src-open,.src-q{font-size:18px}

@@ -1165,7 +1165,11 @@ function qrPanelHtml(profile,limit,n,draft){
   /* the flat red block: the title above the field, the darker field below it
      (FLAT RED, A TITLE, A DARKER FIELD, head.html, 13 December round 2) */
   +'<div class="qr-block">'
-  +'<label class="qr-lb" for="qr-text">Quick release</label>'
+  /* A PRINTED TITLE, 14 December: Quick Release has its own card now
+     (#strelqr, ui/storyui.js), and a card needs a name a person reads the
+     way Release's own lockup is read. The label is the title, so the one
+     element names both the card and the field and nothing says it twice. */
+  +'<label class="qr-lb" for="qr-text">Run a quick session</label>'
   +'<div class="qr-bar">'+qrPanelGiftHtml(profile,limit)
   +'<input type="text" id="qr-text" autocomplete="off" enterkeyhint="go" placeholder="What you want to release."'
   +(QUICK_RELEASE_ENABLED?'':' disabled')+said+' value="'+esc(typeof draft==='string'?draft:'')+'">'

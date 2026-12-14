@@ -142,7 +142,7 @@ const h=panel.html(panel.p,50);
    panel is the release mark, one text field and Go. No settings row of its
    own, no Patterns select, no Quick Release word button, because Speed,
    Patterns, Audio and Voice are the ordinary row's, read off the same state */
-ok('one labelled field, the placeholder, no select of its own',h.includes('>Quick release</label>')&&h.includes('placeholder="What you want to release."')
+ok('one labelled field, the placeholder, no select of its own',h.includes('>Run a quick session</label>')&&h.includes('placeholder="What you want to release."')
  &&/<input type="text" id="qr-text"/.test(h)&&!/<select|<option|qr-limit|qr-controls|qrpace|qrtone|qrvoice/.test(h));
 ok('box and start disabled, no mode buttons, no word button',/id="qr-text"[^>]+disabled/.test(h)&&/id="qr-go"[^>]+disabled/.test(h)
  &&!/>Text<|>Audio<|>Quick Release</.test(h)&&/id="qr-go"[^>]+aria-label="Quick Release"/.test(h));
@@ -160,15 +160,19 @@ ok('a draft is kept and escaped as the value',panel.html(panel.p,50,0,'a <b> & c
 panel.flag(false);
 ok('no inline network event',!h.includes('onclick=')&&!h.includes('http'));
 ok('invalid ceiling resets to the allowed default',panel.limit(99)===25&&panel.limit(undefined)===25);
-ok('panel is wired before ordinary release markup and binding after render',story.indexOf('qrPanelHtml(CURP')<story.indexOf('id="strun"')&&story.includes('qrPanelBind(e,function(){return CURP;}'));
-ok('ordinary action retained, and a worked example never draws the live button',story.includes('if(go)go.onclick=function(){')&&story.includes('srcStoryReleaseIntegrity(entry,ids).ok')&&story.includes("var qrVisible=typeof qrPanelHtml==='function';")&&story.includes('showOnly()?\'<button type="button" class="st-go st-show" id="strshow" aria-disabled="true"'));
+ok('panel is wired before ordinary release markup and binding after render',story.indexOf('qrPanelHtml(CURP')<story.indexOf('id="strun"')&&story.includes('qrPanelBind(q,function(){return CURP;}'));
+ok('ordinary action retained, and a worked example never draws the live button',story.includes('if(go)go.onclick=function(){')&&story.includes('srcStoryReleaseIntegrity(entry,ids).ok')&&story.includes("var qrVisible=!!q&&typeof qrPanelHtml==='function';")&&story.includes('showOnly()?\'<button type="button" class="st-go st-show" id="strshow" aria-disabled="true"'));
 ok('the bar sits at the tap floor, mark, field and Go alike',/\.qr-mark,\.qr-go\{[^}]*width:var\(--tap\);height:var\(--tap\)/.test(sheet)&&/\.qr-panel \.qr-bar input\[type=text\]\{[^}]*height:var\(--tap\)/.test(sheet));
 /* FLAT RED, A DARKER FIELD, 13 December round 2: the block is a flat var(--root)
    fill, the same solid token the Bank/Vault pill uses, and the typing field
    inside it is the same red mixed down with black, darker than its frame on
-   every theme (head.html, FLAT RED, A TITLE, A DARKER FIELD). */
-ok('the red is flat on the block, the field a darker red inside it',/\.qr-block\{[^}]*background:var\(--root\)/.test(sheet)&&/\.qr-bar\{[^}]*background:color-mix\(in srgb,var\(--root\) 72%,#000\)/.test(sheet));
-ok('the title sits inside the flat red block, above the field',/<div class="qr-block"><label class="qr-lb" for="qr-text">Quick release<\/label><div class="qr-bar">/.test(h));
+   every theme (head.html, FLAT RED, A TITLE, A DARKER FIELD). 62 against 72,
+   14 December polish pass: the card got its own padding and frame, and the
+   old 72 measured too close to the placeholder's own colour to pass contrast
+   inside it; 62 is the darker fill that does. */
+ok('the red is flat on the block, the field a darker red inside it',/\.qr-block\{[^}]*background:var\(--root\)/.test(sheet)&&/\.qr-bar\{[^}]*background:color-mix\(in srgb,var\(--root\) 62%,#000\)/.test(sheet));
+/* ITS OWN CARD, 14 December: the title is printed and names the card */
+ok('the title sits inside the flat red block, above the field',/<div class="qr-block"><label class="qr-lb" for="qr-text">Run a quick session<\/label><div class="qr-bar">/.test(h));
 /* THE VOICE DECIDES THE MODE, read off qrGo's own body: one mode, from
    relVoiceOn, into the generator, the reviewer and the mount, so a script
    that speaks was built and reviewed in Audio, where no clause of the

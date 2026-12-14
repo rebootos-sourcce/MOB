@@ -1662,7 +1662,7 @@ function stImpsRender(){
    sits in the document asserting a stale reading. The drill's column goes
    with it, since imp-sel is this page's alone. */
 function stImpsClear(){
- ['imp','impvault','impbar','strel','impsmp'].forEach(function(id){
+ ['imp','impvault','impbar','strelqr','strel','impsmp'].forEach(function(id){
   var e=document.getElementById(id); if(e&&e.innerHTML)e.innerHTML='';});
  document.body.classList.remove('imp-sel');}
 
@@ -6879,11 +6879,19 @@ addEventListener('click',function(e){
  if(b){ e.preventDefault(); stQrPanel(); }});
 function stRelPanel(){
  var e=document.getElementById('strel'); if(!e)return;
+ /* QUICK RELEASE HAS ITS OWN CARD, 14 December, his words on the Imprints
+    page: Quick Release "feels like it's embedded in the release one as
+    opposed to being its own separate element." Two design reviews landed on
+    the same fix: its own host, #strelqr, a sibling stacked above #strel in
+    .imps-r (shell/body.html), not a third column. Both hosts are painted
+    here because one model decides both and the ring rows redraw both. */
+ var q=document.getElementById('strelqr');
  /* ONLY ON THE IMPRINTS PAGE, 27 November. #strel is a static host there,
     and stPaintAll calls this on every keystroke on the Journal, so without
     this it painted a release nobody could see. Emptied rather than left,
-    the rule Summary keeps. */
- if(S.tab!==TAB.IMPRINTS){ if(e.innerHTML)e.innerHTML=''; return; }
+    the rule Summary keeps, and #strelqr with it, so an empty red card
+    never stands on another page. */
+ if(S.tab!==TAB.IMPRINTS){ if(e.innerHTML)e.innerHTML=''; if(q&&q.innerHTML)q.innerHTML=''; return; }
  var M=stRelModel(), o='', draft=stReframeDraft();
  /* THE GRIP IS GONE, 27 November, and the rise with it. Beside the bank a
     Release that stood short under empty air was the dead zone the
@@ -6919,18 +6927,18 @@ function stRelPanel(){
  /* the ceiling is no longer a control on the panel, 13 December (ONE FIELD,
     NOT A SECOND RELEASE, ui/quickrelease.js), so only the draft carries
     across a redraw */
- var qrDraft=e.querySelector('#qr-text');
- var qrVisible=typeof qrPanelHtml==='function';
- o+=(qrVisible?'':stMark('r','Release','release','st-rlhd'))
-  +'<div class="st-rlmid">'
-  /* Quick Release first, then a hairline and the ordinary Release's own
-     eyebrow, so the two read as separate named regions and not one column, 13
-     December (TWO NAMED REGIONS, head.html). Both names only, never a caption.
-     When Quick Release is not drawn the big Release lockup above still names
-     the column, so this lighter eyebrow is paired only with the quick bar. */
-  +(qrVisible?qrPanelHtml(CURP,25,M.sel.length,qrDraft?qrDraft.value:'')
-    +'<hr class="st-reldiv" aria-hidden="true">'
-    +'<span class="st-releb" data-say="name">Release</span>':'');
+ var qrDraft=(q||e).querySelector('#qr-text');
+ var qrVisible=!!q&&typeof qrPanelHtml==='function';
+ var qrHtml=qrVisible?qrPanelHtml(CURP,25,M.sel.length,qrDraft?qrDraft.value:''):'';
+ /* ONE RELEASE HEADING ON EVERY PROFILE. The 13 December hairline
+    (.st-reldiv) and the small muted "Release" eyebrow (.st-releb) existed
+    only to split two regions sharing one card, and the big Release lockup
+    was dropped whenever Quick Release was drawn. With Quick Release in its
+    own card there is nothing in this frame to split, so the lockup that
+    always named the column when Quick Release was absent names it always,
+    and the hairline and eyebrow are gone rather than kept unused. */
+ o+=stMark('r','Release','release','st-rlhd')
+  +'<div class="st-rlmid">';
  /* THE SENTENCE IS GONE, round of 29 October, his words: "get rid of the text
     that says nothing is held above the line yet." Run release still carries
     its own disabled state with nothing to release; this panel is simply
@@ -7173,8 +7181,12 @@ function stRelPanel(){
      +(M.sel.length===1?' address':' addresses')+' ticked above"':' disabled')+'>Release'
     +(M.sel.length?'<b class="st-gon" aria-hidden="true">'+M.sel.length+'</b>':'')+'</button>')+'</div>';
  e.innerHTML=o;
- if(qrVisible&&typeof qrPanelBind==='function')qrPanelBind(e,function(){return CURP;},
-  function(){return stRelModel().sel.map(function(n){return n.i;});});
+ /* the quick card is written whole or emptied, never left holding a stale
+    panel, and #strelqr:empty (head.html) takes the empty host out of the
+    column's gap so no red card and no double gap show */
+ if(q){ q.innerHTML=qrHtml;
+  if(qrVisible&&typeof qrPanelBind==='function')qrPanelBind(q,function(){return CURP;},
+   function(){return stRelModel().sel.map(function(n){return n.i;});}); }
  /* lit from within, in the heaviest selected seat's colour, as bright as
     that address is heavy. Round HX, B, which he did not strike.
 
