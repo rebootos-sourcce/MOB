@@ -1015,6 +1015,32 @@ const said = p => p.evaluate(() => window.__st.slice());
     await p.cx.close();
   }
 
+  console.log('\n=== 13 December: a WebKit engine never takes the streaming voice ===');
+  /* Apple requires every browser on iOS and iPadOS, Chrome included, to run
+     WebKit; desktop Safari is the same engine. WebKit reports MediaSource
+     and audio/mpeg as supported, but its appendBuffer is unreliable on
+     arbitrary network-chunked MP3 (srcVoiceStreamMedia feeds it exactly
+     that), which surfaced as "Source AI could not speak that line." No
+     restriction was ever coded for Apple or Chrome; this proves the real
+     feature check now keeps a WebKit-reported engine off the stream before
+     any billable request goes out, and leaves every other engine untouched. */
+  {
+    const p=await open(browser,{on:false});
+    const result=await p.evaluate(()=>{
+      const old=Object.getOwnPropertyDescriptor(Navigator.prototype,'vendor');
+      const set=function(v){Object.defineProperty(Navigator.prototype,'vendor',{configurable:true,get:function(){return v;}});};
+      const checks=[];
+      try{
+        set('Apple Computer, Inc.');checks.push(authVoiceStreamSupported()===false);
+        set('Google Inc.');checks.push(authVoiceStreamSupported()===true);
+        set('');checks.push(authVoiceStreamSupported()===true);
+        return checks;
+      }finally{ if(old)Object.defineProperty(Navigator.prototype,'vendor',old); }
+    });
+    ok(result.length===3&&result.every(Boolean)&&p.errs.length===0,'WebKit (Apple Computer, Inc.) never streams; Blink and Gecko are unaffected');
+    await p.cx.close();
+  }
+
   console.log('\n=== R023 Journal executive plan owns committed local turns ===');
   {
     const st={on:false};

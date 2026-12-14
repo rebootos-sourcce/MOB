@@ -1187,8 +1187,29 @@ function authVoice(text,style,voice,signal){
    Choose the buffered route before spending if the browser or server cannot
    stream. Once a streaming POST is made, never synthesize that line again. */
 var VOICE_STREAM_REV='voice-stream-mp3-1', VOICE_STREAM_CAP=null, VOICE_STREAM_PROBE=0;
+/* 13 December, a real report: Source AI's voice failed on an Apple device
+   running Chrome, with "could not speak that line." No restriction was
+   coded for it anywhere, client or server; the cause is that Apple requires
+   every browser on iOS and iPadOS, whatever its name, to run WebKit under
+   the hood, and desktop Safari is the same engine. WebKit's MediaSource
+   reports audio/mpeg as supported, so this check used to pass, but its
+   appendBuffer has a real, long documented history of failing on arbitrary
+   network chunked MP3 (srcVoiceStreamMedia feeds it exactly that). By the
+   time an append fails the billable request has already gone out and CR-06
+   forbids a second synthesis for the same line, so the only safe fix is
+   never to choose the stream for this engine in the first place; the
+   buffered /v1/voice/synthesize route (authVoice) is the proven fallback
+   srcVoiceRequest already takes whenever this returns false. navigator.
+   vendor is 'Apple Computer, Inc.' on Safari and on every iOS/iPadOS
+   browser regardless of its name, and something else everywhere Blink or
+   Gecko actually runs, which is the one signal that tracks the real engine
+   rather than a browser's own label. */
+function authVoiceStreamWebkit(){
+ try{return typeof navigator!=='undefined'&&navigator.vendor==='Apple Computer, Inc.';}
+ catch(e){return false;}
+}
 function authVoiceStreamSupported(){
- try{return typeof MediaSource==='function'&&MediaSource.isTypeSupported('audio/mpeg')&&typeof ReadableStream==='function'&&typeof AbortController==='function';}
+ try{return !authVoiceStreamWebkit()&&typeof MediaSource==='function'&&MediaSource.isTypeSupported('audio/mpeg')&&typeof ReadableStream==='function'&&typeof AbortController==='function';}
  catch(e){return false;}
 }
 /* A greeting never waits for a cold capability request. */

@@ -52,8 +52,12 @@
 
    NOT C3_LADDER, which is the 3C card spec's one intensity ladder across
    every charge (engine/data/cards.js), and not the age ladder or the paid
-   ladder. Nothing reads these. The lexicon is not fed from them, and the
-   weight a word carries in a story is still the lexicon's alone.
+   ladder. The lexicon is not fed from them, and the weight a word carries
+   in a story is still the lexicon's alone. Since 13 December one thing
+   reads them: the release arc, c3Arc in engine/data/cards.js, which climbs
+   Fear and Anger addresses through their own ladder and falls through
+   shame then sadness. A ladder that is not nine words drops that axis back
+   to the shared bands rather than printing a hole.
 
    Blocked in canon.json by its open ruling 1, the nine base emotions: "Three
    incompatible rosters. Surprise against Shock unresolved." */

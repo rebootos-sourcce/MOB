@@ -515,9 +515,30 @@ jobs:
       - name: install typescript for the delivery build's comment stripper
         run: npm install --no-audit --no-fund --no-save typescript@5.9.3
       - name: install playwright 1.56.1 and its chromium
-        run: |
+        run: &playwright-chromium-install |
           npm install -g --no-audit --no-fund playwright@1.56.1
-          npx playwright install --with-deps chromium
+          install_log="$(mktemp)"
+          trap 'rm -f "$install_log"' EXIT
+          mirror_403='^E: Failed to fetch https://packages[.]microsoft[.]com/ubuntu/24[.]04/prod/dists/noble/InRelease[[:space:]]+403([[:space:]]|$)'
+          for attempt in 1 2 3; do
+            if npx playwright install --with-deps chromium >"$install_log" 2>&1; then
+              cat "$install_log"
+              exit 0
+            else
+              install_status=$?
+            fi
+            cat "$install_log"
+            # Retry only the known Microsoft noble InRelease 403, never another fetch failure.
+            if ! grep -Eq "$mirror_403" "$install_log" ||
+               grep -E '^E: Failed to fetch ' "$install_log" | grep -Ev "$mirror_403"; then
+              exit "$install_status"
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              exit "$install_status"
+            fi
+            echo "Microsoft apt mirror returned 403; retrying Chromium install ($attempt/3)" >&2
+            sleep "$attempt"
+          done
       - name: point the gates at that chromium
         run: |
           root="$(npm root -g)"
@@ -808,9 +829,7 @@ jobs:
       - name: install typescript for the delivery build's comment stripper
         run: npm install --no-audit --no-fund --no-save typescript@5.9.3
       - name: install playwright 1.56.1 and its chromium
-        run: |
-          npm install -g --no-audit --no-fund playwright@1.56.1
-          npx playwright install --with-deps chromium
+        run: *playwright-chromium-install
       - name: point the gates at that chromium
         run: |
           root="$(npm root -g)"
