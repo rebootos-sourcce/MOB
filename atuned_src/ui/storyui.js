@@ -6979,7 +6979,12 @@ function stRelPanel(){
     could undo here. The ASKED list below is untouched, still real
     buttons, still ticked by a press, because that list is still a genuine
     question with no answer yet. */
- else o+=(M.ask?'<p class="st-rlask" id="strlask">Which of these fit you?</p>':'')
+ /* CHOOSE ONE OR SEVERAL, 14 December, his words: "which of these fit you
+    should be like choose combinations... select single or combination for
+    release." The list beneath this line was already a multi select (every
+    row toggles on its own, tests/releasechain.js runs more than one at
+    once); only the question read as a single pick. */
+ else o+=(M.ask?'<p class="st-rlask" id="strlask">Choose one or several that fit you.</p>':'')
   +'<ul class="st-rings" role="list"'+(M.ask?' aria-labelledby="strlask"':'')+'>'+M.take.map(function(a){var on=M.ask?ST_ASK.on[a.i]===true:true;
    var why=(typeof avWhyNow==='function')?avWhyNow(a):null, nm=a.k+', '+a.b+(why?'. '+avWhySay(why):'');
    /* THE SAME IMPRINT, CARRIED ACROSS, 5 December, the team's pick for the

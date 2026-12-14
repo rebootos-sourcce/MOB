@@ -357,27 +357,14 @@ function impRender(){
    var seg=live.filter(function(n){return n.b===b;});
    var gs=ghosts.filter(function(x){return x.node.b===b;});
    if(!seg.length&&!gs.length)return;
-   var heldN=seg.filter(function(n){return n.sq>=4;});
-   var instN=seg.filter(function(n){return n.sq<4&&n.pole>=4;});
-   /* TWO BUCKETS IN ONE ROW, which is the design: the seat name on the left
-      is a label and the reading on the right is a value. The row carried the
-      capital on every word straight into the value, so "nothing held, 15
-      installed" was printed back as "Nothing Held, 15 Installed", a reading
-      wearing a title. Every em in this renderer is a value, so every em opts
-      out and the seat name keeps the rule. */
-   /* THE SUMMED CHARGE IS GONE FROM THIS ROW. Round HS, his words: "you've
-      got five field 25.48 or something like that installed what is that"
-      It was "5 held, 26.4, 8 installed" on Derek's sacral: a count, then the
-      charge of all five added together with no unit, then a second count, so
-      the eye ran the sum into the count after it and read one number that
-      does not exist. A sum of charge across addresses is not a quantity a
-      person carries anywhere else in the product, and every pill below the
-      row already prints its own charge. Reproduced on Derek, Sofia, James and
-      Lance before it was cut. */
-   h+='<div class="ip-bh'+(litSeat[b]?' lit':'')+'" style="--c:'+seatCol(b)+'">'+b+'<em class="plain">'
-    +(heldN.length?heldN.length+' held':'nothing held')
-    +(instN.length?', '+instN.length+' installed':'')
-    +(gs.length?', '+gs.length+' pending':'')+'</em></div>';
+   /* THE HELD/INSTALLED/PENDING COUNT IS GONE FROM THIS ROW, 14 December,
+      his words, pointing at exactly this row: "1 held, 2 pending, that's
+      bullshit, get rid of that stuff." The pills under the row already
+      carry the real reading for each address; a count beside the seat name
+      added a second, cruder reading of the same pills with no unit a person
+      could act on, the same defect the summed-charge removal below already
+      named for this row. */
+   h+='<div class="ip-bh'+(litSeat[b]?' lit':'')+'" style="--c:'+seatCol(b)+'">'+b+'</div>';
    /* two maps, because ghost is passed as the amount and is a number. The
       inferred flag rides beside it rather than being smuggled onto a float. */
    var gl={},gi={};gs.forEach(function(x){gl[x.node.i]=x.amt;gi[x.node.i]=x;});
