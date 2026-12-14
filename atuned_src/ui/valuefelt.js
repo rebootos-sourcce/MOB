@@ -96,14 +96,15 @@ function vfWatch(){
   quiet=vfBlocked()?0:quiet+VF_POLL_MS;
   if(quiet>=VF_QUIET_MS){ vfOpen(); return; }
   waited+=VF_POLL_MS; setTimeout(tick,VF_POLL_MS);})();}
-/* THE DEVELOPER SKIP IS HONOURED. ?dev=1 and the button in the boot sheet's
-   corner mean "skip the door and the sequence entirely" (ui/login.js,
-   DEV_SKIP), straight to the dashboard, and a question at open is part of
-   that sequence. It is also how every browser gate reaches the instrument,
-   and a gate that runs a release and reloads would otherwise meet this
-   sheet over whatever it came to measure. tests/valuefeltui.js calls
-   vfWatch itself for that reason, and proves the boot hook below runs by
-   opening without the skip. */
-if(typeof afterBoot==='function')afterBoot(function(){
- if(typeof DEV_SKIP!=='undefined'&&DEV_SKIP)return;
- try{ vfWatch(); }catch(e){} });
+/* OVERRIDDEN, 14 December: the owner turned this off outright. His words,
+   unprompted: "I don't know what this is, but this has been popping up
+   over the last week, and it's irritating. I never asked for it. Turn it
+   off." He had been skipping it, and a skip writes nothing (by design,
+   the paragraph above this one), so it kept asking again on every open
+   inside the window, which is exactly the loop he was hitting.
+   The boot hook that opened it on its own is removed. Everything above it
+   (valueFeltDue, vfOpen, vfWatch, the sheet itself) is untouched and still
+   callable by hand; nothing already on a record is lost. No surface calls
+   any of it now, so the sheet never shows itself again unasked. Reviving
+   it is a one-line change, restoring the afterBoot call this replaces, and
+   is his call, not a default to return to on its own. */
