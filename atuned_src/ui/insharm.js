@@ -76,9 +76,11 @@ var INSH_RISE=0.2, INSH_OCT=2, INSH_FIFTH=1.5, INSH_NORM=1.026,
     INSH_WET=0.22, INSH_WET_LP=2000, INSH_WET_Q=0.707, INSH_VERB_S=1.1, INSH_VERB_POW=2.6,
     INSH_VERB_SEED=0x1a7e2d;
 var INSH={ac:null, master:null, user:null, wet:null, voices:[], retiring:[], latest:{sel:null,r:null},
- scope:null, mode:null, why:'', ducked:false, timer:null, vol:null, seen:false, iso:false};
+ scope:null, mode:null, why:'', ducked:false, timer:null, vol:null, seen:false, iso:false, on:false};
 function insHarmLive(){ return INSH.voices.length>0; }
-/* why it is silent, or '' when it may sound. sfxWhy covers the switch, Quiet,
+/* why it is silent, or '' when it may sound. 'rest', checked last, is the
+   harmonic button not pressed on, which since 13 December is how every
+   screen opens (OFF ON EVERY ARRIVAL, at the end of this file); sfxWhy covers the switch, Quiet,
    a release run and no press; the bed covers a release tone that is sounding
    outside a run. */
 function insHarmGate(){
@@ -89,6 +91,9 @@ function insHarmGate(){
     the hum stands aside rather than sound a second picture of one field on
     top of it, and the timer brings it back when Play ends */
  if(typeof avhLive==='function'&&avhLive())return 'harmonizer';
+ /* last, so a press that turns it on still reads the real reason it cannot
+    sound, and the harmonic signature is still named while it plays */
+ if(!INSH.on)return 'rest';
  return '';}
 /* move a gain to a target on a curve, from wherever it is. cancelAndHoldAtTime
    keeps the value the curve had reached, so a change in mid fade does not jump;
@@ -268,6 +273,10 @@ function insHarmSync(){ if(INSH.seen)insHarmApply(); }
 function insHarmFollow(sel,r){
  INSH.seen=true;
  INSH.latest={sel:sel||null,r:r||null};
+ /* a pick made while the harmonic is on plays that pick's registers, and
+    clearing it is the whole field again (OFF ON EVERY ARRIVAL, below). Off,
+    a pick changes nothing: turning it on always starts on the whole field */
+ if(INSH.on)INSH.iso=!!sel;
  insHarmApply();
  if(INSH.timer===null)INSH.timer=setInterval(insHarmTick,INSH_SYNC_MS);
  return insHarmState();}
@@ -315,7 +324,7 @@ function insHarmState(){
  var ac=INSH.ac, ctx=ac?ac.state:(typeof BED_AC!=='undefined'&&BED_AC?BED_AC.state:'none');
  var hz=INSH.voices.map(function(v){return v.o.frequency.value;}).sort(function(a,b){return a-b;});
  var want=!!(INSH.scope&&INSH.scope.carriers.length);
- var audio=!INSH.seen?'off':INSH.why==='no press yet'?'waiting'
+ var audio=!INSH.seen||!INSH.on?'off':INSH.why==='no press yet'?'waiting'
   :INSH.why?'silent':!want?'silent':(ctx==='running'&&hz.length)?'playing':'waiting';
  return {audio:audio, why:INSH.why, iso:INSH.iso, key:INSH.scope?INSH.scope.key:'', kind:INSH.scope?INSH.scope.kind:'',
   scopeWhy:INSH.scope?INSH.scope.why:'', hz:hz, voices:INSH.voices.length, retiring:INSH.retiring.length,
@@ -366,12 +375,37 @@ function insHarmState(){
    word, playing, waiting, silent or off, read off the oscillators, data-duck
    is Source AI speaking, and --seat is the focus's own colour. The two rings
    beat only on playing (shell/head.html, "Beat", the art team's pick).
+
+   OVERRIDDEN IN PART, 13 December: OFF ON EVERY ARRIVAL, AND THE BUTTON IS
+   ON AND OFF. His words, a P1: "When you go into the field, the body, the
+   avatar, your ambient frequency is auto playing. The problem is when you go
+   from screen to screen, it remains active." And what he wants: "I want you
+   to go to the screen and it to be off... When you turn it on, it's already
+   playing the full thing. And when you select different stuff, then it just
+   plays those registers."
+   Measured on the build before this: one press anywhere on the Field and the
+   field's seven voices sounded on all fifteen tabs, the Journal, Imprints,
+   the Wisdom school and Settings among them, four of which do not show the
+   button, so nothing on screen could stop it.
+   So the hum has one more gate, INSH.on, checked after the others, page
+   memory and false at load. setTab calls insHarmLeave on every change of tab
+   (ui/panels.js, beside avhStop, the same rule for the same kind of sound),
+   so every screen opens silent. aria-pressed is now on, not isolated. A
+   press on starts the whole field whatever is picked; a pick made while on
+   plays that pick's registers (insHarmFollow sets iso from the pick), and
+   clearing it is the whole field. Ambient and isolated are both kept, as the
+   two scopes the hum plays while on; what moved is who chooses between them,
+   the pick and not a second press. The interface sound switch is still the
+   lasting off and this button still does not touch it.
+   Shown only on the Play surfaces, where a pick names a register: Field,
+   Body, Compass, Avatar, Energetics (shell/head.html). Hidden everywhere
+   else, and nothing there can turn it on.
    ============================================================ */
 var INSH_PAINT=0;
 function insHarmPaint(){
  INSH_PAINT=0;
  var b=document.getElementById('insharm'); if(!b)return;
- b.setAttribute('aria-pressed',INSH.iso?'true':'false');
+ b.setAttribute('aria-pressed',INSH.on?'true':'false');
  b.setAttribute('data-harm',insHarmState().audio);
  if(INSH.ducked)b.setAttribute('data-duck','1'); else b.removeAttribute('data-duck');
  /* the picked seat's colour, the panel's own (insColFor, ui/insightui.js),
@@ -387,8 +421,8 @@ function insHarmPaintLater(){
  if(INSH_PAINT)return;
  INSH_PAINT=1;
  try{ (typeof requestAnimationFrame==='function'?requestAnimationFrame:setTimeout)(insHarmPaint); }catch(e){ INSH_PAINT=0; }}
-/* isolate, or back to the field. The gate calls it directly; the button
-   calls it through insHarmPress */
+/* isolate, or back to the field. Since 13 December the pick sets it
+   (insHarmFollow) and the button no longer does; the gates call it directly */
 function insHarmIsolate(on){
  INSH.iso=!!on;
  if(INSH.seen)insHarmApply();
@@ -396,19 +430,36 @@ function insHarmIsolate(on){
  return insHarmState();}
 /* why it is silent, in words a person reads, for a press that cannot sound */
 function insHarmWhySay(w){
- return ({off:'The harmonic is silent while interface sound is off.',
+ return ({rest:'The harmonic is off.',
+  off:'The harmonic is silent while interface sound is off.',
   quiet:'The harmonic is silent while Quiet is on.',
   release:'The harmonic is silent during a release.',
   'no audio':'This browser gave the harmonic no audio.',
   harmonizer:'The harmonic is silent while your harmonic signature plays.'})[w]||'';}
+/* on, or off. On always starts on the whole field, whatever is picked; the
+   next pick narrows it (insHarmFollow). The press is a trusted gesture, so
+   the sound hook in sound.js has already opened the context by the time this
+   runs, and seen is set here so a press before any focus still sounds. */
+function insHarmTurn(on){
+ INSH.on=!!on; INSH.iso=false;
+ if(INSH.on){
+  if(!INSH.seen){ INSH.seen=true; if(!INSH.latest.r&&typeof computeSeen==='function'){ try{ INSH.latest={sel:null,r:computeSeen()}; }catch(e){} } }
+  if(INSH.timer===null)INSH.timer=setInterval(insHarmTick,INSH_SYNC_MS);}
+ insHarmApply();
+ insHarmPaint();
+ return insHarmState();}
+/* LEAVING A SCREEN, 13 December. setTab is the caller, on a change of tab
+   only. Off, on the usual fade, and the button reads off on the next screen */
+function insHarmLeave(){
+ if(!INSH.on&&!INSH.voices.length)return insHarmState();
+ return insHarmTurn(false);}
 function insHarmPress(){
  /* insHarmGate and not sfxWhy alone, so a press while the harmonic
     signature plays says why it is silent rather than lighting over silence */
- var st=insHarmIsolate(!INSH.iso), w=insHarmGate();
+ var st=insHarmTurn(!INSH.on), w=insHarmGate();
+ if(!INSH.on){ status('The harmonic is off.'); return st; }
  if(w&&w!=='no press yet'){ status(insHarmWhySay(w)||'The harmonic is silent for now.'); return st; }
- status(!st.iso?'The harmonic plays the whole field.'
-  :INSH.latest.sel?'The harmonic plays only what you picked.'
-  :'Nothing is picked, so the whole field plays until you pick.');
+ status('The harmonic plays your whole field. Pick something to hear only that.');
  return st;}
 try{
  document.addEventListener('click',function(e){

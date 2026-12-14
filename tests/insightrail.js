@@ -191,11 +191,11 @@ async function gate(browser,file,ok){
  const press=await pg.evaluate(async()=>{
   const b=document.getElementById('insharm'), st=()=>(document.getElementById('status')||{}).textContent||'';
   const tick=()=>new Promise(z=>setTimeout(z,60));
-  const a={pressed:b.getAttribute('aria-pressed'),iso:insHarmState().iso};
+  const a={pressed:b.getAttribute('aria-pressed'),on:INSH.on};
   b.click(); await tick();
-  const p={pressed:b.getAttribute('aria-pressed'),iso:insHarmState().iso,say:st()};
+  const p={pressed:b.getAttribute('aria-pressed'),on:INSH.on,iso:insHarmState().iso,say:st()};
   b.click(); await tick();
-  const q={pressed:b.getAttribute('aria-pressed'),iso:insHarmState().iso,say:st()};
+  const q={pressed:b.getAttribute('aria-pressed'),on:INSH.on,say:st()};
   /* the slow breath is drawn only while it sounds, and is still under Quiet and reduced motion */
   b.setAttribute('data-harm','playing');
   const g=()=>getComputedStyle(b.querySelector('.ihm-g1')).animationName;
@@ -203,9 +203,9 @@ async function gate(browser,file,ok){
   document.body.classList.add('rm'); const rm=g(); document.body.classList.remove('rm');
   insHarmPaint();
   return {a,p,q,anim:{m,qq,rm}};});
- ok(press.a.pressed==='false'&&press.a.iso===false&&press.p.pressed==='true'&&press.p.iso===true&&press.p.say.length>0
-  &&press.q.pressed==='false'&&press.q.iso===false&&/whole field/.test(press.q.say),
-  'HARMONIC: unpressed it is the whole field, a press isolates what is picked and says so, the next press is the field again, '+JSON.stringify(press));
+ ok(press.a.pressed==='false'&&press.a.on===false&&press.p.pressed==='true'&&press.p.on===true&&press.p.iso===false&&/whole field/.test(press.p.say)
+  &&press.q.pressed==='false'&&press.q.on===false&&/off/.test(press.q.say),
+  'HARMONIC: off on arrival, a press turns it on to the whole field and says so, the next press is off and says so (13 December), '+JSON.stringify(press));
  ok(press.anim.m!=='none'&&press.anim.qq==='none'&&press.anim.rm==='none',
   'HARMONIC: its two rings beat while the hum sounds, and is still under Quiet and reduced motion, '+JSON.stringify(press.anim));
  ok(/Nothing selected\./.test(none.sel)&&/Pick an address, a pattern or a row above to read it here\./.test(none.sel),
@@ -795,7 +795,10 @@ async function gate(browser,file,ok){
    const you=document.querySelector('#rpanel .lsec[data-sec="you"]'), h=document.getElementById('sumhello');
    const rungs=[...document.querySelectorAll('#inspath .ich-r')];
    out.push({nm:t.nm, aside:t.k===TAB.STORY||t.k===TAB.REFLECT||t.k===TAB.SUMMARY, col:vis(document.getElementById('rcol')), first:secs.length?secs[0].getAttribute('data-sec'):'',
-    hello:vis(h), helloFirst:vis(h)?(function(){const k=[...you.querySelector('.lsec-bd').children].filter(vis); return !!k[0]&&k[0].id==='insharm'&&k[1]===h;})():null,
+    hello:vis(h), helloFirst:vis(h)?(function(){const k=[...you.querySelector('.lsec-bd').children].filter(vis); /* the harmonic stands first only on the Play surfaces since 13 December
+     (OFF ON EVERY ARRIVAL, ui/insharm.js); elsewhere Source AI's ring is first */
+    const play=[TAB.FIELD,TAB.ENERGY,TAB.COMPASS,TAB.INTAKE,TAB.ENERGETICS].indexOf(TABREAL(t.k))>=0;
+    return play?(!!k[0]&&k[0].id==='insharm'&&k[1]===h):(!!k[0]&&k[0]===h&&!vis(document.getElementById('insharm')));})():null,
     rungs:rungs.length, low:rungs.filter(r=>r.getBoundingClientRect().height<44).length,
     bare:rungs.filter(r=>r.classList.contains('ich-up')?[...r.querySelectorAll('.ich-c')].some(c=>!c.getAttribute('data-tip')):!(r.querySelector('.ich-k')||{getAttribute:()=>''}).getAttribute('data-tip')).length,
     head:!!document.querySelector('#inspath .ich-h[data-tip]'),
@@ -1120,7 +1123,7 @@ const MUT=[
  ['blank-draws-reading',"if(r.unread){INS_KEY=''; INS_HIST=[]; insFollow(null,r); host.innerHTML=''; if(slot)slot.innerHTML=''; return;}","",'BLANK:'],
  ['wave-back',"if(!sel){INS_KEY=''; INS_HIST=[]; insFollow(null,r); host.innerHTML='';","if(!sel){INS_KEY=''; INS_HIST=[]; insFollow(null,r); host.innerHTML='<div class=\"ins-wave\" role=\"img\" aria-label=\"x\"></div>';",'NONE: with nothing picked'],
  ['chain-above-card','>.ins-chs{order:1}','>.ins-chs{order:0}','ORDER: at 1600'],
- ['harm-isolates-nothing',"var st=insHarmIsolate(!INSH.iso), w=sfxWhy();","var st=insHarmState(), w=sfxWhy();",'HARMONIC: unpressed'],
+ ['harm-turns-nothing',"var st=insHarmTurn(!INSH.on), w=insHarmGate();","var st=insHarmState(), w=insHarmGate();",'HARMONIC: off on arrival'],
  ['harm-no-meaning',"if(say&&b.getAttribute('data-tip')!==say)b.setAttribute('data-tip',say);","",'HARMONIC: its own name'],
  ['harm-not-beside-talk',' display:none;position:absolute;top:4px;right:54px;',' display:none;position:absolute;top:4px;right:154px;','HARMONIC: a 44 pixel button'],
  ['reading-scrolls-again','#insight .ins-rd{display:flex;overflow:hidden;padding-right:0}','#insight .ins-rd{display:flex;overflow-y:auto;padding-right:0}','LATERAL: nothing in the reading can scroll'],

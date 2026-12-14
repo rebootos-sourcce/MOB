@@ -125,7 +125,7 @@ var GD_RAIL=[
  {q:'#inspath', ic:'pattern', nm:'Chain',
   say:'One line through your patterns, from the address holding the charge up to your character. Each row opens its reading.'},
  {q:'#insharm', ic:'harm', nm:'Harmonic',
-  say:'The hum of what you are reading. Press it to hear only what you picked, and again to hear your whole field.'},
+  say:'The hum of your field, off when you arrive. Press it on for the whole field, then pick something to hear only that.'},
  {q:'#sumhello', ic:'ai', nm:'Talk to Source AI',
   say:'Opens Source AI on Discover, where you speak and she answers.'}];
 /* the left column's fold, the Field's own row, on every page that has one */

@@ -268,14 +268,18 @@ async function soundGate(browser,FILE,ok,booted){
     audible change at all. Held here by the real oscillator count on a real
     tab press, not by reading insHarmState alone, which cannot tell a reused
     voice from a restarted one. ---------- */
- await pg.evaluate(()=>{ loadP(1); CURP.ui.sfxoff=false; CURP.ui.quiet=false; setTab(TAB.FIELD); render(); });
+ /* OVERRIDDEN, 13 December, his words, a P1: "when you go from screen to
+    screen, it remains active... I want you to go to the screen and it to be
+    off." The tab press no longer picks the hum up on the next page: it turns
+    it off, and only the harmonic's own button turns it on there. */
+ await pg.evaluate(()=>{ loadP(1); CURP.ui.sfxoff=false; CURP.ui.quiet=false; setTab(TAB.FIELD); render(); insHarmTurn(true); });
  await pg.waitForTimeout(1400);
  const beforeTabHum=await pg.evaluate(()=>({voices:insHarmState().voices, osc:window.__osc}));
  const tabHumPress=await pressTab();
  await pg.waitForTimeout(50);
- const afterTabHum=await pg.evaluate(o0=>({voices:insHarmState().voices, started:window.__osc-o0}),beforeTabHum.osc);
- ok(!!tabHumPress&&afterTabHum.voices>0&&afterTabHum.started>=afterTabHum.voices,
-  'a real tab press restarts the field hum with fresh oscillators, not a silent crossfade of the old ones, '
+ const afterTabHum=await pg.evaluate(o0=>({voices:insHarmState().voices, started:window.__osc-o0, on:INSH.on, audio:insHarmState().audio}),beforeTabHum.osc);
+ ok(!!tabHumPress&&beforeTabHum.voices>0&&afterTabHum.voices===0&&!afterTabHum.on&&afterTabHum.audio==='off',
+  'a real tab press turns the field hum off and starts no oscillator on the next page, '
   +JSON.stringify({before:beforeTabHum,after:afterTabHum}));
 
  /* ---------- 10. EVERY PRESS ON THE FIELD SOUNDS, AND LOUDER CLOSER IN ----------

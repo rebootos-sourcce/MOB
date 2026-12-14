@@ -200,6 +200,11 @@ function setTab(i){
     moving to another tab is one of the things that ramps it to zero, and
     nothing starts it again but Play */
  if(i!==S.tab&&typeof avhStop==='function')avhStop('tab');
+ /* AND SO DOES THE FIELD'S HUM, 13 December, his words: "when you go from
+    screen to screen, it remains active... I want you to go to the screen and
+    it to be off." Every change of tab turns the harmonic off, and only its
+    own button turns it on again (OFF ON EVERY ARRIVAL, ui/insharm.js) */
+ if(i!==S.tab&&typeof insHarmLeave==='function')insHarmLeave();
  /* A HIDDEN SURFACE THAT KEEPS ITS LAST RENDER IS STILL ASSERTING IT. Summary
     and Analytics are the two surfaces on this bar that print a reading, and
     both are rebuilt on entry, so what they hold while hidden is whatever was

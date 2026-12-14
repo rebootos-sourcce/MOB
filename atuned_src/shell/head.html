@@ -7728,8 +7728,11 @@ body.tab-story .sum-hello{display:none}
  z-index:3;box-shadow:inset 0 0 0 1px var(--hl);outline-offset:4px;
  transition:background-color var(--t-surface) var(--ease-out),box-shadow var(--t-surface) var(--ease-out),opacity var(--t-surface) var(--ease-out)}
 [data-boot="ok"] .ins-harm{display:flex}
-body.tab-story .ins-harm{display:none}
-body.tab-summary .ins-harm{right:6px}
+/* ON THE PLAY SURFACES ONLY, 13 December (OFF ON EVERY ARRIVAL, ui/
+   insharm.js): Field, Body, Compass, Avatar, Energetics, where a pick names
+   a register. Everywhere else it is gone, and #sumhello does not move,
+   since this one is placed on its own and never pushed it. */
+body:not(.tab-field):not(.tab-energy):not(.tab-compass):not(.tab-intake):not(.tab-energetics) .ins-harm{display:none}
 .ins-harm:hover,.ins-harm:focus-visible{background:var(--panel-2)}
 .ins-harm svg{width:28px;height:28px;overflow:visible;transition:transform var(--t-element) var(--ease-out)}
 .ins-harm:active svg{transform:scale(.88)}
