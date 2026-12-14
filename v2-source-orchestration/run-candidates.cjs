@@ -20,8 +20,10 @@ const cases=[
  ['writer',()=>require('./writer-coverage-gate.cjs').tests()],
  ['revision',()=>require('./revision-ticket.cjs').tests(E,B)],
  ['conflict',()=>require('./conflict-read.cjs').tests(E,patched,avatar)],
- ['join',()=>J.tests({E,patched,avatar,preflight:pf.preflight,consumerGate:G.consumerGate,releaseHandoff:R.releaseHandoff,becoming:B.becoming})]
+ ['join',()=>J.tests({E,patched,avatar,preflight:pf.preflight,consumerGate:G.consumerGate,releaseHandoff:R.releaseHandoff,becoming:B.becoming})],
+ ['transaction',()=>require('./transaction-fixture.cjs').tests()],
+ ['lifecycle',()=>require('./lifecycle-ticket.cjs').tests({E,patched,avatar,preflight:pf.preflight,consumerGate:G.consumerGate,orchestrate:J.orchestrate,releaseHandoff:R.releaseHandoff,becoming:B.becoming})]
 ];
-function run(){let passed=0;const rows=[];for(const [name,fn] of cases){const r=fn();if(!Number.isSafeInteger(r.passed)||r.passed<=0||r.failed)throw Error(name+' failed '+JSON.stringify(r));passed+=r.passed;rows.push({name,passed:r.passed});}return {passed,failed:0,rows,scope:'candidate tests only; standalone real-engine.cjs runs separately'};}
+async function run(){let passed=0;const rows=[];for(const [name,fn] of cases){const r=await fn();if(!Number.isSafeInteger(r.passed)||r.passed<=0||r.failed)throw Error(name+' failed '+JSON.stringify(r));passed+=r.passed;rows.push({name,passed:r.passed});}return {passed,failed:0,rows,scope:'candidate tests only; standalone real-engine.cjs runs separately'};}
 module.exports={run};
-if(require.main===module)console.log(JSON.stringify(run(),null,2));
+if(require.main===module)run().then(r=>console.log(JSON.stringify(r,null,2))).catch(e=>{console.error(e);process.exitCode=1;});
