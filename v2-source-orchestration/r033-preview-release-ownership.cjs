@@ -8,9 +8,9 @@ let count=0;
 function check(name,fn){fn();count++;console.log('PASS '+name);}
 function host(change){
  let owner={id:'own'},other={id:'other'},RUN={id:'run123456',storyT:'story',mini:true,rerun:false,quickLimit:null,
-  v2Intent:{owner,id:'run123456',story:'story',ids:[4]},pick:[{i:4}],queue:[{i:4}],plan:['4:Llimit:0'],
+  v2Intent:{owner,id:'run123456',story:'story',text:'original',ids:[4]},pick:[{i:4}],queue:[{i:4}],plan:['4:Llimit:0'],
   phase:'welcome',open:true,saved:false,done:false,dose:25,idx:0,pass:0,heavy:{}},
- OB={v2Preview:true,v2Owner:owner,commit:{t:'story'}},s={CURP:owner,consent:true,context:true,raw:null,calls:[],statuses:[]};
+ OB={v2Preview:true,v2Owner:owner,commit:{t:'story',text:'original'}},s={CURP:owner,consent:true,context:true,raw:null,calls:[],statuses:[]};
  if(change)change({RUN,OB,s,owner,other});
  const stop=()=>{s.calls.push('settle-entry');throw Error('reached settlement');};
  const h=new Function('RUN','OB','CURP','obV2Context','obV2ReleaseReady','relClose','status','relQuickBlocked','showRefuse','relLvStop','relTicker','relLvStart','relStep','STORE_BOUND','STORE','showOnly','BY','RUN_MAX','LINES_PER_CH','REL_DOSES','relPick',code+'\nreturn {relV2Owner,relV2Current,relStart,relBegin,relCoolDown,relJournal,relResume};')(RUN,OB,s.CURP,()=>s.context,()=>s.consent,()=>{s.calls.push('close');RUN.open=false;},(...v)=>s.statuses.push(v),()=>false,()=>false,stop,()=>{},()=>{},()=>s.calls.push('step'),true,{get:()=>s.raw,set:(_,v)=>{s.raw=v;s.calls.push('journal');},remove:()=>{s.raw=null;}},()=>false,{4:{cf:true}},50,50,[25,50,100],()=>{s.calls.push('legacy-resume');throw Error('legacy-resume');});
@@ -19,7 +19,7 @@ function host(change){
 check('valid preview starts',()=>{let {h,RUN,s}=host();h.relStart();assert.equal(RUN.phase,'opening');assert.deepEqual(s.calls,['step']);});
 for(const [name,mut] of [
  ['other profile',({s,other})=>s.CURP=other],['same id replaced',({s,owner})=>s.CURP={id:owner.id}],['preview closed/replaced',({OB})=>OB.v2Preview=false],
- ['story changed',({OB})=>OB.commit.t='other'],['run replaced',({RUN})=>RUN.id='other-run'],['consent revoked',({s})=>s.consent=false],
+ ['story changed',({OB})=>OB.commit.t='other'],['same story text changed',({OB})=>OB.commit.text='revised'],['run replaced',({RUN})=>RUN.id='other-run'],['consent revoked',({s})=>s.consent=false],
  ['dev context revoked',({s})=>s.context=false],['address changed',({RUN})=>RUN.queue=[{i:5}]],['plan changed',({RUN})=>RUN.plan=['5:Llimit:0']],['rerun',({RUN})=>RUN.rerun=true]
 ]) check(name+' refuses start and settlement',()=>{let a=host(mut);assert.equal(a.h.relStart(),false);assert.equal(a.RUN.saved,false);assert.deepEqual(a.s.calls,['close']);let b=host(mut);assert.equal(b.h.relCoolDown(),false);assert.deepEqual(b.s.calls,['close']);assert.equal(b.s.statuses[0][1],'fail');});
 check('valid preview reaches settlement entry',()=>{let {h,s}=host();assert.throws(()=>h.relCoolDown(),/reached settlement/);assert.deepEqual(s.calls,['settle-entry']);});
