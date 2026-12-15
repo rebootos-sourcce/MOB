@@ -1549,7 +1549,10 @@ function ritV2Rows(p){
   var all=P.practice_events.filter(function(x){return x.ritual_id===r.id;});
   var pending=all.filter(function(x){return ['scheduled','available','started','interrupted'].indexOf(x.status)>=0;});
   var ev=pending.length===1?pending[0]:!pending.length&&all.length?all[all.length-1]:null;
-  var valid=!ev||(ev.protocol_id===pr.id&&ev.protocol_version===pr.version);
+  /* Terminal events retain the version that actually ran. Only an open event
+     must match the current accepted version; never resume an older plan as if
+     it were the new one. A repeat schedules the new accepted version. */
+  var valid=!ev||(ev.protocol_id===pr.id&&(!pending.length||ev.protocol_version===pr.version));
   var report=!!(ev&&ev.evidence_ids.some(function(id){return P.evidence.some(function(e){return e.id===id&&e.metric==='self-reported practice effect';});}));
   var actions=[];
   if(allowed&&valid&&pending.length<=1){
@@ -1557,12 +1560,12 @@ function ritV2Rows(p){
    if(ev&&(ev.status==='scheduled'||ev.status==='available'))actions.push('skip');
    if(ev&&ev.status==='started')actions.push('interrupt','complete');
    if(ev&&ev.status==='interrupted')actions.push('resume');
-   if(ev&&ev.status==='completed'&&!report)actions.push('unchanged','positive','negative');
+   if(ev&&ev.status==='completed'&&ev.protocol_version===pr.version&&!report)actions.push('unchanged','positive','negative');
   }
   var effect=report?P.evidence.find(function(e){return ev.evidence_ids.indexOf(e.id)>=0&&e.metric==='self-reported practice effect';}):null;
   out.push({id:r.id,title:r.title,behavior:step?step.instruction:'',protocol:pr.id,version:pr.version,
    effect:effect&&['No change reported','Positive change reported','Negative change reported'].indexOf(effect.notes)>=0?effect.notes:null,
-   event:ev?ev.id:null,state:ev?ev.status:'none',actions:actions,reported:report,count:all.filter(function(x){return x.status==='completed';}).length});
+   event:ev?ev.id:null,eventVersion:ev?ev.protocol_version:null,state:ev?ev.status:'none',actions:actions,reported:report,count:all.filter(function(x){return x.status==='completed';}).length});
   return out;
  },[]);
 }
@@ -1575,6 +1578,7 @@ function ritV2HTML(){
  var labels={start:'Start practice',skip:'Skip this practice',interrupt:'Interrupt',resume:'Resume practice',complete:'I completed it',unchanged:'No change',positive:'Positive change',negative:'Negative change'};
  return '<section class="rv-active" aria-label="Becoming practices"><h3>Becoming practices</h3>'+
   rows.map(function(x){return '<div class="rv-card"><b>'+esc(x.title)+'</b><p>'+esc(x.behavior)+'</p><p>'+esc(x.state==='none'?'Not started':x.state)+' · '+x.count+' completed</p>'+
+   (x.eventVersion!==null&&x.eventVersion!==x.version?'<p>Last practice used version '+x.eventVersion+'. Current practice uses version '+x.version+'.</p>':'')+
    (x.effect?'<p role="status">'+esc(x.effect)+'</p>':'')+
    (!x.actions.length?'<p>Review this practice before continuing.</p>':'')+
    x.actions.map(function(a){return '<button type="button" class="btn" data-act="v2-structured" data-id="'+esc(x.id)+'" data-v2-action="'+a+'">'+labels[a]+'</button>';}).join('')+'</div>';}).join('')+'</section>';
