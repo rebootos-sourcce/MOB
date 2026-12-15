@@ -2046,18 +2046,20 @@ addEventListener('click',function(e){
  var mo=t.closest?t.closest('[data-obmore]'):null;
  if(mo){ OB.more[mo.getAttribute('data-obmore')]=true; obRenderKeep(mo); return; }
  var route=t.closest?t.closest('[data-ob-route]'):null;
- if(route){obV2RouteGo(route.getAttribute('data-ob-route')); return;}
+ if(route){
+  if(OB.v2Preview&&(!e.isTrusted||!route.closest('#ob .obx-slot')))return;
+  obV2RouteGo(route.getAttribute('data-ob-route')); return;}
  var b=t.closest?t.closest('[data-ob]'):null; if(!b)return;
  var k=b.getAttribute('data-ob');
  if(k==='v2practice'){
-  if(!OB.v2Preview||OB.step!==OB_END||!e.isTrusted||!b.closest('#ob'))return;
+  if(!OB.v2Preview||OB.step!==OB_END||!e.isTrusted||!b.closest('#ob .obx-slot'))return;
   var ran=obV2PracticeAction(b.getAttribute('data-ob-practice'),true,b.getAttribute('data-ob-from'));
   obRender(); obV2FocusPractice();
   if(!ran&&typeof status==='function')status('The practice action could not be verified.','fail');
   return;
  }
  if(k==='v2propose'||k==='v2accept'||k==='v2decline'){
-  if(!OB.v2Preview||OB.step!==OB_END||!e.isTrusted||!b.closest('#ob'))return;
+  if(!OB.v2Preview||OB.step!==OB_END||!e.isTrusted||!b.closest('#ob .obx-slot'))return;
   var ok=false;
   if(k==='v2propose'){
    var g=document.getElementById('obv2goal'),a=document.getElementById('obv2addr'),v=document.getElementById('obv2behavior');
