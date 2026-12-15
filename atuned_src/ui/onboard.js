@@ -727,6 +727,7 @@ function obV2ReadReturn(){
   if(!live||!saved||live.executed!==true||saved.executed!==true||
    live.void||saved.void||STORE.get(PKEY)!==bytes)return null;
   return {lines:RUN.reach,planned:RUN.planN,addrs:Array.from(new Set(addrs)),run:t.id,
+   journalReview:OB.v2JournalReview||null,
    confirmation:Object.freeze({ok:true,saved:true,answersSaved:true,t:t.story,text:t.text})};
  }catch(e){return null;}
 }
@@ -963,9 +964,9 @@ function obOpen(replay,options){
   groups=obReadOf(storyPlace(stAcceptedParse(),stPlacedNow()),'s',{});
   if(!groups.length){if(typeof status==='function')status('No exact patterns were read in this story.');return;}
  }
- OB.v2JournalReview=jt||null;
  var returned=options&&options.releaseReturn===true?obV2ReadReturn():null;
  if(options&&options.releaseReturn===true&&!returned){OB.v2Pending=null;return;}
+ OB.v2JournalReview=jt||(returned&&returned.journalReview)||null;
  OB.v2Pending=null; OB.v2Return=returned; OB.v2Proposal=null; OB.v2Accepted=null; OB.v2ProposalBlocked=false;
  if(typeof authFunnelStart==='function'&&!returned&&!jt)authFunnelStart();
  OB.open=true; OB.step=0; OB.replay=!!replay;
@@ -1915,12 +1916,23 @@ function obPlanMarks(pl){
     +'<b class="ob-plan-n">'+esc(x.b)+'</b>'
     +'<span class="ob-plan-v">'+ln+(ln===1?' line':' lines')+'</span></div>';}).join('')
   +'</div>';}
+/* A Journal confirmation can enter the same V2 Flow/Embody path as the
+   first-run mirror, without restarting onboarding or issuing a gift. */
+function obV2JournalPlan(){
+ if(!OB.v2JournalReview||!OB.v2Preview||!obV2Context()||!OB.commit||
+  OB.commit.ok!==true||OB.commit.saved!==true||OB.commit.answersSaved!==true)return null;
+ var yes=obYesSignal(),pl=yes.length?obMini(yes):null;
+ return pl&&pl.ok&&obV2ReleaseReady(pl.addrs)?pl:null;
+}
 function obBridgeCard(){
  if(OB.v2JournalReview){
   var ok=OB.commit&&OB.commit.saved===true&&OB.commit.answersSaved===true;
+  var jp=OB.plan=obV2JournalPlan();
   return obCard('Journal',ok?'Your answers are saved.':'Your answers could not be verified.',
-   '<p class="ob-p">'+(ok?'Your exact pattern answers are on your story.':'Review your record before trying again.')+'</p>',
-   '<button type="button" class="btn pri" data-ob="done">Back to Journal</button>');
+   '<p class="ob-p">'+(ok?'Your exact pattern answers are on your story.':'Review your record before trying again.')+'</p>'
+   +(jp?obPlanMarks(jp)+obMiniSay(jp,false,true):''),
+   (jp?'<button type="button" class="btn pri" data-ob="release">Begin the release</button>':'')
+   +'<button type="button" class="btn" data-ob="done">Back to Journal</button>');
  }
  /* THE TUTORIAL'S DOOR, back on this card after a reload, F13: a walk the Day
     One tutorial handed off has no yes rows, so its plan is read off what the
@@ -2145,11 +2157,10 @@ addEventListener('click',function(e){
   if(OB.v2Preview&&(!e.isTrusted||OB.step!==6||!b.closest('#ob .obx-slot')))return;
   obCommit(); return; }
  if(k==='release'){
-  if(OB.v2JournalReview)return;
   if(OB.v2Preview&&(!e.isTrusted||OB.step!==7||!b.closest('#ob .obx-slot')))return;
   /* the plan's addresses, out of the yes rows only: never every address
      the story read (F5), and never one the person did not say yes to (F4) */
-  var pl=OB.plan||obMini(obYesSignal()), ids=(pl&&pl.ok)?pl.addrs:[];
+  var pl=OB.v2JournalReview?obV2JournalPlan():(OB.plan||obMini(obYesSignal())), ids=(pl&&pl.ok)?pl.addrs:[];
   if(OB.v2Preview&&!obV2ReleaseReady(ids)){obV2ReleaseRefused();return;}
   /* F13, THE HAND OFF. The walk records it, with what the meter holds at
      this moment, which is how the record will know the release landed; the
@@ -2159,7 +2170,7 @@ addEventListener('click',function(e){
    var handed=obHandOff(pl,OB.door,(OB.commit&&OB.commit.ok)?OB.commit.t:null);
    if(OB.v2Preview&&(handed!==true||!obV2ReleaseReady(ids))){obV2ReleaseRefused();return;}
   }
-  obClose(OB.rec?'release':undefined);
+  obClose(OB.rec||OB.v2JournalReview?'release':undefined);
   /* and the entry the mirror committed, so the answer to What changed after
      this release names the story it came from, and mini, because this is the
      run the card just promised and the release screen opens it at the ruled
@@ -2196,6 +2207,7 @@ addEventListener('click',function(e){
     send the new name from here, with tests/copy.js's table of sends moved in
     the same change. */
  if(k==='endin'){
+  if(OB.v2JournalReview){if(e.isTrusted&&OB.step===OB_END&&b.closest('#ob .obx-slot'))obClose('end');return;}
   if(typeof authFunnelCheckpoint==='function')authFunnelCheckpoint({tutorialCompleted:true});
   obClose('end'); return; }
  if(k==='skip'||k==='done'){
