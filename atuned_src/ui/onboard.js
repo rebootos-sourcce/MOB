@@ -675,7 +675,18 @@ function obV2ReleaseReady(ids,confirmation){
   if(!savedEntry||!liveEntry)return false;
   /* Do not authorize against the saved graph while a newer Journal answer
      exists only in memory. Refuse until the exact answers reconcile. */
-  if(JSON.stringify(savedEntry.verdicts)!==JSON.stringify(liveEntry.verdicts))return false;
+  /* Stored validation normalizes field insertion order. Compare the exact
+     fields of each row, preserving the Journal's first-answer seat order.
+     Missing, additional or changed answers still require reconciliation. */
+  var sv=savedEntry.verdicts,lv=liveEntry.verdicts;
+  if(sv!==undefined||lv!==undefined){
+   if(!Array.isArray(sv)||!Array.isArray(lv)||sv.length!==lv.length||
+    !sv.every(function(row,j){var live=lv[j];
+     if(!live||typeof live!=='object'||Array.isArray(live))return false;
+     var keys=Object.keys(row);
+     return keys.length===Object.keys(live).length&&keys.every(function(k){
+      return Object.prototype.hasOwnProperty.call(live,k)&&row[k]===live[k];});}))return false;
+  }
   var g=traceFromRecord(p,[]),edges=traceStorySupportReadEdges(g,p);
   if(!g||!Array.isArray(g.refused)||g.refused.length||!Array.isArray(edges))return false;
   return ids.every(function(i){return edges.some(function(e){return e.from==='story:'+r.t&&
