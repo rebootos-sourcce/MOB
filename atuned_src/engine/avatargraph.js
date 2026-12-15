@@ -139,6 +139,6 @@ function project(args){
  if(out.status==='no_evidence'&&out.graph.flagged)out.notice='Noncanonical connections flagged; no verified personal connections to show.';
  return out;
 }
-return {version:VERSION,seats:SEATS.slice(),project:project};
+return {version:VERSION,seats:SEATS.slice(),project:project,storyVerdict:verdict};
 })();
 if(typeof module!=='undefined'&&module.exports&&typeof __filename!=='undefined'&&/avatargraph\.js$/.test(__filename))module.exports=AVATAR_GRAPH;

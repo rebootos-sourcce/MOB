@@ -57,11 +57,12 @@ function loopSig(p){
    loop read carries the chain this plan may see (readSeenOf, ui/lock.js; the
    nerve to celestial audit's first gap, 31 October). Part of the key, because
    it is now one of the things the graph reads. */
+function lpV2(p){return p===CURP&&typeof obV2Enabled==='function'&&obV2Enabled({v2:true});}
 function loopOf(p){
  var rd=null; try{rd=readSeenOf(p);}catch(e){rd=null;}
- var s=loopSig(p)+'|'+readSeenSig(rd);
+ var v2=lpV2(p), s=loopSig(p)+'|'+readSeenSig(rd)+'|'+v2;
  if(LP.memo&&s===LP.sig)return LP.memo;
- var L=null; try{L=loopRead(p,rd);}catch(e){L=null;}
+ var L=null; try{L=loopRead(p,rd,v2);}catch(e){L=null;}
  LP.memo=L; LP.sig=s; return L;}
 
 /* a count. A zero is a dash, and the label is one word that carries its
@@ -105,7 +106,7 @@ function lpChain(x){
     own, in the glossary's words for confirmed and unanswered. */
  st.push(['Yours',x.state==='confirmed'
   ?(x.by==='protocol'?'You chose a practice to work on this pattern.':'You said yes, this pattern is yours.')
-  :'You have not said yes or no to this pattern yet.']);
+  :x.state==='conflicted'?'Your stories contain both a yes and a no for this pattern. Review your answers.':x.state==='rejected'?'You said this pattern does not fit.':'You have not said yes or no to this pattern yet.']);
  return '<ol class="lp-chain" aria-label="Why chain">'+st.map(function(s){
   return '<li><span class="lp-cl">'+s[0]+'</span><span class="lp-cv">'+s[1]+'</span></li>';}).join('')+'</ol>';}
 
@@ -115,7 +116,7 @@ function lpRow(x,i){
  var seat=x.seat?unp(String(x.seat).toLowerCase(),x.seat+' point','seat'):'';
  return '<details class="lp-p" data-lpk="'+esc(x.key)+'" data-lpw="'+esc(w)+'"'+(open?' open':'')+'>'
   +'<summary><span class="lp-pn"><b>'+esc(x.name)+'</b>'+(seat?'<em>'+seat+'</em>':'')+'</span>'
-  +'<span class="lp-st lp-'+x.state+'">'+(x.state==='confirmed'?'Confirmed':'Unanswered')+'</span></summary>'
+  +'<span class="lp-st lp-'+x.state+'">'+(x.state==='confirmed'?'Confirmed':x.state==='conflicted'?'Conflicting answers':x.state==='rejected'?'Not me':'Unanswered')+'</span></summary>'
   +lpChain(x)+lpSignalHtml(x)+'</details>';}
 
 /* A marker is a navigable view of the existing source, not a second truth.
@@ -142,7 +143,8 @@ function loopHtml(r,where){
     the rail and on a phone the halves stack; on Summary they stand side by
     side, so the list is not squeezed into four narrow columns. */
  var a='<div class="lp-figs">'+lpFig('confirmed','Confirmed',L.confirmed)+lpFig('unanswered','Unanswered',L.unanswered)
-  +lpFig('declined','Declined',L.declined.length)+lpFig('practised','Practised',L.practice.events)+'</div>';
+  +lpFig('declined','Declined',L.declined.length)+lpFig('practised','Practised',L.practice.events)
+  +(typeof L.rejected==='number'?lpFig('declined','Not me',L.rejected)+lpFig('unanswered','Conflicting answers',L.conflicted):'')+'</div>';
  var b='';
  if(!L.patterns.length){
   b+='<p class="lp-note">Nothing read yet, so no '+unp('pattern')+' is traced. Write what happened and each '
@@ -203,6 +205,10 @@ function loopWire(){
   if(!b)return;
   if(b.hasAttribute('data-lpall')){LP.all=!LP.all; loopRepaint(); return;}
   var n=+b.getAttribute('data-lprel');
+  if(lpV2(CURP)){
+   var host=document.getElementById('sumloop'),now=loopOf(CURP);
+   if(!ev.isTrusted||!host||!host.contains(b)||!now||!now.next||now.next.address!==n)return;
+  }
   if(!isNaN(n)&&typeof relPick==='function')relPick([n]);});}
 /* CALLED HERE NOW, 14 November. loopWire used to be called from loopPaint,
    the Field rail's own painter, which left with that rail: nothing called

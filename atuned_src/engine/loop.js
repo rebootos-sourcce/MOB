@@ -77,10 +77,11 @@ function loopProtocols(P){
    this file promises the same answer whatever is loaded. Nothing below reads a
    rung, every row is a pattern, so the answer is the same with or without it;
    what changes is that the graph under it is the whole one. */
-function loopRead(p,reading){
+function loopRead(p,reading,exactConsent){
  var out={entries:0, patterns:[], confirmed:0, unanswered:0, more:0,
   declined:[], practice:{done:0, older:0, events:0}, misses:[],
   restated:0, gaps:0, next:null, empty:true};
+ if(exactConsent===true){out.rejected=0;out.conflicted=0;}
  if(!p||typeof p!=='object')return out;
  var P=(p.practice&&typeof p.practice==='object')?p.practice:null;
  var g=null;
@@ -188,6 +189,11 @@ function loopRead(p,reading){
       if(typeOf(y.to)==='practice_event'&&y.edge==='produces'&&ran(y.to))row.practised++;});});}});
   row.weight=Math.round(row.weight*10)/10;
   if(confirmedBy){row.state='confirmed'; row.by=confirmedBy;}
+   if(exactConsent===true&&row.address!==null){
+    var answer=AVATAR_GRAPH.storyVerdict(p,String(row.address),edges);
+    row.state=answer==='not_recorded'?'unanswered':answer;
+    row.by=answer==='confirmed'?'story':null;
+   }
   /* a pattern that only a stored release key names, with nothing read and
      nothing run, is a key and not yet anything about the person */
   if(!row.stories&&!row.lines&&!row.truths&&!row.protocols.length&&!row.evFor&&!row.evAgainst&&!row.said.n&&!confirmedBy)return;
@@ -203,7 +209,10 @@ function loopRead(p,reading){
   s=b.weight-a.weight; if(s)return s;
   s=(b.lines+b.truths)-(a.lines+a.truths); if(s)return s;
   return a.key<b.key?-1:a.key>b.key?1:0;});
- out.patterns.forEach(function(x){if(x.state==='confirmed')out.confirmed++; else out.unanswered++;});
+ out.patterns.forEach(function(x){if(x.state==='confirmed')out.confirmed++;
+  else if(exactConsent===true&&x.state==='rejected')out.rejected++;
+  else if(exactConsent===true&&x.state==='conflicted')out.conflicted++;
+  else out.unanswered++;});
  out.more=Math.max(0,out.patterns.length-LOOP_SHOW);
 
  /* DECLINED. A proposed practice the person turned down. */
@@ -228,7 +237,7 @@ function loopRead(p,reading){
     the one step the record can point at. Nothing named and unworked, no
     Next, and the surface says nothing rather than invent one. */
  for(var i=0;i<out.patterns.length;i++){var x=out.patterns[i];
-  if(x.named&&x.address!==null&&!x.lines&&!x.truths){out.next={kind:'release', key:x.key, address:x.address, name:x.name}; break;}}
+  if(x.named&&x.address!==null&&!x.lines&&!x.truths&&(exactConsent!==true||x.state==='confirmed')){out.next={kind:'release', key:x.key, address:x.address, name:x.name}; break;}}
 
  out.empty=!out.patterns.length&&!out.declined.length&&!out.practice.events&&!out.misses.length;
  return out;}
