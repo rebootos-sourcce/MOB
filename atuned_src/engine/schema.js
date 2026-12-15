@@ -519,7 +519,7 @@ var STORE={get:function(){return null;}, set:function(){}}, STORE_BOUND=false;
    STORE and not the binding, so an outside caller cannot assign to it. */
 /* a new store is a new disk, so the base the two tab merge reads (STORE_SEEN)
    is forgotten: bytes another store held are not this one's history */
-function bindStore(get,set,remove){ STORE={get:get,set:set,remove:remove}; STORE_BOUND=true; STORE_SEEN=null; STORE_SEEN_SET=false; return STORE; }
+function bindStore(get,set,remove){ STORE={get:get,set:set,remove:remove}; STORE_BOUND=true; STORE_SEEN=null; STORE_STORY_SEEN=null; STORE_SEEN_SET=false; return STORE; }
 /* A DEVICE SETTING IS THE BROWSER'S, NOT THE PERSON'S RECORD.
 
    The sound switch was written onto the profile with uiSet, which saves the
@@ -604,7 +604,7 @@ function pStore(){
  var raw, txt=STORE.get(PKEY);
  STORE_UNREAD=null; STORE_REFUSED=[]; STORE_KEPT=[];
  /* the bytes this tab now knows, the base pPersist merges a meter against */
- STORE_SEEN=txt; STORE_SEEN_SET=true;
+ STORE_SEEN=txt; STORE_STORY_SEEN=txt; STORE_SEEN_SET=true;
  try{ raw=JSON.parse(txt||'[]'); }catch(e){ return storeSetAside(String(txt),'it does not parse'); }
  if(!Array.isArray(raw)) return storeSetAside(String(txt),'it is not a list of profiles');
  var out=[];
@@ -638,7 +638,7 @@ function storeUnread(){ return STORE_UNREAD?Object.assign({},STORE_UNREAD):null;
 var SAVE_OK=true, SAVE_ERR=null;
 /* what this tab last read from or wrote to the key. Unset until the store is
    first read, so a tab that never read has no base to merge against. */
-var STORE_SEEN=null, STORE_SEEN_SET=false;
+var STORE_SEEN=null, STORE_STORY_SEEN=null, STORE_SEEN_SET=false;
 /* fold each stored record's meter into the record in hand with the same id.
    Bytes that do not parse, a list that is not one, a record this tab does not
    hold: each leaves the record in hand as it was, which is the write as it
@@ -660,6 +660,50 @@ function storeMergeMeters(prior,seen){
   Object.keys(p.meter).forEach(function(k){delete p.meter[k];});
   Object.keys(m).forEach(function(k){p.meter[k]=m[k];}); n++;});
  return n;}
+/* V2 review: reconcile only exact story confirmations changed since our read.
+   Stage all changes before applying them. Ambiguous or competing edits refuse
+   the save. This is not a cross-tab transaction or a replacement for pPersist. */
+function storeMergeStoryAnswers(prior,seen){
+ var disk,base;
+ try{disk=JSON.parse(prior);base=JSON.parse(seen||'[]');}catch(e){return false;}
+ function index(list){
+  if(!Array.isArray(list))return null;
+  var out=Object.create(null),profiles=Object.create(null);
+  for(var i=0;i<list.length;i++){
+   var p=list[i]; if(!p||typeof p.id!=='string'||!p.id)continue;
+   if(profiles[p.id])return null; profiles[p.id]=true;
+   var rows=p.story&&p.story.entries;
+   if(!Array.isArray(rows))continue;
+   for(var j=0;j<rows.length;j++){
+    var e=rows[j]; if(!e||typeof e.t!=='string')continue;
+    var k=JSON.stringify([p.id,e.t]); if(out[k])return null;
+    var ob,errs=[];
+    if(e.ob!==undefined){ob=vEntryOb(errs,'story.ob',e.ob);if(!ob||errs.length)return null;}
+    out[k]={entry:e,ob:ob};
+   }
+  }
+  return out;
+ }
+ var d=index(disk),b=index(base),l=index(PROFILES);
+ if(!d||!b||!l)return false;
+ var changes=[],keys=Object.keys(Object.assign(Object.create(null),b,d));
+ function sig(x){return x&&x.ob!==undefined?JSON.stringify([x.entry.text,x.ob]):null;}
+ for(var i=0;i<keys.length;i++){
+  var k=keys[i],remote=d[k],before=b[k],local=l[k];
+  var ds=sig(remote),bs=sig(before),ls=sig(local);
+  if(ds===bs)continue;
+  if(!remote){if(local)return false;continue;}
+  if(!local||local.entry.text!==remote.entry.text)return false;
+  if(ls===ds)continue;
+  if(ls!==bs||(before&&before.entry.text!==remote.entry.text))return false;
+  changes.push({entry:local.entry,answer:remote.ob});
+ }
+ changes.forEach(function(c){
+  if(c.answer===undefined)delete c.entry.ob;
+  else c.entry.ob=JSON.parse(JSON.stringify(c.answer));
+ });
+ return true;
+}
 function pPersist(){
  if(!STORE_BOUND){ SAVE_OK=false; SAVE_ERR='NoStore'; return false; }
  /* the one copy of a store nobody could read is still under the key */
@@ -676,6 +720,10 @@ function pPersist(){
     in before this write replaces it (meterMerge, TWO TABS, ONE METER). Only
     then: when the disk still holds what this tab last saw there is nobody
     else's work to keep, and a single tab saves exactly what it saved before. */
+ /* Story base advances only on read or successful durable write. A failed
+    caller may restore its local answer; retry must still reconcile the disk. */
+ if(STORE_SEEN_SET&&prior!==STORE_STORY_SEEN&&prior!==null&&prior!==undefined){
+  if(!storeMergeStoryAnswers(prior,STORE_STORY_SEEN)){SAVE_OK=false; SAVE_ERR='StoryAnswerConflict'; return false;}}
  if(STORE_SEEN_SET&&prior!==STORE_SEEN&&prior!==null&&prior!==undefined){
   storeMergeMeters(prior,STORE_SEEN); STORE_SEEN=prior;}
  /* POINTS SETTLE ON EVERY DURABLE WRITE (engine/progress.js), for the record
@@ -723,7 +771,7 @@ function pPersist(){
    restorePrior(); pgBack();
    return false;
   }
-  SAVE_OK=true; SAVE_ERR=null; STORE_SEEN=payload; STORE_SEEN_SET=true;
+  SAVE_OK=true; SAVE_ERR=null; STORE_SEEN=payload; STORE_STORY_SEEN=payload; STORE_SEEN_SET=true;
  }catch(e){
   SAVE_OK=false; SAVE_ERR=(e&&e.name)||'error';
   /* set() can mutate storage before an adapter throws, or readback itself can
