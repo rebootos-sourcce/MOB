@@ -1970,15 +1970,29 @@ function obCommit(){
    if(OB.v2Preview&&(r.saved!==true||!obV2Context())){
     obJyFail('story save or preview context unverified'); OB.step=7; obRender(); return;}
    var hadOb=Object.prototype.hasOwnProperty.call(ent,'ob'), priorOb=ent.ob;
-   ent.ob={pick:OB.pick,feel:OB.feel,place:OB.place,
+   var guarded=!!OB.v2Preview, hadJourney=Object.prototype.hasOwnProperty.call(owner,'journey'), priorJourney=owner.journey;
+   var stagedJourney, staged=false, nextOb={pick:OB.pick,feel:OB.feel,place:OB.place,
     yes:obYes().map(function(n){return n.i;}),no:obNo().map(function(n){return n.i;})};
-   if(OB.fixes.length)ent.ob.fixes=OB.fixes.slice();
-   /* F13: how many places were confirmed and how many refused, by count */
-   if(OB.rec){
-    if(ent.ob.yes.length)obJy('story_signal_confirmed',null,{yes:ent.ob.yes.length});
-    if(ent.ob.no.length)obJy('story_signal_rejected',null,{no:ent.ob.no.length});}
-   try{r.answersSaved=!!pSave();}catch(e){if(!OB.v2Preview)throw e;}
-   if(OB.v2Preview&&!r.answersSaved){if(hadOb)ent.ob=priorOb;else delete ent.ob;}
+   if(OB.fixes.length)nextOb.fixes=OB.fixes.slice();
+   /* V2 answer + its journey log share the existing save. Stage log changes
+      so a refused save cannot leave phantom confirmations for a later retry. */
+   try{
+    if(guarded&&OB.rec&&(nextOb.yes.length||nextOb.no.length)){
+     stagedJourney=hadJourney&&priorJourney!==undefined?JSON.parse(JSON.stringify(priorJourney)):undefined;
+     owner.journey=stagedJourney; staged=true;
+    }
+    ent.ob=nextOb;
+    /* F13: how many places were confirmed and how many refused, by count */
+    var logsOk=true;
+    if(OB.rec){
+     if(ent.ob.yes.length){if(obJy('story_signal_confirmed',null,{yes:ent.ob.yes.length})===false)logsOk=false;}
+     if(ent.ob.no.length){if(obJy('story_signal_rejected',null,{no:ent.ob.no.length})===false)logsOk=false;}}
+    if(!guarded||(logsOk&&obV2Context()&&CURP===owner))r.answersSaved=!!pSave();
+   }catch(e){if(!guarded)throw e;}
+   if(guarded&&!r.answersSaved){
+    if(hadOb)ent.ob=priorOb;else delete ent.ob;
+    if(staged){if(hadJourney)owner.journey=priorJourney;else delete owner.journey;}
+   }
    if(!r.answersSaved&&typeof status==='function')
     status('This browser would not save. The story is in the field and its answers are not.','fail');}
  }catch(e){}
