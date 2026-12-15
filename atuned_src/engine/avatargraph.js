@@ -19,10 +19,10 @@ function nr(s){
 function base(status,notice){return {v:VERSION,status:status,readingStatus:'not_measured',selection:null,nodes:[],edges:[],
  evidence:{known:0,inferred:0,proposed:0,user_confirmed:0,observed:0,storyLinks:0,confirmed:0,rejected:0,conflicted:0},
  graph:{alg:null,gaps:0,refused:0,flagged:0},truncated:false,notice:notice||'Registration is not causation. An inference is not a diagnosis.'};}
-function verdict(p,id){
- var yes=false,no=false,arr=p&&p.story&&Array.isArray(p.story.entries)?p.story.entries:[];
+function verdict(p,id,edges){
+ var yes=edges.some(function(x){return x&&x.edge==='supports'&&x.src==='user_confirmed'&&kind(x.from)==='story'&&x.to===key('pattern',id);});
+ var no=false,arr=p&&p.story&&Array.isArray(p.story.entries)?p.story.entries:[];
  arr.forEach(function(e){var o=e&&e.ob;if(!o)return;
- if(Array.isArray(o.yes)&&o.yes.some(function(x){return String(x)===id;}))yes=true;
  if(Array.isArray(o.no)&&o.no.some(function(x){return String(x)===id;}))no=true;});
  return yes&&no?'conflicted':no?'rejected':yes?'confirmed':'not_recorded';
 }
@@ -37,8 +37,8 @@ function personal(e,reading){
 }
 function relation(e){return !!(e&&e.edge!=='causes'&&REL.indexOf(e.edge)>=0&&TYPES.indexOf(kind(e.from))>=0&&TYPES.indexOf(kind(e.to))>=0&&
  (e.edge==='supports'||e.edge==='obstructs'||e.edge==='reinforces')&&PROVENANCE.indexOf(e.src)>=0&&e.src!=='known');}
-function safeNode(n,p){
- var id=String(n.id),type=n.type,st=type==='pattern'?verdict(p,id):'not_recorded';
+function safeNode(n,p,edges){
+ var id=String(n.id),type=n.type,st=type==='pattern'?verdict(p,id,edges):'not_recorded';
  var label=type==='pattern'?String(n.name||n.fetter||('Address '+id)):id;
  return {key:key(type,id),type:type,label:label.slice(0,120),seat:typeof n.seat==='string'?n.seat:null,
  provenance:PROVENANCE.indexOf(n.src)>=0?n.src:'inferred',status:st,
@@ -73,7 +73,17 @@ function project(args){
    if(PROVENANCE.indexOf(n.src)<0){out.graph.flagged++;return;}
    lookup[key(n.type,n.id)]=n;validNodes.push(n);}
  });
- g.edges.forEach(function(x){
+ /* Reuse the canonical current-evidence reader; a missing provider cannot
+    be mistaken for an unanswered pattern. Validate before filtering so
+    malformed edges remain individually flagged rather than entering it. */
+ var filter=typeof traceStorySupportReadEdges==='function'?traceStorySupportReadEdges:e.traceStorySupportReadEdges;
+ if(typeof filter!=='function')return base('unavailable','Current story evidence filter unavailable.');
+ var currentEdges;
+ try{var clean=g.edges.filter(function(x){if(!x||typeof x.from!=='string'||typeof x.to!=='string'||CANONICAL_REL.indexOf(x.edge)<0||PROVENANCE.indexOf(x.src)<0){out.graph.flagged++;return false;}return true;});
+  currentEdges=filter(Object.assign({},g,{edges:clean}),p);
+ }catch(err){return base('unavailable','Current story evidence filter failed.');}
+ if(!Array.isArray(currentEdges))return base('unavailable','Invalid current story evidence.');
+ currentEdges.forEach(function(x){
   if(!x||CANONICAL_REL.indexOf(x.edge)<0||PROVENANCE.indexOf(x.src)<0){out.graph.flagged++;return;}
   validEdges.push(x);
   if(x.edge==='causes')return;
@@ -84,7 +94,7 @@ function project(args){
  if(s.kind==='seat')roots=validNodes.filter(function(n){return n.type==='pattern'&&n.seat===s.id&&personalNodes[key(n.type,n.id)];});
  else {var wanted=s.kind==='pattern'?key('pattern',s.id):key(s.type,s.id);
   if(own(lookup,wanted)&&personalNodes[wanted])roots=[lookup[wanted]];}
- function score(n){var k=key(n.type,n.id),v=verdict(p,String(n.id));
+ function score(n){var k=key(n.type,n.id),v=verdict(p,String(n.id),validEdges);
   var story=validEdges.some(function(x){return x&&x.to===k&&kind(x.from)==='story'&&x.edge==='supports';});
   return (v==='confirmed'?8:v==='conflicted'?4:v==='rejected'?-8:0)+(story?2:0);}
  roots.sort(function(a,b){return score(b)-score(a)||key(a.type,a.id).localeCompare(key(b.type,b.id));});
@@ -105,7 +115,7 @@ function project(args){
    edges.some(function(y){return (y.from===x.key&&y.to===key(n.type,n.id))||(y.to===x.key&&y.from===key(n.type,n.id));}))add(lookup[x.key]);});
  });
  if(neighborFailure)out.graph.flagged++;
- out.nodes=picked.map(function(n){var x=safeNode(n,p);
+ out.nodes=picked.map(function(n){var x=safeNode(n,p,validEdges);
  if(x.status==='confirmed')out.evidence.confirmed++;
  if(x.status==='rejected')out.evidence.rejected++;
  if(x.status==='conflicted')out.evidence.conflicted++;
