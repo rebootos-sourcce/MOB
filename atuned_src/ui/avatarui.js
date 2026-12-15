@@ -479,6 +479,10 @@ function avWhySay(w){
 /* ONE SEAT'S RELEASE, ordered by the avatar first since AVS4: a tagged
    fetter at this seat goes ahead of a heavier untagged one. The heavy cut is
    unchanged, so a light tagged address never pushes out a held one. */
+function avV2GraphVisible(q){
+ if(typeof obV2Enabled!=='function'||!obV2Enabled({v2:true}))return !!q.length;
+ return !!(q.length&&typeof obV2GraphReady==='function'&&obV2GraphReady(CURP,q.map(function(n){return n.i;})));
+}
 function avQueue(seat){
  var at=avRank(W.filter(function(n){return n.b===seat&&n.sq>0&&n.cf;}));
  var hot=at.filter(function(n){return n.sq>=4;});
@@ -1646,7 +1650,7 @@ function avRuleHTML(st,b,x){
   out+='<div class="av-act">';
   if(RR.today)out+='<span class="avs-ok">Done today.</span>';
   else if(R.k==='release'){var m=avMinutes(q);
-   out+='<button type="button" class="btn pri av-go" data-avdo="'+b+'"'+(q.length?'':' disabled')+'>Release it'
+   out+='<button type="button" class="btn pri av-go" data-avdo="'+b+'"'+(avV2GraphVisible(q)?'':' disabled')+'>Release it'
     +(m!==null?'<small>'+avMinSay(m)+'</small>':'')+'</button>';}
   else out+='<button type="button" class="btn pri" data-avdo="'+b+'">I said it</button>';
   out+='<button type="button" class="btn" data-avstop="'+b+'">Stop</button></div>';}
@@ -1759,7 +1763,7 @@ function avFirstHTML(st){
    +crNode(n,'sm',{raw:'',title:''})
    +'<span class="avq-t"><b>'+esc(avTagNm(n.k))+'</b><i>'+esc(lab)+'</i></span></div>';}).join('')+'</div>';
  if(!showOnly()){var m=avMinutes(Q);
-  out+='<div class="av-act"><button type="button" class="btn pri av-go" data-avfirst="1">Release'
+  out+='<div class="av-act"><button type="button" class="btn pri av-go" data-avfirst="1"'+(avV2GraphVisible(Q)?'':' disabled')+'>Release'
    +(m!==null?'<small>'+avMinSay(m)+'</small>':'')+'</button></div>';}
  return out+'</section>';}
 
@@ -3703,7 +3707,7 @@ function avRelRail(st){
  out+=B.length?'<ul class="avr-list">'+B.slice(0,8).map(function(n){
    return '<li class="avr-row avr-bank" style="--c:'+seatCol(n.b)+'">'
     +'<span class="avr-t"><b>'+esc(avTagNm(n.k))+'</b><i>'+esc(seatNm(n))+'</i></span>'
-    +(showOnly()?'':'<button type="button" class="btn avr-b" data-avbrel="'+n.i+'" aria-label="Release '+esc(avTagNm(n.k))+'">Release</button>')+'</li>';}).join('')+'</ul>'
+    +(showOnly()?'':'<button type="button" class="btn avr-b" data-avbrel="'+n.i+'"'+(avV2GraphVisible([n])?'':' disabled')+' aria-label="Release '+esc(avTagNm(n.k))+'">Release</button>')+'</li>';}).join('')+'</ul>'
   :'<p class="avr-none">Nothing held.</p>';
  return out+'</div>';}
 
