@@ -32,15 +32,18 @@ function issuePracticeAction(H,E,request){
   }
   if(request.action==='interrupt'&&(!Number.isSafeInteger(request.stepsCompleted)||request.stepsCompleted<e.execution.steps_completed||request.stepsCompleted>=e.execution.steps_expected))return no('invalid_step_count');
   if(request.action==='complete'&&request.stepsCompleted!==e.execution.steps_expected)return no('incomplete_steps');
-  const payload=json(request),base=json(s.profile),session=s.session,revision=s.revision,id=s.profile.id;let used=false;
+  const payload=json(request),base=json(s.profile),session=s.session,revision=s.revision,id=s.profile.id;let used=false,busy=false;
+  const current=c=>c&&c.own===true&&c.saved===true&&c.session===session&&c.revision===revision&&c.profile?.id===id&&json(c.profile)===base;
   return {ok:true,status:'display_action',request:copy(request),accept(gesture,now){
-   if(used)return no('ticket_consumed');
+   if(used||busy)return no('ticket_consumed');
+   busy=true;
    try{
     const c=H.snapshot();
-    if(!c||c.own!==true||c.saved!==true||c.session!==session||c.revision!==revision||
-     c.profile?.id!==id||json(c.profile)!==base)return no('stale_snapshot');
+    if(!current(c))return no('stale_snapshot');
     if(H.confirmDisplayed(gesture,{profileId:id,session,revision,payload})!==true)return no('gesture_required');
-    used=true;const q=JSON.parse(payload);let Q=c.profile.practice;
+    used=true;
+    if(!current(H.snapshot()))return no('stale_snapshot');
+    const q=JSON.parse(payload),stable=JSON.parse(base);let Q=stable.practice;
     const go=(action,args)=>{const x=E.practiceDo(Q,action,args,now);if(!x.ok)throw Error('practice_refused');Q=x.P;};
     if(q.action==='start'){
      go('event_schedule',{id:q.eventId,ritual_id:q.ritualId,scheduled_at:now});
@@ -51,10 +54,11 @@ function issuePracticeAction(H,E,request){
     else go('evidence_record',{id:q.evidenceId,source:'user',type:q.effect==='negative'?'negative':'behavioral',dimension:'effect',
      metric:'self-reported practice effect',notes:{unchanged:'No change reported',positive:'Positive change reported',negative:'Negative change reported'}[q.effect],
      protocol_id:p.id,ritual_id:r.id,practice_event_id:q.eventId});
-    const v=E.validateProfile({...c.profile,practice:Q});
+    const v=E.validateProfile({...stable,practice:Q});
     if(!v.ok)return no('invalid_candidate');
+    if(!current(H.snapshot()))return no('stale_snapshot');
     return {ok:true,status:'candidate_only',profile:v.profile,expectedRevision:revision,writeAuthority:'NONE'};
-   }catch(_){return no('engine_refused');}
+   }catch(_){return no('engine_refused');}finally{busy=false;}
   }};
  }catch(_){return no('ticket_refused');}
 }
