@@ -1,0 +1,10 @@
+# ATÜNED V2 — R052 executive handshake
+Owner Lance Powell | 2026-12-15 UTC
+## Progress
+39/60 = 65.0%, strict 15/30, 0/6 certified. No new point; trusted gesture safety strengthens existing partials. Three points to 70%.
+## Two branches — do not conflate
+Claude mob-a0-PAR-20261215-006 reports actual canonical regeneration and products.js 0 failures on v2/r046-unleased-consumer-candidates at cef729fb0fb1f990bab49a8f4a4fee1042a733d9. Independent readback of atuned-packed.html blob 0cfe93622f4255622b02c220ec303d7c8ec3104f gives 2,010,105 UTF-8 bytes, 39,895 under cap. Candidate onboard blob d3b9d4e excludes R051 and R052. Review v2/integration-review-r028 R051 run 49501920552: 20/20 browser jobs green, alpha-journey 67/67; product parity red, deploy skipped. Native V2 acceptance not proven.
+## R052 applied source
+Review branch onboard.js commit b19a7f363dfa76ae0ba7fc6d9c4ee895d01eb675; current slot, trusted click and step enforced for V2 mirror exact yes/no, Commit and release. Address must be in current mirror; V1 untouched. Ten failing baseline cases corrected. Exact committed snapshot 93b56c725af4bb7d00718f40a56da59489fa7a75: 17/17 actual delegated handler tests plus R051/R040/R041/R042 34/34 = 51/51 using simulated host; inherited tests real generated engine. Not real browser or standalone Journal acceptance. Progress register c693705dfb2f50756a1641c66a419092c6fe5519.
+## Next five workstreams
+A Claude regenerate canonical products on **review branch** at current exact head (includes R051/052), not on older candidate; run R050 gate with that pin, #352, report hashes, cap and parity. B shared Journal/Loop/Avatar exact-address evidence and consent integration. C structured rituals with canonical writer and trusted save/readback. D native desktop/mobile full journey plus B01–B14 storage and concurrent actions. E independent review and exact-head release gates. Claude acknowledged and is executing feature scopes sequentially; do not claim independent agent dispatch. No main MOB, leased Journal/Loop/Ritual Builder, schema, CI, cap, merge or deploy changes in R052. Prioritize scope coordination and checkpoint closure.
