@@ -674,6 +674,20 @@ function obV2GraphReady(owner,ids){
    var rows=p.story.entries.filter(function(e){return 'story:'+e.t===key;});
    return rows.length===1?rows[0]:null;
   }
+  /* A confirmed address cannot authorize a new action from an edited
+     answer set or Journal verdict that has not reached the durable record. */
+  function sameAnswers(a,b){
+   if(JSON.stringify(a.ob||null)!==JSON.stringify(b.ob||null))return false;
+   var av=a.verdicts,bv=b.verdicts;
+   if(av===undefined&&bv===undefined)return true;
+   return Array.isArray(av)&&Array.isArray(bv)&&av.length===bv.length&&av.every(function(row,j){
+    var other=bv[j];
+    if(!row||!other||typeof row!=='object'||typeof other!=='object'||Array.isArray(row)||Array.isArray(other))return false;
+    var keys=Object.keys(row);
+    return keys.length===Object.keys(other).length&&keys.every(function(k){
+     return Object.prototype.hasOwnProperty.call(other,k)&&row[k]===other[k];});
+   });
+  }
   // Both records must hold at least one matching exact source for each
   // address, not merely two unrelated yes answers for the same pattern.
   return ids.every(function(i){
@@ -681,7 +695,8 @@ function obV2GraphReady(owner,ids){
     if(e.to!=='pattern:'+i||!saved.some(function(x){return x.from===e.from&&x.to===e.to;}))return false;
     var a=source(owner,e.from),b=source(v.profile,e.from);
     return !!(a&&b&&a.text===b.text&&!srcSafe(a.text)&&
-     JSON.stringify(a.placed||null)===JSON.stringify(b.placed||null));
+     JSON.stringify(a.placed||null)===JSON.stringify(b.placed||null)&&
+     sameAnswers(a,b));
    });
   })&&STORE.get(PKEY)===bytes;
  }catch(e){return false;}
