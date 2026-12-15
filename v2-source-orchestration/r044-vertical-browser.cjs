@@ -18,7 +18,7 @@ const LIMIT=Number(process.env.ATUNED_RELEASE_TIMEOUT_MS||300000);
   return v.profile;
  });}
  try{
-  for(const scenario of [{width:1600,height:1000,partial:false},{width:390,height:844,partial:true}]){
+  for(const scenario of [{width:1600,height:1000,partial:false,journal:false},{width:390,height:844,partial:true,journal:false},{width:1600,height:1000,partial:false,journal:true},{width:390,height:844,partial:true,journal:true}]){
    const page=await browser.newPage({viewport:{width:scenario.width,height:scenario.height},reducedMotion:'reduce'});
    const errors=[];let stage='boot';page.on('pageerror',e=>errors.push(e.message));
    try{
@@ -29,15 +29,29 @@ const LIMIT=Number(process.env.ATUNED_RELEASE_TIMEOUT_MS||300000);
     const ob=page.locator('#ob .obx-slot');
     const click=sel=>ob.locator(sel).first().click();
     const action=name=>ob.getByRole('button',{name,exact:true}).click();
-    const before=await snapshot(page);
+    let before=await snapshot(page);
     stage='real story';
-    await click('[data-ob="next"]');
-    await click('[data-obpick]');
-    await click('[data-ob="next"]');
-    await click('[data-obfeel]');
-    await click('[data-obplace]');
-    await ob.locator('#obtext').fill(STORY);
-    await click('[data-ob="storydone"]');
+    if(scenario.journal){
+     // Close the existing tutorial preview using its real exit, then open
+     // the actual Journal. Do not inject story data or a consent receipt.
+     await page.locator('#ob .obx-x').click();
+     await page.waitForFunction(()=>!OB.open);
+     await page.evaluate(()=>setTab(TAB.REFLECT));
+     before=await snapshot(page);
+     const input=page.locator('#sttext');
+     if(!await input.isVisible())await page.locator('#sttype').click();
+     await input.fill(STORY);
+     await page.locator('#srcv2review').click();
+     assert(await page.evaluate(()=>!!OB.v2JournalReview&&OB.step===6&&!OB.rec));
+    }else{
+     await click('[data-ob="next"]');
+     await click('[data-obpick]');
+     await click('[data-ob="next"]');
+     await click('[data-obfeel]');
+     await click('[data-obplace]');
+     await ob.locator('#obtext').fill(STORY);
+     await click('[data-ob="storydone"]');
+    }
     const yes=ob.locator('[data-obans="yes"]').first();await yes.waitFor();
     const addr=Number(await yes.getAttribute('data-obi'));assert(Number.isSafeInteger(addr));
     await yes.click();
@@ -71,6 +85,7 @@ const LIMIT=Number(process.env.ATUNED_RELEASE_TIMEOUT_MS||300000);
     stage='real Embody return';
     await ob.locator('#obv2goal').waitFor({timeout:15000});
     assert(await page.evaluate(id=>OB.v2Return.run===id,receipt.id));
+    assert.equal(await page.evaluate(()=>!!OB.v2JournalReview),scenario.journal);
     const prePractice=await snapshot(page);
     await ob.locator('#obv2goal').fill('Speak for myself');
     await ob.locator('#obv2behavior').fill('State one need clearly');
@@ -109,8 +124,8 @@ const LIMIT=Number(process.env.ATUNED_RELEASE_TIMEOUT_MS||300000);
     assert.equal(repeated.practice.outcomes.length,final.practice.outcomes.length);
     assert.equal(JSON.stringify(repeated.rituals),legacy);
     assert.equal(errors.length,0,errors.join('\n'));
-    console.log('PASS',scenario.width,scenario.partial?'partial':'full',JSON.stringify(receipt));passed++;
-   }catch(e){console.error('FAIL',scenario.width,stage,e);failed.push({width:scenario.width,stage,message:String(e),pageErrors:errors});}finally{await page.close();}
+    console.log('PASS',scenario.width,scenario.journal?'Journal':'onboarding',scenario.partial?'partial':'full',JSON.stringify(receipt));passed++;
+   }catch(e){console.error('FAIL',scenario.width,stage,e);failed.push({width:scenario.width,journal:scenario.journal,stage,message:String(e),pageErrors:errors});}finally{await page.close();}
   }
  }finally{await browser.close();}
  console.log(passed+' native vertical browser scenarios passed. Not physical-device or submission acceptance.');
