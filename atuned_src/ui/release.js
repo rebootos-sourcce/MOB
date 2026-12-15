@@ -168,7 +168,7 @@ function relV2Owner(){
  return !t||!!(typeof OB!=='undefined'&&OB.v2Preview&&typeof obV2Context==='function'&&
   obV2Context()&&CURP===t.owner&&OB.v2Owner===t.owner&&RUN.id===t.id&&
   RUN.storyT===t.story&&RUN.mini&&!RUN.rerun&&RUN.quickLimit==null&&
-  OB.commit&&OB.commit.t===t.story);
+  OB.commit&&OB.commit.t===t.story&&typeof t.text==='string'&&OB.commit.text===t.text);
 }
 function relV2Current(){
  var t=RUN.v2Intent;
@@ -639,7 +639,7 @@ function relPick(nodeIds,from){
  /* and a ready screen is this pick's or nobody's (qrReady, ui/quickrelease.js) */
  RUN.qrReady=null;
  RUN.resShown=false; RUN.ask=false; RUN.said=null; RUN.skip=false; RUN.storyT=(from&&typeof from.story_t==='string')?from.story_t:null;
- RUN.v2Intent=from&&from.v2Preview===true?{owner:CURP,id:RUN.id,story:RUN.storyT,ids:nodeIds.slice()}:null;
+ RUN.v2Intent=from&&from.v2Preview===true?Object.freeze({owner:CURP,id:RUN.id,story:RUN.storyT,text:from.story_text,ids:Object.freeze(nodeIds.slice())}):null;
  if(RUN.v2Intent)RUN.saved=false;
  /* BUG #164: a release run against the entry the Story page's own panel is
     still offering closes that offer, so coming back to a blank page never
