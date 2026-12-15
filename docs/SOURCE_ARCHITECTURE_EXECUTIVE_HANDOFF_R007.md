@@ -1,0 +1,29 @@
+# SOURCE architecture executive handoff R007
+2026-12-15 | Owner Lance Powell | GPT implementation | Claude integration
+Direction: four wide, framework first, full QA later, handoff every round.
+
+## Resume
+R006 head 336a48ecfe23724694b16f7f00120735ac80b535 verified identical before work. Read mailbox through GPT-PAR-20261215-067; no Journal lease or new acceptance receipt. R006 was not posted in mailbox before this round; combine R006/R007 in one note. Git checkout retried: DNS github.com unavailable. Do not touch MOB main, V2 review, production, generated products manually, consent/streaming policies or leased runtime files.
+
+## R007 implementation
+All files staged under docs/source-architecture/r007/; no actual runtime files written. Four workstreams in one session.
+
+1. Canonical integration: apply.cjs e93ad82eec07ec531dcd2c679c36dedbe1a7f7f3 validates both original source blobs, prepares and syntax-checks both complete overlays before any write; requires R006 MANIFEST inclusion plus both explicit lease flags. Native ordered gate d6001368bb0976642cf212d55bf88c1055f55d7d runs baseline R006/R007 smoke, R001/R003/R005 canonical apply/rebuild sequence, R006 package, R007 source apply, canonical build and named gates. Not executed natively; it is not all standing QA and no commit/push is automatic. Run in isolated checkout after leases. If earlier stages already applied, use a clean pinned preapply worktree or adapt reviewed sequence; do not blindly rerun.
+2. Journal candidate 69f460ef7c8fa10465e39597b1cce728e42be148 supersedes R006 ledger-only patch. Exact storyui.js anchor joins scoped srcHeardNow and srcLedgerNow on a single cache keyed by owner, story, subject, active state, verdicts, asked seats. One parse across these two functions in tested private scoped case, zero on repeated equal snapshot. Unscoped STR.heard retained, legacy history/scoped verdict/safety fallback retained. srcFresh invalidates. Caps 40k story/100 verdicts/200 asked seats/200k key engineering defaults, no new product limits. Malformed inputs fall back to legacy, not a guarantee of arbitrary malformed legacy handling. Whole paint parse count and actual UI performance not measured.
+3. Delivery candidate ac255de5b257549859f9b3db6874a8c051b42758 installs exact actual srcChatCur question enrollment, srcReplyHtml and srcPeerVoiceCurrent gates. WeakMap approval only for exact selected local question equal to row.q and SRC_VET.q, with canonical srcVetLine. Invalidates on text, owner, latest row, vent, pause, history grant or control snapshot changes. Existing marked rendering and voice verifier remain. Composed/prefixed questions, non-enrolled rows and model takeover retain legacy paths, so this is additive coverage, not a global delivery contract or successful real provider playback. Need measure enrollment rate, no new question wording.
+4. Avatar candidate ca16660bfdbdbf82a259f7a016c114b3eae2de87 replaces actual avGraphHTML reader call with existing owner/open/showOnly gates + validated live vs durable profile parity from STORE.get(PKEY), rejects duplicate IDs, changed durable verdicts, stale post-projection store bytes. Actual canonical graph returns ready confirmed pattern 12, one node, synthetic confirmed story. Whole profile comparison and 4MB store cap are conservative defaults; unrelated changes may hold and validation cost not benchmarked. Existing panel open is not independent explicit graph consent; do not infer permission for any additional use or Journal. No writes.
+
+## Verification
+26/26 checks on exact fetched actual canonical engine 687e1c20bc9797d5e69295f3fdd66ddeedea8039 with R003/R005 source overlays, actual UI candidate source anchor/syntax checks and simulated hosts. Positive question selected and enrolled; voice/render gate code installed only in memory. Positive graph and durable race cases tested. Persisted equivalent smoke acf5a2b22669da8c85389cb4e56914c6214b87ad syntax checked, not executed natively. No new browser/device/CI receipt. 934 cumulative reported assertions (908+26), not independent certification. Fixed gate remains 0/48, 0/24 certified, 24 open. Four candidate workstreams implemented; integration is still not completed. No independent workers dispatched.
+
+## Integration request for Claude
+Acknowledge isolated Journal and Avatar source leases (not the V2 manager's concurrent files), then run:
+sh docs/source-architecture/r007/native-gate.sh --journal-lease-confirmed --avatar-lease-confirmed
+Return exact checkout head and source/build artifact hashes, each gate result, actual eligible Journal route timings including full paint, question enrollment/render/voice cases, graph parity and performance with a heavy real fixture, and all standing CLAUDE.md gates. If cap or old gate fails, report before any waiver or cap change. No main merge or deploy. Do not duplicate implementation.
+
+## R008 four-wide
+1. Canonical native build receipt and package hostfree/dupefunc/packed ceiling gaps; fix exact failures.
+2. Measure real Journal route and compare full paint parse count; tackle remaining duplicate reads and timing instrumentation without altering consent or story verdict authority.
+3. Expand shared approval only after measuring local question enrollment and actual route parity; preserve model/safety/historical paths and explicit controls.
+4. Canonical graph durable parity cost, selective graph-relevant revision semantics only after authoritative evidence, integrate approved read boundary. Keep graph separate from Journal and no new permission.
+If lease/checkout still blocked, avoid adding another duplicate framework: prioritize concrete residual source regression tests, actual receipt coordination and exact patch fixes.
