@@ -23,6 +23,9 @@ function graphHost(mode){let p=E.blankProfile('graph');p.id='g';p.story.entries=
  if(mode==='other-answer')p.story.entries[0].ob.no=[47];
  if(mode==='other-yes')saved.story.entries[0].ob.yes=[46,47];
  if(mode==='same-other-answer'){p.story.entries[0].ob.no=[47];saved.story.entries[0].ob.no=[47];}
+ if(mode==='normalized-ob')p.story.entries[0].ob={no:[],yes:[46]};
+ if(mode==='verdict-drift')p.story.entries[0].verdicts=[{seat:'root',v:'yes'}];
+ if(mode==='invalid-live')p.story.entries[0].ob.no=[46];
  let calls=0;const fn=new Function('CURP','obV2Enabled','STORE_BOUND','STORE','PKEY','validateProfile','traceFromRecord','traceStorySupportReadEdges','AVATAR_GRAPH','srcSafe',graph+';return obV2GraphReady;')(p,()=>mode!=='disabled',true,{get:()=>JSON.stringify([saved])+(mode==='drift'&&++calls>1?' ':'')},'p',E.validateProfile,E.traceFromRecord,E.traceStorySupportReadEdges,E.AVATAR_GRAPH,()=>false);
  return fn(mode==='owner'?{}:p,[46]);}
 check('live and durable exact consent',()=>assert(graphHost('yes')));
@@ -47,3 +50,8 @@ console.log(n+' balanced actual-source/engine scenarios passed (simulated host a
 for(const mode of ['other-answer','other-yes'])check('exact source answer drift refuses '+mode,()=>assert(!graphHost(mode)));
 check('matching exact source unrelated answer is permitted',()=>assert(graphHost('same-other-answer')));
 console.log(n+' R063 actual source checks (3 new, 38 inherited; simulated storage/host).');
+
+check('equivalent omitted defaults and reordered answer keys permit current consent',()=>assert(graphHost('normalized-ob')));
+check('changed Journal verdict refuses exact recommendation',()=>assert(!graphHost('verdict-drift')));
+check('invalid live answer set refuses exact recommendation',()=>assert(!graphHost('invalid-live')));
+console.log(n+' R063 complete actual source checks (6 new, 38 inherited; simulated storage/host).');
