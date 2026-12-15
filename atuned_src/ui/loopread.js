@@ -209,7 +209,10 @@ function loopWire(){
    var host=document.getElementById('sumloop'),now=loopOf(CURP);
    if(!ev.isTrusted||!host||!host.contains(b)||!now||!now.next||now.next.address!==n)return;
   }
-  if(!isNaN(n)&&typeof relPick==='function')relPick([n]);});}
+  if(!isNaN(n)&&typeof relPick==='function'){
+   if(lpV2(CURP)){if(typeof relGraphPick==='function')relGraphPick([n],CURP,ev.isTrusted);}
+   else relPick([n]);
+  }});}
 /* CALLED HERE NOW, 14 November. loopWire used to be called from loopPaint,
    the Field rail's own painter, which left with that rail: nothing called
    it after, so Summary's Next and Show all pressed and did nothing, found

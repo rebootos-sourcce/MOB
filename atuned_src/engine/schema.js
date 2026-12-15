@@ -679,7 +679,9 @@ function storeMergeStoryAnswers(prior,seen){
     var k=JSON.stringify([p.id,e.t]); if(out[k])return null;
     var ob,errs=[];
     if(e.ob!==undefined){ob=vEntryOb(errs,'story.ob',e.ob);if(!ob||errs.length)return null;}
-    out[k]={entry:e,ob:ob};
+    var normalized=vEntry(errs,j,e);if(!normalized||errs.length)return null;
+    delete normalized.ob;
+    out[k]={entry:e,ob:ob,shape:JSON.stringify(normalized)};
    }
   }
   return out;
@@ -691,6 +693,8 @@ function storeMergeStoryAnswers(prior,seen){
  for(var i=0;i<keys.length;i++){
   var k=keys[i],remote=d[k],before=b[k],local=l[k];
   var ds=sig(remote),bs=sig(before),ls=sig(local);
+  /* A stale save must not erase a remote story, even before any answer. */
+  if((remote&&remote.shape)!==(before&&before.shape)&&(remote&&remote.shape)!==(local&&local.shape))return false;
   if(ds===bs)continue;
   if(!remote){if(local)return false;continue;}
   if(!local||local.entry.text!==remote.entry.text)return false;
@@ -792,6 +796,9 @@ function pPersist(){
    return true;
   }catch(e){ SAVE_ERR='RollbackFailed'; return false; }
  }
+ /* Last observed bytes recheck; not a cross-tab atomic lock. */
+ try{if(STORE.get(PKEY)!==prior){SAVE_OK=false;SAVE_ERR='StoreChangedBeforeWrite';pgBack();return false;}}
+ catch(e){SAVE_OK=false;SAVE_ERR=(e&&e.name)||'ReadBeforeWrite';pgBack();return false;}
  try{
   STORE.set(PKEY,payload);
   /* A silent ignore is failure. A non-throwing but corrupt write is also

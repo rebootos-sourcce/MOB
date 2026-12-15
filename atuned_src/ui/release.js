@@ -165,6 +165,7 @@ function relReadyHtml(head,t){
    original intent. Normal Release and Quick Release have no marker. */
 function relV2Owner(){
  var t=RUN.v2Intent;
+ if(t&&t.graph===true)return !!(typeof obV2Enabled==='function'&&obV2Enabled({v2:true})&&CURP===t.owner&&RUN.id===t.id&&!RUN.rerun&&RUN.quickLimit==null);
  return !t||!!(typeof OB!=='undefined'&&OB.v2Preview&&typeof obV2Context==='function'&&
   obV2Context()&&CURP===t.owner&&OB.v2Owner===t.owner&&RUN.id===t.id&&
   RUN.storyT===t.story&&RUN.mini&&!RUN.rerun&&RUN.quickLimit==null&&
@@ -181,7 +182,7 @@ function relV2Current(){
    Array.isArray(RUN.queue)&&RUN.queue.length>0&&RUN.queue.every(function(n){return n&&inside(n.i);})&&
    Array.isArray(RUN.plan)&&RUN.plan.length>0&&RUN.plan.every(function(k){
     var m=/^(\d+):/.exec(String(k));return !!m&&inside(+m[1]);
-   })&&obV2ReleaseReady(t.ids);
+   })&&(t.graph===true?typeof obV2GraphReady==='function'&&obV2GraphReady(t.owner,t.ids):obV2ReleaseReady(t.ids));
  }catch(e){return false;}
 }
 function relV2Refuse(){
@@ -604,6 +605,16 @@ function relOpp(n){
    (engine/data/onboarding.js). The dose the person had is held and given back
    to the next run that is not a mini one, because RUN.dose outlives a run and
    a first release must not leave every later release at one line a block. */
+function relGraphPick(ids,owner,gesture){
+ if(typeof obV2Enabled==='function'&&obV2Enabled({v2:true})){
+  if(gesture!==true||owner!==CURP||!obV2GraphReady(owner,ids)){
+   if(typeof status==='function')status('Review your confirmed patterns before starting this release.','fail');
+   return false;
+  }
+  relPick(ids,{v2Graph:true});return true;
+ }
+ relPick(ids);return true;
+}
 function relPick(nodeIds,from){
  /* another run picked over a rest still running leaves that rest, said on
     the session it belonged to before RUN.id moves (relOutcome) */
@@ -639,7 +650,8 @@ function relPick(nodeIds,from){
  /* and a ready screen is this pick's or nobody's (qrReady, ui/quickrelease.js) */
  RUN.qrReady=null;
  RUN.resShown=false; RUN.ask=false; RUN.said=null; RUN.skip=false; RUN.storyT=(from&&typeof from.story_t==='string')?from.story_t:null;
- RUN.v2Intent=from&&from.v2Preview===true?Object.freeze({owner:CURP,id:RUN.id,story:RUN.storyT,text:from.story_text,ids:Object.freeze(nodeIds.slice())}):null;
+ RUN.v2Intent=from&&from.v2Graph===true?Object.freeze({owner:CURP,id:RUN.id,graph:true,ids:Object.freeze(nodeIds.slice())}):
+  from&&from.v2Preview===true?Object.freeze({owner:CURP,id:RUN.id,story:RUN.storyT,text:from.story_text,ids:Object.freeze(nodeIds.slice())}):null;
  if(RUN.v2Intent)RUN.saved=false;
  /* BUG #164: a release run against the entry the Story page's own panel is
     still offering closes that offer, so coming back to a blank page never

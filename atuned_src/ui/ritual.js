@@ -1553,12 +1553,15 @@ function ritV2Rows(p){
   var report=!!(ev&&ev.evidence_ids.some(function(id){return P.evidence.some(function(e){return e.id===id&&e.metric==='self-reported practice effect';});}));
   var actions=[];
   if(allowed&&valid&&pending.length<=1){
-   if(!ev||!pending.length)actions.push('start');
+   if(!ev||!pending.length||ev.status==='scheduled'||ev.status==='available')actions.push('start');
+   if(ev&&(ev.status==='scheduled'||ev.status==='available'))actions.push('skip');
    if(ev&&ev.status==='started')actions.push('interrupt','complete');
    if(ev&&ev.status==='interrupted')actions.push('resume');
    if(ev&&ev.status==='completed'&&!report)actions.push('unchanged','positive','negative');
   }
+  var effect=report?P.evidence.find(function(e){return ev.evidence_ids.indexOf(e.id)>=0&&e.metric==='self-reported practice effect';}):null;
   out.push({id:r.id,title:r.title,behavior:step?step.instruction:'',protocol:pr.id,version:pr.version,
+   effect:effect&&['No change reported','Positive change reported','Negative change reported'].indexOf(effect.notes)>=0?effect.notes:null,
    event:ev?ev.id:null,state:ev?ev.status:'none',actions:actions,reported:report,count:all.filter(function(x){return x.status==='completed';}).length});
   return out;
  },[]);
@@ -1569,9 +1572,10 @@ function ritV2HTML(){
  var q=ritV2Read();if(!q)return '';
  var rows=ritV2Rows(q.p);if(!rows.length)return '';
  RIT_V2_VIEW={owner:q.owner,bytes:q.bytes,rows:rows};
- var labels={start:'Start practice',interrupt:'Interrupt',resume:'Resume practice',complete:'I completed it',unchanged:'No change',positive:'Positive change',negative:'Negative change'};
+ var labels={start:'Start practice',skip:'Skip this practice',interrupt:'Interrupt',resume:'Resume practice',complete:'I completed it',unchanged:'No change',positive:'Positive change',negative:'Negative change'};
  return '<section class="rv-active" aria-label="Becoming practices"><h3>Becoming practices</h3>'+
   rows.map(function(x){return '<div class="rv-card"><b>'+esc(x.title)+'</b><p>'+esc(x.behavior)+'</p><p>'+esc(x.state==='none'?'Not started':x.state)+' · '+x.count+' completed</p>'+
+   (x.effect?'<p role="status">'+esc(x.effect)+'</p>':'')+
    (!x.actions.length?'<p>Review this practice before continuing.</p>':'')+
    x.actions.map(function(a){return '<button type="button" class="btn" data-act="v2-structured" data-id="'+esc(x.id)+'" data-v2-action="'+a+'">'+labels[a]+'</button>';}).join('')+'</div>';}).join('')+'</section>';
 }
@@ -1585,9 +1589,13 @@ function ritV2Act(id,action,gesture){
  try{
   function go(a,args){var z=practiceDo(P,a,args,at);if(!z.ok)throw Error('practice refused');P=z.P;}
   if(action==='start'){
-   event=id+'-e-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
-   go('event_schedule',{id:event,ritual_id:id,scheduled_at:at});
-   go('event_move',{id:event,to:'available'});go('event_move',{id:event,to:'started'});
+   if(row.state!=='scheduled'&&row.state!=='available'){
+    event=id+'-e-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
+    go('event_schedule',{id:event,ritual_id:id,scheduled_at:at});
+   }
+   if(row.state!=='available')go('event_move',{id:event,to:'available'});
+   go('event_move',{id:event,to:'started'});
+  }else if(action==='skip'){go('event_move',{id:event,to:'skipped'});
   }else if(action==='interrupt'||action==='resume'||action==='complete'){
    go('event_move',{id:event,to:{interrupt:'interrupted',resume:'started',complete:'completed'}[action]});
   }else{

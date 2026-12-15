@@ -651,6 +651,25 @@ function obV2Stale(){
 }
 /* A preview is a proposal, never authority to run an unsaved answer. Check
    the existing bound durable record without moving the store merge base. */
+/* Graph recommendation authority is shared across live and durable records. */
+function obV2GraphReady(owner,ids){
+ if(!obV2Enabled({v2:true})||owner!==CURP||!STORE_BOUND||!Array.isArray(ids)||
+  !ids.length||ids.some(function(i){return !Number.isSafeInteger(i);}))return false;
+ try{
+  var bytes=STORE.get(PKEY),rows=JSON.parse(bytes);
+  if(!Array.isArray(rows))return false;
+  rows=rows.filter(function(p){return p&&p.id===owner.id;});
+  if(rows.length!==1)return false;
+  var v=validateProfile(rows[0],{stored:true});if(!v.ok)return false;
+  function confirmed(p){
+   var g=traceFromRecord(p,[]);
+   if(!g||!Array.isArray(g.refused)||g.refused.length)return false;
+   var edges=traceStorySupportReadEdges(g,p);
+   return Array.isArray(edges)&&ids.every(function(i){return AVATAR_GRAPH.storyVerdict(p,String(i),edges)==='confirmed';});
+  }
+  return confirmed(owner)&&confirmed(v.profile)&&STORE.get(PKEY)===bytes;
+ }catch(e){return false;}
+}
 function obV2ReleaseReady(ids,confirmation){
  if(!OB.v2Preview)return true;
  var r=confirmation||OB.commit;
@@ -2079,7 +2098,9 @@ addEventListener('click',function(e){
  var t=e.target&&e.target.closest?e.target:null; if(!t)return;
  var pk=t.closest?t.closest('[data-obpick]'):null;
  if(pk){
-  OB.pick=+pk.getAttribute('data-obpick');
+  var pick=+pk.getAttribute('data-obpick');
+  if(OB.v2Preview&&(!e.isTrusted||OB.step!==1||!pk.closest('#ob .obx-slot')||!Number.isSafeInteger(pick)||!OB_STARTS[pick]))return;
+  OB.pick=pick;
   var ground=OB_STARTS[OB.pick];
   if(ground&&typeof authFunnelCheckpoint==='function')authFunnelCheckpoint({selectedGroundId:ground.k});
   /* F13: the pick is on the log by its key, and it issues the gift, once
@@ -2094,9 +2115,13 @@ addEventListener('click',function(e){
   OB.step=2; obRender(); return;
  }
  var fe=t.closest?t.closest('[data-obfeel]'):null;
- if(fe){ OB.feel=+fe.getAttribute('data-obfeel'); fe.classList.add('on'); OB.step=4; obRender(); return; }
+ if(fe){ var feel=+fe.getAttribute('data-obfeel');
+  if(OB.v2Preview&&(!e.isTrusted||OB.step!==3||!fe.closest('#ob .obx-slot')||!Number.isSafeInteger(feel)||!OB_FEELS[feel]))return;
+  OB.feel=feel; fe.classList.add('on'); OB.step=4; obRender(); return; }
  var pl=t.closest?t.closest('[data-obplace]'):null;
- if(pl){ OB.place=+pl.getAttribute('data-obplace'); pl.classList.add('on'); OB.step=5; obRender(); return; }
+ if(pl){ var place=+pl.getAttribute('data-obplace');
+  if(OB.v2Preview&&(!e.isTrusted||OB.step!==4||!pl.closest('#ob .obx-slot')||!Number.isSafeInteger(place)||!OB_PLACES[place]))return;
+  OB.place=place; pl.classList.add('on'); OB.step=5; obRender(); return; }
  var an=t.closest?t.closest('[data-obans]'):null;
  if(an){ var ni=+an.getAttribute('data-obi'), v=an.getAttribute('data-obans');
   /* A V2 answer is a gesture on the current mirror, never a synthetic click
@@ -2108,13 +2133,19 @@ addEventListener('click',function(e){
   if(OB.ans[ni]===v)delete OB.ans[ni]; else OB.ans[ni]=v;
   obRenderKeep(an); return; }
  var mo=t.closest?t.closest('[data-obmore]'):null;
- if(mo){ OB.more[mo.getAttribute('data-obmore')]=true; obRenderKeep(mo); return; }
+ if(mo){ if(OB.v2Preview&&(!e.isTrusted||OB.step!==6||!mo.closest('#ob .obx-slot')))return;
+  OB.more[mo.getAttribute('data-obmore')]=true; obRenderKeep(mo); return; }
  var route=t.closest?t.closest('[data-ob-route]'):null;
  if(route){
   if(OB.v2Preview&&(!e.isTrusted||!route.closest('#ob .obx-slot')))return;
   obV2RouteGo(route.getAttribute('data-ob-route')); return;}
  var b=t.closest?t.closest('[data-ob]'):null; if(!b)return;
  var k=b.getAttribute('data-ob');
+ if(OB.v2Preview){
+  var nav={next:[0,2],back:[1,2,3,4,5,6],storydone:[5],storyskip:[5],intake:[1],mirrorno:[6],mirroradjust:[6],endin:[OB_END]};
+  if(Object.prototype.hasOwnProperty.call(nav,k)&&(!e.isTrusted||!b.closest('#ob .obx-slot')||nav[k].indexOf(OB.step)<0))return;
+  if((k==='skip'||k==='done')&&(!e.isTrusted||(!b.closest('#ob .obx-slot')&&!b.closest('#ob .obx-top .obx-x'))))return;
+ }
  if(k==='v2practice'){
   if(!OB.v2Preview||OB.step!==OB_END||!e.isTrusted||!b.closest('#ob .obx-slot'))return;
   var ran=obV2PracticeAction(b.getAttribute('data-ob-practice'),true,b.getAttribute('data-ob-from'));
@@ -2274,7 +2305,7 @@ addEventListener('focusout',function(e){obPreview(e,false);});
 /* escape leaves, because a sheet a person cannot dismiss is a sheet that has
    stopped being an invitation. */
 addEventListener('keydown',function(e){
- if(OB.open&&e.key==='Escape')obClose();});
+ if(OB.open&&e.key==='Escape'&&(!OB.v2Preview||e.isTrusted))obClose();});
 
 /* ---- the story screen reads, and does not commit. ----
 
