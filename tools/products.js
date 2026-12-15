@@ -174,6 +174,13 @@ function inlined(page, mark) {
 /* a file as BUILD-single.sh reads it: python's read_text turns \r\n and \r into \n */
 const asRead = s => s.replace(/\r\n?/g, '\n');
 
+/* BUILD-single.sh's own PASSTHROUGH: a page the owner handed over already
+   self contained, with no tokens.css link to inline, is exempt from this
+   file's own marker check by name, the same name BUILD-single.sh exempts
+   from the assertion that creates the marker in the first place. A page
+   added here with nothing on the other side of that name is a drift this
+   check cannot catch, so the name is the only thing this list may hold. */
+const PASSTHROUGH = new Set([DIST + '/atuned-product.html']);
 function judgeInlined(built, engine, tokens) {
   const f = [];
   const carry = (p, mark, name, want) => {
@@ -182,7 +189,7 @@ function judgeInlined(built, engine, tokens) {
     if (got === null) f.push(p + ' has no single block marked "' + mark[0].trim() + '", so what it carries of ' + name + ' cannot be read. The marker in tools/products.js must follow funnel/BUILD-single.sh.');
     else if (got !== asRead(want)) f.push(p + ' in the working tree does not carry the ' + name + ' beside it, so the funnel was not built from it and there is no fresh page to hold the committed one to. ' + FIX);
   };
-  for (const p of Object.keys(built).sort()) carry(p, TOKENS_IN, 'funnel/tokens.css', tokens);
+  for (const p of Object.keys(built).sort()) if (!PASSTHROUGH.has(p)) carry(p, TOKENS_IN, 'funnel/tokens.css', tokens);
   if (has(built, QUIZ)) carry(QUIZ, ENGINE_IN, 'engine.js', engine);
   return f;
 }
