@@ -704,6 +704,33 @@ function storeMergeStoryAnswers(prior,seen){
  });
  return true;
 }
+/* Protect the structured practice ledger at the existing common writer.
+   A stale full-profile save must never replace another tab's practice events.
+   Refuse a changed remote practice unless the local record already agrees.
+   This is an optimistic conflict gate, not a browser-wide exclusive lock. */
+function storePracticeCurrent(prior,seen){
+ try{
+  function index(bytes){
+   var rows=JSON.parse(bytes||'[]'),out=Object.create(null);
+   if(!Array.isArray(rows))return null;
+   for(var i=0;i<rows.length;i++){
+    var p=rows[i];if(!p||typeof p.id!=='string'||!p.id)continue;
+    if(out[p.id])return null;
+    var errs=[],q=p.practice==null?practiceBlank():practiceValidate(errs,p.practice,'practice');
+    if(errs.length)return null;
+    out[p.id]=JSON.stringify(q);
+   }
+   return out;
+  }
+  var d=index(prior),base=index(seen),local=index(JSON.stringify(PROFILES.concat(STORE_KEPT)));
+  if(!d||!base||!local)return false;
+  var keys=Object.keys(Object.assign(Object.create(null),d,base));
+  return keys.every(function(id){
+   if(d[id]===base[id])return true;
+   return d[id]===local[id];
+  });
+ }catch(e){return false;}
+}
 function pPersist(){
  if(!STORE_BOUND){ SAVE_OK=false; SAVE_ERR='NoStore'; return false; }
  /* the one copy of a store nobody could read is still under the key */
@@ -722,6 +749,9 @@ function pPersist(){
     else's work to keep, and a single tab saves exactly what it saved before. */
  /* Story base advances only on read or successful durable write. A failed
     caller may restore its local answer; retry must still reconcile the disk. */
+ if(STORE_SEEN_SET&&prior!==STORE_STORY_SEEN&&!storePracticeCurrent(prior,STORE_STORY_SEEN)){
+  SAVE_OK=false;SAVE_ERR='PracticeConflict';return false;
+ }
  if(STORE_SEEN_SET&&prior!==STORE_STORY_SEEN&&prior!==null&&prior!==undefined){
   if(!storeMergeStoryAnswers(prior,STORE_STORY_SEEN)){SAVE_OK=false; SAVE_ERR='StoryAnswerConflict'; return false;}}
  if(STORE_SEEN_SET&&prior!==STORE_SEEN&&prior!==null&&prior!==undefined){
