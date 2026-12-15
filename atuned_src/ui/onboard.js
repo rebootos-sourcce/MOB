@@ -651,9 +651,9 @@ function obV2Stale(){
 }
 /* A preview is a proposal, never authority to run an unsaved answer. Check
    the existing bound durable record without moving the store merge base. */
-function obV2ReleaseReady(ids){
+function obV2ReleaseReady(ids,confirmation){
  if(!OB.v2Preview)return true;
- var r=OB.commit;
+ var r=confirmation||OB.commit;
  if(!obV2Context()||!r||r.ok!==true||r.saved!==true||r.answersSaved!==true||
   typeof r.t!=='string'||typeof r.text!=='string'||!Array.isArray(ids)||!ids.length||
   !STORE_BOUND)return false;
@@ -700,8 +700,104 @@ function obV2ReadReturn(){
   var live=relHitSession(CURP,t.id),saved=relHitSession(v.profile,t.id);
   if(!live||!saved||live.executed!==true||saved.executed!==true||
    live.void||saved.void||STORE.get(PKEY)!==bytes)return null;
-  return {lines:RUN.reach,planned:RUN.planN,addrs:Array.from(new Set(addrs))};
+  return {lines:RUN.reach,planned:RUN.planN,addrs:Array.from(new Set(addrs)),run:t.id,
+   confirmation:{ok:true,saved:true,answersSaved:true,t:OB.commit.t,text:OB.commit.text}};
  }catch(e){return null;}
+}
+/* V2 Embody host: the Becoming candidate's canonical practice actions,
+   with separate proposal and acceptance. No legacy plan or automatic event. */
+function obV2PracticeRecord(){
+ if(!OB.v2Preview||!OB.open||OB.step!==OB_END||!obV2Context()||!STORE_BOUND)return null;
+ try{
+  var bytes=STORE.get(PKEY),rows=JSON.parse(bytes);
+  if(!Array.isArray(rows))return null;
+  rows=rows.filter(function(p){return p&&p.id===CURP.id;});
+  if(rows.length!==1)return null;
+  var v=validateProfile(rows[0],{stored:true});
+  if(!v.ok||STORE.get(PKEY)!==bytes)return null;
+  return {bytes:bytes,p:v.profile};
+ }catch(e){return null;}
+}
+function obV2PracticeContext(addr){
+ var r=OB.v2Return;
+ if(!r||!r.confirmation||!r.run||!Array.isArray(r.addrs)||
+  !Number.isSafeInteger(addr)||r.addrs.indexOf(addr)<0||!obV2Context())return null;
+ var q=obV2PracticeRecord();
+ if(!q||!obV2ReleaseReady([addr],r.confirmation))return null;
+ try{
+  var a=relHitSession(CURP,r.run),b=relHitSession(q.p,r.run);
+  if(!a||!b||a.executed!==true||b.executed!==true||a.void||b.void||
+   JSON.stringify(CURP.practice)!==JSON.stringify(q.p.practice)||STORE.get(PKEY)!==q.bytes)return null;
+  return q;
+ }catch(e){return null;}
+}
+function obV2Propose(goal,behavior,addr,gesture){
+ if(gesture!==true||!OB.v2Preview||!OB.open||OB.step!==OB_END||
+  OB.v2Proposal||OB.v2Accepted||OB.v2ProposalBlocked)return false;
+ goal=typeof goal==='string'?goal.trim():'';behavior=typeof behavior==='string'?behavior.trim():'';
+ if(!goal||!behavior||goal.length>100||behavior.length>160)return false;
+ var q=obV2PracticeContext(addr);if(!q)return false;
+ var p=CURP,base=JSON.stringify(p.practice),at=new Date().toISOString();
+ var id='v2-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);
+ try{
+  var P=p.practice;
+  function go(act,args){var z=practiceDo(P,act,args,at);if(!z.ok)throw Error('practice refused');P=z.P;}
+  go('goal_create',{id:id+'-g',title:goal});
+  go('behavior_define',{id:id+'-b',goal_id:id+'-g',behavior:behavior});
+  go('protocol_add',{id:id+'-p',class:'behavior',objective_id:id+'-b',target_patterns:['addr:'+addr],
+   steps:[{type:'real_world_action',instruction:behavior}],generated_by:{system:'v2-becoming',model_version:'0'}});
+  var v=validateProfile(Object.assign({},p,{practice:P}));
+  if(!v.ok||CURP!==p||STORE.get(PKEY)!==q.bytes)return false;
+  OB.v2Proposal=Object.freeze({owner:p,run:OB.v2Return.run,addr:addr,goal:goal,behavior:behavior,
+   id:id,base:base,bytes:q.bytes,practice:JSON.stringify(v.profile.practice)});
+  return true;
+ }catch(e){return false;}
+}
+function obV2AcceptProposal(gesture){
+ var t=OB.v2Proposal;
+ if(gesture!==true||!t||OB.v2Accepted||OB.v2ProposalBlocked||!OB.v2Return||
+  t.owner!==CURP||t.run!==OB.v2Return.run)return false;
+ var q=obV2PracticeContext(t.addr);
+ if(!q||q.bytes!==t.bytes||JSON.stringify(CURP.practice)!==t.base){
+  OB.v2Proposal=null;return false;
+ }
+ var p=CURP,prior=p.practice,accepted=null;
+ try{
+  var P=JSON.parse(t.practice),at=new Date().toISOString();
+  var a=practiceDo(P,'protocol_accept',{id:t.id+'-p'},at);if(!a.ok)return false;
+  var b=practiceDo(a.P,'ritual_create',{id:t.id+'-r',protocol_id:t.id+'-p',title:t.goal},at);if(!b.ok)return false;
+  var v=validateProfile(Object.assign({},p,{practice:b.P}));if(!v.ok)return false;
+  if(CURP!==p||!obV2Context()||STORE.get(PKEY)!==q.bytes)return false;
+  accepted=v.profile.practice;
+ }catch(e){return false;}
+ /* One explicit gesture, one attempt. No blind retry on an uncertain save. */
+ OB.v2Proposal=null; OB.v2ProposalBlocked=true;
+ p.practice=accepted;
+ var ok=false;try{ok=!!pSave();}catch(e){}
+ var saved=obV2PracticeRecord(),expected=JSON.stringify(accepted);
+ if(ok&&CURP===p&&saved&&JSON.stringify(saved.p.practice)===expected){
+  OB.v2Accepted={id:t.id+'-r',goal:t.goal,behavior:t.behavior};
+  OB.v2ProposalBlocked=false;return true;
+ }
+ if(CURP===p){p.practice=saved?saved.p.practice:prior;}
+ return false;
+}
+function obV2ProposalHTML(r){
+ if(!r||!r.confirmation)return '';
+ if(OB.v2Accepted)return '<p class="ob-p" role="status"><b>Practice accepted.</b> '+esc(OB.v2Accepted.behavior)
+  +'. No practice time or outcome has been recorded.</p>';
+ if(OB.v2ProposalBlocked)return '<p class="ob-p" role="alert">The save could not be verified. Reload and review your record before trying again.</p>';
+ var t=OB.v2Proposal;
+ if(t)return '<div class="ob-grid"><p class="ob-p"><b>Your goal:</b> '+esc(t.goal)+'</p>'
+  +'<p class="ob-p"><b>Your action:</b> '+esc(t.behavior)+'</p></div>'
+  +'<div class="ob-acts"><button type="button" class="btn pri" data-ob="v2accept">Accept practice</button>'
+  +'<button type="button" class="btn" data-ob="v2decline">Decline</button></div>';
+ return '<p class="ob-p"><b>Choose a practice</b></p>'
+  +'<label class="ob-p" for="obv2addr">Pattern</label><select id="obv2addr">'
+  +r.addrs.map(function(i){return '<option value="'+i+'">'+esc((BY[i]&&BY[i].k)||('Pattern '+i))+'</option>';}).join('')+'</select>'
+  +'<label class="ob-p" for="obv2goal">Your goal</label><input id="obv2goal" type="text" maxlength="100">'
+  +'<label class="ob-p" for="obv2behavior">One action you choose</label><textarea id="obv2behavior" maxlength="160" rows="2"></textarea>'
+  +'<div class="ob-acts"><button type="button" class="btn" data-ob="v2propose">Review practice</button></div>';
 }
 function obV2ReleaseRefused(){
  if(typeof status==='function')status('The confirmed story could not be verified. Open the preview again before starting a release.','fail');
@@ -728,7 +824,7 @@ function obOpen(replay,options){
  var h=document.getElementById('ob'); if(!h)return;
  var returned=options&&options.releaseReturn===true?obV2ReadReturn():null;
  if(options&&options.releaseReturn===true&&!returned){OB.v2Pending=null;return;}
- OB.v2Pending=null; OB.v2Return=returned;
+ OB.v2Pending=null; OB.v2Return=returned; OB.v2Proposal=null; OB.v2Accepted=null; OB.v2ProposalBlocked=false;
  if(typeof authFunnelStart==='function'&&!returned)authFunnelStart();
  OB.open=true; OB.step=0; OB.replay=!!replay;
  OB.v2Preview=obV2Enabled(options); OB.v2Owner=OB.v2Preview?CURP:null;
@@ -1751,7 +1847,8 @@ function obEndCard(){
   var r=OB.v2Return;OB.made={ok:true,addrs:r.addrs};
   return obCard('Embody',r.lines===r.planned?'Release saved.':'Partial release saved.',
    '<p class="ob-p">'+r.lines+' of '+r.planned+' planned lines reached. This run is on your record.</p>'
-   +'<p class="ob-p ob-dim">Notice what changed, if anything. You can choose a ritual in Flow or explore Knowledge in Embody. No outcome is assumed.</p>',
+   +'<p class="ob-p ob-dim">Notice what changed, if anything. You can choose a ritual in Flow or explore Knowledge in Embody. No outcome is assumed.</p>'
+   +(r.confirmation?obV2ProposalHTML(r):''),
    '<button type="button" class="btn pri" data-ob="endin">Go in</button>');
  }
  var pkt=null, m=null;
@@ -1831,6 +1928,18 @@ addEventListener('click',function(e){
  if(route){obV2RouteGo(route.getAttribute('data-ob-route')); return;}
  var b=t.closest?t.closest('[data-ob]'):null; if(!b)return;
  var k=b.getAttribute('data-ob');
+ if(k==='v2propose'||k==='v2accept'||k==='v2decline'){
+  if(!OB.v2Preview||OB.step!==OB_END||!e.isTrusted||!b.closest('#ob'))return;
+  var ok=false;
+  if(k==='v2propose'){
+   var g=document.getElementById('obv2goal'),a=document.getElementById('obv2addr'),v=document.getElementById('obv2behavior');
+   ok=!!(g&&a&&v&&obV2Propose(g.value,v.value,Number(a.value),true));
+  }else if(k==='v2accept')ok=obV2AcceptProposal(true);
+  else{OB.v2Proposal=null;ok=true;}
+  if(ok||k==='v2accept')obRender();
+  if(!ok&&typeof status==='function')status('The practice was not confirmed. Check your selection and record.','fail');
+  return;
+ }
  if(k==='next'){ OB.step++; obRender(); return; }
  if(k==='back'){ OB.step=Math.max(0,OB.step-1); obRender(); return; }
  if(k==='storydone'){ obStoryDone(); return; }
