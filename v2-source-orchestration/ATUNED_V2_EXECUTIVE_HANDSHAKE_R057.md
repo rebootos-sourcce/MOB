@@ -1,0 +1,25 @@
+# ATÜNED V2 — EXECUTIVE HANDSHAKE R057
+Owner: Lance Powell | 15 December 2026 UTC
+## Verified baseline
+Engineering index 41/60 = 68.3%; strict checkpoints 15/30; certified milestones 0/6. Previous R056 41/60, delta 0. Target 75% not met. Integrated source prototype, demo and MVP not yet independently accepted. Fixed 30 checkpoint / 60 point rubric, never substitute assertion count or effort estimate. Group points M01 7/10, M02 8/10, M03 8/10, M04 8/10, M05 6/10, M06 4/10.
+## Repository and authority
+MOB isolated branch v2/integration-review-r028; draft validation PR #352. Read latest actual branch head, MILESTONE_LEDGER.md and CONTINUOUS_PROGRESS_REGISTER.md, Reboot-OS main atuned/docs/SOURCE_AI_PARALLEL_SIGNAL.md last 10–15 entries and MOB main WHATS-RUNNING.md. Claude mob-a0 production manager. No MOB main, schema shape, CI, size cap, merge/deploy, paid calls or legacy ritual cutover without authorization. GitHub durable workspace. Eight coordinated work packages, not eight independently dispatched workers.
+## Applied R057 source
+- 8d248f83105a45bc425db32aa81697b8a970776d: schema.js, onboard.js, release.js, loopread.js, avatarui.js, ritual.js and r057-balanced.cjs. Engine: stale unconfirmed remote story addition/edit/deletion refused and last-observed pre-write recheck, existing answer merge preserved; not atomic lock. Intelligence: shared live/durable consent for Loop and Avatar graph recommendation doors, trusted owner and release intent revalidation during run; manual/V1 path unchanged. Rituals: scheduled/available event start/skip via practiceDo and existing save, no duplicate; exact optional reported effect displayed, no inferred outcome. Onboarding: trusted current-slot navigation/picks/correction/end/Escape; V1 unchanged.
+- 793d4969339c3ac752ee73a60a07b08b0496ec2b: same exact durable/live source story timestamp/text/placement required, reject two unrelated yes answers. 
+- Exact source pin: 38/38 new plus 91/91 inherited = 129/129 targeted checks; real engine and actual extracted host with source overlays/simulated storage. Native browser and physical device unexecuted; no independent R057 review. 
+- Progress register commit 8f4c8786dd1c1dde14bf166e17b3217f3442cd26.
+## Blockers and next execution
+Claude 009 independently confirmed R055/R056 opt-in Ritual page and local 52 checks; no CI/native acceptance. His reported products.js 0 failing without a verified fresh build is insufficient: committed engine.js lacks actual storyVerdict export and storePracticeCurrent. Regenerate at current review head using atuned_src/BUILD-engine.sh, atuned_src/BUILD.sh, funnel/BUILD-single.sh then node tools/products.js, check packed cap and exact source parity. Exact PR runs at 793d4969 empty. Request manager to execute existing r050-integration-gate.sh and r044-vertical-browser.cjs four real scenarios, full B01–B14 and independent QA. Direct git checkout previously DNS-blocked; do not claim full rebuild from source overlays. No speculative score.
+## R058 balanced eight work packages (two per core)
+1 Engine: complete common writer migration/exclusion across every producer, including debounce, sync, create/delete/import, rollback/unload. No second writer or advisory partial lock. Coordinate manager before changing store contract.
+2 Engine: execute native B01–B05/B13 multi-tab/reload/failure with real store and record preservation; close M01.04/.05 only with evidence.
+3 Intelligence: complete remaining product consumer projection parity; native no/correction/conflict and count agreement. Audit actual manual versus inferred recommendation entry doors.
+4 Intelligence: SOURCE Journal story-first deepening and exact consent; respect active Journal lease, reconcile manager work and test real Discover to Embody. No invented outcome.
+5 Rituals: complete actual lifecycle edge cases, stale proposal/replay and accepted version history; retain opt-in additive surface pending owner's cutover decision.
+6 Rituals: behavioral evidence and progression parity including interruption, skip/no change/negative, no duplicate evidence or inferred improvement; full native acceptance.
+7 Onboarding: real Discover/Play path including skip/back/resume and accessibility/mobile, existing active profile and no forced disclosure.
+8 Onboarding: real Flow/Embody return, completion, repeat ritual, route/exit and V1 regression. Test full and partial releases on desktop/mobile. 
+Testing and regeneration are requirements inside these work packages; batch shared gates, not a replacement for actual implementation. If blocked reallocate to dependency-ready core package and state exact blocker. Target four earned points to 75.0% only if original acceptance criteria met. Never report an increase for merely adding tests or hardening existing partials.
+## Required management decisions
+Legacy Ritual Builder day deletion and streak definition remain owner decisions; no migration needed for separate accepted structured V2 practice path. Existing hourly task may continue authorized scoped work, but its balanced allocation must be verified before claiming it updated. Keep mailbox and ledger current.
