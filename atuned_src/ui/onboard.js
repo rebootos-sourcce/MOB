@@ -696,6 +696,7 @@ function obV2RouteGo(key){
  var k=map[key];
  if(!TABDEF.some(function(t){return t.k===k&&t.sec===key;}))return false;
  obClose(OB.step===OB_END?'end':'done');
+ if(!obV2Context())return false;
  setTab(k); return true;
 }
 function obOpen(replay,options){
@@ -1815,7 +1816,10 @@ addEventListener('click',function(e){
      this moment, which is how the record will know the release landed; the
      first run is not over, so the sheet steps aside without marking it
      finished, and a reload before the release runs comes back to this card. */
-  if(OB.rec&&ids.length)obHandOff(pl,OB.door,(OB.commit&&OB.commit.ok)?OB.commit.t:null);
+  if(OB.rec&&ids.length){
+   var handed=obHandOff(pl,OB.door,(OB.commit&&OB.commit.ok)?OB.commit.t:null);
+   if(OB.v2Preview&&(handed!==true||!obV2ReleaseReady(ids))){obV2ReleaseRefused();return;}
+  }
   obClose(OB.rec?'release':undefined);
   /* and the entry the mirror committed, so the answer to What changed after
      this release names the story it came from, and mini, because this is the
