@@ -1536,14 +1536,21 @@ function ritV2Read(){
  }catch(e){return null;}
 }
 function ritV2Rows(p){
- var P=p.practice,edges=traceStorySupportReadEdges(traceFromRecord(p,[]),p);
+ var P=p.practice,edges=null;
+ try{
+  var graph=traceFromRecord(p,[]);
+  if(graph&&Array.isArray(graph.refused)&&!graph.refused.length){
+   var support=traceStorySupportReadEdges(graph,p);
+   if(Array.isArray(support))edges=support;
+  }
+ }catch(e){}
  return P.rituals.reduce(function(out,r){
   var q=prProto(P,r.protocol_id),pr=q&&q.accepted;
   if(!pr||pr.class!=='behavior'||!pr.generated_by||pr.generated_by.system!=='v2-becoming'||
    !pr.approved_by||pr.approved_by.user!==true||pr.steps.step_ids.length!==1)return out;
   var step=P.protocol_steps.find(function(x){return x.id===pr.steps.step_ids[0];});
   var ids=pr.target_patterns.pattern_ids;
-  var consent=ids.length>0&&ids.every(function(x){
+  var consent=!!edges&&ids.length>0&&ids.every(function(x){
    return /^addr:[0-9]+$/.test(x)&&AVATAR_GRAPH.storyVerdict(p,x.slice(5),edges)==='confirmed';
   });
   var all=P.practice_events.filter(function(x){return x.ritual_id===r.id;});
