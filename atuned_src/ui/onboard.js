@@ -776,17 +776,84 @@ function obV2AcceptProposal(gesture){
  var ok=false;try{ok=!!pSave();}catch(e){}
  var saved=obV2PracticeRecord(),expected=JSON.stringify(accepted);
  if(ok&&CURP===p&&saved&&JSON.stringify(saved.p.practice)===expected){
-  OB.v2Accepted={id:t.id+'-r',goal:t.goal,behavior:t.behavior};
+  OB.v2Accepted=Object.freeze({id:t.id+'-r',goal:t.goal,behavior:t.behavior,addr:t.addr,owner:p,run:t.run,protocol:t.id+'-p',version:1});
   OB.v2ProposalBlocked=false;return true;
  }
  if(CURP===p){p.practice=saved?saved.p.practice:prior;}
  return false;
 }
+/* One-session V2 execution. The single-step protocol cannot truthfully
+   record partial steps; an unfinished attempt stays interrupted. */
+function obV2PracticeState(){
+ var t=OB.v2Accepted;
+ if(!t||OB.v2ProposalBlocked||t.owner!==CURP||!OB.v2Return||t.run!==OB.v2Return.run)return null;
+ var q=obV2PracticeContext(t.addr);if(!q)return null;
+ var P=q.p.practice,rit=P.rituals.find(function(x){return x.id===t.id;});
+ var ps=P.protocols.filter(function(x){return x.id===t.protocol;}).sort(function(a,b){return b.version-a.version;});
+ var pr=ps[0];
+ if(!rit||!rit.active||rit.protocol_id!==t.protocol||!pr||pr.version!==t.version||
+  pr.status!=='accepted'||pr.target_patterns.pattern_ids.indexOf('addr:'+t.addr)<0)return null;
+ var ev=P.practice_events.filter(function(x){return x.ritual_id===t.id;});
+ if(ev.length>1)return null;
+ var x=ev[0]||null;
+ if(x&&(x.id!==t.id+'-event'||x.protocol_id!==pr.id||x.protocol_version!==pr.version))return null;
+ return {q:q,t:t,event:x,reported:!!(x&&x.evidence_ids.indexOf(t.id+'-effect')>=0)};
+}
+function obV2PracticeAction(action,gesture,expected){
+ if(gesture!==true)return false;
+ var q=obV2PracticeState();if(!q)return false;
+ var x=q.event,t=q.t,from=x?x.status:'none',p=CURP,prior=p.practice;
+ if(expected!==from)return false;
+ var at=new Date().toISOString(),P=q.q.p.practice;
+ try{
+  function go(act,args){var z=practiceDo(P,act,args,at);if(!z.ok)throw Error('practice refused');P=z.P;}
+  if(action==='start'&&from==='none'){
+   go('event_schedule',{id:t.id+'-event',ritual_id:t.id,scheduled_at:at});
+   go('event_move',{id:t.id+'-event',to:'available'});
+   go('event_move',{id:t.id+'-event',to:'started'});
+  }else if(action==='interrupt'&&from==='started')go('event_move',{id:x.id,to:'interrupted'});
+  else if(action==='resume'&&from==='interrupted')go('event_move',{id:x.id,to:'started'});
+  else if(action==='complete'&&from==='started')go('event_move',{id:x.id,to:'completed'});
+  else if(['unchanged','positive','negative'].indexOf(action)>=0&&from==='completed'&&!q.reported){
+   go('evidence_record',{id:t.id+'-effect',source:'user',type:action==='negative'?'negative':'behavioral',
+    dimension:'effect',metric:'self-reported practice effect',
+    notes:action==='unchanged'?'No change reported':action==='positive'?'Positive change reported':'Negative change reported',
+    ritual_id:t.id,protocol_id:t.protocol,practice_event_id:x.id});
+  }else return false;
+  var v=validateProfile(Object.assign({},p,{practice:P}));if(!v.ok)return false;
+  if(CURP!==p||!obV2Context()||STORE.get(PKEY)!==q.q.bytes||
+   JSON.stringify(p.practice)!==JSON.stringify(q.q.p.practice))return false;
+  P=v.profile.practice;
+ }catch(e){return false;}
+ OB.v2ProposalBlocked=true; p.practice=P;
+ var ok=false;try{ok=!!pSave();}catch(e){}
+ var saved=obV2PracticeRecord();
+ if(ok&&CURP===p&&saved&&JSON.stringify(saved.p.practice)===JSON.stringify(P)){
+  OB.v2ProposalBlocked=false;return true;
+ }
+ if(CURP===p)p.practice=saved?saved.p.practice:prior;
+ return false;
+}
+function obV2PracticeHTML(){
+ var q=obV2PracticeState();
+ if(!q)return '<p class="ob-p" role="alert">This practice is no longer current. Review your record before continuing.</p>';
+ var state=q.event?q.event.status:'none';
+ function btn(act,label){return '<button type="button" class="btn" data-ob="v2practice" data-ob-practice="'+act+'" data-ob-from="'+state+'">'+label+'</button>';}
+ var html='<p class="ob-p"><b>Practice accepted.</b> '+esc(q.t.behavior)+'</p>';
+ if(state==='none')return html+'<p class="ob-p">No practice has started.</p>'+btn('start','Start practice');
+ if(state==='started')return html+'<p class="ob-p">Practice started.</p><div class="ob-acts">'+btn('complete','I completed it')+btn('interrupt','Interrupt')+'</div>';
+ if(state==='interrupted')return html+'<p class="ob-p">Practice interrupted.</p>'+btn('resume','Resume practice');
+ if(state==='completed'){
+  html+='<p class="ob-p">Completion recorded. No outcome is assumed.</p>';
+  if(q.reported)return html+'<p class="ob-p">Your report was saved.</p>';
+  return html+'<p class="ob-p">What changed, if anything? Optional.</p><div class="ob-acts">'+btn('unchanged','No change')+btn('positive','Positive change')+btn('negative','Negative change')+'</div>';
+ }
+ return html;
+}
 function obV2ProposalHTML(r){
  if(!r||!r.confirmation)return '';
- if(OB.v2Accepted)return '<p class="ob-p" role="status"><b>Practice accepted.</b> '+esc(OB.v2Accepted.behavior)
-  +'. No practice time or outcome has been recorded.</p>';
  if(OB.v2ProposalBlocked)return '<p class="ob-p" role="alert">The save could not be verified. Reload and review your record before trying again.</p>';
+ if(OB.v2Accepted)return obV2PracticeHTML();
  var t=OB.v2Proposal;
  if(t)return '<div class="ob-grid"><p class="ob-p"><b>Your goal:</b> '+esc(t.goal)+'</p>'
   +'<p class="ob-p"><b>Your action:</b> '+esc(t.behavior)+'</p></div>'
@@ -1931,6 +1998,13 @@ addEventListener('click',function(e){
  if(route){obV2RouteGo(route.getAttribute('data-ob-route')); return;}
  var b=t.closest?t.closest('[data-ob]'):null; if(!b)return;
  var k=b.getAttribute('data-ob');
+ if(k==='v2practice'){
+  if(!OB.v2Preview||OB.step!==OB_END||!e.isTrusted||!b.closest('#ob'))return;
+  var ran=obV2PracticeAction(b.getAttribute('data-ob-practice'),true,b.getAttribute('data-ob-from'));
+  obRender();
+  if(!ran&&typeof status==='function')status('The practice action could not be verified.','fail');
+  return;
+ }
  if(k==='v2propose'||k==='v2accept'||k==='v2decline'){
   if(!OB.v2Preview||OB.step!==OB_END||!e.isTrusted||!b.closest('#ob'))return;
   var ok=false;
