@@ -702,7 +702,7 @@ function obV2ReadReturn(){
   RUN.storyT!==t.story||RUN.done!==true||RUN.saved!==true||!RUN.mini||RUN.rerun||
   !Number.isSafeInteger(RUN.reach)||!Number.isSafeInteger(RUN.planN)||
   RUN.reach<=0||RUN.reach>RUN.planN||!Array.isArray(RUN.queue)||
-  !OB.commit||OB.commit.t!==t.story||typeof relHitSession!=='function')return null;
+  !OB.commit||OB.commit.t!==t.story||typeof t.text!=='string'||OB.commit.text!==t.text||typeof relHitSession!=='function')return null;
  try{
   var addrs=RUN.queue.map(function(n){return n.i;});
   if(!addrs.length||addrs.some(function(i){return !Number.isSafeInteger(i)||t.ids.indexOf(i)<0;}))return null;
@@ -719,7 +719,7 @@ function obV2ReadReturn(){
   if(!live||!saved||live.executed!==true||saved.executed!==true||
    live.void||saved.void||STORE.get(PKEY)!==bytes)return null;
   return {lines:RUN.reach,planned:RUN.planN,addrs:Array.from(new Set(addrs)),run:t.id,
-   confirmation:{ok:true,saved:true,answersSaved:true,t:OB.commit.t,text:OB.commit.text}};
+   confirmation:Object.freeze({ok:true,saved:true,answersSaved:true,t:t.story,text:t.text})};
  }catch(e){return null;}
 }
 /* V2 Embody host: the Becoming candidate's canonical practice actions,
@@ -2087,10 +2087,11 @@ addEventListener('click',function(e){
      size only when told so (M28) */
   if(OB.v2Preview&&!obV2ReleaseReady(ids)){obV2ReleaseRefused();return;}
   if(ids.length&&typeof relPick==='function'){
-   relPick(ids,{mini:true,story_t:(OB.commit&&OB.commit.ok&&OB.commit.t)?OB.commit.t:null,v2Preview:OB.v2Preview===true});
+   relPick(ids,{mini:true,story_t:(OB.commit&&OB.commit.ok&&OB.commit.t)?OB.commit.t:null,v2Preview:OB.v2Preview===true,story_text:OB.v2Preview&&OB.commit?OB.commit.text:null});
    if(OB.v2Preview&&typeof RUN!=='undefined'&&obV2Context()&&RUN.open&&RUN.id&&
-    OB.commit&&RUN.storyT===OB.commit.t)
-    OB.v2Pending={owner:CURP,id:RUN.id,story:RUN.storyT,ids:ids.slice()};
+    OB.commit&&RUN.storyT===OB.commit.t&&RUN.v2Intent&&
+    RUN.v2Intent.text===OB.commit.text)
+    OB.v2Pending=RUN.v2Intent;
   }
   return;}
  /* THE END CARD IS WHERE THE FIRST RUN FINISHES for everybody who ran its
