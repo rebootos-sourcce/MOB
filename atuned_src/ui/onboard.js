@@ -635,11 +635,74 @@ function obLoopRows(){
  return '<ol class="ob-loopr">'+OB_LOOP.map(function(x){
    return '<li><svg class="ob-loopr-ic" viewBox="0 0 24 24" aria-hidden="true">'+x.ic+'</svg>'
     +'<span class="ob-loopr-n">'+esc(x.nm)+'</span>'
-    +'<span class="ob-loopr-s">'+esc(x.say)+'</span></li>';}).join('')+'</ol>';}
-function obOpen(replay){
+    +'<span class="ob-loopr-s">'+esc(OB.v2Preview?({discover:'Tell your story and decide which patterns fit.',play:'Explore patterns, Body and tools for change.',flow:'Choose a release or ritual and practice at your pace.',embody:'Notice what changes, learn, and return to your story.'}[x.k]||x.say):x.say)+'</span></li>';}).join('')+'</ol>';}
+/* Optional developer V2 opening; normal login and replay are unchanged. */
+function obV2Enabled(options){
+ return !!(options&&options.v2===true&&typeof DEV_SKIP!=='undefined'&&DEV_SKIP
+  &&typeof S!=='undefined'&&S.who===0&&CURP&&typeof PROFILES!=='undefined'
+  &&PROFILES.indexOf(CURP)>=0);
+}
+/* A preview belongs to the exact live record object it opened on. */
+function obV2Context(){return !OB.v2Preview||(obV2Enabled({v2:true})&&CURP===OB.v2Owner);}
+function obV2Stale(){
+ if(obV2Context())return false;
+ if(typeof status==='function')status('The active record changed. Close this preview and open it again.','fail');
+ return true;
+}
+/* A preview is a proposal, never authority to run an unsaved answer. Check
+   the existing bound durable record without moving the store merge base. */
+function obV2ReleaseReady(ids){
+ if(!OB.v2Preview)return true;
+ var r=OB.commit;
+ if(!obV2Context()||!r||r.ok!==true||r.saved!==true||r.answersSaved!==true||
+  typeof r.t!=='string'||typeof r.text!=='string'||!Array.isArray(ids)||!ids.length||
+  !STORE_BOUND)return false;
+ try{
+  var bytes=STORE.get(PKEY),rows=JSON.parse(bytes),p;
+  if(!Array.isArray(rows))return false;
+  rows=rows.filter(function(x){return x&&x.id===CURP.id;});
+  if(rows.length!==1)return false;
+  var v=validateProfile(rows[0],{stored:true});
+  if(!v.ok)return false; p=v.profile;
+  function exact(q){var es=q.story&&q.story.entries;
+   if(!Array.isArray(es))return false;
+   var found=es.filter(function(e){return e&&e.t===r.t;});
+   if(found.length!==1||found[0].text!==r.text||srcSafe(found[0].text))return false;
+   var o=found[0].ob;if(!o||!Array.isArray(o.yes))return false;
+   return ids.every(function(i){return Number.isSafeInteger(i)&&o.yes.indexOf(i)>=0&&
+    (!Array.isArray(o.no)||o.no.indexOf(i)<0);});}
+  if(!exact(p)||!exact(CURP))return false;
+  var g=traceFromRecord(p,[]),edges=traceStorySupportReadEdges(g,p);
+  if(!g||!Array.isArray(g.refused)||g.refused.length||!Array.isArray(edges))return false;
+  return ids.every(function(i){return edges.some(function(e){return e.from==='story:'+r.t&&
+   e.to==='pattern:'+i&&e.edge==='supports'&&e.src==='user_confirmed';});})&&STORE.get(PKEY)===bytes;
+ }catch(e){return false;}
+}
+function obV2ReleaseRefused(){
+ if(typeof status==='function')status('The confirmed story could not be verified. Open the preview again before starting a release.','fail');
+}
+function obV2RouteChoices(){
+ return '<div class="ob-acts" role="group" aria-label="Explore the app">'
+  +'<button type="button" class="btn" data-ob-route="discover">Discover: Journal</button>'
+  +'<button type="button" class="btn" data-ob-route="play">Play: Body</button>'
+  +'<button type="button" class="btn" data-ob-route="flow">Flow: Ritual</button>'
+  +'<button type="button" class="btn" data-ob-route="embody">Embody: Knowledge base</button></div>';
+}
+function obV2RouteGo(key){
+ if(!OB.v2Preview||!OB.open||(OB.step!==OB_NSTEPS-1&&OB.step!==OB_END)
+  ||!obV2Context()||typeof setTab!=='function'||typeof TABDEF==='undefined')return false;
+ var map={discover:TAB.REFLECT,play:TAB.ENERGY,flow:TAB.RITUAL,embody:TAB.KNOW};
+ if(!Object.prototype.hasOwnProperty.call(map,key))return false;
+ var k=map[key];
+ if(!TABDEF.some(function(t){return t.k===k&&t.sec===key;}))return false;
+ obClose(OB.step===OB_END?'end':'done');
+ setTab(k); return true;
+}
+function obOpen(replay,options){
  var h=document.getElementById('ob'); if(!h)return;
  if(typeof authFunnelStart==='function')authFunnelStart();
  OB.open=true; OB.step=0; OB.replay=!!replay;
+ OB.v2Preview=obV2Enabled(options); OB.v2Owner=OB.v2Preview?CURP:null;
  OB.pick=null; OB.feel=null; OB.place=null;
  OB.text=''; OB.commit=null; OB.corr=''; OB.fixes=[];
  OB.read=null; OB.fixReads=[]; OB.ans={}; OB.more={}; OB.plan=null;
@@ -684,7 +747,8 @@ function obPushOut(h){
    it always has. */
 function obClose(how){
  var h=document.getElementById('ob'); if(!h)return;
- var station=JOURNEY_WALK[OB.step]||null, keep=(how==='release');
+ var station=JOURNEY_WALK[OB.step]||null, keep=(how==='release'), stale=!obV2Context();
+ if(stale){if(typeof ST_OWN!=='undefined'&&ST_OWN===OB.v2Owner&&typeof ST_TEXT==='string'&&ST_TEXT===OB.text){ST_TEXT=''; ST_PARSED=null; ST_OWN=null;} OB.text=''; OB.read=null; OB.commit=null; OB.plan=null;}
  OB.open=false; h.classList.add('ob-leaving');
  document.body.classList.remove('ob-on');
  if(OB.draftT){ clearTimeout(OB.draftT); OB.draftT=null; }
@@ -698,7 +762,7 @@ function obClose(how){
   h.style.display='none'; h.classList.remove('ob-leaving','obx','obx-lit'); h.innerHTML=''; },OB_LEAVE_MS);
  /* EVERY WRITE THAT CAN FAIL REPORTS, unchanged lesson. The hand off saved
     its own walk before it got here and reports its own failure. */
- if(!keep)try{
+ if(!keep&&!stale)try{
   if(CURP){ if(!CURP.ui||typeof CURP.ui!=='object')CURP.ui={}; CURP.ui.onboarded=true;
    /* THE FIRST RUN ENDS HERE, F13. A draft nobody committed does not outlive
       a leave: the words are the Story tab's pending text for this visit, as
@@ -716,7 +780,7 @@ function obClose(how){
    status('This browser would not save. The first run will open again.','fail'); }
  /* THE FIRST RUN ENDED, so the first landing is the person's own reading on
     Summary, once per device. See tabLandFirst in ui/panels.js. */
- if(!keep&&typeof tabLandFirst==='function'){ try{ tabLandFirst(); }catch(e){} }
+ if(!keep&&!stale&&typeof tabLandFirst==='function'){ try{ tabLandFirst(); }catch(e){} }
  if(typeof render==='function')render();
  /* the place is Discover since 23 October, his words: "we're removing the
     word Story. We're keeping the word Discover." A story is still what a
@@ -778,6 +842,7 @@ function obWalkData(){
  if(s===OB_END&&was){ w.t=was.t; w.base=was.base; w.door=was.door; }
  return w;}
 function obWalkSave(){
+ if(obV2Stale())return;
  if(!OB.rec||!CURP||typeof journeyWalk!=='function')return;
  if(typeof S!=='undefined'&&S.who!==0)return;
  var name=JOURNEY_WALK[OB.step]; if(!name)return;
@@ -905,6 +970,7 @@ function obEyeCls(s){
    in .obx-in so a short card sits on the optical centre of the screen and a
    long one, the mirror, scrolls from its top. */
 function obCard(eye,title,body,acts){
+ if(OB.v2Preview&&OB.open&&(OB.step===OB_NSTEPS-1||OB.step===OB_END))body+=obV2RouteChoices();
  return '<div class="ob-card" role="dialog" aria-modal="true" aria-label="'+esc(title)+'">'
   +'<div class="ob-scroll"><div class="obx-in">'
   +'<span class="'+obEyeCls(eye)+' obx-eye">'+esc(eye)+'</span>'
@@ -1689,6 +1755,7 @@ function obEndCard(){
 /* ---- one listener for the whole sheet ---- */
 addEventListener('click',function(e){
  if(!OB.open)return;
+ if(obV2Stale()){obClose();return;}
  var t=e.target&&e.target.closest?e.target:null; if(!t)return;
  var pk=t.closest?t.closest('[data-obpick]'):null;
  if(pk){
@@ -1717,6 +1784,8 @@ addEventListener('click',function(e){
   obRenderKeep(an); return; }
  var mo=t.closest?t.closest('[data-obmore]'):null;
  if(mo){ OB.more[mo.getAttribute('data-obmore')]=true; obRenderKeep(mo); return; }
+ var route=t.closest?t.closest('[data-ob-route]'):null;
+ if(route){obV2RouteGo(route.getAttribute('data-ob-route')); return;}
  var b=t.closest?t.closest('[data-ob]'):null; if(!b)return;
  var k=b.getAttribute('data-ob');
  if(k==='next'){ OB.step++; obRender(); return; }
@@ -1741,6 +1810,7 @@ addEventListener('click',function(e){
   /* the plan's addresses, out of the yes rows only: never every address
      the story read (F5), and never one the person did not say yes to (F4) */
   var pl=OB.plan||obMini(obYesSignal()), ids=(pl&&pl.ok)?pl.addrs:[];
+  if(OB.v2Preview&&!obV2ReleaseReady(ids)){obV2ReleaseRefused();return;}
   /* F13, THE HAND OFF. The walk records it, with what the meter holds at
      this moment, which is how the record will know the release landed; the
      first run is not over, so the sheet steps aside without marking it
@@ -1751,6 +1821,7 @@ addEventListener('click',function(e){
      this release names the story it came from, and mini, because this is the
      run the card just promised and the release screen opens it at the ruled
      size only when told so (M28) */
+  if(OB.v2Preview&&!obV2ReleaseReady(ids)){obV2ReleaseRefused();return;}
   if(ids.length&&typeof relPick==='function')
    relPick(ids,{mini:true,story_t:(OB.commit&&OB.commit.ok&&OB.commit.t)?OB.commit.t:null});
   return;}
@@ -1787,6 +1858,7 @@ addEventListener('click',function(e){
    pick issued it, the log says the first release started, and the walk holds
    the meter's two counts at this moment. One save, and a failed one is said. */
 function obHandOff(pl,door,t){
+ if(obV2Stale())return false;
  if(!CURP||typeof journeyWalk!=='function')return false;
  var m=CURP.meter||{}, w=(CURP.journey&&CURP.journey.walk)||{};
  var gi=journeyGiftIssue(CURP,'app'); if(!gi.ok)obJyFail(gi.why);
@@ -1832,6 +1904,7 @@ addEventListener('keydown',function(e){
    first time, are first read. Nothing stands between that text and the
    engine's own parser, and nothing here claims otherwise. */
 function obStoryDone(){
+ if(obV2Stale())return;
  var ta=document.getElementById('obtext'); if(!ta)return;
  var v=ta.value; OB.text=v;
  if(v.trim().split(/\s+/).filter(Boolean).length<3)return;
@@ -1849,10 +1922,12 @@ function obStoryDone(){
    third copy of it. The text is set again from OB.text, so what is committed
    is exactly the story the mirror showed. ---- */
 function obCommit(){
+ if(obV2Stale())return;
  if(!OB.text||!OB.text.trim()){ OB.step=7; obRender(); return; }
  ST_TEXT=OB.text; ST_PARSED=parseStory(OB.text); ST_OWN=CURP||null; OB.plan=null;
- var r=stCommit();
+ var owner=CURP, r=stCommit();
  OB.commit=r;
+ if(r&&r.ok)r.answersSaved=false;
  /* THE TAPS AND THE ANSWERS WRITE TO THE REAL PROFILE THE WAY THE STORY TAB
     ALREADY DOES: the same entry, the same CURP.story.entries array, the same
     pSave, never a second store. A tap is kept as exactly what it is, a tap,
@@ -1860,8 +1935,13 @@ function obCommit(){
     yes and no are node ids, the decline record F11 will read; fixes are the
     corrections, word for word. */
  try{
-  if(r&&r.ok&&CURP&&CURP.story&&CURP.story.entries&&CURP.story.entries.length){
-   var ent=CURP.story.entries[CURP.story.entries.length-1];
+  if(r&&r.ok&&r.t&&CURP===owner&&CURP&&CURP.story&&Array.isArray(CURP.story.entries)){
+   var matches=CURP.story.entries.filter(function(e){return e&&e.t===r.t&&e.text===r.text;});
+   if(matches.length!==1){obJyFail('story identity changed'); OB.step=7; obRender(); return;}
+   var ent=matches[0];
+   if(OB.v2Preview&&(r.saved!==true||!obV2Context())){
+    obJyFail('story save or preview context unverified'); OB.step=7; obRender(); return;}
+   var hadOb=Object.prototype.hasOwnProperty.call(ent,'ob'), priorOb=ent.ob;
    ent.ob={pick:OB.pick,feel:OB.feel,place:OB.place,
     yes:obYes().map(function(n){return n.i;}),no:obNo().map(function(n){return n.i;})};
    if(OB.fixes.length)ent.ob.fixes=OB.fixes.slice();
@@ -1869,10 +1949,13 @@ function obCommit(){
    if(OB.rec){
     if(ent.ob.yes.length)obJy('story_signal_confirmed',null,{yes:ent.ob.yes.length});
     if(ent.ob.no.length)obJy('story_signal_rejected',null,{no:ent.ob.no.length});}
-   if(!pSave()&&typeof status==='function')
+   try{r.answersSaved=!!pSave();}catch(e){if(!OB.v2Preview)throw e;}
+   if(OB.v2Preview&&!r.answersSaved){if(hadOb)ent.ob=priorOb;else delete ent.ob;}
+   if(!r.answersSaved&&typeof status==='function')
     status('This browser would not save. The story is in the field and its answers are not.','fail');}
  }catch(e){}
  OB.step=7; obRender();}
+
 /* an answer redraws the card and keeps the person where they were: the
    scroll position, and focus on the same control, so a keyboard user is not
    thrown back to the top of the sheet. */
