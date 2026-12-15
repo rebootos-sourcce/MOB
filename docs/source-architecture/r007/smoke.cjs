@@ -1,0 +1,40 @@
+#!/usr/bin/env node
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'../../..'),read=f=>fs.readFileSync(path.join(root,f),'utf8');
+const J=require('./journal.cjs'),D=require('./delivery.cjs'),G=require('./graph.cjs');
+let count=0;function ok(v,msg){assert.ok(v,msg);count++;}
+const ui=read('atuned_src/ui/storyui.js'),av=read('atuned_src/ui/avatarui.js');
+new Function(J.install(ui));new Function(D.install(J.install(ui)));new Function(G.install(av));new Function(read('docs/source-architecture/r007/apply.cjs').replace(/^#![^\n]*\n/,''));ok(true,'all source anchors and syntax');
+const eng=read('engine.js'),src=read('atuned_src/engine/sourceai.js'),ev=read('atuned_src/engine/evidence.js'),exp=read('atuned_src/engine/export.js');
+const r3=read('docs/source-architecture/r003-turn-read.cjs'),r5=read('docs/source-architecture/r005/engine-fusion.cjs');
+const a=new Function(r3.slice(r3.indexOf('function makeCandidate'),r3.indexOf('function verify('))+'return makeCandidate;')()(src,exp);
+const b=new Function(r5.slice(r5.indexOf('function makeFusion'),r5.indexOf('function verifyFusion'))+'return makeFusion;')()(ev,a.outExport);
+function swap(s,a,b){ok(s.split(a).length===2,'unique overlay');return s.replace(a,()=>b);}
+const code=swap(swap(swap(eng,src,a.candidate),ev,b.candidate),exp,b.outExport),m={exports:{}};
+new Function('module','exports',code+'\nvar r7count=0,r7parse=parseStory;parseStory=function(){r7count++;return r7parse.apply(this,arguments);};module.exports.r7count=function(){return r7count;};')(m,m.exports);
+const E=m.exports;
+let s={ST_TEXT:'Earlier. My brother made me feel angry. I felt angry again.',SRC_FROM:9,ST_ACTIVE:{},SRC_VERDICTS:[],SRC_LOG:[],SRC_LEDGER:null,SRC_LEDGER_K:'',ST_OWN:{id:'r'},SRC_HISTORY_GRANT:null,history:false,owner:true,readOnly:false,STR:{}};
+const H=new Function('E','s','with(s){var srcSafe=E.srcSafe,evLedger=E.evLedger,srcTurnAnalysis=E.srcTurnAnalysis,srcHear=E.srcHear,srcPrior=E.srcPrior;function srcConvText(){return ST_TEXT.slice(SRC_FROM);}function srcHistoryEntries(){return [];}function srcHistoryAllowed(){return s.history;}function stMine(){return s.owner;}function showOnly(){return s.readOnly;}'+J.core+'\nreturn {heard:srcHeardNow,ledger:srcLedgerNow};}')(E,s);
+let n=E.r7count();const h=H.heard(),l=H.ledger();ok(E.r7count()-n===1,'scoped heard and ledger one parse');
+ok(JSON.stringify(h)===JSON.stringify(E.srcHear(s.ST_TEXT.slice(9),E.srcPrior([]),s.ST_ACTIVE)),'heard parity');
+ok(JSON.stringify(l)===JSON.stringify(E.evLedger(s.ST_TEXT.slice(9),[],{active:{},verdicts:[],asked:[]})),'ledger parity');
+n=E.r7count();ok(H.heard()===h&&H.ledger()===l&&E.r7count()===n,'reuse');s.ST_OWN={id:'other'};ok(H.ledger()!==l,'new owner');
+s.SRC_FROM=0;s.STR.heard={marker:'authoritative'};ok(H.heard()===s.STR.heard,'unscoped existing read preserved');
+s.ST_TEXT='I want to kill myself.';ok(JSON.stringify(H.ledger())===JSON.stringify(E.evLedger(s.ST_TEXT,[],{active:{},verdicts:[],asked:[]})),'safety fallback');
+let qtext='My brother made me feel angry. I felt angry again.',seat=E.srcHear(qtext).top.seat,ledger=E.evLedger(qtext,[],{}),selected=E.srcChoose(E.srcFamilyCands('',seat),{text:qtext,ledger,asked:[],passed:false});ok(selected.ok,'canonical select');
+let user={t:qtext},row={w:'src',key:'ask|'+seat,q:selected.q},ds={ST_TEXT:qtext,SRC_FROM:0,SRC_VERDICTS:[],ST_ACTIVE:{},ST_OWN:{id:'r'},STV:{chat:true},SRC_PASSED:false,SRC_VENT:false,SRC_LISTEN_PAUSE:false,SRC_HISTORY_GRANT:null,SRC_VET:selected,SRC_CHAT:[user,row],user,history:false,owner:true,readOnly:false,safe:false,asked:[]};
+const Q=new Function('E','s',"with(s){var srcVetLine=E.srcVetLine;function srcLatestUserTurn(){return s.user;}function stMine(){return s.owner;}function showOnly(){return s.readOnly;}function stSafe(){return s.safe;}function srcHistoryAllowed(){return s.history;}function srcSaidBefore(){return s.asked;}function srcTalkCtx(){return {kind:'talk',text:s.ST_TEXT,ledger:E.evLedger(s.ST_TEXT,[],{}),asked:s.asked,passed:s.SRC_PASSED};}"+D.core+'\nreturn {bind:srcArchQuestionBind,gate:srcArchQuestionGate,has:r=>SRC_ARCH_QUESTIONS.has(r)};}')(E,ds);
+Q.bind(row,row.q);ok(Q.has(row),'positive actual question bind');ok(Q.gate(row),'current row gate');
+ds.SRC_VENT=true;ok(!Q.gate(row),'vent invalidates');ds.SRC_VENT=false;ds.ST_TEXT+=' Changed.';ok(!Q.gate(row),'edit invalidates');
+ds.ST_TEXT=qtext;ds.SRC_CHAT.push({w:'me'});ok(!Q.gate(row),'new row invalidates');ds.SRC_CHAT.pop();ds.owner=false;ok(!Q.gate(row),'owner invalidates');ds.owner=true;row.mg=1;ok(Q.gate(row),'existing model route preserved');
+let p=E.blankProfile('Test');p.id='r7-fixture';p.story.entries=[{text:'I felt angry.',t:'2026-12-01T00:00:00Z',ob:{yes:[12],no:[]}}];
+let raw=JSON.stringify([p]),owner=true,open=true,readOnly=false;
+const gh={owner:()=>owner,open:()=>open,readOnly:()=>readOnly,bound:()=>true,active:()=>p,store:()=>raw,validate:x=>E.validateProfile(x,{stored:true}),reading:()=>null,project:E.avatarGraphProject,engine:()=>E};
+const g=G.project(gh,{kind:'pattern',id:12});ok(g.status==='ready'||g.status==='partial','actual graph positive');ok(g.nodes.some(n=>n.key==='pattern:12'&&n.status==='confirmed'),'confirmed evidence');
+raw=JSON.stringify([p,p]);ok(G.project(gh,{kind:'pattern',id:12}).status==='access_denied','duplicate durable id');
+raw=JSON.stringify([p]);owner=false;ok(G.project(gh,{kind:'pattern',id:12}).status==='access_denied','owner');
+owner=true;open=false;ok(G.project(gh,{kind:'pattern',id:12}).status==='access_denied','closed');open=true;
+let next=JSON.parse(raw);next[0].story.entries[0].ob.yes=[];raw=JSON.stringify(next);ok(G.project(gh,{kind:'pattern',id:12}).status==='access_denied','durable verdict drift');
+raw=JSON.stringify([p]);const race={...gh,project:x=>{const out=E.avatarGraphProject(x);raw=JSON.stringify([]);return out;}};ok(G.project(race,{kind:'pattern',id:12}).status==='stale','postprojection drift');
+console.log({passed:count,scope:'actual canonical engine overlay; simulated host'});
