@@ -213,7 +213,8 @@ function accAccount(){
     since an earlier redesign; the row kept the tutorial-era wording. Found
     in the 23 October cross-repo audit. */
  h+=accGroup('The opening',
-   accAct('Replay the opening','acob',{btn:'Open it'}));
+   accAct('Replay the opening','acob',{btn:'Open it'})
+   +(typeof DEV_SKIP!=='undefined'&&DEV_SKIP?accAct('V2 opening preview','acobv2',{btn:'Open preview'}):''));
  /* PRACTITIONER MODE, round LL: "Add a practitioner mode to the profile."
     Account and not Display, because it changes what a person is in the
     product, a practitioner with clients, and not how the screen looks; and
@@ -814,6 +815,10 @@ function accWire(){
  var ob=$('acob'); if(ob)ob.onclick=function(){
   if(typeof sheetShut==='function')sheetShut();
   if(typeof obOpen==='function')obOpen(true);};
+ var obv2=$('acobv2'); if(obv2)obv2.onclick=function(){
+  if(typeof obV2Enabled!=='function'||!obV2Enabled({v2:true}))return;
+  if(typeof sheetShut==='function')sheetShut();
+  if(typeof obOpen==='function')obOpen(true,{v2:true});};
  /* the same three steps and the same setter as the bar menu. Two doors onto
     one setter is not a duplicate: one is for changing it while looking at the
     instrument, the other for finding it when you do not know where it is. */
