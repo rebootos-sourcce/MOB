@@ -11,7 +11,7 @@ function run(mode){
  let p=E.blankProfile('V2 synthetic test');p.id='v2-fixture';
  p.story.entries=[{t,text:story,imprints:3,bands:{},ob:{yes:[46],no:[]}}];
  assert(E.relHitExecute(p,sid,[],t).ok);
- const OB={v2Preview:true,v2Pending:{owner:p,id:sid,story:t,ids:[46]},commit:{ok:true,saved:true,answersSaved:true,t,text:story}};
+ const OB={v2Preview:true,v2Pending:{owner:p,id:sid,story:t,text:story,ids:[46]},commit:{ok:true,saved:true,answersSaved:true,t,text:story}};
  const RUN={open:false,id:sid,storyT:t,done:true,saved:true,mini:true,rerun:false,reach:4,planN:4,queue:[{i:46}]};
  if(mode==='stale')OB.v2Pending.owner={id:p.id};
  if(mode==='unsaved')RUN.saved=false;
