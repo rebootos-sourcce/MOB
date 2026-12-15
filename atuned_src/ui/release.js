@@ -161,8 +161,38 @@ function relReadyHtml(head,t){
   +(t?'<div class="rel-fig rel-rdt"><span>Time</span><b>'+relMMSS(t)+'</b></div>':'')
   +'</div>';}
 /* Begin: the opening line, and the clock starts here */
+/* V2 preview only: a changed record, story, run or consent refuses the
+   original intent. Normal Release and Quick Release have no marker. */
+function relV2Owner(){
+ var t=RUN.v2Intent;
+ return !t||!!(typeof OB!=='undefined'&&OB.v2Preview&&typeof obV2Context==='function'&&
+  obV2Context()&&CURP===t.owner&&OB.v2Owner===t.owner&&RUN.id===t.id&&
+  RUN.storyT===t.story&&RUN.mini&&!RUN.rerun&&RUN.quickLimit==null&&
+  OB.commit&&OB.commit.t===t.story);
+}
+function relV2Current(){
+ var t=RUN.v2Intent;
+ if(!t)return true;
+ if(!relV2Owner()||typeof obV2ReleaseReady!=='function'||
+  !Array.isArray(t.ids)||!t.ids.length)return false;
+ try{
+  function inside(i){return Number.isSafeInteger(i)&&t.ids.indexOf(i)>=0;}
+  return Array.isArray(RUN.pick)&&RUN.pick.length>0&&RUN.pick.every(function(n){return n&&inside(n.i);})&&
+   Array.isArray(RUN.queue)&&RUN.queue.length>0&&RUN.queue.every(function(n){return n&&inside(n.i);})&&
+   Array.isArray(RUN.plan)&&RUN.plan.length>0&&RUN.plan.every(function(k){
+    var m=/^(\d+):/.exec(String(k));return !!m&&inside(+m[1]);
+   })&&obV2ReleaseReady(t.ids);
+ }catch(e){return false;}
+}
+function relV2Refuse(){
+ RUN.saved=false;RUN.done=false;RUN.phase='idle';
+ relClose();
+ if(typeof status==='function')status('The release selection or active record changed. Open the preview again. This run was not saved.','fail');
+ return false;
+}
 function relStart(){
  if(!RUN.open||RUN.phase!=='welcome'||RUN.quickLimit!=null)return;
+ if(!relV2Current())return relV2Refuse();
  if(typeof sfx==='function')sfx('begin',true);
  RUN.phase='opening';RUN.line=0;RUN.paused=false;
  RUN.t0=Date.now();RUN.pauseAt=0;RUN.pausedMs=0;
@@ -471,6 +501,7 @@ function relQuickBlocked(close){
 }
 function relBegin(){
  if(relQuickBlocked(false)||showRefuse('release'))return;
+ if(!relV2Current())return relV2Refuse();
  /* the Insight well's funnel (ui/stksay.js): a card its voice opened, begun */
  if(typeof STK_SAY!=='undefined'&&STK_SAY.relId&&STK_SAY.relId===RUN.id){ STK_SAY.relId=''; stkSayNote('begin'); }
  if(typeof sfx==='function')sfx('begin',true);
@@ -608,6 +639,8 @@ function relPick(nodeIds,from){
  /* and a ready screen is this pick's or nobody's (qrReady, ui/quickrelease.js) */
  RUN.qrReady=null;
  RUN.resShown=false; RUN.ask=false; RUN.said=null; RUN.skip=false; RUN.storyT=(from&&typeof from.story_t==='string')?from.story_t:null;
+ RUN.v2Intent=from&&from.v2Preview===true?{owner:CURP,id:RUN.id,story:RUN.storyT,ids:nodeIds.slice()}:null;
+ if(RUN.v2Intent)RUN.saved=false;
  /* BUG #164: a release run against the entry the Story page's own panel is
     still offering closes that offer, so coming back to a blank page never
     shows an already-released entry's addresses again. Keyed to the entry
@@ -951,6 +984,7 @@ function relBoundary(){
  else relMark('turn',at.ch[0],truth);}
 function relStep(){
  if(relQuickBlocked(true))return;
+ if((RUN.phase==='welcome'||RUN.phase==='opening'||RUN.phase==='run')&&!relV2Owner())return relV2Refuse();
  clearTimeout(RUN.timer);
  var tok=++RUN.tok;
  if(!RUN.open||RUN.paused)return;
@@ -1610,7 +1644,7 @@ function relAskHtml(){
    kept. The session is RUN.id, the id the hit log keys the run by, so the
    answer and the session's outcome line name the same run. */
 function relAnswer(k){
- if(!RUN.ask||RUN.said||RUN.skip||!CURP)return false;
+ if(!RUN.ask||RUN.said||RUN.skip||!CURP||!relV2Owner())return false;
  var p=CURP, hadPractice=Object.prototype.hasOwnProperty.call(p,'practice'), hadHit=Object.prototype.hasOwnProperty.call(p,'relhit');
  var beforePractice=hadPractice?JSON.stringify(p.practice):null, beforeHit=hadHit?JSON.stringify(p.relhit):null;
  var ids=(RUN.queue||[]).map(function(n){return n.i;});
@@ -1668,7 +1702,7 @@ function relAskSkip(){
    hit log back, the class relHitLand closes for a mark, and says so.
    ============================================================ */
 function relOutcome(f,save){
- if(typeof relHitOutcome!=='function'||!CURP||!RUN.id||!RUN.saved)return null;
+ if(typeof relHitOutcome!=='function'||!CURP||!RUN.id||!RUN.saved||!relV2Owner())return null;
  var before=null;
  try{before=CURP.relhit?JSON.stringify(CURP.relhit):null;}catch(e){before=null;}
  if(f.cooldown)f.origin=RUN.rerun?'rerun':'release';
@@ -1715,7 +1749,7 @@ function relHitPress(pat,cmd,ev){
    against CURP; the answer is the engine's own, plus unsaved when the store
    refused it and the record was put back. */
 function relHitLand(decide){
- if(!CURP||!RUN.saved||!RUN.id)return {ok:false};
+ if(!CURP||!RUN.saved||!RUN.id||!relV2Owner())return {ok:false};
  var before=null;
  try{before=CURP.relhit?JSON.stringify(CURP.relhit):null;}catch(e){before=null;}
  var r=decide();
@@ -2032,6 +2066,7 @@ function relAskListen(){
  try{rec.start();}catch(e){clearTimeout(wait); REL_LV.rec=null;}}
 function relCoolDown(){
  if(relQuickBlocked(true)||RUN.done)return;
+ if(!relV2Current())return relV2Refuse();
  /* the lines have stopped, so a word heard from here marks none of them */
  relLvStop();
  /* the question the rest ends on is fetched now, while the voice is known
@@ -2435,13 +2470,13 @@ function relCancel(){
 var REL_JOURNAL='source.relrun.';
 function relJournalOn(){return typeof STORE_BOUND!=='undefined'&&STORE_BOUND&&typeof STORE!=='undefined'&&!!STORE;}
 function relJournal(){
- if(!relJournalOn()||RUN.phase!=='run'||!RUN.open||RUN.quickLimit!=null||!CURP||!CURP.id||showOnly(CURP))return;
+ if(!relJournalOn()||RUN.phase!=='run'||!RUN.open||RUN.quickLimit!=null||!CURP||!CURP.id||showOnly(CURP)||!relV2Owner())return;
  if(!RUN.jpid)RUN.jpid=CURP.id;
  if(RUN.jpid!==CURP.id)return;
  try{STORE.set(REL_JOURNAL+RUN.jpid,JSON.stringify({v:1, id:RUN.id, pid:RUN.jpid, t:new Date().toISOString(),
   rerun:!!RUN.rerun, first:!!RUN.first, dose:RUN.dose, plan:(RUN.plan||[]).slice(),
   queue:(RUN.queue||[]).map(function(n){return n.i;}), idx:RUN.idx, pass:RUN.pass,
-  heavy:RUN.heavy||{}, storyT:RUN.storyT||null}));}catch(e){}}
+  heavy:RUN.heavy||{}, storyT:RUN.storyT||null, v2Preview:RUN.v2Intent?true:undefined}));}catch(e){}}
 function relJournalClear(pid){
  if(!relJournalOn()||!pid)return;
  try{if(typeof STORE.remove==='function')STORE.remove(REL_JOURNAL+pid); else STORE.set(REL_JOURNAL+pid,'');}catch(e){}}
@@ -2466,6 +2501,11 @@ function relResume(){
  if(!raw)return false;
  relJournalClear(CURP.id);
  var j=relJournalRead(raw,CURP.id); if(!j)return false;
+ /* V2 authority is session-bound. Legacy journals are unchanged. */
+ if(j.v2Preview===true){
+  if(typeof status==='function')status('Your preview release stopped before it was saved. Open the preview again to select a release.','fail');
+  return false;
+ }
  /* relPick resets every field a run carries, then the run is put back as it
     was journalled, closed, so nothing is drawn and nothing is said */
  relPick(j.queue,j.storyT?{story_t:j.storyT}:null);
