@@ -1870,7 +1870,7 @@ addEventListener('click',function(e){
   if(OB.v2Preview&&!obV2ReleaseReady(ids)){obV2ReleaseRefused();return;}
   if(ids.length&&typeof relPick==='function'){
    relPick(ids,{mini:true,story_t:(OB.commit&&OB.commit.ok&&OB.commit.t)?OB.commit.t:null});
-   if(OB.v2Preview&&obV2Context()&&typeof RUN!=='undefined'&&RUN.open&&RUN.id&&
+   if(OB.v2Preview&&typeof RUN!=='undefined'&&obV2Context()&&RUN.open&&RUN.id&&
     OB.commit&&RUN.storyT===OB.commit.t)
     OB.v2Pending={owner:CURP,id:RUN.id,story:RUN.storyT,ids:ids.slice()};
   }
