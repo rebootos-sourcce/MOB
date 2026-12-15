@@ -702,11 +702,14 @@ function obV2ReadReturn(){
   RUN.storyT!==t.story||RUN.done!==true||RUN.saved!==true||!RUN.mini||RUN.rerun||
   !Number.isSafeInteger(RUN.reach)||!Number.isSafeInteger(RUN.planN)||
   RUN.reach<=0||RUN.reach>RUN.planN||!Array.isArray(RUN.queue)||
-  !obV2ReleaseReady(t.ids)||typeof relHitSession!=='function')return null;
+  !OB.commit||OB.commit.t!==t.story||typeof relHitSession!=='function')return null;
  try{
   var addrs=RUN.queue.map(function(n){return n.i;});
   if(!addrs.length||addrs.some(function(i){return !Number.isSafeInteger(i)||t.ids.indexOf(i)<0;}))return null;
-  var bytes=STORE.get(PKEY),rows=JSON.parse(bytes);
+  /* Bind consent and the receipt to one observed storage snapshot. */
+  var bytes=STORE.get(PKEY);
+  if(!obV2ReleaseReady(t.ids,OB.commit)||STORE.get(PKEY)!==bytes)return null;
+  var rows=JSON.parse(bytes);
   if(!Array.isArray(rows))return null;
   rows=rows.filter(function(p){return p&&p.id===CURP.id;});
   if(rows.length!==1)return null;
