@@ -984,7 +984,8 @@ function relBoundary(){
  else relMark('turn',at.ch[0],truth);}
 function relStep(){
  if(relQuickBlocked(true))return;
- if((RUN.phase==='welcome'||RUN.phase==='opening'||RUN.phase==='run')&&!relV2Owner())return relV2Refuse();
+ /* A V2 step must still be authorized, including Skip and Resume. */
+ if((RUN.phase==='welcome'||RUN.phase==='opening'||RUN.phase==='run')&&!relV2Current())return relV2Refuse();
  clearTimeout(RUN.timer);
  var tok=++RUN.tok;
  if(!RUN.open||RUN.paused)return;
