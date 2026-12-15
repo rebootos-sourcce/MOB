@@ -29,6 +29,7 @@ jobs:
           const stories=['When my partner becomes distant I feel rejected and afraid. My chest tightens and I withdraw.','As a child I was afraid to ask for support. I felt ashamed when my father dismissed my needs. My throat tightens when I try to speak.','I feel lonely and anxious when I think I am being abandoned. I keep quiet and my shoulders tense.'];
           (async()=>{const b=await chromium.launch();
           async function lane(id,fn){
+            if(!['intake','analytics'].includes(id))return;
             const c=await b.newContext({viewport:{width:1600,height:1000},reducedMotion:'no-preference'});
             const dir=out+'/'+id;fs.mkdirSync(dir,{recursive:true});let n=0;const actions=[];
             try{
@@ -72,7 +73,7 @@ jobs:
               if(!texts[0]||texts[0]===texts[1])throw Error('Body Insight did not change');return {overlays:keys,insightChanged:true};
             });
             await lane('intake',async({p,frames})=>{
-              await p.evaluate(()=>{setTab(TAB.INTAKEMORE||TAB.INTAKE);render();if(typeof renderIntake==='function')renderIntake();});
+              await p.evaluate(()=>{setTab(TAB.QUESTIONS);render();if(typeof renderIntake==='function')renderIntake();});
               const before=await p.evaluate(()=>({cq:compute().CQ,measured:compute().measured}));await frames('Initial coherence reading',6);const answers=[];
               for(let j=0;j<4;j++){let choices=p.locator('button[data-a][data-v]').filter({visible:true});if(!await choices.count()){const law=p.locator('[data-law]').filter({visible:true}).first();if(await law.count())await law.click();choices=p.locator('button[data-a][data-v]').filter({visible:true});}if(!await choices.count())throw Error('Intake answer control unavailable');const q=choices.nth(Math.floor((await choices.count())/2));answers.push({key:await q.getAttribute('data-a'),v:await q.getAttribute('data-v')});await q.click();await frames('Answer question '+(j+1),7);}
               return {before,after:await p.evaluate(()=>({cq:compute().CQ,measured:compute().measured})),answers};
@@ -85,7 +86,7 @@ jobs:
             });
             await lane('analytics',async({p,frames,seed,textOf})=>{
               await seed();await p.evaluate(()=>{setTab(TAB.ANALYTICS);render();});await frames('Analytics overview',6);const texts=[];
-              for(let j=0;j<2;j++){if(j)await p.evaluate(()=>{if(typeof rdClose==='function')rdClose();setTab(TAB.ANALYTICS);render();});const a=p.locator('#ana [data-ana]').filter({visible:true});if(await a.count()<2)throw Error('Analytics choices unavailable');await a.nth(j).click();await p.waitForTimeout(500);texts.push(await textOf());await frames('Select analytics category '+(j+1),12);}
+              for(let j=0;j<2;j++){if(j)await p.evaluate(()=>{if(typeof rdClose==='function')rdClose();setTab(TAB.ANALYTICS);render();});const a=p.locator('#ana .ana-tm-cell[data-ana]').filter({visible:true});const keys=await a.evaluateAll(es=>[...new Set(es.map(e=>e.getAttribute('data-ana')))]);const key=j?keys.find(k=>k.split('|')[0]!==keys[0].split('|')[0]):keys[0];if(!key)throw Error('Distinct analytics categories unavailable');await p.locator('#ana [data-ana='+JSON.stringify(key)+']').filter({visible:true}).first().click();await p.waitForTimeout(500);texts.push(await textOf());await frames('Select analytics category '+(j+1),12);}
               if(!texts[0]||texts[0]===texts[1])throw Error('Analytics Insight did not change');return {insightChanged:true};
             });
           }finally{await b.close();fs.writeFileSync(out+'/manifest.json',JSON.stringify(m,null,2));}console.log(JSON.stringify(m));if(m.failures.length)process.exitCode=1;
@@ -94,7 +95,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: atuned-guide-connected-journey
+          name: atuned-guide-connected-retry
           path: guide-journey/
           retention-days: 14
           if-no-files-found: error
