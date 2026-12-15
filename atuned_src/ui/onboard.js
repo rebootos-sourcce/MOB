@@ -1177,7 +1177,8 @@ function obEyeCls(s){
    in .obx-in so a short card sits on the optical centre of the screen and a
    long one, the mirror, scrolls from its top. */
 function obCard(eye,title,body,acts){
- if(OB.v2Preview&&OB.open&&(OB.step===OB_NSTEPS-1||OB.step===OB_END))body+=obV2RouteChoices();
+ /* The bridge owns its route group here; the terminal card gates its own. */
+ if(OB.v2Preview&&OB.open&&OB.step===OB_NSTEPS-1)body+=obV2RouteChoices();
  return '<div class="ob-card" role="dialog" aria-modal="true" aria-label="'+esc(title)+'">'
   +'<div class="ob-scroll"><div class="obx-in">'
   +'<span class="'+obEyeCls(eye)+' obx-eye">'+esc(eye)+'</span>'
