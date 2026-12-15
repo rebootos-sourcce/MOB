@@ -961,7 +961,7 @@ function obOpen(replay,options){
  if(jt){
   if(OB.open||!obV2JournalCurrent(jt))return;
   groups=obReadOf(storyPlace(stAcceptedParse(),stPlacedNow()),'s',{});
-  if(!groups.length)return;
+  if(!groups.length){if(typeof status==='function')status('No exact patterns were read in this story.');return;}
  }
  OB.v2JournalReview=jt||null;
  var returned=options&&options.releaseReturn===true?obV2ReadReturn():null;

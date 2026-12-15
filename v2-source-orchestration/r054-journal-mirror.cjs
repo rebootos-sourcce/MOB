@@ -25,4 +25,20 @@ const val=E.validateProfile(p,{stored:true});assert(val.ok);
 assert(E.traceStorySupportReadEdges(E.traceFromRecord(val.profile,[]),val.profile).some(x=>x.from==='story:'+t&&x.to==='pattern:'+id&&x.src==='user_confirmed'));n++;
 bytes='[]';assert.equal(h.saved(p,r,{yes:[id],no:[]}),false);n++;
 assert(j.includes('id="srcv2review"')&&j.includes('obOpen(true,{v2:true,journalReview:reviewTicket})'));n++;
-console.log(n+' real-engine Journal mirror ticket/readback checks passed (simulated host).');
+const commitCode=cut('function obCommit(){','/* an answer redraws');
+function commitRun(mode){
+ const owner=E.blankProfile('r054 commit');owner.id='r054';
+ const OB={v2Preview:true,v2JournalReview:{text},text,rec:false,fixes:[],pick:null,feel:null,place:null,step:6};
+ let stCalls=0,saveCalls=0,read=0,stored;
+ const fn=new Function('OB','CURP','ST_TEXT','ST_PARSED','ST_OWN','obV2Stale','obV2JournalCurrent','parseStory','stCommit','obYes','obNo','obV2Context','pSave','obV2JournalSaved','obRender','status',commitCode+';obCommit();');
+ fn(OB,owner,text,parsed,owner,()=>false,()=>mode!=='stale',E.parseStory,()=>{stCalls++;owner.story.entries.push({t,text,imprints:parsed.imprints.length,bands:parsed.bands});return {ok:true,saved:mode!=='storyfail',t,text,k:1};},()=>[{i:id}],()=>[],()=>true,()=>{saveCalls++;stored=JSON.stringify([owner]);return mode!=='savefail';},(p,r,ans)=>{read++;if(mode==='mismatch')return false;const v=E.validateProfile(JSON.parse(stored)[0],{stored:true});return v.ok&&v.profile.story.entries[0].ob.yes[0]===id;},()=>{},()=>{});
+ return {OB,owner,stCalls,saveCalls,read};
+}
+for(const mode of ['success','stale','storyfail','savefail','mismatch']){
+ const q=commitRun(mode);
+ if(mode==='success'){assert.equal(q.OB.commit.answersSaved,true);assert.equal(q.owner.story.entries[0].ob.yes[0],id);assert.equal(q.saveCalls,1);assert.equal(q.read,1);}
+ else if(mode==='stale'){assert.equal(q.stCalls,0);assert.equal(q.saveCalls,0);}
+ else{assert.equal(q.OB.commit.answersSaved,false);assert.equal(q.owner.story.entries[0].ob,undefined);assert.equal(q.saveCalls,mode==='storyfail'?0:1);}
+ n++;
+}
+console.log(n+' real-engine Journal mirror ticket/readback and actual commit seam cases passed (simulated host).');
