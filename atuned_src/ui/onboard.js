@@ -1861,8 +1861,32 @@ addEventListener('click',function(e){
 /* THE HAND OFF, WRITTEN, F13, for either door. The gift is issued here if no
    pick issued it, the log says the first release started, and the walk holds
    the meter's two counts at this moment. One save, and a failed one is said. */
+/* V2 first-run handoff: stage only the journey field, then use the existing
+   save boundary. A refused save cannot leave a gift/log/walk queued in memory.
+   This is not a new writer or a cross-tab transaction. */
+function obV2HandOff(pl,door,t){
+ var p=CURP, had=Object.prototype.hasOwnProperty.call(p,'journey'), before=p.journey, staged;
+ try{
+  staged=Object.assign({},p);
+  if(had&&before!==undefined)staged.journey=JSON.parse(JSON.stringify(before));
+  var m=p.meter||{},w=(staged.journey&&staged.journey.walk)||{};
+  var gi=journeyGiftIssue(staged,'app');
+  if(!gi.ok||gi.logged===false){obJyFail(gi.why||'gift log refused');return false;}
+  var lg=journeyLog(staged,'first_release_started',null,{lines:pl.lines,places:pl.addrs.length});
+  if(!lg.ok){obJyFail(lg.why);return false;}
+  var r=journeyWalk(staged,'release',{door:door,pick:w.pick,feel:w.feel,place:w.place,t:t,
+   base:{lines:+m.lines||0,unique:Array.isArray(m.unique)?m.unique.length:0}});
+  if(!r.ok){obJyFail(r.why);return false;}
+  if(!obV2Context()||CURP!==p)return false;
+  p.journey=staged.journey;
+  if(obSave()===true)return true;
+ }catch(e){obJyFail('handoff could not be saved');}
+ if(p.journey===staged?.journey){if(had)p.journey=before;else delete p.journey;}
+ return false;
+}
 function obHandOff(pl,door,t){
  if(obV2Stale())return false;
+ if(OB.v2Preview&&CURP)return obV2HandOff(pl,door,t);
  if(!CURP||typeof journeyWalk!=='function')return false;
  var m=CURP.meter||{}, w=(CURP.journey&&CURP.journey.walk)||{};
  var gi=journeyGiftIssue(CURP,'app'); if(!gi.ok)obJyFail(gi.why);
