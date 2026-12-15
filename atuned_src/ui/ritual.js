@@ -1519,6 +1519,101 @@ function flowHead(nm,says,ic){flowHeadAt('flowhd',nm,says,ic);}
    the phone stack, where it brings the left column to the front: a person who
    pressed Start or Edit asked for that column and a builder three screens down
    is an opening nobody sees. */
+/* Opt-in V2 structured practice. Legacy day logs and attendance stay intact. */
+var RIT_V2_VIEW=null,RIT_V2_UNCERTAIN=new WeakSet();
+function ritV2Enabled(){return typeof obV2Enabled==='function'&&obV2Enabled({v2:true})&&ritOwn();}
+function ritV2Read(){
+ if(!ritV2Enabled()||!STORE_BOUND)return null;
+ try{
+  var owner=CURP,bytes=STORE.get(PKEY),list=JSON.parse(bytes);
+  if(!Array.isArray(list))return null;
+  list=list.filter(function(p){return p&&p.id===owner.id;});
+  if(list.length!==1)return null;
+  var v=validateProfile(list[0],{stored:true});
+  if(!v.ok||owner!==CURP||JSON.stringify(owner.practice)!==JSON.stringify(v.profile.practice)||
+   JSON.stringify(owner.story.entries)!==JSON.stringify(v.profile.story.entries)||STORE.get(PKEY)!==bytes)return null;
+  return {owner:owner,bytes:bytes,p:v.profile};
+ }catch(e){return null;}
+}
+function ritV2Rows(p){
+ var P=p.practice,edges=traceStorySupportReadEdges(traceFromRecord(p,[]),p);
+ return P.rituals.reduce(function(out,r){
+  var q=prProto(P,r.protocol_id),pr=q&&q.accepted;
+  if(!pr||pr.class!=='behavior'||!pr.generated_by||pr.generated_by.system!=='v2-becoming'||
+   !pr.approved_by||pr.approved_by.user!==true||pr.steps.step_ids.length!==1)return out;
+  var step=P.protocol_steps.find(function(x){return x.id===pr.steps.step_ids[0];});
+  var ids=pr.target_patterns.pattern_ids;
+  var allowed=r.active&&ids.length>0&&ids.every(function(x){
+   return /^addr:[0-9]+$/.test(x)&&AVATAR_GRAPH.storyVerdict(p,x.slice(5),edges)==='confirmed';
+  });
+  var all=P.practice_events.filter(function(x){return x.ritual_id===r.id;});
+  var pending=all.filter(function(x){return ['scheduled','available','started','interrupted'].indexOf(x.status)>=0;});
+  var ev=pending.length===1?pending[0]:!pending.length&&all.length?all[all.length-1]:null;
+  var valid=!ev||(ev.protocol_id===pr.id&&ev.protocol_version===pr.version);
+  var report=!!(ev&&ev.evidence_ids.some(function(id){return P.evidence.some(function(e){return e.id===id&&e.metric==='self-reported practice effect';});}));
+  var actions=[];
+  if(allowed&&valid&&pending.length<=1){
+   if(!ev||!pending.length)actions.push('start');
+   if(ev&&ev.status==='started')actions.push('interrupt','complete');
+   if(ev&&ev.status==='interrupted')actions.push('resume');
+   if(ev&&ev.status==='completed'&&!report)actions.push('unchanged','positive','negative');
+  }
+  out.push({id:r.id,title:r.title,behavior:step?step.instruction:'',protocol:pr.id,version:pr.version,
+   event:ev?ev.id:null,state:ev?ev.status:'none',actions:actions,reported:report,count:all.filter(function(x){return x.status==='completed';}).length});
+  return out;
+ },[]);
+}
+function ritV2HTML(){
+ RIT_V2_VIEW=null;if(!ritV2Enabled())return '';
+ if(RIT_V2_UNCERTAIN.has(CURP))return '<p role="alert">Practice save could not be verified. Reload and review your record.</p>';
+ var q=ritV2Read();if(!q)return '';
+ var rows=ritV2Rows(q.p);if(!rows.length)return '';
+ RIT_V2_VIEW={owner:q.owner,bytes:q.bytes,rows:rows};
+ var labels={start:'Start practice',interrupt:'Interrupt',resume:'Resume practice',complete:'I completed it',unchanged:'No change',positive:'Positive change',negative:'Negative change'};
+ return '<section class="rv-active" aria-label="Becoming practices"><h3>Becoming practices</h3>'+
+  rows.map(function(x){return '<div class="rv-card"><b>'+esc(x.title)+'</b><p>'+esc(x.behavior)+'</p><p>'+esc(x.state==='none'?'Not started':x.state)+' · '+x.count+' completed</p>'+
+   (!x.actions.length?'<p>Review this practice before continuing.</p>':'')+
+   x.actions.map(function(a){return '<button type="button" class="btn" data-act="v2-structured" data-id="'+esc(x.id)+'" data-v2-action="'+a+'">'+labels[a]+'</button>';}).join('')+'</div>';}).join('')+'</section>';
+}
+function ritV2Act(id,action,gesture){
+ var view=RIT_V2_VIEW;if(gesture!==true||!view||view.owner!==CURP||RIT_V2_UNCERTAIN.has(CURP))return false;
+ var q=ritV2Read();if(!q||q.bytes!==view.bytes)return false;
+ var row=ritV2Rows(q.p).find(function(x){return x.id===id;});
+ var shown=view.rows.find(function(x){return x.id===id;});
+ if(!row||!shown||JSON.stringify(row)!==JSON.stringify(shown)||row.actions.indexOf(action)<0)return false;
+ var P=q.p.practice,owner=q.owner,prior=owner.practice,at=new Date().toISOString(),event=row.event;
+ try{
+  function go(a,args){var z=practiceDo(P,a,args,at);if(!z.ok)throw Error('practice refused');P=z.P;}
+  if(action==='start'){
+   event=id+'-e-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
+   go('event_schedule',{id:event,ritual_id:id,scheduled_at:at});
+   go('event_move',{id:event,to:'available'});go('event_move',{id:event,to:'started'});
+  }else if(action==='interrupt'||action==='resume'||action==='complete'){
+   go('event_move',{id:event,to:{interrupt:'interrupted',resume:'started',complete:'completed'}[action]});
+  }else{
+   go('evidence_record',{id:event+'-effect',source:'user',type:action==='negative'?'negative':'behavioral',
+    dimension:'effect',metric:'self-reported practice effect',notes:{unchanged:'No change reported',positive:'Positive change reported',negative:'Negative change reported'}[action],
+    ritual_id:id,protocol_id:row.protocol,practice_event_id:event});
+  }
+  var v=validateProfile(Object.assign({},owner,{practice:P})),current=ritV2Read();
+  if(!v.ok||!current||current.owner!==owner||current.bytes!==q.bytes)return false;
+  P=v.profile.practice;
+ }catch(e){return false;}
+ RIT_V2_VIEW=null;RIT_V2_UNCERTAIN.add(owner);owner.practice=P;
+ var ok=false;try{ok=!!pSave();}catch(e){}
+ var saved=ritV2Read();
+ if(ok&&saved&&saved.owner===owner&&JSON.stringify(saved.p.practice)===JSON.stringify(P)){
+  RIT_V2_UNCERTAIN.delete(owner);return true;
+ }
+ if(CURP===owner){
+  try{
+   var list=JSON.parse(STORE.get(PKEY)).filter(function(p){return p&&p.id===owner.id;});
+   var reread=list.length===1?validateProfile(list[0],{stored:true}):null;
+   owner.practice=reread&&reread.ok?reread.profile.practice:prior;
+  }catch(e){owner.practice=prior;}
+ }
+ return false;
+}
 function ritRender(){
  var h=document.getElementById('rit'), left=document.getElementById('flowleft'),
      side=document.getElementById('flowside');
@@ -1612,7 +1707,7 @@ function ritRender(){
     and not while an existing ritual is being edited: a Start pressed there
     would leave the edit half done, round QN's rule, unchanged */
  var P={note:ritNote(), live:ritLiveHtml(), building:building, sug:RIT.edit?'':ritSugHtml(st)};
- P.stage=ritStageHtml(st,P);
+ P.stage=ritStageHtml(st,P)+ritV2HTML();
  h.innerHTML='<div class="rel-card rit-card rv'+(arrive?' rv-arrive':'')+'">'+ritLayout(P)+'</div>';
  flowHeadAt('flownewhd','New','','plus');
  flowHead('Accountability','','check');
@@ -1729,6 +1824,10 @@ function ritWire(h,c){
   /* a dismissed suggestion's Put back lasts the same way, round QX */
   if(['sug-back','wk','rng','exp','view','day','mo','hist','bars','wsash','wday','bank','aff-set','chal-set','miss-why','pgoal'].indexOf(a)<0)RIT.sgGone=null;
   switch(a){
+   case 'v2-structured':
+    if(h!==document.getElementById('rit')||!ev.isTrusted)return;
+    if(!ritV2Act(id,b.getAttribute('data-v2-action'),true))status('Practice action could not be verified.','fail');
+    ritRender();return;
    case 'go-story': if(typeof setTab==='function')setTab(TAB.STORY); return;
    /* EDIT ON A MISSED RITUAL IS NOW ONE PRESS AND NO NAVIGATION, round QF.
       While Accountability was a page of its own this went through
