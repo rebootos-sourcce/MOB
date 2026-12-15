@@ -670,8 +670,12 @@ function obV2ReleaseReady(ids,confirmation){
    if(found.length!==1||found[0].text!==r.text||srcSafe(found[0].text))return false;
    var o=found[0].ob;if(!o||!Array.isArray(o.yes))return false;
    return ids.every(function(i){return Number.isSafeInteger(i)&&o.yes.indexOf(i)>=0&&
-    (!Array.isArray(o.no)||o.no.indexOf(i)<0);});}
-  if(!exact(p)||!exact(CURP))return false;
+    (!Array.isArray(o.no)||o.no.indexOf(i)<0);})?found[0]:false;}
+  var savedEntry=exact(p),liveEntry=exact(CURP);
+  if(!savedEntry||!liveEntry)return false;
+  /* Do not authorize against the saved graph while a newer Journal answer
+     exists only in memory. Refuse until the exact answers reconcile. */
+  if(JSON.stringify(savedEntry.verdicts)!==JSON.stringify(liveEntry.verdicts))return false;
   var g=traceFromRecord(p,[]),edges=traceStorySupportReadEdges(g,p);
   if(!g||!Array.isArray(g.refused)||g.refused.length||!Array.isArray(edges))return false;
   return ids.every(function(i){return edges.some(function(e){return e.from==='story:'+r.t&&
