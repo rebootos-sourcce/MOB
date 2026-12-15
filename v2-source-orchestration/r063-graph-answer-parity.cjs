@@ -24,7 +24,7 @@ function graphHost(mode){let p=E.blankProfile('graph');p.id='g';p.story.entries=
  if(mode==='other-yes')saved.story.entries[0].ob.yes=[46,47];
  if(mode==='same-other-answer'){p.story.entries[0].ob.no=[47];saved.story.entries[0].ob.no=[47];}
  if(mode==='normalized-ob')p.story.entries[0].ob={no:[],yes:[46]};
- if(mode==='verdict-drift')p.story.entries[0].verdicts=[{seat:'root',v:'yes'}];
+ if(mode==='verdict-drift'){p.story.entries[0].verdicts=[{seat:'root',v:'yes'}];assert(E.validateProfile(p).ok,'valid changed Journal verdict');}
  if(mode==='invalid-live')p.story.entries[0].ob.no=[46];
  let calls=0;const fn=new Function('CURP','obV2Enabled','STORE_BOUND','STORE','PKEY','validateProfile','traceFromRecord','traceStorySupportReadEdges','AVATAR_GRAPH','srcSafe',graph+';return obV2GraphReady;')(p,()=>mode!=='disabled',true,{get:()=>JSON.stringify([saved])+(mode==='drift'&&++calls>1?' ':'')},'p',E.validateProfile,E.traceFromRecord,E.traceStorySupportReadEdges,E.AVATAR_GRAPH,()=>false);
  return fn(mode==='owner'?{}:p,[46]);}
