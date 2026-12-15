@@ -1,0 +1,217 @@
+diff --git a/atuned_src/engine/schema.js b/atuned_src/engine/schema.js
+--- a/atuned_src/engine/schema.js
++++ b/atuned_src/engine/schema.js
+@@ -2856,58 +2856,62 @@
+ /* keepId is for a caller that means to REPLACE the held record with the same
+    id and removes the older one itself straight after, which is the account
+    sync (ui/auth.js profileSyncImport). Every other caller leaves it out. */
+-function pImport(txt,keepId){
+- IMPORT_ERR=null; IMPORT_COPY=false;
+- /* NOTHING IS LOADED WHILE A WORKED EXAMPLE IS OPEN. This pushed the new
+-    record and pointed CURP at it, and left S.who naming the example, so the
+-    person's own record then read as somebody else's to every control that
+-    asks S.who: their first commit on it was refused. The ruling of 16 October
+-    makes an example show only (engine/showonly.js), so the import is refused
+-    by the same one rule, before anything is parsed, and says how to get past
+-    it. Nothing is pushed and CURP does not move. */
+- if(showRefuse('import')){
+-  IMPORT_ERR=['a worked example is open. Open your own profile first, then load it']; return null; }
+- var o; try{ o=JSON.parse(txt); }catch(e){ IMPORT_ERR=['not valid JSON']; return null; }
+- var v=validateProfile(o);
+- if(!v.ok){ IMPORT_ERR=v.errs; return null; }
+- /* A BACKUP IS A RECORD OF WORK, NOT PROOF OF PAYMENT. J11: a pasted
+-    plan:{tier:'four',status:'active'} used to open every paid sight layer.
+-    A JSON file, URL fragment and sync snapshot are all user-editable; even
+-    a syntactically valid plan in them cannot carry billing authority.
+-    Start from the engine's canonical free plan. A legitimate signed-in
+-    subscription is applied separately by ui/auth.js from /v1/me, and
+-    offline imports remain free until the server can verify them.
+-    This is a client display boundary, not a substitute for server gates. */
+- v.profile.plan=blankProfile('Imported').plan;
+- /* A RECORD THAT REACHED THIS BOUNDARY IS NEVER A BLANK FIRST RUN. The
+-    onboarding tour exists for a person with nothing read yet; the quiz
+-    link, a pasted record and a restored file all carry a real story
+-    already, so the tour that asks "what brought you here" has nothing
+-    left to ask. Without this, ui.onboarded stays false on every one of
+-    these three routes, since none of them is obClose, the only other
+-    place that sets it, and the next sign in reopens the tour on a person
+-    who already answered it, outside this app, on the funnel. */
+- v.profile.ui.onboarded=true;
+- /* A RECORD WHOSE ID IS ALREADY HELD COMES IN AS A SEPARATE COPY. A saved
+-    file loaded back while the original is still on the device, or the same
+-    quiz link opened twice, carries an id this list already holds, and it was
+-    pushed as it came. Every verb keyed by id (profFind, profOpen, profDelete,
+-    the open pointer, the undo history) reaches only the first match, so the
+-    copy could never be opened, and deleting the copy deleted the original
+-    and the newer work on it, for good. So the copy gets a fresh id by the
+-    blankProfile recipe and keeps its name and everything else, nothing held
+-    is overwritten, and importCopied() says so for the host to tell the
+-    person. */
+- if(!keepId&&PROFILES.some(function(q){ return q&&q.id===v.profile.id; })){
+-  var fid; do{ fid='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+-  while(PROFILES.some(function(q){ return q&&q.id===fid; }));
+-  v.profile.id=fid; IMPORT_COPY=true; }
+- var keepP=PROFILES.slice(), keepC=CURP;
+- /* with no current profile there is nothing to restore to, so the rollback
+-    loads a blank rather than leaving the engine holding the rejected one. */
+- var back=function(){ PROFILES=keepP; CURP=keepC; loadProfile(keepC||blankProfile('unnamed')); };
+- try{ loadProfile(v.profile); }
+- catch(e){ back(); IMPORT_ERR=['could not load: '+((e&&e.message)||'error')]; return null; }
++function pImport(txt,keepId,replaceId){
++ IMPORT_ERR=null; IMPORT_COPY=false;
++ /* NOTHING IS LOADED WHILE A WORKED EXAMPLE IS OPEN. This pushed the new
++    record and pointed CURP at it, and left S.who naming the example, so the
++    person's own record then read as somebody else's to every control that
++    asks S.who: their first commit on it was refused. The ruling of 16 October
++    makes an example show only (engine/showonly.js), so the import is refused
++    by the same one rule, before anything is parsed, and says how to get past
++    it. Nothing is pushed and CURP does not move. */
++ if(showRefuse('import')){
++  IMPORT_ERR=['a worked example is open. Open your own profile first, then load it']; return null; }
++ var o; try{ o=JSON.parse(txt); }catch(e){ IMPORT_ERR=['not valid JSON']; return null; }
++ var v=validateProfile(o);
++ if(!v.ok){ IMPORT_ERR=v.errs; return null; }
++ if(replaceId===true&&keepId!==true){ IMPORT_ERR=['replacement requires stable identity']; return null; }
++ if(STORE_KEPT.some(function(q){return q&&q.id===v.profile.id;})){ IMPORT_ERR=['a record with this id is kept but cannot be read by this build']; return null; }
++ /* A BACKUP IS A RECORD OF WORK, NOT PROOF OF PAYMENT. J11: a pasted
++    plan:{tier:'four',status:'active'} used to open every paid sight layer.
++    A JSON file, URL fragment and sync snapshot are all user-editable; even
++    a syntactically valid plan in them cannot carry billing authority.
++    Start from the engine's canonical free plan. A legitimate signed-in
++    subscription is applied separately by ui/auth.js from /v1/me, and
++    offline imports remain free until the server can verify them.
++    This is a client display boundary, not a substitute for server gates. */
++ v.profile.plan=blankProfile('Imported').plan;
++ /* A RECORD THAT REACHED THIS BOUNDARY IS NEVER A BLANK FIRST RUN. The
++    onboarding tour exists for a person with nothing read yet; the quiz
++    link, a pasted record and a restored file all carry a real story
++    already, so the tour that asks "what brought you here" has nothing
++    left to ask. Without this, ui.onboarded stays false on every one of
++    these three routes, since none of them is obClose, the only other
++    place that sets it, and the next sign in reopens the tour on a person
++    who already answered it, outside this app, on the funnel. */
++ v.profile.ui.onboarded=true;
++ /* A RECORD WHOSE ID IS ALREADY HELD COMES IN AS A SEPARATE COPY. A saved
++    file loaded back while the original is still on the device, or the same
++    quiz link opened twice, carries an id this list already holds, and it was
++    pushed as it came. Every verb keyed by id (profFind, profOpen, profDelete,
++    the open pointer, the undo history) reaches only the first match, so the
++    copy could never be opened, and deleting the copy deleted the original
++    and the newer work on it, for good. So the copy gets a fresh id by the
++    blankProfile recipe and keeps its name and everything else, nothing held
++    is overwritten, and importCopied() says so for the host to tell the
++    person. */
++ if(!keepId&&PROFILES.some(function(q){ return q&&q.id===v.profile.id; })){
++  var fid; do{ fid='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
++  while(PROFILES.some(function(q){ return q&&q.id===fid; }));
++  v.profile.id=fid; IMPORT_COPY=true; }
++ var keepP=PROFILES.slice(), keepC=CURP;
++ /* with no current profile there is nothing to restore to, so the rollback
++    loads a blank rather than leaving the engine holding the rejected one. */
++ var back=function(){ PROFILES=keepP; CURP=keepC; loadProfile(keepC||blankProfile('unnamed')); };
++ try{ loadProfile(v.profile); }
++ catch(e){ back(); IMPORT_ERR=['could not load: '+((e&&e.message)||'error')]; return null; }
++ /* Sync replacement must never write a transient duplicate identity. */
++ if(replaceId===true)PROFILES=PROFILES.filter(function(q){return !q||q.id!==v.profile.id;});
+  PROFILES.push(v.profile); CURP=v.profile;
+  if(!pPersist()){ back(); IMPORT_ERR=['could not save: '+(SAVE_ERR||'error')]; return null; }
+  profMark(v.profile);
+diff --git a/atuned_src/ui/auth.js b/atuned_src/ui/auth.js
+--- a/atuned_src/ui/auth.js
++++ b/atuned_src/ui/auth.js
+@@ -424,18 +424,17 @@
+    already here, which pImport keeps, and beside says so. */
+ function profileSyncImport(remote,remoteVersion){
+  var text=JSON.stringify(remote);
+- var imported=pImport(text,true);
+- if(!imported)return {ok:false, why:(typeof importError==='function'&&importError())||null};
+- /* studioScopeSync, main's own addition since this branch forked: the voice
+-    cache is keyed to CURP and the session, and an import can swap CURP out
+-    from under it, so the cache is rescoped here the same way every other
+-    caller that can change CURP or the session already does. */
+- if(typeof studioScopeSync==='function')studioScopeSync();
+- var list=PROFILES, beside=false;
+- for(var i=list.length-1;i>=0;i--){
+-  if(list[i]&&list[i]!==imported){ if(list[i].id===imported.id)list.splice(i,1); else beside=true; }
+- }
+- if(typeof pPersist==='function'&&!pPersist())return {ok:false, why:['could not save: '+((typeof SAVE_ERR!=='undefined'&&SAVE_ERR)||'error')]};
++ var imported=pImport(text,true,true);
++ if(!imported)return {ok:false, why:(typeof importError==='function'&&importError())||null};
++ /* studioScopeSync, main's own addition since this branch forked: the voice
++    cache is keyed to CURP and the session, and an import can swap CURP out
++    from under it, so the cache is rescoped here the same way every other
++    caller that can change CURP or the session already does. */
++ if(typeof studioScopeSync==='function')studioScopeSync();
++ var list=PROFILES, beside=false;
++ for(var i=list.length-1;i>=0;i--){
++  if(list[i]&&list[i]!==imported)beside=true;
++ }
+  return {ok:true,text:text,version:remoteVersion,updated:imported.updated||null,beside:beside};
+ }
+ function authProfileSync(){
+diff --git a/atuned_src/ui/ritual.js b/atuned_src/ui/ritual.js
+--- a/atuned_src/ui/ritual.js
++++ b/atuned_src/ui/ritual.js
+@@ -1610,33 +1610,35 @@
+  var shown=view.rows.find(function(x){return x.id===id;});
+  if(!row||!shown||JSON.stringify(row)!==JSON.stringify(shown)||row.actions.indexOf(action)<0)return false;
+  var P=q.p.practice,owner=q.owner,prior=owner.practice,at=new Date().toISOString(),event=row.event;
+- try{
+-  function go(a,args){var z=practiceDo(P,a,args,at);if(!z.ok)throw Error('practice refused');P=z.P;}
+-  if(action==='pause-schedule'||action==='resume-schedule'){
+-   go(action==='pause-schedule'?'ritual_pause':'ritual_resume',{id:id});
+-  }else if(action==='start'){
+-   if(row.state!=='scheduled'&&row.state!=='available'){
+-    event=id+'-e-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
+-    go('event_schedule',{id:event,ritual_id:id,scheduled_at:at});
+-   }
+-   if(row.state!=='available')go('event_move',{id:event,to:'available'});
+-   go('event_move',{id:event,to:'started'});
+-  }else if(action==='skip'){go('event_move',{id:event,to:'skipped'});
+-  }else if(action==='interrupt'||action==='resume'||action==='complete'){
+-   go('event_move',{id:event,to:{interrupt:'interrupted',resume:'started',complete:'completed'}[action]});
+-  }else{
+-   go('evidence_record',{id:event+'-effect',source:'user',type:action==='negative'?'negative':'behavioral',
+-    dimension:'effect',metric:'self-reported practice effect',notes:{unchanged:'No change reported',positive:'Positive change reported',negative:'Negative change reported'}[action],
+-    ritual_id:id,protocol_id:row.protocol,practice_event_id:event});
+-  }
+-  var v=validateProfile(Object.assign({},owner,{practice:P})),current=ritV2Read();
+-  if(!v.ok||!current||current.owner!==owner||current.bytes!==q.bytes)return false;
+-  P=v.profile.practice;
+- }catch(e){return false;}
+- RIT_V2_VIEW=null;RIT_V2_UNCERTAIN.add(owner);owner.practice=P;
+- var ok=false;try{ok=!!pSave();}catch(e){}
+- var saved=ritV2Read();
+- if(ok&&saved&&saved.owner===owner&&JSON.stringify(saved.p.practice)===JSON.stringify(P)){
++ var storyBefore=JSON.stringify(q.p.story.entries);
++ try{
++  function go(a,args){var z=practiceDo(P,a,args,at);if(!z.ok)throw Error('practice refused');P=z.P;}
++  if(action==='pause-schedule'||action==='resume-schedule'){
++   go(action==='pause-schedule'?'ritual_pause':'ritual_resume',{id:id});
++  }else if(action==='start'){
++   if(row.state!=='scheduled'&&row.state!=='available'){
++    event=id+'-e-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
++    go('event_schedule',{id:event,ritual_id:id,scheduled_at:at});
++   }
++   if(row.state!=='available')go('event_move',{id:event,to:'available'});
++   go('event_move',{id:event,to:'started'});
++  }else if(action==='skip'){go('event_move',{id:event,to:'skipped'});
++  }else if(action==='interrupt'||action==='resume'||action==='complete'){
++   go('event_move',{id:event,to:{interrupt:'interrupted',resume:'started',complete:'completed'}[action]});
++  }else{
++   go('evidence_record',{id:event+'-effect',source:'user',type:action==='negative'?'negative':'behavioral',
++    dimension:'effect',metric:'self-reported practice effect',notes:{unchanged:'No change reported',positive:'Positive change reported',negative:'Negative change reported'}[action],
++    ritual_id:id,protocol_id:row.protocol,practice_event_id:event});
++  }
++  var v=validateProfile(Object.assign({},owner,{practice:P})),current=ritV2Read();
++  if(!v.ok||!current||current.owner!==owner||current.bytes!==q.bytes)return false;
++  P=v.profile.practice;
++ }catch(e){return false;}
++ RIT_V2_VIEW=null;RIT_V2_UNCERTAIN.add(owner);owner.practice=P;
++ var ok=false;try{ok=!!pSave();}catch(e){}
++ var saved=ritV2Read();
++ if(ok&&saved&&saved.owner===owner&&JSON.stringify(saved.p.practice)===JSON.stringify(P)&&
++  JSON.stringify(saved.p.story.entries)===storyBefore){
+   RIT_V2_UNCERTAIN.delete(owner);return true;
+  }
+  if(CURP===owner){
