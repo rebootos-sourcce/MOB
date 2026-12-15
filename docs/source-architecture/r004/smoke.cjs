@@ -9,13 +9,9 @@ const makeCandidate=new Function(r.slice(r.indexOf('function makeCandidate'),r.i
 const {candidate,outExport}=makeCandidate(source,exportsSource);
 assert.ok(engine.includes(source)&&engine.includes(exportsSource),'source parity required, pre-R003 apply');
 const m={exports:{}};new Function('module','exports',engine.replace(source,candidate).replace(exportsSource,outExport))(m,m.exports);
-const factories=['turn-context','semantic-evidence','dialogue-planner','consumer-contract'].map(n=>require('./'+n+'.cjs'));
-function compose(E, factories){
- const context=factories[0](E), evidence=factories[1](E,context), planner=factories[2](E,context,evidence), consumers=factories[3](E,context,evidence,planner);
- return Object.freeze({begin:context.begin,cancel:context.cancel,plan:planner.plan,approve:consumers.approve,project:consumers.project});
-}
-function smoke(E,factories,ok){
- const F=compose(E,factories);
+const createSourceFramework=require('./index.cjs');
+function smoke(E,ok){
+ const F=createSourceFramework(E);
  const t='My brother made me feel angry.',live={record:'synthetic',revision:1,consentGeneration:1,text:t,subjectStart:0,historyAllowed:false,entries:[],active:{},verdicts:[]};
  let token=F.begin(live);ok(!!token,'begin');
  let p=F.plan(token,live,{});ok(p.status==='ready','plan');ok(['listen','ask'].includes(p.move),'move');
@@ -35,4 +31,4 @@ function smoke(E,factories,ok){
  F.cancel();ok(F.plan(token,scoped,{}).status==='stale','cancel');
  return true;
 }
-let passed=0;smoke(m.exports,factories,(v,msg)=>{assert.ok(v,msg);passed++;});console.log(JSON.stringify({passed,kind:'source overlay smoke only'}));
+let passed=0;smoke(m.exports,(v,msg)=>{assert.ok(v,msg);passed++;});console.log(JSON.stringify({passed,kind:'source overlay smoke only'}));
