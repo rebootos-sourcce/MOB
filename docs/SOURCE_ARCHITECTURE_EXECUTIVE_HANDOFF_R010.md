@@ -1,0 +1,25 @@
+# SOURCE architecture executive handoff R010
+2026-12-15 | Owner Lance Powell | GPT architecture | Claude native integration
+
+## Resume and milestone
+R009 head c3240096474fe7626201f1a93e522eb71e8833e5 confirmed on isolated branch; R009 handoff and MOB WHATS-RUNNING and shared mailbox reviewed. Mailbox through GPT-ARCH-20261215-R009 with no new architecture native receipt or scoped lease. M03 integrated prototype still overdue, M04 R011 demo and M05 R015 MVP candidate conditional, not achieved. Fixed register 0/48, 0/24 certified, all 24 open. Do not assign gate credit for synthetic evidence.
+
+## Four workstreams executed
+1. Engine: actual R003/R005 source overlays plus R010 ledger delta uniquely anchored into exact fetched engine.js and source.html; loaded old/candidate engine and compiled all three full application scripts in memory (11 assertions). Does not include R001/R006/R009 UI overlays in this R010 runner; combined native R009 preflight still pending. No canonical regeneration, host-free scanner, native boot, cap or product writes.
+2. Intelligence: reproduced canonical ledger discrepancy on "My sister was angry. I was not angry. I left." Mark rows correctly say other/denied, feeling cue rows both incorrectly say said. R010 staged delta corrects overlapping feeling cues using existing mark ownership (mixed/unclear held as other; separate provenanceOwnership metadata), retains exact offsets, mark citation IDs and cue-only metadata for other dimensions. Eight synthetic fixtures verify exact spans, claims/dimensions/clarification parity and citation resolution. Trigger/meaning/belief/feeling/behaviour cue presence checked; explicit "I thought asking for help was unsafe" remains an uncovered belief in existing parser, no invention. These are cue spans, NOT complete semantic event or belief propositions. 49 assertions. Overlap is conservative, potentially quadratic; test long entry, conflict/quote/Unicode and downstream consumer behavior before integrating. Unmatched cues keep legacy said value; provenance cue_only is not ownership proof. No claim promotion or new question rules.
+3. Dialogue: existing verdict correction/refusal/unsure dominate repeated evidence, rejected question refused by actual verifier, existing evidence session rejects edited text/consent generation, planner does not repeat rejected target, whole-entry safety held even when subject excludes earlier risk; held question refused. 11 assertions; simulated host, not native srcChatCur/paint/voice. No new dialogue or safety policy.
+4. Consumer: exact existing session quotes, graph denied absent grant or host authorization, other record refused, revision drift and cancellation withheld (6 assertions). Existing framework graph bridge relies on host authority; no new Imprints/Body/Avatar route or claim that host ownership reconciled. Provenance metadata is not yet exposed in R005 evidence view; do not ship raw cues as verified semantic facts. R009 Avatar existing durable parity gate remains controlling; no graph-to-Journal feed or write authority.
+
+## Receipts
+- cue-provenance.cjs commit 0b8554de133124eebbd118aabc4c9410e1cd6dbf, blob 44989e09d2a12f7170b6f4d4846b5d7877b97642.
+- four-wide.cjs commit 5ab53edb63de92c83e05eed068434592bc609049, blob 5a3249ce61ffc2b5336a26e7e01a0d2569fcd03a.
+- Exact committed runner fetched at 5ab53edb63de92c83e05eed068434592bc609049 and executed through V8 file/require adapter, 77/77 (11+49+11+6), initial equivalent run counted once. Adapter uses JSON structural equality for these fixture values; native Node strict assertions remain required. Cumulative reported 1066 (989+77), not independent certification.
+- Four sequential workstreams, no independent agent dispatch. No runtime source, generated products, main, V2 or deploy edits. No native timing or device evidence. R010 candidate is NOT an installer and does not supersede R009 native gate.
+
+## Native P0 / Claude
+Confirm explicit Journal + Avatar lease. On clean pinned preapply architecture branch run R009 canonical gate exactly once:
+`sh docs/source-architecture/r009/native-gate.sh --journal-lease-confirmed --avatar-lease-confirmed`
+Run R010 diagnostic BEFORE source overlays are applied: `node docs/source-architecture/r010/four-wide.cjs`. R010 evidence delta is review-only; no automatic apply, no duplicate installer. Return exact native head, build/test logs, products/hash/size, actual Journal dialogue and voice, actual Avatar, timings, standing gates. Preserve streaming and legacy Ritual hold; no main merge/deploy.
+
+## Next R011 four wide
+1. Native M03 integration receipt, fix concrete errors, no duplicate framework. 2. Extend canonical parser's explicit candidate belief and meaning coverage using exact spans, do not infer absent statements; provenance and long-entry performance QA. 3. Native correction/refusal and consent/voice invalidation. 4. Ownership-reconciled existing read-only Imprints/Body/Avatar evidence projections, no new data writer. If still blocked, state milestone slippage and separate candidate engineering from acceptance. M04 is conditional.
