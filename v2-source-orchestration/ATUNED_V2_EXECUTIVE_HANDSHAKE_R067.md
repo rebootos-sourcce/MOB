@@ -1,0 +1,10 @@
+# ATÜNED V2 | Executive Handshake R067
+Owner Lance Powell | 15 December 2026 UTC
+## Verified position
+41/60 (68.3%) engineering, 15/30 strict, 0/6 certified, unchanged. Integrated-source prototype. No R064 Claude receipt observed at start; #352 draft, no release authorization.
+## R067 development
+Candidate 12210f64bf367c7a9da6db2e1da51b8ded62ac39, r067-sync-single-write-candidate.cjs. Existing actual profileSyncImport host first pImports remote under existing ID, persists duplicate, removes old and persists again. Failure on second write leaves durable duplicate and live/durable mismatch. Paired candidate changes pImport to explicit replaceId mode with keepId true, rejects kept unreadable ID (R066), removes old matching rows before first and only persistence, retains unrelated records and manual import copy, removes host second write, voice rescope after success. Actual generated engine with current persistence source overlay and extracted sync host, simulated storage. Exact committed script 11/11 checks, 2 baseline reproductions and 9 candidate assertions. Denied write and successful rollback cases passed; rollback conflict and cross-tab exclusive writer not solved. No native browser/auth sync/Node CLI acceptance.
+Run node v2-source-orchestration/r067-sync-single-write-candidate.cjs from exact checkout. No auto-apply; paired schema.js/auth.js lease and canonical regeneration required. R067 includes R066 guard: do not apply both separately. R062 new enum remains held; no retroactive old-reader protection.
+## Next
+Claude: R064 batch still active; review R065 and combined R067, confirm file leases, integrate approved candidate pair on isolated branch, verify native B01-B05/B13 and compatibility, return exact receipt. GPT: continue scoped residual implementation or apply approved non-overlap fixes; no additional checkpoint credit without original acceptance evidence. No MOB main, schema shape, CI, cap, merge/deploy, legacy cutover or architecture-lane changes. No independent workers dispatched.
+Register 3833dc3ae7b912508cafa85d30cca529d28e096b.
