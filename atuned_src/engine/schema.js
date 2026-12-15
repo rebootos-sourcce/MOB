@@ -782,6 +782,13 @@ function pPersist(){
  function restorePrior(){
   try{
    var current=STORE.get(PKEY);
+   /* A valid third snapshot may be another writer's committed record, not
+      our corrupt write. Never knowingly replace it with our stale prior.
+      This is a refusal on observed bytes, not an atomic rollback lock. */
+   if(current!==prior&&current!==payload){
+    if(current==null&&prior!=null){SAVE_ERR='RollbackConflict';return false;}
+    try{if(Array.isArray(JSON.parse(current))){SAVE_ERR='RollbackConflict';return false;}}catch(ignore){}
+   }
    if(prior===null||prior===undefined){
     if(current===null||current===undefined)return true;
     if(typeof STORE.remove!=='function'){ SAVE_ERR='RollbackUnavailable'; return false; }
