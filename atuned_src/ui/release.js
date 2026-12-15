@@ -1611,6 +1611,8 @@ function relAskHtml(){
    answer and the session's outcome line name the same run. */
 function relAnswer(k){
  if(!RUN.ask||RUN.said||RUN.skip||!CURP)return false;
+ var p=CURP, hadPractice=Object.prototype.hasOwnProperty.call(p,'practice'), hadHit=Object.prototype.hasOwnProperty.call(p,'relhit');
+ var beforePractice=hadPractice?JSON.stringify(p.practice):null, beforeHit=hadHit?JSON.stringify(p.relhit):null;
  var ids=(RUN.queue||[]).map(function(n){return n.i;});
  var r=releaseVerify(CURP.practice||null,k,ids,{story_t:RUN.storyT, session_id:RUN.id||null});
  if(!r.ok){
@@ -1619,14 +1621,19 @@ function relAnswer(k){
  CURP.practice=r.P; RUN.said=k;
  /* the session's outcome rides this press's one save (relOutcome) */
  relOutcome({verify:'answered'},false);
- var saved=pSave(); RUN.saidSaved=saved;
- if(!saved&&typeof status==='function')
-  status('This browser would not save. Your answer is on this card and not on your record.','fail');
+ var saved=false;
+ try{saved=!!pSave();}catch(e){}
+ RUN.saidSaved=saved;
+ if(!saved){
+  if(hadPractice)p.practice=JSON.parse(beforePractice);else delete p.practice;
+  if(hadHit)p.relhit=JSON.parse(beforeHit);else delete p.relhit;
+  if(typeof status==='function')status('This browser would not save. Your answer is on this card and not on your record.','fail');}
  if(saved&&typeof authFunnelCheckpoint==='function'&&r.ids&&r.ids.length)
   authFunnelCheckpoint({verificationId:String(r.ids[0])});
  if(RUN.open&&RUN.phase==='done')relRender();
  if(typeof loopRepaint==='function')loopRepaint();
- return true;}
+ return saved;}
+
 /* Skip: writes no answer, and says so on the card. Since 5 December it puts
    the fact that the check was skipped on the session (relOutcome, below),
    which is the hit log and not practice: RV_METRIC's reason for practice
