@@ -881,6 +881,9 @@ function obV2RouteChoices(){
 function obV2RouteGo(key){
  if(!OB.v2Preview||!OB.open||(OB.step!==OB_NSTEPS-1&&OB.step!==OB_END)
   ||!obV2Context()||typeof setTab!=='function'||typeof TABDEF==='undefined')return false;
+ /* A visible or stale terminal route is not permission to leave an uncertain
+    practice save for another editing surface. Go in remains an escape. */
+ if(OB.step===OB_END&&OB.v2Return&&OB.v2ProposalBlocked)return false;
  var map={discover:TAB.REFLECT,play:TAB.ENERGY,flow:TAB.RITUAL,embody:TAB.KNOW};
  if(!Object.prototype.hasOwnProperty.call(map,key))return false;
  var k=map[key];
@@ -1920,7 +1923,8 @@ function obEndCard(){
   return obCard('Embody',r.lines===r.planned?'Release saved.':'Partial release saved.',
    '<p class="ob-p">'+r.lines+' of '+r.planned+' planned lines reached. This run is on your record.</p>'
    +'<p class="ob-p ob-dim">Notice what changed, if anything. You can choose a ritual in Flow or explore Knowledge in Embody. No outcome is assumed.</p>'
-   +(r.confirmation?obV2ProposalHTML(r):''),
+   +(r.confirmation?obV2ProposalHTML(r):'')
+   +(r.confirmation&&!OB.v2ProposalBlocked?obV2RouteChoices():''),
    '<button type="button" class="btn pri" data-ob="endin">Go in</button>');
  }
  var pkt=null, m=null;
