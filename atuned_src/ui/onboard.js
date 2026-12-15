@@ -854,28 +854,35 @@ function obV2PracticeAction(action,gesture,expected){
  if(CURP===p)p.practice=saved?saved.p.practice:prior;
  return false;
 }
+function obV2FocusPractice(){
+ var h=document.getElementById('ob');
+ if(!OB.v2Preview||!OB.open||OB.step!==OB_END||!h)return false;
+ var target=h.querySelector('.obx-slot [data-ob-practice-status], .obx-slot #obv2goal');
+ if(!target)return false;
+ target.focus(); return document.activeElement===target;
+}
 function obV2PracticeHTML(){
  var q=obV2PracticeState();
- if(!q)return '<p class="ob-p" role="alert">This practice is no longer current. Review your record before continuing.</p>';
+ if(!q)return '<p class="ob-p" role="alert" tabindex="-1" data-ob-practice-status>This practice is no longer current. Review your record before continuing.</p>';
  var state=q.event?q.event.status:'none';
  function btn(act,label){return '<button type="button" class="btn" data-ob="v2practice" data-ob-practice="'+act+'" data-ob-from="'+state+'">'+label+'</button>';}
  var html='<p class="ob-p"><b>Practice accepted.</b> '+esc(q.t.behavior)+'</p>';
- if(state==='none')return html+'<p class="ob-p">No practice has started.</p>'+btn('start','Start practice');
- if(state==='started')return html+'<p class="ob-p">Practice started.</p><div class="ob-acts">'+btn('complete','I completed it')+btn('interrupt','Interrupt')+'</div>';
- if(state==='interrupted')return html+'<p class="ob-p">Practice interrupted.</p>'+btn('resume','Resume practice');
+ if(state==='none')return html+'<p class="ob-p" tabindex="-1" data-ob-practice-status>No practice has started.</p>'+btn('start','Start practice');
+ if(state==='started')return html+'<p class="ob-p" tabindex="-1" data-ob-practice-status>Practice started.</p><div class="ob-acts">'+btn('complete','I completed it')+btn('interrupt','Interrupt')+'</div>';
+ if(state==='interrupted')return html+'<p class="ob-p" tabindex="-1" data-ob-practice-status>Practice interrupted.</p>'+btn('resume','Resume practice');
  if(state==='completed'){
-  html+='<p class="ob-p">Completion recorded. No outcome is assumed.</p>';
-  if(q.reported)return html+'<p class="ob-p">Your report was saved.</p>';
+  html+='<p class="ob-p" tabindex="-1" data-ob-practice-status>Completion recorded. No outcome is assumed.</p>';
+  if(q.reported)return html.replace(' tabindex="-1" data-ob-practice-status','')+'<p class="ob-p" tabindex="-1" data-ob-practice-status>Your report was saved.</p>';
   return html+'<p class="ob-p">What changed, if anything? Optional.</p><div class="ob-acts">'+btn('unchanged','No change')+btn('positive','Positive change')+btn('negative','Negative change')+'</div>';
  }
  return html;
 }
 function obV2ProposalHTML(r){
  if(!r||!r.confirmation)return '';
- if(OB.v2ProposalBlocked)return '<p class="ob-p" role="alert">The save could not be verified. Reload and review your record before trying again.</p>';
+ if(OB.v2ProposalBlocked)return '<p class="ob-p" role="alert" tabindex="-1" data-ob-practice-status>The save could not be verified. Reload and review your record before trying again.</p>';
  if(OB.v2Accepted)return obV2PracticeHTML();
  var t=OB.v2Proposal;
- if(t)return '<div class="ob-grid"><p class="ob-p"><b>Your goal:</b> '+esc(t.goal)+'</p>'
+ if(t)return '<div class="ob-grid"><p class="ob-p" tabindex="-1" data-ob-practice-status><b>Your goal:</b> '+esc(t.goal)+'</p>'
   +'<p class="ob-p"><b>Your action:</b> '+esc(t.behavior)+'</p></div>'
   +'<div class="ob-acts"><button type="button" class="btn pri" data-ob="v2accept">Accept practice</button>'
   +'<button type="button" class="btn" data-ob="v2decline">Decline</button></div>';
@@ -2026,7 +2033,7 @@ addEventListener('click',function(e){
  if(k==='v2practice'){
   if(!OB.v2Preview||OB.step!==OB_END||!e.isTrusted||!b.closest('#ob'))return;
   var ran=obV2PracticeAction(b.getAttribute('data-ob-practice'),true,b.getAttribute('data-ob-from'));
-  obRender();
+  obRender(); obV2FocusPractice();
   if(!ran&&typeof status==='function')status('The practice action could not be verified.','fail');
   return;
  }
@@ -2038,7 +2045,7 @@ addEventListener('click',function(e){
    ok=!!(g&&a&&v&&obV2Propose(g.value,v.value,Number(a.value),true));
   }else if(k==='v2accept')ok=obV2AcceptProposal(true);
   else{OB.v2Proposal=null;ok=true;}
-  if(ok||k==='v2accept')obRender();
+  if(ok||k==='v2accept'){obRender(); obV2FocusPractice();}
   if(!ok&&typeof status==='function')status('The practice was not confirmed. Check your selection and record.','fail');
   return;
  }
