@@ -1,0 +1,24 @@
+name: Isolated vertical funnel preview artifact
+on:
+  push:
+    branches: [design/funnel-vertical-source-20261215]
+    paths:
+      - 'proto/funnel-vertical-original/**'
+      - '.github/workflows/funnel-vertical-original-preview.yml'
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package original-art preview
+        run: |
+          mkdir -p preview
+          cp proto/funnel-vertical-original/index.html preview/atuned-funnel-v2-original-art.html
+          python -c "from pathlib import Path; p=Path('preview/atuned-funnel-v2-original-art.html'); s=p.read_text(); assert s.count('<section class=\"scene\"') == 6; print(p.stat().st_size)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atuned-funnel-v2-original-art
+          path: preview/atuned-funnel-v2-original-art.html
+          retention-days: 7
