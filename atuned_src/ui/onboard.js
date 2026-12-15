@@ -673,6 +673,14 @@ function obV2ReleaseReady(ids,confirmation){
     (!Array.isArray(o.no)||o.no.indexOf(i)<0);})?found[0]:false;}
   var savedEntry=exact(p),liveEntry=exact(CURP);
   if(!savedEntry||!liveEntry)return false;
+  /* V2 must not offer or continue a release when another story explicitly
+     rejects an address. Match Avatar's current conflict rule; the exact
+     confirmed source story is still mandatory. Keep V1 unchanged. */
+  function rejected(q){return q.story.entries.some(function(e){
+   var no=e&&e.ob&&e.ob.no;
+   return Array.isArray(no)&&no.some(function(n){return ids.some(function(i){return String(n)===String(i);});});
+  });}
+  if(rejected(p)||rejected(CURP))return false;
   /* Do not authorize against the saved graph while a newer Journal answer
      exists only in memory. Refuse until the exact answers reconcile. */
   /* Stored validation normalizes field insertion order. Compare the exact
@@ -1874,6 +1882,12 @@ function obBridgeCard(){
  /* the plan reads the yes rows, F4's answers, never the raw story read */
  var pl=OB.plan=tut?((c&&c.ok&&c.k)?obMini(obImprints(OB.parsed)):null)
   :((c&&c.ok&&c.k&&yes.length)?obMini(yes):null);
+ if(pl&&pl.ok&&OB.v2Preview&&!obV2ReleaseReady(pl.addrs)){
+  OB.plan=null;
+  return obCard('Next','Review your confirmed patterns.',
+   '<p class="ob-p">A release is not available until your current answers agree. Review your record in Discover.</p>',
+   '<button type="button" class="btn pri" data-ob="done">Go in</button>');
+ }
  if(pl&&pl.ok){
   var first=(typeof journeyRead==='function')?journeyRead(CURP).first:true;
   return obCard('Next',first?'Next is your first release.':'Next is a release.',
