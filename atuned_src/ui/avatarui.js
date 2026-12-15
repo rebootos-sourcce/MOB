@@ -1669,18 +1669,38 @@ var AV_FACES=[['story','Your story'],['iq','Intake questions']];
 /* The Trace Graph is the evidence owner. This is one collapsed read-only door
    from a chosen seat; it never walks the graph itself or opens another score.
    No worked example reads an owner's private record. */
+/* V2 reads the live Connections panel only when the owner's durable
+   story and practice projection matches. The V1 panel remains unchanged. */
+function avV2GraphRecord(owner){
+ if(owner!==CURP||!STORE_BOUND)return null;
+ try{
+  var bytes=STORE.get(PKEY),rows=JSON.parse(bytes);
+  if(!Array.isArray(rows))return null;
+  rows=rows.filter(function(p){return p&&p.id===owner.id;});
+  if(rows.length!==1)return null;
+  var saved=validateProfile(rows[0],{stored:true}),live=validateProfile(owner);
+  if(!saved.ok||!live.ok||owner!==CURP||STORE.get(PKEY)!==bytes)return null;
+  if(JSON.stringify(saved.profile.story.entries)!==JSON.stringify(live.profile.story.entries)||
+   JSON.stringify(saved.profile.practice)!==JSON.stringify(live.profile.practice))return null;
+  return {owner:owner,bytes:bytes};
+ }catch(e){return null;}
+}
 function avGraphHTML(st){
  if(!avOwn()||typeof AVATAR_GRAPH==='undefined')return '';
  var b='<button type="button" data-avgraph="1" aria-expanded="'+!!AV.graphOpen+'"'
   +' style="display:block;min-height:44px;width:100%;margin-top:10px;text-align:left"'
   +'>Connections'+(AV.graphOpen?' −':' +')+'</button>';
  if(!AV.graphOpen)return '<section class="avs-graph" aria-label="Connections">'+b+'</section>';
+ var v2=typeof obV2Enabled==='function'&&obV2Enabled({v2:true}),ticket=v2?avV2GraphRecord(CURP):null;
+ var unavailable='<section class="avs-graph" aria-label="Connections">'+b+'<p class="av-p" role="status">Current connections could not be verified. Review your saved record.</p></section>';
+ if(v2&&!ticket)return unavailable;
  var rd=null;
  try{rd=readSeenOf(CURP);}catch(err){rd=null;}
  var e={traceFromRecord:traceFromRecord,traceNeighbors:traceNeighbors};
  if(typeof practiceTraceIntents==='function')e.practiceTraceIntents=practiceTraceIntents;
  var g=AVATAR_GRAPH.project({authorized:avOwn(),profile:CURP,reading:rd,
   selection:{kind:'seat',id:st.seat},engine:e,limit:6});
+ if(v2){try{if(CURP!==ticket.owner||STORE.get(PKEY)!==ticket.bytes)return unavailable;}catch(err){return unavailable;}}
  var body='';
  if(g.status==='no_evidence'){
   body='<p class="av-p">No personal connections recorded at this seat.</p>';
