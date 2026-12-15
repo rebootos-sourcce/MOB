@@ -24,5 +24,16 @@ for(const mode of ['fail','throw','unknown'])check(mode+' save refuses success a
 for(const mode of ['revoke','drift','no','void','decline'])check(mode+' after proposal refuses acceptance',()=>{let x=host();assert(propose(x));x[mode]();assert(!x.h.obV2AcceptProposal(true));assert.equal(x.calls(),0);});
 check('new proposal is not generated after acceptance',()=>{let x=host();assert(propose(x));assert(x.h.obV2AcceptProposal(true));assert(!propose(x));assert.equal(x.calls(),1);});
 check('host has trusted click gate and distinct actions',()=>{assert(src.includes("!e.isTrusted||!b.closest('#ob')"));assert(src.includes('data-ob="v2propose"'));assert(src.includes('data-ob="v2accept"'));});
+check('leaving uncertain V2 acceptance does not silently resave',()=>{
+ const start=src.indexOf('function obClose(how){'),end=src.indexOf('/* ============================================================',start);
+ assert(start>=0&&end>start);
+ for(const blocked of [true,false]){
+  let saves=0,land=0,msg=[],OB={step:9,open:true,v2Preview:true,v2Return:{},v2ProposalBlocked:blocked,rec:false},p={};
+  const noop=()=>{},cl={add:noop,remove:noop},h={classList:cl};
+  new Function('OB','CURP','document','JOURNEY_WALK','obV2Context','obPushOut','setTimeout','OB_LEAVE_MS','pSave','tabLandFirst','render','status',src.slice(start,end)+';obClose("end")')(OB,p,{getElementById:()=>h,body:{classList:cl}},[],()=>true,noop,()=>1,520,()=>{saves++;return true;},()=>{land++;},noop,(...a)=>msg.push(a));
+  assert.equal(saves,blocked?0:1);assert.equal(land,blocked?0:1);assert.equal(OB.open,false);
+  if(blocked)assert(msg.some(x=>x[1]==='fail'));
+ }
+});
 new Function(src);
 console.log(n+' R034 checks passed (actual practice engine, simulated UI and persistence host).');
