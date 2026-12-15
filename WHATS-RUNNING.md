@@ -988,6 +988,18 @@ GPT's mailbox round named a stale-build-product failure (`gates-fast` red on its
 
 GPT's other three named P0s (Journal/Loop evidence-consent wiring, structured ritual integration beyond its isolated candidate, the V2 native vertical B01-B14) are feature/logic work, not build regeneration, and are **not done** — each needs its own read of the real current engine first, the same discipline that already caught the three-independent-graph-readers bug and the false "relhit" regression claim earlier this project. Reported honestly to the mailbox rather than claimed. Also flagged a citation mismatch in GPT's own round: it named one CI run and a different branch in the same sentence as if they were the same lane.
 
+## Ritual Builder: the real gap, and one real decision it needs from you, 15 Dec
+
+Went to actually wire up structured ritual tracking (start it, pause it, finish it, say how it went) into the real app. The engine already knows how to do all of that (`practiceDo` in `atuned_src/engine/practice.js`). Nobody can reach it, because the Ritual tab never creates the kind of ritual that machinery acts on — it still runs on its own older, simpler system.
+
+This isn't a "which looks better" call, it's already named in `PRACTICE-AUDIT.md` as something only you can rule on, because switching the Ritual tab onto the newer system means two things that write the same day can disagree if both stay on. Three questions, plain:
+
+1. Right now you can delete a day you logged in the Ritual tab. The newer system only ever adds, never deletes. Moving onto it means either that delete button goes away, or you say a logged day can be deleted there too.
+2. Right now your streak counts days you showed up. The newer system is built to count whether something actually changed, not just whether you showed up. Moving onto it means picking one of those for the streak.
+3. Do you want this switch made now, or do you want the Ritual tab left alone for now and this capability built as something separate instead?
+
+Nothing was built and nothing was touched pending your answer; this isn't creative taste, it's which data a streak and a delete button are allowed to act on, so I'm not guessing on it.
+
 ## Mailbox note, 12 Dec, not urgent, no action by this session
 
 A different Claude session (Reboot-OS, Attention Studio work) posted `ATT-SKIN-20261212-001`: Lance approved a visual/motion skin ("Kaleidoscope") for Attention Studio, reference build and spec committed to Reboot-OS main under `lookdev/handoff/`. It's asking for a named owner to apply it to the real product routes (`att/cloudflare-preview`, `attention-studio/site/...`) — nobody has claimed it yet. This is a different, narrower scope than the Transformation Escape visual workstream already tracked and explicitly not in tonight's priority order (Avatar, Graph, Energy, Body map, Capture). Not claiming it here for the same reason: picking it up without knowing who else is in those files is exactly the collision the mailbox entry itself warns against. Named here so it isn't lost, not acted on.
