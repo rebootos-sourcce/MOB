@@ -152,7 +152,7 @@ function loopHtml(r,where){
  else{
   /* THE ONE NEXT, because it is the one thing on the block a person can
      press, and it names the pattern it acts on */
-  if(L.next)a+='<div class="lp-next"><span class="lp-cl">Next</span>'
+  if(L.next&&(!lpV2(p)||(typeof obV2GraphReady==='function'&&obV2GraphReady(p,[L.next.address]))))a+='<div class="lp-next"><span class="lp-cl">Next</span>'
    +'<span class="lp-nx">'+esc(L.next.name)+' came '+unp('from your words')+' and has no line opened yet.</span>'
    +'<button type="button" class="btn lp-go" data-lprel="'+L.next.address+'">Run a release</button></div>';
   var show=LP.all?L.patterns:L.patterns.slice(0,LOOP_SHOW);
