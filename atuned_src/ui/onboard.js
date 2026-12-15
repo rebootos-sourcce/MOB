@@ -2035,6 +2035,11 @@ addEventListener('click',function(e){
  if(pl){ OB.place=+pl.getAttribute('data-obplace'); pl.classList.add('on'); OB.step=5; obRender(); return; }
  var an=t.closest?t.closest('[data-obans]'):null;
  if(an){ var ni=+an.getAttribute('data-obi'), v=an.getAttribute('data-obans');
+  /* A V2 answer is a gesture on the current mirror, never a synthetic click
+     or a control from the outgoing animation card. V1 remains unchanged. */
+  if(OB.v2Preview&&(!e.isTrusted||OB.step!==6||!an.closest('#ob .obx-slot')||
+   (v!=='yes'&&v!=='no')||!Number.isSafeInteger(ni)||
+   !obAllRows().some(function(r){return r.n.i===ni;})))return;
   /* a second press on the pressed answer takes it back to unanswered */
   if(OB.ans[ni]===v)delete OB.ans[ni]; else OB.ans[ni]=v;
   obRenderKeep(an); return; }
@@ -2080,8 +2085,11 @@ addEventListener('click',function(e){
  if(k==='mirrorno'){ var w=document.getElementById('obcorrwrap'); if(w)w.hidden=false;
   var ci=document.getElementById('obcorr'); if(ci)ci.focus(); return; }
  if(k==='mirroradjust'){ obAdjust(); return; }
- if(k==='mirrorcommit'){ obCommit(); return; }
+ if(k==='mirrorcommit'){
+  if(OB.v2Preview&&(!e.isTrusted||OB.step!==6||!b.closest('#ob .obx-slot')))return;
+  obCommit(); return; }
  if(k==='release'){
+  if(OB.v2Preview&&(!e.isTrusted||OB.step!==7||!b.closest('#ob .obx-slot')))return;
   /* the plan's addresses, out of the yes rows only: never every address
      the story read (F5), and never one the person did not say yes to (F4) */
   var pl=OB.plan||obMini(obYesSignal()), ids=(pl&&pl.ok)?pl.addrs:[];
