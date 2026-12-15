@@ -678,6 +678,31 @@ function obV2ReleaseReady(ids){
    e.to==='pattern:'+i&&e.edge==='supports'&&e.src==='user_confirmed';});})&&STORE.get(PKEY)===bytes;
  }catch(e){return false;}
 }
+/* V2 Flow -> Embody uses the exact run this preview opened, never a
+   prior release or a claim inferred from a changed meter. Session only. */
+function obV2ReadReturn(){
+ var t=OB.v2Pending;
+ if(!t||!OB.v2Preview||!obV2Context()||CURP!==t.owner||
+  typeof RUN==='undefined'||RUN.open!==false||RUN.id!==t.id||
+  RUN.storyT!==t.story||RUN.done!==true||RUN.saved!==true||!RUN.mini||RUN.rerun||
+  !Number.isSafeInteger(RUN.reach)||!Number.isSafeInteger(RUN.planN)||
+  RUN.reach<=0||RUN.reach>RUN.planN||!Array.isArray(RUN.queue)||
+  !obV2ReleaseReady(t.ids)||typeof relHitSession!=='function')return null;
+ try{
+  var addrs=RUN.queue.map(function(n){return n.i;});
+  if(!addrs.length||addrs.some(function(i){return !Number.isSafeInteger(i)||t.ids.indexOf(i)<0;}))return null;
+  var bytes=STORE.get(PKEY),rows=JSON.parse(bytes);
+  if(!Array.isArray(rows))return null;
+  rows=rows.filter(function(p){return p&&p.id===CURP.id;});
+  if(rows.length!==1)return null;
+  var v=validateProfile(rows[0],{stored:true});
+  if(!v.ok)return null;
+  var live=relHitSession(CURP,t.id),saved=relHitSession(v.profile,t.id);
+  if(!live||!saved||live.executed!==true||saved.executed!==true||
+   live.void||saved.void||STORE.get(PKEY)!==bytes)return null;
+  return {lines:RUN.reach,planned:RUN.planN,addrs:Array.from(new Set(addrs))};
+ }catch(e){return null;}
+}
 function obV2ReleaseRefused(){
  if(typeof status==='function')status('The confirmed story could not be verified. Open the preview again before starting a release.','fail');
 }
@@ -701,7 +726,10 @@ function obV2RouteGo(key){
 }
 function obOpen(replay,options){
  var h=document.getElementById('ob'); if(!h)return;
- if(typeof authFunnelStart==='function')authFunnelStart();
+ var returned=options&&options.releaseReturn===true?obV2ReadReturn():null;
+ if(options&&options.releaseReturn===true&&!returned){OB.v2Pending=null;return;}
+ OB.v2Pending=null; OB.v2Return=returned;
+ if(typeof authFunnelStart==='function'&&!returned)authFunnelStart();
  OB.open=true; OB.step=0; OB.replay=!!replay;
  OB.v2Preview=obV2Enabled(options); OB.v2Owner=OB.v2Preview?CURP:null;
  OB.pick=null; OB.feel=null; OB.place=null;
@@ -711,6 +739,7 @@ function obOpen(replay,options){
  if(OB.draftT){ clearTimeout(OB.draftT); OB.draftT=null; }
  /* F13: a first run resumes where its walk stands, or starts its record */
  obBegin(!!replay);
+ if(returned&&OB.v2Preview){OB.step=OB_END;OB.rec=false;}
  OB.shown=-1;
  if(OB.leaveT){ clearTimeout(OB.leaveT); OB.leaveT=null; }
  h.classList.remove('ob-leaving');
@@ -930,8 +959,14 @@ function obGiftSay(pl){
    it. Build a ritual is a person choosing what comes next, so the end card
    waits for the next visit instead. */
 function obAfterRelease(){
- if(OB.open||typeof CURP==='undefined'||!CURP||(CURP.ui&&CURP.ui.onboarded))return;
+ if(OB.open||typeof CURP==='undefined'||!CURP)return;
  if(typeof RUN!=='undefined'&&RUN.open)return;
+ if(OB.v2Pending){
+  if(obV2ReadReturn())obOpen(true,{v2:true,releaseReturn:true});
+  else OB.v2Pending=null;
+  return;
+ }
+ if(CURP.ui&&CURP.ui.onboarded)return;
  if(typeof journeyRead!=='function'||journeyRead(CURP).at!=='end')return;
  obOpen(false);}
 addEventListener('click',function(e){
@@ -1712,6 +1747,13 @@ function obMadeMarks(m){
     +'<span class="ob-plan-v">'+x.n+(x.n===1?' line':' lines')+'</span></div>';}).join('')
   +'</div>';}
 function obEndCard(){
+ if(OB.v2Preview&&OB.v2Return){
+  var r=OB.v2Return;OB.made={ok:true,addrs:r.addrs};
+  return obCard('Embody',r.lines===r.planned?'Release saved.':'Partial release saved.',
+   '<p class="ob-p">'+r.lines+' of '+r.planned+' planned lines reached. This run is on your record.</p>'
+   +'<p class="ob-p ob-dim">Notice what changed, if anything. You can choose a ritual in Flow or explore Knowledge in Embody. No outcome is assumed.</p>',
+   '<button type="button" class="btn pri" data-ob="endin">Go in</button>');
+ }
  var pkt=null, m=null;
  try{ pkt=journeyClaim(JSON.parse(JSON.stringify(CURP))); }catch(e){ pkt=null; }
  if(pkt&&pkt.ok)m=journeyMade(pkt.claim.body);
@@ -1826,8 +1868,12 @@ addEventListener('click',function(e){
      run the card just promised and the release screen opens it at the ruled
      size only when told so (M28) */
   if(OB.v2Preview&&!obV2ReleaseReady(ids)){obV2ReleaseRefused();return;}
-  if(ids.length&&typeof relPick==='function')
+  if(ids.length&&typeof relPick==='function'){
    relPick(ids,{mini:true,story_t:(OB.commit&&OB.commit.ok&&OB.commit.t)?OB.commit.t:null});
+   if(OB.v2Preview&&obV2Context()&&typeof RUN!=='undefined'&&RUN.open&&RUN.id&&
+    OB.commit&&RUN.storyT===OB.commit.t)
+    OB.v2Pending={owner:CURP,id:RUN.id,story:RUN.storyT,ids:ids.slice()};
+  }
   return;}
  /* THE END CARD IS WHERE THE FIRST RUN FINISHES for everybody who ran its
     release, so the server is told here as well as at the bridge's done
