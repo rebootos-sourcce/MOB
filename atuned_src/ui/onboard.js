@@ -775,7 +775,8 @@ function obV2AcceptProposal(gesture){
  p.practice=accepted;
  var ok=false;try{ok=!!pSave();}catch(e){}
  var saved=obV2PracticeRecord(),expected=JSON.stringify(accepted);
- if(ok&&CURP===p&&saved&&JSON.stringify(saved.p.practice)===expected){
+ var confirmed=ok&&CURP===p&&saved?obV2PracticeContext(t.addr):null;
+ if(confirmed&&confirmed.bytes===saved.bytes&&JSON.stringify(saved.p.practice)===expected){
   OB.v2Accepted=Object.freeze({id:t.id+'-r',goal:t.goal,behavior:t.behavior,addr:t.addr,owner:p,run:t.run,protocol:t.id+'-p',version:1});
   OB.v2ProposalBlocked=false;return true;
  }
@@ -828,7 +829,8 @@ function obV2PracticeAction(action,gesture,expected){
  OB.v2ProposalBlocked=true; p.practice=P;
  var ok=false;try{ok=!!pSave();}catch(e){}
  var saved=obV2PracticeRecord();
- if(ok&&CURP===p&&saved&&JSON.stringify(saved.p.practice)===JSON.stringify(P)){
+ var confirmed=ok&&CURP===p&&saved?obV2PracticeContext(t.addr):null;
+ if(confirmed&&confirmed.bytes===saved.bytes&&JSON.stringify(saved.p.practice)===JSON.stringify(P)){
   OB.v2ProposalBlocked=false;return true;
  }
  if(CURP===p)p.practice=saved?saved.p.practice:prior;
