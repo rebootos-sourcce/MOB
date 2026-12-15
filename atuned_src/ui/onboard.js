@@ -2056,12 +2056,26 @@ function obMadeMarks(m){
     +'<b class="ob-plan-n">'+esc(x.b)+'</b>'
     +'<span class="ob-plan-v">'+x.n+(x.n===1?' line':' lines')+'</span></div>';}).join('')
   +'</div>';}
+/* Use only the address mapping for lines the saved run actually reached.
+   A point is a product reference, not an inferred sensation or medical finding. */
+function obV2BodyContext(r){
+ var seats=[];
+ (r&&Array.isArray(r.addrs)?r.addrs:[]).forEach(function(i){
+  var n=BY[i],b=n&&n.b;if(b&&seats.indexOf(b)<0)seats.push(b);
+ });
+ if(!seats.length)return '';
+ var meanings=seats.map(obSeatMean).filter(Boolean).join(' ');
+ return '<div class="ob-grid" aria-label="Body context"><p class="ob-p"><b>Body reference:</b> '+esc(seats.join(', '))+'.</p>'+
+  '<p class="ob-p ob-dim">These are the app points associated with the reached lines, not a measurement of your body.</p>'+
+  (meanings?'<p class="ob-p">'+esc(meanings)+'</p>':'')+'</div>';
+}
 function obEndCard(){
  if(OB.v2Preview&&OB.v2Return){
   var r=OB.v2Return;OB.made={ok:true,addrs:r.addrs};
   return obCard('Embody',r.lines===r.planned?'Release saved.':'Partial release saved.',
    '<p class="ob-p">'+r.lines+' of '+r.planned+' planned lines reached. This run is on your record.</p>'
    +'<p class="ob-p ob-dim">Notice what changed, if anything. You can choose a ritual in Flow or explore Knowledge in Embody. No outcome is assumed.</p>'
+    +obV2BodyContext(r)
    +(r.confirmation?obV2ProposalHTML(r):'')
    +(r.confirmation&&!OB.v2ProposalBlocked?obV2RouteChoices():''),
    '<button type="button" class="btn pri" data-ob="endin">Go in</button>');
@@ -2320,7 +2334,23 @@ addEventListener('focusin',function(e){obPreview(e,true);});
 addEventListener('focusout',function(e){obPreview(e,false);});
 /* escape leaves, because a sheet a person cannot dismiss is a sheet that has
    stopped being an invitation. */
+/* Keep keyboard traversal in the current V2 card and its explicit exit,
+   never in the outgoing animation or hidden underlying app. */
+function obV2Tab(e){
+ if(!OB.open||!OB.v2Preview||!e.isTrusted||e.key!=='Tab')return false;
+ var h=document.getElementById('ob');if(!h)return false;
+ var controls=Array.prototype.filter.call(h.querySelectorAll('.obx-top .obx-x, .obx-slot button, .obx-slot a[href], .obx-slot input, .obx-slot select, .obx-slot textarea, .obx-slot [tabindex]'),function(x){
+  return !x.disabled&&x.tabIndex>=0&&x.getClientRects().length>0&&!x.closest('[hidden], [aria-hidden="true"], [inert]');
+ });
+ if(!controls.length)return false;
+ var active=document.activeElement,i=controls.indexOf(active),first=controls[0],last=controls[controls.length-1];
+ if(i<0||(e.shiftKey?active===first:active===last)){
+  e.preventDefault();(e.shiftKey?last:first).focus();return true;
+ }
+ return false;
+}
 addEventListener('keydown',function(e){
+ if(obV2Tab(e))return;
  if(OB.open&&e.key==='Escape'&&(!OB.v2Preview||e.isTrusted))obClose();});
 
 /* ---- the story screen reads, and does not commit. ----
