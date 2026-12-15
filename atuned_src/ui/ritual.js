@@ -1543,7 +1543,7 @@ function ritV2Rows(p){
    !pr.approved_by||pr.approved_by.user!==true||pr.steps.step_ids.length!==1)return out;
   var step=P.protocol_steps.find(function(x){return x.id===pr.steps.step_ids[0];});
   var ids=pr.target_patterns.pattern_ids;
-  var allowed=r.active&&ids.length>0&&ids.every(function(x){
+  var consent=ids.length>0&&ids.every(function(x){
    return /^addr:[0-9]+$/.test(x)&&AVATAR_GRAPH.storyVerdict(p,x.slice(5),edges)==='confirmed';
   });
   var all=P.practice_events.filter(function(x){return x.ritual_id===r.id;});
@@ -1555,17 +1555,23 @@ function ritV2Rows(p){
   var valid=!ev||(ev.protocol_id===pr.id&&(!pending.length||ev.protocol_version===pr.version));
   var report=!!(ev&&ev.evidence_ids.some(function(id){return P.evidence.some(function(e){return e.id===id&&e.metric==='self-reported practice effect';});}));
   var actions=[];
-  if(allowed&&valid&&pending.length<=1){
+  if(consent&&r.active&&valid&&pending.length<=1){
    if(!ev||!pending.length||ev.status==='scheduled'||ev.status==='available')actions.push('start');
    if(ev&&(ev.status==='scheduled'||ev.status==='available'))actions.push('skip');
    if(ev&&ev.status==='started')actions.push('interrupt','complete');
    if(ev&&ev.status==='interrupted')actions.push('resume');
    if(ev&&ev.status==='completed'&&ev.protocol_version===pr.version&&!report)actions.push('unchanged','positive','negative');
   }
+  /* Schedule pause is distinct from interrupting a running practice. Never
+     silently abandon an existing event or create one when a schedule resumes. */
+  if(consent&&valid&&!pending.length){
+   if(r.active)actions.push('pause-schedule');
+   else if(!r.end_at||r.end_at.slice(0,10)>=new Date().toISOString().slice(0,10))actions.push('resume-schedule');
+  }
   var effect=report?P.evidence.find(function(e){return ev.evidence_ids.indexOf(e.id)>=0&&e.metric==='self-reported practice effect';}):null;
   out.push({id:r.id,title:r.title,behavior:step?step.instruction:'',protocol:pr.id,version:pr.version,
    effect:effect&&['No change reported','Positive change reported','Negative change reported'].indexOf(effect.notes)>=0?effect.notes:null,
-   event:ev?ev.id:null,eventVersion:ev?ev.protocol_version:null,state:ev?ev.status:'none',actions:actions,reported:report,count:all.filter(function(x){return x.status==='completed';}).length});
+   active:r.active,event:ev?ev.id:null,eventVersion:ev?ev.protocol_version:null,state:ev?ev.status:'none',actions:actions,reported:report,count:all.filter(function(x){return x.status==='completed';}).length});
   return out;
  },[]);
 }
@@ -1575,9 +1581,10 @@ function ritV2HTML(){
  var q=ritV2Read();if(!q)return '';
  var rows=ritV2Rows(q.p);if(!rows.length)return '';
  RIT_V2_VIEW={owner:q.owner,bytes:q.bytes,rows:rows};
- var labels={start:'Start practice',skip:'Skip this practice',interrupt:'Interrupt',resume:'Resume practice',complete:'I completed it',unchanged:'No change',positive:'Positive change',negative:'Negative change'};
+ var labels={'pause-schedule':'Pause schedule','resume-schedule':'Resume schedule',start:'Start practice',skip:'Skip this practice',interrupt:'Interrupt',resume:'Resume practice',complete:'I completed it',unchanged:'No change',positive:'Positive change',negative:'Negative change'};
  return '<section class="rv-active" aria-label="Becoming practices"><h3>Becoming practices</h3>'+
   rows.map(function(x){return '<div class="rv-card"><b>'+esc(x.title)+'</b><p>'+esc(x.behavior)+'</p><p>'+esc(x.state==='none'?'Not started':x.state)+' · '+x.count+' completed</p>'+
+   (!x.active?'<p role="status">Schedule paused or ended.</p>':'')+
    (x.eventVersion!==null&&x.eventVersion!==x.version?'<p>Last practice used version '+x.eventVersion+'. Current practice uses version '+x.version+'.</p>':'')+
    (x.effect?'<p role="status">'+esc(x.effect)+'</p>':'')+
    (!x.actions.length?'<p>Review this practice before continuing.</p>':'')+
@@ -1592,7 +1599,9 @@ function ritV2Act(id,action,gesture){
  var P=q.p.practice,owner=q.owner,prior=owner.practice,at=new Date().toISOString(),event=row.event;
  try{
   function go(a,args){var z=practiceDo(P,a,args,at);if(!z.ok)throw Error('practice refused');P=z.P;}
-  if(action==='start'){
+  if(action==='pause-schedule'||action==='resume-schedule'){
+   go(action==='pause-schedule'?'ritual_pause':'ritual_resume',{id:id});
+  }else if(action==='start'){
    if(row.state!=='scheduled'&&row.state!=='available'){
     event=id+'-e-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
     go('event_schedule',{id:event,ritual_id:id,scheduled_at:at});
