@@ -18,7 +18,7 @@ const graph={alg:4,gaps:[],refused:[],nodes:[
 let called=0;const profile={id:'record-A',story:{entries:[{ob:{yes:[12],no:[]},text:'SECRET JOURNAL'}]}};
 const engine={traceFromRecord:(p,intents,r)=>{called++;assert.equal(p.id,'record-A');assert.deepEqual(intents,[]);if(r)assert.equal(r.rec,'record-A');return clone(graph);},
  traceNeighbors:(g,k)=>g.edges.filter(x=>x.from===k||x.to===k).map(x=>({key:x.from===k?x.to:x.from,edge:x.edge,src:x.src})),
- practiceTraceIntents:()=>[]};
+ practiceTraceIntents:()=>[],traceStorySupportReadEdges:g=>g.edges};
 const run=(sel,over={})=>G.project({authorized:true,profile,engine,reading:{rec:'record-A'},selection:sel,...over});
 let passed=0;function test(name,fn){fn();passed++;console.log('PASS',name);}
 test('seven canonical seats',()=>assert.equal(G.seats.length,7));
@@ -31,7 +31,7 @@ test('causal statement not inferred or shown',()=>{let x=run({kind:'seat',id:'Sa
 test('unrelated seat empty',()=>assert.equal(run({kind:'seat',id:'Heart'}).status,'no_evidence'));
 test('no reading is not measured',()=>{let x=run({kind:'pattern',id:12},{reading:null});assert.equal(x.status,'ready');assert.equal(x.readingStatus,'not_measured');});
 test('unknown selections fail closed',()=>assert.equal(run({kind:'mask',id:'Child'}).status,'unsupported_selection'));
-test('rejection is not confirmation',()=>{let x=run({kind:'pattern',id:12},{profile:{id:'record-A',story:{entries:[{ob:{yes:[],no:[12]}}]}}});assert.equal(x.nodes[0].status,'rejected');});
+test('rejection is not confirmation',()=>{let g=clone(graph);g.edges[0].src='inferred';let x=run({kind:'pattern',id:12},{profile:{id:'record-A',story:{entries:[{ob:{yes:[],no:[12]}}]}},engine:{...engine,traceFromRecord:()=>g}});assert.equal(x.nodes[0].status,'rejected');});
 test('conflict is surfaced',()=>{let x=run({kind:'pattern',id:12},{profile:{id:'record-A',story:{entries:[{ob:{yes:[12],no:[12]}}]}}});assert.equal(x.nodes[0].status,'conflicted');});
 test('profile and graph unchanged',()=>{let z=JSON.stringify({graph,profile});run({kind:'seat',id:'Root'});assert.equal(JSON.stringify({graph,profile}),z);});
 test('bounded results disclose truncation',()=>{let x=run({kind:'seat',id:'Root'},{limit:1});assert.equal(x.nodes.length,1);assert.equal(x.truncated,true);});
@@ -141,4 +141,10 @@ test('a noncanonical neighbor does not hide other valid personal evidence',()=>{
  assert.equal(x.status,'partial');assert.equal(x.nodes[0].key,'pattern:12');assert.ok(x.graph.flagged>=1);
 });
 
+test('stored current confirmed story counts without onboarding yes',()=>{let x=run({kind:'pattern',id:12},{profile:{id:'record-A',story:{entries:[]}}});assert.equal(x.nodes[0].status,'confirmed');assert.equal(x.evidence.confirmed,1);});
+test('filtered confirmation does not count',()=>{let x=run({kind:'pattern',id:12},{engine:{...engine,traceStorySupportReadEdges:g=>g.edges.filter(e=>e.src!=='user_confirmed')}});assert.equal(x.evidence.confirmed,0);assert.equal(x.evidence.storyLinks,0);});
+test('unavailable canonical filter refuses',()=>assert.equal(run({kind:'pattern',id:12},{engine:{...engine,traceStorySupportReadEdges:null}}).status,'unavailable'));
+test('throwing canonical filter refuses',()=>assert.equal(run({kind:'pattern',id:12},{engine:{...engine,traceStorySupportReadEdges:()=>{throw Error('fixture');}}}).status,'unavailable'));
+test('invalid canonical filter refuses',()=>assert.equal(run({kind:'pattern',id:12},{engine:{...engine,traceStorySupportReadEdges:()=>null}}).status,'unavailable'));
+test('malformed edge flagged before canonical filter',()=>{let g=clone(graph);g.edges.push(null);let x=run({kind:'pattern',id:12},{engine:{...engine,traceFromRecord:()=>g,traceStorySupportReadEdges:g=>{assert.ok(g.edges.every(e=>e&&e.from&&e.to));return g.edges;}}});assert.equal(x.status,'partial');assert.equal(x.evidence.confirmed,1);});
 console.log('AVATAR GRAPH '+passed+'/'+passed+' passed');
