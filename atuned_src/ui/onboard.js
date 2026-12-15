@@ -925,12 +925,49 @@ function obV2RouteGo(key){
  if(!obV2Context())return false;
  setTab(k); return true;
 }
+/* Journal's opt-in exact-address review reuses the actual mirror, not a
+   second graph writer. Session ticket belongs to this exact draft. */
+function obV2JournalTicket(){
+ if(!obV2Enabled({v2:true})||OB.open||!CURP.ui||CURP.ui.onboarded!==true||
+  typeof STV==='undefined'||STV.unsaved||ST_OWN!==CURP||!ST_PARSED||
+  typeof ST_TEXT!=='string'||ST_TEXT.trim().split(/\s+/).filter(Boolean).length<3||
+  srcSafe(ST_TEXT)||ST_LISTEN||ST_WANT_LISTEN||
+  (SRC_VERDICT_TEXT&&!ST_TEXT.startsWith(SRC_VERDICT_TEXT)))return null;
+ return Object.freeze({owner:CURP,text:ST_TEXT,verdicts:JSON.stringify(SRC_VERDICTS),placed:JSON.stringify(stPlacedNow())});
+}
+function obV2JournalCurrent(t){
+ return !!(t&&obV2Enabled({v2:true})&&t.owner===CURP&&ST_OWN===CURP&&
+  !STV.unsaved&&!ST_LISTEN&&!ST_WANT_LISTEN&&ST_TEXT===t.text&&
+  !srcSafe(t.text)&&JSON.stringify(SRC_VERDICTS)===t.verdicts&&JSON.stringify(stPlacedNow())===t.placed);
+}
+function obV2JournalSaved(owner,r,answer){
+ if(!r||!r.saved||!r.t||!STORE_BOUND||CURP!==owner)return false;
+ try{
+  var bytes=STORE.get(PKEY),rows=JSON.parse(bytes);
+  if(!Array.isArray(rows))return false;
+  rows=rows.filter(function(p){return p&&p.id===owner.id;});
+  if(rows.length!==1)return false;
+  var v=validateProfile(rows[0],{stored:true});
+  if(!v.ok)return false;
+  var es=v.profile.story.entries.filter(function(e){return e.t===r.t&&e.text===r.text;});
+  if(es.length!==1||!es[0].ob)return false;
+  return JSON.stringify(es[0].ob.yes)===JSON.stringify(answer.yes)&&
+   JSON.stringify(es[0].ob.no)===JSON.stringify(answer.no)&&STORE.get(PKEY)===bytes;
+ }catch(e){return false;}
+}
 function obOpen(replay,options){
  var h=document.getElementById('ob'); if(!h)return;
+ var jt=options&&options.journalReview, groups=null;
+ if(jt){
+  if(OB.open||!obV2JournalCurrent(jt))return;
+  groups=obReadOf(storyPlace(stAcceptedParse(),stPlacedNow()),'s',{});
+  if(!groups.length)return;
+ }
+ OB.v2JournalReview=jt||null;
  var returned=options&&options.releaseReturn===true?obV2ReadReturn():null;
  if(options&&options.releaseReturn===true&&!returned){OB.v2Pending=null;return;}
  OB.v2Pending=null; OB.v2Return=returned; OB.v2Proposal=null; OB.v2Accepted=null; OB.v2ProposalBlocked=false;
- if(typeof authFunnelStart==='function'&&!returned)authFunnelStart();
+ if(typeof authFunnelStart==='function'&&!returned&&!jt)authFunnelStart();
  OB.open=true; OB.step=0; OB.replay=!!replay;
  OB.v2Preview=obV2Enabled(options); OB.v2Owner=OB.v2Preview?CURP:null;
  OB.pick=null; OB.feel=null; OB.place=null;
@@ -939,7 +976,8 @@ function obOpen(replay,options){
  OB.door='onboarding'; OB.made=null; OB.failSaid=false;
  if(OB.draftT){ clearTimeout(OB.draftT); OB.draftT=null; }
  /* F13: a first run resumes where its walk stands, or starts its record */
- obBegin(!!replay);
+ obBegin(!!replay||!!jt);
+ if(jt){OB.text=jt.text;OB.read=groups;OB.step=6;OB.rec=false;}
  if(returned&&OB.v2Preview){OB.step=OB_END;OB.rec=false;}
  OB.shown=-1;
  if(OB.leaveT){ clearTimeout(OB.leaveT); OB.leaveT=null; }
@@ -981,7 +1019,7 @@ function obClose(how){
  var station=JOURNEY_WALK[OB.step]||null, keep=(how==='release'), stale=!obV2Context();
  /* Leaving an uncertain practice save is not permission for another write. */
  var uncertain=!!(OB.v2Preview&&OB.v2Return&&OB.v2ProposalBlocked);
- if(stale){if(typeof ST_OWN!=='undefined'&&ST_OWN===OB.v2Owner&&typeof ST_TEXT==='string'&&ST_TEXT===OB.text){ST_TEXT=''; ST_PARSED=null; ST_OWN=null;} OB.text=''; OB.read=null; OB.commit=null; OB.plan=null;}
+ if(stale&&!OB.v2JournalReview){if(typeof ST_OWN!=='undefined'&&ST_OWN===OB.v2Owner&&typeof ST_TEXT==='string'&&ST_TEXT===OB.text){ST_TEXT=''; ST_PARSED=null; ST_OWN=null;} OB.text=''; OB.read=null; OB.commit=null; OB.plan=null;}
  OB.open=false; h.classList.add('ob-leaving');
  document.body.classList.remove('ob-on');
  if(OB.draftT){ clearTimeout(OB.draftT); OB.draftT=null; }
@@ -995,7 +1033,7 @@ function obClose(how){
   h.style.display='none'; h.classList.remove('ob-leaving','obx','obx-lit'); h.innerHTML=''; },OB_LEAVE_MS);
  /* EVERY WRITE THAT CAN FAIL REPORTS, unchanged lesson. The hand off saved
     its own walk before it got here and reports its own failure. */
- if(!keep&&!stale&&!uncertain)try{
+ if(!keep&&!stale&&!uncertain&&!OB.v2JournalReview)try{
   if(CURP){ if(!CURP.ui||typeof CURP.ui!=='object')CURP.ui={}; CURP.ui.onboarded=true;
    /* THE FIRST RUN ENDS HERE, F13. A draft nobody committed does not outlive
       a leave: the words are the Story tab's pending text for this visit, as
@@ -1013,7 +1051,7 @@ function obClose(how){
    status('This browser would not save. The first run will open again.','fail'); }
  /* THE FIRST RUN ENDED, so the first landing is the person's own reading on
     Summary, once per device. See tabLandFirst in ui/panels.js. */
- if(!keep&&!stale&&!uncertain&&typeof tabLandFirst==='function'){ try{ tabLandFirst(); }catch(e){} }
+ if(!keep&&!stale&&!uncertain&&!OB.v2JournalReview&&typeof tabLandFirst==='function'){ try{ tabLandFirst(); }catch(e){} }
  if(typeof render==='function')render();
  if(uncertain&&typeof status==='function')status('Practice save could not be verified. Reload before making further changes.','fail');
  /* the place is Discover since 23 October, his words: "we're removing the
@@ -1211,7 +1249,7 @@ function obEyeCls(s){
    long one, the mirror, scrolls from its top. */
 function obCard(eye,title,body,acts){
  /* The bridge owns its route group here; the terminal card gates its own. */
- if(OB.v2Preview&&OB.open&&OB.step===OB_NSTEPS-1)body+=obV2RouteChoices();
+ if(OB.v2Preview&&!OB.v2JournalReview&&OB.open&&OB.step===OB_NSTEPS-1)body+=obV2RouteChoices();
  return '<div class="ob-card" role="dialog" aria-modal="true" aria-label="'+esc(title)+'">'
   +'<div class="ob-scroll"><div class="obx-in">'
   +'<span class="'+obEyeCls(eye)+' obx-eye">'+esc(eye)+'</span>'
@@ -1598,7 +1636,7 @@ function obRow(r,seat){
   +'<button type="button" class="ob-a'+(a==='yes'?' on':'')+'" aria-pressed="'+(a==='yes')+'" data-obans="yes" data-obi="'+n.i+'">Yes</button>'
   +'<button type="button" class="ob-a'+(a==='no'?' on':'')+'" aria-pressed="'+(a==='no')+'" data-obans="no" data-obi="'+n.i+'">Not me</button>'
   +'</div>'
-  +(a==='yes'?'<p class="ob-p ob-dim ob-rowst">In your release.</p>'
+  +(a==='yes'?'<p class="ob-p ob-dim ob-rowst">'+(OB.v2JournalReview?'Confirmed for this story.':'In your release.')+'</p>'
    :a==='no'?'<p class="ob-p ob-dim ob-rowst">Kept out of your release, and kept on your record as a no.</p>':'')
   +'</div>';}
 /* ONE SEAT. Led by the seat and the person's own words, never by an address
@@ -1653,6 +1691,14 @@ function obQuote(t){
    words disagree instead of leaving two answers side by side unreconciled. */
 function obSameSeat(a,b){ return String(a||'').toLowerCase()===String(b||'').toLowerCase(); }
 function obMirrorCard(){
+ if(OB.v2JournalReview){
+  var body='<p class="ob-p">Your words: '+esc(OB.text)+'</p>'
+   +'<p class="ob-p">Choose each pattern that fits. Unanswered patterns are not confirmed.</p>';
+  (OB.read||[]).forEach(function(g){body+=obGroup(g);});
+  return obCard('Journal','Review your patterns',body,
+   '<button type="button" class="btn pri" data-ob="mirrorcommit">Commit</button>'
+   +'<button type="button" class="btn ob-back" data-ob="back">Back to Journal</button>');
+ }
  var pk=OB.pick!=null&&OB.pick>=0?OB_STARTS[OB.pick]:null;
  var fe=OB.feel!=null&&OB.feel>=0?OB_FEELS[OB.feel]:null;
  var pl=OB.place!=null&&OB.place>=0?OB_PLACES[OB.place]:null;
@@ -1870,6 +1916,12 @@ function obPlanMarks(pl){
     +'<span class="ob-plan-v">'+ln+(ln===1?' line':' lines')+'</span></div>';}).join('')
   +'</div>';}
 function obBridgeCard(){
+ if(OB.v2JournalReview){
+  var ok=OB.commit&&OB.commit.saved===true&&OB.commit.answersSaved===true;
+  return obCard('Journal',ok?'Your answers are saved.':'Your answers could not be verified.',
+   '<p class="ob-p">'+(ok?'Your exact pattern answers are on your story.':'Review your record before trying again.')+'</p>',
+   '<button type="button" class="btn pri" data-ob="done">Back to Journal</button>');
+ }
  /* THE TUTORIAL'S DOOR, back on this card after a reload, F13: a walk the Day
     One tutorial handed off has no yes rows, so its plan is read off what the
     story read, as that sequence's own Release card read it. The tutorial was
@@ -2071,7 +2123,9 @@ addEventListener('click',function(e){
   return;
  }
  if(k==='next'){ OB.step++; obRender(); return; }
- if(k==='back'){ OB.step=Math.max(0,OB.step-1); obRender(); return; }
+ if(k==='back'){
+  if(OB.v2JournalReview){if(e.isTrusted&&b.closest('#ob .obx-slot')&&OB.step===6)obClose();return;}
+  OB.step=Math.max(0,OB.step-1); obRender(); return; }
  if(k==='storydone'){ obStoryDone(); return; }
  if(k==='storyskip'){
   /* a story read on an earlier Done and then withdrawn is not left pending */
@@ -2091,6 +2145,7 @@ addEventListener('click',function(e){
   if(OB.v2Preview&&(!e.isTrusted||OB.step!==6||!b.closest('#ob .obx-slot')))return;
   obCommit(); return; }
  if(k==='release'){
+  if(OB.v2JournalReview)return;
   if(OB.v2Preview&&(!e.isTrusted||OB.step!==7||!b.closest('#ob .obx-slot')))return;
   /* the plan's addresses, out of the yes rows only: never every address
      the story read (F5), and never one the person did not say yes to (F4) */
@@ -2144,6 +2199,7 @@ addEventListener('click',function(e){
   if(typeof authFunnelCheckpoint==='function')authFunnelCheckpoint({tutorialCompleted:true});
   obClose('end'); return; }
  if(k==='skip'||k==='done'){
+  if(OB.v2JournalReview){if(e.isTrusted&&b.closest('#ob'))obClose();return;}
   if(k==='done'&&typeof authFunnelCheckpoint==='function')authFunnelCheckpoint({tutorialCompleted:true});
   obClose(k); return;
  }});
@@ -2240,6 +2296,10 @@ function obStoryDone(){
    is exactly the story the mirror showed. ---- */
 function obCommit(){
  if(obV2Stale())return;
+ if(OB.v2JournalReview&&!obV2JournalCurrent(OB.v2JournalReview)){
+  if(typeof status==='function')status('The Journal draft changed. Return to Journal and review it again.','fail');
+  return;
+ }
  if(!OB.text||!OB.text.trim()){ OB.step=7; obRender(); return; }
  ST_TEXT=OB.text; ST_PARSED=parseStory(OB.text); ST_OWN=CURP||null; OB.plan=null;
  var owner=CURP, r=stCommit();
@@ -2277,6 +2337,7 @@ function obCommit(){
      if(ent.ob.yes.length){if(obJy('story_signal_confirmed',null,{yes:ent.ob.yes.length})===false)logsOk=false;}
      if(ent.ob.no.length){if(obJy('story_signal_rejected',null,{no:ent.ob.no.length})===false)logsOk=false;}}
     if(!guarded||(logsOk&&obV2Context()&&CURP===owner))r.answersSaved=!!pSave();
+    if(OB.v2JournalReview&&r.answersSaved)r.answersSaved=obV2JournalSaved(owner,r,nextOb);
    }catch(e){if(!guarded)throw e;}
    if(guarded&&!r.answersSaved){
     if(hadOb)ent.ob=priorOb;else delete ent.ob;

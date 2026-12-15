@@ -3419,6 +3419,8 @@ function srcPaint(){
  var boxOpen=STV.typed||!STV.chat;
  o=boxOpen?(reply+(ST_TEXT.trim()?(asideSentence?'<p class="src-aside">'+esc(asideSentence)+'</p>':'')+srcChainLine():'')
   +(turn.move==='safe'?'':srcVerdictHtml())):'';
+ if(boxOpen&&turn.move!=='safe'&&typeof obV2JournalTicket==='function'&&obV2JournalTicket())
+  o+='<button type="button" class="btn" id="srcv2review">Review exact patterns</button>';
  if(turn.move==='safe')
   o+='<div class="st-crxrow" id="stsafe"><p class="st-mask st-crisis" role="note">'+esc(safeSay)+'</p>'
    +(STV.crisis&&!STV.chat?'':crisisReachBtn('st-crxline'))+'</div>';
@@ -3448,6 +3450,11 @@ function srcPaint(){
   srcChangeHistory(historyDoor.checked?historyProfile:null);
   stRead();
   stRelPanel();
+ };
+ var review=h.querySelector('#srcv2review'), reviewTicket=review?obV2JournalTicket():null;
+ if(review&&reviewTicket)review.onclick=function(ev){
+  if(!ev.isTrusted||document.getElementById('srcv2review')!==review||!obV2JournalCurrent(reviewTicket))return;
+  obOpen(true,{v2:true,journalReview:reviewTicket});
  };
  srcVerdictWire(h);
  srcModelDoorWire(h);
