@@ -660,7 +660,8 @@ function obV2GraphReady(owner,ids){
   if(!Array.isArray(rows))return false;
   rows=rows.filter(function(p){return p&&p.id===owner.id;});
   if(rows.length!==1)return false;
-  var v=validateProfile(rows[0],{stored:true});if(!v.ok)return false;
+  var v=validateProfile(rows[0],{stored:true}),local=validateProfile(owner);
+  if(!v.ok||!local.ok)return false;
   function confirmed(p){
    var g=traceFromRecord(p,[]);
    if(!g||!Array.isArray(g.refused)||g.refused.length)return null;
@@ -668,7 +669,7 @@ function obV2GraphReady(owner,ids){
    if(!Array.isArray(edges)||!ids.every(function(i){return AVATAR_GRAPH.storyVerdict(p,String(i),edges)==='confirmed';}))return null;
    return edges.filter(function(e){return e&&e.edge==='supports'&&e.src==='user_confirmed'&&typeof e.from==='string'&&e.from.indexOf('story:')===0;});
   }
-  var live=confirmed(owner),saved=confirmed(v.profile);
+  var live=confirmed(local.profile),saved=confirmed(v.profile);
   if(!live||!saved)return false;
   function source(p,key){
    var rows=p.story.entries.filter(function(e){return 'story:'+e.t===key;});
@@ -693,12 +694,12 @@ function obV2GraphReady(owner,ids){
   return ids.every(function(i){
    return live.some(function(e){
     if(e.to!=='pattern:'+i||!saved.some(function(x){return x.from===e.from&&x.to===e.to;}))return false;
-    var a=source(owner,e.from),b=source(v.profile,e.from);
+    var a=source(local.profile,e.from),b=source(v.profile,e.from);
     return !!(a&&b&&a.text===b.text&&!srcSafe(a.text)&&
      JSON.stringify(a.placed||null)===JSON.stringify(b.placed||null)&&
      sameAnswers(a,b));
    });
-  })&&STORE.get(PKEY)===bytes;
+  })&&owner===CURP&&obV2Enabled({v2:true})&&STORE.get(PKEY)===bytes;
  }catch(e){return false;}
 }
 function obV2ReleaseReady(ids,confirmation){
