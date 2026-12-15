@@ -41,7 +41,8 @@ async function main(){
        // Compare exact inputs only in this synthetic page's transient measurement.
        // Never return text, offsets, verdict values or hashes.
        const t=String(args[0]||''),adjusted=!!(args[1]&&args[1].length);
-       const scope=t===ST_TEXT?'full':(t===srcConvText()?'subject':'other');
+       const scoped=SRC_FROM>0&&SRC_FROM<=ST_TEXT.length?ST_TEXT.slice(SRC_FROM):ST_TEXT;
+       const scope=t===ST_TEXT?'full':(t===scoped?'subject':'other');
        const key=parent+':'+scope+':'+(adjusted?'adjusted':'raw');
        a.parseKinds[key]=(a.parseKinds[key]||0)+1;
        if(!adjusted&&t===ST_TEXT)a.fullRaw++;
@@ -78,7 +79,7 @@ async function main(){
         actionOk=srcTurnCommit(line,t);
        }
       }finally{state.active=null;}
-      const f=SRC_TIMING.samples.slice(before),last=f[f.length-1],active=SRC_TIMING.active;
+      const f=SRC_TIMING.samples.slice(before).filter(s=>s.finalEvent>=t0),last=f[f.length-1],active=SRC_TIMING.active&&SRC_TIMING.active.finalEvent>=t0?SRC_TIMING.active:null;
       const rows=SRC_CHAT.filter(x=>x.w==='me').length;
       const now=performance.now();
       return {actionOk:!!actionOk,turnAdded:rows>oldRows,elapsedMs:now-t0,work:a.work,parseKinds:a.parseKinds,fullRaw:a.fullRaw,saveRefused:a.saveRefused,
