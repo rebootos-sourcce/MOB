@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v116 277cc3ef 2026-12-14 19:49"><head><meta charset="utf-8">
+<html lang="en" data-build="v290 e6cfdc0c 2026-12-15 08:55"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -38648,7 +38648,7 @@ var STORE={get:function(){return null;}, set:function(){}}, STORE_BOUND=false;
    STORE and not the binding, so an outside caller cannot assign to it. */
 /* a new store is a new disk, so the base the two tab merge reads (STORE_SEEN)
    is forgotten: bytes another store held are not this one's history */
-function bindStore(get,set,remove){ STORE={get:get,set:set,remove:remove}; STORE_BOUND=true; STORE_SEEN=null; STORE_SEEN_SET=false; return STORE; }
+function bindStore(get,set,remove){ STORE={get:get,set:set,remove:remove}; STORE_BOUND=true; STORE_SEEN=null; STORE_STORY_SEEN=null; STORE_SEEN_SET=false; return STORE; }
 /* A DEVICE SETTING IS THE BROWSER'S, NOT THE PERSON'S RECORD.
 
    The sound switch was written onto the profile with uiSet, which saves the
@@ -38733,7 +38733,7 @@ function pStore(){
  var raw, txt=STORE.get(PKEY);
  STORE_UNREAD=null; STORE_REFUSED=[]; STORE_KEPT=[];
  /* the bytes this tab now knows, the base pPersist merges a meter against */
- STORE_SEEN=txt; STORE_SEEN_SET=true;
+ STORE_SEEN=txt; STORE_STORY_SEEN=txt; STORE_SEEN_SET=true;
  try{ raw=JSON.parse(txt||'[]'); }catch(e){ return storeSetAside(String(txt),'it does not parse'); }
  if(!Array.isArray(raw)) return storeSetAside(String(txt),'it is not a list of profiles');
  var out=[];
@@ -38767,7 +38767,7 @@ function storeUnread(){ return STORE_UNREAD?Object.assign({},STORE_UNREAD):null;
 var SAVE_OK=true, SAVE_ERR=null;
 /* what this tab last read from or wrote to the key. Unset until the store is
    first read, so a tab that never read has no base to merge against. */
-var STORE_SEEN=null, STORE_SEEN_SET=false;
+var STORE_SEEN=null, STORE_STORY_SEEN=null, STORE_SEEN_SET=false;
 /* fold each stored record's meter into the record in hand with the same id.
    Bytes that do not parse, a list that is not one, a record this tab does not
    hold: each leaves the record in hand as it was, which is the write as it
@@ -38789,6 +38789,50 @@ function storeMergeMeters(prior,seen){
   Object.keys(p.meter).forEach(function(k){delete p.meter[k];});
   Object.keys(m).forEach(function(k){p.meter[k]=m[k];}); n++;});
  return n;}
+/* V2 review: reconcile only exact story confirmations changed since our read.
+   Stage all changes before applying them. Ambiguous or competing edits refuse
+   the save. This is not a cross-tab transaction or a replacement for pPersist. */
+function storeMergeStoryAnswers(prior,seen){
+ var disk,base;
+ try{disk=JSON.parse(prior);base=JSON.parse(seen||'[]');}catch(e){return false;}
+ function index(list){
+  if(!Array.isArray(list))return null;
+  var out=Object.create(null),profiles=Object.create(null);
+  for(var i=0;i<list.length;i++){
+   var p=list[i]; if(!p||typeof p.id!=='string'||!p.id)continue;
+   if(profiles[p.id])return null; profiles[p.id]=true;
+   var rows=p.story&&p.story.entries;
+   if(!Array.isArray(rows))continue;
+   for(var j=0;j<rows.length;j++){
+    var e=rows[j]; if(!e||typeof e.t!=='string')continue;
+    var k=JSON.stringify([p.id,e.t]); if(out[k])return null;
+    var ob,errs=[];
+    if(e.ob!==undefined){ob=vEntryOb(errs,'story.ob',e.ob);if(!ob||errs.length)return null;}
+    out[k]={entry:e,ob:ob};
+   }
+  }
+  return out;
+ }
+ var d=index(disk),b=index(base),l=index(PROFILES);
+ if(!d||!b||!l)return false;
+ var changes=[],keys=Object.keys(Object.assign(Object.create(null),b,d));
+ function sig(x){return x&&x.ob!==undefined?JSON.stringify([x.entry.text,x.ob]):null;}
+ for(var i=0;i<keys.length;i++){
+  var k=keys[i],remote=d[k],before=b[k],local=l[k];
+  var ds=sig(remote),bs=sig(before),ls=sig(local);
+  if(ds===bs)continue;
+  if(!remote){if(local)return false;continue;}
+  if(!local||local.entry.text!==remote.entry.text)return false;
+  if(ls===ds)continue;
+  if(ls!==bs||(before&&before.entry.text!==remote.entry.text))return false;
+  changes.push({entry:local.entry,answer:remote.ob});
+ }
+ changes.forEach(function(c){
+  if(c.answer===undefined)delete c.entry.ob;
+  else c.entry.ob=JSON.parse(JSON.stringify(c.answer));
+ });
+ return true;
+}
 function pPersist(){
  if(!STORE_BOUND){ SAVE_OK=false; SAVE_ERR='NoStore'; return false; }
  /* the one copy of a store nobody could read is still under the key */
@@ -38805,6 +38849,10 @@ function pPersist(){
     in before this write replaces it (meterMerge, TWO TABS, ONE METER). Only
     then: when the disk still holds what this tab last saw there is nobody
     else's work to keep, and a single tab saves exactly what it saved before. */
+ /* Story base advances only on read or successful durable write. A failed
+    caller may restore its local answer; retry must still reconcile the disk. */
+ if(STORE_SEEN_SET&&prior!==STORE_STORY_SEEN&&prior!==null&&prior!==undefined){
+  if(!storeMergeStoryAnswers(prior,STORE_STORY_SEEN)){SAVE_OK=false; SAVE_ERR='StoryAnswerConflict'; return false;}}
  if(STORE_SEEN_SET&&prior!==STORE_SEEN&&prior!==null&&prior!==undefined){
   storeMergeMeters(prior,STORE_SEEN); STORE_SEEN=prior;}
  /* POINTS SETTLE ON EVERY DURABLE WRITE (engine/progress.js), for the record
@@ -38852,7 +38900,7 @@ function pPersist(){
    restorePrior(); pgBack();
    return false;
   }
-  SAVE_OK=true; SAVE_ERR=null; STORE_SEEN=payload; STORE_SEEN_SET=true;
+  SAVE_OK=true; SAVE_ERR=null; STORE_SEEN=payload; STORE_STORY_SEEN=payload; STORE_SEEN_SET=true;
  }catch(e){
   SAVE_OK=false; SAVE_ERR=(e&&e.name)||'error';
   /* set() can mutate storage before an adapter throws, or readback itself can
@@ -44742,10 +44790,10 @@ function nr(s){
 function base(status,notice){return {v:VERSION,status:status,readingStatus:'not_measured',selection:null,nodes:[],edges:[],
  evidence:{known:0,inferred:0,proposed:0,user_confirmed:0,observed:0,storyLinks:0,confirmed:0,rejected:0,conflicted:0},
  graph:{alg:null,gaps:0,refused:0,flagged:0},truncated:false,notice:notice||'Registration is not causation. An inference is not a diagnosis.'};}
-function verdict(p,id){
- var yes=false,no=false,arr=p&&p.story&&Array.isArray(p.story.entries)?p.story.entries:[];
+function verdict(p,id,edges){
+ var yes=edges.some(function(x){return x&&x.edge==='supports'&&x.src==='user_confirmed'&&kind(x.from)==='story'&&x.to===key('pattern',id);});
+ var no=false,arr=p&&p.story&&Array.isArray(p.story.entries)?p.story.entries:[];
  arr.forEach(function(e){var o=e&&e.ob;if(!o)return;
- if(Array.isArray(o.yes)&&o.yes.some(function(x){return String(x)===id;}))yes=true;
  if(Array.isArray(o.no)&&o.no.some(function(x){return String(x)===id;}))no=true;});
  return yes&&no?'conflicted':no?'rejected':yes?'confirmed':'not_recorded';
 }
@@ -44760,8 +44808,8 @@ function personal(e,reading){
 }
 function relation(e){return !!(e&&e.edge!=='causes'&&REL.indexOf(e.edge)>=0&&TYPES.indexOf(kind(e.from))>=0&&TYPES.indexOf(kind(e.to))>=0&&
  (e.edge==='supports'||e.edge==='obstructs'||e.edge==='reinforces')&&PROVENANCE.indexOf(e.src)>=0&&e.src!=='known');}
-function safeNode(n,p){
- var id=String(n.id),type=n.type,st=type==='pattern'?verdict(p,id):'not_recorded';
+function safeNode(n,p,edges){
+ var id=String(n.id),type=n.type,st=type==='pattern'?verdict(p,id,edges):'not_recorded';
  var label=type==='pattern'?String(n.name||n.fetter||('Address '+id)):id;
  return {key:key(type,id),type:type,label:label.slice(0,120),seat:typeof n.seat==='string'?n.seat:null,
  provenance:PROVENANCE.indexOf(n.src)>=0?n.src:'inferred',status:st,
@@ -44796,7 +44844,17 @@ function project(args){
    if(PROVENANCE.indexOf(n.src)<0){out.graph.flagged++;return;}
    lookup[key(n.type,n.id)]=n;validNodes.push(n);}
  });
- g.edges.forEach(function(x){
+ /* Reuse the canonical current-evidence reader; a missing provider cannot
+    be mistaken for an unanswered pattern. Validate before filtering so
+    malformed edges remain individually flagged rather than entering it. */
+ var filter=typeof traceStorySupportReadEdges==='function'?traceStorySupportReadEdges:e.traceStorySupportReadEdges;
+ if(typeof filter!=='function')return base('unavailable','Current story evidence filter unavailable.');
+ var currentEdges;
+ try{var clean=g.edges.filter(function(x){if(!x||typeof x.from!=='string'||typeof x.to!=='string'||CANONICAL_REL.indexOf(x.edge)<0||PROVENANCE.indexOf(x.src)<0){out.graph.flagged++;return false;}return true;});
+  currentEdges=filter(Object.assign({},g,{edges:clean}),p);
+ }catch(err){return base('unavailable','Current story evidence filter failed.');}
+ if(!Array.isArray(currentEdges))return base('unavailable','Invalid current story evidence.');
+ currentEdges.forEach(function(x){
   if(!x||CANONICAL_REL.indexOf(x.edge)<0||PROVENANCE.indexOf(x.src)<0){out.graph.flagged++;return;}
   validEdges.push(x);
   if(x.edge==='causes')return;
@@ -44807,7 +44865,7 @@ function project(args){
  if(s.kind==='seat')roots=validNodes.filter(function(n){return n.type==='pattern'&&n.seat===s.id&&personalNodes[key(n.type,n.id)];});
  else {var wanted=s.kind==='pattern'?key('pattern',s.id):key(s.type,s.id);
   if(own(lookup,wanted)&&personalNodes[wanted])roots=[lookup[wanted]];}
- function score(n){var k=key(n.type,n.id),v=verdict(p,String(n.id));
+ function score(n){var k=key(n.type,n.id),v=verdict(p,String(n.id),validEdges);
   var story=validEdges.some(function(x){return x&&x.to===k&&kind(x.from)==='story'&&x.edge==='supports';});
   return (v==='confirmed'?8:v==='conflicted'?4:v==='rejected'?-8:0)+(story?2:0);}
  roots.sort(function(a,b){return score(b)-score(a)||key(a.type,a.id).localeCompare(key(b.type,b.id));});
@@ -44828,7 +44886,7 @@ function project(args){
    edges.some(function(y){return (y.from===x.key&&y.to===key(n.type,n.id))||(y.to===x.key&&y.from===key(n.type,n.id));}))add(lookup[x.key]);});
  });
  if(neighborFailure)out.graph.flagged++;
- out.nodes=picked.map(function(n){var x=safeNode(n,p);
+ out.nodes=picked.map(function(n){var x=safeNode(n,p,validEdges);
  if(x.status==='confirmed')out.evidence.confirmed++;
  if(x.status==='rejected')out.evidence.rejected++;
  if(x.status==='conflicted')out.evidence.conflicted++;
@@ -102667,8 +102725,38 @@ function relReadyHtml(head,t){
   +(t?'<div class="rel-fig rel-rdt"><span>Time</span><b>'+relMMSS(t)+'</b></div>':'')
   +'</div>';}
 /* Begin: the opening line, and the clock starts here */
+/* V2 preview only: a changed record, story, run or consent refuses the
+   original intent. Normal Release and Quick Release have no marker. */
+function relV2Owner(){
+ var t=RUN.v2Intent;
+ return !t||!!(typeof OB!=='undefined'&&OB.v2Preview&&typeof obV2Context==='function'&&
+  obV2Context()&&CURP===t.owner&&OB.v2Owner===t.owner&&RUN.id===t.id&&
+  RUN.storyT===t.story&&RUN.mini&&!RUN.rerun&&RUN.quickLimit==null&&
+  OB.commit&&OB.commit.t===t.story&&typeof t.text==='string'&&OB.commit.text===t.text);
+}
+function relV2Current(){
+ var t=RUN.v2Intent;
+ if(!t)return true;
+ if(!relV2Owner()||typeof obV2ReleaseReady!=='function'||
+  !Array.isArray(t.ids)||!t.ids.length)return false;
+ try{
+  function inside(i){return Number.isSafeInteger(i)&&t.ids.indexOf(i)>=0;}
+  return Array.isArray(RUN.pick)&&RUN.pick.length>0&&RUN.pick.every(function(n){return n&&inside(n.i);})&&
+   Array.isArray(RUN.queue)&&RUN.queue.length>0&&RUN.queue.every(function(n){return n&&inside(n.i);})&&
+   Array.isArray(RUN.plan)&&RUN.plan.length>0&&RUN.plan.every(function(k){
+    var m=/^(\d+):/.exec(String(k));return !!m&&inside(+m[1]);
+   })&&obV2ReleaseReady(t.ids);
+ }catch(e){return false;}
+}
+function relV2Refuse(){
+ RUN.saved=false;RUN.done=false;RUN.phase='idle';
+ relClose();
+ if(typeof status==='function')status('The release selection or active record changed. Open the preview again. This run was not saved.','fail');
+ return false;
+}
 function relStart(){
  if(!RUN.open||RUN.phase!=='welcome'||RUN.quickLimit!=null)return;
+ if(!relV2Current())return relV2Refuse();
  if(typeof sfx==='function')sfx('begin',true);
  RUN.phase='opening';RUN.line=0;RUN.paused=false;
  RUN.t0=Date.now();RUN.pauseAt=0;RUN.pausedMs=0;
@@ -102977,6 +103065,7 @@ function relQuickBlocked(close){
 }
 function relBegin(){
  if(relQuickBlocked(false)||showRefuse('release'))return;
+ if(!relV2Current())return relV2Refuse();
  /* the Insight well's funnel (ui/stksay.js): a card its voice opened, begun */
  if(typeof STK_SAY!=='undefined'&&STK_SAY.relId&&STK_SAY.relId===RUN.id){ STK_SAY.relId=''; stkSayNote('begin'); }
  if(typeof sfx==='function')sfx('begin',true);
@@ -103114,6 +103203,8 @@ function relPick(nodeIds,from){
  /* and a ready screen is this pick's or nobody's (qrReady, ui/quickrelease.js) */
  RUN.qrReady=null;
  RUN.resShown=false; RUN.ask=false; RUN.said=null; RUN.skip=false; RUN.storyT=(from&&typeof from.story_t==='string')?from.story_t:null;
+ RUN.v2Intent=from&&from.v2Preview===true?Object.freeze({owner:CURP,id:RUN.id,story:RUN.storyT,text:from.story_text,ids:Object.freeze(nodeIds.slice())}):null;
+ if(RUN.v2Intent)RUN.saved=false;
  /* BUG #164: a release run against the entry the Story page's own panel is
     still offering closes that offer, so coming back to a blank page never
     shows an already-released entry's addresses again. Keyed to the entry
@@ -103457,6 +103548,8 @@ function relBoundary(){
  else relMark('turn',at.ch[0],truth);}
 function relStep(){
  if(relQuickBlocked(true))return;
+ /* A V2 step must still be authorized, including Skip and Resume. */
+ if((RUN.phase==='welcome'||RUN.phase==='opening'||RUN.phase==='run')&&!relV2Current())return relV2Refuse();
  clearTimeout(RUN.timer);
  var tok=++RUN.tok;
  if(!RUN.open||RUN.paused)return;
@@ -104116,7 +104209,9 @@ function relAskHtml(){
    kept. The session is RUN.id, the id the hit log keys the run by, so the
    answer and the session's outcome line name the same run. */
 function relAnswer(k){
- if(!RUN.ask||RUN.said||RUN.skip||!CURP)return false;
+ if(!RUN.ask||RUN.said||RUN.skip||!CURP||!relV2Owner())return false;
+ var p=CURP, hadPractice=Object.prototype.hasOwnProperty.call(p,'practice'), hadHit=Object.prototype.hasOwnProperty.call(p,'relhit');
+ var beforePractice=hadPractice?JSON.stringify(p.practice):null, beforeHit=hadHit?JSON.stringify(p.relhit):null;
  var ids=(RUN.queue||[]).map(function(n){return n.i;});
  var r=releaseVerify(CURP.practice||null,k,ids,{story_t:RUN.storyT, session_id:RUN.id||null});
  if(!r.ok){
@@ -104125,14 +104220,19 @@ function relAnswer(k){
  CURP.practice=r.P; RUN.said=k;
  /* the session's outcome rides this press's one save (relOutcome) */
  relOutcome({verify:'answered'},false);
- var saved=pSave(); RUN.saidSaved=saved;
- if(!saved&&typeof status==='function')
-  status('This browser would not save. Your answer is on this card and not on your record.','fail');
+ var saved=false;
+ try{saved=!!pSave();}catch(e){}
+ RUN.saidSaved=saved;
+ if(!saved){
+  if(hadPractice)p.practice=JSON.parse(beforePractice);else delete p.practice;
+  if(hadHit)p.relhit=JSON.parse(beforeHit);else delete p.relhit;
+  if(typeof status==='function')status('This browser would not save. Your answer is on this card and not on your record.','fail');}
  if(saved&&typeof authFunnelCheckpoint==='function'&&r.ids&&r.ids.length)
   authFunnelCheckpoint({verificationId:String(r.ids[0])});
  if(RUN.open&&RUN.phase==='done')relRender();
  if(typeof loopRepaint==='function')loopRepaint();
- return true;}
+ return saved;}
+
 /* Skip: writes no answer, and says so on the card. Since 5 December it puts
    the fact that the check was skipped on the session (relOutcome, below),
    which is the hit log and not practice: RV_METRIC's reason for practice
@@ -104167,7 +104267,7 @@ function relAskSkip(){
    hit log back, the class relHitLand closes for a mark, and says so.
    ============================================================ */
 function relOutcome(f,save){
- if(typeof relHitOutcome!=='function'||!CURP||!RUN.id||!RUN.saved)return null;
+ if(typeof relHitOutcome!=='function'||!CURP||!RUN.id||!RUN.saved||!relV2Owner())return null;
  var before=null;
  try{before=CURP.relhit?JSON.stringify(CURP.relhit):null;}catch(e){before=null;}
  if(f.cooldown)f.origin=RUN.rerun?'rerun':'release';
@@ -104214,7 +104314,7 @@ function relHitPress(pat,cmd,ev){
    against CURP; the answer is the engine's own, plus unsaved when the store
    refused it and the record was put back. */
 function relHitLand(decide){
- if(!CURP||!RUN.saved||!RUN.id)return {ok:false};
+ if(!CURP||!RUN.saved||!RUN.id||!relV2Owner())return {ok:false};
  var before=null;
  try{before=CURP.relhit?JSON.stringify(CURP.relhit):null;}catch(e){before=null;}
  var r=decide();
@@ -104531,6 +104631,7 @@ function relAskListen(){
  try{rec.start();}catch(e){clearTimeout(wait); REL_LV.rec=null;}}
 function relCoolDown(){
  if(relQuickBlocked(true)||RUN.done)return;
+ if(!relV2Current())return relV2Refuse();
  /* the lines have stopped, so a word heard from here marks none of them */
  relLvStop();
  /* the question the rest ends on is fetched now, while the voice is known
@@ -104934,13 +105035,13 @@ function relCancel(){
 var REL_JOURNAL='source.relrun.';
 function relJournalOn(){return typeof STORE_BOUND!=='undefined'&&STORE_BOUND&&typeof STORE!=='undefined'&&!!STORE;}
 function relJournal(){
- if(!relJournalOn()||RUN.phase!=='run'||!RUN.open||RUN.quickLimit!=null||!CURP||!CURP.id||showOnly(CURP))return;
+ if(!relJournalOn()||RUN.phase!=='run'||!RUN.open||RUN.quickLimit!=null||!CURP||!CURP.id||showOnly(CURP)||!relV2Owner())return;
  if(!RUN.jpid)RUN.jpid=CURP.id;
  if(RUN.jpid!==CURP.id)return;
  try{STORE.set(REL_JOURNAL+RUN.jpid,JSON.stringify({v:1, id:RUN.id, pid:RUN.jpid, t:new Date().toISOString(),
   rerun:!!RUN.rerun, first:!!RUN.first, dose:RUN.dose, plan:(RUN.plan||[]).slice(),
   queue:(RUN.queue||[]).map(function(n){return n.i;}), idx:RUN.idx, pass:RUN.pass,
-  heavy:RUN.heavy||{}, storyT:RUN.storyT||null}));}catch(e){}}
+  heavy:RUN.heavy||{}, storyT:RUN.storyT||null, v2Preview:RUN.v2Intent?true:undefined}));}catch(e){}}
 function relJournalClear(pid){
  if(!relJournalOn()||!pid)return;
  try{if(typeof STORE.remove==='function')STORE.remove(REL_JOURNAL+pid); else STORE.set(REL_JOURNAL+pid,'');}catch(e){}}
@@ -104965,6 +105066,11 @@ function relResume(){
  if(!raw)return false;
  relJournalClear(CURP.id);
  var j=relJournalRead(raw,CURP.id); if(!j)return false;
+ /* V2 authority is session-bound. Legacy journals are unchanged. */
+ if(j.v2Preview===true){
+  if(typeof status==='function')status('Your preview release stopped before it was saved. Open the preview again to select a release.','fail');
+  return false;
+ }
  /* relPick resets every field a run carries, then the run is put back as it
     was journalled, closed, so nothing is drawn and nothing is said */
  relPick(j.queue,j.storyT?{story_t:j.storyT}:null);
@@ -127853,7 +127959,8 @@ function accAccount(){
     since an earlier redesign; the row kept the tutorial-era wording. Found
     in the 23 October cross-repo audit. */
  h+=accGroup('The opening',
-   accAct('Replay the opening','acob',{btn:'Open it'}));
+   accAct('Replay the opening','acob',{btn:'Open it'})
+   +(typeof DEV_SKIP!=='undefined'&&DEV_SKIP?accAct('V2 opening preview','acobv2',{btn:'Open preview'}):''));
  /* PRACTITIONER MODE, round LL: "Add a practitioner mode to the profile."
     Account and not Display, because it changes what a person is in the
     product, a practitioner with clients, and not how the screen looks; and
@@ -128454,6 +128561,10 @@ function accWire(){
  var ob=$('acob'); if(ob)ob.onclick=function(){
   if(typeof sheetShut==='function')sheetShut();
   if(typeof obOpen==='function')obOpen(true);};
+ var obv2=$('acobv2'); if(obv2)obv2.onclick=function(){
+  if(typeof obV2Enabled!=='function'||!obV2Enabled({v2:true}))return;
+  if(typeof sheetShut==='function')sheetShut();
+  if(typeof obOpen==='function')obOpen(true,{v2:true});};
  /* the same three steps and the same setter as the bar menu. Two doors onto
     one setter is not a duplicate: one is for changing it while looking at the
     instrument, the other for finding it when you do not know where it is. */
@@ -135164,11 +135275,296 @@ function obLoopRows(){
  return '<ol class="ob-loopr">'+OB_LOOP.map(function(x){
    return '<li><svg class="ob-loopr-ic" viewBox="0 0 24 24" aria-hidden="true">'+x.ic+'</svg>'
     +'<span class="ob-loopr-n">'+esc(x.nm)+'</span>'
-    +'<span class="ob-loopr-s">'+esc(x.say)+'</span></li>';}).join('')+'</ol>';}
-function obOpen(replay){
+    +'<span class="ob-loopr-s">'+esc(OB.v2Preview?({discover:'Tell your story and decide which patterns fit.',play:'Explore patterns, Body and tools for change.',flow:'Choose a release or ritual and practice at your pace.',embody:'Notice what changes, learn, and return to your story.'}[x.k]||x.say):x.say)+'</span></li>';}).join('')+'</ol>';}
+/* Optional developer V2 opening; normal login and replay are unchanged. */
+function obV2Enabled(options){
+ return !!(options&&options.v2===true&&typeof DEV_SKIP!=='undefined'&&DEV_SKIP
+  &&typeof S!=='undefined'&&S.who===0&&CURP&&typeof PROFILES!=='undefined'
+  &&PROFILES.indexOf(CURP)>=0);
+}
+/* A preview belongs to the exact live record object it opened on. */
+function obV2Context(){return !OB.v2Preview||(obV2Enabled({v2:true})&&CURP===OB.v2Owner);}
+function obV2Stale(){
+ if(obV2Context())return false;
+ if(typeof status==='function')status('The active record changed. Close this preview and open it again.','fail');
+ return true;
+}
+/* A preview is a proposal, never authority to run an unsaved answer. Check
+   the existing bound durable record without moving the store merge base. */
+function obV2ReleaseReady(ids,confirmation){
+ if(!OB.v2Preview)return true;
+ var r=confirmation||OB.commit;
+ if(!obV2Context()||!r||r.ok!==true||r.saved!==true||r.answersSaved!==true||
+  typeof r.t!=='string'||typeof r.text!=='string'||!Array.isArray(ids)||!ids.length||
+  !STORE_BOUND)return false;
+ try{
+  var bytes=STORE.get(PKEY),rows=JSON.parse(bytes),p;
+  if(!Array.isArray(rows))return false;
+  rows=rows.filter(function(x){return x&&x.id===CURP.id;});
+  if(rows.length!==1)return false;
+  var v=validateProfile(rows[0],{stored:true});
+  if(!v.ok)return false; p=v.profile;
+  function exact(q){var es=q.story&&q.story.entries;
+   if(!Array.isArray(es))return false;
+   var found=es.filter(function(e){return e&&e.t===r.t;});
+   if(found.length!==1||found[0].text!==r.text||srcSafe(found[0].text))return false;
+   var o=found[0].ob;if(!o||!Array.isArray(o.yes))return false;
+   return ids.every(function(i){return Number.isSafeInteger(i)&&o.yes.indexOf(i)>=0&&
+    (!Array.isArray(o.no)||o.no.indexOf(i)<0);})?found[0]:false;}
+  var savedEntry=exact(p),liveEntry=exact(CURP);
+  if(!savedEntry||!liveEntry)return false;
+  /* Do not authorize against the saved graph while a newer Journal answer
+     exists only in memory. Refuse until the exact answers reconcile. */
+  /* Stored validation normalizes field insertion order. Compare the exact
+     fields of each row, preserving the Journal's first-answer seat order.
+     Missing, additional or changed answers still require reconciliation. */
+  var sv=savedEntry.verdicts,lv=liveEntry.verdicts;
+  if(sv!==undefined||lv!==undefined){
+   if(!Array.isArray(sv)||!Array.isArray(lv)||sv.length!==lv.length||
+    !sv.every(function(row,j){var live=lv[j];
+     if(!live||typeof live!=='object'||Array.isArray(live))return false;
+     var keys=Object.keys(row);
+     return keys.length===Object.keys(live).length&&keys.every(function(k){
+      return Object.prototype.hasOwnProperty.call(live,k)&&row[k]===live[k];});}))return false;
+  }
+  var g=traceFromRecord(p,[]),edges=traceStorySupportReadEdges(g,p);
+  if(!g||!Array.isArray(g.refused)||g.refused.length||!Array.isArray(edges))return false;
+  return ids.every(function(i){return edges.some(function(e){return e.from==='story:'+r.t&&
+   e.to==='pattern:'+i&&e.edge==='supports'&&e.src==='user_confirmed';});})&&STORE.get(PKEY)===bytes;
+ }catch(e){return false;}
+}
+/* V2 Flow -> Embody uses the exact run this preview opened, never a
+   prior release or a claim inferred from a changed meter. Session only. */
+function obV2ReadReturn(){
+ var t=OB.v2Pending;
+ if(!t||!OB.v2Preview||!obV2Context()||CURP!==t.owner||
+  typeof RUN==='undefined'||RUN.open!==false||RUN.id!==t.id||
+  RUN.storyT!==t.story||RUN.done!==true||RUN.saved!==true||!RUN.mini||RUN.rerun||
+  !Number.isSafeInteger(RUN.reach)||!Number.isSafeInteger(RUN.planN)||
+  RUN.reach<=0||RUN.reach>RUN.planN||!Array.isArray(RUN.queue)||
+  !OB.commit||OB.commit.t!==t.story||typeof t.text!=='string'||OB.commit.text!==t.text||typeof relHitSession!=='function')return null;
+ try{
+  var addrs=RUN.queue.map(function(n){return n.i;});
+  if(!addrs.length||addrs.some(function(i){return !Number.isSafeInteger(i)||t.ids.indexOf(i)<0;}))return null;
+  /* Bind consent and the receipt to one observed storage snapshot. */
+  var bytes=STORE.get(PKEY);
+  if(!obV2ReleaseReady(t.ids,OB.commit)||STORE.get(PKEY)!==bytes)return null;
+  var rows=JSON.parse(bytes);
+  if(!Array.isArray(rows))return null;
+  rows=rows.filter(function(p){return p&&p.id===CURP.id;});
+  if(rows.length!==1)return null;
+  var v=validateProfile(rows[0],{stored:true});
+  if(!v.ok)return null;
+  var live=relHitSession(CURP,t.id),saved=relHitSession(v.profile,t.id);
+  if(!live||!saved||live.executed!==true||saved.executed!==true||
+   live.void||saved.void||STORE.get(PKEY)!==bytes)return null;
+  return {lines:RUN.reach,planned:RUN.planN,addrs:Array.from(new Set(addrs)),run:t.id,
+   confirmation:Object.freeze({ok:true,saved:true,answersSaved:true,t:t.story,text:t.text})};
+ }catch(e){return null;}
+}
+/* V2 Embody host: the Becoming candidate's canonical practice actions,
+   with separate proposal and acceptance. No legacy plan or automatic event. */
+function obV2PracticeRecord(){
+ if(!OB.v2Preview||!OB.open||OB.step!==OB_END||!obV2Context()||!STORE_BOUND)return null;
+ try{
+  var bytes=STORE.get(PKEY),rows=JSON.parse(bytes);
+  if(!Array.isArray(rows))return null;
+  rows=rows.filter(function(p){return p&&p.id===CURP.id;});
+  if(rows.length!==1)return null;
+  var v=validateProfile(rows[0],{stored:true});
+  if(!v.ok||STORE.get(PKEY)!==bytes)return null;
+  return {bytes:bytes,p:v.profile};
+ }catch(e){return null;}
+}
+function obV2PracticeContext(addr){
+ var r=OB.v2Return;
+ if(!r||!r.confirmation||!r.run||!Array.isArray(r.addrs)||
+  !Number.isSafeInteger(addr)||r.addrs.indexOf(addr)<0||!obV2Context())return null;
+ var q=obV2PracticeRecord();
+ if(!q||!obV2ReleaseReady([addr],r.confirmation))return null;
+ try{
+  var a=relHitSession(CURP,r.run),b=relHitSession(q.p,r.run);
+  if(!a||!b||a.executed!==true||b.executed!==true||a.void||b.void||
+   JSON.stringify(CURP.practice)!==JSON.stringify(q.p.practice)||STORE.get(PKEY)!==q.bytes)return null;
+  return q;
+ }catch(e){return null;}
+}
+function obV2Propose(goal,behavior,addr,gesture){
+ if(gesture!==true||!OB.v2Preview||!OB.open||OB.step!==OB_END||
+  OB.v2Proposal||OB.v2Accepted||OB.v2ProposalBlocked)return false;
+ goal=typeof goal==='string'?goal.trim():'';behavior=typeof behavior==='string'?behavior.trim():'';
+ if(!goal||!behavior||goal.length>100||behavior.length>160)return false;
+ var q=obV2PracticeContext(addr);if(!q)return false;
+ var p=CURP,base=JSON.stringify(p.practice),at=new Date().toISOString();
+ var id='v2-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);
+ try{
+  var P=p.practice;
+  function go(act,args){var z=practiceDo(P,act,args,at);if(!z.ok)throw Error('practice refused');P=z.P;}
+  go('goal_create',{id:id+'-g',title:goal});
+  go('behavior_define',{id:id+'-b',goal_id:id+'-g',behavior:behavior});
+  go('protocol_add',{id:id+'-p',class:'behavior',objective_id:id+'-b',target_patterns:['addr:'+addr],
+   steps:[{type:'real_world_action',instruction:behavior}],generated_by:{system:'v2-becoming',model_version:'0'}});
+  var v=validateProfile(Object.assign({},p,{practice:P}));
+  if(!v.ok||CURP!==p||STORE.get(PKEY)!==q.bytes)return false;
+  OB.v2Proposal=Object.freeze({owner:p,run:OB.v2Return.run,addr:addr,goal:goal,behavior:behavior,
+   id:id,base:base,bytes:q.bytes,practice:JSON.stringify(v.profile.practice)});
+  return true;
+ }catch(e){return false;}
+}
+function obV2AcceptProposal(gesture){
+ var t=OB.v2Proposal;
+ if(gesture!==true||!t||OB.v2Accepted||OB.v2ProposalBlocked||!OB.v2Return||
+  t.owner!==CURP||t.run!==OB.v2Return.run)return false;
+ var q=obV2PracticeContext(t.addr);
+ if(!q||q.bytes!==t.bytes||JSON.stringify(CURP.practice)!==t.base){
+  OB.v2Proposal=null;return false;
+ }
+ var p=CURP,prior=p.practice,accepted=null;
+ try{
+  var P=JSON.parse(t.practice),at=new Date().toISOString();
+  var a=practiceDo(P,'protocol_accept',{id:t.id+'-p'},at);if(!a.ok)return false;
+  var b=practiceDo(a.P,'ritual_create',{id:t.id+'-r',protocol_id:t.id+'-p',title:t.goal},at);if(!b.ok)return false;
+  var v=validateProfile(Object.assign({},p,{practice:b.P}));if(!v.ok)return false;
+  if(CURP!==p||!obV2Context()||STORE.get(PKEY)!==q.bytes)return false;
+  accepted=v.profile.practice;
+ }catch(e){return false;}
+ /* One explicit gesture, one attempt. No blind retry on an uncertain save. */
+ OB.v2Proposal=null; OB.v2ProposalBlocked=true;
+ p.practice=accepted;
+ var ok=false;try{ok=!!pSave();}catch(e){}
+ var saved=obV2PracticeRecord(),expected=JSON.stringify(accepted);
+ var confirmed=ok&&CURP===p&&saved?obV2PracticeContext(t.addr):null;
+ if(confirmed&&confirmed.bytes===saved.bytes&&JSON.stringify(saved.p.practice)===expected){
+  OB.v2Accepted=Object.freeze({id:t.id+'-r',goal:t.goal,behavior:t.behavior,addr:t.addr,owner:p,run:t.run,protocol:t.id+'-p',version:1});
+  OB.v2ProposalBlocked=false;return true;
+ }
+ if(CURP===p){p.practice=saved?saved.p.practice:prior;}
+ return false;
+}
+/* One-session V2 execution. The single-step protocol cannot truthfully
+   record partial steps; an unfinished attempt stays interrupted. */
+function obV2PracticeState(){
+ var t=OB.v2Accepted;
+ if(!t||OB.v2ProposalBlocked||t.owner!==CURP||!OB.v2Return||t.run!==OB.v2Return.run)return null;
+ var q=obV2PracticeContext(t.addr);if(!q)return null;
+ var P=q.p.practice,rit=P.rituals.find(function(x){return x.id===t.id;});
+ var ps=P.protocols.filter(function(x){return x.id===t.protocol;}).sort(function(a,b){return b.version-a.version;});
+ var pr=ps[0];
+ if(!rit||!rit.active||rit.protocol_id!==t.protocol||!pr||pr.version!==t.version||
+  pr.status!=='accepted'||pr.target_patterns.pattern_ids.indexOf('addr:'+t.addr)<0)return null;
+ var ev=P.practice_events.filter(function(x){return x.ritual_id===t.id;});
+ if(ev.length>1)return null;
+ var x=ev[0]||null;
+ if(x&&(x.id!==t.id+'-event'||x.protocol_id!==pr.id||x.protocol_version!==pr.version))return null;
+ return {q:q,t:t,event:x,reported:!!(x&&x.evidence_ids.indexOf(t.id+'-effect')>=0)};
+}
+function obV2PracticeAction(action,gesture,expected){
+ if(gesture!==true)return false;
+ var q=obV2PracticeState();if(!q)return false;
+ var x=q.event,t=q.t,from=x?x.status:'none',p=CURP,prior=p.practice;
+ if(expected!==from)return false;
+ var at=new Date().toISOString(),P=q.q.p.practice;
+ try{
+  function go(act,args){var z=practiceDo(P,act,args,at);if(!z.ok)throw Error('practice refused');P=z.P;}
+  if(action==='start'&&from==='none'){
+   go('event_schedule',{id:t.id+'-event',ritual_id:t.id,scheduled_at:at});
+   go('event_move',{id:t.id+'-event',to:'available'});
+   go('event_move',{id:t.id+'-event',to:'started'});
+  }else if(action==='interrupt'&&from==='started')go('event_move',{id:x.id,to:'interrupted'});
+  else if(action==='resume'&&from==='interrupted')go('event_move',{id:x.id,to:'started'});
+  else if(action==='complete'&&from==='started')go('event_move',{id:x.id,to:'completed'});
+  else if(['unchanged','positive','negative'].indexOf(action)>=0&&from==='completed'&&!q.reported){
+   go('evidence_record',{id:t.id+'-effect',source:'user',type:action==='negative'?'negative':'behavioral',
+    dimension:'effect',metric:'self-reported practice effect',
+    notes:action==='unchanged'?'No change reported':action==='positive'?'Positive change reported':'Negative change reported',
+    ritual_id:t.id,protocol_id:t.protocol,practice_event_id:x.id});
+  }else return false;
+  var v=validateProfile(Object.assign({},p,{practice:P}));if(!v.ok)return false;
+  if(CURP!==p||!obV2Context()||STORE.get(PKEY)!==q.q.bytes||
+   JSON.stringify(p.practice)!==JSON.stringify(q.q.p.practice))return false;
+  P=v.profile.practice;
+ }catch(e){return false;}
+ OB.v2ProposalBlocked=true; p.practice=P;
+ var ok=false;try{ok=!!pSave();}catch(e){}
+ var saved=obV2PracticeRecord();
+ var confirmed=ok&&CURP===p&&saved?obV2PracticeContext(t.addr):null;
+ if(confirmed&&confirmed.bytes===saved.bytes&&JSON.stringify(saved.p.practice)===JSON.stringify(P)){
+  OB.v2ProposalBlocked=false;return true;
+ }
+ if(CURP===p)p.practice=saved?saved.p.practice:prior;
+ return false;
+}
+function obV2FocusPractice(){
+ var h=document.getElementById('ob');
+ if(!OB.v2Preview||!OB.open||OB.step!==OB_END||!h)return false;
+ var target=h.querySelector('.obx-slot [data-ob-practice-status], .obx-slot #obv2goal');
+ if(!target)return false;
+ target.focus(); return document.activeElement===target;
+}
+function obV2PracticeHTML(){
+ var q=obV2PracticeState();
+ if(!q)return '<p class="ob-p" role="alert" tabindex="-1" data-ob-practice-status>This practice is no longer current. Review your record before continuing.</p>';
+ var state=q.event?q.event.status:'none';
+ function btn(act,label){return '<button type="button" class="btn" data-ob="v2practice" data-ob-practice="'+act+'" data-ob-from="'+state+'">'+label+'</button>';}
+ var html='<p class="ob-p"><b>Practice accepted.</b> '+esc(q.t.behavior)+'</p>';
+ if(state==='none')return html+'<p class="ob-p" tabindex="-1" data-ob-practice-status>No practice has started.</p>'+btn('start','Start practice');
+ if(state==='started')return html+'<p class="ob-p" tabindex="-1" data-ob-practice-status>Practice started.</p><div class="ob-acts">'+btn('complete','I completed it')+btn('interrupt','Interrupt')+'</div>';
+ if(state==='interrupted')return html+'<p class="ob-p" tabindex="-1" data-ob-practice-status>Practice interrupted.</p>'+btn('resume','Resume practice');
+ if(state==='completed'){
+  html+='<p class="ob-p"'+(q.reported?'':' tabindex="-1" data-ob-practice-status')+'>Completion recorded. No outcome is assumed.</p>';
+  if(q.reported)return html+'<p class="ob-p" tabindex="-1" data-ob-practice-status>Your report was saved.</p>';
+  return html+'<p class="ob-p">What changed, if anything? Optional.</p><div class="ob-acts">'+btn('unchanged','No change')+btn('positive','Positive change')+btn('negative','Negative change')+'</div>';
+ }
+ return html;
+}
+function obV2ProposalHTML(r){
+ if(!r||!r.confirmation)return '';
+ if(OB.v2ProposalBlocked)return '<p class="ob-p" role="alert" tabindex="-1" data-ob-practice-status>The save could not be verified. Reload and review your record before trying again.</p>';
+ if(OB.v2Accepted)return obV2PracticeHTML();
+ var t=OB.v2Proposal;
+ if(t)return '<div class="ob-grid"><p class="ob-p" tabindex="-1" data-ob-practice-status><b>Your goal:</b> '+esc(t.goal)+'</p>'
+  +'<p class="ob-p"><b>Your action:</b> '+esc(t.behavior)+'</p></div>'
+  +'<div class="ob-acts"><button type="button" class="btn pri" data-ob="v2accept">Accept practice</button>'
+  +'<button type="button" class="btn" data-ob="v2decline">Decline</button></div>';
+ return '<p class="ob-p"><b>Choose a practice</b></p>'
+  +'<label class="ob-p" for="obv2addr">Pattern</label><select id="obv2addr">'
+  +r.addrs.map(function(i){return '<option value="'+i+'">'+esc((BY[i]&&BY[i].k)||('Pattern '+i))+'</option>';}).join('')+'</select>'
+  +'<label class="ob-p" for="obv2goal">Your goal</label><input id="obv2goal" type="text" maxlength="100">'
+  +'<label class="ob-p" for="obv2behavior">One action you choose</label><textarea id="obv2behavior" maxlength="160" rows="2"></textarea>'
+  +'<div class="ob-acts"><button type="button" class="btn" data-ob="v2propose">Review practice</button></div>';
+}
+function obV2ReleaseRefused(){
+ if(typeof status==='function')status('The confirmed story could not be verified. Open the preview again before starting a release.','fail');
+}
+function obV2RouteChoices(){
+ return '<div class="ob-acts" role="group" aria-label="Explore the app">'
+  +'<button type="button" class="btn" data-ob-route="discover">Discover: Journal</button>'
+  +'<button type="button" class="btn" data-ob-route="play">Play: Body</button>'
+  +'<button type="button" class="btn" data-ob-route="flow">Flow: Ritual</button>'
+  +'<button type="button" class="btn" data-ob-route="embody">Embody: Knowledge base</button></div>';
+}
+function obV2RouteGo(key){
+ if(!OB.v2Preview||!OB.open||(OB.step!==OB_NSTEPS-1&&OB.step!==OB_END)
+  ||!obV2Context()||typeof setTab!=='function'||typeof TABDEF==='undefined')return false;
+ /* A visible or stale terminal route is not permission to leave an uncertain
+    practice save for another editing surface. Go in remains an escape. */
+ if(OB.step===OB_END&&OB.v2Return&&OB.v2ProposalBlocked)return false;
+ var map={discover:TAB.REFLECT,play:TAB.ENERGY,flow:TAB.RITUAL,embody:TAB.KNOW};
+ if(!Object.prototype.hasOwnProperty.call(map,key))return false;
+ var k=map[key];
+ if(!TABDEF.some(function(t){return t.k===k&&t.sec===key;}))return false;
+ obClose(OB.step===OB_END?'end':'done');
+ if(!obV2Context())return false;
+ setTab(k); return true;
+}
+function obOpen(replay,options){
  var h=document.getElementById('ob'); if(!h)return;
- if(typeof authFunnelStart==='function')authFunnelStart();
+ var returned=options&&options.releaseReturn===true?obV2ReadReturn():null;
+ if(options&&options.releaseReturn===true&&!returned){OB.v2Pending=null;return;}
+ OB.v2Pending=null; OB.v2Return=returned; OB.v2Proposal=null; OB.v2Accepted=null; OB.v2ProposalBlocked=false;
+ if(typeof authFunnelStart==='function'&&!returned)authFunnelStart();
  OB.open=true; OB.step=0; OB.replay=!!replay;
+ OB.v2Preview=obV2Enabled(options); OB.v2Owner=OB.v2Preview?CURP:null;
  OB.pick=null; OB.feel=null; OB.place=null;
  OB.text=''; OB.commit=null; OB.corr=''; OB.fixes=[];
  OB.read=null; OB.fixReads=[]; OB.ans={}; OB.more={}; OB.plan=null;
@@ -135176,6 +135572,7 @@ function obOpen(replay){
  if(OB.draftT){ clearTimeout(OB.draftT); OB.draftT=null; }
  /* F13: a first run resumes where its walk stands, or starts its record */
  obBegin(!!replay);
+ if(returned&&OB.v2Preview){OB.step=OB_END;OB.rec=false;}
  OB.shown=-1;
  if(OB.leaveT){ clearTimeout(OB.leaveT); OB.leaveT=null; }
  h.classList.remove('ob-leaving');
@@ -135213,7 +135610,10 @@ function obPushOut(h){
    it always has. */
 function obClose(how){
  var h=document.getElementById('ob'); if(!h)return;
- var station=JOURNEY_WALK[OB.step]||null, keep=(how==='release');
+ var station=JOURNEY_WALK[OB.step]||null, keep=(how==='release'), stale=!obV2Context();
+ /* Leaving an uncertain practice save is not permission for another write. */
+ var uncertain=!!(OB.v2Preview&&OB.v2Return&&OB.v2ProposalBlocked);
+ if(stale){if(typeof ST_OWN!=='undefined'&&ST_OWN===OB.v2Owner&&typeof ST_TEXT==='string'&&ST_TEXT===OB.text){ST_TEXT=''; ST_PARSED=null; ST_OWN=null;} OB.text=''; OB.read=null; OB.commit=null; OB.plan=null;}
  OB.open=false; h.classList.add('ob-leaving');
  document.body.classList.remove('ob-on');
  if(OB.draftT){ clearTimeout(OB.draftT); OB.draftT=null; }
@@ -135227,7 +135627,7 @@ function obClose(how){
   h.style.display='none'; h.classList.remove('ob-leaving','obx','obx-lit'); h.innerHTML=''; },OB_LEAVE_MS);
  /* EVERY WRITE THAT CAN FAIL REPORTS, unchanged lesson. The hand off saved
     its own walk before it got here and reports its own failure. */
- if(!keep)try{
+ if(!keep&&!stale&&!uncertain)try{
   if(CURP){ if(!CURP.ui||typeof CURP.ui!=='object')CURP.ui={}; CURP.ui.onboarded=true;
    /* THE FIRST RUN ENDS HERE, F13. A draft nobody committed does not outlive
       a leave: the words are the Story tab's pending text for this visit, as
@@ -135245,8 +135645,9 @@ function obClose(how){
    status('This browser would not save. The first run will open again.','fail'); }
  /* THE FIRST RUN ENDED, so the first landing is the person's own reading on
     Summary, once per device. See tabLandFirst in ui/panels.js. */
- if(!keep&&typeof tabLandFirst==='function'){ try{ tabLandFirst(); }catch(e){} }
+ if(!keep&&!stale&&!uncertain&&typeof tabLandFirst==='function'){ try{ tabLandFirst(); }catch(e){} }
  if(typeof render==='function')render();
+ if(uncertain&&typeof status==='function')status('Practice save could not be verified. Reload before making further changes.','fail');
  /* the place is Discover since 23 October, his words: "we're removing the
     word Story. We're keeping the word Discover." A story is still what a
     person writes; only the page's name moved. */
@@ -135307,6 +135708,7 @@ function obWalkData(){
  if(s===OB_END&&was){ w.t=was.t; w.base=was.base; w.door=was.door; }
  return w;}
 function obWalkSave(){
+ if(obV2Stale())return;
  if(!OB.rec||!CURP||typeof journeyWalk!=='function')return;
  if(typeof S!=='undefined'&&S.who!==0)return;
  var name=JOURNEY_WALK[OB.step]; if(!name)return;
@@ -135393,8 +135795,14 @@ function obGiftSay(pl){
    it. Build a ritual is a person choosing what comes next, so the end card
    waits for the next visit instead. */
 function obAfterRelease(){
- if(OB.open||typeof CURP==='undefined'||!CURP||(CURP.ui&&CURP.ui.onboarded))return;
+ if(OB.open||typeof CURP==='undefined'||!CURP)return;
  if(typeof RUN!=='undefined'&&RUN.open)return;
+ if(OB.v2Pending){
+  if(obV2ReadReturn())obOpen(true,{v2:true,releaseReturn:true});
+  else OB.v2Pending=null;
+  return;
+ }
+ if(CURP.ui&&CURP.ui.onboarded)return;
  if(typeof journeyRead!=='function'||journeyRead(CURP).at!=='end')return;
  obOpen(false);}
 addEventListener('click',function(e){
@@ -135434,6 +135842,8 @@ function obEyeCls(s){
    in .obx-in so a short card sits on the optical centre of the screen and a
    long one, the mirror, scrolls from its top. */
 function obCard(eye,title,body,acts){
+ /* The bridge owns its route group here; the terminal card gates its own. */
+ if(OB.v2Preview&&OB.open&&OB.step===OB_NSTEPS-1)body+=obV2RouteChoices();
  return '<div class="ob-card" role="dialog" aria-modal="true" aria-label="'+esc(title)+'">'
   +'<div class="ob-scroll"><div class="obx-in">'
   +'<span class="'+obEyeCls(eye)+' obx-eye">'+esc(eye)+'</span>'
@@ -136174,6 +136584,15 @@ function obMadeMarks(m){
     +'<span class="ob-plan-v">'+x.n+(x.n===1?' line':' lines')+'</span></div>';}).join('')
   +'</div>';}
 function obEndCard(){
+ if(OB.v2Preview&&OB.v2Return){
+  var r=OB.v2Return;OB.made={ok:true,addrs:r.addrs};
+  return obCard('Embody',r.lines===r.planned?'Release saved.':'Partial release saved.',
+   '<p class="ob-p">'+r.lines+' of '+r.planned+' planned lines reached. This run is on your record.</p>'
+   +'<p class="ob-p ob-dim">Notice what changed, if anything. You can choose a ritual in Flow or explore Knowledge in Embody. No outcome is assumed.</p>'
+   +(r.confirmation?obV2ProposalHTML(r):'')
+   +(r.confirmation&&!OB.v2ProposalBlocked?obV2RouteChoices():''),
+   '<button type="button" class="btn pri" data-ob="endin">Go in</button>');
+ }
  var pkt=null, m=null;
  try{ pkt=journeyClaim(JSON.parse(JSON.stringify(CURP))); }catch(e){ pkt=null; }
  if(pkt&&pkt.ok)m=journeyMade(pkt.claim.body);
@@ -136218,6 +136637,7 @@ function obEndCard(){
 /* ---- one listener for the whole sheet ---- */
 addEventListener('click',function(e){
  if(!OB.open)return;
+ if(obV2Stale()){obClose();return;}
  var t=e.target&&e.target.closest?e.target:null; if(!t)return;
  var pk=t.closest?t.closest('[data-obpick]'):null;
  if(pk){
@@ -136246,8 +136666,29 @@ addEventListener('click',function(e){
   obRenderKeep(an); return; }
  var mo=t.closest?t.closest('[data-obmore]'):null;
  if(mo){ OB.more[mo.getAttribute('data-obmore')]=true; obRenderKeep(mo); return; }
+ var route=t.closest?t.closest('[data-ob-route]'):null;
+ if(route){obV2RouteGo(route.getAttribute('data-ob-route')); return;}
  var b=t.closest?t.closest('[data-ob]'):null; if(!b)return;
  var k=b.getAttribute('data-ob');
+ if(k==='v2practice'){
+  if(!OB.v2Preview||OB.step!==OB_END||!e.isTrusted||!b.closest('#ob'))return;
+  var ran=obV2PracticeAction(b.getAttribute('data-ob-practice'),true,b.getAttribute('data-ob-from'));
+  obRender(); obV2FocusPractice();
+  if(!ran&&typeof status==='function')status('The practice action could not be verified.','fail');
+  return;
+ }
+ if(k==='v2propose'||k==='v2accept'||k==='v2decline'){
+  if(!OB.v2Preview||OB.step!==OB_END||!e.isTrusted||!b.closest('#ob'))return;
+  var ok=false;
+  if(k==='v2propose'){
+   var g=document.getElementById('obv2goal'),a=document.getElementById('obv2addr'),v=document.getElementById('obv2behavior');
+   ok=!!(g&&a&&v&&obV2Propose(g.value,v.value,Number(a.value),true));
+  }else if(k==='v2accept')ok=obV2AcceptProposal(true);
+  else{OB.v2Proposal=null;ok=true;}
+  if(ok||k==='v2accept'){obRender(); obV2FocusPractice();}
+  if(!ok&&typeof status==='function')status('The practice was not confirmed. Check your selection and record.','fail');
+  return;
+ }
  if(k==='next'){ OB.step++; obRender(); return; }
  if(k==='back'){ OB.step=Math.max(0,OB.step-1); obRender(); return; }
  if(k==='storydone'){ obStoryDone(); return; }
@@ -136270,18 +136711,28 @@ addEventListener('click',function(e){
   /* the plan's addresses, out of the yes rows only: never every address
      the story read (F5), and never one the person did not say yes to (F4) */
   var pl=OB.plan||obMini(obYesSignal()), ids=(pl&&pl.ok)?pl.addrs:[];
+  if(OB.v2Preview&&!obV2ReleaseReady(ids)){obV2ReleaseRefused();return;}
   /* F13, THE HAND OFF. The walk records it, with what the meter holds at
      this moment, which is how the record will know the release landed; the
      first run is not over, so the sheet steps aside without marking it
      finished, and a reload before the release runs comes back to this card. */
-  if(OB.rec&&ids.length)obHandOff(pl,OB.door,(OB.commit&&OB.commit.ok)?OB.commit.t:null);
+  if(OB.rec&&ids.length){
+   var handed=obHandOff(pl,OB.door,(OB.commit&&OB.commit.ok)?OB.commit.t:null);
+   if(OB.v2Preview&&(handed!==true||!obV2ReleaseReady(ids))){obV2ReleaseRefused();return;}
+  }
   obClose(OB.rec?'release':undefined);
   /* and the entry the mirror committed, so the answer to What changed after
      this release names the story it came from, and mini, because this is the
      run the card just promised and the release screen opens it at the ruled
      size only when told so (M28) */
-  if(ids.length&&typeof relPick==='function')
-   relPick(ids,{mini:true,story_t:(OB.commit&&OB.commit.ok&&OB.commit.t)?OB.commit.t:null});
+  if(OB.v2Preview&&!obV2ReleaseReady(ids)){obV2ReleaseRefused();return;}
+  if(ids.length&&typeof relPick==='function'){
+   relPick(ids,{mini:true,story_t:(OB.commit&&OB.commit.ok&&OB.commit.t)?OB.commit.t:null,v2Preview:OB.v2Preview===true,story_text:OB.v2Preview&&OB.commit?OB.commit.text:null});
+   if(OB.v2Preview&&typeof RUN!=='undefined'&&obV2Context()&&RUN.open&&RUN.id&&
+    OB.commit&&RUN.storyT===OB.commit.t&&RUN.v2Intent&&
+    RUN.v2Intent.text===OB.commit.text)
+    OB.v2Pending=RUN.v2Intent;
+  }
   return;}
  /* THE END CARD IS WHERE THE FIRST RUN FINISHES for everybody who ran its
     release, so the server is told here as well as at the bridge's done
@@ -136315,7 +136766,32 @@ addEventListener('click',function(e){
 /* THE HAND OFF, WRITTEN, F13, for either door. The gift is issued here if no
    pick issued it, the log says the first release started, and the walk holds
    the meter's two counts at this moment. One save, and a failed one is said. */
+/* V2 first-run handoff: stage only the journey field, then use the existing
+   save boundary. A refused save cannot leave a gift/log/walk queued in memory.
+   This is not a new writer or a cross-tab transaction. */
+function obV2HandOff(pl,door,t){
+ var p=CURP, had=Object.prototype.hasOwnProperty.call(p,'journey'), before=p.journey, staged;
+ try{
+  staged=Object.assign({},p);
+  if(had&&before!==undefined)staged.journey=JSON.parse(JSON.stringify(before));
+  var m=p.meter||{},w=(staged.journey&&staged.journey.walk)||{};
+  var gi=journeyGiftIssue(staged,'app');
+  if(!gi.ok||gi.logged===false){obJyFail(gi.why||'gift log refused');return false;}
+  var lg=journeyLog(staged,'first_release_started',null,{lines:pl.lines,places:pl.addrs.length});
+  if(!lg.ok){obJyFail(lg.why);return false;}
+  var r=journeyWalk(staged,'release',{door:door,pick:w.pick,feel:w.feel,place:w.place,t:t,
+   base:{lines:+m.lines||0,unique:Array.isArray(m.unique)?m.unique.length:0}});
+  if(!r.ok){obJyFail(r.why);return false;}
+  if(!obV2Context()||CURP!==p)return false;
+  p.journey=staged.journey;
+  if(obSave()===true)return true;
+ }catch(e){obJyFail('handoff could not be saved');}
+ if(p.journey===staged?.journey){if(had)p.journey=before;else delete p.journey;}
+ return false;
+}
 function obHandOff(pl,door,t){
+ if(obV2Stale())return false;
+ if(OB.v2Preview&&CURP)return obV2HandOff(pl,door,t);
  if(!CURP||typeof journeyWalk!=='function')return false;
  var m=CURP.meter||{}, w=(CURP.journey&&CURP.journey.walk)||{};
  var gi=journeyGiftIssue(CURP,'app'); if(!gi.ok)obJyFail(gi.why);
@@ -136361,6 +136837,7 @@ addEventListener('keydown',function(e){
    first time, are first read. Nothing stands between that text and the
    engine's own parser, and nothing here claims otherwise. */
 function obStoryDone(){
+ if(obV2Stale())return;
  var ta=document.getElementById('obtext'); if(!ta)return;
  var v=ta.value; OB.text=v;
  if(v.trim().split(/\s+/).filter(Boolean).length<3)return;
@@ -136378,10 +136855,12 @@ function obStoryDone(){
    third copy of it. The text is set again from OB.text, so what is committed
    is exactly the story the mirror showed. ---- */
 function obCommit(){
+ if(obV2Stale())return;
  if(!OB.text||!OB.text.trim()){ OB.step=7; obRender(); return; }
  ST_TEXT=OB.text; ST_PARSED=parseStory(OB.text); ST_OWN=CURP||null; OB.plan=null;
- var r=stCommit();
+ var owner=CURP, r=stCommit();
  OB.commit=r;
+ if(r&&r.ok)r.answersSaved=false;
  /* THE TAPS AND THE ANSWERS WRITE TO THE REAL PROFILE THE WAY THE STORY TAB
     ALREADY DOES: the same entry, the same CURP.story.entries array, the same
     pSave, never a second store. A tap is kept as exactly what it is, a tap,
@@ -136389,19 +136868,41 @@ function obCommit(){
     yes and no are node ids, the decline record F11 will read; fixes are the
     corrections, word for word. */
  try{
-  if(r&&r.ok&&CURP&&CURP.story&&CURP.story.entries&&CURP.story.entries.length){
-   var ent=CURP.story.entries[CURP.story.entries.length-1];
-   ent.ob={pick:OB.pick,feel:OB.feel,place:OB.place,
+  if(r&&r.ok&&r.t&&CURP===owner&&CURP&&CURP.story&&Array.isArray(CURP.story.entries)){
+   var matches=CURP.story.entries.filter(function(e){return e&&e.t===r.t&&e.text===r.text;});
+   if(matches.length!==1){obJyFail('story identity changed'); OB.step=7; obRender(); return;}
+   var ent=matches[0];
+   if(OB.v2Preview&&(r.saved!==true||!obV2Context())){
+    obJyFail('story save or preview context unverified'); OB.step=7; obRender(); return;}
+   var hadOb=Object.prototype.hasOwnProperty.call(ent,'ob'), priorOb=ent.ob;
+   var guarded=!!OB.v2Preview, hadJourney=Object.prototype.hasOwnProperty.call(owner,'journey'), priorJourney=owner.journey;
+   var stagedJourney, staged=false, nextOb={pick:OB.pick,feel:OB.feel,place:OB.place,
     yes:obYes().map(function(n){return n.i;}),no:obNo().map(function(n){return n.i;})};
-   if(OB.fixes.length)ent.ob.fixes=OB.fixes.slice();
-   /* F13: how many places were confirmed and how many refused, by count */
-   if(OB.rec){
-    if(ent.ob.yes.length)obJy('story_signal_confirmed',null,{yes:ent.ob.yes.length});
-    if(ent.ob.no.length)obJy('story_signal_rejected',null,{no:ent.ob.no.length});}
-   if(!pSave()&&typeof status==='function')
+   if(OB.fixes.length)nextOb.fixes=OB.fixes.slice();
+   /* V2 answer + its journey log share the existing save. Stage log changes
+      so a refused save cannot leave phantom confirmations for a later retry. */
+   try{
+    if(guarded&&OB.rec&&(nextOb.yes.length||nextOb.no.length)){
+     stagedJourney=hadJourney&&priorJourney!==undefined?JSON.parse(JSON.stringify(priorJourney)):undefined;
+     owner.journey=stagedJourney; staged=true;
+    }
+    ent.ob=nextOb;
+    /* F13: how many places were confirmed and how many refused, by count */
+    var logsOk=true;
+    if(OB.rec){
+     if(ent.ob.yes.length){if(obJy('story_signal_confirmed',null,{yes:ent.ob.yes.length})===false)logsOk=false;}
+     if(ent.ob.no.length){if(obJy('story_signal_rejected',null,{no:ent.ob.no.length})===false)logsOk=false;}}
+    if(!guarded||(logsOk&&obV2Context()&&CURP===owner))r.answersSaved=!!pSave();
+   }catch(e){if(!guarded)throw e;}
+   if(guarded&&!r.answersSaved){
+    if(hadOb)ent.ob=priorOb;else delete ent.ob;
+    if(staged){if(hadJourney)owner.journey=priorJourney;else delete owner.journey;}
+   }
+   if(!r.answersSaved&&typeof status==='function')
     status('This browser would not save. The story is in the field and its answers are not.','fail');}
  }catch(e){}
  OB.step=7; obRender();}
+
 /* an answer redraws the card and keeps the person where they were: the
    scroll position, and focus on the same control, so a keyboard user is not
    thrown back to the top of the sheet. */
@@ -141551,5 +142052,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010673763"></div>
+<div id="eof" hidden data-len="010703302"></div>
 </body></html>
