@@ -707,7 +707,7 @@ function obV2ReleaseReady(ids,confirmation){
    return ids.every(function(i){return Number.isSafeInteger(i)&&o.yes.indexOf(i)>=0&&
     (!Array.isArray(o.no)||o.no.indexOf(i)<0);})?found[0]:false;}
   var savedEntry=exact(p),liveEntry=exact(CURP);
-  if(!savedEntry||!liveEntry)return false;
+  if(!savedEntry||!liveEntry||JSON.stringify(savedEntry.placed||null)!==JSON.stringify(liveEntry.placed||null))return false;
   /* V2 must not offer or continue a release when another story explicitly
      rejects an address. Match Avatar's current conflict rule; the exact
      confirmed source story is still mandatory. Keep V1 unchanged. */
@@ -730,10 +730,11 @@ function obV2ReleaseReady(ids,confirmation){
      return keys.length===Object.keys(live).length&&keys.every(function(k){
       return Object.prototype.hasOwnProperty.call(live,k)&&row[k]===live[k];});}))return false;
   }
-  var g=traceFromRecord(p,[]),edges=traceStorySupportReadEdges(g,p);
-  if(!g||!Array.isArray(g.refused)||g.refused.length||!Array.isArray(edges))return false;
-  return ids.every(function(i){return edges.some(function(e){return e.from==='story:'+r.t&&
-   e.to==='pattern:'+i&&e.edge==='supports'&&e.src==='user_confirmed';});})&&STORE.get(PKEY)===bytes;
+  function exactGraph(q){
+   var g=traceFromRecord(q,[]),edges=traceStorySupportReadEdges(g,q);
+   return !!(g&&Array.isArray(g.refused)&&!g.refused.length&&Array.isArray(edges)&&ids.every(function(i){return edges.some(function(e){return e.from==='story:'+r.t&&e.to==='pattern:'+i&&e.edge==='supports'&&e.src==='user_confirmed';});}));
+  }
+  return exactGraph(p)&&exactGraph(CURP)&&STORE.get(PKEY)===bytes;
  }catch(e){return false;}
 }
 /* V2 Flow -> Embody uses the exact run this preview opened, never a
