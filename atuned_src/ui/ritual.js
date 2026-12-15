@@ -1562,6 +1562,12 @@ function ritV2Rows(p){
    if(ev&&ev.status==='interrupted')actions.push('resume');
    if(ev&&ev.status==='completed'&&ev.protocol_version===pr.version&&!report)actions.push('unchanged','positive','negative');
   }
+  /* Stopping does not grant permission to continue. A version-changed
+     event can be skipped before it starts or interrupted once started. */
+  if(ev&&pending.length===1&&ev.protocol_id===pr.id&&(!consent||!valid||!r.active)){
+   if(ev.status==='scheduled'||ev.status==='available')actions.push('skip');
+   else if(ev.status==='started')actions.push('interrupt');
+  }
   /* Schedule pause is distinct from interrupting a running practice. Never
      silently abandon an existing event or create one when a schedule resumes. */
   if(consent&&valid&&!pending.length){
