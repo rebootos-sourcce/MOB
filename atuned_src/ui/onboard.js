@@ -663,11 +663,27 @@ function obV2GraphReady(owner,ids){
   var v=validateProfile(rows[0],{stored:true});if(!v.ok)return false;
   function confirmed(p){
    var g=traceFromRecord(p,[]);
-   if(!g||!Array.isArray(g.refused)||g.refused.length)return false;
+   if(!g||!Array.isArray(g.refused)||g.refused.length)return null;
    var edges=traceStorySupportReadEdges(g,p);
-   return Array.isArray(edges)&&ids.every(function(i){return AVATAR_GRAPH.storyVerdict(p,String(i),edges)==='confirmed';});
+   if(!Array.isArray(edges)||!ids.every(function(i){return AVATAR_GRAPH.storyVerdict(p,String(i),edges)==='confirmed';}))return null;
+   return edges.filter(function(e){return e&&e.edge==='supports'&&e.src==='user_confirmed'&&typeof e.from==='string'&&e.from.indexOf('story:')===0;});
   }
-  return confirmed(owner)&&confirmed(v.profile)&&STORE.get(PKEY)===bytes;
+  var live=confirmed(owner),saved=confirmed(v.profile);
+  if(!live||!saved)return false;
+  function source(p,key){
+   var rows=p.story.entries.filter(function(e){return 'story:'+e.t===key;});
+   return rows.length===1?rows[0]:null;
+  }
+  // Both records must hold at least one matching exact source for each
+  // address, not merely two unrelated yes answers for the same pattern.
+  return ids.every(function(i){
+   return live.some(function(e){
+    if(e.to!=='pattern:'+i||!saved.some(function(x){return x.from===e.from&&x.to===e.to;}))return false;
+    var a=source(owner,e.from),b=source(v.profile,e.from);
+    return !!(a&&b&&a.text===b.text&&!srcSafe(a.text)&&
+     JSON.stringify(a.placed||null)===JSON.stringify(b.placed||null));
+   });
+  })&&STORE.get(PKEY)===bytes;
  }catch(e){return false;}
 }
 function obV2ReleaseReady(ids,confirmation){
