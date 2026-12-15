@@ -77,12 +77,21 @@ assert not missing, 'no dist name for '+repr(missing)+': add it to OUT'
 SCRIPTS = {'quiz.html':  [('<script src="../engine.js"></script>', eng, 'engine.js')],
            'index.html': [('<script src="../atuned_src/ui/uni.js"></script>', uni, 'uni.js')]}
 
+# PRODUCT.HTML IS A PASSTHROUGH, 15 December. The owner handed over a
+# finished, already self-contained product page (its own inline style, no
+# tokens.css link, no sibling script) and said ship it as is, temporary or
+# not. It carries no design-system link to inline, so it is exempt from the
+# tokens.css assertion below; it still has to pass the no-sibling-left check
+# at the bottom like every other page.
+PASSTHROUGH = {'product.html'}
+
 built = {}
 for src in SRC:
     h = (here/src).read_text(encoding='utf-8')
-    assert '<link rel="stylesheet" href="tokens.css">' in h, src+' does not link tokens.css'
-    h = h.replace('<link rel="stylesheet" href="tokens.css">',
-                  '<style>\n/* tokens.css, inlined by BUILD-single.sh */\n'+css+'</style>')
+    if src not in PASSTHROUGH:
+        assert '<link rel="stylesheet" href="tokens.css">' in h, src+' does not link tokens.css'
+        h = h.replace('<link rel="stylesheet" href="tokens.css">',
+                      '<style>\n/* tokens.css, inlined by BUILD-single.sh */\n'+css+'</style>')
     for tag, body, name in SCRIPTS.get(src, []):
         assert tag in h, src+' is missing '+tag
         h = h.replace(tag, '<script>\n/* '+name+', inlined by BUILD-single.sh */\n'
