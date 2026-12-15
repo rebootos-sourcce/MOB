@@ -871,8 +871,8 @@ function obV2PracticeHTML(){
  if(state==='started')return html+'<p class="ob-p" tabindex="-1" data-ob-practice-status>Practice started.</p><div class="ob-acts">'+btn('complete','I completed it')+btn('interrupt','Interrupt')+'</div>';
  if(state==='interrupted')return html+'<p class="ob-p" tabindex="-1" data-ob-practice-status>Practice interrupted.</p>'+btn('resume','Resume practice');
  if(state==='completed'){
-  html+='<p class="ob-p" tabindex="-1" data-ob-practice-status>Completion recorded. No outcome is assumed.</p>';
-  if(q.reported)return html.replace(' tabindex="-1" data-ob-practice-status','')+'<p class="ob-p" tabindex="-1" data-ob-practice-status>Your report was saved.</p>';
+  html+='<p class="ob-p"'+(q.reported?'':' tabindex="-1" data-ob-practice-status')+'>Completion recorded. No outcome is assumed.</p>';
+  if(q.reported)return html+'<p class="ob-p" tabindex="-1" data-ob-practice-status>Your report was saved.</p>';
   return html+'<p class="ob-p">What changed, if anything? Optional.</p><div class="ob-acts">'+btn('unchanged','No change')+btn('positive','Positive change')+btn('negative','Negative change')+'</div>';
  }
  return html;
