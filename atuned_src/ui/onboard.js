@@ -874,6 +874,8 @@ function obPushOut(h){
 function obClose(how){
  var h=document.getElementById('ob'); if(!h)return;
  var station=JOURNEY_WALK[OB.step]||null, keep=(how==='release'), stale=!obV2Context();
+ /* Leaving an uncertain practice save is not permission for another write. */
+ var uncertain=!!(OB.v2Preview&&OB.v2Return&&OB.v2ProposalBlocked);
  if(stale){if(typeof ST_OWN!=='undefined'&&ST_OWN===OB.v2Owner&&typeof ST_TEXT==='string'&&ST_TEXT===OB.text){ST_TEXT=''; ST_PARSED=null; ST_OWN=null;} OB.text=''; OB.read=null; OB.commit=null; OB.plan=null;}
  OB.open=false; h.classList.add('ob-leaving');
  document.body.classList.remove('ob-on');
@@ -888,7 +890,7 @@ function obClose(how){
   h.style.display='none'; h.classList.remove('ob-leaving','obx','obx-lit'); h.innerHTML=''; },OB_LEAVE_MS);
  /* EVERY WRITE THAT CAN FAIL REPORTS, unchanged lesson. The hand off saved
     its own walk before it got here and reports its own failure. */
- if(!keep&&!stale)try{
+ if(!keep&&!stale&&!uncertain)try{
   if(CURP){ if(!CURP.ui||typeof CURP.ui!=='object')CURP.ui={}; CURP.ui.onboarded=true;
    /* THE FIRST RUN ENDS HERE, F13. A draft nobody committed does not outlive
       a leave: the words are the Story tab's pending text for this visit, as
@@ -906,8 +908,9 @@ function obClose(how){
    status('This browser would not save. The first run will open again.','fail'); }
  /* THE FIRST RUN ENDED, so the first landing is the person's own reading on
     Summary, once per device. See tabLandFirst in ui/panels.js. */
- if(!keep&&!stale&&typeof tabLandFirst==='function'){ try{ tabLandFirst(); }catch(e){} }
+ if(!keep&&!stale&&!uncertain&&typeof tabLandFirst==='function'){ try{ tabLandFirst(); }catch(e){} }
  if(typeof render==='function')render();
+ if(uncertain&&typeof status==='function')status('Practice save could not be verified. Reload before making further changes.','fail');
  /* the place is Discover since 23 October, his words: "we're removing the
     word Story. We're keeping the word Discover." A story is still what a
     person writes; only the page's name moved. */
