@@ -1,5 +1,9 @@
 # What's running
 
+**Awareness now reads shadow, built and shipped. 17 Dec, night.** His own words: awareness narrows under stress, SQ and DQ pull it toward one fetter instead of the whole architecture, same way shadow already drains Will. Y (Awareness) used only It and dist before tonight, no shadow term at all, confirmed by the audit below. Fix reuses the exact DQ/14 clamp Vitality (X) already uses, multiplied onto the existing Y formula: zero shadow reads Y exactly as before, shadow at its ceiling narrows Y toward zero regardless of It/dist. Radiance and the biofield (the X,Y,Z vector length) inherit this for free, no separate wiring. `tests/engine.js` 9480/0, `tools/products.js` clean, committed and pushed, `ca7aee0ca`.
+
+**The visual board, not this file, is where he looks. 17 Dec, night.** He said plainly this markdown file does not help him, he is visual, and tonight's real work was missing from the boards he actually watches. Correct: `boards/status.json` (-> atuned.world/status) had nothing from tonight. Added both real shipped fixes there now ("Awareness reads shadow", "Domain and archetype remember their name"), both live. This file stays the durable git record for traceability, per CLAUDE.md; the board is where he looks.
+
 **Top-down intelligence layer audit, his own framing checked against the real code. 17 Dec, night.** He asked whether coherence, shadow, DQ, harmonics and the celestial-to-nerve chain are actually wired the way he described them. Two seats (engineering, systems) checked each claim against the code independently, both landed on the same two breaks.
 
 - **Coherence as a driver: real.** CQ feeds Expression, the tier word, benign/malignant, the governance quadrant, lit character seats and achievement gates. It does not drive Shadow.
