@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 ---
 ## Live now
 Atüned is an instrument that reads where a story sits in the body. You tell it a story, and it shows where that story sits in your body and what it costs. Open it at https://atuned.world
@@ -12,6 +12,7 @@ Every place on the body now carries one word, the same word everywhere.
 The downloadable build stays under two and a tenth megabytes, one file, nothing it fetches.
 A new climb on the Compass page marks each level you finish, and the mark never goes dark.
 Ritual week is drawn again, your rituals laid out under the days of the week.
+Awareness, the dial for how open your focus stays, now narrows under shadow, the same way vitality and will already did.
 
 ## Being built
 - The Dashboard: its bottom row, drawn again.
