@@ -1,5 +1,18 @@
 # What's running
 
+**GPT scrub, 17 Dec: his own ask, real 4-pass check across GitHub, nothing new to integrate.** Lance asked for a deep review of everything GPT has produced this week, code only, marketing ignored. Checked every branch GPT touched since 10 Dec, diffed each against main, read the two live ones closely, cross-checked against what this board already had right.
+
+Found: **GPT's last code push to this repo (MOB) was 15 Dec, about 43 hours before this check.** Nothing since. Its activity since 16 Dec (confirmed in the Reboot-OS mailbox) is a different, marketing/production track, correctly out of scope per his own instruction and on a different repo.
+
+What exists from GPT this week, branch by branch:
+- `source/architecture-consolidation-20261215` (R005-R016): 59 files, all isolated sandbox scripts under `docs/source-architecture/`, never touching the real engine. Proof of concept only, no PR.
+- `v2/integration-review-r028` (R028-R070, PR #352, "DO NOT MERGE"): the one branch that touches real product code (`atuned_src/engine`, `atuned_src/ui`, `source.html`, `engine.js`). GPT's own numbers on it: 38/60 fixed, 15/30 strict, 0/6 certified. Not ready by its own account. Currently shows a real merge conflict against main, but since it's self-labeled do-not-merge, that's not blocking anything live.
+- `v2/source-orchestration-20261214` (PR #351): the earlier round of the same effort, already superseded by R028-R070 above. Its own CI passed clean.
+
+Already-known items (the two V2-only regressions assigned to GPT, the two pre-existing-on-main ones, the isolated test-branch ritual tracking) are unchanged and already correct above and below. Nothing here moves them.
+
+**Bottom line: nothing to merge, nothing broken, nothing urgent.** What looked like heavy background activity this week was real, but it stopped two days ago and the board already reflected it correctly.
+
 **SUPERSEDED, 15 Dec: the 14 Dec product page (`d760bea3`, graded D in review) is gone.** You handed over a finished replacement yourself and said ship it as is, temporary or not. See "Product page, 15 Dec" below for what's live now. Nothing from the D-graded draft is on the site or needs further review; the design-pass thread on it is closed, not pending.
 
 **Release generator P0, his review against his own 12 rules, fixed and pushed, 14 Dec, commit `1f5884e8`.** He sent a screenshot ("I am mildly worried in my solar plexus when I cannot feel anyone near, as if I must keep quiet") with a 12-rule spec for what a release line should read like. Traced it to the one function that writes every generated line, `c3Gen` in `atuned_src/engine/data/cards.js`. Fixed the two cleanest, highest-confidence violations: the manufactured degree word ("mildly," "subtly," "lightly," and the same trick at every band) is gone everywhere, not just on the two axes that already dropped it; and the identity clause no longer hedges with "as if," it states the belief directly ("convinced it is mine to fix," "certain I am too much"). `tests/relflagship.js` re-pinned to the new hash, 77/0; `tests/engine.js` 9480/0; products clean; pushed to main and the backup branch.
