@@ -42,6 +42,8 @@
     ]},
     {"name": "Imprints show the sentence, not just the pill", "status": "live"},
     {"name": "CQX, Source AI at full quality", "status": "held"},
+    {"name": "Awareness reads shadow", "status": "live"},
+    {"name": "Domain and archetype remember their name", "status": "live"},
     {"name": "Harmonic", "status": "building", "done": 9, "total": 12, "items": [
       "Aura drawn from the auric field",
       "Torus and aura on one physics model",

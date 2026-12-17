@@ -215,7 +215,9 @@ var PCT_KIND={
     over the root of three */
  vitality:  {lo:0, hi:1, src:'engine/compute.js', find:'const X=clamp((1-S.charge.Apathy/10)*.3+(1-clamp(DQ/14,0,1))*.7,0,1);',
              say:'vitality'},
- awareness: {lo:0, hi:1, src:'engine/compute.js', find:'const Y=clamp((It/10)*.6+(1-dist/10)*.4,0,1);',
+ /* narrows under shadow since 17 December, his ruling: DQ scales down
+    whatever It and dist would otherwise give it */
+ awareness: {lo:0, hi:1, src:'engine/compute.js', find:'const Y=clamp(((It/10)*.6+(1-dist/10)*.4)*(1-clamp(DQ/14,0,1)),0,1);',
              say:'awareness'},
  will:      {lo:0, hi:1, src:'engine/compute.js', find:'const Z=clamp((Ig/10)*(1-SQm/10),0,1);',
              say:'will'},

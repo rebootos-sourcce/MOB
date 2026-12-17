@@ -812,7 +812,16 @@ function compute(){
  const benign=complete?CQ>=50:null;
  const malig=complete?(benign?0:Math.round((50-CQ)/50*100)):null;
  const X=clamp((1-S.charge.Apathy/10)*.3+(1-clamp(DQ/14,0,1))*.7,0,1);
- const Y=clamp((It/10)*.6+(1-dist/10)*.4,0,1);
+ /* AWARENESS NARROWS UNDER SHADOW, ruled 17 December, his words: "Awareness
+    is directly affected by the SQ and DQ. Awareness narrows as we build up
+    stress... it narrows pattern recognition in favor of internal management
+    between thoughts and feelings," instead of staying open to the whole
+    architecture. Will and Vitality already read shadow this way, Z against
+    SQm and X against DQ two lines above; Awareness read neither. The same
+    DQ/14 clamp X already uses now scales what Y would otherwise read, so a
+    field carrying no shadow reads Y exactly as it did before this line, and
+    a field at DQ's ceiling narrows Y toward zero whatever It and dist say. */
+ const Y=clamp(((It/10)*.6+(1-dist/10)*.4)*(1-clamp(DQ/14,0,1)),0,1);
  const Z=clamp((Ig/10)*(1-SQm/10),0,1);
  const radiance=Math.sqrt(X*X+Y*Y+Z*Z)/Math.sqrt(3);
  const af=affinity();
