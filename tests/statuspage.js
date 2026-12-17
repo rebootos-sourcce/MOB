@@ -88,6 +88,7 @@ const PLANTS = [
   ['an item with markup', {...good, done: 1, total: 2, items: ['<i>Nerve</i> paths', 'Body legend']}],
   ['an item that is not a string', {...good, done: 1, total: 2, items: ['Nerve paths', 7]}],
   ['a repeated item', {...good, done: 1, total: 2, items: ['Nerve paths', 'nerve paths']}],
+  ['now that is not a boolean', {...good, now: 'yes'}],
 ];
 for (const [what, m] of PLANTS) {
   const bad = S.check(one(m), NAMES);
@@ -97,6 +98,10 @@ ok(S.check({updated: '12 Dec', modules: [good]}, NAMES).length > 0, 'the check p
 ok(S.check({updated: '2026-12-12', modules: [good, good]}, NAMES).length > 0, 'the check passed two modules with one name');
 ok(S.check({updated: '2026-12-12', modules: [good], extra: 1}, NAMES).length > 0, 'the check passed an unknown top level key');
 ok(S.check(one(good), NAMES).length === 0, 'the check refused a clean module: ' + S.check(one(good), NAMES).join('; '));
+const four = {updated: '2026-12-12', modules: [0, 1, 2, 3].map(i => ({...good, name: 'Body map ' + i, now: true}))};
+ok(S.check(four, NAMES).length > 0, 'the check passed four modules carrying now true, past the cap of three');
+const three = {updated: '2026-12-12', modules: [0, 1, 2].map(i => ({...good, name: 'Body map ' + i, now: true}))};
+ok(S.check(three, NAMES).length === 0, 'the check refused three modules carrying now true, which is the cap he set: ' + S.check(three, NAMES).join('; '));
 console.log('  ' + PLANTS.length + ' planted modules and 3 planted files, each refused');
 
 console.log('--- 2. the deny list is the digest\'s own ---');
@@ -197,6 +202,34 @@ ok(/document\.addEventListener\('keydown'[\s\S]*?Escape/.test(html), 'the list h
 ok(/@media \(hover:hover\)\{\.mod\.has-items[^{]*:hover \.pop\{display:block\}/.test(html) && /button\.num:focus-visible\) \.pop\{display:block\}/.test(html),
   'the list does not open on hover and on keyboard focus as well as on a press');
 console.log('  ' + listed + ' modules list their items, each one checked item by item');
+
+console.log('--- 8. right now, capped at three, 17 December ---');
+ok(!data.modules.some(m => m.now === true) ? /Nothing pinned to Right now/.test(html) : true,
+  'boards/status.json has nothing pinned, and the page does not say so');
+const pinnedData = {updated: '2026-12-12', modules: [
+  {...good, name: 'Body map', now: true, done: 1, total: 2, items: ['Nerve paths', 'Body legend']},
+  {name: 'Compass', status: 'building', now: true},
+  {name: 'Harmonic', status: 'building', now: true, done: 2, total: 2, items: ['Torus', 'Hum']},
+  {name: 'Avatar', status: 'partial'},
+]};
+ok(S.check(pinnedData, NAMES).length === 0, 'three pinned modules, at the cap, were refused: ' + S.check(pinnedData, NAMES).join('; '));
+const pinnedHtml = S.render(pinnedData, {});
+const nowSection = (pinnedHtml.match(/<section class="now"[\s\S]*?<\/section>/) || [''])[0];
+ok(nowSection.includes('Body map') && nowSection.includes('Compass') && nowSection.includes('Harmonic'), 'the right now strip is missing a pinned module');
+ok(!nowSection.includes('Avatar'), 'the right now strip drew a module that was not pinned');
+ok(/On: Body legend/.test(nowSection), 'a pinned module with an open item does not say which one it is on');
+ok(/No steps listed yet\./.test(nowSection), 'a pinned module with no count at all does not say it has no steps');
+ok(/Last step done, closing out\./.test(nowSection), 'a pinned module finished to its own total does not say so');
+ok(/<span class="pct">50%<\/span>/.test(nowSection), 'a pinned module does not show its own percent in the strip');
+const idleHtml = S.render({updated: '2026-12-12', modules: [good]}, {});
+ok(/Nothing pinned to Right now/.test(idleHtml), 'a file with nothing pinned does not say so plainly');
+ok(!/<section class="now"[\s\S]*?Avatar/.test(idleHtml), 'the idle strip drew a module card');
+for (const h of [pinnedHtml, idleHtml]) {
+  const t = S.visibleText(h);
+  const lk = S.leaks(t, NAMES);
+  ok(lk.length === 0, 'the right now strip leaks ' + lk.join(', '));
+}
+console.log('  at most three pinned, each with its percent and its open step, nothing drawn past the cap');
 
 console.log('\nstatuspage: ' + PASS + ' passed, ' + FAIL + ' failed');
 process.exit(FAIL ? 1 : 0);

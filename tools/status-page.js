@@ -38,10 +38,27 @@
    thing it counts. A module with no count shows no number.
 
    WHAT MAY REACH THE PAGE. A module name, a status word from VOCAB, a
-   count, and the names of the items that count is made of. The schema is
-   closed: an unknown key is refused by name rather
+   count, the names of the items that count is made of, and whether it is
+   one of the handful being worked right now. The schema is closed: an
+   unknown key is refused by name rather
    than ignored, so a "note" field cannot be added and quietly published
    before this script and tests/statuspage.js are taught what it may say.
+
+   RIGHT NOW, 17 December. He asked to see, at a glance, what is actually
+   being worked on, where it stands, and its percent, capped at three
+   things at once so the page never reads as a dozen threads running loose.
+   "now": true on a module pins it to a Right now strip at the top of the
+   page, reusing the exact same name, status, done, total and items a
+   module already carries rather than a second record that could drift
+   from the first. At most NOW_MAX modules may carry it, checked here so a
+   fourth is refused rather than silently drawn past the limit he set. A
+   pinned module's current step is read off its own items: the first one
+   past done, the same list a card's own popover already shows, never a
+   second hand typed line that could say something the items disagree
+   with. A module with no items, or no count at all, still pins, it only
+   loses the per step line and shows its percent or its bare status. No
+   module pinned at all is a real state, not an error, and the page says
+   so plainly rather than drawing an empty strip.
    Every name is held to a short character allowlist, and refused if it
    carries a pull request number, a term from DENY, or a person's name.
    DENY is .github/workflows/whats-running-discord.yml's own list, matched
@@ -107,7 +124,8 @@ const DENY = ['need you', 'ruled', 'Reboot-OS', 'Rapid Release', 'Mysterium', 'b
 const NAMES_FIXED = ['Powell', 'Claude', 'Jim', 'Emmy', 'Alexander', 'Anthropic', 'ChatGPT'];
 
 const KEYS_TOP = ['updated', 'modules'];
-const KEYS_MOD = ['name', 'status', 'done', 'total', 'items'];
+const KEYS_MOD = ['name', 'status', 'done', 'total', 'items', 'now'];
+const NOW_MAX = 3;
 const FEEDBACK_URL = 'https://discord.gg/VRP8NApj2d';
 const NAME_OK = /^[A-Za-z0-9][A-Za-z0-9 ,'()&+./-]{1,47}$/;
 
@@ -150,6 +168,7 @@ function check(data, names) {
   }
   if (!Array.isArray(data.modules) || !data.modules.length) { bad.push('modules must be a list with at least one module'); return bad; }
   const seen = new Set();
+  let nowCount = 0;
   data.modules.forEach((m, i) => {
     const at = 'module ' + (i + 1);
     if (!m || typeof m !== 'object' || Array.isArray(m)) { bad.push(at + ' is not an object'); return; }
@@ -182,7 +201,12 @@ function check(data, names) {
         mine.add(it.toLowerCase());
       });
     }
+    if ('now' in m) {
+      if (typeof m.now !== 'boolean') bad.push(at + ' has now ' + JSON.stringify(m.now) + ', and now must be true or false');
+      else if (m.now) nowCount++;
+    }
   });
+  if (nowCount > NOW_MAX) bad.push(nowCount + ' modules carry now true, and at most ' + NOW_MAX + ' may run at once');
   return bad;
 }
 
@@ -255,6 +279,43 @@ function card(m, i) {
     + '</article>';
 }
 
+/* The one line under a pinned module: its next open item, read off the
+   same items a card's popover shows, never a second hand typed line. A
+   module with no items, or finished its last one, says so instead of a
+   step. */
+function nowStep(m) {
+  if (Array.isArray(m.items) && m.items.length) {
+    if (m.done < m.total) return 'On: ' + esc(m.items[m.done]);
+    return 'Last step done, closing out.';
+  }
+  return 'done' in m ? '' : 'No steps listed yet.';
+}
+
+/* A Right now strip, at most NOW_MAX modules, his 17 December ask: he
+   wants to see what is being worked this moment, where it stands, and
+   its percent, in one glance, capped so it never reads as a crowd. */
+function nowStrip(data) {
+  const pinned = data.modules.filter(m => m.now === true);
+  if (!pinned.length) {
+    return '<section class="now" aria-label="Right now"><h2 class="nowh">Right now</h2>'
+      + '<p class="idle">Nothing pinned to Right now. The next real work waits on a go ahead.</p></section>';
+  }
+  return '<section class="now" aria-label="Right now"><h2 class="nowh">Right now</h2><div class="nowgrid">'
+    + pinned.map(m => {
+      const counted = 'done' in m;
+      const pct = counted ? Math.round(100 * m.done / m.total) : null;
+      return '<article class="nowcard" data-status="' + m.status + '">'
+        + '<div class="mh"><h3>' + esc(m.name) + '</h3>' + pill(m.status) + '</div>'
+        + (counted
+          ? '<div class="num"><span class="pct">' + pct + '%</span><span class="of">' + m.done + ' of ' + m.total + '</span></div>'
+            + '<div class="bar" role="img" aria-label="' + pct + ' percent"><i style="width:' + pct + '%;background:' + VOCAB[m.status].colour + '"></i></div>'
+          : '<div class="num"><span class="none">No count</span></div><div class="bar"></div>')
+        + '<p class="step">' + nowStep(m) + '</p>'
+        + '</article>';
+    }).join('')
+    + '</div></section>';
+}
+
 /* The whole page as one string. data must already have passed check(). */
 function render(data, opt) {
   const o = opt || {};
@@ -298,6 +359,13 @@ h1{font-size:24px;font-weight:600;letter-spacing:-.005em;line-height:1}
 .tally{display:flex;flex-wrap:wrap;gap:12px}
 .tally .pill{font-size:14px}
 .tally b{font-weight:600;color:var(--ink);margin-left:2px}
+.now{display:flex;flex-direction:column;gap:16px}
+.nowh{font-size:15px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mid)}
+.idle{font-size:15px;color:var(--dim);padding:20px 24px;background:var(--panel);border:1px dashed var(--edge-2);border-radius:12px}
+.nowgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.nowcard{background:var(--panel);border:1px solid var(--sky);border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.nowcard h3{font-size:17px;font-weight:600;line-height:1.3;letter-spacing:-.005em;min-width:0;overflow-wrap:anywhere}
+.nowcard .step{font-size:14px;color:var(--mid)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
 .mod{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:16px;min-width:0}
 .mod[data-status=held]{border-color:rgba(224,122,110,.45)}
@@ -349,6 +417,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;pa
 <div class="id"><div class="mark">${mark || '<span class="word">At&uuml;ned</span>'}</div><span class="sep"></span><h1>What's running</h1></div>
 <nav class="links" aria-label="Links"><p class="fresh" id="fresh" data-updated="${esc(data.updated)}" title="The date the module list was last updated.">${ring('#B4B0A8', 12, 2)}<span id="freshtxt">Updated ${esc(day(data.updated))}</span></p><a href="${FEEDBACK_URL}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" title="Tell us what you think, on the community Discord.">Feedback on Discord</a></nav>
 </header>
+${nowStrip(data)}
 <div class="tally" aria-label="Modules by status">${tally.map(([k, n]) => pill(k).replace('</span>', ' <b>' + n + '</b></span>')).join('')}</div>
 <section class="grid" aria-label="Modules">
 ${data.modules.map((m, i) => card(m, i)).join('\n')}
