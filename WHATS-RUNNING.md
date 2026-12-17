@@ -1,5 +1,17 @@
 # What's running
 
+**Top-down intelligence layer audit, his own framing checked against the real code. 17 Dec, night.** He asked whether coherence, shadow, DQ, harmonics and the celestial-to-nerve chain are actually wired the way he described them. Two seats (engineering, systems) checked each claim against the code independently, both landed on the same two breaks.
+
+- **Coherence as a driver: real.** CQ feeds Expression, the tier word, benign/malignant, the governance quadrant, lit character seats and achievement gates. It does not drive Shadow.
+- **Shadow as geometric weight: real, but wired to the wrong gauge.** Each address's shadow is a real multiplicative weight (`n.held = base * n.susc * ...`). The Awareness dial on screen does not read it; Awareness reads a saboteur/complex count instead. Two different numbers, same name.
+- **DQ as the sum of shadow: confirmed exactly**, a literal sum over all 112 addresses, divided by a hand-typed 1120 that should read off the array's own length.
+- **Harmonics: real** (`engine/harmonic.js`). **"Drivers": does not exist in code**, the Summary's drivers card was removed 27 November.
+- **Celestial down to the nerves: not one path, two broken ones.** Birth/celestial data is computed and shown but never feeds the engine, a standing decision (`birthSuggest` writes nothing). Separately, the archetype-to-domain table used for reading a person's history doesn't match the archetype-to-domain assignment used to actually weight their body. Both seats found this same mismatch independently, unprompted.
+- **The one real risk, named by the systems seat: a person's chosen domains and archetypes are stored as list positions, not names.** Reordering the domain or archetype lists in code would silently reassign every saved person's data to a different domain with no error, no version bump, nothing to catch it. This is the exact TAB-integer rule this file already carries elsewhere in the codebase, just not yet applied here. Fix is additive: store the name beside the position, resolve by name on load.
+- Also found: several hardcoded counts (1120, 210, 108, 21, 7, 19, 12) that happen to match live array lengths today and would silently go wrong if any list grows, the standard defect this file warns about; and historical CQ/DQ rows from an older formula version can get averaged into a trend line as if they were the same measurement, because the trend code drops the version stamp.
+
+Nothing here is fixed yet; this is the audit, not the repair. Logged as its own build item, separate from the CQX queue above.
+
 **CQX master research document (R009), three-lane team review, one combined verdict. 17 Dec, night.** Lance delivered the CQX spec (nine GPT research rounds, R001 to R009) and asked for the full team on it: engineering and systems on how CQX runs at 100 percent coherence, design on how CQ builds the avatar and where ritual and release fit, creative and narrative on the better-angel intent. Review ran on Fable, read-only, against the real code at `ecdde3d45`. Building is reserved for Sonnet, per his model split, confirmed to him in chat.
 
 Verdict: ready to build, narrow and in order. The document under-reports the code it describes.
