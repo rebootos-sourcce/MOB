@@ -1,6 +1,8 @@
 {
-  "updated": "2026-12-14",
+  "updated": "2026-12-17",
   "modules": [
+    {"name": "ATUNED V2 rebuild", "status": "building"},
+    {"name": "Ritual Builder, the new path", "status": "repo"},
     {"name": "MVP", "status": "partial", "done": 4, "total": 6, "items": [
       "Onboarding and tutorial",
       "Release",
