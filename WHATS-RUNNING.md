@@ -1,5 +1,18 @@
 # What's running
 
+**Real deploy broke, caught and fixed in the same round. 17 Dec, night.** Approving the public Discord digest with tonight's Awareness line pushed the Live now section to 1100 characters; Discord's field limit is 1024. `gates-fast` caught it (D8), the real deploy on `f2b984963` failed. Trimmed two of the oldest entries to make room, verified `python3 tools/discord-workflows.py` and `--self-test` clean (294/0) before pushing, `33a6b1da1`.
+
+**The ancestral/generational/bias question he asked, checked against the real code. 17 Dec, night.** He asked whether CQ sniffs for ancestral and generational patterns, biases and preferences, whether the Dashboard's closed left panel reflects that, and whether it lights up live while a person types, same as the imprint side.
+
+- **The closed panel: built and wired.** The Journal Dashboard's left rail (`#stleft`), shut by default since his 27 November ruling. Real headings: Energy, Emotions, Integrity, Action, Psyche, Patterns, plus the imprints detector chart. Patterns holds two tiles, Parental and Ancestral.
+- **Ancestral and parental: real, generational folded into ancestral per his 8 November ruling.** Two closed cue lists tag a hit as handed down. It is a tag and a count, it adds no charge and does not move CQ.
+- **Bias and preference: do not exist as sniffed categories anywhere in the code.**
+- **Live while typing: mostly real, two gaps.** Every keystroke runs the sniffer and repaints the left rail; Energy, Emotions, Integrity and Action brighten live, the orb pulses on each hit. Gap one: CQ itself only moves at commit, not while typing. Gap two: the Patterns tile (where ancestral lives) only lights after commit, not from the draft.
+- **Text on the imprint side: real, but it shows the feeling, not the person's own words**, while the matched words themselves are drawn live on the detector chart and highlighted in the story text box. The committed Patterns drill does show the actual matched words with "from mother" style attribution.
+- **"On the books for six months": the record shows about ten weeks**, first ruled 3 October, not six months back.
+
+Not built: bias/preference detection, CQ moving before commit, Patterns lighting from the draft before commit. Queued, not started, awaiting his word.
+
 **Awareness now reads shadow, built and shipped. 17 Dec, night.** His own words: awareness narrows under stress, SQ and DQ pull it toward one fetter instead of the whole architecture, same way shadow already drains Will. Y (Awareness) used only It and dist before tonight, no shadow term at all, confirmed by the audit below. Fix reuses the exact DQ/14 clamp Vitality (X) already uses, multiplied onto the existing Y formula: zero shadow reads Y exactly as before, shadow at its ceiling narrows Y toward zero regardless of It/dist. Radiance and the biofield (the X,Y,Z vector length) inherit this for free, no separate wiring. `tests/engine.js` 9480/0, `tools/products.js` clean, committed and pushed, `ca7aee0ca`.
 
 **The visual board, not this file, is where he looks. 17 Dec, night.** He said plainly this markdown file does not help him, he is visual, and tonight's real work was missing from the boards he actually watches. Correct: `boards/status.json` (-> atuned.world/status) had nothing from tonight. Added both real shipped fixes there now ("Awareness reads shadow", "Domain and archetype remember their name"), both live. This file stays the durable git record for traceability, per CLAUDE.md; the board is where he looks.
