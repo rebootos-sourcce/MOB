@@ -15048,6 +15048,19 @@ const CODE_ARCH=[['AR01','Warrior'],['AR02','Sage'],['AR03','Rebel'],['AR04','Ca
  ['AR05','Creator'],['AR06','Magician'],['AR07','Ruler'],['AR08','Explorer'],['AR09','Lover'],
  ['AR10','Jester'],['AR11','Everyman'],['AR12','Innocent']];
 
+/* [code, DOMAINS's name]. Row i is DOMAINS[i], and the gate fails if either
+   moves, the same rule CODE_ARCH already holds ARCH to. Added 17 December:
+   DOMAINS had no code and no gate at all, so p.soul.doms stored only a
+   position and nothing caught it moving. schema.js's soulByName now resolves
+   a saved name against this table at load, same as it already does for ARCH
+   through p.avatar.arch; this list is what a build-time reorder would be
+   caught against, the same way CODE_ARCH catches one on ARCH. */
+const CODE_DOM=[['DO01','Knowledge'],['DO02','Justice'],['DO03','Imperium'],['DO04','Duty'],
+ ['DO05','Fate'],['DO06','Power'],['DO07','Creation'],['DO08','Dissolution'],['DO09','Descent'],
+ ['DO10','Death'],['DO11','Connection'],['DO12','Exchange'],['DO13','Restoration'],
+ ['DO14','Provision'],['DO15','Play'],['DO16','Nature'],['DO17','Trickster'],['DO18','Mystery'],
+ ['DO19','Guardian']];
+
 /* [code, ZSIGN's name], in the order astro.js counts the ecliptic, so
    signOf()'s index k is row k. ZSIGN counts from Aquarius and is read through
    birth.js's ZI, and codesCheck holds row k to ZSIGN[ZI[k]]. */
@@ -25903,6 +25916,28 @@ var SOUL_FROM=['default','picked'];
 function soulAsLoaded(s){
  s=(s&&typeof s==='object')?s:{};
  return {doms:(s.doms||[0]).slice(), arcs:(s.arcs||[0,1]).slice(), roots:(s.roots||[]).slice()};}
+/* DOMS AND ARCS ARE STORED BY TABLE INDEX, and nothing before this resolved
+   one back by name. A record saved under one DOMAINS or ARCH order and
+   loaded under a reordered one would silently point at a different domain
+   or archetype, validate clean, and never tell anyone. CODE_ARCH already
+   gates ARCH's own order and names at build time (codes.js); this is the
+   runtime half of the same rule, and it now covers DOMAINS too, which had
+   no gate and no runtime defence at all.
+   soul.domNm/arcNm are names saved alongside the index, old records have
+   neither, and this is the only place that reads them: a present name is
+   matched against the live table first, the stored index is read only when
+   the name is absent or no longer exists. An old record with no name array
+   loads exactly as it always did. */
+function soulByName(idx,nm,table){
+ idx=idx.slice();
+ if(!Array.isArray(nm)||!nm.length)return idx;
+ return idx.map(function(i,k){
+  var want=nm[k];
+  if(want==null)return i;
+  if(table[i]&&table[i].nm===want)return i;
+  var found=-1;
+  table.forEach(function(t,ti){if(found<0&&t.nm===want)found=ti;});
+  return found>=0?found:i;});}
 /* WHAT A LAW WAS CALLED BEFORE, current name to old. Expression and
    Discernment were the twenty one until the owner ruled that Justice and
    Humility are. A law is keyed by name in every saved profile, so an old name
@@ -25978,7 +26013,8 @@ function loadProfile(p){
  /* and a record from before the archetype and axis blocks has no answers to
     them, which is a record that was never asked */
  ixFill(p);
- S.doms=(p.soul.doms||[0]).slice(); S.arcs=(p.soul.arcs||[0,1]).slice();
+ S.doms=soulByName((p.soul.doms||[0]).slice(),p.soul.domNm,DOMAINS);
+ S.arcs=soulByName((p.soul.arcs||[0,1]).slice(),p.soul.arcNm,ARCH);
  S.roots=(p.soul.roots||[]).slice(); buildSoul();
  /* and the self report that seeded the pick, or none, every load, so a
     record without one never reads the last record's (core.js, S.archSelf) */
@@ -26029,6 +26065,10 @@ function saveProfile(p){
  var soulMark=(soulWas&&SOUL_FROM.indexOf(soulWas.from)>=0)?soulWas.from:null;
  if(JSON.stringify(soulAsLoaded(soulWas))!==JSON.stringify(soulNow))soulMark='picked';
  if(soulMark)soulNow.from=soulMark;
+ /* names, written after the picked/default mark is decided so this never
+    changes what that comparison sees (soulAsLoaded's shape is unchanged). */
+ soulNow.domNm=S.doms.map(function(i){return (DOMAINS[i]&&DOMAINS[i].nm)||null;});
+ soulNow.arcNm=S.arcs.map(function(i){return (ARCH[i]&&ARCH[i].nm)||null;});
  p.soul=soulNow;
  CHILD.forEach(function(c){p.axes[c.nm]={held:S.charge[c.nm],opp:S.replace[c.nm]||0};});
  p.addr=Object.assign({},S.addr);
@@ -27097,6 +27137,12 @@ function validateProfile(o,ctx){
    var v=vRange(errs,'soul.doms',d,0,DOMAINS.length-1);return v!==null;});
   if(Array.isArray(o.soul.arcs))p.soul.arcs=o.soul.arcs.filter(function(a){
    var v=vRange(errs,'soul.arcs',a,0,ARCH.length-1);return v!==null;});
+  /* the name carried beside each index, read back by loadProfile's
+     soulByName. Not required, never refuses the import on its own: an
+     absent or unmatched name just leaves the index above as the answer,
+     same as a record saved before this existed. */
+  if(Array.isArray(o.soul.domNm))p.soul.domNm=o.soul.domNm.filter(function(n){return n===null||typeof n==='string';});
+  if(Array.isArray(o.soul.arcNm))p.soul.arcNm=o.soul.arcNm.filter(function(n){return n===null||typeof n==='string';});
   /* A ROOT IS ONE OF THE FOUR, by name, 24 October, SG-09. Any string was
      kept, and buildSoul matches a root against DOMAINS by name, so a root it
      does not know weighted nothing and said nothing. The picker in
@@ -45124,10 +45170,10 @@ function codeKey(s){
 function codeTables(){
  return {SAB33:SAB33,SABDEF:SABDEF,SAB_LIB:SAB_LIB,SABCARD:SABCARD,SAB_PI:SAB_PI,SAB_PI_AS:SAB_PI_AS,
   SABAUTH:SABAUTH,ALL_SAB:ALL_SAB,HCX_LIB:HCX_LIB,FAM_POLE:FAM_POLE,CHILD:CHILD,CHARGES:CHARGES,
-  ARCH:ARCH,ARCH18:ARCH18,NODES:NODES,DESCENT:DESCENT,BANDS:BANDS,B2K:B2K,INFER_NOUN:INFER_NOUN,
+  ARCH:ARCH,ARCH18:ARCH18,DOMAINS:DOMAINS,NODES:NODES,DESCENT:DESCENT,BANDS:BANDS,B2K:B2K,INFER_NOUN:INFER_NOUN,
   CHG2FET:CHG2FET,REROUTE:REROUTE,FIELD_SEAT:FIELD_SEAT,FIELD_NM:FIELD_NM,
   CODE_SOURCES:CODE_SOURCES,CODE_KINDS:CODE_KINDS,CODE_FAMILY:CODE_FAMILY,CODE_STRUCT:CODE_STRUCT,
-  CODE_ARCH:CODE_ARCH,CODE_EMOTION:CODE_EMOTION,CODE_ALIAS:CODE_ALIAS,CODE_UNMAPPED:CODE_UNMAPPED,
+  CODE_ARCH:CODE_ARCH,CODE_DOM:CODE_DOM,CODE_EMOTION:CODE_EMOTION,CODE_ALIAS:CODE_ALIAS,CODE_UNMAPPED:CODE_UNMAPPED,
   CODE_RETIRED:CODE_RETIRED,CODE_PARTS:CODE_PARTS,
   CHARGE_LADDER:CHARGE_LADDER,AMPLIFIER:AMPLIFIER,BODY_QUADRANT:BODY_QUADRANT,ORGAN:ORGAN,
   DERIVED_MEASURE:DERIVED_MEASURE,CHARGE_QUADRANT:CHARGE_QUADRANT,ASTRO_OVERLAY:ASTRO_OVERLAY,
@@ -45500,6 +45546,16 @@ function codesCheckInto(t,out){
  t.ARCH.forEach(function(a,i){var r=t.CODE_ARCH[i];
   if(!r||r[1]!==a.nm)no('ARCH['+i+'] is '+a.nm+' and CODE_ARCH row '+i+' is '+(r?r[1]:'missing')
    +'. p.soul.arcs stores the index and p.avatar.arch the name, so ARCH may not reorder or rename without a migration');});
+
+ /* domains. Same rule, extended 17 December to a table that had no gate at
+    all: p.soul.doms stores the DOMAINS index, and soulByName (schema.js) now
+    resolves it by the name saved alongside, same as ARCH already does. */
+ run(t.CODE_DOM.map(function(r){return r[0];}),'DO',2,'CODE_DOM');
+ if(t.CODE_DOM.length!==t.DOMAINS.length)
+  no('CODE_DOM has '+t.CODE_DOM.length+' rows and DOMAINS has '+t.DOMAINS.length+', and p.soul.doms stores the DOMAINS index');
+ t.DOMAINS.forEach(function(d,i){var r=t.CODE_DOM[i];
+  if(!r||r[1]!==d.nm)no('DOMAINS['+i+'] is '+d.nm+' and CODE_DOM row '+i+' is '+(r?r[1]:'missing')
+   +'. p.soul.doms stores the index and soul.domNm the name, so DOMAINS may not reorder or rename without a migration');});
  t.ARCH18.forEach(function(a){
   if(!res(a[0],{kind:'archetype'}).ok&&!rowSays(a[0],'archetype','unmapped'))
    no('ARCH18 names the archetype '+a[0]+', which has no code and no row saying why not');});

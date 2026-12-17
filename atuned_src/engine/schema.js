@@ -232,6 +232,28 @@ var SOUL_FROM=['default','picked'];
 function soulAsLoaded(s){
  s=(s&&typeof s==='object')?s:{};
  return {doms:(s.doms||[0]).slice(), arcs:(s.arcs||[0,1]).slice(), roots:(s.roots||[]).slice()};}
+/* DOMS AND ARCS ARE STORED BY TABLE INDEX, and nothing before this resolved
+   one back by name. A record saved under one DOMAINS or ARCH order and
+   loaded under a reordered one would silently point at a different domain
+   or archetype, validate clean, and never tell anyone. CODE_ARCH already
+   gates ARCH's own order and names at build time (codes.js); this is the
+   runtime half of the same rule, and it now covers DOMAINS too, which had
+   no gate and no runtime defence at all.
+   soul.domNm/arcNm are names saved alongside the index, old records have
+   neither, and this is the only place that reads them: a present name is
+   matched against the live table first, the stored index is read only when
+   the name is absent or no longer exists. An old record with no name array
+   loads exactly as it always did. */
+function soulByName(idx,nm,table){
+ idx=idx.slice();
+ if(!Array.isArray(nm)||!nm.length)return idx;
+ return idx.map(function(i,k){
+  var want=nm[k];
+  if(want==null)return i;
+  if(table[i]&&table[i].nm===want)return i;
+  var found=-1;
+  table.forEach(function(t,ti){if(found<0&&t.nm===want)found=ti;});
+  return found>=0?found:i;});}
 /* WHAT A LAW WAS CALLED BEFORE, current name to old. Expression and
    Discernment were the twenty one until the owner ruled that Justice and
    Humility are. A law is keyed by name in every saved profile, so an old name
@@ -307,7 +329,8 @@ function loadProfile(p){
  /* and a record from before the archetype and axis blocks has no answers to
     them, which is a record that was never asked */
  ixFill(p);
- S.doms=(p.soul.doms||[0]).slice(); S.arcs=(p.soul.arcs||[0,1]).slice();
+ S.doms=soulByName((p.soul.doms||[0]).slice(),p.soul.domNm,DOMAINS);
+ S.arcs=soulByName((p.soul.arcs||[0,1]).slice(),p.soul.arcNm,ARCH);
  S.roots=(p.soul.roots||[]).slice(); buildSoul();
  /* and the self report that seeded the pick, or none, every load, so a
     record without one never reads the last record's (core.js, S.archSelf) */
@@ -358,6 +381,10 @@ function saveProfile(p){
  var soulMark=(soulWas&&SOUL_FROM.indexOf(soulWas.from)>=0)?soulWas.from:null;
  if(JSON.stringify(soulAsLoaded(soulWas))!==JSON.stringify(soulNow))soulMark='picked';
  if(soulMark)soulNow.from=soulMark;
+ /* names, written after the picked/default mark is decided so this never
+    changes what that comparison sees (soulAsLoaded's shape is unchanged). */
+ soulNow.domNm=S.doms.map(function(i){return (DOMAINS[i]&&DOMAINS[i].nm)||null;});
+ soulNow.arcNm=S.arcs.map(function(i){return (ARCH[i]&&ARCH[i].nm)||null;});
  p.soul=soulNow;
  CHILD.forEach(function(c){p.axes[c.nm]={held:S.charge[c.nm],opp:S.replace[c.nm]||0};});
  p.addr=Object.assign({},S.addr);
@@ -1426,6 +1453,12 @@ function validateProfile(o,ctx){
    var v=vRange(errs,'soul.doms',d,0,DOMAINS.length-1);return v!==null;});
   if(Array.isArray(o.soul.arcs))p.soul.arcs=o.soul.arcs.filter(function(a){
    var v=vRange(errs,'soul.arcs',a,0,ARCH.length-1);return v!==null;});
+  /* the name carried beside each index, read back by loadProfile's
+     soulByName. Not required, never refuses the import on its own: an
+     absent or unmatched name just leaves the index above as the answer,
+     same as a record saved before this existed. */
+  if(Array.isArray(o.soul.domNm))p.soul.domNm=o.soul.domNm.filter(function(n){return n===null||typeof n==='string';});
+  if(Array.isArray(o.soul.arcNm))p.soul.arcNm=o.soul.arcNm.filter(function(n){return n===null||typeof n==='string';});
   /* A ROOT IS ONE OF THE FOUR, by name, 24 October, SG-09. Any string was
      kept, and buildSoul matches a root against DOMAINS by name, so a root it
      does not know weighted nothing and said nothing. The picker in

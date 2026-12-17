@@ -45,10 +45,10 @@ function codeKey(s){
 function codeTables(){
  return {SAB33:SAB33,SABDEF:SABDEF,SAB_LIB:SAB_LIB,SABCARD:SABCARD,SAB_PI:SAB_PI,SAB_PI_AS:SAB_PI_AS,
   SABAUTH:SABAUTH,ALL_SAB:ALL_SAB,HCX_LIB:HCX_LIB,FAM_POLE:FAM_POLE,CHILD:CHILD,CHARGES:CHARGES,
-  ARCH:ARCH,ARCH18:ARCH18,NODES:NODES,DESCENT:DESCENT,BANDS:BANDS,B2K:B2K,INFER_NOUN:INFER_NOUN,
+  ARCH:ARCH,ARCH18:ARCH18,DOMAINS:DOMAINS,NODES:NODES,DESCENT:DESCENT,BANDS:BANDS,B2K:B2K,INFER_NOUN:INFER_NOUN,
   CHG2FET:CHG2FET,REROUTE:REROUTE,FIELD_SEAT:FIELD_SEAT,FIELD_NM:FIELD_NM,
   CODE_SOURCES:CODE_SOURCES,CODE_KINDS:CODE_KINDS,CODE_FAMILY:CODE_FAMILY,CODE_STRUCT:CODE_STRUCT,
-  CODE_ARCH:CODE_ARCH,CODE_EMOTION:CODE_EMOTION,CODE_ALIAS:CODE_ALIAS,CODE_UNMAPPED:CODE_UNMAPPED,
+  CODE_ARCH:CODE_ARCH,CODE_DOM:CODE_DOM,CODE_EMOTION:CODE_EMOTION,CODE_ALIAS:CODE_ALIAS,CODE_UNMAPPED:CODE_UNMAPPED,
   CODE_RETIRED:CODE_RETIRED,CODE_PARTS:CODE_PARTS,
   CHARGE_LADDER:CHARGE_LADDER,AMPLIFIER:AMPLIFIER,BODY_QUADRANT:BODY_QUADRANT,ORGAN:ORGAN,
   DERIVED_MEASURE:DERIVED_MEASURE,CHARGE_QUADRANT:CHARGE_QUADRANT,ASTRO_OVERLAY:ASTRO_OVERLAY,
@@ -421,6 +421,16 @@ function codesCheckInto(t,out){
  t.ARCH.forEach(function(a,i){var r=t.CODE_ARCH[i];
   if(!r||r[1]!==a.nm)no('ARCH['+i+'] is '+a.nm+' and CODE_ARCH row '+i+' is '+(r?r[1]:'missing')
    +'. p.soul.arcs stores the index and p.avatar.arch the name, so ARCH may not reorder or rename without a migration');});
+
+ /* domains. Same rule, extended 17 December to a table that had no gate at
+    all: p.soul.doms stores the DOMAINS index, and soulByName (schema.js) now
+    resolves it by the name saved alongside, same as ARCH already does. */
+ run(t.CODE_DOM.map(function(r){return r[0];}),'DO',2,'CODE_DOM');
+ if(t.CODE_DOM.length!==t.DOMAINS.length)
+  no('CODE_DOM has '+t.CODE_DOM.length+' rows and DOMAINS has '+t.DOMAINS.length+', and p.soul.doms stores the DOMAINS index');
+ t.DOMAINS.forEach(function(d,i){var r=t.CODE_DOM[i];
+  if(!r||r[1]!==d.nm)no('DOMAINS['+i+'] is '+d.nm+' and CODE_DOM row '+i+' is '+(r?r[1]:'missing')
+   +'. p.soul.doms stores the index and soul.domNm the name, so DOMAINS may not reorder or rename without a migration');});
  t.ARCH18.forEach(function(a){
   if(!res(a[0],{kind:'archetype'}).ok&&!rowSays(a[0],'archetype','unmapped'))
    no('ARCH18 names the archetype '+a[0]+', which has no code and no row saying why not');});

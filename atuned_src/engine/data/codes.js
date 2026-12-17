@@ -319,6 +319,19 @@ const CODE_ARCH=[['AR01','Warrior'],['AR02','Sage'],['AR03','Rebel'],['AR04','Ca
  ['AR05','Creator'],['AR06','Magician'],['AR07','Ruler'],['AR08','Explorer'],['AR09','Lover'],
  ['AR10','Jester'],['AR11','Everyman'],['AR12','Innocent']];
 
+/* [code, DOMAINS's name]. Row i is DOMAINS[i], and the gate fails if either
+   moves, the same rule CODE_ARCH already holds ARCH to. Added 17 December:
+   DOMAINS had no code and no gate at all, so p.soul.doms stored only a
+   position and nothing caught it moving. schema.js's soulByName now resolves
+   a saved name against this table at load, same as it already does for ARCH
+   through p.avatar.arch; this list is what a build-time reorder would be
+   caught against, the same way CODE_ARCH catches one on ARCH. */
+const CODE_DOM=[['DO01','Knowledge'],['DO02','Justice'],['DO03','Imperium'],['DO04','Duty'],
+ ['DO05','Fate'],['DO06','Power'],['DO07','Creation'],['DO08','Dissolution'],['DO09','Descent'],
+ ['DO10','Death'],['DO11','Connection'],['DO12','Exchange'],['DO13','Restoration'],
+ ['DO14','Provision'],['DO15','Play'],['DO16','Nature'],['DO17','Trickster'],['DO18','Mystery'],
+ ['DO19','Guardian']];
+
 /* [code, ZSIGN's name], in the order astro.js counts the ecliptic, so
    signOf()'s index k is row k. ZSIGN counts from Aquarius and is read through
    birth.js's ZI, and codesCheck holds row k to ZSIGN[ZI[k]]. */
