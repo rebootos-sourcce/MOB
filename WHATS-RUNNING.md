@@ -1,5 +1,15 @@
 # What's running
 
+**Real code review of the held V2 graph layer, not just a test-pass check. 17 Dec, evening.** Lance's own read was that GPT built "intelligence and graph layer" work; sent a review to find out what's actually there before trusting that framing.
+
+Verdict: further from done than the branch's own "41/60 fixed" index claims, and there is no new intelligence or graph logic in it to finish, only consent checks wrapped around a dev-only preview. Two real problems found that are correctly still held, not live, because the whole feature sits behind a developer flag on the owner's own profile only:
+- The save-conflict guard it adds runs inside the one function every save goes through, not scoped to the new feature. If merged as written, one browser tab open on a phone and another on a laptop could lock each other out of saving at all, with a generic "browser would not save" message that doesn't say why. This needs the guard properly scoped, or a real resolve-the-conflict path, before this can ship, not a quick patch.
+- The Connections panel's own code comment says the real build "remains unchanged," and it's wrong. The actual logic changed for everyone, not just the new feature's users. Right call, probably, but it shipped as a silent side effect with a comment that denies it happened.
+- Nothing in this branch's 1,000+ changed lines has a test that runs in CI. The 140 probe scripts GPT wrote live outside `tests/`, so merging this today would add real product code with zero automated coverage.
+Smaller, real but lower priority: a practice someone typed by hand gets saved labeled as machine-generated, a single old "no" on a pattern can never be overridden by a later "yes," and one receipt check can structurally never fail (always returns true). Full detail, file and line, in the task list.
+
+What's already solid and doesn't need another look: the merged, live Source AI conversation code (consent scoping, name removal, the per-turn plan) holds up under direct code review, not just passing tests.
+
 **Four GPT handoff documents, verified line by line against real GitHub state, not read on faith. 17 Dec, evening.** Lance dropped a Production hub handshake plus three prior documents (Source AI/voice, Simple Release Generator, V2 Source orchestration) and asked for a real agent team review: what's real, what's ready, what's stale. Ran one verification pass per lane, each one actually hitting the GitHub API and the repo, several actually re-running the real test suite rather than trusting the document's own numbers.
 
 - **V2 rebuild (PR touching the real engine):** still correctly blocked. Ran `tests/engine.js` myself on both the real current main (0 failures) and the review branch's current head (same 5 failures as GPT's own diagnosis, same test, "Quick Release receipts on the record, two tabs through the save"). The branch has not moved since 15 Dec despite a commit landing that only diagnoses the bug, doesn't fix it. Flipped on the visual board from building to held, since that's what it actually is.
