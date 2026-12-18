@@ -160,6 +160,21 @@
       "Registry join gaps closed",
       "Sourced prose for the addresses"
     ]},
-    {"name": "Address renames 99 and 108", "status": "live", "done": 1, "total": 1}
+    {"name": "Address renames 99 and 108", "status": "live", "done": 1, "total": 1},
+    {"name": "Alpha lock, three month end date", "status": "held", "done": 0, "total": 5, "items": [
+      "End date and stamp in every alpha build",
+      "The app refuses releases after the date",
+      "The server stops answering alpha builds",
+      "Export of their own record stays open",
+      "A path from the alpha to the beta"
+    ]},
+    {"name": "Security and IP review", "status": "held", "done": 0, "total": 6, "items": [
+      "Re-read the 27 September pass on today's build",
+      "A hidden mark per tester, to trace a leak",
+      "Builds go only to named testers, signed in",
+      "Alpha terms, no copying or sharing",
+      "Repos, keys and the build pipeline checked",
+      "Which engine judgements move to the server"
+    ]}
   ]
 }
