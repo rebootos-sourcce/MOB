@@ -1,5 +1,13 @@
 # What's running
 
+**Cache each story entry's parse per session: built, shipped. 18 Dec, night.** This is the "found, bigger than the sweep" item from the technical director's cost pass below, now fixed. `originWhole` (the Story page's Patterns panel) and `traceFromRecord` (the character, stack and trace summary screens, daily reads) each re-parsed every stored entry fresh, on every draw. For a year of daily entries that measured 2.7 to 5.5 seconds on a phone, per draw, before this.
+
+- **One cache per profile, never per call.** A WeakMap keyed on the profile object itself holds each entry's parse, keyed inside that on everything the parse actually depends on: the entry's text, its verdicts, its placed answers, the lexicon version. An edit, a new verdict, a new answer or a lexicon bump all read fresh. A profile dropped from memory (closing a client's record) drops its cache with it, nothing to clear by hand.
+- **Both named call sites now share one parse per entry per session**, instead of each re-reading it from scratch.
+- **No change in shape:** the two functions read exactly what they read before, cached or not. Nothing a person sees moved.
+- Gate: engine 9522/0.
+- `5461324e3` on `main`.
+
 **Re-reading old stories: what it costs, and when it is safe to run. Technical director, 18 Dec, night.** Measured, not guessed. New tool `tools/sweepcost.js` prints these numbers again on any build (add `--browser` for a real Chromium with the CPU slowed to phone speed). No product code changed.
 
 - **One entry costs about 2 ms on a laptop and about 7 to 9 ms on a mid range phone, for a 500 character story.** A 1,500 character spoken story is about 4 ms laptop, 15 to 17 ms phone. Phone means Chromium with the CPU slowed 4 times, the standard stand in for a mid range phone. Why: the sniffer checks the text once for each of its 1,414 lexicon words plus about 900 adjectives and phrases, so cost is lexicon size times story length. It grows every time a word is added.
