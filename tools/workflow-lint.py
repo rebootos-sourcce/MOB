@@ -328,6 +328,9 @@ BROWSER = {
 # tells the person why. Real Chromium (launches a real page), in deploy.yml's
 # gates-browser matrix, same R2 rule as auricfield.
     'talklong':      ('node tests/talklong.js', 20),
+# The Talk loop's four defects, 18 December (tests/talkloop.js). Real
+# Chromium, in deploy.yml's gates-browser matrix, same R2 rule as talklong.
+    'talkloop':      ('node tests/talkloop.js', 20),
 # Source AI R04 P0-02/03/08, 12 December: latency baseline, animation A/B and
 # the voice's counted reasons (tests/srcruntime.js). Real Chromium, in
 # deploy.yml's gates-browser matrix, same R2 rule as talklong.

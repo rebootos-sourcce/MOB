@@ -268,7 +268,7 @@ const said = p => p.evaluate(() => window.__st.slice());
     await turn(p, 'My chest tightened in the car.', 900);
     const f = await lastSrc(p);
     ok(f && f.q && !f.mq && !f.mp, 'the offline line stands: ' + JSON.stringify(f));
-    ok((await said(p)).some(m => /did not arrive/.test(m)), 'and the person is told');
+    ok((await said(p)).some(m => /was refused/.test(m)), 'and the person is told it was refused, not that it never arrived');
 
     console.log('\n=== LATE: a reply after the next turn ===');
     st.reply = { status: 200, body: { line: 'Your stomach dropped at the door.', left: 39 }, delay: 1200 };

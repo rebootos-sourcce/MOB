@@ -4212,7 +4212,7 @@ function srcTimingSummary(only){
 /* Counts only stable codes, never lines or private content. */
 function srcModelReason(code){
  var allowed=['route_ineligible','consent_denied','invalid_schema','unsupported_claim','safety_hold','style_hold',
-  'timeout','offline','cap','stale','repair_pass','accepted','echo_hold','echo_repair'];
+  'timeout','offline','refused','cap','stale','repair_pass','accepted','echo_hold','echo_repair'];
  var k=allowed.indexOf(code)>=0?code:'offline';
  SRC_MODEL.reasons[k]=(SRC_MODEL.reasons[k]||0)+1;
 }
@@ -4229,8 +4229,24 @@ function srcModelStored(){return SRC_MODEL.page||(typeof devGet==='function'?dev
 function srcModelConsentNow(){return srcModelConsent(srcModelStored(),SRC_MODEL.by);}
 function srcModelCappedNow(){
  return srcModelCapped(typeof devGet==='function'?devGet('srcModelMonth'):null,srcModelMonth(Date.now()));}
-function srcModelTell(k,line){
- if(SRC_MODEL.told[k])return; SRC_MODEL.told[k]=1; status(line,'fail');}
+function srcModelTell(k,line,why){
+ if(SRC_MODEL.told[k])return; SRC_MODEL.told[k]=1; status(line,'fail',why);}
+/* A WRITTEN REPLY THAT DID NOT LAND SAYS WHICH WAY, 18 December: the class
+   on the bar in one sentence, the server's own word behind it on hover and
+   tap (srcModelFail, engine/srcmodel.js; srcfail: in engine/data/gloss.js).
+   Told once per class, through the same dedupe as the rest: a second time
+   out in one entry is not news, a refusal after a time out is. */
+function srcModelSayFail(f){
+ srcModelTell('fail:'+f.k,SRC_MODEL_SAY[f.k],'srcfail:'+(f.why||f.k));}
+/* NEWEST TURN WINS, AND WHAT IS HEARD, decided 18 December on the measure in
+   tests/talkloop.js group 3. A second sentence while the first reply is out
+   cancels it here; the first row keeps the device's answer, drawn and kept in
+   SRC_CHAT, and is never spoken, and the newest turn always is. Speaking it
+   would answer a sentence the person has already moved past, and the newest
+   reply would cut it a moment later (stSrcSpeak, a newer line wins). Nothing
+   the person said is dropped: both sentences are turns in the entry, and the
+   box shows them when it opens; with Talk on and the box shut the circle
+   prints no words at all, the 17 November ruling at srcPaint's boxOpen. */
 function srcModelInvalidate(){
  SRC_MODEL.generation++;
  if(SRC_MODEL.pending){SRC_MODEL.pending.abort();SRC_MODEL.pending=null;}
@@ -4585,14 +4601,17 @@ function srcModelLand(ticket,mt,r){
  var current=srcModelCurrent(ticket,row);
  if(!current){srcModelReason('stale');return;}
  srcTimingMark('modelResult',ticket.timing);
- if(!r.ok)srcModelReason(r.code==='invalid_schema'?'invalid_schema':r.code==='cap'?'cap':r.code==='timeout'?'timeout':'offline');
+ /* a refusal was counted as offline until 18 December, so the tally said
+    the network was down on every 502 the server sent on purpose */
+ var fail=r.ok?null:srcModelFail(r);
+ if(!r.ok)srcModelReason(r.code==='invalid_schema'?'invalid_schema':r.code==='cap'?'cap':fail.k);
  if(r.ok&&typeof r.left==='number')devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),r.left));
  if(!r.ok&&r.code==='cap'){devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),0)); SRC_MODEL.state='capped';srcModelTell('cap',SRC_MODEL_SAY.cap);}
  else if(!r.ok&&r.code==='off'){SRC_MODEL.on=false;SRC_MODEL.state='configured-off';srcModelTell('off',SRC_MODEL_SAY.off);}
  else if(!r.ok&&r.code==='provider-changed'){
   SRC_MODEL.on=false;SRC_MODEL.by='';SRC_MODEL.state='consent-required';
   srcModelInvalidate();srcModelTell('provider',SRC_MODEL_SAY.provider);}
- else if(!r.ok&&r.code!=='cancelled')srcModelTell('upstream',SRC_MODEL_SAY.upstream);
+ else if(!r.ok&&r.code!=='cancelled')srcModelSayFail(fail);
  /* a reply that breaks the claims binding, or states something about the
     person its own citations do not carry, is held before anything else reads
     it: no repair, no echo pass, no voice. The device's own line stands. */
@@ -4613,7 +4632,7 @@ function srcModelLand(ticket,mt,r){
  }
  var planHeld=!!(line&&!srcJournalReplyAllowed(line,ticket.dialogue));
  if(planHeld){line='';srcModelReason('style_hold');srcModelTell('held',SRC_MODEL_SAY.held);}
- if(r.ok&&!held&&!line&&!planHeld&&!(dialogue&&dialogue.reason==='echo_hold')){srcModelReason('invalid_schema');srcModelTell('upstream',SRC_MODEL_SAY.upstream);}
+ if(r.ok&&!held&&!line&&!planHeld&&!(dialogue&&dialogue.reason==='echo_hold')){srcModelReason('invalid_schema');srcModelSayFail(srcModelFail({local:true}));}
  /* CQAI-007 / CR-04, CLAIMS GROUNDING LIVE IN V1, NOT ONLY BEHIND THE FLAG.
     The v2 path reads a reply's claims about the person against the one turn
     that carries them (srcClaimsVerdict, above, and srcVetLine's model door
@@ -7653,15 +7672,22 @@ function stMicTick(){
  var e=document.getElementById('stmictime'); if(!e)return;
  var v=stMicFmt(stMicElapsed());
  if(e.textContent!==v)e.textContent=v;}
-function stMicLine(code){
- var M={'not-allowed':'Recording needs microphone permission. Allow it in the browser and press Record again.',
+/* THE BUTTON IS NAMED BY THE CALLER, 18 December. Two of these said "press
+   Record" on three surfaces whose control is Chat (Discover), Hear (Insight)
+   and Source AI (Summary); there has been no Record button on any of them
+   since the talk control took the circle. press is that surface's own word,
+   the one its "could not start" line already uses; a caller that names none
+   gets "try again", which is true wherever it lands. Release words its two
+   permission lines itself and never reaches these. */
+function stMicLine(code,press){
+ var M={'not-allowed':'Recording needs microphone permission. Allow it in the browser and '+(press?'press '+press+' again':'try again')+'.',
   'service-not-allowed':'The browser blocked speech recognition for this page.',
   'audio-capture':'No microphone was found.',
   'network':'Speech recognition could not reach the network.',
-  'no-speech':'Nothing was heard. Press Record and speak, or type it.',
+  'no-speech':'Nothing was heard. '+(press?'Press '+press:'Try again')+' and speak, or type it.',
   'aborted':''};
  return (code in M)?M[code]:('Recording stopped: '+code+'.');}
-function stMicSay(code){ var m=stMicLine(code); if(m)status(m,'fail'); }
+function stMicSay(code,press){ var m=stMicLine(code,press); if(m)status(m,'fail'); }
 /* WHAT THE RECOGNISER HANDS OVER THAT IS NOT SPEECH, 18 November. A final
    with no letter or digit in it, or one made only of lone hesitation sounds
    (the stumble a microphone in a quiet or noisy room produces, and the one
@@ -7758,7 +7784,7 @@ var ST_CANT_HEAR={'audio-capture':1,'service-not-allowed':1,'network':1};
    guess. Measured in Chromium only; Safari reports this state too by its own
    documentation and is not measured here. */
 function stMicRefused(){
- stMicSay('not-allowed');
+ stMicSay('not-allowed','Chat');
  var P=typeof navigator!=='undefined'&&navigator.permissions;
  if(!P||typeof P.query!=='function')return;
  var q; try{ q=P.query({name:'microphone'}); }catch(e){ return; }
@@ -7894,7 +7920,7 @@ function stMic(){
  /* a recording never starts under a line still playing from the last one,
     or the microphone would take it for the person */
  srcVoiceStop(); ST_HUSH=false; clearTimeout(SRC_VOICE.tail); SRC_VOICE.tail=0;
- ST_WANT_LISTEN=true;
+ ST_WANT_LISTEN=true; stMicPermRead();
  try{ ST_REC=new SR(); }catch(err){ ST_REC=null; stMicStartFail(err); return; }
  /* EACH HANDLER BELOW ANSWERS FOR ITS OWN RECORDING ONLY, 18 November. A
     press of Talk makes a new recogniser, and the one before it is not gone
@@ -7905,7 +7931,7 @@ function stMic(){
     and the status off over a microphone that was live. Reproduced with an
     end 400 milliseconds late: after it, ST_LISTEN false, the new recording
     live, and every sentence after it filed with no reply spoken. */
- var rec=ST_REC;
+ var rec=ST_REC; ST_REC_TELLS='onaudiostart' in ST_REC;
  ST_REC.continuous=true; ST_REC.interimResults=true; ST_REC.lang='en-US';
  /* A NORMAL SPEECH CONVERSATION, round of 29 October, his words: "I hit the
     talk button and whatever I say enters into the text field. That should
@@ -7955,7 +7981,9 @@ function stMic(){
     itself. */
  var speechEndEvent=null;
  ST_REC.onstart=function(){srcRecognitionEvent(rec,'recognitionStart');};
- ST_REC.onaudiostart=function(){srcRecognitionEvent(rec,'audioCaptureStart');};
+ ST_REC.onaudiostart=function(){srcRecognitionEvent(rec,'audioCaptureStart');
+  /* the hold stHush could not apply while permission was still being asked */
+  if(rec!==ST_REC)return; ST_REC_AUDIO=true; if(ST_HUSH&&ST_REC_ON)stHushStop();};
  ST_REC.onspeechstart=function(){if(rec===ST_REC)speechEndEvent=null;};
  ST_REC.onspeechend=function(){if(rec===ST_REC&&!ST_HUSH)speechEndEvent=performance.now();};
  ST_REC.onresult=function(e){var fin='',live='';
@@ -8034,7 +8062,7 @@ function stMic(){
   if(ST_CANT_HEAR[code]){ stVoiceCant(stMicLine(code)+' Typing works.'); return; }
   stRender();
   if(code==='not-allowed'){ stMicRefused(); return; }
-  stMicSay(code);};
+  stMicSay(code,'Chat');};
  try{ stMicGo(); }
  catch(err){ stMicStartFail(err); return; }
  /* PRESSING TALK IS ASKING FOR HER, TOO, 2 December, a real bug his own
@@ -8645,6 +8673,33 @@ function stSrcSpeak(line,o){
    house rule for anything that can fail, rather than leaving a button that
    says Listening over a microphone that is off. */
 var ST_HUSH=false, ST_REC_ON=false, ST_REC_DONE={};
+/* NEVER STOP A RECOGNISER STILL WAITING ON PERMISSION, 18 December. The first
+   press starts the recogniser and asks for the greeting in the same breath;
+   the greeting's audio came back 0.1 to 0.2 seconds later and stHush aborted
+   the recogniser, which on a first visit is the recogniser Chrome's microphone
+   prompt belongs to. Measured on the stand-in only (tests/talkloop.js); real
+   Chrome dismissing its prompt on that abort is the report, not a
+   measurement here. So the hold aborts at once only a recogniser that has its
+   audio (onaudiostart) or one whose permission reads granted; any other is
+   held by ST_HUSH alone, onresult already drops what it hears through a hold,
+   and its own audiostart, the moment permission is given, aborts it if the
+   hold is still on. The start itself is not delayed behind the permission
+   query: it stays in the press, the one moment a browser is sure to show its
+   prompt. ST_MIC_PERM is the query's last answer, '' until one comes, and
+   ST_REC_AUDIO whether this recording has reported audio. ST_REC_TELLS is
+   whether the recogniser has an audiostart to report with at all, read off
+   it before a handler is set: a real SpeechRecognition carries the event on
+   its prototype, and one without it could never lift the wait, so it is
+   stopped at once, as before. */
+var ST_MIC_PERM='', ST_REC_AUDIO=false, ST_REC_TELLS=false;
+function stMicPermRead(){
+ var P=typeof navigator!=='undefined'&&navigator.permissions;
+ if(!P||typeof P.query!=='function')return;
+ var q; try{ q=P.query({name:'microphone'}); }catch(e){ return; }
+ Promise.resolve(q).then(function(st){
+  if(!st)return; ST_MIC_PERM=String(st.state||'');
+  try{ st.onchange=function(){ ST_MIC_PERM=String(st.state||''); }; }catch(e){}
+ },function(){});}
 /* A REAL SILENT HANG, 3 December, his own report: "look into why it's not
    listening to me," against a screenshot carrying Firefox's own "Set up
    speech recognition? ...a ~141 MB download will start" prompt. start()
@@ -8689,7 +8744,7 @@ function stRenderKeep(){
  var t=kept&&document.getElementById('sttext');
  if(t){ t.focus(); var n=t.value.length;
   try{ if(kept[2])t.setSelectionRange(n,n); else t.setSelectionRange(kept[0],kept[1]); }catch(e){} }}
-function stMicGo(){ ST_REC_DONE={};srcRecognitionRequest(ST_REC);try{ST_REC.start();}catch(e){ST_REC_TIMING=null;throw e;}ST_REC_ON=true;srcTimingMark('listeningReady'); }
+function stMicGo(){ ST_REC_DONE={};ST_REC_AUDIO=false;srcRecognitionRequest(ST_REC);try{ST_REC.start();}catch(e){ST_REC_TIMING=null;throw e;}ST_REC_ON=true;srcTimingMark('listeningReady'); }
 /* WHAT THE RECOGNISER MAY HAND IN AS A TURN, see srcNoise and srcEcho in
    engine/evidence.js for the rule and why. The door to help is asked first
    and is never refused. The echo is only asked inside SRC_ECHO_MS of the
@@ -8705,13 +8760,15 @@ function srcMicDoor(v){
 function stHush(on){
  if(on){ clearTimeout(SRC_VOICE.tail); SRC_VOICE.tail=0;
   if(ST_HUSH)return; ST_HUSH=true; ST_LIVE='';
-  if(ST_REC&&ST_REC_ON){ try{ if(typeof ST_REC.abort==='function')ST_REC.abort(); else ST_REC.stop(); }catch(e){} }
+  if(ST_REC&&ST_REC_ON&&(ST_REC_AUDIO||ST_MIC_PERM==='granted'||!ST_REC_TELLS))stHushStop();
   return;}
  if(!ST_HUSH)return;
  /* the line is over; the hold stays on for SRC_TAIL_MS more, see there */
  SRC_VOICE.endAt=performance.now();
  if(SRC_VOICE.tail)return;
  SRC_VOICE.tail=setTimeout(stHushLift,SRC_TAIL_MS);}
+function stHushStop(){
+ try{ if(typeof ST_REC.abort==='function')ST_REC.abort(); else ST_REC.stop(); }catch(e){} }
 function stHushLift(){
  SRC_VOICE.tail=0;
  if(!ST_HUSH)return;

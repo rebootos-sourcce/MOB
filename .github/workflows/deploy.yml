@@ -508,6 +508,13 @@ jobs:
           # truncation reason. Real browser, not node-only (launches
           # chromium).
           - { gate: talklong, timeout: 20, command: node tests/talklong.js }
+          # 18 December: the Talk loop's four defects (tests/talkloop.js). A
+          # failed written reply names its class and the server's word is the
+          # hover, the microphone lines name each surface's own control, the
+          # newest turn is spoken and the superseded one is kept, and the
+          # greeting never aborts a recogniser still waiting on permission.
+          # Real Chromium, stand-in server and recogniser, no live model.
+          - { gate: talkloop, timeout: 20, command: node tests/talkloop.js }
           # Source AI R04 P0-02/03/08, 12 December: the turn latency
           # baseline (typed and spoken, cold and warm), the animation on
           # and off A/B, and a counted reason for every line the voice did

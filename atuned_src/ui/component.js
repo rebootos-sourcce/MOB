@@ -1545,10 +1545,13 @@ function msgPaint(){
  if(d){ d.classList.add('on'); d.classList.remove('out'); }
  if(k){ k.setAttribute('aria-pressed',String(MSG_KEPT)); k.textContent=MSG_KEPT?'Dismiss':'Keep'; }
  if(b){ b.hidden=!MSG_UNSEEN; b.textContent=MSG_UNSEEN>9?'9+':String(MSG_UNSEEN); }}
+function msgTip(e,tip){
+ if(tip){ e.setAttribute('data-tip',tip); e.setAttribute('data-tip-k','Why'); e.tabIndex=0; }
+ else{ e.removeAttribute('data-tip'); e.removeAttribute('data-tip-k'); e.removeAttribute('tabindex'); }}
 function msgHide(){
  clearTimeout(_stT); clearTimeout(_stF); MSG_KEPT=false;
  var d=document.getElementById('msgdock'), e=document.getElementById('status');
- if(e){ e.textContent=''; e.removeAttribute('data-kind'); }
+ if(e){ e.textContent=''; e.removeAttribute('data-kind'); msgTip(e,''); }
  if(d){ d.classList.remove('on'); d.classList.remove('out'); }}
 /* three seconds on screen, then the fade, then the words are cleared, unless
    the person has taken hold of it. Keep is per message: a new message replaces
@@ -1565,16 +1568,23 @@ function msgKeep(){
  MSG_KEPT=!MSG_KEPT;
  if(!MSG_KEPT){ msgHide(); return; }
  clearTimeout(_stT); clearTimeout(_stF); msgPaint();}
-function status(msg,kind){
+/* why is optional, a term in the meaning table (engine/data/gloss.js, through
+   unpackOf), and it is the bar's hover and tap: the detail behind a failure a
+   person may want and is never made to read, 18 December, first for the
+   written reply's reason (srcModelSayFail, ui/storyui.js). Every call clears
+   it, so a hover never outlives the message it explained. */
+function status(msg,kind,why){
  var e=document.getElementById('status'); if(!e)return;
  clearTimeout(_stT); clearTimeout(_stF); MSG_KEPT=false;
  e.textContent=msg||'';
+ var tip=msg&&why&&typeof unpackOf==='function'?unpackOf(why):'';
+ msgTip(e,tip);
  /* every refusal the product writes is heard here, once, and not at each of
     its call sites. ui/sound.js: off until turned on */
  if(kind==='fail'&&typeof sfx==='function')sfx('refuse');
  if(kind)e.setAttribute('data-kind',kind); else e.removeAttribute('data-kind');
  if(!msg){ msgHide(); return; }
- MSG_LOG.push({t:Date.now(), msg:String(msg), kind:kind||''});
+ MSG_LOG.push({t:Date.now(), msg:String(msg), kind:kind||'', tip:tip});
  if(MSG_LOG.length>MSG_MAX)MSG_LOG.shift();
  if(kind==='fail')MSG_UNSEEN++;
  msgPaint(); msgArm();
@@ -1595,7 +1605,7 @@ function msgLogDraw(){
   +'<ul class="msglog-b" id="msglogb">'
   +(MSG_LOG.length?MSG_LOG.map(function(m){var t=new Date(m.t);
     return '<li'+(m.kind?' data-kind="'+m.kind+'"':'')+'><time>'+pad(t.getHours())+':'+pad(t.getMinutes())+':'+pad(t.getSeconds())
-     +'</time><span>'+(m.kind==='fail'?'Failed. ':'')+esc(m.msg)+'</span></li>';}).join('')
+     +'</time><span'+(m.tip?' class="tipu" tabindex="0" data-tip-k="Why" data-tip="'+esc(m.tip)+'"':'')+'>'+(m.kind==='fail'?'Failed. ':'')+esc(m.msg)+'</span></li>';}).join('')
    :'<li class="msglog-e">Nothing has been said yet.</li>')
   +'</ul>';
  var x=document.getElementById('msglogx'); if(x)x.onclick=msgLogShut;
@@ -1607,7 +1617,7 @@ function msgLogOpen(){
     the message that was in it */
  var d=document.getElementById('msgdock'); if(d)d.classList.remove('on');
  clearTimeout(_stT); clearTimeout(_stF);
- var e=document.getElementById('status'); if(e){ e.textContent=''; e.removeAttribute('data-kind'); }
+ var e=document.getElementById('status'); if(e){ e.textContent=''; e.removeAttribute('data-kind'); msgTip(e,''); }
  l.hidden=false; msgLogDraw();
  var x=document.getElementById('msglogx'); if(x)x.focus();}
 function msgLogShut(){

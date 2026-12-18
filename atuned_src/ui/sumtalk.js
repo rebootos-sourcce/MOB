@@ -235,7 +235,7 @@ function sumTalkListen(seq){
   SUM_TALK.live=live; sumTalkPaint();};
  rec.onerror=function(e){ if(seq!==SUM_TALK.seq)return; var code=(e&&e.error)||'unknown';
   if(code==='no-speech'||code==='aborted')return;
-  sumTalkIdle(); stMicSay(code);};
+  sumTalkIdle(); stMicSay(code,'Source AI');};
  /* the browser ends a continuous recording on its own; while the button
     still says Listening that end is the browser's, so it starts again */
  rec.onend=function(){ if(seq!==SUM_TALK.seq||SUM_TALK.rec!==rec)return;

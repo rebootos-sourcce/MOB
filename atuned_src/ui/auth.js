@@ -1281,7 +1281,10 @@ function authVoiceStream(text,style,voice,signal){
    reached, is off and never asked for a reply.
    authTalk: {ok, line, left} or {ok:false, status, code}, code being the
    server's own word ('off', 'cap', 'bad', 'upstream'), or 'net' when no
-   server answered. */
+   server answered. reason is the server's fixed word beside invalid_schema
+   (reboot-os src/talk.js talkClaimsRead), handed on as it came: the list of
+   words it may be is srcModelFail's (engine/srcmodel.js), which drops any
+   other, so there is one check of it and not two. */
 var AUTH_TALK_WAIT_MS=11000;
 function authTalkState(){
  return authCall('GET','/v2/talk/capabilities',null,null,false,undefined,undefined,AUTH_TALK_WAIT_MS).then(function(r){
@@ -1326,7 +1329,7 @@ function authTalk(text,kind,abortSignal,provider){
  return authCall('POST','/v1/talk/reply',b,null,false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
   var j=r&&r.body;
   if(r.ok&&j&&typeof j.line==='string')return {ok:true, line:j.line, left:typeof j.left==='number'?j.left:null};
-  return {ok:false, status:r.status, code:r.cancelled?'cancelled':r.late?'timeout':
+  return {ok:false, status:r.status, reason:j&&typeof j.reason==='string'?j.reason:'', code:r.cancelled?'cancelled':r.late?'timeout':
    (j&&typeof j.code==='string')?j.code:r.status===429?'cap':r.status===503?'off':
    r.status===404?'incompatible':r.status?'upstream':'net'};});}
 /* CQAI-006. act is one of engine/srctalk2.js's srcModelAct names; recent is
@@ -1362,7 +1365,9 @@ function authTalk2(text,act,recent,abortSignal,provider,revision,claims){
   /* reason is the server's own word for why a claims reply was refused
      ('undeclared', 'unscoped'), which this dropped, so the Talk test panel
      (ui/talktest.js) printed a 502 with nothing to say which gate it was.
-     Carried, never read by srcModelLand, which keys on code alone. */
+     Carried; srcModelLand reads it only through srcModelFail
+     (engine/srcmodel.js), which keeps a word on its own list and drops the
+     rest, for the hover on the failure bar. */
   return {ok:false, status:r.status, code:r.cancelled?'cancelled':r.late?'timeout':
    (j&&typeof j.code==='string')?j.code:r.status===429?'cap':r.status===503?'off':
    r.status===404?'incompatible':r.status?'upstream':'net',

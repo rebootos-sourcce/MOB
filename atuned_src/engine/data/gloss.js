@@ -500,7 +500,24 @@ var UNPACK_BASE={
  'tt:reply':'Reply is the model\'s answer, word for word, before any check on this device.',
  'tt:reason':'Reason is the server\'s one word for which check stopped the reply.',
  'tt:code':'Code is the server\'s one word for the kind of refusal.',
- 'tt:voice':'Voice is whether the reply was spoken out loud.'
+ 'tt:voice':'Voice is whether the reply was spoken out loud.',
+ /* WHY A WRITTEN REPLY DID NOT ARRIVE, 18 December. The bar says the class in
+    one sentence (SRC_MODEL_SAY timeout, refused, offline, engine/srcmodel.js);
+    the hover on it says which rule, read off srcModelFail. The seven words
+    after the first five are reboot-os src/talk.js talkClaimsRead's own, one
+    sentence each for the rule that word names there. */
+ 'srcfail:timeout':'The server did not answer in time, so the request was stopped and this device answered.',
+ 'srcfail:offline':'No server answered, so the connection or the server is down.',
+ 'srcfail:refused':'The server refused the request without naming a rule.',
+ 'srcfail:upstream':'The server asked the reply provider and got nothing back it could use.',
+ 'srcfail:local':'This device refused the reply because it was empty, too long, or more than one paragraph.',
+ 'srcfail:not_json':'The server refused the reply because it was not in the agreed format.',
+ 'srcfail:fields':'The server refused the reply because a field was missing, extra or the wrong kind.',
+ 'srcfail:text':'The server refused the reply because it was empty, too long, or more than one paragraph.',
+ 'srcfail:type':'The server refused the reply because it named a kind of claim the contract does not allow.',
+ 'srcfail:span':'The server refused the reply because a claim was not copied word for word from it.',
+ 'srcfail:evidence':'The server refused the reply because a claim cited something outside what you said.',
+ 'srcfail:undeclared':'The server refused the reply because it said something about you that no claim covered.'
 };
 
 /* THE ELEMENTS. What each stands for is what ROOT_SAYS and ROOT_ELSAYS already

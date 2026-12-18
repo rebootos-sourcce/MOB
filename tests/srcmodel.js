@@ -537,7 +537,15 @@ GOOD.forEach(l=>ok(srcVetLine(l,ctx).ok,'a plain said back line was held: '+l+' 
 g('SAY');
 const lines=[SRC_MODEL_SAY.ask('Anthropic'),SRC_MODEL_SAY.yes,SRC_MODEL_SAY.no,SRC_MODEL_SAY.toggle('Anthropic'),
  SRC_MODEL_SAY.saidYes('Anthropic'),SRC_MODEL_SAY.saidNo,SRC_MODEL_SAY.unsaved,SRC_MODEL_SAY.cap,
- SRC_MODEL_SAY.upstream,SRC_MODEL_SAY.held,SRC_MODEL_SAY.off];
+ SRC_MODEL_SAY.timeout,SRC_MODEL_SAY.refused,SRC_MODEL_SAY.offline,SRC_MODEL_SAY.held,SRC_MODEL_SAY.off];
+/* 18 December: a failed reply says its class, and only a word the server
+   names in talkClaimsRead is kept for the hover */
+{const F=E.srcModelFail;
+ ok(F({code:'timeout'}).k==='timeout'&&F({code:'net'}).k==='offline','a time out and no connection are their own classes');
+ ok(F({code:'upstream'}).k==='refused'&&F({code:'upstream'}).why==='upstream'&&F({code:'bad'}).why===''&&F({local:true}).why==='local','a server refusal is a refusal, never offline');
+ ok(E.SRC_MODEL_FAIL_WORDS.every(w=>F({code:'invalid_schema',reason:w}).why===w)&&F({code:'invalid_schema',reason:'<b>'}).why==='','only the server\'s own fixed words are kept');
+ ok(['timeout','refused','offline'].every(k=>(SRC_MODEL_SAY[k].match(/[.!?](\s|$)/g)||[]).length===1),'each class is one sentence');
+ ok(['timeout','offline','refused','upstream','local'].concat(E.SRC_MODEL_FAIL_WORDS).every(w=>E.unpackOf(w,'srcfail')),'every class and word has its hover sentence');}
 ok(lines.every(l=>typeof l==='string'&&l.length&&!/[—–]/.test(l)),'a sentence is empty or has a dash');
 ok((SRC_MODEL_SAY.ask('Anthropic').match(/[.!?](\s|$)/g)||[]).length===1,'the consent is more than one sentence');
 ok(/Anthropic/.test(SRC_MODEL_SAY.ask('Anthropic'))&&/name/.test(SRC_MODEL_SAY.ask('Anthropic')),'the consent does not name the company and the name');

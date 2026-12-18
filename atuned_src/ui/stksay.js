@@ -177,7 +177,10 @@ function stkSaySpeak(line,listen){
 function stkSayListen(seq){
  if(seq!==STK_SAY.seq||!fieldSayCurrent()||(STK_SAY.mode==='field'&&STK_SAY.fsel&&stSafe())){stkSayIdle();return;}
  var SR=window.SpeechRecognition||window.webkitSpeechRecognition, rec;
- try{ rec=new SR(); }catch(e){ stkSayIdle(); status('Recording could not start. Press Hear to try again.','fail'); return; }
+ /* no Hear button has existed on this surface since the ring took the
+    press (#sumhello, ui/inforail.js), so these name none, 18 December, and
+    the shared microphone lines (stMicLine) are given none from here */
+ try{ rec=new SR(); }catch(e){ stkSayIdle(); status('Recording could not start. Try again.','fail'); return; }
  rec.continuous=true; rec.interimResults=true; rec.lang='en-US';
  var done={};
  var wait=function(){ clearTimeout(STK_SAY.t); STK_SAY.t=setTimeout(function(){ if(seq===STK_SAY.seq)stkSayIdle(); },STK_SAY_WAIT); };
@@ -201,7 +204,7 @@ function stkSayListen(seq){
   if(!fieldSayCurrent()||(STK_SAY.mode==='field'&&STK_SAY.fsel&&stSafe())){ stkSayIdle(); return; }
   try{ rec.start(); }catch(e){ stkSayIdle(); }};
  STK_SAY.phase='listen'; STK_SAY.live=''; STK_SAY.rec=rec;
- try{ rec.start(); }catch(e){ STK_SAY.rec=null; stkSayIdle(); status('Recording could not start. Press Hear to try again.','fail'); return; }
+ try{ rec.start(); }catch(e){ STK_SAY.rec=null; stkSayIdle(); status('Recording could not start. Try again.','fail'); return; }
  stkSayNote('listened'); wait(); stkSayPaint();}
 /* A COMMAND IS THE WHOLE UTTERANCE, NOT A WORD IN IT. The first cut looked
    for stop and release anywhere in the sentence, and measured on the real

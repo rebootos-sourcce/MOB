@@ -298,6 +298,24 @@ function srcModelDialogueLine(line,current,act,previous){
  return {line:s,reason:''};
 }
 
+/* A FAILED REPLY, BY CLASS. r is authTalk's or authTalk2's failure (ui/auth.js):
+   code is the server's own word, or 'timeout' when the wait ran out, or 'net'
+   when no server answered at all; reason is the fixed word reboot-os
+   src/talk.js (talkClaimsRead) sends beside invalid_schema for the rule a
+   refused envelope broke. Only a word on this list is kept: the field
+   crosses a network, and anything else in it would be printed into a hover
+   as if the server had said it. local is a reply that arrived and this
+   device refused itself (srcModelTake), which is a refusal too, and the
+   hover says whose. Answers {k:'timeout'|'offline'|'refused', why}. */
+var SRC_MODEL_FAIL_WORDS=['not_json','fields','text','type','span','evidence','undeclared'];
+function srcModelFail(r){
+ var code=r&&typeof r.code==='string'?r.code:'';
+ if(code==='timeout')return {k:'timeout',why:''};
+ if(code==='net')return {k:'offline',why:''};
+ if(r&&r.local)return {k:'refused',why:'local'};
+ var why=code==='invalid_schema'&&SRC_MODEL_FAIL_WORDS.indexOf(r.reason)>=0?r.reason:code==='upstream'?'upstream':'';
+ return {k:'refused',why:why};}
+
 /* THE WORDS A PERSON READS ABOUT IT. One plain sentence before the first
    turn that would ever leave, the plan's term, and the switch that changes
    it later, and what status() says each time something changes or fails.
@@ -323,7 +341,16 @@ var SRC_MODEL_SAY={
  savedSessionNo:'Saved. Only the current line is sent, as before.',
  unsaved:'This browser would not save the choice, so it lasts until this page closes.',
  cap:'This month’s written replies are used up. Source AI answers from this device until the month turns.',
- upstream:'The written reply did not arrive. This reply is from this device.',
+ /* WHY IT DID NOT ARRIVE, 18 December. One line, 'The written reply did not
+    arrive', stood for a reply that ran past the wait, a server that refused
+    the model's answer and a page with no connection, and the tally counted a
+    server refusal as offline: measured on a 502 upstream, the bar said "did
+    not arrive" and srcModelRouteSummary read offline 1. srcModelFail names
+    the class; the server's own fixed word, when it sent one, is the hover
+    (engine/data/gloss.js, srcfail:), never a caption under the bar. */
+ timeout:'The written reply timed out, so this reply is from this device.',
+ refused:'The written reply was refused, so this reply is from this device.',
+ offline:'The server could not be reached, so this reply is from this device.',
  held:'A written reply failed the line check. This reply is from this device.',
  provider:'The reply provider changed. Source AI is answering from this device until you choose again.',
  off:'Written replies are switched off on the server. Source AI answers from this device.'
