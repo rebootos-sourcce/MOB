@@ -129,7 +129,7 @@ for (const m of data.modules) {
   ok(n === 1, m.name + ' is drawn ' + n + ' times');
   if ('done' in m) {
     const pct = Math.round(100 * m.done / m.total);
-    ok(html.includes('<h2>' + esc + '</h2>') && new RegExp('<h2>' + esc.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '</h2>[\\s\\S]*?<span class="pct">' + pct + '%</span><span class="of">' + m.done + ' of ' + m.total + '</span>').test(html),
+    ok(html.includes('<h2>' + esc + '</h2>') && new RegExp('<h2>' + esc.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '</h2>[\\s\\S]*?<span class="pct">' + pct + '%</span>(?:<span class="delta[^>]*>[\\s\\S]*?</span>)?<span class="of">' + m.done + ' of ' + m.total + '</span>').test(html),
       m.name + ' does not show ' + pct + '% and ' + m.done + ' of ' + m.total);
   }
 }
@@ -181,7 +181,7 @@ let listed = 0;
 data.modules.forEach((m, i) => {
   if (!Array.isArray(m.items)) return;
   listed++;
-  const id = 'items-' + (i + 1);
+  const id = 'items-' + S.squash(m.name);
   const btn = new RegExp('<button type="button" class="num open-items" aria-expanded="false" aria-controls="' + id + '"');
   ok(btn.test(html), m.name + ' has items and no button that opens them');
   const pop = html.match(new RegExp('<div class="pop" id="' + id + '"[^>]*><ul>([\\s\\S]*?)</ul></div>'));

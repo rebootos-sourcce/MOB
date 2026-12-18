@@ -278,6 +278,44 @@ function delta(m) {
   return '<span class="delta ' + dir + '" title="' + esc(words) + '">' + arrow + ' ' + Math.abs(d) + '%</span>';
 }
 
+/* How far along a card reads, not whether it is stuck: a separate signal
+   from the status pill, his 18 December ask, read straight off the same
+   percent the number already shows, never a second count. Banded, not a
+   gradient, so the eye sorts cards into five buckets at a glance: under
+   half red, under seventy orange, under eighty yellow, under a hundred
+   green, and finished its own color entirely, since a correct board done
+   with real tasks is nothing like warning-green, it is simply over. */
+function band(pct) {
+  if (pct === 100) return 'band-done';
+  if (pct < 50) return 'band-red';
+  if (pct < 70) return 'band-orange';
+  if (pct < 80) return 'band-yellow';
+  return 'band-green';
+}
+
+/* The board's own order, his 18 December ask: a finished module has
+   nothing left to watch, so it sinks to the very bottom rather than
+   sitting among the ones still moving. Everything still open sorts by
+   how far along it is, most built first; a module with no count at all
+   cannot be placed by percent, so it sits after every counted module and
+   before the finished ones, grouped rather than scattered. Modules tied
+   on percent, and the two groups with no percent to sort by, keep the
+   order boards/status.json already gave them, so a small hand edit to the
+   file is still the only way to move one. */
+function sortedModules(modules) {
+  const withPct = modules.map((m, i) => ({m, i, p: 'done' in m ? Math.round(100 * m.done / m.total) : null}));
+  withPct.sort((a, b) => {
+    const aDone = a.p === 100, bDone = b.p === 100;
+    if (aDone !== bDone) return aDone ? 1 : -1;
+    if (a.p === null && b.p === null) return a.i - b.i;
+    if (a.p === null) return 1;
+    if (b.p === null) return -1;
+    if (a.p !== b.p) return b.p - a.p;
+    return a.i - b.i;
+  });
+  return withPct.map(x => x.m);
+}
+
 /* A counted module with items wears its number as a button: tap or Enter
    opens the list, a pointer that can hover opens it by hovering, keyboard
    focus opens it by arriving. The number keeps its own two spans, in the
@@ -287,9 +325,9 @@ function card(m, i) {
   const counted = 'done' in m;
   const pct = counted ? Math.round(100 * m.done / m.total) : null;
   const listed = counted && Array.isArray(m.items) && m.items.length > 0;
-  const id = 'items-' + (i + 1);
+  const id = 'items-' + squash(m.name);
   const num = '<span class="pct">' + pct + '%</span>' + delta(m) + '<span class="of">' + m.done + ' of ' + m.total + '</span>';
-  return '<article class="mod' + (listed ? ' has-items' : '') + '" data-status="' + m.status + '">'
+  return '<article class="mod' + (listed ? ' has-items' : '') + (counted ? ' ' + band(pct) : '') + '" data-status="' + m.status + '">'
     + '<div class="mh"><h2>' + esc(m.name) + '</h2>' + pill(m.status) + '</div>'
     + (counted
       ? (listed
@@ -425,6 +463,17 @@ h1{font-size:24px;font-weight:600;letter-spacing:-.005em;line-height:1}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
 .mod{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .mod[data-status=held]{border-color:rgba(224,122,110,.45)}
+/* How far along, banded rather than a gradient so the eye sorts cards into
+   five buckets at a glance. This sits under the status pill's own colour,
+   which still says whether a card is stuck; this says how much of it is
+   done. A finished card gets its own flat tone, not the warning green a
+   card still climbing toward 100 gets, because done is not the same state
+   as nearly done. */
+.mod.band-red{background:linear-gradient(180deg,rgba(224,122,110,.14),rgba(224,122,110,0) 70%),var(--panel)}
+.mod.band-orange{background:linear-gradient(180deg,rgba(194,160,99,.14),rgba(194,160,99,0) 70%),var(--panel)}
+.mod.band-yellow{background:linear-gradient(180deg,rgba(214,195,112,.13),rgba(214,195,112,0) 70%),var(--panel)}
+.mod.band-green{background:linear-gradient(180deg,rgba(104,203,164,.12),rgba(104,203,164,0) 70%),var(--panel)}
+.mod.band-done{background:#23262f;border-color:var(--edge)}
 /* the number and its bar sit on the card's floor, so a row of cards whose
    names wrap to one, two and three lines still reads one level line of
    percents across; on the first draw they climbed and fell with the name */
@@ -487,7 +536,7 @@ ${steering(data)}
 ${nowStrip(data)}
 <div class="tally" aria-label="Modules by status">${tally.map(([k, n]) => pill(k).replace('</span>', ' <b>' + n + '</b></span>')).join('')}</div>
 <section class="grid" aria-label="Modules">
-${data.modules.map((m, i) => card(m, i)).join('\n')}
+${sortedModules(data.modules).map((m, i) => card(m, i)).join('\n')}
 </section>
 <footer><span>${build ? 'Build ' + esc(build) + (when ? ', deployed ' + esc(when) : '') : 'Local preview'}</span><span id="live" data-build="${esc(build)}" title="This page checks itself for a newer build and reloads on its own. The time here is when it last confirmed it is current."></span><span>atuned.world</span></footer>
 </main>
@@ -615,5 +664,5 @@ function main() {
   console.log('status-page: ' + o.out + ', ' + data.modules.length + ' modules, ' + Buffer.byteLength(html) + ' bytes, updated ' + data.updated);
 }
 
-module.exports = {VOCAB, DENY, STALE_DAYS, FEEDBACK_URL, check, render, leaks, visibleText, personNames};
+module.exports = {VOCAB, DENY, STALE_DAYS, FEEDBACK_URL, check, render, leaks, visibleText, personNames, squash, sortedModules};
 if (require.main === module) main();
