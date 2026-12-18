@@ -1,5 +1,13 @@
 # What's running
 
+**Source AI usage counter: built and tested, not deployed, so the monitoring item stays open. Systems director, 18 Dec, night.** The board item "Tests, monitoring and cost limits" (Source AI listening and talk, 8 of 11) is not ticked: an undeployed counter is not monitoring.
+
+- **Where the 300 cap lives today:** the Reboot-OS server, `atuned/server/src/talk.js` (`chargeAll`, `TALK_DEVICE_TURNS`, default 300 replies a month per device), counted in the `talk_use` table. Voice caps are per day, in `voice_use` and `voice_anon_use`. Those tables hold what is reserved against a cap; nothing recorded what was actually served per day.
+- **Built:** one new table, `usage_day` (migration 0017, additive). Per UTC day, for each device and for the whole server: replies served, voice lines served, voice characters served. Counted only after a reply or audio exists. Counts and a hash only: the same device hash the 300 cap already uses, no story text, no raw device code, no address. Kept 31 days.
+- **Read it:** `GET /v1/admin/usage` with the existing support key, or the new "Usage, 7 days" button on the server's `/admin` page. Shows each device's day beside its month against the cap.
+- **Tested:** 7 new tests, failing before, passing after; server suite 371 of 371.
+- **To deploy (one step):** merge branch `claude/usage-counter-18dec` (`931451fe`) into Reboot-OS `main`. The server workflow applies the migration and deploys. No secret or setting changes. Tick the board item once `/v1/admin/usage` answers on the live server.
+
 **Key the story parse cache on the soul too: fixed, shipped. 18 Dec, night.** The real bug the systems director's rebase caught in the parse cache shipped earlier tonight. A placed answer ("where do you feel it") spreads a moved feeling across up to four addresses in the new seat, chosen by susceptibility, and susceptibility is set by whichever soul is loaded. With Sofia's soul loaded, Angela's own sentence read addresses 53, 54, 55, 56 on its own, but 53, 54, 61, 62 if `originWhole` ran first under a different soul and the cache answered from that, the one thing the cache was built never to do.
 
 - `parseCacheKey` and `parseStoryEntryCached` now take the soul as a third argument, stringified into the key. Both call sites, `originWhole` and `traceFromRecord`, pass the profile's own soul, the same one `traceWithSoul` already reads. A soul swap mid session, or a borrowed soul read for a different record, reads fresh.
