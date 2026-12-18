@@ -214,16 +214,30 @@ function lawNow(nm){return lawLift(S.law[nm],lawWork(nm))+chalLift(nm);}
    would be if every open law landed at ten, through this same sum, so the
    two ends of the range are the engine's arithmetic and never a copy of it. */
 function cqSum(open){return SINAMES.reduce((a,l)=>a+(lawIn(l)?lawNow(l):(open||0)),0)/210*100;}
-/* THE SEESAW, AT MODULE LEVEL so exCeiling can read it too. Will can only
-   push the tipping point up from 5 toward 6, never down: moving it the
-   other way breaks the rule that "paralysed" pulls at least a hundred times
-   harder than "a little tense" at every level of will.
+/* THE SEESAW, AT MODULE LEVEL so exCeiling can read it too. w can only push
+   the tipping point up from 5 toward 6, never down: moving it the other way
+   breaks the rule that "paralysed" pulls at least a hundred times harder
+   than "a little tense" at every level of w.
    ONE CURVE, NOT TWO. This is leverPull moved right by w and divided by its
    own value at 10, so 10 still pulls 1. It was a second copy of the bell,
    free to drift from the fitted one with nothing tying them. leverPull keeps
-   its body, because engine/pct.js cites it word for word. Will has no
-   measurement anywhere in this engine yet, so every caller passes 0, and at
-   0 this is leverPull to the bit: v minus 0 is v, and leverPull(10) is
+   its body, because engine/pct.js cites it word for word.
+   NAMED w, NOT WILL. This parameter used to be called WILL here, and every
+   caller passed a literal 0, on the stated reason that "Will has no
+   measurement anywhere in this engine yet". That stopped being true the day
+   Intention (below, PULL and exCeiling) was wired in: intentionRead
+   (ladder.js) is a real seven day measurement, said against done. It is
+   not named WILL on purpose, Lance's own ruling: "I don't think intention
+   ultimately is will, it's a modifier" (DECISIONS.md), and will already
+   names a different, unrelated reading further down this file
+   (will=(Ig/10)*(It/10)). So the parameter kept its letter and lost the
+   name that was never true of it.
+   PULL and exCeiling pass intentionRead's pct divided by 100, so the 0 to
+   100 of said against done lands on this curve's 0 to 1, with null
+   (nothing ever committed) read as 0, the exact floor this always shipped
+   at. seatRows' own call still passes a literal 0: a per-seat reading is
+   not wired to intention this round, named here rather than left silent.
+   At w=0 this is leverPull to the bit: v minus 0 is v, and leverPull(10) is
    exactly 1. tests/engine.js 36b holds the bit. */
 function leverPullWill(v,w){return leverPull(v-w)/leverPull(10-w);}
 /* the load an address must carry before a seat counts it as blocking its own
@@ -740,15 +754,25 @@ function compute(){
     Integrity is the plank (CQ itself), Intention and Resistance are the two
     ends. "Frames, gates, bends, shows." The bend is the same bell curve as
     before, Phi over the 112 SQ values, centred at 5, width 1.25, except the
-    centre now moves with WILL: willpower can only push the tipping point
-    up, from 5 toward 6, never down, because moving it down would break the
-    rule that "paralysed" must pull at least a hundred times harder than "a
-    little tense" at every level of will. WILL has no measurement anywhere
-    in this engine yet, so it is 0 here, which makes this exactly the curve
-    already shipped, to the digit. Nothing moves until Will is real; that is
-    the correct behaviour, not a gap. */
- const WILL=0;
- const PULL=SQ.reduce((a,v)=>a+leverPullWill(v,WILL),0)/SQ.length;
+    centre now moves with INTENT: a ritual said and then done can only push
+    the tipping point up, from 5 toward 6, never down, because moving it
+    down would break the rule that "paralysed" must pull at least a hundred
+    times harder than "a little tense" at every level of intention.
+    INTENT IS THE GAP intentionRead (ladder.js) already measures, said
+    against done over the last seven days, 100*did/said, read here as 0 to
+    1 instead of 0 to 100 so it lands on leverPullWill's own w. Nobody who
+    has never touched the ritual ladder moves this: intentionRead returns
+    pct null when nothing was ever said, and a said-but-never-done week
+    reads pct 0, and both map to INTENT 0, which is leverPullWill(v,0),
+    the exact curve already shipped, to the digit. INTENT only rises as
+    rituals are actually completed, so this is a floor the shipped PULL
+    already was, which only improves and never worsens. lawRec() is the
+    same record S's laws came from, asked the same way _lr is asked two
+    screens down, so this reads the record actually loaded and never a
+    stray CURP. */
+ const _ir=intentionRead(lawRec());
+ const INTENT=_ir.pct==null?0:_ir.pct/100;
+ const PULL=SQ.reduce((a,v)=>a+leverPullWill(v,INTENT),0)/SQ.length;
  const EX=CQ*(1-PULL);
  /* One table. This was a literal copy of the thresholds and the names, and a
     previous commit claimed to have removed the duplicate after removing only
@@ -904,9 +928,16 @@ function compute(){
 
    It is computed rather than simulated. With charge at zero, held is zero at
    every address, sq is zero whatever is installed, the four outside take a
-   seat mean of zero, and the pull is leverPull(0) at all 112. Nothing is
-   mutated and nothing is guessed. */
-function exCeiling(){return cqSum()*(1-leverPullWill(0,0));}
+   seat mean of zero, and the pull is leverPull(0) at all 112.
+   SAME INTENT AS PULL, FOR CONSISTENCY, read off the same lawRec() so the
+   ceiling and the reading it bounds never disagree on whose intention they
+   are reading. With nobody on the ritual ladder this is leverPullWill(0,0)
+   to the bit, which is why tests/engine.js 5892 still holds: reset() never
+   touches CURP, so the two sides of that assertion read the same null.
+   Nothing is mutated and nothing is guessed. */
+function exCeiling(){
+ var _ir=intentionRead(lawRec());
+ return cqSum()*(1-leverPullWill(0,_ir.pct==null?0:_ir.pct/100));}
 /* the gap a release still has in it, for the person about to run one */
 function exHeadroom(exNow){return Math.max(0,exCeiling()-exNow);}
 
