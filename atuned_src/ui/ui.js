@@ -22,14 +22,18 @@ function describe(h,r,still){
     intend by it, and what you then do. That is a circuit with four stations
     and this instrument reads every one. The formula is how the reading is
     computed. It is not what the reading means, and it does not go first. */
- if(h.k==='core')return '<u>CQ '+fmtPct('cq',r.CQ,{unread:r.unread})+'</u> <b>the core</b><hr>'
+ /* while a law is open the head carries the core's sufficiency word and its
+    meaning, CQX item 7 (cqSuff, engine/compute.js), never the floor figure */
+ if(h.k==='core'){var su=cqSuff(r), held=!r.unread&&!su.show;
+  return '<u>'+(held?esc(su.word):'CQ '+fmtPct('cq',r.CQ,{unread:r.unread}))+'</u> <b>the core</b><hr>'
+  +(held?esc(unpackOf(su.word,'suff'))+'<hr>':'')
   +'Coherence is the alignment between what arrives, how you read it,<br>'
   +'what you intend, and what you then do.<br>'
   +'This reads every register in that circuit.<hr>'
   /* the inputs line named intention, integrity and resistance, which were
      CQ's three terms until 25 September. CQ is the 21 laws summed now. */
   +'<span class="tt-q">'+(r.complete?'every law answered':tierSay(r))+'</span>'
-  +'<hr><b>Click for the breakdown.</b>';
+  +'<hr><b>Click for the breakdown.</b>';}
  /* the compass's own two words for its two ends, cone.js, and nothing new */
  if(h.k==='pole')return '<u>compass</u> <b>'+(h.end==='up'?'Coherent':'Decoherent')+'</b>'
   +'<hr><b>Click for detail.</b>';
@@ -1119,8 +1123,16 @@ function railTop(r){
  /* CQ AS A PERCENT, 17 October, percent phase 2: the 16 October ruling
     supersedes round PQ's bare number. The ring fills pct('cq') and the pill
     prints the same figure, so the two cannot disagree. */
- e.innerHTML='<span class="rt-cell">'+cr(r.darkB, r.unread?0:pct('cq',r.CQ), {size:'sm', label:'Coherence',
-   raw:fmtPct('cq',r.CQ,{unread:r.unread}), hot:false, color:tcol||undefined})
+ /* NO FIGURE UNTIL THE LAST LAW IS IN, CQX item 7, 18 December (cqSuff,
+    engine/compute.js, says why). While a law is open the ring draws empty
+    and its pill carries the sufficiency word, whose meaning is the ring's
+    tooltip, so the word is never bare and no sentence is printed beside it.
+    Unread keeps its dash: the slot beside it already says not read yet, and
+    a second "nothing" beside that is the same word said twice. */
+ var su=cqSuff(r), held=!r.unread&&!su.show;
+ e.innerHTML='<span class="rt-cell">'+cr(r.darkB, (r.unread||held)?0:pct('cq',r.CQ), {size:'sm', label:'Coherence',
+   raw:held?su.word:fmtPct('cq',r.CQ,{unread:r.unread}), hot:false, color:tcol||undefined,
+   title:held?unpackOf(su.word,'suff'):undefined})
   /* THE TIER IS A CONTROL WHEREVER IT LIVES. Taking the word off the Field
      centre was ruled, and it took the only tappable route to the definition
      with it: there was exactly one tier control in the product and it was the

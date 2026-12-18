@@ -139,5 +139,46 @@ g('Q6 · the trace proposal reads the ledger and the graph, and writes nothing')
  console.log('  thread '+L.thread+', proposal '+(pr?pr.key+' via '+pr.via.join(',')+(pr.told?' (story reached)':''):'none'));
 }
 
+g('Q7 · the CQ figure waits for the last law, and the ring says how much is in');
+{
+ const {cqSuff,CQ_SUFF,cqSpan,SINAMES,SI}=E;
+ const of=SINAMES.length;
+ ok(of===SI.length&&of>0,'the laws are read off the table, '+of);
+ /* every count of answered laws, through the real compute(), on a real
+    profile, the same way an intake fills them one by one */
+ const rows=[];
+ for(let n=0;n<=of;n++){
+  const w=E.blankProfile('CQX ring'); w.id='cqx-ring';
+  SINAMES.slice(0,n).forEach(l=>{w.laws[l]=8;});
+  const v=E.validateProfile(JSON.parse(JSON.stringify(w)));
+  if(!v.ok){rows.push({n,bad:v.why||'refused'});continue;}
+  E.loadProfile(v.profile);
+  const r=E.compute(), su=cqSuff(r), sp=cqSpan();
+  rows.push({n,answered:r.answered,complete:r.complete,su,enough:sp.enough});}
+ ok(rows.every(x=>!x.bad),'every fill validates, '+JSON.stringify(rows.filter(x=>x.bad)));
+ const good=rows.filter(x=>!x.bad);
+ ok(good.every(x=>x.answered===x.n),'compute reads each fill as that many laws answered');
+ ok(good.every(x=>x.su.show===(x.n===of)),'the figure shows only once every law is in, never before');
+ ok(good.every(x=>x.n===of||(x.su.word===CQ_SUFF[x.su.k]&&x.su.k===(x.n===0?'none':x.enough?'near':'few'))),
+  'the word turns at the same half cqSpan calls enough, so the drill and the ring agree');
+ ok(good.every(x=>x.su.answered===x.n&&x.su.of===of),'and it carries how many, against how many');
+ const done=good.filter(x=>x.n===of)[0];
+ ok(done&&done.su.word===null&&done.su.k==='read','complete, there is no word, only the figure');
+ /* each word is reachable on hover and tap, with the count read off the table */
+ Object.keys(CQ_SUFF).forEach(k=>{const word=CQ_SUFF[k], s=E.unpackOf(word,'suff');
+  ok(s.indexOf(word+' means ')===0&&s.indexOf(' '+of+' laws')>0,'"'+word+'" has its sentence, '+JSON.stringify(s));
+  ok(!/[\u2014\u2013]/.test(word+s)&&word.charAt(0)===word.charAt(0).toUpperCase()&&word.slice(1)===word.slice(1).toLowerCase(),
+   '"'+word+'" is sentence case, no dash');});
+ ok(new Set(Object.values(CQ_SUFF)).size===Object.keys(CQ_SUFF).length,'three states, three words');
+ /* junk in, a word out, never a throw and never a figure */
+ const junk=[null,undefined,{},{answered:'x'},{answered:NaN},{answered:5,complete:'yes'}].map(cqSuff);
+ ok(junk.every(x=>x.show===false&&typeof x.word==='string'),'a reading that is not one shows no figure');
+ /* the two surfaces ask it, and nothing else decides */
+ const ui=fs.readFileSync('atuned_src/ui/ui.js','utf8'), face=fs.readFileSync('atuned_src/ui/srcface.js','utf8');
+ ok(/cqSuff\(r\)/.test(ui)&&/unpackOf\(su\.word,'suff'\)/.test(ui),'the rail ring asks cqSuff and carries the word\'s meaning as its tooltip');
+ ok(/cqSuff\(r\)/.test(face)&&/unpackOf\(SU\.word,'suff'\)/.test(face),'the Journal face\'s hover asks it too');
+ console.log('  words by count: '+good.map(x=>x.n+':'+(x.su.word||'figure')).filter((s,i,a)=>i===0||s.split(':')[1]!==a[i-1].split(':')[1]).join('  '));
+}
+
 console.log('\n===== '+P+' passed, '+F+' failed =====');
 process.exit(F?1:0);

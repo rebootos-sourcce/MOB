@@ -563,6 +563,7 @@ if(typeof module!=='undefined'&&module.exports){
   /* the read only trace proposal, CQX item 6, and the ring's sufficiency
      words, CQX item 7, 18 December */
                   SRC_PROPOSE_RUNG:SRC_PROPOSE_RUNG, srcTraceProposal:srcTraceProposal,
+                  CQ_SUFF:CQ_SUFF, cqSuff:cqSuff,
   /* util */      clamp:clamp, leaves:(typeof leaves==='function'?leaves:null)
  };
 }

@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4641 d2a7ed3c6 2026-12-18 10:51"><head><meta charset="utf-8">
+<html lang="en" data-build="v4643 0449ecd00 2026-12-18 11:06"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -25539,6 +25539,14 @@ function unpackAll(){
     and the law entry above waits on IQ_STEM as well */
  if(typeof SI!=='undefined')
   t['laws of moral integrity']='The Laws of Moral Integrity are '+SI.length+' ways of behaving, and each one you keep blocks one way your body gets pulled into stress.';
+ /* THE CQ RING'S THREE WORDS, CQX item 7, 18 December (cqSuff and CQ_SUFF,
+    engine/compute.js). Keyed by the word itself under suff:, so the ring asks
+    for the sentence of the word it is showing and the two cannot drift. The
+    count is read off SI, never typed. */
+ if(typeof SI!=='undefined'){
+  t['suff:nothing answered']='Nothing answered means none of the '+SI.length+' laws has an answer yet, so there is no CQ to show.';
+  t['suff:not enough yet']='Not enough yet means fewer than half of the '+SI.length+' laws have an answer, and CQ shows once all of them do.';
+  t['suff:nearly enough']='Nearly enough means at least half of the '+SI.length+' laws have an answer, and CQ shows once all of them do.';}
  /* the nine feelings, as the ends of the nine axes */
  if(typeof CHILD!=='undefined')
   CHILD.forEach(function(c){
@@ -31877,6 +31885,36 @@ function cqSpan(){
  var of=SINAMES.length, answered=SINAMES.filter(lawIn).length;
  return {lo:cqSum(), hi:cqSum(10), answered:answered, of:of,
   complete:answered===of, enough:answered*2>=of};}
+/* ============================================================
+   THE CQ FIGURE WAITS FOR THE LAST LAW. CQX build queue item 7, 18 December
+   (WHATS-RUNNING.md, the R009 review's design lane): "the CQ figure stays
+   hidden while any of the 21 laws is unread; the ring shows sufficiency words
+   instead."
+
+   WHY, MEASURED AGAINST WHAT IS ALREADY HERE. An open law counts nothing
+   against a fixed 210 (cqSum above), so a partial CQ is a floor, not a
+   reading: cqSpan says the finished figure can land anywhere from lo to hi,
+   and with one law answered at ten that is 5 to 100. The rail ring printed
+   that floor as a percent beside the words "20 laws to answer", which is a
+   number that reads as a grade on someone who has not finished being asked.
+   The tier word was already gated this way (tier is null until complete);
+   this is the figure catching up with the word.
+
+   THREE WORDS, READ OFF THE SAME HALF cqSpan's enough draws, so the words and
+   the drill's "not enough answers to give a range" can never disagree about
+   where enough begins. Nothing answered; under half, not enough yet; half or
+   more, nearly enough. Each word's meaning is in engine/data/gloss.js under
+   suff:, reached on hover and tap, never printed beside the ring.
+
+   r is a reading compute() made, read for answered and complete only, so a
+   reading from any profile answers for that profile and nothing global is
+   read. show is true only once every law is in. Pure. */
+var CQ_SUFF={none:'Nothing answered', few:'Not enough yet', near:'Nearly enough'};
+function cqSuff(r){
+ var of=SINAMES.length, n=(r&&typeof r.answered==='number'&&isFinite(r.answered))?r.answered:0;
+ if(r&&r.complete===true)return {show:true, k:'read', word:null, answered:n, of:of};
+ var k=n<=0?'none':(n*2<of?'few':'near');
+ return {show:false, k:k, word:CQ_SUFF[k], answered:n, of:of};}
 /* WHAT A RELEASE WRITES INTO THE LAWS. keys are the patterns of new ground the
    meter has just recorded, so a rerun passes none and moves nothing. Each key's
    address names a seat, and every answered law at that seat counts them. A law
@@ -60112,6 +60150,7 @@ if(typeof module!=='undefined'&&module.exports){
   /* the read only trace proposal, CQX item 6, and the ring's sufficiency
      words, CQX item 7, 18 December */
                   SRC_PROPOSE_RUNG:SRC_PROPOSE_RUNG, srcTraceProposal:srcTraceProposal,
+                  CQ_SUFF:CQ_SUFF, cqSuff:cqSuff,
   /* util */      clamp:clamp, leaves:(typeof leaves==='function'?leaves:null)
  };
 }
@@ -70680,9 +70719,15 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
   /* UNPACK EVERY SYMBOL: the arc's number travels with the face's own
      meaning on hover, since the canvas prints no number of its own */
   const ARC='\nGold arc: coherence, mind, actions and body pointing the same way';
+  /* the arc's figure waits for the last law the way the rail ring's does,
+     CQX item 7 (cqSuff, engine/compute.js): the arc still turns with the
+     answers, and the hover names how much is in rather than a percent that
+     is only a floor */
+  const SU=(r&&!r.unread&&typeof cqSuff==='function')?cqSuff(r):null;
   KEY=TITLE+(CQ==null?(r&&!r.unread
     ?ARC+'. It is drawn once you answer the laws'
     :ARC+'. Not read yet')
+   :SU&&!SU.show?ARC+'. '+unpackOf(SU.word,'suff')
    /* a percent, as the Field tile prints the same figure: "of 100" is a
       count against a total, which reads as pass or fail, CO-05 */
    :ARC+'. Now '+Math.round(CQ)+' percent of the way round'
@@ -74034,7 +74079,32 @@ function solCore(r,base){
   g.font='500 '+big.toFixed(1)+'px Inter, system-ui, sans-serif';
   /* a percent, 17 October, percent phase 2: fmtPct('cq'), the registry's
      form, so the core says what the ring at the foot of the stage says */
-  g.fillText(fmtPct('cq',r.CQ), CX, CY+big*0.30);
+  /* THE FIGURE WAITS FOR THE LAST LAW, CQX item 7, 18 December (cqSuff,
+     engine/compute.js, says why). While a law is open the core says how much
+     is in, never under the product's eleven pixel floor. Its meaning is the
+     core's hover (ui/ui.js, h.k core), not a line beside it. */
+  /* MEASURED ON THE FIRST CUT, AND IT FAILED TWICE. Set in the figure's own
+     colour the word vanished: with no tier yet that colour is the sphere's
+     own, so it was red on red. And set on one line at the floor it ran past
+     the sphere at both widths. So it is ink, as the scale line under a figure
+     is, on one line or two, fitted inside the sphere, and where two lines at
+     eleven pixels still do not fit, a phone's smallest core, it is the dash
+     and the word stays on the hover. */
+  var su=cqSuff(r);
+  if(su.show)g.fillText(fmtPct('cq',r.CQ), CX, CY+big*0.30);
+  else{
+   var sp=su.word.lastIndexOf(' '), wl=null, wz=0, wide=cr0*1.6, tall=cr0*1.3;
+   [[su.word],sp>0?[su.word.slice(0,sp),su.word.slice(sp+1)]:[su.word]].some(function(L){
+    for(var z=Math.max(11,big*0.42);z>=11;z-=.5){
+     g.font='500 '+z.toFixed(1)+'px Inter, system-ui, sans-serif';
+     var mw=0; L.forEach(function(x){mw=Math.max(mw,g.measureText(x).width);});
+     if(mw<=wide&&z*1.2*L.length<=tall){wl=L;wz=z;return true;}}
+    return false;});
+   if(!wl){wl=['\u2013'];wz=Math.max(15,big*0.6);}
+   g.fillStyle=rgba(INK(),.92);
+   g.font='500 '+wz.toFixed(1)+'px Inter, system-ui, sans-serif';
+   var y0=CY-(wl.length-1)*wz*0.6+wz*0.36;
+   wl.forEach(function(x,j){g.fillText(x, CX, y0+j*wz*1.2);});}
   /* THE SCALE, ALWAYS. A bare 51 in the middle of a figure is the exact
      defect the number law exists for. It is drawn only when there is room
      for it to be legible, which is the eleven pixel floor the rest of the
@@ -75995,7 +76065,9 @@ function frFeathers(M,r,cx,cy,rin){
   rin*F.reach*clamp(+x[0]||0,0,1),rin*F.triad,M.seat(x[1]),.95);});
  return '<g class="frf frfr">'+rings+'</g>'+g(2,laws)+g(1,seats)+g(0,triad);}
 function frCore(M,r,cx,cy,R,o){
- var w=o.w,un=!!r.unread,f=clamp(r.CQ/100,0,1),fd=clamp((+r.DQ||0)/100,0,1);
+ /* no coherence arc while a law is open, the same as the figure below: an
+    arc drawn off a floor is that floor said as a picture (CQX item 7) */
+ var w=o.w,un=!!r.unread,f=cqSuff(r).show?clamp(r.CQ/100,0,1):0,fd=clamp((+r.DQ||0)/100,0,1);
  var col=un?M.dim:hx((typeof TIERCOL!=='undefined'&&TIERCOL[r.tier])||(M.light?'#2F6E92':'#7EB8D4'));
  var s='<g data-h="'+M.hid({k:'core'})+'">'
   +'<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+(R+w/2+o.halo).toFixed(1)+'" fill="'+frRgb(M.ground)+'"/>'
@@ -76020,7 +76092,11 @@ function frCore(M,r,cx,cy,R,o){
     Nought is the dash. The fit below still measures the widest two digit
     figure, now with its sign, so a one digit DQ never sets the coherence
     larger than a two digit one does. */
- var cq=fmtPct('cq',r.CQ),dq=fmtPct('dq',r.DQ),lab=11;
+ /* the figure waits for the last law here as on the Wheel's core, CQX item
+    7 (cqSuff, engine/compute.js): the slot carries the sufficiency word and
+    the fit below sizes it like any other figure, so it clears the ring */
+ var su=cqSuff(r);
+ var cq=su.show?fmtPct('cq',r.CQ):su.word,dq=fmtPct('dq',r.DQ),lab=11;
  var FC=cq.length>3?cq:'88%',FD=dq.length>3?dq:'88%';
  var W_=function(str,size,wt){return frTextW(str,wt+' '+size.toFixed(1)+'px Inter, system-ui, sans-serif');};
  /* THE TYPE IS FITTED TO THE HOLE, NOT TO A TABLE. The ring's inside runs
@@ -76056,6 +76132,33 @@ function frCore(M,r,cx,cy,R,o){
    if(ym>=inner||ym>yl||q.w/2>Math.sqrt(inner*inner-ym*ym))ok=false;y=y1+(q.g||0);});return ok?H:0;};
  var poles=ph?frPoles(M,r,cx,cy,inner):'';
  var F1=Math.max(22,38*inner/45),F2=Math.max(13,17*inner/45),lc=lab*.727,k,f1,f2,H;
+ /* WHILE A LAW IS OPEN THE SLOT HOLDS A WORD, NOT A FIGURE, and a word is
+    wider than any figure, so the figure's two layouts below cannot hold it:
+    measured on the first cut at 1600 and 390, "Not enough yet" ran across
+    the ring on both. So it gets its own fit, by the same fits() and the same
+    eleven pixel floor: one line, then two, at falling sizes, with DQ under
+    it, and no CQ letters beside it, because the word is not a CQ figure.
+    Where even two lines at the floor will not clear the hole, a phone's
+    smallest core, the slot draws the dash the unread core draws and the
+    word stays on the core's hover, so nothing is ever drawn across the
+    ring. CQX item 7, 18 December. */
+ if(!su.show){
+  var halves=(function(w){var i=w.lastIndexOf(' ');return i>0?[w.slice(0,i),w.slice(i+1)]:[w];})(cq);
+  var lines=null,fz=0,hz=0,dz=Math.max(lab,F2*.85),gz=Math.max(5,7*inner/45);
+  [[cq],halves].some(function(L){
+   for(var z=Math.max(lab,F2*1.1);z>=lab;z-=.5){
+    var rows=L.map(function(x,j){return {h:z*.727,w:W_(x,z,500),g:j<L.length-1?z*.35:gz};})
+     .concat([{h:dz*.727,w:W_(dq,dz,500)+4+W_('DQ',lab,500)}]);
+    var got=fits(rows); if(got){lines=L;fz=z;hz=got;return true;}}
+   return false;});
+  if(!lines){lines=['\u2013'];fz=Math.max(lab,F2);hz=fz*.727+gz+dz*.727;}
+  var yy=cy-hz/2;
+  lines.forEach(function(x,j){yy+=fz*.727; s+=t(yy,frRgb(col),fz,500,esc(x)); yy+=j<lines.length-1?fz*.35:gz;});
+  yy+=dz*.727;
+  s+='<text x="'+cx.toFixed(1)+'" y="'+yy.toFixed(1)+'" text-anchor="middle">'
+   +'<tspan fill="'+frRgb(M.dq)+'" font-size="'+dz.toFixed(1)+'" font-weight="500">'+dq+'</tspan>'
+   +'<tspan fill="'+frRgb(M.dim)+'" font-size="'+lab+'" font-weight="500" dx="4">DQ</tspan></text>';
+  M.L.core.push(s+'</g>'+poles+'</g>');return;}
  for(k=1;k>=.79;k-=.05){f1=F1*k;f2=Math.max(lab,F2*k);
   var g1=Math.max(4,6*inner/45),g2=Math.max(7,11*inner/45);
   H=fits([{h:f1*.727,w:W_(FC,f1,300),g:g1},{h:lc,w:W_('CQ',lab,500),g:g2},{h:f2*.727,w:W_(FD,f2,500)+4+W_('DQ',lab,500)}]);
@@ -139978,14 +140081,18 @@ function describe(h,r,still){
     intend by it, and what you then do. That is a circuit with four stations
     and this instrument reads every one. The formula is how the reading is
     computed. It is not what the reading means, and it does not go first. */
- if(h.k==='core')return '<u>CQ '+fmtPct('cq',r.CQ,{unread:r.unread})+'</u> <b>the core</b><hr>'
+ /* while a law is open the head carries the core's sufficiency word and its
+    meaning, CQX item 7 (cqSuff, engine/compute.js), never the floor figure */
+ if(h.k==='core'){var su=cqSuff(r), held=!r.unread&&!su.show;
+  return '<u>'+(held?esc(su.word):'CQ '+fmtPct('cq',r.CQ,{unread:r.unread}))+'</u> <b>the core</b><hr>'
+  +(held?esc(unpackOf(su.word,'suff'))+'<hr>':'')
   +'Coherence is the alignment between what arrives, how you read it,<br>'
   +'what you intend, and what you then do.<br>'
   +'This reads every register in that circuit.<hr>'
   /* the inputs line named intention, integrity and resistance, which were
      CQ's three terms until 25 September. CQ is the 21 laws summed now. */
   +'<span class="tt-q">'+(r.complete?'every law answered':tierSay(r))+'</span>'
-  +'<hr><b>Click for the breakdown.</b>';
+  +'<hr><b>Click for the breakdown.</b>';}
  /* the compass's own two words for its two ends, cone.js, and nothing new */
  if(h.k==='pole')return '<u>compass</u> <b>'+(h.end==='up'?'Coherent':'Decoherent')+'</b>'
   +'<hr><b>Click for detail.</b>';
@@ -141075,8 +141182,16 @@ function railTop(r){
  /* CQ AS A PERCENT, 17 October, percent phase 2: the 16 October ruling
     supersedes round PQ's bare number. The ring fills pct('cq') and the pill
     prints the same figure, so the two cannot disagree. */
- e.innerHTML='<span class="rt-cell">'+cr(r.darkB, r.unread?0:pct('cq',r.CQ), {size:'sm', label:'Coherence',
-   raw:fmtPct('cq',r.CQ,{unread:r.unread}), hot:false, color:tcol||undefined})
+ /* NO FIGURE UNTIL THE LAST LAW IS IN, CQX item 7, 18 December (cqSuff,
+    engine/compute.js, says why). While a law is open the ring draws empty
+    and its pill carries the sufficiency word, whose meaning is the ring's
+    tooltip, so the word is never bare and no sentence is printed beside it.
+    Unread keeps its dash: the slot beside it already says not read yet, and
+    a second "nothing" beside that is the same word said twice. */
+ var su=cqSuff(r), held=!r.unread&&!su.show;
+ e.innerHTML='<span class="rt-cell">'+cr(r.darkB, (r.unread||held)?0:pct('cq',r.CQ), {size:'sm', label:'Coherence',
+   raw:held?su.word:fmtPct('cq',r.CQ,{unread:r.unread}), hot:false, color:tcol||undefined,
+   title:held?unpackOf(su.word,'suff'):undefined})
   /* THE TIER IS A CONTROL WHEREVER IT LIVES. Taking the word off the Field
      centre was ruled, and it took the only tappable route to the definition
      with it: there was exactly one tier control in the product and it was the
@@ -142026,5 +142141,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010704605"></div>
+<div id="eof" hidden data-len="010712198"></div>
 </body></html>
