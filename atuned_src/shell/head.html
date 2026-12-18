@@ -187,6 +187,14 @@ font-display:swap;src:url(data:font/woff2;base64,d09GMgABAAAAAHn0ABQAAAAA+5wAAHm
     Snow takes the design system's own values, below. */
  --pager-rest:color-mix(in srgb,var(--mid) 70%,transparent);
  --pin-a:rgba(255,255,255,.22); --pin-b:rgba(255,255,255,.12);
+ /* THE LAYER BUTTONS, BLACK AND WHITE, 18 December, rule 141, his words:
+    "just make these black and white, and if I press it, they're white and
+    black... The background is white, the icon is black. If I press it, then
+    it inverts." No seat colour, ever (rule 123). The outline is the
+    pinstripe round a white button and darkens under a mouse. On a dark
+    lighting the pressed black needs a light edge to be seen at all. */
+ --lb-face:#FFFFFF; --lb-ink:#1B1714; --lb-edge:#D3CFCA; --lb-edge-hi:#8F8881;
+ --lb-edge-on:rgba(255,255,255,.42);
  /* Motion. Measured before this block existed: 381 of 384 live animated
     elements ran on the browser default ease, a symmetric curve that reads as
     mechanical because it decelerates as slowly as it accelerates. The four
@@ -771,6 +779,7 @@ body.snow{
  --good:#1F8560; --bad:#A8413C;
  --shadow:0 12px 30px rgba(40,54,74,.12);
  --pager-rest:#CFCAC5; --pin-a:rgba(27,23,20,.22); --pin-b:rgba(27,23,20,.12);
+ --lb-edge-on:#1B1714;
 }
 /* the legible toggle is removed. the face below is the one face. */
 
@@ -2152,6 +2161,32 @@ body.tab-field.noshadow #bgaura{visibility:hidden;transition:visibility 0s linea
 body:not(.tab-field) .fbar,body:not(.tab-field) .fb-float{display:none!important}
 .fbar>*,.fb-full>*{pointer-events:auto}
 .fb-full{display:flex;gap:12px}
+/* THE LAYER ROW IN THE LEFT COLUMN, 18 December, rules 118, 119, 123 and
+   141, and the design system's layer button. Six across, under Root
+   Energetics, on the Field only. Each is a 44 pixel target, the tap floor,
+   and the face drawn inside it is 32 tall with an even gap either side, so
+   six fit the 264 pixel column in one row without any two touching. Flat:
+   hover darkens the edge and nothing lifts. Focus is a 2 pixel ink ring,
+   2 out. ui/fieldbar.js builds it and fbPaint says which are pressed. */
+.lb-row{display:none;grid-template-columns:repeat(6,minmax(var(--tap),1fr));margin:8px 0}
+body.tab-field .lb-row{display:grid}
+.lb{position:relative;display:flex;align-items:center;justify-content:center;min-width:var(--tap);
+ height:var(--tap);padding:0;margin:0;border:0;background:transparent;color:var(--lb-ink);cursor:pointer;
+ font:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.lb::before{content:"";position:absolute;inset:6px 3.5px;border-radius:10px;box-sizing:border-box;
+ background:var(--lb-face);border:1px solid var(--lb-edge);
+ transition:background-color var(--t-element) var(--ease-out),border-color var(--t-micro) var(--ease-out)}
+.lb svg{position:relative;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;
+ stroke-linecap:round;stroke-linejoin:round;transition:color var(--t-element) var(--ease-out)}
+@media (hover:hover){.lb:hover::before{border-color:var(--lb-edge-hi)}}
+.lb[aria-pressed="true"]{color:var(--lb-face)}
+.lb[aria-pressed="true"]::before{background:var(--lb-ink);border-color:var(--lb-edge-on)}
+.lb:focus-visible{outline:none}
+.lb:focus-visible::before{outline:2px solid var(--ink);outline-offset:2px}
+.lb[aria-disabled="true"]{cursor:default}
+.lb .lk-mk{position:absolute;right:2px;top:2px}
+@media (prefers-reduced-motion:reduce){.lb::before,.lb svg{transition:none}}
+body.rm .lb::before,body.rm .lb svg{transition:none}
 .fb-grp{display:flex;align-items:center;gap:6px}
 .fbar .fb-foldp,.fbar.folded .fb-full{display:none}
 .fbar.folded .fb-foldp{display:flex}
