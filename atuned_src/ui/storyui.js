@@ -8427,8 +8427,11 @@ function srcVoiceWarm(signal){
 }
 function srcVoiceRequest(text,style,current,ticket,o,ctl){
  var signal=ctl&&ctl.signal, row=SRC_CHAT[SRC_CHAT.length-1];
- var eligible=!!(ticket&&o.kind==='model'&&!o.force&&!o.quiet&&!o.rest&&!o.historyGrant&&
-  row&&row.mRecovery&&row.mq===text&&style.indexOf('peer')===0);
+ // 18 December, speed: the device's own line on a recovery turn (the model
+ // refused or late, kind talk, the line already through srcLineOk above)
+ // streams too, so a refused turn is not also the slow one.
+ var eligible=!!(ticket&&!o.force&&!o.quiet&&!o.rest&&!o.historyGrant&&row&&row.mRecovery&&
+  style.indexOf('peer')===0&&(o.kind==='model'&&row.mq===text||o.kind==='talk'&&!row.mq&&row.q===text));
  // The explicit welcome is also conversational audio, never a model claim.
  var welcome=!!(o.welcome&&o.rest&&!ticket&&!o.force&&!o.quiet&&!o.historyGrant&&style==='peer_brief');
  eligible=eligible||welcome;

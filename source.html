@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4678 2d37afbc4 2026-12-18 21:17"><head><meta charset="utf-8">
+<html lang="en" data-build="v4682 f8f189ffe 2026-12-18 23:05"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -93411,8 +93411,11 @@ function srcVoiceWarm(signal){
 }
 function srcVoiceRequest(text,style,current,ticket,o,ctl){
  var signal=ctl&&ctl.signal, row=SRC_CHAT[SRC_CHAT.length-1];
- var eligible=!!(ticket&&o.kind==='model'&&!o.force&&!o.quiet&&!o.rest&&!o.historyGrant&&
-  row&&row.mRecovery&&row.mq===text&&style.indexOf('peer')===0);
+ // 18 December, speed: the device's own line on a recovery turn (the model
+ // refused or late, kind talk, the line already through srcLineOk above)
+ // streams too, so a refused turn is not also the slow one.
+ var eligible=!!(ticket&&!o.force&&!o.quiet&&!o.rest&&!o.historyGrant&&row&&row.mRecovery&&
+  style.indexOf('peer')===0&&(o.kind==='model'&&row.mq===text||o.kind==='talk'&&!row.mq&&row.q===text));
  // The explicit welcome is also conversational audio, never a model claim.
  var welcome=!!(o.welcome&&o.rest&&!ticket&&!o.force&&!o.quiet&&!o.historyGrant&&style==='peer_brief');
  eligible=eligible||welcome;
@@ -128118,9 +128121,11 @@ function authVoiceStream(text,style,voice,signal){
    storyui.js) hands in one turn with the name already taken out by
    srcModelStrip (engine/srcmodel.js). Nothing here reads the record.
 
-   A SHORTER WAIT THAN A SIGN IN. The server gives the model nine seconds and
-   this gives the whole round trip eleven: a reply later than that is a
-   person left looking at nothing, and the turn is answered from the device.
+   A SHORTER WAIT THAN A SIGN IN. The server gives the model five seconds
+   (reboot-os wrangler.toml, TALK_TIMEOUT_MS, 18 December, was nine) and this
+   gives the whole round trip six and a half (was eleven), so the server's own
+   answer lands first: a reply later than that is a person left looking at
+   nothing, and the turn is answered from the device.
 
    Both resolve, never reject, like every call in this file.
    authTalkState: {ok, on, by}; on is false for any answer that is not a
@@ -128132,7 +128137,7 @@ function authVoiceStream(text,style,voice,signal){
    (reboot-os src/talk.js talkClaimsRead), handed on as it came: the list of
    words it may be is srcModelFail's (engine/srcmodel.js), which drops any
    other, so there is one check of it and not two. */
-var AUTH_TALK_WAIT_MS=11000;
+var AUTH_TALK_WAIT_MS=6500;
 function authTalkState(){
  return authCall('GET','/v2/talk/capabilities',null,null,false,undefined,undefined,AUTH_TALK_WAIT_MS).then(function(r){
   if(r.status===404)return authCall('GET','/v1/talk',null,null,false,undefined,undefined,AUTH_TALK_WAIT_MS)
@@ -143042,5 +143047,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010748914"></div>
+<div id="eof" hidden data-len="010749299"></div>
 </body></html>

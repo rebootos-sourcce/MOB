@@ -1271,9 +1271,11 @@ function authVoiceStream(text,style,voice,signal){
    storyui.js) hands in one turn with the name already taken out by
    srcModelStrip (engine/srcmodel.js). Nothing here reads the record.
 
-   A SHORTER WAIT THAN A SIGN IN. The server gives the model nine seconds and
-   this gives the whole round trip eleven: a reply later than that is a
-   person left looking at nothing, and the turn is answered from the device.
+   A SHORTER WAIT THAN A SIGN IN. The server gives the model five seconds
+   (reboot-os wrangler.toml, TALK_TIMEOUT_MS, 18 December, was nine) and this
+   gives the whole round trip six and a half (was eleven), so the server's own
+   answer lands first: a reply later than that is a person left looking at
+   nothing, and the turn is answered from the device.
 
    Both resolve, never reject, like every call in this file.
    authTalkState: {ok, on, by}; on is false for any answer that is not a
@@ -1285,7 +1287,7 @@ function authVoiceStream(text,style,voice,signal){
    (reboot-os src/talk.js talkClaimsRead), handed on as it came: the list of
    words it may be is srcModelFail's (engine/srcmodel.js), which drops any
    other, so there is one check of it and not two. */
-var AUTH_TALK_WAIT_MS=11000;
+var AUTH_TALK_WAIT_MS=6500;
 function authTalkState(){
  return authCall('GET','/v2/talk/capabilities',null,null,false,undefined,undefined,AUTH_TALK_WAIT_MS).then(function(r){
   if(r.status===404)return authCall('GET','/v1/talk',null,null,false,undefined,undefined,AUTH_TALK_WAIT_MS)
