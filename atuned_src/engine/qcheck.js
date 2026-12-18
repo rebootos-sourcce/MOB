@@ -817,8 +817,7 @@ function srcLineYouAre(nb,said){
    the line is read against each claim the ledger holds, and passes if one
    of them carries it. srcVet never matched a place to its claim's own seat
    either, so this is the composer's own strength and not a looser one. */
-function srcVetLine(line,ctx){
- ctx=ctx||{};
+function srcVetLineAny(line,ctx){
  var L=ctx.ledger;
  if(ctx.target!==undefined||!L||!L.claims)return srcVetLineAt(line,ctx);
  var first=srcVetLineAt(line,ctx); if(first.ok)return first;
@@ -827,6 +826,45 @@ function srcVetLine(line,ctx){
   var c={}; for(var k in ctx)c[k]=ctx[k]; c.target=keys[i];
   var r=srcVetLineAt(line,c); if(r.ok)return r;}
  return first;}
+/* THE WIDENED GATE, CQX item 2, 18 December. A model line arrives with no
+   claim named, so srcVetLine below reads it against every claim and passes
+   it if any one carries it, and srcVet never matched a place to its own
+   claim's seat. Measured before this was written, with the solar seat
+   rejected (an earlier entry's no, item 1) and the heart placed and live:
+   "My guess is it sits in your sternum." passed on the heart's strength,
+   and "Maybe it sits in your throat." passed with no throat claim at all.
+   The composers name their claim and never needed this; the model is the
+   one writer whose places are not drawn from a claim.
+
+   So every place the line says that the person did not is read through
+   the sniffer's own place table (srcPlaceSaid, engine/sourceai.js, the
+   same reader that placed the person's words) to its seat, and to the
+   ledger's id for that seat (claim.key, engine/evidence.js). Only that
+   claim may carry it: placed by the person's own words, and not rejected
+   or corrected, the rule point 7 already holds a named claim to. A place
+   word the table seats nowhere (spine, back) maps to nothing and is left
+   to point 7 as before. Returns one row a place, {w, seat, id, state, ok}.
+   Pure. */
+function srcLineClaims(line,ctx){
+ var said=qcSaid(String(ctx&&ctx.text||'')), L=ctx&&ctx.ledger, out=[];
+ srcPlaceSaid(qcSplit(String(line==null?'':line)).bare).words.forEach(function(p){
+  if(!p.seat||qcHas(said,qcNorm([p.w])[0]))return;
+  var c=L&&L.claims?L.claims[p.seat]||null:null;
+  out.push({w:p.w, seat:p.seat, id:c?c.key:null, state:c?c.state:null,
+   ok:!!(c&&c.placed&&c.state!=='rejected'&&c.state!=='corrected')});});
+ return out;}
+function srcVetLine(line,ctx){
+ ctx=ctx||{};
+ var r=srcVetLineAny(line,ctx);
+ if(ctx.kind!=='model')return r;
+ var off=srcLineClaims(line,ctx).filter(function(x){return !x.ok;});
+ if(!off.length)return r;
+ var why='says where it sits at a claim the ledger does not hold as placed and live: '+off.map(function(x){
+  return x.w+' at '+(x.id?x.id+', held as '+x.state:'seat:'+x.seat+', which holds no claim');}).join('; ');
+ var checks=r.checks.map(function(c){return c.n===7?{n:7, rule:c.rule, ok:false, why:c.ok?why:c.why+'; '+why}:c;});
+ var fails=checks.filter(function(c){return !c.ok;});
+ return {ok:false, line:r.line, kind:r.kind, checks:checks, fails:fails,
+  reasons:fails.map(function(c){return srcLineReason(c.n);})};}
 function srcVetLineAt(line,ctx){
  ctx=ctx||{};
  var s=String(line==null?'':line).replace(/\s+/g,' ').trim(), kind=ctx.kind||'talk', on=SRC_LINE_KIND[kind];
