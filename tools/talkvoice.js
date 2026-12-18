@@ -87,7 +87,7 @@ async function run(opts) {
   const { srv, url } = await serve(file);
   const browser = await chromium.launch({ executablePath: process.env.CHROME || chromium.executablePath(),
     args: ['--remote-debugging-port=' + PORT, '--autoplay-policy=no-user-gesture-required'] });
-  const net = { talkCalls: 0, voiceCalls: 0, voiceChars: 0, other: 0, refused: 0 };
+  const net = { talkCalls: 0, voiceCalls: 0, voiceChars: 0, voiceRepeats: 0, other: 0, refused: 0 }, seenLines = {};
   const turns = [];
   let out;
   try {
@@ -99,15 +99,21 @@ async function run(opts) {
       if (WORKER.test(u)) {
         if (q.method() !== 'OPTIONS') {
           if (/\/v[12]\/talk\/reply$/.test(u)) net.talkCalls++;
-          else if (/\/v[12]\/voice\/(?:synthesize|stream)$/.test(u)) { net.voiceCalls++; try { net.voiceChars += String((q.postDataJSON() || {}).text || '').length; } catch (e) {} }
+          else if (/\/v[12]\/voice\/(?:synthesize|stream)$/.test(u)) { net.voiceCalls++; try { const t = String((q.postDataJSON() || {}).text || ''); net.voiceChars += t.length;
+            /* a line asked for twice in one visit, by hash only, so a cache can be costed */
+            const h = crypto.createHash('sha256').update(t).digest('hex').slice(0, 12); seenLines[h] = (seenLines[h] || 0) + 1; net.voiceRepeats = Object.values(seenLines).reduce((n, c) => n + c - 1, 0); } catch (e) {} }
           else net.other++;
         }
         return r.continue();
       }
       net.refused++; return r.abort();
     });
-    const page = await cx.newPage(), errs = [];
+    const page = await cx.newPage(), errs = [], serverTiming = [];
     page.on('pageerror', e => errs.push(String(e && e.message || e)));
+    /* the Worker's own Server-Timing (charge and provider, numbers only), per
+       call, so a slow turn can be put on D1 or on the provider */
+    page.on('response', r => { const u = r.url(); if (!WORKER.test(u) || r.request().method() === 'OPTIONS') return;
+      const st = r.headers()['server-timing']; if (st) serverTiming.push({ path: u.replace(/^.*\.dev/, ''), st }); });
     await page.goto(url, { waitUntil: 'load' });
     await page.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 20000 });
     await page.evaluate(() => { if (typeof OB !== 'undefined' && OB.open && typeof obClose === 'function') obClose(); setTab(TAB.STORY); render(); });
@@ -141,9 +147,10 @@ async function run(opts) {
     const got = await timingOverCdp('http://127.0.0.1:' + PORT);
     const verdict = timingVerdict(got.summary);
     const why = await page.evaluate(() => srcModelRouteSummary());
+    const samples = await page.evaluate(() => SRC_TIMING.samples);
     out = { version: 'talkvoice-run-1', provenance: { sha256: crypto.createHash('sha256').update(html).digest('hex'), file: path.basename(file),
       stamp: stampOf(html.toString('utf8')), at: new Date().toISOString(), route: 'live, headless Chromium, scripted transcript', ua: got.ua },
-      network: net, turns, pageErrors: errs, routeSummary: why, summary: got.summary, verdict };
+      network: net, turns, pageErrors: errs, routeSummary: why, summary: got.summary, verdict, samples, serverTiming };
   } finally { await browser.close(); srv.close(); }
   return out;
 }
