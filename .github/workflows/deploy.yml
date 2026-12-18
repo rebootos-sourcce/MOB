@@ -508,6 +508,11 @@ jobs:
           # truncation reason. Real browser, not node-only (launches
           # chromium).
           - { gate: talklong, timeout: 20, command: node tests/talklong.js }
+          # Voice timing, 18 December: the signed out model and voice calls
+          # go out as text/plain, so a spoken turn sends no OPTIONS
+          # preflight; a signed in voice call keeps its session and its
+          # preflight. Real Chromium against a server on a second origin.
+          - { gate: talkpreflight, timeout: 10, command: node tests/talkpreflight.js }
           # Source AI R04 P0-02/03/08, 12 December: the turn latency
           # baseline (typed and spoken, cold and warm), the animation on
           # and off A/B, and a counted reason for every line the voice did

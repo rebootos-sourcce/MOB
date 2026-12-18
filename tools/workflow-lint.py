@@ -325,6 +325,10 @@ BROWSER = {
 # tells the person why. Real Chromium (launches a real page), in deploy.yml's
 # gates-browser matrix, same R2 rule as auricfield.
     'talklong':      ('node tests/talklong.js', 20),
+# Voice timing, 18 December: a spoken turn's signed out model and voice calls
+# send no OPTIONS preflight (tests/talkpreflight.js). Real Chromium, in
+# deploy.yml's gates-browser matrix, same R2 rule as talklong.
+    'talkpreflight': ('node tests/talkpreflight.js', 10),
 # Source AI R04 P0-02/03/08, 12 December: latency baseline, animation A/B and
 # the voice's counted reasons (tests/srcruntime.js). Real Chromium, in
 # deploy.yml's gates-browser matrix, same R2 rule as talklong.

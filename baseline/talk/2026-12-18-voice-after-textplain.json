@@ -1,0 +1,267 @@
+{
+ "version": "talkvoice-run-1",
+ "provenance": {
+  "sha256": "c1673cbbafb0c654049f7e2e71dbb6373379a8a4032f18c34ebf657be59bf84b",
+  "file": "source.html",
+  "stamp": "v4669 3c7519b1a 2026-12-18 19:05",
+  "at": "2026-12-18T19:10:46.012Z",
+  "route": "live, headless Chromium, scripted transcript",
+  "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+ },
+ "network": {
+  "talkCalls": 12,
+  "voiceCalls": 13,
+  "voiceChars": 414,
+  "other": 3,
+  "refused": 0
+ },
+ "turns": [
+  {
+   "sent": true,
+   "cut": false,
+   "didCut": false,
+   "closed": true
+  },
+  {
+   "sent": true,
+   "cut": true,
+   "didCut": true,
+   "closed": true
+  },
+  {
+   "sent": true,
+   "cut": false,
+   "didCut": false,
+   "closed": true
+  },
+  {
+   "sent": true,
+   "cut": true,
+   "didCut": true,
+   "closed": true
+  },
+  {
+   "sent": true,
+   "cut": false,
+   "didCut": false,
+   "closed": true
+  },
+  {
+   "sent": true,
+   "cut": true,
+   "didCut": true,
+   "closed": true
+  },
+  {
+   "sent": true,
+   "cut": false,
+   "didCut": false,
+   "closed": true
+  },
+  {
+   "sent": true,
+   "cut": true,
+   "didCut": true,
+   "closed": true
+  },
+  {
+   "sent": true,
+   "cut": false,
+   "didCut": false,
+   "closed": true
+  },
+  {
+   "sent": true,
+   "cut": true,
+   "didCut": true,
+   "closed": true
+  },
+  {
+   "sent": true,
+   "cut": false,
+   "didCut": false,
+   "closed": true
+  },
+  {
+   "sent": true,
+   "cut": true,
+   "didCut": true,
+   "closed": true
+  }
+ ],
+ "pageErrors": [],
+ "routeSummary": {
+  "state": "ready",
+  "recoveryReady": true,
+  "consent": "yes",
+  "routes": {
+   "recovery": 12
+  },
+  "outcomes": {
+   "accepted": 7,
+   "unsupported_claim": 4,
+   "invalid_schema": 1
+  },
+  "voice": {
+   "cut": 7,
+   "played": 6
+  }
+ },
+ "summary": {
+  "samples": 12,
+  "p50": 3785,
+  "p95": 4540,
+  "proxy": "recognition final event to first audio, not end of speech",
+  "totalSamples": 12,
+  "noApprovedText": 0,
+  "interrupted": 6,
+  "superseded": 0,
+  "interruptionEvidence": {
+   "observedPlayback": 6,
+   "noPlaybackMark": 0,
+   "inconsistentPlayback": 0,
+   "validStopMarks": 6,
+   "missingOrInvalidStop": 0,
+   "stopLatency": {
+    "samples": 6,
+    "p50": 0,
+    "p95": 1
+   },
+   "proxy": "browser playback event to recorded stop action; not physical acoustic silence"
+  },
+  "speechEndProxy": "browser speechend event, not physical speech end",
+  "stages": {
+   "speechEndEventToFinal": {
+    "samples": 0,
+    "p50": null,
+    "p95": null
+   },
+   "speechEndEventToFirstAudio": {
+    "samples": 0,
+    "p50": null,
+    "p95": null
+   },
+   "finalToLocalPlanning": {
+    "samples": 12,
+    "p50": 12,
+    "p95": 21
+   },
+   "localPlanningToModelDispatch": {
+    "samples": 12,
+    "p50": 4,
+    "p95": 27
+   },
+   "modelDispatchToResult": {
+    "samples": 12,
+    "p50": 1941,
+    "p95": 2704
+   },
+   "finalToApprovedText": {
+    "samples": 12,
+    "p50": 1965,
+    "p95": 2724
+   },
+   "approvedTextToFirstAudio": {
+    "samples": 12,
+    "p50": 1742,
+    "p95": 2045
+   },
+   "audioEndToListeningStartRequest": {
+    "samples": 6,
+    "p50": 598,
+    "p95": 651
+   },
+   "interruptionToStop": {
+    "samples": 6,
+    "p50": 0,
+    "p95": 1
+   },
+   "stopToListeningStartRequest": {
+    "samples": 6,
+    "p50": 597,
+    "p95": 653
+   }
+  },
+  "listeningProxy": "recognition start requested, not microphone readiness",
+  "recognitionEvents": {
+   "startRequestToStart": {
+    "samples": 13,
+    "p50": 98,
+    "p95": 117
+   },
+   "startRequestToAudioCapture": {
+    "samples": 0,
+    "p50": null,
+    "p95": null
+   }
+  },
+  "workMs": {
+   "parseMs": {
+    "samples": 12,
+    "p50": 2,
+    "p95": 3
+   },
+   "refreshMs": {
+    "samples": 12,
+    "p50": 29,
+    "p95": 44
+   },
+   "draftMs": {
+    "samples": 12,
+    "p50": 1,
+    "p95": 2
+   },
+   "uniMs": {
+    "samples": 0,
+    "p50": null,
+    "p95": null
+   },
+   "faceMs": {
+    "samples": 12,
+    "p50": 1,
+    "p95": 2
+   }
+  }
+ },
+ "verdict": {
+  "overall": "too few samples",
+  "checks": {
+   "firstAudioP50": {
+    "verdict": "too few samples",
+    "samples": 12,
+    "need": 20,
+    "limit": 2000
+   },
+   "firstAudioP95": {
+    "verdict": "too few samples",
+    "samples": 12,
+    "need": 20,
+    "limit": 4000
+   },
+   "interruptStopP95": {
+    "verdict": "too few samples",
+    "samples": 6,
+    "need": 20,
+    "limit": 300
+   },
+   "everyCutStopped": {
+    "verdict": "pass",
+    "samples": 6,
+    "missing": 0
+   }
+  },
+  "targets": {
+   "firstAudioP50": 2000,
+   "firstAudioP95": 4000,
+   "interruptStopP95": 300,
+   "minSamples": 20
+  },
+  "proxy": "recognition final event to first audio, not end of speech",
+  "totalSamples": 12,
+  "interrupted": 6
+ },
+ "notes": [
+  "main 3c7519b1a plus the signed out talk and voice calls sent as text/plain, a CORS simple request with no OPTIONS; 12 turns, every second one cut",
+  "the live Worker was unchanged between the two runs (the preflight max age is on a reboot-os branch, not deployed)"
+ ]
+}

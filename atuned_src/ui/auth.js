@@ -1164,6 +1164,16 @@ function authPlanCheckout(tier){
    than a sentence, because the server's own words for a 503 name a server
    setting, and that is not a sentence for the person; ui/release.js says what
    each status means for the run. */
+/* NO PREFLIGHT ON A SPOKEN TURN, 18 December, voice timing. A JSON body sent
+   cross origin makes the browser ask OPTIONS first, and the Worker's answer
+   carried no max age, so every turn paid that round trip twice, once before
+   the model and once before the voice: 0.20 to 0.26 s each, measured from the
+   build sandbox against the live Worker. text/plain is a CORS simple request
+   with no OPTIONS at all; the Worker reads the same JSON whatever the type,
+   and still refuses a file copy (origin null) before reading anything. Only
+   on calls with no session: a bearer header needs the preflight regardless.
+   tests/talkpreflight.js holds it in a real browser. */
+var AUTH_SIMPLE={'Content-Type':'text/plain;charset=UTF-8'};
 var VOICE_DEV='';
 function authVoiceDevice(){
  if(VOICE_DEV)return VOICE_DEV;
@@ -1180,7 +1190,7 @@ function authVoice(text,style,voice,signal){
  if(['marin','cedar','coral','sage'].indexOf(pick)<0)pick='marin';
  var s=authSession(), b={text:text, style:style||'list', voice:pick};
  if(!s)b.device=authVoiceDevice();
- return authCall('POST','/v1/voice/synthesize',b,s?s.token:null,true,undefined,undefined,undefined,signal).then(function(r){
+ return authCall('POST','/v1/voice/synthesize',b,s?s.token:null,true,undefined,s?undefined:AUTH_SIMPLE,undefined,signal).then(function(r){
   if(r.ok&&r.body&&typeof r.body.size==='number'&&r.body.size>0)return {ok:true, blob:r.body};
   return {ok:false, status:r.ok?502:r.status, late:!!r.late};});}
 /* CR-06: a capability probe contains no conversation, device or account.
@@ -1320,7 +1330,7 @@ function authTalkStateV1(r){
 function authTalk(text,kind,abortSignal,provider){
  var b={text:String(text||''), kind:String(kind||'say'), device:authVoiceDevice(),
   provider:String(provider||''), consentVersion:2};
- return authCall('POST','/v1/talk/reply',b,null,false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
+ return authCall('POST','/v1/talk/reply',b,null,false,undefined,AUTH_SIMPLE,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
   var j=r&&r.body;
   if(r.ok&&j&&typeof j.line==='string')return {ok:true, line:j.line, left:typeof j.left==='number'?j.left:null};
   return {ok:false, status:r.status, code:r.cancelled?'cancelled':r.late?'timeout':
@@ -1343,7 +1353,7 @@ function authTalk2(text,act,recent,abortSignal,provider,revision,claims){
   identityVersion:SRC_IDENTITY.version};
  if(revision)b.conversationRevision=revision;
  if(revision&&claims)Object.assign(b,claims);
- return authCall('POST','/v2/talk/reply',b,null,false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
+ return authCall('POST','/v2/talk/reply',b,null,false,undefined,AUTH_SIMPLE,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
   var j=r&&r.body;
   // Recovery-1 already promises these response fields. The echoed act is
   // transport consistency, not a judgment of what the reply actually does.
