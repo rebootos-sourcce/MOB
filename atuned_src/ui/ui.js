@@ -2017,6 +2017,13 @@ step('practitioner door',function(){pracPaint();});
    surface drawn first already carries what the run wrote. Its own step, so
    a store that throws costs the settle and not the start up. */
 step('an interrupted release',function(){if(typeof relResume==='function')relResume();});
+/* THE LIGHTING THIS DEVICE CHOSE, and Snow when it never chose one, 18
+   December, rule 149 (LIGHT_HOME, ui/panels.js). After the store is bound,
+   because a read before that meets the engine's empty one and would put
+   everybody in the default; before the opening surface, so the first surface
+   is drawn in the lighting it will stay in. Its own step, so a store that
+   throws costs the memory and not the start up. */
+step('lighting',function(){var k=(typeof lightRead==='function')?lightRead():null; setLighting(k===null?LIGHT_HOME:k,true);});
 step('opening surface',function(){var k=(typeof tabRead==='function')?tabRead():null; setTab(k===null?TABHOME:k);});
 /* LOGIN, AFTER THE BOOT SHEET HAS GONE so the two do not stack. Round MH
    and MI, ui/login.js: the login screen is the return door, met on every

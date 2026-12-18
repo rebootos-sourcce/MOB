@@ -763,8 +763,33 @@ const LIGHTINGS=[
    the glasswhite class: Glass blue is Glass white with other neutrals, so
    every rule and every canvas check that already reads glasswhite keeps
    working on it, and the glassblue class only overrides colour. */
-function setLighting(k){
+/* THE LIGHTING A DEVICE OPENS IN IS SNOW, 18 December, rule 149, his words:
+   "Let's go with the color white that we've been using for this design.
+   We're not using anything from the website." Snow is that white page, so a
+   device that has never chosen a lighting opens in it. Every load opened in
+   Dark before this, because a choice was never kept: S.theme starts at
+   'dark' (engine/core.js) and nothing wrote the choice down. Now a choice
+   from the menu is a device fact in the browser's own store, source.lighting,
+   the same kind of fact as source.tab above and kept the same way: never in
+   the record, and a store that is blocked or throws costs the memory and
+   never the start up. A person who chose a lighting keeps it; the boot's own
+   call (ui/ui.js, the 'lighting' step) passes boot so it never writes the
+   default down as though it had been chosen. */
+var LIGHT_KEY='source.lighting', LIGHT_HOME='snow';
+function lightKnown(k){return LIGHTINGS.some(function(t){return t[0]===k;});}
+function lightRead(){
+ try{
+  if(typeof STORE_BOUND==='undefined'||!STORE_BOUND)return null;
+  var k=STORE.get(LIGHT_KEY); return lightKnown(k)?k:null;
+ }catch(e){ return null; }}
+function lightKeep(k){
+ try{
+  if(typeof STORE_BOUND==='undefined'||!STORE_BOUND||!lightKnown(k))return;
+  STORE.set(LIGHT_KEY,k);
+ }catch(e){}}
+function setLighting(k,boot){
  S.theme=k;
+ if(!boot)lightKeep(k);
  ['snow','punch','glass','glasswhite','glassblue','flat','lumen'].forEach(function(c){
   document.body.classList.toggle(c,k===c||(c==='glasswhite'&&GLASSWHITE_KIN.indexOf(k)>=0));});
  /* the bar's menu and the main menu's lighting on a phone, GF: one list, two

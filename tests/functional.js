@@ -9006,6 +9006,14 @@ await require('./locks.js').lockGate(browser,FILE,ok,booted);
 console.log('\n=== the layer row: black and white, inverting when pressed ===');
 await require('./layerrow.js').layerRowGate(browser,FILE,ok,booted);
 
+/* THE WHITE PAGE BY DEFAULT, tests/whitedefault.js, 18 December, rule 149 and
+   the round 14 field colour. A fresh device opens in Snow, a chosen lighting is
+   kept across a reload, and in Snow the Field's window is the approved slate.
+   Called here, as the layer row is, so a full run holds it through the same
+   code. */
+console.log('\n=== the white page by default, and the slate Field on it ===');
+await require('./whitedefault.js').whiteDefaultGate(browser,FILE,ok,booted);
+
 /* THE FLOW TOOL SETS, tests/flowtools.js, 2 October. His words: "On the flow
    pages, get rid of the left and right menu. Actually, sorry. Move the new
    ritual to the right menu. And you're supposed to move accountability to its

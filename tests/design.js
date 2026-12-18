@@ -1008,16 +1008,24 @@ console.log('\n=== the alarm law ===');
     proportion, a pass rate or a measure of how well read somebody is. */
  const GOOD=['accuracy','coherence','flow','integrity','identification',
    'share','replace','opposite','pass','open'];
- const bad=await page.evaluate(G=>{
+ /* THE ALARM COLOUR IS THE LIGHTING'S OWN --alarm, read off the page, 18
+    December. This compared against Dark's rgb(255,46,31) because every page
+    opened in Dark. Snow is the default now (rule 149, LIGHT_HOME in
+    ui/panels.js) and declares its own alarm, #D41200, so a fixed Dark value
+    would let a Snow ring in the alarm colour pass the check above unseen and
+    fail the live check below on a ring that is correctly red. */
+ const ALARM=await page.evaluate(()=>{const d=document.createElement('i');d.style.color='var(--alarm)';
+  document.body.appendChild(d);const c=getComputedStyle(d).color;d.remove();return c;});
+ const bad=await page.evaluate(([G,A])=>{
   const out=[];
   document.querySelectorAll('.cr').forEach(e=>{
    const t=(e.getAttribute('title')||'').toLowerCase();
    if(!G.some(g=>t.indexOf(g)>=0))return;
    const arc=e.querySelector('.arc circle:last-child');
    const st=arc?getComputedStyle(arc).stroke:'';
-   if(e.classList.contains('hot')||/rgb\(\s*255,\s*46,\s*31\s*\)/.test(st))
+   if(e.classList.contains('hot')||st===A)
     out.push(t.slice(0,44));});
-  return out;},GOOD);
+  return out;},[GOOD,ALARM]);
  ok(bad.length===0,'no good end reading prints in the alarm colour, got '
    +JSON.stringify(bad.slice(0,4)));
  /* AND THE MECHANISM IS STILL LIVE. A ring built past the threshold with no
@@ -1038,8 +1046,8 @@ console.log('\n=== the alarm law ===');
   d.remove(); return r;});
  ok(fires.hot,'and a charge past ninety still reddens, so the rule is kept '
    +'rather than the colour removed');
- ok(/rgb\(\s*255,\s*46,\s*31\s*\)/.test(fires.stroke),
-   'and the alarm arc is the alarm colour, got '+fires.stroke);
+ ok(fires.stroke===ALARM&&/^rgb\(\s*\d+,\s*\d+,\s*\d+\s*\)$/.test(ALARM),
+   'and the alarm arc is the lighting\'s alarm colour '+ALARM+', got '+fires.stroke);
  /* THE TIER COLOURS ARE THE TIER'S, not the heaviest seat's. Ruled: "I do not
     like that it says I am 88 per cent embodied and the colour is not
     symbolic. We have got our ten tiers now, we should have colours that

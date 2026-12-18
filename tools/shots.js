@@ -54,17 +54,22 @@ const TABS=[['discover',0],['imprints',15],['summary',1],['field',2],['energy',3
     Setting S.theme alone leaves the palette dark, and the first version of
     this harness wrote that to disk as the light theme. The assert below
     fails the run rather than shipping the lie again. */
+ /* SNOW IS THE DEFAULT SINCE 18 DECEMBER, rule 149 (LIGHT_HOME, ui/panels.js),
+    so every shot above is already Snow and the one extra shot is the other
+    lighting, Dark, taken through its own button the same honest way. The
+    switch still has to change the body or the run fails. */
  const bg=()=>p.evaluate(()=>getComputedStyle(document.body).backgroundColor);
- const darkPx=await bg();
- const clicked=await p.evaluate(()=>{
-  const b=[...document.querySelectorAll("#themes button")].find(x=>/snow/i.test(x.getAttribute("aria-label")||x.textContent));
-  if(!b)return false; b.click(); return true;});
- if(!clicked){console.error('no snow button found in #themes');process.exit(1);}
+ const was=await p.evaluate(()=>S.theme), other=was==='snow'?'dark':'snow';
+ const fromPx=await bg();
+ const clicked=await p.evaluate(o=>{
+  const b=[...document.querySelectorAll("#themes button")].find(x=>new RegExp('^'+o,'i').test(x.getAttribute("aria-label")||x.textContent));
+  if(!b)return false; b.click(); return true;},other);
+ if(!clicked){console.error('no '+other+' button found in #themes');process.exit(1);}
  await p.waitForTimeout(800);
- const lightPx=await bg();
- if(darkPx===lightPx){console.error('theme did not change: body stayed '+darkPx);process.exit(1);}
+ const toPx=await bg();
+ if(fromPx===toPx){console.error('theme did not change: body stayed '+fromPx);process.exit(1);}
  await p.waitForTimeout(600);
- await p.screenshot({path:`${OUT}/${W}-snow.png`});
- console.log('wrote '+(TABS.length+2)+' shots to '+OUT+'  dark '+darkPx+' -> snow '+lightPx+(errs.length?'  JS ERRORS: '+errs.join(' | '):'  no JS errors'));
+ await p.screenshot({path:`${OUT}/${W}-${other}.png`});
+ console.log('wrote '+(TABS.length+2)+' shots to '+OUT+'  '+was+' '+fromPx+' -> '+other+' '+toPx+(errs.length?'  JS ERRORS: '+errs.join(' | '):'  no JS errors'));
  await b.close();
 })();
