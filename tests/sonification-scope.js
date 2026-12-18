@@ -3,8 +3,8 @@
    no invented frequency or aggregation formula).
 
    Every carrier must be a tone the product already registers: an address's
-   releaseRegister tone, or a seat anchor. A parent over the fitting cap of
-   eight distinct tones falls back to seat anchors, never to a mean. Run from
+   releaseRegister tone, or a seat anchor. A parent sounds every distinct tone
+   of its leaves, however many (EVERY TONE, 18 December), never a mean. Run from
    the repo root:  node tests/sonification-scope.js
    tests/engine.js runs it too, with the engine it already holds. */
 function runScope(E){
@@ -44,28 +44,33 @@ function runScope(E){
    sels.forEach(sel=>{
     const a=E.sonifyScope(sel&&{kind:sel.kind,nm:sel.nm,i:sel.i},r,mode), b=E.sonifyScope(sel&&{kind:sel.kind,nm:sel.nm,i:sel.i},r,mode);
     eq(a,b,'deterministic');
-    yes(a.carriers.length<=8,'cap of eight');
     yes(a.carriers.every(c=>isRegistered(c,mode)),'every carrier is registered data '+JSON.stringify(sel&&{k:sel.kind,nm:sel.nm}));
     yes(a.carriers.every((c,i)=>i===0||a.carriers[i-1].hz<c.hz),'sorted and distinct');
     if(sel&&sel.o){
      const ids=sonifyPatternIds(sel.o);
-     const distinct=new Set(ids.map(i=>releaseRegister(BY[i],mode).hz)).size;
-     if(distinct<=8){
-      eq(hzOf(a),[...new Set(ids.map(i=>releaseRegister(BY[i],mode).hz))].sort((x,y)=>x-y),'small parent is its leaves');
-      if(!seenSmall)seenSmall={sel,mode,r,p};
-     }else{
-      yes(a.carriers.every(c=>c.source==='seat-anchor'),'big parent uses seat anchors only');
-      eq(new Set(hzOf(a)),new Set(ids.map(i=>seatHz(BY[i].b)).filter(h=>h!=null)),'big parent is the distinct seats of its leaves');
-      yes(a.carriers.length<=7,'seven seat anchors at most');
-      if(!seenBig)seenBig={sel,mode,r,p};
-     }
+     const tones=[...new Set(ids.map(i=>releaseRegister(BY[i],mode).hz).filter(h=>h!=null))].sort((x,y)=>x-y);
+     /* every tone, however many: the same list for eight leaves and for forty */
+     eq(hzOf(a),tones,'a parent is every distinct tone of its leaves '+sel.kind+' '+sel.nm);
+     yes(a.carriers.every(c=>c.source!=='seat-anchor'),'a parent never swaps its leaves for seat anchors');
+     if(tones.length<=8){ if(!seenSmall)seenSmall={sel,mode,r,p}; }
+     else if(!seenBig)seenBig={sel,mode,r,p};
     }
-    if(sel&&sel.kind==='fet')seenFet=true;
+    if(sel&&sel.kind==='fet'){
+     seenFet=true;
+     const fl=[...new Set(W.filter(n=>n.cf===sel.nm).map(n=>releaseRegister(n,mode).hz).filter(h=>h!=null))].sort((x,y)=>x-y);
+     eq(hzOf(a),fl,'a child emotion is every distinct tone of its addresses '+sel.nm);}
+    /* THE FIGURE: one address reads its own tone; any scope reads a figure
+       inside its tones, and only an empty scope reads none */
+    const fz=E.sonifyScopeHz(a);
+    if(!a.carriers.length)eq(fz,null,'nothing sounding has no figure');
+    else{
+     yes(fz>=a.carriers[0].hz-0.01&&fz<=a.carriers[a.carriers.length-1].hz+0.01,'the figure sits inside its tones');
+     if(a.carriers.length===1)eq(fz,Math.round(a.carriers[0].hz*100)/100,'a single tone is its own figure');}
    });
   });
  });
  yes(seenSmall,'a real parent with eight or fewer distinct tones exists in the roster');
- yes(seenBig,'a real parent over eight distinct tones exists in the roster');
+ yes(seenBig,'a real parent over eight distinct tones exists in the roster, and it sounds them all');
  yes(seenFet,'child emotions resolve');
  /* an address is its own register tone, and moves with the mode */
  {const n=W[0];
@@ -123,6 +128,15 @@ function runScope(E){
  /* modes: an invalid mode is refused, and the seat answers do not depend on the mode */
  [null,'unknown','HARMONIC',undefined].forEach(m=>eq(E.sonifyScope({kind:'addr',i:1},full[0].r,m),null,'invalid mode'));
  eq(hzOf(E.sonifyScope({kind:'seat',nm:'Heart'},full[0].r,'linear')),hzOf(E.sonifyScope({kind:'seat',nm:'Heart'},full[0].r,'harmonic')),'a seat anchor is mode free');
+ /* THE FIGURE's arithmetic, by hand: even voices are the plain mean, weighted
+    voices are weighted by power (level squared), and a weightless scope or a
+    missing one is null */
+ {const ev={carriers:[{hz:400},{hz:500},{hz:600}]};
+  eq(E.sonifyScopeHz(ev),500,'even voices: the plain mean');
+  const wt={carriers:[{hz:400,w:3},{hz:800,w:1}]};
+  eq(E.sonifyScopeHz(wt),440,'weighted voices: (400*9+800*1)/10');
+  eq(E.sonifyScopeHz({carriers:[]}),null,'empty');
+  eq(E.sonifyScopeHz(null),null,'missing');}
  /* nothing in the canon moves */
  const snap=JSON.stringify([NODES,FLOWSEAT]);
  E.sonifyScope({kind:'sab',nm:'x'},full[0].r,'linear');

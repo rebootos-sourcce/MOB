@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4611 6079b8c37 2026-12-18 01:19"><head><meta charset="utf-8">
+<html lang="en" data-build="v69 0c7ad68 2026-12-18 03:46"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -7757,6 +7757,17 @@ body.tab-story .sum-hello{display:none}
  z-index:3;box-shadow:inset 0 0 0 1px var(--hl);outline-offset:4px;
  transition:background-color var(--t-surface) var(--ease-out),box-shadow var(--t-surface) var(--ease-out),opacity var(--t-surface) var(--ease-out)}
 [data-boot="ok"] .ins-harm{display:flex}
+/* THE FIGURE, 18 December (ui/insharm.js): the button's frequency, set just
+   left of its ring in the header's line, on the Play surfaces only like the
+   ring. The header's text clears it while it shows. */
+.ins-harm-hz{display:none;position:absolute;top:4px;right:102px;height:var(--tap);margin:0;
+ align-items:center;color:var(--mid);font-size:13px;font-weight:600;line-height:1;letter-spacing:0;
+ font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none;z-index:3;
+ transition:color var(--t-surface) var(--ease-out)}
+[data-boot="ok"] .ins-harm-hz:not([hidden]){display:flex}
+.ins-harm[aria-pressed="true"]~.ins-harm-hz{color:var(--ink)}
+body:not(.tab-field):not(.tab-energy):not(.tab-compass):not(.tab-intake):not(.tab-energetics) .ins-harm-hz{display:none}
+body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics) .lsec[data-rail="right"][data-sec="you"]:has(.ins-harm-hz:not([hidden])) .lsec-hd{padding-right:170px}
 /* ON THE PLAY SURFACES ONLY, 13 December (OFF ON EVERY ARRIVAL, ui/
    insharm.js): Field, Body, Compass, Avatar, Energetics, where a pick names
    a register. Everywhere else it is gone, and #sumhello does not move,
@@ -15162,6 +15173,10 @@ body.punch .en-rail .fb-b{border-color:transparent;box-shadow:none}
       data-tip-k="Harmonic" data-tip="">
       <svg viewBox="0 0 28 28" aria-hidden="true"><circle class="ihm-g1" cx="10.8" cy="14" r="6.2"></circle><circle class="ihm-g2" cx="17.2" cy="14" r="6.2"></circle></svg>
       </button>
+     <!-- THE FIGURE, 18 December: the frequency the harmonic button plays,
+          painted by insHarmPaint (ui/insharm.js). The button's own label
+          carries it for a screen reader, so this copy is hidden from one. -->
+     <span class="ins-harm-hz" id="insharmhz" aria-hidden="true" hidden></span>
      <!-- TALK TO SOURCE AI, the information rail's door, on every page with
           the rail since 29 November (ui/inforail.js delegates the press: it
           takes the person to the Journal and presses its own hello, stHello,
@@ -58909,18 +58924,26 @@ function sonifyBand(band,mode){
      seat, a point                                  its seat anchor
      saboteur, complex, hyper complex, super complex, child emotion
         the distinct register tones of its canonical leaves (sonifyPatternIds),
-        and when that is more than SONIFY_SCOPE_CAP, the distinct seat anchors
-        of those leaves, which are registered data and never more than seven.
-        Never an average, a mean pitch or a transposition.
+        every one of them, however many. Never an average, a mean pitch or a
+        transposition.
      no selection                                   the seat anchors of the
         seats holding charge in the reading, so the hum is the active field;
         an unread or empty field is silence
      any kind with no leaves (a law, a mask, a domain...)   the field scope,
         and why says so; it never guesses a tone for it
-   An address with no registered tone contributes nothing. The cap is the one
-   sonifyFitting already keeps for a press. The key names the scope and the
-   tones, so an unchanged key is a scope that must not restart. */
-var SONIFY_SCOPE_CAP=8;
+   An address with no registered tone contributes nothing. The key names the
+   scope and the tones, so an unchanged key is a scope that must not restart.
+
+   EVERY TONE, 18 December, his words, ruling the cap out: "Whatever node I
+   select, it should be playing the frequency at that register. Composite it
+   with that downstream. So if I get to the fetter, it's just the one node. If
+   I get to super complex, then it's compositing all those frequencies
+   together." Asked whether a big group plays every tone or keeps a cap: "Play
+   every tone." Before this a parent over eight distinct tones swapped its
+   leaves for their seat anchors, so Lance 15's Judge + Crown Striker, twelve
+   tones, sounded two, and every hyper and super complex on the roster sounded
+   its seats and not itself. The level is still split across the voices
+   (ui/insharm.js insHarmSet), so a bigger scope is never louder. */
 var SONIFY_SCOPE_SPACE={sab:1,cx:1,hy:1,sup:1,fet:1};
 function sonifySeatCarrier(b){
  var p=PMBANDS.filter(function(x){return x.b===b;})[0], hz=seatHz(b);
@@ -58960,13 +58983,30 @@ function sonifyScope(sel,r,mode){
   }
   var rows=ids.map(function(i){return sonifyRegister({kind:'address',id:i},mode);})
    .filter(function(x){return x&&x.hz!==null;});
-  var hz=[]; rows.forEach(function(x){if(hz.indexOf(x.hz)<0)hz.push(x.hz);});
-  if(hz.length<=SONIFY_SCOPE_CAP)
-   return sonifyScopeOf(tag,'group',rows.map(function(x){return {hz:x.hz,source:x.source,id:x.id};}),'');
-  var seats=[]; ids.forEach(function(i){var n=BY[i], c=n&&sonifySeatCarrier(n.b); if(c)seats.push(c);});
-  return sonifyScopeOf(tag,'group',seats,'more than '+SONIFY_SCOPE_CAP+' distinct tones, so its point anchors');
+  return sonifyScopeOf(tag,'group',rows.map(function(x){return {hz:x.hz,source:x.source,id:x.id};}),'');
  }
  return sonifyFieldScope(r,'a '+k+' has no leaves, so the field stays');
+}
+/* THE FIGURE FOR WHAT IS SOUNDING, 18 December, his words: "I can see the
+   hertz change with the selection in the insight panel." One number for a
+   scope, so the button can say what it plays. It is the Avatar signature's
+   own arithmetic (ahsOf, engine/harmonic.js): the mean of the tones weighted
+   by power, each voice's level squared. The level is the split insHarmSet
+   plays (ui/insharm.js): by each carrier's w when any carries one, which is
+   the field scope's charge, and evenly otherwise. So a single node reads its
+   own tone, a group reads the composite of all its tones, and the field reads
+   what the field hum plays. It is a figure for reading and nothing plays it:
+   the voices stay the registered tones (R23). null when nothing would sound. */
+function sonifyScopeHz(sc){
+ if(!sc||!Array.isArray(sc.carriers)||!sc.carriers.length)return null;
+ var n=sc.carriers.length, tw=0;
+ sc.carriers.forEach(function(c){ if(c&&c.w>0)tw+=c.w; });
+ var tot=0, fp=0;
+ sc.carriers.forEach(function(c){
+  if(!c||typeof c.hz!=='number'||!isFinite(c.hz))return;
+  var lv=tw>0?(c.w>0?c.w:0)/tw:1/n, p=lv*lv;
+  tot+=p; fp+=c.hz*p;});
+ return tot>0?Math.round(fp/tot*100)/100:null;
 }
 
 try{window.__at&&window.__at('engine/sonification.js');}catch(e){}
@@ -59345,7 +59385,7 @@ if(typeof module!=='undefined'&&module.exports){
                   SABAUTH:SABAUTH, ARCH18:ARCH18, CHILD:CHILD, CHILD_VAL:CHILD_VAL, CHARGES:CHARGES,
                   DOMAINS:DOMAINS, ARCH:ARCH, ARCH_CREDIT:ARCH_CREDIT, SI:SI, SINAMES:SINAMES, MASKS:MASKS, MASKS_READ:MASKS_READ,
                   BANDS:BANDS, PAL:PAL, ROOTD:ROOTD, ROOTCOL:ROOTCOL, AFFIN:AFFIN,
-                  PRACTICE:PRACTICE, EXPR:EXPR, PMBANDS:PMBANDS, FLOWSEAT:FLOWSEAT, seatHz:seatHz, releaseRegister:releaseRegister, FIELDHZ:FIELDHZ, REGISTER_LO:REGISTER_LO, REGISTER_HI:REGISTER_HI, sonifyRegister:sonifyRegister, sonifyGroup:sonifyGroup, sonifyLink:sonifyLink, sonifyPatternIds:sonifyPatternIds, sonifyPatternKey:sonifyPatternKey, sonifyThread:sonifyThread, sonifyEnvelope:sonifyEnvelope, sonifyAddressKey:sonifyAddressKey, sonifyNerve:sonifyNerve, sonifyBand:sonifyBand, sonifyScope:sonifyScope, SONIFY_SCOPE_CAP:SONIFY_SCOPE_CAP,
+                  PRACTICE:PRACTICE, EXPR:EXPR, PMBANDS:PMBANDS, FLOWSEAT:FLOWSEAT, seatHz:seatHz, releaseRegister:releaseRegister, FIELDHZ:FIELDHZ, REGISTER_LO:REGISTER_LO, REGISTER_HI:REGISTER_HI, sonifyRegister:sonifyRegister, sonifyGroup:sonifyGroup, sonifyLink:sonifyLink, sonifyPatternIds:sonifyPatternIds, sonifyPatternKey:sonifyPatternKey, sonifyThread:sonifyThread, sonifyEnvelope:sonifyEnvelope, sonifyAddressKey:sonifyAddressKey, sonifyNerve:sonifyNerve, sonifyBand:sonifyBand, sonifyScope:sonifyScope, sonifyScopeHz:sonifyScopeHz,
                   /* the Avatar harmonic signature, AVF-07 */AHS_ALG:AHS_ALG, AHS_Q:AHS_Q, ahsSha256:ahsSha256, ahsLargestRemainder:ahsLargestRemainder, ahsOf:ahsOf, ahsSc:ahsSc, ahsNow:ahsNow,
                   /* and its milestone lines and Play voices, AVF-17 and AVF-18 */AHS_CAUSAL:AHS_CAUSAL, AHS_SAY_MAX:AHS_SAY_MAX, AHS_SAY_RISE:AHS_SAY_RISE, ahsSay:ahsSay, ahsVoices:ahsVoices,
                   /* and the move across a release, AVF-39 */ahsMove:ahsMove,
@@ -66955,6 +66995,9 @@ function insHarmFollow(sel,r){
    field crossfades, and a reading with no field goes quiet on the usual
    curve. Nothing restarts on a page turn, which is the rule the hook keeps. */
 function insHarmReread(r){
+ /* the figure beside the button reads the reading too, so a profile switch
+    with the harmonic off still moves it (THE FIGURE, below) */
+ insHarmPaintLater();
  if(!INSH.seen||!r||INSH.latest.r===r)return;
  INSH.latest={sel:INSH.latest.sel,r:r};
  insHarmApply();}
@@ -67007,8 +67050,8 @@ function insHarmState(){
    scope is the field's, every seat holding charge (sonifyScope with no
    selection, which is sonifyFieldScope), whatever the panel has focused.
    Pressed, it is the focus's own scope from the same engine call: a parent
-   is its leaves' tones together, capped at SONIFY_SCOPE_CAP and above that
-   its seats' anchors, and an address or a seat is its one tone, which is the
+   is its leaves' tones together, every one of them since 18 December (EVERY
+   TONE, engine/sonification.js), and an address or a seat is its one tone, which is the
    individual end "where there is no composite". A press again is ambient.
    The press is a mode and not a pick: it stays pressed through a change of
    focus, so the next pick is isolated too, and with nothing picked there is
@@ -67059,10 +67102,31 @@ function insHarmState(){
    Body, Compass, Avatar, Energetics (shell/head.html). Hidden everywhere
    else, and nothing there can turn it on.
    ============================================================ */
+/* THE FIGURE, 18 December, his words: "if you haven't selected anything and
+   you press frequency, it should play the entire field. If you select
+   something, it will switch to that frequency", and "I can see the hertz
+   change with the selection in the insight panel." #insharmhz, beside the
+   button, is the figure of what the button plays: on, the scope
+   insHarmApply plays; off, the whole field, which is what a press starts.
+   Both come from the one derivation insHarmApply uses (sonifyScope, then
+   insHarmWeighField) and are read by sonifyScopeHz (engine/sonification.js),
+   so the figure can never name one sound while the button plays another.
+   Empty and hidden when nothing would sound. */
+function insHarmHz(){
+ var r=INSH.latest.r, sel=(INSH.on&&INSH.iso)?INSH.latest.sel:null;
+ if(!r&&typeof computeSeen==='function'){ try{ r=computeSeen(); }catch(e){ r=null; } }
+ var sc=r?sonifyScope(sel,r,sonifyMode()):null;
+ if(!sc)return null;
+ insHarmWeighField(sc,r);
+ return sonifyScopeHz(sc);}
 var INSH_PAINT=0;
 function insHarmPaint(){
  INSH_PAINT=0;
  var b=document.getElementById('insharm'); if(!b)return;
+ var hz=null; try{ hz=insHarmHz(); }catch(e){ hz=null; }
+ var fig=document.getElementById('insharmhz'), say=hz==null?'':Math.round(hz)+' Hz';
+ if(fig){ if(fig.textContent!==say)fig.textContent=say; fig.hidden=!say; }
+ b.setAttribute('aria-label',say?'Harmonic, '+Math.round(hz)+' hertz':'Harmonic');
  b.setAttribute('aria-pressed',INSH.on?'true':'false');
  b.setAttribute('data-harm',insHarmState().audio);
  if(INSH.ducked)b.setAttribute('data-duck','1'); else b.removeAttribute('data-duck');
@@ -141649,5 +141713,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010680458"></div>
+<div id="eof" hidden data-len="010684609"></div>
 </body></html>

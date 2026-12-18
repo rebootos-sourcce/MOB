@@ -99,6 +99,14 @@ async function gate(browser,file,ok){
     for(let i=0;i<buf.length;i++){ s+=buf[i]*buf[i]; n++; const v=Math.abs(buf[i]); if(v>pk)pk=v; if(i&&Math.abs(buf[i]-buf[i-1])>step)step=Math.abs(buf[i]-buf[i-1]); }
     if(performance.now()-t0<ms)setTimeout(tick,30); else res({rms:Math.sqrt(s/n),step,pk}); })(); }); });
  const st=()=>pg.evaluate(()=>insHarmState());
+ const fig=()=>pg.evaluate(()=>{ const e=document.getElementById('insharmhz'); return e?{t:e.textContent,h:e.hidden,vis:getComputedStyle(e).display!=='none',lab:document.getElementById('insharm').getAttribute('aria-label')}:null; });
+ /* the field's figure by hand, not by the module: the charged seats' anchors,
+    each weighted by its seat's charge, then the mean weighted by power */
+ const fieldFig=()=>pg.evaluate(()=>{ const r=window.__r, sc=sonifyScope(null,r,sonifyMode()), by={};
+  r.seats.forEach(s=>{const p=PMBANDS.find(x=>x.b===s.seat); if(p)by[p.k]=s.weight;});
+  let tw=0; sc.carriers.forEach(c=>{tw+=Math.max(0,by[c.id]||0);});
+  let t=0,f=0; sc.carriers.forEach(c=>{const l=tw>0?Math.max(0,by[c.id]||0)/tw:1/sc.carriers.length; t+=l*l; f+=c.hz*l*l;});
+  return Math.round(f/t)+' Hz'; });
  const cnt=()=>pg.evaluate(()=>({ctx:window.__ctxs,osc:window.__osc}));
  const meter=ms=>pg.evaluate(ms=>window.__meter(ms),ms);
 
@@ -157,14 +165,27 @@ async function gate(browser,file,ok){
  const is=await pg.evaluate(s=>{ insHarmFollow(s,window.__r); return {st:insHarmState(),pressed:document.getElementById('insharm').getAttribute('aria-pressed')}; },S.parent);
  await pg.waitForTimeout(3500);
  const is2=await st();
- const wantP=await pg.evaluate(s=>sonifyScope(s,window.__r,sonifyMode()).carriers.map(c=>c.hz),S.parent);
+ /* an oscillator holds its frequency as a 32 bit float, so the engine's tones
+    are compared as the oscillator holds them (a register tone like 398.12 is
+    not exact in 32 bits; the capped seat anchors were whole numbers and were) */
+ const wantP=await pg.evaluate(s=>sonifyScope(s,window.__r,sonifyMode()).carriers.map(c=>Math.fround(c.hz)),S.parent);
  ok(is.st.iso&&is.pressed==='true'&&is2.kind==='group'&&JSON.stringify(is2.hz)===JSON.stringify(wantP)&&is2.retiring===0,
   'ISOLATE: on, a parent picked plays only its composite, its children\'s tones together, '+JSON.stringify({kind:is2.kind,hz:is2.hz,want:wantP,p:is.pressed}));
+ /* THE FIGURE, 18 December, his words: "I can see the hertz change with the
+    selection in the insight panel." On, the figure beside the button is the
+    composite of the voices actually sounding: a picked parent's voices share
+    the level evenly, so its figure is their plain mean */
+ const fg1=await fig(), meanP=is2.hz.reduce((a,b)=>a+b,0)/is2.hz.length, fF=await fieldFig();
+ ok(fg1&&!fg1.h&&fg1.vis&&fg1.t===Math.round(meanP)+' Hz'&&fg1.lab==='Harmonic, '+Math.round(meanP)+' hertz',
+  'FIGURE: a parent picked, the button reads the composite of its own sounding tones, and says it, '+JSON.stringify({fig:fg1,want:Math.round(meanP)}));
+ ok(fg1.t!==fF,'FIGURE: and it is not the field\'s figure, so the number moves with the pick, '+JSON.stringify({pick:fg1.t,field:fF}));
  await pg.click('#insharm'); await pg.waitForTimeout(100);
  const offSay=await pg.evaluate(()=>(document.getElementById('status')||{}).textContent||'');
  await pg.waitForTimeout(3400);
  const offd=await pg.evaluate(say=>({st:insHarmState(),pressed:document.getElementById('insharm').getAttribute('aria-pressed'),say}),offSay);
  ok(offd.pressed==='false'&&offd.st.voices===0&&offd.st.audio==='off'&&/off/.test(offd.say),'OFF: pressed again it is off, nothing sounding, and says so, '+JSON.stringify({a:offd.st.audio,v:offd.st.voices,say:offd.say}));
+ const fgOff=await fig();
+ ok(!fgOff.h&&fgOff.t===fF,'FIGURE: off, the button reads the whole field, which is what a press starts, '+JSON.stringify({fig:fgOff.t,field:fF}));
  await pg.click('#insharm'); await pg.waitForTimeout(3500);
  const back=await pg.evaluate(()=>({st:insHarmState(),pressed:document.getElementById('insharm').getAttribute('aria-pressed')}));
  ok(!back.st.iso&&back.pressed==='true'&&back.st.kind==='field'&&back.st.key===s1.key&&back.st.audio==='playing',
@@ -179,13 +200,21 @@ async function gate(browser,file,ok){
  const k2=await st();
  const addrHz=await pg.evaluate(s=>releaseRegister(BY[s.i],sonifyMode()).hz,S.addr);
  ok(k2.retiring===0&&JSON.stringify(k2.hz)===JSON.stringify([Math.fround(addrHz)]),'SCOPE: the old voices have been stopped and released, and the address tone is the one sounding, '+JSON.stringify({ret:k2.retiring,hz:k2.hz,addrHz}));
+ const fgA=await fig();
+ ok(fgA.t===Math.round(addrHz)+' Hz','FIGURE: one address picked, the button reads that one tone, '+JSON.stringify({fig:fgA.t,addrHz}));
  /* a seat, a parent, the second address: each is its own key, and the same hz is kept, not restarted */
  const seatHz=await pg.evaluate(()=>seatHz('Heart'));
  await pg.evaluate(s=>insHarmFollow(s,window.__r),S.seat); await pg.waitForTimeout(3500);
  const k3=await st(); ok(k3.kind==='seat'&&JSON.stringify(k3.hz)===JSON.stringify([seatHz]),'SCOPE: a point sounds its seat anchor, '+JSON.stringify(k3.hz));
  await pg.evaluate(s=>insHarmFollow(s,window.__r),S.parent); await pg.waitForTimeout(3500);
- const k4=await st(), want4=await pg.evaluate(s=>sonifyScope(s,window.__r,sonifyMode()).carriers.map(c=>c.hz),S.parent);
- ok(k4.kind==='group'&&JSON.stringify(k4.hz)===JSON.stringify(want4)&&k4.hz.length<=8&&k4.retiring===0,'SCOPE: a parent sounds the engine\'s own carriers, no more than eight, '+JSON.stringify({got:k4.hz,want:want4}));
+ const k4=await st(), want4=await pg.evaluate(s=>sonifyScope(s,window.__r,sonifyMode()).carriers.map(c=>Math.fround(c.hz)),S.parent);
+ /* EVERY TONE, 18 December, his words: "Play every tone." The parent here is
+    the roster's biggest, and it sounds every distinct tone of its leaves */
+ const leaves4=await pg.evaluate(s=>{ const o=insFind(window.__r,s.kind,s.nm);
+  return [...new Set(sonifyPatternIds(o).map(i=>releaseRegister(BY[i],sonifyMode()).hz).filter(h=>h!=null))].sort((a,b)=>a-b).map(h=>Math.fround(h)); },S.parent);
+ ok(k4.kind==='group'&&JSON.stringify(k4.hz)===JSON.stringify(want4)&&JSON.stringify(k4.hz)===JSON.stringify(leaves4)&&k4.retiring===0,
+  'SCOPE: a parent sounds every distinct tone of its leaves, '+k4.hz.length+' of them, '+JSON.stringify({got:k4.hz.length,leaves:leaves4.length}));
+ ok(k4.hz.length>8,'SCOPE: and the parent tried is one the old cap of eight would have cut, '+k4.hz.length);
  /* a carrier shared by two scopes keeps its oscillator */
  const share=await pg.evaluate(()=>{ const r=window.__r;
   const f=sonifyScope(null,r,'linear'); const hz=f.carriers[0].id;

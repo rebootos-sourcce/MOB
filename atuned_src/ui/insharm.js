@@ -297,6 +297,9 @@ function insHarmFollow(sel,r){
    field crossfades, and a reading with no field goes quiet on the usual
    curve. Nothing restarts on a page turn, which is the rule the hook keeps. */
 function insHarmReread(r){
+ /* the figure beside the button reads the reading too, so a profile switch
+    with the harmonic off still moves it (THE FIGURE, below) */
+ insHarmPaintLater();
  if(!INSH.seen||!r||INSH.latest.r===r)return;
  INSH.latest={sel:INSH.latest.sel,r:r};
  insHarmApply();}
@@ -349,8 +352,8 @@ function insHarmState(){
    scope is the field's, every seat holding charge (sonifyScope with no
    selection, which is sonifyFieldScope), whatever the panel has focused.
    Pressed, it is the focus's own scope from the same engine call: a parent
-   is its leaves' tones together, capped at SONIFY_SCOPE_CAP and above that
-   its seats' anchors, and an address or a seat is its one tone, which is the
+   is its leaves' tones together, every one of them since 18 December (EVERY
+   TONE, engine/sonification.js), and an address or a seat is its one tone, which is the
    individual end "where there is no composite". A press again is ambient.
    The press is a mode and not a pick: it stays pressed through a change of
    focus, so the next pick is isolated too, and with nothing picked there is
@@ -401,10 +404,31 @@ function insHarmState(){
    Body, Compass, Avatar, Energetics (shell/head.html). Hidden everywhere
    else, and nothing there can turn it on.
    ============================================================ */
+/* THE FIGURE, 18 December, his words: "if you haven't selected anything and
+   you press frequency, it should play the entire field. If you select
+   something, it will switch to that frequency", and "I can see the hertz
+   change with the selection in the insight panel." #insharmhz, beside the
+   button, is the figure of what the button plays: on, the scope
+   insHarmApply plays; off, the whole field, which is what a press starts.
+   Both come from the one derivation insHarmApply uses (sonifyScope, then
+   insHarmWeighField) and are read by sonifyScopeHz (engine/sonification.js),
+   so the figure can never name one sound while the button plays another.
+   Empty and hidden when nothing would sound. */
+function insHarmHz(){
+ var r=INSH.latest.r, sel=(INSH.on&&INSH.iso)?INSH.latest.sel:null;
+ if(!r&&typeof computeSeen==='function'){ try{ r=computeSeen(); }catch(e){ r=null; } }
+ var sc=r?sonifyScope(sel,r,sonifyMode()):null;
+ if(!sc)return null;
+ insHarmWeighField(sc,r);
+ return sonifyScopeHz(sc);}
 var INSH_PAINT=0;
 function insHarmPaint(){
  INSH_PAINT=0;
  var b=document.getElementById('insharm'); if(!b)return;
+ var hz=null; try{ hz=insHarmHz(); }catch(e){ hz=null; }
+ var fig=document.getElementById('insharmhz'), say=hz==null?'':Math.round(hz)+' Hz';
+ if(fig){ if(fig.textContent!==say)fig.textContent=say; fig.hidden=!say; }
+ b.setAttribute('aria-label',say?'Harmonic, '+Math.round(hz)+' hertz':'Harmonic');
  b.setAttribute('aria-pressed',INSH.on?'true':'false');
  b.setAttribute('data-harm',insHarmState().audio);
  if(INSH.ducked)b.setAttribute('data-duck','1'); else b.removeAttribute('data-duck');
