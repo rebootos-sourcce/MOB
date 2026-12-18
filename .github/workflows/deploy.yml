@@ -279,6 +279,11 @@ jobs:
       # Journal Mode blueprint's P0. Node only, against the engine just built.
       - name: evidence ledger and question check
         run: node tests/evidence.js 2>&1 | tee "$RUNNER_TEMP/gates/evidence.log"
+      # CQX build queue items 5 to 7, 18 December: SeekQ's meaning in the
+      # table and no retired name on a surface, the read only trace proposal
+      # adapter, and the sufficiency words on the CQ ring. Node only.
+      - name: CQX, SeekQ, the trace proposal and the ring's sufficiency words
+        run: node tests/cqx.js 2>&1 | tee "$RUNNER_TEMP/gates/cqx.log"
       # Stage 5 of the Source AI Companion plan, 4 December: one check on
       # every Source AI line (srcVetLine, engine/qcheck.js). Every known bad
       # line held by its own rule, every target line passed, every composed

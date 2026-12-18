@@ -586,7 +586,9 @@ function frFeathers(M,r,cx,cy,rin){
   rin*F.reach*clamp(+x[0]||0,0,1),rin*F.triad,M.seat(x[1]),.95);});
  return '<g class="frf frfr">'+rings+'</g>'+g(2,laws)+g(1,seats)+g(0,triad);}
 function frCore(M,r,cx,cy,R,o){
- var w=o.w,un=!!r.unread,f=clamp(r.CQ/100,0,1),fd=clamp((+r.DQ||0)/100,0,1);
+ /* no coherence arc while a law is open, the same as the figure below: an
+    arc drawn off a floor is that floor said as a picture (CQX item 7) */
+ var w=o.w,un=!!r.unread,f=cqSuff(r).show?clamp(r.CQ/100,0,1):0,fd=clamp((+r.DQ||0)/100,0,1);
  var col=un?M.dim:hx((typeof TIERCOL!=='undefined'&&TIERCOL[r.tier])||(M.light?'#2F6E92':'#7EB8D4'));
  var s='<g data-h="'+M.hid({k:'core'})+'">'
   +'<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+(R+w/2+o.halo).toFixed(1)+'" fill="'+frRgb(M.ground)+'"/>'
@@ -611,7 +613,11 @@ function frCore(M,r,cx,cy,R,o){
     Nought is the dash. The fit below still measures the widest two digit
     figure, now with its sign, so a one digit DQ never sets the coherence
     larger than a two digit one does. */
- var cq=fmtPct('cq',r.CQ),dq=fmtPct('dq',r.DQ),lab=11;
+ /* the figure waits for the last law here as on the Wheel's core, CQX item
+    7 (cqSuff, engine/compute.js): the slot carries the sufficiency word and
+    the fit below sizes it like any other figure, so it clears the ring */
+ var su=cqSuff(r);
+ var cq=su.show?fmtPct('cq',r.CQ):su.word,dq=fmtPct('dq',r.DQ),lab=11;
  var FC=cq.length>3?cq:'88%',FD=dq.length>3?dq:'88%';
  var W_=function(str,size,wt){return frTextW(str,wt+' '+size.toFixed(1)+'px Onest, system-ui, sans-serif');};
  /* THE TYPE IS FITTED TO THE HOLE, NOT TO A TABLE. The ring's inside runs
@@ -647,6 +653,33 @@ function frCore(M,r,cx,cy,R,o){
    if(ym>=inner||ym>yl||q.w/2>Math.sqrt(inner*inner-ym*ym))ok=false;y=y1+(q.g||0);});return ok?H:0;};
  var poles=ph?frPoles(M,r,cx,cy,inner):'';
  var F1=Math.max(22,38*inner/45),F2=Math.max(13,17*inner/45),lc=lab*.727,k,f1,f2,H;
+ /* WHILE A LAW IS OPEN THE SLOT HOLDS A WORD, NOT A FIGURE, and a word is
+    wider than any figure, so the figure's two layouts below cannot hold it:
+    measured on the first cut at 1600 and 390, "Not enough yet" ran across
+    the ring on both. So it gets its own fit, by the same fits() and the same
+    eleven pixel floor: one line, then two, at falling sizes, with DQ under
+    it, and no CQ letters beside it, because the word is not a CQ figure.
+    Where even two lines at the floor will not clear the hole, a phone's
+    smallest core, the slot draws the dash the unread core draws and the
+    word stays on the core's hover, so nothing is ever drawn across the
+    ring. CQX item 7, 18 December. */
+ if(!su.show){
+  var halves=(function(w){var i=w.lastIndexOf(' ');return i>0?[w.slice(0,i),w.slice(i+1)]:[w];})(cq);
+  var lines=null,fz=0,hz=0,dz=Math.max(lab,F2*.85),gz=Math.max(5,7*inner/45);
+  [[cq],halves].some(function(L){
+   for(var z=Math.max(lab,F2*1.1);z>=lab;z-=.5){
+    var rows=L.map(function(x,j){return {h:z*.727,w:W_(x,z,500),g:j<L.length-1?z*.35:gz};})
+     .concat([{h:dz*.727,w:W_(dq,dz,500)+4+W_('DQ',lab,500)}]);
+    var got=fits(rows); if(got){lines=L;fz=z;hz=got;return true;}}
+   return false;});
+  if(!lines){lines=['\u2013'];fz=Math.max(lab,F2);hz=fz*.727+gz+dz*.727;}
+  var yy=cy-hz/2;
+  lines.forEach(function(x,j){yy+=fz*.727; s+=t(yy,frRgb(col),fz,500,esc(x)); yy+=j<lines.length-1?fz*.35:gz;});
+  yy+=dz*.727;
+  s+='<text x="'+cx.toFixed(1)+'" y="'+yy.toFixed(1)+'" text-anchor="middle">'
+   +'<tspan fill="'+frRgb(M.dq)+'" font-size="'+dz.toFixed(1)+'" font-weight="500">'+dq+'</tspan>'
+   +'<tspan fill="'+frRgb(M.dim)+'" font-size="'+lab+'" font-weight="500" dx="4">DQ</tspan></text>';
+  M.L.core.push(s+'</g>'+poles+'</g>');return;}
  for(k=1;k>=.79;k-=.05){f1=F1*k;f2=Math.max(lab,F2*k);
   var g1=Math.max(4,6*inner/45),g2=Math.max(7,11*inner/45);
   H=fits([{h:f1*.727,w:W_(FC,f1,300),g:g1},{h:lc,w:W_('CQ',lab,500),g:g2},{h:f2*.727,w:W_(FD,f2,500)+4+W_('DQ',lab,500)}]);

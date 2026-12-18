@@ -37,7 +37,7 @@ if(typeof module!=='undefined'&&module.exports){
                  EV_VERDICT:EV_VERDICT, EV_MOVES:EV_MOVES, EV_TRACE:EV_TRACE, EV_RANK:EV_RANK,
                  evTraceSrc:evTraceSrc, evCan:evCan, evEngineState:evEngineState, evWhy:evWhy,
                  evLedger:evLedger, evVerdict:evVerdict, evVerdictOk:evVerdictOk,
-                 EV_KEEP_FIX:EV_KEEP_FIX, evKept:evKept, evKeptMax:evKeptMax,
+                 EV_KEEP_FIX:EV_KEEP_FIX, evKept:evKept, evKeptMax:evKeptMax, evCarried:evCarried, EV_CORRECTION_SCOPE:EV_CORRECTION_SCOPE,
                  evOrder:evOrder, evThread:evThread, evRoot:evRoot,
                  EV_SEAM_STATES:EV_SEAM_STATES, EV_SEAM_NEVER:EV_SEAM_NEVER, EV_SEAM_PERSON:EV_SEAM_PERSON,
                  EV_PLACEABLE:EV_PLACEABLE, EV_GUESSABLE:EV_GUESSABLE, QC_GUESS:QC_GUESS, evSeamState:evSeamState, srcOutputV1Candidate:srcOutputV1Candidate,
@@ -61,7 +61,7 @@ if(typeof module!=='undefined'&&module.exports){
                  srcConversationRoute:srcConversationRoute, srcClaimsOf:srcClaimsOf, srcRecoveryEvidence:srcRecoveryEvidence, SRC_TALK_RECENT_MAX:SRC_TALK_RECENT_MAX,
                  SRC_TALK_RECOVERY_REVISION:SRC_TALK_RECOVERY_REVISION, SRC_TALK_CLAIMS_REVISION:SRC_TALK_CLAIMS_REVISION, srcClaimsVerdict:srcClaimsVerdict, srcRecoveryEligible:srcRecoveryEligible, srcRecoveryAct:srcRecoveryAct,
                  SRC_IDENTITY:SRC_IDENTITY, srcIdentityPlan:srcIdentityPlan,
-                 srcVetLine:srcVetLine, srcLineReason:srcLineReason, srcModelRepair:srcModelRepair,
+                 srcVetLine:srcVetLine, srcLineClaims:srcLineClaims, srcLineReason:srcLineReason, srcModelRepair:srcModelRepair,
                  TALK_RULES:TALK_RULES, talkRuleTier:talkRuleTier,
                  srcLineDeclined:srcLineDeclined, srcLineCanon:srcLineCanon, srcGoodLine:srcGoodLine,
                  SRC_LINE_KIND:SRC_LINE_KIND, SRC_LINE_RULE:SRC_LINE_RULE, SRC_LINE_ALL:SRC_LINE_ALL,
@@ -402,7 +402,7 @@ if(typeof module!=='undefined'&&module.exports){
                   traceAddNode:traceAddNode, traceAddEdge:traceAddEdge, traceRemoveEdge:traceRemoveEdge,
                   traceNeighbors:traceNeighbors, traceDescendants:traceDescendants, tracePath:tracePath, traceOrphans:traceOrphans,
                   traceCycles:traceCycles, validateTrace:validateTrace, traceApply:traceApply,
-                  traceFromRecord:traceFromRecord, traceStoryIds:traceStoryIds, traceRitualIds:traceRitualIds,
+                  traceFromRecord:traceFromRecord, traceReturnCheck:traceReturnCheck, TRACE_RETURN_MS:TRACE_RETURN_MS, traceStoryIds:traceStoryIds, traceRitualIds:traceRitualIds,
                   /* so the gate can watch the self report travel with the soul it borrows */
                   traceWithSoul:traceWithSoul,
   /* the parent/child blend summarizer, engine/tracesummary.js: a sibling
@@ -416,7 +416,7 @@ if(typeof module!=='undefined'&&module.exports){
   /* the loop read, engine/loop.js: the one read of the graph a screen asks */
                   loopRead:loopRead, LOOP_SHOW:LOOP_SHOW,
   /* read-only avatar graph, no independent scores, no writes */
-                  avatarGraphProject:AVATAR_GRAPH.project, AVATAR_GRAPH_VERSION:AVATAR_GRAPH.version,
+                  avatarGraphProject:AVATAR_GRAPH.project, AVATAR_GRAPH_VERSION:AVATAR_GRAPH.version, avatarGraphSeatKeys:AVATAR_GRAPH.seatKeys,
   /* a worked example's history, engine/pracex.js, for the practitioner page */
                   PRACEX_DAYS:PRACEX_DAYS, PRACEX_HIST:PRACEX_HIST, pracexRecord:pracexRecord,
                   pracexDays:pracexDays, pracexRead:pracexRead,
@@ -560,6 +560,10 @@ if(typeof module!=='undefined'&&module.exports){
      context of their own. */
                   depthRegHas:depthRegHas, depthRegState:depthRegState, depthRegKeyOf:depthRegKeyOf,
                   depthKeysOfNode:depthKeysOfNode, traceDepthJoin:traceDepthJoin, traceDepthCascade:traceDepthCascade,
+  /* the read only trace proposal, CQX item 6, and the ring's sufficiency
+     words, CQX item 7, 18 December */
+                  SRC_PROPOSE_RUNG:SRC_PROPOSE_RUNG, srcTraceProposal:srcTraceProposal,
+                  CQ_SUFF:CQ_SUFF, cqSuff:cqSuff,
   /* util */      clamp:clamp, leaves:(typeof leaves==='function'?leaves:null)
  };
 }

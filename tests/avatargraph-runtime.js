@@ -55,4 +55,15 @@ check('reading projection is deterministic',()=>{
  const y=query(rd,{kind:'seat',id:chosen[0].seat},real);
  assert.deepEqual(chosen[0].view,y);
 });
+/* CQX item 4: the avatar's own seat keys are the engine's, and a Journal no
+   at a seat the real graph has evidence for takes its patterns off that seat */
+check('avatar seat keys are the engine\'s B2K',()=>assert.deepEqual(E.avatarGraphSeatKeys,E.B2K));
+check('a Journal no at a real supported seat takes its patterns off the avatar',()=>{
+ const seat=chosen[0].seat, was=JSON.stringify(real), z=JSON.parse(was);
+ z.story.entries.push({t:'2099-01-01T00:00:00.000Z',text:'',verdicts:[{seat:E.B2K[seat],v:'no'}]});
+ const x=query(rd,{kind:'seat',id:seat},z);
+ assert.ok(!x.nodes.some(n=>n.type==='pattern'&&n.seat===seat),'no pattern at the rejected seat is shown');
+ assert.ok(x.evidence.rejected>0,'and the hidden ones are counted');
+ assert.equal(JSON.stringify(z.story.entries.slice(0,-1)),JSON.stringify(real.story.entries),'the record is read, not written');
+ assert.equal(JSON.stringify(real),was);});
 console.log('AVATAR GRAPH REAL ENGINE '+pass+'/'+pass+' passed');
