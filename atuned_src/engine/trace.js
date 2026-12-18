@@ -1463,13 +1463,16 @@ function traceFromRecord(p,intents,reading,o){
     (parseCacheFor, engine/sniff.js), since this function is called fresh on
     every draw of the character, stack and trace summary screens and every
     daily read, each of which used to re-parse every entry a person has
-    ever written, every time. */
+    ever written, every time. The cache key also carries this soul
+    (parseCacheKey), since a placed answer's imprints land on whichever
+    addresses the loaded soul's susceptibility picks; the same entry under
+    a different soul is cached apart, never read back as this one's. */
  var ents=(p.story&&Array.isArray(p.story.entries))?p.story.entries:[];
- var sids=traceStoryIds(p), heldStories=Object.create(null), pcache=parseCacheFor(p);
+ var sids=traceStoryIds(p), heldStories=Object.create(null), pcache=parseCacheFor(p), psoul=p&&p.soul;
  var reads=traceWithSoul(p,function(){
   return ents.map(function(e){
    if(!e||typeof e.text!=='string')return null;
-   try{return srcSafe(e.text)?{held:true}:parseStoryEntryCached(e,pcache).imprints;}catch(err){return {err:(err&&err.message)||'error'};}});});
+   try{return srcSafe(e.text)?{held:true}:parseStoryEntryCached(e,pcache,psoul).imprints;}catch(err){return {err:(err&&err.message)||'error'};}});});
  ents.forEach(function(e,i){
   var id=sids[i];
   if(/^entry#/.test(id))g.gaps.push({kind:'undated', story:traceKey('story',id),

@@ -868,10 +868,10 @@ function originCategory(who){
    recomputed on every call, free to answer differently right after a
    release or an edit changes what the entries say. */
 function originWhole(p){
- var count={parental:0,ancestral:0}, hits=[], cache=parseCacheFor(p);
+ var count={parental:0,ancestral:0}, hits=[], cache=parseCacheFor(p), soul=p&&p.soul;
  ((p&&p.story&&p.story.entries)||[]).forEach(function(e){
   if(!e||typeof e.text!=='string'||!e.text.trim())return;
-  var parsed=parseStoryEntryCached(e,cache);
+  var parsed=parseStoryEntryCached(e,cache,soul);
   (parsed.hits||[]).forEach(function(h){
    if(!h.originCat||count[h.originCat]===undefined)return;
    count[h.originCat]++;
@@ -1166,7 +1166,21 @@ function storyTextForCounters(text,verdicts){
    lexicon version, so an edited entry, a new verdict, a new placed answer
    or a lexicon bump all read fresh rather than returning a stale parse.
    This is the one thing a cache here must never do: answer with yesterday's
-   words after today's edit. */
+   words after today's edit.
+
+   FOUND 18 December, filing the sweep: a parse with a placed answer also
+   depends on the soul. storyPlace spreads a moved feeling's amount across
+   up to four of the addresses that share its fetter at the new seat,
+   chosen by each address's susceptibility (W[].susc), and susceptibility
+   is set from whichever soul is loaded (traceWithSoul, engine/trace.js,
+   calling buildSoul then suscAll). Two different souls reading the exact
+   same entry pick different addresses for the same words: Angela's own
+   sentence lands on 53, 54, 55, 56 under her own soul and on 61, 62, 53,
+   54 if a practitioner's borrowed soul was the one loaded when it was
+   first cached. So the key carries the soul too, keyed the way the
+   profile's own soul field is shaped (doms, arcs, roots): a soul swap
+   mid session, or a borrowed soul read for a different record, reads
+   fresh rather than the other soul's placement. */
 var PARSE_CACHE=typeof WeakMap==='function'?new WeakMap():null;
 function parseCacheFor(p){
  if(!PARSE_CACHE||!p||typeof p!=='object')return null;
@@ -1174,14 +1188,15 @@ function parseCacheFor(p){
  if(!c){c=Object.create(null); PARSE_CACHE.set(p,c);}
  return c;
 }
-function parseCacheKey(entry){
+function parseCacheKey(entry,soul){
  return (entry&&entry.t||'')+'\u0001'+(entry&&entry.text||'')+'\u0001'+
   JSON.stringify((entry&&entry.verdicts)||null)+'\u0001'+
-  JSON.stringify((entry&&entry.placed)||null)+'\u0001'+LEX_VERSION;
+  JSON.stringify((entry&&entry.placed)||null)+'\u0001'+LEX_VERSION+'\u0001'+
+  JSON.stringify(soul||null);
 }
-function parseStoryEntryCached(entry,cache){
+function parseStoryEntryCached(entry,cache,soul){
  if(!cache)return parseStoryEntry(entry);
- var key=parseCacheKey(entry), hit=cache[key];
+ var key=parseCacheKey(entry,soul), hit=cache[key];
  if(hit!==undefined)return hit;
  var r=parseStoryEntry(entry);
  cache[key]=r;

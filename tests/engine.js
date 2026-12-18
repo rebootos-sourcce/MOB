@@ -10484,6 +10484,38 @@ g('PARSE CACHE · cache each story entry\'s parse per session, 18 December');
 
  ok(typeof parseCacheKey({t:1,text:'x'})==='string'&&parseCacheKey({t:1,text:'x'})!==parseCacheKey({t:1,text:'y'}),
   'the cache key itself changes when the text does');
+
+ /* FOUND 18 December, filed as its own task: a placed answer's imprints
+    land on whichever addresses the loaded soul's susceptibility picks
+    (storyPlace, engine/sniff.js), and the cache above did not carry the
+    soul in its key, so the first soul to read an entry with a placed
+    answer decided the addresses every later soul would see too. */
+ const {suscAll}=E;
+ const soulA={doms:[0],arcs:[0,1],roots:[]}, soulB={doms:[10],arcs:[6,7],roots:[]};
+ const topFour=function(soul){
+  S.doms=soul.doms.slice();S.arcs=soul.arcs.slice();S.roots=soul.roots.slice();
+  buildSoul();suscAll();
+  return W.filter(n=>n.b==='Sacral'&&n.cf==='Apathy').slice()
+   .sort((a,b)=>(b.susc||1)-(a.susc||1)).slice(0,4).map(n=>n.i);};
+ const fourA=topFour(soulA), fourB=topFour(soulB);
+ ok(J(fourA)!==J(fourB),'the fixture: two souls really do pick different addresses for the same band and fetter, '+J(fourA)+' against '+J(fourB));
+
+ const placedEntry={t:3000,text:'My chest went tight.',placed:[{seat:'heart',at:'sacral',w:'belly'}]};
+ const soulCache=Object.create(null);
+ S.doms=soulA.doms.slice();S.arcs=soulA.arcs.slice();S.roots=soulA.roots.slice();buildSoul();suscAll();
+ const underA=parseStoryEntryCached(placedEntry,soulCache,soulA);
+ S.doms=soulB.doms.slice();S.arcs=soulB.arcs.slice();S.roots=soulB.roots.slice();buildSoul();suscAll();
+ const underB=parseStoryEntryCached(placedEntry,soulCache,soulB);
+ ok(J(underA.imprints.map(im=>im.node))!==J(underB.imprints.map(im=>im.node)),
+  'the same entry, same cache, under two different souls: never the first soul\'s addresses handed back for the second, got '+
+  J(underA.imprints.map(im=>im.node))+' and '+J(underB.imprints.map(im=>im.node)));
+ ok(J(underB)===J(parseStoryEntry(placedEntry)),'and the second soul\'s read matches a fresh uncached read taken under that same soul');
+ const underAagain=parseStoryEntryCached(placedEntry,soulCache,soulA);
+ ok(underAagain===underA,'asking for the first soul again is a real cache hit, the exact same object, not a third parse');
+
+ ok(parseCacheKey(placedEntry,soulA)!==parseCacheKey(placedEntry,soulB),'the key itself changes when only the soul does');
+ ok(parseCacheKey(placedEntry)===parseCacheKey(placedEntry,undefined),'no soul handed in reads as one stable key, not a new one per call');
+ reset(0,0,6);
 }
 
 g('S3 · sniffStory returns every positive saboteur candidate, and the screen decides how many it shows');
