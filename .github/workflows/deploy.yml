@@ -757,6 +757,10 @@ jobs:
           # Chain's rung tones, the Body map's address hertz, the Nerve paths
           # key, pressed for real. Nightly, the way every browser gate is.
           - { gate: harmtonepage, timeout: 20, command: node tests/harmtonepage.js }
+          # ADDED 18 December, the Talk test panel (ui/talktest.js): the profile
+          # menu's row, the three buttons against a stand-in Worker, the reply
+          # shown and handed to speakStudio, at 1600 and 390. Nightly.
+          - { gate: talktest, timeout: 20, command: node tests/talktest.js }
           # ADDED 21 November, the same pattern: avState() now calls wholeOf()
           # for the Avatar page's own hero percent (commit 8ec9e4cf). Real
           # Chromium gate, orphaned at first the same way avatarpurpose was.

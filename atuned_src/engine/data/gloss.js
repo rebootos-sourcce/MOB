@@ -486,7 +486,21 @@ var UNPACK_BASE={
     Each of the three is a heading over the book's own words for one law. */
  'law opposite':'Opposite is what this law looks like when it is broken, in the book\'s own words.',
  'law practice':'Practice is what keeping this law looks like, in the book\'s own words.',
- 'law in you':'In you is how often your own entries carry this law\'s cue words, read fresh each time you open it and never kept.'
+ 'law in you':'In you is how often your own entries carry this law\'s cue words, read fresh each time you open it and never kept.',
+ /* THE TALK TEST PANEL, 18 December (ui/talktest.js): three fixed sentences
+    sent to the written reply model, each with one more layer on, so a fault
+    can be pinned to the layer that adds it. The tt family is its result rows. */
+ 'talk test':'Talk test sends one fixed sentence to the model behind Source AI and plays the answer, so you can hear it is working.',
+ 'plain model':'Plain model asks the model hello, can you hear me, with no rules and no checks around it.',
+ 'with rules':'With rules asks the same hello under the safety rules alone, with no claims check.',
+ 'full route':'Full route sends I feel tight in my chest when she goes quiet through the same path Talk uses, every check on.',
+ 'tt:status':'Status is the number the server answered with: 200 means it worked, and 400 or more means it said no.',
+ 'tt:time':'Time is how long the answer took to come back, in thousandths of a second.',
+ 'tt:model':'Model is the name of the model that wrote the reply.',
+ 'tt:reply':'Reply is the model\'s answer, word for word, before any check on this device.',
+ 'tt:reason':'Reason is the server\'s one word for which check stopped the reply.',
+ 'tt:code':'Code is the server\'s one word for the kind of refusal.',
+ 'tt:voice':'Voice is whether the reply was spoken out loud.'
 };
 
 /* THE ELEMENTS. What each stands for is what ROOT_SAYS and ROOT_ELSAYS already

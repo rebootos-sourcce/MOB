@@ -1296,6 +1296,9 @@ function authTalkState(){
      and srcModelAsk falls back to the v1 call it has always made. */
   if(r.ok&&b&&b.version===2&&b.v1&&b.v1.state==='ready'&&
      typeof b.provider==='string'&&b.provider)return {ok:true,on:true,by:b.provider,state:'ready',version:2,
+   /* the model the server says it will ask, read by the Talk test panel
+      (ui/talktest.js) and by nothing that decides a route */
+   model:typeof b.model==='string'?b.model:'',
    v2ready:!!(b.v2&&b.v2.state==='ready'&&b.identityVersion===SRC_IDENTITY.version),
    recoveryReady:!!(b.v2&&b.v2.state==='ready'&&b.identityVersion===SRC_IDENTITY.version&&b.conversationRevision===SRC_TALK_RECOVERY_REVISION),
    claimsReady:b.claimsRevision===SRC_TALK_CLAIMS_REVISION};
@@ -1356,9 +1359,29 @@ function authTalk2(text,act,recent,abortSignal,provider,revision,claims){
    return {ok:false,status:r.status,code:'invalid_schema'};
   if(r.ok&&j&&j.version===2&&j.identityVersion===SRC_IDENTITY.version&&typeof j.text==='string'&&(!revision||j.conversationRevision===revision))
    return {ok:true, line:j.text, left:typeof j.left==='number'?j.left:null, act:j.act,version:2,conversationRevision:j.conversationRevision,raw:j};
+  /* reason is the server's own word for why a claims reply was refused
+     ('undeclared', 'unscoped'), which this dropped, so the Talk test panel
+     (ui/talktest.js) printed a 502 with nothing to say which gate it was.
+     Carried, never read by srcModelLand, which keys on code alone. */
   return {ok:false, status:r.status, code:r.cancelled?'cancelled':r.late?'timeout':
    (j&&typeof j.code==='string')?j.code:r.status===429?'cap':r.status===503?'off':
-   r.status===404?'incompatible':r.status?'upstream':'net'};});}
+   r.status===404?'incompatible':r.status?'upstream':'net',
+   reason:j&&typeof j.reason==='string'?j.reason:''};});}
+/* THE TALK TEST PANEL'S TWO BARE TESTS, 18 December (ui/talktest.js). The
+   owner ruled out the support page and its key, so the server's own model
+   tests are asked from here, POST /v2/talk/probe, behind the same random
+   device code every talk turn already carries and nothing else: the body is
+   the test's name, 'plain' or 'rules', and the code. No text from this page
+   can reach a model, because there is no field for any. The server caps it
+   per device and per day and never charges the month's replies (reboot-os
+   src/talk.js). No session, the talk rule above. Resolves, never rejects:
+   {http, ms, body, late}, http 0 when no server answered. */
+function authTalkProbe(test){
+ var t0=Date.now();
+ return authCall('POST','/v2/talk/probe',{test:String(test||''), device:authVoiceDevice()},null,false,
+  undefined,undefined,AUTH_TALK_WAIT_MS).then(function(r){
+  return {http:r.late?0:(r.status||0), ms:Date.now()-t0, body:(r.body&&typeof r.body==='object')?r.body:{},
+   late:!!r.late};});}
 /* MANAGE BILLING, the second half of the same seam. The server asks Stripe for a Customer
    Portal session for this account's own customer and hands back its URL, and that page is
    where a plan is moved, a card replaced or a plan stopped. Nothing is sent but the session:
