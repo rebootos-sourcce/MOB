@@ -10430,6 +10430,94 @@ g('ORIGIN WHOLE · 15 November: Patterns reads the whole record, not just the op
  ok(w2.count.parental===2,'the same real category, named by two different entries naming two different parents, both counted: got '+w2.count.parental);
 }
 
+g('PARSE CACHE · cache each story entry\'s parse per session, 18 December');
+/* originWhole and traceFromRecord each re-parsed every stored entry on
+   every call, which measured 2.7 to 5.5 seconds on a phone for a year of
+   daily entries, per draw (the technical director's cost pass). Cached per
+   profile (parseCacheFor, a WeakMap keyed on the profile object), keyed
+   inside that by everything a parse actually depends on, so a cache hit is
+   provably the same answer and an edit, a new verdict, a new placed
+   answer or a lexicon bump all read fresh. */
+{
+ const {parseStory,parseStoryEntry,parseStoryEntryCached,parseCacheFor,parseCacheKey,originWhole,traceFromRecord}=E;
+ const J=JSON.stringify;
+ ok(typeof parseStoryEntryCached==='function'&&typeof parseCacheFor==='function',
+  'the cached parse and the per-profile cache are both exported');
+ ok(parseStoryEntryCached({text:'a calm day'},null)&&true,
+  'with no cache handed in, it still reads, same as the uncached call');
+ ok(J(parseStoryEntryCached({text:'a calm day'},null))===J(parseStoryEntry({text:'a calm day'})),
+  'and reads exactly what the uncached call reads');
+
+ const entry={t:1000,text:'My mother always told me I was never good enough.'};
+ const cache=Object.create(null);
+ const first=parseStoryEntryCached(entry,cache);
+ const second=parseStoryEntryCached(entry,cache);
+ ok(first===second,'the same entry, same cache, is the exact same object the second time: a real cache hit, not a lucky equal value');
+
+ const edited={t:1000,text:'My mother never once told me I was good enough.'};
+ const third=parseStoryEntryCached(edited,cache);
+ ok(third!==first&&J(third.imprints)!==J(first.imprints),
+  'an edited entry at the same timestamp reads fresh, never the old text\'s cached answer');
+ ok(J(third)===J(parseStoryEntry(edited)),'and the fresh read matches the uncached read of the edited text exactly');
+
+ const seat=Object.keys(parseStory(entry.text).bands)[0];
+ const verdictless=parseStoryEntryCached({t:1000,text:entry.text},cache);
+ const verdicted=parseStoryEntryCached({t:1000,text:entry.text,verdicts:[{seat:seat,v:'no'}]},cache);
+ ok(J(verdictless)!==J(verdicted),'a verdict changes the key: a Not me answer at '+seat+' is never read off a cached pre-verdict parse');
+
+ const p={story:{entries:[entry]}};
+ const c1=parseCacheFor(p), c2=parseCacheFor(p);
+ ok(c1===c2,'the same profile object always gets the same cache back, so repeated screens on one profile share one cache');
+ const q={story:{entries:[entry]}};
+ ok(parseCacheFor(q)!==c1,'a different profile object, even with identical entries, never shares the first one\'s cache');
+ ok(parseCacheFor(null)===null&&parseCacheFor(undefined)===null,'no profile, no cache, never throws');
+
+ /* originWhole and traceFromRecord read the same, cached or not */
+ const fresh={story:{entries:[
+  {t:1000,text:'My mother always told me I was never good enough.'},
+  {t:2000,text:'In my family we never talked about feelings, and I feel so alone right now.'}]}};
+ const w1=originWhole(fresh), w2=originWhole(fresh);
+ ok(J(w1)===J(w2),'originWhole reads the same answer twice on the same profile, cached the second time');
+ const g1=traceFromRecord(fresh,[],null), g2=traceFromRecord(fresh,[],null);
+ ok(g1.gaps.length===g2.gaps.length&&g1.stops.length===g2.stops.length,
+  'traceFromRecord reads the same shape twice on the same profile, cached the second time');
+
+ ok(typeof parseCacheKey({t:1,text:'x'})==='string'&&parseCacheKey({t:1,text:'x'})!==parseCacheKey({t:1,text:'y'}),
+  'the cache key itself changes when the text does');
+
+ /* FOUND 18 December, filed as its own task: a placed answer's imprints
+    land on whichever addresses the loaded soul's susceptibility picks
+    (storyPlace, engine/sniff.js), and the cache above did not carry the
+    soul in its key, so the first soul to read an entry with a placed
+    answer decided the addresses every later soul would see too. */
+ const {suscAll}=E;
+ const soulA={doms:[0],arcs:[0,1],roots:[]}, soulB={doms:[10],arcs:[6,7],roots:[]};
+ const topFour=function(soul){
+  S.doms=soul.doms.slice();S.arcs=soul.arcs.slice();S.roots=soul.roots.slice();
+  buildSoul();suscAll();
+  return W.filter(n=>n.b==='Sacral'&&n.cf==='Apathy').slice()
+   .sort((a,b)=>(b.susc||1)-(a.susc||1)).slice(0,4).map(n=>n.i);};
+ const fourA=topFour(soulA), fourB=topFour(soulB);
+ ok(J(fourA)!==J(fourB),'the fixture: two souls really do pick different addresses for the same band and fetter, '+J(fourA)+' against '+J(fourB));
+
+ const placedEntry={t:3000,text:'My chest went tight.',placed:[{seat:'heart',at:'sacral',w:'belly'}]};
+ const soulCache=Object.create(null);
+ S.doms=soulA.doms.slice();S.arcs=soulA.arcs.slice();S.roots=soulA.roots.slice();buildSoul();suscAll();
+ const underA=parseStoryEntryCached(placedEntry,soulCache,soulA);
+ S.doms=soulB.doms.slice();S.arcs=soulB.arcs.slice();S.roots=soulB.roots.slice();buildSoul();suscAll();
+ const underB=parseStoryEntryCached(placedEntry,soulCache,soulB);
+ ok(J(underA.imprints.map(im=>im.node))!==J(underB.imprints.map(im=>im.node)),
+  'the same entry, same cache, under two different souls: never the first soul\'s addresses handed back for the second, got '+
+  J(underA.imprints.map(im=>im.node))+' and '+J(underB.imprints.map(im=>im.node)));
+ ok(J(underB)===J(parseStoryEntry(placedEntry)),'and the second soul\'s read matches a fresh uncached read taken under that same soul');
+ const underAagain=parseStoryEntryCached(placedEntry,soulCache,soulA);
+ ok(underAagain===underA,'asking for the first soul again is a real cache hit, the exact same object, not a third parse');
+
+ ok(parseCacheKey(placedEntry,soulA)!==parseCacheKey(placedEntry,soulB),'the key itself changes when only the soul does');
+ ok(parseCacheKey(placedEntry)===parseCacheKey(placedEntry,undefined),'no soul handed in reads as one stable key, not a new one per call');
+ reset(0,0,6);
+}
+
 g('S3 · sniffStory returns every positive saboteur candidate, and the screen decides how many it shows');
 /* REVIEW-sniffer-audit-2026-10-09.md, package S3, the audit's 13.1.10.
    sniffStory did sniffSaboteurs(axes).slice(0,SAB_SHOW): the domain layer
@@ -15285,6 +15373,106 @@ g('SPIRAL · the downward spiral is read off the chain, five steps, and it moves
  ok(bad===0,'every worked example reads a stage from nought to five');
  ok(seen.size>=2,'and they do not all land on one step, '+[...seen].sort().join());
  reset(0,0,6);
+}
+
+g('RELEX · an old story is read again when the lexicon moves, quietly, and only an old one');
+/* Ruled 18 December, DECISIONS.md "The sniffer re-reads old stories as it
+   improves, quietly." lexSweep (engine/relex.js) is the one door. It must
+   move exactly the entries a different lexicon read, leave the current ones
+   the same objects even when their cache disagrees with today's parse, keep
+   what the commit found, never write charge, never mutate its input, and
+   put S back. */
+{
+ const {lexSweep,lexBehind,LEX_VERSION,blankProfile,saveProfile,validateProfile,parseStoryEntry,
+        traceWithSoul,ENT_KEYS,OB_NEVER,srcSafe,showMark}=E;
+ ok(ENT_KEYS.indexOf('reread')>=0&&OB_NEVER.indexOf('reread')<0,'an entry may carry reread, and it does not meet the outbox deny list');
+ const now='2026-12-18T12:00:00.000Z', t0='2026-03-01T09:00:00.000Z';
+ const OLD='lx00000000', HELD='He threatened to kill me';
+ ok(srcSafe(HELD),'the held sample is one the safety check holds');
+ const base=saveProfile(blankProfile('relex'));
+ base.soul={doms:[2],arcs:[3,5],roots:[]};
+ const T1='I was furious with my brother and my chest went tight';
+ const T2='I felt ashamed and small when she laughed';
+ const mk=()=>{const x=JSON.parse(JSON.stringify(base));
+  const real=traceWithSoul(x,()=>parseStoryEntry({text:T2}));
+  x.story={entries:[
+   {t:t0,text:T1,imprints:999,bands:{heart:1},lex:LEX_VERSION},       /* 0 current, cache deliberately wrong */
+   {t:t0,text:T1,imprints:0,bands:{},lex:OLD},                         /* 1 older lexicon */
+   {t:t0,text:T2,imprints:0,bands:{}},                                 /* 2 before the stamp */
+   {t:t0,text:T2,imprints:real.imprints.length,bands:Object.assign({},real.bands),lex:OLD}, /* 3 older, same reading */
+   {t:t0,text:HELD,imprints:2,bands:{},lex:OLD},                       /* 4 held */
+   {t:t0,text:'',imprints:0,bands:{},lex:OLD}]};                       /* 5 nothing to read */
+  return x;};
+ const p=mk(), before=JSON.stringify(p);
+ const soul0=JSON.stringify({d:S.doms,a:S.arcs,r:S.roots,dom:S.dom}), susc0=W.map(n=>n.susc).join();
+ const cq0=compute(), r=lexSweep(p,now);
+ ok(r.ok,'the sweep answers ok on a person\'s record');
+ ok(JSON.stringify(p)===before,'and the record it was handed is not touched');
+ ok(JSON.stringify({d:S.doms,a:S.arcs,r:S.roots,dom:S.dom})===soul0&&W.map(n=>n.susc).join()===susc0,
+  'S and every address\'s susceptibility are put back as they were');
+ const c1=compute();
+ ok(c1.CQ===cq0.CQ&&c1.DQ===cq0.DQ,'no charge is written: CQ and DQ read the same after as before');
+ const q=r.profile, E2=q.story.entries;
+ ok(q!==p&&q.story!==p.story&&E2!==p.story.entries,'the answer is a new record, story and list');
+ ok(E2[0]===p.story.entries[0]&&E2[0].imprints===999,'a current entry is the same object, cache and all, even where today\'s parse disagrees');
+ ok(JSON.stringify(r.changed)==='[1,2]','exactly the older and the unstamped entries that read differently moved, got '+JSON.stringify(r.changed));
+ ok(JSON.stringify(r.same)==='[3]','an older entry that reads the same is restamped and counted apart, got '+JSON.stringify(r.same));
+ ok(JSON.stringify(r.held)==='[4]'&&E2[4]===p.story.entries[4],'a held entry is not read and not touched');
+ ok(r.unread.length===1&&r.unread[0].i===5&&r.unread[0].why==='no_text'&&E2[5]===p.story.entries[5],'an entry with no words is named and not touched');
+ ok(r.current===1,'one entry was already current');
+ [1,2].forEach(i=>{
+  const want=traceWithSoul(p,()=>parseStoryEntry(p.story.entries[i]));
+  ok(E2[i].imprints===want.imprints.length&&E2[i].imprints>0,'entry '+i+' carries today\'s count, '+E2[i].imprints);
+  ok(JSON.stringify(E2[i].bands)===JSON.stringify(want.bands),'entry '+i+' carries today\'s bands');
+  ok(E2[i].lex===LEX_VERSION&&!lexBehind(E2[i]),'entry '+i+' is stamped with the lexicon that read it');
+  ok(E2[i].text===p.story.entries[i].text&&E2[i].t===t0,'entry '+i+' keeps the person\'s words and date');});
+ ok(E2[1].reread.at===now&&E2[1].reread.n===1&&E2[1].reread.was.lex===OLD&&E2[1].reread.was.imprints===0,
+  'the re-read says when, how often, and what the commit found');
+ ok(E2[2].reread.was.lex===null,'an entry from before the stamp says so in was, and is never given a lexicon it was not read by');
+ ok(E2[3].reread.was.lex===OLD&&E2[3].lex===LEX_VERSION,'the restamp is recorded even when nothing moved');
+ ok(q.history===p.history&&q.axes===p.axes,'history rows and the field are the same objects, never rewritten');
+ /* again with nothing behind is nothing */
+ const again=lexSweep(q,now);
+ ok(again.ok&&again.profile===q&&!again.changed.length&&!again.same.length,'a second sweep with nothing behind returns the record it was given');
+ /* a later lexicon: was is kept from the first, at and n move */
+ const q2=JSON.parse(JSON.stringify(q)); q2.story.entries[1].lex='lx11111111';
+ const r2=lexSweep(q2,'2027-01-02T00:00:00.000Z'), e2=r2.profile.story.entries[1];
+ ok(e2.reread.n===2&&e2.reread.at==='2027-01-02T00:00:00.000Z'&&e2.reread.was.lex===OLD&&e2.reread.was.imprints===0,
+  'a second re-read keeps what the commit found and moves only when and how often');
+ /* the boundary takes what the sweep writes, and refuses the rest by name */
+ const v=validateProfile(JSON.parse(JSON.stringify(q)));
+ ok(v.ok,'the swept record loads, '+(v.errs||[]).slice(0,3).join('; '));
+ ok(v.ok&&JSON.stringify(v.profile.story.entries[1].reread)===JSON.stringify(E2[1].reread),'and reread round trips');
+ const bad=(f,want,what)=>{const x=JSON.parse(JSON.stringify(q)); f(x.story.entries[1]);
+  const b=validateProfile(x); ok(!b.ok&&(b.errs||[]).join(' ').indexOf(want)>=0,what+' is refused by name, '+(b.errs||[]).join('; '));};
+ bad(e=>{delete e.lex;},'reread is present with no lex','a re-read with no lex');
+ bad(e=>{e.reread.n=0;},'.reread.n is not a count from 1','a re-read count of nought');
+ bad(e=>{e.reread.why='x';},'.reread may not carry why','a key the re-read does not name');
+ bad(e=>{e.reread.was.text='x';},'.reread.was may not carry text','a key was does not name');
+ bad(e=>{e.reread.was.lex='lx1';},'.reread.was.lex is not a lexicon version','a malformed old stamp');
+ bad(e=>{e.reread.was.bands={nowhere:1};},'.reread.was.bands names no point','a seat that does not exist');
+ bad(e=>{e.reread.at='soon';},'.reread.at is not a date','a re-read with no date');
+ /* the cheap check, and a sweep spread over calls */
+ const {lexDue}=E, d0=lexDue(p);
+ ok(JSON.stringify(d0.due)==='[3,2,1]'&&JSON.stringify(d0.held)==='[4]'&&d0.unread.length===1&&d0.current===1,
+  'lexDue names what a sweep would read, newest first, and what it leaves, got '+JSON.stringify(d0));
+ ok(lexDue(q).due.length===0&&lexBehind(q.story.entries[4]),
+  'after a sweep nothing is due, so a host goes quiet, while the held entry keeps its old stamp and is never claimed read');
+ const s1=lexSweep(p,now,1);
+ ok(s1.ok&&JSON.stringify(s1.same)==='[3]'&&!s1.changed.length&&s1.left===2,'max 1 reads one entry, the newest due, and says two are left');
+ const s2=lexSweep(s1.profile,now,1);
+ ok(JSON.stringify(s2.changed)==='[2]'&&s2.left===1&&s2.profile.story.entries[3]===s1.profile.story.entries[3],
+  'the next call reads the next, and leaves what the last one wrote as it was');
+ const s3=lexSweep(s2.profile,now,5);
+ ok(JSON.stringify(s3.changed)==='[1]'&&s3.left===0&&JSON.stringify(s3.profile.story.entries)===JSON.stringify(E2),
+  'spread over three calls, the record ends exactly where one call puts it');
+ [0,1.5,-1,'2'].forEach(m=>{const b=lexSweep(p,now,m);
+  ok(!b.ok&&/^max is not a count from 1/.test(b.why)&&b.profile===p,'a max of '+JSON.stringify(m)+' is refused by name');});
+ /* a worked example is shown only, and is not swept */
+ const ex=showMark(mk());
+ const rx=lexSweep(ex,now);
+ ok(!rx.ok&&rx.why==='show_only'&&rx.profile===ex,'a worked example is refused by name and handed back as it was');
+ ok(!lexSweep(null).ok&&lexSweep(null).why==='no_record','no record is refused by name');
 }
 
 console.log('\n===== '+P+' passed, '+F+' failed, '+XF+' expected red =====');

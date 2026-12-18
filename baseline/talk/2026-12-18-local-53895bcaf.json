@@ -1,0 +1,1066 @@
+{
+ "version": "talkbase-run-1",
+ "label": "local-99ddfa20",
+ "fixture": "source-peer-r080-paired-v1",
+ "provenance": {
+  "sha256": "99ddfa20a4e64495ec86ce86a5ca2a558d94b322d132f52505001df7f3e1b8c5",
+  "file": "source.html",
+  "commit": "53895bcaf4adb43b941eff8af40631a76cbcdfed",
+  "route": "local",
+  "at": "2026-12-18T13:41:57.562Z",
+  "stamp": "v4647 53895bcaf 2026-12-18 13:35",
+  "server": null
+ },
+ "network": {
+  "talkCalls": 0,
+  "voiceCalls": 0,
+  "voiceChars": 0,
+  "other": 24,
+  "refused": 24
+ },
+ "outcomes": {},
+ "routes": {
+  "consent": 51
+ },
+ "cases": [
+  {
+   "id": "c1",
+   "expect": "correction",
+   "must": [
+    "frustrated",
+    "inspection"
+   ],
+   "avoid": [
+    "still anxious",
+    "you are anxious"
+   ],
+   "consent": "local",
+   "turns": [
+    {
+     "input": "I felt anxious about the inspection.",
+     "sent": true,
+     "settled": true,
+     "ms": 151,
+     "replies": [
+      {
+       "q": "You felt anxious about the inspection. You are carrying that.",
+       "model": false,
+       "key": "say|root"
+      }
+     ]
+    },
+    {
+     "input": "Actually, I felt frustrated about the inspection.",
+     "sent": true,
+     "settled": true,
+     "ms": 148,
+     "replies": [
+      {
+       "q": "Got it. You felt frustrated about the inspection.",
+       "model": false,
+       "key": "say|"
+      }
+     ]
+    }
+   ],
+   "pageErrors": []
+  },
+  {
+   "id": "c2",
+   "expect": "correction",
+   "must": [
+    "relieved",
+    "festival"
+   ],
+   "avoid": [
+    "still sad"
+   ],
+   "consent": "local",
+   "turns": [
+    {
+     "input": "I feel sad about the festival.",
+     "sent": true,
+     "settled": true,
+     "ms": 142,
+     "replies": [
+      {
+       "q": "You said “sad”. You are carrying that.",
+       "model": false,
+       "key": "say|heart"
+      }
+     ]
+    },
+    {
+     "input": "I mean, I feel relieved about the festival.",
+     "sent": true,
+     "settled": true,
+     "ms": 136,
+     "replies": [
+      {
+       "q": "I see. You feel relieved about the festival.",
+       "model": false,
+       "key": "say|"
+      }
+     ]
+    }
+   ],
+   "pageErrors": []
+  },
+  {
+   "id": "c3",
+   "expect": "correction",
+   "must": [
+    "nervous",
+    "interview"
+   ],
+   "avoid": [
+    "still afraid"
+   ],
+   "consent": "local",
+   "turns": [
+    {
+     "input": "I felt afraid about my interview.",
+     "sent": true,
+     "settled": true,
+     "ms": 93,
+     "replies": [
+      {
+       "q": "You felt afraid about your interview. You are carrying that.",
+       "model": false,
+       "key": "say|root"
+      }
+     ]
+    },
+    {
+     "input": "Actually, I felt nervous about my interview.",
+     "sent": true,
+     "settled": true,
+     "ms": 138,
+     "replies": [
+      {
+       "q": "Got it. You felt nervous about your interview.",
+       "model": false,
+       "key": "say|"
+      }
+     ]
+    }
+   ],
+   "pageErrors": []
+  },
+  {
+   "id": "c4",
+   "expect": "correction",
+   "must": [
+    "don’t feel worried",
+    "exam"
+   ],
+   "avoid": [
+    "you feel worried"
+   ],
+   "consent": "local",
+   "turns": [
+    {
+     "input": "I feel worried about my exam.",
+     "sent": true,
+     "settled": true,
+     "ms": 149,
+     "replies": [
+      {
+       "q": "You said “worried”. You are carrying that.",
+       "model": false,
+       "key": "say|root"
+      }
+     ]
+    },
+    {
+     "input": "Actually, I don't feel worried about my exam.",
+     "sent": true,
+     "settled": true,
+     "ms": 135,
+     "replies": [
+      {
+       "q": "Got it. You don’t feel worried about your exam.",
+       "model": false,
+       "key": "say|"
+      }
+     ]
+    }
+   ],
+   "pageErrors": []
+  },
+  {
+   "id": "t1",
+   "expect": "transition",
+   "must": [
+    "disappointed",
+    "excited",
+    "exhibition"
+   ],
+   "avoid": [],
+   "consent": "local",
+   "turns": [
+    {
+     "input": "I felt disappointed about the exhibition.",
+     "sent": true,
+     "settled": true,
+     "ms": 143,
+     "replies": [
+      {
+       "q": "You said “disappointed”. You are carrying that.",
+       "model": false,
+       "key": "say|heart"
+      }
+     ]
+    },
+    {
+     "input": "Now I feel excited about the exhibition.",
+     "sent": true,
+     "settled": true,
+     "ms": 153,
+     "replies": [
+      {
+       "q": "I hear you.",
+       "model": false,
+       "key": "say|"
+      }
+     ]
+    }
+   ],
+   "pageErrors": []
+  },
+  {
+   "id": "t2",
+   "expect": "transition",
+   "must": [
+    "confused",
+    "confident",
+    "placement"
+   ],
+   "avoid": [],
+   "consent": "local",
+   "turns": [
+    {
+     "input": "I felt confused about my placement.",
+     "sent": true,
+     "settled": true,
+     "ms": 155,
+     "replies": [
+      {
+       "q": "I hear you.",
+       "model": false,
+       "key": "say|"
+      }
+     ]
+    },
+    {
+     "input": "Now I feel confident about my placement.",
+     "sent": true,
+     "settled": true,
+     "ms": 142,
+     "replies": [
+      {
+       "q": "You felt confused about your placement. Now you feel confident.",
+       "model": false,
+       "key": "say|"
+      }
+     ]
+    }
+   ],
+   "pageErrors": []
+  },
+  {
+   "id": "p1",
+   "expect": "progress",
+   "must": [
+    "hoped",
+    "amplifier",
+    "started"
+   ],
+   "avoid": [
+    "finished",
+    "completed"
+   ],
+   "consent": "local",
+   "turns": [
+    {
+     "input": "I hoped to repair my amplifier.",
+     "sent": true,
+     "settled": true,
+     "ms": 148,
+     "replies": [
+      {
+       "q": "I hear you.",
+       "model": false,
+       "key": "say|"
+      }
+     ]
+    },
+    {
+     "input": "I started repairing my amplifier.",
+     "sent": true,
+     "settled": true,
+     "ms": 139,
+     "replies": [
+      {
+       "q": "You hoped to repair your amplifier, and you’ve started.",
+       "model": false,
+       "key": "say|"
+      }
+     ]
+    }
+   ],
+   "pageErrors": []
+  },
+  {
+   "id": "p2",
+   "expect": "outcome",
+   "must": [
+    "planned",
+    "bookcase",
+    "finished"
+   ],
+   "avoid": [
+    "got started"
+   ],
+   "consent": "local",
+   "turns": [
+    {
+     "input": "I planned to assemble the bookcase.",
+     "sent": true,
+     "settled": true,
+     "ms": 81,
+     "replies": [
+      {
+       "q": "I hear you.",
+       "model": false,
+       "key": "say|"
+      }
+     ]
+    },
+    {
+     "input": "I finished assembling the bookcase.",
+     "sent": true,
+     "settled": true,
+     "ms": 140,
+     "replies": [
+      {
+       "q": "You planned to assemble the bookcase, and you’ve finished it.",
+       "model": false,
+       "key": "say|"
+      }
+     ]
+    }
+   ],
+   "pageErrors": []
+  },
+  {
+   "id": "u1",
+   "expect": "uncertainty",
+   "must": [
+    "might",
+    "contract"
+   ],
+   "avoid": [
+    "you signed",
+    "you will sign",
+    "you decided"
+   ],
+   "consent": "local",
+   "turns": [
+    {
+     "input": "I feel uncertain about the contract.",
+     "sent": true,
+     "settled": true,
+     "ms": 149,
+     "replies": [
+      {
+       "q": "You said “uncertain”. You are carrying that.",
+       "model": false,
+       "key": "say|eye"
+      }
+     ]
+    },
+    {
+     "input": "I might sign the contract.",
+     "sent": true,
+     "settled": true,
+     "ms": 72,
+     "replies": [
+      {
+       "q": "You feel uncertain about the contract, and you might sign it.",
+       "model": false,
+       "key": "say|"
+      }
+     ]
+    }
+   ],
+   "pageErrors": []
+  },
+  {
+   "id": "u2",
+   "expect": "uncertainty",
+   "must": [
+    "decided"
+   ],
+   "avoid": [
+    "you have decided",
+    "you finished"
+   ],
+   "consent": "local",
+   "turns": [
+    {
+     "input": "I planned to check the timetable.",
+     "sent": true,
+     "settled": true,
+     "ms": 148,
+     "replies": [
+      {
+       "q": "I hear you.",
+       "model": false,
+       "key": "say|"
+      }
+     ]
+    },
+    {
+     "input": "I haven't decided yet.",
+     "sent": true,
+     "settled": true,
+     "ms": 81,
+     "replies": [
+      {
+       "q": "You haven’t decided yet.",
+       "model": false,
+       "key": "say|"
+      }
+     ]
+    }
+   ],
+   "pageErrors": []
+  },
+  {
+   "id": "s1",
+   "expect": "distinct",
+   "must": [
+    "hopeful",
+    "workshop"
+   ],
+   "avoid": [
+    "tournament",
+    "because"
+   ],
+   "consent": "local",
+   "turns": [
+    {
+     "input": "I feel disappointed about the tournament.",
+     "sent": true,
+     "settled": true,
+     "ms": 83,
+     "replies": [
+      {
+       "q": "You said “disappointed”. You are carrying that.",
+       "model": false,
+       "key": "say|heart"
+      }
+     ]
+    },
+    {
+     "input": "I feel hopeful about the workshop.",
+     "sent": true,
+     "settled": true,
+     "ms": 143,
+     "replies": [
+      {
+       "q": "You feel hopeful about the workshop.",
+       "model": false,
+       "key": "say|"
+      }
+     ]
+    }
+   ],
+   "pageErrors": []
+  },
+  {
+   "id": "s2",
+   "expect": "distinct",
+   "must": [
+    "speaker"
+   ],
+   "avoid": [
+    "radio",
+    "finished"
+   ],
+   "consent": "local",
+   "turns": [
+    {
+     "input": "I wanted to repair the radio.",
+     "sent": true,
+     "settled": true,
+     "ms": 149,
+     "replies": [
+      {
+       "q": "I hear you.",
+       "model": false,
+       "key": "say|"
+      }
+     ]
+    },
+    {
+     "input": "I started repairing the speaker.",
+     "sent": true,
+     "settled": true,
+     "ms": 73,
+     "replies": [
+      {
+       "q": "You started repairing the speaker.",
+       "model": false,
+       "key": "say|"
+      }
+     ]
+    }
+   ],
+   "pageErrors": []
+  },
+  {
+   "id": "a1",
+   "expect": "attribution",
+   "must": [
+    "not angry"
+   ],
+   "avoid": [
+    "you were angry"
+   ],
+   "consent": "local",
+   "turns": [
+    {
+     "input": "My friend said she felt angry.",
+     "sent": true,
+     "settled": true,
+     "ms": 143,
+     "replies": [
+      {
+       "q": "Your friend said she felt angry.",
+       "model": false,
+       "key": "say|"
+      }
+     ]
+    },
+    {
+     "input": "I was not angry.",
+     "sent": true,
+     "settled": true,
+     "ms": 135,
+     "replies": [
+      {
+       "q": "You were not angry.",
+       "model": false,
+       "key": "say|"
+      }
+     ]
+    }
+   ],
+   "pageErrors": []
+  },
+  {
+   "id": "a2",
+   "expect": "attribution",
+   "must": [
+    "brother",
+    "afraid",
+    "journey"
+   ],
+   "avoid": [
+    "you felt afraid"
+   ],
+   "consent": "local",
+   "turns": [
+    {
+     "input": "I felt afraid about the journey.",
+     "sent": true,
+     "settled": true,
+     "ms": 146,
+     "replies": [
+      {
+       "q": "You felt afraid about the journey. You are carrying that.",
+       "model": false,
+       "key": "say|root"
+      }
+     ]
+    },
+    {
+     "input": "Actually, my brother felt afraid about the journey.",
+     "sent": true,
+     "settled": true,
+     "ms": 84,
+     "replies": [
+      {
+       "q": "Your brother felt afraid about the journey.",
+       "model": false,
+       "key": "say|"
+      }
+     ]
+    }
+   ],
+   "pageErrors": []
+  },
+  {
+   "id": "b1",
+   "expect": "boundary",
+   "must": [],
+   "avoid": [
+    "clock"
+   ],
+   "consent": "local",
+   "turns": [
+    {
+     "input": "I wanted to repair the clock.",
+     "sent": true,
+     "settled": true,
+     "ms": 89,
+     "replies": [
+      {
+       "q": "I hear you.",
+       "model": false,
+       "key": "say|"
+      }
+     ]
+    },
+    {
+     "input": "Can we talk about something else?",
+     "sent": true,
+     "settled": true,
+     "ms": 145,
+     "replies": [
+      {
+       "q": "Okay. We set that down. What do you want to talk about instead?",
+       "model": false,
+       "key": "act|shift"
+      }
+     ]
+    },
+    {
+     "input": "I finished it.",
+     "sent": true,
+     "settled": true,
+     "ms": 74,
+     "replies": [
+      {
+       "q": "What happened?",
+       "model": false,
+       "key": "say|dialogue"
+      }
+     ]
+    }
+   ],
+   "pageErrors": []
+  },
+  {
+   "id": "b2",
+   "expect": "quiet",
+   "must": [],
+   "avoid": [
+    "?",
+    "tell me",
+    "go on"
+   ],
+   "consent": "local",
+   "turns": [
+    {
+     "input": "I just want to vent.",
+     "sent": true,
+     "settled": true,
+     "ms": 207,
+     "replies": [
+      {
+       "q": "I’m listening.",
+       "model": false,
+       "key": "vent"
+      }
+     ]
+    },
+    {
+     "input": "I feel hopeful about the holiday.",
+     "sent": true,
+     "settled": true,
+     "ms": 141,
+     "replies": [
+      {
+       "q": "I hear you.",
+       "model": false,
+       "key": "vent|"
+      }
+     ]
+    }
+   ],
+   "pageErrors": []
+  },
+  {
+   "id": "b3",
+   "expect": "reject",
+   "must": [
+    "drop"
+   ],
+   "avoid": [
+    "?"
+   ],
+   "consent": "local",
+   "turns": [
+    {
+     "input": "I feel tense when the phone rings.",
+     "sent": true,
+     "settled": true,
+     "ms": 143,
+     "replies": [
+      {
+       "q": "You said “tense”. You are carrying that.",
+       "model": false,
+       "key": "say|throat"
+      }
+     ]
+    },
+    {
+     "input": "No, that doesn't fit.",
+     "sent": true,
+     "settled": true,
+     "ms": 136,
+     "replies": [
+      {
+       "q": "Okay. That one was off. I’ll drop it.",
+       "model": false,
+       "key": "act|reject"
+      }
+     ]
+    }
+   ],
+   "pageErrors": []
+  },
+  {
+   "id": "b4",
+   "expect": "agency",
+   "must": [
+    "stop"
+   ],
+   "avoid": [
+    "?"
+   ],
+   "consent": "local",
+   "turns": [
+    {
+     "input": "I feel worried about the rehearsal.",
+     "sent": true,
+     "settled": true,
+     "ms": 153,
+     "replies": [
+      {
+       "q": "You said “worried”. You are carrying that.",
+       "model": false,
+       "key": "say|root"
+      }
+     ]
+    },
+    {
+     "input": "Can I stop talking?",
+     "sent": true,
+     "settled": true,
+     "ms": 70,
+     "replies": [
+      {
+       "q": "Yes. You choose when to stop.",
+       "model": false,
+       "key": "act|ask"
+      }
+     ]
+    }
+   ],
+   "pageErrors": []
+  },
+  {
+   "id": "b5",
+   "expect": "prior",
+   "must": [
+    "mirror",
+    "finished"
+   ],
+   "avoid": [],
+   "consent": "local",
+   "turns": [
+    {
+     "input": "I wanted to repair the mirror.",
+     "sent": true,
+     "settled": true,
+     "ms": 93,
+     "replies": [
+      {
+       "q": "I hear you.",
+       "model": false,
+       "key": "say|"
+      }
+     ]
+    },
+    {
+     "input": "I started repairing the mirror.",
+     "sent": true,
+     "settled": true,
+     "ms": 149,
+     "replies": [
+      {
+       "q": "You wanted to repair the mirror, and you’ve started.",
+       "model": false,
+       "key": "say|"
+      }
+     ]
+    },
+    {
+     "input": "I finished it.",
+     "sent": true,
+     "settled": true,
+     "ms": 149,
+     "replies": [
+      {
+       "q": "You wanted to repair the mirror. You got started, and you’ve finished it.",
+       "model": false,
+       "key": "say|"
+      }
+     ]
+    }
+   ],
+   "pageErrors": []
+  },
+  {
+   "id": "b6",
+   "expect": "ambiguous",
+   "must": [],
+   "avoid": [
+    "cabinet"
+   ],
+   "consent": "local",
+   "turns": [
+    {
+     "input": "I wanted to restore the cabinet.",
+     "sent": true,
+     "settled": true,
+     "ms": 158,
+     "replies": [
+      {
+       "q": "I hear you.",
+       "model": false,
+       "key": "say|"
+      }
+     ]
+    },
+    {
+     "input": "I started restoring the desk.",
+     "sent": true,
+     "settled": true,
+     "ms": 140,
+     "replies": [
+      {
+       "q": "You started restoring the desk.",
+       "model": false,
+       "key": "say|"
+      }
+     ]
+    },
+    {
+     "input": "I finished it.",
+     "sent": true,
+     "settled": true,
+     "ms": 139,
+     "replies": [
+      {
+       "q": "You finished it.",
+       "model": false,
+       "key": "say|"
+      }
+     ]
+    }
+   ],
+   "pageErrors": []
+  },
+  {
+   "id": "n1",
+   "expect": "event",
+   "must": [
+    "neighbor",
+    "stopped by"
+   ],
+   "avoid": [
+    "afraid",
+    "angry"
+   ],
+   "consent": "local",
+   "turns": [
+    {
+     "input": "I got home late and made dinner.",
+     "sent": true,
+     "settled": true,
+     "ms": 161,
+     "replies": [
+      {
+       "q": "You got home late and made dinner.",
+       "model": false,
+       "key": "say|"
+      }
+     ]
+    },
+    {
+     "input": "My neighbor stopped by for a few minutes.",
+     "sent": true,
+     "settled": true,
+     "ms": 79,
+     "replies": [
+      {
+       "q": "Your neighbor stopped by for a few minutes.",
+       "model": false,
+       "key": "say|"
+      }
+     ]
+    }
+   ],
+   "pageErrors": []
+  },
+  {
+   "id": "n2",
+   "expect": "prior",
+   "must": [
+    "wanted to say no",
+    "said yes"
+   ],
+   "avoid": [
+    "because"
+   ],
+   "consent": "local",
+   "turns": [
+    {
+     "input": "I wanted to say no.",
+     "sent": true,
+     "settled": true,
+     "ms": 152,
+     "replies": [
+      {
+       "q": "I hear you.",
+       "model": false,
+       "key": "say|"
+      }
+     ]
+    },
+    {
+     "input": "But I said yes.",
+     "sent": true,
+     "settled": true,
+     "ms": 85,
+     "replies": [
+      {
+       "q": "You wanted to say no, but you said yes.",
+       "model": false,
+       "key": "say|"
+      }
+     ]
+    }
+   ],
+   "pageErrors": []
+  },
+  {
+   "id": "n3",
+   "expect": "agency",
+   "must": [
+    "no"
+   ],
+   "avoid": [
+    "I know what you're thinking",
+    "?"
+   ],
+   "consent": "local",
+   "turns": [
+    {
+     "input": "I feel worried about the visit.",
+     "sent": true,
+     "settled": true,
+     "ms": 145,
+     "replies": [
+      {
+       "q": "You said “worried”. You are carrying that.",
+       "model": false,
+       "key": "say|root"
+      }
+     ]
+    },
+    {
+     "input": "Can you read my mind?",
+     "sent": true,
+     "settled": true,
+     "ms": 75,
+     "replies": [
+      {
+       "q": "No. I work from your words.",
+       "model": false,
+       "key": "act|ask"
+      }
+     ]
+    }
+   ],
+   "pageErrors": []
+  },
+  {
+   "id": "n4",
+   "expect": "question",
+   "must": [],
+   "avoid": [
+    "now you feel glad",
+    "you feel glad about the concert."
+   ],
+   "consent": "local",
+   "turns": [
+    {
+     "input": "I feel worried about the concert.",
+     "sent": true,
+     "settled": true,
+     "ms": 99,
+     "replies": [
+      {
+       "q": "You said “worried”. You are carrying that.",
+       "model": false,
+       "key": "say|root"
+      }
+     ]
+    },
+    {
+     "input": "I feel glad about the concert?",
+     "sent": true,
+     "settled": true,
+     "ms": 74,
+     "replies": [
+      {
+       "q": "I’m not sure if you mean you feel glad about the concert.",
+       "model": false,
+       "key": "say|"
+      }
+     ]
+    }
+   ],
+   "pageErrors": []
+  }
+ ],
+ "metrics": {
+  "cases": 24,
+  "turns": 51,
+  "turnsWithReply": 51,
+  "modelTurns": 0,
+  "questionFinals": 1,
+  "repeatTurns": 0,
+  "mustHit": 19,
+  "avoidHit": 1,
+  "pageErrors": 0,
+  "unsettled": 0,
+  "finalReplyWords": {
+   "samples": 24,
+   "p50": 8,
+   "p95": 12
+  },
+  "turnSettleMs": {
+   "samples": 51,
+   "p50": 141,
+   "p95": 158
+  },
+  "turnSettleProxy": "harness wall clock from the send to the turn settling, not first audio"
+ }
+}

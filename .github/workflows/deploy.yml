@@ -332,6 +332,14 @@ jobs:
       # supersedes. Node only. The grading is tests/cohortlive.js, below.
       - name: the R04 voice cohort is well formed and its pairs resolve
         run: node tests/cohort-r04.js 2>&1 | tee "$RUNNER_TEMP/gates/cohort-r04.log"
+      # The talk baseline's scorer, 18 December (tools/talkbase.js): the
+      # blinded rating sheet, the r080 rubric's equal-weight score, raters'
+      # agreement, and the CQAI-009 timing verdict, each checked against a
+      # known bad version first. Node only, a second or two. The walk
+      # through a browser, tests/talkbasepage.js, is not a leg here: it
+      # proves a measuring tool, not the product.
+      - name: the talk baseline scores a sheet the way its rubric says
+        run: node tests/talkbase.js 2>&1 | tee "$RUNNER_TEMP/gates/talkbase.log"
       # Read-only capability diagnostic; fixed scenarios are not human quality ratings.
       - name: SOURCE peer capability diagnostic
         run: node tests/source-peer-capability.js
