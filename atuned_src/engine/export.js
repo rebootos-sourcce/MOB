@@ -24,6 +24,10 @@ if(typeof module!=='undefined'&&module.exports){
                  SRC_DIM_ORDER:SRC_DIM_ORDER, SRC_DIM_CUE:SRC_DIM_CUE, SRC_DO:SRC_DO,
                  srcDims:srcDims, srcNext:srcNext,
                  srcPlaceSaid:srcPlaceSaid, SRC_PICTURE:SRC_PICTURE, srcPicture:srcPicture, srcPlaceReady:srcPlaceReady, srcPlaceMoves:srcPlaceMoves,
+                 /* a place said in words, read to an address (engine/bodyloc.js) */
+                 bodyLocResolve:bodyLocResolve, bodyLocAnswer:bodyLocAnswer, bodyLocWords:bodyLocWords, bodyLocPlaces:bodyLocPlaces,
+                 bodyLocPlaced:bodyLocPlaced, bodyLocSay:bodyLocSay, bodyLocAskLines:bodyLocAskLines, bodyLocNear:bodyLocNear, BODYLOC_ASK:BODYLOC_ASK,
+                 BODYLOC_NAMED:BODYLOC_NAMED, BODYLOC_BAND:BODYLOC_BAND, BODYLOC_NEAR:BODYLOC_NEAR, BMBACK:BMBACK, BMBOTH:BMBOTH, ANAT:ANAT,
                  SRC_BEHAVE:SRC_BEHAVE, SRC_BEHAVE_ORDER:SRC_BEHAVE_ORDER, SRC_BEHAVE_DIM:SRC_BEHAVE_DIM,
                  SRC_JUDGE:SRC_JUDGE, SRC_JUDGE_FRAME:SRC_JUDGE_FRAME, SRC_JUDGE_STEP:SRC_JUDGE_STEP, srcBehave:srcBehave,
                  SRC_REFRAME:SRC_REFRAME, SRC_REFRAME_LIVE:SRC_REFRAME_LIVE, SRC_BEHAVE_SAY:SRC_BEHAVE_SAY,

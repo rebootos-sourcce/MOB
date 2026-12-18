@@ -1239,7 +1239,19 @@ function parseStoryEntry(entry){
    say why furious was read and where the person put it (was, placed on each
    moved imprint). parseStory itself is untouched, on the standing ruling;
    this runs after it, on its result. A missing placed is an older entry, or
-   one nobody answered, and returns p exactly as it came. */
+   one nobody answered, and returns p exactly as it came.
+
+   AND WHERE THEY PUT IT EXACTLY, 18 December. A row whose words the place
+   table seats nowhere ("upper right back") was written because the Body
+   page's reader found one address for them (srcPlaceMoves, engine/
+   sourceai.js), and bodyLocPlaced reads that address back off w, so nothing
+   new is stored. It is that seat's own address, and the person named it, so
+   it leads: a feeling it carries lands on it first, inside the same four, and
+   a feeling the seat does not house is the stated imprint on it rather than
+   on the seat's first address. An address that carries a different feeling
+   takes none of this one, because an address is a feeling and saying where
+   is not saying what. The sums are unchanged either way. Every row written
+   before this has a seated w, so it reads exactly as it did. */
 function storyPlace(p,placed){
  if(!p||!Array.isArray(placed)||!placed.length)return p;
  var imprints=p.imprints.slice(), bands=Object.assign({},p.bands);
@@ -1247,6 +1259,12 @@ function storyPlace(p,placed){
   if(!r||!K2BAND[r.seat]||!K2BAND[r.at]||r.seat===r.at)return;
   var bn=K2BAND[r.at], all=W.filter(function(n){return n.b===bn&&n.cf;});
   if(!all.length)return;
+  var lid=(typeof bodyLocPlaced==='function')?bodyLocPlaced(r):null,
+      loc=lid==null?null:all.filter(function(n){return n.i===lid;})[0]||null;
+  /* the located address first, then the rest in their own order, four at most */
+  var lead=function(list,f){
+   if(!loc||loc.cf!==f)return list.slice(0,4);
+   return [loc].concat(list.filter(function(n){return n!==loc;})).slice(0,4);};
   var moving=imprints.filter(function(im){return im.from===r.seat;});
   if(!moving.length)return;
   imprints=imprints.filter(function(im){return im.from!==r.seat;});
@@ -1261,15 +1279,15 @@ function storyPlace(p,placed){
   groups.forEach(function(g){
    var mk=function(n,amt,o){var im={node:n.i, name:n.k, band:bn, fetter:o.f, inferred:o.inferred,
      amt:Math.round(amt*10)/10, from:r.at, was:r.seat, placed:r.w};
-    if(o.stated)im.stated=true; return im;};
+    if(o.stated)im.stated=true; if(loc&&n===loc)im.located=true; return im;};
    if(g.inferred){
     var tally={}; all.forEach(function(n){tally[n.cf]=(tally[n.cf]||0)+1;});
     var modal=Object.keys(tally).sort(function(a,b){return tally[b]-tally[a];})[0];
-    var mseg=all.filter(function(n){return n.cf===modal;}).sort(bySusc).slice(0,4);
+    var mseg=lead(all.filter(function(n){return n.cf===modal;}).sort(bySusc),modal);
     mseg.forEach(function(n){imprints.push(mk(n,g.amt/mseg.length,{f:modal,inferred:true}));});
     return;}
-   var seg=all.filter(function(n){return n.cf===g.f;}).sort(bySusc).slice(0,4);
-   if(!seg.length){imprints.push(mk(all[0],g.amt,{f:g.f,inferred:false,stated:true})); return;}
+   var seg=lead(all.filter(function(n){return n.cf===g.f;}).sort(bySusc),g.f);
+   if(!seg.length){imprints.push(mk(loc||all[0],g.amt,{f:g.f,inferred:false,stated:true})); return;}
    seg.forEach(function(n){imprints.push(mk(n,g.amt/seg.length,{f:g.f,inferred:false}));});});});
  return Object.assign({},p,{imprints:imprints, bands:bands});}
 function parseStory(text,verdicts){

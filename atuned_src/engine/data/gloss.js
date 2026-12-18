@@ -168,6 +168,8 @@ var UNPACK_BASE={
  'previous milestone':'A milestone is a moment your reading was saved, when you committed a story or ran a release, and this is how far the number moved since the one before it.',
  'harmonic timeline':'Each stop on this line is a saved reading, oldest on the left and now on the right, and moving along it shows the signature you had then without changing anything.',
  'harmonic play':'Play sounds the seven point notes of the moment you are looking at, each as loud as that point is clear, until it ends on its own or you press Stop.',
+ /* the Body page's box for a place said in words (ui/bodylocui.js) */
+ 'where it hurts':'Say where it hurts in your own words, like upper right back, and the map opens the address there, asking once when it cannot tell, and saving nothing.',
  'chain':'A chain is one line through your patterns, from the address that holds the charge up to your character, the parent above and the child below.',
  'address':'An address is one exact place in your body where a pattern sits.',
  'charge':'Charge is survival energy stuck at one place in your body.',

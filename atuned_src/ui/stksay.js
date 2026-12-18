@@ -438,6 +438,18 @@ function fieldSayHeard(text){
   fieldSayGo((STK_SAY.fpg||0)+1); return; }
  if(/^(again|repeat)$/.test(w)){ stkSayNote('asked'); fieldSayGo(STK_SAY.fpg||0); return; }
  if(/^(back|previous|before that)$/.test(w)){ stkSayNote('asked'); fieldSayGo(Math.max(0,(STK_SAY.fpg||0)-1)); return; }
+ /* A PLACE IN THE BODY, HEARD ON THE BODY PAGE, opens there first, 18
+    December (blocHeard, ui/bodylocui.js): the address opens as a tap opens
+    it and this says the line the page prints, or asks its one question and
+    keeps listening for the answer. Anything not about a place goes on. */
+ var bl=(typeof blocHeard==='function')?blocHeard(text):null;
+ if(bl&&bl.opened){ var ns=insSelNow(); stkSayNote('asked');
+  /* the selection moved to what was said, so the talk moves with it and
+     reads that address's panel, the way a press on it would */
+  if(ns&&fieldSayAllowed(ns)){ STK_SAY.key='field|'+insSelKey(ns); fieldSayBind(ns); fieldSayGo(0,true); }
+  else stkSayIdle();
+  return; }
+ if(bl&&bl.say&&fieldSayCurrent()){ stkSayNote('asked'); stkSaySpeak(fieldSayChunks(bl.say),true); return; }
  var answer=stkSayScopedAnswer(STK_SAY.fsel,r,text);
  if(answer&&fieldSayCurrent()){
   stkSayNote('asked');

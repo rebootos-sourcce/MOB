@@ -90,6 +90,15 @@ var BODYPATH='M282 16C283.5 15.8 287.5 15.2 290 16C292.5 16.8 295.5 18.5 297 21C
    figure height 12.0, is the Colin27 ear points. One scale serves both axes,
    so a millimetre across is a millimetre down. */
 var ANATHEAD={ytop:4.2, year:12.0, topZ:100.2, earZ:-48.0};
+/* WHICH SURFACE EACH ADDRESS BELONGS ON, the spec's split (question C, which
+   he answered "C, definitely": both, the far one faint). Inside the skull is
+   head, drawn on the front. The back is what is reached from behind: the
+   back chart's own points, the tailbone, and the roots, cord and lumbar
+   plexus that lie against the spine. Both is the top of the shoulder.
+   Moved here from ui/map.js on 18 December, unchanged, because the reader of
+   a place said in words (engine/bodyloc.js) needs front and back too and the
+   engine may not reach into a renderer. bmView in map.js still reads it. */
+var BMBACK=[50,59,38,39,43,45,17,28,4,13,14,9,6,1,8,16,27], BMBOTH=[69,73];
 /* The spine ruler: vertebral level to figure height, through the four seats
    whose own text names a level. Heart T4 to T5, Solar T12 to L1, Sacral L5,
    Root the tailbone.

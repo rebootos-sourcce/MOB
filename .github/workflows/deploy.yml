@@ -757,6 +757,10 @@ jobs:
           # Chain's rung tones, the Body map's address hertz, the Nerve paths
           # key, pressed for real. Nightly, the way every browser gate is.
           - { gate: harmtonepage, timeout: 20, command: node tests/harmtonepage.js }
+          # ADDED 18 December, a place said in words on the Body page: typed
+          # into the box, it opens the address as a tap does, asks one
+          # question when vague, refuses what is not a place, writes nothing.
+          - { gate: bodylocpage, timeout: 20, command: node tests/bodylocpage.js }
           # ADDED 21 November, the same pattern: avState() now calls wholeOf()
           # for the Avatar page's own hero percent (commit 8ec9e4cf). Real
           # Chromium gate, orphaned at first the same way avatarpurpose was.

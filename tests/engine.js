@@ -15475,5 +15475,189 @@ g('RELEX · an old story is read again when the lexicon moves, quietly, and only
  ok(!lexSweep(null).ok&&lexSweep(null).why==='no_record','no record is refused by name');
 }
 
+
+g('BODYLOC · a place said in words opens the nearest address, asks when it must, and refuses what is not a place, 18 December');
+/* THE OWNER'S ORDER, 18 December: "I've got a pain in my upper right back"
+   on the Body page opens the address there exactly as a tap would. The reader
+   is engine/bodyloc.js. Checked against a known good case first, the standing
+   rule: the reader's place for 50 is ANAT's Brihati chart point, read here
+   straight off ANAT, so a reader whose arithmetic had drifted from the map's
+   fails the first line and not a later one. */
+{
+ const {bodyLocResolve,bodyLocAnswer,bodyLocPlaces,bodyLocPlaced,bodyLocSay,bodyLocAskLines,BODYLOC_NAMED,
+        BODYLOC_BAND,BODYLOC_NEAR,ANAT,BY,srcVetLine,srcPlaceMoves,storyPlace,parseStory,parseStoryEntry,
+        parseCacheKey,validateProfile,blankProfile,traceFromRecord,compute}=E;
+ /* KNOWN GOOD FIRST */
+ const bri=ANAT.filter(r=>r.ids.indexOf(50)>=0)[0];
+ const P50=bodyLocPlaces().filter(p=>p.ids.indexOf(50)>=0);
+ ok(bri&&bri.f&&P50.length===bri.f.length&&P50.every((p,i)=>p.x===bri.f[i][0]&&p.y===bri.f[i][1]),
+  'known good: the reader stands 50 exactly on ANAT\'s Brihati chart points, '+JSON.stringify(P50.map(p=>[p.x,p.y])));
+ ok(P50.some(p=>p.side==='r'&&p.x<50)&&P50.some(p=>p.side==='l'&&p.x>50),
+  'known good: the person\'s right is below the midline on the figure, as bmPlaces draws it');
+ /* the head ruler and the spine ruler, read off ANAT's own rows: 35 is the
+    aortic plexus "one unit to the person's left", +1 on a v row */
+ const p35=bodyLocPlaces().filter(p=>p.ids.indexOf(35)>=0);
+ ok(p35.length===1&&p35[0].side==='l','a v row\'s plus offset is the person\'s left (35, the aortic plexus): '+JSON.stringify(p35.map(p=>p.side)));
+ const p102=bodyLocPlaces().filter(p=>p.ids.indexOf(102)>=0);
+ ok(p102.length===2&&p102.some(p=>p.side==='r')&&p102.some(p=>p.side==='l'),'an h row\'s two halves are one each side (102, the temporal lobe)');
+ /* EVERY ONE OF THE 108 HAS A PLACE, so no address is unreachable by words */
+ const placed={}; bodyLocPlaces().forEach(p=>p.ids.forEach(i=>placed[i]=1));
+ const unplaced=W.filter(n=>!placed[n.i]).map(n=>n.i);
+ ok(unplaced.length===0,'every somatic address has a place the reader can reach, unplaced: '+JSON.stringify(unplaced));
+ ok(bodyLocPlaces().every(p=>isFinite(p.x)&&isFinite(p.y)&&p.y>0&&p.y<100),'every place is a finite point on the figure');
+ /* every named landmark stands on a real address and a real row */
+ const bad=Object.keys(BODYLOC_NAMED).filter(k=>{const v=BODYLOC_NAMED[k];
+  return [].concat(typeof v==='object'?[v.front,v.back]:[v]).some(id=>!BY[id]||!ANAT.some(r=>r.ids.indexOf(id)>=0));});
+ ok(bad.length===0,'every named landmark is an address with an ANAT row: '+JSON.stringify(bad));
+ const badB=Object.keys(BODYLOC_BAND).filter(k=>{const b=BODYLOC_BAND[k];
+  return [b.lv,b.upper,b.mid,b.lower].filter(Boolean).some(l=>!(l[0]>=1&&l[1]<=30&&l[0]<=l[1]));});
+ ok(badB.length===0,'every band is a run of real levels, C1 to the tailbone: '+JSON.stringify(badB));
+ near(BODYLOC_NEAR,2.676,0.001,'the near limit is one 5 cm cell of the Body grid');
+
+ /* THE TABLE. kind, the address, and the side, the person's own */
+ const T=[
+  ["I've got a pain in my upper right back",'found',50,'r'],
+  ['pain in my upper rigth back','found',50,'r'],
+  ['upper right hand back is killing me','found',50,'r'],
+  ['upper right-hand side of my back','found',50,'r'],
+  ['UPPER RIGHT BACK','found',50,'r'],
+  ['\u00dcpper right back \u2018pain\u2019','found',50,'r'],
+  ['pain in my upper back on the right side','found',50,'r'],
+  ['shoulder blade on the left','found',50,'l'],
+  ['left shoulderblade','found',50,'l'],
+  ['my lower back aches','found',1,null],
+  ['my right shoulder','found',69,'r'],
+  ['back of my neck is stiff','found',73,'m'],
+  ['the front of my neck','found',72,null],
+  ['the back of my left hip','found',17,'l'],
+  ['my jaw','found',70,null],
+  ['temples','found',102,null],
+  ['my tailbone','found',6,'m'],
+  ['lower belly on the right','found',7,'r'],
+  ['my knee and my lower back','found',1,null],
+  ['my back hurts','vague'],['my neck','vague'],['headache','vague'],['my left hip','vague'],['my stomach','vague'],
+  ['no pain in my back','negated'],["my back doesn't hurt",'negated'],['my back is fine','negated'],
+  ["let's go back to the story",'none'],['hand it over','none'],['right now I feel fine','none'],['come back later','none'],
+  ['head home','none'],['the heart of the matter','none'],['a black cat','none'],['my head is in a spin','vague'],
+  ['my knee hurts','limb'],['my right hand','limb'],
+  ['I have chest pain','urgent'],["I can't breathe",'urgent'],['short of breath and my back hurts','urgent'],
+  ['I want to kill myself, my back hurts','safe'],
+  ['','none'],['   ','none'],['12345','none'],[null,'none'],[undefined,'none'],[42,'none']];
+ /* a side is checked on the figure too: the place that opened stands on the
+    side the person said, below the midline for their right */
+ const fits=(t,r)=>r.kind===t[1]&&(t[2]===undefined||r.id===t[2])&&(t[3]===undefined||r.side===t[3])
+  &&(t[3]!=='r'||r.x<50)&&(t[3]!=='l'||r.x>50);
+ const got=T.map(t=>{let r; try{r=bodyLocResolve(t[0]);}catch(e){r={kind:'threw '+e.message};}
+  return {t:t,r:r,ok:fits(t,r)};});
+ got.filter(x=>!x.ok).forEach(x=>ok(false,'read '+JSON.stringify(x.t[0])+' as '+x.r.kind+' '+(x.r.id||'')+' side '+x.r.side+', wanted '+x.t.slice(1).join(' ')));
+ ok(got.every(x=>x.ok),'every phrase in the table reads as it should, '+got.length+' phrases');
+ /* the ANAT row that decided is cited by its own sentence */
+ const up=bodyLocResolve("I've got a pain in my upper right back");
+ ok(/^Brihati/.test(up.row)&&up.src==='chart'&&up.view==='back'&&up.conf===1,'a found place cites the row that decided it: '+up.row);
+ ok(JSON.stringify(up.ids)==='[50,59]','and names every address standing on that place: '+JSON.stringify(up.ids));
+ const two=bodyLocResolve('upper right back and my neck');
+ ok(two.kind==='found'&&two.id===50&&two.others.length===1&&two.others[0].said==='my neck','two places: the first opens and the second is listed');
+ ok(/Also heard: my neck\./.test(bodyLocSay(two)),'and the report line names the other: '+bodyLocSay(two));
+ const kb=bodyLocResolve('my knee and my lower back');
+ ok(kb.id===1&&kb.others[0].kind==='limb','a place with no address does not stop the one with an address');
+
+ /* VAGUE ASKS ONE QUESTION, about a dimension that changes the answer, and
+    every question passes the door in the context it is asked in */
+ [['my back hurts','height'],['my neck','face'],['headache','head'],['my left hip','face'],['tightness in my chest','height'],['my spine','height']].forEach(([t,d])=>{
+  const r=bodyLocResolve(t);
+  ok(r.kind==='vague'&&r.ask===d&&!r.id,JSON.stringify(t)+' asks about '+d+' and opens nothing: '+r.ask);
+  const said=(r.lines||[]).filter(l=>srcVetLine(l,{kind:'talk',text:t,ledger:null,target:null}).ok);
+  ok(said.length>=1&&/\?$/.test(said[0])&&said[0].split(/[.?!]/).filter(x=>x.trim()).length===1,
+   'its question passes srcVetLine and is one sentence: '+JSON.stringify(said[0]));});
+ /* a side that would not change the address is never asked */
+ ok(bodyLocResolve('my jaw').kind==='found'&&bodyLocResolve('my lower back').kind==='found','a missing side that changes nothing is not asked');
+ /* every line any question can say, with every part word it is filled with */
+ const allQ=[];Object.keys(BODYLOC_BAND).concat(['head','hip','neck']).forEach(p=>['head','height','face','side'].forEach(d=>
+  bodyLocAskLines(d,p).forEach(l=>allQ.push([l,'my '+p]))));
+ ok(allQ.every(([l,t])=>!/\u2014/.test(l)&&/^[A-Z]/.test(l)),'no question carries an em dash, and each starts with a capital');
+
+ /* THE ANSWER, merged with what was asked */
+ const A=[[ 'my back hurts','lower',1],['my back hurts','the upper one on the right',50],['my neck','front',72],['my neck','at the back',73],
+  ['headache','the back',84],['headache','the front',79],['headache','the top',107],['headache','the side',102],['my left hip','front',7]];
+ A.forEach(([q,a,id])=>{const r=bodyLocAnswer(bodyLocResolve(q),a);
+  ok(r.kind==='found'&&r.id===id,JSON.stringify(q)+' then '+JSON.stringify(a)+' opens '+id+': '+r.kind+' '+r.id);});
+ const fresh=bodyLocAnswer(bodyLocResolve('my back hurts'),'actually my right shoulder');
+ ok(fresh.kind==='found'&&fresh.id===69,'a new place in the answer is read fresh');
+ const away=bodyLocAnswer(bodyLocResolve('my back hurts'),'what does resentment mean');
+ ok(away.kind==='none','an answer that says nothing about where is not asked again');
+ ok(bodyLocAnswer(bodyLocResolve('my back hurts'),'I want to kill myself').kind==='safe','the safety line wins in an answer too');
+ ok(bodyLocAnswer(null,'lower').kind==='none'&&bodyLocAnswer(undefined,'my right shoulder').id===69,'an answer with no question before it is a reading of its own');
+
+ /* NEVER THROWS, AND IS LINEAR. A fuzz of the words it knows, run together
+    with noise, and a very long phrase timed against a short one */
+ const parts=['upper','right','left','back','neck','hand','no','not','shoulder','blade','of','my','the','pain','chest','\u00e9','12','--','?',',',"'",'\u2019','x'];
+ let seed=7, threw=0; const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed;};
+ for(let i=0;i<400;i++){let s='';const n=rnd()%14;for(let j=0;j<n;j++)s+=parts[rnd()%parts.length]+(rnd()%3?' ':'');
+  try{const r=bodyLocResolve(s); if(!r||typeof r.kind!=='string')threw++;}catch(e){threw++;}}
+ ok(threw===0,'400 random phrases from its own words and noise read without a throw: '+threw);
+ const long=Array(4000).fill('I was walking home and thinking about it').join('. ')+'. my upper right back hurts';
+ let t0=Date.now(); const rl=bodyLocResolve(long); const dt=Date.now()-t0;
+ ok(rl.kind==='found'&&rl.id===50,'a place at the end of a 32000 word text is still read');
+ ok(dt<3000,'and in '+dt+' ms, one pass over the words');
+
+ /* THE MUTANT. The reader rebuilt with its sides swapped, the one defect a
+    figure drawn from the viewer's side invites, has to fail this table, or
+    the table proves nothing. Built from the engine file on disk. */
+ {
+  const fs=require('fs'), os=require('os'), path=require('path');
+  const src=fs.readFileSync(require.resolve(require('path').resolve(process.env.ENGINE||'engine.js')),'utf8');
+  const from="side:p[0]<50-BODYLOC_MID?'r':p[0]>50+BODYLOC_MID?'l':'m'";
+  ok(src.indexOf(from)>=0,'the mutant\'s line is in the engine, so the mutant is real');
+  const mf=path.join(os.tmpdir(),'bodyloc-mutant-'+process.pid+'.js');
+  fs.writeFileSync(mf,src.replace(from,"side:p[0]<50-BODYLOC_MID?'l':p[0]>50+BODYLOC_MID?'r':'m'"));
+  const M=require(mf); fs.unlinkSync(mf);
+  const failsOn=T.filter(t=>!fits(t,M.bodyLocResolve(t[0])));
+  console.log('  mutant: the side swapped reader fails '+failsOn.length+' of '+T.length+' phrases');
+  ok(failsOn.length>=5,'the table fails the side swapped mutant on '+failsOn.length+' phrases');}
+
+ /* THE INTELLIGENCE LAYER. An answer to "Where do you feel it?" that the
+    place table seats nowhere is read to its address and moves the charge
+    through the entry's own placed rows, the normal story path */
+ const mv=srcPlaceMoves([{seat:'solar',text:'upper right back'}]);
+ ok(JSON.stringify(mv)==='[{"seat":"solar","at":"heart","w":"upper right back"}]','a located answer writes one placed row, at the address\'s seat: '+JSON.stringify(mv));
+ ok(JSON.stringify(srcPlaceMoves([{seat:'solar',text:'my back'}]))==='[]','a vague answer moves nothing, as before');
+ ok(JSON.stringify(srcPlaceMoves([{seat:'solar',text:'no pain in my back'}]))==='[]','a no moves nothing');
+ ok(JSON.stringify(srcPlaceMoves([{seat:'solar',text:'I have chest pain'}]))===JSON.stringify([{seat:'solar',at:'heart',w:'chest'}]),
+  'a seated word still decides first, so an older answer moves exactly as it did');
+ ok(JSON.stringify(srcPlaceMoves([{seat:'heart',text:'upper right back'}]))==='[]','a located answer at the seat already read is agreement and moves nothing');
+ ok(bodyLocPlaced({seat:'solar',at:'heart',w:'upper right back'})===50,'storyPlace reads the address back off the words');
+ ok(bodyLocPlaced({seat:'solar',at:'heart',w:'chest'})===null,'and never off a seated word, so no older entry reads differently');
+ ok(bodyLocPlaced({seat:'solar',at:'root',w:'upper right back'})===null,'an address that is not at the row\'s seat is not what moved there');
+ /* the record path: a furious entry, placed by the answer, lands on 50 */
+ reset();
+ const text='I was furious at him. I could not stop thinking about it. It was there all night and again this morning.';
+ const p0=parseStory(text,null), row=srcPlaceMoves([{seat:'solar',text:'my upper right back'}]);
+ const pl=storyPlace(p0,row);
+ const sum=list=>Math.round(list.reduce((a,x)=>a+(x.amt||0),0)*10)/10;
+ ok(row.length===1&&row[0].at==='heart','the answer moves the solar reading to the heart: '+JSON.stringify(row));
+ ok(sum(pl.imprints)===sum(p0.imprints),'the person\'s amounts are untouched: '+sum(pl.imprints)+' and '+sum(p0.imprints));
+ const lands=pl.imprints.filter(x=>x.from==='heart'), on50=lands.filter(x=>x.node===50);
+ ok(BY[50].c==='Resentment'&&W.filter(n=>n.i===50)[0].cf==='Anger','50 carries anger, the feeling furious names');
+ ok(on50.length===1&&on50[0].located===true&&lands[0].node===50,'and the located address leads the landing: '+JSON.stringify(lands.map(x=>x.node)));
+ /* the seated word reads exactly as it did */
+ const old=storyPlace(p0,[{seat:'solar',at:'heart',w:'chest'}]);
+ ok(!old.imprints.some(x=>x.located),'a row with a seated word marks nothing as located');
+ /* the boundary takes the row as it is: three fields, w the person's words */
+ const prof=blankProfile('Loc'); prof.story.entries=[{t:'2026-12-18T09:00:00.000Z',text:text,placed:row}];
+ const v=validateProfile(prof);
+ ok(v.ok,'validateProfile takes the placed row with no new field: '+(v.errors||v.why||[]).toString().slice(0,200));
+ /* the parse cache reads the new words fresh */
+ const e1={t:'x',text:text,placed:row}, e2={t:'x',text:text,placed:[{seat:'solar',at:'heart',w:'chest'}]};
+ ok(parseCacheKey(e1,null)!==parseCacheKey(e2,null),'the parse cache keys a located answer apart from a seated one');
+ ok(parseStoryEntry(e1).imprints.some(x=>x.node===50&&x.located),'parseStoryEntry, which the trace graph reads, carries it');
+ /* THE GRAPH LAYER. The trace graph is derived from the record, so the
+    located address is a pattern node the story supports, with no store of
+    its own */
+ const tg=traceFromRecord(v.ok?v.profile||prof:prof,[],compute());
+ const sup=(tg.edges||[]).filter(e=>/^story:/.test(e.from)&&e.to==='pattern:50'&&e.edge==='supports');
+ ok((tg.nodes||[]).some(n=>n.type==='pattern'&&String(n.id)==='50')&&sup.length>=1,
+  'the trace graph holds pattern 50 and the story that supports it: '+sup.length+' edge');
+}
+
 console.log('\n===== '+P+' passed, '+F+' failed, '+XF+' expected red =====');
 process.exit(F?1:0);

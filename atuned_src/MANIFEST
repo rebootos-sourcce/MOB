@@ -72,6 +72,7 @@ engine/intakemore.js
 engine/sniff.js
 engine/source_identity.js
 engine/sourceai.js
+engine/bodyloc.js
 engine/voice_sniffer.js
 engine/evidence.js
 engine/srcpropose.js
@@ -133,6 +134,7 @@ ui/rings.js
 ui/fieldbar.js
 ui/map.js
 ui/mapshelf.js
+ui/bodylocui.js
 ui/chcloud.js
 ui/character.js
 ui/imprints.js

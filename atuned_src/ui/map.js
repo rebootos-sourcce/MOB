@@ -1484,12 +1484,10 @@ function bmNm(nm){return String(nm||'').replace(/^Back of (\w)/,function(m,c){re
    does. figure.js cites both. bmPlaces still reads this table, so a row
    put back draws exactly as these did. */
 var BMPROP=[];
-/* WHICH SURFACE EACH ADDRESS BELONGS ON, the spec's split (question C, which
-   he answered "C, definitely": both, the far one faint). Inside the skull is
-   head, drawn on the front. The back is what is reached from behind: the
-   back chart's own points, the tailbone, and the roots, cord and lumbar
-   plexus that lie against the spine. Both is the top of the shoulder. */
-var BMBACK=[50,59,38,39,43,45,17,28,4,13,14,9,6,1,8,16,27], BMBOTH=[69,73];
+/* WHICH SURFACE EACH ADDRESS BELONGS ON is BMBACK and BMBOTH, in
+   engine/data/figure.js since 18 December, so the reader of a place said in
+   words (engine/bodyloc.js) and this figure answer front or back from one
+   table and never from two that agree only until one moves. */
 function bmView(id){var n=BY[id];
  if(n.b==='Crown'||n.b==='3rd Eye')return 'head';
  return BMBACK.indexOf(id)>=0?'back':BMBOTH.indexOf(id)>=0?'both':'front';}

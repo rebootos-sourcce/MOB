@@ -5107,6 +5107,19 @@ select#psel optgroup{background:var(--sunk);color:var(--dim);font-style:normal;
    its lower right when the region carries charge. ---- */
 .bm-parts{display:grid;grid-template-columns:44px 44px 17px 44px 44px;gap:8px;justify-content:center;
  margin-top:16px;padding-top:16px;border-top:1px solid var(--edge-2)}
+/* WHERE IT HURTS, 18 December (ui/bodylocui.js). Under the parts, behind the
+   same rule and the same 16 pixels either side of it, so the rail keeps its
+   even spacing. A ring icon first, the box at the 44 pixel floor and 16
+   pixel type so a phone does not zoom on focus, and Source AI's question
+   under it in her own mark (.src-ai) when she has one. */
+.bm-loc{display:flex;align-items:center;gap:8px;margin-top:16px;padding:16px 2px 0;border-top:1px solid var(--edge-2)}
+.bm-loc svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--mid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.bm-loc input{flex:1 1 auto;min-width:0;height:var(--tap);padding:0 12px;border:1px solid var(--edge-2);
+ border-radius:var(--r-s,8px);background:transparent;color:var(--ink);font:inherit;font-size:16px}
+.bm-loc input::placeholder{color:var(--mid)}
+.bm-loc input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bm-locq{margin:12px 2px 0;font-size:14px;line-height:1.45}
+.bm-locq .src-mk{margin-right:6px;vertical-align:-2px}
 .bm-ph{display:flex;align-items:center;justify-content:center;gap:6px;min-height:24px;
  font-size:12.5px;font-weight:600;color:var(--ink);cursor:help}
 .bm-ph svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}

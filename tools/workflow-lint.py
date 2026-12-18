@@ -151,6 +151,7 @@ BROWSER = {
     'insightrail': ('node tests/insightrail.js', 20),
     'insharm': ('node tests/insharm.js', 20),
     'harmtonepage': ('node tests/harmtonepage.js', 20),
+    'bodylocpage': ('node tests/bodylocpage.js', 20),
     'affirm': ('node tests/affirm.js', 20),
 # avState() calling wholeOf() for the Avatar page's own hero percent, 21
 # November (tests/avatarwhole.js, commit 8ec9e4cf). Real Chromium gate,

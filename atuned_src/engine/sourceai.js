@@ -571,13 +571,32 @@ function srcPlaceReady(L,text,target,o){
    place word with no seat, back or hands, moves nothing, the reason
    srcPlaceSaid gives. The first answer about a seat is the one kept, since
    Source AI asks once (srcPlaceReady). Pure, and reads only what it is
-   handed. */
+   handed.
+
+   A PLACE WITH NO SEAT, READ TO AN ADDRESS, 18 December. "Upper right back"
+   is back, which the table seats nowhere, so it moved nothing, and the person
+   had answered exactly where. bodyLocResolve (engine/bodyloc.js) reads the
+   whole answer to the nearest of the 108 addresses, the same reader the Body
+   page opens a place with, and only when it is sure: a vague answer ("my
+   back"), a no, a place no address stands in, the safety line and an urgent
+   phrase all move nothing, as before. The row is the same three fields, with
+   at the seat that address sits at and w the person's own words for the
+   place, so vEntryPlaced (engine/schema.js) and every older reader take it
+   unchanged, and storyPlace reads the address back off w (bodyLocPlaced).
+   A seated word still decides first, so no answer that moved before moves
+   differently now. */
 function srcPlaceMoves(answers){
  var out=[], seen={};
  (answers||[]).forEach(function(a){
   if(!a||!K2BAND[a.seat]||seen[a.seat])return;
   var ps=srcPlaceSaid(a.text), seats=Object.keys(ps.seats);
-  if(!seats.length)return;
+  if(!seats.length){
+   var bl=(typeof bodyLocResolve==='function')?bodyLocResolve(a.text):null;
+   var at=bl&&bl.kind==='found'&&BY[bl.id]?B2K[BY[bl.id].b]:null;
+   if(!at||!K2BAND[at])return;
+   seen[a.seat]=1;
+   if(at!==a.seat)out.push({seat:a.seat, at:at, w:bl.said});
+   return;}
   seen[a.seat]=1;
   if(seats.length>1||seats[0]===a.seat)return;
   out.push({seat:a.seat, at:seats[0], w:ps.seats[seats[0]]});});
