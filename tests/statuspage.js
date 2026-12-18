@@ -152,11 +152,15 @@ console.log('--- 5. the page fetches nothing and is not indexed ---');
 const acct = fs.readFileSync(path.join(ROOT, 'atuned_src', 'ui', 'account.js'), 'utf8').match(/COMMUNITY_INVITE\s*=\s*'([^']+)'/);
 ok(!!acct && acct[1] === S.FEEDBACK_URL, 'the page\'s feedback link ' + S.FEEDBACK_URL + ' is not the product\'s own invite ' + (acct ? acct[1] : '(not found in account.js)'));
 const fbEsc = S.FEEDBACK_URL.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const fb = html.match(new RegExp('<a href="' + fbEsc + '"[^>]*>', 'g')) || [];
+const fb = html.match(new RegExp('<a[^>]* href="' + fbEsc + '"[^>]*>', 'g')) || [];
 ok(fb.length === 1, 'the feedback link is drawn ' + fb.length + ' times, and it should be once');
 ok(fb.length === 1 && /rel="noopener noreferrer"/.test(fb[0]) && /referrerpolicy="no-referrer"/.test(fb[0]), 'the feedback link does not open with no opener and no referrer');
 ok(fb.length === 1 && /<header>[\s\S]*<\/header>/.exec(html)[0].includes(fb[0]), 'the feedback link is not in the header');
-const outside = html.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(new RegExp('href="' + fbEsc + '"', 'g'), '').match(/(?:src|href)\s*=\s*"(?!data:|#)[^"]*"|url\((?!data:)[^)]*\)|@import/g) || [];
+const prodEsc = S.PRODUCT_URL.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const prod = html.match(new RegExp('<a[^>]* href="' + prodEsc + '"[^>]*>', 'g')) || [];
+ok(prod.length === 1, 'the link back to the live product is drawn ' + prod.length + ' times, and it should be once');
+ok(prod.length === 1 && /<header>[\s\S]*<\/header>/.exec(html)[0].includes(prod[0]), 'the link back to the live product is not in the header');
+const outside = html.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(new RegExp('href="' + fbEsc + '"', 'g'), '').replace(new RegExp('href="' + prodEsc + '"', 'g'), '').match(/(?:src|href)\s*=\s*"(?!data:|#)[^"]*"|url\((?!data:)[^)]*\)|@import/g) || [];
 ok(outside.length === 0, 'the page reaches outside itself: ' + outside.join(', '));
 ok(/<meta name="robots" content="noindex,nofollow">/.test(html), 'the page does not ask search engines to leave it out');
 ok(/Content-Security-Policy" content="default-src 'none'/.test(html), 'the page carries no content security policy refusing the network');
@@ -217,10 +221,8 @@ const pinnedHtml = S.render(pinnedData, {});
 const nowSection = (pinnedHtml.match(/<section class="now"[\s\S]*?<\/section>/) || [''])[0];
 ok(nowSection.includes('Body map') && nowSection.includes('Compass') && nowSection.includes('Harmonic'), 'the right now strip is missing a pinned module');
 ok(!nowSection.includes('Avatar'), 'the right now strip drew a module that was not pinned');
-ok(/On: Body legend/.test(nowSection), 'a pinned module with an open item does not say which one it is on');
-ok(/No steps listed yet\./.test(nowSection), 'a pinned module with no count at all does not say it has no steps');
-ok(/Last step done, closing out\./.test(nowSection), 'a pinned module finished to its own total does not say so');
 ok(/<span class="pct">50%<\/span>/.test(nowSection), 'a pinned module does not show its own percent in the strip');
+ok(!/<p class="step"/.test(nowSection), 'the right now strip still draws the step line, pulled 18 December');
 const idleHtml = S.render({updated: '2026-12-12', modules: [good]}, {});
 ok(/Nothing pinned to Right now/.test(idleHtml), 'a file with nothing pinned does not say so plainly');
 ok(!/<section class="now"[\s\S]*?Avatar/.test(idleHtml), 'the idle strip drew a module card');
@@ -229,7 +231,7 @@ for (const h of [pinnedHtml, idleHtml]) {
   const lk = S.leaks(t, NAMES);
   ok(lk.length === 0, 'the right now strip leaks ' + lk.join(', '));
 }
-console.log('  at most three pinned, each with its percent and its open step, nothing drawn past the cap');
+console.log('  at most three pinned, each with its percent, nothing drawn past the cap');
 
 console.log('\nstatuspage: ' + PASS + ' passed, ' + FAIL + ' failed');
 process.exit(FAIL ? 1 : 0);

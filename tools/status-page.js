@@ -127,6 +127,7 @@ const KEYS_TOP = ['updated', 'modules'];
 const KEYS_MOD = ['name', 'status', 'done', 'total', 'items', 'now', 'was'];
 const NOW_MAX = 3;
 const FEEDBACK_URL = 'https://discord.gg/VRP8NApj2d';
+const PRODUCT_URL = 'https://atuned.world/';
 const NAME_OK = /^[A-Za-z0-9][A-Za-z0-9 ,'()&+./-]{1,47}$/;
 
 const squash = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -338,18 +339,6 @@ function card(m, i) {
     + '</article>';
 }
 
-/* The one line under a pinned module: its next open item, read off the
-   same items a card's popover shows, never a second hand typed line. A
-   module with no items, or finished its last one, says so instead of a
-   step. */
-function nowStep(m) {
-  if (Array.isArray(m.items) && m.items.length) {
-    if (m.done < m.total) return 'On: ' + esc(m.items[m.done]);
-    return 'Last step done, closing out.';
-  }
-  return 'done' in m ? '' : 'No steps listed yet.';
-}
-
 /* A Right now strip, at most NOW_MAX modules, his 17 December ask: he
    wants to see what is being worked this moment, where it stands, and
    its percent, in one glance, capped so it never reads as a crowd. */
@@ -369,7 +358,6 @@ function nowStrip(data) {
           ? '<div class="num"><span class="pct">' + pct + '%</span>' + delta(m) + '<span class="of">' + m.done + ' of ' + m.total + '</span></div>'
             + '<div class="bar" role="img" aria-label="' + pct + ' percent"><i style="width:' + pct + '%;background:' + VOCAB[m.status].colour + '"></i></div>'
           : '<div class="num"><span class="none">No count</span></div><div class="bar"></div>')
-        + '<p class="step">' + nowStep(m) + '</p>'
         + '</article>';
     }).join('')
     + '</div></section>';
@@ -430,7 +418,7 @@ function render(data, opt) {
 html,body{background:var(--bg)}
 body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:var(--ink);
 -webkit-font-smoothing:antialiased;font-feature-settings:'cv11','ss01';padding:24px 16px 40px}
-main{max-width:1800px;width:97vw;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+main{width:100%;margin:0 auto;display:flex;flex-direction:column;gap:22px}
 header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 32px;padding-bottom:18px;border-bottom:1px solid var(--edge)}
 .id{display:flex;align-items:center;gap:16px;min-width:0}
 .mark{display:flex;align-items:center;color:var(--sky);height:24px}
@@ -459,7 +447,6 @@ h1{font-size:24px;font-weight:600;letter-spacing:-.005em;line-height:1}
 .nowgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
 .nowcard{background:var(--panel);border:1px solid var(--sky);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .nowcard h3{font-size:16px;font-weight:600;line-height:1.3;letter-spacing:-.005em;min-width:0;overflow-wrap:anywhere}
-.nowcard .step{font-size:13px;color:var(--mid)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
 .mod{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .mod[data-status=held]{border-color:rgba(224,122,110,.45)}
@@ -498,10 +485,12 @@ border:1px solid color-mix(in srgb,var(--c) 50%,transparent);border-radius:999px
 .delta.flat{color:var(--dim);background:rgba(255,255,255,.06);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
 .bar{height:6px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:3px}
-.links{display:flex;align-items:center;gap:16px;font-size:15px}
-.links a{color:var(--sky);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--sky) 40%,transparent);padding:4px 0}
-.links a:hover{border-bottom-color:var(--sky)}
-.links a:focus-visible{outline:2px solid var(--sky);outline-offset:4px;border-radius:2px}
+.links{display:flex;align-items:center;flex-wrap:wrap;gap:12px;font-size:15px}
+.btn{display:inline-flex;align-items:center;font-size:14px;font-weight:600;line-height:1;color:var(--sky);text-decoration:none;
+border:1px solid color-mix(in srgb,var(--sky) 50%,transparent);border-radius:999px;padding:8px 14px;white-space:nowrap}
+.btn:hover{border-color:var(--sky)}
+.btn:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.btn.primary{background:color-mix(in srgb,var(--sky) 16%,transparent);font-weight:700}
 /* the counted number as a button keeps the look of the number it was, so a
    card with a list and a card without one still read as one row */
 .mod.has-items{position:relative}
@@ -530,7 +519,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;pa
 </style></head><body><main>
 <header>
 <div class="id"><div class="mark">${mark || '<span class="word">At&uuml;ned</span>'}</div><span class="sep"></span><h1>What's running</h1></div>
-<nav class="links" aria-label="Links"><p class="fresh" id="fresh" data-updated="${esc(data.updated)}" title="The date the module list was last updated.">${ring('#B4B0A8', 12, 2)}<span id="freshtxt">Updated ${esc(day(data.updated))}</span></p><a href="${FEEDBACK_URL}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" title="Tell us what you think, on the community Discord.">Feedback on Discord</a></nav>
+<nav class="links" aria-label="Links"><p class="fresh" id="fresh" data-updated="${esc(data.updated)}" title="The date the module list was last updated.">${ring('#B4B0A8', 12, 2)}<span id="freshtxt">Updated ${esc(day(data.updated))}</span></p><a class="btn" href="${PRODUCT_URL}" title="Back to the live product.">atuned.world</a><a class="btn primary" href="${FEEDBACK_URL}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" title="Tell us what you think, on the community Discord.">Feedback on Discord</a></nav>
 </header>
 ${steering(data)}
 ${nowStrip(data)}
@@ -664,5 +653,5 @@ function main() {
   console.log('status-page: ' + o.out + ', ' + data.modules.length + ' modules, ' + Buffer.byteLength(html) + ' bytes, updated ' + data.updated);
 }
 
-module.exports = {VOCAB, DENY, STALE_DAYS, FEEDBACK_URL, check, render, leaks, visibleText, personNames, squash, sortedModules};
+module.exports = {VOCAB, DENY, STALE_DAYS, FEEDBACK_URL, PRODUCT_URL, check, render, leaks, visibleText, personNames, squash, sortedModules};
 if (require.main === module) main();
