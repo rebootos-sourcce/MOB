@@ -53,7 +53,7 @@
     ]},
     {"name": "Awareness reads shadow", "status": "live", "done": 1, "total": 1},
     {"name": "Domain and archetype remember their name", "status": "live", "done": 1, "total": 1},
-    {"name": "Harmonic", "status": "building", "done": 9, "total": 12, "now": true, "items": [
+    {"name": "Harmonic", "status": "building", "done": 9, "total": 12, "since": "2026-12-13", "now": true, "items": [
       "Aura drawn from the auric field",
       "Torus and aura on one physics model",
       "Torus confirmed as one source",
