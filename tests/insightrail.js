@@ -181,13 +181,15 @@ async function gate(browser,file,ok){
   const rb=b.getBoundingClientRect(), rh=h.getBoundingClientRect();
   return {w:Math.round(rb.width),hgt:Math.round(rb.height),dy:Math.round(Math.abs(rb.top-rh.top)),gap:Math.round(rh.left-rb.right),
    tag:b.tagName,label:b.getAttribute('aria-label'),hlabel:h.getAttribute('aria-label'),tip:b.getAttribute('data-tip'),htip:h.getAttribute('data-tip'),
-   gloss:unpackOf('harmonic'),pressed:b.getAttribute('aria-pressed'),
+   gloss:unpackOf('harmonic'),pressed:b.getAttribute('aria-pressed'),fig:(document.getElementById('insharmhz')||{}).textContent||'',
    fill:[...b.querySelectorAll('circle,path')].map(e=>getComputedStyle(e).fill),
    inHead:b.closest('.lsec[data-sec="you"]')===h.closest('.lsec[data-sec="you"]')};});
  ok(harm&&harm.tag==='BUTTON'&&harm.w>=44&&harm.hgt>=44&&harm.dy<=1&&harm.gap>=0&&harm.gap<=8&&harm.inHead,
   'HARMONIC: a 44 pixel button on the Insight header line, immediately to the left of Source AI\'s ring, '+JSON.stringify(harm));
- ok(harm&&harm.label==='Harmonic'&&harm.label!==harm.hlabel&&harm.gloss&&harm.tip===harm.gloss&&harm.tip!==harm.htip&&harm.fill.every(f=>f==='none'),
-  'HARMONIC: its own name, its own meaning from the glossary on hover, tap and focus, distinct from Source AI\'s, ring and not fill, '+JSON.stringify(harm&&{l:harm.label,t:harm.tip,f:harm.fill}));
+ /* its name, and since 18 December the frequency it plays, the same figure
+    the line shows beside it (THE FIGURE, ui/insharm.js) */
+ ok(harm&&harm.label===('Harmonic'+(harm.fig?', '+harm.fig.replace(/ Hz$/,' hertz'):''))&&/^\d+ Hz$/.test(harm.fig)&&harm.label!==harm.hlabel&&harm.gloss&&harm.tip===harm.gloss&&harm.tip!==harm.htip&&harm.fill.every(f=>f==='none'),
+  'HARMONIC: its own name, its own meaning from the glossary on hover, tap and focus, distinct from Source AI\'s, ring and not fill, '+JSON.stringify(harm&&{l:harm.label,fig:harm.fig,t:harm.tip,f:harm.fill}));
  const press=await pg.evaluate(async()=>{
   const b=document.getElementById('insharm'), st=()=>(document.getElementById('status')||{}).textContent||'';
   const tick=()=>new Promise(z=>setTimeout(z,60));
