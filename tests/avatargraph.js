@@ -141,4 +141,37 @@ test('a noncanonical neighbor does not hide other valid personal evidence',()=>{
  assert.equal(x.status,'partial');assert.equal(x.nodes[0].key,'pattern:12');assert.ok(x.graph.flagged>=1);
 });
 
+/* CQX item 4, 18 December: the verdict reader reads the Journal's answers
+   too, a seat key and an answer on each entry (evKept), with the same last
+   answer wins across entries that carries a no into the ledger (evCarried,
+   engine/evidence.js). Before this verdict() read only the onboarding
+   mirror's ob.yes and ob.no, so a pattern at a seat the person said not me
+   to in the Journal was offered on the avatar as a live connection. */
+const J=(...entries)=>({id:'record-A',story:{entries}});
+test('a Journal no at the seat reads as rejected',()=>{
+ const x=run({kind:'pattern',id:12},{profile:J({t:'2026-01-01',verdicts:[{seat:'root',v:'no'}]})});
+ assert.equal(x.nodes[0].status,'rejected');});
+test('a Journal correction at the seat reads as rejected too',()=>{
+ const x=run({kind:'pattern',id:12},{profile:J({t:'2026-01-01',verdicts:[{seat:'root',v:'fix'}]})});
+ assert.equal(x.nodes[0].status,'rejected');});
+test('the avatar stops showing a rejected pattern at the seat',()=>{
+ const x=run({kind:'seat',id:'Root'},{profile:J({ob:{yes:[12],no:[]}},{t:'2026-01-02',verdicts:[{seat:'root',v:'no'}]})});
+ assert.equal(x.nodes.some(n=>n.key==='pattern:12'),false);
+ assert.equal(x.evidence.rejected,1);assert.equal(x.status,'no_evidence');});
+test('an onboarding not me also stops it showing at the seat',()=>{
+ const x=run({kind:'seat',id:'Root'},{profile:J({ob:{yes:[],no:[12]}})});
+ assert.equal(x.nodes.length,0);assert.equal(x.evidence.rejected,1);});
+test('a later yes reopens it, last answer wins across entries',()=>{
+ const x=run({kind:'seat',id:'Root'},{profile:J({t:'2026-01-01',verdicts:[{seat:'root',v:'no'}]},{ob:{yes:[12],no:[]}})});
+ assert.equal(x.nodes[0].key,'pattern:12');assert.equal(x.nodes[0].status,'confirmed');
+ const y=run({kind:'pattern',id:12},{profile:J({t:'2026-01-01',verdicts:[{seat:'root',v:'no'}]},{t:'2026-01-02',verdicts:[{seat:'root',v:'yes'}]})});
+ assert.equal(y.nodes[0].status,'not_recorded');});
+test('an unsure after a no holds nothing',()=>{
+ const x=run({kind:'pattern',id:12},{profile:J({verdicts:[{seat:'root',v:'no'}]},{verdicts:[{seat:'root',v:'unsure'}]})});
+ assert.equal(x.nodes[0].status,'not_recorded');});
+test('a no at another seat leaves this one alone',()=>{
+ const x=run({kind:'seat',id:'Root'},{profile:J({ob:{yes:[12],no:[]}},{verdicts:[{seat:'heart',v:'no'}]})});
+ assert.equal(x.nodes[0].key,'pattern:12');assert.equal(x.nodes[0].status,'confirmed');});
+test('the seat keys are the engine\'s own spelling',()=>assert.deepEqual(G.seatKeys,{Root:'root',Sacral:'sacral',Solar:'solar',Heart:'heart',Throat:'throat','3rd Eye':'eye',Crown:'crown'}));
+
 console.log('AVATAR GRAPH '+passed+'/'+passed+' passed');

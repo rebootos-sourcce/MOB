@@ -19,12 +19,37 @@ function nr(s){
 function base(status,notice){return {v:VERSION,status:status,readingStatus:'not_measured',selection:null,nodes:[],edges:[],
  evidence:{known:0,inferred:0,proposed:0,user_confirmed:0,observed:0,storyLinks:0,confirmed:0,rejected:0,conflicted:0},
  graph:{alg:null,gaps:0,refused:0,flagged:0},truncated:false,notice:notice||'Registration is not causation. An inference is not a diagnosis.'};}
-function verdict(p,id){
- var yes=false,no=false,arr=p&&p.story&&Array.isArray(p.story.entries)?p.story.entries:[];
- arr.forEach(function(e){var o=e&&e.ob;if(!o)return;
- if(Array.isArray(o.yes)&&o.yes.some(function(x){return String(x)===id;}))yes=true;
- if(Array.isArray(o.no)&&o.no.some(function(x){return String(x)===id;}))no=true;});
- return yes&&no?'conflicted':no?'rejected':yes?'confirmed':'not_recorded';
+/* THE SEAT KEYS, the engine's own spelling (B2K, engine/sniff.js). Written
+   here because this file is required on its own by its gate, with no engine
+   loaded; tests/avatargraph-runtime.js holds it equal to B2K on the real
+   engine, so the two cannot drift without a red gate. */
+var SEAT_KEY={Root:'root',Sacral:'sacral',Solar:'solar',Heart:'heart',Throat:'throat','3rd Eye':'eye',Crown:'crown'};
+/* THE VERDICT READER, CQX item 4, 18 December. It read only the onboarding
+   mirror's ob.yes and ob.no, by address. The Journal keeps the person's
+   answers too, a seat key and an answer on each entry (evKept, engine/
+   evidence.js), and nothing here read them, so a pattern at a seat the
+   person had said not me to in the Journal was offered on the avatar as a
+   live connection with "Not confirmed" under it.
+
+   Read now the way the ledger reads them since CQX item 1 (evCarried): in
+   entry order, oldest first, the last answer at a seat stands. A no or a
+   correction rejects every address at that seat; a later yes or unsure at
+   the seat lifts it, and so does a later mirror Yes on this very address,
+   because that is the person's newer word about it. A Journal yes is about
+   a seat and other words, so it never confirms an address on its own: the
+   address keeps whatever the mirror said. The scope follows the ledger's
+   flag, EV_CORRECTION_SCOPE, when the engine is loaded beside this file:
+   under 'entry' a Journal no stays inside its own entry, which the graph's
+   story edges already honour, and is not read here at all. */
+function verdict(p,id,seat){
+ var yes=false,no=false,jr=false,arr=p&&p.story&&Array.isArray(p.story.entries)?p.story.entries:[];
+ var sk=SEAT_KEY[seat]||null, carry=typeof EV_CORRECTION_SCOPE!=='string'||EV_CORRECTION_SCOPE==='seat';
+ arr.forEach(function(e){var o=e&&e.ob;
+ if(o&&Array.isArray(o.yes)&&o.yes.some(function(x){return String(x)===id;})){yes=true;jr=false;}
+ if(o&&Array.isArray(o.no)&&o.no.some(function(x){return String(x)===id;}))no=true;
+ if(carry&&sk&&e&&Array.isArray(e.verdicts))e.verdicts.forEach(function(v){
+  if(v&&v.seat===sk)jr=v.v==='no'||v.v==='fix';});});
+ return jr?'rejected':yes&&no?'conflicted':no?'rejected':yes?'confirmed':'not_recorded';
 }
 function personal(e,reading){
  if(!e||e.edge==='causes'||REL.indexOf(e.edge)<0||PROVENANCE.indexOf(e.src)<0)return false;
@@ -38,7 +63,7 @@ function personal(e,reading){
 function relation(e){return !!(e&&e.edge!=='causes'&&REL.indexOf(e.edge)>=0&&TYPES.indexOf(kind(e.from))>=0&&TYPES.indexOf(kind(e.to))>=0&&
  (e.edge==='supports'||e.edge==='obstructs'||e.edge==='reinforces')&&PROVENANCE.indexOf(e.src)>=0&&e.src!=='known');}
 function safeNode(n,p){
- var id=String(n.id),type=n.type,st=type==='pattern'?verdict(p,id):'not_recorded';
+ var id=String(n.id),type=n.type,st=type==='pattern'?verdict(p,id,n.seat):'not_recorded';
  var label=type==='pattern'?String(n.name||n.fetter||('Address '+id)):id;
  return {key:key(type,id),type:type,label:label.slice(0,120),seat:typeof n.seat==='string'?n.seat:null,
  provenance:PROVENANCE.indexOf(n.src)>=0?n.src:'inferred',status:st,
@@ -81,16 +106,28 @@ function project(args){
   if(relation(x))edges.push(x);
  });
  var roots=[];
- if(s.kind==='seat')roots=validNodes.filter(function(n){return n.type==='pattern'&&n.seat===s.id&&personalNodes[key(n.type,n.id)];});
+ /* A REJECTED PATTERN IS NOT OFFERED AT ITS SEAT, CQX item 4. Browsing a
+    seat is the avatar showing a person what it reads there, and a reading
+    they said not me to is not one to show them again: the retention line
+    of the CQX review, a rejected guess never comes back. It is counted
+    (evidence.rejected), never silently gone. Asked for by name (a pattern
+    selection), it still answers with its status, which is the person's own
+    answer and theirs to see. */
+ var hidden=Object.create(null);
+ function shut(n){
+  if(s.kind!=='seat'||n.type!=='pattern'||verdict(p,String(n.id),n.seat)!=='rejected')return false;
+  hidden[key(n.type,n.id)]=1; return true;}
+ if(s.kind==='seat')roots=validNodes.filter(function(n){
+  return n.type==='pattern'&&n.seat===s.id&&personalNodes[key(n.type,n.id)]&&!shut(n);});
  else {var wanted=s.kind==='pattern'?key('pattern',s.id):key(s.type,s.id);
   if(own(lookup,wanted)&&personalNodes[wanted])roots=[lookup[wanted]];}
- function score(n){var k=key(n.type,n.id),v=verdict(p,String(n.id));
+ function score(n){var k=key(n.type,n.id),v=verdict(p,String(n.id),n.seat);
   var story=validEdges.some(function(x){return x&&x.to===k&&kind(x.from)==='story'&&x.edge==='supports';});
   return (v==='confirmed'?8:v==='conflicted'?4:v==='rejected'?-8:0)+(story?2:0);}
  roots.sort(function(a,b){return score(b)-score(a)||key(a.type,a.id).localeCompare(key(b.type,b.id));});
  var limit=Number.isInteger(args.limit)?Math.max(1,Math.min(CAP,args.limit)):10;
  var seen=Object.create(null),picked=[];
- function add(n){var k=key(n.type,n.id);if(!lookup[k]||seen[k])return;
+ function add(n){var k=key(n.type,n.id);if(!lookup[k]||seen[k]||shut(n))return;
  if(picked.length>=limit){out.truncated=true;return;}seen[k]=true;picked.push(n);}
  roots.forEach(add);
  /* Invalid neighbor results are a provider failure, not an empty personal finding.
@@ -105,6 +142,7 @@ function project(args){
    edges.some(function(y){return (y.from===x.key&&y.to===key(n.type,n.id))||(y.to===x.key&&y.from===key(n.type,n.id));}))add(lookup[x.key]);});
  });
  if(neighborFailure)out.graph.flagged++;
+ out.evidence.rejected+=Object.keys(hidden).length;
  out.nodes=picked.map(function(n){var x=safeNode(n,p);
  if(x.status==='confirmed')out.evidence.confirmed++;
  if(x.status==='rejected')out.evidence.rejected++;
@@ -129,6 +167,6 @@ function project(args){
  if(out.status==='no_evidence'&&out.graph.flagged)out.notice='Noncanonical connections flagged; no verified personal connections to show.';
  return out;
 }
-return {version:VERSION,seats:SEATS.slice(),project:project};
+return {version:VERSION,seats:SEATS.slice(),seatKeys:JSON.parse(JSON.stringify(SEAT_KEY)),project:project};
 })();
 if(typeof module!=='undefined'&&module.exports&&typeof __filename!=='undefined'&&/avatargraph\.js$/.test(__filename))module.exports=AVATAR_GRAPH;
