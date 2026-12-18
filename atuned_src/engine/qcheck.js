@@ -1048,14 +1048,18 @@ function srcClaimsSupport(sentence,turns){
    if(pw.some(function(w){return SRC_NEG.indexOf(w)>=0;})!==neg)return false;
    var have=pw.map(srcClaimsStem);
    return need.every(function(w){return have.indexOf(w)>=0;});});});}
-function srcClaimsVerdict(j,c,turns){
+/* o, CQX item 1, 18 December: the person's answers, {verdicts, past}, this
+   entry's and the earlier entries' (evCarried, engine/evidence.js). The
+   cited turns' own ledger was built with none, so a claim that placed a
+   seat the person had said not me to was read as a fresh candidate. */
+function srcClaimsVerdict(j,c,turns,o){
  if(!j||j.claimsRevision!==c.claimsRevision||j.turnId!==c.turnId||!Array.isArray(j.claims))return 'invalid_schema';
  var bad='';
  j.claims.forEach(function(x){
   x=x||{};
   var cited=(x.evidence||[]).map(function(id){return turns[c.evidence.indexOf(id)];}), t=cited.join('\n');
   if(cited.indexOf(undefined)>=0||x.type==='personal'&&!cited.length)bad=bad||'invalid_schema';
-  else if(x.type==='personal'&&(!srcVetLine(x.text,{kind:'model',text:t,last:cited[cited.length-1],evidenceTurns:cited,ledger:evLedger(t,[],{})}).ok
+  else if(x.type==='personal'&&(!srcVetLine(x.text,{kind:'model',text:t,last:cited[cited.length-1],evidenceTurns:cited,ledger:evLedger(t,[],o||{})}).ok
    ||!srcClaimsSupport(x.text,cited)))
    bad=bad||'unsupported_claim';});
  return bad;}

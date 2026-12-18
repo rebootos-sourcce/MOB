@@ -803,5 +803,40 @@ g('Reported yes/no question is observed text, not a self-report or denial');
   ok(eq(got.q,q)&&eq(got.ev,q)&&eq(got.seat,seat)&&eq(got.claims,seat)&&eq(got.den,den)&&held&&(!q.length||aside.includes('reported question')),'reported question scope: '+JSON.stringify({t,got,q,seat,den,aside}));
  }}
 
+g('CQX1 · correction precedence across entries: a no given in an earlier entry holds in this one (18 December)');
+/* The gap the CQX review named, 17 December: srcVetLine read only the
+   current entry's verdicts, so a model line could offer a seat the person
+   had already said not me to in an earlier entry. The earlier entry is the
+   committed shape, a seat key and an answer (evKept), and nothing of its
+   text is read. */
+{const t='I was so angry at work. I felt it in my diaphragm all day.';
+ const line='My guess is it sits in your sternum.';
+ const past=[{t:1,text:'I was angry at him.',bands:{solar:2},verdicts:[{seat:'solar',v:'no'}]}];
+ const model=L=>E.srcVetLine(line,{kind:'model',text:t,last:t,ledger:L});
+ /* known good first: with no history the line passes, and with the no given
+    in this entry it is held, so the check can tell the two apart */
+ ok(model(evLedger(t,[],{})).ok,'control: with no earlier no, the guess about a seat the person placed passes');
+ ok(!model(evLedger(t,[],{verdicts:[{seat:'solar',v:'no'}]})).ok,'control: a no given in this entry holds the line');
+ const L=evLedger(t,past,{});
+ ok(L.claims.solar&&L.claims.solar.state==='rejected','an earlier entry\'s no carries onto this entry\'s claim at the same seat, got '+(L.claims.solar&&L.claims.solar.state));
+ ok(!model(L).ok,'and the model line offering that seat again is held');
+ ok(!model(evLedger(t,[],{past:past})).ok,'the carry reads o.past too, which needs no history grant: it can only ever silence');
+ /* a later yes, in a later entry, outranks the earlier no: last one wins,
+    across entries the same as inside one */
+ const back=past.concat([{t:2,text:'I was angry again.',bands:{solar:1},verdicts:[{seat:'solar',v:'yes'}]}]);
+ ok(evLedger(t,back,{}).claims.solar.state!=='rejected','a later entry\'s yes reopens the seat');
+ ok(evLedger(t,past,{verdicts:[{seat:'solar',v:'yes'}]}).claims.solar.state==='confirmed','and a yes in this entry reopens it too');
+ /* a correction carries the same way, and an unsure does not hold anything */
+ ok(evLedger(t,[{t:1,bands:{solar:1},verdicts:[{seat:'solar',v:'fix',fix:'it was hunger'}]}],{}).claims.solar.state==='corrected','a correction carries as corrected');
+ ok(EV_ENGINE.indexOf(evLedger(t,[{t:1,bands:{solar:1},verdicts:[{seat:'solar',v:'unsure'}]}],{}).claims.solar.state)>=0,'an unsure is not carried: the claim keeps an engine state');
+ /* the carry never invents a claim, and is never kept a second time */
+ const L2=evLedger(t,[{t:1,bands:{throat:1},verdicts:[{seat:'throat',v:'no'}]}],{});
+ ok(!L2.claims.throat,'a no about a seat this entry never heard adds no claim');
+ ok(E.evKept([],L).length===0,'Commit keeps only this entry\'s own answers, never the carried one');
+ ok(L.claims.solar.carried==='no'&&L.verdicts.length===0,'the carried no is marked as carried and is not a verdict of this entry');
+ /* the flag: either scope is one switch */
+ ok(E.EV_CORRECTION_SCOPE==='seat','the scope defaults to seat, the flagged pick');
+ ok(JSON.stringify(E.evCarried(past))==='{"solar":"no"}','evCarried reads the last answer at each seat');}
+
 console.log('\n===== '+P+' passed, '+F+' failed =====');
 process.exit(F?1:0);

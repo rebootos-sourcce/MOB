@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4635 57b7e6f4d 2026-12-18 09:24"><head><meta charset="utf-8">
+<html lang="en" data-build="v4637 a02485f3a 2026-12-18 10:33"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -49783,7 +49783,8 @@ try{window.__at&&window.__at('engine/voice_sniffer.js');}catch(e){}
    entry keeps a seat key and an answer for each verdict, through evKept
    below and the boundary's vEntryVerdicts, and since 29 November a
    correction's own words too, once the privacy words said so: EV_KEEP_FIX
-   says where. Nothing reads them back into a later entry's ledger yet;
+   says where. Since 18 December (CQX item 1) a later entry's ledger reads
+   them back, the answer at each seat and never the words (evCarried);
    srcPrior still carries seat keys and counts only.
 
    THE ENGINE MAY NOT TOUCH THE HOST, and this file does not.
@@ -50002,6 +50003,23 @@ function evLedger(text,entries,o){
     heard at is still the person's word and is held: it is not the engine's
     to drop. A verdict that is not one of the four answers is refused here by
     name and never applied. */
+ /* AN EARLIER ENTRY'S NO, CARRIED, CQX item 1, 18 December. Before this
+    the person's no lived only in the entry it was given in (SK1 kept it on
+    the entry, and nothing read it back), so the next entry heard the same
+    seat as a fresh candidate and a model line could offer it again: "My
+    guess is it sits in your sternum." passed srcVetLine against a solar
+    seat the person had said not me to the day before. A carried answer
+    moves the claim's state and nothing else: it is not a verdict of this
+    entry (out.verdicts, evKept), so Commit never keeps it a second time,
+    and it lands only on a claim this entry already holds, so it never
+    invents a seat. o.past is read apart from entries because entries are
+    the history grant's (srcHistoryEntries) and a no read without that
+    grant can only ever silence Source AI; it defaults to entries. This
+    entry's own answers come after, so a yes here reopens the seat, the
+    same last one wins the loop below already keeps. */
+ var carry=evCarried(o.past!==undefined?o.past:entries);
+ Object.keys(carry).forEach(function(k){var c=out.claims[k]; if(!c)return;
+  c.state=EV_VERDICT[carry[k]]; c.carried=carry[k];});
  (o.verdicts||[]).forEach(function(v){
   var r=evVerdictOk(v,true);
   if(!r.ok){out.verdicts.push({seat:v&&v.seat, refused:r.why}); return;}
@@ -50168,6 +50186,29 @@ function evKept(verdicts,ledger){
  return out;}
 /* the most an entry can carry: one answer at every seat */
 function evKeptMax(){return Object.keys(K2BAND).length;}
+/* WHICH OF THE PERSON'S ANSWERS OUTLIVE THEIR ENTRY, CQX item 1, 18
+   December. entries is the record's own list, oldest first, the order
+   storyCommit pushes them in, and each entry's verdicts are the rows evKept
+   wrote: a seat key and an answer. The last answer at a seat, across every
+   entry, is the one that stands, so a no on Monday and a yes on Friday is a
+   yes. Only a no and a correction are carried: a yes from another entry is
+   about other words, and carrying it would promote this entry's claim with
+   nothing said for it here, the silent promotion section 53 rules out. An
+   unsure holds nothing.
+
+   THE SCOPE IS A FLAG, the CQX review's flagged pick, open to his
+   correction. 'seat': a no holds at that seat in every later entry until he
+   says otherwise. 'entry': a no holds only in the entry it was given in,
+   which is how it read before this, so either answer of his is this one
+   word. Returns {seat: 'no' | 'fix'}. Pure. */
+var EV_CORRECTION_SCOPE='seat';
+function evCarried(entries){
+ var last={}, out={};
+ if(EV_CORRECTION_SCOPE!=='seat')return out;
+ (entries||[]).forEach(function(e){
+  if(e&&Array.isArray(e.verdicts))e.verdicts.forEach(function(v){if(evVerdictOk(v,true).ok)last[v.seat]=v.v;});});
+ Object.keys(last).forEach(function(k){if(last[k]==='no'||last[k]==='fix')out[k]=last[k];});
+ return out;}
 
 /* THE ORDER, strongest state first, then the most recent evidence in this
    entry, then the seat key, so it is a property of the text and never of
@@ -52704,14 +52745,18 @@ function srcClaimsSupport(sentence,turns){
    if(pw.some(function(w){return SRC_NEG.indexOf(w)>=0;})!==neg)return false;
    var have=pw.map(srcClaimsStem);
    return need.every(function(w){return have.indexOf(w)>=0;});});});}
-function srcClaimsVerdict(j,c,turns){
+/* o, CQX item 1, 18 December: the person's answers, {verdicts, past}, this
+   entry's and the earlier entries' (evCarried, engine/evidence.js). The
+   cited turns' own ledger was built with none, so a claim that placed a
+   seat the person had said not me to was read as a fresh candidate. */
+function srcClaimsVerdict(j,c,turns,o){
  if(!j||j.claimsRevision!==c.claimsRevision||j.turnId!==c.turnId||!Array.isArray(j.claims))return 'invalid_schema';
  var bad='';
  j.claims.forEach(function(x){
   x=x||{};
   var cited=(x.evidence||[]).map(function(id){return turns[c.evidence.indexOf(id)];}), t=cited.join('\n');
   if(cited.indexOf(undefined)>=0||x.type==='personal'&&!cited.length)bad=bad||'invalid_schema';
-  else if(x.type==='personal'&&(!srcVetLine(x.text,{kind:'model',text:t,last:cited[cited.length-1],evidenceTurns:cited,ledger:evLedger(t,[],{})}).ok
+  else if(x.type==='personal'&&(!srcVetLine(x.text,{kind:'model',text:t,last:cited[cited.length-1],evidenceTurns:cited,ledger:evLedger(t,[],o||{})}).ok
    ||!srcClaimsSupport(x.text,cited)))
    bad=bad||'unsupported_claim';});
  return bad;}
@@ -59383,7 +59428,7 @@ if(typeof module!=='undefined'&&module.exports){
                  EV_VERDICT:EV_VERDICT, EV_MOVES:EV_MOVES, EV_TRACE:EV_TRACE, EV_RANK:EV_RANK,
                  evTraceSrc:evTraceSrc, evCan:evCan, evEngineState:evEngineState, evWhy:evWhy,
                  evLedger:evLedger, evVerdict:evVerdict, evVerdictOk:evVerdictOk,
-                 EV_KEEP_FIX:EV_KEEP_FIX, evKept:evKept, evKeptMax:evKeptMax,
+                 EV_KEEP_FIX:EV_KEEP_FIX, evKept:evKept, evKeptMax:evKeptMax, evCarried:evCarried, EV_CORRECTION_SCOPE:EV_CORRECTION_SCOPE,
                  evOrder:evOrder, evThread:evThread, evRoot:evRoot,
                  EV_SEAM_STATES:EV_SEAM_STATES, EV_SEAM_NEVER:EV_SEAM_NEVER, EV_SEAM_PERSON:EV_SEAM_PERSON,
                  EV_PLACEABLE:EV_PLACEABLE, EV_GUESSABLE:EV_GUESSABLE, QC_GUESS:QC_GUESS, evSeamState:evSeamState, srcOutputV1Candidate:srcOutputV1Candidate,
@@ -86530,12 +86575,21 @@ var SRC_LINE_TALLY={checked:0, held:0, rules:{}}, SRC_LINE_SEEN={}, SRC_LINE_SEE
 function srcLineSafeSay(s){
  if(typeof CRISIS_SAY!=='object'||!CRISIS_SAY)return false;
  return Object.keys(CRISIS_SAY).some(function(k){return typeof CRISIS_SAY[k]==='string'&&CRISIS_SAY[k].trim()===s;});}
+/* A LEDGER BUILT AT A DOOR IS NOT ONLY ITS TEXT ANY MORE, CQX item 1. The
+   model doors read 'L' for any ledger that was not SRC_LEDGER, which was
+   safe while such a ledger was evLedger(text,[],{}), a function of the text
+   already in the key. Now it carries the person's answers too, so a line
+   passed before a no would be served from the keep after it. Each claim's
+   seat and state, which is everything an answer moves. */
+function srcLedgerSig(L){
+ var c=L&&L.claims||{};
+ return Object.keys(c).sort().map(function(k){return k+':'+c[k].state;}).join(',');}
 function srcLineOk(line,ctx){
  ctx=ctx||{};
  var s=String(line==null?'':line).trim(); if(!s)return false;
  if(srcLineSafeSay(s))return true;
  var k=[ctx.kind||'talk',s,ctx.text||'',ctx.target===undefined?'\u0001':ctx.target,!!ctx.passed,!!ctx.no,ctx.last||'',
-  (ctx.asked||[]).join('\u0002'),ctx.ledger&&ctx.ledger===SRC_LEDGER?SRC_LEDGER_K:(ctx.ledger?'L':'')].join('\u0000');
+  (ctx.asked||[]).join('\u0002'),ctx.ledger&&ctx.ledger===SRC_LEDGER?SRC_LEDGER_K:(ctx.ledger?'L'+srcLedgerSig(ctx.ledger):'')].join('\u0000');
  // Distinct turn boundaries must not reuse a cached joined-text verdict.
  if(Array.isArray(ctx.evidenceTurns))k=JSON.stringify([k,ctx.evidenceTurns]);
  if(SRC_LINE_SEEN.hasOwnProperty(k))return SRC_LINE_SEEN[k];
@@ -86696,10 +86750,21 @@ function srcHeardNow(){
 function srcLedgerNow(){
  var held=srcSafe(ST_TEXT), t=held?ST_TEXT:srcConvText(), ents=held?[]:srcHistoryEntries();
  var asked=SRC_LOG.map(function(r){return r.seat;}).filter(Boolean);
- var k=t+'\u0000'+ents.length+'\u0000'+JSON.stringify(ST_ACTIVE||null)+'\u0000'+JSON.stringify(SRC_VERDICTS)+'\u0000'+asked.join();
+ var k=t+'\u0000'+ents.length+'\u0000'+JSON.stringify(ST_ACTIVE||null)+'\u0000'+JSON.stringify(SRC_VERDICTS)+'\u0000'+asked.join()+'\u0000'+srcPastKey();
  if(!SRC_LEDGER||k!==SRC_LEDGER_K){
-  SRC_LEDGER=evLedger(t,ents,{active:ST_ACTIVE, verdicts:SRC_VERDICTS, asked:asked}); SRC_LEDGER_K=k;}
+  SRC_LEDGER=evLedger(t,ents,{active:ST_ACTIVE, verdicts:SRC_VERDICTS, asked:asked, past:srcPastEntries()}); SRC_LEDGER_K=k;}
  return SRC_LEDGER;}
+/* THE RECORD'S OWN ENTRIES, for the answers they carry and nothing else
+   (evCarried, engine/evidence.js, CQX item 1). Read with or without the
+   history grant: a carried no only ever holds a line back, and srcHistory
+   Entries is still the one door to the entries' words. The count and the
+   newest entry's time are in every ledger key, so a commit or an undo that
+   moves the list rebuilds the ledger. */
+function srcPastEntries(){
+ return CURP&&CURP.story&&Array.isArray(CURP.story.entries)?CURP.story.entries:[];}
+function srcPastKey(){
+ var e=srcPastEntries(), z=e[e.length-1];
+ return e.length+'\u0001'+(z&&z.t||'')+'\u0001'+(z&&z.verdicts?JSON.stringify(z.verdicts):'');}
 /* THE LEAD IS SAID ONCE A SEAT. Seen on the page, round SK: every ask
    about the same seat opened on the same mirror, "You wrote “afraid” three
    times. It lands at the base of your spine each time.", which is a script
@@ -88640,7 +88705,7 @@ function srcModelLand(ticket,mt,r){
  /* a reply that breaks the claims binding, or states something about the
     person its own citations do not carry, is held before anything else reads
     it: no repair, no echo pass, no voice. The device's own line stands. */
- var held=r.ok&&ticket.claims?srcClaimsVerdict(r.raw,ticket.claims,ticket.evidenceTurns):'';
+ var held=r.ok&&ticket.claims?srcClaimsVerdict(r.raw,ticket.claims,ticket.evidenceTurns,{verdicts:SRC_VERDICTS,past:srcPastEntries()}):'';
  if(held){srcModelReason(held);srcModelTell('held',SRC_MODEL_SAY.held);}
  var line=!held&&r.ok&&(!row.mRecovery||r.conversationRevision===SRC_TALK_RECOVERY_REVISION)?srcModelTake(r.line,row.mRecovery):'';
  if(row.mRecovery&&line){
@@ -88673,7 +88738,7 @@ function srcModelLand(ticket,mt,r){
  if(line&&!row.mRecovery&&r.version!==2){
   var mSent=ticket.sent||'';
   if(srcLineOk(line,srcTalkCtx({kind:'talk'}))&&!srcLineOk(line,{kind:'model',text:mSent,last:mSent,
-   evidenceTurns:[mSent],ledger:evLedger(mSent,[],{}),asked:srcSaidBefore(),passed:SRC_PASSED})){
+   evidenceTurns:[mSent],ledger:evLedger(mSent,[],{verdicts:SRC_VERDICTS,past:srcPastEntries()}),asked:srcSaidBefore(),passed:SRC_PASSED})){
    line='';srcModelReason('unsupported_claim');srcModelTell('held',SRC_MODEL_SAY.held);}}
  if(line&&current){
   /* THE KIND'S SHAPE, before the door. A lead is the model's words then
@@ -88688,7 +88753,10 @@ function srcModelLand(ticket,mt,r){
      whole line, joined, is what is read */
   var ctx=row.mRecovery?{kind:'model',text:ticket.evidenceText||'',last:ticket.evidenceLast||'',
    evidenceTurns:ticket.evidenceTurns||[],
-   ledger:evLedger(ticket.evidenceText||'',[],{}),asked:srcSaidBefore(),passed:SRC_PASSED}:
+   /* the person's answers, this entry's and the ones carried from earlier
+      entries (CQX item 1): a model door built with none read a seat the
+      person said not me to as a fresh candidate */
+   ledger:evLedger(ticket.evidenceText||'',[],{verdicts:SRC_VERDICTS,past:srcPastEntries()}),asked:srcSaidBefore(),passed:SRC_PASSED}:
    srcTalkCtx({kind:r.version===2?'model':'talk'});
   /* A V1 LINE THAT PASSED WAS COUNTED AS HELD, R04 P0-08. The v1 branch
      carried reason 'safety_hold' whether srcLineOk passed or not, and the
@@ -141800,5 +141868,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010689584"></div>
+<div id="eof" hidden data-len="010694216"></div>
 </body></html>

@@ -67,7 +67,8 @@
    entry keeps a seat key and an answer for each verdict, through evKept
    below and the boundary's vEntryVerdicts, and since 29 November a
    correction's own words too, once the privacy words said so: EV_KEEP_FIX
-   says where. Nothing reads them back into a later entry's ledger yet;
+   says where. Since 18 December (CQX item 1) a later entry's ledger reads
+   them back, the answer at each seat and never the words (evCarried);
    srcPrior still carries seat keys and counts only.
 
    THE ENGINE MAY NOT TOUCH THE HOST, and this file does not.
@@ -286,6 +287,23 @@ function evLedger(text,entries,o){
     heard at is still the person's word and is held: it is not the engine's
     to drop. A verdict that is not one of the four answers is refused here by
     name and never applied. */
+ /* AN EARLIER ENTRY'S NO, CARRIED, CQX item 1, 18 December. Before this
+    the person's no lived only in the entry it was given in (SK1 kept it on
+    the entry, and nothing read it back), so the next entry heard the same
+    seat as a fresh candidate and a model line could offer it again: "My
+    guess is it sits in your sternum." passed srcVetLine against a solar
+    seat the person had said not me to the day before. A carried answer
+    moves the claim's state and nothing else: it is not a verdict of this
+    entry (out.verdicts, evKept), so Commit never keeps it a second time,
+    and it lands only on a claim this entry already holds, so it never
+    invents a seat. o.past is read apart from entries because entries are
+    the history grant's (srcHistoryEntries) and a no read without that
+    grant can only ever silence Source AI; it defaults to entries. This
+    entry's own answers come after, so a yes here reopens the seat, the
+    same last one wins the loop below already keeps. */
+ var carry=evCarried(o.past!==undefined?o.past:entries);
+ Object.keys(carry).forEach(function(k){var c=out.claims[k]; if(!c)return;
+  c.state=EV_VERDICT[carry[k]]; c.carried=carry[k];});
  (o.verdicts||[]).forEach(function(v){
   var r=evVerdictOk(v,true);
   if(!r.ok){out.verdicts.push({seat:v&&v.seat, refused:r.why}); return;}
@@ -452,6 +470,29 @@ function evKept(verdicts,ledger){
  return out;}
 /* the most an entry can carry: one answer at every seat */
 function evKeptMax(){return Object.keys(K2BAND).length;}
+/* WHICH OF THE PERSON'S ANSWERS OUTLIVE THEIR ENTRY, CQX item 1, 18
+   December. entries is the record's own list, oldest first, the order
+   storyCommit pushes them in, and each entry's verdicts are the rows evKept
+   wrote: a seat key and an answer. The last answer at a seat, across every
+   entry, is the one that stands, so a no on Monday and a yes on Friday is a
+   yes. Only a no and a correction are carried: a yes from another entry is
+   about other words, and carrying it would promote this entry's claim with
+   nothing said for it here, the silent promotion section 53 rules out. An
+   unsure holds nothing.
+
+   THE SCOPE IS A FLAG, the CQX review's flagged pick, open to his
+   correction. 'seat': a no holds at that seat in every later entry until he
+   says otherwise. 'entry': a no holds only in the entry it was given in,
+   which is how it read before this, so either answer of his is this one
+   word. Returns {seat: 'no' | 'fix'}. Pure. */
+var EV_CORRECTION_SCOPE='seat';
+function evCarried(entries){
+ var last={}, out={};
+ if(EV_CORRECTION_SCOPE!=='seat')return out;
+ (entries||[]).forEach(function(e){
+  if(e&&Array.isArray(e.verdicts))e.verdicts.forEach(function(v){if(evVerdictOk(v,true).ok)last[v.seat]=v.v;});});
+ Object.keys(last).forEach(function(k){if(last[k]==='no'||last[k]==='fix')out[k]=last[k];});
+ return out;}
 
 /* THE ORDER, strongest state first, then the most recent evidence in this
    entry, then the seat key, so it is a property of the text and never of
