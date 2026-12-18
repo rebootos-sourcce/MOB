@@ -579,7 +579,8 @@ function voiceSetupUrls(previous,allocated,revoked,expectedNew){
     /* a no is answered, and is about the seat it was said about */
     await p.evaluate(() => { for (const t of ['I was afraid at work.', 'Still afraid this morning.', 'Can we talk about something else?', 'My jaw is so tight.']) srcTurnCommit(t); });
     await p.waitForTimeout(200);
-    const before = await p.evaluate(() => { const l = SRC_CHAT.filter(r => r.w === 'src').pop(); return { key: l.key, q: l.q }; });
+    /* a dialogue row (say|dialogue, the neutral "What happened?") names no seat, so the seat said is the last row that does */
+    const before = await p.evaluate(() => { const l = SRC_CHAT.filter(r => r.w === 'src' && /^(?:ask|say)\|(?!dialogue(?:\||$))[^|]+/.test(r.key || '')).pop() || {}; return { key: l.key || '', q: l.q }; });
     await p.evaluate(() => srcTurnCommit('That is not me.'));
     await p.waitForTimeout(200);
     const after = await p.evaluate(() => ({ verd: SRC_VERDICTS.map(v => v.seat + ':' + v.v), last: (() => { const l = SRC_CHAT.filter(r => r.w === 'src').pop(); return { key: l.key, q: l.q }; })() }));

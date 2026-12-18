@@ -5634,7 +5634,7 @@ function srcHeardLines(noAsk){
    lands in the entry. */
 function srcLastSeat(){
  for(var i=SRC_CHAT.length-1;i>=0;i--){var r=SRC_CHAT[i];
-  if(r.w==='src'){var m=/^(?:ask|say)\|([^|]+)/.exec(r.key||''); return m?m[1]:null;}}
+  if(r.w==='src'){var m=/^(?:ask|say)\|([^|]+)/.exec(r.key||''); return m&&m[1]!=='dialogue'?m[1]:null;}}
  return null;}
 function srcIntentLand(v){
  var it=srcIntent(v); if(!it)return null;
