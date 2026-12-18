@@ -9757,7 +9757,24 @@ var UNPACK_BASE={
  'tt:reply':'Reply is the model\'s answer, word for word, before any check on this device.',
  'tt:reason':'Reason is the server\'s one word for which check stopped the reply.',
  'tt:code':'Code is the server\'s one word for the kind of refusal.',
- 'tt:voice':'Voice is whether the reply was spoken out loud.'
+ 'tt:voice':'Voice is whether the reply was spoken out loud.',
+ /* WHY A WRITTEN REPLY DID NOT ARRIVE, 18 December. The bar says the class in
+    one sentence (SRC_MODEL_SAY timeout, refused, offline, engine/srcmodel.js);
+    the hover on it says which rule, read off srcModelFail. The seven words
+    after the first five are reboot-os src/talk.js talkClaimsRead's own, one
+    sentence each for the rule that word names there. */
+ 'srcfail:timeout':'The server did not answer in time, so the request was stopped and this device answered.',
+ 'srcfail:offline':'No server answered, so the connection or the server is down.',
+ 'srcfail:refused':'The server refused the request without naming a rule.',
+ 'srcfail:upstream':'The server asked the reply provider and got nothing back it could use.',
+ 'srcfail:local':'This device refused the reply because it was empty, too long, or more than one paragraph.',
+ 'srcfail:not_json':'The server refused the reply because it was not in the agreed format.',
+ 'srcfail:fields':'The server refused the reply because a field was missing, extra or the wrong kind.',
+ 'srcfail:text':'The server refused the reply because it was empty, too long, or more than one paragraph.',
+ 'srcfail:type':'The server refused the reply because it named a kind of claim the contract does not allow.',
+ 'srcfail:span':'The server refused the reply because a claim was not copied word for word from it.',
+ 'srcfail:evidence':'The server refused the reply because a claim cited something outside what you said.',
+ 'srcfail:undeclared':'The server refused the reply because it said something about you that no claim covered.'
 };
 
 /* THE ELEMENTS. What each stands for is what ROOT_SAYS and ROOT_ELSAYS already
@@ -39172,6 +39189,24 @@ function srcModelDialogueLine(line,current,act,previous){
  return {line:s,reason:''};
 }
 
+/* A FAILED REPLY, BY CLASS. r is authTalk's or authTalk2's failure (ui/auth.js):
+   code is the server's own word, or 'timeout' when the wait ran out, or 'net'
+   when no server answered at all; reason is the fixed word reboot-os
+   src/talk.js (talkClaimsRead) sends beside invalid_schema for the rule a
+   refused envelope broke. Only a word on this list is kept: the field
+   crosses a network, and anything else in it would be printed into a hover
+   as if the server had said it. local is a reply that arrived and this
+   device refused itself (srcModelTake), which is a refusal too, and the
+   hover says whose. Answers {k:'timeout'|'offline'|'refused', why}. */
+var SRC_MODEL_FAIL_WORDS=['not_json','fields','text','type','span','evidence','undeclared'];
+function srcModelFail(r){
+ var code=r&&typeof r.code==='string'?r.code:'';
+ if(code==='timeout')return {k:'timeout',why:''};
+ if(code==='net')return {k:'offline',why:''};
+ if(r&&r.local)return {k:'refused',why:'local'};
+ var why=code==='invalid_schema'&&SRC_MODEL_FAIL_WORDS.indexOf(r.reason)>=0?r.reason:code==='upstream'?'upstream':'';
+ return {k:'refused',why:why};}
+
 /* THE WORDS A PERSON READS ABOUT IT. One plain sentence before the first
    turn that would ever leave, the plan's term, and the switch that changes
    it later, and what status() says each time something changes or fails.
@@ -39197,7 +39232,16 @@ var SRC_MODEL_SAY={
  savedSessionNo:'Saved. Only the current line is sent, as before.',
  unsaved:'This browser would not save the choice, so it lasts until this page closes.',
  cap:'This month’s written replies are used up. Source AI answers from this device until the month turns.',
- upstream:'The written reply did not arrive. This reply is from this device.',
+ /* WHY IT DID NOT ARRIVE, 18 December. One line, 'The written reply did not
+    arrive', stood for a reply that ran past the wait, a server that refused
+    the model's answer and a page with no connection, and the tally counted a
+    server refusal as offline: measured on a 502 upstream, the bar said "did
+    not arrive" and srcModelRouteSummary read offline 1. srcModelFail names
+    the class; the server's own fixed word, when it sent one, is the hover
+    (engine/data/gloss.js, srcfail:), never a caption under the bar. */
+ timeout:'The written reply timed out, so this reply is from this device.',
+ refused:'The written reply was refused, so this reply is from this device.',
+ offline:'The server could not be reached, so this reply is from this device.',
  held:'A written reply failed the line check. This reply is from this device.',
  provider:'The reply provider changed. Source AI is answering from this device until you choose again.',
  off:'Written replies are switched off on the server. Source AI answers from this device.'
@@ -45595,7 +45639,7 @@ if(typeof module!=='undefined'&&module.exports){
                  SRC_MODEL_WORD_NAMES:SRC_MODEL_WORD_NAMES, SRC_MODEL_SAY:SRC_MODEL_SAY, srcModelNameParts:srcModelNameParts,
                  srcModelWho:srcModelWho, srcModelStrip:srcModelStrip, srcModelEligible:srcModelEligible,
                  srcModelMonth:srcModelMonth, srcModelCapped:srcModelCapped, srcModelBudget:srcModelBudget,
-                 srcModelConsent:srcModelConsent, srcModelConsentSession:srcModelConsentSession, srcModelTake:srcModelTake, srcModelDialogueLine:srcModelDialogueLine,
+                 srcModelConsent:srcModelConsent, srcModelConsentSession:srcModelConsentSession, srcModelTake:srcModelTake, srcModelDialogueLine:srcModelDialogueLine, srcModelFail:srcModelFail, SRC_MODEL_FAIL_WORDS:SRC_MODEL_FAIL_WORDS,
                  srcModelKind:srcModelKind, srcModelLead:srcModelLead, SRC_MODEL_SOCIAL:SRC_MODEL_SOCIAL,
                  srcModelAct:srcModelAct, srcTalkTurn:srcTalkTurn, srcTalkRecent:srcTalkRecent,
                  srcConversationRoute:srcConversationRoute, srcClaimsOf:srcClaimsOf, srcRecoveryEvidence:srcRecoveryEvidence, SRC_TALK_RECENT_MAX:SRC_TALK_RECENT_MAX,
