@@ -1,5 +1,13 @@
 # What's running
 
+**Three builds in flight, and the Source AI model path, 18 Dec, noon. Team's pick on each, open to his correction.**
+
+- **The model's replies, fixed in three steps, all deployed to the server.** The server was refusing every model reply (49 of 49). First cause: the instructions forbade square brackets while the reply format needed them (`56f5b0b0`). Second: the claim-matching was too strict about small copy differences (`f502f226`). Third and real: the model was asked to write each claim as a second copy of a reply sentence and reworded personal ones, so they never matched; it now writes marked sentences and the server builds the claims (`bcc9e384`). Live check after the last: 2 of 4 replies came from the model (before: 0 of 49). Still open: his own try on atuned.world, so "The live server accepts the model's replies" is on the board but not ticked.
+- **Why he heard nothing.** He was opening a saved file from his drive, where Source AI is off on purpose (it speaks only from atuned.world or http://localhost). On atuned.world the listener was checked in real Chromium and found sound. Open small copy defects, not fixed: the failure bar names no reason, and two lines say "press Record" where the Discover talk has no Record button.
+- **Talk test panel in the app (building).** Three buttons inside the app, no key and no Cloudflare: plain model, rules only, and the full route, each showing status, time, reply and the reason word, and speaking the reply. A support-page version (needs the support key) is already on the server's `/admin`; it is superseded by the in-app panel.
+- **Spoken body location (building).** Telling Source AI "pain in my upper right back" on the Body page will open the nearest of the 108 addresses and fill the Summary. All 108 addresses already have a position (the old "28 without" note was stale). It goes through the story path and the shared graph selection, not a parallel store. The red-flag safety line always wins over a map search.
+- **Harmonic is live.** The release was held an hour by a missed registry entry for its new test, fixed in `1deb147ad`.
+
 **Harmonic: 12 of 12, all three held items shipped as the team's pick, open to his correction. 18 Dec, night.** He ruled no blockers, so the three items held for his call shipped with a pick each:
 
 - **A tone for every stack level.** Tap, click or press Enter on a rung of the Chain (right rail) and it plays: a pattern plays its addresses' notes, an address its one note. The hertz is in the rung's hover. Team's pick, open to correction.
