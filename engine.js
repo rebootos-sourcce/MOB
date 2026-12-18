@@ -1601,6 +1601,17 @@ const PAL={'Root':'#D6524C','Sacral':'#D8924E','Solar':'#DABF6A','Heart':'#5FD5A
    chosen to hold on paper and on the black stage both. */
 const PAL_VIVID={'Root':'#F02E3C','Sacral':'#FF7A00','Solar':'#C79200','Heart':'#00A85C',
  'Throat':'#0091C4','3rd Eye':'#3D5AFE','Crown':'#9B27E8'};
+/* THE FIELD, PUNCHED. 18 December, rule 137, his words: "the colors of the
+   entire center column feel washed out... we want to punch up the overall
+   colors. So there's a bit more kind of saturation or contrast between them
+   and the background. But I like the atmosphere the way that it is." PAL
+   pushed up in OKLCH chroma by 1.08, hue and lightness held (the art team's
+   field14.json, K 1.08, DL 0), so at full charge the field matches the Flow
+   cells' saturation. The canvas reads it where it read PAL, through bc() in
+   ui/component.js, and nowhere else: PAL itself is untouched, so every other
+   surface keeps its colours. */
+const PAL_FIELD={'Root':'#DF4743','Sacral':'#DC9044','Solar':'#DEBE59','Heart':'#52D7A4',
+ 'Throat':'#49BDE2','3rd Eye':'#7791EF','Crown':'#A97AE3'};
 const PAL_LIGHT={'Root':'#9B4B47','Sacral':'#8E6231','Solar':'#7E6C29','Heart':'#2A7A5C',
  'Throat':'#2C6F88','3rd Eye':'#4C5F9E','Crown':'#6E5490'};
 const GOLD='#7EB8D4', ALARM='#FF2E1F';   /* the accent. blue, ruled. */

@@ -296,7 +296,7 @@ function frNamesHtml(M){
  var g0=frRgb(M.ground), cx=M.win.cx, cy=M.win.cy;
  M.nm.sort(function(a,b){return a.p-b.p;});
  return '<div class="frnm" aria-hidden="true">'+M.nm.map(function(n){
-  var w=frTextW(n.t,(n.sel?600:500)+' 11.5px Inter, system-ui, sans-serif'), dx=cx-n.x, dy=cy-n.y, m=Math.hypot(dx,dy)||1;
+  var w=frTextW(n.t,(n.sel?600:500)+' 11.5px Onest, system-ui, sans-serif'), dx=cx-n.x, dy=cy-n.y, m=Math.hypot(dx,dy)||1;
   return '<span class="L-'+n.k+(n.sel?' sel':'')+'" data-x="'+n.x.toFixed(1)+'" data-y="'+n.y.toFixed(1)+'" data-r="'+n.r.toFixed(1)
    +'" data-w="'+w.toFixed(1)+'" data-ux="'+(dx/m).toFixed(3)+'" data-uy="'+(dy/m).toFixed(3)
    +'" style="--c:'+frRgb(mixc(n.c,M.ink,.22))+';--g:'+g0+'">'+esc(n.t)+'</span>';}).join('')+'</div>';}
@@ -619,7 +619,7 @@ function frCore(M,r,cx,cy,R,o){
  var su=cqSuff(r);
  var cq=su.show?fmtPct('cq',r.CQ):su.word,dq=fmtPct('dq',r.DQ),lab=11;
  var FC=cq.length>3?cq:'88%',FD=dq.length>3?dq:'88%';
- var W_=function(str,size,wt){return frTextW(str,wt+' '+size.toFixed(1)+'px Inter, system-ui, sans-serif');};
+ var W_=function(str,size,wt){return frTextW(str,wt+' '+size.toFixed(1)+'px Onest, system-ui, sans-serif');};
  /* THE TYPE IS FITTED TO THE HOLE, NOT TO A TABLE. The ring's inside runs
     from 22 pixels of radius on a phone to 57 on a wide screen, and two figures
     and two labels set for the wide one ran onto the ring on the phone. Each
@@ -782,7 +782,7 @@ function frCollar(M,cx,cy,edge,sm){
    widest of the six is what the renditions space the gates by. */
 function frGates(){var V=verpRead(),ev=V.some(function(v){return v.pct>0;});
  var lab=function(v){return ev?fmtPct('gate',v.pct):'–';};
- var pw=function(v){return Math.max(24,Math.ceil(frTextW(lab(v),'600 11px Inter, system-ui, sans-serif'))+10);};
+ var pw=function(v){return Math.max(24,Math.ceil(frTextW(lab(v),'600 11px Onest, system-ui, sans-serif'))+10);};
  return {ev:ev,lab:lab,pw:pw,pwMax:Math.max.apply(null,V.map(pw).concat([24])),
   hi:V.filter(function(v){return v.side==='higher';}),lo:V.filter(function(v){return v.side==='lower';})};}
 /* the seat's own mark. Law 8, no text over the hero graphic, so a seat is
@@ -1155,7 +1155,7 @@ function frCallouts(M,r,P){
  var free=function(b){return !FLATS.some(function(q){
   return b.x0<q.x1+4&&q.x0<b.x1+4&&b.y0<q.y1+4&&q.y0<b.y1+4;});};
  items.forEach(function(it){
-  var tw=Math.max(frTextW(it.nm,'600 12.5px Inter, system-ui, sans-serif'),frTextW(it.sub,'500 11px Inter, system-ui, sans-serif'));
+  var tw=Math.max(frTextW(it.nm,'600 12.5px Onest, system-ui, sans-serif'),frTextW(it.sub,'500 11px Onest, system-ui, sans-serif'));
   var out=it.x>=cx,dy=it.y<cy?1:-1,box=null,right;
   for(var s=0;s<2&&!box;s++){right=s?!out:out;
    for(var step=0;step<6;step++){

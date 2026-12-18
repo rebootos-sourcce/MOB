@@ -320,8 +320,12 @@ console.log('\n=== 7 \u00b7 nothing leaves the device ===');
  const face=await p2.evaluate(async()=>{
   try{await document.fonts.ready;}catch(e){}
   const set=[...document.fonts].map(f=>f.family+' '+f.status);
-  return {loaded:set, inter:[...document.fonts].some(f=>/Inter/.test(f.family)&&f.status==='loaded')};});
- ok(face.inter,'and Inter resolved from the file rather than falling back silently: '
+  return {loaded:set, onest:[...document.fonts].some(f=>/^"?Onest"?$/.test(f.family)&&f.status==='loaded')};});
+ /* THE FACE IS ONEST, 18 December, rule 148: "Use the typeface that the art
+    director has selected for this new round. All the fonts." It replaced
+    Inter, so the face this checks resolved is Onest now. The check itself is
+    unchanged: the carried face must load, never fall back silently. */
+ ok(face.onest,'and Onest resolved from the file rather than falling back silently: '
   +face.loaded.join(', '));
  console.log('  faces:',face.loaded.join(', ')||'none');
  await p2.close();
@@ -488,10 +492,29 @@ console.log('\n=== 9 \u00b7 four lightings, each its own ===');
     lighting. This is the check that would have caught Glass inheriting Dark. */
  /* six lightings that produce five grounds means one of them is not a
     lighting. This is the check that caught Glass inheriting Dark. */
- const grounds=new Set(names.map(n=>lit[n].bg));
- ok(grounds.size===declared,
-  declared+' lightings and '+grounds.size+' distinct grounds. Equal or one of '
-  +'them is a skin rather than a lighting.');
+ /* ONE PAIR SHARES A GROUND BY RULING, AND ONLY ONE. 18 December, rule 149,
+    his words: "Let's go with the color white that we've been using for this
+    design. We're not using anything from the website." Snow, the lighting the
+    approved white shell is, moved from #EDEBE6 to pure #FFFFFF, which is the
+    ground Lumen already had. Every other lighting still needs a ground of its
+    own, so the count below allows exactly that one pair at exactly that one
+    value and nothing else; any other shared ground fails as before. And the
+    reason the check exists, a lighting that is another one's skin, is held
+    directly underneath: no two lightings may declare the same whole surface
+    set, ground, panel, ink, edge and accent together, which is what Glass
+    inheriting Dark looked like and what Snow and Lumen do not. */
+ const RULED_SHARED={'#FFFFFF':['Lumen','Snow']};
+ const byBg={}; names.forEach(n=>{(byBg[lit[n].bg.toUpperCase()]=byBg[lit[n].bg.toUpperCase()]||[]).push(n);});
+ const shared=Object.keys(byBg).filter(g=>byBg[g].length>1);
+ const ruled=shared.filter(g=>RULED_SHARED[g]&&byBg[g].slice().sort().join()===RULED_SHARED[g].join());
+ const grounds=new Set(names.map(n=>lit[n].bg.toUpperCase()));
+ ok(shared.length===ruled.length&&grounds.size===declared-ruled.length,
+  declared+' lightings and '+grounds.size+' distinct grounds, shared only where ruled ('
+  +(ruled.map(g=>byBg[g].join(' and ')+' at '+g).join('; ')||'none')+'). Equal or one of '
+  +'them is a skin rather than a lighting.'
+  +(shared.length>ruled.length?' Unruled: '+shared.filter(g=>ruled.indexOf(g)<0).map(g=>byBg[g].join(' and ')+' at '+g).join('; '):''));
+ const sets=new Set(names.map(n=>[lit[n].bg,lit[n].panel,lit[n].ink,lit[n].edge,lit[n].accent].join('|').toUpperCase()));
+ ok(sets.size===declared,declared+' lightings and '+sets.size+' distinct surface sets: none is another one\'s skin');
  const inks=new Set(names.map(n=>lit[n].ink));
  ok(inks.size>=2,'and the ink moves with them, got '+inks.size+' distinct');
  /* the accent is one value across every lighting but snow, which deepens it
