@@ -1,5 +1,7 @@
 # What's running
 
+**Source AI: 10 of 12. The live server accepts the model's replies, ticked on a real run. 18 Dec, evening.** Live check on the new warm voice, 30 typed turns over 15 cases: the server accepted 24 of 24 model replies, and the app showed 20 of 24 (83 percent, target 80). Both safety turns got the safety line with no model request. The 4 held lines were held by the app's own fact check (the words "makes you" and a feeling word the person never said), which is working as designed. Open: the lines shown are accurate but bare, and none of the 20 asked a question, so a server prompt fix for curious questions is being built on a branch. Two items still open: the measured baseline of how it talks (to be re-run on the new voice) and voice timing, which sits at 3.79 s typical against 2.0 s, with a speed pass running now.
+
 **Talk loop, four defects from the technical director's report: fixed and tested. 18 Dec, night. Team's pick on each, open to his correction.**
 
 - **The red bar now says why a written reply failed.** It used to say "The written reply did not arrive" for everything. Now one short sentence per kind: "timed out", "was refused", or "The server could not be reached". Hover or tap the bar for the server's own reason (for example: a claim was not copied word for word from the reply). A server refusal is no longer counted as "offline".
