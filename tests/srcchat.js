@@ -313,7 +313,7 @@ require('./net.js').guardBrowser(browser);
   /* move on, and a reply after it */
   await movedOn(p);
   const e = await look(p);
-  ok(e.move === 'pass' && e.rows.filter(x => x.cls === 'src-tn-now')[0].say.indexOf('Cool.') === 0, 'Move on says "Cool." and the ask folds to its ring');
+  ok(e.move === 'pass' && e.rows.filter(x => x.cls === 'src-tn-now')[0].say.indexOf('Sure, we can move on.') === 0, 'Move on says "Sure, we can move on." and the ask folds to its ring');
   await say(p, 'Afraid, afraid, afraid.');
   const f = await look(p);
   /* 31 October. This read "after Move on it says nothing more, however much
@@ -350,7 +350,7 @@ require('./net.js').guardBrowser(browser);
   ok(g.keys.join(',') === 'asked,bands,imprints,lex,t,text', 'the entry keeps exactly what a box entry keeps: ' + g.keys.join(','));
   ok(JSON.stringify(g.x.asked) === JSON.stringify(parity) && g.x.asked.every(q => Object.keys(q).sort().join(',') === 'a,k,seat'),
     'what Source AI asked is a kind, a seat and what the person did, and nothing else: ' + JSON.stringify(g.x.asked));
-  ok(!/You wrote|It lands|Cool\.|What are we writing|Why there/.test(g.json), 'no line Source AI said is anywhere on the record');
+  ok(!/You wrote|It lands|Cool\.|Sure, we can move on|What are we writing|Why there/.test(g.json), 'no line Source AI said is anywhere on the record');
   ok(g.chat === 1 && g.text === '', 'the thread goes with the entry: one row, the opener, on the next');
 
   /* the same entry written straight into ST_TEXT asks the same thing and
@@ -452,7 +452,7 @@ require('./net.js').guardBrowser(browser);
     await asking(q);
     await q.evaluate(t => srcTurnCommit(t), "I don't want to talk about it anymore"); await q.waitForTimeout(120);
     const mv = await q.evaluate(() => ({ passed: SRC_PASSED, last: SRC_CHAT.filter(x => x.w === 'src').pop().q, log: SRC_LOG.map(r => r.moved) }));
-    ok(mv.passed && mv.last === 'Cool.' && mv.log.some(Boolean), 'asking to stop in words is Move on: "Cool.", and the entry keeps that the person moved on, ' + JSON.stringify(mv));
+    ok(mv.passed && mv.last === 'Sure, we can move on.' && mv.log.some(Boolean), 'asking to stop in words is Move on: "Cool.", and the entry keeps that the person moved on, ' + JSON.stringify(mv));
     await q.cx.close();
     q = await open(browser, 1600, 1000);
     await q.evaluate(t => srcTurnCommit(t), 'I just want to vent'); await q.waitForTimeout(80);
@@ -641,7 +641,7 @@ require('./net.js').guardBrowser(browser);
     const out = await run(q, ['I was afraid all night.', 'Still afraid.', 'No more questions.', 'Afraid, afraid, afraid.', 'I am still afraid.']);
     const st = await q.evaluate(() => ({ passed: SRC_PASSED, move: srcTurn(STR.heard, { typed: true, passed: SRC_PASSED }).move }));
     ok(oneEach(out) && st.passed && st.move === 'pass', 'after Move on every turn still gets one Source AI turn: ' + brief(out));
-    ok(out[2].rows[0] === 'Cool.' && out.slice(3).every(x => x.rows.every(r => r.indexOf('?') < 0 && r !== 'Cool.')),
+    ok(out[2].rows[0] === 'Sure, we can move on.' && out.slice(3).every(x => x.rows.every(r => r.indexOf('?') < 0 && r !== 'Sure, we can move on.')),
       'it says "Cool." once, and after that it listens and asks nothing: ' + brief(out));
     await q.cx.close();
     /* a turn that is only talk after Move on, then more story: "Cool." and
@@ -650,7 +650,7 @@ require('./net.js').guardBrowser(browser);
     const o2 = await run(r, ['I was afraid all night.', 'Still afraid.', 'No more questions.', 'Can you hear me?', 'Afraid again.']);
     const notes = await r.evaluate(() => [...document.querySelectorAll('#stsrc .src-note')].map(n => n.textContent).filter(t => /Nothing more asked/.test(t)).length);
     const rows2 = await srcRows(r);
-    ok(oneEach(o2) && rows2.filter(x => x === 'Cool.').length === 1 && /hear you/.test(o2[3].rows[0]) && o2[4].rows[0].indexOf('?') < 0,
+    ok(oneEach(o2) && rows2.filter(x => x === 'Sure, we can move on.').length === 1 && /hear you/.test(o2[3].rows[0]) && o2[4].rows[0].indexOf('?') < 0,
       'after Move on a check that it hears is answered as one, and "Cool." is never said again: ' + brief(o2) + ', notes ' + notes);
     await r.cx.close();
   }
@@ -702,7 +702,7 @@ require('./net.js').guardBrowser(browser);
     await say(p,'You can ask questions again.'); const r=await snap();
     ok(a.pause&&!a.vent&&!a.pass&&a.last==='I’ll just listen.','temporary listening is not permanent vent: '+JSON.stringify(a));
     ok(b.pause&&b.last&&!b.last.includes('?'),'ordinary turns stay quiet during temporary listening');
-    ok(d.pause&&d.last==='Okay. No advice.'&&q.pause&&q.last==='Okay. You can leave that unanswered.'&&q.verdicts===b.verdicts,'individual declines do not reject evidence or clear a listening hold');
+    ok(d.pause&&d.last==='Okay, no advice. I’ll just listen.'&&q.pause&&q.last==='Sure. You can leave that unanswered.'&&q.verdicts===b.verdicts,'individual declines do not reject evidence or clear a listening hold');
     ok(!r.pause&&!r.vent&&!r.pass&&r.last==='Okay.','explicit resume acknowledges without a new question');
     await say(p,'No more questions.'); await say(p,'You can ask questions again.'); const z=await snap();
     ok(z.pass&&!z.pause&&z.last==='I’ll keep listening.','temporary resume cannot undo final Move on');
@@ -1626,11 +1626,11 @@ require('./net.js').guardBrowser(browser);
     await u.evaluate(t => srcTurnCommit(t), 'You feel useless when nobody calls.'); await u.waitForTimeout(80);
     const c1 = await u.evaluate(() => SRC_CHAT.filter(r => r.w === 'src').map(r => ({ q: r.q, key: r.key })));
     const cl = c1[c1.length - 1] || {};
-    ok(cl.q === 'You said “You feel useless”. What do you mean by that?' && /^clar\|/.test(cl.key || ''),
+    ok(cl.q === 'You said “You feel useless”. What does that mean for you?' && /^clar\|/.test(cl.key || ''),
       'with only an unclear feeling in it, Source AI asks whose it is, in the family\'s own line about the person\'s own words: ' + JSON.stringify(cl));
     await u.evaluate(t => srcTurnCommit(t), 'I mean me, mostly.'); await u.waitForTimeout(80);
     const c2 = await u.evaluate(() => SRC_CHAT.filter(r => r.w === 'src').map(r => r.q));
-    ok(c2.filter(x => /What do you mean by that\?/.test(x)).length === 1, 'and it asks that once: ' + JSON.stringify(c2));
+    ok(c2.filter(x => /What does that mean for you\?/.test(x)).length === 1, 'and it asks that once: ' + JSON.stringify(c2));
     ok(!u.errs.length, 'no page errors: ' + u.errs.join(' | '));
     await u.cx.close();
   }
@@ -1807,7 +1807,7 @@ require('./net.js').guardBrowser(browser);
     ok(valid(attribution)&&attribution.rows[2].line==='She asked if you were tired.',
       'reported question retains the pronoun without guessing its referent: '+JSON.stringify(attribution));
     const social=await replay(['Hi.','How are you?',"I don't know yet."]);
-    ok(valid(social)&&/thanks for asking/i.test(social.rows[1].line)&&social.rows[2].line==='You don’t know yet.'&&!social.rows[2].line.includes('?'),
+    ok(valid(social)&&/thanks for asking/i.test(social.rows[1].line)&&social.rows[2].line==='You don’t know yet, and that’s okay.'&&!social.rows[2].line.includes('?'),
       'social courtesy and uncertainty receive relevant nonprompting replies: '+JSON.stringify(social));
     const correct=await replay(['I feel tense when the phone rings.',"No, that doesn't fit.",'I want to leave that unanswered.']);
     ok(valid(correct)&&correct.rows[1].key==='act|reject'&&/drop|set.*down/i.test(correct.rows[1].line)&&correct.rows[1].verdicts>correct.rows[0].verdicts&&correct.rows[2].key==='act|decline_question'&&!correct.rows[2].scope.passed&&correct.rows[2].verdicts===correct.rows[1].verdicts,

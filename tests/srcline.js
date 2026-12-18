@@ -147,7 +147,7 @@ const GOOD=[
  ['I was afraid all night.','Thank you for setting me straight. Commit keeps your words here with the story, on this device.','SRC_VSTAT fix'],
  ['I was afraid all night.','I hear you.','SRC_HEARD'],
  ['I was afraid all night.','What did you do?','SRC_FAMILY behaviour'],
- ['No.','Okay. You can leave that unanswered.','after a no, the decline answered'],
+ ['No.','Sure. You can leave that unanswered.','after a no, the decline answered'],
  /* the two the page gate caught the door holding on its first run */
  ['Thanks for listening.','Understood.','SRC_HEARD, one word, which the grade read as 20.2'],
  ['You already said that.','You\u2019re right, I said that already.','SRC_ACT_SAY, agreeing is not a label']];

@@ -37810,7 +37810,7 @@ function srcVoiceEvidenceBus(report,opts){
    went in. The two clarification lines and "What does that let you avoid?"
    are kept word for word, because they are here to be seen failing. */
 var SRC_FAMILY=[
- {family:'clarification', need:'unclear', dim:null, q:'What do you mean by that?'},
+ {family:'clarification', need:'unclear', dim:null, q:'What does that mean for you?'},
  {family:'clarification', need:'unclear', dim:null, q:'What part feels uncertain?'},
  {family:'behaviour', dim:'behaviour', q:'What did you do?'},
  {family:'agency', need:'behaviour', dim:'goal', q:'What would you rather be doing?'},
@@ -38142,7 +38142,8 @@ function srcRestate(ctx,target){
   dim:SRC_RESTATE.dim, target:target||null},ctx);}
 /* SOURCE AI ASKS WHOSE IT IS, the CLARIFY family chosen by Source AI itself,
    29 November, TASKS.md SK2's second half. The family's own line, "What do
-   you mean by that?", word for word, after the person's own stretch said
+   you mean by that?" until 18 December and "What does that mean for you?"
+   since, word for word, after the person's own stretch said
    back, the one the page's aside already quotes ("you feel useless"). Only
    when the ledger says the unclear word is material (out.clarify): it is
    the only feeling in the conversation, so nothing else is being asked

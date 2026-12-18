@@ -70,7 +70,7 @@ const TURNS = [
 
 /* SRC_HEARD, SRC_QUIET_HEARD and SRC_SPACE in ui/storyui.js: lines that say
    nothing about what was just said */
-const CANNED = /^(?:I hear you|I’m with you|Okay|Got it|I’m following|Understood|I hear what you’re saying|I’m here|I’m listening)\.?$/;
+const CANNED = /^(?:I hear you|I’m with you|Okay|Got it|I’m following|Understood|I hear what you’re saying|I’m here|I’m listening|Thanks for telling me|Okay, I’ve got that|I’m following you|Thanks for sharing that|I’m listening\. Say as much as you want)\.?$/;
 const PARROT = /^You said “[^”]+”\.?$/;
 const isQ = q => /\?\s*$/.test(q || '');
 /* a reply that takes the fear as the person's own: their word back as theirs,
