@@ -1,5 +1,11 @@
 # What's running
 
+**CQX item 4 of the build queue: shipped, pushed. 18 Dec, night.** Board moved 6 of 8 to 7 of 8. That finishes items 1 to 4, this seat's half of tonight's queue.
+
+- **The avatar stops showing a pattern the person said "Not me" to (item 4).** The avatar's Connections list only read the onboarding mirror's yes and no. A "Not me" given in the Journal was never read there, so the avatar kept listing that pattern as a live, unconfirmed connection. It now reads the Journal answers too, with the same rule as item 1: the last answer at each body spot, across all entries, wins. A rejected pattern is no longer listed when browsing a spot; it is counted, not silently dropped. A later yes brings it back. Failing tests first. `024e87daf`.
+- **Pick shipped as a default, open to your correction:** when every pattern at a spot was turned down, the Connections box says "No personal connections recorded at this seat." That line was already there; it reads a little flat when the person did answer. Rewording it is a copy call, so it was not guessed.
+- Gates on the pushed build: avatargraph 43/43, avatargraph-runtime 13/13, avatargraph-ui-contract 7/7, engine 9509/0, evidence 451/0, trace 500/0, cqx 34/0, srcline 191/0, srcmodel 213/0, srctalk2 250/0, loop 53/0, daily 482/0, tracesummary 258/0, journalclaims 12/12, engine host free, products match source.
+
 **CQX items 1, 2 and 3 of the build queue: shipped, pushed. 18 Dec, night.** Board moved 3 of 8 to 6 of 8.
 
 - **A no now sticks across entries (item 1).** Before this, a "Not me" only lasted for the entry it was given in. The next day the same body spot was a fresh guess again, and the live model could offer it back. Now the last answer at each spot, across every entry, holds: a no stays a no until the person says yes again. Proven first with a test that failed on the old build. `fcd53569d`.
