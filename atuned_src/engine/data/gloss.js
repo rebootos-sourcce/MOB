@@ -599,6 +599,14 @@ function unpackAll(){
     and the law entry above waits on IQ_STEM as well */
  if(typeof SI!=='undefined')
   t['laws of moral integrity']='The Laws of Moral Integrity are '+SI.length+' ways of behaving, and each one you keep blocks one way your body gets pulled into stress.';
+ /* THE CQ RING'S THREE WORDS, CQX item 7, 18 December (cqSuff and CQ_SUFF,
+    engine/compute.js). Keyed by the word itself under suff:, so the ring asks
+    for the sentence of the word it is showing and the two cannot drift. The
+    count is read off SI, never typed. */
+ if(typeof SI!=='undefined'){
+  t['suff:nothing answered']='Nothing answered means none of the '+SI.length+' laws has an answer yet, so there is no CQ to show.';
+  t['suff:not enough yet']='Not enough yet means fewer than half of the '+SI.length+' laws have an answer, and CQ shows once all of them do.';
+  t['suff:nearly enough']='Nearly enough means at least half of the '+SI.length+' laws have an answer, and CQ shows once all of them do.';}
  /* the nine feelings, as the ends of the nine axes */
  if(typeof CHILD!=='undefined')
   CHILD.forEach(function(c){

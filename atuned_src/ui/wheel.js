@@ -544,7 +544,32 @@ function solCore(r,base){
   g.font='500 '+big.toFixed(1)+'px Inter, system-ui, sans-serif';
   /* a percent, 17 October, percent phase 2: fmtPct('cq'), the registry's
      form, so the core says what the ring at the foot of the stage says */
-  g.fillText(fmtPct('cq',r.CQ), CX, CY+big*0.30);
+  /* THE FIGURE WAITS FOR THE LAST LAW, CQX item 7, 18 December (cqSuff,
+     engine/compute.js, says why). While a law is open the core says how much
+     is in, never under the product's eleven pixel floor. Its meaning is the
+     core's hover (ui/ui.js, h.k core), not a line beside it. */
+  /* MEASURED ON THE FIRST CUT, AND IT FAILED TWICE. Set in the figure's own
+     colour the word vanished: with no tier yet that colour is the sphere's
+     own, so it was red on red. And set on one line at the floor it ran past
+     the sphere at both widths. So it is ink, as the scale line under a figure
+     is, on one line or two, fitted inside the sphere, and where two lines at
+     eleven pixels still do not fit, a phone's smallest core, it is the dash
+     and the word stays on the hover. */
+  var su=cqSuff(r);
+  if(su.show)g.fillText(fmtPct('cq',r.CQ), CX, CY+big*0.30);
+  else{
+   var sp=su.word.lastIndexOf(' '), wl=null, wz=0, wide=cr0*1.6, tall=cr0*1.3;
+   [[su.word],sp>0?[su.word.slice(0,sp),su.word.slice(sp+1)]:[su.word]].some(function(L){
+    for(var z=Math.max(11,big*0.42);z>=11;z-=.5){
+     g.font='500 '+z.toFixed(1)+'px Inter, system-ui, sans-serif';
+     var mw=0; L.forEach(function(x){mw=Math.max(mw,g.measureText(x).width);});
+     if(mw<=wide&&z*1.2*L.length<=tall){wl=L;wz=z;return true;}}
+    return false;});
+   if(!wl){wl=['\u2013'];wz=Math.max(15,big*0.6);}
+   g.fillStyle=rgba(INK(),.92);
+   g.font='500 '+wz.toFixed(1)+'px Inter, system-ui, sans-serif';
+   var y0=CY-(wl.length-1)*wz*0.6+wz*0.36;
+   wl.forEach(function(x,j){g.fillText(x, CX, y0+j*wz*1.2);});}
   /* THE SCALE, ALWAYS. A bare 51 in the middle of a figure is the exact
      defect the number law exists for. It is drawn only when there is room
      for it to be legible, which is the eleven pixel floor the rest of the

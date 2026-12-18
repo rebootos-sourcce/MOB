@@ -353,6 +353,36 @@ function cqSpan(){
  var of=SINAMES.length, answered=SINAMES.filter(lawIn).length;
  return {lo:cqSum(), hi:cqSum(10), answered:answered, of:of,
   complete:answered===of, enough:answered*2>=of};}
+/* ============================================================
+   THE CQ FIGURE WAITS FOR THE LAST LAW. CQX build queue item 7, 18 December
+   (WHATS-RUNNING.md, the R009 review's design lane): "the CQ figure stays
+   hidden while any of the 21 laws is unread; the ring shows sufficiency words
+   instead."
+
+   WHY, MEASURED AGAINST WHAT IS ALREADY HERE. An open law counts nothing
+   against a fixed 210 (cqSum above), so a partial CQ is a floor, not a
+   reading: cqSpan says the finished figure can land anywhere from lo to hi,
+   and with one law answered at ten that is 5 to 100. The rail ring printed
+   that floor as a percent beside the words "20 laws to answer", which is a
+   number that reads as a grade on someone who has not finished being asked.
+   The tier word was already gated this way (tier is null until complete);
+   this is the figure catching up with the word.
+
+   THREE WORDS, READ OFF THE SAME HALF cqSpan's enough draws, so the words and
+   the drill's "not enough answers to give a range" can never disagree about
+   where enough begins. Nothing answered; under half, not enough yet; half or
+   more, nearly enough. Each word's meaning is in engine/data/gloss.js under
+   suff:, reached on hover and tap, never printed beside the ring.
+
+   r is a reading compute() made, read for answered and complete only, so a
+   reading from any profile answers for that profile and nothing global is
+   read. show is true only once every law is in. Pure. */
+var CQ_SUFF={none:'Nothing answered', few:'Not enough yet', near:'Nearly enough'};
+function cqSuff(r){
+ var of=SINAMES.length, n=(r&&typeof r.answered==='number'&&isFinite(r.answered))?r.answered:0;
+ if(r&&r.complete===true)return {show:true, k:'read', word:null, answered:n, of:of};
+ var k=n<=0?'none':(n*2<of?'few':'near');
+ return {show:false, k:k, word:CQ_SUFF[k], answered:n, of:of};}
 /* WHAT A RELEASE WRITES INTO THE LAWS. keys are the patterns of new ground the
    meter has just recorded, so a rerun passes none and moves nothing. Each key's
    address names a seat, and every answered law at that seat counts them. A law
