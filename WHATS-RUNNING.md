@@ -1,5 +1,15 @@
 # What's running
 
+**Harmonic: 12 of 12, all three held items shipped as the team's pick, open to his correction. 18 Dec, night.** He ruled no blockers, so the three items held for his call shipped with a pick each:
+
+- **A tone for every stack level.** Tap, click or press Enter on a rung of the Chain (right rail) and it plays: a pattern plays its addresses' notes, an address its one note. The hertz is in the rung's hover. Team's pick, open to correction.
+- **A tone for every address.** A press on a Body map address already played its note (since 4 Dec); its hover now says the hertz beside fetter, nerve and weight. Same note as the press, read from the same table. Team's pick, open to correction.
+- **Energy body connections.** New Body map key, **Nerve paths**, off at the start, centred under the 3 by 3 overlay square. On, it draws every cited nerve path between addresses (the anatomy table built 11 Dec), as lines, never fills, brighter where an address on it holds charge. Hover one: its nerve, the addresses it joins, which hold charge. Nothing is written to the profile. Team's pick, open to correction: it is named Nerve paths, the word the address hover already used, because "Energy body" is already the Avatar's tier four layer.
+- **Open question closed by pick: charge sets the tone, not clarity**, same as the Field hum. A pattern's notes are as loud as the charge each holds, and its hertz is where they centre by charge. The Avatar signature keeps clarity. Flipping it is one line in `levelTone` (`engine/harmonic.js`).
+- Failing tests first: `tests/harmtone.js` (new, headless) failed on the build before this change (engine had no `levelTone`), `tests/harmtonepage.js` (new, real Chromium, real mouse and Enter presses) threw on it.
+- Gates on this build: harmtone 18/0, harmtonepage 20/0, engine 9575/0, chordfunc 22/0, insightread 447/0, insightrail 82/0, srcline 191/0, srclinepage 25/0, nocaption 40/0, unpack 828/0, sound 144/0, insharm 46/0, collide 972/0, funnel 326/0, boot 29/0, statuspage 391/0, monitor all surfaces render, voice objections no new finding, engine host free. FUNCTIONAL_HERE
+- **Found, not mine, not fixed:** `tests/design.js` reads 258 passed, 4 failed on this build and the same 258 and the same 4 on the build before it (Avatar classes with no CSS, Avatar 33px controls, a default ease and a stray 0.18s on `st-qrl-btn`).
+
 **Source AI listening and talk: both live measurements run, on your yes. Neither item ticks. Board stays 9 of 11 (the monitoring tick below is its own seat's). 18 Dec, night.** Real numbers, from the live server, not a stand-in.
 
 - **The live server refuses every model reply. This is the finding that matters.** 49 of 49 replies on the live run came back `invalid_schema`. Checked with one more request: the server itself answers "OpenAI answered outside the claims contract" (error 502). The app then shows its own on-device line, so nobody gets model replies today. The fix is on the server (reboot-os, the talk route's claims check), not in this repo.

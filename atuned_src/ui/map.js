@@ -1652,7 +1652,7 @@ var BM={mode:'pattern',variant:'A',amode:'A4',brush:6,face:'front',
     charge as heat, opens on as a fourth, 22 November: the request was to
     turn the heat map into this map, and a heat map one press away is the
     unreachable layer over again (bmChargeRebuild). */
- ov:{on:{addr:1,masks:1,sab:1,cx:0,hy:0,sup:0,flow:0,heat:1}},hubs:[]};
+ ov:{on:{addr:1,masks:1,sab:1,cx:0,hy:0,sup:0,flow:0,heat:1,npath:0}},hubs:[]};
 
 /* ---------- the figure, built once, the first time the map is shown ----------
    Not at load: the page opens on the Field, and nothing here is wanted until
@@ -2374,13 +2374,20 @@ function bmNervePathsAt(ids){
  return (BMG&&BMG.npath||[]).filter(function(q){return ids.some(function(id){return q.ids[id];});});}
 function bmDrawNervePaths(g,vs){
  var L=BMG.npath;if(!L||!L.length)return;
- var C=BM.conn||{}, hp=BM.hoverPlace, px=1/BM.pa.cam.z;
- if(!BM.ov.on.addr&&!C.on&&!hp)return;
+ var C=BM.conn||{}, hp=BM.hoverPlace, hn=BM.hoverNpath, px=1/BM.pa.cam.z, NP=!!BM.ov.on.npath;
+ if(!BM.ov.on.addr&&!C.on&&!hp&&!NP)return;
  vs.forEach(function(v){bmTf(g);g.lineCap='round';g.lineJoin='round';
   L.forEach(function(q){
-   var lit=(hp&&hp.ids.some(function(id){return q.ids[id];}))||(C.on&&Object.keys(q.ids).some(function(id){return C.ids[id];}));
-   if(!BM.ov.on.addr&&!lit)return;
-   var X=function(x){return (v?100-x:x)+bmVX(v);}, a=lit?.95:.26, w=(lit?1.8:.8)*px;
+   var lit=(hp&&hp.ids.some(function(id){return q.ids[id];}))||(C.on&&Object.keys(q.ids).some(function(id){return C.ids[id];}))
+    ||(NP&&hn&&hn.np===q.np);
+   if(!BM.ov.on.addr&&!lit&&!NP)return;
+   /* THE NERVE PATHS SWITCH, 18 December: on, every cited path is drawn
+      where the faint .26 under the addresses could barely be found, a path
+      through an address holding charge stronger than one through none, so
+      the network reads as carrying something or not. Still a line and never
+      a fill, and lit (pointed at, or its address pointed at) still wins. */
+   var held=NP&&!lit&&Object.keys(q.ids).some(function(id){return BY[id]&&(BY[id].sq||0)>0;});
+   var X=function(x){return (v?100-x:x)+bmVX(v);}, a=lit?.95:NP?(held?.78:.5):.26, w=(lit?1.8:NP?1.25:.8)*px;
    /* LIT IS LIFTED TOWARD WHITE AND CASED. In the class colour alone a lit
       vagus was the same blue as the figure's own autonomic nerves under it,
       and on the first screenshot the sympathetic trunk lit along the spine
@@ -3165,7 +3172,33 @@ function bmPick(sx,sy){var G=BMG,pi=bmPanAt(sx),w=bmS2W(sx,sy,pi),v=null;
   for(var ni=G.nerv[v].length-1;ni>=0;ni--){var nn=G.nerv[v][ni];
    if(nn.k!=='seat'&&nn.k!=='flow'&&Object.prototype.hasOwnProperty.call(SONIFY_NERVE_ROWS,nn.nm)&&ctx.isPointInStroke(nn.p,w[0],w[1])){nerve=nn;break;}}
   ctx.restore();}
- return {w:w,pi:pi,v:v,x:x,y:y,reg:reg,cell:cell,place:place,sab:sab,hub:hub,nerve:nerve};}
+ /* A NERVE PATH IS A TARGET ONLY WHILE ITS SWITCH IS ON, and below every
+    other one, so turning it on never takes a press or a hover from an
+    address, a hub, a line or a nerve. At any zoom, unlike the nerves above,
+    because the switch is what asked for the paths to be found. */
+ var npath=null;
+ if(!place&&!hub&&!sab&&!nerve&&BM.ov.on.npath&&BM.mode!=='pain'&&G.probe&&G.probe.isPointInStroke){
+  var pc=G.probe;pc.save();pc.setTransform(1,0,0,1,0,0);pc.lineWidth=7/BM.pan[pi].cam.z;
+  (G.npath||[]).forEach(function(q){if(npath)return;var p2=bmNpathP2(q,v);if(p2&&pc.isPointInStroke(p2,w[0],w[1]))npath=q;});
+  pc.restore();}
+ return {w:w,pi:pi,v:v,x:x,y:y,reg:reg,cell:cell,place:place,sab:sab,hub:hub,nerve:nerve,npath:npath};}
+/* one path's curve on one view, in world units, built once and kept on it:
+   the figure and the paths are constants. The same X the drawing uses. */
+function bmNpathP2(q,v){
+ if(typeof Path2D==='undefined')return null;
+ q.p2=q.p2||[];
+ if(!q.p2[v]){var X=function(x){return (v?100-x:x)+bmVX(v);}, P=new Path2D();
+  P.moveTo(X(q.pts[0].x),q.pts[0].y);
+  q.bez.forEach(function(b){P.bezierCurveTo(X(b[0]),b[1],X(b[2]),b[3],X(b[4]),b[5]);});
+  q.p2[v]=P;}
+ return q.p2[v];}
+/* what a path says on hover: its nerve, the addresses it joins, which of them
+   hold charge, and what a nerve path is, from the meaning table. Which, by
+   name, and never "2 of 3": a count against a total reads as a score */
+function bmNpathSay(q){
+ var ids=Object.keys(q.ids).map(Number), nm=function(i){var n=BY[i]; return !n?String(i):/_Unnamed$/.test(n.k)?'an address with no name yet':n.k;};
+ var held=ids.filter(function(i){return BY[i]&&(BY[i].sq||0)>0;});
+ return 'Joins '+ids.map(nm).join(', ')+'. '+(held.length?'Charge held at '+held.map(nm).join(', ')+'.':'Nothing held.')+' '+unpackOf('nerve path');}
 
 /* ---------- the tooltip is the product's one, handed the canvas ----------
    Placed off the picture, as the Field's are, at the height of the mark:
@@ -3186,10 +3219,21 @@ function bmPlaceTip(p){
    /* 99 and 108 carry n null since 12 December, no real structure, and
       String(null) printed the word null into the hover. No structure, no
       segment */
-   return n.k+' · '+(n.c||'no fetter')+(n.n?' · '+String(n.n).toLowerCase():'')+' · '+fmtPct('weight',n.sq||0);}).join('. ')
+   return n.k+' · '+(n.c||'no fetter')+(n.n?' · '+String(n.n).toLowerCase():'')+' · '+fmtPct('weight',n.sq||0)+bmToneSay(id);}).join('. ')
    /* the thin lines that light when this is pointed at say what they are
       here, the unpack rule's hover, by the nerve's own name */
-   +bmNervePathSay(p.ids)};}
+   +bmNervePathSay(p.ids)
+   /* and what the hertz means, once under every line that carries one */
+   +(p.ids.some(function(id){return !!bmToneSay(id);})?'. '+unpackOf('tone'):'')};}
+/* THE ADDRESS'S TONE, IN ITS HOVER, 18 December: "a tone for every address",
+   the team's pick on the no blockers ruling. A press already plays it
+   (bmSonPress, since 4 December); this says which note that was, the same
+   one, read through levelTone (engine/harmonic.js) in the register the
+   release plays, so the hover and the sound cannot name two numbers. */
+function bmToneSay(id){
+ if(typeof levelTone!=='function')return '';
+ var t=null; try{t=levelTone(BM.r,{kind:'addr',i:id},sonifyMode());}catch(e){t=null;}
+ return t?' · '+Math.round(t.hz)+' Hz':'';}
 function bmNervePathSay(ids){
  var nm=[];bmNervePathsAt(ids).forEach(function(q){if(nm.indexOf(q.np.nm)<0)nm.push(q.np.nm);});
  return nm.length?'. Nerve '+(nm.length===1?'path':'paths')+': '+nm.join('; '):'';}
@@ -3282,15 +3326,17 @@ function bmWire(){
   BM.hoverMask=mh?mh.getAttribute('data-bmmask'):null;
   BM.hoverMaskSab=mh?mh.getAttribute('data-bmmasksab'):null;
   BM.hoverHub=pk.hub||null;
-  var tk=pk.hub?'h'+pk.hub.k+pk.hub.o.nm:pk.place?'p'+BMG.places.indexOf(pk.place)+':'+pk.v:pk.sab?'s'+pk.sab.nm:'';
+  BM.hoverNpath=pk.npath||null;
+  var tk=pk.hub?'h'+pk.hub.k+pk.hub.o.nm:pk.place?'p'+BMG.places.indexOf(pk.place)+':'+pk.v:pk.sab?'s'+pk.sab.nm:pk.npath?'n'+pk.npath.np.nm:'';
   if(tk!==BM.tipKey){BM.tipKey=tk;
    if(pk.hub)bmTip({t:pk.hub.o.nm,b:bmHubSay(pk.hub),x:p[0],y:p[1]});
    else if(pk.place)bmTip(Object.assign(bmPlaceTip(pk.place),{x:p[0],y:p[1]}));
    else if(pk.sab)bmTip({t:pk.sab.nm,b:(pk.sab.dir>0?'Loading':'Releasing')+', at a weight of '+fmtPct('chain',pk.sab.T)+'.',x:p[0],y:p[1]});
+   else if(pk.npath)bmTip({t:pk.npath.np.nm,b:bmNpathSay(pk.npath),x:p[0],y:p[1]});
    else bmTip(null);}
   BM.dirty=true;});
  sv.addEventListener('pointerleave',function(){
-  BM.hoverReg=null;BM.hoverCell=null;BM.hoverPlace=null;BM.hoverMask=null;BM.hoverMaskSab=null;BM.hoverHub=null;if(BM.hoverFrom!=='rail')BM.hoverSab=null;
+  BM.hoverReg=null;BM.hoverCell=null;BM.hoverPlace=null;BM.hoverNpath=null;BM.hoverMask=null;BM.hoverMaskSab=null;BM.hoverHub=null;if(BM.hoverFrom!=='rail')BM.hoverSab=null;
   BM_SON_AT=null;BM_SON_WIRE=null;BM.tipKey='';bmTip(null);BM.dirty=true;});
  sv.addEventListener('pointercancel',function(){BM.drag=null;BM_SON_AT=null;BM_SON_WIRE=null;});
  sv.addEventListener('pointerup',function(e){
@@ -3971,7 +4017,14 @@ var BMOVTOK='--ink:#EFEDE8;--mid:#B4B0A8;--dim:#94908A;--accent:#7EB8D4;--edge-2
    Clusters and Networks, KV's names, are retired with the rows they named;
    the keys, their switches and their store are unchanged. */
 var BMOV=[{k:'body',nm:'The body',ls:['addr','heat','pain']},{k:'cover',nm:'The cover',ls:['flow','masks','sab']},
- {k:'ladder',nm:'The ladder',ls:['cx','hy','sup']}];
+ {k:'ladder',nm:'The ladder',ls:['cx','hy','sup']},
+ /* THE NERVE PATHS, A ROW OF ONE, CENTRED, 18 December: "energy body
+    connections", the team's pick on the no blockers ruling. A tenth key in
+    any of the three rows breaks the square he ruled on 29 November, so it
+    stands alone under it, on the rail's centre line (.bm-rail .fb-grp is
+    already centred), the same gap above it as between every row, which
+    keeps the column symmetrical about its axis. It starts off. */
+ {k:'nerves',nm:'The nerves',ls:['npath']}];
 var BMOVL={
  addr:{nm:FB_BYK.addresses.nm,ic:FB_BYK.addresses.ic,tip:FB_BYK.addresses.tip},
  masks:{nm:'Masks',ic:'M4 7.5h16v4.5a8 8 0 01-16 0zM8.2 11.4h2.6M13.2 11.4h2.6',
@@ -3996,7 +4049,13 @@ var BMOVL={
     also the mark the Insight rail heads its Super complexes with
     (stkGlyphOf): one concept, one mark */
  sup:{nm:FB_BYK.character.nm,ic:FB_BYK.character.ic,
-  tip:'Where two hyper complexes join. Each is a mark with a line out to every address under it.'}};
+  tip:'Where two hyper complexes join. Each is a mark with a line out to every address under it.'},
+ /* two rings joined by a curve, ring not fill: two addresses and the nerve
+    that runs between them. The name is the one the address hover already
+    prints for these lines ("Nerve path: Vagus nerve", bmNervePathSay), so
+    one concept is one word on the key and in the hover. */
+ npath:{nm:'Nerve paths',ic:'M6.5 19.5a2.3 2.3 0 100-4.6 2.3 2.3 0 100 4.6zM17.5 9.1a2.3 2.3 0 100-4.6 2.3 2.3 0 100 4.6zM8.3 15.6c1.2-3.6 3.4-6 7.4-7.7',
+  tip:unpackOf('nerve path')}};
 function bmOvOn(k){return k==='pain'?BM.mode==='pain':!!BM.ov.on[k];}
 /* the ring and the pill. The four the Field has are the Field's numbers. */
 function bmOvVals(r){
@@ -4017,6 +4076,14 @@ function bmOvVals(r){
  V.flow=(r&&!r.unread&&sp>=0.005)?{p:sp*100,v:fmtPct('flow',sp),c:'var(--accent)',
   m:'Ring and number: flow, the share of charge that passes every point, '+fmtPct('flow',sp)+'.'}
   :{p:0,v:dash,c:'var(--accent)',m:(r&&!r.unread)?'Ring and number: flow. Nothing passes every point yet.':'Nothing read yet.'};
+ /* how much of the network is carrying something: the paths with at least
+    one address holding charge, of all the cited paths (nerveLinks) */
+ var nl=(typeof nerveLinks==='function')?nerveLinks(r):[], nh=nl.filter(function(x){return x.held>0;}).length;
+ V.npath=(r&&!r.unread&&nl.length)?{p:nh/nl.length*100,v:String(nh),c:bmRgba(BMC.auto,1),
+  /* never a count against a total (his objection CO-05 and CO-31, the
+     voice gate's count-against-total): a reading is not a score */
+  m:'Ring and number: the nerve paths that run through an address holding charge, '+nh+'.'}
+  :{p:0,v:dash,c:bmRgba(BMC.auto,1),m:'Nothing read yet.'};
  Object.keys(V).forEach(function(k){if(V[k])V[k].p=clamp(+V[k].p||0,0,100);});
  return V;}
 /* THE OVERLAYS LEFT THE WELL FOR THE LEFT RAIL, 27 November, his words:

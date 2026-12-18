@@ -9374,6 +9374,13 @@ var UNPACK_BASE={
     the sentence says whose. */
  'plexus':'A plexus is a bundle of nerves that meet and branch out at one place in your body.',
  'seat tone':'Hz counts how many times a note shakes in one second, and sound healers gave this point its note, so nothing in your body is measured to get it.',
+ /* 18 December, the Harmonic module's last three items (engine/harmonic.js
+    levelTone and nerveLinks): a press on a Chain rung or a Body map address
+    plays its tone and the hover says the hertz, and the Body map's Nerve
+    paths switch draws the cited nerves between addresses. One sentence each,
+    reached on hover, tap and focus, never printed beside the thing. */
+ 'tone':'A press plays this note, Hz is how many times it shakes each second, a pattern\'s notes are as loud as their charge, and sound healers chose them, not your body.',
+ 'nerve path':'A nerve path is a real nerve that runs between two or more of your addresses, drawn the way an anatomy atlas shows it, and it is brighter where those addresses hold charge.',
  'codex page':'The codex is the book this instrument is built on, and this number is the page this point comes from.',
  /* Two of the seven places a seat is found on the skin are anatomy words,
     printed on the same two lines. The other five are already plain. */
@@ -45413,6 +45420,101 @@ function ahsVoices(sig,ceil){
   .filter(function(v){return v.amp>0;});}
 
 /* ============================================================
+   THE TONE OF ONE STACK LEVEL, AND OF ONE ADDRESS, 18 December. Two of the
+   last three items of the Harmonic module: "a tone for every stack level"
+   and "a tone for every address". chordOf already worked out a number for
+   both and no screen asked it, and the board held them for the owner's call
+   on where a tone is shown and whether clarity or charge sets it. He ruled
+   no blockers, so the team's pick ships, open to his correction: a press on
+   a Chain rung or a Body map address plays it, and its hover says the hertz.
+
+   CHARGE SETS THE TONE, the pick on the open question, and the reason it is
+   not chordOf's number. chordOf weighs each address by its clarity squared,
+   which is the Avatar's reading, the light that shows through. A level
+   pressed on the Chain is pressed because of what it still holds, and the
+   Field hum already reads charge for its loudness (insHarmWeighField, ui/
+   insharm.js), so this weighs each note by the charge its addresses hold:
+   sq/10, summed over the leaves that sound that note. Measured on James's
+   Micromanager the two numbers differ, which tests/harmtone.js holds (CH).
+
+   WHAT PLAYS IS sonifyScope's AND NOTHING ELSE: the distinct register notes
+   of the level's leaves, or their seat anchors past SONIFY_SCOPE_CAP. A mean
+   tone is a reading and never a carrier (chordOf's own rule), so hz is the
+   number the hover prints and the carriers, each with its share w of the
+   charge, are what sounds. A level whose leaves hold no charge at all, which
+   a live pattern never is but a hand built one can be, splits evenly rather
+   than going silent, and its hz is then the plain mean of its notes.
+
+   An address is one note at full weight: its register's, exactly.
+
+   null, never a guess, for an unknown mode, an address that does not exist,
+   a pattern the reading does not hold, and a pattern with no reading or an
+   unread one. An address needs no reading.
+   READ ONLY: nothing here writes into r, a node, a setting or the profile.
+   ============================================================ */
+function levelSq(r,i){
+ var j=-1; for(var x=0;x<NODES.length;x++)if(NODES[x].i===i){j=x;break;}
+ if(j<0)return 0;
+ var v=Array.isArray(r&&r.SQ)&&r.SQ.length===NODES.length?r.SQ[j]:NODES[j].sq;
+ return clamp(+v||0,0,10);}
+function levelTone(r,sel,mode){
+ if(!sel||typeof sel!=='object')return null;
+ if(mode!=='linear'&&mode!=='harmonic')return null;
+ /* an address's note is a constant of the figure and needs no reading: the
+    Body map draws its addresses on a blank profile too, and their hover
+    says the same hertz there as on a loaded one */
+ if(sel.kind==='addr'){
+  var one=Number.isInteger(sel.i)?sonifyRegister({kind:'address',id:sel.i},mode):null;
+  if(!one||typeof one.hz!=='number'||!isFinite(one.hz))return null;
+  return {key:'address:'+sel.i, kind:'address', hz:one.hz, carriers:[{hz:one.hz, source:one.source, w:1}]};}
+ if(!r||r.unread)return null;
+ if(!{sab:1,cx:1,hy:1,sup:1}[sel.kind]||typeof sel.nm!=='string')return null;
+ var o=insFind(r,sel.kind,sel.nm); if(!o)return null;
+ var sc=sonifyScope({kind:sel.kind,nm:sel.nm},r,mode);
+ if(!sc||sc.kind!=='group'||!sc.carriers.length)return null;
+ var ids=sonifyPatternIds(o), anchors=sc.carriers[0].source==='seat-anchor';
+ /* the note a leaf sounds in this scope: its register's, or its seat's
+    anchor when the scope fell back to anchors */
+ var noteOf=function(i){
+  if(anchors){var c=BY[i]?sonifySeatCarrier(BY[i].b):null; return c?c.hz:null;}
+  var g=sonifyRegister({kind:'address',id:i},mode); return g?g.hz:null;};
+ var w=sc.carriers.map(function(c){
+  return ids.reduce(function(a,i){return a+(noteOf(i)===c.hz?levelSq(r,i)/10:0);},0);});
+ var tot=w.reduce(function(a,x){return a+x;},0), n=sc.carriers.length, hz=0;
+ var carriers=sc.carriers.map(function(c,j){var s=tot>0?w[j]/tot:1/n; hz+=c.hz*s;
+  return {hz:c.hz, source:c.source, w:s};});
+ return {key:sc.key, kind:'group', hz:Math.round(hz*100)/100, carriers:carriers};}
+
+/* ============================================================
+   THE NERVE PATHS AS CONNECTIONS, 18 December, the third item: "energy body
+   connections". No screen drew one and the board held it for the owner's
+   call on what a connection looks like. The team's pick, open to his
+   correction: a connection is a real nerve that runs between two or more
+   addresses, which is exactly what NERVEPATH (engine/data/nervepath.js)
+   already holds, each with a cited atlas page and guide points, and the Body
+   map shows every one of them behind a switch that starts off.
+
+   NOT A STRAIGHT LINE BETWEEN TWO ADDRESSES THAT SHARE A NERVE NAME. The
+   anatomy skill rules that wrong ("real nerves curve along a known course"),
+   and NERVEGAP lists the real relationships no page read gives a guide point
+   for. So nothing is inferred here: the addresses are the cited waypoints'
+   own, in the path's order, once each, and a NERVEGAP pair is never one.
+
+   held is how many of them hold charge in r, and sq the most any one holds,
+   both 0 with no reading, so the switch can say how much of the network is
+   carrying something. Derived, read only, written nowhere.
+   ============================================================ */
+function nerveLinks(r){
+ var live=r&&!r.unread;
+ return NERVEPATH.map(function(p){
+  var ids=[];
+  p.w.forEach(function(q){var id=typeof q==='number'?q:(q.id!=null?q.id:q.at);
+   if(Number.isInteger(id)&&ids.indexOf(id)<0)ids.push(id);});
+  var sq=0, held=0;
+  if(live)ids.forEach(function(i){var v=levelSq(r,i); if(v>0)held++; if(v>sq)sq=v;});
+  return {nm:p.nm, k:p.k, ids:ids, held:held, sq:sq};});}
+
+/* ============================================================
    The engine is DOM free. In a browser these are globals on the
    concatenated script. In node the same file is requireable, so the
    engine can be tested headlessly and shared with Atuned through the
@@ -45561,7 +45663,7 @@ if(typeof module!=='undefined'&&module.exports){
                   DOMAINS:DOMAINS, ARCH:ARCH, ARCH_CREDIT:ARCH_CREDIT, SI:SI, SINAMES:SINAMES, MASKS:MASKS, MASKS_READ:MASKS_READ,
                   BANDS:BANDS, PAL:PAL, ROOTD:ROOTD, ROOTCOL:ROOTCOL, AFFIN:AFFIN,
                   PRACTICE:PRACTICE, EXPR:EXPR, PMBANDS:PMBANDS, FLOWSEAT:FLOWSEAT, seatHz:seatHz, releaseRegister:releaseRegister, FIELDHZ:FIELDHZ, REGISTER_LO:REGISTER_LO, REGISTER_HI:REGISTER_HI, sonifyRegister:sonifyRegister, sonifyGroup:sonifyGroup, sonifyLink:sonifyLink, sonifyPatternIds:sonifyPatternIds, sonifyPatternKey:sonifyPatternKey, sonifyThread:sonifyThread, sonifyEnvelope:sonifyEnvelope, sonifyAddressKey:sonifyAddressKey, sonifyNerve:sonifyNerve, sonifyBand:sonifyBand, sonifyScope:sonifyScope, SONIFY_SCOPE_CAP:SONIFY_SCOPE_CAP,
-                  /* the Avatar harmonic signature, AVF-07 */AHS_ALG:AHS_ALG, AHS_Q:AHS_Q, ahsSha256:ahsSha256, ahsLargestRemainder:ahsLargestRemainder, ahsOf:ahsOf, ahsSc:ahsSc, ahsNow:ahsNow,
+                  /* the Avatar harmonic signature, AVF-07 */AHS_ALG:AHS_ALG, AHS_Q:AHS_Q, ahsSha256:ahsSha256, ahsLargestRemainder:ahsLargestRemainder, ahsOf:ahsOf, ahsSc:ahsSc, ahsNow:ahsNow, levelTone:levelTone, levelSq:levelSq, nerveLinks:nerveLinks,
                   /* and its milestone lines and Play voices, AVF-17 and AVF-18 */AHS_CAUSAL:AHS_CAUSAL, AHS_SAY_MAX:AHS_SAY_MAX, AHS_SAY_RISE:AHS_SAY_RISE, ahsSay:ahsSay, ahsVoices:ahsVoices,
                   /* and the move across a release, AVF-39 */ahsMove:ahsMove,
                   TEACHER_PRACTICE:TEACHER_PRACTICE, BECOMING:BECOMING, becomingOf:becomingOf, becomingSteps:becomingSteps,
