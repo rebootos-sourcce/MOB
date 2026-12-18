@@ -27,7 +27,7 @@
       "KPI dashboard",
       "A first baseline"
     ]},
-    {"name": "Source AI listening and talk", "status": "building", "done": 9, "total": 11, "was": 8, "since": "2026-12-18", "now": true, "items": [
+    {"name": "Source AI listening and talk", "status": "building", "done": 9, "total": 12, "was": 8, "since": "2026-12-18", "now": true, "items": [
       "Knows when it is ready, and retries",
       "Reads what kind of turn it is",
       "Checks every claim against evidence",
@@ -37,8 +37,21 @@
       "One Source identity, in plain words",
       "Fuller replies grounded in context",
       "Tests, monitoring and cost limits",
+      "The live server accepts the model's replies",
       "A measured baseline of how it talks",
       "Voice timing, fast and interruptible"
+    ]},
+    {"name": "Talk test panel in the app", "status": "building", "done": 0, "total": 3, "since": "2026-12-18", "items": [
+      "Plain model button, no rules",
+      "Rules only button",
+      "Full route button, with the real voice"
+    ]},
+    {"name": "Spoken body location", "status": "building", "done": 0, "total": 5, "since": "2026-12-18", "now": true, "items": [
+      "Reads side, height and front or back",
+      "Finds the nearest of the 108 addresses",
+      "Opens the address and fills the Summary",
+      "Goes through the story path into the record",
+      "Shares the graph's selection"
     ]},
     {"name": "Imprints show the sentence, not just the pill", "status": "live", "done": 1, "total": 1},
     {"name": "CQX, Source AI at full quality", "status": "live", "done": 8, "total": 8, "was": 7, "since": "2026-12-18", "now": true, "items": [

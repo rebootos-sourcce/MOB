@@ -109,6 +109,7 @@ The four classes:
 - `SOUND-MAP.md`: build product of `node tools/soundmap.js`; re-run, never edit
 - `reviews/AD-mark-stack.md`: the mark, final direction
 - `docs/briefs/earcons-note.md`: what sound can and cannot do
+- `docs/design/atuned_design_system.html`: the design system and creative brief, creative director down: every approved colour, type, icon, component and motion ruling (rules 1 to 150), with open items marked open. Ships with the production bundle as its brief. Not linked from the app
 
 **Research, independent of the build**
 - `RESEARCH-somatics.md`: what the product can honestly claim about somatics
