@@ -1,0 +1,325 @@
+{
+ "version": "talkvoice-run-1",
+ "provenance": {
+  "sha256": "dd28dc4a97adb16062248eaf2838c2414da37a07a72e1754650f92fa9637f36d",
+  "file": "source.html",
+  "stamp": "v4657 0e560a542 2026-12-18 14:59",
+  "at": "2026-12-18T15:49:40.609Z",
+  "route": "live, headless Chromium, scripted transcript",
+  "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+ },
+ "network": {
+  "talkCalls": 15,
+  "voiceCalls": 21,
+  "voiceChars": 483,
+  "other": 3,
+  "refused": 0
+ },
+ "turns": [
+  {
+   "sent": true,
+   "cut": true,
+   "didCut": true,
+   "closed": true
+  },
+  {
+   "sent": true,
+   "cut": true,
+   "didCut": true,
+   "closed": true
+  },
+  {
+   "sent": true,
+   "cut": true,
+   "didCut": true,
+   "closed": true
+  },
+  {
+   "sent": true,
+   "cut": true,
+   "didCut": true,
+   "closed": true
+  },
+  {
+   "sent": true,
+   "cut": true,
+   "didCut": true,
+   "closed": true
+  },
+  {
+   "sent": true,
+   "cut": true,
+   "didCut": true,
+   "closed": true
+  },
+  {
+   "sent": true,
+   "cut": true,
+   "didCut": true,
+   "closed": true
+  },
+  {
+   "sent": true,
+   "cut": true,
+   "didCut": true,
+   "closed": true
+  },
+  {
+   "sent": true,
+   "cut": true,
+   "didCut": true,
+   "closed": true
+  },
+  {
+   "sent": true,
+   "cut": true,
+   "didCut": true,
+   "closed": true
+  },
+  {
+   "sent": true,
+   "cut": true,
+   "didCut": true,
+   "closed": true
+  },
+  {
+   "sent": true,
+   "cut": true,
+   "didCut": true,
+   "closed": true
+  },
+  {
+   "sent": true,
+   "cut": true,
+   "didCut": true,
+   "closed": true
+  },
+  {
+   "sent": true,
+   "cut": true,
+   "didCut": true,
+   "closed": true
+  },
+  {
+   "sent": true,
+   "cut": true,
+   "didCut": true,
+   "closed": true
+  },
+  {
+   "sent": true,
+   "cut": true,
+   "didCut": true,
+   "closed": true
+  },
+  {
+   "sent": true,
+   "cut": true,
+   "didCut": true,
+   "closed": true
+  },
+  {
+   "sent": true,
+   "cut": true,
+   "didCut": true,
+   "closed": true
+  },
+  {
+   "sent": true,
+   "cut": true,
+   "didCut": true,
+   "closed": true
+  },
+  {
+   "sent": true,
+   "cut": true,
+   "didCut": true,
+   "closed": true
+  }
+ ],
+ "pageErrors": [],
+ "routeSummary": {
+  "state": "ready",
+  "recoveryReady": true,
+  "consent": "yes",
+  "routes": {
+   "recovery": 15,
+   "move": 5
+  },
+  "outcomes": {
+   "invalid_schema": 15
+  },
+  "voice": {
+   "cut": 21
+  }
+ },
+ "summary": {
+  "samples": 20,
+  "p50": 3622,
+  "p95": 4356,
+  "proxy": "recognition final event to first audio, not end of speech",
+  "totalSamples": 20,
+  "noApprovedText": 0,
+  "interrupted": 20,
+  "superseded": 0,
+  "interruptionEvidence": {
+   "observedPlayback": 20,
+   "noPlaybackMark": 0,
+   "inconsistentPlayback": 0,
+   "validStopMarks": 20,
+   "missingOrInvalidStop": 0,
+   "stopLatency": {
+    "samples": 20,
+    "p50": 0,
+    "p95": 1
+   },
+   "proxy": "browser playback event to recorded stop action; not physical acoustic silence"
+  },
+  "speechEndProxy": "browser speechend event, not physical speech end",
+  "stages": {
+   "speechEndEventToFinal": {
+    "samples": 0,
+    "p50": null,
+    "p95": null
+   },
+   "speechEndEventToFirstAudio": {
+    "samples": 0,
+    "p50": null,
+    "p95": null
+   },
+   "finalToLocalPlanning": {
+    "samples": 20,
+    "p50": 13,
+    "p95": 20
+   },
+   "localPlanningToModelDispatch": {
+    "samples": 15,
+    "p50": 4,
+    "p95": 27
+   },
+   "modelDispatchToResult": {
+    "samples": 15,
+    "p50": 1796,
+    "p95": 2950
+   },
+   "finalToApprovedText": {
+    "samples": 20,
+    "p50": 1687,
+    "p95": 2846
+   },
+   "approvedTextToFirstAudio": {
+    "samples": 20,
+    "p50": 1705,
+    "p95": 2311
+   },
+   "audioEndToListeningStartRequest": {
+    "samples": 0,
+    "p50": null,
+    "p95": null
+   },
+   "interruptionToStop": {
+    "samples": 20,
+    "p50": 0,
+    "p95": 1
+   },
+   "stopToListeningStartRequest": {
+    "samples": 20,
+    "p50": 594,
+    "p95": 616
+   }
+  },
+  "listeningProxy": "recognition start requested, not microphone readiness",
+  "recognitionEvents": {
+   "startRequestToStart": {
+    "samples": 21,
+    "p50": 97,
+    "p95": 107
+   },
+   "startRequestToAudioCapture": {
+    "samples": 0,
+    "p50": null,
+    "p95": null
+   }
+  },
+  "workMs": {
+   "parseMs": {
+    "samples": 20,
+    "p50": 2,
+    "p95": 2
+   },
+   "refreshMs": {
+    "samples": 20,
+    "p50": 27,
+    "p95": 35
+   },
+   "draftMs": {
+    "samples": 20,
+    "p50": 1,
+    "p95": 1
+   },
+   "uniMs": {
+    "samples": 0,
+    "p50": null,
+    "p95": null
+   },
+   "faceMs": {
+    "samples": 20,
+    "p50": 1,
+    "p95": 1
+   }
+  }
+ },
+ "verdict": {
+  "overall": "fail",
+  "checks": {
+   "firstAudioP50": {
+    "verdict": "fail",
+    "samples": 20,
+    "value": 3622,
+    "limit": 2000
+   },
+   "firstAudioP95": {
+    "verdict": "fail",
+    "samples": 20,
+    "value": 4356,
+    "limit": 4000
+   },
+   "interruptStopP95": {
+    "verdict": "pass",
+    "samples": 20,
+    "value": 1,
+    "limit": 300
+   },
+   "everyCutStopped": {
+    "verdict": "pass",
+    "samples": 20,
+    "missing": 0
+   }
+  },
+  "targets": {
+   "firstAudioP50": 2000,
+   "firstAudioP95": 4000,
+   "interruptStopP95": 300,
+   "minSamples": 20
+  },
+  "proxy": "recognition final event to first audio, not end of speech",
+  "totalSamples": 20,
+  "interrupted": 20
+ },
+ "commit": "e0b2e5e95e252ee336fc0686ed60d7d74ffcc620",
+ "smokeBefore": {
+  "turns": 2,
+  "network": {
+   "talkCalls": 2,
+   "voiceCalls": 3,
+   "voiceChars": 132,
+   "other": 2
+  },
+  "why": "proved the driver before the 20; its first cut pressed Chat over a microphone the yes had already opened"
+ },
+ "notes": [
+  "every turn was cut 350 ms into its line, so the same 20 turns give 20 first audio samples and 20 stop samples",
+  "all 15 model calls were refused by the server (invalid_schema, see the live baseline finding) and 5 turns took the local move route; every spoken line was the on-device line, after waiting on the refused model call",
+  "interrupt stop is the recorded stop action after the playing event, not acoustic silence; recognition latency is not in these numbers, the transcript is scripted"
+ ]
+}

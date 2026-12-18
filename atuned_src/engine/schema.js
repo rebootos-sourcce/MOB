@@ -1128,8 +1128,10 @@ function vRitual(errs,i,x){
    on the entry, this list did not name it, and the boot refused the record,
    "story.entries[0] may not carry ob". The closed set did its job, which is
    to refuse what nobody declared. The defect was a writer that shipped
-   without a rule here, so the rule now sits beside the list it extends. */
-var ENT_KEYS=['t','text','imprints','bands','lex','asked','ob','verdicts','placed','behave'];
+   without a rule here, so the rule now sits beside the list it extends.
+   reread, 18 December, is declared here before any host writes it for that
+   reason (vEntryReread, below; lexSweep, engine/relex.js). */
+var ENT_KEYS=['t','text','imprints','bands','lex','asked','ob','verdicts','placed','behave','reread'];
 /* WHAT ONBOARDING WRITES, read off obCommit in ui/onboard.js and nowhere else:
 
      pick    which of OB_STARTS the person picked, by position, or null
@@ -1303,10 +1305,12 @@ function vEntry(errs,i,x){
     it, so a missing one is corruption rather than an older record. */
  var tx=vStr(errs,path+'.text',x.text);
  if(tx!==null)q.text=tx;
- /* the count the entry reported when it was committed, printed beside the
-    date. Not recomputed from the text: the sniffer has moved since the oldest
-    of these were written, and recomputing would rewrite what the person was
-    told at the time. */
+ /* the count the entry's last reading found, printed beside the date. The
+    boundary never recomputes it. Since 18 December it is not only what the
+    commit found: lexSweep (engine/relex.js) reads an entry again when the
+    lexicon has moved and replaces this and bands in place, on the owner's
+    ruling, and keeps what the commit found in reread.was, so what the person
+    was told at the time is still on the record. */
  q.imprints=0;
  var im=vRange(errs,path+'.imprints',x.imprints,0,1e6);
  if(im!==null)q.imprints=im;
@@ -1374,7 +1378,45 @@ function vEntry(errs,i,x){
  if(x.behave!==undefined){
   var bh=vEntryBehave(errs,path+'.behave',x.behave);
   if(bh)q.behave=bh;}
+ /* READ AGAIN UNDER A NEWER LEXICON, 18 December. Missing stays missing:
+    vEntryReread says why. */
+ if(x.reread!==undefined){
+  var rr=vEntryReread(errs,path+'.reread',x.reread,x.lex);
+  if(rr)q.reread=rr;}
  return q;}
+/* THE RE-READ, written by lexSweep (engine/relex.js) and by nothing else: at,
+   when it was last read again; n, how many times; was, the reading the commit
+   made, {lex, imprints, bands}, lex null for an entry from before the stamp.
+   Missing is an entry never read again, which is most of them, and reads as
+   that. A key it does not name is refused by name, and so is a re-read with
+   no lex beside it, because a re-read always stamps the lexicon that made it:
+   an entry claiming the one without the other is not one this product wrote. */
+var REREAD_KEYS=['at','n','was'], REREAD_WAS_KEYS=['lex','imprints','bands'];
+function vEntryReread(errs,path,x,lex){
+ if(!x||typeof x!=='object'||Array.isArray(x)){errs.push(path+' is not an object'); return null;}
+ var bad=errs.length, out={};
+ vKeys(errs,path,x,REREAD_KEYS);
+ if(typeof lex!=='string')errs.push(path+' is present with no lex on the entry');
+ var at=vDate(errs,path+'.at',x.at); if(at!==null)out.at=at;
+ if(!NUM(x.n)||x.n!==Math.floor(x.n)||x.n<1||x.n>1e6)errs.push(path+'.n is not a count from 1: '+x.n);
+ else out.n=x.n;
+ var w=x.was;
+ if(!w||typeof w!=='object'||Array.isArray(w))errs.push(path+'.was is not an object');
+ else{
+  vKeys(errs,path+'.was',w,REREAD_WAS_KEYS);
+  var o={};
+  if(w.lex===null)o.lex=null;
+  else if(typeof w.lex!=='string'||!LEXV_RE.test(w.lex))errs.push(path+'.was.lex is not a lexicon version: '+w.lex);
+  else o.lex=w.lex;
+  var im=vRange(errs,path+'.was.imprints',w.imprints,0,1e6); if(im!==null)o.imprints=im;
+  o.bands={};
+  if(!w.bands||typeof w.bands!=='object'||Array.isArray(w.bands))errs.push(path+'.was.bands is not an object');
+  else Object.keys(w.bands).forEach(function(k){
+   if(!K2BAND[k]){errs.push(path+'.was.bands names no point: '+k); return;}
+   var v=vRange(errs,path+'.was.bands.'+k,w.bands[k],0,1e6);
+   if(v!==null)o.bands[k]=v;});
+  out.was=o;}
+ return errs.length>bad?null:out;}
 /* AN OLDER AVATAR GAINS WHAT THE BLANK CARRIES, round RB, and nothing it
    already holds is touched. Called where a record is filled, so a profile in
    memory from before this build reads like a new one. */
