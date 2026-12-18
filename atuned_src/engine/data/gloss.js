@@ -230,6 +230,22 @@ var UNPACK_BASE={
     the 21 laws added up (cqSum, engine/compute.js), and coherence is what
     that integrity holds up. The coherence sentence below is not touched. */
  'cq':'CQ is the Laws of Moral Integrity added up, the integrity that coherence is built on.',
+ /* SEEKQ IS SOURCE AI'S OWN DISCERNMENT, NEVER THE PERSON'S CQ. CQX review,
+    17 December (WHATS-RUNNING.md, build queue item 5): one word per concept,
+    so SeekQ is the name a person reads, CQ stays the measure of the laws, CQX
+    stays the internal contract and CQAI is retired in prose with its historical
+    tags left as they are (ui/storyui.js, engine/srctalk2.js). The open question
+    in DECISIONS.md, 18 December, item 1, is exactly the collision this ends:
+    "CQ operating at 100%" read as the person's score when he meant Source AI's
+    own reading. So the sentence binds the conduct and names no number, because
+    the review ruled the 100 is never printed beside a person's name.
+
+    WHAT WAS NOT RENAMED, AND WHY. Measured 18 December: no string a person
+    reads says CQAI or CQX, only comments and test tags do, so there was nothing
+    on a surface to move. "Source AI" is not an older internal name, it is his
+    own name for the voice and the mark (srcMark, ui/storyui.js), and renaming
+    it would be a ruling of his, not a display sweep. */
+ 'seekq':'SeekQ is how Source AI reads you, saying only what your own words back up and never bringing back a guess you said no to.',
  /* UP AND DOWN ON THE RELEASE, 1 December. The caption under the release's
     row said these two in print; he struck it, so they are reached here, on
     hover and tap, beside CQ and DQ, which already were. */
@@ -583,6 +599,14 @@ function unpackAll(){
     and the law entry above waits on IQ_STEM as well */
  if(typeof SI!=='undefined')
   t['laws of moral integrity']='The Laws of Moral Integrity are '+SI.length+' ways of behaving, and each one you keep blocks one way your body gets pulled into stress.';
+ /* THE CQ RING'S THREE WORDS, CQX item 7, 18 December (cqSuff and CQ_SUFF,
+    engine/compute.js). Keyed by the word itself under suff:, so the ring asks
+    for the sentence of the word it is showing and the two cannot drift. The
+    count is read off SI, never typed. */
+ if(typeof SI!=='undefined'){
+  t['suff:nothing answered']='Nothing answered means none of the '+SI.length+' laws has an answer yet, so there is no CQ to show.';
+  t['suff:not enough yet']='Not enough yet means fewer than half of the '+SI.length+' laws have an answer, and CQ shows once all of them do.';
+  t['suff:nearly enough']='Nearly enough means at least half of the '+SI.length+' laws have an answer, and CQ shows once all of them do.';}
  /* the nine feelings, as the ends of the nine axes */
  if(typeof CHILD!=='undefined')
   CHILD.forEach(function(c){

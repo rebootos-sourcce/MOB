@@ -1061,6 +1061,58 @@ function suite(T,E,ok,g){
    ok(row(read[1])&&row(read[1]).state==='unanswered','and the Not me as unanswered, not confirmed');}
  }
 
+ g('TG13c · the return check: one week after a release, did it come back (CQX item 3, 18 December)');
+ {
+  /* A release receipt (engine/capture.js) names its moment and its
+     addresses and nothing else. The return check reads the entries written
+     in the week after it, through the same reading the graph's own story
+     edges come from, and says per address whether it came back. Read only:
+     it writes nothing and moves no quotient. */
+  const P=worked(E); if(!P||typeof T.traceReturnCheck!=='function'){ok(false,'traceReturnCheck exists'); return;}
+  const ids=T.traceStoryIds(P), sid='story:'+ids[1];
+  const base=T.traceFromRecord(JSON.parse(J(P)));
+  const read=base.edges.filter(e=>e.from===sid&&e.edge==='supports'&&/^pattern:[0-9]+$/.test(e.to)).map(e=>+e.to.split(':')[1]);
+  const far=E.NODES.find(n=>read.indexOf(n.i)<0&&n.b==='Crown').i;
+  const R=(id,t,addr,o)=>Object.assign({id:'release_'+id,pid:P.id,t:t,origin:'release',addr:addr,lines:1,said:1,put:1,fresh:1,
+   halted:false,cq0:null,cq1:null,dq0:null,dq1:null,entry:null},o||{});
+  const rel=R('aaaa','2026-09-20T09:00:00.000Z',[read[0],far]);
+  const before=J(P);
+  const rows=T.traceReturnCheck(P,[rel],'2026-10-01T00:00:00.000Z');
+  const at=a=>rows.find(r=>r.addr===a)||{};
+  ok(at(read[0]).state==='came_back'&&J(at(read[0]).at)===J([ids[1]]),'an address the next entry reads again came back, citing that entry, got '+J(at(read[0])));
+  ok(at(far).state==='quiet','an address no entry of that week reads stayed quiet, got '+J(at(far)));
+  ok(at(far).due==='2026-09-27T09:00:00.000Z','the week is seven days from the release, got '+at(far).due);
+  ok(J(P)===before,'the record is read and never written');
+  /* before the week is out: a return already seen is a return, silence is not yet quiet */
+  const early=T.traceReturnCheck(P,[rel],'2026-09-22T00:00:00.000Z');
+  ok(early.find(r=>r.addr===read[0]).state==='came_back'&&early.find(r=>r.addr===far).state==='pending',
+   'a return inside the week is known at once, and silence is pending until the week ends, got '+J(early));
+  /* a week with no entry in it has nothing to read: unread, never quiet */
+  const none=T.traceReturnCheck(P,[R('bbbb','2026-09-25T09:00:00.000Z',[far])],'2026-10-05T00:00:00.000Z');
+  ok(none.length===1&&none[0].state==='unread','a week the person wrote nothing in is unread, not quiet, got '+J(none));
+  ok(T.traceReturnCheck(P,[R('cccc','2026-09-20T09:00:00.000Z',[far],{undone:'2026-09-20T10:00:00.000Z'})],'2026-10-01T00:00:00.000Z').length===0,
+   'an undone release has no return to check');
+  /* the person's no wins: a seat they declined on that entry is not a return */
+  const Q=JSON.parse(before);
+  Q.story.entries[1].verdicts=[{seat:E.B2K[E.NODES[read[0]].b],v:'no'}];
+  ok(T.traceReturnCheck(Q,[rel],'2026-10-01T00:00:00.000Z').find(r=>r.addr===read[0]).state==='quiet',
+   'an address at a seat the person said not me to on that entry does not count as a return');
+  /* into the graph, only when the caller hands the receipts in */
+  const G=T.traceFromRecord(JSON.parse(before),undefined,undefined,{receipts:[rel],now:'2026-10-01T00:00:00.000Z'});
+  const oc=G.nodes.filter(n=>n.type==='outcome');
+  ok(oc.length===2&&oc.every(n=>n.derived&&n.src==='inferred'),'each decided return is a derived outcome node, inferred, got '+J(oc));
+  const ok0=oc.find(n=>n.state==='came_back');
+  ok(ok0&&G.edges.some(e=>e.from===T.traceKey('outcome',ok0.id)&&e.edge==='measures'&&e.to==='pattern:'+read[0]),
+   'and it measures the pattern at its address');
+  ok(T.traceOrphans(G).missing.every(m=>m.type!=='outcome'),'an outcome that measures a pattern is not missing anything');
+  ok(G.refused.length===0,'nothing refused, '+J(G.refused));
+  ok(J(T.traceFromRecord(JSON.parse(before)).nodes)===J(base.nodes),'with no receipts handed in the graph is the one it always was');
+  const Gp=T.traceFromRecord(JSON.parse(before),undefined,undefined,{receipts:[rel],now:'2026-09-22T00:00:00.000Z'});
+  ok(Gp.nodes.filter(n=>n.type==='outcome').length===1,'a pending return is not an outcome yet');
+  const Gu=T.traceFromRecord(JSON.parse(before),undefined,undefined,{receipts:[R('bbbb','2026-09-25T09:00:00.000Z',[far])],now:'2026-10-05T00:00:00.000Z'});
+  ok(!Gu.nodes.some(n=>n.type==='outcome')&&Gu.gaps.some(x=>x.kind==='return_unread'),'an unread week is a gap, named, never an outcome');
+ }
+
  g('TG14 · privacy, and nothing thrown');
  {
   ok(E.OB_KEYS.indexOf('trace')<0,'the outbox has no key a graph could ride out on');

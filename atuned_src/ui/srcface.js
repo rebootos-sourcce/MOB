@@ -344,9 +344,15 @@
   /* UNPACK EVERY SYMBOL: the arc's number travels with the face's own
      meaning on hover, since the canvas prints no number of its own */
   const ARC='\nGold arc: coherence, mind, actions and body pointing the same way';
+  /* the arc's figure waits for the last law the way the rail ring's does,
+     CQX item 7 (cqSuff, engine/compute.js): the arc still turns with the
+     answers, and the hover names how much is in rather than a percent that
+     is only a floor */
+  const SU=(r&&!r.unread&&typeof cqSuff==='function')?cqSuff(r):null;
   KEY=TITLE+(CQ==null?(r&&!r.unread
     ?ARC+'. It is drawn once you answer the laws'
     :ARC+'. Not read yet')
+   :SU&&!SU.show?ARC+'. '+unpackOf(SU.word,'suff')
    /* a percent, as the Field tile prints the same figure: "of 100" is a
       count against a total, which reads as pass or fail, CO-05 */
    :ARC+'. Now '+Math.round(CQ)+' percent of the way round'

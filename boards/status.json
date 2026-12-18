@@ -41,14 +41,14 @@
       "Tests, monitoring and cost limits"
     ]},
     {"name": "Imprints show the sentence, not just the pill", "status": "live", "done": 1, "total": 1},
-    {"name": "CQX, Source AI at full quality", "status": "building", "done": 1, "total": 8, "was": 0, "since": "2026-12-18", "now": true, "items": [
+    {"name": "CQX, Source AI at full quality", "status": "building", "done": 7, "total": 8, "was": 6, "since": "2026-12-18", "now": true, "items": [
       "Intention wired into PULL and EX",
+      "SeekQ display rename and a gloss entry",
+      "The read only trace proposal adapter",
       "Correction precedence across entries",
       "The widened gate for claim labels",
       "The return check, one week after a release",
       "The avatargraph verdict reader",
-      "SeekQ display rename and a gloss entry",
-      "The read only trace proposal adapter",
       "Sufficiency words on the CQ ring"
     ]},
     {"name": "Awareness reads shadow", "status": "live", "done": 1, "total": 1},

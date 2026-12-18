@@ -11400,6 +11400,22 @@ var UNPACK_BASE={
     the 21 laws added up (cqSum, engine/compute.js), and coherence is what
     that integrity holds up. The coherence sentence below is not touched. */
  'cq':'CQ is the Laws of Moral Integrity added up, the integrity that coherence is built on.',
+ /* SEEKQ IS SOURCE AI'S OWN DISCERNMENT, NEVER THE PERSON'S CQ. CQX review,
+    17 December (WHATS-RUNNING.md, build queue item 5): one word per concept,
+    so SeekQ is the name a person reads, CQ stays the measure of the laws, CQX
+    stays the internal contract and CQAI is retired in prose with its historical
+    tags left as they are (ui/storyui.js, engine/srctalk2.js). The open question
+    in DECISIONS.md, 18 December, item 1, is exactly the collision this ends:
+    "CQ operating at 100%" read as the person's score when he meant Source AI's
+    own reading. So the sentence binds the conduct and names no number, because
+    the review ruled the 100 is never printed beside a person's name.
+
+    WHAT WAS NOT RENAMED, AND WHY. Measured 18 December: no string a person
+    reads says CQAI or CQX, only comments and test tags do, so there was nothing
+    on a surface to move. "Source AI" is not an older internal name, it is his
+    own name for the voice and the mark (srcMark, ui/storyui.js), and renaming
+    it would be a ruling of his, not a display sweep. */
+ 'seekq':'SeekQ is how Source AI reads you, saying only what your own words back up and never bringing back a guess you said no to.',
  /* UP AND DOWN ON THE RELEASE, 1 December. The caption under the release's
     row said these two in print; he struck it, so they are reached here, on
     hover and tap, beside CQ and DQ, which already were. */
@@ -11753,6 +11769,14 @@ function unpackAll(){
     and the law entry above waits on IQ_STEM as well */
  if(typeof SI!=='undefined')
   t['laws of moral integrity']='The Laws of Moral Integrity are '+SI.length+' ways of behaving, and each one you keep blocks one way your body gets pulled into stress.';
+ /* THE CQ RING'S THREE WORDS, CQX item 7, 18 December (cqSuff and CQ_SUFF,
+    engine/compute.js). Keyed by the word itself under suff:, so the ring asks
+    for the sentence of the word it is showing and the two cannot drift. The
+    count is read off SI, never typed. */
+ if(typeof SI!=='undefined'){
+  t['suff:nothing answered']='Nothing answered means none of the '+SI.length+' laws has an answer yet, so there is no CQ to show.';
+  t['suff:not enough yet']='Not enough yet means fewer than half of the '+SI.length+' laws have an answer, and CQ shows once all of them do.';
+  t['suff:nearly enough']='Nearly enough means at least half of the '+SI.length+' laws have an answer, and CQ shows once all of them do.';}
  /* the nine feelings, as the ends of the nine axes */
  if(typeof CHILD!=='undefined')
   CHILD.forEach(function(c){
@@ -19447,6 +19471,36 @@ function cqSpan(){
  var of=SINAMES.length, answered=SINAMES.filter(lawIn).length;
  return {lo:cqSum(), hi:cqSum(10), answered:answered, of:of,
   complete:answered===of, enough:answered*2>=of};}
+/* ============================================================
+   THE CQ FIGURE WAITS FOR THE LAST LAW. CQX build queue item 7, 18 December
+   (WHATS-RUNNING.md, the R009 review's design lane): "the CQ figure stays
+   hidden while any of the 21 laws is unread; the ring shows sufficiency words
+   instead."
+
+   WHY, MEASURED AGAINST WHAT IS ALREADY HERE. An open law counts nothing
+   against a fixed 210 (cqSum above), so a partial CQ is a floor, not a
+   reading: cqSpan says the finished figure can land anywhere from lo to hi,
+   and with one law answered at ten that is 5 to 100. The rail ring printed
+   that floor as a percent beside the words "20 laws to answer", which is a
+   number that reads as a grade on someone who has not finished being asked.
+   The tier word was already gated this way (tier is null until complete);
+   this is the figure catching up with the word.
+
+   THREE WORDS, READ OFF THE SAME HALF cqSpan's enough draws, so the words and
+   the drill's "not enough answers to give a range" can never disagree about
+   where enough begins. Nothing answered; under half, not enough yet; half or
+   more, nearly enough. Each word's meaning is in engine/data/gloss.js under
+   suff:, reached on hover and tap, never printed beside the ring.
+
+   r is a reading compute() made, read for answered and complete only, so a
+   reading from any profile answers for that profile and nothing global is
+   read. show is true only once every law is in. Pure. */
+var CQ_SUFF={none:'Nothing answered', few:'Not enough yet', near:'Nearly enough'};
+function cqSuff(r){
+ var of=SINAMES.length, n=(r&&typeof r.answered==='number'&&isFinite(r.answered))?r.answered:0;
+ if(r&&r.complete===true)return {show:true, k:'read', word:null, answered:n, of:of};
+ var k=n<=0?'none':(n*2<of?'few':'near');
+ return {show:false, k:k, word:CQ_SUFF[k], answered:n, of:of};}
 /* WHAT A RELEASE WRITES INTO THE LAWS. keys are the patterns of new ground the
    meter has just recorded, so a rerun passes none and moves nothing. Each key's
    address names a seat, and every answered law at that seat counts them. A law
@@ -22117,6 +22171,11 @@ var TRACE_RULES=[
  ['evidence','supports','outcome','15'],
  ['evidence','contradicts','outcome','12, negative evidence'],
  ['outcome','measures','goal','15 and 18, measured_by'],
+ /* the return check, CQX item 3, 18 December (traceReturnCheck, below):
+    what the week after a release showed at its address. measures and never
+    produces: a quiet week after a release is the order things happened in,
+    not proof the release did it */
+ ['outcome','measures','pattern','35, the return check: whether an address came back in the week after a release'],
  /* section 18: the protocol carries a release and a reframe */
  ['protocol','requires','release','18, and 8: a release step calls the release engine'],
  ['protocol','requires','reframe','18'],
@@ -22266,8 +22325,8 @@ var TRACE_NEEDS={
   why:'a practice event is produced by a ritual, and nothing produced this one'}],
  evidence:[{dir:'out',edges:['supports','contradicts'],types:['pattern','behavior','outcome'],
   why:'evidence is about something, and this bears on nothing'}],
- outcome:[{dir:'out',edges:['measures'],types:['goal'],
-  why:'an outcome measures progress against a goal, and this measures none'}],
+ outcome:[{dir:'out',edges:['measures'],types:['goal','pattern'],
+  why:'an outcome measures progress against a goal, or what a week did at an address, and this measures neither'}],
  goal:[{dir:'out',edges:['requires'],types:['behavior'],
   why:'a goal decomposes into observable behaviour, and this one has none'}],
  impression:[{dir:'in',edges:['produces'],types:['story'],
@@ -23226,7 +23285,67 @@ function traceStorySupportReadEdges(g,p){
  });
 }
 
-function traceFromRecord(p,intents,reading){
+/* ============================================================
+   THE RETURN CHECK, CQX item 3, 18 December. The build queue's words: "one
+   week after a release, did it come back", fed to the graph as an outcome.
+
+   WHAT IT READS. A release receipt (engine/capture.js) names its moment and
+   its addresses and carries no words, and the entries the person wrote in
+   the seven days after it. Each address is read through parseStoryEntry
+   under the record's own soul, the reading the graph's story edges come
+   from, so a return and a story edge can never disagree about where an
+   entry landed. A seat the person said not me to on that entry is not a
+   return, and a held entry (srcSafe) is read for nothing, the same two
+   rules the story edges keep.
+
+   FOUR ANSWERS, EACH A PERSON COULD CHECK BY READING THEIR OWN ENTRIES.
+     came_back  an entry in the week reads at the address again. Known the
+                moment that entry exists, before the week is out.
+     quiet      the week is over, entries were written in it, and none of
+                them reads at the address.
+     pending    the week is not over and nothing has come back yet.
+     unread     the week is over and nothing was written in it. Silence in
+                a week nobody wrote in is not quiet, it is no evidence, and
+                it is never counted as either.
+
+   READ ONLY, and that is the whole contract. It writes nothing, not the
+   record, not the receipts, not the field, and no quotient reads it: CQ and
+   DQ move only on what moved them before. Receipts are handed in, never
+   fetched, because they live in the bound store and not on the record
+   (rcptOf), and this file does not reach for the store. Pure. */
+var TRACE_RETURN_MS=7*86400000;
+function traceReturnCheck(p,receipts,now){
+ var out=[];
+ if(!p||typeof p!=='object'||!Array.isArray(receipts))return out;
+ var nowMs=(typeof now==='string')?Date.parse(now):NaN; if(isNaN(nowMs))nowMs=new Date().getTime();
+ var rel=receipts.filter(function(r){
+  return r&&typeof r==='object'&&typeof r.t==='string'&&!isNaN(Date.parse(r.t))&&!r.undone&&
+   Array.isArray(r.addr)&&(typeof p.id!=='string'||r.pid===p.id);});
+ if(!rel.length)return out;
+ var ents=(p.story&&Array.isArray(p.story.entries))?p.story.entries:[], ids=traceStoryIds(p);
+ var reads=traceWithSoul(p,function(){
+  return ents.map(function(e){
+   if(!e||typeof e.text!=='string'||typeof e.t!=='string'||isNaN(Date.parse(e.t))||srcSafe(e.text))return null;
+   var at={}, dec=storyDeclinedSeats(e.verdicts);
+   try{parseStoryEntry(e).imprints.forEach(function(x){
+    if(x&&BY[x.node]&&!dec[B2K[BY[x.node].b]])at[x.node]=1;});}catch(err){return null;}
+   return {ms:Date.parse(e.t), at:at};});});
+ rel.forEach(function(r){
+  var t0=Date.parse(r.t), due=t0+TRACE_RETURN_MS, end=Math.min(due,nowMs);
+  var seen=reads.filter(function(x){return x&&x.ms>t0&&x.ms<=end;}).length;
+  r.addr.forEach(function(a){
+   if(!BY[a])return;
+   var hits=[];
+   reads.forEach(function(x,i){if(x&&x.ms>t0&&x.ms<=end&&x.at[a])hits.push(ids[i]);});
+   out.push({rcpt:r.id, addr:a, t:r.t, due:new Date(due).toISOString(),
+    state:hits.length?'came_back':(nowMs<due?'pending':(seen?'quiet':'unread')), at:hits, seen:seen});});});
+ return out;}
+
+/* o, CQX item 3: {receipts, now}, the return check's inputs. Handed in by a
+   screen that draws a graph and never by the day's seal (dlySeal reads a
+   graph with no reading and no receipts), so no stored day holds an outcome
+   and TRACE_ALG keeps its number, the same reason it kept it for the chain. */
+function traceFromRecord(p,intents,reading,o){
  var g=traceNew(); g.alg=TRACE_ALG; g.lex=LEX_VERSION;
  g.gaps=[]; g.stops=[]; g.refused=[]; g.restated=[]; g.unchecked={};
  var ix=traceIx(g);
@@ -23367,6 +23486,23 @@ function traceFromRecord(p,intents,reading){
   var pk=node('pattern',gr.node,'known',tracePatternAttrs(gr.node));
   if(rk&&pk)edge(rk,'addresses',pk,'observed',{derived:true, w:gr.lines,
    why:gr.lines+' line'+(gr.lines===1?'':'s')+' opened at this address down this channel'});});
+
+ /* THE RETURNS, only when the receipts are handed in. A decided return is
+    an outcome that measures its address; a pending one is nothing yet, and
+    an unread week is a gap, named, because "we could not tell" is a fact
+    about the record and not an outcome. Inferred, not observed: whether an
+    entry landed at an address is the sniffer's reading of it. */
+ if(o&&typeof o==='object'&&!Array.isArray(o)&&Array.isArray(o.receipts))
+  traceReturnCheck(p,o.receipts,o.now).forEach(function(x){
+   if(x.state==='pending')return;
+   if(x.state==='unread'){g.gaps.push({kind:'return_unread', rcpt:x.rcpt, addr:x.addr,
+    why:'nothing was written in the week after this release, so whether it came back cannot be read'}); return;}
+   var ok=node('outcome','return:'+x.rcpt+':'+x.addr,'inferred',
+    {state:x.state, rcpt:x.rcpt, address:x.addr, t:x.t, due:x.due, at:x.at.slice()});
+   var pk=node('pattern',String(x.addr),'known',tracePatternAttrs(String(x.addr)));
+   if(ok&&pk)edge(ok,'measures',pk,'inferred',{derived:true,
+    why:x.state==='came_back'?'an entry in the week after the release reads at this address again'
+     :'entries were written in the week after the release and none reads at this address'});});
 
  /* THE SAVED RITUALS. Planned is not done, and done is not change. */
  var rits=Array.isArray(p.rituals)?p.rituals:[];
@@ -32386,12 +32522,37 @@ function nr(s){
 function base(status,notice){return {v:VERSION,status:status,readingStatus:'not_measured',selection:null,nodes:[],edges:[],
  evidence:{known:0,inferred:0,proposed:0,user_confirmed:0,observed:0,storyLinks:0,confirmed:0,rejected:0,conflicted:0},
  graph:{alg:null,gaps:0,refused:0,flagged:0},truncated:false,notice:notice||'Registration is not causation. An inference is not a diagnosis.'};}
-function verdict(p,id){
- var yes=false,no=false,arr=p&&p.story&&Array.isArray(p.story.entries)?p.story.entries:[];
- arr.forEach(function(e){var o=e&&e.ob;if(!o)return;
- if(Array.isArray(o.yes)&&o.yes.some(function(x){return String(x)===id;}))yes=true;
- if(Array.isArray(o.no)&&o.no.some(function(x){return String(x)===id;}))no=true;});
- return yes&&no?'conflicted':no?'rejected':yes?'confirmed':'not_recorded';
+/* THE SEAT KEYS, the engine's own spelling (B2K, engine/sniff.js). Written
+   here because this file is required on its own by its gate, with no engine
+   loaded; tests/avatargraph-runtime.js holds it equal to B2K on the real
+   engine, so the two cannot drift without a red gate. */
+var SEAT_KEY={Root:'root',Sacral:'sacral',Solar:'solar',Heart:'heart',Throat:'throat','3rd Eye':'eye',Crown:'crown'};
+/* THE VERDICT READER, CQX item 4, 18 December. It read only the onboarding
+   mirror's ob.yes and ob.no, by address. The Journal keeps the person's
+   answers too, a seat key and an answer on each entry (evKept, engine/
+   evidence.js), and nothing here read them, so a pattern at a seat the
+   person had said not me to in the Journal was offered on the avatar as a
+   live connection with "Not confirmed" under it.
+
+   Read now the way the ledger reads them since CQX item 1 (evCarried): in
+   entry order, oldest first, the last answer at a seat stands. A no or a
+   correction rejects every address at that seat; a later yes or unsure at
+   the seat lifts it, and so does a later mirror Yes on this very address,
+   because that is the person's newer word about it. A Journal yes is about
+   a seat and other words, so it never confirms an address on its own: the
+   address keeps whatever the mirror said. The scope follows the ledger's
+   flag, EV_CORRECTION_SCOPE, when the engine is loaded beside this file:
+   under 'entry' a Journal no stays inside its own entry, which the graph's
+   story edges already honour, and is not read here at all. */
+function verdict(p,id,seat){
+ var yes=false,no=false,jr=false,arr=p&&p.story&&Array.isArray(p.story.entries)?p.story.entries:[];
+ var sk=SEAT_KEY[seat]||null, carry=typeof EV_CORRECTION_SCOPE!=='string'||EV_CORRECTION_SCOPE==='seat';
+ arr.forEach(function(e){var o=e&&e.ob;
+ if(o&&Array.isArray(o.yes)&&o.yes.some(function(x){return String(x)===id;})){yes=true;jr=false;}
+ if(o&&Array.isArray(o.no)&&o.no.some(function(x){return String(x)===id;}))no=true;
+ if(carry&&sk&&e&&Array.isArray(e.verdicts))e.verdicts.forEach(function(v){
+  if(v&&v.seat===sk)jr=v.v==='no'||v.v==='fix';});});
+ return jr?'rejected':yes&&no?'conflicted':no?'rejected':yes?'confirmed':'not_recorded';
 }
 function personal(e,reading){
  if(!e||e.edge==='causes'||REL.indexOf(e.edge)<0||PROVENANCE.indexOf(e.src)<0)return false;
@@ -32405,7 +32566,7 @@ function personal(e,reading){
 function relation(e){return !!(e&&e.edge!=='causes'&&REL.indexOf(e.edge)>=0&&TYPES.indexOf(kind(e.from))>=0&&TYPES.indexOf(kind(e.to))>=0&&
  (e.edge==='supports'||e.edge==='obstructs'||e.edge==='reinforces')&&PROVENANCE.indexOf(e.src)>=0&&e.src!=='known');}
 function safeNode(n,p){
- var id=String(n.id),type=n.type,st=type==='pattern'?verdict(p,id):'not_recorded';
+ var id=String(n.id),type=n.type,st=type==='pattern'?verdict(p,id,n.seat):'not_recorded';
  var label=type==='pattern'?String(n.name||n.fetter||('Address '+id)):id;
  return {key:key(type,id),type:type,label:label.slice(0,120),seat:typeof n.seat==='string'?n.seat:null,
  provenance:PROVENANCE.indexOf(n.src)>=0?n.src:'inferred',status:st,
@@ -32448,16 +32609,28 @@ function project(args){
   if(relation(x))edges.push(x);
  });
  var roots=[];
- if(s.kind==='seat')roots=validNodes.filter(function(n){return n.type==='pattern'&&n.seat===s.id&&personalNodes[key(n.type,n.id)];});
+ /* A REJECTED PATTERN IS NOT OFFERED AT ITS SEAT, CQX item 4. Browsing a
+    seat is the avatar showing a person what it reads there, and a reading
+    they said not me to is not one to show them again: the retention line
+    of the CQX review, a rejected guess never comes back. It is counted
+    (evidence.rejected), never silently gone. Asked for by name (a pattern
+    selection), it still answers with its status, which is the person's own
+    answer and theirs to see. */
+ var hidden=Object.create(null);
+ function shut(n){
+  if(s.kind!=='seat'||n.type!=='pattern'||verdict(p,String(n.id),n.seat)!=='rejected')return false;
+  hidden[key(n.type,n.id)]=1; return true;}
+ if(s.kind==='seat')roots=validNodes.filter(function(n){
+  return n.type==='pattern'&&n.seat===s.id&&personalNodes[key(n.type,n.id)]&&!shut(n);});
  else {var wanted=s.kind==='pattern'?key('pattern',s.id):key(s.type,s.id);
   if(own(lookup,wanted)&&personalNodes[wanted])roots=[lookup[wanted]];}
- function score(n){var k=key(n.type,n.id),v=verdict(p,String(n.id));
+ function score(n){var k=key(n.type,n.id),v=verdict(p,String(n.id),n.seat);
   var story=validEdges.some(function(x){return x&&x.to===k&&kind(x.from)==='story'&&x.edge==='supports';});
   return (v==='confirmed'?8:v==='conflicted'?4:v==='rejected'?-8:0)+(story?2:0);}
  roots.sort(function(a,b){return score(b)-score(a)||key(a.type,a.id).localeCompare(key(b.type,b.id));});
  var limit=Number.isInteger(args.limit)?Math.max(1,Math.min(CAP,args.limit)):10;
  var seen=Object.create(null),picked=[];
- function add(n){var k=key(n.type,n.id);if(!lookup[k]||seen[k])return;
+ function add(n){var k=key(n.type,n.id);if(!lookup[k]||seen[k]||shut(n))return;
  if(picked.length>=limit){out.truncated=true;return;}seen[k]=true;picked.push(n);}
  roots.forEach(add);
  /* Invalid neighbor results are a provider failure, not an empty personal finding.
@@ -32472,6 +32645,7 @@ function project(args){
    edges.some(function(y){return (y.from===x.key&&y.to===key(n.type,n.id))||(y.to===x.key&&y.from===key(n.type,n.id));}))add(lookup[x.key]);});
  });
  if(neighborFailure)out.graph.flagged++;
+ out.evidence.rejected+=Object.keys(hidden).length;
  out.nodes=picked.map(function(n){var x=safeNode(n,p);
  if(x.status==='confirmed')out.evidence.confirmed++;
  if(x.status==='rejected')out.evidence.rejected++;
@@ -32496,7 +32670,7 @@ function project(args){
  if(out.status==='no_evidence'&&out.graph.flagged)out.notice='Noncanonical connections flagged; no verified personal connections to show.';
  return out;
 }
-return {version:VERSION,seats:SEATS.slice(),project:project};
+return {version:VERSION,seats:SEATS.slice(),seatKeys:JSON.parse(JSON.stringify(SEAT_KEY)),project:project};
 })();
 if(typeof module!=='undefined'&&module.exports&&typeof __filename!=='undefined'&&/avatargraph\.js$/.test(__filename))module.exports=AVATAR_GRAPH;
 /* ============================================================
@@ -37303,7 +37477,8 @@ function srcVoiceSniff(text, prior, active){
    entry keeps a seat key and an answer for each verdict, through evKept
    below and the boundary's vEntryVerdicts, and since 29 November a
    correction's own words too, once the privacy words said so: EV_KEEP_FIX
-   says where. Nothing reads them back into a later entry's ledger yet;
+   says where. Since 18 December (CQX item 1) a later entry's ledger reads
+   them back, the answer at each seat and never the words (evCarried);
    srcPrior still carries seat keys and counts only.
 
    THE ENGINE MAY NOT TOUCH THE HOST, and this file does not.
@@ -37522,6 +37697,23 @@ function evLedger(text,entries,o){
     heard at is still the person's word and is held: it is not the engine's
     to drop. A verdict that is not one of the four answers is refused here by
     name and never applied. */
+ /* AN EARLIER ENTRY'S NO, CARRIED, CQX item 1, 18 December. Before this
+    the person's no lived only in the entry it was given in (SK1 kept it on
+    the entry, and nothing read it back), so the next entry heard the same
+    seat as a fresh candidate and a model line could offer it again: "My
+    guess is it sits in your sternum." passed srcVetLine against a solar
+    seat the person had said not me to the day before. A carried answer
+    moves the claim's state and nothing else: it is not a verdict of this
+    entry (out.verdicts, evKept), so Commit never keeps it a second time,
+    and it lands only on a claim this entry already holds, so it never
+    invents a seat. o.past is read apart from entries because entries are
+    the history grant's (srcHistoryEntries) and a no read without that
+    grant can only ever silence Source AI; it defaults to entries. This
+    entry's own answers come after, so a yes here reopens the seat, the
+    same last one wins the loop below already keeps. */
+ var carry=evCarried(o.past!==undefined?o.past:entries);
+ Object.keys(carry).forEach(function(k){var c=out.claims[k]; if(!c)return;
+  c.state=EV_VERDICT[carry[k]]; c.carried=carry[k];});
  (o.verdicts||[]).forEach(function(v){
   var r=evVerdictOk(v,true);
   if(!r.ok){out.verdicts.push({seat:v&&v.seat, refused:r.why}); return;}
@@ -37688,6 +37880,29 @@ function evKept(verdicts,ledger){
  return out;}
 /* the most an entry can carry: one answer at every seat */
 function evKeptMax(){return Object.keys(K2BAND).length;}
+/* WHICH OF THE PERSON'S ANSWERS OUTLIVE THEIR ENTRY, CQX item 1, 18
+   December. entries is the record's own list, oldest first, the order
+   storyCommit pushes them in, and each entry's verdicts are the rows evKept
+   wrote: a seat key and an answer. The last answer at a seat, across every
+   entry, is the one that stands, so a no on Monday and a yes on Friday is a
+   yes. Only a no and a correction are carried: a yes from another entry is
+   about other words, and carrying it would promote this entry's claim with
+   nothing said for it here, the silent promotion section 53 rules out. An
+   unsure holds nothing.
+
+   THE SCOPE IS A FLAG, the CQX review's flagged pick, open to his
+   correction. 'seat': a no holds at that seat in every later entry until he
+   says otherwise. 'entry': a no holds only in the entry it was given in,
+   which is how it read before this, so either answer of his is this one
+   word. Returns {seat: 'no' | 'fix'}. Pure. */
+var EV_CORRECTION_SCOPE='seat';
+function evCarried(entries){
+ var last={}, out={};
+ if(EV_CORRECTION_SCOPE!=='seat')return out;
+ (entries||[]).forEach(function(e){
+  if(e&&Array.isArray(e.verdicts))e.verdicts.forEach(function(v){if(evVerdictOk(v,true).ok)last[v.seat]=v.v;});});
+ Object.keys(last).forEach(function(k){if(last[k]==='no'||last[k]==='fix')out[k]=last[k];});
+ return out;}
 
 /* THE ORDER, strongest state first, then the most recent evidence in this
    entry, then the seat key, so it is a property of the text and never of
@@ -38216,6 +38431,136 @@ function srcEcho(text,line){
  bw.forEach(function(w){left[w]=(left[w]||0)+1;});
  aw.forEach(function(w){if(left[w]>0){left[w]--; n++;}});
  return n/aw.length>=0.8;}
+/* ============================================================
+   THE TRACE PROPOSAL, READ ONLY. CQX build queue item 6, 18 December
+   (WHATS-RUNNING.md, "CQX master research document (R009)").
+
+   WHAT HE ASKED FOR. DECISIONS.md, "CQX at full discernment", question 4,
+   answered on the call: the engine may name a candidate pattern to the
+   person as a question, "is that it, yes or no", so the two of them can
+   triangulate. The same entry names the path: evidence.js already carries a
+   candidate, confirmed, rejected flow for exactly this shape, so Source AI's
+   speech is wired to that flow rather than to a second one.
+
+   WHAT THIS IS. One pure reader, srcTraceProposal. It takes the evidence
+   ledger for the entry being written (evLedger) and the record's trace graph
+   read with the reading handed in (traceFromRecord(p, intents, reading)), and
+   returns the one saboteur the graph places at the seat the person is talking
+   about now, wearing an evidence state. A caller can read it. Nothing in it
+   can write.
+
+   WHAT IT NEVER TOUCHES, and why that is the whole item. The review's top
+   risk was a rejected guess coming back through the live model, and the
+   standing rule since October is that the model writes Source AI's sentences
+   and never CQ, DQ or a saboteur result (DECISIONS.md, "The team's answer,
+   same day"). So this reads two plain objects it is handed and returns a
+   third. It calls no traceApply, adds no node or edge, sets no law, moves no
+   charge and keeps nothing on the record. tests/cqx.js holds the graph, the
+   ledger and compute()'s figures byte for byte across a call, and refuses a
+   writer by name in this file's source.
+
+   WHY THE SEAT, AND WHY THE SABOTEUR. The ledger's claims are seats (K2BAND
+   keys) and the graph's addresses carry the seat they sit at, so the seat is
+   the one join both already hold; nothing here maps a word to an address a
+   second time. The saboteur is the first rung over an address (TRACE_CHAIN),
+   the nearest the reading comes to the person's own words. A complex or a
+   hyper-complex is a pattern of patterns, and offering one before the person
+   has answered about the rung under it would be naming from the definition
+   down, which is the opposite of his "behavior, not definitions".
+
+   THE ORDER, BEHAVIOUR FIRST. Among the saboteurs with a part at that seat,
+   one whose part address a committed story of the person's own already
+   supports comes first, because their words reached it; then the reading's
+   own weight; then the name, so the answer is a property of the record and
+   never of key order.
+
+   WHEN THERE IS NOTHING TO OFFER, IT SAYS WHY. No live thread, a thread the
+   person turned down (rejected and corrected never become the thread,
+   evThread), an earlier entry's no carried onto this one (evCarried, CQX item
+   1, which sets the claim's state, so the switch on that item's scope is
+   honoured here without a second copy of it), a graph read with no reading,
+   or no saboteur at that seat. Each is a held row with a reason, never a
+   silent null.
+
+   THE PERSON'S ANSWER ABOUT THE PATTERN. o.verdicts is page memory, [{key, v}]
+   in the order given, the same four answers and the same arrows (EV_VERDICT,
+   EV_MOVES) a seat's claim takes, so a pattern moves candidate to confirmed,
+   rejected, corrected or unknown by the person's word only. A no, a
+   correction or an unsure holds that pattern for the rest of the list, and
+   the next saboteur at the same seat may be offered, which is the
+   triangulation he described. o.asked is the keys already put to the person:
+   an asked pattern with no answer is not offered again, the same "never
+   pressed twice" point 16 of srcVetLine already keeps.
+
+   WHAT IS NOT BUILT, said rather than papered over. No sentence is composed
+   here. Point 17 of srcVetLine (engine/qcheck.js) still holds any line that
+   names a saboteur the person has not named, and the spec for the question
+   form that replaces it is open in DECISIONS.md. Until that lands a caller can
+   read a proposal and no line may yet say it. Nothing stores a pattern
+   verdict either: a stored answer is a new persisted field, and the review
+   ruled schema changes additive and named, so that is the next pass's call.
+
+   THE ENGINE MAY NOT TOUCH THE HOST, and this file does not.
+   ============================================================ */
+var SRC_PROPOSE_RUNG='saboteur';
+function srcTraceProposal(ledger,graph,o){
+ o=o||{};
+ var out={proposal:null, held:[], seat:null, why:null};
+ if(!ledger||typeof ledger!=='object'||!ledger.claims){out.why='there is no ledger to read'; return out;}
+ var seat=ledger.thread;
+ if(!seat){out.why='nothing in this entry is a live thread'; return out;}
+ out.seat=seat;
+ var claim=ledger.claims[seat];
+ if(!claim||EV_PERSON.indexOf(claim.state)>=0&&claim.state!=='confirmed'){
+  out.why='the person has answered this seat, and only a yes leaves it open to a pattern';
+  return out;}
+ if(!traceIsGraph(graph)){out.why='there is no graph to read'; return out;}
+ var band=K2BAND[seat];
+ /* the addresses at the seat, and which of them a committed story supports */
+ var at={}, told={};
+ graph.nodes.forEach(function(n){
+  if(n&&n.type==='pattern'&&/^[0-9]+$/.test(String(n.id))&&n.seat===band)at['pattern:'+n.id]=1;});
+ graph.edges.forEach(function(e){
+  if(e&&e.edge==='supports'&&String(e.from).indexOf('story:')===0&&at[e.to])told[e.to]=1;});
+ /* the rungs those addresses are parts of */
+ var rung={};
+ graph.edges.forEach(function(e){
+  if(!e||e.edge!=='supports'||!at[e.from])return;
+  var s=traceSplit(e.to); if(s.type!==SRC_PROPOSE_RUNG)return;
+  var r=rung[e.to]=rung[e.to]||{key:e.to, type:s.type, id:s.id, via:[], told:false, w:null};
+  if(r.via.indexOf(e.from)<0)r.via.push(e.from);
+  if(told[e.from])r.told=true;});
+ graph.nodes.forEach(function(n){var k=n&&traceKey(n.type,n.id);
+  if(k&&rung[k])rung[k].w=typeof n.w==='number'&&isFinite(n.w)?n.w:null;});
+ var list=Object.keys(rung).map(function(k){return rung[k];});
+ if(!list.length){
+  out.why=graph.nodes.some(function(n){return n&&n.type===SRC_PROPOSE_RUNG;})
+   ?'no '+SRC_PROPOSE_RUNG+' in the reading has a part at the '+band
+   :'the graph was read with no reading, so it holds no '+SRC_PROPOSE_RUNG;
+  return out;}
+ list.sort(function(a,b){
+  return (b.told-a.told)||((b.w||0)-(a.w||0))||(a.key<b.key?-1:a.key>b.key?1:0);});
+ /* the person's answers about a pattern, last one wins, by the arrows */
+ var state={};
+ (Array.isArray(o.verdicts)?o.verdicts:[]).forEach(function(v){
+  if(!v||!rung[v.key]||!EV_VERDICT.hasOwnProperty(v.v))return;
+  var from=state[v.key]||'candidate', to=EV_VERDICT[v.v];
+  if(from===to||evCan(from,to))state[v.key]=to;});
+ var asked=Array.isArray(o.asked)?o.asked:[];
+ list.forEach(function(r){
+  var st=state[r.key]||'candidate';
+  if(out.proposal)return;
+  if(st==='rejected'||st==='corrected'||st==='unknown'){
+   out.held.push({key:r.key, state:st, why:evWhy({},st)}); return;}
+  if(st==='candidate'&&asked.indexOf(r.key)>=0){
+   out.held.push({key:r.key, state:st, why:'already asked in this entry, and never pressed twice'}); return;}
+  out.proposal={key:r.key, type:r.type, id:r.id, seat:seat, band:band, state:st,
+   trace:evTraceSrc(st), ask:st==='candidate', via:r.via.slice().sort(),
+   evidence:(claim.ev||[]).slice(), told:r.told, w:r.w,
+   why:r.told?'a story of yours already reached this '+SRC_PROPOSE_RUNG+' at the '+band
+    :'the reading places this '+SRC_PROPOSE_RUNG+' at the '+band+', where this entry is'};});
+ if(!out.proposal)out.why='every '+SRC_PROPOSE_RUNG+' at the '+band+' is answered or already asked';
+ return out;}
 /* REVIVED 17 NOVEMBER from the closed voice prototype (PR 163, rejected 8
  * November; its last commit is aa449a80 on origin/source-voice-prototype).
  * NOT YET REVIEWED BY HIM. On 17 November he said:
@@ -39982,8 +40327,7 @@ function srcLineYouAre(nb,said){
    the line is read against each claim the ledger holds, and passes if one
    of them carries it. srcVet never matched a place to its claim's own seat
    either, so this is the composer's own strength and not a looser one. */
-function srcVetLine(line,ctx){
- ctx=ctx||{};
+function srcVetLineAny(line,ctx){
  var L=ctx.ledger;
  if(ctx.target!==undefined||!L||!L.claims)return srcVetLineAt(line,ctx);
  var first=srcVetLineAt(line,ctx); if(first.ok)return first;
@@ -39992,6 +40336,45 @@ function srcVetLine(line,ctx){
   var c={}; for(var k in ctx)c[k]=ctx[k]; c.target=keys[i];
   var r=srcVetLineAt(line,c); if(r.ok)return r;}
  return first;}
+/* THE WIDENED GATE, CQX item 2, 18 December. A model line arrives with no
+   claim named, so srcVetLine below reads it against every claim and passes
+   it if any one carries it, and srcVet never matched a place to its own
+   claim's seat. Measured before this was written, with the solar seat
+   rejected (an earlier entry's no, item 1) and the heart placed and live:
+   "My guess is it sits in your sternum." passed on the heart's strength,
+   and "Maybe it sits in your throat." passed with no throat claim at all.
+   The composers name their claim and never needed this; the model is the
+   one writer whose places are not drawn from a claim.
+
+   So every place the line says that the person did not is read through
+   the sniffer's own place table (srcPlaceSaid, engine/sourceai.js, the
+   same reader that placed the person's words) to its seat, and to the
+   ledger's id for that seat (claim.key, engine/evidence.js). Only that
+   claim may carry it: placed by the person's own words, and not rejected
+   or corrected, the rule point 7 already holds a named claim to. A place
+   word the table seats nowhere (spine, back) maps to nothing and is left
+   to point 7 as before. Returns one row a place, {w, seat, id, state, ok}.
+   Pure. */
+function srcLineClaims(line,ctx){
+ var said=qcSaid(String(ctx&&ctx.text||'')), L=ctx&&ctx.ledger, out=[];
+ srcPlaceSaid(qcSplit(String(line==null?'':line)).bare).words.forEach(function(p){
+  if(!p.seat||qcHas(said,qcNorm([p.w])[0]))return;
+  var c=L&&L.claims?L.claims[p.seat]||null:null;
+  out.push({w:p.w, seat:p.seat, id:c?c.key:null, state:c?c.state:null,
+   ok:!!(c&&c.placed&&c.state!=='rejected'&&c.state!=='corrected')});});
+ return out;}
+function srcVetLine(line,ctx){
+ ctx=ctx||{};
+ var r=srcVetLineAny(line,ctx);
+ if(ctx.kind!=='model')return r;
+ var off=srcLineClaims(line,ctx).filter(function(x){return !x.ok;});
+ if(!off.length)return r;
+ var why='says where it sits at a claim the ledger does not hold as placed and live: '+off.map(function(x){
+  return x.w+' at '+(x.id?x.id+', held as '+x.state:'seat:'+x.seat+', which holds no claim');}).join('; ');
+ var checks=r.checks.map(function(c){return c.n===7?{n:7, rule:c.rule, ok:false, why:c.ok?why:c.why+'; '+why}:c;});
+ var fails=checks.filter(function(c){return !c.ok;});
+ return {ok:false, line:r.line, kind:r.kind, checks:checks, fails:fails,
+  reasons:fails.map(function(c){return srcLineReason(c.n);})};}
 function srcVetLineAt(line,ctx){
  ctx=ctx||{};
  var s=String(line==null?'':line).replace(/\s+/g,' ').trim(), kind=ctx.kind||'talk', on=SRC_LINE_KIND[kind];
@@ -40213,14 +40596,18 @@ function srcClaimsSupport(sentence,turns){
    if(pw.some(function(w){return SRC_NEG.indexOf(w)>=0;})!==neg)return false;
    var have=pw.map(srcClaimsStem);
    return need.every(function(w){return have.indexOf(w)>=0;});});});}
-function srcClaimsVerdict(j,c,turns){
+/* o, CQX item 1, 18 December: the person's answers, {verdicts, past}, this
+   entry's and the earlier entries' (evCarried, engine/evidence.js). The
+   cited turns' own ledger was built with none, so a claim that placed a
+   seat the person had said not me to was read as a fresh candidate. */
+function srcClaimsVerdict(j,c,turns,o){
  if(!j||j.claimsRevision!==c.claimsRevision||j.turnId!==c.turnId||!Array.isArray(j.claims))return 'invalid_schema';
  var bad='';
  j.claims.forEach(function(x){
   x=x||{};
   var cited=(x.evidence||[]).map(function(id){return turns[c.evidence.indexOf(id)];}), t=cited.join('\n');
   if(cited.indexOf(undefined)>=0||x.type==='personal'&&!cited.length)bad=bad||'invalid_schema';
-  else if(x.type==='personal'&&(!srcVetLine(x.text,{kind:'model',text:t,last:cited[cited.length-1],evidenceTurns:cited,ledger:evLedger(t,[],{})}).ok
+  else if(x.type==='personal'&&(!srcVetLine(x.text,{kind:'model',text:t,last:cited[cited.length-1],evidenceTurns:cited,ledger:evLedger(t,[],o||{})}).ok
    ||!srcClaimsSupport(x.text,cited)))
    bad=bad||'unsupported_claim';});
  return bad;}
@@ -46885,7 +47272,7 @@ if(typeof module!=='undefined'&&module.exports){
                  EV_VERDICT:EV_VERDICT, EV_MOVES:EV_MOVES, EV_TRACE:EV_TRACE, EV_RANK:EV_RANK,
                  evTraceSrc:evTraceSrc, evCan:evCan, evEngineState:evEngineState, evWhy:evWhy,
                  evLedger:evLedger, evVerdict:evVerdict, evVerdictOk:evVerdictOk,
-                 EV_KEEP_FIX:EV_KEEP_FIX, evKept:evKept, evKeptMax:evKeptMax,
+                 EV_KEEP_FIX:EV_KEEP_FIX, evKept:evKept, evKeptMax:evKeptMax, evCarried:evCarried, EV_CORRECTION_SCOPE:EV_CORRECTION_SCOPE,
                  evOrder:evOrder, evThread:evThread, evRoot:evRoot,
                  EV_SEAM_STATES:EV_SEAM_STATES, EV_SEAM_NEVER:EV_SEAM_NEVER, EV_SEAM_PERSON:EV_SEAM_PERSON,
                  EV_PLACEABLE:EV_PLACEABLE, EV_GUESSABLE:EV_GUESSABLE, QC_GUESS:QC_GUESS, evSeamState:evSeamState, srcOutputV1Candidate:srcOutputV1Candidate,
@@ -46909,7 +47296,7 @@ if(typeof module!=='undefined'&&module.exports){
                  srcConversationRoute:srcConversationRoute, srcClaimsOf:srcClaimsOf, srcRecoveryEvidence:srcRecoveryEvidence, SRC_TALK_RECENT_MAX:SRC_TALK_RECENT_MAX,
                  SRC_TALK_RECOVERY_REVISION:SRC_TALK_RECOVERY_REVISION, SRC_TALK_CLAIMS_REVISION:SRC_TALK_CLAIMS_REVISION, srcClaimsVerdict:srcClaimsVerdict, srcRecoveryEligible:srcRecoveryEligible, srcRecoveryAct:srcRecoveryAct,
                  SRC_IDENTITY:SRC_IDENTITY, srcIdentityPlan:srcIdentityPlan,
-                 srcVetLine:srcVetLine, srcLineReason:srcLineReason, srcModelRepair:srcModelRepair,
+                 srcVetLine:srcVetLine, srcLineClaims:srcLineClaims, srcLineReason:srcLineReason, srcModelRepair:srcModelRepair,
                  TALK_RULES:TALK_RULES, talkRuleTier:talkRuleTier,
                  srcLineDeclined:srcLineDeclined, srcLineCanon:srcLineCanon, srcGoodLine:srcGoodLine,
                  SRC_LINE_KIND:SRC_LINE_KIND, SRC_LINE_RULE:SRC_LINE_RULE, SRC_LINE_ALL:SRC_LINE_ALL,
@@ -47250,7 +47637,7 @@ if(typeof module!=='undefined'&&module.exports){
                   traceAddNode:traceAddNode, traceAddEdge:traceAddEdge, traceRemoveEdge:traceRemoveEdge,
                   traceNeighbors:traceNeighbors, traceDescendants:traceDescendants, tracePath:tracePath, traceOrphans:traceOrphans,
                   traceCycles:traceCycles, validateTrace:validateTrace, traceApply:traceApply,
-                  traceFromRecord:traceFromRecord, traceStoryIds:traceStoryIds, traceRitualIds:traceRitualIds,
+                  traceFromRecord:traceFromRecord, traceReturnCheck:traceReturnCheck, TRACE_RETURN_MS:TRACE_RETURN_MS, traceStoryIds:traceStoryIds, traceRitualIds:traceRitualIds,
                   /* so the gate can watch the self report travel with the soul it borrows */
                   traceWithSoul:traceWithSoul,
   /* the parent/child blend summarizer, engine/tracesummary.js: a sibling
@@ -47264,7 +47651,7 @@ if(typeof module!=='undefined'&&module.exports){
   /* the loop read, engine/loop.js: the one read of the graph a screen asks */
                   loopRead:loopRead, LOOP_SHOW:LOOP_SHOW,
   /* read-only avatar graph, no independent scores, no writes */
-                  avatarGraphProject:AVATAR_GRAPH.project, AVATAR_GRAPH_VERSION:AVATAR_GRAPH.version,
+                  avatarGraphProject:AVATAR_GRAPH.project, AVATAR_GRAPH_VERSION:AVATAR_GRAPH.version, avatarGraphSeatKeys:AVATAR_GRAPH.seatKeys,
   /* a worked example's history, engine/pracex.js, for the practitioner page */
                   PRACEX_DAYS:PRACEX_DAYS, PRACEX_HIST:PRACEX_HIST, pracexRecord:pracexRecord,
                   pracexDays:pracexDays, pracexRead:pracexRead,
@@ -47408,6 +47795,10 @@ if(typeof module!=='undefined'&&module.exports){
      context of their own. */
                   depthRegHas:depthRegHas, depthRegState:depthRegState, depthRegKeyOf:depthRegKeyOf,
                   depthKeysOfNode:depthKeysOfNode, traceDepthJoin:traceDepthJoin, traceDepthCascade:traceDepthCascade,
+  /* the read only trace proposal, CQX item 6, and the ring's sufficiency
+     words, CQX item 7, 18 December */
+                  SRC_PROPOSE_RUNG:SRC_PROPOSE_RUNG, srcTraceProposal:srcTraceProposal,
+                  CQ_SUFF:CQ_SUFF, cqSuff:cqSuff,
   /* util */      clamp:clamp, leaves:(typeof leaves==='function'?leaves:null)
  };
 }

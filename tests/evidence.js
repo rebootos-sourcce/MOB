@@ -803,5 +803,76 @@ g('Reported yes/no question is observed text, not a self-report or denial');
   ok(eq(got.q,q)&&eq(got.ev,q)&&eq(got.seat,seat)&&eq(got.claims,seat)&&eq(got.den,den)&&held&&(!q.length||aside.includes('reported question')),'reported question scope: '+JSON.stringify({t,got,q,seat,den,aside}));
  }}
 
+g('CQX1 · correction precedence across entries: a no given in an earlier entry holds in this one (18 December)');
+/* The gap the CQX review named, 17 December: srcVetLine read only the
+   current entry's verdicts, so a model line could offer a seat the person
+   had already said not me to in an earlier entry. The earlier entry is the
+   committed shape, a seat key and an answer (evKept), and nothing of its
+   text is read. */
+{const t='I was so angry at work. I felt it in my diaphragm all day.';
+ const line='My guess is it sits in your sternum.';
+ const past=[{t:1,text:'I was angry at him.',bands:{solar:2},verdicts:[{seat:'solar',v:'no'}]}];
+ const model=L=>E.srcVetLine(line,{kind:'model',text:t,last:t,ledger:L});
+ /* known good first: with no history the line passes, and with the no given
+    in this entry it is held, so the check can tell the two apart */
+ ok(model(evLedger(t,[],{})).ok,'control: with no earlier no, the guess about a seat the person placed passes');
+ ok(!model(evLedger(t,[],{verdicts:[{seat:'solar',v:'no'}]})).ok,'control: a no given in this entry holds the line');
+ const L=evLedger(t,past,{});
+ ok(L.claims.solar&&L.claims.solar.state==='rejected','an earlier entry\'s no carries onto this entry\'s claim at the same seat, got '+(L.claims.solar&&L.claims.solar.state));
+ ok(!model(L).ok,'and the model line offering that seat again is held');
+ ok(!model(evLedger(t,[],{past:past})).ok,'the carry reads o.past too, which needs no history grant: it can only ever silence');
+ /* a later yes, in a later entry, outranks the earlier no: last one wins,
+    across entries the same as inside one */
+ const back=past.concat([{t:2,text:'I was angry again.',bands:{solar:1},verdicts:[{seat:'solar',v:'yes'}]}]);
+ ok(evLedger(t,back,{}).claims.solar.state!=='rejected','a later entry\'s yes reopens the seat');
+ ok(evLedger(t,past,{verdicts:[{seat:'solar',v:'yes'}]}).claims.solar.state==='confirmed','and a yes in this entry reopens it too');
+ /* a correction carries the same way, and an unsure does not hold anything */
+ ok(evLedger(t,[{t:1,bands:{solar:1},verdicts:[{seat:'solar',v:'fix',fix:'it was hunger'}]}],{}).claims.solar.state==='corrected','a correction carries as corrected');
+ ok(EV_ENGINE.indexOf(evLedger(t,[{t:1,bands:{solar:1},verdicts:[{seat:'solar',v:'unsure'}]}],{}).claims.solar.state)>=0,'an unsure is not carried: the claim keeps an engine state');
+ /* the carry never invents a claim, and is never kept a second time */
+ const L2=evLedger(t,[{t:1,bands:{throat:1},verdicts:[{seat:'throat',v:'no'}]}],{});
+ ok(!L2.claims.throat,'a no about a seat this entry never heard adds no claim');
+ ok(E.evKept([],L).length===0,'Commit keeps only this entry\'s own answers, never the carried one');
+ ok(L.claims.solar.carried==='no'&&L.verdicts.length===0,'the carried no is marked as carried and is not a verdict of this entry');
+ /* the flag: either scope is one switch */
+ ok(E.EV_CORRECTION_SCOPE==='seat','the scope defaults to seat, the flagged pick');
+ ok(JSON.stringify(E.evCarried(past))==='{"solar":"no"}','evCarried reads the last answer at each seat');}
+
+g('CQX2 · the widened gate: a place the model says is read against the ledger claim at that seat, by its id (18 December)');
+/* What item 1 left open, measured before this was written: srcVetLine reads
+   a line with no claim named against every claim and passes if any one
+   carries it, so with the solar seat rejected and the heart placed and
+   live, "My guess is it sits in your sternum." passed on the heart's
+   strength, and "Maybe it sits in your throat." passed with no throat claim
+   at all. Each place the line says, that the person did not, is mapped to
+   its seat and the ledger's id for that seat, and only that claim may
+   carry it. */
+{const t='I was so angry at work. I felt it in my diaphragm. Then I was sad and my chest ached.';
+ const past=[{t:1,text:'x',bands:{solar:2},verdicts:[{seat:'solar',v:'no'}]}];
+ const L=evLedger(t,past,{}), L0=evLedger(t,[],{});
+ const m=(s,LL)=>E.srcVetLine(s,{kind:'model',text:t,last:t,ledger:LL||L});
+ ok(L.claims.solar.state==='rejected'&&L.claims.heart.placed&&L.claims.heart.state==='candidate','the case: solar rejected and placed, heart placed and live');
+ /* known good first */
+ ok(m('My guess is it sits around your heart.').ok,'control: a guess at the live, placed seat passes');
+ ok(m('My guess is it sits in your sternum.',L0).ok,'control: with no earlier no, the sternum guess at the placed solar seat passes');
+ const r=m('My guess is it sits in your sternum.');
+ ok(!r.ok&&r.fails.some(f=>f.n===7&&/seat:solar/.test(f.why)),'a guess at the rejected seat is held at point 7, by the ledger id, even with another seat live: '+JSON.stringify(r.fails));
+ ok(r.reasons.indexOf('unsupported_claim')>=0,'and it reads as an unsupported claim, the claim tier');
+ const th=m('Maybe it sits in your throat.');
+ ok(!th.ok&&th.fails.some(f=>f.n===7&&/throat/.test(f.why)),'a place at a seat the ledger holds no claim for is held: '+JSON.stringify(th.fails));
+ const map=E.srcLineClaims('My guess is it sits in your sternum, or around your heart.',{text:t,ledger:L});
+ ok(JSON.stringify(map.map(x=>[x.w,x.id,x.ok]))==='[["sternum","seat:solar",false],["heart","seat:heart",true]]',
+  'srcLineClaims maps each unsaid place to the ledger id at its seat, got '+JSON.stringify(map));
+ ok(E.srcLineClaims('Your diaphragm and your chest.',{text:t,ledger:L}).length===0,'the person\'s own place words are theirs to have said back, and map nothing');
+ /* the claims envelope reads the same door: a personal claim that places
+    the rejected seat is held, cited turn and all */
+ const scope={claimsRevision:E.SRC_TALK_CLAIMS_REVISION,turnId:'turn-1-1',evidence:['u']};
+ const J=(line,claims)=>({claimsRevision:scope.claimsRevision,turnId:scope.turnId,claims:claims,line:line});
+ const said='I felt it in my diaphragm all day.';
+ const env=J('It sits at your sternum.',[{type:'personal',text:'It sits at your sternum.',evidence:['u']}]);
+ ok(E.srcClaimsVerdict(env,scope,[said],{past:past})==='unsupported_claim','a personal claim at the seat rejected in an earlier entry is held in the envelope');
+ /* device lines keep their own door: the composer names its claim */
+ ok(E.srcVetLine('My guess is it sits in your sternum.',{kind:'talk',text:t,last:t,ledger:L0}).ok===m('My guess is it sits in your sternum.',L0).ok,'talk lines are read as before');}
+
 console.log('\n===== '+P+' passed, '+F+' failed =====');
 process.exit(F?1:0);
