@@ -1001,6 +1001,15 @@ function profMenu(){
   +'<button type="button" role="menuitem" class="pm-it" data-pmlog="1">'
   +'<span class="ac-gl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5h14M5 12h14M5 17.5h9"/></svg></span>'
   +'<span>Message log</span></button>'
+  /* THE TALK TEST, 18 December, his order: three buttons inside the app that
+     ask the model a fixed sentence and play the answer, reached without a
+     key. Here because this menu is the one the profile button opens, so the
+     panel is two presses from any tab (ui/talktest.js has the rest). A ring
+     with the voice's two arcs beside it, stroke only. */
+  +'<button type="button" role="menuitem" class="pm-it" data-pmtalk="1">'
+  +'<span class="ac-gl"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="4.5"/>'
+  +'<path d="M16 9a4 4 0 010 6M18.6 6.6a7.4 7.4 0 010 10.8"/></svg></span>'
+  +'<span>Talk test</span></button>'
   /* REMOVED, 11 November, his ruling: "if you can't fix it in 1 batch, turn
      it off in 1 batch." Unlike the other six places this door stood, this
      row was its own static markup calling crisisOpen() directly rather than
@@ -1052,6 +1061,8 @@ function profMenu(){
  if(jn)jn.onclick=function(){profMenuShut();};
  var lg=m.querySelector('[data-pmlog]');
  if(lg)lg.onclick=function(){profMenuShut(); if(typeof msgLogOpen==='function')msgLogOpen();};
+ var tk=m.querySelector('[data-pmtalk]');
+ if(tk)tk.onclick=function(){profMenuShut(); if(typeof ttOpen==='function')ttOpen();};
  /* the menu shuts first and focus goes to the profile button, so closing the
     panel puts a keyboard back on the control the menu hung from */
  var cr=m.querySelector('[data-pmcrisis]');
