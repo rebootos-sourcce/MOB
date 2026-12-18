@@ -124,7 +124,7 @@ const DENY = ['need you', 'ruled', 'Reboot-OS', 'Rapid Release', 'Mysterium', 'b
 const NAMES_FIXED = ['Powell', 'Claude', 'Jim', 'Emmy', 'Alexander', 'Anthropic', 'ChatGPT'];
 
 const KEYS_TOP = ['updated', 'modules'];
-const KEYS_MOD = ['name', 'status', 'done', 'total', 'items', 'now'];
+const KEYS_MOD = ['name', 'status', 'done', 'total', 'items', 'now', 'was'];
 const NOW_MAX = 3;
 const FEEDBACK_URL = 'https://discord.gg/VRP8NApj2d';
 const NAME_OK = /^[A-Za-z0-9][A-Za-z0-9 ,'()&+./-]{1,47}$/;
@@ -205,6 +205,10 @@ function check(data, names) {
       if (typeof m.now !== 'boolean') bad.push(at + ' has now ' + JSON.stringify(m.now) + ', and now must be true or false');
       else if (m.now) nowCount++;
     }
+    if ('was' in m) {
+      if (!hasD || !hasT) bad.push(at + ' carries was without a count, and was is a percent read against done and total, so it needs both');
+      else if (!Number.isInteger(m.was) || m.was < 0 || m.was > m.total) bad.push(at + ' needs was as a whole number with 0 <= was <= total');
+    }
   });
   if (nowCount > NOW_MAX) bad.push(nowCount + ' modules carry now true, and at most ' + NOW_MAX + ' may run at once');
   return bad;
@@ -240,7 +244,7 @@ function wordmark(root) {
 const ring = (colour, size, stroke) =>
   '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" aria-hidden="true"><circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + (size - stroke) / 2 + '" fill="none" stroke="' + colour + '" stroke-width="' + stroke + '"/></svg>';
 
-const pill = st => '<span class="pill" style="--c:' + VOCAB[st].colour + '" title="' + esc(VOCAB[st].tip) + '" tabindex="0">' + ring(VOCAB[st].colour, 10, 2) + esc(VOCAB[st].label) + '</span>';
+const pill = st => '<span class="pill" data-st="' + st + '" style="--c:' + VOCAB[st].colour + '" title="' + esc(VOCAB[st].tip) + '" tabindex="0">' + ring(VOCAB[st].colour, 10, 2) + esc(VOCAB[st].label) + '</span>';
 
 const TICK = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4.2 7.2l1.9 1.9 3.7-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
@@ -257,6 +261,23 @@ function itemList(m, id) {
     + '</ul></div>';
 }
 
+/* The percent is never typed, so a change in it is never typed either: was
+   is the done count the module carried the last time boards/status.json was
+   touched, hand kept in the same edit that moves done, same discipline as
+   items. A module with no was shows no change, which is a real state (first
+   time it is counted, or nobody moved it since) and not a zero to hide. */
+function delta(m) {
+  if (!('was' in m) || !('done' in m)) return '';
+  const now = Math.round(100 * m.done / m.total);
+  const was = Math.round(100 * m.was / m.total);
+  const d = now - was;
+  if (!d) return '<span class="delta flat" title="No change since the last update.">no change</span>';
+  const dir = d > 0 ? 'up' : 'down';
+  const arrow = d > 0 ? '\u25B2' : '\u25BC';
+  const words = (d > 0 ? 'Up ' : 'Down ') + Math.abs(d) + ' percentage point' + (Math.abs(d) === 1 ? '' : 's') + ' since it was last ' + was + '%.';
+  return '<span class="delta ' + dir + '" title="' + esc(words) + '">' + arrow + ' ' + Math.abs(d) + '%</span>';
+}
+
 /* A counted module with items wears its number as a button: tap or Enter
    opens the list, a pointer that can hover opens it by hovering, keyboard
    focus opens it by arriving. The number keeps its own two spans, in the
@@ -267,7 +288,7 @@ function card(m, i) {
   const pct = counted ? Math.round(100 * m.done / m.total) : null;
   const listed = counted && Array.isArray(m.items) && m.items.length > 0;
   const id = 'items-' + (i + 1);
-  const num = '<span class="pct">' + pct + '%</span><span class="of">' + m.done + ' of ' + m.total + '</span>';
+  const num = '<span class="pct">' + pct + '%</span>' + delta(m) + '<span class="of">' + m.done + ' of ' + m.total + '</span>';
   return '<article class="mod' + (listed ? ' has-items' : '') + '" data-status="' + m.status + '">'
     + '<div class="mh"><h2>' + esc(m.name) + '</h2>' + pill(m.status) + '</div>'
     + (counted
@@ -307,13 +328,40 @@ function nowStrip(data) {
       return '<article class="nowcard" data-status="' + m.status + '">'
         + '<div class="mh"><h3>' + esc(m.name) + '</h3>' + pill(m.status) + '</div>'
         + (counted
-          ? '<div class="num"><span class="pct">' + pct + '%</span><span class="of">' + m.done + ' of ' + m.total + '</span></div>'
+          ? '<div class="num"><span class="pct">' + pct + '%</span>' + delta(m) + '<span class="of">' + m.done + ' of ' + m.total + '</span></div>'
             + '<div class="bar" role="img" aria-label="' + pct + ' percent"><i style="width:' + pct + '%;background:' + VOCAB[m.status].colour + '"></i></div>'
           : '<div class="num"><span class="none">No count</span></div><div class="bar"></div>')
         + '<p class="step">' + nowStep(m) + '</p>'
         + '</article>';
     }).join('')
     + '</div></section>';
+}
+
+/* Where the whole board is steering, his 18 December ask: at a glance, how
+   far along MVP and KPI tracking are, and how many tasks the whole board
+   carries, before a single one of the 19 module cards below. Reads the two
+   modules by their own name, the same way TASKS.md and this board already
+   treat a name as identity; a renamed module simply drops its tile rather
+   than guessing which one replaced it. The task total is summed from every
+   module that carries a count, never typed, so it moves exactly when a card
+   below it does. */
+function steerTile(label, m) {
+  if (!m || !('done' in m)) return '';
+  const pct = Math.round(100 * m.done / m.total);
+  return '<div class="stile"><span class="sttl">' + esc(label) + '</span><div class="stnum"><span class="pct">' + pct + '%</span>' + delta(m) + '</div>'
+    + '<span class="stof">' + m.done + ' of ' + m.total + '</span>'
+    + '<div class="bar" role="img" aria-label="' + esc(label) + ', ' + pct + ' percent"><i style="width:' + pct + '%;background:' + VOCAB[m.status].colour + '"></i></div></div>';
+}
+
+function steering(data) {
+  const byName = n => data.modules.find(m => m.name === n);
+  const totals = data.modules.reduce((a, m) => { if ('done' in m) { a.done += m.done; a.total += m.total; } return a; }, {done: 0, total: 0});
+  const taskPct = totals.total ? Math.round(100 * totals.done / totals.total) : 0;
+  const tiles = [steerTile('MVP', byName('MVP')), steerTile('KPI tracking', byName('KPI tracking'))].filter(Boolean);
+  tiles.push('<div class="stile"><span class="sttl">Tasks on the board</span><div class="stnum"><span class="pct">' + taskPct + '%</span></div>'
+    + '<span class="stof">' + totals.done + ' of ' + totals.total + '</span>'
+    + '<div class="bar" role="img" aria-label="Tasks on the board, ' + taskPct + ' percent"><i style="width:' + taskPct + '%;background:var(--sky)"></i></div></div>');
+  return '<section class="steer" aria-label="Where this is steering"><h2 class="steerh">Steering toward</h2><div class="stgrid">' + tiles.join('') + '</div></section>';
 }
 
 /* The whole page as one string. data must already have passed check(). */
@@ -343,9 +391,9 @@ function render(data, opt) {
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:var(--bg)}
 body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:var(--ink);
--webkit-font-smoothing:antialiased;font-feature-settings:'cv11','ss01';padding:32px 16px 48px}
-main{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:32px}
-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 32px;padding-bottom:24px;border-bottom:1px solid var(--edge)}
+-webkit-font-smoothing:antialiased;font-feature-settings:'cv11','ss01';padding:24px 16px 40px}
+main{max-width:1480px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 32px;padding-bottom:18px;border-bottom:1px solid var(--edge)}
 .id{display:flex;align-items:center;gap:16px;min-width:0}
 .mark{display:flex;align-items:center;color:var(--sky);height:24px}
 .mark svg{display:block;height:24px;width:auto;overflow:visible}
@@ -359,28 +407,46 @@ h1{font-size:24px;font-weight:600;letter-spacing:-.005em;line-height:1}
 .tally{display:flex;flex-wrap:wrap;gap:12px}
 .tally .pill{font-size:14px}
 .tally b{font-weight:600;color:var(--ink);margin-left:2px}
-.now{display:flex;flex-direction:column;gap:16px}
+.steer{display:flex;flex-direction:column;gap:12px}
+.steerh{font-size:15px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mid)}
+.stgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.stile{background:linear-gradient(180deg,rgba(126,184,212,.1),rgba(126,184,212,0) 60%),var(--panel);border:1px solid var(--edge-2);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.sttl{font-size:13px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--dim)}
+.stnum{display:flex;align-items:baseline;gap:10px}
+.stile .pct{font-size:30px}
+.stof{font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums;margin-bottom:4px}
+.now{display:flex;flex-direction:column;gap:12px}
 .nowh{font-size:15px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mid)}
-.idle{font-size:15px;color:var(--dim);padding:20px 24px;background:var(--panel);border:1px dashed var(--edge-2);border-radius:12px}
-.nowgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
-.nowcard{background:var(--panel);border:1px solid var(--sky);border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:12px;min-width:0}
-.nowcard h3{font-size:17px;font-weight:600;line-height:1.3;letter-spacing:-.005em;min-width:0;overflow-wrap:anywhere}
-.nowcard .step{font-size:14px;color:var(--mid)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
-.mod{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.idle{font-size:15px;color:var(--dim);padding:16px 20px;background:var(--panel);border:1px dashed var(--edge-2);border-radius:12px}
+.nowgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.nowcard{background:var(--panel);border:1px solid var(--sky);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.nowcard h3{font-size:16px;font-weight:600;line-height:1.3;letter-spacing:-.005em;min-width:0;overflow-wrap:anywhere}
+.nowcard .step{font-size:13px;color:var(--mid)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.mod{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .mod[data-status=held]{border-color:rgba(224,122,110,.45)}
 /* the number and its bar sit on the card's floor, so a row of cards whose
    names wrap to one, two and three lines still reads one level line of
    percents across; on the first draw they climbed and fell with the name */
 .mh{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-h2{font-size:17px;font-weight:600;line-height:1.3;letter-spacing:-.005em;min-width:0;overflow-wrap:anywhere}
-.pill{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;font-size:13px;font-weight:500;line-height:1;color:var(--c);
+h2{font-size:16px;font-weight:600;line-height:1.3;letter-spacing:-.005em;min-width:0;overflow-wrap:anywhere}
+.pill{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;font-size:13px;font-weight:600;line-height:1;color:var(--c);
 border:1px solid color-mix(in srgb,var(--c) 50%,transparent);border-radius:999px;padding:6px 10px;white-space:nowrap;cursor:help}
 .pill:focus-visible{outline:2px solid var(--c);outline-offset:2px}
-.num{display:flex;align-items:baseline;gap:12px;min-height:36px;margin-top:auto}
-.pct{font-size:32px;font-weight:600;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
-.of{font-size:15px;color:var(--dim);font-variant-numeric:tabular-nums}
-.none{font-size:15px;color:var(--dim);line-height:36px;cursor:help}
+/* live is the one state that is actually done, so it is the one filled: a
+   solid dot instead of a ring and a tinted background, the same colour it
+   always had. Every other state keeps the plain outline it had before, so
+   the eye finds "live" first without a new word being invented for it. */
+.pill[data-st=live]{background:color-mix(in srgb,var(--c) 16%,transparent);font-weight:700}
+.pill[data-st=live] svg circle{fill:var(--c)}
+.num{display:flex;align-items:baseline;gap:10px;min-height:32px;margin-top:auto;flex-wrap:wrap}
+.pct{font-size:28px;font-weight:600;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+.of{font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums}
+.none{font-size:14px;color:var(--dim);line-height:32px;cursor:help}
+.delta{font-size:12px;font-weight:700;padding:3px 7px;border-radius:999px;white-space:nowrap;cursor:help;letter-spacing:.01em}
+.delta.up{color:#68CBA4;background:rgba(104,203,164,.14)}
+.delta.down{color:#E07A6E;background:rgba(224,122,110,.14)}
+.delta.flat{color:var(--dim);background:rgba(255,255,255,.06);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
 .bar{height:6px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:3px}
 .links{display:flex;align-items:center;gap:16px;font-size:15px}
@@ -417,6 +483,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;pa
 <div class="id"><div class="mark">${mark || '<span class="word">At&uuml;ned</span>'}</div><span class="sep"></span><h1>What's running</h1></div>
 <nav class="links" aria-label="Links"><p class="fresh" id="fresh" data-updated="${esc(data.updated)}" title="The date the module list was last updated.">${ring('#B4B0A8', 12, 2)}<span id="freshtxt">Updated ${esc(day(data.updated))}</span></p><a href="${FEEDBACK_URL}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" title="Tell us what you think, on the community Discord.">Feedback on Discord</a></nav>
 </header>
+${steering(data)}
 ${nowStrip(data)}
 <div class="tally" aria-label="Modules by status">${tally.map(([k, n]) => pill(k).replace('</span>', ' <b>' + n + '</b></span>')).join('')}</div>
 <section class="grid" aria-label="Modules">

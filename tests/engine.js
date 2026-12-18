@@ -5969,17 +5969,92 @@ g('36b · the fitted CQ model, reproduced from the simulation that fitted it');
  ok(FIELD.every(n=>n.sq>0),'so on a loaded field none of the four is forced to 0');
  near(h.DQ,h.SQ.reduce((a,v)=>a+v,0)/1120*100,1e-9,'DQ is the 112 over 1120');
  near(h.EX,h.CQ*(1-h.PULL),1e-12,'and expression is CQ times what the pull leaves');
- /* WILL IS NOT MEASURED, SO THE SEESAW IS THE SHIPPED BELL, TO THE BIT.
-    compute() reads its pull through leverPullWill, whose centre may one day
-    move with Will, and Will is 0 until something measures it. It was a
-    second copy of the bell, and this check was the only thing that caught a
-    drift between the two. It is now leverPull itself, moved by Will, so
-    they cannot drift apart, and this holds what compute() prints to the
-    curve the table above pins. Red on purpose the day Will is real: that
-    day the claim changes and somebody says so. */
+ /* NOBODY HAS TOUCHED THE RITUAL LADDER HERE, SO THE SEESAW IS THE SHIPPED
+    BELL, TO THE BIT. compute() reads its pull through leverPullWill, whose
+    centre moves with intentionRead's own reading now, and intentionRead
+    reads pct null with nothing committed, which this reset() leaves true
+    (nothing here loaded a profile with rituals in it). It was a second copy
+    of the bell, and this check was the only thing that caught a drift
+    between the two. It is now leverPull itself, moved by w, so they cannot
+    drift apart, and this holds what compute() prints to the curve the table
+    above pins. */
  ok(h.PULL===h.SQ.reduce((a,v)=>a+leverPull(v),0)/h.SQ.length,
-  'and the pull is the mean of leverPull over the 112, to the bit, while Will is unmeasured');
+  'and the pull is the mean of leverPull over the 112, to the bit, while nobody has touched the ritual ladder');
+}
 
+g('36c · intention, wired into the lever through leverPullWill\'s own w, never a second WILL');
+/* The gap closed this round: compute.js's WILL constant sat at a literal 0
+   with no measurement behind it. intentionRead (ladder.js) already measures
+   the real signal, said against done over the last seven days, and this
+   wires it through PULL and exCeiling. Named INTENT throughout, never WILL
+   or will, on Lance's own ruling that intention is a modifier and not will
+   (DECISIONS.md), and will already names a different, unrelated reading
+   (compute.js, will=(Ig/10)*(It/10)). */
+{
+ const {intentionRead,leverPullWill,exCeiling,blankProfile,loadProfile}=E;
+ const day=n=>new Date(Date.now()-n*86400000).toISOString();
+
+ /* NEVER ON THE LADDER. pct null maps to w 0, the exact curve this always
+    shipped: a person who has never touched a ritual reads no different
+    after this round than before it. */
+ const never=blankProfile('never on the ladder'); loadProfile(never);
+ ok(intentionRead(never).pct===null,'a profile with no rituals at all reads pct null');
+ const baseline=reset(7,0,5);
+ near(baseline.PULL,baseline.SQ.reduce((a,v)=>a+leverPullWill(v,0),0)/baseline.SQ.length,1e-9,
+  'untouched, PULL is leverPullWill at w 0, the shipped curve to the bit');
+
+ /* SAID AND NEVER DONE IS THE SAME FLOOR AS NEVER SAID. Five commitments in
+    the seven day window, every one broken: pct 0, which maps to w 0, so
+    breaking every commitment pulls no harder than never making one. The
+    floor only improves, and this is the proof it never worsens either. */
+ const broken=blankProfile('said and never did');
+ for(let d=1;d<=5;d++)broken.rituals.push({t:day(d),min:5,steps:['a'],done:false});
+ loadProfile(broken);
+ ok(intentionRead(broken).pct===0,'five broken commitments in the window read pct 0, got '+intentionRead(broken).pct);
+ const brokenR=reset(7,0,5);
+ near(brokenR.PULL,baseline.PULL,1e-9,'and PULL is unchanged from never touching the ladder');
+ near(brokenR.EX,baseline.EX,1e-9,'so is expression: a broken week never costs anybody anything');
+
+ /* A FULLY KEPT WEEK EASES THE LEVER, NEVER TIGHTENS IT. */
+ const kept=blankProfile('said and did');
+ for(let d=1;d<=5;d++)kept.rituals.push({t:day(d),min:5,steps:['a'],done:true});
+ loadProfile(kept);
+ ok(intentionRead(kept).pct===100,'five kept commitments in the window read pct 100, got '+intentionRead(kept).pct);
+ const keptR=reset(7,0,5);
+ ok(keptR.PULL<baseline.PULL,'a fully kept week eases the pull below the untouched floor, '
+  +keptR.PULL.toFixed(4)+' against '+baseline.PULL.toFixed(4));
+ ok(keptR.EX>baseline.EX,'and expression rises above it, '+keptR.EX.toFixed(2)+' against '+baseline.EX.toFixed(2));
+ near(keptR.PULL,keptR.SQ.reduce((a,v)=>a+leverPullWill(v,1),0)/keptR.SQ.length,1e-9,
+  'and the shift is exactly leverPullWill at w 1, a full said against done week mapped onto its 0 to 1');
+
+ /* THE MODIFIER IS READ, NOT A FLAG. A half kept week sits strictly between
+    the untouched floor and the fully kept ceiling, so this is a continuous
+    reading and not a threshold. */
+ const half=blankProfile('said and did half');
+ for(let d=1;d<=4;d++)half.rituals.push({t:day(d),min:5,steps:['a'],done:d<=2});
+ loadProfile(half);
+ ok(intentionRead(half).pct===50,'two of four kept reads pct 50, got '+intentionRead(half).pct);
+ const halfR=reset(7,0,5);
+ ok(halfR.PULL<baseline.PULL&&halfR.PULL>keptR.PULL,
+  'a half kept week eases the pull less than a full one and more than none, '
+  +[baseline.PULL,halfR.PULL,keptR.PULL].map(v=>v.toFixed(4)).join(' > '));
+
+ /* exCeiling READS THE SAME SIGNAL, SO THE TWO NEVER DISAGREE ON WHOSE
+    INTENTION THEY ARE READING. With nothing held, the reading is still its
+    own ceiling, untouched or with a kept week loaded alike. */
+ loadProfile(never);
+ const zeroNever=reset(0,0,5);
+ near(exCeiling(),zeroNever.EX,1e-9,'untouched, the ceiling still equals the reading at zero charge');
+ loadProfile(kept);
+ const zeroKept=reset(0,0,5);
+ near(exCeiling(),zeroKept.EX,1e-9,
+  'and with a kept week loaded, the ceiling still equals the reading at zero charge');
+ near(exCeiling(),E.cqSum()*(1-leverPullWill(0,1)),1e-9,
+  'read through the same w a kept week gives PULL, not a second copy of it');
+}
+
+g('36d · nothing entered');
+{
  /* NOTHING ENTERED. A blank profile through the boundary: CQ 0 and filling,
     no tier word, and the reading is unread. */
  E.loadProfile(E.blankProfile('nothing entered'));
