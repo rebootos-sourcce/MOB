@@ -147,13 +147,32 @@ function irRung(type,id,label,r,selKey,kid){
     their own in this graph (irPick's own comment says why), so they print no
     percent rather than a guessed one. */
  var pctTxt=type==='pattern'?(n?fmtPct('weight',n.sq):''):(o?fmtPct('chain',o.w):'');
+ /* THE LEVEL'S TONE, ON ITS HOVER, 18 December: "a tone for every stack
+    level", the team's pick on the no blockers ruling. A press plays it
+    (irTonePlay, below) and the hertz is reached where every other meaning
+    is, on hover, tap and focus, never printed on the rung. */
+ var tn=press?irToneOf(type==='pattern'?(n?{kind:'addr',i:n.i}:null):(o?{kind:k,nm:o.nm}:null),r):null;
+ var tt=tn?' data-tip-k="'+esc(label)+'" data-tip="'+esc('Tone '+Math.round(tn.hz)+' Hz. '+unpackOf('tone'))+'"':'';
  return '<li class="ich-r'+(on?' sel':'')+(kid?' ich-kid':'')+'" style="--c:'+col+'">'
   +'<span class="ich-g" aria-hidden="true">'+svgI('<path d="'+glyph+'"/>')+'</span>'
-  +(press?'<button type="button" class="ich-b"'+press+' aria-label="'+esc(label+', '+word)+'">'+nm+'</button>'
+  +(press?'<button type="button" class="ich-b"'+press+tt+' aria-label="'+esc(label+', '+word+(tn?', tone '+Math.round(tn.hz)+' hertz':''))+'">'+nm+'</button>'
    :'<span class="ich-b ich-st">'+nm+'</span>')
   +(pctTxt?'<span class="ich-pc">'+esc(pctTxt)+'</span>':'')
   +'<span class="ich-k"'+unpAttr(word,null,word.charAt(0).toUpperCase()+word.slice(1))+'>'+esc(word)+'</span>'
   +irMarkHtml(type==='pattern'?(BY[+id]?{kind:'addr',i:+id}:null):(k&&o?{kind:k,nm:o.nm}:null),label,r)+'</li>';}
+/* the tone a rung sounds, in the register the release plays (sonifyMode),
+   or null; levelTone is the engine's and decides everything */
+function irToneOf(sel,r){
+ if(!sel||typeof levelTone!=='function')return null;
+ try{return levelTone(r,sel,typeof sonifyMode==='function'?sonifyMode():'linear');}catch(e){return null;}}
+/* A PRESS ON A RUNG PLAYS ITS TONE, through the one press sound every address
+   and seat already makes (sfx 'field', ui/sound.js), so the switch, Quiet, a
+   release in progress and the first press rule all hold without a line here.
+   The notes carry their share of the level's charge, so the loudest is the
+   one holding the most. Enter and Space on the button are the same press. */
+function irTonePlay(sel){
+ var t=irToneOf(sel,computeSeen()); if(!t||typeof sfx!=='function')return false;
+ return sfx('field',false,{key:t.key, members:t.carriers.map(function(c){return {hz:c.hz, w:c.w};})});}
 /* the Chain's heading, its glyph, its name and its meaning on hover and tap */
 function irChainHd(){
  var tip=unpackOf('chain');
@@ -272,9 +291,10 @@ document.addEventListener('click',function(e){
    var again=document.querySelector('.ich-ppb[data-pp="'+pp.getAttribute('data-pp')+'"]'); if(again&&again.getAttribute('aria-disabled')!=='true')again.focus();} return;}
  if(t.closest('[data-mkclear]')){INS_MARK={}; railChain(computeSeen()); return;}
  var ad=t.closest('[data-irad]');
- if(ad){var n=BY[+ad.getAttribute('data-irad')]; if(n)insExplore({kind:'addr',i:n.i}); return;}
+ if(ad){var n=BY[+ad.getAttribute('data-irad')]; if(n){if(e.isTrusted!==false)irTonePlay({kind:'addr',i:n.i}); insExplore({kind:'addr',i:n.i});} return;}
  var sk=t.closest('[data-irsk]');
  if(sk){
   var rs=computeSeen(), po=(rs[INS_LIST[sk.getAttribute('data-irsk')]]||[])[+sk.getAttribute('data-irsi')];
+  if(po&&e.isTrusted!==false)irTonePlay({kind:po.kind,nm:po.nm});
   if(po){var same=S.pin&&S.pin.nm===po.nm&&S.pin.kind===po.kind;
    if(same){S.pin=null; runDrill(S.pin); render();} else insExplore({kind:po.kind,nm:po.nm});}}},false);

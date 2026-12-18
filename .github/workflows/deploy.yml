@@ -275,6 +275,11 @@ jobs:
       # only, the torus and aura byte identical to the stub. Node only.
       - name: chord of function gate
         run: node tests/chordfunc.js 2>&1 | tee "$RUNNER_TEMP/gates/chordfunc.log"
+      # THE HARMONIC MODULE'S LAST THREE, 18 December: a stack level's tone,
+      # charge weighted, an address's register note, and the cited nerve
+      # paths as connections, re-derived by hand. Node only.
+      - name: level tone and nerve path gate
+        run: node tests/harmtone.js 2>&1 | tee "$RUNNER_TEMP/gates/harmtone.log"
       # Round SK: Source AI's evidence ledger and its question check, the
       # Journal Mode blueprint's P0. Node only, against the engine just built.
       - name: evidence ledger and question check
@@ -748,6 +753,10 @@ jobs:
           # harmonic (ui/insharm.js) on a real AudioContext. Its resolver half,
           # tests/sonification-scope.js, rides tests/engine.js.
           - { gate: insharm, timeout: 20, command: node tests/insharm.js }
+          # ADDED 18 December, the Harmonic module's last three wired: the
+          # Chain's rung tones, the Body map's address hertz, the Nerve paths
+          # key, pressed for real. Nightly, the way every browser gate is.
+          - { gate: harmtonepage, timeout: 20, command: node tests/harmtonepage.js }
           # ADDED 21 November, the same pattern: avState() now calls wholeOf()
           # for the Avatar page's own hero percent (commit 8ec9e4cf). Real
           # Chromium gate, orphaned at first the same way avatarpurpose was.

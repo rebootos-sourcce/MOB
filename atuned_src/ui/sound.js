@@ -651,7 +651,7 @@ function sfxRender(ac,out,x,t0,gain){
    could never see the case it exists for: the first cut of tests/sound.js
    found sound on load, from a page nobody had touched, for exactly that
    reason. The product's own flag is set only by a real event. */
-var SFX_PRESSED=false, SFX_DEAF=false, SFX_NAP=null, SFX_TOLD={}, SFX_LAST={}, SFX_RECENT=[], SFX_PLAYED=0, SFX_AT=0;
+var SFX_ROW=null, SFX_PRESSED=false, SFX_DEAF=false, SFX_NAP=null, SFX_TOLD={}, SFX_LAST={}, SFX_RECENT=[], SFX_PLAYED=0, SFX_AT=0;
 function sfxGestured(){ return SFX_PRESSED; }
 /* INSIDE A RELEASE. Read off RUN rather than off the panel being open, because
    a panel left open at its setup is not a run. 'pick' is the one phase a run
@@ -855,6 +855,11 @@ function sfx(name,room,reading){
   var end=sfxRender(ac,sndOut(ac),x,ac.currentTime+0.005,sfxLiftOf(x));
   if(x!==neutral&&reading&&ac.state==='running')sonifyPublish(reading,visualStart,sfxLen(x));
   SFX_LAST[x.k]=now; SFX_RECENT.push(now); SFX_PLAYED++; SFX_AT=now;
+  /* what sounded, for the gate, the way ATM_ROW keeps the atmosphere's: the
+     row and the sine notes it carried, so a press can be checked for its
+     pitch and not only for having made a sound */
+  SFX_ROW={k:x.k, hz:(x.parts||[]).filter(function(p){return p.w==='sine';}).map(function(p){return p.f;}),
+   pk:(x.parts||[]).filter(function(p){return p.w==='sine';}).map(function(p){return p.pk;})};
   /* ONE SOUND PER PRESS. A fitting that sounds inside a press takes the
      atmosphere's click for that press with it, the way a mark takes the
      keep's place: the event is heard, and not its surroundings as well. */
@@ -1071,7 +1076,11 @@ var ATM_SEAT={
  bm:{addr:'Root', masks:'Throat', heat:'Solar', pain:'Root', flow:'Sacral', sab:'Solar', cx:'Heart', hy:'3rd Eye',
   /* Super complexes, the Body's ninth circle (29 November), takes Crown,
      the pitch the Field's own Super complexes circle (character) has */
-  sup:'Crown'},
+  sup:'Crown',
+  /* Nerve paths, 18 December, the tenth key: no one seat, because the paths
+     run head to pelvis, so it takes ATM_NOSEAT's Heart, the pitch a layer
+     with no seat of its own already falls back to */
+  npath:'Heart'},
  /* the Compass's overlays, 30 November: Flat, Regulation, Gravity well and
     Radiance drew on the figure, which was deleted, so their pitches went
     with them and tests/sound.js's completeness check holds the rest to
@@ -1513,6 +1522,15 @@ function sonifyFitting(row,reading){
  if(!members.length||members.some(function(r){return !r||!Number.isFinite(r.hz)||r.hz<REGISTER_LO||r.hz>REGISTER_HI;}))return row;
  members.forEach(function(r){if(hz.indexOf(r.hz)<0)hz.push(r.hz);});
  if(hz.length>8)return row;
+ /* A STACK LEVEL'S NOTES ARE AS LOUD AS THE CHARGE THEY HOLD, 18 December
+    (levelTone, engine/harmonic.js): its members carry w, their share of the
+    level's charge, and the press splits its peak by those shares instead of
+    evenly, so the sum is still the row's own peak and nothing is louder than
+    the even split was. A member with no w, which is every press this file
+    already sounded, leaves the split even exactly as it was. */
+ var wt=hz.map(function(){return 0;}), wsum=0, weighed=members.every(function(r){return Number.isFinite(r.w)&&r.w>=0;});
+ if(weighed)members.forEach(function(r){wt[hz.indexOf(r.hz)]+=r.w; wsum+=r.w;});
+ var share=function(j){return weighed&&wsum>0?wt[j]/wsum:1/hz.length;};
  var out=Object.assign({},row);
  /* THE TONE IS AS LOUD AS THE PRESS IT REPLACES, and it was not. The owner, 4
     December: he could not hear the seat tones on the Field or the Body. Offline
@@ -1527,9 +1545,12 @@ function sonifyFitting(row,reading){
  if(row.k==='spark'){
   var t=Number.isFinite(reading.tension)?Math.max(0,Math.min(1,reading.tension)):0;
   out.parts=row.parts.map(function(p){return Object.assign({},p,{pk:p.pk*(.02+.025*t),bp:p.q===9?hz[0]:p.bp});});
-  hz.forEach(function(f){out.parts.push({w:'sine',f:f,at:3,a:8,h:12,r:90,pk:.08/hz.length,lp:2400});});
+  hz.forEach(function(f,j){if(share(j)>0)out.parts.push({w:'sine',f:f,at:3,a:8,h:12,r:90,pk:.08*share(j),lp:2400});});
  }else{
-  out.parts=hz.map(function(f){return {w:'sine',f:f,at:0,a:8,h:12,r:85,pk:.1/hz.length,lp:2200};});
+  /* a note whose share is nothing is left out rather than scheduled at a
+     peak of zero, which an exponential ramp cannot reach */
+  out.parts=hz.map(function(f,j){return {w:'sine',f:f,at:0,a:8,h:12,r:85,pk:.1*share(j),lp:2200};})
+   .filter(function(p){return p.pk>0;});
  }
  return out;
 }
