@@ -731,9 +731,13 @@ console.log('\n=== the Body\'s overlays, the Field\'s bar on the map ===');
    gl:(()=>{const s=b.querySelector('[data-bmov="sup"] .fb-gl svg');return s?s.innerHTML:'';})(), supGl:(()=>{const d=document.createElement('div');d.innerHTML=fbSvg(CHAINGLYPH.sup);return d.querySelector('svg').innerHTML;})(),
    row:document.querySelectorAll('#lbar button').length,
    modeBtns:document.querySelectorAll('#rbar [data-bmmode]').length};});
- ok(bar.groups.join('|')==='The body:addr+heat+pain|The cover:flow+masks+sab|The ladder:cx+hy+sup',
-  '29 November: three rows of three, the body, what covers it, and the ladder climbing to Super complexes, '+bar.groups.join(' | '));
- ok(bar.orbs===bar.want&&bar.want===9&&bar.tips===0,'the Field\'s circles, one per key and Super complexes added, every one with a tooltip, '+bar.orbs+' circles, '+bar.tips+' without');
+ /* 18 December, an intended change: Nerve paths, the Harmonic module's
+    "energy body connections", stands as a row of one under the square,
+    centred on the middle column, so the three columns and one top per row
+    below still hold exactly */
+ ok(bar.groups.join('|')==='The body:addr+heat+pain|The cover:flow+masks+sab|The ladder:cx+hy+sup|The nerves:npath',
+  '29 November: three rows of three, the body, what covers it, and the ladder climbing to Super complexes, and since 18 December Nerve paths alone under them, '+bar.groups.join(' | '));
+ ok(bar.orbs===bar.want&&bar.want===10&&bar.tips===0,'the Field\'s circles, one per key, Super complexes and Nerve paths added, every one with a tooltip, '+bar.orbs+' circles, '+bar.tips+' without');
  ok(bar.cols===3&&bar.rows.every(n=>n===1)&&bar.nmH.length===1,'lined up: three columns, each row on one top, every name in one box, '
   +JSON.stringify({cols:bar.cols,rows:bar.rows,nameHeights:bar.nmH}));
  ok(!!bar.gl&&bar.gl===bar.supGl,'Super complexes wears the ring in a ring the Insight rail heads them with, one concept one mark');

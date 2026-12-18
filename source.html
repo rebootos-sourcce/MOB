@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v257 296c91a 2026-12-18 16:17"><head><meta charset="utf-8">
+<html lang="en" data-build="v277 13c65a6 2026-12-18 17:08"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -25138,6 +25138,13 @@ var UNPACK_BASE={
     the sentence says whose. */
  'plexus':'A plexus is a bundle of nerves that meet and branch out at one place in your body.',
  'seat tone':'Hz counts how many times a note shakes in one second, and sound healers gave this point its note, so nothing in your body is measured to get it.',
+ /* 18 December, the Harmonic module's last three items (engine/harmonic.js
+    levelTone and nerveLinks): a press on a Chain rung or a Body map address
+    plays its tone and the hover says the hertz, and the Body map's Nerve
+    paths switch draws the cited nerves between addresses. One sentence each,
+    reached on hover, tap and focus, never printed beside the thing. */
+ 'tone':'A press plays this note, Hz is how many times it shakes each second, a pattern\'s notes are as loud as their charge, and sound healers chose them, not your body.',
+ 'nerve path':'A nerve path is a real nerve that runs between two or more of your addresses, drawn the way an anatomy atlas shows it, and it is brighter where those addresses hold charge.',
  'codex page':'The codex is the book this instrument is built on, and this number is the page this point comes from.',
  /* Two of the seven places a seat is found on the skin are anatomy words,
     printed on the same two lines. The other five are already plain. */
@@ -59756,6 +59763,101 @@ function ahsVoices(sig,ceil){
  return sig.comps.map(function(c,i){return {k:c.k, hz:c.hz, amp:ceil*amp[i]/sum};})
   .filter(function(v){return v.amp>0;});}
 
+/* ============================================================
+   THE TONE OF ONE STACK LEVEL, AND OF ONE ADDRESS, 18 December. Two of the
+   last three items of the Harmonic module: "a tone for every stack level"
+   and "a tone for every address". chordOf already worked out a number for
+   both and no screen asked it, and the board held them for the owner's call
+   on where a tone is shown and whether clarity or charge sets it. He ruled
+   no blockers, so the team's pick ships, open to his correction: a press on
+   a Chain rung or a Body map address plays it, and its hover says the hertz.
+
+   CHARGE SETS THE TONE, the pick on the open question, and the reason it is
+   not chordOf's number. chordOf weighs each address by its clarity squared,
+   which is the Avatar's reading, the light that shows through. A level
+   pressed on the Chain is pressed because of what it still holds, and the
+   Field hum already reads charge for its loudness (insHarmWeighField, ui/
+   insharm.js), so this weighs each note by the charge its addresses hold:
+   sq/10, summed over the leaves that sound that note. Measured on James's
+   Micromanager the two numbers differ, which tests/harmtone.js holds (CH).
+
+   WHAT PLAYS IS sonifyScope's AND NOTHING ELSE: the distinct register notes
+   of the level's leaves, or their seat anchors past SONIFY_SCOPE_CAP. A mean
+   tone is a reading and never a carrier (chordOf's own rule), so hz is the
+   number the hover prints and the carriers, each with its share w of the
+   charge, are what sounds. A level whose leaves hold no charge at all, which
+   a live pattern never is but a hand built one can be, splits evenly rather
+   than going silent, and its hz is then the plain mean of its notes.
+
+   An address is one note at full weight: its register's, exactly.
+
+   null, never a guess, for an unknown mode, an address that does not exist,
+   a pattern the reading does not hold, and a pattern with no reading or an
+   unread one. An address needs no reading.
+   READ ONLY: nothing here writes into r, a node, a setting or the profile.
+   ============================================================ */
+function levelSq(r,i){
+ var j=-1; for(var x=0;x<NODES.length;x++)if(NODES[x].i===i){j=x;break;}
+ if(j<0)return 0;
+ var v=Array.isArray(r&&r.SQ)&&r.SQ.length===NODES.length?r.SQ[j]:NODES[j].sq;
+ return clamp(+v||0,0,10);}
+function levelTone(r,sel,mode){
+ if(!sel||typeof sel!=='object')return null;
+ if(mode!=='linear'&&mode!=='harmonic')return null;
+ /* an address's note is a constant of the figure and needs no reading: the
+    Body map draws its addresses on a blank profile too, and their hover
+    says the same hertz there as on a loaded one */
+ if(sel.kind==='addr'){
+  var one=Number.isInteger(sel.i)?sonifyRegister({kind:'address',id:sel.i},mode):null;
+  if(!one||typeof one.hz!=='number'||!isFinite(one.hz))return null;
+  return {key:'address:'+sel.i, kind:'address', hz:one.hz, carriers:[{hz:one.hz, source:one.source, w:1}]};}
+ if(!r||r.unread)return null;
+ if(!{sab:1,cx:1,hy:1,sup:1}[sel.kind]||typeof sel.nm!=='string')return null;
+ var o=insFind(r,sel.kind,sel.nm); if(!o)return null;
+ var sc=sonifyScope({kind:sel.kind,nm:sel.nm},r,mode);
+ if(!sc||sc.kind!=='group'||!sc.carriers.length)return null;
+ var ids=sonifyPatternIds(o), anchors=sc.carriers[0].source==='seat-anchor';
+ /* the note a leaf sounds in this scope: its register's, or its seat's
+    anchor when the scope fell back to anchors */
+ var noteOf=function(i){
+  if(anchors){var c=BY[i]?sonifySeatCarrier(BY[i].b):null; return c?c.hz:null;}
+  var g=sonifyRegister({kind:'address',id:i},mode); return g?g.hz:null;};
+ var w=sc.carriers.map(function(c){
+  return ids.reduce(function(a,i){return a+(noteOf(i)===c.hz?levelSq(r,i)/10:0);},0);});
+ var tot=w.reduce(function(a,x){return a+x;},0), n=sc.carriers.length, hz=0;
+ var carriers=sc.carriers.map(function(c,j){var s=tot>0?w[j]/tot:1/n; hz+=c.hz*s;
+  return {hz:c.hz, source:c.source, w:s};});
+ return {key:sc.key, kind:'group', hz:Math.round(hz*100)/100, carriers:carriers};}
+
+/* ============================================================
+   THE NERVE PATHS AS CONNECTIONS, 18 December, the third item: "energy body
+   connections". No screen drew one and the board held it for the owner's
+   call on what a connection looks like. The team's pick, open to his
+   correction: a connection is a real nerve that runs between two or more
+   addresses, which is exactly what NERVEPATH (engine/data/nervepath.js)
+   already holds, each with a cited atlas page and guide points, and the Body
+   map shows every one of them behind a switch that starts off.
+
+   NOT A STRAIGHT LINE BETWEEN TWO ADDRESSES THAT SHARE A NERVE NAME. The
+   anatomy skill rules that wrong ("real nerves curve along a known course"),
+   and NERVEGAP lists the real relationships no page read gives a guide point
+   for. So nothing is inferred here: the addresses are the cited waypoints'
+   own, in the path's order, once each, and a NERVEGAP pair is never one.
+
+   held is how many of them hold charge in r, and sq the most any one holds,
+   both 0 with no reading, so the switch can say how much of the network is
+   carrying something. Derived, read only, written nowhere.
+   ============================================================ */
+function nerveLinks(r){
+ var live=r&&!r.unread;
+ return NERVEPATH.map(function(p){
+  var ids=[];
+  p.w.forEach(function(q){var id=typeof q==='number'?q:(q.id!=null?q.id:q.at);
+   if(Number.isInteger(id)&&ids.indexOf(id)<0)ids.push(id);});
+  var sq=0, held=0;
+  if(live)ids.forEach(function(i){var v=levelSq(r,i); if(v>0)held++; if(v>sq)sq=v;});
+  return {nm:p.nm, k:p.k, ids:ids, held:held, sq:sq};});}
+
 try{window.__at&&window.__at('engine/harmonic.js');}catch(e){}
 
 /* ============================================================
@@ -59907,7 +60009,7 @@ if(typeof module!=='undefined'&&module.exports){
                   DOMAINS:DOMAINS, ARCH:ARCH, ARCH_CREDIT:ARCH_CREDIT, SI:SI, SINAMES:SINAMES, MASKS:MASKS, MASKS_READ:MASKS_READ,
                   BANDS:BANDS, PAL:PAL, ROOTD:ROOTD, ROOTCOL:ROOTCOL, AFFIN:AFFIN,
                   PRACTICE:PRACTICE, EXPR:EXPR, PMBANDS:PMBANDS, FLOWSEAT:FLOWSEAT, seatHz:seatHz, releaseRegister:releaseRegister, FIELDHZ:FIELDHZ, REGISTER_LO:REGISTER_LO, REGISTER_HI:REGISTER_HI, sonifyRegister:sonifyRegister, sonifyGroup:sonifyGroup, sonifyLink:sonifyLink, sonifyPatternIds:sonifyPatternIds, sonifyPatternKey:sonifyPatternKey, sonifyThread:sonifyThread, sonifyEnvelope:sonifyEnvelope, sonifyAddressKey:sonifyAddressKey, sonifyNerve:sonifyNerve, sonifyBand:sonifyBand, sonifyScope:sonifyScope, SONIFY_SCOPE_CAP:SONIFY_SCOPE_CAP,
-                  /* the Avatar harmonic signature, AVF-07 */AHS_ALG:AHS_ALG, AHS_Q:AHS_Q, ahsSha256:ahsSha256, ahsLargestRemainder:ahsLargestRemainder, ahsOf:ahsOf, ahsSc:ahsSc, ahsNow:ahsNow,
+                  /* the Avatar harmonic signature, AVF-07 */AHS_ALG:AHS_ALG, AHS_Q:AHS_Q, ahsSha256:ahsSha256, ahsLargestRemainder:ahsLargestRemainder, ahsOf:ahsOf, ahsSc:ahsSc, ahsNow:ahsNow, levelTone:levelTone, levelSq:levelSq, nerveLinks:nerveLinks,
                   /* and its milestone lines and Play voices, AVF-17 and AVF-18 */AHS_CAUSAL:AHS_CAUSAL, AHS_SAY_MAX:AHS_SAY_MAX, AHS_SAY_RISE:AHS_SAY_RISE, ahsSay:ahsSay, ahsVoices:ahsVoices,
                   /* and the move across a release, AVF-39 */ahsMove:ahsMove,
                   TEACHER_PRACTICE:TEACHER_PRACTICE, BECOMING:BECOMING, becomingOf:becomingOf, becomingSteps:becomingSteps,
@@ -66411,7 +66513,7 @@ function sfxRender(ac,out,x,t0,gain){
    could never see the case it exists for: the first cut of tests/sound.js
    found sound on load, from a page nobody had touched, for exactly that
    reason. The product's own flag is set only by a real event. */
-var SFX_PRESSED=false, SFX_DEAF=false, SFX_NAP=null, SFX_TOLD={}, SFX_LAST={}, SFX_RECENT=[], SFX_PLAYED=0, SFX_AT=0;
+var SFX_ROW=null, SFX_PRESSED=false, SFX_DEAF=false, SFX_NAP=null, SFX_TOLD={}, SFX_LAST={}, SFX_RECENT=[], SFX_PLAYED=0, SFX_AT=0;
 function sfxGestured(){ return SFX_PRESSED; }
 /* INSIDE A RELEASE. Read off RUN rather than off the panel being open, because
    a panel left open at its setup is not a run. 'pick' is the one phase a run
@@ -66615,6 +66717,11 @@ function sfx(name,room,reading){
   var end=sfxRender(ac,sndOut(ac),x,ac.currentTime+0.005,sfxLiftOf(x));
   if(x!==neutral&&reading&&ac.state==='running')sonifyPublish(reading,visualStart,sfxLen(x));
   SFX_LAST[x.k]=now; SFX_RECENT.push(now); SFX_PLAYED++; SFX_AT=now;
+  /* what sounded, for the gate, the way ATM_ROW keeps the atmosphere's: the
+     row and the sine notes it carried, so a press can be checked for its
+     pitch and not only for having made a sound */
+  SFX_ROW={k:x.k, hz:(x.parts||[]).filter(function(p){return p.w==='sine';}).map(function(p){return p.f;}),
+   pk:(x.parts||[]).filter(function(p){return p.w==='sine';}).map(function(p){return p.pk;})};
   /* ONE SOUND PER PRESS. A fitting that sounds inside a press takes the
      atmosphere's click for that press with it, the way a mark takes the
      keep's place: the event is heard, and not its surroundings as well. */
@@ -66831,7 +66938,11 @@ var ATM_SEAT={
  bm:{addr:'Root', masks:'Throat', heat:'Solar', pain:'Root', flow:'Sacral', sab:'Solar', cx:'Heart', hy:'3rd Eye',
   /* Super complexes, the Body's ninth circle (29 November), takes Crown,
      the pitch the Field's own Super complexes circle (character) has */
-  sup:'Crown'},
+  sup:'Crown',
+  /* Nerve paths, 18 December, the tenth key: no one seat, because the paths
+     run head to pelvis, so it takes ATM_NOSEAT's Heart, the pitch a layer
+     with no seat of its own already falls back to */
+  npath:'Heart'},
  /* the Compass's overlays, 30 November: Flat, Regulation, Gravity well and
     Radiance drew on the figure, which was deleted, so their pitches went
     with them and tests/sound.js's completeness check holds the rest to
@@ -67273,6 +67384,15 @@ function sonifyFitting(row,reading){
  if(!members.length||members.some(function(r){return !r||!Number.isFinite(r.hz)||r.hz<REGISTER_LO||r.hz>REGISTER_HI;}))return row;
  members.forEach(function(r){if(hz.indexOf(r.hz)<0)hz.push(r.hz);});
  if(hz.length>8)return row;
+ /* A STACK LEVEL'S NOTES ARE AS LOUD AS THE CHARGE THEY HOLD, 18 December
+    (levelTone, engine/harmonic.js): its members carry w, their share of the
+    level's charge, and the press splits its peak by those shares instead of
+    evenly, so the sum is still the row's own peak and nothing is louder than
+    the even split was. A member with no w, which is every press this file
+    already sounded, leaves the split even exactly as it was. */
+ var wt=hz.map(function(){return 0;}), wsum=0, weighed=members.every(function(r){return Number.isFinite(r.w)&&r.w>=0;});
+ if(weighed)members.forEach(function(r){wt[hz.indexOf(r.hz)]+=r.w; wsum+=r.w;});
+ var share=function(j){return weighed&&wsum>0?wt[j]/wsum:1/hz.length;};
  var out=Object.assign({},row);
  /* THE TONE IS AS LOUD AS THE PRESS IT REPLACES, and it was not. The owner, 4
     December: he could not hear the seat tones on the Field or the Body. Offline
@@ -67287,9 +67407,12 @@ function sonifyFitting(row,reading){
  if(row.k==='spark'){
   var t=Number.isFinite(reading.tension)?Math.max(0,Math.min(1,reading.tension)):0;
   out.parts=row.parts.map(function(p){return Object.assign({},p,{pk:p.pk*(.02+.025*t),bp:p.q===9?hz[0]:p.bp});});
-  hz.forEach(function(f){out.parts.push({w:'sine',f:f,at:3,a:8,h:12,r:90,pk:.08/hz.length,lp:2400});});
+  hz.forEach(function(f,j){if(share(j)>0)out.parts.push({w:'sine',f:f,at:3,a:8,h:12,r:90,pk:.08*share(j),lp:2400});});
  }else{
-  out.parts=hz.map(function(f){return {w:'sine',f:f,at:0,a:8,h:12,r:85,pk:.1/hz.length,lp:2200};});
+  /* a note whose share is nothing is left out rather than scheduled at a
+     peak of zero, which an exponential ramp cannot reach */
+  out.parts=hz.map(function(f,j){return {w:'sine',f:f,at:0,a:8,h:12,r:85,pk:.1*share(j),lp:2200};})
+   .filter(function(p){return p.pk>0;});
  }
  return out;
 }
@@ -79474,7 +79597,7 @@ var BM={mode:'pattern',variant:'A',amode:'A4',brush:6,face:'front',
     charge as heat, opens on as a fourth, 22 November: the request was to
     turn the heat map into this map, and a heat map one press away is the
     unreachable layer over again (bmChargeRebuild). */
- ov:{on:{addr:1,masks:1,sab:1,cx:0,hy:0,sup:0,flow:0,heat:1}},hubs:[]};
+ ov:{on:{addr:1,masks:1,sab:1,cx:0,hy:0,sup:0,flow:0,heat:1,npath:0}},hubs:[]};
 
 /* ---------- the figure, built once, the first time the map is shown ----------
    Not at load: the page opens on the Field, and nothing here is wanted until
@@ -80196,13 +80319,20 @@ function bmNervePathsAt(ids){
  return (BMG&&BMG.npath||[]).filter(function(q){return ids.some(function(id){return q.ids[id];});});}
 function bmDrawNervePaths(g,vs){
  var L=BMG.npath;if(!L||!L.length)return;
- var C=BM.conn||{}, hp=BM.hoverPlace, px=1/BM.pa.cam.z;
- if(!BM.ov.on.addr&&!C.on&&!hp)return;
+ var C=BM.conn||{}, hp=BM.hoverPlace, hn=BM.hoverNpath, px=1/BM.pa.cam.z, NP=!!BM.ov.on.npath;
+ if(!BM.ov.on.addr&&!C.on&&!hp&&!NP)return;
  vs.forEach(function(v){bmTf(g);g.lineCap='round';g.lineJoin='round';
   L.forEach(function(q){
-   var lit=(hp&&hp.ids.some(function(id){return q.ids[id];}))||(C.on&&Object.keys(q.ids).some(function(id){return C.ids[id];}));
-   if(!BM.ov.on.addr&&!lit)return;
-   var X=function(x){return (v?100-x:x)+bmVX(v);}, a=lit?.95:.26, w=(lit?1.8:.8)*px;
+   var lit=(hp&&hp.ids.some(function(id){return q.ids[id];}))||(C.on&&Object.keys(q.ids).some(function(id){return C.ids[id];}))
+    ||(NP&&hn&&hn.np===q.np);
+   if(!BM.ov.on.addr&&!lit&&!NP)return;
+   /* THE NERVE PATHS SWITCH, 18 December: on, every cited path is drawn
+      where the faint .26 under the addresses could barely be found, a path
+      through an address holding charge stronger than one through none, so
+      the network reads as carrying something or not. Still a line and never
+      a fill, and lit (pointed at, or its address pointed at) still wins. */
+   var held=NP&&!lit&&Object.keys(q.ids).some(function(id){return BY[id]&&(BY[id].sq||0)>0;});
+   var X=function(x){return (v?100-x:x)+bmVX(v);}, a=lit?.95:NP?(held?.78:.5):.26, w=(lit?1.8:NP?1.25:.8)*px;
    /* LIT IS LIFTED TOWARD WHITE AND CASED. In the class colour alone a lit
       vagus was the same blue as the figure's own autonomic nerves under it,
       and on the first screenshot the sympathetic trunk lit along the spine
@@ -80987,7 +81117,33 @@ function bmPick(sx,sy){var G=BMG,pi=bmPanAt(sx),w=bmS2W(sx,sy,pi),v=null;
   for(var ni=G.nerv[v].length-1;ni>=0;ni--){var nn=G.nerv[v][ni];
    if(nn.k!=='seat'&&nn.k!=='flow'&&Object.prototype.hasOwnProperty.call(SONIFY_NERVE_ROWS,nn.nm)&&ctx.isPointInStroke(nn.p,w[0],w[1])){nerve=nn;break;}}
   ctx.restore();}
- return {w:w,pi:pi,v:v,x:x,y:y,reg:reg,cell:cell,place:place,sab:sab,hub:hub,nerve:nerve};}
+ /* A NERVE PATH IS A TARGET ONLY WHILE ITS SWITCH IS ON, and below every
+    other one, so turning it on never takes a press or a hover from an
+    address, a hub, a line or a nerve. At any zoom, unlike the nerves above,
+    because the switch is what asked for the paths to be found. */
+ var npath=null;
+ if(!place&&!hub&&!sab&&!nerve&&BM.ov.on.npath&&BM.mode!=='pain'&&G.probe&&G.probe.isPointInStroke){
+  var pc=G.probe;pc.save();pc.setTransform(1,0,0,1,0,0);pc.lineWidth=7/BM.pan[pi].cam.z;
+  (G.npath||[]).forEach(function(q){if(npath)return;var p2=bmNpathP2(q,v);if(p2&&pc.isPointInStroke(p2,w[0],w[1]))npath=q;});
+  pc.restore();}
+ return {w:w,pi:pi,v:v,x:x,y:y,reg:reg,cell:cell,place:place,sab:sab,hub:hub,nerve:nerve,npath:npath};}
+/* one path's curve on one view, in world units, built once and kept on it:
+   the figure and the paths are constants. The same X the drawing uses. */
+function bmNpathP2(q,v){
+ if(typeof Path2D==='undefined')return null;
+ q.p2=q.p2||[];
+ if(!q.p2[v]){var X=function(x){return (v?100-x:x)+bmVX(v);}, P=new Path2D();
+  P.moveTo(X(q.pts[0].x),q.pts[0].y);
+  q.bez.forEach(function(b){P.bezierCurveTo(X(b[0]),b[1],X(b[2]),b[3],X(b[4]),b[5]);});
+  q.p2[v]=P;}
+ return q.p2[v];}
+/* what a path says on hover: its nerve, the addresses it joins, which of them
+   hold charge, and what a nerve path is, from the meaning table. Which, by
+   name, and never "2 of 3": a count against a total reads as a score */
+function bmNpathSay(q){
+ var ids=Object.keys(q.ids).map(Number), nm=function(i){var n=BY[i]; return !n?String(i):/_Unnamed$/.test(n.k)?'an address with no name yet':n.k;};
+ var held=ids.filter(function(i){return BY[i]&&(BY[i].sq||0)>0;});
+ return 'Joins '+ids.map(nm).join(', ')+'. '+(held.length?'Charge held at '+held.map(nm).join(', ')+'.':'Nothing held.')+' '+unpackOf('nerve path');}
 
 /* ---------- the tooltip is the product's one, handed the canvas ----------
    Placed off the picture, as the Field's are, at the height of the mark:
@@ -81008,10 +81164,21 @@ function bmPlaceTip(p){
    /* 99 and 108 carry n null since 12 December, no real structure, and
       String(null) printed the word null into the hover. No structure, no
       segment */
-   return n.k+' · '+(n.c||'no fetter')+(n.n?' · '+String(n.n).toLowerCase():'')+' · '+fmtPct('weight',n.sq||0);}).join('. ')
+   return n.k+' · '+(n.c||'no fetter')+(n.n?' · '+String(n.n).toLowerCase():'')+' · '+fmtPct('weight',n.sq||0)+bmToneSay(id);}).join('. ')
    /* the thin lines that light when this is pointed at say what they are
       here, the unpack rule's hover, by the nerve's own name */
-   +bmNervePathSay(p.ids)};}
+   +bmNervePathSay(p.ids)
+   /* and what the hertz means, once under every line that carries one */
+   +(p.ids.some(function(id){return !!bmToneSay(id);})?'. '+unpackOf('tone'):'')};}
+/* THE ADDRESS'S TONE, IN ITS HOVER, 18 December: "a tone for every address",
+   the team's pick on the no blockers ruling. A press already plays it
+   (bmSonPress, since 4 December); this says which note that was, the same
+   one, read through levelTone (engine/harmonic.js) in the register the
+   release plays, so the hover and the sound cannot name two numbers. */
+function bmToneSay(id){
+ if(typeof levelTone!=='function')return '';
+ var t=null; try{t=levelTone(BM.r,{kind:'addr',i:id},sonifyMode());}catch(e){t=null;}
+ return t?' · '+Math.round(t.hz)+' Hz':'';}
 function bmNervePathSay(ids){
  var nm=[];bmNervePathsAt(ids).forEach(function(q){if(nm.indexOf(q.np.nm)<0)nm.push(q.np.nm);});
  return nm.length?'. Nerve '+(nm.length===1?'path':'paths')+': '+nm.join('; '):'';}
@@ -81104,15 +81271,17 @@ function bmWire(){
   BM.hoverMask=mh?mh.getAttribute('data-bmmask'):null;
   BM.hoverMaskSab=mh?mh.getAttribute('data-bmmasksab'):null;
   BM.hoverHub=pk.hub||null;
-  var tk=pk.hub?'h'+pk.hub.k+pk.hub.o.nm:pk.place?'p'+BMG.places.indexOf(pk.place)+':'+pk.v:pk.sab?'s'+pk.sab.nm:'';
+  BM.hoverNpath=pk.npath||null;
+  var tk=pk.hub?'h'+pk.hub.k+pk.hub.o.nm:pk.place?'p'+BMG.places.indexOf(pk.place)+':'+pk.v:pk.sab?'s'+pk.sab.nm:pk.npath?'n'+pk.npath.np.nm:'';
   if(tk!==BM.tipKey){BM.tipKey=tk;
    if(pk.hub)bmTip({t:pk.hub.o.nm,b:bmHubSay(pk.hub),x:p[0],y:p[1]});
    else if(pk.place)bmTip(Object.assign(bmPlaceTip(pk.place),{x:p[0],y:p[1]}));
    else if(pk.sab)bmTip({t:pk.sab.nm,b:(pk.sab.dir>0?'Loading':'Releasing')+', at a weight of '+fmtPct('chain',pk.sab.T)+'.',x:p[0],y:p[1]});
+   else if(pk.npath)bmTip({t:pk.npath.np.nm,b:bmNpathSay(pk.npath),x:p[0],y:p[1]});
    else bmTip(null);}
   BM.dirty=true;});
  sv.addEventListener('pointerleave',function(){
-  BM.hoverReg=null;BM.hoverCell=null;BM.hoverPlace=null;BM.hoverMask=null;BM.hoverMaskSab=null;BM.hoverHub=null;if(BM.hoverFrom!=='rail')BM.hoverSab=null;
+  BM.hoverReg=null;BM.hoverCell=null;BM.hoverPlace=null;BM.hoverNpath=null;BM.hoverMask=null;BM.hoverMaskSab=null;BM.hoverHub=null;if(BM.hoverFrom!=='rail')BM.hoverSab=null;
   BM_SON_AT=null;BM_SON_WIRE=null;BM.tipKey='';bmTip(null);BM.dirty=true;});
  sv.addEventListener('pointercancel',function(){BM.drag=null;BM_SON_AT=null;BM_SON_WIRE=null;});
  sv.addEventListener('pointerup',function(e){
@@ -81793,7 +81962,14 @@ var BMOVTOK='--ink:#EFEDE8;--mid:#B4B0A8;--dim:#94908A;--accent:#7EB8D4;--edge-2
    Clusters and Networks, KV's names, are retired with the rows they named;
    the keys, their switches and their store are unchanged. */
 var BMOV=[{k:'body',nm:'The body',ls:['addr','heat','pain']},{k:'cover',nm:'The cover',ls:['flow','masks','sab']},
- {k:'ladder',nm:'The ladder',ls:['cx','hy','sup']}];
+ {k:'ladder',nm:'The ladder',ls:['cx','hy','sup']},
+ /* THE NERVE PATHS, A ROW OF ONE, CENTRED, 18 December: "energy body
+    connections", the team's pick on the no blockers ruling. A tenth key in
+    any of the three rows breaks the square he ruled on 29 November, so it
+    stands alone under it, on the rail's centre line (.bm-rail .fb-grp is
+    already centred), the same gap above it as between every row, which
+    keeps the column symmetrical about its axis. It starts off. */
+ {k:'nerves',nm:'The nerves',ls:['npath']}];
 var BMOVL={
  addr:{nm:FB_BYK.addresses.nm,ic:FB_BYK.addresses.ic,tip:FB_BYK.addresses.tip},
  masks:{nm:'Masks',ic:'M4 7.5h16v4.5a8 8 0 01-16 0zM8.2 11.4h2.6M13.2 11.4h2.6',
@@ -81818,7 +81994,13 @@ var BMOVL={
     also the mark the Insight rail heads its Super complexes with
     (stkGlyphOf): one concept, one mark */
  sup:{nm:FB_BYK.character.nm,ic:FB_BYK.character.ic,
-  tip:'Where two hyper complexes join. Each is a mark with a line out to every address under it.'}};
+  tip:'Where two hyper complexes join. Each is a mark with a line out to every address under it.'},
+ /* two rings joined by a curve, ring not fill: two addresses and the nerve
+    that runs between them. The name is the one the address hover already
+    prints for these lines ("Nerve path: Vagus nerve", bmNervePathSay), so
+    one concept is one word on the key and in the hover. */
+ npath:{nm:'Nerve paths',ic:'M6.5 19.5a2.3 2.3 0 100-4.6 2.3 2.3 0 100 4.6zM17.5 9.1a2.3 2.3 0 100-4.6 2.3 2.3 0 100 4.6zM8.3 15.6c1.2-3.6 3.4-6 7.4-7.7',
+  tip:unpackOf('nerve path')}};
 function bmOvOn(k){return k==='pain'?BM.mode==='pain':!!BM.ov.on[k];}
 /* the ring and the pill. The four the Field has are the Field's numbers. */
 function bmOvVals(r){
@@ -81839,6 +82021,14 @@ function bmOvVals(r){
  V.flow=(r&&!r.unread&&sp>=0.005)?{p:sp*100,v:fmtPct('flow',sp),c:'var(--accent)',
   m:'Ring and number: flow, the share of charge that passes every point, '+fmtPct('flow',sp)+'.'}
   :{p:0,v:dash,c:'var(--accent)',m:(r&&!r.unread)?'Ring and number: flow. Nothing passes every point yet.':'Nothing read yet.'};
+ /* how much of the network is carrying something: the paths with at least
+    one address holding charge, of all the cited paths (nerveLinks) */
+ var nl=(typeof nerveLinks==='function')?nerveLinks(r):[], nh=nl.filter(function(x){return x.held>0;}).length;
+ V.npath=(r&&!r.unread&&nl.length)?{p:nh/nl.length*100,v:String(nh),c:bmRgba(BMC.auto,1),
+  /* never a count against a total (his objection CO-05 and CO-31, the
+     voice gate's count-against-total): a reading is not a score */
+  m:'Ring and number: the nerve paths that run through an address holding charge, '+nh+'.'}
+  :{p:0,v:dash,c:bmRgba(BMC.auto,1),m:'Nothing read yet.'};
  Object.keys(V).forEach(function(k){if(V[k])V[k].p=clamp(+V[k].p||0,0,100);});
  return V;}
 /* THE OVERLAYS LEFT THE WELL FOR THE LEFT RAIL, 27 November, his words:
@@ -139333,13 +139523,32 @@ function irRung(type,id,label,r,selKey,kid){
     their own in this graph (irPick's own comment says why), so they print no
     percent rather than a guessed one. */
  var pctTxt=type==='pattern'?(n?fmtPct('weight',n.sq):''):(o?fmtPct('chain',o.w):'');
+ /* THE LEVEL'S TONE, ON ITS HOVER, 18 December: "a tone for every stack
+    level", the team's pick on the no blockers ruling. A press plays it
+    (irTonePlay, below) and the hertz is reached where every other meaning
+    is, on hover, tap and focus, never printed on the rung. */
+ var tn=press?irToneOf(type==='pattern'?(n?{kind:'addr',i:n.i}:null):(o?{kind:k,nm:o.nm}:null),r):null;
+ var tt=tn?' data-tip-k="'+esc(label)+'" data-tip="'+esc('Tone '+Math.round(tn.hz)+' Hz. '+unpackOf('tone'))+'"':'';
  return '<li class="ich-r'+(on?' sel':'')+(kid?' ich-kid':'')+'" style="--c:'+col+'">'
   +'<span class="ich-g" aria-hidden="true">'+svgI('<path d="'+glyph+'"/>')+'</span>'
-  +(press?'<button type="button" class="ich-b"'+press+' aria-label="'+esc(label+', '+word)+'">'+nm+'</button>'
+  +(press?'<button type="button" class="ich-b"'+press+tt+' aria-label="'+esc(label+', '+word+(tn?', tone '+Math.round(tn.hz)+' hertz':''))+'">'+nm+'</button>'
    :'<span class="ich-b ich-st">'+nm+'</span>')
   +(pctTxt?'<span class="ich-pc">'+esc(pctTxt)+'</span>':'')
   +'<span class="ich-k"'+unpAttr(word,null,word.charAt(0).toUpperCase()+word.slice(1))+'>'+esc(word)+'</span>'
   +irMarkHtml(type==='pattern'?(BY[+id]?{kind:'addr',i:+id}:null):(k&&o?{kind:k,nm:o.nm}:null),label,r)+'</li>';}
+/* the tone a rung sounds, in the register the release plays (sonifyMode),
+   or null; levelTone is the engine's and decides everything */
+function irToneOf(sel,r){
+ if(!sel||typeof levelTone!=='function')return null;
+ try{return levelTone(r,sel,typeof sonifyMode==='function'?sonifyMode():'linear');}catch(e){return null;}}
+/* A PRESS ON A RUNG PLAYS ITS TONE, through the one press sound every address
+   and seat already makes (sfx 'field', ui/sound.js), so the switch, Quiet, a
+   release in progress and the first press rule all hold without a line here.
+   The notes carry their share of the level's charge, so the loudest is the
+   one holding the most. Enter and Space on the button are the same press. */
+function irTonePlay(sel){
+ var t=irToneOf(sel,computeSeen()); if(!t||typeof sfx!=='function')return false;
+ return sfx('field',false,{key:t.key, members:t.carriers.map(function(c){return {hz:c.hz, w:c.w};})});}
 /* the Chain's heading, its glyph, its name and its meaning on hover and tap */
 function irChainHd(){
  var tip=unpackOf('chain');
@@ -139458,10 +139667,11 @@ document.addEventListener('click',function(e){
    var again=document.querySelector('.ich-ppb[data-pp="'+pp.getAttribute('data-pp')+'"]'); if(again&&again.getAttribute('aria-disabled')!=='true')again.focus();} return;}
  if(t.closest('[data-mkclear]')){INS_MARK={}; railChain(computeSeen()); return;}
  var ad=t.closest('[data-irad]');
- if(ad){var n=BY[+ad.getAttribute('data-irad')]; if(n)insExplore({kind:'addr',i:n.i}); return;}
+ if(ad){var n=BY[+ad.getAttribute('data-irad')]; if(n){if(e.isTrusted!==false)irTonePlay({kind:'addr',i:n.i}); insExplore({kind:'addr',i:n.i});} return;}
  var sk=t.closest('[data-irsk]');
  if(sk){
   var rs=computeSeen(), po=(rs[INS_LIST[sk.getAttribute('data-irsk')]]||[])[+sk.getAttribute('data-irsi')];
+  if(po&&e.isTrusted!==false)irTonePlay({kind:po.kind,nm:po.nm});
   if(po){var same=S.pin&&S.pin.nm===po.nm&&S.pin.kind===po.kind;
    if(same){S.pin=null; runDrill(S.pin); render();} else insExplore({kind:po.kind,nm:po.nm});}}},false);
 
@@ -142482,5 +142692,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010710878"></div>
+<div id="eof" hidden data-len="010725336"></div>
 </body></html>
