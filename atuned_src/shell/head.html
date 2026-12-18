@@ -780,6 +780,15 @@ body.snow{
  --shadow:0 12px 30px rgba(40,54,74,.12);
  --pager-rest:#CFCAC5; --pin-a:rgba(27,23,20,.22); --pin-b:rgba(27,23,20,.12);
  --lb-edge-on:#1B1714;
+ /* THE FIELD'S WINDOW IS SLATE ON THE WHITE PAGE, 18 December, the round 14
+    comp his "Your field color is approved" names. The design system's
+    Colour section: "#21272A, Centre room ground: the field window under the
+    CQ room (rule 34: 232323 with a 5% cerulean cast)", new as
+    --stage-ground, and the round 14 room code draws its ground at CQ 50 as
+    rgb(33,39,42), the same value. Snow only: every other lighting keeps its
+    own Field ground. Read by body.snow.tab-field .stage, beside the render
+    ground rule further down. */
+ --stage-ground:#21272A;
 }
 /* the legible toggle is removed. the face below is the one face. */
 
@@ -1947,6 +1956,12 @@ body.tab-field .stage,body.tab-energy .stage,body.tab-compass .stage,body.tab-en
    It's not in the body. It's not in the compass." Boundary reads as text and
    stays on the panel, the scoping reason above. */
 body.tab-intake.avrender .stage{background:#101010}
+/* AND UNDER SNOW THE FIELD'S GROUND IS THE APPROVED SLATE, --stage-ground
+   (body.snow, above), on the Field alone: the Body, the Compass and the
+   other render surfaces keep #101010 until they are ruled. The colour only,
+   so the stage's own glass light stays where it is. Still a dark ground,
+   so stageLight() reads it as dark and the field keeps its dark palette. */
+body.snow.tab-field .stage{background-color:var(--stage-ground)}
 body.tab-intake.avrender #iq{border-radius:var(--r)}
 /* THE STAGE SITS ON ONE HORIZON, EVEN SPACE ABOVE AND BELOW, 13 December, the
    standing symmetry ruling ("symmetry in space, even at the very start... I

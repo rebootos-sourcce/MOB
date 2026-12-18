@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v283 ee4c0175 2026-12-18 18:24"><head><meta charset="utf-8">
+<html lang="en" data-build="v284 7254ba3e 2026-12-18 19:04"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -780,6 +780,15 @@ body.snow{
  --shadow:0 12px 30px rgba(40,54,74,.12);
  --pager-rest:#CFCAC5; --pin-a:rgba(27,23,20,.22); --pin-b:rgba(27,23,20,.12);
  --lb-edge-on:#1B1714;
+ /* THE FIELD'S WINDOW IS SLATE ON THE WHITE PAGE, 18 December, the round 14
+    comp his "Your field color is approved" names. The design system's
+    Colour section: "#21272A, Centre room ground: the field window under the
+    CQ room (rule 34: 232323 with a 5% cerulean cast)", new as
+    --stage-ground, and the round 14 room code draws its ground at CQ 50 as
+    rgb(33,39,42), the same value. Snow only: every other lighting keeps its
+    own Field ground. Read by body.snow.tab-field .stage, beside the render
+    ground rule further down. */
+ --stage-ground:#21272A;
 }
 /* the legible toggle is removed. the face below is the one face. */
 
@@ -1947,6 +1956,12 @@ body.tab-field .stage,body.tab-energy .stage,body.tab-compass .stage,body.tab-en
    It's not in the body. It's not in the compass." Boundary reads as text and
    stays on the panel, the scoping reason above. */
 body.tab-intake.avrender .stage{background:#101010}
+/* AND UNDER SNOW THE FIELD'S GROUND IS THE APPROVED SLATE, --stage-ground
+   (body.snow, above), on the Field alone: the Body, the Compass and the
+   other render surfaces keep #101010 until they are ruled. The colour only,
+   so the stage's own glass light stays where it is. Still a dark ground,
+   so stageLight() reads it as dark and the field keeps its dark palette. */
+body.snow.tab-field .stage{background-color:var(--stage-ground)}
 body.tab-intake.avrender #iq{border-radius:var(--r)}
 /* THE STAGE SITS ON ONE HORIZON, EVEN SPACE ABOVE AND BELOW, 13 December, the
    standing symmetry ruling ("symmetry in space, even at the very start... I
@@ -124885,8 +124900,33 @@ const LIGHTINGS=[
    the glasswhite class: Glass blue is Glass white with other neutrals, so
    every rule and every canvas check that already reads glasswhite keeps
    working on it, and the glassblue class only overrides colour. */
-function setLighting(k){
+/* THE LIGHTING A DEVICE OPENS IN IS SNOW, 18 December, rule 149, his words:
+   "Let's go with the color white that we've been using for this design.
+   We're not using anything from the website." Snow is that white page, so a
+   device that has never chosen a lighting opens in it. Every load opened in
+   Dark before this, because a choice was never kept: S.theme starts at
+   'dark' (engine/core.js) and nothing wrote the choice down. Now a choice
+   from the menu is a device fact in the browser's own store, source.lighting,
+   the same kind of fact as source.tab above and kept the same way: never in
+   the record, and a store that is blocked or throws costs the memory and
+   never the start up. A person who chose a lighting keeps it; the boot's own
+   call (ui/ui.js, the 'lighting' step) passes boot so it never writes the
+   default down as though it had been chosen. */
+var LIGHT_KEY='source.lighting', LIGHT_HOME='snow';
+function lightKnown(k){return LIGHTINGS.some(function(t){return t[0]===k;});}
+function lightRead(){
+ try{
+  if(typeof STORE_BOUND==='undefined'||!STORE_BOUND)return null;
+  var k=STORE.get(LIGHT_KEY); return lightKnown(k)?k:null;
+ }catch(e){ return null; }}
+function lightKeep(k){
+ try{
+  if(typeof STORE_BOUND==='undefined'||!STORE_BOUND||!lightKnown(k))return;
+  STORE.set(LIGHT_KEY,k);
+ }catch(e){}}
+function setLighting(k,boot){
  S.theme=k;
+ if(!boot)lightKeep(k);
  ['snow','punch','glass','glasswhite','glassblue','flat','lumen'].forEach(function(c){
   document.body.classList.toggle(c,k===c||(c==='glasswhite'&&GLASSWHITE_KIN.indexOf(k)>=0));});
  /* the bar's menu and the main menu's lighting on a phone, GF: one list, two
@@ -142627,6 +142667,13 @@ step('practitioner door',function(){pracPaint();});
    surface drawn first already carries what the run wrote. Its own step, so
    a store that throws costs the settle and not the start up. */
 step('an interrupted release',function(){if(typeof relResume==='function')relResume();});
+/* THE LIGHTING THIS DEVICE CHOSE, and Snow when it never chose one, 18
+   December, rule 149 (LIGHT_HOME, ui/panels.js). After the store is bound,
+   because a read before that meets the engine's empty one and would put
+   everybody in the default; before the opening surface, so the first surface
+   is drawn in the lighting it will stay in. Its own step, so a store that
+   throws costs the memory and not the start up. */
+step('lighting',function(){var k=(typeof lightRead==='function')?lightRead():null; setLighting(k===null?LIGHT_HOME:k,true);});
 step('opening surface',function(){var k=(typeof tabRead==='function')?tabRead():null; setTab(k===null?TABHOME:k);});
 /* LOGIN, AFTER THE BOOT SHEET HAS GONE so the two do not stack. Round MH
    and MI, ui/login.js: the login screen is the return door, met on every
@@ -142692,5 +142739,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010725337"></div>
+<div id="eof" hidden data-len="010728273"></div>
 </body></html>
