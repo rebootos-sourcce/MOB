@@ -1,5 +1,12 @@
 # What's running
 
+**Key the story parse cache on the soul too: fixed, shipped. 18 Dec, night.** The real bug the systems director's rebase caught in the parse cache shipped earlier tonight. A placed answer ("where do you feel it") spreads a moved feeling across up to four addresses in the new seat, chosen by susceptibility, and susceptibility is set by whichever soul is loaded. With Sofia's soul loaded, Angela's own sentence read addresses 53, 54, 55, 56 on its own, but 53, 54, 61, 62 if `originWhole` ran first under a different soul and the cache answered from that, the one thing the cache was built never to do.
+
+- `parseCacheKey` and `parseStoryEntryCached` now take the soul as a third argument, stringified into the key. Both call sites, `originWhole` and `traceFromRecord`, pass the profile's own soul, the same one `traceWithSoul` already reads. A soul swap mid session, or a borrowed soul read for a different record, reads fresh.
+- New engine test builds two souls that provably pick different addresses for the same band and fetter, reads one entry with a placed answer under each through the same cache, confirms neither soul's answer comes back for the other, and that asking for the first soul again is still a real cache hit.
+- Gate: engine 9575/0.
+- `b9866a77e` on `main`.
+
 **Re-reading old stories: the data shape, built and tested. Systems director, 18 Dec, night.** His ruling (DECISIONS.md, "The sniffer re-reads old stories as it improves, quietly"). The engine side is built: `lexSweep` and `lexDue` in `atuned_src/engine/relex.js`, plus one new optional entry field `reread` checked at the record's front door (`vEntryReread`, `engine/schema.js`). Nothing calls it yet. When it runs, and the idle-time scheduler, are the technical director's call. No screen changed.
 
 - **What goes stale today: two fields per story entry, `imprints` (a count) and `bands` (weight per body seat).** They are written once when the story is saved and stamped `lex`, the word-table version that read it. Everything else re-reads the words fresh every time: the trace graph, the wheel, `originWhole`, the daily composer, Source AI's address reads.
