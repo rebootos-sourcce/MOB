@@ -124,7 +124,7 @@ const DENY = ['need you', 'ruled', 'Reboot-OS', 'Rapid Release', 'Mysterium', 'b
 const NAMES_FIXED = ['Powell', 'Claude', 'Jim', 'Emmy', 'Alexander', 'Anthropic', 'ChatGPT'];
 
 const KEYS_TOP = ['updated', 'modules'];
-const KEYS_MOD = ['name', 'status', 'done', 'total', 'items', 'now', 'was'];
+const KEYS_MOD = ['name', 'status', 'done', 'total', 'items', 'now', 'was', 'since'];
 const NOW_MAX = 3;
 const FEEDBACK_URL = 'https://discord.gg/VRP8NApj2d';
 const PRODUCT_URL = 'https://atuned.world/';
@@ -210,6 +210,14 @@ function check(data, names) {
       if (!hasD || !hasT) bad.push(at + ' carries was without a count, and was is a percent read against done and total, so it needs both');
       else if (!Number.isInteger(m.was) || m.was < 0 || m.was > m.total) bad.push(at + ' needs was as a whole number with 0 <= was <= total');
     }
+    if ('since' in m) {
+      if (!hasD || !hasT) bad.push(at + ' carries since without a count, and since marks when a count last moved, so it needs both');
+      else if (typeof m.since !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(m.since) || isNaN(Date.parse(m.since + 'T00:00:00Z'))) {
+        bad.push(at + ' needs since as a date written YYYY-MM-DD');
+      } else if (typeof data.updated === 'string' && Date.parse(m.since + 'T00:00:00Z') > Date.parse(data.updated + 'T00:00:00Z')) {
+        bad.push(at + ' has since after the board\'s own updated date');
+      }
+    }
   });
   if (nowCount > NOW_MAX) bad.push(nowCount + ' modules carry now true, and at most ' + NOW_MAX + ' may run at once');
   return bad;
@@ -279,6 +287,23 @@ function delta(m) {
   return '<span class="delta ' + dir + '" title="' + esc(words) + '">' + arrow + ' ' + Math.abs(d) + '%</span>';
 }
 
+/* His 18 December ask: "put a timestamp on there when you started, so I
+   can start tracking how long it's taking you." since is the date done or
+   total last actually moved, hand kept the same way was is, so a module
+   that reads "building" can be checked against a real clock instead of a
+   status word that never changes on its own. Read against the board's own
+   updated date, never a live clock, so the same file renders the same
+   page days later and a test can hold it to an exact number. */
+function sinceBadge(m, asOf) {
+  if (!('since' in m)) return '';
+  const days = Math.round((Date.parse(asOf + 'T00:00:00Z') - Date.parse(m.since + 'T00:00:00Z')) / 86400000);
+  if (days <= 0) {
+    return '<span class="since" title="' + esc('Started today, ' + day(m.since) + '.') + '">started today</span>';
+  }
+  const words = 'Last moved ' + day(m.since) + ', ' + days + ' day' + (days === 1 ? '' : 's') + ' ago.';
+  return '<span class="since" title="' + esc(words) + '">' + days + ' day' + (days === 1 ? '' : 's') + '</span>';
+}
+
 /* How far along a card reads, not whether it is stuck: a separate signal
    from the status pill, his 18 December ask, read straight off the same
    percent the number already shows, never a second count. Banded, not a
@@ -322,12 +347,12 @@ function sortedModules(modules) {
    focus opens it by arriving. The number keeps its own two spans, in the
    same order, so the percent a person reads and the one the gate checks
    are the same markup either way. */
-function card(m, i) {
+function card(m, i, asOf) {
   const counted = 'done' in m;
   const pct = counted ? Math.round(100 * m.done / m.total) : null;
   const listed = counted && Array.isArray(m.items) && m.items.length > 0;
   const id = 'items-' + squash(m.name);
-  const num = '<span class="pct">' + pct + '%</span>' + delta(m) + '<span class="of">' + m.done + ' of ' + m.total + '</span>';
+  const num = '<span class="pct">' + pct + '%</span>' + delta(m) + sinceBadge(m, asOf) + '<span class="of">' + m.done + ' of ' + m.total + '</span>';
   return '<article class="mod' + (listed ? ' has-items' : '') + (counted ? ' ' + band(pct) : '') + '" data-status="' + m.status + '">'
     + '<div class="mh"><h2>' + esc(m.name) + '</h2>' + pill(m.status) + '</div>'
     + (counted
@@ -355,7 +380,7 @@ function nowStrip(data) {
       return '<article class="nowcard" data-status="' + m.status + '">'
         + '<div class="mh"><h3>' + esc(m.name) + '</h3>' + pill(m.status) + '</div>'
         + (counted
-          ? '<div class="num"><span class="pct">' + pct + '%</span>' + delta(m) + '<span class="of">' + m.done + ' of ' + m.total + '</span></div>'
+          ? '<div class="num"><span class="pct">' + pct + '%</span>' + delta(m) + sinceBadge(m, data.updated) + '<span class="of">' + m.done + ' of ' + m.total + '</span></div>'
             + '<div class="bar" role="img" aria-label="' + pct + ' percent"><i style="width:' + pct + '%;background:' + VOCAB[m.status].colour + '"></i></div>'
           : '<div class="num"><span class="none">No count</span></div><div class="bar"></div>')
         + '</article>';
@@ -371,10 +396,10 @@ function nowStrip(data) {
    than guessing which one replaced it. The task total is summed from every
    module that carries a count, never typed, so it moves exactly when a card
    below it does. */
-function steerTile(label, m) {
+function steerTile(label, m, asOf) {
   if (!m || !('done' in m)) return '';
   const pct = Math.round(100 * m.done / m.total);
-  return '<div class="stile"><span class="sttl">' + esc(label) + '</span><div class="stnum"><span class="pct">' + pct + '%</span>' + delta(m) + '</div>'
+  return '<div class="stile"><span class="sttl">' + esc(label) + '</span><div class="stnum"><span class="pct">' + pct + '%</span>' + delta(m) + sinceBadge(m, asOf) + '</div>'
     + '<span class="stof">' + m.done + ' of ' + m.total + '</span>'
     + '<div class="bar" role="img" aria-label="' + esc(label) + ', ' + pct + ' percent"><i style="width:' + pct + '%;background:' + VOCAB[m.status].colour + '"></i></div></div>';
 }
@@ -383,7 +408,7 @@ function steering(data) {
   const byName = n => data.modules.find(m => m.name === n);
   const totals = data.modules.reduce((a, m) => { if ('done' in m) { a.done += m.done; a.total += m.total; } return a; }, {done: 0, total: 0});
   const taskPct = totals.total ? Math.round(100 * totals.done / totals.total) : 0;
-  const tiles = [steerTile('MVP', byName('MVP')), steerTile('KPI tracking', byName('KPI tracking'))].filter(Boolean);
+  const tiles = [steerTile('MVP', byName('MVP'), data.updated), steerTile('KPI tracking', byName('KPI tracking'), data.updated)].filter(Boolean);
   tiles.push('<div class="stile"><span class="sttl">Tasks on the board</span><div class="stnum"><span class="pct">' + taskPct + '%</span></div>'
     + '<span class="stof">' + totals.done + ' of ' + totals.total + '</span>'
     + '<div class="bar" role="img" aria-label="Tasks on the board, ' + taskPct + ' percent"><i style="width:' + taskPct + '%;background:var(--sky)"></i></div></div>');
@@ -483,6 +508,7 @@ border:1px solid color-mix(in srgb,var(--c) 50%,transparent);border-radius:999px
 .delta.up{color:#68CBA4;background:rgba(104,203,164,.14)}
 .delta.down{color:#E07A6E;background:rgba(224,122,110,.14)}
 .delta.flat{color:var(--dim);background:rgba(255,255,255,.06);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.since{font-size:11px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.04em;cursor:help;white-space:nowrap}
 .bar{height:6px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:3px}
 .links{display:flex;align-items:center;flex-wrap:wrap;gap:12px;font-size:15px}
@@ -525,7 +551,7 @@ ${steering(data)}
 ${nowStrip(data)}
 <div class="tally" aria-label="Modules by status">${tally.map(([k, n]) => pill(k).replace('</span>', ' <b>' + n + '</b></span>')).join('')}</div>
 <section class="grid" aria-label="Modules">
-${sortedModules(data.modules).map((m, i) => card(m, i)).join('\n')}
+${sortedModules(data.modules).map((m, i) => card(m, i, data.updated)).join('\n')}
 </section>
 <footer><span>${build ? 'Build ' + esc(build) + (when ? ', deployed ' + esc(when) : '') : 'Local preview'}</span><span id="live" data-build="${esc(build)}" title="This page checks itself for a newer build and reloads on its own. The time here is when it last confirmed it is current."></span><span>atuned.world</span></footer>
 </main>

@@ -89,6 +89,9 @@ const PLANTS = [
   ['an item that is not a string', {...good, done: 1, total: 2, items: ['Nerve paths', 7]}],
   ['a repeated item', {...good, done: 1, total: 2, items: ['Nerve paths', 'nerve paths']}],
   ['now that is not a boolean', {...good, now: 'yes'}],
+  ['since without a count', {name: 'Body map', status: 'held', since: '2026-12-01'}],
+  ['since that is not a date', {...good, since: '1 Dec'}],
+  ['since after the board\'s own updated date', {...good, since: '2026-12-13'}],
 ];
 for (const [what, m] of PLANTS) {
   const bad = S.check(one(m), NAMES);
@@ -129,7 +132,7 @@ for (const m of data.modules) {
   ok(n === 1, m.name + ' is drawn ' + n + ' times');
   if ('done' in m) {
     const pct = Math.round(100 * m.done / m.total);
-    ok(html.includes('<h2>' + esc + '</h2>') && new RegExp('<h2>' + esc.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '</h2>[\\s\\S]*?<span class="pct">' + pct + '%</span>(?:<span class="delta[^>]*>[\\s\\S]*?</span>)?<span class="of">' + m.done + ' of ' + m.total + '</span>').test(html),
+    ok(html.includes('<h2>' + esc + '</h2>') && new RegExp('<h2>' + esc.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '</h2>[\\s\\S]*?<span class="pct">' + pct + '%</span>(?:<span class="delta[^>]*>[\\s\\S]*?</span>)?(?:<span class="since[^>]*>[\\s\\S]*?</span>)?<span class="of">' + m.done + ' of ' + m.total + '</span>').test(html),
       m.name + ' does not show ' + pct + '% and ' + m.done + ' of ' + m.total);
   }
 }
@@ -211,9 +214,9 @@ console.log('--- 8. right now, capped at three, 17 December ---');
 ok(!data.modules.some(m => m.now === true) ? /Nothing pinned to Right now/.test(html) : true,
   'boards/status.json has nothing pinned, and the page does not say so');
 const pinnedData = {updated: '2026-12-12', modules: [
-  {...good, name: 'Body map', now: true, done: 1, total: 2, items: ['Nerve paths', 'Body legend']},
+  {...good, name: 'Body map', now: true, done: 1, total: 2, since: '2026-12-01', items: ['Nerve paths', 'Body legend']},
   {name: 'Compass', status: 'building', now: true},
-  {name: 'Harmonic', status: 'building', now: true, done: 2, total: 2, items: ['Torus', 'Hum']},
+  {name: 'Harmonic', status: 'building', now: true, done: 2, total: 2, since: '2026-12-12', items: ['Torus', 'Hum']},
   {name: 'Avatar', status: 'partial'},
 ]};
 ok(S.check(pinnedData, NAMES).length === 0, 'three pinned modules, at the cap, were refused: ' + S.check(pinnedData, NAMES).join('; '));
@@ -223,6 +226,12 @@ ok(nowSection.includes('Body map') && nowSection.includes('Compass') && nowSecti
 ok(!nowSection.includes('Avatar'), 'the right now strip drew a module that was not pinned');
 ok(/<span class="pct">50%<\/span>/.test(nowSection), 'a pinned module does not show its own percent in the strip');
 ok(!/<p class="step"/.test(nowSection), 'the right now strip still draws the step line, pulled 18 December');
+ok(/<span class="since" title="Last moved 1 Dec 2026, 11 days ago\.">11 days<\/span>/.test(nowSection),
+  'a pinned module with since does not say how long it has been, his 18 December ask to track it');
+ok(/<span class="since" title="Started today, 12 Dec 2026\.">started today<\/span>/.test(nowSection),
+  'a pinned module that moved the same day the board was updated does not say it started today');
+ok(!/Compass[\s\S]*?<span class="since"/.test(nowSection.slice(0, nowSection.indexOf('Harmonic'))),
+  'a pinned module with no since prints a since badge anyway');
 const idleHtml = S.render({updated: '2026-12-12', modules: [good]}, {});
 ok(/Nothing pinned to Right now/.test(idleHtml), 'a file with nothing pinned does not say so plainly');
 ok(!/<section class="now"[\s\S]*?Avatar/.test(idleHtml), 'the idle strip drew a module card');

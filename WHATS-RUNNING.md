@@ -1,5 +1,17 @@
 # What's running
 
+**His direct ask: why haven't Source AI listening and talk, CQX or MVP moved, and put a timestamp on them so he can track how long work is taking. 18 Dec.** Checked each against real git history rather than guessing:
+
+- **MVP (4 of 6): last real movement 13 Dec**, 5 days ago as of today. No new MVP-gating item (onboarding/tutorial, release, accounts, practitioner, paywall, safety) shipped since.
+- **Source AI listening and talk (7 of 11): last real movement 14 Dec**, 4 days ago. No new item shipped since.
+- **CQX, Source AI at full quality (1 of 8): genuinely just started, today, 18 Dec.** It sat as an uncounted `held` row (no spec) until this round, when it was converted to a real 8-item building list with the first item checked. It hasn't stalled, it's brand new.
+
+Honest answer for all three: this round's actual shipped work (PRs #354-#357) was the status board and the product page's navigation, not new engineering against these three items' own backlogs. Nothing was hidden or stuck silently; the board just hadn't had anything to report against them.
+
+**Built what he asked for: a real timestamp on the board, kept the same way every other number here is, off the real git history, never a guess.** A `since` date per module (the date its count last actually moved), read against the board's own `updated` date so the page is reproducible, not a live clock. Shows as "N days" next to the percent on every card it carries, and "started today" the day a module first moves. Live now on the Right now strip and the main card grid, and on the MVP/KPI steering tiles at the top. `tests/statuspage.js` 391/0.
+
+On "update the production board too": the only two boards in production are this file and `atuned.world/status` (`boards/status.json` -> `tools/status-page.js`); both are updated here, same push. No claude.ai Artifact was touched, per the 12 December permanent ruling (that surface stays retired, no exceptions). Flagging this reading as the team's pick, open to correction, if a different board was meant.
+
 **Status board widened and tidied, product page given real cross-page nav. 18 Dec. Shipped, merged, live.** His asks, in order this round: percent-was-vs-is on the board, steering tiles (MVP/KPI/task count), the board sorted by percent with color bands (red under 50, orange under 70, yellow under 80, green 80-99, flat gunmetal at 100), the "No count" modules fixed, a Right now strip pinned to what's actually building, the board widened twice after he said it was cut off on his screen, a Feedback-on-Discord button with a link back to the product beside it, and finally the "On: ..." step line under Right now cards pulled because it read as stray tip text. All of it is live now (`boards/status.json` -> `tools/status-page.js` -> atuned.world/status), PRs #354-#357, latest build `5da15b9`.
 
 Also this round: he asked to double check the product page (`atuned.world/atuned-product.html`) links back to the main site. It didn't, at all, zero cross-page links, only its four in-page anchors and two citations. Added a real footer nav (home, about, faq, buy, quiz, privacy, terms), sized to the funnel gate's 44x44 tap floor. Live now.
