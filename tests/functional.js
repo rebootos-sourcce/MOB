@@ -8999,6 +8999,13 @@ await require('./sound.js').soundGate(browser,FILE,ok,booted);
 console.log('\n=== the locks: what a tier cannot see is greyed, padlocked, described and not drawn ===');
 await require('./locks.js').lockGate(browser,FILE,ok,booted);
 
+/* THE LAYER ROW, tests/layerrow.js, 18 December, rules 118, 119, 131 and 141.
+   The six layer buttons in the left column, black and white and inverting when
+   pressed, Masks present and inert. Called here, as the locks are, so a full run
+   holds it through the same code. */
+console.log('\n=== the layer row: black and white, inverting when pressed ===');
+await require('./layerrow.js').layerRowGate(browser,FILE,ok,booted);
+
 /* THE FLOW TOOL SETS, tests/flowtools.js, 2 October. His words: "On the flow
    pages, get rid of the left and right menu. Actually, sorry. Move the new
    ritual to the right menu. And you're supposed to move accountability to its

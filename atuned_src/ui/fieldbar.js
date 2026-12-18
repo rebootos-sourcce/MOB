@@ -457,6 +457,54 @@ function fbEnter(){
   setTimeout(function(){hosts.forEach(function(h){h.classList.remove('fb-enter');});},
    n*FB_ENTER_STEP+ENTER_SPAN+120);});}
 
+/* ---- THE LAYER ROW, the left column's, 18 December. Rule 118, his words:
+   "We need our buttons that turn on fetters, saboteurs, complexes,
+   hypercomplexes... or supercomplexes, and masks. I want to see those
+   buttons on the left side." Rule 119 puts them under Energetics as one row,
+   and rule 141 makes them black and white, inverting when pressed.
+
+   ONE CONCEPT, ONE NAME, ONE MARK: each is the bar's own layer, FB_BYK, with
+   its own word, mark and words of meaning, and a press is fbToggle, the
+   bar's own, so the row and the bar can never disagree about what is on.
+   Pressed means the layer is drawn. A rung the plan cannot see is locked
+   exactly as the bar's circle is (ui/lock.js).
+
+   MASKS IS PRESENT AND INERT, rule 131, his words: "Keep the mask button. I
+   don't think masks are wired up, so I may end up removing that, but keep
+   the mask button there for now." There is no Masks layer on the Field: the
+   masks are drawn on the Body's figure (bmDrawMasks, ui/map.js), and a
+   press here that turned them on there would change nothing a person could
+   see on this screen, rule 128. So it is aria-disabled, never pressed, and
+   says so on hover and on a held press. data-lb and not data-fb, because
+   every gate that reaches for the bar's circles by [data-fb] must still
+   find the bar's. ---- */
+const LB_KEYS=['fetters','saboteurs','complexes','hyper','character'];
+const LB_MASKS={nm:'Masks',ic:'M4 7.5h16v4.5a8 8 0 01-16 0zM8.2 11.4h2.6M13.2 11.4h2.6',
+ tip:'A mask is a way of showing up that you grow into, such as Child or Teen. Masks are drawn on the Body, not yet on the Field.'};
+var LB_ROW=null;
+function lbButton(k,l){
+ var b=document.createElement('button'); b.type='button'; b.className='lb';
+ b.setAttribute('data-lb',k); b.setAttribute('aria-label',l.nm);
+ b.setAttribute('data-tip-t',l.nm); b.setAttribute('data-tip',l.tip);
+ b.innerHTML=fbSvg(l.ic); return b;}
+(function(){
+ var en=document.querySelector('#lpanel > .lsec[data-sec="energetics"]'); if(!en)return;
+ LB_ROW=document.createElement('div'); LB_ROW.className='lb-row'; LB_ROW.id='lbrow';
+ LB_ROW.setAttribute('role','group'); LB_ROW.setAttribute('aria-label','Field layers');
+ LB_KEYS.forEach(function(k){var l=FB_BYK[k]; if(!l)return;
+  var b=lbButton(k,l); b.setAttribute('aria-pressed','true');
+  b.addEventListener('click',function(){fbToggle(k);});
+  LB_ROW.appendChild(b);});
+ var m=lbButton('masks',LB_MASKS); m.setAttribute('aria-disabled','true');
+ LB_ROW.appendChild(m);
+ en.parentNode.insertBefore(LB_ROW,en.nextSibling);})();
+function lbPaint(on){
+ if(!LB_ROW)return;
+ LB_ROW.querySelectorAll('[data-lb]').forEach(function(b){
+  var k=b.getAttribute('data-lb'); if(k==='masks')return;
+  b.setAttribute('aria-pressed',String(!!on[k]));
+  var lg=lockFor(k); if(lg)lockApply(b,lg,{corner:true}); else lockClear(b);});}
+
 /* ---- the floats, anchored under their circle inside the stage's width ---- */
 function fbPhone(){return innerWidth<=720;}
 function fbPlace(el,anchor){
@@ -558,6 +606,7 @@ function fbRead(r){
 function fbPaint(){
  if(!FB)return;
  var on=layChosen(), rc=layReached(), wheel=FVIEW==='wheel', atomsOut=atomA()<=0;
+ lbPaint(on);
  /* THE GLASS TAKES THE TONE OF WHAT IT LIES ON, NOT OF THE THEME'S NAME.
     Under Snow the panels are light and the stage keeps the ruled #101010, so
     glass made of the panel colour was a grey slab on a black field, measured

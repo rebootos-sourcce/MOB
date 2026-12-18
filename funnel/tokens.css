@@ -3,7 +3,7 @@
    app's own stylesheet. The funnel and the app have to look like one
    product, and a palette copied by hand is correct on the day it is copied
    and wrong afterwards. Change a value in head.html and run the tool.
-   66 tokens. */
+   71 tokens. */
 :root{
  /* THE SURFACE RAMP WAS NARROWER THAN A PRINTING TOLERANCE.
 
@@ -133,6 +133,14 @@
     Snow takes the design system's own values, below. */
  --pager-rest:color-mix(in srgb,var(--mid) 70%,transparent);
  --pin-a:rgba(255,255,255,.22); --pin-b:rgba(255,255,255,.12);
+ /* THE LAYER BUTTONS, BLACK AND WHITE, 18 December, rule 141, his words:
+    "just make these black and white, and if I press it, they're white and
+    black... The background is white, the icon is black. If I press it, then
+    it inverts." No seat colour, ever (rule 123). The outline is the
+    pinstripe round a white button and darkens under a mouse. On a dark
+    lighting the pressed black needs a light edge to be seen at all. */
+ --lb-face:#FFFFFF; --lb-ink:#1B1714; --lb-edge:#D3CFCA; --lb-edge-hi:#8F8881;
+ --lb-edge-on:rgba(255,255,255,.42);
  /* Motion. Measured before this block existed: 381 of 384 live animated
     elements ran on the browser default ease, a symmetric curve that reads as
     mechanical because it decelerates as slowly as it accelerates. The four
