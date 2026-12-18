@@ -1,5 +1,7 @@
 # What's running
 
+**Production hub: space reserved for 6 interstitial designs and 6 tutorial overlays, his 18 Dec ask. Shipped.** He's running art direction for both in a separate thread and asked to get the space set up and prepped in the production doc. Added a new section to the shared production index (`rebootos-sourcce/Reboot-OS`, PR #142, `atuned/docs/production/ATUNED_PRODUCTION_HUB_R01.md`, commit `786de75b`): six interstitial slots and six tutorial-overlay slots, nothing designed yet, each tagged with the disciplines it needs (narrative/story direction, 2D design, 2D animatics, art direction, animation direction). His tutorial spec recorded verbatim: pop-up overlays, not full screen, shown the first time a person lands on a screen, with a one-way dismiss so it never comes back. This is a documentation reservation only, no runtime change, no publish, no merge, consistent with that document's own "recursive work stopped by owner" status. The dismiss-once-forever mechanism itself is a real MOB engineering task once art exists; noted there as not started and belonging here, not in that doc.
+
 **His direct ask: why haven't Source AI listening and talk, CQX or MVP moved, and put a timestamp on them so he can track how long work is taking. 18 Dec.** Checked each against real git history rather than guessing:
 
 - **MVP (4 of 6): last real movement 13 Dec**, 5 days ago as of today. No new MVP-gating item (onboarding/tutorial, release, accounts, practitioner, paywall, safety) shipped since.

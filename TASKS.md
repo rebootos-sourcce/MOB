@@ -62,6 +62,33 @@ and it is written down here so nobody reads the mark as complete.
 
 ---
 
+## TUT1. 18 DECEMBER. TUTORIAL OVERLAY, DISMISS ONCE FOREVER.
+
+His 18 December ask: six interstitial designs and six tutorial overlay screens,
+art direction running in a separate thread. The slots are reserved in
+`rebootos-sourcce/Reboot-OS` PR #142, `atuned/docs/production/ATUNED_PRODUCTION_HUB_R01.md`
+(commit `786de75b`), not built here. That document names this one real MOB
+engineering task and says by its own words it belongs here, not there: a
+tutorial overlay is a pop-up, not full screen, shown the first time a person
+lands on the screen it belongs to, with a one-way dismiss so it never comes
+back.
+
+- [ ] **TUT1-1, the flag.** A persisted dismiss flag per tutorial screen
+  (TUT-01 through TUT-06, named in the production doc), checked before that
+  screen's overlay renders. Never a snooze, never a session flag: once
+  dismissed, gone for that person for good, same durability class as any other
+  profile field `validateProfile` already covers.
+- [ ] **TUT1-2, the overlay shell.** Not full screen. An overlay drawn over the
+  screen it belongs to, dismissible by the person's own action, no auto
+  timeout. Waits on art direction (2D design, 2D animatics, art direction,
+  animation direction, narrative/story direction) before it can be built to
+  final look; the mechanism in TUT1-1 does not.
+
+Blocked on nothing engineering-wise past TUT1-1; blocked on art for TUT1-2's
+final look. Not started.
+
+---
+
 ## SRC5. 4 DECEMBER. SOURCE AI COMPANION, STAGE 5: ONE CHECK ON EVERY LINE.
 
 Stage 5 of `Source_AI_Companion_Plan_2026-12-03.md`, built in front of Stage 7
