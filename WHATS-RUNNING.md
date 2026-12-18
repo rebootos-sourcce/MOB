@@ -1,5 +1,12 @@
 # What's running
 
+**Source AI listening and talk: both live measurements run, on your yes. Neither item ticks. Board stays 9 of 11 (the monitoring tick below is its own seat's). 18 Dec, night.** Real numbers, from the live server, not a stand-in.
+
+- **The live server refuses every model reply. This is the finding that matters.** 49 of 49 replies on the live run came back `invalid_schema`. Checked with one more request: the server itself answers "OpenAI answered outside the claims contract" (error 502). The app then shows its own on-device line, so nobody gets model replies today. The fix is on the server (reboot-os, the talk route's claims check), not in this repo.
+- **"A measured baseline of how it talks": measured, AI-rated, not ticked.** One live run over the 24 cases, blinded sheet, scored by two separate blind AI passes (Claude, sheet only, key unopened). **AI-rated, not human-rated.** Score 8.3 of 10; raters gave the same number 81% of the time. The live lines are word for word the local ones, because the model never landed. Not ticked: it is a baseline of the on-device talk, not the model's. Re-run once the server is fixed. `baseline/talk/2026-12-18-live-e0b2e5e95.json`.
+- **"Voice timing, fast and interruptible": measured, 20 spoken turns, the tool says fail.** Time to first sound: 3.6 s typical (target 2.0), 4.4 s slow end (target 4.0). Both fail. Interruptible passes: 20 of 20 cuts stopped, 1 ms at the slow end (target 300 ms). Part of the wait is the model call the server then refuses (1.8 s typical), then 1.7 s for the voice. Not ticked. `baseline/talk/2026-12-18-voice-e0b2e5e95.json`, driver `tools/talkvoice.js`.
+- **Requests spent:** 67 model calls (49 run, 1 check, 2 smoke, 15 voice run), 48 voice lines counted, plus up to 3 voice lines from driver attempts that failed before writing anything. The sandbox did not block the server.
+
 **Source AI usage counter: deployed. Monitoring item ticked (9 of 11). 18 Dec.** Reboot-OS `main` at `931451fe`: the `server` and `gate` runs both succeeded. The deploy log shows migration `0017_usage_day.sql` applied, "Deployed atuned-api triggers", worker version `88815769-e676-45cc-8c70-b50701baf9ae`, and the TALK_* variables still bound.
 
 - **What it records:** per UTC day, per device hash and for the whole server: replies, voice lines, voice characters. Counts and a hash only, no story text. Kept 31 days.
