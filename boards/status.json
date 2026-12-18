@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17",
+  "updated": "2026-12-18",
   "modules": [
     {"name": "ATUNED V2 rebuild", "status": "held"},
     {"name": "Ritual Builder, the new path", "status": "repo"},
@@ -27,7 +27,7 @@
       "KPI dashboard",
       "A first baseline"
     ]},
-    {"name": "Source AI listening and talk", "status": "building", "done": 7, "total": 11, "items": [
+    {"name": "Source AI listening and talk", "status": "building", "done": 7, "total": 11, "now": true, "items": [
       "Knows when it is ready, and retries",
       "Reads what kind of turn it is",
       "Checks every claim against evidence",
@@ -40,11 +40,20 @@
       "Voice timing, fast and interruptible",
       "Tests, monitoring and cost limits"
     ]},
-    {"name": "Imprints show the sentence, not just the pill", "status": "live"},
-    {"name": "CQX, Source AI at full quality", "status": "held"},
-    {"name": "Awareness reads shadow", "status": "live"},
-    {"name": "Domain and archetype remember their name", "status": "live"},
-    {"name": "Harmonic", "status": "building", "done": 9, "total": 12, "items": [
+    {"name": "Imprints show the sentence, not just the pill", "status": "live", "done": 1, "total": 1},
+    {"name": "CQX, Source AI at full quality", "status": "building", "done": 1, "total": 8, "was": 0, "now": true, "items": [
+      "Intention wired into PULL and EX",
+      "Correction precedence across entries",
+      "The widened gate for claim labels",
+      "The return check, one week after a release",
+      "The avatargraph verdict reader",
+      "SeekQ display rename and a gloss entry",
+      "The read only trace proposal adapter",
+      "Sufficiency words on the CQ ring"
+    ]},
+    {"name": "Awareness reads shadow", "status": "live", "done": 1, "total": 1},
+    {"name": "Domain and archetype remember their name", "status": "live", "done": 1, "total": 1},
+    {"name": "Harmonic", "status": "building", "done": 9, "total": 12, "now": true, "items": [
       "Aura drawn from the auric field",
       "Torus and aura on one physics model",
       "Torus confirmed as one source",
@@ -138,6 +147,6 @@
       "Registry join gaps closed",
       "Sourced prose for the addresses"
     ]},
-    {"name": "Address renames 99 and 108", "status": "live"}
+    {"name": "Address renames 99 and 108", "status": "live", "done": 1, "total": 1}
   ]
 }
