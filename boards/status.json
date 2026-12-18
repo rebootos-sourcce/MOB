@@ -1,9 +1,26 @@
 {
   "updated": "2026-12-18",
   "modules": [
-    {"name": "ATUNED V2 rebuild", "status": "held"},
-    {"name": "Ritual Builder, the new path", "status": "repo"},
-    {"name": "Simple release generator", "status": "held"},
+    {"name": "Source AI listening and talk", "status": "building", "done": 9, "total": 12, "was": 8, "since": "2026-12-18", "now": true, "items": [
+      "Knows when it is ready, and retries",
+      "Reads what kind of turn it is",
+      "Checks every claim against evidence",
+      "One conversation across Journal and Insight",
+      "Consent and cancel, scope by scope",
+      "Remembers the recent turns",
+      "One Source identity, in plain words",
+      "Fuller replies grounded in context",
+      "Tests, monitoring and cost limits",
+      "The live server accepts the model's replies",
+      "A measured baseline of how it talks",
+      "Voice timing, fast and interruptible"
+    ]},
+    {"name": "CQ voice, warm and curious", "status": "building", "done": 0, "total": 4, "since": "2026-12-18", "now": true, "items": [
+      "Greeting and acknowledgements",
+      "Clarifying questions",
+      "Server reply rules",
+      "Voice and safety checks pass"
+    ]},
     {"name": "MVP", "status": "partial", "done": 4, "total": 6, "since": "2026-12-13", "items": [
       "Onboarding and tutorial",
       "Release",
@@ -27,68 +44,6 @@
       "KPI dashboard",
       "A first baseline"
     ]},
-    {"name": "Source AI listening and talk", "status": "building", "done": 9, "total": 12, "was": 8, "since": "2026-12-18", "now": true, "items": [
-      "Knows when it is ready, and retries",
-      "Reads what kind of turn it is",
-      "Checks every claim against evidence",
-      "One conversation across Journal and Insight",
-      "Consent and cancel, scope by scope",
-      "Remembers the recent turns",
-      "One Source identity, in plain words",
-      "Fuller replies grounded in context",
-      "Tests, monitoring and cost limits",
-      "The live server accepts the model's replies",
-      "A measured baseline of how it talks",
-      "Voice timing, fast and interruptible"
-    ]},
-    {"name": "Talk test panel in the app", "status": "building", "done": 0, "total": 3, "since": "2026-12-18", "items": [
-      "Plain model button, no rules",
-      "Rules only button",
-      "Full route button, with the real voice"
-    ]},
-    {"name": "Spoken body location", "status": "building", "done": 0, "total": 5, "since": "2026-12-18", "now": true, "items": [
-      "Reads side, height and front or back",
-      "Finds the nearest of the 108 addresses",
-      "Opens the address and fills the Summary",
-      "Goes through the story path into the record",
-      "Shares the graph's selection"
-    ]},
-    {"name": "Imprints show the sentence, not just the pill", "status": "live", "done": 1, "total": 1},
-    {"name": "CQX, Source AI at full quality", "status": "live", "done": 8, "total": 8, "was": 7, "since": "2026-12-18", "now": true, "items": [
-      "Intention wired into PULL and EX",
-      "SeekQ display rename and a gloss entry",
-      "The read only trace proposal adapter",
-      "Correction precedence across entries",
-      "The widened gate for claim labels",
-      "The return check, one week after a release",
-      "The avatargraph verdict reader",
-      "Sufficiency words on the CQ ring"
-    ]},
-    {"name": "Awareness reads shadow", "status": "live", "done": 1, "total": 1},
-    {"name": "Domain and archetype remember their name", "status": "live", "done": 1, "total": 1},
-    {"name": "Harmonic", "status": "live", "done": 12, "total": 12, "since": "2026-12-18", "items": [
-      "Aura drawn from the auric field",
-      "Torus and aura on one physics model",
-      "Torus confirmed as one source",
-      "Harmonic layer set as a derived reading",
-      "One chord for the whole reading",
-      "Unanswered seats no longer swell",
-      "Play reads the live field",
-      "Character light checked under reduced motion",
-      "Field hum carries charge in loudness",
-      "A tone for every stack level",
-      "A tone for every address",
-      "Energy body connections"
-    ]},
-    {"name": "Release flow redesign", "status": "live", "done": 7, "total": 7, "items": [
-      "Skip settings once they are set",
-      "An opening setup screen",
-      "A Begin button",
-      "Guidance to feel the words",
-      "A cooldown of 2 to 5 minutes",
-      "Linear taken out of the frequency model",
-      "Line order and narration pacing fixed"
-    ]},
     {"name": "Avatar", "status": "partial", "done": 5, "total": 6, "items": [
       "Built to the avatar spec",
       "A page you build, not a readout",
@@ -109,6 +64,15 @@
       "Level and award sounds",
       "No award cue during the first run",
       "Archetype reveal on a pattern match"
+    ]},
+    {"name": "ATUNED V2 rebuild", "status": "held"},
+    {"name": "Simple release generator", "status": "held"},
+    {"name": "Spoken body location", "status": "held", "done": 0, "total": 5, "since": "2026-12-18", "items": [
+      "Reads side, height and front or back",
+      "Finds the nearest of the 108 addresses",
+      "Opens the address and fills the Summary",
+      "Goes through the story path into the record",
+      "Shares the graph's selection"
     ]},
     {"name": "Compass", "status": "held", "done": 4, "total": 8, "items": [
       "Three missing path stories written",
@@ -145,6 +109,69 @@
       "Field and Body agree on colour",
       "Character node carries its content"
     ]},
+    {"name": "Alpha lock, three month end date", "status": "held", "done": 0, "total": 5, "items": [
+      "End date and stamp in every alpha build",
+      "The app refuses releases after the date",
+      "The server stops answering alpha builds",
+      "Export of their own record stays open",
+      "A path from the alpha to the beta"
+    ]},
+    {"name": "Security and IP review", "status": "held", "done": 0, "total": 6, "items": [
+      "Re-read the 27 September pass on today's build",
+      "A hidden mark per tester, to trace a leak",
+      "Builds go only to named testers, signed in",
+      "Alpha terms, no copying or sharing",
+      "Repos, keys and the build pipeline checked",
+      "Which engine judgements move to the server"
+    ]},
+    {"name": "Lightings down to Snow and Dark", "status": "held", "done": 0, "total": 4, "since": "2026-12-18", "items": [
+      "Old lightings cut",
+      "Snow is the default",
+      "Saved choices land on Snow",
+      "Dark twin of Snow"
+    ]},
+    {"name": "Ritual Builder, the new path", "status": "repo"},
+    {"name": "Talk test panel in the app", "status": "live", "done": 3, "total": 3, "was": 0, "since": "2026-12-18", "items": [
+      "Plain model button, no rules",
+      "Rules only button",
+      "Full route button, with the real voice"
+    ]},
+    {"name": "Imprints show the sentence, not just the pill", "status": "live", "done": 1, "total": 1},
+    {"name": "CQX, Source AI at full quality", "status": "live", "done": 8, "total": 8, "was": 7, "since": "2026-12-18", "items": [
+      "Intention wired into PULL and EX",
+      "SeekQ display rename and a gloss entry",
+      "The read only trace proposal adapter",
+      "Correction precedence across entries",
+      "The widened gate for claim labels",
+      "The return check, one week after a release",
+      "The avatargraph verdict reader",
+      "Sufficiency words on the CQ ring"
+    ]},
+    {"name": "Awareness reads shadow", "status": "live", "done": 1, "total": 1},
+    {"name": "Domain and archetype remember their name", "status": "live", "done": 1, "total": 1},
+    {"name": "Harmonic", "status": "live", "done": 12, "total": 12, "since": "2026-12-18", "items": [
+      "Aura drawn from the auric field",
+      "Torus and aura on one physics model",
+      "Torus confirmed as one source",
+      "Harmonic layer set as a derived reading",
+      "One chord for the whole reading",
+      "Unanswered seats no longer swell",
+      "Play reads the live field",
+      "Character light checked under reduced motion",
+      "Field hum carries charge in loudness",
+      "A tone for every stack level",
+      "A tone for every address",
+      "Energy body connections"
+    ]},
+    {"name": "Release flow redesign", "status": "live", "done": 7, "total": 7, "items": [
+      "Skip settings once they are set",
+      "An opening setup screen",
+      "A Begin button",
+      "Guidance to feel the words",
+      "A cooldown of 2 to 5 minutes",
+      "Linear taken out of the frequency model",
+      "Line order and narration pacing fixed"
+    ]},
     {"name": "Accounts", "status": "live", "done": 6, "total": 6, "items": [
       "Record sync, by your own yes",
       "Paid tiers, live",
@@ -160,21 +187,6 @@
       "Registry join gaps closed",
       "Sourced prose for the addresses"
     ]},
-    {"name": "Address renames 99 and 108", "status": "live", "done": 1, "total": 1},
-    {"name": "Alpha lock, three month end date", "status": "held", "done": 0, "total": 5, "items": [
-      "End date and stamp in every alpha build",
-      "The app refuses releases after the date",
-      "The server stops answering alpha builds",
-      "Export of their own record stays open",
-      "A path from the alpha to the beta"
-    ]},
-    {"name": "Security and IP review", "status": "held", "done": 0, "total": 6, "items": [
-      "Re-read the 27 September pass on today's build",
-      "A hidden mark per tester, to trace a leak",
-      "Builds go only to named testers, signed in",
-      "Alpha terms, no copying or sharing",
-      "Repos, keys and the build pipeline checked",
-      "Which engine judgements move to the server"
-    ]}
+    {"name": "Address renames 99 and 108", "status": "live", "done": 1, "total": 1}
   ]
 }
