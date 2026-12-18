@@ -137,7 +137,7 @@ td:first-child{color:var(--ink);font-weight:600}
    app's own stylesheet. The funnel and the app have to look like one
    product, and a palette copied by hand is correct on the day it is copied
    and wrong afterwards. Change a value in head.html and run the tool.
-   63 tokens. */
+   66 tokens. */
 :root{
  /* THE SURFACE RAMP WAS NARROWER THAN A PRINTING TOLERANCE.
 
@@ -233,7 +233,7 @@ td:first-child{color:var(--ink);font-weight:600}
     characters per line without dropping the point size. The font tuner is
     gone on the owner's ruling, so this is the one face and there is no
     per person override to keep working. */
- --sans:'Inter','Inter Tight',system-ui,-apple-system,'Segoe UI',sans-serif;
+ --sans:'Onest',system-ui,-apple-system,'Segoe UI',sans-serif;
  /* ONE FAMILY MEANT ONE FAMILY, AND THIS TOKEN NAMED A SECOND ONE.
 
     The comment above it said Lexend carries the digits. Lexend was never in
@@ -249,15 +249,24 @@ td:first-child{color:var(--ink);font-weight:600}
     counts. The list of loaded families is the honest reader and it has one
     entry.
 
-    Inter carries the digits now, which is a statement about a font that is
-    actually here. Tabular figures are a feature of Inter and every column in
+    Onest carries the digits now (rule 148, 18 December; Inter did before
+    it), which is a statement about a font that is actually here. Tabular
+    figures are a feature of Onest and every column in
     the sheet already asks for them with font-variant-numeric. */
- --num:'Inter','Inter Tight',system-ui,-apple-system,sans-serif;
+ --num:'Onest',system-ui,-apple-system,sans-serif;
  --r:16px; --r-s:11px; --r-xs:8px;
  /* Minimum touch target. 69 of the interactive elements measured under 44px,
     which is the floor a finger needs. The number lives here so it cannot
     drift back into forty separate padding declarations. */
  --tap:44px;
+ /* THE INSIGHT PAGER AND ITS PINSTRIPE, 18 December, rules 120 and 133. The
+    page you are on is the product blue, --accent, never the hertz colour.
+    The two you are not on rest in --pager-rest. The pinstripe between the
+    pages and the chain is two hairlines, --pin-a over --pin-b, four pixels
+    apart, made "a bit more visible" than the one --edge line it replaces.
+    Snow takes the design system's own values, below. */
+ --pager-rest:color-mix(in srgb,var(--mid) 70%,transparent);
+ --pin-a:rgba(255,255,255,.22); --pin-b:rgba(255,255,255,.12);
  /* Motion. Measured before this block existed: 381 of 384 live animated
     elements ran on the browser default ease, a symmetric curve that reads as
     mechanical because it decelerates as slowly as it accelerates. The four

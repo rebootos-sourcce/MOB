@@ -541,7 +541,7 @@ function solCore(r,base){
   g.beginPath();g.arc(CX,CY,pad*0.78,0,TAU);g.fillStyle=rgba(bk,.52);g.fill();
   g.textAlign='center'; g.textBaseline='alphabetic';
   g.fillStyle=cqc;
-  g.font='500 '+big.toFixed(1)+'px Inter, system-ui, sans-serif';
+  g.font='500 '+big.toFixed(1)+'px Onest, system-ui, sans-serif';
   /* a percent, 17 October, percent phase 2: fmtPct('cq'), the registry's
      form, so the core says what the ring at the foot of the stage says */
   g.fillText(fmtPct('cq',r.CQ), CX, CY+big*0.30);
@@ -557,7 +557,7 @@ function solCore(r,base){
       every hit target on the surface went with it: 136 at zoom 1 and zero at
       2.3, 3.3 and 4.3. The functional gate caught it. */
    g.fillStyle=rgba(INK(),.5);
-   g.font='400 '+sm.toFixed(1)+'px Inter, system-ui, sans-serif';
+   g.font='400 '+sm.toFixed(1)+'px Onest, system-ui, sans-serif';
    /* the line "of 100" under the figure is gone: a count against a total.
       Round J13. */}
   g.restore();}
@@ -643,7 +643,7 @@ function verpArrows(cr0){
  var pwN=22*s, pwW=26*s, ph=12*s, STEP_MAX=1.0;
  var rr=cr0*1.3+34*s, step=0.72;
  function gateTxt(v){return evid?fmtPct('gate',v.pct):'–';}
- function gateTxtW(v){g.save();g.font='600 8.5px Inter, system-ui, sans-serif';
+ function gateTxtW(v){g.save();g.font='600 8.5px Onest, system-ui, sans-serif';
   var w=g.measureText(gateTxt(v)).width; g.restore(); return w;}
  /* a gate's footprint, disc and pill, at a bearing on the fan; drawn and
     tested from the same numbers so the gate never checks a shape it did not
@@ -715,7 +715,7 @@ function verpArrows(cr0){
    g.fillStyle=evid?rgba(c,1):rgba(ink,.22);g.fill();
    /* the figure keeps its 8.5 at every width: s shrinks the pill round it
       only as far as the figure's own measured width allows, foot() above */
-   g.save();g.font='600 8.5px Inter, system-ui, sans-serif';
+   g.save();g.font='600 8.5px Onest, system-ui, sans-serif';
    g.textAlign='center';g.textBaseline='middle';
    g.fillStyle=evid?rgba(bgc,1):rgba(ink,.72);
    g.fillText(gateTxt(v),px+pw/2,py+ph/2+.5);g.restore();}
@@ -1734,14 +1734,14 @@ function drawWheel0(r,L){
  /* --- beads. B shows saboteurs. C and D show the whole chain. --- */
  function bead(o,rad,size,c){const x=CX+Math.cos(o.ang)*rad,y=CY+Math.sin(o.ang)*rad;
   const on=S.hover===o||S.pin===o,s=size*(on?1.45:1);
-  if(on){const gr=g.createRadialGradient(x,y,0,x,y,s*3.4);
-   gr.addColorStop(0,rgba(c,.5));gr.addColorStop(1,rgba(c,0));g.fillStyle=gr;
-   g.beginPath();g.arc(x,y,s*3.4,0,TAU);g.fill();}
-  const b2=g.createRadialGradient(x-s*.35,y-s*.4,s*.06,x,y,s);
-  b2.addColorStop(0,rgba(mixc(c,[255,255,255],.72),1));b2.addColorStop(.5,rgba(c,1));
-  b2.addColorStop(1,rgba(mixc(c,[0,0,0],.45),1));
-  g.fillStyle=b2;g.beginPath();g.arc(x,y,s,0,TAU);g.fill();
-  g.beginPath();g.arc(x-s*.32,y-s*.36,s*.24,0,TAU);g.fillStyle='rgba(255,255,255,.7)';g.fill();
+  /* FLAT, 18 December, rule 136, his words: "Everything that's designed is
+     flat except for the center orb. I want these flat unless there's a
+     reason for them to be volume 3D." The shaded sphere and its specular
+     dot are gone: one flat disc in the seat colour. A picked or hovered
+     bead takes a flat ring round it instead of a glow, the design system's
+     ring at 13 over a bead of 8. The CQ orb above keeps its volume. */
+  g.beginPath();g.arc(x,y,s,0,TAU);g.fillStyle=rgba(c,1);g.fill();
+  if(on){g.beginPath();g.arc(x,y,s*1.625,0,TAU);g.strokeStyle=rgba(c,1);g.lineWidth=1.5;g.stroke();}
   /* THE FIELD ECHO, EXPERIMENT ONLY (R28, see ui/insightui.js, FIELD_ECHO
      and fechoOn): one faint ring, never a fill, round a bead the Insight
      panel's own current lineage touches. Off by default and behind
@@ -1803,7 +1803,7 @@ function drawWheel0(r,L){
  const flatplate=(o,rad,c,size)=>{
   const fs=Math.max(12.5,size*1.25);
   const x=CX+Math.cos(o.ang)*rad, y=CY+Math.sin(o.ang)*rad;
-  g.save();g.font='600 '+fs+'px Inter, system-ui, sans-serif';
+  g.save();g.font='600 '+fs+'px Onest, system-ui, sans-serif';
   const w=g.measureText(o.nm).width;g.restore();
   const out=Math.cos(o.ang)>=0;
   for(const right of [out,!out]){
@@ -1817,7 +1817,7 @@ function drawWheel0(r,L){
      if(TXT_A>0.004){g.save();g.globalAlpha*=TXT_A;
       g.beginPath();g.moveTo(x+(right?1:-1)*size,y);g.lineTo(lx,ly);
       g.strokeStyle=rgba(c,.6);g.lineWidth=1;g.stroke();
-      g.font='600 '+fs+'px Inter, system-ui, sans-serif';
+      g.font='600 '+fs+'px Onest, system-ui, sans-serif';
       g.textAlign=right?'left':'right';g.textBaseline='middle';
       g.fillStyle=rgba(c,.99);g.fillText(o.nm,lx,ly);g.restore();}
      return;}

@@ -6255,7 +6255,7 @@ function stDraw(){
    if(l.icon){g.save();g.translate(8,ly-7);g.scale(14/24,14/24);g.strokeStyle=rgba(c,al);g.lineWidth=1.8*24/14;
     g.lineJoin='round';g.lineCap='round';g.stroke(new Path2D(l.icon));g.restore();}
    else{g.beginPath();g.arc(15,ly,4,0,TAU);g.strokeStyle=rgba(c,(on?1:.45)*al);g.lineWidth=1.6;g.stroke();}
-   g.fillStyle=rgba(on?mixc(c,ink,.12):c,(on?1:.6)*al);g.font='600 12px Inter,system-ui,sans-serif';g.textAlign='left';
+   g.fillStyle=rgba(on?mixc(c,ink,.12):c,(on?1:.6)*al);g.font='600 12px Onest,system-ui,sans-serif';g.textAlign='left';
    g.fillText(l.label.length>11&&STC.GL<94?l.label.slice(0,10)+'.':l.label,26,ly);}
   if(h>=11)for(var i=0;i<10;i++){var lit=i<Math.round(l.rung);
    g.fillStyle=lit?rgba(c,al):rgba(c,(i>=SRC_ASK-1?.3:.12)*al);g.fillRect(W-STC.GR+8+i*5,ly-5,3,10);}
@@ -6314,7 +6314,7 @@ function stDraw(){
   if(p.m.aside)g.setLineDash([2,2]);g.strokeStyle=rgba(p.c,p.m.aside?.5:1);g.lineWidth=1.6;g.stroke();g.setLineDash([]);});
  /* the words: the heaviest always, the rest where there is room */
  var kink=null;pts.forEach(function(p){if(!p.m.aside&&p.m.amt!=null&&(!kink||p.m.amt>kink.m.amt))kink=p;});
- var placed=[];g.font='500 12px Inter,system-ui,sans-serif';g.textAlign='center';g.textBaseline='bottom';
+ var placed=[];g.font='500 12px Onest,system-ui,sans-serif';g.textAlign='center';g.textBaseline='bottom';
  pts.slice().sort(function(a,b){return (b===kink)-(a===kink)||b.m.depth-a.m.depth;}).forEach(function(p){
   if(p.m.aside&&!wide)return; if(p!==kink&&!wide&&dx<12)return; if(p.g<.6)return;
   var w=g.measureText(p.m.txt).width+6,x0=p.x-w/2,y1=p.y-6,y0=y1-14;
@@ -6402,7 +6402,7 @@ function stDrawRing(){
   if(str>=.03){var gp=(10-6*str)*s,f=REDUCED?.5:(o.ph-Math.floor(o.ph)),lift=mixc(c,ink,.55);
    for(var k=0;k<5;k++){var pos=k+f,al=Math.pow(Math.min(1,str),1.3)*Math.sin(Math.PI*pos/5)*.85;if(al<.02)continue;
     g.beginPath();g.arc(q.cx,q.cy,r+22*s+pos*gp,S_.a0+gap*2,S_.a1-gap*2);g.strokeStyle=rgba(k%2?c:lift,al);g.lineWidth=(k%2?1.1:1.6)*s;g.stroke();}}
-  if(heard){var am=(S_.a0+S_.a1)/2,lr=q.ring-15*s;g.fillStyle=rgba(c,.95);g.font='600 '+Math.max(11,11*s)+'px Inter,system-ui,sans-serif';
+  if(heard){var am=(S_.a0+S_.a1)/2,lr=q.ring-15*s;g.fillStyle=rgba(c,.95);g.font='600 '+Math.max(11,11*s)+'px Onest,system-ui,sans-serif';
    g.textAlign='center';g.textBaseline='middle';g.fillText(b,q.cx+Math.cos(am)*lr,q.cy+Math.sin(am)*lr);}});
  /* the spokes, one per kept stretch of text, as long as it weighed */
  var per={},coh=[];
@@ -6445,7 +6445,7 @@ function stDrawStrip(){
  g.setTransform(STC.dpr,0,0,STC.dpr,0,0); g.clearRect(0,0,CW,CH); g.setLineDash([]);
  BANDS.forEach(function(b){var l=stStripLane(b),c=stCol(b),o=STSEAT[b],heard=o.rgT>0;
   g.beginPath();g.moveTo(q.x0,l.y+l.h-1);g.lineTo(q.x1,l.y+l.h-1);g.strokeStyle=rgba(c,heard?.22:.07);g.lineWidth=1;g.stroke();
-  g.fillStyle=rgba(c,heard?1:.76);g.font='600 12px Inter,system-ui,sans-serif';g.textAlign='right';g.textBaseline='middle';g.fillText(b,q.x0-10,l.y+l.h*.6);
+  g.fillStyle=rgba(c,heard?1:.76);g.font='600 12px Onest,system-ui,sans-serif';g.textAlign='right';g.textBaseline='middle';g.fillText(b,q.x0-10,l.y+l.h*.6);
   for(var i=0;i<10;i++){var on=i<Math.round(o.rg);g.fillStyle=on?rgba(c,1):rgba(c,i>=SRC_ASK-1?.3:.12);g.fillRect(CW-54+i*5,l.y+l.h*.6-5,3,10);}});
  g.save();g.beginPath();g.rect(q.x0,0,q.x1-q.x0+8,CH);g.clip();
  /* every word read, a tick on the floor; the ones it kept rise into their seat */
@@ -6464,7 +6464,7 @@ function stDrawStrip(){
   if(m.mod){var hb=hh/m.mod.f;g.fillStyle=rgba(mixc(c,ink,.55),1);g.fillRect(x,base-hh,x2-x,hh-hb);}});
  var N=STR.toks.length;if(N){var px=stStripX(N-1)+dx;g.fillStyle=rgba(acc,.55);g.fillRect(px,q.y0,1,CH-q.y0-6);}
  g.restore();
- g.fillStyle=rgba(dim,.9);g.font='12px Inter,system-ui,sans-serif';g.textAlign='right';g.textBaseline='middle';g.fillText('read',q.x0-10,CH-15);}
+ g.fillStyle=rgba(dim,.9);g.font='12px Onest,system-ui,sans-serif';g.textAlign='right';g.textBaseline='middle';g.fillText('read',q.x0-10,CH-15);}
 
 /* ---- the words under the chart and the tag beside its name ----
    THE TAG IS EMPTY UNTIL THERE IS SOMETHING TO SAY. Round LO, his words:

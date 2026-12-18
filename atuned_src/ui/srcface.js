@@ -756,7 +756,7 @@
   VO.idx=k;lastInput=performance.now();
  }
 
- const fs0='Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
+ const fs0='Onest,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
  let t0f=null, prevNow=null;
 
  // Opt-in, ephemeral, numeric-only frame profiling. No storage or network,

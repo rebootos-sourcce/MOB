@@ -2540,7 +2540,7 @@ function bmDrawFlow(g,vs){
 function bmFlowWords(g){
  var col=BM.flowCol;
  if(!col||bmOne()||bmZoomed())return;
- g.setTransform(BM.dpr,0,0,BM.dpr,0,0);g.textAlign='center';g.textBaseline='middle';g.font='600 12px Inter,system-ui,sans-serif';
+ g.setTransform(BM.dpr,0,0,BM.dpr,0,0);g.textAlign='center';g.textBaseline='middle';g.font='600 12px Onest,system-ui,sans-serif';
  var sx=BM.pan[1].x0;
  col.forEach(function(m){var s=bmW2S(50,m.y,0);
   g.fillStyle=bmRgba(bmSeatC(m.b),.95);g.fillText(bmFlowStep(m.pass),sx,s[1]);});}
@@ -3049,7 +3049,7 @@ function bmRosette(g,p,s,col,A){
 function bmLabels(g,vs){
  g.setTransform(BM.dpr,0,0,BM.dpr,0,0);g.textBaseline='middle';
  vs.forEach(function(v){var on=true;
-  g.textAlign='center';g.font='600 13px Inter,system-ui,sans-serif';g.fillStyle=bmRgba(BMC.ink,on?.9:.42);
+  g.textAlign='center';g.font='600 13px Onest,system-ui,sans-serif';g.fillStyle=bmRgba(BMC.ink,on?.9:.42);
   /* centred over the body as drawn, and under the band when a bar is open
      across the top */
   g.fillText(v?'Back':'Front',bmW2S((BMG.bbox[0]+BMG.bbox[2])/2+bmVX(v),0)[0],14+(BM.inT||0));});}
@@ -3064,7 +3064,7 @@ function bmLabels(g,vs){
 function bmHint(g){
  if(BM.mode!=='pain')return;
  var t='Paint where it hurts. Press a painted cell again to clear it.';
- g.setTransform(BM.dpr,0,0,BM.dpr,0,0);g.font='500 12px Inter,system-ui,sans-serif';g.textBaseline='alphabetic';g.textAlign='left';
+ g.setTransform(BM.dpr,0,0,BM.dpr,0,0);g.font='500 12px Onest,system-ui,sans-serif';g.textBaseline='alphabetic';g.textAlign='left';
  g.fillStyle=bmRgba(BMC.dim,.95);g.fillText(t,12,BM.H-12);}
 
 /* ---------- the svg over the canvas ----------
