@@ -87,7 +87,7 @@ function standin(r) {
   const srv = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/html' }); r.end(body); });
   await new Promise(res => srv.listen(0, '127.0.0.1', res));
   const port = 9300 + Math.floor(Math.random() * 500);
-  const b = await chromium.launch({ args: ['--remote-debugging-port=' + port] });
+  const b = await chromium.launch({ executablePath: process.env.CHROME || chromium.executablePath(), args: ['--remote-debugging-port=' + port] });
   try {
     const p = await b.newPage();
     await p.route(/\.workers\.dev\//, r => r.abort());

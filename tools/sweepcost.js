@@ -56,7 +56,7 @@ function print(label,r){
   const E=require(path.resolve(process.env.ENGINE||path.join(ROOT,'engine.js')));
   print('node',measure(E)); return;}
  const {chromium}=require('playwright');
- const b=await chromium.launch(), pg=await b.newPage();
+ const b=await chromium.launch({executablePath:process.env.CHROME||chromium.executablePath()}), pg=await b.newPage();
  await pg.goto('file://'+path.join(ROOT,'source.html'));
  await pg.waitForFunction(()=>typeof parseStoryEntry==='function'&&typeof EXDEPTH_HIST!=='undefined',null,{timeout:60000});
  const cdp=await pg.context().newCDPSession(pg), src='('+measure.toString()+')';
