@@ -1,5 +1,9 @@
 # What's running
 
+**Status board widened and tidied, product page given real cross-page nav. 18 Dec. Shipped, merged, live.** His asks, in order this round: percent-was-vs-is on the board, steering tiles (MVP/KPI/task count), the board sorted by percent with color bands (red under 50, orange under 70, yellow under 80, green 80-99, flat gunmetal at 100), the "No count" modules fixed, a Right now strip pinned to what's actually building, the board widened twice after he said it was cut off on his screen, a Feedback-on-Discord button with a link back to the product beside it, and finally the "On: ..." step line under Right now cards pulled because it read as stray tip text. All of it is live now (`boards/status.json` -> `tools/status-page.js` -> atuned.world/status), PRs #354-#357, latest build `5da15b9`.
+
+Also this round: he asked to double check the product page (`atuned.world/atuned-product.html`) links back to the main site. It didn't, at all, zero cross-page links, only its four in-page anchors and two citations. Added a real footer nav (home, about, faq, buy, quiz, privacy, terms), sized to the funnel gate's 44x44 tap floor. Live now.
+
 **Real deploy broke, caught and fixed in the same round. 17 Dec, night.** Approving the public Discord digest with tonight's Awareness line pushed the Live now section to 1100 characters; Discord's field limit is 1024. `gates-fast` caught it (D8), the real deploy on `f2b984963` failed. Trimmed two of the oldest entries to make room, verified `python3 tools/discord-workflows.py` and `--self-test` clean (294/0) before pushing, `33a6b1da1`.
 
 **The ancestral/generational/bias question he asked, checked against the real code. 17 Dec, night.** He asked whether CQ sniffs for ancestral and generational patterns, biases and preferences, whether the Dashboard's closed left panel reflects that, and whether it lights up live while a person types, same as the imprint side.
