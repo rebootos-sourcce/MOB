@@ -430,7 +430,7 @@ function render(data, opt) {
 html,body{background:var(--bg)}
 body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:var(--ink);
 -webkit-font-smoothing:antialiased;font-feature-settings:'cv11','ss01';padding:24px 16px 40px}
-main{max-width:1480px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+main{max-width:1800px;width:97vw;margin:0 auto;display:flex;flex-direction:column;gap:22px}
 header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 32px;padding-bottom:18px;border-bottom:1px solid var(--edge)}
 .id{display:flex;align-items:center;gap:16px;min-width:0}
 .mark{display:flex;align-items:center;color:var(--sky);height:24px}
@@ -447,7 +447,7 @@ h1{font-size:24px;font-weight:600;letter-spacing:-.005em;line-height:1}
 .tally b{font-weight:600;color:var(--ink);margin-left:2px}
 .steer{display:flex;flex-direction:column;gap:12px}
 .steerh{font-size:15px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mid)}
-.stgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.stgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
 .stile{background:linear-gradient(180deg,rgba(126,184,212,.1),rgba(126,184,212,0) 60%),var(--panel);border:1px solid var(--edge-2);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .sttl{font-size:13px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--dim)}
 .stnum{display:flex;align-items:baseline;gap:10px}
@@ -456,11 +456,11 @@ h1{font-size:24px;font-weight:600;letter-spacing:-.005em;line-height:1}
 .now{display:flex;flex-direction:column;gap:12px}
 .nowh{font-size:15px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mid)}
 .idle{font-size:15px;color:var(--dim);padding:16px 20px;background:var(--panel);border:1px dashed var(--edge-2);border-radius:12px}
-.nowgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.nowgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
 .nowcard{background:var(--panel);border:1px solid var(--sky);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .nowcard h3{font-size:16px;font-weight:600;line-height:1.3;letter-spacing:-.005em;min-width:0;overflow-wrap:anywhere}
 .nowcard .step{font-size:13px;color:var(--mid)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
 .mod{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .mod[data-status=held]{border-color:rgba(224,122,110,.45)}
 /* How far along, banded rather than a gradient so the eye sorts cards into
