@@ -27,7 +27,7 @@
       "KPI dashboard",
       "A first baseline"
     ]},
-    {"name": "Source AI listening and talk", "status": "building", "done": 8, "total": 11, "was": 7, "since": "2026-12-18", "now": true, "items": [
+    {"name": "Source AI listening and talk", "status": "building", "done": 9, "total": 11, "was": 8, "since": "2026-12-18", "now": true, "items": [
       "Knows when it is ready, and retries",
       "Reads what kind of turn it is",
       "Checks every claim against evidence",
@@ -36,9 +36,9 @@
       "Remembers the recent turns",
       "One Source identity, in plain words",
       "Fuller replies grounded in context",
+      "Tests, monitoring and cost limits",
       "A measured baseline of how it talks",
-      "Voice timing, fast and interruptible",
-      "Tests, monitoring and cost limits"
+      "Voice timing, fast and interruptible"
     ]},
     {"name": "Imprints show the sentence, not just the pill", "status": "live", "done": 1, "total": 1},
     {"name": "CQX, Source AI at full quality", "status": "live", "done": 8, "total": 8, "was": 7, "since": "2026-12-18", "now": true, "items": [
