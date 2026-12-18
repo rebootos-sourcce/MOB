@@ -128,6 +128,13 @@ var UNPACK_BASE={
     the sentence says whose. */
  'plexus':'A plexus is a bundle of nerves that meet and branch out at one place in your body.',
  'seat tone':'Hz counts how many times a note shakes in one second, and sound healers gave this point its note, so nothing in your body is measured to get it.',
+ /* 18 December, the Harmonic module's last three items (engine/harmonic.js
+    levelTone and nerveLinks): a press on a Chain rung or a Body map address
+    plays its tone and the hover says the hertz, and the Body map's Nerve
+    paths switch draws the cited nerves between addresses. One sentence each,
+    reached on hover, tap and focus, never printed beside the thing. */
+ 'tone':'A press plays this note, Hz is how many times it shakes each second, a pattern\'s notes are as loud as their charge, and sound healers chose them, not your body.',
+ 'nerve path':'A nerve path is a real nerve that runs between two or more of your addresses, drawn the way an anatomy atlas shows it, and it is brighter where those addresses hold charge.',
  'codex page':'The codex is the book this instrument is built on, and this number is the page this point comes from.',
  /* Two of the seven places a seat is found on the skin are anatomy words,
     printed on the same two lines. The other five are already plain. */
