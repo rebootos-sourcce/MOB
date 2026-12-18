@@ -27,7 +27,7 @@
       "KPI dashboard",
       "A first baseline"
     ]},
-    {"name": "Source AI listening and talk", "status": "building", "done": 7, "total": 11, "items": [
+    {"name": "Source AI listening and talk", "status": "building", "done": 7, "total": 11, "now": true, "items": [
       "Knows when it is ready, and retries",
       "Reads what kind of turn it is",
       "Checks every claim against evidence",
@@ -41,7 +41,7 @@
       "Tests, monitoring and cost limits"
     ]},
     {"name": "Imprints show the sentence, not just the pill", "status": "live", "done": 1, "total": 1},
-    {"name": "CQX, Source AI at full quality", "status": "building", "done": 1, "total": 8, "was": 0, "items": [
+    {"name": "CQX, Source AI at full quality", "status": "building", "done": 1, "total": 8, "was": 0, "now": true, "items": [
       "Intention wired into PULL and EX",
       "Correction precedence across entries",
       "The widened gate for claim labels",
@@ -53,7 +53,7 @@
     ]},
     {"name": "Awareness reads shadow", "status": "live", "done": 1, "total": 1},
     {"name": "Domain and archetype remember their name", "status": "live", "done": 1, "total": 1},
-    {"name": "Harmonic", "status": "building", "done": 9, "total": 12, "items": [
+    {"name": "Harmonic", "status": "building", "done": 9, "total": 12, "now": true, "items": [
       "Aura drawn from the auric field",
       "Torus and aura on one physics model",
       "Torus confirmed as one source",
