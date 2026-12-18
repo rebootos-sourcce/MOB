@@ -46,6 +46,10 @@ const fs = require('fs'), path = require('path'), os = require('os');
    reviewer must be able to see, so it carries its reason here, not in a
    commit message. */
 const MANUAL = {
+  /* 18 December. The talk baseline's walk in a real browser, run by hand with
+     tools/talkbase.js: it opens Chromium with a debugging port and reads timing
+     off it, which a CI leg has no use for until the live voice run exists. */
+  'talkbasepage.js': 'run by hand beside tools/talkbase.js, a browser read of the timing route',
   /* 18 November, fix/example-profiles-birth. The seat that wrote it may not
      edit the workflow, so its step was handed over as text. Whoever adds
      `- { gate: exampleprofiles, timeout: 20, command: node tests/exampleprofiles.js }`
