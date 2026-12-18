@@ -43,5 +43,101 @@ g('Q5 · SeekQ is the name a person reads, and it carries its meaning on hover a
  console.log('  '+srcFiles.length+' source files read, SeekQ said in '+said.length);
 }
 
+g('Q6 · the trace proposal reads the ledger and the graph, and writes nothing');
+{
+ const {srcTraceProposal,evLedger,traceFromRecord,K2BAND}=E;
+ /* a real record, read by the real engine, the same fixture shape
+    tests/avatargraph-runtime.js uses */
+ const mk=(text,extra)=>{const w=E.blankProfile('CQX proposal');w.id='cqx-proposal';
+  E.CHILD.forEach(c=>w.axes[c.nm]={held:7,opp:0});
+  w.story.entries=[Object.assign({t:'2026-10-01T00:00:00.000Z',text,imprints:3,bands:{},lex:E.LEX_VERSION},extra||{})];
+  const v=E.validateProfile(JSON.parse(JSON.stringify(w))); return v.ok?v.profile:null;};
+ const p=mk('I am afraid of losing my job and I feel scared and anxious every night.');
+ ok(!!p,'the fixture record validates');
+ const rd=E.read(p).reading, G=traceFromRecord(p,[],rd), G0=traceFromRecord(p);
+ const NOW='I am afraid of losing my job. Still afraid. Scared again tonight.';
+ const L=evLedger(NOW,p.story.entries,{});
+ ok(!!L.thread,'the entry being written has a live thread, '+L.thread);
+
+ /* READ ONLY, held three ways: the inputs byte for byte, the reading's own
+    figures, and no writer named in the file's source */
+ E.loadProfile(JSON.parse(JSON.stringify(p)));
+ const r0=E.compute(), fig=r=>JSON.stringify([r.CQ,r.DQ,(r.sabs||[]).map(s=>s.nm+':'+s.w)]);
+ const before=[JSON.stringify(G),JSON.stringify(L),JSON.stringify(p)];
+ const res=srcTraceProposal(L,G,{});
+ ok(JSON.stringify(G)===before[0],'the graph is unchanged by the call');
+ ok(JSON.stringify(L)===before[1],'the ledger is unchanged by the call');
+ ok(JSON.stringify(p)===before[2],'the record is unchanged by the call');
+ ok(fig(E.compute())===fig(r0),'CQ, DQ and every saboteur result read the same after it');
+ const deep=x=>{if(x&&typeof x==='object'){Object.freeze(x);Object.values(x).forEach(deep);}return x;};
+ let threw=null; try{srcTraceProposal(deep(JSON.parse(before[1])),deep(JSON.parse(before[0])),deep({verdicts:[],asked:[]}));}catch(e){threw=e.message;}
+ ok(threw===null,'it runs on frozen inputs, so it writes into none of them, '+threw);
+ const body=fs.readFileSync('atuned_src/engine/srcpropose.js','utf8').replace(/\/\*[\s\S]*?\*\//g,'');
+ const writers=['traceApply','traceAddNode','traceAddEdge','traceNodeAdd','traceEdgeAdd','traceRemoveEdge','S.law','S.charge','lawsIn','cqSum','compute(','.push(x','saveP','bindStore'];
+ ok(writers.every(w=>body.indexOf(w)<0),'no writer is named in the file, '+writers.filter(w=>body.indexOf(w)>=0).join());
+
+ /* THE PROPOSAL ITSELF */
+ const pr=res.proposal;
+ ok(!!pr,'a proposal is read for the live thread, '+JSON.stringify(res.why));
+ if(pr){
+  ok(pr.type===E.SRC_PROPOSE_RUNG&&pr.key==='saboteur:'+pr.id&&G.nodes.some(n=>n.type==='saboteur'&&n.id===pr.id),
+   'it is a saboteur node the graph already holds, '+pr.key);
+  ok(pr.seat===L.thread&&pr.band===K2BAND[L.thread],'at the seat the person is talking about now');
+  ok(pr.via.length>0&&pr.via.every(k=>G.nodes.some(n=>'pattern:'+n.id===k&&n.seat===pr.band)
+   &&G.edges.some(e=>e.from===k&&e.edge==='supports'&&e.to===pr.key)),
+   'every address it cites sits at that seat and supports it in the graph, '+pr.via.join());
+  ok(pr.state==='candidate'&&pr.ask===true&&pr.trace===E.evTraceSrc('candidate'),
+   'unanswered it is a candidate, offered as a question, inferred in the graph\'s own words');
+  ok(JSON.stringify(pr.evidence)===JSON.stringify(L.claims[L.thread].ev),'it cites the claim\'s own evidence ids from the ledger');
+  /* behaviour first: a part a committed story reached outranks weight alone */
+  const rivals=G.edges.filter(e=>e.edge==='supports'&&e.to.startsWith('saboteur:')&&pr.via.indexOf(e.from)<0
+   &&G.nodes.some(n=>'pattern:'+n.id===e.from&&n.seat===pr.band)).map(e=>e.to);
+  const toldParts=new Set(G.edges.filter(e=>e.edge==='supports'&&e.from.startsWith('story:')).map(e=>e.to));
+  ok(pr.told||!rivals.some(k=>G.edges.some(e=>e.to===k&&toldParts.has(e.from))),
+   'no rival a story reached is passed over for one it did not');
+
+  /* the person's answers, through EV_VERDICT and EV_MOVES */
+  const no=srcTraceProposal(L,G,{verdicts:[{key:pr.key,v:'no'}]});
+  ok(!no.proposal||no.proposal.key!==pr.key,'after a no that pattern is never offered again');
+  ok(no.held.some(h=>h.key===pr.key&&h.state==='rejected'),'and it is held as rejected, with the reason');
+  const yes=srcTraceProposal(L,G,{verdicts:[{key:pr.key,v:'yes'}]});
+  ok(yes.proposal&&yes.proposal.key===pr.key&&yes.proposal.state==='confirmed'&&yes.proposal.ask===false
+   &&yes.proposal.trace==='user_confirmed','a yes confirms it, and a confirmed one is not asked again');
+  const back=srcTraceProposal(L,G,{verdicts:[{key:pr.key,v:'no'},{key:pr.key,v:'yes'}]});
+  ok(back.proposal&&back.proposal.key===pr.key&&back.proposal.state==='confirmed','a later yes reopens it, last one wins');
+  const asked=srcTraceProposal(L,G,{asked:[pr.key]});
+  ok(!asked.proposal||asked.proposal.key!==pr.key,'asked once with no answer, it is not pressed twice');
+  const junk=srcTraceProposal(L,G,{verdicts:[{key:pr.key,v:'maybe'},{key:'saboteur:Nobody',v:'yes'},null]});
+  ok(junk.proposal&&junk.proposal.key===pr.key&&junk.proposal.state==='candidate','an answer that is not one of the four, or about no pattern here, moves nothing');
+ }
+
+ /* THE SEAT'S OWN ANSWER WINS OVER ANY PATTERN AT IT */
+ const Lno=evLedger(NOW,p.story.entries,{verdicts:[{seat:L.thread,v:'no'}]});
+ const rno=srcTraceProposal(Lno,G,{});
+ ok(!rno.proposal||rno.proposal.seat!==L.thread,'a no to the seat means no pattern is offered at that seat');
+ const Lun=evLedger(NOW,p.story.entries,{verdicts:[{seat:L.thread,v:'unsure'}]});
+ const run=srcTraceProposal(Lun,G,{});
+ ok(!run.proposal||run.proposal.seat!==L.thread,'nor after "not sure"');
+
+ /* NOTHING TO OFFER SAYS WHY */
+ const none=[srcTraceProposal(null,G),srcTraceProposal(evLedger('',[],{}),G),srcTraceProposal(L,G0),srcTraceProposal(L,{nope:1})];
+ ok(none.every(x=>x.proposal===null&&typeof x.why==='string'&&x.why.length>8),
+  'no ledger, no thread, a graph read with no reading and no graph each return a reason, '+JSON.stringify(none.map(x=>x.why)));
+ const ps=mk('I feel ashamed and my chest is tight when I speak up at work.'), Gs=traceFromRecord(ps,[],E.read(ps).reading);
+ const Ls=evLedger('I feel ashamed again, so ashamed. My chest is tight.',ps.story.entries,{});
+ const rs=srcTraceProposal(Ls,Gs,{});
+ ok(rs.proposal===null&&/has a part at the /.test(rs.why||''),'a thread at a seat no saboteur reaches says so, '+Ls.thread+': '+rs.why);
+ if(pr){
+  const all=G.nodes.filter(n=>n.type==='saboteur'&&G.edges.some(e=>e.to==='saboteur:'+n.id&&pr.via.concat(
+   G.nodes.filter(m=>m.type==='pattern'&&m.seat===pr.band).map(m=>'pattern:'+m.id)).indexOf(e.from)>=0)).map(n=>({key:'saboteur:'+n.id,v:'no'}));
+  const done=srcTraceProposal(L,G,{verdicts:all});
+  ok(done.proposal===null&&done.held.length===all.length&&/answered or already asked/.test(done.why||''),
+   'with every saboteur at the seat turned down nothing is offered, and it says why, '+all.length+' held');
+ }
+ /* one record, one answer */
+ ok(JSON.stringify(srcTraceProposal(L,G,{}))===JSON.stringify(res),'the same inputs read the same proposal');
+ console.log('  thread '+L.thread+', proposal '+(pr?pr.key+' via '+pr.via.join(',')+(pr.told?' (story reached)':''):'none'));
+}
+
 console.log('\n===== '+P+' passed, '+F+' failed =====');
 process.exit(F?1:0);

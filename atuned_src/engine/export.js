@@ -560,6 +560,9 @@ if(typeof module!=='undefined'&&module.exports){
      context of their own. */
                   depthRegHas:depthRegHas, depthRegState:depthRegState, depthRegKeyOf:depthRegKeyOf,
                   depthKeysOfNode:depthKeysOfNode, traceDepthJoin:traceDepthJoin, traceDepthCascade:traceDepthCascade,
+  /* the read only trace proposal, CQX item 6, and the ring's sufficiency
+     words, CQX item 7, 18 December */
+                  SRC_PROPOSE_RUNG:SRC_PROPOSE_RUNG, srcTraceProposal:srcTraceProposal,
   /* util */      clamp:clamp, leaves:(typeof leaves==='function'?leaves:null)
  };
 }

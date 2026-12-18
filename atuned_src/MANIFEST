@@ -74,6 +74,7 @@ engine/source_identity.js
 engine/sourceai.js
 engine/voice_sniffer.js
 engine/evidence.js
+engine/srcpropose.js
 engine/voice_narrative.js
 engine/voice_charge_cycle.js
 engine/voice_intelligence.js
