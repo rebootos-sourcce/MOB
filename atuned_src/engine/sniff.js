@@ -868,10 +868,10 @@ function originCategory(who){
    recomputed on every call, free to answer differently right after a
    release or an edit changes what the entries say. */
 function originWhole(p){
- var count={parental:0,ancestral:0}, hits=[];
+ var count={parental:0,ancestral:0}, hits=[], cache=parseCacheFor(p);
  ((p&&p.story&&p.story.entries)||[]).forEach(function(e){
   if(!e||typeof e.text!=='string'||!e.text.trim())return;
-  var parsed=parseStoryEntry(e);
+  var parsed=parseStoryEntryCached(e,cache);
   (parsed.hits||[]).forEach(function(h){
    if(!h.originCat||count[h.originCat]===undefined)return;
    count[h.originCat]++;
@@ -1148,6 +1148,44 @@ function storyTextForCounters(text,verdicts){
   for(var i=a;i<=b;i++)masked[i]='.';
  });
  return masked.join('');
+}
+/* CACHE EACH STORY ENTRY'S PARSE PER SESSION, found by the technical
+   director's 18 December cost pass: originWhole (the Story page's Patterns
+   panel) and traceFromRecord (the character, stack and trace summary
+   screens, daily reads) each call parseStoryEntry fresh, on every draw, for
+   every entry a person has ever written. On a year of daily entries that
+   measured 2.7 to 5.5 seconds on a phone, per draw, today.
+
+   One cache per profile, never per call, so switching between screens in
+   one session reuses the same parse; a PARSE_CACHE WeakMap keyed on the
+   profile object itself means no screen has to create or thread one, and a
+   profile dropped from memory (a practitioner closing a client) drops its
+   cache with it, nothing to clear by hand. The key inside that cache is
+   built from everything parseStoryEntry's result actually depends on: the
+   entry's own text, its Journal verdicts, its placed answers, and the
+   lexicon version, so an edited entry, a new verdict, a new placed answer
+   or a lexicon bump all read fresh rather than returning a stale parse.
+   This is the one thing a cache here must never do: answer with yesterday's
+   words after today's edit. */
+var PARSE_CACHE=typeof WeakMap==='function'?new WeakMap():null;
+function parseCacheFor(p){
+ if(!PARSE_CACHE||!p||typeof p!=='object')return null;
+ var c=PARSE_CACHE.get(p);
+ if(!c){c=Object.create(null); PARSE_CACHE.set(p,c);}
+ return c;
+}
+function parseCacheKey(entry){
+ return (entry&&entry.t||'')+'\u0001'+(entry&&entry.text||'')+'\u0001'+
+  JSON.stringify((entry&&entry.verdicts)||null)+'\u0001'+
+  JSON.stringify((entry&&entry.placed)||null)+'\u0001'+LEX_VERSION;
+}
+function parseStoryEntryCached(entry,cache){
+ if(!cache)return parseStoryEntry(entry);
+ var key=parseCacheKey(entry), hit=cache[key];
+ if(hit!==undefined)return hit;
+ var r=parseStoryEntry(entry);
+ cache[key]=r;
+ return r;
 }
 function parseStoryEntry(entry){
  return storyPlace(parseStory(entry.text||'',entry.verdicts),entry.placed);

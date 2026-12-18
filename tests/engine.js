@@ -10430,6 +10430,62 @@ g('ORIGIN WHOLE · 15 November: Patterns reads the whole record, not just the op
  ok(w2.count.parental===2,'the same real category, named by two different entries naming two different parents, both counted: got '+w2.count.parental);
 }
 
+g('PARSE CACHE · cache each story entry\'s parse per session, 18 December');
+/* originWhole and traceFromRecord each re-parsed every stored entry on
+   every call, which measured 2.7 to 5.5 seconds on a phone for a year of
+   daily entries, per draw (the technical director's cost pass). Cached per
+   profile (parseCacheFor, a WeakMap keyed on the profile object), keyed
+   inside that by everything a parse actually depends on, so a cache hit is
+   provably the same answer and an edit, a new verdict, a new placed
+   answer or a lexicon bump all read fresh. */
+{
+ const {parseStory,parseStoryEntry,parseStoryEntryCached,parseCacheFor,parseCacheKey,originWhole,traceFromRecord}=E;
+ const J=JSON.stringify;
+ ok(typeof parseStoryEntryCached==='function'&&typeof parseCacheFor==='function',
+  'the cached parse and the per-profile cache are both exported');
+ ok(parseStoryEntryCached({text:'a calm day'},null)&&true,
+  'with no cache handed in, it still reads, same as the uncached call');
+ ok(J(parseStoryEntryCached({text:'a calm day'},null))===J(parseStoryEntry({text:'a calm day'})),
+  'and reads exactly what the uncached call reads');
+
+ const entry={t:1000,text:'My mother always told me I was never good enough.'};
+ const cache=Object.create(null);
+ const first=parseStoryEntryCached(entry,cache);
+ const second=parseStoryEntryCached(entry,cache);
+ ok(first===second,'the same entry, same cache, is the exact same object the second time: a real cache hit, not a lucky equal value');
+
+ const edited={t:1000,text:'My mother never once told me I was good enough.'};
+ const third=parseStoryEntryCached(edited,cache);
+ ok(third!==first&&J(third.imprints)!==J(first.imprints),
+  'an edited entry at the same timestamp reads fresh, never the old text\'s cached answer');
+ ok(J(third)===J(parseStoryEntry(edited)),'and the fresh read matches the uncached read of the edited text exactly');
+
+ const seat=Object.keys(parseStory(entry.text).bands)[0];
+ const verdictless=parseStoryEntryCached({t:1000,text:entry.text},cache);
+ const verdicted=parseStoryEntryCached({t:1000,text:entry.text,verdicts:[{seat:seat,v:'no'}]},cache);
+ ok(J(verdictless)!==J(verdicted),'a verdict changes the key: a Not me answer at '+seat+' is never read off a cached pre-verdict parse');
+
+ const p={story:{entries:[entry]}};
+ const c1=parseCacheFor(p), c2=parseCacheFor(p);
+ ok(c1===c2,'the same profile object always gets the same cache back, so repeated screens on one profile share one cache');
+ const q={story:{entries:[entry]}};
+ ok(parseCacheFor(q)!==c1,'a different profile object, even with identical entries, never shares the first one\'s cache');
+ ok(parseCacheFor(null)===null&&parseCacheFor(undefined)===null,'no profile, no cache, never throws');
+
+ /* originWhole and traceFromRecord read the same, cached or not */
+ const fresh={story:{entries:[
+  {t:1000,text:'My mother always told me I was never good enough.'},
+  {t:2000,text:'In my family we never talked about feelings, and I feel so alone right now.'}]}};
+ const w1=originWhole(fresh), w2=originWhole(fresh);
+ ok(J(w1)===J(w2),'originWhole reads the same answer twice on the same profile, cached the second time');
+ const g1=traceFromRecord(fresh,[],null), g2=traceFromRecord(fresh,[],null);
+ ok(g1.gaps.length===g2.gaps.length&&g1.stops.length===g2.stops.length,
+  'traceFromRecord reads the same shape twice on the same profile, cached the second time');
+
+ ok(typeof parseCacheKey({t:1,text:'x'})==='string'&&parseCacheKey({t:1,text:'x'})!==parseCacheKey({t:1,text:'y'}),
+  'the cache key itself changes when the text does');
+}
+
 g('S3 · sniffStory returns every positive saboteur candidate, and the screen decides how many it shows');
 /* REVIEW-sniffer-audit-2026-10-09.md, package S3, the audit's 13.1.10.
    sniffStory did sniffSaboteurs(axes).slice(0,SAB_SHOW): the domain layer

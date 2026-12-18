@@ -1459,13 +1459,17 @@ function traceFromRecord(p,intents,reading,o){
    if(!r.ok){g.refused.push({derived:true, edge:sk+' supports '+pk, why:r.why}); return;}
    r.edge.yes=true;});};
 
- /* THE STORIES, read under the record's own soul */
+ /* THE STORIES, read under the record's own soul. Cached per profile
+    (parseCacheFor, engine/sniff.js), since this function is called fresh on
+    every draw of the character, stack and trace summary screens and every
+    daily read, each of which used to re-parse every entry a person has
+    ever written, every time. */
  var ents=(p.story&&Array.isArray(p.story.entries))?p.story.entries:[];
- var sids=traceStoryIds(p), heldStories=Object.create(null);
+ var sids=traceStoryIds(p), heldStories=Object.create(null), pcache=parseCacheFor(p);
  var reads=traceWithSoul(p,function(){
   return ents.map(function(e){
    if(!e||typeof e.text!=='string')return null;
-   try{return srcSafe(e.text)?{held:true}:parseStoryEntry(e).imprints;}catch(err){return {err:(err&&err.message)||'error'};}});});
+   try{return srcSafe(e.text)?{held:true}:parseStoryEntryCached(e,pcache).imprints;}catch(err){return {err:(err&&err.message)||'error'};}});});
  ents.forEach(function(e,i){
   var id=sids[i];
   if(/^entry#/.test(id))g.gaps.push({kind:'undated', story:traceKey('story',id),
