@@ -1,5 +1,18 @@
 # What's running
 
+**CQX item 7 of the build queue: shipped, pushed, live. CQX is 8 of 8. 18 Dec, night.** Board moved 7 of 8 to 8 of 8.
+
+- **The CQ number waits for all 21 laws (item 7).** Before this, the core showed a CQ percent from however few laws were answered, which reads as a real score when it is not one yet. Now, until every law has an answer, the core of the Wheel and of the Frames and Dial rings shows a word instead: "Nothing answered", "Not enough yet" (under half) or "Nearly enough" (half or more). Hover or tap the word for what it means. When all 21 are in, the percent comes back exactly as before. `7bcfb0612`.
+- **Where the word does not fit, a dash shows instead,** on a small Wheel core and at phone width. Checked by eye on screenshots at 1600 and 390. The word is still on hover there.
+- **Left as it was, on purpose:** the Wheel core's size and colour and the Journal face's gold arc still follow the partial reading. Hiding those too would change how the whole Wheel looks before 21 laws, which is a design call, not guessed. The top strip CQ ring was also changed but has been hidden on screen since 5 Nov.
+- Gates on the pushed build: cqx 51/0, engine 9509/0, pct 492/0, unpack 828/0, nocaption 40/0, srclinepage 25/0, collide 972/0, golden 158/0 (its one expected red), monitor all surfaces render, statuspage 391/0. design 258/4 and functional 3431/4: the same 4 and 4 fail on the build before item 7 (measured on both), none touch the CQ core.
+
+**Checked, not guessed: what is really left in Harmonic and in Source AI listening and talk. 18 Dec, night.**
+
+- **Source AI listening and talk moved 7 of 11 to 8 of 11.** "Fuller replies grounded in context" was built and waiting on the live server's second version. Checked the live server tonight: it says version 2 is ready (OpenAI, gpt-4o-mini, 300 a month per device), and the app already switches to it when it sees that. So it is on, and it counts.
+- **Still open there, and why it is not a one night fix:** (1) "A measured baseline of how it talks" needs real runs against the live model and a scoring sheet, neither exists yet. (2) "Voice timing, fast and interruptible": the timing check is built, passing it needs listening tests on the real voice. (3) "Tests, monitoring and cost limits": the cost cap is tested; monitoring and a practice server live outside this repo.
+- **Harmonic stays 9 of 12.** The engine already works out a tone for every address and every stack level (`chordOf`, tested), but no screen shows it. The three open items each need a call from you: where the tones are shown, whether clarity or charge sets the tone (already on the open list), and what an energy body connection looks like on screen (there is no such screen yet). Nothing built for them tonight.
+
 **CQX item 4 of the build queue: shipped, pushed. 18 Dec, night.** Board moved 6 of 8 to 7 of 8. That finishes items 1 to 4, this seat's half of tonight's queue.
 
 - **The avatar stops showing a pattern the person said "Not me" to (item 4).** The avatar's Connections list only read the onboarding mirror's yes and no. A "Not me" given in the Journal was never read there, so the avatar kept listing that pattern as a live, unconfirmed connection. It now reads the Journal answers too, with the same rule as item 1: the last answer at each body spot, across all entries, wins. A rejected pattern is no longer listed when browsing a spot; it is counted, not silently dropped. A later yes brings it back. Failing tests first. `024e87daf`.
