@@ -22105,6 +22105,11 @@ var TRACE_RULES=[
  ['evidence','supports','outcome','15'],
  ['evidence','contradicts','outcome','12, negative evidence'],
  ['outcome','measures','goal','15 and 18, measured_by'],
+ /* the return check, CQX item 3, 18 December (traceReturnCheck, below):
+    what the week after a release showed at its address. measures and never
+    produces: a quiet week after a release is the order things happened in,
+    not proof the release did it */
+ ['outcome','measures','pattern','35, the return check: whether an address came back in the week after a release'],
  /* section 18: the protocol carries a release and a reframe */
  ['protocol','requires','release','18, and 8: a release step calls the release engine'],
  ['protocol','requires','reframe','18'],
@@ -22254,8 +22259,8 @@ var TRACE_NEEDS={
   why:'a practice event is produced by a ritual, and nothing produced this one'}],
  evidence:[{dir:'out',edges:['supports','contradicts'],types:['pattern','behavior','outcome'],
   why:'evidence is about something, and this bears on nothing'}],
- outcome:[{dir:'out',edges:['measures'],types:['goal'],
-  why:'an outcome measures progress against a goal, and this measures none'}],
+ outcome:[{dir:'out',edges:['measures'],types:['goal','pattern'],
+  why:'an outcome measures progress against a goal, or what a week did at an address, and this measures neither'}],
  goal:[{dir:'out',edges:['requires'],types:['behavior'],
   why:'a goal decomposes into observable behaviour, and this one has none'}],
  impression:[{dir:'in',edges:['produces'],types:['story'],
@@ -23214,7 +23219,67 @@ function traceStorySupportReadEdges(g,p){
  });
 }
 
-function traceFromRecord(p,intents,reading){
+/* ============================================================
+   THE RETURN CHECK, CQX item 3, 18 December. The build queue's words: "one
+   week after a release, did it come back", fed to the graph as an outcome.
+
+   WHAT IT READS. A release receipt (engine/capture.js) names its moment and
+   its addresses and carries no words, and the entries the person wrote in
+   the seven days after it. Each address is read through parseStoryEntry
+   under the record's own soul, the reading the graph's story edges come
+   from, so a return and a story edge can never disagree about where an
+   entry landed. A seat the person said not me to on that entry is not a
+   return, and a held entry (srcSafe) is read for nothing, the same two
+   rules the story edges keep.
+
+   FOUR ANSWERS, EACH A PERSON COULD CHECK BY READING THEIR OWN ENTRIES.
+     came_back  an entry in the week reads at the address again. Known the
+                moment that entry exists, before the week is out.
+     quiet      the week is over, entries were written in it, and none of
+                them reads at the address.
+     pending    the week is not over and nothing has come back yet.
+     unread     the week is over and nothing was written in it. Silence in
+                a week nobody wrote in is not quiet, it is no evidence, and
+                it is never counted as either.
+
+   READ ONLY, and that is the whole contract. It writes nothing, not the
+   record, not the receipts, not the field, and no quotient reads it: CQ and
+   DQ move only on what moved them before. Receipts are handed in, never
+   fetched, because they live in the bound store and not on the record
+   (rcptOf), and this file does not reach for the store. Pure. */
+var TRACE_RETURN_MS=7*86400000;
+function traceReturnCheck(p,receipts,now){
+ var out=[];
+ if(!p||typeof p!=='object'||!Array.isArray(receipts))return out;
+ var nowMs=(typeof now==='string')?Date.parse(now):NaN; if(isNaN(nowMs))nowMs=new Date().getTime();
+ var rel=receipts.filter(function(r){
+  return r&&typeof r==='object'&&typeof r.t==='string'&&!isNaN(Date.parse(r.t))&&!r.undone&&
+   Array.isArray(r.addr)&&(typeof p.id!=='string'||r.pid===p.id);});
+ if(!rel.length)return out;
+ var ents=(p.story&&Array.isArray(p.story.entries))?p.story.entries:[], ids=traceStoryIds(p);
+ var reads=traceWithSoul(p,function(){
+  return ents.map(function(e){
+   if(!e||typeof e.text!=='string'||typeof e.t!=='string'||isNaN(Date.parse(e.t))||srcSafe(e.text))return null;
+   var at={}, dec=storyDeclinedSeats(e.verdicts);
+   try{parseStoryEntry(e).imprints.forEach(function(x){
+    if(x&&BY[x.node]&&!dec[B2K[BY[x.node].b]])at[x.node]=1;});}catch(err){return null;}
+   return {ms:Date.parse(e.t), at:at};});});
+ rel.forEach(function(r){
+  var t0=Date.parse(r.t), due=t0+TRACE_RETURN_MS, end=Math.min(due,nowMs);
+  var seen=reads.filter(function(x){return x&&x.ms>t0&&x.ms<=end;}).length;
+  r.addr.forEach(function(a){
+   if(!BY[a])return;
+   var hits=[];
+   reads.forEach(function(x,i){if(x&&x.ms>t0&&x.ms<=end&&x.at[a])hits.push(ids[i]);});
+   out.push({rcpt:r.id, addr:a, t:r.t, due:new Date(due).toISOString(),
+    state:hits.length?'came_back':(nowMs<due?'pending':(seen?'quiet':'unread')), at:hits, seen:seen});});});
+ return out;}
+
+/* o, CQX item 3: {receipts, now}, the return check's inputs. Handed in by a
+   screen that draws a graph and never by the day's seal (dlySeal reads a
+   graph with no reading and no receipts), so no stored day holds an outcome
+   and TRACE_ALG keeps its number, the same reason it kept it for the chain. */
+function traceFromRecord(p,intents,reading,o){
  var g=traceNew(); g.alg=TRACE_ALG; g.lex=LEX_VERSION;
  g.gaps=[]; g.stops=[]; g.refused=[]; g.restated=[]; g.unchecked={};
  var ix=traceIx(g);
@@ -23355,6 +23420,23 @@ function traceFromRecord(p,intents,reading){
   var pk=node('pattern',gr.node,'known',tracePatternAttrs(gr.node));
   if(rk&&pk)edge(rk,'addresses',pk,'observed',{derived:true, w:gr.lines,
    why:gr.lines+' line'+(gr.lines===1?'':'s')+' opened at this address down this channel'});});
+
+ /* THE RETURNS, only when the receipts are handed in. A decided return is
+    an outcome that measures its address; a pending one is nothing yet, and
+    an unread week is a gap, named, because "we could not tell" is a fact
+    about the record and not an outcome. Inferred, not observed: whether an
+    entry landed at an address is the sniffer's reading of it. */
+ if(o&&typeof o==='object'&&!Array.isArray(o)&&Array.isArray(o.receipts))
+  traceReturnCheck(p,o.receipts,o.now).forEach(function(x){
+   if(x.state==='pending')return;
+   if(x.state==='unread'){g.gaps.push({kind:'return_unread', rcpt:x.rcpt, addr:x.addr,
+    why:'nothing was written in the week after this release, so whether it came back cannot be read'}); return;}
+   var ok=node('outcome','return:'+x.rcpt+':'+x.addr,'inferred',
+    {state:x.state, rcpt:x.rcpt, address:x.addr, t:x.t, due:x.due, at:x.at.slice()});
+   var pk=node('pattern',String(x.addr),'known',tracePatternAttrs(String(x.addr)));
+   if(ok&&pk)edge(ok,'measures',pk,'inferred',{derived:true,
+    why:x.state==='came_back'?'an entry in the week after the release reads at this address again'
+     :'entries were written in the week after the release and none reads at this address'});});
 
  /* THE SAVED RITUALS. Planned is not done, and done is not change. */
  var rits=Array.isArray(p.rituals)?p.rituals:[];
@@ -47451,7 +47533,7 @@ if(typeof module!=='undefined'&&module.exports){
                   traceAddNode:traceAddNode, traceAddEdge:traceAddEdge, traceRemoveEdge:traceRemoveEdge,
                   traceNeighbors:traceNeighbors, traceDescendants:traceDescendants, tracePath:tracePath, traceOrphans:traceOrphans,
                   traceCycles:traceCycles, validateTrace:validateTrace, traceApply:traceApply,
-                  traceFromRecord:traceFromRecord, traceStoryIds:traceStoryIds, traceRitualIds:traceRitualIds,
+                  traceFromRecord:traceFromRecord, traceReturnCheck:traceReturnCheck, TRACE_RETURN_MS:TRACE_RETURN_MS, traceStoryIds:traceStoryIds, traceRitualIds:traceRitualIds,
                   /* so the gate can watch the self report travel with the soul it borrows */
                   traceWithSoul:traceWithSoul,
   /* the parent/child blend summarizer, engine/tracesummary.js: a sibling
