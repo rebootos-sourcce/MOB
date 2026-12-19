@@ -550,6 +550,11 @@ function table(sum) {
 
     const played = await step('an ordinary spoken turn', () => spoken(p, LINES[0]));
     mode = 'refuse';
+    /* 19 December: every model reply here is MODEL_LINE, and a line already
+       heard this visit plays from the kept audio with no synthesis at all
+       (srcVoiceKeepGet, ui/storyui.js). Forget it, so this turn really asks
+       the voice and the refusal is what is graded. */
+    await p.evaluate(() => srcVoiceKeepClear());
     const refused = await step('the voice server refuses', async () => { await spoken(p, LINES[1]); });
     mode = 'ok';
     await p.waitForFunction(() => window.testRec && testRec.active && !ST_HUSH && !SRC_VOICE.el && !SRC_VOICE.pendingAbort, null, { timeout: 15000 });

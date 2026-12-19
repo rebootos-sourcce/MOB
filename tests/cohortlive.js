@@ -101,7 +101,12 @@ const STAND = () => {
     const refuse = window.__voiceFail > 0; if (refuse) window.__voiceFail--;
     return new Promise(res => setTimeout(() => {
       if (refuse) { res({ ok: false, status: 500 }); return; }
-      const b = new Blob(['x'], { type: 'audio/wav' }); b.__line = text; res({ ok: true, blob: b }); }, window.__lat)); }; };
+      const b = new Blob(['x'], { type: 'audio/wav' }); b.__line = text; res({ ok: true, blob: b }); }, window.__lat)); };
+    /* 19 December: a line already heard this visit plays from the kept audio
+       (srcVoiceKeepGet, ui/storyui.js) and sends no request, so what the
+       voice was asked for is also read where a kept line is taken */
+    if (typeof srcVoiceKeepGet === 'function' && !srcVoiceKeepGet.__said) { const get = srcVoiceKeepGet;
+      window.srcVoiceKeepGet = function (t, s) { const b = get(t, s); if (b) window.__said.push(t); return b; }; window.srcVoiceKeepGet.__said = true; } };
 };
 
 async function open(browser, opt) {
