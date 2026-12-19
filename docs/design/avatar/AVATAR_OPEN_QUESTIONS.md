@@ -187,3 +187,11 @@ Read as: on the Avatar page the Insight panel and the Summary panel are one pane
 "Any number at once."
 
 Ruled: any number of seats can be open at the same time. Open or closed is remembered on the device.
+
+### Owner direction, 19 December, a row for the whole body (his words)
+
+"And I think we need a button for the rail above the crown. That's for the whole body."
+
+Read as: one more row at the top of the seat list in the left rail, above Crown, that stands for the whole body. It unfurls like the seven seats.
+- Team pick, flagged: the row is called Whole (matches the avatar's Whole already in the rail), its ring rolls up the seven seats' rings, and open it shows the tags and challenges that belong to the whole person rather than one seat (for example "healthy", "saves money"), then every seat's challenges in one list.
+- To confirm: what lives on this row that no single seat holds.
