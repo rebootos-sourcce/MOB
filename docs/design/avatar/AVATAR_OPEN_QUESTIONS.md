@@ -181,3 +181,9 @@ Heard on the call just before, unverified speaker (not typed): "Left rail. The t
 "So the insight panel is now the summary panel. So have the crew review the current summary panel, and see how that needs to influence the insight panel."
 
 Read as: on the Avatar page the Insight panel and the Summary panel are one panel. The crew reviews today's Summary panel and says how it should shape the Insight panel. Advice only; the Insight panel files belong to the design thread (hold stands).
+
+### Owner answer, 19 December, seats open (his words)
+
+"Any number at once."
+
+Ruled: any number of seats can be open at the same time. Open or closed is remembered on the device.
