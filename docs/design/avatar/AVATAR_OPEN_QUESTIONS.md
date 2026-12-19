@@ -175,3 +175,9 @@ Read as: each of the seven seats in the left rail opens and closes. Closed: the 
 - Team pick, flagged: any number of seats can be open at once; the open or closed state is remembered for the person on this device; opening is by press or keyboard, and the seat's meaning stays on hover and tap.
 
 Heard on the call just before, unverified speaker (not typed): "Left rail. The top navigation goes all the way across." Held as a lean: the top navigation row (harmonics, Boundary) runs the full width of the left rail. Confirm before drawing.
+
+### Owner direction, 19 December, Insight is now Summary (his words)
+
+"So the insight panel is now the summary panel. So have the crew review the current summary panel, and see how that needs to influence the insight panel."
+
+Read as: on the Avatar page the Insight panel and the Summary panel are one panel. The crew reviews today's Summary panel and says how it should shape the Insight panel. Advice only; the Insight panel files belong to the design thread (hold stands).
