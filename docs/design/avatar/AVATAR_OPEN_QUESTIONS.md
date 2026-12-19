@@ -34,3 +34,16 @@ Team pick: stay folded; the Avatar is the one place the whole person is drawn.
 
 **9. When a person marks their avatar Complete, should the page start a fresh avatar and keep the finished one as a past version they can open?**
 Team pick: yes, the finished one is kept read only under its name and date, and the page opens on a blank new one.
+
+---
+
+## Owner rulings, 19 December (recorded in his words)
+
+"Yeah, we're taking the Taurus and we're taking all the energetic stuff off the avatar page. The avatar page is solely focused on the health of the avatar."
+
+What this settles:
+- The torus (Toroidal field), the Auric field, the Energy body and the Kundalini leave the Avatar page. They live on the Body page only. The Avatar draws no energetic layers.
+- The Avatar page is about the health of the avatar: Whole, the seven points, the story, the loop, rituals on the points.
+- Question 5 (Kundalini as a fifth layer): answered, no. Question 8 (Character page): moot, nothing energetic is left to fold. The "Torus" naming clash and the stacked-ring torus gap are closed by removal.
+- Question 1 stands, but its pick changes: the Auric field no longer grows with Whole. Points glow as they clear, and changed points flash once after a release.
+- Questions still open: 1 (revised), 2, 3, 4, 6, 7, 9.
