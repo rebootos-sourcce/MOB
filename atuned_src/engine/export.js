@@ -114,6 +114,8 @@ if(typeof module!=='undefined'&&module.exports){
                  ageFinding:ageFinding, AGE_WORKED:AGE_WORKED,
   /* compass */  MIRROR:MIRROR, PATHS:PATHS, MASTERS:MASTERS, BLUEPRINT:BLUEPRINT, CIRCLES:CIRCLES,
                  CASCADE:CASCADE, DESCENT:DESCENT, DESCENT_REFER:DESCENT_REFER, INFERNO_FET:INFERNO_FET,
+                 QBANK:QBANK, QBANK_STAGE:QBANK_STAGE, QBANK_FRAME:QBANK_FRAME, QBANK_PROBE:QBANK_PROBE, QBANK_LIMITER:QBANK_LIMITER,
+                 QBANK_PARENT:QBANK_PARENT, QBANK_SIN:QBANK_SIN, QBANK_WEIGHT:QBANK_WEIGHT, qbankNext:qbankNext,
                  mirrorAt:mirrorAt, compassAt:compassAt, darkRead:darkRead, circleAt:circleAt,
                  descentStep:descentStep, descentHeld:descentHeld,
                  SPIRAL:SPIRAL, SPIRAL_PICK:SPIRAL_PICK, SPIRAL_CEIL:SPIRAL_CEIL,
