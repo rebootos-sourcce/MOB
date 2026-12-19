@@ -224,3 +224,12 @@ Read as: the Whole row shows the Summary panel as an insight into the whole bein
 - Plus the work done (rituals, releases, challenges).
 - Team pick, flagged: Whole's pages run in his order, Celestial, Archetypes, Psychological, Body, then Work. This reorders the crew's proposed order (Today, Running, Loop, Path, Blueprint) so Roots data leads, not ends. The copy seat's rule stands: these are Source AI's readings, so marked; the printed definitions go behind hover.
 - Open: the exact layer names and their order below Celestial.
+
+### Owner direction, 19 December, what the Summary panel is for (his words)
+
+"The summary panel is like my daily astrology. Right? So the value of that summary panel is really that it's something that is it's daily information that changes, that provides insight of you, and it has history, so you can go back. But the point of it is to like constantly show you how you operate, show you."
+
+Read as: the Summary panel is a daily reading. It changes every day, gives insight into the person, keeps a history the person can go back through, and its point is to keep showing how the person operates.
+- Team pick, flagged: a day control in the panel (previous day, next day, back to today), each day showing that day's reading as it was; the reading keeps the shared Source AI mark.
+- Build note: history needs a stored daily record. The TDD review found snapshot() keeps counts, not names (docs/design/TDD_INVENTORY_AND_GAPS.md, gap 4), and the Daily Summary TDD (ATUNED-daily-summary-personal-mirror-TDD.md) is the live spec for it. Past days cannot be rebuilt until that record exists, so history starts from the day it ships.
+- Open: how far back history goes (team pick: every day from the first entry, kept on this device).
