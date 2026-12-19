@@ -40808,7 +40808,14 @@ function srcGoodLine(text,ctx){
    the Source AI Companion plan (Source_AI_Companion_Plan_2026-12-03.md), his
    yes to its Decision 1 on 4 December, DECISIONS.md "OVERRIDDEN, 4
    December": "Yes, of course I want it flipped on. That's why I had it
-   designed. You shouldn't have to ask." The plan's privacy terms came with
+   designed. You shouldn't have to ask."
+   OVERRIDDEN 18 December, ruling 262: "They do not get the user's data...
+   They don't get even an option." The question and the switch that let a
+   person send a turn are off the page (ui/storyui.js), a yes kept in a
+   browser from before is not read (srcModelStored), and srcModelConsent
+   never answers yes when the company is OpenAI. Nothing a person can press
+   reaches the route below; the gates still drive it from inside the page.
+   The plan's privacy terms came with
    the yes, and this file is the part of them that runs on the device and can
    be proved headless (tests/srcmodel.js):
 
@@ -41032,8 +41039,19 @@ function srcModelBudget(month,left){
    the words (the server says, GET /v1/talk), and if the owner later moves to
    another company the person has not agreed to that one, so they are asked
    again. A no stays a no whoever is named: nobody is asked twice after
-   saying no, and the switch beside the conversation is where it changes. */
+   saying no. The switch beside the conversation that changed it is gone,
+   ruling 262, below. */
+/* OPENAI IS NEVER A YES, ruling 262, 18 December, the owner's words: "They
+   do not get the user's data... They don't get even an option." The door
+   that asked (SRC_MODEL_SAY.ask, the switch beside the conversation) is gone
+   from the page, but a yes given through it before today is still in some
+   browsers' stores, and the server names its company at run time (reboot-os
+   src/talk.js, TALK_PROVIDERS), so a door taken off a page is not the whole
+   of the promise. This is: whatever is stored, a turn is never a yes when
+   the company named is OpenAI. Answered as a no, so nothing asks again. */
+var SRC_MODEL_NEVER=/openai/i;
 function srcModelConsent(stored,by){
+ if(SRC_MODEL_NEVER.test(String(by||'')))return 'no';
  if(!stored||typeof stored!=='object')return '';
  if(stored.c==='no')return 'no';
  /* Version 2 grants only the current redacted utterance. Local earlier entries
@@ -41121,30 +41139,16 @@ function srcModelFail(r){
  var why=code==='invalid_schema'&&SRC_MODEL_FAIL_WORDS.indexOf(r.reason)>=0?r.reason:code==='upstream'?'upstream':'';
  return {k:'refused',why:why};}
 
-/* THE WORDS A PERSON READS ABOUT IT. One plain sentence before the first
-   turn that would ever leave, the plan's term, and the switch that changes
-   it later, and what status() says each time something changes or fails.
-   Held to the house voice (python3 .claude/skills/atuned-voice/check.py): the
-   fact, the company by name, what is taken out, what is kept.
-   OVERRIDDEN 6 December: "keeps none of it" was a zero-retention promise
-   this product never had in writing from the named company; ruled by him to
-   read as what is actually true, that the device strips the name first and
-   only the stripped words travel. */
+/* THE WORDS A PERSON READS ABOUT IT, what status() says when something
+   changes or fails. Held to the house voice (python3 .claude/skills/
+   atuned-voice/check.py).
+   THE CONSENT WORDS ARE GONE, ruling 262, 18 December: the question that
+   named the company (ask, yes, no), the switch beside the conversation
+   (toggle, saidYes, saidNo), the second grant for the last few lines
+   (session, sessionOn, sessionOff, savedSessionYes, savedSessionNo) and the
+   unsaved notice that went with both. The owner: "They don't get even an
+   option." tests/srcmodel.js holds that none of them comes back. */
 var SRC_MODEL_SAY={
- ask:function(by){return 'Source AI sends only what you just said, with your name removed, to '+by+' for a written reply; earlier entries stay here, words already sent cannot be recalled, and '+by+' handles them under its data policy.';},
- yes:'Send my words',
- no:'Keep them here',
- toggle:function(by){return 'Let '+by+' write Source AI’s replies';},
- saidYes:function(by){return 'Saved. Source AI’s replies are written by '+by+' now. Your name is taken out before anything is sent.';},
- saidNo:'Saved. Source AI’s replies stay on this device.',
- /* THE SECOND YES, CQAI-003. Off by default, asked for only once the first
-    yes already stands, since a session grant means nothing on its own. */
- session:function(by){return 'Also let '+by+' see the last few lines of this conversation, not just what you just said, so a reply can answer what you meant instead of only the newest line.';},
- sessionOn:'Let the last few lines through',
- sessionOff:'Keep it to one line at a time',
- savedSessionYes:'Saved. The last few lines of this conversation go with each turn now.',
- savedSessionNo:'Saved. Only the current line is sent, as before.',
- unsaved:'This browser would not save the choice, so it lasts until this page closes.',
  cap:'This month’s written replies are used up. Source AI answers from this device until the month turns.',
  /* WHY IT DID NOT ARRIVE, 18 December. One line, 'The written reply did not
     arrive', stood for a reply that ran past the wait, a server that refused
@@ -41157,7 +41161,8 @@ var SRC_MODEL_SAY={
  refused:'The written reply was refused, so this reply is from this device.',
  offline:'The server could not be reached, so this reply is from this device.',
  held:'A written reply failed the line check. This reply is from this device.',
- provider:'The reply provider changed. Source AI is answering from this device until you choose again.',
+ /* "until you choose again" came off with the switch it pointed at */
+ provider:'The reply provider changed. Source AI is answering from this device.',
  off:'Written replies are switched off on the server. Source AI answers from this device.'
 };
 

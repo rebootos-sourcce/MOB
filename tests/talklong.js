@@ -72,13 +72,19 @@ async function open(browser) {
     STV.typed = false; STV.chat = true;
   });
   await p.waitForTimeout(400);
-  /* The consent sentence (#srcmodelyes) only renders once a fresh turn has
-     asked the server whether it is on (srcModelProbe runs inside srcPaint's
-     fresh-turn dispatch, ui/storyui.js). So a throwaway priming turn comes
-     first, said before the person has agreed to anything, which is itself
-     the house rule being upheld: never a default yes. */
+  /* The server is asked whether it is on only once a fresh turn has gone
+     (srcModelProbe runs inside srcPaint's fresh-turn dispatch, ui/storyui.js),
+     and the yes names the company it answers with. So a throwaway priming
+     turn comes first, said before any yes, which is itself the house rule
+     being upheld: never a default yes. */
   await turn(p, 'Hello.');
-  await p.evaluate(() => document.querySelector('#srcmodelyes').click());
+  /* RULING 262, 18 December: the question and its switch are off the page,
+     so no press gives a yes. The route is driven the way tests/talkloop.js
+     drives it, with the yes set inside the page, and only once the door is
+     confirmed gone (tests/srcmodelpage.js GONE holds that on its own). */
+  if (await p.evaluate(() => document.querySelectorAll('#srcmodelask, #srcmodelyes, #srcmodel, #srcmodelsession').length)) throw Error('the written-replies question is back on the page');
+  await p.evaluate(() => { SRC_MODEL.page = { c: 'yes', by: SRC_MODEL.by, v: 2, scopes: { utterance: true, session: false, localHistory: false, shareHistory: false }, at: new Date().toISOString() };
+    SRC_MODEL.state = SRC_MODEL.on ? 'ready' : 'unknown'; srcPaint(); });
   await p.evaluate(() => { document.getElementById('status').textContent = ''; document.getElementById('status').removeAttribute('data-kind'); });
   p.got.length = 0;
   return p;

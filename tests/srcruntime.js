@@ -152,6 +152,10 @@ async function openPage(cx, opts) {
   await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 20000 });
   await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open && typeof obClose === 'function') obClose(); setTab(TAB.STORY); render(); STV.dash = true; stRender(); });
   if (opts && opts.animationOff) await animationOff(p);
+  /* the yes given on an earlier page of this context, carried the way the
+     browser store used to carry it; ruling 262 stopped the page reading the
+     store, so the context carries it instead (consent, below) */
+  if (cx.__agreed) await p.evaluate(by => { SRC_MODEL.page = { c: 'yes', by, v: 2, scopes: { utterance: true, session: false, localHistory: false, shareHistory: false }, at: new Date().toISOString() }; }, cx.__agreed);
   await p.waitForTimeout(300);
   return p;
 }
@@ -239,11 +243,19 @@ const rendererName = p => p.evaluate(() => { try { const g = document.createElem
   if (!g) return 'no WebGL'; const e = g.getExtension('WEBGL_debug_renderer_info'); return String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)); } catch (e) { return 'unknown'; } });
 
 async function consent(p) {
+  /* RULING 262, 18 December: the question and its switch are off the page,
+     so no press gives a yes (tests/srcmodelpage.js GONE holds it). The
+     dormant route is driven the way tests/talkloop.js always has, with the
+     yes set inside the page, after checking the door really is gone. */
   if (await p.evaluate(() => srcModelConsentNow() === 'yes')) return true;
   await p.evaluate(() => { STV.typed = false; STV.chat = true; srcTurnCommit('Hello.'); });
-  await p.waitForSelector('#srcmodelyes', { timeout: 8000 }).catch(() => {});
-  await p.evaluate(() => { const y = document.querySelector('#srcmodelyes'); if (y) y.click(); });
-  return p.evaluate(() => srcModelConsentNow() === 'yes');
+  await p.waitForFunction(() => SRC_MODEL.on !== null && !SRC_MODEL.asking, null, { timeout: 8000 }).catch(() => {});
+  if (await p.evaluate(() => document.querySelectorAll('#srcmodelask, #srcmodelyes, #srcmodel, #srcmodelsession').length)) return false;
+  await p.evaluate(() => { if (!SRC_MODEL.by) return; SRC_MODEL.page = { c: 'yes', by: SRC_MODEL.by, v: 2, scopes: { utterance: true, session: false, localHistory: false, shareHistory: false }, at: new Date().toISOString() };
+    SRC_MODEL.state = SRC_MODEL.on ? 'ready' : 'unknown'; srcPaint(); });
+  const yes = await p.evaluate(() => srcModelConsentNow() === 'yes' ? SRC_MODEL.by : '');
+  if (yes) p.context().__agreed = yes;
+  return !!yes;
 }
 
 const MODEL_LINE = 'That sounds like a lot to carry.';
@@ -317,7 +329,7 @@ function table(sum) {
   {
     const cx = await context(browser, {});
     const setup = await openPage(cx);
-    ok(await consent(setup), 'the written-reply consent is given once, through the real #srcmodelyes, and kept for the pages after it');
+    ok(await consent(setup), 'the written-reply consent is given once, with no question or switch on the page (ruling 262), and kept for the pages after it');
     await setup.close();
     for (let i = 0; i < COLD_PAGES; i++) {
       for (const door of ['typed', 'spoken']) {

@@ -160,7 +160,8 @@ g('CONSENT');
 ok(srcModelConsent(null,'Anthropic')==='','nothing stored is not a yes');
 const scoped={c:'yes',by:'Anthropic',v:2,scopes:{utterance:true,session:false,localHistory:false,shareHistory:false}};
 ok(srcModelConsent(scoped,'Anthropic')==='yes','a scoped yes to this company');
-ok(srcModelConsent(scoped,'OpenAI')==='','a yes to one company is a yes to another');
+/* a second company that is not OpenAI: OpenAI is never a yes at all, below */
+ok(srcModelConsent(scoped,'Google')==='','a yes to one company is a yes to another');
 ok(srcModelConsent(scoped,'')==='','a yes stands while the server has named nobody');
 ok(srcModelConsent({c:'yes',by:'Anthropic'},'Anthropic')==='','the earlier unversioned consent cannot authorize this scope');
 ok(srcModelConsent({...scoped,v:1},'Anthropic')==='','an old consent version cannot authorize a new send');
@@ -168,6 +169,15 @@ ok(srcModelConsent({...scoped,scopes:{utterance:false}},'Anthropic')==='','a ses
 ok(srcModelConsent({c:'no',by:'Anthropic'},'OpenAI')==='no','a no became a question again');
 ok(srcModelConsent({c:'maybe'},'Anthropic')==='','an unknown answer was read as one');
 ok(srcModelConsent('yes','Anthropic')==='','a bare string was read as a yes');
+/* RULING 262, 18 December: "They do not get the user's data... They don't
+   get even an option." A yes kept from before the switch came off, a yes
+   given to OpenAI by name, and every spelling the server could send, all
+   answer no, so no turn of a person's is ever sent to OpenAI. */
+{const oa={...scoped,by:'OpenAI'};
+ ok(srcModelConsent(oa,'OpenAI')==='no','a stored yes to OpenAI is still read as a yes');
+ ok(['openai','OPENAI','OpenAI ','Azure OpenAI'].every(b=>srcModelConsent({...scoped,by:b},b)==='no'),'a spelling of OpenAI is read as a yes');
+ ok(srcModelConsent(null,'OpenAI')==='no','OpenAI named with nothing stored is a question rather than a no');
+ ok(E.srcModelConsentSession({...oa,scopes:{utterance:true,session:true}},'OpenAI')===false,'the second grant stands for OpenAI');}
 
 g('BUDGET');
 const m=srcModelMonth(Date.UTC(2026,11,5));
@@ -535,9 +545,15 @@ const GOOD=['Your jaw was tight all morning.','Your boss yelled at you, and your
 GOOD.forEach(l=>ok(srcVetLine(l,ctx).ok,'a plain said back line was held: '+l+' '+JSON.stringify(srcVetLine(l,ctx).fails)));
 
 g('SAY');
-const lines=[SRC_MODEL_SAY.ask('Anthropic'),SRC_MODEL_SAY.yes,SRC_MODEL_SAY.no,SRC_MODEL_SAY.toggle('Anthropic'),
- SRC_MODEL_SAY.saidYes('Anthropic'),SRC_MODEL_SAY.saidNo,SRC_MODEL_SAY.unsaved,SRC_MODEL_SAY.cap,
+const lines=[SRC_MODEL_SAY.cap,SRC_MODEL_SAY.provider,
  SRC_MODEL_SAY.timeout,SRC_MODEL_SAY.refused,SRC_MODEL_SAY.offline,SRC_MODEL_SAY.held,SRC_MODEL_SAY.off];
+/* RULING 262: the question, the switch and the second grant are gone, and
+   none of their words may come back under any key. Was: the consent was
+   one sentence naming the company and the name; that sentence is the thing
+   removed. */
+{const GONE=['ask','yes','no','toggle','saidYes','saidNo','session','sessionOn','sessionOff','savedSessionYes','savedSessionNo','unsaved'];
+ ok(GONE.every(k=>!(k in SRC_MODEL_SAY)),'a consent sentence is still in SRC_MODEL_SAY: '+GONE.filter(k=>k in SRC_MODEL_SAY).join(', '));
+ ok(Object.values(SRC_MODEL_SAY).every(v=>typeof v==='string'&&!/choose again|Send my words|Keep them here|write Source AI/i.test(v)),'a remaining sentence still points at the switch');}
 /* 18 December: a failed reply says its class, and only a word the server
    names in talkClaimsRead is kept for the hover */
 {const F=E.srcModelFail;
@@ -547,8 +563,6 @@ const lines=[SRC_MODEL_SAY.ask('Anthropic'),SRC_MODEL_SAY.yes,SRC_MODEL_SAY.no,S
  ok(['timeout','refused','offline'].every(k=>(SRC_MODEL_SAY[k].match(/[.!?](\s|$)/g)||[]).length===1),'each class is one sentence');
  ok(['timeout','offline','refused','upstream','local'].concat(E.SRC_MODEL_FAIL_WORDS).every(w=>E.unpackOf(w,'srcfail')),'every class and word has its hover sentence');}
 ok(lines.every(l=>typeof l==='string'&&l.length&&!/[—–]/.test(l)),'a sentence is empty or has a dash');
-ok((SRC_MODEL_SAY.ask('Anthropic').match(/[.!?](\s|$)/g)||[]).length===1,'the consent is more than one sentence');
-ok(/Anthropic/.test(SRC_MODEL_SAY.ask('Anthropic'))&&/name/.test(SRC_MODEL_SAY.ask('Anthropic')),'the consent does not name the company and the name');
 let voice='not run';
 try{
  const out=execFileSync('python3',['.claude/skills/atuned-voice/check.py',...lines.flatMap(l=>['--line',l])],{encoding:'utf8',stdio:['ignore','pipe','pipe']});

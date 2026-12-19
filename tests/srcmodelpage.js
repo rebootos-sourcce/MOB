@@ -14,10 +14,11 @@
    WHAT IT HOLDS, each the plan's own term or the cap:
      QUIET     before anything is said, nothing is asked of the server at all
      OFF       a server that says off: no sentence, no turn sent, ever
-     ASK       a server that says on: the one sentence, naming the company,
-               and still nothing sent until the person presses yes
-     NO        a no is kept, nothing is sent, and the next page never even
-               asks the server whether it is on
+     GONE      ruling 262, 18 December: a server that says on, and still no
+               question, no switch and nothing sent; a yes kept in the
+               browser from before is not read; and a yes set inside the
+               page for OpenAI sends nothing either (was ASK and NO: the one
+               sentence naming the company, and a no kept)
      YES       a turn goes with the name taken out, no session, and only the
                device code beside it; the row shows nothing while it waits,
                then the reply, marked, through the Stage 5 door
@@ -29,7 +30,8 @@
      LATE      a reply landing after the person said the next thing is
                dropped, never pasted over the newer turn
      SAFE      a turn under the safety door is never sent
-     SWITCH    the switch beside the conversation turns it off again
+     SWITCH    a no set inside the page turns it off again (the switch
+               beside the conversation is gone, ruling 262)
      WIDENED   5 December, the owner: "I don't want it to pick from the
                canned... guided by these questions... a conversation with a
                friend, not a robot." A thanks goes as social and is answered
@@ -127,6 +129,28 @@ const turn = async (p, t, wait, settle) => {
 const lastSrc = p => p.evaluate(() => { const r = SRC_CHAT.filter(x => x.w === 'src').pop(); return r ? { q: r.q, mq: r.mq || '', mp: !!r.mp, mt: r.mt || 0 } : null; });
 const reply = p => p.evaluate(() => { const e = document.querySelector('#srcreply'); return e ? { t: (e.querySelector('.src-ai-t') || e).textContent, mark: !!e.querySelector('.src-mk') } : null; });
 const said = p => p.evaluate(() => window.__st.slice());
+/* NO PRESS GIVES A YES ANY MORE, ruling 262, 18 December: "They do not get
+   the user's data... They don't get even an option." The question, the
+   switch and the second grant came off the page (ui/storyui.js) and a yes
+   kept in the browser is not read (srcModelStored). GONE below holds that.
+   The route under them is still in the file, so the sections after GONE
+   still drive it, the way tests/talkloop.js always has: the yes is set
+   inside the page, in SRC_MODEL.page, the one place srcModelStored reads.
+   Each of the three does exactly what the removed srcModelSet and
+   srcModelSetSession did, minus the browser store and the status line,
+   which went with them. */
+const AGREE = () => { if (!SRC_MODEL.by) return; srcModelInvalidate();
+  SRC_MODEL.page = { c: 'yes', by: SRC_MODEL.by, v: 2, scopes: { utterance: true, session: false, localHistory: false, shareHistory: false }, at: new Date().toISOString() };
+  SRC_MODEL.state = SRC_MODEL.on ? 'ready' : 'unknown'; srcPaint(); };
+const DECLINE = () => { if (!SRC_MODEL.by) return; srcModelInvalidate();
+  SRC_MODEL.page = { c: 'no', by: SRC_MODEL.by, v: 2, scopes: { utterance: false, session: false, localHistory: false, shareHistory: false }, at: new Date().toISOString() };
+  SRC_MODEL.state = 'declined'; srcPaint(); };
+const SESSION = yes => { const s = srcModelStored(); if (srcModelConsent(s, SRC_MODEL.by) !== 'yes') return;
+  if (!yes && srcModelConsentSession(s, SRC_MODEL.by)) srcModelInvalidate();
+  SRC_MODEL.page = Object.assign({}, s, { scopes: Object.assign({}, s.scopes, { session: !!yes }) }); srcPaint(); };
+/* every id the removed door drew */
+const DOOR = '#srcmodelask, #srcmodelyes, #srcmodelno, #srcmodel, #srcmodelsession, #srcmodelsessionask, .src-mconsent';
+const door = p => p.evaluate(sel => document.querySelectorAll(sel).length, DOOR);
 
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME || require('playwright').chromium.executablePath() });
@@ -137,7 +161,8 @@ const said = p => p.evaluate(() => window.__st.slice());
     const st = { on: true };
     const p = await open(browser, st);
     await turn(p, 'I hate mornings.');
-    await p.evaluate(() => { document.querySelector('#srcmodelyes').click(); srcModelStrip = function (t) { return { text: t, removed: 0 }; }; });
+    await p.evaluate(AGREE);
+    await p.evaluate(() => { srcModelStrip = function (t) { return { text: t, removed: 0 }; }; });
     await turn(p, 'Lance said my jaw was tight all morning.', 800);
     const sent = posts(st).map(x => x.body && x.body.text).join(' ');
     ok(/Lance/.test(sent), 'the name check below catches a page that skips the strip: sent ' + JSON.stringify(sent));
@@ -176,44 +201,74 @@ const said = p => p.evaluate(() => window.__st.slice());
     await p.cx.close();
   }
 
-  console.log('\n=== ASK and NO: on, the sentence, and a no kept ===');
+  /* THE CHECK GONE MAKES, AGAINST A PAGE THAT FAILS IT FIRST: a page that
+     still reads the yes a browser kept from before the switch came off. */
+  console.log('\n=== known bad first: a page that still reads a kept yes ===');
+  {
+    const st = { on: true };
+    const p = await open(browser, st);
+    await p.evaluate(() => { devSet('srcModel', { c: 'yes', by: 'Anthropic', v: 2, scopes: { utterance: true, session: false, localHistory: false, shareHistory: false }, at: new Date().toISOString() });
+      srcModelStored = function () { return SRC_MODEL.page || devGet('srcModel'); }; });
+    await turn(p, 'I hate mornings.');
+    await turn(p, 'Lance said my jaw was tight all morning.', 800);
+    ok(posts(st).length > 0, 'the kept-yes check below catches a page that reads it: sent ' + posts(st).length);
+    await p.cx.close();
+  }
+
+  console.log('\n=== GONE: on, and no question, no switch, nothing sent (ruling 262) ===');
   {
     const st = { on: true };
     const p = await open(browser, st);
     await turn(p, 'My jaw was tight all morning.');
-    const ask = await p.evaluate(() => { const e = document.querySelector('#srcmodelask'); return e ? e.textContent : ''; });
-    ok(/Anthropic/.test(ask) && /your name removed/.test(ask) && /earlier entries stay here/.test(ask),
-      'the consent names the company, name removal and history boundary: ' + JSON.stringify(ask));
-    ok(posts(st).length === 0, 'nothing is sent while the person has not answered: ' + posts(st).length);
-    /* SEEN, NOT ONLY PRESENT. The first cut was in the document and hidden by
-       the hero view's rule for #stsrc, and every check here passed because it
-       clicked from script. A person must be able to see it to answer it. */
-    const box = await p.evaluate(() => { const e = document.querySelector('#srcmodelask'); const r = e && e.getBoundingClientRect();
-      return r ? { w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), vh: innerHeight } : null; });
-    ok(box && box.w > 200 && box.h > 40 && box.top >= 0 && box.top + box.h <= box.vh, 'the sentence is on screen in the view where people talk: ' + JSON.stringify(box));
-    const r0 = await lastSrc(p);
-    ok(r0 && r0.q && !r0.mt, 'the first turn is answered offline');
-    await p.evaluate(() => document.querySelector('#srcmodelno').click());
-    await p.waitForTimeout(200);
-    ok((await said(p)).some(m => /stay on this device/.test(m)), 'the no is reported through status()');
-    ok(!(await p.$('#srcmodelask')) && !!(await p.$('#srcmodel')), 'the sentence gives way to the switch');
-    ok(await p.evaluate(() => !document.querySelector('#srcmodel').checked), 'and the switch reads off');
-    /* the switch, reachable later, is where the history switch is: the Full view */
-    const sw = await p.evaluate(async () => { setTab(TAB.REFLECT); render(); if (!STV.typed) stType(); srcPaint();
-      await new Promise(r => setTimeout(r, 300)); const e = document.querySelector('#srcmodel'); const r = e && e.closest('label').getBoundingClientRect();
-      const out = r ? { w: Math.round(r.width), h: Math.round(r.height), full: document.body.classList.contains('st-full') } : null;
-      setTab(TAB.STORY); render(); if (!STV.typed) stType(); return out; });
-    ok(sw && sw.full && sw.w > 100 && sw.h > 10, 'the switch is on screen in the Full view, beside the history switch: ' + JSON.stringify(sw));
     await turn(p, 'It is still tight now.');
-    ok(posts(st).length === 0, 'after a no, nothing is sent: ' + posts(st).length);
-    const stored = await p.evaluate(() => devGet('srcModel'));
-    ok(stored && stored.c === 'no' && stored.by === 'Anthropic', 'the no is kept on the device: ' + JSON.stringify(stored));
-    ok(await p.evaluate(() => !CURP.ui || CURP.ui.model !== true), 'and never written onto the record');
-    /* the next page, same browser: a no means the server is not even asked */
-    const before = st.got.length;
+    ok(await p.evaluate(() => SRC_MODEL.on === true && SRC_MODEL.by === 'Anthropic'), 'the server said on, so the question would have drawn here');
+    ok(await door(p) === 0, 'no question, no switch and no second grant on the page: ' + (await door(p)));
+    ok(posts(st).length === 0, 'nothing is sent with nobody asked: ' + posts(st).length);
+    const r0 = await lastSrc(p);
+    ok(r0 && r0.q && !r0.mt, 'the reply is the app\'s own line: ' + JSON.stringify(r0));
+    /* the Full view, where the switch used to stand beside the history switch */
+    const full = await p.evaluate(async sel => { setTab(TAB.REFLECT); render(); if (!STV.typed) stType(); srcPaint();
+      await new Promise(r => setTimeout(r, 300));
+      const out = { full: document.body.classList.contains('st-full'), door: document.querySelectorAll(sel).length, history: !!document.querySelector('#srchistory') };
+      setTab(TAB.STORY); render(); if (!STV.typed) stType(); return out; }, DOOR);
+    ok(full.full && full.door === 0, 'and none in the Full view, where the switch stood: ' + JSON.stringify(full));
+    ok(await p.evaluate(() => typeof srcModelSet === 'undefined' && typeof srcModelSetSession === 'undefined' && typeof srcModelDoorHtml === 'undefined'),
+      'no function left on the page that writes a yes');
+    ok(p.errs.length === 0, 'no page errors: ' + p.errs.join(' | '));
+    await p.cx.close();
+  }
+  {
+    /* A YES KEPT FROM BEFORE, in the browser store, where Send my words
+       wrote it: the next page does not read it, so nobody is left sending
+       with no switch to stop it */
+    const st = { on: true };
+    const p = await open(browser, st);
+    await p.evaluate(() => devSet('srcModel', { c: 'yes', by: 'Anthropic', v: 2, scopes: { utterance: true, session: true, localHistory: false, shareHistory: false }, at: new Date().toISOString() }));
     const q = await open(browser, st, p.cx);
-    await turn(q, 'My jaw was tight again.');
-    ok(st.got.length === before, 'a later page never asks the server after a no: ' + (st.got.length - before));
+    await turn(q, 'I hate mornings.');
+    await turn(q, 'Lance said my jaw was tight all morning.', 800);
+    ok(await q.evaluate(() => devGet('srcModel') && devGet('srcModel').c === 'yes'), 'the kept yes is there to be read');
+    ok(await q.evaluate(() => srcModelConsentNow() === ''), 'and is not read: ' + (await q.evaluate(() => srcModelConsentNow())));
+    ok(posts(st).length === 0, 'a kept yes sends nothing: ' + posts(st).length);
+    ok(await door(q) === 0, 'and draws no switch to take it back, since there is nothing to take back');
+    await p.cx.close();
+  }
+  {
+    /* OPENAI, EVEN WITH A YES SET INSIDE THE PAGE: srcModelConsent
+       (engine/srcmodel.js) answers no for it, so the seam the sections below
+       use cannot reach OpenAI either */
+    const st = { on: true, by: 'OpenAI' };
+    const p = await open(browser, st);
+    await turn(p, 'I hate mornings.');
+    await p.evaluate(AGREE);
+    ok(await p.evaluate(() => SRC_MODEL.by === 'OpenAI' && SRC_MODEL.page && SRC_MODEL.page.c === 'yes'), 'the server named OpenAI and a yes is set inside the page');
+    ok(await p.evaluate(() => srcModelConsentNow() === 'no'), 'OpenAI is still a no');
+    await turn(p, 'Lance said my jaw was tight all morning.', 800);
+    await turn(p, 'Thanks.', 600);
+    ok(posts(st).length === 0, 'not one turn goes to OpenAI: ' + posts(st).length);
+    const r = await lastSrc(p);
+    ok(r && r.q && !r.mt, 'and Source AI answers in the app\'s own line: ' + JSON.stringify(r));
+    ok(p.errs.length === 0, 'no page errors: ' + p.errs.join(' | '));
     await p.cx.close();
   }
 
@@ -222,9 +277,11 @@ const said = p => p.evaluate(() => window.__st.slice());
     const st = { on: true, reply: { status: 200, body: { line: MODEL_LINE, left: 41 }, delay: 900 } };
     const p = await open(browser, st);
     await turn(p, 'I hate mornings.');
-    await p.evaluate(() => document.querySelector('#srcmodelyes').click());
+    await p.evaluate(AGREE);
     await p.waitForTimeout(150);
-    ok((await said(p)).some(m => /written by Anthropic/.test(m) && /name is taken out/.test(m)), 'the yes is reported through status(), naming what happens');
+    /* was: the yes is reported through status(), naming what happens; that
+       report went with the switch */
+    ok(await door(p) === 0, 'a yes set inside the page draws no switch: ' + (await door(p)));
     await turn(p, 'Lance said my jaw was tight all morning.', 250, false);
     const pend = await lastSrc(p), pendReply = await reply(p);
     ok(pend && pend.mp, 'the row waits for its written reply: ' + JSON.stringify(pend));
@@ -295,7 +352,7 @@ const said = p => p.evaluate(() => window.__st.slice());
     const st = { on: true };
     const p = await open(browser, st);
     await turn(p, 'I hate mornings.');
-    await p.evaluate(() => document.querySelector('#srcmodelyes').click());
+    await p.evaluate(AGREE);
     await p.waitForTimeout(150);
     /* a thanks: answered in kind, in the model's words, not from SRC_ACT_SAY */
     const THANKS = 'Of course, anytime.';
@@ -338,7 +395,7 @@ const said = p => p.evaluate(() => window.__st.slice());
     const st = { on: true, reply: { status: 429, body: { error: 'this month\'s written replies are used up', code: 'cap' } } };
     const p = await open(browser, st);
     await turn(p, 'I hate mornings.');
-    await p.evaluate(() => document.querySelector('#srcmodelyes').click());
+    await p.evaluate(AGREE);
     await turn(p, 'My jaw was tight all morning.', 800);
     const c = await lastSrc(p);
     ok(c && c.q && !c.mq, 'at the cap the offline line stands: ' + JSON.stringify(c));
@@ -354,12 +411,13 @@ const said = p => p.evaluate(() => window.__st.slice());
     /* the switch: a new month, a yes, then off again */
     await p.evaluate(() => devSet('srcModelMonth', null));
     st.reply = { status: 200, body: { line: MODEL_LINE, left: 10 } };
-    await p.evaluate(() => { const t = document.querySelector('#srcmodel'); t.checked = false; t.onchange(); });
+    await p.evaluate(DECLINE);
     await p.waitForTimeout(150);
     const k = posts(st).length;
     await turn(p, 'My jaw was tight again.', 700);
-    ok(posts(st).length === k, 'turned off at the switch, nothing is sent: ' + (posts(st).length - k));
-    ok(await p.evaluate(() => devGet('srcModel').c === 'no'), 'and the switch wrote the no');
+    ok(posts(st).length === k, 'turned off, nothing is sent: ' + (posts(st).length - k));
+    /* was: the switch wrote the no to the browser store; nothing writes it now */
+    ok(await p.evaluate(() => devGet('srcModel') === null || devGet('srcModel') === undefined), 'and nothing on the page wrote to the browser store');
     ok(p.errs.length === 0, 'no page errors: ' + p.errs.join(' | '));
     await p.cx.close();
   }
@@ -375,11 +433,11 @@ const said = p => p.evaluate(() => window.__st.slice());
     await p.evaluate(() => { SRC_MODEL.retryAt = 0; srcModelProbe(); });
     await p.waitForFunction(() => SRC_MODEL.state === 'ready');
     ok(gets(st).length === 2, 'the next eligible probe reaches the recovered Worker once');
-    await p.evaluate(() => document.querySelector('#srcmodelyes').click());
+    await p.evaluate(AGREE);
     st.reply = { status: 200, body: { line: MODEL_LINE, left: 40 }, delay: 1100 };
     await turn(p, 'My jaw was tight again.', 100, false);
     ok((await lastSrc(p)).mp && posts(st).length === 1, 'one approved request is pending');
-    await p.evaluate(() => srcModelSet(false));
+    await p.evaluate(DECLINE);
     await p.waitForTimeout(1300);
     const old = await lastSrc(p);
     ok(old && old.q !== MODEL_LINE && !old.mq && !old.mp, 'revoking before the response leaves the local reply in place');
@@ -395,15 +453,17 @@ const said = p => p.evaluate(() => window.__st.slice());
     const st = { on: true };
     const p = await open(browser, st);
     await turn(p, 'My jaw was tight all morning.');
-    await p.evaluate(() => document.querySelector('#srcmodelyes').click());
-    st.by = 'OpenAI';
+    await p.evaluate(AGREE);
+    /* a second company that is not OpenAI, which is never a yes (GONE) */
+    st.by = 'Google';
     await p.evaluate(() => srcModelProbe(true));
-    await p.waitForFunction(() => SRC_MODEL.by === 'OpenAI');
+    await p.waitForFunction(() => SRC_MODEL.by === 'Google');
     ok(await p.evaluate(() => srcModelConsentNow() === ''), 'the former company consent is not transferred');
     const before = posts(st).length;
     await turn(p, 'My jaw was tight at work.', 300);
     ok(posts(st).length === before, 'the new company sees no turn before its own consent');
-    ok(!!(await p.$('#srcmodelask')), 'the new provider has a visible consent question');
+    /* was: the new provider has a visible consent question; ruling 262 */
+    ok(await door(p) === 0, 'and no question is drawn for the new one either');
     await p.cx.close();
   }
 
@@ -412,16 +472,20 @@ const said = p => p.evaluate(() => window.__st.slice());
     const st = { on: true };
     const p = await open(browser, st);
     await turn(p, 'My jaw was tight all morning.');
-    await p.evaluate(() => document.querySelector('#srcmodelyes').click());
-    st.by = 'OpenAI';
+    await p.evaluate(AGREE);
+    st.by = 'Google';
     await turn(p, 'My jaw was tight again.', 700);
     const r = await lastSrc(p);
     ok(posts(st).length === 1 && posts(st)[0].body.provider === 'Anthropic', 'request carries only the provider previously agreed');
     ok(r && r.q && !r.mq && !r.mp, 'rejected provider change leaves the offline reply');
     ok(await p.evaluate(() => SRC_MODEL.state === 'consent-required'), 'provider change requires a new consent');
     await p.evaluate(() => srcModelProbe());
-    await p.waitForFunction(() => SRC_MODEL.by === 'OpenAI');
-    ok(!!(await p.$('#srcmodelask')), 'new provider is named before any further dispatch');
+    await p.waitForFunction(() => SRC_MODEL.by === 'Google');
+    /* was: new provider is named before any further dispatch, in the
+       question; ruling 262 took the question, so nothing is dispatched */
+    const k = posts(st).length;
+    await turn(p, 'My jaw was tight at noon.', 600);
+    ok(posts(st).length === k && await door(p) === 0, 'the new provider gets nothing and no question is drawn');
     await p.cx.close();
   }
   {
@@ -462,7 +526,7 @@ const said = p => p.evaluate(() => window.__st.slice());
     const st = { on:true, reply:{status:200, body:{line:MODEL_LINE,left:21}, delay:900} };
     const p = await open(browser, st);
     await turn(p, 'I was afraid at work today.');
-    await p.evaluate(() => document.querySelector('#srcmodelyes').click());
+    await p.evaluate(AGREE);
     await turn(p, 'My jaw was tight again.', 100, false);
     const before = await p.evaluate(() => SRC_MODEL.generation);
     if (change === 'sign-out') await p.evaluate(() => authKeep(null));
@@ -482,7 +546,7 @@ const said = p => p.evaluate(() => window.__st.slice());
     const st = {on:true,recovery:true};
     const p = await open(browser,st);
     await turn(p,'I felt frustrated when that happened.');
-    await p.evaluate(()=>document.querySelector('#srcmodelyes').click());
+    await p.evaluate(AGREE);
     st.reply={status:200,body:{version:2,identityVersion:'source-identity-1',conversationRevision:'conversation-recovery-1',requestId:'550e8400-e29b-41d4-a716-446655440000',text:'What happened next?',act:'say',left:41}};
     await turn(p,'I felt frustrated when that happened.');
     let sent=posts(st);
@@ -493,7 +557,7 @@ const said = p => p.evaluate(() => window.__st.slice());
     await p.evaluate(()=>{srcPaint();srcPaint();});
     const shown=await reply(p);
     ok(shown&&shown.t==='What happened next?'&&posts(st).length===1,'repaint shows exactly the approved text, no duplicate request');
-    await p.evaluate(()=>srcModelSetSession(true));
+    await p.evaluate(SESSION, true);
     st.reply={status:200,body:{version:2,identityVersion:'source-identity-1',conversationRevision:'conversation-recovery-1',requestId:'550e8400-e29b-41d4-a716-446655440000',text:'I cannot tell why that happened.',act:'question',left:40}};
     await turn(p,'Why did that happen?');
     sent=posts(st);
@@ -505,7 +569,7 @@ const said = p => p.evaluate(() => window.__st.slice());
     st.reply={status:200,delay:900,body:{version:2,identityVersion:'source-identity-1',conversationRevision:'conversation-recovery-1',requestId:'550e8400-e29b-41d4-a716-446655440000',text:'What part of that bothered you most?',act:'say',left:39}};
     await turn(p,'I remember the same moment.',100,false);
     const generation=await p.evaluate(()=>SRC_MODEL.generation);
-    await p.evaluate(()=>srcModelSetSession(false));
+    await p.evaluate(SESSION, false);
     await p.waitForTimeout(1050);
     ok(await p.evaluate(g=>SRC_MODEL.generation>g&&!SRC_CHAT.some(r=>r.mp||r.mq==='What part of that bothered you most?'),generation),'session revoke cancels pending model output');
     ok(posts(st).length===3,'revocation does not retry or charge again');
@@ -524,7 +588,7 @@ const said = p => p.evaluate(() => window.__st.slice());
     const st={on:true,recovery:true,claims:true};
     const p=await open(browser,st);
     await turn(p,'I felt frustrated when that happened.');
-    await p.evaluate(()=>document.querySelector('#srcmodelyes').click());
+    await p.evaluate(AGREE);
     const env=(b,text,claims,o)=>({status:200,body:Object.assign({version:2,identityVersion:'source-identity-1',conversationRevision:'conversation-recovery-1',
       requestId:'550e8400-e29b-41d4-a716-446655440000',text,act:b.act,left:40,claimsRevision:'conversation-claims-1',turnId:b.turnId,claims},o||{})});
     st.reply=b=>env(b,'What happened next?',[]);
@@ -548,7 +612,7 @@ const said = p => p.evaluate(() => window.__st.slice());
     const old={on:true,recovery:true};
     const q=await open(browser,old);
     await turn(q,'I felt frustrated when that happened.');
-    await q.evaluate(()=>document.querySelector('#srcmodelyes').click());
+    await q.evaluate(AGREE);
     await turn(q,'I felt frustrated when that happened.');
     const ob=posts(old).pop();
     ok(ob&&ob.body.conversationRevision==='conversation-recovery-1'&&!('claimsRevision' in ob.body)&&!('turnId' in ob.body)&&!('evidence' in ob.body),
@@ -588,7 +652,7 @@ const said = p => p.evaluate(() => window.__st.slice());
     });
     checks.forEach(([name,pass])=>ok(pass,'negotiated receipt: '+name));
     await turn(p,'I felt frustrated when that happened.');
-    await p.evaluate(()=>document.querySelector('#srcmodelyes').click());
+    await p.evaluate(AGREE);
     const before=await p.evaluate(()=>SRC_MODEL.reasons.route_ineligible||0);
     await p.evaluate(()=>{SRC_MODEL.v2ready=false;});
     await turn(p,'I felt frustrated when that happened.');
@@ -784,8 +848,8 @@ const said = p => p.evaluate(() => window.__st.slice());
     const st={on:true,recovery:true};
     const p=await open(browser,st);
     await turn(p,'I felt frustrated when that happened.');
-    await p.evaluate(()=>document.querySelector('#srcmodelyes').click());
-    await p.evaluate(()=>srcModelSetSession(true));
+    await p.evaluate(AGREE);
+    await p.evaluate(SESSION, true);
     st.reply={status:200,body:{version:2,identityVersion:'source-identity-1',conversationRevision:'conversation-recovery-1',requestId:'550e8400-e29b-41d4-a716-446655440000',text:'What happened next?',act:'say',left:41}};
     await turn(p,'I felt frustrated when that happened.');
     const result=await p.evaluate(async()=>{
@@ -804,11 +868,14 @@ const said = p => p.evaluate(() => window.__st.slice());
         SRC_VOICE.pendingAbort=ctl;SRC_VOICE.pendingPeer=ticket;
         const pending=srcVoiceRequest(ticket.q,'peer_question',()=>srcPeerVoiceCurrent(ticket),ticket,{kind:'model'},ctl);
         const before=SRC_VOICE.seq;
-        // The actual consent checkbox handler reaches model invalidation and peer reconciliation.
-        const toggle=document.querySelector('#srcmodelsession');
-        out.toggle=!!toggle&&toggle.checked;
-        if(!toggle)return out;
-        toggle.checked=false;toggle.dispatchEvent(new Event('change'));
+        // The checkbox is gone (ruling 262). Revoking the second grant the
+        // way the removed srcModelSetSession did still reaches model
+        // invalidation and peer reconciliation, which is what this holds.
+        const s=srcModelStored();
+        out.toggle=srcModelConsentSession(s,SRC_MODEL.by)&&!document.querySelector('#srcmodelsession');
+        if(!out.toggle)return out;
+        srcModelInvalidate();
+        SRC_MODEL.page=Object.assign({},s,{scopes:Object.assign({},s.scopes,{session:false})});
         out.revoked=ctl.signal.aborted&&SRC_VOICE.pendingPeer===null&&SRC_VOICE.pendingAbort===null&&SRC_VOICE.seq>before&&!srcPeerVoiceCurrent(ticket);
         if(typeof ready!=='function')return out;
         ready(true);const late=await pending;
@@ -830,8 +897,8 @@ const said = p => p.evaluate(() => window.__st.slice());
       }
     });
     ok(result.current,'real accepted peer row has a current voice ticket');
-    ok(result.toggle,'the session consent control was on before revocation');
-    ok(result.revoked,'session checkbox revocation cancels pending voice and invalidates its ticket');
+    ok(result.toggle,'the session grant was on before revocation, with no control drawn for it');
+    ok(result.revoked,'session revocation cancels pending voice and invalidates its ticket');
     ok(result.noDispatch,'late stream capability cannot send stream or buffered synthesis after revocation');
     ok(result.cut,'explicit cut aborts pending and stops/disposes playing media exactly once');
     ok(posts(st).length===1,'audio cancellation never retries the written model request');
@@ -844,7 +911,7 @@ const said = p => p.evaluate(() => window.__st.slice());
     const st={on:true,recovery:true};
     const p=await open(browser,st);
     await turn(p,'I felt frustrated when that happened.');
-    await p.evaluate(()=>document.querySelector('#srcmodelyes').click());
+    await p.evaluate(AGREE);
     st.reply={status:200,body:{version:2,identityVersion:'source-identity-1',conversationRevision:'conversation-recovery-1',requestId:'550e8400-e29b-41d4-a716-446655440000',text:'What happened next?',act:'say',left:41}};
     await turn(p,'I felt frustrated when that happened.');
     const result=await p.evaluate(()=>{
@@ -1258,7 +1325,7 @@ const said = p => p.evaluate(() => window.__st.slice());
       const prior=await lastSrc(p);
       // Consent is granted only for the next turn, and the fake provider is
       // made to echo either the complaint itself or the last local reply.
-      await p.evaluate(()=>document.querySelector('#srcmodelyes').click());
+      await p.evaluate(AGREE);
       const sentBefore=posts(st).length;
       st.reply={status:200,body:{version:2,identityVersion:'source-identity-1',conversationRevision:'conversation-recovery-1',
         requestId:'550e8400-e29b-41d4-a716-446655440000',text:previous?prior.q:complaint,act:'complain',left:41}};
