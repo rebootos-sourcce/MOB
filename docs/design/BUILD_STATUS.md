@@ -21,6 +21,10 @@ States: not started, in PR (link), merged, live (build stamp seen on atuned.worl
 
 None yet.
 
+## Rulings from Lance
+
+- 19 December, wider than 1440: "I think that Rails should scale proportionately. If I get negative feedback, I'll change it." The whole 300 / 760 / 300 frame scales with the window from the 1440 design size. Open to his correction on feedback.
+
 ## Questions for Lance
 
-- Wider than 1440 (his window is 2000 x 1014): either the rails stay 300 and the centre grows, or the 1440 page stays fixed and sits centred. Not ruled. Until it is, each PR keeps the comp's 1440 behaviour and shows both widths.
+None yet.
