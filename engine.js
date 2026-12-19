@@ -13501,6 +13501,571 @@ var SAFE_WORK=['book','books','novel','novels','film','films','movie','movies','
 var SAFE_TOPIC=['suicide','suicidal','self harm','self harming'];
 var SAFE_ABOUT=['about','on','regarding'];
 /* ============================================================
+   QBANK. THE DEEP QUESTION BANK, 19 December. Data, host free.
+
+   DECISIONS.md, "Source AI listens for any negative impression, and asks
+   to tease it out" (19 December), his words: "The questions are designed to
+   tease things out, because most people don't know where to start blindly.
+   The structures I use are the when were you last, when have you been."
+   And: "It has to sound like a normal conversation. Nobody would say
+   wrathful."
+
+   One row a question. Reviewable, not wired: no screen and no composer
+   reads this yet. The team's pick for how it is asked, chosen and heard is
+   the section under that entry, "Team's pick, open to his correction".
+
+     id        stable, never renumbered, the key an asked list stores
+     text      the casual, indirect form. One sentence, a question
+     direct    the blunter form of the same question, for when the person
+               has already gone there in their own words
+     stage     where in a life it asks about: the book's mask layers
+               (child, preteen, teen, young_adult, professional,
+               religious), plus now and ancestry
+     frame     last_time      "when did you last", "when were you last"
+               have_you_been  "have you", "were you", "did you ever"
+               lived_with     what it was like, what was around them
+               would_choose   what they would pick if it were only theirs
+     probes    what the answer is listened for, never said to the person.
+               kind:name, the kinds in QBANK_PROBE, the names read off the
+               engine's own tables (tests/qbank.js holds each one):
+                 law      one of the 21 Laws (SINAMES), weighted higher
+                 axis     one of the nine emotional axes (CHILD)
+                 arch     one of the twelve archetypes (ARCH)
+                 parent   a parent archetype: Victim, Perfectionist, Judge
+                 sab      a saboteur (SAB33)
+                 circle   an Inferno circle by number (CIRCLES)
+                 sin      one of the seven, by its old name
+                 seat     a seat
+                 limiter  bias, preference, jouissance, overdoing,
+                          hyperactivity
+               The first probe is the primary one: a question whose primary
+               probe is already read is never chosen.
+     depth     light or deep. A deep question is never the first one asked
+     followup  an optional short second question for a likely answer, or ''
+
+   The words on the person's screen are only text, direct and followup.
+   Every one is a question, carries no feeling word, no sin or circle name,
+   no canon name the person has not said, no why and no "makes you".
+   tests/qbank.js holds all of that, and runs every line through the app's
+   own line check, srcVetLine.
+   ============================================================ */
+const QBANK_STAGE=['child','preteen','teen','young_adult','professional','religious','now','ancestry'];
+const QBANK_FRAME=['last_time','have_you_been','lived_with','would_choose'];
+const QBANK_PROBE=['law','axis','arch','parent','sab','circle','sin','seat','limiter'];
+const QBANK_LIMITER=['bias','preference','jouissance','overdoing','hyperactivity'];
+const QBANK_PARENT=['Victim','Perfectionist','Judge'];
+const QBANK_SIN=['lust','gluttony','greed','sloth','wrath','envy','pride'];
+/* his words: "At the core, it should be weighting the 21 laws higher
+   because that's what downregulates the nervous system." */
+const QBANK_WEIGHT={law:2};
+
+const QBANK=[
+ /* ---- child. Young archetypes: "If a person was an athlete, then warrior
+    just shows up." ---- */
+ {id:'ch_hours', text:'What could you do for hours as a kid without anyone asking you to?',
+  direct:'What did you spend most of your time doing as a kid?',
+  stage:'child', frame:'lived_with', probes:['arch:Explorer','arch:Creator','law:Presence'], depth:'light',
+  followup:'Do you still do any of that now?'},
+ {id:'ch_field', text:'Did you play a sport as a kid?',
+  direct:'As a kid, was winning a big deal for you?',
+  stage:'child', frame:'have_you_been', probes:['arch:Warrior','law:Courage','sab:Hyper-Achiever'], depth:'light',
+  followup:'What happened at home when you lost?'},
+ {id:'ch_loud', text:'As a kid, where did you go when the house got loud?',
+  direct:'When home got loud, did you hide, fight back or try to fix it?',
+  stage:'child', frame:'lived_with', probes:['axis:Fear','arch:Innocent','sab:Avoider'], depth:'deep',
+  followup:'Is there somewhere like that you still go now?'},
+ {id:'ch_lookafter', text:'Were you the kid who looked after the little ones, or a pet?',
+  direct:'As a kid, did you end up taking care of someone at home?',
+  stage:'child', frame:'have_you_been', probes:['arch:Caregiver','law:Duty','sab:Pleaser'], depth:'light',
+  followup:'Who looked after you while you did that?'},
+ {id:'ch_rule', text:'What rule at home did you break the most as a kid?',
+  direct:'As a kid, did you break the rules or keep them?',
+  stage:'child', frame:'lived_with', probes:['arch:Rebel','law:Justice'], depth:'light',
+  followup:'What happened when you got caught?'},
+ {id:'ch_laugh', text:'When things got heavy at home, were you the one who got everyone laughing?',
+  direct:'As a kid, did you use jokes to change the mood in the room?',
+  stage:'child', frame:'have_you_been', probes:['arch:Jester','sab:Deflector','axis:Apathy'], depth:'light',
+  followup:'Do you still do that when a room goes quiet?'},
+ {id:'ch_goto', text:'Who did you go to as a kid when something went wrong?',
+  direct:'As a kid, did you sort things out on your own?',
+  stage:'child', frame:'lived_with', probes:['law:Unity','sab:Loner','axis:Sad'], depth:'deep',
+  followup:'Who do you go to now?'},
+ {id:'ch_world', text:'As a kid, did you have a made up world only you understood?',
+  direct:'As a kid, did you live more in your head than with other kids?',
+  stage:'child', frame:'have_you_been', probes:['arch:Magician','sab:Dreamer'], depth:'light',
+  followup:'What happened in that world?'},
+ {id:'ch_how', text:'Were you the kid who kept asking how things worked?',
+  direct:'As a kid, did you work out how things worked before trying them?',
+  stage:'child', frame:'have_you_been', probes:['arch:Sage','law:Awareness','sab:Hyper-Rational'], depth:'light',
+  followup:''},
+ {id:'ch_decide', text:'When you played with other kids, who ended up deciding the game?',
+  direct:'As a kid, were you the one running the game?',
+  stage:'child', frame:'lived_with', probes:['arch:Ruler','sab:Control Freak'], depth:'light',
+  followup:'And when someone else ran it?'},
+ {id:'ch_lookup', text:'Who did you look up to most when you were little?',
+  direct:'As a kid, who did you want to grow up to be like?',
+  stage:'child', frame:'lived_with', probes:['arch:Everyman','law:Humility'], depth:'light',
+  followup:'Do you still see them that way?'},
+ {id:'ch_fill', text:'As a kid, what did you reach for when nobody was around?',
+  direct:'As a kid, did you eat or watch a screen to fill the hours?',
+  stage:'child', frame:'lived_with', probes:['sin:gluttony','circle:3','limiter:jouissance','axis:Sad'], depth:'light',
+  followup:'What do you reach for now?'},
+ {id:'ch_overnight', text:'Was there a moment when you were little when everything at home changed overnight?',
+  direct:'What happened when you were small that nobody saw coming?',
+  stage:'child', frame:'have_you_been', probes:['axis:Shock','axis:Surprise'], depth:'deep',
+  followup:'How old were you?'},
+ {id:'ch_countdown', text:'As a kid, what did you count down the days for?',
+  direct:'Were you a kid who could wait for things?',
+  stage:'child', frame:'lived_with', probes:['axis:Anticipation','law:Patience'], depth:'light',
+  followup:'And when it finally came?'},
+ {id:'ch_mess', text:'As a kid, was there something at home you could not stand to touch?',
+  direct:'As a kid, was there something in the house you turned away from?',
+  stage:'child', frame:'lived_with', probes:['axis:Disgust','seat:Sacral'], depth:'light',
+  followup:'Is it still like that?'},
+
+ /* ---- preteen ---- */
+ {id:'pt_fitin', text:'Around eleven or twelve, what did you change about yourself to fit in?',
+  direct:'At that age, did you start acting different at school to be liked?',
+  stage:'preteen', frame:'lived_with', probes:['law:Truth','arch:Everyman','sab:People-Pleaser','circle:8'], depth:'deep',
+  followup:'Is any of that still running now?'},
+ {id:'pt_stuff', text:'At that age, did you keep track of who had the better stuff?',
+  direct:'As a preteen, did you size up your stuff against other kids?',
+  stage:'preteen', frame:'have_you_been', probes:['sin:envy','circle:8','limiter:bias'], depth:'light',
+  followup:'Do you still do that now?'},
+ {id:'pt_share', text:'What did you hold on to at that age that you would not share?',
+  direct:'As a preteen, was there anything you kept for yourself no matter who asked?',
+  stage:'preteen', frame:'lived_with', probes:['law:Generosity','sin:greed','circle:4'], depth:'light',
+  followup:''},
+ {id:'pt_caught', text:'What is the first time you can remember being caught in a lie?',
+  direct:'When did you first lie to get out of trouble?',
+  stage:'preteen', frame:'last_time', probes:['law:Truth','law:Transparency','circle:8'], depth:'light',
+  followup:'What happened after?'},
+ {id:'pt_coach', text:'Was there a coach or teacher you worked really hard for?',
+  direct:'At that age, did you work for an adult’s approval?',
+  stage:'preteen', frame:'have_you_been', probes:['arch:Warrior','sab:Pleaser','sab:Hyper-Achiever'], depth:'light',
+  followup:'What did they say when you did well?'},
+ {id:'pt_grade', text:'What happened at home when you brought back a bad grade?',
+  direct:'As a kid, what happened when you got something wrong?',
+  stage:'preteen', frame:'lived_with', probes:['parent:Judge','parent:Perfectionist','axis:Shame'], depth:'deep',
+  followup:'Do you do that to yourself now when you slip?'},
+ {id:'pt_made', text:'What did you make at that age that you showed people?',
+  direct:'As a preteen, did anyone see the things you made?',
+  stage:'preteen', frame:'lived_with', probes:['arch:Creator','law:Aesthetic Beauty'], depth:'light',
+  followup:'Do you still make anything?'},
+ {id:'pt_outdoors', text:'Where did you go to play when you were eleven or twelve?',
+  direct:'Did you spend much of that age outdoors?',
+  stage:'preteen', frame:'lived_with', probes:['law:Nature','arch:Explorer'], depth:'light',
+  followup:'When were you last somewhere like that?'},
+ {id:'pt_scrap', text:'At that age, how did fights with your brothers, sisters or friends usually end?',
+  direct:'As a preteen, did you hit, yell or go quiet when someone pushed you?',
+  stage:'preteen', frame:'lived_with', probes:['axis:Anger','sin:wrath','circle:5','law:Non-Harm'], depth:'light',
+  followup:'And now, when someone pushes?'},
+
+ /* ---- teen, "where the archetypes emerge" ---- */
+ {id:'tn_word', text:'What word would your friends have used for you at sixteen?',
+  direct:'What did your friends call you as a teen?',
+  stage:'teen', frame:'lived_with', probes:['arch:Jester','arch:Rebel','arch:Everyman'], depth:'light',
+  followup:'Does that word still fit?'},
+ {id:'tn_team', text:'Did you play on a team in high school?',
+  direct:'As a teen, were you an athlete?',
+  stage:'teen', frame:'have_you_been', probes:['arch:Warrior','law:Duty','law:Courage'], depth:'light',
+  followup:'What happened when the team lost?'},
+ {id:'tn_secret', text:'What did you do as a teen that nobody at home found out about?',
+  direct:'As a teen, did you sneak out?',
+  stage:'teen', frame:'lived_with', probes:['law:Transparency','arch:Rebel','circle:8'], depth:'light',
+  followup:'Do you keep things from people now?'},
+ {id:'tn_first', text:'Who was the first person you thought about all day?',
+  direct:'As a teen, did you change yourself to be wanted by someone?',
+  stage:'teen', frame:'lived_with', probes:['arch:Lover','sin:lust','circle:2'], depth:'light',
+  followup:'Did you change anything about yourself for them?'},
+ {id:'tn_weekend', text:'What did a weekend look like for you at sixteen?',
+  direct:'Were you drinking or partying a lot as a teen?',
+  stage:'teen', frame:'lived_with', probes:['limiter:jouissance','sin:gluttony','circle:3','limiter:overdoing'], depth:'light',
+  followup:'What does a weekend look like now?'},
+ {id:'tn_takeoff', text:'Did you ever just take off somewhere as a teenager without telling anyone?',
+  direct:'As a teen, did you run off when things at home got hard?',
+  stage:'teen', frame:'have_you_been', probes:['arch:Explorer','sab:Escapist','axis:Fear'], depth:'light',
+  followup:'Where did you go?'},
+ {id:'tn_room', text:'How much of the day did you spend in your room as a teen?',
+  direct:'As a teen, did you shut yourself away from everyone?',
+  stage:'teen', frame:'lived_with', probes:['axis:Apathy','sin:sloth','circle:5','sab:Loner'], depth:'light',
+  followup:'What did you do in there?'},
+ {id:'tn_stopped', text:'At that age, what did you stop believing in?',
+  direct:'As a teen, did you decide most of what adults said was rubbish?',
+  stage:'teen', frame:'lived_with', probes:['circle:1','sab:Cynic','sab:Skeptic'], depth:'deep',
+  followup:'Did anything take its place?'},
+ {id:'tn_organise', text:'Were you the one who organised things in your friend group?',
+  direct:'As a teen, did it matter to you to be in charge?',
+  stage:'teen', frame:'have_you_been', probes:['arch:Ruler','sab:Control Freak'], depth:'light',
+  followup:'And when someone else took over?'},
+ {id:'tn_ready', text:'How long did it take you to get ready at sixteen?',
+  direct:'As a teen, could you go out without checking how you looked?',
+  stage:'teen', frame:'lived_with', probes:['sin:pride','limiter:preference','law:Humility'], depth:'light',
+  followup:'Is that still part of your morning?'},
+ {id:'tn_shortcut', text:'Did you take a shortcut at school you would rather nobody knew about?',
+  direct:'Did you cheat at school?',
+  stage:'teen', frame:'have_you_been', probes:['law:Truth','law:Justice','circle:8'], depth:'light',
+  followup:'Did it work?'},
+ {id:'tn_hardon', text:'Was there someone at school you were hard on?',
+  direct:'Did you pick on anyone as a teen?',
+  stage:'teen', frame:'have_you_been', probes:['law:Non-Harm','law:Compassion','circle:7','sin:wrath'], depth:'deep',
+  followup:'Do you know what happened to them?'},
+
+ /* ---- young adult ---- */
+ {id:'ya_swore', text:'When you first left home, what did you swear you would do differently?',
+  direct:'When you moved out, what did you decide you would never repeat?',
+  stage:'young_adult', frame:'would_choose', probes:['law:Responsibility','parent:Judge','limiter:bias'], depth:'light',
+  followup:'Did you keep to it?'},
+ {id:'ya_pay', text:'What did you spend your first real paycheck on?',
+  direct:'In your twenties, did money go out as fast as it came in?',
+  stage:'young_adult', frame:'lived_with', probes:['law:Temperance','limiter:jouissance','sin:greed','circle:4'], depth:'light',
+  followup:'And now, where does it go first?'},
+ {id:'ya_restart', text:'How many times did you change jobs, cities or plans in your twenties?',
+  direct:'In your twenties, did you keep starting over somewhere new?',
+  stage:'young_adult', frame:'lived_with', probes:['limiter:hyperactivity','arch:Explorer','sab:Restless'], depth:'light',
+  followup:'What happened right before each move?'},
+ {id:'ya_stayed', text:'Who were you with in your twenties?',
+  direct:'In your twenties, did you stay in something that was wearing you down?',
+  stage:'young_adult', frame:'lived_with', probes:['law:Detachment','axis:Fear','circle:2'], depth:'deep',
+  followup:'How did that go?'},
+ {id:'ya_putdown', text:'What did you want to be at twenty that you put down?',
+  direct:'Did you give up on something you wanted in your twenties?',
+  stage:'young_adult', frame:'lived_with', probes:['axis:Sad','axis:Apathy','sab:Dreamer'], depth:'deep',
+  followup:'Is any of it still in you?'},
+ {id:'ya_callit', text:'When you were young and out at night, when did you usually call it?',
+  direct:'In your twenties, did you have trouble stopping once you had started?',
+  stage:'young_adult', frame:'lived_with', probes:['law:Temperance','limiter:overdoing','circle:3'], depth:'light',
+  followup:'Is that still how a night goes?'},
+ {id:'ya_cleanup', text:'Was there a time back then when someone else cleaned up after you?',
+  direct:'In your twenties, did you let other people pay for your mistakes?',
+  stage:'young_adult', frame:'have_you_been', probes:['law:Accountability','law:Responsibility','circle:8'], depth:'deep',
+  followup:'Did you ever square it with them?'},
+ {id:'ya_trusted', text:'Is there someone from back then who trusted you, and you let them down?',
+  direct:'Have you ever gone against someone who trusted you?',
+  stage:'young_adult', frame:'have_you_been', probes:['circle:9','law:Truth','law:Forgiveness'], depth:'deep',
+  followup:'Have you two spoken since?'},
+
+ /* ---- professional ---- */
+ {id:'pr_lastone', text:'When were you last the last one to leave work?',
+  direct:'Do you work longer hours than the job needs?',
+  stage:'professional', frame:'last_time', probes:['limiter:overdoing','sab:Hyper-Achiever','arch:Warrior'], depth:'light',
+  followup:'What were you finishing?'},
+ {id:'pr_credit', text:'When did someone last get the credit for something you did?',
+  direct:'At work, have you wanted the credit someone else got?',
+  stage:'professional', frame:'last_time', probes:['law:Humility','sin:envy','circle:8'], depth:'light',
+  followup:'What did you do about it?'},
+ {id:'pr_check', text:'How many times do you check something before you send it?',
+  direct:'Do you redo work that was already good enough?',
+  stage:'professional', frame:'lived_with', probes:['sab:Perfectionist','limiter:overdoing','parent:Perfectionist'], depth:'light',
+  followup:'Who did you see do that growing up?'},
+ {id:'pr_wrongboss', text:'When your boss gets it wrong, what do you do with that?',
+  direct:'Do you go along with a boss when you can see they are wrong?',
+  stage:'professional', frame:'lived_with', probes:['law:Courage','law:Truth','arch:Rebel'], depth:'light',
+  followup:'When did you last say so out loud?'},
+ {id:'pr_meeting', text:'In a meeting, are you usually the one talking or the one watching?',
+  direct:'At work, does it matter to you to be the one who decides?',
+  stage:'professional', frame:'lived_with', probes:['arch:Ruler','arch:Sage','sab:Control Freak'], depth:'light',
+  followup:'And when it goes the other way?'},
+ {id:'pr_dayoff', text:'When did you last take a full day off without checking your phone?',
+  direct:'Can you stop working when the day is done?',
+  stage:'professional', frame:'last_time', probes:['limiter:hyperactivity','law:Presence','sab:Restless'], depth:'light',
+  followup:'What did you do with it?'},
+ {id:'pr_corner', text:'Have you cut a corner at work and hoped nobody would look?',
+  direct:'Have you covered up a mistake at work?',
+  stage:'professional', frame:'have_you_been', probes:['law:Accountability','law:Truth','circle:8'], depth:'deep',
+  followup:'What happened after?'},
+ {id:'pr_more', text:'When did you last ask for more at work?',
+  direct:'Do you measure how you are doing by what you earn?',
+  stage:'professional', frame:'last_time', probes:['circle:4','sin:greed','limiter:bias'], depth:'light',
+  followup:'What did you do with the answer?'},
+ {id:'pr_holdon', text:'What do you hold on to at work that someone else could do?',
+  direct:'Do you hang on to tasks so nobody else can do them?',
+  stage:'professional', frame:'lived_with', probes:['law:Detachment','sab:Micromanager','circle:4'], depth:'light',
+  followup:'What would happen if someone else did it?'},
+ {id:'pr_wins', text:'Is there someone at work whose wins you would rather not hear about?',
+  direct:'Is there someone at work you would like to see slip up?',
+  stage:'professional', frame:'lived_with', probes:['law:Compassion','sin:envy','circle:8'], depth:'deep',
+  followup:'What do they have that you want?'},
+ {id:'pr_yes', text:'When did you last say yes at work when you meant no?',
+  direct:'Do you agree to things at work that you do not want to do?',
+  stage:'professional', frame:'last_time', probes:['law:Truth','sab:Pleaser','arch:Caregiver'], depth:'light',
+  followup:'What did it cost you?'},
+ {id:'pr_slip', text:'When someone on your team gets it wrong, what do you say first?',
+  direct:'Are you quick to find fault at work?',
+  stage:'professional', frame:'lived_with', probes:['law:Patience','parent:Judge','law:Compassion'], depth:'light',
+  followup:'Who used to say that to you?'},
+
+ /* ---- religious ---- */
+ {id:'rl_raised', text:'Were you raised with a faith, and what did you do with it?',
+  direct:'Did you keep the religion you grew up with, or leave it?',
+  stage:'religious', frame:'lived_with', probes:['law:Awareness','circle:1','circle:6'], depth:'light',
+  followup:'What did you keep from it?'},
+ {id:'rl_unchecked', text:'What rule from growing up do you still follow without checking it?',
+  direct:'Do you still live by rules you were handed and never chose?',
+  stage:'religious', frame:'lived_with', probes:['limiter:bias','circle:6','sin:pride'], depth:'light',
+  followup:'If it were only yours to choose, would you keep it?'},
+ {id:'rl_against', text:'When someone says something against what you believe, what do you do?',
+  direct:'Do you stop listening once you have made up your mind?',
+  stage:'religious', frame:'lived_with', probes:['law:Humility','circle:6','sin:pride','limiter:bias'], depth:'light',
+  followup:'When did you last change your mind?'},
+ {id:'rl_measure', text:'Do you trust anything you cannot measure?',
+  direct:'Do you believe any of this works?',
+  stage:'religious', frame:'lived_with', probes:['circle:1','law:Unity','sab:Skeptic'], depth:'light',
+  followup:'And you are here anyway?'},
+ {id:'rl_told', text:'Growing up, what were you told would happen if you did something wrong?',
+  direct:'Were you taught you would be punished for doing wrong?',
+  stage:'religious', frame:'lived_with', probes:['axis:Fear','axis:Shame','parent:Judge'], depth:'deep',
+  followup:'Do you still wait for that?'},
+ {id:'rl_seen', text:'When you help someone, does it matter that they know it was you?',
+  direct:'Do you do good things so people will see?',
+  stage:'religious', frame:'lived_with', probes:['law:Humility','law:Generosity','sin:pride'], depth:'light',
+  followup:''},
+ {id:'rl_quiet', text:'Is there a place you go where things go quiet?',
+  direct:'Is there anything you treat as sacred?',
+  stage:'religious', frame:'lived_with', probes:['law:Nature','law:Presence','law:Unity'], depth:'light',
+  followup:'When were you last there?'},
+
+ /* ---- now. The Inferno and the seven, in plain words: "when did you last
+    want something you knew was too much", never "when were you last
+    greedy". ---- */
+ {id:'nw_toomuch', text:'When did you last want more than you needed?',
+  direct:'When did you last take more than you needed?',
+  stage:'now', frame:'last_time', probes:['law:Temperance','sin:gluttony','circle:3','limiter:overdoing'], depth:'light',
+  followup:'What did you do with it?'},
+ {id:'nw_notyours', text:'When did you last keep something that was not quite yours?',
+  direct:'Have you taken something that was not yours?',
+  stage:'now', frame:'last_time', probes:['law:Justice','sin:greed','circle:4','law:Truth'], depth:'deep',
+  followup:'Is it still with you?'},
+ {id:'nw_sharp', text:'When did you last say something sharp and want it back?',
+  direct:'When did you last lose your temper with someone?',
+  stage:'now', frame:'last_time', probes:['law:Non-Harm','axis:Anger','sin:wrath','circle:5'], depth:'light',
+  followup:'What happened right before?'},
+ {id:'nw_couch', text:'When did you last let a whole day go by on the couch?',
+  direct:'When it gets hard, do you stop doing anything at all?',
+  stage:'now', frame:'last_time', probes:['axis:Apathy','sin:sloth','circle:5'], depth:'light',
+  followup:'What was waiting for you that day?'},
+ {id:'nw_noticed', text:'When did you last dress up or post something mostly to be noticed?',
+  direct:'Do you set things up so that people want you?',
+  stage:'now', frame:'last_time', probes:['circle:2','sin:lust','limiter:preference'], depth:'light',
+  followup:'Who were you hoping would see it?'},
+ {id:'nw_scroll', text:'Whose life do you look at online and wish was yours?',
+  direct:'Who do you size yourself up against the most?',
+  stage:'now', frame:'lived_with', probes:['sin:envy','circle:8','limiter:bias'], depth:'light',
+  followup:'What do they have that you want?'},
+ {id:'nw_wrong', text:'When were you last sure you were right, and you were not?',
+  direct:'Is it hard for you to say you got it wrong?',
+  stage:'now', frame:'last_time', probes:['law:Humility','sin:pride','circle:6','law:Accountability'], depth:'light',
+  followup:'What did you say?'},
+ {id:'nw_putson', text:'Is there a version of you that you put on for certain people?',
+  direct:'Do you act warm with people you do not actually like?',
+  stage:'now', frame:'have_you_been', probes:['law:Transparency','circle:8','law:Truth'], depth:'deep',
+  followup:'Who gets the other version?'},
+ {id:'nw_breaks', text:'When did you last slam, throw or break something?',
+  direct:'When it boils over, what do you take it out on?',
+  stage:'now', frame:'last_time', probes:['law:Non-Harm','circle:7','sin:wrath'], depth:'deep',
+  followup:'What was in your hands?'},
+ {id:'nw_expect', text:'What have you stopped expecting to ever change?',
+  direct:'Do you go along with things here without believing any of it works?',
+  stage:'now', frame:'lived_with', probes:['circle:1','axis:Apathy','law:Awareness'], depth:'deep',
+  followup:'When did you stop?'},
+ {id:'nw_score', text:'When did you last keep score with someone close to you?',
+  direct:'Do you hold on to what people owe you?',
+  stage:'now', frame:'last_time', probes:['law:Forgiveness','circle:6','sab:Victim','limiter:bias'], depth:'light',
+  followup:'What is the score right now?'},
+ {id:'nw_atonce', text:'How many things are you doing at once right now?',
+  direct:'Is it hard for you to stop moving?',
+  stage:'now', frame:'lived_with', probes:['limiter:hyperactivity','law:Presence','sab:Restless'], depth:'light',
+  followup:'Which one would you drop first?'},
+ {id:'nw_goback', text:'What is the thing you go back to even when it does no good?',
+  direct:'What do you keep doing even though it costs you?',
+  stage:'now', frame:'lived_with', probes:['limiter:jouissance','law:Temperance'], depth:'light',
+  followup:'What does it give you in the moment?'},
+ {id:'nw_sizeup', text:'Who do you size up before they have said a word?',
+  direct:'Do you decide what someone is like before they have said much?',
+  stage:'now', frame:'lived_with', probes:['limiter:bias','law:Justice','sab:Judge'], depth:'light',
+  followup:'Who taught you to look for that?'},
+ {id:'nw_offguard', text:'When did something last catch you completely off guard?',
+  direct:'When were you last blindsided?',
+  stage:'now', frame:'last_time', probes:['axis:Shock','axis:Surprise'], depth:'light',
+  followup:'Where did you feel it first?'},
+ {id:'nw_waiting', text:'What are you waiting on right now?',
+  direct:'Do you live more in what is coming than in today?',
+  stage:'now', frame:'lived_with', probes:['axis:Anticipation','law:Patience','law:Presence'], depth:'light',
+  followup:'And if it never comes?'},
+ {id:'nw_sameroom', text:'What do people do that you cannot be in the same room with?',
+  direct:'What is hard for you to accept in other people?',
+  stage:'now', frame:'lived_with', probes:['axis:Disgust','law:Compassion','limiter:preference'], depth:'light',
+  followup:'Do you ever catch yourself doing it?'},
+ {id:'nw_nevertold', text:'What have you done that you have never told anyone?',
+  direct:'Is there something you keep hidden so nobody thinks less of you?',
+  stage:'now', frame:'have_you_been', probes:['axis:Shame','law:Transparency'], depth:'deep',
+  followup:'What would happen if one person knew?'},
+ {id:'nw_carrying', text:'Who are you still carrying from someone you lost?',
+  direct:'Is there someone you lost that you have never really talked about?',
+  stage:'now', frame:'lived_with', probes:['axis:Sad','law:Detachment'], depth:'deep',
+  followup:'What do you still do that they did?'},
+ {id:'nw_help', text:'When did you last ask for help and actually take it?',
+  direct:'Is it hard for you to take help when it is offered?',
+  stage:'now', frame:'last_time', probes:['law:Unity','sab:Loner'], depth:'light',
+  followup:'Who offered last?'},
+ {id:'nw_gave', text:'When did you last give something away and not tell anyone?',
+  direct:'Do you give freely, or keep track of what you give?',
+  stage:'now', frame:'last_time', probes:['law:Generosity','law:Humility'], depth:'light',
+  followup:''},
+ {id:'nw_said', text:'What did you say you would do that is still sitting there?',
+  direct:'Do you leave the things you agreed to do unfinished?',
+  stage:'now', frame:'lived_with', probes:['law:Duty','law:Responsibility','sab:Procrastinator'], depth:'light',
+  followup:'What is one step on it today?'},
+ {id:'nw_unfair', text:'When did you last see something unfair and keep walking?',
+  direct:'Do you speak up when you see something wrong?',
+  stage:'now', frame:'last_time', probes:['law:Justice','law:Courage'], depth:'light',
+  followup:'What would speaking up have looked like?'},
+ {id:'nw_puttingoff', text:'What have you wanted to do for years and keep putting off?',
+  direct:'Is there something you keep putting off in case it does not work?',
+  stage:'now', frame:'lived_with', probes:['law:Courage','axis:Fear','sab:Procrastinator','sab:Avoider'], depth:'light',
+  followup:'What is the smallest piece of it?'},
+ {id:'nw_onething', text:'When did you last do one thing with nothing else on your mind?',
+  direct:'Can you be in one place without your head somewhere else?',
+  stage:'now', frame:'last_time', probes:['law:Presence','law:Awareness','sab:Overthinker'], depth:'light',
+  followup:'What were you doing?'},
+ {id:'nw_settle', text:'When someone gets under your skin, how long does it take you to settle?',
+  direct:'After something sets you off, how long until you are back to normal?',
+  stage:'now', frame:'lived_with', probes:['law:Equanimity','axis:Anger','seat:Solar'], depth:'light',
+  followup:'What helps you come down?'},
+ {id:'nw_easy', text:'When did you last go easy on someone who got it wrong?',
+  direct:'Do you go as easy on others as you want them to on you?',
+  stage:'now', frame:'last_time', probes:['law:Compassion','law:Patience'], depth:'light',
+  followup:''},
+ {id:'nw_beautiful', text:'When did you last stop to look at something just because it was beautiful?',
+  direct:'Do you make room for beautiful things in your week?',
+  stage:'now', frame:'last_time', probes:['law:Aesthetic Beauty','law:Presence'], depth:'light',
+  followup:'What was it?'},
+ {id:'nw_noplan', text:'When did you last go for a walk with no plan?',
+  direct:'How much of your week do you spend outdoors?',
+  stage:'now', frame:'last_time', probes:['law:Nature','arch:Explorer'], depth:'light',
+  followup:'Where would you go if you had an open hour today?'},
+ {id:'nw_bigger', text:'When were you last part of something bigger than you?',
+  direct:'Do you have people you belong with?',
+  stage:'now', frame:'last_time', probes:['law:Unity','arch:Everyman'], depth:'light',
+  followup:'Who was there?'},
+ {id:'nw_hardtruth', text:'When did you last tell someone a hard truth, and do it kindly?',
+  direct:'Do you say what is true even when it costs you?',
+  stage:'now', frame:'last_time', probes:['law:Truth','law:Courage','seat:Throat'], depth:'light',
+  followup:'What did it cost?'},
+ {id:'nw_gone', text:'What are you still holding on to that is already gone?',
+  direct:'Is there something you cannot let go of?',
+  stage:'now', frame:'lived_with', probes:['law:Detachment','axis:Sad','seat:Heart'], depth:'deep',
+  followup:'What would letting it go look like?'},
+ {id:'nw_owed', text:'Is there someone you are still waiting on an apology from?',
+  direct:'Is there someone you have not forgiven?',
+  stage:'now', frame:'lived_with', probes:['law:Forgiveness','sab:Victim'], depth:'deep',
+  followup:'What would it change if it came?'},
+ {id:'nw_hand', text:'In the hardest thing going on right now, what part is yours?',
+  direct:'What part of your current problems did you have a hand in?',
+  stage:'now', frame:'lived_with', probes:['law:Accountability','law:Responsibility'], depth:'deep',
+  followup:'What is one thing you could do about that part?'},
+ {id:'nw_aslong', text:'When did you last let something take as long as it needed?',
+  direct:'Do you rush things that need time?',
+  stage:'now', frame:'last_time', probes:['law:Patience','limiter:hyperactivity'], depth:'light',
+  followup:''},
+ {id:'nw_writeoff', text:'What kind of person did you make up your mind about long ago?',
+  direct:'Who do you write off without giving them a chance?',
+  stage:'now', frame:'lived_with', probes:['limiter:bias','law:Justice'], depth:'light',
+  followup:'Where did you first pick that up?'},
+ {id:'nw_justso', text:'What has to be just so before you can relax?',
+  direct:'Are you thrown when things are not the way you like them?',
+  stage:'now', frame:'lived_with', probes:['limiter:preference','sab:Stickler'], depth:'light',
+  followup:'What happens when it is not?'},
+ {id:'nw_repeat', text:'What is on repeat in your head this week?',
+  direct:'Do you go over the same thing in your head over and over?',
+  stage:'now', frame:'lived_with', probes:['sab:Overthinker','axis:Anticipation','limiter:hyperactivity'], depth:'light',
+  followup:'What would you do if it stopped?'},
+ {id:'nw_grounded', text:'Where do you go to get your footing back?',
+  direct:'Where do you go when the ground goes out from under you?',
+  stage:'now', frame:'lived_with', probes:['axis:Fear','seat:Root'], depth:'light',
+  followup:'When were you last there?'},
+ {id:'nw_noticing', text:'What did you notice about yourself this week that you had not seen before?',
+  direct:'What are you starting to see about yourself?',
+  stage:'now', frame:'last_time', probes:['law:Awareness','seat:3rd Eye'], depth:'light',
+  followup:''},
+
+ /* ---- ancestry. His words: "Tell me about your parents. Do you do
+    anything that they do? ... which of the parents are perfectionists?
+    ... what would you actually choose? Would you choose the same outcomes,
+    or would you do something different?" The parent archetype is never
+    said to the person; it is what the answer is heard for. ---- */
+ {id:'an_like', text:'What were the people who raised you like?',
+  direct:'Tell me about your mom and dad, what were they like?',
+  stage:'ancestry', frame:'lived_with', probes:['parent:Victim','parent:Perfectionist','parent:Judge'], depth:'light',
+  followup:'Which one are you more like?'},
+ {id:'an_catch', text:'Is there anything you catch yourself doing that the people who raised you did?',
+  direct:'What do you do that your mom or dad did?',
+  stage:'ancestry', frame:'lived_with', probes:['parent:Perfectionist','parent:Judge','parent:Victim','limiter:bias'], depth:'light',
+  followup:'Which one of them did it?'},
+ {id:'an_exact', text:'In your house, who needed things done exactly right?',
+  direct:'Which of your parents could not let things be less than perfect?',
+  stage:'ancestry', frame:'lived_with', probes:['parent:Perfectionist','sab:Perfectionist','axis:Shame'], depth:'light',
+  followup:'Do you hold yourself to that now?'},
+ {id:'an_blame', text:'When something went wrong at home, who usually got the blame?',
+  direct:'Which of your parents was quick to find fault?',
+  stage:'ancestry', frame:'lived_with', probes:['parent:Judge','sab:Judge','axis:Shame'], depth:'deep',
+  followup:'Do you hear that voice when you slip?'},
+ {id:'an_hardhad', text:'Was there a parent who talked a lot about how hard they had it?',
+  direct:'Did one of your parents act like life was always happening to them?',
+  stage:'ancestry', frame:'lived_with', probes:['parent:Victim','sab:Victim','sab:Martyr'], depth:'light',
+  followup:'Do you ever hear yourself talk like that?'},
+ {id:'an_yours', text:'If it were only yours to choose, what would you do differently?',
+  direct:'If only your own voice counted, what would you actually choose?',
+  stage:'ancestry', frame:'would_choose', probes:['law:Responsibility','limiter:preference','parent:Perfectionist'], depth:'deep',
+  followup:'What is stopping you from choosing that now?'},
+ {id:'an_outcome', text:'Are you heading for the same kind of life you grew up around?',
+  direct:'Would you choose the same outcomes your parents got, or different ones?',
+  stage:'ancestry', frame:'would_choose', probes:['law:Awareness','parent:Victim','parent:Judge'], depth:'deep',
+  followup:'Which part would you keep?'},
+ {id:'an_flow', text:'When things get hard, do you handle it like the adults at home did?',
+  direct:'Under pressure, do you react the same way your mom or dad did?',
+  stage:'ancestry', frame:'would_choose', probes:['axis:Anger','axis:Fear','parent:Judge','parent:Victim'], depth:'light',
+  followup:'What would the other way look like?'},
+ {id:'an_before', text:'What do you know about what your grandparents lived through?',
+  direct:'What hard things did your family go through before you were born?',
+  stage:'ancestry', frame:'lived_with', probes:['axis:Shock','axis:Sad','law:Unity'], depth:'deep',
+  followup:'Does any of that show up in how you live now?'},
+ {id:'an_money', text:'How was money talked about at home when you were growing up?',
+  direct:'Did your family run on the idea that there was never enough?',
+  stage:'ancestry', frame:'lived_with', probes:['circle:4','sin:greed','limiter:bias','seat:Root'], depth:'light',
+  followup:'Do you talk about it the same way?'},
+ {id:'an_cared', text:'At home growing up, how did people show they cared?',
+  direct:'Was affection easy to come by in your house?',
+  stage:'ancestry', frame:'lived_with', probes:['law:Compassion','arch:Lover','axis:Sad'], depth:'light',
+  followup:'How do you show it now?'},
+ {id:'an_offlimits', text:'What was the one thing nobody at home was allowed to talk about?',
+  direct:'What was off limits to talk about at home?',
+  stage:'ancestry', frame:'lived_with', probes:['law:Transparency','axis:Shame'], depth:'deep',
+  followup:'Do you talk about it now?'},
+ {id:'an_job', text:'At home growing up, were you the peacemaker, the fixer or the quiet one?',
+  direct:'Did you have a role in your family that you still play?',
+  stage:'ancestry', frame:'lived_with', probes:['arch:Caregiver','arch:Jester','sab:Pleaser'], depth:'light',
+  followup:'Where do you still play it?'}];
+
+/* THE NEXT QUESTION. Pure. asked is the list of ids already asked, read is
+   the list of probes the listening has already read (kind:name). A question
+   already asked is never chosen, and nor is one whose primary probe is
+   already read. The rest score by what they would still read, a Law
+   counting QBANK_WEIGHT.law and anything else one, and the highest wins,
+   the bank's own order breaking a tie. o.light true keeps it to light
+   questions, which the team's pick uses for the first one asked. o.stage
+   narrows to one stage. Returns the row, or null when nothing is left. */
+function qbankNext(asked,read,o){
+ o=o||{}; var a={}, r={}, best=null, bs=0;
+ (asked||[]).forEach(function(x){a[x]=1;}); (read||[]).forEach(function(x){r[x]=1;});
+ QBANK.forEach(function(q){
+  if(a[q.id]||r[q.probes[0]])return;
+  if(o.light&&q.depth!=='light')return;
+  if(o.stage&&q.stage!==o.stage)return;
+  var s=0; q.probes.forEach(function(p){if(!r[p])s+=QBANK_WEIGHT[p.split(':')[0]]||1;});
+  if(s>bs){bs=s; best=q;}});
+ return best;}
+/* ============================================================
    THE PERCENT. One formula and one table for every score, weight and measure
    a person reads, so that "6.2" becomes "62%" by one rule everywhere and not
    by forty renderers each deciding their own scale.
@@ -39876,6 +40441,280 @@ function srcThreadSeen(entries,curText,now){
   var c=cur[k];
   if(!best||c.n>best.c.n||(c.n===best.c.n&&c.at<best.c.at))best={k:k, c:c, got:got};});
  return best?{key:best.k, word:best.c.word, n:best.got.n, days:best.got.days}:null;}
+/* ============================================================
+   THREADS. The question bank, pulled into Source AI's conversation, 19
+   December. Pure and host free: no document, no storage, no network.
+
+   DECISIONS.md, "The questions are called threads" and its "Added, 19
+   December" paragraph, his words: "Find something interesting that sounds
+   like the sniffer is detecting something. We pull on it and see where it
+   goes. If it goes nowhere, or the user doesn't want to talk about it, then
+   we let the user have control." And: "We don't hammer a person with
+   threads. It's a very natural conversation. If it starts to veer, then we
+   look for another thread."
+
+   A thread is one row of QBANK (engine/data/qbank.js) and its followup.
+
+   ONE CALL A TURN. threadStep(state, turns, o) takes the session's state
+   (threadNew() for a new conversation), the person's own turns so far,
+   oldest first, and what the page knows about this turn, and returns
+   {state, line, id, step, kind, why}. state is a new object: the one passed
+   in is never changed. line is '' on most turns, which is the point.
+     kind  pull    a new thread, its first question
+           follow  the thread's followup, after an answer that went somewhere
+           done    the thread ran its course, nothing asked
+           drop    the person said no, or it went nowhere, or the talk
+                   veered; never asked again this session
+           none    plain conversation
+   A repaint of the same turn (same count, same last text) returns the same
+   answer, so the page may call this on every paint. A revised last turn is
+   read again from the state before it.
+
+   WHEN A THREAD IS PULLED, all of:
+     the listening caught something in the last turn (threadHeard) that a
+       thread listens for, scoring THREAD_MIN or more: a Law counts
+       QBANK_WEIGHT.law, an axis, a saboteur or a seat one each. So a Law
+       alone pulls, and anything else needs two things heard together. A
+       false pull asks a person about something they did not say, which
+       costs more than a thread never asked, so the bar is set for precision
+     no thread is open (never two at once)
+     THREAD_GAP turns since the last thread ended, was dropped or was
+       pulled, and at least THREAD_FIRST turns into the conversation
+     not a vent, a safety turn, listen only, a pass or a skip, not a talk
+       act (a hello, a "can you hear me"), not while another question owns
+       the turn, not while the person is mid answer, and not on the turn
+       after a no
+     the first thread of a session is a light one; a deep one only after a
+       thread the person answered in more than THREAD_SAID words
+   The pick is the highest scoring thread not asked or dropped this session,
+   the stage the turn is talking about (work, school, home) breaking a tie,
+   then the bank's own order. Never from a queue: only from what was heard.
+
+   THE CASUAL FORM FIRST. The direct form only once the person has gone
+   there in their own words: they said the family word it uses, or two of
+   its words the casual form does not have. Every line is read through
+   srcVetLine with the session's own words, and a line it holds is never
+   returned: the direct form falls back to the casual, a held casual form
+   means that thread is not pulled.
+
+   WHAT IS HEARD, AND WHAT IS NOT. threadHeard reads the turn through the
+   sniffer's own readers, parseStory, sniffAxes, sniffSaboteurs and
+   sniffLaws, and returns probe tags in QBANK's own spelling (law:Truth,
+   axis:Fear, sab:Pleaser, seat:Root). Archetypes, parent archetypes,
+   Inferno circles, sins and limiters are listened for by the bank and are
+   not read by any sniffer today, so they never pull a thread on their own;
+   they only add to a thread's score once a Law, axis, saboteur or seat
+   is heard. Nothing heard is ever said: the tags are the detector's.
+   ============================================================ */
+var THREAD_GAP=4, THREAD_FIRST=2, THREAD_MIN=2, THREAD_SAID=4;
+/* an axis, and the saboteur read from the axes, are second order and noisy,
+   so only the strongest of each is taken, and only over these floors. A Law
+   is a cue the person's own words carry, so any Law read counts. */
+var THREAD_AXIS_MIN=5, THREAD_SAB_MIN=0.5;
+var THREAD_HEARD_KINDS=['law','axis','sab','seat'];
+/* the person's no to the thread. These anywhere in the turn: "I don't want
+   to disappoint them" is an answer, so the wants are read with what follows */
+var THREAD_NO=['rather not','dont want to talk','do not want to talk','dont wanna talk','dont want to get into',
+ 'dont want to go there','not going there','not talking about','next question','none of your','change the subject',
+ 'lets talk about something else','can we not'];
+/* and these only in a short turn, where they are the whole of it: "I pass
+   the time with games" and "I want to move on from that job" are answers */
+var THREAD_NO_SHORT=['skip','skip it','pass','move on','moving on','drop it','leave it','not now','no thanks','not that'];
+var THREAD_SHORT=6;
+/* a short turn that opens on one of these is a no as well */
+var THREAD_NO_OPEN=['no','nah','nope','not really','never mind','nevermind'];
+/* it went nowhere */
+var THREAD_BLANK=['i dont know','i do not know','dont know','dunno','idk','not sure','no idea','cant remember',
+ 'can not remember','cannot remember','dont remember','do not remember','nothing really','nothing','no clue','hard to say'];
+/* the talk moved: a marker at the start of the turn */
+var THREAD_VEER=['anyway','anyways','anyhow','something else','other thing','by the way','on another note',
+ 'speaking of','back to','different topic','totally different','unrelated'];
+/* an answer: a turn that opens on one of these is answering the question */
+var THREAD_YES=['yeah','yes','yep','yup','sure','kind of','kinda','sort of','definitely','i did','i was','i used to',
+ 'probably','maybe','i think','there was','there is','it was'];
+/* the stage a turn is talking about, read off its own words */
+var THREAD_STAGE={
+ child:['kid','kids','child','childhood','little','young','younger','school','growing','grew','mom','dad','mum','toys'],
+ preteen:['middle school','eleven','twelve','thirteen','kid','school','friends'],
+ teen:['teen','teens','teenager','teenage','high school','sixteen','seventeen','fifteen','school'],
+ young_adult:['college','university','twenties','moved out','first job','roommate','dorm'],
+ professional:['work','job','boss','office','career','colleague','coworker','coworkers','manager','client','clients','meeting','shift'],
+ religious:['church','god','faith','pray','prayer','religion','belief','believe','temple','mosque','spiritual'],
+ now:['today','tonight','week','lately','these days','right now','this morning','yesterday'],
+ ancestry:['mom','dad','mum','mother','father','parents','parent','family','grandparents','grandma','grandpa','raised','home','house']};
+/* family words the line check holds until the person says them (srcVetLine
+   points 6 and 17), so a direct form that uses one waits for the person */
+var THREAD_FAMILY=['mom','mum','dad','mother','father','parents','parent','family','grandparents'];
+var THREAD_STOP=['what','when','where','which','with','that','this','there','they','them','then','than','your','yours',
+ 'have','were','would','could','should','about','still','ever','last','time','been','does','doing','what','some',
+ 'thing','things','much','more','most','just','like','into','from','will','want','after','before','other','only',
+ 'very','know','tell','said','says','make','made','kind','sort','really'];
+
+function threadNorm(t){return ' '+String(t==null?'':t).toLowerCase().replace(/[\u2018\u2019']/g,'')
+ .replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim()+' ';}
+function threadHas(n,list){return list.filter(function(w){return n.indexOf(' '+w+' ')>=0;});}
+function threadOpens(n,list){return list.some(function(w){return n.indexOf(' '+w+' ')===0;});}
+function threadWords(n){return n.trim()?n.trim().split(' '):[];}
+function threadContent(t){var out=[]; threadWords(threadNorm(t)).forEach(function(w){
+ if(w.length>=4&&THREAD_STOP.indexOf(w)<0&&out.indexOf(w)<0)out.push(w);}); return out;}
+
+function threadNew(){return {n:0, key:'', cur:null, last:-99, noAt:-99, deep:false, asked:[], dropped:[], said:[], prev:null, out:null};}
+
+/* WHAT THE LISTENING CAUGHT IN ONE TURN, as QBANK probe tags. Pure. */
+function threadHeard(text){
+ var t=String(text==null?'':text); if(!t.trim())return [];
+ var out=[], add=function(x){if(out.indexOf(x)<0)out.push(x);};
+ var laws=sniffLaws(t)||[];
+ laws.forEach(function(l){if(l&&l.law&&l.score>0)add('law:'+l.law);});
+ var p=parseStory(t), axes=sniffAxes(p)||[];
+ var top=axes.slice().sort(function(a,b){return b.shadow-a.shadow;})[0];
+ if(top&&top.shadow>=THREAD_AXIS_MIN)add('axis:'+top.axis);
+ var sab=(top&&top.shadow>=THREAD_AXIS_MIN?sniffSaboteurs(axes):[])[0];
+ if(sab&&sab.confidence>=THREAD_SAB_MIN)add('sab:'+sab.name);
+ (p.imprints||[]).forEach(function(im){if(im.band)add('seat:'+im.band);});
+ return out;}
+
+/* the stage the turn is about, or '' */
+function threadStageOf(text){
+ var n=threadNorm(text), best='', bn=0;
+ QBANK_STAGE.forEach(function(s){var k=threadHas(n,THREAD_STAGE[s]||[]).length; if(k>bn){bn=k; best=s;}});
+ return best;}
+
+/* HOW THE ANSWER TO AN OPEN THREAD WENT. Pure. q is the row, asked the line
+   that was said, t the person's answer. 'no', 'nowhere', 'veer' or 'on'. */
+function threadIsNo(t){
+ var n=threadNorm(t), k=threadWords(n).length;
+ return threadHas(n,THREAD_NO).length>0||(k<=THREAD_SHORT&&threadHas(n,THREAD_NO_SHORT).length>0)||
+  (k<=4&&threadOpens(n,THREAD_NO_OPEN));}
+function threadAnswer(q,asked,t){
+ var n=threadNorm(t), ws=threadWords(n);
+ if(threadIsNo(t))return 'no';
+ if(!ws.length||ws.length<=2)return 'nowhere';
+ if(ws.length<=8&&threadHas(n,THREAD_BLANK).length)return 'nowhere';
+ if(threadOpens(n,THREAD_VEER))return 'veer';
+ if(threadOpens(n,THREAD_YES))return 'on';
+ /* on topic when it shares a word with what was asked, says the stage the
+    thread asks about, or is heard for something the thread listens for */
+ var c=threadContent(t), qa=threadContent(asked);
+ if(c.some(function(w){return qa.indexOf(w)>=0;}))return 'on';
+ if(threadHas(n,THREAD_STAGE[q.stage]||[]).length)return 'on';
+ var h=threadHeard(t);
+ if(h.some(function(x){return q.probes.indexOf(x)>=0;}))return 'on';
+ /* a long answer about something else, with something new heard in it, is
+    the talk moving; a long answer with nothing heard is still an answer */
+ return h.length&&ws.length>=8?'veer':'on';}
+
+/* has the person gone where the direct form goes, in their own words */
+function threadWentThere(q,turns){
+ var all=threadNorm((turns||[]).join(' '));
+ var fam=threadHas(threadNorm(q.direct),THREAD_FAMILY);
+ if(fam.length)return fam.every(function(w){return all.indexOf(' '+w+' ')>=0;});
+ var cas=threadContent(q.text), own=threadContent(q.direct).filter(function(w){return cas.indexOf(w)<0;});
+ return own.filter(function(w){return all.indexOf(' '+w+' ')>=0;}).length>=2;}
+
+/* the line check, against the session's own words and the newest turn */
+function threadVet(line,turns,o){
+ if(!line)return false;
+ var said=(turns||[]).join(' '), last=(turns||[]).slice(-1)[0]||'';
+ var ctx={text:said, ledger:evLedger(said,[],{}), kind:'talk', asked:(o&&o.asked)||[], last:last};
+ if(!srcVetLine(line,ctx).ok)return false;
+ return !(o&&typeof o.vet==='function')||!!o.vet(line);}
+
+/* THE PICK. Pure. Returns {q, line, score} or null. */
+function threadPick(state,turns,o){
+ o=o||{};
+ var last=(turns||[]).slice(-1)[0]||'', heard=o.heard||threadHeard(last);
+ if(!heard.some(function(x){return THREAD_HEARD_KINDS.indexOf(x.split(':')[0])>=0;}))return null;
+ var stage=threadStageOf(last), best=[];
+ QBANK.forEach(function(q,i){
+  if(state.asked.indexOf(q.id)>=0||state.dropped.indexOf(q.id)>=0)return;
+  if(q.depth!=='light'&&!state.deep)return;
+  var s=0; q.probes.forEach(function(p){if(heard.indexOf(p)>=0)s+=QBANK_WEIGHT[p.split(':')[0]]||1;});
+  if(s<THREAD_MIN)return;
+  best.push({q:q, score:s, at:(stage&&q.stage===stage)?1:0, i:i});});
+ best.sort(function(a,b){return b.score-a.score||b.at-a.at||a.i-b.i;});
+ for(var k=0;k<best.length;k++){
+  var q=best[k].q, line='';
+  if(threadWentThere(q,turns)&&threadVet(q.direct,turns,o))line=q.direct;
+  else if(threadVet(q.text,turns,o))line=q.text;
+  if(line)return {q:q, line:line, score:best[k].score};}
+ return null;}
+
+function threadQuiet(o,last){
+ return !!(o.safe||o.vent||o.listen||o.passed||o.skip||o.act||o.ask||o.model||
+  (typeof srcSafe==='function'&&srcSafe(last)));}
+/* the person has not finished: the page says the voice is still capturing,
+   or the words stop on a comma or a joining word */
+function threadMid(o,last){
+ if(o.mid)return true;
+ var s=String(last||'').trim();
+ if(/[,;:]$|\.\.\.$|\u2026$/.test(s))return true;
+ return /\b(and|but|so|because|or|then|like|um|uh)$/i.test(s);}
+
+function threadOut(st,kind,line,q,step,why){
+ st.out={kind:kind, line:line||'', id:q?q.id:'', step:step||0, why:why||''};
+ return {state:st, kind:kind, line:line||'', id:q?q.id:'', step:step||0, why:why||''};}
+function threadCopy(s){return {n:s.n, key:s.key, cur:s.cur?{id:s.cur.id, step:s.cur.step, line:s.cur.line, at:s.cur.at}:null,
+ last:s.last, noAt:s.noAt, deep:s.deep, asked:s.asked.slice(), dropped:s.dropped.slice(), said:s.said.slice(), prev:s.prev, out:s.out};}
+function threadRow(id){for(var i=0;i<QBANK.length;i++)if(QBANK[i].id===id)return QBANK[i]; return null;}
+
+/* ONE TURN. Pure. See the head of this file. o: {safe, vent, listen,
+   passed, skip, act, ask, model, mid, vet, asked, heard}. model is a turn
+   the written-reply model's recovery route writes whole: no thread is
+   pulled into it and an open one closes */
+function threadStep(state,turns,o){
+ o=o||{}; state=state||threadNew(); turns=(turns||[]).map(function(t){return String(t==null?'':t);});
+ var n=turns.length, last=n?turns[n-1]:'', key=n+'|'+last;
+ if(n===state.n&&key===state.key&&state.out)
+  return {state:state, kind:state.out.kind, line:state.out.line, id:state.out.id, step:state.out.step, why:state.out.why};
+ /* the same turn revised, or the conversation cut back: read again from
+    the state before it, keeping what was asked and dropped */
+ var base=state;
+ if(n===state.n&&state.prev)base=state.prev;
+ else if(n<state.n){base=threadNew(); base.asked=state.asked.slice(); base.dropped=state.dropped.slice();
+  base.last=-99;}
+ var st=threadCopy(base); st.prev=base; st.n=n; st.key=key;
+ if(!n)return threadOut(st,'none','',null,0,'nothing said yet');
+ var nl=threadNorm(last), said=threadWords(nl).length;
+ var isNo=threadIsNo(last)||!!o.skip||!!o.passed;
+ var cur=st.cur?threadRow(st.cur.id):null;
+
+ /* a thread is open and this is the answer to it */
+ if(cur){
+  /* a no, a pass, a vent, a safety turn or listen only lets go at once */
+  if(isNo||o.passed||o.safe||o.vent||o.listen||(typeof srcSafe==='function'&&srcSafe(last))){
+   st.dropped.push(cur.id); st.cur=null; st.last=n; if(isNo||o.passed)st.noAt=n;
+   return threadOut(st,'drop','',cur,0,isNo||o.passed?'no':'quiet');}
+  /* another question owns the turn: the thread has had its answer */
+  if(o.ask||o.model){st.cur=null; st.last=n; return threadOut(st,'done','',cur,0,o.model?'the model owns the turn':'another question');}
+  /* a hello or a "what do you mean", or the person still talking: held */
+  if(o.act||threadMid(o,last))return threadOut(st,'none','',cur,st.cur.step,o.act?'a talk act':'mid answer');
+  /* after the followup the thread has run its course whatever the answer
+     was: the person leads from here, and the row is already never asked
+     again because it is in asked */
+  if(st.cur.step>0){st.cur=null; st.last=n; return threadOut(st,'done','',cur,0,'answered');}
+  var how=threadAnswer(cur,st.cur.line,last);
+  if(how!=='on'){
+   st.dropped.push(cur.id); st.cur=null; st.last=n; if(how==='no')st.noAt=n;
+   return threadOut(st,'drop','',cur,0,how);}
+  if(said>THREAD_SAID)st.deep=true;
+  if(cur.followup&&threadVet(cur.followup,turns,o)){
+   st.cur.step=1; st.cur.line=cur.followup; st.cur.at=n; st.last=n; st.said.push(cur.followup);
+   return threadOut(st,'follow',cur.followup,cur,1,'answered');}
+  st.cur=null; st.last=n;
+  return threadOut(st,'done','',cur,0,'answered');}
+
+ if(isNo){st.noAt=n; return threadOut(st,'none','',null,0,'a no');}
+ if(threadQuiet(o,last))return threadOut(st,'none','',null,0,'quiet');
+ if(threadMid(o,last))return threadOut(st,'none','',null,0,'mid answer');
+ if(n<THREAD_FIRST)return threadOut(st,'none','',null,0,'too early');
+ if(n-st.last<THREAD_GAP)return threadOut(st,'none','',null,0,'cadence');
+ if(n-st.noAt<2)return threadOut(st,'none','',null,0,'after a no');
+ var pick=threadPick(st,turns,o);
+ if(!pick)return threadOut(st,'none','',null,0,'nothing heard');
+ st.asked.push(pick.q.id); st.said.push(pick.line);
+ st.cur={id:pick.q.id, step:0, line:pick.line, at:n}; st.last=n;
+ return threadOut(st,'pull',pick.line,pick.q,0,'heard');}
 
 /* ============================================================
    ASTRO. The actual sky, computed here, offline, from the birth
@@ -45619,6 +46458,9 @@ if(typeof module!=='undefined'&&module.exports){
                  SRC_REFRAME:SRC_REFRAME, SRC_REFRAME_LIVE:SRC_REFRAME_LIVE, SRC_BEHAVE_SAY:SRC_BEHAVE_SAY,
                  srcBehaveKept:srcBehaveKept, srcBehaveSeen:srcBehaveSeen, srcReframeCalled:srcReframeCalled, srcReframeWhy:srcReframeWhy,
                  srcThreadIn:srcThreadIn, srcThreadSeen:srcThreadSeen, SRC_THREAD_FOLD:SRC_THREAD_FOLD,
+  /* threads */  threadNew:threadNew, threadStep:threadStep, threadHeard:threadHeard, threadPick:threadPick,
+                 threadAnswer:threadAnswer, threadIsNo:threadIsNo, threadWentThere:threadWentThere,
+                 THREAD_GAP:THREAD_GAP, THREAD_FIRST:THREAD_FIRST, THREAD_MIN:THREAD_MIN, THREAD_SAID:THREAD_SAID,
   /* the stop */  SAFE_WORDS:SAFE_WORDS, SAFE_SAY_V:SAFE_SAY_V, SAFE_WORK:SAFE_WORK, SAFE_TOPIC:SAFE_TOPIC,
                  SAFE_ABOUT:SAFE_ABOUT, srcSafe:srcSafe, safeOf:safeOf,
                  SRC_KINDS:SRC_KINDS, SRC_OUTCOMES:SRC_OUTCOMES,
@@ -45704,6 +46546,8 @@ if(typeof module!=='undefined'&&module.exports){
                  ageFinding:ageFinding, AGE_WORKED:AGE_WORKED,
   /* compass */  MIRROR:MIRROR, PATHS:PATHS, MASTERS:MASTERS, BLUEPRINT:BLUEPRINT, CIRCLES:CIRCLES,
                  CASCADE:CASCADE, DESCENT:DESCENT, DESCENT_REFER:DESCENT_REFER, INFERNO_FET:INFERNO_FET,
+                 QBANK:QBANK, QBANK_STAGE:QBANK_STAGE, QBANK_FRAME:QBANK_FRAME, QBANK_PROBE:QBANK_PROBE, QBANK_LIMITER:QBANK_LIMITER,
+                 QBANK_PARENT:QBANK_PARENT, QBANK_SIN:QBANK_SIN, QBANK_WEIGHT:QBANK_WEIGHT, qbankNext:qbankNext,
                  mirrorAt:mirrorAt, compassAt:compassAt, darkRead:darkRead, circleAt:circleAt,
                  descentStep:descentStep, descentHeld:descentHeld,
                  SPIRAL:SPIRAL, SPIRAL_PICK:SPIRAL_PICK, SPIRAL_CEIL:SPIRAL_CEIL,
