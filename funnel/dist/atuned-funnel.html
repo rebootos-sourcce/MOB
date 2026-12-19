@@ -159,16 +159,22 @@
     get shorter than the 104 that already holds them with two to spare. */
  --f-u:clamp(.8px,calc(100vw / 1440),1.5px);
  --f-v:clamp(1px,min(var(--f-u),calc(100vh / 900)),1.5px);
- --f-o:calc(24 * var(--f-u));            /* the outer margin */
- --f-g:calc(16 * var(--f-u));            /* the gutter between columns */
- --f-l:calc(300 * var(--f-u));           /* the left rail */
- --f-c:calc(760 * var(--f-u));           /* the centre column */
- --f-r:calc(300 * var(--f-u));           /* the right rail, Insight */
- --f-x:max(var(--f-o),calc((100vw - 1392 * var(--f-u)) / 2)); /* the frame's left edge */
- --f-hd:calc(104 * var(--f-v));          /* the header, to its hairline */
- --f-top:calc(16 * var(--f-v));          /* the hairline to the band's top, 104 to 120 */
- --f-foot:calc(16 * var(--f-v));         /* the band's foot to the window's, 884 to 900 */
- --f-menu:calc(340 * var(--f-u));        /* the menu's track, on the centre's left edge, rule 183 and 272 */
+ /* EVERY LENGTH IS ROUNDED TO A WHOLE PIXEL. Unrounded, 1600 wide made the
+    rails 333.33 and the centre 844.44, and the Body page's two canvases,
+    which size their backing store in whole pixels off that box, put the
+    point under the pointer 1.8 pixels off after a zoom (tests/functional.js,
+    "the zoom is about the pointer", which holds it under .75). A whole
+    pixel box is what every canvas in the product was measured against. */
+ --f-o:round(calc(24 * var(--f-u)),1px);            /* the outer margin */
+ --f-g:round(calc(16 * var(--f-u)),1px);            /* the gutter between columns */
+ --f-l:round(calc(300 * var(--f-u)),1px);           /* the left rail */
+ --f-c:round(calc(760 * var(--f-u)),1px);           /* the centre column */
+ --f-r:round(calc(300 * var(--f-u)),1px);           /* the right rail, Insight */
+ --f-x:round(max(var(--f-o),calc((100vw - 1392 * var(--f-u)) / 2)),1px); /* the frame's left edge */
+ --f-hd:round(calc(104 * var(--f-v)),1px);          /* the header, to its hairline */
+ --f-top:round(calc(16 * var(--f-v)),1px);          /* the hairline to the band's top, 104 to 120 */
+ --f-foot:round(calc(16 * var(--f-v)),1px);         /* the band's foot to the window's, 884 to 900 */
+ --f-menu:round(calc(340 * var(--f-u)),1px);        /* the menu's track, on the centre's left edge, rule 183 and 272 */
  --f-shut:58px;                          /* a folded rail: its one 44 pixel control and its trim */
  /* THE INSIGHT PAGER AND ITS PINSTRIPE, 18 December, rules 120 and 133. The
     page you are on is the product blue, --accent, never the hertz colour.
