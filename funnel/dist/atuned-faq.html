@@ -155,7 +155,7 @@ a.btn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
    app's own stylesheet. The funnel and the app have to look like one
    product, and a palette copied by hand is correct on the day it is copied
    and wrong afterwards. Change a value in head.html and run the tool.
-   71 tokens. */
+   84 tokens. */
 :root{
  /* THE SURFACE RAMP WAS NARROWER THAN A PRINTING TOLERANCE.
 
@@ -277,6 +277,47 @@ a.btn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
     which is the floor a finger needs. The number lives here so it cannot
     drift back into forty separate padding declarations. */
  --tap:44px;
+ /* THE FRAME, 19 December, rule 272, his words: "Use 300 everywhere." At
+    1440 by 900 every page is 24 + 300 + 16 + 760 + 16 + 300 + 24 across,
+    the header is 104 tall with its hairline at 104, and the band runs from
+    120 to 884. These are the only place those numbers are written: a page
+    asks for --f-l, --f-c, --f-r and the gutters and never types a width,
+    which is how the live app came to carry 302 / 1fr / 336 on one page,
+    334 on the Journal and 400 / 600 / 400 on the Ritual while the design
+    moved from 351 to 281 to 300 underneath it.
+
+    AND THE WHOLE FRAME SCALES WITH THE WINDOW, his ruling the same day on
+    the open question of a window wider than 1440: "I think that Rails
+    should scale proportionately. If I get negative feedback, I'll change
+    it." So --f-u is one design pixel: exactly 1px at 1440 wide, 1.389px at
+    his 2000, and every frame length is a count of it. Clamped at .8 (the
+    1181 desktop floor below which the columns stack anyway, see RESPONSIVE)
+    and at 1.5 (2160 wide), past which the frame stops growing and sits
+    centred, because a rail a third wider than a phone is a rail nobody
+    reads across. The vertical lengths use --f-v: the same factor, held
+    under the window's own height ratio so a wide short window (his 2000 by
+    1014) does not spend its height on a taller header, and never under one,
+    because the header carries two rows of 44 pixel tap targets and cannot
+    get shorter than the 104 that already holds them with two to spare. */
+ --f-u:clamp(.8px,calc(100vw / 1440),1.5px);
+ --f-v:clamp(1px,min(var(--f-u),calc(100vh / 900)),1.5px);
+ /* EVERY LENGTH IS ROUNDED TO A WHOLE PIXEL. Unrounded, 1600 wide made the
+    rails 333.33 and the centre 844.44, and the Body page's two canvases,
+    which size their backing store in whole pixels off that box, put the
+    point under the pointer 1.8 pixels off after a zoom (tests/functional.js,
+    "the zoom is about the pointer", which holds it under .75). A whole
+    pixel box is what every canvas in the product was measured against. */
+ --f-o:round(calc(24 * var(--f-u)),1px);            /* the outer margin */
+ --f-g:round(calc(16 * var(--f-u)),1px);            /* the gutter between columns */
+ --f-l:round(calc(300 * var(--f-u)),1px);           /* the left rail */
+ --f-c:round(calc(760 * var(--f-u)),1px);           /* the centre column */
+ --f-r:round(calc(300 * var(--f-u)),1px);           /* the right rail, Insight */
+ --f-x:round(max(var(--f-o),calc((100vw - 1392 * var(--f-u)) / 2)),1px); /* the frame's left edge */
+ --f-hd:round(calc(104 * var(--f-v)),1px);          /* the header, to its hairline */
+ --f-top:round(calc(16 * var(--f-v)),1px);          /* the hairline to the band's top, 104 to 120 */
+ --f-foot:round(calc(16 * var(--f-v)),1px);         /* the band's foot to the window's, 884 to 900 */
+ --f-menu:round(calc(340 * var(--f-u)),1px);        /* the menu's track, on the centre's left edge, rule 183 and 272 */
+ --f-shut:58px;                          /* a folded rail: its one 44 pixel control and its trim */
  /* THE INSIGHT PAGER AND ITS PINSTRIPE, 18 December, rules 120 and 133. The
     page you are on is the product blue, --accent, never the hertz colour.
     The two you are not on rest in --pager-rest. The pinstripe between the

@@ -215,6 +215,13 @@ var TIP=(function(){
   if(CUR&&CUR!==owner&&CUR.classList)CUR.classList.remove('tip-open');
   var e=el();
   e.classList.remove('cut');               /* hold() cut the last exit short */
+  /* A MENU ITEM'S BUBBLE LETS THE POINTER THROUGH, field defects 1 and 2,
+     19 December: Play's panel sat over Field, Body and half of Compass and
+     took the press meant for Body, and moving into it held it open over the
+     field. A carrier in the header has no link or long reading to reach
+     into, so its bubble passes the pointer to what is under it; the sheet
+     on a phone is untouched, it has its own close. */
+  e.classList.toggle('tip-pass',!!(owner&&owner.closest&&owner.closest('.top')));
   e.innerHTML=build(d);
   GOFOR=d.go?(owner||null):null;
   e.style.setProperty('--tc',d.c||'var(--accent)');

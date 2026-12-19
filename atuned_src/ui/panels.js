@@ -658,6 +658,16 @@ function secGo(sec){
  /* the pressed section moves when the width moves, when the fold rolls the
     others in, which it does over a transition, so that is waited out, and
     when the typeface arrives, since the words are measured in it */
+ /* QUICK, the menu's first item (shell/body.html). It opens Quick Release
+    where it lives today, the card on the Imprints page (stRelPanel paints
+    #strelqr there), and puts the cursor in its box when the card is drawn.
+    A profile with nothing to release has no box, and then the page itself
+    says what puts one there, so a missing box is not an error here. */
+ var qk=$('quickgo');
+ if(qk)qk.addEventListener('click',function(){
+  if(typeof sfx==='function')sfx('tap');
+  setTab(TAB.IMPRINTS);
+  var q=$('qr-text'); if(q&&q.offsetParent)q.focus();});
  addEventListener('resize',secAlign);
  sb.addEventListener('transitionend',function(e){if(e.propertyName==='max-width')secAlign();});
  var fold=$('tabnames'); if(fold)fold.addEventListener('change',secAlign);

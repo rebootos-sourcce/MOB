@@ -104,8 +104,21 @@ const SURF = [
      Dashboard ruling asks for, and not the darker sunk row the icons sat on */
   ['bank pane',    { rect: '#impsl', imps: true }, [224, 229, 235],    [234, 232, 226]],
   ['stage between cards', { gap: ['#stjr', '#stls'] }, [233, 238, 243], [242, 241, 236]],
-  ['page, top left', { page: 'top' },              [225, 230, 235],    [230, 229, 224]],
-  ['page, left edge', { page: 'mid' },             [214, 219, 224],    [219, 218, 213]],
+  /* THE TWO PAGE READINGS, RE-READ 19 December for the 300 / 760 / 300
+     frame, and only these two. A page reading is the wash plus the soft
+     shadow of the card beside it, and the frame moved that card: the gutter
+     was 10 at 1600 and is 27 now (24 at 1440, scaled), and the header runs
+     the full width, so the old point (half the top bar's inset, 5 down) is
+     header. Read at the new point (see readSurfaces) the page is lighter by
+     the shadow it no longer sits in: Glass white 231,230,225 and
+     222,221,217, Glass blue 226,231,236 and 217,223,227. The wash itself did
+     not move: main at 88d4ed3, read by the old point, still gives exactly
+     230,229,224 and 219,218,213, which were the numbers here. Glass blue's
+     top left stays the picture's, inside its 2; its left edge is 3 to 4
+     lighter than the picture for the same reason and takes the value read,
+     with the tolerance and the exactness of the Glass white column kept. */
+  ['page, top left', { page: 'top' },              [225, 230, 235],    [231, 230, 225]],
+  ['page, left edge', { page: 'mid' },             [217, 223, 227],    [222, 221, 217]],
   /* the dock is glass and shows what is under it. Since 27 November the
      Journal's Source AI card runs to the floor, so on the Journal the dock
      sits over that dark well; it is read on the Imprints page, where it sits
@@ -152,7 +165,7 @@ async function readSurfaces(pg) {
     const geo = await pg.evaluate(() => {
       const r = s => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect();
         return b.width > 0 && b.height > 0 ? { x: b.x, y: b.y, w: b.width, h: b.height } : null; };
-      return { vw: innerWidth, vh: innerHeight, top: r('.glass.top'), stls: r('#stls'), stjr: r('#stjr'),
+      return { vw: innerWidth, vh: innerHeight, top: r('.glass.top'), mid: r('.app>.mid'), stls: r('#stls'), stjr: r('#stjr'),
         strel: r('#strel'), impsl: r('#impsl'), dock: r('#msgdock') };
     });
     return { geo, buf: await pg.screenshot() };
@@ -190,7 +203,15 @@ async function readSurfaces(pg) {
       if (how.rect) { const key = { '.glass.top': 'top', '#stls': 'stls', '#strel': 'strel', '#impsl': 'impsl' }[how.rect];
         res[name] = geo[key] ? mode(geo[key]) : null; }
       else if (how.gap) { const a = geo.stjr, b = geo.stls; res[name] = a && b ? at((a.x + a.w + b.x) / 2, a.y + a.h / 2) : null; }
-      else if (how.page) { const t = geo.top; res[name] = t ? at(t.x / 2, how.page === 'top' ? 5 : geo.vh / 2) : null; }
+      /* THE PAGE IS READ IN THE FRAME'S OWN OUTER GUTTER, 19 December. It was
+         read halfway to the top bar's left edge and 5 down, which was page
+         while the top bar was a card inset 24 from the window. The 300 / 760
+         / 300 shell runs the header the full width of the window (field
+         defects 26), so that point is header now and halfway to its left
+         edge is x 0. The gutter is where page still shows: halfway to the
+         frame's left edge, just under the header for the top reading and at
+         half height for the edge. */
+      else if (how.page) { const t = geo.top, m = geo.mid; res[name] = t && m ? at(m.x / 2, how.page === 'top' ? t.y + t.h + 5 : geo.vh / 2) : null; }
       else if (how.dock) { res[name] = geo.dock && geo.dock.w > 0 ? mode(geo.dock) : null; }
     }
     return res;

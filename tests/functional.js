@@ -1086,7 +1086,15 @@ console.log('\n=== the Body\'s two panels, a camera each ===');
  await page.evaluate(()=>{rdClose();loadP(PERSON('Gordon'));setTab(TAB.ENERGY);PMLAYER='map';render();});
  await fr(); await page.waitForTimeout(300); await settle(); await whole();
  let sv=await page.evaluate(()=>{const b=BM.sv.getBoundingClientRect();return {x:b.left,y:b.top,w:b.width,h:b.height};});
- const L=[sv.x+sv.w*0.25,sv.y+sv.h*0.45], R=[sv.x+sv.w*0.75,sv.y+sv.h*0.55];
+ /* WHOLE PIXELS, because that is all a wheel event carries. Chromium hands a
+    WheelEvent an integer clientX and clientY, so a pointer put down at 589.5
+    arrives at 589 and the zoom is, correctly, about 589. The check below then
+    measured the half pixel the browser dropped, times the zoom, and read 2.77
+    px. It passed on the old frame only because a 920 wide well made sv.w*0.25
+    land on a whole number. Measured 19 December: put down on whole pixels the
+    drift is 0 on both the old frame and the 300 / 760 / 300 one, so the 0.75
+    tolerance stays exactly where it was. */
+ const L=[Math.round(sv.x+sv.w*0.25),Math.round(sv.y+sv.h*0.45)], R=[Math.round(sv.x+sv.w*0.75),Math.round(sv.y+sv.h*0.55)];
 
  /* ---- the panels exist, and stand where the well puts them ---- */
  const lay=await page.evaluate(()=>({np:bmPanN(),W:BM.W,w:BM.pan.map(p=>p.w),x0:BM.pan.map(p=>p.x0),
@@ -2076,13 +2084,23 @@ const fieldSilenceProbe=()=>{
   g.lineTo=function(x,y){path.push(['L',x,y]);return orig.lineTo.apply(g,arguments);};
   g.stroke=function(){rec.push({p:path.slice(),cap:g.lineCap,w:g.lineWidth});return orig.stroke.apply(g,arguments);};
   try{DRAW_SIG=null;draw(computeSeen());}finally{M.forEach(k=>{delete g[k];});}
-  const lh=HIT.filter(h=>h.k==='law'), groups={};
+  /* ONE RING IS ONE RADIUS TO WITHIN FLOATING NOISE, not to two printed
+     decimals. The key was d.toFixed(2), which splits a ring whose radius sits
+     on a half hundredth: on the 300 / 760 / 300 frame at 1600 the ticks stand
+     at 99.705, measured 19 December as 99.70499999999998 for seventeen of them
+     and 99.70500000000001 for four, so toFixed printed two keys, neither held
+     all 21, and the gate read runs 0 over a wheel drawing every tick. A radius
+     within 1e-6 of a ring already seen joins it, the same 1e-6 the direction
+     test above already uses, so two real rings are still two. */
+  const lh=HIT.filter(h=>h.k==='law'), groups={}, rings=[];
+  const ringOf=(w,d)=>{for(const q of rings)if(q.w===w&&Math.abs(q.d-d)<1e-6)return q.k;
+   const k=w.toFixed(3)+'@'+d.toFixed(2)+'#'+rings.length; rings.push({w:w,d:d,k:k}); return k;};
   lh.forEach(h=>{const a=(h.a0+h.a1)/2,ux=Math.cos(a),uy=Math.sin(a);
    rec.forEach(s=>{
     if(s.p.length!==2||s.p[0][0]!=='M'||s.p[1][0]!=='L'||s.cap!=='round')return;
     const dx=s.p[0][1]-h.cx,dy=s.p[0][2]-h.cy,d=Math.hypot(dx,dy);
     if(!d||Math.abs(dx/d-ux)>1e-6||Math.abs(dy/d-uy)>1e-6)return;
-    const k=s.w.toFixed(3)+'@'+d.toFixed(2);
+    const k=ringOf(s.w,d);
     (groups[k]=groups[k]||{})[h.j]=Math.hypot(s.p[1][1]-s.p[0][1],s.p[1][2]-s.p[0][2]);});});
   const whole=Object.keys(groups).filter(k=>Object.keys(groups[k]).length===lh.length);
   return {targets:lh.length,runs:whole.length,lens:whole.length===1?lh.map(h=>groups[whole[0]][h.j]):null};};

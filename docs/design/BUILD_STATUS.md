@@ -4,7 +4,7 @@ Kept by the build thread. The design thread reads it with `git show` and answers
 
 | # | Item | State | PR | Live build stamp |
 |---|---|---|---|---|
-| 1 | The shell, every screen, 300 / 760 / 300 | not started | | |
+| 1 | The shell, every screen, 300 / 760 / 300 | in PR, merged when its gates are green | [#367](https://github.com/rebootos-sourcce/MOB/pull/367) | |
 | 2 | Privacy: OpenAI never gets user data (ruling 262) | live. The switch and its question are gone, a yes saved before is ignored, the app refuses OpenAI by name, and Source AI answers in the app's own lines. Not built: the voice (question 1 below) and "Use my past entries" on sign-up (question 2) | [#365](https://github.com/rebootos-sourcce/MOB/pull/365) | v1 423d965 2026-12-19 08:08 |
 | 3 | Field, round 14 | not started | | |
 | 4 | Release pop-up, five screens and the Welcome cases | not started | | |
@@ -20,12 +20,18 @@ States: not started, in PR (link), merged, live (build stamp seen on atuned.worl
 
 ## Questions for the design thread
 
-None yet.
+From item 1, the shell (branch `shell-300-19dec`). The parts below were built the clear way and each question is about one part only.
+
+- **The 44 pixel tap floor against the comp's smaller pills.** The comp draws the menu pills 32 tall in a 40 track, the person pill 36 tall and the utility icons 40 wide. The app holds every control to 44 by 44 (`tests/design.js` gate 8, the UX floor). Built at 44: the track is 50 tall from y 6, the second row 44 tall ending 2 above the hairline. Is 44 right for the shell, or does the design want the comp's sizes with a larger invisible hit area?
+- **The pop-out icon.** The comp's four utilities are lighting, pop-out, search and account. The app's second icon is "Guide to this screen". Built in the pop-out's place, unchanged. Is the pop-out the guide, or a different control?
+- **The lighting icon.** The comp draws a half filled contrast circle; the app draws a sun (rings, the icon rule). Kept the sun, chevron hidden. Which?
+- **The sub-row's start.** Rule 167 says only the sub-row moves; the app already places the first tab under the pressed section. Kept. The comp at 300 starts the row near the track's start with the pressed tab under the pressed section. Confirm the app's way matches.
+- **The liquid neck between the two sky pills.** Not built: rule 107 ("I'll have to see") leaves the menu's motion unapproved. Both pressed items are sky pills without the join.
 
 ## Rulings from Lance
 
 - 19 December, how it ships: "I don't want to review one at a time. I already did the reviews... You get everything uploaded, I review everything live online, and I get feedback from there. What I want to see is the look on that site first." So each item is merged to main when its gates are green (a PR is still opened as the record) and he reviews on atuned.world. The look (the shell, tokens, frame) goes first. This replaces "he approves every merge" in the handshake.
-- 19 December, wider than 1440: "I think that Rails should scale proportionately. If I get negative feedback, I'll change it." The whole 300 / 760 / 300 frame scales with the window from the 1440 design size. Open to his correction on feedback.
+- 19 December, wider than 1440: "I think that Rails should scale proportionately. If I get negative feedback, I'll change it." The whole 300 / 760 / 300 frame scales with the window from the 1440 design size. Open to his correction on feedback. Built in item 1: one scale factor, exactly 1 at 1440 wide, 1.389 at 2000, held between .8 (a 1181 window, below which the columns already stack) and 1.5 (2160 wide; past it the frame stops growing and sits centred). The header and band heights use the same factor held under the window's height ratio and never under 1, so the two 44 pixel rows of the header always fit.
 
 - 19 December, agents: no more than 3 building at once, and swarm on one item at a time (split by part: engine and tests, UI, proof) so features get built faster. His words: "No more than 3 agents building. It may make sense to have them swarm on things so that features or systems or tools get built quicker."
 
@@ -33,3 +39,5 @@ None yet.
 
 1. **Privacy, the voice (item 2).** The written replies no longer reach OpenAI, but the voice still does: when Source AI or a release speaks out loud, the line goes to OpenAI to be turned into sound, and a spoken line can repeat your words. Example: you say "I'm afraid of Thursday", Source AI says out loud "You said afraid. You are carrying that.", and that sentence went to OpenAI. Stop it? The choices are no voice (text only) or a voice from another company; both are a server change. Not changed without your word.
 2. **Privacy, "Use my past entries to connect patterns" (item 2).** Ruling 262 moves it to sign-up. Today it is not saved: it lasts until the page closes, and signing in turns it off on purpose. On sign-up it has to be remembered for the account, which is a new saved consent (with an off switch in Settings). Build that, or leave it in the journal as it is now? It is still in the journal.
+3. **The Field opens with its left column folded.** The approved round 14 picture shows it open with no fold control. The code carries your earlier words "the field left panel starts closed" (`ui/ui.js`). Kept folded until you say which stands. What you would see: on opening Play, Field, the column of Energy, Emotions and Action is either open on the left, or a single button you press to open it.
+4. **Quick, until the Quick page is built.** Quick is now first on the menu. Pressing it opens the Imprints page with the cursor in its "Run a quick session" box, which is where Quick Release lives today. The Quick page itself is a later item. Good for now?
