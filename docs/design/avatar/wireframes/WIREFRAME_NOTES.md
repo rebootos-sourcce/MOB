@@ -1,90 +1,89 @@
 # Avatar wireframes: notes
 
-19 December, second pass. Nine frames at 1600 by 1000 in `avatar-wireframes.html`, one PNG per frame beside it (`01-blank.png` to `09-summary-pages.png`). Redrawn to the layout he directed on 19 December and every ruling at the end of `../AVATAR_OPEN_QUESTIONS.md`. Shots of the real Summary page, the real Avatar page and the real Insight reading pager are in `ref/`. Greys and the one accent are placeholders, not art direction.
+19 December, third pass. Ten frames at 1600 by 1000 in `avatar-wireframes.html`, one PNG per frame beside it. Redrawn to every ruling in `../AVATAR_OPEN_QUESTIONS.md`, later entries over earlier. Shots of the real Summary page, the real Avatar page and the real Insight reading pager are in `ref/`. Greys and the one accent are placeholders, not art direction. Body wireframe style kept.
 
-Frames: 1 blank new avatar, 2 loaded, 3 after a release, 4 ideal self setup, 5 a trait becomes a ritual, 6 the loop, 7 what blocks the avatar, 8 a Complete avatar kept, 9 Summary page by page.
+Frames:
 
-## The layout he directed, as drawn
+1. `01-blank.png`: blank new avatar, Source AI's first question.
+2. `02-loaded-whole.png`: loaded, seats closed with rings, Throat held, Whole selected, Summary on Celestial.
+3. `03-crown-open.png`: Crown open (tags then challenges), Summary showing Crown.
+4. `04-after-release.png`: after a release, the Solar plexus point and ring step flash once.
+5. `05-ideal-self-setup.png`: ideal self setup in the Source AI strip, Keep, Change, Drop.
+6. `06-trait-to-ritual.png`: a trait turned into a ritual, one from own setup, one from the Compass, three challenges each.
+7. `07-day-history.png`: a past day, the day control, and the five history views plus Archive (insets).
+8. `08-whole-pages.png`: Whole's ten pages side by side, each tagged against the real Summary.
+9. `09-loop-blocking.png`: the loop, and the sniffer's raised blocking patterns.
+10. `10-complete-versions.png`: a Complete avatar and past versions.
 
-- **Left rail, top:** Harmonics and Boundary as two icon-only buttons, styled like the Body lens buttons. One lit or none.
-- **Left rail, below:** seven seat tags, Crown at the top to Root at the bottom, in body order. Each tag: the seat symbol inside its ring, the seat name, the traits on that seat in the person's own words, a small source mark per ritual, and a small loop ring.
-- **The seat ring:** three arcs, one per challenge. Each arc is drawn as five steps, one per level. The ring is full when all three challenges are done. No percent, no streak, no decay.
-- **Held:** a stopped ritual keeps its ring as it was. Drawn with a dashed tag edge, a pause mark beside the name, and the ring steps in grey (Throat in frame 2).
-- **Centre:** the avatar alone. Points glow brighter as their seat fills. After a release the changed point flashes once (frame 3). No torus, Auric field, Energy body, Kundalini, masks, Layers ring or caption.
-- **Right rail:** the Insight panel. Source AI on top, Summary under it on every frame (ruled 19 December: "I think a summary should go in the insight panel").
-- **Source AI:** one question per turn, five at most in the first pass (five turn dots, no number). Offers one trait at a time quoting the person, with Keep, Change, Drop. Nothing lands on a seat unless Keep. Its lines carry the one shared mark, icon plus colour. The person's words are unmarked.
+## What is drawn, by ruling
 
-## Summary as its own breakdown (frame 9)
-
-What today's Summary page shows (shots in `ref/`, profile 3 loaded and blank):
-
-- Name and full name at the top.
-- A Source AI button and its conversation under the name.
-- One long Reading in four parts: the blueprint you were born on, what is actually running, the load held above the line, which way your energy leans (including which avatar traits are not passing).
-- Left rail, Root energetics: born, sun, moon, rising, year, life path, expression, soul urge, personality, birthday, maturity, profile, personality gate, design gate, gene key, root, domain, first and second archetype.
-- Right rail: the Insight panel with Chain rows and "Nothing selected".
-- Blank: a Coherence chip and four doors (Write what happened, Read nine sentences, Go year by year, Say who you are becoming).
-- The Avatar page's own Summary section adds Whole, Held and Lead.
-
-How it is drawn: Summary pages in the Insight panel, one page on screen at a time, ring dots under it, back and forward at each end, the same way the Insight reading pages (`insPagerHtml`, one ring per page, pips under a ring for a page that runs over more than one screen).
-
-- Page 1 Today: Whole, Held, CQ toward 100. Kept from the Avatar Summary section.
-- Pages 2 to 5 Blueprint, Running, Load, Leaning: kept. Each part of the long Reading becomes its own page.
-- Page 6 Root energetics: kept, moved. The nineteen facts that sat in the Summary page's left rail, one page over three screens (pips under its dot).
-- Page 7 Loop: new.
-- Page 8 Chain: new. Your ideal, rituals, release, sniffer, lit as the chain moves.
-- Blank state: Where to start (Coherence and the four doors) and Root energetics. Kept.
-- Source AI talk: kept, merged with Insight's own Source AI at the top of the panel.
-- Name and full name: kept, in the Summary header (drawn as a grey bar).
+- **Left rail top row:** Harmonics and Boundary, one button each, across the full width of the rail. One lit or none.
+- **Seat list:** Whole, then Crown, Third eye, Throat, Heart, Solar plexus, Sacral, Root. Closed row: symbol in its ring, the name, the unfurl mark. Open row: tags (traits in their words, unmarked), then each ritual's three challenges, five level dots each. Any number open at once.
+- **Seat ring:** three arcs, one per challenge, five steps each. A held ritual keeps its last state: dashed row edge, pause mark, grey steps. No percent anywhere.
+- **The rail drives Summary:** Whole selected shows the normal Summary (frames 1, 2, 4, 5, 7, 9, 10). A seat selected shows that seat (frames 3, 6). The selected row is lit and named in a chip in the Summary header.
+- **Summary:** one panel, one word. Header, then the day control, then the Source AI strip, then one page, then one row of dots.
+- **Day control:** previous day, the day, next day, a calendar for the views. On a past day: the date, a lock (the reading is fixed), and Today to jump back.
+- **History views (TDD section 15):** Today, 7 days, 30 days, 90 days, Since beginning, in the calendar.
+- **Archive (lean, his words "Maybe we keep a year's worth and then archive the rest"):** a year of days live; older days archived, kept, opened from Archive under the five views. Since beginning reads the archive too.
+- **Whole's pages:** Start (blank only), Today, Celestial, Psychospiritual, Stack, Body, Energy, Blueprint, Loop, Path. No Running page, no masks. Chain renamed Path.
+- **Dots:** one row, pips only under Celestial (the one page that runs over), each dot named on hover and tap (frame 2). Arrow keys and the remembered page are tagged in the margin.
+- **Source AI:** a strip at the top of Summary, never a page. One question per turn, five turn dots in the first pass, no number. Traits one at a time with Keep, Change, Drop. Folds to one line when it has nothing to ask.
+- **The one mark:** Source AI's lines, every Reading paragraph included, carry the icon plus colour. Their words and plain facts are unmarked.
+- **Copy:** "Read your sentences", "Release", no printed explaining captions, CQ shown as a value with no ceiling.
+- **Centre:** the avatar alone.
 
 ## Team picks (ship flagged unless he answers)
 
-- **Boundary joins Harmonics in the top row.** He said "we're going to move the boundary". Read as moving it off the stage with Harmonics.
-- **Harmonics is one button for now.** If it means several (signature, play, timeline), they join the same row.
-- **Two rituals on one seat are two rings,** one inside the other, each with its own three arcs. Third eye in frame 2 has one from their own setup and one from the Compass.
-- **The source mark is a compass for the Compass and a person for their own setup,** small, under the words, named on hover and tap (frame 5).
-- **A point's glow follows its seat's first ring.** An empty seat stays unlit.
-- **An opened seat tag lists its rituals under it:** ritual name, then its three challenges, five level dots each. The other tags fold to one line meanwhile (frame 5).
-- **Example challenges are placeholders:** "Ten pages a night, Twenty pages a night, Finish one book" for the own ritual, "Notice one thing, Say it out loud, Write it down" for an invented Compass ritual "Name what you notice". Each ritual writes its own three.
-- **Source AI's proposed seat shows on the figure** as a dashed ring in its colour until Keep (frame 4).
-- **The loop sits small on every seat tag and large as Summary page 7.**
-- **What blocks the avatar:** Source AI names the top pattern; three raised patterns are listed with the seat and the words each one blocks; Release first. Blocked tags and points get a red notch (frame 7).
-- **Whole is drawn as a ring with no number,** since no percent is allowed. CQ stays a number with a bar toward 100.
-- **Complete keeps a past version** (frame 8): read only band, Versions list in the Insight panel, the monthly look asked by Source AI. Old pick, still not ruled.
-- **Lead is dropped from Summary.** Masks have left the page.
+- **Harmonics and Boundary carry a word beside the symbol,** since the row now runs full width.
+- **Whole's ring is seven arcs, one per seat,** each lit as far as that seat's first ritual.
+- **Whole opened lists every kept trait with its seat symbol** (frame 5). What Whole holds when open is still to confirm, since pressing it shows the plain Summary.
+- **A seat's Summary has four pages:** Today (its ring large, its tags, Source AI's reading of the seat today), Rituals, Charge (the addresses at that seat, a value each, no total), Patterns.
+- **The ritual source has no mark on the row.** Ruled "on hover and tap only", read strictly: hovering or tapping the ritual name says From the Compass or Your setup (frame 6). The last pass drew a small mark; it is gone.
+- **An offered ritual's challenges show in the Source AI colour, dashed, until Keep** (frame 6). Nothing lands unless Keep.
+- **Source AI's proposed seat shows on the figure** as a dashed ring in its colour until Keep (frame 5).
+- **On a past day the rail and the figure stay on today;** the seat pressed reads that seat on the past day. Marked open in frame 7.
+- **The history views sit behind a calendar button,** not as five tabs; five names do not fit across the panel.
+- **Today sits ahead of Celestial** in the dot order, as the page names were listed; Celestial leads the layers.
+- **Versions open from the read only band** on the stage (frame 10), not from Summary, since Summary is the daily reading.
+- **Example tags, rituals and challenges are placeholders.** Each ritual writes its own three.
 
-## Open (asked in the sheet, not answered)
+## Open
 
-- What does a Harmonics button change on the avatar? The UX seat's rule: a lens button means one thing, one lit or none, and changes what the figure shows. Today Harmonics opens a sound card, which does not change the figure.
-- Is a Complete avatar kept as a past version?
+- What does a Harmonics button change on the avatar? Today it opens a sound card, which changes nothing on the figure.
+- What does Whole hold when opened?
+- Is a Complete avatar kept as a past version? Old pick.
+- Does the figure follow a past day when going back?
 
 ## Conflicts with the real page
 
-- **The live Avatar page still has the Point picker, the Charge, Cleared and Held tiles, To release, Your story, Intake questions and the Mask section** in the left rail (`ref/avatar-loaded-insight.png`). The seat tags replace all of it. Where "To release", "Your story" and "Intake questions" go is not drawn; the sniffer list in the Insight panel covers the release queue.
-- **The live point picker uses the one word names** (Ground, "the root"). The frames use Root to Crown.
-- **Harmonics and Boundary are switches on the stage today,** and Harmonics opens a card under the stage. That card has nowhere to go with the stage holding only the avatar.
-- **The six moves lent from the Field are gone from the stage.** Nothing ruled them off; "the avatar by itself" did.
-- **The Summary page today holds no Whole, no loop and no chain.** "Your patterns" and the old drivers were struck on 27 November and 12 December; they are not brought back.
-- **The Summary page's left rail (Root energetics) becomes a Summary page.** On the Avatar page the left rail belongs to the seat tags.
-- **The Summary tab still exists on the bar under Embody.** If Summary folds into the Avatar page, the tab and its integer (TAB.SUMMARY) need a decision: keep the integer, fold the surface (the Analytics precedent).
-- **The Summary Reading is one block today.** Splitting it into four pages needs the four parts to be separable in `sumStory`.
-- **Energetics is still on the tab bar** in the frames because it is there on the live page.
-- **Whole today counts every release, reframe and practice day** (`wholeOf`). The seat rings count challenge levels. The two are not wired together.
-- **The Avatar Summary section showed Whole as a percent.** The frames draw it as a ring.
+- **The live Avatar page still has the Point picker, the tiles, To release, Your story, Intake questions and the Mask section** in the left rail (`ref/avatar-loaded-insight.png`). The seat list replaces all of it; To release is covered by the sniffer list in the strip, Your story and Intake questions are not placed.
+- **The live point picker uses the one word names.** The frames use Root to Crown.
+- **Harmonics and Boundary are switches on the stage today,** and the Harmonics card has nowhere to go with the stage holding only the avatar.
+- **The real Summary page puts Root energetics in its left rail.** Here it is the Celestial page; on the Avatar page the left rail is the seat list.
+- **Psychospiritual is not on the real Summary page.** It lives in Root Energetics on the Field (30 November). Drawn new to Summary.
+- **The Reading is one long block today.** Four pages need the parts separable in `sumStory`. The "What is actually running" paragraph becomes the Stack page, not a Running page.
+- **The Summary tab still exists under Embody.** Folding it into the Avatar page needs the Analytics precedent: keep TAB.SUMMARY, fold the surface.
+- **No stored daily record exists.** `snapshot()` keeps counts, not names (TDD gap 4); history and Archive start the day it ships.
+- **Whole today counts every release, reframe and practice day** (`wholeOf`). The rings count challenge levels; the two are not wired together.
+- **The Avatar Summary section showed Whole as a percent.** Drawn as a ring.
+- **Energetics is still on the tab bar** because it is on the live page.
 
 ## Conflicts with the Body package
 
-- **The figure is shared.** The Body package keeps one renderer for both pages. The glow, flash and blocked notch drawn here are new marks on that shared figure.
-- **The lens buttons are Body's pattern on the Avatar page.** If Harmonics does not change the figure, the same look means two things across pages (one word per concept).
-- **Point colours are not drawn.** One placeholder accent for every seat; the Body package gives each point its own colour, the brief's call.
-- **The Body wireframes are a 1440 frame;** these are 1600 by 1000, matched to the live shots.
+- **The figure is shared.** The glow, flash, selected point and blocked notch are new marks on the shared renderer.
+- **The top row looks like Body's lens buttons.** If Harmonics does not change the figure, one look means two things across pages.
+- **Point colours are not drawn.** One accent for every seat; the Body package colours each point.
+- **The Body wireframes are 1440 wide;** these are 1600 by 1000, matched to the live shots.
 
 ## Conflicts with a ruling
 
-- **"Never a count against a total"** (voice): Held and CQ are numbers; CQ is drawn against 100 because the 19 December ruling makes CQ 100 the avatar's goal.
-- **Unpack every symbol:** seat meanings, source marks, loop steps and turn dots are named on hover and tap only. One hover is drawn per frame to show the pattern.
+- **"Never a count against a total":** the CQ 100 marker is gone from Today; CQ is a value. The goal of CQ 100 (19 December) is then not drawn anywhere.
+- **"Celestial first" against the page order listed:** Today comes before Celestial. Flagged above.
+- **Unpack every symbol:** meanings, ritual source, loop steps and dot names are hover and tap only; one hover drawn per frame.
+- **Whole row ruling replaced the traits pick,** yet the row still unfurls. Frame 5's open Whole is a pick, not a ruling.
 
 ## Not drawn
 
 - Phone width.
-- The hover of every symbol.
+- Every hover.
+- The 7, 30, 90 day and Since beginning views at full size (insets only on frame 7).
