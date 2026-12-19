@@ -107,6 +107,13 @@ Made 30 November from the Compass's two leftover views ("The Figure is cut, and 
 
 ---
 
+
+## 2.5 The formula the lenses draw (his words, 19 December, corrects the first draft)
+
+The first draft read the lenses from address charge only and let CQ colour the room. He corrected it: "Coherence is the entire thing. Coherence is your field. Coherence of 100 is your field without distortion. The resistance is what creates the distortion. The nervous system is neuroharmonic, the plexus system is geometric." The chain: intention goes down, integrity goes down (CQ falls), that creates SQ, the stress, which lives at an address on a plexus; DQ is the total sum of the SQ.
+
+Team's pick, open to his correction: every field lens takes TWO inputs. CQ is the whole field: how even, luminous and far reaching it is, and at 100 it is drawn with no distortion at all. SQ is where the distortion sits: the addresses on the plexus where the torus pinches, the aura thins and the shape caves in. DQ, the sum of the SQ, is shown as the one total beside the lens reading. Balance stays the painted left and right. The 11 December physics in `engine/charfield.js` stays; CQ is fed in as the overall scale (a new input to `lensState`), which is an engine change with its own gate, and the first thing to build after the fold. Recorded in DECISIONS.md, 19 December.
+
 ## 3. The model
 
 ### 3.1 Two kinds of control, and only two
