@@ -5,7 +5,7 @@ Kept by the build thread. The design thread reads it with `git show` and answers
 | # | Item | State | PR | Live build stamp |
 |---|---|---|---|---|
 | 1 | The shell, every screen, 300 / 760 / 300 | not started | | |
-| 2 | Privacy: OpenAI never gets user data (ruling 262) | not started | | |
+| 2 | Privacy: OpenAI never gets user data (ruling 262) | live. The switch and its question are gone, a yes saved before is ignored, the app refuses OpenAI by name, and Source AI answers in the app's own lines. Not built: the voice (question 1 below) and "Use my past entries" on sign-up (question 2) | [#365](https://github.com/rebootos-sourcce/MOB/pull/365) | v1 423d965 2026-12-19 08:08 |
 | 3 | Field, round 14 | not started | | |
 | 4 | Release pop-up, five screens and the Welcome cases | not started | | |
 | 5 | Quick | not started | | |
@@ -31,4 +31,5 @@ None yet.
 
 ## Questions for Lance
 
-None yet.
+1. **Privacy, the voice (item 2).** The written replies no longer reach OpenAI, but the voice still does: when Source AI or a release speaks out loud, the line goes to OpenAI to be turned into sound, and a spoken line can repeat your words. Example: you say "I'm afraid of Thursday", Source AI says out loud "You said afraid. You are carrying that.", and that sentence went to OpenAI. Stop it? The choices are no voice (text only) or a voice from another company; both are a server change. Not changed without your word.
+2. **Privacy, "Use my past entries to connect patterns" (item 2).** Ruling 262 moves it to sign-up. Today it is not saved: it lasts until the page closes, and signing in turns it off on purpose. On sign-up it has to be remembered for the account, which is a new saved consent (with an off switch in Settings). Build that, or leave it in the journal as it is now? It is still in the journal.
