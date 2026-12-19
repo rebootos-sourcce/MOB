@@ -500,3 +500,12 @@ Ruled, read as the first option (he can correct it): the funnel's first screen n
 Ruled, replacing the entry above: SEAQ is not required on the funnel's first screen, and need not be in the first few frames. It must be named before the end of the funnel, by a step that introduces it as the one that guides the person through the questions. He spoke the name as CQ; per his ruling above the voice is spelled SEAQ and CQ is the score, so SEAQ stands. This supersedes both the "First one" reading and the team pick (introduce by the first question).
 - Build implication unchanged otherwise: funnel source copy, built into funnel/dist, under the voice rules.
 - Still open after this: only the first run conflict (the 18 November first run ruling against the Ask card and the SEAQ setup pop-up).
+
+### Owner ruling, 19 December, the first run skip (his words)
+
+"Oh, so the skip run, you mean the skip button on the loading screen? That they don't see that. I'm going to have to take that skip button off. So let's keep the normal flow there. No user should be able to use that skip button. That's just a developer option only."
+
+Ruled: the first run (the onboarding sheet, ui/onboard.js with engine/data/onboarding.js) runs normally for every new person, its Ask card and starting points included. No person can skip it; skipping is a developer option only, a switch no person sees. This reverses the 18 November change that made loginEnter (ui/login.js) mark every new profile onboarded and skip the sheet, named once. The funnel checkpoints selectedGroundId and tutorialCompleted, sent from inside the sheet, come back on.
+- Team pick, not a ruling: every skip a person can see on the first run goes (the loading screen skip and the sheet's own Not now and story Skip); replay stays in Account.
+- Unchanged: a record from the quiz link still arrives onboarded through pImport (23 October).
+- This closes the last open question. Nothing on the Avatar page is waiting on him.

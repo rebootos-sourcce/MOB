@@ -77,6 +77,7 @@ All 19 December 2026 unless dated otherwise. "Lean" means he hedged ("I think", 
 | 44 | The person answers SEAQ's questions by speaking; SEAQ listens | Asked whether a person taps a word or speaks and SEAQ works it out: "By speaking." Confirmed the same day: "by listening" | 12 draws tap words and needs a redraw (section 8) |
 | 45 | No starting over. One avatar continues; nothing is reset or replaced; a finished setup is a state of that avatar, not a saved copy | Asked whether a Complete avatar is kept as a read only past version when a new one starts: "Not starting with there's no starting over. Your data stays with you." Then: "I said you. There's only one avatar." | 10 draws past versions and needs a redraw (section 8) |
 | 46 | SEAQ is named before the end of the funnel, not on its first screen and not in its first few frames, by a step that introduces it as the one that guides the person through the questions. He spoke the name as CQ; the voice is spelled SEAQ (ruling 30). Supersedes his earlier "First one." (read then as the first screen) and the team pick | "It doesn't need to be the first screen. CQ needs to be named before the end of the funnel. It doesn't need to be in the first few frames. Something that introduces CQ as CQ is going to guide you through the questions." | Not drawn |
+| 47 | The first run runs normally for every new person, its Ask card included; no person can skip it; skipping is a developer option only. Reverses the 18 November skip, named once | "Oh, so the skip run, you mean the skip button on the loading screen? That they don't see that. I'm going to have to take that skip button off. So let's keep the normal flow there. No user should be able to use that skip button. That's just a developer option only." | Not drawn |
 
 Superseded the same day and not to be built: the Auric field growing with Whole; a static ring; an icon change or open gap ring; a prompt line that arrives by itself; "CQ" as the voice's name; the Loop and Path pages; the Running page listing only the loudest patterns; whole-person traits on the Whole row; Harmonics as an Avatar button; four tap words as the way to answer; past avatar versions and a fresh blank avatar.
 
@@ -94,6 +95,7 @@ Steps are small (S, a day or less), medium (M, a few days) or large (L, a week o
 | S4 | Seven point names: `AV_AREAS` `nm` becomes Root, Sacral, Solar plexus, Heart, Throat, Third eye, Crown; his seven meanings go into `engine/data/gloss.js` and are reached with `unp()` or `unpAttr()`; the `about` captions are not printed | `ui/avatarui.js`, `engine/data/gloss.js` | none | grep the avatar tests for Meaning, Clarity, Speech, Love, Drive, Pleasure, Ground; `tests/unpack.js`; `tests/nocaption.js` |
 | S5 | Top row: Questions and Boundary as left rail buttons built like Body's lens buttons. Questions opens the existing questions (`#iqbody`, `ui/intakeui.js`) as they are today; Boundary opens the existing Boundary view | `ui/avatarui.js` | none | `tests/avatarpurpose.js`, `tests/avstage.js` (`data-avsub`) |
 | S6 | Summary child host `#insum` beside `#insight` inside `#insdisp`, never inside `#insight`, plus a two-way switch (Whole shows Summary, a seat shows its reading). Created at run time from `avAiPaint` so no held file moves; if the design thread wants the host in `shell/body.html`, that is their file | `ui/avatarui.js` | none, or `shell/body.html` **held** | `tests/insightrail.js` where it expects the Avatar's question in `#insight` |
+| S7 | The first run comes back for every new person (ruling 47). `loginEnter` in `ui/login.js` has, since 18 November, marked `CURP.ui.onboarded` and skipped the sheet; it opens the onboarding again (`obOpen`, `ui/onboard.js`, steps in `engine/data/onboarding.js`), Ask card and its starting points included. The loading screen's skip (`#devskip`, the capture listener in `ui/panels.js`) is shown to no person and stays only as a developer switch not visible to users (form not decided: a dev flag, a query switch or a browser store switch). The funnel checkpoints `selectedGroundId` and `tutorialCompleted`, sent from inside the sheet, come back on. A quiz record still arrives onboarded through `pImport` (23 October), unchanged unless he says otherwise | `ui/login.js`, `ui/onboard.js`, `ui/panels.js`, `engine/data/onboarding.js` read | none | `tests/landing.js`, `tests/functional.js`, and the tests that call `loginEnter`: `tests/onboarding2.js`, `tests/gift.js`, `tests/firstrelease.js`, `tests/journey2.js`, `tests/golden.js` (it checks the two checkpoint fields), `tests/srcintro.js`; add a check that no first run skip is visible to a person |
 
 ### 3.2 Medium
 
@@ -167,11 +169,7 @@ Also:
 
 ### 5.1 Still open, asked of him
 
-One question is left.
-
-| # | Question | His words, if any | Team pick | Cost |
-|---|---|---|---|---|
-| A | The first run conflict (section 6.1): which setup moment a new person meets, the onboarding, the Summary landing, or the Avatar pop-up | none | Not decided; the pop-up ships on the Avatar's first visit and the other two stay as they are until he rules | S to M |
+None. The last one, the first run conflict, was ruled on 19 December (ruling 47).
 
 ### 5.2 Smaller picks, shipping flagged
 
@@ -194,12 +192,13 @@ One question is left.
 | 14 | SeaQ or SEAQ in writing | SEAQ, as spelled on 19 December; `DECISIONS.md` (18 December) writes SeaQ and the Ritual page shows SeaQ | S |
 | 15 | A Body button in the Avatar's top row | Not decided. Named in the production brief, in no owner quote and no frame | S |
 | 16 | The daily record: composed text or inputs | Not decided (section 4) | L either way |
+| 17 | Does the sheet's own "Not now" and story Skip on single cards also go, or only the loading screen skip | Remove every skip a person can see on the first run; keep replay from Account | S |
 
-Closed on 19 December and not to be reopened: what a Harmonics button changes on the avatar (it is not an Avatar button, ruling 40); whether Boundary moves to Body (no, ruling 41); where the ritual rings go (beside each seat tag, ruling 42); where the funnel names SEAQ (before the end, as the guide through the questions, not on the first screen, ruling 46); tap or speak (speak, ruling 44); whether a Complete avatar is kept as a past version (moot, there is no starting over, ruling 45; an earlier "Do it." on the call was not an answer to it and was wrongly reported to him as a yes). A note kept for the record: `DECISIONS.md` line 2314 holds a Boundary overlay on the Compass (`ui/cone.js`) to the backlog by his own words; ruling 41 does not touch it.
+Closed on 19 December and not to be reopened: what a Harmonics button changes on the avatar (it is not an Avatar button, ruling 40); whether Boundary moves to Body (no, ruling 41); where the ritual rings go (beside each seat tag, ruling 42); where the funnel names SEAQ (before the end, as the guide through the questions, not on the first screen, ruling 46); whether a person can skip the first run (no, developer only, ruling 47); tap or speak (speak, ruling 44); whether a Complete avatar is kept as a past version (moot, there is no starting over, ruling 45; an earlier "Do it." on the call was not an answer to it and was wrongly reported to him as a yes). A note kept for the record: `DECISIONS.md` line 2314 holds a Boundary overlay on the Compass (`ui/cone.js`) to the backlog by his own words; ruling 41 does not touch it.
 
 ## 6. Conflicts with earlier rulings, named once
 
-1. **18 November, the first run skip, against the Ask card and the SEAQ setup pop-up.** The production brief names an 18 November ruling on skipping the first run. Its text was not found in `DECISIONS.md` at `f5168d593` by grep; confirm the entry before quoting it. What was found and binds: the onboarding (`ui/onboard.js`) opens once and a record from the quiz link skips it (23 October entry), and a first arrival lands on Summary once (`tabLandFirst`, 9 October). The Avatar's first visit pop-up (ruling 29) and the Ask card in Insight are a further setup moment. Open as 5.1 A; the landing routes change only with the build, held by `tests/landing.js`.
+1. **18 November, the first run skip, against the Ask card and the SEAQ setup pop-up. Resolved by ruling 47.** Since 18 November `loginEnter` (`ui/login.js`) marked every new profile onboarded and skipped the sheet, so the Ask card and its starting points never showed and the two funnel checkpoints stayed unsent. Ruling 47 reverses that: the first run runs normally for every new person and the skip is a developer option only (S7). What still binds and is unchanged: a record from the quiz link arrives onboarded (23 October entry) and a first arrival lands on Summary once (`tabLandFirst`, 9 October). The Avatar's own first visit pop-up (ruling 29) is a separate moment on the Avatar page, after the first run; `tests/landing.js` holds the routes.
 2. **27 November, the Summary ruling, against Whole.** "No What is running and no masks" (`DECISIONS.md`, the 27 November entry). Ruling 20 brings Running back as page one. Held today by `tests/psychepanel.js` D; it flips in M3, not before.
 3. **27 November, no captions, against the setup prompts.** `tests/nocaption.js` allows a question, a name, a value, a reading about the person, an empty state, a `status()` report and a data disclosure. SEAQ's two lines of information in the pop-up and its prompt ("You have a few questions ...") are new kinds of line on a surface. Build them as SEAQ's own marked lines that pass `srcLineOk`, as questions where they can be; the test's list widens only by a named, reviewed change.
 4. **6 and 11 December, masks and Harmonics on the Avatar.** The 6 December layout (silhouette left, masks right) and the 11 December Harmonics toggle on the stage are replaced: masks go to Body (ruling 5), Harmonics goes to Body as a lens (ruling 40).
@@ -243,7 +242,7 @@ Two more frames need a redraw for the same day's rulings:
 ## 10. Done checklist
 
 - [ ] Hold status confirmed with the design thread before any held file is touched
-- [ ] S1 to S6 merged, each with its gates green and a `WHATS-RUNNING.md` line
+- [ ] S1 to S7 merged, each with its gates green and a `WHATS-RUNNING.md` line
 - [ ] No layer, mask or Harmonics control on the Avatar page; the Body page still draws them
 - [ ] The seven points read Root, Sacral, Solar plexus, Heart, Throat, Third eye, Crown; meanings on hover and tap only
 - [ ] Left rail: Questions and Boundary across the top, then Whole and the seven seats, unfurling, any number open, remembered on the device
@@ -254,6 +253,7 @@ Two more frames need a redraw for the same day's rulings:
 - [ ] Questions asked by SEAQ and answered by speaking over a path that satisfies ruling 262, written through `iqAnswer`, tab 13 folded, integer unchanged
 - [ ] No start over or new avatar control anywhere; finishing setup leaves the one avatar and its history intact
 - [ ] SEAQ's mark with the pulsing red ring, still under reduced motion, until setup is finished
+- [ ] The first run opens for every new person; no skip a person can see; the developer switch hidden; `selectedGroundId` and `tutorialCompleted` sent again
 - [ ] First visit pop-up fills `pairs[].be` and `.notbe`; never returns by itself
 - [ ] Colour only when something is off, one chakra colour per seat, red for Root
 - [ ] Harmonics opens from the Body page's left rail as a lens
