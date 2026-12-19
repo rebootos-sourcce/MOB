@@ -460,3 +460,9 @@ These are the calls a stronger model, or the owner, should recheck first. Everyt
 5. **Overlays at 40 percent under a lens (4.2, Q3).** Three seats, three answers.
 6. **One panel under a lens (4.2).** Read from the comp's own one panel spec line; check it against the comp opened in a browser.
 7. **The still room (4.5).** The bench is node arithmetic with a stub canvas, not a browser paint. Re-measure before treating the live drift as closed.
+
+## 2.6 The fields radiate (owner ruling, 19 December)
+
+His words: "When I think about the body as an object, I think about it as a volume that is emanating energy. The core of our being is a point, it radiates out. The nervous system is like an antenna, it radiates out... the math that I was using for the shape of the field is an inverse square law. So it should be circular, but it should be distorted wherever the plexus are collapsed or the nerves are collapsed... purely computational. Driven by the SQ... there's a clamp so that it reaches near the edges of the center column."
+
+Spec: Auric field and Toroidal field are drawn from the core outward. Strength falls as 1/r squared, so the rings sit at r = R1 x sqrt(k). Clear field is a circle. Each collapsed plexus or nerve (its SQ) dents the radius at that bearing. Nothing is hand-drawn per state. The drawing is clamped near the edge of the centre column. Lens row: four buttons across the top of the left rail.
