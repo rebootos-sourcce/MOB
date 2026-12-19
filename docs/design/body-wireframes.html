@@ -180,6 +180,12 @@ function toolsRail(lens,nerves){let g=rect(0,0,300,790,{rx:12,stroke:'var(--soft
  if(nerves==='rail'){g+=txt(18,y+16,'The stack',{size:13,mut:1});['Nerve','Plexus','Complex','Hyper','Super'].forEach((k,i)=>g+=iconBtn(18+i*55,y+26,k,k==='Plexus'));
   g+=`<line x1="18" y1="${y+82}" x2="282" y2="${y+82}" stroke="var(--soft)" stroke-width="2"/>`+iconBtn(18,y+94,'Masks',false)+txt(74,y+122,'Masks, apart from the stack',{size:12,mut:1});
   y+=150;g+=`<line x1="18" y1="${y}" x2="282" y2="${y}" stroke="var(--soft)" stroke-width="2"/>`;}
+ if(nerves==='stack'){const names=['Super complex','Hyper-complex','Complex','Plexus','Nerve'];
+  g+=txt(18,y+16,'The stack',{size:13,mut:1});
+  names.forEach((n,i)=>{const on=n==='Plexus';const w=180+i*21, x0=18+(264-w)/2, yy=y+28+i*40;
+   g+=rect(x0,yy,w,36,{rx:8,fill:on?'var(--accent-soft)':'none',stroke:on?'var(--accent)':'var(--line)',sw:on?3:2})+txt(150,yy+23,n,{size:14,anchor:'middle',w:on?600:400})});
+  g+=`<line x1="18" y1="${y+236}" x2="282" y2="${y+236}" stroke="var(--soft)" stroke-width="2"/>`+rect(18,y+248,264,36,{rx:8})+txt(150,y+271,'Masks',{size:14,anchor:'middle'});
+  y+=300;g+=`<line x1="18" y1="${y}" x2="282" y2="${y}" stroke="var(--soft)" stroke-width="2"/>`;}
  g+=txt(18,y+28,NAMES[lens]+' tools',{size:13,mut:1});
  TOOLS[lens].forEach((n,i)=>g+=pill(18+(i%2)*134,y+40+Math.floor(i/2)*44,126,n));
   g+=pill(18,730,126,'Front')+pill(152,730,126,'Back');
@@ -202,6 +208,7 @@ add('s1',frame('torus',true),'Toroidal field, distorted',false,'Current, loop an
 add('s1',frame('lr',true),'Balance',false,'Paint and read left and right');
 add('s1',frame('ebody',false,{masks:true}),'Masks on, over the Energy body',false,'A map inside the body: each mask a colour that pools where its strength sits, brighter where stronger, with contour rings round the strongest');
 add('s2',frame('aura',true,{nerves:'rail'}).replace('viewBox="0 0 1440 900"','viewBox="0 100 1070 800"'),'A. Four lens buttons across the top of the left rail, then the five icons, then the tools',true,'They keep working with every lens');
+add('s2',frame('aura',true,{nerves:'stack'}).replace('viewBox="0 0 1440 900"','viewBox="0 100 1070 800"'),'D. The stack drawn as a stack, instead of five icons',false,'Super complex on top, nerve at the base, the lit one is where you are');
 add('s2',frame('aura',true,{nerves:'none'}).replace('viewBox="0 0 1440 900"','viewBox="0 100 1070 800"'),'B. The five icons live only in the Energy body lens');
 add('s2',`<svg viewBox="0 0 760 120">${topNav('ebody',10)}<g transform="translate(0,66)">${pill(10,0,126,'Top')}</g>${txt(150,90,'Top as a fifth button, not picked',{size:13,mut:1})}</svg>`,'C. Top comes back as a fifth button','', 'Not picked, the Compass already shows it');
 ['ebody','aura','torus','lr'].forEach(l=>{

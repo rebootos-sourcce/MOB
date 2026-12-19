@@ -521,3 +521,7 @@ Correction to the aura wording ruling (owner, 19 December, by voice, "Yes" to th
 ## Tools capped at two per lens (owner answer "Sure", 19 December)
 
 Two tools per lens and no tool panel, which takes the left rail from about 17 choices to about 12. The pairs drawn are the team's pick and flagged as placeholders: Energy body Registers and Flow; Auric field Layers and Spots; Toroidal field Current and Poles; Balance Paint and Erase. The cut tools (Charge, Pain, Inner, Middle, Outer, Loop, Right, Left) are not lost: the build decides which move into the right rail summary or the overlay row.
+
+## Stack as a stack (owner request, 19 December)
+
+His words: "Instead of icons, let me see a view of them with them stacked." Drawn as option D in the wireframes: five stacked slabs in the left rail, Super complex on top down to Nerve at the base, each wider than the one above, the lit slab is where the person is, Masks apart below. Not yet ruled over the five icons; it is shown beside them for his pick.
