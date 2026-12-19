@@ -436,3 +436,8 @@ Resolves the collision above: red is not a free alert colour, it is Root, and Ro
 - Rule: a thing that is in line gets no colour. Colour is a signal that a seat has something off or waiting.
 - Team pick, flagged: at rest every seat tag and notch is neutral. A seat takes its chakra colour only while it has something waiting or blocked. The SEAQ ring stays red (warning = Root) and pulses until setup is done. A blocked pattern shows its notch in the colour of the seat it blocks (a Root block reads red; a Heart block reads Heart green).
 - Frames 9 and 11 are updated to match.
+
+### Owner answer, 19 December (his word)
+
+Asked: a seat that is both blocked and has something waiting, one colour or two? His answer: "One."
+- One colour per seat: the seat's own chakra colour. The SEAQ ring stays red on its own, separate from any seat. Wireframes already draw it this way.
