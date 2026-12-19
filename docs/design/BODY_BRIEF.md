@@ -466,3 +466,7 @@ These are the calls a stronger model, or the owner, should recheck first. Everyt
 His words: "When I think about the body as an object, I think about it as a volume that is emanating energy. The core of our being is a point, it radiates out. The nervous system is like an antenna, it radiates out... the math that I was using for the shape of the field is an inverse square law. So it should be circular, but it should be distorted wherever the plexus are collapsed or the nerves are collapsed... purely computational. Driven by the SQ... there's a clamp so that it reaches near the edges of the center column."
 
 Spec: Auric field and Toroidal field are drawn from the core outward. Strength falls as 1/r squared, so the rings sit at r = R1 x sqrt(k). Clear field is a circle. Each collapsed plexus or nerve (its SQ) dents the radius at that bearing. Nothing is hand-drawn per state. The drawing is clamped near the edge of the centre column. Lens row: four buttons across the top of the left rail.
+
+## 2.7 Balance and Masks are drawn on the body (owner ruling, 19 December)
+
+Balance: no side bars. The body itself is shaded left and right, heavier where more is held, even when balanced. Masks: colourised inside the body, "almost like a map where their strengths are coming from". Each of the seven masks is one colour that pools where its strength sits on the body, brighter and wider where stronger, with contour rings round the strongest. Strength per mask comes from the person's own reading, never a fixed picture.
