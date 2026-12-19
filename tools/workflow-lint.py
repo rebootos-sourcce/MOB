@@ -139,6 +139,7 @@ BROWSER = {
     'source-alpha-flow': ('node tests/source-alpha-flow.js', 20),
     'practitioner':  ('node tests/practitioner.js', 20),
     'release-screen': ('node tests/release-screen.js', 20),
+    'releaseflow':   ('node tests/releaseflow.js', 20),
 # the Avatar Purpose view with its rails removed and Archetype hidden, 18
 # November (tests/avatarpurpose.js). Real Chromium gate, already wired into
 # deploy.yml's gates-browser matrix; this entry is the registry half R2 needs.

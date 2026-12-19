@@ -368,7 +368,7 @@ function avhBind(host,st){
   var d=avhNext(st); if(!d||d.k!==go.dataset.avhnext)return;
   avhStop('release');
   if(d.rit){if(typeof setTab==='function')setTab(TAB.RITUAL); return;}
-  if(typeof relPick==='function'){relPick([d.i]); avWatch(null);}};
+  if(typeof relOpen==='function'){relOpen([d.i]); avWatch(null);}};
  var no=q('[data-avhno]');
  if(no)no.onclick=function(){AVH.no[no.dataset.avhno]=1; renderAvatar();};}
 

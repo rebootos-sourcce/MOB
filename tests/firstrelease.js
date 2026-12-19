@@ -139,10 +139,10 @@ async function runFrom(page,beginSel){
  if(await page.$('#relbegin'))await page.click('#relbegin');
  await page.waitForFunction(()=>RUN.phase==='done'&&RUN.cool>=COOLING.length,null,{timeout:150000}).catch(()=>{});
  await page.waitForTimeout(120);
- const rest=await page.evaluate(()=>!!document.getElementById('relrest'));
- /* past the two minute floor, so Skip is pressable */
- await page.evaluate(()=>{if(RUN.settleAt){RUN.settleAt-=REL_REST_FLOOR_S*1000;relSecond();}});
- if(rest){await page.click('#relrest'); await page.waitForTimeout(200);}
+ /* the approved pop-up's Rest has Done and no Skip, so the rest is run out
+    and the results draw themselves */
+ await page.evaluate(()=>{if(RUN.settleAt){RUN.settleAt-=REL_SETTLE_S*1000;relSecond();}});
+ await page.waitForTimeout(200);
  const walk=await page.evaluate(()=>({said:window.__said.slice(), steps:window.__steps.slice(),
   shots:window.__shots.slice(), done:RUN.phase==='done', cool:COOLING.length}));
  await page.evaluate(()=>{ if(typeof relClose==='function')relClose(); });

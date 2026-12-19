@@ -3014,10 +3014,10 @@ function avBind(host,st,rail){
   if(R.k==='say'){avRuleTick(bb,false); return;}
   var x=st.bySeat[bb]; if(!x||!x.gap)return;
   var q=avQueue(x.gap.seat); if(!q.length)return;
-  relPick(q.map(function(n){return n.i;})); avWatch(bb);});
+  relOpen(q.map(function(n){return n.i;})); avWatch(bb);});
  /* release first, AVS4: the avatar's own order, run as it stands */
  on('[data-avfirst]',function(){var q=st.first; if(!q.length)return;
-  relPick(q.map(function(n){return n.i;})); avWatch(null);});
+  relOpen(q.map(function(n){return n.i;})); avWatch(null);});
  on('[data-avdil]',function(el){avDilemma(+el.dataset.avdil,+el.dataset.avdv);});
  avIdBind(host); if(!rail)avPurBind(host);
  if(!rail&&typeof avMaskStageBind==='function')avMaskStageBind(host);
@@ -3848,7 +3848,7 @@ function avRailPaint(st){
    if(BY[i]&&BY[i].k===AV_QUIET_K)AV.quiet={};
    renderAvatar();};});
   L.querySelectorAll('[data-avbrel]').forEach(function(el){el.onclick=function(){
-   var i=+el.dataset.avbrel; if(!BY[i])return; relPick([i]); avWatch(null);};});}
+   var i=+el.dataset.avbrel; if(!BY[i])return; relOpen([i]); avWatch(null);};});}
  if(R){R.innerHTML='<div class="avr-who">'+avIdHTML()+'</div>'+avBecRail(st);
   avBind(R,st,true);
   R.querySelectorAll('[data-avbrit]').forEach(function(el){el.onclick=function(){

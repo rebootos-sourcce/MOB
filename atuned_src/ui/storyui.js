@@ -7276,7 +7276,7 @@ function stRelPanel(){
    }
   }
   RUN.speed=2.2/(RUN.pace||1);
-  relPick(ids,storyT?{story_t:storyT}:null);
+  relOpen(ids,storyT?{story_t:storyT}:null);
   var begin=document.getElementById('relgo'); if(begin)begin.click();};
 }
 

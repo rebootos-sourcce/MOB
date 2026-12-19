@@ -360,7 +360,7 @@ console.log('=== onboarding reaches a real release, opened directly, on a fresh 
     this card, and the card arrives when they run out or are skipped. This
     gate is not here to sit through two minutes, so it skips them through the
     button a person uses, which is itself checked to be there. */
- const rested=await page.evaluate(()=>{const r=(RUN.settleAt&&(RUN.settleAt-=REL_REST_FLOOR_S*1000,relSecond()),document.getElementById('relrest')); if(r)r.click(); return !!r;});
+ const rested=await page.evaluate(()=>{const r=(RUN.settleAt&&(RUN.settleAt-=REL_SETTLE_S*1000,relSecond()),null); if(r)r.click(); return !!r;});
  ok(rested,'the run lands on the two minutes first, and they can be skipped');
  const ask=await page.evaluate(()=>{const a=document.getElementById('relask');
   return {there:!!a, text:a?a.textContent:'',
@@ -671,7 +671,7 @@ console.log('\n=== what changed: every answer kept across a reload, Skip and lea
   await page.click('#relbegin');
   await page.waitForFunction(()=>RUN.phase==='done'&&RUN.cool>=COOLING.length,null,{timeout:60000}).catch(()=>{});
   /* past the two minutes, round QH, through the button a person uses */
-  await page.evaluate(()=>{const r=(RUN.settleAt&&(RUN.settleAt-=REL_REST_FLOOR_S*1000,relSecond()),document.getElementById('relrest')); if(r)r.click();});
+  await page.evaluate(()=>{const r=(RUN.settleAt&&(RUN.settleAt-=REL_SETTLE_S*1000,relSecond()),null); if(r)r.click();});
   const pre=await page.evaluate(()=>({asked:!!document.querySelector('#relask .seg'),
    ev:((CURP.practice&&CURP.practice.evidence)||[]).length, q:(RUN.queue||[]).map(n=>n.i),
    t:(CURP.story.entries[CURP.story.entries.length-1]||{}).t}));
