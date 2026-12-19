@@ -2799,7 +2799,7 @@ function srcLandVerdicts(verdicts){
  if(STV.draftT)stDraftSave();
 }
 function srcFresh(){SRC_VERDICT_TEXT='';SRC_DQ='';SRC_DW='';SRC_DN=0;SRC_DNONE=false;SRC_LOG=[];SRC_DK=[];SRC_VET=null;SRC_VERDICTS=[];SRC_VENT=false;SRC_LISTEN_PAUSE=false;SRC_ASK_K='';SRC_FROM=0;SRC_VFIX='';SRC_VFIXT='';SRC_VK='';
- SRC_CHAT=[];SRC_CPRESS=false;SRC_CDRAFT='';
+ SRC_CHAT=[];SRC_CPRESS=false;SRC_CDRAFT='';SRC_THREADS=null;
  /* a new entry is a new conversation, so it is greeted once again and the
     short lines a press said before are free to be said */
  srcWelcomeCut();SRC_OPENED=false;SRC_WELCOME_HEARD=false;SRC_WELCOME_ATTEMPT++;SRC_SPOKEN=[];srcVoiceReconcilePeer();}
@@ -3279,7 +3279,11 @@ function srcPaint(){
      discover it on the first committed turn. */
   if(fresh&&STV.chat)srcModelProbe();
   var modelPlan=recoveryPlan||srcConversationRoute('journal','',{facts:srcModelRowFacts(turn,cur)});
-  var toModel=fresh&&(modelPlan.modelEligible&&srcModelAsk(cur,modelPlan.recovery?modelPlan.act:srcModelKindRow(turn,cur),turn,modelPlan)||startupWait&&srcModelStartupWait(cur,turn));
+  /* a thread row (engine/threads.js) goes out only as a lead: the model's
+     words in front, the thread's question after them word for word
+     (srcModelLead). Recovery writes the whole reply, so a thread is never
+     pulled on a turn it owns (srcThreadsNow) and never handed to it. */
+  var toModel=fresh&&(modelPlan.modelEligible&&!(cur.thr&&modelPlan.recovery)&&srcModelAsk(cur,modelPlan.recovery?modelPlan.act:srcModelKindRow(turn,cur),turn,modelPlan)||!cur.thr&&startupWait&&srcModelStartupWait(cur,turn));
   if(fresh&&!toModel&&(startupWait||recoveryPlan&&recoveryPlan.modelEligible)&&turn.move==='ask')srcLog(turn.why,turn.seat);
   if(fresh&&!cur.mStartup)srcModelRouteCount(toModel?(modelPlan.recovery?'recovery':'legacy'):modelPlan.reason||'route_ineligible');
   /* CQAI R04, P0-09. Every other reason a turn skips the written reply is
@@ -3704,6 +3708,28 @@ function srcPlaceAnswer(keys){
  var last=(typeof srcLatestUserTurn==='function')?srcLatestUserTurn():null;
  var ps=srcPlaceSaid(last&&last.t||'');
  return ps.words.length?ps.words[0].w:'';}
+/* THREADS, 19 December, DECISIONS.md "The questions are called threads".
+   SRC_THREADS is the session's thread state, one conversation (srcFresh
+   starts it again). threadStep is pure and keyed on the person's own turns,
+   so a repaint of the same turn gets the same answer. The page tells it
+   what the engine cannot see: a vent, listen only, Move on, a talk act, the
+   voice still capturing, another line that owns the turn, and the line
+   check this page reads every line through. */
+var SRC_THREADS=null;
+function srcThreadsNow(turn,r,quiet,plan,talk,said,good){
+ var turns=SRC_CHAT.filter(function(x){return x.w==='me';}).map(function(x){return x.t;});
+ var own=/^(clar|place|reflect|q|ask|act|open|pass|vent)\|?/.test(r.key||'');
+ var res=threadStep(SRC_THREADS||threadNew(),turns,{
+  safe:turn.move==='safe'||stSafe(), vent:turn.move==='vent'||SRC_VENT, listen:!!(SRC_LISTEN_PAUSE||quiet),
+  passed:turn.move==='pass'||SRC_PASSED, skip:turn.act==='decline_question',
+  act:!!turn.act&&turn.act!=='decline_question',
+  ask:turn.move==='ask'||!!SRC_CPRESS||!!turn.reflection||!!turn.history||own||!!good,
+  mid:!!(ST_LISTEN&&ST_LIVE&&String(ST_LIVE).trim()),
+  model:!!(STV.chat&&SRC_MODEL.recoveryReady&&srcConversationRoute('journal','',{facts:srcModelRowFacts(turn,null)}).modelEligible),
+  asked:said||[],
+  vet:function(line){return srcLineOk(line,talk)&&(!srcJournalActive(plan,turn)||srcJournalReplyAllowed(line,plan));}});
+ SRC_THREADS=res.state;
+ return res;}
 function srcChatCur(turn,heard,q,ask){
  srcTimingMark('planning');
  var identity=srcIdentityPlan(turn);
@@ -3887,7 +3913,25 @@ function srcChatCur(turn,heard,q,ask){
     (srcHeardLines reads the tag). The key stays the seat's, so the ledger
     and the body question read it exactly as before. */
  else if(ownLead&&r.q&&r.q.indexOf(ownLead)===0)r.sp='whole|'+ownLead.toLowerCase();
- r.q=srcGoodIn(r.q,turn,said,talk);
+ /* THREADS, 19 December. engine/threads.js says when one is pulled and
+    when it is let go; this hands it the person's turns and what only the
+    page knows, and puts the line in the row. Most turns it says nothing. */
+ /* the good line is rarer than a thread and ruled before it: on the turn
+    it is said, it owns the turn and no thread is pulled */
+ var qGood=srcGoodIn(r.q,turn,said,talk);
+ var th=srcThreadsNow(turn,r,quiet,plan,talk,said,qGood!==r.q);
+ if(th&&th.line){
+  /* a pull says the person's words back first, when the listening has a
+     line for this turn it has not said before; a followup is the question
+     alone, so an answer is never met with the last turn's words again */
+  var thLead=th.kind==='pull'&&r.q&&!/\?/.test(r.q)&&/^say\|/.test(r.key||'')&&(said||[]).indexOf(r.q)<0?r.q:'',
+   thBoth=thLead?thLead+' '+th.line:'';
+  r.q=thBoth&&thBoth.split(/\s+/).length<=QC_WORDS&&srcLineOk(thBoth,talk)&&
+   (!srcJournalActive(plan,turn)||srcJournalReplyAllowed(thBoth,plan))?thBoth:th.line;
+  if(r.q===th.line)r.sp='';
+  r.key='thr|'+th.id+'|'+th.step; r.thr=th.id; r.ask=th.line; r.w='src';
+  return r;}
+ r.q=qGood;
  if(srcJournalActive(plan,turn)&&!srcJournalReplyAllowed(r.q,plan))r.q='';
  r.w='src'; return r;}
 /* THE GOOD LINE, SAID RARELY, Stage 5's better angel duty (srcGoodLine,
@@ -3923,6 +3967,9 @@ function srcAckIn(line,seat,keys,lead){
  line=String(line||'');
  if(!line||(keys||[]).some(function(k){return /^(say\|.|ask\|)/.test(k);}))return line;
  var ack=srcAck({text:srcConvText(), ledger:srcLedgerNow()},seat); if(!ack)return line;
+ /* a thread row (engine/threads.js) may have carried it in front of its
+    question, under a thr| key the test above does not read */
+ if(srcSaidBefore().some(function(x){return String(x||'').indexOf(ack)>=0;}))return line;
  /* a clause said back is the person's own words too, and the weight
     registered goes straight after it, srcChatCur's own */
  if(lead&&line.indexOf(lead)===0)return lead+' '+ack+line.slice(lead.length);
@@ -4471,10 +4518,10 @@ function srcJournalFallback(plan,turn,said){
 function srcModelRowFacts(turn,cur){
  var user=srcLatestUserTurn(), q=cur&&cur.q||'', intent=user&&srcIntent(user.t);
  return Object.assign({intent:intent&&intent.intent,consent:srcModelConsentNow(), on:SRC_MODEL.on, example:showOnly(), safe:stSafe(),
-  capped:srcModelCappedNow(), move:turn.move, act:turn.act, reflect:!!turn.reflection,
+  capped:srcModelCappedNow(), move:cur&&cur.thr?'ask':turn.move, act:turn.act, reflect:!!turn.reflection,
   recoveryReady:SRC_MODEL.recoveryReady&&SRC_MODEL.state==='ready',quiet:!!(SRC_PASSED||SRC_VENT||SRC_LISTEN_PAUSE),
   guided:!!SRC_CPRESS,history:!!turn.history,
-  said:turn.move==='ask'?!!(q&&cur.ask&&q.indexOf(cur.ask)>=0):!!q, text:user?user.t:''},srcJournalContext(user)||{});}
+  said:turn.move==='ask'||cur&&cur.thr?!!(q&&cur.ask&&q.indexOf(cur.ask)>=0):!!q, text:user?user.t:''},srcJournalContext(user)||{});}
 function srcModelKindRow(turn,cur){return srcModelKind(srcModelRowFacts(turn,cur));}
 function srcModelCarry(from,to){
  if(!from.mt)return;
@@ -5550,7 +5597,10 @@ function srcAskStepsAside(turn,heard){
  if(latest.a>0&&SRC_FROM===latest.a)return true;
  for(var i=SRC_CHAT.indexOf(latest)-1;i>=0;i--){var r=SRC_CHAT[i];
   if(r.w!=='src')continue;
-  if(/^ask\|/.test(r.key||'')||/\?\s*$/.test(r.q||''))return true;
+  /* a thread's question (engine/threads.js, key thr|) has had its answer
+     by now, and a seat the walk counted is asked over it: the thread
+     closes that turn, so the two never run as an interview */
+  if(/^ask\|/.test(r.key||'')||(/\?\s*$/.test(r.q||'')&&!/^thr\|/.test(r.key||'')))return true;
   break;}
  if(/^(?:contrast|event|whole)\|/.test(srcHeardLines(false).sp||''))return true;
  /* a question already asked in this conversation is not one to ask again:

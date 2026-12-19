@@ -86,6 +86,7 @@ engine/srcmodel.js
 engine/srctalk2.js
 engine/safe.js
 engine/srcthread.js
+engine/threads.js
 engine/astro.js
 engine/birth.js
 engine/numerology.js

@@ -353,6 +353,14 @@ jobs:
       # Node only, against the engine assembled above.
       - name: the deep question bank asks, never names
         run: node tests/qbank.js 2>&1 | tee "$RUNNER_TEMP/gates/qbank.log"
+      # Threads, 19 December (engine/threads.js, DECISIONS.md "The questions
+      # are called threads"): a thread is pulled only on something the
+      # listening caught, at most one every few turns, never two at once,
+      # dropped at once on a no, a blank or a veer and never asked again,
+      # silent in a vent, a safety turn and listen only, and every line it
+      # says passes srcVetLine. Node only, against the engine assembled above.
+      - name: threads are pulled on a catch, never hammered
+        run: node tests/threads.js 2>&1 | tee "$RUNNER_TEMP/gates/threads.log"
       # Read-only capability diagnostic; fixed scenarios are not human quality ratings.
       - name: SOURCE peer capability diagnostic
         run: node tests/source-peer-capability.js
@@ -442,7 +450,7 @@ jobs:
       # A gate that lost its tests still exits 0. The floors are in
       # tests/floors.json and are raised on purpose, never lowered to get green.
       - name: floors
-        run: node tools/floors.js --self-test && node tools/floors.js engine funnel-package plan-selfgrant anatomy records relflagship quick-release-plan quick-release-response quick-release-lifecycle quick-release-native-safety capture srcline srcmodel srctalk2 torusaura chordfunc qbank
+        run: node tools/floors.js --self-test && node tools/floors.js engine funnel-package plan-selfgrant anatomy records relflagship quick-release-plan quick-release-response quick-release-lifecycle quick-release-native-safety capture srcline srcmodel srctalk2 torusaura chordfunc qbank threads
 
   # The required browser gates, one job each, in parallel, each on its own
   # runner with the chromium that playwright 1.56.1 installs. CHROME carries

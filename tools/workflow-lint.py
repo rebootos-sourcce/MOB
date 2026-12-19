@@ -97,6 +97,13 @@ ROLLBACK = '8f565af'
 # only at night. ALWAYS_REQUIRED must sit in gates-browser and NIGHTLY_ONLY in
 # gates-report. The rest may move by a one line change, which this lint allows
 # without an edit here.
+# gate: command. Headless gates gates-fast must run after the engine build,
+# teed to their log and held to their floor (19 December, Source AI threads).
+FAST_HEADLESS = {
+    'qbank':   'node tests/qbank.js',
+    'threads': 'node tests/threads.js',
+}
+
 BROWSER = {
     'boot':       ('node tests/boot.js',       20),
     'collide':    ('node tests/collide.js',    20),
@@ -1566,6 +1573,17 @@ class Lint:
             self.ok(pe is not None and pr is not None and hit[0][0] > max(pe, pr), 'R5 gates-fast checks the floors before the gates have run.')
             self.floors_known('gates-fast', hit[0][1])
         self.ok(os.path.isfile(os.path.join(self.root, 'tools', 'floors.js')), 'R5 tools/floors.js does not exist.')
+        # The headless gates that hold Source AI's threads, 19 December: the
+        # bank itself and the wire that pulls from it. Each runs in gates-fast
+        # after the engine is built, tees its log, and has its floor checked.
+        for g, cmd in FAST_HEADLESS.items():
+            pg = self.teed('gates-fast', texts, re.escape(cmd) + r'\b', g + '.log', built)
+            if pg is not None:
+                fh = [a for a in fa if g in a[1]]
+                if self.ok(fh, 'R5 gates-fast does not run node tools/floors.js %s.' % g):
+                    self.ok(fh[0][0] > pg, 'R5 gates-fast checks the %s floor before the gate has run.' % g)
+                    self.floors_known('gates-fast', [g])
+            self.ok(os.path.isfile(os.path.join(self.root, cmd.split()[1])), 'R2 %s does not exist.' % cmd.split()[1])
 
     def r2_matrix(self):
         seen = {}
