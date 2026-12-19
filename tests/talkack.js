@@ -22,11 +22,24 @@
             (SRC_VOICE_KEEP) is not fetched, and every clip held is put
             there, so a reply that is one of these lines asks for nothing
 
+   TIMING ON A SLOW RUNNER, 19 December. CI failed this gate on 302 to 453
+   ms against a flat 300, and 2239 against 1500 + 600, on a build that
+   measures 109 to 130 here. The budgets are now read off the page: from
+   the moment the turn landed (srcNodSay's entry), 300 ms plus this
+   runner's own measured start of a held clip; and from the page's own
+   wait, ST_EARLY_MS plus this runner's measured timer lateness plus 300.
+   What is proved is unchanged: no request, the first sound, a second or
+   more before the reply. TALKACK_CPU=4 throttles the page to show it holds
+   on a slow runner; TALKACK_ACK_DELAY=800 holds the acknowledgement back
+   and must fail.
+
    CHECKED AGAINST THE BUILD FROM BEFORE THIS CHANGE FIRST: on main's
    8d99b53ab build it fails at ACK, by name, because there is nothing to say.
 
         NODE_PATH=<playwright> node tests/talkack.js
         ATUNED_FILE=other.html node tests/talkack.js
+        TALKACK_CPU=4 node tests/talkack.js
+        TALKACK_ACK_DELAY=800 node tests/talkack.js   (must fail)
    ============================================================ */
 'use strict';
 const path = require('path');
@@ -100,6 +113,10 @@ async function open(browser, opt) {
     await cx.addInitScript(() => { window.SRC_VOICE_STANDIN = true; window.SRC_NOD_STANDIN = true; }); }
   const p = await cx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(String(e.message).slice(0, 200)));
   p.cx = cx; p.voiced = voiced;
+  /* TALKACK_CPU=4 slows this page's CPU fourfold through the DevTools
+     protocol, the way a contended CI runner is slow, so a timing check can
+     be shown to hold there before it is trusted */
+  if (+process.env.TALKACK_CPU > 1) { const cdp = await cx.newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: +process.env.TALKACK_CPU }); }
   await p.goto(FILE, { waitUntil: 'load' });
   await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 30000 }).catch(() => {});
   await p.waitForTimeout(600);
@@ -107,29 +124,71 @@ async function open(browser, opt) {
     if (typeof OB !== 'undefined' && OB.open && typeof obClose === 'function') obClose();
     SRC_MODEL.page = { c: 'yes', by: 'Anthropic', v: 2, scopes: { utterance: true, session: false, localHistory: false, shareHistory: false }, at: new Date().toISOString() };
     setTab(TAB.STORY); render(); });
+  /* WHEN THE TURN HAS LANDED, read off the page and not off the clock the
+     test started. srcNodSay is called the moment srcTurnCommit and its
+     render return, so its entry is the turn landed; what a slow runner
+     spends committing and painting the turn comes before it and is not the
+     acknowledgement's. TALKACK_ACK_DELAY holds the acknowledgement back
+     that long after the turn landed, which is the known bad case the
+     budget below must catch. */
+  await p.evaluate(delay => {
+    const say = srcNodSay;
+    window.srcNodSay = function (v, timing) {
+      if (String(v || '').trim()) window.__nodAt = performance.now();
+      if (!delay) return say.apply(this, arguments);
+      const args = arguments; setTimeout(() => say.apply(window, args), delay); return true; };
+  }, +process.env.TALKACK_ACK_DELAY || 0);
   await p.waitForTimeout(300);
   return p;
 }
+/* how long a wait for the page to be ready may take before it is a
+   failure: liveness, not speed, so a throttled runner gets longer */
+const LIVE = 15000 * Math.max(1, +process.env.TALKACK_CPU || 1);
 const ready = p => p.waitForFunction(() => __mic.live() && !SRC_VOICE.el && !ST_HUSH && !SRC_VOICE.tail && !(window.SRC_NOD && SRC_NOD.el),
-  null, { timeout: 15000 }).then(() => true, () => false);
-const warm = p => p.waitForFunction(() => window.SRC_NOD && SRC_NOD.clips && SRC_NOD.clips.some(Boolean), null, { timeout: 15000 }).then(() => true, () => false);
+  null, { timeout: LIVE }).then(() => true, () => false);
+const warm = p => p.waitForFunction(() => window.SRC_NOD && SRC_NOD.clips && SRC_NOD.clips.some(Boolean), null, { timeout: LIVE }).then(() => true, () => false);
 const quiet = p => p.evaluate(() => { if (window.SRC_NOD) SRC_NOD.at = 0; });
+/* THIS RUNNER'S OWN START OF A HELD CLIP. The budget was a flat 300 ms from
+   the test's clock, and on 19 December CI measured 302 to 453 ms on a
+   build that measured 109 to 130 here: the runner, not the product. So the
+   page times its own media path first, one of the very clips the
+   acknowledgement holds, made into a fresh element and played silent, from
+   play() to its playing event, the same event the acknowledgement is timed
+   by. The median of five is the runner's cost of starting a sound, and
+   the acknowledgement is allowed that plus 300 ms, so what is held is
+   still "no more than 300 ms of anything but starting the sound". */
+const playCost = p => p.evaluate(async () => {
+  const src = (SRC_NOD.clips.find(Boolean) || {}).a.src, ms = [], why = [];
+  for (let i = 0; i < 8 && ms.length < 5; i++) {
+    const a = new Audio(src); a.volume = 0; a.preload = 'auto';
+    await new Promise(r => { a.addEventListener('canplaythrough', r, { once: true }); a.load(); setTimeout(r, 2000); });
+    const t = performance.now();
+    /* only a sample whose playing event fired counts: a refused play()
+       resolves at once and would read as a free start */
+    const got = await new Promise(r => { a.addEventListener('playing', () => r('playing'), { once: true });
+      Promise.resolve(a.play()).catch(e => r('refused ' + (e && e.name))); setTimeout(() => r('timeout'), 3000); });
+    if (got === 'playing') ms.push(performance.now() - t); else why.push(got);
+    a.pause(); }
+  ms.sort((x, y) => x - y);
+  return { ms: ms.length ? Math.round(ms[Math.floor(ms.length / 2)]) : -1, n: ms.length, all: ms.map(Math.round), why }; });
 /* one spoken turn: when it landed, when the acknowledgement and the reply
    first sounded, and which line was said */
 async function turn(p, text) {
   await quiet(p);
-  return p.evaluate(async text => {
+  return p.evaluate(async ([text, LIVE_TURN]) => {
     const before = window.__played.length, log0 = window.SRC_NOD ? SRC_NOD.log.length : 0;
     const t0 = performance.now(); __mic.say(text);
-    const deadline = t0 + 9000;
+    const deadline = t0 + LIVE_TURN;
     while (performance.now() < deadline) {
       const ps = window.__played.slice(before);
       if (ps.some(x => !x.ack)) break;
       await new Promise(r => setTimeout(r, 20)); }
     const ps = window.__played.slice(before), ack = ps.find(x => x.ack), reply = ps.find(x => !x.ack);
+    const at = window.__nodAt >= t0 ? window.__nodAt : null;
     return { ack: ack ? Math.round(ack.t - t0) : null, reply: reply ? Math.round(reply.t - t0) : null,
+      landed: at == null ? null : Math.round(at - t0), after: ack && at != null ? Math.round(ack.t - at) : null,
       line: window.SRC_NOD && SRC_NOD.log.length > log0 ? SRC_NOD.log[SRC_NOD.log.length - 1] : null, first: ps.length ? ps[0].ack : null,
-      row: (SRC_CHAT.filter(r => r.w === 'src').pop() || {}).q || null }; }, text);
+      row: (SRC_CHAT.filter(r => r.w === 'src').pop() || {}).q || null }; }, [text, 9000 * Math.max(1, +process.env.TALKACK_CPU || 1)]);
 }
 
 (async () => {
@@ -149,9 +208,15 @@ async function turn(p, text) {
     'I keep thinking about what I should have said back.', 'Then I drove home and could not stop shaking.',
     'My sister called and I did not pick up the phone.', 'I lay awake most of the night going over it.'];
   const runs = [];
+  const pc = await playCost(p), cost = pc.ms;
+  ok(pc.n >= 3 && cost >= 0 && cost < 1000, 'this runner starts a held clip in ' + cost + ' ms (median of ' + pc.n + ' that played, play() to playing), the measured part of the budget: ' + JSON.stringify(pc));
   for (const s of SENT) { ok(await ready(p), 'the microphone is live for: ' + s.slice(0, 30)); runs.push(await turn(p, s)); }
-  runs.forEach((r, i) => ok(r.ack != null && r.ack < 300, 'turn ' + (i + 1) + ': the acknowledgement sounds ' + r.ack + ' ms after the turn lands (under 300)'));
-  runs.forEach((r, i) => ok(r.first === true && r.reply != null && r.reply > r.ack, 'turn ' + (i + 1) + ': it is the first sound, and the reply follows at ' + r.reply + ' ms'));
+  runs.forEach((r, i) => ok(r.ack != null && r.after != null && r.after <= 300 + cost,
+    'turn ' + (i + 1) + ': the acknowledgement sounds ' + r.after + ' ms after the turn landed, under 300 plus this runner\'s ' + cost + ' ms to start a clip (' + r.ack + ' ms from the result, ' + r.landed + ' of it landing the turn)'));
+  /* and the reply is the stand-in's, held 1.5 s at the server, so an
+     acknowledgement that did not come from the page could not beat it by a
+     second however fast the runner */
+  runs.forEach((r, i) => ok(r.first === true && r.reply != null && r.reply - r.ack >= 1000, 'turn ' + (i + 1) + ': it is the first sound, a second or more before the reply at ' + r.reply + ' ms'));
   const turnTexts = p.voiced.slice(fetched).map(v => v.text);
   const LINES = await p.evaluate(() => SRC_NOD_LINES);
   ok(!turnTexts.some(t => LINES.includes(t)), 'no request is made for an acknowledgement on a turn: ' + JSON.stringify(turnTexts.filter(t => LINES.includes(t))));
@@ -247,16 +312,30 @@ async function turn(p, text) {
   const early = await e.evaluate(async () => {
     SRC_NOD.at = 0; const me = () => SRC_CHAT.filter(r => r.w === 'me').map(r => r.t);
     const n0 = me().length;
+    /* THIS RUNNER'S OWN TIMER, see playCost: the same wait on an idle
+       timer in this page, so how late a timer fires here is measured and
+       not guessed. CI measured 2239 ms against a flat 1500 + 600. */
+    const wait = typeof ST_EARLY_MS === 'number' ? ST_EARLY_MS : 1500;
+    const c0 = performance.now(); await new Promise(r => setTimeout(r, wait)); const late = Math.max(0, performance.now() - c0 - wait);
     __mic.interim('my boss yelled'); await new Promise(r => setTimeout(r, 150));
-    const t0 = performance.now(); __mic.interim('my boss yelled at me in the meeting');
-    let landed = null;
-    for (let i = 0; i < 300; i++) { if (me().length > n0) { landed = performance.now() - t0; break; } await new Promise(r => setTimeout(r, 10)); }
+    /* the turn lands at srcTurnCommit, stamped there and not polled for;
+       tA is after the interim's own result has been handled, which is
+       when the page's wait starts, and tB before it, so "never early" is
+       read from the last change and "not late" from the page's own start */
+    const commit = srcTurnCommit; let at = null;
+    window.srcTurnCommit = function () { if (at == null) at = performance.now(); return commit.apply(this, arguments); };
+    const tB = performance.now(); __mic.interim('my boss yelled at me in the meeting'); const tA = performance.now();
+    const deadline = tA + wait + 10000;
+    while (at == null && performance.now() < deadline) await new Promise(r => setTimeout(r, 20));
+    window.srcTurnCommit = commit;
     const one = me().slice(n0); const sample = SRC_TIMING.active || SRC_TIMING.samples[SRC_TIMING.samples.length - 1];
     __mic.final('my boss yelled at me in the meeting'); await new Promise(r => setTimeout(r, 100));
     const two = me().slice(n0);
-    return { landed: landed == null ? null : Math.round(landed), one, two, early: !!(sample && sample.early), wait: typeof ST_EARLY_MS === 'number' ? ST_EARLY_MS : null }; });
-  ok(early.wait != null && early.landed != null && early.landed < early.wait + 600 && early.landed >= early.wait,
-    'a held interim lands ' + early.landed + ' ms after the last word changed (ST_EARLY_MS ' + early.wait + '), not when a final comes');
+    return { fromChange: at == null ? null : Math.round(at - tB), fromStart: at == null ? null : Math.round(at - tA), late: Math.round(late),
+      handled: Math.round(tA - tB), one, two, early: !!(sample && sample.early), wait: typeof ST_EARLY_MS === 'number' ? ST_EARLY_MS : null }; });
+  ok(early.wait != null && early.fromChange != null && early.fromChange >= early.wait && early.fromStart <= early.wait + early.late + 300,
+    'a held interim lands ' + early.fromChange + ' ms after the last word changed, never before ST_EARLY_MS ' + early.wait + ', and ' + early.fromStart +
+    ' ms after the page began waiting, under ' + early.wait + ' plus this runner\'s measured ' + early.late + ' ms of timer lateness plus 300 (the result itself took ' + early.handled + ' ms), not when a final comes');
   ok(early.one.length === 1 && early.one[0] === 'my boss yelled at me in the meeting' && early.early, 'it lands as the person\'s turn, marked early in the timing ring: ' + JSON.stringify(early.one));
   ok(early.two.length === 1, 'its late final repeats nothing: ' + JSON.stringify(early.two));
   ok(await ready(e), 'the microphone is live');
