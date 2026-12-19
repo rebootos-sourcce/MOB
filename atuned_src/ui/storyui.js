@@ -3057,6 +3057,21 @@ function srcHistoryLine(row){
     passes srcVetLine or the picked line is said alone. */
  return hit.thread?' Your '+hit.thread.word+' came up in other entries, too.':'';
 }
+/* WHAT IS SAID ALOUD OF A REPLY BUILT ON EARLIER ENTRIES, 19 December,
+   ruling 262. The reply on screen may join a sentence read off the person's
+   other entries ("Your mum came up in other entries, too.") or be picked
+   from seats an earlier entry lit (usedPrior), and every spoken line goes to
+   OpenAI to be turned into sound. Those entries are the person's journal, so
+   the voice says the reply as it stood without them, the same line the
+   screen falls back to when the grant is taken away (withoutHistory,
+   srcChangeHistory), and the screen keeps the whole reply. With no history in
+   it the spoken line carries no grant to revoke. tests/voicesend.js holds it. */
+function srcVoiceOwn(row){
+ if(!row)return '';
+ if(!row.historyGrant)return row.q;
+ /* a reply that carries a grant and no line without it is not said at all:
+    silence is the safe failure, the line is still on screen */
+ return typeof row.withoutHistory==='string'?row.withoutHistory:'';}
 function srcPaint(){
  srcVoiceReconcilePeer();
  var h=document.getElementById('stsrc'); if(!h)return;
@@ -3296,7 +3311,7 @@ function srcPaint(){
   if(fresh&&!cur.mStartup&&!toModel&&modelPlan.reason==='long')
    srcModelTell('long','That turn is longer than a written reply can take. This reply is from this device.');
   if(fresh&&!toModel&&cur.q&&!cur.mp)srcTimingMark('approvedText');
-  if(fresh&&!toModel&&ST_WANT_LISTEN&&!STV.typed){var ticket=srcPeerVoiceTicket(cur); if(ticket)stSrcSpeak(cur.q,{historyGrant:cur.historyGrant,peerTicket:ticket});}
+  if(fresh&&!toModel&&ST_WANT_LISTEN&&!STV.typed){var ticket=srcPeerVoiceTicket(cur); if(ticket)stSrcSpeak(srcVoiceOwn(cur),{peerTicket:ticket});}
   /* THE ORB ACKNOWLEDGES THE MODEL'S THINKING AT ONCE, within a frame of the
      person finishing, the Apple-grade bar that there is never dead air while
      Source AI thinks. A model round trip is a real wait of seconds, so the
@@ -4348,7 +4363,7 @@ function srcModelStartupWait(cur,turn){
   // Keep the settled fallback through this repaint, then release the hold.
   // If the repaint replaced it with a deliberate new action, never speak it.
   try{srcPaint();}finally{cur.mStartup=false;}
-  if(!toModel&&ST_WANT_LISTEN&&!STV.typed&&SRC_CHAT[SRC_CHAT.length-1]===cur&&!cur.mp){var ticket=srcPeerVoiceTicket(cur);if(ticket)stSrcSpeak(cur.q,{historyGrant:cur.historyGrant,peerTicket:ticket});}
+  if(!toModel&&ST_WANT_LISTEN&&!STV.typed&&SRC_CHAT[SRC_CHAT.length-1]===cur&&!cur.mp){var ticket=srcPeerVoiceTicket(cur);if(ticket)stSrcSpeak(srcVoiceOwn(cur),{peerTicket:ticket});}
  }
  timer=setTimeout(function(){finish(true);},SRC_STARTUP_WAIT_MS);
  Promise.resolve(probe).then(function(){finish(false);},function(){finish(false);});
@@ -4662,7 +4677,7 @@ function srcModelLand(ticket,mt,r){
  /* spoken now, the line on the screen, where the offline line would have
     been spoken the moment the row was noted */
  var t2=ST_WANT_LISTEN&&!STV.typed?srcPeerVoiceTicket(row):null;
- if(t2)stSrcSpeak(row.q,{historyGrant:row.historyGrant,peerTicket:t2,kind:row.mv2?'model':'talk',modelContext:row.mCtx,voiceProbe:ticket.voiceProbe});
+ if(t2)stSrcSpeak(srcVoiceOwn(row),{peerTicket:t2,kind:row.mv2?'model':'talk',modelContext:row.mCtx,voiceProbe:ticket.voiceProbe});
  /* THE ORB STOPS THINKING WHEN THE REPLY LANDS, unless a voice is about to
     carry it. A spoken reply keeps the breath through synthesis and hands off
     to the voice's own start (ui/srcface.js think, cleared on playing), so

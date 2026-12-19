@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4703 666c2dc9d 2026-12-19 13:43"><head><meta charset="utf-8">
+<html lang="en" data-build="v4706 801988a73 2026-12-19 15:58"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -53604,6 +53604,41 @@ function srcModelStrip(text,who){
    n++; return pre+SRC_MODEL_PH.name+poss;});});
  return {text:s, removed:n};}
 
+/* THE VOICE NEVER HEARS THE NAME EITHER, 19 December, ruling 262: "They do
+   not get the user's data." The written replies were taken out that morning
+   and the voice was not: the opener srcOpen builds, "Hey, <first name>.
+   What's going on?", went to /v1/voice/synthesize as written, and the Worker
+   hands every line it is sent to OpenAI to be turned into sound. So the name
+   in a person's own greeting reached the company the ruling names, on the
+   first press of Talk, for every person who had typed a first name.
+
+   NOT srcModelStrip, ON PURPOSE. Its "[name]" is a word the model is told to
+   leave alone, and a voice reads it out: "Hey, name." So a spoken line loses
+   the name and the comma that led it in, "Hey, Lance." becomes "Hey.", a
+   possessive becomes "your", and a name opening a sentence takes its comma
+   with it. The screen keeps the name, because the name on screen goes
+   nowhere. The same word list as srcModelStrip decides when "Hope" is a
+   name. Answers {text, removed} the same way, removed being what the gate
+   (tests/voicesend.js) reads. */
+function srcVoiceStrip(text,who){
+ who=who||{};
+ var s=String(text==null?'':text), n=0, L='\\p{L}\\p{M}\\p{N}';
+ srcModelNameParts(who.names).flatMap(function(w){return Array.from(new Set([w,w.normalize('NFC'),w.normalize('NFD')]));}).forEach(function(w){
+  var word=SRC_MODEL_WORD_NAMES.indexOf(w.toLowerCase())>=0;
+  var re=new RegExp('(,[ \\t]*)?(^|[^'+L+'])('+srcModelEsc(w)+')((?:[\'’]s)?)(?=$|[^'+L+'])([ \\t]*,)?','giu');
+  s=s.replace(re,function(m,lead,pre,hit,poss,trail){
+   if(word&&hit.charAt(0)===hit.charAt(0).toLowerCase())return m;
+   n++;
+   if(poss)return (lead||'')+pre+'your'+(trail||'');
+   /* "Hey, Lance." and "I hear you, Lance, and": the comma before goes with
+      the name and the one after stays. "Lance, it's late": the comma after
+      goes with it. */
+   if(lead)return trail||'';
+   return pre;});});
+ if(n)s=s.replace(/[ \t]{2,}/g,' ').replace(/[ \t]+([.,!?;:])/g,'$1').replace(/^[ \t]+/,'')
+  .replace(/^\p{Ll}/u,function(c){return c.toUpperCase();});
+ return {text:s, removed:n};}
+
 /* WHICH TURNS THE MODEL WRITES, AND WHY THE REST STAY ON THE DEVICE.
    Widened 5 December, the owner's words: "I don't want it to pick from the
    canned. I want source to be lucid and have its own identity, but to be
@@ -88323,6 +88358,21 @@ function srcHistoryLine(row){
     passes srcVetLine or the picked line is said alone. */
  return hit.thread?' Your '+hit.thread.word+' came up in other entries, too.':'';
 }
+/* WHAT IS SAID ALOUD OF A REPLY BUILT ON EARLIER ENTRIES, 19 December,
+   ruling 262. The reply on screen may join a sentence read off the person's
+   other entries ("Your mum came up in other entries, too.") or be picked
+   from seats an earlier entry lit (usedPrior), and every spoken line goes to
+   OpenAI to be turned into sound. Those entries are the person's journal, so
+   the voice says the reply as it stood without them, the same line the
+   screen falls back to when the grant is taken away (withoutHistory,
+   srcChangeHistory), and the screen keeps the whole reply. With no history in
+   it the spoken line carries no grant to revoke. tests/voicesend.js holds it. */
+function srcVoiceOwn(row){
+ if(!row)return '';
+ if(!row.historyGrant)return row.q;
+ /* a reply that carries a grant and no line without it is not said at all:
+    silence is the safe failure, the line is still on screen */
+ return typeof row.withoutHistory==='string'?row.withoutHistory:'';}
 function srcPaint(){
  srcVoiceReconcilePeer();
  var h=document.getElementById('stsrc'); if(!h)return;
@@ -88562,7 +88612,7 @@ function srcPaint(){
   if(fresh&&!cur.mStartup&&!toModel&&modelPlan.reason==='long')
    srcModelTell('long','That turn is longer than a written reply can take. This reply is from this device.');
   if(fresh&&!toModel&&cur.q&&!cur.mp)srcTimingMark('approvedText');
-  if(fresh&&!toModel&&ST_WANT_LISTEN&&!STV.typed){var ticket=srcPeerVoiceTicket(cur); if(ticket)stSrcSpeak(cur.q,{historyGrant:cur.historyGrant,peerTicket:ticket});}
+  if(fresh&&!toModel&&ST_WANT_LISTEN&&!STV.typed){var ticket=srcPeerVoiceTicket(cur); if(ticket)stSrcSpeak(srcVoiceOwn(cur),{peerTicket:ticket});}
   /* THE ORB ACKNOWLEDGES THE MODEL'S THINKING AT ONCE, within a frame of the
      person finishing, the Apple-grade bar that there is never dead air while
      Source AI thinks. A model round trip is a real wait of seconds, so the
@@ -89614,7 +89664,7 @@ function srcModelStartupWait(cur,turn){
   // Keep the settled fallback through this repaint, then release the hold.
   // If the repaint replaced it with a deliberate new action, never speak it.
   try{srcPaint();}finally{cur.mStartup=false;}
-  if(!toModel&&ST_WANT_LISTEN&&!STV.typed&&SRC_CHAT[SRC_CHAT.length-1]===cur&&!cur.mp){var ticket=srcPeerVoiceTicket(cur);if(ticket)stSrcSpeak(cur.q,{historyGrant:cur.historyGrant,peerTicket:ticket});}
+  if(!toModel&&ST_WANT_LISTEN&&!STV.typed&&SRC_CHAT[SRC_CHAT.length-1]===cur&&!cur.mp){var ticket=srcPeerVoiceTicket(cur);if(ticket)stSrcSpeak(srcVoiceOwn(cur),{peerTicket:ticket});}
  }
  timer=setTimeout(function(){finish(true);},SRC_STARTUP_WAIT_MS);
  Promise.resolve(probe).then(function(){finish(false);},function(){finish(false);});
@@ -89928,7 +89978,7 @@ function srcModelLand(ticket,mt,r){
  /* spoken now, the line on the screen, where the offline line would have
     been spoken the moment the row was noted */
  var t2=ST_WANT_LISTEN&&!STV.typed?srcPeerVoiceTicket(row):null;
- if(t2)stSrcSpeak(row.q,{historyGrant:row.historyGrant,peerTicket:t2,kind:row.mv2?'model':'talk',modelContext:row.mCtx,voiceProbe:ticket.voiceProbe});
+ if(t2)stSrcSpeak(srcVoiceOwn(row),{peerTicket:t2,kind:row.mv2?'model':'talk',modelContext:row.mCtx,voiceProbe:ticket.voiceProbe});
  /* THE ORB STOPS THINKING WHEN THE REPLY LANDS, unless a voice is about to
     carry it. A spoken reply keeps the breath through synthesis and hands off
     to the voice's own start (ui/srcface.js think, cleared on playing), so
@@ -129443,7 +129493,20 @@ function authVoiceDevice(){
  VOICE_DEV=v;
  try{ if(typeof STORE_BOUND!=='undefined'&&STORE_BOUND)STORE.set(VOICE_DEV_KEY,v); }catch(e){}
  return v;}
+/* THE ONE PLACE A SPOKEN LINE LEAVES, so the one place the name comes out of
+   it, 19 December, ruling 262. The opener ("Hey, <first name>.") went to the
+   Worker as written and on to OpenAI's speech; every caller (the Journal,
+   the Insight well, the release run, the nod) reaches the voice through
+   authVoice or authVoiceStream, so stripping here covers the ones that exist
+   and any that are added. srcVoiceStrip (engine/srcmodel.js) drops the name
+   so the line still reads aloud; srcModelStrip's "[name]" would be spoken.
+   The screen and the keep (srcVoiceKeepKey) still hold the line with the name,
+   because neither leaves the device. tests/voicesend.js reads every body. */
+function authVoiceText(text){
+ var who=srcModelWho(typeof CURP!=='undefined'?CURP:null,null);
+ return srcVoiceStrip(String(text==null?'':text),who).text;}
 function authVoice(text,style,voice,signal){
+ text=authVoiceText(text);
  // The UI offers four allowlisted OpenAI voices. Send only the name, not a model or key.
  var pick=voice||(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.voiceName)||'marin';
  if(['marin','cedar','coral','sage'].indexOf(pick)<0)pick='marin';
@@ -129499,6 +129562,7 @@ function authVoiceStreamReady(signal){
  });
 }
 function authVoiceStream(text,style,voice,signal){
+ text=authVoiceText(text);
  if(signal&&signal.aborted)return Promise.resolve({ok:false,cancelled:true,status:0});
  var pick=voice||(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.voiceName)||'marin';
  if(['marin','cedar','coral','sage'].indexOf(pick)<0)pick='marin';
@@ -144465,5 +144529,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010853046"></div>
+<div id="eof" hidden data-len="010856973"></div>
 </body></html>

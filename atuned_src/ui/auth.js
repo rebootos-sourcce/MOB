@@ -1176,7 +1176,20 @@ function authVoiceDevice(){
  VOICE_DEV=v;
  try{ if(typeof STORE_BOUND!=='undefined'&&STORE_BOUND)STORE.set(VOICE_DEV_KEY,v); }catch(e){}
  return v;}
+/* THE ONE PLACE A SPOKEN LINE LEAVES, so the one place the name comes out of
+   it, 19 December, ruling 262. The opener ("Hey, <first name>.") went to the
+   Worker as written and on to OpenAI's speech; every caller (the Journal,
+   the Insight well, the release run, the nod) reaches the voice through
+   authVoice or authVoiceStream, so stripping here covers the ones that exist
+   and any that are added. srcVoiceStrip (engine/srcmodel.js) drops the name
+   so the line still reads aloud; srcModelStrip's "[name]" would be spoken.
+   The screen and the keep (srcVoiceKeepKey) still hold the line with the name,
+   because neither leaves the device. tests/voicesend.js reads every body. */
+function authVoiceText(text){
+ var who=srcModelWho(typeof CURP!=='undefined'?CURP:null,null);
+ return srcVoiceStrip(String(text==null?'':text),who).text;}
 function authVoice(text,style,voice,signal){
+ text=authVoiceText(text);
  // The UI offers four allowlisted OpenAI voices. Send only the name, not a model or key.
  var pick=voice||(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.voiceName)||'marin';
  if(['marin','cedar','coral','sage'].indexOf(pick)<0)pick='marin';
@@ -1232,6 +1245,7 @@ function authVoiceStreamReady(signal){
  });
 }
 function authVoiceStream(text,style,voice,signal){
+ text=authVoiceText(text);
  if(signal&&signal.aborted)return Promise.resolve({ok:false,cancelled:true,status:0});
  var pick=voice||(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.voiceName)||'marin';
  if(['marin','cedar','coral','sage'].indexOf(pick)<0)pick='marin';
