@@ -517,3 +517,7 @@ The masks on the Body page are five: Child, Preteen, Teen, Adult, Ideological. T
 His words: "I don't want it making art direction decisions. I want it following the art direction, creative direction brief that we have." So every item in the art director review above is advice for the art direction owner, not a decision. The build takes colour, palette, outline weight, ring and fill treatment and icon drawing only from the existing art and creative direction (`docs/design/approved_board.html`, `docs/briefs/brief-foundations.md`, the design tokens and Snow theme). Where the wireframes use a colour or a stroke, that is placeholder, not direction. Nothing in this package overrides the approved board.
 
 Correction to the aura wording ruling (owner, 19 December, by voice, "Yes" to the restated version): the app never says it measures the aura and does not say it "reads" it either. It says the aura is expressed from the person's chakra reading by the formula. The gloss line is reworded to that.
+
+## Tools capped at two per lens (owner answer "Sure", 19 December)
+
+Two tools per lens and no tool panel, which takes the left rail from about 17 choices to about 12. The pairs drawn are the team's pick and flagged as placeholders: Energy body Registers and Flow; Auric field Layers and Spots; Toroidal field Current and Poles; Balance Paint and Erase. The cut tools (Charge, Pain, Inner, Middle, Outer, Loop, Right, Left) are not lost: the build decides which move into the right rail summary or the overlay row.
