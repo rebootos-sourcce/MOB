@@ -682,8 +682,31 @@ function chalRows(p){
    was (achEnrol); a row nobody chose reads the current rule. */
 function chalLevel(r,rule){return r&&Array.isArray(r.did)?chalLevelOfDays(r.did.length,rule):0;}
 /* every level climbed on the record, which is the coherence points the
-   ruling gives: one a level, a full challenge its rule's count */
-function chalPoints(p){return chalRows(p).reduce(function(t,r){return t+chalLevel(r);},0);}
+   ruling gives: one a level, a full challenge its rule's count.
+
+   A POINT PAID UNDER A REPLACED RULE STAYS PAID, 19 December, the site
+   audit. Ruling 248 replaced five levels at 7, 14, 21, 28 and 42 days with
+   three of 21, and this read only the live level under the row in force, so
+   the day it landed 14 kept days that had paid 2 points paid 0 and 42 that
+   had paid 5 paid 2: coherence fell for everyone who had kept a challenge,
+   for nothing they did. What a replaced rule paid is on the record as its
+   level receipts (lv:<L>:<id>, v the rule written, achLevelSource), so a row
+   pays the higher of its live level and the highest level a replaced rule's
+   receipt holds as written.
+
+   NOT chalLevelKept, which the badges read. It maps an old receipt down
+   through its days on purpose (42 days lights ring 2 of 3), so reading it
+   here would pay 2 and take back the same 3 points. And a receipt under the
+   rule in force is not read: there a day taken back still takes its point
+   and only the ring stays (ca-11). */
+function chalPaid(p,id){
+ var hi=0;
+ ((p&&p.achieve&&p.achieve.marks)||[]).forEach(function(x){
+  var m=x&&typeof x.k==='string'&&/^lv:([1-9]):(ch:.+)$/.exec(x.k); if(!m||m[2]!==id)return;
+  if(!(Number.isInteger(x.v)&&Array.isArray(CHAL_RULES[x.v])&&chalRuleOf(x.v)!==x.v))return;
+  hi=Math.max(hi,Math.min(+m[1],CHAL_RULES[x.v].length));});
+ return hi;}
+function chalPoints(p){return chalRows(p).reduce(function(t,r){return t+Math.max(chalLevel(r),chalPaid(p,r.id));},0);}
 /* THE ONE WRITE, pure: a copy of the list with day d put on challenge id, or
    taken off when it is already there. The UI's writer saves it and reports. */
 function chalToggle(list,id,d){
