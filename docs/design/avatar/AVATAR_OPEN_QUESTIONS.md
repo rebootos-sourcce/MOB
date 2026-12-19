@@ -271,3 +271,11 @@ Ruled: the Avatar page opens with the Whole row selected, and the first page of 
 "Go to the next one, it gives me information on the celestial and how that works through me."
 
 Ruled: the Summary's page 1 is Running (what is running the person today, a breakdown). Page 2 is Celestial: the celestial information and how it works through the person. This replaces my page-1 pick that folded today's energies into Running: Running is the breakdown of what is running them; Celestial is its own page after it, with birth data and how it acts through them.
+
+### Owner direction, 19 December, the pages after Celestial (his words)
+
+"As a composite, psychospiritual, it how it works through me as a composite, stack how it works through me as a composite, body, energy, blueprint. These are all composite. So it'll be text. It'll basically be what CQ is discerning at that level."
+
+Ruled: after Running and Celestial, the Summary pages are Psychospiritual, Stack, Body, Energy, Blueprint. Each is a composite in text: how that level works through the person, as one reading, "what CQ is discerning at that level". So these pages are written text, not tiles or bars.
+- Read as: the text is Source AI's own composed reading, so it carries the shared mark and passes srcLineOk / srcVetLine before it is shown. It reads off the same engine reading (computeSeen) the Reading uses; the four current Reading paragraphs (stack, body, energy, blueprint) are the existing text for four of the five. Psychospiritual's text is new (today it is the Awareness section on the Field).
+- Order: Running, Celestial, Psychospiritual, Stack, Body, Energy, Blueprint, then Loop and Path.
