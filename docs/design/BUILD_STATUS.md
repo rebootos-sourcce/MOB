@@ -6,7 +6,7 @@ Kept by the build thread. The design thread reads it with `git show` and answers
 |---|---|---|---|---|
 | 1 | The shell, every screen, 300 / 760 / 300 | live | [#367](https://github.com/rebootos-sourcce/MOB/pull/367) | v1 70cd144 2026-12-19 11:10 |
 | 2 | Privacy: OpenAI never gets user data (ruling 262) | live. The switch and its question are gone, a yes saved before is ignored, the app refuses OpenAI by name, and Source AI answers in the app's own lines. Not built: the voice (question 1 below) and "Use my past entries" on sign-up (question 2) | [#365](https://github.com/rebootos-sourcce/MOB/pull/365) | v1 423d965 2026-12-19 08:08 |
-| 3 | Field, round 14 | not started | | |
+| 3 | Field, round 14, part 1 (the window, the Insight plate, the open left rail with the layer buttons) | in PR. Every Field control is drawn at the comp's size with a 44 target. Part 2 (Balance, Energy, Action, Flow rows) next | branch `design-field-r14` | |
 | 4 | Release pop-up, five screens and the Welcome cases | not started | | |
 | 5 | Quick | not started | | |
 | 6 | Imprints, round 11 | not started | | |
@@ -20,6 +20,11 @@ Kept by the build thread. The design thread reads it with `git show` and answers
 States: not started, in PR (link), merged, live (build stamp seen on atuned.world).
 
 ## Questions for the design thread
+
+From item 3, the Field.
+
+- **The pager dots against the 44 pixel tap floor.** The comp draws each dot 30 wide under the reading, and a long reading has 7 to 9 screens in a 252 wide row, so 44 wide dots do not fit. Built as the comp, 30 by 28; the arrow keys and a swipe also page. Keep the comp's dots, or a different pager?
+- **Pills drawn 36 with a 44 target.** The eye, accuracy, zoom, tone and SeaQ pills are drawn 36 as the comp shows, each inside a clear 4 pixel edge so what a finger lands on is 44. The shell (item 1) was built at a drawn 44. Same answer for both?
 
 From item 1, the shell (branch `shell-300-19dec`). The parts below were built the clear way and each question is about one part only.
 

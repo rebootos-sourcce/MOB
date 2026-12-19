@@ -1,5 +1,6 @@
 {
   "about": [
+    "Lowered 19 December: collide 970 to 699, Field round 14 (rule 98, ruled 18 December): the six Laws of Action gates are off the Field's core, so the section that held each gate clear of the others for every persona at every depth has no gates to hold and asserts instead that none is drawn. Main ran 972 on 7611e91; the branch runs 699 with 0 failed, the 273 gone are that section's pairs.",
     "Raised 19 December: avstage3c 22 to 30, the site audit's Ritual findings: a Compass station on the Ritual page takes no day while shut or not taken on and says why (chalMarkRefusal, read by ritChalMark), the row's + takes it on first, a level climbed with no move in CQ names no point, and an old non-station challenge is a Past challenge row whose Stop takes it and its coherence off the record. Read off a local run on this change: 30 passed, 0 failed. Checked first against the build before: the shut station press marked a day.",
     "Added 19 December: voicesend 13, for tests/voicesend.js, ruling 262 carried to the voice: every body the page sends to the voice route is kept by a stand-in Worker and none may carry the person's name or a word of an earlier journal entry (ui/auth.js authVoiceText, engine/srcmodel.js srcVoiceStrip, ui/storyui.js srcVoiceOwn). Checked against main's 801988a build first: it fails SEAM and OPENER by name, the opener leaving as \"Hey, Zephyrine.\". Read off a local run on this change: 13 passed, 0 failed. Wired into deploy.yml's gates-browser matrix and tools/workflow-lint.py's BROWSER table in the same change.",
     "Raised 19 December: srcmodelpage 258 to 273, the device's own Source AI lines on the streamed voice and a repeat within a visit played from memory (ui/storyui.js srcVoiceRequest, srcVoiceKeep*). Read off a local run on this change: 273 passed, 0 failed. Checked against the build before it first: the new section threw, srcVoiceKeepClear is not defined. Ten of the fifteen are this section; the rest had landed on main inside the old floor's slack. No test reduced.",
@@ -240,7 +241,7 @@
     "engine": 9236,
     "funnel-package": 44,
     "boot": 29,
-    "collide": 970,
+    "collide": 699,
     "funnel": 326,
     "records": 50,
     "design": 261,

@@ -413,6 +413,15 @@ function insHarmPaint(){
  var col='';
  try{ if(INSH.latest.sel&&typeof insColFor==='function')col=insColFor(INSH.latest.sel,INSH.latest.r||computeSeen())||''; }catch(e){ col=''; }
  if(col)b.style.setProperty('--seat',col); else b.style.removeProperty('--seat');
+ /* THE BUTTON SAYS WHAT A PRESS PLAYS, round 14's Insight header (FIELD_DEFECTS 14):
+    the one tone of the pick in hertz, or how many tones sound when there are
+    several, read off the same scope a press plays (sonifyScope). Never a
+    figure the scope does not hold, so a reading with no field says nothing. */
+ var hz=document.getElementById('inshz');
+ if(hz){var lab='';
+  try{var r0=INSH.latest.r||computeSeen(), sc=(r0&&!r0.unread&&typeof sonifyScope==='function')?sonifyScope(INSH.latest.sel,r0,sonifyMode()):null, cs=sc?sc.carriers:[];
+   lab=cs.length===1?Math.round(cs[0].hz)+' Hz':cs.length>1?cs.length+' tones':'';}catch(e){lab='';}
+  if(hz.textContent!==lab)hz.textContent=lab;}
  var say=typeof unpackOf==='function'?unpackOf('harmonic'):'';
  if(say&&b.getAttribute('data-tip')!==say)b.setAttribute('data-tip',say);}
 /* the state moves on curves and on a timer, so a paint waits a frame and is

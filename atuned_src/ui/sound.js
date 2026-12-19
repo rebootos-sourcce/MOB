@@ -1111,6 +1111,11 @@ var ATM_SEAT={
    row with no sel is a hook: it names the function that calls it. */
 var ATM_MAP=[
  {kind:'Field layer circle', sel:'[data-fb][aria-pressed]', snd:'overlay', attr:'data-fb', by:'fb', hover:true},
+ /* the left rail's layer row, 19 December: the Field's layers moved off the
+    glass bar to the rail in round 14 (rule 138), so the same layer keeps the
+    same pitch from its new button (one concept, one pitch); Masks is
+    aria-disabled there (rule 131) and sounds nothing */
+ {kind:'Field layer button', sel:'[data-lb][aria-pressed]', snd:'overlay', attr:'data-lb', by:'fb', hover:true},
  {kind:'Body layer circle', sel:'[data-bmov][aria-pressed]', snd:'overlay', attr:'data-bmov', by:'bm', hover:true},
  {kind:'Compass overlay circle', sel:'[data-cn][aria-pressed]', snd:'overlay', attr:'data-cn', by:'cn', hover:true},
  /* Energetics' two views, 30 November: the same circles they were on the

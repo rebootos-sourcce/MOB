@@ -175,7 +175,10 @@ async function open(browser){
 
  g('HOVER · the mark says how many lines were checked and held, read live');
  {const pg=await open(browser);
-  await pg.evaluate(()=>{loadP(1); setTab(TAB.FIELD); const s=computeSeen(); const p=(s.hys||[])[0]||(s.sabs||[])[0]; if(p){S.pin=p; runDrill(p);} render();});
+  /* 19 December, Field round 14: the comp draws the Field's reading with no
+     Source AI mark beside its section names, so the mark is read where the
+     same reading still draws it, the Summary */
+  await pg.evaluate(()=>{loadP(1); setTab(TAB.SUMMARY); const s=computeSeen(); const p=(s.hys||[])[0]||(s.sabs||[])[0]; if(p){S.pin=p; runDrill(p);} render();});
   await pg.waitForTimeout(400);
   const mk=await pg.$$('.src-mk');
   let vis=null; for(const m of mk){const b=await m.boundingBox(); if(b&&b.width>0){vis=m; break;}}

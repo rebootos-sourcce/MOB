@@ -311,14 +311,22 @@ async function pressAndRest(pg, sel, name, strict) {
         ok(!(await menuOpen(pg, sel)) && shown(a), nm + ': shut again, hover shows its panel again, ' + say(a));
       }
     }
-    const want = ['#profbtn', '#mt-depth', '#mt-fold'];
-    ok(want.every(s => seen.has(s)), 'the three found by name besides the sun, the profile button, the Field\'s Depth and its Layers, are among the ' + seen.size + ' held: ' + [...seen].join(', '));
+    /* 19 December, Field round 14 (rule 138): the glass bar, with its Depth
+       and its Layers circles, is off the Field, its layers moved to the left
+       rail as plain switches that open no popup, so the two found by name
+       besides the sun are the profile button and the guide's */
+    const want = ['#profbtn', '#guidebtn'];
+    ok(want.every(s => seen.has(s)) && !seen.has('#mt-depth') && !seen.has('#mt-fold'), 'the two found by name besides the sun, the profile button and the guide, are among the ' + seen.size + ' held, and the Field bar\'s Depth and Layers are gone with the bar: ' + [...seen].join(', '));
 
     console.log('\n=== 7 · an open disclosure keeps its panel ===');
-    await pg.setViewportSize({ width: 1600, height: 1000 }); await pg.waitForTimeout(600);
-    const tog = await pg.evaluate(() => { const t = document.querySelector('.fb-tog'); if (!t) return null; t.id = t.id || 'mt-tog';
-      return { exp: t.getAttribute('aria-expanded'), ctl: t.getAttribute('aria-controls') }; });
-    ok(tog && tog.exp === 'true' && tog.ctl === 'fbar', 'the Field bar\'s fold is expanded and controls the bar it sits in: ' + JSON.stringify(tog));
+    /* 19 December, round 14: the Field's glass bar and its fold are off the
+       Field (rule 138), so the open disclosure held here is the overlay bar
+       fold Energetics draws, #cnbar, the same kind of control (ui/cone.js) */
+    await pg.setViewportSize({ width: 1600, height: 1000 }); await pg.evaluate(() => setTab(TAB.ENERGETICS)); await pg.waitForTimeout(1200);
+    const tog = await pg.evaluate(() => { const t = document.querySelector('#cnbar .fb-tog'); if (!t) return null;
+      if (t.getAttribute('aria-expanded') === 'false') t.click(); t.id = t.id || 'mt-tog'; const r = t.getBoundingClientRect(), c = document.getElementById(t.getAttribute('aria-controls') || '');
+      return { exp: t.getAttribute('aria-expanded'), ctl: t.getAttribute('aria-controls'), inside: !!(c && c.contains(t)), seen: r.width > 0 && r.height > 0 }; });
+    ok(tog && tog.exp === 'true' && tog.ctl === 'cnbar' && tog.inside && tog.seen, 'the Energetics overlay bar\'s fold is expanded, on screen, and controls the bar it sits in: ' + JSON.stringify(tog));
     const tt = tog ? await hoverOn(pg, '#mt-tog') : { on: false, vis: 'hidden', text: '' };
     ok(shown(tt), 'and hovering it still shows its panel, so an open disclosure is not treated as a menu: ' + say(tt));
     ok(errs.length === 0, 'no page error or console error: ' + errs.slice(0, 2).join(' | '));

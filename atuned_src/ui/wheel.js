@@ -617,144 +617,12 @@ function poleGlyph(p,x,y,size,c,a){
  try{g.stroke(new Path2D(p));}catch(e){}
  g.restore();}
 
-/* TWO GATES TOUCH, the one predicate verpArrows spreads its fan against and
-   tests/collide.js holds it to, the way plateHit serves the name plates. A
-   footprint is a disc (x, y, R) and the pill at its lower right (px, py, pw,
-   ph). Four pixels is plateHit's own margin: two marks closer than that
-   read as one at a glance. Disc to disc by centres, anything against a pill
-   by the nearest point of the rectangle, so a pill tucked into the bay
-   between two discs is not failed for a box corner it never paints. */
-function gateHit(p,q){
- var M=4;
- function cr(cx,cy,r,x,y,w,h){
-  var nx=Math.max(x,Math.min(cx,x+w)), ny=Math.max(y,Math.min(cy,y+h));
-  return Math.hypot(cx-nx,cy-ny)<r+M;}
- function rr(a,b){return a.px<b.px+b.pw+M&&b.px<a.px+a.pw+M&&a.py<b.py+b.ph+M&&b.py<a.py+a.ph+M;}
- if(Math.hypot(p.x-q.x,p.y-q.y)<p.R+q.R+M)return true;
- if(cr(p.x,p.y,p.R,q.px,q.py,q.pw,q.ph)||cr(q.x,q.y,q.R,p.px,p.py,p.pw,p.ph))return true;
- return rr(p,q);}
-window.gateHit=gateHit;
-/* SIX GATES at the core. three higher above, three lower below, each a
-   ring icon on a short stem. The ring closes by the share of the story that
-   ran through that gate, the pill at its lower right says the number, the
-   glyph says which gate without a word, and the name comes on hover and on
-   click. No text is drawn over the wheel. The long labelled arrows were
-   read as too long and as text hovering over the construct. */
-function verpArrows(cr0){
- /* the six arrive with the core and just after it, because they are read off
-    the core rather than off the ring */
- var ge=0.4+0.6*enterA(ENTER_CORE+80,ENTER_SPAN);
- var V=verpRead(), evid=V.some(function(v){return v.pct>0;});
- if(!evid) V=V.map(function(v){return {k:v.k,nm:v.nm,side:v.side,mult:v.mult,d:v.d,pct:0,n:0};});
- var hi=V.filter(function(v){return v.side==='higher';});
- var lo=V.filter(function(v){return v.side==='lower';});
- var ink=INK(), bgc=LIGHT()?(COOL()?[246,249,253]:[248,247,243]):[23,25,34];
- /* THE FAN SCALES WITH THE WHEEL, AND IS SPREAD UNTIL NOTHING IN IT TOUCHES,
-    16 November. Every size here was a fixed pixel (a 13 disc, a 22 by 12
-    pill, a 0.72 radian step, 34 past the core) tuned at 1600, where U is
-    about 402. At 390 U is about 166, the core shrinks with it and the fan
-    did not: measured on every persona at every depth, adjacent gates sat 32
-    to 40 pixels apart centre to centre while one gate and its pill is 45
-    wide, so each pill sat under its neighbour's disc and the six read as one
-    knot over the 4%. So the parts scale by s, U against the unit they were
-    tuned on, floored at 0.72 so the glyph stays near eleven pixels across; and
-    the spacing is not a constant but solved: the step opens first, to a
-    ceiling of one radian so the side gates stay above and below the core
-    rather than beside it, then the radius grows, until gateHit (below, the
-    one predicate tests/collide.js also asks) finds no two gates within four
-    pixels. At 1600 on a roomy core the first try already clears and the fan
-    draws where it always did. */
- var s=clamp(U/402,0.72,1), Rb=13*s, R=Rb*ge;
- var pwN=22*s, pwW=26*s, ph=12*s, STEP_MAX=1.0;
- var rr=cr0*1.3+34*s, step=0.72;
- function gateTxt(v){return evid?fmtPct('gate',v.pct):'–';}
- function gateTxtW(v){g.save();g.font='600 8.5px Onest, system-ui, sans-serif';
-  var w=g.measureText(gateTxt(v)).width; g.restore(); return w;}
- /* a gate's footprint, disc and pill, at a bearing on the fan; drawn and
-    tested from the same numbers so the gate never checks a shape it did not
-    paint */
- function foot(v,i,n,up,rad,st){
-  var a=(up?-Math.PI/2:Math.PI/2)+(i-(n-1)/2)*st;
-  var x=CX+Math.cos(a)*rad, y=CY+Math.sin(a)*rad;
-  /* the pill scales with the rest but never narrower than its own figure
-     plus three a side: the first cut scaled it flat and "100%" at 8.5
-     overran a pill 19 wide at 390 */
-  var pw=Math.max((evid&&v.pct>=100)?pwW:pwN,gateTxtW(v)+6);
-  return {a:a,x:x,y:y,R:Rb,px:x+Rb-3*s,py:y+Rb-5*s,pw:pw,ph:ph};}
- function fan(rad,st){
-  return hi.map(function(v,i){return foot(v,i,hi.length,true,rad,st);})
-   .concat(lo.map(function(v,i){return foot(v,i,lo.length,false,rad,st);}));}
- for(var tries=0;tries<60;tries++){
-  var F=fan(rr,step), clash=false;
-  for(var fa=0;fa<F.length&&!clash;fa++)for(var fb=fa+1;fb<F.length;fb++)
-   if(gateHit(F[fa],F[fb])){clash=true;break;}
-  if(!clash)break;
-  if(step<STEP_MAX)step=Math.min(STEP_MAX,step+0.04); else rr+=2*s;}
- /* published for tests/collide.js, the way __PLATES is: the footprints at
-    full size, which is what the fan settles to once the entrance is over */
- window.__GATES=fan(rr,step);
- function gate(v,i,n,up){
-  var ft=foot(v,i,n,up,rr,step), a=ft.a;
-  var x=ft.x, y=ft.y;
-  var c=up?hx(PAL.Heart):hx(PAL.Root), f=v.pct/100;
-  /* the stem. its weight is the share, its length is fixed and short */
-  g.beginPath();g.moveTo(CX+Math.cos(a)*cr0*1.12,CY+Math.sin(a)*cr0*1.12);
-  g.lineTo(x-Math.cos(a)*(R+3),y-Math.sin(a)*(R+3));
-  g.strokeStyle=rgba(c,(evid?.25:.40)+f*.6);g.lineWidth=1+f*3;
-  g.lineCap='round';g.stroke();g.lineCap='butt';
-  /* the ring. a dim track, then the share closing clockwise from the top */
-  g.beginPath();g.arc(x,y,R,0,TAU);g.fillStyle=rgba(bgc,.92);g.fill();
-  g.beginPath();g.arc(x,y,R,0,TAU);
-  g.strokeStyle=rgba(c,evid?.22:.42);g.lineWidth=2.4;g.stroke();
-  if(f>0){g.beginPath();g.arc(x,y,R,-Math.PI/2,-Math.PI/2+TAU*f);
-   g.strokeStyle=rgba(c,.95);g.lineWidth=2.4;g.lineCap='round';g.stroke();g.lineCap='butt';}
-  /* the glyph */
-  /* THE GLYPH IS LEGIBLE WHETHER OR NOT THERE IS A STORY. Ruled: "our six
-     axis icons, they are barely visible." They were drawn at half alpha on
-     any profile with no story run, which is most profiles most of the time,
-     and half alpha on a dark wheel is the difference between a control and a
-     smudge. A thing that has not been read yet still has to be seen: that is
-     how a person learns it exists and presses it. */
-  var gz=15*s, P=new Path2D(GATEGLYPH[v.k]), sc=gz/24;
-  g.save();g.translate(x-gz/2,y-gz/2);g.scale(sc,sc);
-  g.lineWidth=1.9/sc;g.lineCap='round';g.lineJoin='round';
-  g.strokeStyle=rgba(ink,evid?.95:.82);g.stroke(P);g.restore();
-  /* AND THE PILL IS ALWAYS THERE. Ruled in the same breath: they carry no
-     pill with the percent. It was drawn only once a story had run, so the one
-     thing telling a person what the ring is measuring appeared and
-     disappeared. It appears always and holds a dash when nothing has been
-     read, which is the pattern this product already uses everywhere else: the
-     figure is never invented, and the absence is said rather than hidden. */
-  /* 8.5 IS UNDER THE 11 FLOOR, KNOWINGLY, AND IT CANNOT RISE HERE ALONE.
-     Tried on 25 September: 11px needs a pill 15 tall and as wide as its label
-     plus eight, 34 for "88%" and 39 for "100%", and the fan has no room for
-     it. Measured over every reference case at every depth, a pill already
-     sits under the next gate's disc in 12 of 60 frames at 1600 and 49 of 60
-     at 390 at this size. At 11 a two digit share does it in 32 of 60 at 1600
-     and every frame at 390, and at CQ 0 the lower left pill covers the lower
-     middle gate's glyph. The size goes up when the fan makes room for it (rr
-     above, and reviews/AD-field.md section 2.6), which is a layout decision
-     and not a constant. */
-  {var px=ft.px, py=ft.py, pw=ft.pw;
-   roundRect(px,py,pw,ph,ph/2);
-   g.fillStyle=evid?rgba(c,1):rgba(ink,.22);g.fill();
-   /* the figure keeps its 8.5 at every width: s shrinks the pill round it
-      only as far as the figure's own measured width allows, foot() above */
-   g.save();g.font='600 8.5px Onest, system-ui, sans-serif';
-   g.textAlign='center';g.textBaseline='middle';
-   g.fillStyle=evid?rgba(bgc,1):rgba(ink,.72);
-   g.fillText(gateTxt(v),px+pw/2,py+ph/2+.5);g.restore();}
-  HIT.push({k:'gate',v:v,x:x,y:y,rad:R+9});}
- hi.forEach(function(v,i){gate(v,i,hi.length,true);});
- lo.forEach(function(v,i){gate(v,i,lo.length,false);});
- if(evid){
-  var top=V.slice().sort(function(a,b){return b.pct-a.pct;})[0];
-  /* a second line under this read "costs x0.70 on everything held", the
-     multiplier the action drill printed too. Nothing held is multiplied by a
-     gate (engine/verp.js), so both are gone. */
-  if(top.pct>=34){
-   txt('defaults to '+top.nm.toLowerCase(),CX,CY+rr+R+22,13,
-    top.side==='higher'?hx(PAL.Heart):hx(PAL.Root),.95,600);}}}
+/* THE ACTION RING IS OFF THE FIELD, rule 98, 18 December, his words: "we
+   have the right action, wrong action attached to the center ring, the
+   center CQ. Which is duplicating what we have in the left rail. So let's
+   take that out." The six Laws of Action glyphs round the core went, and
+   their fan (verpArrows) and its spacing predicate (gateHit) with them. The
+   six read on the left rail's Action rows. */
 
 /* ============================================================
    THE WHEEL, four depths. A complexity ladder, not four skins.
@@ -1593,15 +1461,6 @@ function drawWheel0(r,L){
   g.lineCap='round';g.stroke();g.lineCap='butt';
   HIT.push({k:'law',j:i,cx:CX,cy:CY,a0:a-.075,a1:a+.075,r0:r0*.88,r1:r1+U*.03});});
   g.beginPath();g.arc(CX,CY,lr,0,TAU);g.strokeStyle=rgba(ink,.12);g.lineWidth=1;g.stroke();});
- /* THE GATES DRAW AFTER THE LAWS, 16 November. They drew straight after the
-    core and the law ticks came next, and the ticks scale with U while the
-    core sits inside them: at 390 the law ring starts 42 to 73 pixels out and
-    the fan reaches 58 to 96, so tick strokes ran across the gate glyphs and
-    their pills. A gate is a control with a filled disc, a tick is a reading
-    behind it, so the control goes on top. HIT is read from the end, so a
-    press where the two meet now opens the gate a person can see, not the law
-    under it. */
- lay('gates',()=>verpArrows(cr0));
  /* AND THE WORD CQ AND THE TIER WORD GO WITH IT, for the same two reasons.
     The tier is coherence said as a word, which was the fourth printing. */
 
