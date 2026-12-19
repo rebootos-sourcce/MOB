@@ -14866,19 +14866,22 @@ g('CA-11 · a level reached writes a receipt that never goes dark; the badge kee
  const {achSettle,achApply,achWhy,chalLevelKept,chalLevel,chalPoints,chalRows,CHAL_RULES,CHAL_RULE,pracDay,
         blankProfile,pImport,pSave,bindStore,PKEY}=E;
  const mem={}; bindStore(k=>mem[k]===undefined?null:mem[k],(k,v)=>{mem[k]=String(v);},k=>{delete mem[k];});
+ /* only the level receipts: since 19 December a kept challenge day is a day
+    practised (pracDaysAt), so the same days also owe the practice marks */
+ const LV=m=>m.filter(x=>/^lv:/.test(x.k));
  const T=CHAL_RULES[CHAL_RULE], NOW=Date.parse('2026-12-05T12:00:00Z'), today=pracDay(NOW), stamp=new Date(NOW).toISOString();
  const run=(n,end)=>Array.from({length:n},(_,i)=>end-n+1+i), ID='ch:cf:Fear';
  const p=blankProfile('levels'); p.practice.chal=[{id:ID,did:run(T[0]-1,today)}];
- ok(achSettle(p,NOW).marks.length===0,'a day short of level one is owed no receipt');
+ ok(LV(achSettle(p,NOW).marks).length===0,'a day short of level one is owed no receipt');
  p.practice.chal=[{id:ID,did:run(T[0],today)}];
- const s1=achSettle(p,NOW).marks;
+ const s1=LV(achSettle(p,NOW).marks);
  ok(s1.length===1&&s1[0].k==='lv:1:'+ID&&s1[0].v===CHAL_RULE,'the day that crosses level one is owed lv:1, under the rule it was earned by');
  ok(s1[0].at===stamp,'a crossing made today is dated now');
  ok(s1[0].ev.length===T[0]&&s1[0].ev.every(e=>/^day:\d+:ch:cf:Fear$/.test(e)),'its evidence is the days that made it');
  const old=blankProfile('older levels'); old.practice.chal=[{id:ID,did:run(T[1],today-3)}];
- ok(achSettle(old,NOW).marks.every(x=>x.at===null)&&achSettle(old,NOW).marks.length===2,'levels already reached on an older record are written undated, never given an invented moment');
+ ok(LV(achSettle(old,NOW).marks).every(x=>x.at===null)&&LV(achSettle(old,NOW).marks).length===2,'levels already reached on an older record are written undated, never given an invented moment');
  const a=achApply(p,{marks:s1}); p.achieve=a.achieve;
- ok(achSettle(p,NOW).marks.length===0,'settling again owes nothing');
+ ok(LV(achSettle(p,NOW).marks).length===0,'settling again owes nothing');
  /* a day taken back */
  p.practice.chal=[{id:ID,did:run(T[0]-1,today-1)}];
  ok(chalLevel(chalRows(p)[0])===0&&chalLevelKept(p,ID)===1,'a day taken back: the live level falls to 0 and the badge stays at 1');
@@ -14887,7 +14890,7 @@ g('CA-11 · a level reached writes a receipt that never goes dark; the badge kee
  ok(w.kind==='level'&&w.rows.filter(r=>r.status==='removed').length===1&&w.rows.filter(r=>r.status==='present').length===T[0]-1,
   'the receipt says which day is no longer on the record rather than hiding it');
  const full=blankProfile('full'); full.practice.chal=[{id:ID,did:run(T[T.length-1]+30,today)}];
- const sf=achSettle(full,NOW).marks;
+ const sf=LV(achSettle(full,NOW).marks);
  ok(sf.length===T.length&&!sf.some(x=>/^lv:6/.test(x.k)),'a full challenge owes five receipts and never a sixth');
  ok(chalLevelKept(blankProfile('none'),ID)===0,'nothing on the record, nothing kept');
  /* through the real save */
@@ -14940,6 +14943,45 @@ g('CA-12 · the climb\'s seals and high mark are on the record, moved off the br
  const v=validateProfile(JSON.parse(JSON.stringify(Object.assign(blankProfile('rt'),{achieve:L.achieve}))));
  ok(v.ok&&JSON.stringify(v.profile.achieve)===JSON.stringify(L.achieve),'seals and the high mark round trip through the boundary');
  ok(achHi(blankProfile('none'))===0&&JSON.stringify(achSeals(blankProfile('none')))==='{}','a record with none reads a climb not yet started');
+}
+
+g('AUDIT 19 DECEMBER · a point a replaced rule paid stays paid; a station is marked only open and taken on');
+{
+ const {chalPoints,chalPaid,chalMarkRefusal,achEnrol,blankProfile,pracDay,CHAL_RULES,CHAL_RULE,CHAL_REPLACED,compassUnlockOf}=E;
+ const NOW=Date.parse('2026-12-19T12:00:00Z'), today=pracDay(NOW);
+ const run=(n,end)=>Array.from({length:n},(_,i)=>end-n+1+i), ID='ch:cf:Fear';
+ /* the rule the receipts were paid under is read off the table, never typed */
+ const OLD=+Object.keys(CHAL_REPLACED)[0], R1=CHAL_RULES[OLD], R2=CHAL_RULES[CHAL_RULE];
+ const paidUnder=(rule,n)=>Array.from({length:n},(_,i)=>({k:'lv:'+(i+1)+':'+ID, at:null, v:rule, ev:[]}));
+ const rec=(days,marks)=>{const p=blankProfile('paid'); p.practice.chal=[{id:ID,did:run(days,today)}]; if(marks)p.achieve={marks:marks}; return p;};
+ /* 14 and 42 days, the two the audit measured: the replaced rule paid 2 and 5 */
+ const at14=R1.filter(x=>x<=R1[1]).length, at42=R1.length;
+ ok(chalPoints(rec(R1[1]))===R2.filter(x=>R1[1]>=x).length,'with no receipt, '+R1[1]+' days pay what the rule in force says');
+ ok(chalPoints(rec(R1[1],paidUnder(OLD,at14)))===at14,R1[1]+' days that a replaced rule paid '+at14+' for still pay '+at14);
+ ok(chalPoints(rec(R1[R1.length-1],paidUnder(OLD,at42)))===at42,R1[R1.length-1]+' days that a replaced rule paid '+at42+' for still pay '+at42+', not '+R2.filter(x=>R1[R1.length-1]>=x).length);
+ ok(chalPoints(rec(R2[R2.length-1],paidUnder(OLD,at42)))===Math.max(at42,R2.length),'a row past what was paid pays the higher of the two, never both');
+ ok(chalPaid(rec(R1[1],paidUnder(CHAL_RULE,1)),ID)===0,'a receipt under the rule in force pays nothing extra: a day taken back still takes its point');
+ ok(chalPaid(rec(R1[1],[{k:'lv:9:'+ID,at:null,v:OLD,ev:[]}]),ID)===R1.length,'a receipt is never read past its own rule\'s levels');
+ ok(chalPoints(blankProfile('none'))===0,'nothing on the record, nothing paid');
+ /* the station refusal both pages read */
+ const k='TU', SID='ch:st:'+k, at=compassUnlockOf(k);
+ const st=blankProfile('station');
+ ok(chalMarkRefusal(st,SID)==='off','a station nobody took on is refused as off, with no coherence in hand');
+ ok(chalMarkRefusal(st,SID,{cq:at-1})==='locked'&&chalMarkRefusal(st,SID,{cq:null})==='locked','under its coherence, or with no reading, it is locked');
+ ok(chalMarkRefusal(st,SID,{cq:at})==='off','open and not taken on is off');
+ st.achieve=achEnrol(st,SID,'enrol',NOW).achieve;
+ ok(chalMarkRefusal(st,SID,{cq:at})===null,'open and taken on, a day may be marked');
+ st.achieve.hi=at;
+ ok(chalMarkRefusal(st,SID,{cq:at-10})===null,'a station the high mark opened stays open when today reads lower, the Compass\'s own read');
+ ok(chalMarkRefusal(blankProfile('x'),ID,{cq:0})===null,'a challenge that is not a station is never refused for a coherence');
+ /* a kept challenge day is a day practised */
+ const {streakRead,pracDays}=E;
+ const sk=blankProfile('streak'); sk.practice.chal=[{id:ID,did:run(5,today)}];
+ ok(streakRead(sk,NOW).run===5&&streakRead(sk,NOW).live,'five kept challenge days in a row and no ritual read Streak 5, live');
+ sk.rituals=[{t:new Date(NOW).toISOString(),done:true}];
+ ok(pracDays(sk,NOW).length===5,'a ritual on a day the challenge was also kept is one day, not two');
+ sk.practice.chal=[{id:ID,did:[today+5,today-1]}];
+ ok(pracDays(sk,NOW).indexOf(today+5)<0,'a challenge day dated ahead is not a day practised, the rituals\' own rule');
 }
 
 g('CA-13 · take it on, pause, resume, complete: on the record, by a press only, pause keeps every day, the plan pinned when chosen');
