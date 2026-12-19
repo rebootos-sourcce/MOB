@@ -309,3 +309,9 @@ Ruled (a trial, "let's try"): Running is four paragraphs. Team pick, flagged: th
 Ruled as the intent of the Summary: a mirror. The reading does not stop at how things run through the person; it ends at the behavior and the mechanics, so the person can see themselves. This matches the Daily Summary TDD's own name (Personal Mirror).
 - Team pick, flagged, refining the four paragraphs: (1) celestial and psychospiritual, what runs today; (2) the stack, parent to child; (3) the behavior, what it looks like in the person's day, in body and energy; (4) the mechanics, how the pattern works, closed by Source AI's own line on what it is discerning. Behavior and mechanics are the end of the reading, not an extra page.
 - Wording rule (copy seat): mechanical and precise, physical metaphors, never a diagnosis; the mirror shows, it does not tell the person what to do.
+
+### Owner answer, 19 December, Loop and Path pages (his words)
+
+"I don't think we need them."
+
+Ruled: no Loop page and no Path page on Whole. The Summary's pages are Running, Celestial, Psychospiritual, Stack, Body, Energy, Blueprint (seven), plus Start on a blank avatar. The standing rule that the four (discover, play, flow, embody) close as a circle wherever they appear together stands; this only means they are not a Summary page. The chain (ideal, ritual, release, sniffer) is carried by the Source AI strip and the seat tags.
