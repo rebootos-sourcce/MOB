@@ -109,15 +109,19 @@ console.log('  shell:',JSON.stringify(shell));
    the Depth circle is not drawn, so the measure opens it the way a person
    does, with its own control, reads every circle, and shuts it again so the
    checks after this one meet the page as it arrives. */
+/* FIELD ROUND 14, approved 19 December: the glass bar is not drawn on the
+   Field, and the layers it turned on, the Depth circle's four starting sets
+   among them, are each their own button on the left rail (rule 118). So the
+   same measure reads that row: every layer button is drawn and inside the
+   window at 1600, and the bar draws nothing on the Field. */
 const depthsOn=await page.evaluate(()=>{setTab(TAB.FIELD);
- const was=FB.classList.contains('shut'); if(was)FB_TOG.click();
- const out=[...document.querySelectorAll('#fbar .fb-b')].filter(b=>b.offsetParent).map(b=>{const r=b.getBoundingClientRect();
-  return {nm:b.getAttribute('aria-label'),on:r.width>0&&r.left>=0&&r.right<=innerWidth+0.5};});
- if(was)FB_TOG.click();
- return out;});
-ok(depthsOn.some(d=>d.nm==='Depth')&&depthsOn.every(d=>d.on),
- 'every circle on the glass bar is on the screen at 1600, the Depth circle among them, off it: '
- +(depthsOn.filter(d=>!d.on).map(d=>d.nm).join(', ')||'none'));
+ const bar=[...document.querySelectorAll('#fbar .fb-b')].filter(b=>b.offsetParent).length;
+ const out=[...document.querySelectorAll('#lbrow [data-lb]')].map(b=>{const r=b.getBoundingClientRect();
+  return {nm:b.getAttribute('data-lb'),on:r.width>0&&r.left>=0&&r.right<=innerWidth+0.5};});
+ return {bar:bar,out:out};});
+ok(depthsOn.bar===0&&depthsOn.out.length>=6&&depthsOn.out.every(d=>d.on),
+ 'every layer button on the Field\'s left rail is on the screen at 1600, '+depthsOn.out.length+' of them, and the glass bar draws '
+ +depthsOn.bar+' on the Field, off it: '+(depthsOn.out.filter(d=>!d.on).map(d=>d.nm).join(', ')||'none'));
 
 console.log('\n=== 2 · one tab surface visible, plus whatever it carries ===');
 /* THE INVARIANT MOVED, when the information architecture did, and moved back

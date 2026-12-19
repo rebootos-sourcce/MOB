@@ -869,7 +869,7 @@ async function atmGate(browser,FILE,ok,booted){
  await pg.evaluate(()=>{ CURP.ui.sfxoff=false; CURP.ui.quiet=false; setTab(TAB.FIELD); });
  await pg.waitForTimeout(500);
  const stim=async()=>{
-  const bs=await pg.$$('#fbar .fb-b');
+  const bs=await pg.$$('#lbrow .lb');
   for(const b of bs.slice(0,6)){ const bb=await b.boundingBox(); if(bb)await pg.mouse.move(bb.x+bb.width/2,bb.y+bb.height/2,{steps:3}); }
   const c=await pg.evaluate(()=>{ const r=cv.getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2}; });
   await pg.mouse.move(c.x+40,c.y+40,{steps:2});
@@ -1291,7 +1291,7 @@ async function atmGate(browser,FILE,ok,booted){
   await pg.click(sel); await pg.waitForTimeout(90);
   const b=await row(); await pg.waitForTimeout(350);
   return {before:before, first:a, second:b};};
- const hz=await pg.evaluate(()=>({Root:seatHz('Root'),Sacral:seatHz('Sacral'),Crown:seatHz('Crown')}));
+ const hz=await pg.evaluate(()=>({Root:seatHz('Root'),Sacral:seatHz('Sacral'),Crown:seatHz('Crown'),Solar:seatHz('Solar'),Heart:seatHz('Heart')}));
  /* THE DECOHERENCE CIRCLE THIS BLOCK USED TO PRESS IS GONE, 3 November, his
     own red marks on the Field screenshot (ui/fieldbar.js, FB_LAYERS). Proven
     here on Addresses instead, the bar's other Root-seated circle (ATM_SEAT.fb
@@ -1300,16 +1300,20 @@ async function atmGate(browser,FILE,ok,booted){
     AND the glass bar arrives shut since SV18, his "start closed", so it is
     opened first, the way a person actually reaches the circle. */
  await pg.evaluate(()=>{ if(FB.classList.contains('shut'))FB_TOG.click(); }); await pg.waitForTimeout(200);
- const f1=await ov('#fbar [data-fb=addresses]');
+ /* 19 December, round 14 (rule 138): the Field's layers moved off the glass
+    bar to the left rail's layer row, and the comp has no Addresses or Laws
+    switch, so the same rise and fall is proven on the row's own buttons, at
+    the pitch each layer had on the bar (ATM_SEAT.fb) */
+ const f1=await ov('#lbrow [data-lb=saboteurs]');
  ok(f1.first&&f1.second&&f1.first.k===(f1.before==='true'?'overlay-off':'overlay-on')&&f1.second.k===(f1.before==='true'?'overlay-on':'overlay-off')
-  &&f1.first.hz===hz.Root&&f1.second.hz===hz.Root,'the Field\'s Addresses circle rises going on and falls going off, at the Root\'s tone, '+JSON.stringify(f1));
- const f2=await ov('#fbar [data-fb=laws]');
- ok(f2.first&&f2.second&&f2.first.hz===hz.Crown&&f2.second.hz===hz.Crown&&f2.first.k!==f2.second.k,'and the Laws circle at the Crown\'s, one concept one pitch, '+JSON.stringify(f2));
+  &&f1.first.hz===hz.Solar&&f1.second.hz===hz.Solar,'the Field\'s Saboteurs layer button rises going on and falls going off, at the Solar\'s tone, '+JSON.stringify(f1));
+ const f2=await ov('#lbrow [data-lb=complexes]');
+ ok(f2.first&&f2.second&&f2.first.hz===hz.Heart&&f2.second.hz===hz.Heart&&f2.first.k!==f2.second.k,'and the Complexes button at the Heart\'s, one concept one pitch, '+JSON.stringify(f2));
  await pg.evaluate(()=>{ setTab(TAB.ENERGY); }); await pg.waitForTimeout(900);
  const b1=await ov('[data-bmov=flow]');
  ok(b1.first&&b1.second&&b1.first.hz===hz.Sacral&&b1.second.hz===hz.Sacral&&b1.first.k!==b1.second.k,'the Body\'s Flow circle goes both ways at the Sacral\'s tone, '+JSON.stringify(b1));
  const b2=await ov('[data-bmov=addr]');
- ok(b2.first&&b2.second&&b2.first.hz===hz.Root&&b2.first.k!==b2.second.k,'and its Addresses at the Root\'s, the same pitch as the Field\'s Addresses, '+JSON.stringify(b2));
+ ok(b2.first&&b2.second&&b2.first.hz===hz.Root&&b2.first.k!==b2.second.k,'and its Addresses at the Root\'s, its own seat, '+JSON.stringify(b2));
  /* THE GRAVITY WELL CIRCLE IS GONE WITH THE FIGURE, 30 November. It was
     offered only over the needle (cnOvList: neither Top nor the Registers),
     and his round 2 notes cut the Figure, so no door draws it and there is
@@ -1332,9 +1336,14 @@ async function atmGate(browser,FILE,ok,booted){
   if(!vis)return ['missing '+sel];
   await fresh(); await pg.click(sel); await pg.waitForTimeout(90); const a=await row(); await pg.waitForTimeout(400);
   await fresh(); await pg.click(sel); await pg.waitForTimeout(90); const b=await row(); await pg.waitForTimeout(400); return [a&&a.k,b&&b.k]; };
- const fl=await fold('#lfold'), fb=await fold('#fbar .fb-tog'), frr=await fold('#rfold');
- ok(new Set(fl).size===2&&fl.every(k=>/^air-/.test(k)),'the left column opens with air leaning up and shuts with air leaning down, '+fl.join(', '));
- ok(new Set(fb).size===2&&fb.every(k=>/^air-/.test(k)),'and so does the bar\'s own fold, '+fb.join(', '));
+ /* 19 December, round 14 (rule 138): the Field's left column stays open with
+    no fold (rule 3) and the glass bar is off the Field, so neither fold is
+    there to sound. The fold's air is proven on the lighting menu's button in
+    the header, the same row of the map (Column, bar or menu fold). */
+ const fl=await fold('#lfold'), fb0=await fold('#fbar .fb-tog'), frr=await fold('#rfold');
+ ok(fl.length===1&&fl[0]==='missing #lfold'&&fb0.length===1&&fb0[0]==='missing #fbar .fb-tog','the Field has no column fold and no bar fold left to sound (rules 3 and 138), '+fl.concat(fb0).join(', '));
+ const fb=await fold('#lightbtn');
+ ok(new Set(fb).size===2&&fb.every(k=>/^air-/.test(k)),'and a fold that is there, the lighting menu\'s, opens with air leaning up and shuts with air leaning down, '+fb.join(', '));
  /* the right column has no fold since 30 November ("Get rid of that right
     panel's ability to close"), so there is nothing to sound */
  ok(frr.length===1&&frr[0]==='missing #rfold','and the right column has no fold left to sound, '+frr.join(', '));
@@ -1348,7 +1357,7 @@ async function atmGate(browser,FILE,ok,booted){
  const box=async sel=>{ const b=await (await pg.$(sel)).boundingBox(); return {x:b.x+b.width/2,y:b.y+b.height/2}; };
  /* a real circle, any one: the Decoherence circle this read is positional
     against is gone, 3 November, so this reads off Addresses instead. */
- const sh0=await box('#fbar [data-fb=addresses]');
+ const sh0=await box('#lbrow [data-lb=saboteurs]');
  /* Depart from a neutral cover, not the Field canvas centre: since USA-01 an
     address there has its own registered hover on the same budget, and under
     load its tick could land inside the hover gap and silence the arrival
@@ -1361,7 +1370,7 @@ async function atmGate(browser,FILE,ok,booted){
  ok(one_.n===1&&one_.row==='hover','a mouse arriving at a control ticks once, '+JSON.stringify(one_));
  const sweep=await (async()=>{
   await pg.evaluate(()=>{ window.__hl=[]; window.__keepR=window.sfxRender; window.sfxRender=function(ac,out,x,t,g){ if(x.k==='hover')window.__hl.push(Date.now()); return window.__keepR(ac,out,x,t,g); }; });
-  const r=await hv(async()=>{ const bs=await pg.$$('#fbar .fb-b'); for(let k=0;k<6;k++)for(const b of bs){ const bb=await b.boundingBox(); if(bb)await pg.mouse.move(bb.x+bb.width/2,bb.y+bb.height/2,{steps:2}); } });
+  const r=await hv(async()=>{ const bs=await pg.$$('#lbrow .lb'); for(let k=0;k<6;k++)for(const b of bs){ const bb=await b.boundingBox(); if(bb)await pg.mouse.move(bb.x+bb.width/2,bb.y+bb.height/2,{steps:2}); } });
   const log=await pg.evaluate(()=>{ window.sfxRender=window.__keepR; return window.__hl; });
   let worst=0; for(const t of log){ const n=log.filter(u=>u>=t&&u<t+1000).length; if(n>worst)worst=n; }
   return {n:r.n, worst, span:log.length?log[log.length-1]-log[0]:0}; })();
@@ -1372,7 +1381,7 @@ async function atmGate(browser,FILE,ok,booted){
     Attribute this test to the actual control, and retain the all-sound
     sweep ceiling above. No intermediate pointer hits are part of this probe. */
  const neutral=await pg.evaluate(()=>{
-  const control=document.querySelector('#fbar [data-fb=addresses]');
+  const control=document.querySelector('#lbrow [data-lb=saboteurs]');
   const b=control.getBoundingClientRect();
   const stage=document.createElement('div');stage.id='atmdup-neutral';
   stage.style.cssText='position:fixed;left:'+Math.max(0,b.left-80)+'px;top:'+Math.max(0,b.top-80)+'px;width:36px;height:36px;z-index:99999;pointer-events:auto;';

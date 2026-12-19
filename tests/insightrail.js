@@ -116,7 +116,10 @@ async function readOrder(pg){
     Selection card Insight does not read, so with it open the card stands
     straight under the header and the Chain under the card; a pattern is read
     by Insight itself, so the reading stands first and the Chain stays under
-    it, above the card. Read off the drawn boxes, top to bottom. */
+    it, above the card. Read off the drawn boxes, top to bottom.
+    19 December, Field round 14 approved whole (rule 138): on the Field the
+    comp shows the reading and the Chain and no Selection card, so with a
+    pattern read there the card is not drawn at all. */
  return pg.evaluate(()=>{
   const T=s=>{const e=document.querySelector(s); if(!e)return null; const r=e.getBoundingClientRect(); return r.height?{t:Math.round(r.top),b:Math.round(r.bottom)}:null;};
   loadP(PERSON('Lance 15')); setTab(TAB.ENERGY); S.pin=null; rdClose(); render();
@@ -127,10 +130,10 @@ async function readOrder(pg){
   const pat={hd:T('#rpanel .lsec[data-sec="you"] .lsec-hd'),ins:T('#insdisp'),card:T('#rdrill'),chain:T('#inspath')};
   S.pin=null; rdClose(); render();
   return {body,pat};});}
-function orderOk(o){
+function orderOk(o,phone){
  const b=o.body, p=o.pat;
  return !!(b.hd&&!b.ins&&b.card&&b.chain&&/Chest/.test(b.text)&&b.card.t>=b.hd.b&&b.card.t-b.hd.b<=40&&b.chain.t>=b.card.b&&b.chain.t-b.card.b<=80
-  &&p.ins&&p.chain&&p.card&&p.ins.t-p.hd.b<=40&&p.chain.t>=p.ins.b&&p.card.t>=p.chain.b);}
+  &&p.ins&&p.chain&&(phone?(p.card&&p.card.t>=p.chain.b):!p.card)&&p.ins.t-p.hd.b<=40&&p.chain.t>=p.ins.b);}
 
 /* the gate itself. ok() records into one list, so MUTANTS=1 can read which
    check noticed each break. */
@@ -179,15 +182,19 @@ async function gate(browser,file,ok){
  const harm=await pg.evaluate(()=>{
   const b=document.getElementById('insharm'), h=document.getElementById('sumhello'); if(!b||!h)return null;
   const rb=b.getBoundingClientRect(), rh=h.getBoundingClientRect();
-  return {w:Math.round(rb.width),hgt:Math.round(rb.height),dy:Math.round(Math.abs(rb.top-rh.top)),gap:Math.round(rh.left-rb.right),
+  /* drawn is the painted pill, the border box less its clear edge; hit is what a finger lands on */
+  const cb=getComputedStyle(b), ch=getComputedStyle(h), bw=(c,k)=>parseFloat(c['border'+k+'Width'])||0;
+  return {w:Math.round(rb.width),hit:Math.round(rb.height),hgt:Math.round(rb.height-bw(cb,'Top')-bw(cb,'Bottom')),dy:Math.round(Math.abs(rb.top-rh.top)),
+   gap:Math.round((rh.left+bw(ch,'Left'))-(rb.right-bw(cb,'Right'))),
    tag:b.tagName,label:b.getAttribute('aria-label'),hlabel:h.getAttribute('aria-label'),tip:b.getAttribute('data-tip'),htip:h.getAttribute('data-tip'),
    gloss:unpackOf('harmonic'),pressed:b.getAttribute('aria-pressed'),
-   fill:[...b.querySelectorAll('circle,path')].map(e=>getComputedStyle(e).fill),
+   fill:[...b.querySelectorAll('svg:not(.ihz-g) circle,svg:not(.ihz-g) path')].map(e=>getComputedStyle(e).fill),
+   shown:[...b.querySelectorAll('svg')].filter(v=>getComputedStyle(v).display!=='none').map(v=>v.getAttribute('class')||''),
    inHead:b.closest('.lsec[data-sec="you"]')===h.closest('.lsec[data-sec="you"]')};});
- ok(harm&&harm.tag==='BUTTON'&&harm.w>=44&&harm.hgt>=44&&harm.dy<=1&&harm.gap>=0&&harm.gap<=8&&harm.inHead,
-  'HARMONIC: a 44 pixel button on the Insight header line, immediately to the left of Source AI\'s ring, '+JSON.stringify(harm));
- ok(harm&&harm.label==='Harmonic'&&harm.label!==harm.hlabel&&harm.gloss&&harm.tip===harm.gloss&&harm.tip!==harm.htip&&harm.fill.every(f=>f==='none'),
-  'HARMONIC: its own name, its own meaning from the glossary on hover, tap and focus, distinct from Source AI\'s, ring and not fill, '+JSON.stringify(harm&&{l:harm.label,t:harm.tip,f:harm.fill}));
+ ok(harm&&harm.tag==='BUTTON'&&harm.w>=44&&harm.hit>=44&&harm.hgt===36&&harm.dy<=1&&harm.gap>=0&&harm.gap<=8&&harm.inHead,
+  'HARMONIC: a pill drawn 36 high, the approved comp\'s control (R14), with a target at least 44 by 44 (the tap floor), drawn no more than 8 from Source AI\'s, on the Insight header line, immediately to the left of Source AI\'s ring, '+JSON.stringify(harm));
+ ok(harm&&harm.label==='Harmonic'&&harm.label!==harm.hlabel&&harm.gloss&&harm.tip===harm.gloss&&harm.tip!==harm.htip&&harm.fill.every(f=>f==='none')&&harm.shown.length===1&&/ihz-g/.test(harm.shown[0]),
+  'HARMONIC: its own name, its own meaning from the glossary on hover, tap and focus, distinct from Source AI\'s, its rings never filled, and on the Field the comp\'s headphone mark alone (R14), '+JSON.stringify(harm&&{l:harm.label,t:harm.tip,f:harm.fill,g:harm.shown}));
  const press=await pg.evaluate(async()=>{
   const b=document.getElementById('insharm'), st=()=>(document.getElementById('status')||{}).textContent||'';
   const tick=()=>new Promise(z=>setTimeout(z,60));
@@ -212,7 +219,7 @@ async function gate(browser,file,ok){
   'NONE: and so does Selection, in the same two parts, got '+JSON.stringify(none.sel.slice(0,90)));
 
  const ord=await readOrder(pg);
- ok(orderOk(ord),'ORDER: at 1600 a Body region\'s card stands right under the Insight header and the Chain under it, and a pattern\'s own reading stands first with the Chain under it, '+JSON.stringify(ord));
+ ok(orderOk(ord),'ORDER: at 1600 a Body region\'s card stands right under the Insight header and the Chain under it, and on the Field a pattern\'s own reading stands first with the Chain under it and no card (R14), '+JSON.stringify(ord));
  await pg.evaluate(()=>{loadP(PERSON('Lance 15'));setTab(TAB.FIELD);S.pin=null;rdClose();render();});
  /* A HYPER COMPLEX SELECTED: the reading */
  await pg.evaluate(()=>{const r=computeSeen();S.pin=r.hys[0];runDrill(S.pin);render();});
@@ -226,8 +233,9 @@ async function gate(browser,file,ok){
   const ps=[...ins.querySelectorAll('.ins-pg .ins-p')];
   /* textContent: a page out of view is visibility hidden, and innerText reads it as nothing */
   const words=ps.map(p=>p.textContent.trim().split(/\s+/).length);
-  const rdb=document.getElementById('insrd'), rk=ins.querySelector('.ins-rk'), id=ins.querySelector('.ins-id');
-  return {name:(ins.querySelector('.ins-nm')||{}).textContent||'',kind:rk?rk.getAttribute('aria-label'):'',kindTip:rk?(rk.getAttribute('data-tip')||''):'',
+  const rdb=document.getElementById('insrd'), rk=ins.querySelector('.ins-kl'), id=ins.querySelector('.ins-id');
+  return {name:(ins.querySelector('.ins-nm')||{}).textContent||'',kind:rk?rk.textContent.trim():'',kindTip:rk?(rk.getAttribute('data-tip')||''):'',kindTab:rk?rk.getAttribute('tabindex'):'',
+   hz:(document.getElementById('inshz')||{}).textContent||'',hzWant:(()=>{try{const cs=sonifyScope(INSH.latest.sel,computeSeen(),sonifyMode()).carriers;return cs.length===1?Math.round(cs[0].hz)+' Hz':cs.length>1?cs.length+' tones':'';}catch(e){return 'none';}})(),
    kindPrinted:!!ins.querySelector('.ins-kd'),
    fig:(ins.querySelector('.ins-fg')||{}).textContent||'',paras:on.length,pages:ins.querySelectorAll('.ins-pg').length,
    heads:[...ins.querySelectorAll('.ins-pg .ins-rn')].map(e=>e.textContent),words,bold:ps.filter(p=>p.querySelector('b')).length,
@@ -243,23 +251,29 @@ async function gate(browser,file,ok){
  ok(rd&&rd.words.reduce((a,b)=>a+b,0)>=60&&rd.words.every(w=>w<=92),'READING: longer than the old one line in all, and no register past its ceiling, '+(rd&&rd.words.join(',')));
  ok(rd&&rd.name&&/^\d+%$/.test(rd.fig)&&rd.idH<=44&&!rd.kindPrinted,
   'HEADER: one line, the name and a percent, no kind printed under it, '+JSON.stringify(rd&&{n:rd.name,f:rd.fig,h:rd.idH,kd:rd.kindPrinted}));
- ok(rd&&rd.kind==='Hyper complex'&&rd.kindTip.length>20&&rd.rkW>=44,
-  'HEADER: the kind rides on the ring, a 44 pixel target, its meaning on hover and tap, '+JSON.stringify(rd&&{k:rd.kind,t:rd.kindTip.slice(0,40),w:rd.rkW}));
+ ok(rd&&rd.kind==='Hyper complex'&&rd.kindTip.length>20&&rd.rkW>0&&rd.kindTab==='0',
+  'HEADER: the kind stands on its own line above the name (R14), its meaning on hover and focus, '+JSON.stringify(rd&&{k:rd.kind,t:rd.kindTip.slice(0,40),w:rd.rkW,tab:rd.kindTab}));
+ ok(rd&&rd.hz&&rd.hz===rd.hzWant,'HEADER: the harmonic pill says what a press plays, one tone in hertz or how many tones, read off the scope it sounds (R14), '+JSON.stringify(rd&&{got:rd.hz,want:rd.hzWant}));
  /* THE DISPLAY, 30 November: a fixed screen, 600 on a 1000 tall desktop, that
     holds its height whatever it says. 4 December: it no longer scrolls inside,
     it pages sideways (brief R08). */
  const disp=await pg.evaluate(()=>{
   const d=()=>Math.round(document.getElementById('insdisp').getBoundingClientRect().height);
-  const r=computeSeen(), hs=[];
-  [r.hys[0],r.sabs[0],r.sups[0],r.cxs[r.cxs.length-1]].forEach(o=>{S.pin=o; runDrill(o); render(); hs.push(d());});
+  const r=computeSeen(), hs=[], pts=[], two=[];
+  [r.hys[0],r.sabs[0],r.sups[0],r.cxs[r.cxs.length-1]].forEach(o=>{S.pin=o; runDrill(o); render(); hs.push(d());
+   const pw=document.getElementById('inspgw'); pts.push(pw?Math.round(pw.getBoundingClientRect().top):-1);
+   two.push(Math.round(document.querySelector('#insight .ins-id').getBoundingClientRect().height)>50);});
   /* read before the next render: a render replaces #insrd, and a detached
      node reports no overflow and no scroll height, which is how this check
      first failed on a correct build */
   S.pin=r.hys[0]; runDrill(S.pin); render();
   const rdb=document.getElementById('insrd');
-  return {hs,ov:getComputedStyle(rdb).overflowY,inner:rdb.scrollHeight>rdb.clientHeight+1,pager:!!document.querySelector('#insight .ins-pager,#insight .ins-dots')};});
- ok(disp.hs.every(h=>h===600)&&disp.ov==='hidden'&&!disp.inner&&!disp.pager,
-  'DISPLAY: a fixed 600 pixel screen at 1600 by 1000, the same height for four different readings, nothing to scroll inside it, with no pager in it, '+JSON.stringify(disp));
+  return {hs,pts,two,ov:getComputedStyle(rdb).overflowY,inner:rdb.scrollHeight>rdb.clientHeight+1,pager:!!document.querySelector('#insight .ins-pager .ins-dot')};});
+ /* 19 December, R14: the dots sit in the display under the reading, so the
+    display holds one height whether the name takes one line or two, and
+    the reading gives up the room a second line takes */
+ ok(disp.hs.every(h=>h===disp.hs[0])&&disp.hs[0]>=560&&disp.two.indexOf(true)>=0&&disp.two.indexOf(false)>=0&&disp.pts.every(t=>t===disp.pts[0])&&disp.ov==='hidden'&&!disp.inner&&disp.pager,
+  'DISPLAY: a fixed screen at 1600 by 1000, the same height for four different readings with names of one line and two, nothing to scroll inside it, the dots under the reading in the same place every time (R14), '+JSON.stringify(disp));
 
  const nf=await nameFit(pg);
  ok(nf.n>50&&!nf.small.length&&!nf.cut.length&&!nf.three.length,
@@ -329,21 +343,21 @@ async function gate(browser,file,ok){
  await pg.evaluate(()=>{const r=computeSeen();S.pin=r.sabs[0];runDrill(S.pin);render();});
  await pg.waitForTimeout(250);
  const dots=await pg.evaluate(()=>{
-  const ds=[...document.querySelectorAll('#inspath .ins-pager .ins-dot')];
+  const ds=[...document.querySelectorAll('#inspgw .ins-pager .ins-dot')];
   const h=()=>{const r=document.getElementById('insdisp').getBoundingClientRect(); return Math.round(r.height);};
   const txt=()=>((document.querySelector('#insight .ins-pg[data-on]')||{}).innerText||'').replace(/\s+/g,' ').slice(0,60);
   const o={n:ds.length,sizes:ds.map(d=>{const r=d.getBoundingClientRect();return Math.round(r.width)+'x'+Math.round(r.height);}),
-   labels:ds.map(d=>d.getAttribute('aria-label')),tips:ds.map(d=>d.getAttribute('data-tip')),
+   labels:ds.map(d=>d.getAttribute('aria-label')),tips:ds.map(d=>d.getAttribute('data-tip')),names:ds.map(d=>d.getAttribute('data-tip-k')),screens:INS_FLAT.length,
    current:ds.map(d=>d.getAttribute('aria-current')==='true'?1:0).join(''),first:txt(),h0:h(),hs:[]};
   for(let i=1;i<ds.length;i++){ds[i].click(); o.hs.push(h());}
   o.second=null;
-  if(ds[1]){ds[1].click(); o.second=txt(); o.cur2=[...document.querySelectorAll('#inspath .ins-dot')].map(d=>d.getAttribute('aria-current')==='true'?1:0).join('');}
+  if(ds[1]){ds[1].click(); o.second=txt(); o.cur2=[...document.querySelectorAll('#inspgw .ins-dot')].map(d=>d.getAttribute('aria-current')==='true'?1:0).join('');}
   return o;});
- ok(dots.n>=2&&dots.n<=5&&dots.sizes.every(s=>{const [w,h]=s.split('x').map(Number);return w>=44&&h>=44;}),
-  'PAGER: between two and five rings, each a 44 by 44 target, '+JSON.stringify({n:dots.n,s:dots.sizes}));
- ok(dots.labels.every((l,i)=>l===('Page '+(i+1)+' of '+dots.n+', '+l.replace(/^Page \d+ of \d+, /,'')))&&dots.labels.every(l=>/^Page \d+ of \d+, \S/.test(l||''))&&dots.tips.every(t=>/^Page \d+: .+\.$/.test(t||'')),
-  'PAGER: each ring has its name and its short sentence, '+JSON.stringify(dots.labels));
- ok(dots.current==='10000'.slice(0,dots.n)&&dots.second&&dots.second!==dots.first&&dots.cur2==='01'+'000'.slice(0,dots.n-2),
+ ok(dots.n>=2&&dots.n===dots.screens&&dots.sizes.every(s=>s==='30x28'),
+  'PAGER: one dot a screen, each the comp\'s 30 by 28 target (R14, desktop, rule 157), '+JSON.stringify({n:dots.n,screens:dots.screens,s:dots.sizes}));
+ ok(dots.labels.every((l,i)=>l===('Page '+(i+1)+' of '+dots.n+', '+l.replace(/^Page \d+ of \d+, /,'')))&&dots.labels.every(l=>/^Page \d+ of \d+, \S/.test(l||''))&&dots.names.every((k,i)=>k&&dots.labels[i].endsWith(k))&&dots.tips.every(t=>/\.$/.test(t||'')&&t.length>20),
+  'PAGER: each dot names what its screen holds and gives each one\'s meaning on hover, '+JSON.stringify(dots.labels));
+ ok(dots.current==='1'+'0'.repeat(dots.n-1)&&dots.second&&dots.second!==dots.first&&dots.cur2==='01'+'0'.repeat(dots.n-2),
   'PAGER: the first page is current, a tap on the second lights the second register of the reading, '+JSON.stringify({a:dots.first,b:dots.second,cur:dots.current,cur2:dots.cur2}));
  ok(dots.hs.every(h=>Math.abs(h-dots.h0)<=1),'PAGER: the display never changes height as it pages, '+dots.h0+' then '+dots.hs.join(','));
  /* LEFT AND RIGHT, 30 November, his words: "instead of the arrows going up
@@ -352,39 +366,34 @@ async function gate(browser,file,ok){
     one line, all on one row; back says there is nothing before the first
     page, forward pages on and back pages back. Measured off the boxes, never
     off a class name. */
+ /* 19 December, R14: the dots run left to right in reading order on one
+    row under the reading, above the Chain, and the comp draws no arrows on
+    the Field; back and forward are the arrow keys and a swipe, read below.
+    A dot goes to its own screen. Measured off the boxes. */
  const lr=await pg.evaluate(async()=>{
   insPage(0); await new Promise(z=>setTimeout(z,50));
-  const pb=[...document.querySelectorAll('#inspath .ins-pager .ins-pb')], ds=[...document.querySelectorAll('#inspath .ins-pager .ins-dot')];
+  const ds=()=>[...document.querySelectorAll('#inspgw .ins-pager .ins-dot')];
   const box=e=>e.getBoundingClientRect(), mid=e=>Math.round(box(e).top+box(e).height/2);
-  const o={pb:pb.length,sizes:pb.map(b=>Math.round(box(b).width)+'x'+Math.round(box(b).height)),
-   /* 4 December: five 44 pixel rings and two arrows need 316 on one row and the
-      1600 rail is 268, so under 316 the arrows take a row of their own under
-      the rings, back at the left and forward at the right. Either shape keeps
-      back left of forward and the rings in one line, and no target under 44. */
-   backLeft:pb.length===2&&ds.length>1&&(box(pb[0]).right<=box(ds[0]).left+1&&box(ds[ds.length-1]).right<=box(pb[1]).left+1
-    ||(mid(pb[0])===mid(pb[1])&&mid(pb[0])>mid(ds[0])&&box(pb[0]).left<=box(ds[0]).left+1&&box(pb[1]).right>=box(ds[ds.length-1]).right-1)),
-   row:new Set([...pb,...ds].map(mid)).size===1||(new Set(ds.map(mid)).size===1&&mid(pb[0])===mid(pb[1])),
-   rightward:ds.every((d,i)=>i===0||box(d).left>box(ds[i-1]).left),
-   firstBack:pb[0]&&pb[0].getAttribute('aria-disabled')==='true',
-   fwdName:pb[1]&&pb[1].getAttribute('aria-label')};
-  const cur=()=>INS_PAGE;
-  /* THE CASCADE, 13 December: a screen holds as many registers as fit, so
-     forward and back step screens, and what they light is the first part on
-     the screen they reach, which is what forward names */
+  const d0=ds(), o={n:d0.length,row:new Set(d0.map(mid)).size===1,rightward:d0.every((d,i)=>i===0||box(d).left>box(d0[i-1]).left),
+   arrows:[...document.querySelectorAll('#inspgw .ins-pb')].filter(b=>box(b).width>0).length};
   const f=k=>INS_FLAT[Math.min(k,INS_FLAT.length-1)];
-  o.want=[f(1).reg,f(2).reg,f(1).reg]; o.wantName='Forward, '+insRegName(INS_OUT.pages[f(1).reg])+(insPartWord(f(1).reg,f(1).sub)?', '+insPartWord(f(1).reg,f(1).sub):'');
-  o.screens=INS_FLAT.length;
-  pb[1].click(); o.a=cur(); o.slid=insFlatAt(INS_PAGE,INS_SUB); pb[1].click(); o.b=cur(); document.querySelectorAll('#inspath .ins-pb')[0].click(); o.c=cur();
-  const p=document.querySelector('#inspath .ins-pager').getBoundingClientRect(), rel=document.getElementById('bRel');
-  o.under=!!rel&&rel.getBoundingClientRect().bottom<=p.top+1;
+  o.want=[f(1).reg,f(2).reg,f(1).reg]; o.screens=INS_FLAT.length;
+  const pb=[...document.querySelectorAll('#inspgw .ins-pb')];
+  o.firstBack=!!pb[0]&&pb[0].getAttribute('aria-disabled')==='true'; o.fwdName=pb[1]&&pb[1].getAttribute('aria-label'); o.fwdGo=pb[1]&&pb[1].getAttribute('data-go');
+  o.wantName='Forward, '+insRegName(INS_OUT.pages[f(1).reg])+(insPartWord(f(1).reg,f(1).sub)?', '+insPartWord(f(1).reg,f(1).sub):'');
+  ds()[1].click(); o.a=INS_PAGE; o.slid=insFlatAt(INS_PAGE,INS_SUB); ds()[2].click(); o.b=INS_PAGE; ds()[1].click(); o.c=INS_PAGE;
+  const p=box(document.getElementById('inspgw')), rd=box(document.getElementById('insrd')), ch=box(document.getElementById('inspath'));
+  o.under=p.top>=rd.bottom-1&&ch.top>=p.bottom-1;
   return o;});
- ok(lr.pb===2&&lr.sizes.every(s=>s==='44x44')&&lr.backLeft&&lr.row&&lr.rightward,
-  'PAGER: left and right, back at the left, forward at the right, the rings between them in reading order, all on one row, '+JSON.stringify(lr));
- ok(lr.firstBack&&lr.screens>=3&&lr.fwdName===lr.wantName&&lr.slid===1&&[lr.a,lr.b,lr.c].join()===lr.want.join()&&lr.under,
-  'PAGER: on the first screen back is off and forward names what the next screen opens on, forward and back page it a screen at a time, and it sits under Release, '+JSON.stringify(lr));
+ ok(lr.n>=3&&lr.row&&lr.rightward&&lr.arrows===0,
+  'PAGER: left and right, the dots in reading order on one row, no arrows on the Field (R14), '+JSON.stringify(lr));
+ ok(lr.screens>=3&&lr.slid===1&&[lr.a,lr.b,lr.c].join()===lr.want.join()&&lr.under,
+  'PAGER: a dot goes to its own screen, and the dots sit under the reading and above the Chain (R14), '+JSON.stringify(lr));
+ ok(lr.firstBack&&lr.fwdName===lr.wantName&&lr.fwdGo==='1',
+  'PAGER: on the first screen back is off and forward names what the next screen opens on, for the screens that draw the arrows, '+JSON.stringify({b:lr.firstBack,f:lr.fwdName,w:lr.wantName,g:lr.fwdGo}));
  const keys=await pg.evaluate(()=>{
   const rdb=document.getElementById('insrd'); rdb.focus();
-  const cur=()=>[...document.querySelectorAll('#inspath .ins-dot')].findIndex(d=>d.getAttribute('aria-current')==='true');
+  const cur=()=>{const i=[...document.querySelectorAll('#inspgw .ins-dot')].findIndex(d=>d.getAttribute('aria-current')==='true'); return i<0?-1:INS_FLAT[i].reg;};
   const k=(key)=>rdb.dispatchEvent(new KeyboardEvent('keydown',{key:key,bubbles:true}));
   insPage(0); const f=j=>INS_FLAT[Math.min(j,INS_FLAT.length-1)].reg, want=[0,f(1),f(2),f(1)].join();
   const a=cur(); k('ArrowRight'); const b=cur(); k('ArrowRight'); const c=cur(); k('ArrowLeft'); const d=cur();
@@ -392,7 +401,7 @@ async function gate(browser,file,ok){
  ok(keys.got===keys.want,'PAGER: the arrow keys page it a screen at a time, right and left, from the reading, '+JSON.stringify(keys));
  const swipe=await pg.evaluate(()=>{
   const rdb=document.getElementById('insrd'); insPage(0);
-  const cur=()=>[...document.querySelectorAll('#inspath .ins-dot')].findIndex(d=>d.getAttribute('aria-current')==='true');
+  const cur=()=>{const i=[...document.querySelectorAll('#inspgw .ins-dot')].findIndex(d=>d.getAttribute('aria-current')==='true'); return i<0?-1:INS_FLAT[i].reg;};
   const ev=(t,x,y)=>rdb.dispatchEvent(new PointerEvent(t,{clientX:x,clientY:y,bubbles:true,pointerId:1}));
   ev('pointerdown',300,200); ev('pointerup',200,205); const a=cur();
   ev('pointerdown',200,200); ev('pointerup',300,205); const b=cur();
@@ -402,7 +411,7 @@ async function gate(browser,file,ok){
  const reset=await pg.evaluate(()=>{
   const r=computeSeen(); insPage(2);
   S.pin=r.sabs[1];runDrill(S.pin);render();
-  return [...document.querySelectorAll('#inspath .ins-dot')].findIndex(d=>d.getAttribute('aria-current')==='true');});
+  return [...document.querySelectorAll('#inspgw .ins-dot')].findIndex(d=>d.getAttribute('aria-current')==='true');});
  ok(reset===0,'PAGER: a new selection starts at the first page, '+reset);
 
  /* SLICE A, 4 December, THE OWNER'S BRIEF (docs/briefs/insight-panel-v2-2026-12-04.md).
@@ -468,18 +477,19 @@ async function gate(browser,file,ok){
    whole:got===want,heads:secs.map(x=>x.querySelector('.ins-rn').textContent).join('|'),
    labels:secs.map(x=>x.getAttribute('aria-label')),fs:Math.min.apply(null,secs.map(x=>parseFloat(getComputedStyle(x.querySelector('.ins-p')).fontSize))),
    scroll:rdb.scrollHeight>rdb.clientHeight+1};
-  const dots=[...document.querySelectorAll('#inspath .ins-dot')], pips=dots.map(d=>d.querySelectorAll('.ins-sp b').length);
-  insPage(4); o.pips=pips.join(); o.pipOn=dots[4]?dots[4].querySelectorAll('.ins-sp b.on').length:-1; o.tip=dots[4]?dots[4].getAttribute('data-tip'):'';
+  const dots=[...document.querySelectorAll('#inspgw .ins-dot')];
+  insPage(4); o.dots=dots.length; const k4=insFlatAt(4,1); o.lit=dots.map(d=>d.getAttribute('aria-current')==='true'?1:0).join(''); o.litWant=dots.map((d,i)=>i===insFlatAt(4,0)?1:0).join('');
+  o.tip=dots[k4]?dots[k4].getAttribute('data-tip'):''; o.lab=dots[k4]?dots[k4].getAttribute('aria-label'):'';
   /* forward from the first register walks every screen, the continuation included, by the same control */
-  insPage(0); const seq=[]; const pb=()=>document.querySelectorAll('#inspath .ins-pb')[1];
-  for(let i=0;i<20&&!pb().hasAttribute('aria-disabled');i++){pb().click(); await new Promise(z=>setTimeout(z,40)); seq.push(INS_PAGE+'.'+INS_SUB);}
+  insPage(0); const seq=[]; rdb.focus(); const fw=()=>rdb.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
+  for(let i=0;i<20&&insFlatAt(INS_PAGE,INS_SUB)<INS_FLAT.length-1;i++){fw(); await new Promise(z=>setTimeout(z,40)); seq.push(INS_PAGE+'.'+INS_SUB);}
   o.seq=seq.join(' '); o.fwdLabel=null; o.seqWant=INS_FLAT.slice(1).map(f=>f.reg+'.'+f.sub).join(' ');
   /* every part in reading order across the screens: a continuation always after its own register */
   o.order=[].concat(...INS_SCRS).map(x=>x.reg+'.'+x.sub).join(' ');
   const keys=[]; rdb.focus(); const k=key=>rdb.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true}));
   insPage(4); const back4=INS_FLAT[insFlatAt(4,0)]; o.keysWant='4.1 '+back4.reg+'.'+back4.sub;
   k('ArrowRight'); keys.push(INS_PAGE+'.'+INS_SUB); k('ArrowLeft'); keys.push(INS_PAGE+'.'+INS_SUB);
-  o.keys=keys.join(' '); o.back=document.querySelectorAll('#inspath .ins-pb')[0].getAttribute('aria-label');
+  o.keys=keys.join(' ');
   insPage(0); return o;});
  ok(cont.secs>=2&&cont.subs[4]===cont.secs&&cont.fits&&cont.whole&&!cont.scroll&&cont.fs>=14,
   'CONT: a register whose words run past the screen continues on the next screen of the SAME register, whole, nothing cut, nothing shrunk, nothing scrolling, '+JSON.stringify({subs:cont.subs,secs:cont.secs,fits:cont.fits,whole:cont.whole,fs:cont.fs}));
@@ -490,23 +500,24 @@ async function gate(browser,file,ok){
     carries a pip a screen and one that fits carries none, read off the
     screens the rail measured (cont.subs) rather than assuming which one
     continues. */
- const pipWant=cont.subs.map((n,i)=>i===4?cont.secs:(n>1?n:0)).join();
- ok(cont.pips===pipWant&&cont.pipOn===1&&/runs over \d+ screens/.test(cont.tip),
-  'CONT: the pager shows the position honestly, a pip a screen under the register\'s ring, one lit, the same said on hover, '+JSON.stringify({pips:cont.pips,on:cont.pipOn,tip:cont.tip}));
+ /* 19 December, R14: a dot a screen, so a continuation has its own dot, which
+    says its part on hover and to a screen reader */
+ ok(cont.dots===cont.flat&&cont.lit===cont.litWant&&/Part 2 of \d+\./.test(cont.tip)&&/The inversion, part 2 of \d+/.test(cont.lab),
+  'CONT: the pager shows the position honestly, a dot a screen, the one on screen lit, a continuation\'s dot saying its part on hover, '+JSON.stringify({dots:cont.dots,flat:cont.flat,lit:cont.lit,want:cont.litWant,tip:cont.tip.slice(-40),lab:cont.lab}));
  const orderWant=[].concat(...cont.subs.map((n,i)=>Array.from({length:n},(_,j)=>i+'.'+j))).join(' ');
- ok(cont.seq===cont.seqWant&&cont.order===orderWant,'CONT: forward walks every screen in order, by the same control, and the parts stand in reading order across them, each continuation after its own register, '+JSON.stringify({seq:cont.seq,want:cont.seqWant,order:cont.order}));
+ ok(cont.seq===cont.seqWant&&cont.order===orderWant,'CONT: forward walks every screen in order, by the arrow key, and the parts stand in reading order across them, each continuation after its own register, '+JSON.stringify({seq:cont.seq,want:cont.seqWant,order:cont.order}));
  ok(cont.keys===cont.keysWant,'CONT: the arrow keys step into a continuation and back to the screen it continued from, '+cont.keys+' against '+cont.keysWant);
  await pg.evaluate(()=>{const r=computeSeen();S.pin=r.hys[0];runDrill(S.pin);render();});
 
  /* THE INVERSION on screen: the opposite named, as potential */
  const invp=await pg.evaluate(async()=>{
   const r=computeSeen(); S.pin=r.hys[0]; runDrill(S.pin); render(); insPage(4); await new Promise(z=>setTimeout(z,300));
-  const on=document.querySelector('#insight .ins-pg[data-on]'), dot=document.querySelectorAll('#inspath .ins-dot')[4];
+  const on=document.querySelector('#insight .ins-pg[data-on]'), dot=document.querySelectorAll('#inspgw .ins-dot')[insFlatAt(4,0)];
   return {reg:on&&on.dataset.reg,name:on&&on.querySelector('.ins-rn').textContent,text:on?on.querySelector('.ins-p').textContent:'',
    dotLabel:dot&&dot.getAttribute('aria-label'),dotTip:dot&&dot.getAttribute('data-tip'),gloss:unpackOf('the inversion'),
    ban:INS_INV_BAN.test(on?on.textContent:'')};});
- ok(invp.reg==='inversion'&&invp.name==='The inversion'&&/opposite/i.test(invp.text)&&!invp.ban&&/^Page 5 of 5, The inversion, /.test(invp.dotLabel)&&invp.gloss&&invp.dotTip.indexOf(invp.gloss)>=0,
-  'INVERSION: the fifth ring names The inversion and carries the glossary\'s meaning on hover, and the screen names an opposite without a promise, '+JSON.stringify(invp).slice(0,300));
+ ok(invp.reg==='inversion'&&invp.name==='The inversion'&&/opposite/i.test(invp.text)&&!invp.ban&&/^Page \d+ of \d+, (.+, )?The inversion/.test(invp.dotLabel)&&invp.gloss&&invp.dotTip.indexOf(invp.gloss)>=0,
+  'INVERSION: the inversion\'s dot names The inversion and carries the glossary\'s meaning on hover, and the screen names an opposite without a promise, '+JSON.stringify(invp).slice(0,300));
  await pg.evaluate(()=>{const r=computeSeen();S.pin=r.hys[0];runDrill(S.pin);render();insPage(0);});
 
  /* THE HOOK THE SOUND BUILDER READS, 4 December: told when the focus changes or
@@ -517,8 +528,8 @@ async function gate(browser,file,ok){
   S.pin=null; rdClose(); render(); await w(80); const idle=calls.length; calls.length=0;
   S.pin=A; runDrill(A); render(); await w(80); const sel=calls.slice(); calls.length=0;
   render(); render(); await w(60); const again=calls.length;
-  insPage(2); insPage(4); insLat(-1); document.querySelectorAll('#inspath .ins-dot')[1].click(); await w(80); const paged=calls.length;
-  const pb=document.querySelectorAll('#inspath .ins-pb')[1]; if(pb)pb.click(); await w(60); const fwd=calls.length;
+  insPage(2); insPage(4); insLat(-1); document.querySelectorAll('#inspgw .ins-dot')[1].click(); await w(80); const paged=calls.length;
+  document.getElementById('insrd').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true})); await w(60); const fwd=calls.length;
   S.pin=B; runDrill(B); render(); await w(80); const swap=calls.slice(); calls.length=0;
   S.pin=null; rdClose(); render(); await w(80); const clear=calls.slice(); calls.length=0;
   S.pin=null; render(); await w(60); const still=calls.length;
@@ -617,7 +628,7 @@ async function gate(browser,file,ok){
    backH:Math.round((document.querySelector('#insight .ins-bk')||{getBoundingClientRect:()=>({height:0})}).getBoundingClientRect().height),
    pin:S.pin&&S.pin.nm};
   calls.length=0;
-  insPage(3); const pbWant=(INS_FLAT[insFlatAt(3,0)-1]||{reg:-1}).reg; document.querySelectorAll('#inspath .ins-pb')[0].click(); await w(60);
+  insPage(3); const pbWant=(INS_FLAT[insFlatAt(3,0)-1]||{reg:-1}).reg; document.getElementById('insrd').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true})); await w(60);
   o.pagerBack={hist:INS_HIST.length,key:INS_KEY,pg:INS_PAGE,want:pbWant,calls:calls.length};
   insPage(3);
   const k2=document.querySelector('#inspath .ich-parts .ich-b'); o.kid2=k2.textContent.trim(); k2.click(); await w(200);
@@ -666,7 +677,7 @@ async function gate(browser,file,ok){
   o.calls2=calls.length; o.marks2=Object.keys(INS_MARK).length;
   /* Release hands over only the marked set, each address once */
   const want=insightReleaseSet(insMarkedSels(computeSeen()),computeSeen(),insCtx()), whole=insightCanRelease({kind:hy.kind,nm:hy.nm},computeSeen()).ids;
-  IMP_PICK={}; const was=RUN.open; b.click(); await w(150);
+  IMP_PICK={}; const was=RUN.open; if(b)b.click(); await w(150);
   const got=Object.keys(IMP_PICK).filter(k=>IMP_PICK[k]).map(Number);
   o.sent={tab:S.tab===TAB.IMPRINTS,n:got.length,uniq:new Set(got).size===got.length,same:got.slice().sort((a,c)=>a-c).join()===want.ids.slice().sort((a,c)=>a-c).join(),
    noRun:!(RUN.open&&!was),calls:calls.slice()};
@@ -674,14 +685,14 @@ async function gate(browser,file,ok){
   setTab(TAB.FIELD); S.pin=hy; runDrill(hy); render(); await w(150);
   const rung2=document.querySelector('#inspath .ich:not(.ich-parts) .ich-r.sel .ich-mk'); rung2.click(); await w(60);
   const one=insightCanRelease({kind:kid.kind,nm:kid.nm},computeSeen()).ids;
-  IMP_PICK={}; document.getElementById('bRel').click(); await w(150);
+  IMP_PICK={}; (document.getElementById('bRel')||{click:function(){}}).click(); await w(150);
   const got2=Object.keys(IMP_PICK).filter(k=>IMP_PICK[k]).map(Number);
   o.part={n:got2.length,wholeN:whole.length,same:got2.slice().sort((a,c)=>a-c).join()===one.slice().sort((a,c)=>a-c).join(),smaller:got2.length<whole.length};
   setTab(TAB.FIELD); S.pin=hy; runDrill(hy); render(); await w(150);
   /* clear marks */
   const c=document.querySelector('.ir-clr'); o.clr=!!c; if(c){c.click(); await w(60);} o.cleared={marks:Object.keys(INS_MARK).length,n:!!document.querySelector('.ir-n'),key:INS_KEY===before.key};
   /* no mark, the focused subject releases as it always did */
-  IMP_PICK={}; document.getElementById('bRel').click(); await w(150);
+  IMP_PICK={}; (document.getElementById('bRel')||{click:function(){}}).click(); await w(150);
   const got3=Object.keys(IMP_PICK).filter(k=>IMP_PICK[k]).map(Number); o.plain={same:got3.slice().sort((a,c)=>a-c).join()===whole.slice().sort((a,c)=>a-c).join()};
   IMP_PICK={}; setTab(TAB.FIELD); INS_MARK={}; render();
   delete window.insHarmFollow; return o;});
@@ -876,7 +887,9 @@ async function gate(browser,file,ok){
    o.drill={col:vis(rc), sel:vis(document.querySelector('#rpanel .lsec[data-sec="sel"]')), you:vis(you)};
    if(typeof rdClose==='function')rdClose();}
   setTab(TAB.FIELD); render(); await w();
-  o.field=vis(document.getElementById('rcol'))&&vis(document.querySelector('#rpanel .lsec[data-sec="you"]'));
+  /* on the Field at desktop the you section is display:contents inside the
+     plate (R14), so it has no box of its own; its pinned header is what shows */
+  o.field=vis(document.getElementById('rcol'))&&vis(document.querySelector('#rpanel .lsec[data-sec="you"] .lsec-hd'));
   return o;});
  ok(!impHide.col&&!impHide.you&&impHide.wide&&(!impHide.drill||(impHide.drill.col&&impHide.drill.sel&&!impHide.drill.you))&&impHide.field,
   'IMPRINTS: Insight is off the Imprints page and its column with it, the panes take the track, a Detail drill brings Selection back alone, and the Field still shows Insight, '+JSON.stringify(impHide));
@@ -912,7 +925,9 @@ async function gate(browser,file,ok){
    return {th,theme:document.body.className,n:(t.match(/\d+(\.\d+)?%/g)||[]).length,bad:(t.match(/\d+\.\d+/g)||[]).slice(0,4),
     nan:/NaN|undefined|null/.test(t)};},th);
   dec.push(d);}
- ok(dec.every(d=>d.n>10&&d.bad.length===0&&!d.nan),'PERCENT: only whole percents in the rail, no decimal, no NaN, in both lightings, '+JSON.stringify(dec.map(d=>({n:d.n,bad:d.bad}))));
+ /* 19 December, R14: the Field's rail shows the Chain's weights and no
+    Selection card, seven percents on this record where it showed more */
+ ok(dec.every(d=>d.n>=5&&d.bad.length===0&&!d.nan),'PERCENT: only whole percents in the rail, no decimal, no NaN, in both lightings, '+JSON.stringify(dec.map(d=>({n:d.n,bad:d.bad}))));
  await pg.evaluate(()=>{const b=[...document.querySelectorAll('#themes button')].find(x=>/dark|lumen|night/i.test((x.getAttribute('aria-label')||'')+' '+x.textContent)); if(b)b.click();});
 
  /* OVERSHOT: no release, anywhere in the rail */
@@ -1083,7 +1098,7 @@ async function gate(browser,file,ok){
   return {stage:document.querySelector('.stage').getBoundingClientRect().top,insight:g('insight'),chain:g('inspath'),sel:document.getElementById('rdrill').getBoundingClientRect().top};});
  ok(order.insight>order.stage&&order.chain>order.insight&&order.sel>order.chain,'390: stacked under the stage in the same order, the reading, the Chain, then Selection, '+JSON.stringify(order));
  const ord3=await readOrder(ph);
- ok(orderOk(ord3),'ORDER: at 390 the same, a Body region\'s card under the header and the Chain under the card, '+JSON.stringify(ord3));
+ ok(orderOk(ord3,true),'ORDER: at 390 the same, a Body region\'s card under the header and the Chain under the card, '+JSON.stringify(ord3));
  ok(ph.errs.length===0,'390: no page error, '+JSON.stringify(ph.errs.slice(0,2)));
  await ph.context().close();
 }
@@ -1101,7 +1116,8 @@ const MUT=[
  ['no-swipe','Math.abs(dx)>40&&','Math.abs(dx)>4000&&','PAGER: a swipe left'],
  ['page-kept-across-selections','if(out.id.key!==INS_KEY){INS_KEY=out.id.key; INS_PAGE=0; INS_SUB=0; if(!INS_GO)INS_HIST=[];}','INS_KEY=out.id.key;','PAGER: a new selection starts'],
  ['borrowed-text-in-card',"+'<div class=\"pm-eye\">Addresses</div><div class=\"ad-rows\">'\n  +lv.slice(0,8)","+'<div class=\"pm-eye\">Made of</div><div class=\"ad-rows\">'\n  +lv.slice(0,8)",'CARD: the Selection card holds none'],
- ['decimal-in-identity',"if(obj)fig=fmtPct('chain',obj.w);","if(obj)fig=obj.w.toFixed(1)+'%';",'PERCENT:'],
+ ['decimal-in-identity',"if(obj)fig=fmtPct('chain',obj.w);","if(obj)fig=obj.w.toFixed(1)+'%';",'HEADER: one line'],
+ ['decimal-in-chain',"(o?fmtPct('chain',o.w):'');","(o?o.w.toFixed(1)+'%':'');",'PERCENT:'],
  ['rail-off-the-journal','body.tab-story .lsec[data-rail="right"]:not(.st-rail):not([data-sec="sel"]):not([data-sec="you"]){display:none}','body.tab-story .lsec[data-rail="right"]:not(.st-rail):not([data-sec="sel"]){display:none}','EVERYWHERE: the rail'],
  ['chain-ignores-selection',"var pt=(pick&&pick(ps))||ps[0];","var pt=ps[ps.length-1];",'EVERYWHERE: the Chain follows'],
  ['safety-offer-kept',"if(x.ok&&ctx.safe)return {ok:false,ids:[],first:null,why:'safe'};","",'SAFETY:'],
@@ -1114,27 +1130,27 @@ const MUT=[
  ['register-dropped',"a.push({html:insSegHtml(sg),text:sg.text});});});","a.push({html:insSegHtml(sg).slice(0,0),text:sg.text});});});",'READING: longer than the old one line'],
  ['no-source-mark',"'<div class=\"ins-rg\">'+srcMark()+","'<div class=\"ins-rg\">'+",'READING: every register headed'],
  ['kind-printed-again',"<span class=\"ins-nm\">'+esc(out.id.title)+'</span></span>'","<span class=\"ins-nm\">'+esc(out.id.title)+'</span><span class=\"ins-kd\">'+esc(kw)+'</span></span>'",'HEADER: one line'],
- ['kind-unexplained',"+(say?' data-tip-k=\"'+esc(kw)+'\" data-tip=\"'+esc(say)+'\"':'')+'>'","+'>'",'HEADER: the kind rides on the ring'],
- ['display-grows','.ins-disp{height:var(--disp);','.ins-disp{height:auto;','DISPLAY:'],
+ ['kind-unexplained',"+(say?' tabindex=\"0\" data-tip-k=\"'+esc(kw)+'\" data-tip=\"'+esc(say)+'\"':'')+'>'","+'>'",'HEADER: the kind stands'],
+ ['display-grows','html body.tab-field #rpanel #insight:has(.ins-id){height:598px;flex:none}','html body.tab-field #rpanel #insight:has(.ins-id){flex:none}','DISPLAY:'],
  ['name-cut','.ins-nm.ins-wrap{white-space:normal;text-wrap:balance}','.ins-nm{overflow:hidden;text-overflow:ellipsis}','NAMEFIT: at 390'],
  ['name-under-floor','for(var z=16;z>=14;z-=0.5)','for(var z=16;z>=9;z-=0.5)','NAMEFIT: at 390'],
- ['small-dots','.ins-dot{position:relative;flex:0 0 var(--tap);width:var(--tap);height:var(--tap);','.ins-dot{position:relative;flex:0 0 30px;width:30px;height:30px;','PAGER: between two and five'],
- ['pager-up-and-down','.ins-pager{display:grid;grid-template-columns:var(--tap) minmax(0,1fr) var(--tap);','.ins-pager{display:grid;grid-template-columns:var(--tap);','PAGER: left and right'],
- ['pager-back-wrong-way',"var d=+b.getAttribute('data-dir'), to=f+d,","var d=+b.getAttribute('data-dir'), to=f-d,",'PAGER: on the first page'],
- ['pager-in-display',"host.innerHTML=ph+h+irFootHtml(r,!!h); insPagerPaint();}","host.innerHTML=ph+h+irFootHtml(r,!!h).replace(insPagerHtml(),''); var ih=document.getElementById('insight'); if(ih)ih.insertAdjacentHTML('beforeend',insPagerHtml()); insPagerPaint();}",'DISPLAY:'],
- ['height-jumps','.ins-pg:last-child{margin-bottom:8px}','.ins-pg:last-child{margin-bottom:8px}.ins-pg:not([data-on]){display:none}.ins-disp{height:auto!important}','PAGER: the display never changes height'],
+ ['small-dots','html body.tab-field #rpanel .ins-dot{flex:0 0 30px;width:30px;height:28px;','html body.tab-field #rpanel .ins-dot{flex:0 0 14px;width:14px;height:14px;','PAGER: one dot a screen'],
+ ['pager-up-and-down','html body.tab-field #rpanel .ins-trk{display:flex;','html body.tab-field #rpanel .ins-trk{display:flex;flex-direction:column;','PAGER: left and right'],
+ ['pager-back-wrong-way',"var d=+b.getAttribute('data-dir'), to=f+d,","var d=+b.getAttribute('data-dir'), to=f-d,",'PAGER: on the first screen back is off'],
+ ['pager-not-in-display','insPaginate(); insTrack(false); insPagerPut();','insPaginate(); insTrack(false);','DISPLAY:'],
+ ['height-jumps','.ins-pg:last-child{margin-bottom:8px}','.ins-pg:last-child{margin-bottom:8px}.ins-pg:not([data-on]){display:none}html body.tab-field #rpanel #insight:has(.ins-id){height:auto!important}html body.tab-field #rpanel #insrd{flex:none!important}','DISPLAY: a fixed screen'],
  ['stack-back',"railInsight(r); railChain(r); renderBal(r);","railInsight(r); railChain(r); renderBal(r); (function(){var y=document.querySelector('[data-sec=you] .lsec-bd'); if(y&&!document.getElementById('stack'))y.insertAdjacentHTML('beforeend','<div class=\"stack\" id=\"stack\"><section class=\"stk-lv\" data-lv=\"ego\"><div class=\"stk-row\">Justification</div></section></div>');})();",'NOSTACK:'],
  ['header-folds-again',"  if(sec.hasAttribute('data-fixed'))return;\n","",'NOFOLD:'],
  ['column-stays-shut','function railShut(){ return false; }',"function railShut(){ try{return STORE.get('rcol')==='shut';}catch(e){return false;} }",'STALE:'],
  ['release-runs-blind',"IMP_PICK={}; x.ids.forEach(function(i){IMP_PICK[i]=1;});\n setTab(TAB.IMPRINTS); render();","relPick(x.ids); if(RUN.open&&typeof relBegin==='function')relBegin();",'RELEASE: it opens Imprints'],
  ['release-keeps-old-picks',"IMP_PICK={}; x.ids.forEach(","x.ids.forEach(",'RELEASE: it opens Imprints'],
- ['release-mid-panel',"if(plan.ok)\n  btn='<div class=\"ins-rel ir-rel'","if(plan.ok&&false)\n  btn='<div class=\"ins-rel ir-rel'",'PAGER: on the first page back is off'],
+ ['release-mid-panel',"if(plan.ok)\n  btn='<div class=\"ins-rel ir-rel'","if(plan.ok&&false)\n  btn='<div class=\"ins-rel ir-rel'",'RELEASE: one Release'],
  ['blank-draws-reading',"if(r.unread){INS_KEY=''; INS_HIST=[]; insFollow(null,r); host.innerHTML=''; if(slot)slot.innerHTML=''; return;}","",'BLANK:'],
  ['wave-back',"if(!sel){INS_KEY=''; INS_HIST=[]; insFollow(null,r); host.innerHTML='';","if(!sel){INS_KEY=''; INS_HIST=[]; insFollow(null,r); host.innerHTML='<div class=\"ins-wave\" role=\"img\" aria-label=\"x\"></div>';",'NONE: with nothing picked'],
  ['chain-above-card','>.ins-chs{order:1}','>.ins-chs{order:0}','ORDER: at 1600'],
  ['harm-turns-nothing',"var st=insHarmTurn(!INSH.on), w=insHarmGate();","var st=insHarmState(), w=insHarmGate();",'HARMONIC: off on arrival'],
  ['harm-no-meaning',"if(say&&b.getAttribute('data-tip')!==say)b.setAttribute('data-tip',say);","",'HARMONIC: its own name'],
- ['harm-not-beside-talk',' display:none;position:absolute;top:4px;right:54px;',' display:none;position:absolute;top:4px;right:154px;','HARMONIC: a 44 pixel button'],
+ ['harm-not-beside-talk','html body.tab-field #rpanel #sumhello{grid-column:3;','html body.tab-field #rpanel #sumhello{grid-column:1;','HARMONIC: a pill'],
  ['reading-scrolls-again','#insight .ins-rd{display:flex;overflow:hidden;padding-right:0}','#insight .ins-rd{display:flex;overflow-y:auto;padding-right:0}','LATERAL: nothing in the reading can scroll'],
  ['no-continuation',"if(fits(atoms.map(function(x){return x.html;}).join(' '))){subs[i]=1; return;}","subs[i]=1; return;",'CONT: a register whose words run past'],
  ['hook-on-every-render',"var k=sel?insSelKey(sel):'';\n if(k===INS_FKEY)return;","var k=sel?insSelKey(sel):'';",'HOOK:'],

@@ -620,6 +620,7 @@ function fbPaint(){
   document.getElementById('acc')]
   .forEach(function(x){if(x)x.classList.toggle('fb-lt',lt);});
  document.body.classList.toggle('noshadow',!layerOn('shadow'));
+ var eye=document.getElementById('fieye'); if(eye)eye.setAttribute('aria-pressed',layerOn('shadow')?'true':'false');
  [FB,FB_PANEL].forEach(function(host){if(!host)return;
   host.querySelectorAll('[data-fb]').forEach(function(b){
    var k=b.getAttribute('data-fb'), l=FB_BYK[k]; if(!l)return;

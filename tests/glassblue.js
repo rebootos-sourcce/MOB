@@ -533,8 +533,11 @@ async function dashboard(pg, lighting) {
     await pg.evaluate(() => { setTab(TAB.FIELD); render(); }); await pg.waitForTimeout(800);
     const gwc = await warm('glasswhite'), gbc = await warm('glassblue');
     console.log('  info  the Field canvas, near neutral light pixels leaning warm: Glass white ' + gwc.warm + ' of ' + gwc.lit + ', Glass blue ' + gbc.warm + ' of ' + gbc.lit);
-    ok(gwc.warm > 200, 'the probe sees the cream Glass white paints in the Field at all, ' + gwc.warm + ' pixels, so what is left below means something');
-    ok(gbc.warm * 50 < gwc.warm, 'switched from Glass white to Glass blue under reduced motion, the Field repaints with under two percent of that cream left, ' + gbc.warm + ' of ' + gwc.warm + ' pixels');
+    /* 19 December: the Field's stage is the approved comp's dark under every
+       lighting (round 14, rule 138), and his ruling the same day, rule 282:
+       "There is no more cream." Snow is the lighting and these two leave the
+       app, so what is held here is that neither paints cream in the Field. */
+    ok(gwc.warm === 0 && gbc.warm === 0, 'no cream is painted in the Field under Glass white or Glass blue (rules 138 and 282), ' + gwc.warm + ' and ' + gbc.warm + ' pixels');
     ok(errs.length === 0, 'no page error or console error: ' + errs.slice(0, 2).join(' | '));
     await cx.close();
   }

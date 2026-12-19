@@ -13798,4 +13798,179 @@ body.snow .tip{max-width:260px;padding:10px 12px;border-radius:12px;
    landed on Play's tooltip, and resting in it held it open. Over the
    header the bubble lets the pointer through, which also ends the hold. */
 .tip.tip-pass{pointer-events:none}
+.ins-kl,.ihz-g,.ihz,.seaq-g,.seaq,.ich-nv{display:none}
+@media (min-width:901px){
+/* ============================================================
+   THE FIELD'S INSIGHT PLATE, round 14 as approved (rule 138), built into
+   the app 19 December. The approved comp is lookdev's flat_r14_R14.html,
+   its numbers copied, and the defects it answers are FIELD_DEFECTS 11 to
+   23. Field only for now: the Insight panel is shared with every Play
+   page, and the other pages are built from their own approved comps one
+   at a time. The reading is 17 pixels (rule 142), not the comp's 15.
+   One plate, 20 round, a fixed height that fills the band; the header row
+   is pinned and the rest scrolls as one with no bar (rule 134); the page
+   dots sit under the reading with the pinstripe under them (rules 112,
+   115, 120, 133); the chain rows carry a disc, the kind over the name,
+   the nerve state and the weight (rule 138). The second reading card is
+   not drawn here: one reading, then the chain, then its parts. Desktop
+   only (rule 157): under 901 pixels the rail keeps its stacked layout.
+   ============================================================ */
+html body.tab-field #rpanel{height:calc(100vh - var(--f-hd) - var(--f-top) - var(--f-foot))!important;max-height:none!important;
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;column-gap:0;align-content:start;
+ padding:0 24px!important;margin:0!important;border:0!important;border-radius:20px!important;box-sizing:border-box;
+ background:linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,#DDE6EA 100%)!important;
+ box-shadow:inset 0 0 0 1.5px #B0C8D6,0 0 0 4px #EAF0F4,0 8px 28px #E2EBF0!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+ overflow-x:hidden!important;overflow-y:auto!important;scrollbar-width:none;overscroll-behavior:contain}
+html body.tab-field #rpanel::-webkit-scrollbar{display:none;width:0;height:0}
+html body.tab-field #rpanel>*{grid-column:1/-1}
+/* the plate's foot: a soft edge while there is more below, which the
+   padding it stands in leaves clear at the end */
+html body.tab-field #rpanel::after{content:"";grid-column:1/-1;position:sticky;bottom:0;height:28px;z-index:2;pointer-events:none;
+ background:linear-gradient(rgba(221,230,234,0),#DDE6EA)}
+html body.tab-field #rpanel .lsec{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;margin:0!important}
+html body.tab-field #rpanel .lsec-bd{padding:0!important}
+html body.tab-field #rpanel>.lsec[data-sec=you]:not(.ins-chs),
+html body.tab-field #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-bd{display:contents!important}
+html body.tab-field #rpanel>.lsec[data-sec=you]:not(.ins-chs)>*,
+html body.tab-field #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-bd>*{grid-column:1/-1}
+/* the header row, pinned: Insight at 20, then the tone and SeaQ, drawn 100 by 36 and 8 apart, each
+   inside a clear 4 pixel edge so what a finger can land on is 44 high (the tap floor, tests/design.js 8) */
+html body.tab-field #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-hd{grid-row:1;position:sticky;top:0;z-index:3;
+ height:56px;width:auto!important;max-width:none!important;justify-self:stretch;margin:0 -24px;padding:20px 24px 0;box-sizing:border-box;background:#EEF1F2;border:0;border-radius:20px 20px 0 0;
+ display:flex;align-items:center;min-height:0;cursor:default}
+html body.tab-field #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-hd svg{display:none}
+html body.tab-field #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-hd>span{font-size:20px;line-height:26px;font-weight:500;color:#1B1714;letter-spacing:0;text-transform:none;gap:0}
+html body.tab-field #rpanel #insharm,html body.tab-field #rpanel #sumhello{grid-row:1;align-self:end;position:sticky!important;top:16px!important;right:auto!important;left:auto!important;
+ z-index:4;height:44px!important;border:4px solid transparent!important;background-clip:padding-box!important;margin:0!important;border-radius:999px!important;display:flex!important;align-items:center;justify-content:center;gap:6px;
+ padding:0 12px 0 10px!important;box-sizing:border-box;font:500 13px/18px var(--sans,inherit);font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:none}
+html body.tab-field #rpanel #insharm{grid-column:2;width:auto!important;min-width:0;
+ background-color:color-mix(in srgb,var(--seat,#8F8881) 16%,#FFFFFF)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--seat,#8F8881) 45%,#FFFFFF)!important;
+ color:color-mix(in srgb,var(--seat,#57504A) 50%,#1B1714)!important}
+html body.tab-field #rpanel #insharm[aria-pressed=true]{outline:1.5px solid var(--seat,#57504A);outline-offset:-4px}
+html body.tab-field #rpanel #sumhello{grid-column:3;width:auto!important;margin-right:-4px!important;background-color:#1B1714!important;color:#FFFFFF!important}
+html body.tab-field #rpanel #insharm>svg:not(.ihz-g),html body.tab-field #rpanel #sumhello>svg:not(.seaq-g){display:none}
+html body.tab-field #rpanel .ihz-g,html body.tab-field #rpanel .seaq-g{display:block;flex:none;width:16px;height:16px}
+html body.tab-field #rpanel .ihz{display:inline}
+html body.tab-field #rpanel .seaq{display:inline-flex;align-items:baseline;font-size:11.5px;line-height:18px;font-weight:600;letter-spacing:.01em}
+html body.tab-field #rpanel .seaq b{font-size:16px;font-weight:600;margin:0 .5px}
+html body.tab-field #rpanel #insharm:hover,html body.tab-field #rpanel #sumhello:hover{filter:brightness(.97)}
+html body.tab-field #rpanel #insharm:focus-visible,html body.tab-field #rpanel #sumhello:focus-visible{outline:2px solid #2F6E92;outline-offset:-2px}
+/* the reading's own card is gone: the plate is the card */
+html body.tab-field #rpanel .ins-disp{height:auto!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+html body.tab-field #rpanel .ins-disp #insight{height:auto}
+html body.tab-field #rpanel #insight{display:flex;flex-direction:column}
+/* the kind line, then the name at 28, nothing beside it */
+html body.tab-field #rpanel .ins-kl{display:flex;align-items:center;gap:8px;margin-top:18px;color:#57504A;font-size:13px;line-height:18px;font-weight:500}
+html body.tab-field #rpanel .ins-kl svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+html body.tab-field #rpanel #insight .ins-id{margin-top:4px;gap:0}
+html body.tab-field #rpanel #insight .ins-rk,html body.tab-field #rpanel #insight .ins-fg{display:none}
+html body.tab-field #rpanel #insight .ins-nm{font-size:28px!important;line-height:32px;font-weight:500;letter-spacing:-.01em;color:#1B1714;white-space:normal;text-wrap:balance}
+/* the reading: one fixed height that never scrolls on its own, so a wheel
+   over it scrolls the plate (rule 134); every section in full ink */
+html body.tab-field #rpanel #insight:has(.ins-id){height:598px;flex:none}html body.tab-field #rpanel #insrd{flex:1 1 0;height:auto!important;min-height:0;margin-top:16px;padding:0!important;overflow:hidden!important;overscroll-behavior:auto!important}
+html body.tab-field #rpanel .ins-pg{opacity:1!important;padding:0!important;border-left:0!important;margin:0 0 20px;gap:4px}
+html body.tab-field #rpanel .ins-rg{margin:0;gap:0}
+html body.tab-field #rpanel .ins-rg .src-mk{display:none}
+html body.tab-field #rpanel .ins-rn{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.02em;color:#57504A}
+html body.tab-field #rpanel .ins-p{margin:0;font-size:17px!important;line-height:25px!important;font-weight:400;color:#1B1714!important;text-wrap:pretty}
+html body.tab-field #rpanel .ins-p *{color:inherit}
+/* the liquid dots, 6 at rest and the page on screen drawn out to 20 in the blue, then the pinstripe */
+html body.tab-field #rpanel .ins-pgw{margin-top:10px;height:44px;flex:none}
+html body.tab-field #rpanel .ins-pgw::after{content:"";display:block;height:4px;margin:10px -6px 0;border-top:1px solid rgba(27,23,20,.22);border-bottom:1px solid rgba(27,23,20,.12);
+ -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%)}
+html body.tab-field #rpanel .ins-pager{display:flex!important;justify-content:center;height:28px;margin:0;padding:0;border:0!important;background:none!important}
+html body.tab-field #rpanel .ins-pager::before,html body.tab-field #rpanel .ins-pager::after{display:none!important}
+html body.tab-field #rpanel .ins-pb{display:none!important}
+html body.tab-field #rpanel .ins-trk{display:flex;justify-content:center;gap:0}
+html body.tab-field #rpanel .ins-dot{flex:0 0 30px;width:30px;height:28px;min-width:0;border-radius:14px;color:inherit}
+html body.tab-field #rpanel .ins-dot i{width:6px!important;height:6px!important;border:0!important;border-radius:3px!important;background:#CFCAC5;transform:none!important;
+ transition:width 320ms cubic-bezier(.22,1,.36,1),background-color 320ms cubic-bezier(.22,1,.36,1)}
+html body.tab-field #rpanel .ins-dot:hover i{background:#8F8881}
+html body.tab-field #rpanel .ins-dot[aria-current=true] i{width:20px!important;background:#2F6E92}
+html body.tab-field #rpanel .ins-dot:focus-visible{outline:2px solid #2F6E92;outline-offset:-2px}
+/* the chain: Chain and Weight over the rows, a 36 disc, the kind over the name, the nerve state, the weight at 20 */
+html body.tab-field #rpanel .ich-w{margin-top:18px!important;padding-top:0!important;border-top:0!important}
+html body.tab-field #rpanel .ich-h{display:flex;justify-content:space-between;align-items:center;min-height:0;height:auto;margin:0 0 10px;padding:0}
+html body.tab-field #rpanel .ich-h svg{display:none}
+html body.tab-field #rpanel .ich-h b,html body.tab-field #rpanel .ich-h:not(.ich-ph)::after{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:#6F675F}
+html body.tab-field #rpanel .ich-h:not(.ich-ph)::after{content:"Weight"}
+/* the release mark sits on the row's disc: a 44 target over the 36 disc,
+   the ring drawn around the disc on hover and focus, and once marked the
+   disc ringed in blue with the tick on it (rule 138 keeps the comp's row;
+   the mark is how a part is chosen for Release, so it is never dropped) */
+html body.tab-field #rpanel .ich-mk{position:absolute;left:-4px;top:-4px;width:44px;height:44px;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:50%;
+ background:none!important;z-index:3;display:flex;align-items:center;justify-content:center;color:#2F6E92}
+html body.tab-field #rpanel .ich-mk svg{opacity:0;width:44px;height:44px;stroke-width:1.2}
+html body.tab-field #rpanel .ich-mk:hover svg,html body.tab-field #rpanel .ich-mk:focus-visible svg,html body.tab-field #rpanel .ich-mk.on svg{opacity:1}
+html body.tab-field #rpanel .ich-mk.off{color:#8F8881}
+html body.tab-field #rpanel .ich-mk:focus-visible{outline:none}
+/* the Parts list under the Chain: the same rows, under a Parts label */
+html body.tab-field #rpanel .ich-ph{margin-top:22px}
+html body.tab-field #rpanel .ich-parts+.ich-h{margin-top:22px!important}
+html body.tab-field #rpanel .ich-ph b{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:#6F675F}
+html body.tab-field #rpanel .ich-r{display:grid!important;grid-template-columns:36px minmax(0,1fr) 56px;grid-template-areas:"g k pc" "g nm pc" "g nv pc";
+ column-gap:12px;row-gap:2px;align-items:start;min-height:0;padding:0;margin:0}
+html body.tab-field #rpanel .ich-r+.ich-r{margin-top:14px}
+html body.tab-field #rpanel .ich-r::before{display:none!important}
+html body.tab-field #rpanel .ich-r:not(:last-child)::after{content:"";position:absolute;left:17.5px;top:36px;bottom:-14px;border-left:1px solid rgba(27,23,20,.18)}
+html body.tab-field #rpanel .ich-g{grid-area:g;width:36px;height:36px;flex:none;box-sizing:border-box;border-radius:50%;background:#EEF1F2;border:1px solid rgba(27,23,20,.10);
+ display:flex;align-items:center;justify-content:center;position:relative;z-index:1}
+html body.tab-field #rpanel .ich-g svg{width:22px;height:22px}
+html body.tab-field #rpanel .ich-r.sel .ich-g{border-color:transparent;box-shadow:0 0 0 1.5px #2F6E92}
+html body.tab-field #rpanel .ich-k{grid-area:k;justify-content:flex-start;text-align:left;min-width:0;min-height:0;padding:0;margin:0;position:relative;z-index:2;
+ font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:#6F675F}
+/* the name is drawn one line of 18, and what a finger lands on is 13 over and under it, 44, the tap
+   floor (tests/design.js 8); the kind and the nerve line sit above it, so their own meanings still answer */
+html body.tab-field #rpanel .ich-b{grid-area:nm;min-height:0!important;padding:13px 0!important;margin:-13px 0!important;background:none!important;justify-content:flex-start;text-align:left;
+ font-size:13px;line-height:18px;font-weight:500;color:#1B1714;border-radius:0}
+html body.tab-field #rpanel .ich-b::after{content:"";position:absolute;inset:9px -4px}
+html body.tab-field #rpanel .ich-b:focus-visible{outline:none}
+html body.tab-field #rpanel .ich-b:focus-visible::after{outline:2px solid #2F6E92;border-radius:12px}
+html body.tab-field #rpanel .ich-nm{padding:0}
+html body.tab-field #rpanel .ich-nv{grid-area:nv;position:relative;z-index:2;display:flex;align-items:center;gap:6px;height:16px;margin-top:3px;font-size:11px;line-height:14px;font-weight:500;letter-spacing:.01em;color:#57504A}
+html body.tab-field #rpanel .ich-nv .nv5,html body.tab-field #rpanel .ich-nv svg{width:16px;height:16px;flex:none}
+html body.tab-field #rpanel .ich-pc{grid-area:pc;justify-self:end;padding:0;font-size:20px!important;line-height:26px;font-weight:500!important;color:#1B1714!important;font-variant-numeric:tabular-nums}
+/* nothing selected: a hairline, then the sentence; and with a reading on
+   the plate the second card is not drawn (FIELD_DEFECTS 15, 19) */
+html body.tab-field #rpanel #rdrill-none{margin:16px 0 0;padding-top:14px;border-top:1px solid rgba(27,23,20,.10);font-size:13px;line-height:20px;color:#57504A;font-weight:400}
+html body.tab-field #rpanel #rdrill-none b{color:#1B1714;font-weight:600}
+html body.tab-field #rpanel:has(#insight .ins-id) .lsec[data-sec=sel]{display:none!important}
+}
+/* ============================================================
+   THE FIELD'S WINDOW, round 14 as approved (FIELD_DEFECTS 30, 42, 44, 45).
+   Rule 4: the centre is the field graph and its own three controls, eye,
+   + 83% and 1.0x, as white pills 36 high along the window's foot, 24 in
+   from its corners and 28 up. The glass tools bar is not drawn here (the
+   layer buttons are on the left rail, rule 118). The window is flat, 20
+   round. The left column is open and has no fold control (rule 3).
+   ============================================================ */
+html body.tab-field .fbar,html body.tab-field .fb-float,html body.tab-field #lfold{display:none!important}
+html body.tab-field .stage{border-radius:20px!important;border:0!important;box-shadow:none!important}
+/* the glass bar's lanes and its strip at the head held the field to 504 at
+   1440; with the bar gone the lanes are 60, so the field draws near the comp's
+   600 to 620 and sits in the window's middle (FIELD_DEFECTS 43) */
+html body.tab-field .stage{--lane:60px;padding-top:0!important}
+html body.tab-field .acc{position:absolute!important;left:20px!important;bottom:24px!important;top:auto!important;right:auto!important;
+ display:flex!important;align-items:center;gap:0;width:auto!important;height:44px!important;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+html body.tab-field .fzoom{position:absolute!important;right:20px!important;bottom:24px!important;top:auto!important;left:auto!important;
+ width:auto!important;height:44px!important;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+html body.tab-field .fzoom .fb-grp{display:flex;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
+html body.tab-field #fieye,html body.tab-field #accbtn,html body.tab-field .fzoom .fb-b{height:44px!important;min-height:0!important;min-width:44px;width:auto!important;margin:0!important;
+ border-radius:999px!important;background:#FFFFFF!important;background-clip:padding-box!important;color:#1B1714!important;border:4px solid transparent!important;box-shadow:none!important;
+ display:flex!important;align-items:center;justify-content:center;gap:8px;padding:0 14px 0 12px!important;box-sizing:border-box;cursor:pointer;
+ font:500 13px/18px var(--sans,inherit);font-variant-numeric:tabular-nums;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body.tab-field #fieye{width:44px!important;padding:0!important}
+html body.tab-field #fieye[aria-pressed=false]{background-color:#1B1714!important;color:#FFFFFF!important}
+html body.tab-field #fieye svg{width:16px;height:16px;display:block}
+html body.tab-field #fieye:hover,html body.tab-field #accbtn:hover,html body.tab-field .fzoom .fb-b:hover{background-color:#F3F1EE!important}
+html body.tab-field #fieye[aria-pressed=false]:hover{background-color:#2A2522!important}
+html body.tab-field #fieye:focus-visible,html body.tab-field #accbtn:focus-visible,html body.tab-field .fzoom .fb-b:focus-visible{outline:2px solid #7EB8D4;outline-offset:-2px}
+html body.tab-field #accbtn .cr.orb,html body.tab-field .fzoom .fb-orb{display:flex!important;align-items:center;gap:8px;width:auto!important;height:auto!important;position:static!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
+html body.tab-field #accbtn .ring{display:flex!important;align-items:center;justify-content:center;position:static!important;width:16px!important;height:16px!important;background:none!important;border:0!important;box-shadow:none!important}
+html body.tab-field #accbtn .ring svg.arc,html body.tab-field .fzoom .fb-arc{display:none!important}
+html body.tab-field #accbtn .ring .gl,html body.tab-field .fzoom .fb-gl{position:static!important;display:flex!important;width:16px!important;height:16px!important;inset:auto!important;transform:none!important;margin:0!important}
+html body.tab-field #accbtn .ring .gl svg,html body.tab-field .fzoom .fb-gl svg{width:16px!important;height:16px!important;fill:none;stroke:#1B1714!important;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html body.tab-field #accbtn .v,html body.tab-field .fzoom .fb-v{position:static!important;display:inline!important;transform:none!important;inset:auto!important;margin:0!important;padding:0!important;
+ background:none!important;border:0!important;box-shadow:none!important;color:#1B1714!important;font:500 13px/18px var(--sans,inherit)!important;font-variant-numeric:tabular-nums;min-width:0!important;height:auto!important;white-space:nowrap}
 </style></head>
