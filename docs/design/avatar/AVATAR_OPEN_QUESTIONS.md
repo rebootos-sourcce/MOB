@@ -405,3 +405,10 @@ Read as: the voice (SEAQ; he said CQ) speaks up on the Avatar page when somethin
 Ruled (with "maybe", so a lean he is trying): the one signal that something needs the person is a red ring around the voice's mark (SEAQ; he said CQ) in the upper right of the right rail. Pressing the ring opens what is waiting. It replaces the other signals in the entries above: no pulse, no icon change, no open-gap ring, no separate prompt line that arrives by itself.
 - Team pick, flagged: the ring is static (no animation, so the reduced-motion floor is met without a second state); hover and tap name what is waiting ("Questions waiting"), never a printed caption; pressing it opens the first waiting thing, and the SEAQ strip then speaks its prompt ("You have a few questions ... Would you like to do that now?" with Now and Later). Later keeps the ring red until the setup is finished (the earlier ruling stands). The ring stays on every page where SEAQ does setup.
 - Constraints to name once: red is the one alert colour on a muted, Snow-grounded surface, so it must be the only red the person meets there (check against the art direction in docs/briefs/brief-foundations.md); and colour alone is not the signal, so the ring is also thicker than the idle outline.
+
+### Owner ruling, 19 December, the red ring is confirmed and it pulses (his words)
+
+"It's just a visual. Yeah." and "And have it pulsate."
+
+Ruled: the red ring around the voice's mark is the one signal, it is only a visual, and it pulses. This reverses my earlier pick of a static ring (named once: new information, so the seats change it).
+- Team pick, flagged: a slow pulse on one small layer (transform and opacity only, no blur or shadow, no work when the ring is off), under the technical seat's 0.3 ms frame cost. With reduced motion on, the ring stays red and still (the motion floor in atuned-animation holds). Keeps pulsing until the setup it points at is finished.
