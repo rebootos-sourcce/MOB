@@ -1,6 +1,6 @@
 # The Body, one stage: creative brief and technical spec
 
-Written 19 December 2026 by the AAA crew round, all eleven seats voiced in one thread and reviewed in the six pairings of `docs/CREW.md`, on `origin/main` at `d3cdbf3`. Docs only. This is the package the visual design thread builds from and the integration thread wires against. Where this brief and a later ruling from the owner disagree, the ruling wins. Where it and `docs/design/APPROVED_PAGES.md` or the approved comp disagree, the order in `docs/design/EXECUTIVE_HANDSHAKE.md` decides: his latest ruling, then the measured comp, then the page text, then the toolkit.
+Written 19 December 2026 by the AAA crew round, all eleven seats voiced in one thread and reviewed in the six pairings of `docs/CREW.md`, on `origin/main` at `a086294` (the code read is unchanged from `d3cdbf3`; `a086294` adds only the crew files). Docs only. This is the package the visual design thread builds from and the integration thread wires against. Where this brief and a later ruling from the owner disagree, the ruling wins. Where it and `docs/design/APPROVED_PAGES.md` or the approved comp disagree, the order in `docs/design/EXECUTIVE_HANDSHAKE.md` decides: his latest ruling, then the measured comp, then the page text, then the toolkit.
 
 Every count below that came off a run says the command and the day. Every other number is a design budget, and says so.
 
