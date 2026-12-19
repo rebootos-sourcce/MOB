@@ -512,7 +512,8 @@ function insIdHtml(sel,r,out,srcAttr){
  var fig=out.id.fig&&out.id.fig!==PCT_DASH?'<span class="ins-fg">'+esc(out.id.fig)+'</span>':'';
  var say='';
  try{say=unpackOf(kw.split(',')[0].toLowerCase())||''; if(/overshot/i.test(kw)){var o2=unpackOf('overshot'); if(o2)say+=' '+o2;}}catch(e){}
- return '<div class="ins-id" style="--c:'+col+'">'
+ return (kw?'<div class="ins-kl" style="--c:'+col+'">'+svgI('<path d="'+insGlyphFor(sel)+'"/>')+'<span>'+esc(kw)+'</span></div>':'')
+  +'<div class="ins-id" style="--c:'+col+'">'
   +'<span class="ins-rk" tabindex="0" role="img" aria-label="'+esc(kw)+'"'+(say?' data-tip-k="'+esc(kw)+'" data-tip="'+esc(say)+'"':'')+'>'
   +'<span class="ins-ring" aria-hidden="true">'+svgI('<path d="'+insGlyphFor(sel)+'"/>')+'</span></span>'
   +'<span class="ins-idt"'+srcAttr+' style="--lc:'+col+'"><span class="ins-nm">'+esc(out.id.title)+'</span></span>'+fig+'</div>';}
@@ -577,14 +578,14 @@ function railInsight(r){
  var srcAttr=srcKey?' data-src="'+esc(srcKey)+'"':'';
  host.innerHTML=insBackHtml(r)+insIdHtml(sel,r,out,srcAttr)
   +'<div class="ins-rd" id="insrd" tabindex="0" role="group" aria-roledescription="carousel"'
-   +' aria-label="Source AI\'s reading of '+esc(out.id.title)+'">'+insPagesHtml(pages)+'</div>';
+   +' aria-label="Source AI\'s reading of '+esc(out.id.title)+'">'+insPagesHtml(pages)+'</div><div class="ins-pgw" id="inspgw"></div>';
  /* fit the registers to the screen, then set the track where the reader is,
     with no slide: a render is not a movement */
  /* the name is fitted first: a name that breaks onto a second line takes
     eight pixels from the screen under it, and screens filled before that
     ran past their foot by exactly that much (measured on Angela, Crown
     Mourner overshot plus Heart Mourner overshot, 518 in a 510 screen) */
- insFit(); INS_SUBS=[]; INS_SCRS=[]; insFlatten(); insPaginate(); insTrack(false);
+ insFit(); INS_SUBS=[]; INS_SCRS=[]; insFlatten(); insPaginate(); insTrack(false); insPagerPut();
  if(slot)slot.innerHTML=insightAudioSlot(out,r);}
 /* THE HOOK THE SOUND BUILT ON, 4 December. insHarmFollow(sel,r) is told when
    the focused selection changes, and when it clears (sel null: idle), and at
@@ -625,13 +626,19 @@ function insFollow(sel,r){
    is drawn in the accent's tint and the one on screen in the accent, wider,
    and none is ever filled. Drawn by railChain (ui/inforail.js), painted here,
    so paging never rebuilds the Chain. */
+function insScrName(k){
+ var seen={}, nm=[]; (INS_SCRS[k]||[]).forEach(function(p){var n=insRegName(INS_OUT.pages[p.reg]); if(!seen[n]){seen[n]=1; nm.push(n);}});
+ return nm.join(', ');}
+function insPagerPut(){
+ var w=document.getElementById('inspgw'); if(!w)return;
+ w.innerHTML=insPagerHtml(); insPagerPaint();}
 function insPagerHtml(){
- var out=INS_OUT; if(!out||out.pages.length<2)return '';
+ var out=INS_OUT; if(!out||INS_FLAT.length<2)return '';
  return '<div class="ins-pager" role="group" aria-label="Pages of this reading">'
   +'<button type="button" class="ins-pb" data-dir="-1">'+svgI(INS_BACK)+'</button>'
-  +'<div class="ins-trk">'+out.pages.map(function(pg,i){var nm=insRegName(pg);
-    return '<button type="button" class="ins-dot" data-pg="'+i+'" aria-label="'+esc(pg.aria)+'"'
-     +' data-tip-k="'+esc(nm)+'" data-tip="'+esc(insRegTip(pg))+'"><i></i><u class="ins-sp" aria-hidden="true"></u></button>';}).join('')+'</div>'
+  +'<div class="ins-trk">'+INS_FLAT.map(function(t,k){var nm=insScrName(k);
+    return '<button type="button" class="ins-dot" data-fp="'+k+'" aria-label="'+esc('Page '+(k+1)+' of '+INS_FLAT.length+', '+nm)+'"'
+     +' data-tip-k="'+esc('Page '+(k+1))+'" data-tip="'+esc(nm+'.')+'"><i></i></button>';}).join('')+'</div>'
   +'<button type="button" class="ins-pb" data-dir="1">'+svgI(INS_FWD)+'</button></div>';}
 /* THE POSITION, SAID HONESTLY. A register that took more than one screen at
    this width draws a pip a screen under its ring, the one on screen wider;
@@ -651,12 +658,8 @@ function insPagerPaint(){
   b.removeAttribute('aria-disabled'); b.setAttribute('data-go',to);
   b.setAttribute('aria-label',word+', '+nm+(part?', '+part:'')); b.setAttribute('data-tip-k',word);
   b.setAttribute('data-tip',INS_OUT.pages[t.reg].tip+'.'+(part?' '+insCap1(part)+'.':''));});
- pg.querySelectorAll('.ins-dot').forEach(function(d){var i=+d.getAttribute('data-pg'), subs=INS_SUBS[i]||1, pg0=INS_OUT.pages[i];
-  if(i===n)d.setAttribute('aria-current','true'); else d.removeAttribute('aria-current');
-  d.classList.toggle('seen',!!seen[i]&&i!==n);
-  var sp=d.querySelector('.ins-sp'), h='';
-  if(sp){for(var j=0;j<subs&&subs>1;j++)h+='<b'+(i===n&&j===INS_SUB?' class="on"':'')+'></b>'; sp.innerHTML=h;}
-  d.setAttribute('data-tip',insRegTip(pg0)+(subs>1?' It runs over '+subs+' screens.':''));});}
+ pg.querySelectorAll('.ins-dot').forEach(function(d){var k=+d.getAttribute('data-fp');
+  if(k===f)d.setAttribute('aria-current','true'); else d.removeAttribute('aria-current');});}
 /* the screen shown, lit, slid to, and the pager told. Nothing is rebuilt.
    slide is false for a build of the track, true for a press. */
 function insSync(n,sub){
@@ -681,7 +684,7 @@ function insRefit(){
  tr.outerHTML=insPagesHtml(INS_OUT.pages);
  INS_SUBS=[]; INS_SCRS=[]; insFlatten(); insPaginate();
  INS_PAGE=reg; INS_SUB=sub; if(INS_PAGE>=INS_OUT.pages.length)INS_PAGE=0; if(INS_SUB>=(INS_SUBS[INS_PAGE]||1))INS_SUB=0;
- insTrack(false); insPagerPaint();}
+ insTrack(false); insPagerPut();}
 var INS_RZ=0;
 addEventListener('resize',function(){
  insFit();
@@ -750,6 +753,8 @@ document.addEventListener('click',function(e){
  var t=e.target; if(!t||!t.closest)return;
  var bk=t.closest('.ins-bk'); if(bk){insBack(); return;}
  var mk=t.closest('.ich-mk[data-mk]'); if(mk){insMarkToggle(mk.getAttribute('data-mk')); return;}
+ var dfp=t.closest('.ins-dot[data-fp]');
+ if(dfp){insGo(+dfp.getAttribute('data-fp')); return;}
  var dot=t.closest('.ins-dot[data-pg]');
  if(dot){insPage(+dot.getAttribute('data-pg')); return;}
  var pb=t.closest('.ins-pb');

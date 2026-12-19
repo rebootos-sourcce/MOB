@@ -158,6 +158,7 @@ function irRung(type,id,label,r,selKey,kid){
   +(press?'<button type="button" class="ich-b"'+press+tt+' aria-label="'+esc(label+', '+word+(tn?', tone '+Math.round(tn.hz)+' hertz':''))+'">'+nm+'</button>'
    :'<span class="ich-b ich-st">'+nm+'</span>')
   +(pctTxt?'<span class="ich-pc">'+esc(pctTxt)+'</span>':'')
+  +(/^\d+%$/.test(pctTxt)&&typeof nerve5Html==='function'?'<span class="ich-nv">'+nerve5Html(parseInt(pctTxt,10)/10)+'<span>'+esc(nerve5Of(parseInt(pctTxt,10)/10).nm)+'</span></span>':'')
   +'<span class="ich-k"'+unpAttr(word,null,word.charAt(0).toUpperCase()+word.slice(1))+'>'+esc(word)+'</span>'
   +irMarkHtml(type==='pattern'?(BY[+id]?{kind:'addr',i:+id}:null):(k&&o?{kind:k,nm:o.nm}:null),label,r)+'</li>';}
 /* the tone a rung sounds, in the register the release plays (sonifyMode),
@@ -267,7 +268,7 @@ function irFootHtml(r,chained){
    +svgI(INS_RUNGLYPH)+'Release'+(n?'<span class="ir-n" aria-hidden="true">'+n+'</span>':'')+'</button>'
    +(n?'<button type="button" class="ir-clr" data-mkclear="1" aria-label="Clear the marks" data-tip-k="Clear marks" data-tip="Takes every mark off. The reading stays where it is.">'
     +svgI('<path d="'+IR_MKRING+'"/><path d="M9.6 9.6l4.8 4.8M14.4 9.6l-4.8 4.8"/>')+'</button>':'')+'</div>';
- return btn+insPagerHtml();}
+ return btn;}
 function railChain(r){
  var host=document.getElementById('inspath'); if(!host)return;
  r=r||computeSeen();

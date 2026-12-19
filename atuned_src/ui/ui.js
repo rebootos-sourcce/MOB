@@ -836,6 +836,12 @@ function colShut(){
     choice is actually made now, which is nowhere, because there is no
     press left to make it. */
  if(typeof TAB!=='undefined'&&S&&S.tab===TAB.RITUAL)return false;
+ /* THE FIELD'S RAIL IS SHOWN OPEN, rule 3 of the reskin (18 December,
+    round 14 approved whole, rule 138): "LEFT = tools rail, shown OPEN, fully
+    visible, no scroll." That replaces GO's "the field left panel starts
+    closed", above. Ritual's way: decided before the store is opened, and
+    the Field draws no fold control (shell/head.html), so nothing can shut it. */
+ if(typeof TAB!=='undefined'&&S&&S.tab===TAB.FIELD)return false;
  var beside=true; try{beside=matchMedia(LCOL_BESIDE).matches;}catch(e){}
  var k=colKey();
  if(k==='lcols')return !LCOLS_OPEN;
