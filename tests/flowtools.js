@@ -512,6 +512,23 @@ async function flowGate(browser,FILE,ok,booted){
 
   }catch(e){ok(false,'FT11: the off tab group threw, '+String(e.message).split('\n')[0]);}
 
+  /* ---- FT11b: the ritual a release opens keeps the place it worked (the
+     site audit, 19 December): rit9Add writes the release's first place as
+     the plan's rel, the field a release schedule already carries ---- */
+  try{
+  const link=await pg.evaluate(async()=>{
+   loadP(0); CURP.rituals=[]; ritPlanPut([]); setTab(TAB.FIELD); await new Promise(r=>setTimeout(r,250));
+   const n=W.find(x=>x.cf&&BY[x.i]);
+   ritOpen([{node:n.i,name:n.k}]); await new Promise(r=>setTimeout(r,300));
+   const P=RIT9.pop; if(!P)return {noPop:true};
+   const pr=rit9Fit(ritRead()).find(x=>rit9KindOfStep(x.k)===P.kind); if(!pr)return {noPractice:true};
+   P.nm=pr.nm; P.on=[0,1,2,3,4,5,6];
+   const okAdd=rit9Add(); rit9PopShut();
+   const plan=ritPlans().find(x=>x.steps[0]===pr.k);
+   return {okAdd, rel:plan?plan.rel:undefined, want:n.i};});
+  ok(link.okAdd&&link.rel===link.want,'FT11b: the ritual a release opened is written with the place that release worked, '+JSON.stringify(link));
+  }catch(e){ok(false,'FT11b: the release link group threw, '+String(e.message).split('\n')[0]);}
+
   /* ---- FT10: the Compass route still lands, and shows in both columns ---- */
   try{
   const cmp=await pg.evaluate(async()=>{
