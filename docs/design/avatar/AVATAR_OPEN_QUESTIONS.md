@@ -154,3 +154,9 @@ Read as: a ritual on a seat has two sources, the Compass, or the person's own se
 
 Ruled: when a ritual stops, the seat's ring holds its last state. It does not fade. The 14-day window pauses when the person sets a rest.
 - Still open on the Avatar page: where the ritual rings go (three placements on the wireframes), and whether a Complete avatar keeps the finished one as a past version.
+
+### Owner ruling, 19 December, where Summary goes (his words)
+
+"I think a summary should go in the insight panel."
+
+Ruled (with "I think"): Summary lives in the right rail Insight panel on the Avatar page. This answers the placement left open above and the earlier conflict (Summary in the left rail on the live page versus the 6 December ruling that puts it on the right).
