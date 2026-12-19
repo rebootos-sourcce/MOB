@@ -118,3 +118,9 @@ Read as: he is unsure about the right rail becoming the Summary page. The direct
 - Game (Ngozi): tag shows a state ring, share of planned days over the last 14, and one journey word on a closed loop ring. No streak, no decay arrow, window pauses on rest. Question: when a ritual stops for a week, hold the last state or fade back toward named?
 - Narrative (June): one question per turn, five at most in the first pass; traits offered one at a time quoting the person's own words, each with Keep, Change or Drop; nothing lands unless Keep. Flags that a percent on a tag runs against the ruled voice ("never a count against a total"); proposes a state word. He asked for a percent, so the pick is both: percent on the tag, journey word beside it. Samples: "Describe the person you are building. Body, food, money, books, people. Your words." / "You said a book a month. Ritual: twenty pages before sleep. Keep it?"
 - Technical (Anders): still reporting.
+
+### Owner direction, 19 December, the tag's progress (his words)
+
+"Or maybe the percent doesn't matter. Maybe there's a visual that shows where it is in its completion."
+
+Read as: no percent number on the seat tags. A visual shows where the seat is in its completion. This also settles the narrative seat's flag (a percent runs against the ruled voice): no number is shown. Team pick, flagged: the tag's progress is a drawn form (a ring that fills around the seat symbol, closed loop of four for discover, play, flow, embody), never a count. Still open: what "done" means for a seat, and whether a stopped ritual holds or fades.
