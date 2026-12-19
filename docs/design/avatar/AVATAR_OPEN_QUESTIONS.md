@@ -426,3 +426,13 @@ Read as (lean; "thread" is probably a mishearing of "red"): both reds are fine. 
 Corrects the entry above: the language is the chakra colours. Every chakra colour means what the harmonic table ties it to, across the whole system (PAL_FIELD in engine/data/canon.js: Root #DF4743, Sacral #DC9044, Solar #DEBE59, Heart #52D7A4, and the rest). So a colour is never decoration; it names a seat.
 - Collision, named once: Root's colour IS red (#DF4743). A pulsing red ring around SEAQ's mark would read as "Root", and the red blocked-pattern notches in frame 9 would read as Root too, wherever they sit. His own word for the ring was red; the harmonic table says red is Root.
 - Team pick, flagged: the waiting-setup ring uses the colour of SEAQ's own mark (the one shared Source AI mark's colour), thicker and pulsing, so it is never a chakra hue; the frame 9 notches take the colour of the seat they block (a Root-blocked notch is red because it is Root). Held until he decides; the wireframes stay red until then.
+
+### Owner direction, 19 December, a colour only appears when something is off (his words)
+
+"So if something is in line with that, then it probably doesn't get a color."
+"Yeah, like warning is root, right? So warning is red."
+
+Resolves the collision above: red is not a free alert colour, it is Root, and Root is the seat of safety and security, so a warning is Root's own meaning. The red ring and the red blocked-pattern notches are correct as drawn.
+- Rule: a thing that is in line gets no colour. Colour is a signal that a seat has something off or waiting.
+- Team pick, flagged: at rest every seat tag and notch is neutral. A seat takes its chakra colour only while it has something waiting or blocked. The SEAQ ring stays red (warning = Root) and pulses until setup is done. A blocked pattern shows its notch in the colour of the seat it blocks (a Root block reads red; a Heart block reads Heart green).
+- Frames 9 and 11 are updated to match.
