@@ -195,3 +195,13 @@ Ruled: any number of seats can be open at the same time. Open or closed is remem
 Read as: one more row at the top of the seat list in the left rail, above Crown, that stands for the whole body. It unfurls like the seven seats.
 - Team pick, flagged: the row is called Whole (matches the avatar's Whole already in the rail), its ring rolls up the seven seats' rings, and open it shows the tags and challenges that belong to the whole person rather than one seat (for example "healthy", "saves money"), then every seat's challenges in one list.
 - To confirm: what lives on this row that no single seat holds.
+
+### Owner answer, 19 December, what the Whole row does (his words)
+
+"That's whole. So the whole, if I click on that, will show me the whole body. If I click on crown, it will show me the elements associated with that. If I click on heart, it'll show me the elements associated with that. If I click on whole, it just shows me my normal summary. Panel. If I click on any of the others, it gives me the summary of what's running there."
+
+Ruled: the left rail drives the right panel.
+- Whole (the row above Crown): the right panel shows the normal Summary, the whole body.
+- Any seat (Crown, Third eye, Throat, Heart, Solar plexus, Sacral, Root): the right panel shows the elements associated with that seat, a summary of what is running there.
+- So the seat list is also the selector for the Insight and Summary panel. This replaces the earlier pick that put whole-person traits on the Whole row: Whole shows the plain Summary and the traits stay on their seats.
+- Still open: the Source AI reading of a pressed thing (copy seat: page over Summary, or a page inside it).
