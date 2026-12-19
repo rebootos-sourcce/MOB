@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v71 3e2984a 2026-12-19 22:28"><head><meta charset="utf-8">
+<html lang="en" data-build="v76 58856b3 2026-12-19 23:32"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -13973,6 +13973,39 @@ html body.tab-field #accbtn .ring .gl,html body.tab-field .fzoom .fb-gl{position
 html body.tab-field #accbtn .ring .gl svg,html body.tab-field .fzoom .fb-gl svg{width:16px!important;height:16px!important;fill:none;stroke:#1B1714!important;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 html body.tab-field #accbtn .v,html body.tab-field .fzoom .fb-v{position:static!important;display:inline!important;transform:none!important;inset:auto!important;margin:0!important;padding:0!important;
  background:none!important;border:0!important;box-shadow:none!important;color:#1B1714!important;font:500 13px/18px var(--sans,inherit)!important;font-variant-numeric:tabular-nums;min-width:0!important;height:auto!important;white-space:nowrap}
+/* ============================================================
+   THE FIELD'S LEFT RAIL AS ROWS, round 14 part 2 as approved: Balance, Energy,
+   Action and Flow, each line an icon, its name, a thin bar and its whole
+   percent (fieldRows, ui/component.js). The dials stay the rail everywhere
+   else and below 901 (rule 157).
+   ============================================================ */
+#frows{display:none}
+@media (min-width:901px){
+html body.tab-field #fdock>#keytop,html body.tab-field #fdock>.fdrow,html body.tab-field #fdock>#fdial,
+html body.tab-field #fdock>#actbar,html body.tab-field #fdock>#keylo{display:none!important}
+html body.tab-field #frows{display:flex;flex-direction:column;gap:0;margin:4px 0 0}
+html body.tab-field .fr-s{display:flex;flex-direction:column;padding:10px 0 8px;border-top:1px solid rgba(27,23,20,.10)}
+html body.tab-field .fr-h{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.02em;color:#57504A;margin:0 0 6px}
+html body.tab-field .fr-r{display:grid;grid-template-columns:20px 82px minmax(0,1fr) 44px;align-items:center;column-gap:10px;
+ width:100%;height:28px;min-height:0;margin:0;padding:0;border:0;border-radius:6px;background:none;box-shadow:none;color:#1B1714;
+ font:500 13px/18px var(--sans,inherit);text-align:left;cursor:default;font-variant-numeric:tabular-nums}
+html body.tab-field button.fr-r{cursor:pointer}
+html body.tab-field button.fr-r:hover{background:rgba(27,23,20,.04)}
+html body.tab-field .fr-r:focus-visible,html body.tab-field .fr-sw:focus-visible{outline:2px solid #2F6E92;outline-offset:1px}
+html body.tab-field .fr-i{display:flex;align-items:center;justify-content:center;width:20px;height:20px;color:var(--c)}
+html body.tab-field .fr-i svg{width:18px;height:18px}
+html body.tab-field .fr-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.tab-field .fr-b{position:relative;height:3px;border-radius:2px;background:#E4E0DC;overflow:hidden}
+html body.tab-field .fr-b i{position:absolute;left:0;top:0;bottom:0;width:var(--w);background:var(--c);border-radius:2px}
+html body.tab-field .fr-v{justify-self:end;font-size:14px;font-weight:500;color:#1B1714}
+html body.tab-field .fr-fl .fr-flr{grid-template-columns:20px minmax(0,1fr) 44px}
+html body.tab-field .fr-fl .fr-flr .fr-i{color:#1B1714}
+html body.tab-field .fr-sws{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
+/* the rail is open on the Field as the comp draws it: no card, the dropdown a flat line */
+html body.tab-field #lpanel{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body.tab-field #lpanel>.lsec>.lsec-hd{background:none!important;border:0!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}
+html body.tab-field .fr-sw{display:block;height:40px;border-radius:4px;background:var(--c);opacity:var(--a)}
+}
 </style></head>
 <body>
 <!-- ============================================================
@@ -65592,7 +65625,11 @@ function rbPairFig(o){
  if(!o.read)return '–';
  var sd=rbPairSide(o);
  return sd<0?rbVal(o.L,o.L.v):sd>0?rbVal(o.R,o.R.v):'50%';}
+/* each pair's spec as last drawn, by key, so the Field's rows (fieldRows,
+   below) print the very figures the pair printed */
+var RB_SPECS={};
 function rbPair(k,o){
+ RB_SPECS[k]=o;
  var L=o.L, R=o.R, read=!!o.read, sd=rbPairSide(o);
  var lv=read?clamp(+L.v||0,0,100):50, x=100-lv;
  function pole(P,side){
@@ -66489,6 +66526,59 @@ addEventListener('click',function(e){
  if(k==='nine'){runRecogniseDrill();return;}
  if(k==='ages'){runAgeDrill();return;}
  if(k==='avatar'){runAvatarDrill();return;}});
+/* THE FIELD'S LEFT RAIL AS ROWS, round 14 as approved (flat_flat_r14_field):
+   Balance, Energy, Action and Flow, each line an icon, its name, a thin bar
+   and its whole percent, a dash where nothing is read. Nothing here computes
+   a figure: the pairs are read from RB_SPECS, the orbs and Flow from the
+   buttons the rail has just drawn, so a row and the dial it stands for can
+   never print different numbers (rule 6). A row with a reading of its own is
+   the same door its dial was (.kb[data-q], runQDrill); the Balance pair is
+   pressed through its own host, #bal; Orientation was never a door and its
+   rows are carriers a keyboard reaches. Desktop only (rule 157): the CSS
+   shows #frows on the Field above 900 and the dials everywhere else. */
+function frRow(o){
+ var tag=o.q?'button':o.host?'button':'div';
+ var at=o.q?' type="button" class="kb fr-r" data-q="'+o.q+'"'+(o.fk?' data-fk="'+o.fk+'"':'')
+  :o.host?' type="button" class="fr-r" data-host="'+o.host+'"':' class="fr-r" tabindex="0"';
+ return '<'+tag+at+' style="--c:'+o.c+';--w:'+(+o.w||0).toFixed(1)+'%"'
+  +(o.tip?' data-tip-k="'+esc(o.nm)+'" data-tip="'+esc(o.tip)+'"':'')
+  +' aria-label="'+esc(o.nm+', '+(o.v==='\u2013'?'not read':o.v))+'">'
+  +'<span class="fr-i" aria-hidden="true">'+o.ic+'</span><span class="fr-n">'+esc(o.nm)+'</span>'
+  +'<span class="fr-b" aria-hidden="true"><i></i></span><span class="fr-v">'+esc(o.v)+'</span></'+tag+'>';}
+function frPair(k,host){
+ var o=RB_SPECS[k]; if(!o)return '';
+ return [o.L,o.R].map(function(P){
+  var v=o.read?Math.max(0,Math.min(100,+P.v||0)):0, rv=o.read&&Math.round(v)>0?rbVal(P,P.v):'\u2013';
+  return frRow({nm:P.nm,ic:rbIcon(P.ic),c:P.c,w:o.read?v:0,v:rv,q:P.q||'',fk:P.fk,host:P.q?'':host,
+   tip:(rbSay(P.nm)+(P.note?' '+P.note:'')).trim()});}).join('');}
+function frOrbs(id){
+ var h=document.getElementById(id); if(!h)return '';
+ return [].map.call(h.querySelectorAll('.rb-orb'),function(b){
+  var off=b.classList.contains('off'), v=b.getAttribute('data-v')||'\u2013';
+  return frRow({nm:(b.querySelector('.fb-nm')||{}).textContent||'',ic:(b.querySelector('.fb-gl')||{}).innerHTML||'',
+   c:b.style.getPropertyValue('--c')||'var(--ink)',w:off?0:+b.getAttribute('data-w')||0,v:off||!/[1-9]/.test(v)?'\u2013':v,
+   q:b.getAttribute('data-q')||'',fk:b.getAttribute('data-fk')||'',tip:b.getAttribute('data-tip')||''});}).join('');}
+function fieldRows(r){
+ var d=document.getElementById('fdock'); if(!d)return;
+ var h=document.getElementById('frows');
+ if(!h){h=document.createElement('div'); h.id='frows'; h.className='fr'; d.insertBefore(h,d.firstChild);
+  h.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-host]');
+   if(t){var b=document.getElementById(t.getAttribute('data-host')); if(b)b.click();}});}
+ var fl=document.querySelector('#keylo .rb-flow'), fv=fl?(fl.getAttribute('data-v')||''):'';
+ var pass=r&&!r.unread?rbSeatPass(r.seats):[], nm=rbSeatNames();
+ var sw=BANDS.map(function(b,i){var p=pass.length?pass[i]:0;
+  return '<span class="fr-sw" tabindex="0" style="--c:'+seatCol(b)+';--a:'+(0.25+0.75*p).toFixed(2)+'"'
+   +' data-tip-k="'+esc(nm[i])+'" data-tip="'+esc(pass.length?nm[i]+' lets '+fmtPct('flow',p*100)+' through.':'Not read yet.')+'"'
+   +' aria-label="'+esc(nm[i])+'"></span>';}).join('');
+ h.innerHTML='<div class="fr-s"><div class="fr-h">Balance</div>'+frPair('coh','')+frPair('lean','')+frPair('bal','bal')+'</div>'
+  +'<div class="fr-s"><div class="fr-h">Energy</div>'+frOrbs('keytop')+'</div>'
+  +'<div class="fr-s"><div class="fr-h">Action</div>'+frOrbs('actbar')+'</div>'
+  +'<div class="fr-s fr-fl">'+(fl?'<button type="button" class="kb fr-r fr-flr" data-q="'+(fl.getAttribute('data-q')||'flow')+'"'
+    +(fl.getAttribute('data-fk')?' data-fk="'+fl.getAttribute('data-fk')+'"':'')
+    +(fl.getAttribute('data-tip')?' data-tip-k="Flow" data-tip="'+esc(fl.getAttribute('data-tip'))+'"':'')
+    +' aria-label="'+esc('Flow, '+(/[1-9]/.test(fv)?fv:'not read'))+'"><span class="fr-i" aria-hidden="true">'+rbIcon('flow')+'</span>'
+    +'<span class="fr-n">Flow</span><span class="fr-v">'+esc(/[0-9]/.test(fv)&&!(r&&r.unread)?fv:'\u2013')+'</span></button>':'')
+  +'<div class="fr-sws">'+sw+'</div></div>';}
 
 try{window.__at&&window.__at('ui/component.js');}catch(e){}
 /* ============================================================
@@ -144397,7 +144487,7 @@ function render(){
  /* the dock's circles move into their values rather than snapping, and only
     after all three of its hosts are written, so one stagger runs across the
     two rows in reading order. ui/component.js, crMotion. */
- crMotion([$('acc')]); rbMotion([$('key'),$('keylo'),$('gaterows'),$('keytop'),$('actbar')]); rbRate(r); rlArcs(r);
+ crMotion([$('acc')]); rbMotion([$('key'),$('keylo'),$('gaterows'),$('keytop'),$('actbar')]); rbRate(r); rlArcs(r); fieldRows(r);
  /* the rail's pairs take their elements and their fades after the rows have
     been written, ui/component.js rbPairs. The wire the six rows used to hang
     on is gone, rounds RZ and RB: it was the vertical bar he asked about, "I
@@ -144788,5 +144878,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010912746"></div>
+<div id="eof" hidden data-len="010920064"></div>
 </body></html>

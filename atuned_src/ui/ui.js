@@ -1704,7 +1704,7 @@ function render(){
  /* the dock's circles move into their values rather than snapping, and only
     after all three of its hosts are written, so one stagger runs across the
     two rows in reading order. ui/component.js, crMotion. */
- crMotion([$('acc')]); rbMotion([$('key'),$('keylo'),$('gaterows'),$('keytop'),$('actbar')]); rbRate(r); rlArcs(r);
+ crMotion([$('acc')]); rbMotion([$('key'),$('keylo'),$('gaterows'),$('keytop'),$('actbar')]); rbRate(r); rlArcs(r); fieldRows(r);
  /* the rail's pairs take their elements and their fades after the rows have
     been written, ui/component.js rbPairs. The wire the six rows used to hang
     on is gone, rounds RZ and RB: it was the vertical bar he asked about, "I
