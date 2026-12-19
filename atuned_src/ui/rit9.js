@@ -86,8 +86,13 @@ function rit9Row(o){
   +'<i class="r9-sw" style="--c:'+o.col+'" aria-hidden="true"></i><span class="r9-rnm">'+esc(o.nm)+'</span>'
   +(o.mn?'<span class="r9-mn" data-say="value">'+esc(o.mn)+'</span>':'')+'</button>'
   +(o.extra||'')
-  +(o.plus?'<button type="button" class="r9-pl" style="--c:'+o.col+'" data-act="'+o.plus.act+'" data-id="'+esc(o.id)+'"'
-   +(o.plus.on?' aria-pressed="true"':'')+' aria-label="'+esc(o.plus.say)+'"'+rvTip(o.nm,o.plus.say)+'>'+ritIc(o.plus.on?'check':'plus')+'</button>':'')
+  /* ON THE WEEK IS NOT A MARK, rule 281, 19 December: the approved rail
+     draws a + on every row it can add and nothing on a row that is already
+     on the week, so an on-week row keeps the +'s width and shows nothing,
+     and the minutes stay in one column. The row's own press still opens it. */
+  +(o.plus&&o.plus.on?'<span class="r9-plx" aria-hidden="true"></span>'
+   :o.plus?'<button type="button" class="r9-pl" style="--c:'+o.col+'" data-act="'+o.plus.act+'" data-id="'+esc(o.id)+'"'
+   +' aria-label="'+esc(o.plus.say)+'"'+rvTip(o.nm,o.plus.say)+'>'+ritIc('plus')+'</button>':'')
   +'</div>';}
 function rit9Sec(nm,body){
  return body?'<section class="r9-sec" aria-label="'+esc(nm)+'"><h3 class="r9-leg">'+esc(nm)+'</h3>'+body+'</section>':'';}
@@ -183,8 +188,8 @@ function rit9LeftHtml(st){
   return '<button type="button" class="r9-row r9-lib" data-act="r9-lib" data-id="'+K.k+'"'+rvTip(K.nm,K.says)+'>'
    +'<i class="r9-sw" style="--c:'+ritKindCol(K.k)+'" aria-hidden="true"></i><span class="r9-rnm">'+esc(K.nm)+'</span>'
    +'<span class="r9-cnt" data-say="value">'+n+'</span>'+ritIc('fwd','r9-chev')+'</button>';}).join('');
- return '<div class="r9-left">'+cq+nu+rit9Sec('Rituals',rits)+rit9Sec('Challenges',chal)+rit9Sec('Releases',rel)
-  +'<span class="r9-gap" aria-hidden="true"></span>'+rit9Sec('Library',lib)+'</div>';}
+ return '<div class="r9-left">'+cq+nu+'<div class="r9-mid">'+rit9Sec('Rituals',rits)+rit9Sec('Challenges',chal)+rit9Sec('Releases',rel)
+  +'</div>'+rit9Sec('Library',lib)+'</div>';}
 
 /* A PAST CHALLENGE STAYS IN SIGHT WHILE IT COUNTS, 19 December, the site
    audit. Round 9 made the page's challenges the Compass's three stations, and
@@ -244,9 +249,14 @@ function rit9WeekHtml(st){
     page has always said "to", and the house voice reads a range in words */
  var range=first.getDate()+(mo(first)!==mo(last)?' '+mo(first):'')+' to '+last.getDate()+' '+mo(last);
  var days=[], rows={}, untimed=false;
+ /* A RITUAL'S TIME IS ITS PLAN'S, rule 281. A day the record already holds
+    comes back as an entry with no plan on it, so its time is read off the
+    plan with the same steps; a ritual with no time sits in All day. */
+ var atK={}; (st.plans||[]).forEach(function(p){if(p.at&&!atK[ritKey(p.steps)])atK[ritKey(p.steps)]=p.at;});
+ var atOf=function(s){return s.at||(s.p&&s.p.at)||(s.sc&&s.sc.at)||(s.x&&atK[ritKey(s.x.steps)])||'';};
  for(var i=0;i<7;i++){
   var d=sun+i, segs=ritWeekDay(d,st);
-  segs.forEach(function(s){if(s.at)rows[s.at]=1; else untimed=true;});
+  segs.forEach(function(s){s.at=atOf(s); if(s.at)rows[s.at]=1; else untimed=true;});
   days.push({d:d, segs:segs});}
  var times=Object.keys(rows).sort();
  var lines=(untimed?[['','All day']]:[]).concat(times.map(function(t){return [t,t.replace(/^0(\d)/,'$1')];}));
@@ -336,7 +346,9 @@ function rit9Picked(st){
   if(!p)return null;
   var e=ritEntryFor(p,st.today), pr=ritPr(p.steps[0])||{};
   return {t:'plan', p:p, kind:ritKindOf(p), seat:ritSeat(p), nm:ritName(p.steps), line:pr.d||'', how:pr.how||'',
-   when:[p.at||'', ritOften(p.on)].filter(Boolean).join(', '), where:p.where||'', tm:ritTm(p)+' min',
+   /* WHEN IS THEIR OWN WORDS, rule 281: "Before the first session" is what
+      the record says, and "Every day" was the page's own reading of it */
+   when:p.when?String(p.when):[p.at||'', ritOften(p.on)].filter(Boolean).join(', '), where:p.where||'', tm:ritTm(p)+' min',
    kept:!!(e&&ritIsDone(e.x)), live:ritActive(p,st.today)};}
  if(t==='s:'&&v==='aff'){
   var ra=ritSchedOf('aff');
@@ -356,9 +368,10 @@ function rit9SumHtml(P){
  var col=P.t==='chal'?P.c.col:ritKindCol(P.kind), kn=P.t==='chal'?'Challenge':rit9Kind(P.kind).nm;
  return '<div class="r9-sum"><span class="r9-sk"><i class="r9-sw" style="--c:'+col+'" aria-hidden="true"></i>'
   +'<span style="--c:'+col+'">'+esc(kn+(P.seat?', '+P.seat:''))+'</span></span>'
-  +'<div class="r9-snr"><h4 class="r9-snm">'+esc(P.nm)+'</h4>'
-  +'<button type="button" class="r9-open" data-act="r9-open" aria-label="'+esc('Open '+P.nm)+'"'
-  +rvTip('Open','Everything for '+P.nm+': its days, its timer, and stopping it.')+'>'+ritIc('ring')+'</button></div>'+(P.line?'<p class="r9-sl">'+esc(P.line)+'</p>':'')
+  /* NO RING BESIDE THE NAME, rule 281: the approved summary has the name
+     alone. The name is the press now, the same pop-up the ring opened. */
+  +'<div class="r9-snr"><h4 class="r9-snm"><button type="button" class="r9-open" data-act="r9-open" aria-label="'+esc('Open '+P.nm)+'"'
+  +rvTip(P.nm,'Everything for '+P.nm+': its days, its timer, and stopping it.')+'>'+esc(P.nm)+'</button></h4></div>'+(P.line?'<p class="r9-sl">'+esc(P.line)+'</p>':'')
   +'<div class="r9-kvs">'+rit9KvHtml('When',P.when)+rit9KvHtml('Where',P.where)
   +rit9KvHtml(P.t==='chal'?'Level':'How long',P.tm)+'</div>'
   +(P.how?'<details class="r9-how"><summary>How</summary><p>'+esc(P.how)+'</p></details>':'')+'</div>';}
@@ -388,7 +401,7 @@ function rit9Open(){
 function rit9SeaQ(){
  return '<button type="button" class="sum-hello r9-seaq" aria-label="Talk to Source AI" data-tip-k="Talk to Source AI"'
   +' data-tip="Opens Source AI, where you speak and she answers.">'
-  +'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8.5 13.5a4 4 0 0 0 7 0"/></svg>'
+  +'<svg class="r9-sqg" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 17.4L18.2 18.1L17.2 18.9L15.8 19.6L14.6 20L13.7 20.2L12.4 20.3L11.2 20.2L10 19.9L8.8 19.5L7.5 18.8L6.3 17.9L5.7 17.2L5 16.2L4.3 14.8L4 14L3.7 12.8L3.6 11.8L3.7 10.6L4 9.4L4.3 8.5L4.7 7.6L5.4 6.5L6 5.8L6.7 5.1L7.8 4.5L8.4 4.2L9.9 3.7L11.5 3.6L12.7 3.6L14.9 4.2L16.3 4.7L18 5.7L19.2 6.7L19.6 6.7L19.9 6.5L19.9 6.3L19.9 6L19.6 5.6L18.7 4.4L18.2 3.8L17.3 3.1L15.9 2.3L14.8 1.9L14.1 1.8L12.1 1.6L10.6 1.8L9.5 2L7.7 2.8L6.4 3.5L4.7 5L4.1 5.5L3.2 6.7L2.3 8.4L1.8 10.3L1.6 12.2L1.7 14.2L2 15.3L2.4 16.4L3.3 18.1L4.6 19.6L6.1 20.9L6.8 21.3L7.9 21.8L8.6 22.1L9.8 22.4L11.3 22.5L12.1 22.5L14.1 22.2L15.5 21.7L16.6 21.2L17.9 20.4L18.7 19.6L19.4 18.8L20 18L19.9 17.5L19.8 17.3L19.4 17.2Z" fill="#BFE3F0"></path><path d="M5.6 12.1L8.2 10L8.8 9.7L9.3 9.7L9.7 9.7L10.2 10L11 10.7L12.3 12.1L12.5 12.3L13.3 12.6L13.6 12.8L13.9 12.9L14.2 12.8L14.6 12.7L14.8 12.4L14.9 12.1L14.8 11.8L14.7 11.4L14.6 10.6L14.4 10.3L13.4 9.1L12.5 8.3L11.7 7.9L10.8 7.5L10.2 7.5L9.7 7.5L8.7 7.8L7.9 8.3L7 9.1L6.3 10L5.2 11.9L5.2 12L5.3 12.2L5.4 12.2Z" fill="#FFFFFF"></path><path d="M13.4 12.5L13.6 13.3L13.7 13.6L14.5 14.4L15.3 15.3L16 15.8L16.8 16.2L17.8 16.4L18.3 16.4L18.8 16.2L19.6 15.9L20.9 14.8L21.8 13.7L22.8 12L22.6 11.8L22.5 11.9L19.8 14.1L19.3 14.4L18.8 14.5L18.1 14.4L17.5 14L15.6 12.1L15.3 11.8L14.6 11.5L14.4 11.3L14.1 11.2L13.8 11.3L13.5 11.4L13.3 11.6L13.2 11.9L13.3 12.2Z" fill="#FFFFFF"></path></svg>'
   +'<span class="r9-sq"><b>S</b>ea<b>Q</b></span></button>';}
 function rit9RightHtml(st){
  var D=rit9Days(st), run=(st.L.streak&&st.L.streak.run)||0, P=rit9Picked(st);
@@ -678,7 +691,16 @@ function rit9Css(){
   '.r9-newc svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}',
   '.r9-new:hover .r9-newc,.r9-new:focus-visible .r9-newc{background:#000}',
   '.r9-sec{display:flex;flex-direction:column}',
-  '.r9-gap{flex:1 1 calc(12*'+u+')}',
+  /* LIBRARY STAYS ON SHOW, rule 281: a person with more rituals than the
+     comp's two pushed Library off the bottom of the rail. The three lists
+     scroll in their own box and fade at the foot; Library sits under them. */
+  '.r9-left{flex:1 1 auto;min-height:0;box-sizing:border-box}',
+  /* the band's own height, the frame's tokens (shell/head.html), so the
+     three lists know where the rail ends */
+  'body.tab-ritual #flownew,body.tab-ritual #flowleft{flex:0 0 auto;height:calc(100vh - var(--f-hd) - var(--f-top) - var(--f-foot) - 2px);min-height:0;display:flex;flex-direction:column}',
+  '.r9-mid{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:none;-webkit-mask:linear-gradient(#000 calc(100% - 28px),transparent);mask:linear-gradient(#000 calc(100% - 28px),transparent);padding-bottom:12px}',
+  '.r9-mid::-webkit-scrollbar{display:none}',
+  '.r9-plx{flex:0 0 auto;display:block;width:44px;height:44px}',
   '.r9-row{display:flex;align-items:center;gap:calc(8*'+u+');min-height:calc(46*'+u+')}',
   '.r9-rowb,.r9-lib{display:flex;align-items:center;gap:calc(10*'+u+');flex:1;min-width:0;min-height:44px;padding:0 calc(4*'+u+');background:none;border:0;border-radius:10px;color:var(--ink);font:inherit;text-align:left;cursor:pointer}',
   '.r9-lib{width:100%}',
@@ -735,7 +757,7 @@ function rit9Css(){
   '.r9-tl{font-size:calc(11*'+u+');font-weight:600;color:#9AA6AB;padding:calc(8*'+u+') 0;border-top:1px solid rgba(255,255,255,.10)}',
   '.r9-cell{display:flex;flex-direction:column;gap:4px;padding:calc(6*'+u+') 2px;border-top:1px solid rgba(255,255,255,.10);min-width:0}',
   '.r9-cell.r9-now{background:rgba(255,255,255,.06)}',
-  '.r9-bk{min-height:calc(24*'+u+');padding:3px 7px;border:0;border-radius:8px;background:var(--c);color:#fff;font:inherit;font-size:calc(12*'+u+');font-weight:600;text-align:left;cursor:pointer;overflow:hidden;text-overflow:ellipsis;overflow-wrap:anywhere}',
+  '.r9-bk{min-height:44px;padding:3px 7px;border:0;border-radius:8px;background:var(--c);color:#fff;font:inherit;font-size:calc(12*'+u+');font-weight:600;text-align:left;cursor:pointer;overflow:hidden;text-overflow:ellipsis;overflow-wrap:anywhere}',
   '.r9-bk:focus-visible{outline:2px solid #fff;outline-offset:1px}',
   '.r9-bk.r9-miss{background:transparent;box-shadow:inset 0 0 0 1.5px var(--c);color:#fff;border:0;background-image:none;outline-offset:1px;opacity:.85}',
   '.r9-bk.r9-ahead{opacity:.82}',
@@ -754,7 +776,7 @@ function rit9Css(){
   '.r9-rt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(20*'+u+') calc(24*'+u+') 0}',
   '.r9-rtt{margin:0;font-size:calc(20*'+u+');font-weight:500}',
   'body.tab-ritual .sum-hello.r9-seaq{display:inline-flex;width:auto;min-width:calc(100*'+u+');min-height:44px;gap:8px;justify-content:center;padding:0 16px;margin:0;border:0;border-radius:999px;background:#1B1714;color:#fff;cursor:pointer}',
-  '.r9-seaq svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:1.8}',
+  '.r9-seaq svg{width:16px;height:16px;flex:none}',
   '.r9-sq{font-size:calc(11.5*'+u+');font-weight:600}',
   '.r9-sq b{font-size:calc(16*'+u+');font-weight:600}',
   '.r9-rs{display:flex;flex-direction:column;gap:calc(14*'+u+');flex:1;padding:calc(18*'+u+') calc(24*'+u+') calc(24*'+u+')}',
@@ -776,20 +798,21 @@ function rit9Css(){
   '.r9-sk{display:flex;align-items:center;gap:8px;font-size:calc(13*'+u+');font-weight:500}',
   '.r9-sk>span{color:color-mix(in srgb,var(--c) 70%,#1B1714)}',
   '.r9-snr{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}',
-  '.r9-open{flex:0 0 auto;display:grid;place-items:center;width:44px;height:44px;margin:-6px -10px 0 0;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer}',
-  '.r9-open svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}',
-  '.r9-open:hover,.r9-open:focus-visible{background:rgba(27,23,20,.06)}',
+  '.r9-open{display:inline;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}',
+  '.r9-open:hover,.r9-open:focus-visible{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}',
   '.r9-snm{margin:0;font-size:calc(28*'+u+');font-weight:500;line-height:1.15}',
   '.r9-sl{margin:0;font-size:calc(15*'+u+');line-height:1.45}',
   '.r9-kvs{display:grid;grid-template-columns:calc(76*'+u+') 1fr;row-gap:calc(6*'+u+');padding:calc(10*'+u+') 0;border-top:1px solid rgba(27,23,20,.12);border-bottom:1px solid rgba(27,23,20,.12);font-size:calc(13*'+u+')}',
   '.r9-kvs:empty{display:none}',
   '.r9-kk{color:var(--dim);font-size:calc(11*'+u+');font-weight:600;align-self:center}',
-  '.r9-how summary{cursor:pointer;font-size:calc(11*'+u+');font-weight:600;color:var(--dim);min-height:44px;display:flex;align-items:center}',
+  '.r9-how summary::after{content:"\\00a0+";color:var(--dim)}','.r9-how[open] summary::after{content:"\\00a0\\2212"}','.r9-how summary{cursor:pointer;font-size:calc(11*'+u+');font-weight:600;color:var(--dim);min-height:44px;display:flex;align-items:center}',
   '.r9-how p{margin:0;font-size:calc(13*'+u+');line-height:1.5}',
   '.r9-kept{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:8px;min-height:calc(48*'+u+');border:0;border-radius:12px;background:#1B1714;color:#fff;font:inherit;font-size:calc(16*'+u+');font-weight:600;cursor:pointer}',
   '.r9-kept svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4}',
-  '.r9-kept.r9-kon{background:transparent;color:#1B1714;box-shadow:inset 0 0 0 1.5px #1B1714}',
-  'body:not(.snow):not(.glasswhite):not(.lumen) .r9-kept.r9-kon{color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}',
+  /* KEPT IS THE SOLID BLACK, rule 281: the comp draws The Plain Word, kept
+     today, with the black button. Not yet kept is the outline. */
+  '.r9-kept:not(.r9-kon){background:transparent;color:#1B1714;box-shadow:inset 0 0 0 1.5px #1B1714}',
+  'body:not(.snow):not(.glasswhite):not(.lumen) .r9-kept:not(.r9-kon){color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}',
   '.r9-kept:disabled{opacity:.4;cursor:default}',
   '.r9-sume{color:var(--dim)}',
   /* the pop-up */

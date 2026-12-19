@@ -728,7 +728,7 @@ async function flowGate(browser,FILE,ok,booted){
    return {nm, tags, said:(document.getElementById('status')||{}).textContent||'', plan:!!p, ptags:p?p.tags.map(ritTagNm):[], days:p?p.days:null,
     sheet:!document.getElementById('sheet').hidden, on:p?p.on:'none', at:p?p.at:'none',
     still:[...document.querySelectorAll('#flowleft .r9-sug [data-act="r9-bank"]')].map(e=>RIT.sug[+e.getAttribute('data-id')].p.nm).indexOf(nm)>=0, n0,
-    lit:[...document.querySelectorAll('#flowleft .r9-row')].some(r=>(r.querySelector('.r9-rnm')||{}).textContent===nm&&!!r.querySelector('.r9-pl[aria-pressed="true"]'))};});
+    lit:[...document.querySelectorAll('#flowleft .r9-row')].some(r=>(r.querySelector('.r9-rnm')||{}).textContent===nm&&!!r.querySelector('.r9-plx'))};});
   ok(st1.plan&&/^Added\. .+, from today, every day, for a week\.$/.test(st1.said)&&JSON.stringify(st1.ptags)===JSON.stringify(st1.tags)&&st1.days===7
     &&st1.on===null&&st1.at===null&&!st1.sheet&&!st1.still&&st1.lit,
    'FT16: a call\'s + writes the plan every day for a week with its seats as tags, opens no pop-up, says so, and the row moves up to the rituals running, '+JSON.stringify(st1));
@@ -832,7 +832,7 @@ async function flowGate(browser,FILE,ok,booted){
      this week and not lit in Rituals, and it goes back in rotation the way
      anything starts: New ritual, named, its days picked. */
   const hi=await pg.evaluate(async()=>{const w=()=>new Promise(r=>setTimeout(r,250)), nm='Candle Visualisation';
-   const lit=()=>[...document.querySelectorAll('#flowleft .r9-row')].some(r=>(r.querySelector('.r9-rnm')||{}).textContent===nm&&!!r.querySelector('.r9-pl[aria-pressed="true"]'));
+   const lit=()=>[...document.querySelectorAll('#flowleft .r9-row')].some(r=>(r.querySelector('.r9-rnm')||{}).textContent===nm&&!!r.querySelector('.r9-plx'));
    const onWeek=()=>[...document.querySelectorAll('#rit .r9-bk')].some(b=>b.textContent===nm);
    const before={lit:lit(), week:onWeek(), active:ritPlans().some(p=>ritName(p.steps)===nm&&ritActive(p,ritToday0())), hist:!!document.querySelector('#flowhd [data-act="hist"],#rvhist')};
    const st=ritRead(), fit=rit9Fit(st).some(p=>p.k==='candle');
@@ -1657,7 +1657,7 @@ async function flowGate(browser,FILE,ok,booted){
     'FT37: '+tag+'a call\'s + writes one plan that is on all seven days of the week, and opens no pop-up, '+JSON.stringify(plus));
    const row=await pg.evaluate(async nm=>{const r=[...document.querySelectorAll('#flowleft .r9-row')].find(x=>(x.querySelector('.r9-rnm')||{}).textContent===nm);
     if(!r)return null; r.querySelector('.r9-rowb').click(); await new Promise(z=>setTimeout(z,200));
-    return {sum:(document.querySelector('#flowside .r9-snm')||{}).textContent, lit:!!r.querySelector('.r9-pl[aria-pressed="true"]'),
+    return {sum:(document.querySelector('#flowside .r9-snm')||{}).textContent, lit:!!r.querySelector('.r9-plx'),
      kept:!!document.querySelector('#flowside .r9-kept:not([disabled])')};},plus&&plus.nm);
    ok(!!row&&row.sum===(plus&&plus.nm)&&row.lit&&row.kept,
     'FT37: '+tag+'its row is lit as running, and pressing it picks it into Accountability with Kept today live, '+JSON.stringify(row));
@@ -1743,7 +1743,7 @@ async function flowGate(browser,FILE,ok,booted){
    document.querySelector('#sheet-card [data-sh="baff"]').click(); await w();
    const st=ritRead(), r=ritSchedOf('aff'), on=[];
    for(let d=st.today;d<st.today+7;d++)if(ritWeekDay(d,st).some(s=>s.sc&&s.sc.id==='aff'))on.push(ritWd(d));
-   return {on:r&&r.on, week:on.sort(), lit:!!document.querySelector('#flowleft .r9-pl[data-act="aff-set"][aria-pressed="true"]')};});
+   return {on:r&&r.on, week:on.sort(), lit:[...document.querySelectorAll('#flowleft .r9-row')].some(r=>(r.querySelector('.r9-rnm')||{}).textContent==='Affirmations'&&!!r.querySelector('.r9-plx'))};});
   ok(JSON.stringify(af.on)==='[0,1,2,3,4]'&&JSON.stringify(af.week)==='[0,1,2,3,4]'&&af.lit,
    'FT37: '+tag+'the affirmations set for weekdays sit on the five weekdays of the week, and their row is lit, '+JSON.stringify(af));
   /* and a deleted profile takes every key held under its id with it */
