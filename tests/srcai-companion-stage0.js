@@ -126,7 +126,8 @@ const booted = async p => {
       if (CANNED.test(q)) why.push('canned');
       if (PARROT.test(q)) why.push('parrot');
       if (said.indexOf(q) >= 0) why.push('repeat');
-      if (/\?/.test(turn.t) && (isQ(q) || CANNED.test(q))) why.push('unanswered');
+      /* 19 December: an answer that then asks one what or when question back is answered; a question alone is not */
+      if (/\?/.test(turn.t) && ((isQ(q) && !/[.!]\s+\S/.test(q)) || CANNED.test(q))) why.push('unanswered');
       if (prevQ && isQ(q)) why.push('twice');
       if (turn.notMine && OWNS(q, r.key)) why.push('not theirs');
     }
@@ -214,7 +215,8 @@ const booted = async p => {
     if (!r.q) why.push('silent');
     if (CANNED.test(r.q)) why.push('canned');
     if (PARROT.test(r.q)) why.push('parrot');
-    if (isQ(r.q)) why.push('a question back');
+    /* 19 December: an answer followed by one what or when question is an answer; a question alone is not */
+    if (isQ(r.q) && !/[.!]\s+\S/.test(r.q)) why.push('a question back');
     if (r.q && !r.vet) why.push('fails the line check: ' + r.why.join('; '));
     if (r.q && !want(r)) why.push('not the reply it should be');
     ok(!why.length, what + ': ' + JSON.stringify(t) + ' -> ' + JSON.stringify(r.q) + '  [' + r.key + (r.sp ? ' ' + r.sp.split('|')[0] : '') + ']' + (why.length ? '  ' + why.join(', ') : ''));

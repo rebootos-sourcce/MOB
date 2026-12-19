@@ -78,25 +78,25 @@ function srcNodB64(buf){var u=new Uint8Array(buf),s='';for(var i=0;i<u.length;i+
 function srcNodBlob(b64){var s=atob(b64),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new Blob([u],{type:'audio/mpeg'});}
 /* the clips for this voice made into ready elements, each parked at its
    first sound, so a turn only has to press play */
+function srcNodMountOne(v,i,x){
+ if(!x||!x.b)return null;
+ var blob, a; try{blob=srcNodBlob(x.b); a=new Audio(URL.createObjectURL(blob));}catch(e){return null;}
+ srcNodKeep(v,SRC_NOD_LINES[i],blob);
+ a.preload='auto';
+ if(typeof sndDuckEl==='function')try{sndDuckEl(a);}catch(e){}
+ var park=function(){try{a.currentTime=x.l||0;}catch(e){}};
+ if(a.readyState>=1)park(); else a.addEventListener('loadedmetadata',park,{once:true});
+ try{a.load();}catch(e){}
+ return {a:a,l:x.l||0};}
 function srcNodMount(v,c){
- var out=c.map(function(x,i){
-  if(!x||!x.b)return null;
-  var blob, a; try{blob=srcNodBlob(x.b); a=new Audio(URL.createObjectURL(blob));}catch(e){return null;}
-  srcNodKeep(v,SRC_NOD_LINES[i],blob);
-  a.preload='auto';
-  if(typeof sndDuckEl==='function')try{sndDuckEl(a);}catch(e){}
-  var park=function(){try{a.currentTime=x.l||0;}catch(e){}};
-  if(a.readyState>=1)park(); else a.addEventListener('loadedmetadata',park,{once:true});
-  try{a.load();}catch(e){}
-  return {a:a,l:x.l||0};});
- SRC_NOD.voice=v; SRC_NOD.clips=out;}
+ SRC_NOD.voice=v; SRC_NOD.clips=c.map(function(x,i){return srcNodMountOne(v,i,x);});}
 /* Talk was pressed: have the clips for this voice ready before the first
    turn. From this browser when it holds them, else from the voice route,
    one line at a time and after the greeting's own request, and only a clip
    that carries sound is kept. */
 function srcNodWarm(){
  var v=srcNodVoice();
- if(SRC_NOD.voice===v&&SRC_NOD.clips)return;
+ if(SRC_NOD.voice===v&&SRC_NOD.clips&&SRC_NOD.clips.some(Boolean))return;
  var held=srcNodRead(v); if(held){srcNodMount(v,held);return;}
  if(SRC_NOD.loading||typeof authVoice!=='function'||srcVoiceWhyNot())return;
  /* A GATE'S STAND-IN VOICE IS NOT ASKED FOR CLIPS unless the gate says so
@@ -104,13 +104,14 @@ function srcNodWarm(){
     that counts what is asked of the voice after a press would count these
     three, which are not a reply to anything. tests/talkack.js sets it. */
  if(SRC_VOICE_STANDIN&&!(typeof window!=='undefined'&&window.SRC_NOD_STANDIN===true))return;
- var mine=++SRC_NOD.loading, got=[];
- var next=function(i){
-  if(mine!==SRC_NOD.loading)return;
-  if(i>=SRC_NOD_LINES.length){SRC_NOD.loading=0;
-   if(got.some(Boolean)){try{localStorage.setItem(SRC_NOD_KEY+v,JSON.stringify({c:got}));}catch(e){}
-    if(srcNodVoice()===v)srcNodMount(v,got);}
-   return;}
+ /* 19 December, speed: all six asked for at once, a moment after the
+    greeting's own request, and each mounted the moment it arrives, so the
+    first turn on a new device can already have one. Used to be one at a
+    time after 1.2 s, with none used until all six were in. */
+ var mine=++SRC_NOD.loading, N=SRC_NOD_LINES.length, got=[], left=N;
+ for(var g=0;g<N;g++)got.push(null);
+ SRC_NOD.voice=v; SRC_NOD.clips=got.slice();
+ var one=function(i){
   var line=SRC_NOD_LINES[i];
   var kept=srcNodVoice()===v&&typeof srcVoiceKeepGet==='function'?srcVoiceKeepGet(line,'peer_brief'):null;
   Promise.resolve(kept?{ok:true,blob:kept}:authVoice(line,'peer_brief',v)).then(function(r){
@@ -118,8 +119,14 @@ function srcNodWarm(){
    return r.blob.arrayBuffer().then(function(buf){
     return Promise.resolve(typeof sndClipLead==='function'?sndClipLead(buf.slice(0)):null).then(function(m){
      return m&&m.sound?{t:line,b:srcNodB64(buf),l:m.lead}:null;});});
-  }).catch(function(){return null;}).then(function(x){got[i]=x||null;next(i+1);});};
- setTimeout(function(){next(0);},1200);}
+  }).catch(function(){return null;}).then(function(x){
+   if(mine!==SRC_NOD.loading)return;
+   got[i]=x||null;
+   if(x&&srcNodVoice()===v&&SRC_NOD.voice===v&&SRC_NOD.clips)SRC_NOD.clips[i]=srcNodMountOne(v,i,x);
+   if(--left>0)return;
+   SRC_NOD.loading=0;
+   if(got.some(Boolean))try{localStorage.setItem(SRC_NOD_KEY+v,JSON.stringify({c:got}));}catch(e){}});};
+ setTimeout(function(){if(mine!==SRC_NOD.loading)return;for(var i=0;i<N;i++)one(i);},300);}
 function srcNodStop(){
  var a=SRC_NOD.el; SRC_NOD.el=null;
  if(a){SRC_NOD.endAt=performance.now();try{a.onended=null;a.pause();}catch(e){}}}
@@ -142,7 +149,9 @@ function srcNodWhyNot(v){
  if(!ST_WANT_LISTEN||!ST_LISTEN||STV.typed||!STV.chat||!stMine())return 'off';
  if(SRC_VENT||SRC_LISTEN_PAUSE||SRC_PASSED)return 'quiet';
  if(srcIntent(t)||srcAct(t))return 'act';
- if(normMap(t).s.trim().split(' ').filter(Boolean).length<3)return 'short';
+ /* 19 December: two words is a turn worth a nod (greetings and the like are
+    'act' above, with their own short answer); one word is not */
+ if(normMap(t).s.trim().split(' ').filter(Boolean).length<2)return 'short';
  if(SRC_VOICE.el||ST_HUSH||SRC_NOD.el)return 'busy';
  if(SRC_NOD.at&&performance.now()-SRC_NOD.at<SRC_NOD_GAP_MS)return 'recent';
  if(srcVoiceWhyNot()||typeof authVoice!=='function')return 'origin';
@@ -170,6 +179,10 @@ function srcNodPick(){
  var least=Math.min.apply(null,ids.map(age));
  ids=ids.filter(function(k){return age(k)===least;});
  return ids[(SRC_TIMING.n+SRC_NOD.log.length)%ids.length];}
+/* the turn just made turned quiet, or became a safety turn: the nod that
+   went out ahead of it (speed, 19 December) stops */
+function srcNodAfter(played){
+ if(played&&(SRC_VENT||SRC_LISTEN_PAUSE||SRC_PASSED||stSafe()))srcNodStop();}
 function srcNodSay(v,timing){
  var why=srcNodWhyNot(v), k=why?-1:srcNodPick();
  if(!why&&k<0)why='cold';

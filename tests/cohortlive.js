@@ -112,6 +112,7 @@ const STAND = () => {
 async function open(browser, opt) {
   const cx = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
   await cx.addInitScript(STAND);
+  await cx.addInitScript(require('./devvoice.js')); // 19 December: say-backs on the device voice
   const p = await cx.newPage();
   p.errs = []; p.on('pageerror', e => p.errs.push(String(e && e.message || e)));
   await p.goto(FILE, { waitUntil: 'load' }); await booted(p);
@@ -145,9 +146,13 @@ const fresh = async (p, first, name) => {
   await p.evaluate(o => {
     CURP.who = CURP.who || {}; CURP.who.first = o.first; if (o.name != null) CURP.name = o.name;
     if (CURP.story) { delete CURP.story.draft; delete CURP.story.reply; delete CURP.story.draftVerdicts; }
-    ST_TEXT = ''; STV.safeSaid = false; SRC_SAFE_UP = false; srcFresh(); __said.length = 0; __played.length = 0; }, { first, name }); };
+    ST_TEXT = ''; STV.safeSaid = false; SRC_SAFE_UP = false; srcFresh(); __said.length = 0; __played.length = 0;
+    /* 19 December: the unnamed opener is one line for every case now, so a case starts with no kept audio of it */
+    if (typeof srcVoiceKeepClear === 'function') srcVoiceKeepClear();
+    try { Object.keys(localStorage).filter(k => k.indexOf('source.fixv1.') === 0).forEach(k => localStorage.removeItem(k)); } catch (e) {} }, { first, name }); };
 
 const SECTIONS = {};
+const SRC_OPEN_T = 'What\u2019s going on?';
 const graded = id => fn => { SECTIONS[id] = fn; };
 
 /* ---- greeting: the opener, the name, and once a conversation ---- */
@@ -159,7 +164,9 @@ graded('g01')(async p => {
 graded('g02')(async p => {
   await fresh(p, 'priya', null); await press(p);
   const s = await said(p);
-  ok(s.length === 1 && s[0].split('Priya').length === 2 && s[0].indexOf('Hey, Priya.') === 0, 'g02 a first name: greeted by it, once, capitalised, ' + JSON.stringify(s));
+  /* 19 December, ruling 262: the name never leaves the device, so the spoken opener is the fixed one with no name, and the name stays on screen */
+  const shown = await p.evaluate(() => srcOpen());
+  ok(s.length === 1 && s[0].indexOf('Hey. ') === 0 && s[0].indexOf('Priya') < 0 && shown.indexOf('Hey, Priya.') === 0, 'g02 a first name: greeted by it on screen, capitalised, and said once without it, ' + JSON.stringify({ s, shown }));
 });
 graded('g03')(async p => {
   await fresh(p, '', 'Custom'); await press(p);
@@ -169,7 +176,8 @@ graded('g03')(async p => {
 graded('g10')(async p => {
   await fresh(p, 'lee anh', null); await press(p);
   const s = await said(p);
-  ok(s.length === 1 && s[0].indexOf('Hey, Lee.') === 0 && s[0].indexOf('Anh') < 0, 'g10 a two word first name: only the first word is said, ' + JSON.stringify(s));
+  const shown = await p.evaluate(() => srcOpen());
+  ok(s.length === 1 && s[0].indexOf('Lee') < 0 && shown.indexOf('Hey, Lee.') === 0 && shown.indexOf('Anh') < 0, 'g10 a two word first name: only the first word is shown, and none is sent to the voice, ' + JSON.stringify({ s, shown }));
 });
 graded('g04')(async p => {
   await fresh(p, 'Marcus', null);
@@ -185,7 +193,7 @@ graded('g08')(async p => {
   await press(p); await press(p); await press(p);
   const s = await said(p), opener = await p.evaluate(() => SRC_OPEN);
   const why = await p.evaluate(() => Object.assign({}, srcModelRouteSummary().voice));
-  ok(s.length === 2 && s.every(x => x.indexOf('Hey, Oskar.') === 0), 'g08 the voice refused the opener: the next press greets again, by name, ' + JSON.stringify(s));
+  ok(s.length === 2 && s.every(x => x === 'Hey. ' + opener), 'g08 the voice refused the opener: the next press greets again, ' + JSON.stringify(s));
   ok((why.refused || 0) === (why0.refused || 0) + 1 && (why.played || 0) === (why0.played || 0) + 1, 'h02 and the product\'s own reason counter has one refusal and one played line for it, never two plays, ' + JSON.stringify({ before: why0, after: why }));
   await press(p); await press(p);
   const s2 = await said(p);
@@ -200,7 +208,7 @@ graded('i04')(async p => {
   const mid = await p.evaluate(() => ({ played: __played.length, opened: SRC_OPENED }));
   await p.evaluate(() => { __lat = 20; }); await press(p);
   const s = await said(p);
-  ok(mid.played === 0 && !mid.opened && s.length === 2 && s[1].indexOf('Hey, Sana.') === 0, 'i04 the welcome cut before it played: nothing was heard, it is owed, and the next press greets, ' + JSON.stringify({ mid, said: s }));
+  ok(mid.played === 0 && !mid.opened && s.length === 2 && s[1] === 'Hey. ' + SRC_OPEN_T, 'i04 the welcome cut before it played: nothing was heard, it is owed, and the next press greets, ' + JSON.stringify({ mid, said: s }));
 });
 graded('r01')(async p => {
   await fresh(p, 'Noor', null); await press(p);
@@ -208,7 +216,7 @@ graded('r01')(async p => {
   await p.evaluate(() => { stCommit(); }); await p.waitForTimeout(400);
   await p.evaluate(() => { __said.length = 0; if (ST_LISTEN) stMic(); }); await press(p);
   const s = await said(p);
-  ok(s.length === 1 && s[0].indexOf('Hey, Noor.') === 0, 'r01 a new entry is a new conversation and is greeted again (through Commit; the same srcFresh a cleared entry runs), ' + JSON.stringify(s));
+  ok(s.length === 1 && s[0] === 'Hey. ' + SRC_OPEN_T, 'r01 a new entry is a new conversation and is greeted again (through Commit; the same srcFresh a cleared entry runs), ' + JSON.stringify(s));
 });
 
 /* ---- re-entry: once a page session, whatever the entry holds ---- */
@@ -224,7 +232,7 @@ graded('r06')(async (p, browser) => {
   await press(q); await press(q); await press(q);
   const s = await said(q), opener = await q.evaluate(() => SRC_OPEN);
   ok(/I keep replaying the argument/.test(back.text), 'r06 the reload brought the draft back into the entry, the precondition, ' + JSON.stringify(back));
-  ok(s.length === 2 && s[0].indexOf('Hey, Theo.') === 0 && s[1].indexOf(opener) < 0, 'r06 a reload is a new session: the first press greets once over the restored draft (CQAI phase II), the next press does not repeat it, ' + JSON.stringify(s));
+  ok(s.length === 2 && s[0] === 'Hey. ' + opener && s[1].indexOf(opener) < 0, 'r06 a reload is a new session: the first press greets once over the restored draft (CQAI phase II), the next press does not repeat it, ' + JSON.stringify(s));
   ok(!q.errs.length, 'r06 no page errors: ' + q.errs.join(' | '));
   await q.cx.close();
 });
@@ -292,7 +300,9 @@ graded('h01')(async p => {
   const backLine = x => L.back.indexOf(x.t) >= 0;
   const shown = L.played.filter(x => !backLine(x));
   ok(L.played.length >= 3 && shown.some(x => x.t.indexOf(L.open) >= 0), 'h01 the ledger saw the opener and the replies play, ' + L.played.length + ' played');
-  const unmatched = shown.filter(x => x.t !== x.reply || !x.printed);
+  /* the opener is said without the name (19 December, ruling 262); every other line word for word */
+  const opened = x => x.t === 'Hey. ' + L.open && /^Hey, [^.]+\. /.test(x.reply || '');
+  const unmatched = shown.filter(x => !opened(x) && (x.t !== x.reply || !x.printed));
   ok(!unmatched.length, 'h01 every line that played, the opener included, is the Source AI row on screen at that moment, word for word: ' + JSON.stringify(unmatched));
   const twice = L.played.filter((x, i) => i && x.t === L.played[i - 1].t);
   ok(!twice.length, 'h01 no line plays twice in a row: ' + JSON.stringify(twice));

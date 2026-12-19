@@ -146,6 +146,7 @@ async function open(browser, w, h, o) {
     return route.fulfill({ status: 200, headers: Object.assign({ 'content-type': 'audio/wav' }, CORS), body: wav(hold.sec) });
   });
   await cx.addInitScript(MIC); await cx.addInitScript(LCOL_SEED); await cx.addInitScript(FULL_SIGHT);
+  await cx.addInitScript(require('./devvoice.js').listed); // 19 December: say-backs on the device voice, listed with the rest
   if (o.geometrySoak) await cx.addInitScript(() => {
     // Software WebGL can starve the geometry sampler on CI. The decorative
     // cloud has a separate browser test. Keep the Talk view and its CSS live.

@@ -92,6 +92,14 @@ const MIC = () => {
   window.__played = [];
   const play = HTMLMediaElement.prototype.play;
   HTMLMediaElement.prototype.play = function () { const el = this; el.addEventListener('playing', () => { window.__played.push({ t: performance.now(), ack: !!(window.SRC_NOD && SRC_NOD.el === el), src: el.src.slice(0, 5) }); }, { once: true }); return play.apply(this, arguments); };
+  /* 19 December: a say-back is spoken by the device's own voice (ruling 262),
+     which starts at once, so it is filed here too, with whether the
+     acknowledgement was still sounding when it was asked for */
+  window.SpeechSynthesisUtterance = function (t) { this.text = t; };
+  Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { cancel() {}, getVoices() { return []; },
+    speak(u) { const n = window.SRC_NOD && SRC_NOD.el; const overlap = !!(n && !n.paused && !n.ended);
+      setTimeout(() => { const n2 = window.SRC_NOD && SRC_NOD.el; window.__played.push({ t: performance.now(), ack: false, device: true, overlap: overlap && !!(n2 && !n2.paused && !n2.ended) });
+        if (u.onstart) u.onstart({}); setTimeout(() => { if (u.onend) u.onend({}); }, 300); }, 5); } } });
 };
 
 async function open(browser, opt) {
@@ -190,6 +198,7 @@ async function turn(p, text) {
     return { ack: ack ? Math.round(ack.t - t0) : null, reply: reply ? Math.round(reply.t - t0) : null,
       landed: at == null ? null : Math.round(at - t0), after: ack && at != null ? Math.round(ack.t - at) : null,
       line: window.SRC_NOD && SRC_NOD.log.length > log0 ? SRC_NOD.log[SRC_NOD.log.length - 1] : null, first: ps.length ? ps[0].ack : null,
+      device: !!(reply && reply.device), overlap: !!(reply && reply.overlap),
       row: (SRC_CHAT.filter(r => r.w === 'src').pop() || {}).q || null }; }, [text, 9000 * Math.max(1, +process.env.TALKACK_CPU || 1)]);
 }
 
@@ -218,7 +227,11 @@ async function turn(p, text) {
   /* and the reply is the stand-in's, held 1.5 s at the server, so an
      acknowledgement that did not come from the page could not beat it by a
      second however fast the runner */
-  runs.forEach((r, i) => ok(r.first === true && r.reply != null && r.reply - r.ack >= 1000, 'turn ' + (i + 1) + ': it is the first sound, a second or more before the reply at ' + r.reply + ' ms'));
+  /* a reply from the server is held 1.5 s there, so the acknowledgement must
+     beat it by a second; a say-back on the device voice (19 December) starts
+     at once, so it must wait for the acknowledgement to finish, never cut it */
+  runs.forEach((r, i) => ok(r.first === true && r.reply != null && (r.device ? !r.overlap && r.reply > r.ack : r.reply - r.ack >= 1000),
+    'turn ' + (i + 1) + ': it is the first sound, ' + (r.device ? 'and the device voice\'s say-back follows it without cutting it, at ' : 'a second or more before the reply at ') + r.reply + ' ms'));
   const turnTexts = p.voiced.slice(fetched).map(v => v.text);
   const LINES = await p.evaluate(() => SRC_NOD_LINES);
   ok(!turnTexts.some(t => LINES.includes(t)), 'no request is made for an acknowledgement on a turn: ' + JSON.stringify(turnTexts.filter(t => LINES.includes(t))));

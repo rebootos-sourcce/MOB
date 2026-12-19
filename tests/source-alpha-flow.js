@@ -37,6 +37,12 @@ async function main() {
         }
       }
       window.SpeechRecognition = window.webkitSpeechRecognition = Recognition;
+      /* 19 December: a line built on the person's words, or an earlier entry,
+         is spoken by the device's own voice and never sent to the server */
+      window.__device = [];
+      window.SpeechSynthesisUtterance = function (t) { this.text = t; };
+      Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { cancel() {}, getVoices() { return []; },
+        speak(u) { window.__device.push(u.text); setTimeout(() => { u.onstart && u.onstart({}); setTimeout(() => u.onend && u.onend({}), 30); }, 5); } } });
     });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -99,8 +105,8 @@ async function main() {
     verify('equal', notes.historyDeclined, false);
     verify('equal', notes.allowedPick.ok, true);
     verify('deepEqual', notes.blockedPick, { ok: false, blocked: ['truth'] });
-    const history = page.locator('#srchistory');
-    await history.check();
+    /* the past entries yes moved to sign up and Settings, 19 December */
+    await page.evaluate(() => srcPastSet(true, true));
     await page.evaluate(() => stType());
     await page.evaluate(() => stMic());
     await page.waitForFunction(() => window.testRecognition?.active && !ST_HUSH && SRC_VOICE.endAt > 0);
@@ -111,8 +117,11 @@ async function main() {
         read: !!SRC_HISTORY_READ, hushed: ST_HUSH, rows: SRC_CHAT.length };
     });
     verify('match', landed.reply, /confirmed this in an earlier entry/, JSON.stringify(landed));
-    await page.waitForFunction(() => SRC_VOICE.said.includes('confirmed this in an earlier entry') && !ST_HUSH);
-    verify('ok', voice.some(line => line.includes('confirmed this in an earlier entry')), JSON.stringify(voice));
+    /* 19 December: a reply built on an earlier entry is said without it
+       (srcVoiceOwn), and nothing of it is ever sent to the voice server */
+    await page.waitForFunction(() => SRC_VOICE.said && !ST_HUSH, null, { timeout: 8000 }).catch(() => {});
+    verify('ok', !voice.some(line => line.includes('confirmed this in an earlier entry')), 'never sent to the voice server: ' + JSON.stringify(voice));
+    verify('ok', !(await page.evaluate(() => SRC_VOICE.said)).includes('confirmed this in an earlier entry'), 'and not spoken from the earlier entry');
     console.log('Opted-in graph lookup and voice reply passed, ' + (Date.now() - voiceStart) + ' ms through test speech');
 
     const revoke = await page.evaluate(async () => {
@@ -125,13 +134,13 @@ async function main() {
       try {
         authVoice = () => { requests++; return new Promise(resolve => { pending = resolve; }); };
         const played = new Promise(resolve => stSrcSpeak(line, { historyGrant: grant, onEnd: resolve }));
-        document.getElementById('srchistory').click();
-        pending({ ok: true, blob: new Blob(['test audio']) });
+        srcPastSet(false, true);
+        if (pending) pending({ ok: true, blob: new Blob(['test audio']) });
         const oldPlayed = await played;
         const histories = SRC_CHAT.filter(row => row.historyGrant || (row.q || '').includes('confirmed this in an earlier entry'));
         const caption = document.getElementById('srcsay').textContent;
         const oldRead = srcHistoryEntries().length;
-        document.getElementById('srchistory').click();
+        srcPastSet(true, true);
         const retryPlayed = await new Promise(resolve => stSrcSpeak(line, { historyGrant: grant, onEnd: resolve }));
         return { oldPlayed, retryPlayed, requests, caption, rows: histories.length, oldRead,
           sameGrant: grant === SRC_HISTORY_GRANT };
@@ -139,7 +148,7 @@ async function main() {
     });
     verify('equal', revoke.oldPlayed, false);
     verify('equal', revoke.retryPlayed, false);
-    verify('equal', revoke.requests, 1);
+    verify('equal', revoke.requests, 0); // 19 December: an earlier-entry line is the device's to speak, never a server request
     verify('equal', revoke.rows, 0);
     verify('equal', revoke.oldRead, 0);
     verify('equal', revoke.sameGrant, false);
@@ -251,7 +260,7 @@ async function main() {
       if (!STV.typed) stType();
     });
     await page.locator('#sttext').fill(checking);
-    await page.locator('#srchistory').check();
+    await page.evaluate(() => srcPastSet(true, true));
     await page.evaluate(() => {
       stType();
       document.getElementById('stapply').click();

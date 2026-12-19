@@ -35,7 +35,7 @@
 const path=require('path');
 const E=require(path.resolve(process.env.ENGINE||'engine.js'));
 const {STORYBANK}=require(path.resolve('sim/stories.js'));
-const {srcVetLine,srcVetSay,srcGoodLine,evLedger,srcAck,SRC_LINE_KIND,SRC_LINE_ALL}=E;
+const {srcVetLine,srcVetSay,srcGoodLine,evLedger,SRC_LINE_KIND,SRC_LINE_ALL}=E;
 let P=0,F=0;
 const g=n=>console.log('\n'+n);
 const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL  '+m);}};
@@ -184,13 +184,8 @@ g('WIDER · on the whole story bank, nothing srcVetSay holds is passed by the li
    if(!say&&all)leak.push(seat+' '+line);}));});
  console.log('  '+LINES.length+' story bank lines, '+pairs+' line, claim and text triples, '+held+' held by srcVetSay');
  ok(!leak.length,'the line check holds everything srcVetSay holds: '+JSON.stringify(leak.slice(0,5)));
- /* srcAck is the one say line the engine composes on its own; every one it
-    returns on the bank passes the door it now goes through at the page */
- let acks=0, bad=[];
- LINES.forEach(t=>{const L=evLedger(t,[],{});(L.order||[]).forEach(seat=>{const a=srcAck({text:t,ledger:L},seat);
-  if(a){acks++; if(!srcVetLine(a,{text:t,ledger:L,target:seat}).ok)bad.push(a);}});});
- console.log('  srcAck lines on the bank: '+acks);
- ok(acks>0&&!bad.length,'every srcAck line passes the line check: '+JSON.stringify(bad.slice(0,3)));}
+ /* srcAck, "You are carrying that.", was removed 19 December (the casual ruling) */
+ ok(typeof E.srcAck==='undefined','no engine line tells a person they are carrying something');}
 
 g('CLAIM · a line drawn without its claim is read against the ledger’s; a claim turned down is not asked about');
 {const t='I was afraid all night.', L=evLedger(t,[],{}), seat=L.order[0];
