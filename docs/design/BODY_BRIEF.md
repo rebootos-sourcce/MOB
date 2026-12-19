@@ -525,3 +525,5 @@ Two tools per lens and no tool panel, which takes the left rail from about 17 ch
 ## Stack as a stack (owner request, 19 December)
 
 His words: "Instead of icons, let me see a view of them with them stacked." Drawn as option D in the wireframes: five stacked slabs in the left rail, Super complex on top down to Nerve at the base, each wider than the one above, the lit slab is where the person is, Masks apart below. Not yet ruled over the five icons; it is shown beside them for his pick.
+
+Owner ruling, 19 December, stack in the left rail: "in the left rail, where we have the buttons, instead of them being buttons, it's just one on top of the other. And then a divider, and then the next row." Dividers are "just a pin line", a hairline. The stacked slabs replace the five icon buttons as the rail's layout in every frame of the wireframes. Order down the rail: four lens buttons, hairline, the stack (Super complex on top, Nerve at the base), Masks apart, hairline, two tools, Front and Back.

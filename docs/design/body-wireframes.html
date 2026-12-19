@@ -176,16 +176,16 @@ function lensCol(lens){let g=txt(18,24,'Lens: '+NAMES[lens],{size:13,mut:1});['e
 function toolsRail(lens,nerves){let g=rect(0,0,300,790,{rx:12,stroke:'var(--soft)'});
  g+=lensCol(lens);
  let y=116;
- g+=`<line x1="18" y1="${y-10}" x2="282" y2="${y-10}" stroke="var(--soft)" stroke-width="2"/>`;
+ g+=`<line x1="18" y1="${y-10}" x2="282" y2="${y-10}" stroke="var(--soft)" stroke-width="1"/>`;
  if(nerves==='rail'){g+=txt(18,y+16,'The stack',{size:13,mut:1});['Nerve','Plexus','Complex','Hyper','Super'].forEach((k,i)=>g+=iconBtn(18+i*55,y+26,k,k==='Plexus'));
-  g+=`<line x1="18" y1="${y+82}" x2="282" y2="${y+82}" stroke="var(--soft)" stroke-width="2"/>`+iconBtn(18,y+94,'Masks',false)+txt(74,y+122,'Masks, apart from the stack',{size:12,mut:1});
-  y+=150;g+=`<line x1="18" y1="${y}" x2="282" y2="${y}" stroke="var(--soft)" stroke-width="2"/>`;}
+  g+=`<line x1="18" y1="${y+82}" x2="282" y2="${y+82}" stroke="var(--soft)" stroke-width="1"/>`+iconBtn(18,y+94,'Masks',false)+txt(74,y+122,'Masks, apart from the stack',{size:12,mut:1});
+  y+=150;g+=`<line x1="18" y1="${y}" x2="282" y2="${y}" stroke="var(--soft)" stroke-width="1"/>`;}
  if(nerves==='stack'){const names=['Super complex','Hyper-complex','Complex','Plexus','Nerve'];
   g+=txt(18,y+16,'The stack',{size:13,mut:1});
   names.forEach((n,i)=>{const on=n==='Plexus';const w=180+i*21, x0=18+(264-w)/2, yy=y+28+i*40;
    g+=rect(x0,yy,w,36,{rx:8,fill:on?'var(--accent-soft)':'none',stroke:on?'var(--accent)':'var(--line)',sw:on?3:2})+txt(150,yy+23,n,{size:14,anchor:'middle',w:on?600:400})});
-  g+=`<line x1="18" y1="${y+236}" x2="282" y2="${y+236}" stroke="var(--soft)" stroke-width="2"/>`+rect(18,y+248,264,36,{rx:8})+txt(150,y+271,'Masks',{size:14,anchor:'middle'});
-  y+=300;g+=`<line x1="18" y1="${y}" x2="282" y2="${y}" stroke="var(--soft)" stroke-width="2"/>`;}
+  g+=`<line x1="18" y1="${y+236}" x2="282" y2="${y+236}" stroke="var(--soft)" stroke-width="1"/>`+rect(18,y+248,264,36,{rx:8})+txt(150,y+271,'Masks',{size:14,anchor:'middle'});
+  y+=300;g+=`<line x1="18" y1="${y}" x2="282" y2="${y}" stroke="var(--soft)" stroke-width="1"/>`;}
  g+=txt(18,y+28,NAMES[lens]+' tools',{size:13,mut:1});
  TOOLS[lens].forEach((n,i)=>g+=pill(18+(i%2)*134,y+40+Math.floor(i/2)*44,126,n));
   g+=pill(18,730,126,'Front')+pill(152,730,126,'Back');
@@ -193,7 +193,7 @@ function toolsRail(lens,nerves){let g=rect(0,0,300,790,{rx:12,stroke:'var(--soft
 function frame(lens,bad,o={}){let g='';
  g+=rect(2,2,1436,896,{rx:14,stroke:'var(--soft)'});
  g+=rect(2,2,1436,104,{rx:14,stroke:'var(--soft)'})+txt(40,62,'Atuned',{size:24,w:600})+txt(1400,62,'Menu  \u00b7  Person',{size:16,anchor:'end',mut:1});
- g+=toolsRail(lens,o.nerves||'rail');
+ g+=toolsRail(lens,o.nerves||'stack');
  g+=rect(300,108,760,790,{rx:0,stroke:'var(--soft)'});
   const cx=680,top=230;
  g+=(o.masks?figure(cx,top)+masksDraw(cx,top):(lens==='aura'?lensDraw(cx,top,lens,bad)+figure(cx,top):figure(cx,top)+lensDraw(cx,top,lens,bad)));
