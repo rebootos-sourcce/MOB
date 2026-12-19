@@ -382,6 +382,17 @@ function ritDayMark(kind,id){
   on?'Taken off.':(kind==='said'?'Said. Marked for today.':'Done. Marked for today.'));
  if(ok&&!on&&typeof sfx==='function')sfx('done');
  return ok;}
+/* what the writer says for each refusal chalMarkRefusal can give. A station
+   that is shut names the coherence it opens at, the Compass card's own words
+   for it ("Opens at coherence"). */
+function ritChalShut(id){
+ var at=(typeof compassUnlockOf==='function')?compassUnlockOf(String(id).replace(/^st:/,'')):null;
+ return at===null?'Not open yet':'Opens at coherence '+at;}
+var RIT_CHAL_REFUSED={
+ paused:function(){return 'Paused, so no day was marked. Resume it first.';},
+ done:function(){return 'Completed, so no day was marked. Take it on again first.';},
+ locked:function(id){return ritChalShut(id)+', so no day was marked.';},
+ off:function(){return 'Not taken on, so no day was marked. Take it on first.';}};
 /* A CHALLENGE DONE, ON THE RECORD. Today only, the rule ritDayMark keeps,
    pressed again it comes off. The ritSchedWrite posture: a worked example is
    refused by name, the record is saved, and a save that did not land puts
@@ -392,9 +403,14 @@ function ritDayMark(kind,id){
 function ritChalMark(id){
  if(!ritOwn()){status(ritWhose()+' is a worked example, so nothing was saved to it.','fail');return false;}
  /* a challenge taken on and then paused or completed takes no new day
-    (ca-13, engine/achieve.js); its days and levels stay as they are */
- var why=(typeof chalMarkRefusal==='function')?chalMarkRefusal(CURP,'ch:'+id):null;
- if(why){status(why==='paused'?'Paused, so no day was marked. Resume it first.':'Completed, so no day was marked. Take it on again first.','fail'); return false;}
+    (ca-13, engine/achieve.js); its days and levels stay as they are. A
+    Compass station also takes none until it is open and taken on, 19
+    December: the Ritual page's three challenges are stations, and this is
+    the writer both pages mark through, so the engine's one refusal is read
+    here with today's coherence, the read the Compass card opens by. */
+ var cq0=(typeof achCqNow==='function')?achCqNow():null;
+ var why=(typeof chalMarkRefusal==='function')?chalMarkRefusal(CURP,'ch:'+id,{cq:cq0}):null;
+ if(why){status(RIT_CHAL_REFUSED[why]?RIT_CHAL_REFUSED[why](id):'No day was marked.','fail'); return false;}
  var today=ritToday0(), rid='ch:'+id, P=CURP.practice||(CURP.practice=practiceBlank()), was=P.chal;
  var rowOf=function(){return chalRows(CURP).filter(function(r){return r.id===rid;})[0]||null;};
  var r0=rowOf(), on=!!(r0&&r0.did.indexOf(today)>=0), lv0=chalLevel(r0), ok=false;
@@ -404,8 +420,17 @@ function ritChalMark(id){
  catch(err){ok=false;}
  if(!ok){if(was===undefined)delete P.chal; else P.chal=was; try{pSave();}catch(e2){}
   status('Not saved. Your browser refused the write. Nothing changed.','fail'); ritRender(); return false;}
- var lv=chalLevel(rowOf());
- status(on?'Taken off.':lv>lv0?'Done. Level '+lv+' of '+CHAL_LEVELS+'. Coherence up 1 point.':'Done. Marked for today.');
+ /* THE POINT IS NAMED ONLY WHEN THE FIGURE MOVED, 19 December, the site
+    audit. A level climbed said "Coherence up 1 point" every time, and the
+    point lands across the answered laws only while they have room
+    (chalLift, engine/compute.js): a record with no law answered, laws already
+    at ten, or a level a replaced rule already paid (chalPoints) climbs and
+    the CQ a person sees stays where it was. So the figure is read before
+    and after, rounded the way it is printed, and the line names what it
+    actually did. */
+ var lv=chalLevel(rowOf()), cq1=(typeof achCqNow==='function')?achCqNow():null;
+ var up=(cq0!==null&&cq1!==null)?Math.round(cq1)-Math.round(cq0):0;
+ status(on?'Taken off.':lv>lv0?'Done. Level '+lv+' of '+CHAL_LEVELS+'.'+(up>0?' Coherence up '+up+' point'+(up>1?'s':'')+'.':''):'Done. Marked for today.');
  if(!on&&typeof sfx==='function')sfx('done');
  ritRender(); return true;}
 /* the five levels a challenge climbs, as rings: one closed for each level,

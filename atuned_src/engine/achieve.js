@@ -365,10 +365,34 @@ function achEnrol(p,id,act,now){
  next.enrol=(old.enrol||[]).filter(function(x){return x.id!==id;}).concat([row]);
  var v=achValidate(errs,next,'achieve');
  return errs.length?{ok:false, err:errs.join('; ')}:{ok:true, achieve:v, row:row};}
-/* why the one writer would refuse a day on this challenge, or null */
-function chalMarkRefusal(p,id){
+/* why the one writer would refuse a day on this challenge, or null.
+
+   A COMPASS STATION IS MARKED ONLY OPEN AND TAKEN ON, 19 December, the site
+   audit. The Compass card draws Mark today done only for a station taken on,
+   and only once the person has stood at its coherence (clChalHtml, its open
+   and st), while the Ritual page's three challenges are the same stations
+   (RIT9_CHAL, ch:st:TU, IL, TR) and its kept press reached ritChalMark with
+   neither, so a day could be counted on the Ritual page on a challenge the
+   Compass said was shut. Both pages write a day through ritChalMark and
+   ritChalMark asks this, so the rule is in one place and both read it.
+
+   'locked' is the Compass's own open, read the same way clView reads it: the
+   higher of the kept high mark (achHi) and today's coherence, and nothing
+   open on a profile with no reading. It is asked only when the caller hands
+   o.cq, because an engine reader with no coherence in hand cannot know.
+   'off' is a station nobody took on. A challenge that is not a station (a
+   record's old sab: and cf: rows) is refused only paused or done, as it
+   always was. */
+function chalMarkRefusal(p,id,o){
  var e=achEnrolOf(p,id);
- return e&&(e.st==='paused'||e.st==='done')?e.st:null;}
+ if(e&&(e.st==='paused'||e.st==='done'))return e.st;
+ var k=(typeof id==='string'&&id.indexOf('ch:st:')===0)?id.slice(6):null;
+ var at=k&&typeof compassUnlockOf==='function'?compassUnlockOf(k):null;
+ if(at===null)return null;
+ if(o&&Object.prototype.hasOwnProperty.call(o,'cq')){
+  var cq=(typeof o.cq==='number'&&isFinite(o.cq))?o.cq:null;
+  if(cq===null||Math.max(achHi(p),cq)<at)return 'locked';}
+ return e?null:'off';}
 /* ============================================================
    ONE READ OF EVERY TARGET, ca-14. achievementsRead(p, o) answers, for every
    row of the XW table labelled challenge or legacy mark, where the person
