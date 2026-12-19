@@ -1,89 +1,107 @@
 # Avatar wireframes: notes
 
-19 December, third pass. Ten frames at 1600 by 1000 in `avatar-wireframes.html`, one PNG per frame beside it. Redrawn to every ruling in `../AVATAR_OPEN_QUESTIONS.md`, later entries over earlier. Shots of the real Summary page, the real Avatar page and the real Insight reading pager are in `ref/`. Greys and the one accent are placeholders, not art direction. Body wireframe style kept.
+19 December, fourth pass. Eleven frames in `avatar-wireframes.html`, one PNG each beside it, at 1600 by 1000. Drawn to every ruling in `../AVATAR_OPEN_QUESTIONS.md`, later entries over earlier. Shots of the real Summary, Avatar and Insight pages are in `ref/`. Greys and the one accent are placeholders, not art direction.
 
 Frames:
 
-1. `01-blank.png`: blank new avatar, Source AI's first question.
-2. `02-loaded-whole.png`: loaded, seats closed with rings, Throat held, Whole selected, Summary on Celestial.
-3. `03-crown-open.png`: Crown open (tags then challenges), Summary showing Crown.
-4. `04-after-release.png`: after a release, the Solar plexus point and ring step flash once.
-5. `05-ideal-self-setup.png`: ideal self setup in the Source AI strip, Keep, Change, Drop.
-6. `06-trait-to-ritual.png`: a trait turned into a ritual, one from own setup, one from the Compass, three challenges each.
-7. `07-day-history.png`: a past day, the day control, and the five history views plus Archive (insets).
-8. `08-whole-pages.png`: Whole's ten pages side by side, each tagged against the real Summary.
-9. `09-loop-blocking.png`: the loop, and the sniffer's raised blocking patterns.
-10. `10-complete-versions.png`: a Complete avatar and past versions.
+1. `01-first-arrival.png`: the first visit pop-up over the blank page. SEAQ asks who you are becoming, then who you are releasing. Insets show the second question, and the strip after it closes.
+2. `02-loaded-whole.png`: the page lands with Whole selected and Summary on Running.
+3. `03-crown-open.png`: Crown open (tags then challenges). Summary narrows to how the Crown is forming.
+4. `04-after-release.png`: after a release, the point and the ring step flash once.
+5. `05-ideal-self-setup.png`: ideal self setup in the SEAQ strip, with Keep, Change, Drop.
+6. `06-trait-to-ritual.png`: a trait becomes a ritual, one from own setup and one from the Compass.
+7. `07-day-history.png`: a past day, the day control, the five history views, Archive, and the day's lens.
+8. `08-whole-pages.png`: Whole's pages side by side, each tagged against the real Summary.
+9. `09-blocking.png`: the sniffer's raised blocking patterns.
+10. `10-complete-versions.png`: a Complete avatar and its past versions.
+11. `11-setup-not-finished.png`: the SEAQ icon when a setup is left unfinished.
 
 ## What is drawn, by ruling
 
-- **Left rail top row:** Harmonics and Boundary, one button each, across the full width of the rail. One lit or none.
-- **Seat list:** Whole, then Crown, Third eye, Throat, Heart, Solar plexus, Sacral, Root. Closed row: symbol in its ring, the name, the unfurl mark. Open row: tags (traits in their words, unmarked), then each ritual's three challenges, five level dots each. Any number open at once.
-- **Seat ring:** three arcs, one per challenge, five steps each. A held ritual keeps its last state: dashed row edge, pause mark, grey steps. No percent anywhere.
-- **The rail drives Summary:** Whole selected shows the normal Summary (frames 1, 2, 4, 5, 7, 9, 10). A seat selected shows that seat (frames 3, 6). The selected row is lit and named in a chip in the Summary header.
-- **Summary:** one panel, one word. Header, then the day control, then the Source AI strip, then one page, then one row of dots.
-- **Day control:** previous day, the day, next day, a calendar for the views. On a past day: the date, a lock (the reading is fixed), and Today to jump back.
-- **History views (TDD section 15):** Today, 7 days, 30 days, 90 days, Since beginning, in the calendar.
-- **Archive (lean, his words "Maybe we keep a year's worth and then archive the rest"):** a year of days live; older days archived, kept, opened from Archive under the five views. Since beginning reads the archive too.
-- **Whole's pages:** Start (blank only), Today, Celestial, Psychospiritual, Stack, Body, Energy, Blueprint, Loop, Path. No Running page, no masks. Chain renamed Path.
-- **Dots:** one row, pips only under Celestial (the one page that runs over), each dot named on hover and tap (frame 2). Arrow keys and the remembered page are tagged in the margin.
-- **Source AI:** a strip at the top of Summary, never a page. One question per turn, five turn dots in the first pass, no number. Traits one at a time with Keep, Change, Drop. Folds to one line when it has nothing to ask.
-- **The one mark:** Source AI's lines, every Reading paragraph included, carry the icon plus colour. Their words and plain facts are unmarked.
-- **Copy:** "Read your sentences", "Release", no printed explaining captions, CQ shown as a value with no ceiling.
+- **The voice is SEAQ; CQ is only the score.** His words: "CQ is the score. That's the coherence quotient. CQ, the character SEAQ, means ocean of questions."
+  - Every visible voice name on the sheet and in the PNGs reads SEAQ: the strip, the pop-up, the icon, the hover text, the margin tags.
+  - CQ appears only as the coherence score value ("CQ 62").
+  - This replaces the brief rename to CQ, and before it "Source AI". Code identifiers are untouched.
+- **First visit:** a pop-up over the stage. It carries two lines of information from SEAQ, then one question at a time: "Who are you becoming?", then "Who are you releasing?". The answers fill the Become and not Become pair on a seat (`pairs[].be`, `pairs[].notbe`). It can be closed. The SEAQ icon in the Summary header reopens it, and after it closes the same questions carry on in the strip.
+- **Setup not finished (frame 11):** a person who closes a page before SEAQ has finished setting it up sees the SEAQ icon in the right panel pulse a few rings, then hold a ring with an open gap. Hover or tap says "Setup not finished", and pressing it carries on the setup. With reduced motion it holds without the pulse. It works the same on every page SEAQ sets up; the Journal is drawn as the example.
+- **Left rail:** Harmonics and Boundary across the top. Below them Whole, then the seven seats from Crown to Root. Each row unfurls to its tags, then its challenges. Any number can be open at once, remembered on this device.
+- **Seat ring:** three arcs, one per challenge, five steps each. A held ritual keeps its last state. No percent anywhere.
+- **The rail drives Summary:**
+  - Whole shows the whole being.
+  - A seat shows the same reading narrowed to how that seat is forming (his words: "Narrow to the forming of that seat"), closed by what is building and what is clearing there.
+- **Summary:** one panel, one word. Header with the SEAQ icon, the day control, the SEAQ strip, one page, one row of dots.
+- **Running (page 1, where the page lands):** this brings back what the 27 November ruling struck ("no What is running"). His 19 December words override it: "the first thing I see on that summary screen should be a breakdown of what's running me today."
+  - It is the full composite of everything running through the person today, in four paragraphs. This is a trial, his words "Let's try 4 paragraphs":
+    1. Celestial and psychospiritual.
+    2. The stack, parent to child.
+    3. Behavior: what it looks like in the person's day.
+    4. Mechanics: how the pattern works.
+  - It closes on SEAQ's own line saying what it discerns.
+  - The placeholder lines are mechanical and precise, and they never instruct: a mirror shows, it does not tell.
+  - Whole, Held and CQ sit on one line above it. Today is gone.
+- **Whole's pages:** Running, Celestial, Psychospiritual, Stack, Body, Energy, Blueprint. Start shows only on a blank avatar.
+  - Celestial is the celestial and how it works through the person, with the birth facts.
+  - The five after it are each one composite in text, one level deeper, marked as SEAQ's own.
+  - Loop and Path are cut, his words "I don't think we need them". No masks.
+- **A new lens each day** (his words "every day the thing updates, it's providing you another lens"): Running names its lens in a chip. A past day shows the lens it used, and the 7 days view marks a lens per day. The rotation is a team pick, and it is open.
+- **Day control and history:**
+  - Previous day, next day, and Today to come back.
+  - A lock on a past day: each day's reading is fixed.
+  - A calendar holding the five views: Today, 7 days, 30 days, 90 days, Since beginning.
+- **Archive (a lean, his words "Maybe we keep a year's worth and then archive the rest"; ruled device only):** a year stays live and older days move to Archive. Since beginning reads the archive too.
+- **The one mark:** every line SEAQ composes carries the icon plus the colour. The person's own words and plain facts are unmarked.
 - **Centre:** the avatar alone.
 
 ## Team picks (ship flagged unless he answers)
 
-- **Harmonics and Boundary carry a word beside the symbol,** since the row now runs full width.
-- **Whole's ring is seven arcs, one per seat,** each lit as far as that seat's first ritual.
-- **Whole opened lists every kept trait with its seat symbol** (frame 5). What Whole holds when open is still to confirm, since pressing it shows the plain Summary.
-- **A seat's Summary has four pages:** Today (its ring large, its tags, Source AI's reading of the seat today), Rituals, Charge (the addresses at that seat, a value each, no total), Patterns.
-- **The ritual source has no mark on the row.** Ruled "on hover and tap only", read strictly: hovering or tapping the ritual name says From the Compass or Your setup (frame 6). The last pass drew a small mark; it is gone.
-- **An offered ritual's challenges show in the Source AI colour, dashed, until Keep** (frame 6). Nothing lands unless Keep.
-- **Source AI's proposed seat shows on the figure** as a dashed ring in its colour until Keep (frame 5).
-- **On a past day the rail and the figure stay on today;** the seat pressed reads that seat on the past day. Marked open in frame 7.
-- **The history views sit behind a calendar button,** not as five tabs; five names do not fit across the panel.
-- **Today sits ahead of Celestial** in the dot order, as the page names were listed; Celestial leads the layers.
-- **Versions open from the read only band** on the stage (frame 10), not from Summary, since Summary is the daily reading.
-- **Example tags, rituals and challenges are placeholders.** Each ritual writes its own three.
+- The SEAQ icon sits in the Summary header, beside the word Summary.
+- The pop-up shows Becoming and Releasing as two steps, and five turn dots at most, with no number. Its Later button is the dismiss.
+- Lens rotation: by seat, by pattern, by body place, by the day's celestial, one per day.
+- A seat's pages: Running (narrowed), Rituals, Charge, Patterns.
+- Whole opened lists every kept trait with its seat symbol (frame 5). What Whole holds when open is still open.
+- The ritual source shows only on hover or tap of the ritual name; there is no mark on the row.
+- An offered ritual's challenges show in SEAQ's colour, dashed, until Keep.
+- On a past day the rail and the figure stay on today.
+- Versions open from the read only band on the stage.
+- Frame 9 shows Stack under the strip; any page can sit there.
+- Example words, rituals, challenges and readings are placeholders.
 
 ## Open
 
-- What does a Harmonics button change on the avatar? Today it opens a sound card, which changes nothing on the figure.
+- What does a Harmonics button change on the avatar?
 - What does Whole hold when opened?
-- Is a Complete avatar kept as a past version? Old pick.
-- Does the figure follow a past day when going back?
+- What are the lenses, and which picks them, SEAQ or the rotation?
+- Which pages SEAQ sets up besides the Avatar.
+- Is a Complete avatar kept as a past version?
+- Does the figure follow a past day?
 
 ## Conflicts with the real page
 
-- **The live Avatar page still has the Point picker, the tiles, To release, Your story, Intake questions and the Mask section** in the left rail (`ref/avatar-loaded-insight.png`). The seat list replaces all of it; To release is covered by the sniffer list in the strip, Your story and Intake questions are not placed.
-- **The live point picker uses the one word names.** The frames use Root to Crown.
-- **Harmonics and Boundary are switches on the stage today,** and the Harmonics card has nowhere to go with the stage holding only the avatar.
-- **The real Summary page puts Root energetics in its left rail.** Here it is the Celestial page; on the Avatar page the left rail is the seat list.
-- **Psychospiritual is not on the real Summary page.** It lives in Root Energetics on the Field (30 November). Drawn new to Summary.
-- **The Reading is one long block today.** Four pages need the parts separable in `sumStory`. The "What is actually running" paragraph becomes the Stack page, not a Running page.
-- **The Summary tab still exists under Embody.** Folding it into the Avatar page needs the Analytics precedent: keep TAB.SUMMARY, fold the surface.
-- **No stored daily record exists.** `snapshot()` keeps counts, not names (TDD gap 4); history and Archive start the day it ships.
-- **Whole today counts every release, reframe and practice day** (`wholeOf`). The rings count challenge levels; the two are not wired together.
-- **The Avatar Summary section showed Whole as a percent.** Drawn as a ring.
-- **Energetics is still on the tab bar** because it is on the live page.
+- **The live Avatar left rail** still has the Point picker, the tiles, To release, Your story, Intake questions and Masks. The seat list replaces all of it; the first visit pop-up covers the setup questions.
+- **The 27 November strike of "What is running"** is held by `tests/psychepanel.js` D. His 19 December ruling overrides it; the test changes with the build.
+- **The build names the voice Source AI** (`srcLineOk`, `srcVetLine`, copy across the app). The visible name moves to SEAQ in the build, not only here.
+- **Psychospiritual is not on the real Summary page.** It lives in Root Energetics on the Field.
+- **The Reading is one block today.** The four paragraphs and the five deeper pages need it split in `sumStory`. Behavior and Mechanics have no paragraph today.
+- **The Summary tab still exists under Embody.** Folding it needs the Analytics precedent.
+- **No stored daily record exists** (TDD gap 4). History, Archive and the lenses start the day it ships.
+- **`wholeOf` counts days; the rings count challenge levels.** The two are not wired together.
+- **The live point picker uses the one word names.**
+- **Harmonics and Boundary are switches on the stage today.**
 
 ## Conflicts with the Body package
 
-- **The figure is shared.** The glow, flash, selected point and blocked notch are new marks on the shared renderer.
-- **The top row looks like Body's lens buttons.** If Harmonics does not change the figure, one look means two things across pages.
-- **Point colours are not drawn.** One accent for every seat; the Body package colours each point.
-- **The Body wireframes are 1440 wide;** these are 1600 by 1000, matched to the live shots.
+- **The figure is shared.** Glow, flash, selected point and blocked notch are new marks on it.
+- **The top row looks like Body's lens buttons.**
+- **Point colours are not drawn.**
+- **The Body wireframes are 1440 wide;** these are 1600.
 
 ## Conflicts with a ruling
 
-- **"Never a count against a total":** the CQ 100 marker is gone from Today; CQ is a value. The goal of CQ 100 (19 December) is then not drawn anywhere.
-- **"Celestial first" against the page order listed:** Today comes before Celestial. Flagged above.
-- **Unpack every symbol:** meanings, ritual source, loop steps and dot names are hover and tap only; one hover drawn per frame.
-- **Whole row ruling replaced the traits pick,** yet the row still unfurls. Frame 5's open Whole is a pick, not a ruling.
+- **Never a count against a total:** CQ is shown as a value, so the CQ 100 goal is drawn nowhere.
+- **Unpack every symbol:** meanings, the ritual source, the dot names, the lens and "Setup not finished" are on hover and tap only.
 
 ## Not drawn
 
 - Phone width.
 - Every hover.
-- The 7, 30, 90 day and Since beginning views at full size (insets only on frame 7).
+- The history views at full size (insets only).

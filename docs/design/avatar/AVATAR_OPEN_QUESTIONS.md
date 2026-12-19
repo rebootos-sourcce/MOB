@@ -371,3 +371,11 @@ Ruled, and it corrects the entry above: the voice is the character SEAQ (spelled
 "It stays until setup is finished."
 
 Ruled: the unfinished-setup state on the voice's icon (now SEAQ) stays until that page's setup is finished. It does not clear on a timer.
+
+### Owner direction, 19 December, the diagnostic moves to the Avatar (his words)
+
+"By the way, the diagnostic layer, let's move that to the avatar as well. As a button at the top left rail. The diagnostic is part of the questions, uh, uh, but what I want CQ to do is be the one that's now asking the questions. So the CQ will ask the questions for the diagnostic. It won't be a visual slider, so we can take that mental load off people. Um, that means CQ we may want to put as a visual in the upper right hand rail. So that it has a place to live and can be kind of a part of the user screen companion."
+"Ask my team about that."
+
+Read as: the diagnostic layer (the questions today under the Avatar, DECISIONS.md around line 2595, and a Discover door, integer 13, around line 2603) becomes a button in the top of the Avatar's left rail; the voice (SEAQ; he said CQ, spelled SEAQ above) asks the diagnostic questions one at a time instead of the person moving sliders; the voice gets a visual in the upper right of the right rail, a permanent place to live as a companion on the screen. He ordered the team to review it before it is drawn.
+- Name once, existing ruling that bears on it: DECISIONS.md line 2868, "Diagnostic leaves everything a person reads" (the FDA wellness line). The button cannot be labelled with that word.
