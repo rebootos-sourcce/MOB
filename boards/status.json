@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18",
+  "updated": "2026-12-19",
   "modules": [
     {"name": "Source AI listening and talk", "status": "building", "done": 10, "total": 12, "was": 9, "since": "2026-12-18", "now": true, "items": [
       "Knows when it is ready, and retries",
@@ -20,6 +20,25 @@
       "Clarifying questions",
       "Server reply rules",
       "Voice and safety checks pass"
+    ]},
+    {"name": "Site integration, the new design", "status": "building", "done": 0, "total": 11, "since": "2026-12-19", "now": true, "items": [
+      "The shell, 300 / 760 / 300",
+      "Privacy, OpenAI never gets user data",
+      "Field, round 14",
+      "Release pop-up, five screens",
+      "Quick",
+      "Imprints, round 11",
+      "Story and CQ, round 11",
+      "Body, round 4",
+      "Journal, round 3",
+      "Knowledge base video pop-up",
+      "Knowledge base, round 6"
+    ]},
+    {"name": "Threads, questions that tease the story out", "status": "building", "done": 0, "total": 4, "since": "2026-12-19", "items": [
+      "The question bank, 116 questions",
+      "A thread is pulled from what it hears",
+      "Dropped when the person pulls away",
+      "Gate, and a live check"
     ]},
     {"name": "MVP", "status": "partial", "done": 4, "total": 6, "since": "2026-12-13", "items": [
       "Onboarding and tutorial",
