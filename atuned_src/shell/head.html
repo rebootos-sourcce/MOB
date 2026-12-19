@@ -13672,6 +13672,14 @@ body.snow{--nav-track:#EEF5F9;--f-hair:rgba(27,23,20,.10)}
   background:var(--bg);border:0;border-bottom:1px solid var(--f-hair);border-radius:0;box-shadow:none;
   -webkit-backdrop-filter:none;backdrop-filter:none}
  html>body .app>.top::before,html>body .app>.top::after{display:none}
+ /* THE GLASS LIGHTINGS KEEP THEIR GLASS. The header is the page on Snow, the
+    comp's lighting, but on Glass, Glass white and Glass blue every surface is
+    the frosted pane over the wash, and a header painted --bg there was the
+    one flat, opaque band in a lighting made of glass: tests/glassblue.js
+    read it at 227,232,237 against the 238,243,249 Glass blue was drawn
+    with. Same band, same hairline, its fill and blur put back. */
+ html>body:is(.glass,.glasswhite,.glassblue) .app>.top{background:var(--panel);
+  -webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2)}
  /* the wordmark sits on the menu's row, the "Source OS" line under it went
     with rule 20 */
  html>body .app>.top .brand{height:calc(var(--tap) + 6px);margin-top:calc(6 * var(--f-v));padding:0;align-self:flex-start}
