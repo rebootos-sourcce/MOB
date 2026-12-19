@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v55 9c16391 2026-12-19 21:57"><head><meta charset="utf-8">
+<html lang="en" data-build="v56 64482a7 2026-12-19 22:20"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -44062,8 +44062,31 @@ function chalRows(p){
    was (achEnrol); a row nobody chose reads the current rule. */
 function chalLevel(r,rule){return r&&Array.isArray(r.did)?chalLevelOfDays(r.did.length,rule):0;}
 /* every level climbed on the record, which is the coherence points the
-   ruling gives: one a level, a full challenge its rule's count */
-function chalPoints(p){return chalRows(p).reduce(function(t,r){return t+chalLevel(r);},0);}
+   ruling gives: one a level, a full challenge its rule's count.
+
+   A POINT PAID UNDER A REPLACED RULE STAYS PAID, 19 December, the site
+   audit. Ruling 248 replaced five levels at 7, 14, 21, 28 and 42 days with
+   three of 21, and this read only the live level under the row in force, so
+   the day it landed 14 kept days that had paid 2 points paid 0 and 42 that
+   had paid 5 paid 2: coherence fell for everyone who had kept a challenge,
+   for nothing they did. What a replaced rule paid is on the record as its
+   level receipts (lv:<L>:<id>, v the rule written, achLevelSource), so a row
+   pays the higher of its live level and the highest level a replaced rule's
+   receipt holds as written.
+
+   NOT chalLevelKept, which the badges read. It maps an old receipt down
+   through its days on purpose (42 days lights ring 2 of 3), so reading it
+   here would pay 2 and take back the same 3 points. And a receipt under the
+   rule in force is not read: there a day taken back still takes its point
+   and only the ring stays (ca-11). */
+function chalPaid(p,id){
+ var hi=0;
+ ((p&&p.achieve&&p.achieve.marks)||[]).forEach(function(x){
+  var m=x&&typeof x.k==='string'&&/^lv:([1-9]):(ch:.+)$/.exec(x.k); if(!m||m[2]!==id)return;
+  if(!(Number.isInteger(x.v)&&Array.isArray(CHAL_RULES[x.v])&&chalRuleOf(x.v)!==x.v))return;
+  hi=Math.max(hi,Math.min(+m[1],CHAL_RULES[x.v].length));});
+ return hi;}
+function chalPoints(p){return chalRows(p).reduce(function(t,r){return t+Math.max(chalLevel(r),chalPaid(p,r.id));},0);}
 /* THE ONE WRITE, pure: a copy of the list with day d put on challenge id, or
    taken off when it is already there. The UI's writer saves it and reports. */
 function chalToggle(list,id,d){
@@ -56187,11 +56210,20 @@ function pracSoon(d,today){return d!==null&&(today===null||d<=today+1);}
 function pracDays(p,now){return pracDaysAt(p,pracDay(now||Date.now()));}
 /* the same list against a day key rather than a moment, for a mark test that
    is handed the streak and not the moment */
+/* A KEPT CHALLENGE DAY IS A DAY PRACTISED, 19 December, the site audit. The
+   Ritual page marks a challenge done onto the record (practice.chal, one day
+   key per day kept, ritChalMark) and the Streak read rituals alone, so a
+   person who kept their challenge every day for a month read Streak 0. The
+   days are already day keys in the same local frame, so they join the list
+   as they are, through the same not-in-the-future test. chalRows reads them
+   through the boundary's own rule, the same read chalPoints makes. */
 function pracDaysAt(p,today){
  var seen={}, out=[];
+ var put=function(k){if(!pracSoon(k,today)||seen[k])return; seen[k]=1; out.push(k);};
  ((p&&p.rituals)||[]).forEach(function(x){
   if(x&&x.done===false)return;
-  var k=pracDay(x&&x.t); if(!pracSoon(k,today)||seen[k])return; seen[k]=1; out.push(k);});
+  put(pracDay(x&&x.t));});
+ chalRows(p).forEach(function(r){r.did.forEach(put);});
  return out.sort(function(a,b){return b-a;});}
 
 /* THE STREAK, AND WHY TODAY IS NOT REQUIRED.
@@ -56206,7 +56238,7 @@ function pracDaysAt(p,today){
    so the Compass and the Accountability column cannot explain it two ways.
    It said "a ritual on the record", and since 21.J2 only a ritual marked
    done is a day. */
-var STREAK_MEANS='Streak is your current run of days with a ritual marked done. '
+var STREAK_MEANS='Streak is your current run of days with a ritual or a challenge marked done. '
  +'One skipped day is forgiven and a longer gap halves it.';
 function streakRead(p,now){
  var days=pracDays(p,now), today=pracDay(now||Date.now());
@@ -60858,7 +60890,7 @@ if(typeof module!=='undefined'&&module.exports){
                   practiceFromLegacy:practiceFromLegacy, practicePatternOk:practicePatternOk,
                   practicePlanCheck:practicePlanCheck, practiceSchedCheck:practiceSchedCheck,
                   practiceChalCheck:practiceChalCheck, chalRows:chalRows, chalLevel:chalLevel,
-                  chalPoints:chalPoints, chalToggle:chalToggle, CHAL_LEVELS:CHAL_LEVELS, CHAL_DID_CAP:CHAL_DID_CAP, chalStep:chalStep,
+                  chalPoints:chalPoints, chalPaid:chalPaid, chalToggle:chalToggle, CHAL_LEVELS:CHAL_LEVELS, CHAL_DID_CAP:CHAL_DID_CAP, chalStep:chalStep,
                   PR_PLANS_CAP:PR_PLANS_CAP, PR_SCHED_CAP:PR_SCHED_CAP, RIT_MISS:RIT_MISS,
                   PR_SRC:PR_SRC, PR_LIFE:PR_LIFE, PR_CLASS:PR_CLASS, PR_STEP:PR_STEP, PR_EV_ST:PR_EV_ST,
                   PR_EVID_SOURCE:PR_EVID_SOURCE, PR_EVID_TYPE:PR_EVID_TYPE, PR_OUT_ST:PR_OUT_ST,
@@ -61601,6 +61633,8 @@ try{window.__at&&window.__at('engine/charfield.js');}catch(e){}
      back   how many days ago it started; today is 0
      stop   how many days ago it was stopped, when it was
      w, at  the when and the where, the builder's two fields
+     t      the time of day it is set for, 00:00 to 23:59, when it has one.
+            A ritual with no time sits in the week's All day row (rule 281)
      d      one character per day it was due, oldest first, from the day it
             started to yesterday: c kept, m missed. A row shorter than the run
             repeats, so a rhythm is written once.
@@ -61614,8 +61648,8 @@ try{window.__at&&window.__at('engine/charfield.js');}catch(e){}
    was due with nothing done. */
 var RITEX_HIST={
  Sofia:[
-  {k:'escan', b:'Throat', on:[0,2,4], n:0, back:20, w:'After the last client', at:'The car, before driving home', d:'cm'},
-  {k:'tu_plain', b:'Throat', on:null, n:7, back:4, w:'Before the first session', at:'Studio', d:'c', td:1}],
+  {k:'escan', b:'Throat', on:[0,2,4], n:0, back:20, w:'After the last client', at:'The car, before driving home', t:'17:30', d:'cm'},
+  {k:'tu_plain', b:'Throat', on:null, n:7, back:4, w:'Before the first session', at:'Studio', t:'08:45', d:'c', td:1}],
  Diane:[
   {k:'truth+slow', b:'Solar', on:null, n:14, back:12, w:'6:30, before the laptop', at:'Kitchen', d:'c', end:'mmm'},
   {k:'sig', b:'Solar', on:[0,1,2,3,4], n:0, back:19, w:'Before the board call', at:'Office', d:'c', end:'mm'}],
@@ -61696,7 +61730,7 @@ function ritexBuild(p,now){
   var s=today-x.back, from=x.back?ritexIso(s,now):stamp;
   plans.push({id:'ex'+j+'_'+String(p.nm).replace(/\W+/g,'').toLowerCase(), steps:steps, when:x.w||'', where:x.at||'',
    days:x.n, from:from, stop:x.stop!=null?ritexIso(today-x.stop,now):null, band:x.b, track:pr.track,
-   rel:null, tc:null, tags:[x.b], on:x.on?x.on.slice():null, tm:null});
+   rel:null, tc:null, tags:[x.b], on:x.on?x.on.slice():null, tm:null, at:x.t||null});
   var day=function(d,done){
    var e={t:d===today?stamp:ritexIso(d,now), steps:steps.slice(), min:ritexMin(steps),
     when:x.w||'', where:x.at||'', done:done, track:pr.track, band:x.b};
@@ -64195,10 +64229,34 @@ function achEnrol(p,id,act,now){
  next.enrol=(old.enrol||[]).filter(function(x){return x.id!==id;}).concat([row]);
  var v=achValidate(errs,next,'achieve');
  return errs.length?{ok:false, err:errs.join('; ')}:{ok:true, achieve:v, row:row};}
-/* why the one writer would refuse a day on this challenge, or null */
-function chalMarkRefusal(p,id){
+/* why the one writer would refuse a day on this challenge, or null.
+
+   A COMPASS STATION IS MARKED ONLY OPEN AND TAKEN ON, 19 December, the site
+   audit. The Compass card draws Mark today done only for a station taken on,
+   and only once the person has stood at its coherence (clChalHtml, its open
+   and st), while the Ritual page's three challenges are the same stations
+   (RIT9_CHAL, ch:st:TU, IL, TR) and its kept press reached ritChalMark with
+   neither, so a day could be counted on the Ritual page on a challenge the
+   Compass said was shut. Both pages write a day through ritChalMark and
+   ritChalMark asks this, so the rule is in one place and both read it.
+
+   'locked' is the Compass's own open, read the same way clView reads it: the
+   higher of the kept high mark (achHi) and today's coherence, and nothing
+   open on a profile with no reading. It is asked only when the caller hands
+   o.cq, because an engine reader with no coherence in hand cannot know.
+   'off' is a station nobody took on. A challenge that is not a station (a
+   record's old sab: and cf: rows) is refused only paused or done, as it
+   always was. */
+function chalMarkRefusal(p,id,o){
  var e=achEnrolOf(p,id);
- return e&&(e.st==='paused'||e.st==='done')?e.st:null;}
+ if(e&&(e.st==='paused'||e.st==='done'))return e.st;
+ var k=(typeof id==='string'&&id.indexOf('ch:st:')===0)?id.slice(6):null;
+ var at=k&&typeof compassUnlockOf==='function'?compassUnlockOf(k):null;
+ if(at===null)return null;
+ if(o&&Object.prototype.hasOwnProperty.call(o,'cq')){
+  var cq=(typeof o.cq==='number'&&isFinite(o.cq))?o.cq:null;
+  if(cq===null||Math.max(achHi(p),cq)<at)return 'locked';}
+ return e?null:'off';}
 /* ============================================================
    ONE READ OF EVERY TARGET, ca-14. achievementsRead(p, o) answers, for every
    row of the XW table labelled challenge or legacy mark, where the person
@@ -114300,6 +114358,17 @@ function ritDayMark(kind,id){
   on?'Taken off.':(kind==='said'?'Said. Marked for today.':'Done. Marked for today.'));
  if(ok&&!on&&typeof sfx==='function')sfx('done');
  return ok;}
+/* what the writer says for each refusal chalMarkRefusal can give. A station
+   that is shut names the coherence it opens at, the Compass card's own words
+   for it ("Opens at coherence"). */
+function ritChalShut(id){
+ var at=(typeof compassUnlockOf==='function')?compassUnlockOf(String(id).replace(/^st:/,'')):null;
+ return at===null?'Not open yet':'Opens at coherence '+at;}
+var RIT_CHAL_REFUSED={
+ paused:function(){return 'Paused, so no day was marked. Resume it first.';},
+ done:function(){return 'Completed, so no day was marked. Take it on again first.';},
+ locked:function(id){return ritChalShut(id)+', so no day was marked.';},
+ off:function(){return 'Not taken on, so no day was marked. Take it on first.';}};
 /* A CHALLENGE DONE, ON THE RECORD. Today only, the rule ritDayMark keeps,
    pressed again it comes off. The ritSchedWrite posture: a worked example is
    refused by name, the record is saved, and a save that did not land puts
@@ -114310,9 +114379,14 @@ function ritDayMark(kind,id){
 function ritChalMark(id){
  if(!ritOwn()){status(ritWhose()+' is a worked example, so nothing was saved to it.','fail');return false;}
  /* a challenge taken on and then paused or completed takes no new day
-    (ca-13, engine/achieve.js); its days and levels stay as they are */
- var why=(typeof chalMarkRefusal==='function')?chalMarkRefusal(CURP,'ch:'+id):null;
- if(why){status(why==='paused'?'Paused, so no day was marked. Resume it first.':'Completed, so no day was marked. Take it on again first.','fail'); return false;}
+    (ca-13, engine/achieve.js); its days and levels stay as they are. A
+    Compass station also takes none until it is open and taken on, 19
+    December: the Ritual page's three challenges are stations, and this is
+    the writer both pages mark through, so the engine's one refusal is read
+    here with today's coherence, the read the Compass card opens by. */
+ var cq0=(typeof achCqNow==='function')?achCqNow():null;
+ var why=(typeof chalMarkRefusal==='function')?chalMarkRefusal(CURP,'ch:'+id,{cq:cq0}):null;
+ if(why){status(RIT_CHAL_REFUSED[why]?RIT_CHAL_REFUSED[why](id):'No day was marked.','fail'); return false;}
  var today=ritToday0(), rid='ch:'+id, P=CURP.practice||(CURP.practice=practiceBlank()), was=P.chal;
  var rowOf=function(){return chalRows(CURP).filter(function(r){return r.id===rid;})[0]||null;};
  var r0=rowOf(), on=!!(r0&&r0.did.indexOf(today)>=0), lv0=chalLevel(r0), ok=false;
@@ -114322,8 +114396,17 @@ function ritChalMark(id){
  catch(err){ok=false;}
  if(!ok){if(was===undefined)delete P.chal; else P.chal=was; try{pSave();}catch(e2){}
   status('Not saved. Your browser refused the write. Nothing changed.','fail'); ritRender(); return false;}
- var lv=chalLevel(rowOf());
- status(on?'Taken off.':lv>lv0?'Done. Level '+lv+' of '+CHAL_LEVELS+'. Coherence up 1 point.':'Done. Marked for today.');
+ /* THE POINT IS NAMED ONLY WHEN THE FIGURE MOVED, 19 December, the site
+    audit. A level climbed said "Coherence up 1 point" every time, and the
+    point lands across the answered laws only while they have room
+    (chalLift, engine/compute.js): a record with no law answered, laws already
+    at ten, or a level a replaced rule already paid (chalPoints) climbs and
+    the CQ a person sees stays where it was. So the figure is read before
+    and after, rounded the way it is printed, and the line names what it
+    actually did. */
+ var lv=chalLevel(rowOf()), cq1=(typeof achCqNow==='function')?achCqNow():null;
+ var up=(cq0!==null&&cq1!==null)?Math.round(cq1)-Math.round(cq0):0;
+ status(on?'Taken off.':lv>lv0?'Done. Level '+lv+' of '+CHAL_LEVELS+'.'+(up>0?' Coherence up '+up+' point'+(up>1?'s':'')+'.':''):'Done. Marked for today.');
  if(!on&&typeof sfx==='function')sfx('done');
  ritRender(); return true;}
 /* the five levels a challenge climbs, as rings: one closed for each level,
@@ -116669,8 +116752,13 @@ function rit9Row(o){
   +'<i class="r9-sw" style="--c:'+o.col+'" aria-hidden="true"></i><span class="r9-rnm">'+esc(o.nm)+'</span>'
   +(o.mn?'<span class="r9-mn" data-say="value">'+esc(o.mn)+'</span>':'')+'</button>'
   +(o.extra||'')
-  +(o.plus?'<button type="button" class="r9-pl" style="--c:'+o.col+'" data-act="'+o.plus.act+'" data-id="'+esc(o.id)+'"'
-   +(o.plus.on?' aria-pressed="true"':'')+' aria-label="'+esc(o.plus.say)+'"'+rvTip(o.nm,o.plus.say)+'>'+ritIc(o.plus.on?'check':'plus')+'</button>':'')
+  /* ON THE WEEK IS NOT A MARK, rule 281, 19 December: the approved rail
+     draws a + on every row it can add and nothing on a row that is already
+     on the week, so an on-week row keeps the +'s width and shows nothing,
+     and the minutes stay in one column. The row's own press still opens it. */
+  +(o.plus&&o.plus.on?'<span class="r9-plx" aria-hidden="true"></span>'
+   :o.plus?'<button type="button" class="r9-pl" style="--c:'+o.col+'" data-act="'+o.plus.act+'" data-id="'+esc(o.id)+'"'
+   +' aria-label="'+esc(o.plus.say)+'"'+rvTip(o.nm,o.plus.say)+'>'+ritIc('plus')+'</button>':'')
   +'</div>';}
 function rit9Sec(nm,body){
  return body?'<section class="r9-sec" aria-label="'+esc(nm)+'"><h3 class="r9-leg">'+esc(nm)+'</h3>'+body+'</section>':'';}
@@ -116755,7 +116843,8 @@ function rit9LeftHtml(st){
   return rit9Row({act:'r9-pick', id:'c:'+c.id, nm:c.nm, col:c.col, tip:c.act,
    extra:off?'<button type="button" class="r9-why" data-act="miss-why" data-id="'+esc('ch:'+c.id)+'"'
     +rvTip('Why?','Days set for '+c.nm+' went by unmarked. Say what got in the way.')+'>Why?</button>':'',
-   plus:{act:'r9-chal', on:on, say:on?c.nm+' is on your week':'Add '+c.nm+' to your week, every day'}});}).join('');
+   plus:{act:'r9-chal', on:on, say:on?c.nm+' is on your week':'Add '+c.nm+' to your week, every day'}});}).join('')
+  +rit9PastHtml();
  var rel=(r.unread||typeof relQueueOf!=='function')?'':relQueueOf(3).map(function(n){
   var on=st.act.some(function(p){return p.rel===n.i;});
   return rit9Row({act:'r9-rel', id:String(n.i), nm:n.k, col:ritKindCol('rel'), tip:'You hold '+String(n.k).toLowerCase()+' at '+ritThe(n.b)+'.',
@@ -116765,8 +116854,44 @@ function rit9LeftHtml(st){
   return '<button type="button" class="r9-row r9-lib" data-act="r9-lib" data-id="'+K.k+'"'+rvTip(K.nm,K.says)+'>'
    +'<i class="r9-sw" style="--c:'+ritKindCol(K.k)+'" aria-hidden="true"></i><span class="r9-rnm">'+esc(K.nm)+'</span>'
    +'<span class="r9-cnt" data-say="value">'+n+'</span>'+ritIc('fwd','r9-chev')+'</button>';}).join('');
- return '<div class="r9-left">'+cq+nu+rit9Sec('Rituals',rits)+rit9Sec('Challenges',chal)+rit9Sec('Releases',rel)
-  +'<span class="r9-gap" aria-hidden="true"></span>'+rit9Sec('Library',lib)+'</div>';}
+ return '<div class="r9-left">'+cq+nu+'<div class="r9-mid">'+rit9Sec('Rituals',rits)+rit9Sec('Challenges',chal)+rit9Sec('Releases',rel)
+  +'</div>'+rit9Sec('Library',lib)+'</div>';}
+
+/* A PAST CHALLENGE STAYS IN SIGHT WHILE IT COUNTS, 19 December, the site
+   audit. Round 9 made the page's challenges the Compass's three stations, and
+   a record that kept days on the ones before (ch:sab:, the saboteur reading,
+   and ch:cf:, the fetter's) still had them on practice.chal, where chalPoints
+   counts every row into coherence: points nobody could see the source of and
+   nothing on any page could stop. Each row that is not a station is drawn
+   here, as the challenge rows above are, with its days kept and one press
+   that stops it. A station is the Compass's to show, so it is never here. */
+function rit9PastRows(){
+ return (typeof chalRows==='function'&&CURP)?chalRows(CURP).filter(function(r){return !/^ch:st:/.test(r.id);}):[];}
+function rit9PastName(id){return ritCap(String(id).replace(/^ch:[^:]*:/,'').replace(/_/g,' '));}
+function rit9PastHtml(){
+ return rit9PastRows().map(function(r){
+  var n=r.did.length, days=n+(n===1?' day':' days'), nm=rit9PastName(r.id);
+  return rit9Row({act:'r9-past', id:r.id, nm:'Past challenge', mn:days, col:ritKindCol('act'),
+   tip:nm+'. '+days+' kept. It still counts toward your coherence.',
+   extra:'<button type="button" class="r9-why" data-act="r9-stop" data-id="'+esc(r.id)+'"'
+    +rvTip('Stop','Takes '+nm+' and its '+days+' off your record. The coherence they add goes with them.')
+    +' aria-label="'+esc('Stop '+nm)+'">Stop</button>'});}).join('');}
+/* STOPPING IT, the ritChalMark posture: a worked example is refused by name,
+   the row and any day it is set on come off the record together, and a save
+   that did not land puts both back and says so. */
+function rit9PastStop(id){
+ if(!ritOwn()){status(ritWhose()+' is a worked example, so nothing was saved to it.','fail');return false;}
+ var r=rit9PastRows().filter(function(x){return x.id===id;})[0]; if(!r)return false;
+ var P=CURP.practice||(CURP.practice=practiceBlank()), was=P.chal, wasS=P.sched, ok=false;
+ try{P.chal=chalRows(CURP).filter(function(x){return x.id!==id;});
+  if(Array.isArray(P.sched))P.sched=P.sched.filter(function(x){return !(x&&x.id===id);});
+  ok=!!pSave();}
+ catch(err){ok=false;}
+ if(!ok){if(was===undefined)delete P.chal; else P.chal=was; if(wasS===undefined)delete P.sched; else P.sched=wasS; try{pSave();}catch(e){}
+  status('Not saved. Your browser refused the write. Nothing changed.','fail'); ritRender(); return false;}
+ var n=r.did.length;
+ status('Stopped. '+rit9PastName(id)+' and its '+n+(n===1?' day':' days')+' are off your record.');
+ ritRender(); return true;}
 
 /* ---------------- the centre: challenges over the week ---------------- */
 function rit9TileHtml(c){
@@ -116790,9 +116915,14 @@ function rit9WeekHtml(st){
     page has always said "to", and the house voice reads a range in words */
  var range=first.getDate()+(mo(first)!==mo(last)?' '+mo(first):'')+' to '+last.getDate()+' '+mo(last);
  var days=[], rows={}, untimed=false;
+ /* A RITUAL'S TIME IS ITS PLAN'S, rule 281. A day the record already holds
+    comes back as an entry with no plan on it, so its time is read off the
+    plan with the same steps; a ritual with no time sits in All day. */
+ var atK={}; (st.plans||[]).forEach(function(p){if(p.at&&!atK[ritKey(p.steps)])atK[ritKey(p.steps)]=p.at;});
+ var atOf=function(s){return s.at||(s.p&&s.p.at)||(s.sc&&s.sc.at)||(s.x&&atK[ritKey(s.x.steps)])||'';};
  for(var i=0;i<7;i++){
   var d=sun+i, segs=ritWeekDay(d,st);
-  segs.forEach(function(s){if(s.at)rows[s.at]=1; else untimed=true;});
+  segs.forEach(function(s){s.at=atOf(s); if(s.at)rows[s.at]=1; else untimed=true;});
   days.push({d:d, segs:segs});}
  var times=Object.keys(rows).sort();
  var lines=(untimed?[['','All day']]:[]).concat(times.map(function(t){return [t,t.replace(/^0(\d)/,'$1')];}));
@@ -116882,7 +117012,9 @@ function rit9Picked(st){
   if(!p)return null;
   var e=ritEntryFor(p,st.today), pr=ritPr(p.steps[0])||{};
   return {t:'plan', p:p, kind:ritKindOf(p), seat:ritSeat(p), nm:ritName(p.steps), line:pr.d||'', how:pr.how||'',
-   when:[p.at||'', ritOften(p.on)].filter(Boolean).join(', '), where:p.where||'', tm:ritTm(p)+' min',
+   /* WHEN IS THEIR OWN WORDS, rule 281: "Before the first session" is what
+      the record says, and "Every day" was the page's own reading of it */
+   when:p.when?String(p.when):[p.at||'', ritOften(p.on)].filter(Boolean).join(', '), where:p.where||'', tm:ritTm(p)+' min',
    kept:!!(e&&ritIsDone(e.x)), live:ritActive(p,st.today)};}
  if(t==='s:'&&v==='aff'){
   var ra=ritSchedOf('aff');
@@ -116902,9 +117034,10 @@ function rit9SumHtml(P){
  var col=P.t==='chal'?P.c.col:ritKindCol(P.kind), kn=P.t==='chal'?'Challenge':rit9Kind(P.kind).nm;
  return '<div class="r9-sum"><span class="r9-sk"><i class="r9-sw" style="--c:'+col+'" aria-hidden="true"></i>'
   +'<span style="--c:'+col+'">'+esc(kn+(P.seat?', '+P.seat:''))+'</span></span>'
-  +'<div class="r9-snr"><h4 class="r9-snm">'+esc(P.nm)+'</h4>'
-  +'<button type="button" class="r9-open" data-act="r9-open" aria-label="'+esc('Open '+P.nm)+'"'
-  +rvTip('Open','Everything for '+P.nm+': its days, its timer, and stopping it.')+'>'+ritIc('ring')+'</button></div>'+(P.line?'<p class="r9-sl">'+esc(P.line)+'</p>':'')
+  /* NO RING BESIDE THE NAME, rule 281: the approved summary has the name
+     alone. The name is the press now, the same pop-up the ring opened. */
+  +'<div class="r9-snr"><h4 class="r9-snm"><button type="button" class="r9-open" data-act="r9-open" aria-label="'+esc('Open '+P.nm)+'"'
+  +rvTip(P.nm,'Everything for '+P.nm+': its days, its timer, and stopping it.')+'>'+esc(P.nm)+'</button></h4></div>'+(P.line?'<p class="r9-sl">'+esc(P.line)+'</p>':'')
   +'<div class="r9-kvs">'+rit9KvHtml('When',P.when)+rit9KvHtml('Where',P.where)
   +rit9KvHtml(P.t==='chal'?'Level':'How long',P.tm)+'</div>'
   +(P.how?'<details class="r9-how"><summary>How</summary><p>'+esc(P.how)+'</p></details>':'')+'</div>';}
@@ -116934,7 +117067,7 @@ function rit9Open(){
 function rit9SeaQ(){
  return '<button type="button" class="sum-hello r9-seaq" aria-label="Talk to Source AI" data-tip-k="Talk to Source AI"'
   +' data-tip="Opens Source AI, where you speak and she answers.">'
-  +'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8.5 13.5a4 4 0 0 0 7 0"/></svg>'
+  +'<svg class="r9-sqg" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 17.4L18.2 18.1L17.2 18.9L15.8 19.6L14.6 20L13.7 20.2L12.4 20.3L11.2 20.2L10 19.9L8.8 19.5L7.5 18.8L6.3 17.9L5.7 17.2L5 16.2L4.3 14.8L4 14L3.7 12.8L3.6 11.8L3.7 10.6L4 9.4L4.3 8.5L4.7 7.6L5.4 6.5L6 5.8L6.7 5.1L7.8 4.5L8.4 4.2L9.9 3.7L11.5 3.6L12.7 3.6L14.9 4.2L16.3 4.7L18 5.7L19.2 6.7L19.6 6.7L19.9 6.5L19.9 6.3L19.9 6L19.6 5.6L18.7 4.4L18.2 3.8L17.3 3.1L15.9 2.3L14.8 1.9L14.1 1.8L12.1 1.6L10.6 1.8L9.5 2L7.7 2.8L6.4 3.5L4.7 5L4.1 5.5L3.2 6.7L2.3 8.4L1.8 10.3L1.6 12.2L1.7 14.2L2 15.3L2.4 16.4L3.3 18.1L4.6 19.6L6.1 20.9L6.8 21.3L7.9 21.8L8.6 22.1L9.8 22.4L11.3 22.5L12.1 22.5L14.1 22.2L15.5 21.7L16.6 21.2L17.9 20.4L18.7 19.6L19.4 18.8L20 18L19.9 17.5L19.8 17.3L19.4 17.2Z" fill="#BFE3F0"></path><path d="M5.6 12.1L8.2 10L8.8 9.7L9.3 9.7L9.7 9.7L10.2 10L11 10.7L12.3 12.1L12.5 12.3L13.3 12.6L13.6 12.8L13.9 12.9L14.2 12.8L14.6 12.7L14.8 12.4L14.9 12.1L14.8 11.8L14.7 11.4L14.6 10.6L14.4 10.3L13.4 9.1L12.5 8.3L11.7 7.9L10.8 7.5L10.2 7.5L9.7 7.5L8.7 7.8L7.9 8.3L7 9.1L6.3 10L5.2 11.9L5.2 12L5.3 12.2L5.4 12.2Z" fill="#FFFFFF"></path><path d="M13.4 12.5L13.6 13.3L13.7 13.6L14.5 14.4L15.3 15.3L16 15.8L16.8 16.2L17.8 16.4L18.3 16.4L18.8 16.2L19.6 15.9L20.9 14.8L21.8 13.7L22.8 12L22.6 11.8L22.5 11.9L19.8 14.1L19.3 14.4L18.8 14.5L18.1 14.4L17.5 14L15.6 12.1L15.3 11.8L14.6 11.5L14.4 11.3L14.1 11.2L13.8 11.3L13.5 11.4L13.3 11.6L13.2 11.9L13.3 12.2Z" fill="#FFFFFF"></path></svg>'
   +'<span class="r9-sq"><b>S</b>ea<b>Q</b></span></button>';}
 function rit9RightHtml(st){
  var D=rit9Days(st), run=(st.L.streak&&st.L.streak.run)||0, P=rit9Picked(st);
@@ -116970,7 +117103,7 @@ function rit9PopOpen(o){
     empty New ritual names the practice called for, in its kind, and a person
     picks the days and adds it, or types another */
  if(!o.nm&&!o.kind&&!o.edit){var c0=ritRead().c.called; if(c0){o.nm=c0.nm; o.kind=rit9KindOfStep(c0.k);}}
- RIT9.pop={kind:o.kind||'act', nm:o.nm||'', on:o.on?o.on.slice():[], at:o.at||'', tm:o.tm||'', where:o.where||'', from:o.from||null, edit:o.edit||null};
+ RIT9.pop={kind:o.kind||'act', nm:o.nm||'', on:o.on?o.on.slice():[], at:o.at||'', tm:o.tm||'', where:o.where||'', from:o.from||null, rel:o.rel==null?null:o.rel, edit:o.edit||null};
  rit9PopPaint(); var f=document.getElementById('ritname'); if(f)f.focus();}
 function rit9PopShut(){
  RIT9.pop=null; rit9PopPaint();
@@ -117068,7 +117201,7 @@ function rit9Add(){
  if(P.edit)return rit9SaveEdit(P,p,on,tm);
  var S=ritWhenSpan(W,today), seat=st.r.unread?'':st.c.band;
  var ok=ritStartPlan({steps:[p.k], band:seat, track:p.track, tags:seat?[seat]:null, at:W.at||null, tm:tm||null,
-  where:String(P.where||'').trim(), on:on, days:S.days, fromDay:S.from, join:true},
+  where:String(P.where||'').trim(), on:on, days:S.days, fromDay:S.from, join:true, rel:P.rel},
   'Added. '+p.nm+', '+ritWhenSay(W,S.from,today)+'.');
  if(ok)RIT9.pick='k:'+p.k;
  return ok;}
@@ -117106,8 +117239,16 @@ function rit9Arrive(){
  var picked=ritDraft();
  if(RIT.add&&RIT.from&&RIT.from.length){
   var from=RIT.from.map(function(x){return x&&(x.name||x.nm||x.k);}).filter(Boolean);
+  /* THE RITUAL KEEPS THE PLACE ITS RELEASE WORKED, 19 December, the site
+     audit. The release's log carries each place by index (RUN.log, node,
+     ui/release.js) and only the names reached the pop-up, so the ritual it
+     opened was written with rel null: on the record it had no tie to the
+     release at all, and the Releases row for that place never showed it on
+     the week. The first place the run worked is the one it keeps, the
+     field a release schedule already writes (ritStartFor). */
+  var rel=RIT.from.map(function(x){return x&&x.node;}).filter(function(n){return typeof n==='number'&&!!BY[n];})[0];
   RIT.add=false; RIT.from=null;
-  rit9PopOpen({kind:'rel', from:from}); return;}
+  rit9PopOpen({kind:'rel', from:from, rel:rel==null?null:rel}); return;}
  if(picked.length){
   var p=ritPr(picked[0]); RIT.sel={}; RIT.order=[]; RIT.all=false;
   if(p)rit9PopOpen({kind:rit9KindOfStep(p.k), nm:p.nm});}}
@@ -117140,12 +117281,23 @@ function rit9Click(ev){
    if(ritBankAdd(sx,ritWhen0()))RIT9.pick='k:'+sx.k; ritRender(); return;}
   case 'r9-chal': {if(b.getAttribute('aria-pressed')==='true'){RIT9.pick=id; ritRender(); return;}
    var c=rit9Chal(ritRead()).filter(function(x){return 'c:'+x.id===id;})[0]; if(!c)return;
+   /* THE + TAKES IT ON FIRST, 19 December, the site audit. These are
+      Compass stations, and a day on one is marked only once it is open
+      and taken on (chalMarkRefusal, engine/achieve.js), so a + that only
+      put it on the week set days the kept press would then refuse. A shut
+      station is refused by name and nothing is added; one nobody took on
+      is taken on through the Compass's own writer, and a refused save
+      stops here with that writer's own line. */
+   var rid='ch:'+c.id, why=(typeof chalMarkRefusal==='function')?chalMarkRefusal(CURP,rid,{cq:(typeof achCqNow==='function')?achCqNow():null}):null;
+   if(why==='locked'){status(ritChalShut(c.id)+'. Nothing was added.','fail'); return;}
+   if(why==='off'&&(typeof chalEnrolSave!=='function'||!chalEnrolSave(rid,'enrol')))return;
    if(ritSchedSet('ch:'+c.id,'chal',{on:null, at:'', rep:RIT9_REP},null,'Added. '+c.nm))RIT9.pick=id; ritRender(); return;}
   case 'r9-rel': {st=ritRead(); var n=BY[+id]; if(!n)return;
    var run=st.act.filter(function(p){return p.rel===n.i;})[0];
    if(run){RIT9.pick='k:'+ritKey(run.steps); ritRender(); return;}
    ritStartFor({seat:n.b, n:n},RIT9_REP); return;}
   case 'miss-why': ritBankOpen({t:'chal', id:id, at:'why'}); return;
+  case 'r9-stop': rit9PastStop(id); return;
   case 'r9-saved': {var s1=ritMore().save[+id];
    if(s1)ritBankOpen({t:'sug', x:{k:s1.k, p:ritPr(s1.k), seats:s1.b?[s1.b]:[], why:[], rel:s1.rel==null?null:s1.rel}}); return;}
   case 'sv-add': if(ritSavedStart(+id))ritRender(); return;
@@ -117205,7 +117357,16 @@ function rit9Css(){
   '.r9-newc svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}',
   '.r9-new:hover .r9-newc,.r9-new:focus-visible .r9-newc{background:#000}',
   '.r9-sec{display:flex;flex-direction:column}',
-  '.r9-gap{flex:1 1 calc(12*'+u+')}',
+  /* LIBRARY STAYS ON SHOW, rule 281: a person with more rituals than the
+     comp's two pushed Library off the bottom of the rail. The three lists
+     scroll in their own box and fade at the foot; Library sits under them. */
+  '.r9-left{flex:1 1 auto;min-height:0;box-sizing:border-box}',
+  /* the band's own height, the frame's tokens (shell/head.html), so the
+     three lists know where the rail ends */
+  'body.tab-ritual #flownew,body.tab-ritual #flowleft{flex:0 0 auto;height:calc(100vh - var(--f-hd) - var(--f-top) - var(--f-foot) - 2px);min-height:0;display:flex;flex-direction:column}',
+  '.r9-mid{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:none;-webkit-mask:linear-gradient(#000 calc(100% - 28px),transparent);mask:linear-gradient(#000 calc(100% - 28px),transparent);padding-bottom:12px}',
+  '.r9-mid::-webkit-scrollbar{display:none}',
+  '.r9-plx{flex:0 0 auto;display:block;width:44px;height:44px}',
   '.r9-row{display:flex;align-items:center;gap:calc(8*'+u+');min-height:calc(46*'+u+')}',
   '.r9-rowb,.r9-lib{display:flex;align-items:center;gap:calc(10*'+u+');flex:1;min-width:0;min-height:44px;padding:0 calc(4*'+u+');background:none;border:0;border-radius:10px;color:var(--ink);font:inherit;text-align:left;cursor:pointer}',
   '.r9-lib{width:100%}',
@@ -117262,7 +117423,7 @@ function rit9Css(){
   '.r9-tl{font-size:calc(11*'+u+');font-weight:600;color:#9AA6AB;padding:calc(8*'+u+') 0;border-top:1px solid rgba(255,255,255,.10)}',
   '.r9-cell{display:flex;flex-direction:column;gap:4px;padding:calc(6*'+u+') 2px;border-top:1px solid rgba(255,255,255,.10);min-width:0}',
   '.r9-cell.r9-now{background:rgba(255,255,255,.06)}',
-  '.r9-bk{min-height:calc(24*'+u+');padding:3px 7px;border:0;border-radius:8px;background:var(--c);color:#fff;font:inherit;font-size:calc(12*'+u+');font-weight:600;text-align:left;cursor:pointer;overflow:hidden;text-overflow:ellipsis;overflow-wrap:anywhere}',
+  '.r9-bk{min-height:44px;padding:3px 7px;border:0;border-radius:8px;background:var(--c);color:#fff;font:inherit;font-size:calc(12*'+u+');font-weight:600;text-align:left;cursor:pointer;overflow:hidden;text-overflow:ellipsis;overflow-wrap:anywhere}',
   '.r9-bk:focus-visible{outline:2px solid #fff;outline-offset:1px}',
   '.r9-bk.r9-miss{background:transparent;box-shadow:inset 0 0 0 1.5px var(--c);color:#fff;border:0;background-image:none;outline-offset:1px;opacity:.85}',
   '.r9-bk.r9-ahead{opacity:.82}',
@@ -117281,7 +117442,7 @@ function rit9Css(){
   '.r9-rt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(20*'+u+') calc(24*'+u+') 0}',
   '.r9-rtt{margin:0;font-size:calc(20*'+u+');font-weight:500}',
   'body.tab-ritual .sum-hello.r9-seaq{display:inline-flex;width:auto;min-width:calc(100*'+u+');min-height:44px;gap:8px;justify-content:center;padding:0 16px;margin:0;border:0;border-radius:999px;background:#1B1714;color:#fff;cursor:pointer}',
-  '.r9-seaq svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:1.8}',
+  '.r9-seaq svg{width:16px;height:16px;flex:none}',
   '.r9-sq{font-size:calc(11.5*'+u+');font-weight:600}',
   '.r9-sq b{font-size:calc(16*'+u+');font-weight:600}',
   '.r9-rs{display:flex;flex-direction:column;gap:calc(14*'+u+');flex:1;padding:calc(18*'+u+') calc(24*'+u+') calc(24*'+u+')}',
@@ -117303,20 +117464,21 @@ function rit9Css(){
   '.r9-sk{display:flex;align-items:center;gap:8px;font-size:calc(13*'+u+');font-weight:500}',
   '.r9-sk>span{color:color-mix(in srgb,var(--c) 70%,#1B1714)}',
   '.r9-snr{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}',
-  '.r9-open{flex:0 0 auto;display:grid;place-items:center;width:44px;height:44px;margin:-6px -10px 0 0;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer}',
-  '.r9-open svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}',
-  '.r9-open:hover,.r9-open:focus-visible{background:rgba(27,23,20,.06)}',
+  '.r9-open{display:inline;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}',
+  '.r9-open:hover,.r9-open:focus-visible{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}',
   '.r9-snm{margin:0;font-size:calc(28*'+u+');font-weight:500;line-height:1.15}',
   '.r9-sl{margin:0;font-size:calc(15*'+u+');line-height:1.45}',
   '.r9-kvs{display:grid;grid-template-columns:calc(76*'+u+') 1fr;row-gap:calc(6*'+u+');padding:calc(10*'+u+') 0;border-top:1px solid rgba(27,23,20,.12);border-bottom:1px solid rgba(27,23,20,.12);font-size:calc(13*'+u+')}',
   '.r9-kvs:empty{display:none}',
   '.r9-kk{color:var(--dim);font-size:calc(11*'+u+');font-weight:600;align-self:center}',
-  '.r9-how summary{cursor:pointer;font-size:calc(11*'+u+');font-weight:600;color:var(--dim);min-height:44px;display:flex;align-items:center}',
+  '.r9-how summary::after{content:"\\00a0+";color:var(--dim)}','.r9-how[open] summary::after{content:"\\00a0\\2212"}','.r9-how summary{cursor:pointer;font-size:calc(11*'+u+');font-weight:600;color:var(--dim);min-height:44px;display:flex;align-items:center}',
   '.r9-how p{margin:0;font-size:calc(13*'+u+');line-height:1.5}',
   '.r9-kept{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:8px;min-height:calc(48*'+u+');border:0;border-radius:12px;background:#1B1714;color:#fff;font:inherit;font-size:calc(16*'+u+');font-weight:600;cursor:pointer}',
   '.r9-kept svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4}',
-  '.r9-kept.r9-kon{background:transparent;color:#1B1714;box-shadow:inset 0 0 0 1.5px #1B1714}',
-  'body:not(.snow):not(.glasswhite):not(.lumen) .r9-kept.r9-kon{color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}',
+  /* KEPT IS THE SOLID BLACK, rule 281: the comp draws The Plain Word, kept
+     today, with the black button. Not yet kept is the outline. */
+  '.r9-kept:not(.r9-kon){background:transparent;color:#1B1714;box-shadow:inset 0 0 0 1.5px #1B1714}',
+  'body:not(.snow):not(.glasswhite):not(.lumen) .r9-kept:not(.r9-kon){color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}',
   '.r9-kept:disabled{opacity:.4;cursor:default}',
   '.r9-sume{color:var(--dim)}',
   /* the pop-up */
@@ -144626,5 +144788,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010899843"></div>
+<div id="eof" hidden data-len="010912718"></div>
 </body></html>

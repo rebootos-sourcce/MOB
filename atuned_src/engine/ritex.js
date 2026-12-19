@@ -62,6 +62,8 @@
      back   how many days ago it started; today is 0
      stop   how many days ago it was stopped, when it was
      w, at  the when and the where, the builder's two fields
+     t      the time of day it is set for, 00:00 to 23:59, when it has one.
+            A ritual with no time sits in the week's All day row (rule 281)
      d      one character per day it was due, oldest first, from the day it
             started to yesterday: c kept, m missed. A row shorter than the run
             repeats, so a rhythm is written once.
@@ -75,8 +77,8 @@
    was due with nothing done. */
 var RITEX_HIST={
  Sofia:[
-  {k:'escan', b:'Throat', on:[0,2,4], n:0, back:20, w:'After the last client', at:'The car, before driving home', d:'cm'},
-  {k:'tu_plain', b:'Throat', on:null, n:7, back:4, w:'Before the first session', at:'Studio', d:'c', td:1}],
+  {k:'escan', b:'Throat', on:[0,2,4], n:0, back:20, w:'After the last client', at:'The car, before driving home', t:'17:30', d:'cm'},
+  {k:'tu_plain', b:'Throat', on:null, n:7, back:4, w:'Before the first session', at:'Studio', t:'08:45', d:'c', td:1}],
  Diane:[
   {k:'truth+slow', b:'Solar', on:null, n:14, back:12, w:'6:30, before the laptop', at:'Kitchen', d:'c', end:'mmm'},
   {k:'sig', b:'Solar', on:[0,1,2,3,4], n:0, back:19, w:'Before the board call', at:'Office', d:'c', end:'mm'}],
@@ -157,7 +159,7 @@ function ritexBuild(p,now){
   var s=today-x.back, from=x.back?ritexIso(s,now):stamp;
   plans.push({id:'ex'+j+'_'+String(p.nm).replace(/\W+/g,'').toLowerCase(), steps:steps, when:x.w||'', where:x.at||'',
    days:x.n, from:from, stop:x.stop!=null?ritexIso(today-x.stop,now):null, band:x.b, track:pr.track,
-   rel:null, tc:null, tags:[x.b], on:x.on?x.on.slice():null, tm:null});
+   rel:null, tc:null, tags:[x.b], on:x.on?x.on.slice():null, tm:null, at:x.t||null});
   var day=function(d,done){
    var e={t:d===today?stamp:ritexIso(d,now), steps:steps.slice(), min:ritexMin(steps),
     when:x.w||'', where:x.at||'', done:done, track:pr.track, band:x.b};

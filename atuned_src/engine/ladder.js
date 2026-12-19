@@ -47,11 +47,20 @@ function pracSoon(d,today){return d!==null&&(today===null||d<=today+1);}
 function pracDays(p,now){return pracDaysAt(p,pracDay(now||Date.now()));}
 /* the same list against a day key rather than a moment, for a mark test that
    is handed the streak and not the moment */
+/* A KEPT CHALLENGE DAY IS A DAY PRACTISED, 19 December, the site audit. The
+   Ritual page marks a challenge done onto the record (practice.chal, one day
+   key per day kept, ritChalMark) and the Streak read rituals alone, so a
+   person who kept their challenge every day for a month read Streak 0. The
+   days are already day keys in the same local frame, so they join the list
+   as they are, through the same not-in-the-future test. chalRows reads them
+   through the boundary's own rule, the same read chalPoints makes. */
 function pracDaysAt(p,today){
  var seen={}, out=[];
+ var put=function(k){if(!pracSoon(k,today)||seen[k])return; seen[k]=1; out.push(k);};
  ((p&&p.rituals)||[]).forEach(function(x){
   if(x&&x.done===false)return;
-  var k=pracDay(x&&x.t); if(!pracSoon(k,today)||seen[k])return; seen[k]=1; out.push(k);});
+  put(pracDay(x&&x.t));});
+ chalRows(p).forEach(function(r){r.did.forEach(put);});
  return out.sort(function(a,b){return b-a;});}
 
 /* THE STREAK, AND WHY TODAY IS NOT REQUIRED.
@@ -66,7 +75,7 @@ function pracDaysAt(p,today){
    so the Compass and the Accountability column cannot explain it two ways.
    It said "a ritual on the record", and since 21.J2 only a ritual marked
    done is a day. */
-var STREAK_MEANS='Streak is your current run of days with a ritual marked done. '
+var STREAK_MEANS='Streak is your current run of days with a ritual or a challenge marked done. '
  +'One skipped day is forgiven and a longer gap halves it.';
 function streakRead(p,now){
  var days=pracDays(p,now), today=pracDay(now||Date.now());
