@@ -15,15 +15,16 @@
       "A measured baseline of how it talks",
       "Voice timing, fast and interruptible"
     ]},
-    {"name": "CQ voice, warm and curious", "status": "building", "done": 4, "total": 4, "since": "2026-12-18", "now": true, "items": [
+    {"name": "CQ voice, warm and curious", "status": "building", "done": 4, "total": 5, "since": "2026-12-18", "now": true, "items": [
       "Greeting and acknowledgements",
       "Clarifying questions",
       "Server reply rules",
-      "Voice and safety checks pass"
+      "Voice and safety checks pass",
+      "Spoken lines kept off OpenAI"
     ]},
     {"name": "Site integration, the new design", "status": "building", "done": 3, "total": 12, "since": "2026-12-19", "now": true, "items": [
       "The shell, 300 / 760 / 300",
-      "Privacy, OpenAI never gets user data",
+      "Privacy, no name or past entry reaches OpenAI",
       "Ritual builder, round 9",
       "Field, round 14",
       "Release pop-up, five screens",
@@ -64,13 +65,14 @@
       "KPI dashboard",
       "A first baseline"
     ]},
-    {"name": "Avatar", "status": "partial", "done": 5, "total": 6, "items": [
+    {"name": "Avatar", "status": "partial", "done": 5, "total": 7, "items": [
       "Built to the avatar spec",
       "A page you build, not a readout",
       "Released on the left, become on the right",
       "What you enter orders your releases",
       "Seats say what they hold",
-      "Seat buttons at full tap size"
+      "Seat buttons at full tap size",
+      "The new avatar design built"
     ]},
     {"name": "Achievements", "status": "partial", "done": 8, "total": 11, "items": [
       "An Achievements door under Embody",
