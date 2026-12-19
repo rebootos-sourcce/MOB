@@ -131,6 +131,10 @@ const booted = async p => {
   await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open && typeof obClose === 'function') obClose(); }).catch(() => {});
   await p.waitForTimeout(120); };
 
+/* and again after every load, since a reload brings the page's own back */
+const keptSay = p => p.evaluate(() => { if (typeof srcVoiceKeepGet !== 'function' || srcVoiceKeepGet.__said) return; const get = srcVoiceKeepGet;
+  window.srcVoiceKeepGet = function (t, st) { const b = get(t, st); if (b) window.__keptSay(t); return b; }; window.srcVoiceKeepGet.__said = true; });
+
 async function open(browser, w, h, o) {
   o = o || {};
   const cx = await browser.newContext({ viewport: { width: w, height: h } });
@@ -153,7 +157,15 @@ async function open(browser, w, h, o) {
   });
   const p = await cx.newPage();
   p.errs = []; p.on('pageerror', e => p.errs.push(String(e && e.message || e))); p.voice = voice; p.cx = cx; p.hold = hold;
+  /* 19 December: a line already heard this visit plays from the kept audio
+     (srcVoiceKeepGet, ui/storyui.js, 293d2eb95) and sends no request, so the
+     second "mm-hmm" was spoken and read here as unanswered. A kept line taken
+     is put in the same list as a request, so every check on what the voice
+     said, that it spoke and that it stayed silent, reads both. The same fix
+     srcconvo, srcchat and cohortlive carry. */
+  await cx.exposeFunction('__keptSay', t => { voice.push(t); });
   await p.goto(FILE, { waitUntil: 'load' }); await booted(p);
+  await keptSay(p);
   await p.evaluate(() => { setTab(TAB.STORY); render(); });
   await p.waitForTimeout(500);
   return p;
@@ -178,7 +190,7 @@ async function openLoaded(browser, w, h, o) {
   await p.waitForFunction(() => CURP && CURP.story && CURP.story.entries && CURP.story.entries.length > 0, null, { timeout: 10000 }).catch(() => {});
   await p.waitForTimeout(600);
   p.voice.length = 0;
-  await p.reload({ waitUntil: 'load' }); await booted(p);
+  await p.reload({ waitUntil: 'load' }); await booted(p); await keptSay(p);
   /* a reload clears STV.dash, so this is Story; the jump soak asks for
      Reflect, where Commit still is (see the jump group) */
   await p.evaluate(rf => { setTab(rf ? TAB.REFLECT : TAB.STORY); render(); }, !!(o && o.reflect));

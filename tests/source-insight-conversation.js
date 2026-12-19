@@ -41,10 +41,19 @@ async function main(){
    return route.fulfill({status:200,headers:Object.assign({'content-type':'audio/wav'},CORS),body:WAV});
   });
   await ctx.addInitScript(FULL_SIGHT);await ctx.addInitScript(RECOGNIZER);
+  await ctx.exposeFunction('__keptSay',t=>{sent.push(t);});
   const pg=await ctx.newPage();pg.on('pageerror',e=>errors.push(String(e.message||e)));
   const url=pathToFileURL(path.resolve(process.env.ATUNED_FILE||'source.html'));url.searchParams.set('dev','1');
   await pg.goto(url.href,{waitUntil:'load'});
   await pg.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:30000});
+  /* 19 December: a line already heard this visit plays from the kept audio
+     (srcVoiceKeepGet, ui/storyui.js, 293d2eb95) and sends no request, so
+     Compass, asked what Body was asked, read as having said nothing. A kept
+     line taken is put in sent beside the requests, so "sent a line" and "no
+     figures or raw journal text" read both. srcconvo, srcchat, cohortlive
+     and talksilence carry the same recorder. */
+  await pg.evaluate(()=>{if(typeof srcVoiceKeepGet!=='function'||srcVoiceKeepGet.__said)return;const get=srcVoiceKeepGet;
+   window.srcVoiceKeepGet=function(t,st){const b=get(t,st);if(b)window.__keptSay(t);return b;};window.srcVoiceKeepGet.__said=true;});
   await pg.waitForTimeout(600);
   const seed=await pg.evaluate(stories=>{
    if(typeof OB!=='undefined'&&OB.open&&typeof obClose==='function')obClose();
