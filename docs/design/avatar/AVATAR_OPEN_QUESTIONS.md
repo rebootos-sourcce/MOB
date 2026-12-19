@@ -441,3 +441,71 @@ Resolves the collision above: red is not a free alert colour, it is Root, and Ro
 
 Asked: a seat that is both blocked and has something waiting, one colour or two? His answer: "One."
 - One colour per seat: the seat's own chakra colour. The SEAQ ring stays red on its own, separate from any seat. Wireframes already draw it this way.
+
+### Owner ruling, 19 December, Harmonics goes to the Body page (his words)
+
+"It seems like that belongs on the body page as another lens. And a button in the upper left hand corner of the rail. I'm sorry, the left rail."
+
+Ruled: Harmonics leaves the Avatar page. It becomes another lens on the Body page, with its button at the top of the Body page's left rail, and it opens the existing Harmonics screen (engine/harmonic.js, ui/avharm.js, ui/insharm.js). It has no new effect on the avatar figure.
+- Closes the open question "what does a Harmonics button change on the avatar": it is not an Avatar button.
+- The Avatar's top row keeps Questions and Boundary.
+- Wireframe frames 01 to 07, 09, 10 and 12 draw Harmonics in the Avatar's top row and need a redraw (not redrawn yet).
+
+### Owner answer, 19 December, Boundary (his word)
+
+Asked: should Boundary also move to the Body page as a lens, like Harmonics? His answer: "No,"
+
+Ruled: Boundary stays in the Avatar page's left rail top row. The flag is closed. For the record only: DECISIONS.md line 2314 holds a Boundary overlay on the Compass (ui/cone.js) to the backlog by his own words; this answer does not touch it.
+
+### Owner answer, 19 December, where the ritual rings go (his word)
+
+Asked: do the ritual rings (the small progress rings showing each seat's ritual) sit beside each seat tag, the team pick? His answer: "Sure."
+
+Ruled: each seat's ritual ring sits beside its seat tag in the left rail. The open question on ring placement is closed.
+
+### Owner answer, 19 December, tap or speak (his words)
+
+Asked: does a person tap one of the words to answer SEAQ, or speak and SEAQ works it out? His answer: "By speaking." Confirmed in the same call: "by listening".
+
+Ruled: SEAQ listens and the person answers by speaking. This replaces the team pick of four tap words; frame 12 needs a redraw.
+- Constraint, named once and not as pushback: ruling 262, OpenAI never receives user data. The live voice sends spoken lines to OpenAI today (TDD_INVENTORY_AND_GAPS.md gap 1, privacy rules unwritten), and Chrome's own speech recognition sends audio to Google. So spoken answers depend on a speech path that satisfies 262: an on-device recognizer, or a server path that does not go to OpenAI. Which one is not decided.
+- The answer still lands in the same field through the same boundary: iqAnswer writes p.intake.answers on the 0 to 10 scale, checked by validateProfile.
+- No tap fallback is built unless he asks for one; it is only an option the next thread may raise.
+
+### Correction, 19 December, "Do it."
+
+His earlier "Do it." on the call came after a question about the reasoning for the ritual rings and asked for that reasoning to be looked up. It was not an answer to whether a Complete avatar is kept as a past version, and a voice assistant wrongly told him it had been recorded as a yes. Withdrawn. The question was put to him again (next entry).
+
+### Owner ruling, 19 December, no starting over (his words)
+
+Asked: when a person marks their avatar Complete, is the finished one kept as a read only past version while a new one starts? His answer: "Not starting with there's no starting over. Your data stays with you." Then: "I said you. There's only one avatar."
+
+Ruled: there is no starting over. A person has one avatar and it continues. Nothing is reset or replaced, and the person's data stays with them.
+- Closes question 9 as moot: there is no past version feature and no fresh blank avatar.
+- Build constraint: no "start over" or "new avatar" control anywhere; a finished setup is a state of the one avatar, not a saved copy; history keeps names and is never wiped by setup.
+- Frame 10 (Complete and its past versions) needs a redraw.
+
+### Owner answer, 19 December, SEAQ on the funnel's first screen (his words)
+
+Asked: should the funnel's first screen name SEAQ, or should SEAQ be introduced through its first question (options given in that order)? His answer: "First one."
+
+Ruled, read as the first option (he can correct it): the funnel's first screen names SEAQ. This overrides the team pick (introduce SEAQ by its first question).
+- Build implication: the funnel's copy names SEAQ on screen one, built into funnel/dist (never hand edited), under the voice rules: no em dashes, the old word for the questions never shown, meanings on hover and tap, no captions. The funnel is its own build.
+- Still open after this: only the first run conflict (the 18 November first run ruling against the Ask card and the SEAQ setup pop-up).
+
+### Owner correction, 19 December, where the funnel names SEAQ (his words)
+
+"It doesn't need to be the first screen. CQ needs to be named before the end of the funnel. It doesn't need to be in the first few frames. Something that introduces CQ as CQ is going to guide you through the questions."
+
+Ruled, replacing the entry above: SEAQ is not required on the funnel's first screen, and need not be in the first few frames. It must be named before the end of the funnel, by a step that introduces it as the one that guides the person through the questions. He spoke the name as CQ; per his ruling above the voice is spelled SEAQ and CQ is the score, so SEAQ stands. This supersedes both the "First one" reading and the team pick (introduce by the first question).
+- Build implication unchanged otherwise: funnel source copy, built into funnel/dist, under the voice rules.
+- Still open after this: only the first run conflict (the 18 November first run ruling against the Ask card and the SEAQ setup pop-up).
+
+### Owner ruling, 19 December, the first run skip (his words)
+
+"Oh, so the skip run, you mean the skip button on the loading screen? That they don't see that. I'm going to have to take that skip button off. So let's keep the normal flow there. No user should be able to use that skip button. That's just a developer option only."
+
+Ruled: the first run (the onboarding sheet, ui/onboard.js with engine/data/onboarding.js) runs normally for every new person, its Ask card and starting points included. No person can skip it; skipping is a developer option only, a switch no person sees. This reverses the 18 November change that made loginEnter (ui/login.js) mark every new profile onboarded and skip the sheet, named once. The funnel checkpoints selectedGroundId and tutorialCompleted, sent from inside the sheet, come back on.
+- Team pick, not a ruling: every skip a person can see on the first run goes (the loading screen skip and the sheet's own Not now and story Skip); replay stays in Account.
+- Unchanged: a record from the quiz link still arrives onboarded through pImport (23 October).
+- This closes the last open question. Nothing on the Avatar page is waiting on him.

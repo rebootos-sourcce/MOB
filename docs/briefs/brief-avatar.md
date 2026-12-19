@@ -1,6 +1,6 @@
 # Avatar brief
 
-19 December 2026. The Avatar notes in one place, for the marketing and design team. Three parts, in the order a reader needs them: how the system works today, what is still open, and which technical design documents cover it and where they stop.
+19 December 2026. The Avatar notes in one place, for the marketing and design team. Three parts, plus the build handoff in row 4, in the order a reader needs them: how the system works today, what is still open, and which technical design documents cover it and where they stop.
 
 Twelve wireframes sit with this brief: `docs/design/avatar/wireframes/` (pictures `01` to `12`, and `avatar-wireframes.html` to page through them). They are shown as thumbnails on the Development page of the production board, `docs/design/board/development.html`.
 
@@ -9,6 +9,7 @@ Twelve wireframes sit with this brief: `docs/design/avatar/wireframes/` (picture
 | 1. System map | `docs/design/avatar/AVATAR_SYSTEM_MAP.md` | What the Avatar tab does today, read off the code |
 | 2. Open questions | `docs/design/avatar/AVATAR_OPEN_QUESTIONS.md` | Nine decisions the owner has not made. The team pick ships and is flagged if no answer comes |
 | 3. TDD inventory and gaps | `docs/design/TDD_INVENTORY_AND_GAPS.md` | Every technical design document, which one is live, what the build does not do yet |
+| 4. Build handoff | [`docs/design/avatar/AVATAR_HANDSHAKE.md`](../design/avatar/AVATAR_HANDSHAKE.md) | For the thread that builds the page: every 19 December ruling with its frame, the build order, data, open picks and a done checklist |
 
 ---
 
