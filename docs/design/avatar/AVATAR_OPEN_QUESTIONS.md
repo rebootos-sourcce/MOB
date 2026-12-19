@@ -211,3 +211,16 @@ Ruled: the left rail drives the right panel.
 - Technical (Anders): both read computeSeen(), one data source. All hosts are written by innerHTML, so Summary needs its own child host (#insum) beside #insight, never inside it. insightrail.js fails on extra dots. Small: #insum host plus a two-way switch, no held files. Medium: Summary sections as pager pages (needs insightui.js, inforail.js, held by the design thread). Large: retire the Summary tab and re-gate funnel, landing, monitor, only after he has seen it live.
 - Copy (June): see the copy report above (names Start, Today, Blueprint, Running, Load, Leaning, Roots, Loop, Chain; cut printed captions and counts against a total; mark the Reading as Source AI's own line).
 - Open: when a point on the avatar is tapped, does Summary step aside with a back control, or stay with the reading under it? And does the left rail seat list now do that job (his Whole and seat ruling)?
+
+### Owner direction, 19 December, what Whole is (his words)
+
+"So whole should give me insight on my being, and the work that I do. It acts like the celestial acts like astrology. It tells me what's going on in my life today. And how those energies influence me. And then the next one down is how that influences things like my archetypes, and like I guess I said, you understand, it's the summary panel."
+
+Heard on the call just before (unverified, not typed): "Whole would be a summary of your entire being, right? So we're capturing the celestial, the psychospiritual, the psychological, and the body."
+
+Read as: the Whole row shows the Summary panel as an insight into the whole being and the work the person does, in layers from the top down:
+- Celestial first, the way astrology reads: what is going on in your life today and how those energies influence you (the Roots data: Sun, life path, gate).
+- Next down: how that influences the layers below it, such as the archetypes. Then the psychospiritual, psychological and body layers (call lean, to confirm).
+- Plus the work done (rituals, releases, challenges).
+- Team pick, flagged: Whole's pages run in his order, Celestial, Archetypes, Psychological, Body, then Work. This reorders the crew's proposed order (Today, Running, Loop, Path, Blueprint) so Roots data leads, not ends. The copy seat's rule stands: these are Source AI's readings, so marked; the printed definitions go behind hover.
+- Open: the exact layer names and their order below Celestial.
