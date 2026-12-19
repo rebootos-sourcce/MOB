@@ -242,3 +242,11 @@ Searched. Already ruled or specified, so these two questions are closed and my i
 - Layer order under Whole. DECISIONS.md, 30 November: Root Energetics holds "Celestial (the birth data) and then Psychospiritual ... a working grouping", "for now". DECISIONS.md, 27 November: the Summary is "who I am today and what Source AI is seeing": the Reading, and the left rail is the whole root energetics (birth, Sun, Moon, Rising, Chinese year, numbers, Design profile and gates, roots, domain and two archetypes); "no What is running and no masks". The Reading speaks the stack, the body, the energy, the blueprint (ui/sumtalk.js). DECISIONS.md 23 October, the stack: nerve to super complex, masks, archetype to domain, character on top. So Whole's order is Celestial, then Psychospiritual, then the Reading's four (stack, body, energy, blueprint). My earlier pick (Celestial, Archetypes, Psychological, Body, Work) is withdrawn.
 - History depth. ATUNED-daily-summary-personal-mirror-TDD.md section 15: each summary is immutable, one snapshot a day, views Today, 7 days, 30 days, 90 days, Since beginning; compares snapshots, never rewrites them. So the day control follows those five views. My pick (every day from the first entry) matches "Since beginning".
 - Conflict to flag: the 27 November ruling struck "What is running" from the Summary; the crew's page "Running" must be dropped or renamed, and the wireframe frame 9 must follow it.
+
+### Owner direction, 19 December, history depth (his words)
+
+"Maybe we keep a year's worth and then archive the rest."
+
+Read as (lean, "maybe"): the Summary keeps a year of daily readings live and archives older ones. Refines the Daily Summary TDD section 15 "Since beginning" view: Since beginning reads the archive as well, but the day control and the 7, 30 and 90 day views run on the live year.
+- Team pick, flagged: archived days are kept, never deleted, and open from a single Archive entry in the day control. Storage: on this device, with the record export (pExport) carrying the archive so nothing is lost.
+- Open: where the archive lives once accounts are on (device only, or the person's record on the server).
