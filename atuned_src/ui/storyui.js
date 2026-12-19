@@ -4115,7 +4115,7 @@ var SRC_TIMING_WORK=["parseMs","refreshMs","draftMs","uniMs","faceMs"];
    Both tags are the number 1 or absent, so a filed sample is still numbers
    and nothing else. cold is the first turn this page has started, the one
    that pays the capability probe and the first voice connection. */
-var SRC_TIMING_TAGS=["typed","cold"];
+var SRC_TIMING_TAGS=["typed","cold","voiceStream","voiceBuffered","voiceKept"];
 function srcTimingValid(v){return typeof v==='number'&&Number.isFinite(v)&&v>=0;}
 function srcTimingMark(name,sample){
  var a=SRC_TIMING.active;
@@ -4228,7 +4228,7 @@ function srcModelRouteCount(code){
  var k=allowed.indexOf(code)>=0?code:'route_ineligible';SRC_MODEL.routes[k]=(SRC_MODEL.routes[k]||0)+1;
 }
 /* voice is how each line the voice was asked for ended (stSrcSpeak, fin) */
-function srcModelRouteSummary(){return {state:SRC_MODEL.state,recoveryReady:!!SRC_MODEL.recoveryReady,consent:srcModelConsentNow(),routes:Object.assign({},SRC_MODEL.routes),outcomes:Object.assign({},SRC_MODEL.reasons),voice:Object.assign({},SRC_VOICE.why)};}
+function srcModelRouteSummary(){return {state:SRC_MODEL.state,recoveryReady:!!SRC_MODEL.recoveryReady,consent:srcModelConsentNow(),routes:Object.assign({},SRC_MODEL.routes),outcomes:Object.assign({},SRC_MODEL.reasons),voice:Object.assign({},SRC_VOICE.why),voiceRoute:Object.assign({},SRC_VOICE_ROUTE)};}
 /* devGet answers what the browser kept; a choice it would not keep lives on
    this page in SRC_MODEL.page and is read first (srcModelSet) */
 function srcModelStored(){return SRC_MODEL.page||(typeof devGet==='function'?devGet('srcModel'):null);}
@@ -8385,6 +8385,8 @@ function srcVoiceStreamMedia(result,deps){
  var ms=(deps.makeSource||function(){return new MediaSource();})();
  var url=(deps.makeUrl||function(x){return URL.createObjectURL(x);})(ms);
  var reader=null,sb=null,closed=false,started=false,complete=false,total=0,fail=null,waiter=null,transportClosed=false;
+ // a line asked to be kept for a repeat is handed back whole, only once it is complete
+ var kept=typeof result.keep==='function'?[]:null;
  function closeTransport(){if(transportClosed)return;transportClosed=true;if(result.close)result.close();}
  function close(){
   if(closed)return;closed=true;
@@ -8417,9 +8419,12 @@ function srcVoiceStreamMedia(result,deps){
    sb=ms.addSourceBuffer('audio/mpeg');reader=result.stream.getReader();
    while(!closed){
     var part=await reader.read();if(closed)return;
-    if(part.done){if(!total)throw Error('empty stream');complete=true;ms.endOfStream();return;}
+    if(part.done){if(!total)throw Error('empty stream');complete=true;ms.endOfStream();
+     if(kept)try{result.keep(new Blob(kept,{type:'audio/mpeg'}));}catch(e){}
+     return;}
     if(!(part.value instanceof Uint8Array))throw Error('invalid audio chunk');
     total+=part.value.byteLength;if(total>4*1024*1024)throw Error('audio stream too large');
+    if(kept&&part.value.byteLength)kept.push(part.value);
     if(part.value.byteLength)await append(part.value);
    }
   }catch(e){failure();}
@@ -8439,8 +8444,53 @@ function srcVoiceWarm(signal){
  catch(e){promise=Promise.resolve(false);}
  return {base:base,at:at,promise:promise};
 }
+/* A REPEAT PLAYS AT ONCE, 19 December, the owner's speed ruling of 18
+   December. The device's own lines come back within a visit (the greeting on
+   every Talk press, the short acknowledgements, a held turn's replacement),
+   and each used to cost a full synthesis again. The audio of a line already
+   heard in this visit is kept in memory, keyed by voice, style and the exact
+   words, and played straight from there. It is memory only: never written to
+   storage, gone with the tab. The keep never bypasses the line check, which
+   ran before this was reached, and never holds the safety line (o.force) or a
+   line built on an earlier entry the person may revoke (o.historyGrant).
+   Bounded by bytes, oldest out first. */
+var SRC_VOICE_KEEP=new Map(), SRC_VOICE_KEEP_SIZE=0, SRC_VOICE_KEEP_MAX=4*1024*1024, SRC_VOICE_KEEP_LINE=512*1024;
+var SRC_VOICE_ROUTE={stream:0,buffered:0,kept:0};
+function srcVoiceKeepKey(text,style){
+ var v=(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.voiceName)||'marin';
+ if(['marin','cedar','coral','sage'].indexOf(v)<0)v='marin';
+ return v+'|'+style+'|'+text;
+}
+function srcVoiceKeepGet(text,style){
+ var k=srcVoiceKeepKey(text,style),b=SRC_VOICE_KEEP.get(k);
+ if(!b)return null;SRC_VOICE_KEEP.delete(k);SRC_VOICE_KEEP.set(k,b);return b;
+}
+function srcVoiceKeepPut(text,style,blob){
+ if(typeof Blob==='undefined'||!(blob instanceof Blob)||!blob.size||blob.size>SRC_VOICE_KEEP_LINE)return;
+ var k=srcVoiceKeepKey(text,style);
+ if(SRC_VOICE_KEEP.has(k)){SRC_VOICE_KEEP_SIZE-=SRC_VOICE_KEEP.get(k).size;SRC_VOICE_KEEP.delete(k);}
+ SRC_VOICE_KEEP.set(k,blob);SRC_VOICE_KEEP_SIZE+=blob.size;
+ while(SRC_VOICE_KEEP_SIZE>SRC_VOICE_KEEP_MAX&&SRC_VOICE_KEEP.size){
+  var first=SRC_VOICE_KEEP.keys().next().value;SRC_VOICE_KEEP_SIZE-=SRC_VOICE_KEEP.get(first).size;SRC_VOICE_KEEP.delete(first);}
+}
+function srcVoiceKeepClear(){SRC_VOICE_KEEP.clear();SRC_VOICE_KEEP_SIZE=0;}
+function srcVoiceKeepBytes(){return SRC_VOICE_KEEP_SIZE;}
+/* which route a spoken turn took, as a 1 tag on its timing sample (numbers only) */
+function srcVoiceRouteTag(ticket,name){
+ SRC_VOICE_ROUTE[name==='voiceKept'?'kept':name==='voiceStream'?'stream':'buffered']++;
+ if(ticket&&ticket.timing&&ticket.timing===SRC_TIMING.active)ticket.timing[name]=1;
+}
 function srcVoiceRequest(text,style,current,ticket,o,ctl){
  var signal=ctl&&ctl.signal, row=SRC_CHAT[SRC_CHAT.length-1];
+ var keep=!o.force&&!o.historyGrant;
+ if(keep){
+  var hit=srcVoiceKeepGet(text,style);
+  if(hit){
+   if(((ticket||o.welcome)&&!current())||(signal&&signal.aborted))return {ok:false,cancelled:true,status:0};
+   srcVoiceRouteTag(ticket,'voiceKept');
+   return {ok:true,blob:hit,kept:true};
+  }
+ }
  // 18 December, speed: the device's own line on a recovery turn (the model
  // refused or late, kind talk, the line already through srcLineOk above)
  // streams too, so a refused turn is not also the slow one.
@@ -8451,8 +8501,32 @@ function srcVoiceRequest(text,style,current,ticket,o,ctl){
  eligible=eligible||welcome;
  var buffered=function(){
   if(((ticket||welcome)&&!o.force&&!current())||(signal&&signal.aborted))return {ok:false,cancelled:true,status:0};
-  return srcPeerVoiceRequest(text,style,current,function(t,s){return authVoice(t,s,undefined,signal);});
+  srcVoiceRouteTag(ticket,'voiceBuffered');
+  return Promise.resolve(srcPeerVoiceRequest(text,style,current,function(t,s){return authVoice(t,s,undefined,signal);})).then(function(r){
+   if(keep&&r&&r.ok&&r.blob)srcVoiceKeepPut(text,style,r.blob);
+   return r;
+  });
  };
+ var streamed=function(){
+  srcVoiceRouteTag(ticket,'voiceStream');
+  return Promise.resolve(authVoiceStream(text,style,undefined,signal)).then(function(r){
+   if(keep&&r&&r.ok&&r.stream)r.keep=function(b){srcVoiceKeepPut(text,style,b);};
+   return r;
+  });
+ };
+ /* 19 December, speed: the device's own line on any spoken turn, a move the
+    device made without the model, a startup fallback, a held turn's
+    replacement, is the row's own line already through srcLineOk, and
+    streams the same as a model reply. Only on a capability already known
+    to be fresh, so it never adds a probe to the wait; a cold one goes
+    buffered at once and warms the next line. */
+ var device=!!(ticket&&!eligible&&!o.force&&!o.quiet&&!o.rest&&!o.historyGrant&&row&&row.q===text&&
+  ticket.q===text&&style.indexOf('peer')===0);
+ if(device){
+  if(typeof authVoiceStreamCached==='function'&&authVoiceStreamCached())return streamed();
+  if(typeof authVoiceStreamReady==='function')try{Promise.resolve(authVoiceStreamReady()).catch(function(){});}catch(ignore){}
+  return buffered();
+ }
  // Never add a cold capability round trip to the welcome's critical path.
  if(welcome&&(typeof authVoiceStreamCached!=='function'||!authVoiceStreamCached()))return buffered();
  if(!eligible||typeof authVoiceStreamReady!=='function')return buffered();
@@ -8461,7 +8535,7 @@ function srcVoiceRequest(text,style,current,ticket,o,ctl){
  var base=AUTH_API;
  return (warm?probe.promise:authVoiceStreamReady(signal)).then(function(ready){
   if(!current()||(signal&&signal.aborted))return {ok:false,cancelled:true,status:0};
-  return ready&&base===AUTH_API?authVoiceStream(text,style,undefined,signal):buffered();
+  return ready&&base===AUTH_API?streamed():buffered();
  });
 }
 function stSrcSpeak(line,o){

@@ -664,6 +664,76 @@ const said = p => p.evaluate(() => window.__st.slice());
     await p.cx.close();
   }
 
+  console.log('\n=== 19 December: the device\'s own lines stream, and a repeat plays from this visit (synthetic host) ===');
+  {
+    const p=await open(browser,{on:false});
+    const q=await p.evaluate(async()=>{
+      const out=[],old={ready:authVoiceStreamReady,cached:authVoiceStreamCached,stream:authVoiceStream,voice:authVoice,chat:SRC_CHAT};
+      try{
+        let calls=[],probes=0,warm=true,allow=true;
+        const mp3=()=>new Blob([new Uint8Array([255,251,1,2])],{type:'audio/mpeg'});
+        authVoiceStreamCached=()=>warm;
+        authVoiceStreamReady=async()=>{probes++;return true;};
+        authVoiceStream=async(t,s)=>{calls.push(['stream',t,s]);return {ok:true,stream:new ReadableStream(),close(){}};};
+        authVoice=async(t,s)=>{calls.push(['buffer',t,s]);return {ok:true,blob:mp3()};};
+        srcVoiceKeepClear();
+        const ctl=new AbortController();
+        /* a device move: no model asked, the row's own line, a peer style */
+        const line='Tell me more about that.';
+        SRC_CHAT=[{w:'src',q:line}];
+        let r=await srcVoiceRequest(line,'peer',()=>allow,{q:line},{},ctl);
+        out.push(calls.length===1&&calls[0][0]==='stream'&&r.ok&&typeof r.keep==='function');
+        /* a cold capability never waits: buffered at once, a probe starts for the next line */
+        warm=false;calls=[];probes=0;
+        const line2='I hear you.';SRC_CHAT=[{w:'src',q:line2}];
+        r=await srcVoiceRequest(line2,'peer_brief',()=>allow,{q:line2},{},ctl);
+        out.push(calls.length===1&&calls[0][0]==='buffer'&&probes===1);
+        /* the same line again in this visit: no request, the kept audio */
+        calls=[];r=await srcVoiceRequest(line2,'peer_brief',()=>allow,{q:line2},{},ctl);
+        out.push(calls.length===0&&r.ok&&r.kept===true&&r.blob instanceof Blob);
+        /* a streamed line kept on completion plays from this visit next time */
+        r={ok:true,stream:null};srcVoiceKeepPut(line,'peer',mp3());calls=[];
+        r=await srcVoiceRequest(line,'peer',()=>allow,{q:line},{},ctl);
+        out.push(calls.length===0&&r.kept===true);
+        /* the safety line is never read from or written to the kept audio */
+        calls=[];await srcVoiceRequest(line2,'frame',()=>allow,null,{force:true},ctl);
+        await srcVoiceRequest(line2,'frame',()=>allow,null,{force:true},ctl);
+        out.push(calls.length===2&&calls.every(c=>c[0]==='buffer'));
+        /* a history line is never kept */
+        calls=[];const h='You said this before.';SRC_CHAT=[{w:'src',q:h}];
+        await srcVoiceRequest(h,'peer',()=>allow,{q:h},{historyGrant:{}},ctl);
+        await srcVoiceRequest(h,'peer',()=>allow,{q:h},{historyGrant:{}},ctl);
+        out.push(calls.length===2&&calls.every(c=>c[0]==='buffer'));
+        /* a stale turn gets nothing, kept audio included */
+        allow=false;SRC_CHAT=[{w:'src',q:line2}];calls=[];
+        r=await srcVoiceRequest(line2,'peer_brief',()=>allow,{q:line2},{},ctl);
+        out.push(calls.length===0&&r.ok===false&&r.cancelled===true);
+        allow=true;
+        /* a line that is not the row's own stays buffered */
+        warm=true;calls=[];SRC_CHAT=[{w:'src',q:'Something else.'}];
+        await srcVoiceRequest('Not on screen.','peer',()=>allow,{q:'Not on screen.'},{},ctl);
+        out.push(calls.length===1&&calls[0][0]==='buffer');
+        /* the stream pump hands the whole line back once it is complete */
+        let kept=null,producer;
+        const sb=new EventTarget();sb.updating=false;sb.appendBuffer=function(){this.updating=true;queueMicrotask(()=>{this.updating=false;this.dispatchEvent(new Event('updateend'));});};sb.abort=function(){};
+        const ms=new EventTarget();ms.readyState='open';ms.addSourceBuffer=()=>sb;ms.endOfStream=()=>{};
+        const stream=new ReadableStream({start(c){producer=c;}});
+        const m=srcVoiceStreamMedia({stream,close(){},keep(b){kept=b;}},{makeSource:()=>ms,makeUrl:()=>'mock:k'});
+        m.start(()=>{});producer.enqueue(new Uint8Array([1,2,3]));producer.enqueue(new Uint8Array([4]));producer.close();
+        await new Promise(r=>setTimeout(r,30));
+        out.push(kept instanceof Blob&&kept.size===4);
+        /* bounded: a visit never holds more than the cap */
+        srcVoiceKeepClear();for(let i=0;i<200;i++)srcVoiceKeepPut('line '+i,'peer',new Blob([new Uint8Array(64*1024)]));
+        out.push(srcVoiceKeepBytes()<=SRC_VOICE_KEEP_MAX);
+        return out;
+      }finally{authVoiceStreamReady=old.ready;authVoiceStreamCached=old.cached;authVoiceStream=old.stream;authVoice=old.voice;SRC_CHAT=old.chat;if(typeof srcVoiceKeepClear==='function')srcVoiceKeepClear();}
+    });
+    const names=['a device move streams when the capability is warm','a cold capability goes buffered at once and warms the next line','a repeat in the same visit sends no request','a completed stream is kept for the next repeat','the safety line is never kept or read from the kept audio','a history line is never kept','a stale turn gets nothing, kept audio included','a line that is not the row\'s own stays buffered','the stream pump hands back the whole line on completion','the kept audio is bounded'];
+    names.forEach((name,i)=>ok(q[i],name));
+    ok(p.errs.length===0,'device line speed test has no page error: '+p.errs.join(' | '));
+    await p.cx.close();
+  }
+
   console.log('\n=== CR-05/06 voice capability overlaps reasoning without extra synthesis ===');
   {
     const p=await open(browser,{on:false});

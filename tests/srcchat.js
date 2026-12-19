@@ -181,11 +181,17 @@ const say = async (p, t) => {
    authVoice path, never a stand-in for it. */
 const VOICE = /\.workers\.dev\/v1\/voice\/synthesize/;
 const listenVoice = p => { p.voice = []; p.on('request', r => {
-  if (VOICE.test(r.url()) && r.method() === 'POST') { try { p.voice.push(JSON.parse(r.postData()).text); } catch (e) { p.voice.push('?'); } } }); };
+  if (VOICE.test(r.url()) && r.method() === 'POST') { try { p.voice.push(JSON.parse(r.postData()).text); } catch (e) { p.voice.push('?'); } } });
+  /* 19 December: a line already heard this visit plays from the kept audio
+     (srcVoiceKeepGet, ui/storyui.js) and sends no request, so it is read
+     where it is taken instead, in the same order */
+  p.on('console', m => { const t = m.text(); if (t.indexOf('\u0001kept\u0001') === 0) p.voice.push(t.slice(6)); }); };
+const KEPT = () => { addEventListener('load', () => { if (typeof srcVoiceKeepGet !== 'function') return; const get = srcVoiceKeepGet;
+  window.srcVoiceKeepGet = function (t, s) { const b = get(t, s); if (b) console.log('\u0001kept\u0001' + t); return b; }; }); };
 
 async function open(browser, w, h, opt) {
   const cx = await browser.newContext(Object.assign({ viewport: { width: w, height: h } }, opt || {}));
-  await cx.addInitScript(MIC);
+  await cx.addInitScript(MIC); await cx.addInitScript(KEPT);
   const p = await cx.newPage();
   p.errs = []; p.on('pageerror', e => p.errs.push(String(e && e.message || e)));
   listenVoice(p);

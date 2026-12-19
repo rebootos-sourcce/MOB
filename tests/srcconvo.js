@@ -122,7 +122,11 @@ const STAND = () => {
      between the request and the sound */
   window.__voiceStub = () => { window.authVoice = function (text) {
     window.__said.push(text);
-    return new Promise(res => setTimeout(() => res({ ok: true, blob: new Blob(['x'], { type: 'audio/wav' }) }), window.__lat)); }; };
+    return new Promise(res => setTimeout(() => res({ ok: true, blob: new Blob(['x'], { type: 'audio/wav' }) }), window.__lat)); };
+    /* 19 December: a line already heard this visit plays from the kept audio
+       and sends no request, so what is said is also read there */
+    if (typeof srcVoiceKeepGet === 'function' && !srcVoiceKeepGet.__said) { const get = srcVoiceKeepGet;
+      window.srcVoiceKeepGet = function (t, s) { const b = get(t, s); if (b) window.__said.push(t); return b; }; window.srcVoiceKeepGet.__said = true; } };
 };
 
 async function open(browser, w, h, opt) {

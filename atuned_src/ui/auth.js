@@ -936,6 +936,8 @@ function authReset(pw,again){
 function authSignOut(){
  var s=authSession();
  if(typeof srcChangeHistory==='function')srcChangeHistory(null);
+ // the visit's kept voice lines go with the person who heard them
+ if(typeof srcVoiceKeepClear==='function')srcVoiceKeepClear();
  if(!s){profileSyncStop();return Promise.resolve({ok:true, say:'Not signed in.'});}
  /* Name this browser's pass so the Worker can end it. A 200 from the sign-out
     route only proves that the account session ended: the Worker separately
