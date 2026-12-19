@@ -474,3 +474,5 @@ Balance: no side bars. The body itself is shaded left and right, heavier where m
 ## 2.8 The Auric field shows the dominant aura (owner ruling, 19 December)
 
 His words: "the auric field will radiate the dominant aura of the person. Whatever happens to be open the most. But all the colors come through. So there'll be a dominant one." Spec: every aura colour is drawn as its own ring set, so all of them come through. The colour that is open most carries the glow, the heaviest rings and the widest fill. Which colour is dominant comes from the person's own reading, never a fixed default. The shape is still the inverse square field in 2.6, dented by SQ.
+
+Addendum to 2.8, his words: "It's almost like a rainbow outside of the body." So the auric field is drawn as filled colour bands stacked outward from the body, one band per aura colour, the dominant band the widest and brightest, every band following the same dented inverse square outline.
