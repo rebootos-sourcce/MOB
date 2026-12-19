@@ -250,3 +250,9 @@ Searched. Already ruled or specified, so these two questions are closed and my i
 Read as (lean, "maybe"): the Summary keeps a year of daily readings live and archives older ones. Refines the Daily Summary TDD section 15 "Since beginning" view: Since beginning reads the archive as well, but the day control and the 7, 30 and 90 day views run on the live year.
 - Team pick, flagged: archived days are kept, never deleted, and open from a single Archive entry in the day control. Storage: on this device, with the record export (pExport) carrying the archive so nothing is lost.
 - Open: where the archive lives once accounts are on (device only, or the person's record on the server).
+
+### Owner answer, 19 December, where the archive lives (his word)
+
+"Device."
+
+Ruled: the Summary archive lives on the device only. The live year and the archive both stay in the person's own browser, per the standing rule that storage is the person's own browser except the quiz record. Save failures must still be reported through status(). Consequence to name once: a cleared browser loses the history, so the record export (pExport) is the person's backup, and the Summary can offer export but does not send history to the server.
