@@ -13973,4 +13973,37 @@ html body.tab-field #accbtn .ring .gl,html body.tab-field .fzoom .fb-gl{position
 html body.tab-field #accbtn .ring .gl svg,html body.tab-field .fzoom .fb-gl svg{width:16px!important;height:16px!important;fill:none;stroke:#1B1714!important;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 html body.tab-field #accbtn .v,html body.tab-field .fzoom .fb-v{position:static!important;display:inline!important;transform:none!important;inset:auto!important;margin:0!important;padding:0!important;
  background:none!important;border:0!important;box-shadow:none!important;color:#1B1714!important;font:500 13px/18px var(--sans,inherit)!important;font-variant-numeric:tabular-nums;min-width:0!important;height:auto!important;white-space:nowrap}
+/* ============================================================
+   THE FIELD'S LEFT RAIL AS ROWS, round 14 part 2 as approved: Balance, Energy,
+   Action and Flow, each line an icon, its name, a thin bar and its whole
+   percent (fieldRows, ui/component.js). The dials stay the rail everywhere
+   else and below 901 (rule 157).
+   ============================================================ */
+#frows{display:none}
+@media (min-width:901px){
+html body.tab-field #fdock>#keytop,html body.tab-field #fdock>.fdrow,html body.tab-field #fdock>#fdial,
+html body.tab-field #fdock>#actbar,html body.tab-field #fdock>#keylo{display:none!important}
+html body.tab-field #frows{display:flex;flex-direction:column;gap:0;margin:4px 0 0}
+html body.tab-field .fr-s{display:flex;flex-direction:column;padding:10px 0 8px;border-top:1px solid rgba(27,23,20,.10)}
+html body.tab-field .fr-h{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.02em;color:#57504A;margin:0 0 6px}
+html body.tab-field .fr-r{display:grid;grid-template-columns:20px 82px minmax(0,1fr) 44px;align-items:center;column-gap:10px;
+ width:100%;height:28px;min-height:0;margin:0;padding:0;border:0;border-radius:6px;background:none;box-shadow:none;color:#1B1714;
+ font:500 13px/18px var(--sans,inherit);text-align:left;cursor:default;font-variant-numeric:tabular-nums}
+html body.tab-field button.fr-r{cursor:pointer}
+html body.tab-field button.fr-r:hover{background:rgba(27,23,20,.04)}
+html body.tab-field .fr-r:focus-visible,html body.tab-field .fr-sw:focus-visible{outline:2px solid #2F6E92;outline-offset:1px}
+html body.tab-field .fr-i{display:flex;align-items:center;justify-content:center;width:20px;height:20px;color:var(--c)}
+html body.tab-field .fr-i svg{width:18px;height:18px}
+html body.tab-field .fr-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.tab-field .fr-b{position:relative;height:3px;border-radius:2px;background:#E4E0DC;overflow:hidden}
+html body.tab-field .fr-b i{position:absolute;left:0;top:0;bottom:0;width:var(--w);background:var(--c);border-radius:2px}
+html body.tab-field .fr-v{justify-self:end;font-size:14px;font-weight:500;color:#1B1714}
+html body.tab-field .fr-fl .fr-flr{grid-template-columns:20px minmax(0,1fr) 44px}
+html body.tab-field .fr-fl .fr-flr .fr-i{color:#1B1714}
+html body.tab-field .fr-sws{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
+/* the rail is open on the Field as the comp draws it: no card, the dropdown a flat line */
+html body.tab-field #lpanel{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body.tab-field #lpanel>.lsec>.lsec-hd{background:none!important;border:0!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}
+html body.tab-field .fr-sw{display:block;height:40px;border-radius:4px;background:var(--c);opacity:var(--a)}
+}
 </style></head>

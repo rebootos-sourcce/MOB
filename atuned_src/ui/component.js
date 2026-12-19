@@ -1060,7 +1060,11 @@ function rbPairFig(o){
  if(!o.read)return '–';
  var sd=rbPairSide(o);
  return sd<0?rbVal(o.L,o.L.v):sd>0?rbVal(o.R,o.R.v):'50%';}
+/* each pair's spec as last drawn, by key, so the Field's rows (fieldRows,
+   below) print the very figures the pair printed */
+var RB_SPECS={};
 function rbPair(k,o){
+ RB_SPECS[k]=o;
  var L=o.L, R=o.R, read=!!o.read, sd=rbPairSide(o);
  var lv=read?clamp(+L.v||0,0,100):50, x=100-lv;
  function pole(P,side){
@@ -1957,3 +1961,56 @@ addEventListener('click',function(e){
  if(k==='nine'){runRecogniseDrill();return;}
  if(k==='ages'){runAgeDrill();return;}
  if(k==='avatar'){runAvatarDrill();return;}});
+/* THE FIELD'S LEFT RAIL AS ROWS, round 14 as approved (flat_flat_r14_field):
+   Balance, Energy, Action and Flow, each line an icon, its name, a thin bar
+   and its whole percent, a dash where nothing is read. Nothing here computes
+   a figure: the pairs are read from RB_SPECS, the orbs and Flow from the
+   buttons the rail has just drawn, so a row and the dial it stands for can
+   never print different numbers (rule 6). A row with a reading of its own is
+   the same door its dial was (.kb[data-q], runQDrill); the Balance pair is
+   pressed through its own host, #bal; Orientation was never a door and its
+   rows are carriers a keyboard reaches. Desktop only (rule 157): the CSS
+   shows #frows on the Field above 900 and the dials everywhere else. */
+function frRow(o){
+ var tag=o.q?'button':o.host?'button':'div';
+ var at=o.q?' type="button" class="kb fr-r" data-q="'+o.q+'"'+(o.fk?' data-fk="'+o.fk+'"':'')
+  :o.host?' type="button" class="fr-r" data-host="'+o.host+'"':' class="fr-r" tabindex="0"';
+ return '<'+tag+at+' style="--c:'+o.c+';--w:'+(+o.w||0).toFixed(1)+'%"'
+  +(o.tip?' data-tip-k="'+esc(o.nm)+'" data-tip="'+esc(o.tip)+'"':'')
+  +' aria-label="'+esc(o.nm+', '+(o.v==='\u2013'?'not read':o.v))+'">'
+  +'<span class="fr-i" aria-hidden="true">'+o.ic+'</span><span class="fr-n">'+esc(o.nm)+'</span>'
+  +'<span class="fr-b" aria-hidden="true"><i></i></span><span class="fr-v">'+esc(o.v)+'</span></'+tag+'>';}
+function frPair(k,host){
+ var o=RB_SPECS[k]; if(!o)return '';
+ return [o.L,o.R].map(function(P){
+  var v=o.read?Math.max(0,Math.min(100,+P.v||0)):0, rv=o.read&&Math.round(v)>0?rbVal(P,P.v):'\u2013';
+  return frRow({nm:P.nm,ic:rbIcon(P.ic),c:P.c,w:o.read?v:0,v:rv,q:P.q||'',fk:P.fk,host:P.q?'':host,
+   tip:(rbSay(P.nm)+(P.note?' '+P.note:'')).trim()});}).join('');}
+function frOrbs(id){
+ var h=document.getElementById(id); if(!h)return '';
+ return [].map.call(h.querySelectorAll('.rb-orb'),function(b){
+  var off=b.classList.contains('off'), v=b.getAttribute('data-v')||'\u2013';
+  return frRow({nm:(b.querySelector('.fb-nm')||{}).textContent||'',ic:(b.querySelector('.fb-gl')||{}).innerHTML||'',
+   c:b.style.getPropertyValue('--c')||'var(--ink)',w:off?0:+b.getAttribute('data-w')||0,v:off||!/[1-9]/.test(v)?'\u2013':v,
+   q:b.getAttribute('data-q')||'',fk:b.getAttribute('data-fk')||'',tip:b.getAttribute('data-tip')||''});}).join('');}
+function fieldRows(r){
+ var d=document.getElementById('fdock'); if(!d)return;
+ var h=document.getElementById('frows');
+ if(!h){h=document.createElement('div'); h.id='frows'; h.className='fr'; d.insertBefore(h,d.firstChild);
+  h.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-host]');
+   if(t){var b=document.getElementById(t.getAttribute('data-host')); if(b)b.click();}});}
+ var fl=document.querySelector('#keylo .rb-flow'), fv=fl?(fl.getAttribute('data-v')||''):'';
+ var pass=r&&!r.unread?rbSeatPass(r.seats):[], nm=rbSeatNames();
+ var sw=BANDS.map(function(b,i){var p=pass.length?pass[i]:0;
+  return '<span class="fr-sw" tabindex="0" style="--c:'+seatCol(b)+';--a:'+(0.25+0.75*p).toFixed(2)+'"'
+   +' data-tip-k="'+esc(nm[i])+'" data-tip="'+esc(pass.length?nm[i]+' lets '+fmtPct('flow',p*100)+' through.':'Not read yet.')+'"'
+   +' aria-label="'+esc(nm[i])+'"></span>';}).join('');
+ h.innerHTML='<div class="fr-s"><div class="fr-h">Balance</div>'+frPair('coh','')+frPair('lean','')+frPair('bal','bal')+'</div>'
+  +'<div class="fr-s"><div class="fr-h">Energy</div>'+frOrbs('keytop')+'</div>'
+  +'<div class="fr-s"><div class="fr-h">Action</div>'+frOrbs('actbar')+'</div>'
+  +'<div class="fr-s fr-fl">'+(fl?'<button type="button" class="kb fr-r fr-flr" data-q="'+(fl.getAttribute('data-q')||'flow')+'"'
+    +(fl.getAttribute('data-fk')?' data-fk="'+fl.getAttribute('data-fk')+'"':'')
+    +(fl.getAttribute('data-tip')?' data-tip-k="Flow" data-tip="'+esc(fl.getAttribute('data-tip'))+'"':'')
+    +' aria-label="'+esc('Flow, '+(/[1-9]/.test(fv)?fv:'not read'))+'"><span class="fr-i" aria-hidden="true">'+rbIcon('flow')+'</span>'
+    +'<span class="fr-n">Flow</span><span class="fr-v">'+esc(/[0-9]/.test(fv)&&!(r&&r.unread)?fv:'\u2013')+'</span></button>':'')
+  +'<div class="fr-sws">'+sw+'</div></div>';}
