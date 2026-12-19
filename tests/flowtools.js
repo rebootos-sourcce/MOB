@@ -28,6 +28,12 @@
 
    Run it against the build from before this round and the column groups fail,
    which is how it was shown to bite.
+
+   ROUND 9, 19 December, ruling 278: the approved frame (ui/rit9.js) redraws
+   every column, so each group below asks its rule of the new page, and the
+   rules file's section 0 says what each rule now holds. A group whose
+   subject left the page holds what took its place, check for check: the
+   count read on main before this round, 247, is the count after it.
    ============================================================ */
 const fs=require('fs');
 const path=require('path');
@@ -105,11 +111,13 @@ async function flowGate(browser,FILE,ok,booted){
     lsec:[...document.querySelectorAll('.lsec')].filter(vis).map(e=>e.getAttribute('data-sec')),
     rel:vis(document.getElementById('bRel')), vw:innerWidth,
     sw:document.documentElement.scrollWidth, cw:document.documentElement.clientWidth,
+    /* ROUND 9, 19 December, ruling 278: the comp names two of the three
+       columns and leaves the left rail its rows. The old heads (#flownewhd,
+       #flowhd) are emptied and hidden on this tab (rit9Render), the right
+       card is titled Accountability and the centre opens on Challenges */
     lhd:(document.getElementById('flownewhd')||{}).textContent||'',
-    /* SV19: the right head carries the streak strip ahead of its name, so
-       the name is read off the name and the strip is held on its own (FT36) */
-    rhd:(document.querySelector('#flowhd .fl-nm')||{}).textContent||'',
-    chd:(document.querySelector('#rit .rv-pagehd')||{}).textContent||''};},COLS);
+    rhd:(document.querySelector('#flowside .r9-rtt')||{}).textContent||'',
+    chd:(document.querySelector('#rit .r9-legd')||{}).textContent||''};},COLS);
   ok(COLS.every(([job])=>o.got[job].col&&o.got[job].hold),
    'FT2: '+tag+'all three columns are drawn and each holds the thing it is for, '+JSON.stringify(o.got));
   /* side by side above the breakpoint, stacked below it, and never on top of
@@ -121,53 +129,40 @@ async function flowGate(browser,FILE,ok,booted){
    'FT2: '+tag+(W>1180?'the three columns sit side by side, input, ritual, tracker'
     :'stacked, the order is the ritual, then the tracker, then inputting new')+', '+JSON.stringify(g));
   /* 29 November, the info rail on every page, his words "regardless of the
-     section of the app": the right rail carries the Insight section above
-     this page's tracker (shell/head.html, the Ritual rule beside .fl-rail).
-     The left rail is unchanged, and no other section comes back. */
-  ok(o.lkids.length===1&&o.lkids[0]==='flownew'&&o.rkids.length===2&&o.rkids[0]==='flowrail'&&o.rkids[1]==='lsec open'
-    &&o.lsec.length===1&&o.lsec[0]==='you'&&!o.rel,
-   'FT3: '+tag+'the left rail holds its one panel, the right its tracker and the Insight section and nothing else, '+JSON.stringify({l:o.lkids,r:o.rkids,lsec:o.lsec}));
-  /* round RB: the two side heads lost their lines to his "Get rid of all the
-     sec[ond] third tier text", so they are their names alone. The centre kept
-     a sentence until 4 November, when he struck it in red on the live page
-     ("A set of practices you repeat on days you choose."), so it is its name
-     alone too, and this holds the cut */
-  ok(o.lhd.trim()==='New'&&o.rhd.trim()==='Accountability'&&o.chd.trim()==='Ritual',
-   'FT14: '+tag+'each column is named by its job alone, the centre included, '+JSON.stringify([o.lhd,o.rhd,o.chd]));
+     section of the app", put the Insight section above this page's tracker.
+     ROUND 9, 19 December, ruling 278, intended change: the comp's right rail
+     is one card, Accountability, so the Insight section is not drawn on
+     Ritual (rit9Css). That disagrees with the 29 November words, and is
+     asked in docs/design/BUILD_STATUS.md row 12 rather than decided twice. */
+  ok(o.lkids.length===1&&o.lkids[0]==='flownew'&&o.rkids.length===1&&o.rkids[0]==='flowrail'&&o.lsec.length===0&&!o.rel,
+   'FT3: '+tag+'the left rail holds its one panel and the right its one card, Accountability, and nothing else, '+JSON.stringify({l:o.lkids,r:o.rkids,lsec:o.lsec}));
+  /* the heads are names alone, round RB and 4 November, and round 9 names
+     the two the comp names: Accountability on the right card, Challenges
+     over the centre's tiles. The left rail is rows under CQ with no head */
+  ok(o.lhd.trim()===''&&o.rhd.trim()==='Accountability'&&o.chd.trim()==='Challenges',
+   'FT14: '+tag+'each column is named by its job alone, the right card Accountability and the centre Challenges, '+JSON.stringify([o.lhd,o.rhd,o.chd]));
   ok(COLS.every(([job])=>g[job].col.l>=0&&g[job].col.r<=o.vw+1)&&o.sw<=o.cw,
    'FT12: '+tag+'every column sits inside the screen and the page does not scroll sideways, '+JSON.stringify({vw:o.vw,sw:o.sw,cw:o.cw}));
 
-  /* FT17, the centre's cards, measured off the boxes. SV16 put the week first
-     and across the stage. SV19, his words: "Ongoing goals should be in the
-     center" and, of the side by side pair, "I want these stacked". So the
-     stage was one column of full width cards: Week, Today, Ongoing goal, Did
-     it work, Keep or delete only while a ritual is in its last three days,
-     and Success over time. DID IT WORK IS CUT and ONGOING GOAL IS GOAL, 21
-     November, his words: "The did it work, remove that and the text
-     underneath" and "Change ongoing goal to just goal." Avatar stays in the
-     right menu (FT6). */
+  /* FT17, THE CENTRE, ROUND 9. The comp's centre is the room with two parts
+     over it: the three challenge tiles under their legend, then the week
+     with its date and arrows over its grid. The Goal tile, Today and Keep or
+     delete of 21 November are not on it (ruling 278), and Avatar never was.
+     Measured off the boxes, in the order the page draws them. */
   const six=await pg.evaluate(()=>{
-   const w=document.querySelector('#rit .rv-six'), wr=w?w.getBoundingClientRect():null;
-   const cards=w?[...w.children].map(e=>{const r=e.getBoundingClientRect();
-    return {l:Math.round(r.left),r:Math.round(r.right),t:Math.round(r.top),b:Math.round(r.bottom),
-     h:e.classList.contains('rv-top')?'Goal and challenges':(e.querySelector('.rv-h')||{}).textContent};}):[];
-   const ends=ritRead().act.some(p=>p.days>0&&ritStart0(p)+p.days-ritToday0()<=RIT_KEEP_AT);
-   return {cards, ends, av:!!document.querySelector('#rit .rv-c-av'), w:wr&&{l:Math.round(wr.left),r:Math.round(wr.right)}};});
-  const S6=six, names=S6.cards.map(c=>c.h);
-  /* THE CENTRE AND RAIL REBUILD, 21 November, approved, intended change: the
-     top row of the Goal and the challenges, the week, Called for under it,
-     and Keep or delete while one ends. Today is gone, the Goal card is the
-     top row's first tile, and Success over time is in the right rail (FT6). */
-  /* THE HEADING IS TODAY NOW, round SW, his words: "Where it says Called
-     For, change that to Today." Not the card this same comment just said
-     was gone, the Active list's old one from before 21 November: this is
-     the suggestion card (ritSugHtml, ui/ritstage.js), renamed, not revived. */
-  const wantNames=['Goal and challenges','Week','Today'].concat(S6.ends?['Keep or delete']:[]);
-  ok(!S6.av&&JSON.stringify(names)===JSON.stringify(wantNames),
-   'FT17: '+tag+'the centre is the Goal and challenges, the week, Today, then Keep or delete only while one ends, and Avatar is not on it, '+JSON.stringify([names,S6.ends]));
-  const full=x=>S6.w&&x.l-S6.w.l<=2&&S6.w.r-x.r<=2;
-  ok(S6.cards.length>0&&S6.cards.every((x,i,a)=>full(x)&&(i===0||a[i-1].b<=x.t+1)),
-   'FT17: '+tag+'every card on the stage is full width and they stack, none side by side, '+JSON.stringify(S6));
+   const w=document.querySelector('#rit .r9-in'), wr=w?w.getBoundingClientRect():null;
+   const parts=w?[...w.children].map(e=>{const r=e.getBoundingClientRect();
+    return {c:e.classList[0], l:Math.round(r.left), r:Math.round(r.right), t:Math.round(r.top), b:Math.round(r.bottom)};}):[];
+   return {parts, tiles:document.querySelectorAll('#rit .r9-tiles>.r9-tile').length,
+    room:!!document.querySelector('#rit .r9-cc>canvas.r9-room'),
+    av:!!document.querySelector('#rit .rv-c-av,#rit .rv-tgoal,#rit .rv-six'), w:wr&&{l:Math.round(wr.left),r:Math.round(wr.right)}};});
+  const S6=six, names=S6.parts.map(c=>c.c);
+  ok(!S6.av&&S6.room&&S6.tiles===3&&JSON.stringify(names.slice(0,4))===JSON.stringify(['r9-leg','r9-tiles','r9-wh','r9-grid']),
+   'FT17: '+tag+'the centre is the room under the three challenge tiles, then the week\'s head over its grid, and no goal, Today or Avatar on it, '+JSON.stringify([names,S6.tiles,S6.room]));
+  const P6=Object.fromEntries(S6.parts.map(x=>[x.c,x]));
+  ok(!!P6['r9-tiles']&&!!P6['r9-grid']&&Math.abs(P6['r9-tiles'].l-P6['r9-grid'].l)<=2&&Math.abs(P6['r9-tiles'].r-P6['r9-grid'].r)<=2
+    &&P6['r9-tiles'].b<=P6['r9-wh'].t+1&&P6['r9-wh'].b<=P6['r9-grid'].t+1,
+   'FT17: '+tag+'the tiles and the week share one width and stack, none side by side, '+JSON.stringify(S6));
 
   /* off Flow the columns are the product's own again */
   await pg.evaluate(()=>setTab(TAB.FIELD)); await wait(400);
@@ -180,71 +175,56 @@ async function flowGate(browser,FILE,ok,booted){
   ok(off.lrail==='none'&&off.rrail==='none'&&off.rit==='none'&&off.reading!=='none'&&off.left===0&&off.side===0,
    'FT3: '+tag+'off Flow both menus are shut and empty and the rails have their sections back, '+JSON.stringify(off));
 
-  /* ---- FT4 and FT5: inputting new is the left column, and only there ---- */
-  /* nothing active, and the builder needs no press to exist: it is always
-     drawn now, round SW, and the one real press that used to open it,
-     "+ New", case 'add' in ui/ritual.js, has not existed in this column
-     since 931b4090 (5 November). This group had leaned on a press at
-     '#lcol [data-act="add"]' that only ever matched inside #rit's own
-     folded-left-column button (ritcal.js), never here, so the click this
-     line used to send was always silently skipped; the builder being
-     present at all is what the check below actually proves. */
+  /* ---- FT4 and FT5: inputting new is the left column, and only there ----
+     ROUND 9, 19 December, ruling 278, intended change: the always open
+     builder of round SW is the New ritual pop-up. Inputting new is still the
+     left column's, as one black press under CQ, and nothing of the builder
+     is on the page until it is pressed. */
   await pg.evaluate(()=>{loadP(0); CURP.rituals=[]; ritPlanPut([]); RIT.sel={}; RIT.order=[]; RIT.add=false; RIT.edit=null;
    setTab(TAB.RITUAL); ritRender();}); await wait(500);
   const nr=await pg.evaluate(()=>{
    const lc=document.getElementById('lcol'), rc=document.getElementById('rcol'), rit=document.getElementById('rit');
-   const ctl='[data-act="tag"],[data-act="newtag"],[data-act="save"],[data-act="rc-rep"],[data-act="rc-for"],.rv-build,#ritwhen,#ritwhere';
-   const n=(root)=>[...root.querySelectorAll(ctl)].length;
-   const w=document.getElementById('ritwhen');
-   return {inLeft:n(lc), inRight:n(rc), inStage:n(rit), when:!!(w&&lc.contains(w)),
-    /* round QX: Success over time and the Goals views carry figures and a key
-       of their own, his "success win ... over a period of a year" in the centre.
-       They are reads over a span he picks, not the tracker's parts, so they are
-       left out here and FT32 holds them; anything else of the tracker's still
-       fails this */
-    /* and the week, SV16: his "the center panel ... like a calendar. A
-       weekly calendar." It draws the plans on their days and its key says
-       what the fills mean, which is the centre's job by his ruling and not a
-       tracker part moved over */
-    acc:[...rit.querySelectorAll('.rv-rec,.rv-today,.rv-marks,.rv-cal,.rv-key,.rv-hero,.rv-figs')].filter(e=>!e.closest('.rv-c-ana,.rv-goals,.rv-week')).length,
-    stage:[...rit.querySelectorAll('.rv-h')].map(x=>x.textContent)};});
-  ok(nr.inLeft>0&&nr.inRight===0&&nr.inStage===0&&nr.when,
-   'FT4: '+tag+'the builder, its tags, timer, days and when and where fields are in the left column and nowhere else, '+JSON.stringify(nr));
-  ok(nr.acc===0,'FT5: '+tag+'the Ritual stage holds no streak, rings, marks or record, '+nr.acc+' found, '+nr.stage.join(', '));
+   const n=(root)=>root.querySelectorAll('[data-act="r9-new"]').length;
+   return {inLeft:n(lc), inRight:n(rc), inStage:n(rit), id:!!lc.querySelector('#ritnew[aria-haspopup="dialog"]'),
+    fields:document.querySelectorAll('#ritname,#ritat,#rittm,#ritwhere,#rit9pop').length,
+    /* round QX and SV16 kept their figures in the centre's own cards; round
+       9 adds the Accountability parts, which must never be drawn twice */
+    acc:[...rit.querySelectorAll('.rv-rec,.rv-today,.rv-marks,.rv-cal,.rv-key,.rv-hero,.rv-figs,.r9-ac,.r9-bxs,.r9-kept,.r9-sum')].length,
+    stage:[...rit.querySelectorAll('.rv-h,.r9-leg')].map(x=>x.textContent)};});
+  ok(nr.inLeft===1&&nr.inRight===0&&nr.inStage===0&&nr.id&&nr.fields===0,
+   'FT4: '+tag+'New ritual is one press in the left column and nowhere else, and none of its fields is on the page until it is pressed, '+JSON.stringify(nr));
+  ok(nr.acc===0,'FT5: '+tag+'the Ritual stage holds no streak, boxes, summary or record, '+nr.acc+' found, '+nr.stage.join(', '));
 
-  /* with one ritual active the builder is open with no press, SV16, his
-     "when I hit new ritual, I want its default state to be open and
-     accessible", and neither row of seat tags is anywhere in the column, his
-     "these tags at the bottom don't do anything because I'm creating the
-     ritual". Picking a step is what makes it a builder holding something,
-     which is what brings the column forward on a phone (ritbuild). */
+  /* with one ritual active, New ritual opens one dialog holding everything
+     the builder held: the name from the library, the kind as chips, the
+     seven days, a time, how long and where, Cancel and the black Add to my
+     week. Focus goes into it, Escape shuts it, and focus comes back. */
   const closed=await pg.evaluate(async()=>{
    const k=PRACTICE.filter(p=>!p.tc)[0].k;
    ritStartPlan({steps:[k],band:'',track:'',days:7,when:'',where:''},'Started.');
-   /* a start through the builder's own button clears its draft, so this does
-      what that press does before it looks at the builder at rest */
-   RIT.sel={}; RIT.order=[]; RIT.add=false; ritRender();
+   RIT.sel={}; RIT.order=[]; RIT.add=false; RIT9.pick=null; ritRender();
    await new Promise(r=>setTimeout(r,200));
-   const lc=document.getElementById('lcol');
-   const rest={open:!!lc.querySelector('#ritwhen')&&!!lc.querySelector('.rv-build'), press:lc.querySelectorAll('[data-act="add"]').length,
-    tags:lc.querySelectorAll('.rv-tag2,[data-act="tag"],[data-act="newtag"]').length, word:/Start from a tag|\bTags\b/.test(lc.innerText),
-    cancel:!!lc.querySelector('#ritx'), build:document.body.classList.contains('ritbuild')};
-   const stageAdd=document.querySelectorAll('#rit [data-act="add"]').length;
-   const tile=lc.querySelector('.rv-tile[data-act="pick"]'); if(tile)tile.click(); await new Promise(r=>setTimeout(r,200));
-   /* the seven days are the repeat band's bar since 20 November, and it
-      fits by its own scroll width too: the row before it overflowed by 16 */
-   const wk=lc.querySelector('.rv-build .rv-rcd'), rl=document.getElementById('flownew'), rr=rl?rl.getBoundingClientRect():{left:0,right:0};
-   const wr=wk&&wk.scrollWidth<=wk.clientWidth?wk.getBoundingClientRect():null;
-   return {rest, stageAdd, picked:ritDraft().length, cancel:!!lc.querySelector('#ritx'),
-    weekFits:!!wr&&wr.right<=rr.right+0.5&&wr.left>=rr.left-0.5,
-    build:document.body.classList.contains('ritbuild'),
-    listed:document.querySelectorAll('#rit .rv-week button.rv-blk').length};});
-  ok(closed.rest.open&&closed.rest.press===0&&closed.rest.tags===0&&!closed.rest.word&&!closed.rest.cancel&&!closed.rest.build
-    &&closed.stageAdd===0&&closed.picked===1&&closed.cancel&&closed.build,
-   'FT4: '+tag+'with a ritual active the builder is open with no press, carries no seat tags, offers Cancel only once a step is picked, and a pick brings it forward, '+JSON.stringify(closed));
-  ok(closed.weekFits,'FT12: '+tag+'the builder\'s seven day row fits inside the left column, '+JSON.stringify(closed));
-  /* the Active list went with the Today card, 21 November: the active
-     ritual is on the stage as its blocks on the week */
+   document.getElementById('ritnew').click(); await new Promise(r=>setTimeout(r,200));
+   const P=document.getElementById('rit9pop'), dlg=P&&P.querySelector('[role="dialog"]');
+   if(!dlg)return {none:true};
+   const rest={modal:dlg.getAttribute('aria-modal'), name:!!P.querySelector('#ritname[list="ritlib"]'),
+    chips:P.querySelectorAll('[data-act="r9-pk"]').length, want:RIT_KINDS.filter(K=>K.k!=='msr').length,
+    days:P.querySelectorAll('[data-act="r9-pd"]').length, at:!!P.querySelector('#ritat[type="time"]'), tm:!!P.querySelector('#rittm'),
+    where:!!P.querySelector('#ritwhere'), cancel:(P.querySelector('.r9-ghost[data-act="r9-shut"]')||{}).textContent||'',
+    add:((P.querySelector('[data-act="r9-add"]')||{}).textContent||'').trim(), focus:(document.activeElement||{}).id};
+   /* the seven day row fits its own scroll width, and the card the screen */
+   const card=dlg.getBoundingClientRect(), row=P.querySelector('.r9-days'), rr=row.getBoundingClientRect();
+   const fits=row.scrollWidth<=row.clientWidth&&rr.left>=card.left-0.5&&rr.right<=card.right+0.5&&card.left>=0&&card.right<=innerWidth+0.5&&card.bottom<=innerHeight+0.5;
+   document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); await new Promise(r=>setTimeout(r,150));
+   return {rest, fits, card:{l:Math.round(card.left),r:Math.round(card.right),b:Math.round(card.bottom)},
+    shut:!document.getElementById('rit9pop'), back:(document.activeElement||{}).id,
+    listed:document.querySelectorAll('#rit .r9-grid .r9-bk').length};});
+  ok(!closed.none&&closed.rest.modal==='true'&&closed.rest.name&&closed.rest.chips===closed.rest.want&&closed.rest.days===7
+    &&closed.rest.at&&closed.rest.tm&&closed.rest.where&&closed.rest.cancel==='Cancel'&&closed.rest.add==='Add to my week'
+    &&closed.rest.focus==='ritname'&&closed.shut&&closed.back==='ritnew',
+   'FT4: '+tag+'New ritual opens one dialog with the name, the kinds, seven days, time, how long and where, Cancel and Add to my week, and Escape shuts it back to its press, '+JSON.stringify(closed));
+  ok(closed.fits,'FT12: '+tag+'the pop-up\'s seven day row fits inside it, and the pop-up inside the screen, '+JSON.stringify(closed));
+  /* the active ritual is on the stage as its blocks on the week */
   ok(closed.listed>=1,'FT4: '+tag+'the active ritual stays on the stage, as blocks on the week, '+closed.listed);
   await pg.evaluate(()=>{ritWrite(function(){CURP.rituals=[];return [];},null);});
 
@@ -258,72 +238,42 @@ async function flowGate(browser,FILE,ok,booted){
     shown:!!s&&getComputedStyle(s).display!=='none'&&r.width>0&&r.height>0,
     text:s?s.innerText.length:0,
     rit:getComputedStyle(document.getElementById('rit')).display,
-    heads:[...document.querySelectorAll('#flowside .rv-h')].map(x=>x.textContent)};});
+    /* ROUND 9: the card's title, its two figures by their labels, and the
+       legends under them, read off the card as drawn */
+    heads:[...document.querySelectorAll('#flowside .r9-rtt,#flowside .r9-acl,#flowside .r9-leg')].map(x=>x.textContent),
+    seaq:!!document.querySelector('#flowside .r9-rt>.sum-hello'),
+    kept:!!document.querySelector('#flowside .r9-kept'), word:document.getElementById('flowside').innerText};});
   ok(open.landed&&open.cls&&open.noDoor&&open.noHost&&open.shown&&open.text>60&&open.rit!=='none',
    'FT6: '+tag+'the folded integer lands on the Ritual page, with no door and no host of its own, '+JSON.stringify(open));
-  /* SV19, his words: "Get rid of the section that says marks. Get rid of the
-     text that says 30-day loop ... Get rid of the missed section. Get rid of
-     the history on the right-hand side. There should be a button and if I
-     press it, it shows me the history on my right-hand menu." So at rest the
-     column is the thirty days, headed by their month, a History press shut,
-     and Avatar. No Done, Missed, Marks or Thirty day loop anywhere in it, and
-     no Goal, which went to the centre (FT17; the card was called Ongoing goal
-     until the 21 November rename). */
-  /* 21 November, intended change: the thirty days are inside Success over
-     time, which moved here under Accountability, so its heading is that
-     name and not the month (ritSuccessHtml) */
-  ok(open.heads.length===2&&open.heads[0]==='Success over time'&&open.heads[1]==='Avatar'
-    &&!['Thirty day loop','Done','Missed','Marks','History','Record','Goal','Ritual to avatar','Due today'].some(h=>open.heads.indexOf(h)>=0),
-   'FT6: '+tag+'at rest the right column is Success over time with the thirty days, then Avatar, and nothing else, '+JSON.stringify(open.heads));
-  /* HISTORY MOVED INTO THE RAIL'S HEAD, round SW, beside the streak strip,
-     exactly where the right column's own fold control used to sit
-     (shell/head.html, ui/ritual.js), and it carries no second calendar any
-     more: acctSideHtml now renders acctHistHtml, every ritual ever run, and
-     ritListHtml, the plain record as a list, and never ritRecordHtml, which
-     was the month this rail drew a second time. So the press is read off
-     #flowhd now, not #flowside, and "Record" is not a heading that exists
-     on this page any more; "Rituals" (acctHistHtml's own) is what the press
-     carries under it. */
-  const hp=await pg.evaluate(async()=>{
-   const t=document.querySelector('#flowhd [data-act="hist"]'); if(!t)return {none:true};
-   const shut={exp:t.getAttribute('aria-expanded'), label:t.textContent.trim(),
-    cards:!!document.querySelector('#flowside .rv-hist'), month:!!document.querySelector('#flowside .rv-rec')};
-   t.click(); await new Promise(r=>setTimeout(r,200));
-   const t1=document.querySelector('#flowhd [data-act="hist"]');
-   const heads=[...document.querySelectorAll('#flowside .rv-h')].map(x=>x.textContent);
-   const after=document.getElementById('rvhist');
-   const opened={exp:t1.getAttribute('aria-expanded'), heads, label:t1.textContent.trim(),
-    under:!!after&&after.querySelector('.rv-hist')&&!after.querySelector('.rv-rec')};
-   t1.click(); await new Promise(r=>setTimeout(r,200));
-   return {shut, opened, back:!document.querySelector('#flowside .rv-hist')&&!document.getElementById('rvhist')};});
-  ok(!hp.none&&hp.shut.exp==='false'&&hp.shut.label==='History'&&!hp.shut.cards&&!hp.shut.month
-    &&hp.opened.exp==='true'&&hp.opened.label==='History'&&hp.opened.under
-    &&hp.opened.heads.indexOf('Rituals')>=0&&hp.opened.heads.indexOf('Record')<0
-    &&hp.opened.heads[hp.opened.heads.length-1]==='Avatar'&&hp.back,
-   'FT6: '+tag+'History is one press in the rail\'s head, never a second record: it opens the rituals and the plain list under itself, with no Record month anywhere, and shuts again, '+JSON.stringify(hp));
-  /* FT36, SV19, his words: "Move the streak to the upper right hand side and
-     then accountability will be underneath that." The strip is the first
-     thing in the right menu's head, above its name, and each figure is a mark
-     with its word on the press */
-  /* round SW: Practised and Marks are gone, his words "get rid of the
-     practice minutes you've put in... get rid of the marks that you've
-     earned", down to Streak and Missed, now the tap floor of 48 rather than
-     44. The row is .acs-top now, not .acs-row directly: History joined it,
-     his words "move History to the right-hand side of that menu, with the
-     close, exactly where the close-the-right-column icon is", margin-left
-     auto putting it in the corner the fold control left. */
-  const sk=await pg.evaluate(()=>{const h=document.getElementById('flowhd'), top=h&&h.firstElementChild;
-   const nm=h&&h.querySelector('.fl-nm'), row=top&&top.querySelector('.acs-row'), hist=top&&top.querySelector('.acs-hist');
-   return {first:!!top&&top.classList.contains('acs-top'), above:!!top&&!!nm&&top.getBoundingClientRect().bottom<=nm.getBoundingClientRect().top+1,
-    hasHist:!!hist, histAfterChips:!!row&&!!hist&&hist.getBoundingClientRect().left>=row.getBoundingClientRect().right-1,
-    histH:hist?Math.round(hist.getBoundingClientRect().height):0, histW:hist?Math.round(hist.getBoundingClientRect().width):0,
-    chips:row?[...row.children].map(c=>({k:c.className, t:c.getAttribute('data-tip-t'), tip:(c.getAttribute('data-tip')||'').length,
-     svg:!!c.querySelector('svg'), word:/[A-Za-z]{4,}/.test((c.querySelector('b')||{}).textContent.replace(/days?|min|marks?/g,'')),
+  /* ROUND 9, 19 December, ruling 278, intended change: the right column is
+     one card, Accountability, with SeaQ in its title row, the two figures,
+     Last 30 days, the summary of what is picked and Kept today. History,
+     Avatar and Success over time are not on it, nor anything SV19 cut. */
+  ok(JSON.stringify(open.heads)===JSON.stringify(['Accountability','Streak','Missed','Last 30 days'])&&open.seaq
+    &&!/\b(History|Avatar|Success over time|Marks|Thirty day loop|Record)\b/.test(open.word),
+   'FT6: '+tag+'at rest the right column is Accountability with SeaQ, Streak and Missed, then Last 30 days, and nothing the old rail carried, '+JSON.stringify(open.heads));
+  /* LAST 30 DAYS, the comp's rows of ten: thirty boxes ending today, each
+     one a day with its meaning on the press, today ringed */
+  const bx=await pg.evaluate(()=>{const b=[...document.querySelectorAll('#flowside .r9-bxs>.r9-bx')];
+   const tops=[...new Set(b.map(e=>Math.round(e.getBoundingClientRect().top)))];
+   return {n:b.length, rows:tops.length, per:tops.map(t=>b.filter(e=>Math.round(e.getBoundingClientRect().top)===t).length),
+    tips:b.every(e=>(e.getAttribute('data-tip')||'').length>10&&e.getAttribute('tabindex')==='0'),
+    now:b.length?b[b.length-1].classList.contains('r9-bxnow'):false, nows:b.filter(e=>e.classList.contains('r9-bxnow')).length};});
+  ok(bx.n===30&&bx.rows===3&&bx.per.every(n=>n===10)&&bx.tips&&bx.now&&bx.nows===1,
+   'FT6: '+tag+'Last 30 days is thirty boxes in three rows of ten, the last one today and ringed, each saying its day on the press, '+JSON.stringify(bx));
+  /* FT36, SV19, "Move the streak to the upper right hand side": round 9
+     keeps Streak and Missed as the first thing in the card under its title,
+     two figures side by side, each a mark with its word under it and its
+     meaning on the press, the comp's two white cards */
+  const sk=await pg.evaluate(()=>{const t=document.querySelector('#flowside .r9-rt'), row=document.querySelector('#flowside .r9-acs');
+   const tb=t?t.getBoundingClientRect():null;
+   return {first:!!row&&!!tb&&row.getBoundingClientRect().top>=tb.bottom-1,
+    chips:row?[...row.children].map(c=>({t:c.getAttribute('data-tip-t'), tip:(c.getAttribute('data-tip')||'').length, svg:!!c.querySelector('svg'),
+     lab:(c.querySelector('.r9-acl')||{}).textContent, focus:c.getAttribute('tabindex')==='0',
      h:Math.round(c.getBoundingClientRect().height), top:Math.round(c.getBoundingClientRect().top)})):[]};});
-  ok(sk.first&&sk.above&&sk.hasHist&&sk.histAfterChips&&sk.histH>=48&&sk.histW>=48
-    &&JSON.stringify(sk.chips.map(c=>c.t))===JSON.stringify(['Streak','Missed'])
-    &&sk.chips.every(c=>c.svg&&c.tip>20&&!c.word&&c.h>=48)&&new Set(sk.chips.map(c=>c.top)).size===1,
-   'FT36: '+tag+'the streak strip is down to Streak and Missed, 48 tall, with History beside them at the tap floor on both sides, each word on its press and none on the screen, '+JSON.stringify(sk));
+  ok(sk.first&&JSON.stringify(sk.chips.map(c=>c.t))===JSON.stringify(['Streak','Missed'])
+    &&sk.chips.every(c=>c.svg&&c.tip>20&&c.lab===c.t&&c.focus&&c.h>=48)&&new Set(sk.chips.map(c=>c.top)).size===1,
+   'FT36: '+tag+'Streak and Missed lead the card under its title, side by side, 48 tall or more, each a mark and its word with its meaning on the press, '+JSON.stringify(sk));
   }catch(e){ok(false,'FT6: '+tag+'the columns group threw, '+String(e.message).split('\n')[0]);}
   await pg.close();
   ok(err.length===0,tag+'no page errors across the Flow page, '+err.join(' | '));
@@ -337,28 +287,27 @@ async function flowGate(browser,FILE,ok,booted){
   const wait=ms=>pg.waitForTimeout(ms||260);
   try{
 
-  /* FT8, a person with nothing active and nothing on the record */
-  await pg.evaluate(()=>{loadP(0); CURP.rituals=[]; ritPlanPut([]); setTab(TAB.RITUAL);}); await wait(500);
+  /* FT8, a person with nothing active and nothing on the record. ROUND 9:
+     the week says what is empty and names the one press, New ritual, which
+     is in the left column and nowhere else; the summary says the same; the
+     figures are the house dash for a zero (round J13, COPY.md, the rule
+     acctStreakHtml kept), and Kept today is not drawn with nothing to keep */
+  await pg.evaluate(()=>{loadP(0); CURP.rituals=[]; ritPlanPut([]); RIT9.pick=null; setTab(TAB.RITUAL);}); await wait(500);
   const e0=await pg.evaluate(()=>({
-   due:(document.querySelector('#flowside .rv-act .rv-empty')||{}).textContent||'',
-   /* SV19: the Missed card is gone, so nothing anywhere on the page says
-      Nothing to miss yet; the strip's Missed is a dash */
+   due:(document.querySelector('#rit .r9-empty')||{}).textContent||'',
+   sum:(document.querySelector('#flowside .r9-sume')||{}).textContent||'',
    miss:document.querySelectorAll('.rv-miss,.rv-done').length,
-   add:!!document.querySelector('#flowside [data-act="add"]'),
-   built:!!document.querySelector('#lcol #ritwhen'),
-   away:!!document.querySelector('#flowside [data-act="go-ritual"]'),
-   streak:(document.querySelector('#flowhd .acs-streak b')||{}).textContent,
-   missD:(document.querySelector('#flowhd .acs-miss b')||{}).textContent,
-   made:document.querySelectorAll('#flowside [data-act="save"],#flowside #ritwhen').length}));
-  /* SV17: the tracker's New ritual press lived in Due today and went with it.
-     The builder has been the left column's resting state since SV16, so the
-     press opened a thing that was already open; the person with nothing
-     active finds the builder where it always is, and the tracker offers no
-     second way to it */
-  ok(e0.due===''&&e0.miss===0&&!e0.add&&e0.built&&!e0.away&&e0.streak==='–'&&e0.missD==='–'&&e0.made===0,
-   'FT8: with nothing active the builder is open in the left column, the tracker offers no second press to it and no second builder, and a zero streak is the house dash (round J13, COPY.md), not a bare 0, '+JSON.stringify(e0));
-  ok(await pg.evaluate(()=>S.tab===TAB.RITUAL&&!!document.querySelector('#lcol #ritwhen')),
-   'FT8: the builder is on the page with no press, because there is nowhere to go');
+   add:document.querySelectorAll('#flowside [data-act="r9-new"],#rit [data-act="r9-new"]').length,
+   built:!!document.querySelector('#lcol #ritnew'),
+   kept:!!document.querySelector('#flowside .r9-kept'),
+   streak:(document.querySelector('#flowside .r9-ac-streak b')||{}).textContent,
+   missD:(document.querySelector('#flowside .r9-ac-miss b')||{}).textContent,
+   made:document.querySelectorAll('#flowside #ritname,#flowside [data-act="r9-add"]').length}));
+  ok(e0.due==='Nothing on this week. Press New ritual to add one.'&&/Press New ritual/.test(e0.sum)&&e0.miss===0&&e0.add===0&&e0.built
+    &&!e0.kept&&e0.streak==='\u2013'&&e0.missD==='\u2013'&&e0.made===0,
+   'FT8: with nothing active the week and the summary say so and name New ritual, the tracker offers no second press and no Kept today, and a zero is the house dash (round J13, COPY.md), not a bare 0, '+JSON.stringify(e0));
+  ok(await pg.evaluate(()=>S.tab===TAB.RITUAL&&!!document.querySelector('#lcol #ritnew')&&!document.getElementById('rit9pop')),
+   'FT8: New ritual is on the page with no press and nothing opened, because there is nowhere to go');
 
   /* the seed: three plans and a record of known days. The expected counts are
      worked out below from the days alone. */
@@ -393,18 +342,16 @@ async function flowGate(browser,FILE,ok,booted){
   await wait(500);
   ok(seed.ok1,'FT7: the seed was written through the store and the record');
   const rd=await pg.evaluate(()=>{
-   const strip=document.querySelector('#flowhd .acs-row');
-   const missN=+((strip&&strip.querySelector('.acs-miss b')||{}).textContent||'').replace(/\D+/g,'')||0;
-   const dashed=document.querySelectorAll('#flowside .rv-loopw .rv-cb-miss').length;
-   const tipN=(strip&&strip.querySelector('.acs-streak')||{getAttribute:()=>''}).getAttribute('data-tip-n')||'';
-   /* SV17: what is due today is today's column of the week, a sash a ritual,
-      named by its accessible name and data-nm, and a heavy day's rest on its
-      +N, data-more */
-   const now=document.querySelector('#rit .rv-week .rv-wd1.rv-now');
-   const due=now?[...now.querySelectorAll('button.rv-wch[data-nm]')].map(b=>({nm:b.getAttribute('data-nm'), st:b.className.match(/rv-wch-(\w+)/)[1]}))
-    .concat([...now.querySelectorAll('.rv-wmore')].flatMap(m=>m.getAttribute('data-more').split(';').map(x=>({nm:x.split('|')[0], st:x.split('|')[1]})))):[];
+   /* ROUND 9: the strip is the card's two figures and the dashed cubes are
+      the Last 30 days boxes drawn as a ring, a day a ritual was due and
+      nothing was marked done. What is due today is today's cells on the
+      week, each block named by its ritual */
+   const missN=+((document.querySelector('#flowside .r9-ac-miss b')||{}).textContent||'').replace(/\D+/g,'')||0;
+   const dashed=document.querySelectorAll('#flowside .r9-bx-miss').length;
+   const tipN=(document.querySelector('#flowside .r9-ac-streak')||{getAttribute:()=>''}).getAttribute('data-tip-n')||'';
+   const due=[...document.querySelectorAll('#rit .r9-cell.r9-now .r9-bk')].map(b=>({nm:b.textContent, st:b.className.match(/r9-(done|plan|ahead|miss)/)[1]}));
    return {missN, dashed, tipN, cards:document.querySelectorAll('.rv-miss,.rv-done,.rv-marks').length, due,
-    streak:+((document.querySelector('#flowhd .acs-streak b')||{}).textContent||'').replace(/\D+/g,''),
+    streak:+((document.querySelector('#flowside .r9-ac-streak b')||{}).textContent||'').replace(/\D+/g,''),
     ladder:ladderRead(CURP,Date.now()).streak.run,
     both:document.getElementById('flowrail').innerText+' '+document.getElementById('rit').innerText,
     /* ROUND QS: a percent lives in one place, the pill of a percent whole
@@ -415,10 +362,10 @@ async function flowGate(browser,FILE,ok,booted){
      c.querySelectorAll('.crb-v,.cr .v').forEach(v=>v.remove()); return c.innerText||c.textContent;}).join(' '),
     pills:[...document.querySelectorAll('#flowrail .crb-v,#rit .crb-v,#rit .cr .v')].map(v=>v.textContent)};});
   ok(rd.missN===seed.missDays&&rd.dashed===seed.missDays&&seed.missDays>0,
-   'FT7: the strip reads '+seed.missDays+' days missed, worked out from the days and not from the page, and that is the number of dashed cubes under it, '+JSON.stringify({strip:rd.missN,dashed:rd.dashed}));
+   'FT7: Missed reads '+seed.missDays+' days, worked out from the days and not from the page, and that is the number of ringed boxes under it, '+JSON.stringify({strip:rd.missN,dashed:rd.dashed}));
   ok(rd.cards===0,'FT7: there is no Done, Missed or Marks card anywhere on the page, '+rd.cards);
   ok(rd.due.length===2&&rd.due.every(d=>d.nm!==seed.names.rc),
-   'FT7: today\'s column of the week carries the two rituals whose day it is and not the one kept on another weekday, '+JSON.stringify(rd.due));
+   'FT7: today\'s cells on the week carry the two rituals whose day it is and not the one kept on another weekday, '+JSON.stringify(rd.due));
   ok(rd.streak===rd.ladder,'FT7: the streak is the ladder\'s own, '+rd.streak+' against '+rd.ladder);
   ok(new RegExp('Kept\\|'+seed.keptDays+' days?').test(rd.tipN)&&/Best\|/.test(rd.tipN),
    'FT7: Kept is the count of days with something done, '+seed.keptDays+', on the streak\'s press beside Best, got '+JSON.stringify(rd.tipN));
@@ -426,76 +373,57 @@ async function flowGate(browser,FILE,ok,booted){
    'FT7: no score and no rate anywhere on the Flow page, and a percent only in a badge pill (FT25), '+JSON.stringify(rd.pills)
    +' '+JSON.stringify((rd.bare.match(/.{0,40}(%|\bscore\b|\bpercent\b(?! whole)|\brate\b).{0,40}/gi)||[]).slice(0,4)));
 
-  /* FT14, the unpack rule: each heading carries its meaning in the same place */
+  /* FT14, the unpack rule, ROUND 9: nothing on the page prints what it
+     means beside it (27 November, tests/nocaption.js); every figure, every
+     box, every block, every kind in the key and every level track carries
+     its meaning on its own press, by keyboard too, and Record is gone */
   const mean=await pg.evaluate(()=>{
-   const out={};
-   /* History open, SV19, so the Record and the rituals it holds are read too */
-   RIT.histOpen=true; ritRender();
-   const first=document.querySelector('#flowside .rv-loopw');
-   out._month=first?first.querySelector('.rv-mean').textContent.length:0;
-   document.querySelectorAll('#flowside .rv-sec,#rit .rv-sec').forEach(s=>{
-    const h=(s.querySelector('.rv-h')||{}).textContent, m=s.querySelector('.rv-mean');
-    out[h]=m?m.textContent.length:0;});
-   RIT.histOpen=false; ritRender();
+   const q=sel=>[...document.querySelectorAll(sel)];
+   const has=e=>(e.getAttribute('data-tip')||'').length>10&&(e.getAttribute('tabindex')==='0'||e.tagName==='BUTTON');
+   const sets={figs:q('#flowside .r9-ac'), boxes:q('#flowside .r9-bx'), blocks:q('#rit .r9-bk'), key:q('#rit .r9-k'), tracks:q('#rit .r9-trk'), cq:q('#flowleft .r9-cqk')};
+   const out={}; Object.keys(sets).forEach(k=>{out[k]=[sets[k].length, sets[k].filter(e=>!has(e)).length];});
+   out.record=/\bRecord\b/.test(document.getElementById('flowside').innerText);
+   /* a How the person opens is a drill, not a surface (UNPACK, 27 November) */
+   out.caption=q('#flowside p,#rit p,#flowleft p').filter(p=>!p.matches('.r9-sl,.r9-empty')&&!p.closest('details')).map(p=>p.className);
    return out;});
-  /* Goals and its sentence went with its three views, SV16. Week and Today
-     are words a person had before they opened the product and carry no line,
-     on his "get rid of all the second third tier text"; what the week's fills
-     mean is its key, which is in the same place (FT34). The two cards that
-     moved to the right menu took their sentences with them. */
-  /* SV19: Done and Missed are gone, Ritual to avatar is Avatar, History's
-     cards are headed Rituals, and the thirty days are headed by their month */
-  /* ONGOING GOAL IS GOAL, 21 November (FT17 has his words): the heading text
-     this check keys on changed, and the sentence under it did not. */
-  /* 21 November, intended change: the Goal card is the top row's first tile
-     and its pop-up now, and the tile's header carries the meaning on its
-     press (tests/ritweek.js RW3), so Goal is not a section read here */
-  /* Record is gone, round SW: History carries the rituals ever run and the
-     plain list now (ui/accountability.js), never the Record's own month,
-     which was the same thirty days Success over time already draws, read
-     twice. "there's 2 accountability tracker records for some reason, we
-     only need 1." */
-  ok(['_month','Rituals','Success over time','Avatar'].every(h=>mean[h]>30)&&mean.Record===undefined,
-   'FT14: the thirty days, Rituals, Success over time and Avatar each carry a sentence saying what they mean, and Record is not a heading any more, '+JSON.stringify(mean));
+  ok(['figs','boxes','blocks','key','tracks','cq'].every(k=>mean[k][0]>0&&mean[k][1]===0)&&!mean.record&&mean.caption.length===0,
+   'FT14: every figure, box, block, kind, level track and CQ carries its meaning on its press and nothing prints it beside them, and Record is not a heading, '+JSON.stringify(mean));
 
-  /* FT9: a mark is one press, through the one writer, and it says so. SV17:
-     the press that was Due today's ring is the Done ring in today's sash's
-     sheet, the same ritLog and the same writer, and the sheet redraws from
-     the record so the ring shows what was kept */
+  /* FT9: a mark is one press, through the one writer, and it says so.
+     ROUND 9: a block on today picks its ritual into Accountability's
+     summary, and Kept today under it is the old Done ring: the same ritLog,
+     the same writer, the block redrawn done */
   const mk=await pg.evaluate(async()=>{
    const nm=ritName(ritPlans().find(p=>p.id==='rb').steps);
-   const sash=()=>document.querySelector('#rit .rv-wd1.rv-now button.rv-wch[data-nm="'+CSS.escape(nm)+'"]');
-   sash().click(); await new Promise(r=>setTimeout(r,150));
-   const pressB=()=>document.querySelector('#sheet-card [data-sh="log"][data-id="rb"]');
+   const blk=()=>[...document.querySelectorAll('#rit .r9-cell.r9-now .r9-bk')].find(b=>b.textContent===nm);
+   blk().click(); await new Promise(r=>setTimeout(r,150));
+   const press=()=>document.querySelector('#flowside .r9-kept');
    const n0=CURP.rituals.length, st=()=>(document.getElementById('status')||{}).textContent||'';
-   const before=pressB().getAttribute('aria-pressed');
-   pressB().click(); await new Promise(r=>setTimeout(r,200));
-   const afterOn={pressed:pressB().getAttribute('aria-pressed'), n:CURP.rituals.length, said:st(), sash:sash().className,
-    open:!document.getElementById('sheet').hidden};
-   pressB().click(); await new Promise(r=>setTimeout(r,200));
-   const afterOff={pressed:pressB().getAttribute('aria-pressed'), n:CURP.rituals.length, said:st(), sash:sash().className};
-   sheetShut();
+   const before=press().getAttribute('aria-pressed'), picked=(document.querySelector('#flowside .r9-snm')||{}).textContent===nm;
+   press().click(); await new Promise(r=>setTimeout(r,200));
+   const afterOn={pressed:press().getAttribute('aria-pressed'), n:CURP.rituals.length, said:st(), sash:blk().className, picked};
+   press().click(); await new Promise(r=>setTimeout(r,200));
+   const afterOff={pressed:press().getAttribute('aria-pressed'), n:CURP.rituals.length, said:st(), sash:blk().className};
    return {before,n0,afterOn,afterOff};});
-  ok(mk.before==='false'&&mk.afterOn.pressed==='true'&&mk.afterOn.n===mk.n0+1&&/^Done/.test(mk.afterOn.said)&&/rv-wch-done/.test(mk.afterOn.sash)&&mk.afterOn.open,
-   'FT9: the Done ring in today\'s sash\'s sheet marks the day, adds one entry, says Done through status, fills the sash and keeps the sheet open, '+JSON.stringify(mk));
-  ok(mk.afterOff.pressed==='false'&&mk.afterOff.n===mk.n0&&/Taken off/.test(mk.afterOff.said)&&/rv-wch-plan/.test(mk.afterOff.sash),
+  ok(mk.before==='false'&&mk.afterOn.picked&&mk.afterOn.pressed==='true'&&mk.afterOn.n===mk.n0+1&&/^Done/.test(mk.afterOn.said)&&/\br9-done\b/.test(mk.afterOn.sash),
+   'FT9: a block on today picks its ritual, and Kept today marks the day, adds one entry, says Done through status and fills the block, '+JSON.stringify(mk));
+  ok(mk.afterOff.pressed==='false'&&mk.afterOff.n===mk.n0&&/Taken off/.test(mk.afterOff.said)&&/\br9-plan\b/.test(mk.afterOff.sash),
    'FT9: the same press takes it off again and says so, '+JSON.stringify(mk.afterOff));
   const bad=await pg.evaluate(async()=>{
    const was=window.pSave, n0=JSON.stringify(CURP.rituals);
    window.pSave=function(){throw new Error('disk full');};
    const nm=ritName(ritPlans().find(p=>p.id==='rb').steps);
-   document.querySelector('#rit .rv-wd1.rv-now button.rv-wch[data-nm="'+CSS.escape(nm)+'"]').click(); await new Promise(r=>setTimeout(r,150));
-   document.querySelector('#sheet-card [data-sh="log"][data-id="rb"]').click(); await new Promise(r=>setTimeout(r,200));
+   [...document.querySelectorAll('#rit .r9-cell.r9-now .r9-bk')].find(b=>b.textContent===nm).click(); await new Promise(r=>setTimeout(r,150));
+   document.querySelector('#flowside .r9-kept').click(); await new Promise(r=>setTimeout(r,200));
    window.pSave=was;
-   const out={said:(document.getElementById('status')||{}).textContent||'', kept:JSON.stringify(CURP.rituals)===n0,
-    pressed:document.querySelector('#sheet-card [data-sh="log"][data-id="rb"]').getAttribute('aria-pressed')};
-   sheetShut(); return out;});
+   return {said:(document.getElementById('status')||{}).textContent||'', kept:JSON.stringify(CURP.rituals)===n0,
+    pressed:document.querySelector('#flowside .r9-kept').getAttribute('aria-pressed')};});
   ok(/Could not save/.test(bad.said)&&bad.kept&&bad.pressed==='false',
-   'FT9: a save that fails says so through status, keeps nothing and the ring stays open, '+JSON.stringify(bad));
+   'FT9: a save that fails says so through status, keeps nothing and Kept today stays unpressed, '+JSON.stringify(bad));
   /* the same press on a worked example is refused by name and never claims success */
   const ex=await pg.evaluate(async()=>{
    loadP(PEOPLE.findIndex(p=>!p.you)); setTab(TAB.RITUAL); await new Promise(r=>setTimeout(r,300));
-   const had=document.querySelectorAll('#rit .rv-week button.rv-wch').length;
+   const had=document.querySelectorAll('#rit .r9-bk').length;
    const note=(document.querySelector('#rit .rv-note')||{}).textContent||'';
    /* said once on the page and not once per column: the centre carries it */
    const twice=document.querySelectorAll('.rv-note').length;
@@ -511,23 +439,28 @@ async function flowGate(browser,FILE,ok,booted){
    return {ok0, said:(document.getElementById('status')||{}).textContent||''};});
   ok(ex2.ok0===false&&/worked example/.test(ex2.said),'FT9: a write on a worked example is refused by name, '+JSON.stringify(ex2));
 
-  /* FT9 again, the edit route: Edit on a missed ritual opens it in the left
-     column without leaving the page, which is the whole point of the merge */
-  await pg.evaluate(()=>{loadP(0); setTab(TAB.RITUAL);}); await wait(400);
+  /* FT9 again, the edit route. ROUND 9: a block picks its ritual, the ring
+     beside its name in the summary opens the block's own pop-up, and Edit
+     there opens the New ritual pop-up holding that ritual, titled Edit
+     ritual, which saves onto the same plan and never leaves the page */
+  await pg.evaluate(()=>{loadP(0); RIT9.pick=null; setTab(TAB.RITUAL);}); await wait(400);
   const ed=await pg.evaluate(async()=>{
-   /* SV19: the Missed card and its Edit are gone. 21 November: the Today
-      list's row went with the Today card, so Edit is reached on a block's
-      pop-up, where it already also was */
-   const o=document.querySelector('#rit .rv-week .rv-wd1.rv-now button.rv-blk[data-nm]'); if(!o)return {none:true};
-   o.click(); await new Promise(r=>setTimeout(r,200));
+   const w=()=>new Promise(r=>setTimeout(r,200));
+   const o=document.querySelector('#rit .r9-cell.r9-now .r9-bk[data-id^="k:"]'); if(!o)return {none:true};
+   o.click(); await w();
+   const ring=document.querySelector('#flowside [data-act="r9-open"]'); if(!ring)return {none:true,ring:false};
+   ring.click(); await w();
    const b=document.querySelector('#sheet-card [data-sh="edit"]'); if(!b)return {none:true,sheet:true};
-   const id=b.getAttribute('data-id');
-   b.click(); await new Promise(r=>setTimeout(r,300));
-   return {tab:S.tab===TAB.RITUAL, edit:RIT.edit===id, builder:!!document.querySelector('#lcol .rv-build'),
-    build:document.body.classList.contains('ritbuild'),
-    head:(document.querySelector('#lcol .rv-build .rv-h')||{}).textContent};});
-  ok(!ed.none&&ed.tab&&ed.edit&&ed.builder&&ed.build&&ed.head==='Edit',
-   'FT9: Edit on a ritual\'s block opens that ritual in the left column and never leaves the page, '+JSON.stringify(ed));
+   const id=b.getAttribute('data-id'), p=ritPlans().find(x=>x.id===id);
+   b.click(); await w();
+   const P=document.getElementById('rit9pop'), head=P?(P.querySelector('#r9pt')||{}).textContent:'';
+   const nm=P?P.querySelector('#ritname').value:'';
+   if(P){P.querySelector('#ritwhere').value='the kitchen table'; P.querySelector('[data-act="r9-add"]').click(); await w();}
+   const q=ritPlans().find(x=>x.id===id);
+   return {tab:S.tab===TAB.RITUAL, head, nm, want:ritPr(p.steps[0]).nm, said:(document.getElementById('status')||{}).textContent||'',
+    where:q&&q.where, same:ritPlans().length, shut:!document.getElementById('rit9pop')};});
+  ok(!ed.none&&ed.tab&&ed.head==='Edit ritual'&&ed.nm===ed.want&&/^Saved\./.test(ed.said)&&ed.where==='the kitchen table'&&ed.shut,
+   'FT9: Edit on a ritual\'s block opens it in the pop-up as Edit ritual, saves onto the same plan, says so, and never leaves the page, '+JSON.stringify(ed));
 
   /* FT13: round SW, OVERRIDDEN. Both fold icons used to be the person's own
      and work on Flow; his words now, "get rid of the close-right-icon-column
@@ -561,17 +494,21 @@ async function flowGate(browser,FILE,ok,booted){
   const off=await pg.evaluate(async()=>{
    loadP(0); setTab(TAB.FIELD); await new Promise(r=>setTimeout(r,250));
    ritOpen([{name:'Blame'}]); await new Promise(r=>setTimeout(r,300));
-   const a={tab:S.tab===TAB.RITUAL, from:!!document.querySelector('#lcol .rit-from'), builder:!!document.querySelector('#lcol #ritwhen')};
+   /* ROUND 9: the release's log lands in the New ritual pop-up, which opens
+      on arrival with the release kind picked and what it worked named once */
+   const P=document.getElementById('rit9pop');
+   const a={tab:S.tab===TAB.RITUAL, from:!!P&&/Blame/.test((P.querySelector('.rit-from')||{}).textContent||''), builder:!!P&&!!P.querySelector('#ritname'),
+    kind:!!P&&!!P.querySelector('[data-act="r9-pk"][data-id="rel"][aria-pressed="true"]')};
    setTab(TAB.COMPASS); await new Promise(r=>setTimeout(r,300));
    const rit=getComputedStyle(document.getElementById('rit')).display;
-   const side=document.getElementById('flowside').innerHTML.length;
+   const side=document.getElementById('flowside').innerHTML.length+(document.getElementById('rit9pop')?1:0);
    ritRender();
    const rit2=getComputedStyle(document.getElementById('rit')).display;
    return {a, rit, rit2, side};});
-  ok(off.a.tab&&off.a.from&&off.a.builder,
-   'FT11: ritOpen from another tab lands on Flow with the release\'s log in the builder in the left column, '+JSON.stringify(off.a));
+  ok(off.a.tab&&off.a.from&&off.a.builder&&off.a.kind,
+   'FT11: ritOpen from another tab lands on Flow with the New ritual pop-up open on Release and the release\'s log named in it, '+JSON.stringify(off.a));
   ok(off.rit==='none'&&off.rit2==='none'&&off.side===0,
-   'FT11: a ritual write while on the Compass paints nothing over it, in any of the three columns, '+JSON.stringify([off.rit,off.rit2,off.side]));
+   'FT11: leaving for the Compass shuts the pop-up, and a ritual write there paints nothing over it, in any of the three columns, '+JSON.stringify([off.rit,off.rit2,off.side]));
 
   }catch(e){ok(false,'FT11: the off tab group threw, '+String(e.message).split('\n')[0]);}
 
@@ -597,9 +534,8 @@ async function flowGate(browser,FILE,ok,booted){
    const plan=ritPlans().filter(p=>p.tc==='PE')[0]||null;
    const said=(document.getElementById('status')||{}).textContent||'';
    setTab(TAB.RITUAL); await wait(400);
-   const now=document.querySelector('#rit .rv-week .rv-wd1.rv-now');
-   const due=now?[...now.querySelectorAll('button.rv-wch[data-nm]')].map(x=>x.getAttribute('data-nm'))
-    .concat([...now.querySelectorAll('.rv-wmore')].flatMap(m=>m.getAttribute('data-more').split(';').map(x=>x.split('|')[0]))):[];
+   /* round 9: today's cells on the week, each block its ritual's name */
+   const due=[...document.querySelectorAll('#rit .r9-cell.r9-now .r9-bk')].map(x=>x.textContent);
    /* the Active list is gone, 21 November: the plan is read off the store,
       active today, and its block on the week is the one place it is drawn */
    const act=ritPlans().filter(p=>p.tc==='PE'&&ritActive(p,ritToday0())).length;
@@ -607,7 +543,7 @@ async function flowGate(browser,FILE,ok,booted){
   ok(!cmp.noRow&&cmp.label==='Add to my ritual'&&cmp.plan&&/^Added/.test(cmp.said),
    'FT10: Add to my ritual on the Compass teacher panel still writes the plan and says Added, '+JSON.stringify(cmp));
   ok(cmp.act===1&&cmp.due.indexOf(cmp.name)>=0,
-   'FT10: the added ritual is active and in today\'s column of the week, '+JSON.stringify([cmp.act,cmp.due,cmp.name]));
+   'FT10: the added ritual is active and on today\'s cells of the week, '+JSON.stringify([cmp.act,cmp.due,cmp.name]));
   }catch(e){ok(false,'FT10: the Compass group threw, '+String(e.message).split('\n')[0]);}
   ok(err.length===0,'no page errors across the Flow reads and writes, '+err.join(' | '));
   await pg.close();
@@ -685,56 +621,46 @@ async function flowGate(browser,FILE,ok,booted){
      the list each card is drawn from, by the card's own index */
   /* Called for is in the centre since 21 November and its seats left the
      short face, so they are read off each card's row in RIT.sug */
-  const sug=await pg.evaluate(()=>[...document.querySelectorAll('#rit .rv-sg1')].map(x=>({nm:x.querySelector('.rv-sgn').textContent,
-   tags:RIT.sug[+x.getAttribute('data-i')].seats.map(ritTagNm), why:RIT.sug[+x.getAttribute('data-i')].why.slice()})));
-  /* ---- FT18 ---- */
-  /* the card is in the right menu since SV16, his "move that to the right
-     menu"; what it reads and prints is unchanged, so only where it is looked
-     for moved */
-  /* THE HERO'S OWN RING COUNTS UP, 21 November, found chasing a stray 12%
-     where wholeOf() read 13 both times it was asked. crMotion() (ui/
-     component.js) sweeps every .cr ring's arc AND its .v text from 0 to its
-     real value over ENTER_SPAN ms, staggered by ENTER_STAGGER a ring, the
-     same "I want to see the animations on these" entrance every ring on
-     this page gets -- and the Avatar card's own hero ring is a .cr, not an
-     exception. This check read the DOM mid sweep: a real screenshot of the
-     same moment this failed caught the ring at 0%, its own tooltip already
-     saying Whole|13% from the un-swept data-tip-n attribute crMotion never
-     touches. A second, independent avState() and a direct wholeOf(CURP)
-     call, taken in the same breath as the first, agreed with it exactly
-     (0.13 both times): the figure itself was never wrong, only read before
-     its own entrance finished. Waited for here the same way design.js and
-     functional.js's own other ring checks already do, inside the page where
-     ENTER_SPAN and ENTER_STAGGER (ui/wheel.js) are real globals, not here
-     on the Node side where they are not. */
-  const av=await pg.evaluate(async()=>{const c=document.querySelector('#flowside .rv-c-av'); if(!c)return {none:true};
-   await new Promise(r=>setTimeout(r,ENTER_SPAN+9*ENTER_STAGGER+300));
-   /* ROUND QS: a seat is a tile and what it says is on its press, so the
-      seat and the ritual feeding it are read off the carrier */
-   const A=avState();
-   return {fig:(c.querySelector('.rv-avfig b')||{}).textContent||'', rings:c.querySelectorAll('.rv-cy').length,
-    tick:c.querySelectorAll('.rv-cy-ok').length,
-    hero:(c.querySelector('.rv-avhero .cr.hero .v')||{}).textContent||'', heroTip:!!c.querySelector('.rv-avhero[data-tip]'),
-    overall:A.overall, lab:(c.querySelector('.rv-avhero .rv-avlab')||{}).textContent||'',
-    /* SV24: all seven areas, in seat order, the empty ones marked empty */
-    areas:[...c.querySelectorAll('.rv-avs .rv-avn')].map(x=>x.textContent),
-    wantAreas:BANDS.map(b=>AV_OF[b].nm), empty:[...c.querySelectorAll('.rv-avs.rv-avs0')].length,
-    wantEmpty:AV_AREAS.filter(a=>!A.areas[a.k].set).length,
-    seats:[...c.querySelectorAll('.rv-avs')].map(x=>({n:x.getAttribute('data-tip-t')||'',f:x.getAttribute('data-tip')||'',
-     glyph:!!x.querySelector('.crb .crb-g svg'), fedDot:x.classList.contains('rv-fed')}))};});
-  ok(!av.none&&new RegExp('^'+seed.keptDays+' days?$').test(av.fig.trim())&&av.rings===3&&av.tick===(seed.keptDays>=21?1:0),
-   'FT18: Avatar prints the '+seed.keptDays+' distinct days kept, draws three cycles and ticks only a full one, '+JSON.stringify(av));
-  const heart=(av.seats||[]).filter(x=>/at the heart/.test(x.n))[0], solar=(av.seats||[]).filter(x=>/solar plexus/.test(x.n))[0];
-  ok(heart&&/ Fed by Controlled Breath\.$/.test(heart.f)&&heart.fedDot&&solar&&/No ritual at this point yet/.test(solar.f)&&!solar.fedDot,
-   'FT18: each avatar seat says on its press the active ritual kept there, or that none is, and its dot is filled only when fed, '+JSON.stringify(av.seats));
-  const wantHero=av.overall==null?'\u2013':(Math.round(av.overall*100)?Math.round(av.overall*100)+'%':'\u2013');
-  ok(av.hero===wantHero&&av.heroTip&&(av.seats||[]).every(x=>x.glyph),
-   'FT18: the hero is the Avatar page\'s own percent complete, '+wantHero+', with its meaning on the press, and every seat is a badge with a mark, '+JSON.stringify([av.hero,av.overall]));
-  /* SV24, his words: "make sure it's hooked up to the [seven] growth areas,
-     and I want to see a percent complete." The seven are AV_AREAS, one a
-     seat; every one is a tile, and the hero's pill carries its word */
-  ok(JSON.stringify(av.areas)===JSON.stringify(av.wantAreas)&&av.areas.length===7&&av.empty===av.wantEmpty&&av.lab==='Whole',
-   'FT18: the card draws all seven areas in seat order, the '+av.wantEmpty+' with no story marked empty, and the percent complete is named under its ring, '+JSON.stringify([av.areas,av.empty,av.lab]));
+  /* ROUND 9: what is called for is the Rituals rows of the left rail, each
+     row drawn off RIT.sug by its index, so its seats and reasons are read
+     off the row it was drawn from */
+  const sug=await pg.evaluate(()=>[...document.querySelectorAll('#flowleft .r9-sug [data-act="r9-bank"]')].map(b=>{const x=RIT.sug[+b.getAttribute('data-id')];
+   return {nm:x.p.nm, face:b.querySelector('.r9-rnm').textContent, tags:x.seats.map(ritTagNm), why:x.why.slice()};}));
+  /* every call the reading makes, the release schedules among them, which
+     round 9 draws as the Releases section and not as Rituals rows: the
+     held place reasons FT16 checks are theirs, so they are read off the
+     full list the rows were filtered from */
+  const sugAll=await pg.evaluate(()=>ritSuggest(ritRead()).map(x=>({nm:x.p.nm, why:x.why.slice(), rel:x.rel})));
+  /* FT27 reads the rows as they stand now, before FT16's Add takes one
+     off: on this seed the calls left after it can be none */
+  const sgEarly=await pg.evaluate(()=>{const L=document.getElementById('flowleft');
+   const sz=e=>{if(!e)return null; const r=e.getBoundingClientRect(); return [Math.round(r.width),Math.round(r.height)];};
+   const cards=[...L.querySelectorAll('.r9-sug')].map(c=>{const nb=c.querySelector('[data-act="r9-bank"]'), x=RIT.sug[+nb.getAttribute('data-id')];
+    const K=ritKind(ritKindOf(x)), sw=c.querySelector('.r9-sw'), y=c.querySelector('[data-act="r9-sugadd"]');
+    return {nm:x.p.nm, col:!!sw&&sw.style.getPropertyValue('--c').trim()==='var(--kd-'+K.k+')'&&!!y&&y.style.getPropertyValue('--c').trim()==='var(--kd-'+K.k+')',
+     tip:(nb.getAttribute('data-tip')||'').length>20, badge:!!c.querySelector('.rv-sgs,.crb,.rv-tg,[data-act="sgwhy"]'),
+     yes:sz(y), names:!!y&&/^Add .+ to your week, every day for a week$/.test(y.getAttribute('aria-label')||''),
+     face:c.querySelectorAll('[data-act="sug-x"],[data-act="sug-save"],[data-sh="bdrop"]').length, presses:c.querySelectorAll('button').length};});
+   return {cards};});
+  /* ---- FT18, ROUND 9 ----
+     19 December, ruling 278, intended change: the avatar panel is not on
+     the Ritual page. What carries the avatar's growth here is CQ, which the
+     left rail prints at its top and the room behind the week is coloured
+     by, so those are what this group reads, off the same seed. */
+  const av=await pg.evaluate(async()=>{const r=compute(), cv=document.querySelector('#rit canvas.r9-room');
+   let lit=0, px=null;
+   if(cv&&cv.width&&cv.height){const c=cv.getContext('2d'), d=c.getImageData(0,0,cv.width,cv.height).data;
+    for(let i=3;i<d.length;i+=16)if(d[i]>0)lit++;
+    const m=c.getImageData(cv.width>>1,cv.height>>1,1,1).data; px=[m[0],m[1],m[2]];}
+   const k=document.querySelector('#flowleft .r9-cqk');
+   return {none:!!document.querySelector('#rit .rv-c-av,#flowside .rv-c-av,#flowleft .rv-c-av,.rv-avhero'),
+    cq:(document.querySelector('#flowleft .r9-cqv')||{}).textContent, want:r.unread?'\u2013':String(Math.round(r.CQ)),
+    cqTip:!!k&&(k.getAttribute('data-tip')||'').length>10&&k.getAttribute('tabindex')==='0', lit, px,
+    first:(()=>{const l=document.querySelector('#flowleft .r9-left'); return !!l&&l.firstElementChild.classList.contains('r9-cq');})()};});
+  ok(av.none===false,'FT18: the avatar panel is not on any column of the Ritual page, '+JSON.stringify(av));
+  ok(av.cq===av.want&&av.first,'FT18: the left rail opens on CQ, the reading\'s own, '+av.want+', '+JSON.stringify(av));
+  ok(av.lit>0&&!!av.px&&av.px.some(v=>v>0),'FT18: the room behind the week is drawn, by the Body page\'s renderer coloured by that CQ, '+JSON.stringify([av.lit,av.px]));
+  ok(av.cqTip,'FT18: CQ carries its meaning on its press, by keyboard too, '+JSON.stringify(av));
 
   /* ---- FT19 ---- */
   /* SV19: the goal is back in the centre, his "Ongoing goals should be in the
@@ -749,7 +675,10 @@ async function flowGate(browser,FILE,ok,booted){
     ladder:(ladderRead(CURP,Date.now()).next||{}).nm};});
   ok(/^"I feel safe in my own body"$/.test(goal.be)&&(seed.heldBy.Root||[]).indexOf(goal.held)>=0&&/the root/.test(goal.seat)&&goal.btns===2,
    'FT19: the goal quotes the avatar line whose seat holds a place, names a place held there and offers the schedule once, '+JSON.stringify(goal));
-  ok(goal.next&&goal.next===goal.ladder&&!goal.railNext&&goal.tile,'FT19: the next mark is on the goal, opened from its tile in the centre, and neither is in the right column, '+JSON.stringify(goal));
+  /* ROUND 9, ruling 278: the comp has no goal tile, so the goal's pop-up is
+     held here as the bank draws it and the page carries no tile for it.
+     That leaves it with no route on the page, asked in BUILD_STATUS row 12 */
+  ok(goal.next&&goal.next===goal.ladder&&!goal.railNext&&!goal.tile,'FT19: the next mark is on the goal\'s pop-up, and neither it nor the old tile is on a column, '+JSON.stringify(goal));
   const sch=await pg.evaluate(async()=>{document.querySelector('#sheet-card .rv-c-goal [data-sh="why"][data-d="7"]').click();
    await new Promise(r=>setTimeout(r,300)); const said=(document.getElementById('status')||{}).textContent||'';
    ritBankOpen({t:'goal'}); const c=document.querySelector('#sheet-card .rv-c-goal');
@@ -762,7 +691,7 @@ async function flowGate(browser,FILE,ok,booted){
   const nameTag=(b)=>{const t=b==='3rd Eye'?'Third eye':b; return sug.some(x=>x.nm===seed.want[b]&&x.tags.indexOf(t)>=0);};
   ok(sug.length>0&&seed.avSeats.length>0&&seed.avSeats.every(nameTag),
    'FT16: every seat an avatar story lands on is suggested, as the lightest practice its track allows at this load, '+JSON.stringify({want:seed.want,sug}));
-  const holds=[].concat(...sug.map(x=>x.why)).map(w=>/^You hold (.+) at the (.+?)\. /.exec(w)).filter(Boolean);
+  const holds=[].concat(...sugAll.map(x=>x.why)).map(w=>/^You hold (.+) at the (.+?)\. /.exec(w)).filter(Boolean);
   const hs=holds.map(m=>({k:m[1],b:Object.keys(seed.heldBy).filter(b=>ritThe0(b)===m[2])[0]}));
   function ritThe0(b){return b==='3rd Eye'?'third eye':b==='Solar'?'solar plexus':b.toLowerCase();}
   const okHold=hs.every(h=>h.b&&h.b!=='Root'&&seed.heldBy[h.b].indexOf(h.k)>=0)&&new Set(hs.map(h=>h.b)).size===hs.length
@@ -772,76 +701,41 @@ async function flowGate(browser,FILE,ok,booted){
   const fake=await pg.evaluate(()=>({ach:/achievement/i.test(document.getElementById('lcol').innerText+document.getElementById('rit').innerText+document.getElementById('rcol').innerText),
    chainStart:document.querySelectorAll('[data-act="start-called"],#rit .rv-chain .btn').length}));
   ok(!fake.ach&&fake.chainStart===0,'FT16: no achievement is promised on the page and the chain carries no Start, '+JSON.stringify(fake));
-  /* Called for is in the centre since 21 November, and its seats are read
-     off the card's row, since they left the short face for the pop-up */
-  const st1=await pg.evaluate(async()=>{const b=document.querySelector('#rit [data-act="sug"]'), card=b.closest('.rv-sg1');
-   const nm=card.querySelector('.rv-sgn').textContent, tags=RIT.sug[+card.getAttribute('data-i')].seats.map(ritTagNm);
-   const n0=document.querySelectorAll('#rit .rv-sg1').length;
+  /* ROUND 9: a call's + is the old card's Add, the bank's one writer with
+     the pop-up's default, so it says Added in the bank's words, every day,
+     any time, for a week, opens no sheet, and the row leaves the calls */
+  const st1=await pg.evaluate(async()=>{const b=document.querySelector('#flowleft .r9-sug [data-act="r9-sugadd"]'), x=RIT.sug[+b.getAttribute('data-id')];
+   const nm=x.p.nm, tags=x.seats.map(ritTagNm), n0=RIT.sug.length;
    b.click(); await new Promise(r=>setTimeout(r,300));
-   const p=ritPlans().filter(x=>ritName(x.steps)===nm&&ritActive(x,ritToday0()))[0];
+   const p=ritPlans().filter(q=>ritName(q.steps)===nm&&ritActive(q,ritToday0()))[0];
    return {nm, tags, said:(document.getElementById('status')||{}).textContent||'', plan:!!p, ptags:p?p.tags.map(ritTagNm):[], days:p?p.days:null,
     sheet:!document.getElementById('sheet').hidden, on:p?p.on:'none', at:p?p.at:'none',
-    still:[...document.querySelectorAll('#rit .rv-sgn')].map(x=>x.textContent).indexOf(nm)>=0, n0,
-    n1:document.querySelectorAll('#rit .rv-sg1').length};});
-  /* D-4, 20 November, his words: "If I click on add, that should
-     automatically add it to my schedule, not give me the pop-up." Add is the
-     bank's one writer with the pop-up's default, so it says Added in the
-     bank's words, every day, any time, for a week, and opens no sheet */
+    still:[...document.querySelectorAll('#flowleft .r9-sug [data-act="r9-bank"]')].map(e=>RIT.sug[+e.getAttribute('data-id')].p.nm).indexOf(nm)>=0, n0,
+    lit:[...document.querySelectorAll('#flowleft .r9-row')].some(r=>(r.querySelector('.r9-rnm')||{}).textContent===nm&&!!r.querySelector('.r9-pl[aria-pressed="true"]'))};});
   ok(st1.plan&&/^Added\. .+, from today, every day, for a week\.$/.test(st1.said)&&JSON.stringify(st1.ptags)===JSON.stringify(st1.tags)&&st1.days===7
-    &&st1.on===null&&st1.at===null&&!st1.sheet&&!st1.still,
-   'FT16: Add writes the plan every day for a week with its seats as tags, opens no pop-up, says so, and the card leaves the list, '+JSON.stringify(st1));
+    &&st1.on===null&&st1.at===null&&!st1.sheet&&!st1.still&&st1.lit,
+   'FT16: a call\'s + writes the plan every day for a week with its seats as tags, opens no pop-up, says so, and the row moves up to the rituals running, '+JSON.stringify(st1));
 
-  /* ---- FT20 ---- */
-  /* DID IT WORK IS CUT, 21 November: the card this group used to read, off
-     .rv-c-ok .rv-ok1, no longer exists, on his words quoted at FT17 above.
-     Keep or delete is what is left of FT20 and is checked below. */
-  const kp=await pg.evaluate(async()=>{const rows=()=>[...document.querySelectorAll('#rit .rv-c-keep .rv-kp1')].map(x=>x.querySelector('.rv-okn').textContent);
-   const r0=rows(); const b=document.querySelector('#rit .rv-c-keep [data-act="keep"][data-id="qb"]');
-   const left0=ritLeft(ritPlans().filter(p=>p.id==='qb')[0],ritToday0());
-   if(b)b.click(); await new Promise(r=>setTimeout(r,300));
-   const q=ritPlans().filter(p=>p.id==='qb')[0];
-   return {r0, said:(document.getElementById('status')||{}).textContent||'', left0, left1:q?ritLeft(q,ritToday0()):'', r1:rows()};});
-  ok(JSON.stringify(kp.r0)===JSON.stringify(['Active Listening'])&&/^Kept\./.test(kp.said)&&kp.left0==='Last day'&&kp.left1==='7 days left'&&kp.r1.length===0,
-   'FT20: only a ritual in its last three days is offered, and Keep runs it a week more and says so, '+JSON.stringify(kp));
-  const dl=await pg.evaluate(async()=>{
-   ritWrite(plans=>{plans.forEach(p=>{if(p.id==='qa'){p.days=14;}}); return plans;},null);
-   await new Promise(r=>setTimeout(r,200));
-   document.querySelector('#rit .rv-c-keep [data-act="del-keep"][data-id="qa"]').click(); await new Promise(r=>setTimeout(r,300));
-   const gone=!ritPlans().some(p=>p.id==='qa'), here=!!document.querySelector('#rit .rv-c-keep [data-act="putback"]'),
-    there=!!document.querySelector('#flowside .rv-rec [data-act="putback"]');
-   document.querySelector('#rit .rv-c-keep [data-act="putback"]').click(); await new Promise(r=>setTimeout(r,300));
-   return {gone, here, there, back:ritPlans().some(p=>p.id==='qa')};});
-  ok(dl.gone&&dl.here&&!dl.there&&dl.back,'FT20: Delete takes it off, Put back is offered in the same card and not one column over, and puts it back, '+JSON.stringify(dl));
-  await pg.evaluate(()=>{ritWrite(plans=>{plans.forEach(p=>{if(p.id==='qa')p.days=0;}); return plans;},null);});
-
-  /* ---- FT21, a calendar since round QX ---- */
-  const lp=await pg.evaluate(()=>{const s=document.querySelector('#flowside .rv-loopw'); const all=[...s.querySelectorAll('.rv-cb')];
-   const cb=all.filter(e=>!e.classList.contains('rv-cb-ahead')), ah=all.filter(e=>e.classList.contains('rv-cb-ahead'));
-   const pos=e=>{const st=getComputedStyle(e); return [+st.gridRowStart,+st.gridColumnStart];};
-   const now=cb.filter(e=>e.classList.contains('rv-cb-now'))[0];
-   /* the weekday and the date, worked out here: Sunday is column one since
-      SV24, his words "start with Sunday" */
+  /* ---- FT21, ROUND 9: Last 30 days ----
+     The thirty days are the comp's boxes in rows of ten under Accountability,
+     ending today, a day a box: solid in the colours of what was done, ringed
+     where something was due and nothing was marked. The count of solid
+     boxes is worked out from the seed's days. */
+  const lp=await pg.evaluate(()=>{const s=document.querySelector('#flowside .r9-bxs'), b=s?[...s.children]:[];
    const DAY=86400000, off=new Date().getTimezoneOffset()*60000, today=Math.floor((Date.now()-off)/DAY);
-   const wd=d=>new Date(d*DAY).getUTCDay(), date=d=>new Date(d*DAY+off+12*3600000).getDate();
-   const dates=cb.map(e=>+(e.querySelector('.rv-cbd')||{textContent:''}).textContent.replace(/^\D+/,''));
-   const want=[]; for(let d=today-29;d<=today;d++)want.push(date(d));
-   return {n:cb.length, done:cb.filter(e=>e.classList.contains('rv-cb-done')).length,
-    nowAt:now?pos(now):null, wantCol:wd(today)+1, firstCol:cb.length?pos(cb[0])[1]:null, wantFirst:wd(today-29)+1,
-    ahead:ah.length, wantAhead:6-wd(today), heads:[...s.querySelectorAll('.rv-cbw')].map(x=>x.textContent).join(''),
-    datesOk:JSON.stringify(dates)===JSON.stringify(want), tips:cb.every(e=>e.hasAttribute('data-tip')),
-    /* SV19: the month is the card's heading, where "Thirty day loop" was, and
-       the figures over the cubes went to the streak strip (FT36, FT7) */
-    mo:(s.querySelector(':scope>.rv-hd .rv-h')||{}).textContent||'', loopWord:/Thirty day loop/i.test(s.textContent),
-    figs:s.querySelectorAll('.rv-cbf,.rv-cbk,.rv-cbmo').length,
-    oldRing:s.querySelectorAll('path.rv-ld').length};});
-  /* the expected count of done cubes is worked out from the seed's days: a day
-     in the thirty with anything marked done */
+   const tops=[...new Set(b.map(e=>Math.round(e.getBoundingClientRect().top)))];
+   return {n:b.length, done:b.filter(e=>e.classList.contains('r9-bx-done')).length, rows:tops.length,
+    last:b.length?b[b.length-1].classList.contains('r9-bxnow'):false,
+    /* each box names its own day on its press, the last today's */
+    named:b.length===30&&b.every((e,i)=>(e.getAttribute('data-tip-t')||'')===ritDayName(today-29+i,today)),
+    tips:b.every(e=>(e.getAttribute('data-tip')||'').length>10),
+    head:(s&&s.previousElementSibling||{}).textContent||'', loopWord:/Thirty day loop/i.test(document.getElementById('flowside').textContent),
+    figs:document.querySelectorAll('#flowside .rv-cbf,#flowside .rv-cbk,#flowside .rv-cbmo').length};});
   const doneDays=seed.keptDays;
-  ok(lp.n===30&&lp.done===doneDays&&lp.nowAt&&lp.nowAt[1]===lp.wantCol&&lp.firstCol===lp.wantFirst&&lp.heads==='SMTWTFS'
-    &&lp.datesOk&&lp.ahead===lp.wantAhead&&lp.mo==='Success over time'&&lp.tips&&lp.oldRing===0,
-   'FT21: thirty days as a calendar, Sunday first under the weekday letters, each cube its own date, today in its weekday column, the rest of the week ahead, the '+doneDays+' kept days solid, '+JSON.stringify(lp));
-  ok(!lp.loopWord&&lp.figs===0,
-   'FT21: the card no longer says Thirty day loop and carries no figures over the cubes, '+JSON.stringify([lp.mo,lp.loopWord,lp.figs]));
+  ok(lp.n===30&&lp.done===doneDays&&lp.rows===3&&lp.last&&lp.named&&lp.tips,
+   'FT21: Last 30 days is thirty boxes in rows of ten, each its own day on the press, today last, the '+doneDays+' kept days solid, '+JSON.stringify(lp));
+  ok(!lp.loopWord&&lp.figs===0&&lp.head==='Last 30 days',
+   'FT21: the boxes are headed Last 30 days, never Thirty day loop, and carry no figures over them, '+JSON.stringify([lp.head,lp.loopWord,lp.figs]));
 
   /* ---- FT25: a ritual's badge, its percent complete worked out here ---- */
   /* 21 November, intended change: the Today list's rows and their badge
@@ -880,100 +774,94 @@ async function flowGate(browser,FILE,ok,booted){
    &&by.qd&&by.qd.pill==='0'&&pc.every(x=>/^Kept \d+ days?/.test(x.said)&&!/ of /.test(x.said)&&x.timer==='Timer'&&x.stop),
    'FT25: a span ritual\'s pop-up reads its days kept, never a share and never kept of set, '+JSON.stringify(want)+', with its Timer named and its Stop beside it, '+JSON.stringify(pc));
 
-  /* ---- FT26: the tell is on the press ---- */
-  const tell=await pg.evaluate(()=>{const out=[];
-   document.querySelectorAll('#rit .rv-sec,#flowside .rv-sec,#flowleft .rv-sec').forEach(sec=>{
-    const h=sec.querySelector(':scope>.rv-hd .rv-h'), m=sec.querySelector(':scope>.rv-mean'); if(!h||!m)return;
-    out.push({h:h.textContent, tip:h.getAttribute('data-tip')===m.textContent, focus:h.getAttribute('tabindex')==='0',
-     shown:getComputedStyle(m).display!=='none'});});
+  /* ---- FT26: the tell is on the press, ROUND 9 ----
+     Every part that says something about itself says it on its own press:
+     the left rail's rows, the challenge tiles' level tracks, the week's
+     kinds and blocks, the figures and boxes. Each is reachable by keyboard
+     and none prints its sentence at rest (27 November, nocaption). */
+  const tell=await pg.evaluate(()=>{const parts={rows:'#flowleft .r9-rowb,#flowleft .r9-lib,#flowleft .r9-pl', tracks:'#rit .r9-trk', key:'#rit .r9-k', blocks:'#rit .r9-bk', figs:'#flowside .r9-ac', boxes:'#flowside .r9-bx'};
+   const out={};
+   Object.keys(parts).forEach(k=>{const e=[...document.querySelectorAll(parts[k])];
+    out[k]={n:e.length, bad:e.filter(x=>!((x.getAttribute('data-tip')||'').length>10&&(x.tagName==='BUTTON'||x.getAttribute('tabindex')==='0'))).length};});
+   out.shown=[...document.querySelectorAll('#rit .rv-mean,#flowside .rv-mean,#flowleft .rv-mean')].length;
    return out;});
-  /* the parts are named and not counted, SV19: this read tell.length>=8, a
-     count typed into a gate, and the round's cuts (Done, Missed, the
-     History card at rest) took the page under it while every part still
-     passed. The parts that carry a sentence at rest are listed instead, and
-     the thirty days are read by their month heading */
-  const tellNames=tell.map(x=>x.h);
-  /* 21 November, intended change: the Goal card is a tile whose header
-     carries its sentence (tests/ritweek.js RW3), and the thirty days are
-     inside Success over time, headed by that name, not by their month */
-  ok(['Today','Success over time','Avatar'].every(h=>tellNames.indexOf(h)>=0)
-    &&tell.every(x=>x.tip&&x.focus&&!x.shown),
-   'FT26: every part\'s sentence is on its heading\'s press, reachable by keyboard, and folded at rest, '+JSON.stringify(tell));
+  ok(['rows','tracks','key','blocks','figs','boxes'].every(k=>tell[k].n>0&&tell[k].bad===0)&&tell.shown===0,
+   'FT26: every part\'s sentence is on its own press, reachable by keyboard, and none is printed at rest, '+JSON.stringify(tell));
 
-  /* ---- FT27: a suggestion wears its kind, and answers green or red ----
-     D-4, 20 November, his words: "We don't need the icon, the large icon ...
-     we can allow the background color to define whether something's an
-     affirmation or a challenge or whatever ... just press a green or press a
-     red." This held the seat's colour and the badge's mark until then; the
-     intended change is named here. The fill is the track's (PTRACK), its word
-     is printed with its meaning on the press, the seat keeps its tag and
-     glyph, no badge is drawn, and Add and Dismiss are two equal squares in
-     the theme's own --good and --bad, each read off the computed style */
-  const sg=await pg.evaluate(()=>{const L=document.getElementById('rit');
-   const tok=v=>{const e=document.createElement('i'); e.style.background='var('+v+')'; L.appendChild(e); const c=getComputedStyle(e).backgroundColor; e.remove(); return c;};
-   const good=tok('--good'), bad=tok('--bad');
-   const sz=e=>{if(!e)return null; const r=e.getBoundingClientRect(); return [Math.round(r.width),Math.round(r.height)];};
-   const cards=[...L.querySelectorAll('.rv-sg1')].map(c=>{const x=RIT.sug[+c.getAttribute('data-i')], k=c.querySelector('.rv-sgk');
-    const y=c.querySelector('.rv-yes[data-act="sug"]'), n=c.querySelector('.rv-no[data-act="sug-x"]');
-    /* 21 November, intended change: the fill is the practice's kind, the
-       week's colour, and the seats moved off the short card into its pop-up */
-    const K=ritKind(ritKindOf(x));
-    return {nm:c.querySelector('.rv-sgn').textContent, col:c.style.getPropertyValue('--c').trim()==='var(--kd-'+K.k+')',
-     kind:!!k&&k.textContent===K.nm&&(k.getAttribute('data-tip')||'').length>20&&k.getAttribute('data-grip')==='1',
-     badge:!!c.querySelector('.rv-sgs,.crb,[data-act="sgwhy"]'), tagMark:!c.querySelector('.rv-tg'),
-     yes:sz(y), no:sz(n), green:!!y&&getComputedStyle(y).backgroundColor===good, red:!!n&&getComputedStyle(n).backgroundColor===bad,
-     names:!!y&&!!n&&/^Add .+ to practice, every day, for a week$/.test(y.getAttribute('aria-label')||'')&&/^Dismiss /.test(n.getAttribute('aria-label')||''),
-     presses:c.querySelectorAll('button').length};});
-   return {cards};});
-  ok(sg.cards.length>0&&sg.cards.every(c=>c.col&&c.kind&&!c.badge&&c.tagMark),
-   'FT27: each suggestion is filled in its kind\'s colour with the kind\'s word and its meaning on the press, no badge, and no seat tag on its short face, '+JSON.stringify(sg));
-  ok(sg.cards.length>0&&sg.cards.every(c=>c.green&&c.red&&c.names&&c.yes&&c.no&&c.yes[0]>=44&&c.yes[1]>=44&&JSON.stringify(c.yes)===JSON.stringify(c.no)&&c.presses===3),
-   'FT27: each card is three presses, the name, a green Add and a red Dismiss of one size at the tap floor, each named for a screen reader, '+JSON.stringify(sg));
+  /* ---- FT27, ROUND 9: a call wears its kind ----
+     D-4's rule, the background colour says what kind it is, held on the
+     row: its swatch is the kind's own token, the week's colour, and no
+     badge or seat tag is on its face. Two presses: the name opens the
+     pop-up with the seats and reasons, the + adds it, at the tap floor and
+     named for a screen reader. Dismiss and Save are in the pop-up. */
+  const sg=sgEarly;
+  ok(sg.cards.length>0&&sg.cards.every(c=>c.col&&c.tip&&!c.badge),
+   'FT27: each call is drawn in its kind\'s colour with its reason on the press, no badge, and no seat tag on its face, '+JSON.stringify(sg));
+  ok(sg.cards.length>0&&sg.cards.every(c=>c.names&&c.yes&&c.yes[0]>=44&&c.yes[1]>=44&&c.face===0&&c.presses===2),
+   'FT27: each call is two presses, its name and an Add at the tap floor named for a screen reader, with Dismiss and Save in its pop-up, '+JSON.stringify(sg));
 
-  /* ---- FT28: the marks, on the days that earned them ---- */
-  const mk2=await pg.evaluate(()=>{const s=document.querySelector('#flowside .rv-loopw'), L=ladderRead(CURP,Date.now()), md=markDays(CURP,Date.now());
-   const t0=ritToday0()-29, inWin=L.earned.filter(m=>md[m.k]!=null&&md[m.k]>=t0);
-   return {earned:L.earned.map(m=>m.k), shelf:s.querySelectorAll('.rv-marks .rv-m').length, pins:s.querySelectorAll('.rv-cbm').length,
-    inWin:inWin.length, shelfTips:[...s.querySelectorAll('.rv-marks .rv-m')].every(e=>/Earned|\./.test(e.getAttribute('data-tip')||'')),
-    next:!!s.querySelector('.rv-next'), first:md.first, word:/\bMarks\b/.test(document.getElementById('flowside').innerText)};});
-  /* SV19, his words: "Get rid of the section that says marks." The shelf is
-     gone; the marks earned in the thirty are still pinned on their day */
-  ok(mk2.earned.length>0&&mk2.shelf===0&&mk2.pins===mk2.inWin&&mk2.inWin>0&&!mk2.next
-    &&!mk2.word,
-   'FT28: there is no Marks shelf, the marks earned in the thirty are pinned on their day, and no next mark here, '+JSON.stringify(mk2));
+  /* ---- FT28, ROUND 9: the marks ----
+     Ruling 278: the comp carries no marks. The ladder still earns them on
+     the days that earned them (markDays) and they are read on the Avatar
+     page; this page draws none and names none. */
+  const mk2=await pg.evaluate(()=>{const L=ladderRead(CURP,Date.now());
+   return {earned:L.earned.map(m=>m.k), drawn:document.querySelectorAll('#flowside .rv-m,#flowside .rv-cbm,#rit .rv-cbm,#flowside .rv-next').length,
+    word:/\bMarks?\b/.test(document.getElementById('flowside').innerText+document.getElementById('rit').innerText)};});
+  ok(mk2.earned.length>0&&mk2.drawn===0&&!mk2.word,
+   'FT28: the ladder still earns its marks, and this page draws and names none of them, '+JSON.stringify(mk2));
 
-  /* ---- FT22 ---- */
-  /* round SW: there is no month view to switch away from any more, so the
-     Ended and Again check reads #rvhist straight, which is always
-     acctHistHtml plus ritListHtml now (acctSideHtml, ui/accountability.js),
-     never ritRecordHtml's own month and list behind a view switch */
-  const hi=await pg.evaluate(async()=>{RIT.histOpen=true; ritRender(); const cards=()=>[...document.querySelectorAll('#flowside .rv-hc')].map(c=>({nm:c.querySelector('.rv-hcn').textContent,
-    act:!!c.querySelector('.rv-tag'), rot:!!c.querySelector('[data-act="rot"]')}));
-   const c0=cards(); const listAgain=(()=>{const t=document.getElementById('rvhist').innerText;
-    const a=document.querySelectorAll('#rvhist [data-act="again"]').length; return {ended:/\bEnded\b/.test(t), a};})();
-   const b=[...document.querySelectorAll('#flowside .rv-hc')].filter(c=>c.querySelector('.rv-hcn').textContent==='Candle Visualisation')[0].querySelector('[data-act="rot"]');
-   b.click(); await new Promise(r=>setTimeout(r,300));
-   return {c0, listAgain, said:(document.getElementById('status')||{}).textContent||'', c1:cards(),
-    active:ritPlans().some(p=>ritName(p.steps)==='Candle Visualisation'&&ritActive(p,ritToday0())&&p.days===7&&p.band==='Crown'),
-    stillOpen:RIT.histOpen&&!!document.getElementById('rvhist'), _:(RIT.histOpen=false,ritRender(),0)};});
-  const cv=hi.c0.filter(c=>c.nm==='Candle Visualisation')[0], cv1=hi.c1.filter(c=>c.nm==='Candle Visualisation')[0];
-  ok(new Set(hi.c0.map(c=>c.nm)).size===hi.c0.length&&hi.c0.length>=4&&cv&&cv.rot&&!cv.act&&hi.c0.filter(c=>c.act).every(c=>!c.rot),
-   'FT22: one card per ritual run, active ones say Active, an ended one offers Back in rotation, '+JSON.stringify(hi.c0));
-  ok(/^Back in rotation\./.test(hi.said)&&hi.active&&cv1&&cv1.act&&!hi.listAgain.ended&&hi.listAgain.a===0,
-   'FT22: Back in rotation starts it from today for its span and seat, says so, and the Record list no longer offers Again, '+JSON.stringify(hi));
+  /* ---- FT22, ROUND 9: an ended ritual ----
+     History is not on the page (ruling 278). A ritual that ended is not on
+     this week and not lit in Rituals, and it goes back in rotation the way
+     anything starts: New ritual, named, its days picked. */
+  const hi=await pg.evaluate(async()=>{const w=()=>new Promise(r=>setTimeout(r,250)), nm='Candle Visualisation';
+   const lit=()=>[...document.querySelectorAll('#flowleft .r9-row')].some(r=>(r.querySelector('.r9-rnm')||{}).textContent===nm&&!!r.querySelector('.r9-pl[aria-pressed="true"]'));
+   const onWeek=()=>[...document.querySelectorAll('#rit .r9-bk')].some(b=>b.textContent===nm);
+   const before={lit:lit(), week:onWeek(), active:ritPlans().some(p=>ritName(p.steps)===nm&&ritActive(p,ritToday0())), hist:!!document.querySelector('#flowhd [data-act="hist"],#rvhist')};
+   const st=ritRead(), fit=rit9Fit(st).some(p=>p.k==='candle');
+   rit9PopOpen({kind:rit9KindOfStep('candle'), nm:nm});
+   const P=document.getElementById('rit9pop');
+   P.querySelector('[data-act="r9-pd"][data-id="'+ritWd(ritToday0())+'"]').click(); await w();
+   document.querySelector('#rit9pop [data-act="r9-add"]').click(); await w();
+   return {before, fit, said:(document.getElementById('status')||{}).textContent||'',
+    after:{lit:lit(), week:onWeek(), active:ritPlans().some(p=>ritName(p.steps)===nm&&ritActive(p,ritToday0())), open:!!document.getElementById('rit9pop')}};});
+  ok(!hi.before.lit&&!hi.before.week&&!hi.before.active&&!hi.before.hist,
+   'FT22: an ended ritual is not on this week, not lit in Rituals, and there is no History press, '+JSON.stringify(hi.before));
+  ok(hi.fit?(/^Added\./.test(hi.said)&&hi.after.lit&&hi.after.week&&hi.after.active&&!hi.after.open)
+    :(/is not in the library/.test(hi.said)&&!hi.after.active&&hi.after.open),
+   'FT22: named again in New ritual it starts from today and is lit and on the week, or, past this load, is refused by name with nothing written, '+JSON.stringify(hi));
 
-  /* ---- FT23 ---- */
+  /* ---- FT20, ROUND 9: what is ending ----
+     Keep or delete is not on the comp (ruling 278). A ritual in its last
+     days says so in its block's own pop-up, where its days left sit beside
+     its days kept, and Delete is that pop-up's. Asked in BUILD_STATUS row
+     12: nothing on the page offers Keep a week more. */
+  const kp=await pg.evaluate(async()=>{const st=ritRead(), q=ritPlans().find(p=>p.id==='qb');
+   const i=ritWeekDay(st.today,st).findIndex(s=>s.nm===ritName(q.steps)); if(i<0)return {none:true};
+   ritSashOpen(st.today,i); await new Promise(r=>setTimeout(r,100));
+   const c=document.getElementById('sheet-card'), k=(c.querySelector('.rv-shk')||{}).textContent||'';
+   const del=c.querySelector('[data-sh="del-plan"]');
+   const out={k, left:ritLeft(q,st.today), del:!!del, card:document.querySelectorAll('#rit .rv-c-keep,#flowside .rv-c-keep').length};
+   if(del){del.click(); await new Promise(r=>setTimeout(r,300));}
+   out.gone=!ritPlans().some(p=>p.id==='qb'); out.said=(document.getElementById('status')||{}).textContent||'';
+   sheetShut(); RIT.pop=null; return out;});
+  ok(!kp.none&&kp.left==='Last day'&&kp.k.indexOf('Last day')>=0&&kp.card===0,
+   'FT20: a ritual on its last day says so in its block\'s pop-up, beside its days kept, and there is no Keep or delete card, '+JSON.stringify(kp));
+  ok(kp.del&&kp.gone&&kp.said.length>0,'FT20: Delete is in that pop-up, takes the ritual off and says so, '+JSON.stringify(kp));
+
+  /* ---- FT23, ROUND 9 ----
+     The room behind the week is the Body page's renderer drawn still, one
+     frame a paint, never a loop (rit9Room): a setting that costs nothing
+     between paints and meets the reduced motion floor by not moving. So at
+     rest the room is drawn and nothing on the page runs. */
   const live=await pg.evaluate(async()=>{
-   const pools=document.querySelectorAll('#rit .rv-live .rv-pool').length;
-   const seats=new Set(ritHeld().map(x=>x.b)).size;
-   const running=()=>document.getAnimations().filter(a=>{const t=a.effect&&a.effect.target; return t&&t.closest&&t.closest('#rit,#flowside');}).length;
-   const arrived0=!!document.querySelector('#rit .rv-arrive');
-   setTab(TAB.FIELD); await new Promise(r=>setTimeout(r,200)); setTab(TAB.RITUAL); await new Promise(r=>setTimeout(r,200));
-   const arrived1=!!document.querySelector('#rit .rit-card.rv-arrive');
-   ritRender(); const arrived2=!!document.querySelector('#rit .rit-card.rv-arrive');
-   return {pools, seats, running:running(), arrived1, arrived2};});
-  ok(live.pools===Math.max(1,live.seats)&&live.running>0&&live.arrived1&&!live.arrived2,
-   'FT23: one pool per seat holding charge, the page moves at rest, and it draws in on arrival and not on a repaint, '+JSON.stringify(live));
+   const running=()=>document.getAnimations().filter(a=>{const t=a.effect&&a.effect.target; return t&&t.closest&&t.closest('#rit,#flowside,#flowleft')&&a.playState==='running'&&a.effect.getComputedTiming().iterations===Infinity;}).length;
+   setTab(TAB.FIELD); await new Promise(r=>setTimeout(r,200)); setTab(TAB.RITUAL); await new Promise(r=>setTimeout(r,600));
+   const cv=document.querySelector('#rit canvas.r9-room'), host=cv&&cv.parentNode;
+   return {room:!!cv&&cv.width>0&&cv.height>0, fills:!!host&&Math.abs(cv.getBoundingClientRect().width-host.clientWidth)<2&&Math.abs(cv.getBoundingClientRect().height-host.clientHeight)<2,
+    running:running()};});
+  ok(live.room&&live.fills&&live.running===0,
+   'FT23: the room is drawn behind the whole centre, still, and nothing on the page loops at rest, '+JSON.stringify(live));
   }catch(e){ok(false,'FT16: the round QN group threw, '+String(e.message).split('\n')[0]);}
   ok(err.length===0,'no page errors across the round QN group, '+err.join(' | '));
   await pg.close();
@@ -1001,121 +889,80 @@ async function flowGate(browser,FILE,ok,booted){
   const fresh=()=>pg.evaluate(who=>{loadP(who==null?0:PEOPLE.findIndex(x=>x.nm===who)); CURP.rituals=[]; ritPlanPut([]);
    RIT.sel={}; RIT.order=[]; RIT.add=false; RIT.edit=null; setTab(TAB.RITUAL); ritRender();},null);
   await fresh(); await pg.waitForTimeout(300);
-  /* SV16: the builder is open with no press, his "default state to be open
-     and accessible", and on a blank profile the list says nothing is called
-     for. The narrative director's ruling: the old field card, "Nothing is
-     read yet, so this is the lightest place to start.", sat under a heading
-     it contradicts, so it is gone from the list and that practice is the
-     builder's first tile, without the words called for. */
-  /* 21 November, intended change: Called for is in the centre under the
-     week (ritStageHtml), so it is read there and sits below the week, and the
-     left column is the builder alone */
-  const first=await pg.evaluate(()=>{const L=document.getElementById('lcol'), s=document.querySelector('#rit .rv-sug'), n=L.querySelector('.rv-build'), wk=document.querySelector('#rit .rv-week');
+  /* ROUND 9, 19 December, ruling 278, intended change. The left rail is
+     what is called for, as rows: on a first visit with nothing read the one
+     row is the law of the week (ui/ritlaw.js, 22 November), nothing else is
+     called for, CQ is the house dash, and New ritual is the one press. */
+  const first=await pg.evaluate(()=>{const L=document.getElementById('flowleft');
    const called=ritRead().c.called;
-   /* ROUND SW: THE CALLED PRACTICE IS PICKED HERE NOW, not drawn as a tile
-      waiting for a press. ritOpen's own needPick fires exactly once, on this
-      first paint, so Start works without a press of its own first; the old
-      bug (931b4090, 5 November) left the builder always open with nothing
-      picked, so the tile here looked like the obvious first move and Start
-      stayed disabled until something, anything, was pressed. A picked step
-      is a row in the ol list and never a tile, the same place any other
-      step a person chose would sit, so there is no tile to read here any
-      more; the save button's own state is read instead. */
-   const step=L.querySelector('.rv-steps .rv-st span'), save=L.querySelector('#ritsave');
-   return {building:document.body.classList.contains('ritbuild'), builder:!!n, sug:!!s,
-    head:s?(s.querySelector('.rv-h')||{}).textContent:'', empty:s?(s.querySelector('.rv-empty')||{}).textContent:'',
-    cards:[...document.querySelectorAll('#rit .rv-sg1 .rv-sgn')].map(x=>x.textContent), called:called&&called.nm, leftSug:!!L.querySelector('.rv-sug'),
-    law:document.querySelectorAll('#rit .rv-sug .rv-lawc').length,
-    step:step?step.textContent:'', draft:ritDraft().length, saveDisabled:!!(save&&save.disabled),
-    below:!!(s&&wk)&&s.getBoundingClientRect().top>=wk.getBoundingClientRect().bottom-1};});
-  /* 22 November, intended change: a first visit has measured no law, so the
-     law of the week (ui/ritlaw.js) is the one card, and the line under it
-     says nothing ELSE is called for yet rather than contradicting it */
-  /* the heading reads Today now, round SW; the line under it still says
-     called for, which is a different word for a different thing (ritstage.js).
-     building stays false here, unchanged from before: the auto pick does not
-     count toward it (ritRender's own drafting, which excludes RIT.autoK), so
-     a silent pick on arrival does not reorder the phone stack on its own;
-     ritnone already brings the column forward here regardless, because
-     nothing is active yet, which FT24's own phone group below still holds. */
-  ok(!first.building&&first.builder&&first.sug&&first.head==='Today'&&first.cards.length===0&&first.law===1
-    &&first.empty==='Nothing else called for yet. Record a story to fill it.'
-    &&first.draft===1&&first.step===first.called&&!first.saveDisabled&&first.below&&!first.leftSug,
-   'FT24: a first visit with nothing read already has the lightest practice picked, as a step and not a tile, so Start needs no press of its own, and Called for is under the week with nothing in it, '+JSON.stringify(first));
-  /* and the tile is back, with its reason, the moment that pick is taken off
-     again: the big suggested tile only ever stands for a choice not yet
-     made, so pressing its step's own x (never the tile itself, which does
-     not exist while the practice is picked) is what brings it back */
-  const tileBack=await pg.evaluate(async()=>{const L=document.getElementById('lcol');
-   const x=L.querySelector('.rv-steps .rv-st [data-act="pick"]'); if(x)x.click(); await new Promise(r=>setTimeout(r,200));
-   const t=L.querySelector('.rv-tile.rv-big');
-   return {draft:ritDraft().length, tile:t?(t.querySelector('.rv-tn')||{}).textContent:'',
-    why:t?t.getAttribute('data-tip'):null};});
-  ok(tileBack.draft===0&&tileBack.tile===first.called&&!!tileBack.why&&!/^\s*$/.test(tileBack.why||''),
-   'FT24: taking the picked step off brings the tile back with its own reason on hover, never pasted on the card, '+JSON.stringify(tileBack));
-  /* the centre's own New ritual is for a folded left column only: open, the
-     left column is the builder itself and carries no press at all */
-  const dup=await pg.evaluate(async()=>{
-   const shown=sel=>[...document.querySelectorAll(sel)].filter(e=>{const r=e.getBoundingClientRect(); return r.width>0&&r.height>0;}).length;
-   const open={left:shown('#lcol [data-act="add"]'), centre:shown('#rit [data-act="add"]')};
-   document.getElementById('lfold').click(); await new Promise(r=>setTimeout(r,200));
-   const folded={left:shown('#lcol [data-act="add"]'), centre:shown('#rit [data-act="add"]')};
-   document.getElementById('lfold').click(); await new Promise(r=>setTimeout(r,200));
-   return {open, folded};});
-  ok(dup.open.left===0&&dup.open.centre===0&&dup.folded.centre===1,
-   'FT24: with the left column open the builder is there and no New ritual press is drawn, and folded the centre carries it, '+JSON.stringify(dup));
-  /* a step picked makes Cancel appear, and Cancel empties the builder and
-     leaves it open: it is the column's resting state and has no shut one */
-  const open=await pg.evaluate(async()=>{const L=document.getElementById('lcol');
-   const before=!!L.querySelector('[data-act="cancel"]');
-   const t=L.querySelector('.rv-tile[data-act="pick"]'); if(t)t.click(); await new Promise(r=>setTimeout(r,250));
-   const picked=ritDraft().map(k=>ritPr(k).nm);
-   /* and the fields under the steps, which Cancel must empty as well: a
-      Cancel that left a How long or a When behind would stay on screen */
-   /* Once is the Repeat dropdown's answer since 20 November, where it was
-      the A day pill, and a dropdown answers on change */
-   const one=L.querySelector('select[data-act="rc-rep"]'); if(one){one.value='once'; one.dispatchEvent(new Event('change',{bubbles:true}));} await new Promise(r=>setTimeout(r,200));
-   RIT.when='after the kettle'; ritRender();
-   const c=L.querySelector('[data-act="cancel"]'), out={before, picked, cancel:!!c, span:RIT.days};
-   if(c){c.click(); await new Promise(r=>setTimeout(r,250));}
-   out.after={open:!!L.querySelector('.rv-build'), draft:ritDraft().length, sug:!!document.querySelector('#rit .rv-sug'),
-    days:RIT.days, when:RIT.when, gone:!L.querySelector('[data-act="cancel"]')};
-   return out;});
-  ok(!open.before&&open.picked.length===1&&open.cancel&&open.span===1&&open.after.open&&open.after.draft===0&&open.after.sug
-    &&open.after.days===7&&open.after.when===''&&open.after.gone,
-   'FT24: Cancel is drawn only once the builder holds something, and it empties the builder and leaves it open, '+JSON.stringify(open));
-  /* on a record whose list is longer, Called for stays under the open
-     builder, and a practice picked in the builder is not offered again under
-     it unless the card is a release schedule, which is a different choice */
+   return {building:document.body.classList.contains('ritbuild'), law:L.querySelectorAll('.r9-law').length,
+    sug:L.querySelectorAll('.r9-sug').length, nu:!!L.querySelector('#ritnew'), cq:(L.querySelector('.r9-cqv')||{}).textContent,
+    called:called&&called.nm, calledK:called&&called.k, open:!!document.getElementById('rit9pop')};});
+  ok(!first.building&&first.law===1&&first.sug===0&&first.nu&&first.cq==='\u2013'&&!!first.called&&!first.open,
+   'FT24: a first visit with nothing read shows the law of the week as the one call, nothing else called for, CQ as a dash, and New ritual with nothing opened, '+JSON.stringify(first));
+  /* and the lightest practice the reading calls for is already named in
+     New ritual, in its kind, so adding it needs only its days: the old
+     builder's auto pick (round SW), kept by the pop-up */
+  const tileBack=await pg.evaluate(async()=>{document.getElementById('ritnew').click(); await new Promise(r=>setTimeout(r,200));
+   const P=document.getElementById('rit9pop');
+   const on=P&&P.querySelector('[data-act="r9-pk"][aria-pressed="true"]');
+   return {nm:P?P.querySelector('#ritname').value:'', kind:on?on.getAttribute('data-id'):'',
+    add:!!P&&!P.querySelector('[data-act="r9-add"]').disabled};});
+  ok(tileBack.nm===first.called&&tileBack.kind===await pg.evaluate(k=>rit9KindOfStep(k),first.calledK)&&tileBack.add,
+   'FT24: New ritual on a first visit already names the lightest practice called for, in its own kind, and Add is live, '+JSON.stringify(tileBack));
+  /* one New ritual press on the whole page, and no second builder */
+  const dup=await pg.evaluate(()=>{const shown=sel=>[...document.querySelectorAll(sel)].filter(e=>{const r=e.getBoundingClientRect(); return r.width>0&&r.height>0;}).length;
+   return {nu:shown('[data-act="r9-new"]'), add:shown('#lcol [data-act="add"],#rit [data-act="add"],.rv-build'), pops:document.querySelectorAll('#rit9pop').length};});
+  ok(dup.nu===1&&dup.add===0&&dup.pops===1,
+   'FT24: there is one New ritual press on the page and one pop-up, and no second builder anywhere, '+JSON.stringify(dup));
+  /* Cancel writes nothing and leaves nothing behind: a day and a place
+     picked, Cancel, and the next New ritual opens clean */
+  const open=await pg.evaluate(async()=>{const w=()=>new Promise(r=>setTimeout(r,200)), P=()=>document.getElementById('rit9pop');
+   const p0=ritPlans().length;
+   P().querySelector('[data-act="r9-pd"][data-id="2"]').click(); await w();
+   P().querySelector('#ritwhere').value='the car'; P().querySelector('#ritwhere').dispatchEvent(new Event('input',{bubbles:true}));
+   const picked=P().querySelectorAll('[data-act="r9-pd"][aria-pressed="true"]').length;
+   P().querySelector('.r9-ghost[data-act="r9-shut"]').click(); await w();
+   const gone=!P(), wrote=ritPlans().length!==p0, focus=(document.activeElement||{}).id;
+   document.getElementById('ritnew').click(); await w();
+   const again={days:P().querySelectorAll('[data-act="r9-pd"][aria-pressed="true"]').length, where:P().querySelector('#ritwhere').value};
+   P().querySelector('.r9-scrim').dispatchEvent(new MouseEvent('click',{bubbles:true})); await w();
+   return {picked, gone, wrote, focus, again, scrim:!P()};});
+  ok(open.picked===1&&open.gone&&!open.wrote&&open.focus==='ritnew'&&open.again.days===0&&open.again.where===''&&open.scrim,
+   'FT24: Cancel shuts the pop-up with nothing written and nothing kept for next time, and a press on the scrim shuts it too, '+JSON.stringify(open));
+  /* on a record whose calls are longer, no practice is called twice at one
+     seat and none that is already running is called again */
   await pg.evaluate(()=>{loadP(PEOPLE.findIndex(x=>x.nm==='James')); RIT.sel={}; RIT.order=[]; RIT.add=false; RIT.edit=null; setTab(TAB.RITUAL); ritRender();});
   await pg.waitForTimeout(250);
-  const jm=await pg.evaluate(async()=>{const L=document.getElementById('lcol');
-   /* the seats left the card's face for its pop-up, 21 November, so they
-      are read off the card's own row in RIT.sug */
-   const cards=[...document.querySelectorAll('#rit .rv-sg1')].map(c=>({nm:c.querySelector('.rv-sgn').textContent,
-    tags:RIT.sug[+c.getAttribute('data-i')].seats.join('/'), why:RIT.sug[+c.getAttribute('data-i')].why.slice()}));
-   const rel=(RIT.sug||[]).map(x=>x.rel!=null);
-   const b=document.querySelector('#rit .rv-week'), s=document.querySelector('#rit .rv-sug');
-   const under=!!(b&&s)&&s.getBoundingClientRect().top>=b.getBoundingClientRect().bottom-1;
-   const t=L.querySelector('.rv-tile[data-act="pick"]'); if(t)t.click(); await new Promise(r=>setTimeout(r,250));
-   const twice=(RIT.sug||[]).filter(x=>x.rel==null&&RIT.sel[x.k]).map(x=>x.p.nm);
-   RIT.sel={}; RIT.order=[]; ritRender();
-   return {cards, rel, underBuilder:under, twice};});
-  const pairs=jm.cards.map(c=>c.nm+'@'+c.tags), both=jm.cards.filter(c=>c.why.length>1);
-  ok(jm.cards.length>1&&new Set(pairs).size===pairs.length&&jm.underBuilder&&jm.twice.length===0,
-   'FT24: no practice is offered twice at one seat or a second time while the builder holds it, and Called for stays under the week, '+JSON.stringify(jm));
-  ok(both.length>0&&both.every(c=>/^You hold .+ release schedule/.test(c.why[c.why.length-1]))&&jm.rel[jm.cards.indexOf(both[0])]===true,
-   'FT24: a seat that carries the most and holds a place is one card with both reasons, and it starts the schedule for that place, '+JSON.stringify({both,rel:jm.rel}));
-  /* editing an existing ritual is a different job, and Suggested steps aside */
+  const jm=await pg.evaluate(()=>{const rows=[...document.querySelectorAll('#flowleft .r9-sug [data-act="r9-bank"]')];
+   const cards=rows.map(b=>{const x=RIT.sug[+b.getAttribute('data-id')]; return {nm:x.p.nm, k:x.k, tags:x.seats.join('/'), rel:x.rel};});
+   const st=ritRead(), running=st.act.map(p=>ritKey(p.steps));
+   return {cards, n:RIT.sug.length, twice:cards.filter(c=>running.indexOf(c.k)>=0).map(c=>c.nm),
+    rel:cards.filter(c=>c.rel!=null).length, relRows:document.querySelectorAll('#flowleft [data-act="r9-rel"].r9-pl').length,
+    relWant:Math.min(3,(typeof relQueueOf==='function'?relQueueOf(3):[]).length), allRel:ritSuggest(st).filter(x=>x.rel!=null).length};});
+  const pairs=jm.cards.map(c=>c.nm+'@'+c.tags);
+  /* more than one call between the two sections: a release schedule is a
+     Releases row since round 9, so the Rituals rows alone can be one */
+  ok(jm.cards.length>=1&&jm.cards.length+jm.relRows>1&&jm.cards.length===jm.n&&new Set(pairs).size===pairs.length&&jm.twice.length===0,
+   'FT24: no practice is called twice at one seat or while it is already running, and every call is a row, '+JSON.stringify(jm));
+  /* a call that carries a release schedule is the Releases section's: it
+     is not a Rituals row, and Releases names the places held, each with a +
+     that starts that release */
+  ok(jm.rel===0&&jm.allRel>0&&jm.relWant>0&&jm.relRows===jm.relWant,
+   'FT24: a call carrying a release schedule is not a Rituals row, and Releases carries the places held, each with its own +, '+JSON.stringify(jm));
+  /* editing an existing ritual is the same pop-up, titled Edit ritual, and
+     leaving it writes nothing */
   await fresh(); await pg.waitForTimeout(200);
   const ed=await pg.evaluate(async()=>{const k=PRACTICE.filter(p=>!p.tc)[0].k;
    ritStartPlan({steps:[k],band:'',track:'',days:7,when:'',where:''},'Started.'); RIT.sel={}; RIT.order=[]; RIT.add=false; ritRender();
-   const id=ritPlans()[0].id; ritEditOpen(id); await new Promise(r=>setTimeout(r,250));
-   const L=document.getElementById('lcol');
-   const during={edit:RIT.edit===id, sug:!!document.querySelector('#rit .rv-sug')};
-   const c=L.querySelector('[data-act="cancel"]'); if(c)c.click(); await new Promise(r=>setTimeout(r,250));
-   return {during, after:!!document.querySelector('#rit .rv-sug')};});
-  ok(ed.during.edit&&!ed.during.sug&&ed.after,'FT24: while a ritual is being edited Suggested steps aside, and comes back when the edit is left, '+JSON.stringify(ed));
+   const id=ritPlans()[0].id, before=JSON.stringify(ritPlans()); ritEditOpen(id); await new Promise(r=>setTimeout(r,250));
+   const P=document.getElementById('rit9pop');
+   const during={edit:!!P&&(P.querySelector('#r9pt')||{}).textContent==='Edit ritual', nm:P?P.querySelector('#ritname').value:'', want:ritPr(k).nm,
+    days:P?P.querySelectorAll('[data-act="r9-pd"][aria-pressed="true"]').length:0, save:P?P.querySelector('[data-act="r9-add"]').textContent.trim():''};
+   if(P)P.querySelector('.r9-ghost').click(); await new Promise(r=>setTimeout(r,250));
+   return {during, after:!document.getElementById('rit9pop')&&JSON.stringify(ritPlans())===before&&RIT.edit==null};});
+  ok(ed.during.edit&&ed.during.nm===ed.during.want&&ed.during.days===7&&ed.during.save==='Save'&&ed.after,
+   'FT24: editing a ritual opens the same pop-up titled Edit ritual, holding its practice and its days, and Cancel leaves the plan as it was, '+JSON.stringify(ed));
   await pg.evaluate(()=>{ritWrite(function(){CURP.rituals=[];return [];},null);});
   }catch(e){ok(false,'FT24: the group threw, '+String(e.message).split('\n')[0]);}
   ok(err.length===0,'FT24: no page errors, '+err.join(' | '));
@@ -1145,24 +992,27 @@ async function flowGate(browser,FILE,ok,booted){
   const err=[]; pg.on('pageerror',e=>err.push(e.message));
   await pg.goto(FILE,{waitUntil:'load'}); await booted(pg); await pg.waitForTimeout(400);
   try{
+  /* ROUND 9: the first paint's New ritual already names the practice
+     called for (rit9PopOpen), so one day picked and Add writes a real plan;
+     the same bug class as round SW, a first press that does nothing, held
+     on the pop-up */
   const r=await pg.evaluate(async()=>{
    loadP(0); CURP.rituals=[]; ritPlanPut([]); setTab(TAB.RITUAL);
    await new Promise(res=>setTimeout(res,300));
-   const save=document.getElementById('ritsave');
-   const draft0=ritDraft().length, enabled=!!save&&!save.disabled;
-   /* ritKey is the plan's own identity everywhere else in this file and the
-      product (ritKey, ui/ritual.js), so it is the signature read before and
-      after the press rather than a count, which a same-length swap could
-      pass by accident */
+   const called=ritRead().c.called, nu=document.getElementById('ritnew');
+   if(nu)nu.click(); await new Promise(res=>setTimeout(res,200));
+   const P=document.getElementById('rit9pop'), add=P&&P.querySelector('[data-act="r9-add"]');
+   const named=!!P&&!!called&&P.querySelector('#ritname').value===called.nm, enabled=!!add&&!add.disabled;
    const p0=ritPlans().map(p=>ritKey(p.steps));
-   if(save&&!save.disabled)save.click();
+   if(P){P.querySelector('[data-act="r9-pd"][data-id="'+ritWd(ritToday0())+'"]').click(); await new Promise(res=>setTimeout(res,150));
+    document.querySelector('#rit9pop [data-act="r9-add"]').click();}
    await new Promise(res=>setTimeout(res,300));
    const p1=ritPlans().map(p=>ritKey(p.steps));
-   return {hasSave:!!save, draft0, enabled, wrote:p1.length>p0.length&&p1.some(k=>p0.indexOf(k)<0), p0, p1};});
-  ok(r.hasSave&&r.draft0===1,
-   'FT4: a genuinely fresh page load, nothing active: the suggested practice is already picked, no press needed first, '+JSON.stringify(r));
-  ok(r.enabled,'FT4: and Start is not disabled on that same first paint, '+JSON.stringify(r));
-  ok(r.wrote,'FT4: pressing Start on that first paint writes a real plan, a new signature on the record, '+JSON.stringify(r));
+   return {hasPop:!!P, named, enabled, wrote:p1.length>p0.length&&p1.some(k=>p0.indexOf(k)<0)&&!!called&&p1.indexOf(called.k)>=0, p0, p1};});
+  ok(r.hasPop&&r.named,
+   'FT4: a genuinely fresh page load, nothing active: New ritual already names the practice called for, no typing needed first, '+JSON.stringify(r));
+  ok(r.enabled,'FT4: and Add to my week is not disabled on that same first paint, '+JSON.stringify(r));
+  ok(r.wrote,'FT4: one day picked and Add on that first paint writes that practice as a real plan, a new signature on the record, '+JSON.stringify(r));
   }catch(e){ok(false,'FT4: the arrival group threw, '+String(e.message).split('\n')[0]);}
   ok(err.length===0,'FT4: no page errors on arrival, '+err.join(' | '));
   await pg.close();
@@ -1174,7 +1024,9 @@ async function flowGate(browser,FILE,ok,booted){
   await pg.goto(FILE,{waitUntil:'load'}); await booted(pg); await pg.waitForTimeout(400);
   try{
   const top=()=>pg.evaluate(()=>{const t=id=>Math.round(document.getElementById(id).getBoundingClientRect().top);
-   return {lcol:t('lcol'), rit:t('rit'), rcol:t('rcol'), sug:!!document.querySelector('#rit .rv-sug')};});
+   /* round 9: what is called for is the left rail's rows, the law of the
+      week the one call on a blank profile */
+   return {lcol:t('lcol'), rit:t('rit'), rcol:t('rcol'), sug:!!document.querySelector('#flowleft .r9-law')};});
   await pg.evaluate(()=>{loadP(0); CURP.rituals=[]; ritPlanPut([]); RIT.sel={}; RIT.order=[]; RIT.add=false; RIT.edit=null; setTab(TAB.RITUAL); ritRender();});
   await pg.waitForTimeout(400);
   const none=await top();
@@ -1184,7 +1036,7 @@ async function flowGate(browser,FILE,ok,booted){
   const one=await top();
   await pg.evaluate(()=>{ritWrite(function(){CURP.rituals=[];return [];},null);});
   ok(none.sug&&none.lcol<none.rit&&none.lcol<none.rcol&&one.rit<one.rcol&&one.rcol<one.lcol,
-   'FT24: @390 with nothing active the builder comes first and Called for is in the centre, and with one running the order is the ritual, the tracker, then new, '+JSON.stringify({none,one}));
+   'FT24: @390 with nothing active the left rail and its calls come first, and with one running the order is the ritual, the tracker, then new, '+JSON.stringify({none,one}));
   }catch(e){ok(false,'FT24: the phone group threw, '+String(e.message).split('\n')[0]);}
   await pg.close();
  }
@@ -1249,81 +1101,70 @@ async function flowGate(browser,FILE,ok,booted){
      information about it". What it is, what it is for and the record with it
      moved into the pop-up its name opens, so they are read there, the same
      counts worked out here; the face keeps its minutes and its two presses */
-  const sg=await pg.evaluate(()=>{const L=document.getElementById('rit');
-   return [...L.querySelectorAll('.rv-sg1')].map((c,i)=>{const x=RIT.sug[i], p=ritPr(x.k);
+  /* ROUND 9: the calls are the left rail's rows, each drawn off RIT.sug by
+     its index, and the name opens the same pop-up, read the same way */
+  const sg=await pg.evaluate(()=>{const L=document.getElementById('flowleft');
+   return [...L.querySelectorAll('.r9-sug')].map(c=>{const nb=c.querySelector('[data-act="r9-bank"]'), x=RIT.sug[+nb.getAttribute('data-id')], p=ritPr(x.k);
     ritBankOpen({t:'sug', x:x}); const sh=document.getElementById('sheet-card'), shT=sh.textContent;
     /* the record with this practice, counted here off the entries */
     const days=new Set(CURP.rituals.filter(e=>e.steps.indexOf(x.k)>=0&&e.done!==false).map(e=>pracDay(e.t))).size;
     const b=x.seats[0]||'', n=x.rel!=null?BY[x.rel]:(b?W.filter(h=>h.b===b&&h.cf&&h.sq>=4).sort((a,c)=>c.sq-a.sq)[0]:null);
     const cf=n&&n.cf?CHILD.find(f=>f.nm===n.cf):null;
-
     const btn=sel=>{const e=c.querySelector(sel); if(!e)return null; const r=e.getBoundingClientRect(); return [Math.round(r.width),Math.round(r.height)];};
-    /* a practice with no line prints none: the Truth Check's was cut on
-       4 November (engine/data/practice.js), and an empty box is not a line */
+    const sw=c.querySelector('.r9-sw'), cs=sw?getComputedStyle(sw):null;
     const R0={nm:p.nm, desc:(p.d?(sh.querySelector('.rv-pwhat')||{}).textContent===p.d:!sh.querySelector('.rv-pwhat'))&&!c.querySelector('.rv-sgd'),
      toward:cf?shT.indexOf('Toward '+cf.opp.toLowerCase())>=0:shT.indexOf('Toward ')<0,
-     /* and the chip and its own tooltip name one state, 18 November: a
-        practice run and never kept read Not tried yet on the chip and Kept on
-        0 days under it. Never run is Not tried yet, run and never kept is Not
-        kept yet, and a count is printed only for a kept day */
+     /* the chip and its own tooltip name one state, 18 November */
      rec:(()=>{const runs=ritPlans().filter(q=>q.steps.indexOf(x.k)>=0).length;
       const want=days?'Kept '+days+(days===1?' day':' days'):runs?'Not kept yet':'Not tried yet';
       const rc=[...sh.querySelectorAll('.rv-kch')].find(e=>e.textContent===want), tip=rc?rc.getAttribute('data-tip')||'':'';
       return !!rc&&!/Kept on 0 days/.test(sh.innerHTML)&&(days?/^Kept on /.test(tip):tip.indexOf(want)===0);})(),
      tips:[...sh.querySelectorAll('.rv-pchips .rv-kch')].every(e=>(e.getAttribute('data-tip')||'').length>20),
-     add:btn('[data-act="sug"]'), save:btn('[data-act="sug-save"]'), drop:btn('[data-act="sug-x"]'),
-     /* SV16, his words: "2 minutes". Add and Dismiss are a green and a red
-        square since D-4, named by aria-label (FT27), and Save is in the
-        pop-up the name opens, read below */
-     words:[(c.querySelector('.rv-sgm')||{}).textContent], min:p.min,
-     /* and flat: one opaque fill, nothing outlined, his "flat solid color
-        background". Read off the computed style, not the stylesheet */
-     flat:(()=>{const cs=getComputedStyle(c), bg=cs.backgroundColor, a=/rgba\([^)]*,\s*([\d.]+)\)$/.exec(bg);
-      return (!a||+a[1]===1)&&!/gradient/.test(cs.backgroundImage)&&(cs.borderTopColor==='rgba(0, 0, 0, 0)'||cs.borderTopWidth==='0px')&&cs.boxShadow==='none';})(),
+     /* Dismiss and Save are the pop-up's, never the row's */
+     inPop:!!sh.querySelector('[data-sh="bsave"]')&&!!sh.querySelector('[data-sh="bdrop"]'),
+     add:btn('[data-act="r9-sugadd"]'), save:btn('[data-act="sug-save"],[data-sh="bsave"]'), drop:btn('[data-act="sug-x"],[data-sh="bdrop"]'),
+     words:[(c.querySelector('.r9-mn')||{}).textContent], min:p.min,
+     /* the kind's swatch is one flat disc: no outline, no gradient */
+     flat:!!cs&&!/gradient/.test(cs.backgroundImage)&&cs.boxShadow==='none'&&(cs.borderTopWidth==='0px'||cs.borderTopStyle==='none'),
      noRate:!/%|\brate\b|\bscore\b/i.test(c.innerText)};
     sheetShut(); RIT.pop=null; return R0;});});
   ok(sg.length>0&&sg.every(c=>c.desc&&c.toward&&c.rec&&c.tips&&c.noRate),
-   'FT29: '+tag+'each suggestion\'s pop-up shows what the practice is, what it is for when a held place gives it one, and your own record with it, counted here, with no rate, '+JSON.stringify(sg));
-  ok(sg.length>0&&sg.every(c=>JSON.stringify(c.words)===JSON.stringify([c.min+(c.min===1?' minute':' minutes')])&&c.flat),
-   'FT29: '+tag+'each card says its minutes as minutes and is one flat opaque fill with nothing outlined, '+JSON.stringify(sg.map(c=>[c.words,c.flat])));
-  ok(sg.every(c=>[c.add,c.drop].every(b=>b&&b[0]>=44&&b[1]>=44)&&c.save===null),
-   'FT29: '+tag+'every card carries Add and Dismiss, each at least 44 by 44, and Save is not on the face, '+JSON.stringify(sg.map(c=>[c.add,c.save,c.drop])));
-  const ans=await pg.evaluate(async()=>{const L=document.getElementById('rit'), w=()=>new Promise(r=>setTimeout(r,250));
-   const names=()=>[...L.querySelectorAll('.rv-sug .rv-sg1 .rv-sgn')].map(x=>x.textContent);
-   const shelf=()=>[...L.querySelectorAll('.rv-saved .rv-sv1 .rv-sgn')].map(x=>x.textContent);
+   'FT29: '+tag+'each call\'s pop-up shows what the practice is, what it is for when a held place gives it one, and your own record with it, counted here, with no rate, '+JSON.stringify(sg));
+  ok(sg.length>0&&sg.every(c=>JSON.stringify(c.words)===JSON.stringify([c.min+' min'])&&c.flat),
+   'FT29: '+tag+'each row says its minutes as a value and its kind is one flat swatch with nothing outlined, '+JSON.stringify(sg.map(c=>[c.words,c.flat])));
+  ok(sg.every(c=>c.add&&c.add[0]>=44&&c.add[1]>=44&&c.save===null&&c.drop===null&&c.inPop),
+   'FT29: '+tag+'every row carries Add at least 44 by 44, and Save and Dismiss are in its pop-up and not on the row, '+JSON.stringify(sg.map(c=>[c.add,c.save,c.drop,c.inPop])));
+  const ans=await pg.evaluate(async()=>{const L=document.getElementById('flowleft'), w=()=>new Promise(r=>setTimeout(r,250));
+   const names=()=>[...L.querySelectorAll('.r9-sug [data-act="r9-bank"]')].map(b=>RIT.sug[+b.getAttribute('data-id')].p.nm);
+   const shelf=()=>[...L.querySelectorAll('.r9-svd .r9-rnm')].map(x=>x.textContent);
    const said=()=>(document.getElementById('status')||{}).textContent||'';
+   const pop=async i=>{L.querySelector('.r9-sug [data-act="r9-bank"][data-id="'+i+'"]').click(); await w();};
    const out={n0:names()};
-   /* Dismiss first, while there is a card to dismiss */
-   const nm1=names()[0]; L.querySelector('[data-act="sug-x"][data-i="0"]').click(); await w();
-   out.drop={gone:names().indexOf(nm1)<0, back:!!L.querySelector('[data-act="sug-back"]')};
-   L.querySelector('[data-act="sug-back"]').click(); await w(); out.drop.again=names().indexOf(nm1)>=0;
-   /* dismissed again, and the Put back offer spent the way any other press
-      spends it, so the foot of the list offers them all back */
-   L.querySelector('[data-act="sug-x"][data-i="0"]').click(); await w(); RIT.sgGone=null; ritRender();
-   out.drop.all=!!L.querySelector('[data-act="sug-all"]');
-   if(out.drop.all){L.querySelector('[data-act="sug-all"]').click(); await w(); out.drop.allBack=names().indexOf(nm1)>=0;}
-   /* Save is in the pop-up the name opens, since D-4 */
-   const nm0=names()[0]; L.querySelector('[data-act="bank"][data-i="0"]').click(); await w();
+   /* Dismiss first, in the pop-up, while there is a call to dismiss */
+   const nm1=names()[0]; await pop(0); document.querySelector('#sheet-card [data-sh="bdrop"]').click(); await w(); sheetShut(); RIT.pop=null; ritRender();
+   out.drop={gone:names().indexOf(nm1)<0, back:!!L.querySelector('[data-act="sug-all"]')};
+   if(out.drop.back){L.querySelector('[data-act="sug-all"]').click(); await w();}
+   out.drop.again=names().indexOf(nm1)>=0; out.drop.spent=!L.querySelector('[data-act="sug-all"]');
+   /* Save is in the pop-up the name opens */
+   const nm0=names()[0]; await pop(0);
    out.saveIn=!document.getElementById('sheet').hidden&&!!document.querySelector('#sheet-card [data-sh="bsave"]');
-   document.querySelector('#sheet-card [data-sh="bsave"]').click(); await w();
-   out.save={said:said(), gone:names().indexOf(nm0)<0, shelf:shelf(), stored:JSON.parse(STORE.get('atuned-ritual-more'))[CURP.id].save.length,
-    head:(L.querySelector('.rv-saved .rv-h')||{}).textContent};
+   document.querySelector('#sheet-card [data-sh="bsave"]').click(); await w(); sheetShut(); RIT.pop=null;
+   out.save={said:said(), gone:names().indexOf(nm0)<0, shelf:shelf(), stored:JSON.parse(STORE.get('atuned-ritual-more'))[CURP.id].save.length};
    ritRender(); out.save.kept=shelf().indexOf(nm0)>=0;
-   const r0=CURP.rituals.length; L.querySelector('[data-act="sv-add"][data-i="0"]').click(); await w();
+   const r0=CURP.rituals.length; L.querySelector('[data-act="sv-add"][data-id="0"]').click(); await w();
    out.add={said:said(), plan:ritPlans().some(p=>ritName(p.steps)===nm0&&ritActive(p,ritToday0())&&p.days===7), shelf:shelf(), r:CURP.rituals.length-r0};
    return out;});
-  ok(ans.saveIn&&/^Saved\. .+ waits under Saved until you add it\.$/.test(ans.save.said)&&ans.save.gone&&ans.save.kept&&ans.save.stored===1
-    &&ans.save.head==='Saved',
-   'FT29: '+tag+'Save takes it off Called for, puts it under Saved, keeps it across a repaint, and says so, '+JSON.stringify(ans.save));
-  ok(ans.drop&&ans.drop.gone&&ans.drop.back&&ans.drop.again&&ans.drop.all&&ans.drop.allBack,
-   'FT29: '+tag+'Dismiss takes it off with Put back in the same place, and Bring back dismissed returns every one, '+JSON.stringify(ans.drop));
+  ok(ans.saveIn&&/^Saved\. .+ waits in Rituals until you add it\.$/.test(ans.save.said)&&ans.save.gone&&ans.save.kept&&ans.save.stored===1,
+   'FT29: '+tag+'Save takes it off the calls, keeps it as a saved row in Rituals across a repaint, and says so, '+JSON.stringify(ans.save));
+  ok(ans.drop&&ans.drop.gone&&ans.drop.back&&ans.drop.again&&ans.drop.spent,
+   'FT29: '+tag+'Dismiss takes it off, Bring back dismissed returns every one, and the offer goes once there is nothing to bring back, '+JSON.stringify(ans.drop));
   ok(/^(Started|Set)\./.test(ans.add.said)&&ans.add.plan&&ans.add.shelf.length===0,
-   'FT29: '+tag+'Add from Saved starts it each day for a week and it leaves the shelf, '+JSON.stringify(ans.add));
+   'FT29: '+tag+'Add on a saved row starts it each day for a week and it leaves the saved rows, '+JSON.stringify(ans.add));
   const we=await pg.evaluate(()=>{loadP(PEOPLE.findIndex(x=>x.nm==='James')); setTab(TAB.RITUAL); ritRender();
-   const n=document.querySelector('#rit [data-act="bank"]'); if(n)n.click();
+   const n=document.querySelector('#flowleft .r9-sug [data-act="r9-bank"]'); if(n)n.click();
    const b=document.querySelector('#sheet-card [data-sh="bsave"]'); if(b)b.click();
    const r={said:(document.getElementById('status')||{}).textContent||'', btn:!!b};
-   loadP(0); setTab(TAB.RITUAL); ritRender(); return r;});
+   sheetShut(); RIT.pop=null; loadP(0); setTab(TAB.RITUAL); ritRender(); return r;});
   ok(we.btn&&/worked example, so nothing was saved/.test(we.said),'FT29: '+tag+'on a worked example the answer is refused by name, '+JSON.stringify(we));
 
   /* ---- FT30: the week, and Today under it ----
@@ -1335,19 +1176,23 @@ async function flowGate(browser,FILE,ok,booted){
      the Goal and the challenges, the week is under it, and the affirmations
      and their said rings open from the first row under Called for into their
      pop-up, so they are read there; the order of the lines is unchanged */
+  /* ROUND 9: the centre leads with the three challenge tiles and then the
+     week, no Today card and no view switch; the affirmations are a row in
+     the left rail's Rituals that opens their pop-up, the same lines in the
+     same order */
   const gl=await pg.evaluate(async()=>{ritRender();
-   const six=document.querySelector('#rit .rv-six');
-   document.querySelector('#rit .rv-affc [data-act="aff-set"]').click(); await new Promise(r=>setTimeout(r,150));
+   const inn=document.querySelector('#rit .r9-in'), kids=inn?[...inn.children].map(e=>e.classList[0]):[];
+   document.querySelector('#flowleft .r9-rowb[data-act="aff-set"]').click(); await new Promise(r=>setTimeout(r,150));
    const af=[...document.querySelectorAll('#sheet-card .rv-ptk .rv-ptq')].map(x=>x.textContent);
    sheetShut(); RIT.pop=null;
-   const ch=[...document.querySelectorAll('#rit .rv-tchal [data-act="chal-set"]')].map(x=>x.textContent);
+   const ch=[...document.querySelectorAll('#rit .r9-tile .r9-tnm')].map(x=>x.textContent);
    return {views:document.querySelectorAll('#rit [data-act="gview"]').length, today:!!document.querySelector('#rit .rv-goals,#rit .rv-act'),
-    week:!!six&&six.children[0].classList.contains('rv-top')&&six.children[1].classList.contains('rv-week'),
+    week:kids.indexOf('r9-tiles')>=0&&kids.indexOf('r9-tiles')<kids.indexOf('r9-wh'),
     af, ch, pairs:CURP.avatar.pairs.map(p=>p.be).reverse()};});
   const wantAf=gl.pairs.map(b=>'"'+b+'"');
   ok(gl.views===0&&!gl.today&&gl.week&&gl.af.length===3
-    &&JSON.stringify(gl.af.slice(0,2))===JSON.stringify(wantAf)&&gl.ch.length>=1,
-   'FT30: '+tag+'the top row then the week lead the centre with no Today card and no view switch; the affirmations\' pop-up holds three lines with your own avatar lines first, newest first, and the challenges are tiles, '+JSON.stringify(gl));
+    &&JSON.stringify(gl.af.slice(0,2))===JSON.stringify(wantAf)&&gl.ch.length===3,
+   'FT30: '+tag+'the challenge tiles then the week lead the centre with no Today card and no view switch; the affirmations\' pop-up holds three lines with your own avatar lines first, newest first, and the three challenges are tiles, '+JSON.stringify(gl));
   const sd=await pg.evaluate(async()=>{const r0=CURP.rituals.length, k0=ladderRead(CURP,Date.now()).streak.run, w=()=>new Promise(r=>setTimeout(r,250));
    ritBankOpen({t:'aff'}); const b=()=>document.querySelector('#sheet-card [data-sh="said"]');
    b().click(); await w();
@@ -1395,23 +1240,20 @@ async function flowGate(browser,FILE,ok,booted){
        on its Sunday, and the Sunday of the walk opens the next week. The
        stored weekday, wd and the page's ritWd, is still Monday 0 and is held
        to i above, because every saved plan's on list is written in it. */
-    const col=(wd+1)%7, k=document.querySelector('#rit .rv-week .rv-wkg'), sun=today-col;
-    const cols=[...k.querySelectorAll(':scope>.rv-wd1')];
+    /* ROUND 9: the grid's cells carry their day in data-d, so a day's
+       rituals are every block in that day's cells, whatever time row */
+    const col=(wd+1)%7, sun=today-col;
     const want=[0,1,2,3,4,5,6].map(i=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][i]+new Date((sun+i)*DAY+off+12*3600000).getDate());
-    /* SV17: a sash names its ritual in data-nm, and a heavy day's rest is on its +N */
-    const names=c=>[...c.querySelectorAll('button.rv-wch[data-nm]')].map(b=>b.getAttribute('data-nm'))
-     .concat([...c.querySelectorAll('.rv-wmore')].flatMap(m=>m.getAttribute('data-more').split(';').map(x=>x.split('|')[0])));
-    const setOn=cols.map((c,i)=>names(c).some(n=>n==='Box Breathing')?i:-1).filter(i=>i>=0);
-    /* the Today list is gone, 21 November: the rituals due today are read in
-       today's column of the week, and none that is not due is there */
-    const nowNames=names(cols[col]).sort();
+    const names=d=>[...document.querySelectorAll('#rit .r9-cell[data-d="'+d+'"] .r9-bk')].map(b=>b.textContent);
+    const setOn=[0,1,2,3,4,5,6].filter(i=>names(sun+i).some(n=>n==='Box Breathing'));
+    const nowNames=names(today).sort(), heads=[...document.querySelectorAll('#rit .r9-dh')];
     return {page:new Date().toDateString(), pwd:ritWd(ritToday0()), wd, col, run:run.length, due, rest, nowNames,
-     heads:cols.map(c=>c.querySelector('.rv-wdh').textContent), want, now:cols.findIndex(c=>c.classList.contains('rv-now')), setOn};});
+     heads:heads.map(c=>c.textContent), want, now:heads.findIndex(c=>c.classList.contains('r9-now')), setOn};});
    seen.push(d.page);
    ok(d.wd===i&&d.pwd===i,
     'FT30: '+tag+'the clock is on '+WDF[i]+' for the page and for this test alike, '+JSON.stringify({page:d.page,pwd:d.pwd,wd:d.wd}));
    ok(d.due.length>0&&d.due.every(n=>d.nowNames.indexOf(n)>=0)&&d.rest.every(n=>d.nowNames.indexOf(n)<0),
-    'FT30: '+tag+'on '+WDF[i]+' today\'s column holds every ritual due today and none that is not, '
+    'FT30: '+tag+'on '+WDF[i]+' today\'s cells hold every ritual due today and none that is not, '
     +JSON.stringify({page:d.page,run:d.run,due:d.due,rest:d.rest,now:d.nowNames}));
    ok(JSON.stringify(d.heads)===JSON.stringify(d.want)&&d.now===d.col&&JSON.stringify(d.setOn)===JSON.stringify([2,4,6]),
     'FT30: '+tag+'on '+WDF[i]+' the week is a calendar week, Sunday first with each date and today marked, and a ritual set for Tuesday, Thursday and Saturday is under those three days and no other, '+JSON.stringify(d));
@@ -1439,42 +1281,46 @@ async function flowGate(browser,FILE,ok,booted){
      out.add(n+'|'+(x.done!==false?'done':(d<today?'miss':'plan')));});
     plans.forEach(p=>{const n=nm(p.steps); if(seen.has(n)||!covers(p,d))return; out.add(n+'|'+(d<today?'miss':(d===today?'plan':'ahead')));});
     return [...out].sort();};
-   const card=()=>document.querySelector('#rit .rv-week');
-   /* SV17: a sash carries its name in data-nm and its state in its class, and
-      a day past three carries the rest on its +N as name|state pairs */
-   const read=()=>[...card().querySelectorAll('.rv-wkg>.rv-wd1')].map(c=>[...c.querySelectorAll('button.rv-wch[data-nm]')]
-    .map(e=>e.getAttribute('data-nm')+'|'+e.className.match(/rv-wch-(\w+)/)[1])
-    .concat([...c.querySelectorAll('.rv-wmore')].flatMap(m=>m.getAttribute('data-more').split(';'))).sort());
+   /* ROUND 9: a block carries its name as its text and its state in its
+      class, and a day is every block in its cells (data-d). Every block is
+      drawn: there is no +N, so nothing is read off a fold */
+   const card=()=>document.querySelector('#rit .r9-in');
+   const read=sun=>[0,1,2,3,4,5,6].map(i=>[...document.querySelectorAll('#rit .r9-cell[data-d="'+(sun+i)+'"] .r9-bk')]
+    .map(e=>e.textContent+'|'+e.className.match(/r9-(done|plan|ahead|miss)/)[1]).sort());
    const press=async d=>{const b=card().querySelector('[data-act="wk"][data-d="'+d+'"]'); if(!b||b.disabled)return false; b.click(); await w(); return true;};
-   /* SV24: the week opens on its Sunday. wd stays Monday 0 above, because
-      it is the coverage rule's stored weekday and not a column */
    const mon0=today-(wd(today)+1)%7, rs=Math.min(...CURP.rituals.map(x=>dk(x.t)),...plans.map(p=>dk(p.from)));
    const out={weeks:[], bad:[]};
-   const check=()=>{const mon=mon0+7*RIT.wk, got=read();
-    const range=card().querySelector('.rv-wkr').textContent;
-    const f=d=>new Date(d*DAY+off+12*3600000).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
-    const ok1=range===f(mon)+' to '+f(mon+6)&&got.length===7&&got.every((g,i)=>JSON.stringify(g)===JSON.stringify(want(mon+i)));
-    out.weeks.push(RIT.wk); if(!ok1)out.bad.push({wk:RIT.wk, range, got, want:[0,1,2,3,4,5,6].map(i=>want(mon+i))});
+   /* the range in words, "22 to 28 February", the month once unless the
+      week crosses one, worked out here */
+   const mo=d=>new Date(d*DAY+off+12*3600000).toLocaleDateString('en-GB',{month:'long'}), dt=d=>new Date(d*DAY+off+12*3600000).getDate();
+   const check=()=>{const mon=mon0+7*RIT.wk, got=read(mon);
+    const range=card().querySelector('.r9-date').textContent, wantR=dt(mon)+(mo(mon)!==mo(mon+6)?' '+mo(mon):'')+' to '+dt(mon+6)+' '+mo(mon+6);
+    const ok1=range===wantR&&got.length===7&&got.every((g,i)=>JSON.stringify(g)===JSON.stringify(want(mon+i)));
+    out.weeks.push(RIT.wk); if(!ok1)out.bad.push({wk:RIT.wk, range, wantR, got, want:[0,1,2,3,4,5,6].map(i=>want(mon+i))});
     return got;};
-   ritRender(); check(); out.home={zero:RIT.wk===0, back0:!!card().querySelector('[data-act="wk"][data-d="0"]')};
+   ritRender(); check(); out.home={zero:RIT.wk===0, now:!!card().querySelector('.r9-dh.r9-now')};
    let n=0; while(await press(1)){check(); n++; if(n>20)break;}
-   out.ahead=n; out.fwdOff=card().querySelector('[data-act="wk"][data-d="1"]').disabled;
-   out.backHere=!!card().querySelector('[data-act="wk"][data-d="0"]');
-   await press(0); out.home2={zero:RIT.wk===0, now:!!card().querySelector('.rv-wd1.rv-now')};
+   out.ahead=n; out.fwdOff=card().querySelector('[data-act="wk"][data-d="1"]').disabled; out.away=!card().querySelector('.r9-dh.r9-now');
+   for(let j=0;j<n;j++)await press(-1);
+   out.home2={zero:RIT.wk===0, now:!!card().querySelector('.r9-dh.r9-now')};
    n=0; while(await press(-1)){check(); n++; if(n>40)break;}
    out.behind=n; out.backOff=card().querySelector('[data-act="wk"][data-d="-1"]').disabled;
    out.firstHasStart=mon0+7*RIT.wk<=rs&&rs<=mon0+7*RIT.wk+6;
    setTab(TAB.FIELD); await w(); setTab(TAB.RITUAL); await w();
-   out.reopen={zero:RIT.wk===0, now:!!card().querySelector('.rv-wd1.rv-now')};
-   /* a day with nothing set is the house dash, never a sentence */
-   out.dash=[...card().querySelectorAll('.rv-wd1')].filter(c=>!c.querySelector('.rv-wch')).every(c=>(c.querySelector('.rv-wd0')||{}).textContent==='–');
+   out.reopen={zero:RIT.wk===0, now:!!card().querySelector('.r9-dh.r9-now')};
+   /* a day with nothing set is empty cells: no block and no sentence */
+   out.dash=[...card().querySelectorAll('.r9-cell')].filter(c=>!c.querySelector('.r9-bk')).every(c=>c.textContent.trim()==='');
+   out.arrows=[...card().querySelectorAll('[data-act="wk"]')].map(b=>[b.getAttribute('aria-label'),Math.round(b.getBoundingClientRect().width),Math.round(b.getBoundingClientRect().height)]);
    return out;});
   ok(cy.bad.length===0&&cy.weeks.length===cy.ahead+cy.behind+1,
    'FT34: '+tag+'every week the arrows reach, '+cy.weeks.length+' of them, prints its own dates and each day carries exactly the rituals worked out here, by name and state, '+JSON.stringify(cy.bad.slice(0,2)));
-  ok(cy.home.zero&&!cy.home.back0&&cy.ahead===4&&cy.fwdOff&&cy.backHere&&cy.home2.zero&&cy.home2.now,
-   'FT34: '+tag+'forward stops at four weeks, This week is offered only while away and brings today back, '+JSON.stringify(cy));
+  /* ROUND 9: the comp's two arrows are the whole control; there is no This
+     week press, so coming back is the arrows, step by step, to today */
+  ok(cy.home.zero&&cy.home.now&&cy.ahead===4&&cy.fwdOff&&cy.away&&cy.home2.zero&&cy.home2.now
+    &&JSON.stringify(cy.arrows.map(a=>a[0]))===JSON.stringify(['Week before','Week after']),
+   'FT34: '+tag+'forward stops at four weeks, today\'s pill leaves with the week and comes back with it, and the two arrows are named, '+JSON.stringify(cy));
   ok(cy.behind>0&&cy.backOff&&cy.firstHasStart&&cy.reopen.zero&&cy.reopen.now&&cy.dash,
-   'FT34: '+tag+'back stops at the week the record starts, leaving Flow and coming back opens on this week, and an empty day is a dash, '+JSON.stringify(cy));
+   'FT34: '+tag+'back stops at the week the record starts, leaving Flow and coming back opens on this week, and an empty day is empty, no sentence, '+JSON.stringify(cy));
 
   /* ---- FT33, round RB: a worked example runs rituals, and the page reads them ----
      engine/ritex.js builds each example's plans and days with its own copy of
@@ -1490,12 +1336,12 @@ async function flowGate(browser,FILE,ok,booted){
     /* SV16: the week is its own card and always drawn, so "opens on the
        week" is every running ritual found under a day of this week that it
        covers */
-    const mon=st.today-ritWc(st.today), names=new Set([...document.querySelectorAll('#rit .rv-week button.rv-wch[data-nm]')].map(b=>b.getAttribute('data-nm'))
-     .concat([...document.querySelectorAll('#rit .rv-week .rv-wmore')].flatMap(m=>m.getAttribute('data-more').split(';').map(x=>x.split('|')[0]))));
+    /* round 9: a block's name is its text */
+    const mon=st.today-ritWc(st.today), names=new Set([...document.querySelectorAll('#rit .r9-bk')].map(b=>b.textContent));
     const thisWk=st.act.filter(q=>[0,1,2,3,4,5,6].some(i=>ritCovers(q,mon+i)));
     out[nm]={plans:st.plans.length, act:st.act.length, page, eng:R?{k:R.kept,m:R.missed}:null,
-     week:thisWk.length>0&&thisWk.every(q=>names.has(ritName(q.steps))), today:!!document.querySelector('#rit .rv-week .rv-wd1.rv-now'),
-     due:document.querySelectorAll('#rit .rv-week .rv-wd1.rv-now button.rv-wch').length};});
+     week:thisWk.length>0&&thisWk.every(q=>names.has(ritName(q.steps))), today:!!document.querySelector('#rit .r9-dh.r9-now'),
+     due:document.querySelectorAll('#rit .r9-cell.r9-now .r9-bk').length};});
    loadP(0); setTab(TAB.RITUAL); ritRender(); return out;});
   ok(['Derek','Diane','Ana'].every(n=>{const x=ex[n]; return x.plans>0&&x.act>0&&x.eng&&x.page.k===x.eng.k&&x.page.m===x.eng.m&&x.week&&x.today;})
     &&new Set(['Derek','Diane','Ana'].map(n=>JSON.stringify(ex[n].page))).size===3,
@@ -1511,94 +1357,59 @@ async function flowGate(browser,FILE,ok,booted){
      anyone who has started nothing */
   const none=await pg.evaluate(()=>{loadP(PEOPLE.findIndex(x=>x.nm==='James')); CURP.rituals=[]; RIT_EX[CURP.id]=[];
    setTab(TAB.RITUAL); ritRender(); const st=ritRead();
-   const r={plans:st.plans.length, chips:document.querySelectorAll('#rit .rv-week .rv-wch').length,
-    dashes:document.querySelectorAll('#rit .rv-week .rv-wd0').length};
+   const r={plans:st.plans.length, chips:document.querySelectorAll('#rit .r9-bk').length,
+    empty:(document.querySelector('#rit .r9-empty')||{}).textContent||'', heads:document.querySelectorAll('#rit .r9-dh').length};
    delete PROF_BY.James; loadP(0); setTab(TAB.RITUAL); ritRender(); return r;});
-  ok(none.plans===0&&none.chips===0&&none.dashes===7,'FT33: '+tag+'a record with nothing running draws the week as seven empty days, '+JSON.stringify(none));
+  ok(none.plans===0&&none.chips===0&&none.heads===7&&none.empty==='Nothing on this week. Press New ritual to add one.',
+   'FT33: '+tag+'a record with nothing running draws the week\'s seven days with no block and says what puts one there, '+JSON.stringify(none));
 
   /* ---- FT31: the content is real, and says where it came from ---- */
+  /* ROUND 9, ruling 278 and the handshake: the three challenges are the
+     Compass's, three laws in their own flat colours, not the saboteurs a
+     reading names (ritChallengeSab is kept, retired). Each carries its law's
+     own recipe as what to do, from the Compass, and says who it answers. */
   const ct=await pg.evaluate(()=>{const miss=CHILD.filter(c=>!AFFIRM[c.nm]||!CHALLENGE[c.nm]).map(c=>c.nm);
    const lines=[].concat(Object.values(AFFIRM),Object.values(CHALLENGE).map(c=>c.act+' '+c.when));
    loadP(PEOPLE.findIndex(x=>x.nm==='James')); const r=compute();
-   const named=r.sabs.slice().sort((a,b)=>b.w-a.w).map(s=>s.nm.replace(/\s+overshot$/i,'').toLowerCase().replace(/-/g,' ')).filter(k=>SABDEF[k]);
-   const want=[...new Set(named)].slice(0,3).map(k=>SABDEF[k].i);
-   const got=ritChallenge({r}).map(c=>c.act);
+   const got=ritChallenge({r}), want=RIT9_CHAL.map(x=>({id:'st:'+x.k, nm:x.nm, col:x.col}));
+   const sabs=r.sabs.map(s=>s.nm.toLowerCase());
+   const rows=got.map(c=>({id:c.id, nm:c.nm, col:c.col, law:c.law, act:c.act, who:c.who,
+    recipe:(()=>{const R=recipeOf(c.id.slice(3)); return !!R&&String(c.act).length>10;})()}));
    loadP(0); setTab(TAB.RITUAL); ritRender();
-   /* an inferred saboteur, handed in by its name the way compute() names one:
-      the seat, then the agent noun for the fetter (INFER_NOUN) */
-   const noun=INFER_NOUN.Sad, inf=ritChallenge({r:{sabs:[{nm:'Root '+noun,w:5,parts:[W.find(n=>n.b==='Root')]}]}})
-    .map(c=>({nm:c.nm, act:c.act===CHALLENGE.Sad.act, who:c.who}));
-   return {miss, dash:lines.some(t=>/—|–/.test(t)), want, got, inf};});
+   return {miss, dash:lines.some(t=>/—|–/.test(t)), want, rows, sab:rows.some(c=>sabs.indexOf(String(c.nm).toLowerCase())>=0)};});
   ok(ct.miss.length===0&&!ct.dash,'FT31: every one of the nine axes has an affirmation and a challenge, and no line carries a dash, '+JSON.stringify(ct.miss));
-  ok(ct.want.length===3&&JSON.stringify(ct.got)===JSON.stringify(ct.want),
-   'FT31: a named saboteur\'s challenge is its own intervention from SABDEF, the heaviest three, '+JSON.stringify(ct));
-  /* THE ROWS AFTER THE FIRST ARE THE PLACES THE PERSON HOLDS, AND THEY ARE
-     NOT THE INFERRED ONE AGAIN. This asked for exactly one row, which was only
-     ever true because the QX seed held nothing at 4: ritChallenge appends a
-     row for each held place (ritHeld, ui/ritual.js) after the saboteurs it is
-     handed, and r here is handed in while ritHeld reads the live profile. The
-     seed's third story (see the QX seed above) holds the root on Fear, so a
-     second row, "Fear at the root", is the function doing its job. So the
-     handed in saboteur must be first and say it is inferred, and every row
-     after it must be a held place and must not repeat the Sad challenge the
-     first one already carries. */
-  ok(ct.inf.length>=1&&ct.inf[0].act&&/does not name/.test(ct.inf[0].who)&&/sadness at the root/.test(ct.inf[0].who)
-    &&ct.inf.slice(1).every(c=>!c.act&&/^a place you hold/.test(c.who)),'FT31: an inferred saboteur says it is one, and carries its fetter\'s challenge, '+JSON.stringify(ct.inf));
+  ok(JSON.stringify(ct.rows.map(c=>({id:c.id,nm:c.nm,col:c.col})))===JSON.stringify(ct.want)&&!ct.sab,
+   'FT31: the three challenges are the Compass\'s three laws, Expert communication, Self-love and Compassion of others, in their own flat colours, and none is a saboteur, '+JSON.stringify(ct));
+  ok(ct.rows.length===3&&ct.rows.every(c=>c.recipe&&!/—|–/.test(c.act)&&String(c.who||'').length>0&&String(c.law||'').length>0),
+   'FT31: each challenge carries its law\'s own recipe as what to do, with no dash, names its law, and says who it answers, '+JSON.stringify(ct.rows));
 
-  /* ---- FT32: success over time, his ten spans, and honest before the record starts ---- */
+  /* ---- FT32, ROUND 9: the span is Last 30 days ----
+     Success over time and its ten spans are not on the comp (ruling 278);
+     Last 30 days under Accountability is the one span, honest the same way:
+     a day before the record is never counted missed. Every count is worked
+     out here from the seed's days and plans. */
   const sx=await pg.evaluate(async()=>{const DAY=86400000, off=new Date().getTimezoneOffset()*60000, today=Math.floor((Date.now()-off)/DAY);
    const wd=d=>(new Date(d*DAY).getUTCDay()+6)%7, dk=t=>Math.floor((Date.parse(t)-off)/DAY);
    const plans=ritPlans(), doneD=new Set(CURP.rituals.filter(x=>x.done!==false).map(x=>dk(x.t)));
    const covers=(p,d)=>{const s=dk(p.from); if(d<s)return false; if(p.on&&p.on.indexOf(wd(d))<0)return false; if(p.days&&d>=s+p.days)return false; if(p.stop&&d>=dk(p.stop))return false; return true;};
-   const rs=Math.min(...CURP.rituals.map(x=>dk(x.t)),...plans.map(p=>dk(p.from)));
-   const back=(m,d)=>{if(d)return today-d+1; const t=new Date((today)*DAY+off+12*3600000); return dk(new Date(t.getFullYear(),t.getMonth()-m,t.getDate(),12).toISOString())+1;};
-   const spans=[['1y',12],['6m',6],['3m',3],['2m',2],['1m',1],['2w',0,14],['1w',0,7],['5d',0,5],['3d',0,3],['1d',0,1]];
-   /* 21 November, intended change: Success over time is in the right rail
-      under Accountability, its ten spans one dropdown, and one month draws
-      the thirty day cubes, read over those same thirty days (ritSuccessHtml) */
-   const sec=()=>document.querySelector('#flowside .rv-c-ana');
-   const pick=k=>{const e=sec().querySelector('select[data-act="rng"]'); e.value=k; e.dispatchEvent(new Event('change',{bubbles:true}));};
-   const out={chips:[...sec().querySelectorAll('select[data-act="rng"] option')].map(b=>b.textContent), rows:[]};
-   for(const [k,m,d0] of spans){
-    pick(k); await new Promise(r=>setTimeout(r,120));
-    const cube=k==='1m', d=cube?30:d0;
-    const t0=back(m,d); let kept=0, missed=0, pre=0;
-    for(let x=t0;x<=today;x++){if(x<rs){pre++;continue;} if(doneD.has(x)){kept++;continue;}
-     if(x<today&&plans.some(p=>covers(p,x)))missed++;}
-    /* 18 November, his words: "get rid of that kept, miss, practice, marks
-       earned, because you already have that in the upper right-hand panel".
-       The figures row is gone and held gone, so the span's kept and missed
-       days are read off its squares, a day a square, which the row only ever
-       summed */
-    if(cube){
-     /* the cubes draw no hatch: a day before the record is the empty socket,
-        never a miss, which is the same honesty */
-     const figs=[sec().querySelectorAll('.rv-cb-done').length, sec().querySelectorAll('.rv-cb-miss').length, sec().querySelectorAll('.rv-sfigs,.rv-fig').length];
-     out.rows.push({k, kept:figs[0]===kept, missed:figs[1]===missed&&figs[2]===0, pre:true, note:!/drawn blank/.test(sec().innerText),
-      cells:sec().querySelectorAll('.rv-cb:not(.rv-cb-ahead)').length===30, wide:true, want:[kept,missed,pre], figs});
-     continue;}
-    const figs=[sec().querySelectorAll('.rv-sc-done').length, sec().querySelectorAll('.rv-sc-miss').length, sec().querySelectorAll('.rv-sfigs,.rv-fig').length];
-    out.rows.push({k, kept:figs[0]===kept, missed:figs[1]===missed&&figs[2]===0, pre:sec().querySelectorAll('.rv-sc-pre').length===pre,
-     /* SV19: the paragraph that counted the days before the record aloud is
-        cut, his third tier text; the hatch is named by the key under the
-        grid, so the key is held here and the paragraph is held gone */
-     note:!/drawn blank/.test(sec().innerText)&&(!pre||/Before your record/.test(sec().querySelector('.rv-key').textContent)),
-     cells:sec().querySelectorAll('.rv-sc').length===today-t0+1, wide:!!sec().querySelector('.rv-syr')===(today-t0+1>62), want:[kept,missed,pre], figs});}
-   pick('1m');
-   /* James, not Marcus: since round RB Marcus runs a ritual (engine/ritex.js).
-      Since 4 November James runs one too, as every example does, so his
-      record is emptied in memory here to be the record with nothing on it,
-      and dropped after so the next load rebuilds it */
+   ritRender();
+   let kept=0, missed=0; for(let x=today-29;x<=today;x++){if(doneD.has(x)){kept++;continue;} if(x<today&&plans.some(p=>covers(p,x)))missed++;}
+   const S=document.querySelector('#flowside .r9-bxs');
+   const out={kept, missed, gotK:S.querySelectorAll('.r9-bx-done').length, gotM:S.querySelectorAll('.r9-bx-miss').length,
+    fig:+((document.querySelector('#flowside .r9-ac-miss b')||{}).textContent||'').replace(/\D+/g,'')||0,
+    spans:document.querySelectorAll('#flowside select[data-act="rng"],#flowside .rv-c-ana').length};
    loadP(PEOPLE.findIndex(x=>x.nm==='James')); CURP.rituals=[]; RIT_EX[CURP.id]=[]; setTab(TAB.RITUAL); ritRender();
-   out.empty=/Nothing on your record yet/.test(sec().innerText)&&sec().querySelectorAll('.rv-sc-done,.rv-sc-miss,.rv-cb-done,.rv-cb-miss').length===0;
+   const E=document.querySelector('#flowside .r9-bxs');
+   out.empty={none:E.querySelectorAll('.r9-bx-none').length, n:E.children.length,
+    figs:[...document.querySelectorAll('#flowside .r9-ac b')].map(b=>b.textContent)};
    delete PROF_BY.James; loadP(0); setTab(TAB.RITUAL); ritRender();
    return out;});
-  ok(JSON.stringify(sx.chips)===JSON.stringify(['1 year','6 months','3 months','2 months','1 month','2 weeks','1 week','5 days','3 days','1 day']),
-   'FT32: '+tag+'Success over time offers his ten spans in his order, '+JSON.stringify(sx.chips));
-  const badRow=sx.rows.filter(r=>!(r.kept&&r.missed&&r.pre&&r.note&&r.cells&&r.wide));
-  ok(badRow.length===0,
-   'FT32: '+tag+'every span counts the kept and missed days worked out here, a day a square, and a span reaching back before the record draws those days hatched, names the hatch in its key and no paragraph, and never counts them missed, '+JSON.stringify(badRow.length?badRow:sx.rows.map(r=>r.k+':'+r.want.join('/'))));
-  ok(sx.empty,'FT32: '+tag+'a person with no record is told so, and nothing is drawn kept or missed, '+JSON.stringify(sx.empty));
+  ok(sx.gotK===sx.kept&&sx.kept>0&&sx.spans===0,
+   'FT32: '+tag+'Last 30 days draws the '+sx.kept+' days kept, worked out here, and there is no second span picker, '+JSON.stringify(sx));
+  ok(sx.gotM===sx.missed&&sx.fig===sx.missed&&sx.missed>0,
+   'FT32: '+tag+'the days due and not marked are ringed, '+sx.missed+' worked out here, and Missed says the same number, '+JSON.stringify(sx));
+  ok(sx.empty.n===30&&sx.empty.none===30&&JSON.stringify(sx.empty.figs)===JSON.stringify(['\u2013','\u2013']),
+   'FT32: '+tag+'a person with no record has thirty empty boxes, nothing kept or missed, and both figures the dash, '+JSON.stringify(sx.empty));
   }catch(e){ok(false,'FT29: '+tag+'the round QX group threw, '+String(e.message).split('\n')[0]);}
   ok(err.length===0,'FT29: '+tag+'no page errors across the round QX group, '+err.join(' | '));
   await pg.close();
@@ -1629,44 +1440,42 @@ async function flowGate(browser,FILE,ok,booted){
    ritRender();
    const c=CHILD.find(x=>x.nm===n.cf);
    return {poles:[c.nm,c.opp], rel:ritName(['box']), seat:n.b, today};});
-  /* the page draws in on arrival (rv-arrive), and a sash measured mid
-     entrance read 40 pixels at 390 while it was still scaling in */
-  await pg.waitForTimeout(1200);
-  const wk=await pg.evaluate(()=>{const w=document.querySelector('#rit .rv-week').getBoundingClientRect();
-   const sash=[...document.querySelectorAll('#rit .rv-week button.rv-wch')];
-   const now=document.querySelector('#rit .rv-week .rv-wd1.rv-now'), other=document.querySelector('#rit .rv-week .rv-wd1:not(.rv-now) button.rv-wch');
-   const st=ritRead(), segs=ritWeekDay(st.today,st);
+  await pg.waitForTimeout(600);
+  /* ROUND 9, 19 December, ruling 278, intended change: a day's rituals are
+     the comp's blocks, one a ritual in its time row, each in its kind's
+     colour or its challenge's, named by its ritual and nothing folded behind
+     a +N. The sizes are the comp's: a block is the height of a line of its
+     name, read off the 1440 frame, and the floor below is that and not the
+     44 of the old sash, which was a press on its own and is not now. */
+  const wk=await pg.evaluate(()=>{const g=document.querySelector('#rit .r9-grid'), w=g.getBoundingClientRect();
+   const blk=[...document.querySelectorAll('#rit .r9-bk')], st=ritRead(), segs=ritWeekDay(st.today,st);
+   const cells=[...document.querySelectorAll('#rit .r9-cell')], rows={};
+   cells.forEach(c=>{const t=Math.round(c.getBoundingClientRect().top); (rows[t]=rows[t]||[]).push(Math.round(c.getBoundingClientRect().height));});
    return {bottom:Math.round(w.bottom), top:Math.round(w.top), vh:innerHeight,
-    cells:[...document.querySelectorAll('#rit .rv-wd1')].map(c=>Math.round(c.getBoundingClientRect().height)),
-    small:sash.map(x=>x.getBoundingClientRect()).filter(r=>r.width<44||r.height<44).length,
-    /* BLOCKS AND NOT SASHES, 21 November, intended change (ui/ritweek.js):
-       the one word a block may print is its own name, which hides under a
-       narrow column; it is named by its ritual, its kind and its state; and
-       it always wears its kind's mark, the seat's small mark beside it */
-    words:sash.filter(x=>!x.classList.contains('rv-wmore')&&x.textContent.trim()!==x.getAttribute('data-nm')).length,
-    named:sash.filter(x=>!x.classList.contains('rv-wmore')).every(x=>{const K=ritKind(x.getAttribute('data-kind')), st=x.className.match(/rv-wch-(\w+)/)[1];
-     return (x.getAttribute('aria-label')||'').indexOf(x.getAttribute('data-nm')+', '+K.nm.toLowerCase()+', '+RIT_DAY_SAY[st])===0&&x.getAttribute('data-tip');}),
-    glyph:sash.filter(x=>!x.classList.contains('rv-wmore')).every(x=>!!x.querySelector('svg.rv-kic')),
-    nowKids:now.querySelectorAll('.rv-wdl>li').length, more:(now.querySelector('.rv-wmore')||{}).textContent||'', segs:segs.length,
-    dim:other?+getComputedStyle(other).opacity:1, lit:+getComputedStyle(now.querySelector('button.rv-wch')).opacity,
+    rows:Object.values(rows).map(h=>new Set(h).size), small:blk.filter(b=>b.getBoundingClientRect().height<24).length,
+    named:blk.every(b=>{const st=b.className.match(/r9-(done|plan|ahead|miss)/)[1], al=b.getAttribute('aria-label')||'';
+     return al.indexOf(b.textContent+'. ')===0&&al.indexOf(RIT_DAY_SAY[st])>0&&!!b.getAttribute('data-tip')&&b.style.getPropertyValue('--c').trim().length>0;}),
+    nowBlocks:document.querySelectorAll('#rit .r9-cell.r9-now .r9-bk').length, segs:segs.length,
+    more:document.querySelectorAll('#rit .rv-wmore').length,
+    pill:[...document.querySelectorAll('#rit .r9-dh.r9-now')].map(e=>+e.getAttribute('data-d')), today:st.today,
+    nowCells:cells.filter(c=>c.classList.contains('r9-now')).every(c=>+c.getAttribute('data-d')===st.today),
     gone:['Due today','Say each one out loud','One small act against','More come as your stories','Fewer practices']
      .filter(t=>document.body.innerText.indexOf(t)>=0),
     tile:document.querySelectorAll('#lcol .rv-td').length};});
-  /* 21 November, intended change: the Goal and the challenges sit above the
-     week, his 18 November "move the challenges to the very top above the
-     week, so it's front and center. Same with the goal", which reverses SV16's
-     whole week on the first screen on a phone. The week still starts on the
-     first screen at both widths; on a desk it is still whole there. */
   ok(wk.top<wk.vh&&(tag.indexOf('390')>=0||wk.bottom<=wk.vh),'FT35: '+tag+'the week starts on the first screen, and on a desk it is whole there, top '+wk.top+' bottom '+wk.bottom+' of '+wk.vh);
-  ok(new Set(wk.cells).size===1&&wk.small===0,'FT35: '+tag+'every day cell is one height and every sash is at the 44 pixel floor, '+JSON.stringify(wk.cells)+' '+wk.small);
-  ok(wk.words===0&&wk.named&&wk.glyph,'FT35: '+tag+'no block prints a word but its name, each is named by its ritual, kind and state, and wears its kind\'s mark, '+JSON.stringify(wk));
-  ok(wk.segs===4&&wk.nowKids===3&&wk.more==='+2','FT35: '+tag+'four rituals on today are two sashes and a +2, '+JSON.stringify([wk.segs,wk.nowKids,wk.more]));
-  ok(wk.lit===1&&wk.dim<1,'FT35: '+tag+'today is at full strength and the other days sit back, '+JSON.stringify([wk.lit,wk.dim]));
+  ok(wk.rows.every(n=>n===1)&&wk.small===0,'FT35: '+tag+'every cell in a time row is one height, and every block is at least a line of its name tall, '+JSON.stringify(wk.rows)+' '+wk.small);
+  ok(wk.named,'FT35: '+tag+'no block prints a word but its name, and each is named by its ritual, kind and state, with its meaning on the press and its colour set, '+JSON.stringify(wk));
+  ok(wk.segs===4&&wk.nowBlocks===4&&wk.more===0,'FT35: '+tag+'four rituals on today are four blocks, none folded behind a +N, '+JSON.stringify([wk.segs,wk.nowBlocks,wk.more]));
+  ok(JSON.stringify(wk.pill)===JSON.stringify([wk.today])&&wk.nowCells,'FT35: '+tag+'today alone carries the pill over its column, and its cells are today\'s, '+JSON.stringify([wk.pill,wk.today]));
   ok(wk.gone.length===0&&wk.tile===0,'FT35: '+tag+'the cut lines and Due today are nowhere on the page, '+JSON.stringify(wk.gone));
+  /* a block picks its ritual into Accountability's summary, and the ring
+     beside its name opens the block's own pop-up: the release schedule's
+     carries its two pole bar, a plain one none */
   const sh=await pg.evaluate(async seed=>{const w=()=>new Promise(r=>setTimeout(r,150)), c=document.getElementById('sheet-card'), out={};
-   document.querySelector('#rit .rv-wd1.rv-now .rv-wmore').click(); await w();
-   out.list=[...c.querySelectorAll('.rv-shr .rv-shrn')].map(x=>x.textContent);
-   [...c.querySelectorAll('.rv-shr')].find(r=>r.querySelector('.rv-shrn').textContent===seed.rel).click(); await w();
+   const pick=nm=>{const b=[...document.querySelectorAll('#rit .r9-cell.r9-now .r9-bk')].find(x=>x.textContent===nm); if(b)b.click(); return !!b;};
+   out.picked=pick(seed.rel); await w();
+   out.sum=(document.querySelector('#flowside .r9-snm')||{}).textContent||'';
+   document.querySelector('#flowside [data-act="r9-open"]').click(); await w();
    out.rel={nm:(c.querySelector('.rv-sht .sh-h')||{}).textContent, bars:c.querySelectorAll('.rb2').length,
     poles:[...c.querySelectorAll('.rb2-n')].map(x=>x.textContent), h:c.querySelector('.rb2')?c.querySelector('.rb2').getBoundingClientRect().height:0,
     kept:(c.querySelector('.rv-shk')||{}).textContent||'', d:(c.querySelector('.rv-shd')||{}).textContent||'',
@@ -1674,76 +1483,57 @@ async function flowGate(browser,FILE,ok,booted){
    out.want={d:PRACTICE.find(p=>p.k==='box').d, kept:(()=>{const q=ritPlans().find(p=>p.id==='sv17rel'), P=ritPct(q,ritToday0());
     return 'Kept '+P.kept+(P.kept===1?' day':' days')+ritLeft(q,ritToday0());})()};
    sheetShut();
-   const st=ritRead(), segs=ritWeekDay(st.today,st), i=segs.findIndex(s=>{const q=ritSashPlan(s,st.today,st); return q&&q.rel==null;});
-   document.querySelector('#rit .rv-wd1.rv-now button.rv-wch[data-i="'+i+'"]').click(); await w();
+   const st=ritRead(), segs=ritWeekDay(st.today,st), i=segs.findIndex(s=>{const q=ritSashPlan(s,st.today,st); return q&&q.rel==null&&!s.sc;});
+   pick(segs[i].nm); await w();
+   document.querySelector('#flowside [data-act="r9-open"]').click(); await w();
    out.plain={i, nm:(c.querySelector('.rv-sht .sh-h')||{}).textContent, want:segs[i].nm, bars:c.querySelectorAll('.rb2').length};
    document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); await w();
    out.shut=document.getElementById('sheet').hidden;
-   /* the gate's clock is a Monday, the second day of a Sunday first week, so
-      the older days are mostly last week's: the arrow back, and the first day
-      there that carries anything */
+   /* an older day: last week, by the arrow, the first day there that
+      carries anything, opened in the block pop-up the ring opens */
    RIT.wk=-1; ritRender(); out.past=null;
    const mon=st.today-ritWc(st.today)-7;
    for(let d=mon;d<mon+7;d++){const sg=ritWeekDay(d,st); if(!sg.length)continue;
-    document.querySelector('#rit .rv-week button.rv-wch[data-d="'+d+'"][data-i="0"]').click(); await w();
-    out.past={d, want:sg[0].nm, got:(c.querySelector('.rv-sht .sh-h')||{}).textContent, done:!!c.querySelector('[data-sh="log"]')}; sheetShut(); break;}
-   RIT.wk=0; ritRender();
+    const b=document.querySelector('#rit .r9-cell[data-d="'+d+'"] .r9-bk'); if(!b)break;
+    ritSashOpen(d,0); await w();
+    out.past={d, want:sg[0].nm, face:b.textContent, got:(c.querySelector('.rv-sht .sh-h')||{}).textContent, done:!!c.querySelector('[data-sh="log"]')}; sheetShut(); break;}
+   RIT.wk=0; RIT9.pick=null; ritRender();
    return out;},seed);
-  ok(sh.list.length===4,'FT35: '+tag+'the +2 opens the whole day in the sheet, '+JSON.stringify(sh.list));
+  ok(sh.picked&&sh.sum===seed.rel,'FT35: '+tag+'a block picks its ritual into the Accountability summary, by name, '+JSON.stringify([sh.picked,sh.sum]));
   ok(sh.rel.nm===seed.rel&&sh.rel.bars===1&&JSON.stringify(sh.rel.poles)===JSON.stringify(seed.poles)&&sh.rel.h>=44,
-   'FT35: '+tag+'a release schedule\'s sheet carries one two pole bar, '+seed.poles.join(' against ')+', the pattern its address holds, at the tap floor, '+JSON.stringify(sh.rel));
+   'FT35: '+tag+'a release schedule\'s pop-up carries one two pole bar, '+seed.poles.join(' against ')+', the pattern its address holds, at the tap floor, '+JSON.stringify(sh.rel));
   ok(sh.rel.kept===sh.want.kept&&sh.rel.d===sh.want.d&&['log','edit','del-plan','close'].every(a=>sh.rel.acts.indexOf(a)>=0),
-   'FT35: '+tag+'the sheet carries the days kept and the days left, never kept of set, what the practice is, and Done, Edit and Delete, '+JSON.stringify([sh.rel,sh.want]));
+   'FT35: '+tag+'the pop-up carries the days kept and the days left, never kept of set, what the practice is, and Done, Edit and Delete, '+JSON.stringify([sh.rel,sh.want]));
   ok(sh.plain.i>=0&&sh.plain.nm===sh.plain.want&&sh.plain.bars===0&&sh.shut,
-   'FT35: '+tag+'a ritual with no target pattern opens with no bar at all, and Escape shuts the sheet, '+JSON.stringify(sh.plain));
-  ok(sh.past&&sh.past.want===sh.past.got&&!sh.past.done,
-   'FT35: '+tag+'an older day\'s sash opens that ritual and offers no Done ring on a day the record will not take, '+JSON.stringify(sh.past));
-  /* the toggle keeps one label and says its state in aria-expanded */
-  const tg=await pg.evaluate(async()=>{const b=()=>document.getElementById('ritall'), a=[b().textContent,b().getAttribute('aria-expanded')];
-   b().click(); await new Promise(r=>setTimeout(r,150)); const z=[b().textContent,b().getAttribute('aria-expanded')];
-   b().click(); await new Promise(r=>setTimeout(r,150)); return [a,z];});
-  /* SV24, his words: "just get rid of the word more". The label was
-     Practices, and on 20 November, his words, "change practices to
-     rituals": it is Rituals, still the one label open and shut */
-  ok(tg[0][0]==='Rituals'&&tg[1][0]==='Rituals'&&tg[0][1]==='false'&&tg[1][1]==='true',
-   'FT35: '+tag+'Rituals keeps its label open and shut, and aria-expanded carries the state, '+JSON.stringify(tg));
-  /* SV19, his words: "If I select a day of the week, I don't [get what I
-     expect]." The weekday and date at the head of each column are a press
-     now, and open that day in the sheet: every ritual on it, or Nothing set */
-  const dh=await pg.evaluate(async()=>{const w=()=>new Promise(r=>setTimeout(r,180)), st=ritRead(), c=()=>document.getElementById('sheet-card');
-   const head=d=>document.querySelector('#rit .rv-week .rv-wdh[data-d="'+d+'"]');
-   const now=head(st.today); const tagName=now?now.tagName:'', h=now?Math.round(now.getBoundingClientRect().height):0;
-   now.click(); await w();
-   const got={rows:[...c().querySelectorAll('.rv-shr .rv-shrn')].map(x=>x.textContent), want:ritWeekDay(st.today,st).map(x=>x.nm),
-    open:!document.getElementById('sheet').hidden};
-   sheetShut(); await w();
-   const mon=st.today-ritWc(st.today); let empty=null;
-   for(let d=mon;d<mon+7;d++){if(ritWeekDay(d,st).length)continue; head(d).click(); await w();
-    empty={d, said:(c().querySelector('.rv-empty')||{}).textContent||'', rows:c().querySelectorAll('.rv-shr').length}; sheetShut(); await w(); break;}
-   return {tagName, h, got, empty};});
-  ok(dh.tagName==='BUTTON'&&dh.h>=44&&dh.got.open&&JSON.stringify(dh.got.rows)===JSON.stringify(dh.got.want)&&dh.got.want.length>0
-    &&(dh.empty===null||(dh.empty.said==='Nothing set.'&&dh.empty.rows===0)),
-   'FT35: '+tag+'a day\'s head is a press at the tap floor that opens that day with every ritual on it, and an empty day says Nothing set, '+JSON.stringify(dh));
-  /* SV19, his words of More practices: "I don't want these side by side, I
-     want these stacked." Opened, each practice is one row the column's width */
-  const ls=await pg.evaluate(async()=>{RIT.all=true; ritRender(); await new Promise(r=>setTimeout(r,150));
-   const t=[...document.querySelectorAll('#flowleft .rv-tiles .rv-tile')], L=t.map(e=>e.getBoundingClientRect());
-   const col=document.querySelector('#flowleft .rv-tiles').getBoundingClientRect();
-   const lp=document.getElementById('lpanel'), lr=lp.getBoundingClientRect();
-   const save=document.getElementById('ritsave'), sr=save?save.getBoundingClientRect():null;
-   const out={n:t.length, lib:ritRead().c.all.length, oneCol:L.every(r=>Math.abs(r.left-col.left)<1.5&&Math.abs(r.right-col.right)<1.5),
-    stacked:L.every((r,i)=>i===0||L[i-1].bottom<=r.top+1||L[i-1].top>r.top), called:/called for/i.test(document.getElementById('flowleft').querySelector('.rv-build').innerText),
-    /* round SW: Rituals used to insert its whole grid above the tools row,
-       which pushed Save down the rail by however tall the grid was, far
-       enough on the full library to leave the fold at 1600. Save is pinned
-       to the foot of the rail's own scrollport now (shell/head.html,
-       body.tab-ritual #flowleft .rv-build>.rv-acts), so its box must sit
-       inside the rail's own box whatever Rituals opens to. */
-    saveReachable:!!sr&&sr.top>=lr.top-1&&sr.bottom<=lr.bottom+1};
-   RIT.all=false; ritRender(); return out;});
-  ok(ls.n===ls.lib&&ls.n>0&&ls.oneCol&&ls.stacked&&!ls.called,
-   'FT35: '+tag+'Practices lists every practice the library offers one to a row, none side by side, and no tile says called for, '+JSON.stringify(ls));
-  ok(ls.saveReachable,'FT35: '+tag+'opening Rituals never pushes Start out of the visible rail, '+JSON.stringify(ls));
+   'FT35: '+tag+'a ritual with no target pattern opens with no bar at all, and Escape shuts the pop-up, '+JSON.stringify(sh.plain));
+  ok(sh.past&&sh.past.want===sh.past.got&&sh.past.face===sh.past.want&&!sh.past.done,
+   'FT35: '+tag+'an older day\'s block is that ritual, and its pop-up offers no Done ring on a day the record will not take, '+JSON.stringify(sh.past));
+  /* the Library's rows open New ritual on their own kind */
+  const tg=await pg.evaluate(async()=>{const rows=[...document.querySelectorAll('#flowleft .r9-lib')], out=[];
+   for(const r of rows){const k=r.getAttribute('data-id'); r.click(); await new Promise(z=>setTimeout(z,120));
+    const P=document.getElementById('rit9pop'); out.push([k,!!P&&!!P.querySelector('[data-act="r9-pk"][data-id="'+k+'"][aria-pressed="true"]')]);
+    if(P)P.querySelector('.r9-ghost').click(); await new Promise(z=>setTimeout(z,80));}
+   return out;});
+  ok(tg.length>0&&tg.every(x=>x[1]),'FT35: '+tag+'each Library row opens New ritual on its own kind, '+JSON.stringify(tg));
+  /* the week's two arrows are presses at the tap floor, named for a screen
+     reader, and the date between them is a value */
+  const dh=await pg.evaluate(()=>[...document.querySelectorAll('#rit .r9-wh [data-act="wk"]')].map(b=>({nm:b.getAttribute('aria-label'), tag:b.tagName,
+   w:Math.round(b.getBoundingClientRect().width), h:Math.round(b.getBoundingClientRect().height)})));
+  ok(dh.length===2&&dh.every(b=>b.tag==='BUTTON'&&b.w>=44&&b.h>=44)&&dh[0].nm==='Week before'&&dh[1].nm==='Week after',
+   'FT35: '+tag+'the week before and the week after are two presses at the tap floor, each named, '+JSON.stringify(dh));
+  /* the Library counts by kind what this load can take, worked out here off
+     the practice table, the tier and the kind map */
+  const ls=await pg.evaluate(async()=>{const st=ritRead(), tier=st.c&&st.c.tier||1;
+   const want={}; PRACTICE.filter(p=>p.tier<=tier).forEach(p=>{const k=RIT_KIND_OF[p.k]||'med'; if(k!=='aff'&&k!=='msr')want[k]=(want[k]||0)+1;});
+   const got={}; document.querySelectorAll('#flowleft .r9-lib').forEach(r=>{got[r.getAttribute('data-id')]=+r.querySelector('.r9-cnt').textContent;});
+   document.getElementById('ritnew').click(); await new Promise(z=>setTimeout(z,150));
+   const P=document.getElementById('rit9pop'), add=P&&P.querySelector('[data-act="r9-add"]'), r=add?add.getBoundingClientRect():null;
+   const reach=!!r&&r.top>=0&&r.bottom<=innerHeight+0.5&&r.left>=0&&r.right<=innerWidth+0.5;
+   if(P)P.querySelector('.r9-ghost').click();
+   return {want, got, reach};});
+  ok(JSON.stringify(Object.keys(ls.want).sort().map(k=>[k,ls.want[k]]))===JSON.stringify(Object.keys(ls.got).sort().map(k=>[k,ls.got[k]])),
+   'FT35: '+tag+'the Library counts every practice this load can take, by kind, worked out here, '+JSON.stringify(ls));
+  ok(ls.reach,'FT35: '+tag+'open, New ritual keeps Add to my week inside the screen, '+JSON.stringify(ls));
   }catch(e){ok(false,'FT35: '+tag+'the group threw, '+String(e.message).split('\n')[0]);}
   ok(err.length===0,'FT35: '+tag+'no page errors, '+err.join(' | '));
   await pg.close();
@@ -1780,9 +1570,11 @@ async function flowGate(browser,FILE,ok,booted){
   /* the card's name is the press that opens the pop-up, from the keyboard
      too, and the pop-up carries When: seven days, Every day, Weekdays, Any
      time and a time, and the four repeats, every press at the tap floor */
-  const card=await pg.evaluate(()=>{const c=document.querySelector('#rit .rv-sg1'), n=c&&c.querySelector('.rv-bko');
-   return {n:(RIT.sug||[]).length, press:!!n&&n.tagName==='BUTTON', nm:n?n.textContent:'', k:RIT.sug&&RIT.sug[0]?RIT.sug[0].k:null};});
-  await pg.focus('#rit .rv-sg1 .rv-bko'); await pg.keyboard.press('Enter'); await w();
+  /* ROUND 9: the call is a row in the left rail's Rituals, its name the
+     press that opens the pop-up */
+  const card=await pg.evaluate(()=>{const n=document.querySelector('#flowleft .r9-sug [data-act="r9-bank"]'), x=n?RIT.sug[+n.getAttribute('data-id')]:null;
+   return {n:(RIT.sug||[]).length, press:!!n&&n.tagName==='BUTTON', nm:x?(x.re?x.re.to:x.p.nm):'', face:n?n.querySelector('.r9-rnm').textContent:'', k:x?x.k:null};});
+  await pg.focus('#flowleft .r9-sug [data-act="r9-bank"]'); await pg.keyboard.press('Enter'); await w();
   /* ONE REPEAT BAND, 20 November, his "those are all describing one
      system": Repeat and For are two dropdowns, the seven days one bar, and
      the time one press under the When icon, drawn hidden until then. The
@@ -1800,9 +1592,9 @@ async function flowGate(browser,FILE,ok,booted){
   await pg.evaluate(()=>{const b=document.querySelector('#sheet-card [data-sh="rc-pop"][data-v="when"]'); if(b)b.click();}); await w(80);
   const popW=await popRead();
   await pg.evaluate(()=>{const b=document.querySelector('#sheet-card [data-sh="rc-pop"][data-v="when"]'); if(b)b.click();}); await w(80);
-  ok(card.n>0&&card.press&&pop.open&&pop.head===card.nm&&pop.days===7&&pop.time&&!pop.any&&popW.any&&pop.small===0&&popW.small===0&&pop.wide&&popW.wide
+  ok(card.n>0&&card.press&&card.face===card.nm&&pop.open&&pop.head===card.nm&&pop.days===7&&pop.time&&!pop.any&&popW.any&&pop.small===0&&popW.small===0&&pop.wide&&popW.wide
     &&JSON.stringify(pop.words)===JSON.stringify([['Once','Every day','Weekdays','Set days'],['1 week','2 weeks','3 weeks','4 weeks','No end']]),
-   'FT37: '+tag+'the Called for card\'s name is a press, reached from the keyboard, that opens the pop-up with Repeat and For, seven days and a time under When, every press at the tap floor and nothing past the screen, '+JSON.stringify({card,pop,popW}));
+   'FT37: '+tag+'a call\'s name is a press, reached from the keyboard, that opens the pop-up with Repeat and For, seven days and a time under When, every press at the tap floor and nothing past the screen, '+JSON.stringify({card,pop,popW}));
   /* A SECOND DAY KEEPS THE FIRST, the defect the bank was built to close:
      Tuesday for a week, then the same practice on Thursday, by presses */
   /* the presses go through the element and not a hit test, as FT35's do: on
@@ -1833,61 +1625,26 @@ async function flowGate(browser,FILE,ok,booted){
   ok(/^"24:00" is not a time of day/.test(bad.say)&&/Nothing changed/.test(bad.say)&&bad.plans===JSON.stringify([[[1],null]])&&bad.open
     &&/^"7:5" is not a time of day/.test(bad2),
    'FT37: '+tag+'24:00 and 7:5 are refused by name, nothing is written and the pop-up stays open with what was chosen, '+JSON.stringify({bad,bad2}));
-  /* DRAG, with a real pointer. A card dropped on a day ahead writes one Once
-     day and opens the pop-up; dropped on nothing, or on a day gone, the
-     ghost goes and nothing is written. On a phone the finger route is the
-     card's mark, which a touch screen in this sandbox only approximates, so
-     the drag is held at 1600 and the keyboard route above holds both. */
+  /* ROUND 9, ruling 278, intended change: the comp's rows are presses and
+     not drag sources, and the week takes no drop, so the two drag checks of
+     20 November became the two presses that do what the drop did. A call's
+     + puts it on the week every day for a week, and a running ritual's row
+     picks it into Accountability. Held at 1600, where the drag was. */
+  await seed();
   if(!phone){
-   /* the card is brought to the middle of the screen first: at the foot of
-      a 1000 pixel window it sits under the keep notice and the status line,
-      which take the press, so a drag from there measures the shell and not
-      the drop. The point pressed is checked to be the card's own. */
-   const pos=await pg.evaluate(()=>{const c=document.querySelector('#rit .rv-sg1');
-    if(c)c.scrollIntoView({block:'center'});
-    const st=ritRead(), d=st.today+3, past=st.today-1, R=e=>{const r=e.getBoundingClientRect(); return [r.left+r.width/2,r.top+Math.min(r.height/2,40)];};
-    const li=document.querySelector('#rit .rv-wd1[data-d="'+d+'"]'), lp=document.querySelector('#rit .rv-wd1[data-d="'+past+'"]');
-    /* the line, and not the row of chips over it since D-4 put that row
-       first: a chip is a press, which a mouse drag does not start on */
-    const sd=c?(c.querySelector('.rv-sgd')||c.querySelector('.rv-sgo')):null;
-    const from=sd?R(sd):null, hit=from?document.elementFromPoint(from[0],from[1]):null;
-    /* nowhere is the Week's own heading row: since 21 November Called for
-       sits right under the week, so a fixed hop off the card can land on a
-       day, and a drop on a day is supposed to write */
-    const wh=document.querySelector('#rit .rv-week>.rv-hd .rv-h');
-    return {i:c?+c.getAttribute('data-i'):-1, k:c?RIT.sug[+c.getAttribute('data-i')].k:null, from, own:!!hit&&c.contains(hit), to:li?R(li):null, past:lp?R(lp):null, d, plans:ritPlans().length,
-     none:wh?R(wh):null};});
-   const drag=async(a,b)=>{await pg.mouse.move(a[0],a[1]); await pg.mouse.down(); await pg.mouse.move(a[0]+20,a[1]+10,{steps:4});
-    await pg.mouse.move(b[0],b[1],{steps:12}); await pg.mouse.up(); await w(260);};
-   let res={pos};
-   if(pos.from&&pos.to){
-    await drag(pos.from,pos.none);
-    res.nowhere={plans:await pg.evaluate(()=>ritPlans().length), ghost:await pg.evaluate(()=>!!document.querySelector('.rv-ghost')), sheet:await pg.evaluate(()=>!document.getElementById('sheet').hidden)};
-    if(pos.past){await drag(pos.from,pos.past); res.past={plans:await pg.evaluate(()=>ritPlans().length)};}
-    await drag(pos.from,pos.to);
-    res.drop=await pg.evaluate(o=>{const p=ritPlans().filter(x=>x.steps[0]===o.k);
-     const st=ritRead(), on=[]; for(let d=st.today-7;d<st.today+21;d++)if(p.some(x=>ritCovers(x,d)))on.push(d);
-     return {n:ritPlans().length, days:on, want:[o.d], pop:!document.getElementById('sheet').hidden&&!!document.querySelector('#sheet-card #rv-pwhen'),
-      once:(document.querySelector('#sheet-card select[data-sh="rc-rep"]')||{}).value==='once',
-      block:ritWeekDay(o.d,st).some(s=>s.nm===ritPr(o.k).nm)};},pos);}
-   ok(!!res.drop&&pos.own&&res.nowhere.plans===pos.plans&&!res.nowhere.ghost&&!res.nowhere.sheet&&(!res.past||res.past.plans===pos.plans)
-     &&res.drop.n===pos.plans+1&&JSON.stringify(res.drop.days)===JSON.stringify(res.drop.want)&&res.drop.pop&&res.drop.once&&res.drop.block,
-    'FT37: '+tag+'a card dragged onto a day ahead writes that one day and opens the pop-up on Once; dropped on nothing or on a day gone, nothing is written and the ghost goes, '+JSON.stringify(res));
-   await pg.evaluate(()=>{sheetShut(); RIT.pop=null;});
-   /* and a block dragged onto another day is that ritual once more on that
-      day, its own days untouched */
-   const blk=await pg.evaluate(()=>{const st=ritRead(), b=[...document.querySelectorAll('#rit .rv-week button.rv-wch[data-nm]')].find(x=>+x.getAttribute('data-d')>=st.today&&!x.classList.contains('rv-wmore'));
-    if(!b)return null; const d=+b.getAttribute('data-d'), nm=b.getAttribute('data-nm');
-    let to=null; for(let x=st.today;x<st.today+7;x++)if(x!==d&&!ritWeekDay(x,st).some(s=>s.nm===nm)){to=x;break;}
-    const li=to!=null&&document.querySelector('#rit .rv-wd1[data-d="'+to+'"]'); if(!li)return null;
-    const R=e=>{const r=e.getBoundingClientRect(); return [r.left+r.width/2,r.top+r.height/2];};
-    const p=ritPlans().find(q=>ritName(q.steps)===nm);
-    return {nm, d, to, a:R(b), b:R(li), on:p?p.on:null};});
-   if(blk){await drag(blk.a,blk.b);
-    blk.after=await pg.evaluate(o=>{const p=ritPlans().find(q=>ritName(q.steps)===o.nm); return {on:p?p.on:null, ex:p?p.ex:null, there:ritWeekDay(o.to,ritRead()).some(s=>s.nm===o.nm)};},blk);}
-   ok(!!blk&&!!blk.after&&blk.after.there&&JSON.stringify(blk.after.on)===JSON.stringify(blk.on)&&(blk.after.ex||[]).indexOf(blk.to)>=0,
-    'FT37: '+tag+'a block dragged onto another day puts that ritual on that day once, and its own days stay as they were, '+JSON.stringify(blk));
-   await pg.evaluate(()=>{sheetShut(); RIT.pop=null;});}
+   const plus=await pg.evaluate(async()=>{const b=document.querySelector('#flowleft .r9-sug [data-act="r9-sugadd"]'); if(!b)return null;
+    const x=RIT.sug[+b.getAttribute('data-id')], n0=ritPlans().length; b.click(); await new Promise(r=>setTimeout(r,250));
+    const st=ritRead(), days=[]; for(let d=st.today;d<st.today+7;d++)if(ritWeekDay(d,st).some(s=>s.nm===x.p.nm))days.push(d-st.today);
+    return {nm:x.p.nm, n:ritPlans().length-n0, days, sheet:!document.getElementById('sheet').hidden};});
+   ok(!!plus&&plus.n===1&&JSON.stringify(plus.days)==='[0,1,2,3,4,5,6]'&&!plus.sheet,
+    'FT37: '+tag+'a call\'s + writes one plan that is on all seven days of the week, and opens no pop-up, '+JSON.stringify(plus));
+   const row=await pg.evaluate(async nm=>{const r=[...document.querySelectorAll('#flowleft .r9-row')].find(x=>(x.querySelector('.r9-rnm')||{}).textContent===nm);
+    if(!r)return null; r.querySelector('.r9-rowb').click(); await new Promise(z=>setTimeout(z,200));
+    return {sum:(document.querySelector('#flowside .r9-snm')||{}).textContent, lit:!!r.querySelector('.r9-pl[aria-pressed="true"]'),
+     kept:!!document.querySelector('#flowside .r9-kept:not([disabled])')};},plus&&plus.nm);
+   ok(!!row&&row.sum===(plus&&plus.nm)&&row.lit&&row.kept,
+    'FT37: '+tag+'its row is lit as running, and pressing it picks it into Accountability with Kept today live, '+JSON.stringify(row));
+   await pg.evaluate(()=>{sheetShut(); RIT.pop=null;}); await seed();}
   /* SOURCE AI'S OWN SENTENCES WEAR ITS MARK, the 15 November ruling: the
      reasons, the goal's held pattern sentence, a challenge's who line. Each
      carries the one mark (srcMark) and the src-ai treatment, and the
@@ -1895,7 +1652,7 @@ async function flowGate(browser,FILE,ok,booted){
   /* the reasons are in the pop-up the card's name opens since D-4, under
      Why here, so they are read there; the pop-up is shut again after */
   const ai=await pg.evaluate(async()=>{
-   const n=document.querySelector('#rit .rv-sg1 [data-act="bank"]'); if(n)n.click();
+   const n=document.querySelector('#flowleft .r9-sug [data-act="r9-bank"]'); if(n)n.click();
    await new Promise(r=>setTimeout(r,150));
    const marked=e=>e.classList.contains('src-ai')&&!!e.querySelector('.src-mk[aria-label="Source AI"][data-tip]');
    const why=[...document.querySelectorAll('#sheet-card .rv-pwl li')], whyN=why.length, whyOk=why.every(marked);
@@ -1907,7 +1664,9 @@ async function flowGate(browser,FILE,ok,booted){
    for(const c of ritChallenge(ritRead())){ritBankOpen({t:'chal', id:'ch:'+c.id});
     who.push(...[...document.querySelectorAll('#sheet-card .src-ai')].filter(e=>/^Who it answers/.test(e.textContent.replace(/^\W+/,''))||/Who it answers/.test(e.textContent)).map(marked));
     sheetShut(); RIT.pop=null;}
-   document.querySelector('#rit .rv-tgoal [data-act="pgoal"]').click(); await new Promise(r=>setTimeout(r,150));
+   /* round 9: no goal tile on the page (FT19), so the goal's pop-up is
+      opened the way its tile did */
+   ritBankOpen({t:'goal'}); await new Promise(r=>setTimeout(r,150));
    const goal=[...document.querySelectorAll('#sheet-card .rv-c-goal .rv-why-p')].filter(p=>/holding on to|stands in the way/.test(p.textContent));
    const own=[...document.querySelectorAll('#sheet-card .rv-c-goal .rv-why-be')].every(e=>!e.closest('.src-ai')&&!e.querySelector('.src-mk'));
    const goalN=goal.length, goalOk=goal.every(marked);
@@ -1925,19 +1684,22 @@ async function flowGate(browser,FILE,ok,booted){
   const ch=await pg.evaluate(async()=>{
    const w=ms=>new Promise(r=>setTimeout(r,ms||150));
    const rec0=JSON.stringify(CURP.rituals), L0=JSON.stringify(ladderRead(CURP,Date.now()).streak);
-   /* a challenge's name on its tile in the top row opens its pop-up, 21 November */
-   const b=document.querySelector('#rit .rv-tchal [data-act="chal-set"]'); if(!b)return {none:true};
-   const id=b.getAttribute('data-id'); b.click(); await w();
+   /* ROUND 9: a challenge's tile picks it into Accountability, and the ring
+      beside its name there opens the challenge's own pop-up */
+   const b=document.querySelector('#rit .r9-tile[data-act="r9-pick"]'); if(!b)return {none:true};
+   const id='ch:'+b.getAttribute('data-id').slice(2); b.click(); await w();
+   document.querySelector('#flowside [data-act="r9-open"]').click(); await w();
    const c=document.getElementById('sheet-card'), miss=c.querySelector('#rv-pmiss');
    const opts=miss?[...miss.querySelectorAll('[data-sh="pmk"]')].map(x=>[x.textContent,x.getAttribute('aria-checked')]):[];
    c.querySelector('[data-sh="bagree"]').click(); await w();
    const row=ritSchedOf(id), st=ritRead();
    const week=[0,1,2,3,4,5,6].map(i=>ritWeekDay(st.today+i,st).some(s=>s.sc&&s.sc.id===id));
-   const none0=document.querySelectorAll('#rit [data-act="miss-why"]').length;
+   const none0=document.querySelectorAll('#flowleft [data-act="miss-why"],#rit [data-act="miss-why"]').length;
    /* nine set days gone unmarked: one offer, never three */
    /* the rows are on the record since 21 November (practice schema 2), so the nine days are set back there */
    CURP.practice.sched.forEach(r=>{if(r.id===id)r.from=ritDayIso(st.today-9);}); pSave(); ritRender(); await w();
-   const offers=[...document.querySelectorAll('#rit [data-act="miss-why"]')];
+   /* round 9: the offer rides the challenge's row in the left rail */
+   const offers=[...document.querySelectorAll('#flowleft [data-act="miss-why"],#rit [data-act="miss-why"]')];
    const col=offers[0]?getComputedStyle(offers[0]):null, red=col?[col.color,col.backgroundColor,col.borderColor].some(v=>{const m=/rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(v); return m&&+m[1]>170&&+m[2]<90&&+m[3]<90;}):false;
    if(offers[0])offers[0].click(); await w();
    const pc=document.getElementById('sheet-card'), first=pc.querySelector('.rv-pop>:not(.rv-shh)');
@@ -1945,7 +1707,7 @@ async function flowGate(browser,FILE,ok,booted){
    pc.querySelector('[data-sh="bwhy"]').click(); await w();
    const empty=(document.getElementById('status')||{}).textContent||'';
    document.getElementById('rv-mwhy').value='Late shifts all week'; pc.querySelector('[data-sh="bwhy"]').click(); await w();
-   const after={offers:document.querySelectorAll('#rit [data-act="miss-why"]').length, ans:(ritSchedOf(id).ans||[]).map(a=>a.why)};
+   const after={offers:document.querySelectorAll('#flowleft [data-act="miss-why"],#rit [data-act="miss-why"]').length, ans:(ritSchedOf(id).ans||[]).map(a=>a.why)};
    sheetShut(); RIT.pop=null;
    return {id, opts, row:row&&{miss:row.miss, days:row.days, on:row.on}, week, none0, offers:offers.length, red, whyFirst, empty, after,
     rec:JSON.stringify(CURP.rituals)===rec0, streak:JSON.stringify(ladderRead(CURP,Date.now()).streak)===L0};});
@@ -1958,15 +1720,15 @@ async function flowGate(browser,FILE,ok,booted){
   /* the affirmation set gets days of its own the same way */
   const af=await pg.evaluate(async()=>{
    const w=ms=>new Promise(r=>setTimeout(r,ms||150));
-   /* the affirmations' door is the first card under Called for since 21 November */
-   document.querySelector('#rit .rv-affc [data-act="aff-set"]').click(); await w();
+   /* round 9: the affirmations are a row in the left rail's Rituals */
+   document.querySelector('#flowleft .r9-rowb[data-act="aff-set"]').click(); await w();
    const rp=document.querySelector('#sheet-card select[data-sh="rc-rep"]'); rp.value='wk'; rp.dispatchEvent(new Event('change',{bubbles:true})); await w(80);
    document.querySelector('#sheet-card [data-sh="baff"]').click(); await w();
    const st=ritRead(), r=ritSchedOf('aff'), on=[];
    for(let d=st.today;d<st.today+7;d++)if(ritWeekDay(d,st).some(s=>s.sc&&s.sc.id==='aff'))on.push(ritWd(d));
-   return {on:r&&r.on, week:on.sort(), lit:!!document.querySelector('#rit .rv-affc [data-act="aff-set"].rv-on')};});
+   return {on:r&&r.on, week:on.sort(), lit:!!document.querySelector('#flowleft .r9-pl[data-act="aff-set"][aria-pressed="true"]')};});
   ok(JSON.stringify(af.on)==='[0,1,2,3,4]'&&JSON.stringify(af.week)==='[0,1,2,3,4]'&&af.lit,
-   'FT37: '+tag+'the affirmations set for weekdays sit on the five weekdays of the week, and their clock is lit, '+JSON.stringify(af));
+   'FT37: '+tag+'the affirmations set for weekdays sit on the five weekdays of the week, and their row is lit, '+JSON.stringify(af));
   /* and a deleted profile takes every key held under its id with it */
   const fg=await pg.evaluate(()=>{const id=CURP.id, has=k=>{try{return Object.prototype.hasOwnProperty.call(JSON.parse(STORE.get(k)||'{}'),id);}catch(e){return null;}};
    const onRec=(CURP.practice.sched||[]).length>0, before=[RIT_SCHED_KEY,RIT_MORE_KEY].map(has); const ok=accForget(id); return {onRec, before, after:[RIT_SCHED_KEY,RIT_MORE_KEY,RIT_KEY].map(has), ok};});

@@ -89,23 +89,29 @@ const ok=(c,m)=>{if(c){P++;console.log('  ok    '+m);}else{F++;console.log('  FA
  ok(!!(await p.$('[data-clen="enrol"]'))&&(await st()).days.length===1,'a completed challenge can be taken on again, and its days are still there');
  const d3=await disk();
  ok(d3&&(d3.enrol||[]).some(x=>x.id==='ch:st:CH'&&x.st==='done'),'what was taken on is on disk');
- /* 5. AFTER THE FIFTH LEVEL (ca-16): one recipe offered, added through
+ /* 5. AFTER THE LAST LEVEL (ca-16, the fifth until ruling 248): one recipe offered, added through
     ritRecipeAdd by the press, and nothing written until it is pressed */
  await p.evaluate(()=>{const d=pracDay(Date.now()), n=CHAL_RULES[CHAL_RULE][CHAL_RULES[CHAL_RULE].length-1];
   CURP.practice.chal=[{id:'ch:st:CH', did:Array.from({length:n},(_,i)=>d-n+1+i)}]; pSave(); clPress('CH');});
  await p.waitForTimeout(700);
  const plans0=await p.evaluate(()=>JSON.stringify((CURP.practice&&CURP.practice.plans)||[]));
  const keep=await p.$('.cl-card [data-clrc]:not(.cl-rcb)');
- ok(!!keep&&/Keep it going/.test(await keep.textContent()),'at the fifth level the card offers one recipe to keep it going');
+ ok(!!keep&&/Keep it going/.test(await keep.textContent()),'at the last level the card offers one recipe to keep it going');
  const plans1=await p.evaluate(()=>JSON.stringify((CURP.practice&&CURP.practice.plans)||[]));
  ok(plans0===plans1,'drawing the offer wrote nothing, so not pressing it changes nothing');
  if(process.env.SHOTS){await p.evaluate(()=>{const s=[...document.querySelectorAll('.cl-card .cl-sec')].find(x=>x.textContent==='The challenge'); if(s)s.scrollIntoView({block:'center'});});
   await p.waitForTimeout(300); await p.screenshot({path:process.env.SHOTS+'/card-keep-1600.png'});}
  if(keep){await keep.click(); await p.waitForTimeout(900);}
  const after5=await p.evaluate(()=>({n:((CURP.practice&&CURP.practice.plans)||[]).length, on:!!document.querySelector('.cl-card .cl-mks [data-clgo]'),
-  rings:(document.querySelector('.cl-card .rv-lv')||{querySelectorAll:()=>[]}).querySelectorAll('.rv-lvon').length}));
+  rings:(document.querySelector('.cl-card .rv-lv')||{querySelectorAll:()=>[]}).querySelectorAll('.rv-lvon').length,
+  drawn:(document.querySelector('.cl-card .rv-lv')||{querySelectorAll:()=>[]}).querySelectorAll('.rv-lvd').length, levels:CHAL_LEVELS}));
  ok(after5.n>JSON.parse(plans0).length&&after5.on,'pressed, the recipe is on the week and the card says so: '+JSON.stringify(after5));
- ok(after5.rings===5,'five rings, and no sixth: '+after5.rings);
+ /* THE LEVEL COUNT IS READ OFF THE ENGINE, 19 December. This said five
+    rings when a challenge was five levels; ruling 248 made it three of 21
+    days, and a five typed here then failed a card that was right. The rule
+    is unchanged and now also counts the rings drawn: every level lit, and
+    not one ring more than there are levels. */
+ ok(after5.levels>0&&after5.rings===after5.levels&&after5.drawn===after5.levels,'every level ring lit, and no extra ring: '+after5.rings+' lit, '+after5.drawn+' drawn, of '+after5.levels);
  if(process.env.SHOTS){
   await p.setViewportSize({width:390,height:844}); await p.evaluate(()=>{clPress('CH');}); await p.waitForTimeout(900);
   const card=await p.$('.cl-card'); if(card)await card.screenshot({path:process.env.SHOTS+'/card-390.png'});}

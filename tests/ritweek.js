@@ -6,6 +6,13 @@
    expected value is worked out here from the seed and the tables, never by
    asking the page's own function for the answer it is checked on.
 
+   ROUND 9, 19 December (ruling 278, ui/rit9.js): the page is the approved
+   frame now, so RW2 to RW9 and RW13 to RW14 check the frame, and what they
+   checked before (the four tiles, Called for under the week, dragging a card,
+   Success over time and Kept by point in the rail) is checked gone in RW2.
+   RW7, RW11, RW12 and RW15 hold what round 9 kept: the block pop-up, the
+   record the rituals travel with, and the reframe, now a row.
+
    RW1 runs first and headless, off the source files, so a practice added to
    the library with no kind fails here before a browser is started.
 
@@ -51,46 +58,30 @@ const MUTANTS={
  seatcol:`ritKindCol=function(){return 'var(--accent)';};`,
  /* a day's blocks in the order they were read */
  noorder:`(function(){var f=ritWeekBlocks; ritWeekBlocks=function(a,d,st){return f(a,d,st).slice().reverse();};})();`,
- /* the goal and the challenges left off the top */
- notop:`ritTopHtml=function(){return '';};`,
+ /* ROUND 9's mutants, 19 December, each run once against the rule that
+    guards it before that rule was trusted. */
+ /* the amber Affirmation back, the orange the ruling takes off the page */
+ orange:`document.head.insertAdjacentHTML('beforeend','<style>:root,body.snow{--kd-aff:#D19255!important}</style>');`,
+ /* the saboteur challenges back in place of the Compass's three */
+ sabchal:`ritChallenge=function(st){return ritChallengeSab(st).map(function(c){return Object.assign({col:'#5EBBDB',law:c.nm},c);});};`,
  /* tiles of uneven width, the asymmetry ruled out on 14 and 16 November */
- uneven:`document.head.insertAdjacentHTML('beforeend','<style>.rv-ttls{grid-template-columns:1fr 2fr 1fr 1fr!important}</style>');`,
- /* the Today card back under the week */
- today:`(function(){var f=ritStageHtml; ritStageHtml=function(st,P){return f(st,P).replace('<section class="rv-sec rv-week"','<section class="rv-sec rv-act rv-goals"><ol class="rv-list"><li>x</li></ol></section><section class="rv-sec rv-week"');};})();`,
- /* the long card back: the description on the face */
- fatcard:`(function(){var f=ritBankCard; ritBankCard=function(x,i,st){return f(x,i,st).replace(/<\\/li>$/,'<p class="rv-sgd">A long line.</p></li>');};})();`,
+ uneven:`document.head.insertAdjacentHTML('beforeend','<style>.r9-tiles{grid-template-columns:1fr 2fr 1fr!important}</style>');`,
+ /* Escape no longer closes the pop-up */
+ noesc:`window.addEventListener('keydown',function(e){if(e.key==='Escape')e.stopImmediatePropagation();},true);`,
+ /* the room drawn as one flat colour */
+ flat:`EnvFX.draw=function(cv){var c=cv.getContext('2d'); c.fillStyle='#2B363B'; c.fillRect(0,0,cv.width,cv.height);};`,
  /* the Timer lost on the way into the pop-up */
  notimer:`ritRunActs=function(){return '';};`,
  /* the said rings lost on the way into the pop-up */
  nosaid:`ritPopTick=function(){return '';};`,
- /* a drop elsewhere writing anyway */
- dropany:`(function(){var f=ritDayAt; ritDayAt=function(x,y){var d=f(x,y); return d==null?ritToday0()+1:d;};})();`,
  /* the plans left on the device, the state before 21 November */
  noadopt:`ritAdopt=function(){return false;};`,
- /* ROUND SW, three mutants, each checked against a known bad case first
-    before the real check is trusted on the real fix. */
- /* only three of the top row's four slots filled, the bug round SW's RW3
-    would have missed had it only counted real challenges */
- pad3:`ritTopHtml=function(st){var C=ritChallenge(st), tiles=[ritGoalTile(st)].concat(C.map(function(c){return ritChalTile(c,st);}));
-  while(tiles.length<3)tiles.push(ritChalEmptyTile());
-  return '<section class="rv-sec rv-top" aria-label="Goal and challenges"><div class="rv-ttls">'+tiles.join('')+'</div></section>';};`,
- /* the held places line put back on Success over time, the text round SW
-    took off it */
- heldback:`(function(){var f=ritSuccessHtml; ritSuccessHtml=function(st){
-  return f(st).replace('</section>','<p class="rv-okf rv-shel">Held places: 1 at the start of this span, 2 now.</p></section>');};})();`,
  /* RW15's three. The commit stops keeping behaviours; one mention is enough
     for a card, the threshold "found more than once" exists to stop; the
-    card's face goes back to the practice's name with no line under it. */
+    row's face goes back to the practice's name. */
  nokeep:`srcBehaveKept=function(){return {};};`,
  once:`(function(){var f=srcBehaveSeen; srcBehaveSeen=function(e){var o=f(e); Object.keys(o).forEach(function(k){o[k]+=1;}); return o;};})();`,
- plainface:`(function(){var f=ritBankCard; ritBankCard=function(x,i,st){return f(x.re?Object.assign({},x,{re:null}):x,i,st);};})();`,
- /* History carries the Record's month again, the second calendar round SW
-    took off the rail */
- monthback:`(function(){var f=acctSideHtml; acctSideHtml=function(st,arrive){
-  var h=f(st,arrive); if(!RIT.histOpen)return h;
-  var i=h.lastIndexOf('</div>');
-  return h.slice(0,i)+ritRecordHtml(st.plans,st.today)+h.slice(i);};})();`};
-
+ plainface:`(function(){var f=ritSuggest; ritSuggest=function(st){return f(st).map(function(x){return x.re?Object.assign({},x,{re:null}):x;});};})();`};
 if(require.main===module)(async()=>{
  const {chromium}=require('playwright');
  const browser=await chromium.launch({executablePath:process.env.CHROME||require('playwright').chromium.executablePath()});
@@ -142,92 +133,115 @@ if(require.main===module)(async()=>{
   await pg.waitForTimeout(600);
   ok(seed.wrote,'RW0: '+tag+'the seed was written');
 
-  /* ---- RW2: the centre is top row, week, Called for; no Today card ---- */
-  const lay=await pg.evaluate(()=>{const six=document.querySelector('#rit .rv-six');
-   const kids=six?[...six.children].map(e=>e.className):[];
-   return {kids, today:!!document.querySelector('#rit .rv-act,#rit .rv-goals,#rit .rv-list'),
-    goalCard:!!document.querySelector('#rit .rv-c-goal'), ana:!!document.querySelector('#rit .rv-c-ana'),
-    leftSug:!!document.querySelector('#flowleft .rv-sug'), cards:document.querySelectorAll('#rit .rv-sug .rv-sg1').length};});
-  const ix=k=>lay.kids.findIndex(c=>c.indexOf(k)>=0);
-  ok(ix('rv-top')===0,'RW2: '+tag+'the top row is first on the stage: '+lay.kids.join(' | '));
-  ok(ix('rv-week')===1,'RW2: '+tag+'the week is second');
-  ok(ix('rv-sug')===2&&lay.cards>0,'RW2: '+tag+'Called for is third, under the week, with cards: '+lay.cards);
-  ok(!lay.today,'RW2: '+tag+'the Today card and its list are gone');
-  ok(!lay.goalCard,'RW2: '+tag+'the Goal card is not on the stage (it is the tile and its pop-up)');
-  ok(!lay.ana,'RW2: '+tag+'Success over time is not in the centre');
-  ok(!lay.leftSug,'RW2: '+tag+'Called for is not in the left column any more');
+  /* ---- RW2, ROUND 9 (ruling 278, 19 December): the page is the approved
+     frame. The left rail reads CQ, New ritual, then Rituals, Challenges,
+     Releases and Library in that order; the centre is the challenges strip
+     over the week, on the room; the right rail is one card, Accountability,
+     with the SeaQ control in its title row. What it replaced (the top row of
+     four tiles, Called for under the week, Success over time in the rail) is
+     checked gone, so a half reverted page cannot pass on the parts that
+     happen to remain. ---- */
+  const lay=await pg.evaluate(()=>{const cc=document.querySelector('#rit .r9-in');
+   const kids=cc?[...cc.children].map(e=>e.className):[];
+   const secs=[...document.querySelectorAll('#flowleft .r9-sec>.r9-leg')].map(e=>e.textContent);
+   const rt=document.querySelector('#flowside .r9-right>.r9-rt');
+   return {kids, secs, cq:!!document.querySelector('#flowleft .r9-left>.r9-cq:first-child'),
+    nu:!!document.querySelector('#flowleft #ritnew'), room:!!document.querySelector('#rit .r9-cc>canvas.r9-room'),
+    title:rt&&rt.querySelector('.r9-rtt').textContent, seaq:!!(rt&&rt.querySelector('.sum-hello.r9-seaq')),
+    seaqFace:rt&&(rt.querySelector('.r9-sq')||{}).textContent,
+    old:document.querySelectorAll('#rit .rv-six,#rit .rv-ttl,#rit .rv-sug,#flowside .rv-c-ana,#flowside .rv-c-av,#flowleft .rv-build').length,
+    hz:/741|hz/i.test(document.getElementById('flowside').innerText)};});
+  ok(lay.kids[0]==='r9-leg r9-legd'&&lay.kids[1]==='r9-tiles'&&lay.kids[2]==='r9-wh'&&lay.kids[3]==='r9-grid',
+   'RW2: '+tag+'the centre is Challenges, the three tiles, the week head, then the week: '+lay.kids.join(' | '));
+  ok(lay.room,'RW2: '+tag+'the centre stands on a canvas, the room');
+  ok(lay.cq&&lay.nu,'RW2: '+tag+'the left rail opens on CQ and carries New ritual');
+  ok(lay.secs.join()==='Rituals,Challenges,Releases,Library','RW2: '+tag+'the left rail\'s sections run Rituals, Challenges, Releases, Library: '+lay.secs.join());
+  ok(lay.title==='Accountability'&&lay.seaq&&lay.seaqFace==='SeaQ','RW2: '+tag+'the right rail is Accountability with SeaQ in its title row, the talk control by its class');
+  ok(lay.old===0,'RW2: '+tag+'nothing of the page round 9 replaced is drawn: '+lay.old);
+  ok(!lay.hz,'RW2: '+tag+'no 741 Hz control in the right rail');
 
-  /* ---- RW3: the top row, Goal first, always four, even ---- */
-  const top=await pg.evaluate(()=>{const t=[...document.querySelectorAll('#rit .rv-ttl')];
+  /* ---- RW3: the three challenges are the Compass's, in his three flat
+     colours, even, each with a level track of three ---- */
+  const top=await pg.evaluate(()=>{const t=[...document.querySelectorAll('#rit .r9-tile')];
    const r=t.map(e=>e.getBoundingClientRect());
-   return {n:t.length, first:t[0]&&t[0].classList.contains('rv-tgoal'), nm:t[0]&&t[0].querySelector('.rv-tnm').textContent,
-    chal:ritChallenge(ritRead()).length, empty:document.querySelectorAll('#rit .rv-ttl.rv-tempty').length, w:r.map(x=>Math.round(x.width)),
+   return {n:t.length, nm:t.map(e=>e.querySelector('.r9-tnm').textContent), law:t.map(e=>e.querySelector('.r9-tsub').textContent.split(' \u00b7 ')[0]),
+    bg:t.map(e=>getComputedStyle(e).backgroundColor), w:r.map(x=>Math.round(x.width)),
     gaps:r.slice(1).map((x,i)=>Math.abs(x.top-r[i].top)<2?Math.round(x.left-r[i].right):null).filter(g=>g!==null),
-    heads:t.every(e=>{const h=e.querySelector('.rv-tlab'); return h&&h.getAttribute('data-tip');})};});
-  ok(top.first,'RW3: '+tag+'the Goal tile is first');
-  ok(/^I am /.test(top.nm||''),'RW3: '+tag+'the Goal tile says the avatar line as I am: '+top.nm);
-  /* ALWAYS FOUR, round SW, his words: "At the very top, I want 4 fields
-     always consistent." Fewer than three real challenges is padded with the
-     dimmed empty tile (ritChalEmptyTile, ui/ritweek.js); RW13 below holds
-     the same count on a profile with no challenges at all. */
-  ok(top.n===4&&top.empty===3-Math.min(3,top.chal),
-   'RW3: '+tag+'always four tiles, the Goal, up to three real challenges and the rest padded empty: '+top.n+' tiles, '+top.chal+' real, '+top.empty+' empty');
+    seg:t.map(e=>[...e.querySelectorAll('.r9-seg>span')].map(s=>s.textContent).join('|')),
+    tips:t.every(e=>{const k=e.querySelector('.r9-trk'); return k&&k.getAttribute('data-tip');}),
+    ids:ritChallenge(ritRead()).map(c=>c.id), sab:document.querySelectorAll('#rit .r9-tile[data-id^="c:sab"],#rit .r9-tile[data-id^="c:cf"]').length};});
+  ok(top.n===3,'RW3: '+tag+'exactly three challenge tiles: '+top.n);
+  ok(top.nm.join()==='Expert communication,Self-love,Compassion of others','RW3: '+tag+'his three names, in his order: '+top.nm.join());
+  ok(top.law.join()==='Truth,Forgiveness,Compassion'&&top.ids.join()==='st:TU,st:IL,st:TR'&&!top.sab,
+   'RW3: '+tag+'each is a Compass station by its law, never a saboteur: '+top.law.join()+' '+top.ids.join());
+  ok(top.bg.join()==='rgb(94, 187, 219),rgb(82, 215, 164),rgb(61, 187, 140)','RW3: '+tag+'the three flat colours #5EBBDB, #52D7A4, #3DBB8C: '+top.bg.join(' '));
   ok(Math.max(...top.w)-Math.min(...top.w)<=1,'RW3: '+tag+'every tile one width: '+top.w.join(','));
-  ok(top.gaps.length>0&&top.gaps.every(g=>g>=12&&Math.abs(g-top.gaps[0])<=1),'RW3: '+tag+'one even gap of 12 or more: '+top.gaps.join(','));
-  ok(top.heads,'RW3: '+tag+'every tile header carries its meaning');
+  ok(top.gaps.length===0||top.gaps.every(g=>g>=8&&Math.abs(g-top.gaps[0])<=1),'RW3: '+tag+'one even gap: '+top.gaps.join(','));
+  ok(top.seg.every(s=>s==='Level 1|Level 2|Level 3'),'RW3: '+tag+'every track is three levels, ruling 248: '+top.seg.join(' / '));
+  ok(top.tips,'RW3: '+tag+'every level track carries its meaning on hover and tap');
 
-  /* ---- RW4: blocks are the kind's colour, ordered by kind ---- */
-  const blk=await pg.evaluate((KIND)=>{const out=[];
-   document.querySelectorAll('#rit .rv-wd1').forEach(li=>{const bs=[...li.querySelectorAll('button.rv-blk')];
-    out.push(bs.map(b=>({nm:b.getAttribute('data-nm'), kind:b.getAttribute('data-kind'), c:b.style.getPropertyValue('--c').trim()})));});
+  /* ---- RW4: the week is Sunday to Saturday, today lit, every block in its
+     kind's colour, ordered by kind; the key names the four and Challenge ---- */
+  const blk=await pg.evaluate((KIND)=>{
+   const st=ritRead(), sun=st.today-ritWc(st.today), heads=[...document.querySelectorAll('#rit .r9-dh')];
+   const bs=[...document.querySelectorAll('#rit .r9-bk')].map(b=>({nm:b.getAttribute('data-tip-t'), id:b.getAttribute('data-id'), c:b.style.getPropertyValue('--c').trim()}));
    const nk={}; PRACTICE.forEach(p=>{nk[p.nm]=p.k;});
-   return {days:out, nk};},KIND);
-  const ord={aff:0,act:1,med:2,rel:3};
-  const all=blk.days.flat();
-  ok(all.length>0,'RW4: '+tag+'the week has blocks');
-  ok(all.every(b=>b.c==='var(--kd-'+b.kind+')'),'RW4: '+tag+'every block wears its kind\'s colour');
-  ok(all.filter(b=>blk.nk[b.nm]&&KIND[blk.nk[b.nm]]).every(b=>{const k=blk.nk[b.nm];
-   return b.kind===(k==='slow'?'rel':KIND[k]);}),'RW4: '+tag+'each block\'s kind is its practice\'s, and a release schedule is Release');
-  ok(blk.days.every(d=>d.every((b,i)=>!i||ord[d[i-1].kind]<=ord[b.kind])),'RW4: '+tag+'inside every day the blocks run Affirmation, Action, Meditation, Release');
-  const key=await pg.evaluate(()=>[...document.querySelectorAll('#rit .rv-week .rv-kkey .rv-kch')].map(e=>e.getAttribute('data-tip-t')+'|'+!!e.getAttribute('data-tip')));
-  ok(key.join()==='Affirmation|true,Action|true,Meditation|true,Release|true','RW4: '+tag+'the week\'s key names the four kinds, each with its meaning: '+key.join());
+   const cells=[...document.querySelectorAll('#rit .r9-cell')].map(c=>[...c.querySelectorAll('.r9-bk')].map(b=>b.style.getPropertyValue('--c').trim()));
+   return {dn:heads.map(h=>h.querySelector('.r9-dn').textContent), dd:heads.map(h=>+h.querySelector('.r9-dd').textContent),
+    want:[0,1,2,3,4,5,6].map(i=>ritDateOf(sun+i).getDate()), now:heads.findIndex(h=>h.classList.contains('r9-now')), nowAt:ritWc(st.today),
+    pill:(()=>{const h=heads.find(x=>x.classList.contains('r9-now')); if(!h)return ''; const d=getComputedStyle(h.querySelector('.r9-dd')); return d.backgroundColor;})(),
+    bs, nk, cells};},KIND);
+  ok(blk.dn.join()==='Sun,Mon,Tue,Wed,Thu,Fri,Sat','RW4: '+tag+'the week runs Sunday to Saturday: '+blk.dn.join());
+  ok(blk.dd.join()===blk.want.join(),'RW4: '+tag+'and its dates are this week\'s, worked out here: '+blk.dd.join()+' against '+blk.want.join());
+  ok(blk.now===blk.nowAt&&blk.pill==='rgb(255, 255, 255)','RW4: '+tag+'today is the lit column, its date in the pill: '+blk.now+' '+blk.pill);
+  ok(blk.bs.length>0,'RW4: '+tag+'the week has blocks');
+  ok(blk.bs.filter(b=>blk.nk[b.nm]&&KIND[blk.nk[b.nm]]).every(b=>{const k=blk.nk[b.nm];
+   return b.c==='var(--kd-'+(k==='slow'?'rel':KIND[k])+')';}),'RW4: '+tag+'each block wears its practice\'s kind, and a release schedule is Release');
+  const ord={'var(--kd-aff)':0,'var(--kd-act)':1,'var(--kd-med)':2,'var(--kd-rel)':3};
+  ok(blk.cells.every(c=>c.every((x,i)=>!i||ord[x]==null||ord[c[i-1]]==null||ord[c[i-1]]<=ord[x])),'RW4: '+tag+'inside every slot the blocks run Affirmation, Action, Meditation, Release');
+  const key=await pg.evaluate(()=>[...document.querySelectorAll('#rit .r9-key .r9-k')].map(e=>e.getAttribute('data-tip-t')+'|'+!!e.getAttribute('data-tip')));
+  ok(key.join()==='Affirmation|true,Action|true,Meditation|true,Release|true,Challenge|true','RW4: '+tag+'the key names the four kinds and Challenge, each with its meaning: '+key.join());
 
-  /* ---- RW5: Called for cards are short, the shared card ---- */
-  const cf=await pg.evaluate(()=>[...document.querySelectorAll('#rit .rv-sug .rv-sg1')].map(li=>({
-   d:!!li.querySelector('.rv-sgd'), seats:!!li.querySelector('.rv-tg'), name:!!li.querySelector('[data-act="bank"]'),
-   yes:!!li.querySelector('.rv-yes'), no:!!li.querySelector('.rv-no'), kind:li.getAttribute('data-kind'),
-   c:li.style.getPropertyValue('--c').trim(), h:Math.round(li.getBoundingClientRect().height)})));
-  ok(cf.every(x=>!x.d&&!x.seats),'RW5: '+tag+'no card prints its description or seats on its face');
-  ok(cf.every(x=>x.name&&x.yes&&x.no),'RW5: '+tag+'every card keeps its name press, its green and its red');
-  ok(cf.every(x=>x.c==='var(--kd-'+x.kind+')'),'RW5: '+tag+'every card wears its kind\'s colour, the week\'s');
-  ok(cf.every(x=>x.h<=130),'RW5: '+tag+'every card is short: '+cf.map(x=>x.h).join(','));
+  /* ---- RW5: Rituals is what runs, then what is called for ---- */
+  const lr=await pg.evaluate(()=>{const st=ritRead();
+   const rows=[...document.querySelectorAll('#flowleft .r9-sec')].find(s=>s.querySelector('.r9-leg').textContent==='Rituals');
+   const all=rows?[...rows.querySelectorAll('.r9-row')]:[];
+   return {run:all.filter(r=>r.querySelector('.r9-pl[aria-pressed="true"]')).map(r=>r.querySelector('.r9-rnm').textContent),
+    want:st.act.map(p=>ritName(p.steps)), sug:all.filter(r=>r.classList.contains('r9-sug')).length, sugWant:(RIT.sug||[]).length,
+    tips:all.every(r=>r.querySelector('.r9-rowb').getAttribute('data-tip')),
+    sw:all.filter(r=>r.querySelector('.r9-sw')).every(r=>/^var\(--kd-(aff|act|med|rel)\)$/.test(r.querySelector('.r9-sw').style.getPropertyValue('--c').trim())),
+    big:[...document.querySelectorAll('#flowleft button')].filter(b=>{const q=b.getBoundingClientRect(); return q.width&&(q.width<44||q.height<44)&&!b.closest('.r9-new');}).length};});
+  ok(lr.run.join()===lr.want.join(),'RW5: '+tag+'every running ritual is a lit row: '+lr.run.join());
+  ok(lr.sug>0&&lr.sug===lr.sugWant,'RW5: '+tag+'then every practice called for, as a row with a +: '+lr.sug+' of '+lr.sugWant);
+  ok(lr.tips,'RW5: '+tag+'every row\'s name carries its meaning');
+  ok(lr.sw,'RW5: '+tag+'every row\'s swatch is its kind\'s colour, the week\'s');
+  ok(lr.big===0,'RW5: '+tag+'every control in the rail is 44 by 44 or more: '+lr.big);
 
-  /* ---- RW6: Success over time is in the rail, merged with the cubes ---- */
-  const rail=await pg.evaluate(()=>{const s=document.querySelector('#flowside .rv-c-ana');
-   return {in:!!s, cubes:!!(s&&s.querySelector('.rv-cubes')), sel:!!(s&&s.querySelector('select[data-act="rng"]')),
-    loops:document.querySelectorAll('#flowside .rv-cubes').length,
-    first:s&&document.querySelector('#flowside .rvr-wrap').firstElementChild===s};});
-  ok(rail.in&&rail.first,'RW6: '+tag+'Success over time is the first card under Accountability');
-  ok(rail.cubes&&rail.loops===1,'RW6: '+tag+'at one month it draws the thirty day cubes, and the rail draws them once');
-  ok(rail.sel,'RW6: '+tag+'its span is one dropdown');
-  await pg.selectOption('#flowside select[data-act="rng"]','3m'); await pg.waitForTimeout(200);
-  const r3=await pg.evaluate(()=>({span:RIT.span, grid:!!document.querySelector('#flowside .rv-c-ana .rv-scal,#flowside .rv-c-ana .rv-syr'),
-   cubes:!!document.querySelector('#flowside .rv-c-ana .rv-cubes')}));
-  ok(r3.span==='3m'&&r3.grid&&!r3.cubes,'RW6: '+tag+'another span draws its own grid in the same card');
-  await pg.selectOption('#flowside select[data-act="rng"]','1m'); await pg.waitForTimeout(200);
+  /* ---- RW6: the right rail: streak and missed, thirty boxes in rows of
+     ten, today last and ringed, and the missed count is the boxes' own ---- */
+  const rail=await pg.evaluate(()=>{const s=document.querySelector('#flowside .r9-right'), st=ritRead();
+   const bx=[...s.querySelectorAll('.r9-bx')], g=s.querySelector('.r9-bxs');
+   const acs=[...s.querySelectorAll('.r9-ac')].map(a=>a.querySelector('.r9-acl').textContent+'|'+a.querySelector('b').textContent);
+   const tops=[...new Set(bx.map(b=>Math.round(b.getBoundingClientRect().top)))];
+   return {n:bx.length, rows:tops.length, cols:getComputedStyle(g).gridTemplateColumns.split(' ').length, last:bx[bx.length-1]&&bx[bx.length-1].classList.contains('r9-bxnow'),
+    nowN:s.querySelectorAll('.r9-bxnow').length, miss:s.querySelectorAll('.r9-bx-miss').length, acs, run:(st.L.streak&&st.L.streak.run)||0,
+    tips:bx.every(b=>b.getAttribute('data-tip'))};});
+  ok(rail.n===30&&rail.cols===10&&rail.rows===3,'RW6: '+tag+'thirty boxes, ten to a row: '+rail.n+' in '+rail.rows+' rows of '+rail.cols);
+  ok(rail.last&&rail.nowN===1,'RW6: '+tag+'today is the last box, and the only ringed one');
+  /* a zero is the house dash, COPY.md Value, as the strip it replaced drew it */
+  ok(rail.acs[0]==='Streak|'+(rail.run||'\u2013'),'RW6: '+tag+'Streak is the ladder\'s own run, a zero the dash: '+rail.acs[0]+' against '+rail.run);
+  ok(rail.acs[1]==='Missed|'+(rail.miss||'\u2013'),'RW6: '+tag+'Missed counts the missed boxes, one read: '+rail.acs[1]+' against '+rail.miss);
+  ok(rail.tips,'RW6: '+tag+'every box says its day on hover and tap');
 
-  /* ---- RW6b: History carries the rituals and the plain list, never the
-     Record's month again, round SW: "there's 2 accountability tracker
-     records for some reason, we only need 1." acctSideHtml no longer calls
-     ritRecordHtml at all (ui/accountability.js); this is the mutant
-     monthback's own target, which reintroduces it, below. ---- */
-  const hs=await pg.evaluate(async()=>{RIT.histOpen=true; ritRender(); await new Promise(r=>setTimeout(r,150));
-   const h=document.getElementById('rvhist');
-   const out={rec:!!(h&&h.querySelector('.rv-rec')), cards:!!(h&&h.querySelector('.rv-hist')),
-    heads:[...document.querySelectorAll('#flowside .rv-h')].map(x=>x.textContent)};
-   RIT.histOpen=false; ritRender(); return out;});
-  ok(!hs.rec&&hs.cards&&hs.heads.indexOf('Record')<0,
-   'RW6b: '+tag+'History opens the rituals ever run and the plain list, never the Record month, '+JSON.stringify(hs));
+  /* ---- RW6b: Kept today writes through the writer, and takes off again ---- */
+  const kt=await pg.evaluate(()=>{RIT9.pick='k:box'; ritRender();
+   const b=()=>document.querySelector('#flowside .r9-kept'), done=()=>{const p=ritPlans().find(x=>x.id==='wa'); const e=ritEntryFor(p,ritToday0()); return !!(e&&ritIsDone(e.x));};
+   const out={nm:(document.querySelector('#flowside .r9-snm')||{}).textContent, before:done(), pressed0:b().getAttribute('aria-pressed')};
+   b().click(); out.on=done(); out.pressed1=b().getAttribute('aria-pressed');
+   b().click(); out.off=done(); RIT9.pick=null; ritRender(); return out;});
+  ok(kt.nm==='Box Breathing'&&!kt.before&&kt.pressed0==='false','RW6b: '+tag+'the picked ritual is summarised, not yet kept: '+JSON.stringify(kt));
+  ok(kt.on&&kt.pressed1==='true','RW6b: '+tag+'Kept today marks it done today through ritLog, and says so');
+  ok(!kt.off,'RW6b: '+tag+'pressed again, it is taken off');
 
   /* ---- RW7: the Today controls are in the pop-up ---- */
   const pop=await pg.evaluate((held)=>{
@@ -271,124 +285,163 @@ if(require.main===module)(async()=>{
   ok(pop.miss==='Answer why'&&pop.missOwn,'RW7: '+tag+'If I miss defaults to Answer why, with In my words beside it: '+pop.miss);
   ok(pop.goal&&pop.goalActs===0,'RW7: '+tag+'the Goal tile\'s pop-up is the goal and the chain, every press rewired to the sheet');
 
-  /* ---- RW8: drag a card onto a day, and off any day ---- */
-  if(W>=600){
-   const before=await pg.evaluate(()=>JSON.stringify(ritPlans()));
-   const card=await pg.$('#rit .rv-sug .rv-sg1'), tomorrow=await pg.$('#rit .rv-wd1[data-d="'+(seed.today+1)+'"]');
-   const cb=await card.boundingBox(), tb=await tomorrow.boundingBox();
-   /* released over the page's head, nowhere near a day */
-   await pg.mouse.move(cb.x+cb.width-150,cb.y+cb.height-12); await pg.mouse.down();
-   await pg.mouse.move(cb.x+40,cb.y-30,{steps:6}); await pg.mouse.move(200,20,{steps:6}); await pg.mouse.up();
-   await pg.waitForTimeout(200);
-   const after0=await pg.evaluate(()=>({p:JSON.stringify(ritPlans()), ghost:!!document.querySelector('.rv-ghost'), sheet:!document.getElementById('sheet').hidden}));
-   ok(after0.p===before&&!after0.ghost&&!after0.sheet,'RW8: '+tag+'released anywhere but a day, it snaps back and nothing is written');
-   const card2=await pg.$('#rit .rv-sug .rv-sg1'), c2=await card2.boundingBox();
-   const nm=await card2.evaluate(e=>e.querySelector('[data-act="bank"]').textContent);
-   await pg.mouse.move(c2.x+c2.width-150,c2.y+c2.height-12); await pg.mouse.down();
-   await pg.mouse.move(tb.x+tb.width/2,tb.y+tb.height/2,{steps:12}); await pg.mouse.up();
-   await pg.waitForTimeout(300);
-   const after=await pg.evaluate(([nm,d])=>{const k=PRACTICE.filter(p=>p.nm===nm)[0].k;
-    const ps=ritPlans().filter(p=>p.steps[0]===k&&ritActive(p,ritToday0()));
-    return {n:ps.length, covers:ps.some(p=>ritCovers(p,d)), today:ps.some(p=>ritCovers(p,d-1)),
-     sheet:!document.getElementById('sheet').hidden, pop:RIT.pop&&RIT.pop.t};},[nm,seed.today+1]);
-   ok(after.covers&&after.n>=1,'RW8: '+tag+'dropped on tomorrow, '+nm+' is set on tomorrow');
-   ok(after.sheet&&after.pop==='sug','RW8: '+tag+'and the same pop-up opens on it');
-   await pg.evaluate(()=>{sheetShut(); RIT.pop=null;});}
+  /* ---- RW7b: the ring beside the summary's name opens that same pop-up,
+     so the Timer, Stop and the rest are one press from the page ---- */
+  const op=await pg.evaluate(()=>{RIT9.pick='k:box'; ritRender();
+   const b=document.querySelector('#flowside .r9-open'); if(b)b.click();
+   const out={pop:RIT.pop&&RIT.pop.t, stop:!!document.querySelector('#sheet-card [data-sh="pstop"]'), tip:!!(b&&b.getAttribute('data-tip'))};
+   sheetShut(); RIT.pop=null; RIT9.pick=null; ritRender(); return out;});
+  ok(op.pop==='blk'&&op.stop&&op.tip,'RW7b: '+tag+'the summary\'s ring opens the block\'s pop-up, Stop included: '+JSON.stringify(op));
 
-  /* ---- RW9: nothing overlaps, nothing scrolls sideways ---- */
+  /* ---- RW8: New ritual. The pop-up opens on its press, closes four ways
+     (Escape, the scrim, Cancel, the cross) with focus back on New ritual,
+     refuses before writing, and writes the days, time, length and place it
+     was given. Desktop only, the handshake's own scope. ---- */
+  if(W>=600){
+   const shut=async how=>{await pg.click('#ritnew'); await pg.waitForTimeout(80);
+    const open=await pg.evaluate(()=>!!document.querySelector('#rit9pop [role="dialog"]')&&document.activeElement&&document.activeElement.id==='ritname');
+    if(how==='esc')await pg.keyboard.press('Escape');
+    else if(how==='scrim')await pg.mouse.click(8,Math.round(H/2));
+    else await pg.click(how==='cancel'?'#rit9pop .r9-ghost':'#rit9pop .r9-x');
+    await pg.waitForTimeout(80);
+    return {open, gone:await pg.evaluate(()=>!document.getElementById('rit9pop')&&!RIT9.pop), focus:await pg.evaluate(()=>document.activeElement&&document.activeElement.id)};};
+   for(const how of ['esc','scrim','cancel','x']){const s=await shut(how);
+    ok(s.open&&s.gone&&s.focus==='ritnew','RW8: '+tag+'New ritual opens with the name focused, and '+how+' closes it with focus back: '+JSON.stringify(s));}
+   const inside=await pg.evaluate(()=>{document.getElementById('ritnew').click(); document.querySelector('#rit9pop .r9-pop h3').click();
+    const still=!!RIT9.pop; rit9PopShut(); return still;});
+   ok(inside,'RW8: '+tag+'a press inside the card does not close it');
+   const P0=await pg.evaluate(()=>JSON.stringify(ritPlans()));
+   await pg.click('#ritnew'); await pg.fill('#ritname','Box Breathing');
+   await pg.click('#rit9pop [data-act="r9-pk"][data-id="med"]');
+   await pg.click('#rit9pop .r9-add');
+   const r1=await pg.evaluate(()=>({p:JSON.stringify(ritPlans()), open:!!RIT9.pop, st:(document.getElementById('status')||{}).textContent||''}));
+   ok(r1.p===P0&&r1.open,'RW8: '+tag+'with no day picked nothing is written and the pop-up stays: '+r1.st);
+   ok(await pg.evaluate(()=>document.getElementById('ritname').value)==='Box Breathing','RW8: '+tag+'a chip press keeps what was typed');
+   await pg.click('#rit9pop [data-act="r9-pd"][data-id="0"]'); await pg.click('#rit9pop [data-act="r9-pd"][data-id="2"]');
+   await pg.fill('#ritname','Something nobody wrote');
+   await pg.click('#rit9pop .r9-add');
+   const r2=await pg.evaluate(()=>({p:JSON.stringify(ritPlans()), open:!!RIT9.pop}));
+   ok(r2.p===P0&&r2.open,'RW8: '+tag+'a name that is not in the library is refused before anything is written');
+   const lim=await pg.evaluate(()=>({n:document.getElementById('ritname').maxLength, w:document.getElementById('ritwhere').maxLength, cap:RIT_PLAN_MAX,
+    lib:[...document.querySelectorAll('#ritlib option')].map(o=>o.value), want:PRACTICE.filter(p=>p.tier<=ritRead().c.tier&&(RIT_KIND_OF[p.k]||'med')==='med').map(p=>p.nm)}));
+   ok(lim.n===lim.cap&&lim.w===lim.cap,'RW8: '+tag+'the name and where inputs carry the boundary\'s cap: '+lim.n+', '+lim.w+' against '+lim.cap);
+   ok(lim.lib.join()===lim.want.join()&&lim.lib.length>0,'RW8: '+tag+'the name offers the library for the picked kind at the tier ritFor allows: '+lim.lib.length);
+   await pg.fill('#ritname','Box Breathing'); await pg.fill('#ritat','07:15'); await pg.fill('#rittm','9'); await pg.fill('#ritwhere','The studio');
+   /* box is already running as wa, so the add joins that plan: its days
+      widen to the two picked, the time and length land on it */
+   await pg.click('#rit9pop .r9-add'); await pg.waitForTimeout(100);
+   const r3=await pg.evaluate(()=>{const p=ritPlans().filter(x=>x.steps.join()==='box'&&ritActive(x,ritToday0()));
+    return {n:p.length, at:p[0]&&p[0].at, tm:p[0]&&p[0].tm, where:p[0]&&p[0].where, open:!!RIT9.pop};});
+   ok(r3.n===1&&r3.at==='07:15'&&r3.tm===9&&r3.where==='The studio'&&!r3.open,
+    'RW8: '+tag+'Add to my week writes the time, the length and the place through ritStartPlan, and closes: '+JSON.stringify(r3));
+   await pg.click('#ritnew'); await pg.click('#rit9pop [data-act="r9-pk"][data-id="rel"]');
+   await pg.fill('#ritname',await pg.evaluate(()=>PRACTICE.filter(p=>RIT_KIND_OF[p.k]==='rel'&&p.tier<=ritRead().c.tier)[0].nm));
+   await pg.click('#rit9pop [data-act="r9-pd"][data-id="4"]'); await pg.click('#rit9pop .r9-add'); await pg.waitForTimeout(100);
+   const r4=await pg.evaluate(()=>{const k=PRACTICE.filter(p=>RIT_KIND_OF[p.k]==='rel'&&p.tier<=ritRead().c.tier)[0].k;
+    const p=ritPlans().filter(x=>x.steps.join()===k&&ritActive(x,ritToday0()))[0]; return p&&{on:p.on, days:p.days, rep:RIT9_REP};});
+   ok(r4&&JSON.stringify(r4.on)==='[4]'&&r4.days===21&&r4.rep===21,'RW8: '+tag+'a new ritual is set on exactly the days picked, for the three weeks: '+JSON.stringify(r4));}
+
+  /* ---- RW9: nothing overlaps, nothing scrolls sideways, the week's seven
+     columns are one width ---- */
   const geo=await pg.evaluate(()=>{const host=document.getElementById('rit');
-   const parts=[...host.querySelectorAll('.rv-ttl,.rv-sg1,.rv-wd1')];
+   const parts=[...document.querySelectorAll('#rit .r9-tile,#rit .r9-bk,#flowleft .r9-row,#flowside .r9-ac,#flowside .r9-bx')];
    let hit=0; for(let i=0;i<parts.length;i++)for(let j=i+1;j<parts.length;j++){const a=parts[i].getBoundingClientRect(), b=parts[j].getBoundingClientRect();
     if(parts[i].contains(parts[j])||parts[j].contains(parts[i]))continue;
     if(a.width&&b.width&&a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1)hit++;}
    return {hit, side:document.documentElement.scrollWidth>window.innerWidth+1,
-    rows:[...host.querySelectorAll('.rv-wd1')].map(e=>Math.round(e.getBoundingClientRect().height))};});
-  ok(geo.hit===0,'RW9: '+tag+'no tile, card or day overlaps another: '+geo.hit);
+    cols:[...host.querySelectorAll('.r9-dh')].map(e=>Math.round(e.getBoundingClientRect().width))};});
+  ok(geo.hit===0,'RW9: '+tag+'no tile, block, row or box overlaps another: '+geo.hit);
   ok(!geo.side,'RW9: '+tag+'nothing scrolls sideways');
-  ok(new Set(geo.rows).size===1,'RW9: '+tag+'every day is one height: '+[...new Set(geo.rows)].join(','));
+  ok(geo.cols.length===7&&Math.max(...geo.cols)-Math.min(...geo.cols)<=1,'RW9: '+tag+'every day is one width: '+geo.cols.join(','));
+
+  /* ---- RW9b: no yellow and no orange anywhere on the page, the pop-up
+     included, read off every element's computed colours ---- */
+  const warm=await pg.evaluate(()=>{
+   if(document.getElementById('ritnew'))document.getElementById('ritnew').click();
+   const hsl=s=>{const m=String(s).match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/); if(!m)return null;
+    if(m[4]!=null&&+m[4]<.2)return null;
+    const r=m[1]/255,g=m[2]/255,b=m[3]/255, mx=Math.max(r,g,b), mn=Math.min(r,g,b), l=(mx+mn)/2, d=mx-mn;
+    if(!d)return {h:0,s:0,l}; const s2=d/(1-Math.abs(2*l-1));
+    let h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4; h*=60; if(h<0)h+=360; return {h,s:s2,l};};
+   const bad=[];
+   document.querySelectorAll('#rit *,#flowleft *,#flowside *,#rit9pop *').forEach(e=>{const c=getComputedStyle(e);
+    [c.color,c.backgroundColor,c.borderTopColor,c.fill,c.stroke].forEach(v=>{const x=hsl(v);
+     if(x&&x.h>=22&&x.h<=65&&x.s>=.35&&x.l>=.2&&x.l<=.85)bad.push((e.className&&e.className.baseVal!==undefined?e.className.baseVal:e.className)+' '+v);});});
+   if(RIT9.pop)rit9PopShut();
+   return [...new Set(bad)].slice(0,8);});
+  ok(warm.length===0,'RW9b: '+tag+'no yellow or orange on the page or in the pop-up: '+warm.join(' | '));
+
+  /* ---- RW9c: the room is drawn, and drawn by the CQ: two readings far
+     apart draw two different rooms, so it is neither a picture nor flat ---- */
+  if(W>=600){
+   const room=await pg.evaluate(()=>{const was=compute;
+    const at=cq=>{compute=function(){var r=was.apply(this,arguments); return Object.assign({},r,{CQ:cq,unread:false});}; ritRender();
+     const cv=document.querySelector('#rit .r9-room'); if(!cv||!cv.width)return null;
+     const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data; let n=0,sr=0,sb=0; const v=new Set();
+     for(let i=0;i<d.length;i+=4*97){if(d[i+3]>8){n++; sr+=d[i]; sb+=d[i+2];} v.add(d[i]>>3<<10|d[i+1]>>3<<5|d[i+2]>>3);}
+     return {n, rb:n?(sr-sb)/n:0, v:v.size};};
+    const a=at(95), b=at(15); compute=was; ritRender(); return {a,b};});
+   ok(room&&room.a&&room.a.n>0&&room.a.v>8,'RW9c: '+tag+'the room canvas is drawn, with more than a handful of colours: '+JSON.stringify(room&&room.a));
+   ok(room&&room.a&&room.b&&room.b.rb>room.a.rb+4,'RW9c: '+tag+'and a CQ of 15 draws a redder room than a CQ of 95: '+JSON.stringify(room));}
 
   if(SHOTS){fs.mkdirSync(SHOTS,{recursive:true});
    await pg.evaluate(()=>{ritRender();}); await pg.waitForTimeout(300);
    await pg.screenshot({path:path.join(SHOTS,'rw-'+W+'.png')});
-   const st=await pg.evaluate(()=>{const s=ritRead(); const i=ritWeekDay(s.today,s).findIndex(x=>x.nm==='Box Breathing'); ritSashOpen(s.today,i); return 1;});
-   await pg.waitForTimeout(300); await pg.screenshot({path:path.join(SHOTS,'rw-'+W+'-block-pop.png')});
-   await pg.evaluate(()=>{sheetShut(); RIT.pop=null; ritBankOpen({t:'aff'});}); await pg.waitForTimeout(300);
-   await pg.screenshot({path:path.join(SHOTS,'rw-'+W+'-aff-pop.png')});
-   await pg.evaluate(()=>{sheetShut(); RIT.pop=null; const C=ritChallenge(ritRead()); if(C[0])ritBankOpen({t:'chal',id:'ch:'+C[0].id});}); await pg.waitForTimeout(300);
-   await pg.screenshot({path:path.join(SHOTS,'rw-'+W+'-chal-pop.png')});
-   await pg.evaluate(()=>{sheetShut(); RIT.pop=null; ritBankOpen({t:'goal'});}); await pg.waitForTimeout(300);
-   await pg.screenshot({path:path.join(SHOTS,'rw-'+W+'-goal-pop.png')});
-   await pg.evaluate(()=>{sheetShut(); RIT.pop=null;});
-   const rail=await pg.$('#flowside .rv-c-ana'); if(rail){await rail.scrollIntoViewIfNeeded(); await rail.screenshot({path:path.join(SHOTS,'rw-'+W+'-rail.png')});}}
+   if(W>=600){await pg.click('#ritnew'); await pg.waitForTimeout(200); await pg.screenshot({path:path.join(SHOTS,'rw-'+W+'-pop.png')});
+    await pg.keyboard.press('Escape');}}
 
   ok(err.length===0,'RW10: '+tag+'no page error: '+err.join(' | '));
   }catch(e){ok(false,'RW: '+tag+'threw: '+e.message);}
   await pg.close();}
 
- /* ---- RW13: always four tiles, blank included, held and extra gone ---- */
+ /* ---- RW13: a genuinely blank profile. The three challenges still stand,
+    each Not started; the week says what puts something on it; the rail
+    names New ritual instead of a summary of nothing, and draws no Kept
+    today with nothing to keep ---- */
  {const {pg,err}=await open(1600,1000), tag='blank ';
   try{
-  const b=await pg.evaluate(()=>{loadP(0); CURP.rituals=[]; ritPlanPut([]); RIT.sel={}; RIT.order=[]; RIT.add=false; RIT.edit=null;
+  const b=await pg.evaluate(()=>{loadP(0); CURP.rituals=[]; ritPlanPut([]); CURP.practice.sched=[]; CURP.practice.chal=[];
+   try{STORE.set('atuned-ritual-more','{}');}catch(e){}
    setTab(TAB.RITUAL); ritRender();
-   return {n:document.querySelectorAll('#rit .rv-ttl').length, empty:document.querySelectorAll('#rit .rv-ttl.rv-tempty').length,
-    chal:ritChallenge(ritRead()).length, shel:document.querySelectorAll('.rv-shel').length, sext:document.querySelectorAll('.rv-sext').length};});
-  ok(b.n===4&&b.empty===3-Math.min(3,b.chal),
-   'RW13: '+tag+'exactly four tiles on a genuinely blank profile, the rest padded empty: '+JSON.stringify(b));
-  /* the held places and the affirmations/challenges lines Success over time
-     used to print above the cubes are cut, round SW, his words on the right
-     rail's text: "get rid of." S.then, S.said and S.did are still real reads
-     off ritSpanRead; nothing on the card prints them any more. */
-  ok(b.shel===0&&b.sext===0,'RW13: '+tag+'the removed held and extra lines never draw: '+JSON.stringify(b));
+   return {n:document.querySelectorAll('#rit .r9-tile').length,
+    sub:[...document.querySelectorAll('#rit .r9-tsub')].map(e=>e.textContent.split(' \u00b7 ')[1]),
+    on:document.querySelectorAll('#rit .r9-seg.r9-on').length, wide:[...document.querySelectorAll('#rit .r9-seg.r9-on')].map(e=>e.style.getPropertyValue('--w')),
+    week:(document.querySelector('#rit .r9-empty')||{}).textContent||'', bk:document.querySelectorAll('#rit .r9-bk').length,
+    sum:(document.querySelector('#flowside .r9-sume')||{}).textContent||'', kept:!!document.querySelector('#flowside .r9-kept'),
+    cq:(document.querySelector('#flowleft .r9-cqv')||{}).textContent, unread:compute().unread};});
+  ok(b.n===3&&b.sub.every(x=>x==='Not started'),'RW13: '+tag+'the three challenges stand on a blank profile, each Not started: '+JSON.stringify(b.sub));
+  ok(b.on===3&&b.wide.every(w=>w==='0%'),'RW13: '+tag+'each track sits on level 1 with nothing filled: '+b.wide.join());
+  ok(b.bk===0&&/New ritual/.test(b.week),'RW13: '+tag+'the empty week names what puts something on it: '+b.week);
+  ok(/New ritual/.test(b.sum)&&!b.kept,'RW13: '+tag+'the rail names New ritual and draws no Kept today: '+b.sum);
+  ok(!b.unread||b.cq==='\u2013','RW13: '+tag+'CQ with no reading is a dash, never a number nobody read: '+b.cq);
   ok(err.length===0,'RW13: '+tag+'no page error: '+err.join(' | '));
   }catch(e){ok(false,'RW13: '+tag+'threw: '+e.message);}
   await pg.close();}
 
- /* ---- RW14: with several points kept, Avatar still fits inside the rail ----
-    Measured the review's own way, round SW: "I want everything in that
-    right rail above the fold." At 1600x1000 the rail scrolls on its own
-    (.panel.sc, shell/head.html), so nothing is ever truly unreachable, but
-    the cuts above (the two chips, the held and extra lines, the standalone
-    History button and its own Record month) were not enough on their own:
-    measured against a profile with a kept point at all seven seats, twelve
-    days each, Avatar's own bottom edge still sat past the foot of #rpanel,
-    the rail's own scrollport, with Kept by point (ritSuccessHtml, ui/
-    ritcal.js) drawn open the way it always used to be. The fallback this
-    round's own brief named is what actually ships: Kept by point is shut at
-    rest, a summary (its own count) and a hover, open only on its own press
-    (RIT.barsOpen, data-act="bars"). So the real floor is the one at rest,
-    checked first; opening it is a person's own choice and is checked next,
-    never required to also fit, which is the whole point of putting it
-    behind a press instead of loosening this number. ---- */
- {const {pg,err}=await open(1600,1000), tag='kept ';
+ /* ---- RW14: the level track is the engine's, ruling 248. Twenty five kept
+    days on Truth is level 2 with four of its twenty one kept, sixty three is
+    complete, and an older record pinned to the five level rule reads through
+    its days the same way. Expected values are worked out here from 21, 42
+    and 63, never asked of chalStep. ---- */
+ {const {pg,err}=await open(1600,1000), tag='levels ';
   try{
-  const k=await pg.evaluate(()=>{loadP(0);
-   var DAY=86400000, off=new Date().getTimezoneOffset()*60000, today=Math.floor((Date.now()-off)/DAY);
-   var iso=function(d){return new Date(d*DAY+off+12*3600000).toISOString();};
-   var bands=['Root','Sacral','Solar','Heart','Throat','3rd Eye','Crown'];
-   var steps={Root:'box',Sacral:'sig',Solar:'slow',Heart:'noting',Throat:'onerule','3rd Eye':'candle',Crown:'escan'};
-   var rows=[];
-   bands.forEach(function(b,bi){for(var d=0;d<12;d++)rows.push({t:iso(today-d-bi),steps:[steps[b]],min:5,when:'',where:'',band:b,done:true});});
-   CURP.rituals=rows; pSave();
-   RIT.barsOpen=false; setTab(TAB.RITUAL); ritRender();
-   var rp=document.getElementById('rpanel'), rr=rp.getBoundingClientRect();
-   var av=document.querySelector('#flowside .rv-c-av'), ar=av?av.getBoundingClientRect():null;
-   var btn=document.querySelector('#flowside [data-act="bars"]');
-   var atRest={barsShut:document.querySelectorAll('#flowside .rv-sbars').length===0,
-    label:btn?btn.textContent.trim():'', rpBottom:rr.bottom, avBottom:ar?ar.bottom:null};
-   if(btn)btn.click();
-   var open={bars:document.querySelectorAll('#flowside .rv-sbars li').length};
-   RIT.barsOpen=false; ritRender();
-   return {atRest, open};});
-  ok(/Kept by point, 7 points/.test(k.atRest.label),
-   'RW14: '+tag+'all seven points are kept, so the press says seven before it is ever pressed: '+JSON.stringify(k.atRest));
-  ok(k.atRest.barsShut,'RW14: '+tag+'Kept by point is shut at rest, '+JSON.stringify(k.atRest));
-  ok(k.atRest.avBottom!=null&&k.atRest.avBottom<=k.atRest.rpBottom+1,
-   'RW14: '+tag+'at rest, at 1600x1000, Avatar\'s own bottom sits at or above the bottom of the visible rail: '+JSON.stringify(k.atRest));
-  ok(k.open.bars===7,'RW14: '+tag+'and pressed, it draws all seven bars: '+k.open.bars);
+  const k=await pg.evaluate(()=>{loadP(0); CURP.rituals=[]; ritPlanPut([]); CURP.practice.sched=[];
+   const today=ritToday0(), days=n=>Array.from({length:n},(_,i)=>today-n+1+i);
+   const read=id=>{const t=document.querySelector('#rit .r9-tile[data-id="c:'+id+'"]'); const segs=[...t.querySelectorAll('.r9-seg')];
+    return {on:segs.findIndex(s=>s.classList.contains('r9-on')), full:segs.filter(s=>s.classList.contains('r9-full')).length,
+     w:(t.querySelector('.r9-seg.r9-on')||{style:{getPropertyValue:()=>''}}).style.getPropertyValue('--w'), sub:t.querySelector('.r9-tsub').textContent};};
+   CURP.practice.chal=[{id:'ch:st:TU', did:days(25)},{id:'ch:st:IL', did:days(63)}]; pSave(); setTab(TAB.RITUAL); ritRender();
+   const a={tu:read('st:TU'), il:read('st:IL')};
+   CURP.achieve=CURP.achieve||achBlank(); CURP.achieve.enrol=CURP.achieve.enrol||[];
+   CURP.achieve.enrol=CURP.achieve.enrol.filter(e=>e.id!=='ch:st:TR').concat([{id:'ch:st:TR', st:'on', r:1, at:new Date().toISOString(), t:new Date().toISOString()}]);
+   CURP.practice.chal.push({id:'ch:st:TR', did:days(42)}); ritRender();
+   a.tr=read('st:TR'); return a;});
+  ok(k.tu.on===1&&k.tu.full===1&&k.tu.w===Math.round(100*4/21)+'%','RW14: '+tag+'25 kept days is level 2, level 1 full, 4 of 21 filled: '+JSON.stringify(k.tu));
+  ok(k.il.on===-1&&k.il.full===3&&/Complete/.test(k.il.sub),'RW14: '+tag+'63 kept days is complete, every level full: '+JSON.stringify(k.il));
+  ok(k.tr.on===2&&k.tr.full===2&&k.tr.w==='0%','RW14: '+tag+'an older record pinned to rule 1 with 42 days reads level 3 begun, through its days: '+JSON.stringify(k.tr));
   ok(err.length===0,'RW14: '+tag+'no page error: '+err.join(' | '));
   }catch(e){ok(false,'RW14: '+tag+'threw: '+e.message);}
   await pg.close();}
-
  /* ---- RW15: THE REFRAME CARD, ritual-reframes-review, 5 December. The
     commit keeps which behaviours an entry said (srcBehaveKept), the record
     keeps them through a reload, a behaviour found once calls for nothing,
@@ -428,22 +481,26 @@ if(require.main===module)(async()=>{
   const b=await pg.evaluate(()=>{loadP(0); const shipped=SRC_REFRAME_LIVE;
    const ents=(CURP.story.entries||[]).map(e=>e.behave||null);
    RIT.sel={}; RIT.order=[]; RIT.add=false; RIT.edit=null; setTab(TAB.RITUAL); SRC_REFRAME_LIVE=false; ritRender();
-   const off={re:(RIT.sug||[]).some(x=>x.re), face:[...document.querySelectorAll('#rit .rv-sug [data-act="bank"]')].map(e=>e.textContent)};
+   const off={re:(RIT.sug||[]).some(x=>x.re), face:[...document.querySelectorAll('#flowleft .r9-sug .r9-rnm')].map(e=>e.textContent)};
    SRC_REFRAME_LIVE=true; ritRender();
    const R=SRC_REFRAME.delay, P=PRACTICE.filter(p=>p.k===R.pr)[0];
    const i=(RIT.sug||[]).findIndex(x=>x.re&&x.re.behave==='delay');
-   const li=document.querySelector('#rit .rv-sug .rv-sg1[data-i="'+i+'"]'), nm=li&&li.querySelector('[data-act="bank"]');
-   const card={i, n:i>=0?RIT.sug[i].re.n:null, k:i>=0?RIT.sug[i].k:null, face:nm&&nm.textContent, tipT:nm&&nm.getAttribute('data-tip-t'),
-    tip:nm&&nm.getAttribute('data-tip'), aria:nm&&nm.getAttribute('aria-label'), yes:!!(li&&li.querySelector('.rv-yes')), no:!!(li&&li.querySelector('.rv-no')),
-    kind:li&&li.getAttribute('data-kind'), h:li?Math.round(li.getBoundingClientRect().height):0,
+   /* ROUND 9: the card is a row in the left rail's Rituals, its name the
+      press that opens the same pop-up, its + the old green; the red, the
+      Dismiss, is in that pop-up, where it always also was */
+   const nm=document.querySelector('#flowleft .r9-sug .r9-rowb[data-id="'+i+'"]'), li=nm&&nm.closest('.r9-row');
+   const card={i, n:i>=0?RIT.sug[i].re.n:null, k:i>=0?RIT.sug[i].k:null, face:nm&&nm.querySelector('.r9-rnm').textContent, tipT:nm&&nm.getAttribute('data-tip-t'),
+    tip:nm&&nm.getAttribute('data-tip'), aria:nm&&nm.getAttribute('aria-label'), yes:!!(li&&li.querySelector('.r9-pl[data-act="r9-sugadd"]')),
+    h:li?Math.round(li.getBoundingClientRect().height):0,
     side:document.documentElement.scrollWidth>window.innerWidth+1};
    if(nm)nm.click();
    const sh=document.getElementById('sheet-card');
    const pop={head:sh&&(sh.querySelector('.sh-h')||{}).textContent, sub:sh&&(sh.querySelector('.rv-shs')||{}).textContent,
-    why:sh?[...sh.querySelectorAll('li.src-ai')].map(e=>e.textContent):[]};
+    why:sh?[...sh.querySelectorAll('li.src-ai')].map(e=>e.textContent):[], no:!!(sh&&sh.querySelector('[data-sh="bdrop"]'))};
+   card.no=pop.no;
    sheetShut(); RIT.pop=null; ritRender();
    const j=(RIT.sug||[]).findIndex(x=>x.re&&x.re.behave==='delay');
-   const yes=document.querySelector('#rit .rv-sug .rv-sg1[data-i="'+j+'"] .rv-yes'); if(yes)yes.click();
+   const yes=document.querySelector('#flowleft .r9-sug .r9-pl[data-id="'+j+'"]'); if(yes)yes.click();
    const added=ritPlans().some(p=>p.steps[0]===R.pr&&ritActive(p,ritToday0()));
    SRC_REFRAME_LIVE=shipped;
    return {ents, off, card, pop, added, R, P:P&&{nm:P.nm,min:P.min}};});
@@ -451,12 +508,12 @@ if(require.main===module)(async()=>{
   ok(!b.off.re&&b.off.face.indexOf(b.R.to)<0,'RW15: '+tag+'found three times but switched off, no reframe card is drawn: '+JSON.stringify(b.off.face));
   ok(b.card.i>=0&&b.card.n===3&&b.card.k===b.R.pr,'RW15: '+tag+'switched on, the journal calls for the delay reframe, counted across both entries: '+JSON.stringify(b.card));
   ok(b.card.face===b.R.to&&b.card.tipT===b.R.to&&b.card.tip===b.R.line,'RW15: '+tag+'the card\'s face is the reframe\'s name and its line is the name\'s meaning on hover and tap: '+JSON.stringify(b.card));
-  ok(b.P&&b.card.aria.indexOf(b.P.nm)>=0&&b.card.yes&&b.card.no,'RW15: '+tag+'the accessible name still says the practice Add puts on the week, and green and red are kept: '+b.card.aria);
-  ok(b.card.h>0&&b.card.h<=130&&!b.card.side,'RW15: '+tag+'the card is as short as the others and nothing scrolls sideways: '+b.card.h);
+  ok(b.P&&b.card.aria.indexOf(b.P.nm)>=0&&b.card.yes&&b.card.no,'RW15: '+tag+'the accessible name still says the practice the + puts on the week, the + is on the row and Dismiss is in its pop-up: '+b.card.aria);
+  ok(b.card.h>0&&b.card.h<=130&&!b.card.side,'RW15: '+tag+'the row is as short as the others and nothing scrolls sideways: '+b.card.h);
   ok(b.pop.head===b.R.to&&b.P&&b.pop.sub.indexOf(b.P.nm)===0,'RW15: '+tag+'the pop-up is headed by the reframe and names the practice under it: '+JSON.stringify(b.pop));
   ok(b.pop.why.some(w=>w.indexOf('Putting a thing off is in your journal 3 times.')>=0)&&b.pop.why.some(w=>w.indexOf(b.R.line)>=0),
    'RW15: '+tag+'the reasons say the count and the reframe line, both drawn through Source AI\'s mark: '+JSON.stringify(b.pop.why));
-  ok(b.added,'RW15: '+tag+'its green puts the practice on the week');
+  ok(b.added,'RW15: '+tag+'its + puts the practice on the week');
   ok(err.length===0,'RW15: '+tag+'no page error: '+err.join(' | '));
   }catch(e){ok(false,'RW15: '+tag+'threw: '+e.message);}
   await pg.close();}

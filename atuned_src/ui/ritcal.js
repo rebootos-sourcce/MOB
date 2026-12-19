@@ -159,12 +159,15 @@ function ritMoreWrite(fn,msg){
 function ritSugKey(x){return x.k+'|'+(x.rel==null?'':x.rel);}
 
 /* ---------------- a suggestion's three answers ---------------- */
+/* "waits in Rituals", round 9: the Saved shelf went with the old page, and a
+   saved practice is a row in the left rail's Rituals now (rit9LeftHtml), so
+   the line names where it actually waits */
 function ritSugSave(i){
  var x=(RIT.sug||[])[i]; if(!x)return false;
  return ritMoreWrite(function(m){
   if(m.save.some(function(s){return ritSugKey(s)===ritSugKey(x);}))return;
   m.save.push({k:x.k, rel:x.rel, b:x.seats[0]||'', why:String(x.why[0]||'').slice(0,240), t:new Date().toISOString()});},
-  'Saved. '+x.p.nm+' waits under Saved until you add it.');}
+  'Saved. '+x.p.nm+' waits in Rituals until you add it.');}
 function ritSugDrop(i){
  var x=(RIT.sug||[])[i]; if(!x)return false;
  var key=ritSugKey(x);
@@ -321,8 +324,14 @@ function ritInferFetter(nm){
    saboteurs the reading names, with SABDEF's own intervention; then an
    inferred one, with the fetter's challenge from CHALLENGE; then, if fewer
    than three run, a place held at four or more, by its fetter. One per
-   fetter, so two Mourners are not two copies of one act. */
-function ritChallenge(st){
+   fetter, so two Mourners are not two copies of one act.
+
+   RETIRED AS THE PAGE'S CHALLENGES, 19 December, round 9 (ruling 278). The
+   executive handshake, item 2: the three challenges come "from Compass, not
+   saboteur names". The saboteur reading is kept, renamed, because it is the
+   only place SABDEF's interventions are read for a person, and a record that
+   scheduled one of these still carries its id; nothing on the page draws it. */
+function ritChallengeSab(st){
  var out=[], seen={}, fet={};
  var sabs=(st.r.sabs||[]).slice().sort(function(a,b){return (b.w||0)-(a.w||0);});
  sabs.forEach(function(s){
@@ -342,6 +351,23 @@ function ritChallenge(st){
   if(out.length>=3||!n.cf||fet[n.cf]||!CHALLENGE[n.cf])return; fet[n.cf]=1;
   out.push({id:'cf:'+n.cf, nm:ritCap(String(n.k).toLowerCase())+' at '+ritThe(n.b), act:CHALLENGE[n.cf].act, when:CHALLENGE[n.cf].when,
    who:'a place you hold, running on '+ritCfWord(n.cf), b:n.b});});
+ return out;}
+/* THE PAGE'S THREE CHALLENGES ARE THE COMPASS'S, round 9, his three cards:
+   Expert communication on Truth at the throat, Self-love on Forgiveness and
+   Compassion of others on Compassion, both at the heart, each in its own flat
+   colour (RIT9_CHAL, ui/rit9.js). The id is the Compass station's
+   (xwStationId without its ch: prefix, the shape every caller here already
+   prepends ch: to), so a day marked here is a day on the same challenge the
+   Compass card counts, through the same row in the record. The act is the
+   station's recipe line, the seat the one xwOf gives, the law its own name. A
+   station the build does not carry is left out rather than drawn empty. */
+function ritChallenge(st){
+ var out=[];
+ (typeof RIT9_CHAL!=='undefined'?RIT9_CHAL:[]).forEach(function(c){
+  var x=(typeof xwOf==='function')?xwOf(xwStationId(c.k)):null, R=(typeof recipeOf==='function')?recipeOf(c.k):null;
+  if(!x||!R)return;
+  out.push({id:'st:'+c.k, nm:c.nm, law:x.nm, col:c.col, act:ritCap(String(R.line||'').replace(/\.?$/,'.')), when:'',
+   who:'the law of '+String(x.nm).toLowerCase(), b:x.seat||''});});
  return out;}
 function ritDayOn(list,d,id){return list.some(function(x){return x[0]===d&&x[1]===id;});}
 /* today only. A said line is a moment, and a record a person can backdate at

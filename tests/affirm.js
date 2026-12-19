@@ -10,7 +10,8 @@
    affirmations." The engine and its table are held by tests/engine.js, group
    AE. This file holds what only a page can show, at 1600 and at 390:
 
-     the ritual builder carries one door, Affirm, and it opens the sheet;
+     the ritual builder (the New ritual pop-up since round 9) carries one door,
+     Affirm, and it opens the sheet;
      a typed theme composes on Enter and never while a word is still being
      composed through an input method;
      the seven rows are the engine's own lines, as plain text, one per point
@@ -56,7 +57,11 @@ async function width(browser, W, H) {
   await pg.waitForTimeout(300);
   ok(own, 'the device opens on a profile of its own, so Add can be pressed');
 
-  /* THE DOOR */
+  /* THE DOOR. Round 9, 19 December: the builder is the New ritual pop-up,
+     and the door stands in it beside the name once the kind is Affirmation */
+  await pg.evaluate(() => { const n = document.getElementById('ritnew'); if (n) n.click();
+    const c = document.querySelector('#rit9pop [data-act="r9-pk"][data-id="aff"]'); if (c) c.click(); });
+  await pg.waitForTimeout(150);
   const door = await pg.evaluate(() => {
     const d = document.querySelector('[data-affopen="ritual"]'); if (!d) return null;
     const r = d.getBoundingClientRect();

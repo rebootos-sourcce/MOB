@@ -212,10 +212,19 @@ function ritWeekCss(){
  if(document.getElementById('ritwk-css'))return;
  var st=document.createElement('style'); st.id='ritwk-css';
  st.textContent=[
-  /* the four kinds, dark first, then darker inks for the light lightings,
-     each at three to one or more against its ground */
-  ':root{--kd-aff:#D19255;--kd-act:#C4635E;--kd-med:#8296DB;--kd-rel:#6FC5A3;--kd-msr:#B08CD0}',
-  'body.snow,body.glasswhite,body.lumen #lpanel,body.lumen #rpanel,body.lumen #sheet{--kd-aff:#9A6435;--kd-act:#A4473F;--kd-med:#5A6DB0;--kd-rel:#3F8068;--kd-msr:#7B5A9F}',
+  /* the four kinds, dark first, then the light lightings. ROUND 9, 19
+     December: the four are the live palette's (handshake, "Ritual builder",
+     item 7), Affirmation #A77EDB, Action #DF4743, Meditation #7D93E0 and
+     Release #52D7A4, in every lighting, and no yellow or orange on this page.
+     Affirmation was an amber (#D19255, #9A6435 light), which is the orange
+     the ruling takes off. The light lightings used to carry darker inks of
+     each, because a kind was once printed as text on a pale ground; round 9
+     draws a kind only as a fill (a block, a swatch, a box), with its words
+     in white or ink on top, so one set serves both and the comp's own
+     swatches are the colours a person sees. The law of the week's own kind
+     (msr) is a violet already and keeps its two. */
+  ':root{--kd-aff:#A77EDB;--kd-act:#DF4743;--kd-med:#7D93E0;--kd-rel:#52D7A4;--kd-msr:#B08CD0}',
+  'body.snow,body.glasswhite,body.lumen #lpanel,body.lumen #rpanel,body.lumen #sheet{--kd-aff:#A77EDB;--kd-act:#DF4743;--kd-med:#7D93E0;--kd-rel:#52D7A4;--kd-msr:#7B5A9F}',
   '.rv-kic{width:18px;height:18px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}',
   '.rv-kch{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px 0 7px;border-radius:999px;color:var(--ink);font-size:13px;',
   ' background:color-mix(in srgb,var(--c) 16%,transparent);cursor:help}',
