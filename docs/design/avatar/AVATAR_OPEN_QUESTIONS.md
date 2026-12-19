@@ -233,3 +233,12 @@ Read as: the Summary panel is a daily reading. It changes every day, gives insig
 - Team pick, flagged: a day control in the panel (previous day, next day, back to today), each day showing that day's reading as it was; the reading keeps the shared Source AI mark.
 - Build note: history needs a stored daily record. The TDD review found snapshot() keeps counts, not names (docs/design/TDD_INVENTORY_AND_GAPS.md, gap 4), and the Daily Summary TDD (ATUNED-daily-summary-personal-mirror-TDD.md) is the live spec for it. Past days cannot be rebuilt until that record exists, so history starts from the day it ships.
 - Open: how far back history goes (team pick: every day from the first entry, kept on this device).
+
+### Owner answer, 19 December, "go search ... it's already there" (his words)
+
+"Nope, go search the Mechanics of Being or the Attuned app. It's already there."
+
+Searched. Already ruled or specified, so these two questions are closed and my invented picks are withdrawn:
+- Layer order under Whole. DECISIONS.md, 30 November: Root Energetics holds "Celestial (the birth data) and then Psychospiritual ... a working grouping", "for now". DECISIONS.md, 27 November: the Summary is "who I am today and what Source AI is seeing": the Reading, and the left rail is the whole root energetics (birth, Sun, Moon, Rising, Chinese year, numbers, Design profile and gates, roots, domain and two archetypes); "no What is running and no masks". The Reading speaks the stack, the body, the energy, the blueprint (ui/sumtalk.js). DECISIONS.md 23 October, the stack: nerve to super complex, masks, archetype to domain, character on top. So Whole's order is Celestial, then Psychospiritual, then the Reading's four (stack, body, energy, blueprint). My earlier pick (Celestial, Archetypes, Psychological, Body, Work) is withdrawn.
+- History depth. ATUNED-daily-summary-personal-mirror-TDD.md section 15: each summary is immutable, one snapshot a day, views Today, 7 days, 30 days, 90 days, Since beginning; compares snapshots, never rewrites them. So the day control follows those five views. My pick (every day from the first entry) matches "Since beginning".
+- Conflict to flag: the 27 November ruling struck "What is running" from the Summary; the crew's page "Running" must be dropped or renamed, and the wireframe frame 9 must follow it.
