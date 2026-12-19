@@ -8,15 +8,17 @@
 
    A. THE ENGINE, read through the page's own globals so the build under
       test is the build that answers:
-      1. five levels, and a challenge is earned at the fifth and not before;
+      1. one threshold a level, and a challenge is earned at the last level
+         and not before (five levels until ruling 248, three of 21 days
+         since 19 December, read off CHAL_LEVELS and never typed here);
       2. no award from coherence or time alone: a record with no done days,
          read at the top of the climb and a year on, earns nothing;
       3. pause keeps every day, and the one writer refuses a new one;
       4. a level's receipt survives an undo and a fall in coherence.
    B. THE PAGE:
       5. integer 18, appended, a door in Embody, its own host;
-      6. the seven bands in their order, every challenge drawn with five
-         level segments, three states, active dimmed and earned fully lit;
+      6. the seven bands in their order, every challenge drawn with one
+         segment a level, three states, active dimmed and earned fully lit;
       7. a press opens the right rail with exactly one action;
       8. choosing on either page lands one record, not two (A15, A16);
       9. no count against a total anywhere on the page;
@@ -76,9 +78,16 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
   r=achEnrol(pz,id,'pause',Date.now()); pz.achieve=r.achieve;
   out.pause={ok:r.ok, st:achEnrolOf(pz,id).st, days:pz.practice.chal[0].did.length, refuse:chalMarkRefusal(pz,id)};
   return out;});
- ok(A.levels===5&&A.rule===5,'five levels a challenge, one threshold each: '+A.levels+', '+A.rule);
+ /* THE LEVEL COUNT IS READ OFF THE ENGINE, 19 December. These checks typed
+    five and the fifth; ruling 248 made a challenge three levels of 21 days,
+    so the typed five failed an engine that was right. Each rule is the one
+    it was: one threshold a level, earned at the last and never before, a
+    segment a level, all of them lit when earned. tests/engine.js R9-01
+    holds the three itself. */
+ const LV=A.levels;
+ ok(LV>1&&A.levels===A.rule,'one threshold a level: '+A.levels+' levels, '+A.rule+' thresholds');
  ok(A.walk.every((w,i)=>w[0].lv===i&&w[1].lv===i+1),'each threshold is one level, crossed on its own day: '+JSON.stringify(A.walk.map(w=>[w[0].lv,w[1].lv])));
- ok(A.walk.slice(0,4).every(w=>w[1].st==='active')&&A.walk[4][1].st==='earned','earned at the fifth level and never before: '+JSON.stringify(A.walk.map(w=>w[1].st)));
+ ok(A.walk.slice(0,LV-1).every(w=>w[1].st==='active')&&A.walk[LV-1][1].st==='earned','earned at the last level and never before: '+JSON.stringify(A.walk.map(w=>w[1].st)));
  ok(A.bare.n>0&&A.bare.earned===0&&A.bare.active===0,'no award from coherence or time alone: at coherence 100 a year on, '+JSON.stringify(A.bare));
  ok(A.bareSettle===0,'and the save writes no level receipt for it');
  ok(A.pause.ok&&A.pause.st==='paused'&&A.pause.days===2&&A.pause.refuse==='paused','pause keeps every day and refuses a new one by name: '+JSON.stringify(A.pause));
@@ -117,17 +126,17 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
   const r=h.getBoundingClientRect();
   const bands=[...h.querySelectorAll('[data-band]')].map(x=>x.getAttribute('data-band'));
   const ch=[...h.querySelectorAll('.ach-ic[data-kind="station"],.ach-ic[data-kind="saboteur"],.ach-ic[data-kind="fetter"]')];
-  return {w:r.width, hgt:r.height, bands:bands, BANDS:BANDS.slice(),
+  return {w:r.width, hgt:r.height, bands:bands, BANDS:BANDS.slice(), LV:CHAL_LEVELS,
    ch:ch.length, segs:ch.map(x=>x.querySelectorAll('.ach-seg').length),
    states:[...new Set([...h.querySelectorAll('.ach-ic')].map(x=>x.getAttribute('data-state')))]};});
  ok(pg&&pg.w>200&&pg.hgt>200,'the page draws into its host: '+JSON.stringify(pg&&{w:pg.w,h:pg.hgt}));
  ok(pg&&JSON.stringify(pg.bands.slice(0,7))===JSON.stringify(pg.BANDS.slice().reverse()),'grouped by the seven bands, Crown at the top as on the climb: '+JSON.stringify(pg&&pg.bands));
- ok(pg&&pg.ch>0&&pg.segs.every(n=>n===5),'every challenge is drawn with five level segments: '+(pg&&pg.ch)+' challenges');
+ ok(pg&&pg.ch>0&&pg.LV===LV&&pg.segs.every(n=>n===LV),'every challenge is drawn with one segment a level, '+LV+': '+(pg&&pg.ch)+' challenges');
  ok(pg&&pg.states.length&&pg.states.every(s=>['available','active','earned'].indexOf(s)>=0),'three states and no other: '+JSON.stringify(pg&&pg.states));
- /* active dimmed, earned fully lit: walk CH to level two and Compassion to five */
+ /* active dimmed, earned fully lit: walk CH to level two and Compassion to the last */
  await p.evaluate(()=>{const d0=pracDay(Date.now()), R=CHAL_RULES[CHAL_RULE];
   const run=n=>Array.from({length:n},(_,i)=>d0-n+1+i);
-  CURP.practice.chal=[{id:'ch:st:CH', did:run(R[1])},{id:'ch:st:IL', did:run(R[4])}]; pSave();});
+  CURP.practice.chal=[{id:'ch:st:CH', did:run(R[1])},{id:'ch:st:IL', did:run(R[R.length-1])}]; pSave();});
  if(nav.k===18)await open();
  const lit=await p.evaluate(()=>{
   const q=id=>document.querySelector('#ach .ach-ic[data-id="'+id+'"]');
@@ -135,7 +144,7 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
    op:+getComputedStyle(e.querySelector('.ach-gl')||e).opacity}:null;
   return {ch:f(q('ch:st:CH')), il:f(q('ch:st:IL')), av:f(document.querySelector('#ach .ach-ic[data-state="available"]'))};});
  ok(lit.ch&&lit.ch.state==='active'&&lit.ch.on===2,'a challenge at level two is active with two segments lit: '+JSON.stringify(lit.ch));
- ok(lit.il&&lit.il.state==='earned'&&lit.il.on===5,'one at the fifth level is earned with all five lit: '+JSON.stringify(lit.il));
+ ok(lit.il&&lit.il.state==='earned'&&lit.il.on===LV,'one at the last level is earned with all '+LV+' lit: '+JSON.stringify(lit.il));
  ok(lit.ch&&lit.il&&lit.ch.op>0.3&&lit.ch.op<lit.il.op&&lit.il.op===1,'active is dimmed, not off, and earned is fully lit: '+JSON.stringify([lit.ch&&lit.ch.op,lit.il&&lit.il.op]));
  /* 9. no count against a total, on the page or in its hovers */
  const cnt=await p.evaluate(()=>{const h=document.getElementById('ach'); if(!h)return null;

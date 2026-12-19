@@ -50,10 +50,15 @@ const ok=(c,m)=>{if(c){P++;console.log('  ok    '+m);}else{F++;console.log('  FA
   stat:(document.getElementById('status')||{}).textContent||''}));
  await p.evaluate(()=>{RIT.sel={}; RIT.order=[]; RIT.add=false; RIT.edit=null; setTab(TAB.RITUAL); ritRender();});
  await p.waitForTimeout(1500);
- const tick0=await p.$('.rv-tchal [data-act="did"][aria-pressed="false"]');
- ok(!!tick0,'a challenge tile with its done tick is on the Flow tab');
+ /* ROUND 9, 19 December (ui/rit9.js): the challenge tiles are the Compass's
+    three, a press on a tile opens it in the right rail, and Kept today there
+    is the done press, through the same writer (ritChalMark). The level track
+    is three levels of 21 days, ruling 248, and its full segments are the
+    levels kept. */
+ const tick0=await p.$('#rit .r9-tile[data-act="r9-pick"]');
+ ok(!!tick0,'a challenge tile is on the Flow tab, and it opens the challenge');
  if(!tick0){console.log(JSON.stringify(errs));await b.close();console.log('\n===== '+P+' passed, '+F+' failed =====');process.exit(1);}
- const id=await tick0.getAttribute('data-id');
+ const id=(await tick0.getAttribute('data-id')).slice(2);
  /* LEVEL ONE IS NOT ONE DAY SINCE 6 DECEMBER (ca-01): it is the first row of
     the level table, CHAL_RULES. So the challenge is put one done day short of
     it, on earlier days, read off the table and never typed, and the one press
@@ -62,31 +67,29 @@ const ok=(c,m)=>{if(c){P++;console.log('  ok    '+m);}else{F++;console.log('  FA
   CURP.practice.chal=[{id:'ch:'+id, did:Array.from({length:n},(_,i)=>d-n+i)}]; pSave(); ritRender();},id);
  await p.waitForTimeout(800);
  const before=await read();
- const tick=await p.$('.rv-tchal [data-act="did"][data-id="'+id+'"]');
- await tick.scrollIntoViewIfNeeded(); await tick.click(); await p.waitForTimeout(800);
+ const press=async()=>{await p.click('#rit .r9-tile[data-id="c:'+id+'"]'); await p.waitForTimeout(300);
+  const k=await p.$('#flowside .r9-kept'); await k.scrollIntoViewIfNeeded(); await k.click(); await p.waitForTimeout(800);};
+ await press();
  const after=await read();
  ok(after.chal!=='null'&&after.chal.indexOf('ch:'+id)>=0,'the press put the day on the record, under ch:'+id+': '+after.chal);
  ok(after.days===before.days+1,'wholeDays moved by one, '+before.days+' to '+after.days+' (the defect read no move)');
  ok(after.whole!==null&&(before.whole===null||after.whole>before.whole),'the Whole moved, '+before.whole+' to '+after.whole);
  ok(Math.abs(after.cq-before.cq-1)<1e-6,'level one is one CQ point, '+before.cq.toFixed(4)+' to '+after.cq.toFixed(4));
- const lv=await p.evaluate(id=>{const t=document.querySelector('.rv-tchal [data-act="did"][data-id="'+id+'"]');
-  const tile=t&&t.closest('.rv-tchal'); const L=tile&&tile.querySelector('.rv-lv');
-  return L?{label:L.getAttribute('aria-label'), on:L.querySelectorAll('.rv-lvon').length, tip:!!L.getAttribute('data-tip')}:null;},id);
- ok(lv&&lv.label==='Level 1 of 5'&&lv.on===1,'the tile wears level one of five: '+JSON.stringify(lv));
- ok(lv&&lv.tip,'and the rings carry their meaning on hover and tap');
- ok(/Level 1 of 5\. Coherence up 1 point/.test(after.stat),'the status line names the level and the point: '+after.stat);
+ const track=id=>p.evaluate(id=>{const t=document.querySelector('#rit .r9-tile[data-id="c:'+id+'"]'); const L=t&&t.querySelector('.r9-trk');
+  return L?{label:L.getAttribute('aria-label'), on:L.querySelectorAll('.r9-full').length, tip:!!L.getAttribute('data-tip')}:null;},id);
+ const lv=await track(id);
+ ok(lv&&/^1 of 3 levels kept/.test(lv.label)&&lv.on===1,'the tile wears level one of three: '+JSON.stringify(lv));
+ ok(lv&&lv.tip,'and the track carries its meaning on hover and tap');
+ ok(/Level 1 of 3\. Coherence up 1 point/.test(after.stat),'the status line names the level and the point: '+after.stat);
  /* the same press again today takes it off, and the level and point with it */
- const t2=await p.$('.rv-tchal [data-act="did"][data-id="'+id+'"]');
- await t2.click(); await p.waitForTimeout(800);
+ await press();
  const back=await read();
  ok(back.days===before.days&&Math.abs(back.cq-before.cq)<1e-9,'pressed again it comes off: days '+back.days+', CQ '+back.cq.toFixed(4));
  /* AND THE RING STAYS CLOSED (ca-11): the level's receipt was written by the
     save that crossed it, so the day taken back took the point and not the
-    ring. The live level here is 0, so a tile reading only the days draws none. */
- const lv2=await p.evaluate(id=>{const t=document.querySelector('.rv-tchal [data-act="did"][data-id="'+id+'"]');
-  const tile=t&&t.closest('.rv-tchal'); const L=tile&&tile.querySelector('.rv-lv');
-  return L?L.querySelectorAll('.rv-lvon').length:null;},id);
- ok(lv2===1,'the ring the level closed stays closed after the day is taken back: '+lv2);
+    level. The live level here is 0, so a track reading only the days draws none. */
+ const lv2=(await track(id))||{};
+ ok(lv2.on===1,'the level the press closed stays closed after the day is taken back: '+lv2.on);
  /* a worked example: refused by name, nothing written */
  const ex=await p.evaluate(()=>{const e=PROFILES.length; const was=CURP;
   const r=(typeof ritChalMark==='function')?(()=>{const sw=S.who; S.who=1; const x=ritChalMark('cf:Fear'); S.who=sw; return x;})():null;

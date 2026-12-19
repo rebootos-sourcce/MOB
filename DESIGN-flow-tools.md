@@ -10,6 +10,35 @@ The gate is `tests/flowtools.js`. It runs alone with `node tests/flowtools.js`
 and it is called from `tests/functional.js`, so a full run holds it through the
 same code. Rule 15 fails the run if this list and that file disagree.
 
+## 0. Round 9, 19 December: the approved frame, and what each rule now holds
+
+Ruling 278, the BLACK version of the ritual builder, approved by the owner
+("this is approved"), redraws all three columns to the comp
+(`docs/design` lookdev `rit9_field.html`, built in `ui/rit9.js`). The three
+column split of section 3 stands: inputting new on the left, the ritual in the
+centre, the tracker on the right. What sits in each column changed, and the
+rules below are read against the new page as follows. Where a rule's subject
+left the page, the rule says so and its gate holds what took its place; no
+rule was deleted, so FT15's one list still has one gate per rule.
+
+| Rule | Round 9 reading |
+|---|---|
+| FT3 | The right rail holds one card, Accountability. The Insight section the 29 November rule put above it is not drawn on Ritual (the comp's one card); asked in `docs/design/BUILD_STATUS.md` row 12. |
+| FT4, FT12 | The always open builder is the New ritual pop-up: one black press in the left column, a dialog with name (from the library), kind chips, seven day circles, time, how long and where, Cancel and Add to my week. Escape, the scrim and Cancel shut it. On a first visit it already names the practice called for. |
+| FT6, FT36 | The tracker is Accountability: SeaQ in its title row, Streak and Missed, Last 30 days in rows of ten, the picked ritual's summary, Kept today. History, Avatar and Success over time are not on it. |
+| FT7, FT8, FT9 | Missed is the ringed boxes; today's due rituals are today's cells; Kept today under the summary is the old Done ring, the same writer; Edit opens the pop-up as Edit ritual. |
+| FT11 | A release's log lands in the New ritual pop-up, open on Release with what it worked named once. |
+| FT14, FT26 | The heads are Accountability and Challenges; every figure, box, block, kind and level track carries its meaning on its press. |
+| FT16, FT24, FT27, FT29, FT37 | What is called for is the left rail's Rituals rows: a row's name opens the same pop-up, its + is the old Add, Save and Dismiss are in the pop-up, a saved practice is a row, Bring back dismissed returns the rest. A release schedule's call is the Releases section's. The If I miss offer rides the challenge's row. |
+| FT17, FT30, FT34, FT35 | The centre is the room under the three challenge tiles and the week grid of blocks: Sunday first, today's pill, time rows, every block drawn, the two arrows the whole control. |
+| FT18 | The avatar panel left the page. CQ carries the avatar's growth here: the left rail opens on it and the room is coloured by it. |
+| FT19 | No goal tile on the comp. The goal's pop-up is held as the bank draws it, with no route on the page; asked in row 12. |
+| FT20 | No Keep or delete card. What is ending says so in its block's pop-up, where Delete is; nothing offers Keep a week more; asked in row 12. |
+| FT21, FT32 | Last 30 days is the one span, thirty boxes ending today; Success over time and its ten spans are not on the page. |
+| FT22, FT28 | No History and no marks on the page. An ended ritual starts again through New ritual; the ladder still earns marks, read on the Avatar page. |
+| FT23 | The room is the Body page's renderer drawn still, one frame a paint, so nothing loops at rest. |
+| FT31 | The three challenges are the Compass's three laws in their own flat colours, not saboteurs (`ritChallengeSab` is kept, retired). |
+
 ## 1. What was ruled, and it has been ruled three times
 
 His words, round QF, 2 October, verbatim and not paraphrased:

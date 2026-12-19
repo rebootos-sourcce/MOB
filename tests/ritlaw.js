@@ -68,13 +68,16 @@ if(require.main===module)(async()=>{
   SEATS.forEach(b=>SI.forEach((l,i)=>{if(l.b===b)order.push(i);}));
   window.__RL_ORDER=order;
   return {wrote, order, own:ritOwn()};};
- const card=()=>{const c=document.querySelector('#rit .rv-sug .rv-lawc');
-  if(!c)return null; const b=c.querySelector('[data-act="law-open"]'), k=c.querySelector('.rv-sgk');
-  return {nm:b&&b.textContent, li:b?+b.getAttribute('data-wlaw'):null, on:c.classList.contains('rv-on'), kind:c.getAttribute('data-kind'),
-   c:c.style.getPropertyValue('--c').trim(), word:k&&k.textContent, tip:k&&(k.getAttribute('data-tip')||''),
-   sub:(c.querySelector('.rv-sgm')||{}).textContent, ring:!!c.querySelector('.rv-lawb .iqa-rg'), ringTip:(c.querySelector('.rv-lawb')||{getAttribute:()=>''}).getAttribute('data-tip')||'',
-   inSug:(RIT.sug||[]).length, sg1:c.classList.contains('rv-sg1'),
-   mean:(document.querySelector('#rit .rv-sug .rv-mean')||{}).textContent||''};};
+ /* ROUND 9, 19 December (ui/rit9.js): Called for is the left rail's
+    Rituals section, and the law's card is a row in it, its ring leading */
+ const card=()=>{const c=document.querySelector('#flowleft .r9-law');
+  if(!c)return null; const b=c.querySelector('[data-act="law-open"]');
+  return {nm:b&&b.querySelector('.r9-rnm').textContent, li:b?+b.getAttribute('data-wlaw'):null, on:c.classList.contains('r9-lit'), kind:c.getAttribute('data-kind'),
+   c:c.style.getPropertyValue('--c').trim(), word:b&&b.getAttribute('data-tip-t'), tip:b&&(b.getAttribute('data-tip')||''),
+   sub:(c.querySelector('.r9-mn')||{}).textContent, ring:!!c.querySelector('.r9-lawb .iqa-rg'), ringTip:(c.querySelector('.r9-lawb')||{getAttribute:()=>''}).getAttribute('data-tip')||'',
+   inSug:(RIT.sug||[]).length, sg1:c.classList.contains('r9-sug'),
+   mean:b&&(b.getAttribute('data-tip')||''),
+   sec:(c.closest('.r9-sec')&&c.closest('.r9-sec').querySelector('.r9-leg').textContent)||''};};
  const did=()=>{try{const o=JSON.parse(STORE.get('atuned-ritual-more')||'{}'); return ((o[CURP.id]||{}).did||[]).filter(x=>/^iq:/.test(x[1]));}catch(e){return null;}};
 
  for(const [W,H] of [[1600,1000],[390,844]]){
@@ -89,20 +92,20 @@ if(require.main===module)(async()=>{
   /* ---- RL1: the card ---- */
   const c1=await pg.evaluate(card);
   const nm=await pg.evaluate(i=>SI[i].nm,first);
-  ok(!!c1,'RL1: '+tag+'a blank intake puts the law of the week in Called for');
+  ok(!!c1&&c1.sec==='Rituals','RL1: '+tag+'a blank intake puts the law of the week in Rituals, where Called for went: '+(c1&&c1.sec));
   ok(c1&&c1.li===first&&c1.nm===nm,'RL1: '+tag+'it serves the first law in body order, crown first: '+(c1&&c1.nm)+', want '+nm);
   ok(c1&&c1.kind==='msr'&&c1.c==='var(--kd-msr)','RL1: '+tag+'it wears the Measure kind and its colour: '+JSON.stringify(c1&&[c1.kind,c1.c]));
   ok(c1&&c1.word==='Measure'&&c1.tip.length>20,'RL1: '+tag+'the kind\'s word carries its meaning on hover and tap');
   ok(c1&&c1.ring&&/^How often you /.test(c1.ringTip),'RL1: '+tag+'the law\'s own ring leads the card and says what the law asks: '+(c1&&c1.ringTip));
   ok(c1&&!c1.on&&c1.sub==='This week\'s law, 3 questions','RL1: '+tag+'unlit, and says what it is: '+(c1&&c1.sub));
   ok(c1&&!c1.sg1,'RL1: '+tag+'it is not a practice card, so no reader of RIT.sug takes it for one');
-  ok(c1&&/laws your intake has not measured/.test(c1.mean),'RL1: '+tag+'the line under Called for names where the card comes from');
-  const key=await pg.evaluate(()=>[...document.querySelectorAll('#rit .rv-week .rv-kkey .rv-kch')].map(e=>e.getAttribute('data-tip-t')).join());
-  ok(key==='Affirmation,Action,Meditation,Release','RL1: '+tag+'the week\'s key keeps its four, Measure is never a block on a day: '+key);
-  if(SHOTS)await (await pg.$('#rit .rv-sug')).screenshot({path:path.join(SHOTS,'ritlaw-card-'+W+'.png')});
+  ok(c1&&/laws your intake has not measured/.test(c1.mean),'RL1: '+tag+'the row\'s meaning names where it comes from, on hover and tap');
+  const key=await pg.evaluate(()=>[...document.querySelectorAll('#rit .r9-key .r9-k')].map(e=>e.getAttribute('data-tip-t')).join());
+  ok(key==='Affirmation,Action,Meditation,Release,Challenge','RL1: '+tag+'the week\'s key keeps its four and Challenge, Measure is never a block on a day: '+key);
+  if(SHOTS)await (await pg.$('#flowleft .r9-law')).screenshot({path:path.join(SHOTS,'ritlaw-card-'+W+'.png')});
 
   /* ---- RL2: the pop-up is the Intake page's framings ---- */
-  const p2=await pg.evaluate(li=>{document.querySelector('#rit .rv-lawc [data-act="law-open"]').click();
+  const p2=await pg.evaluate(li=>{document.querySelector('#flowleft .r9-law [data-act="law-open"]').click();
    const s=document.getElementById('sheet'), c=document.getElementById('sheet-card'), host=c.querySelector('.iq-law.iqa-inhand');
    /* through the parser once, so both sides are the browser's own serialisation */
    const tmp=document.createElement('div'); tmp.innerHTML=iqFramings(CURP,iqList(),li); const want=tmp.innerHTML;
@@ -136,11 +139,11 @@ if(require.main===module)(async()=>{
   ok(p3.focus==='5','RL3: '+tag+'the keyboard stays on the cell pressed');
   await pg.evaluate(()=>{sheetShut(); RIT.pop=null; ritRender();});
   const c3=await pg.evaluate(card);
-  if(SHOTS)await (await pg.$('#rit .rv-sug')).screenshot({path:path.join(SHOTS,'ritlaw-card-done-'+W+'.png')});
+  if(SHOTS)await (await pg.$('#flowleft .r9-law')).screenshot({path:path.join(SHOTS,'ritlaw-card-done-'+W+'.png')});
   ok(c3&&c3.li===first&&c3.on&&c3.sub==='Measured this week','RL3: '+tag+'the card is lit on the same law: '+JSON.stringify(c3&&[c3.nm,c3.on,c3.sub]));
 
   /* ---- RL4: the week holds ---- */
-  const c4=await pg.evaluate(()=>{ritRender(); const c=document.querySelectorAll('#rit .rv-lawc').length; return c;});
+  const c4=await pg.evaluate(()=>{ritRender(); const c=document.querySelectorAll('#flowleft .r9-law').length; return c;});
   ok(c4===1,'RL4: '+tag+'one law card this week, not a second for the next law: '+c4);
 
   /* ---- RL5: a new week ---- */
@@ -169,11 +172,11 @@ if(require.main===module)(async()=>{
   await pg.clock.setSystemTime(THIRD);
   const p7=await pg.evaluate(()=>{for(let i=0;i<SI.length*3;i++)if(CURP.intake.answers[i]==null)iqAnswer(CURP,i,5);
    iqApply(CURP); pSave(); ritRender();
-   const s=document.querySelector('#rit .rv-sug .rv-mean');
-   return {n:document.querySelectorAll('#rit .rv-lawc').length, all:Object.keys(iqScore(CURP)).length, mean:s?s.textContent:''};});
+   return {n:document.querySelectorAll('#flowleft .r9-law').length, all:Object.keys(iqScore(CURP)).length,
+    mean:[...document.querySelectorAll('#flowleft [data-tip]')].map(e=>e.getAttribute('data-tip')).join(' ')};});
   ok(p7.all===21,'RL7: '+tag+'all 21 laws measured: '+p7.all);
   ok(p7.n===0,'RL7: '+tag+'nothing to serve, so no card: '+p7.n);
-  ok(!/laws your intake/.test(p7.mean),'RL7: '+tag+'and the line under Called for no longer names one');
+  ok(!/laws your intake/.test(p7.mean),'RL7: '+tag+'and nothing in the rail still names one');
 
   /* ---- RL8: a worked example ---- */
   const p8=await pg.evaluate(()=>{const i=PEOPLE.findIndex((p,k)=>k>0&&p); if(i<0)return null; loadP(i);

@@ -1532,161 +1532,31 @@ function ritRender(){
  if(!onR){
   if(left)left.innerHTML=''; if(side)side.innerHTML='';
   if(document.body){document.body.classList.remove('ritbuild'); document.body.classList.remove('ritnone');}
+  /* the New ritual pop-up hangs off the body, not a host, so leaving the
+     page shuts it here or it would sit over the Compass with no page under it */
+  if(typeof RIT9!=='undefined'&&RIT9.pop){RIT9.pop=null; RIT9.popFrom=null; rit9PopPaint();}
   /* the next arrival draws in again, round QN, and opens on this week, SV16 */
   RIT.arrive=true; RIT.wk=0;
   return;}
  ritCss(); ritStageCss(); if(typeof ritCalCss==='function')ritCalCss(); if(typeof ritWeekCss==='function')ritWeekCss(); if(typeof ritBankCss==='function')ritBankCss();
  if(!h||!RIT.open)return;
  h.style.display='flex';
- var st=ritRead(), c=st.c, r=st.r, today=st.today, act=st.act;
- /* THE SUGGESTION PICKS ITSELF ON A FRESH OPEN, round SW, his review of the
-    live page: "+ New" was a real button once, case 'add' below, and pressing
-    it both opened the builder and ran ritPick(c.called.k) so Start worked on
-    the same press. 931b4090 (5 November) made the builder always open and
-    left that auto pick nowhere to run from, so a fresh arrival drew the
-    called practice as a big tile that LOOKED like the obvious first move and
-    did nothing on its own: Start stayed disabled until a press landed
-    somewhere, and the one press that looked like it (the tile itself) just
-    moved the practice into the step list, which read as nothing happening at
-    all. This restores the old effect without the old button.
-
-    GATED ON RIT.needPick, WHICH ONLY ritOpen SETS, so this runs exactly once
-    per real open and never on a caller's own repaint. A great many callers
-    simulate "the builder has nothing picked" by hand, RIT.sel={} and a bare
-    ritRender(), to set up their own check of something else entirely (Cancel
-    appearing, a tile's own press, an edit in progress), and none of them
-    reopen the tab to do it. Picking something they did not ask for on their
-    own repaint would be news to every one of those checks, for no gain: the
-    bug this fixes is a cold, first paint with Start disabled, which is
-    exactly what ritOpen alone can tell from a mid session reset.
-
-    ONLY ONCE, AND NEVER OVER A PERSON'S OWN PRESS. RIT.autoK remembers which
-    key was picked here, so a step taken off again (the 'x' on its row) is
-    not forced back on the next paint: needPick is already spent by then, and
-    autoK alone does not re-trigger it. A profile loaded while the tab stays
-    open (needPick already spent, same session) changes what is called for,
-    which is the bug ritOpen's own header comment names ("the blank profile's
-    Box Breathing was still the ritual for Marcus"): if the key picked here no
-    longer matches what the current profile's heaviest seat calls for, it is
-    taken back off by its own key, never a person's own picks, so a stale
-    suggestion does not sit in the draft arguing for a seat that is no longer
-    the heaviest one. */
- var calledK=c.called?c.called.k:null;
- if(RIT.autoK&&RIT.sel[RIT.autoK]&&RIT.autoK!==calledK){
-  RIT.sel[RIT.autoK]=false; RIT.order=RIT.order.filter(function(x){return x!==RIT.autoK;}); RIT.autoK=null;}
- if(RIT.needPick){
-  RIT.needPick=false;
-  /* never for a practice already running: ritFor names the seat carrying the
-     most regardless of what is active, so a called practice already on the
-     Active list would otherwise be picked, and started again, on the first
-     visit after every single restart, which is ritStartPlan's "waking one
-     only ever lengthens it" quietly re-running on a press nobody meant as a
-     restart */
-  var calledOn=calledK&&act.some(function(p){return ritKey(p.steps)===ritKey([calledK]);});
-  if(!RIT.edit&&!RIT.add&&!(RIT.from&&RIT.from.length)&&calledK&&!calledOn
-    &&!Object.keys(RIT.sel).some(function(k){return RIT.sel[k];})){
-   ritPick(calledK); RIT.autoK=calledK;}}
- /* A PICK NOBODY MADE DOES NOT COUNT AS BUILDING, round SW. drafting feeds
-    building, below, which brings the left column to the front on a phone
-    (ritbuild, the media rule in shell/head.html): a person who pressed
-    something asked for that column, and the one auto picked on arrival
-    (RIT.autoK, above) is a column nobody pressed anything on yet. Counting
-    it anyway reordered the phone stack on the same first paint the auto
-    pick was meant to make quieter, not louder: FT35 caught Week pushed
-    below the first screen by exactly this, on a seed with an active ritual
-    already running, where ritnone was false and only this flag decided it. */
- var drafting=Object.keys(RIT.sel).some(function(k){return RIT.sel[k]&&k!==RIT.autoK;});
- /* THE BUILDER NO LONGER OPENS ITSELF ON A FIRST VISIT, round QN. It did, from
-    round JQ, with the called practice picked, because then that was the only
-    place the practice had a Start. Suggested carries it now, first, with the
-    reason the seat calls for it and one press to start it, and an open builder
-    hid the list: a person with nothing running, the one who most needs a
-    suggestion, was shown none. Measured 3 October on a first visit at 1600,
-    the left column's controls on screen at once went from 28 to 10. FT24. */
- var building=!!RIT.edit||RIT.add||drafting;
- /* the page draws in on arrival and not on every press: a press repaints the
-    whole page, and a reading that replayed its entrance each time would read
-    as a page that cannot sit still */
- var arrive=!!RIT.arrive; RIT.arrive=false;
- /* Called for is drawn into the centre now, under the week (ritStageHtml),
-    and not while an existing ritual is being edited: a Start pressed there
-    would leave the edit half done, round QN's rule, unchanged */
- var P={note:ritNote(), live:ritLiveHtml(), building:building, sug:RIT.edit?'':ritSugHtml(st)};
- P.stage=ritStageHtml(st,P);
- h.innerHTML='<div class="rel-card rit-card rv'+(arrive?' rv-arrive':'')+'">'+ritLayout(P)+'</div>';
- flowHeadAt('flownewhd','New','','plus');
- flowHead('Accountability','','check');
- /* THE STREAK IS THE TOP RIGHT OF THE PAGE, SV19, his words: "Move the streak
-    to the upper right hand side and then accountability will be underneath
-    that." So the strip goes into the right menu's head, ahead of its name.
-    Written after flowHead, which writes the head whole, and only on this
-    tab: the Compass, the release and the gate write their own heads and
-    carry none.
-
-    HISTORY JOINED IT HERE, round SW, his words: "Move History to the
-    right-hand side of that menu, with the close, exactly where the
-    close-the-right-column icon is... get rid of the close-right-icon-column
-    and the left-icon-column." The fold control this row used to end on is
-    gone from this tab (shell/head.html hides #lfold and #rfold on
-    body.tab-ritual and forces both rails open regardless of what either was
-    left at elsewhere, ui/ui.js), and History takes the ground it leaves:
-    one row, the chip strip first, History last, margin-left:auto between
-    them. acctStreakHtml draws only the streak and the missed chips now; the
-    history press is this file's own, because it opens and shuts
-    acctSideHtml's own #rvhist and acctStreakHtml does not know that rail. */
- var fh=document.getElementById('flowhd');
- if(fh){var histOpen=!!RIT.histOpen;
-  /* rv-more-t is the Rituals toggle's own class (ritBuildHtml, above): one
-     rule already turns its chevron on aria-expanded, so History's carries
-     the same state the same way rather than a second rule for one chevron */
-  fh.insertAdjacentHTML('afterbegin','<div class="acs-top">'+acctStreakHtml(st)
-   +'<button type="button" class="acs acs-hist rv-more-t" data-act="hist" aria-expanded="'+histOpen+'" aria-controls="rvhist"'
-   +' data-tip-t="History" data-tip="Every ritual you have run, and every entry.">'
-   +ritIc('hist')+'<span>History</span>'+ritIc('down')+'</button></div>');}
- /* THE INPUT AND WHAT IS SUGGESTED, BOTH, round QN. His words: "I not only want
-    the input there but I want all the suggested ones." So Suggested sits under
-    the input whether the builder is shut or open. The one time it goes is
-    while an existing ritual is being edited, which is a different job, and a
-    Start pressed there would leave the edit half done. */
- /* THE BUILDER IS ALWAYS OPEN, SV16, his "default state to be open and
-    accessible". building above still means a person is holding something in
-    it, which is what brings the column to the front on a phone; the builder
-    itself is drawn either way. */
- /* THE LEFT COLUMN IS THE BUILDER ALONE, 21 November: Called for moved to
-    the centre under the week, where its cards are dragged onto a day */
- if(left)left.innerHTML=ritBuildHtml(c,act.length,r.unread);
- /* A RITUAL A PRACTITIONER SENT, round PS, C3: its own row at the head of
-    the column the person starts their own rituals from, drawn and wired by
-    ui/praclive.js, and only on the person's own record */
- if(left&&ritOwn()&&typeof pracRitHtml==='function')left.insertAdjacentHTML('afterbegin',pracRitHtml());
- /* RITUAL TO AVATAR AND ONGOING GOAL IN THE RIGHT MENU, SV16, his words:
-    "Ongoing goals, and ritual to avatar move that to the right menu." After
-    Accountability and not inside it: he ruled the tracker stays as it is, so
-    its parts keep their order and the two cards follow them. */
- /* SV19 took the Ongoing goal back to the centre (ritStageHtml), so Avatar
-    is the one card that follows Accountability now */
- if(side)side.innerHTML=acctSideHtml(st,arrive)+ritAvHtml(st);
- if(document.body){document.body.classList.toggle('ritbuild',building);
-  /* nothing active: starting one is the page's one job, so on a phone the
-     column that starts one comes first, shell/head.html, round QN */
-  document.body.classList.toggle('ritnone',!act.length);}
- /* #flowhd NEEDS WIRING NOW TOO, round SW. It never did before: the streak
-    strip's chips are all cursor:help, nothing to press, and flowHead's own
-    name is plain text. History is the first real control ever put in this
-    head, and it is a sibling of #flowside, not a child, body.html, so the
-    click handler #flowside already carries from ritWire(side,c) below would
-    never see a press that lands on it. Wired through the same function and
-    not a handler of its own, so the one case ('hist', above) stays the one
-    writer whatever host carries the press. */
- if(fh)ritWire(fh,c);
- ritWire(h,c); if(left)ritWire(left,c); if(side)ritWire(side,c);
- if(left&&typeof pracRitWire==='function')pracRitWire(left);
- [h,left,side].forEach(ritTell);
- /* the rings move into their values, the same tween the dock's circles and
-    every badge in the rails use (crMotion, ui/component.js): from empty on
-    first sight, and after that only when a value moves. Reduced motion gets
-    the value in the frame it is written. */
- if(typeof crMotion==='function')crMotion([h,left,side]);}
+ var st=ritRead(), act=st.act;
+ /* ROUND 9 DRAWS THE PAGE NOW, 19 December, ruling 278 (ui/rit9.js). What
+    stood here drew round SW's three columns: the always open builder with
+    its auto pick on arrival, the goal and saboteur tiles over the week, and
+    the cubes over the avatar panel. The approved frame replaces all three, so
+    the auto pick has nothing left to pick into (a New ritual pop-up opens
+    empty, on a press) and the builder's draft state (RIT.sel, RIT.order) is
+    no longer drawn anywhere. The writers it called are unchanged and are
+    what rit9 calls. ritbuild goes with the builder; ritnone still says that
+    nothing runs, which the phone stack's order reads. A practitioner's sent
+    ritual keeps its row at the head of the left column (round PS, C3). */
+ RIT.arrive=false;
+ if(document.body){document.body.classList.remove('ritbuild'); document.body.classList.toggle('ritnone',!act.length);}
+ rit9Render(st);
+ if(left&&ritOwn()&&typeof pracRitHtml==='function'){left.insertAdjacentHTML('afterbegin',pracRitHtml());
+  if(typeof pracRitWire==='function')pracRitWire(left);}}
 
 /* THE TELL IS ON THE PRESS, round QS. His words: "more show less tell if you
    want tell you press on something to get information." Every part of this

@@ -802,6 +802,7 @@ async function gate(browser,file,ok){
     rungs:rungs.length, low:rungs.filter(r=>r.getBoundingClientRect().height<44).length,
     bare:rungs.filter(r=>r.classList.contains('ich-up')?[...r.querySelectorAll('.ich-c')].some(c=>!c.getAttribute('data-tip')):!(r.querySelector('.ich-k')||{getAttribute:()=>''}).getAttribute('data-tip')).length,
     head:!!document.querySelector('#inspath .ich-h[data-tip]'),
+    seaq:vis(document.querySelector('#flowside .sum-hello')), youShown:vis(you),
     sum:!!document.querySelector('#insight .ins-conv,#insight .ins-none')});
    /* OVERRIDDEN, 2 December: "remove the right rail from the mini
       dashboard." The column is Full's only again, STV.full true below is
@@ -848,6 +849,14 @@ async function gate(browser,file,ok){
      column is gone on that tab until a Detail drill opens Selection, and
      held to that here: no column, so nothing in it can be first. */
   :e.nm==='Imprints'?e.col
+  /* RITUAL, 19 December, ruling 278 ("this is approved", the round 9 comp):
+     the comp's right column is one card, Accountability, with SeaQ in its
+     title row, and no Insight section. Held to exactly that here: the
+     column is drawn, Insight is not shown in it, and the talk control the
+     other rails carry (.sum-hello, the same delegated press) stands in the
+     card, so Source AI is still one press away. Asked in BUILD_STATUS item
+     12, question 4; one word puts Insight back. */
+  :e.nm==='Ritual'?(!e.col||e.youShown||!e.seaq)
   :e.nm==='Avatar'?(!e.col||e.first!=='you'||e.rungs<3||e.low||e.bare||!e.head||!(e.hello&&e.helloFirst))
   :(!e.col||e.first!=='you'||e.rungs<3||e.low||e.bare||!e.head||(e.aside?e.hello:!(e.hello&&e.helloFirst))));
  ok(every.length>=9&&wrong.length===0,

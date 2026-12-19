@@ -6224,12 +6224,19 @@ const rp=await page.evaluate(async()=>{
     click never fired and this already read the fields unconditionally; the
     dead branch is cut rather than kept pointing at a selector nothing has
     matched in three weeks. */
- const w=document.getElementById('ritwhen'), e=document.getElementById('ritwhere');
- return {there:!!(w&&e), cap:(typeof RIT_PLAN_MAX==='number')?RIT_PLAN_MAX:null,
-  when:w?w.maxLength:-1, where:e?e.maxLength:-1};});
-ok(rp.there,'the ritual surface asks when and where');
+ /* ROUND 9, 19 December (ui/rit9.js): the builder is the New ritual pop-up,
+    so its free text is read off that pop-up, opened by its own press. The
+    two free text fields there are the name, a practice from the library, and
+    where; the time is a time input, which carries no free text to cap. */
+ const nb=document.getElementById('ritnew'); if(nb)nb.click();
+ const w=document.getElementById('ritname'), e=document.getElementById('ritwhere');
+ const out={there:!!(w&&e), cap:(typeof RIT_PLAN_MAX==='number')?RIT_PLAN_MAX:null,
+  when:w?w.maxLength:-1, where:e?e.maxLength:-1};
+ if(typeof rit9PopShut==='function'&&RIT9.pop)rit9PopShut();
+ return out;});
+ok(rp.there,'the ritual surface asks a name and where');
 ok(rp.cap>0,'the boundary names the cap, '+rp.cap);
-ok(rp.when===rp.cap,'the when input carries the boundary\'s cap, '+rp.when+' against '+rp.cap);
+ok(rp.when===rp.cap,'the name input carries the boundary\'s cap, '+rp.when+' against '+rp.cap);
 ok(rp.where===rp.cap,'and so does the where input, '+rp.where+' against '+rp.cap);
 
 console.log('\n=== a teacher on the compass opens the behaviour complex and adds a starter ritual ===');

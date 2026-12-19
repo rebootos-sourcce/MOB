@@ -206,39 +206,38 @@ var GUIDE={
    say:'What to let go of first, and why, read off your tags and stories.'},
   {q:'#iq .avpot', ic:'slider', nm:'Potential',
    say:'Hold the slider to see your avatar with that share of your banked charge released. Let go and it goes back. Nothing is changed.'}]},
- /* RITUAL, Flow's one page: New on the left (ritBuildHtml, ui/ritual.js),
-    the Goal row, the week and Today in the centre (ritTopHtml, ui/
-    ritweek.js; ritSugHtml, ui/ritstage.js), Accountability on the right
-    (acctStreakHtml, ui/accountability.js; ritSuccessHtml, ui/ritcal.js).
-    Each say is the control's own tooltip where it has one, so the guide and
-    the hover cannot tell a person two different things. */
+ /* RITUAL, Flow's one page, round 9 (ui/rit9.js, ruling 278). The rows
+    named the retired builder's parts (#flownew .rv-tiles, #ritsave, the
+    Goal row, History, Success over time), and when that page went every
+    row's element was gone, so the circle hid itself, which tests/guide.js
+    caught. The rows now name the round 9 page by its own classes: the left
+    rail (CQ, New ritual, the four sections by their labels), the challenges
+    and the week in the centre, Accountability on the right. Each say is the
+    control's own tooltip where it has one. No Insight rows: the comp draws
+    none on this page (BUILD_STATUS item 12, question 4). */
  rit:{nm:'Ritual', rows:[
-  {q:'#flownew .rv-tiles', ic:'pick', nm:'Called for',
-   say:'The ritual the point carrying the most charge calls for. Press it to put it in the one you are building.'},
-  {q:'#ritall', ic:'tiles', nm:'Rituals',
-   say:'Opens every ritual in the library, by track: somatic, body, energy and mind.'},
-  {q:'#flownew .rv-tmsel', ic:'clock', nm:'Timer',
-   say:'How long the steps run together.'},
-  {q:'#flownew .aff-door', ic:'words', nm:'Affirm',
-   say:'Source AI writes one line for each of your seven points. You choose which go in your ritual.'},
-  {q:'#rv-when', ic:'repeat', nm:'Repeat',
-   say:'Once, every day, weekdays or the days you set, and for how long.'},
-  {q:'#ritsave', ic:'plus', nm:'Start',
-   say:'Puts the ritual you built on your week.'},
-  {q:'#rit .rv-top', ic:'first', nm:'Goal and challenges',
-   say:'The goal is who your avatar is becoming. Each challenge is one act against a pattern your reading shows running. Each name opens its card.'},
-  {q:'#rit .rv-week', ic:'week', nm:'Week',
-   say:'A column a day. Each block is one thing to do, coloured by its kind: affirmation, action, meditation or release.'},
-  {q:'#rit .rv-sug', ic:'list', nm:'Today',
-   say:'What your reading calls for. Add one to your week, save it, or dismiss it.'},
-  {q:'#flowhd .acs-row', ic:'run', nm:'Streak',
+  {q:'#flowleft .r9-cq', ic:'chart', nm:'CQ',
+   say:'Your coherence. It colours the room behind your week.'},
+  {q:'#ritnew', ic:'plus', nm:'New ritual',
+   say:'Name a ritual, pick its kind, its days, its time, how long and where, and add it to your week.'},
+  {q:'#flowleft .r9-sec[aria-label="Rituals"]', ic:'list', nm:'Rituals',
+   say:'What runs on your week, then what your reading calls for. Press a + to add one.'},
+  {q:'#flowleft .r9-sec[aria-label="Challenges"]', ic:'climb', nm:'Challenges',
+   say:'The three challenges from your Compass. Press a + to take one on.'},
+  {q:'#flowleft .r9-sec[aria-label="Releases"]', ic:'release', nm:'Releases',
+   say:'The patterns your reading shows to release. Press a + to put one on your week.'},
+  {q:'#flowleft .r9-sec[aria-label="Library"]', ic:'book', nm:'Library',
+   say:'Every practice, by kind. Press one to start a new ritual of that kind.'},
+  {q:'#rit .r9-tiles', ic:'tiles', nm:'Challenge levels',
+   say:'Each challenge is three levels of 21 days. A level lights when its days are kept.'},
+  {q:'#rit .r9-grid', ic:'week', nm:'Week',
+   say:'A column a day, Sunday to Saturday. Each block is one thing to do, coloured by its kind.'},
+  {q:'#flowside .r9-acs', ic:'run', nm:'Streak and missed',
    say:'Days in a row with a ritual marked done, and days missed in the last thirty.'},
-  {q:'#flowhd .acs-hist', ic:'archive', nm:'History',
-   say:'Every ritual you have run, and every entry.'},
-  {q:'#flowside .rv-c-ana', ic:'chart', nm:'Success over time',
-   say:'Each cube is a day: done, planned or missed. Choose the span, up to a year.'},
-  {q:'#flowside .rv-c-av', ic:'ring7', nm:'Avatar',
-   say:'How whole your avatar is, and the days you have kept. Each kept day turns it one point, root to crown.'}]},
+  {q:'#flowside .r9-bxs', ic:'archive', nm:'Last 30 days',
+   say:'Each square is a day: done, planned or missed.'},
+  {q:'#flowside .r9-kept', ic:'first', nm:'Kept today',
+   say:'Marks the ritual on show done for today.'}]},
  /* SUMMARY: Root Energetics on the left (#sumstack), the name, the voice
     and the reading in the centre (sumRender, ui/summary.js; sumTalkBtn,
     ui/sumtalk.js), and the Insight rail */
