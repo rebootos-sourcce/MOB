@@ -502,3 +502,8 @@ Technical director, ranked: (1) Folding Energetics breaks seven calls in `tests/
 ## Masks: five, not seven (owner answer, 19 December, by voice, confirmed "That's all")
 
 The masks on the Body page are five: Child, Preteen, Teen, Adult, Ideological. The book's seven (Young adult, Professional, Religious, Archetypal) are not drawn. The wireframe and the colour strength map use these five. Engine note from the technical review: `MASKS` has 6 and `r.maskRing` reads 5, so the build maps these five names onto the existing data and says which of the six is dropped; needs a check against `engine/` before the build.
+
+## Owner answers, 19 December (to the technical review)
+
+- Save which side is heavier: yes. The Balance lens reads a saved left and right reading so it has data on a real profile. The field is additive and old profiles load without it; per `CLAUDE.md` schema v2 is the cross compatibility contract with SOURCE, so the schema step is built as an additive field behind `validateProfile`, with the empty state shown until a person has set a side.
+- The app may say it reads the aura. The gloss line "This instrument does not measure" the aura is reworded to say the app reads it from the person's own reading. Voice rules apply: plain, no wellness language, no em dashes.
