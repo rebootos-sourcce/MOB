@@ -8652,8 +8652,12 @@ function srcDeviceVoice(text){
   return Promise.resolve();};
  el.pause=function(){if(el.ended||!u)return;el.paused=true;fire('pause');el.ended=true;try{ss.cancel();}catch(e){}};
  return el;}
+/* a reply to a turn is never spoken once the safety door is up: the door's
+   own line is forced or carries no turn, and is the only thing said */
+function srcVoiceSafeHeld(ticket,o){return !!(ticket&&!(o&&o.force)&&typeof stSafe==='function'&&stSafe());}
 function srcVoiceRequest(text,style,current,ticket,o,ctl){
  var signal=ctl&&ctl.signal, row=SRC_CHAT[SRC_CHAT.length-1];
+ if(srcVoiceSafeHeld(ticket,o))return {ok:false,cancelled:true,status:0};
  if(o.device){
   if(((ticket||o.welcome)&&!current())||(signal&&signal.aborted))return {ok:false,cancelled:true,status:0};
   srcVoiceRouteTag(ticket,'voiceDevice');
@@ -8677,7 +8681,7 @@ function srcVoiceRequest(text,style,current,ticket,o,ctl){
  var welcome=!!(o.welcome&&o.rest&&!ticket&&!o.force&&!o.quiet&&!o.historyGrant&&style==='peer_brief');
  eligible=eligible||welcome;
  var buffered=function(){
-  if(((ticket||welcome)&&!o.force&&!current())||(signal&&signal.aborted))return {ok:false,cancelled:true,status:0};
+  if(((ticket||welcome)&&!o.force&&!current())||(signal&&signal.aborted)||srcVoiceSafeHeld(ticket,o))return {ok:false,cancelled:true,status:0};
   srcVoiceRouteTag(ticket,'voiceBuffered');
   return Promise.resolve(srcPeerVoiceRequest(text,style,current,function(t,s){return authVoice(t,s,undefined,signal);})).then(function(r){
    if(keep&&r&&r.ok&&r.blob)srcVoiceKeepPut(text,style,r.blob);
@@ -8685,7 +8689,7 @@ function srcVoiceRequest(text,style,current,ticket,o,ctl){
   });
  };
  var streamed=function(){
-  if(((ticket||welcome)&&!o.force&&!current())||(signal&&signal.aborted))return Promise.resolve({ok:false,cancelled:true,status:0});
+  if(((ticket||welcome)&&!o.force&&!current())||(signal&&signal.aborted)||srcVoiceSafeHeld(ticket,o))return Promise.resolve({ok:false,cancelled:true,status:0});
   srcVoiceRouteTag(ticket,'voiceStream');
   return Promise.resolve(authVoiceStream(text,style,undefined,signal)).then(function(r){
    if(keep&&r&&r.ok&&r.stream)r.keep=function(b){srcVoiceKeepPut(text,style,b);};

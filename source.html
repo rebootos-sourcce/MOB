@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4725 f8d81a081 2026-12-19 22:06"><head><meta charset="utf-8">
+<html lang="en" data-build="v4726 2d34ef7cb 2026-12-19 22:33"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -94016,8 +94016,12 @@ function srcDeviceVoice(text){
   return Promise.resolve();};
  el.pause=function(){if(el.ended||!u)return;el.paused=true;fire('pause');el.ended=true;try{ss.cancel();}catch(e){}};
  return el;}
+/* a reply to a turn is never spoken once the safety door is up: the door's
+   own line is forced or carries no turn, and is the only thing said */
+function srcVoiceSafeHeld(ticket,o){return !!(ticket&&!(o&&o.force)&&typeof stSafe==='function'&&stSafe());}
 function srcVoiceRequest(text,style,current,ticket,o,ctl){
  var signal=ctl&&ctl.signal, row=SRC_CHAT[SRC_CHAT.length-1];
+ if(srcVoiceSafeHeld(ticket,o))return {ok:false,cancelled:true,status:0};
  if(o.device){
   if(((ticket||o.welcome)&&!current())||(signal&&signal.aborted))return {ok:false,cancelled:true,status:0};
   srcVoiceRouteTag(ticket,'voiceDevice');
@@ -94041,7 +94045,7 @@ function srcVoiceRequest(text,style,current,ticket,o,ctl){
  var welcome=!!(o.welcome&&o.rest&&!ticket&&!o.force&&!o.quiet&&!o.historyGrant&&style==='peer_brief');
  eligible=eligible||welcome;
  var buffered=function(){
-  if(((ticket||welcome)&&!o.force&&!current())||(signal&&signal.aborted))return {ok:false,cancelled:true,status:0};
+  if(((ticket||welcome)&&!o.force&&!current())||(signal&&signal.aborted)||srcVoiceSafeHeld(ticket,o))return {ok:false,cancelled:true,status:0};
   srcVoiceRouteTag(ticket,'voiceBuffered');
   return Promise.resolve(srcPeerVoiceRequest(text,style,current,function(t,s){return authVoice(t,s,undefined,signal);})).then(function(r){
    if(keep&&r&&r.ok&&r.blob)srcVoiceKeepPut(text,style,r.blob);
@@ -94049,7 +94053,7 @@ function srcVoiceRequest(text,style,current,ticket,o,ctl){
   });
  };
  var streamed=function(){
-  if(((ticket||welcome)&&!o.force&&!current())||(signal&&signal.aborted))return Promise.resolve({ok:false,cancelled:true,status:0});
+  if(((ticket||welcome)&&!o.force&&!current())||(signal&&signal.aborted)||srcVoiceSafeHeld(ticket,o))return Promise.resolve({ok:false,cancelled:true,status:0});
   srcVoiceRouteTag(ticket,'voiceStream');
   return Promise.resolve(authVoiceStream(text,style,undefined,signal)).then(function(r){
    if(keep&&r&&r.ok&&r.stream)r.keep=function(b){srcVoiceKeepPut(text,style,b);};
@@ -144936,5 +144940,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010912014"></div>
+<div id="eof" hidden data-len="010912401"></div>
 </body></html>
