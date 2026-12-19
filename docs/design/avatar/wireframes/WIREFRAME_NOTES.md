@@ -1,6 +1,6 @@
 # Avatar wireframes: notes
 
-19 December, fourth pass. Eleven frames in `avatar-wireframes.html`, one PNG each beside it, at 1600 by 1000. Drawn to every ruling in `../AVATAR_OPEN_QUESTIONS.md`, later entries over earlier. Shots of the real Summary, Avatar and Insight pages are in `ref/`. Greys and the one accent are placeholders, not art direction.
+19 December, fourth pass. Twelve frames in `avatar-wireframes.html`, one PNG each beside it, at 1600 by 1000. Drawn to every ruling in `../AVATAR_OPEN_QUESTIONS.md`, later entries over earlier. Shots of the real Summary, Avatar and Insight pages are in `ref/`. Greys and the one accent are placeholders, not art direction.
 
 Frames:
 
@@ -14,7 +14,8 @@ Frames:
 8. `08-whole-pages.png`: Whole's pages side by side, each tagged against the real Summary.
 9. `09-blocking.png`: the sniffer's raised blocking patterns.
 10. `10-complete-versions.png`: a Complete avatar and its past versions.
-11. `11-setup-not-finished.png`: the SEAQ icon when a setup is left unfinished.
+11. `11-red-ring.png`: the red ring on the SEAQ mark when something is waiting, its pulse, reduced motion, pressed, and on the Journal.
+12. `12-questions.png`: Questions, first in the top row; SEAQ asks one at a time, four tap words.
 
 ## What is drawn, by ruling
 
@@ -22,14 +23,21 @@ Frames:
   - Every visible voice name on the sheet and in the PNGs reads SEAQ: the strip, the pop-up, the icon, the hover text, the margin tags.
   - CQ appears only as the coherence score value ("CQ 62").
   - This replaces the brief rename to CQ, and before it "Source AI". Code identifiers are untouched.
-- **First visit:** a pop-up over the stage. It carries two lines of information from SEAQ, then one question at a time: "Who are you becoming?", then "Who are you releasing?". The answers fill the Become and not Become pair on a seat (`pairs[].be`, `pairs[].notbe`). It can be closed. The SEAQ icon in the Summary header reopens it, and after it closes the same questions carry on in the strip.
-- **Setup not finished (frame 11):** a person who closes a page before SEAQ has finished setting it up sees the SEAQ icon in the right panel pulse a few rings, then hold a ring with an open gap. Hover or tap says "Setup not finished", and pressing it carries on the setup. With reduced motion it holds without the pulse. It works the same on every page SEAQ sets up; the Journal is drawn as the example.
-- **Left rail:** Harmonics and Boundary across the top. Below them Whole, then the seven seats from Crown to Root. Each row unfurls to its tags, then its challenges. Any number can be open at once, remembered on this device.
+- **First visit:** a pop-up over the stage. It carries two lines of information from SEAQ, then one question at a time: "Who are you becoming?", then "Who are you releasing?". The answers fill the Become and not Become pair on a seat (`pairs[].be`, `pairs[].notbe`). It can be closed. After it closes, the same questions carry on in the strip.
+- **The one signal, a red ring (frame 11).** His words: "maybe it's just a red ring around CQ", "It's just a visual", "And have it pulsate."
+  - The SEAQ mark sits in the upper right of the right panel. When something is waiting, a red ring goes round it. The ring is thicker than the idle outline and pulses slowly, small and bright to large and soft, using scale and opacity only.
+  - With reduced motion the ring stays red and still.
+  - Hover and tap name what is waiting ("Questions waiting").
+  - Pressing it opens what is waiting, and SEAQ speaks the prompt in the strip: "You have a few questions to answer to refine your coherence. Would you like to do that now?", with Now and Later.
+  - The ring stays until the setup is finished. It works the same on every page SEAQ sets up; the Journal is drawn as the example.
+  - There is no icon change, no open gap, and no prompt that arrives by itself.
+- **Questions (frame 12):** the diagnostic moves to the Avatar as the first button in the top row, named Questions (never Diagnostic, per the wellness ruling). Its icon is an open ring that closes as answers come in. SEAQ asks one question at a time in the strip, as a physical scene then a short question. The person taps one of four words: Rarely, Sometimes, Often, Almost always. There is no slider. A dot shows for every answered question, never hidden and with no total, and tapping a dot reopens that question.
+- **Left rail:** Questions, Harmonics and Boundary across the top. Below them Whole, then the seven seats from Crown to Root. Each row unfurls to its tags, then its challenges. Any number can be open at once, remembered on this device.
 - **Seat ring:** three arcs, one per challenge, five steps each. A held ritual keeps its last state. No percent anywhere.
 - **The rail drives Summary:**
   - Whole shows the whole being.
   - A seat shows the same reading narrowed to how that seat is forming (his words: "Narrow to the forming of that seat"), closed by what is building and what is clearing there.
-- **Summary:** one panel, one word. Header with the SEAQ icon, the day control, the SEAQ strip, one page, one row of dots.
+- **Summary:** one panel, one word. Header with the SEAQ mark at its upper right, the day control, the SEAQ strip, one page, one row of dots.
 - **Running (page 1, where the page lands):** this brings back what the 27 November ruling struck ("no What is running"). His 19 December words override it: "the first thing I see on that summary screen should be a breakdown of what's running me today."
   - It is the full composite of everything running through the person today, in four paragraphs. This is a trial, his words "Let's try 4 paragraphs":
     1. Celestial and psychospiritual.
@@ -54,7 +62,9 @@ Frames:
 
 ## Team picks (ship flagged unless he answers)
 
-- The SEAQ icon sits in the Summary header, beside the word Summary.
+- The SEAQ mark sits at the upper right of the Summary header.
+- Questions sits in the strip above Summary, not as a page or over the stage.
+- Tap a word for now; speaking an answer comes later, once the privacy line is ruled (asked by four seats).
 - The pop-up shows Becoming and Releasing as two steps, and five turn dots at most, with no number. Its Later button is the dismiss.
 - Lens rotation: by seat, by pattern, by body place, by the day's celestial, one per day.
 - A seat's pages: Running (narrowed), Rituals, Charge, Patterns.
@@ -72,6 +82,7 @@ Frames:
 - What does Whole hold when opened?
 - What are the lenses, and which picks them, SEAQ or the rotation?
 - Which pages SEAQ sets up besides the Avatar.
+- Tap a word, or speak and SEAQ works it out?
 - Is a Complete avatar kept as a past version?
 - Does the figure follow a past day?
 
@@ -98,7 +109,8 @@ Frames:
 ## Conflicts with a ruling
 
 - **Never a count against a total:** CQ is shown as a value, so the CQ 100 goal is drawn nowhere.
-- **Unpack every symbol:** meanings, the ritual source, the dot names, the lens and "Setup not finished" are on hover and tap only.
+- **Unpack every symbol:** meanings, the ritual source, the dot names, the lens and "Questions waiting" are on hover and tap only.
+- **Red as the alert colour:** the ring must be the only red a person meets on the muted surface; to check against the brief's palette. Colour is not the only cue, since the ring is also thicker. The blocked notches in frame 9 are red too, which conflicts.
 
 ## Not drawn
 

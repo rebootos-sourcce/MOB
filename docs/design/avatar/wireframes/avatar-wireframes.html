@@ -167,10 +167,12 @@ function shell(){let s='';
  return s}
 
 /* ---------- left rail: top row across the full width, then the seat list ---------- */
-function topRow(o={}){let s='';
- [['harm','Harmonics',46],['bound','Boundary',199]].forEach(([k,n,x])=>{const on=o.on===k;
-  s+=R(x,150,142,52,{rx:12,fill:on?'var(--accent-soft)':'var(--panel)',st:on?'var(--accent)':'var(--line)',sw:on?2:1});
-  s+=g(k,x+28,176,{sc:.95,st:on?'var(--accent)':'var(--fg)',op:o.dim?.45:1})+T(x+48,181,n,{s:14,w:on?600:400,op:o.dim?.5:1});});
+function topRow(o={}){let s='';const qf=o.qf??.35;
+ [['q','Questions',46],['harm','Harmonics',147],['bound','Boundary',248]].forEach(([k,n,x])=>{const on=o.on===k;const st=on?'var(--accent)':'var(--fg)';
+  s+=R(x,150,93,52,{rx:12,fill:on?'var(--accent-soft)':'var(--panel)',st:on?'var(--accent)':'var(--line)',sw:on?2:1});
+  if(k==='q')s+=C(x+18,176,7,{st:'var(--line)',sw:1,dash:'1.5 2.5'})+arc(x+18,176,7,-90,-90+Math.max(qf,.02)*350,{st,sw:1.8,cap:'round'});
+  else s+=g(k,x+18,176,{sc:.8,st,op:o.dim?.45:1});
+  s+=T(x+30,180.5,n,{s:11.5,w:on?600:400,op:o.dim&&k!=='q'?.5:1});});
  return s+L(46,216,341,216)}
 /* the seat ring: three arcs, one per challenge, each in five level steps. Full when all three are done. */
 function seatRing(cx,cy,r,lv,o={}){let s='';const sw=o.sw||4;
@@ -257,14 +259,12 @@ function hover(x,y,head,line,o={}){const w=o.w||230,h=line?64:40;return R(x,y,w,
 
 /* ---------- right panel: Summary. Header, day control, SEAQ strip, one page, dots ---------- */
 const RX=1258,RW=296;
-/* the SEAQ icon: normal; pulse frames 1 to 3; held, a ring with an open gap, when a setup is not finished */
-function cqIcon(x,y,st,o={}){const r=o.r||14;let s='';
- if(st==='pulse')s+=[1,2,3].filter(k=>k<=o.k).map(k=>C(x,y,r+k*5,{st:'var(--ai)',sw:1.4,op:1-k*.28})).join('');
- if(st==='held'||st==='pulse'){s+=C(x,y,r,{fill:'var(--ai-soft)',st:'none'})+arc(x,y,r,-50,250,{st:'var(--ai)',sw:2.4})+C(x+r*Math.cos(-70*Math.PI/180),y+r*Math.sin(-70*Math.PI/180),2.4,{fill:'var(--ai)',st:'none'});}
- else s+=C(x,y,r,{st:'var(--ai)',sw:1.2});
+/* the SEAQ mark, upper right of the right panel. Idle: its outline. Something waiting: a red ring, thicker than the outline, pulsing slowly (scale and opacity only). Reduced motion: red and still. */
+function cqIcon(x,y,st,o={}){const r=o.r||14;let s=C(x,y,r,{st:'var(--ai)',sw:1.2});
+ if(st==='red'){const p=o.p||0;s+=C(x,y,r+4+p*(r*.18),{st:'var(--k-rel)',sw:r>20?4.5:3,op:1-p*.24});}
  return s+g('spark',x,y,{sc:r/22,st:'var(--ai)'})}
-function sumHead(sel,cq){const n=NM[sel||'whole'];const cw=Math.round(n.length*7.6+44),cx=RX+RW-12-cw;
- return R(RX,151,RW-1,48,{rx:10,fill:'var(--panel)',st:'var(--pin)'})+g('grid',RX+22,175,{sc:.8,st:'var(--accent)'})+T(RX+40,181,'Summary',{s:17,w:600})+cqIcon(RX+142,175,cq||'normal',{k:2})
+function sumHead(sel,cq){const n=NM[sel||'whole'];const cw=Math.round(n.length*7.6+44),cx=RX+RW-52-cw;
+ return R(RX,151,RW-1,48,{rx:10,fill:'var(--panel)',st:'var(--pin)'})+g('grid',RX+22,175,{sc:.8,st:'var(--accent)'})+T(RX+40,181,'Summary',{s:17,w:600})+cqIcon(RX+RW-26,175,cq||'idle')
   +R(cx,161,cw,28,{rx:14,fill:'var(--accent-soft)',st:'var(--accent)'})+g(sel&&sel!=='whole'?sel:'whole',cx+16,175,{sc:.55,st:'var(--accent)'})+T(cx+30,180,n,{s:12.5,w:600,fill:'var(--accent)'})}
 /* previous day, the day, next day; back to today when on a past day; the five views and Archive behind the calendar */
 function dayCtl(o={}){const y=226;let s='';
@@ -402,17 +402,17 @@ function setupPop(step){const x=520,y=250,w=560,h=470;let s=`<rect x="378" y="13
  let d='';for(let i=0;i<5;i++)d+=C(x+w/2-30+i*15,y+438,4.2,{fill:i<step?'var(--ai-soft)':'var(--panel)',st:i<=step?'var(--ai)':'var(--line)',sw:i===step?2:1});
  return s+d}
 G.x='<path d="M-5 -5 L5 5 M5 -5 L-5 5"/>';
-F.push({title:'First arrival: setup pop-up',note:'The first time a person opens the Avatar page, a pop-up from SEAQ gives two lines of information, then asks one question at a time: who are you becoming, then who are you releasing. The answers fill the pair on a seat. It closes; the same questions carry on in the strip (inset), and the SEAQ icon in the right panel reopens it.',
- tags:()=>[[150,'Top row across the full width of the rail: Harmonics, Boundary. One lit or none','new'],[176,'What does a Harmonics button change on the avatar? Not ruled','ask'],[Y.whole+10,'Whole row above Crown: the whole being. Its ring is seven arcs, one per seat','new'],[Y.crown+10,'Seven seats, Crown to Root, closed: symbol in its ring, the name, the unfurl mark. Meanings on hover and tap only','new'],[166,'The SEAQ icon in the Summary header reopens the pop-up','new'],[250,'First arrival only: a pop-up over the stage. SEAQ\u2019s voice, the shared mark. The voice is SEAQ, ocean of questions; CQ is only the score','new'],[330,'Two lines of information, SEAQ\u2019s own, marked. The only words before the question','new'],[420,'Becoming, then Releasing: fills the Become and not Become pair on a seat (pairs[].be, pairs[].notbe)','new'],[500,'One question at a time, five turns at most, no number','new'],[606,'Close or Later dismisses; nothing lands unless answered','new'],[700,'Behind it the blank page: no caption text','kept'],[950,'One row of dots. Blank: Start, Celestial','old']],
+F.push({title:'First arrival: setup pop-up',note:'The first time a person opens the Avatar page, a pop-up from SEAQ gives two lines of information, then asks one question at a time: who are you becoming, then who are you releasing. The answers fill the pair on a seat. It closes; the same questions carry on in the strip (inset), and a red ring pulses on the SEAQ mark in the right panel until it is finished.',
+ tags:()=>[[150,'Top row across the full width of the rail: Harmonics, Boundary. One lit or none','new'],[176,'What does a Harmonics button change on the avatar? Not ruled','ask'],[Y.whole+10,'Whole row above Crown: the whole being. Its ring is seven arcs, one per seat','new'],[Y.crown+10,'Seven seats, Crown to Root, closed: symbol in its ring, the name, the unfurl mark. Meanings on hover and tap only','new'],[166,'The SEAQ mark, upper right of the right panel, reopens the pop-up. Closed unfinished: a red ring, pulsing','new'],[250,'First arrival only: a pop-up over the stage. SEAQ\u2019s voice, the shared mark. The voice is SEAQ, ocean of questions; CQ is only the score','new'],[330,'Two lines of information, SEAQ\u2019s own, marked. The only words before the question','new'],[420,'Becoming, then Releasing: fills the Become and not Become pair on a seat (pairs[].be, pairs[].notbe)','new'],[500,'One question at a time, five turns at most, no number','new'],[606,'Close or Later dismisses; nothing lands unless answered','new'],[700,'Behind it the blank page: no caption text','kept'],[950,'One row of dots. Blank: Start, Celestial','old']],
  svg(){let s=shell()+topRow({dim:1});
   s+=seatList(BLANK,{sel:'whole'});
   s+=avatar(null);
   s+=panel({sel:'whole',page:'start',keys:PAGES_BLANK,day:{first:1},strip:[['line','Who are you becoming?']]});
   s+=setupPop(0);return s},
  insets(){const one=(inner,vb,w,h)=>`<svg viewBox="${vb}" width="${w}" height="${h}">${inner}</svg>`;
-  const after=one(`<rect x="1240" y="134" width="332" height="420" fill="var(--panel)"/>`+sumHead('whole','held')+dayCtl({first:1})+strip([['dots',2],['ai',['Who are you releasing?']],['reply']],262)[0],'1240 134 332 420',249,315);
+  const after=one(`<rect x="1240" y="134" width="332" height="420" fill="var(--panel)"/>`+sumHead('whole','red')+dayCtl({first:1})+strip([['dots',2],['ai',['Who are you releasing?']],['reply']],262)[0],'1240 134 332 420',249,315);
   const pop2=one(`<rect x="500" y="230" width="600" height="510" fill="var(--stage)"/>`+setupPop(1).replace(/<rect x="378"[^>]*\/>/,''),'500 230 600 510',300,255);
-  return `<div class="insets"><figure>${pop2}<figcaption>The second question</figcaption></figure><figure>${after}<figcaption>Closed before finishing: SEAQ icon held, questions in the strip</figcaption></figure></div>`}});
+  return `<div class="insets"><figure>${pop2}<figcaption>The second question</figcaption></figure><figure>${after}<figcaption>Closed before finishing: the red ring on SEAQ, questions in the strip</figcaption></figure></div>`}});
 /* 2 loaded, Whole selected, Celestial */
 F.push({title:'Loaded, landing on Running',note:'Seats closed, each with its ring. Throat held. The page lands with Whole selected and Summary on page 1, Running: one composite of everything running through the person today in four paragraphs, closed by what SEAQ discerns.',
  tags:()=>[[Y.whole+8,'Whole selected: Summary shows the normal Summary, the whole being','new'],[Y.crown+20,'Closed row: symbol, ring, name. No words, no percent, no source mark','new'],[Y.eye+20,'Two rituals on one seat: two rings, the inner is the second','kept'],[Y.throat+10,'Held: the ritual stopped, the ring keeps its last state. Dashed edge, pause mark, grey steps. No fade','new'],[Y.heart+20,'Empty seat: no ritual yet','new'],[Y.root+10,'Full ring: all three challenges done, five levels each. Hover: the seat\u2019s meaning','new'],[520,'Points glow by how full their seat is','kept'],[214,'The page lands here: Whole selected, page 1 Running','new'],[262,'Strip folded to one line when SEAQ has nothing to ask','new'],[300,'Today\u2019s lens, named: the same composite read a different way each day. Rotation is a team pick','ask'],[350,'Whole, Held, CQ on one line. CQ a value, no ceiling','new'],[420,'Running, four paragraphs, a trial: celestial and psychospiritual; the stack, parent to child; behavior; mechanics. A mirror: it shows, never tells. SEAQ\u2019s own, marked','new'],[700,'Closed by what SEAQ discerns, its own line, marked','new'],[900,'Each dot named on hover and tap. Next is Celestial: the celestial and how it works through you','new'],[950,'Pips only under Celestial, the one page that runs over','new']],
@@ -503,21 +503,31 @@ F.push({title:'A Complete avatar, kept',note:'After Complete, a blank new avatar
   s+=avatar([1,1,1,1,1,1,1],{at:{ty:300,sc:1.3},op:.85});
   s+=panel({sel:'whole',page:'run',v:{lv:[1,1,1,1,1,1,1],held:'0',cq:'100'},strip:[['ai',['A month on. Is this','still who you are','building?']],['raw',y=>pill(1272,y,82,'Still true',{h:34,s:12.5})+pill(1360,y,98,'I changed it',{h:34,s:12.5})+pill(1464,y,76,'Complete',{h:34,s:12.5,st:'var(--accent)',ink:'var(--accent)',w:600}),34]]});return s}});
 
-/* 11 the SEAQ icon when a setup is not finished */
-F.push({title:'Setup not finished',note:'If a person closes a page before SEAQ has finished setting it up, the SEAQ icon in the right panel pulses, then holds a ring with an open gap. Pressing it carries on the setup. Same on every page SEAQ sets up.',
- tags:()=>[[150,'Normal: the SEAQ icon, ring and mark','kept'],[150,'Pulse: a few rings out from the icon, then it settles','new'],[150,'Held: a ring with an open gap, until the setup is done','new'],[330,'Hover and tap: Setup not finished','new'],[470,'Reduced motion: held only, no pulse','new'],[640,'The same icon on another setup page: the Journal','new'],[800,'Which pages SEAQ sets up beyond the Avatar is not ruled','ask']],
- svg(){let s=`<rect width="${W}" height="${H}" fill="var(--bg)"/>`+T(24,46,'The SEAQ icon: a setup not finished',{s:20,w:600});
+/* 11 the red ring */
+F.push({title:'Something waiting: the red ring',note:'The one signal that something needs the person: a red ring around the SEAQ mark, upper right of the right panel, pulsing slowly. Pressing it opens what is waiting and SEAQ speaks its prompt. It stays until the setup is finished. Same on every page SEAQ sets up.',
+ tags:()=>[[96,'Idle: the SEAQ mark, its outline only','kept'],[110,'Red ring, thicker than the outline: a slow pulse, small and bright to large and soft. Scale and opacity only','new'],[300,'Hover and tap: Questions waiting','new'],[430,'Reduced motion: red and still','new'],[470,'Pressed: SEAQ speaks the prompt in the strip, Now and Later. Later keeps the ring until the setup is finished','new'],[700,'The same ring on another setup page: the Journal','new'],[820,'No icon change, no open gap, no prompt that arrives by itself (his 19 December ruling)','old'],[900,'Red is the only alert colour on the surface; checked against the brief before build','ask']],
+ svg(){let s=`<rect width="${W}" height="${H}" fill="var(--bg)"/>`+T(24,46,'The SEAQ mark: something waiting',{s:20,w:600});
   const cell=(x,y,inner,n)=>R(x,y,200,170,{rx:14,fill:'var(--panel)',st:'var(--pin)'})+inner+T(x+100,y+150,n,{s:13,a:'middle',m:1});
-  const row=[['normal',0,'Normal'],['pulse',1,'Pulse 1'],['pulse',2,'Pulse 2'],['pulse',3,'Pulse 3'],['held',0,'Held']];
-  row.forEach(([st,k,n],i)=>{const x=24+i*224;s+=cell(x,90,cqIcon(x+100,170,st,{r:26,k}),n);if(i<4)s+=g('right',x+212,175,{sc:.8,st:'var(--muted)'});});
-  s+=L(24+4*224+100,262,24+4*224+100,300,{st:'var(--fg)'})+hover(24+4*224+10,300,'Setup not finished',null,{w:180});
-  s+=cell(24,420,cqIcon(124,500,'held',{r:26}),'Reduced motion');
-  s+=L(24,640,1576,640,{st:'var(--pin)'});
-  /* another setup page: the Journal, its right panel header with the icon held */
-  s+=R(24,670,700,300,{rx:16,fill:'var(--stage)',st:'var(--pin)'})+R(760,670,332,300,{rx:16,fill:'var(--panel)',st:'var(--pin)'});
-  s+=R(778,686,295,48,{rx:10,fill:'var(--panel)',st:'var(--pin)'})+g('book',800,710,{sc:.8,st:'var(--accent)'})+T(818,716,'Journal',{s:17,w:600})+cqIcon(1040,710,'held');
-  s+=L(1040,726,1040,746,{st:'var(--fg)'})+hover(900,746,'Setup not finished',null,{w:180});
-  [0,1,2,3].forEach(i=>s+=bar(60,720+i*30,[520,460,560,300][i],{h:10}));
+  const row=[['idle',0,'Idle'],['red',0,'Pulse 1'],['red',1,'Pulse 2'],['red',2,'Pulse 3'],['red',3,'Pulse 4']];
+  row.forEach(([st,p,n],i)=>{const x=24+i*224;s+=cell(x,90,cqIcon(x+100,168,st,{r:24,p}),n);if(i>0&&i<4)s+=g('right',x+212,175,{sc:.8,st:'var(--muted)'});});
+  s+=L(24+224+100,262,24+224+100,296,{st:'var(--fg)'})+hover(24+224+10,296,'Questions waiting',null,{w:180});
+  s+=cell(24,420,cqIcon(124,498,'red',{r:24,p:0}),'Reduced motion');
+  /* pressed: the right panel, the prompt in the strip */
+  const pan=`<rect x="1240" y="134" width="332" height="470" rx="16" fill="var(--panel)" stroke="var(--pin)"/>`+sumHead('whole','idle')+dayCtl({})+strip([['ai',['You have a few questions','to answer to refine your','coherence. Would you like','to do that now?']],['raw',y=>pill(1272,y,110,'Now',Object.assign({h:36},ACC))+pill(1392,y,90,'Later',{h:36}),36]],262)[0];
+  s+=`<g transform="translate(${260-1240},${420-134})">${pan}</g>`;
+  /* the Journal, another setup page, ring on */
+  s+=R(640,420,332,300,{rx:16,fill:'var(--panel)',st:'var(--pin)'})+R(658,436,295,48,{rx:10,fill:'var(--panel)',st:'var(--pin)'})+g('book',680,460,{sc:.8,st:'var(--accent)'})+T(698,466,'Journal',{s:17,w:600})+cqIcon(927,460,'red',{p:1});
+  [0,1,2,3].forEach(i=>s+=bar(670,510+i*30,[260,220,240,160][i],{h:10}));
+  return s}});
+/* 12 Questions: SEAQ asks, one at a time */
+F.push({title:'Questions, one at a time',note:'Questions is the first button in the top row. Its ring closes as answers come in. SEAQ asks one question at a time in the strip; the person taps one of four words. A dot for every answered question, never hidden; tapping a dot reopens that question with its answer.',
+ tags:()=>[[150,'Questions: first in the top row. An open ring that closes as answers come in. Not called Diagnostic (DECISIONS.md, the wellness line)','new'],[200,'Hover: SEAQ asks. You answer, one at a time','new'],[262,'A dot per answered question, never hidden, no total. Tap one to reopen it','new'],[300,'SEAQ\u2019s question: a physical scene, then a short question. Marked','new'],[380,'Tap one word: Rarely, Sometimes, Often, Almost always. No slider','new'],[470,'Tap a word, or speak and SEAQ works it out? Team pick: tap, speech later','ask'],[560,'Summary stays under the strip','kept']],
+ svg(){let s=shell()+topRow({on:'q',qf:.6});
+  s+=seatList(SEATS_LOADED,{sel:'whole'});
+  s+=avatar(LV);
+  const dots=y=>{let d='';for(let i=0;i<9;i++)d+=C(1280+i*15,y+6,4.2,{fill:'var(--ai)',st:'var(--ai)',sw:1});return d+C(1280+9*15,y+6,5,{fill:'var(--panel)',st:'var(--ai)',sw:2})};
+  const words=y=>[['Rarely',0,0],['Sometimes',1,0],['Often',0,1],['Almost always',1,1]].map(([w,c,r])=>pill(1272+c*138,y+r*46,130,w,{h:38,s:13.5})).join('');
+  s+=panel({sel:'whole',page:'run',v:{lv:LV,held:'0',cq:'62'},strip:[['raw',dots,12],['ai',['The true thing will cost','you. Do you say it?']],['raw',words,84]]});
   return s}});
 /* ---------- legend ---------- */
 (function(){const sv=(w,inner)=>`<svg width="${w}" height="24" viewBox="0 0 ${w} 24">${inner}</svg>`;
