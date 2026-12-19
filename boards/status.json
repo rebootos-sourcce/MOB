@@ -15,7 +15,7 @@
       "A measured baseline of how it talks",
       "Voice timing, fast and interruptible"
     ]},
-    {"name": "CQ voice, warm and curious", "status": "building", "done": 0, "total": 4, "since": "2026-12-18", "now": true, "items": [
+    {"name": "CQ voice, warm and curious", "status": "building", "done": 3, "total": 4, "since": "2026-12-18", "now": true, "items": [
       "Greeting and acknowledgements",
       "Clarifying questions",
       "Server reply rules",
