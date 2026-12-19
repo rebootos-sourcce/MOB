@@ -25,7 +25,7 @@ Every count below that came off a run says the command and the day. Every other 
 | D7 | The frame is 300 / 760 / 300 at 1440, scaled as one factor with the window (1 at 1440, held between .8 and 1.5). Every control meets the 44 px tap floor. | Ruling 272; BUILD_STATUS rows 1 and 12; `tests/design.js` gate 8 |
 | D8 | The stage's room is the CQ room renderer `EnvFX` (`atuned_src/ui/envfx.js`), never a picture and never a flat colour. CQ, the coherence quotient, is the product's one coherence score, 0 to 100, the 21 laws summed over 210. | Handshake item 8; mob-canon glossary |
 
-**Open, with the team's pick shipping unless he corrects it (section 7):** what "Sides" can honestly read until side data is stored; where the Sides tile sits; whether overlays dim under a lens; whether the Avatar page keeps its own copies of the three field layers; whether Energetics' "Top" view comes back as a button.
+**Open, with the team's pick shipping unless he corrects it (section 7):** what "Balance" can honestly read until side data is stored; where the Balance tile sits; whether overlays dim under a lens; whether the Avatar page keeps its own copies of the three field layers; whether Energetics' "Top" view comes back as a button.
 
 **The model in one paragraph, his, kept as the app's model.** The body is a battery with a clear circuit: earth positive below the feet, the feet negative, the crown positive. The nervous system is the copper wiring, two way between the wide field and local awareness. Clear wiring gives a luminous, symmetrical torus, a clear aura and energy body, and current flowing feet to head. Gummed wiring, like a crystallising lithium cell losing charge and holding less, gives torus distortion, an aura that collapses or over expresses, geometric collapse of the energy body, broken relationships between the points and the nerves, and inflammation from the negative register of unprocessed impressions. Over time one side is trained to lead.
 
@@ -90,7 +90,7 @@ Made 30 November from the Compass's two leftover views ("The Figure is cut, and 
 
 **Two stale references, named so nobody chases them.** The ask cites "seven energy layers at `atuned_src/engine/data/practice.js:121`" and DESIGN-ia.md section 4. Line 121 of `practice.js` is the teachers' practice block today, and DESIGN-ia.md's "seven layers" and the energy shelf (`ui/mapshelf.js`) describe the Body before 18 November. The layers became the overlay keys in `BMOV`, and the shelf was removed ("THE ENERGY SHELF LEFT THE RAIL, 18 November"). `BMOV` is the truth.
 
-**One name collision.** "Lean" is already a product term: `LEANCUE`, `leanScan`, `leanRead` and `p.gates.lean` are the benign and malignant reading (`DESIGN-lean.md`). One word per concept, so the left and right reading cannot be called lean anywhere a person reads it, or in code. This brief calls it **Sides**.
+**One name collision.** "Lean" is already a product term: `LEANCUE`, `leanScan`, `leanRead` and `p.gates.lean` are the benign and malignant reading (`DESIGN-lean.md`). One word per concept, so the left and right reading cannot be called lean. The owner ruled on 19 December: **Balance**. SECOND COLLISION, named once and left to the owner: "Balance" is already a product term for the outward and inward mean (`balance()` in the engine, the Balance strip at `ui/ui.js:965`, the gloss entry `rail:balance` in `engine/data/gloss.js:370`). The team's pick: the lens is called Balance on screen as he ruled, its hover says it is the left and right of your body so the two meanings never read as one, the code ids stay clear of `balance()` (`bmLeftRight`, lens id `lr`), and the existing Balance strip keeps its name. If he would rather rename the strip, that is a separate small change.
 
 ### 2.4 Expectations against what is live
 
@@ -103,7 +103,7 @@ Made 30 November from the Compass's two leftover views ("The Figure is cut, and 
 | A smooth switch | `charGrow`, `rbStill`, camera easing on the panels | The lens choreography (4.5) |
 | See yourself | Insight rail drills, ring values, the Charge and Flow readings | One reading line per lens; a before and after |
 | His battery circuit | `torusField` is it, feet negative, crown positive | The earth terminal drawn: the two field anchors below the feet, Earth Star (address 111) and Gaia Gateway (address 112) |
-| Left and right | Painted pain regions carry a side | Any stored side data; a word for it (Sides) |
+| Left and right | Painted pain regions carry a side | Any stored side data; a word for it (Balance) |
 
 ---
 
@@ -118,14 +118,14 @@ A lens is never a new page, panel, modal, slider or sub-control. It changes the 
 
 ### 3.2 The lens list
 
-Four lenses. The first three are the comp's field views in the comp's order. Sides is the owner's 19 December addition.
+Four lenses. The first three are the comp's field views in the comp's order. Balance is the owner's 19 December addition.
 
 | Lens | The one question | Reads | Clear, in plain terms | Distorted, in plain terms |
 |---|---|---|---|---|
 | **Energy body** | What shape is my energy holding? | `addrField()` charge per address, grouped by point; the Registers' rule | Seven even shells, one per point, stacked at the points' heights, round and whole | Where an address holds charge, its shell falls in there and goes dark. Several at one point and the shape caves at that height |
 | **Auric field** | How does my field show outward? | `auricField(r)`: `aura.level`, `aura.dominant`, `aura.share`, per point `open` | An even band a few inches past the skin, all the way round, slightly stronger toward the crown | Collapse: the band sits tight to the skin, thin and dim. Over expression: one point owns the field and pushes it out there while the rest thins |
 | **Toroidal field** | Is current running feet to crown and back? | `torusField(means,igs)`: per point passage `g`, speed `V`, turbulence `turb`, reach | Current climbs the spine from the feet, leaves at the crown and returns round the outside to the anchors below the feet. One smooth, symmetrical loop | The loop pinches or bulges at a blocked point, slows everywhere (a block anywhere slows the whole loop, in series), flickers where passage steps, and reaches less far |
-| **Sides** | Which side of my body carries more? | Painted pain by side (`G.reg[].side`, `BM.paint`), this session | Both sides carry about the same | One side carries more of what was painted. The reading names that side, in the person's own frame: their left is on the right of the screen in the front view |
+| **Balance** | Which side of my body carries more? | Painted pain by side (`G.reg[].side`, `BM.paint`), this session | Both sides carry about the same | One side carries more of what was painted. The reading names that side, in the person's own frame: their left is on the right of the screen in the front view |
 
 The circuit, the nerves and inflammation are already on the page and are not lenses: the circuit is the Toroidal field (his physics makes the torus the return loop of the spine's current), the nerves are the figure itself plus the Nerve paths overlay, and inflammation is the Charge overlay. Adding a lens for any of them would be a second word for one concept.
 
@@ -133,11 +133,11 @@ The circuit, the nerves and inflammation are already on the page and are not len
 
 Two built renderers disagree about what charge does to the energy body. `ui/chcloud.js` makes the point cloud denser and brighter where addresses hold charge ("Where it is dense and bright is where the 112 addresses carry charge"). The Registers make a charged patch fall in and go dark. His model says gummed wiring means geometric collapse. So the Energy body lens follows the Registers: charge caves the shape and dims it. Brightness where charge sits stays the Charge overlay's job, which is the inflammation in his model. The change is a named diff in the commit, not a silent one (team pick, 4.9).
 
-### 3.4 Sides
+### 3.4 Balance
 
 One reading, never a type. It says which side carries more, in words, and nothing about why, who, or what kind of body. v1 can honestly say "carries" only, because the only side data in the product is pain painted this session, and painted pain is never saved. "Leads" (the side a person has trained dominant over time) needs data the product does not hold: a stored side history or one stated answer. That is the owner's call (7, Q1). Until then the lens never says "leads".
 
-Banned in every Sides string, label, tooltip and reading, and gated (5.7): masculine, feminine, male, female, man's side, woman's side, yin, yang, capacity, battery size, stronger, weaker.
+Banned in every Balance string, label, tooltip and reading, and gated (5.7): masculine, feminine, male, female, man's side, woman's side, yin, yang, capacity, battery size, stronger, weaker.
 
 ### 3.5 Every Energetics element, mapped
 
@@ -172,21 +172,21 @@ Ruled 19 December (`docs/CREW.md`): the crew reviews in six pairings, one short 
 - **Creative.** One question, "what is running me, and where", was answered in three places that disagreed: the Body, Energetics and the Avatar's layers. The idea is right and the execution was scattered, so the fix is assembly. The test for every build: a stranger opens Body, presses Toroidal field, and inside four seconds says "it bends there, at my stomach", with no caption telling them to.
 - **Art.** The stage is the `EnvFX` room coloured by CQ, red low, slate at 50, pale sky high. Order of depth: room, then field, then figure, then overlays. A lens is light, not paint: clear reads as even and luminous, distorted as uneven exposure, never as red alarms, because red already means low CQ in the room.
 - **Innovation.** Every body visualiser shows a state. Nobody shows the change. Pairing 3 owns the version that does.
-- **Narrative.** The lens names stay the comp's: Energy body, Auric field, Toroidal field. The fourth is Sides, because "lean" already means benign and malignant.
+- **Narrative.** The lens names stay the comp's: Energy body, Auric field, Toroidal field. The fourth is Balance (owner's word, 19 December; "lean" already means benign and malignant, and "Balance" also names the outward and inward strip, see the collision note in section 2).
 - **Game.** Lenses are the play step of discover, play, flow, embody, and need no points: the reading names the point carrying the most, which is the point the ritual's practice is chosen for (`ritFor`).
 
-**Agree:** one stage, one renderer (`CHC.Scene`) bound to the Body's figure, the Avatar calling the same scene so the two never disagree about a pixel. **Disagree:** whether Sides is a lens (creative: he named it in his model) or a reading on Pain (narrative: paint is its only data). **Team's pick:** a lens, honest about its source, with an empty state that names what puts it in.
+**Agree:** one stage, one renderer (`CHC.Scene`) bound to the Body's figure, the Avatar calling the same scene so the two never disagree about a pixel. **Disagree:** whether Balance is a lens (creative: he named it in his model) or a reading on Pain (narrative: paint is its only data). **Team's pick:** a lens, honest about its source, with an empty state that names what puts it in.
 
 ### 4.2 Screen and motion: art, UI UX, creative, animation (technical and systems join)
 
 - **UI UX.** The ICP sample in `ui/personas.js` is mostly people for whom nine overlays already cost working memory, which runs at about four items. The lens system costs one decision: which way do I want to see myself. One tap from the Body reaches any lens. A lit lens is undone by pressing it again or by Escape, both named in its hover. Locked lenses stay at full size, greyed with the padlock, so the rail never reflows.
-- **Art.** Lens tiles share the overlay tiles' grid, size and baseline exactly; the comp's row of three stays as drawn. Between the lens block and "Overlays": a hairline with the same gap above and below it, no new header. Marks are ring, not fill, one family: the `AV_LAYERS` paths for torus, auric field and energy body; Sides gets a new mark in that family, two half rings either side of an axis. On state is black with white text and mark, never blue.
+- **Art.** Lens tiles share the overlay tiles' grid, size and baseline exactly; the comp's row of three stays as drawn. Between the lens block and "Overlays": a hairline with the same gap above and below it, no new header. Marks are ring, not fill, one family: the `AV_LAYERS` paths for torus, auric field and energy body; Balance gets a new mark in that family, two half rings either side of an axis. On state is black with white text and mark, never blue.
 - **Animation.** A lens is a surface transition, never a wipe of the stage (timings in 4.5).
 - **Creative.** The parts grid stays below the first look.
 - **Systems.** `S.lens` is view state in the browser store, never the record (5.3).
 - **Technical.** Canvas for room and field, SVG stays for nerves, points and overlays.
 
-**Agree:** under a lens the stage goes to the comp's own one panel layout, front centred and points at the far right; Sides keeps two panels, because paint can be on the front or the back. **Disagree:** overlays under a lens. UI UX: off. Art: dimmed to 40 percent. Game: full. **Team's pick:** 40 percent, switches keep their state, full again when the lens clears.
+**Agree:** under a lens the stage goes to the comp's own one panel layout, front centred and points at the far right; Balance keeps two panels, because paint can be on the front or the back. **Disagree:** overlays under a lens. UI UX: off. Art: dimmed to 40 percent. Game: full. **Team's pick:** 40 percent, switches keep their state, full again when the lens clears.
 
 ### 4.3 Invention and feel: innovation, experiential, creative as the cross (game and systems join)
 
@@ -206,14 +206,14 @@ Ruled 19 December (`docs/CREW.md`): the crew reviews in six pairings, one short 
 
 Every word, in the house voice: sentence case, short, physical, no soft wellness language, no em dashes. Meanings live on hover and tap through `unp()` and `engine/data/gloss.js`, never as a caption on the page; two sentences at most in the ink bubble.
 
-**Labels.** Energy body. Auric field. Toroidal field. Sides.
+**Labels.** Energy body. Auric field. Toroidal field. Balance.
 
 **Hovers.**
 
 - Energy body: "The shape your seven points hold together. Where an address holds charge, the shape falls in."
 - Auric field: "How your field shows past the skin, a few inches out. Open points widen it, closed points thin it."
 - Toroidal field: "Current climbs your spine from the feet, leaves at the crown and comes back round the outside. A blocked point bends the loop."
-- Sides: "Which side of your body carries more of the pain you painted. Your left is on the right of the screen."
+- Balance: "Which side of your body carries more of the pain you painted. Your left is on the right of the screen."
 - A lit lens adds: "Press again, or Escape, for the plain body."
 - On each lens term in the gloss: "This is the app's model of your body, not a medical reading."
 
@@ -222,15 +222,15 @@ Every word, in the house voice: sentence case, short, physical, no soft wellness
 - Energy body: "Your energy body holds its shape." / "Your energy body falls in at the heart and the throat."
 - Auric field: "Your field is even all round." / "Your field sits close to the skin." / "Your solar point pushes your field out and the rest thins."
 - Toroidal field: "Current runs feet to crown and back, unbroken." / "Current stalls at the sacral point. The loop bends there."
-- Sides: "Both sides carry about the same." / "Your right side carries more."
+- Balance: "Both sides carry about the same." / "Your right side carries more."
 - Empty, no reading: "Nothing read yet. A story puts it in."
-- Sides, nothing painted: "Paint where it hurts and the side that carries it shows."
+- Balance, nothing painted: "Paint where it hurts and the side that carries it shows."
 
 These lines are computed facts set in fixed words, not Source AI composing, so they carry no Source AI mark. If a later pass routes them through `insightSay`, they take the mark and `srcLineOk`.
 
 Where a count of addresses is named on a lens screen, it says the structure first: 108 somatic addresses, each at a named plexus or nerve, plus 4 field anchors, two above the head and two below the feet. Never a bare total on a screen that has not said that.
 
-**Agree:** the words above, and the banned list in 3.4. **Disagree:** art asked for the hover's second sentence on Sides to go ("it explains drawing"); narrative kept it, because a person reading their right side on the left of the screen will misread their own body. **Team's pick:** keep it, in the hover only.
+**Agree:** the words above, and the banned list in 3.4. **Disagree:** art asked for the hover's second sentence on Balance to go ("it explains drawing"); narrative kept it, because a person reading their right side on the left of the screen will misread their own body. **Team's pick:** keep it, in the hover only.
 
 ### 4.5 Motion and invention: animation, innovation, technical answers cost
 
@@ -264,7 +264,7 @@ Where a count of addresses is named on a lens screen, it says the structure firs
 | Technical | `EnvFX` live at step 6 eats the whole frame | A still |
 | UI UX | Re-press to clear is invisible | The hover says it, Escape does it |
 | Game | Lenses become toys with no reason to return | The reading points at the point a release or ritual can work |
-| Narrative | "Lean" already means benign and malignant | The word Sides, gated |
+| Narrative | "Lean" already means benign and malignant | The word Balance, gated |
 
 ### 4.8 The complexity budget
 
@@ -288,8 +288,8 @@ Design budgets, not measured counts.
 | What charge does to the energy body | Technical: reuse `chcloud`'s brighter where charged, it is built. Creative and systems: his model says collapse, and the Registers already draw it | **Collapse.** Reuse the scene, invert the rule for this lens, named in the commit |
 | Overlays under a lens | UI UX off, art 40 percent, game full | **40 percent** |
 | Room live or still | Animation and innovation live, technical measured | **Still** |
-| Sides a lens or a Pain reading | Creative lens, narrative and UI UX on Pain | **A lens** |
-| Two panels or one under a lens | Art both, UI UX one | **One, from the comp; Sides keeps two** |
+| Balance a lens or a Pain reading | Creative lens, narrative and UI UX on Pain | **A lens** |
+| Two panels or one under a lens | Art both, UI UX one | **One, from the comp; Balance keeps two** |
 | Before and after now or later | Innovation now, experiential later | **Later** |
 | The chord | Innovation now, sound later | **Later** |
 
@@ -328,7 +328,7 @@ Design budgets, not measured counts.
 | `bmLensPaint()` | Tiles' `aria-pressed` and `.on`; locks; hovers from the gloss |
 | `bmLensScene()` | Makes `CHC.Scene` on first use, fed with `chData(r)`; sets `sc.ov` for the lens; reuses `avFigFit`'s placement on the front panel |
 | `bmLensRead(r,k)` | Returns `{state:'clear'|'bent'|'unread'|'locked'|'empty', line}`. Lines from 4.4 |
-| `bmSides()` | From `BMG.reg` and `BM.paint`: the heaviest painted value by side. Returns `null` when nothing is painted |
+| `bmLeftRight()` | From `BMG.reg` and `BM.paint`: the heaviest painted value by side. Returns `null` when nothing is painted |
 | `bmRoom()` | Draws `EnvFX` once into `#bmroom` with `cq: r.unread?50:r.CQ`, `step:6`, `t:0`; redraws on CQ change and on resize, as `rit9Room` does |
 | `lensState(r)` (engine, `engine/charfield.js`, host free) | Pure: returns the per lens facts the words are built from (per point passage and the weakest point for the torus; level, dominant and share for the aura; the points whose addresses hold charge for the energy body). No words in the engine |
 
@@ -339,7 +339,7 @@ Design budgets, not measured counts.
 | Energy body | `addrField()`, `seatField()` | `CHC.Scene` with the collapse rule |
 | Auric field | `auricField(r)`, `auraAt` | `avFigAura`'s band, on the Body |
 | Toroidal field | `torusField(means, igs)`, `torusRadiusAt` | `CHC.Scene` torus, plus the earth terminal at addresses 111 and 112 |
-| Sides | none | `bmSides()` |
+| Balance | none | `bmLeftRight()` |
 
 ### 5.6 Data that does not exist yet
 
@@ -356,7 +356,7 @@ Design budgets, not measured counts.
 | `tests/bodylens.js` (new) | One lens at a time; re-press and Escape clear; the store remembers per device; a locked lens is greyed at full size and its press does nothing; `rbStill` draws the end state with no transition; the interactive element count is the same before and after a lens press; every lens string passes the banned word list in 3.4; a stored tab 16 lands on the Body |
 | `tests/landing.js` | A stored `source.tab` of 16 opens the Body |
 | `tests/guide.js` | `cnen` rows gone; lens rows resolve to real elements |
-| `tests/locks.js` | Lens tiles take `torus`, `aura`, `ebody`; Sides is open |
+| `tests/locks.js` | Lens tiles take `torus`, `aura`, `ebody`; Balance is open |
 | `tools/monitor.js` | Already reads `TABDEF`, so Energetics drops out of the walk on its own. Add a walk of each lens on the Body; the field canvas is counted in lit pixels against its own floor, as the Field is |
 | `tests/nocaption.js` | Lens tiles and readings: hover only, no caption line |
 | `tests/design.js` | Gate 8, every lens tile at least 44 by 44 |
@@ -375,7 +375,7 @@ Read every count off the run. None is typed here.
 3. **The lens state and the Toroidal field.** Tiles, `S.lens`, one panel mode, the scene bound to the Body.
 4. **Auric field.**
 5. **Energy body**, with the collapse rule as a named diff.
-6. **Sides.**
+6. **Balance.**
 7. **Before and after** (later).
 
 No more than three agents building at once, swarming one item at a time (his 19 December ruling).
@@ -387,8 +387,8 @@ No more than three agents building at once, swarming one item at a time (his 19 
 ### The visual thread delivers
 
 - [ ] The lens tile, four states each: off, on (black, white text and mark), locked (greyed, padlock, full size), hover. At 1440 and 2000 wide.
-- [ ] The Sides mark, ring not fill, in the `AV_LAYERS` family.
-- [ ] The rail: lens row of three as in the comp, the Sides tile (see Q2), a hairline, then Overlays, then Front and Back parts. Even spacing, symmetrical about the column's axis.
+- [ ] The Balance mark, ring not fill, in the `AV_LAYERS` family.
+- [ ] The rail: lens row of three as in the comp, the Balance tile (see Q2), a hairline, then Overlays, then Front and Back parts. Even spacing, symmetrical about the column's axis.
 - [ ] Each lens, clear and distorted, on two profiles from `ui/personas.js` (one high CQ, one low), in the one panel front view on the `EnvFX` room.
 - [ ] The earth terminal: how the two anchors below the feet read as the loop's ground.
 - [ ] The energy body's collapse: how a shell falls in and darkens.
@@ -399,7 +399,7 @@ No more than three agents building at once, swarming one item at a time (his 19 
 ### Integration wires
 
 - [ ] The fold (5.1), all of it.
-- [ ] `S.lens`, the store, `bmLensSet`, `bmLensPaint`, `bmLensRead`, `bmSides`, `bmRoom`, `lensState`.
+- [ ] `S.lens`, the store, `bmLensSet`, `bmLensPaint`, `bmLensRead`, `bmLeftRight`, `bmRoom`, `lensState`.
 - [ ] `CHC.Scene` bound to the Body's figure, created on first press, stopping when off or still.
 - [ ] The collapse rule as a named diff.
 - [ ] Gloss entries and hovers through `unp()`.
@@ -412,17 +412,17 @@ No more than three agents building at once, swarming one item at a time (his 19 
 
 Each one ships the team's pick unless he says otherwise (no blockers ruling, 21 November).
 
-**Q1. What Sides can honestly say.** Today the only left and right data is pain you paint, and it is forgotten when the page closes. So Sides can say "your right side carries more" for this visit, never "your right side leads over time".
+**Q1. What Balance can honestly say.** Today the only left and right data is pain you paint, and it is forgotten when the page closes. So Balance can say "your right side carries more" for this visit, never "your right side leads over time".
 
 - a. Ship "carries", from paint, this visit only. Costs nothing new. **Team's pick.**
-- b. Remember painted pain with the profile so Sides can show a side over weeks. A new saved field (schema v2, yours), plus delete and export like the rest of your record.
-- c. Add one question at Intake: "Which side do you lead with?" One new saved answer. Lets Sides say "leads".
+- b. Remember painted pain with the profile so Balance can show a side over weeks. A new saved field (schema v2, yours), plus delete and export like the rest of your record.
+- c. Add one question at Intake: "Which side do you lead with?" One new saved answer. Lets Balance say "leads".
 
-**Q2. Where the Sides tile sits.** The comp has a row of three lenses. A fourth breaks the row.
+**Q2. Where the Balance tile sits.** The comp has a row of three lenses. A fourth breaks the row.
 
 - a. A row of one, centred under the three, the same way Nerve paths sits under the overlays today. **Team's pick.**
 - b. Two rows of two. Changes the approved row.
-- c. No tile: Sides shows when Pain is on. Fewer tiles; harder to find.
+- c. No tile: Balance shows when Pain is on. Fewer tiles; harder to find.
 
 **Q3. Overlays while a lens is on.** Example: Charge and Saboteurs are on, you press Toroidal field.
 
@@ -449,7 +449,7 @@ These are the calls a stronger model, or the owner, should recheck first. Everyt
 1. **Cut against button against lens (3.5).** Top is cut, not made a button, on the reading that it answers a Compass question. D4 says anything with no lens becomes a button, so this is the call most likely to be read as going against his words. The coherence reading and graph are cut on the same reasoning (they live on the Compass already).
 2. **The Registers become the Energy body lens, and the collapse rule wins over `chcloud`'s brightness (3.3, 4.9).** This changes what a built renderer does with charge for one lens. It is a meaning call about his model, not an engineering one.
 3. **Circuit, nerves and inflammation are not lenses (3.2).** The brief folds his battery circuit into the Toroidal field on his own 11 December physics. If he sees the circuit as its own way of looking, that is a fifth lens and the rail changes.
-4. **Sides (3.4, Q1, Q2).** What it can honestly say with session only paint, and where the fourth tile goes against an approved row of three.
+4. **Balance (3.4, Q1, Q2).** What it can honestly say with session only paint, and where the fourth tile goes against an approved row of three.
 5. **Overlays at 40 percent under a lens (4.2, Q3).** Three seats, three answers.
 6. **One panel under a lens (4.2).** Read from the comp's own one panel spec line; check it against the comp opened in a browser.
 7. **The still room (4.5).** The bench is node arithmetic with a stub canvas, not a browser paint. Re-measure before treating the live drift as closed.
