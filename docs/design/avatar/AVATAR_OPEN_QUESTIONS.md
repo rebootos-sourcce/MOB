@@ -321,3 +321,9 @@ Ruled: no Loop page and no Path page on Whole. The Summary's pages are Running, 
 "Narrow to the forming of that seed."
 
 Read as (lean, heard word may be "seat"): pressing a seat narrows the reading to how that seat is forming, what is building and what is clearing there, in the same four-paragraph reading as Running narrowed to that seat. "Seed" is also a word the app uses (a stated four-letter type writes a seed, `seedShare`), so it is held until he confirms which he meant.
+
+### Owner answer, 19 December, confirmed (his words)
+
+"No, that's you got it right. Seat."
+
+Confirmed, now a ruling: he meant the seat. Pressing a seat narrows the reading to how that seat is forming, in the same four-paragraph shape as Running, narrowed to that seat.
