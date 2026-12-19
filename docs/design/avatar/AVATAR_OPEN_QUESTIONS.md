@@ -160,3 +160,9 @@ Ruled: when a ritual stops, the seat's ring holds its last state. It does not fa
 "I think a summary should go in the insight panel."
 
 Ruled (with "I think"): Summary lives in the right rail Insight panel on the Avatar page. This answers the placement left open above and the earlier conflict (Summary in the left rail on the live page versus the 6 December ruling that puts it on the right).
+
+### Owner direction, 19 December, Summary's own breakdown (his words)
+
+"And have its own breakdown. If you look at the summary page right now, you'll see what's currently there. And I think we just want to, almost like the way that we're doing it with the insight panel, have a way to display all that information."
+
+Read as: inside the Insight panel, Summary has its own breakdown that shows everything today's Summary page shows, paged the way the Insight reading is (one page at a time, page dots), so nothing is lost when Summary folds into the Avatar page. Frame 9 of the wireframes draws it from the real Summary page.
