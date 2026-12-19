@@ -397,3 +397,11 @@ Read as: the voice (SEAQ; he said CQ) speaks up on the Avatar page when somethin
 - Team pick, flagged: one prompt line at a time in the right panel's SEAQ strip, marked as SEAQ's own line, with two answers, Now and Later. Now opens the Questions flow. Later closes the line and leaves the unfinished-setup state on SEAQ's icon (the icon stays until setup is finished, ruled above). At most one prompt per visit, never over the top of a reading, and never while the person is mid-answer.
 - What triggers a prompt (team pick): unanswered questions, a seat with no ritual yet, a challenge level waiting, and the daily reading ready. The first is his example; the rest are the team's, open to his correction.
 - Wording: SEAQ's line is its own composition, so it passes srcLineOk and srcVetLine; the word "coherence" here is the score's word and stays.
+
+### Owner ruling, 19 December, one signal: a red ring (his words)
+
+"Maybe, you know what? Actually, maybe it's just a red ring around CQ. Indicating that there's something that the user has to press the ring. That way, we don't need any other icons or whatever else."
+
+Ruled (with "maybe", so a lean he is trying): the one signal that something needs the person is a red ring around the voice's mark (SEAQ; he said CQ) in the upper right of the right rail. Pressing the ring opens what is waiting. It replaces the other signals in the entries above: no pulse, no icon change, no open-gap ring, no separate prompt line that arrives by itself.
+- Team pick, flagged: the ring is static (no animation, so the reduced-motion floor is met without a second state); hover and tap name what is waiting ("Questions waiting"), never a printed caption; pressing it opens the first waiting thing, and the SEAQ strip then speaks its prompt ("You have a few questions ... Would you like to do that now?" with Now and Later). Later keeps the ring red until the setup is finished (the earlier ruling stands). The ring stays on every page where SEAQ does setup.
+- Constraints to name once: red is the one alert colour on a muted, Snow-grounded surface, so it must be the only red the person meets there (check against the art direction in docs/briefs/brief-foundations.md); and colour alone is not the signal, so the ring is also thicker than the idle outline.
