@@ -424,7 +424,7 @@ function rit9PopOpen(o){
     empty New ritual names the practice called for, in its kind, and a person
     picks the days and adds it, or types another */
  if(!o.nm&&!o.kind&&!o.edit){var c0=ritRead().c.called; if(c0){o.nm=c0.nm; o.kind=rit9KindOfStep(c0.k);}}
- RIT9.pop={kind:o.kind||'act', nm:o.nm||'', on:o.on?o.on.slice():[], at:o.at||'', tm:o.tm||'', where:o.where||'', from:o.from||null, edit:o.edit||null};
+ RIT9.pop={kind:o.kind||'act', nm:o.nm||'', on:o.on?o.on.slice():[], at:o.at||'', tm:o.tm||'', where:o.where||'', from:o.from||null, rel:o.rel==null?null:o.rel, edit:o.edit||null};
  rit9PopPaint(); var f=document.getElementById('ritname'); if(f)f.focus();}
 function rit9PopShut(){
  RIT9.pop=null; rit9PopPaint();
@@ -522,7 +522,7 @@ function rit9Add(){
  if(P.edit)return rit9SaveEdit(P,p,on,tm);
  var S=ritWhenSpan(W,today), seat=st.r.unread?'':st.c.band;
  var ok=ritStartPlan({steps:[p.k], band:seat, track:p.track, tags:seat?[seat]:null, at:W.at||null, tm:tm||null,
-  where:String(P.where||'').trim(), on:on, days:S.days, fromDay:S.from, join:true},
+  where:String(P.where||'').trim(), on:on, days:S.days, fromDay:S.from, join:true, rel:P.rel},
   'Added. '+p.nm+', '+ritWhenSay(W,S.from,today)+'.');
  if(ok)RIT9.pick='k:'+p.k;
  return ok;}
@@ -560,8 +560,16 @@ function rit9Arrive(){
  var picked=ritDraft();
  if(RIT.add&&RIT.from&&RIT.from.length){
   var from=RIT.from.map(function(x){return x&&(x.name||x.nm||x.k);}).filter(Boolean);
+  /* THE RITUAL KEEPS THE PLACE ITS RELEASE WORKED, 19 December, the site
+     audit. The release's log carries each place by index (RUN.log, node,
+     ui/release.js) and only the names reached the pop-up, so the ritual it
+     opened was written with rel null: on the record it had no tie to the
+     release at all, and the Releases row for that place never showed it on
+     the week. The first place the run worked is the one it keeps, the
+     field a release schedule already writes (ritStartFor). */
+  var rel=RIT.from.map(function(x){return x&&x.node;}).filter(function(n){return typeof n==='number'&&!!BY[n];})[0];
   RIT.add=false; RIT.from=null;
-  rit9PopOpen({kind:'rel', from:from}); return;}
+  rit9PopOpen({kind:'rel', from:from, rel:rel==null?null:rel}); return;}
  if(picked.length){
   var p=ritPr(picked[0]); RIT.sel={}; RIT.order=[]; RIT.all=false;
   if(p)rit9PopOpen({kind:rit9KindOfStep(p.k), nm:p.nm});}}
