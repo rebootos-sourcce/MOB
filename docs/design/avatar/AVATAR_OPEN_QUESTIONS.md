@@ -295,3 +295,9 @@ Read as:
 - Running reads in an order, parent to child (the stack from the top parent down to the child, the same parent to address tree the Summary already carries), and then Source AI says what it is discerning in what it sees. So the composite is a descent with Source AI's own reading closing it.
 - Every day the panel updates and gives the person another lens: the same person read a different way each day. Lean, not yet defined.
 - Team pick, flagged: the lens is a fixed rotation of ways to read the same composite (for example by seat, by pattern, by body place, by the day's celestial), one per day, and the day control shows which lens each past day used. Open: what the lenses are and whether Source AI or the rotation picks.
+
+### Owner answer, 19 December, how long Running is (his words)
+
+"Let's try 4 paragraphs."
+
+Ruled (a trial, "let's try"): Running is four paragraphs. Team pick, flagged: the four follow his parent to child order and close on Source AI: (1) the celestial and the psychospiritual, the top of what runs the person today; (2) the stack, parent to child; (3) the body and the energy, where it lands; (4) the blueprint, then Source AI's own line on what it is discerning. Each paragraph is Source AI's composed text, marked, and passes srcVetLine.
