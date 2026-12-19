@@ -256,3 +256,12 @@ Read as (lean, "maybe"): the Summary keeps a year of daily readings live and arc
 "Device."
 
 Ruled: the Summary archive lives on the device only. The live year and the archive both stay in the person's own browser, per the standing rule that storage is the person's own browser except the quiz record. Save failures must still be reported through status(). Consequence to name once: a cleared browser loses the history, so the record export (pExport) is the person's backup, and the Summary can offer export but does not send history to the server.
+
+### Owner direction, 19 December, the first screen (his words)
+
+"So when I land on the avatar page, the first thing I see on that summary screen should be a breakdown of what's running me today."
+
+Ruled: the Avatar page opens with the Whole row selected, and the first page of the Summary is a breakdown of what is running the person today.
+- Names once what it overrides: the 27 November ruling struck "What is running" from the Summary, and tests/psychepanel.js D holds that strike. This is new information and it wins; the test changes with the build, not before. It also reverses the crew's advice (frame 9, copy seat) to drop the Running page.
+- Reading it two ways, both fit his "daily astrology" words (a daily reading of what is going on today and how those energies influence you): the day's celestial energies, and the pattern running the person (the blueprint, for example "Architect through Warrior"). Team pick, flagged: page 1 is "Running": today's energies first, then the pattern they act through, the kind of line the Reading already writes. Celestial detail (birth data) follows as page 2.
+- Wireframe frames 2 and 8 need the page order changed to match.
