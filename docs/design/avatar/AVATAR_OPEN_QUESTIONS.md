@@ -106,3 +106,15 @@ Read as: harmonics become top-menu buttons in the left rail (like Body's lens bu
 "And then on the right hand side, what I'm thinking about doing is turning that right hand side into it's still the insight panel, but it would be the summary page."
 
 Read as: the Avatar's right rail stays the Insight panel (Source AI asking questions and setting up the avatar) and also carries the Summary page content. This resolves the earlier conflict that Summary sits in the left rail on the live page while the 6 December ruling puts it on the right: it goes right, merged with Insight.
+
+### Owner direction, 19 December, Summary (his words)
+
+"I just don't know if that's right. What I'm thinking is that it'll consolidate summary into the avatar page."
+
+Read as: he is unsure about the right rail becoming the Summary page. The direction he leans to is that Summary is consolidated into the Avatar page (Summary no longer a separate surface). Exact placement not yet ruled; the crew's notes are being weighed against it.
+
+### Crew notes so far (advice only, not rulings)
+- UX (Dani): avatar alone in the centre works; Source AI in the right rail as the setup vehicle works. Harmonics as lens buttons breaks one-word-per-concept unless it does what lens buttons do on Body. Left rail goes past 30 choices if seat tags sit beside the Point picker and tiles: tags should replace them. Question: what should a Harmonics button change on the avatar?
+- Game (Ngozi): tag shows a state ring, share of planned days over the last 14, and one journey word on a closed loop ring. No streak, no decay arrow, window pauses on rest. Question: when a ritual stops for a week, hold the last state or fade back toward named?
+- Narrative (June): one question per turn, five at most in the first pass; traits offered one at a time quoting the person's own words, each with Keep, Change or Drop; nothing lands unless Keep. Flags that a percent on a tag runs against the ruled voice ("never a count against a total"); proposes a state word. He asked for a percent, so the pick is both: percent on the tag, journey word beside it. Samples: "Describe the person you are building. Body, food, money, books, people. Your words." / "You said a book a month. Ritual: twenty pages before sleep. Keep it?"
+- Technical (Anders): still reporting.
