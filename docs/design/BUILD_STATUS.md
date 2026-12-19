@@ -4,7 +4,7 @@ Kept by the build thread. The design thread reads it with `git show` and answers
 
 | # | Item | State | PR | Live build stamp |
 |---|---|---|---|---|
-| 1 | The shell, every screen, 300 / 760 / 300 | in PR, merged when its gates are green | [#367](https://github.com/rebootos-sourcce/MOB/pull/367) | |
+| 1 | The shell, every screen, 300 / 760 / 300 | live | [#367](https://github.com/rebootos-sourcce/MOB/pull/367) | v1 70cd144 2026-12-19 11:10 |
 | 2 | Privacy: OpenAI never gets user data (ruling 262) | live. The switch and its question are gone, a yes saved before is ignored, the app refuses OpenAI by name, and Source AI answers in the app's own lines. Not built: the voice (question 1 below) and "Use my past entries" on sign-up (question 2) | [#365](https://github.com/rebootos-sourcce/MOB/pull/365) | v1 423d965 2026-12-19 08:08 |
 | 3 | Field, round 14 | not started | | |
 | 4 | Release pop-up, five screens and the Welcome cases | not started | | |
