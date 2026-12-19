@@ -265,3 +265,9 @@ Ruled: the Avatar page opens with the Whole row selected, and the first page of 
 - Names once what it overrides: the 27 November ruling struck "What is running" from the Summary, and tests/psychepanel.js D holds that strike. This is new information and it wins; the test changes with the build, not before. It also reverses the crew's advice (frame 9, copy seat) to drop the Running page.
 - Reading it two ways, both fit his "daily astrology" words (a daily reading of what is going on today and how those energies influence you): the day's celestial energies, and the pattern running the person (the blueprint, for example "Architect through Warrior"). Team pick, flagged: page 1 is "Running": today's energies first, then the pattern they act through, the kind of line the Reading already writes. Celestial detail (birth data) follows as page 2.
 - Wireframe frames 2 and 8 need the page order changed to match.
+
+### Owner direction, 19 December, page two (his words)
+
+"Go to the next one, it gives me information on the celestial and how that works through me."
+
+Ruled: the Summary's page 1 is Running (what is running the person today, a breakdown). Page 2 is Celestial: the celestial information and how it works through the person. This replaces my page-1 pick that folded today's energies into Running: Running is the breakdown of what is running them; Celestial is its own page after it, with birth data and how it acts through them.
