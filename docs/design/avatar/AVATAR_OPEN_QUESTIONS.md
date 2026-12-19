@@ -70,3 +70,18 @@ Read as:
 - The behaviors those traits imply become the rituals of transformation.
 - Joined with the CQ 100 ruling above: described ideal in, behaviors out as rituals, release clears what blocks them, the sniffer raises the blocking patterns, all aimed at CQ 100.
 - Open design questions this raises, to ask one at a time: how a person states the ideal (free speech, then the system proposes traits), and who turns a trait into a ritual behavior (team pick: the system proposes, the person confirms).
+
+### Owner ruling, 19 December, question 3, the seven points (his words)
+
+"Root is about safety, security, courage, bravery, sacral is about fulfilling desires. Motivation, drive, the solar plex is about personal power, heart is about compassion and love, throat is about willpower, and um, yeah, throat, uh, third eye is about perception, and crown is about your connection."
+
+Read as: he answered with the body names and their meanings, not the one-word set.
+- Root: safety, security, courage, bravery.
+- Sacral: fulfilling desires, motivation, drive.
+- Solar plexus: personal power.
+- Heart: compassion and love.
+- Throat: willpower.
+- Third eye: perception.
+- Crown: connection.
+- Team pick shipped, flagged: the Avatar page names the seven points Root, Sacral, Solar plexus, Heart, Throat, Third eye, Crown, and each one's meaning above is reachable on hover and tap (gloss.js), never printed as a caption. The one-word set (Ground, Pleasure, Drive, Love, Speech, Clarity, Meaning) is retired from the page. Note the old set put "Drive" on the solar point, where he puts drive under sacral and power under solar: gloss text follows his words.
+- Still open: 1 (revised), 4, 6, 7, 9, and how a person states their ideal.
