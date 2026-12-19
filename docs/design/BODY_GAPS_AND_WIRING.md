@@ -83,3 +83,9 @@ A team pick ships on each if he does not answer (no blockers, 21 November). Ever
 3. **Mask dots.** Keep the one dot per story inside the new mask colours, or drop them from the Body? Shipping: dropped from the Body, kept on the Avatar and in the mask drill.
 4. **One side heavier in the field.** Charge is stored once per spot, not per side, so the torus, aura and energy body can dent at a height but cannot lean left or right; should they ever lean? Shipping: they dent the same on both sides, and only Balance shows a side.
 5. **Registers' tier.** Folding Energetics into the Energy body moves the Registers view from tier three to tier four, so tier three loses it; keep it at four? Shipping: tier four, as you ruled for the energy body.
+
+## Owner answer 1, 19 December: the lean comes from the 54 and 54
+
+His words: "When I think about balance, I think about the 54 chakras left, the 54 chakras right. And where they are impaired, that determines where the lean. And so we can show the lean as the weight of each chakra, and how much it's impairing that side. That would be pretty accurate, and that would allow us to use the same functionality across the body."
+
+Ruling: yes, the fields lean. The 108 somatic addresses are 54 on the left and 54 on the right, each with its own charge. How much each address impairs its side sets the lean, and the lean is drawn as the weight of each address. One function feeds Balance, the Auric field and the Toroidal field, so the same lean logic runs across the body. This replaces the earlier plan to save a single "heavier side" value from the paint tool: the heavier side is derived from the saved left and right charge per address. Additive field, old profiles load, centred until a reading exists. Build note: needs a per-side charge on each address in the record and one engine function that returns the lean.
