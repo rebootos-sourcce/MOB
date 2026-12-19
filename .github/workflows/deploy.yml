@@ -345,6 +345,14 @@ jobs:
       # proves a measuring tool, not the product.
       - name: the talk baseline scores a sheet the way its rubric says
         run: node tests/talkbase.js 2>&1 | tee "$RUNNER_TEMP/gates/talkbase.log"
+      # The deep question bank, 19 December (engine/data/qbank.js,
+      # DECISIONS.md "Source AI listens for any negative impression"): every
+      # question is one casual question with no feeling, sin or circle word,
+      # passes srcVetLine, and the bank covers the 21 Laws, the nine axes,
+      # the twelve archetypes, the seven, the nine circles and ancestry.
+      # Node only, against the engine assembled above.
+      - name: the deep question bank asks, never names
+        run: node tests/qbank.js 2>&1 | tee "$RUNNER_TEMP/gates/qbank.log"
       # Read-only capability diagnostic; fixed scenarios are not human quality ratings.
       - name: SOURCE peer capability diagnostic
         run: node tests/source-peer-capability.js
@@ -434,7 +442,7 @@ jobs:
       # A gate that lost its tests still exits 0. The floors are in
       # tests/floors.json and are raised on purpose, never lowered to get green.
       - name: floors
-        run: node tools/floors.js --self-test && node tools/floors.js engine funnel-package plan-selfgrant anatomy records relflagship quick-release-plan quick-release-response quick-release-lifecycle quick-release-native-safety capture srcline srcmodel srctalk2 torusaura chordfunc
+        run: node tools/floors.js --self-test && node tools/floors.js engine funnel-package plan-selfgrant anatomy records relflagship quick-release-plan quick-release-response quick-release-lifecycle quick-release-native-safety capture srcline srcmodel srctalk2 torusaura chordfunc qbank
 
   # The required browser gates, one job each, in parallel, each on its own
   # runner with the chromium that playwright 1.56.1 installs. CHROME carries
