@@ -510,7 +510,7 @@ F.push({title:'Setup not finished',note:'If a person closes a page before CQ has
   const cell=(x,y,inner,n)=>R(x,y,200,170,{rx:14,fill:'var(--panel)',st:'var(--pin)'})+inner+T(x+100,y+150,n,{s:13,a:'middle',m:1});
   const row=[['normal',0,'Normal'],['pulse',1,'Pulse 1'],['pulse',2,'Pulse 2'],['pulse',3,'Pulse 3'],['held',0,'Held']];
   row.forEach(([st,k,n],i)=>{const x=24+i*224;s+=cell(x,90,cqIcon(x+100,170,st,{r:26,k}),n);if(i<4)s+=g('right',x+212,175,{sc:.8,st:'var(--muted)'});});
-  s+=L(24+4*224+100,210,24+4*224+100,300,{st:'var(--fg)'})+hover(24+4*224+10,300,'Setup not finished',null,{w:180});
+  s+=L(24+4*224+100,262,24+4*224+100,300,{st:'var(--fg)'})+hover(24+4*224+10,300,'Setup not finished',null,{w:180});
   s+=cell(24,420,cqIcon(124,500,'held',{r:26}),'Reduced motion');
   s+=L(24,640,1576,640,{st:'var(--pin)'});
   /* another setup page: the Journal, its right panel header with the icon held */

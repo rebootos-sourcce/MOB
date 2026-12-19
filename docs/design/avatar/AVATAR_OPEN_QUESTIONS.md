@@ -365,3 +365,9 @@ Ruled, and it corrects the entry above: the voice is the character SEAQ (spelled
 - NEW scope, the funnel and quiz: replace the quiz's questions with questions SEAQ poses, so the person meets SEAQ before the app; SEAQ generates the summary at the end; all that data is passed to the app (the record link, #r= via linkWrap, pImport is the existing route).
 - Constraints to name once (not blockers): ruling 262, OpenAI never receives user data, so the quiz's SEAQ lines run from fixed text and the on-device engine, with no model call carrying the person's answers. The funnel is its own build (funnel/BUILD-single.sh, funnel/dist/atuned-quiz.html); the quiz is Core 10 (docs/data/compass/quiz). Team pick, flagged: the same Core 10 questions, posed one at a time in SEAQ's voice, the summary composed from the same engine output the quiz summary uses today, marked as SEAQ's own lines.
 - Open: whether SEAQ appears as a name and mark in the funnel's first screen, or is introduced by its first question.
+
+### Owner answer, 19 December, how long the setup icon stays (his words)
+
+"It stays until setup is finished."
+
+Ruled: the unfinished-setup state on the voice's icon (now SEAQ) stays until that page's setup is finished. It does not clear on a timer.
