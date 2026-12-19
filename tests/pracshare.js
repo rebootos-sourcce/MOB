@@ -57,7 +57,7 @@ console.log('a proposed ritual, checked on the client before it is shown');
 ok(E.pracPropCheck({steps:[PRACTICE[0].k],on:[0,2],tm:10,days:0,band:'Heart',why:'for the mornings'}).length===0,'a ritual of a real practice passes');
 ok(E.pracPropCheck({steps:['nosuch']}).some(e=>/no practice in this build: nosuch/.test(e)),'a practice this build does not carry is refused by name');
 ok(E.pracPropCheck({steps:[]}).some(e=>/at least one/.test(e)),'an empty ritual is refused');
-ok(E.pracPropCheck({steps:[PRACTICE[0].k],band:'Elbow'}).some(e=>/no seat/.test(e)),'a seat that is not one of the seven is refused');
+ok(E.pracPropCheck({steps:[PRACTICE[0].k],band:'Elbow'}).some(e=>/no point/.test(e)),'a point that is not one of the seven is refused');
 ok(E.pracPropCheck({steps:[PRACTICE[0].k],run:'now'}).some(e=>/ritual\.run is not a field/.test(e)),'an extra instruction is refused');
 
 console.log('known bad: a field layer passed through whole is caught');
