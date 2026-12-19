@@ -849,10 +849,16 @@ function ritBankCss(){
   '.rv-rib i{position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--c)}',
   '.rv-rib:focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
   /* seven cells and a hairline between, drawn as the gap over the edge
-     colour, so the outer corners are the bar's own and only those round */
-  '.rv-rcd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;width:100%;border-radius:12px;overflow:hidden;',
+     colour, so the outer corners are the bar's own and only those round.
+     A ROW THAT WRAPS, 19 December: in the frame's 300 rail (rule 272) the
+     bar is 232 wide and seven cells came out 32, under the 44 tap floor
+     tests/design.js gate 8 holds. Each cell now keeps 44 and the row wraps,
+     and a wrapped row's cells stretch to the bar's width so no empty
+     hairline cell is left standing; at a rail wide enough for seven it is
+     the one row it was. */
+  '.rv-rcd{display:flex;flex-wrap:wrap;gap:1px;width:100%;border-radius:12px;overflow:hidden;',
   ' background:var(--edge-2);box-shadow:0 0 0 1px var(--edge)}',
-  '.rv-rd{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;min-width:0;padding:0;border:0;border-radius:0;',
+  '.rv-rd{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1 0 var(--tap);min-height:44px;min-width:var(--tap);padding:0;border:0;border-radius:0;',
   ' background:var(--panel);color:var(--mid);font:inherit;font-size:14px;line-height:1.1;cursor:pointer}',
   '.rv-rd:hover{color:var(--ink)}',
   '.rv-rd.rv-on{background:color-mix(in srgb,var(--c) 22%,var(--panel));color:var(--ink);font-weight:600}',

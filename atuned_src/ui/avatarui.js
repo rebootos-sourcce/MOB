@@ -2301,8 +2301,11 @@ var AV_CSS=[
  '.avsm-save svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}',
  /* the seven points as the Point section's picker: one row of seven, the
     satellite's own marks at rail size, even gaps, and the selected one in
-    its seat's colour, the ring's own grammar */
- '.avin-pick{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}',
+    its seat's colour, the ring's own grammar. ONE ROW WHERE SEVEN FIT,
+    19 December: the frame's 300 rail (rule 272) left each point 32 across,
+    under the 44 tap floor (tests/design.js gate 8), so a point never goes
+    under 44 and the row wraps where seven do not fit. */
+ '.avin-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--tap),1fr));gap:6px}',
  '.avin-pick .av-sat{position:relative;transform:none;width:100%;min-width:0;left:auto;top:auto;border:1.5px solid color-mix(in srgb,var(--c) 45%,var(--edge-2));background:var(--panel)}',
  '.avin-pick .av-sat.av-on{border-color:var(--c);box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 30%,transparent)}',
  '.avin-pick .av-sat:focus-visible{outline:2px solid var(--ink);outline-offset:2px}',
