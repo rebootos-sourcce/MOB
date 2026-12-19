@@ -206,7 +206,7 @@ if(require.main===module)(async()=>{
   const lr=await pg.evaluate(()=>{const st=ritRead();
    const rows=[...document.querySelectorAll('#flowleft .r9-sec')].find(s=>s.querySelector('.r9-leg').textContent==='Rituals');
    const all=rows?[...rows.querySelectorAll('.r9-row')]:[];
-   return {run:all.filter(r=>r.querySelector('.r9-pl[aria-pressed="true"]')).map(r=>r.querySelector('.r9-rnm').textContent),
+   return {run:all.filter(r=>r.querySelector('.r9-plx')).map(r=>r.querySelector('.r9-rnm').textContent),
     want:st.act.map(p=>ritName(p.steps)), sug:all.filter(r=>r.classList.contains('r9-sug')).length, sugWant:(RIT.sug||[]).length,
     tips:all.every(r=>r.querySelector('.r9-rowb').getAttribute('data-tip')),
     sw:all.filter(r=>r.querySelector('.r9-sw')).every(r=>/^var\(--kd-(aff|act|med|rel)\)$/.test(r.querySelector('.r9-sw').style.getPropertyValue('--c').trim())),
@@ -345,7 +345,16 @@ if(require.main===module)(async()=>{
      columns are one width ---- */
   const geo=await pg.evaluate(()=>{const host=document.getElementById('rit');
    const parts=[...document.querySelectorAll('#rit .r9-tile,#rit .r9-bk,#flowleft .r9-row,#flowside .r9-ac,#flowside .r9-bx')];
-   let hit=0; for(let i=0;i<parts.length;i++)for(let j=i+1;j<parts.length;j++){const a=parts[i].getBoundingClientRect(), b=parts[j].getBoundingClientRect();
+   /* WHAT A PERSON CAN SEE, rule 281: the rail's three lists scroll in their
+      own box under Library, so a row scrolled out of that box is clipped and
+      overlaps nothing on the screen. Each part is measured where its nearest
+      scrolling ancestor lets it show, and a part with nothing showing is not
+      counted. A part on screen is held exactly as before. */
+   const vis=e=>{let r=e.getBoundingClientRect(), L=r.left, T=r.top, R=r.right, B=r.bottom;
+    for(let a=e.parentElement;a&&a!==document.body;a=a.parentElement){const o=getComputedStyle(a).overflowY;
+     if(o==='auto'||o==='scroll'){const q=a.getBoundingClientRect(); L=Math.max(L,q.left); T=Math.max(T,q.top); R=Math.min(R,q.right); B=Math.min(B,q.bottom); break;}}
+    return {left:L, top:T, right:R, bottom:B, width:Math.max(0,R-L)*(B>T?1:0)};};
+   let hit=0; for(let i=0;i<parts.length;i++)for(let j=i+1;j<parts.length;j++){const a=vis(parts[i]), b=vis(parts[j]);
     if(parts[i].contains(parts[j])||parts[j].contains(parts[i]))continue;
     if(a.width&&b.width&&a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1)hit++;}
    return {hit, side:document.documentElement.scrollWidth>window.innerWidth+1,
