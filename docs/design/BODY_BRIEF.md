@@ -478,3 +478,7 @@ His words: "the auric field will radiate the dominant aura of the person. Whatev
 Addendum to 2.8, his words: "It's almost like a rainbow outside of the body." So the auric field is drawn as filled colour bands stacked outward from the body, one band per aura colour, the dominant band the widest and brightest, every band following the same dented inverse square outline.
 
 Second addendum to 2.8, his words: "no more than a couple inches away from the body. So it'll silhouette the body... with the dominant color being the one that is on top." So the aura is a thin set of colour bands that hug the body's own outline, a couple of inches out at most, not a big halo. The dominant colour is the outermost and widest band. Where SQ shows a collapse, the bands thin on that side. This supersedes the wide clamped halo for the Auric field only; the Toroidal field keeps the radiating inverse square form in 2.6.
+
+## 2.9 The Toroidal field is a torus (owner ruling, 19 December)
+
+His words: "It's not just a toroidal field. It's a torus field. Starting from the feet to the crown of the head, and it goes out from there." Spec: a true torus. Flow enters at the feet, rises through the core of the body to the crown, leaves, loops out and returns to the feet. Nested loops are spaced by the inverse square law (radius grows with the square root of the level) and clamped near the centre column's edge. Where SQ shows a collapsed plexus or nerve, the loop on that side pinches. The first cut radiated spokes from a point, which he rejected.
