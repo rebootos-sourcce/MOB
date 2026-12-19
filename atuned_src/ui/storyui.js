@@ -8782,9 +8782,9 @@ function stSrcSpeak(line,o){
   o=Object.assign({},o,{welcome:true,welcomeAttempt:attempt,welcomeOwner:ST_OWN});
  }
  /* a conversational line that is not one of the fixed lines is the device's
-    to speak; the named opener is sent without the name, which never leaves
+    to speak (never under the safety door, whose lines are the app's own); the named opener is sent without the name, which never leaves
     this device (srcVoiceFixed, above) */
- var device=!o.force&&o.kind!=='reading'&&(!!historyGrant||!srcVoiceFixed(text));
+ var device=!o.force&&!stSafe()&&o.kind!=='reading'&&(!!historyGrant||!srcVoiceFixed(text));
  if(device&&opener&&!historyGrant){text='Hey. '+SRC_OPEN;device=false;}
  if(device)o=Object.assign({},o,{device:true});
  if(!device&&typeof authVoice!=='function'){ fin(false,'off'); return; }
@@ -8924,7 +8924,11 @@ function stSrcSpeak(line,o){
      synthesis failure already uses, since a decode failure is not an
      autoplay block and the line below stays for the case that is. */
   a.onended=done;
-  a.onerror=function(){ if(SRC_VOICE.el!==a)return; done('decode');
+  a.onerror=function(){ if(SRC_VOICE.el!==a)return;
+   /* a device that has no usable voice shows the line and says nothing more:
+      the text on screen is the reply, which is the 19 December rule */
+   if(r.device){done('textOnly');return;}
+   done('decode');
    var muteFail=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
    if(!muteFail)say('Source AI could not speak that line. Try again in a moment.'); };
   SRC_VOICE.t=setTimeout(function(){done('maxed');},SRC_VOICE_MAX);
@@ -8943,6 +8947,7 @@ function stSrcSpeak(line,o){
   var pl;
   try{pl=a.play();}
   catch(e){
+   if(r.device&&seq===SRC_VOICE.seq&&SRC_VOICE.el===a){done('textOnly');return;}
    if(seq===SRC_VOICE.seq&&SRC_VOICE.el===a){
     done('blocked'); var mutePlay=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
     if(!mutePlay)say('Source AI could not speak that line. Try again in a moment.');
@@ -8957,6 +8962,7 @@ function stSrcSpeak(line,o){
      the real line on screen. A refusal for a line nothing else said
      anything about is still said. */
   if(pl&&pl.catch)pl.catch(function(){ if(seq!==SRC_VOICE.seq||SRC_VOICE.el!==a)return;
+   if(r.device){done('textOnly');return;}
    done('blocked'); var muteFail=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
    if(!muteFail)say('Source AI\'s voice is ready but the browser blocked playing it.');});
   }
