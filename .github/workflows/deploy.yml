@@ -515,6 +515,12 @@ jobs:
           # greeting never aborts a recogniser still waiting on permission.
           # Real Chromium, stand-in server and recogniser, no live model.
           - { gate: talkloop, timeout: 20, command: node tests/talkloop.js }
+          # 18 December: the first sound is local (tests/talkack.js). A spoken
+          # turn is acknowledged from audio already on the page before the
+          # reply, never on safety, venting, typed, a greeting or a cancel,
+          # and an interim the recogniser never finalises lands after 1.5 s.
+          # Real Chromium, stand-in server and recogniser, no live model.
+          - { gate: talkack, timeout: 20, command: node tests/talkack.js }
           # Source AI R04 P0-02/03/08, 12 December: the turn latency
           # baseline (typed and spoken, cold and warm), the animation on
           # and off A/B, and a counted reason for every line the voice did

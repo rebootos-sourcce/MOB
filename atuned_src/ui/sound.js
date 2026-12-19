@@ -751,6 +751,24 @@ function sndDuckSync(){
  try{ g.gain.cancelScheduledValues(ac.currentTime);
   g.gain.setTargetAtTime(on?SND_DUCK_TO:1,ac.currentTime,on?SND_DUCK_IN:SND_DUCK_OUT); }catch(e){}
  return on;}
+/* WHERE A VOICE CLIP'S FIRST SOUND IS, AND WHETHER IT HAS ONE, for the
+   acknowledgement (ui/srcnod.js). Decoded offline, so no gesture and no
+   output device is needed. sound is false for a clip whose loudest sample
+   is under -40 dB, which is what the voice service returned for "Mm-hm.";
+   lead is the second its first sound starts, less 20 ms. */
+function sndClipLead(buf){
+ var C=typeof window!=='undefined'&&(window.OfflineAudioContext||window.webkitOfflineAudioContext);
+ if(!C)return Promise.resolve(null);
+ try{var ac=new C(1,1,24000);
+  return new Promise(function(ok){
+   var done=function(b){
+    if(!b){ok(null);return;}
+    var d=b.getChannelData(0), first=-1, peak=0;
+    for(var i=0;i<d.length;i++){var x=Math.abs(d[i]); if(x>peak)peak=x; if(first<0&&x>0.01)first=i;}
+    ok({sound:peak>=0.01, lead:first<0?0:Math.max(0,first/b.sampleRate-0.02), peak:peak});};
+   var p=ac.decodeAudioData(buf,done,function(){ok(null);});
+   if(p&&p.catch)p.catch(function(){ok(null);});});}
+ catch(e){return Promise.resolve(null);}}
 function sndDuckEl(el){
  if(!el||typeof el.addEventListener!=='function')return false;
  var on=function(){ if(SND_DUCK.els.indexOf(el)<0)SND_DUCK.els.push(el); sndDuckSync(); };

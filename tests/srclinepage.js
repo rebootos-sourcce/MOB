@@ -70,6 +70,7 @@ async function open(browser){
    flat(SRC_VSTAT).forEach(l=>one(l,talk,'SRC_VSTAT'));
    one(SRC_OPEN,talk,'SRC_OPEN'); one(srcOpen(),talk,'srcOpen');
    if(typeof SRC_LISTENING==='string')one(SRC_LISTENING,talk,'SRC_LISTENING');
+   if(typeof SRC_NOD_LINES!=='undefined')SRC_NOD_LINES.forEach(l=>one(l,talk,'SRC_NOD_LINES'));
    if(typeof SRC_SPACE==='string')one(SRC_SPACE,talk,'SRC_SPACE');
    one(srcNone(),talk,'srcNone');
    one('Here is what I picked up. Tell me where I am off.',srcTalkCtx({target:null,passed:false,last:''}),'the verdict header');

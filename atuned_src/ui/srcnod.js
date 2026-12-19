@@ -1,0 +1,152 @@
+/* ============================================================
+   THE FIRST SOUND IS LOCAL, 18 December. His ruling: Source AI must feel
+   near instant, "as instantaneous as" a chat assistant, and on his own
+   device a reply came seven to ten seconds after he stopped. Measured live
+   that day (tools/talkvoice.js, 20 turns): the model alone is 1.7 to 2.0
+   seconds and first sound 3.2 seconds typical after the speech service's
+   final, so no tuning of the reply reaches the target. This is the other
+   half: the moment a spoken turn lands, Source AI says one short word it
+   already holds, and the real reply follows.
+
+   WHAT IS SAID. Three short lines in the voice the person chose, never the
+   same one twice running. "Mm-hm." was tried first and is not here: the
+   voice service returned a clip with nothing in it (loudest sample -54 dB,
+   measured), so a line is kept only once its own audio is checked to carry
+   sound (sndClipLead, ui/sound.js). Every line still passes srcLineOk at
+   the moment it would be said, the same door every spoken line passes.
+
+   WHERE THE AUDIO COMES FROM. The voice route, once per device and voice,
+   after Talk is pressed and never on a turn's own path; kept in this
+   browser (SRC_NOD_KEY) so later visits fetch nothing. Not embedded in the
+   file: the packed download sits a few kilobytes under the owner's
+   2,000,000 byte ruling, and twelve clips would cross it. Not the browser's
+   own speech: the voice is the only voice, and a second, different voice
+   saying "Okay" ahead of the real one is the canned sound this must not
+   have. The service pads a clip with up to a second of silence before the
+   word (measured 0.05 to 1.0 s on the twelve clips), so each is played from
+   its first sound, read once off its own samples.
+
+   WHEN IT IS NOT SAID. A safety turn (the safety line is the first and only
+   thing spoken), venting or listen only, Move on, an intent or a greeting
+   that has its own short answer, a turn of fewer than three words, a typed
+   turn, Talk off or pressed off, Source AI already speaking, a line said in
+   the last few seconds, a copy that may not reach the voice, a record that
+   is not this person's. Nothing is printed: it is a sound and not a line in
+   the thread, so no caption is added anywhere.
+
+   IT DOES NOT CLOSE THE MICROPHONE. A full line holds the recording
+   (stHush), which aborts it and starts it again. For a word this short that
+   would cost a restart and make the person unheard for a second, in a
+   pause where they may simply carry on. So the recording stays open and
+   what it hears of this word is dropped by its words (srcNodHeard), only
+   while it plays and SRC_NOD_ECHO_MS after.
+   ============================================================ */
+var SRC_NOD_LINES=['Okay.','I see.','I’m with you.'];
+var SRC_NOD_KEY='source.ack1.';
+var SRC_NOD_ECHO_MS=1500;
+/* no second acknowledgement inside this long after one: two turns in quick
+   succession are one moment, and "Okay. I see." is chatter */
+var SRC_NOD_GAP_MS=4000;
+var SRC_NOD={voice:'', clips:null, loading:0, el:null, said:'', at:0, endAt:0, last:-1, log:[], why:{}};
+function srcNodVoice(){
+ var v=(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.voiceName)||'marin';
+ return ['marin','cedar','coral','sage'].indexOf(v)>=0?v:'marin';}
+function srcNodRead(v){
+ try{var o=JSON.parse(localStorage.getItem(SRC_NOD_KEY+v)||'null');
+  if(o&&Array.isArray(o.c)&&o.c.length===SRC_NOD_LINES.length)return o.c;}catch(e){}
+ return null;}
+function srcNodB64(buf){var u=new Uint8Array(buf),s='';for(var i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s);}
+function srcNodBlob(b64){var s=atob(b64),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new Blob([u],{type:'audio/mpeg'});}
+/* the clips for this voice made into ready elements, each parked at its
+   first sound, so a turn only has to press play */
+function srcNodMount(v,c){
+ var out=c.map(function(x){
+  if(!x||!x.b)return null;
+  var a; try{a=new Audio(URL.createObjectURL(srcNodBlob(x.b)));}catch(e){return null;}
+  a.preload='auto';
+  if(typeof sndDuckEl==='function')try{sndDuckEl(a);}catch(e){}
+  var park=function(){try{a.currentTime=x.l||0;}catch(e){}};
+  if(a.readyState>=1)park(); else a.addEventListener('loadedmetadata',park,{once:true});
+  try{a.load();}catch(e){}
+  return {a:a,l:x.l||0};});
+ SRC_NOD.voice=v; SRC_NOD.clips=out;}
+/* Talk was pressed: have the clips for this voice ready before the first
+   turn. From this browser when it holds them, else from the voice route,
+   one line at a time and after the greeting's own request, and only a clip
+   that carries sound is kept. */
+function srcNodWarm(){
+ var v=srcNodVoice();
+ if(SRC_NOD.voice===v&&SRC_NOD.clips)return;
+ var held=srcNodRead(v); if(held){srcNodMount(v,held);return;}
+ if(SRC_NOD.loading||typeof authVoice!=='function'||srcVoiceWhyNot())return;
+ /* A GATE'S STAND-IN VOICE IS NOT ASKED FOR CLIPS unless the gate says so
+    (window.SRC_NOD_STANDIN, read the way SRC_VOICE_STANDIN is): every gate
+    that counts what is asked of the voice after a press would count these
+    three, which are not a reply to anything. tests/talkack.js sets it. */
+ if(SRC_VOICE_STANDIN&&!(typeof window!=='undefined'&&window.SRC_NOD_STANDIN===true))return;
+ var mine=++SRC_NOD.loading, got=[];
+ var next=function(i){
+  if(mine!==SRC_NOD.loading)return;
+  if(i>=SRC_NOD_LINES.length){SRC_NOD.loading=0;
+   if(got.some(Boolean)){try{localStorage.setItem(SRC_NOD_KEY+v,JSON.stringify({c:got}));}catch(e){}
+    if(srcNodVoice()===v)srcNodMount(v,got);}
+   return;}
+  Promise.resolve(authVoice(SRC_NOD_LINES[i],'peer_brief',v)).then(function(r){
+   if(!r||!r.ok||!r.blob)return null;
+   return r.blob.arrayBuffer().then(function(buf){
+    return Promise.resolve(typeof sndClipLead==='function'?sndClipLead(buf.slice(0)):null).then(function(m){
+     return m&&m.sound?{b:srcNodB64(buf),l:m.lead}:null;});});
+  }).catch(function(){return null;}).then(function(x){got[i]=x||null;next(i+1);});};
+ setTimeout(function(){next(0);},1200);}
+function srcNodStop(){
+ var a=SRC_NOD.el; SRC_NOD.el=null;
+ if(a){SRC_NOD.endAt=performance.now();try{a.onended=null;a.pause();}catch(e){}}}
+/* whether what the recogniser handed in is this word coming back through
+   the microphone: every word of it is one of the line's, while the line
+   plays and a moment after. A person's own sentence carries words of its own
+   and is never this. */
+function srcNodHeard(t){
+ if(!SRC_NOD.said)return false;
+ if(!SRC_NOD.el&&!(SRC_NOD.endAt&&performance.now()-SRC_NOD.endAt<SRC_NOD_ECHO_MS))return false;
+ var a=normMap(String(t||'')).s.trim(), b=' '+normMap(SRC_NOD.said).s.trim()+' ';
+ if(!a)return false;
+ return a.split(' ').every(function(w){return b.indexOf(' '+w+' ')>=0;});}
+/* '' when an acknowledgement may be said for this spoken turn, else why
+   not, as a stable code. Read after the turn has landed, so venting, Move
+   on and the safety door already reflect it. */
+function srcNodWhyNot(v){
+ var t=String(v||'').trim();
+ if(srcSafe(t)||stSafe())return 'safe';
+ if(!ST_WANT_LISTEN||!ST_LISTEN||STV.typed||!STV.chat||!stMine())return 'off';
+ if(SRC_VENT||SRC_LISTEN_PAUSE||SRC_PASSED)return 'quiet';
+ if(srcIntent(t)||srcAct(t))return 'act';
+ if(normMap(t).s.trim().split(' ').filter(Boolean).length<3)return 'short';
+ if(SRC_VOICE.el||ST_HUSH||SRC_NOD.el)return 'busy';
+ if(SRC_NOD.at&&performance.now()-SRC_NOD.at<SRC_NOD_GAP_MS)return 'recent';
+ if(srcVoiceWhyNot()||typeof authVoice!=='function')return 'origin';
+ if(!SRC_NOD.clips||SRC_NOD.voice!==srcNodVoice())return 'cold';
+ return '';}
+/* the line for this turn: never the last one said, and from the others in
+   turn order so a conversation does not settle into one word */
+function srcNodPick(){
+ var c=SRC_NOD.clips||[], ids=[];
+ for(var k=0;k<SRC_NOD_LINES.length;k++)if(c[k]&&k!==SRC_NOD.last)ids.push(k);
+ if(!ids.length)return -1;
+ return ids[(SRC_TIMING.n+SRC_NOD.log.length)%ids.length];}
+function srcNodSay(v,timing){
+ var why=srcNodWhyNot(v), k=why?-1:srcNodPick();
+ if(!why&&k<0)why='cold';
+ var line=k>=0?SRC_NOD_LINES[k]:'';
+ if(!why&&!srcLineOk(line,srcTalkCtx()))why='held';
+ if(why){SRC_NOD.why[why]=(SRC_NOD.why[why]||0)+1;return false;}
+ var clip=SRC_NOD.clips[k], a=clip.a;
+ SRC_NOD.last=k; SRC_NOD.said=line; SRC_NOD.at=performance.now(); SRC_NOD.endAt=0; SRC_NOD.el=a;
+ SRC_NOD.log.push(line); if(SRC_NOD.log.length>40)SRC_NOD.log.shift();
+ SRC_NOD.why.played=(SRC_NOD.why.played||0)+1;
+ a.onended=function(){if(SRC_NOD.el===a){SRC_NOD.el=null;SRC_NOD.endAt=performance.now();}
+  try{a.currentTime=clip.l;}catch(e){}};
+ a.addEventListener('playing',function(){if(SRC_NOD.el===a)srcTimingMark('ackAudio',timing);},{once:true});
+ try{if(Math.abs(a.currentTime-clip.l)>0.02)a.currentTime=clip.l;}catch(e){}
+ var p; try{p=a.play();}catch(e){srcNodStop();return false;}
+ if(p&&p.catch)p.catch(function(){if(SRC_NOD.el===a)srcNodStop();});
+ return true;}
