@@ -138,19 +138,19 @@ function lensDraw(cx,top,lens,bad){let s='';const c='var(--accent)';const mid=to
   s+=`<g clip-path="url(#${id}r)"><path d="${P}" fill="url(#${id}g)" opacity="${ro}"/><ellipse cx="${cx+30}" cy="${top+30}" rx="30" ry="26" fill="var(--accent)" opacity="${ro*.8}"/></g>`;
   s+=`<line x1="${cx}" y1="${top-10}" x2="${cx}" y2="${top+500}" stroke="var(--line)" stroke-width="2" stroke-dasharray="4 8"/>`;}
  return s}
-function masksDraw(cx,top){let g='';const names=['Child','Preteen','Teen','Young adult','Professional','Religious','Archetypal'];
+function masksDraw(cx,top){let g='';const names=['Child','Preteen','Teen','Adult','Ideological'];
  const P=`M${cx-96} ${top+104} L${cx-120} ${top+262} L${cx-66} ${top+264} L${cx-60} ${top+480} L${cx+60} ${top+480} L${cx+66} ${top+264} L${cx+120} ${top+262} L${cx+96} ${top+104} Q${cx} ${top+60} ${cx-96} ${top+104}Z`;
- const H=[28,48,95,160,205,262,320];
+ const H=[28,48,95,160,262];
  // where each mask's strength sits on the body: x offset, y, radius, strength 0-1 (example person)
- const M=[[0,420,70,.55],[-14,360,62,.4],[10,300,66,.5],[0,215,70,.45],[0,128,82,.95],[0,40,40,.5],[0,250,150,.25]];
+ const M=[[0,420,70,.55],[-14,360,62,.4],[10,300,66,.5],[0,215,76,.5],[0,100,95,.9]];
  g+=`<defs><clipPath id="mk"><path d="${P}"/><ellipse cx="${cx}" cy="${top+34}" rx="34" ry="26"/></clipPath>`;
  M.forEach((m,i)=>g+=`<radialGradient id="mg${i}"><stop offset="0" stop-color="hsl(${H[i]} 70% 52%)" stop-opacity="${m[3]}"/><stop offset=".6" stop-color="hsl(${H[i]} 70% 52%)" stop-opacity="${m[3]*.45}"/><stop offset="1" stop-color="hsl(${H[i]} 70% 52%)" stop-opacity="0"/></radialGradient>`);
  g+=`</defs><g clip-path="url(#mk)">`;
- for(let i=6;i>=0;i--){const m=M[i];g+=`<circle cx="${cx+m[0]}" cy="${top+m[1]-0}" r="${m[2]}" fill="url(#mg${i})"/>`}
+ for(let i=4;i>=0;i--){const m=M[i];g+=`<circle cx="${cx+m[0]}" cy="${top+m[1]-0}" r="${m[2]}" fill="url(#mg${i})"/>`}
  g+=`</g><path d="${P}" fill="none" stroke="var(--fg)" stroke-width="2" opacity=".5"/>`;
  // contour rings on the strongest region, like a topographic map
  [26,48,70].forEach((r,k)=>g+=`<ellipse cx="${cx}" cy="${top+128}" rx="${r}" ry="${r*.55}" fill="none" stroke="hsl(${H[4]} 55% 35%)" stroke-width="1.5" opacity="${.7-k*.2}" stroke-dasharray="${k?'5 5':'none'}"/>`);
- names.forEach((n,i)=>{const y=top+125+(6-i)*34;g+=`<circle cx="${cx+150}" cy="${y-5}" r="8" fill="hsl(${H[i]} 70% 52%)"/>`+txt(cx+168,y,(i+1)+'  '+n,{size:14})+`<rect x="${cx+262}" y="${y-12}" width="${Math.round(M[i][3]*60)}" height="8" rx="4" fill="hsl(${H[i]} 70% 52%)" opacity=".7"/>`});
+ names.forEach((n,i)=>{const y=top+160+(4-i)*34;g+=`<circle cx="${cx+150}" cy="${y-5}" r="8" fill="hsl(${H[i]} 70% 52%)"/>`+txt(cx+168,y,(i+1)+'  '+n,{size:14})+`<rect x="${cx+262}" y="${y-12}" width="${Math.round(M[i][3]*60)}" height="8" rx="4" fill="hsl(${H[i]} 70% 52%)" opacity=".7"/>`});
  return g}
 const ICB={
  Nerve:'<circle cx="0" cy="-12" r="6"/><path d="M0 -6 V18"/>',
@@ -163,7 +163,7 @@ function iconBtn(x,y,k,on){const sq=k==='Masks';return `<g transform="translate(
 const NAMES={ebody:'Energy body',aura:'Auric field',torus:'Toroidal field',lr:'Balance'};
 const READ={ebody:['Where the current runs clean','Two places are gummed up: chest and pelvis.'],aura:['How even your field is','Your left side has collapsed inward.'],torus:['Whether the loop is whole','The loop is pinched on your left.'],lr:['Which side carries more','Your right side carries more.']};
 function rightRail(lens,bad,x,masks){let g=rect(0,0,300,790,{rx:12,stroke:'var(--soft)'});
- if(masks){g+=txt(18,34,'Masks',{size:18,w:600})+txt(18,62,'The seven you wear',{size:13,mut:1})+rect(18,84,264,110,{rx:10})+txt(30,116,'Your Professional mask is the heaviest.',{size:14})+rect(18,214,264,60,{rx:10})+rect(18,290,264,60,{rx:10});return `<g transform="translate(${x},108)">${g}</g>`}
+ if(masks){g+=txt(18,34,'Masks',{size:18,w:600})+txt(18,62,'The five you wear',{size:13,mut:1})+rect(18,84,264,110,{rx:10})+txt(30,116,'Your Ideological mask is the heaviest.',{size:14})+rect(18,214,264,60,{rx:10})+rect(18,290,264,60,{rx:10});return `<g transform="translate(${x},108)">${g}</g>`}
  g+=txt(18,34,NAMES[lens]||'Body',{size:18,w:600});
  g+=txt(18,62,lens?READ[lens][0]:'Pick a lens',{size:13,mut:1});
  g+=rect(18,84,264,110,{rx:10})+txt(30,116,lens?(bad?READ[lens][1]:'Clear and even.'):'Nothing selected',{size:14});
