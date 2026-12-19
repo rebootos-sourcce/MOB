@@ -180,12 +180,12 @@ function toolsRail(lens,nerves){let g=rect(0,0,300,790,{rx:12,stroke:'var(--soft
  if(nerves==='rail'){g+=txt(18,y+16,'The stack',{size:13,mut:1});['Nerve','Plexus','Complex','Hyper','Super'].forEach((k,i)=>g+=iconBtn(18+i*55,y+26,k,k==='Plexus'));
   g+=`<line x1="18" y1="${y+82}" x2="282" y2="${y+82}" stroke="var(--soft)" stroke-width="1"/>`+iconBtn(18,y+94,'Masks',false)+txt(74,y+122,'Masks, apart from the stack',{size:12,mut:1});
   y+=150;g+=`<line x1="18" y1="${y}" x2="282" y2="${y}" stroke="var(--soft)" stroke-width="1"/>`;}
- if(nerves==='stack'){const names=['Super complex','Hyper-complex','Complex','Plexus','Nerve'];
+ if(nerves==='stack'){const names=['Super complex','Hyper-complex','Complex','Saboteur','Plexus','Nerve'];
   g+=txt(18,y+16,'The stack',{size:13,mut:1});
   names.forEach((n,i)=>{const on=n==='Plexus';const yy=y+28+i*40;
    g+=rect(18,yy,264,36,{rx:8,fill:on?'var(--accent-soft)':'none',stroke:on?'var(--accent)':'var(--line)',sw:on?3:2})+`<circle cx="38" cy="${yy+18}" r="8" fill="none" stroke="${on?'var(--accent)':'var(--line)'}" stroke-width="2.5"/>`+txt(58,yy+23,n,{size:14,w:on?600:400})});
-  g+=`<line x1="18" y1="${y+236}" x2="282" y2="${y+236}" stroke="var(--soft)" stroke-width="1"/>`+rect(18,y+248,264,36,{rx:8})+`<circle cx="38" cy="${y+266}" r="8" fill="none" stroke="var(--line)" stroke-width="2.5"/>`+txt(58,y+271,'Masks',{size:14});
-  y+=300;g+=`<line x1="18" y1="${y}" x2="282" y2="${y}" stroke="var(--soft)" stroke-width="1"/>`;}
+  g+=`<line x1="18" y1="${y+276}" x2="282" y2="${y+276}" stroke="var(--soft)" stroke-width="1"/>`+rect(18,y+288,264,36,{rx:8})+`<circle cx="38" cy="${y+306}" r="8" fill="none" stroke="var(--line)" stroke-width="2.5"/>`+txt(58,y+311,'Masks',{size:14});
+  y+=340;g+=`<line x1="18" y1="${y}" x2="282" y2="${y}" stroke="var(--soft)" stroke-width="1"/>`;}
  g+=txt(18,y+28,NAMES[lens]+' tools',{size:13,mut:1});
  TOOLS[lens].forEach((n,i)=>g+=pill(18+(i%2)*134,y+40+Math.floor(i/2)*44,126,n));
   g+=pill(18,730,126,'Front')+pill(152,730,126,'Back');
