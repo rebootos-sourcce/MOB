@@ -47,3 +47,15 @@ What this settles:
 - Question 5 (Kundalini as a fifth layer): answered, no. Question 8 (Character page): moot, nothing energetic is left to fold. The "Torus" naming clash and the stacked-ring torus gap are closed by removal.
 - Question 1 stands, but its pick changes: the Auric field no longer grows with Whole. Points glow as they clear, and changed points flash once after a release.
 - Questions still open: 1 (revised), 2, 3, 4, 6, 7, 9.
+
+### Owner ruling, 19 December, on question 2 (his words)
+
+"I don't understand the question. The avatar needs to be at CQ 100. And the entire system needs to be wired into supporting that. The ritual gets you into the behaviors, the release takes the charge away, um, your desires for your avatar get fed to your ritual, and the sniffer is sniffing for the patterns that are keeping your avatar at being its best and elevates those in the imprints."
+
+Read as the avatar's job and the wiring that serves it:
+- The avatar's goal is CQ 100. Every part of the system exists to move the person toward it.
+- Avatar desires (the story of who they are becoming) feed the ritual.
+- The ritual puts the person into the behaviors.
+- The release takes the charge off the patterns in the way.
+- The sniffer looks for the patterns that keep the avatar from its best and raises them in the imprints.
+- Question 2 is answered by this: not "which work counts" but "the system finds what blocks the avatar and puts it first". Whole stays the distance toward CQ 100. Still to build: the avatar story feeding the ritual, and the sniffer ranking imprints by what blocks the avatar. The audit found the first half partly built (the release queue already puts avatar patterns first).
