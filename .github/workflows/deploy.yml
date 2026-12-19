@@ -540,6 +540,11 @@ jobs:
           # crisis line, and the spoken line matched to the one on screen,
           # G08). Real Chromium, a few minutes.
           - { gate: cohortlive, timeout: 20, command: node tests/cohortlive.js }
+          # Ruling 262 carried to the voice, 19 December: a stand-in Worker
+          # keeps every body sent to the voice route, and none may carry the
+          # person's name or a word of an earlier journal entry. Real
+          # Chromium, under a minute.
+          - { gate: voicesend, timeout: 20, command: node tests/voicesend.js }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

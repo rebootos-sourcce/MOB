@@ -348,6 +348,10 @@ BROWSER = {
 # real build (tests/cohortlive.js). Real Chromium, in deploy.yml's
 # gates-browser matrix in the same change, same R2 rule as srcruntime.
     'cohortlive':    ('node tests/cohortlive.js', 20),
+# Ruling 262 carried to the voice, 19 December (tests/voicesend.js): no body
+# sent to the voice route carries the name or an earlier entry. Real Chromium,
+# in deploy.yml's gates-browser matrix in the same change.
+    'voicesend':     ('node tests/voicesend.js', 20),
 # Record sync turned on behind the person's own yes, 11 December
 # (tests/sync.js): real Chromium, the two-device conflict and consent cases.
 # Added to deploy.yml's gates-report matrix and not here at first, the same

@@ -41018,6 +41018,41 @@ function srcModelStrip(text,who){
    n++; return pre+SRC_MODEL_PH.name+poss;});});
  return {text:s, removed:n};}
 
+/* THE VOICE NEVER HEARS THE NAME EITHER, 19 December, ruling 262: "They do
+   not get the user's data." The written replies were taken out that morning
+   and the voice was not: the opener srcOpen builds, "Hey, <first name>.
+   What's going on?", went to /v1/voice/synthesize as written, and the Worker
+   hands every line it is sent to OpenAI to be turned into sound. So the name
+   in a person's own greeting reached the company the ruling names, on the
+   first press of Talk, for every person who had typed a first name.
+
+   NOT srcModelStrip, ON PURPOSE. Its "[name]" is a word the model is told to
+   leave alone, and a voice reads it out: "Hey, name." So a spoken line loses
+   the name and the comma that led it in, "Hey, Lance." becomes "Hey.", a
+   possessive becomes "your", and a name opening a sentence takes its comma
+   with it. The screen keeps the name, because the name on screen goes
+   nowhere. The same word list as srcModelStrip decides when "Hope" is a
+   name. Answers {text, removed} the same way, removed being what the gate
+   (tests/voicesend.js) reads. */
+function srcVoiceStrip(text,who){
+ who=who||{};
+ var s=String(text==null?'':text), n=0, L='\\p{L}\\p{M}\\p{N}';
+ srcModelNameParts(who.names).flatMap(function(w){return Array.from(new Set([w,w.normalize('NFC'),w.normalize('NFD')]));}).forEach(function(w){
+  var word=SRC_MODEL_WORD_NAMES.indexOf(w.toLowerCase())>=0;
+  var re=new RegExp('(,[ \\t]*)?(^|[^'+L+'])('+srcModelEsc(w)+')((?:[\'’]s)?)(?=$|[^'+L+'])([ \\t]*,)?','giu');
+  s=s.replace(re,function(m,lead,pre,hit,poss,trail){
+   if(word&&hit.charAt(0)===hit.charAt(0).toLowerCase())return m;
+   n++;
+   if(poss)return (lead||'')+pre+'your'+(trail||'');
+   /* "Hey, Lance." and "I hear you, Lance, and": the comma before goes with
+      the name and the one after stays. "Lance, it's late": the comma after
+      goes with it. */
+   if(lead)return trail||'';
+   return pre;});});
+ if(n)s=s.replace(/[ \t]{2,}/g,' ').replace(/[ \t]+([.,!?;:])/g,'$1').replace(/^[ \t]+/,'')
+  .replace(/^\p{Ll}/u,function(c){return c.toUpperCase();});
+ return {text:s, removed:n};}
+
 /* WHICH TURNS THE MODEL WRITES, AND WHY THE REST STAY ON THE DEVICE.
    Widened 5 December, the owner's words: "I don't want it to pick from the
    canned. I want source to be lucid and have its own identity, but to be
