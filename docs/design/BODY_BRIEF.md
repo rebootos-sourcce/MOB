@@ -490,3 +490,5 @@ Contents, all on branch `claude/body-brief`:
 - `docs/design/body-wireframes.html`, the wireframe sheet at version 15 (also at https://claude.ai/artifact/PFXVVBFNUaUW7Yinp7zM7r).
 - The UX director's flow review: verdict good with changes (shape carries lens versus stack, even 44px spacing and a phone plan, one flip button instead of Front and Back, open on Energy body with Plexus on).
 - The team review of UX, art and technical directors, appended below when it lands.
+
+Scope note, his words, 19 December: "Don't worry about the phone. We're doing desktop first." The Body page is designed and reviewed at desktop width. The 390 phone frame is parked, not dropped.
