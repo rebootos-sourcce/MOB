@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Avatar wireframes</title>
+<style>
+:root{
+  /* Sheet: Snow grounds as placeholders. Wireframe grey for everything drawn, one accent for what is selected or lit. Not art direction. */
+  --bg:#EDEBE6; --panel:#F8F7F3; --sunk:#E6E4DE; --stage:#E1DFD9;
+  --fg:#16171C; --muted:#605E59; --line:#A9A69F; --soft:#D3D0C9; --pin:#C9C6BF;
+  --accent:#2F6E92; --accent-soft:#D6E3EB; --ai:#6B5A8E; --ai-soft:#E8E3F0;
+  --k-rel:#A8413C; --k-ref:#8A6B24; --k-pra:#1F8560;
+  --tag:#B4531A;
+  --ui:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171c;--panel:#1d2128;--sunk:#181b21;--stage:#23272f;--fg:#e8ebf0;--muted:#99a2b0;--line:#5a6272;--soft:#3a404b;--pin:#3a404b;--accent:#6d9bf5;--accent-soft:#233355;--ai:#b3a2d8;--ai-soft:#2e2840;--tag:#e89a62;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171c;--panel:#1d2128;--sunk:#181b21;--stage:#23272f;--fg:#e8ebf0;--muted:#99a2b0;--line:#5a6272;--soft:#3a404b;--pin:#3a404b;--accent:#6d9bf5;--accent-soft:#233355;--ai:#b3a2d8;--ai-soft:#2e2840;--tag:#e89a62;color-scheme:dark}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--fg);font-family:var(--ui);margin:0;padding:28px 16px 64px}
+.wrap{max-width:1960px;margin:0 auto;display:flex;flex-direction:column;gap:44px}
+h1{font-size:28px;margin:0 0 6px;font-weight:600}
+.lede{margin:0;color:var(--muted);max-width:80ch;line-height:1.5;font-size:14px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:10px;align-items:center}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:99px;border:2px solid;margin-right:6px;vertical-align:-2px}
+.fr{display:grid;grid-template-columns:120px minmax(0,1fr) 250px;gap:18px;align-items:start}
+.num{position:sticky;top:16px;display:flex;flex-direction:column;gap:6px}
+.num b{font-size:40px;font-weight:600;line-height:1}
+.num span{font-size:13px;color:var(--muted);line-height:1.4}
+.board{position:relative;min-width:0}
+.board svg{width:100%;height:auto;display:block;border:1px solid var(--pin);border-radius:6px;background:var(--bg)}
+.tags{position:relative;height:100%}
+.t{position:absolute;left:0;right:0;font-size:12px;line-height:1.35;display:flex;gap:8px;align-items:flex-start}
+.t::before{content:'';position:absolute;left:-18px;top:9px;width:16px;border-top:1px solid var(--tag)}
+.t em{font-style:normal;font-size:10px;font-weight:600;letter-spacing:.04em;color:var(--tag);border:1px solid var(--tag);border-radius:4px;padding:1px 5px;flex:none;margin-top:1px}
+.t.old em{color:var(--muted);border-color:var(--line)}
+.t.old::before{border-color:var(--line)}
+.insets{display:flex;gap:12px;margin-top:10px}
+.insets figure{margin:0;flex:1;font-size:12px;color:var(--muted);text-align:center}
+.insets svg{border:1px solid var(--pin);border-radius:6px}
+svg text{font-family:var(--ui);fill:var(--fg)}
+svg .m{fill:var(--muted)}
+/* PNG mode: one frame, edge to edge, 1600 by 1000 */
+body.shot{padding:0}
+body.shot .wrap{max-width:none;gap:0}
+body.shot .board svg{width:1600px;height:1000px;border:0;border-radius:0}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+<header>
+<h1>Avatar wireframes</h1>
+<p class="lede">The Avatar page at 1600 by 1000, desktop first, after the 19 December rulings: health of the avatar only, no energetic layers, no masks. Layout only, in grey. Colours are placeholders; the look comes from the brief. Each frame is numbered on the left. Orange tags on the right mark new elements; grey tags mark existing ones that changed. Nothing is tagged on the frame itself.</p>
+<div class="legend"><span><i style="border-color:var(--k-rel)"></i>release ring</span><span><i style="border-color:var(--k-ref)"></i>reframe ring</span><span><i style="border-color:var(--k-pra)"></i>practice ring</span><span><i style="border-color:var(--ai);background:var(--ai-soft)"></i>Source AI composed</span><span><i style="border-color:var(--accent);background:var(--accent-soft)"></i>selected or lit</span></div>
+</header>
+</div>
+<script>
+/* ---------- primitives ---------- */
+const W=1600,H=1000;
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function R(x,y,w,h,o={}){return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.rx??10}" fill="${o.fill||'none'}" stroke="${o.st||'var(--line)'}" stroke-width="${o.sw??1}"${o.dash?` stroke-dasharray="${o.dash}"`:''}${o.op!=null?` opacity="${o.op}"`:''}/>`}
+function T(x,y,t,o={}){return `<text x="${x}" y="${y}" font-size="${o.s||14}" text-anchor="${o.a||'start'}"${o.m?' class="m"':''}${o.w?` font-weight="${o.w}"`:''}${o.i?' font-style="italic"':''}${o.fill?` style="fill:${o.fill}"`:''}${o.op!=null?` opacity="${o.op}"`:''}>${esc(t)}</text>`}
+function C(cx,cy,r,o={}){return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${o.fill||'none'}" stroke="${o.st||'var(--line)'}" stroke-width="${o.sw??1.5}"${o.dash?` stroke-dasharray="${o.dash}"`:''}${o.op!=null?` opacity="${o.op}"`:''}/>`}
+function L(x1,y1,x2,y2,o={}){return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${o.st||'var(--pin)'}" stroke-width="${o.sw??1}"${o.dash?` stroke-dasharray="${o.dash}"`:''}/>`}
+/* body text placeholder: a grey bar, never a sentence */
+function bar(x,y,w,o={}){return `<rect x="${x}" y="${y}" width="${w}" height="${o.h||8}" rx="4" fill="${o.fill||'var(--soft)'}"/>`}
+function pill(x,y,w,label,o={}){const h=o.h||40;return R(x,y,w,h,{rx:h/2,fill:o.fill||'none',st:o.st||'var(--line)',sw:o.sw||1,dash:o.dash})+T(x+w/2,y+h/2+5,label,{s:o.s||14,a:'middle',w:o.w,fill:o.ink})}
+
+/* glyphs, ring not fill, drawn in a 24 box around 0,0 */
+const G={
+ crown:'<path d="M0 -9 L2.5 -2.5 L9 0 L2.5 2.5 L0 9 L-2.5 2.5 L-9 0 L-2.5 -2.5Z"/>',
+ eye:'<path d="M-10 0 Q0 -8 10 0 Q0 8 -10 0Z"/><circle r="3"/>',
+ throat:'<path d="M-9 -7 H9 V4 H-2 L-6 8 V4 H-9Z"/>',
+ heart:'<path d="M0 8 C-12 0 -8 -9 0 -4 C8 -9 12 0 0 8Z"/>',
+ solar:'<circle r="4"/><path d="M0 -10 V-7 M0 7 V10 M-10 0 H-7 M7 0 H10 M-7 -7 L-5 -5 M5 5 L7 7 M7 -7 L5 -5 M-5 5 L-7 7"/>',
+ sacral:'<path d="M-9 -3 Q-5 -7 -1 -3 T7 -3 M-9 3 Q-5 -1 -1 3 T7 3"/>',
+ root:'<path d="M-8 0 L0 -8 L8 0 V8 H-8Z"/><path d="M-2 8 V3 H2 V8"/>',
+ person:'<circle cy="-4" r="4"/><path d="M-7 8 Q0 0 7 8"/>',
+ info:'<circle r="8"/><path d="M0 -1 V4 M0 -4 V-3.5"/>',
+ pulse:'<path d="M-10 0 H-4 L-2 -6 L2 6 L4 0 H10"/>',
+ bowl:'<path d="M-9 -1 H9 Q8 8 0 8 Q-8 8 -9 -1Z"/><path d="M-3 -4 Q-1 -8 2 -5"/>',
+ dumb:'<path d="M-6 0 H6 M-9 -5 V5 M-6 -3 V3 M9 -5 V5 M6 -3 V3"/>',
+ book:'<path d="M0 -6 Q-5 -9 -10 -7 V7 Q-5 5 0 8 Q5 5 10 7 V-7 Q5 -9 0 -6Z M0 -6 V8"/>',
+ coin:'<circle r="8"/><path d="M0 -4 V4 M-3 -2 Q0 -4 3 -2 Q0 0 -3 2 Q0 4 3 2"/>',
+ mic:'<rect x="-3.5" y="-9" width="7" height="12" rx="3.5"/><path d="M-7 0 Q0 9 7 0 M0 5 V9"/>',
+ check:'<path d="M-5 0 L-1 4 L6 -4"/>',
+ x:'<path d="M-4 -4 L4 4 M4 -4 L-4 4"/>',
+ plus:'<path d="M0 -6 V6 M-6 0 H6"/>',
+ lock:'<rect x="-6" y="-1" width="12" height="9" rx="2"/><path d="M-3.5 -1 V-4 Q0 -9 3.5 -4 V-1"/>',
+ spark:'<path d="M0 -8 L1.6 -1.6 L8 0 L1.6 1.6 L0 8 L-1.6 1.6 L-8 0 L-1.6 -1.6Z"/>',
+ layers:'<path d="M0 -7 L9 -2 L0 3 L-9 -2Z M-9 2 L0 7 L9 2"/>',
+ chev:'<path d="M-5 2 L0 -3 L5 2"/>',
+ doc:'<rect x="-6" y="-8" width="12" height="16" rx="2"/><path d="M-3 -3 H3 M-3 1 H3"/>',
+ harm:'<circle r="7"/><path d="M-4 0 H4 M-2 -3 V3 M2 -3 V3"/>',
+ bound:'<circle r="8"/><circle r="4"/>',
+ chain:'<circle cy="-6" r="2"/><circle r="2"/><circle cy="6" r="2"/>',
+ loop:'<circle r="7"/><path d="M5 -8 L7 -5 L4 -4"/>',
+ ritual:'<circle r="7"/><circle r="3"/>',
+ sun:'<circle r="4"/><path d="M0 -9 V-7 M0 7 V9 M-9 0 H-7 M7 0 H9"/>',
+ search:'<circle cx="-2" cy="-2" r="5"/><path d="M2 2 L7 7"/>',
+ user:'<circle cy="-3" r="4"/><path d="M-6 8 Q0 1 6 8"/>',
+ grid:'<rect x="-7" y="-7" width="14" height="14" rx="3"/><path d="M-2 -7 V7"/>',
+};
+function g(k,x,y,o={}){return `<g transform="translate(${x},${y}) scale(${o.sc||1})" fill="none" stroke="${o.st||'var(--fg)'}" stroke-width="${o.sw||1.6}" stroke-linecap="round" stroke-linejoin="round"${o.op!=null?` opacity="${o.op}"`:''}>${G[k]}</g>`}
+function ib(x,y,r,k,o={}){return C(x,y,r,{fill:o.fill||'none',st:o.st||'var(--line)',sw:o.sw||1,dash:o.dash})+g(k,x,y,{st:o.ink||'var(--fg)',sc:o.sc||r/18,op:o.op})}
+
+/* the seven points, crown first as the real picker draws them */
+const PTS=[
+ {k:'crown',nm:'Crown',dy:-6},
+ {k:'eye',nm:'Third eye',dy:24},
+ {k:'throat',nm:'Throat',dy:74},
+ {k:'heart',nm:'Heart',dy:128},
+ {k:'solar',nm:'Solar plexus',dy:180},
+ {k:'sacral',nm:'Sacral',dy:238},
+ {k:'root',nm:'Root',dy:292},
+];
+const PI=Object.fromEntries(PTS.map((p,i)=>[p.k,i]));
+
+/* ---------- shell: the real header, three columns ---------- */
+function shell(){let s='';
+ s+=`<rect width="${W}" height="${H}" fill="var(--bg)"/>`;
+ s+=`<rect width="${W}" height="116" fill="var(--panel)"/>`+L(0,116,W,116);
+ s+=T(28,40,'atuned',{s:20,w:600,fill:'var(--accent)'});
+ s+=R(378,8,512,48,{rx:24,fill:'var(--sunk)',st:'var(--pin)'});
+ [['Quick',398,'spark'],['Discover',490,'eye'],['Play',596,'loop'],['Flow',696,'sacral'],['Embody',786,'person']].forEach(([n,x,k],i)=>{
+  if(n==='Play')s+=R(x,12,88,40,{rx:20,fill:'var(--accent-soft)',st:'var(--accent)'});
+  s+=g(k,x+16,32,{sc:.75,st:n==='Play'?'var(--accent)':'var(--muted)'})+T(x+32,37,n,{s:15,w:n==='Play'?600:400});});
+ [['Field',615],['Body',704],['Compass',785],['Avatar',880],['Energetics',986]].forEach(([n,x])=>{
+  if(n==='Avatar')s+=R(x-4,70,90,44,{rx:22,fill:'var(--accent-soft)',st:'var(--accent)'});
+  s+=C(x+8,92,6,{st:'var(--muted)',sw:1.2})+T(x+20,96,n,{s:12.5,w:n==='Avatar'?600:400});});
+ s+=R(1214,10,144,44,{rx:22,st:'var(--pin)'})+T(1232,37,'Profile',{s:14})+g('chev',1336,32,{sc:.7,st:'var(--muted)'}).replace('M-5 2 L0 -3 L5 2','M-5 -2 L0 3 L5 -2');
+ ['sun','grid','search','user'].forEach((k,i)=>s+=g(k,1389+[0,52,110,162][i],32,{sc:.75,st:'var(--muted)'}));
+ s+=R(28,134,332,848,{rx:16,fill:'var(--panel)',st:'var(--pin)'});
+ s+=R(378,134,844,848,{rx:16,fill:'var(--stage)',st:'var(--pin)'});
+ s+=R(1240,134,332,848,{rx:16,fill:'var(--panel)',st:'var(--pin)'});
+ return s}
+
+/* section header box, as the real rails draw Point, Mask, Summary */
+function secHead(x,y,label,k,o={}){return R(x,y,295,44,{rx:10,fill:o.fill||'var(--panel)',st:'var(--accent)',sw:1})+g(k,x+21,y+22,{sc:.7,st:'var(--accent)'})+T(x+38,y+27,label,{s:13,w:600,fill:'var(--accent)'})+g('chev',x+273,y+22,{sc:.7,st:'var(--accent)'})}
+function stat(x,y,w,label,val,o={}){return R(x,y,w,76,{rx:10,fill:o.fill||'none',st:o.st||'var(--line)',sw:o.sw||1})+T(x+w/2,y+25,label,{s:12,a:'middle',m:1})+T(x+w/2,y+56,val,{s:o.vs||20,a:'middle',w:600,fill:o.ink})}
+
+/* ---------- left rail ---------- */
+function pointPicker(sel,o={}){let s='';const pos=[[68,231],[118,231],[168,231],[218,231],[268,231],[318,231],[68,281]];
+ PTS.forEach((p,i)=>{const [x,y]=pos[i];const on=p.k===sel;const lv=o.levels?o.levels[i]:0;
+  s+=C(x,y,22,{fill:on?'var(--accent-soft)':'var(--panel)',st:on?'var(--accent)':'var(--line)',sw:on?2:1,dash:o.blank?'3 4':null});
+  s+=g(p.k,x,y,{sc:.85,st:on?'var(--accent)':'var(--fg)',op:o.blank?.45:1});
+  if(o.rings&&o.rings[p.k])o.rings[p.k].forEach((kd,j)=>s+=C(x+16-j*9,y-20,4.5,{fill:'var(--panel)',st:`var(--k-${kd})`,sw:2}));
+ });return s}
+function pointBlock(sel,vals,o={}){let s='';const p=PTS[PI[sel]];
+ s+=secHead(46,151,'Point','crown');
+ s+=pointPicker(sel,o);
+ s+=ib(66,342,20,p.k,{st:'var(--line)'});
+ s+=T(98,348,p.nm,{s:16,w:600})+g('info',319,342,{sc:1,st:'var(--muted)'});
+ const hi=o.hi||{};
+ s+=stat(46,380,93,'Charge',vals[0],hi[0]||{})+stat(147,380,93,'Cleared',vals[1],hi[1]||{})+stat(248,380,93,'Held',vals[2],hi[2]||{});
+ return s}
+function leftDefault(sel,vals,o={}){let s=pointBlock(sel,vals,o);
+ let y=470;
+ if(o.ritRow){s+=o.ritRow;y+=58;}
+ s+=pill(46,y,295,'Open in the Field',{h:44});s+=C(116,y+22,6,{st:'var(--fg)'});
+ y+=70;
+ s+=T(46,y,'To release',{s:15,w:600});
+ s+=R(46,y+16,295,o.relH||96,{rx:10,fill:'var(--sunk)',st:'var(--line)'});
+ if(o.relText)s+=bar(62,y+38,230)+bar(62,y+56,160);
+ y+=16+(o.relH||96)+22;
+ s+=R(46,y,295,64,{rx:12,st:'var(--line)'})+R(60,y+12,128,40,{rx:20,fill:'var(--panel)',st:'var(--line)'})+T(124,y+37,'Your story',{s:14,a:'middle'})+T(256,y+37,'Intake questions',{s:14,a:'middle',m:1});
+ y+=86;
+ s+=summary(y,o.sum||['\u2013','\u2013','\u2013'],o.sumHi);
+ return s}
+function summary(y,v,hi){hi=hi||{};let s=secHead(46,y,'Summary','grid');
+ y+=56;s+=stat(46,y,93,'Whole',v[0],hi[0]||{})+stat(147,y,93,'Held',v[1],hi[1]||{})+stat(248,y,93,'CQ',v[2],hi[2]||{});return s}
+
+/* ---------- right rail: Insight ---------- */
+function insightHead(){return R(1258,151,295,58,{rx:10,fill:'var(--panel)',st:'var(--pin)'})+g('doc',1284,180,{sc:.8,st:'var(--muted)'})+T(1302,186,'Insight',{s:17,w:600})+C(1476,180,21)+C(1524,180,21)+C(1468,180,6)+C(1480,180,6)+C(1524,180,2,{fill:'var(--fg)'})+L(1272,220,1538,220)}
+function aiCard(y,ptk,lines,o={}){let s='';const h=o.h||(86+lines.length*23+60+42+34);
+ s+=R(1274,y,264,h,{rx:12,fill:'var(--panel)',st:'var(--pin)'});
+ s+=R(1290,y+16,232,h-32,{rx:10,fill:'var(--ai-soft)',st:'var(--ai)',sw:1});
+ s+=g('spark',1312,y+46,{sc:.8,st:'var(--ai)'})+T(1330,y+51,'Source AI',{s:13,w:600,fill:'var(--ai)'});
+ if(ptk){const nm=PTS[PI[ptk]].nm;s+=g(ptk,1506-nm.length*6.4-12,y+46,{sc:.6,st:'var(--muted)'})+T(1506,y+51,nm,{s:12,m:1,a:'end'});}
+ lines.forEach((l,i)=>s+=T(1308,y+86+i*23,l,{s:15,i:1,fill:'var(--ai)'}));
+ const by=y+86+lines.length*23;
+ s+=R(1306,by,200,46,{rx:8,fill:'var(--panel)',st:'var(--line)'});
+ s+=pill(1306,by+60,86,'Answer',{h:42,fill:'var(--accent)',st:'var(--accent)',ink:'var(--panel)',w:600})+pill(1402,by+60,66,'Pass',{h:42});
+ return s}
+function chain(){return L(1258,850,1554,850)+g('chain',1282,866,{sc:.8,st:'var(--muted)'})+T(1298,871,'Chain',{s:13,m:1})+C(1285,910,9)+bar(1314,902,190)+bar(1314,920,120)+L(1285,930,1285,972,{st:'var(--line)'})+T(1308,962,'53%',{s:11,w:600,fill:'var(--accent)'})+C(1517,958,8,{dash:'2 3'})}
+function rightDefault(ptk,q){return insightHead()+aiCard(238,ptk,q)+chain()}
+function rightBlank(){let s=insightHead()+T(1274,250,'Where to start',{s:12,w:600,m:1});
+ ['Write what happened','Read nine sentences','Go year by year','Say who you are becoming'].forEach((n,i)=>{const y=264+i*84;s+=R(1274,y,264,72,{rx:10,st:'var(--line)'})+T(1290,y+28,n,{s:14,w:600})+bar(1290,y+44,170)});
+ s+=aiCard(612,'root',['Think of the last night','you lay awake over','money. What did your','body do?'],{h:330});return s}
+
+/* ---------- centre: stage ---------- */
+function stageTop(o={}){let s='';
+ [['Harmonics',657,'harm'],['Boundary',815,'bound']].forEach(([n,x,k])=>{s+=C(x+22,276,22,{fill:'var(--panel)',st:'var(--line)'})+g(k,x+22,276,{sc:.85})+T(x+54,282,n,{s:15})});
+ return s}
+const FX=560,FT=366; /* figure centre x, top */
+function figure(cx,top,o={}){const st=o.st||'var(--line)',op=o.op??1;let s=`<g opacity="${op}">`;
+ s+=C(cx,top+34,30,{st,sw:2});
+ s+=`<path d="M${cx-62} ${top+100} Q${cx-70} ${top+90} ${cx-30} ${top+84} L${cx+30} ${top+84} Q${cx+70} ${top+90} ${cx+62} ${top+100} L${cx+78} ${top+260} L${cx+50} ${top+262} L${cx+44} ${top+160} L${cx+36} ${top+300} L${cx+44} ${top+470} L${cx+10} ${top+470} L${cx} ${top+330} L${cx-10} ${top+470} L${cx-44} ${top+470} L${cx-36} ${top+300} L${cx-44} ${top+160} L${cx-50} ${top+262} L${cx-78} ${top+260} Z" fill="var(--panel)" fill-opacity=".55" stroke="${st}" stroke-width="2" stroke-linejoin="round"/>`;
+ s+=L(cx,top+66,cx,top+330,{st,sw:1.5,dash:'3 6'});
+ return s+'</g>'}
+/* a point on the figure: lvl 0..1 is how clear it is. Brighter as it clears. */
+function fpoint(cx,top,p,lvl,o={}){const y=top+p.dy;let s='';
+ if(o.blank)return C(cx,y,11,{fill:'var(--panel)',st:'var(--line)',dash:'3 4'});
+ if(lvl>0)s+=C(cx,y,11+lvl*16,{fill:'var(--accent)',st:'none',op:.08+lvl*.22});
+ s+=C(cx,y,11,{fill:'var(--panel)',st:'var(--accent)',sw:1.5+lvl*1.5});
+ s+=C(cx,y,7,{fill:'var(--accent)',st:'none',op:.12+lvl*.78});
+ return s}
+function figPoints(cx,top,levels,o={}){let s='';PTS.forEach((p,i)=>s+=fpoint(cx,top,p,levels?levels[i]:0,{blank:!levels}));
+ if(o.rings)Object.entries(o.rings).forEach(([k,list])=>{const y=top+PTS[PI[k]].dy;list.forEach((kd,j)=>s+=C(cx+30+j*15,y,5.5,{fill:'var(--panel)',st:`var(--k-${kd})`,sw:2.2}))});
+ return s}
+/* the Field's six moves, lent, as today; the Layers ring above them is gone */
+function sixMoves(x,y0){let s='';for(let i=0;i<6;i++){const y=y0+i*52;s+=C(x,y,19,{fill:'var(--panel)',st:'var(--line)'})+C(x,y,6,{st:'var(--muted)'})+C(x+17,y+15,6,{fill:'var(--panel)',st:'var(--line)'})+L(x+14,y+15,x+20,y+15,{st:'var(--muted)'})}return s}
+
+/* trait tiles: symbol, name, the point it sits on. Left justified, pin line between */
+const TRAITS=[
+ {k:'pulse',nm:'Healthy',pt:'root'},
+ {k:'bowl',nm:'Eats healthy',pt:'sacral'},
+ {k:'dumb',nm:'Fit',pt:'solar'},
+ {k:'book',nm:'Reads a book a month',pt:'eye'},
+ {k:'coin',nm:'Saves money',pt:'root'},
+];
+const TX=860,TW=322;
+function traitHead(y,label){return g('person',TX+12,y,{sc:.85,st:'var(--fg)'})+T(TX+32,y+6,label||'Who you are becoming',{s:17,w:600})}
+function traitTile(y,t,o={}){let s='';const h=o.h||62;
+ s+=R(TX,y,TW,h,{rx:11,fill:o.fill||'var(--panel)',st:o.st||'var(--line)',sw:o.sw||1,dash:o.dash,op:o.op});
+ s+=ib(TX+30,y+h/2,17,t.k,{fill:'none',st:o.ist||'var(--line)',ink:o.ink||'var(--fg)',op:o.op});
+ s+=T(TX+58,y+h/2+5,t.nm,{s:15,w:600,op:o.op});
+ if(!o.noPt)s+=ib(TX+TW-30,y+h/2,14,t.pt,{st:'var(--line)',ink:'var(--muted)',op:o.op});
+ return s}
+function traitCol(y0,o={}){let s=traitHead(y0);let y=y0+28;
+ TRAITS.forEach((t,i)=>{s+=traitTile(y,t,(o.per&&o.per[i])||{});if(o.after&&o.after[i])s+=o.after[i](y);y+=62+(o.gap?o.gap[i]||14:14)});
+ if(!o.noAdd){s+=R(TX,y,TW,48,{rx:24,st:'var(--line)',dash:'4 4'})+g('plus',TX+28,y+24,{sc:.9,st:'var(--muted)'})+T(TX+48,y+29,'Add to your avatar',{s:14,m:1});}
+ return s}
+function toast(text,act){const w=380,x=800-w/2,y=896;return R(x,y,w,50,{rx:12,fill:'var(--panel)',st:'var(--pin)'})+T(x+18,y+30,text,{s:14})+T(x+w-24,y+30,act||'Log',{s:13,a:'end',m:1})}
+function hover(x,y,head,o={}){const w=o.w||220,h=o.h||64;return R(x,y,w,h,{rx:10,fill:'var(--panel)',st:'var(--fg)',sw:1})+T(x+14,y+26,head,{s:14,w:600})+(o.line?T(x+14,y+48,o.line,{s:13,m:1}):bar(x+14,y+40,w-60))}
+
+const LV=[.85,.35,.6,.2,.3,.45,.15]; /* example clear levels, crown to root */
+const RINGS={root:['pra','rel'],sacral:['pra'],solar:['pra','ref'],eye:['pra','pra','rel']};
+
+/* ---------- frames ---------- */
+const F=[];
+/* 1 blank new avatar */
+F.push({title:'Blank new avatar',note:'Nothing entered. Points dashed. One door into the avatar.',
+ tags:[[200,'Masks section removed from the left rail','old'],[268,'Point picker, new names on hover: Root to Crown','old'],[290,'Layers ring removed from the stage','old'],[380,'Mask hero removed; this space now holds the avatar','old'],[470,'Door: say who you want to be','new'],[900,'Summary: Lead (a mask) becomes CQ','old']],
+ svg(){let s=shell();
+  s+=leftDefault('root',['\u2013','\u2013','\u2013'],{blank:1});
+  s+=stageTop()+figure(FX,FT)+figPoints(FX,FT,null)+sixMoves(760,420);
+  s+=traitHead(410);
+  s+=R(TX,440,TW,150,{rx:14,st:'var(--line)',dash:'4 4'})+ib(TX+44,490,24,'person',{st:'var(--line)'})+T(TX+80,486,'Who do you want to be?',{s:17,w:600})+bar(TX+80,500,150);
+  s+=pill(TX+24,536,150,'Say it',{h:40,fill:'var(--accent)',st:'var(--accent)',ink:'var(--panel)',w:600})+ib(TX+196,556,20,'mic',{st:'var(--line)'});
+  s+=rightBlank();return s}});
+/* 2 loaded */
+F.push({title:'Loaded avatar',note:'Seven points at different clear levels: brighter as each clears. Hover on a point gives its name and meaning.',
+ tags:[[390,'Points glow by how clear they are','new'],[405,'Trait tiles: symbol, name, the point it sits on','new'],[452,'Hover: point name and meaning, never printed','new'],[900,'Whole as a number, CQ beside it','old']],
+ svg(){let s=shell();
+  s+=leftDefault('heart',['4%','\u2013','0'],{relText:1,levels:LV,sum:['9%','0','62']});
+  s+=stageTop()+figure(FX,FT)+figPoints(FX,FT,LV)+sixMoves(760,420);
+  s+=hover(384,FT+PTS[3].dy-32,'Heart',{line:'Compassion and love',w:162});
+  s+=traitCol(392);
+  s+=rightDefault('heart',['Think of a day someone','close stopped talking','to you. What did your','body do?']);return s}});
+/* 3 after a release */
+F.push({title:'The moment after a release',note:'The solar plexus flashes once from before to after. The tiles that moved are lit. The status line says what landed.',
+ tags:[[400,'Cleared tile lit when it moves','new'],[546,'The point flashes once, then rests brighter','new'],[603,'Trait on that point lit with it','new'],[920,'Status line, as the existing toast','old'],[870,'Whole tile lit when it moves','new']],
+ svg(){let s=shell();
+  const lv=LV.slice();lv[4]=.65;
+  s+=leftDefault('solar',['2%','14%','0'],{relText:1,levels:lv,sum:['11%','0','63'],hi:{1:{st:'var(--accent)',sw:2,fill:'var(--accent-soft)'}},sumHi:{0:{st:'var(--accent)',sw:2,fill:'var(--accent-soft)'}}});
+  s+=stageTop()+figure(FX,FT)+figPoints(FX,FT,lv)+sixMoves(760,420);
+  const y=FT+PTS[4].dy;
+  [34,50,66].forEach((r,i)=>s+=C(FX,y,r,{st:'var(--accent)',sw:2.5-i*.6,op:.75-i*.22,dash:i?'4 6':null}));
+  s+=traitCol(392,{per:{2:{st:'var(--accent)',sw:2,fill:'var(--accent-soft)'}}});
+  s+=toast('Released. Solar plexus cleared to 14%.','Log');
+  s+=rightDefault('solar',['What did the release','leave behind in your','belly?']);return s},
+ insets(){const one=(lv,flash)=>{let s=`<svg viewBox="0 0 160 120" width="160" height="120"><rect width="160" height="120" fill="var(--stage)"/>`;s+=fpoint(80,60-PTS[4].dy,PTS[4],lv);if(flash)[24,36,48].forEach((r,i)=>s+=C(80,60,r,{st:'var(--accent)',sw:2.5-i*.6,op:.75-i*.22,dash:i?'4 6':null}));return s+'</svg>'};
+  return `<div class="insets"><figure>${one(.2,0)}<figcaption>Before</figcaption></figure><figure>${one(.65,1)}<figcaption>Flash, once</figcaption></figure><figure>${one(.65,0)}<figcaption>After, at rest</figcaption></figure></div>`}});
+/* 4 ideal self intake */
+F.push({title:'Ideal self intake',note:'The person says who they want to be. Source AI proposes traits, each on a point. The person keeps or drops each one.',
+ tags:[[290,'Intake takes the stage, as Boundary does','new'],[370,'Their own words, typed or spoken','new'],[470,'Proposed traits in the Source AI mark','new'],[560,'Kept traits turn solid','new'],[840,'Commit: the existing Add to your avatar','old'],[300,'Source AI asks one question','old']],
+ svg(){let s=shell();
+  s+=leftDefault('root',['\u2013','\u2013','\u2013'],{blank:1});
+  s+=ib(430,190,22,'person',{st:'var(--line)'})+T(466,197,'Who do you want to be?',{s:22,w:600});
+  s+=pill(1076,170,120,'Back',{h:40});
+  s+=R(410,236,780,110,{rx:14,fill:'var(--panel)',st:'var(--line)'});
+  s+=T(432,276,'I want to be healthy, eat well and be fit. Read a book a month.',{s:17});
+  s+=T(432,304,'And save my money.',{s:17});
+  s+=ib(1150,310,20,'mic',{st:'var(--accent)',ink:'var(--accent)'});
+  s+=g('spark',428,394,{sc:.8,st:'var(--ai)'})+T(446,399,'Your avatar',{s:17,w:600});
+  const X0=410,CW=380,CH=78;
+  TRAITS.forEach((t,i)=>{const x=X0+(i%2)*(CW+20),y=420+Math.floor(i/2)*(CH+18);const kept=i<2;
+   s+=R(x,y,CW,CH,{rx:12,fill:kept?'var(--panel)':'var(--ai-soft)',st:kept?'var(--line)':'var(--ai)',dash:kept?null:'5 4'});
+   s+=ib(x+36,y+CH/2,20,t.k,{st:kept?'var(--line)':'var(--ai)',ink:kept?'var(--fg)':'var(--ai)'});
+   s+=T(x+68,y+CH/2+5,t.nm,{s:16,w:600});
+   s+=ib(x+54,y+CH/2+16,10,t.pt,{fill:'var(--panel)',st:'var(--line)',ink:'var(--muted)',sc:.5});
+   if(kept)s+=ib(x+CW-36,y+CH/2,18,'check',{fill:'var(--accent-soft)',st:'var(--accent)',ink:'var(--accent)'});
+   else s+=ib(x+CW-80,y+CH/2,18,'check',{st:'var(--line)'})+ib(x+CW-36,y+CH/2,18,'x',{st:'var(--line)'});
+  });
+  s+=R(X0+CW+20,420+2*(CH+18),CW,CH,{rx:12,st:'var(--line)',dash:'4 4'})+g('plus',X0+CW+56,420+2*(CH+18)+CH/2,{sc:.9,st:'var(--muted)'})+T(X0+CW+80,420+2*(CH+18)+CH/2+5,'Add a trait',{s:15,m:1});
+  s+=pill(670,820,260,'Add to your avatar',{h:48,fill:'var(--accent)',st:'var(--accent)',ink:'var(--panel)',w:600});
+  s+=insightHead()+aiCard(238,null,['Healthy how? Sleep,','food or moving','your body?'])+chain();return s}});
+/* 5 trait to ritual */
+F.push({title:'A trait becomes its rituals',note:'One trait opened. Its behaviours become ritual steps, each a ring by kind. The rings sit beside the point; pressing one opens that ritual.',
+ tags:[[255,'Rings on the picker, one per ritual','new'],[392,'Rings beside each point on the figure','new'],[340,'Hover on a ring: the ritual name, press opens it','new'],[530,'Ritual rows on the point, under the tiles','new'],[455,'Opened trait: behaviours by kind','new'],[660,'Keep or drop each proposed behaviour','new'],[790,'Opens the Ritual page with these steps','new']],
+ svg(){let s=shell();
+  const row=(()=>{let r='';[['pra',0],['pra',1],['rel',2]].forEach(([k,i])=>r+=C(62+i*30,494,9,{fill:'var(--panel)',st:`var(--k-${k})`,sw:2.4}));r+=T(156,499,'3',{s:13,w:600,m:1});return r})();
+  s+=leftDefault('eye',['6%','22%','1'],{relText:1,levels:LV,rings:RINGS,ritRow:row,sum:['9%','1','62']});
+  s+=stageTop()+figure(FX,FT)+figPoints(FX,FT,LV,{rings:RINGS})+sixMoves(760,420);
+  const ey=FT+PTS[1].dy;
+  s+=C(FX+30,ey,10,{st:'var(--fg)',sw:1.5});
+  s+=hover(FX+44,ey-96,'Read 20 pages before bed',{line:'Practice. Press to open',w:230});
+  s+=traitHead(410,'Reads a book a month').replace(G.person,G.book);
+  s+=g('eye',TX+TW-14,410,{sc:.7,st:'var(--muted)'});
+  const B=[['pra','Read 20 pages before bed',1],['pra','Phone out of the bedroom at 9',1],['rel','I never finish things',1],['ref','Reading is rest',0]];
+  B.forEach(([k,n,kept],i)=>{const y=440+i*66;const ai=!kept;
+   s+=R(TX,y,TW,56,{rx:10,fill:ai?'var(--ai-soft)':'var(--panel)',st:ai?'var(--ai)':'var(--line)',dash:ai?'5 4':null});
+   s+=C(TX+26,y+28,9,{fill:'var(--panel)',st:`var(--k-${k})`,sw:2.4});
+   s+=T(TX+48,y+33,n,{s:14,w:600});
+   s+=kept?ib(TX+TW-26,y+28,14,'check',{fill:'var(--accent-soft)',st:'var(--accent)',ink:'var(--accent)'}):(ib(TX+TW-62,y+28,14,'check',{st:'var(--line)'})+ib(TX+TW-26,y+28,14,'x',{st:'var(--line)'}));});
+  s+=L(TX,722,TX+TW,722);
+  s+=pill(TX,744,TW,'Open in Ritual',{h:46,fill:'var(--accent)',st:'var(--accent)',ink:'var(--panel)',w:600});
+  s+=rightDefault('eye',['Which night this week','did the book stay','closed? What did your','body do?']);return s}});
+/* 6 loop ring */
+F.push({title:'The loop, today',note:'The rail scrolled to Summary. Discover, play, flow, embody as one closed ring. Today: a story written and a ritual done.',
+ tags:[[200,'Summary: Whole, Held, CQ','old'],[400,'Loop ring: a circle, never a list','new'],[330,'Lit: done today','new'],[460,'Dashed: not yet today','new'],[600,'Point tags, with the new point names','old'],[700,'Potential slider, unchanged','old']],
+ svg(){let s=shell();
+  s+=summary(151,['9%','0','62']);
+  const cx=194,cy=410,r=92;
+  const Q=[['Discover',1,-90],['Play',0,0],['Flow',1,90],['Embody',0,180]];
+  const arc=(a0,a1,rr)=>{const p=a=>[cx+rr*Math.cos(a*Math.PI/180),cy+rr*Math.sin(a*Math.PI/180)];const [x0,y0]=p(a0),[x1,y1]=p(a1);return `M${x0.toFixed(1)} ${y0.toFixed(1)} A${rr} ${rr} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`};
+  Q.forEach(([n,on,a],i)=>{const a0=a-45+5,a1=a+45-5;
+   s+=`<path d="${arc(a0,a1,r)}" fill="none" stroke="${on?'var(--accent)':'var(--line)'}" stroke-width="${on?10:3}" stroke-linecap="round"${on?'':' stroke-dasharray="2 7"'}/>`;
+   const lx=cx+(r+0)*Math.cos(a*Math.PI/180),ly=cy+(r+0)*Math.sin(a*Math.PI/180);
+   s+=C(lx,ly,15,{fill:on?'var(--accent-soft)':'var(--panel)',st:on?'var(--accent)':'var(--line)',sw:on?2:1});
+   s+=g(['eye','loop','sacral','person'][i],lx,ly,{sc:.6,st:on?'var(--accent)':'var(--muted)'});
+   const tx=cx+(r-52)*Math.cos(a*Math.PI/180),ty=cy+(r-38)*Math.sin(a*Math.PI/180)+5;
+   s+=T(tx,ty,n,{s:13,a:'middle',w:on?600:400,fill:on?'var(--accent)':null,m:on?0:1});});
+  s+=L(46,540,341,540);
+  s+=R(46,560,250,42,{rx:21,fill:'var(--panel)',st:'var(--line)'})+g('throat',68,581,{sc:.6,st:'var(--accent)'})+T(82,586,'Throat',{s:13,w:600,fill:'var(--accent)'})+pill(138,566,70,'Disgust',{h:30,s:12,st:'none'})+pill(212,566,78,'Acceptance',{h:30,s:12,st:'none'});
+  s+=R(46,612,180,42,{rx:21,fill:'var(--panel)',st:'var(--line)'})+g('heart',68,633,{sc:.6,st:'var(--accent)'})+T(82,638,'Heart',{s:13,w:600,fill:'var(--accent)'})+pill(128,618,44,'Sad',{h:30,s:12,st:'none'})+pill(172,618,52,'Happy',{h:30,s:12,st:'none'});
+  s+=R(46,676,295,138,{rx:12,st:'var(--line)'})+T(62,706,'Potential',{s:14,w:600})+bar(140,700,110)+C(314,702,9)+L(70,742,320,742,{st:'var(--line)',sw:3})+C(70,742,7,{fill:'var(--accent)',st:'none'});
+  for(let i=0;i<=10;i++)s+=T(68+i*25.2,776,String(i*10),{s:10,a:'middle',m:1});
+  s+=L(46,836,341,836);
+  s+=stageTop()+figure(FX,FT)+figPoints(FX,FT,LV,{rings:RINGS})+sixMoves(760,420)+traitCol(392);
+  s+=rightDefault('heart',['Think of a day someone','close stopped talking','to you. What did your','body do?']);return s},
+ insets(){return ''}});
+/* 7 sniffer */
+F.push({title:'What blocks the avatar',note:'The sniffer raises the patterns keeping the avatar from its best. Each one shows against the trait it blocks and leads the release queue.',
+ tags:[[156,'Release and Become switch, unchanged','old'],[300,'Release first: ordered by what blocks the avatar','old'],[330,'Each row carries the trait it blocks','new'],[520,'Pattern chips under the trait they block','new'],[560,'Pin line joins chip to trait','new'],[620,'Blocked point marked on the figure','new']],
+ svg(){let s=shell();
+  s+=R(46,135,295,46,{rx:10,fill:'var(--panel)',st:'var(--pin)'})+ib(74,158,15,'person',{fill:'var(--accent-soft)',st:'var(--accent)',ink:'var(--accent)'})+T(97,163,'Release',{s:13,w:600,fill:'var(--accent)'})+ib(178,158,15,'chev',{st:'var(--line)'})+T(201,163,'Become',{s:13});
+  s+=R(46,206,295,560,{rx:12,fill:'var(--sunk)',st:'var(--line)'})+T(64,236,'Release first',{s:12,w:600,m:1});
+  const P=[['Excuse','coin','rel'],['Co-dependency','coin','rel'],['Delusion','dumb','rel'],['Avoidance','book','rel'],['Lying','pulse','rel'],['Deceit','bowl','rel']];
+  P.forEach(([n,tk],i)=>{const y=252+i*82;
+   s+=R(64,y,259,68,{rx:34,fill:'var(--panel)',st:'var(--line)'})+C(98,y+34,20,{st:'var(--line)'})+C(98,y+34,7,{st:'var(--muted)'});
+   s+=T(128,y+30,n,{s:15,w:600})+bar(128,y+42,60);
+   s+=ib(296,y+34,14,tk,{st:'var(--tag)',ink:'var(--fg)'});});
+  s+=pill(46,790,295,'Release first',{h:44,fill:'var(--accent)',st:'var(--accent)',ink:'var(--panel)',w:600});
+  const lv=LV;
+  s+=stageTop()+figure(FX,FT)+figPoints(FX,FT,lv)+sixMoves(760,420);
+  /* blocked marks on root and solar: a hatched notch */
+  ['root','solar'].forEach(k=>{const y=FT+PTS[PI[k]].dy;s+=`<path d="M${FX-22} ${y-12} L${FX-32} ${y} L${FX-22} ${y+12}" fill="none" stroke="var(--k-rel)" stroke-width="2.4"/>`});
+  const chips={2:['Delusion'],3:['Avoidance'],4:['Excuse','Co-dependency']};
+  let y=420;s+=traitHead(392);
+  TRAITS.forEach((t,i)=>{s+=traitTile(y,t);let h=62;
+   if(chips[i]){let cx=TX+58;s+=L(TX+30,y+62,TX+30,y+86,{st:'var(--pin)'});chips[i].forEach(c=>{const w=c.length*8+40;s+=L(TX+30,y+86,cx,y+86,{st:'var(--pin)'})+R(cx,y+72,w,28,{rx:14,fill:'var(--panel)',st:'var(--k-rel)'})+C(cx+15,y+86,5,{st:'var(--k-rel)',sw:2})+T(cx+27,y+91,c,{s:13,w:600});cx+=w+10});h=108}
+   y+=h+10;});
+  s+=rightDefault('root',['Think of the last night','you lay awake over','money. What did your','body do?']);return s}});
+/* 8 complete and past versions */
+F.push({title:'A Complete avatar, kept',note:'After Complete, a blank new avatar opens. The finished one stays read only under its name and date, opened from the versions list.',
+ tags:[[160,'Monthly look: Still true, I changed it, Complete','old'],[290,'Versions list: now, then each kept one','new'],[330,'The kept one opened, read only','new'],[205,'Read only band with the version name and date','new'],[420,'All points at rest, nothing to press','new'],[760,'Traits kept as they were, no add','new']],
+ svg(){let s=shell();
+  s+=R(46,151,295,94,{rx:12,st:'var(--line)'})+T(62,178,'This month',{s:13,w:600,m:1})+pill(62,192,76,'Still true',{h:36,s:12.5})+pill(144,192,94,'I changed it',{h:36,s:12.5})+pill(244,192,80,'Complete',{h:36,s:12.5,st:'var(--accent)',ink:'var(--accent)',w:600});
+  s+=secHead(46,266,'Versions','doc');
+  const V=[['Now','19 Dec',0,'person'],['The steady one','19 Nov to 19 Dec',1,'lock'],['First draft','2 Oct to 19 Nov',0,'lock']];
+  V.forEach(([n,d,on,k],i)=>{const y=326+i*74;s+=R(46,y,295,62,{rx:11,fill:on?'var(--accent-soft)':'var(--panel)',st:on?'var(--accent)':'var(--line)',sw:on?2:1})+ib(76,y+31,16,k,{st:on?'var(--accent)':'var(--line)',ink:on?'var(--accent)':'var(--fg)'})+T(104,y+28,n,{s:15,w:600})+T(104,y+47,d,{s:12,m:1});});
+  s+=L(46,566,341,566);
+  s+=summary(588,['100%','0','100']);
+  s+=R(398,152,804,62,{rx:12,fill:'var(--panel)',st:'var(--line)'})+ib(430,183,17,'lock',{st:'var(--line)'})+T(460,189,'The steady one',{s:16,w:600})+T(590,189,'19 November to 19 December',{s:16,m:1})+pill(1050,163,136,'Back to now',{h:40});
+  const full=[1,1,1,1,1,1,1];
+  s+=figure(FX,FT,{op:.85})+figPoints(FX,FT,full);
+  s+=traitCol(392,{noAdd:1,per:[0,1,2,3,4].map(()=>({fill:'var(--sunk)'})),after:[0,1,2,3,4].map(()=>y=>ib(TX+TW-66,y+31,12,'check',{fill:'var(--accent-soft)',st:'var(--accent)',ink:'var(--accent)'}))});
+  s+=rightBlank();return s}});
+
+/* ---------- mount ---------- */
+const P=new URLSearchParams(location.search);const only=P.get('frame');
+const wrap=document.getElementById('wrap');
+if(only){document.body.classList.add('shot');wrap.innerHTML='';}
+F.forEach((f,i)=>{const n=i+1;if(only&&+only!==n)return;
+ const svg=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Avatar wireframe, frame ${n}">${f.svg()}</svg>`;
+ const el=document.createElement('section');
+ if(only){el.innerHTML=`<div class="board">${svg}</div>`;wrap.appendChild(el);return}
+ el.className='fr';el.id='f'+n;
+ const tags=f.tags.slice().sort((a,b)=>a[0]-b[0]).map(([y,t,k])=>`<div class="t ${k==='old'?'old':''}" data-y="${y}"><em>${k==='old'?'CHANGED':'NEW'}</em><span>${esc(t)}</span></div>`).join('');
+ el.innerHTML=`<div class="num"><b>${n}</b><span>${esc(f.title)}</span><span>${esc(f.note)}</span></div><div class="board">${svg}${f.insets?f.insets():''}</div><div class="tags" style="aspect-ratio:auto">${tags}</div>`;
+ wrap.appendChild(el);
+ /* the tag column matches the frame's drawn height */
+ const fit=()=>{const h=el.querySelector('.board svg').getBoundingClientRect().height;const col=el.querySelector('.tags');col.style.height=h+'px';
+  /* each tag sits at the height of what it names; a tag never overlaps the one above it */
+  let floor=0;col.querySelectorAll('.t').forEach(t=>{let top=Math.max(+t.dataset.y/H*h-9,floor);t.style.top=top+'px';floor=top+t.offsetHeight+8})};
+ requestAnimationFrame(fit);addEventListener('resize',fit);
+});
+</script>
+</body>
+</html>
