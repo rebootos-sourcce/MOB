@@ -3716,6 +3716,11 @@ function srcPlaceAnswer(keys){
    voice still capturing, another line that owns the turn, and the line
    check this page reads every line through. */
 var SRC_THREADS=null;
+/* Source AI's own line before the person's newest turn ended on a question */
+function srcThreadsLastQ(){
+ var i=SRC_CHAT.length-1; while(i>=0&&SRC_CHAT[i].w!=='me')i--;
+ for(i--;i>=0;i--)if(SRC_CHAT[i].w==='src')return /\?\s*$/.test(SRC_CHAT[i].q||'');
+ return false;}
 function srcThreadsNow(turn,r,quiet,plan,talk,said,good){
  var turns=SRC_CHAT.filter(function(x){return x.w==='me';}).map(function(x){return x.t;});
  var own=/^(clar|place|reflect|q|ask|act|open|pass|vent)\|?/.test(r.key||'');
@@ -3725,6 +3730,7 @@ function srcThreadsNow(turn,r,quiet,plan,talk,said,good){
   act:!!turn.act&&turn.act!=='decline_question',
   ask:turn.move==='ask'||!!SRC_CPRESS||!!turn.reflection||!!turn.history||own||!!good,
   mid:!!(ST_LISTEN&&ST_LIVE&&String(ST_LIVE).trim()),
+  lastQ:srcThreadsLastQ(),
   model:!!(STV.chat&&SRC_MODEL.recoveryReady&&srcConversationRoute('journal','',{facts:srcModelRowFacts(turn,null)}).modelEligible),
   asked:said||[],
   vet:function(line){return srcLineOk(line,talk)&&(!srcJournalActive(plan,turn)||srcJournalReplyAllowed(line,plan));}});

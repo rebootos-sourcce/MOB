@@ -40659,7 +40659,9 @@ function threadCopy(s){return {n:s.n, key:s.key, cur:s.cur?{id:s.cur.id, step:s.
 function threadRow(id){for(var i=0;i<QBANK.length;i++)if(QBANK[i].id===id)return QBANK[i]; return null;}
 
 /* ONE TURN. Pure. See the head of this file. o: {safe, vent, listen,
-   passed, skip, act, ask, model, mid, vet, asked, heard}. model is a turn
+   passed, skip, act, ask, model, mid, lastQ, vet, asked, heard}. lastQ is
+   true when Source AI's own last line was a question: nothing is asked on
+   that turn, so two questions never run back to back. model is a turn
    the written-reply model's recovery route writes whole: no thread is
    pulled into it and an open one closes */
 function threadStep(state,turns,o){
@@ -40698,6 +40700,10 @@ function threadStep(state,turns,o){
    st.dropped.push(cur.id); st.cur=null; st.last=n; if(how==='no')st.noAt=n;
    return threadOut(st,'drop','',cur,0,how);}
   if(said>THREAD_SAID)st.deep=true;
+  /* Source AI's own last line was a question: two in a row is an
+     interview, so this turn is listened to and the followup waits for the
+     next turn the person stays on it */
+  if(o.lastQ)return threadOut(st,'none','',cur,0,'heard, one question at a time');
   if(cur.followup&&threadVet(cur.followup,turns,o)){
    st.cur.step=1; st.cur.line=cur.followup; st.cur.at=n; st.last=n; st.said.push(cur.followup);
    return threadOut(st,'follow',cur.followup,cur,1,'answered');}
@@ -40707,6 +40713,7 @@ function threadStep(state,turns,o){
  if(isNo){st.noAt=n; return threadOut(st,'none','',null,0,'a no');}
  if(threadQuiet(o,last))return threadOut(st,'none','',null,0,'quiet');
  if(threadMid(o,last))return threadOut(st,'none','',null,0,'mid answer');
+ if(o.lastQ)return threadOut(st,'none','',null,0,'after a question');
  if(n<THREAD_FIRST)return threadOut(st,'none','',null,0,'too early');
  if(n-st.last<THREAD_GAP)return threadOut(st,'none','',null,0,'cadence');
  if(n-st.noAt<2)return threadOut(st,'none','',null,0,'after a no');

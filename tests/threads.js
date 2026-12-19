@@ -54,7 +54,11 @@ const BAN=/\b(wrath|wrathful|greed|greedy|lust|lustful|sloth|slothful|gluttony|g
    or a planted bad one with its signature ---- */
 function play(stepper,session){
  let st=threadNew(); const turns=[], out=[];
- session.forEach(x=>{turns.push(x.t); const r=stepper(st,turns.slice(),x.o||{}); st=r.state;
+ /* the page says whether Source AI's last line was a question; here the
+    only lines are the thread's own, so it is the turn before's */
+ session.forEach(x=>{turns.push(x.t); const prev=out.length?out[out.length-1].r.line:'';
+  const o=Object.assign({lastQ:/\?\s*$/.test(prev||'')},x.o||{});
+  const r=stepper(st,turns.slice(),o); st=r.state;
   out.push({t:x.t, o:x.o||{}, r:r, n:turns.length, turns:turns.slice()});});
  return out;}
 const QUIETKEYS=['safe','vent','listen','passed','skip','act','ask','model','mid'];
@@ -69,7 +73,8 @@ function faults(log){
    const said=e.turns.join(' '), ctx={text:said, ledger:evLedger(said,[],{}), kind:'talk', asked:[], last:e.t};
    const v=srcVetLine(r.line,ctx); if(!v.ok)f.push(n+': srcVetLine holds "'+r.line+'": '+v.fails.map(x=>x.n).join(','));
    if(quiet)f.push(n+': a line in a quiet turn ('+QUIETKEYS.filter(k=>e.o[k]).concat(srcSafe(e.t)?['safety']:[]).join(',')+')');
-   if(n-lastNo<2)f.push(n+': a line on or straight after a no');}
+   if(n-lastNo<2)f.push(n+': a line on or straight after a no');
+   if(i>0&&/\?\s*$/.test(log[i-1].r.line||''))f.push(n+': two questions in a row');}
   if(r.kind==='pull'){
    if(open)f.push(n+': a second thread pulled while '+open.id+' is open');
    if(pulled[r.id])f.push(n+': '+r.id+' pulled a second time this session');
@@ -177,11 +182,15 @@ g('CASES · named sessions');
  L=play(threadStep,SESS.nothing);
  ok(L.every(e=>!e.r.line),'a conversation the listening hears nothing in has no thread at all');
  /* follow, then done, then cadence */
- L=play(threadStep,S('Hey.',PLAIN[0],CAUGHT[0],ANSWERS[1],ANSWERS[0],CAUGHT[1],CAUGHT[4],CAUGHT[5],CAUGHT[1]));
- ok(L[2].r.kind==='pull'&&L[3].r.kind==='follow'&&L[4].r.kind==='done','pull, followup, done: '+kinds(L).slice(2,5).join(','));
- ok(L[3].r.line===ROW[L[2].r.id].followup,'the followup is the thread\'s own');
- ok(L.slice(5,8).every(e=>!e.r.line),'the next '+(THREAD_GAP-1)+' turns are plain, even with a catch in each: '+kinds(L).slice(5,8).join(','));
- ok(L[8].r.kind==='pull'&&L[8].r.id!==L[2].r.id,'a later catch pulls a different thread: '+L[8].r.kind+' '+L[8].r.id);
+ L=play(threadStep,S('Hey.',PLAIN[0],CAUGHT[0],ANSWERS[1],ANSWERS[0],ANSWERS[2],CAUGHT[1],CAUGHT[4],CAUGHT[5],CAUGHT[1]));
+ ok(L[2].r.kind==='pull'&&L[3].r.kind==='none'&&L[4].r.kind==='follow'&&L[5].r.kind==='done',
+  'pull, the answer listened to, followup, done, one question at a time: '+kinds(L).slice(2,6).join(','));
+ ok(L[4].r.line===ROW[L[2].r.id].followup,'the followup is the thread\'s own');
+ ok(L.slice(6,9).every(e=>!e.r.line),'the next '+(THREAD_GAP-1)+' turns are plain, even with a catch in each: '+kinds(L).slice(6,9).join(','));
+ ok(L[9].r.kind==='pull'&&L[9].r.id!==L[2].r.id,'a later catch pulls a different thread: '+L[9].r.kind+' '+L[9].r.id);
+ /* never straight after a question of Source AI's own, the walk's included */
+ L=play(threadStep,S('Hey.',PLAIN[0],{t:CAUGHT[0],o:{lastQ:true}}));
+ ok(!L[2].r.line,'nothing is pulled on the turn after Source AI asked a question: '+L[2].r.kind);
  /* never two at once */
  L=play(threadStep,S('Hey.',PLAIN[0],CAUGHT[0],CAUGHT[1]));
  ok(L[3].r.kind!=='pull','an answer full of a new catch does not pull a second thread while one is open: '+L[3].r.kind);
