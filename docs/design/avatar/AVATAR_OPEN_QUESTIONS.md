@@ -418,3 +418,11 @@ Ruled: the red ring around the voice's mark is the one signal, it is only a visu
 "That's okay. Any thread is a language in the system."
 
 Read as (lean; "thread" is probably a mishearing of "red"): both reds are fine. Red is one language across the system, meaning "this needs you", so the blocked-pattern notches in frame 9 stay red beside the pulsing ring; no second color needed. If he meant something else by "thread" (the app's threads work, or a different word), this is held until he says.
+
+### Owner direction, 19 December, colour is a language (his words)
+
+"Not any red, the chakra colors and what they're associated with in the entire system is in the harmonic table. They're all tied together."
+
+Corrects the entry above: the language is the chakra colours. Every chakra colour means what the harmonic table ties it to, across the whole system (PAL_FIELD in engine/data/canon.js: Root #DF4743, Sacral #DC9044, Solar #DEBE59, Heart #52D7A4, and the rest). So a colour is never decoration; it names a seat.
+- Collision, named once: Root's colour IS red (#DF4743). A pulsing red ring around SEAQ's mark would read as "Root", and the red blocked-pattern notches in frame 9 would read as Root too, wherever they sit. His own word for the ring was red; the harmonic table says red is Root.
+- Team pick, flagged: the waiting-setup ring uses the colour of SEAQ's own mark (the one shared Source AI mark's colour), thicker and pulsing, so it is never a chakra hue; the frame 9 notches take the colour of the seat they block (a Root-blocked notch is red because it is Root). Held until he decides; the wireframes stay red until then.
