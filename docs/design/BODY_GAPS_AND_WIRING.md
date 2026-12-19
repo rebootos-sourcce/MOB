@@ -107,3 +107,9 @@ Ruling: the lens reading is two words, a rung of the existing five rung nerve sc
 ## Owner answer 4, 19 December: Registers moves to tier four
 
 Answer: yes. Folding Energetics into the Energy body lens moves the Registers view with it, from tier three to tier four, as ruled for the energy body on 18 November. A tier three person no longer has the Registers view. Build notes: retire the `reg` lock into `ebody`, update `SIGHT.reg` and the tiers page and paywall copy to match, update `tests/locks.js`, and tell any person who had it where it went through the normal in-app wording, never silently.
+
+## Owner answer 5, 19 December: Masks without the dots
+
+His words: "Let's try it without and see what that looks like." Answer: the old one-dot-per-story mask drawing is dropped from the Body page; the colour map is the only mask picture on the body. The dots stay in the mask drill. It is a trial: build it without, he reviews it live, and the dots come back only if he asks.
+
+All five owner questions are now answered (1 lean from the 54 and 54, 2 Saboteurs row, 3 words only as nerve step plus side, 4 Registers to tier four, 5 no dots). Nothing in the Body package blocks the build.
