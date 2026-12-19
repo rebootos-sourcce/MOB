@@ -412,3 +412,9 @@ Ruled (with "maybe", so a lean he is trying): the one signal that something need
 
 Ruled: the red ring around the voice's mark is the one signal, it is only a visual, and it pulses. This reverses my earlier pick of a static ring (named once: new information, so the seats change it).
 - Team pick, flagged: a slow pulse on one small layer (transform and opacity only, no blur or shadow, no work when the ring is off), under the technical seat's 0.3 ms frame cost. With reduced motion on, the ring stays red and still (the motion floor in atuned-animation holds). Keeps pulsing until the setup it points at is finished.
+
+### Owner answer, 19 December, red on the notches (his words, as typed)
+
+"That's okay. Any thread is a language in the system."
+
+Read as (lean; "thread" is probably a mishearing of "red"): both reds are fine. Red is one language across the system, meaning "this needs you", so the blocked-pattern notches in frame 9 stay red beside the pulsing ring; no second color needed. If he meant something else by "thread" (the app's threads work, or a different word), this is held until he says.
