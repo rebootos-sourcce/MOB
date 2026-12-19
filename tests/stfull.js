@@ -175,7 +175,18 @@ async function stFullGate(browser,FILE,ok,booted){
      on every page "regardless of the section of the app". The row is the
      left rail, the stage, and the right column at 346, its 336 plus the 10
      this view takes off its own grid (shell/head.html, beside --rtrack). */
-  if(wn==='desktop')ok(/^334px /.test(s1.grid)&&/ 346px$/.test(s1.grid)&&s1.grid.split(' ').length===3,at+'the row is the left rail, the stage and the info rail, 334px 1fr 346px, got '+s1.grid);
+  /* OVERRIDDEN 19 December, the 300 / 760 / 300 frame (shell/head.html, THE
+     FRAME): both rails are 300 design pixels and the gutter between is 16, at
+     1440 exactly, and the owner's own pick scales them with the window, one
+     design pixel being 1/1440 of it, held between .8 and 1.5 screen pixels
+     and rounded to a whole pixel the way the tokens round. So the row is the
+     rail plus its gutter on each side, both still exact, read from the same
+     arithmetic the tokens do rather than typed as one width's numbers, which
+     is how 334 and 346 went stale the day the frame moved. The right rail is
+     open here, so --rtrack is the rail. */
+  const fu=Math.min(1.5,Math.max(.8,w/1440)), fside=Math.round(300*fu)+Math.round(16*fu)+'px';
+  if(wn==='desktop')ok(s1.grid.split(' ').length===3&&s1.grid.split(' ')[0]===fside&&s1.grid.split(' ')[2]===fside,
+   at+'the row is the left rail, the stage and the info rail, '+fside+' 1fr '+fside+', got '+s1.grid);
   /* GREY, WITH A BORDER AND TRIM, 16 November, his words: "it should be
      gray... The left rail needs its border and trim. So it doesn't look
      like it's just black floating on black." The column's ground is
