@@ -177,7 +177,8 @@ function rit9LeftHtml(st){
   return rit9Row({act:'r9-pick', id:'c:'+c.id, nm:c.nm, col:c.col, tip:c.act,
    extra:off?'<button type="button" class="r9-why" data-act="miss-why" data-id="'+esc('ch:'+c.id)+'"'
     +rvTip('Why?','Days set for '+c.nm+' went by unmarked. Say what got in the way.')+'>Why?</button>':'',
-   plus:{act:'r9-chal', on:on, say:on?c.nm+' is on your week':'Add '+c.nm+' to your week, every day'}});}).join('');
+   plus:{act:'r9-chal', on:on, say:on?c.nm+' is on your week':'Add '+c.nm+' to your week, every day'}});}).join('')
+  +rit9PastHtml();
  var rel=(r.unread||typeof relQueueOf!=='function')?'':relQueueOf(3).map(function(n){
   var on=st.act.some(function(p){return p.rel===n.i;});
   return rit9Row({act:'r9-rel', id:String(n.i), nm:n.k, col:ritKindCol('rel'), tip:'You hold '+String(n.k).toLowerCase()+' at '+ritThe(n.b)+'.',
@@ -189,6 +190,42 @@ function rit9LeftHtml(st){
    +'<span class="r9-cnt" data-say="value">'+n+'</span>'+ritIc('fwd','r9-chev')+'</button>';}).join('');
  return '<div class="r9-left">'+cq+nu+'<div class="r9-mid">'+rit9Sec('Rituals',rits)+rit9Sec('Challenges',chal)+rit9Sec('Releases',rel)
   +'</div>'+rit9Sec('Library',lib)+'</div>';}
+
+/* A PAST CHALLENGE STAYS IN SIGHT WHILE IT COUNTS, 19 December, the site
+   audit. Round 9 made the page's challenges the Compass's three stations, and
+   a record that kept days on the ones before (ch:sab:, the saboteur reading,
+   and ch:cf:, the fetter's) still had them on practice.chal, where chalPoints
+   counts every row into coherence: points nobody could see the source of and
+   nothing on any page could stop. Each row that is not a station is drawn
+   here, as the challenge rows above are, with its days kept and one press
+   that stops it. A station is the Compass's to show, so it is never here. */
+function rit9PastRows(){
+ return (typeof chalRows==='function'&&CURP)?chalRows(CURP).filter(function(r){return !/^ch:st:/.test(r.id);}):[];}
+function rit9PastName(id){return ritCap(String(id).replace(/^ch:[^:]*:/,'').replace(/_/g,' '));}
+function rit9PastHtml(){
+ return rit9PastRows().map(function(r){
+  var n=r.did.length, days=n+(n===1?' day':' days'), nm=rit9PastName(r.id);
+  return rit9Row({act:'r9-past', id:r.id, nm:'Past challenge', mn:days, col:ritKindCol('act'),
+   tip:nm+'. '+days+' kept. It still counts toward your coherence.',
+   extra:'<button type="button" class="r9-why" data-act="r9-stop" data-id="'+esc(r.id)+'"'
+    +rvTip('Stop','Takes '+nm+' and its '+days+' off your record. The coherence they add goes with them.')
+    +' aria-label="'+esc('Stop '+nm)+'">Stop</button>'});}).join('');}
+/* STOPPING IT, the ritChalMark posture: a worked example is refused by name,
+   the row and any day it is set on come off the record together, and a save
+   that did not land puts both back and says so. */
+function rit9PastStop(id){
+ if(!ritOwn()){status(ritWhose()+' is a worked example, so nothing was saved to it.','fail');return false;}
+ var r=rit9PastRows().filter(function(x){return x.id===id;})[0]; if(!r)return false;
+ var P=CURP.practice||(CURP.practice=practiceBlank()), was=P.chal, wasS=P.sched, ok=false;
+ try{P.chal=chalRows(CURP).filter(function(x){return x.id!==id;});
+  if(Array.isArray(P.sched))P.sched=P.sched.filter(function(x){return !(x&&x.id===id);});
+  ok=!!pSave();}
+ catch(err){ok=false;}
+ if(!ok){if(was===undefined)delete P.chal; else P.chal=was; if(wasS===undefined)delete P.sched; else P.sched=wasS; try{pSave();}catch(e){}
+  status('Not saved. Your browser refused the write. Nothing changed.','fail'); ritRender(); return false;}
+ var n=r.did.length;
+ status('Stopped. '+rit9PastName(id)+' and its '+n+(n===1?' day':' days')+' are off your record.');
+ ritRender(); return true;}
 
 /* ---------------- the centre: challenges over the week ---------------- */
 function rit9TileHtml(c){
@@ -570,12 +607,23 @@ function rit9Click(ev){
    if(ritBankAdd(sx,ritWhen0()))RIT9.pick='k:'+sx.k; ritRender(); return;}
   case 'r9-chal': {if(b.getAttribute('aria-pressed')==='true'){RIT9.pick=id; ritRender(); return;}
    var c=rit9Chal(ritRead()).filter(function(x){return 'c:'+x.id===id;})[0]; if(!c)return;
+   /* THE + TAKES IT ON FIRST, 19 December, the site audit. These are
+      Compass stations, and a day on one is marked only once it is open
+      and taken on (chalMarkRefusal, engine/achieve.js), so a + that only
+      put it on the week set days the kept press would then refuse. A shut
+      station is refused by name and nothing is added; one nobody took on
+      is taken on through the Compass's own writer, and a refused save
+      stops here with that writer's own line. */
+   var rid='ch:'+c.id, why=(typeof chalMarkRefusal==='function')?chalMarkRefusal(CURP,rid,{cq:(typeof achCqNow==='function')?achCqNow():null}):null;
+   if(why==='locked'){status(ritChalShut(c.id)+'. Nothing was added.','fail'); return;}
+   if(why==='off'&&(typeof chalEnrolSave!=='function'||!chalEnrolSave(rid,'enrol')))return;
    if(ritSchedSet('ch:'+c.id,'chal',{on:null, at:'', rep:RIT9_REP},null,'Added. '+c.nm))RIT9.pick=id; ritRender(); return;}
   case 'r9-rel': {st=ritRead(); var n=BY[+id]; if(!n)return;
    var run=st.act.filter(function(p){return p.rel===n.i;})[0];
    if(run){RIT9.pick='k:'+ritKey(run.steps); ritRender(); return;}
    ritStartFor({seat:n.b, n:n},RIT9_REP); return;}
   case 'miss-why': ritBankOpen({t:'chal', id:id, at:'why'}); return;
+  case 'r9-stop': rit9PastStop(id); return;
   case 'r9-saved': {var s1=ritMore().save[+id];
    if(s1)ritBankOpen({t:'sug', x:{k:s1.k, p:ritPr(s1.k), seats:s1.b?[s1.b]:[], why:[], rel:s1.rel==null?null:s1.rel}}); return;}
   case 'sv-add': if(ritSavedStart(+id))ritRender(); return;

@@ -31187,8 +31187,31 @@ function chalRows(p){
    was (achEnrol); a row nobody chose reads the current rule. */
 function chalLevel(r,rule){return r&&Array.isArray(r.did)?chalLevelOfDays(r.did.length,rule):0;}
 /* every level climbed on the record, which is the coherence points the
-   ruling gives: one a level, a full challenge its rule's count */
-function chalPoints(p){return chalRows(p).reduce(function(t,r){return t+chalLevel(r);},0);}
+   ruling gives: one a level, a full challenge its rule's count.
+
+   A POINT PAID UNDER A REPLACED RULE STAYS PAID, 19 December, the site
+   audit. Ruling 248 replaced five levels at 7, 14, 21, 28 and 42 days with
+   three of 21, and this read only the live level under the row in force, so
+   the day it landed 14 kept days that had paid 2 points paid 0 and 42 that
+   had paid 5 paid 2: coherence fell for everyone who had kept a challenge,
+   for nothing they did. What a replaced rule paid is on the record as its
+   level receipts (lv:<L>:<id>, v the rule written, achLevelSource), so a row
+   pays the higher of its live level and the highest level a replaced rule's
+   receipt holds as written.
+
+   NOT chalLevelKept, which the badges read. It maps an old receipt down
+   through its days on purpose (42 days lights ring 2 of 3), so reading it
+   here would pay 2 and take back the same 3 points. And a receipt under the
+   rule in force is not read: there a day taken back still takes its point
+   and only the ring stays (ca-11). */
+function chalPaid(p,id){
+ var hi=0;
+ ((p&&p.achieve&&p.achieve.marks)||[]).forEach(function(x){
+  var m=x&&typeof x.k==='string'&&/^lv:([1-9]):(ch:.+)$/.exec(x.k); if(!m||m[2]!==id)return;
+  if(!(Number.isInteger(x.v)&&Array.isArray(CHAL_RULES[x.v])&&chalRuleOf(x.v)!==x.v))return;
+  hi=Math.max(hi,Math.min(+m[1],CHAL_RULES[x.v].length));});
+ return hi;}
+function chalPoints(p){return chalRows(p).reduce(function(t,r){return t+Math.max(chalLevel(r),chalPaid(p,r.id));},0);}
 /* THE ONE WRITE, pure: a copy of the list with day d put on challenge id, or
    taken off when it is already there. The UI's writer saves it and reports. */
 function chalToggle(list,id,d){
@@ -41018,6 +41041,41 @@ function srcModelStrip(text,who){
    n++; return pre+SRC_MODEL_PH.name+poss;});});
  return {text:s, removed:n};}
 
+/* THE VOICE NEVER HEARS THE NAME EITHER, 19 December, ruling 262: "They do
+   not get the user's data." The written replies were taken out that morning
+   and the voice was not: the opener srcOpen builds, "Hey, <first name>.
+   What's going on?", went to /v1/voice/synthesize as written, and the Worker
+   hands every line it is sent to OpenAI to be turned into sound. So the name
+   in a person's own greeting reached the company the ruling names, on the
+   first press of Talk, for every person who had typed a first name.
+
+   NOT srcModelStrip, ON PURPOSE. Its "[name]" is a word the model is told to
+   leave alone, and a voice reads it out: "Hey, name." So a spoken line loses
+   the name and the comma that led it in, "Hey, Lance." becomes "Hey.", a
+   possessive becomes "your", and a name opening a sentence takes its comma
+   with it. The screen keeps the name, because the name on screen goes
+   nowhere. The same word list as srcModelStrip decides when "Hope" is a
+   name. Answers {text, removed} the same way, removed being what the gate
+   (tests/voicesend.js) reads. */
+function srcVoiceStrip(text,who){
+ who=who||{};
+ var s=String(text==null?'':text), n=0, L='\\p{L}\\p{M}\\p{N}';
+ srcModelNameParts(who.names).flatMap(function(w){return Array.from(new Set([w,w.normalize('NFC'),w.normalize('NFD')]));}).forEach(function(w){
+  var word=SRC_MODEL_WORD_NAMES.indexOf(w.toLowerCase())>=0;
+  var re=new RegExp('(,[ \\t]*)?(^|[^'+L+'])('+srcModelEsc(w)+')((?:[\'’]s)?)(?=$|[^'+L+'])([ \\t]*,)?','giu');
+  s=s.replace(re,function(m,lead,pre,hit,poss,trail){
+   if(word&&hit.charAt(0)===hit.charAt(0).toLowerCase())return m;
+   n++;
+   if(poss)return (lead||'')+pre+'your'+(trail||'');
+   /* "Hey, Lance." and "I hear you, Lance, and": the comma before goes with
+      the name and the one after stays. "Lance, it's late": the comma after
+      goes with it. */
+   if(lead)return trail||'';
+   return pre;});});
+ if(n)s=s.replace(/[ \t]{2,}/g,' ').replace(/[ \t]+([.,!?;:])/g,'$1').replace(/^[ \t]+/,'')
+  .replace(/^\p{Ll}/u,function(c){return c.toUpperCase();});
+ return {text:s, removed:n};}
+
 /* WHICH TURNS THE MODEL WRITES, AND WHY THE REST STAY ON THE DEVICE.
    Widened 5 December, the owner's words: "I don't want it to pick from the
    canned. I want source to be lucid and have its own identity, but to be
@@ -43348,11 +43406,20 @@ function pracSoon(d,today){return d!==null&&(today===null||d<=today+1);}
 function pracDays(p,now){return pracDaysAt(p,pracDay(now||Date.now()));}
 /* the same list against a day key rather than a moment, for a mark test that
    is handed the streak and not the moment */
+/* A KEPT CHALLENGE DAY IS A DAY PRACTISED, 19 December, the site audit. The
+   Ritual page marks a challenge done onto the record (practice.chal, one day
+   key per day kept, ritChalMark) and the Streak read rituals alone, so a
+   person who kept their challenge every day for a month read Streak 0. The
+   days are already day keys in the same local frame, so they join the list
+   as they are, through the same not-in-the-future test. chalRows reads them
+   through the boundary's own rule, the same read chalPoints makes. */
 function pracDaysAt(p,today){
  var seen={}, out=[];
+ var put=function(k){if(!pracSoon(k,today)||seen[k])return; seen[k]=1; out.push(k);};
  ((p&&p.rituals)||[]).forEach(function(x){
   if(x&&x.done===false)return;
-  var k=pracDay(x&&x.t); if(!pracSoon(k,today)||seen[k])return; seen[k]=1; out.push(k);});
+  put(pracDay(x&&x.t));});
+ chalRows(p).forEach(function(r){r.did.forEach(put);});
  return out.sort(function(a,b){return b-a;});}
 
 /* THE STREAK, AND WHY TODAY IS NOT REQUIRED.
@@ -43367,7 +43434,7 @@ function pracDaysAt(p,today){
    so the Compass and the Accountability column cannot explain it two ways.
    It said "a ritual on the record", and since 21.J2 only a ritual marked
    done is a day. */
-var STREAK_MEANS='Streak is your current run of days with a ritual marked done. '
+var STREAK_MEANS='Streak is your current run of days with a ritual or a challenge marked done. '
  +'One skipped day is forgiven and a longer gap halves it.';
 function streakRead(p,now){
  var days=pracDays(p,now), today=pracDay(now||Date.now());
@@ -48034,7 +48101,7 @@ if(typeof module!=='undefined'&&module.exports){
                   practiceFromLegacy:practiceFromLegacy, practicePatternOk:practicePatternOk,
                   practicePlanCheck:practicePlanCheck, practiceSchedCheck:practiceSchedCheck,
                   practiceChalCheck:practiceChalCheck, chalRows:chalRows, chalLevel:chalLevel,
-                  chalPoints:chalPoints, chalToggle:chalToggle, CHAL_LEVELS:CHAL_LEVELS, CHAL_DID_CAP:CHAL_DID_CAP, chalStep:chalStep,
+                  chalPoints:chalPoints, chalPaid:chalPaid, chalToggle:chalToggle, CHAL_LEVELS:CHAL_LEVELS, CHAL_DID_CAP:CHAL_DID_CAP, chalStep:chalStep,
                   PR_PLANS_CAP:PR_PLANS_CAP, PR_SCHED_CAP:PR_SCHED_CAP, RIT_MISS:RIT_MISS,
                   PR_SRC:PR_SRC, PR_LIFE:PR_LIFE, PR_CLASS:PR_CLASS, PR_STEP:PR_STEP, PR_EV_ST:PR_EV_ST,
                   PR_EVID_SOURCE:PR_EVID_SOURCE, PR_EVID_TYPE:PR_EVID_TYPE, PR_OUT_ST:PR_OUT_ST,
@@ -51577,10 +51644,34 @@ function achEnrol(p,id,act,now){
  next.enrol=(old.enrol||[]).filter(function(x){return x.id!==id;}).concat([row]);
  var v=achValidate(errs,next,'achieve');
  return errs.length?{ok:false, err:errs.join('; ')}:{ok:true, achieve:v, row:row};}
-/* why the one writer would refuse a day on this challenge, or null */
-function chalMarkRefusal(p,id){
+/* why the one writer would refuse a day on this challenge, or null.
+
+   A COMPASS STATION IS MARKED ONLY OPEN AND TAKEN ON, 19 December, the site
+   audit. The Compass card draws Mark today done only for a station taken on,
+   and only once the person has stood at its coherence (clChalHtml, its open
+   and st), while the Ritual page's three challenges are the same stations
+   (RIT9_CHAL, ch:st:TU, IL, TR) and its kept press reached ritChalMark with
+   neither, so a day could be counted on the Ritual page on a challenge the
+   Compass said was shut. Both pages write a day through ritChalMark and
+   ritChalMark asks this, so the rule is in one place and both read it.
+
+   'locked' is the Compass's own open, read the same way clView reads it: the
+   higher of the kept high mark (achHi) and today's coherence, and nothing
+   open on a profile with no reading. It is asked only when the caller hands
+   o.cq, because an engine reader with no coherence in hand cannot know.
+   'off' is a station nobody took on. A challenge that is not a station (a
+   record's old sab: and cf: rows) is refused only paused or done, as it
+   always was. */
+function chalMarkRefusal(p,id,o){
  var e=achEnrolOf(p,id);
- return e&&(e.st==='paused'||e.st==='done')?e.st:null;}
+ if(e&&(e.st==='paused'||e.st==='done'))return e.st;
+ var k=(typeof id==='string'&&id.indexOf('ch:st:')===0)?id.slice(6):null;
+ var at=k&&typeof compassUnlockOf==='function'?compassUnlockOf(k):null;
+ if(at===null)return null;
+ if(o&&Object.prototype.hasOwnProperty.call(o,'cq')){
+  var cq=(typeof o.cq==='number'&&isFinite(o.cq))?o.cq:null;
+  if(cq===null||Math.max(achHi(p),cq)<at)return 'locked';}
+ return e?null:'off';}
 /* ============================================================
    ONE READ OF EVERY TARGET, ca-14. achievementsRead(p, o) answers, for every
    row of the XW table labelled challenge or legacy mark, where the person
