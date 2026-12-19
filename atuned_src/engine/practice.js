@@ -604,16 +604,53 @@ function practicePlansCheck(errs,path,v,cap,one){
    Not in practiceBlank, the meter's rule for a field added late: it appears
    once written, so every older record reads back exactly as it went in.
    ============================================================ */
-var CHAL_RULES=[null,[7,14,21,28,42]];
-var CHAL_RULE=1;
-var CHAL_LEVELS=CHAL_RULES[CHAL_RULE].length;
-/* the done days each level needs under a rule, the current one when the
-   rule asked for is not a row */
-function chalAt(rule){return CHAL_RULES[rule]||CHAL_RULES[CHAL_RULE];}
+/* THREE LEVELS OF 21 DAYS, ruling 248, 18 December, his words: "3 levels
+   per station (not 5), each level 21 days. Small incremental changes." Built
+   19 December with the Ritual builder round 9, whose level track draws three
+   segments filling with days kept of 21. Row 2 is that rule.
+
+   ROW 1 IS REPLACED, NOT VERSIONED. The pin (achEnrol, engine/achieve.js)
+   exists so a later tuning of the table never moves a challenge already
+   under way. This is not a tuning: he ruled five levels out. A challenge
+   taken on under rule 1 reading five levels on a page that draws three
+   would be a level the owner no longer has, so CHAL_REPLACED reads a
+   replaced row through the rule that replaced it. The row and every pin
+   that names it stay on the record exactly as written, because what an
+   older record really holds is kept days, and days map honestly: 42 days
+   was level 5 of rule 1 and is level 2 of 3 now. A receipt written under
+   rule 1 maps the same way, through the days its level stood for
+   (chalLevelKept), and a level credit already paid stays paid. A miss
+   still costs nothing: the days count, not in a row, as they always have. */
+var CHAL_RULES=[null,[7,14,21,28,42],[21,42,63]];
+var CHAL_RULE=2;
+var CHAL_REPLACED={1:2};
+/* the row a rule is read through: its replacement when a ruling replaced
+   it, the current one when it is not a row */
+function chalRuleOf(rule){
+ var r=CHAL_REPLACED[rule]||rule;
+ return Array.isArray(CHAL_RULES[r])?r:CHAL_RULE;}
+/* the done days each level needs under a rule */
+function chalAt(rule){return CHAL_RULES[chalRuleOf(rule)];}
+/* how many levels a rule has, counted off its row, never typed */
+function chalLevels(rule){return chalAt(rule).length;}
+var CHAL_LEVELS=chalLevels(CHAL_RULE);
+/* the most levels any row has ever had. A receipt or a paid credit for a
+   level of a replaced row (lv:5, cl:5 under rule 1) is checked against this
+   at the boundary, so an older record still validates rather than being
+   refused for a number it was right to write on the day it wrote it. */
+var CHAL_LV_MAX=CHAL_RULES.reduce(function(m,r){return r?Math.max(m,r.length):m;},0);
 /* the level n done days stand at, under a rule */
 function chalLevelOfDays(n,rule){return chalAt(rule).filter(function(x){return n>=x;}).length;}
+/* WHERE n KEPT DAYS STAND ON THE TRACK, which the Ritual builder draws: the
+   current level (1 based, the segment drawn white), the days kept inside it
+   and the days it needs, and whether the challenge is complete. 21 kept
+   days is level 2 with nothing in it yet; 63 is level 3 full and done. */
+function chalStep(n,rule){
+ var at=chalAt(rule), L=chalLevelOfDays(n,rule), done=L>=at.length;
+ var cur=done?at.length:L+1, lo=cur>1?at[cur-2]:0, hi=at[cur-1];
+ return {level:cur, kept:Math.min(n,hi)-lo, of:hi-lo, done:done};}
 /* a year of days on one challenge. The writer keeps the newest when it is
-   full; levels need forty two and the Whole thirty, so neither runs short. */
+   full; levels need sixty three and the Whole thirty, so neither runs short. */
 var CHAL_DID_CAP=366;
 var CHAL_KEYS=['id','did'];
 function practiceChalCheck(errs,path,r){
@@ -641,11 +678,11 @@ function chalRows(p){
  if(!Array.isArray(a))return [];
  return a.filter(function(r){var e=[]; practiceChalCheck(e,'chal',r); return !e.length;});}
 /* the level one row stands at, off its done days through the level table,
-   at most five. rule is the version the challenge was chosen under, when it
+   at most the rule's own count. rule is the version the challenge was chosen under, when it
    was (achEnrol); a row nobody chose reads the current rule. */
 function chalLevel(r,rule){return r&&Array.isArray(r.did)?chalLevelOfDays(r.did.length,rule):0;}
 /* every level climbed on the record, which is the coherence points the
-   ruling gives: one a level, five a full challenge */
+   ruling gives: one a level, a full challenge its rule's count */
 function chalPoints(p){return chalRows(p).reduce(function(t,r){return t+chalLevel(r);},0);}
 /* THE ONE WRITE, pure: a copy of the list with day d put on challenge id, or
    taken off when it is already there. The UI's writer saves it and reports. */

@@ -224,8 +224,9 @@ var UNPACK_BASE={
     The rings on a challenge's tile and in its pop-up ask this by name. It
     said one day a level until 6 December, when the level table moved to
     done days at 7, 14, 21, 28 and 42 (CHAL_RULES, engine/practice.js), and
-    tests/engine.js CA-01 holds these numbers to that row. */
- 'challenge:level':'A level comes with the days you did the challenge, not in a row, at 7, 14, 21, 28 and 42, and each level adds one point to your coherence.',
+    tests/engine.js CA-01 holds these numbers to that row. Three levels at
+    21, 42 and 63 since ruling 248, 18 December. */
+ 'challenge:level':'A level comes with the days you did the challenge, not in a row, at 21, 42 and 63, and each level adds one point to your coherence.',
  /* THE CHILD EMOTIONS' LEVEL OF THE STACK, 18 November. The five-tab row printed
     this sentence as the first tab's tooltip, in ui/ui.js, as a literal that
     stood nowhere else. The tabs are gone ("Let's unnest them") and the sentence

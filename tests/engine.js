@@ -14573,7 +14573,7 @@ g('AVF-S3c · a challenge done is on the record, it moves the Whole, and each of
         chalLift,CQ_PER_POINT,lawNow,lawLift,lawWork,cqSum,wholeDays,wholeOf,
         pImport,blankProfile,validateProfile,bindStore,pracDay}=E;
  const mem={}; bindStore(k=>mem[k]===undefined?null:mem[k],(k,v)=>{mem[k]=String(v);});
- ok(CHAL_LEVELS===5,'five levels to every challenge, his number');
+ ok(CHAL_LEVELS===3,'three levels to every challenge, his number since ruling 248 (it was five, 3 December)');
  ok(Math.abs(CQ_PER_POINT-2.1)<1e-12,'one CQ point is 2.1 law units, 210 over 100');
  /* the boundary, both ways */
  const bad=(r,why)=>{const e=[]; practiceChalCheck(e,'c',r); ok(e.length>0,'refused: '+why);};
@@ -14603,7 +14603,7 @@ g('AVF-S3c · a challenge done is on the record, it moves the Whole, and each of
  const L0=[{id:'ch:a',did:[1]}]; chalToggle(L0,'ch:a',2);
  ok(L0[0].did.length===1,'the write never touches the list it was handed');
  /* a level a day was the Stage 3c pick; CA-01 below holds the table that replaced it */
- ok(chalLevel({did:[1,2,3]})===0&&chalLevel({did:Array.from({length:60},(_,i)=>i)})===5,'a level is done days through the table, never past five');
+ ok(chalLevel({did:[1,2,3]})===0&&chalLevel({did:Array.from({length:90},(_,i)=>i)})===CHAL_LEVELS,'a level is done days through the table, never past the rule\'s count');
 
  /* THE WHOLE, through the real record */
  const NOW=Date.parse('2026-12-05T12:00:00Z'), today=pracDay(NOW);
@@ -14629,9 +14629,9 @@ g('AVF-S3c · a challenge done is on the record, it moves the Whole, and each of
  const days=n=>Array.from({length:n},(_,i)=>today-i);
  const at=n=>{rec.practice.chal=[{id:'ch:cf:Fear',did:days(n)}]; return cqSum();};
  const steps=E.CHAL_RULES[E.CHAL_RULE].map(n=>at(n)-c0);
- ok(steps.every((d,i)=>Math.abs(d-(i+1))<1e-9),'levels one to five add one CQ point each, at the table\'s days: '+steps.map(d=>d.toFixed(6)).join(' '));
+ ok(steps.every((d,i)=>Math.abs(d-(i+1))<1e-9),'each level adds one CQ point, at the table\'s days: '+steps.map(d=>d.toFixed(6)).join(' '));
  ok(Math.abs(at(E.CHAL_RULES[E.CHAL_RULE][0]-1)-c0)<1e-9,'a day short of level one adds nothing');
- ok(Math.abs(at(90)-c0-5)<1e-9,'ninety days done is still five: a full challenge is five points, never more');
+ ok(Math.abs(at(90)-c0-CHAL_LEVELS)<1e-9,'ninety days done is still the rule\'s count: a full challenge is that many points, never more');
  rec.practice.chal=[{id:'ch:cf:Fear',did:days(E.CHAL_RULES[E.CHAL_RULE][0])},{id:'ch:cf:Shame',did:days(E.CHAL_RULES[E.CHAL_RULE][1])}];
  ok(Math.abs(cqSum()-c0-3)<1e-9,'two challenges at levels one and two are three points');
  ok(Math.abs(chalPoints(rec)-3)<1e-12,'chalPoints counts them');
@@ -14691,9 +14691,9 @@ g('CA-01 · a level is done days, not in a row, off one append only table, and t
  const {CHAL_RULES,CHAL_RULE,CHAL_LEVELS,chalLevel,chalLevelOfDays,chalAt,UNPACK_BASE}=E;
  const T=CHAL_RULES[CHAL_RULE];
  ok(CHAL_RULES[0]===null&&Array.isArray(T),'row 0 is empty and the current rule is a row, so the index is the version');
- ok(CHAL_LEVELS===5&&T.length===CHAL_LEVELS,'five levels, his number, read off the row');
+ ok(CHAL_LEVELS===3&&T.length===CHAL_LEVELS,'three levels, his number since ruling 248, read off the row');
  ok(T.every((x,i)=>Number.isInteger(x)&&x>0&&(i===0||x>T[i-1])),'the days climb, every level needs more than the last');
- ok(T[T.length-1]>=35&&T[T.length-1]<=56,'the fifth level lands inside his 35 to 56 day challenge: '+T[T.length-1]);
+ ok(T.every((x,i)=>x===21*(i+1)),'each level is 21 more days, ruling 248 (his 35 to 56 day window of 5 December is replaced): '+T.join(' '));
  ok(T.every((x,i)=>chalLevelOfDays(x,CHAL_RULE)===i+1&&chalLevelOfDays(x-1,CHAL_RULE)===i),'each level lands on its day and not the day before');
  ok(chalLevel({did:Array.from({length:T[0]},(_,i)=>i*3)})===1,'days spread out count the same as days in a row; nothing here is a streak');
  ok(chalLevel(null)===0&&chalLevel({did:'x'})===0,'no row, or a row with no list, is level 0');
@@ -14708,7 +14708,66 @@ g('CA-01 · a level is done days, not in a row, off one append only table, and t
  ok(evs(T[0]-1).length===0,'a day short of level one pays no level');
  const e1=evs(T[0]);
  ok(e1.length===1&&e1[0].id==='cl:1:ch:cf:Fear','the day that crosses level one pays level one, once');
- ok(evs(T[T.length-1]).length===T.length,'the fifth level\'s day pays all five, and never a sixth');
+ ok(evs(T[T.length-1]).length===T.length&&evs(T[T.length-1]+30).length===T.length,'the last level\'s day pays every level, and never one more');
+}
+
+g('R9-01 · a challenge is three levels of 21 days, ruling 248, and an older record maps onto that through its days');
+/* His 18 December words: "3 levels per station (not 5), each level 21 days."
+   The Ritual builder round 9 draws three segments, the current one filling
+   with days kept of 21. Rule 1 stays in the table (append only) and is read
+   through rule 2, because the ruling replaced it rather than versioning it:
+   a challenge taken on under rule 1 is not a five level challenge the owner
+   still wants. What an older record holds is days, and days map honestly. */
+{
+ const {CHAL_RULES,CHAL_RULE,CHAL_LEVELS,CHAL_LV_MAX,chalLevels,chalLevelOfDays,chalStep,chalLevel,chalAt,
+        achRuleOf,chalLevelKept,achSettle,achKind,validateProfile,blankProfile,pracDay,progressValidate,
+        wholeDays,UNPACK_BASE}=E;
+ ok(JSON.stringify(CHAL_RULES[CHAL_RULE])==='[21,42,63]','the current rule is 21, 42 and 63 kept days');
+ ok(JSON.stringify(CHAL_RULES[1])==='[7,14,21,28,42]','the old row is still in the table, untouched, so the index is still the version');
+ ok(CHAL_LEVELS===3&&chalLevels(CHAL_RULE)===3,'three levels, counted off the rule');
+ ok(chalLevels(1)===3&&chalAt(1)===CHAL_RULES[CHAL_RULE],'rule 1 is read through rule 2: the ruling replaced it');
+ ok(CHAL_LV_MAX===5,'the boundary still knows the highest level any row has ever had, so an older receipt validates');
+ /* the step the level track draws: which segment is current and how full */
+ const st=n=>JSON.stringify(chalStep(n));
+ ok(st(0)==='{"level":1,"kept":0,"of":21,"done":false}','nothing kept: level 1, empty, '+st(0));
+ ok(st(20)==='{"level":1,"kept":20,"of":21,"done":false}','20 kept days: level 1, one short');
+ ok(chalLevelOfDays(21)===1&&st(21)==='{"level":2,"kept":0,"of":21,"done":false}','21 kept days is level 2\'s start: '+st(21));
+ ok(st(62)==='{"level":3,"kept":20,"of":21,"done":false}','62 kept days: level 3, one short');
+ ok(chalLevelOfDays(63)===3&&st(63)==='{"level":3,"kept":21,"of":21,"done":true}','63 kept days is the challenge complete: '+st(63));
+ ok(st(200)===st(63)&&chalLevelOfDays(200)===3,'more days never make a fourth level');
+ /* a missed day does what the rule has always said: nothing. Not a streak. */
+ const d0=20000, gap=Array.from({length:10},(_,i)=>d0+i).concat(Array.from({length:11},(_,i)=>d0+11+i));
+ ok(gap.length===21&&chalLevel({did:gap})===1,'21 kept days with a missed day among them still reach level 1: a miss resets nothing');
+ ok(chalLevel({did:gap.slice(0,20)})===0&&JSON.stringify(chalStep(20))===JSON.stringify(chalStep(gap.slice(0,20).length)),'and a miss adds nothing either');
+ /* an older record, exactly as rule 1 wrote it */
+ const NOW=Date.parse('2026-12-19T12:00:00Z'), today=pracDay(NOW), ID='ch:cf:Fear', iso=new Date(NOW).toISOString();
+ const run=n=>Array.from({length:n},(_,i)=>today-n+1+i);
+ const R=(k,v)=>({k:k,at:null,v:v,ev:['day:'+today+':'+ID]});
+ const old=blankProfile('rule one record');
+ old.practice.chal=[{id:ID,did:run(42)}];
+ old.achieve={v:1,marks:[R('lv:1:'+ID,1),R('lv:2:'+ID,1),R('lv:3:'+ID,1),R('lv:4:'+ID,1),R('lv:5:'+ID,1)],
+  enrol:[{id:ID,st:'on',r:1,at:iso,t:iso}]};
+ old.progress={v:1,credits:[1,2,3,4,5].map(L=>({id:'cl:'+L+':'+ID,n:1,r:1,at:iso}))};
+ const v=validateProfile(JSON.parse(JSON.stringify(old)));
+ ok(v.ok,'a record holding rule 1 levels 4 and 5, a rule 1 enrolment and five paid level credits still validates: '+JSON.stringify(v.errs||[]).slice(0,200));
+ ok(v.ok&&JSON.stringify(v.profile.achieve)===JSON.stringify(old.achieve)&&JSON.stringify(v.profile.progress)===JSON.stringify(old.progress),
+  'and reads back exactly as it went in: nothing clamped, nothing dropped');
+ ok(v.ok&&v.profile.achieve.enrol[0].r===1&&achRuleOf(v.profile,ID)===CHAL_RULE,'the pin keeps the 1 it was written with, and reads under the current rule');
+ ok(chalLevelKept(v.profile,ID)===2,'42 days under rule 1 was level 5; the same 42 days are level 2 of 3 now: '+chalLevelKept(v.profile,ID));
+ const o2=JSON.parse(JSON.stringify(old)); o2.practice.chal=[{id:ID,did:run(5)}];
+ o2.achieve.marks=[R('lv:3:'+ID,1)];
+ ok(chalLevelKept(o2,ID)===1,'a rule 1 level 3 receipt is 21 days kept, so it holds level 1 lit with the days since taken back');
+ o2.achieve.marks=[R('lv:2:'+ID,1)];
+ ok(chalLevelKept(o2,ID)===0,'a rule 1 level 2 receipt is 14 days, short of any level now, and lights none');
+ ok(achKind('lv:5:'+ID)==='level'&&achKind('lv:6:'+ID)===null,'a fifth level receipt is still a level; a sixth never was');
+ const pe=[]; progressValidate(pe,old.progress,'progress');
+ ok(pe.length===0,'a level credit already paid stays paid: points are never lowered');
+ /* nothing else moves for a ritual */
+ const rr=blankProfile('rituals'); rr.rituals=[{t:iso,done:true},{t:new Date(NOW-864e5).toISOString(),done:true}];
+ ok(wholeDays(rr,NOW).length===2,'two ritual days are still two days of practice');
+ /* the hover names the new numbers */
+ const nums=(UNPACK_BASE['challenge:level']||'').match(/\d+/g)||[];
+ ok(JSON.stringify(nums.map(Number))==='[21,42,63]','the hover says the new numbers: '+nums.join(' '));
 }
 
 g('CA-02 · a Compass station is a challenge row on the same list, so one writer marks every challenge');
@@ -14914,9 +14973,12 @@ g('CA-13 · take it on, pause, resume, complete: on the record, by a press only,
  /* the plan pinned when chosen */
  CHAL_RULES.push([1,2,3,4,5]);
  try{
-  const q=blankProfile('pinned'); q.achieve={v:1,marks:[],enrol:[{id:ID,st:'on',r:2,at:new Date(NOW).toISOString(),t:new Date(NOW).toISOString()}]};
+  /* the pinned row is the one just pushed, whatever its index: this said
+     r:2 while the table had one row, and row 2 is ruling 248's now */
+  const K=CHAL_RULES.length-1;
+  const q=blankProfile('pinned'); q.achieve={v:1,marks:[],enrol:[{id:ID,st:'on',r:K,at:new Date(NOW).toISOString(),t:new Date(NOW).toISOString()}]};
   q.practice.chal=[{id:ID,did:[today-1,today]}];
-  ok(achRuleOf(q,ID)===2&&chalLevel(chalRows(q)[0],achRuleOf(q,ID))===2&&chalLevelKept(q,ID)===2,'a challenge reads the rule it was taken on under, not a later one');
+  ok(achRuleOf(q,ID)===K&&chalLevel(chalRows(q)[0],achRuleOf(q,ID))===2&&chalLevelKept(q,ID)===2,'a challenge reads the rule it was taken on under, not a later one');
   ok(achRuleOf(q,'ch:cf:Fear')===CHAL_RULE,'one nobody chose reads the current rule');
  }finally{CHAL_RULES.pop();}
  /* the boundary */
@@ -14951,7 +15013,7 @@ g('CA-14 · achievementsRead: every target once, with state and substate, and ne
  const at=(p,id,o)=>achievementsRead(p,Object.assign({now:NOW},o||{})).find(t=>t.id===id);
  const p=blankProfile('states'); p.practice.chal=[{id:'ch:cf:Fear',did:run(3)},{id:'ch:cf:Sad',did:run(T[T.length-1])}];
  ok(at(p,'ch:cf:Fear').state==='active'&&at(p,'ch:cf:Fear').level===0,'days under way, short of a level: active');
- ok(at(p,'ch:cf:Sad').state==='earned'&&at(p,'ch:cf:Sad').level===5,'the fifth level: earned');
+ ok(at(p,'ch:cf:Sad').state==='earned'&&at(p,'ch:cf:Sad').level===T.length,'the last level: earned');
  p.achieve=achEnrol(p,'ch:st:CH','enrol',NOW).achieve;
  ok(at(p,'ch:st:CH').state==='active'&&at(p,'ch:st:CH').taken==='on','taken on with no day yet: active');
  p.achieve=achEnrol(p,'ch:st:CH','pause',NOW).achieve;
@@ -15074,8 +15136,9 @@ g('POINTS · one point for each of four acts, all worth the same, never taken ba
  ok(r0.by['story.day']===2,'two story days pay two, however many entries on one of them: '+r0.by['story.day']);
  ok(r0.by['ritual.day']===1,'two rituals done on one day pay one, and a ritual set and not done pays nothing: '+r0.by['ritual.day']);
  ok(r0.by['address.first']===1,'a first release at an address pays once, and a first at a seat is not an address: '+r0.by['address.first']);
- ok(r0.by['challenge.level']===5,L5+' done days on a challenge pay its five levels and no sixth: '+r0.by['challenge.level']);
- ok(r0.n===9&&r0.held===0&&r0.due===9,'the total is the sum, all of it due before the first save: '+JSON.stringify(r0));
+ ok(r0.by['challenge.level']===E.CHAL_LEVELS,L5+' done days on a challenge pay its levels and no more: '+r0.by['challenge.level']);
+ const N9=4+E.CHAL_LEVELS;
+ ok(r0.n===N9&&r0.held===0&&r0.due===N9,'the total is the sum, all of it due before the first save: '+JSON.stringify(r0));
  /* a mark pays nothing: earning one moves no point */
  ok(progressEvents(b,NOW).every(e=>!MARKS.some(m=>e.id.indexOf(m.k)===0&&e.id.charAt(m.k.length)===':')),'no event id is a mark: marks are their own reward and never pay twice');
  /* a day past tomorrow is not a day that happened */
@@ -15083,13 +15146,13 @@ g('POINTS · one point for each of four acts, all worth the same, never taken ba
  ok(pointsRead(fut,NOW).n===0,'a ritual dated ten days ahead pays nothing');
  /* settle is deterministic and appends once */
  const s1=progressSettle(b,NOW); const a1=progressApply(b,s1);
- ok(a1.ok&&a1.progress.credits.length===9,'settling writes one receipt per act');
+ ok(a1.ok&&a1.progress.credits.length===N9,'settling writes one receipt per act');
  b.progress=a1.progress;
  ok(progressSettle(b,NOW).credits.length===0,'settling again pays nothing new');
- ok(pointsRead(b,NOW).n===9&&pointsRead(b,NOW).held===9,'and the figure is the same, now held');
+ ok(pointsRead(b,NOW).n===N9&&pointsRead(b,NOW).held===N9,'and the figure is the same, now held');
  /* NEVER GOES DOWN: the act removed, the point stays, and says removed */
  b.rituals=[]; b.practice.chal=[];
- ok(pointsRead(b,NOW).n===9,'a ritual deleted and a challenge\'s days taken back leave every point standing');
+ ok(pointsRead(b,NOW).n===N9,'a ritual deleted and a challenge\'s days taken back leave every point standing');
  ok(progressWhy(b,'rd:'+today,NOW).status==='removed','and the receipt says its act is no longer on the record, rather than hiding it');
  ok(progressWhy(b,'sd:'+today,NOW).status==='present','a receipt whose act is still there says present');
  /* the boundary: round trip, absent stays absent, wrong refused by name */

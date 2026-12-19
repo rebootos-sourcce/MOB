@@ -64,7 +64,9 @@ function pgType(id){
  if(/^sd:-?\d{1,7}$/.test(id))return 'story.day';
  if(/^rd:-?\d{1,7}$/.test(id))return 'ritual.day';
  if(/^ad:\d{1,4}$/.test(id))return 'address.first';
- if(/^cl:[1-9]:ch:.{1,78}$/.test(id)&&+id.charAt(3)<=CHAL_LEVELS)return 'challenge.level';
+ /* CHAL_LV_MAX: a level 4 or 5 credit paid under the replaced five level
+    rule is a point already paid, and a point paid is never refused */
+ if(/^cl:[1-9]:ch:.{1,78}$/.test(id)&&+id.charAt(3)<=CHAL_LV_MAX)return 'challenge.level';
  return null;}
 function pgIso(x){var d=new Date(x); return isNaN(d.getTime())?null:d.toISOString();}
 /* a day key back to a moment inside that day, for an act the record dates by
@@ -114,7 +116,8 @@ function progressEvents(p,now){
   var did=r.did.filter(function(d){return pracSoon(d,today);}).sort(function(a,b){return a-b;});
   /* the day a level was crossed is the done day the level table names, not
      the L-th day: with one level a day those were the same, and since the
-     table moved to 7, 14, 21, 28 and 42 (ca-01, engine/practice.js) reading
+     table moved to 7, 14, 21, 28 and 42 (ca-01, engine/practice.js; 21, 42
+     and 63 since ruling 248) reading
      did[L-1] paid five levels on a challenge's first five days */
   var at=chalAt();
   for(var L=1;L<=chalLevelOfDays(did.length);L++)
