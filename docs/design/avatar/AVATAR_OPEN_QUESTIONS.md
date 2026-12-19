@@ -345,3 +345,12 @@ Ruled: the voice is called CQ. "Source AI" is retired as the name a person reads
 - Scope, by the precedent of Knowledge becoming Wisdom school (18 November): only the name a person reads moves. Code identifiers (srcVetLine, srcLineOk, srcnod.js, the src prefix) are identity and keep their spelling. The shared mark and its hover text say CQ. The wireframes now say CQ.
 - To add to DECISIONS.md and CLAUDE.md when the work next merges (not edited here: the main checkout is held).
 - One collision to name once, not litigate: CQ is also the coherence score ("CQ 100", the CQ number in the rail). "One word per concept" would make the score and the voice share a word. Team pick, flagged: the score keeps its number beside the figure ("CQ 62") and the voice appears only as a marked line or a named speaker "CQ" in the pop-up and the strip, so a person never meets both in the same line.
+
+### Owner ruling, 19 December, an unfinished setup shows on the CQ icon (his words)
+
+"If they haven't finished their avatar and they close that page, their CQ icon in the right rail should flash, so they can click that button and continue. The setup. And in fact, we should use that for any pages where we're going to use CQ for setup. Maybe there's just like an icon change. With a visual. Indicating to the user they haven't completed that page. I like that."
+
+Ruled: when a person leaves a page whose CQ setup is unfinished, the CQ icon in the right rail shows it, so one press continues the setup. Applies to every page where CQ is used for setup, not only the Avatar. He likes it, and left the form open: a flash, or an icon change with a visual.
+- Answers the earlier question (does the pop-up come back after a dismiss): no automatic return. The CQ icon is how a person gets back; it replaces "returns once on the next visit".
+- Team pick, flagged: the icon pulses a few times, then holds a static changed state (a ring with an open gap, the mark's colour) until the setup is finished; with reduced motion on there is no pulse, only the static state (the motion floor in atuned-animation). The hover and tap text names it ("Setup not finished"), never a printed caption.
+- Build note: needs a per-page setup-done flag in the record and one shared icon state in the right rail; the rail files belong to the design thread (hold stands).
