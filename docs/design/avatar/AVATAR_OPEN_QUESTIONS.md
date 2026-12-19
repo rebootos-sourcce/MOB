@@ -166,3 +166,12 @@ Ruled (with "I think"): Summary lives in the right rail Insight panel on the Ava
 "And have its own breakdown. If you look at the summary page right now, you'll see what's currently there. And I think we just want to, almost like the way that we're doing it with the insight panel, have a way to display all that information."
 
 Read as: inside the Insight panel, Summary has its own breakdown that shows everything today's Summary page shows, paged the way the Insight reading is (one page at a time, page dots), so nothing is lost when Summary folds into the Avatar page. Frame 9 of the wireframes draws it from the real Summary page.
+
+### Owner direction, 19 December, the seats unfurl (his words)
+
+"The crown, third eye, throat, heart, etc. Those should be. Um, I should be able to unfurl them so they close up or close down. And then I should see the tags that are associated with it if I open it up, and then I should see the challenges that I have associated with that as well."
+
+Read as: each of the seven seats in the left rail opens and closes. Closed: the seat and its ring only. Open: first the tags on that seat (the traits in the person's own words), then the challenges on that seat (three per ritual, five levels each).
+- Team pick, flagged: any number of seats can be open at once; the open or closed state is remembered for the person on this device; opening is by press or keyboard, and the seat's meaning stays on hover and tap.
+
+Heard on the call just before, unverified speaker (not typed): "Left rail. The top navigation goes all the way across." Held as a lean: the top navigation row (harmonics, Boundary) runs the full width of the left rail. Confirm before drawing.
