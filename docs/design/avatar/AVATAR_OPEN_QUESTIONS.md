@@ -354,3 +354,14 @@ Ruled: when a person leaves a page whose CQ setup is unfinished, the CQ icon in 
 - Answers the earlier question (does the pop-up come back after a dismiss): no automatic return. The CQ icon is how a person gets back; it replaces "returns once on the next visit".
 - Team pick, flagged: the icon pulses a few times, then holds a static changed state (a ring with an open gap, the mark's colour) until the setup is finished; with reduced motion on there is no pulse, only the static state (the motion floor in atuned-animation). The hover and tap text names it ("Setup not finished"), never a printed caption.
 - Build note: needs a per-page setup-done flag in the record and one shared icon state in the right rail; the rail files belong to the design thread (hold stands).
+
+### Owner ruling, 19 December, the name is SEAQ, and SEAQ runs the quiz (his words)
+
+"The spelling difference is CQ is the score. That's the coherence quotient. CQ, the character SEAQ, means ocean of questions. And so we want to design CQ to when you enter into the when you go through the funnel and you get into the quiz. What I want to do is swap the questions that are there with CQ to pose questions. So the person's already being introduced to CQ. Then CQ will generate the summary for them in the end, um, and obviously all that data gets passed to the app."
+
+Ruled, and it corrects the entry above: the voice is the character SEAQ (spelled S, E, A, Q; "ocean of questions", "sea" plus "Q"). CQ stays the coherence quotient, the score only. This resolves the collision: the score is CQ, the voice is SEAQ, so one word per concept holds. Where he says "CQ" in the quote above and means the voice, read SEAQ (spoken, the two sound alike; the spelling is his).
+- The wireframes and notes say SEAQ for the voice, CQ for the score only.
+- Name once what it overrides: the 15 November rule names Source AI's lines; the name a person reads becomes SEAQ, same precedent as Wisdom school (only the visible name moves; srcVetLine, srcLineOk, srcnod.js keep their spelling).
+- NEW scope, the funnel and quiz: replace the quiz's questions with questions SEAQ poses, so the person meets SEAQ before the app; SEAQ generates the summary at the end; all that data is passed to the app (the record link, #r= via linkWrap, pImport is the existing route).
+- Constraints to name once (not blockers): ruling 262, OpenAI never receives user data, so the quiz's SEAQ lines run from fixed text and the on-device engine, with no model call carrying the person's answers. The funnel is its own build (funnel/BUILD-single.sh, funnel/dist/atuned-quiz.html); the quiz is Core 10 (docs/data/compass/quiz). Team pick, flagged: the same Core 10 questions, posed one at a time in SEAQ's voice, the summary composed from the same engine output the quiz summary uses today, marked as SEAQ's own lines.
+- Open: whether SEAQ appears as a name and mark in the funnel's first screen, or is introduced by its first question.
