@@ -85,3 +85,12 @@ Read as: he answered with the body names and their meanings, not the one-word se
 - Crown: connection.
 - Team pick shipped, flagged: the Avatar page names the seven points Root, Sacral, Solar plexus, Heart, Throat, Third eye, Crown, and each one's meaning above is reachable on hover and tap (gloss.js), never printed as a caption. The one-word set (Ground, Pleasure, Drive, Love, Speech, Clarity, Meaning) is retired from the page. Note the old set put "Drive" on the solar point, where he puts drive under sacral and power under solar: gloss text follows his words.
 - Still open: 1 (revised), 4, 6, 7, 9, and how a person states their ideal.
+
+### Owner ruling, 19 December, question 4, masks (his words)
+
+"We don't need the mask here anymore since we have it in the body."
+
+Read as: the masks leave the Avatar page. They live on the Body page only.
+- Question 4 (mask colour match across pages) is closed by removal. The "lead mask read two ways" gap is closed on the Avatar side; the Body page owns maskLead.
+- The Avatar page now carries no energetic layers and no masks. It is Whole, the seven points, the story, the loop, rituals on the points.
+- Still open: 1 (revised), 6, 7, 9, and how a person states their ideal.
