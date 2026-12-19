@@ -139,3 +139,11 @@ Read as: each ritual carries three challenges, and a seat's ring fills as its ri
 "Yeah, I agree with that."
 
 Read as agreement with the team pick just put to him: each ritual writes its own three challenges; each seat's ring has three arcs, one per challenge; each arc fills through five levels; the ring is full when all three are done. Now a ruling, not a lean. The ring is calculable: each challenge done fills a third, each level a fifteenth.
+
+### Owner direction, 19 December, where rituals come from (his words)
+
+"Right, the rituals come from the compass, I believe. So they can either come from the compass or the person's own setup."
+
+Read as: a ritual on a seat has two sources, the Compass, or the person's own setup through Source AI (their described ideal self turned into behaviours). Said with "I believe", so held as a lean. Both sources produce rituals with their own three challenges, five levels each.
+- To check in the code before wiring: how the Compass produces rituals today (Compass is tab integer 8; data in engine/data/compass.js) and whether a Compass ritual already carries challenges and a seat.
+- Team pick, flagged: a seat tag shows rituals from both sources in one ring set, with a small source mark (Compass or yours) reachable on hover and tap, not a caption.
