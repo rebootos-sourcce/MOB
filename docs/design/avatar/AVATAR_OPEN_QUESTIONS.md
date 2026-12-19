@@ -124,3 +124,12 @@ Read as: he is unsure about the right rail becoming the Summary page. The direct
 "Or maybe the percent doesn't matter. Maybe there's a visual that shows where it is in its completion."
 
 Read as: no percent number on the seat tags. A visual shows where the seat is in its completion. This also settles the narrative seat's flag (a percent runs against the ruled voice): no number is shown. Team pick, flagged: the tag's progress is a drawn form (a ring that fills around the seat symbol, closed loop of four for discover, play, flow, embody), never a count. Still open: what "done" means for a seat, and whether a stopped ritual holds or fades.
+
+### Owner direction, 19 December, what "done" is for a seat (his words, hedged)
+
+"So there's 3 challenges per per, ritual, I think."
+
+Read as: each ritual carries three challenges, and a seat's ring fills as its ritual's challenges are done. He said "I think", so it is held as a lean, not a hard ruling.
+- Fits the standing 3 December ruling in DECISIONS.md (line 5245): "5 levels to every challenge", each level +1 coherence point. Read together: a ritual has three challenges, each with five levels.
+- Team pick, flagged: the seat ring is in three arcs, one per challenge, each arc filling through its five levels; the ring is full when all three are done. Replaces the earlier pick (one cycle plus a release).
+- To confirm with him: are the three challenges the same three for every ritual (for example do, hold, teach), or does each ritual write its own three?
