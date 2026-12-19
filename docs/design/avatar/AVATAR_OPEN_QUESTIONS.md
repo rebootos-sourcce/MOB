@@ -59,3 +59,14 @@ Read as the avatar's job and the wiring that serves it:
 - The release takes the charge off the patterns in the way.
 - The sniffer looks for the patterns that keep the avatar from its best and raises them in the imprints.
 - Question 2 is answered by this: not "which work counts" but "the system finds what blocks the avatar and puts it first". Whole stays the distance toward CQ 100. Still to build: the avatar story feeding the ritual, and the sniffer ranking imprints by what blocks the avatar. The audit found the first half partly built (the release queue already puts avatar patterns first).
+
+### Owner ruling, 19 December, what the avatar is (his words)
+
+"And not just that, it's a person's described ideal sense of self. So if I said I want to be a person who's healthy, eats healthy, is fit, reads 3 books, reads a book a month, saves his money, that kind of stuff, um, those need to get fed into the avatar. And the behaviors become the rituals of transformation."
+
+Read as:
+- The avatar is the person's own described ideal sense of self, in their words (healthy, eats well, fit, reads a book a month, saves money).
+- Those described traits are the input to the avatar.
+- The behaviors those traits imply become the rituals of transformation.
+- Joined with the CQ 100 ruling above: described ideal in, behaviors out as rituals, release clears what blocks them, the sniffer raises the blocking patterns, all aimed at CQ 100.
+- Open design questions this raises, to ask one at a time: how a person states the ideal (free speech, then the system proposes traits), and who turns a trait into a ritual behavior (team pick: the system proposes, the person confirms).
