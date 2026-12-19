@@ -279,3 +279,10 @@ Ruled: the Summary's page 1 is Running (what is running the person today, a brea
 Ruled: after Running and Celestial, the Summary pages are Psychospiritual, Stack, Body, Energy, Blueprint. Each is a composite in text: how that level works through the person, as one reading, "what CQ is discerning at that level". So these pages are written text, not tiles or bars.
 - Read as: the text is Source AI's own composed reading, so it carries the shared mark and passes srcLineOk / srcVetLine before it is shown. It reads off the same engine reading (computeSeen) the Reading uses; the four current Reading paragraphs (stack, body, energy, blueprint) are the existing text for four of the five. Psychospiritual's text is new (today it is the Awareness section on the Field).
 - Order: Running, Celestial, Psychospiritual, Stack, Body, Energy, Blueprint, then Loop and Path.
+
+### Owner answer, 19 December, what Running lists (his words)
+
+"What's running today should be full composite of everything running through me."
+
+Ruled: page 1, Running, is the full composite of everything running through the person today, across every level (celestial, psychospiritual, stack, body, energy, blueprint), as one reading. It supersedes the pick that listed only the loudest patterns. The five pages after Celestial then go one level deeper on each part of it.
+- Written text, Source AI's own composed line (shared mark, srcVetLine). One short composite, not a list of tiles.
