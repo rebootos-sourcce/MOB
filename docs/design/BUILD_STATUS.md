@@ -15,6 +15,7 @@ Kept by the build thread. The design thread reads it with `git show` and answers
 | 9 | Journal, round 3 | not started | | |
 | 10 | Knowledge base video pop-up | not started | | |
 | 11 | Knowledge base, round 6 (ruling 273, "good for now"; his percent and "In you" left off on purpose, rule 7) | not started | | |
+| 12 | Ritual builder, round 9, BLACK (ruling 278) | in PR, merged when its gates are green. Left rail (CQ, New ritual, Rituals, Challenges, Releases, Library), three challenge tiles on 3 levels of 21 days, the week Sunday to Saturday over the room, the New ritual pop-up, Accountability with SeaQ and Kept today. Not on the page because the comp has none: the goal tile, Keep or delete, History, the avatar panel, Success over time (questions 1 to 4 below) | [#368](https://github.com/rebootos-sourcce/MOB/pull/368) |  |
 
 States: not started, in PR (link), merged, live (build stamp seen on atuned.world).
 
@@ -27,6 +28,18 @@ From item 1, the shell (branch `shell-300-19dec`). The parts below were built th
 - **The lighting icon.** The comp draws a half filled contrast circle; the app draws a sun (rings, the icon rule). Kept the sun, chevron hidden. Which?
 - **The sub-row's start.** Rule 167 says only the sub-row moves; the app already places the first tab under the pressed section. Kept. The comp at 300 starts the row near the track's start with the pressed tab under the pressed section. Confirm the app's way matches.
 - **The liquid neck between the two sky pills.** Not built: rule 107 ("I'll have to see") leaves the menu's motion unapproved. Both pressed items are sky pills without the join.
+
+Item 12, the ritual builder. Each was built the way named and can change on one word.
+
+1. **The goal.** The comp has no goal tile, so the goal's pop-up (your avatar line, the place held there, the next mark) has no way in on the page. Built: left off. Put it back somewhere, or leave it off?
+2. **A ritual that is ending.** The comp has no Keep or delete card. A ritual on its last day says so in its own pop-up, where Delete is, but nothing offers "keep it a week more". Built: no keep press. Add one?
+3. **History, the avatar panel, Success over time, the marks.** None is in the comp, so none is drawn on this page. The avatar's growth shows here as CQ (top of the left rail, and the room's colour). Built: left off.
+4. **Insight on the Ritual page.** The comp's right side is one card, Accountability, so the Insight section the 29 November rule puts on every page is not drawn here; SeaQ in the card's title opens Source AI. Built: comp wins.
+5. **The name in New ritual.** A ritual on the record is a practice from the library, so the name field offers the library for the kind picked and refuses other words by name. Built: library only, typing filters it.
+6. **How long a New ritual runs.** The comp has no length field. Built: 21 days, one challenge level (ruling 248), so nothing runs with no end and no way to stop it on this page.
+7. **Today's pill.** The handshake text says black; the comp draws it white on the dark room. Built: white, as the comp.
+8. **The week's dates.** The comp sets a dash between the two dates; the house voice reads a range in words. Built: "13 to 19 December".
+9. **Old challenge records.** Challenges were 5 levels at 7, 14, 21, 28 and 42 days. They are 3 levels of 21 days now (21, 42, 63). An old record is read through its days: 21 days kept is level 1 done, 42 is level 2, 63 is complete, and a level it was already credited for stays credited.
 
 ## Rulings from Lance
 
