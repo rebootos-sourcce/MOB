@@ -512,7 +512,7 @@ function insIdHtml(sel,r,out,srcAttr){
  var fig=out.id.fig&&out.id.fig!==PCT_DASH?'<span class="ins-fg">'+esc(out.id.fig)+'</span>':'';
  var say='';
  try{say=unpackOf(kw.split(',')[0].toLowerCase())||''; if(/overshot/i.test(kw)){var o2=unpackOf('overshot'); if(o2)say+=' '+o2;}}catch(e){}
- return (kw?'<div class="ins-kl" style="--c:'+col+'">'+svgI('<path d="'+insGlyphFor(sel)+'"/>')+'<span>'+esc(kw)+'</span></div>':'')
+ return (kw?'<div class="ins-kl" style="--c:'+col+'"'+(say?' tabindex="0" data-tip-k="'+esc(kw)+'" data-tip="'+esc(say)+'"':'')+'>'+svgI('<path d="'+insGlyphFor(sel)+'"/>')+'<span>'+esc(kw)+'</span></div>':'')
   +'<div class="ins-id" style="--c:'+col+'">'
   +'<span class="ins-rk" tabindex="0" role="img" aria-label="'+esc(kw)+'"'+(say?' data-tip-k="'+esc(kw)+'" data-tip="'+esc(say)+'"':'')+'>'
   +'<span class="ins-ring" aria-hidden="true">'+svgI('<path d="'+insGlyphFor(sel)+'"/>')+'</span></span>'
@@ -626,9 +626,14 @@ function insFollow(sel,r){
    is drawn in the accent's tint and the one on screen in the accent, wider,
    and none is ever filled. Drawn by railChain (ui/inforail.js), painted here,
    so paging never rebuilds the Chain. */
-function insScrName(k){
- var seen={}, nm=[]; (INS_SCRS[k]||[]).forEach(function(p){var n=insRegName(INS_OUT.pages[p.reg]); if(!seen[n]){seen[n]=1; nm.push(n);}});
- return nm.join(', ');}
+/* A DOT SAYS WHAT ITS SCREEN HOLDS: each register on it by name, with its
+   part when it runs over more than one screen, and on hover each one's own
+   meaning from the glossary, as the register rings did. */
+function insScrWords(k){
+ var seen={}, nm=[], tip=[]; (INS_SCRS[k]||[]).forEach(function(p){if(seen[p.reg])return; seen[p.reg]=1;
+  var pg=INS_OUT.pages[p.reg], pw=insPartWord(p.reg,p.sub);
+  nm.push(insRegName(pg)+(pw?', '+pw:'')); tip.push(insRegTip(pg)+(pw?' '+insCap1(pw)+'.':''));});
+ return {nm:nm.join(', '),tip:tip.join(' ')};}
 function insPagerPut(){
  var w=document.getElementById('inspgw'); if(!w)return;
  w.innerHTML=insPagerHtml(); insPagerPaint();}
@@ -636,9 +641,9 @@ function insPagerHtml(){
  var out=INS_OUT; if(!out||INS_FLAT.length<2)return '';
  return '<div class="ins-pager" role="group" aria-label="Pages of this reading">'
   +'<button type="button" class="ins-pb" data-dir="-1">'+svgI(INS_BACK)+'</button>'
-  +'<div class="ins-trk">'+INS_FLAT.map(function(t,k){var nm=insScrName(k);
-    return '<button type="button" class="ins-dot" data-fp="'+k+'" aria-label="'+esc('Page '+(k+1)+' of '+INS_FLAT.length+', '+nm)+'"'
-     +' data-tip-k="'+esc('Page '+(k+1))+'" data-tip="'+esc(nm+'.')+'"><i></i></button>';}).join('')+'</div>'
+  +'<div class="ins-trk">'+INS_FLAT.map(function(t,k){var w=insScrWords(k);
+    return '<button type="button" class="ins-dot" data-fp="'+k+'" aria-label="'+esc('Page '+(k+1)+' of '+INS_FLAT.length+', '+w.nm)+'"'
+     +' data-tip-k="'+esc(w.nm)+'" data-tip="'+esc(w.tip)+'"><i></i></button>';}).join('')+'</div>'
   +'<button type="button" class="ins-pb" data-dir="1">'+svgI(INS_FWD)+'</button></div>';}
 /* THE POSITION, SAID HONESTLY. A register that took more than one screen at
    this width draws a pip a screen under its ring, the one on screen wider;

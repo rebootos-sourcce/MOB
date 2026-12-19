@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v54 62d25b2 2026-12-19 17:46"><head><meta charset="utf-8">
+<html lang="en" data-build="v55 9c16391 2026-12-19 21:57"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -13798,6 +13798,8 @@ body.snow .tip{max-width:260px;padding:10px 12px;border-radius:12px;
    landed on Play's tooltip, and resting in it held it open. Over the
    header the bubble lets the pointer through, which also ends the hold. */
 .tip.tip-pass{pointer-events:none}
+.ins-kl,.ihz-g,.ihz,.seaq-g,.seaq,.ich-nv{display:none}
+@media (min-width:901px){
 /* ============================================================
    THE FIELD'S INSIGHT PLATE, round 14 as approved (rule 138), built into
    the app 19 December. The approved comp is lookdev's flat_r14_R14.html,
@@ -13809,12 +13811,12 @@ body.snow .tip{max-width:260px;padding:10px 12px;border-radius:12px;
    is pinned and the rest scrolls as one with no bar (rule 134); the page
    dots sit under the reading with the pinstripe under them (rules 112,
    115, 120, 133); the chain rows carry a disc, the kind over the name,
-   the nerve state and the weight (rule 138). The second reading card and
-   the Parts list are not drawn here: one reading, then the chain.
+   the nerve state and the weight (rule 138). The second reading card is
+   not drawn here: one reading, then the chain, then its parts. Desktop
+   only (rule 157): under 901 pixels the rail keeps its stacked layout.
    ============================================================ */
-.ins-kl,.ihz-g,.ihz,.seaq-g,.seaq,.ich-nv{display:none}
 html body.tab-field #rpanel{height:calc(100vh - var(--f-hd) - var(--f-top) - var(--f-foot))!important;max-height:none!important;
- display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;column-gap:8px;align-content:start;
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;column-gap:0;align-content:start;
  padding:0 24px!important;margin:0!important;border:0!important;border-radius:20px!important;box-sizing:border-box;
  background:linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,#DDE6EA 100%)!important;
  box-shadow:inset 0 0 0 1.5px #B0C8D6,0 0 0 4px #EAF0F4,0 8px 28px #E2EBF0!important;
@@ -13832,27 +13834,28 @@ html body.tab-field #rpanel>.lsec[data-sec=you]:not(.ins-chs),
 html body.tab-field #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-bd{display:contents!important}
 html body.tab-field #rpanel>.lsec[data-sec=you]:not(.ins-chs)>*,
 html body.tab-field #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-bd>*{grid-column:1/-1}
-/* the header row, pinned: Insight at 20, then the tone and SeaQ, 100 by 36 and 8 apart */
+/* the header row, pinned: Insight at 20, then the tone and SeaQ, drawn 100 by 36 and 8 apart, each
+   inside a clear 4 pixel edge so what a finger can land on is 44 high (the tap floor, tests/design.js 8) */
 html body.tab-field #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-hd{grid-row:1;position:sticky;top:0;z-index:3;
  height:56px;width:auto!important;max-width:none!important;justify-self:stretch;margin:0 -24px;padding:20px 24px 0;box-sizing:border-box;background:#EEF1F2;border:0;border-radius:20px 20px 0 0;
  display:flex;align-items:center;min-height:0;cursor:default}
 html body.tab-field #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-hd svg{display:none}
 html body.tab-field #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-hd>span{font-size:20px;line-height:26px;font-weight:500;color:#1B1714;letter-spacing:0;text-transform:none;gap:0}
-html body.tab-field #rpanel #insharm,html body.tab-field #rpanel #sumhello{grid-row:1;align-self:end;position:sticky!important;top:20px!important;right:auto!important;left:auto!important;
- z-index:4;height:36px!important;margin:0!important;border-radius:999px!important;display:flex!important;align-items:center;justify-content:center;gap:6px;
+html body.tab-field #rpanel #insharm,html body.tab-field #rpanel #sumhello{grid-row:1;align-self:end;position:sticky!important;top:16px!important;right:auto!important;left:auto!important;
+ z-index:4;height:44px!important;border:4px solid transparent!important;background-clip:padding-box!important;margin:0!important;border-radius:999px!important;display:flex!important;align-items:center;justify-content:center;gap:6px;
  padding:0 12px 0 10px!important;box-sizing:border-box;font:500 13px/18px var(--sans,inherit);font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:none}
 html body.tab-field #rpanel #insharm{grid-column:2;width:auto!important;min-width:0;
- background:color-mix(in srgb,var(--seat,#8F8881) 16%,#FFFFFF)!important;border:1px solid color-mix(in srgb,var(--seat,#8F8881) 45%,#FFFFFF)!important;
+ background-color:color-mix(in srgb,var(--seat,#8F8881) 16%,#FFFFFF)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--seat,#8F8881) 45%,#FFFFFF)!important;
  color:color-mix(in srgb,var(--seat,#57504A) 50%,#1B1714)!important}
-html body.tab-field #rpanel #insharm[aria-pressed=true]{box-shadow:0 0 0 1.5px var(--seat,#57504A)}
-html body.tab-field #rpanel #sumhello{grid-column:3;width:auto!important;background:#1B1714!important;border:0!important;color:#FFFFFF!important}
+html body.tab-field #rpanel #insharm[aria-pressed=true]{outline:1.5px solid var(--seat,#57504A);outline-offset:-4px}
+html body.tab-field #rpanel #sumhello{grid-column:3;width:auto!important;background-color:#1B1714!important;color:#FFFFFF!important}
 html body.tab-field #rpanel #insharm>svg:not(.ihz-g),html body.tab-field #rpanel #sumhello>svg:not(.seaq-g){display:none}
 html body.tab-field #rpanel .ihz-g,html body.tab-field #rpanel .seaq-g{display:block;flex:none;width:16px;height:16px}
 html body.tab-field #rpanel .ihz{display:inline}
 html body.tab-field #rpanel .seaq{display:inline-flex;align-items:baseline;font-size:11.5px;line-height:18px;font-weight:600;letter-spacing:.01em}
 html body.tab-field #rpanel .seaq b{font-size:16px;font-weight:600;margin:0 .5px}
 html body.tab-field #rpanel #insharm:hover,html body.tab-field #rpanel #sumhello:hover{filter:brightness(.97)}
-html body.tab-field #rpanel #insharm:focus-visible,html body.tab-field #rpanel #sumhello:focus-visible{outline:2px solid #2F6E92;outline-offset:2px}
+html body.tab-field #rpanel #insharm:focus-visible,html body.tab-field #rpanel #sumhello:focus-visible{outline:2px solid #2F6E92;outline-offset:-2px}
 /* the reading's own card is gone: the plate is the card */
 html body.tab-field #rpanel .ins-disp{height:auto!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
 html body.tab-field #rpanel .ins-disp #insight{height:auto}
@@ -13865,7 +13868,7 @@ html body.tab-field #rpanel #insight .ins-rk,html body.tab-field #rpanel #insigh
 html body.tab-field #rpanel #insight .ins-nm{font-size:28px!important;line-height:32px;font-weight:500;letter-spacing:-.01em;color:#1B1714;white-space:normal;text-wrap:balance}
 /* the reading: one fixed height that never scrolls on its own, so a wheel
    over it scrolls the plate (rule 134); every section in full ink */
-html body.tab-field #rpanel #insrd{flex:none;height:408px!important;margin-top:16px;padding:0!important;overflow:hidden!important;overscroll-behavior:auto!important}
+html body.tab-field #rpanel #insight:has(.ins-id){height:598px;flex:none}html body.tab-field #rpanel #insrd{flex:1 1 0;height:auto!important;min-height:0;margin-top:16px;padding:0!important;overflow:hidden!important;overscroll-behavior:auto!important}
 html body.tab-field #rpanel .ins-pg{opacity:1!important;padding:0!important;border-left:0!important;margin:0 0 20px;gap:4px}
 html body.tab-field #rpanel .ins-rg{margin:0;gap:0}
 html body.tab-field #rpanel .ins-rg .src-mk{display:none}
@@ -13873,7 +13876,7 @@ html body.tab-field #rpanel .ins-rn{font-size:11px;line-height:14px;font-weight:
 html body.tab-field #rpanel .ins-p{margin:0;font-size:17px!important;line-height:25px!important;font-weight:400;color:#1B1714!important;text-wrap:pretty}
 html body.tab-field #rpanel .ins-p *{color:inherit}
 /* the liquid dots, 6 at rest and the page on screen drawn out to 20 in the blue, then the pinstripe */
-html body.tab-field #rpanel .ins-pgw{margin-top:10px}
+html body.tab-field #rpanel .ins-pgw{margin-top:10px;height:44px;flex:none}
 html body.tab-field #rpanel .ins-pgw::after{content:"";display:block;height:4px;margin:10px -6px 0;border-top:1px solid rgba(27,23,20,.22);border-bottom:1px solid rgba(27,23,20,.12);
  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%)}
 html body.tab-field #rpanel .ins-pager{display:flex!important;justify-content:center;height:28px;margin:0;padding:0;border:0!important;background:none!important}
@@ -13892,7 +13895,20 @@ html body.tab-field #rpanel .ich-h{display:flex;justify-content:space-between;al
 html body.tab-field #rpanel .ich-h svg{display:none}
 html body.tab-field #rpanel .ich-h b,html body.tab-field #rpanel .ich-h:not(.ich-ph)::after{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:#6F675F}
 html body.tab-field #rpanel .ich-h:not(.ich-ph)::after{content:"Weight"}
-html body.tab-field #rpanel .ich-ph,html body.tab-field #rpanel .ich-parts,html body.tab-field #rpanel .ich-pp,html body.tab-field #rpanel .ich-mk{display:none!important}
+/* the release mark sits on the row's disc: a 44 target over the 36 disc,
+   the ring drawn around the disc on hover and focus, and once marked the
+   disc ringed in blue with the tick on it (rule 138 keeps the comp's row;
+   the mark is how a part is chosen for Release, so it is never dropped) */
+html body.tab-field #rpanel .ich-mk{position:absolute;left:-4px;top:-4px;width:44px;height:44px;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:50%;
+ background:none!important;z-index:3;display:flex;align-items:center;justify-content:center;color:#2F6E92}
+html body.tab-field #rpanel .ich-mk svg{opacity:0;width:44px;height:44px;stroke-width:1.2}
+html body.tab-field #rpanel .ich-mk:hover svg,html body.tab-field #rpanel .ich-mk:focus-visible svg,html body.tab-field #rpanel .ich-mk.on svg{opacity:1}
+html body.tab-field #rpanel .ich-mk.off{color:#8F8881}
+html body.tab-field #rpanel .ich-mk:focus-visible{outline:none}
+/* the Parts list under the Chain: the same rows, under a Parts label */
+html body.tab-field #rpanel .ich-ph{margin-top:22px}
+html body.tab-field #rpanel .ich-parts+.ich-h{margin-top:22px!important}
+html body.tab-field #rpanel .ich-ph b{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:#6F675F}
 html body.tab-field #rpanel .ich-r{display:grid!important;grid-template-columns:36px minmax(0,1fr) 56px;grid-template-areas:"g k pc" "g nm pc" "g nv pc";
  column-gap:12px;row-gap:2px;align-items:start;min-height:0;padding:0;margin:0}
 html body.tab-field #rpanel .ich-r+.ich-r{margin-top:14px}
@@ -13904,13 +13920,15 @@ html body.tab-field #rpanel .ich-g svg{width:22px;height:22px}
 html body.tab-field #rpanel .ich-r.sel .ich-g{border-color:transparent;box-shadow:0 0 0 1.5px #2F6E92}
 html body.tab-field #rpanel .ich-k{grid-area:k;justify-content:flex-start;text-align:left;min-width:0;min-height:0;padding:0;margin:0;position:relative;z-index:2;
  font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:#6F675F}
-html body.tab-field #rpanel .ich-b{grid-area:nm;min-height:0!important;padding:0!important;margin:0;background:none!important;justify-content:flex-start;text-align:left;
+/* the name is drawn one line of 18, and what a finger lands on is 13 over and under it, 44, the tap
+   floor (tests/design.js 8); the kind and the nerve line sit above it, so their own meanings still answer */
+html body.tab-field #rpanel .ich-b{grid-area:nm;min-height:0!important;padding:13px 0!important;margin:-13px 0!important;background:none!important;justify-content:flex-start;text-align:left;
  font-size:13px;line-height:18px;font-weight:500;color:#1B1714;border-radius:0}
-html body.tab-field #rpanel .ich-b::after{content:"";position:absolute;inset:-4px}
+html body.tab-field #rpanel .ich-b::after{content:"";position:absolute;inset:9px -4px}
 html body.tab-field #rpanel .ich-b:focus-visible{outline:none}
 html body.tab-field #rpanel .ich-b:focus-visible::after{outline:2px solid #2F6E92;border-radius:12px}
 html body.tab-field #rpanel .ich-nm{padding:0}
-html body.tab-field #rpanel .ich-nv{grid-area:nv;display:flex;align-items:center;gap:6px;height:16px;margin-top:3px;font-size:11px;line-height:14px;font-weight:500;letter-spacing:.01em;color:#57504A}
+html body.tab-field #rpanel .ich-nv{grid-area:nv;position:relative;z-index:2;display:flex;align-items:center;gap:6px;height:16px;margin-top:3px;font-size:11px;line-height:14px;font-weight:500;letter-spacing:.01em;color:#57504A}
 html body.tab-field #rpanel .ich-nv .nv5,html body.tab-field #rpanel .ich-nv svg{width:16px;height:16px;flex:none}
 html body.tab-field #rpanel .ich-pc{grid-area:pc;justify-self:end;padding:0;font-size:20px!important;line-height:26px;font-weight:500!important;color:#1B1714!important;font-variant-numeric:tabular-nums}
 /* nothing selected: a hairline, then the sentence; and with a reading on
@@ -13918,6 +13936,7 @@ html body.tab-field #rpanel .ich-pc{grid-area:pc;justify-self:end;padding:0;font
 html body.tab-field #rpanel #rdrill-none{margin:16px 0 0;padding-top:14px;border-top:1px solid rgba(27,23,20,.10);font-size:13px;line-height:20px;color:#57504A;font-weight:400}
 html body.tab-field #rpanel #rdrill-none b{color:#1B1714;font-weight:600}
 html body.tab-field #rpanel:has(#insight .ins-id) .lsec[data-sec=sel]{display:none!important}
+}
 /* ============================================================
    THE FIELD'S WINDOW, round 14 as approved (FIELD_DEFECTS 30, 42, 44, 45).
    Rule 4: the centre is the field graph and its own three controls, eye,
@@ -13932,21 +13951,21 @@ html body.tab-field .stage{border-radius:20px!important;border:0!important;box-s
    1440; with the bar gone the lanes are 60, so the field draws near the comp's
    600 to 620 and sits in the window's middle (FIELD_DEFECTS 43) */
 html body.tab-field .stage{--lane:60px;padding-top:0!important}
-html body.tab-field .acc{position:absolute!important;left:24px!important;bottom:28px!important;top:auto!important;right:auto!important;
- display:flex!important;align-items:center;gap:8px;width:auto!important;height:36px!important;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
-html body.tab-field .fzoom{position:absolute!important;right:24px!important;bottom:28px!important;top:auto!important;left:auto!important;
- width:auto!important;height:36px!important;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+html body.tab-field .acc{position:absolute!important;left:20px!important;bottom:24px!important;top:auto!important;right:auto!important;
+ display:flex!important;align-items:center;gap:0;width:auto!important;height:44px!important;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+html body.tab-field .fzoom{position:absolute!important;right:20px!important;bottom:24px!important;top:auto!important;left:auto!important;
+ width:auto!important;height:44px!important;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
 html body.tab-field .fzoom .fb-grp{display:flex;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
-html body.tab-field #fieye,html body.tab-field #accbtn,html body.tab-field .fzoom .fb-b{height:36px!important;min-height:0!important;min-width:36px;width:auto!important;margin:0!important;
- border-radius:999px!important;background:#FFFFFF!important;color:#1B1714!important;border:0!important;box-shadow:none!important;
+html body.tab-field #fieye,html body.tab-field #accbtn,html body.tab-field .fzoom .fb-b{height:44px!important;min-height:0!important;min-width:44px;width:auto!important;margin:0!important;
+ border-radius:999px!important;background:#FFFFFF!important;background-clip:padding-box!important;color:#1B1714!important;border:4px solid transparent!important;box-shadow:none!important;
  display:flex!important;align-items:center;justify-content:center;gap:8px;padding:0 14px 0 12px!important;box-sizing:border-box;cursor:pointer;
  font:500 13px/18px var(--sans,inherit);font-variant-numeric:tabular-nums;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-html body.tab-field #fieye{width:36px!important;padding:0!important}
-html body.tab-field #fieye[aria-pressed=false]{background:#1B1714!important;color:#FFFFFF!important}
+html body.tab-field #fieye{width:44px!important;padding:0!important}
+html body.tab-field #fieye[aria-pressed=false]{background-color:#1B1714!important;color:#FFFFFF!important}
 html body.tab-field #fieye svg{width:16px;height:16px;display:block}
-html body.tab-field #fieye:hover,html body.tab-field #accbtn:hover,html body.tab-field .fzoom .fb-b:hover{background:#F3F1EE!important}
-html body.tab-field #fieye[aria-pressed=false]:hover{background:#2A2522!important}
-html body.tab-field #fieye:focus-visible,html body.tab-field #accbtn:focus-visible,html body.tab-field .fzoom .fb-b:focus-visible{outline:2px solid #7EB8D4;outline-offset:2px}
+html body.tab-field #fieye:hover,html body.tab-field #accbtn:hover,html body.tab-field .fzoom .fb-b:hover{background-color:#F3F1EE!important}
+html body.tab-field #fieye[aria-pressed=false]:hover{background-color:#2A2522!important}
+html body.tab-field #fieye:focus-visible,html body.tab-field #accbtn:focus-visible,html body.tab-field .fzoom .fb-b:focus-visible{outline:2px solid #7EB8D4;outline-offset:-2px}
 html body.tab-field #accbtn .cr.orb,html body.tab-field .fzoom .fb-orb{display:flex!important;align-items:center;gap:8px;width:auto!important;height:auto!important;position:static!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
 html body.tab-field #accbtn .ring{display:flex!important;align-items:center;justify-content:center;position:static!important;width:16px!important;height:16px!important;background:none!important;border:0!important;box-shadow:none!important}
 html body.tab-field #accbtn .ring svg.arc,html body.tab-field .fzoom .fb-arc{display:none!important}
@@ -67527,6 +67546,11 @@ var ATM_SEAT={
    row with no sel is a hook: it names the function that calls it. */
 var ATM_MAP=[
  {kind:'Field layer circle', sel:'[data-fb][aria-pressed]', snd:'overlay', attr:'data-fb', by:'fb', hover:true},
+ /* the left rail's layer row, 19 December: the Field's layers moved off the
+    glass bar to the rail in round 14 (rule 138), so the same layer keeps the
+    same pitch from its new button (one concept, one pitch); Masks is
+    aria-disabled there (rule 131) and sounds nothing */
+ {kind:'Field layer button', sel:'[data-lb][aria-pressed]', snd:'overlay', attr:'data-lb', by:'fb', hover:true},
  {kind:'Body layer circle', sel:'[data-bmov][aria-pressed]', snd:'overlay', attr:'data-bmov', by:'bm', hover:true},
  {kind:'Compass overlay circle', sel:'[data-cn][aria-pressed]', snd:'overlay', attr:'data-cn', by:'cn', hover:true},
  /* Energetics' two views, 30 November: the same circles they were on the
@@ -135770,7 +135794,7 @@ function renderAcc(r){
  /* THE EYE, round 14's window controls (rule 4: "zoom 83% / fit 1.0x / eye"):
     the room's wash behind the field, the 'shadow' layer, on and off. A real
     layer a person can see go, so the press is honest (rule 128). */
- el.innerHTML='<button type="button" class="fi-eye" id="fieye" aria-pressed="true" aria-label="The room behind the field"'
+ el.innerHTML='<button type="button" id="fieye" aria-pressed="true" aria-label="The room behind the field"'
   +' data-tip-t="The room" data-tip="Shows or hides the room\'s wash behind the field. The field itself stays.">'
   +'<svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 12.3L5 10L6 8.7L6.9 7.7L7.7 7.2L8.9 6.8L10.8 6.5L12.4 6.5L13.7 6.7L14.6 6.8L15.5 7.1L16 7.4L17.1 8.1L18.6 9.3L19.8 10.5L20.6 11.6L20.7 12L20.7 12.4L20.4 13.2L19.8 14L18.1 15.6L16.5 16.8L15.6 17.2L14.7 17.4L13.1 17.6L11.1 17.6L9.5 17.3L8.3 16.9L7.6 16.5L6.6 15.7L4 13L2.9 11.6L2.7 11.5L2.7 11.4L3.3 11.1L3.7 10.8L3.7 10.5L3.5 10.3L3.3 10.3L2.6 10.6L1.8 11.2L1.7 11.8L1.8 12.3L3 14.3L4.5 16.3L5.9 17.5L6.9 18.2L8.4 18.8L9.9 19.1L12.1 19.2L13.9 19.1L15.1 18.8L16.5 18.2L17.4 17.6L19.7 15.9L21.3 14.3L21.8 13.7L22.2 12.9L22.5 12L22.5 11.4L22.2 10.6L21.3 9.2L19.7 7.6L18 6.2L16.6 5.4L15.5 5L13.6 4.7L11.7 4.7L9.9 4.8L8.4 5.2L7 5.9L5.7 6.9L4.7 8L3.8 9.1L2 11.7L1.9 12L2.1 12.4L2.4 12.5Z" style="fill:currentColor"/><path d="M12 9.6L12.5 9.9L13.3 10.5L13.7 11.1L13.9 11.5L14 12.2L14 12.7L13.7 13.4L13.4 13.8L12.9 14.1L12.4 14.2L11.9 14.2L11.4 14L10.9 13.8L10.4 13.3L10.1 12.9L9.9 12.4L9.8 11.9L9.9 11.4L10.2 10.7L10.7 10L11.4 9.6L12.3 9.3L12.4 9L12.3 8.7L12.1 8.6L11.6 8.6L10.8 8.7L10 9L9.3 9.5L8.7 10.2L8.5 10.6L8.3 11L8.2 11.9L8.2 12.3L8.3 13.2L8.5 13.7L9 14.4L9.6 15.1L10 15.3L10.4 15.5L11.3 15.8L11.8 15.8L12.7 15.7L13.5 15.4L13.9 15.2L14.9 14.4L15.2 14L15.7 13.2L16 12.3L16 11.4L15.8 10.5L15.3 9.6L14.6 8.9L13.8 8.4L13.4 8.3L12.9 8.3L11.8 8.4L11.4 8.7L11.4 9L11.5 9.4Z" style="fill:currentColor;opacity:.62"/></svg></button>'
   +'<button type="button" class="acc-b" id="accbtn" '
@@ -140995,7 +141019,7 @@ function insIdHtml(sel,r,out,srcAttr){
  var fig=out.id.fig&&out.id.fig!==PCT_DASH?'<span class="ins-fg">'+esc(out.id.fig)+'</span>':'';
  var say='';
  try{say=unpackOf(kw.split(',')[0].toLowerCase())||''; if(/overshot/i.test(kw)){var o2=unpackOf('overshot'); if(o2)say+=' '+o2;}}catch(e){}
- return (kw?'<div class="ins-kl" style="--c:'+col+'">'+svgI('<path d="'+insGlyphFor(sel)+'"/>')+'<span>'+esc(kw)+'</span></div>':'')
+ return (kw?'<div class="ins-kl" style="--c:'+col+'"'+(say?' tabindex="0" data-tip-k="'+esc(kw)+'" data-tip="'+esc(say)+'"':'')+'>'+svgI('<path d="'+insGlyphFor(sel)+'"/>')+'<span>'+esc(kw)+'</span></div>':'')
   +'<div class="ins-id" style="--c:'+col+'">'
   +'<span class="ins-rk" tabindex="0" role="img" aria-label="'+esc(kw)+'"'+(say?' data-tip-k="'+esc(kw)+'" data-tip="'+esc(say)+'"':'')+'>'
   +'<span class="ins-ring" aria-hidden="true">'+svgI('<path d="'+insGlyphFor(sel)+'"/>')+'</span></span>'
@@ -141109,9 +141133,14 @@ function insFollow(sel,r){
    is drawn in the accent's tint and the one on screen in the accent, wider,
    and none is ever filled. Drawn by railChain (ui/inforail.js), painted here,
    so paging never rebuilds the Chain. */
-function insScrName(k){
- var seen={}, nm=[]; (INS_SCRS[k]||[]).forEach(function(p){var n=insRegName(INS_OUT.pages[p.reg]); if(!seen[n]){seen[n]=1; nm.push(n);}});
- return nm.join(', ');}
+/* A DOT SAYS WHAT ITS SCREEN HOLDS: each register on it by name, with its
+   part when it runs over more than one screen, and on hover each one's own
+   meaning from the glossary, as the register rings did. */
+function insScrWords(k){
+ var seen={}, nm=[], tip=[]; (INS_SCRS[k]||[]).forEach(function(p){if(seen[p.reg])return; seen[p.reg]=1;
+  var pg=INS_OUT.pages[p.reg], pw=insPartWord(p.reg,p.sub);
+  nm.push(insRegName(pg)+(pw?', '+pw:'')); tip.push(insRegTip(pg)+(pw?' '+insCap1(pw)+'.':''));});
+ return {nm:nm.join(', '),tip:tip.join(' ')};}
 function insPagerPut(){
  var w=document.getElementById('inspgw'); if(!w)return;
  w.innerHTML=insPagerHtml(); insPagerPaint();}
@@ -141119,9 +141148,9 @@ function insPagerHtml(){
  var out=INS_OUT; if(!out||INS_FLAT.length<2)return '';
  return '<div class="ins-pager" role="group" aria-label="Pages of this reading">'
   +'<button type="button" class="ins-pb" data-dir="-1">'+svgI(INS_BACK)+'</button>'
-  +'<div class="ins-trk">'+INS_FLAT.map(function(t,k){var nm=insScrName(k);
-    return '<button type="button" class="ins-dot" data-fp="'+k+'" aria-label="'+esc('Page '+(k+1)+' of '+INS_FLAT.length+', '+nm)+'"'
-     +' data-tip-k="'+esc('Page '+(k+1))+'" data-tip="'+esc(nm+'.')+'"><i></i></button>';}).join('')+'</div>'
+  +'<div class="ins-trk">'+INS_FLAT.map(function(t,k){var w=insScrWords(k);
+    return '<button type="button" class="ins-dot" data-fp="'+k+'" aria-label="'+esc('Page '+(k+1)+' of '+INS_FLAT.length+', '+w.nm)+'"'
+     +' data-tip-k="'+esc(w.nm)+'" data-tip="'+esc(w.tip)+'"><i></i></button>';}).join('')+'</div>'
   +'<button type="button" class="ins-pb" data-dir="1">'+svgI(INS_FWD)+'</button></div>';}
 /* THE POSITION, SAID HONESTLY. A register that took more than one screen at
    this width draws a pip a screen under its ring, the one on screen wider;
@@ -144597,5 +144626,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010897181"></div>
+<div id="eof" hidden data-len="010899843"></div>
 </body></html>
