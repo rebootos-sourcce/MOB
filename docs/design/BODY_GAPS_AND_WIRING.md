@@ -93,3 +93,7 @@ Ruling: yes, the fields lean. The 108 somatic addresses are 54 on the left and 5
 ## Owner answer 2, 19 December: Saboteurs get their own row
 
 Answer: yes. A Saboteurs row sits in the left rail stack, so people can switch saboteur lines on and off (they start on today as `sab:1`). Placement follows the 23 October stack ruling, nerve to super complex with saboteur, complex and hyper-complex between: down the rail it reads Super complex, Hyper-complex, Complex, Saboteur, Plexus, Nerve, then Masks apart. This reverses the brief's "no Saboteurs row"; the brief's pick is superseded and the decisions log takes this entry. Wireframes updated to version 21.
+
+## Owner answer 3, 19 December: words only, two simple words
+
+His words: "Sure, words only, and use simple two words." The Body page shows the lens reading in words only, never the DQ number beside it; the number is reachable on hover and tap. Each lens reading is two simple words (for example "Leaning left", "Even", "Pinched"), not a sentence. This applies to the reading line in the right rail summary for every lens. The exact two-word set per lens is the narrative director's, under the voice rules, with the voice gate.
