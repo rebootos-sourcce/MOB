@@ -130,6 +130,8 @@ const PTS=[
  {k:'root',nm:'Root',dy:292,mean:'Safety, security, courage, bravery'},
 ];
 const PI=Object.fromEntries(PTS.map((p,i)=>[p.k,i]));
+/* the chakra colours (PAL_FIELD, engine/data/canon.js). A seat shows its colour only while something there is waiting or blocked; in line, it stays neutral. */
+const SEATCOL={crown:'#A97AE3',eye:'#7791EF',throat:'#49BDE2',heart:'#52D7A4',solar:'#DEBE59',sacral:'#DC9044',root:'#DF4743'};
 const NM=Object.assign({whole:'Whole'},Object.fromEntries(PTS.map(p=>[p.k,p.nm])));
 /* a loaded person. tags are their own words, never rewritten. rit: each ritual writes its own three challenges, lv is levels done on each (0 to 5).
    src cp is the Compass, me is their own setup; shown on hover and tap only. */
@@ -215,14 +217,15 @@ let Y={};
 function seatRow(y,k,d,o={}){const isW=k==='whole';const blank=isW?!o.lv||o.lv.every(v=>!v):!d.rit.length;
  let inner='',ih=0;if(o.open){const r=isW?rowOpenWhole(RX0,y+RH,o.S):rowOpen(RX0,y+RH,d,o);inner=r[0];ih=r[1]+8;}
  const h=RH+ih,cx=RX0+30,cy=y+RH/2;let s='';
- s+=R(RX0,y,RWID,h,{rx:12,fill:o.sel?'var(--accent-soft)':(o.ro?'var(--sunk)':'var(--panel)'),st:o.sel?'var(--accent)':'var(--line)',sw:o.sel?2:1,dash:d&&d.held?'5 4':null});
+ const sc=(o.block||o.wait)&&SEATCOL[k];
+ s+=R(RX0,y,RWID,h,{rx:12,fill:o.sel?'var(--accent-soft)':(o.ro?'var(--sunk)':'var(--panel)'),st:sc||(o.sel?'var(--accent)':'var(--line)'),sw:sc?2.2:(o.sel?2:1),dash:d&&d.held?'5 4':null});
  if(isW)s+=wholeRing(cx,cy,19,blank?null:o.lv,{sw:3.2});
  else{s+=seatRing(cx,cy,19,blank?[0,0,0]:d.rit[0].lv,{blank,held:d.held,flash:o.flash,sw:3.2});if(d.rit[1])s+=seatRing(cx,cy,12.5,d.rit[1].lv,{held:d.held,sw:2.2});}
  s+=g(isW?'whole':k,cx,cy,{sc:d&&d.rit&&d.rit[1]?.38:.5,st:blank?'var(--muted)':'var(--fg)',op:blank?.6:1});
  s+=T(RX0+62,cy+5,NM[k],{s:14.5,w:600});
  if(d&&d.held)s+=g('pause',RX0+62+NM[k].length*8.4+12,cy,{sc:.7,st:'var(--muted)'});
  s+=g(o.open?'chev':'down',RX0+RWID-22,cy,{sc:.8,st:'var(--muted)'});
- if(o.block)s+=`<path d="M${RX0-2} ${cy-11} L${RX0-10} ${cy} L${RX0-2} ${cy+11}" fill="none" stroke="var(--k-rel)" stroke-width="2.4"/>`;
+ if(o.block)s+=`<path d="M${RX0-2} ${cy-11} L${RX0-10} ${cy} L${RX0-2} ${cy+11}" fill="none" stroke="${SEATCOL[k]}" stroke-width="2.4"/>`;
  if(o.open)s+=L(RX0+14,y+RH,RX0+RWID-14,y+RH,{st:'var(--soft)'});
  Y[k]=y;Y[k+'_h']=h;
  return [s+inner,h]}
@@ -261,7 +264,7 @@ function hover(x,y,head,line,o={}){const w=o.w||230,h=line?64:40;return R(x,y,w,
 const RX=1258,RW=296;
 /* the SEAQ mark, upper right of the right panel. Idle: its outline. Something waiting: a red ring, thicker than the outline, pulsing slowly (scale and opacity only). Reduced motion: red and still. */
 function cqIcon(x,y,st,o={}){const r=o.r||14;let s=C(x,y,r,{st:'var(--ai)',sw:1.2});
- if(st==='red'){const p=o.p||0;s+=C(x,y,r+4+p*(r*.18),{st:'var(--k-rel)',sw:r>20?4.5:3,op:1-p*.24});}
+ if(st==='red'){const p=o.p||0;s+=C(x,y,r+4+p*(r*.18),{st:SEATCOL.root,sw:r>20?4.5:3,op:1-p*.24});}
  return s+g('spark',x,y,{sc:r/22,st:'var(--ai)'})}
 function sumHead(sel,cq){const n=NM[sel||'whole'];const cw=Math.round(n.length*7.6+44),cx=RX+RW-52-cw;
  return R(RX,151,RW-1,48,{rx:10,fill:'var(--panel)',st:'var(--pin)'})+g('grid',RX+22,175,{sc:.8,st:'var(--accent)'})+T(RX+40,181,'Summary',{s:17,w:600})+cqIcon(RX+RW-26,175,cq||'idle')
@@ -374,7 +377,7 @@ function pageBody(k,y,o={}){const x=RX;let s=g(SP[k][1],x+20,y+10,{sc:.75,st:'va
   return s+paraBlock(x+4,y+70,RUN_SEAT[sk]||RUN_SEAT.crown,o)[0]}
  if(k==='sRit'){const [r]=rowOpen(x-12,y,{rit:d.rit,held:d.held},{hoverRit:o.hoverRit});return s+r}
  if(k==='sCharge'){for(let i=0;i<4;i++)s+=R(x+4,y+i*34,RW-8,28,{rx:8,st:'var(--line)'})+C(x+22,y+i*34+14,5,{st:'var(--accent)'})+bar(x+38,y+i*34+10,110)+T(x+RW-18,y+i*34+19,['14','9','6','3'][i],{s:13,w:600,a:'end'});return s}
- if(k==='sPat'){[['Excuse'],['Avoidance']].forEach(([n],i)=>s+=R(x+4,y+i*46,RW-8,40,{rx:20,st:'var(--line)'})+C(x+26,y+i*46+20,8,{st:'var(--k-rel)',sw:2})+T(x+44,y+i*46+25,n,{s:14,w:600}));return s}
+ if(k==='sPat'){[['Excuse'],['Avoidance']].forEach(([n],i)=>s+=R(x+4,y+i*46,RW-8,40,{rx:20,st:'var(--line)'})+C(x+26,y+i*46+20,8,{st:SEATCOL[sk]||SEATCOL.root,sw:2})+T(x+44,y+i*46+25,n,{s:14,w:600}));return s}
  return s}
 function panel(o={}){const sel=o.sel||'whole';let s=sumHead(sel,o.cq)+dayCtl(o.day||{});
  let y=262;if(o.strip){const [ss,ye]=strip(o.strip,262);s+=ss;y=ye;}
@@ -485,11 +488,11 @@ F.push({title:'Whole, page by page',note:'Every page Whole shows in Summary, one
   return s}});
 /* 9 loop and the sniffer */
 F.push({title:'What blocks the avatar',note:'The sniffer raises the patterns keeping the avatar from its best. SEAQ names the top one in the strip; each raised pattern shows its seat and the words it blocks, and leads the release queue. Summary stays on its page under the strip.',
- tags:()=>[[262,'SEAQ names the top pattern and offers it first','new'],[360,'Raised patterns: each with its seat and the words it blocks','new'],[500,'Release, ordered by what blocks the avatar','old'],[Y.eye+20,'Blocked rows marked on the edge','new'],[470,'Blocked points marked on the figure','new'],[700,'The page under the strip: Stack, one level deeper','kept']],
+ tags:()=>[[262,'SEAQ names the top pattern and offers it first','new'],[360,'Raised patterns: each with its seat and the words it blocks','new'],[500,'Release, ordered by what blocks the avatar','old'],[Y.eye+20,'A blocked seat takes its own chakra colour, edge and notch: Third eye indigo, Solar plexus yellow, Root red. In line, a seat stays neutral','new'],[470,'Notches on the figure in the colour of the seat they block','new'],[380,'Each raised pattern ringed in its seat\u2019s colour','new'],[700,'The page under the strip: Stack, one level deeper','kept']],
  svg(){let s=shell()+topRow();
   s+=seatList(SEATS_LOADED,{sel:'whole',per:{root:{block:1},solar:{block:1},eye:{block:1}}});
-  s+=avatar(LV,{inner:['root','solar','eye'].map(k=>{const y=PTS[PI[k]].dy;return `<path d="M-20 ${y-10} L-28 ${y} L-20 ${y+10}" fill="none" stroke="var(--k-rel)" stroke-width="2"/>`}).join('')});
-  const rows=y=>[['Excuse','root','save my money'],['Delusion','solar','be fit'],['Avoidance','eye','read a book a month']].map(([n,k,w],i)=>{const ry=y+i*44;return R(1272,ry,268,38,{rx:19,fill:'var(--panel)',st:'var(--line)'})+C(1294,ry+19,8,{st:'var(--k-rel)',sw:2})+T(1312,ry+24,n,{s:14,w:600})+ib(1408,ry+19,11,k,{st:'var(--line)',sc:.45})+T(1424,ry+23,w,{s:11.5,m:1})}).join('');
+  s+=avatar(LV,{inner:['root','solar','eye'].map(k=>{const y=PTS[PI[k]].dy;return `<path d="M-20 ${y-10} L-28 ${y} L-20 ${y+10}" fill="none" stroke="${SEATCOL[k]}" stroke-width="2"/>`}).join('')});
+  const rows=y=>[['Excuse','root','save my money'],['Delusion','solar','be fit'],['Avoidance','eye','read a book a month']].map(([n,k,w],i)=>{const ry=y+i*44;return R(1272,ry,268,38,{rx:19,fill:'var(--panel)',st:'var(--line)'})+C(1294,ry+19,8,{st:SEATCOL[k],sw:2.4})+T(1312,ry+24,n,{s:14,w:600})+ib(1408,ry+19,11,k,{st:'var(--line)',sc:.45})+T(1424,ry+23,w,{s:11.5,m:1})}).join('');
   s+=panel({sel:'whole',page:'stack',seen:['run','cel','psy'],strip:[['ai',['Excuse holds your Root','most, under save my','money. Release it first?']],['raw',rows,128],['raw',y=>pill(1272,y,268,'Release',Object.assign({h:36},ACC)),36]]});return s}});
 /* 10 complete and past versions */
 F.push({title:'A Complete avatar, kept',note:'After Complete, a blank new avatar opens. The finished one stays read only under its name and dates, opened from Versions. Old pick, still not ruled.',
@@ -505,7 +508,7 @@ F.push({title:'A Complete avatar, kept',note:'After Complete, a blank new avatar
 
 /* 11 the red ring */
 F.push({title:'Something waiting: the red ring',note:'The one signal that something needs the person: a red ring around the SEAQ mark, upper right of the right panel, pulsing slowly. Pressing it opens what is waiting and SEAQ speaks its prompt. It stays until the setup is finished. Same on every page SEAQ sets up.',
- tags:()=>[[96,'Idle: the SEAQ mark, its outline only','kept'],[110,'Red ring, thicker than the outline: a slow pulse, small and bright to large and soft. Scale and opacity only','new'],[300,'Hover and tap: Questions waiting','new'],[430,'Reduced motion: red and still','new'],[470,'Pressed: SEAQ speaks the prompt in the strip, Now and Later. Later keeps the ring until the setup is finished','new'],[700,'The same ring on another setup page: the Journal','new'],[820,'No icon change, no open gap, no prompt that arrives by itself (his 19 December ruling)','old'],[900,'Red is the only alert colour on the surface; checked against the brief before build','ask']],
+ tags:()=>[[96,'Idle: the SEAQ mark, its outline only','kept'],[110,'Red ring, thicker than the outline: a slow pulse, small and bright to large and soft. Scale and opacity only','new'],[300,'Hover and tap: Questions waiting','new'],[430,'Reduced motion: red and still','new'],[470,'Pressed: SEAQ speaks the prompt in the strip, Now and Later. Later keeps the ring until the setup is finished','new'],[700,'The same ring on another setup page: the Journal','new'],[820,'No icon change, no open gap, no prompt that arrives by itself (his 19 December ruling)','old'],[900,'Red because warning is Root: the Root colour from the chakra table, his words. Nothing in line carries a colour','new']],
  svg(){let s=`<rect width="${W}" height="${H}" fill="var(--bg)"/>`+T(24,46,'The SEAQ mark: something waiting',{s:20,w:600});
   const cell=(x,y,inner,n)=>R(x,y,200,170,{rx:14,fill:'var(--panel)',st:'var(--pin)'})+inner+T(x+100,y+150,n,{s:13,a:'middle',m:1});
   const row=[['idle',0,'Idle'],['red',0,'Pulse 1'],['red',1,'Pulse 2'],['red',2,'Pulse 3'],['red',3,'Pulse 4']];

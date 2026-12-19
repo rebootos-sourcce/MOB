@@ -57,6 +57,11 @@ Frames:
   - A lock on a past day: each day's reading is fixed.
   - A calendar holding the five views: Today, 7 days, 30 days, 90 days, Since beginning.
 - **Archive (a lean, his words "Maybe we keep a year's worth and then archive the rest"; ruled device only):** a year stays live and older days move to Archive. Since beginning reads the archive too.
+- **Colour only when something is off.** His words: "if something is in line with that, then it probably doesn't get a color" and "warning is root, right? So warning is red."
+  - At rest every seat row and notch is neutral.
+  - A seat takes its chakra colour (PAL_FIELD in `engine/data/canon.js`) only while something there is waiting or blocked. Frame 9: Third eye indigo, Solar plexus yellow, Root red, each on the row edge, the notch, the figure notch and the raised pattern's ring.
+  - The SEAQ ring is Root red because a warning is Root.
+  - Progress fills (rings, level dots) stay the one neutral accent, not a chakra hue.
 - **The one mark:** every line SEAQ composes carries the icon plus the colour. The person's own words and plain facts are unmarked.
 - **Centre:** the avatar alone.
 
@@ -110,7 +115,7 @@ Frames:
 
 - **Never a count against a total:** CQ is shown as a value, so the CQ 100 goal is drawn nowhere.
 - **Unpack every symbol:** meanings, the ritual source, the dot names, the lens and "Questions waiting" are on hover and tap only.
-- **Red as the alert colour:** the ring must be the only red a person meets on the muted surface; to check against the brief's palette. Colour is not the only cue, since the ring is also thicker. The blocked notches in frame 9 are red too, which conflicts.
+- **Red is Root, not a free alert colour:** settled by his words above. The SEAQ ring reads as Root on purpose, and blocked notches take their own seat's colour, so a red notch only ever means Root.
 
 ## Not drawn
 
