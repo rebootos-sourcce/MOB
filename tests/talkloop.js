@@ -242,7 +242,7 @@ const dock = p => p.evaluate(() => { const e = document.getElementById('status')
     ok(hush.perm === 'prompt', 'the permission state is read at the press: ' + hush.perm);
     ok(hush.hush && hush.on, 'the greeting holds the recording without stopping it: ' + JSON.stringify(hush));
     ok(!before.some(([, m]) => m === 'abort' || m === 'stop'), 'no abort or stop while the prompt is open: ' + JSON.stringify(before));
-    ok(p.voiced[0] && /^Hi, good to have you here\./.test(p.voiced[0]), 'and the greeting is asked for all the same: ' + JSON.stringify(p.voiced));
+    ok(p.voiced[0] && /^Hey\. What’s going on\?/.test(p.voiced[0]), 'and the greeting is asked for all the same: ' + JSON.stringify(p.voiced));
     /* permission given while the greeting still plays: its audiostart takes the hold */
     await p.evaluate(() => __mic.grant()); await p.waitForTimeout(150);
     const mid = await log(p);

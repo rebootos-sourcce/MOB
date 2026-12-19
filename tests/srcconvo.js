@@ -199,9 +199,9 @@ function voiceSetupUrls(previous,allocated,revoked,expectedNew){
     await talk(p);
     const greet = await p.evaluate(() => __said[0]);
     await say(p, greet, 250);
-    await say(p, 'what are we', 250);
-    await say(p, 'we talking about', 250);
-    await say(p, 'talking about today', 250);
+    await say(p, "hey what's", 250);
+    await say(p, "what's going", 250);
+    await say(p, 'going on', 250);
     const a = await rows(p);
     ok(a.me.length === 0, 'its greeting said back whole, as its first words, as its middle and as its end, is nothing, and the line before it stays the one it is held against: ' + JSON.stringify(a.me));
     await say(p, 'my boss called me in again', 330);
@@ -292,7 +292,7 @@ function voiceSetupUrls(previous,allocated,revoked,expectedNew){
     await say(p, 'Hello?', 400); await say(p, 'Can you hear me?', 400); await say(p, 'Can you hear me again?', 400); await say(p, 'Hi there', 400);
     const b = await p.evaluate(() => __said.slice(4));
     ok(b.length === 4 && b.every(x => x.indexOf(opener) < 0), 'hello and can you hear me, four times, are answered and never with the opener: ' + JSON.stringify(b));
-    const act = await p.evaluate(() => [].concat(...Object.values(SRC_ACT_SAY), SRC_HEARD).filter(x => /on the right|talking about today/i.test(x)));
+    const act = await p.evaluate(() => [].concat(...Object.values(SRC_ACT_SAY), SRC_HEARD).filter(x => /on the right|talking about today|what’s going on/i.test(x)));
     ok(act.length === 0, 'and no line it can say describes a thread on the right of the screen, or asks the opener: ' + JSON.stringify(act));
     /* a press with the person's words already in the entry */
     const n0 = await p.evaluate(() => __said.length);

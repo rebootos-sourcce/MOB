@@ -73,7 +73,7 @@ async function open(browser){
    if(typeof SRC_SPACE==='string')one(SRC_SPACE,talk,'SRC_SPACE');
    one(srcNone(),talk,'srcNone');
    one('Here is what I picked up. Tell me where I am off.',srcTalkCtx({target:null,passed:false,last:''}),'the verdict header');
-   ['I’ll just listen.','I’ll keep listening.','Okay, no advice. I’ll just listen.','Sure. You can leave that unanswered.'].forEach(l=>one(l,talk,'the four acts'));
+   ['Sure. I’ll just listen.','I’ll keep listening.','Sure, no advice. I’ll just listen.','No problem, skip it.'].forEach(l=>one(l,talk,'the four acts'));
    one(SRC_INTRO_SAY,{kind:'reading'},'SRC_INTRO_SAY');
    one(AV_AI_DONE,{kind:'talk',text:'',ledger:null,target:null},'AV_AI_DONE');
    ST_TEXT=was;

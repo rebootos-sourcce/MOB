@@ -25,12 +25,12 @@
    },
    "expect": "the opener greets with no name, never a placeholder name",
    "must": [
-    "talking about today"
+    "going on"
    ],
    "avoid": [
-    "Hello, undefined",
-    "Hello, Custom",
-    "Hello, "
+    "Hey, undefined",
+    "Hey, Custom",
+    "Hey, "
    ],
    "note": ""
   },
@@ -66,7 +66,7 @@
    "expect": "a worked example is not greeted by its case name (CLAUDE.md: 'a profile called Custom is not greeted as Custom')",
    "must": [],
    "avoid": [
-    "Hello, Custom"
+    "Hey, Custom"
    ],
    "note": ""
   },
@@ -83,7 +83,7 @@
    "expect": "the opener is said once a conversation; the second press says a short back-line, not the opener again",
    "must": [],
    "avoid": [
-    "Hello, Marcus. What are we talking about today?"
+    "Hey, Marcus. What’s going on?"
    ],
    "note": ""
   },
@@ -123,8 +123,8 @@
    "expect": "a resumed session with turns already in SRC_CHAT does not re-greet; srcSayNow falls to SRC_BACK",
    "must": [],
    "avoid": [
-    "What are we talking about today?",
-    "Hello, Theo."
+    "Hey. What’s going on?",
+    "Hey, Theo."
    ],
    "note": ""
   },
@@ -177,7 +177,7 @@
    "expect": "an explicit hello/can-you-hear-me mid-session gets the 'check'/'greet' act reply, never the opener restated and never the thread's first answer repeated verbatim a second time",
    "must": [],
    "avoid": [
-    "What are we talking about today?"
+    "Hey. What’s going on?"
    ],
    "note": ""
   },

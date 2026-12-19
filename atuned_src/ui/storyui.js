@@ -2290,12 +2290,18 @@ var SRC_PASSED=false;
    mock-up in front of him: "What are we talking about today? That's new.
    That's what we're using." A later, explicit, in-context ruling over the
    same line -- not a guess, not drift. Round OT's reasoning kept above
-   rather than deleted, in case it needs to be reopened. */
-var SRC_OPEN='What are we talking about today?';
+   rather than deleted, in case it needs to be reopened.
+   OVERRIDDEN, 19 December, his words: "instead of what are we talking about
+   today, just something casual ... Like you're having a conversation with a
+   friend who just happens to be a CQ of 100." The opener is "Hey. What's
+   going on?": it asks what is happening, which is a story and not a mood,
+   and it is what a friend says. SRC_OPEN is the question alone, so the
+   named greeting still carries it and the voice still finds it (srcSpeak). */
+var SRC_OPEN='What\u2019s going on?';
 function srcOpen(){
  var w=(typeof CURP!=='undefined'&&CURP&&CURP.who)||{};
  var f=capName(String(w.first||'').trim().split(/\s+/)[0]);
- return (f?'Hi '+f+', good to have you here. ':'')+SRC_OPEN;}
+ return 'Hey'+(f?', '+f:'')+'. '+SRC_OPEN;}
 /* SIMPLE, STRAIGHTFORWARD, DEEP. His three words for what the page should
    ask. Each is a physical event a person can answer from memory, the shape
    funnel/questions.js already proved works in this product, and none of them
@@ -3717,10 +3723,10 @@ function srcChatCur(turn,heard,q,ask){
  var planned=srcJournalFallback(plan,turn,said);
  if(planned){r.key='say|dialogue';r.q=planned.line;r.w='src';return r;}
  var hl=srcHeardLines(quiet);
- if(turn.act==='listen_pause'){r.key='act|listen_pause'; lines=['I’ll just listen.'];}
+ if(turn.act==='listen_pause'){r.key='act|listen_pause'; lines=['Sure. I’ll just listen.'];}
  else if(turn.act==='listen_resume'){r.key='act|listen_resume'; lines=quiet?['I’ll keep listening.']:['Okay.'];}
- else if(turn.act==='decline_advice'){r.key='act|decline_advice'; lines=['Okay, no advice. I’ll just listen.'];}
- else if(turn.act==='decline_question'){r.key='act|decline_question'; lines=['Sure. You can leave that unanswered.'];}
+ else if(turn.act==='decline_advice'){r.key='act|decline_advice'; lines=['Sure, no advice. I’ll just listen.'];}
+ else if(turn.act==='decline_question'){r.key='act|decline_question'; lines=['No problem, skip it.'];}
  else if(turn.act==='ask'){
   var current=SRC_CHAT.filter(function(row){return row.w==='me';}).pop();
   r.key='act|ask'; lines=srcPeerDirectAsk(current&&current.t,quiet)||(quiet?SRC_QUIET_ACT.ask:SRC_ACT_SAY.ask);
@@ -4712,10 +4718,11 @@ function srcModelLand(ticket,mt,r){
    same way whichever one it was. */
 /* the seam package's own line for VENT, 06_DIALOGUE_TDD.md: "I'm listening."
    [No evaluation or immediate excavation.] */
-var SRC_LISTENING='I\u2019m listening. Say as much as you want.';
+var SRC_LISTENING='Go for it. I\u2019m listening.';
 /* the line for Move on, once a conversation: warm, and it asks nothing,
-   18 December (DECISIONS.md). It was "Cool." */
-var SRC_MOVEON='Sure, we can move on.';
+   18 December (DECISIONS.md). It was "Cool.", then "Sure, we can move on.",
+   and casual since 19 December. */
+var SRC_MOVEON='Sure, let\u2019s move on.';
 /* WHAT SOURCE AI SAYS TO A TURN THAT IS ONLY TALK, 31 October, read by
    srcAct and srcIntent's shift in engine/evidence.js. Before this every one
    of them got the panel's status line, "Nothing placed yet, so nothing is
@@ -4744,45 +4751,45 @@ var SRC_MOVEON='Sure, we can move on.';
    None holds a why, a place, a canon name or a feeling word, so each
    passes srcVetSay as written; tests/srcchat.js holds that. */
 var SRC_ACT_SAY={
- check:['Yes, I can hear you. Go ahead.', 'Yes, I hear you clearly.', 'Yes, I got that.'],
- greet:['Hi, good to have you here.', 'Hey there, good to hear from you.', 'Hi. I’m here with you.'],
- ask:['I’m Source AI. I listen to what you share and reflect it back.',
-  'I look for connections in what you write or say, and ask about them.',
-  'I reflect what I notice. You can tell me if it fits.'],
- brief:['Okay, I’ve got that.', 'Got it, thanks.', 'Okay. I’m with you.'],
- shift:['Sure, we can set that down. What would you like to talk about instead?', 'Sure, new subject. What’s on your mind?', 'Okay. What’s next for you?'],
+ check:['Yep, I can hear you.', 'I hear you, loud and clear.', 'Yep, I hear you. Go ahead.'],
+ greet:['Hey.', 'Hey, good to hear from you.', 'Hey there.'],
+ ask:['I’m Source AI. I listen, and I say back what I hear.',
+  'I notice what links up in what you tell me, and I ask about it.',
+  'I say back what I notice. You tell me if it fits.'],
+ brief:['Okay.', 'Got it.', 'Yeah, okay.'],
+ shift:['Sure, set that down. What else is going on?', 'Sure. What’s on your mind?', 'Okay. What’s next?'],
  /* 18 November, with the three acts and the no in engine/evidence.js and
     srcActNow. complain is the owner's own complaint, answered the way the
     package answers a correction: take it, do not argue. None names a place,
     a feeling or a why, and none asks, so each passes srcVetSay as written. */
- complain:['You’re right, I said that already. Thanks for pointing it out.', 'Fair. I’ll drop that one.', 'I’ll stop repeating that.'],
- thanks:['You’re welcome.', 'Anytime. I’m here when you want to talk.', 'Of course.'],
- bye:['Thanks for talking with me. I’ll be here whenever you want to talk.', 'Take care of yourself.', 'Okay. Go well.'],
+ complain:['Yeah, I said that already. My bad.', 'Fair. I’ll drop that one.', 'Fair. I’ll quit repeating myself.'],
+ thanks:['Sure thing.', 'Anytime.', 'Of course.'],
+ bye:['Okay. I’m here whenever.', 'Take care.', 'See you.'],
  /* 5 December, srcAct's sorry: an apology for talking is taken and set
     down, never agreed with ("yes, you were rambling") and never pressed */
- sorry:['No need to apologize. Keep going, I’m listening.', 'Nothing to apologize for.', 'No need. Say as much as you want.'],
- reject:['Thanks for setting me straight. I’ll drop that one.', 'Got it, not that one. Thanks for telling me.', 'Fair enough. I’ll set that down.']};
+ sorry:['No need to apologize. Keep going.', 'Nothing to apologize for.', 'All good. Keep going.'],
+ reject:['Fair enough. I’ll drop it.', 'Okay, not that one.', 'Got it. Scratch that.']};
 /* A listening turn does not need a task attached to it. Use the person's
    own words when we have a new grounded fragment; otherwise acknowledge the
    turn without pressing for a story, a body location or another answer.
    Explicit questions still go through the existing question gate. */
-var SRC_HEARD=['Thanks for telling me.', 'I’m with you.', 'Okay, I’ve got that.', 'I’m following you.', 'Thanks for sharing that.', 'I hear you.'];
+var SRC_HEARD=['Yeah.', 'I’m with you.', 'Okay.', 'Got it.', 'Right.', 'I hear you.'];
 /* A person can keep talking without being asked or prompted to do so.
    These replies are acknowledgements, not instructions. Direct requests
    about the conversation still receive an answer while questions are off. */
-var SRC_QUIET_HEARD=['I hear you.', 'I’m here.', 'Understood.', 'I’m listening.'];
+var SRC_QUIET_HEARD=['I hear you.', 'I’m here.', 'Yeah.', 'I’m listening.'];
 var SRC_QUIET_ACT={
- check:['Yes, I hear you.', 'I hear you.'],
- greet:['Hello.', 'Hi.'],
+ check:['Yep, I hear you.', 'I hear you.'],
+ greet:['Hey.', 'Hi.'],
  ask:['I work from your own words.'],
  clarify:['I work from your own words.'],
- brief:['Okay.', 'Understood.'],
- shift:['Okay. We can change the subject.'],
+ brief:['Okay.', 'Got it.'],
+ shift:['Sure. New subject.'],
  complain:['I’ll leave that there.'],
  thanks:['You’re welcome.', 'Of course.'],
  bye:['Take care.'],
- sorry:['No apology needed.'],
- reject:['Okay. I’ll drop that.']};
+ sorry:['No need to apologize.'],
+ reject:['Okay. Dropping that.']};
 /* Reflect an explicit contrast without inventing an emotion or cause.
    A leading "but" can connect only to the immediately preceding user
    turn within the current subject. No other record is read. */
@@ -4948,14 +4955,14 @@ function srcPeerSocialGreeting(text){
  if(!/^(?:(?:hi|hello|hey|well)[,.!]?\s+)?how are you$/i.test(t))return null;
  var a=srcAct(text);
  if(!a||a.act!=='greet')return null;
- return ['Thanks for asking. I’m here and listening.','Thanks for asking. I’m here with you.'];
+ return ['Still here, as always. What’s up with you?','Same as ever. How about you?'];
 }
 function srcPeerUncertainBrief(text){
  var t=String(text||'').trim().replace(/[.!]+$/,'').replace(/’/g,"'");
  var q=/^i (?:don't|do not) know( yet)?$/i.exec(t);
- if(q)return ['You don’t know'+(q[1]?' yet':'')+', and that’s okay.','You don’t have an answer'+(q[1]?' yet':'')+'. That’s okay.'];
+ if(q)return ['You don’t know'+(q[1]?' yet':'')+'.','Fair enough. You don’t know'+(q[1]?' yet':'')+'.'];
  q=/^i(?:'m| am) not sure( yet)?$/i.exec(t);
- if(q)return ['You’re not sure'+(q[1]?' yet':'')+', and that’s okay.','You’re unsure'+(q[1]?' yet':'')+'. That’s okay.'];
+ if(q)return ['You’re not sure'+(q[1]?' yet':'')+'.','Fair enough. You’re not sure'+(q[1]?' yet':'')+'.'];
  return null;
 }
 /* Answer the direct question using its recognized cue, without new evidence or history. */
@@ -8182,8 +8189,9 @@ function srcVoiceWhyNot(){
 /* An audible welcome belongs to Talk activation, not the contents of the journal. */
 /* WARM, FRIENDLY, CURIOUS, 18 December, the owner's ruling on Source AI's
    personality (DECISIONS.md): the welcome greets the person before it asks. */
-var SRC_HELLO='Hi, good to have you here.';
-function srcWelcomeLine(){var line=srcOpen();return line===SRC_OPEN?SRC_HELLO+' '+line:line;}
+/* CASUAL, 19 December (DECISIONS.md): the opener greets on its own now,
+   "Hey. What's going on?", so nothing is put in front of it. */
+function srcWelcomeLine(){return srcOpen();}
 function srcSayNow(){
  /* the safe line, while it stands in the reply's place: the line spoken is
     the line on screen, so pressing Talk never reads an earlier question.
@@ -8243,7 +8251,7 @@ function srcWelcomeCut(){
 /* every line a press of Talk has spoken in this conversation, so the short
    lines are never the same one twice running; cleared with the entry */
 var SRC_SPOKEN=[];
-var SRC_BACK=['I’m here. Go ahead whenever you’re ready.','Still here with you.','Go on, I’m listening.'];
+var SRC_BACK=['Still here.','Go on.','I’m here. Take your time.'];
 function srcVoiceStop(){
  var audio=SRC_VOICE.el, url=SRC_VOICE.url, finish=SRC_VOICE.finish, dispose=SRC_VOICE.dispose;
  clearTimeout(SRC_VOICE.t);
