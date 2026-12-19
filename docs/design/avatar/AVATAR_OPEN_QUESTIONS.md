@@ -327,3 +327,12 @@ Read as (lean, heard word may be "seat"): pressing a seat narrows the reading to
 "No, that's you got it right. Seat."
 
 Confirmed, now a ruling: he meant the seat. Pressing a seat narrows the reading to how that seat is forming, in the same four-paragraph shape as Running, narrowed to that seat.
+
+### Owner direction, 19 December, the first visit (his words)
+
+"And when I first come to this page, what I really want for the tutorial is to provide information, but it's also a pop up. This is where CQ is and has me help. The CQ helps me set up the avatar by asking questions that will help it populate the field. Who are you becoming and who are you releasing? Is what it's looking for."
+
+Read as: on a person's first arrival on the Avatar page, the tutorial is a pop-up that gives information and is also where CQ (the Source AI voice) helps set up the avatar by asking questions that populate the field. The two things it looks for: who are you becoming, and who are you releasing.
+- Maps to existing pieces: "who you are becoming" is the Become box and its "To embody" field (p.avatar.pairs[].be); "who you are releasing" is the not-be side (pairs[].notbe). So the two questions fill the pair, per seat, and feed the avatar.
+- Team pick, flagged: a pop-up on first arrival only, dismissible; it carries the short information and asks the two questions, one at a time; the answers fill the seats; after it closes the same questions continue in the Source AI strip in the right panel, and a button reopens the pop-up. Replaces the earlier plan that opened on the strip alone.
+- Word: he says "CQ" for the voice; the build calls it Source AI (the one marked voice). Held as the same voice until he says otherwise.
