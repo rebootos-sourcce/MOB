@@ -5539,3 +5539,9 @@ His words: "We call these questions threads. Find something interesting that sou
 - **Letting go:** if the thread goes nowhere (a short or empty answer, "I don't know", a change of subject) or the person does not want it (a pass, a no, a skip, "move on"), CQ drops it at once. It is not asked again that session and nothing is offered on it. The person then leads, and CQ goes back to listening.
 - **Unchanged:** the safety line, `srcVetLine`, the claims contract, no diagnosis, no feeling claimed. Inferno and sin words are never said aloud. The earlier 19 December entry still holds for the bank itself.
 - **Team's pick, open to his correction:** a thread is pulled at most once every few turns, never two at once, never during a vent, a safety turn or listen only.
+
+**Added, 19 December, same ruling on threads. His words:** "That's right. We don't hammer a person with threads. It's a very natural conversation. If it starts to veer, then we look for another thread."
+
+- **Not hammered:** most turns are plain conversation with no thread at all. A thread is a light touch inside a natural talk, never a run of questions.
+- **Veering:** when the talk moves off a thread, CQ follows the person, and only then looks for another thread that fits where it went. The next thread comes from what the listening just caught, never from a queue.
+- **Settled with the earlier pick:** at most one thread every few turns, never two at once, dropped at once on a no. This ruling is the reason for those limits.
