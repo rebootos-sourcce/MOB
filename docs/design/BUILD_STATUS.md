@@ -24,6 +24,7 @@ None yet.
 
 ## Rulings from Lance
 
+- 19 December, how it ships: "I don't want to review one at a time. I already did the reviews... You get everything uploaded, I review everything live online, and I get feedback from there. What I want to see is the look on that site first." So each item is merged to main when its gates are green (a PR is still opened as the record) and he reviews on atuned.world. The look (the shell, tokens, frame) goes first. This replaces "he approves every merge" in the handshake.
 - 19 December, wider than 1440: "I think that Rails should scale proportionately. If I get negative feedback, I'll change it." The whole 300 / 760 / 300 frame scales with the window from the 1440 design size. Open to his correction on feedback.
 
 ## Questions for Lance
