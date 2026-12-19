@@ -15,7 +15,7 @@ Kept by the build thread. The design thread reads it with `git show` and answers
 | 9 | Journal, round 3 | not started | | |
 | 10 | Knowledge base video pop-up | not started | | |
 | 11 | Knowledge base, round 6 (ruling 273, "good for now"; his percent and "In you" left off on purpose, rule 7) | not started | | |
-| 12 | Ritual builder, round 9, BLACK (ruling 278) | in PR, merged when its gates are green. Left rail (CQ, New ritual, Rituals, Challenges, Releases, Library), three challenge tiles on 3 levels of 21 days, the week Sunday to Saturday over the room, the New ritual pop-up, Accountability with SeaQ and Kept today. Not on the page because the comp has none: the goal tile, Keep or delete, History, the avatar panel, Success over time (questions 1 to 4 below) | [#368](https://github.com/rebootos-sourcce/MOB/pull/368) |  |
+| 12 | Ritual builder, round 9, BLACK (ruling 278) | live. Left rail (CQ, New ritual, Rituals, Challenges, Releases, Library), three challenge tiles on 3 levels of 21 days, the week Sunday to Saturday over the room, the New ritual pop-up, Accountability with SeaQ and Kept today. Not on the page because the comp has none: the goal tile, Keep or delete, History, the avatar panel, Success over time (questions 1 to 4 below) | [#368](https://github.com/rebootos-sourcce/MOB/pull/368) | v1 9458669 2026-12-19 14:39 |
 
 States: not started, in PR (link), merged, live (build stamp seen on atuned.world).
 
