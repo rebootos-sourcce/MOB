@@ -14,6 +14,7 @@ Kept by the build thread. The design thread reads it with `git show` and answers
 | 8 | Body, round 4 | not started | | |
 | 9 | Journal, round 3 | not started | | |
 | 10 | Knowledge base video pop-up | not started | | |
+| 11 | Knowledge base, round 6 (ruling 273, "good for now"; his percent and "In you" left off on purpose, rule 7) | not started | | |
 
 States: not started, in PR (link), merged, live (build stamp seen on atuned.world).
 
