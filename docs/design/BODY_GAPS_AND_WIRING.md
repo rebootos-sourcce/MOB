@@ -97,3 +97,9 @@ Answer: yes. A Saboteurs row sits in the left rail stack, so people can switch s
 ## Owner answer 3, 19 December: words only, two simple words
 
 His words: "Sure, words only, and use simple two words." The Body page shows the lens reading in words only, never the DQ number beside it; the number is reachable on hover and tap. Each lens reading is two simple words (for example "Leaning left", "Even", "Pinched"), not a sentence. This applies to the reading line in the right rail summary for every lens. The exact two-word set per lens is the narrative director's, under the voice rules, with the voice gate.
+
+## Owner answer 3, refined, 19 December: the two words are the nerve language plus a side
+
+His words: "Like heavy left, heavy right, a moderate left, moderate right, um, impaired left, impaired right. Open left, open right. Blocked left, blocked right. Something like that. Same nerve language that we use."
+
+Ruling: the lens reading is two words, a rung of the existing five rung nerve scale plus a side. The scale is `NERVE5` and `nerve5Of` in `engine/data/canon.js`: open under 20 percent, impaired 20 to 39, moderately impaired 40 to 59, heavily impaired 60 to 79, blocked 80 and over (owner ruling, 3 December). Short forms for the page: Open, Impaired, Moderate, Heavy, Blocked, then Left or Right, so "Heavy left", "Moderate right", "Open left". The side is the side that carries more, from the lean function (answer 1). Team's pick for the balanced case, flagged: the same rung with "both", for example "Open both". The same words are read by Balance, Auric field and Toroidal field, so one function returns rung and side. Replaces the earlier placeholder examples ("Leaning left", "Pinched"). Still needed: the Plexus row's old "mildly impaired" wording (`BMFLOW` in `ui/map.js`) is retired to this five rung scale.
