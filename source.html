@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4686 1db144c65 2026-12-19 02:45"><head><meta charset="utf-8">
+<html lang="en" data-build="v4690 293d2eb95 2026-12-19 03:54"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -66697,6 +66697,24 @@ function sndDuckSync(){
  try{ g.gain.cancelScheduledValues(ac.currentTime);
   g.gain.setTargetAtTime(on?SND_DUCK_TO:1,ac.currentTime,on?SND_DUCK_IN:SND_DUCK_OUT); }catch(e){}
  return on;}
+/* WHERE A VOICE CLIP'S FIRST SOUND IS, AND WHETHER IT HAS ONE, for the
+   acknowledgement (ui/srcnod.js). Decoded offline, so no gesture and no
+   output device is needed. sound is false for a clip whose loudest sample
+   is under -40 dB, which is what the voice service returned for "Mm-hm.";
+   lead is the second its first sound starts, less 20 ms. */
+function sndClipLead(buf){
+ var C=typeof window!=='undefined'&&(window.OfflineAudioContext||window.webkitOfflineAudioContext);
+ if(!C)return Promise.resolve(null);
+ try{var ac=new C(1,1,24000);
+  return new Promise(function(ok){
+   var done=function(b){
+    if(!b){ok(null);return;}
+    var d=b.getChannelData(0), first=-1, peak=0;
+    for(var i=0;i<d.length;i++){var x=Math.abs(d[i]); if(x>peak)peak=x; if(first<0&&x>0.01)first=i;}
+    ok({sound:peak>=0.01, lead:first<0?0:Math.max(0,first/b.sampleRate-0.02), peak:peak});};
+   var p=ac.decodeAudioData(buf,done,function(){ok(null);});
+   if(p&&p.catch)p.catch(function(){ok(null);});});}
+ catch(e){return Promise.resolve(null);}}
 function sndDuckEl(el){
  if(!el||typeof el.addEventListener!=='function')return false;
  var on=function(){ if(SND_DUCK.els.indexOf(el)<0)SND_DUCK.els.push(el); sndDuckSync(); };
@@ -89090,7 +89108,7 @@ function srcRecognitionEvent(rec,event){
  t.seen[event]=true;SRC_TIMING.recognition.push({event:event,ms:now-t.at});
  if(SRC_TIMING.recognition.length>80)SRC_TIMING.recognition.shift();
 }
-var SRC_TIMING_MARKS=["speechEndEvent","finalEvent","transcriptFinal","planning","modelDispatch","modelResult","approvedText","firstAudio","audioEnd","listeningReady","interrupted","interruptStop","superseded"];
+var SRC_TIMING_MARKS=["speechEndEvent","finalEvent","transcriptFinal","planning","modelDispatch","modelResult","approvedText","firstAudio","audioEnd","listeningReady","interrupted","interruptStop","superseded","ackAudio"];
 var SRC_TIMING_WORK=["parseMs","refreshMs","draftMs","uniMs","faceMs"];
 /* WHICH DOOR AND WHICH START, R04 P0-02. The baseline asks for typed and
    spoken, warm and cold, and every sample this ring held was spoken: the one
@@ -89100,7 +89118,7 @@ var SRC_TIMING_WORK=["parseMs","refreshMs","draftMs","uniMs","faceMs"];
    Both tags are the number 1 or absent, so a filed sample is still numbers
    and nothing else. cold is the first turn this page has started, the one
    that pays the capability probe and the first voice connection. */
-var SRC_TIMING_TAGS=["typed","cold","voiceStream","voiceBuffered","voiceKept"];
+var SRC_TIMING_TAGS=["typed","cold","voiceStream","voiceBuffered","voiceKept","early"];
 function srcTimingValid(v){return typeof v==='number'&&Number.isFinite(v)&&v>=0;}
 function srcTimingMark(name,sample){
  var a=SRC_TIMING.active;
@@ -89191,8 +89209,16 @@ function srcTimingSummary(only){
   approvedTextToFirstAudio:srcTimingDelta(samples,'approvedText','firstAudio'),
   audioEndToListeningStartRequest:srcTimingDelta(samples,'audioEnd','listeningReady'),
   interruptionToStop:srcTimingDelta(samples,'interrupted','interruptStop'),
-  stopToListeningStartRequest:srcTimingDelta(samples,'interruptStop','listeningReady')
+  stopToListeningStartRequest:srcTimingDelta(samples,'interruptStop','listeningReady'),
+  finalToAckAudio:srcTimingDelta(samples,'finalEvent','ackAudio'),
+  speechEndEventToAckAudio:srcTimingDelta(samples,'speechEndEvent','ackAudio')
  };
+ /* the first thing heard, the acknowledgement (ui/srcnod.js) or the reply,
+    whichever sounded first, from the same start */
+ result.firstSound=srcTimingDistribution(samples.filter(function(x){return x&&srcTimingValid(x.finalEvent)&&
+  (srcTimingValid(x.ackAudio)||srcTimingValid(x.firstAudio));}).map(function(x){
+  var a=srcTimingValid(x.ackAudio)?x.ackAudio:Infinity, b=srcTimingValid(x.firstAudio)?x.firstAudio:Infinity;
+  return Math.min(a,b)-x.finalEvent;}));
  result.listeningProxy='recognition start requested, not microphone readiness';
  var rec=SRC_TIMING.recognition||[];
  result.recognitionEvents={startRequestToStart:srcTimingDistribution(rec.filter(function(r){return r.event==='recognitionStart';}).map(function(r){return r.ms;})),startRequestToAudioCapture:srcTimingDistribution(rec.filter(function(r){return r.event==='audioCaptureStart';}).map(function(r){return r.ms;}))};
@@ -92904,7 +92930,7 @@ function stMic(){
     Preserve the existing stop-listening press when no peer audio is playing,
     and never use this shortcut for a safety or explicitly requested line. */
  if(srcPeerBargeIn())return;
- if(ST_REC&&ST_LISTEN){ ST_WANT_LISTEN=false; srcWelcomeCut();srcVoiceReconcilePeer();
+ if(ST_REC&&ST_LISTEN){ ST_WANT_LISTEN=false; srcWelcomeCut();srcVoiceReconcilePeer();srcNodStop();clearTimeout(ST_EARLY_T);
   if(ST_REC_ON)try{ST_REC.stop();}catch(e){try{if(typeof ST_REC.abort==='function')ST_REC.abort();}catch(ignore){}}
   ST_LISTEN=false; ST_LISTEN_T0=null; stMicSilentDisarm(); stRender(); return; }
  /* Chat pressed from a box Type instead opened goes back to the
@@ -92915,7 +92941,7 @@ function stMic(){
  /* a recording never starts under a line still playing from the last one,
     or the microphone would take it for the person */
  srcVoiceStop(); ST_HUSH=false; clearTimeout(SRC_VOICE.tail); SRC_VOICE.tail=0;
- ST_WANT_LISTEN=true; stMicPermRead();
+ ST_WANT_LISTEN=true; stMicPermRead(); srcNodWarm();
  try{ ST_REC=new SR(); }catch(err){ ST_REC=null; stMicStartFail(err); return; }
  /* EACH HANDLER BELOW ANSWERS FOR ITS OWN RECORDING ONLY, 18 November. A
     press of Talk makes a new recogniser, and the one before it is not gone
@@ -92981,13 +93007,37 @@ function stMic(){
   if(rec!==ST_REC)return; ST_REC_AUDIO=true; if(ST_HUSH&&ST_REC_ON)stHushStop();};
  ST_REC.onspeechstart=function(){if(rec===ST_REC)speechEndEvent=null;};
  ST_REC.onspeechend=function(){if(rec===ST_REC&&!ST_HUSH)speechEndEvent=performance.now();};
- ST_REC.onresult=function(e){var fin='',live='';
+ /* THE APP'S OWN END OF A SENTENCE, 18 December, see ST_EARLY_MS: words
+    the service has held as an interim, unchanged, for that long land as the
+    turn without waiting on its final. Each index it took is kept with how
+    many words it took (ST_REC_EARLY), so the late final adds only the words
+    said after, and repeats nothing. */
+ var early=function(){
+  if(rec!==ST_REC||ST_HUSH||!ST_WANT_LISTEN||!ST_REC_ON)return;
+  var v=String(ST_LIVE||'').trim(); if(!v||ST_EARLY_OPEN.test(v))return;
+  ST_LIVE_IDX.forEach(function(x){ST_REC_EARLY[x[0]]=x[1];});
+  ST_LIVE=''; ST_LIVE_IDX=[];
+  if(!srcMicDoor(v))return;
+  var endpoint=speechEndEvent; speechEndEvent=null;
+  var timing=srcTimingStart(endpoint); if(timing)timing.early=1;
+  srcTimingMark('transcriptFinal',timing); srcTurnCommit(v,timing); stRenderKeep(); srcNodSay(v,timing);};
+ ST_REC.onresult=function(e){var fin='',live='',liveIdx=[];
   if(rec!==ST_REC||ST_HUSH)return;
   ST_MIC_HEARD=true;
   var hidAt=maskedRuns(ST_TEXT).length;
   for(var i=e.resultIndex;i<e.results.length;i++){
-   var t=e.results[i][0].transcript;
-   if(e.results[i].isFinal){ if(ST_REC_DONE[i])continue; ST_REC_DONE[i]=1; fin+=t; } else live+=t;}
+   var t=e.results[i][0].transcript, took=ST_REC_EARLY[i];
+   if(took!=null){var ws=String(t||'').trim().split(/\s+/).filter(Boolean), rest=ws.slice(took).join(' ');
+    if(e.results[i].isFinal){ if(ST_REC_DONE[i])continue; ST_REC_DONE[i]=1; if(rest)fin+=(fin?' ':'')+rest; }
+    else if(rest){ live+=(live?' ':'')+rest; liveIdx.push([i,ws.length]); }
+    continue;}
+   if(e.results[i].isFinal){ if(ST_REC_DONE[i])continue; ST_REC_DONE[i]=1; fin+=t; }
+   else { live+=t; liveIdx.push([i,String(t||'').trim().split(/\s+/).filter(Boolean).length]); }}
+  /* the acknowledgement's own word, back through the microphone, is not the
+     person (srcNodHeard, ui/srcnod.js) */
+  if(fin.trim()&&srcNodHeard(fin))fin='';
+  if(live.trim()&&srcNodHeard(live)){live='';liveIdx=[];}
+  ST_LIVE_IDX=liveIdx;
   /* THE DOOR, 18 November: a result that is no words, or is Source AI's own
      line said back, is not a turn. It is marked done above so the browser's
      resend of it is not one either, and it is dropped here, before it can
@@ -92997,6 +93047,7 @@ function stMic(){
   var turn=!!fin.trim();
   if(turn){var timing=srcTimingStart(endpoint);
    srcTimingMark('transcriptFinal',timing);srcTurnCommit(fin,timing);}
+  if(turn||live!==ST_LIVE){clearTimeout(ST_EARLY_T); ST_EARLY_T=live.trim()?setTimeout(early,ST_EARLY_MS):0;}
   /* and an interim result that says what the caption already says paints
      nothing: a noisy room delivers them many times a second, and each one
      was a whole render of the page */
@@ -93017,7 +93068,8 @@ function stMic(){
   if(fin&&hid>hidAt){
    status('Dictation hid '+(hid-hidAt===1?'a word':(hid-hidAt)+' words')
     +' behind stars. Type '+(hid-hidAt===1?'it':'them')+' over the stars to have '
-    +(hid-hidAt===1?'it':'them')+' read.','fail');}};
+    +(hid-hidAt===1?'it':'them')+' read.','fail');}
+  srcNodSay(fin,timing);};
  /* CAN'T HEAR ME, round of 29 October: Chrome's own continuous recognition
     still ends itself on its own, silently, well before the person is done
     talking, and the old onend read that the same as the person pressing
@@ -93035,13 +93087,13 @@ function stMic(){
     the focus on nothing: measured, focusin on sttext, then this stRender,
     then focusout. The node is new after a render, so the focus and the caret
     are put back on the new one. */
- ST_REC.onend=function(){ if(rec!==ST_REC)return; speechEndEvent=null;ST_LIVE=''; ST_REC_ON=false;
+ ST_REC.onend=function(){ if(rec!==ST_REC)return; speechEndEvent=null;ST_LIVE=''; ST_REC_ON=false; clearTimeout(ST_EARLY_T);
   if(ST_WANT_LISTEN&&ST_HUSH){ stRender(); return; }
   if(ST_WANT_LISTEN){ try{ stMicGo(); stMicSilentArm(); stRender(); return; }catch(err){} }
   ST_WANT_LISTEN=false; ST_LISTEN=false; ST_LISTEN_T0=null; stMicSilentDisarm();
   stRenderKeep();};
  ST_REC.onerror=function(e){var code=(e&&e.error)||'unknown';
-  if(rec!==ST_REC)return;
+  if(rec!==ST_REC)return; clearTimeout(ST_EARLY_T);
   /* no-speech is the browser noticing silence, not a failure, and onend
      follows it either way; restarting there, not here, keeps one path. */
   if(code==='no-speech')return;
@@ -93240,6 +93292,7 @@ var SRC_BACK=['Still here.','Go on.','I’m here. Take your time.'];
 function srcVoiceStop(){
  var audio=SRC_VOICE.el, url=SRC_VOICE.url, finish=SRC_VOICE.finish, dispose=SRC_VOICE.dispose;
  clearTimeout(SRC_VOICE.t);
+ if(typeof srcNodStop==='function')srcNodStop();
  /* Detach first: pause may not emit an event, may throw, or may emit
     synchronously in a stand-in. Complete this element exactly once. */
  SRC_VOICE.el=null; SRC_VOICE.url=''; SRC_VOICE.playingHistory=null; SRC_VOICE.playingPeer=null; SRC_VOICE.finish=null; SRC_VOICE.dispose=null;
@@ -93749,6 +93802,25 @@ function stSrcSpeak(line,o){
    house rule for anything that can fail, rather than leaving a button that
    says Listening over a microphone that is off. */
 var ST_HUSH=false, ST_REC_ON=false, ST_REC_DONE={};
+/* HOW LONG AN UNCHANGED INTERIM WAITS FOR ITS FINAL, 18 December. A
+   recognition service sends its final only once its own end of speech
+   fires, and that wait is the service's, not this page's: nothing here
+   ever waited on a timer before sending, a turn went the instant the final
+   came (ST_REC.onresult). The lab cannot see the service's wait (a stand-in
+   hands its final over at once), and on his device a reply took seven to
+   ten seconds where the lab measured three after the final, so most of the
+   difference sits before it. 1500 ms of no change is past a pause inside a
+   sentence and short of the several seconds a slow service holds a final;
+   a service that finalises sooner is never overtaken, its final is the turn
+   exactly as before. ST_REC_EARLY maps a result index to the words already
+   taken from it; ST_LIVE_IDX is which indices the open interim is made of. */
+var ST_EARLY_MS=1500, ST_EARLY_T=0, ST_REC_EARLY={}, ST_LIVE_IDX=[];
+/* AND NEVER ON A SENTENCE LEFT OPEN. Words that end on "my", "the", "and",
+   "with" and their like are a person mid thought, however long the pause,
+   so those wait for the service's own final exactly as before. tests/
+   srcconvo.js, group 3, holds the case: "I was thinking about what
+   happened with my", a pause of 1.2 seconds, then "boss", one turn. */
+var ST_EARLY_OPEN=/\b(?:a|an|the|my|your|his|her|our|their|its|this|that|and|but|or|so|to|of|in|on|at|with|for|from|about|because|if|when|than|i|is|was|were|am|are|be|just|really|very|like|um|uh)$/i;
 /* NEVER STOP A RECOGNISER STILL WAITING ON PERMISSION, 18 December. The first
    press starts the recogniser and asks for the greeting in the same breath;
    the greeting's audio came back 0.1 to 0.2 seconds later and stHush aborted
@@ -93820,7 +93892,7 @@ function stRenderKeep(){
  var t=kept&&document.getElementById('sttext');
  if(t){ t.focus(); var n=t.value.length;
   try{ if(kept[2])t.setSelectionRange(n,n); else t.setSelectionRange(kept[0],kept[1]); }catch(e){} }}
-function stMicGo(){ ST_REC_DONE={};ST_REC_AUDIO=false;srcRecognitionRequest(ST_REC);try{ST_REC.start();}catch(e){ST_REC_TIMING=null;throw e;}ST_REC_ON=true;srcTimingMark('listeningReady'); }
+function stMicGo(){ ST_REC_DONE={};ST_REC_EARLY={};ST_LIVE_IDX=[];clearTimeout(ST_EARLY_T);ST_REC_AUDIO=false;srcRecognitionRequest(ST_REC);try{ST_REC.start();}catch(e){ST_REC_TIMING=null;throw e;}ST_REC_ON=true;srcTimingMark('listeningReady'); }
 /* WHAT THE RECOGNISER MAY HAND IN AS A TURN, see srcNoise and srcEcho in
    engine/evidence.js for the rule and why. The door to help is asked first
    and is never refused. The echo is only asked inside SRC_ECHO_MS of the
@@ -93835,7 +93907,7 @@ function srcMicDoor(v){
  return true;}
 function stHush(on){
  if(on){ clearTimeout(SRC_VOICE.tail); SRC_VOICE.tail=0;
-  if(ST_HUSH)return; ST_HUSH=true; ST_LIVE='';
+  if(ST_HUSH)return; ST_HUSH=true; ST_LIVE=''; clearTimeout(ST_EARLY_T);
   if(ST_REC&&ST_REC_ON&&(ST_REC_AUDIO||ST_MIC_PERM==='granted'||!ST_REC_TELLS))stHushStop();
   return;}
  if(!ST_HUSH)return;
@@ -93858,6 +93930,197 @@ function stHushLift(){
   status('Recording stopped after Source AI spoke. Press Chat to start it again.','fail'); }}
 
 try{window.__at&&window.__at('ui/storyui.js');}catch(e){}
+/* ============================================================
+   THE FIRST SOUND IS LOCAL, 18 December. His ruling: Source AI must feel
+   near instant, "as instantaneous as" a chat assistant, and on his own
+   device a reply came seven to ten seconds after he stopped. Measured live
+   that day (tools/talkvoice.js, 20 turns): the model alone is 1.7 to 2.0
+   seconds and first sound 3.2 seconds typical after the speech service's
+   final, so no tuning of the reply reaches the target. This is the other
+   half: the moment a spoken turn lands, Source AI says one short word it
+   already holds, and the real reply follows.
+
+   WHAT IS SAID. The casual acknowledgements, SRC_HEARD in ui/storyui.js,
+   in the voice the person chose, never the same one twice running. They
+   were a set of their own here ("Okay.", "I see.", "I'm with you.") until
+   the casual ruling of 19 December gave SRC_HEARD the plain lines a friend
+   says, and two sets of acknowledgements is two voices for one move: this
+   is now that list, by reference, so a line changed there is changed here.
+   "Mm-hm." was tried first and is not here: the voice service returned a
+   clip with nothing in it (loudest sample -54 dB, measured), so a line is
+   kept only once its own audio is checked to carry sound (sndClipLead,
+   ui/sound.js). Every line still passes srcLineOk at the moment it would
+   be said, the same door every spoken line passes.
+
+   WHERE THE AUDIO COMES FROM. The voice route, once per device and voice,
+   after Talk is pressed and never on a turn's own path; kept in this
+   browser (SRC_NOD_KEY) so later visits fetch nothing. Not embedded in the
+   file: the packed download sits a few kilobytes under the owner's
+   2,000,000 byte ruling, and a clip per line per voice would cross it.
+   The visit's kept voice lines (SRC_VOICE_KEEP, ui/storyui.js, 19 December)
+   are the same audio under the same key, voice, peer_brief and the exact
+   words, because a device reply that is one of these lines is asked for in
+   that style: so a clip already kept is not fetched again, and every clip
+   held here is put in the keep, and the reply "Got it." plays with no
+   request either. The keep is memory and goes on sign out; this browser's
+   copy is fixed words, never a person's own, so it may stay. Not the browser's
+   own speech: the voice is the only voice, and a second, different voice
+   saying "Okay" ahead of the real one is the canned sound this must not
+   have. The service pads a clip with up to a second of silence before the
+   word (measured 0.05 to 1.0 s on the twelve clips), so each is played from
+   its first sound, read once off its own samples.
+
+   WHEN IT IS NOT SAID. A safety turn (the safety line is the first and only
+   thing spoken), venting or listen only, Move on, an intent or a greeting
+   that has its own short answer, a turn of fewer than three words, a typed
+   turn, Talk off or pressed off, Source AI already speaking, a line said in
+   the last few seconds, a copy that may not reach the voice, a record that
+   is not this person's. Nothing is printed: it is a sound and not a line in
+   the thread, so no caption is added anywhere.
+
+   IT DOES NOT CLOSE THE MICROPHONE. A full line holds the recording
+   (stHush), which aborts it and starts it again. For a word this short that
+   would cost a restart and make the person unheard for a second, in a
+   pause where they may simply carry on. So the recording stays open and
+   what it hears of this word is dropped by its words (srcNodHeard), only
+   while it plays and SRC_NOD_ECHO_MS after.
+   ============================================================ */
+var SRC_NOD_LINES=SRC_HEARD;
+/* ack1 held three clips by position, so a list that changed under it would
+   have played "Got it." for "I see."; ack2 carries each clip's own words */
+var SRC_NOD_KEY='source.ack2.';
+var SRC_NOD_ECHO_MS=1500;
+/* no second acknowledgement inside this long after one: two turns in quick
+   succession are one moment, and "Okay. Got it." is chatter */
+var SRC_NOD_GAP_MS=4000;
+var SRC_NOD={voice:'', clips:null, loading:0, el:null, said:'', at:0, endAt:0, last:-1, log:[], why:{}};
+function srcNodVoice(){
+ var v=(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.voiceName)||'marin';
+ return ['marin','cedar','coral','sage'].indexOf(v)>=0?v:'marin';}
+function srcNodRead(v){
+ try{localStorage.removeItem('source.ack1.'+v);}catch(e){}
+ try{var o=JSON.parse(localStorage.getItem(SRC_NOD_KEY+v)||'null');
+  if(o&&Array.isArray(o.c)&&o.c.length===SRC_NOD_LINES.length&&
+   o.c.every(function(x,i){return !x||x.t===SRC_NOD_LINES[i];}))return o.c;}catch(e){}
+ return null;}
+/* a clip into the visit's keep, only while it is still the voice it was made in */
+function srcNodKeep(v,line,blob){
+ if(srcNodVoice()===v&&typeof srcVoiceKeepPut==='function')try{srcVoiceKeepPut(line,'peer_brief',blob);}catch(e){}}
+function srcNodB64(buf){var u=new Uint8Array(buf),s='';for(var i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s);}
+function srcNodBlob(b64){var s=atob(b64),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new Blob([u],{type:'audio/mpeg'});}
+/* the clips for this voice made into ready elements, each parked at its
+   first sound, so a turn only has to press play */
+function srcNodMount(v,c){
+ var out=c.map(function(x,i){
+  if(!x||!x.b)return null;
+  var blob, a; try{blob=srcNodBlob(x.b); a=new Audio(URL.createObjectURL(blob));}catch(e){return null;}
+  srcNodKeep(v,SRC_NOD_LINES[i],blob);
+  a.preload='auto';
+  if(typeof sndDuckEl==='function')try{sndDuckEl(a);}catch(e){}
+  var park=function(){try{a.currentTime=x.l||0;}catch(e){}};
+  if(a.readyState>=1)park(); else a.addEventListener('loadedmetadata',park,{once:true});
+  try{a.load();}catch(e){}
+  return {a:a,l:x.l||0};});
+ SRC_NOD.voice=v; SRC_NOD.clips=out;}
+/* Talk was pressed: have the clips for this voice ready before the first
+   turn. From this browser when it holds them, else from the voice route,
+   one line at a time and after the greeting's own request, and only a clip
+   that carries sound is kept. */
+function srcNodWarm(){
+ var v=srcNodVoice();
+ if(SRC_NOD.voice===v&&SRC_NOD.clips)return;
+ var held=srcNodRead(v); if(held){srcNodMount(v,held);return;}
+ if(SRC_NOD.loading||typeof authVoice!=='function'||srcVoiceWhyNot())return;
+ /* A GATE'S STAND-IN VOICE IS NOT ASKED FOR CLIPS unless the gate says so
+    (window.SRC_NOD_STANDIN, read the way SRC_VOICE_STANDIN is): every gate
+    that counts what is asked of the voice after a press would count these
+    three, which are not a reply to anything. tests/talkack.js sets it. */
+ if(SRC_VOICE_STANDIN&&!(typeof window!=='undefined'&&window.SRC_NOD_STANDIN===true))return;
+ var mine=++SRC_NOD.loading, got=[];
+ var next=function(i){
+  if(mine!==SRC_NOD.loading)return;
+  if(i>=SRC_NOD_LINES.length){SRC_NOD.loading=0;
+   if(got.some(Boolean)){try{localStorage.setItem(SRC_NOD_KEY+v,JSON.stringify({c:got}));}catch(e){}
+    if(srcNodVoice()===v)srcNodMount(v,got);}
+   return;}
+  var line=SRC_NOD_LINES[i];
+  var kept=srcNodVoice()===v&&typeof srcVoiceKeepGet==='function'?srcVoiceKeepGet(line,'peer_brief'):null;
+  Promise.resolve(kept?{ok:true,blob:kept}:authVoice(line,'peer_brief',v)).then(function(r){
+   if(!r||!r.ok||!r.blob)return null;
+   return r.blob.arrayBuffer().then(function(buf){
+    return Promise.resolve(typeof sndClipLead==='function'?sndClipLead(buf.slice(0)):null).then(function(m){
+     return m&&m.sound?{t:line,b:srcNodB64(buf),l:m.lead}:null;});});
+  }).catch(function(){return null;}).then(function(x){got[i]=x||null;next(i+1);});};
+ setTimeout(function(){next(0);},1200);}
+function srcNodStop(){
+ var a=SRC_NOD.el; SRC_NOD.el=null;
+ if(a){SRC_NOD.endAt=performance.now();try{a.onended=null;a.pause();}catch(e){}}}
+/* whether what the recogniser handed in is this word coming back through
+   the microphone: every word of it is one of the line's, while the line
+   plays and a moment after. A person's own sentence carries words of its own
+   and is never this. */
+function srcNodHeard(t){
+ if(!SRC_NOD.said)return false;
+ if(!SRC_NOD.el&&!(SRC_NOD.endAt&&performance.now()-SRC_NOD.endAt<SRC_NOD_ECHO_MS))return false;
+ var a=normMap(String(t||'')).s.trim(), b=' '+normMap(SRC_NOD.said).s.trim()+' ';
+ if(!a)return false;
+ return a.split(' ').every(function(w){return b.indexOf(' '+w+' ')>=0;});}
+/* '' when an acknowledgement may be said for this spoken turn, else why
+   not, as a stable code. Read after the turn has landed, so venting, Move
+   on and the safety door already reflect it. */
+function srcNodWhyNot(v){
+ var t=String(v||'').trim();
+ if(srcSafe(t)||stSafe())return 'safe';
+ if(!ST_WANT_LISTEN||!ST_LISTEN||STV.typed||!STV.chat||!stMine())return 'off';
+ if(SRC_VENT||SRC_LISTEN_PAUSE||SRC_PASSED)return 'quiet';
+ if(srcIntent(t)||srcAct(t))return 'act';
+ if(normMap(t).s.trim().split(' ').filter(Boolean).length<3)return 'short';
+ if(SRC_VOICE.el||ST_HUSH||SRC_NOD.el)return 'busy';
+ if(SRC_NOD.at&&performance.now()-SRC_NOD.at<SRC_NOD_GAP_MS)return 'recent';
+ if(srcVoiceWhyNot()||typeof authVoice!=='function')return 'origin';
+ if(!SRC_NOD.clips||SRC_NOD.voice!==srcNodVoice())return 'cold';
+ return '';}
+/* the line for this turn: never the last one said, and of the others the
+   one said longest ago, so a conversation does not settle into one word.
+   With six lines and the last two left out, rotating by turn number alone
+   measured "Okay.", "I hear you." and back again for six turns running.
+   AND NOT THE REPLY'S OWN WORD. Since the lines are SRC_HEARD, a device
+   reply can be one of them, and "Okay." then "Okay." is a stammer. The
+   reply is either on the thread already (a device move lands with the
+   turn) or will be srcPick's choice from SRC_HEARD, the first line not yet
+   said in this conversation, so both are left out while anything else is
+   left. */
+function srcNodPick(){
+ var c=SRC_NOD.clips||[], ids=[], avoid=[];
+ try{var row=SRC_CHAT[SRC_CHAT.length-1]; if(row&&row.w==='src')avoid.push(row.q);
+  avoid.push(srcPick(SRC_HEARD,srcSaidBefore()));}catch(e){}
+ for(var k=0;k<SRC_NOD_LINES.length;k++)if(c[k]&&k!==SRC_NOD.last)ids.push(k);
+ var clear=ids.filter(function(k){return avoid.indexOf(SRC_NOD_LINES[k])<0;});
+ if(clear.length)ids=clear;
+ if(!ids.length)return -1;
+ var age=function(k){return SRC_NOD.log.lastIndexOf(SRC_NOD_LINES[k]);};
+ var least=Math.min.apply(null,ids.map(age));
+ ids=ids.filter(function(k){return age(k)===least;});
+ return ids[(SRC_TIMING.n+SRC_NOD.log.length)%ids.length];}
+function srcNodSay(v,timing){
+ var why=srcNodWhyNot(v), k=why?-1:srcNodPick();
+ if(!why&&k<0)why='cold';
+ var line=k>=0?SRC_NOD_LINES[k]:'';
+ if(!why&&!srcLineOk(line,srcTalkCtx()))why='held';
+ if(why){SRC_NOD.why[why]=(SRC_NOD.why[why]||0)+1;return false;}
+ var clip=SRC_NOD.clips[k], a=clip.a;
+ SRC_NOD.last=k; SRC_NOD.said=line; SRC_NOD.at=performance.now(); SRC_NOD.endAt=0; SRC_NOD.el=a;
+ SRC_NOD.log.push(line); if(SRC_NOD.log.length>40)SRC_NOD.log.shift();
+ SRC_NOD.why.played=(SRC_NOD.why.played||0)+1;
+ a.onended=function(){if(SRC_NOD.el===a){SRC_NOD.el=null;SRC_NOD.endAt=performance.now();}
+  try{a.currentTime=clip.l;}catch(e){}};
+ a.addEventListener('playing',function(){if(SRC_NOD.el===a)srcTimingMark('ackAudio',timing);},{once:true});
+ try{if(Math.abs(a.currentTime-clip.l)>0.02)a.currentTime=clip.l;}catch(e){}
+ var p; try{p=a.play();}catch(e){srcNodStop();return false;}
+ if(p&&p.catch)p.catch(function(){if(SRC_NOD.el===a)srcNodStop();});
+ return true;}
+
+try{window.__at&&window.__at('ui/srcnod.js');}catch(e){}
 /* ============================================================
    THE JOURNAL'S FULL VIEW. Ruled 2 November, his words: "use a left menu
    and the right menu." Recorded in DECISIONS.md under that date.
@@ -143138,5 +143401,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010754504"></div>
+<div id="eof" hidden data-len="010771185"></div>
 </body></html>

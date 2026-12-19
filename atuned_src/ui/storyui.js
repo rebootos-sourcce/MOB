@@ -4105,7 +4105,7 @@ function srcRecognitionEvent(rec,event){
  t.seen[event]=true;SRC_TIMING.recognition.push({event:event,ms:now-t.at});
  if(SRC_TIMING.recognition.length>80)SRC_TIMING.recognition.shift();
 }
-var SRC_TIMING_MARKS=["speechEndEvent","finalEvent","transcriptFinal","planning","modelDispatch","modelResult","approvedText","firstAudio","audioEnd","listeningReady","interrupted","interruptStop","superseded"];
+var SRC_TIMING_MARKS=["speechEndEvent","finalEvent","transcriptFinal","planning","modelDispatch","modelResult","approvedText","firstAudio","audioEnd","listeningReady","interrupted","interruptStop","superseded","ackAudio"];
 var SRC_TIMING_WORK=["parseMs","refreshMs","draftMs","uniMs","faceMs"];
 /* WHICH DOOR AND WHICH START, R04 P0-02. The baseline asks for typed and
    spoken, warm and cold, and every sample this ring held was spoken: the one
@@ -4115,7 +4115,7 @@ var SRC_TIMING_WORK=["parseMs","refreshMs","draftMs","uniMs","faceMs"];
    Both tags are the number 1 or absent, so a filed sample is still numbers
    and nothing else. cold is the first turn this page has started, the one
    that pays the capability probe and the first voice connection. */
-var SRC_TIMING_TAGS=["typed","cold","voiceStream","voiceBuffered","voiceKept"];
+var SRC_TIMING_TAGS=["typed","cold","voiceStream","voiceBuffered","voiceKept","early"];
 function srcTimingValid(v){return typeof v==='number'&&Number.isFinite(v)&&v>=0;}
 function srcTimingMark(name,sample){
  var a=SRC_TIMING.active;
@@ -4206,8 +4206,16 @@ function srcTimingSummary(only){
   approvedTextToFirstAudio:srcTimingDelta(samples,'approvedText','firstAudio'),
   audioEndToListeningStartRequest:srcTimingDelta(samples,'audioEnd','listeningReady'),
   interruptionToStop:srcTimingDelta(samples,'interrupted','interruptStop'),
-  stopToListeningStartRequest:srcTimingDelta(samples,'interruptStop','listeningReady')
+  stopToListeningStartRequest:srcTimingDelta(samples,'interruptStop','listeningReady'),
+  finalToAckAudio:srcTimingDelta(samples,'finalEvent','ackAudio'),
+  speechEndEventToAckAudio:srcTimingDelta(samples,'speechEndEvent','ackAudio')
  };
+ /* the first thing heard, the acknowledgement (ui/srcnod.js) or the reply,
+    whichever sounded first, from the same start */
+ result.firstSound=srcTimingDistribution(samples.filter(function(x){return x&&srcTimingValid(x.finalEvent)&&
+  (srcTimingValid(x.ackAudio)||srcTimingValid(x.firstAudio));}).map(function(x){
+  var a=srcTimingValid(x.ackAudio)?x.ackAudio:Infinity, b=srcTimingValid(x.firstAudio)?x.firstAudio:Infinity;
+  return Math.min(a,b)-x.finalEvent;}));
  result.listeningProxy='recognition start requested, not microphone readiness';
  var rec=SRC_TIMING.recognition||[];
  result.recognitionEvents={startRequestToStart:srcTimingDistribution(rec.filter(function(r){return r.event==='recognitionStart';}).map(function(r){return r.ms;})),startRequestToAudioCapture:srcTimingDistribution(rec.filter(function(r){return r.event==='audioCaptureStart';}).map(function(r){return r.ms;}))};
@@ -7919,7 +7927,7 @@ function stMic(){
     Preserve the existing stop-listening press when no peer audio is playing,
     and never use this shortcut for a safety or explicitly requested line. */
  if(srcPeerBargeIn())return;
- if(ST_REC&&ST_LISTEN){ ST_WANT_LISTEN=false; srcWelcomeCut();srcVoiceReconcilePeer();
+ if(ST_REC&&ST_LISTEN){ ST_WANT_LISTEN=false; srcWelcomeCut();srcVoiceReconcilePeer();srcNodStop();clearTimeout(ST_EARLY_T);
   if(ST_REC_ON)try{ST_REC.stop();}catch(e){try{if(typeof ST_REC.abort==='function')ST_REC.abort();}catch(ignore){}}
   ST_LISTEN=false; ST_LISTEN_T0=null; stMicSilentDisarm(); stRender(); return; }
  /* Chat pressed from a box Type instead opened goes back to the
@@ -7930,7 +7938,7 @@ function stMic(){
  /* a recording never starts under a line still playing from the last one,
     or the microphone would take it for the person */
  srcVoiceStop(); ST_HUSH=false; clearTimeout(SRC_VOICE.tail); SRC_VOICE.tail=0;
- ST_WANT_LISTEN=true; stMicPermRead();
+ ST_WANT_LISTEN=true; stMicPermRead(); srcNodWarm();
  try{ ST_REC=new SR(); }catch(err){ ST_REC=null; stMicStartFail(err); return; }
  /* EACH HANDLER BELOW ANSWERS FOR ITS OWN RECORDING ONLY, 18 November. A
     press of Talk makes a new recogniser, and the one before it is not gone
@@ -7996,13 +8004,37 @@ function stMic(){
   if(rec!==ST_REC)return; ST_REC_AUDIO=true; if(ST_HUSH&&ST_REC_ON)stHushStop();};
  ST_REC.onspeechstart=function(){if(rec===ST_REC)speechEndEvent=null;};
  ST_REC.onspeechend=function(){if(rec===ST_REC&&!ST_HUSH)speechEndEvent=performance.now();};
- ST_REC.onresult=function(e){var fin='',live='';
+ /* THE APP'S OWN END OF A SENTENCE, 18 December, see ST_EARLY_MS: words
+    the service has held as an interim, unchanged, for that long land as the
+    turn without waiting on its final. Each index it took is kept with how
+    many words it took (ST_REC_EARLY), so the late final adds only the words
+    said after, and repeats nothing. */
+ var early=function(){
+  if(rec!==ST_REC||ST_HUSH||!ST_WANT_LISTEN||!ST_REC_ON)return;
+  var v=String(ST_LIVE||'').trim(); if(!v||ST_EARLY_OPEN.test(v))return;
+  ST_LIVE_IDX.forEach(function(x){ST_REC_EARLY[x[0]]=x[1];});
+  ST_LIVE=''; ST_LIVE_IDX=[];
+  if(!srcMicDoor(v))return;
+  var endpoint=speechEndEvent; speechEndEvent=null;
+  var timing=srcTimingStart(endpoint); if(timing)timing.early=1;
+  srcTimingMark('transcriptFinal',timing); srcTurnCommit(v,timing); stRenderKeep(); srcNodSay(v,timing);};
+ ST_REC.onresult=function(e){var fin='',live='',liveIdx=[];
   if(rec!==ST_REC||ST_HUSH)return;
   ST_MIC_HEARD=true;
   var hidAt=maskedRuns(ST_TEXT).length;
   for(var i=e.resultIndex;i<e.results.length;i++){
-   var t=e.results[i][0].transcript;
-   if(e.results[i].isFinal){ if(ST_REC_DONE[i])continue; ST_REC_DONE[i]=1; fin+=t; } else live+=t;}
+   var t=e.results[i][0].transcript, took=ST_REC_EARLY[i];
+   if(took!=null){var ws=String(t||'').trim().split(/\s+/).filter(Boolean), rest=ws.slice(took).join(' ');
+    if(e.results[i].isFinal){ if(ST_REC_DONE[i])continue; ST_REC_DONE[i]=1; if(rest)fin+=(fin?' ':'')+rest; }
+    else if(rest){ live+=(live?' ':'')+rest; liveIdx.push([i,ws.length]); }
+    continue;}
+   if(e.results[i].isFinal){ if(ST_REC_DONE[i])continue; ST_REC_DONE[i]=1; fin+=t; }
+   else { live+=t; liveIdx.push([i,String(t||'').trim().split(/\s+/).filter(Boolean).length]); }}
+  /* the acknowledgement's own word, back through the microphone, is not the
+     person (srcNodHeard, ui/srcnod.js) */
+  if(fin.trim()&&srcNodHeard(fin))fin='';
+  if(live.trim()&&srcNodHeard(live)){live='';liveIdx=[];}
+  ST_LIVE_IDX=liveIdx;
   /* THE DOOR, 18 November: a result that is no words, or is Source AI's own
      line said back, is not a turn. It is marked done above so the browser's
      resend of it is not one either, and it is dropped here, before it can
@@ -8012,6 +8044,7 @@ function stMic(){
   var turn=!!fin.trim();
   if(turn){var timing=srcTimingStart(endpoint);
    srcTimingMark('transcriptFinal',timing);srcTurnCommit(fin,timing);}
+  if(turn||live!==ST_LIVE){clearTimeout(ST_EARLY_T); ST_EARLY_T=live.trim()?setTimeout(early,ST_EARLY_MS):0;}
   /* and an interim result that says what the caption already says paints
      nothing: a noisy room delivers them many times a second, and each one
      was a whole render of the page */
@@ -8032,7 +8065,8 @@ function stMic(){
   if(fin&&hid>hidAt){
    status('Dictation hid '+(hid-hidAt===1?'a word':(hid-hidAt)+' words')
     +' behind stars. Type '+(hid-hidAt===1?'it':'them')+' over the stars to have '
-    +(hid-hidAt===1?'it':'them')+' read.','fail');}};
+    +(hid-hidAt===1?'it':'them')+' read.','fail');}
+  srcNodSay(fin,timing);};
  /* CAN'T HEAR ME, round of 29 October: Chrome's own continuous recognition
     still ends itself on its own, silently, well before the person is done
     talking, and the old onend read that the same as the person pressing
@@ -8050,13 +8084,13 @@ function stMic(){
     the focus on nothing: measured, focusin on sttext, then this stRender,
     then focusout. The node is new after a render, so the focus and the caret
     are put back on the new one. */
- ST_REC.onend=function(){ if(rec!==ST_REC)return; speechEndEvent=null;ST_LIVE=''; ST_REC_ON=false;
+ ST_REC.onend=function(){ if(rec!==ST_REC)return; speechEndEvent=null;ST_LIVE=''; ST_REC_ON=false; clearTimeout(ST_EARLY_T);
   if(ST_WANT_LISTEN&&ST_HUSH){ stRender(); return; }
   if(ST_WANT_LISTEN){ try{ stMicGo(); stMicSilentArm(); stRender(); return; }catch(err){} }
   ST_WANT_LISTEN=false; ST_LISTEN=false; ST_LISTEN_T0=null; stMicSilentDisarm();
   stRenderKeep();};
  ST_REC.onerror=function(e){var code=(e&&e.error)||'unknown';
-  if(rec!==ST_REC)return;
+  if(rec!==ST_REC)return; clearTimeout(ST_EARLY_T);
   /* no-speech is the browser noticing silence, not a failure, and onend
      follows it either way; restarting there, not here, keeps one path. */
   if(code==='no-speech')return;
@@ -8255,6 +8289,7 @@ var SRC_BACK=['Still here.','Go on.','I’m here. Take your time.'];
 function srcVoiceStop(){
  var audio=SRC_VOICE.el, url=SRC_VOICE.url, finish=SRC_VOICE.finish, dispose=SRC_VOICE.dispose;
  clearTimeout(SRC_VOICE.t);
+ if(typeof srcNodStop==='function')srcNodStop();
  /* Detach first: pause may not emit an event, may throw, or may emit
     synchronously in a stand-in. Complete this element exactly once. */
  SRC_VOICE.el=null; SRC_VOICE.url=''; SRC_VOICE.playingHistory=null; SRC_VOICE.playingPeer=null; SRC_VOICE.finish=null; SRC_VOICE.dispose=null;
@@ -8764,6 +8799,25 @@ function stSrcSpeak(line,o){
    house rule for anything that can fail, rather than leaving a button that
    says Listening over a microphone that is off. */
 var ST_HUSH=false, ST_REC_ON=false, ST_REC_DONE={};
+/* HOW LONG AN UNCHANGED INTERIM WAITS FOR ITS FINAL, 18 December. A
+   recognition service sends its final only once its own end of speech
+   fires, and that wait is the service's, not this page's: nothing here
+   ever waited on a timer before sending, a turn went the instant the final
+   came (ST_REC.onresult). The lab cannot see the service's wait (a stand-in
+   hands its final over at once), and on his device a reply took seven to
+   ten seconds where the lab measured three after the final, so most of the
+   difference sits before it. 1500 ms of no change is past a pause inside a
+   sentence and short of the several seconds a slow service holds a final;
+   a service that finalises sooner is never overtaken, its final is the turn
+   exactly as before. ST_REC_EARLY maps a result index to the words already
+   taken from it; ST_LIVE_IDX is which indices the open interim is made of. */
+var ST_EARLY_MS=1500, ST_EARLY_T=0, ST_REC_EARLY={}, ST_LIVE_IDX=[];
+/* AND NEVER ON A SENTENCE LEFT OPEN. Words that end on "my", "the", "and",
+   "with" and their like are a person mid thought, however long the pause,
+   so those wait for the service's own final exactly as before. tests/
+   srcconvo.js, group 3, holds the case: "I was thinking about what
+   happened with my", a pause of 1.2 seconds, then "boss", one turn. */
+var ST_EARLY_OPEN=/\b(?:a|an|the|my|your|his|her|our|their|its|this|that|and|but|or|so|to|of|in|on|at|with|for|from|about|because|if|when|than|i|is|was|were|am|are|be|just|really|very|like|um|uh)$/i;
 /* NEVER STOP A RECOGNISER STILL WAITING ON PERMISSION, 18 December. The first
    press starts the recogniser and asks for the greeting in the same breath;
    the greeting's audio came back 0.1 to 0.2 seconds later and stHush aborted
@@ -8835,7 +8889,7 @@ function stRenderKeep(){
  var t=kept&&document.getElementById('sttext');
  if(t){ t.focus(); var n=t.value.length;
   try{ if(kept[2])t.setSelectionRange(n,n); else t.setSelectionRange(kept[0],kept[1]); }catch(e){} }}
-function stMicGo(){ ST_REC_DONE={};ST_REC_AUDIO=false;srcRecognitionRequest(ST_REC);try{ST_REC.start();}catch(e){ST_REC_TIMING=null;throw e;}ST_REC_ON=true;srcTimingMark('listeningReady'); }
+function stMicGo(){ ST_REC_DONE={};ST_REC_EARLY={};ST_LIVE_IDX=[];clearTimeout(ST_EARLY_T);ST_REC_AUDIO=false;srcRecognitionRequest(ST_REC);try{ST_REC.start();}catch(e){ST_REC_TIMING=null;throw e;}ST_REC_ON=true;srcTimingMark('listeningReady'); }
 /* WHAT THE RECOGNISER MAY HAND IN AS A TURN, see srcNoise and srcEcho in
    engine/evidence.js for the rule and why. The door to help is asked first
    and is never refused. The echo is only asked inside SRC_ECHO_MS of the
@@ -8850,7 +8904,7 @@ function srcMicDoor(v){
  return true;}
 function stHush(on){
  if(on){ clearTimeout(SRC_VOICE.tail); SRC_VOICE.tail=0;
-  if(ST_HUSH)return; ST_HUSH=true; ST_LIVE='';
+  if(ST_HUSH)return; ST_HUSH=true; ST_LIVE=''; clearTimeout(ST_EARLY_T);
   if(ST_REC&&ST_REC_ON&&(ST_REC_AUDIO||ST_MIC_PERM==='granted'||!ST_REC_TELLS))stHushStop();
   return;}
  if(!ST_HUSH)return;
