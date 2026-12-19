@@ -336,3 +336,12 @@ Read as: on a person's first arrival on the Avatar page, the tutorial is a pop-u
 - Maps to existing pieces: "who you are becoming" is the Become box and its "To embody" field (p.avatar.pairs[].be); "who you are releasing" is the not-be side (pairs[].notbe). So the two questions fill the pair, per seat, and feed the avatar.
 - Team pick, flagged: a pop-up on first arrival only, dismissible; it carries the short information and asks the two questions, one at a time; the answers fill the seats; after it closes the same questions continue in the Source AI strip in the right panel, and a button reopens the pop-up. Replaces the earlier plan that opened on the strip alone.
 - Word: he says "CQ" for the voice; the build calls it Source AI (the one marked voice). Held as the same voice until he says otherwise.
+
+### Owner ruling, 19 December, the name of the voice (his words)
+
+"So CQ and Source AI, I gotta stop calling it Source AI because it's not. That anymore."
+
+Ruled: the voice is called CQ. "Source AI" is retired as the name a person reads. This is new information, so the seats make the change; the prior name is named once here (CLAUDE.md, DECISIONS.md and the build call it Source AI).
+- Scope, by the precedent of Knowledge becoming Wisdom school (18 November): only the name a person reads moves. Code identifiers (srcVetLine, srcLineOk, srcnod.js, the src prefix) are identity and keep their spelling. The shared mark and its hover text say CQ. The wireframes now say CQ.
+- To add to DECISIONS.md and CLAUDE.md when the work next merges (not edited here: the main checkout is held).
+- One collision to name once, not litigate: CQ is also the coherence score ("CQ 100", the CQ number in the rail). "One word per concept" would make the score and the voice share a word. Team pick, flagged: the score keeps its number beside the figure ("CQ 62") and the voice appears only as a marked line or a named speaker "CQ" in the pop-up and the strip, so a person never meets both in the same line.
