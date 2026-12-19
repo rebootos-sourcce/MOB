@@ -602,6 +602,17 @@
   <input type="checkbox" id="tabnames" class="tabnames-i" checked
    aria-label="Fold the menu" title="Fold the menu to its icons, or open it again">
   <div class="secbar" id="secbar" role="group" aria-label="Sections">
+   <!-- QUICK IS THE FIRST ITEM, rules 227 and 235, 18 December: "Quick is
+        the first item in the top menu and lines up with every other page's
+        menu." A menu entry, not a section and not a tab: it has no integer
+        in TABDEF and no data-sec, so every gate that reads the bar's
+        sections and tabs reads the same four and the same tabs as before.
+        The Quick page is its own later item; until it is built this opens
+        Quick Release where it lives today, its card on the Imprints page
+        (quickGo, ui/panels.js). A lightning bolt in strokes, the Solar
+        colour the comp gives it. -->
+   <button type="button" class="qkb" id="quickgo"
+    title="Quick. Say what is troubling you and release it now."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.4 2.8L5.6 13.4h5.6l-1.2 7.8 7.8-10.6h-5.6z"/></svg><span class="sn">Quick</span></button>
    <!-- DISCOVER IS ITS OWN DOOR, 23 October. His words: "attach the Story link
         to Discover. So we're removing the word Story. We're keeping the word
         Discover." So this button opens the journal page and its title says

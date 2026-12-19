@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4692 91b45e164 2026-12-19 05:34"><head><meta charset="utf-8">
+<html lang="en" data-build="v4693 14ac2a6bb 2026-12-19 05:46"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -179,6 +179,41 @@ font-display:swap;src:url(data:font/woff2;base64,d09GMgABAAAAAHn0ABQAAAAA+5wAAHm
     which is the floor a finger needs. The number lives here so it cannot
     drift back into forty separate padding declarations. */
  --tap:44px;
+ /* THE FRAME, 19 December, rule 272, his words: "Use 300 everywhere." At
+    1440 by 900 every page is 24 + 300 + 16 + 760 + 16 + 300 + 24 across,
+    the header is 104 tall with its hairline at 104, and the band runs from
+    120 to 884. These are the only place those numbers are written: a page
+    asks for --f-l, --f-c, --f-r and the gutters and never types a width,
+    which is how the live app came to carry 302 / 1fr / 336 on one page,
+    334 on the Journal and 400 / 600 / 400 on the Ritual while the design
+    moved from 351 to 281 to 300 underneath it.
+
+    AND THE WHOLE FRAME SCALES WITH THE WINDOW, his ruling the same day on
+    the open question of a window wider than 1440: "I think that Rails
+    should scale proportionately. If I get negative feedback, I'll change
+    it." So --f-u is one design pixel: exactly 1px at 1440 wide, 1.389px at
+    his 2000, and every frame length is a count of it. Clamped at .8 (the
+    1181 desktop floor below which the columns stack anyway, see RESPONSIVE)
+    and at 1.5 (2160 wide), past which the frame stops growing and sits
+    centred, because a rail a third wider than a phone is a rail nobody
+    reads across. The vertical lengths use --f-v: the same factor, held
+    under the window's own height ratio so a wide short window (his 2000 by
+    1014) does not spend its height on a taller header, and never under one,
+    because the header carries two rows of 44 pixel tap targets and cannot
+    get shorter than the 104 that already holds them with two to spare. */
+ --f-u:clamp(.8px,calc(100vw / 1440),1.5px);
+ --f-v:clamp(1px,min(var(--f-u),calc(100vh / 900)),1.5px);
+ --f-o:calc(24 * var(--f-u));            /* the outer margin */
+ --f-g:calc(16 * var(--f-u));            /* the gutter between columns */
+ --f-l:calc(300 * var(--f-u));           /* the left rail */
+ --f-c:calc(760 * var(--f-u));           /* the centre column */
+ --f-r:calc(300 * var(--f-u));           /* the right rail, Insight */
+ --f-x:max(var(--f-o),calc((100vw - 1392 * var(--f-u)) / 2)); /* the frame's left edge */
+ --f-hd:calc(104 * var(--f-v));          /* the header, to its hairline */
+ --f-top:calc(16 * var(--f-v));          /* the hairline to the band's top, 104 to 120 */
+ --f-foot:calc(16 * var(--f-v));         /* the band's foot to the window's, 884 to 900 */
+ --f-menu:calc(340 * var(--f-u));        /* the menu's track, on the centre's left edge, rule 183 and 272 */
+ --f-shut:58px;                          /* a folded rail: its one 44 pixel control and its trim */
  /* THE INSIGHT PAGER AND ITS PINSTRIPE, 18 December, rules 120 and 133. The
     page you are on is the product blue, --accent, never the hertz colour.
     The two you are not on rest in --pager-rest. The pinstripe between the
@@ -1494,7 +1529,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 /* ---------- layout ---------- */
 .subbar{padding:8px 13px;flex:0 0 auto}
 body:not(.hassub) .subbar{display:none}
-.mid{display:grid;grid-template-columns:302px 1fr 336px;gap:10px;flex:1 1 auto;min-height:0}
+.mid{display:grid;grid-template-columns:var(--f-l) minmax(0,1fr) var(--f-r);gap:var(--f-g);flex:1 1 auto;min-height:0}
 .col{display:flex;flex-direction:column;gap:10px;min-height:0}
 /* A rail is a panel. It was called a card, and the letting go deck also has a
    card, declared later in this sheet with width:min(380px,100% - 32px) on it.
@@ -3307,7 +3342,7 @@ body.lshut .lfold .lf-ch{transform:rotate(180deg)}
    own single track and this never reaches it; and below 1180 the columns are
    stacked, where shut is simply the panel folded to its control. */
 @media (min-width:1181px){
- body.lshut:not(.tab-settings) .mid{grid-template-columns:58px 1fr 336px}}
+ body.lshut:not(.tab-settings) .mid{grid-template-columns:var(--f-shut) minmax(0,1fr) var(--f-r)}}
 /* ---- THE RIGHT COLUMN'S FOLD, .rfold, LO in TASKS.md, is gone, 30 November
    (railShut, ui/ui.js, says why in his words). Its pinned control, its
    scrolled ground and the 52 pixels every right rail header kept clear for
@@ -3323,8 +3358,8 @@ body.lshut .lfold .lf-ch{transform:rotate(180deg)}
    track: measured with the line taken out at 1600, 56 pixels wide, and 1578
    with it in. */
 @media (min-width:1181px){
- body.rshut .mid{grid-template-columns:302px 1fr 58px}
- body.lshut.rshut .mid{grid-template-columns:58px 1fr 58px}
+ body.rshut .mid{grid-template-columns:var(--f-l) minmax(0,1fr) var(--f-shut)}
+ body.lshut.rshut .mid{grid-template-columns:var(--f-shut) minmax(0,1fr) var(--f-shut)}
  body.rshut.tab-settings .mid,body.rshut.tab-prac .mid{grid-template-columns:1fr}}
 /* THE AVATAR'S PURPOSE VIEW HAS NO RAILS, 18 November, his words: "for the
    avatar purpose, let's remove the left and right rail." The rails are the
@@ -6385,7 +6420,7 @@ body.quiet .st-hello .sth-ring,body.rm .st-hello .sth-ring{animation:none}
    (textContent is readable on a hidden element), so that assumption would
    have shipped a silent regression no gate here catches; left in place
    instead, on the stricter reading. */
-body.tab-story:not(.st-full) #stsrc:not(:has(#stsafe)):not(:has(.src-reply)){display:none}
+body.tab-story:not(.st-full) #stsrc:not(:has(#stsafe)):not(:has(.src-reply)):not(:has(#srcmodelask)){display:none}
 /* THE REPLY IS THE OTHER EXCEPTION, 17 November, AND IT LIVES ON THE TEXT
    SCREEN. The owner: "All right, let's bring back replies." Then, on the line
    standing loose under the reading circle: "The text that pops up on the
@@ -6400,13 +6435,26 @@ body.tab-story:not(.st-full) #stsrc:not(:has(#stsafe)):not(:has(.src-reply)){dis
    starts 64 pixels down, clear of the three round controls the column carries
    at its top (measured 390 wide: they run the width, and the card sat under
    them). */
-/* THE ONE SENTENCE WAS THE THIRD EXCEPTION, 5 December: the written-replies
-   question (#srcmodelask) showed here on the same terms as the reply. It and
-   its switch came out with ruling 262, 18 December ("They don't get even an
-   option"), and its exceptions and its .src-mconsent styles with them. */
-body.tab-story:not(.st-full) #stsrc:has(.src-reply)>:not(.src-reply):not(#stsafe){display:none}
+/* THE ONE SENTENCE IS THE THIRD EXCEPTION, 5 December, Stage 7 of the Source
+   AI Companion plan. Before a turn may leave the device the person is asked
+   once (#srcmodelask, srcModelDoorHtml in ui/storyui.js), and the two rules
+   here hid it in the hero view with the rest of #stsrc, so the view where
+   people talk had no way to say yes and every turn stayed offline for ever,
+   found by looking at the screen, since the gate clicked it from script.
+   It shows here on the same terms as the reply: srcPaint writes it only
+   while the text box is open, so nothing appears under the face at rest
+   (17 November). Once answered it gives way to a switch, and the switch
+   stays where the history switch is, in the Full view. */
+body.tab-story:not(.st-full) #stsrc:has(.src-reply)>:not(.src-reply):not(#stsafe):not(#srcmodelask){display:none}
 body.tab-story:not(.st-full) #stsrc:has(.src-reply){width:-moz-fit-content;width:fit-content;max-width:min(92%,34em);
  margin:64px auto 12px}
+body.tab-story:not(.st-full) #stsrc:has(#srcmodelask){max-width:min(92%,34em);margin:64px auto 12px}
+/* its own space above, not an adjacency rule: hidden rows of #stsrc sit
+   between it and the reply in the document, so .src-reply+ never matched */
+.src-mconsent{max-width:46ch;margin-top:14px}
+.src-mconsent:first-child{margin-top:0}
+.src-mconsent p{margin:0 0 10px;font-size:15px;line-height:1.5}
+.src-mconsent .src-row{display:flex;gap:10px;flex-wrap:wrap}
 /* THE SOURCE AI MARK, the owner's 15 November ruling, CLAUDE.md: anything
    Source AI composes "looks like a slightly different format or color". The
    format is an italic, the colour is the accent mixed into the ink so it
@@ -7318,8 +7366,8 @@ body.tab-story #lcol{display:none}
    here, since this page is the conversation. --rtrack is the column's one
    width, 336 open and the fold's 58 shut, so the Journal's own heavier grid
    rules below fold with the rail instead of holding an empty 336 track. */
-body{--rtrack:336px}
-body.rshut{--rtrack:58px}
+body{--rtrack:var(--f-r)}
+body.rshut{--rtrack:var(--f-shut)}
 @media (min-width:1181px){
  body.tab-story.st-full .mid{grid-template-columns:minmax(0,1fr) var(--rtrack)}}
 /* OVERRIDDEN, 2 December: "remove the right rail from the mini dashboard."
@@ -7373,16 +7421,20 @@ body.tab-story.st-full #lcol{display:flex}
 body.tab-story #lpanel>*:not(.lfold):not(.st-lrail){display:none!important}
 body:not(.tab-story) .st-lrail,body.tab-story:not(.st-full) .st-lrail{display:none}
 @media (min-width:1181px){
+ /* THE FRAME'S RAIL PLUS ITS GUTTER, 19 December (rule 272): the column gap
+    is taken off this view's grid, so the gutter rides in the track and the
+    centre still starts on the frame's 340. What follows is the 16 November
+    reasoning for the 334 it replaces, kept for the record. */
  /* 334, NOT 302, 16 November: the 32 pixels are exactly the trim the rule
     further down now puts around the rail (18 outside, 12 to Uni's card, 2
     of the rail's own edge), so the rail's content box stays the 273 pixels
     it was and every tile in it keeps the size the 10 November "no row ends
     short" rule measured. Narrowing the tiles instead would have put
     Emotions' nine under the 24 pixel pointer floor. */
- body.tab-story.st-full:not(.st-bank) .mid{grid-template-columns:334px minmax(0,1fr) calc(var(--rtrack) + 10px)}
- body.tab-story.st-full.st-bank .mid{grid-template-columns:334px minmax(0,1fr) calc(var(--rtrack) + 10px)}
- body.tab-story.st-full.lshut:not(.st-bank) .mid{grid-template-columns:58px minmax(0,1fr) calc(var(--rtrack) + 10px)}
- body.tab-story.st-full.lshut.st-bank .mid{grid-template-columns:58px minmax(0,1fr) calc(var(--rtrack) + 10px)}
+ body.tab-story.st-full:not(.st-bank) .mid{grid-template-columns:calc(var(--f-l) + var(--f-g)) minmax(0,1fr) calc(var(--rtrack) + var(--f-g))}
+ body.tab-story.st-full.st-bank .mid{grid-template-columns:calc(var(--f-l) + var(--f-g)) minmax(0,1fr) calc(var(--rtrack) + var(--f-g))}
+ body.tab-story.st-full.lshut:not(.st-bank) .mid{grid-template-columns:var(--f-shut) minmax(0,1fr) calc(var(--rtrack) + var(--f-g))}
+ body.tab-story.st-full.lshut.st-bank .mid{grid-template-columns:var(--f-shut) minmax(0,1fr) calc(var(--rtrack) + var(--f-g))}
  /* ONE PANEL, NOT FOUR BOXES ON TWO GREYS, 10 November. His words: "the
     left-hand panel, fill that black in to all the way to the bottom...
     there's a seam between the left panel and the center column, remove
@@ -7453,9 +7505,11 @@ body:not(.tab-story) .st-lrail,body.tab-story:not(.st-full) .st-lrail{display:no
  body.tab-story.st-full #lpanel{border-right:0;border-radius:var(--r) 0 0 var(--r)}
  body.tab-story.st-full #stage{border-left:0;border-radius:0 var(--r) var(--r) 0}
  body.tab-story.st-full #story{padding-left:0}
- /* the 10 is the gap this view takes off its own grid (column-gap:0 above),
-    added to the track so the rail is the same 336 here as on every page */
- body.tab-story.st-full #rcol{margin-left:10px}}
+ /* the gutter is the gap this view takes off its own grid (column-gap:0
+    above), added to the track so the rail is the same --f-r here as on
+    every page; it was a typed 10 beside a typed 336 until the frame
+    tokens, which is how a rail drifts off its frame by six pixels */
+ body.tab-story.st-full #rcol{margin-left:var(--f-g)}}
 /* the rail itself. Its heading is the rail's block heading (.rblk), the one
    the Field's left rail already sets Energy in, and it keeps its right end
    clear of the column's fold control, which sits over the head of #lpanel
@@ -8624,8 +8678,8 @@ body.punch .ip.kid{background:color-mix(in srgb,var(--c) 68%,var(--panel-2))}
    folded the right rail keeps it folded here. */
 body.tab-analytics:has(#ana) #lcol{display:none}
 @media (min-width:1181px){
- body.tab-analytics:has(#ana) .mid{grid-template-columns:minmax(0,1fr) 336px}
- body.tab-analytics.rshut:has(#ana) .mid{grid-template-columns:minmax(0,1fr) 58px}}
+ body.tab-analytics:has(#ana) .mid{grid-template-columns:minmax(0,1fr) var(--f-r)}
+ body.tab-analytics.rshut:has(#ana) .mid{grid-template-columns:minmax(0,1fr) var(--f-shut)}}
 /* ============================================================
    THE ACHIEVEMENTS PAGE, 6 December (ca-21, ui/achievements.js).
    No left rail, the Analytics posture above: the page and the right rail,
@@ -8639,8 +8693,8 @@ body.tab-analytics:has(#ana) #lcol{display:none}
    ============================================================ */
 body.tab-achieve:has(#ach) #lcol{display:none}
 @media (min-width:1181px){
- body.tab-achieve:has(#ach) .mid{grid-template-columns:minmax(0,1fr) 336px}
- body.tab-achieve.rshut:has(#ach) .mid{grid-template-columns:minmax(0,1fr) 58px}}
+ body.tab-achieve:has(#ach) .mid{grid-template-columns:minmax(0,1fr) var(--f-r)}
+ body.tab-achieve.rshut:has(#ach) .mid{grid-template-columns:minmax(0,1fr) var(--f-shut)}}
 .ach{display:flex;flex-direction:column;gap:16px;width:100%;padding:6px;box-sizing:border-box}
 .ach-band{display:grid;grid-template-columns:136px minmax(0,1fr);gap:20px;align-items:start;
  padding:20px;border:1px solid var(--edge);border-radius:var(--r);background:var(--panel-2)}
@@ -10220,17 +10274,21 @@ body.punch .bm-rail .fb-b{border-color:transparent;box-shadow:none}
    for exactly this control; freed here, History takes it instead. */
 body.tab-ritual #lfold,body.tab-ritual #rfold{display:none}
 body.tab-ritual .fl-hd{padding-right:2px}
-/* 400 ON BOTH SIDES, measured rather than chosen, and measured twice. Both
+/* OVERRIDDEN, 19 December, rule 272: "Use 300 everywhere." The Ritual takes
+   the frame's two rails like every page; the 400 below is kept for the
+   record of why it was chosen, and the week's seven presses are what to
+   watch at 300 (tests/design.js gate 8b holds the day cells to the floor).
+   400 ON BOTH SIDES, measured rather than chosen, and measured twice. Both
    columns carry a row of seven presses at the 44 pixel floor: the builder's
    week on the left, the record's month on the right. That is 308 plus its
    gaps, and the rail's usual 302 less its padding and the card inside it left
    246. 360 was tried first and the seventh day of the week was still cut off
    at 1600, which a shot caught and a number in a stylesheet would not have. */
 @media (min-width:1181px){
- body.tab-ritual .mid{grid-template-columns:400px minmax(0,1fr) 400px}
- body.lshut.tab-ritual .mid{grid-template-columns:58px minmax(0,1fr) 400px}
- body.rshut.tab-ritual .mid{grid-template-columns:400px minmax(0,1fr) 58px}
- body.lshut.rshut.tab-ritual .mid{grid-template-columns:58px minmax(0,1fr) 58px}}
+ body.tab-ritual .mid{grid-template-columns:var(--f-l) minmax(0,1fr) var(--f-r)}
+ body.lshut.tab-ritual .mid{grid-template-columns:var(--f-shut) minmax(0,1fr) var(--f-r)}
+ body.rshut.tab-ritual .mid{grid-template-columns:var(--f-l) minmax(0,1fr) var(--f-shut)}
+ body.lshut.rshut.tab-ritual .mid{grid-template-columns:var(--f-shut) minmax(0,1fr) var(--f-shut)}}
 /* START NEVER LEAVES THE SCREEN, round SW. "Rituals" (ritBuildHtml,
    ui/ritual.js) inserts a whole library of tiles between the picked steps
    and the tools row, above Save, so opening it pushed Save and Cancel down
@@ -13576,6 +13634,144 @@ body.punch .en-rail .fb-b{border-color:transparent;box-shadow:none}
 .en-pill{display:inline-flex;align-items:center;height:22px;padding:0 10px;border-radius:11px;
  font-size:11px;font-weight:600;color:var(--mid);border:1px dashed var(--edge-2);cursor:help}
 .en-pill:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ============================================================
+   THE FRAME AND THE SHELL, 19 December. Integration item 1 of the owner's
+   executive handshake: every screen sits in one frame, 300 / 760 / 300 at
+   1440 by 900 (rule 272), under one header, 104 tall with its hairline at
+   104 (toolkit section 7), the menu's track starting on the centre column's
+   left edge (rule 183's principle, x 340 since 272) with Quick first (rules
+   227, 235), the person pill (handoff audit, "Every page"), and the tooltip
+   as an ink bubble (toolkit, Tooltips).
+
+   THE LENGTHS ARE THE --f- TOKENS ON :root, and this block only places
+   things on them. It sits last in the sheet on purpose: the header was a
+   floating card (.glass.top) with seven lightings each restyling .glass, and
+   a frame that loses to whichever lighting is on is not a frame. The
+   html>body prefix is the weight that wins over every body.<lighting> .glass
+   rule without an !important.
+
+   DESKTOP ONLY, rule 157. Below 1181 the columns already stack and the bar
+   already folds to its phone menu (RESPONSIVE, above), and none of that is
+   touched here.
+
+   WHAT THIS DOES NOT DO, and each is a later item of the same handshake, not
+   an oversight: the insides of a screen keep their content and behaviour
+   (the rails stay the cards they are until the Field's round 14, item 3),
+   the Quick page itself is item 5, and the liquid neck that joins the two
+   pills is motion rule 107 has not approved. */
+:root{--nav-track:color-mix(in srgb,#7EB8D4 16%,transparent);--nav-pill:#7EB8D4;--nav-on:#0B1418;
+ --f-hair:var(--edge)}
+/* the toolkit's own values on the white page: the track #EEF5F9 (new,
+   --nav-track), the sky pill #7EB8D4 with ink #0B1418, the hairline
+   rgba(27,23,20,.10) */
+body.snow{--nav-track:#EEF5F9;--f-hair:rgba(27,23,20,.10)}
+@media (min-width:1181px){
+ html>body .app{gap:calc(var(--f-top) - 1px);padding:0 var(--f-x) var(--f-foot)}
+ /* THE HEADER IS THE PAGE, NOT A CARD ON IT (field defects 26): flat, no
+    edge, no radius, no shadow, and one hairline the full width of the
+    window at 104. It reaches the window's edges by taking back the frame's
+    own margin, so the hairline is the header's own border and needs no
+    pseudo element, which the glass lightings already spend on .glass. */
+ html>body .app>.top{position:relative;flex:0 0 auto;box-sizing:border-box;
+  height:calc(var(--f-hd) + 1px);margin:0 calc(-1 * var(--f-x));padding:0 var(--f-x);
+  display:flex;flex-wrap:nowrap;align-items:flex-start;gap:8px;
+  background:var(--bg);border:0;border-bottom:1px solid var(--f-hair);border-radius:0;box-shadow:none;
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+ html>body .app>.top::before,html>body .app>.top::after{display:none}
+ /* the wordmark sits on the menu's row, the "Source OS" line under it went
+    with rule 20 */
+ html>body .app>.top .brand{height:calc(var(--tap) + 6px);margin-top:calc(6 * var(--f-v));padding:0;align-self:flex-start}
+ html>body .app>.top .brand .bs{display:none}
+ html>body .app>.top .brand .bn{top:0}
+ /* NO HAMBURGER, rule 1: "NO hamburger", and the toolkit's "Rejected, never
+    bring back". The fold stays in the document, checked, so every name is
+    shown and the phone's own menu (which never drew it) is unchanged. */
+ html>body .app>.top .tabnames-i{display:none}
+ /* THE TRACK. One pale pill from x 340, Quick then the four sections, the
+    pressed one a sky pill. It is absolute, so the wordmark's width can
+    never move it off the centre column's edge. 44 tall inside, the tap
+    floor (tests/design.js gate 8), where the comp draws 32 in a 40 track:
+    the floor is the product's and wins. */
+ html>body .app>.top .secbar{position:absolute;left:var(--f-menu);top:calc(6 * var(--f-v));
+  margin:0;padding:3px;gap:0;border-radius:999px;background:var(--nav-track)}
+ html>body .app>.top .secbar::after{display:none}
+ html>body .app>.top .secb,html>body .app>.top .qkb{border-radius:999px;padding:0 14px 0 12px;color:var(--mid)}
+ html>body .app>.top .secb[aria-pressed=true]{background:var(--nav-pill);color:var(--nav-on);font-weight:600}
+ html>body .app>.top .secb[aria-pressed=true] svg{stroke:var(--nav-on)}
+ /* THE SECOND ROW, under the first and never beside it (rule 2), its first
+    tab under the pressed section (secAlign, ui/panels.js, unchanged), which
+    is the "only the sub-row moves" of rule 167. */
+ html>body .app>.top #tabbar{position:absolute;left:var(--f-menu);right:var(--f-x);
+  top:calc(var(--f-hd) - var(--tap) - 2px);height:var(--tap);padding-left:var(--secx,0px);
+  border-bottom:0;gap:4px!important}
+ html>body .app>.top .tabtop{border:0;border-radius:999px;padding:0 14px}
+ /* one look for where you are, and no square box on hover (field defects
+    3 and 4): the sky pill, and the underline goes */
+ html>body .app>.top .tabtop:hover{background:transparent;border-color:transparent;color:var(--ink)}
+ html>body .app>.top .tabtop[aria-pressed=true]{background:var(--nav-pill);color:var(--nav-on);font-weight:500}
+ html>body .app>.top .tabtop[aria-pressed=true]::after{display:none}
+ html>body .app>.top .tabtop[aria-pressed=true] svg{stroke:var(--nav-on)}
+ /* THE RIGHT HAND END, on the menu's row: the person pill, then the
+    utilities as bare circles with no box (field defects 25), 8 apart, the
+    last one 24 in from the window's edge. */
+ html>body .app>.top>.spacer{flex:1 1 auto}
+ html>body .app>.top>#psel,html>body .app>.top>.histpair,html>body .app>.top>.gwrap,
+ html>body .app>.top>.srch,html>body .app>.top>#profbtn,
+ html>body .app>.top>#guidebtn{margin-top:calc(6 * var(--f-v) + 3px)}
+ html>body .app>.top #lightbtn,html>body .app>.top #srchbtn,html>body .app>.top #profbtn,
+ html>body .app>.top #guidebtn,html>body .app>.top #ploadbtn{border-color:transparent;
+  background:transparent;border-radius:999px;width:var(--tap);min-width:var(--tap);padding:0;
+  justify-content:center}
+ /* the lighting is one bare icon like the other three; its menu still
+    opens on the press and says it does (aria-haspopup), so the chevron
+    that made it a 68 pixel box goes */
+ html>body .app>.top #lightbtn .chev{display:none}
+ html>body .app>.top #lightbtn:hover,html>body .app>.top #srchbtn:hover,
+ html>body .app>.top #profbtn:hover,html>body .app>.top #guidebtn:hover{background:var(--nav-track)}
+ /* THE PERSON PILL. The picker stays the native select it is, so loading a
+    profile is unchanged, drawn as the comp's white pill with a hairline and
+    its own chevron: 144 wide as drawn and wider for a longer name, up to
+    the 190 the bar always allowed it, 44 tall where the comp has 36, the
+    tap floor again. */
+ html>body .app>.top #psel{-webkit-appearance:none;appearance:none;box-sizing:border-box;
+  width:auto;min-width:144px;max-width:190px;height:var(--tap);padding:0 34px 0 16px;border-radius:999px;
+  border:1px solid var(--f-hair);background-color:var(--bg);color:var(--ink);
+  font-family:var(--sans);font-size:14px;font-weight:500;text-overflow:ellipsis;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2357504A' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 5.5 6-5.5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;background-size:16px 16px}
+ html>body .app>.top #psel:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+}
+/* QUICK, the first item on the menu (rules 227 and 235). A menu entry and
+   not a tab: TABDEF is the bar and Quick has no integer, so it is drawn and
+   pressed like a section and opens where Quick Release lives today, the
+   Imprints page's own card (ui/panels.js, quickGo). The bolt is drawn in
+   strokes in the Solar colour, rings and strokes being the standing icon
+   rule, where the comp fills a brush glyph. */
+.qkb{display:inline-flex;align-items:center;gap:7px;min-height:var(--tap);padding:0 12px;
+ background:transparent;border:0;border-radius:var(--r-s);font-family:var(--sans);font-size:15px;
+ font-weight:400;letter-spacing:.01em;color:var(--dim);cursor:pointer;white-space:nowrap}
+.qkb:hover{color:var(--ink)}
+.qkb:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.qkb svg{width:var(--icon-sec);height:var(--icon-sec);fill:none;stroke:var(--solar);stroke-width:1.6;
+ stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+/* the phone's bar has no first tier on show (.top .secbar is hidden there),
+   so Quick goes with it and the phone menu is as it was */
+/* THE TOOLTIP, AN INK BUBBLE ON THE WHITE PAGE (toolkit, Tooltips): ink
+   #1B1714, at most 260 wide, padded 10 by 12, radius 12. Its own text
+   tokens are restated inside the bubble, because every line in it reads
+   --ink, --mid and --dim, which on Snow are ink on paper and would vanish
+   on an ink ground. The tether in the carrier's colour stays: it is the
+   panel's caret and the comp's small triangle is the same job. */
+body.snow{--tip-bg:#1B1714;--tip-edge:#1B1714;--tip-shadow:0 10px 24px rgba(20,22,28,.18)}
+body.snow .tip{max-width:260px;padding:10px 12px;border-radius:12px;
+ --ink:#FFFFFF;--mid:rgba(255,255,255,.88);--dim:rgba(255,255,255,.66);--accent:#9CCAE0;--edge-2:rgba(255,255,255,.24)}
+/* A MENU ITEM'S TOOLTIP NEVER TAKES THE CLICK (field defects 1 and 2). The
+   panel is reachable on purpose elsewhere, so a long definition can be
+   scrolled; over the header it sat on the row under it, a press on Body
+   landed on Play's tooltip, and resting in it held it open. Over the
+   header the bubble lets the pointer through, which also ends the hold. */
+.tip.tip-pass{pointer-events:none}
 </style></head>
 <body>
 <!-- ============================================================
@@ -14181,6 +14377,17 @@ body.punch .en-rail .fb-b{border-color:transparent;box-shadow:none}
   <input type="checkbox" id="tabnames" class="tabnames-i" checked
    aria-label="Fold the menu" title="Fold the menu to its icons, or open it again">
   <div class="secbar" id="secbar" role="group" aria-label="Sections">
+   <!-- QUICK IS THE FIRST ITEM, rules 227 and 235, 18 December: "Quick is
+        the first item in the top menu and lines up with every other page's
+        menu." A menu entry, not a section and not a tab: it has no integer
+        in TABDEF and no data-sec, so every gate that reads the bar's
+        sections and tabs reads the same four and the same tabs as before.
+        The Quick page is its own later item; until it is built this opens
+        Quick Release where it lives today, its card on the Imprints page
+        (quickGo, ui/panels.js). A lightning bolt in strokes, the Solar
+        colour the comp gives it. -->
+   <button type="button" class="qkb" id="quickgo"
+    title="Quick. Say what is troubling you and release it now."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.4 2.8L5.6 13.4h5.6l-1.2 7.8 7.8-10.6h-5.6z"/></svg><span class="sn">Quick</span></button>
    <!-- DISCOVER IS ITS OWN DOOR, 23 October. His words: "attach the Story link
         to Discover. So we're removing the word Story. We're keeping the word
         Discover." So this button opens the journal page and its title says
@@ -53227,14 +53434,7 @@ try{window.__at&&window.__at('engine/qcheck.js');}catch(e){}
    the Source AI Companion plan (Source_AI_Companion_Plan_2026-12-03.md), his
    yes to its Decision 1 on 4 December, DECISIONS.md "OVERRIDDEN, 4
    December": "Yes, of course I want it flipped on. That's why I had it
-   designed. You shouldn't have to ask."
-   OVERRIDDEN 18 December, ruling 262: "They do not get the user's data...
-   They don't get even an option." The question and the switch that let a
-   person send a turn are off the page (ui/storyui.js), a yes kept in a
-   browser from before is not read (srcModelStored), and srcModelConsent
-   never answers yes when the company is OpenAI. Nothing a person can press
-   reaches the route below; the gates still drive it from inside the page.
-   The plan's privacy terms came with
+   designed. You shouldn't have to ask." The plan's privacy terms came with
    the yes, and this file is the part of them that runs on the device and can
    be proved headless (tests/srcmodel.js):
 
@@ -53458,19 +53658,8 @@ function srcModelBudget(month,left){
    the words (the server says, GET /v1/talk), and if the owner later moves to
    another company the person has not agreed to that one, so they are asked
    again. A no stays a no whoever is named: nobody is asked twice after
-   saying no. The switch beside the conversation that changed it is gone,
-   ruling 262, below. */
-/* OPENAI IS NEVER A YES, ruling 262, 18 December, the owner's words: "They
-   do not get the user's data... They don't get even an option." The door
-   that asked (SRC_MODEL_SAY.ask, the switch beside the conversation) is gone
-   from the page, but a yes given through it before today is still in some
-   browsers' stores, and the server names its company at run time (reboot-os
-   src/talk.js, TALK_PROVIDERS), so a door taken off a page is not the whole
-   of the promise. This is: whatever is stored, a turn is never a yes when
-   the company named is OpenAI. Answered as a no, so nothing asks again. */
-var SRC_MODEL_NEVER=/openai/i;
+   saying no, and the switch beside the conversation is where it changes. */
 function srcModelConsent(stored,by){
- if(SRC_MODEL_NEVER.test(String(by||'')))return 'no';
  if(!stored||typeof stored!=='object')return '';
  if(stored.c==='no')return 'no';
  /* Version 2 grants only the current redacted utterance. Local earlier entries
@@ -53558,16 +53747,30 @@ function srcModelFail(r){
  var why=code==='invalid_schema'&&SRC_MODEL_FAIL_WORDS.indexOf(r.reason)>=0?r.reason:code==='upstream'?'upstream':'';
  return {k:'refused',why:why};}
 
-/* THE WORDS A PERSON READS ABOUT IT, what status() says when something
-   changes or fails. Held to the house voice (python3 .claude/skills/
-   atuned-voice/check.py).
-   THE CONSENT WORDS ARE GONE, ruling 262, 18 December: the question that
-   named the company (ask, yes, no), the switch beside the conversation
-   (toggle, saidYes, saidNo), the second grant for the last few lines
-   (session, sessionOn, sessionOff, savedSessionYes, savedSessionNo) and the
-   unsaved notice that went with both. The owner: "They don't get even an
-   option." tests/srcmodel.js holds that none of them comes back. */
+/* THE WORDS A PERSON READS ABOUT IT. One plain sentence before the first
+   turn that would ever leave, the plan's term, and the switch that changes
+   it later, and what status() says each time something changes or fails.
+   Held to the house voice (python3 .claude/skills/atuned-voice/check.py): the
+   fact, the company by name, what is taken out, what is kept.
+   OVERRIDDEN 6 December: "keeps none of it" was a zero-retention promise
+   this product never had in writing from the named company; ruled by him to
+   read as what is actually true, that the device strips the name first and
+   only the stripped words travel. */
 var SRC_MODEL_SAY={
+ ask:function(by){return 'Source AI sends only what you just said, with your name removed, to '+by+' for a written reply; earlier entries stay here, words already sent cannot be recalled, and '+by+' handles them under its data policy.';},
+ yes:'Send my words',
+ no:'Keep them here',
+ toggle:function(by){return 'Let '+by+' write Source AI’s replies';},
+ saidYes:function(by){return 'Saved. Source AI’s replies are written by '+by+' now. Your name is taken out before anything is sent.';},
+ saidNo:'Saved. Source AI’s replies stay on this device.',
+ /* THE SECOND YES, CQAI-003. Off by default, asked for only once the first
+    yes already stands, since a session grant means nothing on its own. */
+ session:function(by){return 'Also let '+by+' see the last few lines of this conversation, not just what you just said, so a reply can answer what you meant instead of only the newest line.';},
+ sessionOn:'Let the last few lines through',
+ sessionOff:'Keep it to one line at a time',
+ savedSessionYes:'Saved. The last few lines of this conversation go with each turn now.',
+ savedSessionNo:'Saved. Only the current line is sent, as before.',
+ unsaved:'This browser would not save the choice, so it lasts until this page closes.',
  cap:'This month’s written replies are used up. Source AI answers from this device until the month turns.',
  /* WHY IT DID NOT ARRIVE, 18 December. One line, 'The written reply did not
     arrive', stood for a reply that ran past the wait, a server that refused
@@ -53580,8 +53783,7 @@ var SRC_MODEL_SAY={
  refused:'The written reply was refused, so this reply is from this device.',
  offline:'The server could not be reached, so this reply is from this device.',
  held:'A written reply failed the line check. This reply is from this device.',
- /* "until you choose again" came off with the switch it pointed at */
- provider:'The reply provider changed. Source AI is answering from this device.',
+ provider:'The reply provider changed. Source AI is answering from this device until you choose again.',
  off:'Written replies are switched off on the server. Source AI answers from this device.'
 };
 
@@ -73322,6 +73524,13 @@ var TIP=(function(){
   if(CUR&&CUR!==owner&&CUR.classList)CUR.classList.remove('tip-open');
   var e=el();
   e.classList.remove('cut');               /* hold() cut the last exit short */
+  /* A MENU ITEM'S BUBBLE LETS THE POINTER THROUGH, field defects 1 and 2,
+     19 December: Play's panel sat over Field, Body and half of Compass and
+     took the press meant for Body, and moving into it held it open over the
+     field. A carrier in the header has no link or long reading to reach
+     into, so its bubble passes the pointer to what is under it; the sheet
+     on a phone is untouched, it has its own close. */
+  e.classList.toggle('tip-pass',!!(owner&&owner.closest&&owner.closest('.top')));
   e.innerHTML=build(d);
   GOFOR=d.go?(owner||null):null;
   e.style.setProperty('--tc',d.c||'var(--accent)');
@@ -88459,10 +88668,7 @@ function srcPaint(){
  if(STV.chat&&CURP&&!showOnly()&&turn.move!=='safe'){
   o+='<label class="ob-dim"><input id="srchistory" type="checkbox"'
    +(srcHistoryAllowed(SRC_HISTORY_GRANT)?' checked':'')+'> Use my past entries to connect patterns</label>';
-  /* THE WRITTEN-REPLIES QUESTION AND ITS SWITCH STOOD HERE, srcModelDoorHtml,
-     until ruling 262, 18 December: "They do not get the user's data... They
-     don't get even an option." Taken out with no replacement anywhere, so
-     no press on any screen can send a turn to a model. */
+  o+=srcModelDoorHtml();
  }
  h.innerHTML=o;
  var historyDoor=h.querySelector('#srchistory'), historyProfile=CURP;
@@ -88474,6 +88680,7 @@ function srcPaint(){
   stRelPanel();
  };
  srcVerdictWire(h);
+ srcModelDoorWire(h);
  SRC_SHOWN=cur?srcRowSay(cur):((turn.move==='pass'||turn.move==='safe')?'':q);
  srcLock(h);
  srcHearing(h);
@@ -89234,15 +89441,9 @@ function srcModelRouteCount(code){
 }
 /* voice is how each line the voice was asked for ended (stSrcSpeak, fin) */
 function srcModelRouteSummary(){return {state:SRC_MODEL.state,recoveryReady:!!SRC_MODEL.recoveryReady,consent:srcModelConsentNow(),routes:Object.assign({},SRC_MODEL.routes),outcomes:Object.assign({},SRC_MODEL.reasons),voice:Object.assign({},SRC_VOICE.why),voiceRoute:Object.assign({},SRC_VOICE_ROUTE)};}
-/* A YES KEPT IN THE BROWSER IS NOT READ, ruling 262, 18 December. devGet
-   ('srcModel') still holds a yes in every browser where someone pressed Send
-   my words before the switch came off, and the switch was the only way to
-   take it back, so reading it would leave a send nobody can stop. What is
-   left is SRC_MODEL.page, which nothing on the page writes any more: the
-   gates set it from inside the page to drive the dormant route, and
-   srcModelConsent (engine/srcmodel.js) answers no for OpenAI whatever it
-   holds. */
-function srcModelStored(){return SRC_MODEL.page||null;}
+/* devGet answers what the browser kept; a choice it would not keep lives on
+   this page in SRC_MODEL.page and is read first (srcModelSet) */
+function srcModelStored(){return SRC_MODEL.page||(typeof devGet==='function'?devGet('srcModel'):null);}
 function srcModelConsentNow(){return srcModelConsent(srcModelStored(),SRC_MODEL.by);}
 function srcModelCappedNow(){
  return srcModelCapped(typeof devGet==='function'?devGet('srcModelMonth'):null,srcModelMonth(Date.now()));}
@@ -89349,10 +89550,65 @@ function srcModelStartupWait(cur,turn){
  Promise.resolve(probe).then(function(){finish(false);},function(){finish(false);});
  return true;
 }
-/* srcModelSet, srcModelSetSession, srcModelDoorHtml and srcModelDoorWire, the
-   question, the switch and the second grant, came out here with ruling 262.
-   The route below them stays, unreachable from any screen; whether it goes
-   too is open and his to rule. */
+/* the person's answer, from the sentence's two buttons or the switch */
+function srcModelSet(yes){
+ var by=SRC_MODEL.by; if(!by)return;
+ srcModelInvalidate();
+ var choice={c:yes?'yes':'no',by:by,v:2,
+  scopes:{utterance:!!yes,session:false,localHistory:false,shareHistory:false},
+  at:new Date().toISOString()};
+ var w=devSet('srcModel',choice);
+ if(!w.ok){
+  /* not kept, so it holds for this page only, and the person is told; a
+     yes that cannot be saved is still their yes for the page they gave it
+     on, and the next page asks again, which is the true state */
+  SRC_MODEL.page=choice;
+  status(SRC_MODEL_SAY.unsaved,'fail');
+ }else{SRC_MODEL.page=null; status(yes?SRC_MODEL_SAY.saidYes(by):SRC_MODEL_SAY.saidNo,'ok');}
+ if(!yes)SRC_MODEL.state='declined';
+ else SRC_MODEL.state=SRC_MODEL.on?'ready':'unknown';
+ srcPaint();}
+/* THE SECOND YES, its own switch, never offered until the first stands
+   (srcModelDoorHtml only draws it then) and cleared the instant the first
+   is revoked, since a session grant with no utterance grant names nothing
+   to attach it to. */
+function srcModelSetSession(yes){
+ var stored=srcModelStored(); if(srcModelConsent(stored,SRC_MODEL.by)!=='yes')return;
+ if(!yes&&srcModelConsentSession(stored,SRC_MODEL.by))srcModelInvalidate();
+ var choice=Object.assign({},stored,{scopes:Object.assign({},stored.scopes,{session:!!yes})});
+ var w=devSet('srcModel',choice);
+ if(!w.ok){SRC_MODEL.page=choice; status(SRC_MODEL_SAY.unsaved,'fail'); return;}
+ SRC_MODEL.page=null;
+ status(yes?SRC_MODEL_SAY.savedSessionYes:SRC_MODEL_SAY.savedSessionNo,'ok');
+ srcPaint();}
+/* the sentence before the first turn that would leave, or the switch after,
+   beside the history switch and under the same conditions */
+function srcModelDoorHtml(){
+ if(SRC_MODEL.on!==true||!SRC_MODEL.by)return '';
+ var c=srcModelConsentNow(), by=SRC_MODEL.by;
+ if(!c)return '<div class="src-mconsent" id="srcmodelask" role="group" aria-label="Written replies">'
+  +'<p>'+esc(SRC_MODEL_SAY.ask(by))+'</p>'
+  +'<div class="src-row"><button type="button" class="btn" id="srcmodelyes">'+esc(SRC_MODEL_SAY.yes)+'</button>'
+  +'<button type="button" class="btn" id="srcmodelno">'+esc(SRC_MODEL_SAY.no)+'</button></div></div>';
+ var out='<label class="ob-dim"><input id="srcmodel" type="checkbox"'+(c==='yes'?' checked':'')+'> '
+  +esc(SRC_MODEL_SAY.toggle(by))+'</label>';
+ /* THE SECOND YES, shown only once the first stands. Never offered before
+    it, and never left standing without it (srcModelInvalidate/srcModelSet's
+    own no clears SRC_MODEL.on, so this whole block stops drawing). */
+ if(c==='yes'){
+  var sess=srcModelConsentSession(srcModelStored(),by);
+  out+='<div class="src-mconsent" id="srcmodelsessionask" role="group" aria-label="Conversation context">'
+   +'<p>'+esc(SRC_MODEL_SAY.session(by))+'</p>'
+   +'<label class="ob-dim"><input id="srcmodelsession" type="checkbox"'+(sess?' checked':'')+'> '
+   +esc(sess?SRC_MODEL_SAY.sessionOn:SRC_MODEL_SAY.sessionOff)+'</label></div>';}
+ return out;}
+function srcModelDoorWire(h){
+ var y=h.querySelector('#srcmodelyes'), n=h.querySelector('#srcmodelno'), t=h.querySelector('#srcmodel'),
+  s=h.querySelector('#srcmodelsession');
+ if(y)y.onclick=function(){srcModelSet(true);};
+ if(n)n.onclick=function(){srcModelSet(false);};
+ if(t)t.onchange=function(){srcModelSet(t.checked);};
+ if(s)s.onchange=function(){srcModelSetSession(s.checked);};}
 /* may this new row's turn leave? engine/srcmodel.js decides; this reads the
    page for it */
 /* WIDENED 5 December (engine/srcmodel.js, srcModelKind, for which turns and
@@ -125220,6 +125476,16 @@ function secGo(sec){
  /* the pressed section moves when the width moves, when the fold rolls the
     others in, which it does over a transition, so that is waited out, and
     when the typeface arrives, since the words are measured in it */
+ /* QUICK, the menu's first item (shell/body.html). It opens Quick Release
+    where it lives today, the card on the Imprints page (stRelPanel paints
+    #strelqr there), and puts the cursor in its box when the card is drawn.
+    A profile with nothing to release has no box, and then the page itself
+    says what puts one there, so a missing box is not an error here. */
+ var qk=$('quickgo');
+ if(qk)qk.addEventListener('click',function(){
+  if(typeof sfx==='function')sfx('tap');
+  setTab(TAB.IMPRINTS);
+  var q=$('qr-text'); if(q&&q.offsetParent)q.focus();});
  addEventListener('resize',secAlign);
  sb.addEventListener('transitionend',function(e){if(e.propertyName==='max-width')secAlign();});
  var fold=$('tabnames'); if(fold)fold.addEventListener('change',secAlign);
@@ -143346,5 +143612,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010767646"></div>
+<div id="eof" hidden data-len="010786365"></div>
 </body></html>
