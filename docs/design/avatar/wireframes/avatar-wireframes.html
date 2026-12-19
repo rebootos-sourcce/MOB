@@ -116,6 +116,7 @@ function ib(x,y,r,k,o={}){return C(x,y,r,{fill:o.fill||'none',st:o.st||'var(--li
 G.cal='<rect x="-8" y="-6" width="16" height="14" rx="2"/><path d="M-8 -1 H8 M-4 -9 V-4 M4 -9 V-4"/>';
 G.box='<rect x="-8" y="-4" width="16" height="11" rx="2"/><path d="M-9 -8 H9 V-4 H-9Z M-3 0 H3"/>';
 G.whole='<circle r="8"/><circle r="3.5"/><path d="M0 -8 V-3.5 M0 3.5 V8 M-8 0 H-3.5 M3.5 0 H8"/>';
+G.lens='<circle r="7.5"/><path d="M-4.5 0 A4.5 4.5 0 0 1 0 -4.5"/>';
 G.down='<path d="M-5 -2 L0 3 L5 -2"/>';
 
 /* ---------- the seven seats, crown first, top to bottom as on the body ---------- */
@@ -292,10 +293,10 @@ function strip(items,y0=260){let s='',y=y0;
 
 /* Summary pages. Whole: the whole being. A seat: what is at work on that seat. */
 const SP={
- start:['Start','spark'],today:['Today','sun'],cel:['Celestial','star'],psy:['Psychospiritual','pulse'],
+ start:['Start','spark'],today:['Today','sun'],run:['Running','flame'],cel:['Celestial','star'],psy:['Psychospiritual','pulse'],
  stack:['Stack','layers'],body:['Body','person'],energy:['Energy','lean'],blue:['Blueprint','doc'],loop:['Loop','loop'],path:['Path','chain'],
  sToday:['Today','sun'],sRit:['Rituals','ritual'],sCharge:['Charge','flame'],sPat:['Patterns','search']};
-const PAGES=['today','cel','psy','stack','body','energy','blue','loop','path'];
+const PAGES=['run','cel','psy','stack','body','energy','blue','loop','path'];
 const PAGES_BLANK=['start','cel'];
 const SEAT_PAGES=['sToday','sRit','sCharge','sPat'];
 const PIPS={cel:3};
@@ -311,7 +312,9 @@ function aiBlock(x,y,w,ws,o={}){const h=22+ws.length*18;let s=R(x,y,w,h,{rx:10,f
  return [s,h]}
 function tile(x,y,w,label,inner){return R(x,y,w,80,{rx:10,st:'var(--line)'})+T(x+w/2,y+22,label,{s:12,a:'middle',m:1})+inner}
 function factRow(x,y,ic,name){return R(x+4,y,RW-8,28,{rx:8,st:'var(--line)'})+g(ic,x+22,y+14,{sc:.55,st:'var(--muted)'})+T(x+38,y+18.5,name,{s:12.5})+bar(x+RW-74,y+10,54,{fill:'var(--line)'})}
-function pageBody(k,y,o={}){const x=RX;let s=g(SP[k][1],x+20,y+10,{sc:.75,st:'var(--fg)'})+T(x+38,y+15,SP[k][0],{s:14,w:600});y+=32;
+function pageBody(k,y,o={}){const x=RX;let s=g(SP[k][1],x+20,y+10,{sc:.75,st:'var(--fg)'})+T(x+38,y+15,SP[k][0],{s:14,w:600});
+ if(k==='run'){const ln=o.lens||'By seat',lw=Math.round(ln.length*7.2+40);s+=R(x+RW-8-lw,y-3,lw,26,{rx:13,st:'var(--accent)'})+g('lens',x+RW-8-lw+16,y+10,{sc:.6,st:'var(--accent)'})+T(x+RW-8-lw+30,y+15,ln,{s:12.5,w:600,fill:'var(--accent)'});}
+ y+=32;
  const S=o.S||SEATS_LOADED,sk=o.seat;
  if(k==='start'){s+=C(x+40,y+20,18,{st:'var(--line)',dash:'3 4'})+g('ritual',x+40,y+20,{sc:.7,st:'var(--muted)'})+T(x+70,y+25,'Coherence',{s:13,w:600})+T(x+RW-20,y+25,'\u2013',{s:16,a:'end',m:1});
   ['Write what happened','Read your sentences','Go year by year','Say who you are becoming'].forEach((n,i)=>s+=R(x+4,y+50+i*48,RW-8,40,{rx:10,st:'var(--line)'})+T(x+20,y+50+i*48+25,n,{s:13.5,w:600}));
@@ -323,18 +326,18 @@ function pageBody(k,y,o={}){const x=RX;let s=g(SP[k][1],x+20,y+10,{sc:.75,st:'va
   if(o.hi)s+=R(x+4,y,tw,80,{rx:10,st:'var(--accent)',sw:2.4});
   if(v.cq){const [b]=aiBlock(x+4,y+96,RW-8,[240,250,170]);s+=b;}
   return s}
+ if(k==='run'){const v=o.v||{};
+  s+=R(x+4,y,RW-8,40,{rx:20,st:o.hi?'var(--accent)':'var(--line)',sw:o.hi?2.2:1})+wholeRing(x+28,y+20,11,v.lv||null,{sw:3})+T(x+48,y+25,'Whole',{s:12.5,m:1})+T(x+136,y+25,'Held',{s:12.5,m:1})+T(x+170,y+25,v.held??'\u2013',{s:14,w:600})+T(x+206,y+25,'CQ',{s:12.5,m:1})+T(x+232,y+25,v.cq??'\u2013',{s:14,w:600});
+  y+=52;const lv=[['star',236],['pulse',220],['layers',200],['person',180],['lean',160],['doc',140]];const dh=16+lv.length*22;
+  s+=R(x+4,y,RW-8,dh,{rx:10,fill:'var(--ai-soft)',st:'var(--ai)'})+L(x+24,y+19,x+24,y+8+(lv.length-1)*22+11,{st:'var(--ai)',dash:'2 3'});
+  lv.forEach(([ic,w],i)=>{const ry=y+8+i*22;s+=C(x+24,ry+11,8,{fill:'var(--ai-soft)',st:'var(--ai)',sw:1})+g(ic,x+24,ry+11,{sc:.42,st:'var(--ai)'})+`<rect x="${x+42+i*6}" y="${ry+7}" width="${w}" height="8" rx="4" fill="var(--ai)" opacity=".25"/>`;});
+  y+=dh+10;const [b]=aiBlock(x+4,y,RW-8,[250,236,170],{hi:[0,1,2]});s+=b.replace('stroke-width="1"','stroke-width="2"');
+  return s}
  if(k==='cel'){const [b,h]=aiBlock(x+4,y,RW-8,[250,236,150],{hi:[0]});s+=b;y+=h+10;
   [['root','Born'],['sun','Sun'],['eye','Moon'],['star','Rising'],['pulse','Year'],['book','Life path'],['throat','Expression'],['heart','Soul urge'],['person','Personality']].slice(0,o.rows||9).forEach(([ic,n],i)=>s+=factRow(x,y+i*34,ic,n));return s}
- if(k==='psy'){const [b,h]=aiBlock(x+4,y,RW-8,[246,200]);s+=b;y+=h+10;
-  for(let i=0;i<6;i++)s+=R(x+4,y+i*34,RW-8,28,{rx:8,st:'var(--line)'})+g(['eye','heart','pulse','spark','sun','person'][i],x+22,y+i*34+14,{sc:.55,st:'var(--muted)'})+bar(x+40,y+i*34+10,90)+bar(x+RW-74,y+i*34+10,54,{fill:'var(--line)'});return s}
- if(k==='stack'){const [b,h]=aiBlock(x+4,y,RW-8,[250,236,256,180],{hi:[0]});s+=b;y+=h+14;
-  for(let i=0;i<5;i++)s+=R(x+40+i*14,y+(4-i)*26,RW-80-i*28,20,{rx:6,st:i===4?'var(--accent)':'var(--line)',fill:i===4?'var(--accent-soft)':'none'});return s}
- if(k==='body'){const [b,h]=aiBlock(x+4,y,RW-8,[250,236,150]);s+=b;y+=h+18;
-  s+=L(x+20,y+20,x+276,y+20,{st:'var(--line)',sw:1.5,dash:'4 4'})+[0,1,2,3,4,5,6,7].map(i=>C(x+40+i*30,y+46+(i%3)*10,4,{st:'var(--line)'})).join('');return s}
- if(k==='energy'){const [b,h]=aiBlock(x+4,y,RW-8,[246,256,236,200]);s+=b;y+=h+16;
-  s+=g('lean',x+22,y+6,{sc:.8,st:'var(--fg)'})+bar(x+44,y+2,80,{fill:'var(--line)'});
-  s+=ib(x+34,y+44,14,'eye',{st:'var(--line)',sc:.6})+T(x+56,y+49,'read a book a month',{s:12.5})+ib(x+34,y+80,14,'root',{st:'var(--line)',sc:.6})+T(x+56,y+85,'save my money',{s:12.5});return s}
- if(k==='blue'){const [b,h]=aiBlock(x+4,y,RW-8,[250,236,256,180,240,140],{hi:[0,3]});return s+b}
+ /* one level deeper: one written reading each, what CQ discerns at that level. Source AI's own text, marked. Grey lines stand in for the text. */
+ if(['psy','stack','body','energy','blue'].includes(k)){const L0={psy:[250,236,256,240,180,246,230,120],stack:[256,240,250,232,248,170,236,140],body:[246,256,236,250,190,240,160],energy:[250,240,256,226,246,236,180],blue:[256,236,250,244,232,250,200,130]}[k];
+  const [b]=aiBlock(x+4,y,RW-8,L0,{hi:[0]});return s+b}
  if(k==='loop')return s+loopR(x+RW/2,y+(o.small?96:118),o.small?78:84,o.lit||[1,0,1,0],{big:1});
  if(k==='path'){const st=[['person','Your ideal'],['ritual','Rituals'],['spark','Release'],['search','Sniffer']];
   s+=L(x+36,y+20,x+36,y+200,{st:'var(--pin)'});
@@ -372,13 +375,13 @@ F.push({title:'Blank new avatar',note:'Nothing entered. Whole and the seven seat
   s+=avatar(null);
   s+=panel({sel:'whole',page:'start',keys:PAGES_BLANK,day:{first:1},strip:[['dots',1],['ai',['Describe the person you','are building. Body, food,','money, books, people.','Your words.']],['reply']]});return s}});
 /* 2 loaded, Whole selected, Celestial */
-F.push({title:'Loaded, Whole selected',note:'Seats closed, each with its ring. Throat held. Whole is selected, so Summary reads the whole being, on its Celestial page.',
- tags:()=>[[Y.whole+8,'Whole selected: Summary shows the normal Summary, the whole being','new'],[Y.crown+20,'Closed row: symbol, ring, name. No words, no percent, no source mark','new'],[Y.eye+20,'Two rituals on one seat: two rings, the inner is the second','kept'],[Y.throat+10,'Held: the ritual stopped, the ring keeps its last state. Dashed edge, pause mark, grey steps. No fade','new'],[Y.heart+20,'Empty seat: no ritual yet','new'],[Y.root+10,'Full ring: all three challenges done, five levels each. Hover: the seat\u2019s meaning','new'],[520,'Points glow by how full their seat is','kept'],[214,'Today','new'],[262,'Strip folded to one line when Source AI has nothing to ask','new'],[318,'Celestial: what is going on today and how those energies move you. Source AI\u2019s own line, marked','new'],[420,'Then the birth facts: born, Sun, Moon, Rising, year, numbers, Design profile and gates, roots, domain, the two archetypes. Names printed, from Root energetics','kept'],[900,'Each dot named on hover and tap','new'],[950,'Pips only under Celestial, the one page that runs over','new']],
+F.push({title:'Loaded, landing on Running',note:'Seats closed, each with its ring. Throat held. The page lands with Whole selected and Summary on page 1, Running: one composite of everything running through the person today, parent to child, then what Source AI discerns.',
+ tags:()=>[[Y.whole+8,'Whole selected: Summary shows the normal Summary, the whole being','new'],[Y.crown+20,'Closed row: symbol, ring, name. No words, no percent, no source mark','new'],[Y.eye+20,'Two rituals on one seat: two rings, the inner is the second','kept'],[Y.throat+10,'Held: the ritual stopped, the ring keeps its last state. Dashed edge, pause mark, grey steps. No fade','new'],[Y.heart+20,'Empty seat: no ritual yet','new'],[Y.root+10,'Full ring: all three challenges done, five levels each. Hover: the seat\u2019s meaning','new'],[520,'Points glow by how full their seat is','kept'],[214,'The page lands here: Whole selected, page 1 Running','new'],[262,'Strip folded to one line when Source AI has nothing to ask','new'],[300,'Today\u2019s lens, named: the same composite read a different way each day. Rotation is a team pick','ask'],[350,'Whole, Held, CQ on one line. CQ a value, no ceiling','new'],[420,'Running: one composite of everything running through you today, parent to child, celestial at the top. Source AI\u2019s own, marked','new'],[560,'Closed by what Source AI discerns in it, marked','new'],[900,'Each dot named on hover and tap. Next is Celestial: the celestial and how it works through you','new'],[950,'Pips only under Celestial, the one page that runs over','new']],
  svg(){let s=shell()+topRow();
   s+=seatList(SEATS_LOADED,{sel:'whole'});
   s+=avatar(LV);
   s+=L(341,Y.root+29,352,Y.root+29,{st:'var(--fg)'})+hover(352,Y.root-3,'Root','Safety, security, courage, bravery',{w:262});
-  s+=panel({sel:'whole',page:'cel',strip:[['line','What moved you most today?']],hover:'cel',seen:['today']});return s}});
+  s+=panel({sel:'whole',page:'run',strip:[['line','What moved you most today?']],v:{lv:LV,held:'0',cq:'62'},hover:'cel'});return s}});
 /* 3 Crown open and selected */
 F.push({title:'Crown open, Crown selected',note:'Crown unfurled: its tags in the person\u2019s words, then its challenges. Pressing Crown turns Summary to what is at work on the Crown.',
  tags:()=>[[Y.crown+8,'Crown selected and open. Any number of rows open at once; open or closed remembered on this device','new'],[Y.crown+64,'Tags: the traits on this seat, in their own words, unmarked','new'],[Y.crown+100,'Challenges: the ritual\u2019s own three, five level dots each. No percent','new'],[350,'The Crown point marked on the figure','new'],[151,'Header chip names what the rail has selected','new'],[300,'Crown\u2019s Today: its ring large, its tags, Source AI\u2019s reading of the seat today, marked','new'],[950,'A seat has its own pages: Today, Rituals, Charge, Patterns. Team pick','new']],
@@ -388,13 +391,13 @@ F.push({title:'Crown open, Crown selected',note:'Crown unfurled: its tags in the
   s+=panel({sel:'crown',page:'sToday',seen:[]});return s}});
 /* 4 after a release */
 F.push({title:'The moment after a release',note:'The Solar plexus point flashes once from before to after. Its ring gains one level step on its third arc at the same moment. The status line says what landed.',
- tags:()=>[[Y.solar+14,'The new level step flashes once on the Solar plexus ring','new'],[470,'The point flashes once, then rests brighter','new'],[914,'Status line, the existing toast, no number','kept'],[300,'Today: Whole ring moves, lit once','new'],[250,'Source AI asks after the release, marked','kept']],
+ tags:()=>[[Y.solar+14,'The new level step flashes once on the Solar plexus ring','new'],[470,'The point flashes once, then rests brighter','new'],[914,'Status line, the existing toast, no number','kept'],[300,'Running: the Whole ring moves, lit once','new'],[250,'Source AI asks after the release, marked','kept']],
  svg(){let s=shell()+topRow();
   const S=clone(SEATS_LOADED);S.solar.rit[0].lv=[5,5,3];
   s+=seatList(S,{sel:'whole',per:{solar:{flash:[2,2]}}});
   s+=avatar(levelsOf(S),{inner:flashRings('solar')});
   s+=toast('Released. Solar plexus moved up a level.','Log');
-  s+=panel({sel:'whole',page:'today',v:{lv:levelsOf(S),held:'0',cq:'63'},hi:1,seen:['today'],strip:[['ai',['What did the release','leave behind in your','belly?']],['reply']]});return s},
+  s+=panel({sel:'whole',page:'run',v:{lv:levelsOf(S),held:'0',cq:'63'},hi:1,strip:[['ai',['What did the release','leave behind in your','belly?']],['reply']]});return s},
  insets(){const one=(lv,flash)=>{let s=`<svg viewBox="0 0 160 120" width="160" height="120"><rect width="160" height="120" fill="var(--stage)"/><g transform="translate(80,${60-PTS[4].dy})">`;s+=fpoint(0,0,PTS[4],lv);if(flash)s+=flashRings('solar');return s+'</g></svg>'};
   return `<div class="insets"><figure>${one(.8,0)}<figcaption>Before</figcaption></figure><figure>${one(.87,1)}<figcaption>Flash, once</figcaption></figure><figure>${one(.87,0)}<figcaption>After, at rest</figcaption></figure></div>`}});
 /* 5 ideal self setup */
@@ -417,22 +420,22 @@ F.push({title:'A trait becomes a ritual',note:'Third eye open and selected. Two 
   s+=panel({sel:'eye',page:'sRit',S:S6,seen:['sToday'],strip:[['ai',['Twenty pages before','sleep. Ten pages, twenty','pages, one book. Keep','these three?']],['kcd']]});return s}});
 /* 7 the day control and the history views, on a past day */
 F.push({title:'A past day, and the history views',note:'Summary is a daily reading. Going back shows that day exactly as it was read, fixed. The calendar holds the five views, and Archive for days older than a year.',
- tags:()=>[[214,'A past day: its date and a lock. Each day\u2019s reading is fixed, never rewritten','new'],[220,'Today: one press back to today','new'],[226,'Calendar: the five views, Today, 7 days, 30 days, 90 days, Since beginning, then Archive (first inset)','new'],[440,'Archive: a year of days stays live; older days are archived, kept, and opened from here. Since beginning reads the archive too. A lean, his words','new'],[560,'The page shows that day\u2019s Today, its own values','new'],[Y.whole+8,'The rail stays live: pressing a seat on a past day reads that seat on that day','new'],[600,'The figure shows today, not the past day. Team pick','ask']],
+ tags:()=>[[214,'A past day: its date and a lock. Each day\u2019s reading is fixed, never rewritten','new'],[220,'Today: one press back to today','new'],[226,'Calendar: the five views, Today, 7 days, 30 days, 90 days, Since beginning, then Archive (first inset)','new'],[440,'Archive: a year of days stays live; older days are archived, kept, and opened from here. Since beginning reads the archive too. A lean, his words','new'],[560,'That day\u2019s Running, as read then, with the lens it used: By pattern on 12 Dec, By seat today','ask'],[Y.whole+8,'The rail stays live: pressing a seat on a past day reads that seat on that day','new'],[600,'The figure shows today, not the past day. Team pick','ask']],
  svg(){let s=shell()+topRow();
   s+=seatList(SEATS_LOADED,{sel:'whole'});
   s+=avatar(LV);
-  s+=panel({sel:'whole',page:'today',v:{lv:LV.map(v=>v*.8),held:'2',cq:'58'},seen:['today'],day:{day:'Sat 12 Dec'}});return s},
+  s+=panel({sel:'whole',page:'run',lens:'By pattern',v:{lv:LV.map(v=>v*.8),held:'2',cq:'58'},day:{day:'Sat 12 Dec'}});return s},
  insets(){const box=(inner)=>`<svg viewBox="0 0 220 140" width="220" height="140"><rect width="220" height="140" fill="var(--panel)"/>${inner}</svg>`;
   const day=box(R(20,20,180,100,{rx:10,st:'var(--line)'})+g('sun',40,40,{sc:.7})+wholeRing(60,84,18,LV,{sw:4})+T(140,92,'62',{s:20,w:600,a:'middle'}));
-  const strip7=box([0,1,2,3,4,5,6].map(i=>R(14+i*28,40,24,60,{rx:6,st:i===6?'var(--accent)':'var(--line)'})+C(26+i*28,90-[10,14,12,20,22,26,30][i],3.5,{fill:'var(--accent)',st:'none'})).join(''));
+  const strip7=box([0,1,2,3,4,5,6].map(i=>R(14+i*28,40,24,60,{rx:6,st:i===6?'var(--accent)':'var(--line)'})+C(26+i*28,90-[10,14,12,20,22,26,30][i],3.5,{fill:'var(--accent)',st:'none'})+g('lens',26+i*28,54,{sc:.5,st:'var(--accent)',op:.4+i*.08})).join(''));
   const grid=(n,cols,sz)=>{let s='';for(let i=0;i<n;i++){const c=i%cols,r=Math.floor(i/cols);s+=R(14+c*(sz+3),20+r*(sz+3),sz,sz,{rx:3,st:'none',fill:'var(--accent)',op:.12+((i*37)%10)/14});}return box(s)};
   const since=box(R(14,50,60,40,{rx:6,st:'var(--line)',dash:'3 3',fill:'var(--sunk)'})+g('box',44,70,{sc:.7,st:'var(--muted)'})+R(80,50,126,40,{rx:6,st:'var(--accent)'})+[0,1,2,3,4,5,6,7].map(i=>C(92+i*15,70,3,{fill:'var(--accent)',st:'none',op:.3+i*.08})).join(''));
   const menu=`<svg viewBox="0 0 200 262" width="150" height="196"><rect width="200" height="262" fill="var(--panel)"/><g transform="translate(${-RX-110+11},${-244+8})">${viewMenu('Today')}</g></svg>`;
-  return `<div class="insets"><figure>${menu}<figcaption>The calendar, open</figcaption></figure><figure>${day}<figcaption>Today</figcaption></figure><figure>${strip7}<figcaption>7 days</figcaption></figure><figure>${grid(30,7,22)}<figcaption>30 days</figcaption></figure><figure>${grid(90,15,11)}<figcaption>90 days</figcaption></figure><figure>${since}<figcaption>Since beginning, archive first</figcaption></figure></div>`}});
+  return `<div class="insets"><figure>${menu}<figcaption>The calendar, open</figcaption></figure><figure>${day}<figcaption>Today</figcaption></figure><figure>${strip7}<figcaption>7 days, each day\u2019s lens</figcaption></figure><figure>${grid(30,7,22)}<figcaption>30 days</figcaption></figure><figure>${grid(90,15,11)}<figcaption>90 days</figcaption></figure><figure>${since}<figcaption>Since beginning, archive first</figcaption></figure></div>`}});
 /* 8 Whole's pages side by side */
-const P8=[['start','Start','kept','Blank only. Coherence and the four doors, from the real blank Summary'],['today','Today','old','Whole, Held, CQ from the Avatar Summary section. CQ is a value, no ceiling. Lead dropped'],['cel','Celestial','old','Root energetics, moved from the Summary\u2019s left rail, with a new Source AI line on today on top'],['psy','Psychospiritual','new','New to Summary: the Awareness section from Root Energetics on the Field'],['stack','Stack','old','Reading part: what is acting through you, nerve to character. The struck What is running panel is not brought back'],['body','Body','old','Reading part: the load held above the line'],['energy','Energy','old','Reading part: which way your energy leans, with the avatar traits not passing'],['blue','Blueprint','old','Reading part: the blueprint you were born on'],['loop','Loop','new','The closed ring of four, lit for today'],['path','Path','new','Your ideal, rituals, release, sniffer. Was Chain; Insight uses Chain already']];
-F.push({title:'Whole, page by page',note:'Every page Whole shows in Summary, one at a time under one row of dots. Read left to right, top row then bottom row. The Reading\u2019s four parts each become a page, marked as Source AI\u2019s own line.',
- tags:()=>[[96,'Top row. Start: KEPT. Today: CHANGED. Celestial: CHANGED. Psychospiritual: NEW. Stack: CHANGED','old'],[200,'Celestial first of the layers, then Psychospiritual, then the Reading\u2019s four: stack, body, energy, blueprint (27 and 30 November)','kept'],[300,'No Running page and no masks: struck 27 November','old'],[546,'Bottom row. Body, Energy, Blueprint: CHANGED, from one long Reading. Loop, Path: NEW','old'],[640,'Every Reading paragraph is Source AI\u2019s own line: marked','new'],[740,'Definitions that sat in the Reading go behind hover and tap','old'],[840,'Arrow keys turn pages; the last page is remembered','new']],
+const P8=[['start','Start','kept','Blank only. Coherence and the four doors, from the real blank Summary'],['run','Running','old','Page 1, where the page lands: one composite of everything running through you today, read parent to child, closed by what Source AI discerns. Whole, Held, CQ on one line above. The day\u2019s lens named'],['cel','Celestial','old','Page 2: the celestial and how it works through you. Root energetics from the Summary\u2019s left rail, under a Source AI line'],['psy','Psychospiritual','new','One level deeper, in text. New: today this is the Awareness section on the Field'],['stack','Stack','old','One level deeper, in text: the Reading\u2019s stack paragraph'],['body','Body','old','One level deeper, in text: the Reading\u2019s body paragraph'],['energy','Energy','old','One level deeper, in text: the Reading\u2019s energy paragraph'],['blue','Blueprint','old','One level deeper, in text: the Reading\u2019s blueprint paragraph'],['loop','Loop','new','The closed ring of four, lit for today'],['path','Path','new','Your ideal, rituals, release, sniffer. Was Chain; Insight uses Chain already']];
+F.push({title:'Whole, page by page',note:'Every page Whole shows in Summary, one at a time under one row of dots. Read left to right, top row then bottom row. Running lands first as one composite, Celestial next, then five readings one level deeper, all marked as Source AI\u2019s own.',
+ tags:()=>[[96,'Top row. Start: KEPT. Running: CHANGED. Celestial: CHANGED. Psychospiritual: NEW. Stack: CHANGED','old'],[200,'Order, his 19 December words: Running, Celestial, Psychospiritual, Stack, Body, Energy, Blueprint, then Loop and Path','new'],[300,'Running is back: his 19 December ruling overrides the 27 November strike. Today is gone; Whole, Held and CQ fold into Running. No masks','old'],[546,'Bottom row. Body, Energy, Blueprint: CHANGED, from one long Reading. Loop, Path: NEW','old'],[640,'Running is the full composite; Psychospiritual to Blueprint each go one level deeper. All written text, what CQ discerns, Source AI\u2019s own, marked. Grey lines stand in for text','new'],[740,'Definitions that sat in the Reading go behind hover and tap','old'],[840,'Arrow keys turn pages; the last page is remembered','new']],
  svg(){let s=`<rect width="${W}" height="${H}" fill="var(--bg)"/>`+T(24,46,'Summary, Whole selected: the pages',{s:20,w:600})+T(24,70,'One page on screen at a time. Same panel width as the right panel.',{s:13,m:1});
   P8.forEach(([k,n,kind,why],i)=>{const c=i%5,r=Math.floor(i/5);const px=20+c*316,py=92+r*450;
    s+=R(px,py,300,434,{rx:14,fill:'var(--panel)',st:'var(--pin)'});
@@ -448,10 +451,10 @@ F.push({title:'The loop, and what blocks the avatar',note:'The sniffer raises th
   s+=seatList(SEATS_LOADED,{sel:'whole',per:{root:{block:1},solar:{block:1},eye:{block:1}}});
   s+=avatar(LV,{inner:['root','solar','eye'].map(k=>{const y=PTS[PI[k]].dy;return `<path d="M-20 ${y-10} L-28 ${y} L-20 ${y+10}" fill="none" stroke="var(--k-rel)" stroke-width="2"/>`}).join('')});
   const rows=y=>[['Excuse','root','save my money'],['Delusion','solar','be fit'],['Avoidance','eye','read a book a month']].map(([n,k,w],i)=>{const ry=y+i*44;return R(1272,ry,268,38,{rx:19,fill:'var(--panel)',st:'var(--line)'})+C(1294,ry+19,8,{st:'var(--k-rel)',sw:2})+T(1312,ry+24,n,{s:14,w:600})+ib(1408,ry+19,11,k,{st:'var(--line)',sc:.45})+T(1424,ry+23,w,{s:11.5,m:1})}).join('');
-  s+=panel({sel:'whole',page:'loop',small:1,lit:[1,0,1,0],seen:['today','cel','psy','stack','body','energy','blue'],strip:[['ai',['Excuse holds your Root','most, under save my','money. Release it first?']],['raw',rows,128],['raw',y=>pill(1272,y,268,'Release',Object.assign({h:36},ACC)),36]]});return s}});
+  s+=panel({sel:'whole',page:'loop',small:1,lit:[1,0,1,0],seen:['run','cel','psy','stack','body','energy','blue'],strip:[['ai',['Excuse holds your Root','most, under save my','money. Release it first?']],['raw',rows,128],['raw',y=>pill(1272,y,268,'Release',Object.assign({h:36},ACC)),36]]});return s}});
 /* 10 complete and past versions */
 F.push({title:'A Complete avatar, kept',note:'After Complete, a blank new avatar opens. The finished one stays read only under its name and dates, opened from Versions. Old pick, still not ruled.',
- tags:()=>[[152,'Read only band: lock, name, dates, Versions, Back to now','old'],[230,'Versions open: now, then each kept one','old'],[Y.whole+10,'Every ring full, read only: nothing to press','new'],[262,'The monthly look, asked by Source AI: Still true, I changed it, Complete','old'],[450,'Is a Complete avatar kept as a past version? Old pick, not ruled','ask'],[560,'Summary of the kept version: Whole full, CQ as a value','old']],
+ tags:()=>[[152,'Read only band: lock, name, dates, Versions, Back to now','old'],[230,'Versions open: now, then each kept one','old'],[Y.whole+10,'Every ring full, read only: nothing to press','new'],[262,'The monthly look, asked by Source AI: Still true, I changed it, Complete','old'],[450,'Is a Complete avatar kept as a past version? Old pick, not ruled','ask'],[560,'Running of the kept version: Whole full, CQ as a value','old']],
  svg(){let s=shell()+topRow({dim:1});
   const S={};PTS.forEach(p=>{const d=SEATS_LOADED[p.k];S[p.k]=Object.assign({},d,{held:0,rit:(d.rit.length?d.rit:[{nm:'',ch:[],src:'me'}]).map(r=>Object.assign({},r,{lv:[5,5,5]}))});});
   s+=seatList(S,{sel:'whole',ro:1});
@@ -459,7 +462,7 @@ F.push({title:'A Complete avatar, kept',note:'After Complete, a blank new avatar
   const vx=880,vy=212;s+=R(vx,vy,302,170,{rx:10,fill:'var(--panel)',st:'var(--fg)'});
   [['Now','19 Dec',0,'person'],['The steady one','19 Nov to 19 Dec',1,'lock'],['First draft','2 Oct to 19 Nov',0,'lock']].forEach(([n,d,on,k],i)=>{const ry=vy+10+i*52;s+=R(vx+8,ry,286,44,{rx:10,fill:on?'var(--accent-soft)':'var(--panel)',st:on?'var(--accent)':'var(--line)',sw:on?2:1})+ib(vx+30,ry+22,13,k,{st:on?'var(--accent)':'var(--line)',ink:on?'var(--accent)':'var(--fg)'})+T(vx+52,ry+27,n,{s:14,w:600})+T(vx+282,ry+27,d,{s:11.5,m:1,a:'end'});});
   s+=avatar([1,1,1,1,1,1,1],{at:{ty:300,sc:1.3},op:.85});
-  s+=panel({sel:'whole',page:'today',v:{lv:[1,1,1,1,1,1,1],held:'0',cq:'100'},seen:['today'],strip:[['ai',['A month on. Is this','still who you are','building?']],['raw',y=>pill(1272,y,82,'Still true',{h:34,s:12.5})+pill(1360,y,98,'I changed it',{h:34,s:12.5})+pill(1464,y,76,'Complete',{h:34,s:12.5,st:'var(--accent)',ink:'var(--accent)',w:600}),34]]});return s}});
+  s+=panel({sel:'whole',page:'run',v:{lv:[1,1,1,1,1,1,1],held:'0',cq:'100'},strip:[['ai',['A month on. Is this','still who you are','building?']],['raw',y=>pill(1272,y,82,'Still true',{h:34,s:12.5})+pill(1360,y,98,'I changed it',{h:34,s:12.5})+pill(1464,y,76,'Complete',{h:34,s:12.5,st:'var(--accent)',ink:'var(--accent)',w:600}),34]]});return s}});
 
 /* ---------- legend ---------- */
 (function(){const sv=(w,inner)=>`<svg width="${w}" height="24" viewBox="0 0 ${w} 24">${inner}</svg>`;
