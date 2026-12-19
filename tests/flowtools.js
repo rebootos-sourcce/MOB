@@ -1726,7 +1726,7 @@ async function flowGate(browser,FILE,ok,booted){
    document.querySelector('#sheet-card [data-sh="baff"]').click(); await w();
    const st=ritRead(), r=ritSchedOf('aff'), on=[];
    for(let d=st.today;d<st.today+7;d++)if(ritWeekDay(d,st).some(s=>s.sc&&s.sc.id==='aff'))on.push(ritWd(d));
-   return {on:r&&r.on, week:on.sort(), lit:!!document.querySelector('#flowleft .r9-pl[data-act="aff-set"][aria-pressed="true"]')};});
+   return {on:r&&r.on, week:on.sort(), lit:[...document.querySelectorAll('#flowleft .r9-row')].some(r=>(r.querySelector('.r9-rnm')||{}).textContent==='Affirmations'&&!!r.querySelector('.r9-plx'))};});
   ok(JSON.stringify(af.on)==='[0,1,2,3,4]'&&JSON.stringify(af.week)==='[0,1,2,3,4]'&&af.lit,
    'FT37: '+tag+'the affirmations set for weekdays sit on the five weekdays of the week, and their row is lit, '+JSON.stringify(af));
   /* and a deleted profile takes every key held under its id with it */
