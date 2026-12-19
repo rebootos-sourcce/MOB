@@ -133,3 +133,9 @@ Read as: each ritual carries three challenges, and a seat's ring fills as its ri
 - Fits the standing 3 December ruling in DECISIONS.md (line 5245): "5 levels to every challenge", each level +1 coherence point. Read together: a ritual has three challenges, each with five levels.
 - Team pick, flagged: the seat ring is in three arcs, one per challenge, each arc filling through its five levels; the ring is full when all three are done. Replaces the earlier pick (one cycle plus a release).
 - To confirm with him: are the three challenges the same three for every ritual (for example do, hold, teach), or does each ritual write its own three?
+
+### Owner answer, 19 December, seat ring and challenges (his words)
+
+"Yeah, I agree with that."
+
+Read as agreement with the team pick just put to him: each ritual writes its own three challenges; each seat's ring has three arcs, one per challenge; each arc fills through five levels; the ring is full when all three are done. Now a ruling, not a lean. The ring is calculable: each challenge done fills a third, each level a fifteenth.
