@@ -73,10 +73,16 @@ async function openPage(cx) {
 }
 
 async function consent(p) {
+  /* RULING 262, 18 December: the question and its switch are off the page,
+     so no press gives a yes (tests/srcmodelpage.js GONE holds it). The
+     dormant route is driven the way tests/talkloop.js always has, with the
+     yes set inside the page, after checking the door really is gone. */
   if (await p.evaluate(() => srcModelConsentNow() === 'yes')) return true;
   await p.evaluate(() => { STV.typed = false; STV.chat = true; srcTurnCommit('Hello.'); });
-  await p.waitForSelector('#srcmodelyes', { timeout: 8000 }).catch(() => {});
-  await p.evaluate(() => { const y = document.querySelector('#srcmodelyes'); if (y) y.click(); });
+  await p.waitForFunction(() => SRC_MODEL.on !== null && !SRC_MODEL.asking, null, { timeout: 8000 }).catch(() => {});
+  if (await p.evaluate(() => document.querySelectorAll('#srcmodelask, #srcmodelyes, #srcmodel, #srcmodelsession').length)) return false;
+  await p.evaluate(() => { if (!SRC_MODEL.by) return; SRC_MODEL.page = { c: 'yes', by: SRC_MODEL.by, v: 2, scopes: { utterance: true, session: false, localHistory: false, shareHistory: false }, at: new Date().toISOString() };
+    SRC_MODEL.state = SRC_MODEL.on ? 'ready' : 'unknown'; srcPaint(); });
   return p.evaluate(() => srcModelConsentNow() === 'yes');
 }
 
@@ -116,7 +122,7 @@ const snap = p => p.evaluate(m => {
     // SCENARIO A: the current turn does NOT carry the quoted word.
     {
       const cx = await context(browser); const p = await openPage(cx);
-      ok(await consent(p), 'A: written-reply consent given once through the real #srcmodelyes');
+      ok(await consent(p), 'A: written-reply consent given once, with no question or switch on the page (ruling 262)');
       await typed(p, 'I was furious last week.');            // seeds the word into the story
       const a0 = await snap(p);
       await typed(p, 'My sister cancelled the meeting today.'); // current turn; model quotes the earlier word

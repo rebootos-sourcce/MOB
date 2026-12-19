@@ -3464,7 +3464,10 @@ function srcPaint(){
  if(STV.chat&&CURP&&!showOnly()&&turn.move!=='safe'){
   o+='<label class="ob-dim"><input id="srchistory" type="checkbox"'
    +(srcHistoryAllowed(SRC_HISTORY_GRANT)?' checked':'')+'> Use my past entries to connect patterns</label>';
-  o+=srcModelDoorHtml();
+  /* THE WRITTEN-REPLIES QUESTION AND ITS SWITCH STOOD HERE, srcModelDoorHtml,
+     until ruling 262, 18 December: "They do not get the user's data... They
+     don't get even an option." Taken out with no replacement anywhere, so
+     no press on any screen can send a turn to a model. */
  }
  h.innerHTML=o;
  var historyDoor=h.querySelector('#srchistory'), historyProfile=CURP;
@@ -3476,7 +3479,6 @@ function srcPaint(){
   stRelPanel();
  };
  srcVerdictWire(h);
- srcModelDoorWire(h);
  SRC_SHOWN=cur?srcRowSay(cur):((turn.move==='pass'||turn.move==='safe')?'':q);
  srcLock(h);
  srcHearing(h);
@@ -4237,9 +4239,15 @@ function srcModelRouteCount(code){
 }
 /* voice is how each line the voice was asked for ended (stSrcSpeak, fin) */
 function srcModelRouteSummary(){return {state:SRC_MODEL.state,recoveryReady:!!SRC_MODEL.recoveryReady,consent:srcModelConsentNow(),routes:Object.assign({},SRC_MODEL.routes),outcomes:Object.assign({},SRC_MODEL.reasons),voice:Object.assign({},SRC_VOICE.why),voiceRoute:Object.assign({},SRC_VOICE_ROUTE)};}
-/* devGet answers what the browser kept; a choice it would not keep lives on
-   this page in SRC_MODEL.page and is read first (srcModelSet) */
-function srcModelStored(){return SRC_MODEL.page||(typeof devGet==='function'?devGet('srcModel'):null);}
+/* A YES KEPT IN THE BROWSER IS NOT READ, ruling 262, 18 December. devGet
+   ('srcModel') still holds a yes in every browser where someone pressed Send
+   my words before the switch came off, and the switch was the only way to
+   take it back, so reading it would leave a send nobody can stop. What is
+   left is SRC_MODEL.page, which nothing on the page writes any more: the
+   gates set it from inside the page to drive the dormant route, and
+   srcModelConsent (engine/srcmodel.js) answers no for OpenAI whatever it
+   holds. */
+function srcModelStored(){return SRC_MODEL.page||null;}
 function srcModelConsentNow(){return srcModelConsent(srcModelStored(),SRC_MODEL.by);}
 function srcModelCappedNow(){
  return srcModelCapped(typeof devGet==='function'?devGet('srcModelMonth'):null,srcModelMonth(Date.now()));}
@@ -4346,65 +4354,10 @@ function srcModelStartupWait(cur,turn){
  Promise.resolve(probe).then(function(){finish(false);},function(){finish(false);});
  return true;
 }
-/* the person's answer, from the sentence's two buttons or the switch */
-function srcModelSet(yes){
- var by=SRC_MODEL.by; if(!by)return;
- srcModelInvalidate();
- var choice={c:yes?'yes':'no',by:by,v:2,
-  scopes:{utterance:!!yes,session:false,localHistory:false,shareHistory:false},
-  at:new Date().toISOString()};
- var w=devSet('srcModel',choice);
- if(!w.ok){
-  /* not kept, so it holds for this page only, and the person is told; a
-     yes that cannot be saved is still their yes for the page they gave it
-     on, and the next page asks again, which is the true state */
-  SRC_MODEL.page=choice;
-  status(SRC_MODEL_SAY.unsaved,'fail');
- }else{SRC_MODEL.page=null; status(yes?SRC_MODEL_SAY.saidYes(by):SRC_MODEL_SAY.saidNo,'ok');}
- if(!yes)SRC_MODEL.state='declined';
- else SRC_MODEL.state=SRC_MODEL.on?'ready':'unknown';
- srcPaint();}
-/* THE SECOND YES, its own switch, never offered until the first stands
-   (srcModelDoorHtml only draws it then) and cleared the instant the first
-   is revoked, since a session grant with no utterance grant names nothing
-   to attach it to. */
-function srcModelSetSession(yes){
- var stored=srcModelStored(); if(srcModelConsent(stored,SRC_MODEL.by)!=='yes')return;
- if(!yes&&srcModelConsentSession(stored,SRC_MODEL.by))srcModelInvalidate();
- var choice=Object.assign({},stored,{scopes:Object.assign({},stored.scopes,{session:!!yes})});
- var w=devSet('srcModel',choice);
- if(!w.ok){SRC_MODEL.page=choice; status(SRC_MODEL_SAY.unsaved,'fail'); return;}
- SRC_MODEL.page=null;
- status(yes?SRC_MODEL_SAY.savedSessionYes:SRC_MODEL_SAY.savedSessionNo,'ok');
- srcPaint();}
-/* the sentence before the first turn that would leave, or the switch after,
-   beside the history switch and under the same conditions */
-function srcModelDoorHtml(){
- if(SRC_MODEL.on!==true||!SRC_MODEL.by)return '';
- var c=srcModelConsentNow(), by=SRC_MODEL.by;
- if(!c)return '<div class="src-mconsent" id="srcmodelask" role="group" aria-label="Written replies">'
-  +'<p>'+esc(SRC_MODEL_SAY.ask(by))+'</p>'
-  +'<div class="src-row"><button type="button" class="btn" id="srcmodelyes">'+esc(SRC_MODEL_SAY.yes)+'</button>'
-  +'<button type="button" class="btn" id="srcmodelno">'+esc(SRC_MODEL_SAY.no)+'</button></div></div>';
- var out='<label class="ob-dim"><input id="srcmodel" type="checkbox"'+(c==='yes'?' checked':'')+'> '
-  +esc(SRC_MODEL_SAY.toggle(by))+'</label>';
- /* THE SECOND YES, shown only once the first stands. Never offered before
-    it, and never left standing without it (srcModelInvalidate/srcModelSet's
-    own no clears SRC_MODEL.on, so this whole block stops drawing). */
- if(c==='yes'){
-  var sess=srcModelConsentSession(srcModelStored(),by);
-  out+='<div class="src-mconsent" id="srcmodelsessionask" role="group" aria-label="Conversation context">'
-   +'<p>'+esc(SRC_MODEL_SAY.session(by))+'</p>'
-   +'<label class="ob-dim"><input id="srcmodelsession" type="checkbox"'+(sess?' checked':'')+'> '
-   +esc(sess?SRC_MODEL_SAY.sessionOn:SRC_MODEL_SAY.sessionOff)+'</label></div>';}
- return out;}
-function srcModelDoorWire(h){
- var y=h.querySelector('#srcmodelyes'), n=h.querySelector('#srcmodelno'), t=h.querySelector('#srcmodel'),
-  s=h.querySelector('#srcmodelsession');
- if(y)y.onclick=function(){srcModelSet(true);};
- if(n)n.onclick=function(){srcModelSet(false);};
- if(t)t.onchange=function(){srcModelSet(t.checked);};
- if(s)s.onchange=function(){srcModelSetSession(s.checked);};}
+/* srcModelSet, srcModelSetSession, srcModelDoorHtml and srcModelDoorWire, the
+   question, the switch and the second grant, came out here with ruling 262.
+   The route below them stays, unreachable from any screen; whether it goes
+   too is open and his to rule. */
 /* may this new row's turn leave? engine/srcmodel.js decides; this reads the
    page for it */
 /* WIDENED 5 December (engine/srcmodel.js, srcModelKind, for which turns and

@@ -349,10 +349,16 @@ async function settle(page, ms) {
    Never set from outside, because a yes the page did not ask for would be a
    route the product cannot take. */
 async function consent(page) {
+  /* RULING 262, 18 December: the question and its switch are off the page,
+     so no press gives a yes (tests/srcmodelpage.js GONE holds it). The
+     dormant route is driven the way tests/talkloop.js always has, with the
+     yes set inside the page, after checking the door really is gone. */
   if (await page.evaluate(() => srcModelConsentNow() === 'yes')) return true;
   await page.evaluate(() => { STV.typed = false; STV.chat = true; srcModelActivate(); });
-  await page.waitForSelector('#srcmodelyes', { timeout: 8000 }).catch(() => {});
-  await page.evaluate(() => { const y = document.querySelector('#srcmodelyes'); if (y) y.click(); });
+  await page.waitForFunction(() => SRC_MODEL.on !== null && !SRC_MODEL.asking, null, { timeout: 8000 }).catch(() => {});
+  if (await page.evaluate(() => document.querySelectorAll('#srcmodelask, #srcmodelyes, #srcmodel, #srcmodelsession').length)) return false;
+  await page.evaluate(() => { if (!SRC_MODEL.by) return; SRC_MODEL.page = { c: 'yes', by: SRC_MODEL.by, v: 2, scopes: { utterance: true, session: false, localHistory: false, shareHistory: false }, at: new Date().toISOString() };
+    SRC_MODEL.state = SRC_MODEL.on ? 'ready' : 'unknown'; srcPaint(); });
   return page.evaluate(() => srcModelConsentNow() === 'yes');
 }
 

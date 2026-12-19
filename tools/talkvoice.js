@@ -117,11 +117,13 @@ async function run(opts) {
     await page.goto(url, { waitUntil: 'load' });
     await page.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 20000 });
     await page.evaluate(() => { if (typeof OB !== 'undefined' && OB.open && typeof obClose === 'function') obClose(); setTab(TAB.STORY); render(); });
-    /* the yes, the way talkbase.js gives it: the page's own question, its
-       own button */
+    /* the yes, the way talkbase.js gives it */
     await page.evaluate(() => { STV.typed = false; STV.chat = true; srcModelActivate(); });
-    await page.waitForSelector('#srcmodelyes', { timeout: 8000 }).catch(() => {});
-    await page.evaluate(() => { const y = document.querySelector('#srcmodelyes'); if (y) y.click(); });
+    /* RULING 262, 18 December: no question and no switch on the page, so the
+       yes is set inside it, the way tests/talkloop.js drives the route */
+    await page.waitForFunction(() => SRC_MODEL.on !== null && !SRC_MODEL.asking, null, { timeout: 8000 }).catch(() => {});
+    await page.evaluate(() => { if (!SRC_MODEL.by) return; SRC_MODEL.page = { c: 'yes', by: SRC_MODEL.by, v: 2, scopes: { utterance: true, session: false, localHistory: false, shareHistory: false }, at: new Date().toISOString() };
+      SRC_MODEL.state = SRC_MODEL.on ? 'ready' : 'unknown'; srcPaint(); });
     if (!await page.evaluate(() => srcModelConsentNow() === 'yes')) throw Error('the model reply route never asked for a yes; is the server on?');
     /* Chat pressed once, only if the yes did not already start listening.
        It does: the first cut pressed regardless, and that press was the
