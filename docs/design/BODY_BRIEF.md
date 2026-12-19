@@ -482,3 +482,11 @@ Second addendum to 2.8, his words: "no more than a couple inches away from the b
 ## 2.9 The Toroidal field is a torus (owner ruling, 19 December)
 
 His words: "It's not just a toroidal field. It's a torus field. Starting from the feet to the crown of the head, and it goes out from there." Spec: a true torus. Flow enters at the feet, rises through the core of the body to the crown, leaves, loops out and returns to the feet. Nested loops are spaced by the inverse square law (radius grows with the square root of the level) and clamped near the centre column's edge. Where SQ shows a collapsed plexus or nerve, the loop on that side pinches. The first cut radiated spokes from a point, which he rejected.
+
+## Package for the Opus pass (19 December)
+
+Contents, all on branch `claude/body-brief`:
+- This brief, with every 19 December ruling in his words: lens row (four buttons across the top of the left rail, then the stack icons, then tools), formula (2.5), radiating fields (2.6), Balance and Masks on the body (2.7), Auric field as thin dominant-outermost rainbow bands (2.8), true torus feet to crown (2.9).
+- `docs/design/body-wireframes.html`, the wireframe sheet at version 15 (also at https://claude.ai/artifact/PFXVVBFNUaUW7Yinp7zM7r).
+- The UX director's flow review: verdict good with changes (shape carries lens versus stack, even 44px spacing and a phone plan, one flip button instead of Front and Back, open on Energy body with Plexus on).
+- The team review of UX, art and technical directors, appended below when it lands.

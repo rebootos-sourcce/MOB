@@ -1,0 +1,263 @@
+<title>Body wireframes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Greyscale wireframes of the Atuned Body page. Shows where a fourth lens button sits, what the other overlays do while a lens is on, whether a Top button returns, each lens clear and distorted, and two full pages with a lens on. Layout only, not the final look. Wireframe sheet for review.">
+<style>
+:root{
+  /* Layout: a review sheet. Decisions as paired boards, each with the team's pick marked. Greyscale wireframes, one accent for what is selected. */
+  --bg:#f3f4f6; --panel:#ffffff; --fg:#1b1f27; --muted:#5d6675; --line:#aeb5c2; --soft:#e4e7ec; --accent:#2f6fe4; --accent-soft:#dbe6fb; --pick:#17794b; --warn:#b4531a;
+  --ui:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif; --head:'Space Grotesk','Inter',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171c;--panel:#1d2128;--fg:#e8ebf0;--muted:#99a2b0;--line:#4a5262;--soft:#2a303a;--accent:#6d9bf5;--accent-soft:#233355;--pick:#4cc38a;--warn:#e89a62;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171c;--panel:#1d2128;--fg:#e8ebf0;--muted:#99a2b0;--line:#4a5262;--soft:#2a303a;--accent:#6d9bf5;--accent-soft:#233355;--pick:#4cc38a;--warn:#e89a62;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--ui);margin:0;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:36px}
+h1{font-family:var(--head);font-size:30px;margin:0 0 6px;text-wrap:balance}
+h2{font-family:var(--head);font-size:20px;margin:0 0 4px;text-wrap:balance}
+p{margin:0;color:var(--muted);max-width:68ch;line-height:1.5;font-size:14px}
+section{display:flex;flex-direction:column;gap:14px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+figure{margin:0;background:var(--panel);border:1px solid var(--soft);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+figcaption{font-size:13px;line-height:1.4;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+figcaption b{font-weight:600}
+.tag{font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.tag.pick{border-color:var(--pick);color:var(--pick)}
+svg{width:100%;height:auto;display:block}
+.full{grid-template-columns:repeat(auto-fit,minmax(480px,1fr))}
+@media(max-width:560px){.full{grid-template-columns:1fr}}
+svg text{font-family:var(--ui);fill:var(--fg)}
+.m{fill:var(--muted)!important}
+</style>
+<div class="wrap">
+<div><h1>Body wireframes</h1>
+<p>Layout only, in grey, so you can judge the decisions by eye. The final look comes from the visual thread. Each board marks the team's pick. Frame is the 300 / 760 / 300 shell at 1440 wide.</p></div>
+<section><h2>1. The Body, as you described it</h2>
+<p>Four buttons across the top switch the lens. Under them the tools change for that lens. The summary on the right changes because each lens is a different layer. The visual stays in the centre. Tools shown are examples of what each lens would hold.</p>
+<div class="row full" id="s1"></div></section>
+<section><h2>2. Still open</h2>
+<p>Five small icons go across the left rail: nerve, plexus, complex, hyper-complex, super complex. Masks sits apart as its own icon. Saboteur is not in the row. Hover or tap names each one. My picks are marked.</p>
+<div class="row" id="s2"></div></section>
+<section><h2>3. The four lenses, clear and distorted</h2>
+<p>Clear is luminous and symmetrical. Distorted is what the nerves look like when they are gummed up.</p>
+<div class="row" id="s5"></div></section>
+<section><h2>4. One formula, drawn</h2>
+<p>Your chain: intention goes down, integrity goes down, coherence falls. Resistance, the SQ, is the stress at an address on a plexus. DQ is the total of the SQ. The same formula shows at three scales.</p>
+<div class="row full" id="s6"></div></section>
+<section><h2>5. The same body at three coherence levels</h2>
+<p>CQ is the whole field. SQ is where the distortion sits. DQ is the total, read beside the lens.</p>
+<div class="row" id="s7"></div></section>
+<section><h2>6. The stack icons as one family</h2>
+<p>Ring, not fill. Each level is built from the one below. Placeholder drawings from the icon review, for you to judge the idea.</p>
+<div class="row full" id="s8"></div></section>
+</div>
+<script>
+const NS='http://www.w3.org/2000/svg';
+const S=(s)=>s;
+function rect(x,y,w,h,o={}){return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.rx??8}" fill="${o.fill||'none'}" stroke="${o.stroke||'var(--line)'}" stroke-width="${o.sw||2}" ${o.dash?'stroke-dasharray="'+o.dash+'"':''} ${o.op?'opacity="'+o.op+'"':''}/>`}
+function txt(x,y,t,o={}){return `<text x="${x}" y="${y}" font-size="${o.size||16}" text-anchor="${o.anchor||'start'}" ${o.mut?'class="m"':''} ${o.w?'font-weight="'+o.w+'"':''} ${o.op?'opacity="'+o.op+'"':''}>${t}</text>`}
+function tile(x,y,w,h,label,on,op){return `<g ${op?'opacity="'+op+'"':''}>${rect(x,y,w,h,{rx:10,fill:on?'var(--accent-soft)':'none',stroke:on?'var(--accent)':'var(--line)',sw:on?3:2})}<circle cx="${x+w/2}" cy="${y+h/2-10}" r="14" fill="none" stroke="${on?'var(--accent)':'var(--line)'}" stroke-width="2.5"/>${txt(x+w/2,y+h-12,label,{size:13,anchor:'middle'})}</g>`}
+function pill(x,y,w,label,op){return `<g ${op?'opacity="'+op+'"':''}>${rect(x,y,w,34,{rx:17})}${txt(x+w/2,y+22,label,{size:13,anchor:'middle'})}</g>`}
+/* left rail, 300 wide, from y0 */
+function rail(o){let g='',y=o.y0??0;
+ g+=rect(0,y,300,o.h??760,{rx:12,stroke:'var(--soft)'});
+ const L=[['ebody','Energy body'],['aura','Auric field'],['torus','Toroidal field']];
+ const act=o.active;
+ g+=txt(18,y+28,'Lenses',{size:13,mut:1});
+ const ty=y+40;
+ if(o.layout==='grid'){
+  L.forEach((l,i)=>g+=tile(18+(i%2)*134,ty+Math.floor(i/2)*92,126,84,l[1],act===l[0]));
+  g+=tile(18+134,ty+92,126,84,'Balance',act==='lr');
+  var by=ty+184;
+ }else if(o.layout==='row4'){
+  [...L,['lr','Balance']].forEach((l,i)=>g+=tile(14+i*70,ty,64,84,l[1].split(' ')[0],act===l[0]));
+  var by=ty+92;
+ }else{
+  L.forEach((l,i)=>g+=tile(18+i*89,ty,82,84,l[1].split(' ')[0],act===l[0]));
+  g+=tile(18+89,ty+92,82,84,'Balance',act==='lr');
+  if(o.top)g+=tile(18+89*2,ty+92,82,84,'Top',false);
+  var by=ty+184;
+ }
+ if(o.layout==='row4'&&o.top)g+=tile(14,by-4,64,60,'Top',false);
+ if(o.layout==='grid'&&o.top)g+=tile(18,ty+92,126,84,'Top',false);
+ if(o.layout==='row4'&&o.top)by+=60;
+ by+=10;
+ g+=txt(18,by,'Nerve to super complex',{size:13,mut:1});
+ ['Nerve','Plexus','Complex','Super'].forEach((n,i)=>g+=pill(18+(i%2)*134,by+10+Math.floor(i/2)*42,126,n));
+ by+=108;
+ if(!o.hideOver){
+  g+=txt(18,by,'Overlays'+(o.dim?'  (dimmed)':''),{size:13,mut:1,op:o.dim?.45:1});
+  ['Charge','Pain','Masks','Chakras'].forEach((n,i)=>g+=pill(18+(i%2)*134,by+10+Math.floor(i/2)*42,126,n,o.dim?.4:1));
+  by+=108;
+ }else{ g+=txt(18,by,'Overlays hidden under a lens',{size:13,mut:1}); by+=34;}
+ g+=pill(18,by,126,'Front');g+=pill(152,by,126,'Back');
+ return `<g transform="translate(${o.x||0},0)">${g}</g>`}
+function figure(cx,top,o={}){let s='';const st='var(--line)';
+ s+=`<circle cx="${cx}" cy="${top+34}" r="30" fill="none" stroke="${st}" stroke-width="3"/>`;
+ s+=`<path d="M${cx-62} ${top+100} Q${cx-70} ${top+90} ${cx-30} ${top+84} L${cx+30} ${top+84} Q${cx+70} ${top+90} ${cx+62} ${top+100} L${cx+78} ${top+260} L${cx+50} ${top+262} L${cx+44} ${top+160} L${cx+36} ${top+300} L${cx+44} ${top+470} L${cx+10} ${top+470} L${cx} ${top+330} L${cx-10} ${top+470} L${cx-44} ${top+470} L${cx-36} ${top+300} L${cx-44} ${top+160} L${cx-50} ${top+262} L${cx-78} ${top+260} Z" fill="none" stroke="${st}" stroke-width="3" stroke-linejoin="round"/>`;
+ s+=`<line x1="${cx}" y1="${top+66}" x2="${cx}" y2="${top+330}" stroke="${st}" stroke-width="2" stroke-dasharray="4 6"/>`;
+ return s}
+function lensDraw(cx,top,lens,bad){let s='';const c='var(--accent)';const mid=top+250;
+ if(lens==='ebody'){
+  if(!bad){s+=`<path d="M${cx-96} ${top+104} L${cx-120} ${top+262} L${cx-66} ${top+264} L${cx-60} ${top+480} L${cx+60} ${top+480} L${cx+66} ${top+264} L${cx+120} ${top+262} L${cx+96} ${top+104} Q${cx} ${top+60} ${cx-96} ${top+104}Z" fill="none" stroke="${c}" stroke-width="5" opacity=".75"/>`;
+   for(let i=0;i<5;i++)s+=`<path d="M${cx-8} ${top+300-i*50} l8 -16 l8 16" fill="none" stroke="${c}" stroke-width="3"/>`;}
+  else{s+=`<path d="M${cx-96} ${top+104} L${cx-120} ${top+262} L${cx-66} ${top+264}" fill="none" stroke="${c}" stroke-width="5" stroke-dasharray="10 12" opacity=".6"/><path d="M${cx+66} ${top+264} L${cx+60} ${top+480} L${cx-60} ${top+480}" fill="none" stroke="${c}" stroke-width="5" stroke-dasharray="3 14" opacity=".6"/><path d="M${cx+120} ${top+262} L${cx+96} ${top+104}" fill="none" stroke="${c}" stroke-width="5" opacity=".75"/>`;
+   s+=`<ellipse cx="${cx-14}" cy="${top+170}" rx="34" ry="30" fill="var(--warn)" opacity=".28"/><ellipse cx="${cx+8}" cy="${top+330}" rx="40" ry="26" fill="var(--warn)" opacity=".28"/>`;
+   s+=`<path d="M${cx-8} ${top+300} l8 -16 l8 16" fill="none" stroke="${c}" stroke-width="3" opacity=".4"/>`}}
+ const cy=top+250, RMAX=340;
+ // inverse square: the level where strength falls to 1/4, 1/9, 1/16 sits at r = R1*sqrt(k); clamp to the column edge
+ const dents=bad?[[-1.9,.55,.42],[1.25,.4,.35],[2.6,.3,.3]]:[];
+ const rad=(th,R)=>{let d=0;dents.forEach(([t0,amt,w])=>{let dt=Math.atan2(Math.sin(th-t0),Math.cos(th-t0));d+=amt*Math.exp(-(dt*dt)/(2*w*w))});return Math.min(RMAX,R*(1-d))};
+ const ring=(R,sq)=>{let p='';for(let i=0;i<=72;i++){const th=i/72*2*Math.PI;const r=rad(th,R);p+=(i?'L':'M')+(cx+Math.cos(th)*r*(sq?1:1)).toFixed(1)+' '+(cy+Math.sin(th)*r*(sq?1:1)).toFixed(1)}return p+'Z'};
+ if(lens==='aura'){
+  // the aura silhouettes the body: bands hug it, a couple of inches out at most. Dominant colour widest.
+  const P=`M${cx-96} ${top+104} L${cx-120} ${top+262} L${cx-66} ${top+264} L${cx-60} ${top+480} L${cx+60} ${top+480} L${cx+66} ${top+264} L${cx+120} ${top+262} L${cx+96} ${top+104} Q${cx} ${top+60} ${cx-96} ${top+104}Z`;
+  const HU=[0,28,52,130,262,320,205], DOM=6, BW=[6,6,6,7,8,6,20];
+  const id=bad?'ab1':'ab0';
+  s+=`<defs><clipPath id="${id}l"><rect x="${cx-300}" y="${top-80}" width="300" height="680"/></clipPath><clipPath id="${id}r"><rect x="${cx}" y="${top-80}" width="300" height="680"/></clipPath></defs>`;
+  [[id+'l',bad?.45:1],[id+'r',1]].forEach(([cp,k])=>{let tot=0;const bands=HU.map((h,i)=>{tot+=BW[i]*k;return [h,tot,i]});
+   s+=`<g clip-path="url(#${cp})">`;
+   bands.slice().reverse().forEach(([h,t,i])=>{s+=`<path d="${P}" fill="hsl(${h} 70% 58%)" stroke="hsl(${h} 70% 58%)" stroke-width="${t*2}" stroke-linejoin="round" opacity="${i===DOM?.8:.5}"/><ellipse cx="${cx}" cy="${top+34}" rx="${34+t}" ry="${26+t}" fill="hsl(${h} 70% 58%)" opacity="${i===DOM?.8:.5}"/>`});
+   s+=`</g>`});
+  s+=`<path d="${P}" fill="var(--bg)" opacity=".92"/><ellipse cx="${cx}" cy="${top+34}" rx="34" ry="26" fill="var(--bg)" opacity=".92"/>`}
+ if(lens==='torus'){
+  // a true torus: the flow enters at the feet, rises through the core to the crown, leaves, loops out and returns to the feet
+  const yf=top+500, yc=top+10, ym=(yf+yc)/2;
+  [1,2,3,4,5].forEach((k,i)=>{const w=Math.min(RMAX,118*Math.sqrt(k)*1.0), e=14*k;
+   [-1,1].forEach(d=>{const wd=(bad&&d<0)?w*(i<2?.55:.4):w, pin=(bad&&d<0)?-26*Math.sqrt(k):0;
+    const op=.9-i*.14;
+    s+=`<path d="M${cx} ${yf+e} C${cx+d*wd*1.3} ${yf+e-30} ${cx+d*wd*1.3+pin} ${yc-e+30} ${cx} ${yc-e}" fill="none" stroke="${c}" stroke-width="${3.6-i*.4}" opacity="${op}"/>`;
+    const ax=cx+d*wd*0.95, ay=ym+(i%2?70:-40); // arrow on the outer return, pointing down
+    s+=`<path d="M${ax-7} ${ay-8} l7 14 l7 -14" fill="none" stroke="${c}" stroke-width="3" opacity="${op}" transform="translate(${pin*.3} 0)"/>`})});
+  s+=`<line x1="${cx}" y1="${yf+10}" x2="${cx}" y2="${yc-8}" stroke="${c}" stroke-width="5" opacity=".85"/>`;
+  [0,1,2].forEach(j=>s+=`<path d="M${cx-9} ${top+380-j*130+10} l9 -16 l9 16" fill="none" stroke="${c}" stroke-width="4"/>`);
+  if(bad)s+=`<circle cx="${cx}" cy="${cy}" r="${RMAX+30}" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="3 7"/>`}
+ if(lens==='lr'){
+  const P=`M${cx-96} ${top+104} L${cx-120} ${top+262} L${cx-66} ${top+264} L${cx-60} ${top+480} L${cx+60} ${top+480} L${cx+66} ${top+264} L${cx+120} ${top+262} L${cx+96} ${top+104} Q${cx} ${top+60} ${cx-96} ${top+104}Z`;
+  const lo=bad?.62:.22, ro=bad?.12:.22, id=bad?'b1':'b0';
+  s+=`<defs><clipPath id="${id}l"><rect x="${cx-260}" y="${top-20}" width="260" height="560"/></clipPath><clipPath id="${id}r"><rect x="${cx}" y="${top-20}" width="260" height="560"/></clipPath><radialGradient id="${id}g"><stop offset="0" stop-color="var(--accent)" stop-opacity="1"/><stop offset="1" stop-color="var(--accent)" stop-opacity=".25"/></radialGradient></defs>`;
+  s+=`<g clip-path="url(#${id}l)"><path d="${P}" fill="url(#${id}g)" opacity="${lo}"/><ellipse cx="${cx-30}" cy="${top+30}" rx="30" ry="26" fill="var(--accent)" opacity="${lo*.8}"/></g>`;
+  s+=`<g clip-path="url(#${id}r)"><path d="${P}" fill="url(#${id}g)" opacity="${ro}"/><ellipse cx="${cx+30}" cy="${top+30}" rx="30" ry="26" fill="var(--accent)" opacity="${ro*.8}"/></g>`;
+  s+=`<line x1="${cx}" y1="${top-10}" x2="${cx}" y2="${top+500}" stroke="var(--line)" stroke-width="2" stroke-dasharray="4 8"/>`;}
+ return s}
+function masksDraw(cx,top){let g='';const names=['Child','Preteen','Teen','Young adult','Professional','Religious','Archetypal'];
+ const P=`M${cx-96} ${top+104} L${cx-120} ${top+262} L${cx-66} ${top+264} L${cx-60} ${top+480} L${cx+60} ${top+480} L${cx+66} ${top+264} L${cx+120} ${top+262} L${cx+96} ${top+104} Q${cx} ${top+60} ${cx-96} ${top+104}Z`;
+ const H=[28,48,95,160,205,262,320];
+ // where each mask's strength sits on the body: x offset, y, radius, strength 0-1 (example person)
+ const M=[[0,420,70,.55],[-14,360,62,.4],[10,300,66,.5],[0,215,70,.45],[0,128,82,.95],[0,40,40,.5],[0,250,150,.25]];
+ g+=`<defs><clipPath id="mk"><path d="${P}"/><ellipse cx="${cx}" cy="${top+34}" rx="34" ry="26"/></clipPath>`;
+ M.forEach((m,i)=>g+=`<radialGradient id="mg${i}"><stop offset="0" stop-color="hsl(${H[i]} 70% 52%)" stop-opacity="${m[3]}"/><stop offset=".6" stop-color="hsl(${H[i]} 70% 52%)" stop-opacity="${m[3]*.45}"/><stop offset="1" stop-color="hsl(${H[i]} 70% 52%)" stop-opacity="0"/></radialGradient>`);
+ g+=`</defs><g clip-path="url(#mk)">`;
+ for(let i=6;i>=0;i--){const m=M[i];g+=`<circle cx="${cx+m[0]}" cy="${top+m[1]-0}" r="${m[2]}" fill="url(#mg${i})"/>`}
+ g+=`</g><path d="${P}" fill="none" stroke="var(--fg)" stroke-width="2" opacity=".5"/>`;
+ // contour rings on the strongest region, like a topographic map
+ [26,48,70].forEach((r,k)=>g+=`<ellipse cx="${cx}" cy="${top+128}" rx="${r}" ry="${r*.55}" fill="none" stroke="hsl(${H[4]} 55% 35%)" stroke-width="1.5" opacity="${.7-k*.2}" stroke-dasharray="${k?'5 5':'none'}"/>`);
+ names.forEach((n,i)=>{const y=top+125+(6-i)*34;g+=`<circle cx="${cx+150}" cy="${y-5}" r="8" fill="hsl(${H[i]} 70% 52%)"/>`+txt(cx+168,y,(i+1)+'  '+n,{size:14})+`<rect x="${cx+262}" y="${y-12}" width="${Math.round(M[i][3]*60)}" height="8" rx="4" fill="hsl(${H[i]} 70% 52%)" opacity=".7"/>`});
+ return g}
+const ICB={
+ Nerve:'<circle cx="0" cy="-12" r="6"/><path d="M0 -6 V18"/>',
+ Plexus:'<circle cx="0" cy="-14" r="7"/><path d="M0 -7 L-14 16 M0 -7 V18 M0 -7 L14 16"/>',
+ Complex:'<ellipse cx="-7" cy="-4" rx="13" ry="8"/><ellipse cx="7" cy="4" rx="13" ry="8"/>',
+ Hyper:'<ellipse cx="-11" cy="-8" rx="9" ry="6"/><ellipse cx="-3" cy="-2" rx="9" ry="6"/><ellipse cx="3" cy="8" rx="9" ry="6"/><ellipse cx="11" cy="14" rx="9" ry="6"/><path d="M-3 -2 L3 8"/>',
+ Super:'<circle cx="0" cy="0" r="22"/><ellipse cx="-6" cy="-3" rx="8" ry="5"/><ellipse cx="0" cy="2" rx="8" ry="5"/><ellipse cx="6" cy="-3" rx="8" ry="5"/><ellipse cx="0" cy="-8" rx="8" ry="5"/>',
+ Masks:'<path d="M-16 -14 H16 V4 Q16 18 0 18 Q-16 18 -16 4Z"/><path d="M-9 -3 q4 -4 8 0 M1 -3 q4 -4 8 0"/>'};
+function iconBtn(x,y,k,on){const sq=k==='Masks';return `<g transform="translate(${x},${y})">${rect(0,0,44,44,{rx:sq?8:22,fill:on?'var(--accent-soft)':'none',stroke:on?'var(--accent)':'var(--line)',sw:on?3:2})}<g transform="translate(22,22) scale(.46)" fill="none" stroke="${on?'var(--accent)':'var(--fg)'}" stroke-width="3.6" stroke-linecap="round">${ICB[k]}</g></g>`}
+const NAMES={ebody:'Energy body',aura:'Auric field',torus:'Toroidal field',lr:'Balance'};
+const READ={ebody:['Where the current runs clean','Two places are gummed up: chest and pelvis.'],aura:['How even your field is','Your left side has collapsed inward.'],torus:['Whether the loop is whole','The loop is pinched on your left.'],lr:['Which side carries more','Your right side carries more.']};
+function rightRail(lens,bad,x,masks){let g=rect(0,0,300,790,{rx:12,stroke:'var(--soft)'});
+ if(masks){g+=txt(18,34,'Masks',{size:18,w:600})+txt(18,62,'The seven you wear',{size:13,mut:1})+rect(18,84,264,110,{rx:10})+txt(30,116,'Your Professional mask is the heaviest.',{size:14})+rect(18,214,264,60,{rx:10})+rect(18,290,264,60,{rx:10});return `<g transform="translate(${x},108)">${g}</g>`}
+ g+=txt(18,34,NAMES[lens]||'Body',{size:18,w:600});
+ g+=txt(18,62,lens?READ[lens][0]:'Pick a lens',{size:13,mut:1});
+ g+=rect(18,84,264,110,{rx:10})+txt(30,116,lens?(bad?READ[lens][1]:'Clear and even.'):'Nothing selected',{size:14});
+ g+=rect(18,214,264,60,{rx:10})+rect(18,290,264,60,{rx:10})+rect(18,366,264,60,{rx:10});
+ return `<g transform="translate(${x},108)">${g}</g>`}
+const TOOLS={ebody:['Registers','Charge','Pain','Flow'],aura:['Inner','Middle','Outer','Spots'],torus:['Current','Loop','Poles','Flow'],lr:['Paint','Erase','Right','Left']};
+function topNav(active,x,w,gap){w=w||170;gap=gap??8;let g='';['ebody','aura','torus','lr'].forEach((l,i)=>g+=`<g transform="translate(${x+i*(w+gap)},0)">${rect(0,0,w,60,{rx:30,fill:active===l?'var(--accent-soft)':'none',stroke:active===l?'var(--accent)':'var(--line)',sw:active===l?3:2})}<circle cx="34" cy="30" r="11" fill="none" stroke="${active===l?'var(--accent)':'var(--line)'}" stroke-width="2.5"/>${txt(58,36,NAMES[l],{size:16,w:active===l?600:400})}</g>`);return g}
+const LI={ebody:'<circle cx="0" cy="-10" r="5"/><path d="M0 -5 V12 M-9 2 H9"/>',aura:'<circle r="5"/><circle r="11"/><circle r="17"/>',torus:'<path d="M0 -4 C16 -16 16 16 0 4 C-16 16 -16 -16 0 -4Z"/>',lr:'<path d="M0 -14 V14 M-6 -10 Q-14 0 -6 10 M6 -10 Q14 0 6 10"/>'};
+function lensCol(lens){let g=txt(18,24,'Lens: '+NAMES[lens],{size:13,mut:1});['ebody','aura','torus','lr'].forEach((l,i)=>{const on=lens===l;g+=`<g transform="translate(${18+i*66},34)">${rect(0,0,66,48,{rx:i==0||i==3?24:0,fill:on?'var(--accent-soft)':'none',stroke:on?'var(--accent)':'var(--line)',sw:on?3:2})}<g transform="translate(33,24) scale(.6)" fill="none" stroke="${on?'var(--accent)':'var(--fg)'}" stroke-width="3" stroke-linecap="round">${LI[l]}</g></g>`});return g}
+function toolsRail(lens,nerves){let g=rect(0,0,300,790,{rx:12,stroke:'var(--soft)'});
+ g+=lensCol(lens);
+ let y=116;
+ g+=`<line x1="18" y1="${y-10}" x2="282" y2="${y-10}" stroke="var(--soft)" stroke-width="2"/>`;
+ if(nerves==='rail'){g+=txt(18,y+16,'The stack',{size:13,mut:1});['Nerve','Plexus','Complex','Hyper','Super'].forEach((k,i)=>g+=iconBtn(18+i*55,y+26,k,k==='Plexus'));
+  g+=`<line x1="18" y1="${y+82}" x2="282" y2="${y+82}" stroke="var(--soft)" stroke-width="2"/>`+iconBtn(18,y+94,'Masks',false)+txt(74,y+122,'Masks, apart from the stack',{size:12,mut:1});
+  y+=150;g+=`<line x1="18" y1="${y}" x2="282" y2="${y}" stroke="var(--soft)" stroke-width="2"/>`;}
+ g+=txt(18,y+28,NAMES[lens]+' tools',{size:13,mut:1});
+ TOOLS[lens].forEach((n,i)=>g+=pill(18+(i%2)*134,y+40+Math.floor(i/2)*44,126,n));
+ g+=rect(18,y+140,264,200,{rx:10,dash:'6 6'})+txt(150,y+246,'Tool panel for this lens',{size:13,anchor:'middle',mut:1});
+ g+=pill(18,730,126,'Front')+pill(152,730,126,'Back');
+ return `<g transform="translate(0,108)">${g}</g>`}
+function frame(lens,bad,o={}){let g='';
+ g+=rect(2,2,1436,896,{rx:14,stroke:'var(--soft)'});
+ g+=rect(2,2,1436,104,{rx:14,stroke:'var(--soft)'})+txt(40,62,'Atuned',{size:24,w:600})+txt(1400,62,'Menu  \u00b7  Person',{size:16,anchor:'end',mut:1});
+ g+=toolsRail(lens,o.nerves||'rail');
+ g+=rect(300,108,760,790,{rx:0,stroke:'var(--soft)'});
+  const cx=680,top=230;
+ g+=(o.masks?figure(cx,top)+masksDraw(cx,top):(lens==='aura'?lensDraw(cx,top,lens,bad)+figure(cx,top):figure(cx,top)+lensDraw(cx,top,lens,bad)));
+ g+=rightRail(lens,bad,1140,o.masks);
+ return `<svg viewBox="0 0 1440 900" role="img" aria-label="Body page wireframe">${g}</svg>`}
+function add(id,svg,cap,pick,sub){const f=document.createElement('figure');f.innerHTML=svg+`<figcaption><b>${cap}</b>${pick?'<span class="tag pick">team pick</span>':''}${sub?'<span class="m" style="color:var(--muted)">'+sub+'</span>':''}</figcaption>`;document.getElementById(id).appendChild(f)}
+function railSvg2(n){return `<svg viewBox="0 0 300 800">${toolsRail("aura",n).replace("translate(0,104)","translate(0,0)")}</svg>`}
+function railSvg(o){return `<svg viewBox="0 0 300 700">${rail(Object.assign({h:690},o))}</svg>`}
+add('s1',frame('ebody',true),'Energy body, distorted',false,'Registers, charge, pain and flow as tools');
+add('s1',frame('aura',true),'Auric field, distorted',false,'Layers and spots as tools');
+add('s1',frame('torus',true),'Toroidal field, distorted',false,'Current, loop and poles as tools');
+add('s1',frame('lr',true),'Balance',false,'Paint and read left and right');
+add('s1',frame('ebody',false,{masks:true}),'Masks on, over the Energy body',false,'A map inside the body: each mask a colour that pools where its strength sits, brighter where stronger, with contour rings round the strongest');
+add('s2',frame('aura',true,{nerves:'rail'}).replace('viewBox="0 0 1440 900"','viewBox="0 100 1070 800"'),'A. Four lens buttons across the top of the left rail, then the five icons, then the tools',true,'They keep working with every lens');
+add('s2',frame('aura',true,{nerves:'none'}).replace('viewBox="0 0 1440 900"','viewBox="0 100 1070 800"'),'B. The five icons live only in the Energy body lens');
+add('s2',`<svg viewBox="0 0 760 120">${topNav('ebody',10)}<g transform="translate(0,66)">${pill(10,0,126,'Top')}</g>${txt(150,90,'Top as a fifth button, not picked',{size:13,mut:1})}</svg>`,'C. Top comes back as a fifth button','', 'Not picked, the Compass already shows it');
+['ebody','aura','torus','lr'].forEach(l=>{
+ const mk=(bad)=>`<svg viewBox="-70 0 540 640"><g>${rect(-68,2,536,636,{rx:12,stroke:'var(--soft)'})}${figure(200,70)}${lensDraw(200,70,l,bad)}</g></svg>`;
+ add('s5',mk(false),NAMES[l]+', clear');
+ add('s5',mk(true),NAMES[l]+', distorted');
+});
+
+function box(x,y,w,h,t,sub,on){return rect(x,y,w,h,{rx:12,fill:on?'var(--accent-soft)':'none',stroke:on?'var(--accent)':'var(--line)',sw:on?3:2})+txt(x+w/2,y+h/2-(sub?4:-5),t,{size:17,anchor:'middle',w:600})+(sub?txt(x+w/2,y+h/2+18,sub,{size:12,anchor:'middle',mut:1}):'')}
+function arrow(x1,y1,x2,y2){return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--muted)" stroke-width="2.5"/><path d="M${x2} ${y2} l-10 -6 v12z" fill="var(--muted)" transform="rotate(${Math.atan2(y2-y1,x2-x1)*180/Math.PI} ${x2} ${y2})"/>`}
+(function(){
+ let g='';
+ g+=box(20,40,190,90,'Intention','what you mean to do')+arrow(210,85,260,85)+box(260,40,190,90,'Integrity','what you actually do')+arrow(450,85,500,85)+box(500,40,230,90,'CQ, coherence','your field, 100 is undistorted',true);
+ g+=box(260,220,190,90,'Resistance','SQ, the stress')+arrow(355,220,355,132)+arrow(450,265,500,265)+box(500,220,230,90,'DQ, the total','the sum of the SQ');
+ g+=txt(20,360,'Where it lives in the body',{size:14,mut:1});
+ g+=box(20,380,230,110,'Nerves','neuroharmonic',false)+txt(135,470,'SQ at each address',{size:12,anchor:'middle',mut:1});
+ g+=box(260,380,230,110,'Plexus','geometric',false)+txt(375,470,'the seats, 108 somatic + 4 anchors',{size:12,anchor:'middle',mut:1});
+ g+=box(500,380,230,110,'Energy output','the field',true)+txt(615,470,'torus, aura, energy body',{size:12,anchor:'middle',mut:1});
+ g+=arrow(135,378,355,312)+arrow(375,378,355,312)+arrow(615,378,615,132);
+ add('s6',`<svg viewBox="0 0 750 520">${g}</svg>`,'The chain, from intention to the field',false,'Lenses at the field level; the stack and the tools at the nerve and plexus levels');
+ // three scales
+ let h='';
+ h+=txt(125,30,'Nerve level',{size:15,anchor:'middle',w:600})+figure(125,50,{}).replace(/stroke-width="3"/g,'stroke-width="2"');
+ h+=`<circle cx="125" cy="210" r="16" fill="var(--warn)" opacity=".35"/>`+rect(70,420,110,40,{rx:8})+txt(125,445,'SQ 7 here',{size:13,anchor:'middle'});
+ h+=txt(375,30,'Plexus level',{size:15,anchor:'middle',w:600})+figure(375,50,{}).replace(/stroke-width="3"/g,'stroke-width="2"');
+ [[375,130],[375,215],[375,300]].forEach((p,i)=>h+=`<ellipse cx="${p[0]}" cy="${p[1]}" rx="${46-i*6}" ry="${24}" fill="none" stroke="var(--accent)" stroke-width="2.5" ${i==1?'':'stroke-dasharray="5 5"'}/>`);
+ h+=rect(320,420,110,40,{rx:8})+txt(375,445,'Seat mean 4',{size:13,anchor:'middle'});
+ h+=txt(625,30,'Field level',{size:15,anchor:'middle',w:600})+figure(625,50,{})+lensDraw(625,50,'aura',true).replace(/stroke-width="3"/g,'stroke-width="2"');
+ h+=rect(560,420,130,40,{rx:8})+txt(625,445,'CQ 52  DQ 41',{size:13,anchor:'middle'});
+ add('s6',`<svg viewBox="0 0 750 520">${h}</svg>`,'Three scales of the same formula',false,'Click through from a nerve to its seat to the whole field');
+ // CQ levels
+ [[100,0,'No distortion'],[60,34,'Spots appear, reach shortens'],[25,72,'Field collapsing']].forEach(([cq,dq,d])=>{
+  let t='';const cx=200,top=80;
+  t+=figure(cx,top);
+  const k=cq/100;
+  [150,195,240].forEach((r,i)=>{const rr=r*(.45+.55*k);t+=`<ellipse cx="${cx}" cy="${top+260}" rx="${rr}" ry="${rr*1.6}" fill="none" stroke="var(--accent)" stroke-width="3" opacity="${(.85-i*.2)*(.4+.6*k)}" ${cq<60?'stroke-dasharray="9 9"':''}/>`});
+  if(cq<100){t+=`<ellipse cx="${cx-14}" cy="${top+170}" rx="${14+dq*.35}" ry="${12+dq*.3}" fill="var(--warn)" opacity=".3"/>`;}
+  if(cq<60){t+=`<ellipse cx="${cx+8}" cy="${top+330}" rx="${22+dq*.3}" ry="${16+dq*.2}" fill="var(--warn)" opacity=".3"/>`;}
+  t+=rect(100,570,200,44,{rx:10})+txt(200,598,'CQ '+cq+'   DQ '+dq,{size:16,anchor:'middle',w:600});
+  add('s7',`<svg viewBox="-60 0 520 640">${rect(-58,2,516,636,{rx:12,stroke:'var(--soft)'})}${t}</svg>`,'Coherence '+cq,false,d);
+ });
+ // icon ladder
+ const ic=(n,body)=>`<g>${rect(0,0,84,84,{rx:42,stroke:'var(--line)'})}<g transform="translate(42,42)" fill="none" stroke="var(--fg)" stroke-width="2.4" stroke-linecap="round">${body}</g>${txt(42,110,n,{size:13,anchor:'middle'})}</g>`;
+ const R=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}"/>`;
+ const L=[
+  ['Nerve',R(0,-12,6)+'<path d="M0 -6 V18"/>'],
+  ['Plexus',R(0,-14,7)+'<path d="M0 -7 L-14 16 M0 -7 V18 M0 -7 L14 16"/>'],
+  ['Saboteur','<ellipse cx="0" cy="-6" rx="14" ry="8"/><path d="M-18 14 H18"/>'],
+  ['Complex','<ellipse cx="-7" cy="-4" rx="13" ry="8"/><ellipse cx="7" cy="4" rx="13" ry="8"/>'],
+  ['Hyper-complex','<ellipse cx="-11" cy="-8" rx="9" ry="6"/><ellipse cx="-3" cy="-2" rx="9" ry="6"/><ellipse cx="3" cy="8" rx="9" ry="6"/><ellipse cx="11" cy="14" rx="9" ry="6"/><path d="M-3 -2 L3 8"/>'],
+  ['Super complex','<circle cx="0" cy="0" r="22"/><ellipse cx="-6" cy="-3" rx="8" ry="5"/><ellipse cx="0" cy="2" rx="8" ry="5"/><ellipse cx="6" cy="-3" rx="8" ry="5"/><ellipse cx="0" cy="-8" rx="8" ry="5"/>'],
+  ['Masks','<path d="M-16 -14 H16 V4 Q16 18 0 18 Q-16 18 -16 4Z"/><path d="M-9 -3 q4 -4 8 0 M1 -3 q4 -4 8 0"/>'],
+  ['Balance','<path d="M0 -20 V20"/><path d="M-8 -12 Q-20 0 -8 12"/><path d="M8 -12 Q20 0 8 12"/>']
+ ];
+ let ig='';L.forEach((l,i)=>ig+=`<g transform="translate(${10+(i%4)*118},${10+Math.floor(i/4)*140})">${ic(l[0],l[1])}</g>`);
+ add('s8',`<svg viewBox="0 0 490 300">${ig}</svg>`,'Nerve to masks, plus Balance',false,'Each level built from the one below; the super complex closes the hyper-complex in one ring');
+})();
+</script>
