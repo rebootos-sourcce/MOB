@@ -315,3 +315,9 @@ Ruled as the intent of the Summary: a mirror. The reading does not stop at how t
 "I don't think we need them."
 
 Ruled: no Loop page and no Path page on Whole. The Summary's pages are Running, Celestial, Psychospiritual, Stack, Body, Energy, Blueprint (seven), plus Start on a blank avatar. The standing rule that the four (discover, play, flow, embody) close as a circle wherever they appear together stands; this only means they are not a Summary page. The chain (ideal, ritual, release, sniffer) is carried by the Source AI strip and the seat tags.
+
+### Owner answer, 19 December, what a seat's page shows (his words)
+
+"Narrow to the forming of that seed."
+
+Read as (lean, heard word may be "seat"): pressing a seat narrows the reading to how that seat is forming, what is building and what is clearing there, in the same four-paragraph reading as Running narrowed to that seat. "Seed" is also a word the app uses (a stated four-letter type writes a seed, `seedShare`), so it is held until he confirms which he meant.
