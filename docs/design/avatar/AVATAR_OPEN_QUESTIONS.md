@@ -286,3 +286,12 @@ Ruled: after Running and Celestial, the Summary pages are Psychospiritual, Stack
 
 Ruled: page 1, Running, is the full composite of everything running through the person today, across every level (celestial, psychospiritual, stack, body, energy, blueprint), as one reading. It supersedes the pick that listed only the loudest patterns. The five pages after Celestial then go one level deeper on each part of it.
 - Written text, Source AI's own composed line (shared mark, srcVetLine). One short composite, not a list of tiles.
+
+### Owner direction, 19 December, how Running reads and a new lens each day (his words)
+
+"Parent to child, and then source is discerning what it's seeing. And every day the thing updates, it's providing you another lens."
+
+Read as:
+- Running reads in an order, parent to child (the stack from the top parent down to the child, the same parent to address tree the Summary already carries), and then Source AI says what it is discerning in what it sees. So the composite is a descent with Source AI's own reading closing it.
+- Every day the panel updates and gives the person another lens: the same person read a different way each day. Lean, not yet defined.
+- Team pick, flagged: the lens is a fixed rotation of ways to read the same composite (for example by seat, by pattern, by body place, by the day's celestial), one per day, and the day control shows which lens each past day used. Open: what the lenses are and whether Source AI or the rotation picks.
