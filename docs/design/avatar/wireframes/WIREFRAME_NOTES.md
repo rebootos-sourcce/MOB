@@ -122,3 +122,10 @@ Frames:
 - Phone width.
 - Every hover.
 - The history views at full size (insets only).
+
+## Needs a redraw (19 December, later rulings)
+
+- **Harmonics moved to the Body page as a lens.** His words: "It seems like that belongs on the body page as another lens." Frames 01 to 07, 09, 10 and 12 draw Harmonics in the Avatar's top row; the row becomes Questions and Boundary. Boundary stays, his answer "No," to moving it.
+- **Answers are spoken.** His words: "By speaking." Frame 12 draws four tap words; it should show SEAQ listening and the heard line on screen.
+- **No starting over.** His words: "there's no starting over. Your data stays with you." Frame 10 draws past versions; a finished setup is a state of the one avatar.
+- Not redrawn in this pass. `../AVATAR_HANDSHAKE.md` section 8 carries the same list.
