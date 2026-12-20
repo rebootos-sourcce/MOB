@@ -76,19 +76,22 @@ require('./net.js').guardBrowser(browser);
    var d=document.getElementById('msgdock'); if(d)d.style.visibility='hidden';},STORY);
   await page.waitForTimeout(300);
 
-  /* 1. no frame */
+  /* 1. THE APPROVED POP-UP, 19 December (docs/design/APPROVED_PAGES.md): one
+     card over the page, 55.9 percent of the width and 85.7 percent of the
+     height, under a grey scrim, with the app still in the picture. This was
+     "no frame, the whole screen" until then. */
   const f1=await ev(page,()=>{
    var c=document.querySelector('#rel .rel-card'), r=c.getBoundingClientRect(), cs=getComputedStyle(c);
    var app=document.querySelector('.app');
-   return {x:r.left,y:r.top,w:r.width,h:r.height,iw:innerWidth,ih:innerHeight,
-    border:cs.borderTopWidth,radius:cs.borderTopLeftRadius,shadow:cs.boxShadow,
+   return {x:r.left,y:r.top,w:r.width,h:r.height,iw:innerWidth,ih:innerHeight,keep:(function(){var q=document.createElement('div'); q.style.cssText='position:absolute;visibility:hidden;height:var(--keep-h,0px)'; document.documentElement.appendChild(q); var v=q.offsetHeight; q.remove(); return v;})(),
+    radius:cs.borderTopLeftRadius,bg:getComputedStyle(document.getElementById('rel')).backgroundColor,
     app:getComputedStyle(app).visibility, rel:getComputedStyle(document.getElementById('rel')).visibility};});
-  ok(f1.x===0&&f1.y===0&&Math.abs(f1.w-f1.iw)<1&&Math.abs(f1.h-f1.ih)<1,'the release is the whole screen: '+JSON.stringify([f1.x,f1.y,f1.w,f1.h]));
-  ok(f1.border==='0px'&&f1.radius==='0px'&&f1.shadow==='none','and carries no frame: border '+f1.border+', radius '+f1.radius+', shadow '+f1.shadow);
-  ok(f1.app==='hidden'&&f1.rel==='visible','the app is out of the picture while it is up, not dimmed behind it: app '+f1.app+', release '+f1.rel);
-  const x=await ev(page,()=>{var b=document.getElementById('relx'); if(!b)return null; var r=b.getBoundingClientRect();
-   return {top:r.top,right:r.right,w:r.width,h:r.height};});
-  ok(x&&x.top<70&&x.right<=W&&x.w>=44&&x.h>=44,'the cross sits at the top of the screen at the tap floor: '+JSON.stringify(x));
+  ok(Math.abs(f1.h-Math.min(764,f1.ih-136-f1.keep))<2&&Math.abs(f1.w-Math.min(798,f1.iw-32))<2&&Math.abs(f1.y-120)<2&&Math.abs((f1.x+f1.w/2)-f1.iw/2)<2,'the release is one card over the page, centred: '+JSON.stringify([f1.x,f1.y,f1.w,f1.h,f1.keep]));
+  ok(f1.radius==='20px'&&/rgba\(17, 20, 22, 0\.46/.test(f1.bg),'with its rounded edge and a grey scrim: radius '+f1.radius+', scrim '+f1.bg);
+  ok(f1.app==='visible'&&f1.rel==='visible','the app stays in the picture under it: app '+f1.app+', release '+f1.rel);
+  const x=await ev(page,()=>{var b=document.getElementById('relx'); if(!b)return null; var r=b.getBoundingClientRect(), c=document.querySelector('#rel .rel-card').getBoundingClientRect();
+   return {top:r.top-c.top,right:c.right-r.right,w:r.width,h:r.height};});
+  ok(x&&x.top<60&&x.right<=40&&x.w>=44&&x.h>=44,'the cross sits at the top right of the card at the tap floor: '+JSON.stringify(x));
 
   /* 2. the prompt is pinned, on the opening and on the list */
   for(const ph of ['opening','run']){
@@ -130,34 +133,45 @@ require('./net.js').guardBrowser(browser);
 
   }catch(e){ok(false,'section 3 the reframe could not run: '+e.message.split('\n')[0]);}
   try{
-  /* 4. left and right, counted off the run */
-  const s4=await ev(page,()=>{var c=relCounts(), out={c:c.side,said:c.said,put:c.put,shown:{}};
-   ['L','R'].forEach(function(s){var e=document.getElementById('rellr'+s); if(!e)return;
-    out.shown[s]=[].slice.call(e.querySelectorAll('.rel-lr-n')).map(function(b){return b.textContent;});
-    out.on=out.on||(e.classList.contains('on')?s:null);});
-   out.live=relAt(RUN.idx).ch[0]; return out;});
-  const num=v=>v==='–'?0:+v;
-  ok(s4.shown.L&&s4.shown.R&&num(s4.shown.L[0])===s4.c.L.rel&&num(s4.shown.L[1])===s4.c.L.ref
-   &&num(s4.shown.R[0])===s4.c.R.rel&&num(s4.shown.R[1])===s4.c.R.ref,'each side prints its own released and recharged: '+JSON.stringify([s4.shown,s4.c]));
+  /* 4. left and right, counted off the run, as four lanes on two rails */
+  const s4=await ev(page,()=>{var c=relCounts(), out={c:c.side,said:c.said,put:c.put,lanes:{}};
+   ['rel','ref'].forEach(function(k){var e=document.getElementById('relrl'+k); if(!e)return;
+    out.lanes[k]=[].slice.call(e.querySelectorAll('.rel-ln')).map(function(l){return {s:l.getAttribute('data-s'),p:parseFloat(l.firstChild.style.getPropertyValue('--p')),on:l.classList.contains('on')};});});
+   out.live=relAt(RUN.idx).ch[0]; out.truth=relAt(RUN.idx).ch[2]==='truth'; return out;});
+  const want=(d,k)=>d[k+'Of']?Math.min(1,d[k]/d[k+'Of']):0;
+  ok(s4.lanes.rel&&s4.lanes.ref&&s4.lanes.rel.length===2&&s4.lanes.ref.length===2,'two rails of two lanes each: '+JSON.stringify(s4.lanes));
+  ok(['rel','ref'].every(k=>s4.lanes[k].every(l=>Math.abs(l.p-want(s4.c[l.s],k))<0.002)),'each lane fills with its own block\'s share of lines said: '+JSON.stringify([s4.lanes,s4.c]));
   ok(s4.c.L.rel+s4.c.R.rel===s4.said&&s4.c.L.ref+s4.c.R.ref===s4.put,'and the sides add up to the run: '+JSON.stringify([s4.said,s4.put]));
-  ok(s4.on===s4.live,'the side the line is on is the lit one: '+s4.on+' for '+s4.live);
+  const lit=(s4.truth?s4.lanes.ref:s4.lanes.rel).filter(l=>l.on).map(l=>l.s);
+  ok(lit.length===1&&lit[0]===s4.live,'the lane the line is on is the lit one: '+lit+' for '+s4.live);
 
   }catch(e){ok(false,'section 4 left and right could not run: '+e.message.split('\n')[0]);}
   try{
   /* 5. swipe either way, tap, keys, and the record */
   await page.evaluate(()=>{RUN.idx=0; RUN.pass=1; RUN.look=false; RUN.heavy={}; relRender();});
   await page.waitForTimeout(450);
-  const swipe=async(sel,dx)=>{const b=await page.evaluate(s=>{var r=document.querySelector(s); if(!r)return null;
-    var q=r.getBoundingClientRect(); return {k:r.getAttribute('data-relh'),x:q.left+q.width/2,y:q.top+q.height/2};},sel);
+  const swipe=async(sel,dx,idx)=>{const b=await page.evaluate(a=>{var r=document.querySelectorAll(a[0])[a[1]||0]; if(!r)return null;
+    var q=r.getBoundingClientRect(); return {k:r.getAttribute('data-relh'),x:q.left+q.width/2,y:q.top+q.height/2};},[sel,idx]);
    if(!b)return null;
    await page.mouse.move(b.x,b.y); await page.mouse.down();
    for(let s=1;s<=10;s++){await page.mouse.move(b.x+dx*s/10,b.y); await page.waitForTimeout(16);}
-   await page.mouse.up(); await page.waitForTimeout(350); return b.k;};
-  const kR=await swipe('#relcarl .rel-cr-i[data-d="1"]',110);
-  const kL=await swipe('#relcarl .rel-cr-i[data-d="2"]',-110);
+   await page.mouse.up(); await page.waitForTimeout(800); return b.k;};
+  /* the list is shorter in the approved pop-up, so the two rows either side of
+     the live one are the ones in reach: the one above takes the right swipe,
+     the one below the left */
+  const kR=await swipe('#relcarl .rel-cr-i[data-d="1"]',110,0);
+  /* on a card shorter than the comp's (a phone, with the save bar up) the row
+     below the live one is cut off by the carousel's edge and cannot be
+     reached, so the left swipe goes to the row that can, once the first mark
+     is read; where both rows are in reach they are two different rows */
+  const h5R=await ev(page,()=>Object.assign({},RUN.heavy));
+  const lowOk=await ev(page,()=>{var r=document.querySelectorAll('#relcarl .rel-cr-i[data-d="1"]')[1]; if(!r)return false;
+   var q=r.getBoundingClientRect(), e=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2); return !!e&&r.contains(e);});
+  if(!lowOk)await ev(page,()=>{RUN.heavy={}; relRender();}), await page.waitForTimeout(450);
+  const kL=await swipe('#relcarl .rel-cr-i[data-d="1"]',-110,lowOk?1:0);
   const kS=await swipe('#relcarl .rel-cr-i[data-d="0"]',30);
   const h5=await ev(page,()=>Object.assign({},RUN.heavy));
-  ok(kR&&h5[kR]==='bank','a swipe right keeps the line in the bank: '+JSON.stringify([kR,h5]));
+  ok(kR&&h5R[kR]==='bank','a swipe right keeps the line in the bank: '+JSON.stringify([kR,h5R]));
   ok(kL&&h5[kL]==='shadow','a swipe left weights it in the shadow: '+JSON.stringify([kL,h5]));
   ok(kS&&!h5[kS],'a drag short of the line marks nothing and goes home: '+kS);
   const t5=await ev(page,k=>{var r=document.querySelector('#relcarl [data-relh="'+k+'"]');
@@ -177,10 +191,10 @@ require('./net.js').guardBrowser(browser);
   }catch(e){ok(false,'section 5 swipe could not run: '+e.message.split('\n')[0]);}
   try{
   /* 7. the results */
-  await page.evaluate(()=>{var b=(RUN.settleAt&&(RUN.settleAt-=REL_REST_FLOOR_S*1000,relSecond()),document.getElementById('relrest')); if(b)b.click();});
+  await page.evaluate(()=>{if(RUN.settleAt){RUN.settleAt-=REL_SETTLE_S*1000; relSecond();}});
   await page.waitForTimeout(500);
   const r7=await ev(page,()=>({sec:[].slice.call(document.querySelectorAll('#rel .rel-rs-h')).map(function(e){return e.textContent;}),
-   hero:(document.querySelector('#rel .rel-rs-hero')||{}).textContent||'',
+   hero:(document.querySelector('#rel .rel-hero')||{}).textContent||'',
    figs:[].slice.call(document.querySelectorAll('#rel .rel-rs-f')).map(function(e){return [e.querySelector('.rel-rs-l').textContent,e.querySelector('.rel-rs-n').textContent];}),
    bank:[RUN.bank0,RUN.bank1,relBankN()], vault:[RUN.vault0,RUN.vault1,relVaultN()],
    newMarks:(RUN.marksNew||[]).map(function(m){return m.k;}), marks0:RUN.marks0, now:relMarksNow(),
@@ -190,7 +204,7 @@ require('./net.js').guardBrowser(browser);
    ok(r7.sec.indexOf(s)>=0,'the results carry '+s+': '+r7.sec.join(' | ')));
   /* lines and not patterns since 17 October: a pattern is the allowance's unit,
      and this counts release lines said (tests/allowance.js, 8) */
-  ok(/^Congratulations\. You released \d+ lines? and recharged \d+\.$/.test(r7.hero),'and lead with the congratulations, released and recharged: '+r7.hero);
+  ok(/^Congratulations! You released \d+ patterns?\.$/.test(r7.hero),'and lead with the congratulations and the patterns released: '+r7.hero);
   ok(r7.figs.some(f=>f[0]==='Bank'&&+f[1]===r7.bank[1])&&r7.bank[1]===r7.bank[2],'the bank is the record\'s held count after the write: '+JSON.stringify([r7.figs,r7.bank]));
   ok(r7.figs.some(f=>f[0]==='Vault'&&+f[1]===r7.vault[1])&&r7.vault[1]===r7.vault[2]&&r7.vault[1]>r7.vault[0],'the vault grew by the run and is the Story\'s own count: '+JSON.stringify(r7.vault));
   ok(r7.newMarks.every(k=>r7.marks0.indexOf(k)<0&&r7.now.indexOf(k)>=0),'a new mark is one the ladder reads now and did not before: '+JSON.stringify(r7.newMarks));
@@ -243,11 +257,11 @@ require('./net.js').guardBrowser(browser);
   const q=await ev(page,()=>{relPick(RUN.pick.map(function(n){return n.i;})); RUN.dose=4; RUN.plan=relPlan();
    relTicker(false); RUN.phase='run'; RUN.idx=0; RUN.pass=1; RUN.paused=false; RUN.look=false; RUN.heavy={}; relRender();
    var rel=document.getElementById('rel'), o={};
-   o.sides=[].slice.call(document.querySelectorAll('#rel .rel-lr-h')).map(function(e){return e.textContent;});
+   o.sides=[].slice.call(document.querySelectorAll('#rel .rel-ln')).map(function(e){return e.getAttribute('aria-label');});o.rails=[].slice.call(document.querySelectorAll('#rel .rel-rh b')).map(function(e){return e.textContent;});
    o.inout=/inward|outward/i.test(rel.innerText);
    o.scr=!!document.querySelector('#rel .rel-scr, #rel .rel-scr-h');
    var i=RUN.plan.findIndex(function(k){return /truth/.test(k);}); RUN.idx=i; RUN.pass=1; relRender();
-   o.prRef=(document.querySelector('#relpr span')||{}).textContent;
+   o.prRef=(document.querySelector('#relpr .rel-prh')||{}).textContent; o.prHalf=(document.querySelector('#relpr .rel-sr:not(b)')||{}).textContent;
    o.recharge=/the recharge/.test(rel.innerText);
    RUN.idx=0; RUN.pass=1; relRender();
    /* the number column: a number on every row, and no Now or Next among them */
@@ -258,19 +272,19 @@ require('./net.js').guardBrowser(browser);
    o.live=live?live.getAttribute('data-relh'):null;
    /* the three controls he named, on the screen and at the tap floor */
    o.ctl=['relpause','relstop','relbook'].map(function(id){var e=document.getElementById(id); if(!e)return {id:id};
-    var r=e.getBoundingClientRect(); return {id:id,t:e.textContent.trim(),w:r.width,h:r.height,
+    var r=e.getBoundingClientRect(); return {id:id,t:(e.getAttribute('aria-label')||e.textContent).trim(),w:r.width,h:r.height,
      seen:r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth};});
    return o;});
-  ok(q.sides&&q.sides.join('|')==='Left channel|Right channel'&&!q.inout,'the two sides are Left channel and Right channel, and inward and outward are gone: '+JSON.stringify(q.sides));
-  ok(q.scr===false&&q.prRef==='Reframe'&&!q.recharge,'no Release and Reframe bar under the list (1 December), the prompt names the half, and nothing says "the recharge": '+JSON.stringify([q.scr,q.prRef]));
+  ok(q.sides&&q.sides.length===4&&q.rails.join('|')==='Release|Reframe'&&q.sides.filter(x=>/left channel/.test(x)).length===2&&q.sides.filter(x=>/right channel/.test(x)).length===2&&!q.inout,'the two sides are Left channel and Right channel, and inward and outward are gone: '+JSON.stringify(q.sides));
+  ok(q.scr===false&&q.prRef==='And now, reframe.'&&q.prHalf==='Reframe'&&!q.recharge,'no Release and Reframe bar under the list (1 December), the prompt names the half, and nothing says "the recharge": '+JSON.stringify([q.scr,q.prRef]));
   ok(q.words&&q.words.length===0&&q.nums,'every row carries its number, and no row reads Now or Next: '+JSON.stringify(q.words));
   ok(q.live==='0:1','the live row is still marked for a screen reader, aria-current on '+q.live);
   const cmap={}; (q.ctl||[]).forEach(c=>cmap[c.id]=c);
-  ok(cmap.relstop&&cmap.relstop.t==='End session'&&cmap.relpause&&cmap.relpause.t==='Pause'&&cmap.relbook&&cmap.relbook.t==='Bookmark',
+  ok(cmap.relstop&&cmap.relstop.t==='End session'&&cmap.relpause&&cmap.relpause.t==='Pause'&&cmap.relbook&&cmap.relbook.t==='Bookmark this line',
    'End session, Pause and Bookmark are on the running screen in his words: '+JSON.stringify(q.ctl&&q.ctl.map(c=>c.t)));
   ok((q.ctl||[]).length===3&&q.ctl.every(c=>c.w>=44&&c.h>=44&&c.seen),'each is at least 44 by 44 and inside the screen: '+JSON.stringify(q.ctl));
   await page.click('#relpause'); await page.waitForTimeout(120);
-  const play=await ev(page,()=>({t:(document.getElementById('relpause')||{}).textContent,p:RUN.paused}));
+  const play=await ev(page,()=>({t:(document.getElementById('relpause')||{getAttribute:function(){return '';}}).getAttribute('aria-label'),p:RUN.paused}));
   ok(play.p===true&&/^Play$/.test((play.t||'').trim()),'Pause turns to Play while the run is held: '+JSON.stringify(play));
   await page.click('#relpause'); await page.waitForTimeout(120);
   await ev(page,()=>{relHush(); RUN.paused=true; relRender();});
@@ -298,11 +312,10 @@ require('./net.js').guardBrowser(browser);
    o.word=(document.querySelector('#relcarl [data-relh="'+k+'"] .rel-cr-hv')||{}).textContent;
    /* a submitted line stays put under a tap, and Recycle leaves it */
    document.querySelector('#relcarl [data-relh="'+k+'"]').click(); o.h4=RUN.heavy[k];
-   rows[2].click(); o.n5=n();
+   rows[2].click(); o.n5=n(); var tb=document.getElementById('relbksub').getBoundingClientRect(); o.tap=[tb.width,tb.height];
    document.getElementById('relbkrec').click(); o.h6=Object.assign({},RUN.heavy); o.n6=n();
    o.r2=rows[2].getAttribute('aria-pressed');
-   var t=document.getElementById('relbksub'), r=t.getBoundingClientRect(); o.tap=[r.width,r.height];
-   return o;},kB);
+      return o;},kB);
   ok(bk.h1&&bk.h1[kB]==='bank'&&bk.n1==='1','a swipe right picks the line, and Submit says 1: '+JSON.stringify([bk.h1,bk.n1]));
   ok(bk.label===false,'no "Bank, lines picked" and no swipe instruction on the screen (1 December): '+JSON.stringify(bk.label));
   /* read on its own, with one mark in each pile, so a build that cannot reach
@@ -352,19 +365,19 @@ require('./net.js').guardBrowser(browser);
    var j=RUN.idx; o.want=o.proj?o.proj[j]+(RUN.pass/RUN.dose)*(o.proj[j+1]-o.proj[j]):null;
    RUN.halted=false; RUN.idx=RUN.plan.length; relCoolDown();
    o.after=compute().CQ; o.end=o.proj?o.proj[o.proj.length-1]:null; o.rec0=RUN.cq0;
-   var b=(RUN.settleAt&&(RUN.settleAt-=REL_REST_FLOOR_S*1000,relSecond()),document.getElementById('relrest')); if(b)b.click();
-   o.res=[].slice.call(document.querySelectorAll('#relrscq .rel-fig b')).map(function(e){return +e.textContent;});
-   o.tips=[].slice.call(document.querySelectorAll('#rel .rel-fig > span')).map(function(e){return [e.textContent,e.getAttribute('data-tip')||''];});
+   if(RUN.settleAt){RUN.settleAt-=REL_SETTLE_S*1000;relSecond();}
+   o.res=[].slice.call(document.querySelectorAll('#relrscq .rel-basev b')).map(function(e){return +e.textContent;});
+   o.tips=[].slice.call(document.querySelectorAll('#rel .rel-fig > span, #rel .rel-baseh .tipu')).map(function(e){return [e.textContent,e.getAttribute('data-tip')||''];});
    o.sec=[].slice.call(document.querySelectorAll('#rel .rel-rs-h')).map(function(e){return e.textContent;});
    o.books=(document.getElementById('relbooks')||{}).textContent;
    return o;});
   ok(cq.proj&&cq.proj.length>1&&cq.proj[cq.proj.length-1]>cq.proj[0],'with laws answered the run projects CQ rising: '+JSON.stringify(cq.proj&&[cq.proj[0],cq.proj[cq.proj.length-1]]));
   ok(cq.want!=null&&cq.runFigs===0&&cq.mean==null,'with laws answered the run still projects, and still prints no figure mid run: '+JSON.stringify([cq.runFigs,cq.want]));
-  ok(['DQ','Down','CQ','Up'].every(w=>cq.tips.some(t=>t[0]===w&&t[1].length>10)),
-   'on the results CQ, Up, DQ and Down each say what they are on hover and tap: '+JSON.stringify(cq.tips));
+  ok(['DQ','Down','Your baseline, CQ'].every(w=>cq.tips.some(t=>t[0]===w&&t[1].length>10)),
+   'on the results CQ, DQ and Down each say what they are on hover and tap: '+JSON.stringify(cq.tips));
   ok(cq.end!=null&&Math.abs(cq.end-cq.after)<1e-9,'the projection lands exactly on the CQ the record reads after the write: '+JSON.stringify([cq.end,cq.after]));
-  ok(cq.sec.indexOf('Your CQ')>=0&&Math.abs(cq.res[0]-cq.after)<0.006&&Math.abs(cq.res[1]-(cq.after-cq.rec0))<0.006&&cq.res[1]>0,
-   'the results show CQ after and how far it came up: '+JSON.stringify([cq.res,cq.after,cq.rec0]));
+  ok(Math.abs(cq.res[0]-cq.rec0)<0.006&&Math.abs(cq.res[1]-cq.after)<0.006&&cq.res[1]>cq.res[0],
+   'the results show the baseline CQ before and after, and it rose: '+JSON.stringify([cq.res,cq.after,cq.rec0]));
   ok(cq.sec.indexOf('Bookmarked')>=0&&/not saved to your record/.test(cq.books||''),'the bookmarked line is on the results, and they say it is not saved to the record: '+JSON.stringify(cq.books));
   }catch(e){ok(false,'round QQ could not run: '+e.message.split('\n')[0]);}
   /* ============================================================
@@ -375,6 +388,9 @@ require('./net.js').guardBrowser(browser);
      before it, every check in this block fails.
      ============================================================ */
   try{
+  /* the results of the run above are still drawing; Chromium's headless shell
+     intermittently dies on a relPick that lands while they draw, so they are given a moment first */
+  await page.waitForTimeout(900);
   const qr=await ev(page,()=>{relPick(RUN.pick.map(function(n){return n.i;})); RUN.dose=4; RUN.plan=relPlan();
    relTicker(false); RUN.phase='run'; RUN.idx=0; RUN.pass=2; RUN.paused=true; RUN.look=false; RUN.heavy={}; relRender();
    var o={passes:[]};
@@ -395,7 +411,7 @@ require('./net.js').guardBrowser(browser);
     return {got:r.style.getPropertyValue('--c'),want:at&&at.n?seatCol(at.n.b):null};});
    o.cBad=o.cols.filter(function(c){return !c.want||c.got!==c.want;}).length;
    var now=document.querySelector('#relcarl .rel-cr-i.now');
-   o.nowCol=now?getComputedStyle(now).color:null; o.inkCol=getComputedStyle(document.querySelector('#relpr b')).color;
+   o.nowCol=now?getComputedStyle(now).color:null; var nx=document.querySelector('#relcarl .rel-cr-i[data-d="1"]'); o.nextCol=nx?getComputedStyle(nx).color:null; o.inkCol=getComputedStyle(document.querySelector('#relpr b')).color;
    /* the channel heading is heard and not drawn, and says no pole */
    o.heads=[].slice.call(document.querySelectorAll('#relcarl .rel-cr-h')).filter(function(h){return /channel/.test(h.textContent);})
     .map(function(h){var r=h.getBoundingClientRect(); return {t:h.textContent,w:r.width,h:r.height};});
@@ -415,11 +431,11 @@ require('./net.js').guardBrowser(browser);
   ok(/^that I am /.test(qr.liveTail||'')&&/…/.test(qr.liveDot||'')&&qr.liveLine===qr.liveTail&&/feeling$/.test(qr.prompt),
    'on screen the live pass continues the pinned prompt, "... that I am", and is said as shown: '+JSON.stringify([qr.prompt,qr.liveDot,qr.liveTail]));
   ok(qr.cols.length>0&&qr.cBad===0,'every row of the list is set in its own seat\'s colour, '+qr.cols.length+' rows, '+qr.cBad+' wrong: '+JSON.stringify(qr.cols.slice(0,2)));
-  ok(qr.nowCol&&qr.nowCol!==qr.inkCol,'and the live line is not the plain ink of the prompt: '+JSON.stringify([qr.nowCol,qr.inkCol]));
+  ok(qr.nowCol&&qr.nextCol&&qr.nowCol!==qr.nextCol,'and the live line is set apart from the lines either side of it (full ink against grey, the approved pop-up): '+JSON.stringify([qr.nowCol,qr.nextCol]));
   ok(qr.heads.length>0&&qr.heads.every(h=>h.w<=1&&h.h<=1&&/^(Release|Reframe), (left|right) channel$/.test(h.t)),
    'the channel heading is for a screen reader only and names no pole: '+JSON.stringify(qr.heads.slice(0,2)));
   ok(qr.scrWords==='','the scrub carries no left or right under its segments: '+JSON.stringify(qr.scrWords));
-  ok(qr.word==='hidden','the top word Release is hidden on the list, where the rail and the prompt say it: '+qr.word);
+  ok(qr.word==='visible','the top word names the page on the list, as the approved pop-up has it: '+qr.word);
   /* release lines since 17 October, the setup's own count: the plate added
      the reframe half and said twice the setup's number (tests/releasechain.js 6) */
   /* 1 December: the plate's "Pass 2 of 100 · address 1 of 3 · 600 release
@@ -439,6 +455,7 @@ require('./net.js').guardBrowser(browser);
      source.html every block shows one line five times and this fails.
      ============================================================ */
   try{
+  await page.waitForTimeout(900);
   const p0=await ev(page,()=>{relPick([33]); RUN.dose=5; RUN.plan=['33:Llimit:0','33:Rlimit:0','33:Ltruth:0','33:Rtruth:0'];
    relTicker(false); RUN.phase='run'; RUN.idx=0; RUN.pass=0; RUN.paused=true; RUN.look=false; RUN.heavy={}; relRender();
    var by={};

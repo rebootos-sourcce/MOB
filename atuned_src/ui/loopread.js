@@ -203,7 +203,7 @@ function loopWire(){
   if(!b)return;
   if(b.hasAttribute('data-lpall')){LP.all=!LP.all; loopRepaint(); return;}
   var n=+b.getAttribute('data-lprel');
-  if(!isNaN(n)&&typeof relPick==='function')relPick([n]);});}
+  if(!isNaN(n)&&typeof relOpen==='function')relOpen([n]);});}
 /* CALLED HERE NOW, 14 November. loopWire used to be called from loopPaint,
    the Field rail's own painter, which left with that rail: nothing called
    it after, so Summary's Next and Show all pressed and did nothing, found

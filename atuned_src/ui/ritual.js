@@ -1649,7 +1649,7 @@ function ritWire(h,c){
    /* the release is its own surface and its own door. relPick is the one the
       avatar and the Story page already use, and it refuses nothing here that
       it would not refuse there. */
-   case 'rel': if(typeof relPick==='function')relPick([+b.getAttribute('data-n')]); return;
+   case 'rel': if(typeof relOpen==='function')relOpen([+b.getAttribute('data-n')]); return;
    case 'log': ritLog(id); return;
    case 'logday': ritLog(id,+b.getAttribute('data-d')); return;
    case 'exp': RIT.exp=RIT.exp===id?null:id; break;
