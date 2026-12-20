@@ -172,11 +172,12 @@ const FLOOR_CANVAS=60;
       var d=null; try{ d=c.getContext('2d').getImageData(0,0,o.w,o.h).data; }catch(e){ o.lit=-1; return o; }
       for(var i=3;i<d.length;i+=4*29)if(d[i]>8)o.lit++;
       return o;});
-     const lb=av.lit<FLOOR_CANVAS, hb=av.px<83;
+     /* 20 December: the mask hero is not on the Avatar page since S1 to S4 (the figure stands
+        alone, ruling 40), so its place count has nothing to count and its floor of 83 is
+        gone with it; the lens canvas floor stays. */
+     const lb=av.lit<FLOOR_CANVAS;
      rows.push([wn,who,'avatar lens',lb?'EMPTY':'ok',av.lit,0,av.w+'x'+av.h]);
-     rows.push([wn,who,'avatar mask hero',hb?'EMPTY':'ok',av.px,0,av.px+' places']);
-     if(lb)fails.push(wn+'/'+who+'/avatar lens canvas lit '+av.lit+' sampled pixels, floor '+FLOOR_CANVAS);
-     if(hb)fails.push(wn+'/'+who+'/avatar mask hero drew '+av.px+' places, floor 83');}
+     if(lb)fails.push(wn+'/'+who+'/avatar lens canvas lit '+av.lit+' sampled pixels, floor '+FLOOR_CANVAS);}
     /* AND THE RAILS, WHICH NOTHING WAS WATCHING. The centre column is one
        host per surface and this walked it from the first day. The rails are
        not: they hold many hosts, they are shared across surfaces, and each

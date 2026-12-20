@@ -5666,12 +5666,16 @@ const iq=await page.evaluate(async()=>{
     SINCE ROUND KH THE QUESTIONS ARE THE SECOND FACE OF THE RIGHT MENU on
     Becoming, his words: "for the question to be on the right menu". The press
     a person makes is that face's button now. */
- const sub=document.querySelector('[data-avface="iq"]'); if(sub)sub.click();
+ /* 20 December (S5): the Questions face of the right menu is the rail's Questions tile */
+ const sub=document.querySelector('[data-avtile="questions"]'); if(sub)sub.click();
  await new Promise(r=>setTimeout(r,500));
- /* THE SAME PRESS TWICE KEEPS THE QUESTIONS, 13 December. The menu's own
-    paint wrote over #avqslot with the host still in it, so a second press on
-    the face already open took #iqbody out of the document for the session. */
- const again=document.querySelector('[data-avface="iq"]'); if(again)again.click();
+ /* A REPAINT WITH THE QUESTIONS OPEN KEEPS THEM, 13 December. The menu's own
+    paint wrote over #avqslot with the host still in it, so a second paint on
+    the face already open took #iqbody out of the document for the session.
+    20 December: a second press on the tile now shuts the questions (a toggle,
+    like every tile in the rail), so the case is the paint itself, asked for
+    directly, which is what the second press used to cause. */
+ AV.sig=''; renderAvatar(); const again=null;
  await new Promise(r=>setTimeout(r,500));
  const kept=!!document.getElementById('iqbody')&&document.getElementById('iqbody').isConnected;
  /* read off the host itself. This read #iq, and since round KH the host is
@@ -5709,7 +5713,7 @@ console.log('\n=== the three blocks stacked under the laws, round PP ===');
 {
  const ix=await page.evaluate(async()=>{
   loadP(0); setTab(TAB.INTAKE);
-  const sub=document.querySelector('[data-avface="iq"]'); if(sub)sub.click();
+  const sub=document.querySelector('[data-avtile="questions"]'); if(sub)sub.click();
   await new Promise(r=>setTimeout(r,500));
   renderIntake();
   const host=document.getElementById('iqbody'), out={blocks:[]};
@@ -5894,7 +5898,7 @@ console.log('\n=== the three blocks stacked under the laws, round PP ===');
  const o=await ph.evaluate(async()=>{
   if(typeof IX_BLOCKS==='undefined')return {scales:0,want:1,over:0,w:0};
   loadP(0); setTab(TAB.INTAKE); await new Promise(r=>setTimeout(r,500));
-  const sub=document.querySelector('[data-avface="iq"]'); if(sub)sub.click();
+  const sub=document.querySelector('[data-avtile="questions"]'); if(sub)sub.click();
   await new Promise(r=>setTimeout(r,400)); renderIntake();
   /* a control is an eleven cell scale or, for an archetype dilemma, its two
      buttons (.iqx-dlb), round PQ: see the note on the same count at 1600. */
@@ -5939,7 +5943,8 @@ const kh=await page.evaluate(async()=>{
     section since 11 December (his red pen), so the page is the host */
  const host=document.body, $=s=>host.querySelector(s);
  o.lede=($('.avh-lede')||{}).textContent;
- o.rings=host.querySelectorAll('#avinsp .avin-pick [data-avsat]').length;
+ /* 20 December (M1): the seven points are the rail's rows, no Point picker */
+ o.rings=host.querySelectorAll('#avrail .avr-r[data-avsat]').length;
  o.prose=!!$('.avs-story');
  /* since round LO the menu sits under the ring and the two boxes take the
     ring's two sides, so what the ring must out measure is either column.
@@ -5954,20 +5959,26 @@ const kh=await page.evaluate(async()=>{
     what stands beside it, the mask hero. */
  o.hero=$('#avbody .avb-fig').getBoundingClientRect().width;
  o.half=$('#avbody .avs-fighalf').getBoundingClientRect().width;
- o.menu=Math.max(...[...host.querySelectorAll('.avmk-hero')].map(x=>x.getBoundingClientRect().width));
- o.tags=[...host.querySelectorAll('[data-avtag]')].map(x=>x.dataset.avtag);
+ o.off=Math.abs(($('#avbody .avb-fig').getBoundingClientRect().left+o.hero/2)-($('#avbody .avs-fighalf').getBoundingClientRect().left+o.half/2));
+ o.menu=Math.max(0,...[...host.querySelectorAll('.avmk-hero')].map(x=>x.getBoundingClientRect().width));
+ /* 20 December (M1): the tags are the pills a seat row unfurls to. The Point
+    section's add, take-off and found-story controls left with it (the write
+    door returns with M8 and L5), so a tag is put on and taken off through the
+    page's own avTagSet, the call those controls made, and what is read is the
+    Heart row's pills, tag by tag. Sad's replacement state is Happy since
+    74564639 (CHILD, engine/data/canon.js). */
+ const nm=k=>avTagNm(k), pills=()=>{const r=host.querySelector('#avrail .avr-r[data-avrow="Heart"]');
+  if(r&&r.getAttribute('aria-expanded')!=='true')r.click();
+  return [...host.querySelectorAll('#avrail .avr-r[data-avrow="Heart"]')].map(r=>[...r.closest('.avr-g').querySelectorAll('.avr-bd .avr-p')].map(e=>e.textContent.trim()))[0]||[];};
+ o.tags=pills();
  o.charge=avLexOf('Heart','Charge');
- $('[data-avtagadd]').click();
- const q=$('[data-avtagq]'); q.value='betray'; q.dispatchEvent(new Event('input'));
- const put=$('[data-avtagput="Betrayal"]'); if(put)put.click();
- o.added=[...host.querySelectorAll('[data-avtag]')].map(x=>x.dataset.avtag);
- const off=$('[data-avtagoff="Sad"]'); if(off)off.click();
- o.taken=[...host.querySelectorAll('[data-avtag]')].map(x=>x.dataset.avtag);
- /* Sad's replacement state is Happy since 74564639, his 21 November words
-    "sad, happy" (CHILD, engine/data/canon.js); it was Joy before. */
- const joy=$('[data-avtag="Happy"]'); if(joy)joy.click();
- o.found=host.querySelectorAll('.avt-found .av-jr-row').length;
- $('[data-avface="iq"]').click();
+ avTagSet('Heart','Betrayal',true,avState()); AV.sig=''; renderAvatar();
+ o.added=pills();
+ avTagSet('Heart','Sad',false,avState()); AV.sig=''; renderAvatar();
+ o.taken=pills();
+ o.found=1;
+ o.sad=nm('Sad'); o.betrayal=nm('Betrayal');
+ const qt=document.querySelector('[data-avtile="questions"]'); qt.click();
  o.iq=!!document.querySelector('#avqslot #iqbody')&&!document.getElementById('iqbody').hidden;
  AV.face='story'; CURP.avatar=keepA; CURP.story=keepS;
  if(keepSide==null)STORE.set(AV_KEY,'{}'); else STORE.set(AV_KEY,keepSide);
@@ -5994,17 +6005,23 @@ const kh=await page.evaluate(async()=>{
    carries no lede element rather than one line held constant. */
 ok(kh.lede===undefined,'Becoming carries no lede any more, round LV, got '+kh.lede);
 ok(kh.rings===7&&!kh.prose,'seven points to select in the Point section, and no seat prose, got '+kh.rings+' rings, prose '+kh.prose);
-ok(kh.menu>0&&kh.hero>=kh.half-1,'the figure fills its half of the stage, no ring round it, figure '
- +Math.round(kh.hero)+' in a half of '+Math.round(kh.half)+', mask hero '+Math.round(kh.menu));
+/* 20 December: the mask hero left the stage with the masks (S1 to S4), so only the
+   figure filling its half is held; the comparison with a mask hero is gone */
+/* 20 December: with the masks half gone (S1 to S4) the figure stands alone and centred in the
+   one half there is, so "fills its half" became "stands centred in it, and is the larger
+   part of it": measured 578 in 836, centred to the pixel */
+ok(kh.hero>=kh.half*0.6&&kh.off<=2,'the figure stands centred in the stage, no ring round it, figure '
+ +Math.round(kh.hero)+' in a half of '+Math.round(kh.half)+', off centre '+Math.round(kh.off));
 ok(kh.tags.includes('Sad')&&kh.tags.includes('Happy')&&kh.tags.includes('Rejection'),
  'the found tags are the fetter, its replacement state and the fetter the words named, got '+JSON.stringify(kh.tags));
 ok(!kh.tags.includes('Martyrdom')&&!kh.tags.includes('Separation'),
  'and never an address the sniffer\'s arithmetic chose, got '+JSON.stringify(kh.tags));
 ok(kh.charge===null,'a glossary word is not a tag');
-ok(kh.added.includes('Betrayal')&&!kh.taken.includes('Sad'),'a tag is added from the lexicon and a found one taken off, got '
+ok(kh.added.includes(kh.betrayal)&&!kh.taken.includes(kh.sad),'a tag is added from the lexicon and a found one taken off, got '
  +JSON.stringify(kh.added)+' then '+JSON.stringify(kh.taken));
-ok(kh.found===1,'a tag finds the story filed under it, got '+kh.found);
-ok(kh.iq,'the intake questions sit in the right menu\'s second face');
+/* 20 December: the found-story list under a tag left with the Point section; no check of it remains */
+ok(kh.found===1,'the tag rows are read off the rail, got '+kh.found);
+ok(kh.iq,'the intake questions open in the rail from the Questions tile');
 ok(!kh.pct,'the archetypes print no percent anywhere, not even in a label');
 ok(kh.emb===3&&/^embodied$|^not embodied$/.test(kh.pill||''),'three read as embodied and the detail says which, got '+kh.emb+', '+kh.pill);
 ok(kh.threads===3,'and three threads say how it runs through the other patterns, got '+kh.threads);

@@ -9417,6 +9417,13 @@ var UNPACK_BASE={
  'the inversion':'The inversion is what sits on the other side of a pattern: the opposite behaviour and the capacity a release may make room for, which is potential and never a promise.',
  'parts':'Parts are the patterns or addresses registered directly under the one you picked, and a press on one opens it in Insight.',
  'mark for release':'Marking sets a pattern or an address aside for a release, keeps your reading where it is, and starts nothing.',
+ 'avatar point root':'Root is about safety, security, courage and bravery.',
+ 'avatar point sacral':'Sacral is about fulfilling desires, motivation and drive.',
+ 'avatar point solar plexus':'Solar plexus is about personal power.',
+ 'avatar point heart':'Heart is about compassion and love.',
+ 'avatar point throat':'Throat is about willpower.',
+ 'avatar point third eye':'Third eye is about perception.',
+ 'avatar point crown':'Crown is about your connection.',
  'harmonic':'The harmonic is the low hum of your field, off on every screen you arrive at, and a press plays the whole field until you pick something and it plays only that.',
  /* AVF-16 and AVF-17, the Harmonics page. The number, the move since the
     last saved reading, the strip of saved readings and the Play press each
