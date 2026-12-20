@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4762 4a2814e9e 2026-12-20 17:43"><head><meta charset="utf-8">
+<html lang="en" data-build="v4765 88ba8b687 2026-12-20 19:16"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -73916,6 +73916,9 @@ function readRects(now){
    defensively because storyui.js loads after this file and a missing global
    must read as idle, never throw inside a frame. */
 var BUSY_STEP_MS=30, lastDrawAt=-1e9;
+/* the shortest gap between two drawn frames, kept for tests/cloudperf.js: a
+   frame count cannot tell the cap from a slow machine, a gap can */
+var gapMin=1e9, prevDrawAt=0;
 function replyBusy(){
  try{
   if(typeof SRC_MODEL==='object'&&SRC_MODEL&&SRC_MODEL.pending)return true;
@@ -73979,6 +73982,8 @@ function frame(now){
  if(now-lastDrawAt<BUSY_STEP_MS&&replyBusy()){ raf=requestAnimationFrame(frame); return; }
  lastDrawAt=now;
  drawnFrames++;
+ if(prevDrawAt)gapMin=Math.min(gapMin,now-prevDrawAt);
+ prevDrawAt=now;
  var want=hostEl();
  if(want&&canvas.parentNode!==want){ want.insertBefore(canvas,want.firstChild); markRects(); }
  readRects(now);
@@ -74130,8 +74135,9 @@ else syncToTab();
 window.UniCloud={
  onStoryText:onStoryText,
  softwareRenderer:softwareRenderer,
+ resetGap:function(){ gapMin=1e9; prevDrawAt=0; },
  debug:function(){
-  return {mounted:mounted,frames:drawnFrames,busy:replyBusy(),compileFailed:compileFailed,contextLost:contextLost,
+  return {mounted:mounted,frames:drawnFrames,gapMin:gapMin,busy:replyBusy(),compileFailed:compileFailed,contextLost:contextLost,
    usingHalfRes:usingHalfRes,energy:energyTarget,hue:hueCur,
    pulses:pulseStart.slice(),core:coreUV.slice(),
    canvasSize:canvas?[canvas.width,canvas.height]:null};
@@ -144717,5 +144723,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010986005"></div>
+<div id="eof" hidden data-len="010986318"></div>
 </body></html>

@@ -478,6 +478,9 @@ function readRects(now){
    defensively because storyui.js loads after this file and a missing global
    must read as idle, never throw inside a frame. */
 var BUSY_STEP_MS=30, lastDrawAt=-1e9;
+/* the shortest gap between two drawn frames, kept for tests/cloudperf.js: a
+   frame count cannot tell the cap from a slow machine, a gap can */
+var gapMin=1e9, prevDrawAt=0;
 function replyBusy(){
  try{
   if(typeof SRC_MODEL==='object'&&SRC_MODEL&&SRC_MODEL.pending)return true;
@@ -541,6 +544,8 @@ function frame(now){
  if(now-lastDrawAt<BUSY_STEP_MS&&replyBusy()){ raf=requestAnimationFrame(frame); return; }
  lastDrawAt=now;
  drawnFrames++;
+ if(prevDrawAt)gapMin=Math.min(gapMin,now-prevDrawAt);
+ prevDrawAt=now;
  var want=hostEl();
  if(want&&canvas.parentNode!==want){ want.insertBefore(canvas,want.firstChild); markRects(); }
  readRects(now);
@@ -692,8 +697,9 @@ else syncToTab();
 window.UniCloud={
  onStoryText:onStoryText,
  softwareRenderer:softwareRenderer,
+ resetGap:function(){ gapMin=1e9; prevDrawAt=0; },
  debug:function(){
-  return {mounted:mounted,frames:drawnFrames,busy:replyBusy(),compileFailed:compileFailed,contextLost:contextLost,
+  return {mounted:mounted,frames:drawnFrames,gapMin:gapMin,busy:replyBusy(),compileFailed:compileFailed,contextLost:contextLost,
    usingHalfRes:usingHalfRes,energy:energyTarget,hue:hueCur,
    pulses:pulseStart.slice(),core:coreUV.slice(),
    canvasSize:canvas?[canvas.width,canvas.height]:null};

@@ -93,18 +93,26 @@ const frames=p=>p.evaluate(()=>window.UniCloud.debug().frames);
    const after=await p.evaluate(()=>window.UniCloud.debug().canvasSize);
    ok(before&&after&&(before[0]!==after[0]||before[1]!==after[1]),'a resized window resizes the canvas ('+before+' to '+after+')');
    await p.setViewportSize({width:390,height:844}); await p.waitForTimeout(500);
-   /* idle against busy, same page, back to back */
-   const idle0=await frames(p); await p.waitForTimeout(2000); const idleN=(await frames(p))-idle0;
-   await p.evaluate(()=>{SRC_VOICE.pendingAbort={abort(){}};});
-   const b0=await frames(p); await p.waitForTimeout(2000); const busyN=(await frames(p))-b0;
-   await p.evaluate(()=>{SRC_VOICE.pendingAbort=null;});
-   const r0=await frames(p); await p.waitForTimeout(2000); const backN=(await frames(p))-r0;
-   ok(busyN<=idleN*0.75,'while a speech request is in flight the cloud draws at about half rate ('+busyN+' frames against '+idleN+' idle)');
-   ok(backN>=idleN*0.75,'and returns to full rate when it clears ('+backN+' frames against '+idleN+')');
-   await p.evaluate(()=>{SRC_MODEL.pending={};});
-   const m0=await frames(p); await p.waitForTimeout(2000); const modelN=(await frames(p))-m0;
-   await p.evaluate(()=>{SRC_MODEL.pending=null;});
-   ok(modelN<=idleN*0.75,'and while a model reply is pending ('+modelN+' frames against '+idleN+' idle)');
+   /* idle against busy, same page, back to back. A frame count cannot tell the
+      cap from a slow machine (a CI runner draws this cloud at 7 a second on
+      software GL, under the cap, and an earlier cut of this check read 52
+      frames busy against 14 idle), so what is held is the shortest gap between
+      two drawn frames, which the cap sets a floor under and a slow machine can
+      only lengthen. */
+   const gap=async(setup,undo)=>{
+    await p.evaluate(setup); await p.evaluate(()=>window.UniCloud.resetGap());
+    const f0=await frames(p); await p.waitForTimeout(2500);
+    const d=await p.evaluate(()=>window.UniCloud.debug()); await p.evaluate(undo);
+    return {n:d.frames-f0,gap:d.gapMin,busy:d.busy};};
+   const idle=await gap(()=>{},()=>{});
+   const sp=await gap(()=>{SRC_VOICE.pendingAbort={abort(){}};},()=>{SRC_VOICE.pendingAbort=null;});
+   const md=await gap(()=>{SRC_MODEL.pending={};},()=>{SRC_MODEL.pending=null;});
+   const back=await gap(()=>{},()=>{});
+   ok(sp.busy&&sp.n>=3&&sp.gap>=29,'while a speech request is in flight no two frames are drawn closer than 30 ms ('+sp.n+' frames, shortest gap '+(sp.gap<1e8?sp.gap.toFixed(1):'none')+' ms)');
+   ok(md.busy&&md.n>=3&&md.gap>=29,'and while a model reply is pending ('+md.n+' frames, shortest gap '+(md.gap<1e8?md.gap.toFixed(1):'none')+' ms)');
+   /* the contrast, only where the machine can draw fast enough to show it */
+   ok(idle.n<40||idle.gap<25,'idle, the same page draws on every display frame ('+idle.n+' frames, shortest gap '+(idle.gap<1e8?idle.gap.toFixed(1):'none')+' ms)');
+   ok(back.n<40||back.gap<25,'and returns to every display frame when the reply clears ('+back.n+' frames, shortest gap '+(back.gap<1e8?back.gap.toFixed(1):'none')+' ms)');
   }
   ok(p.errs.length===0,'no page error: '+p.errs.join(' | '));
   await cx.close();
