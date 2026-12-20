@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-19",
+  "updated": "2026-12-20",
   "modules": [
     {"name": "Source AI listening and talk", "status": "building", "done": 10, "total": 12, "was": 9, "since": "2026-12-18", "now": true, "items": [
       "Knows when it is ready, and retries",
@@ -15,11 +15,12 @@
       "A measured baseline of how it talks",
       "Voice timing, fast and interruptible"
     ]},
-    {"name": "CQ voice, warm and curious", "status": "building", "done": 4, "total": 6, "since": "2026-12-18", "now": true, "items": [
+    {"name": "CQ voice, warm and curious", "status": "building", "done": 5, "total": 7, "was": 4, "since": "2026-12-18", "now": true, "items": [
       "Greeting and acknowledgements",
       "Clarifying questions",
       "Server reply rules",
       "Voice and safety checks pass",
+      "Friendlier lines, no false voice failure",
       "Spoken lines kept off OpenAI",
       "Privacy ruling 262 paused, model replies"
     ]},
@@ -42,6 +43,16 @@
       "A thread is pulled from what it hears",
       "Dropped when the person pulls away",
       "Gate, and a live check"
+    ]},
+    {"name": "Performance and optimization", "status": "building", "done": 0, "total": 8, "since": "2026-12-20", "items": [
+      "The live site serves the slim build",
+      "Typing stops re-reading the whole story",
+      "No cloud on a machine with no graphics chip",
+      "The cloud stops forcing layout each frame",
+      "The cloud eases off while a reply is coming",
+      "Boot stops drawing screens nobody can see",
+      "The quiz page carries less",
+      "A resize redraws once a frame"
     ]},
     {"name": "MVP", "status": "partial", "done": 4, "total": 6, "since": "2026-12-13", "items": [
       "Onboarding and tutorial",
