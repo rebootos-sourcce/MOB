@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4756 7dcd6c4e2 2026-12-20 09:27"><head><meta charset="utf-8">
+<html lang="en" data-build="v4780 5f33fb282 2026-12-20 10:57"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -51555,11 +51555,22 @@ function srcNoise(text){
  var ws=s.split(' ');
  if(ws.length>SRC_NOISE_MAX)return false;
  return ws.every(function(w){return SRC_NOISE.indexOf(w)>=0;});}
-function srcEcho(text,line){
- var a=normMap(String(text||'')).s.trim(), b=normMap(String(line||'')).s.trim();
+/* THE WORDS THE LINE TOOK FROM THE PERSON ARE STILL THEIRS, 20 December.
+   Every device line says the last turn back, so this asked "is it mostly the
+   line's words" of a person repeating themselves and answered yes: "I
+   wanted to say no" scored four in five against "You wanted to say no, but
+   you said yes." and was dropped, silently, inside the window after she
+   spoke, which is one of the owner's "it misses what I say". mine is the
+   person's own last turn, optional, read by srcMicDoor (ui/storyui.js). A
+   run of the line that is also a run of theirs is not its echo, and each
+   word they said is taken off the line's count before the four in five is
+   asked, so what the line added of its own, "you felt", "how long does it
+   take", is still caught. Without mine the rule is exactly as before. */
+function srcEcho(text,line,mine){
+ var a=normMap(String(text||'')).s.trim(), b=normMap(String(line||'')).s.trim(), m=normMap(String(mine||'')).s.trim();
  if(!a||!b)return false;
  var aw=a.split(' '), bw=b.split(' ');
- if(aw.length>=2&&(' '+b+' ').indexOf(' '+a+' ')>=0)return true;
+ if(aw.length>=2&&(' '+b+' ').indexOf(' '+a+' ')>=0&&!(m&&(' '+m+' ').indexOf(' '+a+' ')>=0))return true;
  if(aw.length<3)return false;
  /* A WORD IS MATCHED NO MORE TIMES THAN THE LINE SAYS IT, 4 December. This
     counted a word as the line's every time it appeared in what was heard,
@@ -51574,6 +51585,7 @@ function srcEcho(text,line){
     matched. A person saying their own word over and over is theirs. */
  var left={}, n=0;
  bw.forEach(function(w){left[w]=(left[w]||0)+1;});
+ if(m)m.split(' ').forEach(function(w){if(left[w]>0)left[w]--;});
  aw.forEach(function(w){if(left[w]>0){left[w]--; n++;}});
  return n/aw.length>=0.8;}
 
@@ -89097,7 +89109,17 @@ function srcPaint(){
   /* A turn that may leave is sent first and spoken when its reply lands.
      Talk activation can warm the capability check; typed-only sessions still
      discover it on the first committed turn. */
-  if(fresh&&STV.chat)srcModelProbe();
+  /* AND A TURN THAT STARTED THE CHECK MAY WAIT FOR IT, 20 December, the live
+     readback on main bd139c7 with replies on: startupWait above was decided
+     before this line asked the check, so on a cold page (typed, or spoken
+     before Talk's own check came back) the first turn was never let wait
+     and took the fixed device line; only later turns were written. Asked
+     again here, once the check is out, so the turn waits for it,
+     SRC_STARTUP_WAIT_MS at most (srcModelStartupWait). Not asked at load,
+     which was the ask: design.js gate 7 and safepage.js hold that nothing
+     leaves the device before a person sends or presses something. A walk
+     question logged above is logged once (srcLog keeps one row per key). */
+  if(fresh&&STV.chat){srcModelProbe(); if(!startupWait&&!(recoveryPlan&&recoveryPlan.modelEligible))startupWait=srcModelStartupEligible(turn);}
   var modelPlan=recoveryPlan||srcConversationRoute('journal','',{facts:srcModelRowFacts(turn,cur)});
   var toModel=fresh&&(modelPlan.modelEligible&&srcModelAsk(cur,modelPlan.recovery?modelPlan.act:srcModelKindRow(turn,cur),turn,modelPlan)||startupWait&&srcModelStartupWait(cur,turn));
   if(fresh&&!toModel&&(startupWait||recoveryPlan&&recoveryPlan.modelEligible)&&turn.move==='ask')srcLog(turn.why,turn.seat);
@@ -89734,7 +89756,7 @@ var SRC_GOOD_SAID={};
    nothing added. The owner's rulings of that day: natural but guided, a
    light touch, never hammering, and the person keeps control. So a plain
    say-back may carry one short question from this list, at most once every
-   three replies, never after a reply that asked, never twice the same in a
+   two replies since 20 December (below), never after a reply that asked, never twice the same in a
    conversation, never on a talk act, a vent, Move on, a safety turn or with
    questions off, and never again once the person has pulled away (a no, a
    pass, "I don't know", a short shrug, srcLineDeclined). Every joined line
@@ -89760,11 +89782,17 @@ function srcCuriousIn(q,turn,said,talk,row,quiet){
     read as a question already asked */
  var lastMe=-1; SRC_CHAT.forEach(function(x,i){if(x.w==='me')lastMe=i;});
  var prev=SRC_CHAT.filter(function(x,i){return x.w==='src'&&x!==row&&i<lastMe;});
- if(prev.slice(-2).some(function(x){return /\?/.test(x.q||'');}))return q;
+ /* ONE TURN IN TWO, 20 December, where it was one in three and never
+    within two replies of a question: on the frozen cohort three replies of
+    fifty one asked anything, and the owner's complaint is a CQ that only
+    says him back to himself. Still never straight after a reply that asked,
+    still once each in a conversation, still from this fixed list only, and
+    still dropped the moment he pulls away. */
+ if(prev.slice(-1).some(function(x){return /\?/.test(x.q||'');}))return q;
  /* once the Space has been said every turn after it is listened to */
  if(prev.some(function(x){return x.q===SRC_SPACE;}))return q;
  var asked=prev.filter(function(x){return SRC_CURIOUS.some(function(c){return (x.q||'').indexOf(c)>=0;});}).length;
- if(me.length<3*(asked+1))return q;
+ if(me.length<2*(asked+1))return q;
  /* a no said back is left as it is; the question fits the tense of what was said */
  if(/\b(?:not|never|no longer|don’t|doesn’t|didn’t|won’t|can’t|isn’t|wasn’t)\b/i.test(q))return q;
  var past=/\b(?:was|were|did|had|went|got|told|said|\w{2,}ed)\b/i.test(q);
@@ -90180,11 +90208,20 @@ if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener(
 /* Only a still-current turn with a valid prior utterance grant can wait for
    activation-time negotiation. No grant, new provider, quiet, safety or guided
    mode can cause a send. A bounded hold never replays a reply already delivered. */
-var SRC_STARTUP_WAIT_MS=900;
+/* 400 since 20 December, was 900: a cold first turn now waits here on every
+   visit (the late startupWait in srcPaint), so the hold is the bound on a
+   silence a person hears, and past it the fixed line is the better answer */
+var SRC_STARTUP_WAIT_MS=400;
 function srcModelStartupEligible(turn){
  if(!SRC_MODEL.asking||!SRC_MODEL.probe||!STV.chat)return false;
+ /* while the switch is on and the check is out, the standing yes is not built
+    yet (srcModelDefaultGrant needs the company the check names), so the turn
+    may wait for it; what it may do once the answer lands is decided again,
+    in full, by srcConversationRoute in srcModelStartupWait's finish. A no set
+    inside the page still stops it here. */
  var stored=srcModelStored();
- if(!stored||srcModelConsent(stored,stored.by)!=='yes')return false;
+ if(!stored&&SRC_TALK_MODEL_ENABLED)stored={c:'yes',by:''};
+ else if(!stored||srcModelConsent(stored,stored.by)!=='yes')return false;
  var facts=srcModelRowFacts(turn,null);
  return !srcRecoveryEligible(Object.assign({},facts,{on:true,consent:'yes'}));
 }
@@ -91033,6 +91070,34 @@ function srcPeerStanceSay(t){
   .replace(/\bI\b/g,'you').replace(/(^|\s)i(?=\s)/g,'$1you').replace(/'/g,'’');
  return s.charAt(0).toUpperCase()+s.slice(1)+'.';
 }
+/* NEVER A BARE "YEAH." TO A TURN THAT SAID SOMETHING, 20 December. Every
+   composer above keys off a closed set of verbs and frames, so "I wanted to
+   repair the clock.", "I wanted to say no." and "Now I feel excited about
+   the exhibition." matched none of them and were answered "Yeah.", ten of
+   the fifty one replies in tools/talkbase.js's frozen cohort, which is the
+   owner's "it misses what I say" in its plainest form. This is the last
+   listener before the acknowledgement pool: the turn itself, moved to the
+   second person by srcPeerStanceSay and nothing else, so "You wanted to say
+   no." Where flipping the person would change what the line means it is
+   quoted instead, word for word: a self description on a copula ("I'm
+   worthless" said back as "You're worthless." reads as agreeing, the reason
+   srcPeerStance keeps its own closed lists), anything addressed to "you" or
+   "we", and any sentence that does not start with the person. A question, a
+   quote mark, a line over sixteen words or a safety turn gets nothing here,
+   and the caller still reads the line through srcVetSay and srcLineOk, so
+   every point a said line answers to holds exactly as before. */
+var SRC_PLAIN_MAXW=16;
+function srcPeerPlain(text){
+ var raw=String(text||'').trim().replace(/[.!]+$/,'').replace(/\s+/g,' ');
+ if(!raw||/["“”‘\n\r?:;]/.test(raw)||srcSafe(raw))return '';
+ if(raw.split(' ').length>SRC_PLAIN_MAXW)return '';
+ var t=raw.replace(/^(?:(?:so|well|okay|ok|and|actually|honestly|anyway|um|uh),? )+/i,'').replace(/’/g,"'");
+ if(!t)return '';
+ var quote='I hear you: “'+raw.replace(/'/g,'’')+'”.';
+ if(/\b(?:you|your|yours|yourself|we|us|our|ours)\b/i.test(t))return quote;
+ if(!/^(?:(?:now|then|but|and) )?I\b/i.test(t))return quote;
+ if(/\bI(?:'m| am| was)\s+(?!\w+ing\b)/i.test(t))return quote;
+ return srcPeerStanceSay(t);}
 function srcPeerWhole(text,prior,quiet){
  var raw=String(text||'').trim().replace(/\.$/,'');
  if(!raw||raw.length>180||/["“”‘\n?!:;]/.test(raw))return '';
@@ -91498,6 +91563,11 @@ function srcHeardLines(noAsk){
  if(sp&&!done.some(function(r){return r.sp===key;})){
   var line=srcMirror(srcQuote([sp.words]));
   if(srcVetSay(line,{text:t,ledger:evLedger(t,[],{})},null).ok)out.push(line);}
+ /* and failing every listener above, the turn itself said back, so the
+    acknowledgement pool is never the whole answer to words (srcPeerPlain) */
+ var plain=!out.length&&t?srcPeerPlain(t):'', plainKey=plain?'plain|'+plain.toLowerCase():'';
+ if(plain&&!done.some(function(r){return r.sp===plainKey;})&&srcVetSay(plain,{text:t,ledger:evLedger(t,[],{})},null).ok)
+  return {lines:[plain].concat(SRC_HEARD),sp:plainKey};
  var pool=SRC_HEARD.slice();
  return {lines:out.concat(pool), sp:out.length?key:''};}
 /* A TURN THAT IS ABOUT THE CONVERSATION, round SK, read by srcIntent in
@@ -94862,7 +94932,11 @@ function srcMicDoor(v){
  if(srcSafe(t))return true;
  if(srcNoise(t))return false;
  var line=SRC_VOICE.said;
- if(line&&(!SRC_VOICE.endAt||performance.now()-SRC_VOICE.endAt<SRC_ECHO_MS)&&srcEcho(t,line))return false;
+ /* the person's own last turn goes in with the line, 20 December: the
+    line says it back, and their saying it again is theirs (srcEcho) */
+ var me='';
+ for(var i=SRC_CHAT.length-1;i>=0;i--)if(SRC_CHAT[i].w==='me'){me=SRC_CHAT[i].t||'';break;}
+ if(line&&(!SRC_VOICE.endAt||performance.now()-SRC_VOICE.endAt<SRC_ECHO_MS)&&srcEcho(t,line,me))return false;
  return true;}
 function stHush(on){
  if(on){ clearTimeout(SRC_VOICE.tail); SRC_VOICE.tail=0;
@@ -144516,5 +144590,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010973459"></div>
+<div id="eof" hidden data-len="010978906"></div>
 </body></html>

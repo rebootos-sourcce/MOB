@@ -118,6 +118,10 @@ async function open(browser){
    for(const t of ['Work was rough today.','I was shaking the whole time but I did the presentation anyway.',
     'I was scared again but I spoke up in the meeting anyway.','My sister called last night.']){
     srcTurnCommit(t); render(); await new Promise(r=>setTimeout(r,60));
+    /* a first turn on a cold page waits for the talk capability check, up to
+       SRC_STARTUP_WAIT_MS (20 December, ui/storyui.js), and shows nothing
+       while it does; the line is read once the turn has settled */
+    for(let i=0;i<40&&SRC_CHAT.some(x=>x.mp);i++)await new Promise(r=>setTimeout(r,50));
     const rows=SRC_CHAT.filter(x=>x.w==='src'), q=rows.length?rows[rows.length-1].q:'';
     out.push({t:t, q:q, live:(document.getElementById('srcsay')||{}).textContent||''});}
    const ctx=srcTalkCtx({passed:false,last:''});

@@ -1163,6 +1163,43 @@ const door = p => p.evaluate(sel => document.querySelectorAll(sel).length, DOOR)
     await q.cx.close();
   }
 
+  /* 20 December, live readback on main bd139c7 with replies on: on a cold page
+     the first turn, typed or spoken, took the fixed device line, because the
+     capability check was asked by the send itself, after the send had been
+     decided, and, while it was out,
+     the standing yes of the pause could not be built (srcModelDefaultGrant
+     needs the company the check names), so the turn was not let wait for it.
+     The check is held here until the test lets it go, so the turn is decided
+     while it is out. Fails on the page from before this date: the turn is
+     answered from the device and the written reply never asked for. */
+  console.log('\n=== COLD PAGE: the first turn waits briefly for the capability check, never the fixed line ===');
+  {
+    const caps={version:2,apiRevision:'talk-capabilities-1',v1:{state:'ready'},v2:{state:'ready'},identityVersion:'source-identity-1',conversationRevision:'conversation-recovery-1',provider:'Anthropic',model:'mock-model'};
+    const WRIT='I cannot tell why that happened.';
+    const st={on:true,recovery:true,paused:true,probe:{status:200,body:caps},reply:{status:200,body:{version:2,identityVersion:'source-identity-1',conversationRevision:'conversation-recovery-1',requestId:'550e8400-e29b-41d4-a716-446655440000',text:WRIT,act:'question',left:41}}};
+    const cx=await browser.newContext({viewport:{width:1600,height:1000}});
+    await serve(cx,st); cx.__served=true;
+    /* registered after serve, so it runs first; it counts the check and, while
+       held, keeps it out until the test lets it go, then hands on to serve */
+    let asked=0, hold=null;
+    await cx.route(/\/v2\/talk\/capabilities$/,async route=>{if(route.request().method()==='GET')asked++;if(hold)await hold;return route.fallback();});
+    const p=await cx.newPage(); p.errs=[]; p.on('pageerror',e=>p.errs.push(String(e&&e.message||e)));
+    await p.goto(FILE,{waitUntil:'load'}); await booted(p);
+    ok(asked===0,'nothing is asked of the server while nobody has typed or pressed anything (design.js gate 7): '+asked);
+    /* the first turn of the visit, typed, while the check it starts is held */
+    let release; hold=new Promise(r=>{release=r;});
+    const held=await p.evaluate(()=>{setTab(TAB.STORY);render();if(!STV.typed)stType();
+      const pre={asking:SRC_MODEL.asking,state:SRC_MODEL.state};
+      srcTurnCommit('Why did that happen?');const r=SRC_CHAT[SRC_CHAT.length-1];return {ok:!!(r&&r.w==='src'&&r.mStartup&&r.mp),pre,row:r&&{w:r.w,q:r.q,mStartup:!!r.mStartup,mp:!!r.mp}};});
+    await p.waitForTimeout(120); release();
+    ok(held.ok&&asked===1,'the first turn asks the check and waits for it, a short bounded time, instead of taking the fixed line: '+JSON.stringify(held)+', asked '+asked);
+    await p.waitForFunction(()=>!SRC_MODEL.asking&&!SRC_CHAT.some(r=>r.mp),null,{timeout:8000}).catch(()=>{});
+    const last=await lastSrc(p);
+    ok(posts(st).length===1&&last&&last.mq===WRIT,'and the first turn on a cold page is the written reply, not the fixed line: '+JSON.stringify({posts:posts(st).length,last}));
+    ok(p.errs.length===0,'no page errors: '+p.errs.join(' | '));
+    await cx.close();
+  }
+
   console.log('\n=== Voice capability freshness and response ordering ===');
   {
     const p=await open(browser,{on:false});
