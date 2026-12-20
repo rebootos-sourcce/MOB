@@ -208,8 +208,20 @@ var NavPour=(function(){
  function pre(){
   if(!on||!cur||anim||RM.matches)return;
   if(cur.sec&&cur.has)makeGhost();}
+ /* NOTHING MOVED, NOTHING MEASURED, 20 December. tabLitPaint runs on every
+    Story render, a spoken turn included, and measure() reads the header's
+    geometry, which forces the whole page to lay out at the moment the
+    acknowledgement is due (talkack, CI 312 and 320 ms against 300). When the
+    lit section and tab are the same elements, still pressed, at rest, there
+    is nothing to draw: attributes only, no layout read. */
+ function same(){
+  if(anim||ghost||!cur||!cur.secEl||!cur.tabEl||bar.style.opacity!=='')return false;
+  return cur.secEl.isConnected&&cur.tabEl.isConnected
+   &&cur.secEl.getAttribute('aria-pressed')==='true'&&cur.tabEl.getAttribute('aria-pressed')==='true'
+   &&top.getAttribute('data-sec')===cur.sec&&cur.tabEl.getAttribute('data-tabk')===cur.tab;}
  function sync(){
   if(!on)return;
+  if(same())return;
   if(anim){var d=anim.B;settle(d);}
   var B=measure();
   if(!cur){settle(B);return;}

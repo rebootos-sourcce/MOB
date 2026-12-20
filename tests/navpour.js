@@ -124,6 +124,12 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   for(const [k,nm] of [[2,'the Field'],[3,'the Body']]){
    const r=await pg.evaluate(async k=>{setTab(k);await new Promise(r=>setTimeout(r,900));const l=document.getElementById('lpanel').getBoundingClientRect(),s=document.getElementById('stage').getBoundingClientRect();return {l:Math.round(l.bottom),s:Math.round(s.bottom)};},k);
    ok(r.l===r.s,'NP7: '+tag+nm+': the left column ends at '+r.l+', the stage at '+r.s);}
+  /* NP9: a repaint that changes nothing reads no layout (a spoken turn re-renders Story and calls sync) */
+  const lay=await pg.evaluate(async()=>{await new Promise(r=>setTimeout(r,900));let n=0;const P=Element.prototype,g=P.getBoundingClientRect,o=Object.getOwnPropertyDescriptor(HTMLElement.prototype,'offsetParent');
+   P.getBoundingClientRect=function(){n++;return g.call(this);};Object.defineProperty(HTMLElement.prototype,'offsetParent',{get(){n++;return o.get.call(this);},configurable:true});
+   try{tabLitPaint();tabLitPaint();}finally{P.getBoundingClientRect=g;Object.defineProperty(HTMLElement.prototype,'offsetParent',o);}
+   return {n,st:NavPour.state()};});
+  ok(lay.n===0,'NP9: '+tag+'a repaint with nothing changed reads no layout, '+lay.n+' reads, '+JSON.stringify(lay.st));
   ok(errs.length===0,'NP: '+tag+'no page errors, '+JSON.stringify(errs));
   await ctx.close();
  }
