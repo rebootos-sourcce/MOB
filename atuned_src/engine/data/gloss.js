@@ -375,12 +375,10 @@ var UNPACK_BASE={
     the rail. Shadow is lawSQ, CQ's own complement, the other end of the
     coherence pair; the two heads name the rail's two families, a pair read
     from its centre and an amount read from none. */
- 'rail:shadow':'Shadow, on this line, is the part of the laws your answers leave out, which is always 100 less CQ.',
- /* 1 December, the same end renamed DQ on his note (ui/ui.js says why the
-    figure did not move with the word). Only the rail's pair reads this:
-    every other DQ in the product is 'dq' above, the charge on every
-    address. */
- 'rail:dq':'DQ, on this line, is the part of the laws your answers leave out, which is always 100 less CQ.',
+ 'rail:shadow':'Shadow, on this line, is the rest of the line after your coherence. It is not your DQ, which is read off the charge on your addresses.',
+ /* 'rail:dq' is gone, 20 December: it told the person DQ is always 100 less
+    CQ, which the ruling on DQ refuses. The pair's far end is Shadow above,
+    and every DQ in the product is 'dq', the charge on every address. */
  'rail:where you lean':'Each pair is one reading, where the line down the middle is 50 and 50 and the mark is where you sit.',
  'rail:how much':'Each is one reading, from none of it at the left end to all of it at the right.',
  /* 21 November, the Avatar page's Energy card (ui/avdials.js). The head of

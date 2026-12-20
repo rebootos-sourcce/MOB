@@ -1417,23 +1417,26 @@ function render(){
     and rbPullSeg in ui/component.js). */
  (function(){
   var cr0=r.unread?null:cqRange(r.CQ), half=cr0?(cr0.hi-cr0.lo)/2:0;
-  var read=!r.unread&&r.lawSQ!==null&&r.lawSQ!==undefined;
+  var read=!r.unread&&cqSuff(r).show;
   var wait=r.unread?'Not read yet.':'Coherence is still filling, so it has no shadow to set against yet.';
   var spec={read:read, whole:true,
    L:{nm:'CQ',ic:'cq',c:'var(--accent)',v:read?r.CQ:0,q:'cq',fk:'laws',kind:'cq',
     sw:read&&half>0.05?function(t){return rbDrift(t)*half;}:null,
     note:read?'The pale band is the range your coherence swings in, the faint mark moves through it, and the solid mark is where it stands now.':wait},
-   /* THE OTHER END SAYS DQ, 1 December, his note on screenshot 117: where
-      the rail labels one side CQ, the opposite side reads DQ. A word moved
-      and no figure did: the end is still drawn to lawSQ, 100 less CQ,
-      because rbPair draws one lean and not two amounts (the 15 November
-      note above says why that is a rebuild and not a label). So this DQ is
-      not r.DQ, the charge on every address: on Marcus the end reads 38 where
-      r.DQ is 11. Its meaning on this line is its own gloss entry,
-      'rail:dq', reached on hover and tap, and the row that printed r.DQ
-      under it is gone (the next block says why), so no second DQ on this
-      rail prints a different number beside it. */
-   R:{nm:'DQ',ic:'shadow',c:seatCol('Root'),v:read?r.lawSQ:0,q:'cq',fk:'laws',kind:'lawsq',
+   /* THE OTHER END IS SHADOW, NOT DQ, 20 December, the coherence audit. It
+      read DQ from 1 December (his note on screenshot 117) while drawing 100
+      less CQ, because rbPair draws one lean and not two amounts (the
+      15 November note above says why that is a rebuild and not a label).
+      DQ is the charge on every address over 1120 and is never 100 less CQ
+      (DECISIONS.md, "DQ is a total shadow"): on Marcus this end read 38
+      where r.DQ is 11, and on Rosa it read 40 where r.DQ is 0, and the
+      rail ring beside it printed the real one under the same two letters.
+      So the end carries the word the line already had, Shadow, with its own
+      gloss entry 'rail:shadow', and says what it is: the rest of the line
+      after coherence. The value is the line's own complement, 100 less the
+      left end, taken here and no longer read off r.lawSQ, which has no
+      reader left on any surface (tests/cqunified.js holds that). */
+   R:{nm:'Shadow',ic:'shadow',c:seatCol('Root'),v:read?Math.max(0,Math.min(100,100-r.CQ)):0,q:'cq',fk:'laws',kind:'lawsq',
     note:read?pullSay(r):wait},
    band:read&&half>0.05?[cr0.lo,cr0.hi]:null,
    /* THE BATTLE, DRAWN. The 15 November note above left this open; it is

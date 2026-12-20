@@ -686,7 +686,7 @@ function runCoreDrill(){
     Field's key draws), so nobody reads 62 without its plus or minus. */
  var h='<div class="pm-eye">The core</div>'
   +'<div class="ad-nm">'+(r.unread?'not read yet'
-    :'CQ '+fmtPct('cq',r.CQ)+', '+tierSay(r).toLowerCase())+'</div>'
+    :cqText(r,function(v){return 'CQ '+fmtPct('cq',v)+', '+tierSay(r).toLowerCase();}))+'</div>'
   +coreRangeSay(r)
   +'<div class="pm-eye">What coherence is</div><p class="ad-p">'
   +'Coherence is the alignment between the world around you, what arrives from '

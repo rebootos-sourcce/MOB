@@ -383,6 +383,20 @@ function cqSuff(r){
  if(r&&r.complete===true)return {show:true, k:'read', word:null, answered:n, of:of};
  var k=n<=0?'none':(n*2<of?'few':'near');
  return {show:false, k:k, word:CQ_SUFF[k], answered:n, of:of};}
+/* ONE DOOR TO THE FIGURE, 20 December, the coherence audit. cqSuff held the
+   ring, the wheel, the core tile and the arc to the last law, and six more
+   surfaces (the profile sheet, the ritual page, the character dial, the core
+   drill, the practitioner rail and the talk context) read r.CQ straight, so
+   one law answered at 10 showed 5 there while the ring said Not enough yet.
+   cqFigure is the number or null: null until every law is in, which is the
+   rule cqSuff already states, so no second copy of it can drift. cqText is the
+   same door for a surface that prints a string: f turns the number into its
+   text, and the sufficiency word stands in until there is a number. Pure. */
+function cqFigure(r){
+ return (cqSuff(r).show&&typeof r.CQ==='number'&&isFinite(r.CQ))?r.CQ:null;}
+function cqText(r,f){
+ var v=cqFigure(r);
+ return v===null?(cqSuff(r).word||CQ_SUFF.few):f(v);}
 /* WHAT A RELEASE WRITES INTO THE LAWS. keys are the patterns of new ground the
    meter has just recorded, so a rerun passes none and moves nothing. Each key's
    address names a seat, and every answered law at that seat counts them. A law
