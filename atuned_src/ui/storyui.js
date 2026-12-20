@@ -3324,7 +3324,17 @@ function srcPaint(){
   /* A turn that may leave is sent first and spoken when its reply lands.
      Talk activation can warm the capability check; typed-only sessions still
      discover it on the first committed turn. */
-  if(fresh&&STV.chat)srcModelProbe();
+  /* AND A TURN THAT STARTED THE CHECK MAY WAIT FOR IT, 20 December, the live
+     readback on main bd139c7 with replies on: startupWait above was decided
+     before this line asked the check, so on a cold page (typed, or spoken
+     before Talk's own check came back) the first turn was never let wait
+     and took the fixed device line; only later turns were written. Asked
+     again here, once the check is out, so the turn waits for it,
+     SRC_STARTUP_WAIT_MS at most (srcModelStartupWait). Not asked at load,
+     which was the ask: design.js gate 7 and safepage.js hold that nothing
+     leaves the device before a person sends or presses something. A walk
+     question logged above is logged once (srcLog keeps one row per key). */
+  if(fresh&&STV.chat){srcModelProbe(); if(!startupWait&&!(recoveryPlan&&recoveryPlan.modelEligible))startupWait=srcModelStartupEligible(turn);}
   var modelPlan=recoveryPlan||srcConversationRoute('journal','',{facts:srcModelRowFacts(turn,cur)});
   var toModel=fresh&&(modelPlan.modelEligible&&srcModelAsk(cur,modelPlan.recovery?modelPlan.act:srcModelKindRow(turn,cur),turn,modelPlan)||startupWait&&srcModelStartupWait(cur,turn));
   if(fresh&&!toModel&&(startupWait||recoveryPlan&&recoveryPlan.modelEligible)&&turn.move==='ask')srcLog(turn.why,turn.seat);
@@ -4413,11 +4423,20 @@ if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener(
 /* Only a still-current turn with a valid prior utterance grant can wait for
    activation-time negotiation. No grant, new provider, quiet, safety or guided
    mode can cause a send. A bounded hold never replays a reply already delivered. */
-var SRC_STARTUP_WAIT_MS=900;
+/* 400 since 20 December, was 900: a cold first turn now waits here on every
+   visit (the late startupWait in srcPaint), so the hold is the bound on a
+   silence a person hears, and past it the fixed line is the better answer */
+var SRC_STARTUP_WAIT_MS=400;
 function srcModelStartupEligible(turn){
  if(!SRC_MODEL.asking||!SRC_MODEL.probe||!STV.chat)return false;
+ /* while the switch is on and the check is out, the standing yes is not built
+    yet (srcModelDefaultGrant needs the company the check names), so the turn
+    may wait for it; what it may do once the answer lands is decided again,
+    in full, by srcConversationRoute in srcModelStartupWait's finish. A no set
+    inside the page still stops it here. */
  var stored=srcModelStored();
- if(!stored||srcModelConsent(stored,stored.by)!=='yes')return false;
+ if(!stored&&SRC_TALK_MODEL_ENABLED)stored={c:'yes',by:''};
+ else if(!stored||srcModelConsent(stored,stored.by)!=='yes')return false;
  var facts=srcModelRowFacts(turn,null);
  return !srcRecoveryEligible(Object.assign({},facts,{on:true,consent:'yes'}));
 }
