@@ -289,6 +289,13 @@ jobs:
       # adapter, and the sufficiency words on the CQ ring. Node only.
       - name: CQX, SeekQ, the trace proposal and the ring's sufficiency words
         run: node tests/cqx.js 2>&1 | tee "$RUNNER_TEMP/gates/cqx.log"
+      # 20 December, his words: "Whatever you have selected is the parent,
+      # and it does all the children down." engine/cascade.js, the one
+      # children function for every level, held to the root, down only and
+      # heaviest first over the roster, after failing today's upward chain on
+      # 3rd Eye first. Node only, against the engine just built.
+      - name: the cascade, parent to child only
+        run: node tests/cascade.js 2>&1 | tee "$RUNNER_TEMP/gates/cascade.log"
       # Stage 5 of the Source AI Companion plan, 4 December: one check on
       # every Source AI line (srcVetLine, engine/qcheck.js). Every known bad
       # line held by its own rule, every target line passed, every composed
