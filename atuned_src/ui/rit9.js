@@ -846,4 +846,12 @@ function rit9Css(){
   '.r9-add{background:#1B1714;border:0;color:#fff}',
   '.r9-add svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2}'
  ].join('\n');
+ /* THE RAILS AT 1920, 20 December (the block "THE RAILS AND THE HEADER AT 1920" in shell/head.html says why): every font
+    size this sheet draws in a rail is written again as its own size times --tk, the type factor, scoped to the two rails so the
+    room in the middle keeps its own. Read off the rules above, so a size changed there is followed here. */
+ var tk=[], re=/(?<=^|[{}])\s*([^{}@][^{}]*)\{([^{}]*?font-size:calc\(([\d.]+)\*var\(--f-u,1px\)\)[^{}]*)\}/g, mm;
+ while((mm=re.exec(s.textContent))){
+  var sels=mm[1].split(',').map(function(x){x=x.trim(); var lead=/^((?:body[^\s>+~]*\s+)*)(.*)$/.exec(x); return lead[1]+':is(#lpanel,#rpanel) '+lead[2];}).join(',');
+  tk.push(sels+'{font-size:calc('+mm[3]+'*var(--f-u,1px)*var(--tk,1))'+(/font-size:[^;}]*!important/.test(mm[2])?'!important':'')+'}');}
+ s.textContent+='\n'+tk.join('\n');
  document.head.appendChild(s);}

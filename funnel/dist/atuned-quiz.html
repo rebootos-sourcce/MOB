@@ -13,7 +13,7 @@
    app's own stylesheet. The funnel and the app have to look like one
    product, and a palette copied by hand is correct on the day it is copied
    and wrong afterwards. Change a value in head.html and run the tool.
-   85 tokens. */
+   86 tokens. */
 :root{
  /* THE SURFACE RAMP WAS NARROWER THAN A PRINTING TOLERANCE.
 
@@ -172,10 +172,16 @@
     are drawn at their real pixel size at every width, and a bigger window
     shows more of the page. --rk is the one factor, written by the script at
     the foot of this head from the window's own width: 1 at 1440 or under,
-    1.12 at 1920 or over, linear between so nothing jumps. It multiplies the
-    two rail widths only (336 each at 1920); the centre takes every remaining
-    pixel, 1168 at 1920, and the menu keeps to the centre's left edge. */
+    1.2333 at 1920 or over, linear between so nothing jumps. It multiplies the
+    two rail widths only (370 each at 1920, the owner's 20 December order, 10 per
+    cent over the 336 before it); the centre takes every remaining pixel, 1100
+    at 1920 (x 410), and the menu keeps to the centre's left edge. --tk is the
+    type factor beside it, 1 at 1440 or under and 1.07 at 1920 or over, linear
+    between: the rails' and the header's own font sizes and icons are written
+    as a size times --tk (the block at the foot of this style, "THE RAILS AND THE
+    HEADER AT 1920"), so a bigger window draws them bigger at their real pixels. */
  --rk:1;
+ --tk:1;
  --f-u:clamp(.8px,calc(100vw / 1440),1px);
  --f-v:1px;
  /* EVERY LENGTH IS ROUNDED TO A WHOLE PIXEL. Unrounded, 1600 wide made the

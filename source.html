@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v120 fe16d27 2026-12-20 15:15"><head><meta charset="utf-8">
+<html lang="en" data-build="v121 95dbf65 2026-12-20 16:04"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -216,10 +216,16 @@ font-display:swap;src:url(data:font/woff2;base64,d09GMgABAAAAAHn0ABQAAAAA+5wAAHm
     are drawn at their real pixel size at every width, and a bigger window
     shows more of the page. --rk is the one factor, written by the script at
     the foot of this head from the window's own width: 1 at 1440 or under,
-    1.12 at 1920 or over, linear between so nothing jumps. It multiplies the
-    two rail widths only (336 each at 1920); the centre takes every remaining
-    pixel, 1168 at 1920, and the menu keeps to the centre's left edge. */
+    1.2333 at 1920 or over, linear between so nothing jumps. It multiplies the
+    two rail widths only (370 each at 1920, the owner's 20 December order, 10 per
+    cent over the 336 before it); the centre takes every remaining pixel, 1100
+    at 1920 (x 410), and the menu keeps to the centre's left edge. --tk is the
+    type factor beside it, 1 at 1440 or under and 1.07 at 1920 or over, linear
+    between: the rails' and the header's own font sizes and icons are written
+    as a size times --tk (the block at the foot of this style, "THE RAILS AND THE
+    HEADER AT 1920"), so a bigger window draws them bigger at their real pixels. */
  --rk:1;
+ --tk:1;
  --f-u:clamp(.8px,calc(100vw / 1440),1px);
  --f-v:1px;
  /* EVERY LENGTH IS ROUNDED TO A WHOLE PIXEL. Unrounded, 1600 wide made the
@@ -14101,7 +14107,14 @@ html body.snow #lpanel{background:#FFFFFF!important}
 @media (min-width:1181px){
  html body.tab-field:not(.lshut) #lpanel>#fdock{flex:1 1 auto;min-height:0}
  html body.tab-field:not(.lshut) #fdock>#frows{flex:1 1 auto}
- html body.tab-field:not(.lshut) #frows>.fr-s{flex:1 1 auto;justify-content:space-between}
+ html body.tab-field:not(.lshut) #frows>.fr-s{flex:1 1 auto;display:flex;flex-direction:column;justify-content:space-between}
+ /* SYMMETRICAL TOP TO BOTTOM, 20 December: the free height is shared by the first three groups and each spreads its own rows over it,
+    the divider has the same 13 above it as below, and the last group (Flow and its swatches) is its own height and sits on the
+    rail's foot with the same 2 under it as the header has over it (the header's box starts 2 under the plate's top), so no blank
+    band is left under Flow. */
+ html body.tab-field:not(.lshut) #frows>.fr-s:not(:last-child){padding-bottom:13px}
+ html body.tab-field:not(.lshut) #frows>.fr-s.fr-fl{flex:0 0 auto;justify-content:flex-start}
+ html body.tab-field:not(.lshut) #lpanel{padding-bottom:2px!important;box-sizing:border-box}
  html body.tab-energy:not(.lshut) #bmlrail{display:flex;flex-direction:column;flex:1 0 auto}
  html body.tab-energy:not(.lshut) #bmlrail>#bmregs{flex:1 1 auto;align-content:space-between}
 }
@@ -14222,17 +14235,243 @@ html body:is(.tab-field,.tab-energy) #rpanel .ihz-g,html body:is(.tab-field,.tab
 html body:is(.tab-field,.tab-energy) #rpanel .seaq{font-size:10px;line-height:16px}
 html body:is(.tab-field,.tab-energy) #rpanel .seaq b{font-size:13.5px}
 }
+
+/* ============================================================
+   THE RAILS AND THE HEADER AT 1920, 20 December, his order: "icons and fonts on both
+   rails and the top nav up 7 per cent at 1920." --tk is 1 at 1440 or under and 1.07 at
+   1920 or over (the script at the foot). Every font size and every square icon the two
+   rails and the header draw is written here again as its own size times --tk, so the
+   labels, the menu icons and the Hz and SeaQ pills keep their proportions to each other
+   and nothing else moves: no zoom, no scale, the same box for every row, no copy changed.
+   Each rule is the original's own selector, one id heavier and scoped to the rails and the
+   header, in the original's own order, so a rule that beat another still does. Line
+   heights, boxes and rings (the orbs' arcs, the dials) are left at their pixels, and so are the
+   Body's region cells, a 44 pixel tap box that holds a name and has no room for a larger one.
+   ============================================================ */
+:is(#lpanel,#rpanel,.top) .brand{font-size:calc(18px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .brand .bs{font-size:calc(8.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .vt{font-size:calc(14px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .tabtop{font-size:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .secb{font-size:calc(15px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .srch-q{font-size:calc(14px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .seg button{font-size:calc(13.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .gbtn .chev{width:calc(12px * var(--tk));height:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .gmenu-hd{font-size:calc(11px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .btn{font-size:calc(14px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .pm-eye{font-size:calc(11px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .sp-hd{font-size:calc(11px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .sub{font-size:calc(11px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .tier1{font-size:calc(11px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .cr.sm .v{font-size:calc(11.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .lb svg{width:calc(20px * var(--tk));height:calc(20px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .fb-gl svg{width:calc(18px * var(--tk));height:calc(18px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .fb-nm{font-size:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rb-orbs .fb-gl .rb-ic{width:calc(18px * var(--tk));height:calc(18px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rb-orbs .fb-nm{font-size:calc(11px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .fdock .rb-orbs .fb-gl .rb-ic{width:calc(30px * var(--tk));height:calc(30px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rb-n{font-size:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rb-ic{width:calc(18px * var(--tk));height:calc(18px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rb-v{font-size:calc(14px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rb-seats{font-size:calc(11px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rb-d{font-size:calc(11px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .kb{font-size:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .lsec-hd{font-size:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .lsec-ic{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rs-note{font-size:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rs-g .rs-ic{width:calc(17px * var(--tk));height:calc(17px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rs-t b{font-size:calc(15px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rs-t em{font-size:calc(12.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rs-seg .rs-ic{width:calc(13px * var(--tk));height:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rs-say{font-size:calc(13.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rs-chip{font-size:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rs-chip .rs-ic{width:calc(12px * var(--tk));height:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rs-r .rs-ic{width:calc(15px * var(--tk));height:calc(15px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rs-rn{font-size:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rs-rs{font-size:calc(12.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rs-rm{font-size:calc(12.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rblk{font-size:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rootb{font-size:calc(11.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rootb svg{width:calc(19px * var(--tk));height:calc(19px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .cap{font-size:calc(12.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .sp-row{font-size:calc(13.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .sp-k{font-size:calc(11px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .sp-x{font-size:calc(12.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .sp-g{font-size:calc(16px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .sp-hi{width:calc(14px * var(--tk));height:calc(14px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .sp-gi{width:calc(14px * var(--tk));height:calc(14px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .sp-gi{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+:is(#lpanel,#rpanel,.top) #spirit .sp-lm{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+:is(#lpanel,#rpanel,.top) #spirit .sp-tile .sp-gi{width:calc(18px * var(--tk));height:calc(18px * var(--tk))}
+:is(#lpanel,#rpanel,.top) #spirit .sp-sys .sp-hi{width:calc(18px * var(--tk));height:calc(18px * var(--tk))}
+:is(#lpanel,#rpanel,.top) #spirit .sp-tile .sp-g{font-size:calc(19px * var(--tk))}
+:is(#lpanel,#rpanel,.top) #spirit .sp-tn{font-size:calc(11px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .lsec[data-rail="right"][data-sec="you"] .lsec-hd{font-size:calc(16px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .lsec[data-rail="right"][data-sec="you"] .lsec-ic{width:calc(20px * var(--tk));height:calc(20px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ich-b{font-size:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ich-k{font-size:calc(11px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ich-pc{font-size:calc(11px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ins-nm{font-size:calc(15px * var(--tk))}
+:is(#lpanel,#rpanel,.top) #insight .ins-nm{font-size:calc(16px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ins-fg{font-size:calc(15px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ins-rg{font-size:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ins-p{font-size:calc(14px * var(--tk))}
+:is(#lpanel,#rpanel,.top) #insight .ins-p{font-size:calc(17px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ins-pb svg{width:calc(22px * var(--tk));height:calc(22px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .cone-p{font-size:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .cn-sb{font-size:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .cn-gp{font-size:calc(12.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .cn-gmore{font-size:calc(12.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .stk-lh{font-size:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .stk-lh svg{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+:is(#lpanel,#rpanel,.top) select#psel{font-size:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) select#psel optgroup{font-size:calc(12.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .bm-ph{font-size:calc(12.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .bm-ph svg{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .bm-pt svg{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .st-tag{font-size:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .st-ico{font-size:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .st-ico svg{width:calc(18px * var(--tk));height:calc(18px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .st-ed{font-size:calc(16px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .st-pl svg{width:calc(14px * var(--tk));height:calc(14px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .sum-hello{font-size:calc(14px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ss-hd{font-size:calc(14px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ss-ic svg{width:calc(20px * var(--tk));height:calc(20px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ss-g{font-size:calc(18px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ss-k{font-size:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ss-v{font-size:calc(15px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ss-x{font-size:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .nv5 svg{width:calc(15px * var(--tk));height:calc(15px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rel-note{font-size:calc(13.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avd-hd{font-size:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avd-hd svg.rb-ic{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avd-mid svg.rb-ic{width:calc(20px * var(--tk));height:calc(20px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avd-nm{font-size:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avd-v{font-size:calc(14px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .lown-hd{font-size:calc(16px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .cn-nu{font-size:calc(12.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ld-n{font-size:calc(42px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ld-u{font-size:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ld-r{font-size:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ld-mi svg{width:calc(19px * var(--tk));height:calc(19px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ld-mn{font-size:calc(13.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ld-md{font-size:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ld-on{font-size:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ld-next{font-size:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .navth button{font-size:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rb2-n{font-size:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rb2-f .rb-ic{width:calc(13px * var(--tk));height:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rb2-v{font-size:calc(15px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .fdock .rb2-n{font-size:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .fdock .rb2-v{font-size:calc(14px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .aw-k{font-size:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .aw-t{font-size:calc(13.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .cl-rail .fb-gl svg{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .clr-hd{font-size:calc(11px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .clr-mk{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .clr-nm{font-size:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .clr-q{font-size:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .clr-lk{width:calc(12px * var(--tk));height:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .en-pill{font-size:calc(11px * var(--tk))}
+@media (min-width: 1181px){
+html > body .app > .top #psel:not(#_){font-size:calc(14px * var(--tk))}
+html > body .app > .top.navgoo .secb .sn:not(#_){font-size:calc(13px * var(--tk))}
+html > body .app > .top.navgoo .qkb .sn:not(#_){font-size:calc(13px * var(--tk))}
+html > body .app > .top.navgoo .tabtop[data-tabk] .n:not(#_){font-size:calc(13px * var(--tk))}
+html > body .app > .top.navgoo .secb:not(#_){font-size:calc(13px * var(--tk))}
+html > body .app > .top.navgoo .qkb:not(#_){font-size:calc(13px * var(--tk))}
+html > body .app > .top.navgoo .tabtop:not(#_){font-size:calc(13px * var(--tk))}
+}
+:is(#lpanel,#rpanel,.top) .qkb{font-size:calc(15px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .secb svg.gl{width:calc(20px * var(--tk));height:calc(20px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .qkb svg.gl{width:calc(20px * var(--tk));height:calc(20px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .vt svg.gl{width:calc(20px * var(--tk));height:calc(20px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .tabtop svg.gl{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+@media (min-width: 1181px){
+html > body .app > .top .secb .sn:not(#_){font-size:calc(16px * var(--tk))}
+html > body .app > .top .qkb .sn:not(#_){font-size:calc(16px * var(--tk))}
+html > body .app > .top .tabtop .n:not(#_){font-size:calc(16px * var(--tk))}
+}
+@media (min-width: 901px){
+html body:is(.tab-field, .tab-energy) #rpanel > .lsec[data-sec="you"]:not(.ins-chs) > .lsec-hd > span:not(#_){font-size:calc(20px * var(--tk))}
+html body:is(.tab-field, .tab-energy) #rpanel .ihz-g:not(#_){width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+html body:is(.tab-field, .tab-energy) #rpanel .seaq-g:not(#_){width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+html body:is(.tab-field, .tab-energy) #rpanel .seaq:not(#_){font-size:calc(11.5px * var(--tk))}
+html body:is(.tab-field, .tab-energy) #rpanel .seaq b:not(#_){font-size:calc(16px * var(--tk))}
+html body:is(.tab-field, .tab-energy) #rpanel .ins-kl:not(#_){font-size:calc(13px * var(--tk))}
+html body:is(.tab-field, .tab-energy) #rpanel .ins-kl svg:not(#_){width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+html body:is(.tab-field, .tab-energy) #rpanel #insight .ins-nm:not(#_){font-size:calc(28px * var(--tk))!important}
+html body:is(.tab-field, .tab-energy) #rpanel .ins-rn:not(#_){font-size:calc(11px * var(--tk))}
+html body:is(.tab-field, .tab-energy) #rpanel .ins-p:not(#_){font-size:calc(15px * var(--tk))!important}
+html body:is(.tab-field, .tab-energy) #rpanel .ich-h b:not(#_){font-size:calc(11px * var(--tk))}
+html body:is(.tab-field, .tab-energy) #rpanel .ich-h:not(.ich-ph):not(#_)::after{font-size:calc(11px * var(--tk))}
+html body:is(.tab-field, .tab-energy) #rpanel .ich-k:not(#_){font-size:calc(11px * var(--tk))}
+html body:is(.tab-field, .tab-energy) #rpanel .ich-b:not(#_){font-size:calc(13px * var(--tk))}
+html body:is(.tab-field, .tab-energy) #rpanel .ich-nv:not(#_){font-size:calc(11px * var(--tk))}
+html body:is(.tab-field, .tab-energy) #rpanel .ich-nv svg:not(#_){width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+html body:is(.tab-field, .tab-energy) #rpanel .ich-pc:not(#_){font-size:calc(20px * var(--tk))!important}
+html body:is(.tab-field, .tab-energy) #rpanel #rdrill-none:not(#_){font-size:calc(13px * var(--tk))}
+html body.tab-field :is(#lpanel,#rpanel,.top) .fr-h{font-size:calc(11px * var(--tk))}
+html body.tab-field :is(#lpanel,#rpanel,.top) .fr-i svg{width:calc(18px * var(--tk));height:calc(18px * var(--tk))}
+html body.tab-field :is(#lpanel,#rpanel,.top) .fr-v{font-size:calc(14px * var(--tk))}
+html body:is(.tab-field, .tab-energy) #rpanel #insharm:not(#_){font-size:calc(13px * var(--tk))}
+html body:is(.tab-field, .tab-energy) #rpanel #sumhello:not(#_){font-size:calc(13px * var(--tk))}
+html body.tab-field #lpanel > .lsec[data-sec="energetics"] > .lsec-hd:not(#_){font-size:calc(11px * var(--tk))}
+html body.tab-field #lpanel > .lsec[data-sec="energetics"] > .lsec-hd > span:not(#_){font-size:calc(11px * var(--tk))}
+html body.tab-field :is(#lpanel,#rpanel,.top) .fr-h{font-size:calc(11px * var(--tk))}
+html body.tab-field :is(#lpanel,#rpanel,.top) .fr-r{font-size:calc(13px * var(--tk))}
+html body.tab-field :is(#lpanel,#rpanel,.top) .fr-i svg{width:calc(20px * var(--tk));height:calc(20px * var(--tk))}
+html body:is(.tab-field, .tab-energy) #rpanel #insharm:not(#_){font-size:calc(11px * var(--tk))}
+html body:is(.tab-field, .tab-energy) #rpanel #sumhello:not(#_){font-size:calc(11px * var(--tk))}
+html body:is(.tab-field, .tab-energy) #rpanel .ihz-g:not(#_){width:calc(14px * var(--tk));height:calc(14px * var(--tk))}
+html body:is(.tab-field, .tab-energy) #rpanel .seaq-g:not(#_){width:calc(14px * var(--tk));height:calc(14px * var(--tk))}
+html body:is(.tab-field, .tab-energy) #rpanel .seaq:not(#_){font-size:calc(10px * var(--tk))}
+html body:is(.tab-field, .tab-energy) #rpanel .seaq b:not(#_){font-size:calc(13.5px * var(--tk))}
+}
+:is(#lpanel,#rpanel,.top) .avai-hd{font-size:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avai-half{font-size:calc(12.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avai-ic svg{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avai-q{font-size:calc(16px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avai-in{font-size:calc(15px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avrb-t .lsec-ic{width:calc(30px * var(--tk));height:calc(30px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avsm-mk{font-size:calc(15px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avr-gh{font-size:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avr-q{font-size:calc(11px * var(--tk));width:calc(20px * var(--tk));height:calc(20px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avr-t b{font-size:calc(14px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avr-t i{font-size:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avr-none{font-size:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avpot-hd{font-size:calc(14px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avpot-tk{font-size:calc(11px * var(--tk))}
+:is(#lpanel,#rpanel,.top) #avinsp .avm-tabs .avs-sb{font-size:calc(14px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avs-sb{font-size:calc(15px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avh-tsg{font-size:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avh-tsg svg{width:calc(15px * var(--tk));height:calc(15px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avin-rd svg{width:calc(20px * var(--tk));height:calc(20px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avin-t b{font-size:calc(16px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avin-t i{font-size:calc(12.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avin-l{font-size:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avin-n{font-size:calc(18px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avin-go svg{width:calc(18px * var(--tk));height:calc(18px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avs-lab b{font-size:calc(15px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avq-t b{font-size:calc(14px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avq-t i{font-size:calc(12.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rv-ic{width:calc(18px * var(--tk));height:calc(18px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .r9-newc svg{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .r9-chev{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .r9-seaq svg{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .r9-acn svg{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .r9-kept svg{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
 </style>
 <script>
-/* THE RAIL FACTOR, rule 287. --rk is 1 at a window 1440 wide or under, 1.12
-   at 1920 or over, and linear between. It is the only thing here: no zoom, no
+/* THE RAIL FACTOR, rule 287. --rk is 1 at a window 1440 wide or under, 1.2333
+   at 1920 or over (the rails 370), and linear between; --tk, the type factor,
+   is 1 to 1.07 over the same run. They are the only things here: no zoom, no
    scale. atuDpr is the one place a canvas asks how many backing pixels one of
    its CSS pixels needs: the device's own ratio, capped as each canvas always
    was, so a dense screen gets a sharp drawing of the box's real size. */
 (function(){try{
  var W=window,root=document.documentElement,RK=0;
- var set=function(){var k=1+.12*Math.max(0,Math.min(1,(W.innerWidth-1440)/480)); k=Math.round(k*10000)/10000;
-  if(k!==RK){RK=k; root.style.setProperty('--rk',String(k));}};
+ var set=function(){var t=Math.max(0,Math.min(1,(W.innerWidth-1440)/480)), k=1+(370/300-1)*t; k=Math.round(k*10000)/10000;
+  if(k!==RK){RK=k; root.style.setProperty('--rk',String(k)); root.style.setProperty('--tk',String(Math.round((1+.07*t)*10000)/10000));}};
  set(); W.addEventListener('resize',set,true);
  W.atuDpr=function(cap,lo){var d=W.devicePixelRatio||1; if(cap)d=Math.min(cap,d); if(lo)d=Math.max(lo,d); return d;};
 }catch(e){}})();
@@ -118927,6 +119166,14 @@ function rit9Css(){
   '.r9-add{background:#1B1714;border:0;color:#fff}',
   '.r9-add svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2}'
  ].join('\n');
+ /* THE RAILS AT 1920, 20 December (the block "THE RAILS AND THE HEADER AT 1920" in shell/head.html says why): every font
+    size this sheet draws in a rail is written again as its own size times --tk, the type factor, scoped to the two rails so the
+    room in the middle keeps its own. Read off the rules above, so a size changed there is followed here. */
+ var tk=[], re=/(?<=^|[{}])\s*([^{}@][^{}]*)\{([^{}]*?font-size:calc\(([\d.]+)\*var\(--f-u,1px\)\)[^{}]*)\}/g, mm;
+ while((mm=re.exec(s.textContent))){
+  var sels=mm[1].split(',').map(function(x){x=x.trim(); var lead=/^((?:body[^\s>+~]*\s+)*)(.*)$/.exec(x); return lead[1]+':is(#lpanel,#rpanel) '+lead[2];}).join(',');
+  tk.push(sels+'{font-size:calc('+mm[3]+'*var(--f-u,1px)*var(--tk,1))'+(/font-size:[^;}]*!important/.test(mm[2])?'!important':'')+'}');}
+ s.textContent+='\n'+tk.join('\n');
  document.head.appendChild(s);}
 
 try{window.__at&&window.__at('ui/rit9.js');}catch(e){}
@@ -145647,5 +145894,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011067115"></div>
+<div id="eof" hidden data-len="011087572"></div>
 </body></html>
