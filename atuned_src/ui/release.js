@@ -3121,6 +3121,8 @@ function relPopCss(){return [
  '.rel-card #relft::before{content:"";position:absolute;left:119px;top:-18px;width:560px;height:1px;background:rgba(27,23,20,.12)}',
  '.rel-cr .rel-cr-i{padding:8px 139px;width:100%;box-sizing:border-box}',
  '.rel-cr .rel-cr-t.src-ai,.rel-cr .rel-cr-t{font-style:normal}',
+ /* THE COMP HAS NO MARK BEFORE A LINE: its lines are centred text only (release4). The Source AI ring stays in the markup for the line's record and is not drawn in the pop-up. */
+ '.rel-cr .rel-cr-t .src-mk{display:none!important}',
  '.rel-cr .rel-cr-i[data-d="0"]{font-size:var(--curfs,24px);line-height:1.3334;font-weight:500;color:#1B1714}',
  '.rel-cr .rel-cr-i[data-d="1"]{font-size:17px;line-height:24px;opacity:1;color:rgba(27,23,20,.36)}',
  '.rel-cr .rel-cr-i[data-d="2"],.rel-cr .rel-cr-i[data-d="3"]{opacity:0}',

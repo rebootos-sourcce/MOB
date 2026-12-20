@@ -164,6 +164,8 @@ const LINES=['Find a place calm and quiet.',
   ok(r5.disc&&r5.disc[0]===48&&r5.disc[1]===48&&r5.discBg==='rgb(209, 71, 67)','the recycle disc beside the line being read is red, 48 px as in the comp: '+JSON.stringify([r5.disc,r5.discBg]));
   ok(r5.lanes===4&&r5.laneW.every(w=>w===10)&&r5.rails.join('|')==='Release|Reframe','four lanes, 10 px, Release and Reframe: '+JSON.stringify([r5.lanes,r5.laneW,r5.rails]));
   ok(r5.q&&/impaired|open|blocked|heavily|moderately/.test(r5.addr||''),'the address row has its ? and the nerve state in words: '+r5.addr);
+  const mk=await ev(page,()=>{var m=[].slice.call(document.querySelectorAll('#relcarl .rel-cr-i .src-mk')); return {n:m.length,shown:m.filter(function(e){var r=e.getBoundingClientRect();return r.width>0||getComputedStyle(e).display!=='none';}).length,fw:getComputedStyle(document.querySelector('#relcarl .rel-cr-i[data-d="0"]')).fontWeight};});
+  ok(mk.shown===0&&mk.fw==='500','no mark is drawn before a line (the comp has none) and the line being said is weight 500: '+JSON.stringify(mk));
   ok(/^\d+:\d\d$/.test(r5.clock[0]||'')&&/^\d+:\d\d$/.test(r5.clock[1]||''),'the dial row reads the time run and the time left: '+JSON.stringify(r5.clock));
 
   await ev(page,()=>{var i=RUN.plan.findIndex(function(k){return /truth/.test(k);});RUN.idx=i;RUN.pass=3;relRender();}); await page.waitForTimeout(500);
