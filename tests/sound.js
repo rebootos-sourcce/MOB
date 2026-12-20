@@ -1221,7 +1221,7 @@ async function atmGate(browser,FILE,ok,booted){
   ['Radio','<button type="button" role="radio">r</button>','click'],
   ['Chip','<button type="button" aria-pressed="false" class="chip">c</button>','click-light'],
   ['Section header','<button type="button" class="lsec-hd">h</button>','click-light'],
-  ['List row','<button type="button" class="kb-row">r</button>','click-light'],
+  ['List row','<div role="button" class="kbx-r1">r</div>','click-light'],
   ['Button','<button type="button">b</button>','click'],
   ['Link','<a href="#atmx">l</a>','click'],
   ['Menu item','<button type="button" role="menuitem">m</button>','click']];

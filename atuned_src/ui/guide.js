@@ -284,28 +284,20 @@ var GUIDE={
    say:'The 21 laws, each sized by how closely you keep it.'},
   {q:'#rec', ic:'archive', nm:'The record',
    say:'How far you have moved between readings. It needs two snapshots.'}].concat(GD_RAIL)},
- /* KNOWLEDGE BASE: the table (kbtFormula, kbtRail, ui/kbtable.js) over the
-    seat browser (kbRender, ui/knowledge.js). No count is written into a
-    say: the table's size is HARM's and grows. */
+ /* KNOWLEDGE BASE: the rail, the white card and the Videos plate
+    (ui/kbtable.js). No count is written into a say: the rail's size is
+    HARM's and grows. */
  know:{nm:'Knowledge base', rows:[
-  {q:'#kbt .kbt-f', ic:'law', nm:'The coherence formula',
-   say:'How the laws add up to your coherence, beside the Coherence tile. Press it to read the formula.'},
-  {q:'#kbt .kbt-laws', ic:'tiles', nm:'Universal laws',
-   say:'Every universal law, one tile each, a row for each family. Each tile opens its law.'},
-  {q:'#know .kbt-hello', ic:'ai', nm:'Talk to Source AI',
-   say:'Opens Source AI on Discover, where you speak and she answers.'},
-  {q:'#kbtrail', ic:'insight', nm:'Reading',
-   say:'Whatever you press on the table, in full.'},
-  {q:'#kbq', ic:'search', nm:'Search',
-   say:'Search everything in the knowledge base.'},
-  {q:'#know .kb-sw', ic:'sort', nm:'In order, By weight',
-   say:'Lay the entries out in order, or heaviest in your field first.'},
-  {q:'#know .kbs-map', ic:'seats', nm:'Seven points',
-   say:'Crown to root. A point, pressed, shows only what sits at it.'},
-  {q:'#know .kb-strip', ic:'layers', nm:'By kind',
-   say:'One kind across all seven points, with how many it holds.'},
-  {q:'#know .kbs-body', ic:'book', nm:'Entries',
-   say:'Every entry under its point. Each one opens in full.'}]},
+  {q:'#kbx .kbx-f', ic:'law', nm:'The coherence formula',
+   say:'How the laws add up to your coherence. Press it to read the formula.'},
+  {q:'#kbx .kbx-top', ic:'tiles', nm:'Coherence and Meta-Awareness',
+   say:'The two the others point at: where the system is heading, and the state with nothing blocking it.'},
+  {q:'#kbx .kbx-s', ic:'layers', nm:'The laws, by family',
+   say:'Every law, stacked in order. Press a family to unfurl its laws and fold the one that was open.'},
+  {q:'#kbxc', ic:'book', nm:'The text',
+   say:'What the law says, its opposite and its practice, in the book\u2019s own words.'},
+  {q:'#kbxr', ic:'insight', nm:'Videos',
+   say:'The film of whatever is open. Pressing it opens its place; the films are still to be made.'}]},
  /* INTAKE, the questions on a page of their own (#iqp, which borrows #iqbody
     from ui/intakeui.js: iqHeroHtml, iqPathRail, iqWho, the three extra
     blocks and the hand sliders). Scoped to #iqp, because the Avatar's menu
