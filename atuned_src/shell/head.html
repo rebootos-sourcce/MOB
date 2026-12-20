@@ -612,7 +612,7 @@ body.flat{
 body.flat .stage,body.flat #emap,body.flat #masksview,body.flat :is(#cone,#cnen){background:#0A0B0E}
 body.flat *{box-shadow:none!important;backdrop-filter:none!important;
  -webkit-backdrop-filter:none!important}
-body.flat .panel,body.flat .glass,body.flat .set-sec,body.flat .kb-gloss,
+body.flat .panel,body.flat .glass,body.flat .set-sec,
 body.flat .s-readbox,body.flat .s-out{background:var(--panel);
  border:1px solid var(--edge)}
 body.flat #bgaura{opacity:.22}
@@ -4266,32 +4266,7 @@ body.rm .ins-dot i,body.rm .ins-pb{transition:none}
    deck fell from 18,043 pixels on a phone to 6,605.
    ============================================================ */
 .kb-top{display:flex;flex-direction:column;gap:8px;padding:4px 0 10px}
-/* eyebrow, deck name and what the percent means, on one baseline. Three
-   stacked blocks cost 90 pixels to say what one line says. */
-.kb-hdr{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .kb-h{margin:0;font-size:22px;font-weight:500;letter-spacing:-.01em;color:var(--ink)}
-.kb-scale{font-size:11.5px;color:var(--dim);line-height:1.5}
-.kb-p{margin:0;font-size:13.5px;line-height:1.65;color:var(--mid);max-width:76ch}
-.kb-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.kb-q{flex:1 1 240px;background:var(--sunk);border:1px solid var(--edge);color:var(--ink);
- border-radius:var(--r-xs);padding:0 13px;min-height:var(--tap);font-family:var(--sans);font-size:14px}
-.kb-q:focus{border-color:var(--gold)}
-.kb-found{font-size:12px;color:var(--dim);font-family:var(--num)}
-/* in order, or by weight. Two states, one control, and the default is the
-   deck's own order because a codex that reorders itself per person has no
-   stable answer to "where is Fear". */
-.kb-sw{display:inline-flex;border:1px solid var(--edge);border-radius:var(--r-xs);
- overflow:hidden;flex:0 0 auto}
-.kb-swb{background:transparent;border:0;color:var(--dim);font-family:var(--sans);
- font-size:12.5px;padding:0 13px;min-height:var(--tap);cursor:pointer}
-.kb-swb.on{background:var(--panel-2);color:var(--accent);font-weight:500}
-/* THE DECK STRIP SCROLLS SIDEWAYS RATHER THAN WRAPPING. Eleven chips wrapped
-   to two rows at 1600 and three on a phone, which is 96 and 144 pixels of
-   every screen spent on navigation a thumb can reach by swiping. */
-.kb-strip{display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;
- padding-bottom:2px;scrollbar-width:thin;scrollbar-color:var(--edge-2) transparent}
-.kb-strip::-webkit-scrollbar{height:5px}
-.kb-strip::-webkit-scrollbar-thumb{background:var(--edge-2);border-radius:3px}
 .kb-t{background:var(--sunk);border:0;color:var(--mid);border-radius:var(--r-xs);
  padding:0 13px;font-family:var(--sans);font-size:12.5px;cursor:pointer;
  min-height:var(--tap);display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;
@@ -4299,50 +4274,6 @@ body.rm .ins-dot i,body.rm .ins-pb{transition:none}
 .kb-t b{font-family:var(--num);font-weight:500;color:var(--dim)}
 .kb-t.on{background:transparent;color:var(--accent);font-weight:500}
 .kb-t.on b{color:var(--accent)}
-/* the glossary answers above the rows and answers once. It is not a deck. */
-.kb-gloss{display:flex;flex-direction:column;gap:10px;margin:2px 0 14px;
- padding:14px 16px;border-left:2px solid var(--accent);background:var(--panel)}
-.kb-g{display:flex;flex-direction:column;gap:3px}
-.kb-gt{font-size:14px;font-weight:500;color:var(--ink)}
-.kb-gd{margin:0;font-size:13px;line-height:1.6;color:var(--mid);max-width:74ch}
-/* THE 96-PATTERN SHELF'S OWN CARD. A reference shelf, not a reading, so
-   its own tag and its own plain-meaning line stay beside it every time it
-   prints (the standing "unpack every symbol" rule), never relying on the
-   glossary's neighbouring look to carry that for it. */
-.kb-pat96-tag{margin-left:8px;font-size:11px;font-weight:500;color:var(--dim);
- border:1px solid var(--edge);border-radius:999px;padding:1px 8px;vertical-align:middle}
-.kb-pat96-pm{color:var(--ink)}
-.kb-pat96-note{margin:2px 0 0;font-size:12px;line-height:1.5;color:var(--dim);max-width:74ch}
-/* three columns at 1600, two at 900, one on a phone. The gap is horizontal
-   only: the hairline under each row is the vertical rhythm. */
-.kb-rg{display:grid;gap:0 24px;grid-template-columns:repeat(3,1fr);flex:1 1 auto}
-.kb-row{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;
- padding:0 2px;background:transparent;border:0;border-bottom:1px solid var(--edge);
- text-align:left;font-family:var(--sans);color:var(--mid);cursor:pointer;
- transition:background var(--t-micro) var(--ease-out)}
-.kb-row:hover{background:var(--panel)}
-.kb-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.kb-rt{min-width:0;display:flex;flex-direction:column;gap:1px}
-.kb-rn{font-size:15px;font-weight:500;color:var(--ink);line-height:1.2;
- white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kb-rs{font-size:11.5px;color:var(--dim);line-height:1.2;
- white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* THE FIGURE TAKES THE INK AND NOT THE SEAT. Root is 4.17 to 1 against the
-   panel, which is what this row stands on under the pointer, and a number
-   needs 4.5. The ring already carries the seat colour, so a coloured figure
-   is one channel used twice, and on the moral integrity deck a high figure in
-   a warm colour would read as an alarm on a law that is being kept. */
-.kb-rv{margin-left:auto;font-family:var(--num);font-size:14px;font-weight:500;
- color:var(--ink);font-variant-numeric:tabular-nums;flex:0 0 auto}
-/* a zero is a reading and prints. It is not a finding and does not shout. */
-.kb-rv.z{color:var(--dim);font-weight:400}
-/* not scored is not zero, and never a figure off a default. */
-.kb-rv.off{color:var(--dim);font-weight:400}
-/* the axis break on the universal laws, so the flow he asked for is visible
-   rather than implied. Drawn only in the deck's own order. */
-.kb-sec{grid-column:1/-1;font-size:11px;font-weight:500;letter-spacing:.06em;
- color:var(--dim);padding:20px 0 7px;border-bottom:1px solid var(--edge-2)}
-.kb-sec:first-child{padding-top:2px}
 /* ---------- settings, in the centre ---------- */
 .set-wrap{display:flex;flex-direction:column;gap:20px;width:100%;
  max-width:1040px;margin:0 auto;padding:4px 0 24px}
@@ -4629,16 +4560,6 @@ body.punch .st-rb{border-color:transparent;background:var(--panel-2)}
 /* the bank and the vault are outlined pills everywhere else, and Punch takes
    the outline off, which left them as two words floating in the header */
 body.punch .st-ico{border-color:transparent;background:var(--panel-2)}
-.kb-deck{margin-top:22px;padding:18px 20px;border-radius:var(--r-s);background:var(--panel-2);
- display:flex;flex-direction:column;gap:9px;align-items:flex-start}
-body.punch .kb-q{border-color:transparent}
-body.punch .kb-sw{border-color:transparent;background:var(--panel-2)}
-body.punch .kb-gloss{background:var(--panel-2)}
-/* two columns before the name starts truncating, one on a phone. The measured
-   break is where a 15px name at 22 characters stops fitting beside a 44 ring
-   and a right aligned figure. */
-@media (max-width:1100px){.kb-rg{grid-template-columns:repeat(2,1fr)}}
-@media (max-width:720px){.kb-rg{grid-template-columns:1fr}}
 
 /* ---------- games ---------- */
 /* the games header keeps the stacked block and the wrapping chip row the

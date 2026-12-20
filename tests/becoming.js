@@ -166,24 +166,16 @@ require('./net.js').guardBrowser(b);
   setTab(TAB.KNOW); kbRender(); await new Promise(r=>setTimeout(r,50));
   const o={fieldR};
   o.l=document.body.classList.contains('lshut'); o.r=document.body.classList.contains('rshut');
-  o.tiles=[...document.querySelectorAll('#knowbody [data-kbseat]')].map(x=>x.dataset.kbseat).join(',');
-  o.order=IQ_SEATS.join(',');
-  /* THE FORMULA PANEL IS NOT A SEAT. kbRender's showCq (ui/knowledge.js) adds
-     a data-kbpn="cq" section beside a seat's own, on every seat's page, since
-     the formula is what some of that seat's own laws add up to; counting
-     open seat panels is what this block checks, and cq is not a seat. PR
-     189's rescue (15 November) is what first made this show on arrival. */
-  const seatPn=()=>[...document.querySelectorAll('#knowbody [data-kbpn]')]
-   .map(x=>x.dataset.kbpn).filter(x=>x!=='cq').join(',');
-  o.open=seatPn();
-  document.querySelector('#knowbody [data-kbseat="Heart"]').click();
-  o.heart=seatPn();
-  o.heartRows=document.querySelectorAll('#knowbody [data-kbpn="Heart"] .kb-row').length;
-  o.pressed=document.querySelector('#knowbody [data-kbseat="Heart"]').getAttribute('aria-pressed');
-  KB_SEC='addr'; kbRender();
-  o.addr=document.querySelectorAll('#knowbody .kb-row').length;
-  o.addrSeats=[...document.querySelectorAll('#knowbody [data-kbpn]')].map(x=>x.dataset.kbpn).join(',');
-  KB_SEC='all'; KB_SEAT='Crown'; kbRender();
+  /* CHANGED 20 DECEMBER, the approved round 6 knowledge base (ui/kbtable.js, tests/kbrail.js): the seven
+     seat tiles, the seat panels and the kind chips are gone. The page is the stacked rail of the laws,
+     and what this block holds is that it opens on Nature with the formula selected and that pressing a
+     law selects it. */
+  o.rows=document.querySelectorAll('#kbxl [data-kbx]').length; o.N=HARM.length;
+  o.open=KBX.open; o.sel=KBX.sel;
+  document.querySelector('#kbxl [data-kbx="E29"]').click();
+  o.pick=KBX.sel; o.pressed=document.querySelector('#kbxl [data-kbx="E29"]').getAttribute('aria-pressed');
+  o.openAfter=KBX.open; o.want=HARM.filter(x=>x.c==='E29')[0].a;
+  kbxPick('cq');
   /* opened here, it stays open here, and the Field is not moved by it */
   /* the right column has no fold since 30 November, so nothing is pressed:
      what is held is that it never reads shut anywhere */
@@ -196,10 +188,9 @@ require('./net.js').guardBrowser(b);
     (head.html, THE WISDOM SCHOOL HAS NO SIDE COLUMNS EITHER), which since the
     right column lost its fold, 30 November, is how it is held off this page */
  ok(k.l&&!k.r&&k.rcol==='none','Knowledge arrives with the left column shut and the right one not drawn, '+JSON.stringify({l:k.l,r:k.r,rcol:k.rcol}));
- ok(k.tiles===k.order,'seven tiles in the Intake page\'s order, '+k.tiles);
- ok(k.open==='Crown','one seat open on arrival, the crown, '+k.open);
- ok(k.heart==='Heart'&&k.heartRows>10&&k.pressed==='true','a tile opens its seat, '+k.heartRows+' rows at the heart');
- ok(k.addr===112&&k.addrSeats.split(',').length===7,'a kind shows across all seven seats, all 112 addresses, '+k.addrSeats);
+ ok(k.rows===k.N+1,'the rail holds the formula and every law, '+k.rows+' rows for '+k.N+' laws');
+ ok(k.open==='nature'&&k.sel==='cq','the page opens on Nature with the formula selected, '+k.open+' '+k.sel);
+ ok(k.pick==='E29'&&k.pressed==='true'&&k.openAfter===k.want,'pressing a law selects it and opens its own section, '+k.pick+' in '+k.openAfter+', wanted '+k.want);
  ok(!k.fieldAfter&&!k.knowAfter,'the right column never reads shut, on Knowledge or on the Field');
 
  console.log('\n=== Summary: renders after a real entry, the old what-to-do layout gone ===');
