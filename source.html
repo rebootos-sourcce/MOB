@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v88 2e6c833 2026-12-20 06:18"><head><meta charset="utf-8">
+<html lang="en" data-build="v89 3d75e7b 2026-12-20 06:47"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -124254,15 +124254,21 @@ function kbxTop(){
 function kbxOf(a){return HARM.filter(function(e){return e.a===a;});}
 /* a sentence ends in a full stop; the records hold some without */
 function kbxEnd(t){t=String(t||'').trim(); return /[.!?]$/.test(t)?t:t+'.';}
-/* the next one: HARM's own order, the last handing back to the formula and
-   the formula handing on to Coherence, so the walk closes into a circle. */
+/* the next one, in the rail's own order: the formula, Coherence, Meta-Awareness, then
+   each section's laws top to bottom. Only the very last hands back to the formula. */
+function kbxOrder(){
+ var o=['cq'], seen={cq:1};
+ var add=function(e){if(!seen[e.c]){seen[e.c]=1; o.push(e.c);}};
+ kbxTop().forEach(add);
+ KBX_FAM.forEach(function(f){kbxOf(f[0]).forEach(add);});
+ HARM.forEach(add);
+ return o;}
 function kbxNextOf(c){
- if(c==='cq')return 'E76';
- for(var i=0;i<HARM.length;i++)if(HARM[i].c===c)return (i+1<HARM.length)?HARM[i+1].c:'cq';
- return 'cq';}
+ var o=kbxOrder(), i=o.indexOf(c);
+ return (i<0||i+1>=o.length)?'cq':o[i+1];}
 function kbxNextName(c){
  var n=kbxNextOf(c);
- return n==='cq'?'the coherence formula':kbxName(kbxLaw(n));}
+ return n==='cq'?'The coherence formula':kbxName(kbxLaw(n));}
 /* the mark, from the comp's art by code; 16 on a rail row, 48 on the page */
 function kbxMark(c,px){
  var p=(typeof KBX_IC!=='undefined')&&KBX_IC[c];
@@ -124319,7 +124325,7 @@ function kbxFormulaPage(){
   +'<div><div class="kbx-nm"><b style="background:#00885C"></b>INTENTION</div><div class="kbx-mx"><em>done</em> \u2215 <em>said</em></div>'
   +'<p>What you meant to do, and how much of it you still do when a strong feeling rises: the rituals you did against the ones you said you would, over seven days.</p></div>'
   +'<div><div class="kbx-nm"><b style="background:#0281A4"></b>INTEGRITY</div><div class="kbx-mx">\u03a3 <em>L</em><small>1\u2026'+nL+'</small> \u2215 '+(nL*10)+' <small>\u00d7 100</small></div>'
-  +'<p>How well you keep the universal laws. Integrity is what aligns your compass and upregulates the system. Like a ship\u2019s hull, it has to be whole.</p>'
+  +'<p>How well you keep the universal laws. Integrity is what aligns your compass and lifts the whole system. Like a ship\u2019s hull, it has to be whole.</p>'
   +'<div class="kbx-sub"><em>L</em> = 10 \u2212 (10 \u2212 <em>a</em>)(1 \u2212 '+LIFT_R+')<sup><em>n</em></sup></div></div>'
   +'<div><div class="kbx-nm"><b style="background:#D14743"></b>RESISTANCE</div><div class="kbx-mx">\u03a3 <em>pull</em>(<em>s</em>) \u2215 '+nA+'</div>'
   +'<p>All the drag added together: the charge held at the '+nA+' addresses of the body, pushing back against the signal. Release brings it down.</p></div>'
@@ -124351,7 +124357,7 @@ function kbxRight(){
   +'<div class="kbx-vtile"><div class="kbx-pl">'+kbxPlayGlyph(22)+'</div><span class="kbx-tbd">TBD</span></div>'
   +'<div class="kbx-vn">'+esc(nm)+'</div><div class="kbx-vs">'+(KBX.sel==='cq'?'The film':'The film of this law')+'</div></div>'
   +'<div class="kbx-nx" role="button" tabindex="0" data-kbxnext="'+kbxNextOf(KBX.sel)+'"'
-  +' data-tip-k="Next" data-tip="Opens '+esc(nx)+'.">Next: '+esc(nx)+'<span>\u2192</span></div>';}
+  +' data-tip-k="Next" data-tip="Opens '+esc(KBX.sel!=='cq'&&kbxNextOf(KBX.sel)==='cq'?'the coherence formula':nx)+'.">Next: '+esc(nx)+'<span>\u2192</span></div>';}
 
 /* ---------- the pop-up: the film's place, in the Release pop-up's design ---------- */
 function kbxPopHtml(){
@@ -124365,17 +124371,45 @@ function kbxPopHtml(){
   +'<div class="kbx-vd" role="img" aria-label="The film of '+esc(nm)+'. To be made."><div class="kbx-pl big">'+kbxPlayGlyph(30)+'</div><div class="kbx-vtbd">VIDEO TBD</div></div>'
   +'<div class="kbx-vb"><div class="kbx-x kbx-pb" role="button" tabindex="0" aria-label="Play" data-tip-k="Play" data-tip="Plays the film once it exists.">'+kbxPlayGlyph(22)+'</div><div class="kbx-tr"></div></div>'
   +'<p class="kbx-pp">'+esc(say)+'</p></div>';}
+/* the pop-up lives on the body, not in the page: #know carries a transform, which would
+   make "fixed" mean "inside the stage" and leave the header undimmed. It is placed from
+   the three plates' own rectangles: over the centre card, never past it, so the Videos
+   plate stays clear on its right, and level with the band. */
+var KBX_POPW=798, KBX_POPOB=null;
+function kbxPopPlace(){
+ var pop=document.getElementById('kbxpop'), c=document.getElementById('kbxc'), r=document.getElementById('kbxr');
+ if(!pop||!c)return;
+ var cb=c.getBoundingClientRect(), rb=r?r.getBoundingClientRect():null;
+ var w=KBX_POPW, left=cb.left+(cb.width-w)/2;
+ if(cb.width<w)left=cb.right-w;
+ if(rb&&left+w>rb.left-16)left=rb.left-16-w;
+ pop.style.left=Math.round(left)+'px'; pop.style.top=Math.round(cb.top)+'px';
+ pop.style.width=w+'px'; pop.style.height=Math.round(cb.height)+'px';}
 function kbxPopOpen(){
  var host=document.getElementById('kbx'); if(!host)return;
  kbxPopClose();
- var d=document.createElement('div'); d.id='kbxpopw'; d.innerHTML=kbxPopHtml(); host.appendChild(d);
+ var d=document.createElement('div'); d.id='kbxpopw'; d.innerHTML=kbxPopHtml(); document.body.appendChild(d);
+ kbxPopPlace();
+ d.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){e.stopPropagation(); kbxPopClose(); return;}
+  if(e.key!=='Enter'&&e.key!==' ')return;
+  var t=e.target&&e.target.closest?e.target.closest('[role=button]'):null;
+  if(t){e.preventDefault(); t.click();}});
+ if(typeof TIP!=='undefined'&&TIP.hide)TIP.hide();
  var c=document.getElementById('kbxclose'); if(c)try{c.focus({preventScroll:true});}catch(e){c.focus();}
  var sc=document.getElementById('kbxscrim'); if(sc)sc.onclick=kbxPopClose;
- if(c)c.onclick=kbxPopClose;}
-function kbxPopClose(){
+ if(c)c.onclick=kbxPopClose;
+ /* leaving the Knowledge base takes the pop-up with it */
+ if(window.MutationObserver){
+  KBX_POPOB=new MutationObserver(function(){if(!document.body.classList.contains('tab-know'))kbxPopClose(true);});
+  KBX_POPOB.observe(document.body,{attributes:true,attributeFilter:['class']});}
+ window.addEventListener('resize',kbxPopPlace);}
+function kbxPopClose(quiet){
  var d=document.getElementById('kbxpopw'); if(!d)return false;
  d.parentNode.removeChild(d);
- var b=document.getElementById('kbxplay'); if(b)try{b.focus({preventScroll:true});}catch(e){b.focus();}
+ if(KBX_POPOB){KBX_POPOB.disconnect(); KBX_POPOB=null;}
+ window.removeEventListener('resize',kbxPopPlace);
+ var b=document.getElementById('kbxplay'); if(b&&quiet!==true)try{b.focus({preventScroll:true});}catch(e){b.focus();}
  return true;}
 
 /* ---------- paint and wire ---------- */
@@ -124403,7 +124437,7 @@ function kbxPaint(){
   var h=s.querySelector('.kbx-sh'); h.setAttribute('aria-expanded',on?'true':'false');
   var a=s.getAttribute('data-kbxs'), n=kbxOf(a).length;
   h.setAttribute('data-tip',n+' laws. '+(on?'Press to fold them.':'Press to open them.'));});
- l.scrollTop=was;
+ l.scrollTop=was; kbxFade();
  var c=document.getElementById('kbxc'); if(c){c.innerHTML=kbxCentre(); c.scrollTop=0;}
  var r=document.getElementById('kbxr'); if(r)r.innerHTML=kbxRight();
  var sel=l.querySelector('.kbx-r1.on,.kbx-f.on');
@@ -124412,14 +124446,24 @@ function kbxPaint(){
  if(sel&&sel.scrollIntoView&&!sel.closest('.kbx-s:not(.open)'))[0,380].forEach(function(ms){setTimeout(function(){try{if(sel.isConnected&&sel.classList.contains('on'))sel.scrollIntoView({block:'nearest'});}catch(e){}},ms);});}
 function kbtPaintAll(){
  var host=document.getElementById('knowbody'); if(!host)return;
- host.innerHTML=kbtHtml(); kbtWire();}
+ kbxPopClose(true);
+ host.innerHTML=kbtHtml(); kbtWire(); kbxFade();}
+/* the rail scrolls with no bar drawn. While there is more below the fold the foot fades
+   out, the comp's way of saying so; at the foot, or when it all fits, the fade is gone. */
+function kbxFade(){
+ var l=document.getElementById('kbxl'); if(!l)return;
+ var f=function(){var x=document.getElementById('kbxl'); if(x)x.classList.toggle('more',x.scrollHeight-x.clientHeight-x.scrollTop>2);};
+ f(); [120,360,420].forEach(function(ms){setTimeout(f,ms);});
+ if(!l.getAttribute('data-fade')){l.setAttribute('data-fade','1'); l.addEventListener('scroll',f); if(!window.KBX_FADEW){window.KBX_FADEW=1; window.addEventListener('resize',f);}}}
 function kbtWire(){
  var host=document.getElementById('kbx'); if(!host||host.getAttribute('data-wired'))return;
  host.setAttribute('data-wired','1');
  host.addEventListener('click',function(e){
   var t=e.target; if(!t||!t.closest)return;
+  /* a press answers the question the tooltip was asking: it must not stay open over the card */
+  if(typeof TIP!=='undefined'&&TIP.hide){TIP.hide(); requestAnimationFrame(function(){TIP.hide();});}
   var h=t.closest('.kbx-sh');
-  if(h){var a=h.parentNode.getAttribute('data-kbxs'); KBX.open=(KBX.open===a)?null:a; kbxPaintOpen(); return;}
+  if(h){var a=h.parentNode.getAttribute('data-kbxs'); KBX.open=(KBX.open===a)?null:a; kbxPaintOpen(); kbxFade(); return;}
   var nx=t.closest('[data-kbxnext]'); if(nx){kbxPick(nx.getAttribute('data-kbxnext')); return;}
   if(t.closest('#kbxplay')){kbxPopOpen(); return;}
   var k=t.closest('[data-kbx]'); if(k)kbxPick(k.getAttribute('data-kbx'));});
@@ -124454,14 +124498,15 @@ function kbtCss(){
  'body.tab-know #stage{background:transparent;border:0;box-shadow:none;padding:0;overflow:visible}',
  'body.tab-know #know{padding:0;overflow:hidden}',
  'body.tab-know #knowbody{width:100%;height:100%}',
- '.kbx{position:relative;display:grid;grid-template-columns:300px 760px 300px;gap:16px;width:1392px;height:100%;color:#1B1714;font-weight:400;font-feature-settings:"tnum";font-family:var(--sans,Onest,system-ui,sans-serif)}',
+ '.kbx{position:relative;display:grid;grid-template-columns:var(--f-l) minmax(0,1fr) var(--f-r);gap:var(--f-g);width:100%;height:100%;color:#1B1714;font-weight:400;font-feature-settings:"tnum";font-family:var(--sans,Onest,system-ui,sans-serif)}',
  '}',
  '@media (max-width:900px){.kbx{display:flex;flex-direction:column;gap:16px;color:#1B1714;font-weight:400}.kbx-card{min-height:320px}}',
  '.kbx *{box-sizing:border-box}',
  '.kbx p,.kbx-cl,.kbx-vs,.kbx-tm div{font-weight:400}',
  '.kbx [role=button]{outline:none;cursor:pointer}',
  /* the rail */
- '.kbx-l{display:flex;flex-direction:column;min-height:0;overflow-y:auto;scrollbar-width:none;color:#1B1714}',
+ '.kbx-l{display:flex;flex-direction:column;min-height:0;overflow-y:auto;scrollbar-width:none;color:#1B1714;padding-bottom:12px}',
+ '.kbx-l.more{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 36px),transparent)}',
  '.kbx-l::-webkit-scrollbar{display:none;width:0;height:0}',
  '.kbx-lh{display:flex;align-items:center;height:20px;flex:none}',
  '.kbx-lt{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:#6F675F}',
@@ -124499,7 +124544,7 @@ function kbtCss(){
  /* the centre card */
  '.kbx-card{position:relative;border-radius:20px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #E1DDD8;overflow-y:auto;scrollbar-width:none;min-height:0}',
  '.kbx-card::-webkit-scrollbar{display:none}',
- '.kbx-p{position:absolute;left:48px;top:40px;width:664px}',
+ '.kbx-p{position:absolute;left:max(24px,calc((100% - 664px)/2));top:40px;width:664px}',
  '.kbx-ey{display:flex;align-items:center;gap:8px;font-size:11px;line-height:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#6F675F}',
  '.kbx-ey b{width:8px;height:8px;border-radius:50%}',
  '.kbx-hd{display:flex;align-items:center;gap:16px;margin-top:18px}',
@@ -124510,7 +124555,7 @@ function kbtCss(){
  '.kbx-lb{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#6F675F}',
  '.kbx-pr p{font-size:15px;line-height:22px;margin:8px 0 0}',
  /* the formula's page, placed as the comp places it (card top is y 120) */
- '.kbx-fp{position:absolute;left:48px;top:30px;width:664px;height:714px}',
+ '.kbx-fp{position:absolute;left:max(24px,calc((100% - 664px)/2));top:30px;width:664px;height:714px}',
  '.kbx-fp h1{font-size:28px;line-height:34px;font-weight:600;margin:0;letter-spacing:-.01em}',
  '.kbx-df{margin:12px 0 0;font-size:18px;line-height:28px;color:#57504A;max-width:700px}',
  '.kbx-df b{color:#1B1714;font-weight:600}',
@@ -124521,6 +124566,7 @@ function kbtCss(){
  '.kbx-tm>div:first-child{padding-left:0;border-left:none}',
  '.kbx-tm>div:last-child{padding-right:0}',
  '.kbx-nm{display:flex;align-items:center;gap:8px;font-size:13px;line-height:16px;font-weight:600;letter-spacing:.08em;color:#57504A}',
+ '.kbx-tm .kbx-nm{font-weight:600}',
  '.kbx-nm b{display:block;width:8px;height:8px;border-radius:50%}',
  '.kbx-mx{margin-top:10px;font-family:FreeSerif,"Liberation Serif",Georgia,serif;font-size:22px;line-height:30px;color:#1B1714;white-space:nowrap}',
  '.kbx-mx em,.kbx-sub em{font-style:italic}',
@@ -124536,7 +124582,7 @@ function kbtCss(){
  '.kbx-vt{font-size:20px;line-height:26px;font-weight:500;color:#1B1714}',
  'body.tab-know .sum-hello.kbx-seaq{display:inline-flex;width:auto;min-width:0;box-sizing:border-box;height:44px;min-height:44px;gap:5px;align-items:center;padding:0 6px 0 4px;margin:-4px;border:4px solid transparent;background-clip:padding-box;border-radius:999px;background:#1B1714;color:#FFFFFF;cursor:pointer;white-space:nowrap}',
  /* the pill is painted 36 tall as the comp draws it; the 4 px of clear border round it make the control 44, the tap floor, and the margin gives the room back */
- '.kbx-sqg{width:16px;height:16px;flex:none}',
+ 'body.tab-know .sum-hello.kbx-seaq .kbx-sqg,body.tab-know .sum-hello.kbx-seaq svg.kbx-sqg{width:16px;height:16px;flex:none}',
  '.kbx-sq{display:inline-flex;align-items:baseline;font-size:16px;line-height:21px;font-weight:600;letter-spacing:.01em;margin:0}',
  '.kbx-sq .ea{font-size:11.5px;margin:0 .5px}',
  '.kbx-vc{display:block}',
@@ -124546,11 +124592,14 @@ function kbtCss(){
  '.kbx-vn{margin-top:12px;font-size:15px;line-height:20px;font-weight:600;color:#1B1714}',
  '.kbx-vs{font-size:13px;line-height:18px;color:#57504A}',
  '.kbx-vc:focus-visible,.kbx-nx:focus-visible,.kbx-x:focus-visible{outline:2px solid '+KBX_BLUE+';outline-offset:2px}',
- '.kbx-nx{position:absolute;right:20px;bottom:20px;height:48px;border-radius:999px;background:#1B1714;color:#FFFFFF;display:flex;align-items:center;gap:10px;padding:0 22px;font-size:16px;font-weight:500;white-space:nowrap}',
- '.kbx-nx span{font-size:18px;font-family:sans-serif}',
+ '.kbx-nx{position:absolute;right:20px;bottom:20px;box-sizing:border-box;max-width:calc(100% - 40px);min-height:48px;border-radius:24px;background:#1B1714;color:#FFFFFF;display:flex;align-items:center;gap:10px;padding:10px 22px;font-size:16px;line-height:20px;font-weight:500;white-space:normal;text-align:left}',
+ '.kbx-nx span{flex:none;font-size:18px;line-height:20px;font-family:inherit;font-weight:500}',
  /* the pop-up, in the Release pop-up's design: the page dims, a plate rises over it */
- '.kbx-scrim{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(27,23,20,.30);z-index:90}',
- '.kbx-pop{position:absolute;left:316px;top:0;width:798px;height:100%;border-radius:20px;z-index:91;overflow:hidden;color:#1B1714;',
+ '.kbx-scrim{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(27,23,20,.30);z-index:40}',
+ '.kbx-pop,.kbx-pop *{box-sizing:border-box;font-family:var(--sans,Onest,system-ui,sans-serif)}',
+ '.kbx-pop [role=button]{outline:none;cursor:pointer}',
+ '.kbx-pop p{font-weight:400}',
+ '.kbx-pop{position:fixed;left:316px;top:0;width:798px;height:100%;border-radius:20px;z-index:41;overflow:hidden;color:#1B1714;',
  ' background:linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,#DDE6EA 100%);box-shadow:inset 0 0 0 1.5px #B0C8D6,0 0 0 4px #EAF0F4,0 18px 48px rgba(27,23,20,.18)}',
  '.kbx-ptt{position:absolute;left:28px;top:33px;font-size:20px;line-height:26px;font-weight:500}',
  '.kbx-x{position:absolute;width:44px;height:44px;border-radius:999px;background:#FFFFFF;border:1px solid rgba(27,23,20,.10);display:flex;align-items:center;justify-content:center;color:#1B1714;right:24px;top:24px}',
@@ -143874,5 +143923,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010929414"></div>
+<div id="eof" hidden data-len="010932924"></div>
 </body></html>

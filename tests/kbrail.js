@@ -178,11 +178,17 @@ const booted=async p=>{try{await p.waitForFunction(
  await pg.click('.kbx-nx'); await settle();
  ok(await pg.evaluate(()=>KBX.sel==='E02'&&document.querySelector('#kbxc h1').textContent==='All Is Motion'),'pressing Next opens it');
  const NH=await pg.evaluate(()=>HARM.length);
- /* the comp's own Next: each law hands on to the one after it in HARM's order, Coherence hands to the
-    formula and the formula to Coherence. Walking on from All Is One passes every law once. */
- const chain=await pg.evaluate(()=>{let c='E01',seen=[],i=0; do{seen.push(c); c=kbxNextOf(c);}while(c!=='cq'&&i++<200); return seen;});
- ok(chain.length===NH&&new Set(chain).size===NH&&chain[NH-1]==='E76','Next, walked on from All Is One, passes every law once and ends at Coherence, which hands on to the formula: '+chain.length+' stops');
- ok(await pg.evaluate(()=>kbxNextOf(HARM[HARM.length-1].c)==='cq'&&kbxNextOf('cq')==='E76'),'the last hands back to the formula, and the formula to Coherence');
+ /* Next follows the RAIL's order, not the data's: the formula, Coherence, Meta-Awareness, then each
+    section's laws top to bottom. Walked from the formula every step is new, it passes every law once
+    and only the very last hands back to the formula. */
+ const chain=await pg.evaluate(()=>{let c='cq',seen=[],i=0; do{seen.push(c); c=kbxNextOf(c);}while(c!=='cq'&&i++<400); return seen;});
+ ok(chain.length===NH+1&&new Set(chain).size===NH+1,'Next, walked on from the formula, passes the formula and every law once, never a repeat: '+chain.length+' stops');
+ ok(chain[1]==='E76'&&chain[2]==='E75','the walk goes formula, Coherence, Meta-Awareness: '+chain.slice(0,3));
+ const railOrder=await pg.evaluate(()=>{const o=[];document.querySelectorAll('#kbxl [data-kbx]').forEach(x=>o.push(x.getAttribute('data-kbx')));return o;});
+ ok(railOrder.join()===chain.join(),'and it is exactly the order the rail draws them in top to bottom');
+ ok(await pg.evaluate(c=>kbxNextOf(c)==='cq'&&kbxNextOf('cq')==='E76'&&kbxNextOf('E75')!=='E76',chain[chain.length-1]),'only the last hands back to the formula; the formula hands to Coherence, and Meta-Awareness goes on, not back');
+ ok(await pg.evaluate(()=>{kbxPick('E75'); return /^Next: (?!Coherence)/.test(document.querySelector('.kbx-nx').textContent);}),'Meta-Awareness\'s Next does not name Coherence');
+ ok(await pg.evaluate(()=>{kbxPick(HARM.filter(function(h){return kbxNextOf(h.c)==='cq';})[0].c); return /^Next: The coherence formula/.test(document.querySelector('.kbx-nx').textContent);}),'the last law\'s Next is spelled as the page title, The coherence formula');
  ok(await pg.evaluate(()=>kbxFind('truth')==='E29'&&kbxFind('zzzz')===null),'the top search finds a law by its name and says nothing for a word no law holds');
 
  console.log('\nno warm ground');
@@ -235,18 +241,21 @@ const booted=async p=>{try{await p.waitForFunction(
  ok(/^Next: Transparency/.test(vid.next),'Next names the next law: '+vid.next);
  ok(await pg.evaluate(()=>{kbxPick('cq'); return document.querySelector('#kbxr .kbx-vs').textContent==='The film'&&document.querySelector('#kbxr .kbx-vn').textContent==='The coherence formula'&&/^Next: Coherence/.test(document.querySelector('.kbx-nx').textContent);}),'the formula\'s film says "The film" and Next goes to Coherence');
  await pg.evaluate(()=>kbxPick('E29')); await settle();
+ const innerWidth0=1440, innerHeight0=900;
+ const plateH0=await pg.evaluate(()=>Math.round(document.getElementById('kbxr').getBoundingClientRect().height));
  await pg.click('#kbxplay'); await settle();
  const pop=await pg.evaluate(()=>{const d=document.getElementById('kbxpop'); if(!d)return null; const b=d.getBoundingClientRect(), s=document.getElementById('kbxscrim').getBoundingClientRect(), v=d.querySelector('.kbx-vd').getBoundingClientRect();
   return {role:d.getAttribute('role'),modal:d.getAttribute('aria-modal'),title:d.querySelector('.kbx-ptt').textContent,tbd:d.querySelector('.kbx-vtbd').textContent,
    x:Math.round(b.left),y:Math.round(b.top),w:Math.round(b.width),h:Math.round(b.height),scrim:Math.round(s.width)+'x'+Math.round(s.height),
-   scrimBg:getComputedStyle(document.getElementById('kbxscrim')).backgroundColor,vw:Math.round(v.width),vh:Math.round(v.height),
+   scrimBg:getComputedStyle(document.getElementById('kbxscrim')).backgroundColor,plateL:Math.round(document.getElementById('kbxr').getBoundingClientRect().left),plateH:Math.round(document.getElementById('kbxr').getBoundingClientRect().height),vw:Math.round(v.width),vh:Math.round(v.height),
    say:d.querySelector('.kbx-pp').textContent,focus:document.activeElement&&document.activeElement.id,
    bg:getComputedStyle(d).backgroundImage.slice(0,70),edge:getComputedStyle(d).boxShadow.slice(0,40)};});
  ok(pop&&pop.role==='dialog'&&pop.modal==='true','a press on the film opens a pop-up dialog');
  ok(pop&&pop.title==='Truth'&&pop.tbd==='VIDEO TBD','titled for the law, with the player marked VIDEO TBD');
- ok(pop&&pop.x===340&&pop.w===798&&pop.y===120&&pop.h===764-0,'the plate is 798 wide over the page from y 120: '+JSON.stringify(pop&&[pop.x,pop.y,pop.w,pop.h]));
+ ok(pop&&pop.w===798&&pop.y===120&&pop.h===764&&pop.x+pop.w<=pop.plateL-16&&pop.x>=302,'the plate is 798 wide from y 120, and stops 16 or more before the Videos plate: '+JSON.stringify(pop&&[pop.x,pop.y,pop.w,pop.h]));
+ ok(pop&&pop.plateH===plateH0,'the Videos plate keeps its height while the pop-up is open: '+plateH0+' / '+(pop&&pop.plateH));
  ok(pop&&pop.vw===742&&pop.vh===417,'the player is 742 by 417: '+(pop&&pop.vw+'x'+pop.vh));
- ok(pop&&pop.scrim==='1392x764'&&/27, 23, 20/.test(pop.scrimBg),'the page frame dims under it (the scrim fills the frame the page sits in, the stage, the way the Release pop-up'+"'"+'s does): '+(pop&&pop.scrim+' '+pop.scrimBg));
+ ok(pop&&pop.scrim===innerWidth0+'x'+innerHeight0&&/27, 23, 20/.test(pop.scrimBg),'the whole window dims under it, the header too: '+(pop&&pop.scrim+' '+pop.scrimBg));
  ok(pop&&/EEF1F2|238, 241, 242/i.test(pop.bg)&&/176, 200, 214/.test(pop.edge),'in the Insight plate\'s own colours, the Release pop-up\'s plate');
  const TRUTH_D=await pg.evaluate(()=>HARM.filter(x=>x.c==='E29')[0].d);
  ok(pop&&pop.say===TRUTH_D,'the law\'s own text sits under the player');
@@ -283,6 +292,36 @@ const booted=async p=>{try{await p.waitForFunction(
  ok(/,30$/.test(geo.sh),'a section head is 30 tall: '+geo.sh);
  ok(/,56,56$/.test(geo.ic),'the page\'s mark sits in a 56 disc: '+geo.ic);
  ok(/,48$/.test(geo.nx),'Next is 48 tall: '+geo.nx);
+
+ /* the review's defects, asserted where they landed */
+ const rv=await pg.evaluate(()=>{kbxPick('cq'); const nm=[...document.querySelectorAll('.kbx-nm')].map(e=>getComputedStyle(e).fontWeight);
+  const g=document.querySelector('.kbx-seaq .kbx-sqg').getBoundingClientRect(), pl=document.querySelector('.kbx-seaq').getBoundingClientRect();
+  return {nm:nm.join(),g:Math.round(g.width)+'x'+Math.round(g.height),n:document.querySelectorAll('.kbx-nm').length};});
+ ok(rv.n===3&&rv.nm==='600,600,600','INTENTION, INTEGRITY and RESISTANCE are weight 600: '+rv.nm);
+ ok(rv.g==='16x16','the SeaQ glyph is 16 by 16: '+rv.g);
+ const nxb=await pg.evaluate(()=>{kbxPick('E76'); const n=document.querySelector('.kbx-nx').getBoundingClientRect(), p=document.getElementById('kbxr').getBoundingClientRect(); const sp=getComputedStyle(document.querySelector('.kbx-nx span'));return {l:n.left-p.left,r:p.right-n.right,ff:sp.fontFamily,fs:sp.fontSize};});
+ ok(nxb.l>=20-1&&nxb.r>=20-1&&/Onest/.test(nxb.ff),'Next sits inside the plate\'s 20 padding and its arrow is Onest: '+JSON.stringify(nxb));
+ const tipGone=await pg.evaluate(()=>{const r=document.querySelector('.kbx-r1[data-kbx="E29"]'); TIP.showAt?0:0; TIP.show(r); r.click(); return new Promise(res=>setTimeout(()=>{const t=document.getElementById('tip'); res(!t||!t.classList.contains('on')&&t.getAttribute('aria-hidden')!=='false');},250));});
+ ok(tipGone,'a law\'s tooltip is shut by the press that opens the law');
+
+ console.log('\n1920 · the frame is the Field\'s');
+ await pg.setViewportSize({width:1920,height:1080}); await pg.waitForTimeout(900);
+ await pg.evaluate(()=>{kbxPick('E29');}); await pg.waitForTimeout(500);
+ const fr9=await pg.evaluate(()=>{const r=id=>{const b=document.getElementById(id).getBoundingClientRect();return [Math.round(b.left),Math.round(b.right),Math.round(b.top),Math.round(b.bottom)];};
+  const cs=getComputedStyle(document.documentElement); const u=parseFloat(getComputedStyle(document.querySelector('.kbx')).gridTemplateColumns.split(' ')[0]);
+  return {l:r('kbxl'),c:r('kbxc'),r:r('kbxr'),fr:parseFloat(getComputedStyle(document.querySelector('.kbx')).gridTemplateColumns.split(' ')[2]),sw:document.documentElement.scrollWidth,iw:innerWidth};});
+ ok(fr9.l[0]===24&&fr9.r[1]===1896&&fr9.sw<=fr9.iw,'at 1920 the rail starts at 24 and the Videos plate ends at 1896, the window\'s margin, no empty strip: '+JSON.stringify(fr9));
+ ok(fr9.c[0]===fr9.l[1]+16&&fr9.r[0]===fr9.c[1]+16,'the centre takes the rest between the two rails: '+JSON.stringify(fr9));
+ await pg.evaluate(()=>{kbxPopOpen();}); await pg.waitForTimeout(300);
+ const pp=await pg.evaluate(()=>{const p=document.getElementById('kbxpop').getBoundingClientRect(), s=document.getElementById('kbxscrim').getBoundingClientRect(), r=document.getElementById('kbxr').getBoundingClientRect();return {pr:Math.round(p.right),rl:Math.round(r.left),sx:s.left,sy:s.top,sw:s.width,sh:s.height,plateH:Math.round(r.height)};});
+ ok(pp.pr<=pp.rl-16,'at 1920 the pop-up stops before the Videos plate: '+pp.pr+' / '+pp.rl);
+ ok(pp.sx===0&&pp.sy===0&&pp.sw===1920&&pp.sh===1080,'the scrim covers the whole window, header included: '+JSON.stringify(pp));
+ ok(pp.plateH===944,'and the Videos plate is still 944 tall: '+pp.plateH);
+ await pg.keyboard.press('Escape'); await pg.waitForTimeout(300);
+ await pg.evaluate(()=>{kbxPick('E29');}); await pg.waitForTimeout(300);
+ const fade=await pg.evaluate(()=>{const l=document.getElementById('kbxl'); l.scrollTop=0; l.dispatchEvent(new Event('scroll')); const top=l.classList.contains('more')||l.scrollHeight<=l.clientHeight; l.scrollTop=l.scrollHeight; l.dispatchEvent(new Event('scroll')); return {fitsOrFade:top, atFootClear:!l.classList.contains('more'), last:(function(){const h=[...l.querySelectorAll('.kbx-sh')].pop().getBoundingClientRect(), lb=l.getBoundingClientRect(); return h.bottom<=lb.bottom+1;})()};});
+ ok(fade.fitsOrFade&&fade.atFootClear&&fade.last,'the rail either fits or fades its foot while more is below, and its last heading is reachable: '+JSON.stringify(fade));
+ await pg.setViewportSize({width:1440,height:900}); await pg.waitForTimeout(600);
 
  ok(errs.length===0,'no page error: '+errs.slice(0,2).join(' | '));
  await browser.close();
