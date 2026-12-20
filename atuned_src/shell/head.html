@@ -6,6 +6,17 @@
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
 <html lang="en" data-build="BUILD_STAMP"><head><meta charset="utf-8">
+<!-- NO CONTENT SECURITY POLICY HERE, AND WHY, 20 December hardening pass (audit M4). One was
+     written and measured: default-src 'self' 'unsafe-inline' data: blob:; connect-src 'self'
+     https://atuned-api.lance-o-powell.workers.dev https://atuned.world http://localhost:*
+     http://127.0.0.1:*; object-src 'none'; base-uri 'none'; frame-src 'none'; worker-src 'none'.
+     It is correct for the live app and it broke tests/copy.js on the first run: that gate (and
+     others) name their own stub server by an arbitrary host, https://copygate.stub.test, the way
+     the AUTH_API getter lets them, and connect-src refuses it, so the walk sent nothing. Shipping
+     it means every gate that stubs the server moves to 127.0.0.1 first, which is its own round
+     and not one a hardening pass should slip in. The same header as a Cloudflare Pages response
+     header (a _headers file, with the connect-src list above) does not touch the file a gate
+     opens from disk, and is the way to turn it on. -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">

@@ -438,6 +438,10 @@ function profileSyncImport(remote,remoteVersion){
  if(typeof pPersist==='function'&&!pPersist())return {ok:false, why:['could not save: '+((typeof SAVE_ERR!=='undefined'&&SAVE_ERR)||'error')]};
  return {ok:true,text:text,version:remoteVersion,updated:imported.updated||null,beside:beside};
 }
+function profileSyncServerOff(rr){
+ if(!rr||rr.status!==503||!rr.body)return false;
+ return rr.body.code==='sync_off'||/profile sync is not enabled/i.test(String(rr.body.error||''));
+}
 function authProfileSync(){
  if(PROFILE_SYNC_BUSY||!profileSyncEligible())return Promise.resolve({state:'skip'});
  PROFILE_SYNC_BUSY=true;
@@ -456,6 +460,15 @@ function authProfileSync(){
  if(!local||typeof local!=='object')return Promise.resolve(done({state:'refused'}));
  return Promise.all([profileSyncHash(localText),profileSyncReadRemote()]).then(function(pair){
   var localHash=pair[0], rr=pair[1], meta=profileSyncMeta(), identity=profileSyncIdentity();
+  /* THE SERVER SAYS SYNC IS OFF, AND THAT IS NOT A RETRY. 20 December hardening
+     pass. The server ships with PROFILE_SYNC_ENABLED "0" and answers 503
+     "profile sync is not enabled" to every read and write, while this file
+     ships with the flag true, so a person pressed Turn on, read "Kept on your
+     account. Not synced. ...", and the timer asked the server again every
+     thirty seconds for ever. A 503 that names itself (code sync_off, or the
+     older sentence a server before the code sends) is its own state, off,
+     which profileSyncSay answers by stopping the timer and dropping the yes. */
+  if(!rr.ok&&profileSyncServerOff(rr))return done({state:'off'});
   if(!rr.ok)return done({state:'retry',status:rr.status,why:rr.body&&rr.body.error});
   var remote=rr.body&&rr.body.body&&typeof rr.body.body==='object'?profileSyncDress(rr.body.body,local):null;
   var remoteVersion=rr.body&&Number.isInteger(rr.body.version)?rr.body.version:0;
@@ -522,6 +535,7 @@ function authProfileSync(){
   }
   var nextVersion=Math.max(meta.version||0,topVersion)+1;
   return profileSyncPush(local,nextVersion).then(function(pr){
+   if(!pr.ok&&profileSyncServerOff(pr))return done({state:'off'});
    if(!pr.ok)return done({state:'retry',status:pr.status,why:pr.body&&pr.body.error});
    profileSyncMetaSave({accountId:identity,profileId:local.id,version:nextVersion,hash:localHash,updated:local.updated||null});
    return done({state:'pushed',version:nextVersion});
@@ -554,6 +568,7 @@ function profileSyncLine(r){
    :'The account copy would take '+nm.join(', ')+' off this record.';
   return 'Not synced. '+why+' Nothing was replaced or sent, so both copies are as they were. '
    +'Export this record, under Privacy, keeps a copy of this one.';}
+ if(r.state==='off')return 'Not turned on. This release does not keep a copy on your account yet, so nothing was sent. This record is on this device only.';
  if(r.state==='refused')return 'Not synced. The account copy did not load'
   +(r.why&&r.why.length?': '+r.why.join('; '):'')+'. This record is as it was.';
  if(r.state==='retry'&&r.status===401)return 'Not synced. The server has ended this sign in. Log in again from Account.';
@@ -573,8 +588,12 @@ function profileSyncSay(r){
  /* clean and pushed are the ordinary pass, every thirty seconds: shown on the
     Account group, never put on the status line */
  var loud=r.state!=='clean'&&r.state!=='pushed';
+ /* off: the yes is dropped and the timer stopped, so the switch reads off and
+    the server is not asked again until the person presses Turn on. Nothing
+    left the device, so there is no copy to remove. */
+ if(r.state==='off'){profileSyncStop(); syncConsentDrop();}
  if(loud&&line&&line!==PROFILE_SYNC_SAID&&typeof status==='function')
-  status(line,(r.state==='held'||r.state==='refused'||r.state==='retry')?'warn':undefined);
+  status(line,(r.state==='held'||r.state==='refused'||r.state==='retry'||r.state==='off')?'warn':undefined);
  PROFILE_SYNC_SAID=loud?line:'';
  /* redrawn only when the line moved, so a pass every thirty seconds never
     rebuilds a page somebody is reading */
@@ -606,7 +625,11 @@ function profileSyncOn(){
  PROFILE_SYNC_TIMER=setInterval(function(){profileSyncRun();},30000);
  return authProfileSync().then(function(r){
   profileSyncSay(r);
-  return {ok:true, say:'Kept on your account. '+(profileSyncLine(r)||'')};});}
+  /* "Kept on your account" only when a pass said the account copy is there.
+     It was put in front of every answer, so Not synced read as success. */
+  if(r.state==='off')return {ok:false, say:profileSyncLine(r)};
+  var kept=r.state==='pushed'||r.state==='clean'||r.state==='pulled'||r.state==='pulled-first';
+  return {ok:true, say:(kept?'Kept on your account. ':'')+(profileSyncLine(r)||'')};});}
 /* TURN OFF, AND THE COPY GOES. The words promise "turn this off and the copy
    on our server is removed", so off is a removal sent to the server and not
    only a timer stopped. The server keeps only a higher version, so the
