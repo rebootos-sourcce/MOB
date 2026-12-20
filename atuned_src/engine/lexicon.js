@@ -106,8 +106,13 @@ var LEX={
  grueling:['solar',18],relentless:['solar',18],
  /* root */
  nervous:['root',14],anxious:['root',16],scared:['root',18],afraid:['root',16],
- frightened:['root',18],terrified:['root',26],panicked:['root',24],froze:['root',18],
+ frightened:['root',18],fright:['root',18],terrified:['root',26],panicked:['root',24],froze:['root',18],
  frozen:['root',18],shaking:['root',20],unsafe:['root',20],
+ /* 19 December: "stage fright" and "my negotiator" were two of the owner's
+    own six and the scanner read neither. Fright sits with frightened. The
+    Negotiator is the book's saboteur that bargains out of fear
+    (engine/data/canon.js, SAB33: fear first), so it sits at the root, light. */
+ negotiator:['root',12],
  /* PARALYZED WAS NOT A WORD THE SCANNER KNEW, and it is one of the owner's two
     anchors: "I'm a little tense is different than I'm paralyzed, it's orders
     of magnitude different." Measured before this: "I am paralyzed" read

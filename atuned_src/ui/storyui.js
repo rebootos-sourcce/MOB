@@ -2980,8 +2980,35 @@ function srcHistoryAllowed(grant){
   SRC_HISTORY_SESSION===authSession()&&!showOnly();
 }
 function srcHistoryEntries(){
+ srcHistorySync();
  return srcHistoryAllowed(SRC_HISTORY_GRANT)&&CURP.story?CURP.story.entries||[]:[];
 }
+/* THE SAVED YES, 19 December. The person's answer to "Use my past entries
+   to connect patterns", given at sign up and changed in Settings, is kept on
+   this device (devGet/devSet, the shape the guide switch uses). No answer is
+   a no: under ruling 262 nothing earlier is read until the person says yes.
+   SRC_PAST_SESSION is what this visit asked for when the browser would not
+   keep it. srcHistorySync turns the saved yes into this session's grant, and
+   a sign in, sign out or record change still ends the grant it had
+   (srcChangeHistory(null)), so the next turn is granted afresh. */
+var SRC_PAST_SESSION=null;
+function srcPastOn(){
+ if(SRC_PAST_SESSION!==null)return SRC_PAST_SESSION;
+ return (typeof devGet==='function'?devGet('pastok'):null)===true;}
+function srcPastSet(on,quiet){
+ SRC_PAST_SESSION=!!on;
+ var r=(typeof devSet==='function')?devSet('pastok',!!on):{ok:false};
+ if(r&&r.ok)SRC_PAST_SESSION=null;
+ if(on)srcHistorySync();else srcChangeHistory(null);
+ if(!quiet&&typeof status==='function'){
+  if(r&&r.ok)status(on?'Past entries on. Source AI can link what you say to your earlier entries.':'Past entries off. Source AI uses only what you say now.');
+  else status('Past entries are '+(on?'on':'off')+' for this visit only. This browser would not keep the setting.','fail');}
+ return !!(r&&r.ok);}
+/* it only grants: the one way a grant ends is srcChangeHistory(null), from
+   the switch turned off (srcPastSet) or a session or record change */
+function srcHistorySync(){
+ if(typeof CURP==='undefined'||!CURP||!srcPastOn()||showOnly())return;
+ if(SRC_HISTORY_PROFILE!==CURP||SRC_HISTORY_SESSION!==authSession())srcChangeHistory(CURP);}
 function srcChangeHistory(profile){
  if(profile&&(profile!==CURP||showOnly(profile)))return;
  var session=profile?authSession():null;
@@ -2992,8 +3019,6 @@ function srcChangeHistory(profile){
  SRC_HISTORY_READ=null;
  /* A cached ledger, rung or checked door must not survive its grant. */
  SRC_LEDGER=null; SRC_LEDGER_K=''; STR.heard=null;
- var door=document.getElementById('srchistory');
- if(door)door.checked=!!profile;
  if(SRC_VOICE.pendingHistory||SRC_VOICE.playingHistory)srcVoiceCut();
  SRC_CHAT.forEach(function(r){
   if(r.w==='me'){delete r.rg; delete r.bd; return;}
@@ -3476,23 +3501,15 @@ function srcPaint(){
     (STV.chat, a real profile, not an example, not mid crisis) and drop
     boxOpen. The reply/chain-line/verdict text just above keeps boxOpen
     untouched, so the circle still shows no transcript with the box shut. */
- if(STV.chat&&CURP&&!showOnly()&&turn.move!=='safe'){
-  o+='<label class="ob-dim"><input id="srchistory" type="checkbox"'
-   +(srcHistoryAllowed(SRC_HISTORY_GRANT)?' checked':'')+'> Use my past entries to connect patterns</label>';
-  /* THE WRITTEN-REPLIES QUESTION AND ITS SWITCH STOOD HERE, srcModelDoorHtml,
-     until ruling 262, 18 December: "They do not get the user's data... They
-     don't get even an option." Taken out with no replacement anywhere, so
-     no press on any screen can send a turn to a model. */
- }
+  /* THE PAST ENTRIES SWITCH LEFT THE CIRCLE, 19 December, the owner's answer
+     to open question 2: "Use my past entries to connect patterns" is asked
+     once, at sign up (ui/login.js), saved on this device, and turned off or
+     on again in Settings, Privacy (ui/account.js). Under ruling 262 nothing
+     earlier is used until the person has said yes there (srcPastOn). The
+     written-replies question that stood here went at ruling 262, 18 December,
+     with no replacement anywhere, so no press on any screen can send a turn
+     to a model. */
  h.innerHTML=o;
- var historyDoor=h.querySelector('#srchistory'), historyProfile=CURP;
- if(historyDoor)historyDoor.onchange=function(){
-  /* A detached control cannot grant access for a different record. */
-  if(document.getElementById('srchistory')!==historyDoor||CURP!==historyProfile||showOnly())return;
-  srcChangeHistory(historyDoor.checked?historyProfile:null);
-  stRead();
-  stRelPanel();
- };
  srcVerdictWire(h);
  SRC_SHOWN=cur?srcRowSay(cur):((turn.move==='pass'||turn.move==='safe')?'':q);
  srcLock(h);
@@ -3707,7 +3724,10 @@ function srcPeerStanceNow(){
  return {line:line, any:function(ws){return (ws||[]).some(has);}, all:function(ws){return !!(ws||[]).length&&(ws||[]).every(has);}};}
 function srcPeerStanceOverThread(){
  var s=srcPeerStanceNow(), L=srcLedgerNow(), c=L.thread&&L.claims[L.thread];
- return s&&c&&!s.any(c.words)?s.line:'';}
+ /* 19 December: and when it carries only some of them, the stance is still
+    what was just said; the mirror with every word stands only when the turn
+    holds them all (THEIR CLAUSE, srcChatCur) */
+ return s&&c&&!s.all(c.words)?s.line:'';}
 /* the place the person said in answer to the body question: the newest turn,
    straight after an ask whose question was the body family's, carrying a
    place word of theirs. '' otherwise. */
@@ -3747,6 +3767,10 @@ function srcChatCur(turn,heard,q,ask){
  else if(turn.act==='ask'){
   var current=SRC_CHAT.filter(function(row){return row.w==='me';}).pop();
   r.key='act|ask'; lines=srcPeerDirectAsk(current&&current.t,quiet)||(quiet?SRC_QUIET_ACT.ask:SRC_ACT_SAY.ask);
+  /* 19 December: never two questions running; after a reply that asked, the
+     answer is said without its question */
+  var askedLast=SRC_CHAT.filter(function(x){return x.w==='src'&&x!==r;}).pop();
+  if(askedLast&&/\?/.test(askedLast.q||''))lines=lines.map(function(l){var m=l.replace(/\s+[^.?!]*\?$/,'');return m||l;});
  }
  else if(turn.act==='greet'){
   var greeting=srcLatestUserTurn();
@@ -3759,11 +3783,15 @@ function srcChatCur(turn,heard,q,ask){
  else if(turn.act==='clarify'&&quiet){r.key='act|clarify'; lines=['I’m listening without asking you to explain.','I’m following what you share, without questions.'];}
  else if(turn.act&&quiet){r.key='act|'+turn.act; lines=SRC_QUIET_ACT[turn.act]||SRC_QUIET_HEARD;}
  else if(turn.act==='clarify'){r.key='act|clarify'; lines=srcClarifyLines(turn,keys);}
- else if(turn.act){r.key='act|'+turn.act; lines=SRC_ACT_SAY[turn.act];}
+ else if(turn.act){r.key='act|'+turn.act; lines=SRC_ACT_SAY[turn.act];
+  /* 19 December: never two questions running; after a reply that asked, a
+     line of the act's own that does not ask, when it has one */
+  var lastSrc=SRC_CHAT.filter(function(x){return x.w==='src'&&x!==r;}).pop();
+  if(lines&&lastSrc&&/\?/.test(lastSrc.q||'')){var flat=lines.filter(function(l){return !/\?/.test(l);});if(flat.length)lines=flat;}}
  /* an ask's key carries the family question since round SK: the lead's
     count still updates in place, and a new question after a reply is a new
     turn, never the earlier one rewritten under the person's answer */
- else if(turn.move==='ask'){r.key='ask|'+turn.seat+'|'+turn.why+'|'+((SRC_VET&&SRC_VET.cand&&SRC_VET.cand.base)||''); lines=[srcAckIn(ask,turn.seat,keys)];
+ else if(turn.move==='ask'){r.key='ask|'+turn.seat+'|'+turn.why+'|'+((SRC_VET&&SRC_VET.cand&&SRC_VET.cand.base)||''); lines=[ask];
   /* the reading's question as the walk wrote it, kept on the row so a
      written reply can stand in front of it word for word (srcModelLead) */
   r.ask=ask;}
@@ -3855,8 +3883,13 @@ function srcChatCur(turn,heard,q,ask){
   if(!srcVetSay(line,ctx,c.seat).ok)line=lead;
   /* the same word said again is said back with how often, and only when
      that count is the ledger's own and the line passes the same checks */
-  var more=(w&&(c.words||[]).length===1&&(+c.mentions||0)>1)?'You said '+w+' '+srcTimes(c.mentions)+'.':'';
-  r.key='say|'+c.seat; lines=[srcAckIn(line,c.seat,keys,own)].concat(more&&srcVetSay(more,ctx,c.seat).ok?[more]:[]);}
+  /* ONCE IN A CONVERSATION, 19 December: "You said “afraid” 5 times" climbed
+     every turn to 17 in a long conversation, the hammering the threads
+     ruling forbids. Said in one row at most; the rows already in the
+     conversation are read, so a repaint of that row keeps it. */
+  var counted=SRC_CHAT.some(function(x){return x!==r&&x.w==='src'&&/You said [^.]* (?:twice|three times|\d+ times)\./.test(x.q||'');});
+  var more=(!counted&&w&&(c.words||[]).length===1&&(+c.mentions||0)>1)?'You said '+w+' '+srcTimes(c.mentions)+'.':'';
+  r.key='say|'+c.seat; lines=[line].concat(more&&srcVetSay(more,ctx,c.seat).ok?[more]:[]);}
  else{r.key='say|'; lines=[];}
  /* WHAT STANDS BEHIND EVERY LIST IS SRC_HEARD AND, FIRST, A WORD OF THE
     PERSON'S OWN WHEN THE ENGINE HOLDS ONE, 18 November: see srcHeardLines.
@@ -3903,6 +3936,7 @@ function srcChatCur(turn,heard,q,ask){
     and the body question read it exactly as before. */
  else if(ownLead&&r.q&&r.q.indexOf(ownLead)===0)r.sp='whole|'+ownLead.toLowerCase();
  r.q=srcGoodIn(r.q,turn,said,talk);
+ r.q=srcCuriousIn(r.q,turn,said,talk,r,quiet);
  if(srcJournalActive(plan,turn)&&!srcJournalReplyAllowed(r.q,plan))r.q='';
  r.w='src'; return r;}
 /* THE GOOD LINE, SAID RARELY, Stage 5's better angel duty (srcGoodLine,
@@ -3915,6 +3949,50 @@ function srcChatCur(turn,heard,q,ask){
    the joined reply still passes the one check and fits in the reply's
    length. */
 var SRC_GOOD_SAID={};
+/* A CURIOUS QUESTION, NOW AND THEN, 19 December. Thirteen of twenty four
+   replies in srcchat's conversation were the person's words said back with
+   nothing added. The owner's rulings of that day: natural but guided, a
+   light touch, never hammering, and the person keeps control. So a plain
+   say-back may carry one short question from this list, at most once every
+   three replies, never after a reply that asked, never twice the same in a
+   conversation, never on a talk act, a vent, Move on, a safety turn or with
+   questions off, and never again once the person has pulled away (a no, a
+   pass, "I don't know", a short shrug, srcLineDeclined). Every joined line
+   goes through the one check (srcLineOk, srcVetLine) and is dropped if it
+   fails. No why, no feeling named, no claim. Fixed words, so the voice
+   server may speak them (srcVoiceFixed). */
+var SRC_CURIOUS_PAST=['What happened then?','What did you do next?','What happened right before that?'];
+var SRC_CURIOUS_NOW=['When did that start?','When was the last time?','What’s that like day to day?'];
+var SRC_CURIOUS=SRC_CURIOUS_PAST.concat(SRC_CURIOUS_NOW);
+var SRC_PULL_RX=/^(?:no|nah|nope|not really|i don'?t know|idk|dunno|whatever|never mind|nevermind|forget it|drop it|skip it|move on|let'?s move on|i'?d rather not|i don'?t want to talk about it)\b/i;
+function srcCuriousIn(q,turn,said,talk,row,quiet){
+ if(!q||/\?/.test(q)||turn.act||turn.move==='vent'||turn.move==='pass'||turn.move==='safe'||turn.move==='ask')return q;
+ if(SRC_PASSED||SRC_VENT||SRC_LISTEN_PAUSE||stSafe()||quiet)return q;
+ if(!/^(?:You(?:’re|’ve| are| were| have| had)?|Your|I hear you: “)/.test(q))return q;
+ /* a line the discourse composer built (a correction, a transition, a task
+    carried across turns) already adds something: it is not a bare say-back */
+ if(row&&/^contrast\|/.test(row.sp||''))return q;
+ if(srcLineDeclined(talk))return q;
+ var me=SRC_CHAT.filter(function(x){return x.w==='me';});
+ if(me.some(function(x){return SRC_PULL_RX.test(String(x.t||'').replace(/’/g,"'").trim());}))return q;
+ /* only the rows before the person's latest turn: this turn's reply is
+    composed more than once (a repaint), and its own earlier draft must not
+    read as a question already asked */
+ var lastMe=-1; SRC_CHAT.forEach(function(x,i){if(x.w==='me')lastMe=i;});
+ var prev=SRC_CHAT.filter(function(x,i){return x.w==='src'&&x!==row&&i<lastMe;});
+ if(prev.slice(-2).some(function(x){return /\?/.test(x.q||'');}))return q;
+ /* once the Space has been said every turn after it is listened to */
+ if(prev.some(function(x){return x.q===SRC_SPACE;}))return q;
+ var asked=prev.filter(function(x){return SRC_CURIOUS.some(function(c){return (x.q||'').indexOf(c)>=0;});}).length;
+ if(me.length<3*(asked+1))return q;
+ /* a no said back is left as it is; the question fits the tense of what was said */
+ if(/\b(?:not|never|no longer|don’t|doesn’t|didn’t|won’t|can’t|isn’t|wasn’t)\b/i.test(q))return q;
+ var past=/\b(?:was|were|did|had|went|got|told|said|\w{2,}ed)\b/i.test(q);
+ var pool=(past?SRC_CURIOUS_PAST:SRC_CURIOUS_NOW).filter(function(c){return !prev.some(function(x){return (x.q||'').indexOf(c)>=0;});});
+ if(!pool.length)return q;
+ var both=q+' '+pool[me.length%pool.length];
+ if(both.split(/\s+/).length>QC_WORDS||!srcLineOk(both,talk))return q;
+ return both;}
 function srcGoodIn(q,turn,said,talk){
  if(!q||/\?\s*$/.test(q)||turn.act||turn.move==='vent'||turn.move==='pass'||turn.move==='safe'||SRC_PASSED||stSafe())return q;
  if((said||[]).some(function(x){return Object.keys(SRC_GOOD_SAID).some(function(g){return String(x).indexOf(g)>=0;});}))return q;
@@ -3925,27 +4003,11 @@ function srcGoodIn(q,turn,said,talk){
  if(both.split(/\s+/).length>QC_WORDS||!srcLineOk(both,talk))return q;
  SRC_GOOD_SAID[g]=1;
  return both;}
-/* THE FIRST RESPONSE SAYS THE WEIGHT REGISTERED, 29 November, TASKS.md SK13.
-   srcAck (engine/qcheck.js) is the line and says why it reads as it does.
-   This is where it goes: into the first Source AI row of the conversation
-   that is about a seat, a said back line or an ask, straight after the
-   person's own words ("You said “afraid”. You are carrying that. My guess
-   is it sits ..."), or first when the row does not open on them. First is
-   read off the rows the person has already replied under (keys,
-   srcChatKeysBefore), so a repaint of the row being drawn keeps it and the
-   row after a reply does not say it again. */
-function srcAckIn(line,seat,keys,lead){
- line=String(line||'');
- if(!line||(keys||[]).some(function(k){return /^(say\|.|ask\|)/.test(k);}))return line;
- var ack=srcAck({text:srcConvText(), ledger:srcLedgerNow()},seat); if(!ack)return line;
- /* a clause said back is the person's own words too, and the weight
-    registered goes straight after it, srcChatCur's own */
- if(lead&&line.indexOf(lead)===0)return lead+' '+ack+line.slice(lead.length);
- /* the mirror's own full stop, whether more follows it or not: since 5
-    December the mirror is often the whole line (no guessed place after it),
-    and a search for ". " missed it and put the weight in front of the words */
- var q=line.indexOf('\u201d'), at=/^You said /.test(line)&&q>0?line.indexOf('.',q):-1;
- return at>0?line.slice(0,at+1)+' '+ack+line.slice(at+1):ack+' '+line;}
+/* "YOU ARE CARRYING THAT." IS GONE, 19 December. srcAckIn put it after the
+   person's own words in the first row about a seat (29 November, a team's
+   pick). The owner's ruling of 19 December replaced it: what a friend
+   notices is never told to them as a claim about them, only as a better
+   question or their own words said back. */
 /* WHOSE FEELING IT IS, ASKED, 29 November, TASKS.md SK2's second half. With
    no seat of the writer's own in the conversation and a feeling word whose
    owner the sniffer holds unclear, Source AI asks the family's own
@@ -4132,7 +4194,7 @@ var SRC_TIMING_WORK=["parseMs","refreshMs","draftMs","uniMs","faceMs"];
    Both tags are the number 1 or absent, so a filed sample is still numbers
    and nothing else. cold is the first turn this page has started, the one
    that pays the capability probe and the first voice connection. */
-var SRC_TIMING_TAGS=["typed","cold","voiceStream","voiceBuffered","voiceKept","early"];
+var SRC_TIMING_TAGS=["typed","cold","voiceStream","voiceBuffered","voiceKept","voiceDevice","early"];
 function srcTimingValid(v){return typeof v==='number'&&Number.isFinite(v)&&v>=0;}
 function srcTimingMark(name,sample){
  var a=SRC_TIMING.active;
@@ -4253,7 +4315,7 @@ function srcModelRouteCount(code){
  var k=allowed.indexOf(code)>=0?code:'route_ineligible';SRC_MODEL.routes[k]=(SRC_MODEL.routes[k]||0)+1;
 }
 /* voice is how each line the voice was asked for ended (stSrcSpeak, fin) */
-function srcModelRouteSummary(){return {state:SRC_MODEL.state,recoveryReady:!!SRC_MODEL.recoveryReady,consent:srcModelConsentNow(),routes:Object.assign({},SRC_MODEL.routes),outcomes:Object.assign({},SRC_MODEL.reasons),voice:Object.assign({},SRC_VOICE.why),voiceRoute:Object.assign({},SRC_VOICE_ROUTE)};}
+function srcModelRouteSummary(){return {state:SRC_MODEL.state,recoveryReady:!!SRC_MODEL.recoveryReady,consent:srcModelConsentNow(),routes:Object.assign({},SRC_MODEL.routes),outcomes:Object.assign({},SRC_MODEL.reasons),voice:Object.assign({},SRC_VOICE.why),voiceRoute:Object.assign({},SRC_VOICE_ROUTE),nod:Object.assign({},typeof SRC_NOD!=='undefined'?SRC_NOD.why:{})};}
 /* A YES KEPT IN THE BROWSER IS NOT READ, ruling 262, 18 December. devGet
    ('srcModel') still holds a yes in every browser where someone pressed Send
    my words before the switch came off, and the switch was the only way to
@@ -4733,7 +4795,7 @@ var SRC_ACT_SAY={
   'I notice what links up in what you tell me, and I ask about it.',
   'I say back what I notice. You tell me if it fits.'],
  brief:['Okay.', 'Got it.', 'Yeah, okay.'],
- shift:['Sure, set that down. What else is going on?', 'Sure. What’s on your mind?', 'Okay. What’s next?'],
+ shift:['Sure, set that down. What else is going on?', 'Sure. What’s on your mind?', 'Okay. What’s next?', 'Sure, set that down.'],
  /* 18 November, with the three acts and the no in engine/evidence.js and
     srcActNow. complain is the owner's own complaint, answered the way the
     package answers a correction: take it, do not argue. None names a place,
@@ -4941,6 +5003,14 @@ function srcPeerUncertainBrief(text){
  if(q)return ['You’re not sure'+(q[1]?' yet':'')+'.','Fair enough. You’re not sure'+(q[1]?' yet':'')+'.'];
  return null;
 }
+/* the two answers that used to end the conversation, 19 December. Fixed
+   words with nothing of the person in them, so srcVoiceFixed names them. */
+var SRC_DEADEND={
+ grade:['Doesn’t sound odd to me. What made you wonder?','Not odd to me. When did it start to feel that way?'],
+ gradeQuiet:['Doesn’t sound odd to me.','Not odd to me.'],
+ why:['Hard to say from here. When does it usually happen?','No idea yet. What tends to come right before it?'],
+ whyQuiet:['Hard to say from here.','No idea yet.']};
+var SRC_FIXED_MORE=[].concat(SRC_DEADEND.grade,SRC_DEADEND.gradeQuiet,SRC_DEADEND.why,SRC_DEADEND.whyQuiet);
 /* Answer the direct question using its recognized cue, without new evidence or history. */
 function srcPeerDirectAsk(text,quiet){
  var act=srcAct(text); if(!act||act.act!=='ask')return null;
@@ -4974,10 +5044,11 @@ function srcPeerDirectAsk(text,quiet){
  /* 5 December: a grade asked for, and a cause asked for (SRC_ACT_GRADE_RX,
     SRC_ACT_WHY_RX, engine/evidence.js, which mark the act's kind). Neither is given, and it is said
     plainly, in a statement, with no question back. */
- if(act.kind==='grade')
-  return ['No grades here. I take it as you say it.','I don’t rank any of it. I take your words as they are.'];
- if(act.kind==='why')
-  return ['I can’t tell that from here. I only know what you’ve told me.','I can’t tell from what you’ve said, and I won’t guess.'];
+ /* 19 December: both were dead ends ("I take it as you say it." and "I
+    can't answer that from here."). Casual now, and with one what or when
+    question back, never a why; with questions off, the statement alone. */
+ if(act.kind==='grade')return quiet?SRC_DEADEND.gradeQuiet:SRC_DEADEND.grade;
+ if(act.kind==='why')return quiet?SRC_DEADEND.whyQuiet:SRC_DEADEND.why;
  if(cue==='can i stop talking')return ['Sure, you choose when to stop.','Of course. You can stop whenever you want.'];
  if(/^(?:can|will) you tell me what to do$/.test(cue))
   return ['I don’t give advice. It’s your call, and I’m here while you make it.','I don’t give advice. What you do is your choice.'];
@@ -5146,6 +5217,16 @@ function srcPeerStance(text){
  else if(m('(?:even )?(?:the |a |an |my |all |any |those |these |that |this )?[a-z][a-z\'-]*(?: [a-z][a-z\'-]*){0,5} (?:has |have |always |still |really |just |kind of |kinda )*'+
    '(?:(?:scares?|scared|frightens?|frightened|terrif(?:y|ies|ied)|bother(?:s|ed)?|upset(?:s)?|gets? to|got to) me|(?:freak|creep|stress)(?:s|es|ed)? me out|(?:makes?|made) me [a-z]+|(?:makes?|made) my [a-z]+ [a-z]+)(?: '+tail+')?'))ok=true;
  else if(m(lead+'my '+person+' (?:used to |would |always |often )?[a-z]+(?: at| on)? me(?: '+tail+')?'))ok=true;
+ /* MY X DOES Y, 19 December: "My negotiator always wins." fell through to
+    "Yeah." A thing of theirs doing something, said back as theirs: "Your
+    negotiator always wins." Not a person from the list (they have their own
+    shapes above), and a present tense verb only. */
+ else if(m(lead+'my (?!'+person+'\\b)[a-z][a-z\'-]*(?: [a-z][a-z\'-]*)? (?:always |never |usually |still |just |often |keeps )?[a-z]+s(?: '+tail+')?'))ok=true;
+ /* A SHORT FRAGMENT, A COMMA, THEN WHAT THEY HAVE OR ARE, 19 December:
+    "Stage fright again, I have a talk next week." is said back joined, "Stage
+    fright again, and you have a talk next week." */
+ else if((q=/^([a-z][a-z' -]{1,40}), (i(?:'m| am| was| have| had|'ve| got| need| want) [a-z].*)$/i.exec(t))&&q[1].split(' ').length<=5&&
+   !/\b(?:i|my|he|she|they|it|is|was|and|but)\b/i.test(q[1]))return srcPeerStanceSay(q[1]+', and '+q[2]);
  else if((q=/^(every time|whenever) i (.+?),? (i|my [a-z]+) ([a-z].*)$/i.exec(t))){
   /* split at the last second subject, so "whenever I see my dad my hands
      shake" is "whenever you see your dad, your hands shake" and not cut at
@@ -5568,6 +5649,10 @@ function srcAskStepsAside(turn,heard){
   if(/^ask\|/.test(r.key||'')||/\?\s*$/.test(r.q||''))return true;
   break;}
  if(/^(?:contrast|event|whole)\|/.test(srcHeardLines(false).sp||''))return true;
+ /* 19 December: a stance the person just stated in a whole sentence ("I
+    don't know how to beat my negotiator.") is said back before anything is
+    asked about it; the question can come on a later turn */
+ if(srcPeerStanceNow())return true;
  /* a question already asked in this conversation is not one to ask again:
     srcPick skips a said line and the pool stood in under an ask key. The
     Space (SRC_SPACE, what srcAskBuild returns once every candidate fails)
@@ -7907,6 +7992,9 @@ function stMic(){
     or the microphone would take it for the person */
  srcVoiceStop(); ST_HUSH=false; clearTimeout(SRC_VOICE.tail); SRC_VOICE.tail=0;
  ST_WANT_LISTEN=true; stMicPermRead(); srcNodWarm();
+ /* 19 December, speed: whether the voice can stream is asked once, here, and
+    remembered for the visit (authVoiceStreamCached), so no turn waits on it */
+ if(typeof authVoiceStreamReady==='function'&&!srcVoiceWhyNot())try{Promise.resolve(authVoiceStreamReady()).catch(function(){});}catch(e){}
  try{ ST_REC=new SR(); }catch(err){ ST_REC=null; stMicStartFail(err); return; }
  /* EACH HANDLER BELOW ANSWERS FOR ITS OWN RECORDING ONLY, 18 November. A
     press of Talk makes a new recogniser, and the one before it is not gone
@@ -7985,7 +8073,12 @@ function stMic(){
   if(!srcMicDoor(v))return;
   var endpoint=speechEndEvent; speechEndEvent=null;
   var timing=srcTimingStart(endpoint); if(timing)timing.early=1;
-  srcTimingMark('transcriptFinal',timing); srcTurnCommit(v,timing); stRenderKeep(); srcNodSay(v,timing);};
+  /* THE ACKNOWLEDGEMENT GOES FIRST, 19 December, speed: it used to wait for
+     the turn to be saved and the page redrawn (measured 103 to 331 ms of a
+     270 to 683 ms wait in tests/talkack.js). srcNodWhyNot reads the words
+     themselves, so it needs nothing the save makes; srcNodAfter stops it if
+     the turn just made turned out to be a quiet or safety turn. */
+  srcTimingMark('transcriptFinal',timing); var nod=srcNodSay(v,timing); srcTurnCommit(v,timing); srcNodAfter(nod); stRenderKeep();};
  ST_REC.onresult=function(e){var fin='',live='',liveIdx=[];
   if(rec!==ST_REC||ST_HUSH)return;
   ST_MIC_HEARD=true;
@@ -8011,7 +8104,7 @@ function stMic(){
   if(fin.trim()&&!srcMicDoor(fin))fin='';
   var turn=!!fin.trim();
   if(turn){var timing=srcTimingStart(endpoint);
-   srcTimingMark('transcriptFinal',timing);srcTurnCommit(fin,timing);}
+   srcTimingMark('transcriptFinal',timing);var nod=srcNodSay(fin,timing);srcTurnCommit(fin,timing);srcNodAfter(nod);}
   if(turn||live!==ST_LIVE){clearTimeout(ST_EARLY_T); ST_EARLY_T=live.trim()?setTimeout(early,ST_EARLY_MS):0;}
   /* and an interim result that says what the caption already says paints
      nothing: a noisy room delivers them many times a second, and each one
@@ -8033,8 +8126,7 @@ function stMic(){
   if(fin&&hid>hidAt){
    status('Dictation hid '+(hid-hidAt===1?'a word':(hid-hidAt)+' words')
     +' behind stars. Type '+(hid-hidAt===1?'it':'them')+' over the stars to have '
-    +(hid-hidAt===1?'it':'them')+' read.','fail');}
-  srcNodSay(fin,timing);};
+    +(hid-hidAt===1?'it':'them')+' read.','fail');}};
  /* CAN'T HEAR ME, round of 29 October: Chrome's own continuous recognition
     still ends itself on its own, silently, well before the person is done
     talking, and the old onend read that the same as the person pressing
@@ -8243,10 +8335,15 @@ function srcSayNow(){
    never heard it is greeted on the next press, cleared with the entry
    (srcFresh) */
 var SRC_OPENED=false, SRC_WELCOME_HEARD=false, SRC_WELCOME_ATTEMPT=0, SRC_WELCOME_ACTIVE=0;
+/* a greeting cut short by the person's own first turn is not said again:
+   the conversation it opens has started (19 December; a say-back spoken on
+   the device needs no fetch, so it can now cut a greeting still loading) */
+var SRC_WELCOME_ME=0;
+function srcWelcomeTalked(){return SRC_CHAT.filter(function(x){return x.w==='me';}).length>SRC_WELCOME_ME;}
 /* A cancelled greeting must not reset a later session when its promise settles. */
 function srcWelcomeCut(){
  if(!SRC_WELCOME_ACTIVE)return false;
- if(!SRC_WELCOME_HEARD)SRC_OPENED=false;
+ if(!SRC_WELCOME_HEARD&&!srcWelcomeTalked())SRC_OPENED=false;
  SRC_WELCOME_ACTIVE=0;SRC_WELCOME_ATTEMPT++;
  srcVoiceCut();return true;
 }
@@ -8254,10 +8351,10 @@ function srcWelcomeCut(){
    lines are never the same one twice running; cleared with the entry */
 var SRC_SPOKEN=[];
 var SRC_BACK=['Still here.','Go on.','I’m here. Take your time.'];
-function srcVoiceStop(){
+function srcVoiceStop(keepNod){
  var audio=SRC_VOICE.el, url=SRC_VOICE.url, finish=SRC_VOICE.finish, dispose=SRC_VOICE.dispose;
  clearTimeout(SRC_VOICE.t);
- if(typeof srcNodStop==='function')srcNodStop();
+ if(typeof srcNodStop==='function'&&!keepNod)srcNodStop();
  /* Detach first: pause may not emit an event, may throw, or may emit
     synchronously in a stand-in. Complete this element exactly once. */
  SRC_VOICE.el=null; SRC_VOICE.url=''; SRC_VOICE.playingHistory=null; SRC_VOICE.playingPeer=null; SRC_VOICE.finish=null; SRC_VOICE.dispose=null;
@@ -8458,7 +8555,7 @@ function srcVoiceWarm(signal){
    line built on an earlier entry the person may revoke (o.historyGrant).
    Bounded by bytes, oldest out first. */
 var SRC_VOICE_KEEP=new Map(), SRC_VOICE_KEEP_SIZE=0, SRC_VOICE_KEEP_MAX=4*1024*1024, SRC_VOICE_KEEP_LINE=512*1024;
-var SRC_VOICE_ROUTE={stream:0,buffered:0,kept:0};
+var SRC_VOICE_ROUTE={stream:0,buffered:0,kept:0,device:0};
 function srcVoiceKeepKey(text,style){
  var v=(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.voiceName)||'marin';
  if(['marin','cedar','coral','sage'].indexOf(v)<0)v='marin';
@@ -8466,21 +8563,45 @@ function srcVoiceKeepKey(text,style){
 }
 function srcVoiceKeepGet(text,style){
  var k=srcVoiceKeepKey(text,style),b=SRC_VOICE_KEEP.get(k);
- if(!b)return null;SRC_VOICE_KEEP.delete(k);SRC_VOICE_KEEP.set(k,b);return b;
+ if(!b){b=srcVoiceFixGet(k,text);if(b)srcVoiceKeepPut(text,style,b,true);return b;}
+ SRC_VOICE_KEEP.delete(k);SRC_VOICE_KEEP.set(k,b);return b;
 }
-function srcVoiceKeepPut(text,style,blob){
+/* THE FIXED LINES ARE KEPT ON THE DEVICE, 19 December, speed, the way the
+   acknowledgement clips are (ui/srcnod.js): the opener, the short hellos,
+   sorry and goodbye, the "still here" lines. Only a line srcVoiceFixed names,
+   fixed words the app wrote, is ever written here, never anything the person
+   said; bounded by bytes, oldest out first; a browser that will not keep it
+   simply fetches again. */
+var SRC_VOICE_FIX_KEY='source.fixv1.', SRC_VOICE_FIX_MAX=1536*1024, SRC_VOICE_FIX_LINE=96*1024;
+function srcVoiceFixIndex(){try{var x=JSON.parse(localStorage.getItem(SRC_VOICE_FIX_KEY+'index')||'[]');return Array.isArray(x)?x:[];}catch(e){return [];}}
+function srcVoiceFixGet(k,text){
+ if(!srcVoiceFixed(text)||typeof srcNodBlob!=='function')return null;
+ try{var b=localStorage.getItem(SRC_VOICE_FIX_KEY+k);return b?srcNodBlob(b):null;}catch(e){return null;}}
+function srcVoiceFixPut(k,text,blob){
+ if(!srcVoiceFixed(text)||typeof srcNodB64!=='function'||!blob||!blob.size||blob.size>SRC_VOICE_FIX_LINE||typeof blob.arrayBuffer!=='function')return;
+ blob.arrayBuffer().then(function(buf){try{
+  var ix=srcVoiceFixIndex().filter(function(e){return e&&e.k!==k;}), b=srcNodB64(buf);
+  ix.push({k:k,n:b.length});
+  var tot=ix.reduce(function(a,e){return a+(e.n||0);},0);
+  while(tot>SRC_VOICE_FIX_MAX&&ix.length>1){var o=ix.shift();tot-=o.n||0;localStorage.removeItem(SRC_VOICE_FIX_KEY+o.k);}
+  localStorage.setItem(SRC_VOICE_FIX_KEY+k,b);localStorage.setItem(SRC_VOICE_FIX_KEY+'index',JSON.stringify(ix));
+ }catch(e){}}).catch(function(){});}
+function srcVoiceKeepPut(text,style,blob,fromDevice){
  if(typeof Blob==='undefined'||!(blob instanceof Blob)||!blob.size||blob.size>SRC_VOICE_KEEP_LINE)return;
  var k=srcVoiceKeepKey(text,style);
+ if(!fromDevice)srcVoiceFixPut(k,text,blob);
  if(SRC_VOICE_KEEP.has(k)){SRC_VOICE_KEEP_SIZE-=SRC_VOICE_KEEP.get(k).size;SRC_VOICE_KEEP.delete(k);}
  SRC_VOICE_KEEP.set(k,blob);SRC_VOICE_KEEP_SIZE+=blob.size;
  while(SRC_VOICE_KEEP_SIZE>SRC_VOICE_KEEP_MAX&&SRC_VOICE_KEEP.size){
   var first=SRC_VOICE_KEEP.keys().next().value;SRC_VOICE_KEEP_SIZE-=SRC_VOICE_KEEP.get(first).size;SRC_VOICE_KEEP.delete(first);}
 }
-function srcVoiceKeepClear(){SRC_VOICE_KEEP.clear();SRC_VOICE_KEEP_SIZE=0;}
+function srcVoiceKeepClear(){SRC_VOICE_KEEP.clear();SRC_VOICE_KEEP_SIZE=0;
+ /* and the fixed lines this device keeps, so a cleared keep is cleared */
+ try{srcVoiceFixIndex().forEach(function(e){if(e&&e.k)localStorage.removeItem(SRC_VOICE_FIX_KEY+e.k);});localStorage.removeItem(SRC_VOICE_FIX_KEY+'index');}catch(e){}}
 function srcVoiceKeepBytes(){return SRC_VOICE_KEEP_SIZE;}
 /* which route a spoken turn took, as a 1 tag on its timing sample (numbers only) */
 function srcVoiceRouteTag(ticket,name){
- SRC_VOICE_ROUTE[name==='voiceKept'?'kept':name==='voiceStream'?'stream':'buffered']++;
+ SRC_VOICE_ROUTE[name==='voiceKept'?'kept':name==='voiceStream'?'stream':name==='voiceDevice'?'device':'buffered']++;
  if(ticket&&ticket.timing&&ticket.timing===SRC_TIMING.active)ticket.timing[name]=1;
 }
 /* WHAT A FAILED SYNTHESIS SAYS, by the route's own answer, 20 December. Every
@@ -8509,8 +8630,65 @@ function srcVoiceRetry(send,current,signal){
   return Promise.resolve(send(t,s)).then(function(r){
    if(r&&!r.ok&&!r.late&&!r.cancelled&&(!r.status||r.status>=500)&&!(signal&&signal.aborted)&&current())return send(t,s);
    return r;});};}
+/* SAY-BACK LINES ARE SPOKEN BY THE DEVICE, 19 December, the team's pick
+   under ruling 262 ("OpenAI never receives user data"). A conversational line
+   is sent to the voice server only when it is one of the fixed lines below,
+   words the app wrote with nothing of the person in them: the opener without
+   a name, the short hellos, acknowledgements, thanks and goodbyes, the
+   "still here" lines and the day's questions. Every other conversational
+   line, a say-back that repeats the person's own words above all, and any
+   line built on an earlier entry, is spoken by the device's own voice
+   (speechSynthesis) and leaves nothing on the network; with no device voice
+   it is shown and not spoken. Readings (kind 'reading') and the crisis line
+   keep their own route. tests/voicesayback.js fails if a say-back line
+   reaches the voice server. */
+var SRC_VOICE_FIXED=null;
+function srcVoiceFixedKey(s){return String(s==null?'':s).replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim();}
+function srcVoiceFixed(text){
+ if(!SRC_VOICE_FIXED){
+  var all=[].concat(SRC_HEARD,SRC_QUIET_HEARD,SRC_BACK,SRC_JOG,[SRC_OPEN,'Hey. '+SRC_OPEN],
+   typeof SRC_CURIOUS!=='undefined'?SRC_CURIOUS:[],typeof SRC_FIXED_MORE!=='undefined'?SRC_FIXED_MORE:[]);
+  [SRC_ACT_SAY,SRC_QUIET_ACT].forEach(function(m){Object.keys(m).forEach(function(k){all=all.concat(m[k]);});});
+  SRC_VOICE_FIXED=new Set(all.map(srcVoiceFixedKey));
+ }
+ return SRC_VOICE_FIXED.has(srcVoiceFixedKey(text));}
+/* The device's voice, shaped like the media element the rest of the voice
+   path already follows (playing, pause, ended, error, play, pause, a
+   duration), so the face, the duck and the hold need nothing new. The
+   duration is an estimate from the words, enough for the face's clock. */
+function srcDeviceVoice(text){
+ var ss=(typeof window!=='undefined')&&window.speechSynthesis;
+ var U=(typeof SpeechSynthesisUtterance==='function')?SpeechSynthesisUtterance:null;
+ if(!ss||!U||typeof EventTarget!=='function'||typeof ss.speak!=='function')return null;
+ var el=new EventTarget(), u=null, t0=0, n=String(text).split(/\s+/).length;
+ el.paused=true;el.ended=false;el.onended=null;el.onerror=null;el.duration=Math.max(0.6,n*0.36);el.device=true;
+ try{Object.defineProperty(el,'currentTime',{get:function(){return t0?Math.min(el.duration,(Date.now()-t0)/1000):0;}});}catch(e){el.currentTime=0;}
+ var fire=function(k){try{el.dispatchEvent(new Event(k));}catch(e){}
+  if(k==='ended'&&typeof el.onended==='function')el.onended();
+  if(k==='error'&&typeof el.onerror==='function')el.onerror();};
+ el.play=function(){
+  if(u)return Promise.resolve();
+  u=new U(String(text));
+  u.onstart=function(){if(el.ended)return;t0=Date.now();el.paused=false;fire('playing');};
+  u.onend=function(){if(el.ended)return;el.ended=true;el.paused=true;fire('ended');};
+  u.onerror=function(e){if(el.ended)return;var c=e&&e.error;
+   if(c==='interrupted'||c==='canceled'){fire('pause');el.ended=true;el.paused=true;return;}
+   el.ended=true;el.paused=true;fire('error');};
+  try{ss.cancel();ss.speak(u);}catch(e){return Promise.reject(e);}
+  return Promise.resolve();};
+ el.pause=function(){if(el.ended||!u)return;el.paused=true;fire('pause');el.ended=true;try{ss.cancel();}catch(e){}};
+ return el;}
+/* a reply to a turn is never spoken once the safety door is up: the door's
+   own line is forced or carries no turn, and is the only thing said */
+function srcVoiceSafeHeld(ticket,o){return !!(ticket&&!(o&&o.force)&&typeof stSafe==='function'&&stSafe());}
 function srcVoiceRequest(text,style,current,ticket,o,ctl){
  var signal=ctl&&ctl.signal, row=SRC_CHAT[SRC_CHAT.length-1];
+ if(srcVoiceSafeHeld(ticket,o))return {ok:false,cancelled:true,status:0};
+ if(o.device){
+  if(((ticket||o.welcome)&&!current())||(signal&&signal.aborted))return {ok:false,cancelled:true,status:0};
+  srcVoiceRouteTag(ticket,'voiceDevice');
+  return {ok:true,device:true};
+ }
  var keep=!o.force&&!o.historyGrant;
  if(keep){
   var hit=srcVoiceKeepGet(text,style);
@@ -8529,7 +8707,7 @@ function srcVoiceRequest(text,style,current,ticket,o,ctl){
  var welcome=!!(o.welcome&&o.rest&&!ticket&&!o.force&&!o.quiet&&!o.historyGrant&&style==='peer_brief');
  eligible=eligible||welcome;
  var buffered=function(){
-  if(((ticket||welcome)&&!o.force&&!current())||(signal&&signal.aborted))return {ok:false,cancelled:true,status:0};
+  if(((ticket||welcome)&&!o.force&&!current())||(signal&&signal.aborted)||srcVoiceSafeHeld(ticket,o))return {ok:false,cancelled:true,status:0};
   srcVoiceRouteTag(ticket,'voiceBuffered');
   return Promise.resolve(srcPeerVoiceRequest(text,style,current,srcVoiceRetry(function(t,s){return authVoice(t,s,undefined,signal);},function(){return !!o.force||current();},signal))).then(function(r){
    if(keep&&r&&r.ok&&r.blob)srcVoiceKeepPut(text,style,r.blob);
@@ -8537,6 +8715,7 @@ function srcVoiceRequest(text,style,current,ticket,o,ctl){
   });
  };
  var streamed=function(){
+  if(((ticket||welcome)&&!o.force&&!current())||(signal&&signal.aborted)||srcVoiceSafeHeld(ticket,o))return Promise.resolve({ok:false,cancelled:true,status:0});
   srcVoiceRouteTag(ticket,'voiceStream');
   return Promise.resolve(authVoiceStream(text,style,undefined,signal)).then(function(r){
    if(keep&&r&&r.ok&&r.stream)r.keep=function(b){srcVoiceKeepPut(text,style,b);};
@@ -8546,15 +8725,23 @@ function srcVoiceRequest(text,style,current,ticket,o,ctl){
  /* 19 December, speed: the device's own line on any spoken turn, a move the
     device made without the model, a startup fallback, a held turn's
     replacement, is the row's own line already through srcLineOk, and
-    streams the same as a model reply. Only on a capability already known
-    to be fresh, so it never adds a probe to the wait; a cold one goes
-    buffered at once and warms the next line. */
+    streams the same as a model reply. (Until 19 December's later change
+    below, only on a capability already known to be fresh.) */
  var device=!!(ticket&&!eligible&&!o.force&&!o.quiet&&!o.rest&&!o.historyGrant&&row&&row.q===text&&
   ticket.q===text&&style.indexOf('peer')===0);
  if(device){
-  if(typeof authVoiceStreamCached==='function'&&authVoiceStreamCached())return streamed();
-  if(typeof authVoiceStreamReady==='function')try{Promise.resolve(authVoiceStreamReady()).catch(function(){});}catch(ignore){}
-  return buffered();
+  /* 19 December: streamed first wherever the browser can stream and the
+     server has not said no this visit; a refusal the server makes before it
+     charges (not enabled, not this revision) falls back to the full file, so
+     the fallback costs nothing, and turns streaming off for the visit */
+  var can=typeof authVoiceStreamSupported==='function'&&authVoiceStreamSupported()&&
+   !(VOICE_STREAM_CAP&&VOICE_STREAM_CAP.base===AUTH_API&&!VOICE_STREAM_CAP.ready&&Date.now()-VOICE_STREAM_CAP.at<60000);
+  if(!can)return buffered();
+  return streamed().then(function(r){
+   if(r&&!r.ok&&!r.cancelled&&(r.status===503||r.status===400||r.status===404)){
+    if(typeof authVoiceStreamRefused==='function')authVoiceStreamRefused();
+    return buffered();}
+   return r;});
  }
  // Never add a cold capability round trip to the welcome's critical path.
  if(welcome&&(typeof authVoiceStreamCached!=='function'||!authVoiceStreamCached()))return buffered();
@@ -8616,15 +8803,22 @@ function stSrcSpeak(line,o){
  var opener=(line==null&&!stSafe()&&text.indexOf(SRC_OPEN)>=0);
  if(line==null&&!opener&&!stSafe())SRC_SPOKEN.push(text);
  if(opener){
+  SRC_WELCOME_ME=SRC_CHAT.filter(function(x){return x.w==='me';}).length;
   var attempt=++SRC_WELCOME_ATTEMPT;SRC_WELCOME_ACTIVE=attempt;SRC_OPENED=true;SRC_WELCOME_HEARD=false;
   var f0=fin;fin=function(played,why){
-   if(!ended&&attempt===SRC_WELCOME_ATTEMPT){SRC_WELCOME_ACTIVE=0;if(!played)SRC_OPENED=false;}
+   if(!ended&&attempt===SRC_WELCOME_ATTEMPT){SRC_WELCOME_ACTIVE=0;if(!played&&!srcWelcomeTalked())SRC_OPENED=false;}
    f0(played,why);
   };
   o=Object.assign({},o,{welcome:true,welcomeAttempt:attempt,welcomeOwner:ST_OWN});
  }
- if(typeof authVoice!=='function'){ fin(false,'off'); return; }
- var why=srcVoiceWhyNot();
+ /* a conversational line that is not one of the fixed lines is the device's
+    to speak (never under the safety door, whose lines are the app's own); the named opener is sent without the name, which never leaves
+    this device (srcVoiceFixed, above) */
+ var device=!o.force&&!stSafe()&&o.kind!=='reading'&&(!!historyGrant||!srcVoiceFixed(text));
+ if(device&&opener&&!historyGrant){text='Hey. '+SRC_OPEN;device=false;}
+ if(device)o=Object.assign({},o,{device:true});
+ if(!device&&typeof authVoice!=='function'){ fin(false,'off'); return; }
+ var why=device?'':srcVoiceWhyNot();
  if(why){ say(why); fin(false,'origin'); return; }
  srcVoiceCancelPending();
  var seq=++SRC_VOICE.seq,ctl=typeof AbortController==='function'?new AbortController():null;
@@ -8713,12 +8907,14 @@ function stSrcSpeak(line,o){
      crisis line is never dropped for this, the door to help is not
      optional. */
   if(!o.force&&ST_LISTEN&&ST_LIVE&&String(ST_LIVE).trim()){drop('talkedOver');return;}
-  srcVoiceStop();
+  /* a line the device speaks lets the acknowledgement finish first (below),
+     so "Yeah." is heard whole and the say-back follows it */
+  srcVoiceStop(!!r.device);
   /* A successful synthesis can still fail during local media setup.
      Release the previous hold and any newly allocated URL; a voice error
      must not strand the microphone or the caller's completion callback. */
   var url='', a, media=null;
-  try{if(r.stream){media=srcVoiceStreamMedia(r);url=media.url;}else url=URL.createObjectURL(r.blob);a=new Audio(url);}
+  try{if(r.device)a=srcDeviceVoice(text);else{if(r.stream){media=srcVoiceStreamMedia(r);url=media.url;}else url=URL.createObjectURL(r.blob);a=new Audio(url);}}
   catch(e){
    try{if(media)media.close();else if(r.close)r.close();if(url)URL.revokeObjectURL(url);}catch(ignore){}
    stHush(false);
@@ -8726,6 +8922,8 @@ function stSrcSpeak(line,o){
    if(!muteSetup)say('Source AI could not play that line. This browser would not open the audio.');
    fin(false,'setup'); return;
   }
+  /* no device voice: the line is shown and not spoken, and that is not a failure */
+  if(!a){stHush(false);fin(false,'textOnly');return;}
   srcApplyPeerCadence(a,peerTicket,text,o);
   SRC_VOICE.el=a; SRC_VOICE.url=url; SRC_VOICE.playingHistory=historyGrant;SRC_VOICE.dispose=media?media.close:null;
   SRC_VOICE.playingPeer=o.force?null:peerTicket;
@@ -8770,16 +8968,30 @@ function stSrcSpeak(line,o){
      synthesis failure already uses, since a decode failure is not an
      autoplay block and the line below stays for the case that is. */
   a.onended=done;
-  a.onerror=function(){ if(SRC_VOICE.el!==a)return; done('decode');
+  a.onerror=function(){ if(SRC_VOICE.el!==a)return;
+   /* a device that has no usable voice shows the line and says nothing more:
+      the text on screen is the reply, which is the 19 December rule */
+   if(r.device){done('textOnly');return;}
+   done('decode');
    var muteFail=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
    if(!muteFail)say('Source AI could not play that line. The audio did not load.'); };
   SRC_VOICE.t=setTimeout(function(){done('maxed');},SRC_VOICE_MAX);
   stHush(true);
   if(media)media.start(function(){if(SRC_VOICE.el===a&&a.onerror)a.onerror();});
   if(SRC_VOICE.el!==a)return;
+  var nod=r.device&&typeof SRC_NOD!=='undefined'?SRC_NOD.el:null;
+  if(nod&&!nod.ended&&!nod.paused){
+   var go=function(){if(!go)return;go=null;if(SRC_VOICE.el===a)start();};
+   nod.addEventListener('ended',function(){if(go)go();},{once:true});
+   nod.addEventListener('pause',function(){if(go)go();},{once:true});
+   setTimeout(function(){if(go)go();},1500);
+   return;}
+  start();
+  function start(){
   var pl;
   try{pl=a.play();}
   catch(e){
+   if(r.device&&seq===SRC_VOICE.seq&&SRC_VOICE.el===a){done('textOnly');return;}
    if(seq===SRC_VOICE.seq&&SRC_VOICE.el===a){
     done('blocked'); var mutePlay=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
     if(!mutePlay)say('Source AI could not play that line. This browser would not start the audio.');
@@ -8794,8 +9006,10 @@ function stSrcSpeak(line,o){
      the real line on screen. A refusal for a line nothing else said
      anything about is still said. */
   if(pl&&pl.catch)pl.catch(function(){ if(seq!==SRC_VOICE.seq||SRC_VOICE.el!==a)return;
+   if(r.device){done('textOnly');return;}
    done('blocked'); var muteFail=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
    if(!muteFail)say('Source AI\'s voice is ready but the browser blocked playing it.');});
+  }
  },requestFailed);}
 /* THE RECORDING, HELD WHILE SOURCE AI SPEAKS. ST_HUSH is the hold.
    ST_REC_ON is whether the recogniser is running, which ST_LISTEN is not:

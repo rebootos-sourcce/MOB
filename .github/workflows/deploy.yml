@@ -532,6 +532,11 @@ jobs:
           # is not "could not speak that line" (tests/voicesayback.js); a 5xx
           # is asked once more quietly, and a real failure names its cause.
           # Real Chromium, stand-in server and recogniser, no live voice.
+          # The same file also holds the 19 December rule (PR #375, ruling
+          # 262): a say-back line never reaches the voice server, it is spoken
+          # by the device's own voice, and only fixed lines with nothing of the
+          # person go out. One file, one gate, blocking, so it sits here and
+          # not in gates-report where that branch first put it.
           - { gate: voicesayback, timeout: 20, command: node tests/voicesayback.js }
           # Source AI R04 P0-02/03/08, 12 December: the turn latency
           # baseline (typed and spoken, cold and warm), the animation on
@@ -1171,8 +1176,9 @@ jobs:
         run: npm install --no-audit --no-fund --no-save typescript@5.9.3
       # tools/pack.js writes the packed file's gzip with zopfli, which searches
       # harder for the same deflate stream: about 4.5 percent smaller, and the
-      # difference between the shipped file being under the owner's 2,000,000
-      # byte ceiling and over it. Without it zlib writes the payload and the
+      # difference, on 6 December, between the shipped file being under the
+      # owner's 2,000,000 byte ceiling and over it (raised to 4,000,000 on 20
+      # December, tools/products.js). Without it zlib writes the payload and the
       # pack says so on stderr; tools/products.js holds the committed file.
       - name: install zopfli for the packed download's gzip
         if: inputs.rollback_ref != '' || steps.order.outputs.publish == 'true'

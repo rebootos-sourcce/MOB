@@ -142,6 +142,7 @@ async function context(browser, opts) {
     return r.fulfill({ status: 200, headers: Object.assign({ 'content-type': 'audio/wav' }, CORS), body: opts.graph ? LONG_TONE : TONE });
   });
   await cx.addInitScript(init, { graph: !!opts.graph });
+  await cx.addInitScript(require('./devvoice.js').listed); // 19 December: say-backs on the device voice
   return cx;
 }
 
@@ -152,6 +153,12 @@ async function openPage(cx, opts) {
   await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 20000 });
   await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open && typeof obClose === 'function') obClose(); setTab(TAB.STORY); render(); STV.dash = true; stRender(); });
   if (opts && opts.animationOff) await animationOff(p);
+  /* 19 December: a line that is not one of the app's fixed lines is spoken by
+     the device voice and never reaches the voice server (tests/voicesayback.js).
+     This gate measures the server voice's path, so its stand-in lines are
+     filed as fixed lines first, the way tests/srcconvo.js files its own. */
+  await p.evaluate(lines => { if (typeof srcVoiceFixed === 'function') { srcVoiceFixed(''); lines.forEach(t => SRC_VOICE_FIXED.add(srcVoiceFixedKey(t))); } },
+    [MODEL_LINE, 'I am here with you.', 'The first line.', 'The second line.']);
   /* the yes given on an earlier page of this context, carried the way the
      browser store used to carry it; ruling 262 stopped the page reading the
      store, so the context carries it instead (consent, below) */

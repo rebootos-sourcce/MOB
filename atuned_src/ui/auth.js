@@ -1270,14 +1270,19 @@ function authVoiceStreamSupported(){
  catch(e){return false;}
 }
 /* A greeting never waits for a cold capability request. */
+/* 19 December, speed: a yes is remembered for the visit, not for sixty
+   seconds, so a turn after a quiet minute streams too; a no is asked again
+   after a minute. A stream the server then refuses before it charges
+   (authVoiceStreamRefused) turns it off again. */
 function authVoiceStreamCached(){
- var c=VOICE_STREAM_CAP,now=Date.now();
- return !!(authVoiceStreamSupported()&&c&&c.base===AUTH_API&&now>=c.at&&now-c.at<60000&&c.ready);
+ var c=VOICE_STREAM_CAP;
+ return !!(authVoiceStreamSupported()&&c&&c.base===AUTH_API&&Date.now()>=c.at&&c.ready);
 }
+function authVoiceStreamRefused(){VOICE_STREAM_CAP={base:AUTH_API,at:Date.now(),ready:false};}
 function authVoiceStreamReady(signal){
  if(!authVoiceStreamSupported()||(signal&&signal.aborted))return Promise.resolve(false);
  var base=AUTH_API,now=Date.now(),c=VOICE_STREAM_CAP;
- if(c&&c.base===base&&now>=c.at&&now-c.at<60000)return Promise.resolve(c.ready);
+ if(c&&c.base===base&&now>=c.at&&(c.ready||now-c.at<60000))return Promise.resolve(c.ready);
  // Only the newest outstanding probe may establish a fresh capability.
  var probe=++VOICE_STREAM_PROBE;
  return authCall('GET','/v2/voice/capabilities',null,null,false,base,undefined,1500,signal).then(function(r){

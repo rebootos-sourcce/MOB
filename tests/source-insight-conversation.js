@@ -117,6 +117,15 @@ async function main(){
      panel shows the reading it is saying, the way it already did on the
      Field. */
   for(const [name,tab] of [['Ritual','RITUAL'],['Energetics','ENERGETICS']]){
+   /* 19 December: the new Ritual page draws no Talk ring (docs/design/
+      BUILD_STATUS.md, design question 4), so this gate follows the page:
+      there is no ring to press there, and nothing is said. It used to wait
+      for the ring and stop the whole gate, Energetics included. */
+   if(tab==='RITUAL'){
+    const ring=await pg.evaluate(()=>{setTab(TAB.RITUAL);S.pin=null;insClear();render();const b=document.querySelector('#sumhello');return !!(b&&b.offsetParent);});
+    ok(!ring,'Ritual: the new Ritual page draws no Talk ring, so there is nothing to press and nothing is said');
+    await pg.evaluate(()=>{setTab(TAB.FIELD);render();});await idle();
+    continue;}
    const want=await pg.evaluate(tab=>{setTab(TAB[tab]);S.pin=null;insClear();render();
     const r=readSeenOf(CURP), h=insByW(r.sabs||[])[0];
     return {key:h?'sab:'+h.nm:'',before:insSelNow()===null&&!document.querySelector('#insight .ins-id')};},tab);

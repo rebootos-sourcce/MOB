@@ -132,6 +132,7 @@ const STAND = () => {
 async function open(browser, w, h, opt) {
   const cx = await browser.newContext(Object.assign({ viewport: { width: w, height: h } }, opt || {}));
   await cx.addInitScript(STAND);
+  await cx.addInitScript(require('./devvoice.js')); // 19 December: say-backs on the device voice
   const p = await cx.newPage();
   p.errs = []; p.on('pageerror', e => p.errs.push(String(e && e.message || e)));
   await p.goto(FILE, { waitUntil: 'load' }); await booted(p);
@@ -675,6 +676,8 @@ function voiceSetupUrls(previous,allocated,revoked,expectedNew){
           };
           const result=await new Promise(resolve=>{
             const t=setTimeout(()=>resolve('timeout'),1200);
+            /* 19 December: a fixed line, so it takes the server voice route this check is about (srcVoiceFixed) */
+            srcVoiceFixed('');SRC_VOICE_FIXED.add(srcVoiceFixedKey('A synthetic voice check.'));
             stSrcSpeak('A synthetic voice check.',{quiet:kind==='quietAudio',onEnd:v=>{ends.push(v);clearTimeout(t);resolve('completed');}});
           });
           await new Promise(resolve=>setTimeout(resolve,SRC_TAIL_MS+150));
@@ -698,6 +701,8 @@ function voiceSetupUrls(previous,allocated,revoked,expectedNew){
             },0);});};
           const completed=await new Promise(resolve=>{
             const timer=setTimeout(()=>resolve(false),1200);
+            /* 19 December: a fixed line, so it takes the server voice route this check is about (srcVoiceFixed) */
+            srcVoiceFixed('');SRC_VOICE_FIXED.add(srcVoiceFixedKey('Synthetic request recovery.'));
             stSrcSpeak('Synthetic request recovery.',{quiet:kind==='quietReject',onEnd:v=>{ends.push(v);clearTimeout(timer);resolve(true);}});
           });
           return {completed,ends,reports,failed:SRC_VOICE.fail,pending:!!SRC_VOICE.pendingHistory,held:ST_HUSH};
@@ -719,6 +724,8 @@ function voiceSetupUrls(previous,allocated,revoked,expectedNew){
               pause(){if(kind==='pauseThrows')throw Error('synthetic pause failure');}};
             return media;
           };
+          /* 19 December: a fixed line, so it takes the server voice route this check is about (srcVoiceFixed) */
+          srcVoiceFixed('');SRC_VOICE_FIXED.add(srcVoiceFixedKey('Synthetic stopped voice.'));
           stSrcSpeak('Synthetic stopped voice.',{onPlay:()=>starts.push(true),onEnd:v=>ends.push(v)});
           await new Promise(resolve=>setTimeout(resolve,100));
           const allocated=!!media&&SRC_VOICE.el===media;
