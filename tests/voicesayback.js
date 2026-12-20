@@ -35,21 +35,22 @@
         NODE_PATH=<playwright> node tests/voicesayback.js
         ATUNED_FILE=other.html node tests/voicesayback.js
    ============================================================ */
-/* SAY-BACK LINES NEVER REACH THE VOICE SERVER, 19 December, the team's pick
-   under ruling 262: "OpenAI never receives user data". A line Source AI says
-   back in the person's own words is spoken by the device's own voice
-   (speechSynthesis), and only the fixed lines the app wrote, with nothing of
-   the person in them, go to the voice server (authVoice, authVoiceStream).
-
-   This gate holds it in a real page with a stand-in microphone and a
-   stand-in device voice, and fails if:
-     1. any text sent to the voice server carries a word the person said, or
-        their name;
-     2. the opener does not reach the voice server without the name;
-     3. a say-back line is not spoken by the device voice;
-     4. with no device voice, a say-back line is sent to the server anyway.
-   Checked against a known bad case first: on the build before this rule the
-   say-back lines go to authVoice and check 1 fails. */
+/* SAY-BACK LINES ARE SPOKEN BY THE ONE VOICE, 20 December. PR #375 (19
+   December, ruling 262) spoke every say-back with the browser's own built in
+   speech and sent only the app's fixed lines to the voice server. Two rulings
+   retired that: "The browser voice is deleted, not hidden" (DECISIONS.md, 9
+   October, tests/voice.js), and the owner's pause of the privacy ruling, 20
+   December. The SAYBACK half below holds the route that replaced it, in a
+   real page with a stand-in microphone and a planted browser speech spy, and
+   fails if:
+     1. a say-back line in the person's own words is not sent to the one voice;
+     2. the opener does not reach the voice;
+     3. anything reads or calls the browser's built in speech, with it present
+        or absent;
+     4. a say-back line ends as shown and not spoken.
+   Checked against a known bad case first: on the merged build that still
+   carried #375's device route it reads 31 passed, 4 failed: checks 1 and 3
+   in both halves, 4 where the browser has no built in speech. */
 'use strict';
 const path = require('path');
 const fs = require('fs');
@@ -125,11 +126,13 @@ const STAND = () => {
       play() { (a._l.playing || []).forEach(f => f()); setTimeout(() => { a.ended = true; (a._l.ended || []).forEach(f => f()); if (a.onended) a.onended(); }, 40); return Promise.resolve(); },
       pause() { (a._l.pause || []).forEach(f => f()); } };
     return a; };
-  /* the device's voice: what it was asked to say is kept, and it ends by itself */
-  window.SpeechSynthesisUtterance = function (t) { this.text = t; };
-  const synth = { speaking: false, cancel() {}, getVoices() { return []; },
-    speak(u) { window.__device.push(u.text); setTimeout(() => { if (u.onstart) u.onstart({}); setTimeout(() => { if (u.onend) u.onend({}); }, 40); }, 5); } };
-  try { Object.defineProperty(window, 'speechSynthesis', { configurable: true, get: () => window.__noDevice ? undefined : synth }); } catch (e) {}
+  /* the browser's built in speech, planted as a spy: any read counts, and so
+     does any call, the way tests/voice.js plants it */
+  window.__ssTouch = 0;
+  window.SpeechSynthesisUtterance = function (t) { window.__ssTouch++; this.text = t; };
+  const synth = { speaking: false, cancel() { window.__ssTouch++; }, getVoices() { window.__ssTouch++; return []; },
+    speak(u) { window.__ssTouch++; window.__device.push(u.text); } };
+  try { Object.defineProperty(window, 'speechSynthesis', { configurable: true, get: () => { window.__ssTouch++; return window.__noDevice ? undefined : synth; } }); } catch (e) {}
   window.__voiceStub = () => {
     window.authVoice = function (text) { window.__server.push(text);
       return new Promise(res => setTimeout(() => res({ ok: true, blob: new Blob(['x'], { type: 'audio/wav' }) }), 20)); };
@@ -251,45 +254,35 @@ const leaks = said => said.filter(t => { const low = String(t).toLowerCase(); re
     await p.cx.close();
   }
 
-  g('SAYBACK · say-back lines never reach the voice server, 19 December');
-  console.log('\n=== 1. a conversation: say-backs on the device, fixed lines on the server ===');
+  g('SAYBACK · say-back lines are spoken by the one voice, 20 December');
+  console.log('\n=== 1. a conversation: say-backs and the opener on the one voice ===');
   {
     const p = await openSay(browser);
     await p.evaluate(() => stMic()); await liveSay(p); await p.waitForTimeout(300);
     for (const t of SAY_TURNS) await saySay(p, t);
-    const r = await p.evaluate(() => ({ server: __server.slice(), device: __device.slice(),
-      replies: SRC_CHAT.filter(x => x.w === 'src').map(x => x.q), route: Object.assign({}, SRC_VOICE_ROUTE) }));
+    const r = await p.evaluate(() => ({ server: __server.slice(), device: __device.slice(), touch: __ssTouch, why: Object.assign({}, SRC_VOICE.why),
+      replies: SRC_CHAT.filter(x => x.w === 'src').map(x => x.q) }));
     console.log('  server: ' + JSON.stringify(r.server));
-    console.log('  device: ' + JSON.stringify(r.device));
-    ok(leaks(r.server).length === 0, 'nothing the person said, and not their name, reached the voice server: ' + JSON.stringify(leaks(r.server)));
-    ok(r.server.some(t => /^Hey\. What.s going on\?$/.test(t)), 'the opener reached the voice server, without the name: ' + JSON.stringify(r.server.slice(0, 2)));
     const sayBacks = r.replies.filter(q => leaks([q]).length);
     ok(sayBacks.length > 0, 'the conversation had say-back lines to test: ' + sayBacks.length);
-    ok(leaks(r.device).length > 0, 'and a say-back line was spoken by the device voice: ' + JSON.stringify(leaks(r.device)));
+    ok(leaks(r.server).length > 0, 'a say-back line in the person\'s own words was sent to the one voice: ' + JSON.stringify(leaks(r.server)));
+    ok(r.server.some(t => /What.s going on\?$/.test(t)), 'the opener reached the voice: ' + JSON.stringify(r.server.slice(0, 2)));
+    ok(r.touch === 0 && r.device.length === 0, 'nothing read or called the browser\'s built in speech: ' + r.touch);
+    ok(!(r.why.textOnly > 0), 'no line ended as shown and not spoken: ' + JSON.stringify(r.why));
     ok(!p.errs.length, 'no page errors: ' + p.errs.join(' | '));
     await p.cx.close();
   }
 
-  console.log('\n=== 2. every line the server was sent is one of the fixed lines, read in the page ===');
-  {
-    const p = await openSay(browser);
-    await p.evaluate(() => stMic()); await liveSay(p); await p.waitForTimeout(300);
-    for (const t of SAY_TURNS.slice(0, 3)) await saySay(p, t);
-    const r = await p.evaluate(() => ({ server: __server.slice(), fixed: __server.map(t => srcVoiceFixed(t)) }));
-    ok(r.server.length > 0 && r.fixed.every(Boolean), 'each line sent is a fixed line: ' + JSON.stringify(r.server.filter((t, i) => !r.fixed[i])));
-    await p.cx.close();
-  }
-
-  console.log('\n=== 3. no device voice: the say-back is shown, and still not sent ===');
+  console.log('\n=== 2. the browser has no built in speech: nothing changes ===');
   {
     const p = await openSay(browser);
     await p.evaluate(() => { window.__noDevice = true; stMic(); }); await liveSay(p); await p.waitForTimeout(300);
     for (const t of SAY_TURNS.slice(0, 2)) await saySay(p, t);
-    const r = await p.evaluate(() => ({ server: __server.slice(), why: Object.assign({}, SRC_VOICE.why),
+    const r = await p.evaluate(() => ({ server: __server.slice(), touch: __ssTouch, why: Object.assign({}, SRC_VOICE.why),
       replies: SRC_CHAT.filter(x => x.w === 'src').map(x => x.q) }));
-    ok(leaks(r.server).length === 0, 'with no device voice nothing the person said is sent: ' + JSON.stringify(leaks(r.server)));
-    ok((r.why.textOnly || 0) > 0, 'and the line is ended as shown, not spoken: ' + JSON.stringify(r.why));
-    ok(r.replies.length >= 2, 'the replies are still in the conversation: ' + r.replies.length);
+    ok(leaks(r.server).length > 0, 'the say-back is still sent to the one voice: ' + JSON.stringify(r.server));
+    ok(r.touch === 0 && !(r.why.textOnly > 0), 'and nothing reached for the browser\'s speech or fell back to the screen: ' + JSON.stringify({ touch: r.touch, why: r.why }));
+    ok(r.replies.length >= 2, 'the replies are in the conversation: ' + r.replies.length);
     ok(!p.errs.length, 'no page errors: ' + p.errs.join(' | '));
     await p.cx.close();
   }

@@ -8630,18 +8630,12 @@ function srcVoiceRetry(send,current,signal){
   return Promise.resolve(send(t,s)).then(function(r){
    if(r&&!r.ok&&!r.late&&!r.cancelled&&(!r.status||r.status>=500)&&!(signal&&signal.aborted)&&current())return send(t,s);
    return r;});};}
-/* SAY-BACK LINES ARE SPOKEN BY THE DEVICE, 19 December, the team's pick
-   under ruling 262 ("OpenAI never receives user data"). A conversational line
-   is sent to the voice server only when it is one of the fixed lines below,
-   words the app wrote with nothing of the person in them: the opener without
-   a name, the short hellos, acknowledgements, thanks and goodbyes, the
-   "still here" lines and the day's questions. Every other conversational
-   line, a say-back that repeats the person's own words above all, and any
-   line built on an earlier entry, is spoken by the device's own voice
-   (speechSynthesis) and leaves nothing on the network; with no device voice
-   it is shown and not spoken. Readings (kind 'reading') and the crisis line
-   keep their own route. tests/voicesayback.js fails if a say-back line
-   reaches the voice server. */
+/* THE FIXED LINES, 19 December. Words the app wrote with nothing of the
+   person in them: the opener without a name, the short hellos,
+   acknowledgements, thanks and goodbyes, the "still here" lines and the
+   day's questions. PR #375 sent only these to the voice server and spoke
+   every other line on the device; that route is gone (below), and this list
+   now only names the lines this device may keep on disk (srcVoiceFixPut). */
 var SRC_VOICE_FIXED=null;
 function srcVoiceFixedKey(s){return String(s==null?'':s).replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim();}
 function srcVoiceFixed(text){
@@ -8652,43 +8646,20 @@ function srcVoiceFixed(text){
   SRC_VOICE_FIXED=new Set(all.map(srcVoiceFixedKey));
  }
  return SRC_VOICE_FIXED.has(srcVoiceFixedKey(text));}
-/* The device's voice, shaped like the media element the rest of the voice
-   path already follows (playing, pause, ended, error, play, pause, a
-   duration), so the face, the duck and the hold need nothing new. The
-   duration is an estimate from the words, enough for the face's clock. */
-function srcDeviceVoice(text){
- var ss=(typeof window!=='undefined')&&window.speechSynthesis;
- var U=(typeof SpeechSynthesisUtterance==='function')?SpeechSynthesisUtterance:null;
- if(!ss||!U||typeof EventTarget!=='function'||typeof ss.speak!=='function')return null;
- var el=new EventTarget(), u=null, t0=0, n=String(text).split(/\s+/).length;
- el.paused=true;el.ended=false;el.onended=null;el.onerror=null;el.duration=Math.max(0.6,n*0.36);el.device=true;
- try{Object.defineProperty(el,'currentTime',{get:function(){return t0?Math.min(el.duration,(Date.now()-t0)/1000):0;}});}catch(e){el.currentTime=0;}
- var fire=function(k){try{el.dispatchEvent(new Event(k));}catch(e){}
-  if(k==='ended'&&typeof el.onended==='function')el.onended();
-  if(k==='error'&&typeof el.onerror==='function')el.onerror();};
- el.play=function(){
-  if(u)return Promise.resolve();
-  u=new U(String(text));
-  u.onstart=function(){if(el.ended)return;t0=Date.now();el.paused=false;fire('playing');};
-  u.onend=function(){if(el.ended)return;el.ended=true;el.paused=true;fire('ended');};
-  u.onerror=function(e){if(el.ended)return;var c=e&&e.error;
-   if(c==='interrupted'||c==='canceled'){fire('pause');el.ended=true;el.paused=true;return;}
-   el.ended=true;el.paused=true;fire('error');};
-  try{ss.cancel();ss.speak(u);}catch(e){return Promise.reject(e);}
-  return Promise.resolve();};
- el.pause=function(){if(el.ended||!u)return;el.paused=true;fire('pause');el.ended=true;try{ss.cancel();}catch(e){}};
- return el;}
+/* THE DEVICE VOICE IS GONE, 20 December. PR #375 spoke every say-back with
+   the browser's own built in speech so the person's words never
+   reached the voice server, under ruling 262. Two rulings retire it: "The
+   browser voice is deleted, not hidden" (DECISIONS.md, 9 October, held by
+   tests/voice.js), and the owner's pause of the privacy ruling that route
+   served, 20 December. Every line goes to the one voice again, the way it
+   did before #375. srcVoiceFixed stays: the fixed lines are still the only
+   ones this device keeps on disk (srcVoiceFixPut). */
 /* a reply to a turn is never spoken once the safety door is up: the door's
    own line is forced or carries no turn, and is the only thing said */
 function srcVoiceSafeHeld(ticket,o){return !!(ticket&&!(o&&o.force)&&typeof stSafe==='function'&&stSafe());}
 function srcVoiceRequest(text,style,current,ticket,o,ctl){
  var signal=ctl&&ctl.signal, row=SRC_CHAT[SRC_CHAT.length-1];
  if(srcVoiceSafeHeld(ticket,o))return {ok:false,cancelled:true,status:0};
- if(o.device){
-  if(((ticket||o.welcome)&&!current())||(signal&&signal.aborted))return {ok:false,cancelled:true,status:0};
-  srcVoiceRouteTag(ticket,'voiceDevice');
-  return {ok:true,device:true};
- }
  var keep=!o.force&&!o.historyGrant;
  if(keep){
   var hit=srcVoiceKeepGet(text,style);
@@ -8814,11 +8785,8 @@ function stSrcSpeak(line,o){
  /* a conversational line that is not one of the fixed lines is the device's
     to speak (never under the safety door, whose lines are the app's own); the named opener is sent without the name, which never leaves
     this device (srcVoiceFixed, above) */
- var device=!o.force&&!stSafe()&&o.kind!=='reading'&&(!!historyGrant||!srcVoiceFixed(text));
- if(device&&opener&&!historyGrant){text='Hey. '+SRC_OPEN;device=false;}
- if(device)o=Object.assign({},o,{device:true});
- if(!device&&typeof authVoice!=='function'){ fin(false,'off'); return; }
- var why=device?'':srcVoiceWhyNot();
+ if(typeof authVoice!=='function'){ fin(false,'off'); return; }
+ var why=srcVoiceWhyNot();
  if(why){ say(why); fin(false,'origin'); return; }
  srcVoiceCancelPending();
  var seq=++SRC_VOICE.seq,ctl=typeof AbortController==='function'?new AbortController():null;
@@ -8909,12 +8877,12 @@ function stSrcSpeak(line,o){
   if(!o.force&&ST_LISTEN&&ST_LIVE&&String(ST_LIVE).trim()){drop('talkedOver');return;}
   /* a line the device speaks lets the acknowledgement finish first (below),
      so "Yeah." is heard whole and the say-back follows it */
-  srcVoiceStop(!!r.device);
+  srcVoiceStop();
   /* A successful synthesis can still fail during local media setup.
      Release the previous hold and any newly allocated URL; a voice error
      must not strand the microphone or the caller's completion callback. */
   var url='', a, media=null;
-  try{if(r.device)a=srcDeviceVoice(text);else{if(r.stream){media=srcVoiceStreamMedia(r);url=media.url;}else url=URL.createObjectURL(r.blob);a=new Audio(url);}}
+  try{if(r.stream){media=srcVoiceStreamMedia(r);url=media.url;}else url=URL.createObjectURL(r.blob);a=new Audio(url);}
   catch(e){
    try{if(media)media.close();else if(r.close)r.close();if(url)URL.revokeObjectURL(url);}catch(ignore){}
    stHush(false);
@@ -8922,8 +8890,6 @@ function stSrcSpeak(line,o){
    if(!muteSetup)say('Source AI could not play that line. This browser would not open the audio.');
    fin(false,'setup'); return;
   }
-  /* no device voice: the line is shown and not spoken, and that is not a failure */
-  if(!a){stHush(false);fin(false,'textOnly');return;}
   srcApplyPeerCadence(a,peerTicket,text,o);
   SRC_VOICE.el=a; SRC_VOICE.url=url; SRC_VOICE.playingHistory=historyGrant;SRC_VOICE.dispose=media?media.close:null;
   SRC_VOICE.playingPeer=o.force?null:peerTicket;
@@ -8969,9 +8935,6 @@ function stSrcSpeak(line,o){
      autoplay block and the line below stays for the case that is. */
   a.onended=done;
   a.onerror=function(){ if(SRC_VOICE.el!==a)return;
-   /* a device that has no usable voice shows the line and says nothing more:
-      the text on screen is the reply, which is the 19 December rule */
-   if(r.device){done('textOnly');return;}
    done('decode');
    var muteFail=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
    if(!muteFail)say('Source AI could not play that line. The audio did not load.'); };
@@ -8979,19 +8942,11 @@ function stSrcSpeak(line,o){
   stHush(true);
   if(media)media.start(function(){if(SRC_VOICE.el===a&&a.onerror)a.onerror();});
   if(SRC_VOICE.el!==a)return;
-  var nod=r.device&&typeof SRC_NOD!=='undefined'?SRC_NOD.el:null;
-  if(nod&&!nod.ended&&!nod.paused){
-   var go=function(){if(!go)return;go=null;if(SRC_VOICE.el===a)start();};
-   nod.addEventListener('ended',function(){if(go)go();},{once:true});
-   nod.addEventListener('pause',function(){if(go)go();},{once:true});
-   setTimeout(function(){if(go)go();},1500);
-   return;}
   start();
   function start(){
   var pl;
   try{pl=a.play();}
   catch(e){
-   if(r.device&&seq===SRC_VOICE.seq&&SRC_VOICE.el===a){done('textOnly');return;}
    if(seq===SRC_VOICE.seq&&SRC_VOICE.el===a){
     done('blocked'); var mutePlay=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
     if(!mutePlay)say('Source AI could not play that line. This browser would not start the audio.');
@@ -9006,7 +8961,6 @@ function stSrcSpeak(line,o){
      the real line on screen. A refusal for a line nothing else said
      anything about is still said. */
   if(pl&&pl.catch)pl.catch(function(){ if(seq!==SRC_VOICE.seq||SRC_VOICE.el!==a)return;
-   if(r.device){done('textOnly');return;}
    done('blocked'); var muteFail=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
    if(!muteFail)say('Source AI\'s voice is ready but the browser blocked playing it.');});
   }

@@ -191,7 +191,7 @@ const KEPT = () => { addEventListener('load', () => { if (typeof srcVoiceKeepGet
 
 async function open(browser, w, h, opt) {
   const cx = await browser.newContext(Object.assign({ viewport: { width: w, height: h } }, opt || {}));
-  await cx.addInitScript(MIC); await cx.addInitScript(KEPT); await cx.addInitScript(require('./devvoice.js').listed); // 19 December: say-backs on the device voice
+  await cx.addInitScript(MIC); await cx.addInitScript(KEPT);
   const p = await cx.newPage();
   p.errs = []; p.on('pageerror', e => p.errs.push(String(e && e.message || e)));
   listenVoice(p);
