@@ -67,7 +67,7 @@ Practitioner, 99 dollars a month, is not open yet, and nobody can buy it.
 
 **A card that does not go through.** Stripe tries the card again over the next days, and your plan stays on while it does. If no payment goes through, the plan stops and you are on the free plan.
 
-**Refunds.** Charged in the last seven days? Write to hello@atuned.world from your account's email and we refund that charge in full. A full refund of your latest charge stops the plan on that day. If you live where the law gives you a longer right to cancel, you keep it.
+**Refunds.** Charged in the last seven days? Write to lance@atuned.world from your account's email and we refund that charge in full. A full refund of your latest charge stops the plan on that day. If you live where the law gives you a longer right to cancel, you keep it.
 
 **Disputes with your bank.** If you ask your bank to take back a charge, the plan stops on that day.
 

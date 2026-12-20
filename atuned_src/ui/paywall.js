@@ -139,7 +139,7 @@ var PW_W={
     tooltip-one-idea flag), which is the split the coordinator gave. */
  pat:'Each pattern is one line said at one place in your body. Some lines share their words.',
  foot:'Charged monthly. Stop anytime from Billing, on the payment page.',
- refund:'Charged in seven days? Email hello@atuned.world for a full refund.',
+ refund:'Charged in seven days? Email lance@atuned.world for a full refund.',
  billing:'Billing',
  signin:'Sign in', signinMeans:'Already paying? Sign in to bring your plan here.',
  stop:'Stop or change plan', stopMeans:'Opens the payment page, where you stop or change your plan.',
