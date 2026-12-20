@@ -62,6 +62,17 @@ and it is written down here so nobody reads the mark as complete.
 
 ---
 
+## PRV1. 20 DECEMBER. BETA BACKLOG: NO SPOKEN LINE REACHES OPENAI.
+
+His 20 December ruling, in the voice call: "That second one, let's put that in the backlog. We're going to launch the alpha without that privacy consideration for the time being. Because we're just onboarding people. We will find another solution as we start building towards the beta." Deferred, not repealed; see `DECISIONS.md`, "20 December 2026: the alpha launches with the voice path as it is". Ruling 262 (OpenAI never receives user data) holds for the beta.
+
+- [ ] **PRV1-1, replace the voice path before the beta.** Today the live voice sends spoken lines to OpenAI to be turned into sound (`docs/design/BUILD_STATUS.md` question 1). After the fix, no spoken line reaches OpenAI, with or without a name in it. Options already known: no voice with text only, a device voice, or another provider. Which one is not decided.
+- [ ] **PRV1-2, the speech recognition half.** Chrome's own speech recognition, which SEAQ's spoken answers would use, sends audio to Google. It is the same dependency and is solved with PRV1-1 or named as its own exception. `docs/design/avatar/AVATAR_HANDSHAKE.md` row M5 and section 4 make the spoken answers (ruling 44) wait on a speech path that satisfies ruling 262, so the Avatar's spoken half waits on this line.
+- [ ] **PRV1-3, merge PR 375.** Device voice for say-backs, past entries at sign-up and faster acknowledgement. Green and held; keeps say-back lines off the voice server. Merge it as part of the beta fix, not before the alpha.
+- [?] **PRV1-4, alpha disclosure line.** Tell alpha testers in one line that spoken lines are processed by OpenAI, since the app promises otherwise today. The team's pick, awaiting his word. Not ruled, not built.
+
+---
+
 ## TUT1. 18 DECEMBER. TUTORIAL OVERLAY, DISMISS ONCE FOREVER.
 
 His 18 December ask: six interstitial designs and six tutorial overlay screens,
