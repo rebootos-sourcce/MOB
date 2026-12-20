@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v84 66e346c 2026-12-20 01:58"><head><meta charset="utf-8">
+<html lang="en" data-build="v85 2e68883 2026-12-20 03:29"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -14056,7 +14056,7 @@ html body.tab-intake #lfold{display:none!important}
 .avr-tile:hover{background:rgba(27,23,20,.04)}
 .avr-tile.avr-on,.avr-tile.avr-on:hover{background:#1B1714;color:#FFFFFF}
 .avr-tile:focus-visible,.avr-r:focus-visible{outline:2px solid #2F6E92;outline-offset:1px}
-.avr-list{display:flex;flex-direction:column;border-top:1px solid rgba(27,23,20,.10);padding-top:6px}
+.avr-seats{display:flex;flex-direction:column;border-top:1px solid rgba(27,23,20,.10);padding-top:6px}
 .avr-sep{height:1px;margin:6px 0;background:rgba(27,23,20,.10)}
 .avr-g{display:flex;flex-direction:column}
 .avr-r{display:grid;grid-template-columns:20px minmax(0,1fr) 16px;align-items:center;column-gap:10px;width:100%;height:25px;min-height:0;margin:0;padding:0;
@@ -14069,7 +14069,6 @@ html body.tab-intake #lfold{display:none!important}
 .avr-v{display:flex;align-items:center;justify-content:center;width:16px;height:16px;color:#57504A}
 .avr-v svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .avr-open>.avr-r .avr-v svg{transform:rotate(180deg)}
-.avr-b{display:flex;flex-direction:column;gap:8px;padding:6px 0 8px 30px}
 .avr-pills{display:flex;flex-wrap:wrap;gap:6px}
 .avr-p{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border:1px solid #D3CFCA;border-radius:999px;background:#FFFFFF;color:#1B1714;
  font:500 12px/16px var(--sans,inherit);white-space:nowrap}
@@ -14080,6 +14079,38 @@ html body.tab-intake #lfold{display:none!important}
 .avr-d{width:10px;height:10px;box-sizing:border-box;border-radius:50%;border:1.5px solid #B9B4AE;background:none}
 .avr-d.avr-y{background:#1B1714;border-color:#1B1714}
 .avm-iq{display:block;padding:0;margin:0}
+
+/* ============================================================
+   THE RAIL'S COORDINATOR PASS, 20 December. Release and Become wear the tiles'
+   on-state (ink with white, no accent), the Release first card is plain rows
+   under a group label, Heard and Banked take the same label and hairline the
+   Field's Balance and Energy do, the rows are real 44px hit areas, and the
+   rail's scrollbar is hidden the way the Field's is.
+   ============================================================ */
+html body.tab-intake #lpanel{scrollbar-width:none}
+html body.tab-intake #lpanel::-webkit-scrollbar{display:none;width:0;height:0}
+.avr-r{height:auto;min-height:44px}
+html body.tab-intake #lpanel .avrb-hd{display:flex;gap:8px;padding:0 0 10px;margin:0}
+html body.tab-intake #lpanel .avrb-t{min-height:44px;padding:0 14px 0 10px;border-radius:12px;gap:8px;background:transparent;box-shadow:inset 0 0 0 1px rgba(27,23,20,.08);color:#1B1714;font:500 13px/18px var(--sans,inherit)}
+html body.tab-intake #lpanel .avrb-t:hover{background:rgba(27,23,20,.04);color:#1B1714}
+html body.tab-intake #lpanel .avrb-t .lsec-ic{width:22px;height:22px;padding:2px;border:0;border-radius:0;color:inherit;stroke:currentColor}
+html body.tab-intake #lpanel .avrb-t[aria-selected=true],html body.tab-intake #lpanel .avrb-t[aria-selected=true]:hover{background:#1B1714;color:#FFFFFF;box-shadow:none}
+html body.tab-intake #lpanel .avrb-t[aria-selected=true] .lsec-ic{border:0;color:#FFFFFF}
+html body.tab-intake #lpanel .avr-grp{gap:8px;padding:10px 0 12px;border-top:1px solid rgba(27,23,20,.10)}
+html body.tab-intake #lpanel .avr-gh{font:600 11px/16px var(--sans,inherit);letter-spacing:0;color:#57504A}
+html body.tab-intake #lpanel .avq{margin:0;padding:10px 0 12px;border:0;border-top:1px solid rgba(27,23,20,.10);border-radius:0;background:none;box-shadow:none}
+html body.tab-intake #lpanel .avq .pm-eye{font:600 11px/16px var(--sans,inherit);letter-spacing:0;text-transform:none;color:#57504A}
+html body.tab-intake #lpanel .avq-list{flex-direction:column;flex-wrap:nowrap;gap:2px;margin:6px 0 10px}
+html body.tab-intake #lpanel .avq-one{min-height:32px;padding:0;gap:10px;border:0;border-radius:0;background:none;box-shadow:none}
+html body.tab-intake #lpanel .avq-one>*:first-child{width:18px;height:18px;flex:none}
+html body.tab-intake #lpanel .avq-one>*:first-child svg{width:18px;height:18px}
+html body.tab-intake #lpanel .avq-t{gap:0;line-height:1.25}
+html body.tab-intake #lpanel .avq-t b{font:500 13px/18px var(--sans,inherit);color:#1B1714}
+html body.tab-intake #lpanel .avq-t i{font:500 11px/14px var(--sans,inherit);color:#57504A}
+html body.tab-intake #lpanel .avr-row{padding:4px 0;border:0;border-radius:0;background:none;box-shadow:none}
+html body.tab-intake #lpanel .avr-t b{font:500 13px/18px var(--sans,inherit);color:#1B1714}
+html body.tab-intake #lpanel .avr-t i{font:500 11px/14px var(--sans,inherit);color:#57504A}
+.avr-bd{display:flex;flex-direction:column;gap:8px;padding:6px 0 8px 30px}
 </style></head>
 <body>
 <!-- ============================================================
@@ -15225,7 +15256,7 @@ html body.tab-intake #lfold{display:none!important}
    </div>
    <div class="lsec av-rail open" data-rail="left" data-sec="avrb" data-fixed>
     <div class="lsec-hd avrb-hd" role="tablist" aria-label="Release or become">
-     <button type="button" role="tab" class="avrb-t" data-avrb="rel" aria-controls="avrel" data-tip-t="Release" data-tip="What Source AI heard, and what your body holds, in the order your release runs them."><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6" stroke-dasharray="2.2 2"/><path d="M5 20c.8-4 3.5-6 7-6s6.2 2 7 6" stroke-dasharray="2.2 2"/></svg><span>Release</span></button>
+     <button type="button" role="tab" class="avrb-t" data-avrb="rel" aria-controls="avrel" data-tip-t="Release" data-tip="What SeaQ heard, and what your body holds, in the order your release runs them."><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6" stroke-dasharray="2.2 2"/><path d="M5 20c.8-4 3.5-6 7-6s6.2 2 7 6" stroke-dasharray="2.2 2"/></svg><span>Release</span></button>
      <button type="button" role="tab" class="avrb-t" data-avrb="bec" aria-controls="avbec" data-tip-t="Become" data-tip="The practices and lines to add to a ritual, from what you said is yours."><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5V5.5M6 11l6-6 6 6"/></svg><span>Become</span></button>
     </div>
     <!-- #avemb, the embody line and the one action, over both panels since 11
@@ -100215,7 +100246,7 @@ function avRailRow(st,k,sel){
   +' data-tip-t="'+esc(tipT)+'" data-tip="'+esc(tip)+'">'
   +'<span class="avr-i">'+avSvg(ic)+'</span><span class="avr-n">'+esc(nm)+'</span>'
   +'<span class="avr-v" aria-hidden="true">'+avSvg(AV_CHEV)+'</span></button>'
-  +(body?'<div class="avr-b">'+body+'</div>':'')+'</div>';}
+  +(body?'<div class="avr-bd">'+body+'</div>':'')+'</div>';}
 function avRailHTML(st){
  var iq=AV.sub==='becoming'&&AV.face==='iq', sel=AV.whole?'whole':st.seat;
  var h='<div class="avr-tiles" role="group" aria-label="Avatar">'+AV_TILES.map(function(t){
@@ -100224,7 +100255,7 @@ function avRailHTML(st){
    +(t.k==='purpose'?' data-avsub="purpose"':'')+' aria-label="'+t.nm+'" data-tip-t="'+t.nm+'" data-tip="'+esc(t.tip)+'">'
    +avSvg(t.ic)+'<span>'+t.nm+'</span></button>';}).join('')+'</div>';
  if(iq)return h+'<aside class="avm avm-iq">'+avDilHTML()+'<div id="avqslot"></div></aside>';
- return h+'<div class="avr-list">'+avRailRow(st,'whole',sel)+'<div class="avr-sep"></div>'
+ return h+'<div class="avr-seats">'+avRailRow(st,'whole',sel)+'<div class="avr-sep"></div>'
   +AV_AREAS.map(function(A){return avRailRow(st,A.b,sel);}).join('')+'</div>';}
 function avSeatsPaint(st){
  var el=document.getElementById('avrail'); if(!el)return;
@@ -101078,7 +101109,7 @@ function avRelRail(st){
  var H=avHeardRows(st), B=avBanked(), out='';
  var seatNm=function(n){var A=AV_OF[n.b]; return A?A.nm:n.b;};
  out+='<div class="avr-grp"><div class="avr-gh"><span>Heard</span>'
-  +'<i class="avr-q" tabindex="0" data-tip-t="Heard" data-tip="What Source AI heard in your answers. Nothing joins your bank until you say yes.">?</i></div>';
+  +'<i class="avr-q" tabindex="0" data-tip-t="Heard" data-tip="What SeaQ heard in your answers. Nothing joins your bank until you say yes.">?</i></div>';
  out+=H.length?'<ul class="avr-list">'+H.map(function(h){var n=h.n;
    return '<li class="avr-row avr-heard" style="--c:'+seatCol(n.b)+'" data-tip-t="'+esc(avTagNm(n.k))+'" data-tip="'+esc(h.why)+'">'
     +'<span class="avr-t"><b>'+esc(avTagNm(n.k))+'</b><i>'+esc(seatNm(n))+'</i></span>'
@@ -101088,7 +101119,7 @@ function avRelRail(st){
      page is wider than 980 of its own container; with both rails open at 1600
      it is under the ring, measured 21 November, so the line pointed at an empty
      corner on the screen most people see. Source AI's own mark finds it. */
-  :'<p class="avr-none" data-say="empty">Nothing heard yet. Answer Source AI\'s question.</p>';
+  :'<p class="avr-none" data-say="empty">Nothing heard yet. Answer SeaQ\'s question.</p>';
  out+='</div><div class="avr-grp"><div class="avr-gh"><span>Banked</span>'
   +'<i class="avr-q" tabindex="0" data-tip-t="Banked" data-tip="Patterns held in your body now, in the order your release runs them. One tap releases one.">?</i></div>';
  out+=B.length?'<ul class="avr-list">'+B.slice(0,8).map(function(n){
@@ -101965,8 +101996,8 @@ function avhSayHTML(i){
  var S=ahsSay(af,bf,f.dHz,avhBetween(i)), ctx={kind:'reading', text:'', ledger:null, target:null};
  var L=[].concat(S.observed,S.inferred,S.unknown).filter(function(o){return srcLineOk(o.line,ctx);});
  if(!L.length)return '';
- var mk=(typeof srcMark==='function')?srcMark('Source AI read these lines off your saved readings. They say what moved, never why.'):'';
- return '<div class="avhm-ai" aria-label="Source AI"><div class="avai-hd">'+mk+'<b>Source AI</b></div>'
+ var mk=(typeof srcMark==='function')?srcMark('SeaQ read these lines off your saved readings. They say what moved, never why.'):'';
+ return '<div class="avhm-ai" aria-label="SeaQ"><div class="avai-hd">'+mk+'<b>SeaQ</b></div>'
   +L.map(function(o){return '<p class="avhm-ln src-ai" data-say="reading" role="button" tabindex="0" data-avhcite="'+esc(o.cite.join(' '))+'">'+esc(o.line)+'</p>';}).join('')+'</div>';}
 function avhNextHTML(st){
  var d=avhNext(st); if(!d)return '';
@@ -102014,8 +102045,8 @@ function avhLineDrill(el){
  if(typeof avDrill!=='function'||!el)return;
  var line=el.textContent, cites=String(el.getAttribute('data-avhcite')||'').split(' ').filter(Boolean);
  if(typeof srcLineOk==='function'&&!srcLineOk(line,{kind:'reading', text:'', ledger:null, target:null}))return;
- var mk=(typeof srcMark==='function')?srcMark('Source AI read this line off your saved readings. It says what moved, never why.'):'';
- avDrill('reading','<div class="avai-hd">'+mk+'<b>Source AI</b></div>'
+ var mk=(typeof srcMark==='function')?srcMark('SeaQ read this line off your saved readings. It says what moved, never why.'):'';
+ avDrill('reading','<div class="avai-hd">'+mk+'<b>SeaQ</b></div>'
   +'<p class="avin-p src-ai">'+esc(line)+'</p>'
   +'<p class="avin-h">Read from</p>'
   +(cites.length?'<ul class="avin-list">'+cites.map(function(c){var n=avhCiteNm(c);
@@ -102142,7 +102173,7 @@ var AVH_CEIL=0.06, AVH_MAX_S=20, AVH_IN=0.35, AVH_OUT=0.08;
    broken. Seven voices take 540 ms to arrive, inside the first rise. */
 var AVH_STEP=0.09;
 var AVH_WHY={quiet:'Play is silent while Quiet is on.', release:'Play waits until the release ends.',
- voice:'Play waits until Source AI stops speaking.', 'no audio':'This browser gave Play no audio.',
+ voice:'Play waits until SeaQ stops speaking.', 'no audio':'This browser gave Play no audio.',
  none:'Answer the questions or write a story, and there is a signature to play.'};
 function avhLive(){return AVH.voices.length>0;}
 /* why Play may not start, or ''. paint is true for the button's own state,
@@ -144484,5 +144515,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010895406"></div>
+<div id="eof" hidden data-len="010898278"></div>
 </body></html>

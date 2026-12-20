@@ -2536,7 +2536,7 @@ function avRailRow(st,k,sel){
   +' data-tip-t="'+esc(tipT)+'" data-tip="'+esc(tip)+'">'
   +'<span class="avr-i">'+avSvg(ic)+'</span><span class="avr-n">'+esc(nm)+'</span>'
   +'<span class="avr-v" aria-hidden="true">'+avSvg(AV_CHEV)+'</span></button>'
-  +(body?'<div class="avr-b">'+body+'</div>':'')+'</div>';}
+  +(body?'<div class="avr-bd">'+body+'</div>':'')+'</div>';}
 function avRailHTML(st){
  var iq=AV.sub==='becoming'&&AV.face==='iq', sel=AV.whole?'whole':st.seat;
  var h='<div class="avr-tiles" role="group" aria-label="Avatar">'+AV_TILES.map(function(t){
@@ -2545,7 +2545,7 @@ function avRailHTML(st){
    +(t.k==='purpose'?' data-avsub="purpose"':'')+' aria-label="'+t.nm+'" data-tip-t="'+t.nm+'" data-tip="'+esc(t.tip)+'">'
    +avSvg(t.ic)+'<span>'+t.nm+'</span></button>';}).join('')+'</div>';
  if(iq)return h+'<aside class="avm avm-iq">'+avDilHTML()+'<div id="avqslot"></div></aside>';
- return h+'<div class="avr-list">'+avRailRow(st,'whole',sel)+'<div class="avr-sep"></div>'
+ return h+'<div class="avr-seats">'+avRailRow(st,'whole',sel)+'<div class="avr-sep"></div>'
   +AV_AREAS.map(function(A){return avRailRow(st,A.b,sel);}).join('')+'</div>';}
 function avSeatsPaint(st){
  var el=document.getElementById('avrail'); if(!el)return;
@@ -3399,7 +3399,7 @@ function avRelRail(st){
  var H=avHeardRows(st), B=avBanked(), out='';
  var seatNm=function(n){var A=AV_OF[n.b]; return A?A.nm:n.b;};
  out+='<div class="avr-grp"><div class="avr-gh"><span>Heard</span>'
-  +'<i class="avr-q" tabindex="0" data-tip-t="Heard" data-tip="What Source AI heard in your answers. Nothing joins your bank until you say yes.">?</i></div>';
+  +'<i class="avr-q" tabindex="0" data-tip-t="Heard" data-tip="What SeaQ heard in your answers. Nothing joins your bank until you say yes.">?</i></div>';
  out+=H.length?'<ul class="avr-list">'+H.map(function(h){var n=h.n;
    return '<li class="avr-row avr-heard" style="--c:'+seatCol(n.b)+'" data-tip-t="'+esc(avTagNm(n.k))+'" data-tip="'+esc(h.why)+'">'
     +'<span class="avr-t"><b>'+esc(avTagNm(n.k))+'</b><i>'+esc(seatNm(n))+'</i></span>'
@@ -3409,7 +3409,7 @@ function avRelRail(st){
      page is wider than 980 of its own container; with both rails open at 1600
      it is under the ring, measured 21 November, so the line pointed at an empty
      corner on the screen most people see. Source AI's own mark finds it. */
-  :'<p class="avr-none" data-say="empty">Nothing heard yet. Answer Source AI\'s question.</p>';
+  :'<p class="avr-none" data-say="empty">Nothing heard yet. Answer SeaQ\'s question.</p>';
  out+='</div><div class="avr-grp"><div class="avr-gh"><span>Banked</span>'
   +'<i class="avr-q" tabindex="0" data-tip-t="Banked" data-tip="Patterns held in your body now, in the order your release runs them. One tap releases one.">?</i></div>';
  out+=B.length?'<ul class="avr-list">'+B.slice(0,8).map(function(n){

@@ -6165,7 +6165,7 @@ const kh=await page.evaluate(async()=>{
     74564639 (CHILD, engine/data/canon.js). */
  const nm=k=>avTagNm(k), pills=()=>{const r=host.querySelector('#avrail .avr-r[data-avrow="Heart"]');
   if(r&&r.getAttribute('aria-expanded')!=='true')r.click();
-  return [...host.querySelectorAll('#avrail .avr-r[data-avrow="Heart"]')].map(r=>[...r.closest('.avr-g').querySelectorAll('.avr-b .avr-p')].map(e=>e.textContent.trim()))[0]||[];};
+  return [...host.querySelectorAll('#avrail .avr-r[data-avrow="Heart"]')].map(r=>[...r.closest('.avr-g').querySelectorAll('.avr-bd .avr-p')].map(e=>e.textContent.trim()))[0]||[];};
  o.tags=pills();
  o.charge=avLexOf('Heart','Charge');
  avTagSet('Heart','Betrayal',true,avState()); AV.sig=''; renderAvatar();

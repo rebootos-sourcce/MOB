@@ -241,8 +241,8 @@ function avhSayHTML(i){
  var S=ahsSay(af,bf,f.dHz,avhBetween(i)), ctx={kind:'reading', text:'', ledger:null, target:null};
  var L=[].concat(S.observed,S.inferred,S.unknown).filter(function(o){return srcLineOk(o.line,ctx);});
  if(!L.length)return '';
- var mk=(typeof srcMark==='function')?srcMark('Source AI read these lines off your saved readings. They say what moved, never why.'):'';
- return '<div class="avhm-ai" aria-label="Source AI"><div class="avai-hd">'+mk+'<b>Source AI</b></div>'
+ var mk=(typeof srcMark==='function')?srcMark('SeaQ read these lines off your saved readings. They say what moved, never why.'):'';
+ return '<div class="avhm-ai" aria-label="SeaQ"><div class="avai-hd">'+mk+'<b>SeaQ</b></div>'
   +L.map(function(o){return '<p class="avhm-ln src-ai" data-say="reading" role="button" tabindex="0" data-avhcite="'+esc(o.cite.join(' '))+'">'+esc(o.line)+'</p>';}).join('')+'</div>';}
 function avhNextHTML(st){
  var d=avhNext(st); if(!d)return '';
@@ -290,8 +290,8 @@ function avhLineDrill(el){
  if(typeof avDrill!=='function'||!el)return;
  var line=el.textContent, cites=String(el.getAttribute('data-avhcite')||'').split(' ').filter(Boolean);
  if(typeof srcLineOk==='function'&&!srcLineOk(line,{kind:'reading', text:'', ledger:null, target:null}))return;
- var mk=(typeof srcMark==='function')?srcMark('Source AI read this line off your saved readings. It says what moved, never why.'):'';
- avDrill('reading','<div class="avai-hd">'+mk+'<b>Source AI</b></div>'
+ var mk=(typeof srcMark==='function')?srcMark('SeaQ read this line off your saved readings. It says what moved, never why.'):'';
+ avDrill('reading','<div class="avai-hd">'+mk+'<b>SeaQ</b></div>'
   +'<p class="avin-p src-ai">'+esc(line)+'</p>'
   +'<p class="avin-h">Read from</p>'
   +(cites.length?'<ul class="avin-list">'+cites.map(function(c){var n=avhCiteNm(c);
@@ -418,7 +418,7 @@ var AVH_CEIL=0.06, AVH_MAX_S=20, AVH_IN=0.35, AVH_OUT=0.08;
    broken. Seven voices take 540 ms to arrive, inside the first rise. */
 var AVH_STEP=0.09;
 var AVH_WHY={quiet:'Play is silent while Quiet is on.', release:'Play waits until the release ends.',
- voice:'Play waits until Source AI stops speaking.', 'no audio':'This browser gave Play no audio.',
+ voice:'Play waits until SeaQ stops speaking.', 'no audio':'This browser gave Play no audio.',
  none:'Answer the questions or write a story, and there is a signature to play.'};
 function avhLive(){return AVH.voices.length>0;}
 /* why Play may not start, or ''. paint is true for the button's own state,

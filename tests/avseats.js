@@ -101,7 +101,7 @@ const wait=t=>new Promise(r=>setTimeout(r,t));
  const D=await p.evaluate(()=>{
   const st=avState(), names=t=>t.map(x=>avTagNm(x.t));
   const grp=b=>document.querySelector('#avrail .avr-r[data-avrow="'+b+'"]').closest('.avr-g');
-  const pills=b=>[...grp(b).querySelectorAll('.avr-b .avr-p')].map(e=>e.textContent.trim());
+  const pills=b=>[...grp(b).querySelectorAll('.avr-bd .avr-p')].map(e=>e.textContent.trim());
   const o={};
   o.heartWant=names(avTagsOf(st,'Heart')); o.heartGot=pills('Heart');
   o.solarWant=names(avTagsOf(st,'Solar')); o.solarGot=pills('Solar');
@@ -114,7 +114,7 @@ const wait=t=>new Promise(r=>setTimeout(r,t));
   o.chalRows=c.length; o.chalName=c[0]&&c[0].querySelector('.avr-cn').textContent;
   o.dots=c[0]?c[0].querySelectorAll('.avr-d').length:0; o.filled=c[0]?c[0].querySelectorAll('.avr-d.avr-y').length:0;
   o.lvN=lv.N; o.lvFull=lv.full; o.want=(ritChallenge({}).filter(x=>x.id==='st:IL')[0]||{}).nm;
-  o.noNumber=!/\d/.test(grp('Heart').querySelector('.avr-b').textContent);
+  o.noNumber=!/\d/.test(grp('Heart').querySelector('.avr-bd').textContent);
   o.dotTip=!!(c[0]&&c[0].querySelector('.avr-ds').getAttribute('data-tip'));
   /* a seat with nothing at it unfurls to nothing, no placeholder */
   return o;});
@@ -184,7 +184,7 @@ const wait=t=>new Promise(r=>setTimeout(r,t));
   return {n:t.length, names:t.map(e=>e.textContent.trim()), tips:t.every(e=>!!e.getAttribute('data-tip-t')&&!!e.getAttribute('data-tip')),
    tipT:t.map(e=>e.getAttribute('data-tip-t')), sub:bd&&bd.getAttribute('data-avsub'), q:cs(q),
    harmTile:document.querySelectorAll('[data-avtile="harm"],[data-avsub="harm"],#lpanel [data-avharm]').length, harmWord:/Harmonics/.test(body),
-   pressed:t.map(e=>e.getAttribute('aria-pressed')), top:t[0].getBoundingClientRect().top<document.querySelector('#avrail .avr-list').getBoundingClientRect().top,
+   pressed:t.map(e=>e.getAttribute('aria-pressed')), top:t[0].getBoundingClientRect().top<document.querySelector('#avrail .avr-seats').getBoundingClientRect().top,
    stagePills:document.querySelectorAll('#avbody .avs-subs,#avbody [data-avsub]').length};});
  ok(T.n===2&&T.names.join()==='Questions,Boundary'&&T.top,'two tiles stand across the top, Questions and Boundary, above the rows, '+T.names.join());
  ok(T.tips&&T.tipT.join()==='Questions,Boundary','each tile says its meaning on hover and tap');

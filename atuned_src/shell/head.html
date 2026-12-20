@@ -14056,7 +14056,7 @@ html body.tab-intake #lfold{display:none!important}
 .avr-tile:hover{background:rgba(27,23,20,.04)}
 .avr-tile.avr-on,.avr-tile.avr-on:hover{background:#1B1714;color:#FFFFFF}
 .avr-tile:focus-visible,.avr-r:focus-visible{outline:2px solid #2F6E92;outline-offset:1px}
-.avr-list{display:flex;flex-direction:column;border-top:1px solid rgba(27,23,20,.10);padding-top:6px}
+.avr-seats{display:flex;flex-direction:column;border-top:1px solid rgba(27,23,20,.10);padding-top:6px}
 .avr-sep{height:1px;margin:6px 0;background:rgba(27,23,20,.10)}
 .avr-g{display:flex;flex-direction:column}
 .avr-r{display:grid;grid-template-columns:20px minmax(0,1fr) 16px;align-items:center;column-gap:10px;width:100%;height:25px;min-height:0;margin:0;padding:0;
@@ -14069,7 +14069,6 @@ html body.tab-intake #lfold{display:none!important}
 .avr-v{display:flex;align-items:center;justify-content:center;width:16px;height:16px;color:#57504A}
 .avr-v svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .avr-open>.avr-r .avr-v svg{transform:rotate(180deg)}
-.avr-b{display:flex;flex-direction:column;gap:8px;padding:6px 0 8px 30px}
 .avr-pills{display:flex;flex-wrap:wrap;gap:6px}
 .avr-p{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border:1px solid #D3CFCA;border-radius:999px;background:#FFFFFF;color:#1B1714;
  font:500 12px/16px var(--sans,inherit);white-space:nowrap}
@@ -14080,4 +14079,36 @@ html body.tab-intake #lfold{display:none!important}
 .avr-d{width:10px;height:10px;box-sizing:border-box;border-radius:50%;border:1.5px solid #B9B4AE;background:none}
 .avr-d.avr-y{background:#1B1714;border-color:#1B1714}
 .avm-iq{display:block;padding:0;margin:0}
+
+/* ============================================================
+   THE RAIL'S COORDINATOR PASS, 20 December. Release and Become wear the tiles'
+   on-state (ink with white, no accent), the Release first card is plain rows
+   under a group label, Heard and Banked take the same label and hairline the
+   Field's Balance and Energy do, the rows are real 44px hit areas, and the
+   rail's scrollbar is hidden the way the Field's is.
+   ============================================================ */
+html body.tab-intake #lpanel{scrollbar-width:none}
+html body.tab-intake #lpanel::-webkit-scrollbar{display:none;width:0;height:0}
+.avr-r{height:auto;min-height:44px}
+html body.tab-intake #lpanel .avrb-hd{display:flex;gap:8px;padding:0 0 10px;margin:0}
+html body.tab-intake #lpanel .avrb-t{min-height:44px;padding:0 14px 0 10px;border-radius:12px;gap:8px;background:transparent;box-shadow:inset 0 0 0 1px rgba(27,23,20,.08);color:#1B1714;font:500 13px/18px var(--sans,inherit)}
+html body.tab-intake #lpanel .avrb-t:hover{background:rgba(27,23,20,.04);color:#1B1714}
+html body.tab-intake #lpanel .avrb-t .lsec-ic{width:22px;height:22px;padding:2px;border:0;border-radius:0;color:inherit;stroke:currentColor}
+html body.tab-intake #lpanel .avrb-t[aria-selected=true],html body.tab-intake #lpanel .avrb-t[aria-selected=true]:hover{background:#1B1714;color:#FFFFFF;box-shadow:none}
+html body.tab-intake #lpanel .avrb-t[aria-selected=true] .lsec-ic{border:0;color:#FFFFFF}
+html body.tab-intake #lpanel .avr-grp{gap:8px;padding:10px 0 12px;border-top:1px solid rgba(27,23,20,.10)}
+html body.tab-intake #lpanel .avr-gh{font:600 11px/16px var(--sans,inherit);letter-spacing:0;color:#57504A}
+html body.tab-intake #lpanel .avq{margin:0;padding:10px 0 12px;border:0;border-top:1px solid rgba(27,23,20,.10);border-radius:0;background:none;box-shadow:none}
+html body.tab-intake #lpanel .avq .pm-eye{font:600 11px/16px var(--sans,inherit);letter-spacing:0;text-transform:none;color:#57504A}
+html body.tab-intake #lpanel .avq-list{flex-direction:column;flex-wrap:nowrap;gap:2px;margin:6px 0 10px}
+html body.tab-intake #lpanel .avq-one{min-height:32px;padding:0;gap:10px;border:0;border-radius:0;background:none;box-shadow:none}
+html body.tab-intake #lpanel .avq-one>*:first-child{width:18px;height:18px;flex:none}
+html body.tab-intake #lpanel .avq-one>*:first-child svg{width:18px;height:18px}
+html body.tab-intake #lpanel .avq-t{gap:0;line-height:1.25}
+html body.tab-intake #lpanel .avq-t b{font:500 13px/18px var(--sans,inherit);color:#1B1714}
+html body.tab-intake #lpanel .avq-t i{font:500 11px/14px var(--sans,inherit);color:#57504A}
+html body.tab-intake #lpanel .avr-row{padding:4px 0;border:0;border-radius:0;background:none;box-shadow:none}
+html body.tab-intake #lpanel .avr-t b{font:500 13px/18px var(--sans,inherit);color:#1B1714}
+html body.tab-intake #lpanel .avr-t i{font:500 11px/14px var(--sans,inherit);color:#57504A}
+.avr-bd{display:flex;flex-direction:column;gap:8px;padding:6px 0 8px 30px}
 </style></head>
