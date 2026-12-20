@@ -15,12 +15,13 @@
       "A measured baseline of how it talks",
       "Voice timing, fast and interruptible"
     ]},
-    {"name": "CQ voice, warm and curious", "status": "building", "done": 4, "total": 5, "since": "2026-12-18", "now": true, "items": [
+    {"name": "CQ voice, warm and curious", "status": "building", "done": 4, "total": 6, "since": "2026-12-18", "now": true, "items": [
       "Greeting and acknowledgements",
       "Clarifying questions",
       "Server reply rules",
       "Voice and safety checks pass",
-      "Spoken lines kept off OpenAI"
+      "Spoken lines kept off OpenAI",
+      "Privacy ruling 262 paused for MVP, replies from a model"
     ]},
     {"name": "Site integration, the new design", "status": "building", "done": 3, "total": 12, "since": "2026-12-19", "now": true, "items": [
       "The shell, 300 / 760 / 300",

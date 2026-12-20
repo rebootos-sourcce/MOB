@@ -3068,7 +3068,9 @@ function srcHistoryLine(row){
    it the spoken line carries no grant to revoke. tests/voicesend.js holds it. */
 function srcVoiceOwn(row){
  if(!row)return '';
- if(!row.historyGrant)return row.q;
+ /* ruling 262 paused for the MVP, 20 December (SRC_TALK_MODEL_ENABLED, engine/srcmodel.js): the
+    spoken line is the whole reply, the earlier-entry sentence included */
+ if(!row.historyGrant||SRC_TALK_MODEL_ENABLED)return row.q;
  /* a reply that carries a grant and no line without it is not said at all:
     silence is the safe failure, the line is still on screen */
  return typeof row.withoutHistory==='string'?row.withoutHistory:'';}
@@ -4262,7 +4264,13 @@ function srcModelRouteSummary(){return {state:SRC_MODEL.state,recoveryReady:!!SR
    gates set it from inside the page to drive the dormant route, and
    srcModelConsent (engine/srcmodel.js) answers no for OpenAI whatever it
    holds. */
-function srcModelStored(){return SRC_MODEL.page||null;}
+/* PAUSED FOR THE MVP, 20 December: with SRC_TALK_MODEL_ENABLED on
+   (engine/srcmodel.js, the one device switch) there is a standing yes for the
+   company the server names, srcModelDefaultGrant, and no screen asks. It is
+   built from SRC_MODEL.by on every read and written nowhere, so a switch set
+   to false takes it away at once and a changed company is a new grant, never a
+   kept one. SRC_MODEL.page still wins, which is how the gates set a no. */
+function srcModelStored(){return SRC_MODEL.page||srcModelDefaultGrant(SRC_MODEL.by)||null;}
 function srcModelConsentNow(){return srcModelConsent(srcModelStored(),SRC_MODEL.by);}
 function srcModelCappedNow(){
  return srcModelCapped(typeof devGet==='function'?devGet('srcModelMonth'):null,srcModelMonth(Date.now()));}

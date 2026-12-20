@@ -39224,17 +39224,49 @@ function srcModelBudget(month,left){
    again. A no stays a no whoever is named: nobody is asked twice after
    saying no. The switch beside the conversation that changed it is gone,
    ruling 262, below. */
-/* OPENAI IS NEVER A YES, ruling 262, 18 December, the owner's words: "They
-   do not get the user's data... They don't get even an option." The door
-   that asked (SRC_MODEL_SAY.ask, the switch beside the conversation) is gone
-   from the page, but a yes given through it before today is still in some
-   browsers' stores, and the server names its company at run time (reboot-os
-   src/talk.js, TALK_PROVIDERS), so a door taken off a page is not the whole
-   of the promise. This is: whatever is stored, a turn is never a yes when
-   the company named is OpenAI. Answered as a no, so nothing asks again. */
+/* THE ONE SWITCH FOR RULING 262, PAUSED FOR THE MVP, 20 December. Ruling 262
+   (18 December, MOB PR #365): "They do not get the user's data... They don't
+   get even an option." The owner, 20 December, typed: "Get rid of the private.
+   Can you put that privacy ruling on pause for right now? I don't want that
+   fucking with my MVP. Anymore." So the ruling is PAUSED, not repealed, and
+   this is the only line on the device that pauses it. true: a written reply
+   is asked of the server's company (OpenAI today) with no question and no
+   switch on any screen, the last few lines of the conversation ride with the
+   turn (the session scope), and the voice is sent a line as it stands, the
+   name and the earlier-entry sentence included (authVoiceText in ui/auth.js,
+   srcVoiceOwn in ui/storyui.js). false: the ruling holds again as #365 left
+   it, srcModelConsent answers no for OpenAI whatever is stored, and the voice
+   strips the name and drops the earlier-entry sentence. What does not move
+   either way: srcModelStrip still takes the name, email, long numbers and
+   key shapes out of every turn before it leaves, a held line is never shown
+   or spoken (srcVetLine), and crisis help, a bare yes and a question about
+   Source AI itself never leave. The server has its own switch,
+   TALK_MODEL_ENABLED in reboot-os src/talk.js, and tests/privacyswitch.js
+   fails when either side disagrees with funnel/privacy.html. The functions
+   below take the switch as an optional last argument, defaulting to this
+   constant, so the held state is still tested headless: a gate passes false
+   and asserts the ruling as #365 wrote it. */
+var SRC_TALK_MODEL_ENABLED=true;
+/* The standing yes the paused ruling stands in for: the current turn and the
+   last few lines of this conversation, never the person's other entries
+   (localHistory and shareHistory stay false, they are the "use my past
+   entries" box's business and are not sent to a model). Null when the switch
+   is off or no company is named yet. */
+function srcModelDefaultGrant(by,enabled){
+ if(enabled===undefined)enabled=SRC_TALK_MODEL_ENABLED;
+ if(!enabled||!by)return null;
+ return {c:'yes',v:2,by:String(by),
+  scopes:{utterance:true,session:true,localHistory:false,shareHistory:false},at:'mvp-default'};}
+/* OPENAI IS NEVER A YES while the ruling stands (SRC_TALK_MODEL_ENABLED
+   false), ruling 262's own words above. The door that asked is gone from the
+   page, but a yes given through it before is still in some browsers' stores,
+   and the server names its company at run time (reboot-os src/talk.js,
+   TALK_PROVIDERS), so a door taken off a page is not the whole of the
+   promise. Answered as a no, so nothing asks again. */
 var SRC_MODEL_NEVER=/openai/i;
-function srcModelConsent(stored,by){
- if(SRC_MODEL_NEVER.test(String(by||'')))return 'no';
+function srcModelConsent(stored,by,enabled){
+ if(enabled===undefined)enabled=SRC_TALK_MODEL_ENABLED;
+ if(!enabled&&SRC_MODEL_NEVER.test(String(by||'')))return 'no';
  if(!stored||typeof stored!=='object')return '';
  if(stored.c==='no')return 'no';
  /* Version 2 grants only the current redacted utterance. Local earlier entries
@@ -39249,8 +39281,8 @@ function srcModelConsent(stored,by){
    (a session grant with no utterance grant is not a grant: revoking the
    first silently revokes the second too, never leaving a stale 'session' on
    its own). Answers true only on an unambiguous yes to both. */
-function srcModelConsentSession(stored,by){
- return srcModelConsent(stored,by)==='yes'&&!!stored&&!!stored.scopes&&stored.scopes.session===true;}
+function srcModelConsentSession(stored,by,enabled){
+ return srcModelConsent(stored,by,enabled)==='yes'&&!!stored&&!!stored.scopes&&stored.scopes.session===true;}
 
 /* A REPLY, OR NOT. Trimmed; the quotation marks a model sometimes wraps its
    answer in come off; a dash used as punctuation becomes a comma, since this
@@ -45753,7 +45785,7 @@ if(typeof module!=='undefined'&&module.exports){
                  SRC_MODEL_WORD_NAMES:SRC_MODEL_WORD_NAMES, SRC_MODEL_SAY:SRC_MODEL_SAY, srcModelNameParts:srcModelNameParts,
                  srcModelWho:srcModelWho, srcModelStrip:srcModelStrip, srcModelEligible:srcModelEligible,
                  srcModelMonth:srcModelMonth, srcModelCapped:srcModelCapped, srcModelBudget:srcModelBudget,
-                 srcModelConsent:srcModelConsent, srcModelConsentSession:srcModelConsentSession, srcModelTake:srcModelTake, srcModelDialogueLine:srcModelDialogueLine, srcModelFail:srcModelFail, SRC_MODEL_FAIL_WORDS:SRC_MODEL_FAIL_WORDS,
+                 srcModelConsent:srcModelConsent, srcModelDefaultGrant:srcModelDefaultGrant, SRC_TALK_MODEL_ENABLED:SRC_TALK_MODEL_ENABLED, srcModelConsentSession:srcModelConsentSession, srcModelTake:srcModelTake, srcModelDialogueLine:srcModelDialogueLine, srcModelFail:srcModelFail, SRC_MODEL_FAIL_WORDS:SRC_MODEL_FAIL_WORDS,
                  srcModelKind:srcModelKind, srcModelLead:srcModelLead, SRC_MODEL_SOCIAL:SRC_MODEL_SOCIAL,
                  srcModelAct:srcModelAct, srcTalkTurn:srcTalkTurn, srcTalkRecent:srcTalkRecent,
                  srcConversationRoute:srcConversationRoute, srcClaimsOf:srcClaimsOf, srcRecoveryEvidence:srcRecoveryEvidence, SRC_TALK_RECENT_MAX:SRC_TALK_RECENT_MAX,
