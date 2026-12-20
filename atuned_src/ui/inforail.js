@@ -188,6 +188,9 @@ function irPartsHd(sel,total){
   +' aria-label="'+esc('Parts. '+tip)+'">'+svgI('<path d="'+IR_CHAINGLYPH+'"/>')+'<b>Parts</b></div>';}
 function irPartsHtml(r){
  var sel=insSelNow(); if(!sel||!INS_OUT)return '';
+ /* the Field's and the Body's lead reading (insDefaultSel) is the comp's: the address stands in the Chain and there is no
+    separate Parts list; a reading the person picked keeps its Parts */
+ if(!INS_SEL&&!(S.pin&&S.pin.kind&&INS_LIST[S.pin.kind])&&insDefaultSel())return '';
  var kids=insKids(sel,r); if(!kids.length)return '';
  var key=insSelKey(sel); if(IR_PP.key!==key){IR_PP.key=key; IR_PP.pg=0;}
  var pages=Math.ceil(kids.length/IR_PER); if(IR_PP.pg>=pages)IR_PP.pg=pages-1; if(IR_PP.pg<0)IR_PP.pg=0;

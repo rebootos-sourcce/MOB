@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v86 978645e 2026-12-20 05:43"><head><meta charset="utf-8">
+<html lang="en" data-build="v87 edc5192 2026-12-20 08:14"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -13871,12 +13871,13 @@ html body:is(.tab-field,.tab-energy) #rpanel #insight .ins-rk,html body:is(.tab-
 html body:is(.tab-field,.tab-energy) #rpanel #insight .ins-nm{font-size:28px!important;line-height:32px;font-weight:500;letter-spacing:-.01em;color:#1B1714;white-space:normal;text-wrap:balance}
 /* the reading: one fixed height that never scrolls on its own, so a wheel
    over it scrolls the plate (rule 134); every section in full ink */
-html body:is(.tab-field,.tab-energy) #rpanel #insight:has(.ins-id){height:598px;flex:none}html body:is(.tab-field,.tab-energy) #rpanel #insrd{flex:1 1 0;height:auto!important;min-height:0;margin-top:16px;padding:0!important;overflow:hidden!important;overscroll-behavior:auto!important}
-html body:is(.tab-field,.tab-energy) #rpanel .ins-pg{opacity:1!important;padding:0!important;border-left:0!important;margin:0 0 20px;gap:4px}
+html body:is(.tab-field,.tab-energy) #rpanel #insight:has(.ins-id){height:650px;flex:none}html body:is(.tab-field,.tab-energy) #rpanel #insrd{flex:1 1 0;height:auto!important;min-height:0;margin-top:16px;padding:0!important;overflow:hidden!important;overscroll-behavior:auto!important}
+html body:is(.tab-field,.tab-energy) #rpanel .ins-pg{opacity:1!important;padding:0!important;border-left:0!important;margin:0!important;gap:4px}
+html body:is(.tab-field,.tab-energy) #rpanel #insight .ins-scr{gap:22px}
 html body:is(.tab-field,.tab-energy) #rpanel .ins-rg{margin:0;gap:0}
 html body:is(.tab-field,.tab-energy) #rpanel .ins-rg .src-mk{display:none}
 html body:is(.tab-field,.tab-energy) #rpanel .ins-rn{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.02em;color:#57504A}
-html body:is(.tab-field,.tab-energy) #rpanel .ins-p{margin:0;font-size:17px!important;line-height:25px!important;font-weight:400;color:#1B1714!important;text-wrap:pretty}
+html body:is(.tab-field,.tab-energy) #rpanel .ins-p{margin:0;font-size:15px!important;line-height:21px!important;font-weight:400;color:#1B1714!important;text-wrap:pretty}
 html body:is(.tab-field,.tab-energy) #rpanel .ins-p *{color:inherit}
 /* the liquid dots, 6 at rest and the page on screen drawn out to 20 in the blue, then the pinstripe */
 html body:is(.tab-field,.tab-energy) #rpanel .ins-pgw{margin-top:10px;height:44px;flex:none}
@@ -13887,10 +13888,12 @@ html body:is(.tab-field,.tab-energy) #rpanel .ins-pager::before,html body:is(.ta
 html body:is(.tab-field,.tab-energy) #rpanel .ins-pb{display:none!important}
 html body:is(.tab-field,.tab-energy) #rpanel .ins-trk{display:flex;justify-content:center;gap:0}
 html body:is(.tab-field,.tab-energy) #rpanel .ins-dot{flex:0 0 30px;width:30px;height:28px;min-width:0;border-radius:14px;color:inherit}
-html body:is(.tab-field,.tab-energy) #rpanel .ins-dot i{width:6px!important;height:6px!important;border:0!important;border-radius:3px!important;background:#CFCAC5;transform:none!important;
+html body:is(.tab-field,.tab-energy) #rpanel .ins-dot i{position:relative;z-index:1;box-sizing:border-box;width:8px!important;height:8px!important;border:1.5px solid #B9C3C9!important;border-radius:50%!important;background:#EEF1F2;transform:none!important;
  transition:width 320ms cubic-bezier(.22,1,.36,1),background-color 320ms cubic-bezier(.22,1,.36,1)}
-html body:is(.tab-field,.tab-energy) #rpanel .ins-dot:hover i{background:#8F8881}
-html body:is(.tab-field,.tab-energy) #rpanel .ins-dot[aria-current=true] i{width:20px!important;background:#2F6E92}
+html body:is(.tab-field,.tab-energy) #rpanel .ins-dot:hover i{border-color:#8F8881!important}
+/* the dots are joined by a hairline from one centre to the next, behind the open rings */
+html body:is(.tab-field,.tab-energy) #rpanel .ins-dot+.ins-dot::before{content:"";position:absolute;left:-50%;right:50%;top:50%;height:1px;background:#B9C3C9}
+html body:is(.tab-field,.tab-energy) #rpanel .ins-dot[aria-current=true] i{width:8px!important;background:#2F6E92!important;border-color:#2F6E92!important}
 html body:is(.tab-field,.tab-energy) #rpanel .ins-dot:focus-visible{outline:2px solid #2F6E92;outline-offset:-2px}
 /* the chain: Chain and Weight over the rows, a 36 disc, the kind over the name, the nerve state, the weight at 20 */
 html body:is(.tab-field,.tab-energy) #rpanel .ich-w{margin-top:18px!important;padding-top:0!important;border-top:0!important}
@@ -14041,7 +14044,7 @@ html body.snow :is(#emap,#masksview,#cone,#cnen){background-color:#21272A}
 /* Round 15: not on the Quick release screen (body.tab-imprints). The ink here turned its
    Release button grey (the ink at the disabled .4) and the Bank toggle black; both are as
    they were before this rule (2d7a52b) until that screen is rebuilt from its own comp. */
-html body.snow:not(.tab-imprints) .st-go,html body.snow:not(.tab-imprints) .imps-swb[aria-pressed="true"]{background:#1B1714;color:#FFFFFF}
+html body.snow:not(.tab-imprints) .st-go,html body.snow .imps-swb[aria-pressed="true"]{background:#1B1714;color:#FFFFFF}
 /* THE PAGE IS WHITE, owner 20 December: "the center column for the field... its
    background tint is bleeding into the left rail." The page-wide wash
    (#bgaura) sat under every page, and with the rail open it showed through
@@ -14152,6 +14155,17 @@ html body.tab-field .fr-sw{position:relative;height:40px;border-radius:4px;backg
 html body.tab-field .fr-sw::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(var(--s,0)*100%);
  background:radial-gradient(circle at 1.5px 1.5px,var(--c) 0 .85px,transparent 1.1px) 0 0/4px 4px,#1B1714}
 html body.tab-field .fr-sw[data-unread]{opacity:.25}
+/* AT 1920 THE PAGE IS NATIVE, NOT SCALED (owner, 20 December): the Field's and the Body's rails are the comp's 336 and the centre takes the rest;
+   every size inside them stays its real pixel size. Rails at 300 below this width, as the frame rule has it. */
+@media (min-width:1800px){
+html body:is(.tab-field,.tab-energy){--f-l:336px;--f-r:336px;--f-c:round(calc(100vw - 752px),1px)}
+}
+/* the header pills, 15 per cent smaller (owner): 30 drawn, still a 44 hit area through a 7 transparent edge; type 13 to 11 */
+html body:is(.tab-field,.tab-energy) #rpanel #insharm,html body:is(.tab-field,.tab-energy) #rpanel #sumhello{border-width:7px 0!important;padding:0 10px!important;gap:6px;font:500 11px/16px var(--sans,inherit)}
+html body:is(.tab-field,.tab-energy) #rpanel #sumhello{margin:0 0 0 6px!important}
+html body:is(.tab-field,.tab-energy) #rpanel .ihz-g,html body:is(.tab-field,.tab-energy) #rpanel .seaq-g{width:14px;height:14px}
+html body:is(.tab-field,.tab-energy) #rpanel .seaq{font-size:10px;line-height:16px}
+html body:is(.tab-field,.tab-energy) #rpanel .seaq b{font-size:13.5px}
 }
 </style></head>
 <body>
@@ -65012,6 +65026,11 @@ const GLASSWHITE_KIN=['glasswhite','glassblue'];
    Snow palette because it is the same question, a light ground.
    bc() below is the canvas twin of this ladder and moves through LIGHT(),
    which is where the Glass white stage was taken on, with its ink and wash. */
+/* THE FLOW SWATCHES IN THE COMP'S FULL COLOUR, round 15: the approved comp (Field round 14, D.FAMS) fills each seat's swatch in
+   the mid of that seat's colour family, by seat, Root to Crown, not in the paper palette seatCol returns, which read
+   washed out at 40 high. A seat the table does not hold keeps its own colour. */
+var FLOW_MID={'Root':'#D14743','Sacral':'#AA6821','Solar':'#917401','Heart':'#00885C','Throat':'#0281A4','3rd Eye':'#5773C6','Crown':'#8C63C2'};
+function insFlowSw(b){return FLOW_MID[b]||seatCol(b);}
 function seatCol(b){
  var P = S.theme==='lumen' ? PAL_VIVID
        : S.theme==='snow'||GLASSWHITE_KIN.indexOf(S.theme)>=0 ? PAL_LIGHT
@@ -66714,7 +66733,7 @@ function fieldRows(r){
  var fl=document.querySelector('#keylo .rb-flow'), fv=fl?(fl.getAttribute('data-v')||''):'';
  var pass=r&&!r.unread?rbSeatPass(r.seats):[], nm=rbSeatNames();
  var sw=BANDS.map(function(b,i){var p=pass.length?pass[i]:0;
-  return '<span class="fr-sw" tabindex="0" style="--c:'+seatCol(b)+';--a:'+(0.25+0.75*p).toFixed(2)+';--s:'+(pass.length?(1-p):0).toFixed(3)+'"'+(pass.length?'':' data-unread="1"')
+  return '<span class="fr-sw" tabindex="0" style="--c:'+insFlowSw(b)+';--a:'+(0.25+0.75*p).toFixed(2)+';--s:'+(pass.length?(1-p):0).toFixed(3)+'"'+(pass.length?'':' data-unread="1"')
    +' data-tip-k="'+esc(nm[i])+'" data-tip="'+esc(pass.length?nm[i]+' lets '+fmtPct('flow',p*100)+' through.':'Not read yet.')+'"'
    +' aria-label="'+esc(nm[i])+'"></span>';}).join('');
  h.innerHTML='<div class="fr-s"><div class="fr-h">Balance</div>'+frPair('coh','')+frPair('lean','')+frPair('bal','bal')+'</div>'
@@ -141978,6 +141997,9 @@ function irPartsHd(sel,total){
   +' aria-label="'+esc('Parts. '+tip)+'">'+svgI('<path d="'+IR_CHAINGLYPH+'"/>')+'<b>Parts</b></div>';}
 function irPartsHtml(r){
  var sel=insSelNow(); if(!sel||!INS_OUT)return '';
+ /* the Field's and the Body's lead reading (insDefaultSel) is the comp's: the address stands in the Chain and there is no
+    separate Parts list; a reading the person picked keeps its Parts */
+ if(!INS_SEL&&!(S.pin&&S.pin.kind&&INS_LIST[S.pin.kind])&&insDefaultSel())return '';
  var kids=insKids(sel,r); if(!kids.length)return '';
  var key=insSelKey(sel); if(IR_PP.key!==key){IR_PP.key=key; IR_PP.pg=0;}
  var pages=Math.ceil(kids.length/IR_PER); if(IR_PP.pg>=pages)IR_PP.pg=pages-1; if(IR_PP.pg<0)IR_PP.pg=0;
@@ -145124,5 +145146,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010942184"></div>
+<div id="eof" hidden data-len="010944515"></div>
 </body></html>

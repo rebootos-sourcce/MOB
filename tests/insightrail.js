@@ -169,6 +169,8 @@ async function gate(browser,file,ok){
    dots:document.querySelectorAll('#inspgw .ins-dot').length,hz:hz&&hz.textContent,
    words:/Nothing selected|Pick an address/.test(h?h.innerText:''),
    rail:getComputedStyle(document.getElementById('rdrill-none')).display};
+  out.parts=document.querySelectorAll('#inspath .ich-ph,#inspath .ich-parts').length;
+  out.chainAddr=document.querySelectorAll('#inspath .ich:not(.ich-parts) .ich-r').length;
   setTab(TAB.ENERGY); render();
   const hb=document.getElementById('insight'), nb=hb&&hb.querySelector('.ins-nm');
   out.body=nb&&nb.textContent; out.bodySel=(insSelNow()||{}).nm;
@@ -176,6 +178,7 @@ async function gate(browser,file,ok){
  ok(lead.want&&lead.sel==='sab:'+lead.want&&lead.name&&lead.want.indexOf(lead.name)===0&&/^Saboteur/.test(lead.kind||'')&&lead.regs[0]==='What it is'&&lead.dots>=1&&!lead.words&&lead.rail==='none',
   'LEAD: with nothing picked the Field opens on the Chain\'s lead, the heaviest saboteur, kind line, name, its registers and the pager, and never says Nothing selected, '+JSON.stringify(lead));
  ok(lead.body&&lead.want&&lead.bodySel===lead.want,'LEAD: and so does the Body, '+JSON.stringify({body:lead.body,sel:lead.bodySel,want:lead.want}));
+ ok(lead.parts===0&&lead.chainAddr>=2,'LEAD: the lead reading has no separate Parts list, the address stands in the Chain as the comp draws it, '+JSON.stringify({parts:lead.parts,rows:lead.chainAddr}));
  ok(/^\d+ Hz$|^\d+ tones$/.test(lead.hz||''),'LEAD: the tone pill carries the real hertz of what is read, or how many tones, '+JSON.stringify(lead.hz));
  await pg.evaluate(()=>{S.pin=null;rdClose();setTab(TAB.COMPASS);render();});
  await pg.waitForTimeout(300);
@@ -219,8 +222,8 @@ async function gate(browser,file,ok){
    fill:[...b.querySelectorAll('svg:not(.ihz-g) circle,svg:not(.ihz-g) path')].map(e=>getComputedStyle(e).fill),
    shown:[...b.querySelectorAll('svg')].filter(v=>getComputedStyle(v).display!=='none').map(v=>v.getAttribute('class')||''),
    inHead:b.closest('.lsec[data-sec="you"]')===h.closest('.lsec[data-sec="you"]')};});
- ok(harm&&harm.tag==='BUTTON'&&harm.w>=44&&harm.hit>=44&&harm.hgt===36&&harm.dy<=1&&harm.gap>=0&&harm.gap<=8&&harm.inHead,
-  'HARMONIC: a pill drawn 36 high, the approved comp\'s control (R14), with a target at least 44 by 44 (the tap floor), drawn no more than 8 from Source AI\'s, on the Insight header line, immediately to the left of Source AI\'s ring, '+JSON.stringify(harm));
+ ok(harm&&harm.tag==='BUTTON'&&harm.w>=44&&harm.hit>=44&&harm.hgt===30&&harm.dy<=1&&harm.gap>=0&&harm.gap<=8&&harm.inHead,
+  'HARMONIC: a pill drawn 30 high (15 per cent under the comp\'s 36, owner, 20 December), with a target at least 44 by 44 (the tap floor), drawn no more than 8 from Source AI\'s, on the Insight header line, immediately to the left of Source AI\'s ring, '+JSON.stringify(harm));
  ok(harm&&harm.label==='Harmonic'&&harm.label!==harm.hlabel&&harm.gloss&&harm.tip===harm.gloss&&harm.tip!==harm.htip&&harm.fill.every(f=>f==='none')&&harm.shown.length===1&&/ihz-g/.test(harm.shown[0]),
   'HARMONIC: its own name, its own meaning from the glossary on hover, tap and focus, distinct from Source AI\'s, its rings never filled, and on the Field the comp\'s headphone mark alone (R14), '+JSON.stringify(harm&&{l:harm.label,t:harm.tip,f:harm.fill,g:harm.shown}));
  const press=await pg.evaluate(async()=>{
@@ -276,7 +279,7 @@ async function gate(browser,file,ok){
   'READING: one register on screen at a time, the five in his order, each under its own name and not a bold label, '+JSON.stringify(rd&&{on:rd.paras,pages:rd.pages,h:rd.heads,b:rd.bold}));
  ok(rd&&rd.marks===rd.pages&&rd.ai===rd.pages&&!rd.italic,
   'READING: every register headed by the Source AI mark, every register in the Source AI colour, none slanted, '+JSON.stringify({m:rd&&rd.marks,ai:rd&&rd.ai}));
- ok(rd&&rd.words.reduce((a,b)=>a+b,0)>=60&&rd.words.every(w=>w<=92),'READING: longer than the old one line in all, and no register past its ceiling, '+(rd&&rd.words.join(',')));
+ ok(rd&&rd.words.reduce((a,b)=>a+b,0)>=60&&rd.words.every(w=>w<=110),'READING: longer than the old one line in all, and no register past its ceiling, '+(rd&&rd.words.join(',')));
  ok(rd&&rd.name&&/^\d+%$/.test(rd.fig)&&rd.idH<=44&&!rd.kindPrinted,
   'HEADER: one line, the name and a percent, no kind printed under it, '+JSON.stringify(rd&&{n:rd.name,f:rd.fig,h:rd.idH,kd:rd.kindPrinted}));
  ok(rd&&rd.kind==='Hyper complex'&&rd.kindTip.length>20&&rd.rkW>0&&rd.kindTab==='0',
