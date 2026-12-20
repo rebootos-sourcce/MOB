@@ -66,6 +66,7 @@ const BANNED=[
  ['all', /\bno store\b/i, 'our server keeps a sign in and what a first visit sent'],
  ['all', /\bthere is no account\b/i, 'there are accounts'],
  ['all', /\bno server\b/i, 'there is a server'],
+ ['funnel', /\bpaid plans are not open yet\b/i, 'three paid plans are open since 16 November; only Practitioner is not'],
  ['all', /no request of any kind while you use it/i, 'the app sends a first visit code, a topic and marks'],
  ['all', /\bonly on your device\b/i, 'a first visit sends to our server'],
  ['all', /some things leave, and only when you choose/i, 'a first visit sends without a choice'],
@@ -194,7 +195,13 @@ const REQUIRED=[
  ['terms-page', [/\btext\b[^.]{0,20}\bhome to 741741\b/i], 'the Crisis Text Line'],
  ['terms-page', [/\b911\b/, /\bdanger\b/i], '911 for danger now'],
  ['terms-page', [/\bnumbers\b/i, /\bUnited States\b/], 'that the numbers are United States numbers'],
- ['terms-page', [/\bpaid plans are not open yet\b/i], 'that paid plans are not open yet'],
+ /* NAMED CHANGE, 20 December: checkout has been open since 16 November, so
+    Terms section 6 says three paid plans are open and only Practitioner is
+    not. The old sentence is held out by the banned table above. */
+ ['terms-page', [/\bthree paid plans are open\b/i], 'that the three paid plans are open'],
+ ['terms-page', [/\bPractitioner\b[^.]{0,40}\bis not open yet\b[^.]{0,20}\bnobody can buy it\b/i], 'that only Practitioner is not open yet, and nobody can buy it'],
+ ['terms-page', [/\bYou need an account to pay\b/i], 'that paying needs an account'],
+ ['terms-page', [/\byou type your card on Stripe's own page\b/i], 'that the card is typed on Stripe, not here'],
  ['terms-page', [/\bwatches your words\b/i, /\bdanger\b/i], 'that nothing watches what a person writes for danger'],
  ['terms-page', [/\breads nothing you write\b/i, /\bsends nothing\b/i], 'that the crisis button reads nothing and sends nothing'],
  ['terms-page', [/\b988 also works in Canada\b/], 'where else 988 answers, as the panel says']];
@@ -245,6 +252,8 @@ function hold(scope,surface,text,need){
  if(good.length)fail('self','a true privacy line is called banned: '+JSON.stringify(good));
  if(quiz.length)fail('self','the quiz line, true on the quiz, is called banned: '+JSON.stringify(quiz));
  /* the rung's old name is caught on the funnel too, and the new one passes */
+ if(banned('funnel','The free plan costs nothing. Paid plans are not open yet.').length!==1)fail('self','the old false Terms line is not called banned');
+ if(banned('funnel','Three paid plans are open. Practitioner is not open yet, and nobody can buy it.').length)fail('self','the true Terms line is called banned');
  if(banned('funnel','Tier four cannot be bought yet.').length!==1)fail('self','the old top rung name is not called banned');
  if(banned('funnel','Practitioner cannot be bought yet. Tier one shows you your saboteurs.').length)
   fail('self','Practitioner, or tier one, is called banned');
