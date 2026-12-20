@@ -170,6 +170,7 @@ ui/letgopacks.js
 ui/record.js
 ui/games.js
 ui/panels.js
+ui/navpour.js
 ui/keep.js
 ui/auth.js
 ui/plans.js
