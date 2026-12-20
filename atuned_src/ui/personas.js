@@ -922,8 +922,8 @@ bindShowSay(function(what){ status(showLine(what)); });
    there on the way back through loadP(0).
 
    So the guard is the record's id and not the persona's index, which is the
-   ruling engine/undo.js already carries for the same failure on a different
-   route. Nothing repoints and S.who is not touched, because two attempts at
+   ruling engine/undo.js carried, before it was removed, for the same failure
+   on a different route. Nothing repoints and S.who is not touched, because two attempts at
    repointing are recorded in ui/release.js as each worse than the bug.
 
    It returns false rather than reporting through status(), because this fires

@@ -89,7 +89,7 @@
                   the one piece of new copy, and it is a content decision that
                   is his to change. Each seat's example line was run through
                   readSeat before it went in and lands at its own seat.
-     the sniffer  the Story page's own commit, step for step: undoPush,
+     the sniffer  the Story page's own commit, step for step:
                   applyStory, verpApply, leanApply, saveYou, an entry in the
                   four keys the boundary allows, pSave, pSnap. So what is
                   written here is in the journal the same way a journal entry
@@ -3373,8 +3373,7 @@ function avMaskTip(m,ld,unread){
    Two writes, in order. The pair first, into the record, and a refused save
    takes it back out and stops, so nothing is sent to the journal on the back
    of a pair that was never kept. Then the journal, by the Story page's own
-   commit, storyui.js at the Commit button, step for step: undoPush before the
-   field moves, applyStory, verpApply, leanApply, saveYou so the charge
+   commit, storyui.js at the Commit button, step for step: applyStory, verpApply, leanApply, saveYou so the charge
    reaches the mirror, an entry in exactly the four keys the boundary allows,
    pSave and pSnap. A second copy of a commit sequence is a cost and it is
    named: the Story page and this must move together until the sequence is
@@ -3403,7 +3402,6 @@ function avSeatAdd(b){
   av.built=was.built; av.at=was.at; av.status=was.status; return;}
  var send=!old||old.notbe!==pr.notbe, p=parseStory(pr.notbe), k=p.imprints.length, msg;
  if(send&&k&&S.who===0){
-  undoPush('adding a story to your avatar');
   applyStory(pr.notbe); applyStoryAddr(pr.notbe); verpApply(pr.notbe); leanApply(pr.notbe);
   saveYou();
   CURP.story=CURP.story||{entries:[]};

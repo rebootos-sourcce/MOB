@@ -5582,3 +5582,14 @@ His words, typed that day: "Get rid of the private. Can you put that privacy rul
 - **The pages stay true:** the Privacy page, its plain text copy `PRIVACY-POLICY.md` and the Consumer health data page say what you say or type to SeaQ in Talk is sent to OpenAI to write her reply, and the Reply counts the server keeps are back in the sections that list them. `tests/privacyswitch.js` fails if a page says one thing and the switch does the other.
 - **Gates:** each assertion that held 262 is kept and now runs against the held state by passing the switch off (`tests/srcmodel.js`, `tests/srcmodelpage.js`), and a PAUSED section holds the shipped state. Nothing was deleted.
 - **Still true and still his:** the beta fix for the voice path and speech recognition (`TASKS.md` PRV1) is unchanged.
+
+## Undo and redo are removed, 20 December
+
+His words: "Get rid of undo. I'm not having that anymore. There's nothing to
+undo anymore. Remove that from the code. It's now junk." This closes round JZ
+(27 September, "let's hide undo redo it's not really necessary"), which hid the
+arrows and left the engine behind them. Both are gone now: the stack, the
+arrows, the Ctrl+Z and Ctrl+Y chords, the undo sound and the receipt and hit
+log helpers only undo used. Failure restores (a refused save, an atomic
+import) are not undo and stay. A record saved earlier that carries an `undone`
+receipt or a `void` session still reads correctly.

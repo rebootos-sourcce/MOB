@@ -423,17 +423,21 @@ network and fails on any request that is not one of the two local rasters.
 
 Mine to build when asked:
 
-- **Undo is built, and this paragraph said otherwise for longer than it was
-  true,** which is the same failure mode the Games paragraph above records.
-  `engine/undo.js` is unlimited, `UNDO_MAX=0`, carries a redo stack, and
-  the Story commit calls `undoPush('committing the story')` before the charge
-  lands. (This line used to cite `ui/storyui.js:82`; the call is at line 200
-  at `18238fe`, which is why it is named by function now.) What remains is
-  not undo, it is that the arrows are the only route to it, and he has ruled
-  the arrows hidden, round JZ, 27 September: "let's hide undo redo it's not
-  really necessary." Routed to the shell seat, not built at `18238fe`. Hiding
-  them leaves undo with no route at all unless something else carries it, so
-  whoever builds the hide names what does.
+- **Undo was removed on 20 December, on the owner's ruling.** His words:
+  "Get rid of undo. I'm not having that anymore. There's nothing to undo
+  anymore. Remove that from the code. It's now junk." Gone: `engine/undo.js`
+  (the stacks, `undoPush`, `undoPop`, `redoPop` and the rest), every
+  `undoPush` call, the arrows' painter and handlers and the Ctrl+Z and Ctrl+Y
+  chords in `ui/panels.js`, the arrows' markup in `shell/body.html`, the
+  `undo` sound, the engine's receipt and hit-log restore helpers that only
+  undo called (`rcptRestore`, `rcptLive`, `relHitVoid`, `relHitSince`). Kept
+  on purpose: `pImport`'s atomic restore and the refused-save restores in the
+  release and the Quick Release, which are failure handling and not undo; the
+  ritual's delete-and-put-back and mark-done toggle, which are their own
+  controls; the `undone` mark on a receipt and the `void` mark on a hit log
+  session, because a record saved before this may carry them and the readers
+  still honour them. Ruling JZ's note that the arrows were hidden is
+  retired with them. Do not add a history stack back without a new ruling.
 - **A seed decay policy.** A stated four letter type writes charge onto the
   nine axes and `seedShare` reports how much of the field is still that seed.
   Whether it should fade on its own, or only move when the person moves it,

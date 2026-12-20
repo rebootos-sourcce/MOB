@@ -1094,8 +1094,7 @@ function threadAt(x,y,semantic){
    DIRECTION IS WHAT THIS RECORD HAS DONE SINCE IT WAS OPENED, and nothing
    older. The mockup drifted its loads on a clock, so every address was
    always rising or falling. A real charge moves only when a story lands, a
-   release installs its opposite, a drag sets it, or an undo takes one of
-   those back. So an address is expanding when its last change went up,
+   release installs its opposite, a drag sets it. So an address is expanding when its last change went up,
    collapsing when it went down, and steady until it changes. The record
    keeps no per address history (its history rows carry the sums), so a
    direction older than this session is not a thing it can say, and this
