@@ -521,6 +521,11 @@ jobs:
           # and an interim the recogniser never finalises lands after 1.5 s.
           # Real Chromium, stand-in server and recogniser, no live model.
           - { gate: talkack, timeout: 20, command: node tests/talkack.js }
+          # 20 December: a reply dropped because the person was still talking
+          # is not "could not speak that line" (tests/voicesayback.js); a 5xx
+          # is asked once more quietly, and a real failure names its cause.
+          # Real Chromium, stand-in server and recogniser, no live voice.
+          - { gate: voicesayback, timeout: 20, command: node tests/voicesayback.js }
           # Source AI R04 P0-02/03/08, 12 December: the turn latency
           # baseline (typed and spoken, cold and warm), the animation on
           # and off A/B, and a counted reason for every line the voice did

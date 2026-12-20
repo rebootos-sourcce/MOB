@@ -8483,6 +8483,32 @@ function srcVoiceRouteTag(ticket,name){
  SRC_VOICE_ROUTE[name==='voiceKept'?'kept':name==='voiceStream'?'stream':'buffered']++;
  if(ticket&&ticket.timing&&ticket.timing===SRC_TIMING.active)ticket.timing[name]=1;
 }
+/* WHAT A FAILED SYNTHESIS SAYS, by the route's own answer, 20 December. Every
+   refusal used to end "Try again in a moment", which was false for a line the
+   server will never take (413, over its 600 characters) and for a request that
+   never left (status 0), so a person pressed again and got the same line
+   again. Each now names its cause, and only the ones a wait can cure say so. */
+function srcVoiceFailSay(r){
+ var s=r&&r.status, head='Source AI could not speak that line. ';
+ if(s===429)return head+'The voice has reached today\'s limit.';
+ if(s===413)return head+'It is longer than the voice takes at once.';
+ if(r&&r.late)return head+'The voice server did not answer in time.';
+ if(!s)return head+'The voice server could not be reached.';
+ if(s>=500)return head+'The voice server failed on it. Try again in a moment.';
+ return head+'The voice server refused it.';}
+/* ONE QUIET RETRY FOR A FAILURE A SECOND ASK CAN CURE, 20 December. A 5xx
+   from the voice server (the provider failed, and the server refunds the
+   line, reboot-os voice.js) or a request that never reached it (status 0)
+   used to go straight to the status line. Asked once more, only on the
+   buffered route, only while the line is still wanted, and never for a late
+   answer (fifteen seconds spent already) or a refusal a second ask cannot
+   change (400, 413, 429). Never on the stream: CR-06, a streaming POST is
+   never synthesised twice. */
+function srcVoiceRetry(send,current,signal){
+ return function(t,s){
+  return Promise.resolve(send(t,s)).then(function(r){
+   if(r&&!r.ok&&!r.late&&!r.cancelled&&(!r.status||r.status>=500)&&!(signal&&signal.aborted)&&current())return send(t,s);
+   return r;});};}
 function srcVoiceRequest(text,style,current,ticket,o,ctl){
  var signal=ctl&&ctl.signal, row=SRC_CHAT[SRC_CHAT.length-1];
  var keep=!o.force&&!o.historyGrant;
@@ -8505,7 +8531,7 @@ function srcVoiceRequest(text,style,current,ticket,o,ctl){
  var buffered=function(){
   if(((ticket||welcome)&&!o.force&&!current())||(signal&&signal.aborted))return {ok:false,cancelled:true,status:0};
   srcVoiceRouteTag(ticket,'voiceBuffered');
-  return Promise.resolve(srcPeerVoiceRequest(text,style,current,function(t,s){return authVoice(t,s,undefined,signal);})).then(function(r){
+  return Promise.resolve(srcPeerVoiceRequest(text,style,current,srcVoiceRetry(function(t,s){return authVoice(t,s,undefined,signal);},function(){return !!o.force||current();},signal))).then(function(r){
    if(keep&&r&&r.ok&&r.blob)srcVoiceKeepPut(text,style,r.blob);
    return r;
   });
@@ -8633,7 +8659,7 @@ function stSrcSpeak(line,o){
    if((!peerTicket||o.force||srcPeerVoiceCurrent(peerTicket))&&(!historyGrant||srcHistoryAllowed(historyGrant))){
     SRC_VOICE.fail=-1;
     var muted=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
-    if(!muted)say('Source AI could not speak that line. Try again in a moment.');
+    if(!muted)say('Source AI could not speak that line. The request to the voice server did not go out.');
    }
   }
   fin(false,'request');
@@ -8655,13 +8681,27 @@ function stSrcSpeak(line,o){
   SRC_VOICE.pendingHistory=null;SRC_VOICE.pendingAbort=null;SRC_VOICE.pendingPeer=null;
   if(peerTicket&&!o.force&&!srcPeerVoiceCurrent(peerTicket)){drop('stale');return;}
   if(historyGrant&&!srcHistoryAllowed(historyGrant)){drop('revoked');return;}
+  /* A LINE THIS PAGE CHOSE NOT TO SEND WAS NOT A FAILURE, 20 December, his
+     report: "Source keeps saying it can't speak certain lines." Reproduced in
+     real Chromium against the served build and the real voice server, every
+     synthesis answering 200: the person was still mid sentence when the
+     reply was ready, so srcVoiceRequest's current() refused to send it
+     (ST_LISTEN with words in ST_LIVE, the same rule the talkedOver drop below
+     keeps) and handed back {ok:false, cancelled:true, status:0} with the seq
+     unchanged. That result fell into the branch under this one, which read
+     status 0 as a network failure, set SRC_VOICE.fail to -1 and wrote "could
+     not speak that line. Try again in a moment." under a line that was
+     dropped on purpose. "Certain lines" were the replies that arrived while
+     he was still talking. cancelled is set only for a deliberate drop (a
+     current() refusal or an aborted signal, ui/auth.js), so it ends here as
+     what it is, quietly, and never touches the route's status. */
+  if(r&&r.cancelled){drop(ST_LISTEN&&ST_LIVE&&String(ST_LIVE).trim()?'talkedOver':'stale');return;}
   /* the route's own status, kept for whoever has to know why: the Insight
      well's button reads 429 to draw itself at today's limit (ui/stksay.js) */
   SRC_VOICE.fail=r&&r.ok?0:((r&&r.status)||-1);
   if(!r||!r.ok){
    var muteFail=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
-   if(!muteFail)say('Source AI could not speak that line. '+
-    (r&&r.status===429?'The voice has reached today\'s limit.':'Try again in a moment.'));
+   if(!muteFail)say(srcVoiceFailSay(r));
    fin(false,r&&r.status===429?'cap':r&&r.late?'timeout':r&&r.status?'refused':'offline'); return;}
   SRC_VOICE.muteFail=false;
   /* THE PERSON IS MID SENTENCE, 18 November. The line was asked for before
@@ -8683,7 +8723,7 @@ function stSrcSpeak(line,o){
    try{if(media)media.close();else if(r.close)r.close();if(url)URL.revokeObjectURL(url);}catch(ignore){}
    stHush(false);
    var muteSetup=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
-   if(!muteSetup)say('Source AI could not speak that line. Try again in a moment.');
+   if(!muteSetup)say('Source AI could not play that line. This browser would not open the audio.');
    fin(false,'setup'); return;
   }
   srcApplyPeerCadence(a,peerTicket,text,o);
@@ -8732,7 +8772,7 @@ function stSrcSpeak(line,o){
   a.onended=done;
   a.onerror=function(){ if(SRC_VOICE.el!==a)return; done('decode');
    var muteFail=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
-   if(!muteFail)say('Source AI could not speak that line. Try again in a moment.'); };
+   if(!muteFail)say('Source AI could not play that line. The audio did not load.'); };
   SRC_VOICE.t=setTimeout(function(){done('maxed');},SRC_VOICE_MAX);
   stHush(true);
   if(media)media.start(function(){if(SRC_VOICE.el===a&&a.onerror)a.onerror();});
@@ -8742,7 +8782,7 @@ function stSrcSpeak(line,o){
   catch(e){
    if(seq===SRC_VOICE.seq&&SRC_VOICE.el===a){
     done('blocked'); var mutePlay=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
-    if(!mutePlay)say('Source AI could not speak that line. Try again in a moment.');
+    if(!mutePlay)say('Source AI could not play that line. This browser would not start the audio.');
    }
    return;
   }
