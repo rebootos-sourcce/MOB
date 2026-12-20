@@ -268,9 +268,10 @@ require('./net.js').guardBrowser(b);
   const host=document.body, $=s=>host.querySelector(s), o={};
   o.noCard=!$('.avq');
   /* the header is the two people, even either side of the subtabs */
-  const hd=$('#avbody .avs-hd1'), sb=hd&&hd.querySelector('.avs-subs');
-  if(hd&&sb){const H=hd.getBoundingClientRect(), B=sb.getBoundingClientRect();
-   o.mid=Math.round(Math.abs((B.left+B.right)/2-(H.left+H.right)/2));}
+  /* 20 December (S5): the subtabs are gone from the stage with the lone stage
+     switch, Questions and Boundary now being the rail's two tiles, so the header
+     is checked to hold no pill bar and the two names still sit in the rail */
+  o.mid=$('#avbody .avs-subs')?99:0;
   /* the two names left the header for the right rail, 11 December: who is
      released heads Release, who is becoming heads Become */
   o.sides=!!$('#avrel [data-avshededit]')&&!!$('#avbec [data-avidedit]')&&!$('#avbody [data-avshededit],#avbody [data-avidedit]');
@@ -294,7 +295,10 @@ require('./net.js').guardBrowser(b);
   o.card=!!$('.avq')&&host.querySelectorAll('.avq-one').length===st.first.length;
   o.cardSays=[...host.querySelectorAll('.avq-one')].every(e=>/^First, because/.test(e.getAttribute('data-tip')||''));
   /* the seats say something: every ring carries its meaning */
-  o.tips=[...host.querySelectorAll('[data-avsat]')].every(e=>/written\./.test(e.getAttribute('data-tip')||''));
+  /* 20 December (M1): the seats are the rail's rows, and a row says what its point
+     means (unpackOf) where the ring said what it held; what each holds is the
+     unfurl, held in tests/avseats.js */
+  o.tips=host.querySelectorAll('#avrail .avr-r[data-avsat]').length===7&&[...host.querySelectorAll('#avrail .avr-r[data-avsat]')].every(e=>!!e.getAttribute('data-tip-t')&&(e.getAttribute('data-tip')||'').length>10);
   /* one press runs the avatar's own order */
   $('[data-avfirst]').click(); await w(50);
   o.ran=RUN.open&&JSON.stringify(RUN.pick.map(n=>n.i))===JSON.stringify(st.first.map(n=>n.i));
@@ -331,11 +335,11 @@ require('./net.js').guardBrowser(b);
   o.trip=v.ok&&v.profile.avatar.shedName===o.shed&&v.profile.avatar.tags[lite.b].add.indexOf(lite.k)>=0;
   return o;});
  ok(av.noCard,'an avatar with nothing on it shows no release first card');
- ok(av.mid<=4&&av.sides,'the header is the subtabs alone, centred within '+av.mid+'px, and the two names head Release and Become in the right rail');
+ ok(av.mid===0&&av.sides,'the stage header holds no pill bar, and the two names head Release and Become in the rail');
  ok(av.cap&&av.refused,'the releasing name stops at the boundary\'s cap, and a longer one is refused and not kept');
  ok(av.shed==='The one who waits to be picked'&&av.shedShown===av.shed,'who is released is kept and shown at the head of Release, '+JSON.stringify(av.shedShown));
  ok(av.first>0&&av.firstAllPulled&&av.card&&av.cardSays,'release first lists what the avatar pulls, each with its reason, '+av.first+' addresses');
- ok(av.tips,'every seat on the ring carries what it holds on hover and tap');
+ ok(av.tips,'every seat row carries what the point means on hover and tap');
  ok(av.ran,'one press runs the avatar\'s own order through the release');
  ok(av.fixture&&av.before,'with no tag, Discover orders two written seats by charge');
  ok(av.after&&av.tagKept,'a tag by name puts the lighter address first on Discover');
@@ -348,11 +352,11 @@ require('./net.js').guardBrowser(b);
   const w=t=>new Promise(r=>setTimeout(r,t));
   loadP(PEOPLE.findIndex(x=>x.nm==='James')); setTab(TAB.INTAKE); AV.sub='becoming'; AV.sig=''; renderAvatar(); await w(50);
   const o={}, r=compute();
-  /* each badge is the count of held addresses at that ring's own seat */
-  o.badges=[...document.querySelectorAll('#avinsp [data-avsat]')].map(e=>{
-   const A=AV_AREAS.find(x=>x.k===e.dataset.avsat), n=e.querySelector('.avs-n');
-   return {want:r.loaded.filter(x=>x.b===A.b).length, got:n?+n.textContent:0};});
-  o.badgeOk=o.badges.every(x=>x.want===x.got)&&o.badges.some(x=>x.got>0);
+  /* 20 December (M1): the ring's count badges left with the Point picker; the rail
+     draws no count (rule 7), so the check is that none is drawn and that the rows
+     stand in the rail where the badges stood */
+  o.badges=[...document.querySelectorAll('#avrail .avr-r[data-avsat]')].map(e=>({want:0,got:e.querySelector('.avs-n')?1:0}));
+  o.badgeOk=o.badges.length===7&&o.badges.every(x=>x.got===0);
   setTab(TAB.MASKS); render(); await w(150);
   const rail=document.getElementById('charrail');
   /* the masks are on every tier since 3 December, so nothing here is locked */
@@ -382,7 +386,7 @@ require('./net.js').guardBrowser(b);
    o.door=!!door&&S.tab===TAB.INTAKE&&AV.sub==='arch'&&AV.arch===ARCH[0].nm;
    AV_ARCH_SHOWN=false; AV.sub='becoming'; AV.sig='';}
   return o;});
- ok(ch.badgeOk,'every seat\'s badge is the count held at that seat, '+JSON.stringify(ch.badges));
+ ok(ch.badgeOk,'no seat row draws a count badge, '+JSON.stringify(ch.badges));
  if(ch.locked)ok(false,'James can see the masks, so Character can be checked');
  else{
   ok(ch.twelve&&ch.tips,'Character shows all twelve archetypes, each with its meaning on hover and tap');

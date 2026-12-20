@@ -2445,10 +2445,6 @@ body.punch .fb-v{background:var(--c);color:var(--on-flat);border-color:var(--c)}
    hairline that stood under the dock had nothing after them on any tab and
    pushed the panel 18 past its own height at 1000. */
 body:not(.tab-field) .fdock{display:none}
-/* the Avatar's own dock, AVF-19: Flow and the six, lent while that tab shows,
-   and Flow let through the Field-only rule on .keylo further down */
-body.tab-intake .fdock.avfdock{display:flex}
-body.tab-intake .avfdock .keylo{display:flex}
 /* CQ AND DQ, A PAIR. "Line those up so they don't look like a design element
    that's not quite designed right, but has a symmetry, and I do want the CQ
    number bigger, so it's in your face." CQ is the large circle, and the row
@@ -9823,26 +9819,11 @@ body.tab-intake .lsec[data-sec="energetics"],body.tab-intake .lsec[data-sec="sel
   box-shadow:0 0 0 1px var(--edge),0 6px 18px rgba(0,0,0,.28)}
  #avpn button{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;gap:8px}
  #avpn svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
- /* SINCE 11 DECEMBER every Avatar section is on the left rail and lent to
-    the slot under the stage here (AV_DET_SECS), so each pane names the
-    sections it keeps. Avatar: the figure, Point, and Release and Become,
-    the work on the point picked. */
- body.tab-intake.avpn-fig .avs-stage>.avs-half:not(.avs-fighalf),
- body.tab-intake.avpn-fig #avdetail>.lsec:is([data-sec="avmkin"],[data-sec="avnrg"],[data-sec="avfield"],[data-sec="avsum"]){display:none}
- /* Mask: the mask half and the Mask section, and nothing of the figure's */
- body.tab-intake.avpn-mask .avs-stage>.avs-fighalf,
- body.tab-intake.avpn-mask #avdetail>.lsec:not([data-sec="avmkin"]),
- body.tab-intake.avpn-mask #avbody .av>:not(.av-hd):not(.avs-stage):not(.avs-detail){display:none}
- /* Summary: the field and the avatar added up, Energy, the Field's Flow
-    and six, Summary, then Insight. The stage and its header go, so the
-    switch is the first thing under the bar on every pane. */
- body.tab-intake.avpn-sum #avbody .av>:not(.avs-detail),
- body.tab-intake.avpn-sum #avdetail>.lsec:is([data-sec="avinsp"],[data-sec="avmkin"],[data-sec="avrb"]){display:none}
+ /* Two panes since 20 December, when the masks and the lent sections left:
+    Avatar is the figure with the rail under it, Summary is the right rail
+    and nothing else, so the stage and the rail go. */
+ body.tab-intake.avpn-sum #avbody .av>*,body.tab-intake.avpn-sum #lcol{display:none}
  body.tab-intake.avpn-on:not(.avpn-sum) #rcol{display:none}}
-/* and on a phone, while Point and Mask are lent to the slot under the stage
-   (avDetPlace, ui/avatarui.js), the left column holds nothing on this tab,
-   so it goes rather than standing as an empty card */
-body.tab-intake.avdet #lcol{display:none}
 body.tab-questions #iqp{display:flex!important;z-index:5;overflow-y:auto}
 body:not(.tab-questions) #iqp{display:none!important}
 body.tab-story #story{display:flex!important;z-index:5;align-items:center;justify-content:center}
@@ -14050,14 +14031,53 @@ html body.tab-intake #rpanel .avai-q,html body.tab-intake #rpanel .avai-q.src-ai
 html body.tab-intake #rpanel .avai-in{background:#FFFFFF!important;border:1px solid rgba(27,23,20,.10)!important;border-radius:10px!important}
 /* buttons: the Field's two kinds, ink for the one action, white for the rest */
 html body.tab-intake #rpanel .avai-act .btn.pri{background-color:#1B1714!important;border-color:#1B1714!important;color:#FFFFFF!important;font:500 15px/20px var(--sans,inherit)!important}
-html body.tab-intake #rpanel .avai-act .btn:not(.pri),html body.tab-intake .avin-go{background-color:#FFFFFF!important;border:1px solid #D3CFCA!important;color:#1B1714!important;font:500 15px/20px var(--sans,inherit)!important;box-shadow:none!important}
-/* the seven points in the rail: white discs, a hairline, the glyph in grey;
-   the one picked is an ink ring, never a tint */
-html body.tab-intake .avin-pick .av-sat{background:#FFFFFF!important;border:1px solid #ECE9E5!important;box-shadow:none!important}
-html body.tab-intake .avin-pick .av-sat svg{stroke-width:1.6!important}
-html body.tab-intake .avin-pick .av-sat.av-on{background:#FFFFFF!important;border:1.5px solid #1B1714!important;box-shadow:none!important}
+html body.tab-intake #rpanel .avai-act .btn:not(.pri){background-color:#FFFFFF!important;border:1px solid #D3CFCA!important;color:#1B1714!important;font:500 15px/20px var(--sans,inherit)!important;box-shadow:none!important}
 /* the points on the figure: round, one mark per seat, no glow */
 html body.tab-intake .avf-pt{aspect-ratio:1/1}
 html body.tab-intake .avf-pt.on{box-shadow:none!important;border-width:1.5px!important}
 }
+/* ============================================================
+   THE AVATAR'S LEFT RAIL, S5 and M1, 20 December. Two tiles across the top
+   built like the Field's layer buttons and the Body comp's lens tiles: 64
+   high, 12 round, no fill and a 1px inset edge, glyph 22, label 12/500 ink;
+   on is ink with white. Under them Whole and the seven points as the Field
+   rail's rows (.fr-r above): a 20px icon column, the name 13/500 ink, a
+   chevron, no card, a hairline between groups. An unfurled row shows its
+   tags as white pills with a 1px edge and its challenges with their level
+   dots. Neutral by rule: colour is the point's own glyph only (ruling 38).
+   ============================================================ */
+html body.tab-intake #lfold{display:none!important}
+#avrail{display:flex;flex-direction:column}
+.avr-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 0 12px}
+.avr-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:64px;min-height:0;margin:0;padding:0 6px;
+ border:0;border-radius:12px;background:transparent;box-shadow:inset 0 0 0 1px rgba(27,23,20,.08);color:#1B1714;cursor:pointer;
+ font:500 12px/16px var(--sans,inherit)}
+.avr-tile svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.avr-tile:hover{background:rgba(27,23,20,.04)}
+.avr-tile.avr-on,.avr-tile.avr-on:hover{background:#1B1714;color:#FFFFFF}
+.avr-tile:focus-visible,.avr-r:focus-visible{outline:2px solid #2F6E92;outline-offset:1px}
+.avr-list{display:flex;flex-direction:column;border-top:1px solid rgba(27,23,20,.10);padding-top:6px}
+.avr-sep{height:1px;margin:6px 0;background:rgba(27,23,20,.10)}
+.avr-g{display:flex;flex-direction:column}
+.avr-r{display:grid;grid-template-columns:20px minmax(0,1fr) 16px;align-items:center;column-gap:10px;width:100%;height:25px;min-height:0;margin:0;padding:0;
+ border:0;border-radius:6px;background:none;box-shadow:none;color:#1B1714;font:500 13px/18px var(--sans,inherit);text-align:left;cursor:pointer}
+.avr-r:hover{background:rgba(27,23,20,.04)}
+.avr-r.avr-on{background:rgba(27,23,20,.06)}
+.avr-i{display:flex;align-items:center;justify-content:center;width:20px;height:20px;color:var(--c)}
+.avr-i svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.avr-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.avr-v{display:flex;align-items:center;justify-content:center;width:16px;height:16px;color:#57504A}
+.avr-v svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.avr-open>.avr-r .avr-v svg{transform:rotate(180deg)}
+.avr-b{display:flex;flex-direction:column;gap:8px;padding:6px 0 8px 30px}
+.avr-pills{display:flex;flex-wrap:wrap;gap:6px}
+.avr-p{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border:1px solid #D3CFCA;border-radius:999px;background:#FFFFFF;color:#1B1714;
+ font:500 12px/16px var(--sans,inherit);white-space:nowrap}
+.avr-pi{width:14px;height:14px;flex:none;margin-left:-4px;fill:none;stroke:var(--c);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.avr-chals{display:flex;flex-direction:column;gap:6px}
+.avr-c{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:20px;font:500 12px/16px var(--sans,inherit);color:#1B1714}
+.avr-ds{display:inline-flex;gap:5px;flex:none}
+.avr-d{width:10px;height:10px;box-sizing:border-box;border-radius:50%;border:1.5px solid #B9B4AE;background:none}
+.avr-d.avr-y{background:#1B1714;border-color:#1B1714}
+.avm-iq{display:block;padding:0;margin:0}
 </style></head>

@@ -547,9 +547,6 @@ AV_CSS+='\n'+[
  /* a past frame looks past: a dashed edge and the number in --mid */
  '.avhm-past{border-style:dashed}',
  '.avhm-past .avhm-n{color:var(--mid)}',
- /* and the Point section read at that frame wears the same past (avhStage) */
- '#avinsp.avin-was .avin-v{border-style:dashed}',
- '#avinsp.avin-was .avin-n{color:var(--mid)}',
  '.avhm-ai{display:flex;flex-direction:column;gap:8px;padding-top:4px;border-top:1px solid var(--edge-2)}',
  '.avhm-ai .avai-hd{display:flex;align-items:center;gap:8px;padding-top:12px}',
  '.avhm-ln{margin:0;font-size:15px;line-height:1.5}',

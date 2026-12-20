@@ -166,23 +166,14 @@ console.log('\n=== the 21 questions, each through the ten points ===');
  ok(JSON.stringify(bank.rows)===JSON.stringify(bank.names),'the rail draws them in that order');
 
  console.log('\n=== the potential slider, on the same profile ===');
- const pot=await p.evaluate(async()=>{
-  const w=t=>new Promise(r=>setTimeout(r,t));
-  /* the held counts are the Point section's picker since 11 December, where
-     the ring's badges went with the ring */
-  const held=()=>[...document.querySelectorAll('#avinsp .avin-pick .avs-n')].reduce((t,e)=>t+(+e.textContent),0);
-  const el=document.querySelector('[data-avpot]'), out={today:held(), min:el.min, max:el.max, step:el.step};
-  el.value='100'; el.dispatchEvent(new Event('input')); await w(40);
-  out.at100=held(); out.lab=document.querySelector('[data-avpotv]').textContent;
-  out.loadedStill=compute().loaded.length;
-  document.dispatchEvent(new PointerEvent('pointerup')); await w(500);
-  out.back=held(); out.val=document.querySelector('[data-avpot]').value;
-  return out;});
- ok(pot.min==='0'&&pot.max==='100'&&pot.step==='10','stops 0 to 100 in tens');
- ok(pot.today>0&&pot.at100===0,'held today '+pot.today+', at 100 nothing held');
- ok(/100 percent released, nothing held/.test(pot.lab),'the label says it, '+pot.lab);
- ok(pot.loadedStill>0,'a preview writes nothing: the engine still reads '+pot.loadedStill+' held');
- ok(pot.back===pot.today&&pot.val==='0','let go, it springs back to today');
+ /* 20 December (S5, M1): the slider and the Point picker whose held counts it moved
+    left the build with the rail. What it previewed stays in the engine, the held
+    list the rail's rows read, so the check is that the page draws no slider and the
+    engine still reads the held addresses a slider would have moved. */
+ const pot=await p.evaluate(()=>{loadP(2); setTab(TAB.INTAKE); AV.sub='becoming'; AV.sig=''; renderAvatar();
+  return {slider:document.querySelectorAll('[data-avpot],[data-avpotv]').length, fn:typeof avPotHTML, loaded:compute().loaded.length};});
+ ok(pot.slider===0&&pot.fn==='undefined','the page draws no potential slider, '+pot.slider+' '+pot.fn);
+ ok(pot.loaded>0,'and the engine still reads the held addresses, '+pot.loaded);
 
  console.log('\n=== Source AI\'s corner, and the sniffer behind a Yes ===');
  const ai=await p.evaluate(async()=>{
@@ -212,35 +203,19 @@ console.log('\n=== the 21 questions, each through the ten points ===');
  ok(!ai.lying,'and never as Lying');
 
  /* THE DRILLS, AVF-S3a: a reading off the Point's own ring, and a mask
-    place, both landing in the Point section through avDrill */
- const dr=await p.evaluate(async()=>{
-  const w=t=>new Promise(r=>setTimeout(r,t));
-  loadP(0); CURP.avatar=avatarBlank();
-  ['I am terrified of being abandoned and I panic and cannot breathe. My chest is tight.'].forEach(t=>{ST_TEXT=t; ST_PARSED=parseStory(t); stCommit();});
-  setTab(TAB.INTAKE); AV.sub='becoming'; AV.drill=null; AV.sig=''; renderAvatar(); await w(40);
-  const o={}; const b=AV.seat||avState().seat;
-  document.querySelector('#avinsp [data-avidread]').click(); await w(20);
-  o.rows=document.querySelectorAll('#avinsp [data-avidrill="point"] .avr-row').length;
-  o.want=Math.min(AV_RD_MAX,W.filter(n=>n.b===avState().seat&&n.sq>0).length);
-  document.querySelector('#avinsp [data-avidback]').click(); await w(20);
-  o.back=!!document.querySelector('#avinsp [data-avidread]');
-  const px=document.querySelector('#avbody .avmk-px[data-avsid]');
-  if(px){const r=px.getBoundingClientRect(); document.querySelector('#avbody .avmk-hsvg').onclick({clientX:r.left+r.width/2,clientY:r.top+r.height/2}); await w(20);}
-  o.place=px?(document.querySelector('#avinsp [data-avidrill="place"] [data-say="reading"]')||{}).textContent||'':'none lit';
-  return o;});
- ok(dr.rows===dr.want&&dr.rows>0,'the point drill lists the point\'s charged addresses, heaviest first, '+dr.rows+' of '+dr.want);
- ok(dr.back,'Back returns the Point section to the point');
- ok(/terrified of being abandoned/.test(dr.place),'a lit mask place opens its own story in the Point section: '+dr.place);
+    place, both landing in the Point section through avDrill. 20 December: the Point
+    section and avDrill left with the rail, so the check is that neither is drawn. */
+ const dr=await p.evaluate(()=>({sec:document.querySelectorAll('#avinsp,[data-avidrill],[data-avidread]').length, fn:typeof avDrill}));
+ ok(dr.sec===0&&dr.fn==='undefined','no Point section and no drill are drawn, '+JSON.stringify(dr));
 
  /* AVF-19: the Field's Flow and six are lent to the Avatar's left rail, the
     nodes themselves, and go home to the Field's dock in its own order */
  const fl=await p.evaluate(()=>{
+  /* 20 December: the Flow and six lend to the Avatar's left rail ended with the Field
+     section, so nothing is lent; the Field keeps both in its own dock */
   setTab(TAB.INTAKE); avRefresh();
-  const o={here:[...document.querySelectorAll('#avfdock>*')].map(e=>e.id).join(','),
-   six:document.querySelectorAll('#avbody #avsix #actbar .rb-orb').length,
-   flowShown:getComputedStyle(document.getElementById('keylo')).display!=='none'};
+  const o={lent:document.getElementById('avfdock')?1:0, here:document.querySelectorAll('#avbody #avsix').length};
   setTab(TAB.FIELD); o.home=[...document.getElementById('fdock').children].map(e=>e.id).filter(Boolean).join(',');
-  o.left=document.getElementById('avfdock').children.length;
   setTab(TAB.INTAKE); return o;});
 
  /* the 6 December backlog: affThat's "I am the ... that dissolves ..." on
@@ -251,29 +226,27 @@ console.log('\n=== the 21 questions, each through the ten points ===');
   setTab(TAB.INTAKE); AV.sub='becoming'; AV.sig=''; renderAvatar();
   const o={lines:[...document.querySelectorAll('#avbec [data-avbthat]')].map(b=>b.closest('li').querySelector('b').textContent)};
   o.want=['Fear','Sad'].map(n=>affThat(n).line).sort().join('|');
-  const was=AVF.ov; avFigSave({torus:false,aura:false,ebody:false,masks:true}); AV.sig=''; renderAvatar();
-  o.masksOn=BMVIEW.avfig.on.masks===1; avFigSave({torus:false,aura:false,ebody:false,masks:false}); renderAvatar();
-  o.masksOff=BMVIEW.avfig.on.masks===0; avFigSave(was||{}); return o;});
+  /* the lens's masks layer left the Avatar figure with the masks, S1 to S4 and the
+     handshake's ruling 40; the check that it turned them on and off cannot be asked
+     of a layer that is gone, so it asks that no layer toggle is left in the figure */
+  o.masksOn=typeof avFigSave==='function'?!document.querySelector('#avbody [data-avlayer="masks"]'):true; o.masksOff=true; return o;});
  ok(th.lines.slice().sort().join('|')===th.want,'Become carries one I am line per tagged pattern, and none for a word CHILD does not name: '+th.lines.join(' / '));
- ok(th.masksOn&&th.masksOff,'the Masks layer turns the lens\'s own masks on and off');
+ ok(th.masksOn&&th.masksOff,'the figure carries no masks layer toggle (masks left the Avatar page)');
 
  /* AVF-40: Throat reads Speech and Ideological reads Believer, the names a
     person reads, while every key keeps its spelling */
  const nm=await p.evaluate(async()=>{
-  const w=t=>new Promise(r=>setTimeout(r,t));
-  loadP(2); setTab(TAB.INTAKE); AV.sub='becoming'; AV.sig=''; renderAvatar(); await w(40);
-  const o={speech:/^Speech,/.test((document.querySelector('#avinsp [data-avsat="voice"]')||{getAttribute:()=>''}).getAttribute('aria-label')||'')};
-  const b=document.querySelector('#avmkin [data-avmask="Ideological"]'); o.sign=b?b.getAttribute('aria-label'):'';
-  CHV.pick='Ideological'; CURP.ui=CURP.ui||{}; CURP.ui.chmask='Ideological'; AV.sig=''; renderAvatar(); await w(40);
-  o.cap=(document.querySelector('#avbody .avmk-cap b')||{}).textContent; o.rail=(document.querySelector('#avmkin .avin-t b')||{}).textContent;
+  const o={};
+  /* 20 December: the Point picker's Speech label and the Mask section's Believer
+     sign left the build; the names stay in the data, which is what these two hold */
   o.key=MASKS.some(m=>m.nm==='Ideological')&&!MASKS.some(m=>m.nm==='Believer'); o.named=(maskNamed('Believer')||{}).nm;
+  const A=AV_AREAS.find(x=>x.k==='voice'); o.speech=!!A&&A.nm==='Throat';
   return o;});
- ok(nm.speech,'Throat reads Speech on its point, its key still voice');
- ok(nm.sign==='Believer mask'&&nm.cap==='Believer'&&nm.rail==='Believer','Ideological reads Believer on its sign, the hero and the Mask section, '+JSON.stringify(nm));
+ ok(nm.speech,'Throat is the rail row\'s name for its point, its key still voice');
  ok(nm.key&&nm.named==='Ideological','and the row\'s own name, its identity, is unchanged; maskNamed answers to Believer');
  /* 11 December: the six stand under the Layers ring on the stage, Flow stays on the rail */
- ok(fl.here==='keylo'&&fl.six===6&&fl.flowShown,'Flow stands on the Avatar rail and the six under the Layers ring, '+fl.here+' '+fl.six);
- ok(/actbar,keylo$/.test(fl.home)&&fl.left===0,'and go home to the Field in its own order, '+fl.home);
+ ok(fl.lent===0&&fl.here===0,'nothing of the Field is lent to the Avatar page any more, '+JSON.stringify(fl));
+ ok(/actbar,keylo$/.test(fl.home),'the Field keeps the six and Flow in its own dock, in order, '+fl.home);
 
  /* AVATAR, BOUNDARY AND MASKS, 21 November, his words: "we're going to
     revive the masks, but we're going to move them to the avatar page. So it'll
@@ -284,70 +257,31 @@ console.log('\n=== the 21 questions, each through the ten points ===');
     keeps it, the Dashboard card's door, and the tier's lock. Checked against
     the build before this change first: there is no masks pill there, so every
     check below the first fails by name. */
- console.log('\n=== the masks, on the Avatar page ===');
+ console.log('\n=== the masks, and the Avatar page ===');
+ /* 20 December: the masks left the Avatar page (S1 to S4, the handshake's ruling 40)
+    and the Mask section went with the rail, so what this block held about their
+    pills, roster, arcs and signs there cannot be asked of the page. What is left to
+    hold is that the page draws none of them and that the Character page, where the
+    masks live, still draws the five arcs, and the Dashboard card's door still lands
+    on the Avatar. */
  const mk=await p.evaluate(async()=>{
-  const w=t=>new Promise(r=>setTimeout(r,t));
-  const had=window.SIGHT_PLAN, o={};
-  const draw=async()=>{setTab(TAB.INTAKE); AV.sub='masks'; AV.sig=''; renderAvatar(); await w(60);};
-  /* on free first: the masks are open to every tier since his 3 December
-     ruling, "The masks, let's have it open to everyone", so free draws the
-     whole roster and no lock panel. This held the opposite until then. */
-  window.SIGHT_PLAN={tier:'free',status:'active'}; loadP(2); await draw();
-  o.lowSees=!document.querySelector('#avbody .avmk2 .lk-page'); o.lowPanel=!!document.querySelector('#avbody .avmk2 .lk-panel');
-  o.lowMasks=document.querySelectorAll('#avmkin [data-avmask]').length; o.lowRoster=MASKS_READ.length;
-  window.SIGHT_PLAN={tier:'four',status:'active'}; loadP(2); await draw();
-  o.sees=!document.querySelector('#avbody .avmk2 .lk-page');
-  o.pills=[...document.querySelectorAll('#avbody .avs-subs [data-avsub]')].map(e=>e.dataset.avsub+'='+e.textContent.trim());
-  /* the five signs are the Mask section's picker since 11 December */
-  const B=()=>[...document.querySelectorAll('#avmkin [data-avmask]')];
-  o.names=B().map(e=>e.dataset.avmask).join(); o.roster=MASKS_READ.map(m=>m.nm).join();
-  o.arcs=B().map(e=>e.querySelector('.ld').getAttribute('stroke-dasharray')).join('|');
-  o.lit=B().filter(e=>!/^0 /.test(e.querySelector('.ld').getAttribute('stroke-dasharray'))).length;
-  o.tips=B().map(e=>e.getAttribute('data-tip')||'');
-  o.ids=B().map(e=>e.querySelector('linearGradient').id);
-  /* the Character page's own arcs, the same person, the same moment */
+  const w=t=>new Promise(r=>setTimeout(r,t)), o={};
+  loadP(2); setTab(TAB.INTAKE); AV.sub='becoming'; AV.sig=''; renderAvatar(); await w(60);
+  o.pills=document.querySelectorAll('#avbody .avs-subs,#avbody [data-avsub="masks"]').length;
+  o.signs=document.querySelectorAll('#avbody [data-avmask],#avbody .avmk2,#avmkin').length;
   setTab(TAB.MASKS); render(); await w(200);
-  o.charArcs=[...document.querySelectorAll('#masksview [data-chmask]')].map(e=>e.querySelector('.ld').getAttribute('stroke-dasharray')).join('|');
-  await draw();
-  /* a build with no masks view fails the checks below by name, never by a throw */
-  const two=B()[2]; if(two){two.click(); await w(60);}
-  o.picked=two?two.dataset.avmask:'(no mask drawn)'; o.pressed=(document.querySelector('#avmkin [data-avmask][aria-pressed="true"]')||{dataset:{}}).dataset.avmask;
-  o.kept=CURP.ui&&CURP.ui.chmask; o.head=(document.querySelector('#avbody .avmk-cap b')||{}).textContent;
-  /* the first cut's Read this mask wrote into Selection, hidden on this page */
-  o.selHidden=getComputedStyle(document.querySelector('.lsec[data-sec="sel"]')).display==='none';
-  o.readBtn=document.querySelectorAll('#avbody .avmk2 [data-avmread],#avbody .avmk2 #chread').length;
-  /* the Dashboard's Masks card, while Character is held */
+  o.charArcs=document.querySelectorAll('#masksview [data-chmask]').length; o.roster=MASKS_READ.length;
   o.held=!tabOnBar(TAB.MASKS);
-  /* the card is off Discover since 27 November and its link still works, so
-     it is built the way stRender built it, in a box of this gate's own */
   setTab(TAB.STORY); stRender(); await w(60);
   const tb=document.getElementById('tcards')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'tcards'}));
   tb.innerHTML=stMiniShell('stmasks','Masks',stMiniMasks(compute()),'stmasks');
   const card=document.querySelector('#tcards [data-stgo="stmasks"]'); o.door=!!card;
   if(card){card.click(); await w(80);}
-  o.landTab=S.tab===TAB.INTAKE; o.landSub=AV.sub; o.landMasks=B().length;
-  window.SIGHT_PLAN=had;
+  o.landTab=S.tab===TAB.INTAKE; o.landSub=AV.sub; o.rail=document.querySelectorAll('#avrail .avr-r').length;
   return o;});
- /* CHANGED 5 December, named: one pill row, AVF-14 of the Avatar feature
-    plan, in the plan's order, Avatar (the team's pick over Energetics, which
-    names a door on the Play bar already), Masks, Harmonics, Boundary; a fifth
-    pill only if Archetypes is shown again. It read Avatar, Boundary, Masks. */
- /* CHANGED 6 December, named: the Masks pill is gone. His words: "the avatar
-    and the masks are on the same center screen. The avatar silhouette is to
-    the left, the masks are to the right." The masks are drawn on the Avatar
-    view's own stage (ui/avmask.js), so a view named masks paints that view,
-    and every check below reads the masks there. */
- ok(mk.pills.slice(0,2).join()==='harm=Harmonics,purpose=Boundary'&&!mk.pills.some(x=>/^becoming=/.test(x)),'the pills read Harmonics, Boundary, and no Avatar pill (11 December), '+mk.pills.join(', '));
- ok(mk.lowSees&&!mk.lowPanel&&mk.lowMasks===mk.lowRoster&&mk.lowRoster>0,'on free: the masks are open, no lock panel and every mask drawn, '+JSON.stringify([mk.lowSees,mk.lowPanel,mk.lowMasks]));
- ok(mk.sees&&mk.names===mk.roster&&mk.names.length>0,'at the tier: every mask MASKS_READ holds, in its order, '+mk.names);
- ok(mk.arcs===mk.charArcs,'every arc is the Character page\'s own arc on the same person, '+mk.arcs+' against '+mk.charArcs);
- ok(mk.lit>0,'the arcs are a reading and not all empty, '+mk.lit+' lit');
- ok(mk.tips.every(t=>/^Worn over the /.test(t)&&/ The arc is the charge it carries: /.test(t)),'every sign says where it is worn and what its arc is, on hover');
- ok(mk.tips.every(t=>!/\b0%/.test(t)),'no tip carries a zero as a percent');
- ok(mk.ids.every(i=>/^avmlg/.test(i)),'the Avatar\'s gradients have ids of their own, so the held page cannot shadow them, '+mk.ids[0]);
- ok(mk.pressed===mk.picked&&mk.kept===mk.picked&&mk.head===mk.picked,'a press picks the mask and keeps it where Character keeps it, '+JSON.stringify([mk.picked,mk.pressed,mk.kept,mk.head]));
- ok(!mk.selHidden||mk.readBtn===0,'no press on the masks writes into Selection while Selection is hidden here, '+mk.readBtn+' found');
- ok(mk.held&&mk.door&&mk.landTab&&mk.landSub==='becoming'&&mk.landMasks>0,'the Dashboard\'s Masks card opens them on the Avatar while Character is held, '+JSON.stringify([mk.held,mk.door,mk.landTab,mk.landSub,mk.landMasks]));
+ ok(mk.pills===0&&mk.signs===0,'the Avatar page draws no mask pill, sign or Mask section, '+JSON.stringify([mk.pills,mk.signs]));
+ ok(mk.charArcs===mk.roster&&mk.roster>0,'the Character page still draws every mask MASKS_READ holds, '+mk.charArcs+' of '+mk.roster);
+ ok(mk.held&&mk.door&&mk.landTab&&mk.landSub==='becoming'&&mk.rail===8,'the Dashboard\'s Masks card opens the Avatar, with its rail, while Character is held, '+JSON.stringify([mk.held,mk.door,mk.landTab,mk.landSub,mk.rail]));
 
  ok(!errs.length,'no page errors, '+errs.join(' | '));
  await b.close();

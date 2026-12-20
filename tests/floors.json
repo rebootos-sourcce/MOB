@@ -1,5 +1,6 @@
 {
   "about": [
+    "Added 20 December: avseats 48, for tests/avseats.js (the Avatar's left rail, S5 and M1: eight rows in order, the unfurl and its reload, the tags and challenge dots read off avTagsOf and rit9Lv, the right panel driven by a press, the two tiles with their tips, no Harmonics tile, no Point picker, no warm ground, a throwing store). Read off a local run on this change: 48 passed, 0 failed. Lowered the same day, by the approved design that removed what they asserted: avstage 32 to 18 (the Point, Mask, Energy, Field and Summary sections and the three-pane switch are gone, each replaced by the same question put to the rail; a 20 December run reads 18 passed, 0 failed) and dashavatar 73 to 71 (the potential slider, the Point drill, the Flow lend and the Avatar-page mask checks became absence checks; 71 passed, 0 failed). becoming holds at 52.",
     "Lowered 19 December: collide 970 to 699, Field round 14 (rule 98, ruled 18 December): the six Laws of Action gates are off the Field's core, so the section that held each gate clear of the others for every persona at every depth has no gates to hold and asserts instead that none is drawn. Main ran 972 on 7611e91; the branch runs 699 with 0 failed, the 273 gone are that section's pairs.",
     "Raised 19 December: avstage3c 22 to 30, the site audit's Ritual findings: a Compass station on the Ritual page takes no day while shut or not taken on and says why (chalMarkRefusal, read by ritChalMark), the row's + takes it on first, a level climbed with no move in CQ names no point, and an old non-station challenge is a Past challenge row whose Stop takes it and its coherence off the record. Read off a local run on this change: 30 passed, 0 failed. Checked first against the build before: the shut station press marked a day.",
     "Added 19 December: voicesend 13, for tests/voicesend.js, ruling 262 carried to the voice: every body the page sends to the voice route is kept by a stand-in Worker and none may carry the person's name or a word of an earlier journal entry (ui/auth.js authVoiceText, engine/srcmodel.js srcVoiceStrip, ui/storyui.js srcVoiceOwn). Checked against main's 801988a build first: it fails SEAM and OPENER by name, the opener leaving as \"Hey, Zephyrine.\". Read off a local run on this change: 13 passed, 0 failed. Wired into deploy.yml's gates-browser matrix and tools/workflow-lint.py's BROWSER table in the same change.",
@@ -319,11 +320,12 @@
     "avatarwhole": 40,
     "avharm": 41,
     "avstage3c": 30,
-    "avstage": 32,
+    "avstage": 18,
+    "avseats": 48,
     "ritweek": 107,
     "ritlaw": 64,
     "guide": 90,
-    "dashavatar": 73,
+    "dashavatar": 71,
     "relvoice": 70,
     "kbtable": 66,
     "pracshare": 22,

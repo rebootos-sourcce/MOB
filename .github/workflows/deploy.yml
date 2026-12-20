@@ -797,6 +797,11 @@ jobs:
           # Release and Become, and the four Energy dials. Real Chromium
           # gate, orphaned at first the same way avatarwhole was.
           - { gate: avstage, timeout: 20, command: node tests/avstage.js }
+          # ADDED 20 December, the Avatar's left rail (S5 and M1): Questions and
+          # Boundary tiles, Whole and the seven points unfurling to their tags
+          # and challenges, the open rows kept across a reload, the right panel
+          # driven by a press, and no warm ground in the rail.
+          - { gate: avseats, timeout: 20, command: node tests/avseats.js }
           # ADDED 21 November, the Avatar module round: avatarBecoming, the one
           # read the Avatar page and the Discover card share, the Release and
           # Become panels, the potential slider, the Source AI corner and the

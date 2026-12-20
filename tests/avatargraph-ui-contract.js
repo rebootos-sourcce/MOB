@@ -10,7 +10,8 @@ const path=require('node:path');
 const file=path.join(__dirname,'..','atuned_src','ui','avatarui.js');
 const src=fs.readFileSync(file,'utf8');
 const begin=src.indexOf('function avGraphHTML(st){');
-const finish=src.indexOf('\nfunction avMenu(st,rail){',begin);
+/* the Connections seam ends where the next top level function begins; it used to be avMenu, which left the page on 20 December with the Your story card (S5, M1) */
+const finish=src.indexOf('\nfunction ',begin+10);
 assert.ok(begin>=0&&finish>begin,'The existing Connections seam is present');
 const fn=src.slice(begin,finish);
 let calls=0;
