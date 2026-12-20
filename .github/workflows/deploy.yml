@@ -296,6 +296,21 @@ jobs:
       # 3rd Eye first. Node only, against the engine just built.
       - name: the cascade, parent to child only
         run: node tests/cascade.js 2>&1 | tee "$RUNNER_TEMP/gates/cascade.log"
+      # 20 December, the performance pass: scanStory remembers its last few
+      # texts so typing stops re-reading the whole entry on every keystroke.
+      # The cached answer must equal the uncached one on a corpus, a caller's
+      # edits must not reach the next caller, a different text or a grown
+      # lexicon must read fresh, and a long entry must stay cached while short
+      # scans fall between its reads. Node only, against the engine just built.
+      - name: the story scan cache, identical and invalidated
+        run: node tests/scancache.js 2>&1 | tee "$RUNNER_TEMP/gates/scancache.log"
+      # 20 December: the quiz inlines funnel/quiz-engine.js, engine.js without
+      # the two draft depth tables the quiz never reads and without comments.
+      # Held to export the same names, the same data values and the same
+      # answers as engine.js, and the page to carry exactly this file. Node
+      # only, against the engine and the quiz engine just built.
+      - name: the quiz engine is the engine the quiz reads
+        run: node tests/quizengine.js 2>&1 | tee "$RUNNER_TEMP/gates/quizengine.log"
       # Stage 5 of the Source AI Companion plan, 4 December: one check on
       # every Source AI line (srcVetLine, engine/qcheck.js). Every known bad
       # line held by its own rule, every target line passed, every composed
@@ -494,6 +509,21 @@ jobs:
       matrix:
         include:
           - { gate: boot, timeout: 20, command: node tests/boot.js }
+          # 20 December, the performance pass. atuned.world now serves
+          # atuned-slim.html (comments dropped, 41 percent smaller), so the
+          # guard and the render watch are run against the file that ships,
+          # not only against source.html.
+          - { gate: bootslim, timeout: 20, command: ATUNED_FILE=atuned-slim.html node tests/boot.js }
+          - { gate: monitorslim, timeout: 20, command: node tools/monitor.js atuned-slim.html }
+          # 20 December: the WebGL cloud mounts on no software renderer, reads
+          # its rects a handful of times and not once a frame, follows a
+          # resize, and eases to half rate while a reply is pending. Real
+          # Chromium; a real GPU's name is set by an init script.
+          - { gate: cloudperf, timeout: 20, command: node tests/cloudperf.js }
+          # 20 December: the Avatar and the Intake are drawn where they are
+          # seen, not into hidden hosts at boot, and are drawn in full the
+          # first time each tab is opened (tests/bootlazy.js).
+          - { gate: bootlazy, timeout: 20, command: node tests/bootlazy.js }
           - { gate: collide, timeout: 20, command: node tests/collide.js }
           - { gate: funnel, timeout: 20, command: node tests/funnel.js }
           - { gate: monitor, timeout: 20, command: node tools/monitor.js }
@@ -1252,7 +1282,14 @@ jobs:
           cp funnel/dist/privacy.html deploy/
           cp funnel/dist/terms.html deploy/
           cp funnel/dist/consumer-health-data.html deploy/
-          cp source.html deploy/atuned.html
+          # THE SLIM BUILD IS WHAT SHIPS, 20 December. source.html is the build
+          # with every comment in it, 10.98 MB; BUILD.sh writes atuned-slim.html
+          # beside it with only the comments taken out (tools/slim.py), 6.44 MB,
+          # 1.54 MB against 3.21 MB brotli. The packed download was always made
+          # from the slim file; the site served the heavy one. The gates
+          # bootslim and monitorslim run the guard and the render watch on this
+          # exact file.
+          cp atuned-slim.html deploy/atuned.html
           cp funnel/dist/atuned-funnel.html deploy/index.html
       # THE STATUS PAGE, atuned.world/status, 12 December. It replaces the
       # retired claude.ai board as the owner's bookmark: drawn here from

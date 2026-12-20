@@ -244,6 +244,9 @@
     "engine": 9236,
     "funnel-package": 44,
     "boot": 29,
+    "bootslim": 29,
+    "cloudperf": 13,
+    "bootlazy": 18,
     "collide": 699,
     "funnel": 326,
     "records": 50,
@@ -364,6 +367,7 @@
     "voicesayback": 35
   },
   "no_count": {
-    "monitor": "all surfaces render"
+    "monitor": "all surfaces render",
+    "monitorslim": "all surfaces render"
   }
 }
