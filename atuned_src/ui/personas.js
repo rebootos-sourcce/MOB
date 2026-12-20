@@ -1218,7 +1218,6 @@ function loadP(i){
   if(typeof lgStop==='function')lgStop();
   LG.cards=[]; LG.open=null; LG.done=false; LG.t0=0; LG.turned=0;}
  if(typeof MT!=='undefined'&&MT){MT.open=[]; MT.pick=null; MT.lock=false;}
- if(typeof DECK_CARD!=='undefined')DECK_CARD=null;
  if(typeof IMP_PICK!=='undefined')IMP_PICK={};
  if(typeof pracPaint==='function')pracPaint();
  syncSoul();syncCh();syncLw();renderSpirit();renderIntake();render();
