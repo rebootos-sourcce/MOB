@@ -586,7 +586,9 @@ function tabLitPaint(){
  document.querySelectorAll('.tabtop').forEach(function(x){
   x.setAttribute('aria-pressed',+x.getAttribute('data-tabk')===k);});
  var nn=$('navnow');
- if(nn){var nT=TABDEF.filter(function(T){return T.k===k;})[0]; if(nT)nn.textContent=nT.nm;}}
+ if(nn){var nT=TABDEF.filter(function(T){return T.k===k;})[0]; if(nT)nn.textContent=nT.nm;}
+ /* Story and Journal are one integer, so the lit door moves without secPaint */
+ if(typeof NavPour!=='undefined')NavPour.sync();}
 /* ---- THE FIRST TIER, KC and KM in TASKS.md ----
    The sections over the tabs, the loop's four since KT. The section is read
    off the tab through SECOF in engine/core.js, never stored beside it, so the two cannot disagree.
@@ -601,6 +603,8 @@ function tabLitPaint(){
 var SEC_LAST={};
 function secPaint(i){
  var sec=SECOF(i), top=document.querySelector('.top');
+ /* the Pour holds the old row for its drain before data-sec swaps it */
+ if(typeof NavPour!=='undefined')NavPour.pre();
  if(sec){SEC_LAST[sec]=TABREAL(i); if(top)top.setAttribute('data-sec',sec);}
  document.querySelectorAll('#secbar .secb').forEach(function(b){
   b.setAttribute('aria-pressed',b.getAttribute('data-sec')===sec);});
@@ -613,7 +617,8 @@ function secPaint(i){
  var ns=$('navsec'); if(ns){var e=SECTIONS.filter(function(x){return x.k===sec;})[0];
   var own=TABDEF.filter(function(T){return T.k===TABREAL(i);})[0];
   ns.textContent=(e&&!(own&&own.door==='section'))?e.nm:'';}
- secAlign();}
+ secAlign();
+ if(typeof NavPour!=='undefined')NavPour.sync();}
 /* THE SECOND TIER STARTS UNDER THE FIRST, LETTER ON LETTER. KT, his words:
    "they start pixel for pixel, directly underneath like text-wise, font-wise,
    name-wise. Underneath the primary navigations. First letter as well. so
