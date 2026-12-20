@@ -1093,7 +1093,7 @@ function wireKbJump(){
   var sec=el.getAttribute('data-kbs'), t=el.getAttribute('data-kbt');
   if(!sec||!t)return;
   if(typeof TIP!=='undefined')TIP.hide();
-  KB_SEC=sec; KB_Q='';
+  KB_SEC=sec;
   setTab(TAB.KNOW);
   var row=(kbRows(sec)||[]).filter(function(x){return x.t===t;})[0];
   if(row)kbOpen(row);});}

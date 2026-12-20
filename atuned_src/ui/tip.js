@@ -132,6 +132,7 @@ var TIP=(function(){
           k:e.getAttribute('data-tip-k')||'',
           a:e.getAttribute('data-tip-a')||'',
           go:e.getAttribute('data-tip-go')||'',
+          force:e.getAttribute('data-tip-side')||undefined,   /* a carrier may name its side: the Knowledge base rail opens right, over the centre card, so a tip never covers the next row */
           b:b, n:n,
           c:(getComputedStyle(e).getPropertyValue('--c')||'').trim()};}
 

@@ -485,16 +485,9 @@ for(const [w,h,wn] of [[1600,1000,'1600'],[390,844,'390']]){
    ok(s.length===0||(s.length===1&&s[0]===T[w]),'every carrier of "'+w+'" says the one table sentence, saw '+JSON.stringify(s.map(x=>String(x).slice(0,70))));});
   ok((said['saboteur']||new Set()).size>=1&&(said['mask']||new Set()).size>=1,'the walk found a saboteur and a mask carrier to hold');
 
-  /* AND THE WISDOM SCHOOL OPENS ON THE SAME SENTENCE. Its glossary answers a
-     search, so the word is searched and the answer for it is read. */
-  await p.evaluate(()=>{setTab(TAB.KNOW);}); await p.waitForTimeout(400);
-  for(const [w] of TWO){
-   const gd=await p.evaluate(w=>{KB_Q=w;kbRender();
-    var g=[].slice.call(document.querySelectorAll('.kb-g')).filter(function(x){
-     return (x.querySelector('.kb-gt')||{}).textContent.toLowerCase()===w;})[0];
-    return g?g.querySelector('.kb-gd').textContent:null;},w);
-   ok(gd!==null&&gd.indexOf(T[w])===0,'the Wisdom school answers "'+w+'" with the tooltip\'s own sentence first, saw "'+String(gd).slice(0,80)+'"');}
-  await p.evaluate(()=>{KB_Q='';kbRender();});}
+  /* CHANGED 20 DECEMBER: the Wisdom school's glossary answer to a search was held here. The approved round 6
+     knowledge base has no search field and no glossary section (tests/kbrail.js), so there is no second
+     place to read the sentence from; the carriers walked above are the surface that says it. */}
 
  ok(errs.length===0,'no page errors: '+errs.slice(0,2));
  await c.close();

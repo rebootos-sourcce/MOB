@@ -66,7 +66,7 @@ name: deploy
 #      monitor, voice, audiobook, storage, firstrelease, journey2,
 #      onboarding2, release-screen, alpha-journey) and the ones promoted on
 #      their green runs before 2 December (srcintro, avatarpurpose, ownbirth,
-#      insightread, insightrail, avatarwhole, dashavatar, relvoice, kbtable,
+#      insightread, insightrail, avatarwhole, dashavatar, relvoice, kbrail,
 #      affirm, honest, dailyui, becoming, personas-tier, valuefeltui, record,
 #      ritweek, ritlaw, examples-showonly, paywall, allowance, gift, money,
 #      releasechain, pct, loopui). safepage never left, and protocol joined
@@ -806,11 +806,11 @@ jobs:
           # ADDED 21 November: hit, keep and not a hit said aloud on the
           # release card, through relHitVoice, the one door the buttons use.
           - { gate: relvoice, timeout: 20, command: node tests/relvoice.js }
-          # ADDED 21 November, the table of universal laws (ui/kbtable.js) on
-          # the wisdom school page: every HARM law a tile, no achievement shown
-          # before it is earned, the film links and no request on opening one.
-          # Wired the day it lands, so it is never an orphan.
-          - { gate: kbtable, timeout: 20, command: node tests/kbtable.js }
+          # ADDED 21 November as kbtable, the table of universal laws; REPLACED 20
+          # December by kbrail for the approved round 6 knowledge base (ui/kbtable.js):
+          # the stacked rail, one column, the centre's real text, no warm ground,
+          # a tooltip on every icon, the Videos plate and its pop-up.
+          - { gate: kbrail, timeout: 40, command: node tests/kbrail.js }
           # ADDED 19 November, the affirmation engine (feature/affirmation-
           # engine): the ritual builder's Affirm door and sheet, real
           # Chromium. Newly orphaned the same way avatarpurpose was.
