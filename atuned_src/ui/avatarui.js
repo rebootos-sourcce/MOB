@@ -163,14 +163,17 @@ var AV_KEY='atuned-avatar-side';
    also the name of the spoken narration switch on Release and the Story, so
    one word was two concepts. Only nm moved: k stays voice, so AV_IC.voice,
    data-avsat="voice", data-avpt and every gate that presses it keep it. */
+/* AVATAR S4, 19 December: the seven points use the body names, each meaning
+   in his words on hover and tap only (gloss.js, 'avatar point ...'). The
+   about captions are other pages' (Ritual, Affirmations) and are not printed here. */
 var AV_AREAS=[
- {k:'meaning', b:'Crown',   nm:'Meaning',  about:'purpose, faith, what it is for', a:-90},
- {k:'clarity', b:'3rd Eye', nm:'Clarity',  about:'seeing straight, deciding',      a:-38.57},
- {k:'voice',   b:'Throat',  nm:'Speech',    about:'saying it, being heard',         a:-141.43},
- {k:'love',    b:'Heart',   nm:'Love',     about:'partner, family, closeness',     a:12.86},
- {k:'drive',   b:'Solar',   nm:'Drive',    about:'work, will, pressure',           a:167.14},
- {k:'pleasure',b:'Sacral',  nm:'Pleasure', about:'desire, play, making things',    a:64.29},
- {k:'ground',  b:'Root',    nm:'Ground',   about:'body, money, home, rest',        a:115.71}];
+ {k:'meaning', b:'Crown',   nm:'Crown',  about:'purpose, faith, what it is for', a:-90},
+ {k:'clarity', b:'3rd Eye', nm:'Third eye',  about:'seeing straight, deciding',      a:-38.57},
+ {k:'voice',   b:'Throat',  nm:'Throat',    about:'saying it, being heard',         a:-141.43},
+ {k:'love',    b:'Heart',   nm:'Heart',     about:'partner, family, closeness',     a:12.86},
+ {k:'drive',   b:'Solar',   nm:'Solar plexus',    about:'work, will, pressure',           a:167.14},
+ {k:'pleasure',b:'Sacral',  nm:'Sacral', about:'desire, play, making things',    a:64.29},
+ {k:'ground',  b:'Root',    nm:'Root',   about:'body, money, home, rest',        a:115.71}];
 var AV_OF={}; AV_AREAS.forEach(function(x){AV_OF[x.b]=x;});
 var AV_THE={Crown:'the crown','3rd Eye':'the third eye',Throat:'the throat',Heart:'the heart',
  Solar:'the solar plexus',Sacral:'the sacral',Root:'the root'};
@@ -845,7 +848,7 @@ function avRing(st){
     the corner. The selected seat's symbol and name leave the core, because
     the lit point on the figure and the lit ring on the orbit already say it;
     its pattern and the opposite read in the Point section of the rail. */
- if(fig)core='<div class="avh-figslot"></div>'+avFigLaysHTML();
+ if(fig)core='<div class="avh-figslot"></div>';
  return '<div class="av-ring avh'+(fig?' avh-fig':'')+'">'+s+labs+core+sats+'</div>';}
 
 /* ============================================================
@@ -957,7 +960,12 @@ function avFigOv(){
 function avFigSave(o){AVF.ov=o; try{localStorage.setItem(AVF_KEY,JSON.stringify(o));}catch(e){}}
 /* the layers a switch is on for AND the plan can see. A layer switched on
    and then locked by a lapsed plan draws nothing, and its switch reads off */
-function avFigWant(){var ov=avFigOv();
+/* AVATAR S1, 19 December, his words: "we're taking the Taurus and we're
+   taking all the energetic stuff off the avatar page. The avatar page is
+   solely focused on the health of the avatar." No layer is wanted here, so
+   the scene is never made and the switch is not drawn; the Body keeps them. */
+function avFigWant(){return [];
+ var ov=avFigOv();
  return AV_LAYERS.filter(function(L){return ov[L.k]&&(L.open||typeof lockSees!=='function'||lockSees(L.k));}).map(function(L){return L.k;});}
 /* the one press that picks a seat, from its ring on the orbit or its point
    on the figure: the menu turns to that seat's story, and a tag chosen on
@@ -1000,7 +1008,7 @@ function avFigPts(st){
   var d=2*AV_PT_R*(1+(AV_PT_MAX-1)*w), on=st.seat===b.b;
   var col=(typeof bmRgba==='function'&&typeof bmSeatC==='function')?bmRgba(bmSeatC(b.b),1):seatCol(b.b);
   /* data-avseat is the mask hero's link to this point (avmkLink, ui/avmask.js) */
-  return '<span class="avf-pt'+(on?' on':'')+(unread?' unread':'')+'" data-avpt="'+A.k+'" data-avseat="'+esc(b.b)+'" style="top:'+bmOneTop(b.yp)
+  return '<span class="avf-pt'+(on?' on':'')+(unread?' unread':'')+'" data-avpt="'+A.k+'" data-avseat="'+esc(b.b)+'" data-tip-t="'+esc(A.nm)+'" data-tip="'+esc(typeof unpackOf==='function'?unpackOf('avatar point '+A.nm.toLowerCase()):'')+'" style="top:'+bmOneTop(b.yp)
    +';width:'+bmOneLen(d)+';height:'+bmOneLen(d)+';--c:'+col+';--q:'+Math.round(35+65*cl)+'%"></span>';}).join('');}
 /* the Layers ring and, when it is open, its three switches in a small card
    under it, over the ring's top right corner. A card and not a column,
@@ -1580,10 +1588,11 @@ var AV_FIG_RING=false;
 function avHero(st,mid){
  var b=st.seat;
  /* with the figure flag off the old ring and its core stand, exactly */
- var ring=AV_FIG_RING||!AV_FIG_SHOWN, fig=ring?avRing(st):'<div class="avb-fig"><div class="avh-figslot"></div>'+avFigLaysHTML()+'</div>';
+ var ring=AV_FIG_RING||!AV_FIG_SHOWN, fig=ring?avRing(st):'<div class="avb-fig"><div class="avh-figslot"></div></div>';
  return '<div class="avs-stage'+(ring?'':' avs-big')+'" style="--c:'+seatCol(b)+';--av-disc:'+avDisc()+'">'
-  +'<div class="avs-half avs-fighalf">'+fig+'</div>'
-  +'<div class="avs-half">'+avMaskStage(typeof avhStage==='function'?avhStage(st):st)+'</div></div>'
+  +'<div class="avs-half avs-fighalf">'+fig+'</div></div>'
+  /* AVATAR S2, 19 December: "We don't need the mask here anymore since we
+     have it in the body." The stage is the figure alone. */
   /* Harmonics' card when it is switched on, under the stage and above the
      slot, so on a phone it reads before the lent sections */
   +(mid||'')
@@ -1993,7 +2002,10 @@ function avDilHTML(){
    the Avatar view, where the masks are, by renderAvatar's unknown view rule
    below. Harmonics and Boundary keep their pills: he named only the avatar
    and the masks as one screen. */
-var AV_SUBS=[['becoming','Avatar'],['harm','Harmonics'],['purpose','Boundary'],['arch','Archetypes']];
+/* AVATAR S3, 19 December: Harmonics is a Body lens now, "It seems like that
+   belongs on the body page as another lens." A saved 'harm' falls back to
+   'becoming' through avSubsShown in renderAvatar. */
+var AV_SUBS=[['becoming','Avatar'],['purpose','Boundary'],['arch','Archetypes']];
 var AV_SUBIC={
  becoming:'<circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="8.6" r="2.2"/><path d="M8.4 17c.7-2.6 2-3.9 3.6-3.9s2.9 1.3 3.6 3.9"/>',
  harm:'<circle cx="12" cy="12" r="9.2"/><path d="M5.6 12c1.1-3.4 2.1-3.4 3.2 0s2.1 3.4 3.2 0 2.1-3.4 3.2 0 2.1 3.4 3.2 0"/>',
@@ -2114,7 +2126,7 @@ var AV_CSS=[
     the person. The ring was sized against the whole row before; it is
     sized against its half now, and by the height left under the header so
     the stage sits in the first screen at 1600 by 1000. */
- '.avs-stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center;'
+ '.avs-stage{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:center;'
   +'padding:24px'+'}',
  /* NO FRAME ROUND THE STAGE, 11 December, his second red pen: "You see that
     gray border around the center column? It's not in the field. It's not in
@@ -2848,7 +2860,7 @@ function renderAvatar(){
  /* Source AI's question in Insight on Becoming, and on any other view the
     panel handed back to its own reading rather than left asking */
  if(!avAiPaint()&&document.querySelector('#insight .avai')&&typeof railInsight==='function')railInsight();
- if(typeof avMkInPaint==='function')avMkInPaint(st);
+ /* the Mask rail section left with the masks, AVATAR S2 */
  avSumPaint(st); avPanePaint();
  /* the figure and the mask stand on the render ground the Body, the Field and
     the Compass stand on, #101010 and the faint seat glow (glowApply,
@@ -3020,7 +3032,6 @@ function avBind(host,st,rail){
   relPick(q.map(function(n){return n.i;})); avWatch(null);});
  on('[data-avdil]',function(el){avDilemma(+el.dataset.avdil,+el.dataset.avdv);});
  avIdBind(host); if(!rail)avPurBind(host);
- if(!rail&&typeof avMaskStageBind==='function')avMaskStageBind(host);
  /* the boxes. The lit layer takes the text at once, because the textarea's
     own text is transparent and a layer that lagged would be a box that ate
     keystrokes. The reading under it waits for a pause, as the journal's does. */
