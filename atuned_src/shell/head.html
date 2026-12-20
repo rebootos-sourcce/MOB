@@ -14039,4 +14039,14 @@ html body.snow #rpanel>.lsec{background:none!important;border:0!important;box-sh
 html body.snow:is(.tab-energy,.tab-compass,.tab-energetics,.tab-masksview) .stage,
 html body.snow :is(#emap,#masksview,#cone,#cnen){background-color:#21272A}
 html body.snow .st-go,html body.snow .imps-swb[aria-pressed="true"]{background:#1B1714;color:#FFFFFF}
+/* THE PAGE IS WHITE, owner 20 December: "the center column for the field... its
+   background tint is bleeding into the left rail." The page-wide wash
+   (#bgaura) sat under every page, and with the rail open it showed through
+   as a cool cast (#FAFBFC measured). The comps' page is #FFFFFF: the wash
+   is off on desktop, except on Story, where it is the cloud still awaiting
+   the owner's new CQ direction; the open rail sits on solid white. */
+@media (min-width:901px){
+html body.snow:not(.tab-story) #bgaura{display:none!important}
+html body.snow #lpanel{background:#FFFFFF!important}
+}
 </style></head>

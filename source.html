@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v83 2d7a52b 2026-12-20 02:45"><head><meta charset="utf-8">
+<html lang="en" data-build="v84 4682c38 2026-12-20 02:54"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -14039,6 +14039,16 @@ html body.snow #rpanel>.lsec{background:none!important;border:0!important;box-sh
 html body.snow:is(.tab-energy,.tab-compass,.tab-energetics,.tab-masksview) .stage,
 html body.snow :is(#emap,#masksview,#cone,#cnen){background-color:#21272A}
 html body.snow .st-go,html body.snow .imps-swb[aria-pressed="true"]{background:#1B1714;color:#FFFFFF}
+/* THE PAGE IS WHITE, owner 20 December: "the center column for the field... its
+   background tint is bleeding into the left rail." The page-wide wash
+   (#bgaura) sat under every page, and with the rail open it showed through
+   as a cool cast (#FAFBFC measured). The comps' page is #FFFFFF: the wash
+   is off on desktop, except on Story, where it is the cloud still awaiting
+   the owner's new CQ direction; the open rail sits on solid white. */
+@media (min-width:901px){
+html body.snow:not(.tab-story) #bgaura{display:none!important}
+html body.snow #lpanel{background:#FFFFFF!important}
+}
 </style></head>
 <body>
 <!-- ============================================================
@@ -144911,5 +144921,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010922684"></div>
+<div id="eof" hidden data-len="010923278"></div>
 </body></html>
