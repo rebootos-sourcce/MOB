@@ -44,6 +44,16 @@
       "Dropped when the person pulls away",
       "Gate, and a live check"
     ]},
+    {"name": "Performance and optimization", "status": "building", "done": 0, "total": 8, "since": "2026-12-20", "items": [
+      "The live site serves the slim build",
+      "Typing stops re-reading the whole story",
+      "No cloud on a machine with no graphics chip",
+      "The cloud stops forcing layout each frame",
+      "The cloud eases off while a reply is coming",
+      "Boot stops drawing screens nobody can see",
+      "The quiz page carries less",
+      "A resize redraws once a frame"
+    ]},
     {"name": "MVP", "status": "partial", "done": 4, "total": 6, "since": "2026-12-13", "items": [
       "Onboarding and tutorial",
       "Release",

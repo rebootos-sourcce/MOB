@@ -1,5 +1,7 @@
 # What's running
 
+**Board note, 20 Dec. New module: Performance and optimization, building, 0 of 8.** Source is the 20 Dec performance audit (read off a sandbox run, software graphics, not a laptop or a phone). Nothing is ticked: an item ticks when its change is merged and the number is read again on the live build. No look changes; talk-path latency stays with the CQ speed seat. Items: the live site serves the slim build, typing stops re-reading the whole story, the cloud is not drawn on a machine with no graphics chip, the cloud stops forcing layout every frame, the cloud eases off while a reply is on its way, boot stops drawing screens nobody can see, the quiz page carries less, a resize redraws once a frame. One PR carries the app items and is held behind the liquid nav merge hold.
+
 **Board note, 20 Dec, stretch close. Every line below is read off merged code or a CI run; what is not confirmed says so.**
 
 - **Paywall and refund line, merged (#387, `683a8c584`).** The refund line is on in the paywall, in ten words, with the refund address in the paywall and the Terms; Terms section 6 now says how paid plans work (the true section is held in the copy gate, #393, `e7ad2df1d`). Deploy of `08e05eaf9` read success. MVP stays 4 of 6: "Paywall and pay journey" is not ticked until he has paid once with his own real card.
