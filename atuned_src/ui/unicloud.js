@@ -397,7 +397,7 @@ var pulseStart=[-999,-999,-999,-999];
 var pulseWriteIdx=0, pulsePending=0;
 var lastTSec=0, startTime=0, lastFrameTime=0;
 var coreUV=[-0.22,0.08];
-var lastHitKeys={};
+var lastHitKeys={}, drawnFrames=0;
 
 /* a hex colour (srcface.js's own SEATCOL) to the shader's hue parameter,
    a blend-phase float, not a literal HSL hue, so this is a faithful but
@@ -445,6 +445,66 @@ function onStoryText(text){
 /* ---- reduced motion, the same floor every other animation here holds to ---- */
 function stillWins(){ return typeof rbStill==='function'&&rbStill(); }
 
+/* THREE LAYOUT READS A FRAME, NOW AT MOST A FEW A SECOND. frame() asked the
+   browser for the canvas rect (resize), the reading circle's rect and the
+   host's rect on every frame. Each is a forced layout when anything above it
+   changed, and the transcript changes the DOM constantly while a person talks:
+   measured 20 December, 0.91 ms of layout per frame with the cloud against
+   0.05 without. The rects only move when the page does, so they are read
+   again when something says it did (window resize, any scroll, a tab change,
+   the canvas or its host resizing) and at most every RECT_TTL milliseconds
+   otherwise, which catches the reading circle drifting inside a layout that
+   no event announces. The pulse origin can therefore lag a real move by one
+   TTL, never more; nothing else about the picture changes. */
+var RECT_TTL=250;
+var rectDirty=true, rectAt=-1e9, cssW=1, cssH=1, ro=null;
+function markRects(){ rectDirty=true; }
+function readRects(now){
+ if(!canvas)return;
+ if(!rectDirty&&now-rectAt<RECT_TTL)return;
+ rectDirty=false; rectAt=now;
+ var r=canvas.getBoundingClientRect();
+ cssW=r.width; cssH=r.height;
+ coreFromSrcFace();
+}
+
+/* A REPLY ON ITS WAY, OR BEING SPOKEN. The cloud is a soft field and reads the
+   same at half the frame rate, but a frame costs the main thread about as
+   much as the work that gets the first sound out: the model's reply landing,
+   the vet, the speech request and the audio element starting. While any of
+   those is in flight the cloud draws every other frame (30 a second at 60 Hz)
+   and leaves the rest to the talk. Nothing is paused and nothing moves
+   differently, only the step between two frames is longer. Each signal is read
+   defensively because storyui.js loads after this file and a missing global
+   must read as idle, never throw inside a frame. */
+var BUSY_STEP_MS=30, lastDrawAt=-1e9;
+function replyBusy(){
+ try{
+  if(typeof SRC_MODEL==='object'&&SRC_MODEL&&SRC_MODEL.pending)return true;
+  if(typeof SRC_VOICE==='object'&&SRC_VOICE&&(SRC_VOICE.el||SRC_VOICE.pendingAbort||SRC_VOICE.pendingHistory))return true;
+ }catch(e){}
+ return false;
+}
+
+/* NOT ON A MACHINE THAT HAS NO GRAPHICS CHIP. WEBGL on SwiftShader, llvmpipe
+   or a Basic Render driver runs the shader on the CPU: measured 20 December
+   on SwiftShader, the Discover landing ran at 5.3 frames a second with the
+   cloud and 27 without, 198 ms of main thread per frame against 31. The
+   page behind it is the CSS wash this file was always an overlay on, so
+   leaving the cloud out shows the picture that shipped before it. The
+   renderer string is the only honest signal there is; a browser that hides
+   it (privacy modes return the masked name) is read as a real GPU, which is
+   the right way round: a person with a GPU never loses the cloud to a guess. */
+var SOFT_GL=/swiftshader|llvmpipe|software|basic render/i;
+function softwareRenderer(name){ return SOFT_GL.test(String(name||'')); }
+function glRendererName(g){
+ try{
+  var ext=g.getExtension('WEBGL_debug_renderer_info');
+  var n=ext?g.getParameter(ext.UNMASKED_RENDERER_WEBGL):'';
+  return n||g.getParameter(g.RENDERER)||'';
+ }catch(e){ return ''; }
+}
+
 function coreFromSrcFace(){
  var el=document.getElementById('srcface');
  var host=canvas&&canvas.parentNode;
@@ -466,19 +526,24 @@ function coreFromSrcFace(){
 
 function resize(){
  if(!canvas)return;
- var r=canvas.getBoundingClientRect();
  var dpr=Math.min(window.devicePixelRatio||1,2);
- var w=Math.max(1,Math.round(r.width*dpr)), h=Math.max(1,Math.round(r.height*dpr));
+ var w=Math.max(1,Math.round(cssW*dpr)), h=Math.max(1,Math.round(cssH*dpr));
  if(w===sizedW&&h===sizedH)return;
  sizedW=w; sizedH=h;
  canvas.width=w; canvas.height=h; gl.viewport(0,0,w,h);
  if(usingHalfRes)sizeFBO(Math.max(1,Math.round(w/2)),Math.max(1,Math.round(h/2)));
 }
 
+function onWinResize(){ markRects(); readRects(performance.now()); resize(); }
+
 function frame(now){
  if(!mounted||contextLost){ return; }
+ if(now-lastDrawAt<BUSY_STEP_MS&&replyBusy()){ raf=requestAnimationFrame(frame); return; }
+ lastDrawAt=now;
+ drawnFrames++;
  var want=hostEl();
- if(want&&canvas.parentNode!==want)want.insertBefore(canvas,want.firstChild);
+ if(want&&canvas.parentNode!==want){ want.insertBefore(canvas,want.firstChild); markRects(); }
+ readRects(now);
  resize();
  var still=stillWins();
  var tSec=still?(lastTSec||2.4):(now-startTime)/1000;
@@ -495,8 +560,6 @@ function frame(now){
 
  var cq=(typeof window.Uni==='object'&&window.Uni&&typeof window.Uni.getCoherence==='function')?window.Uni.getCoherence():55;
  var dq=(typeof window.Uni==='object'&&window.Uni&&typeof window.Uni.getDQ==='function')?window.Uni.getDQ():40;
- coreFromSrcFace();
-
  gl.useProgram(prog);
  gl.bindBuffer(gl.ARRAY_BUFFER,vbuf);
  gl.enableVertexAttribArray(posLoc);
@@ -565,11 +628,12 @@ function mount(){
  try{ gl=canvas.getContext('webgl2',{antialias:false,alpha:true,premultipliedAlpha:false,powerPreference:'low-power'}); }
  catch(e){ gl=null; }
  if(!gl){ removeCanvas(); compileFailed=true; return; }
+ if(softwareRenderer(glRendererName(gl))){ removeCanvas(); compileFailed=true; return; }
 
  canvas.addEventListener('webglcontextlost',function(e){ e.preventDefault(); contextLost=true; },false);
  canvas.addEventListener('webglcontextrestored',function(){
   contextLost=false;
-  try{ buildProgram(); buildGeo(); tryBuildHalfRes(); sizedW=sizedH=0; resize(); startTime=performance.now()-lastTSec*1000; raf=requestAnimationFrame(frame); }
+  try{ buildProgram(); buildGeo(); tryBuildHalfRes(); sizedW=sizedH=0; markRects(); readRects(performance.now()); resize(); startTime=performance.now()-lastTSec*1000; raf=requestAnimationFrame(frame); }
   catch(e){ removeCanvas(); compileFailed=true; }
  },false);
 
@@ -583,16 +647,24 @@ function mount(){
 
  mounted=true;
  startTime=performance.now();
- lastFrameTime=0;
+ lastFrameTime=0; lastDrawAt=-1e9;
+ markRects(); readRects(startTime);
  resize();
- window.addEventListener('resize',resize);
+ window.addEventListener('resize',onWinResize);
+ window.addEventListener('scroll',markRects,true);
+ if(typeof ResizeObserver!=='undefined'){
+  ro=new ResizeObserver(markRects);
+  ro.observe(canvas); if(canvas.parentNode)ro.observe(canvas.parentNode);
+ }
  raf=requestAnimationFrame(frame);
 }
 
 function unmount(){
  if(!mounted)return;
  mounted=false;
- window.removeEventListener('resize',resize);
+ window.removeEventListener('resize',onWinResize);
+ window.removeEventListener('scroll',markRects,true);
+ if(ro){ ro.disconnect(); ro=null; }
  removeCanvas();
 }
 
@@ -600,6 +672,7 @@ function unmount(){
    renderer: the hero view is exactly body.tab-story without .st-full, and
    nothing else in this product needs to know this exists. */
 function syncToTab(){
+ markRects();
  var c=document.body.classList;
  var want=c.contains('tab-story');
  if(want&&!mounted)mount();
@@ -618,8 +691,9 @@ else syncToTab();
 
 window.UniCloud={
  onStoryText:onStoryText,
+ softwareRenderer:softwareRenderer,
  debug:function(){
-  return {mounted:mounted,compileFailed:compileFailed,contextLost:contextLost,
+  return {mounted:mounted,frames:drawnFrames,busy:replyBusy(),compileFailed:compileFailed,contextLost:contextLost,
    usingHalfRes:usingHalfRes,energy:energyTarget,hue:hueCur,
    pulses:pulseStart.slice(),core:coreUV.slice(),
    canvasSize:canvas?[canvas.width,canvas.height]:null};
