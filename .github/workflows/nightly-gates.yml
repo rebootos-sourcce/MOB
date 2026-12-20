@@ -157,7 +157,7 @@ jobs:
       - name: install PyYAML, which tools/gates.js reads deploy.yml with
         run: python3 -m pip install --disable-pip-version-check --no-input pyyaml==6.0.2
       - name: install typescript for the delivery build's comment stripper
-        run: npm install --no-audit --no-fund --no-save typescript
+        run: npm install --no-audit --no-fund --no-save typescript@5.9.3
       - name: install playwright 1.56.1 and its chromium
         run: |
           npm install -g --no-audit --no-fund playwright@1.56.1
