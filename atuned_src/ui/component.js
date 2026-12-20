@@ -300,6 +300,11 @@ const GLASSWHITE_KIN=['glasswhite','glassblue'];
    Snow palette because it is the same question, a light ground.
    bc() below is the canvas twin of this ladder and moves through LIGHT(),
    which is where the Glass white stage was taken on, with its ink and wash. */
+/* THE FLOW SWATCHES IN THE COMP'S FULL COLOUR, round 15: the approved comp (Field round 14, D.FAMS) fills each seat's swatch in
+   the mid of that seat's colour family, by seat, Root to Crown, not in the paper palette seatCol returns, which read
+   washed out at 40 high. A seat the table does not hold keeps its own colour. */
+var FLOW_MID={'Root':'#D14743','Sacral':'#AA6821','Solar':'#917401','Heart':'#00885C','Throat':'#0281A4','3rd Eye':'#5773C6','Crown':'#8C63C2'};
+function insFlowSw(b){return FLOW_MID[b]||seatCol(b);}
 function seatCol(b){
  var P = S.theme==='lumen' ? PAL_VIVID
        : S.theme==='snow'||GLASSWHITE_KIN.indexOf(S.theme)>=0 ? PAL_LIGHT
@@ -2002,7 +2007,7 @@ function fieldRows(r){
  var fl=document.querySelector('#keylo .rb-flow'), fv=fl?(fl.getAttribute('data-v')||''):'';
  var pass=r&&!r.unread?rbSeatPass(r.seats):[], nm=rbSeatNames();
  var sw=BANDS.map(function(b,i){var p=pass.length?pass[i]:0;
-  return '<span class="fr-sw" tabindex="0" style="--c:'+seatCol(b)+';--a:'+(0.25+0.75*p).toFixed(2)+'"'
+  return '<span class="fr-sw" tabindex="0" style="--c:'+insFlowSw(b)+';--a:'+(0.25+0.75*p).toFixed(2)+';--s:'+(pass.length?(1-p):0).toFixed(3)+'"'+(pass.length?'':' data-unread="1"')
    +' data-tip-k="'+esc(nm[i])+'" data-tip="'+esc(pass.length?nm[i]+' lets '+fmtPct('flow',p*100)+' through.':'Not read yet.')+'"'
    +' aria-label="'+esc(nm[i])+'"></span>';}).join('');
  h.innerHTML='<div class="fr-s"><div class="fr-h">Balance</div>'+frPair('coh','')+frPair('lean','')+frPair('bal','bal')+'</div>'

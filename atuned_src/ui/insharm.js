@@ -402,6 +402,44 @@ function insHarmState(){
    else, and nothing there can turn it on.
    ============================================================ */
 var INSH_PAINT=0;
+/* THE TONE PILL'S TINT, round 15, the approved Field comp's own colouring
+   (lookdev flat/r14 gen10.py btn_style, colors6.py family). The pill is the
+   colour of the seat its tone sits nearest, as three tones of that one hue
+   at lightness 34, 50 and 70 (deep, mid, light), CIE L*C*h at D65: the words
+   in the deep, the fill the light tone eased 72 per cent into white, the
+   edge it eased 15 per cent. A single tone is the nearest seat by its hertz
+   (seatHz, engine/data/practice.js, the same anchors the hum plays); several
+   tones, or none, keep the pick's own seat colour. Set as three variables on
+   the plate (--hzd, --hzm, --hzl) so the pill and the faint rings behind the
+   header read the one source. */
+function insHzLch(hex){
+ var m=/^#([0-9a-f]{6})$/i.exec(hex||''); if(!m)return null;
+ var c=[0,2,4].map(function(i){var v=parseInt(m[1].substr(i,2),16)/255; return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4);});
+ var X=(.4124*c[0]+.3576*c[1]+.1805*c[2])/.95047, Y=.2126*c[0]+.7152*c[1]+.0722*c[2], Z=(.0193*c[0]+.1192*c[1]+.9505*c[2])/1.08883;
+ var f=function(t){return t>216/24389?Math.cbrt(t):(24389/27*t+16)/116;}, fx=f(X), fy=f(Y), fz=f(Z);
+ return {C:Math.hypot(500*(fx-fy),200*(fy-fz)), h:(Math.atan2(200*(fy-fz),500*(fx-fy))*180/Math.PI+360)%360};}
+function insHzHex(L,C,h){
+ var fi=function(t){return t*t*t>216/24389?t*t*t:(116*t-16)/(24389/27);}, lin;
+ for(;;){
+  var a=C*Math.cos(h*Math.PI/180), b=C*Math.sin(h*Math.PI/180), fy=(L+16)/116;
+  var X=fi(fy+a/500)*.95047, Y=fi(fy), Z=fi(fy-b/200)*1.08883;
+  lin=[3.2406*X-1.5372*Y-.4986*Z,-.9689*X+1.8758*Y+.0415*Z,.0557*X-.2040*Y+1.0570*Z];
+  if(C<=0||lin.every(function(v){return v>=-1e-4&&v<=1+1e-4;}))break;
+  C-=.5;}
+ return '#'+lin.map(function(v){v=Math.max(0,Math.min(1,v)); v=v<=.0031308?12.92*v:1.055*Math.pow(v,1/2.4)-.055;
+  var n=Math.round(v*255); return (n<16?'0':'')+n.toString(16);}).join('').toUpperCase();}
+function insHzFamily(hex){
+ var k=insHzLch(hex); if(!k)return null;
+ return [[34,1],[50,1.05],[70,.8]].map(function(z){return insHzHex(z[0],k.C*z[1],k.h);});}
+function insHzSeatHex(hz){
+ var best=null, bd=Infinity;
+ try{PMBANDS.forEach(function(p){var h=seatHz(p.b); if(h==null)return; var d=Math.abs(h-hz); if(d<bd){bd=d; best=p.b;}});}catch(e){}
+ return best?seatCol(best):'';}
+function insHzTint(hz,fallback){
+ var rp=document.getElementById('rpanel'); if(!rp)return;
+ var hex=hz!=null?insHzSeatHex(hz):'', fam=insHzFamily(/^#[0-9a-f]{6}$/i.test(hex)?hex:(/^#[0-9a-f]{6}$/i.test(fallback||'')?fallback:''));
+ if(!fam){['--hzd','--hzm','--hzl'].forEach(function(v){rp.style.removeProperty(v);}); return;}
+ rp.style.setProperty('--hzd',fam[0]); rp.style.setProperty('--hzm',fam[1]); rp.style.setProperty('--hzl',fam[2]);}
 function insHarmPaint(){
  INSH_PAINT=0;
  var b=document.getElementById('insharm'); if(!b)return;
@@ -420,8 +458,12 @@ function insHarmPaint(){
  var hz=document.getElementById('inshz');
  if(hz){var lab='';
   try{var r0=INSH.latest.r||computeSeen(), sc=(r0&&!r0.unread&&typeof sonifyScope==='function')?sonifyScope(INSH.latest.sel,r0,sonifyMode()):null, cs=sc?sc.carriers:[];
-   lab=cs.length===1?Math.round(cs[0].hz)+' Hz':cs.length>1?cs.length+' tones':'';}catch(e){lab='';}
-  if(hz.textContent!==lab)hz.textContent=lab;}
+   lab=cs.length===1?Math.round(cs[0].hz)+' Hz':cs.length>1?cs.length+' tones':'';
+   insHzTint(cs.length===1?cs[0].hz:null,col);}catch(e){lab='';insHzTint(null,col);}
+  if(hz.textContent!==lab)hz.textContent=lab;
+  /* the rings behind the header are centred on the pill, wherever its label's width leaves it */
+  try{var rp=document.getElementById('rpanel'), pl=rp&&rp.getBoundingClientRect(), pb=pl&&pl.width?b.getBoundingClientRect():null;
+   if(pb&&pb.width)rp.style.setProperty('--hzx',(pl.right-1.5-(pb.left+pb.right)/2).toFixed(1)+'px');}catch(e){}}
  var say=typeof unpackOf==='function'?unpackOf('harmonic'):'';
  if(say&&b.getAttribute('data-tip')!==say)b.setAttribute('data-tip',say);}
 /* the state moves on curves and on a timer, so a paint waits a frame and is
