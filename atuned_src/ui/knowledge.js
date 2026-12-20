@@ -1,37 +1,27 @@
 
 /* ============================================================
-   THE WISDOM SCHOOL. Everything the instrument knows, in one
-   place, searchable, and every row a door to the same drill the
-   wheel opens. Nothing here is a second copy of the data: it
-   reads the engine tables directly, so the wisdom school and
-   the reading can never disagree.
+   THE KNOWLEDGE BASE'S DATA LAYER AND ITS DRILLS. The page itself is
+   ui/kbtable.js (round 6: the rail, the white card and the Videos plate,
+   built one to one to the approved comp). What stays here is what other
+   pages still call: kbRows and the decks it builds from the engine tables,
+   and kbOpen, which opens the same drill the wheel opens (the Body page
+   opens a mask through it, a pressed Imprints chip opens its entry). Nothing
+   here is a second copy of the data: it reads the engine tables directly.
 
-   Named the wisdom school on 18 November, his words: "Change the
-   words knowledge base to wisdom school." The name a person reads
-   moved and nothing else did: this file, the kb prefix, KB_Q,
-   #know and TAB.KNOW keep their spelling because they are
-   identity, and a comment here that says Knowledge means this
-   page.
+   Named the wisdom school on 18 November and the knowledge base again
+   since: the file, the kb prefix, #know and TAB.KNOW keep their spelling
+   because they are identity.
 
-   The Letting Go Deck sits underneath it. The book specifies it
-   as a playing card deck whose suits are the seats and whose
-   ranks are intensity. It deals from the person's own held
-   addresses, so a card is a thing they are actually carrying.
+   The seat browser, the deck strip, the search field, the Letting Go Deck
+   and the Let Go packs that used to be painted here went with the tile grid
+   in round 6 (his 20 December words: "on the knowledge base, the left rail,
+   everything is supposed to be stacked. In order"). The page is read by law
+   now, not by seat.
    ============================================================ */
-/* OPENS ON THE CROWN, round RB. His words: "The embodied knowledge base, I
-   want the design to take its cue from the intake page... crown, third eye,
-   throat, heart, solar, sacral, root. Let's design it around that. That way,
-   all the content is in the center column." So the codex is read by seat, in
-   the Intake page's own order, crown down to root, and KB_SEAT is the seat
-   that is open. KB_SEC is now a second way in, by kind: 'all' while a seat is
-   being read, or one deck's key, which then shows that deck across all seven
-   seats in the same order. Exactly one of the two is pressed at a time, so the
-   page always says where a person is. It opened on the universal laws before
-   (KT); a seat's own page still lists the universal laws first. */
-var KB_Q='', KB_SEC='all', KB_SEAT='Crown';
-/* the seat order, the Intake page's, read from it where it is loaded */
-function kbSeatOrder(){
- return (typeof IQ_SEATS!=='undefined')?IQ_SEATS:['Crown','3rd Eye','Throat','Heart','Solar','Sacral','Root'];}
+/* the deck key a jump names: ui.js kbjump sets it before it opens a row */
+var KB_SEC='all';
+/* whether nothing has been read, asked once and never typed */
+function kbUnread(){return unreadNow();}
 
 /* every searchable thing in the instrument, built from the engine tables.
    kind decides which drill a row opens. */
@@ -412,522 +402,15 @@ const KB_SECS=[['harm','Universal laws'],['seat','The stack'],['card','The cards
    saboteurs compounding up into a family, and the list already runs from
    the laws down to the body. */
 
-/* whether nothing has been read, asked once and never typed */
-function kbUnread(){return unreadNow();}
-/* what each deck's percent is a percent of. One line per family, and where a
-   family has no honest percent for some of its rows the line says so rather
-   than leaving a person to assume the blanks are zeroes. */
-const KB_OF={
- addr:'',
- fetter:'of the axis held',
- sab:'of the pattern at full weight',
- hcx:'of the pattern at full weight',
- cx:'',
- law:'of the law kept, where high is the law holding',
- mask:'of the mask at full weight',
- dom:'of your strongest blueprint lobe',
- arch:'of your strongest archetype',
- gate:'of every Law of Action read in your story',
- seat:'of the point’s addresses carrying charge',
- card:'of the axis the card releases, where the card names one',
- harm:'of the law kept, where the intake scores it',
- gloss:'',psyche:''};
-
-
-function kbMatch(row,q){
- if(!q)return true;
- return (row.t+' '+row.s).toLowerCase().indexOf(q)>=0;}
-
-/* EVERY KIND, because a miss here prints the raw key. A search across the
-   decks was labelling results axcard, band, kind and pole, which are variable
-   names and not words the product uses anywhere a person can see. node reads
-   Fetter and fetter reads Child emotion, which is the rename: the keys are
-   identity and the labels are what a person sees. */
-const KB_KIND={node:'Fetter',fetter:'Child emotion',sab:'Saboteur',hcx:'Hyper complex',
- cx:'Complex',
- law:'Law of Moral Integrity',dom:'Domain',arch:'Archetype',gate:'Law of Action',
- harm:'Universal law',gloss:'Term',seat:'Point',mask:'Mask',psyche:'Deep Psyche',card:'Card',
- axcard:'Card',band:'Band',kind:'Pattern',pole:'Pole',cq:'Formula'};
-
-/* in order is the default, because he ruled that the universal laws go in
-   order and a deck that reorders itself per person has no stable answer to
-   "where is Fear". By weight is one press away, because the squint test only
-   passes when the heaviest thing is first. */
-var KB_SORT='order';
-
-/* WHAT A ROW SAYS UNDER ITS NAME ON A SEAT'S PAGE, round RB. The rule from
-   the decks holds: the fourth thing is never the heading said again. On a
-   page that is already a seat, a row whose family is that seat would print
-   the seat's name on every line, so each kind says the fact it has that the
-   seat cannot: an address its nerve, a child emotion where it is felt, an
-   archetype and a mask what they do, a universal law its family. */
-function kbSubIn(x){
- var o=x.o||{};
- if(x.k==='node')return o.n||x.s;
- if(x.k==='fetter')return o.loc||'';
- if(x.k==='arch')return o.v||'';
- if(x.k==='mask')return o.v||'';
- if(x.k==='harm')return x.fam||'';
- if(x.k==='law')return '';
- if(x.k==='hcx')return '';
- if(x.k==='card')return o.dom||x.s;
- return x.s;}
-/* one row, the markup it always had, so the drills and the gates read it as
-   before. i is its place in the list the click handler holds. */
-function kbRowHtml(x,i,sub){
- var seat=BANDS.indexOf(x.seat)>=0?x.seat:'Heart';
- var c=x.col||seatCol(seat);
- /* THE FIGURE TAKES THE INK COLOUR AND NOT THE SEAT'S. Measured against its
-    own ground: Root is 4.17 to 1 on the panel a row stands on when pointed
-    at, under the 4.5 a number needs. The ring already carries the seat. */
- var cls=x.p==null?' off':(x.p?'':' z');
- if(x.k==='node')return kbPoleRow(x,i,seat,c,sub);
- /* THE FORMULA ROW NAMES ITS OWN KIND. kbFormulaRow is shown beside the law
-    and harm decks (kbRender's showCq), not filed in either, so a reader
-    counting what each deck's own cards carry (tests/functional.js, "every
-    card wears a mark") must be able to tell this one row apart from the 21
-    or 76 it stands beside without guessing by position. data-kbk carries x.k
-    for exactly that, present on every row, read only where a caller needs
-    to exclude this one kind rather than count it as a member of the page
-    it appears on. */
- return '<button type="button" class="kb-row" data-kbi="'+i+'" data-kbk="'+esc(x.k)+'" style="--c:'+c+'">'
-  +crBadge(seat, x.p||0, {size:'md', bare:true, color:c,
-     glyph:glyphPath(x.ic), title:x.t+(x.p?' · '+x.p+'%':'')})
-  +'<span class="kb-rt"><span class="kb-rn">'+esc(x.t)+'</span>'
-  +(sub?'<span class="kb-rs">'+esc(sub)+'</span>':'')+'</span>'
-  +'<span class="kb-rv'+cls+'">'+(x.p?x.p+'%':'–')+'</span>'
-  +'</button>';}
-/* THE SEAT'S RING ON ITS TILE. One arc, the share of the seat's addresses
-   carrying charge, which is the stack row's own figure, around the seat's
-   mark. No number on the tile: the figure is on the stack row inside. */
-function kbSeatRing(b,pct){
- var r=22, C=2*Math.PI*r, f=Math.max(0,Math.min(100,pct||0))/100, col=seatCol(b);
- return '<span class="kbs-rg"><svg viewBox="0 0 56 56" aria-hidden="true">'
-  +'<circle cx="28" cy="28" r="'+r+'" fill="none" stroke="rgba(128,128,128,.22)" stroke-width="4"/>'
-  +(f>0?'<circle cx="28" cy="28" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="4" stroke-linecap="round" '
-   +'stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-f)).toFixed(1)+'" transform="rotate(-90 28 28)"/>':'')
-  +'<svg x="16" y="16" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="'+col+'" stroke-width="1.7" '
-  +'stroke-linecap="round" stroke-linejoin="round">'+(SEATGLYPH[b]||SEATGLYPH._)+'</svg></svg></span>';}
-/* the line under a seat's name, the Intake page's own, so a seat is
-   described one way across the product */
-function kbSeatLine(b){
- return (typeof IQ_SEATLINE!=='undefined'&&IQ_SEATLINE[b])||'';}
-/* the deck a row came from, by its kind. Four kinds share the cards deck. */
-function kbDeckOf(x){
- return ({node:'addr',fetter:'fetter',sab:'sab',hcx:'hcx',cx:'cx',law:'law',mask:'mask',dom:'dom',arch:'arch',
-  gate:'gate',seat:'seat',card:'card',axcard:'card',band:'card',kind:'card',pole:'card',harm:'harm'})[x.k]||x.k;}
-/* THE COHERENCE FORMULA COMES BEFORE THE LAWS. His words, 18 October: "the
-   coherence formula should be before the universal laws." It was nowhere on
-   this page. The two universal laws named Coherence sit at the end of the
-   seventy six, and both describe the formula retired on 25 September
-   (BIBLE.md 2, intention times integrity over resistance), so neither could
-   stand in for it.
-
-   The formula stated here is the ruled one and it is read off the engine,
-   never typed: SI's own length, each law nought to ten, added up, out of ten
-   for each, which is cqSum in engine/compute.js. Pressed, it opens the core
-   drill, the one the Field's CQ key opens, so there is one card and one
-   wording for what CQ is. It belongs to no one seat, since the laws it adds
-   are seated across all seven, so it is one row above the seat's panel and
-   never a deck: a chip counting it would be a figure nobody asked for. Its
-   figure waits until a law is answered, because before that it is a zero
-   and not a reading. */
-/* NO FRACTIONS, 18 November (NO-FRACTIONS-AUDIT.md, finding S05): "out of
-   210" named the formula's own denominator, which read as a fraction once
-   joined to the figure Pressed opens (CQ, already a percent). The row says
-   the formula is read as a percent now and drops the number it is read
-   against; the figure itself is unchanged. */
-function kbFormulaRow(){
- var r=compute(), n=SI.length;
- var row=kbRow('cq','The coherence formula',
-  n+' laws, each 0 to 10, added up and read as a percent of the most they can hold','Crown',
-  (!kbUnread()&&r.answered)?pct('cq',r.CQ):null,'M18 5H6l6 7-6 7h12',{},'var(--accent)');
- row.seats=[];
- return row;}
-/* a seat's page lists the seat itself first, then the decks in KB_SECS order */
-function kbDeckOrder(){
- return [['seat','The stack']].concat(KB_SECS.filter(function(d){return d[0]!=='seat';}));}
-
+/* THE PAGE. ui/kbtable.js draws the knowledge base (the rail, the centre and
+   the Videos plate) and kbRender hands it the host. #knowbody, not #know: #know
+   is the tab host and it also carries the folded games surface, which a write
+   to it would overwrite. */
 function kbRender(){
- /* #knowbody, not #know. #know is the tab host and it also carries the folded
-    games surface, which this function would otherwise overwrite. */
  var host=document.getElementById('knowbody'); if(!host)return;
- /* the seat tile and the seat panel are the Intake page's own, and its sheet
-    is injected when that page first draws, so it is asked for here too */
- if(typeof iqArtCss==='function')iqArtCss();
- var q=KB_Q.trim().toLowerCase(), SEATS=kbSeatOrder();
- if(SEATS.indexOf(KB_SEAT)<0)KB_SEAT=SEATS[0];
- var deck=(KB_SEC&&KB_SEC!=='all')?KB_SEC:null;
- /* each deck is built once per paint and read from here after, because the
-    page asks for every deck several times over and each build reads the field */
- var MEMO={}, rowsOf=function(k){
-  if(k==='all'){if(!MEMO.all){var all=[];KB_SECS.forEach(function(x){all=all.concat(rowsOf(x[0]));});MEMO.all=all;}return MEMO.all;}
-  return MEMO[k]||(MEMO[k]=kbRows(k));};
- var bySeat=!deck&&!q;
- var pool=rowsOf(deck||'all').filter(function(x){return kbMatch(x,q);});
- if(KB_SORT==='weight') pool=pool.slice().sort(function(a,b){
-  return (b.p==null?-1:b.p)-(a.p==null?-1:a.p);});
- /* the count across every deck, so search says what it found everywhere */
- var total=0, per={};
- KB_SECS.forEach(function(s){
-  var n=rowsOf(s[0]).filter(function(x){return kbMatch(x,q);}).length;
-  per[s[0]]=n; total+=n;});
- /* and the glossary, which is not a deck and answers above the rows */
- var gl=q?rowsOf('gloss').filter(function(x){return kbMatch(x,q);}):[];
- /* the 96-pattern shelf, the same way: not a deck, answers only a search
-    that already names one. See kbRowsOf's own note on the pick this is
-    built from. */
- var pt96=q?rowsOf('pattern96').filter(function(x){return kbMatch(x,q);}):[];
- /* the formula leads wherever laws are listed: every seat's page carries some,
-    the two law decks are nothing else, and a search shows it, and counts it,
-    when it matches */
- var cqRow=kbFormulaRow();
- var showCq=q?kbMatch(cqRow,q):(bySeat||deck==='harm'||deck==='law');
- if(q&&showCq)total++;
- var share={};
- rowsOf('seat').forEach(function(x){share[x.t]=x.p||0;});
+ kbtCss();
+ if(!document.getElementById('kbx'))kbtPaintAll();}
 
- /* THE HEADER. What is open, said once: a seat's name and the Intake page's
-    line for it, or a deck's name and what its percent is of, or a search. */
-/* on a seat's page the panel under the map already names the seat and its
-    line, so the header names the page and not the seat a second time */
- /* THREE CUTS, 5 November, his red ink on the live page: the eyebrow "The
-    codex" over the title, the seat page's line "Crown down to root, the order
-    the Intake page reads in", and "codex" in the search field. The eyebrow
-    named the page a second time over a title that already names it, and the
-    line described the tiles' order to a person looking at the tiles. A deck's
-    own line stays: it says what that deck's percent is a percent of, which
-    nothing else on the screen says. */
- var title=q?'Search':deck?kbSecName(deck):'The seven assemblage points';
- var scale=(!q&&deck&&KB_OF[deck]&&!kbUnread())?'The percent is '+KB_OF[deck]+'.':'';
- var h='<div class="kb-top kbs">'
-  +'<div class="kb-hdr">'
-  +'<h2 class="kb-h">'+esc(title)+'</h2>'
-  +(scale?'<span class="kb-scale">'+esc(scale)+'</span>':'')+'</div>'
-  +'<div class="kb-bar">'
-  +'<input type="search" id="kbq" class="kb-q" placeholder="Search" '
-  +'value="'+esc(KB_Q)+'" aria-label="Search the knowledge base">'
-  +(q?'<span class="kb-found">'+total+' match'+(total===1?'':'es')+'</span>':'')
-  +'<span class="kb-sw" role="group" aria-label="Order">'
-  +'<button type="button" class="kb-swb'+(KB_SORT==='order'?' on':'')+'" data-kbs="order"'
-  +' aria-pressed="'+(KB_SORT==='order')+'">In order</button>'
-  +'<button type="button" class="kb-swb'+(KB_SORT==='weight'?' on':'')+'" data-kbs="weight"'
-  +' aria-pressed="'+(KB_SORT==='weight')+'">By weight</button></span></div>'
-  /* THE SEVEN SEATS, CROWN DOWN TO ROOT. The Intake page's map, the same
-     tile and the same order, so the two pages read as one instrument. */
-  +'<div class="iqa-map kbs-map" role="group" aria-label="The seven assemblage points">'
-  +SEATS.map(function(b){var on=bySeat&&KB_SEAT===b;
-    return '<button type="button" class="iqa-tile kbs-tile" data-kbseat="'+esc(b)+'" data-st="'+(share[b]?2:0)+'" '
-     +'aria-pressed="'+on+'" aria-label="'+esc(b+', '+kbSeatLine(b))+'" style="--c:'+seatCol(b)+'">'
-     +kbSeatRing(b,share[b])+'<span class="iqa-tn">'+esc(b)+'</span></button>';}).join('')
-  +'</div>'
-  /* AND BY KIND, the second way in. A kind shows across all seven seats, in
-     the same order, so nothing moves out of the seat layout to be found. */
-  +'<div class="kb-strip" role="tablist" aria-label="By kind">'+KB_SECS.map(function(s){
-    return '<button type="button" role="tab" class="kb-t'+(deck===s[0]?' on':'')+'" data-kb="'+s[0]+'" '
-     +'aria-selected="'+(deck===s[0])+'">'+s[1]+' <b>'+(q?per[s[0]]:rowsOf(s[0]).length)+'</b></button>';}).join('')
-  +'</div></div>';
-
- /* THE GLOSSARY ANSWERS FIRST AND ANSWERS ONCE. */
- if(gl.length){
-  h+='<div class="kb-gloss">';
-  gl.slice(0,4).forEach(function(g){
-   h+='<div class="kb-g"><div class="kb-gt">'+esc(g.t)+'</div>'
-    +'<p class="kb-gd">'+esc(g.o.d)+'</p></div>';});
-  h+='</div>';}
- /* THE 96-PATTERN SHELF ANSWERS THE SAME WAY, its own card so it never
-    reads as the glossary's own one-line definitions: a family pattern
-    carries a mechanic and a protective move, not a definition, and
-    every card says once, in its own words, what the data's own
-    scientificStatus field already states on every row: a catalog entry
-    informed by research, never a measurement of the person searching. */
- if(pt96.length){
-  h+='<div class="kb-gloss kb-pat96">';
-  pt96.slice(0,3).forEach(function(x){
-   var p=x.o;
-   h+='<div class="kb-g"><div class="kb-gt">'+esc(p.name)+'<span class="kb-pat96-tag">family pattern</span></div>'
-    +'<p class="kb-gd">'+esc(p.functionalDefinition||'')+'</p>'
-    +(p.protectiveCountermechanism?'<p class="kb-gd kb-pat96-pm"><b>A protective move:</b> '+esc(p.protectiveCountermechanism)+'</p>':'')
-    +'<p class="kb-pat96-note">A named loop a family can repeat, from a reference shelf: '
-    +'a design category informed by research, not a diagnosis, and not a reading of you or anyone in your story.</p>'
-    +'</div>';});
-  h+='</div>';}
-
- /* every row on the page, in the order drawn, so a press finds its row */
- var shown=[];
- function grid(rows,isPole){
-  if(!rows.length)return '';
-  return '<div class="kb-rg'+(isPole?' kbp-g':'')+'">'+rows.map(function(x){
-   var i=shown.length; shown.push(x);
-   var sub=kbSubIn(x);
-   /* a search crosses kinds, so a row says which kind it is */
-   if(q)sub=(KB_KIND[x.k]||x.k)+(sub?' · '+sub:'');
-   return kbRowHtml(x,i,sub);}).join('')+'</div>';}
- /* rows deck by deck, each under its deck's name */
- function byDeck(rows){
-  var o='';
-  /* A LAW IS LISTED ONCE ON A PAGE. The twenty one moral integrity laws are
-     also universal laws in the book's own list, so a seat's page printed
-     Unity twice, a screen apart. Where both decks are on the page the law
-     stands under the Laws of Moral Integrity, the deck the intake scores, and the
-     universal laws list keeps the ones that are only its own. */
-  if(rows.some(function(x){return x.k==='law';}))
-   rows=rows.filter(function(x){return !(x.k==='harm'&&x.axis==='spirit');});
-  kbDeckOrder().forEach(function(d){
-   var rs=rows.filter(function(x){return kbDeckOf(x)===d[0];});
-   if(!rs.length)return;
-   o+='<div class="kb-sec">'+esc(d[1])+'</div>'+grid(rs,d[0]==='addr');});
-  return o;}
- function seatPanel(b,inner){
-  return '<section class="iqa-pn kbs-pn" data-kbpn="'+esc(b)+'" style="--c:'+seatCol(b)+'">'
-   +'<div class="iqa-ph"><span class="iqa-shn">'+esc(b)+'</span>'
-   +'<span class="iqa-shl">'+esc(kbSeatLine(b))+'</span></div>'+inner+'</section>';}
- function across(inner){
-  return '<section class="iqa-pn kbs-pn kbs-any" data-kbpn="any">'
-   +'<div class="iqa-ph"><span class="iqa-shn">Across every point</span>'
-   +'<span class="iqa-shl">held by no one point</span></div>'+inner+'</section>';}
-
- h+='<div class="kbs-body">';
- if(showCq){
-  var ci=shown.length; shown.push(cqRow);
-  h+='<section class="iqa-pn kbs-pn kbs-any kbs-cq" data-kbpn="cq">'
-   +'<div class="iqa-ph"><span class="iqa-shn">Coherence</span>'
-   +'<span class="iqa-shl">what the laws add up to</span></div>'
-   +'<div class="kb-rg">'+kbRowHtml(cqRow,ci,q?KB_KIND.cq+' · '+cqRow.s:cqRow.s)+'</div></section>';}
- if(bySeat){
-  /* ONE SEAT OPEN, everything filed under it, deck by deck. */
-  var mine=pool.filter(function(x){return x.seats.indexOf(KB_SEAT)>=0;});
-  h+=seatPanel(KB_SEAT,byDeck(mine));
-  /* and what belongs to no seat, one press away and named, never dropped */
-  var none=pool.filter(function(x){return !x.seats.length;});
-  if(none.length)h+='<details class="kbs-fold"'+(KB_ANY?' open':'')+'><summary><span>Across every point</span>'
-   +'<span class="kbs-fs">domains, bands, kinds and poles</span></summary>'
-   +'<div class="kbs-fb">'+byDeck(none)+'</div></details>';
- }else{
-  /* A KIND OR A SEARCH, laid out the same way: seat by seat, crown to root,
-     and what belongs to no seat last. A mask worn over two seats is in both. */
-  if(!pool.length&&!showCq)h+='<div class="rnone">Nothing here matches. The count beside each kind says where it is.</div>';
-  SEATS.forEach(function(b){
-   var rs=pool.filter(function(x){return x.seats.indexOf(b)>=0;});
-   if(!rs.length)return;
-   h+=seatPanel(b,deck?grid(rs,deck==='addr'):byDeck(rs));});
-  var none2=pool.filter(function(x){return !x.seats.length;});
-  if(none2.length)h+=across(deck?grid(none2,deck==='addr'):byDeck(none2));}
- h+='</div>';
-
- /* the deck sits under the base, because a card is the base at practice speed */
- h+='<div class="kb-deck"><div class="pm-eye">The Letting Go Deck</div>'
-  /* HS sweep: two sentences on how the deck is built came before the count.
-     The count, or the reason there is none, is the line. */
-  +'<p class="kb-p">'
-  +(deckSize()?'<b>'+deckSize()+'</b> cards in the deck.':'Nothing is held above the line yet, so the deck is empty.')+'</p>'
-  +'<button class="btn pri" id="kbdeck"'+(deckSize()?'':' disabled')+'>Deal a card</button></div>';
- /* and the Let Go list's packs under it, the list's lines read and kept at
-    a person's own pace, where the deck above is the person's own charge */
- h+=lgPacksHtml();
-
- /* THE TABLE LEADS THE DEFAULT VIEW, 21 November (ui/kbtable.js). Above the
-    seven assemblage points and only when nothing narrows the page, so a deck
-    or a search reads exactly as it did. A repaint is a fresh board: nothing
-    is left open across one, because the open tile's markup has just gone. */
- if(bySeat){KBT.open=null; KBT.hover=null; kbtCss(); h=kbtHtml()+h;}
- kbpCss(); kbsCss();
- host.innerHTML=h;
- if(bySeat)kbtWire();
- var qi=document.getElementById('kbq');
- if(qi){qi.oninput=function(){KB_Q=qi.value; kbRender();
-   var e=document.getElementById('kbq'); if(e){e.focus(); try{e.setSelectionRange(e.value.length,e.value.length);}catch(err){}}};}
- host.querySelectorAll('[data-kb]').forEach(function(el){el.onclick=function(){
-  var k=el.getAttribute('data-kb');
-  /* pressing the open kind again goes back to the seat it came from */
-  KB_SEC=(KB_SEC===k)?'all':k; kbRender();};});
- host.querySelectorAll('[data-kbseat]').forEach(function(el){el.onclick=function(){
-  KB_SEAT=el.getAttribute('data-kbseat'); KB_SEC='all'; KB_Q=''; kbRender();};});
- host.querySelectorAll('[data-kbs]').forEach(function(el){el.onclick=function(){
-  KB_SORT=el.getAttribute('data-kbs'); kbRender();};});
- host.querySelectorAll('[data-kbi]').forEach(function(el){el.onclick=function(){
-  kbOpen(shown[+el.getAttribute('data-kbi')]);};});
- var fd=host.querySelector('.kbs-fold');
- if(fd)fd.addEventListener('toggle',function(){KB_ANY=fd.open;});
- var dk=document.getElementById('kbdeck');
- if(dk)dk.onclick=function(){deckDeal();};
- lgPacksWire(host);}
-/* whether the fold of what belongs to no seat was left open, kept through a
-   repaint because the page is rewritten whole on every press */
-var KB_ANY=false;
-/* the seat page's own sheet, injected beside kbpCss for the same reason */
-function kbsCss(){
- if(document.getElementById('kbs-css'))return;
- var st=document.createElement('style'); st.id='kbs-css';
- st.textContent=[
-  '.kbs-map{margin:4px 0 2px}',
-  '.kbs-tile{min-height:92px}',
-  '.kbs-tile .kbs-rg{display:grid;place-items:center}',
-  '.kbs-tile .kbs-rg>svg{display:block;width:56px;height:56px}',
-  '.kbs-tile[aria-pressed="true"]{background:color-mix(in srgb,var(--c) 20%,var(--panel-2));box-shadow:inset 0 0 0 1.5px var(--c)}',
-  '.kbs-tile[aria-pressed="true"] .iqa-tn{color:var(--ink)}',
-  '.kbs-body{display:flex;flex-direction:column;gap:14px;margin-top:4px}',
-  '.kbs-pn{padding:8px 16px 14px}',
-  '.kbs-pn .kb-sec{color:color-mix(in srgb,var(--c) 58%,var(--dim))}',
-  '.kbs-pn .iqa-ph+.kb-sec{padding-top:4px}',
-  '.kbs-any{--c:var(--accent)}',
-  /* the formula is one row, so it takes the line and not a third of it */
-  '.kbs-body .kbs-cq .kb-rg{grid-template-columns:minmax(0,1fr)}',
-  '.kbs-fold{border:1px solid var(--edge);border-radius:var(--r);background:var(--panel-2)}',
-  '.kbs-fold>summary{display:flex;align-items:center;gap:10px;min-height:var(--tap);padding:10px 16px;cursor:pointer;',
-  ' list-style:none;font-size:15px;font-weight:500;color:var(--ink)}',
-  '.kbs-fold>summary::-webkit-details-marker{display:none}',
-  '.kbs-fold>summary::before{content:"";flex:0 0 auto;width:7px;height:7px;border-right:1.6px solid var(--dim);',
-  ' border-bottom:1.6px solid var(--dim);transform:rotate(-45deg);margin:0 4px 0 2px;transition:transform .15s}',
-  '.kbs-fold[open]>summary::before{transform:rotate(45deg)}',
-  '.kbs-fs{font-size:13px;font-weight:400;color:var(--dim)}',
-  '.kbs-fb{padding:0 16px 14px}',
-  /* a track that can shrink below its longest line, or a nerve's long name
-     pushes the figure off the panel's edge on a phone, measured at 390 */
-  '.kbs .kb-rg,.kbs-body .kb-rg{grid-template-columns:repeat(3,minmax(0,1fr))}',
-  '.kbs-body .kb-rg.kbp-g{grid-template-columns:repeat(2,minmax(0,1fr))}',
-  '@media (max-width:1100px){.kbs-body .kb-rg{grid-template-columns:repeat(2,minmax(0,1fr))}}',
-  '@media (max-width:900px){.kbs-body .kb-rg.kbp-g{grid-template-columns:minmax(0,1fr)}}',
-  '@media (max-width:720px){.kbs-body .kb-rg{grid-template-columns:minmax(0,1fr)}}',
-  '@media (max-width:700px){',
-  ' .kbs-map{gap:4px}',
-  ' .kbs-tile{min-height:76px;padding:10px 2px 9px;gap:5px}',
-  ' .kbs-tile .kbs-rg>svg{width:40px;height:40px}',
-  ' .kbs-tile .iqa-tn{font-size:11.5px}',
-  ' .kbs-pn{padding:6px 8px 10px}',
-  ' .kbs-fb{padding:0 8px 10px}}'
- ].join('\n');
- document.head.appendChild(st);}
-
-/* ============================================================
-   THE LET GO PACKS, 21 November. The owner: "the 96 patterns, the 17,000
-   lines, let's get that in too." The second of the two jobs named for the
-   list: packs a person can open and take away. ui/letgopacks.js is every
-   distinct written line of the list's cards, filed by the feeling word it
-   opens on (tools/regen-letgo.cjs says how and what was left out).
-
-   ONE TILE PER PACK, AND ONE PANEL UNDER THEM ALL. Sixteen packs sit four
-   across, four rows, even on every side. The first cut opened a pack in
-   place across the full width, which left fifteen tiles and a hole in the
-   last row whenever one was open; the shot at 1600 showed it, and the
-   standing ruling is symmetry in space. So a tile only says which pack is
-   open (aria-pressed) and its lines show in one panel under the grid.
-
-   ITS LINES ARE WRITTEN ONLY WHEN IT OPENS. Fear alone is near two thousand
-   lines and kbRender rewrites the whole page on every key typed into the
-   search, so the panel carries the first few lines of the open pack only,
-   and the whole pack goes into the file. Which one is open is kept through
-   a repaint the way KB_ANY keeps the fold.
-
-   SAVE IS A TEXT FILE, said only once the browser has it, the house rule
-   keepFile (ui/keep.js) already follows: status() reports the name, or that
-   nothing was saved. Nothing is stored and nothing is sent anywhere.
-   ============================================================ */
-var LG_OPEN=null, LG_SHOW=12;
-/* letgoPacks() compiles the list the first time it is asked for, which is
-   here, when the packs are opened, and not at start up (ui/letgopacks.js). */
-function lgPacks(){var t=typeof letgoPacks==='function'?letgoPacks():null;return (t&&t.packs)||[];}
-function lgPackOf(id){var a=lgPacks();for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null;}
-/* what a pack holds, in one sentence, so the name never stands alone */
-function lgPackSay(p){
- if(!p.lead.length)return 'Lines that open on a feeling none of the other packs take.';
- var w=p.lead.slice(0,4).map(function(x){return x.charAt(0).toUpperCase()+x.slice(1);});
- return 'Lines that open on '+w.slice(0,-1).join(', ')+' or '+w[w.length-1]+(p.lead.length>4?', and '+(p.lead.length-4)+' more words like them':'')+'.';}
-/* a ring open on its right side and a stroke leaving through the gap:
-   something held, let go of. Ring, never fill. The first cut opened the ring
-   at the top with a line through the gap, which is the power button's glyph
-   and read as one in the shot at 1600. */
-function lgIc(){
- return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'
-  +'<path d="M17.2 7.6A7.5 7.5 0 1 0 17.2 16.4"/><path d="M11 12h10M18 9l3 3-3 3"/></svg>';}
-function lgPacksHtml(){
- var ps=lgPacks(); if(!ps.length)return '';
- lgCss();
- var n=ps.reduce(function(a,p){return a+p.lines.length;},0), op=LG_OPEN?lgPackOf(LG_OPEN):null;
- return '<section class="kb-deck lg" aria-labelledby="lgh">'
-  +'<div class="lg-hd"><span class="lg-ic" data-tip-k="Let go packs" data-tip="'
-  +esc('The Let Go list is a library of release lines, each one a feeling and what it is about. A pack is every line that opens on one family of feeling. Open one to read it, or save it as a text file.')
-  +'">'+lgIc()+'</span><h3 class="lg-h" id="lgh">Let go packs</h3>'
-  +'<span class="lg-n"><b>'+n.toLocaleString('en-US')+'</b> lines</span></div>'
-  +'<div class="lg-g" role="group" aria-label="Let go packs">'+ps.map(function(p){
-    var on=LG_OPEN===p.id;
-    return '<button type="button" class="lg-p" data-lgp="'+esc(p.id)+'" aria-pressed="'+on+'" aria-controls="lgb">'
-     +'<span class="lg-pn">'+esc(p.nm)+'</span><span class="lg-pc">'+p.lines.length.toLocaleString('en-US')+'</span></button>';}).join('')
-  +'</div>'
-  +'<div class="lg-b" id="lgb" aria-live="polite">'+(op?lgBodyHtml(op):'')+'</div></section>';}
-function lgBodyHtml(p){
- return '<div class="lg-bh"><span class="lg-bn">'+esc(p.nm)+'</span><span class="lg-say">'+esc(lgPackSay(p))+'</span></div>'
-  +'<ol class="lg-l">'+p.lines.slice(0,LG_SHOW).map(function(l){return '<li>'+esc(l)+'</li>';}).join('')+'</ol>'
-  +'<button type="button" class="btn lg-save" data-lgsave="'+esc(p.id)+'">Save all '
-  +p.lines.length.toLocaleString('en-US')+' lines</button>';}
-/* a press opens a pack, and pressing the open one again closes it, the way
-   a kind on the strip above goes back on a second press. The section is
-   repainted on its own so the rest of the page, and the search box's focus,
-   are left alone. */
-function lgPacksWire(host){
- var sec=host.querySelector('.kb-deck.lg'); if(!sec)return;
- sec.querySelectorAll('[data-lgp]').forEach(function(t){t.onclick=function(){
-  var id=t.getAttribute('data-lgp');
-  LG_OPEN=(LG_OPEN===id)?null:id;
-  sec.outerHTML=lgPacksHtml();
-  lgPacksWire(host);
-  var again=host.querySelector('.kb-deck.lg [data-lgp="'+id+'"]'); if(again)again.focus();};});
- lgSaveWire(sec);}
-function lgSaveWire(el){
- el.querySelectorAll('[data-lgsave]').forEach(function(b){b.onclick=function(){lgSave(b.getAttribute('data-lgsave'));};});}
-function lgSave(id){
- var p=lgPackOf(id); if(!p){status('That pack is not in this build. Nothing was saved.','fail'); return false;}
- var nm='atuned-letgo-'+p.id+'.txt', url=null;
- try{
-  var txt='Let go pack: '+p.nm+'\n'+lgPackSay(p)+'\n\n'
-   +p.lines.map(function(l,i){return (i+1)+'. '+l;}).join('\n')+'\n';
-  var blob=new Blob([txt],{type:'text/plain;charset=utf-8'});
-  if(!blob.size)throw new Error('empty');
-  url=URL.createObjectURL(blob);
-  var a=document.createElement('a');
-  a.href=url; a.download=nm; a.style.display='none';
-  document.body.appendChild(a); a.click(); a.remove();
- }catch(e){
-  if(url){try{URL.revokeObjectURL(url);}catch(e2){}}
-  status('Could not make the file. Nothing was saved.','fail');
-  return false;}
- setTimeout(function(){try{URL.revokeObjectURL(url);}catch(e){}},60000);
- status('Sent to your downloads as '+nm+'.','ok');
- return true;}
-function lgCss(){
- if(document.getElementById('lg-css'))return;
- var st=document.createElement('style'); st.id='lg-css';
- st.textContent=[
-  '.kb-deck.lg{align-items:stretch;gap:14px}',
-  '.lg-hd{display:flex;align-items:center;gap:10px}',
-  '.lg-ic{display:inline-grid;place-items:center;width:var(--tap,44px);height:var(--tap,44px);margin:-8px 0 -8px -8px;color:var(--accent);cursor:help}',
-  '.lg-h{margin:0;font-size:16px;font-weight:600;color:var(--ink)}',
-  '.lg-n{margin-left:auto;font-size:13px;color:var(--dim)}',
-  '.lg-n b{color:var(--ink);font-weight:600}',
-  '.lg-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr;gap:10px}',
-  '.lg-p{display:flex;align-items:center;gap:10px;min-height:var(--tap,44px);padding:8px 14px;text-align:left;cursor:pointer;',
-  ' border:1px solid var(--edge);border-radius:var(--r-s);background:var(--panel);color:var(--ink);font:inherit}',
-  '.lg-p[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}',
-  '.lg-pn{font-size:14px;font-weight:500;min-width:0;line-height:1.3}',
-  '.lg-pc{margin-left:auto;font-size:12.5px;color:var(--dim);font-variant-numeric:tabular-nums}',
-  '.lg-b{display:flex;flex-direction:column;gap:10px;align-items:flex-start;padding:14px 16px;',
-  ' border:1px solid var(--edge);border-radius:var(--r-s);background:var(--panel)}',
-  '.lg-b:empty{display:none}',
-  '.lg-bh{display:flex;flex-direction:column;gap:3px}',
-  '.lg-bn{font-size:15px;font-weight:600;color:var(--ink)}',
-  '.lg-say{font-size:13px;color:var(--dim)}',
-  '.lg-l{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:5px;font-size:13.5px;line-height:1.5;color:var(--mid)}',
-  /* four across or two, never three: sixteen tiles in threes leave one
-     alone on the last row */
-  '@media (max-width:900px){.lg-g{grid-template-columns:repeat(2,minmax(0,1fr))}}'
- ].join('\n');
- document.head.appendChild(st);}
-
-/* the deck's own name, looked up by key and never by position, which is the
-   rule this repository already carries for anything needing a tab's entry. */
-function kbSecName(k){
- for(var i=0;i<KB_SECS.length;i++)if(KB_SECS[i][0]===k)return KB_SECS[i][1];
- return 'Knowledge base';}
 /* ============================================================
    THE POLE ROW. Two rounds of his words, and the second sharpens
    the first.
@@ -1001,8 +484,6 @@ var NODE_STRIKE={
 /* 0 fully collapsed, 50 neutral, 100 fully open, both lp and rp already
    percents 0 to 100. */
 function poleTip(lp,rp){return 50-(lp||0)/2+(rp||0)/2;}
-function poleLean(tip){
- if(tip<35)return 'collapsed'; if(tip>65)return 'open'; return 'neutral';}
 /* the mix toward --dim for the losing side, 0 at neutral, up to 85 percent
    dim at a full pole, so a dimmed icon is still real colour and never gone. */
 function poleDimPct(tip,side){
@@ -1036,19 +517,6 @@ function poleDualBar(nm,opp,lp,rp,cL,cR,ic,big){
    +'<svg class="kbp2-ic" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" '
     +'style="'+icStyle('var(--oc)',dimR)+'">'+NODE_STRIKE.op+'</svg>'
   +'</span></span>';}
-function kbPoleRow(x,i,seat,c,fam){
- var n=x.o, oc=seatCol('Heart'), lp=x.p||0, rp=x.q||0;
- /* A ZERO IS NOT SAID AS A SCORE, round J13, kept: a reading says what each
-    side carries in plain percent, not "0 per cent" read to a screen reader
-    as if it were a result rather than nothing there. */
- var tip=poleTip(lp,rp);
- var say=x.t+', '+(fam||'')+(lp?', held '+Math.round(lp)+' per cent':', nothing held')
-  +(rp?', '+esc(x.opp||'its opposite')+' installed '+Math.round(rp)+' per cent':'')
-  +', '+poleLean(tip)+'.';
- return '<button type="button" class="kb-row kbp" data-kbi="'+i+'" style="--c:'+c+'"'
-  +' aria-label="'+esc(say)+'">'
-   +poleDualBar(x.t,x.opp||'',lp,rp,c,oc,x.ic,false)
-  +'</button>';}
 /* INJECTED, because the stylesheet in the shell is held by another seat this
    round. The precedent is iqArtCss in ui/intakeui.js. Every rule that sets
    geometry names two classes, so none lays a second claim on one class name. */
@@ -1056,11 +524,6 @@ function kbpCss(){
  if(document.getElementById('kbp-css'))return;
  var st=document.createElement('style'); st.id='kbp-css';
  st.textContent=[
-  /* two to a line and not three: a row carrying both sides needs about 480
-     pixels, and at three to a line the names were cut to "Posses..." */
-  '.kb-rg.kbp-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px}',
-  '@media (max-width:900px){.kb-rg.kbp-g{grid-template-columns:minmax(0,1fr)}}',
-  '.kb-row.kbp{min-height:60px;min-width:0;gap:8px;padding:9px 8px 9px 2px;align-items:center}',
   '.ad-st .ad-q{margin:0}',
   '.ad-st .ad-stm{font-size:12px;color:var(--dim)}',
   '.ad-st{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-bottom:1px solid var(--edge)}',
@@ -1387,49 +850,3 @@ function runAxCardDrill(c){
   +'<div class="pm-eye">How it is run</div>'
   +CARD_STEP.map(function(t,i){return '<p class="ad-p"><b>'+(i+1)+'.</b> '+esc(t)+'</p>';}).join('');
  rdShell(h);}
-
-/* ---- THE LETTING GO DECK ----
-   Suits are the seven seats. Ranks are intensity, the charge at the address
-   rounded to a whole number, so an ace is a one and the face cards are the
-   heaviest thing a person carries. The deck is dealt from the field, never
-   from the library, because a card a person is not carrying teaches nothing. */
-var DECK_CARD=null;
-/* compute() already builds this list and calls it loaded. */
-function deckPool(){return compute().loaded;}
-function deckSize(){return deckPool().length;}
-const RANKNM={1:'Ace',11:'Jack',12:'Queen',13:'King'};
-function deckDeal(){
- var pool=deckPool(); if(!pool.length)return;
- var n=pool[Math.floor(Math.random()*pool.length)];
- DECK_CARD={n:n, rank:Math.max(1,Math.min(13,Math.round(n.sq)))};
- deckRender();}
-function deckClose(){DECK_CARD=null; deckRender();}
-function deckRender(){
- var el=document.getElementById('deck'); if(!el)return;
- if(!DECK_CARD){el.style.display='none'; el.innerHTML=''; return;}
- var c=DECK_CARD, n=c.n, col=seatCol(n.b);
- var opp=(CHILD.filter(function(x){return x.nm===n.cf;})[0]||{}).opp||'';
- var rk=RANKNM[c.rank]||String(c.rank);
- el.style.display='flex';
- el.innerHTML='<div class="card" style="--c:'+col+'">'
-  +'<div class="card-hd"><span class="card-rk">'+rk+'</span>'
-   +'<span class="card-suit">'+esc(n.b)+'</span></div>'
-  +'<div class="card-mid"><div class="card-nm">'+esc(n.k)+'</div>'
-   /* null was only ever a field anchor's n until 99 and 108 took it on 12
-      December (nodes.js), and "field" would file both outside the body */
-   +'<div class="card-ad">'+esc(n.n||(/^Field/.test(n.b)?'field':''))+'</div></div>'
-  +'<div class="card-say"><div class="pm-eye">Say it</div>'
-   /* the sweep, off the one stem. This typed two of the channels out by
-      hand, believing and feeling, which was a third list of them. */
-   +'<p>'+esc(C3_STEM+String(n.k).toLowerCase()+'.')+'</p></div>'
-  +'<div class="card-ft"><span>axis '+esc(n.cf||'unrouted')+(opp?', toward '+esc(opp):'')+'</span>'
-   +'<span class="card-sq">'+fmtPct('weight',n.sq)+'</span></div>'
-  +'<div class="card-act"><button class="btn" id="cardnext">Deal another</button>'
-   +'<button class="btn" id="cardopen">Open the address</button>'
-   +'<button class="btn" id="cardx">Close</button></div>'
-  +'</div>';
- var b;
- b=document.getElementById('cardnext'); if(b)b.onclick=deckDeal;
- b=document.getElementById('cardx'); if(b)b.onclick=deckClose;
- b=document.getElementById('cardopen'); if(b)b.onclick=function(){
-  deckClose(); S.pin=null; runNodeDrill(n); render();};}

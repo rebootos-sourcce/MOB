@@ -1424,241 +1424,46 @@ Object.keys(drills).forEach(k=>{
  else ok(drills[k]>120,k+' drill too short: '+drills[k]);});
 console.log(' ',JSON.stringify(drills));
 
-console.log('\n=== the wisdom school, the deck and the record ===');
+console.log('\n=== the knowledge base, and the records behind it ===');
+/* CHANGED 20 DECEMBER, by the approved round 6 design (rules 249, 273 and 284). The page is now
+   the stacked rail of the seventy six laws with the text of the selected one in the centre
+   (ui/kbtable.js, gated in full by tests/kbrail.js). The deck browser that stood here is gone:
+   the twelve deck chips, the seat browser, the search field, the tile grids with their marks and
+   percent, the Letting Go deck and its dealt card (deckSize, deckDeal, DECK_CARD). What this
+   block held about them left with them. What stays is what the page does not draw but the
+   product still holds: the sections' records and the drill that opens on each (kbRows, kbOpen,
+   which the map shelf and the jump links use), asserted below on the engine's own rows. */
 const kb=await page.evaluate(()=>{
  setTab(TAB.KNOW); kbRender();
- /* scoped to #knowbody. Games folded into Knowledge and its two chooser tabs
-    are also .kb-t, so an unscoped count reads 13. The eleven being asserted
-    are the knowledge sections. */
- const secs=[...document.querySelectorAll('#knowbody .kb-t')].length;
- /* .kb-row, and the card is gone. The card was 236 by 150 carrying a 19 pixel
-    glyph, nine tenths of one percent of its own area, plus three clamped lines
-    of subtext that were 78 percent of every character on the page. The owner
-    ruled the entry down to four things: the icon, the percent, the word and
-    what it is associated with. Measured after the change, counted in a
-    screenshot: twelve entries above the fold became thirty nine at 1600 and
-    one became six on a phone. */
- const rows=()=>document.querySelectorAll('.kb-row').length;
- /* the addresses deck by name, not by whichever section opens by default.
-    round KZ reversed KB_SECS to open on the universal laws, and this count
-    is asserted against the 112 addresses regardless of which deck a person
-    lands on first. */
- KB_SEC='addr'; kbRender(); const all=rows();
- /* search narrows, and a term that is in no table finds nothing anywhere */
- KB_Q='fear'; kbRender(); const hit=rows();
- KB_Q='zzzznotathing'; kbRender();
- const none=rows(), foundAll=[...document.querySelectorAll('.kb-t b')].reduce((a,b)=>a+ +b.textContent,0);
- KB_Q=''; kbRender();
- /* every section renders and every row opens something */
- let opened=0, empty=[], walked=0, marks={};
- ['addr','fetter','sab','hcx','law','mask','dom','arch','gate','card','seat','harm','gloss'].forEach(k=>{
-  KB_SEC=k; kbRender();
-  if(!document.querySelectorAll('.kb-row').length){empty.push(k);return;}
-  walked++;
-  /* THE FORMULA ROW STANDS BESIDE LAW AND HARM, NOT INSIDE EITHER. kbRender's
-     own showCq prints kbFormulaRow() on both deck pages because the formula
-     is what their cards add up to, not a 22nd law or a 28th universal law.
-     data-kbk carries its real kind (kbRowHtml), so the count below reads
-     what law and harm actually hold rather than what the page also shows
-     beside them. */
-  {const cards=[...document.querySelectorAll('.kb-row')].filter(c=>c.getAttribute('data-kbk')!=='cq');
-   /* A MARK IS NOT ALWAYS A PATH, AND THE GLYPH IS NOT THE FIRST SVG IN THE
-      ROW. crBadge draws two svgs: .crb-a, the charge ring, identical shape
-      on every row; .crb-g, the glyph itself. The dual-pole open state draws
-      its glyph as two bare circles with no <path>, so reading the row's
-      first <path> happened to land on the glyph for every other state by
-      accident, found none for open, and called a real, visible mark blank.
-      Read the glyph svg by its own class, whatever shapes it is made of. */
-   const ps=cards.map(c=>{const a=c.querySelector('.crb-g svg');
-    return a?a.innerHTML:null;});
-   /* THE MARK ON A ROW IS COMPOSED OF TWO CHANNELS and one of them is colour.
-      Counting the path alone counts half the mark and would have reported the
-      fetters deck as seven marks when the seat is what separates a Root Fear
-      from a Solar Anger. The pair is what a person distinguishes, so the pair
-      is what is counted. */
-   const pairs=cards.map((c,i)=>(c.style.getPropertyValue('--c')||'')+'|'+(ps[i]||''));
-   marks[k]={n:ps.length, uniq:new Set(ps.filter(Boolean)).size,
-    pair:new Set(pairs).size, blank:ps.filter(x=>!x).length};}
-  document.querySelector('.kb-row').click();
-  if(document.getElementById('rdrill').textContent.length>40)opened++;});
- KB_SEC='addr'; KB_Q=''; kbRender();
- /* what the deck chip prints, and how many rows carry no figure */
- const chipEl=[...document.querySelectorAll('#knowbody [data-kb]')]
-  .find(e=>e.getAttribute('data-kb')==='addr');
- const chip=chipEl?(chipEl.querySelector('b')||{}).textContent:'';
- const dash=[...document.querySelectorAll('.kb-rv.off')].length;
- /* the deck deals only from what is held, and a card names a real address */
- loadP(PERSON('James')); const pool=deckSize(), held=compute().loaded.length;
- deckDeal(); const card=DECK_CARD; deckClose();
  const rail=[...document.querySelectorAll('.lsec-hd span')].map(e=>e.textContent.trim());
- /* THE WORD MOVED OFF THE FACE OF THE CONTROL, 14 November: the five tabs
-    are icons only now, "I just want icons, not full words, on one
-    horizontal row," so textContent is a count digit or empty and the word
-    this check wants is read off aria-label (and title carries the same
-    word as the tap reachable fallback this product already uses). */
- /* THE FIVE TABS ARE GONE, 18 November: the stack is six levels now, each a
-    header, and the child emotions' header carries the name in its aria-label
-    where the tab did. Read off the headers in the order they stand. */
  const stack=[...document.querySelectorAll('#rpanel .stk-lv .stk-lh,#stack')]
   .map(e=>(e.getAttribute('aria-label')||'').trim().replace(/\s+/g,' '));
+ const page={kbx:!!document.getElementById('kbx'), railRows:document.querySelectorAll('#kbxl [data-kbx]').length, N:HARM.length,
+  oldTiles:document.querySelectorAll('#knowbody .kb-row,#knowbody .kb-t,#knowbody [data-kbseat],#knowbody #kbq').length};
+ const all=kbRows('addr').length;
+ let opened=0, empty=[], walked=0;
+ ['addr','fetter','sab','hcx','law','mask','dom','arch','gate','card','seat','harm','gloss'].forEach(k=>{
+  const rs=kbRows(k);
+  if(!rs.length){empty.push(k);return;}
+  walked++;
+  rdClose(); kbOpen(rs[0]);
+  if(document.getElementById('rdrill').textContent.length>40)opened++;});
+ rdClose();
  const text=document.body.innerText;
- return {secs,all,hit,none,foundAll,opened,walked,marks,empty,pool,held,chip,dash,rail,stack,text,
-  cardIsHeld:!!(card&&card.n&&card.n.sq>=4), rank:card?card.rank:0,
-  names:[...document.querySelectorAll('[data-kb]')].map(e=>e.textContent.trim()
-   .replace(/\s+\d+$/,''))};});
-/* ASSERT THE DECKS, NOT HOW MANY THERE ARE. This pinned the count at eleven,
-   so adding Masks failed it while nothing was wrong, and renaming a deck to a
-   word a person could find would have passed it while everything was. What
-   matters is that every deck the codex claims to hold is reachable by name.
-   The owner asked where the stack and the universal laws were: both were here
-   under names that did not say what they held, so those two are named here. */
-{const want=['Fetters','Child emotions','Saboteurs','Hyper complexes','Laws of Moral Integrity','Masks',
-  'Domains','Archetypes','Laws of Action','The cards','The stack','Universal laws'];
- const miss=want.filter(w=>kb.names.indexOf(w)<0);
- ok(miss.length===0,'every deck is reachable by name'
-  +(miss.length?', missing '+miss.join(', '):'')+', '+kb.names.length+' decks');
- ok(kb.names.indexOf('The catalog')<0&&kb.names.indexOf('The 76 laws')<0,
-  'and neither old name survives');
- /* ONE WORD PER CONCEPT, AND THIS ONE WAS CARRYING TWO.
-
-    The owner: "I do not know the difference between a node and a fetter the
-    way you are using it. A fetter is a node. The fetters are the 108. Which
-    you listed here between fear, anger, shame, these are the nine child
-    emotions. Very different."
-
-    He is right and the product's own glossary already agreed with him: a
-    fetter is "a named conditional response pattern resident at a specific
-    node address, one per physical node". That is the 112. The nine are the
-    poled axes those patterns run on.
-
-    So the deck of addresses is Fetters and the deck of nine is Child
-    emotions, and neither old label may come back. The keys did not move:
-    addr and fetter are identity and identity is never renamed here, which is
-    why this asserts on what a person reads rather than on a key. */
- ok(kb.names.indexOf('Nodes')<0,
-  'and the deck of addresses is no longer called Nodes');
- /* and on 22 October the three sets of laws took one scheme, so neither name
-    the decks carried before it may come back either */
- ok(kb.names.indexOf('Laws')<0&&kb.names.indexOf('Moral integrity')<0&&kb.names.indexOf('Gates')<0,
-  'and the twenty one are the Laws of Moral Integrity and the six the Laws of Action, not Laws, Moral integrity or Gates');
- /* the glossary is not a deck. A name is glossed once, in one table, and the
-    search shows it; fifty six rows whose whole content is a definition are an
-    answer to a question rather than a deck of readings. */
- ok(kb.names.indexOf('Glossary')<0,
-  'and the glossary is not a deck, it is what the search answers with');
- /* THE RENAME REACHES EVERY SURFACE OR IT IS NOT A RENAME. The codex is one
-    of three places the nine are named. The left rail's fourth section held
-    their sliders and the right rail's stack counts them, and a word that
-    moves in one place and not the others is how this product ends up with two
-    vocabularies for one thing, which is what it just finished removing.
-
-    CHANGED 18 NOVEMBER, his words: "I also asked you to remove the child
-    emotions because we're going to have the person do self-reporting in the
-    diagnostic." The left rail's Child emotions section, with its eighteen
-    sliders, is gone, so this check, which asked that the section be there
-    under that name, now asks that it be gone. The word itself still reaches
-    the stack's own tab, which the check after the next one holds. */
- ok(kb.rail.indexOf('Child emotions')<0,
-  'the left rail has no Child emotions section any more, 18 November, got '+kb.rail.join(', '));
- ok(kb.rail.indexOf('Fetters')<0,
-  'and the rail no longer calls the nine fetters');
- /* the word moved off the tab's face to its aria-label, 14 November, but
-    the name itself is unchanged: child emotions, not fetters. */
- /* THE STACK LEFT THE RAIL, 30 November (THE DISPLAY, ui/insightui.js): "anything
-   that is beneath a summary panel... we're going to cut that out". Its child
-   emotions level was where this held the name; the name is held on the deck
-   that carries them, and the rail is held to draw no level at all. */
-ok(kb.stack.length===0&&kb.names.indexOf('Child emotions')>=0,
-  'the rail draws no stack level and the child emotions keep their name on their deck, got '+JSON.stringify({levels:kb.stack.length}));
- ok(!/child fetter/i.test(kb.text),
-  'and the phrase child fetter reaches no surface');}
-/* ALL 112, NEVER 108. W is the 108 somatic addresses and the four field
-   anchors carry Field-Above and Field-Below, which are not seats, so they fell
-   out of W and appeared in no deck: the surface that exists to list every
-   address was showing 108 of the 112 the product states. A deck chip counting
-   its own rows would have printed 108 to a person, and the count stated to
-   users is 112. The four are in.
-
-   CHANGED 25 SEPTEMBER. This asserted four en dashes, because the engine
-   forced the four to 0 and computed nothing for them. The owner ruled they
-   are SQ like the rest, each taking the mean of the seat it extends, so they
-   carry a figure now and no row on the deck is a dash. */
-ok(kb.all===112,'the fetters deck carries all 112 addresses, got '+kb.all);
-ok(kb.chip==='112','and the deck chip says 112, got '+kb.chip);
-ok(kb.dash===0,'and every one carries a figure, the four outside included, dashes '+kb.dash);
-ok(kb.hit>0&&kb.hit<kb.all,'search narrows, '+kb.all+' to '+kb.hit);
-ok(kb.none===0&&kb.foundAll===0,'a term in no table finds nothing in any section');
-ok(kb.empty.length===0,'every section has rows, empty: '+kb.empty.join(','));
-/* every deck that has cards opens a drill from the first of them. Counted
-   against the decks walked rather than a literal, for the same reason as
-   above: a new deck is a reason to check it opens, not a reason to fail. */
-ok(kb.opened===kb.walked,'every section opens a drill, got '+kb.opened
- +' of '+kb.walked);
-
-/* ---------------------------------------------------------------------------
-   IF IT HAS A NAME, IT HAS AN ICON.
-
-   Ruled by the owner, and the codex was the place it was least true. Every card
-   read its glyph off its seat, so the twenty one Laws printed seven glyphs
-   between them, the seventy six universal laws printed one, the thirty nine
-   saboteurs printed one, and the six masks had no deck to print in.
-
-   The rule is not one mark per card. A saboteur's identity is its
-   hypercomplex and a universal law's is its axis, so those decks carry one
-   mark per family, which is a deliberate count and not a fallback. What is
-   refused is a deck of many cards showing a single mark, which is the shape
-   the bug had, and any card with no mark at all.
---------------------------------------------------------------------------- */
-/* THE FETTERS DECK COMPOSES ITS MARK, AND BOTH CHANNELS ARE THE MARK.
-
-   112 named addresses wore seven marks between them, sixteen rows to a mark,
-   which is the icon rule inverted: if it has a name it has an icon. Nobody is
-   drawing 112 marks and nobody has to. Every address already states its axis
-   and every axis already has a mark, and the seat is already the ring's
-   colour. So the colour around the mark is the seat and the mark inside it is
-   the axis. Two tables that both ship, nothing new drawn.
-
-   Measured on the running deck: the pair takes the distinct marks from 7 to
-   40 and the worst collision from 21 rows to 10. Asserted as a floor, because
-   a new axis is a reason to have more marks and never a reason to fail.
-
-   RECALIBRATED 28 OCTOBER. That 40 described the old per-node icon design.
-   The locked dual-pole design (section 106 of the look-dev ruling) draws one
-   of five live-state glyphs per address instead, which is a deliberate
-   shrink in mark variety for a clearer reading, not a regression, and the
-   stale floor of 30 failed every run against a design it was never measuring.
-   Read off a real browser on James, the heaviest roster persona, with the
-   row's own glyph svg (.crb-g svg), not the first path in the row: the ring
-   arc drawn behind it is also an svg and has no path, which is a second,
-   separate bug this same recalibration fixed, see the mark reader above. */
-{const want={law:21, mask:5, sab:6, fetter:9};
- /* harm was 27 until 5b672b79, 21 November, his note "every law wears its
-    own mark" (HARM_IC, engine/data/kb.js): the HARM deck now carries one
-    distinct mark per card, so it is held to its own card count, read off
-    the run, rather than to a typed number. */
- const one={harm:1};
- /* mask was 6, round NE: Professional hidden and not calculated, so the
-    deck reads five distinct mask marks now, not a regression. */
- const floor={addr:18};
- Object.keys(floor).forEach(k=>{const m=kb.marks[k];
-  ok(m&&m.pair>=floor[k],'the '+k+' deck composes its mark, '
-   +(m?m.pair:0)+' distinct seat and glyph pairs against a floor of '+floor[k]
-   +(m?', on '+m.uniq+' glyphs':''));});
- const bad=[];
- Object.keys(kb.marks).forEach(k=>{
-  const m=kb.marks[k];
-  if(m.blank)bad.push(k+': '+m.blank+' cards with no mark');
-  if(one[k]&&m.uniq!==m.n)
-   bad.push(k+': '+m.uniq+' marks on '+m.n+' cards, expected one each');
-  else if(want[k]!==undefined&&m.uniq!==want[k])
-   bad.push(k+': '+m.uniq+' marks, expected '+want[k]);
-  else if(want[k]===undefined&&m.n>3&&m.uniq<2)
-   bad.push(k+': '+m.n+' cards sharing one mark');});
- ok(bad.length===0,'every card wears a mark and no deck collapses to one'
-  +(bad.length?'  '+bad.join(' | '):''));}
-ok(kb.pool===kb.held,'the deck is exactly what is held, '+kb.pool+' against '+kb.held);
-ok(kb.cardIsHeld,'a dealt card is an address that is actually carrying');
-ok(kb.rank>=1&&kb.rank<=13,'the rank is a card rank, got '+kb.rank);
+ return {page,all,opened,walked,empty,rail,stack,text,
+  names:[...document.querySelectorAll('[data-kb]')].map(e=>e.textContent.trim().replace(/\s+\d+$/,''))};});
+ok(kb.page.kbx&&kb.page.railRows===kb.page.N+1,'the page is the new knowledge base: the rail holds the formula and all '+kb.page.N+' laws, '+kb.page.railRows+' rows');
+ok(kb.page.oldTiles===0,'and none of the old deck page is drawn, '+kb.page.oldTiles+' old tiles, rows or search');
+ok(kb.names.length===0,'no deck chip is left on the page, got '+kb.names.join(', '));
+/* the rename rulings still hold on every surface that is left */
+ok(kb.rail.indexOf('Child emotions')<0&&kb.rail.indexOf('Fetters')<0,
+  'the left rail has no Child emotions or Fetters section, got '+kb.rail.join(', '));
+ok(kb.stack.length===0,'the rail draws no stack level, got '+kb.stack.length);
+ok(!/child fetter/i.test(kb.text),'and the phrase child fetter reaches no surface');
+/* ALL 112, NEVER 108: the record behind the fetters still holds every address. */
+ok(kb.all===112,'the fetters record carries all 112 addresses, got '+kb.all);
+ok(kb.empty.length===0,'every section still has rows, empty: '+kb.empty.join(','));
+ok(kb.opened===kb.walked,'every section opens a drill from its first row, got '+kb.opened+' of '+kb.walked);
 
 /* ============================================================
    A PRESS ON KNOWLEDGE ANSWERS ON THE SCREEN. 5 November, his words: "I
@@ -1692,24 +1497,27 @@ ok(kb.rank>=1&&kb.rank<=13,'the rank is a card rank, got '+kb.rank);
    looking at it. By this point in this file it is long gone.
    ============================================================ */
 console.log('\n=== a press on knowledge answers on the screen ===');
-for(const [w,h] of [[1600,1000],[390,844]]){
+/* CHANGED 20 DECEMBER: the knowledge base is a desktop page (901 px and up, rule 157) and its rows no longer
+   press into the drill layer, so the 390 pass is gone with the deck rows it pressed. The drills are opened
+   by kbOpen, as the map shelf and the jump links open them, and measured where a person sees them. */
+for(const [w,h] of [[1600,1000]]){
  await page.setViewportSize({width:w,height:h});
  /* the walk above presses a row in every deck and leaves the last answer
     open, which is a modal over the page now, so it is closed the way a
     person closes it before these presses */
- await page.evaluate(()=>{rdClose(); loadP(PERSON('Ana')); KB_Q=''; KB_SEC='all'; KB_SEAT='Crown';
+ await page.evaluate(()=>{rdClose(); loadP(PERSON('Ana'));
   setTab(TAB.KNOW); render(); kbRender();});
  await page.waitForTimeout(150);
  const seen=async (nm,sel)=>{
-  const row=page.locator(sel||'#knowbody .kb-row',nm?{hasText:nm}:undefined).first();
-  await row.scrollIntoViewIfNeeded(); await row.click(); await page.waitForTimeout(120);
+  await page.evaluate(([nm,sec])=>{const r=kbRows(sec).filter(x=>!nm||x.o.nm===nm||x.o.t===nm||x.o.name===nm)[0]; kbOpen(r);},[nm,sel]);
+  await page.waitForTimeout(120);
   const r=await page.evaluate(()=>{const d=document.getElementById('rdrill'), b=d.getBoundingClientRect();
    const x=Math.min(innerWidth-2,Math.max(1,b.left+b.width/2)), y=Math.min(innerHeight-2,Math.max(1,b.top+24));
    const at=document.elementFromPoint(x,y);
    return {w:Math.round(b.width),h:Math.round(b.height),hit:!!(at&&d.contains(at)),
     text:(d.textContent||'').replace(/\s+/g,' ')};});
   return r;};
- const lawRow=await seen('All Is One');
+ const lawRow=await seen('All Is One','harm');
  ok(lawRow.hit&&lawRow.w>0&&lawRow.h>0,'at '+w+', a press on All Is One puts its answer on the screen, '+lawRow.w+' by '+lawRow.h);
  ok(/One field\. One source\./.test(lawRow.text),'at '+w+', and the answer is the book\'s text for it');
  /* escape is one of the ways a drill closes, and the panel goes home */
@@ -1717,25 +1525,22 @@ for(const [w,h] of [[1600,1000],[390,844]]){
  const shut=await page.evaluate(()=>({layer:!!(document.getElementById('kbans')&&!document.getElementById('kbans').hidden),
   home:!!document.getElementById('rdrill').closest('.lsec')}));
  ok(!shut.layer&&shut.home,'at '+w+', escape closes the answer and hands the panel back to the rail, '+JSON.stringify(shut));
- const unity=await seen('Unity');
+ const unity=await seen('Unity','law');
  ok(unity.hit,'at '+w+', a press on Unity answers on the screen');
  ok(/What it is\s*The field is not divided\./i.test(unity.text),
   'at '+w+', and a Law of Moral Integrity says what it is before how it runs through you');
  await page.evaluate(()=>rdClose());
  /* the fetters are the largest deck and the one row that is drawn as a pole
     bar rather than a ring, so a press on one is its own check */
- await page.evaluate(()=>{KB_SEC='addr'; kbRender();});
- const fet=await seen(null,'#knowbody .kb-row.kbp');
+ const fet=await seen(null,'addr');
  ok(fet.hit&&fet.w>0&&fet.h>0,'at '+w+', a press on a fetter puts its answer on the screen, '+fet.w+' by '+fet.h);
- await page.evaluate(()=>{rdClose(); KB_SEC='all'; kbRender();});}
+ await page.evaluate(()=>{rdClose(); kbRender();});}
 await page.setViewportSize({width:1600,height:1000});
 {const o=await page.evaluate(()=>{
-  loadP(PERSON('Ana')); KB_Q=''; KB_SEC='all'; KB_SEAT='Crown'; setTab(TAB.KNOW); kbRender();
+  loadP(PERSON('Ana')); setTab(TAB.KNOW); kbRender();
   const body=document.getElementById('knowbody');
-  const panels=[...body.querySelectorAll('[data-kbpn]')].map(e=>e.getAttribute('data-kbpn'));
-  const hdr=(body.querySelector('.kb-hdr')||{}).textContent||'', ph=(document.getElementById('kbq')||{}).placeholder||'';
-  /* the formula's door is the core drill */
-  const cq=[...body.querySelectorAll('.kbs-cq .kb-row')][0]; if(cq)cq.click();
+  /* the formula's drill, the core one, opens as it did from the old formula row */
+  kbOpen({k:'cq'});
   const core=document.getElementById('rdrill').textContent;
   rdClose();
   /* CHANGED 20 NOVEMBER, round LY. A fetter had no meaning on file and the
@@ -1772,9 +1577,7 @@ await page.setViewportSize({width:1600,height:1000});
   const inRail=!!document.getElementById('rdrill').closest('.lsec'); rdClose();
   /* and the page is left as the knowledge block above left it */
   loadP(PERSON('James')); setTab(TAB.KNOW); render();
-  return {panels,hdr,ph,core,gap,said,shame,infs,hx:hx.length,hopen,inRail,n:SI.length};});
- ok(o.panels[0]==='cq'&&o.panels.indexOf('Crown')>0,'the coherence formula comes before the seat page that lists the universal laws, '+o.panels.join(','));
- ok(!/codex/i.test(o.hdr+o.ph)&&!/Crown down to root/.test(o.hdr),'the codex label, its search wording and the seat order line are gone, header "'+o.hdr+'", search "'+o.ph+'"');
+  return {core,gap,said,shame,infs,hx:hx.length,hopen,inRail,n:SI.length};});
  ok(new RegExp('The '+o.n+' laws, each read from nothing to ten, added together').test(o.core),'the formula opens the core drill, which states the ruled formula over '+o.n+' laws');
  ok(!!o.said.want&&o.said.t.indexOf(o.said.want)>=0&&!/No meaning on file yet\./.test(o.said.t),'a fetter in the wisdom school prints its own composed line, not the gap');
  ok(o.said.mark,'and that line wears the Source AI mark, because it is not the book');
@@ -2201,7 +2004,7 @@ console.log('\n=== nothing in the rail is clipped without an affordance ===');
 const clip=await page.evaluate(()=>{
  loadP(PERSON('James')); setTab(TAB.FIELD); render();
  const bad=[];
- document.querySelectorAll('#roots > *, .vt, .tab, .kb-t').forEach(e=>{
+ document.querySelectorAll('#roots > *, .vt, .tab, .kbx-s .kbx-sh').forEach(e=>{
   const r=e.getBoundingClientRect();
   if(r.width>0&&e.scrollWidth>e.clientWidth+1)bad.push((e.textContent||'').trim().slice(0,20));});
  const row=document.getElementById('roots');
@@ -3712,8 +3515,8 @@ console.log('\n=== the bar is the loop\'s four sections over a row of tabs, and 
   sb.click(); await wait();
   out.searchOpen=document.activeElement===q;
   q.value='shame'; q.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true})); await wait();
-  out.searched={tab:S.tab===TAB.KNOW, q:KB_Q, closed:!document.getElementById('srch').classList.contains('open')};
-  KB_Q=''; setTab(TAB.FIELD); await wait();
+  out.searched={tab:S.tab===TAB.KNOW, q:(typeof KBX!=='undefined'&&KBX.sel===kbxFind('shame'))?'shame':KBX.sel, closed:!document.getElementById('srch').classList.contains('open')};
+  setTab(TAB.FIELD); await wait();
   return out;});
  ok(nav.tab==='{"STORY":0,"SUMMARY":1,"FIELD":2,"ENERGY":3,"ANALYTICS":4,"INTAKE":5,"KNOW":6,"GAMES":7,"COMPASS":8,"SETTINGS":9,"RITUAL":10,"MASKS":11,"PRACTITIONER":12,"QUESTIONS":13,"ACCOUNT":14,"IMPRINTS":15,"ENERGETICS":16,"REFLECT":17,"ACHIEVE":18}',
   'every identity integer holds its value, '+nav.tab);
@@ -3775,7 +3578,7 @@ console.log('\n=== the bar is the loop\'s four sections over a row of tabs, and 
   'folded, the sections roll in to the pressed one, '+JSON.stringify(nav.folded));
  ok(nav.searchOpen,'the search circle opens the field and puts the cursor in it');
  ok(nav.searched.tab&&nav.searched.q==='shame'&&nav.searched.closed,
-  'and Enter takes the words to the codex and rolls the field back in, '+JSON.stringify(nav.searched));}
+  'and Enter takes the words to the knowledge base, which opens the law they name (CHANGED 20 December: the page has no search field now, the top search finds a law by its name), and rolls the field back in, '+JSON.stringify(nav.searched));}
 
 console.log('\n=== practitioner mode: the switch, the fifth section and the sketch (LL) ===');
 /* His words, round LL: "what I do want is the profile toggle on and off. The
