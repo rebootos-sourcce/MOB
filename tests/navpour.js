@@ -136,6 +136,25 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
  const src=await (async()=>{const pg=await browser.newPage();await pg.goto(FILE,{timeout:90000});const r=await pg.evaluate(()=>({a:secPaint.toString(),b:tabLitPaint.toString(),n:Object.keys(NavPour)}));await pg.close();return r;})();
  ok(/NavPour\.pre\(\)/.test(src.a)&&/NavPour\.sync\(\)/.test(src.a),'NP8: secPaint calls NavPour.pre and sync');
  ok(/NavPour\.sync\(\)/.test(src.b),'NP8: tabLitPaint calls NavPour.sync');
+ /* NP11, NP12 (QA round 2, 20 December): Quick's keyboard ring is Quick's own,
+    and a section pressed mid-pour leaves no tab faded anywhere */
+ { const c=await browser.newContext({viewport:{width:1920,height:1080}});const q=await c.newPage();
+  await q.goto(FILE,{timeout:90000});try{await q.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:30000});}catch(e){}
+  await q.waitForTimeout(800);
+  await q.keyboard.press('Shift+Tab');
+  const ring=await q.evaluate(()=>{const k=document.querySelector('.top .qkb');if(!k)return {none:true};k.focus();
+   document.querySelector('.top').classList.add('navkbd');
+   const a=getComputedStyle(k,'::after'),b=k.getBoundingClientRect();return {w:parseFloat(a.width),own:b.width,fv:k.matches(':focus-visible')};});
+  ok(ring.none||(ring.fv&&Math.abs(ring.w-ring.own)<2),'NP11: Quick\'s keyboard ring is Quick\'s own width, '+JSON.stringify(ring));
+  const secs=await q.evaluate(()=>[...document.querySelectorAll('#secbar .secb')].filter(b=>b.offsetParent).map(b=>b.getAttribute('data-sec')));
+  const press=k=>q.evaluate(k=>document.querySelector('#secbar .secb[data-sec="'+k+'"]').click(),k);
+  let left=[];
+  for(const d of [160,220,300]){
+   for(let i=0;i+1<secs.length;i++){await press(secs[i]);await q.waitForTimeout(1300);await press(secs[i+1]);await q.waitForTimeout(d);await press(secs[(i+2)%secs.length]);await q.waitForTimeout(1500);
+    const f=await q.evaluate(()=>[...document.querySelectorAll('.top .tabtop')].filter(b=>b.style.opacity!==''||b.style.transform!=='').map(b=>b.getAttribute('data-tabk')+':'+b.style.opacity));
+    if(f.length)left.push(d+'ms '+secs[i+1]+'>'+secs[(i+2)%secs.length]+' '+f.join(','));}}
+  ok(left.length===0,'NP12: a section pressed 160 to 300 ms into a pour leaves no tab faded, '+JSON.stringify(left.slice(0,4)));
+  await c.close();}
  /* NP10: below desktop the Pour draws nothing and adds no height (QA, 20 December: a 300 x 150 svg on phones) */
  for(const [W,H] of [[1180,900],[900,900],[390,844]]){
   const c=await browser.newContext({viewport:{width:W,height:H}});const q=await c.newPage();
