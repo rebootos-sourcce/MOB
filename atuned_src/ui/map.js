@@ -1924,7 +1924,7 @@ function bmPracHeat(cv,list,views){
  views=(views&&views.length)?views:[0,1];
  var one=views.length<2, vx0=one?bmVX(views[0]):0;
  var ww=one?BMCOLS*BMU:BMOX+BMCOLS*BMU, hh=BMROWS*BMU;
- var dpr=Math.min(2,window.devicePixelRatio||1), cssW=cv.clientWidth||ww*4;
+ var dpr=atuDpr(2), cssW=cv.clientWidth||ww*4;
  cv.width=Math.max(1,Math.round(cssW*dpr)); cv.height=Math.max(1,Math.round(cssW*(hh/ww)*dpr));
  var g=cv.getContext('2d'), kx=cv.width/ww, ky=cv.height/hh;
  g.setTransform(kx,0,0,ky,-(BMXA+vx0)*kx,-BMYA*ky);
@@ -2688,7 +2688,7 @@ function bmSize(){
   return;}
  BM.inT=band;
  var was=BM.phone;
- BM.phone=w<700; BM.dpr=Math.min(2,window.devicePixelRatio||1); BM.W=w; BM.H=h;
+ BM.phone=w<700; BM.dpr=atuDpr(2); BM.W=w; BM.H=h;
  [BM.cv,BM.still,BM.lit,BM.lit2].forEach(function(c){c.width=Math.max(1,Math.round(w*BM.dpr));c.height=Math.max(1,Math.round(h*BM.dpr));});
  BM.stillKey='';BM.litKey='';
  /* the panels stand where the new box and mode put them, and each is fitted

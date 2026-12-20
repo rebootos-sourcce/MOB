@@ -323,7 +323,9 @@ function kbtCss(){
  '.kbx-d{width:22px;height:22px;flex:none;border-radius:50%;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(27,23,20,.12);display:flex;align-items:center;justify-content:center;position:relative;z-index:1}',
  '.kbx-d svg{display:block}',
  '.kbx-n{font-size:13px;line-height:18px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}',
- '.kbx-s{flex:none}',
+ /* the sections share the column's free height, so a tall window spreads them
+    instead of leaving a blank band under the last one (rule 287) */
+ '.kbx-s{flex:none;margin-top:auto}',
  '.kbx-sh{display:flex;align-items:center;gap:10px;height:30px;padding:0 8px 0 13px;border-radius:8px;font-size:13px;line-height:18px;font-weight:500}',
  '.kbx-sh b{width:8px;height:8px;border-radius:50%;flex:none}',
  '.kbx-sh span{flex:1}',

@@ -1720,7 +1720,7 @@ function reframe(){
  CX=CW/2+S.panx; CY=CH/2+S.pany;
  if(typeof DRAW_SIG!=='undefined')DRAW_SIG=null;}
 function layout(){const b=cv.getBoundingClientRect();
- DPR=Math.min(devicePixelRatio||1,2);cv.width=b.width*DPR;cv.height=b.height*DPR;
+ DPR=atuDpr(2);cv.width=b.width*DPR;cv.height=b.height*DPR;
  CW=b.width;CH=b.height;reframe();
  g.setTransform(DPR,0,0,DPR,0,0);
  /* THE AURA IS PAINTED SMALL AND SCALED UP, AND THE CSS BLUR IS GONE.

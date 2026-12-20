@@ -948,7 +948,7 @@ var CHC=(function(){
  function Scene(host,o){o=o||{};
   this.host=host;this.cv=document.createElement('canvas');this.cv.className='chp-cv';this.cv.setAttribute('role','img');
   host.insertBefore(this.cv,host.firstChild);this.g=this.cv.getContext('2d');
-  this.dpr=Math.min(2,window.devicePixelRatio||1);this.t=0;this.fn=0;
+  this.dpr=atuDpr(2);this.t=0;this.fn=0;
   this.small=o.small!=null?!!o.small:innerWidth<700;this.manual=!!o.manual;this.nogrow=!!o.nogrow;
   /* A HOST THAT PLACES THE FIGURE ITSELF, 5 December (the Avatar's layers,
      AVF-15). fit(w,h) answers {cx,cy,k} in place of layout() below, so the
