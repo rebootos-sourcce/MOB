@@ -157,7 +157,11 @@ jobs:
       - name: install PyYAML, which tools/gates.js reads deploy.yml with
         run: python3 -m pip install --disable-pip-version-check --no-input pyyaml==6.0.2
       - name: install typescript for the delivery build's comment stripper
-        run: npm install --no-audit --no-fund --no-save typescript
+        # PINNED 20 December, as deploy.yml pins it. Unpinned, npm took a
+        # TypeScript with no ts.SyntaxKind, the build's comment stripper threw
+        # (Cannot read properties of undefined, reading 'StringLiteral'), and
+        # every nightly leg failed at the build from 18 December on.
+        run: npm install --no-audit --no-fund --no-save typescript@5.9.3
       - name: install playwright 1.56.1 and its chromium
         run: |
           npm install -g --no-audit --no-fund playwright@1.56.1
