@@ -1,6 +1,6 @@
 # Terms
 
-Last changed 28 November 2026.
+Last changed 20 December 2026.
 
 ## 1. What this is
 
@@ -51,9 +51,29 @@ You can delete your account at any time: Settings, Account, Delete this account.
 
 ## 6. Paid plans
 
-Paid plans are not open yet. Today every account is on the free plan, and nothing is charged.
+The free plan costs nothing. Three paid plans are open, each charged monthly in US dollars:
 
-Before paid plans open, we will change these terms to say how they work. When they open, you will see the price, how often you are charged and how to cancel before you pay. Payment will go through Stripe, a company that takes card payments.
+- Tier one, 12 dollars a month
+- Tier two, 29 dollars a month
+- Tier three, 59 dollars a month
+
+Practitioner, 99 dollars a month, is not open yet, and nobody can buy it.
+
+**Paying.** You need an account to pay. You type your card on Stripe's own page. Stripe is a company that takes card payments. We never see your card number. You are charged when you pay, then once a month on the same day, until you stop.
+
+**Changing plan.** Press Manage billing, or Stop or change plan, in the app. It opens Stripe's page. A move to a higher plan is charged on that day, for the part of the month left. A move to a lower plan is taken off your next charge.
+
+**Stopping.** Stop on the same Stripe page, at any time. Nothing more is charged. Your plan stays on until the end of the month you paid for, then you are on the free plan. What you wrote stays on your device.
+
+**A card that does not go through.** Stripe tries the card again over the next days, and your plan stays on while it does. If no payment goes through, the plan stops and you are on the free plan.
+
+**Refunds.** Charged in the last seven days? Write to hello@atuned.world from your account's email and we refund that charge in full. A full refund of your latest charge stops the plan on that day. If you live where the law gives you a longer right to cancel, you keep it.
+
+**Disputes with your bank.** If you ask your bank to take back a charge, the plan stops on that day.
+
+**Deleting your account.** Deleting your account stops any paid plan first, so nothing more is charged. Stripe keeps its record of past payments, as the law makes it.
+
+**Price changes.** If a price changes, we tell you by email before you are charged the new price, so you can stop first.
 
 ## 7. What you write is yours
 
@@ -136,10 +156,20 @@ claim, and section 8 says no result is promised. "tested out in the field" is
 kept as "tried out in the field with real people", so it cannot be read as a
 clinical test.
 
-Read off the code: paid checkout is closed server side (STRIPE_BILLING_ENABLED
-"0" in the Worker's wrangler.toml), every account is free (BASE_PLAN "0"), and
-no refund or billing term exists yet, so none is written. The seven day refund
-the owner ruled in round PA goes in section 6 when paid plans open. No lawyer
+Read off the code, 20 December 2026 (section 6): paid checkout is open on the
+Worker (STRIPE_BILLING_ENABLED "1" in wrangler.toml since 16 November), tier
+four is closed (STRIPE_TIER_FOUR_ENABLED "0"), the portal stops a plan at the
+period end and bills a move up at once (tools/stripe-portal.mjs,
+at_period_end and always_invoice), past_due keeps access while Stripe retries
+(src/stripe.js STRIPE_LIVE), a full refund of the latest charge and a dispute
+opened both end paid access at once (applyMoneyBack), and deleting an account
+stops the plan first (stopForDelete). The seven day refund is the owner's
+ruling of round PA, recorded in DECISIONS.md round PD. Defaults taken by the
+seat, for the owner and counsel to confirm: the refund is asked for by email,
+not pressed in the app; a price change is told by email before it is charged.
+Not said, on purpose: tax, because checkout collects none today; receipts,
+because whether Stripe emails one is a dashboard setting nobody here can read.
+No lawyer
 has read this page. Open for counsel: a liability cap, disputes venue, the EU
 and UK 14 day cancellation right, and whether using the app as a guest needs a
 ticked box.
