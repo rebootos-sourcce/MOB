@@ -544,6 +544,11 @@ jobs:
           # person go out. One file, one gate, blocking, so it sits here and
           # not in gates-report where that branch first put it.
           - { gate: voicesayback, timeout: 20, command: node tests/voicesayback.js }
+          # 20 December, CQ phase 1 felt speed: the first sign of being heard
+          # from his last word and from the press, the mic-off status line,
+          # the first chunk's size and the cloud's half rate during a turn
+          # (tests/talkheard.js). Real Chromium, stand-in server and recogniser.
+          - { gate: talkheard, timeout: 20, command: node tests/talkheard.js }
           # Source AI R04 P0-02/03/08, 12 December: the turn latency
           # baseline (typed and spoken, cold and warm), the animation on
           # and off A/B, and a counted reason for every line the voice did

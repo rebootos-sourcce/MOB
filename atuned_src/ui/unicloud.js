@@ -475,8 +475,29 @@ function resize(){
  if(usingHalfRes)sizeFBO(Math.max(1,Math.round(w/2)),Math.max(1,Math.round(h/2)));
 }
 
+/* THE CLOUD DRAWS AT HALF RATE WHILE A TURN IS LIVE, 20 December, CQ felt
+   speed. Measured by the CQ analysis (software WebGL, which overstates a real
+   GPU): with the cloud on, the page's idle main thread read over 100 percent
+   busy and the first sound of a turn came 0.73 to 2.9 s after the person
+   stopped; with it off, 0.36 to 0.55 s. The first sound is the one thing a
+   person is waiting on, so for the length of a turn (SRC_TIMING.active from
+   the landing of his words to the end of her reply, her line playing, or the
+   recording held for it) every other frame is skipped, which is 30 a
+   second. Not paused: the shader reads real time (tSec below), so the cloud
+   keeps its place and nothing jumps when full rate returns, and at a
+   field this slow 30 frames a second is not a visible change, which is why
+   this and not a freeze, a freeze being a look change. The threshold is
+   28 ms so a 120 Hz display lands on 30 as well as a 60 Hz one. drawn and
+   skipped are counted for tests/talkheard.js. */
+var drawnN=0, skippedN=0, lastDrawAt=0;
+function turnLive(){
+ try{ return !!((typeof SRC_TIMING!=='undefined'&&SRC_TIMING&&SRC_TIMING.active)||
+  (typeof ST_HUSH!=='undefined'&&ST_HUSH)||(typeof SRC_VOICE!=='undefined'&&SRC_VOICE&&SRC_VOICE.el)); }
+ catch(e){ return false; }}
 function frame(now){
  if(!mounted||contextLost){ return; }
+ if(lastDrawAt&&now-lastDrawAt<28&&turnLive()){ skippedN++; raf=requestAnimationFrame(frame); return; }
+ lastDrawAt=now; drawnN++;
  var want=hostEl();
  if(want&&canvas.parentNode!==want)want.insertBefore(canvas,want.firstChild);
  resize();
@@ -621,6 +642,7 @@ window.UniCloud={
  debug:function(){
   return {mounted:mounted,compileFailed:compileFailed,contextLost:contextLost,
    usingHalfRes:usingHalfRes,energy:energyTarget,hue:hueCur,
+   drawn:drawnN,skipped:skippedN,
    pulses:pulseStart.slice(),core:coreUV.slice(),
    canvasSize:canvas?[canvas.width,canvas.height]:null};
  }

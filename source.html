@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4780 5f33fb282 2026-12-20 10:57"><head><meta charset="utf-8">
+<html lang="en" data-build="v4760 08e05eaf9 2026-12-20 17:04"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -73874,8 +73874,29 @@ function resize(){
  if(usingHalfRes)sizeFBO(Math.max(1,Math.round(w/2)),Math.max(1,Math.round(h/2)));
 }
 
+/* THE CLOUD DRAWS AT HALF RATE WHILE A TURN IS LIVE, 20 December, CQ felt
+   speed. Measured by the CQ analysis (software WebGL, which overstates a real
+   GPU): with the cloud on, the page's idle main thread read over 100 percent
+   busy and the first sound of a turn came 0.73 to 2.9 s after the person
+   stopped; with it off, 0.36 to 0.55 s. The first sound is the one thing a
+   person is waiting on, so for the length of a turn (SRC_TIMING.active from
+   the landing of his words to the end of her reply, her line playing, or the
+   recording held for it) every other frame is skipped, which is 30 a
+   second. Not paused: the shader reads real time (tSec below), so the cloud
+   keeps its place and nothing jumps when full rate returns, and at a
+   field this slow 30 frames a second is not a visible change, which is why
+   this and not a freeze, a freeze being a look change. The threshold is
+   28 ms so a 120 Hz display lands on 30 as well as a 60 Hz one. drawn and
+   skipped are counted for tests/talkheard.js. */
+var drawnN=0, skippedN=0, lastDrawAt=0;
+function turnLive(){
+ try{ return !!((typeof SRC_TIMING!=='undefined'&&SRC_TIMING&&SRC_TIMING.active)||
+  (typeof ST_HUSH!=='undefined'&&ST_HUSH)||(typeof SRC_VOICE!=='undefined'&&SRC_VOICE&&SRC_VOICE.el)); }
+ catch(e){ return false; }}
 function frame(now){
  if(!mounted||contextLost){ return; }
+ if(lastDrawAt&&now-lastDrawAt<28&&turnLive()){ skippedN++; raf=requestAnimationFrame(frame); return; }
+ lastDrawAt=now; drawnN++;
  var want=hostEl();
  if(want&&canvas.parentNode!==want)want.insertBefore(canvas,want.firstChild);
  resize();
@@ -74020,6 +74041,7 @@ window.UniCloud={
  debug:function(){
   return {mounted:mounted,compileFailed:compileFailed,contextLost:contextLost,
    usingHalfRes:usingHalfRes,energy:energyTarget,hue:hueCur,
+   drawn:drawnN,skipped:skippedN,
    pulses:pulseStart.slice(),core:coreUV.slice(),
    canvasSize:canvas?[canvas.width,canvas.height]:null};
  }
@@ -93962,6 +93984,7 @@ function stMic(){
   if(turn){var timing=srcTimingStart(endpoint);
    srcTimingMark('transcriptFinal',timing);var nod=srcNodSay(fin,timing);srcTurnCommit(fin,timing);srcNodAfter(nod);}
   if(turn||live!==ST_LIVE){clearTimeout(ST_EARLY_T); ST_EARLY_T=live.trim()?setTimeout(early,ST_EARLY_MS):0;}
+  if(!turn&&live!==ST_LIVE)stHeardArm(live); else if(turn){clearTimeout(ST_HEARD_T); ST_HEARD_LAST='';}
   /* and an interim result that says what the caption already says paints
      nothing: a noisy room delivers them many times a second, and each one
      was a whole render of the page */
@@ -94844,6 +94867,32 @@ var ST_HUSH=false, ST_REC_ON=false, ST_REC_DONE={};
    exactly as before. ST_REC_EARLY maps a result index to the words already
    taken from it; ST_LIVE_IDX is which indices the open interim is made of. */
 var ST_EARLY_MS=1500, ST_EARLY_T=0, ST_REC_EARLY={}, ST_LIVE_IDX=[];
+/* A SIGN THAT HE WAS HEARD, 350 ms AFTER THE WORDS STOP CHANGING, 20 December,
+   CQ felt speed. Measured in tests/talkheard.js against the build from before
+   this: from the last interim word the page showed nothing at all until the
+   turn landed, 1500 ms on in the early path (ST_EARLY_MS) and later than that
+   when the service holds its final, and the audible nod (ui/srcnod.js) waits
+   on that same landing and is skipped altogether on a cold first turn, a turn
+   of one word and any turn inside the nod's gap. A person who has stopped
+   talking and sees and hears nothing for a second and a half says it again.
+   This is the status line's, because the pill's own look is the design
+   thread's (shell/head.html) and a status line moves no pixel of layout. It
+   is said once per set of words, never on a sentence left open (the same
+   ST_EARLY_OPEN test the early landing keeps, a person mid thought is not
+   being cut in on), never while a line plays or the recording is held, and
+   never on a safety turn, where the one thing said is the safety line. It
+   says nothing about what was understood. */
+var ST_HUSH_SAY='The microphone is off while Source AI speaks.';
+var ST_HEARD_MS=350, ST_HEARD_T=0, ST_HEARD_LAST='';
+function stHeardArm(live){
+ clearTimeout(ST_HEARD_T);
+ var v=String(live||'').trim(); if(!v||ST_HEARD_LAST===v)return;
+ var rec=ST_REC;
+ ST_HEARD_T=setTimeout(function(){
+  if(rec!==ST_REC||ST_HUSH||!ST_WANT_LISTEN||!ST_REC_ON||STV.typed)return;
+  if(String(ST_LIVE||'').trim()!==v||ST_EARLY_OPEN.test(v))return;
+  if(SRC_VOICE.el||SRC_NOD.el||srcSafe(v)||stSafe())return;
+  ST_HEARD_LAST=v; status('Heard you.');},ST_HEARD_MS);}
 /* AND NEVER ON A SENTENCE LEFT OPEN. Words that end on "my", "the", "and",
    "with" and their like are a person mid thought, however long the pause,
    so those wait for the service's own final exactly as before. tests/
@@ -94940,7 +94989,15 @@ function srcMicDoor(v){
  return true;}
 function stHush(on){
  if(on){ clearTimeout(SRC_VOICE.tail); SRC_VOICE.tail=0;
-  if(ST_HUSH)return; ST_HUSH=true; ST_LIVE=''; clearTimeout(ST_EARLY_T);
+  if(ST_HUSH)return; ST_HUSH=true; ST_LIVE=''; clearTimeout(ST_EARLY_T); clearTimeout(ST_HEARD_T);
+  /* THE MICROPHONE IS OFF FOR THE LENGTH OF HER LINE AND THE TAIL AFTER IT
+     (SRC_TAIL_MS), and until 20 December nothing said so: measured, a
+     sentence begun in that window was dropped while the page looked as if it
+     listened (CQ analysis T1). The line says why it is quiet, in the status
+     channel because the pill's look is the design thread's, and is taken
+     down when the hold lifts, only if it is still the line on screen. Not
+     under the safety door, which says its one line and nothing beside it. */
+  if(ST_WANT_LISTEN&&!stSafe())status(ST_HUSH_SAY);
   if(ST_REC&&ST_REC_ON&&(ST_REC_AUDIO||ST_MIC_PERM==='granted'||!ST_REC_TELLS))stHushStop();
   return;}
  if(!ST_HUSH)return;
@@ -94954,6 +95011,7 @@ function stHushLift(){
  SRC_VOICE.tail=0;
  if(!ST_HUSH)return;
  ST_HUSH=false;
+ {var he=document.getElementById('status'); if(he&&he.textContent===ST_HUSH_SAY)status('');}
  if(!ST_WANT_LISTEN||!ST_REC||ST_REC_ON)return;
  try{ stMicGo(); stRender(); }
  catch(err){ ST_WANT_LISTEN=false; ST_LISTEN=false; ST_LISTEN_T0=null; stMicSilentDisarm(); stRender();
@@ -141611,7 +141669,26 @@ try{window.__at&&window.__at('ui/inforail.js');}catch(e){}
    phase in an attribute would reset to idle mid sentence. STK_SAY is read
    back on every render instead.
    ============================================================ */
-var STK_SAY={key:'', phase:'idle', seq:0, vseq:0, playing:false, line:'', live:'', rec:null, t:0};
+var STK_SAY={key:'', phase:'idle', seq:0, vseq:0, playing:false, line:'', live:'', rec:null, t:0, sentAt:0};
+/* WHAT THE PRESS SAYS WHILE THE VOICE IS BEING MADE, 20 December, CQ felt
+   speed. Measured against a stand-in server that holds the synthesis for
+   2 s: a press on the Field's pill wrote nothing to the status line for the
+   whole wait, and a second press in that window cut the request off with
+   nothing said either, which reads as the button not working and is what an
+   impatient thumb does next. The pill's own look (data-fsay) waits for the
+   design thread (shell/head.html is theirs), so the status channel carries
+   it until then. Both lines are said only for this talk, never under the
+   safety door (nothing escalates, Emmy's 17 October ruling), and the
+   "getting ready" line is taken down when the first audio plays, but only if
+   it is still the line on screen, so it never removes someone else's. */
+var FSAY_WAIT_SAY='Source AI is getting ready to speak.';
+var FSAY_BUSY_SAY='Still getting ready. Press again once it speaks to stop it.';
+/* a second press inside this long of a request going out, with no audio yet,
+   is the same press said twice and is told so; after it a press stops, and
+   says it stopped, so a request that never answers is never uncancellable */
+var FSAY_FLIGHT_MS=8000;
+function fieldSayStatusIs(msg){
+ var e=document.getElementById('status'); return !!e&&e.textContent===msg;}
 /* how long listening waits with nothing heard before it closes, quietly,
    because nothing failed. THE HARNESS SEAM: a gate sets window.STKSAY_WAIT_MS
    before the page loads to shorten it, read once here the way PW_PAY_SEAM is
@@ -141719,6 +141796,8 @@ function stkSaySpeak(line,listen){
     the hum down on its own fast curve and nothing here waits for it. */
  if(typeof insHarmDuck==='function')insHarmDuck(true);
  stkSayPaint();
+ STK_SAY.sentAt=performance.now();
+ if(STK_SAY.mode==='field'&&!stSafe())status(FSAY_WAIT_SAY);
  (function one(i){
   if(seq!==STK_SAY.seq)return;
   if(!fieldSayCurrent()||(STK_SAY.mode==='field'&&STK_SAY.fsel&&stSafe())){ stkSayIdle(); return; }
@@ -141727,7 +141806,7 @@ function stkSaySpeak(line,listen){
      finished, so the microphone does not open under it */
   var vseq=SRC_VOICE.seq+1; STK_SAY.vseq=vseq;
   stSrcSpeak(lines[i],{kind:'reading',
-   onPlay:function(){ if(seq!==STK_SAY.seq)return; if(!fieldSayCurrent()||(STK_SAY.mode==='field'&&STK_SAY.fsel&&stSafe())){stkSayIdle();return;} STK_SAY.playing=true; stkSayNote('spoke'); stkSayPaint(); },
+   onPlay:function(){ if(seq!==STK_SAY.seq)return; if(!fieldSayCurrent()||(STK_SAY.mode==='field'&&STK_SAY.fsel&&stSafe())){stkSayIdle();return;} STK_SAY.playing=true; stkSayNote('spoke'); if(fieldSayStatusIs(FSAY_WAIT_SAY)||fieldSayStatusIs(FSAY_BUSY_SAY))status(''); stkSayPaint(); },
    onEnd:function(played){
     if(seq!==STK_SAY.seq)return;
     if(!fieldSayCurrent()||(STK_SAY.mode==='field'&&STK_SAY.fsel&&stSafe())){ stkSayIdle(); return; }
@@ -141743,7 +141822,13 @@ function stkSayListen(seq){
  try{ rec=new SR(); }catch(e){ stkSayIdle(); status('Recording could not start. Try again.','fail'); return; }
  rec.continuous=true; rec.interimResults=true; rec.lang='en-US';
  var done={};
- var wait=function(){ clearTimeout(STK_SAY.t); STK_SAY.t=setTimeout(function(){ if(seq===STK_SAY.seq)stkSayIdle(); },STK_SAY_WAIT); };
+ /* THE QUIET CLOSE SAYS SO, 20 December. After STK_SAY_WAIT with nothing
+    heard the microphone closed and the pill went idle with no word, which
+    on a surface with no visible pill state is a microphone that switched
+    itself off unexplained (measured: 12,000 ms, then nothing). Nothing
+    failed, so it is a plain line and not a refusal. */
+ var wait=function(){ clearTimeout(STK_SAY.t); STK_SAY.t=setTimeout(function(){ if(seq!==STK_SAY.seq)return;
+  stkSayIdle(); status('Nothing heard, so the microphone is off. Press to talk again.'); },STK_SAY_WAIT); };
  /* by index, never by text, the ST_REC_DONE rule: a browser that reports a
     final twice must not be answered twice */
  rec.onresult=function(e){ if(seq!==STK_SAY.seq)return;
@@ -141904,12 +141989,20 @@ function fieldSayPages(r){
  return out&&out.ok?insPagesOf(out):null;}
 /* sentences, packed under the voice server's 600 characters a request, and a
    sentence longer than that on its own split at its last space under it */
+/* THE FIRST CHUNK IS SHORT, 20 December. The first request used to carry
+   whole sentences up to the 560 the server takes, and a synthesis takes
+   longer the more it is asked to say, so the person waited for the whole
+   first page's worth of audio before hearing a word. The first chunk now
+   packs sentences only up to FIRST characters (one sentence is never cut
+   mid way to meet it), and the rest pack to the server's limit as before.
+   Later chunks are asked for after the one before has played, so a short
+   first chunk is the one place where shorter is faster to the first sound. */
 function fieldSayChunks(text){
- var out=[], cur='', MAX=560;
+ var out=[], cur='', MAX=560, FIRST=240;
  String(text).replace(/\s+/g,' ').trim().split(/(?<=[.!?])\s+/).forEach(function(sn){
   while(sn.length>MAX){var at=sn.lastIndexOf(' ',MAX); if(at<1)at=MAX;
    if(cur){out.push(cur); cur='';} out.push(sn.slice(0,at)); sn=sn.slice(at).trim();}
-  if(cur&&(cur+' '+sn).length>MAX){out.push(cur); cur=sn;} else cur=cur?cur+' '+sn:sn;});
+  if(cur&&(cur+' '+sn).length>(out.length?MAX:FIRST)){out.push(cur); cur=sn;} else cur=cur?cur+' '+sn:sn;});
  if(cur)out.push(cur);
  return out;}
 /* what can be said back, said as a choice, and nothing offered that the
@@ -141964,7 +142057,10 @@ function fieldSayGo(n,lead){
    (showRefuse, before anything is spoken), no voice from this page. A press
    while it talks or listens stops it. */
 function fieldSayPress(){
- if(STK_SAY.phase!=='idle'){ stkSayIdle(); return; }
+ if(STK_SAY.phase!=='idle'){
+  if(STK_SAY.phase==='speak'&&!STK_SAY.playing&&performance.now()-STK_SAY.sentAt<FSAY_FLIGHT_MS){
+   status(FSAY_BUSY_SAY); return; }
+  stkSayIdle(); status('Stopped.'); return; }
  if(stSafe()){
   var w0=srcVoiceWhyNot(); if(w0){ status(w0,'fail'); return; }
   stkSayNote('safe'); STK_SAY.mode='field'; STK_SAY.key='field'; fieldSayBind(null);
@@ -141977,6 +142073,10 @@ function fieldSayPress(){
  if(typeof authVoice!=='function'){ status('Source AI cannot speak in this build.','fail'); return; }
  var why=srcVoiceWhyNot();
  if(why){ status(why,'fail'); return; }
+ /* said before the selection is drawn, not after: insDoor and insRefresh
+    redraw the panel, which took the status line from 94 to 106 ms in
+    tests/talkheard.js, and the press is exactly the moment nothing may wait */
+ status(FSAY_WAIT_SAY);
  if(!ab.on){ insDoor(ab.sel.kind,ab.sel.nm); insTake(); insRefresh(); }
  stkSayNote('field');
  stkSayJournalOff();
@@ -142051,6 +142151,7 @@ window.addEventListener('keydown',function(e){
      its class in a requestAnimationFrame), so a hide in this same turn is
      undone a frame later, and the second runs behind that one */
   TIP.hide(); requestAnimationFrame(function(){ TIP.hide(); }); }
+ status('Stopped.');
  if(tipOn)e.stopPropagation();},true);
 
 try{window.__at&&window.__at('ui/stksay.js');}catch(e){}
@@ -144590,5 +144691,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010978906"></div>
+<div id="eof" hidden data-len="010985848"></div>
 </body></html>
