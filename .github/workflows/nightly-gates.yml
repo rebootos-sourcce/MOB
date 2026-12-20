@@ -160,7 +160,8 @@ jobs:
         # PINNED 20 December, as deploy.yml pins it. Unpinned, npm took a
         # TypeScript with no ts.SyntaxKind, the build's comment stripper threw
         # (Cannot read properties of undefined, reading 'StringLiteral'), and
-        # every nightly leg failed at the build from 18 December on.
+        # every nightly leg failed at the build from 8 December on (first failing
+        # run 47950158793; last good nightly 6 December, run 47687786172).
         run: npm install --no-audit --no-fund --no-save typescript@5.9.3
       - name: install playwright 1.56.1 and its chromium
         run: |

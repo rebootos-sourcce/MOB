@@ -1,6 +1,8 @@
 {
   "about": [
     "Raised 20 December: lightmenu 5476 to 5780, read off CI on 99cef3a6 (5780 passed, 0 failed), the run that moved it into gates-browser (PR #400). Nothing was lowered and nothing was let off.",
+    "Raised 20 December: navpour 56 to 58, NP11 (Quick's keyboard ring is Quick's own width) and NP12 (a section pressed 160 to 300 ms into a pour leaves no tab faded), asked for by QA round 2 and proved red on its revert copy (ring 472 against 88; tabs left at opacity 0). Nothing was lowered and nothing was let off.",
+    "Raised 20 December: navpour 50 to 56, read off CI run on 3e80d05 (56 passed): NP9 (a repaint with nothing changed reads no layout) and NP10 (the Pour draws nothing below desktop, at 1180, 900, 390 and after a 1920 to 1000 shrink), both proved red on the build before their fix. Nothing was lowered and nothing was let off.",
     "Raised 20 December: srcmodel 213 to 230 and srcmodelpage 273 to 288, ruling 262 paused for the MVP: each held assertion is kept and run with the switch passed off, and a paused block sits beside it (srcmodel 17 more, srcmodelpage 15 more, the PAUSED section). Both read off CI's own logs on this branch, 230 passed, 0 failed and 288 passed, 0 failed.",
     "Raised 20 December: voicesend 13 to 17, ruling 262 paused for the MVP (tests/voicesend.js): the HISTORY section now runs the held ruling with the page's switch off and a paused block beside it, four checks more, read off a green run, 17 passed, 0 failed, and off CI's own log.",
     "Added 20 December: privacyswitch 29, for tests/privacyswitch.js, ruling 262 paused for the MVP: the client switch, the server switch when its file is beside this repository, and the Privacy page, its built copy, PRIVACY-POLICY.md, the Consumer health data page and the in-app What is sent group must all say the same thing about what is sent to OpenAI. Read off a green local run, 29 passed, 0 failed.",
@@ -291,6 +293,7 @@
     "cohortlive": 25,
     "voicesend": 17,
     "fieldwash": 18,
+    "navpour": 58,
     "achievements": 39,
     "personas-tier": 44,
     "examples-showonly": 935,

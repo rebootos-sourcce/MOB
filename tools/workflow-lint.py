@@ -243,7 +243,8 @@ BROWSER = {
 # Report only until three green runs.
     'remind': ('node tests/remind.js', 20),
 # the lighting menu on top of every surface, 18 November (tests/lightmenu.js).
-# Report only until three green runs, like every gate new to CI.
+# Gates the deploy since 20 December: it is in the gates-browser matrix, so it
+# is a required leg, no longer report only (PR #400).
     'lightmenu':     ('node tests/lightmenu.js', 20),
 # the eighth lighting, Glass blue, 18 November (tests/glassblue.js). Report only
 # until three green runs.
@@ -317,6 +318,9 @@ BROWSER = {
 # The Field background answering to coherence, 6 December (the board's own
 # 14 November ask). Real Chromium gate, same R2 registry rule as achclimb.
     'fieldwash':     ('node tests/fieldwash.js', 20),
+# The header and its Pour, 20 December (tests/navpour.js). Real Chromium, in
+# deploy.yml's gates-browser matrix, same R2 rule as fieldwash.
+    'navpour':       ('node tests/navpour.js', 20),
 # Compass and Achievements Phase 2, 6 December (ca-40): the Achievements page
 # in a real browser. Wired into deploy.yml's gates-browser matrix in the same
 # change, so R2 does not fail on the next build (achclimb's two step miss).
@@ -1472,8 +1476,8 @@ class Lint:
         self.ok(any(str(s.get('uses', '')).startswith('actions/setup-node@')
                     and tostr((s.get('with') or {}).get('node-version')) == '22' for s in st),
                 'R2 %s does not set up node 22.' % where)
-        p_ts, _, _ = find(texts, r'npm install\b[^\n]*\btypescript\b')
-        self.ok(p_ts is not None, "R2 %s does not install typescript, which BUILD.sh's comment stripper (tools/slim.py) needs." % where)
+        p_ts, _, _ = find(texts, r'npm install\b[^\n]*\btypescript@\d+\.\d+\.\d+(?![\w.@-])')
+        self.ok(p_ts is not None, "R2 %s does not install a pinned typescript (typescript@X.Y.Z), which BUILD.sh's comment stripper (tools/slim.py) needs. Unpinned, npm took a TypeScript with no ts.SyntaxKind and every build crashed from 8 December." % where)
         pos = [find(texts, b)[0] for b in BUILDS]
         if self.ok(None not in pos, 'R2 %s does not run all three builds (BUILD-engine.sh, BUILD.sh, funnel/BUILD-single.sh).' % where):
             self.ok(pos[0] < pos[1] < pos[2],

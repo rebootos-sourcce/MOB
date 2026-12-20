@@ -1,0 +1,176 @@
+/* THE HEADER AND ITS POUR. node tests/navpour.js
+
+   The approved comp is lookdev's flat round 14 header and the round 11 Pour,
+   "Slide the row" (ui/navpour.js). Held at 1920 by 1080, the owner's width,
+   and at 1440 by 900 as the no regression check, both in 1440 design units:
+
+     NP1  the geometry as drawn: track y 10 / 40 tall, section pill y 14 / 32,
+          tab pill y 66 / 32, 6 px from the tab pill's foot to the hairline at
+          104, the tab pill centred under the section pill, the static neck
+     NP2  the hit areas stay 44 on both rows, since the pills are drawn 32
+     NP3  the Pour runs: mid press the section pill is between its two places
+          and the old row is held; it ends at rest, on the same numbers as NP1
+     NP4  a tab press turns the row under a pill that stays put
+     NP5  reduced motion: no flow, the change has landed on the press
+     NP6  the page's tabIn entrance runs on every tab, on every press
+     NP7  the left column runs to the stage's foot on the Field and the Body
+     NP8  secPaint and tabLitPaint call NavPour, and nothing is defined but unwired */
+const {chromium}=require('playwright');
+const path=require('path');
+let P=0,F=0;
+const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
+(async()=>{
+ const FILE='file://'+path.resolve(process.env.ATUNED_FILE||'source.html')+'?dev=1';
+ const browser=await chromium.launch({executablePath:process.env.CHROME||require('playwright').chromium.executablePath()});
+ for(const [W,H] of [[1920,1080],[1440,900]]){
+  const tag=W+': ';
+  const ctx=await browser.newContext({viewport:{width:W,height:H}});
+  const pg=await ctx.newPage();
+  const errs=[]; pg.on('pageerror',e=>errs.push(String(e.message)));
+  await pg.goto(FILE,{timeout:90000});
+  try{await pg.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:30000});}catch(e){}
+  await pg.evaluate(()=>{setTab(TAB.FIELD);});
+  await pg.waitForTimeout(1500);
+  const geo=()=>pg.evaluate(()=>{
+   const top=document.querySelector('.top'),t=top.getBoundingClientRect();
+   const a=k=>{const e=document.querySelector('.ng-'+k);return {x:+e.getAttribute('x'),y:+e.getAttribute('y'),w:+e.getAttribute('width'),h:+e.getAttribute('height'),d:e.getAttribute('d')};};
+   const hb=e=>{const r=e.getBoundingClientRect();return {w:r.width,h:r.height};};
+   const sb=document.querySelector('#secbar .secb[aria-pressed=true]'),tb=document.querySelector('#tabbar .tabtop[aria-pressed=true]');
+   return {cls:top.className,track:a('track'),pill:a('pill'),chip:a('chip'),shelf:a('shelf'),
+    hair:document.querySelector('.top').getBoundingClientRect().height-1,
+    secs:[...document.querySelectorAll('#secbar .secb,#secbar .qkb')].filter(e=>e.offsetParent).map(hb),
+    tabs:[...document.querySelectorAll('#tabbar .tabtop')].filter(e=>e.offsetParent).map(hb),
+    litSec:sb&&sb.getAttribute('data-sec'),litTab:tb&&tb.getAttribute('data-tabk'),st:NavPour.state()};});
+  let g=await geo();
+  ok(/navgoo/.test(g.cls),'NP1: '+tag+'the header carries the pour, '+g.cls);
+  ok(g.track.y===10&&g.track.h===40,'NP1: '+tag+'track y 10 h 40, '+JSON.stringify(g.track));
+  ok(g.pill.y===14&&g.pill.h===32,'NP1: '+tag+'section pill y 14 h 32, '+JSON.stringify(g.pill));
+  ok(g.chip.y===66&&g.chip.h===32,'NP1: '+tag+'tab pill y 66 h 32, '+JSON.stringify(g.chip));
+  ok(g.hair-(g.chip.y+g.chip.h)===6,'NP1: '+tag+'6 px from the tab pill to the hairline, '+(g.hair-(g.chip.y+g.chip.h)));
+  ok(Math.abs((g.pill.x+g.pill.w/2)-(g.chip.x+g.chip.w/2))<.6,'NP1: '+tag+'the tab pill is centred under the section pill');
+  ok(/^M[\d.]+ 36L[\d.]+ 36L[\d.]+ 72L[\d.]+ 72Z$/.test(g.shelf.d||''),'NP1: '+tag+'the static neck is the comp rect, '+g.shelf.d);
+  ok(g.secs.every(s=>s.h>=44)&&g.tabs.every(s=>s.h>=44),'NP2: '+tag+'every button on both rows is 44 or more high');
+  /* the virtual clock: the same frames every run */
+  const clock=()=>pg.evaluate(()=>{window.__o={raf:window.requestAnimationFrame,now:performance.now.bind(performance)};window.__vt=performance.now();window.__t0=window.__vt;window.__q=[];
+   window.requestAnimationFrame=cb=>{window.__q.push(cb);return 1};performance.now=()=>window.__vt;
+   window.__step=t=>{window.__vt=window.__t0+t;const q=window.__q.splice(0);q.forEach(f=>f(window.__vt));};});
+  const unclock=()=>pg.evaluate(()=>{window.requestAnimationFrame=window.__o.raf;performance.now=window.__o.now;});
+  await clock();
+  await pg.evaluate(()=>document.querySelector('#secbar .secb[data-sec="embody"]').click());
+  await pg.evaluate(()=>window.__step(0));
+  let m0=await pg.evaluate(()=>({ghost:!!document.querySelector('.navghost'),op:document.getElementById('tabbar').style.opacity,pill:+document.querySelector('.ng-pill').getAttribute('x')}));
+  ok(m0.ghost&&m0.op==='0','NP3: '+tag+'the old row is held, the new one waits, '+JSON.stringify(m0));
+  await pg.evaluate(()=>window.__step(250));
+  let m1=await pg.evaluate(()=>({anim:NavPour.state().anim,pill:+document.querySelector('.ng-pill').getAttribute('x'),ph:+document.querySelector('.ng-pill').getAttribute('height'),rest:+document.querySelector('#secbar .secb[data-sec="embody"]').getBoundingClientRect().left}));
+  ok(m1.anim&&m1.pill>m0.pill+5&&m1.pill<m1.rest-5,'NP3: '+tag+'at 250 ms the pill is between its places, '+JSON.stringify([m0.pill,m1.pill,m1.rest]));
+  ok(m1.ph<32,'NP3: '+tag+'and flattened, '+m1.ph);
+  await pg.evaluate(()=>window.__step(1000));
+  await pg.evaluate(()=>window.__step(1001));
+  g=await geo();
+  ok(!g.st.anim&&g.litSec==='embody'&&g.chip.y===66&&g.chip.h===32&&g.pill.y===14&&g.pill.h===32,'NP3: '+tag+'it lands at rest, '+JSON.stringify([g.st,g.pill,g.chip]));
+  ok(Math.abs((g.pill.x+g.pill.w/2)-(g.chip.x+g.chip.w/2))<.6&&/36L/.test(g.shelf.d||''),'NP3: '+tag+'and the tab pill is under the section pill with the static neck');
+  /* a tab press */
+  const w0=g.chip.w;
+  await pg.evaluate(()=>{window.__t0=window.__vt;document.querySelector('#tabbar .tabgrp[data-sec="embody"] .tabtop:nth-of-type(3)').click();window.__step(0)});
+  await pg.evaluate(()=>window.__step(240));
+  const t1=await pg.evaluate(()=>({anim:NavPour.state().anim,row:NavPour.state().row,cw:+document.querySelector('.ng-chip').getAttribute('width')}));
+  ok(t1.anim,'NP4: '+tag+'a tab press animates, '+JSON.stringify(t1));
+  await pg.evaluate(()=>{window.__step(600);window.__step(601)});
+  const t2=await pg.evaluate(()=>({anim:NavPour.state().anim,row:NavPour.state().row}));
+  ok(!t2.anim&&Math.abs(t2.row-t1.row)>0.5,'NP4: '+tag+'it settles, and the row moved from mid-pour, '+JSON.stringify([t1.row,t2.row]));
+  await unclock();
+  /* reduced motion */
+  const rctx=await browser.newContext({viewport:{width:W,height:H},reducedMotion:'reduce'});
+  const rp=await rctx.newPage(); await rp.goto(FILE,{timeout:90000});
+  try{await rp.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:30000});}catch(e){}
+  await rp.evaluate(()=>setTab(TAB.FIELD)); await rp.waitForTimeout(1200);
+  await rp.evaluate(()=>document.querySelector('#secbar .secb[data-sec="flow"]').click());
+  const rr=await rp.evaluate(()=>{const s=document.querySelector('#secbar .secb[data-sec="flow"]').getBoundingClientRect(),p=document.querySelector('.ng-pill');
+   return {anim:NavPour.state().anim,gap:Math.abs(+p.getAttribute('x')-s.left),ghost:!!document.querySelector('.navghost')};});
+  ok(!rr.anim&&rr.gap<1&&!rr.ghost,'NP5: '+tag+'reduced motion lands on the press, '+JSON.stringify(rr));
+  await rctx.close();
+  /* the page arrives on every press */
+  const keys=await pg.evaluate(()=>[...document.querySelectorAll('#tabbar .tabtop')].map(e=>+e.getAttribute('data-tabk')));
+  let bad=[];
+  for(const k of keys){
+   const r=await pg.evaluate(async k=>{setTab(k);await new Promise(r=>setTimeout(r,30));return document.getAnimations().filter(x=>x.animationName==='tabIn').length;},k);
+   if(!r)bad.push(k);}
+  ok(bad.length===0,'NP6: '+tag+'tabIn runs on every tab, missing on '+JSON.stringify(bad));
+  /* every tab of every section lands under its section with the straight neck, and the words are the comp's */
+  const keys2=await pg.evaluate(()=>[...document.querySelectorAll('#tabbar .tabtop')].map(e=>+e.getAttribute('data-tabk')));
+  let off=[];
+  for(const k of keys2){
+   const r=await pg.evaluate(async k=>{setTab(k);await new Promise(r=>setTimeout(r,100));for(let i=0;i<60&&NavPour.state().anim;i++)await new Promise(r=>setTimeout(r,100));
+    const p=document.querySelector('.ng-pill'),c=document.querySelector('.ng-chip'),sh=document.querySelector('.ng-shelf').getAttribute('d')||'';
+    const x=n=>+n.getAttribute('x'),w=n=>+n.getAttribute('width');
+    return {k,d:Math.abs((x(p)+w(p)/2)-(x(c)+w(c)/2)),w:w(c),neck:/^M[\d.]+ 36L[\d.]+ 36L[\d.]+ 72L[\d.]+ 72Z$/.test(sh)};},k);
+   if(r.w>0&&(r.d>.6||!r.neck))off.push(r);}
+  ok(off.length===0,'NP9: '+tag+'the lit tab sits straight under its section with the static neck on every page, '+JSON.stringify(off));
+  const fs=await pg.evaluate(()=>{const f=s=>{const e=[...document.querySelectorAll(s)].filter(x=>x.offsetParent)[0];return e?getComputedStyle(e).fontSize+'/'+getComputedStyle(e).fontWeight:null;};
+   const all=[...new Set([...document.querySelectorAll('#tabbar .tabtop .n')].filter(x=>x.offsetParent).map(e=>getComputedStyle(e).fontSize+'/'+getComputedStyle(e).fontWeight))];
+   return [f('#secbar .secb .sn'),f('#secbar .qkb .sn')].concat(all);});
+  ok(fs.every(v=>v==='13px/500'),'NP9: '+tag+'the words are the comp\'s, 13 px at 500, Quick with the rest, '+JSON.stringify(fs));
+  /* a press leaves no ring */
+  await pg.evaluate(()=>setTab(2)); await pg.waitForTimeout(900);
+  await pg.mouse.click(10,500);
+  const tb=await pg.evaluate(()=>{const e=[...document.querySelectorAll('#tabbar .tabtop')].filter(b=>b.offsetParent)[1];const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];});
+  await pg.mouse.click(tb[0],tb[1]); await pg.waitForTimeout(900);
+  const ring=await pg.evaluate(()=>{const e=document.activeElement;return e&&e.closest('.top')?getComputedStyle(e,'::after').display+'|'+getComputedStyle(e).outlineStyle:'none';});
+  ok(ring.split('|')[0]!=='block','NP10: '+tag+'no focus ring after a mouse press, '+ring);
+  await pg.keyboard.press('Tab');
+  const ring2=await pg.evaluate(()=>{const e=document.activeElement;return e?getComputedStyle(e,'::after').display:'';});
+  ok(ring2==='block','NP10: '+tag+'the ring shows for the keyboard, '+ring2);
+  /* the left column */
+  for(const [k,nm] of [[2,'the Field'],[3,'the Body']]){
+   const r=await pg.evaluate(async k=>{setTab(k);await new Promise(r=>setTimeout(r,900));const l=document.getElementById('lpanel').getBoundingClientRect(),s=document.getElementById('stage').getBoundingClientRect();return {l:Math.round(l.bottom),s:Math.round(s.bottom)};},k);
+   ok(r.l===r.s,'NP7: '+tag+nm+': the left column ends at '+r.l+', the stage at '+r.s);}
+  /* NP9: a repaint that changes nothing reads no layout (a spoken turn re-renders Story and calls sync) */
+  const lay=await pg.evaluate(async()=>{await new Promise(r=>setTimeout(r,900));let n=0;const P=Element.prototype,g=P.getBoundingClientRect,o=Object.getOwnPropertyDescriptor(HTMLElement.prototype,'offsetParent');
+   P.getBoundingClientRect=function(){n++;return g.call(this);};Object.defineProperty(HTMLElement.prototype,'offsetParent',{get(){n++;return o.get.call(this);},configurable:true});
+   try{tabLitPaint();tabLitPaint();}finally{P.getBoundingClientRect=g;Object.defineProperty(HTMLElement.prototype,'offsetParent',o);}
+   return {n,st:NavPour.state()};});
+  ok(lay.n===0,'NP9: '+tag+'a repaint with nothing changed reads no layout, '+lay.n+' reads, '+JSON.stringify(lay.st));
+  ok(errs.length===0,'NP: '+tag+'no page errors, '+JSON.stringify(errs));
+  await ctx.close();
+ }
+ const src=await (async()=>{const pg=await browser.newPage();await pg.goto(FILE,{timeout:90000});const r=await pg.evaluate(()=>({a:secPaint.toString(),b:tabLitPaint.toString(),n:Object.keys(NavPour)}));await pg.close();return r;})();
+ ok(/NavPour\.pre\(\)/.test(src.a)&&/NavPour\.sync\(\)/.test(src.a),'NP8: secPaint calls NavPour.pre and sync');
+ ok(/NavPour\.sync\(\)/.test(src.b),'NP8: tabLitPaint calls NavPour.sync');
+ /* NP11, NP12 (QA round 2, 20 December): Quick's keyboard ring is Quick's own,
+    and a section pressed mid-pour leaves no tab faded anywhere */
+ { const c=await browser.newContext({viewport:{width:1920,height:1080}});const q=await c.newPage();
+  await q.goto(FILE,{timeout:90000});try{await q.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:30000});}catch(e){}
+  await q.waitForTimeout(800);
+  await q.keyboard.press('Shift+Tab');
+  const ring=await q.evaluate(()=>{const k=document.querySelector('.top .qkb');if(!k)return {none:true};k.focus();
+   document.querySelector('.top').classList.add('navkbd');
+   const a=getComputedStyle(k,'::after'),b=k.getBoundingClientRect();return {w:parseFloat(a.width),own:b.width,fv:k.matches(':focus-visible')};});
+  ok(ring.none||(ring.fv&&Math.abs(ring.w-ring.own)<2),'NP11: Quick\'s keyboard ring is Quick\'s own width, '+JSON.stringify(ring));
+  const secs=await q.evaluate(()=>[...document.querySelectorAll('#secbar .secb')].filter(b=>b.offsetParent).map(b=>b.getAttribute('data-sec')));
+  const press=k=>q.evaluate(k=>document.querySelector('#secbar .secb[data-sec="'+k+'"]').click(),k);
+  let left=[];
+  for(const d of [160,220,300]){
+   for(let i=0;i+1<secs.length;i++){await press(secs[i]);await q.waitForTimeout(1300);await press(secs[i+1]);await q.waitForTimeout(d);await press(secs[(i+2)%secs.length]);await q.waitForTimeout(1500);
+    const f=await q.evaluate(()=>[...document.querySelectorAll('.top .tabtop')].filter(b=>b.style.opacity!==''||b.style.transform!=='').map(b=>b.getAttribute('data-tabk')+':'+b.style.opacity));
+    if(f.length)left.push(d+'ms '+secs[i+1]+'>'+secs[(i+2)%secs.length]+' '+f.join(','));}}
+  ok(left.length===0,'NP12: a section pressed 160 to 300 ms into a pour leaves no tab faded, '+JSON.stringify(left.slice(0,4)));
+  await c.close();}
+ /* NP10: below desktop the Pour draws nothing and adds no height (QA, 20 December: a 300 x 150 svg on phones) */
+ for(const [W,H] of [[1180,900],[900,900],[390,844]]){
+  const c=await browser.newContext({viewport:{width:W,height:H}});const q=await c.newPage();
+  await q.goto(FILE,{timeout:90000});try{await q.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:30000});}catch(e){}
+  await q.waitForTimeout(800);
+  const r=await q.evaluate(()=>{const s=document.querySelector('.navgoo-svg');const b=s?s.getBoundingClientRect():{width:0,height:0};return {disp:s?getComputedStyle(s).display:'none',w:b.width,h:b.height};});
+  ok(r.disp==='none'&&r.w===0&&r.h===0,'NP10: '+W+': the Pour draws nothing below desktop, '+JSON.stringify(r));
+  await c.close();}
+ { const c=await browser.newContext({viewport:{width:1920,height:1080}});const q=await c.newPage();
+  await q.goto(FILE,{timeout:90000});try{await q.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:30000});}catch(e){}
+  await q.waitForTimeout(800);await q.setViewportSize({width:1000,height:900});await q.waitForTimeout(600);
+  const r=await q.evaluate(()=>{const s=document.querySelector('.navgoo-svg');return {disp:getComputedStyle(s).display,h:s.getBoundingClientRect().height,faded:[...document.querySelectorAll('#tabbar .tabtop')].filter(b=>b.style.opacity!==''||b.style.transform!=='').length};});
+  ok(r.disp==='none'&&r.h===0&&r.faded===0,'NP10: desktop shrunk to 1000 leaves no drawing and no faded tab, '+JSON.stringify(r));
+  await c.close();}
+ await browser.close();
+ console.log('\n===== '+P+' passed, '+F+' failed =====');
+ process.exit(F?1:0);
+})().catch(e=>{console.error(e);process.exit(2);});
+

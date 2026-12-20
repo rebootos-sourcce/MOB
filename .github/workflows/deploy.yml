@@ -512,6 +512,7 @@ jobs:
           - { gate: protocol, timeout: 20, command: node tests/protocol.js }
           - { gate: achclimb, timeout: 20, command: node tests/achclimb.js }
           - { gate: fieldwash, timeout: 20, command: node tests/fieldwash.js }
+          - { gate: navpour, timeout: 20, command: node tests/navpour.js }
           - { gate: achievements, timeout: 20, command: node tests/achievements.js }
           # wire-auric-field, 11 December: the painted aura follows auricField().
           # Red on main until the wiring PR lands; merge this with or after it.
@@ -570,10 +571,13 @@ jobs:
           - { gate: voicesend, timeout: 20, command: node tests/voicesend.js }
           # PROMOTED 20 December from gates-report: the lighting menu on top of
           # every surface at 1600 and 390 (tests/lightmenu.js, added 18 November).
-          # A header change on design-nav-1 failed it 1217 times at phone width
-          # with every day gate green, and it never ran at night either, because
-          # the nightly build had been crashing since 18 December. Here a header
-          # or menu change that covers the menus is red on its own pull request.
+          # On 18 November, in Glass white, the bar's backdrop-filter made the
+          # open menu paint under the Dashboard. A header change on design-nav-1
+          # failed it 1217 times at phone width with every day gate green, and
+          # it never ran at night either, because the nightly build had been
+          # crashing since 8 December (first failing run 47950158793, last good
+          # nightly 6 December, run 47687786172). Here a header or menu change
+          # that covers the menus is red on its own pull request.
           - { gate: lightmenu, timeout: 20, command: node tests/lightmenu.js }
     steps:
       - uses: actions/checkout@v4
