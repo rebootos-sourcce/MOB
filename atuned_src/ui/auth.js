@@ -1104,6 +1104,9 @@ function authCheck(){
       second request */
    authPlanBack(back,r.body.billing);
    authPlanArm();
+   /* after the server has said yes to this session, never before: a dead
+      session asking for the test checkout would only earn a sign out */
+   authPayTestGo();
    profileSyncStart();
    return 'ok';}
   if(r.status===401){
@@ -1131,16 +1134,55 @@ function authCheck(){
    Signed out answers locally, the same reason authSignOut answers locally when there is
    nothing to sign out of: a request the server would refuse anyway, for lack of a session to
    open one for, is a request this file does not need to send to get the same answer. */
-function authPlanCheckout(tier){
+function authPlanCheckout(tier,test){
  var s=authSession();
  if(!s)return Promise.resolve({ok:false,
   say:'Sign in first. The plan is read from your record, and billing lives behind sign in.'});
- return authCall('POST','/v1/billing/checkout',{tier:tier},s.token).then(function(r){
-  if(!r.ok)return {ok:false, say:authWhy(r,'checkout')};
+ return authCall('POST','/v1/billing/checkout',test===true?{tier:tier,test:true}:{tier:tier},s.token).then(function(r){
+  if(!r.ok)return {ok:false, status:r.status, say:authWhy(r,'checkout')};
   var url=r.body&&r.body.url;
   if(typeof url!=='string'||!url)
    return {ok:false, say:'The server answered without a checkout page. Nothing has changed.'};
   return {ok:true, url:url};});}
+/* THE OWNER'S 50 CENT TEST CHECKOUT, 20 December. He asked to prove live
+   Stripe end to end with the smallest charge Stripe takes, then refund it,
+   through a hidden link and not a button: atuned.html#paytest, opened while
+   signed in. The server decides who may (reboot-os stripe.js,
+   testCheckoutAllowed: one account email and a test price, both in its
+   wrangler.toml), so nothing here names him and nothing here is a secret.
+
+   NOTHING IS DRAWN AND NOTHING IS SAID TO ANYBODY ELSE. No control, no line,
+   no caption, so tests/nocaption.js has nothing new to read. Signed out, the
+   hash is taken off and nothing happens. Signed in as anybody but him, the
+   server answers 403 and that is swallowed here, because a status line would
+   tell a stranger the door exists. Any other refusal is his, and is said in
+   the server's words through the same authWhy every checkout uses: a plan
+   already paid for (409) or billing switched off (503) is what he needs to
+   read to know why the test did not open.
+
+   Taken off the address at load, the way reset= is above, so a reload or a
+   shared address never opens a second checkout. The hash is matched whole,
+   so #r= and #prac= links never come near it. */
+var AUTH_PAYTEST=false;
+function authPayTestTake(){
+ try{
+  if(String(location.hash||'')!=='#paytest')return false;
+  history.replaceState(history.state,'',location.pathname+location.search); }
+ catch(e){ return false; }
+ return true;}
+function authPayTestGo(){
+ if(!AUTH_PAYTEST)return;
+ AUTH_PAYTEST=false;
+ if(!authSession())return;
+ authPlanCheckout('one',true).then(function(r){
+  if(!r.ok){ if(r.status!==403)status(r.say,'fail'); return; }
+  try{ location.href=r.url; }
+  catch(e){ status('Could not open the checkout page. Nothing has changed.','fail'); }});}
+AUTH_PAYTEST=authPayTestTake();
+/* typed into the bar of a page already open, which fires no boot check, so
+   the session is the one this visit already holds */
+if(typeof addEventListener==='function')
+ addEventListener('hashchange',function(){ if(authPayTestTake()){ AUTH_PAYTEST=true; authPayTestGo(); } });
 /* THE VOICE, one line of OpenAI audio from the reboot-os Worker's
    POST /v1/voice/synthesize, which asks OpenAI with a key that lives only
    on the server. D17 in QUESTIONS.md is why it goes this way round: a key in
