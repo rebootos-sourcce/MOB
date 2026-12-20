@@ -3609,16 +3609,16 @@ function avAiNow(st){
  for(var j=0;j<BANDS.length;j++){var b=BANDS[(start+j)%BANDS.length], a=avAiAt(b); if(a)return a;}
  return null;}
 function avAiHTML(st){
- var a=avAiNow(st), mk=(typeof srcMark==='function')?srcMark('Source AI asks this. It is a question, never a reading.'):'';
- var head=function(x){return '<div class="avai-hd">'+mk+'<b>Source AI</b>'+(x||'')+'</div>';};
- if(!a)return '<section class="av-card avai" aria-label="Source AI">'+head()
+ var a=avAiNow(st), mk=(typeof srcMark==='function')?srcMark('SeaQ asks this. It is a question, never a reading.'):'';
+ var head=function(x){return '<div class="avai-hd">'+mk+'<b>SeaQ</b>'+(x||'')+'</div>';};
+ if(!a)return '<section class="av-card avai" aria-label="SeaQ">'+head()
   +((typeof srcLineOk==='function'&&srcLineOk(AV_AI_DONE,{kind:'talk', text:'', ledger:null, target:null}))?'<p class="avai-q src-ai">'+esc(AV_AI_DONE)+'</p>':'')+'</section>';
  var A=AV_OF[a.b];
- return '<section class="av-card avai" aria-label="Source AI" style="--c:'+seatCol(a.b)+'">'
+ return '<section class="av-card avai" aria-label="SeaQ" style="--c:'+seatCol(a.b)+'">'
   +head('<span class="avai-half"><span class="avai-ic" aria-hidden="true">'+avSvg(AV_IC[A.k])+'</span>'
   +esc(AV_AI_HALF[a.i]||'')+', at '+esc(A.nm)+'</span>')
   +'<p class="avai-q src-ai" data-avaiq="'+a.b+'|'+a.i+'">'+esc(a.q)+'</p>'
-  +'<textarea class="avai-in" data-avaiin rows="1" maxlength="400" spellcheck="false" aria-label="Your answer to Source AI"></textarea>'
+  +'<textarea class="avai-in" data-avaiin rows="1" maxlength="400" spellcheck="false" aria-label="Your answer to SeaQ"></textarea>'
   +'<div class="av-act avai-act"><button type="button" class="btn pri" data-avaisay="'+a.b+'|'+a.i+'">Answer</button>'
   +'<button type="button" class="btn" data-avaiskip="'+a.b+'|'+a.i+'">Pass</button></div></section>';}
 /* an answer, or a pass, moves the corner on: the next question at this
