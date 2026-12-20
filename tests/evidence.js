@@ -534,6 +534,20 @@ g('SK13 · what the microphone may hand in, three more acts, a short leash for v
  const M='You said “afraid”. My guess is it sits at the base of your spine.';
  ok(!srcEcho('Afraid, afraid, afraid.',M)&&!srcEcho('afraid afraid afraid afraid',M)&&srcEcho('afraid my guess is it sits',M)&&srcEcho('my guess is it sits at the base',M),
   'a word said over and over is not an echo of a line that said it once, and a real run of the line still is');
+ /* 20 December: the person's own words, said back to them by the line, are still theirs when they say them
+    again. Every device line restates the last turn, so "I wanted to say no" scored four of its five words
+    against "You wanted to say no, but you said yes." and was dropped as Source AI's voice, silently, inside
+    the window after she spoke. Fails on the srcEcho from before this date, which had no idea which of the
+    line's words were the person's. */
+ const S1='You wanted to say no, but you said yes.', T1='I wanted to say no but I said yes';
+ const S2='You felt frustrated about the inspection. When someone gets under your skin, how long does it take you to settle?', T2='I felt frustrated about the inspection';
+ ok(!srcEcho('I wanted to say no',S1,T1)&&!srcEcho('frustrated about the inspection',S2,T2)&&!srcEcho('the inspection',S2,T2)&&!srcEcho('wanted to say no',S1,T1),
+  'what the person said, said again after the line said it back, is the person and is never dropped as its echo');
+ /* and the protection it is there for stays: what the line added of its own, picked up by the microphone, is
+    still its echo, with the person's last turn known or not */
+ ok(srcEcho('how long does it take',S2,T2)&&srcEcho('when someone gets under your skin',S2,T2)&&srcEcho('you felt frustrated about the inspection',S2,T2)&&
+    srcEcho('you wanted to say no but you said yes',S1,T1)&&srcEcho('but you said yes',S1,T1)&&srcEcho('I wanted to say no',S1)&&srcEcho('frustrated about the inspection',S2),
+  'Source AI\'s own words, back through the microphone, are still its echo, and with no last turn known the rule is as before');
  /* three acts */
  ok(a('You keep repeating yourself.')==='complain'&&a('You already asked me that')==='complain'&&a('you just said that')==='complain'&&a('stop repeating')==='complain',
   'a complaint that it repeats is heard');

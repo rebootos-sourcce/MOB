@@ -3954,7 +3954,7 @@ var SRC_GOOD_SAID={};
    nothing added. The owner's rulings of that day: natural but guided, a
    light touch, never hammering, and the person keeps control. So a plain
    say-back may carry one short question from this list, at most once every
-   three replies, never after a reply that asked, never twice the same in a
+   two replies since 20 December (below), never after a reply that asked, never twice the same in a
    conversation, never on a talk act, a vent, Move on, a safety turn or with
    questions off, and never again once the person has pulled away (a no, a
    pass, "I don't know", a short shrug, srcLineDeclined). Every joined line
@@ -3980,11 +3980,17 @@ function srcCuriousIn(q,turn,said,talk,row,quiet){
     read as a question already asked */
  var lastMe=-1; SRC_CHAT.forEach(function(x,i){if(x.w==='me')lastMe=i;});
  var prev=SRC_CHAT.filter(function(x,i){return x.w==='src'&&x!==row&&i<lastMe;});
- if(prev.slice(-2).some(function(x){return /\?/.test(x.q||'');}))return q;
+ /* ONE TURN IN TWO, 20 December, where it was one in three and never
+    within two replies of a question: on the frozen cohort three replies of
+    fifty one asked anything, and the owner's complaint is a CQ that only
+    says him back to himself. Still never straight after a reply that asked,
+    still once each in a conversation, still from this fixed list only, and
+    still dropped the moment he pulls away. */
+ if(prev.slice(-1).some(function(x){return /\?/.test(x.q||'');}))return q;
  /* once the Space has been said every turn after it is listened to */
  if(prev.some(function(x){return x.q===SRC_SPACE;}))return q;
  var asked=prev.filter(function(x){return SRC_CURIOUS.some(function(c){return (x.q||'').indexOf(c)>=0;});}).length;
- if(me.length<3*(asked+1))return q;
+ if(me.length<2*(asked+1))return q;
  /* a no said back is left as it is; the question fits the tense of what was said */
  if(/\b(?:not|never|no longer|don’t|doesn’t|didn’t|won’t|can’t|isn’t|wasn’t)\b/i.test(q))return q;
  var past=/\b(?:was|were|did|had|went|got|told|said|\w{2,}ed)\b/i.test(q);
@@ -5247,6 +5253,34 @@ function srcPeerStanceSay(t){
   .replace(/\bI\b/g,'you').replace(/(^|\s)i(?=\s)/g,'$1you').replace(/'/g,'’');
  return s.charAt(0).toUpperCase()+s.slice(1)+'.';
 }
+/* NEVER A BARE "YEAH." TO A TURN THAT SAID SOMETHING, 20 December. Every
+   composer above keys off a closed set of verbs and frames, so "I wanted to
+   repair the clock.", "I wanted to say no." and "Now I feel excited about
+   the exhibition." matched none of them and were answered "Yeah.", ten of
+   the fifty one replies in tools/talkbase.js's frozen cohort, which is the
+   owner's "it misses what I say" in its plainest form. This is the last
+   listener before the acknowledgement pool: the turn itself, moved to the
+   second person by srcPeerStanceSay and nothing else, so "You wanted to say
+   no." Where flipping the person would change what the line means it is
+   quoted instead, word for word: a self description on a copula ("I'm
+   worthless" said back as "You're worthless." reads as agreeing, the reason
+   srcPeerStance keeps its own closed lists), anything addressed to "you" or
+   "we", and any sentence that does not start with the person. A question, a
+   quote mark, a line over sixteen words or a safety turn gets nothing here,
+   and the caller still reads the line through srcVetSay and srcLineOk, so
+   every point a said line answers to holds exactly as before. */
+var SRC_PLAIN_MAXW=16;
+function srcPeerPlain(text){
+ var raw=String(text||'').trim().replace(/[.!]+$/,'').replace(/\s+/g,' ');
+ if(!raw||/["“”‘\n\r?:;]/.test(raw)||srcSafe(raw))return '';
+ if(raw.split(' ').length>SRC_PLAIN_MAXW)return '';
+ var t=raw.replace(/^(?:(?:so|well|okay|ok|and|actually|honestly|anyway|um|uh),? )+/i,'').replace(/’/g,"'");
+ if(!t)return '';
+ var quote='I hear you: “'+raw.replace(/'/g,'’')+'”.';
+ if(/\b(?:you|your|yours|yourself|we|us|our|ours)\b/i.test(t))return quote;
+ if(!/^(?:(?:now|then|but|and) )?I\b/i.test(t))return quote;
+ if(/\bI(?:'m| am| was)\s+(?!\w+ing\b)/i.test(t))return quote;
+ return srcPeerStanceSay(t);}
 function srcPeerWhole(text,prior,quiet){
  var raw=String(text||'').trim().replace(/\.$/,'');
  if(!raw||raw.length>180||/["“”‘\n?!:;]/.test(raw))return '';
@@ -5712,6 +5746,11 @@ function srcHeardLines(noAsk){
  if(sp&&!done.some(function(r){return r.sp===key;})){
   var line=srcMirror(srcQuote([sp.words]));
   if(srcVetSay(line,{text:t,ledger:evLedger(t,[],{})},null).ok)out.push(line);}
+ /* and failing every listener above, the turn itself said back, so the
+    acknowledgement pool is never the whole answer to words (srcPeerPlain) */
+ var plain=!out.length&&t?srcPeerPlain(t):'', plainKey=plain?'plain|'+plain.toLowerCase():'';
+ if(plain&&!done.some(function(r){return r.sp===plainKey;})&&srcVetSay(plain,{text:t,ledger:evLedger(t,[],{})},null).ok)
+  return {lines:[plain].concat(SRC_HEARD),sp:plainKey};
  var pool=SRC_HEARD.slice();
  return {lines:out.concat(pool), sp:out.length?key:''};}
 /* A TURN THAT IS ABOUT THE CONVERSATION, round SK, read by srcIntent in
@@ -9122,7 +9161,11 @@ function srcMicDoor(v){
  if(srcSafe(t))return true;
  if(srcNoise(t))return false;
  var line=SRC_VOICE.said;
- if(line&&(!SRC_VOICE.endAt||performance.now()-SRC_VOICE.endAt<SRC_ECHO_MS)&&srcEcho(t,line))return false;
+ /* the person's own last turn goes in with the line, 20 December: the
+    line says it back, and their saying it again is theirs (srcEcho) */
+ var me='';
+ for(var i=SRC_CHAT.length-1;i>=0;i--)if(SRC_CHAT[i].w==='me'){me=SRC_CHAT[i].t||'';break;}
+ if(line&&(!SRC_VOICE.endAt||performance.now()-SRC_VOICE.endAt<SRC_ECHO_MS)&&srcEcho(t,line,me))return false;
  return true;}
 function stHush(on){
  if(on){ clearTimeout(SRC_VOICE.tail); SRC_VOICE.tail=0;

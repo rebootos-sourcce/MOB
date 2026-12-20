@@ -38667,11 +38667,22 @@ function srcNoise(text){
  var ws=s.split(' ');
  if(ws.length>SRC_NOISE_MAX)return false;
  return ws.every(function(w){return SRC_NOISE.indexOf(w)>=0;});}
-function srcEcho(text,line){
- var a=normMap(String(text||'')).s.trim(), b=normMap(String(line||'')).s.trim();
+/* THE WORDS THE LINE TOOK FROM THE PERSON ARE STILL THEIRS, 20 December.
+   Every device line says the last turn back, so this asked "is it mostly the
+   line's words" of a person repeating themselves and answered yes: "I
+   wanted to say no" scored four in five against "You wanted to say no, but
+   you said yes." and was dropped, silently, inside the window after she
+   spoke, which is one of the owner's "it misses what I say". mine is the
+   person's own last turn, optional, read by srcMicDoor (ui/storyui.js). A
+   run of the line that is also a run of theirs is not its echo, and each
+   word they said is taken off the line's count before the four in five is
+   asked, so what the line added of its own, "you felt", "how long does it
+   take", is still caught. Without mine the rule is exactly as before. */
+function srcEcho(text,line,mine){
+ var a=normMap(String(text||'')).s.trim(), b=normMap(String(line||'')).s.trim(), m=normMap(String(mine||'')).s.trim();
  if(!a||!b)return false;
  var aw=a.split(' '), bw=b.split(' ');
- if(aw.length>=2&&(' '+b+' ').indexOf(' '+a+' ')>=0)return true;
+ if(aw.length>=2&&(' '+b+' ').indexOf(' '+a+' ')>=0&&!(m&&(' '+m+' ').indexOf(' '+a+' ')>=0))return true;
  if(aw.length<3)return false;
  /* A WORD IS MATCHED NO MORE TIMES THAN THE LINE SAYS IT, 4 December. This
     counted a word as the line's every time it appeared in what was heard,
@@ -38686,6 +38697,7 @@ function srcEcho(text,line){
     matched. A person saying their own word over and over is theirs. */
  var left={}, n=0;
  bw.forEach(function(w){left[w]=(left[w]||0)+1;});
+ if(m)m.split(' ').forEach(function(w){if(left[w]>0)left[w]--;});
  aw.forEach(function(w){if(left[w]>0){left[w]--; n++;}});
  return n/aw.length>=0.8;}
 /* ============================================================
