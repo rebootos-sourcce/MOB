@@ -27,6 +27,7 @@ else may.
     ./atuned_src/BUILD-engine.sh       and asserts the engine is host free
     node tests/engine.js               headless, and fast
     node tests/insightread.js          headless, the Insight reading's traces
+    node tests/cascade.js              headless, the selection is the parent, children only go down
     node tests/functional.js           real Chromium
     node tests/collide.js              no overlapping nameplates
     node tests/design.js               the look, held to its floors
