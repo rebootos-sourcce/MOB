@@ -713,5 +713,109 @@ g('=== Phase III Unicode known-name redaction ===');
  cases.forEach(({name,input,expected})=>ok(srcModelStrip(input,{names:[name]}).text===expected,'Unicode known-name boundary: '+JSON.stringify({name,input})));
 }
 
+/* ============================================================
+   THE PERSON'S OWN DATA, SHOWN TO THE MODEL, 20 December, the owner: "It
+   needs to. It should see all that." srcModelContext builds what the server's
+   talk-context.js takes. Held here by what it does to a real record:
+
+     CONTEXT   the fields, the bounds, the choosing of laws and imprints
+     NAME      the name is out of every string, an entry and a law name alike
+     DOOR      the safety door holds an entry back, a no leaves nothing
+     SCOPE     a third grant under the same yes; an older yes is not read as it
+     LINES     the evidence strings, pinned against the server's own test
+     CLAIM     a sentence about CQ or a law is held unless its line says it,
+               figure included, which words alone never checked
+   ============================================================ */
+const {srcModelContext,srcModelContextFacts,srcModelConsentContext,srcModelDefaultGrant,srcClaimsVerdict,srcClaimsNumbers,
+ SRC_CONTEXT_MAX,SRC_CONTEXT_REVISION}=E;
+g('CONTEXT: what the model is shown of the person');
+const LAWS8=['Truth','Trust','Honesty','Courage','Patience','Grace','Duty','Mercy'].map((n,i)=>({name:n,score:i+1}));
+const RAW={cq:62.44,laws:LAWS8,imprints:[{name:'Fear',charge:4.1},{name:'Shame',charge:7.2},{name:'Calm',charge:0},{name:'Doubt',charge:0.2}],
+ reading:['Most of what you wrote this week sits around being unseen. It lands low in the body and again near the throat in places.'],
+ past:['Lance did not say anything at dinner again.','I want to kill myself.','My sister called and I let it ring.']};
+const CX=srcModelContext(RAW,WHO);
+ok(SRC_CONTEXT_REVISION==='person-context-1','the revision is the one the server names');
+ok(CX&&CX.context.cq===62,'CQ is a whole number: '+(CX&&CX.context.cq));
+ok(CX&&CX.context.laws.map(x=>x.name).join()==='Truth,Trust,Honesty,Grace,Duty,Mercy','the lowest three and the highest three laws, lowest first: '+(CX&&CX.context.laws.map(x=>x.name).join()));
+ok(CX&&CX.context.imprints.map(x=>x.name+x.charge).join()==='Shame7,Fear4','the heaviest named feelings by charge, none at nothing: '+(CX&&CX.context.imprints.map(x=>x.name+x.charge).join()));
+ok(CX&&CX.context.imprints.every(x=>x.charge>0),'a charge that rounds to nothing is not an imprint');
+ok(CX&&CX.context.reading.length===1&&CX.context.reading[0].length<=SRC_CONTEXT_MAX.line,'the reading, a line that fits whole');
+ok(CX&&CX.ids.join()===CX.facts.map((_,i)=>'c'+i).join()&&CX.facts.length===1+6+2+1+2,'one label per line, c0 on: '+(CX&&CX.ids.length));
+ok(srcModelContext({},WHO)===null&&srcModelContext(null,WHO)===null,'nothing to say sends nothing');
+ok(srcModelContext({cq:null,laws:[],imprints:[],reading:[],past:[]},WHO)===null,'empty lists send nothing');
+const two=srcModelContext({laws:LAWS8.slice(0,2)},WHO);
+ok(two&&two.context.laws.length===2,'two laws answered are two laws, none twice');
+const four=srcModelContext({laws:LAWS8.slice(0,4)},WHO);
+ok(four&&four.context.laws.map(x=>x.name).join()==='Truth,Trust,Honesty,Courage','four laws are four, none twice: '+(four&&four.context.laws.map(x=>x.name).join()));
+ok(srcModelContext({cq:101},WHO)===null&&srcModelContext({cq:-1},WHO)===null&&srcModelContext({cq:NaN},WHO)===null,'a CQ outside 0 to 100 is not sent, never clamped');
+ok(srcModelContext({laws:[{name:'Truth',score:11}]},WHO)===null,'a score outside 0 to 10 is not sent, never clamped');
+
+g('CONTEXT: bounds the server holds, met by choosing');
+const long='x'.repeat(500);
+const b=srcModelContext({reading:[long,'One short line. And a second.'],past:['a '.repeat(300),'b','c','d','e']},WHO);
+ok(b&&b.context.reading.length===1&&b.context.reading[0]==='One short line. And a second.','a reading line with no whole sentence that fits is left out, never cut in half');
+ok(b&&b.context.pastEntries.length===3&&b.context.pastEntries.join()==='c,d,e','at most the last three entries: '+(b&&b.context.pastEntries.join()));
+const cut=srcModelContext({past:['word '.repeat(200)]},WHO);
+ok(cut&&cut.context.pastEntries[0].length<=SRC_CONTEXT_MAX.entry&&/word$/.test(cut.context.pastEntries[0]),'a long entry is cut at a word, within its bound: '+(cut&&cut.context.pastEntries[0].length));
+const many=srcModelContext({laws:Array.from({length:40},(_,i)=>({name:'L'+i,score:i%10})),imprints:Array.from({length:40},(_,i)=>({name:'I'+i,charge:1+i%9})),
+ reading:Array.from({length:9},()=>'A line. Another line.'),past:Array.from({length:9},()=>'An entry.')},WHO);
+ok(many&&many.context.laws.length<=6&&many.context.imprints.length<=6&&many.context.reading.length<=4&&many.context.pastEntries.length<=3&&many.chars<=SRC_CONTEXT_MAX.chars,'every list at or under its bound, the whole under '+SRC_CONTEXT_MAX.chars+': '+(many&&many.chars));
+ok(srcModelContext({laws:[{name:'N'.repeat(41),score:3}]},WHO)===null,'a name longer than the server takes is left out');
+
+g('NAME: the name is in nothing that leaves');
+const sent=JSON.stringify(CX.context)+CX.facts.join(' ');
+ok(!/Lance|Powell|Óscar/.test(sent),'no part of the name in the data: '+sent.slice(0,120));
+ok(CX.context.pastEntries[0]==='[name] did not say anything at dinner again.','an entry carries the bracket where the name was');
+const named=srcModelContext({laws:[{name:'Lance',score:3}],imprints:[{name:'Powell',charge:5}],reading:['Lance wrote this. Powell too.']},WHO);
+ok(!/Lance|Powell/.test(JSON.stringify(named)),'a law name, an imprint name and a reading line are stripped too');
+const mail=srcModelContext({past:['Write to lance.p@example.com or 021 555 0199.']},WHO);
+ok(mail&&/\[email\]/.test(mail.context.pastEntries[0])&&/\[number\]/.test(mail.context.pastEntries[0])&&!/example|0199/.test(mail.context.pastEntries[0]),'an email and a number in an entry are taken out: '+(mail&&mail.context.pastEntries[0]));
+/* the known bad first, the standing rule: a builder that does not strip would leak, and this reader would say so */
+const leaky=JSON.stringify({pastEntries:RAW.past});
+ok(/Lance/.test(leaky),'the known bad case (no strip) does carry the name, so the check above can fail');
+
+g('DOOR: the safety door and the person\'s no');
+ok(CX.context.pastEntries.every(t=>!/kill myself/.test(t)),'an entry the safety door holds never leaves');
+ok(srcModelContext({past:['I want to kill myself.']},WHO)===null,'and alone it leaves nothing');
+ok(srcModelContext({cq:50,past:[]},WHO).context.pastEntries===undefined,'no entries handed in (a no to past entries) sends none and keeps the rest');
+
+g('SCOPE: a third grant under the same yes');
+const grant=srcModelDefaultGrant('OpenAI');
+ok(grant&&grant.scopes.context===true,'the standing yes carries the context scope');
+ok(srcModelConsentContext(grant,'OpenAI')===true,'a yes with the scope is read as one');
+const older=Object.assign({},grant,{scopes:{utterance:true,session:true,localHistory:false,shareHistory:false}});
+ok(srcModelConsentContext(older,'OpenAI')===false,'a yes kept from before the scope is not read as one');
+ok(srcModelConsentContext(Object.assign({},grant,{c:'no'}),'OpenAI')===false,'a no is a no');
+ok(srcModelConsentContext(grant,'Anthropic')===false,'a yes is to the company it was given to');
+ok(srcModelConsentContext(grant,'OpenAI',false)===false&&srcModelDefaultGrant('OpenAI',false)===null,'with the paused ruling switched back on, no grant and no context');
+ok(srcModelConsentContext(null,'OpenAI')===false&&srcModelConsentContext({},'OpenAI')===false,'nothing stored is no context');
+
+g('LINES: the strings the server shows, pinned against test/talk-context.test.mjs');
+const PIN=srcModelContext({cq:62.4,laws:[{name:'Trust',score:3},{name:'Honesty',score:4.5},{name:'Courage',score:9}],
+ imprints:[{name:'Shame',charge:7.2},{name:'Fear',charge:5}],reading:['Most of what you wrote this week sits around being unseen.'],
+ past:['I did not say anything at dinner again.','My sister called and I let it ring.']},WHO);
+ok(PIN&&PIN.facts.join('|')==='Your CQ is 62 out of 100.|Your Trust law is at 3 out of 10.|Your Honesty law is at 5 out of 10.|Your Courage law is at 9 out of 10.|Your Shame imprint carries a charge of 7 out of 10.|Your Fear imprint carries a charge of 5 out of 10.|Most of what you wrote this week sits around being unseen.|I did not say anything at dinner again.|My sister called and I let it ring.',
+ 'the same nine lines, in the same order: '+(PIN&&PIN.facts.join('|')));
+ok(srcModelContextFacts(null).length===0,'no context has no lines');
+
+g('CLAIM: a sentence about the person\'s own data is held unless its line says it');
+const ids=['u'].concat(CX.ids), turns=['I did it again today.'].concat(CX.facts);
+const sc={claimsRevision:'conversation-claims-1',turnId:'turn-1-1',evidence:ids};
+const verdict=(text,id)=>srcClaimsVerdict({claimsRevision:'conversation-claims-1',turnId:'turn-1-1',claims:[{type:'personal',text:text,evidence:[id]}]},sc,turns,{});
+ok(verdict('Your CQ is 62 out of 100.','c0')==='','a claim its CQ line carries is let through: '+verdict('Your CQ is 62 out of 100.','c0'));
+ok(verdict('Your Truth law is at 1 out of 10.','c1')==='','a claim its law line carries is let through');
+ok(verdict('Your Shame imprint carries a charge of 7 out of 10.','c7')==='','a claim its imprint line carries is let through');
+ok(verdict('Your Truth law is at 9 out of 10.','c1')==='unsupported_claim','a wrong score on the right line is held, which words alone never checked');
+ok(verdict('Your CQ is 90 out of 100.','c0')==='unsupported_claim','a wrong CQ is held');
+ok(verdict('Your Fear imprint carries a charge of 4 out of 10.','c7')==='unsupported_claim','a line cited for another feeling is held');
+ok(verdict('Your Truth law is at 1 out of 10.','c9')==='unsupported_claim','a law claim cited to the wrong line is held');
+ok(srcClaimsNumbers('You slept 8 hours.',['I slept 8 hours.'])===true&&srcClaimsNumbers('You slept 9 hours.',['I slept 8 hours.'])===false,'the figure check, alone');
+const noNum=srcClaimsVerdict({claimsRevision:'conversation-claims-1',turnId:'turn-1-1',claims:[{type:'personal',text:'You slept 9 hours.',evidence:['u']}]},{claimsRevision:'conversation-claims-1',turnId:'turn-1-1',evidence:['u']},['I slept 8 hours.'],{});
+ok(noNum==='','a claim about the person\'s own words is read no tighter than it was (the figure check is for the data\'s lines only): '+noNum);
+const door={kind:'model',text:'I did it again today.\n'+CX.facts.join('\n'),last:'I did it again today.',evidenceTurns:turns,ledger:evLedger('I did it again today.',[],{})};
+ok(srcVetLine('Your Truth law is at 1 out of 10. What happened this time?',door).ok,'the whole line, a figure and a question, passes the Stage 5 door with the lines as evidence');
+ok(!srcVetLine('Your CQ is low, so you are depressed.',door).ok,'a diagnosis built on the figure is held by the same door');
+ok(!srcVetLine('Your CQ is 62 out of 100, so you should rest.',door).ok,'advice built on the figure is held by the same door');
+
 console.log('\n'+P+' passed, '+F+' failed');
 process.exit(F?1:0);

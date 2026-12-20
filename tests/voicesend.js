@@ -141,6 +141,29 @@ const leak = t => new RegExp(NAME + '|' + LAST + '|' + EARLIER, 'i').test(String
   ok(/function srcVoiceOwn/.test(html) && calls.length === 0,
     'no spoken call in the build hands a history grant to the voice' + (calls.length ? ': ' + calls.map(c => c.slice(0, 60)).join(' | ') : ''));
 
+  /* THE WRITTEN REPLY IS SHOWN THE PERSON'S OWN DATA, 20 December (the owner:
+     "It needs to. It should see all that."), and the NAME is the separate
+     ruling that did not move. srcModelContextNow is what srcModelAsk hands to
+     the route: built here from a person whose own name sits inside an earlier
+     entry, a law answer and a named feeling, it must carry the earlier entry
+     (that is the order) and not the name, and nothing of it may reach the
+     voice route, which this file keeps every body of. */
+  g('CONTEXT · the data a written reply is shown carries the entry and not the name, and rides no voice body');
+  const made = await pg.evaluate(([n, l, e]) => {
+    CURP.story = CURP.story || { entries: [] }; CURP.story.entries = CURP.story.entries || [];
+    CURP.story.entries.push({ t: '2026-12-01T10:00:00.000Z', text: n + ' told ' + l + ' about ' + e + ' at dinner.' });
+    SINAMES.slice(0, 8).forEach((nm, i) => { CURP.laws = CURP.laws || {}; CURP.laws[nm] = i + 1; S.law[nm] = i + 1; });
+    srcHistorySync();
+    const c = srcModelContextNow(srcModelWho(CURP, authSession()));
+    return c && { facts: c.facts, cq: c.context.cq, past: c.context.pastEntries || [], laws: (c.context.laws || []).length };
+  }, [NAME, LAST, EARLIER]);
+  ok(made && made.laws === 6 && typeof made.cq === 'number', 'the page builds the data from its own record: ' + JSON.stringify(made && { cq: made.cq, laws: made.laws }));
+  ok(made && made.past.some(t => new RegExp(EARLIER).test(t)), 'the earlier entry is in what the reply is shown, which is the order');
+  ok(made && !new RegExp(NAME + '|' + LAST, 'i').test(JSON.stringify(made)), 'and the name is in none of it: ' + JSON.stringify(made && made.past));
+  ok(made && made.past.some(t => /\[name\]/.test(t)), 'the bracket stands where the name was');
+  ok(sent.every(s => !/Brackenmoor|\bCQ\b|\blaw is at\b/.test(JSON.stringify(s.body))), 'no voice body carries the data');
+  await pg.evaluate(() => { CURP.story.entries.pop(); srcHistorySync(); });
+
   g('EVERY BODY · nothing the page sent this run carried the name or the earlier entry');
   ok(sent.every(s => !leak(s.body && s.body.text)), 'checked every body kept since the opener');
   ok(errs.length === 0, 'no page error' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));

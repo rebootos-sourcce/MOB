@@ -578,7 +578,8 @@ function accPrivacy(){
    +'What you answered is not sent. A sign in sends your email and password and '
    +'joins those marks to your account. What you say or type to SeaQ in Talk goes '
    +'through our server to OpenAI, which writes her reply, with your name taken out '
-   +'first. Feedback, dictation, the voice that reads '
+   +'first. So do your CQ, laws, imprints, reading and recent entries, which OpenAI '
+   +'keeps for up to its stated retention. Feedback, dictation, the voice that reads '
    +'a release, payment and Keep my record on my account each say what they '
    +'send where you use them.');
  /* THE FULL PAGES, beside the short version above. A row is the action row
@@ -596,7 +597,7 @@ function accPrivacy(){
     turned off, or on, here. Off until the person says yes, ruling 262. */
  h+=accGroup('This device',
    accTog('Use my past entries to connect patterns','acpast',typeof srcPastOn==='function'&&srcPastOn(),'',null,
-    'Source AI may link what you say now to your earlier entries on this device. '+(SRC_TALK_MODEL_ENABLED?'On until you turn it off.':'Off until you turn it on.'))
+    'Source AI may link what you say now to your earlier entries on this device. '+(SRC_TALK_MODEL_ENABLED?'Your last three entries also go to OpenAI with each reply while this is on. On until you turn it off.':'Off until you turn it on.'))
    +accRow('Snapshots on file',snaps,{num:true})
    +accRow('Storage',STORE_BOUND?'writing':'blocked'),
    STORE_BOUND?'If a save fails, it tells you.'

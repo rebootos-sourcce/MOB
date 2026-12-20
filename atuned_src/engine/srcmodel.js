@@ -294,16 +294,19 @@ function srcModelBudget(month,left){
    constant, so the held state is still tested headless: a gate passes false
    and asserts the ruling as #365 wrote it. */
 var SRC_TALK_MODEL_ENABLED=true;
-/* The standing yes the paused ruling stands in for: the current turn and the
-   last few lines of this conversation, never the person's other entries
-   (localHistory and shareHistory stay false, they are the "use my past
-   entries" box's business and are not sent to a model). Null when the switch
-   is off or no company is named yet. */
+/* The standing yes the paused ruling stands in for: the current turn, the
+   last few lines of this conversation, and (context, 20 December) the
+   person's own CQ, laws, imprints, reading and recent entries, below.
+   localHistory and shareHistory stay false: they are the "use my past
+   entries" box's business on the device (the composer's own memory), and
+   what a model is shown of the entries is the context scope's, gated again
+   by that same box (srcPastOn). Null when the switch is off or no company is
+   named yet. */
 function srcModelDefaultGrant(by,enabled){
  if(enabled===undefined)enabled=SRC_TALK_MODEL_ENABLED;
  if(!enabled||!by)return null;
  return {c:'yes',v:2,by:String(by),
-  scopes:{utterance:true,session:true,localHistory:false,shareHistory:false},at:'mvp-default'};}
+  scopes:{utterance:true,session:true,context:true,localHistory:false,shareHistory:false},at:'mvp-default'};}
 /* OPENAI IS NEVER A YES while the ruling stands (SRC_TALK_MODEL_ENABLED
    false), ruling 262's own words above. The door that asked is gone from the
    page, but a yes given through it before is still in some browsers' stores,
@@ -330,6 +333,101 @@ function srcModelConsent(stored,by,enabled){
    its own). Answers true only on an unambiguous yes to both. */
 function srcModelConsentSession(stored,by,enabled){
  return srcModelConsent(stored,by,enabled)==='yes'&&!!stored&&!!stored.scopes&&stored.scopes.session===true;}
+
+/* THE PERSON'S OWN DATA, SHOWN TO THE MODEL, 20 December, the owner, typed:
+   "It needs to. It should see all that." Until then the model got the turn
+   and a few lines of this conversation, and CQ in its prompt was a persona
+   name, never the person's figure (AUDIT_WIRING.md, CQ end to end, step 8).
+   srcModelContext builds what the server's talk-context.js takes, and the
+   server holds the same bounds, refusing by name and never clamping; here
+   the bounds are met by choosing, so a request the server would refuse is
+   never sent.
+
+     cq           the person's CQ, a whole number
+     laws         the lowest three and highest three answered, by name
+     imprints     the six heaviest named feelings, by charge
+     reading      up to four lines of what Source AI worked out, as shown
+     pastEntries  the last three entries, only on the person's own yes to
+                  past entries (o.past is [] when it is no or unanswered)
+
+   THE NAME IS NOT IN IT. Every string, a law name and a reading line and an
+   entry alike, goes through srcModelStrip first, the same strip the turn
+   gets, so the name, an email, long numbers and id shapes are brackets
+   before they leave. That is the separate ruling and it did not move. An
+   entry the safety door holds (srcSafe) never leaves, the same door the turn
+   has.
+
+   facts IS THE EVIDENCE, in label order: ids[i] is 'c'+i, and facts[i] is
+   the sentence the server shows the model as line [c<i>] and the sentence a
+   claim citing c<i> is checked against (srcClaimsVerdict). The strings are
+   pinned against the server's by tests/srcmodel.js and
+   test/talk-context.test.mjs, so a model reply can say only what a line
+   carries. Answers {context, facts, ids, chars} or null when there is
+   nothing to send. Pure: the page hands in the values it read. */
+var SRC_CONTEXT_REVISION='person-context-1';
+var SRC_CONTEXT_MAX={laws:6,imprints:6,reading:4,past:3,name:40,line:300,entry:400,chars:6000};
+/* WHOLE NUMBERS, NOT ONE DECIMAL. A figure with a point in it is split into two
+   sentences by the claims check (qcSentences reads the point as a full stop),
+   so "Your CQ is 62.4 out of 100." could never be supported by its own line,
+   measured on the first cut. A whole number is also all the person has ever
+   been shown for these (CQ, a law, a charge read as a share of ten). */
+function srcModelRound1(x){return Math.round(x);}
+/* a line cut at the last sentence end that fits, or whole; '' when no whole
+   sentence fits, so a half sentence is never sent as if it were one */
+function srcModelFit(t,max){
+ t=String(t==null?'':t).replace(/\s+/g,' ').trim();
+ if(t.length<=max)return t;
+ var cut=t.slice(0,max), i=Math.max(cut.lastIndexOf('. '),cut.lastIndexOf('! '),cut.lastIndexOf('? '));
+ return i>0?cut.slice(0,i+1):'';}
+/* an entry is the person's own words, so it may be cut at a word, which a
+   reading line may not be cut at */
+function srcModelFitEntry(t,max){
+ t=String(t==null?'':t).replace(/\s+/g,' ').trim();
+ if(t.length<=max)return t;
+ var cut=t.slice(0,max), i=cut.lastIndexOf(' ');
+ return (i>0?cut.slice(0,i):cut).replace(/[\s,;:]+$/,'');}
+function srcModelContextFacts(c){
+ var f=[];
+ if(!c)return f;
+ if(typeof c.cq==='number')f.push('Your CQ is '+c.cq+' out of 100.');
+ (c.laws||[]).forEach(function(x){f.push('Your '+x.name+' law is at '+x.score+' out of 10.');});
+ (c.imprints||[]).forEach(function(x){f.push('Your '+x.name+' imprint carries a charge of '+x.charge+' out of 10.');});
+ (c.reading||[]).forEach(function(t){f.push(t);});
+ (c.pastEntries||[]).forEach(function(t){f.push(t);});
+ return f;}
+function srcModelContext(o,who){
+ o=o||{};
+ var M=SRC_CONTEXT_MAX, c={}, strip=function(t){return srcModelStrip(t,who).text;};
+ var num=function(v,hi){return typeof v==='number'&&isFinite(v)&&v>=0&&v<=hi;};
+ if(num(o.cq,100))c.cq=srcModelRound1(o.cq);
+ var named=function(list,key){
+  return (Array.isArray(list)?list:[]).map(function(x){
+   if(!x||!num(x[key],10))return null;
+   var n=strip(String(x.name==null?'':x.name)).replace(/\s+/g,' ').trim();
+   if(!n||n.length>M.name)return null;
+   var q={name:n}; q[key]=srcModelRound1(x[key]); return q;}).filter(Boolean);};
+ var laws=named(o.laws,'score').sort(function(a,b){return a.score-b.score;});
+ if(laws.length){
+  var low=laws.slice(0,3), high=laws.slice(Math.max(3,laws.length-3));
+  c.laws=low.concat(high);}
+ var imps=named(o.imprints,'charge').filter(function(x){return x.charge>0;}).sort(function(a,b){return b.charge-a.charge;}).slice(0,M.imprints);
+ if(imps.length)c.imprints=imps;
+ var reading=(Array.isArray(o.reading)?o.reading:[]).map(function(t){return srcModelFit(strip(t),M.line);}).filter(Boolean).slice(0,M.reading);
+ if(reading.length)c.reading=reading;
+ var past=(Array.isArray(o.past)?o.past:[]).filter(function(t){
+   return typeof t==='string'&&t.trim()&&!(typeof srcSafe==='function'&&srcSafe(t));})
+  .map(function(t){return srcModelFitEntry(strip(t),M.entry);}).filter(Boolean).slice(-M.past);
+ if(past.length)c.pastEntries=past;
+ var facts=srcModelContextFacts(c);
+ if(!facts.length)return null;
+ var chars=facts.reduce(function(n,t){return n+t.length;},0);
+ if(chars>M.chars)return null;
+ return {context:c,facts:facts,ids:facts.map(function(t,i){return 'c'+i;}),chars:chars};}
+/* THE CONTEXT SCOPE, a third grant beside utterance and session, under the
+   same utterance yes: revoking the first revokes it. A yes stored before it
+   existed has no context scope, so it is not read as one. */
+function srcModelConsentContext(stored,by,enabled){
+ return srcModelConsent(stored,by,enabled)==='yes'&&!!stored&&!!stored.scopes&&stored.scopes.context===true;}
 
 /* A REPLY, OR NOT. Trimmed; the quotation marks a model sometimes wraps its
    answer in come off; a dash used as punctuation becomes a comma, since this

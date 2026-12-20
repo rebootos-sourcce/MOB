@@ -99,6 +99,45 @@ ok(client ? /what you say or type to SeaQ in Talk/i.test(chdDist) : !/what you s
 const acc = R('atuned_src/ui/account.js');
 ok(client ? /goes\s*'\s*\+\s*'through our server to OpenAI/.test(acc.replace(/\s+/g, ' ')) || /through our server to OpenAI, which writes her reply/.test(acc.replace(/'\s*\+\s*'/g, '').replace(/\s+/g, ' ')) : !/through our server to OpenAI, which writes/.test(acc.replace(/'\s*\+\s*'/g, '')), 'the in-app What is sent group matches the switch');
 
+g('WHAT THE REPLY IS SHOWN OF THE PERSON (20 December: "It needs to. It should see all that.")');
+/* The pages must say the data goes, as plainly as the switch says it does, and
+   the caps on both sides must be the same numbers. Each is read in both
+   directions: with the switch off the pages may not say it, so the claim can
+   never outlive the code. */
+const SAYS = /your CQ[^.]{0,60}your lowest and highest laws[^.]{0,200}your heaviest imprints[^.]{0,200}reading[^.]{0,80}last three entries/i;
+const SAYS_SHORT = /your CQ, laws, imprints, reading and recent entries/i;
+for (const [n, t] of pages) {
+  const x = plain(t);
+  ok(client ? SAYS.test(x) : !SAYS.test(x), n + ' says the reply carries the CQ, laws, imprints, reading and entries exactly when the switch is on');
+  ok(client ? /OpenAI keeps what it receives for up to its own stated retention/.test(x) && /we do not claim it keeps nothing/i.test(x) : true, n + ' says OpenAI keeps it, and does not claim nothing is kept');
+  ok(!/never your other entries, your answers, your readings or your birth details/.test(x), n + ' no longer says the readings and entries never go (the known wrong sentence)');
+  ok(!/keeps none of it|keeps nothing and trains on nothing/i.test(x.replace(/Our server[^.]*keeps none of it/gi, '')) || !client, n + ' makes no zero retention claim');
+}
+const chdAll = plain(R('funnel/consumer-health-data.html')), chdDistAll = plain(R('funnel/dist/consumer-health-data.html'));
+for (const [n, x] of [['funnel/consumer-health-data.html', chdAll], ['funnel/dist/consumer-health-data.html', chdDistAll]]) {
+  ok(client ? /What you say or type to SeaQ in Talk, with your CQ, your lowest and highest laws and their scores, your heaviest imprints, up to four lines of your reading, and up to your last three entries/.test(x) : !/your lowest and highest laws/.test(x), n + ' has the Talk row in its What we collect table, exactly when the switch is on');
+  ok(!client || SAYS_SHORT.test(x), n + ' names the data in the OpenAI line');
+}
+const accTxt = acc.replace(/'\s*\+\s*'/g, '').replace(/\s+/g, ' ');
+ok(client ? SAYS_SHORT.test(accTxt.replace(/So do /, '')) || /So do your CQ, laws, imprints, reading and recent entries/.test(accTxt) : !/your CQ, laws, imprints, reading and recent entries/.test(accTxt), 'the in-app What is sent group names the data exactly when the switch is on');
+ok(!client || /Your last three entries also go to OpenAI with each reply while this is on/.test(accTxt), 'the Use my past entries switch says the entries go to OpenAI while it is on');
+const sm = R('atuned_src/engine/srcmodel.js');
+ok(client ? /scopes:\{utterance:true,session:true,context:true,/.test(sm) : true, 'the standing yes names the context scope');
+const mx = sm.match(/var SRC_CONTEXT_MAX=\{([^}]*)\}/);
+const cmx = {}; if (mx) mx[1].split(',').forEach(kv => { const [k, v] = kv.split(':'); cmx[k.trim()] = +v; });
+ok(cmx.chars === 6000 && cmx.laws === 6 && cmx.imprints === 6 && cmx.reading === 4 && cmx.past === 3, 'the client caps are the ones the pages state: ' + JSON.stringify(cmx));
+let ctxServer = null;
+for (const f of cand) { try { ctxServer = fs.readFileSync(path.join(path.dirname(f), 'talk-context.js'), 'utf8'); break; } catch (e) { /* not here */ } }
+if (ctxServer === null) console.log('  note  the server context file was not found, so its caps were NOT compared this run (set REBOOT_OS_TALK)');
+else {
+  const sx = ctxServer.match(/TALK_CONTEXT_MAX = Object\.freeze\(\{([^}]*)\}/), scap = ctxServer.match(/TALK_CONTEXT_MAX_CHARS = (\d+)/);
+  const S = {}; if (sx) sx[1].split(',').forEach(kv => { const [k, v] = kv.split(':'); S[k.trim()] = +v; });
+  ok(scap && +scap[1] === cmx.chars && S.laws === cmx.laws && S.imprints === cmx.imprints && S.reading === cmx.reading && S.pastEntries === cmx.past && S.line === cmx.line && S.entry === cmx.entry && S.name === cmx.name,
+    'the server caps agree with the client caps: ' + JSON.stringify(S) + ' and ' + (scap && scap[1]));
+  const tk = fs.readFileSync(cand.find(f => fs.existsSync(f)), 'utf8');
+  ok(!/keeps and trains on nothing/.test(tk), 'the server header no longer claims the provider keeps nothing');
+}
+
 g('THE STAMPS AND THE VOICE');
 ok(/Last changed 20 December 2026/.test(plain(R('funnel/privacy.html'))) || !client, 'the privacy page carries the date of the pause');
 ok(!/[\u2014\u2013]/.test(R('funnel/privacy.html').replace(/<[^>]*>/g, '')), 'no em or en dash in the privacy page text');

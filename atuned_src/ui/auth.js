@@ -1378,7 +1378,13 @@ function authTalkState(){
    model:typeof b.model==='string'?b.model:'',
    v2ready:!!(b.v2&&b.v2.state==='ready'&&b.identityVersion===SRC_IDENTITY.version),
    recoveryReady:!!(b.v2&&b.v2.state==='ready'&&b.identityVersion===SRC_IDENTITY.version&&b.conversationRevision===SRC_TALK_RECOVERY_REVISION),
-   claimsReady:b.claimsRevision===SRC_TALK_CLAIMS_REVISION};
+   claimsReady:b.claimsRevision===SRC_TALK_CLAIMS_REVISION,
+   /* the server takes the person's own data as evidence (reboot-os
+      src/talk-context.js). A server from before it does not say so, and
+      srcModelAsk then sends the request it always sent, with no context
+      and no c labels: an old server would refuse a label it has never
+      heard of, so this is read here and not guessed at the call. */
+   contextReady:b.contextRevision===SRC_CONTEXT_REVISION};
   if(r.ok&&b&&b.version===2&&b.v1&&b.v1.state==='configured-off')
    return {ok:true,on:false,by:'',state:'configured-off',version:2,v2ready:false};
   return {ok:false,on:false,by:'',state:r.late||!r.status||r.status>=500&&r.status!==503?
@@ -1417,12 +1423,16 @@ function authTalk(text,kind,abortSignal,provider){
    recovery-1. The answer's own claims fields are handed back whole as raw, and
    srcClaimsVerdict (engine/qcheck.js) is the one place that reads them, so
    there is not a second, looser check of the same envelope here. */
-function authTalk2(text,act,recent,abortSignal,provider,revision,claims){
+function authTalk2(text,act,recent,abortSignal,provider,revision,claims,context){
  var b={text:String(text||''), act:String(act||'say'), device:authVoiceDevice(),
   recent:Array.isArray(recent)?recent:[], provider:String(provider||''), consentVersion:2,
   identityVersion:SRC_IDENTITY.version};
  if(revision)b.conversationRevision=revision;
  if(revision&&claims)Object.assign(b,claims);
+ /* the person's own data, already stripped and bounded by srcModelContext
+    (engine/srcmodel.js), under the revision that names it. Never sent unless
+    the caller built it, so a call with none is the old request exactly. */
+ if(context){b.context=context;b.contextRevision=SRC_CONTEXT_REVISION;}
  return authCall('POST','/v2/talk/reply',b,null,false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
   var j=r&&r.body;
   // Recovery-1 already promises these response fields. The echoed act is
