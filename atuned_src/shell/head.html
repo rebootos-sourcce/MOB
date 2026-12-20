@@ -13979,6 +13979,21 @@ html body.snow .st-go,html body.snow .imps-swb[aria-pressed="true"]{background:#
 html body.snow:not(.tab-story) #bgaura{display:none!important}
 html body.snow #lpanel{background:#FFFFFF!important}
 }
+/* A RAIL THAT IS A FIXED LIST SPREADS OVER THE COLUMN, rule 287. The Field's
+   rows and the Body's region grid are lists of a set length: on a tall window
+   they stopped where the list did and left a blank band under them (230 at
+   1920 by 1080, 590 at 2560 by 1440). The free height is shared out between
+   the groups (the Field) or the grid's rows (the Body), so every row keeps its
+   own height and the section dividers keep their place between groups. Where
+   the list is longer than the column nothing grows and the rail scrolls as it
+   did. Desktop only, the same band as the rule below. */
+@media (min-width:1181px){
+ html body.tab-field:not(.lshut) #lpanel>#fdock{flex:1 1 auto;min-height:0}
+ html body.tab-field:not(.lshut) #fdock>#frows{flex:1 1 auto}
+ html body.tab-field:not(.lshut) #frows>.fr-s{flex:1 1 auto;justify-content:space-between}
+ html body.tab-energy:not(.lshut) #bmlrail{display:flex;flex-direction:column;flex:1 0 auto}
+ html body.tab-energy:not(.lshut) #bmlrail>#bmregs{flex:1 1 auto;align-content:space-between}
+}
 /* EVERY RAIL AND PLATE REACHES THE STAGE'S FOOT, rule 287. A rail or the
    Insight plate sized to its content stopped wherever the content did: the
    Body plate 340 short of the band's bottom at 1920, the Journal plate 500.
