@@ -77,7 +77,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   ok(t1.anim,'NP4: '+tag+'a tab press animates, '+JSON.stringify(t1));
   await pg.evaluate(()=>{window.__step(600);window.__step(601)});
   const t2=await pg.evaluate(()=>({anim:NavPour.state().anim,row:NavPour.state().row}));
-  ok(!t2.anim&&Math.abs(t2.row-t1.row)>1||!t2.anim,'NP4: '+tag+'it settles, '+JSON.stringify(t2));
+  ok(!t2.anim&&Math.abs(t2.row-t1.row)>0.5,'NP4: '+tag+'it settles, and the row moved from mid-pour, '+JSON.stringify([t1.row,t2.row]));
   await unclock();
   /* reduced motion */
   const rctx=await browser.newContext({viewport:{width:W,height:H},reducedMotion:'reduce'});
@@ -127,14 +127,53 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   for(const [k,nm] of [[2,'the Field'],[3,'the Body']]){
    const r=await pg.evaluate(async k=>{setTab(k);await new Promise(r=>setTimeout(r,900));const l=document.getElementById('lpanel').getBoundingClientRect(),s=document.getElementById('stage').getBoundingClientRect();return {l:Math.round(l.bottom),s:Math.round(s.bottom)};},k);
    ok(r.l===r.s,'NP7: '+tag+nm+': the left column ends at '+r.l+', the stage at '+r.s);}
+  /* NP9: a repaint that changes nothing reads no layout (a spoken turn re-renders Story and calls sync) */
+  const lay=await pg.evaluate(async()=>{await new Promise(r=>setTimeout(r,900));let n=0;const P=Element.prototype,g=P.getBoundingClientRect,o=Object.getOwnPropertyDescriptor(HTMLElement.prototype,'offsetParent');
+   P.getBoundingClientRect=function(){n++;return g.call(this);};Object.defineProperty(HTMLElement.prototype,'offsetParent',{get(){n++;return o.get.call(this);},configurable:true});
+   try{tabLitPaint();tabLitPaint();}finally{P.getBoundingClientRect=g;Object.defineProperty(HTMLElement.prototype,'offsetParent',o);}
+   return {n,st:NavPour.state()};});
+  ok(lay.n===0,'NP9: '+tag+'a repaint with nothing changed reads no layout, '+lay.n+' reads, '+JSON.stringify(lay.st));
   ok(errs.length===0,'NP: '+tag+'no page errors, '+JSON.stringify(errs));
   await ctx.close();
  }
  const src=await (async()=>{const pg=await browser.newPage();await pg.goto(FILE,{timeout:90000});const r=await pg.evaluate(()=>({a:secPaint.toString(),b:tabLitPaint.toString(),n:Object.keys(NavPour)}));await pg.close();return r;})();
  ok(/NavPour\.pre\(\)/.test(src.a)&&/NavPour\.sync\(\)/.test(src.a),'NP8: secPaint calls NavPour.pre and sync');
  ok(/NavPour\.sync\(\)/.test(src.b),'NP8: tabLitPaint calls NavPour.sync');
+ /* NP11, NP12 (QA round 2, 20 December): Quick's keyboard ring is Quick's own,
+    and a section pressed mid-pour leaves no tab faded anywhere */
+ { const c=await browser.newContext({viewport:{width:1920,height:1080}});const q=await c.newPage();
+  await q.goto(FILE,{timeout:90000});try{await q.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:30000});}catch(e){}
+  await q.waitForTimeout(800);
+  await q.keyboard.press('Shift+Tab');
+  const ring=await q.evaluate(()=>{const k=document.querySelector('.top .qkb');if(!k)return {none:true};k.focus();
+   document.querySelector('.top').classList.add('navkbd');
+   const a=getComputedStyle(k,'::after'),b=k.getBoundingClientRect();return {w:parseFloat(a.width),own:b.width,fv:k.matches(':focus-visible')};});
+  ok(ring.none||(ring.fv&&Math.abs(ring.w-ring.own)<2),'NP11: Quick\'s keyboard ring is Quick\'s own width, '+JSON.stringify(ring));
+  const secs=await q.evaluate(()=>[...document.querySelectorAll('#secbar .secb')].filter(b=>b.offsetParent).map(b=>b.getAttribute('data-sec')));
+  const press=k=>q.evaluate(k=>document.querySelector('#secbar .secb[data-sec="'+k+'"]').click(),k);
+  let left=[];
+  for(const d of [160,220,300]){
+   for(let i=0;i+1<secs.length;i++){await press(secs[i]);await q.waitForTimeout(1300);await press(secs[i+1]);await q.waitForTimeout(d);await press(secs[(i+2)%secs.length]);await q.waitForTimeout(1500);
+    const f=await q.evaluate(()=>[...document.querySelectorAll('.top .tabtop')].filter(b=>b.style.opacity!==''||b.style.transform!=='').map(b=>b.getAttribute('data-tabk')+':'+b.style.opacity));
+    if(f.length)left.push(d+'ms '+secs[i+1]+'>'+secs[(i+2)%secs.length]+' '+f.join(','));}}
+  ok(left.length===0,'NP12: a section pressed 160 to 300 ms into a pour leaves no tab faded, '+JSON.stringify(left.slice(0,4)));
+  await c.close();}
+ /* NP10: below desktop the Pour draws nothing and adds no height (QA, 20 December: a 300 x 150 svg on phones) */
+ for(const [W,H] of [[1180,900],[900,900],[390,844]]){
+  const c=await browser.newContext({viewport:{width:W,height:H}});const q=await c.newPage();
+  await q.goto(FILE,{timeout:90000});try{await q.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:30000});}catch(e){}
+  await q.waitForTimeout(800);
+  const r=await q.evaluate(()=>{const s=document.querySelector('.navgoo-svg');const b=s?s.getBoundingClientRect():{width:0,height:0};return {disp:s?getComputedStyle(s).display:'none',w:b.width,h:b.height};});
+  ok(r.disp==='none'&&r.w===0&&r.h===0,'NP10: '+W+': the Pour draws nothing below desktop, '+JSON.stringify(r));
+  await c.close();}
+ { const c=await browser.newContext({viewport:{width:1920,height:1080}});const q=await c.newPage();
+  await q.goto(FILE,{timeout:90000});try{await q.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:30000});}catch(e){}
+  await q.waitForTimeout(800);await q.setViewportSize({width:1000,height:900});await q.waitForTimeout(600);
+  const r=await q.evaluate(()=>{const s=document.querySelector('.navgoo-svg');return {disp:getComputedStyle(s).display,h:s.getBoundingClientRect().height,faded:[...document.querySelectorAll('#tabbar .tabtop')].filter(b=>b.style.opacity!==''||b.style.transform!=='').length};});
+  ok(r.disp==='none'&&r.h===0&&r.faded===0,'NP10: desktop shrunk to 1000 leaves no drawing and no faded tab, '+JSON.stringify(r));
+  await c.close();}
  await browser.close();
  console.log('\n===== '+P+' passed, '+F+' failed =====');
  process.exit(F?1:0);
 })().catch(e=>{console.error(e);process.exit(2);});
-function TAB_FIELD(){return 2;}
+

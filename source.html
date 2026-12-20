@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v121 95dbf65 2026-12-20 16:04"><head><meta charset="utf-8">
+<html lang="en" data-build="v123 cd8fb48 2026-12-20 20:38"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -13608,6 +13608,10 @@ body.punch .en-rail .fb-b{border-color:transparent;box-shadow:none}
    --nav-track), the sky pill #7EB8D4 with ink #0B1418, the hairline
    rgba(27,23,20,.10) */
 body.snow{--nav-track:#EEF5F9;--f-hair:rgba(27,23,20,.10)}
+/* THE POUR'S DRAWING IS DESKTOP ONLY AT EVERY WIDTH, 20 December (QA): an svg
+   outside the desktop block drew at its 300 x 150 default and pushed the header
+   down on a phone. Hidden here; the block below shows it only with .navgoo. */
+.navgoo-svg{display:none}
 @media (min-width:1181px){
  html>body .app{gap:calc(var(--f-top) - 1px);padding:0 var(--f-x) var(--f-foot)}
  /* THE HEADER IS THE PAGE, NOT A CARD ON IT (field defects 26): flat, no
@@ -13728,7 +13732,7 @@ body.snow{--nav-track:#EEF5F9;--f-hair:rgba(27,23,20,.10)}
     the stage and the right rail. Its content stays where it is. */
  html>body .app #lcol>#lpanel{flex:1 1 auto;min-height:0}
  /* the keyboard ring hugs the drawn pill (32), not the 44 hit area around it */
- html>body .app>.top.navgoo .secb,html>body .app>.top.navgoo .tabtop{position:relative}
+ html>body .app>.top.navgoo .secb,html>body .app>.top.navgoo .qkb,html>body .app>.top.navgoo .tabtop{position:relative}
  html>body .app>.top.navgoo .secb:focus-visible,html>body .app>.top.navgoo .qkb:focus-visible,
  html>body .app>.top.navgoo .tabtop:focus-visible{outline:0}
  html>body .app>.top.navgoo.navkbd .secb:focus-visible::after,html>body .app>.top.navgoo.navkbd .qkb:focus-visible::after,
@@ -129167,7 +129171,8 @@ var NavPour=(function(){
   if(G.tabEl)G.tabEl.classList.add('navon');}
  function clearTabs(){
   bar.style.opacity='';
-  rowTabs().forEach(function(b){b.style.opacity='';b.style.transform='';});}
+  /* every tab, hidden ones too: a section left mid-pour keeps no faded label (QA, 20 December) */
+  [].forEach.call(bar.querySelectorAll('.tabtop'),function(b){b.style.opacity='';b.style.transform='';});}
  function killGhost(){if(ghost&&ghost.parentNode)ghost.parentNode.removeChild(ghost);ghost=null;}
  function settle(G){
   anim=null;killGhost();clearTabs();setRow(G.row);track();draw(restPose(G));lit(G);cur=G;}
@@ -129232,8 +129237,20 @@ var NavPour=(function(){
  function pre(){
   if(!on||!cur||anim||RM.matches)return;
   if(cur.sec&&cur.has)makeGhost();}
+ /* NOTHING MOVED, NOTHING MEASURED, 20 December. tabLitPaint runs on every
+    Story render, a spoken turn included, and measure() reads the header's
+    geometry, which forces the whole page to lay out at the moment the
+    acknowledgement is due (talkack, CI 312 and 320 ms against 300). When the
+    lit section and tab are the same elements, still pressed, at rest, there
+    is nothing to draw: attributes only, no layout read. */
+ function same(){
+  if(anim||ghost||!cur||!cur.secEl||!cur.tabEl||bar.style.opacity!=='')return false;
+  return cur.secEl.isConnected&&cur.tabEl.isConnected
+   &&cur.secEl.getAttribute('aria-pressed')==='true'&&cur.tabEl.getAttribute('aria-pressed')==='true'
+   &&top.getAttribute('data-sec')===cur.sec&&cur.tabEl.getAttribute('data-tabk')===cur.tab;}
  function sync(){
   if(!on)return;
+  if(same())return;
   if(anim){var d=anim.B;settle(d);}
   var B=measure();
   if(!cur){settle(B);return;}
@@ -129258,7 +129275,7 @@ var NavPour=(function(){
   if(want===on)return;
   on=want;top.classList.toggle('navgoo',on);
   if(on){cur=null;settle(measure());}
-  else{anim=null;killGhost();clearTabs();setRow(0);[].forEach.call(top.querySelectorAll('.navon'),function(x){x.classList.remove('navon');});}}
+  else{anim=null;killGhost();clearTabs();setRow(0);draw({px:0,pw:0,ph:0,n:0,k:0,cl:0,cr:0,ch:0,rest:true});[].forEach.call(top.querySelectorAll('.navon'),function(x){x.classList.remove('navon');});}}
  function init(){
   if(!build())return;
   if(MQ.addEventListener)MQ.addEventListener('change',activate);
@@ -145894,5 +145911,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011087572"></div>
+<div id="eof" hidden data-len="011088864"></div>
 </body></html>

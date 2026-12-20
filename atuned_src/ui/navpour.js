@@ -143,7 +143,8 @@ var NavPour=(function(){
   if(G.tabEl)G.tabEl.classList.add('navon');}
  function clearTabs(){
   bar.style.opacity='';
-  rowTabs().forEach(function(b){b.style.opacity='';b.style.transform='';});}
+  /* every tab, hidden ones too: a section left mid-pour keeps no faded label (QA, 20 December) */
+  [].forEach.call(bar.querySelectorAll('.tabtop'),function(b){b.style.opacity='';b.style.transform='';});}
  function killGhost(){if(ghost&&ghost.parentNode)ghost.parentNode.removeChild(ghost);ghost=null;}
  function settle(G){
   anim=null;killGhost();clearTabs();setRow(G.row);track();draw(restPose(G));lit(G);cur=G;}
@@ -208,8 +209,20 @@ var NavPour=(function(){
  function pre(){
   if(!on||!cur||anim||RM.matches)return;
   if(cur.sec&&cur.has)makeGhost();}
+ /* NOTHING MOVED, NOTHING MEASURED, 20 December. tabLitPaint runs on every
+    Story render, a spoken turn included, and measure() reads the header's
+    geometry, which forces the whole page to lay out at the moment the
+    acknowledgement is due (talkack, CI 312 and 320 ms against 300). When the
+    lit section and tab are the same elements, still pressed, at rest, there
+    is nothing to draw: attributes only, no layout read. */
+ function same(){
+  if(anim||ghost||!cur||!cur.secEl||!cur.tabEl||bar.style.opacity!=='')return false;
+  return cur.secEl.isConnected&&cur.tabEl.isConnected
+   &&cur.secEl.getAttribute('aria-pressed')==='true'&&cur.tabEl.getAttribute('aria-pressed')==='true'
+   &&top.getAttribute('data-sec')===cur.sec&&cur.tabEl.getAttribute('data-tabk')===cur.tab;}
  function sync(){
   if(!on)return;
+  if(same())return;
   if(anim){var d=anim.B;settle(d);}
   var B=measure();
   if(!cur){settle(B);return;}
@@ -234,7 +247,7 @@ var NavPour=(function(){
   if(want===on)return;
   on=want;top.classList.toggle('navgoo',on);
   if(on){cur=null;settle(measure());}
-  else{anim=null;killGhost();clearTabs();setRow(0);[].forEach.call(top.querySelectorAll('.navon'),function(x){x.classList.remove('navon');});}}
+  else{anim=null;killGhost();clearTabs();setRow(0);draw({px:0,pw:0,ph:0,n:0,k:0,cl:0,cr:0,ch:0,rest:true});[].forEach.call(top.querySelectorAll('.navon'),function(x){x.classList.remove('navon');});}}
  function init(){
   if(!build())return;
   if(MQ.addEventListener)MQ.addEventListener('change',activate);
