@@ -4293,7 +4293,7 @@ function relReviewedOpen(handle,onEnd,opts){
  if(!h||!RUN.open||RUN.phase!=='idle'||RUN.quickLimit==null||REL_REVIEWED_HOST||!handle||!handle.ok)return null;
  var voiced=!!(opts&&opts.voice===true);
  relReviewedUnview(); relCss();
- h.style.display='flex'; document.body.classList.add('rel-on');
+ h.style.display='flex'; h.classList.remove('rel-qpop'); document.body.classList.add('rel-on');
  h.innerHTML='<div class="rel-card rel-hz rel-fs rel-running rel-qr" data-ph="quick">'
   +'<div class="rel-far" id="relfar" aria-hidden="true" style="--rc:var(--accent)"></div>'
   +'<div class="rel-top" id="reltop"><span class="rel-qrw">Quick Release</span><span></span></div>'
@@ -4681,8 +4681,8 @@ function relRender(){
  /* the tone first, so the switch below prints what is sounding now */
  relTone();
  var h=document.getElementById('rel'); if(!h)return;
- if(!RUN.open){h.style.display='none';h.innerHTML='';document.body.classList.remove('rel-on');return;}
- h.style.display='flex';
+ if(!RUN.open){h.style.display='none';h.innerHTML='';h.classList.remove('rel-qpop');document.body.classList.remove('rel-on');return;}
+ h.style.display='flex'; h.classList.remove('rel-qpop');
  /* NO FRAME, round QM: the app is out of the picture while the release is up,
     not dimmed behind it, and the compositor stops drawing a Field nobody can
     see. The onboarding stage does the same with body.ob-on. */
@@ -4822,10 +4822,10 @@ function relRender(){
  } else if(RUN.quickLimit!=null&&RUN.qrReady){
   /* QUICK RELEASE'S READY SCREEN: Begin runs qrGo, so nothing is spent before it */
   var rq=RUN.qrReady;
-  out=relShell({ph:'ready',col:col0,word:'Quick Release',norail:true,body:relReadyHtml(relWelcome()[0],0),
-   right:'<button type="button" class="rel-x" id="relx" aria-label="Cancel">'+relIc('x')+'</button>',
-   foot:'<button class="btn pri" id="relqrgo"'+(rq.going?' disabled':'')+'>'+(rq.going?'Starting':'Begin')+'</button>'
-    +'<button class="btn" id="relcancel">Cancel</button>'});
+  /* A POP-UP OVER THE DIMMED PAGE, 20 December, the approved comp (qrPopHtml,
+     ui/quickrelease.js): the page stays behind it, so the app is not taken
+     out of the picture here the way the run's full screen takes it. */
+  out=qrPopHtml(rq); h.classList.add('rel-qpop'); document.body.classList.remove('rel-on');
  } else {
   var q=RUN.queue;
   /* CUT HARD, RULED 27 SEPTEMBER (round IG). His words: "a release empties
@@ -4978,6 +4978,8 @@ function relRender(){
     whether anything was spent */
  if((b=document.getElementById('relcancel')))b.onclick=relCancel;
  if((b=document.getElementById('relx')))b.onclick=relCancel;
+ if((b=document.getElementById('relqbook')))b.onclick=function(){
+  status('A bookmark marks a line while the session runs. Press Begin first.');};
  /* the same call the profile button makes, which is the one route to that
     surface and goes through setTab so the folded surface ruling holds. */
  /* ROUND NZ. This went to Settings and landed on whichever section was last
