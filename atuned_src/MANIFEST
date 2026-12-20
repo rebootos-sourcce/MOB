@@ -105,6 +105,7 @@ engine/depthtext.js
 engine/sonification.js
 engine/harmonic.js
 engine/export.js
+engine/cascade.js
 engine/charfield.js
 engine/rise.js
 engine/ritex.js

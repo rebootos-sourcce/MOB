@@ -1,6 +1,6 @@
 # Privacy
 
-Last changed 19 December 2026.
+Last changed 20 December 2026.
 
 ## 1. Who we are
 
@@ -61,7 +61,7 @@ The app and the pages load no ads, no tracking tools, no outside fonts and no ou
 | The voice reads a release | The line to be spoken, which may name one of your patterns, and in Audiobook mode the next line prepared in advance. Our server also receives your sign-in key or a random browser code. | Our server, which passes the requested text, voice and speaking instructions to OpenAI | To generate AI narration. We do not send your email, account ID, browser code or IP address to OpenAI as part of the speech request. The text itself may contain identifying details. Turn Voice off to stop new Release narration requests; this does not recall text already sent. |
 | You press Record to speak a story | The sound of your voice | Your browser's maker, and not us. Chrome sends it to Google and Edge sends it to Microsoft. Other browsers may do the same. | To turn what you say into text. We never get the sound. Type instead and nothing is sent. |
 | You send a comment, a question, a report or a rating from Help | What you typed, or your answers to the rating questions. It is kept on your device first, then sent. With it go the day, the app's version, whether you are on a phone or a computer, whether the screen is wide or narrow, and whether your coherence reads low, middle or high. Coherence is the app's reading of how closely what you mean and what you do point the same way, worked out from your answers. Your email, your name and your account do not go with it. | Our site, run by Cloudflare, which posts it to a channel on our Discord server. Discord is a chat app. Anyone who can read that channel on Discord can read what you sent, and Discord keeps a copy. | So our team can read it. Nothing we add to it names you, so we cannot write back to it. Email us (section 15) if you want an answer. |
-| You pay for a plan. Paid plans are not open yet. | When they open: your account code, the plan you pick and your email, for the receipt. You type your card on Stripe's own page. | Stripe, a company that takes card payments | To take the payment. We never see your card number. |
+| You pay for a plan | Your account code, the plan you pick and your email, for the receipt. You type your card on Stripe's own page. | Stripe, a company that takes card payments | To take the payment. We never see your card number. |
 | You write to us | What you write, and your email | Us | To answer you. |
 
 The topic you pick can say something about how you feel, such as anxiety, grief or pain. We treat it as health information (section 9).
@@ -77,7 +77,7 @@ Every time your browser reaches our site or our server, it carries your IP addre
 - **OpenAI** generates AI speech from the requested text. It does not write Source AI's replies. Its published API data controls say speech inputs are not used for training by default and abuse-monitoring logs may be retained for up to 30 days, with exceptions for legal or safety requirements. See [OpenAI API data controls](https://developers.openai.com/api/docs/guides/your-data). We do not promise zero retention.
 - **Resend** sends the password reset email. It gets your email address and the link.
 - **Discord** holds what you send from Help, in a channel on our Discord server, and anyone who can read that channel can read it.
-- **Stripe** will take payment when paid plans open. It will get your account code, your plan, your email and your card.
+- **Stripe** takes payment for a paid plan. It gets your account code, your plan, your email and your card.
 - **Your browser's maker**, such as Google or Microsoft, turns speech into text when you press Record.
 
 Each company handles what it gets under its own privacy policy. They are based in the United States and may handle data in other countries too. If you live outside the United States, what you send goes to the United States.

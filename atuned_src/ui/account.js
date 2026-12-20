@@ -590,8 +590,12 @@ function accPrivacy(){
    +'for using it</span><a class="btn" id="acterms" href="'+LEGAL_PAGES.terms[1]
    +'" target="_blank" rel="noopener noreferrer">'+LEGAL_PAGES.terms[0]+'</a></div>',
    'Both open on atuned.world in a new tab.');
+ /* PAST ENTRIES, 19 December: the yes given at sign up (ui/login.js) is
+    turned off, or on, here. Off until the person says yes, ruling 262. */
  h+=accGroup('This device',
-   accRow('Snapshots on file',snaps,{num:true})
+   accTog('Use my past entries to connect patterns','acpast',typeof srcPastOn==='function'&&srcPastOn(),'',null,
+    'Source AI may link what you say now to your earlier entries on this device. Off until you turn it on.')
+   +accRow('Snapshots on file',snaps,{num:true})
    +accRow('Storage',STORE_BOUND?'writing':'blocked'),
    STORE_BOUND?'If a save fails, it tells you.'
     :'Storage is blocked in this browser, so nothing you do here will survive '
@@ -810,6 +814,7 @@ function accWire(){
  var ao=$('acout'); if(ao)ao.onclick=function(){ accSignOut(); };
  var dz=$('acdelacc'); if(dz)dz.onclick=function(){ accAccountDelete(); };
  var sy=$('acsync'); if(sy)sy.onclick=function(){ accSyncPress(); };
+ var ap=$('acpast'); if(ap)ap.onclick=function(){ if(typeof srcPastSet!=='function')return; srcPastSet(!srcPastOn()); renderAccount(); };
  var gi=$('acgoiq'); if(gi)gi.onclick=function(){setTab(TAB.INTAKE);};
  var ob=$('acob'); if(ob)ob.onclick=function(){
   if(typeof sheetShut==='function')sheetShut();

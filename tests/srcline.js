@@ -35,7 +35,7 @@
 const path=require('path');
 const E=require(path.resolve(process.env.ENGINE||'engine.js'));
 const {STORYBANK}=require(path.resolve('sim/stories.js'));
-const {srcVetLine,srcVetSay,srcGoodLine,evLedger,srcAck,SRC_LINE_KIND,SRC_LINE_ALL}=E;
+const {srcVetLine,srcVetSay,srcGoodLine,evLedger,SRC_LINE_KIND,SRC_LINE_ALL}=E;
 let P=0,F=0;
 const g=n=>console.log('\n'+n);
 const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL  '+m);}};
@@ -139,12 +139,12 @@ const GOOD=[
  ['My hands were shaking and my voice cracked, but it still went okay.',
   'Shaking hands, a cracked voice, and it still went okay.','plan, the better angel example'],
  /* the fixed lines the engine itself owns, in a turn that carries a feeling */
- ['I was afraid all night.','You are carrying that.','SRC_ACK once'],
- ['I was afraid all night.','You are still carrying that.','SRC_ACK again'],
+ ['I was afraid all night.','You’re carrying that.','SRC_ACK once'],
+ ['I was afraid all night.','You’re still carrying that.','SRC_ACK again'],
  ['I was afraid all night. What do you mean?','What part keeps coming back for you?','SRC_RESTATE'],
- ['I was afraid all night.','Good, you said it fits.','SRC_VSTAT yes'],
- ['I was afraid all night.','Got it, that is not you. I will not ask about it for the rest of this entry, and Commit keeps it as a no.','SRC_VSTAT no'],
- ['I was afraid all night.','Thank you for setting me straight. Commit keeps your words here with the story, on this device.','SRC_VSTAT fix'],
+ ['I was afraid all night.','Okay, that fits.','SRC_VSTAT yes'],
+ ['I was afraid all night.','Got it, not you. I won’t ask about it for the rest of this entry, and Commit keeps it as a no.','SRC_VSTAT no'],
+ ['I was afraid all night.','Okay, got it. Commit keeps your words here with the story, on this device.','SRC_VSTAT fix'],
  ['I was afraid all night.','I hear you.','SRC_HEARD'],
  ['I was afraid all night.','What did you do?','SRC_FAMILY behaviour'],
  ['No.','No problem, skip it.','after a no, the decline answered'],
@@ -184,13 +184,8 @@ g('WIDER · on the whole story bank, nothing srcVetSay holds is passed by the li
    if(!say&&all)leak.push(seat+' '+line);}));});
  console.log('  '+LINES.length+' story bank lines, '+pairs+' line, claim and text triples, '+held+' held by srcVetSay');
  ok(!leak.length,'the line check holds everything srcVetSay holds: '+JSON.stringify(leak.slice(0,5)));
- /* srcAck is the one say line the engine composes on its own; every one it
-    returns on the bank passes the door it now goes through at the page */
- let acks=0, bad=[];
- LINES.forEach(t=>{const L=evLedger(t,[],{});(L.order||[]).forEach(seat=>{const a=srcAck({text:t,ledger:L},seat);
-  if(a){acks++; if(!srcVetLine(a,{text:t,ledger:L,target:seat}).ok)bad.push(a);}});});
- console.log('  srcAck lines on the bank: '+acks);
- ok(acks>0&&!bad.length,'every srcAck line passes the line check: '+JSON.stringify(bad.slice(0,3)));}
+ /* srcAck, "You are carrying that.", was removed 19 December (the casual ruling) */
+ ok(typeof E.srcAck==='undefined','no engine line tells a person they are carrying something');}
 
 g('CLAIM · a line drawn without its claim is read against the ledger’s; a claim turned down is not asked about');
 {const t='I was afraid all night.', L=evLedger(t,[],{}), seat=L.order[0];
@@ -203,7 +198,7 @@ g('CLAIM · a line drawn without its claim is read against the ledger’s; a cla
  const no=evLedger(t,[],{verdicts:[{seat:seat,v:'no'}]});
  ok(no.claims[seat].state==='rejected','the person’s no lands on the claim');
  ok(ns(srcVetLine('Does that fit?',{text:t,ledger:no,kind:'talk',target:seat})).indexOf(16)>=0,'asking about it again is held by 16');
- ok(srcVetLine('Got it, that is not you.',{text:t,ledger:no,kind:'talk',target:seat}).ok,'saying the no back is not pressing, and passes');}
+ ok(srcVetLine('Got it, not you.',{text:t,ledger:no,kind:'talk',target:seat}).ok,'saying the no back is not pressing, and passes');}
 
 g('ECHO · the person’s own sentence said back is theirs; the same words from Source AI are not');
 /* tests/srcchat.js caught 13 and 14 holding the composers' turned round
