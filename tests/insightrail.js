@@ -154,6 +154,32 @@ async function gate(browser,file,ok){
  ok(top.kids[0]==='you'&&top.head==='Insight'&&!top.person&&!top.psum,
   'FIRST: the rail opens on the word Insight and the Blueprint domain card is gone, '+JSON.stringify({kids:top.kids.slice(0,4),head:top.head,person:top.person}));
 
+ /* ROUND 15, 20 December, the owner's review of the live site: the Field and the Body no longer
+    land on "Nothing selected" when the person has a chain, they open on the Chain's lead, the
+    heaviest saboteur, read in full (insDefaultSel, ui/insightui.js). So the idle checks below,
+    which are about a page with NOTHING to read, run on the Compass, where nothing is picked and
+    nothing is drawn, exactly as before; and the Field's new contract is asserted here beside them.
+    The Field and the Body are put back where they were after. */
+ const lead=await pg.evaluate(()=>{
+  S.pin=null; rdClose(); setTab(TAB.FIELD); render();
+  const r=computeSeen(), want=insByW(r.sabs)[0], h=document.getElementById('insight');
+  const nm=h&&h.querySelector('.ins-nm'), kl=h&&h.querySelector('.ins-kl'), rn=[...(h?h.querySelectorAll('.ins-rn'):[])].map(e=>e.textContent.trim());
+  const hz=document.getElementById('inshz'), t0=insSelNow();
+  const out={want:want&&want.nm,sel:t0&&t0.kind+':'+t0.nm,name:nm&&nm.textContent,kind:kl&&kl.textContent.trim(),regs:rn,
+   dots:document.querySelectorAll('#inspgw .ins-dot').length,hz:hz&&hz.textContent,
+   words:/Nothing selected|Pick an address/.test(h?h.innerText:''),
+   rail:getComputedStyle(document.getElementById('rdrill-none')).display};
+  setTab(TAB.ENERGY); render();
+  const hb=document.getElementById('insight'), nb=hb&&hb.querySelector('.ins-nm');
+  out.body=nb&&nb.textContent; out.bodySel=(insSelNow()||{}).nm;
+  return out;});
+ ok(lead.want&&lead.sel==='sab:'+lead.want&&lead.name&&lead.want.indexOf(lead.name)===0&&/^Saboteur/.test(lead.kind||'')&&lead.regs[0]==='What it is'&&lead.dots>=1&&!lead.words&&lead.rail==='none',
+  'LEAD: with nothing picked the Field opens on the Chain\'s lead, the heaviest saboteur, kind line, name, its registers and the pager, and never says Nothing selected, '+JSON.stringify(lead));
+ ok(lead.body&&lead.want&&lead.bodySel===lead.want,'LEAD: and so does the Body, '+JSON.stringify({body:lead.body,sel:lead.bodySel,want:lead.want}));
+ ok(/^\d+ Hz$|^\d+ tones$/.test(lead.hz||''),'LEAD: the tone pill carries the real hertz of what is read, or how many tones, '+JSON.stringify(lead.hz));
+ await pg.evaluate(()=>{S.pin=null;rdClose();setTab(TAB.COMPASS);render();});
+ await pg.waitForTimeout(300);
+
  /* NOTHING SELECTED: said in two parts, in both places */
  const none=await pg.evaluate(()=>({ins:(document.getElementById('insight')||{}).innerText||'',
   /* the display's empty state is a halo whose sentences are its tooltip
@@ -175,6 +201,8 @@ async function gate(browser,file,ok){
   'NONE: with nothing picked Insight draws nothing, no wave, and its display folds away, '+JSON.stringify(idle));
  ok(!/Nothing selected|Pick an address/.test(none.ins)&&!none.bRel&&none.dots===0,
   'NONE: and says no words of a selection, draws no Release and no pager, '+JSON.stringify(none.ins.slice(0,90)));
+ await pg.evaluate(()=>{S.pin=null;rdClose();setTab(TAB.FIELD);render();});
+ await pg.waitForTimeout(300);
  /* THE HARMONIC, 5 December: the wave's place is a 44 pixel ring in the
     header, immediately left of Source AI's, its own name and meaning on
     hover, tap and focus, ring and not fill, and a press pauses the hum that
@@ -523,6 +551,9 @@ async function gate(browser,file,ok){
  /* THE HOOK THE SOUND BUILDER READS, 4 December: told when the focus changes or
     clears, and at no other time */
  const hook=await pg.evaluate(async()=>{
+  /* on the Compass: the Field and the Body fall back to their lead when a pick clears (round 15, insDefaultSel),
+     the Compass to nothing, which is the clear this hook is told about */
+  setTab(TAB.COMPASS); render();
   const calls=[]; window.insHarmFollow=function(sel,r){calls.push(sel?(sel.kind+':'+(sel.nm||sel.i)):'idle'+(r?'':'!'));};
   const r=computeSeen(), A=r.hys[0], B=r.sabs[0], w=ms=>new Promise(z=>setTimeout(z,ms));
   S.pin=null; rdClose(); render(); await w(80); const idle=calls.length; calls.length=0;
@@ -533,7 +564,7 @@ async function gate(browser,file,ok){
   S.pin=B; runDrill(B); render(); await w(80); const swap=calls.slice(); calls.length=0;
   S.pin=null; rdClose(); render(); await w(80); const clear=calls.slice(); calls.length=0;
   S.pin=null; render(); await w(60); const still=calls.length;
-  delete window.insHarmFollow; return {idle,sel,again,paged,fwd,swap,clear,still};});
+  delete window.insHarmFollow; setTab(TAB.FIELD); render(); return {idle,sel,again,paged,fwd,swap,clear,still};});
  ok(hook.sel.join()==='hy:'+hook.sel[0].split(':')[1]&&hook.sel.length===1&&hook.again===0&&hook.paged===0&&hook.fwd===0&&hook.swap.length===1&&/^sab:/.test(hook.swap[0])&&hook.clear.join()==='idle'&&hook.still===0,
   'HOOK: insHarmFollow(sel,r) is told once when the focus changes and once, with null, when it clears, and never for a render that leaves it, a page, a screen or an arrow, '+JSON.stringify(hook));
 
