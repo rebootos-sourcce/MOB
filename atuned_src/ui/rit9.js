@@ -296,7 +296,7 @@ function rit9Room(st){
  var cv=document.querySelector('#rit .r9-room'); if(!cv||typeof EnvFX==='undefined')return;
  var host=cv.parentNode, w=host.clientWidth, h=host.clientHeight; if(!w||!h)return;
  var o={w:w, h:h, cx:w/2, cy:h*0.42, cq:st.r.unread?50:st.r.CQ, dq:st.r.DQ||0, chaos:'cq', on:1,
-  dpr:Math.min(2,window.devicePixelRatio||1), step:6};
+  dpr:atuDpr(2), step:6};
  /* a canvas that cannot draw leaves the card's own dark ground, and the
     page under it still works: the room is the setting, never the content */
  try{EnvFX.size(cv,o); EnvFX.draw(cv,o,0);}catch(e){}

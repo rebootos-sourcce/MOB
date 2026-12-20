@@ -211,6 +211,15 @@ font-display:swap;src:url(data:font/woff2;base64,d09GMgABAAAAAHn0ABQAAAAA+5wAAHm
     1014) does not spend its height on a taller header, and never under one,
     because the header carries two rows of 44 pixel tap targets and cannot
     get shorter than the 104 that already holds them with two to spare. */
+ /* THE RAILS WIDEN WITH THE WINDOW, rule 287, 20 December, his words: "I meant
+    more room on screen." Nothing is scaled: type, icons, controls and spacing
+    are drawn at their real pixel size at every width, and a bigger window
+    shows more of the page. --rk is the one factor, written by the script at
+    the foot of this head from the window's own width: 1 at 1440 or under,
+    1.12 at 1920 or over, linear between so nothing jumps. It multiplies the
+    two rail widths only (336 each at 1920); the centre takes every remaining
+    pixel, 1168 at 1920, and the menu keeps to the centre's left edge. */
+ --rk:1;
  --f-u:clamp(.8px,calc(100vw / 1440),1px);
  --f-v:1px;
  /* EVERY LENGTH IS ROUNDED TO A WHOLE PIXEL. Unrounded, 1600 wide made the
@@ -221,14 +230,14 @@ font-display:swap;src:url(data:font/woff2;base64,d09GMgABAAAAAHn0ABQAAAAA+5wAAHm
     pixel box is what every canvas in the product was measured against. */
  --f-o:round(calc(24 * var(--f-u)),1px);            /* the outer margin */
  --f-g:round(calc(16 * var(--f-u)),1px);            /* the gutter between columns */
- --f-l:round(calc(300 * var(--f-u)),1px);           /* the left rail */
- --f-c:round(max(calc(760 * var(--f-u)),calc(100vw - 680 * var(--f-u))),1px); /* the centre column, and only it grows, rule 280 */
- --f-r:round(calc(300 * var(--f-u)),1px);           /* the right rail, Insight */
+ --f-l:round(calc(300 * var(--f-u) * var(--rk)),1px);           /* the left rail */
+ --f-c:round(max(calc(760 * var(--f-u)),calc(100vw - 80 * var(--f-u) - var(--f-l) - var(--f-r))),1px); /* the centre column, and only it grows, rule 280 */
+ --f-r:round(calc(300 * var(--f-u) * var(--rk)),1px);           /* the right rail, Insight */
  --f-x:var(--f-o);                       /* the frame's left edge: the frame always fills the window, rule 280 */
  --f-hd:round(calc(104 * var(--f-v)),1px);          /* the header, to its hairline */
  --f-top:round(calc(16 * var(--f-v)),1px);          /* the hairline to the band's top, 104 to 120 */
  --f-foot:round(calc(16 * var(--f-v)),1px);         /* the band's foot to the window's, 884 to 900 */
- --f-menu:round(calc(340 * var(--f-u)),1px);        /* the menu's track, on the centre's left edge, rule 183 and 272 */
+ --f-menu:round(calc(40 * var(--f-u) + var(--f-l)),1px);        /* the menu's track, on the centre's left edge, rule 183 and 272 */
  --f-shut:58px;                          /* a folded rail: its one 44 pixel control and its trim */
  /* THE INSIGHT PAGER AND ITS PINSTRIPE, 18 December, rules 120 and 133. The
     page you are on is the product blue, --accent, never the hertz colour.
@@ -14049,4 +14058,29 @@ html body.snow .st-go,html body.snow .imps-swb[aria-pressed="true"]{background:#
 html body.snow:not(.tab-story) #bgaura{display:none!important}
 html body.snow #lpanel{background:#FFFFFF!important}
 }
-</style></head>
+/* EVERY RAIL AND PLATE REACHES THE STAGE'S FOOT, rule 287. A rail or the
+   Insight plate sized to its content stopped wherever the content did: the
+   Body plate 340 short of the band's bottom at 1920, the Journal plate 500.
+   The band runs from --f-hd + --f-top down to --f-foot above the window's
+   foot, and each plate is at least that tall. Desktop only; a folded rail
+   keeps its own strip, and the Field's own plate rule is height: for the
+   same band, so it is left to it. */
+@media (min-width:1181px){
+ html body:not(.tab-field):not(.rshut) #rpanel,html body:not(.lshut) #lpanel{min-height:calc(100vh - var(--f-hd) - var(--f-top) - var(--f-foot))}
+}
+</style>
+<script>
+/* THE RAIL FACTOR, rule 287. --rk is 1 at a window 1440 wide or under, 1.12
+   at 1920 or over, and linear between. It is the only thing here: no zoom, no
+   scale. atuDpr is the one place a canvas asks how many backing pixels one of
+   its CSS pixels needs: the device's own ratio, capped as each canvas always
+   was, so a dense screen gets a sharp drawing of the box's real size. */
+(function(){try{
+ var W=window,root=document.documentElement,RK=0;
+ var set=function(){var k=1+.12*Math.max(0,Math.min(1,(W.innerWidth-1440)/480)); k=Math.round(k*10000)/10000;
+  if(k!==RK){RK=k; root.style.setProperty('--rk',String(k));}};
+ set(); W.addEventListener('resize',set,true);
+ W.atuDpr=function(cap,lo){var d=W.devicePixelRatio||1; if(cap)d=Math.min(cap,d); if(lo)d=Math.max(lo,d); return d;};
+}catch(e){}})();
+</script>
+</head>

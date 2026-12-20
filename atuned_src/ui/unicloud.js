@@ -467,7 +467,7 @@ function coreFromSrcFace(){
 function resize(){
  if(!canvas)return;
  var r=canvas.getBoundingClientRect();
- var dpr=Math.min(window.devicePixelRatio||1,2);
+ var dpr=atuDpr(2);
  var w=Math.max(1,Math.round(r.width*dpr)), h=Math.max(1,Math.round(r.height*dpr));
  if(w===sizedW&&h===sizedH)return;
  sizedW=w; sizedH=h;

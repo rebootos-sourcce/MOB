@@ -1000,7 +1000,7 @@ function coneLayout(){
     points touched, and that box can grow only to the canvas itself, which
     the budget already allows for. So a closer look is not softened. */
  var bud=(CONE.shells&&!CONE.top)?RGS_PIX:2.4e6*CONE.zb;
- CONE.dpr=Math.min(devicePixelRatio||1,2,
+ CONE.dpr=Math.min(atuDpr(2),
   Math.max(1,Math.sqrt(bud/Math.max(1,b.width*b.height))));
  c.width=Math.max(1,b.width*CONE.dpr); c.height=Math.max(1,b.height*CONE.dpr);
  if(CONE.climb)clRender();}
