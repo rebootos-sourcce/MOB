@@ -1070,6 +1070,17 @@ function srcClaimsSupport(sentence,turns){
    entry's and the earlier entries' (evCarried, engine/evidence.js). The
    cited turns' own ledger was built with none, so a claim that placed a
    seat the person had said not me to was read as a fresh candidate. */
+/* A FIGURE A CLAIM STATES MUST BE A FIGURE ITS LINE STATES. srcClaimsSupport
+   reads words, and normMap drops digits, so "Your Truth law is at 9 out of
+   10." cited to the line that says 1 was supported word for word: the first
+   cut of the person's own data sent to the model (20 December) let a wrong
+   score through. Asked only of a claim that cites one of that data's lines
+   (c0 and on, srcModelContext), so no claim about the person's own words is
+   read any tighter than it was. */
+function srcClaimsNumbers(sentence,turns){
+ var want=String(sentence==null?'':sentence).match(/\d+/g)||[];
+ return want.every(function(n){
+  return turns.some(function(t){return typeof t==='string'&&(t.match(/\d+/g)||[]).indexOf(n)>=0;});});}
 function srcClaimsVerdict(j,c,turns,o){
  if(!j||j.claimsRevision!==c.claimsRevision||j.turnId!==c.turnId||!Array.isArray(j.claims))return 'invalid_schema';
  var bad='';
@@ -1078,7 +1089,8 @@ function srcClaimsVerdict(j,c,turns,o){
   var cited=(x.evidence||[]).map(function(id){return turns[c.evidence.indexOf(id)];}), t=cited.join('\n');
   if(cited.indexOf(undefined)>=0||x.type==='personal'&&!cited.length)bad=bad||'invalid_schema';
   else if(x.type==='personal'&&(!srcVetLine(x.text,{kind:'model',text:t,last:cited[cited.length-1],evidenceTurns:cited,ledger:evLedger(t,[],o||{})}).ok
-   ||!srcClaimsSupport(x.text,cited)))
+   ||!srcClaimsSupport(x.text,cited)
+   ||(x.evidence||[]).some(function(id){return /^c\d+$/.test(id);})&&!srcClaimsNumbers(x.text,cited)))
    bad=bad||'unsupported_claim';});
  return bad;}
 

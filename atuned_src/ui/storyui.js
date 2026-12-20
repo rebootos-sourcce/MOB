@@ -4191,7 +4191,7 @@ function srcChatNote(cur){
    rule, since the server refuses that origin for both). It carries nothing.
    ============================================================ */
 var SRC_MODEL={on:null, by:'', state:'unknown', asking:false, n:0, told:{}, page:null,
- generation:0, probe:null, pending:null, failures:0, retryAt:0, probeAt:0, v2ready:false, recoveryReady:false,
+ generation:0, probe:null, pending:null, failures:0, retryAt:0, probeAt:0, v2ready:false, recoveryReady:false, contextReady:false,
  reasons:{},routes:{}};
 /* Local timing samples contain no words, audio, device code or account id.
    Recognition supplies a final event, not the physical speech endpoint. */
@@ -4408,7 +4408,7 @@ function srcModelProbe(force){
   if(r.on&&SRC_MODEL.by&&SRC_MODEL.by!==r.by)srcModelInvalidate();
   SRC_MODEL.on=!!r.on; SRC_MODEL.by=r.on?r.by:''; SRC_MODEL.state=r.state;
   SRC_MODEL.v2ready=!!r.v2ready;
-   SRC_MODEL.recoveryReady=!!r.recoveryReady;SRC_MODEL.claimsReady=r.claimsReady;
+   SRC_MODEL.recoveryReady=!!r.recoveryReady;SRC_MODEL.claimsReady=r.claimsReady;SRC_MODEL.contextReady=!!r.contextReady;
   SRC_MODEL.probeAt=Date.now();
   if(r.state==='temporarily-unavailable'){
    SRC_MODEL.failures=Math.min(6,SRC_MODEL.failures+1);
@@ -4607,6 +4607,36 @@ function srcRowSay(cur){return cur&&!cur.mp?cur.q:'';}
    (srcModelKindRow's own caller already has it); srcModelAct reads exactly
    those facts, never a second classification, so a v2 call and the v1
    kind it falls back from always agree on what this turn actually was. */
+/* WHAT THE MODEL IS SHOWN OF THE PERSON, 20 December, the owner: "It needs
+   to. It should see all that." The values are read where the rest of the app
+   reads them, one place each: compute() for CQ, S.law through lawIn for the
+   laws the person answered, S.charge for the named feelings, the Summary's own
+   Reading (sumTalkParas, the text the page prints and the voice speaks) for
+   what Source AI worked out, and srcHistoryEntries, the one door to earlier
+   entries, for the entries: it is empty on the person's own no to past entries
+   (srcPastOn) and on any record or sign in change, so a no is a no here too.
+   Everything is handed to srcModelContext (engine/srcmodel.js), which takes the
+   name out of every string and holds the bounds the server holds. A reading
+   that fails to build sends the rest without it and never stops the reply. */
+function srcModelContextNow(who){
+ var r=null,laws=[],imps=[],reading=[],past=[];
+ try{r=compute();}catch(e){r=null;}
+ if(!r)return null;
+ /* THE LAW AS CQ READS IT, NOT THE ANSWER, 20 December, the coherence audit.
+    This sent S.law, what the person answered, while CQ sums lawNow: the answer
+    lifted by the releases at its seat and by the challenge levels climbed
+    (engine/compute.js). After a release the six law scores the model heard
+    could not add up to the CQ it heard beside them. lawNow is what cqSum adds,
+    so a number sent here is a number that went into the figure. */
+ SINAMES.forEach(function(nm){if(lawIn(nm)&&typeof S.law[nm]==='number')laws.push({name:nm,score:lawNow(nm)});});
+ Object.keys(S.charge||{}).forEach(function(nm){if(S.charge[nm]>0)imps.push({name:nm,charge:S.charge[nm]});});
+ if(!r.unread){try{reading=sumTalkParas(r).map(function(t){return sumTalkTake(t,2);}).filter(Boolean);}catch(e){reading=[];}}
+ srcHistoryEntries().forEach(function(e){if(e&&typeof e.text==='string')past.push(e.text);});
+ /* NO CQ UNTIL ALL 21 LAWS ARE IN, the ring's own rule (cqFigure, cqSuff, CQX
+    item 7). This sent r.CQ once any one law was answered, which is the floor
+    the ring refuses to print: one law at 10 told the model the person's CQ was
+    5. The laws are still sent as they stand; only the figure waits. */
+ return srcModelContext({cq:cqFigure(r),laws:laws,imprints:imps,reading:reading,past:past},who);}
 function srcModelAsk(cur,kind,turn,plan){
  var user=srcLatestUserTurn(); if(!user||!kind){srcModelReason('route_ineligible');return false;}
  var ticket=srcPeerVoiceTicket(cur); if(!ticket)return false;
@@ -4642,10 +4672,19 @@ function srcModelAsk(cur,kind,turn,plan){
  ticket.dialogue=plan.dialogue||null; // local only; never part of authTalk payload
  cur.mRecovery=recovery;cur.mHistory=!!cur.historyGrant;
  cur.mGuide=recovery&&turn&&turn.move==='ask'?{why:turn.why,seat:turn.seat}:null;
- var recent=ticket.scopeSession?srcTalkRecent(SRC_CHAT,cur,who,undefined,user,SRC_FROM,recovery):[];
+ var recent=ticket.scopeSession?srcTalkRecent(SRC_CHAT,cur,who,undefined,user,SRC_FROM,recovery):[], context=null;
  // Dialogue can explain a correction, but only the surviving user evidence
  // may support a personal assertion. Earlier assistant text is not evidence.
  if(recovery){var evidence=srcRecoveryEvidence(recent,sent.text,plan.act);
+  /* THE PERSON'S OWN DATA, only where a claim can be bound to it: the claims
+     contract is what lets a sentence about CQ or a law be held when its line
+     does not carry it, so a server or a turn without it sends none. The lines
+     join the evidence as c0..cN, after the turns, and the same list is the
+     scope the server was told it may cite. A no to the context scope, a yes
+     stored before it existed or a server that does not name it sends none. */
+  var cx=SRC_MODEL.claimsReady&&SRC_MODEL.contextReady&&srcModelConsentContext(srcModelStored(),SRC_MODEL.by)?srcModelContextNow(who):null;
+  if(cx){evidence={text:evidence.text,last:evidence.last,turns:evidence.turns.concat(cx.facts),ids:evidence.ids.concat(cx.ids)};
+   context=cx.context;ticket.evidenceFacts=cx.facts;}
   ticket.evidenceText=evidence.text;ticket.evidenceLast=evidence.last;ticket.evidenceTurns=evidence.turns;
   /* CR-04: where the server speaks conversation-claims-1, the same surviving
      turns go out as the scope a personal claim may cite, and the turn id binds
@@ -4657,7 +4696,7 @@ function srcModelAsk(cur,kind,turn,plan){
   if(SRC_MODEL.claimsReady)ticket.claims={claimsRevision:SRC_TALK_CLAIMS_REVISION,turnId:'turn-'+mt+'-'+ticket.generation,evidence:evidence.ids};}
  srcTimingMark('modelDispatch',ticket.timing);
  var call=useV2?
-  authTalk2(sent.text,plan.act,recent,controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims):
+  authTalk2(sent.text,plan.act,recent,controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,context):
   authTalk(sent.text,kind,controller.signal,ticket.by);
  // Overlap the non-billable, transcript-free voice capability check with
  // reasoning, never with a new synthesis or a typed-only turn.
@@ -4743,7 +4782,7 @@ function srcModelLand(ticket,mt,r){
   /* THE STAGE 5 DOOR, the same one every marked line goes through, read
      against the same context the offline reply is (srcTalkCtx), and the
      whole line, joined, is what is read */
-  var ctx=row.mRecovery?{kind:'model',text:ticket.evidenceText||'',last:ticket.evidenceLast||'',
+  var ctx=row.mRecovery?{kind:'model',text:(ticket.evidenceText||'')+(ticket.evidenceFacts&&ticket.evidenceFacts.length?'\n'+ticket.evidenceFacts.join('\n'):''),last:ticket.evidenceLast||'',
    evidenceTurns:ticket.evidenceTurns||[],
    /* the person's answers, this entry's and the ones carried from earlier
       entries (CQX item 1): a model door built with none read a seat the

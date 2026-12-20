@@ -1454,7 +1454,7 @@ function profileSheet(){
      in the label, where Analytics already puts it, and the figure stands as a
      figure. */
   +'<div class="sh-row"><span>Coherence, 0 to 100</span><b>'
-   +(r.unread?'not read yet':String(Math.round(r.CQ)))+'</b></div>'
+   +(r.unread?'not read yet':cqText(r,function(v){return String(Math.round(v));}))+'</b></div>'
   +'<div class="sh-row"><span>Tier</span><b'
   +(r.unread?'':' style="color:'+(TIERCOL[r.tier]||'var(--ink)')+'"')+'>'
   +esc(r.unread?'not read yet':tierSay(r))+'</b></div>'

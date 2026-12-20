@@ -78,7 +78,7 @@ async function serve(cx, state) {
       const probe = state.probe || { status: 200, body: /\/v2\//.test(r.url()) ?
         { version:2, apiRevision:'talk-capabilities-1', v1:{state:state.on?'ready':'configured-off'},
           v2:{state:state.recovery?'ready':'configured-off'}, identityVersion:'source-identity-1',
-          ...(state.recovery?{conversationRevision:'conversation-recovery-1'}:{}),...(state.claims?{claimsRevision:'conversation-claims-1'}:{}),provider:state.on?(state.by||'Anthropic'):null, model:state.on?'mock-model':null } :
+          ...(state.recovery?{conversationRevision:'conversation-recovery-1'}:{}),...(state.claims?{claimsRevision:'conversation-claims-1'}:{}),...(state.context?{contextRevision:'person-context-1'}:{}),provider:state.on?(state.by||'Anthropic'):null, model:state.on?'mock-model':null } :
         state.on ? { on: true, by: state.by || 'Anthropic' } : { on: false } };
       if (probe.delay) await new Promise(res => setTimeout(res, probe.delay));
       return route.fulfill({ status: probe.status, headers: Object.assign({ 'content-type': 'application/json' }, CORS), body: JSON.stringify(probe.body) });
@@ -659,6 +659,93 @@ const door = p => p.evaluate(sel => document.querySelectorAll(sel).length, DOOR)
     ok(ob&&ob.body.conversationRevision==='conversation-recovery-1'&&!('claimsRevision' in ob.body)&&!('turnId' in ob.body)&&!('evidence' in ob.body),
       'a server that does not advertise claims gets recovery-1 exactly as before');
     await q.cx.close();
+  }
+
+  /* THE PERSON'S OWN DATA, 20 December, the owner: "It needs to. It should see
+     all that." Through the page's real route, against a fake server that
+     advertises person-context-1: the request carries the CQ, the laws, the
+     imprints, the reading and the last entries, with the name taken out of
+     every string, and the same lines go out as evidence a claim may cite,
+     c0 and on. A claim that cites a line is held unless the line says it. */
+  console.log('\n=== CONTEXT: the model is shown the person\'s own CQ, laws, imprints, reading and entries ===');
+  {
+    const base = { on: true, by: 'OpenAI', paused: true, recovery: true, claims: true, context: true };
+    const env=(b,text,claims)=>({status:200,body:{version:2,identityVersion:'source-identity-1',conversationRevision:'conversation-recovery-1',
+      requestId:'550e8400-e29b-41d4-a716-446655440000',text,act:b.act,left:40,claimsRevision:'conversation-claims-1',turnId:b.turnId,claims}});
+    const person = p => p.evaluate(() => {
+      /* a person with eight laws answered, a named feeling, and one earlier entry that says the name */
+      /* ALL TWENTY ONE ANSWERED, 20 December: the CQ is sent only once every law is in (cqFigure), so a fixture of eight read as no CQ. The eight keep 1 to 8 and the other thirteen sit at 5, so the six laws sent (lowest and highest three) are the ones this fixture always sent. */
+      SINAMES.forEach((nm, i) => { const v = i < 8 ? i + 1 : 5; CURP.laws = CURP.laws || {}; CURP.laws[nm] = v; S.law[nm] = v; if (typeof LAW_UNSET !== 'undefined') LAW_UNSET[nm] = false; });
+      S.charge.Shame = 7.2; S.charge.Fear = 4.1;
+      CURP.story = CURP.story || { entries: [] }; CURP.story.entries = CURP.story.entries || [];
+      CURP.story.entries.push({ t: '2026-12-01T10:00:00.000Z', text: 'Lance did not say anything at dinner again.' });
+      srcHistorySync(); });
+    const st = Object.assign({}, base, { reply: b => env(b, 'What happened this time?', []) });
+    const p = await open(browser, st);
+    await person(p);
+    await turn(p, 'I did it again today.');
+    await turn(p, 'I did it again today, and I said nothing.', 800);
+    let sent = posts(st), body = sent.length && sent[sent.length - 1].body;
+    ok(body && body.contextRevision === 'person-context-1' && body.context && typeof body.context.cq === 'number',
+      'the request carries the CQ under the revision that names it: ' + JSON.stringify(body && body.context && Object.keys(body.context)));
+    ok(body && body.context.laws && body.context.laws.length === 6 && body.context.laws[0].name === (await p.evaluate(() => SINAMES[0])) && body.context.laws[0].score === 1,
+      'the lowest and highest three laws, lowest first, by name: ' + JSON.stringify(body && body.context && body.context.laws));
+    ok(body && body.context.imprints && body.context.imprints[0].name === 'Shame' && body.context.imprints[0].charge === 7 && body.context.imprints.length === 2,
+      'the heaviest named feelings, by charge: ' + JSON.stringify(body && body.context && body.context.imprints));
+    ok(body && Array.isArray(body.context.pastEntries) && body.context.pastEntries[0] === '[name] did not say anything at dinner again.',
+      'the last entries, with the name taken out: ' + JSON.stringify(body && body.context && body.context.pastEntries));
+    const n = body ? 1 + (body.context.laws || []).length + (body.context.imprints || []).length + (body.context.reading || []).length + (body.context.pastEntries || []).length : 0;
+    ok(body && JSON.stringify(body.evidence.filter(x => /^c\d+$/.test(x))) === JSON.stringify(Array.from({ length: n }, (_, i) => 'c' + i)),
+      'every line goes out as a label a claim may cite, c0 to c' + (n - 1) + ': ' + JSON.stringify(body && body.evidence));
+    ok(body && body.evidence.indexOf('u') >= 0, 'the turn itself is still evidence');
+    ok(!/Lance|Powell/.test(JSON.stringify(sent.map(x => x.body))), 'the name is in nothing that leaves');
+    ok(JSON.stringify(body.context).length <= 6000, 'inside the server\'s total: ' + JSON.stringify(body.context).length);
+    /* a claim that cites a line the line carries is shown; one that says more is held */
+    const lawName = await p.evaluate(() => SINAMES[0]);
+    /* a question the conversation has not asked yet: the door holds a repeated one (srcSaidBefore) */
+    st.reply = b => env(b, 'Your ' + lawName + ' law is at 1 out of 10. Who was in the meeting?',
+      [{ type: 'personal', text: 'Your ' + lawName + ' law is at 1 out of 10.', evidence: ['c1'] }]);
+    await turn(p, 'I felt frustrated at the meeting on Tuesday.');
+    const shownOk = await lastSrc(p);
+    ok(shownOk && /law is at 1 out of 10/.test(shownOk.mq), 'a sentence about their own law, citing the line that says it, is shown: ' + JSON.stringify(shownOk));
+    const before = await p.evaluate(() => SRC_MODEL.reasons.unsupported_claim || 0);
+    st.reply = b => env(b, 'Your ' + lawName + ' law is at 9 out of 10. Who was on the call?',
+      [{ type: 'personal', text: 'Your ' + lawName + ' law is at 9 out of 10.', evidence: ['c1'] }]);
+    await turn(p, 'I felt frustrated at the call on Wednesday.');
+    ok(await p.evaluate(b => (SRC_MODEL.reasons.unsupported_claim || 0) > b, before) && !(await lastSrc(p)).mq,
+      'a sentence the cited line does not carry is held and never drawn');
+    /* the person's own no to past entries keeps the entries home and sends the rest */
+    await p.evaluate(() => srcPastSet(false, true));
+    st.reply = b => env(b, 'What happened this time?', []);
+    await turn(p, 'I felt frustrated at the lunch on Thursday.');
+    body = posts(st).pop().body;
+    ok(body.context && !('pastEntries' in body.context) && body.context.cq !== undefined, 'a no to past entries sends no entries and still sends the rest: ' + JSON.stringify(Object.keys(body.context || {})));
+    ok(!/dinner/.test(JSON.stringify(body)), 'not one word of an earlier entry leaves on a no');
+    /* a yes kept from before the context scope existed is not read as one */
+    await p.evaluate(() => { SRC_MODEL.page = Object.assign({}, srcModelStored(), { scopes: { utterance: true, session: true, localHistory: false, shareHistory: false } }); });
+    await turn(p, 'I felt frustrated at the party on Friday.');
+    body = posts(st).pop().body;
+    ok(!('context' in body) && !(body.evidence || []).some(x => /^c\d/.test(x)), 'a yes with no context scope sends none and cites no line');
+    ok(p.errs.length === 0, 'no page errors: ' + p.errs.join(' | '));
+    await p.cx.close();
+    /* a server that does not name the contract gets the old request */
+    const old = Object.assign({}, base, { context: false, reply: b => env(b, 'What happened this time?', []) });
+    const q = await open(browser, old);
+    await person(q);
+    await turn(q, 'I did it again today.');
+    await turn(q, 'I did it again today, and I said nothing.', 800);
+    const ob = posts(old).pop();
+    ok(ob && !('context' in ob.body) && !('contextRevision' in ob.body) && !(ob.body.evidence || []).some(x => /^c\d/.test(x)),
+      'a server that does not advertise context gets the old request exactly: ' + JSON.stringify(ob && Object.keys(ob.body)));
+    await q.cx.close();
+    /* the ruling held (switch off): no grant, no context, nothing leaves */
+    const held = Object.assign({}, base, { paused: false, reply: b => env(b, 'What happened this time?', []) });
+    const h = await open(browser, held);
+    await person(h);
+    await turn(h, 'I did it again today.');
+    await turn(h, 'I did it again today, and I said nothing.', 800);
+    ok(posts(held).length === 0, 'with the ruling held nothing leaves, context or not: ' + posts(held).length);
+    await h.cx.close();
   }
 
   console.log('\n=== CR-04 negotiated response receipts and fail-closed transport ===');

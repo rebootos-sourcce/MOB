@@ -11596,12 +11596,10 @@ var UNPACK_BASE={
     the rail. Shadow is lawSQ, CQ's own complement, the other end of the
     coherence pair; the two heads name the rail's two families, a pair read
     from its centre and an amount read from none. */
- 'rail:shadow':'Shadow, on this line, is the part of the laws your answers leave out, which is always 100 less CQ.',
- /* 1 December, the same end renamed DQ on his note (ui/ui.js says why the
-    figure did not move with the word). Only the rail's pair reads this:
-    every other DQ in the product is 'dq' above, the charge on every
-    address. */
- 'rail:dq':'DQ, on this line, is the part of the laws your answers leave out, which is always 100 less CQ.',
+ 'rail:shadow':'Shadow, on this line, is the rest of the line after your coherence, and not your DQ, which is read off the charge on your addresses.',
+ /* 'rail:dq' is gone, 20 December: it told the person DQ is always 100 less
+    CQ, which the ruling on DQ refuses. The pair's far end is Shadow above,
+    and every DQ in the product is 'dq', the charge on every address. */
  'rail:where you lean':'Each pair is one reading, where the line down the middle is 50 and 50 and the mark is where you sit.',
  'rail:how much':'Each is one reading, from none of it at the left end to all of it at the right.',
  /* 21 November, the Avatar page's Energy card (ui/avdials.js). The head of
@@ -19596,6 +19594,20 @@ function cqSuff(r){
  if(r&&r.complete===true)return {show:true, k:'read', word:null, answered:n, of:of};
  var k=n<=0?'none':(n*2<of?'few':'near');
  return {show:false, k:k, word:CQ_SUFF[k], answered:n, of:of};}
+/* ONE DOOR TO THE FIGURE, 20 December, the coherence audit. cqSuff held the
+   ring, the wheel, the core tile and the arc to the last law, and six more
+   surfaces (the profile sheet, the ritual page, the character dial, the core
+   drill, the practitioner rail and the talk context) read r.CQ straight, so
+   one law answered at 10 showed 5 there while the ring said Not enough yet.
+   cqFigure is the number or null: null until every law is in, which is the
+   rule cqSuff already states, so no second copy of it can drift. cqText is the
+   same door for a surface that prints a string: f turns the number into its
+   text, and the sufficiency word stands in until there is a number. Pure. */
+function cqFigure(r){
+ return (cqSuff(r).show&&typeof r.CQ==='number'&&isFinite(r.CQ))?r.CQ:null;}
+function cqText(r,f){
+ var v=cqFigure(r);
+ return v===null?(cqSuff(r).word||CQ_SUFF.few):f(v);}
 /* WHAT A RELEASE WRITES INTO THE LAWS. keys are the patterns of new ground the
    meter has just recorded, so a rerun passes none and moves nothing. Each key's
    address names a seat, and every answered law at that seat counts them. A law
@@ -40849,6 +40861,17 @@ function srcClaimsSupport(sentence,turns){
    entry's and the earlier entries' (evCarried, engine/evidence.js). The
    cited turns' own ledger was built with none, so a claim that placed a
    seat the person had said not me to was read as a fresh candidate. */
+/* A FIGURE A CLAIM STATES MUST BE A FIGURE ITS LINE STATES. srcClaimsSupport
+   reads words, and normMap drops digits, so "Your Truth law is at 9 out of
+   10." cited to the line that says 1 was supported word for word: the first
+   cut of the person's own data sent to the model (20 December) let a wrong
+   score through. Asked only of a claim that cites one of that data's lines
+   (c0 and on, srcModelContext), so no claim about the person's own words is
+   read any tighter than it was. */
+function srcClaimsNumbers(sentence,turns){
+ var want=String(sentence==null?'':sentence).match(/\d+/g)||[];
+ return want.every(function(n){
+  return turns.some(function(t){return typeof t==='string'&&(t.match(/\d+/g)||[]).indexOf(n)>=0;});});}
 function srcClaimsVerdict(j,c,turns,o){
  if(!j||j.claimsRevision!==c.claimsRevision||j.turnId!==c.turnId||!Array.isArray(j.claims))return 'invalid_schema';
  var bad='';
@@ -40857,7 +40880,8 @@ function srcClaimsVerdict(j,c,turns,o){
   var cited=(x.evidence||[]).map(function(id){return turns[c.evidence.indexOf(id)];}), t=cited.join('\n');
   if(cited.indexOf(undefined)>=0||x.type==='personal'&&!cited.length)bad=bad||'invalid_schema';
   else if(x.type==='personal'&&(!srcVetLine(x.text,{kind:'model',text:t,last:cited[cited.length-1],evidenceTurns:cited,ledger:evLedger(t,[],o||{})}).ok
-   ||!srcClaimsSupport(x.text,cited)))
+   ||!srcClaimsSupport(x.text,cited)
+   ||(x.evidence||[]).some(function(id){return /^c\d+$/.test(id);})&&!srcClaimsNumbers(x.text,cited)))
    bad=bad||'unsupported_claim';});
  return bad;}
 
@@ -41207,16 +41231,19 @@ function srcModelBudget(month,left){
    constant, so the held state is still tested headless: a gate passes false
    and asserts the ruling as #365 wrote it. */
 var SRC_TALK_MODEL_ENABLED=true;
-/* The standing yes the paused ruling stands in for: the current turn and the
-   last few lines of this conversation, never the person's other entries
-   (localHistory and shareHistory stay false, they are the "use my past
-   entries" box's business and are not sent to a model). Null when the switch
-   is off or no company is named yet. */
+/* The standing yes the paused ruling stands in for: the current turn, the
+   last few lines of this conversation, and (context, 20 December) the
+   person's own CQ, laws, imprints, reading and recent entries, below.
+   localHistory and shareHistory stay false: they are the "use my past
+   entries" box's business on the device (the composer's own memory), and
+   what a model is shown of the entries is the context scope's, gated again
+   by that same box (srcPastOn). Null when the switch is off or no company is
+   named yet. */
 function srcModelDefaultGrant(by,enabled){
  if(enabled===undefined)enabled=SRC_TALK_MODEL_ENABLED;
  if(!enabled||!by)return null;
  return {c:'yes',v:2,by:String(by),
-  scopes:{utterance:true,session:true,localHistory:false,shareHistory:false},at:'mvp-default'};}
+  scopes:{utterance:true,session:true,context:true,localHistory:false,shareHistory:false},at:'mvp-default'};}
 /* OPENAI IS NEVER A YES while the ruling stands (SRC_TALK_MODEL_ENABLED
    false), ruling 262's own words above. The door that asked is gone from the
    page, but a yes given through it before is still in some browsers' stores,
@@ -41243,6 +41270,101 @@ function srcModelConsent(stored,by,enabled){
    its own). Answers true only on an unambiguous yes to both. */
 function srcModelConsentSession(stored,by,enabled){
  return srcModelConsent(stored,by,enabled)==='yes'&&!!stored&&!!stored.scopes&&stored.scopes.session===true;}
+
+/* THE PERSON'S OWN DATA, SHOWN TO THE MODEL, 20 December, the owner, typed:
+   "It needs to. It should see all that." Until then the model got the turn
+   and a few lines of this conversation, and CQ in its prompt was a persona
+   name, never the person's figure (AUDIT_WIRING.md, CQ end to end, step 8).
+   srcModelContext builds what the server's talk-context.js takes, and the
+   server holds the same bounds, refusing by name and never clamping; here
+   the bounds are met by choosing, so a request the server would refuse is
+   never sent.
+
+     cq           the person's CQ, a whole number
+     laws         the lowest three and highest three answered, by name
+     imprints     the six heaviest named feelings, by charge
+     reading      up to four lines of what Source AI worked out, as shown
+     pastEntries  the last three entries, only on the person's own yes to
+                  past entries (o.past is [] when it is no or unanswered)
+
+   THE NAME IS NOT IN IT. Every string, a law name and a reading line and an
+   entry alike, goes through srcModelStrip first, the same strip the turn
+   gets, so the name, an email, long numbers and id shapes are brackets
+   before they leave. That is the separate ruling and it did not move. An
+   entry the safety door holds (srcSafe) never leaves, the same door the turn
+   has.
+
+   facts IS THE EVIDENCE, in label order: ids[i] is 'c'+i, and facts[i] is
+   the sentence the server shows the model as line [c<i>] and the sentence a
+   claim citing c<i> is checked against (srcClaimsVerdict). The strings are
+   pinned against the server's by tests/srcmodel.js and
+   test/talk-context.test.mjs, so a model reply can say only what a line
+   carries. Answers {context, facts, ids, chars} or null when there is
+   nothing to send. Pure: the page hands in the values it read. */
+var SRC_CONTEXT_REVISION='person-context-1';
+var SRC_CONTEXT_MAX={laws:6,imprints:6,reading:4,past:3,name:40,line:300,entry:400,chars:6000};
+/* WHOLE NUMBERS, NOT ONE DECIMAL. A figure with a point in it is split into two
+   sentences by the claims check (qcSentences reads the point as a full stop),
+   so "Your CQ is 62.4 percent." could never be supported by its own line,
+   measured on the first cut. A whole number is also all the person has ever
+   been shown for these (CQ, a law, a charge read as a share of ten). */
+function srcModelRound1(x){return Math.round(x);}
+/* a line cut at the last sentence end that fits, or whole; '' when no whole
+   sentence fits, so a half sentence is never sent as if it were one */
+function srcModelFit(t,max){
+ t=String(t==null?'':t).replace(/\s+/g,' ').trim();
+ if(t.length<=max)return t;
+ var cut=t.slice(0,max), i=Math.max(cut.lastIndexOf('. '),cut.lastIndexOf('! '),cut.lastIndexOf('? '));
+ return i>0?cut.slice(0,i+1):'';}
+/* an entry is the person's own words, so it may be cut at a word, which a
+   reading line may not be cut at */
+function srcModelFitEntry(t,max){
+ t=String(t==null?'':t).replace(/\s+/g,' ').trim();
+ if(t.length<=max)return t;
+ var cut=t.slice(0,max), i=cut.lastIndexOf(' ');
+ return (i>0?cut.slice(0,i):cut).replace(/[\s,;:]+$/,'');}
+function srcModelContextFacts(c){
+ var f=[];
+ if(!c)return f;
+ if(typeof c.cq==='number')f.push('Your CQ is '+c.cq+' percent.');
+ (c.laws||[]).forEach(function(x){f.push('Your '+x.name+' law is at '+x.score+' out of 10.');});
+ (c.imprints||[]).forEach(function(x){f.push('Your '+x.name+' imprint carries a charge of '+x.charge+' out of 10.');});
+ (c.reading||[]).forEach(function(t){f.push(t);});
+ (c.pastEntries||[]).forEach(function(t){f.push(t);});
+ return f;}
+function srcModelContext(o,who){
+ o=o||{};
+ var M=SRC_CONTEXT_MAX, c={}, strip=function(t){return srcModelStrip(t,who).text;};
+ var num=function(v,hi){return typeof v==='number'&&isFinite(v)&&v>=0&&v<=hi;};
+ if(num(o.cq,100))c.cq=srcModelRound1(o.cq);
+ var named=function(list,key){
+  return (Array.isArray(list)?list:[]).map(function(x){
+   if(!x||!num(x[key],10))return null;
+   var n=strip(String(x.name==null?'':x.name)).replace(/\s+/g,' ').trim();
+   if(!n||n.length>M.name)return null;
+   var q={name:n}; q[key]=srcModelRound1(x[key]); return q;}).filter(Boolean);};
+ var laws=named(o.laws,'score').sort(function(a,b){return a.score-b.score;});
+ if(laws.length){
+  var low=laws.slice(0,3), high=laws.slice(Math.max(3,laws.length-3));
+  c.laws=low.concat(high);}
+ var imps=named(o.imprints,'charge').filter(function(x){return x.charge>0;}).sort(function(a,b){return b.charge-a.charge;}).slice(0,M.imprints);
+ if(imps.length)c.imprints=imps;
+ var reading=(Array.isArray(o.reading)?o.reading:[]).map(function(t){return srcModelFit(strip(t),M.line);}).filter(Boolean).slice(0,M.reading);
+ if(reading.length)c.reading=reading;
+ var past=(Array.isArray(o.past)?o.past:[]).filter(function(t){
+   return typeof t==='string'&&t.trim()&&!(typeof srcSafe==='function'&&srcSafe(t));})
+  .map(function(t){return srcModelFitEntry(strip(t),M.entry);}).filter(Boolean).slice(-M.past);
+ if(past.length)c.pastEntries=past;
+ var facts=srcModelContextFacts(c);
+ if(!facts.length)return null;
+ var chars=facts.reduce(function(n,t){return n+t.length;},0);
+ if(chars>M.chars)return null;
+ return {context:c,facts:facts,ids:facts.map(function(t,i){return 'c'+i;}),chars:chars};}
+/* THE CONTEXT SCOPE, a third grant beside utterance and session, under the
+   same utterance yes: revoking the first revokes it. A yes stored before it
+   existed has no context scope, so it is not read as one. */
+function srcModelConsentContext(stored,by,enabled){
+ return srcModelConsent(stored,by,enabled)==='yes'&&!!stored&&!!stored.scopes&&stored.scopes.context===true;}
 
 /* A REPLY, OR NOT. Trimmed; the quotation marks a model sometimes wraps its
    answer in come off; a dash used as punctuation becomes a comma, since this
@@ -47745,11 +47867,11 @@ if(typeof module!=='undefined'&&module.exports){
                  SRC_MODEL_WORD_NAMES:SRC_MODEL_WORD_NAMES, SRC_MODEL_SAY:SRC_MODEL_SAY, srcModelNameParts:srcModelNameParts,
                  srcModelWho:srcModelWho, srcModelStrip:srcModelStrip, srcModelEligible:srcModelEligible,
                  srcModelMonth:srcModelMonth, srcModelCapped:srcModelCapped, srcModelBudget:srcModelBudget,
-                 srcModelConsent:srcModelConsent, srcModelDefaultGrant:srcModelDefaultGrant, SRC_TALK_MODEL_ENABLED:SRC_TALK_MODEL_ENABLED, srcModelConsentSession:srcModelConsentSession, srcModelTake:srcModelTake, srcModelDialogueLine:srcModelDialogueLine, srcModelFail:srcModelFail, SRC_MODEL_FAIL_WORDS:SRC_MODEL_FAIL_WORDS,
+                 srcModelConsent:srcModelConsent, srcModelDefaultGrant:srcModelDefaultGrant, SRC_TALK_MODEL_ENABLED:SRC_TALK_MODEL_ENABLED, srcModelConsentSession:srcModelConsentSession, srcModelContext:srcModelContext, srcModelContextFacts:srcModelContextFacts, srcModelConsentContext:srcModelConsentContext, SRC_CONTEXT_REVISION:SRC_CONTEXT_REVISION, SRC_CONTEXT_MAX:SRC_CONTEXT_MAX, srcModelTake:srcModelTake, srcModelDialogueLine:srcModelDialogueLine, srcModelFail:srcModelFail, SRC_MODEL_FAIL_WORDS:SRC_MODEL_FAIL_WORDS,
                  srcModelKind:srcModelKind, srcModelLead:srcModelLead, SRC_MODEL_SOCIAL:SRC_MODEL_SOCIAL,
                  srcModelAct:srcModelAct, srcTalkTurn:srcTalkTurn, srcTalkRecent:srcTalkRecent,
                  srcConversationRoute:srcConversationRoute, srcClaimsOf:srcClaimsOf, srcRecoveryEvidence:srcRecoveryEvidence, SRC_TALK_RECENT_MAX:SRC_TALK_RECENT_MAX,
-                 SRC_TALK_RECOVERY_REVISION:SRC_TALK_RECOVERY_REVISION, SRC_TALK_CLAIMS_REVISION:SRC_TALK_CLAIMS_REVISION, srcClaimsVerdict:srcClaimsVerdict, srcRecoveryEligible:srcRecoveryEligible, srcRecoveryAct:srcRecoveryAct,
+                 SRC_TALK_RECOVERY_REVISION:SRC_TALK_RECOVERY_REVISION, SRC_TALK_CLAIMS_REVISION:SRC_TALK_CLAIMS_REVISION, srcClaimsVerdict:srcClaimsVerdict, srcClaimsNumbers:srcClaimsNumbers, srcRecoveryEligible:srcRecoveryEligible, srcRecoveryAct:srcRecoveryAct,
                  SRC_IDENTITY:SRC_IDENTITY, srcIdentityPlan:srcIdentityPlan,
                  srcVetLine:srcVetLine, srcLineClaims:srcLineClaims, srcLineReason:srcLineReason, srcModelRepair:srcModelRepair,
                  TALK_RULES:TALK_RULES, talkRuleTier:talkRuleTier,
@@ -48253,7 +48375,7 @@ if(typeof module!=='undefined'&&module.exports){
   /* the read only trace proposal, CQX item 6, and the ring's sufficiency
      words, CQX item 7, 18 December */
                   SRC_PROPOSE_RUNG:SRC_PROPOSE_RUNG, srcTraceProposal:srcTraceProposal,
-                  CQ_SUFF:CQ_SUFF, cqSuff:cqSuff,
+                  CQ_SUFF:CQ_SUFF, cqSuff:cqSuff, cqFigure:cqFigure, cqText:cqText,
   /* util */      clamp:clamp, leaves:(typeof leaves==='function'?leaves:null)
  };
 }
@@ -53037,15 +53159,27 @@ function buildIntakeScreen(){
    either exists or the screen admits it doesn't; nothing here is a
    placeholder.
    ============================================================ */
-function partialCQ(n){
- var sum = 0;
+/* THE REAL ENGINE'S CQ, NOT A SECOND ONE, 20 December, the coherence audit.
+   This was partialCQ(n): the answers so far over n*10, then times 0.815, the
+   18.5 percent cut its own comment at RESULTS says was never ruled. After
+   seven laws at 8 the screen said 65 where the app computes 27 and hides it,
+   and with all 21 at 5 the screen headed "the real number, before adjustment"
+   said 41 while the result screen seconds later said 50. The page loads the
+   engine, so it asks the engine: the first n laws are written onto a blank
+   profile the way quizRecord writes the finished one, loaded, and read through
+   compute(), the one function the app's own CQ comes from (cqSum, over 210).
+   A screen then prints the figure only when cqFigure gives one, which is
+   only once all 21 are in, the rule the ring holds (cqSuff). Returns the
+   reading and the figure, which is null while a law is open. */
+function quizCQ(n){
+ var p = blankProfile('Web reading');
  for(var i=0;i<n;i++){
   var law = QSI[i], raw = state.answers[i];
-  var answered = raw!==null && raw!=='NA';
-  sum += answered ? (law.rev ? (10 - raw) : raw) : 0;
+  if(raw!==null && raw!=='NA') p.laws[law.nm] = law.rev ? (10 - raw) : raw;
  }
- var raw100 = Math.round(sum/(n*10)*100);
- return Math.round(raw100 * (1 - 0.185));
+ loadProfile(p);
+ var r = compute();
+ return {reading:r, figure:cqFigure(r), word:cqSuff(r).word};
 }
 function seatOpacityFromLaws(nLaws){
  var counts = {}, totals = {};
@@ -53082,25 +53216,25 @@ function bodyFigureSVG(opts){
 function beatContent(afterBlock){
  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  if(afterBlock==='si_a'){
-  var cqA = partialCQ(7);
+  var cqA = quizCQ(7);
   return {eyebrow:'Seven laws answered, fourteen to go',
    headline:'This is where your answers land.',
-   body:'Based on these seven alone, your reading would read about <b>'+cqA+'</b> right now, give or take fourteen points. '+
-    'That margin tightens as you answer more -- not because the method changes, but because seven questions is a smaller sample than twenty-one.',
+   body:'Coherence: <b>'+esc(cqA.word)+'</b>. It waits for the last law, and seven are placed on the body so far.',
    figure:bodyFigureSVG({seatOpacity:seatOpacityFromLaws(7), reduced:reduced})};
  }
  if(afterBlock==='si_b'){
-  var cqB = partialCQ(14);
+  var cqB = quizCQ(14);
   return {eyebrow:'Fourteen laws answered, seven to go',
-   headline:'The number is tightening.',
-   body:'Fourteen laws in, the same reading reads about <b>'+cqB+'</b> -- give or take nine points now, instead of fourteen.',
+   headline:'Two thirds of the laws are in.',
+   body:'Coherence: <b>'+esc(cqB.word)+'</b>. It waits for the last seven laws.',
    figure:bodyFigureSVG({seatOpacity:seatOpacityFromLaws(14), reduced:reduced})};
  }
  if(afterBlock==='si_c'){
-  var cqC = partialCQ(21);
+  var cqC = quizCQ(21);
   return {eyebrow:'All twenty-one laws answered',
-   headline:'This is the real number, before adjustment.',
-   body:'All twenty-one Laws of Integrity are in. This reading reads <b>'+cqC+'</b>, give or take six points -- as tight as this instrument gets.',
+   headline:'This is your number.',
+   body:'All twenty-one Laws of Integrity are in. Your coherence reads <b>'+(cqC.figure===null?esc(cqC.word):Math.round(cqC.figure))+'</b>, '+
+    'your twenty-one answers added up as a share of the most they could total.',
    figure:bodyFigureSVG({seatOpacity:seatOpacityFromLaws(21), reduced:reduced})};
  }
  if(afterBlock==='verp'){
@@ -53255,8 +53389,10 @@ function computeAll(){
   return {law:law, raw:raw, answered: answered, corrected: corrected};
  });
  var sum = lawScores.reduce(function(a,s){ return a + s.corrected; }, 0);
- var rawCQ = Math.round(sum/210*100);
- var adjustedCQ = Math.round(rawCQ * (1 - 0.185));
+ /* the engine's own CQ, as the teaching screens ask it (quizCQ), so the screen
+    headed "your number" and this one cannot differ. sum above stays for the
+    mean law score the panel prints. */
+ var rawCQ = Math.round(quizCQ(21).reading.CQ);
  var answered21 = lawScores.filter(function(s){return s.answered;}).length;
 
  var answeredLaws = lawScores.filter(function(s){return s.answered;});
@@ -53329,7 +53465,7 @@ function computeAll(){
  var moonApprox = !!(bt && !bt.t && moon);
 
  return {
-  rawCQ: rawCQ, adjustedCQ: adjustedCQ, answered21: answered21,
+  rawCQ: rawCQ, answered21: answered21,
   lawScores: lawScores, lowest: lowest,
   archScores: archScores, top: top,
   gatesByPair: gatesByPair,
@@ -53359,16 +53495,15 @@ function buildResults(){
    real app, after the exact same record is imported, computes CQ straight
    from the raw law scores with no such discount anywhere in compute.js. One
    person, one record, two numbers. The 18.5% correction was never a real,
-   written ruling (checked DECISIONS.md, CLAUDE.md, TASKS.md: none exists);
-   funnel/quiz.html's own prior copy claimed it was "this product's own
-   ruling," which was not true. Showing rawCQ here makes this screen agree
-   with the one real CQ formula the house already has, rather than
-   inventing a second one. adjustedCQ is still computed below (RESULTS,
-   recordJSON) in case the owner later rules a self-enhancement correction
-   belongs in the product -- if so it belongs in compute.js, applied the
-   same way everywhere a person's own answers produce their CQ, not as a
-   quiz-page-only discount a different screen never sees. Honors reduced
-   motion by setting the final value immediately instead of animating to
+   written ruling (checked DECISIONS.md, CLAUDE.md, TASKS.md: none exists).
+   It is struck from this page on 20 December, the coherence audit: the
+   adjustedCQ field, its row in the full panel and its key in the download are
+   gone, and rawCQ is read from the engine (quizCQ) rather than summed here,
+   so the teaching screens, this one and the app are one number from one
+   function. A self-enhancement correction, if one is ever ruled, belongs in
+   compute.js, applied the same way everywhere a person's answers produce
+   their CQ, never as a quiz-page-only discount. Honors reduced motion by
+   setting the final value immediately instead of animating to
    it. */
 function runRevealAnimation(targetCQ){
  var el = document.getElementById('cqCount');
@@ -53535,11 +53670,9 @@ function fullReadingPanel(r){
 
  return '<div class="full-panel" id="fullPanel">'+
   '<h4>The math, in full</h4>'+
-  '<p class="honest">raw = sum of 21 Law-of-Integrity answers (does-not-apply counted as 0, reverse-scored laws corrected to 10 minus the raw answer before summing) / 210 &times; 100, rounded. This is the number shown above, and the one the app computes from this same record.<br>'+
-  'adjusted = raw &times; (1 &minus; 0.185), rounded. Not shown above, not applied anywhere in this product yet: a possible self-enhancement-bias discount, not a ruled one.</p>'+
+  '<p class="honest">raw = sum of 21 Law-of-Integrity answers (does-not-apply counted as 0, reverse-scored laws corrected to 10 minus the raw answer before summing) / 210 &times; 100, rounded. This is the number shown above, and the one the app computes from this same record. Nothing is added to it and nothing is taken off.</p>'+
   '<table><tr><th>Figure</th><th>Value</th></tr>'+
   '<tr><td>CQ (shown above)</td><td class="mono">'+r.rawCQ+'</td></tr>'+
-  '<tr><td>CQ with an unruled 18.5% self-report discount</td><td class="mono">'+r.adjustedCQ+'</td></tr>'+
   '<tr><td>Integrity questions answered</td><td class="mono">'+r.answered21+' / 21</td></tr>'+
   '<tr><td>Mean corrected law score</td><td class="mono">'+lawAvg+' / 10</td></tr>'+
   '<tr><td>Mean archetype score</td><td class="mono">'+archAvg+' / 10</td></tr>'+
@@ -53695,7 +53828,7 @@ function wireResultsInteractions(r){
  });
  function payload(){
   return {
-   adjustedCQ:r.adjustedCQ, rawCQ:r.rawCQ, answered21of21:r.answered21,
+   cq:r.rawCQ, answered21of21:r.answered21,
    lowestLaw: r.lowest ? r.lowest.law.nm : null,
    topArchetype: r.top ? r.top.arch.nm : null,
    topSelfInferredSaboteur: r.topSab ? r.topSab.sab.nm : null,
