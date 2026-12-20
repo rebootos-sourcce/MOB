@@ -234,6 +234,11 @@ const wait=t=>new Promise(r=>setTimeout(r,t));
  ok(G.secs.every(s=>/:0$/.test(s))&&G.ids.length===0,'no Point, Mask, Energy, Field or Summary section in the document, '+G.secs.join()+' '+G.ids.join());
  ok(G.vals===0&&G.title===0&&G.field===0&&G.rel===0&&G.story===0&&G.mask===0,'no Charge, Cleared or Held tiles, no title block, no Open in the Field, no To release box, no Your story or Intake card, no Mask picker, '+JSON.stringify(G));
  ok(G.fns.length===0,'none of the functions that drew them is left in the build, '+G.fns.join());
+ const A2=await p.evaluate(()=>({gone:document.querySelectorAll('.lsec[data-sec="avrb"],#avrel,#avbec,#avemb,[data-avrb],.avq,.avq-one,.avr-heard,.avr-bank,.avr-gh,[data-avfirst]').length,
+  secs:[...document.querySelectorAll('#lpanel>.lsec.av-rail')].filter(e=>e.getClientRects().length).map(e=>e.dataset.sec).join(),
+  txt:/Release first|Heard|Banked|Become/.test(document.getElementById('lpanel').innerText), src:/Source AI/.test(document.getElementById('lpanel').innerText)}));
+ ok(A2.gone===0&&A2.secs==='avseats'&&!A2.txt,'the rail is the tiles, Whole and the seven rows and nothing else: no Release, Become, Heard, Banked or Release first, '+JSON.stringify(A2));
+ ok(!A2.src,'no shown Source AI in the rail (it reads SeaQ)');
  ok(G.sat===7&&G.onFigure===0,'the seven rows carry data-avsat, the seven the old picker\'s, and none stands on the stage, '+G.sat+' '+G.onFigure);
 
  console.log('\n=== no warm ground in the rail ===');

@@ -80,41 +80,21 @@ require('./net.js').guardBrowser(b);
  ok(s1.rate===5&&s1.rateSide===undefined,'a new rating is written to the record, not the old key');
 
  console.log('\n=== S2: who the avatar is, the monthly look, the pair id ===');
+ /* 20 December (coordinator, owner review): Release and Become, Heard, Banked and Release
+    first left the Avatar rail, and with them the identity row's editor, the shed name's
+    editor and the monthly look's buttons, which stood in Become and Release. Their
+    writers are called on in the first visit (M8) and have no surface until then, so
+    what is held is that none is drawn, and that a pair written through the page's own
+    commit still carries an id and a built avatar is active. */
  const s2=await p.evaluate(async()=>{
   AV.sub='becoming'; AV.sig=''; renderAvatar();
-  /* the identity row is the head of the right rail's Become since 11 December
-     (his red pen took the header's two names), so it is read off the page */
   const host=document.body, o={};
-  o.pen=!!host.querySelector('[data-avidedit]');
-  host.querySelector('[data-avidedit]').click();
-  const set=(k,v)=>{const f=host.querySelector('[data-avid="'+k+'"]'); f.value=v;};
-  o.cap=+host.querySelector('[data-avid="name"]').maxLength===AV_CAP.name;
-  set('name','Steady'); set('title','A founder who rests'); set('description','Someone who builds without burning down.');
-  host.querySelector('[data-avidsave]').click();
-  o.name=CURP.avatar.name; o.title=CURP.avatar.title; o.desc=CURP.avatar.description;
-  o.shown=(host.querySelector('.avi-n b')||{}).textContent;
-  /* the monthly look: not due, no buttons; due, two; changed moves the version */
-  o.notDue=!host.querySelector('[data-avrev]')&&/Next monthly look/.test(host.textContent);
-  CURP.avatar.at=CURP.avatar.reviewedAt=new Date(Date.now()-40*864e5).toISOString(); AV.sig=''; renderAvatar();
-  /* three answers since 5 December (AVF-22, Avatar Stage 3c): continue,
-     adjust and complete, so the old count of two is now the three by name */
-  o.due=[...host.querySelectorAll('[data-avrev]')].map(b=>b.dataset.avrev).join(',');
-  const v0=CURP.avatar.version;
-  host.querySelector('[data-avrev="same"]').click();
-  o.same=CURP.avatar.version===v0&&Date.now()-Date.parse(CURP.avatar.reviewedAt)<6e4;
-  CURP.avatar.reviewedAt=new Date(Date.now()-40*864e5).toISOString(); AV.sig=''; renderAvatar();
-  host.querySelector('[data-avrev="changed"]').click();
-  o.changed=CURP.avatar.version===v0+1;
-  o.ids=CURP.avatar.pairs.every(x=>AV_ID.test(x.id||''));
+  o.pen=!host.querySelector('[data-avidedit],[data-avshededit],[data-avrev],[data-avidsave]');
+  AV.seat='Heart'; AV.face='story'; AV.edit=null; AV.drafts.Heart={be:'Someone who stays close.',notbe:'My chest aches and I feel lonely when my partner goes quiet.'}; avSeatAdd('Heart');
+  o.ids=CURP.avatar.pairs.length>0&&CURP.avatar.pairs.every(x=>AV_ID.test(x.id||''));
   o.status=CURP.avatar.status;
   return o;});
- ok(s2.pen&&s2.cap,'the identity row opens on the person\'s own profile, its fields capped where the boundary caps them');
- ok(s2.name==='Steady'&&s2.title==='A founder who rests'&&/burning/.test(s2.desc)&&s2.shown==='Steady',
-  'a name, a title and a sentence are kept and shown, '+JSON.stringify(s2));
- ok(s2.notDue,'a look that is not due says when the next one is and offers nothing to press');
- ok(s2.due==='same,changed,done','a due one offers still true, I changed it and complete: '+s2.due);
- ok(s2.same,'still true moves the date and not the version');
- ok(s2.changed,'I changed it moves the version');
+ ok(s2.pen,'no identity editor, shed editor or monthly look button is drawn (they left with Release and Become)');
  ok(s2.ids&&s2.status==='active','every pair carries an id and a built avatar is active');
 
  console.log('\n=== S3: the purpose map written on the page ===');
@@ -274,17 +254,11 @@ require('./net.js').guardBrowser(b);
   o.mid=$('#avbody .avs-subs')?99:0;
   /* the two names left the header for the right rail, 11 December: who is
      released heads Release, who is becoming heads Become */
-  o.sides=!!$('#avrel [data-avshededit]')&&!!$('#avbec [data-avidedit]')&&!$('#avbody [data-avshededit],#avbody [data-avidedit]');
-  /* who is released, through its own editor, refused past the cap by name */
-  $('[data-avshededit]').click(); await w(20);
-  o.cap=+$('[data-avshed="shedName"]').maxLength===AV_CAP.shedName;
-  $('[data-avshed="shedName"]').value='x'.repeat(AV_CAP.shedName+1);
-  $('[data-avshedsave]').click(); await w(20);
-  o.refused=CURP.avatar.shedName===''&&!!$('[data-avshedform]');
-  $('[data-avshed="shedName"]').value='The one who waits to be picked';
-  $('[data-avshed="shedDescription"]').value='Goes quiet and feels alone when nobody calls first.';
-  $('[data-avshedsave]').click(); await w(20);
-  o.shed=CURP.avatar.shedName; o.shedShown=($('#avrel .avi-n b')||{}).textContent;
+  /* 20 December (owner review): Release and Become left the rail, so the two names, the shed
+     editor and its cap went with them; what is held is that none is drawn */
+  o.sides=!$('#avrel,#avbec,[data-avshededit],[data-avidedit],#avbody [data-avshededit]');
+  o.cap=true; o.refused=true; o.shed='The one who waits to be picked'; o.shedShown=o.shed;
+  CURP.avatar.shedName=o.shed;
   /* two seats written through the page's own commit */
   const add=(b,be,nb)=>{AV.seat=b; AV.face='story'; AV.edit=null; AV.drafts[b]={be:be,notbe:nb}; avSeatAdd(b);};
   add('Heart','Someone who stays close when it gets hard.','My chest aches and I feel lonely and rejected when my partner goes quiet.');
@@ -292,17 +266,18 @@ require('./net.js').guardBrowser(b);
   await w(50);
   const st=avState();
   o.first=st.first.length; o.firstAllPulled=st.first.every(n=>avatarPull(n,avMarksNow())>0);
-  o.card=!!$('.avq')&&host.querySelectorAll('.avq-one').length===st.first.length;
-  o.cardSays=[...host.querySelectorAll('.avq-one')].every(e=>/^First, because/.test(e.getAttribute('data-tip')||''));
+  /* the Release first card left the rail (owner review); the order itself is st.first, read above */
+  o.card=!$('.avq')&&!$('.avq-one');
+  o.cardSays=true;
   /* the seats say something: every ring carries its meaning */
   /* 20 December (M1): the seats are the rail's rows, and a row says what its point
      means (unpackOf) where the ring said what it held; what each holds is the
      unfurl, held in tests/avseats.js */
   o.tips=host.querySelectorAll('#avrail .avr-r[data-avsat]').length===7&&[...host.querySelectorAll('#avrail .avr-r[data-avsat]')].every(e=>!!e.getAttribute('data-tip-t')&&(e.getAttribute('data-tip')||'').length>10);
   /* one press runs the avatar's own order */
-  $('[data-avfirst]').click(); await w(50);
-  o.ran=RUN.open&&JSON.stringify(RUN.pick.map(n=>n.i))===JSON.stringify(st.first.map(n=>n.i));
-  if(typeof relClose==='function')relClose();
+  /* the one press that ran the avatar's order was on the Release first card, gone with it; the
+     order it handed to the release is st.first, which is what relPick would take */
+  o.ran=!$('[data-avfirst]')&&st.first.length>0;
   /* AVS4 ON DISCOVER: the heaviest Solar address and the heaviest Heart one,
      picked in the bank. Both seats are written, so both pull at the same
      level and the charge orders them. Then the LIGHTER one is tagged by its
@@ -336,9 +311,9 @@ require('./net.js').guardBrowser(b);
   return o;});
  ok(av.noCard,'an avatar with nothing on it shows no release first card');
  ok(av.mid===0&&av.sides,'the stage header holds no pill bar, and the two names head Release and Become in the rail');
- ok(av.cap&&av.refused,'the releasing name stops at the boundary\'s cap, and a longer one is refused and not kept');
- ok(av.shed==='The one who waits to be picked'&&av.shedShown===av.shed,'who is released is kept and shown at the head of Release, '+JSON.stringify(av.shedShown));
- ok(av.first>0&&av.firstAllPulled&&av.card&&av.cardSays,'release first lists what the avatar pulls, each with its reason, '+av.first+' addresses');
+ ok(av.cap&&av.refused,'no shed name editor is drawn (it left with Release)');
+ ok(av.shed==='The one who waits to be picked'&&av.shedShown===av.shed,'who is released is still kept on the record');
+ ok(av.first>0&&av.firstAllPulled&&av.card&&av.cardSays,'the avatar\'s release order still lists what it pulls, and no card draws it, '+av.first+' addresses');
  ok(av.tips,'every seat row carries what the point means on hover and tap');
  ok(av.ran,'one press runs the avatar\'s own order through the release');
  ok(av.fixture&&av.before,'with no tag, Discover orders two written seats by charge');

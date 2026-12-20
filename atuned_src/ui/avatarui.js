@@ -1944,13 +1944,6 @@ var AV_CSS=[
     sections used to carry, each inside a ring. The picked one is gold, ring
     and word, the colour an open header reads in; the other is the colour a
     shut header reads in. Ring, never fill, the house rule for icons. */
- '.avrb-hd{justify-content:flex-start;gap:8px;cursor:default}',
- '.avrb-t{display:inline-flex;align-items:center;gap:8px;min-height:var(--tap,44px);padding:0 12px 0 0;border:0;border-radius:999px;background:transparent;color:var(--mid);font:inherit;letter-spacing:inherit;cursor:pointer;transition:color var(--t-micro,.12s) var(--ease-out,ease)}',
- '.avrb-t:hover{color:var(--ink)}',
- '.avrb-t:focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
- '.avrb-t .lsec-ic{width:30px;height:30px;padding:6px;box-sizing:border-box;border-radius:50%;border:1px solid var(--edge-2)}',
- '.avrb-t[aria-selected=true]{color:var(--gold)}',
- '.avrb-t[aria-selected=true] .lsec-ic{border-color:var(--gold)}',
  '.avsm{display:flex;flex-direction:column;gap:16px;padding:4px 0 16px}',
  '.avsm .avh-tagsum{margin:0}',
  '.avsm-mk{font-size:15px}',
@@ -2634,7 +2627,6 @@ function renderAvatar(){
  avSeatsPaint(st);
  AV.sig=avSig();
  avBind(host,st);
- avRailPaint(st);
  /* the figure is moved into the fresh ring's slot after the paint, and the
     three rail sections read the same state the stage was drawn from: the
     point and the mask on the left, the summary on the right */
@@ -3494,19 +3486,6 @@ function avBecRail(st){
    everything that reads #avrel or #avbec reads what it always read. The
    switch sets hidden on one panel and aria-selected on its ring, and does
    not repaint the page: nothing either list reads has moved. */
-function avRbPaint(){
- var on=AV.rail==='bec'?'bec':'rel';
- document.querySelectorAll('[data-avrb]').forEach(function(b){
-  var me=b.dataset.avrb===on;
-  b.setAttribute('aria-selected',String(me)); b.tabIndex=me?0:-1;
-  if(!b._w){b._w=1; b.onclick=function(){AV.rail=b.dataset.avrb; avRbPaint();};
-   /* the arrow keys move between the two rings, as a tablist's do */
-   b.onkeydown=function(e){if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
-    e.preventDefault(); AV.rail=AV.rail==='bec'?'rel':'bec'; avRbPaint();
-    var n=document.querySelector('[data-avrb="'+AV.rail+'"]'); if(n)n.focus();};}});
- var L=document.getElementById('avrel'), R=document.getElementById('avbec');
- if(L)L.hidden=on!=='rel';
- if(R)R.hidden=on!=='bec';}
 /* THE PANE SWITCH ON A STACKED SCREEN, AVF-34 (shell/body.html says why).
    body.avpn-on draws it and body.avpn-<pane> picks what shows; head.html's
    stacked media query holds every rule, so above 1180 the classes are set
@@ -3539,40 +3518,3 @@ function avPanePaint(){
    /* the figure's loop stops on a host with no box, so a pane that shows
       it again hands the renderer back, the same wake a skipped repaint uses */
    if(AV.pane==='fig')avFigWake();};}});}
-function avRailPaint(st){
- avRbPaint();
- var L=document.getElementById('avrel'), R=document.getElementById('avbec'), E=document.getElementById('avemb');
- var own=avOwn(), edR=own&&AV.shedEdit, edB=own&&AV.idEdit&&!edR;
- /* the embody line and the one action, on Becoming only, over both panels so
-    it shows whichever ring is picked (avPointWork has the release half) */
- /* TO EMBODY STANDS ONLY AS WHAT A WRITTEN STORY SAYS, 20 December (M1): its
-    partner box, To release, left the rail with the Point section, and a lone
-    box whose button needs both lines could not be answered. A seat with no
-    story shows nothing here; writing one is the first visit's (M8). */
- if(E){var bec=avHome(), x=st.bySeat[st.seat], S2=bec?avSides(st):null, live=!!(bec&&x&&AV.edit!==x.i);
-  E.innerHTML=live?'<div class="avin-work" data-avform="'+st.seat+'" style="--c:'+seatCol(st.seat)+'">'+S2[2]+(S2[3]?'<div class="avh-act">'+S2[3]+'</div>':'')+'</div>':'';
-  if(live)avBind(E,st,true);}
- if(L){L.innerHTML='<div class="avr-who">'+(edR?avShedForm():avShedHTML())+'</div>'+avRelRail(st)
-   +(avHome()?avFirstHTML(st)+avPairs(st):'');
-  avBind(L,st,true);
-  L.querySelectorAll('[data-avhyes]').forEach(function(el){el.onclick=function(){
-   var n=BY[+el.dataset.avhyes]; if(!n)return;
-   if(n.k===AV_QUIET_K)AV.quiet={};
-   avTagSet(n.b,n.k,true,st);};});
-  L.querySelectorAll('[data-avhno]').forEach(function(el){el.onclick=function(){
-   var i=+el.dataset.avhno; AV.no[i]=true;
-   if(BY[i]&&BY[i].k===AV_QUIET_K)AV.quiet={};
-   renderAvatar();};});
-  L.querySelectorAll('[data-avbrel]').forEach(function(el){el.onclick=function(){
-   var i=+el.dataset.avbrel; if(!BY[i])return; relPick([i]); avWatch(null);};});}
- if(R){R.innerHTML='<div class="avr-who">'+avIdHTML()+'</div>'+avBecRail(st);
-  avBind(R,st,true);
-  R.querySelectorAll('[data-avbrit]').forEach(function(el){el.onclick=function(){
-   var k=el.dataset.avbrit;
-   /* the shipped builder is the one writer of a ritual, and opens with this
-      practice in it, the same hand off avRitHTML made before 21 November */
-   ritOpen(); RIT.sel={}; RIT.sel[k]=true; RIT.order=[k]; RIT.all=true; ritRender();};});
-  R.querySelectorAll('[data-avbline]').forEach(function(el){el.onclick=function(){
-   if(typeof affOpen==='function')affOpen({from:'avatar', key:el.dataset.avbline});};});
-  R.querySelectorAll('[data-avbthat]').forEach(function(el){el.onclick=function(){
-   var x=avBecThat()[+el.dataset.avbthat]; if(x&&typeof affOpen==='function')affOpen({from:'avatar', draft:x.line});};});}}

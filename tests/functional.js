@@ -6156,6 +6156,7 @@ const kh=await page.evaluate(async()=>{
     what stands beside it, the mask hero. */
  o.hero=$('#avbody .avb-fig').getBoundingClientRect().width;
  o.half=$('#avbody .avs-fighalf').getBoundingClientRect().width;
+ o.off=Math.abs(($('#avbody .avb-fig').getBoundingClientRect().left+o.hero/2)-($('#avbody .avs-fighalf').getBoundingClientRect().left+o.half/2));
  o.menu=Math.max(0,...[...host.querySelectorAll('.avmk-hero')].map(x=>x.getBoundingClientRect().width));
  /* 20 December (M1): the tags are the pills a seat row unfurls to. The Point
     section's add, take-off and found-story controls left with it (the write
@@ -6203,8 +6204,11 @@ ok(kh.lede===undefined,'Becoming carries no lede any more, round LV, got '+kh.le
 ok(kh.rings===7&&!kh.prose,'seven points to select in the Point section, and no seat prose, got '+kh.rings+' rings, prose '+kh.prose);
 /* 20 December: the mask hero left the stage with the masks (S1 to S4), so only the
    figure filling its half is held; the comparison with a mask hero is gone */
-ok(kh.hero>=kh.half-1,'the figure fills its half of the stage, no ring round it, figure '
- +Math.round(kh.hero)+' in a half of '+Math.round(kh.half));
+/* 20 December: with the masks half gone (S1 to S4) the figure stands alone and centred in the
+   one half there is, so "fills its half" became "stands centred in it, and is the larger
+   part of it": measured 578 in 836, centred to the pixel */
+ok(kh.hero>=kh.half*0.6&&kh.off<=2,'the figure stands centred in the stage, no ring round it, figure '
+ +Math.round(kh.hero)+' in a half of '+Math.round(kh.half)+', off centre '+Math.round(kh.off));
 ok(kh.tags.includes('Sad')&&kh.tags.includes('Happy')&&kh.tags.includes('Rejection'),
  'the found tags are the fetter, its replacement state and the fetter the words named, got '+JSON.stringify(kh.tags));
 ok(!kh.tags.includes('Martyrdom')&&!kh.tags.includes('Separation'),

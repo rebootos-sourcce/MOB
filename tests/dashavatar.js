@@ -126,44 +126,32 @@ console.log('\n=== the 21 questions, each through the ten points ===');
  ok(named[0]==='Becoming: The Builder'&&named[1]==='Releasing: The Firefighter','their real names on hover, '+named.join(' / '));
 
  console.log('\n=== the two panels replace Root Energetics and Selection, on the Avatar page only ===');
+ /* 20 December (owner review): Release and Become, Heard, Banked and Release first left the
+    Avatar rail, so the section and its ring switch are not in the document at all; the
+    Field's own Root Energetics and Selection are held as before. The lists they drew
+    stay in the engine, read below and in tests/becoming.js. */
  const rails=await p.evaluate(async()=>{
   const w=t=>new Promise(r=>setTimeout(r,t));
   const vis=s=>{const e=document.querySelector(s); return !!e&&getComputedStyle(e).display!=='none';};
-  /* the left column starts shut by his ruling and setTab paints it so, so
-     it is opened after each tab change: a shut column hides every section */
   setTab(TAB.INTAKE); colFoldPaint(false); AV.sub='becoming'; renderAvatar(); await w(60);
-  /* AVF-33, 11 December: Release and Become are one section, avrb, with a
-     ring switch, so one list shows at a time. Release is the default; the
-     Become ring shows Become and hides Release, and Release brings it back. */
-  const shown=id=>{const e=document.getElementById(id); return !!e&&!e.hidden&&e.getClientRects().length>0;};
-  const av={rb:vis('.lsec[data-sec="avrb"]'), rel:shown('avrel'), bec:shown('avbec'),
+  const av={gone:document.querySelectorAll('.lsec[data-sec="avrb"],#avrel,#avbec,#avemb,[data-avrb],.avq,.avr-heard,.avr-bank,.avr-gh').length,
    en:vis('.lsec[data-sec="energetics"]'), sel:vis('.lsec[data-sec="sel"]'),
-   relTxt:document.getElementById('avrel').textContent, becTxt:document.getElementById('avbec').textContent};
-  document.querySelector('[data-avrb="bec"]').click(); await w(20);
-  av.sw={rel:shown('avrel'), bec:shown('avbec'), sel:document.querySelector('[data-avrb="bec"]').getAttribute('aria-selected')};
-  document.querySelector('[data-avrb="rel"]').click(); await w(20);
-  av.back=shown('avrel')&&!shown('avbec');
+   onlyRail:[...document.querySelectorAll('#lpanel>.lsec.av-rail')].filter(e=>e.getClientRects().length).map(e=>e.dataset.sec).join()};
   setTab(TAB.FIELD); colFoldPaint(false); await w(60);
-  const fd={rb:vis('.lsec[data-sec="avrb"]'),
-   en:vis('.lsec[data-sec="energetics"]'), sel:vis('.lsec[data-sec="sel"]')};
+  const fd={rb:vis('.lsec[data-sec="avrb"]'), en:vis('.lsec[data-sec="energetics"]'), sel:vis('.lsec[data-sec="sel"]')};
   return {av,fd};});
- ok(rails.av.rb&&rails.av.rel&&!rails.av.bec&&!rails.av.en,'Avatar: the Release and Become section shows on Release, and Root Energetics does not');
- ok(!rails.av.sw.rel&&rails.av.sw.bec&&rails.av.sw.sel==='true'&&rails.av.back,'the ring switch shows one list at a time, '+JSON.stringify(rails.av.sw));
- ok(!rails.av.sel,'Avatar: Selection does not show');
+ ok(rails.av.gone===0&&rails.av.onlyRail==='avseats','Avatar: the rail is the seat rail alone, no Release and Become, Heard, Banked or Release first, '+JSON.stringify(rails.av));
+ ok(!rails.av.en&&!rails.av.sel,'Avatar: neither Root Energetics nor Selection shows');
  ok(!rails.fd.rb&&rails.fd.en&&rails.fd.sel,'Field: Root Energetics and Selection are back, the section is gone');
- ok(/Heard/.test(rails.av.relTxt)&&/Banked/.test(rails.av.relTxt),'Release carries Heard and Banked');
- ok(/Rituals/.test(rails.av.becTxt)&&/Lines/.test(rails.av.becTxt),'Become carries Rituals and Lines');
 
  console.log('\n=== the banked list is the engine\'s held list, in the release order ===');
  const bank=await p.evaluate(()=>{loadP(2); setTab(TAB.INTAKE); AV.sub='becoming'; renderAvatar();
   const r=compute(), eng=r.loaded.filter(n=>n.cf).map(n=>n.i).sort((a,b)=>a-b);
   const mine=avBanked().map(n=>n.i), ranked=avRank(W.filter(n=>n.cf&&n.sq>=4)).map(n=>n.i);
-  return {eng, mine:mine.slice().sort((a,b)=>a-b), order:mine.join(','), ranked:ranked.join(','),
-   rows:[...document.querySelectorAll('#avrel .avr-bank b')].map(e=>e.textContent),
-   names:avBanked().slice(0,8).map(n=>avTagNm(n.k))};});
- ok(JSON.stringify(bank.eng)===JSON.stringify(bank.mine)&&bank.eng.length>0,'the Banked rows are compute().loaded with a channel, '+bank.eng.length+' addresses');
+  return {eng, mine:mine.slice().sort((a,b)=>a-b), order:mine.join(','), ranked:ranked.join(','), drawn:document.querySelectorAll('.avr-bank').length};});
+ ok(JSON.stringify(bank.eng)===JSON.stringify(bank.mine)&&bank.eng.length>0,'the banked list is compute().loaded with a channel, '+bank.eng.length+' addresses');
  ok(bank.order===bank.ranked,'in avRank\'s order, the one every release door uses');
- ok(JSON.stringify(bank.rows)===JSON.stringify(bank.names),'the rail draws them in that order');
+ ok(bank.drawn===0,'and the rail draws no Banked rows (they left the rail)');
 
  console.log('\n=== the potential slider, on the same profile ===');
  /* 20 December (S5, M1): the slider and the Point picker whose held counts it moved
@@ -183,17 +171,20 @@ console.log('\n=== the 21 questions, each through the ten points ===');
    q:(document.querySelector('[data-avaiq]')||{}).textContent};
   document.querySelector('[data-avaiin]').value='I kept it to myself and felt ashamed';
   document.querySelector('[data-avaisay]').click(); await w(40);
-  o.heard=[...document.querySelectorAll('#avrel .avr-heard b')].map(e=>e.textContent);
+  /* 20 December: Heard left the rail; the rows it drew are avHeardRows, read directly */
+  const heardNow=()=>avHeardRows(avState()).map(h=>avTagNm(h.n.k));
+  o.heard=heardNow();
   o.tagsBefore=JSON.stringify(CURP.avatar.tags||{});
-  const y=[...document.querySelectorAll('#avrel [data-avhyes]')].filter(b=>BY[+b.dataset.avhyes].k==='People Pleasing')[0];
-  y&&y.click(); await w(40);
+  /* the Yes press called avTagSet(n.b,n.k,true,st); the button is gone, the call is the same */
+  const y=avHeardRows(avState()).map(h=>h.n).filter(n=>n.k==='People Pleasing')[0];
+  if(y)avTagSet(y.b,y.k,true,avState()); await w(40);
   o.tagged=!!(CURP.avatar.tags&&CURP.avatar.tags.Throat&&CURP.avatar.tags.Throat.add.indexOf('People Pleasing')>=0);
-  o.heardAfter=[...document.querySelectorAll('#avrel .avr-heard b')].map(e=>e.textContent);
+  o.heardAfter=heardNow();
   /* a fresh session, a pass with nothing said */
   AV.said={}; AV.quiet={}; AV.no={}; renderAvatar(); await w(20);
   document.querySelector('[data-avaiskip]').click(); await w(40);
-  o.quiet=[...document.querySelectorAll('#avrel .avr-heard b')].map(e=>e.textContent);
-  o.lying=/Lying/.test(document.getElementById('avrel').innerText);
+  o.quiet=heardNow();
+  o.lying=/Lying/.test(o.quiet.join(' '));
   return o;});
  ok(ai.corner&&ai.marked,'Source AI\'s question sits in Insight and not in the work row (AVF-S3a), with the mark and the src-ai treatment');
  ok(ai.q==='Think of the last night you lay awake over money. What did your body do?','it asks the first Root question, '+ai.q);
@@ -224,13 +215,14 @@ console.log('\n=== the 21 questions, each through the ten points ===');
  const th=await p.evaluate(()=>{
   loadP(0); CURP.avatar=avatarBlank(); CURP.avatar.tags={Heart:{add:['Sad','Rejection']},Root:{add:['Fear']}};
   setTab(TAB.INTAKE); AV.sub='becoming'; AV.sig=''; renderAvatar();
-  const o={lines:[...document.querySelectorAll('#avbec [data-avbthat]')].map(b=>b.closest('li').querySelector('b').textContent)};
+  /* the Become rows left the rail (owner review); the lines they drew are avBecThat */
+  const o={lines:avBecThat().map(x=>x.line)};
   o.want=['Fear','Sad'].map(n=>affThat(n).line).sort().join('|');
   /* the lens's masks layer left the Avatar figure with the masks, S1 to S4 and the
      handshake's ruling 40; the check that it turned them on and off cannot be asked
      of a layer that is gone, so it asks that no layer toggle is left in the figure */
   o.masksOn=typeof avFigSave==='function'?!document.querySelector('#avbody [data-avlayer="masks"]'):true; o.masksOff=true; return o;});
- ok(th.lines.slice().sort().join('|')===th.want,'Become carries one I am line per tagged pattern, and none for a word CHILD does not name: '+th.lines.join(' / '));
+ ok(th.lines.slice().sort().join('|')===th.want,'avBecThat gives one I am line per tagged pattern, and none for a word CHILD does not name: '+th.lines.join(' / '));
  ok(th.masksOn&&th.masksOff,'the figure carries no masks layer toggle (masks left the Avatar page)');
 
  /* AVF-40: Throat reads Speech and Ideological reads Believer, the names a

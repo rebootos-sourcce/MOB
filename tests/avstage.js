@@ -64,10 +64,11 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
   const vis=e=>!!e&&e.getClientRects().length>0&&e.getBoundingClientRect().width>0;
   const left=[...document.querySelectorAll('#lpanel>.lsec.av-rail')].filter(vis).map(e=>e.dataset.sec).join(',');
   return {open:!document.body.classList.contains('lshut'), left, seats:!!document.querySelector('#lpanel [data-sec="avseats"] #avrail'),
-   bec:!!document.querySelector('#lpanel [data-sec="avrb"] #avbec')};});
+   bec:!document.querySelector('#avbec,#avrel,[data-sec="avrb"]')};});
  ok(l.open,'the left column is open on arrival on the Avatar');
  /* 20 December: Point, Mask, Energy, Field and Summary are replaced by the seat rail; Release and Become stays */
- ok(l.seats&&l.bec&&l.left==='avseats,avrb','the left rail reads the seat rail, then Release and Become, '+l.left);
+ /* later the same day (owner review): Release and Become, Heard, Banked and Release first left the rail too */
+ ok(l.seats&&l.bec&&l.left==='avseats','the left rail reads the seat rail and nothing else, '+l.left);
 
  console.log('\n=== the right rail is Insight alone ===');
  const r=await p.evaluate(()=>{
@@ -109,7 +110,7 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
      Summary, the Mask pane having left with the masks. */
   const sh=e=>!!e&&e.getClientRects().length>0&&e.getBoundingClientRect().width>0;
   const q=s=>document.querySelector(s);
-  const pane=()=>({ring:sh(q('#avbody .avb-fig')), stage:sh(q('#avbody .avs-stage')), rail:sh(q('#avrail .avr-r')), rb:sh(q('.lsec[data-sec="avrb"]')), rcol:sh(q('#rcol'))});
+  const pane=()=>({ring:sh(q('#avbody .avb-fig')), stage:sh(q('#avbody .avs-stage')), rail:sh(q('#avrail .avr-r')), rb:sh(q('#avrel,#avbec')), rcol:sh(q('#rcol'))});
   const o={sw:sh(q('#avpn')), btns:[...document.querySelectorAll('#avpn [data-avpn]')].map(e=>e.getBoundingClientRect()), fig:pane()};
   q('[data-avpn="sum"]').click(); await w(60);
   o.sum=pane(); o.swSum=sh(q('#avpn'));
@@ -119,7 +120,7 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
  const B=m.btns, gaps=B.slice(1).map((r,i)=>Math.round(r.left-B[i].right)), wd=B.map(r=>Math.round(r.width));
  ok(m.sw&&B.length===2&&gaps.every(g=>g===gaps[0])&&wd.every(x=>Math.abs(x-wd[0])<=1)&&B.every(r=>r.height>=44),
   'the pane switch is two even buttons, each at least 44 high, gaps '+gaps+' widths '+wd);
- ok(m.fig.ring&&m.fig.rail&&m.fig.rb&&!m.fig.rcol,'Avatar pane: the figure, the seat rail, and Release and Become, '+JSON.stringify(m.fig));
+ ok(m.fig.ring&&m.fig.rail&&!m.fig.rb&&!m.fig.rcol,'Avatar pane: the figure and the seat rail, '+JSON.stringify(m.fig));
  ok(!m.sum.stage&&!m.sum.rail&&!m.sum.rb&&m.sum.rcol&&m.swSum,'Summary pane: Insight alone, no stage, the switch still there, '+JSON.stringify(m.sum));
  ok(m.over,'no sideways scroll');
  await p.setViewportSize({width:1600,height:1000}); await p.waitForTimeout(300);
