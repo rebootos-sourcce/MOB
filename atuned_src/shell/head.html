@@ -13593,6 +13593,10 @@ body.punch .en-rail .fb-b{border-color:transparent;box-shadow:none}
    --nav-track), the sky pill #7EB8D4 with ink #0B1418, the hairline
    rgba(27,23,20,.10) */
 body.snow{--nav-track:#EEF5F9;--f-hair:rgba(27,23,20,.10)}
+/* THE POUR'S DRAWING IS DESKTOP ONLY AT EVERY WIDTH, 20 December (QA): an svg
+   outside the desktop block drew at its 300 x 150 default and pushed the header
+   down on a phone. Hidden here; the block below shows it only with .navgoo. */
+.navgoo-svg{display:none}
 @media (min-width:1181px){
  html>body .app{gap:calc(var(--f-top) - 1px);padding:0 var(--f-x) var(--f-foot)}
  /* THE HEADER IS THE PAGE, NOT A CARD ON IT (field defects 26): flat, no
@@ -13713,7 +13717,7 @@ body.snow{--nav-track:#EEF5F9;--f-hair:rgba(27,23,20,.10)}
     the stage and the right rail. Its content stays where it is. */
  html>body .app #lcol>#lpanel{flex:1 1 auto;min-height:0}
  /* the keyboard ring hugs the drawn pill (32), not the 44 hit area around it */
- html>body .app>.top.navgoo .secb,html>body .app>.top.navgoo .tabtop{position:relative}
+ html>body .app>.top.navgoo .secb,html>body .app>.top.navgoo .qkb,html>body .app>.top.navgoo .tabtop{position:relative}
  html>body .app>.top.navgoo .secb:focus-visible,html>body .app>.top.navgoo .qkb:focus-visible,
  html>body .app>.top.navgoo .tabtop:focus-visible{outline:0}
  html>body .app>.top.navgoo.navkbd .secb:focus-visible::after,html>body .app>.top.navgoo.navkbd .qkb:focus-visible::after,

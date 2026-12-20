@@ -143,7 +143,8 @@ var NavPour=(function(){
   if(G.tabEl)G.tabEl.classList.add('navon');}
  function clearTabs(){
   bar.style.opacity='';
-  rowTabs().forEach(function(b){b.style.opacity='';b.style.transform='';});}
+  /* every tab, hidden ones too: a section left mid-pour keeps no faded label (QA, 20 December) */
+  [].forEach.call(bar.querySelectorAll('.tabtop'),function(b){b.style.opacity='';b.style.transform='';});}
  function killGhost(){if(ghost&&ghost.parentNode)ghost.parentNode.removeChild(ghost);ghost=null;}
  function settle(G){
   anim=null;killGhost();clearTabs();setRow(G.row);track();draw(restPose(G));lit(G);cur=G;}
@@ -246,7 +247,7 @@ var NavPour=(function(){
   if(want===on)return;
   on=want;top.classList.toggle('navgoo',on);
   if(on){cur=null;settle(measure());}
-  else{anim=null;killGhost();clearTabs();setRow(0);[].forEach.call(top.querySelectorAll('.navon'),function(x){x.classList.remove('navon');});}}
+  else{anim=null;killGhost();clearTabs();setRow(0);draw({px:0,pw:0,ph:0,n:0,k:0,cl:0,cr:0,ch:0,rest:true});[].forEach.call(top.querySelectorAll('.navon'),function(x){x.classList.remove('navon');});}}
  function init(){
   if(!build())return;
   if(MQ.addEventListener)MQ.addEventListener('change',activate);

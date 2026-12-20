@@ -77,7 +77,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   ok(t1.anim,'NP4: '+tag+'a tab press animates, '+JSON.stringify(t1));
   await pg.evaluate(()=>{window.__step(600);window.__step(601)});
   const t2=await pg.evaluate(()=>({anim:NavPour.state().anim,row:NavPour.state().row}));
-  ok(!t2.anim&&Math.abs(t2.row-t1.row)>1||!t2.anim,'NP4: '+tag+'it settles, '+JSON.stringify(t2));
+  ok(!t2.anim&&Math.abs(t2.row-t1.row)>0.5,'NP4: '+tag+'it settles, and the row moved from mid-pour, '+JSON.stringify([t1.row,t2.row]));
   await unclock();
   /* reduced motion */
   const rctx=await browser.newContext({viewport:{width:W,height:H},reducedMotion:'reduce'});
@@ -136,8 +136,22 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
  const src=await (async()=>{const pg=await browser.newPage();await pg.goto(FILE,{timeout:90000});const r=await pg.evaluate(()=>({a:secPaint.toString(),b:tabLitPaint.toString(),n:Object.keys(NavPour)}));await pg.close();return r;})();
  ok(/NavPour\.pre\(\)/.test(src.a)&&/NavPour\.sync\(\)/.test(src.a),'NP8: secPaint calls NavPour.pre and sync');
  ok(/NavPour\.sync\(\)/.test(src.b),'NP8: tabLitPaint calls NavPour.sync');
+ /* NP10: below desktop the Pour draws nothing and adds no height (QA, 20 December: a 300 x 150 svg on phones) */
+ for(const [W,H] of [[1180,900],[900,900],[390,844]]){
+  const c=await browser.newContext({viewport:{width:W,height:H}});const q=await c.newPage();
+  await q.goto(FILE,{timeout:90000});try{await q.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:30000});}catch(e){}
+  await q.waitForTimeout(800);
+  const r=await q.evaluate(()=>{const s=document.querySelector('.navgoo-svg');const b=s?s.getBoundingClientRect():{width:0,height:0};return {disp:s?getComputedStyle(s).display:'none',w:b.width,h:b.height};});
+  ok(r.disp==='none'&&r.w===0&&r.h===0,'NP10: '+W+': the Pour draws nothing below desktop, '+JSON.stringify(r));
+  await c.close();}
+ { const c=await browser.newContext({viewport:{width:1920,height:1080}});const q=await c.newPage();
+  await q.goto(FILE,{timeout:90000});try{await q.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:30000});}catch(e){}
+  await q.waitForTimeout(800);await q.setViewportSize({width:1000,height:900});await q.waitForTimeout(600);
+  const r=await q.evaluate(()=>{const s=document.querySelector('.navgoo-svg');return {disp:getComputedStyle(s).display,h:s.getBoundingClientRect().height,faded:[...document.querySelectorAll('#tabbar .tabtop')].filter(b=>b.style.opacity!==''||b.style.transform!=='').length};});
+  ok(r.disp==='none'&&r.h===0&&r.faded===0,'NP10: desktop shrunk to 1000 leaves no drawing and no faded tab, '+JSON.stringify(r));
+  await c.close();}
  await browser.close();
  console.log('\n===== '+P+' passed, '+F+' failed =====');
  process.exit(F?1:0);
 })().catch(e=>{console.error(e);process.exit(2);});
-function TAB_FIELD(){return 2;}
+
