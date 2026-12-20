@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v76 58856b3 2026-12-19 23:32"><head><meta charset="utf-8">
+<html lang="en" data-build="v79 dac7509 2026-12-20 01:04"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -807,7 +807,10 @@ body.snow{
  /* PURE WHITE, 18 December, rule 149, his words: "Let's go with the color
     white that we've been using for this design. We're not using anything
     from the website." Not the site's warm #EDEBE6. */
- --bg:#FFFFFF; --panel:#F8F7F3; --panel-2:#F2F0EB; --sunk:#E6E4DE;
+ /* NO BEIGE, 20 December, the owner: "I don't do beige." The three grounds
+    are the approved comps' cool greys (the Insight plate #EEF1F2), not
+    the warm #F8F7F3, #F2F0EB and #E6E4DE they were. */
+ --bg:#FFFFFF; --panel:#EEF1F2; --panel-2:#E6EBED; --sunk:#DCE3E7;
  --edge:rgba(20,23,28,.11); --edge-2:rgba(20,23,28,.18);
  /* Snow's --dim measured 3.47 to 1 on its own panel, which is worse than
     Dark's was. Same reasoning, darker direction, because this is ink on
@@ -9306,7 +9309,7 @@ body.punch .rel-card .ac-tog{border-top-color:transparent}
 /* THE RECORD, on the surface that earns it as well as inside the Compass. */
 .rit-rec{margin-top:18px;padding-top:15px;border-top:1px solid var(--edge)}
 :root{--tip-bg:#1A1D26;--tip-edge:rgba(255,255,255,.14);--tip-shadow:0 10px 24px rgba(0,0,0,.38)}
-body.snow{--tip-bg:#F8F7F3;--tip-edge:rgba(20,23,28,.18);--tip-shadow:0 10px 24px rgba(20,22,28,.13)}
+body.snow{--tip-bg:#EEF1F2;--tip-edge:rgba(20,23,28,.18);--tip-shadow:0 10px 24px rgba(20,22,28,.13)}
 /* ============================================================
    THE TIP. This block is the whole of the tooltip's CSS.
    Copy it into atuned_src/shell/head.html as one block.
@@ -13984,10 +13987,10 @@ html body.tab-field #accbtn .v,html body.tab-field .fzoom .fb-v{position:static!
 html body.tab-field #fdock>#keytop,html body.tab-field #fdock>.fdrow,html body.tab-field #fdock>#fdial,
 html body.tab-field #fdock>#actbar,html body.tab-field #fdock>#keylo{display:none!important}
 html body.tab-field #frows{display:flex;flex-direction:column;gap:0;margin:4px 0 0}
-html body.tab-field .fr-s{display:flex;flex-direction:column;padding:10px 0 8px;border-top:1px solid rgba(27,23,20,.10)}
-html body.tab-field .fr-h{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.02em;color:#57504A;margin:0 0 6px}
+html body.tab-field .fr-s{display:flex;flex-direction:column;padding:7px 0 5px;border-top:1px solid rgba(27,23,20,.10)}
+html body.tab-field .fr-h{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.02em;color:#57504A;margin:0 0 3px}
 html body.tab-field .fr-r{display:grid;grid-template-columns:20px 82px minmax(0,1fr) 44px;align-items:center;column-gap:10px;
- width:100%;height:28px;min-height:0;margin:0;padding:0;border:0;border-radius:6px;background:none;box-shadow:none;color:#1B1714;
+ width:100%;height:25px;min-height:0;margin:0;padding:0;border:0;border-radius:6px;background:none;box-shadow:none;color:#1B1714;
  font:500 13px/18px var(--sans,inherit);text-align:left;cursor:default;font-variant-numeric:tabular-nums}
 html body.tab-field button.fr-r{cursor:pointer}
 html body.tab-field button.fr-r:hover{background:rgba(27,23,20,.04)}
@@ -14000,11 +14003,29 @@ html body.tab-field .fr-b i{position:absolute;left:0;top:0;bottom:0;width:var(--
 html body.tab-field .fr-v{justify-self:end;font-size:14px;font-weight:500;color:#1B1714}
 html body.tab-field .fr-fl .fr-flr{grid-template-columns:20px minmax(0,1fr) 44px}
 html body.tab-field .fr-fl .fr-flr .fr-i{color:#1B1714}
-html body.tab-field .fr-sws{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
+html body.tab-field .fr-sws{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:6px}
 /* the rail is open on the Field as the comp draws it: no card, the dropdown a flat line */
-html body.tab-field #lpanel{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body.tab-field #lpanel{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;scrollbar-width:none}
+/* the rail still scrolls if it must, but draws no scroll bar on the Field (owner, 19 Dec) */
+html body.tab-field #lpanel::-webkit-scrollbar{display:none;width:0;height:0}
 html body.tab-field #lpanel>.lsec>.lsec-hd{background:none!important;border:0!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}
-html body.tab-field .fr-sw{display:block;height:40px;border-radius:4px;background:var(--c);opacity:var(--a)}
+html body.tab-field .fr-sw{display:block;height:28px;border-radius:4px;background:var(--c);opacity:var(--a)}
+}
+/* ============================================================
+   THE APPROVED FRAME ON EVERY PAGE, 20 December. Every approved comp in the
+   production toolkit (Field, Imprints, Body, Journal, Knowledge base) draws
+   the same frame: the left rail open on the white page, no card, and the
+   Insight panel a cool blue-grey plate with a blue edge. Until today only
+   the Field drew it, and every other page kept a warm card on each side,
+   which the owner read as beige. The colours are the Field's own, copied;
+   each page's layout is untouched. Desktop only (rule 157).
+   ============================================================ */
+@media (min-width:901px){
+html body.snow #lpanel{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body.snow #rpanel{background:linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,#DDE6EA 100%)!important;border:0!important;border-radius:20px!important;
+ box-shadow:inset 0 0 0 1.5px #B0C8D6,0 0 0 4px #EAF0F4,0 8px 28px #E2EBF0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* one plate, as the comps draw it: the section inside it draws no second card */
+html body.snow #rpanel>.lsec{background:none!important;border:0!important;box-shadow:none!important}
 }
 </style></head>
 <body>
@@ -144878,5 +144899,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010920064"></div>
+<div id="eof" hidden data-len="010921788"></div>
 </body></html>
