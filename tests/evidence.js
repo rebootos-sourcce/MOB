@@ -606,7 +606,7 @@ g('SK2d · Source AI asks whose a feeling is, only when it is unclear and materi
 g('SK13b · the first response says the weight registered, in the house voice (29 November)');
 {const {srcAck,SRC_ACK}=E;
  const t='I was so afraid all night.', L=evLedger(t,[],{});
- ok(SRC_ACK.once==='You are carrying that.'&&SRC_ACK.again==='You are still carrying that.','the two lines, the team\'s pick');
+ ok(SRC_ACK.once==='You’re carrying that.'&&SRC_ACK.again==='You’re still carrying that.','the two lines, the team\'s pick');
  ok(srcAck({text:t,ledger:L},'root')===SRC_ACK.once,'a claim heard only in this entry is carried, and not said to be still carried, got '+JSON.stringify(srcAck({text:t,ledger:L},'root')));
  const Lr=evLedger(t,[{bands:{root:2}}],{});
  ok(Lr.claims.root.earlier>0&&srcAck({text:t,ledger:Lr},'root')===SRC_ACK.again,'heard here and in an earlier entry, "still" is true and is said');
