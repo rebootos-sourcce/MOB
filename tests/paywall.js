@@ -284,7 +284,7 @@ async function page(browser,W,H,o){
    ok(C.filter(c=>c.k!==four.k).every(c=>c.nameTip===null),tag+'no other card carries that second tooltip');
    ok(!E.stopTwo,tag+'never says stopping takes two presses or runs to the month\'s end');
    const txt=await pg.evaluate(()=>document.getElementById('paywall').textContent);
-   ok(!/refund|gift/i.test(txt),tag+'no refund line and no gift state');
+   ok(!/gift/i.test(txt)&&/refund/i.test(txt),tag+'the refund line shows, and no gift state');
    /* 17 October: the lines hold 65 different sentences, so the sheet never
       promises a pattern is unheard. Read with the screen reader's spans too */
    ok(!/never opened|unique|new ones/i.test(txt),tag+'never says never opened, unique or new ones');
