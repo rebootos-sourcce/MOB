@@ -13625,7 +13625,7 @@ body.snow{--nav-track:#EEF5F9;--f-hair:rgba(27,23,20,.10)}
   -webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2)}
  /* the wordmark sits on the menu's row, the "Source OS" line under it went
     with rule 20 */
- html>body .app>.top .brand{height:calc(var(--tap) + 6px);margin-top:calc(6 * var(--f-v));padding:0;align-self:flex-start}
+ html>body .app>.top .brand{height:calc(var(--tap) + 6px);margin-top:calc(5 * var(--f-v));padding:0;align-self:flex-start}
  html>body .app>.top .brand .bs{display:none}
  html>body .app>.top .brand .bn{top:0}
  /* NO HAMBURGER, rule 1: "NO hamburger", and the toolkit's "Rejected, never
@@ -13637,19 +13637,24 @@ body.snow{--nav-track:#EEF5F9;--f-hair:rgba(27,23,20,.10)}
     never move it off the centre column's edge. 44 tall inside, the tap
     floor (tests/design.js gate 8), where the comp draws 32 in a 40 track:
     the floor is the product's and wins. */
- html>body .app>.top .secbar{position:absolute;left:var(--f-menu);top:calc(6 * var(--f-v));
-  margin:0;padding:3px;gap:0;border-radius:999px;background:var(--nav-track)}
+ html>body .app>.top .secbar{position:absolute;z-index:1;left:var(--f-menu);top:calc(10 * var(--f-v));
+  box-sizing:border-box;height:calc(40 * var(--f-v));margin:0;padding:0 4px;align-items:center;gap:0;
+  border-radius:999px;background:var(--nav-track)}
  html>body .app>.top .secbar::after{display:none}
- html>body .app>.top .secb,html>body .app>.top .qkb{border-radius:999px;padding:0 14px 0 12px;color:var(--mid)}
+ html>body .app>.top .secb,html>body .app>.top .qkb{box-sizing:border-box;height:var(--tap);margin:-2px 0;
+  border:solid transparent;border-width:6px 0;background-clip:padding-box;border-radius:999px;padding:0 14px 0 12px;color:var(--mid)}
  html>body .app>.top .secb[aria-pressed=true]{background:var(--nav-pill);color:var(--nav-on);font-weight:600}
  html>body .app>.top .secb[aria-pressed=true] svg{stroke:var(--nav-on)}
  /* THE SECOND ROW, under the first and never beside it (rule 2), its first
     tab under the pressed section (secAlign, ui/panels.js, unchanged), which
     is the "only the sub-row moves" of rule 167. */
- html>body .app>.top #tabbar{position:absolute;left:var(--f-menu);right:var(--f-x);
-  top:calc(var(--f-hd) - var(--tap) - 2px);height:var(--tap);padding-left:var(--secx,0px);
+ html>body .app>.top #tabbar{position:absolute;z-index:1;left:var(--f-menu);right:var(--f-x);
+  top:calc(var(--f-hd) - var(--tap));height:var(--tap);padding-left:var(--secx,0px);
   border-bottom:0;gap:4px!important}
- html>body .app>.top .tabtop{border:0;border-radius:999px;padding:0 14px}
+ /* 44 high to a finger, drawn 32: a clear 6 px edge above and below, and the
+    fill stops at the padding box (the comp's pill is 32 in a 40 track) */
+ html>body .app>.top .tabtop{box-sizing:border-box;height:var(--tap);border:solid transparent;border-width:6px 0;
+  background-clip:padding-box;border-radius:999px;padding:0 14px}
  /* one look for where you are, and no square box on hover (field defects
     3 and 4): the sky pill, and the underline goes */
  html>body .app>.top .tabtop:hover{background:transparent;border-color:transparent;color:var(--ink)}
@@ -13662,7 +13667,7 @@ body.snow{--nav-track:#EEF5F9;--f-hair:rgba(27,23,20,.10)}
  html>body .app>.top>.spacer{flex:1 1 auto}
  html>body .app>.top>#psel,html>body .app>.top>.histpair,html>body .app>.top>.gwrap,
  html>body .app>.top>.srch,html>body .app>.top>#profbtn,
- html>body .app>.top>#guidebtn{margin-top:calc(6 * var(--f-v) + 3px)}
+ html>body .app>.top>#guidebtn{margin-top:calc(8 * var(--f-v))}
  html>body .app>.top #lightbtn,html>body .app>.top #srchbtn,html>body .app>.top #profbtn,
  html>body .app>.top #guidebtn,html>body .app>.top #ploadbtn{border-color:transparent;
   background:transparent;border-radius:999px;width:var(--tap);min-width:var(--tap);padding:0;
@@ -13685,6 +13690,45 @@ body.snow{--nav-track:#EEF5F9;--f-hair:rgba(27,23,20,.10)}
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2357504A' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 5.5 6-5.5'/%3E%3C/svg%3E");
   background-repeat:no-repeat;background-position:right 12px center;background-size:16px 16px}
  html>body .app>.top #psel:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+ /* THE POUR (ui/navpour.js). The lit pills are the liquid in the svg behind
+    the rows, so with it running the buttons are bare words. Without the
+    script the rules above still light the pressed button, and .navgoo is
+    never set. The comp's words: one weight (500) on both rows, #57504A
+    until lit, #0B1418 on the sky once lit, so nothing changes width as a
+    pill passes. */
+ html>body .app>.top .navgoo-svg{display:none}
+ html>body .app>.top.navgoo .navgoo-svg{display:block;position:absolute;left:0;top:0;z-index:0;overflow:visible;
+  width:100%;height:calc(var(--f-hd) + 1px);pointer-events:none}
+ .navgoo-svg .ng-track{fill:var(--nav-track)}
+ .navgoo-svg .ng-pill,.navgoo-svg .ng-chip,.navgoo-svg .ng-fa,.navgoo-svg .ng-fb,.navgoo-svg .ng-drop,
+ .navgoo-svg .ng-shelf{fill:var(--nav-pill)}
+ .navgoo-svg .ng-spine{stroke:var(--nav-pill)}
+ html>body .app>.top.navgoo .secbar{background:transparent}
+ html>body .app>.top.navgoo #tabbar{right:auto;width:max-content;padding-left:0;overflow:visible;-webkit-mask-image:none;mask-image:none}
+ html>body .app>.top.navgoo .secb,html>body .app>.top.navgoo .qkb,html>body .app>.top.navgoo .tabtop,
+ html>body .app>.top.navgoo .secb[aria-pressed=true],html>body .app>.top.navgoo .tabtop[aria-pressed=true]{
+  background:transparent;color:var(--mid);font-weight:500}
+ /* THE COMP'S WORDS, rule 284: .t-data 13 over 18, weight 500, 8 between mark and word, 12 in and 14 out */
+ html>body .app>.top.navgoo .secb .sn,html>body .app>.top.navgoo .qkb .sn,html>body .app>.top.navgoo .tabtop[data-tabk] .n{
+  color:inherit;font-size:13px;line-height:18px;font-weight:500;letter-spacing:0}
+ html>body .app>.top.navgoo .secb,html>body .app>.top.navgoo .qkb,html>body .app>.top.navgoo .tabtop{
+  gap:8px;padding:0 14px 0 12px;font-size:13px;letter-spacing:0}
+ html>body .app>.top.navgoo .secb:hover,html>body .app>.top.navgoo .qkb:hover,
+ html>body .app>.top.navgoo .tabtop:hover{color:var(--ink)}
+ html>body .app>.top.navgoo .secb.navon,html>body .app>.top.navgoo .tabtop.navon{color:var(--nav-on)}
+ html>body .app>.top.navgoo .secb.navon svg{stroke:var(--nav-on)}
+ /* THE LEFT COLUMN RUNS TO THE STAGE'S FOOT ON EVERY PAGE. #lpanel was as tall
+    as its content (729 of 764 on the Field), so the column stopped 35 short of
+    the stage and the right rail. Its content stays where it is. */
+ html>body .app #lcol>#lpanel{flex:1 1 auto;min-height:0}
+ /* the keyboard ring hugs the drawn pill (32), not the 44 hit area around it */
+ html>body .app>.top.navgoo .secb,html>body .app>.top.navgoo .tabtop{position:relative}
+ html>body .app>.top.navgoo .secb:focus-visible,html>body .app>.top.navgoo .qkb:focus-visible,
+ html>body .app>.top.navgoo .tabtop:focus-visible{outline:0}
+ html>body .app>.top.navgoo.navkbd .secb:focus-visible::after,html>body .app>.top.navgoo.navkbd .qkb:focus-visible::after,
+ html>body .app>.top.navgoo.navkbd .tabtop:focus-visible::after{content:"";display:block;position:absolute;left:0;right:0;top:0;bottom:0;height:auto;background:none;
+  border-radius:999px;outline:2px solid var(--accent);outline-offset:-2px}
+ html>body .app>.top .navghost{position:absolute;z-index:1;display:flex;gap:4px;height:var(--tap);pointer-events:none}
 }
 /* QUICK, the first item on the menu (rules 227 and 235). A menu entry and
    not a tab: TABDEF is the bar and Quick has no integer, so it is drawn and
