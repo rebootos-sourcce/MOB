@@ -174,7 +174,7 @@
  --f-hd:round(calc(104 * var(--f-v)),1px);          /* the header, to its hairline */
  --f-top:round(calc(16 * var(--f-v)),1px);          /* the hairline to the band's top, 104 to 120 */
  --f-foot:round(calc(16 * var(--f-v)),1px);         /* the band's foot to the window's, 884 to 900 */
- --f-menu:round(calc(340 * var(--f-u)),1px);        /* the menu's track, on the centre's left edge, rule 183 and 272 */
+ --f-menu:calc(var(--f-o) + var(--f-l) + var(--f-g));        /* the menu's track, on the centre's left edge (24 + rail + 16: 340 at a 300 rail, 376 at 336), rule 183 and 272 */
  --f-shut:58px;                          /* a folded rail: its one 44 pixel control and its trim */
  /* THE INSIGHT PAGER AND ITS PINSTRIPE, 18 December, rules 120 and 133. The
     page you are on is the product blue, --accent, never the hertz colour.
