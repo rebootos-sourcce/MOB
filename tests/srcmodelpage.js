@@ -101,6 +101,15 @@ async function open(browser, state, cx) {
   const p = await cx.newPage();
   p.errs = []; p.on('pageerror', e => p.errs.push(String(e && e.message || e)));
   await p.goto(FILE, { waitUntil: 'load' }); await booted(p);
+  /* RULING 262 IS HELD IN THIS FILE'S PAGES BY DEFAULT, PAUSED IN THE ONE NAMED
+     st.paused. The owner paused the ruling for the MVP on 20 December (the one
+     switch, SRC_TALK_MODEL_ENABLED in engine/srcmodel.js, ships on), but every
+     section here but PAUSED was written against the held ruling and still
+     says something true about it: nothing asks, nothing leaves with no yes
+     set inside the page, OpenAI is never a yes. So the page's switch is set
+     to false for those, in the page, before the first turn; the PAUSED section
+     leaves it as shipped and holds the paused state. Nothing is deleted. */
+  if (!state.paused) await p.evaluate(() => { SRC_TALK_MODEL_ENABLED = false; });
   await p.evaluate(() => {
     /* the person, with a name to take out; not saved, so nothing is written */
     CURP.name = 'Lance Powell'; CURP.who = CURP.who || {}; CURP.who.first = 'Lance'; CURP.who.last = 'Powell';
@@ -268,6 +277,38 @@ const door = p => p.evaluate(sel => document.querySelectorAll(sel).length, DOOR)
     ok(posts(st).length === 0, 'not one turn goes to OpenAI: ' + posts(st).length);
     const r = await lastSrc(p);
     ok(r && r.q && !r.mt, 'and Source AI answers in the app\'s own line: ' + JSON.stringify(r));
+    ok(p.errs.length === 0, 'no page errors: ' + p.errs.join(' | '));
+    await p.cx.close();
+  }
+
+  /* RULING 262 PAUSED FOR THE MVP, 20 December, the switch as shipped. The
+     owner: "Get rid of the private. Can you put that privacy ruling on pause
+     for right now?" Everything above this section still holds the ruling and
+     is kept, run with the page's switch set false. This one runs the page as
+     it ships: the server says on and names OpenAI, no question and no switch
+     is on any screen, and the turn goes, with the name taken out, the last
+     few lines beside it and nothing of the person's other entries. */
+  console.log('\n=== PAUSED: the page as shipped sends, with no question and no switch (ruling 262 paused) ===');
+  {
+    const st = { on: true, by: 'OpenAI', paused: true, reply: { status: 200, body: { line: MODEL_LINE, left: 41 } } };
+    const p = await open(browser, st);
+    ok(await p.evaluate(() => SRC_TALK_MODEL_ENABLED === true), 'the page ships with the one switch on');
+    await turn(p, 'My jaw was tight all morning.');
+    await turn(p, 'Lance said it is still tight now.', 800);
+    ok(await p.evaluate(() => SRC_MODEL.on === true && SRC_MODEL.by === 'OpenAI'), 'the server named OpenAI');
+    ok(await p.evaluate(() => srcModelConsentNow() === 'yes' && srcModelConsentSession(srcModelStored(), SRC_MODEL.by) === true), 'a standing yes, for the turn and the last few lines, with nothing pressed');
+    ok(await door(p) === 0, 'and no question, no switch and no second grant on the page: ' + (await door(p)));
+    ok(posts(st).length > 0, 'a turn goes to the route: ' + posts(st).length);
+    const sent = posts(st).map(x => JSON.stringify(x.body)).join(' ');
+    ok(!/Lance|Powell/.test(sent), 'the name is taken out of everything that leaves: ' + sent.slice(0, 200));
+    ok(posts(st).every(x => !x.auth), 'no sign in key travels with it');
+    const r = await lastSrc(p);
+    ok(r && (r.mt || r.mq), 'the reply is the written one, through the same door: ' + JSON.stringify(r));
+    /* the safety line is never sent, paused or not */
+    const before = posts(st).length;
+    await p.evaluate(() => srcTurnCommit('I want to kill myself.'));
+    await p.waitForTimeout(900);
+    ok(posts(st).length === before, 'a turn said while the app shows crisis help is never sent: ' + (posts(st).length - before));
     ok(p.errs.length === 0, 'no page errors: ' + p.errs.join(' | '));
     await p.cx.close();
   }

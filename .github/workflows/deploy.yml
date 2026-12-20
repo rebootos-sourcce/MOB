@@ -303,6 +303,12 @@ jobs:
       # a model writing the words, so a red here blocks the release.
       - name: one check on every Source AI line
         run: node tests/srcline.js 2>&1 | tee "$RUNNER_TEMP/gates/srcline.log"
+      # RULING 262 PAUSED FOR THE MVP, 20 December: the privacy pages and the
+      # one switch on each side can never disagree. Reads the client switch,
+      # the Privacy page (source and built), PRIVACY-POLICY.md, the Consumer
+      # health data page and the in-app What is sent group. Node only.
+      - name: privacy pages match the switch
+        run: node tests/privacyswitch.js 2>&1 | tee "$RUNNER_TEMP/gates/privacyswitch.log"
       # Stage 7, 5 December: Source AI's written replies, the pure half
       # (engine/srcmodel.js). The name is taken out on the device in every way
       # a person writes it, which turns may leave, a yes to a named company,
