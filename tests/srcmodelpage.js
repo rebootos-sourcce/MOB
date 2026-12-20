@@ -674,7 +674,8 @@ const door = p => p.evaluate(sel => document.querySelectorAll(sel).length, DOOR)
       requestId:'550e8400-e29b-41d4-a716-446655440000',text,act:b.act,left:40,claimsRevision:'conversation-claims-1',turnId:b.turnId,claims}});
     const person = p => p.evaluate(() => {
       /* a person with eight laws answered, a named feeling, and one earlier entry that says the name */
-      SINAMES.slice(0, 8).forEach((nm, i) => { CURP.laws = CURP.laws || {}; CURP.laws[nm] = i + 1; S.law[nm] = i + 1; });
+      /* ALL TWENTY ONE ANSWERED, 20 December: the CQ is sent only once every law is in (cqFigure), so a fixture of eight read as no CQ. The eight keep 1 to 8 and the other thirteen sit at 5, so the six laws sent (lowest and highest three) are the ones this fixture always sent. */
+      SINAMES.forEach((nm, i) => { const v = i < 8 ? i + 1 : 5; CURP.laws = CURP.laws || {}; CURP.laws[nm] = v; S.law[nm] = v; if (typeof LAW_UNSET !== 'undefined') LAW_UNSET[nm] = false; });
       S.charge.Shame = 7.2; S.charge.Fear = 4.1;
       CURP.story = CURP.story || { entries: [] }; CURP.story.entries = CURP.story.entries || [];
       CURP.story.entries.push({ t: '2026-12-01T10:00:00.000Z', text: 'Lance did not say anything at dinner again.' });

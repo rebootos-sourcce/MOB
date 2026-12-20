@@ -152,7 +152,8 @@ const leak = t => new RegExp(NAME + '|' + LAST + '|' + EARLIER, 'i').test(String
   const made = await pg.evaluate(([n, l, e]) => {
     CURP.story = CURP.story || { entries: [] }; CURP.story.entries = CURP.story.entries || [];
     CURP.story.entries.push({ t: '2026-12-01T10:00:00.000Z', text: n + ' told ' + l + ' about ' + e + ' at dinner.' });
-    SINAMES.slice(0, 8).forEach((nm, i) => { CURP.laws = CURP.laws || {}; CURP.laws[nm] = i + 1; S.law[nm] = i + 1; });
+    /* ALL TWENTY ONE ANSWERED, 20 December: the CQ is sent only once every law is in (cqFigure), so a fixture of eight read as no CQ. The eight keep 1 to 8 and the other thirteen sit at 5, so the six laws sent (lowest and highest three) are the ones this fixture always sent. */
+      SINAMES.forEach((nm, i) => { const v = i < 8 ? i + 1 : 5; CURP.laws = CURP.laws || {}; CURP.laws[nm] = v; S.law[nm] = v; if (typeof LAW_UNSET !== 'undefined') LAW_UNSET[nm] = false; });
     srcHistorySync();
     const c = srcModelContextNow(srcModelWho(CURP, authSession()));
     return c && { facts: c.facts, cq: c.context.cq, past: c.context.pastEntries || [], laws: (c.context.laws || []).length };
