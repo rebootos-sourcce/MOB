@@ -3608,7 +3608,7 @@ function bmRegionDrill(list){
  /* the per address door's own two calls, in its order: put the answer down,
     then hand the runner its list */
  var pt=document.getElementById('bmprot');
- if(pt)pt.onclick=function(){rdClose();relPick(rel.map(function(n){return n.i;}));};}
+ if(pt)pt.onclick=function(){rdClose();relOpen(rel.map(function(n){return n.i;}));};}
 
 /* ---------- the controls, in the upper right of the well ----------
    The mode, the two open questions and the brush. The two questions are

@@ -621,10 +621,10 @@ addEventListener('click',function(e){
   var ids=String(b.getAttribute('data-protl')).split(',').map(Number)
    .filter(function(v){return isFinite(v);});
   if(!ids.length)return;
-  rdClose(); relPick(ids); return;}
+  rdClose(); relOpen(ids); return;}
  var i=+b.getAttribute('data-prot');
  if(!isFinite(i))return;
- rdClose(); relPick([i]);});
+ rdClose(); relOpen([i]);});
 
 /* THE CORE DRILL LED WITH ITS OWN ARITHMETIC.
 

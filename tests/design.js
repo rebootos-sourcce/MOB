@@ -1745,10 +1745,13 @@ console.log('\n=== the release runs to its end in silence, and says what it spea
   const limitMs=Math.max(90000,plan.length*dose*450);
   while(!(RUN.phase==='done'&&RUN.cool>=COOLING.length)&&Date.now()-t0<limitMs)
    await new Promise(r=>setTimeout(r,50));
+  /* the approved pop-up rests before it congratulates: the rest is run out so the results are what the eye reads */
+  const msRun=Date.now()-t0;
+  if(RUN.settleAt){RUN.settleAt-=REL_SETTLE_S*1000; relSecond(); await new Promise(r=>setTimeout(r,250));}
   const out={go:true,setup:setup,plan:plan,dose:dose,lpc:LINES_PER_CH,limitMs:limitMs,
    seen:window.__relSeen.slice(),spoken:spoken,opening:OPENING.slice(),cooling:COOLING.slice(),
-   stem:C3_STEM,phase:RUN.phase,cool:RUN.cool,ms:Date.now()-t0,
-   eye:(document.querySelector('#rel .pm-eye')||{}).textContent||'',
+   stem:C3_STEM,phase:RUN.phase,cool:RUN.cool,ms:msRun,
+   eye:(document.querySelector('#rel .rel-hero, #rel .pm-eye')||{}).textContent||'',
    spent:(CURP.meter.unique||[]).length-before,bed:bedState()};
   relClose();
   return out;},{voice:voice,dose:dose});
@@ -1784,7 +1787,7 @@ console.log('\n=== the release runs to its end in silence, and says what it spea
   ok(head&&head.text.indexOf(q.stem)===0,
    'the first statement opens on the six channels: '+(head?head.text:'none'));
   ok(JSON.stringify(cool)===JSON.stringify(q.cooling),'and the cooldown shows every line: '+cool.join(' / '));
-  ok(q.phase==='done'&&/Released/.test(q.eye),'the run completes to Released, '+q.phase+' '+q.eye+' ('+q.ms+'ms / '+q.limitMs+'ms budget)');
+  ok(q.phase==='done'&&/released/i.test(q.eye),'the run completes to Released, '+q.phase+' '+q.eye+' ('+q.ms+'ms / '+q.limitMs+'ms budget)');
   ok(q.spent===q.plan.length,'and charges exactly the plan it was shown, '+q.spent+' of '+q.plan.length);
   ok(q.spoken.length===0&&q.bed.ctx==='none','and with the sound off nothing was spoken and no audio channel '
    +'was opened, '+q.spoken.length+' lines, context '+q.bed.ctx);

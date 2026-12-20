@@ -535,7 +535,7 @@ function impWire(){
  var rb=document.getElementById('imprun');
  if(rb)rb.onclick=function(){
   var ids=Object.keys(IMP_PICK).filter(function(k){return IMP_PICK[k];}).map(Number);
-  if(ids.length)relPick(ids);};
+  if(ids.length)relOpen(ids);};
  var ib=document.getElementById('impinfo');
  if(ib)ib.onclick=function(){
   var id=+Object.keys(IMP_PICK).filter(function(k){return IMP_PICK[k];})[0];

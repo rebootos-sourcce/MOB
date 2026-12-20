@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v89 3d75e7b 2026-12-20 06:47"><head><meta charset="utf-8">
+<html lang="en" data-build="v160 9ce0d74 2026-12-20 12:47"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -82138,7 +82138,7 @@ function bmRegionDrill(list){
  /* the per address door's own two calls, in its order: put the answer down,
     then hand the runner its list */
  var pt=document.getElementById('bmprot');
- if(pt)pt.onclick=function(){rdClose();relPick(rel.map(function(n){return n.i;}));};}
+ if(pt)pt.onclick=function(){rdClose();relOpen(rel.map(function(n){return n.i;}));};}
 
 /* ---------- the controls, in the upper right of the well ----------
    The mode, the two open questions and the brush. The two questions are
@@ -85476,7 +85476,7 @@ function impWire(){
  var rb=document.getElementById('imprun');
  if(rb)rb.onclick=function(){
   var ids=Object.keys(IMP_PICK).filter(function(k){return IMP_PICK[k];}).map(Number);
-  if(ids.length)relPick(ids);};
+  if(ids.length)relOpen(ids);};
  var ib=document.getElementById('impinfo');
  if(ib)ib.onclick=function(){
   var id=+Object.keys(IMP_PICK).filter(function(k){return IMP_PICK[k];})[0];
@@ -92762,7 +92762,7 @@ function stRelPanel(){
    }
   }
   RUN.speed=2.2/(RUN.pace||1);
-  relPick(ids,storyT?{story_t:storyT}:null);
+  relOpen(ids,storyT?{story_t:storyT}:null);
   var begin=document.getElementById('relgo'); if(begin)begin.click();};
 }
 
@@ -95952,9 +95952,9 @@ function sumClick(ev){
   if(b.hasAttribute('data-sout')){
    var w=b.getAttribute('data-sout');
    if(w==='rit'&&typeof ritOpen==='function'){ritOpen(null);return;}
-   if(w==='rel'&&typeof relPick==='function'){
+   if(w==='rel'&&typeof relOpen==='function'){
     var nid=+b.getAttribute('data-n');
-    if(!isNaN(nid)){relPick([nid]);return;}}
+    if(!isNaN(nid)){relOpen([nid]);return;}}
    /* the intake, for the person whose release ground is already spent. it is
       the only lever left that moves integrity, so it needs a door from here. */
    if(w==='iq'){setTab(TAB.INTAKE);return;}
@@ -100620,10 +100620,10 @@ function avBind(host,st,rail){
   if(R.k==='say'){avRuleTick(bb,false); return;}
   var x=st.bySeat[bb]; if(!x||!x.gap)return;
   var q=avQueue(x.gap.seat); if(!q.length)return;
-  relPick(q.map(function(n){return n.i;})); avWatch(bb);});
+  relOpen(q.map(function(n){return n.i;})); avWatch(bb);});
  /* release first, AVS4: the avatar's own order, run as it stands */
  on('[data-avfirst]',function(){var q=st.first; if(!q.length)return;
-  relPick(q.map(function(n){return n.i;})); avWatch(null);});
+  relOpen(q.map(function(n){return n.i;})); avWatch(null);});
  on('[data-avdil]',function(el){avDilemma(+el.dataset.avdil,+el.dataset.avdv);});
  avIdBind(host); if(!rail)avPurBind(host);
  if(!rail&&typeof avMaskStageBind==='function')avMaskStageBind(host);
@@ -101454,7 +101454,7 @@ function avRailPaint(st){
    if(BY[i]&&BY[i].k===AV_QUIET_K)AV.quiet={};
    renderAvatar();};});
   L.querySelectorAll('[data-avbrel]').forEach(function(el){el.onclick=function(){
-   var i=+el.dataset.avbrel; if(!BY[i])return; relPick([i]); avWatch(null);};});}
+   var i=+el.dataset.avbrel; if(!BY[i])return; relOpen([i]); avWatch(null);};});}
  if(R){R.innerHTML='<div class="avr-who">'+avIdHTML()+'</div>'+avBecRail(st);
   avBind(R,st,true);
   R.querySelectorAll('[data-avbrit]').forEach(function(el){el.onclick=function(){
@@ -102035,7 +102035,7 @@ function avMkInHTML(st){
      story would not be lit), handed to relPick, the one route every other
      Release button on this page takes. Here and not on the hero: the stage's
      centre carries the name and the charge and nothing under them. */
-  var rel=AVMK.sab&&(typeof showOnly!=='function'||!showOnly())&&typeof relPick==='function';
+  var rel=AVMK.sab&&(typeof showOnly!=='function'||!showOnly())&&typeof relOpen==='function';
   tail='<ul class="avr-list avmk-sabs">'+rd.cl.map(function(cl,q){var on=AVMK.sab===cl.nm, S=by[q]||[];
    return '<li><button type="button" class="avr-row avmk-sab'+(on?' on':'')+'" data-avmksab="'+esc(cl.nm)+'" aria-pressed="'+on+'" style="--c:'+avmkCol(cl.col)+'">'
     +'<span class="avr-t"><b>'+esc(cl.nm)+'</b><i data-say="value">'+avmkPl(cl.all,'story','stories')+'</i></span></button>'
@@ -102076,7 +102076,7 @@ function avMkInPaint(st){
  el.querySelectorAll('[data-avmkrel]').forEach(function(b){b.onclick=function(){
   var ids=avmkSabIds(+b.getAttribute('data-avmkrel'));
   if(!ids.length){if(typeof status==='function')status('Nothing under this saboteur is carrying now.'); return;}
-  relPick(ids); if(typeof avWatch==='function')avWatch(null);};});}
+  relOpen(ids); if(typeof avWatch==='function')avWatch(null);};});}
 
 try{window.__at&&window.__at('ui/avmask.js');}catch(e){}
 /* ============================================================
@@ -102449,7 +102449,7 @@ function avhBind(host,st){
   var d=avhNext(st); if(!d||d.k!==go.dataset.avhnext)return;
   avhStop('release');
   if(d.rit){if(typeof setTab==='function')setTab(TAB.RITUAL); return;}
-  if(typeof relPick==='function'){relPick([d.i]); avWatch(null);}};
+  if(typeof relOpen==='function'){relOpen([d.i]); avWatch(null);}};
  var no=q('[data-avhno]');
  if(no)no.onclick=function(){AVH.no[no.dataset.avhno]=1; renderAvatar();};}
 
@@ -104709,20 +104709,67 @@ var REL_READY_IC={
  body:'<circle cx="12" cy="5.5" r="2.5"/><path d="M12 8.5v7M7.5 11h9M9 21l3-5.5 3 5.5"/>',
  say:'<path d="M5 6.5h14v9H11l-4 3.5v-3.5H5z"/>',
  rest:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'};
-var REL_READY=[['seat','Sit down. Put both feet on the floor.'],
- ['body','Keep your awareness inside your body.'],
- ['say','Say each line lightly, or think it through. Feel the words.']];
+/* THE WELCOME, 19 December, the approved Release pop-up (APPROVED_PAGES.md,
+   Release pop-up). His four lines, word for word, each with its mark. The
+   fourth is left off when the rest is switched off, because it would promise
+   a rest that does not come. */
+var REL_READY=[['seat','Find a place calm and quiet.'],
+ ['body','Keep your awareness inside your body to feel what your body\u2019s telling you.'],
+ ['say','Say each line lightly or think it through, but follow along.']];
+var REL_READY_REST='Then rest for 5 minutes as the tension continues to release on its own.';
 function relReadyRows(){
  var rows=REL_READY.slice();
- if(relRestOn())rows.push(['rest','Then rest for '+Math.round(REL_SETTLE_S/60)+' minutes.']);
+ if(relRestOn())rows.push(['rest',REL_READY_REST]);
  return rows;}
+/* WHAT WAS CHOSEN, on one line. By chakra, when the pick is every address held
+   at one seat or two, each with at least two: the seat mark at 22 pixels in
+   the seat's colour and the seat's name, a grey dot between two. Otherwise
+   the pattern names, one to three, a grey dot between, and a count of the
+   rest. Nothing records that a pick was made by seat, so the pick is read. */
+function relChosenBands(){
+ var q=RUN.queue||[], by={}, order=[];
+ q.forEach(function(n){if(!by[n.b]){by[n.b]=0;order.push(n.b);} by[n.b]++;});
+ if(!order.length||order.length>2)return null;
+ var held={};
+ (typeof W!=='undefined'?W:[]).forEach(function(n){if(n&&n.cf&&n.sq>0)held[n.b]=(held[n.b]||0)+1;});
+ for(var i=0;i<order.length;i++){var b=order[i]; if(by[b]<2||by[b]!==held[b])return null;}
+ return order;}
+function relSeatMark(b,px){
+ return '<svg class="rel-sm" viewBox="0 0 24 24" width="'+px+'" height="'+px+'" aria-hidden="true" fill="none" stroke="'+esc(seatCol(b))
+  +'" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+((typeof SEATGLYPH!=='undefined'&&(SEATGLYPH[b]||SEATGLYPH._))||'')+'</svg>';}
+function relChosenHtml(){
+ var bands=relChosenBands(), dot='<i class="rel-dt" aria-hidden="true"></i>';
+ if(bands)return bands.map(function(b){
+  return '<span class="rel-ch rel-chs">'+relSeatMark(b,22)+'<b>'+esc(b)+'</b></span>';}).join(dot);
+ var nm=(RUN.queue||[]).map(function(n){return String(n.k||'');}).filter(function(x,i,a){return x&&a.indexOf(x)===i;});
+ var shown=nm.slice(0,3).map(function(x){return '<span class="rel-ch"><b>'+esc(x)+'</b></span>';});
+ if(nm.length>3)shown.push('<span class="rel-ch"><b class="rel-more">and '+(nm.length-3)+' more</b></span>');
+ return shown.join(dot);}
+function relHelloName(){
+ var n=(typeof CURP!=='undefined'&&CURP&&CURP.name)?String(CURP.name).trim():'';
+ /* a record with no name of its own reads You, which is no one's name */
+ if(!n||n==='You')return '';
+ return typeof capName==='function'?capName(n):n;}
+/* the dial the time sits alone inside: sixty ticks, a ring, an arc of what is
+   done. size is the drawn width in pixels */
+function relTicks(r0,r1,cx){
+ var o='';
+ for(var i=0;i<60;i++){var a=i*Math.PI/30, l=i%5===0?r1:(r1-1.6);
+  o+='<line x1="'+(cx+r0*Math.sin(a)).toFixed(2)+'" y1="'+(cx-r0*Math.cos(a)).toFixed(2)+'" x2="'+(cx+l*Math.sin(a)).toFixed(2)+'" y2="'+(cx-l*Math.cos(a)).toFixed(2)+'"/>';}
+ return o;}
 function relReadyHtml(head,t){
+ var nm=relHelloName();
  return '<div class="rel-stage rel-ready">'
-  +'<div class="rel-human" id="relreadyh">'+esc(head)+'</div>'
-  +'<ol class="rel-rd">'+relReadyRows().map(function(r){
+  +'<h2 class="rel-hello" id="relreadyh">Hello'+(nm?', '+esc(nm):'')+'.</h2>'
+  +'<div class="rel-youre">You\u2019re releasing</div>'
+  +'<div class="rel-chosen">'+relChosenHtml()+'</div>'
+  +'<ul class="rel-rd">'+relReadyRows().map(function(r){
     return '<li><svg viewBox="0 0 24 24" class="rel-ic" aria-hidden="true">'+REL_READY_IC[r[0]]+'</svg><span>'+esc(r[1])+'</span></li>';}).join('')
-  +'</ol>'
-  +(t?'<div class="rel-fig rel-rdt"><span>Time</span><b>'+relMMSS(t)+'</b></div>':'')
+  +'</ul>'
+  +(t?'<div class="rel-wd" role="timer" aria-label="Time">'
+   +'<svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><g stroke="currentColor" stroke-opacity=".22" stroke-width="1">'+relTicks(55,59.5,60)+'</g>'
+   +'<circle cx="60" cy="60" r="48" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="3"/></svg>'
+   +'<b>'+relMMSS(t)+'</b></div>':'')
   +'</div>';}
 /* Begin: the opening line, and the clock starts here */
 function relStart(){
@@ -105154,6 +105201,7 @@ function relPick(nodeIds,from){
  if(!mini&&RUN.mini&&RUN.doseHeld!=null){RUN.dose=RUN.doseHeld; RUN.doseHeld=null;}
  RUN.mini=mini; if(mini)RUN.dose=ONB_MINI_DOSE;
  RUN.id=relRunId();
+ RUN.from=(typeof S!=='undefined'&&S&&S.tab!=null)?S.tab:null;
  RUN.first=!!(CURP&&CURP.meter&&!(Number(CURP.meter.relLines)>0));
  relHush();
  RUN.queue=nodeIds.map(function(i){return BY[i];}).filter(function(n){return n&&n.cf;});
@@ -105189,6 +105237,21 @@ function relPick(nodeIds,from){
  RUN.gfocus=0; RUN.grp=relGroups('story').some(function(g){return g.ei!=null;})?'story':'seat';
  RUN.open=true; relRender();}
 
+/* THE DOOR EVERY SCREEN USES, 19 December. There is no Set up screen: a pick
+   that has a plan opens straight on the welcome. A run is a hundred patterns
+   (APPROVED_PAGES.md, Release pop-up), spread over the blocks the plan has,
+   each block saying round(100 / blocks) lines, so one address says 25 a block
+   and a hundred in all, and never the six hundred a flat dose of a hundred
+   made of three. A Quick Release and the onboarding's mini run keep their own
+   sizes. What is left for the idle card is a pick with nothing to run (the
+   allowance is spent), a rerun, and a worked example, which runs nothing.
+   relPick stays the lower door, and the idle card behind it, for those. */
+function relOpen(nodeIds,from){
+ relPick(nodeIds,from);
+ if(RUN.quickLimit!=null||RUN.mini||RUN.rerun||!(RUN.plan||[]).length)return;
+ if(typeof showOnly==='function'&&showOnly())return;
+ RUN.dose=Math.max(1,Math.min(100,Math.round(100/RUN.plan.length)));
+ relBegin();}
 /* ============================================================
    ONE STEP OF THE SCRIPT, read off where the run is. Nothing is
    built ahead: a full run at three addresses is six hundred lines,
@@ -105361,7 +105424,7 @@ function relBeat(ms,gap){return Math.max(gap-ms,REL_GAP_S*1000);}
    reading rate retimes the spacing with it. That includes tests/design.js,
    which runs the whole walker at the full dose by shrinking these constants,
    and would otherwise sit through two hundred four second lines. */
-var REL_SPACE_W=10;
+var REL_SPACE_W=15;
 function relSpace(){return REL_SPACE_W*REL_WORD_S/Math.max(0.5,RUN.pace);}
 function relWords(t){return String(t||'').trim().split(/\s+/).length;}
 function relSec(st){
@@ -105811,62 +105874,30 @@ function relCounts(all){
  return c;}
 /* the planned run's closing, so the clock prices the closing it will say */
 function relClosePlan(){COOLING=relClosing(relCounts(true),false);}
-/* FOUR MORE FIGURES, round LY. His words: "I get to have a total number of
-   patterns I'm releasing this session, how many total number of reframes
-   I'm adding the session, total number of patterns released, total number
-   of patterns installed, over the history." Remaining and Installed already
-   answered "how many left... I'm releasing and how many I'm adding"; these
-   four are new. Session is c.of and c.putOf, the plan's own full size, read
-   the same way Remaining and Installed already are, never kept by hand.
-   History is CURP.meter.relLines and .truthLines, added to in relCoolDown,
-   the same place Remaining and Installed's own numbers are earned. A worked
-   example has a plan but no meter worth reading as a lifetime, so history
-   is shown only on the person's own record. */
-function relTally(c){
- if(!c||!c.of)return '';
- /* the person's own record only, the same guard relProject and relCoolDown
-    already read S.who by, not a worked example's */
- var hist=(typeof S!=='undefined'&&S.who===0&&typeof CURP!=='undefined'&&CURP&&CURP.meter)?CURP.meter:null;
- /* ROUND QM. Released and recharged this session are on the two side panels
-    now, one per side of the nerve, so this is what they do not say, on one
-    centred row: how many are left, how big the session is, and the shadow
-    reading counting down live (relShade's two, his "you should see SQ
-    lowering in real time"). Under it, in one quiet line, what the reframes
-    move toward and the lifetime pair from round LY. The word installed
-    comes off the run (PRIORITY.md 22.K8, "do not use the earlier term
-    installing"); recharged is his word for the reframe half. */
- var tw=c.toward.length?'Toward '+c.toward.join(', ').toLowerCase()+'.':'';
- var at=(hist&&(hist.relLines||hist.truthLines))?'All time: '+(hist.relLines||0)+' released, '+(hist.truthLines||0)+' recharged.':'';
- /* THE ROW IS WHAT MOVES, round QR. This session sat here at the same size
-    as the four live readings and is the one figure on the row that never
-    changes while the list runs: it is the plan's size. It reads on the plate
-    now, at the end of the line that already says where in the plan the run
-    is (the plate in relRender), and the row keeps Remaining, which counts down, and the
-    readings that count down and up. Six across wrapped CQ onto a row of its
-    own at 390; five fit. */
- /* THE FIGURES ARE HELD FOR THE END, 6 December. OVERRIDES round IW's "you
-    should see SQ lowering in real time" for DQ and CQ only. His words on the
-    live screen: "the CQ, DQ stuff, save that for the congratulations end
-    screen." So DQ, Down, CQ and Up no longer print here while the list runs;
-    relResults prints DQ and Down under Shadow weight and CQ and Up under
-    Your CQ, the same commit's numbers, once the run has finished. SQ stays
-    live on the plate's ring, which he did not name. relLive still projects
-    both, because the ring reads it and tests/release-screen.js holds the
-    projection to the number the record reads after the write.
-    REMAINING WENT on 1 December (the top right's Left says it) and the
-    caption that explained each figure went the same day, struck on his
-    screenshot. */
- return ((tw||at)?'<div class="rel-ct rel-figs-s">'+esc([tw,at].filter(Boolean).join(' '))+'</div>':'');}
-/* THE CLOCK IN THE CORNER, round QM. Elapsed and Left sat in their own row
-   under the counts and fell below the first screen once the list took the
-   screen's height. They are the rail's companions, so they sit beside it:
-   the small dial, the time run and the time left. relSecond still writes
-   Elapsed by its id once a second. */
-function relTopClock(){
+/* THE DIAL UNDER THE LIST, the approved pop-up's: the time run on the left,
+   Pause in a ring of ticks at the centre, the time left on the right. The
+   ring's arc is the share of the script that is behind. relSecond moves the
+   two times and the arc by id once a second. */
+var REL_PD_C=2*Math.PI*41;
+function relRunDialP(){
  var total=relSecFrom(null), left=relSecFrom({phase:RUN.phase,line:RUN.line,idx:RUN.idx,pass:RUN.pass,cool:RUN.cool});
- return '<span class="rel-tclk">'+relDial(total?1-left/total:0)
-  +'<span class="rel-tclk-f"><b id="relel">'+relMMSS(relElapsed())+'</b><em>elapsed</em></span>'
-  +'<span class="rel-tclk-f rel-tclk-l"><b>'+relMMSS(left)+'</b><em>left</em></span></span>';}
+ return {p:total?Math.max(0,Math.min(1,1-left/total)):0,left:left};}
+function relRunDial(){
+ var d=relRunDialP();
+ return '<div class="rel-dr">'
+  +'<div class="rel-dq"><b id="relel">'+relMMSS(relElapsed())+'</b><span>elapsed</span></div>'
+  +'<div class="rel-pd"><svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="currentColor" stroke-opacity=".28" stroke-width="1">'+relTicks(46,49.5,50)+'</g>'
+  +'<circle cx="50" cy="50" r="41" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="3"/>'
+  +'<circle id="relpdarc" cx="50" cy="50" r="41" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" transform="rotate(-90 50 50)" stroke-dasharray="'
+  +REL_PD_C.toFixed(1)+'" stroke-dashoffset="'+(REL_PD_C*(1-d.p)).toFixed(1)+'"/></svg>'
+  +'<button type="button" class="rel-pb" id="relpause" aria-label="'+(RUN.paused?'Play':'Pause')+'" title="'+(RUN.paused?'Play':'Pause')+'">'
+  +relIc(RUN.paused?'play':'pause')+'</button></div>'
+  +'<div class="rel-dq"><b id="relleft">'+relMMSS(d.left)+'</b><span>left</span></div></div>';}
+function relRunDialSync(){
+ var a=document.getElementById('relpdarc'); if(!a)return;
+ var d=relRunDialP(), l=document.getElementById('relleft');
+ a.setAttribute('stroke-dashoffset',(REL_PD_C*(1-d.p)).toFixed(1));
+ if(l)l.textContent=relMMSS(d.left);}
 /* ============================================================
    THE RUNNING CLOCK AND THE TWO MINUTES. "You should see a running
    log of how long it's running", and after the list, "wait for two
@@ -105895,6 +105926,7 @@ function relTicker(on){
 function relSecond(){
  if(!RUN.open){relTicker(false);return;}
  var e=document.getElementById('relel'); if(e)e.textContent=relMMSS(relElapsed());
+ relRunDialSync();
  if(RUN.phase!=='done'||!RUN.settleAt||RUN.settled)return;
  var left=relRestSync('relrest');
  relTopSync();
@@ -107040,6 +107072,11 @@ function relResume(){
  return !!RUN.saved;}
 /* a card closed while its rest is still running is a rest left (relOutcome) */
 function relClose(){relJournalClear(RUN.jpid);if(relResting())relOutcome({cooldown:'left'},true);if(typeof qrJourneyClose==='function')qrJourneyClose();relReviewedDispose();relHvStop();relLvStop();relHush();relTicker(false);RUN.open=false;RUN.phase='idle';RUN.paused=false;relRender();render();}
+/* ESCAPE IS THE CROSS, 20 December. The pop-up closes on its cross and on Escape, and the two are one door: Escape presses the cross, so it closes before a list, ends the session where it stands on the list (relx), and leaves the rest and the results. */
+document.addEventListener('keydown',function(e){
+ if(e.key!=='Escape'||!RUN.open||e.defaultPrevented)return;
+ var x=document.getElementById('relx'); if(!x||x.disabled)return;
+ e.preventDefault(); e.stopPropagation(); x.click();},true);
 /* ============================================================
    THE SEAT TONE FOLLOWS THE CARD.
 
@@ -107395,7 +107432,7 @@ function relPickN(v){
    and Recycle stay; each carries the count in its own label for a screen
    reader and is off while nothing is picked, which is what the count said. */
 function relBankHtml(){
- return '<div class="rel-bk" id="relbk" role="group" aria-label="Lines picked for your bank">'
+ return '<div class="rel-bk'+(relPickN('bank')?'':' rel-bk0')+'" id="relbk" role="group" aria-label="Lines picked for your bank">'
   +'<button type="button" class="btn rel-b" id="relbksub">Submit</button>'
   +'<button type="button" class="btn rel-b" id="relbkrec">Recycle</button></div>';}
 function relBankSubmit(){
@@ -107422,6 +107459,7 @@ function relMarksRedraw(){
 function relHeavyHint(){
  var pick=relPickN('bank');
  var sb=document.getElementById('relbksub'), rc=document.getElementById('relbkrec');
+ var bk=document.getElementById('relbk'); if(bk)bk.classList.toggle('rel-bk0',!pick);
  if(sb){sb.disabled=!pick; sb.setAttribute('aria-label','Submit '+pick+(pick===1?' line':' lines')+' to your bank');}
  if(rc){rc.disabled=!pick; rc.setAttribute('aria-label','Recycle '+pick+(pick===1?' pick':' picks'));}}
 /* THE HEAVIEST, ON THE FINISHED CARD. "Note the patterns that felt heaviest.
@@ -107467,6 +107505,233 @@ function relIc(k){
    file's, and every rule names two classes so the design gate's collision
    check, which reads a single class as a claim on that word, reads none of
    these as a second claim on .rel-line. */
+
+/* ============================================================
+   THE APPROVED RELEASE POP-UP, 19 December (docs/design/APPROVED_PAGES.md,
+   Release pop-up; mockups release.html, release_flow.html). One card over the
+   page, not the whole screen: the page stays under a grey scrim, the card is
+   the Insight plate with its blue edge, 300 / 760 / 300 scaled from 1440.
+   This block comes last on purpose: it re-skins what the sheet above built
+   for the full screen, and every rule above it that it does not name still
+   holds. The card carries its own palette, so the pop-up reads the same on
+   every lighting.
+   ============================================================ */
+function relPopCss(){return [
+ /* THE POP-UP, 20 December, one sheet: the card is the comp's 798 by 764 and every part sits at its pixel (mockups/release.html, release_flow.html and release_welcome_*.html), read through #rel, the one scrim, so the pop-up reads the same on every lighting. It comes last on purpose: it re-skins what the sheet above built for the full screen. */
+ '#rel.rel{background:rgba(17,20,22,.46);-webkit-backdrop-filter:none;backdrop-filter:none;align-items:flex-start;padding-top:120px}',
+ 'body.rel-on .app,body.rel-on #bgaura{visibility:visible}',
+ '.rel-card.rel-fs,.rel-card.rel-fs.rel-running{--ink:#1B1714;--mid:#57504A;--dim:#6F675F;--bg:#EEF1F2;--sunk:#DDE6EA;--edge:rgba(27,23,20,.14);--accent:#2F6E92;--alarm:#D14743;--au:#00885C;--tap:44px;color:var(--ink);position:relative;inset:auto;width:min(798px,calc(100vw - 32px));height:min(764px,calc(100vh - 136px - var(--keep-h,0px)));max-height:none;padding:0;border:0;border-radius:20px;background:linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,#DDE6EA 100%);box-shadow:inset 0 0 0 1.5px #B0C8D6,0 0 0 4px #EAF0F4,0 18px 48px rgba(27,23,20,.18);overflow:hidden;font-family:var(--sans)}',
+ '.rel-fs>.rel-far,.rel-fs::after{display:none}',
+ '.rel-card .rel-top{grid-template-columns:1fr auto 1fr}',
+ '.rel-card .rel-word,.rel-running .rel-word{visibility:visible;font-size:20px;font-weight:500;letter-spacing:0;color:var(--ink)}',
+ '.rel-card .rel-fill{display:none}',
+ '.rel-card .rel-dot.on{transform:none;box-shadow:none}',
+ '.rel-card .rel-topr .rel-x{width:44px;height:44px;border-radius:50%;background:#fff;color:var(--ink)}',
+ '.rel-card .rel-topr .rel-x:hover,.rel-card .rel-topr .rel-x:focus-visible{background:#fff;box-shadow:0 0 0 2px var(--accent)}',
+ '.rel-card .rel-topr .rel-x[disabled]{opacity:.45;cursor:default}',
+ '.rel-card .rel-topr .rel-x .rel-ic{width:20px;height:20px}',
+ '.rel-card .rel-bm[aria-pressed="true"] .rel-ic-bk{fill:currentColor}',
+ '.rel-rl{position:absolute;display:flex;flex-direction:column;align-items:center;z-index:1}',
+ '.rel-rh{display:flex;flex-direction:column;align-items:center;font-size:13px;font-weight:600;color:var(--mid);cursor:default}',
+ '.rel-rl-rel .rel-rh .rel-ic{color:var(--alarm)}',
+ '.rel-rl-ref .rel-rh .rel-ic{color:#3BB68C}',
+ '.rel-rh .rel-ic{width:22px;height:22px}',
+ '.rel-lns{display:flex}',
+ '.rel-ln{position:relative;display:block;width:10px;height:100%;border-radius:999px;background:rgba(27,23,20,.07);box-shadow:inset 0 0 0 1px rgba(27,23,20,.08);overflow:hidden}',
+ '.rel-ln i{position:absolute;left:0;right:0;bottom:0;height:calc(var(--p,0) * 100%);background:var(--alarm);transition:height var(--t-context) var(--ease-out)}',
+ '.rel-rl-ref .rel-ln i{background:#55CFA3}',
+ '.rel-lrl{display:flex;font-size:12px;font-weight:600;color:var(--mid)}',
+ '.rel-lrl span{text-align:center;overflow:visible;display:flex;justify-content:center}',
+ '.rel-card #relhd,.rel-card>.rel-pr,.rel-card .rel-scroll{width:100%}',
+ '.rel-card[data-ph="run"] #relhd,.rel-card[data-ph="opening"] #relhd,.rel-card[data-ph="run"]>.rel-pr,.rel-card[data-ph="opening"]>.rel-pr,.rel-card[data-ph="run"] .rel-scroll,.rel-card[data-ph="opening"] .rel-scroll,.rel-card[data-ph="rest"] .rel-scroll,.rel-card[data-ph="done"] .rel-scroll{padding-left:116px;padding-right:116px;box-sizing:border-box}',
+ '.rel-card .rel-scroll{padding-top:0;padding-bottom:8px}',
+ '.rel-card .rel-scroll>*{max-width:none}',
+ '.rel-card .rel-scroll>.rel-mid{max-width:none}',
+ '.rel-mid{display:block}',
+ '.rel-addr{display:flex;align-items:center;justify-content:center;gap:12px;min-height:48px;margin:0 auto}',
+ '.rel-seatd{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1.5px var(--c,var(--ink))}',
+ '.rel-seatd-s{width:28px;height:28px}',
+ '.rel-an{font-size:20px;font-weight:500;color:var(--ink);margin:0;letter-spacing:0}',
+ '.rel-q{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--mid);font-size:13px;font-weight:600;color:var(--mid);cursor:help;flex:none}',
+ '.rel-sepv{width:1px;height:22px;background:rgba(27,23,20,.14);margin:0 4px}',
+ '.rel-nvw{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mid)}',
+ '.rel-nvw .nv5{width:22px;height:22px;color:#A45F1B}',
+ '.rel-nvw .nv5 svg{width:22px;height:22px}',
+ '.rel-nvp{font-size:14px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}',
+ '.rel-q:focus-visible,.rel-nvw:focus-visible,.rel-ln:focus-visible,.rel-rh:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:12px}',
+ '.rel-card>.rel-pr{max-width:none;min-height:0;text-align:center}',
+ '.rel-card>.rel-pr::after{content:"";display:block;height:1px;background:rgba(27,23,20,.12)}',
+ '.rel-card>.rel-pr .rel-prh{display:block;color:var(--ink)}',
+ '.rel-card>.rel-pr .rel-chips{display:flex;justify-content:center;align-items:center}',
+ '.rel-card>.rel-pr .rel-chip{display:inline-block;letter-spacing:0;border-radius:999px}',
+ '.rel-card>.rel-pr .rel-chip.on{background:var(--alarm)}',
+ '.rel-card>.rel-pr .rel-chip.ref.on{background:var(--au);color:#fff}',
+ '.rel-dt{display:inline-block;width:6px;height:6px;border-radius:50%;background:#B9B3AD;margin:0 9px;flex:none}',
+ '.rel-card>.rel-pr .rel-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;display:block;min-height:0}',
+ '.rel-cr .rel-cr-i{grid-template-columns:1fr;min-height:44px;font-size:16px;font-weight:400;color:#9A948E;line-height:1.5}',
+ '.rel-cr .rel-cr-i[data-d="2"]{opacity:.28}',
+ '.rel-cr .rel-cr-n,.rel-cr .rel-cr-hv{display:none!important}',
+ '.rel-cr .rel-cr-i[aria-pressed="true"] .rel-cr-t{color:var(--ink)}',
+ '.rel-cr .rel-cr-m{display:none}',
+ '.rel-cr .rel-cr-i[data-d="0"] .rel-cr-m{display:flex;position:absolute;top:50%;translate:0 -50%}',
+ '.rel-cr .rel-cr-f{border:0;background:var(--alarm) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27white%27 stroke-width=%271.8%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M18.5 11A6.5 6.5 0 0 0 7 7.4M5.5 13a6.5 6.5 0 0 0 11.5 3.6%27/%3E%3Cpath d=%27M7.5 3.5v4h4M16.5 20.5v-4h-4%27/%3E%3C/svg%3E") center/26px no-repeat;box-shadow:none}',
+ '.rel-cr .rel-cr-i[aria-pressed="true"] .rel-cr-f{box-shadow:0 0 0 3px #EEF1F2,0 0 0 5px var(--alarm)}',
+ '.rel-cr{position:relative}',
+ '.rel-cr .rel-bk{position:absolute;left:50%;bottom:4px;translate:-50% 0;z-index:3;margin:0}',
+ '.rel-cr .rel-bk.rel-bk0{display:none}',
+ '.rel-cr .rel-cr-l{--hh:0px}',
+ '.rel-mid{margin-top:2px}',
+ '#relft{width:100%;padding:0}',
+ '.rel-dr{display:flex;justify-content:center;padding-top:14px}',
+ '.rel-dr .rel-dq{display:flex;flex-direction:column;align-items:center;line-height:1.2}',
+ '.rel-dr .rel-dq b{font-weight:500;font-variant-numeric:tabular-nums;color:var(--ink)}',
+ '.rel-dr .rel-dq span{font-weight:600;color:var(--mid)}',
+ '.rel-pd{position:relative;color:var(--ink)}',
+ '.rel-pd>svg{position:absolute;inset:0}',
+ '.rel-pb{position:absolute;left:50%;top:50%;border-radius:50%;border:0;background:var(--ink);color:#fff;display:grid;place-items:center;cursor:pointer}',
+ '.rel-pb .rel-ic{width:22px;height:22px}',
+ '.rel-pb:focus-visible{outline:2px solid var(--accent);outline-offset:3px}',
+ '.rel-card .rel-foot.rel-act{background:none;justify-content:center}',
+ 'html.keep-on .rel-card .rel-foot.rel-act{padding-bottom:calc(26px + var(--keep-h,0px))}',
+ '.rel-card .rel-act1,.rel-card .rel-foot .btn.pri{width:200px;height:48px;min-height:48px;border-radius:999px;background:var(--ink);color:#fff;border:0;font-size:16px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0}',
+ '.rel-card .rel-act1:hover{background:#000}',
+ '.rel-card .rel-act1 .rel-ic{width:18px;height:18px}',
+ '.rel-ready.rel-stage{justify-content:flex-start}',
+ '.rel-hello{font-weight:500;color:var(--ink)}',
+ '.rel-youre{color:var(--mid)}',
+ '.rel-chosen{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;font-weight:600;color:var(--ink)}',
+ '.rel-ch{display:inline-flex;align-items:center;gap:8px}',
+ '.rel-ch b{font-weight:600}',
+ '.rel-more{color:var(--mid)}',
+ '.rel-ready .rel-rd{width:max-content;max-width:100%;align-items:stretch}',
+ '.rel-ready .rel-rd .rel-ic{color:var(--mid)}',
+ '.rel-wd{position:relative;width:120px;height:120px;color:var(--ink)}',
+ '.rel-wd svg{position:absolute;inset:0}',
+ '.rel-wd b{position:absolute;inset:0;display:grid;place-items:center;font-weight:500;font-variant-numeric:tabular-nums}',
+ '.rel-card .rel-cl .rel-cl-i{max-width:440px;font-size:22px;line-height:1.35;font-weight:500;color:var(--ink);text-wrap:balance}',
+ '.rel-card .rel-cl .rel-cl-i{display:none}',
+ '.rel-card .rel-cl .rel-cl-i:last-child{display:block;opacity:1;transform:none;font-size:22px}',
+ '.rel-sd .rel-sd-c b{font-weight:500}',
+ '.rel-card .rel-res{max-width:none;align-items:center;gap:0}',
+ '.rel-card .rel-res .rel-hero,.rel-hero{font-weight:500;color:var(--ink);text-wrap:balance}',
+ '.rel-hope{color:var(--mid)}',
+ '.rel-relh{font-weight:600;color:var(--dim);text-align:center}',
+ '.rel-relr{display:flex;align-items:center;border-bottom:1px solid rgba(27,23,20,.10);text-align:left}',
+ '.rel-relr:last-child{border-bottom:0}',
+ '.rel-relnm{flex:1;color:var(--ink)}',
+ '.rel-ok{width:18px;height:18px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}',
+ '.rel-base{text-align:center}',
+ '.rel-baseh{font-weight:600;color:var(--dim)}',
+ '.rel-basev{display:flex;align-items:center;justify-content:center}',
+ '.rel-basev div{display:flex;flex-direction:column;align-items:center}',
+ '.rel-basev b{font-weight:500;font-variant-numeric:tabular-nums}',
+ '.rel-basev span{font-weight:600;color:var(--mid)}',
+ '.rel-arr{width:20px;height:20px;fill:none;stroke:var(--dim);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}',
+ '.rel-rs-act{display:flex;justify-content:center;margin-top:12px}',
+ '.rel-card .rel-rs{max-width:520px}',
+ '.rel-card .rel-rs-h{color:var(--dim)}',
+ '.rel-card .rel-top{position:absolute;left:0;top:0;width:100%;height:84px;padding:0;display:block}',
+ '.rel-card .rel-word{position:absolute;left:28px;top:33px;line-height:26px;font-size:20px}',
+ '.rel-card .rel-rail{position:absolute;left:324px;top:32px;width:150px;height:28px;display:block}',
+ '.rel-card .rel-trk{position:absolute;left:0;top:0;width:150px;height:28px;display:block}',
+ '.rel-card .rel-trk::before{left:15px;right:15px;top:14px;background:rgba(111,103,95,.18)}',
+ '.rel-card .rel-dot{position:absolute;top:14px;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;background:#fff;border:1px solid rgba(111,103,95,.5);box-sizing:border-box}',
+ '.rel-card .rel-dot:nth-of-type(1){left:15px}',
+ '.rel-card .rel-dot:nth-of-type(2){left:45px}',
+ '.rel-card .rel-dot:nth-of-type(3){left:75px}',
+ '.rel-card .rel-dot:nth-of-type(4){left:105px}',
+ '.rel-card .rel-dot:nth-of-type(5){left:135px}',
+ '.rel-card .rel-dot.past{background:#fff;border-color:rgba(111,103,95,.5)}',
+ '.rel-card .rel-dot.on{width:11px;height:11px;margin:-5.5px 0 0 -5.5px;background:#2F6E92;border-color:#2F6E92}',
+ '.rel-card .rel-topr{position:absolute;right:24px;top:24px;gap:12px}',
+ '.rel-card .rel-topr .rel-x{border:1px solid rgba(27,23,20,.10);box-shadow:none;box-sizing:border-box}',
+ '.rel-rl{top:84px!important;bottom:auto!important;height:570px;width:56px!important}',
+ '.rel-rail-l{left:20px!important}',
+ '.rel-rail-r{right:20px!important}',
+ '.rel-rh{gap:6px;min-height:0}',
+ '.rel-rh b{font-size:13px;line-height:16px;font-weight:600;letter-spacing:.04em;color:#57504A}',
+ '.rel-lns{flex:none!important;height:494px;margin:8px 0 0!important;gap:10px!important}',
+ '.rel-lrl{gap:0!important;margin-top:8px}',
+ '.rel-lrl span{width:20px!important;font-size:12px;line-height:14px}',
+ '#relhd{position:absolute;left:0;top:84px;height:30px;width:100%}',
+ '#relhd .rel-addr{min-height:30px;height:30px;gap:10px}',
+ '.rel-addr .rel-seatd{width:30px;height:30px}',
+ '.rel-addr .rel-an{font-size:17px;line-height:22px}',
+ '.rel-addr .rel-q{width:20px;height:20px;font-size:12px}',
+ '.rel-addr .rel-sepv{height:18px;margin:0 6px}',
+ '.rel-addr .rel-nvw,.rel-addr .rel-nvp{font-size:15px}',
+ '.rel-card>.rel-pr{position:absolute;left:0;top:166px;width:100%;padding:0;margin:0}',
+ '.rel-card>.rel-pr::after{position:absolute;left:119px;top:82px;width:560px;margin:0}',
+ '.rel-card>.rel-pr .rel-prh{font-size:16px;line-height:20px;font-weight:700;margin:0;letter-spacing:.01em}',
+ '.rel-card>.rel-pr .rel-chips{flex-wrap:nowrap;gap:0;margin-top:14px;min-height:24px;padding:0}',
+ '.rel-card>.rel-pr .rel-chip{font-size:17px;line-height:24px;font-weight:500;padding:0;margin:0;color:#1B1714}',
+ '.rel-card>.rel-pr .rel-chip.next{color:rgba(27,23,20,.28)}',
+ '.rel-card>.rel-pr .rel-chip.on{padding:4px 12px;margin:-4px -12px;color:#fff;line-height:24px}',
+ '.rel-card>.rel-pr .rel-chip.ref{font-size:17px;font-weight:500}',
+ '.rel-card>.rel-pr .rel-dt{width:5px;height:5px;margin:0 10px;background:rgba(27,23,20,.18)}',
+ '.rel-dr{height:120px;gap:20px;margin:0;padding:0;border-top:0;align-items:center}',
+ '.rel-dr .rel-dq{min-width:100px;width:100px}',
+ '.rel-dr .rel-dq b{font-size:22px;line-height:28px}',
+ '.rel-dr .rel-dq span{font-size:13px;line-height:16px;letter-spacing:.04em}',
+ '.rel-pd{width:120px;height:120px}',
+ '.rel-pd>svg{width:120px;height:120px}',
+ '.rel-pb{width:64px;height:64px;margin:-32px 0 0 -32px}',
+ '.rel-card .rel-foot.rel-act{position:absolute;left:0;bottom:0;width:100%;height:76px;padding:0 0 28px}',
+ '.rel-card[data-ph="run"] #relsc,.rel-card[data-ph="opening"] #relsc{position:absolute!important;left:0;top:0;width:100%;height:764px;padding:0!important;overflow:visible;pointer-events:none}',
+ '.rel-card[data-ph="run"] #relsc>*,.rel-card[data-ph="opening"] #relsc>*{pointer-events:auto}',
+ '.rel-card[data-ph="run"] .rel-mid,.rel-card[data-ph="opening"] .rel-mid{position:absolute;left:0;top:237px;width:798px;height:258px;margin:0;z-index:0}',
+ '.rel-fs .rel-cr{--ch:258px;height:258px}',
+ '.rel-card #relft{position:absolute;left:0;top:524px;width:100%;height:120px}',
+ '.rel-card #relft::before{content:"";position:absolute;left:119px;top:-18px;width:560px;height:1px;background:rgba(27,23,20,.12)}',
+ '.rel-cr .rel-cr-i{padding:8px 139px;width:100%;box-sizing:border-box}',
+ '.rel-cr .rel-cr-t.src-ai,.rel-cr .rel-cr-t{font-style:normal}',
+ '.rel-cr .rel-cr-i[data-d="0"]{font-size:var(--curfs,24px);line-height:1.3334;font-weight:500;color:#1B1714}',
+ '.rel-cr .rel-cr-i[data-d="1"]{font-size:17px;line-height:24px;opacity:1;color:rgba(27,23,20,.36)}',
+ '.rel-cr .rel-cr-i[data-d="2"],.rel-cr .rel-cr-i[data-d="3"]{opacity:0}',
+ '.rel-cr .rel-cr-i[data-d="0"] .rel-cr-m{right:83px;width:48px;height:48px}',
+ '.rel-cr .rel-cr-f{width:48px;height:48px}',
+ '.rel-card.rel-fs{padding-top:84px!important;box-sizing:border-box}',
+ '.rel-card>.rel-pr .rel-prh,.rel-card>.rel-pr .rel-prh.ref{color:#1B1714}',
+ '.rel-ready.rel-stage{padding-top:0;min-height:0}',
+ '.rel-hello{font-size:30px;line-height:38px;margin:20px 0 0}',
+ '.rel-youre{font-size:17px;line-height:24px;margin:14px 0 0}',
+ '.rel-chosen{font-size:20px;line-height:28px;min-height:28px;margin-top:4px;gap:14px}',
+ '.rel-chosen .rel-dt{margin:0}',
+ '.rel-ready .rel-rd{margin:58px auto 0;gap:28px}',
+ '.rel-ready .rel-rd li{font-size:17px;line-height:24px;column-gap:14px;grid-template-columns:24px minmax(0,1fr)}',
+ '.rel-ready .rel-rd .rel-ic{width:24px;height:24px}',
+ '.rel-wd{margin:74px auto 0}',
+ '.rel-wd b{font-size:28px}',
+ '.rel-card[data-ph="rest"] .rel-stage{padding-top:20px;min-height:0}',
+ '.rel-card .rel-cl{margin:0;min-height:64px}',
+ '.rel-card .rel-cl .rel-cl-i,.rel-card .rel-cl .rel-cl-i:last-child{max-width:none;font-size:24px;line-height:32px;font-weight:500}',
+ '.rel-sd{width:248px;height:248px;margin:118px auto 0}',
+ '.rel-sd svg{width:248px;height:248px}',
+ '.rel-sd .rel-sd-c b{font-size:44px;line-height:48px}',
+ '.rel-card .rel-res{padding-top:0}',
+ '.rel-card .rel-res .rel-hero,.rel-hero{font-size:26px;line-height:38px;margin:60px 0 0}',
+ '.rel-hope{font-size:17px;line-height:24px;margin:10px 0 0}',
+ '.rel-rel{width:400px;margin:34px auto 0}',
+ '.rel-relh{font-size:11px;line-height:14px;margin-bottom:10px;letter-spacing:.04em}',
+ '.rel-relr{height:52px;min-height:52px;margin-bottom:4px;box-sizing:border-box;gap:12px}',
+ '.rel-relr .rel-seatd-s{width:30px;height:30px}',
+ '.rel-relnm{font-size:17px;font-weight:500;line-height:22px}',
+ '.rel-base{margin:28px auto 0}',
+ '.rel-baseh{font-size:11px;line-height:14px;letter-spacing:.04em}',
+ '.rel-basev{margin-top:12px;gap:28px}',
+ '.rel-basev div{width:120px}',
+ '.rel-basev b{font-size:28px;line-height:34px}',
+ '.rel-basev span{font-size:13px;line-height:16px;letter-spacing:.04em}',
+ '.rel-card .rel-ask{margin-top:320px}',
+ '.rel-rl.rel-wait{opacity:.5}',
+ '.rel-rh .rel-ic{display:block}',
+ '.rel-card[data-ph="rest"] #relsc,.rel-card[data-ph="done"] #relsc,.rel-card[data-ph="welcome"] #relsc{height:604px;flex:none}',
+ '.rel-sd svg circle{stroke-width:1.4}',
+ '.rel-sd svg circle:first-child{stroke:rgba(27,23,20,.14)}',
+ '.rel-sd{color:var(--ink)}',
+ '@media(max-width:830px){.rel-card[data-ph="run"] .rel-mid,.rel-card[data-ph="opening"] .rel-mid{width:100%}.rel-cr .rel-cr-i{padding:8px 40px}}',
+ '@media(max-width:830px),(max-height:899px){.rel-card #relft{top:auto;bottom:76px}.rel-card[data-ph="run"] .rel-mid,.rel-card[data-ph="opening"] .rel-mid{height:min(258px,calc(100% - 451px))}}'
+].join('\n');}
 function relCss(){
  if(document.getElementById('rel-cr-css'))return;
  var st=document.createElement('style'); st.id='rel-cr-css';
@@ -107500,10 +107765,6 @@ function relCss(){
      and the jump, never a slower glide.
      ============================================================ */
   '.rel-card.rel-hz{width:min(640px,94vw);background:var(--bg)}',
-  /* the bar Pause and End hold to is the card's own ground, or it reads as a
-     second panel laid over the foot of the first */
-  '.rel-card.rel-hz .rel-act-lr{background:var(--bg)}',
-  '.rel-hd .rel-hdt .seg{display:inline-flex}',
   '.rel-cr{--ch:min(360px,44vh)}',
   /* A FEATHER AT THE TWO EDGES, and only there. The gradient is the steps,
      counted in rows; the feather is the window's own edge, so a row passing
@@ -107555,8 +107816,8 @@ function relCss(){
   '.rel-cr .rel-cr-i[data-sw^="shadow"]::after{content:"Shadow";left:calc(100% + 10px)}',
   '.rel-cr .rel-cr-i[data-sw="bank"]::after,.rel-cr .rel-cr-i[data-sw="shadow"]::after{opacity:1}',
   '.rel-cr .rel-cr-i[data-d="0"]{opacity:1;transform:none}',
-  '.rel-cr .rel-cr-i[data-d="1"]{opacity:.46;transform:scale(.95)}',
-  '.rel-cr .rel-cr-i[data-d="2"]{opacity:.16;transform:scale(.91)}',
+  '.rel-cr .rel-cr-i[data-d="1"]{transform:scale(.95)}',
+  '.rel-cr .rel-cr-i[data-d="2"]{transform:scale(.91)}',
   /* NO HOVER LIFT. The first cut raised a row under the pointer to .72 so a
      line could be read before it was marked, and a pointer left resting over
      the list then lit a far row brighter than the line being said, measured
@@ -107582,13 +107843,12 @@ function relCss(){
      press, and nothing on it said so but a twelve pixel ring. The row on the
      centre carries the word Heavy beside its ring, so the line a person is
      reading is the line that tells them it can be marked. */
-  '.rel-cr .rel-cr-m{display:inline-flex;align-items:center;justify-content:center;gap:6px}',
-  '.rel-cr .rel-cr-f{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--alarm);flex:none}',
+  '.rel-cr .rel-cr-m{align-items:center;justify-content:center;gap:6px}',
+  '.rel-cr .rel-cr-f{border-radius:50%;flex:none}',
   '.rel-cr .rel-cr-hv{display:none;font-size:12px;font-weight:600;color:var(--alarm)}',
   '.rel-cr .rel-cr-i[data-d="0"] .rel-cr-hv{display:inline}',
   '.rel-cr .rel-cr-i[aria-pressed="true"] .rel-cr-f{border-color:var(--alarm);background:var(--alarm);',
   ' box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--alarm)}',
-  '.rel-cr .rel-cr-i[aria-pressed="true"] .rel-cr-t{color:var(--alarm)}',
   /* a line off a composed card keeps the seat's colour and takes the italic
      of the src-ai treatment, with the mark before it (relRow) */
   '.rel-cr .rel-cr-t.src-ai{color:inherit}',
@@ -107670,13 +107930,6 @@ function relCss(){
   '.rel-voice-field select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
   '.rel-act .rel-b{display:inline-flex;align-items:center;justify-content:center;gap:8px;',
   ' min-width:44px;min-height:44px;padding:0 16px}',
-  '.rel-hd .rel-x{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;',
-  ' width:44px;height:44px;margin:-8px -10px -8px 0;padding:0;border:0;border-radius:50%;',
-  ' background:transparent;color:var(--mid);cursor:pointer}',
-  '.rel-hd .rel-x:hover,.rel-hd .rel-x:focus-visible{background:var(--sunk);color:var(--ink);outline:none}',
-  '.rel-hd .rel-x .rel-ic{width:24px;height:24px}',
-  '.rel-hd .rel-hdt{flex:1 1 auto;text-align:left}',
-  '.rel-card .rel-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}',
   /* ============================================================
      THE TWO MINUTES, ON THE SAME GROUND, round QH: "I think the two
      minute cooldown goes here as well ... And then it takes you to your
@@ -107694,12 +107947,12 @@ function relCss(){
   '.rel-cl .rel-cl-i[data-d="1"]{opacity:.46;transform:scale(.95)}',
   '.rel-cl .rel-cl-i[data-d="2"]{opacity:.16;transform:scale(.91)}',
   '.rel-cl .rel-speak{margin:0;min-height:0}',
-  '.rel-sd{position:relative;width:168px;height:168px;margin:14px auto 8px}',
-  '.rel-sd svg{display:block;width:168px;height:168px}',
+  '.rel-sd{position:relative}',
+  '.rel-sd svg{display:block}',
   '.rel-sd #relsetd{transition:stroke-dashoffset var(--t-context) var(--ease-out)}',
   '.rel-sd .rel-sd-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}',
   '.rel-sd .rel-sd-c span{font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--dim)}',
-  '.rel-sd .rel-sd-c b{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:30px;font-weight:300;color:var(--ink)}',
+  '.rel-sd .rel-sd-c b{font-family:var(--num);font-variant-numeric:tabular-nums;color:var(--ink)}',
   /* A PHONE GETS ITS WIDTH BACK, not height. The running card pads 44 a side
      for strips 30 wide, so the list takes the 12 pixels of gutter between
      them, the rows set a size down, and the number column and the word Heavy
@@ -107730,10 +107983,8 @@ function relCss(){
      relStepNow for the account; these are its numbers.
      ============================================================ */
   '@property --rc{syntax:"<color>";inherits:false;initial-value:transparent}',
-  '#rel.rel{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}',
   /* #rel lives inside .app, so it takes its visibility back; everything else
      in the app stops painting while the release is up */
-  'body.rel-on .app,body.rel-on #bgaura{visibility:hidden}',
   'body.rel-on #rel{visibility:visible}',
   '.rel-card.rel-fs,.rel-card.rel-fs.rel-running{position:absolute;inset:0;width:auto;max-height:none;padding:0;border:0;',
   ' border-radius:0;box-shadow:none;background:transparent;overflow:hidden;display:flex;flex-direction:column;text-align:center}',
@@ -107770,26 +108021,14 @@ function relCss(){
   ' transition:background var(--t-surface) var(--ease-out),transform var(--t-surface) var(--ease-land),box-shadow var(--t-surface) var(--ease-out)}',
   '.rel-dot.past{background:var(--accent)}',
   '.rel-dot.on{background:var(--accent);transform:scale(1.5);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}',
-  '.rel-stepw{font-size:12.5px;font-weight:600;color:var(--ink);min-width:58px;text-align:left;white-space:nowrap}',
   '.rel-topr .rel-x{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;',
   ' border-radius:50%;background:transparent;color:var(--mid);cursor:pointer;',
   ' transition:background var(--t-micro) var(--ease-out),color var(--t-micro) var(--ease-out)}',
   '.rel-topr .rel-x:hover,.rel-topr .rel-x:focus-visible{background:var(--sunk);color:var(--ink);outline:none}',
   '.rel-topr .rel-x .rel-ic{width:24px;height:24px}',
-  '.rel-tclk{display:flex;align-items:center;gap:12px}',
-  '.rel-tclk .rel-dial{width:28px;height:28px}',
-  '.rel-tclk-f{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}',
-  '.rel-tclk-f b{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:15px;font-weight:500;color:var(--ink)}',
-  '.rel-tclk-f em{font-style:normal;font-size:11px;color:var(--dim)}',
-  '.rel-figs{flex-wrap:wrap;gap:12px 30px;margin:12px 0 4px}',
-  '.rel-figs .rel-fig{align-items:center}',
-  '.rel-figs .rel-fig small{font-size:12px;font-weight:400;color:var(--dim)}',
-  '.rel-figs-s{font-family:var(--sans);margin:0 auto 6px;max-width:560px;line-height:1.5}',
-  '.rel-fs #relhd .rel-plate{margin:8px 0 0}',
-  '.rel-fs #relhd .rel-plate .rel-ct{display:block;margin-top:2px}',
   /* THE BANK PICK, round QQ: the count and its two presses on one centred row
      under the list, the label over the figure the way every figure here reads */
-  '.rel-cr .rel-bk{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 12px;margin:10px auto 0}',
+  '.rel-cr .rel-bk{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 12px}',
   '.rel-cr .rel-bk .rel-b{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 16px}',
   '.rel-cr .rel-bk .rel-b:disabled{opacity:.45;cursor:default}',
   /* a submitted line keeps the filled mark and reads Banked */
@@ -107835,11 +108074,9 @@ function relCss(){
   '.rel-stage{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:min(52vh,500px)}',
   '.rel-fs .rel-human,.rel-fs .rel-stage>.rel-speak{font-size:clamp(22px,2.1vw,30px);line-height:1.5;margin:22px auto;',
   ' min-height:0;max-width:680px;color:var(--ink);font-weight:300;text-wrap:balance}',
-  '.rel-ready .rel-rd{list-style:none;margin:8px auto 0;padding:0;display:flex;flex-direction:column;gap:18px;width:100%;max-width:520px}',
+  '.rel-ready .rel-rd{list-style:none;padding:0;display:flex;flex-direction:column}',
   '.rel-ready .rel-rd li{display:grid;grid-template-columns:28px minmax(0,1fr);align-items:center;column-gap:16px;',
   ' font-size:18px;line-height:1.45;color:var(--ink);text-align:left}',
-  '.rel-ready .rel-rd .rel-ic{width:24px;height:24px;color:var(--dim)}',
-  '.rel-ready .rel-rdt{margin-top:28px;display:flex;flex-direction:column;align-items:center}',
   '.rel-qrrest.rel-stage{min-height:0;margin-top:8px}',
   /* ---- the list with a side of the nerve either side of it ---- */
   '.rel-mid{display:grid;grid-template-columns:minmax(140px,210px) minmax(0,660px) minmax(140px,210px);',
@@ -107863,7 +108100,6 @@ function relCss(){
      Down, were cut through their middle on the first screen. Forty pixels
      off the list, which still shows the line, two either side and the far
      fade, and the row ends above the controls. */
-  '.rel-fs .rel-cr{--ch:clamp(220px,calc(100dvh - 640px),460px)}',
   /* THE HEADINGS SCROLL WITH THEIR BLOCK on the full screen. Pinned, each
      needed an opaque band to hide the rows passing under it, and on the
      breathing ground that band read as a dark box laid over the light, the
@@ -107929,7 +108165,6 @@ function relCss(){
   '@media (max-width:520px){.rel-fs .rel-fields{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}}',
   /* ---- the results ---- */
   '.rel-res{display:flex;flex-direction:column;align-items:center;gap:4px;max-width:720px;margin:0 auto}',
-  '.rel-res .rel-rs-hero{font-size:clamp(24px,2.3vw,32px);font-weight:500;line-height:1.3;text-wrap:balance;margin:8px 0 6px}',
   '.rel-rs{width:100%;margin:20px 0 2px;padding-top:18px;border-top:1px solid color-mix(in srgb,var(--ink) 9%,transparent)}',
   '.rel-rs-h{margin:0 0 12px;font-size:11.5px;font-weight:600;letter-spacing:.06em;color:var(--dim);text-align:center}',
   '.rel-rs-s{max-width:540px;margin:12px auto 0;font-size:13px;line-height:1.6;color:var(--dim)}',
@@ -107994,7 +108229,7 @@ function relCss(){
   '@media (max-width:520px){.rel-top{height:52px;padding:0 12px 0 16px;grid-template-columns:1fr auto;column-gap:10px}',
   ' .rel-rail{justify-self:start;gap:10px}.rel-trk{width:min(150px,38vw)}',
   ' .rel-fs>.rel-pr{padding:0 14px 6px}.rel-scroll{padding:2px 14px 24px}',
-  ' .rel-word{display:none}.rel-tclk-l{display:none}.rel-tclk{gap:8px}',
+  ' .rel-word{display:none}',
   ' .rel-fs .rel-cr{--ch:clamp(200px,calc(100dvh - 480px),380px)}',
   ' .rel-fs .rel-gc{--gh:clamp(200px,calc(100dvh - 600px),300px)}',
   ' .rel-foot.rel-act{padding:10px 12px calc(14px + env(safe-area-inset-bottom,0px));gap:8px}',
@@ -108004,7 +108239,7 @@ function relCss(){
   ' .rel-rs-n{font-size:28px}}',
   '@media (prefers-reduced-motion:reduce){.rel-fs>.rel-far{animation:none;transition:none}',
   ' .rel-fill,.rel-dot,.rel-lr,.rel-lr-b i,.rel-cr .rel-cr-i{transition:none}',
-  ' .rel-res-in>*,.rel-res-in>.rel-mark,.rel-mark{animation:none}}'].join('\n');
+  ' .rel-res-in>*,.rel-res-in>.rel-mark,.rel-mark{animation:none}}'].join('\n')+relPopCss();
  document.head.appendChild(st);}
 function relCar(sp,reviewedStep){
  var reviewed=arguments.length>1;
@@ -108078,7 +108313,7 @@ function relRow(k,num,text,col,ai,tip){
     the person says it as their own. A held line is not drawn at all,
     because drawn without the mark it would be Source AI's words unmarked */
  if(ai&&!srcLineOk(text,{kind:'card'}))return '';
- return '<button type="button" class="rel-cr-i" data-relh="'+k+'" aria-pressed="'+!!v+'"'+(pile?' data-pile="'+pile+'"':'')
+ return '<button type="button" class="rel-cr-i" data-relh="'+k+'" aria-pressed="'+!!v+'" title="Recycle: mark this line heavy"'+(pile?' data-pile="'+pile+'"':'')
   +(col?' style="--c:'+esc(col)+'"':'')
   +(v==='kept'?' data-kept="1"':'')+(RUN.books&&RUN.books[k]?' data-book="1"':'')+'>'
   +'<span class="rel-cr-n">'+num+'</span><span class="rel-cr-t'+(ai?' src-ai':'')+'">'+(ai?srcMark(tip||AXC_AI_TIP).replace(' tabindex="0"',''):'')+relLineHtml(text)+'</span>'
@@ -108152,6 +108387,16 @@ function relCarSync(smooth){
      and aria-current for a screen reader. */
   if(n)n.textContent=k==='end'?'':String(p+1);});
  relHeavyHint();
+ /* TWO LINES, NEVER THREE, his 18 December ruling: the line being said steps down 24, 22, 20 until it sits on two. Measured on a hidden copy at the card's own text width, so a row is sized once and not as it scrolls to the centre. */
+ car.querySelectorAll('.rel-cr-i').forEach(function(r){
+  var t=r.querySelector('.rel-cr-t'); if(!t)return;
+  var key=t.textContent; if(r._fk===key)return; r._fk=key;
+  var m=document.createElement('div'), fs=24, cd=document.querySelector('#rel .rel-card');
+  m.style.cssText='position:absolute;visibility:hidden;left:-9999px;top:0;width:'+Math.min(494,((cd&&cd.clientWidth)||798)-(cd&&cd.clientWidth<830?80:278))+'px;font:500 24px/1.3334 '+getComputedStyle(t).fontFamily+';text-align:center;text-wrap:balance';
+  m.textContent=key; document.body.appendChild(m);
+  while(fs>20&&m.offsetHeight>fs*1.3334*2.05){fs-=2; m.style.fontSize=fs+'px';}
+  document.body.removeChild(m);
+  if(fs<24)r.style.setProperty('--curfs',fs+'px'); else r.style.removeProperty('--curfs');});
  /* THE LIVE ROW ON THE CENTRE. It sat three tenths down so the line just
     said stayed above it and Next stayed whole under it; on a carousel the
     line said and the line coming are the two rows either side of the centre,
@@ -108390,22 +108635,6 @@ function relGcBind(){
  var u=document.getElementById('relgup'), d=document.getElementById('relgdn');
  if(u)u.onclick=function(){relGcTo(G,(RUN.gfocus||0)-1,true);};
  if(d)d.onclick=function(){relGcTo(G,(RUN.gfocus||0)+1,true);};}
-/* angular progress, because a circle has no last place */
-function relDial(p,id){
- var r=22, C=2*Math.PI*r, off=C*(1-Math.max(0,Math.min(1,p)));
- return '<svg class="rel-dial" width="52" height="52" viewBox="0 0 52 52" aria-hidden="true">'
-  +'<circle cx="26" cy="26" r="'+r+'" fill="none" stroke="var(--sunk)" stroke-width="3"/>'
-  +'<circle'+(id?' id="'+id+'"':'')+' cx="26" cy="26" r="'+r+'" fill="none" stroke="var(--accent)" stroke-width="3" '
-  +'stroke-linecap="round" transform="rotate(-90 26 26)" stroke-dasharray="'+C.toFixed(1)
-  +'" stroke-dashoffset="'+off.toFixed(1)+'"/></svg>';}
-/* ELAPSED REPLACED PLANNED ON THE RUN. Planned is Elapsed plus Left, so three
-   times on one row said one thing twice; the dial still reads the share of
-   the whole script that is behind. */
-function relClock(){
- var total=relSecFrom(null), left=relSecFrom({phase:RUN.phase,line:RUN.line,idx:RUN.idx,pass:RUN.pass,cool:RUN.cool});
- return '<div class="rel-clock">'+relDial(total?1-left/total:0)
-  +'<div class="rel-fig"><span>Elapsed</span><b id="relel">'+relMMSS(relElapsed())+'</b></div>'
-  +'<div class="rel-fig"><span>Left</span><b>'+relMMSS(left)+'</b></div></div>';}
 /* the two minutes, as one large ring that empties with the time left in its
    middle, and the run's own elapsed time under it, stopped where the list
    stopped. relSecond moves the ring by its id once a second and reads the
@@ -108413,12 +108642,12 @@ function relClock(){
 function relSettle(){
  var left=relSettleLeft(), r=72, C=2*Math.PI*r, off=C*(1-left/REL_SETTLE_S);
  return '<div class="rel-sd"><svg viewBox="0 0 168 168" aria-hidden="true">'
+  +'<g stroke="currentColor" stroke-opacity=".28" stroke-width="1">'+relTicks(77,81.5,84)+'</g>'
   +'<circle cx="84" cy="84" r="'+r+'" fill="none" stroke="var(--sunk)" stroke-width="3"/>'
   +'<circle id="relsetd" cx="84" cy="84" r="'+r+'" fill="none" stroke="var(--accent)" stroke-width="3" '
   +'stroke-linecap="round" transform="rotate(-90 84 84)" stroke-dasharray="'+C.toFixed(1)
   +'" stroke-dashoffset="'+off.toFixed(1)+'"/></svg>'
-  +'<div class="rel-sd-c"><span>Rest</span><b id="relset">'+relMMSS(left)+'</b></div></div>'
-  +(RUN.t0?'<div class="rel-ct">The release took '+relMMSS(relElapsed())+'.</div>':'');}
+  +'<div class="rel-sd-c"><b id="relset" role="timer" aria-label="Rest, time left">'+relMMSS(left)+'</b></div></div>';}
 /* THE CLOSING ON THE COLUMN. Each closing line in the same four steps the
    list rolled on, the one being said on the centre, so the run does not
    change screens when the list ends: it keeps rolling, into his closing and
@@ -108478,57 +108707,57 @@ function relMarksNow(full){
    own released and recharged counts. On a phone the two panels sit side by
    side under the list, still left and right.
    ============================================================ */
-var REL_STEPS=['Set up','Settle','Release','Rest','Results'];
+var REL_STEPS=['Welcome','Release','Reframe','Rest','Results'];
 function relStepNow(){
- if(RUN.phase==='welcome'||RUN.phase==='opening')return 1;
- if(RUN.phase==='run')return 2;
+ if(RUN.phase==='welcome'||RUN.phase==='idle')return 0;
+ /* the opening is said ahead of the first address, on the Release half */
+ if(RUN.phase==='opening')return 1;
+ if(RUN.phase==='run'){var at=relNow(); return at&&at.ch&&at.ch[2]==='truth'?2:1;}
  if(RUN.phase==='done')return relResting()?3:4;
  return 0;}
 /* how far along the rail the fill reaches: whole steps behind, and inside the
    list the share of the plan said, so the line moves while the list runs */
 function relRailP(){
  var k=relStepNow(), w=0;
- if(k===2){var n=(RUN.plan||[]).length*RUN.dose; w=n?(RUN.idx*RUN.dose+RUN.pass)/n:0;}
  if(k===3)w=1-relSettleLeft()/REL_SETTLE_S;
  return Math.max(0,Math.min(1,(k+w)/(REL_STEPS.length-1)));}
+/* THE TOP, the approved pop-up's: the page's word at the left, the five dots
+   on their line in the middle, and at the right a bookmark and the cross, each
+   a white disc at the 44 pixel tap floor. The word is the step's own on the
+   run (Release, Reframe, Rest, Results) and Release on the welcome. */
+function relTopWord(){
+ var k=relStepNow(); return k===0?'Release':REL_STEPS[k];}
 function relTop(right,word,norail){
  var k=relStepNow();
  return '<div class="rel-top" id="reltop">'
-  +'<span class="rel-word">'+esc(word||'Release')+'</span>'
+  +'<span class="rel-word">'+esc(word||relTopWord())+'</span>'
   +(norail?'<span></span>':'<div class="rel-rail" role="img" aria-label="Step '+(k+1)+' of '+REL_STEPS.length+', '+REL_STEPS[k]+'">'
   +'<span class="rel-trk"><i class="rel-fill" style="--p:'+relRailP().toFixed(3)+'"></i>'
-  +REL_STEPS.map(function(_,i){return '<b class="rel-dot'+(i<k?' past':'')+(i===k?' on':'')+'"></b>';}).join('')+'</span>'
-  +'<span class="rel-stepw">'+esc(REL_STEPS[k])+'</span></div>')
+  +REL_STEPS.map(function(_,i){return '<b class="rel-dot'+(i<k?' past':'')+(i===k?' on':'')+'"></b>';}).join('')+'</span></div>')
   +'<span class="rel-topr">'+(right||'')+'</span></div>';}
-/* the rail moved in place on the list, so the fill glides on the context
-   duration rather than being rebuilt at its new length every line */
 function relTopSync(){
  var t=document.getElementById('reltop'); if(!t)return;
- var k=relStepNow(), f=t.querySelector('.rel-fill'), w=t.querySelector('.rel-stepw'), r=t.querySelector('.rel-rail');
+ var k=relStepNow(), f=t.querySelector('.rel-fill'), r=t.querySelector('.rel-rail'), w=t.querySelector('.rel-word');
  if(f)f.style.setProperty('--p',relRailP().toFixed(3));
  [].slice.call(t.querySelectorAll('.rel-dot')).forEach(function(d,i){
   d.classList.toggle('past',i<k); d.classList.toggle('on',i===k);});
- if(w&&w.textContent!==REL_STEPS[k])w.textContent=REL_STEPS[k];
+ if(w&&w.textContent!==relTopWord())w.textContent=relTopWord();
  if(r)r.setAttribute('aria-label','Step '+(k+1)+' of '+REL_STEPS.length+', '+REL_STEPS[k]);}
-/* the whole screen around a phase. pre sits between the rail and the part
-   that scrolls, which is where the prompt lives on the list, so it never
-   scrolls away; foot is the controls, pinned on the centre line. */
+/* the bookmark and the cross, the two discs at the top right. The cross is
+   the one close: it ends the session where it stands (relstop) once a list is
+   running, and cancels before one. */
+function relTopBtns(){
+ return relBookBtn()+'<button type="button" class="rel-x" id="relx" aria-label="Close" title="Close">'+relIc('x')+'</button>';}
+/* the whole screen around a phase. pre sits between the top and the part
+   that scrolls, which is where the address and the prompt live on the list,
+   so they never scroll away; foot is the one action, pinned on the centre
+   line. rails is the pair of lanes that stand at the card's two edges. */
 function relShell(o){
  return '<div class="rel-card rel-hz rel-fs'+(o.cls?' '+o.cls:'')+'" data-ph="'+esc(o.ph)+'">'
   +'<div class="rel-far" id="relfar" aria-hidden="true" style="--rc:'+(o.col||'var(--accent)')+'"></div>'
-  +relTop(o.right,o.word,o.norail)+(o.pre||'')
+  +relTop(o.right==null?relTopBtns():o.right,o.word,o.norail)+(o.rails||'')+(o.pre||'')
   +'<div class="rel-scroll" id="relsc">'+(o.body||'')+'</div>'
   +(o.foot?'<div class="rel-foot rel-act" id="relfoot">'+o.foot+'</div>':'')+'</div>';}
-/* Pause and End, the same two on every phase that has them. NAMED IN HIS
-   WORDS, round QQ: "I need all my controls here. I need end session. Pause,
-   play. Bookmark." Both were on the screen, pinned on the centre line under
-   the list since round QM, as Pause or Resume and End. They are the same two
-   buttons doing the same thing under his names for them, Play beside the
-   play mark it already drew, and End session, which says what ends. */
-function relPauseEnd(){
- return '<button class="btn rel-b" id="relpause" aria-label="'+(RUN.paused?'Play':'Pause')+'">'
-  +relIc(RUN.paused?'play':'pause')+'<span>'+(RUN.paused?'Play':'Pause')+'</span></button>'
-  +'<button class="btn rel-b" id="relstop" aria-label="End session">'+relIc('stop')+'<span>End session</span></button>';}
 /* ============================================================
    BOOKMARK, round QQ, the third control he named. Nothing like it existed:
    searched the engine and the screens for a bookmark, a save for later or a
@@ -108553,9 +108782,10 @@ function relBookKey(){
   if(L){var r=relCarRows(L)[relCarMid(L)], k=r&&r.getAttribute('data-relh'); if(k&&k!=='end')return k;}}
  return RUN.idx+':'+RUN.pass;}
 function relBookBtn(){
- var k=relBookKey(), on=!!(k&&RUN.books&&RUN.books[k]);
- return '<button class="btn rel-b" id="relbook" aria-pressed="'+on+'" aria-label="Bookmark this line">'
-  +relIc('book')+'<span>Bookmark</span></button>';}
+ var k=relBookKey(), on=!!(k&&RUN.books&&RUN.books[k]), live=RUN.phase==='run';
+ return '<button type="button" class="rel-x rel-bm" id="relbook" aria-pressed="'+on+'" aria-label="Bookmark this line"'
+  +(live?'':' disabled')+' title="'+(live?'Bookmark this line':'Bookmark a line while the list runs')+'">'
+  +relIc('book')+'</button>';}
 /* Explicit reviewed resolver for a candidate-only host; the public button
    never opens Quick Release. A revoked statement cannot become a bookmark. */
 function relBookEntry(k,reviewedStep){
@@ -109032,17 +109262,6 @@ function relSidePanel(s,c,live,truth){
  return '<div class="rel-lr rel-lr-'+s+(live===s?' on':'')+(live===s&&truth?' ref':'')+'" id="rellr'+s+'">'
   +'<div class="rel-lr-h">'+esc(REL_SIDE[s])+'</div>'
   +bar('Released',d.rel,d.relOf,'m-rel')+bar('Recharged',d.ref,d.refOf,'m-ref')+'</div>';}
-/* move the panels' figures in place, so the bars glide rather than being
-   rebuilt at their new width with nothing to animate from */
-function relSideSync(c,live,truth){
- ['L','R'].forEach(function(s){
-  var e=document.getElementById('rellr'+s); if(!e)return;
-  var d=c.side[s]; e.classList.toggle('on',live===s); e.classList.toggle('ref',live===s&&!!truth);
-  [['m-rel',d.rel,d.relOf],['m-ref',d.ref,d.refOf]].forEach(function(m){
-   var r=e.querySelector('.rel-lr-m.'+m[0]); if(!r)return;
-   var b=r.querySelector('.rel-lr-n'), i=r.querySelector('.rel-lr-b i');
-   if(b)b.textContent=m[1]?String(m[1]):'–';
-   if(i)i.style.setProperty('--p',(m[2]?Math.min(1,m[1]/m[2]):0).toFixed(3));});});}
 
 /* ============================================================
    THE RESULTS, round QM. His list, in his order, each read off something
@@ -109107,10 +109326,25 @@ function relAhsHtml(){
 function relResults(){
  var t=RUN.tally||{said:0,put:0,side:null}, out='';
  /* 1. the congratulations, and a mark if this run earned one */
- out+='<div class="pm-eye">Released</div>'
-  +'<div class="rel-node rel-rs-hero">'+(RUN.halted?'':'Congratulations. ')
-  +'You released '+t.said+(t.said===1?' line':' lines')+' and recharged '+t.put+'.</div>'
-  +relEndNote()+relGiftEnd();
+ /* THE APPROVED RESULTS: the congratulation and one line of hope, what was
+    released as a short ticked list, and the baseline CQ before and after.
+    Every figure is read off the run and the record, never typed. A pattern is
+    one line said, so the count is every line the run said, both halves: the
+    run is a hundred of them. */
+ out+='<div class="rel-hero rel-node">'+(RUN.halted?'':'Congratulations! ')
+  +'You released '+(t.said+t.put)+(t.said+t.put===1?' pattern.':' patterns.')+'</div>'
+  +'<div class="rel-hope">We hope you feel lighter and brighter today!</div>';
+ if((RUN.log||[]).length)out+='<div class="rel-rel"><div class="rel-relh">Released</div>'
+  +RUN.log.map(function(x){
+   return '<div class="rel-relr" style="--c:'+esc(seatCol(x.band))+'"><span class="rel-seatd rel-seatd-s" aria-hidden="true">'+relSeatMark(x.band,16)+'</span>'
+    +'<span class="rel-relnm">'+esc(x.name)+'</span>'
+    +'<svg viewBox="0 0 24 24" class="rel-ok" role="img" aria-label="Released"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>';}).join('')+'</div>';
+ var _cq=compute();
+ if(RUN.cq0!=null&&_cq.answered)out+='<div class="rel-base" id="relrscq"><div class="rel-baseh">'+unp('cq','Your baseline, CQ','rel')+'</div>'
+  +'<div class="rel-basev"><div><b>'+RUN.cq0.toFixed(2)+'</b><span>before</span></div>'
+  +'<svg viewBox="0 0 24 24" class="rel-arr" aria-hidden="true"><path d="M5 12h14M14 7l5 5-5 5"/></svg>'
+  +'<div><b>'+_cq.CQ.toFixed(2)+'</b><span>after</span></div></div></div>';
+ out+=relEndNote()+relGiftEnd();
  /* 1b. WHAT CHANGED, BEFORE ANY FIGURE, 5 December (plan R3.6). It sat at
     5, under left and right, the bank and vault, the shadow weight and CQ,
     so the person was shown the model's account of the run and then asked
@@ -109150,19 +109384,7 @@ function relResults(){
      +'<span class="rel-seat-w">'+s.w0.toFixed(1)+' <i aria-hidden="true">→</i> '+s.w1.toFixed(1)+'</span>'
      +((pb.bank||pb.shadow)?'<span class="rel-seat-p">'+pb.bank+' to bank, '+pb.shadow+' to shadow</span>':'')+'</div>';}).join('')
    +'</div>':''),null,order.length?'weight':null);
- /* 4b. CQ before and after, round QQ: "I want to see my CQ improvement." Read
-    off compute() after the write, against the figure read before it, so it
-    is the record's own number and the same one the run counted up to. */
- var _rq=compute(), cqNow=(RUN.cq0!=null&&_rq.answered)?_rq.CQ:null;
- if(cqNow!=null)out+=relSect('Your CQ',
-  '<div class="rel-clock" id="relrscq">'
-  +'<div class="rel-fig"><span class="tipu"'+unpAttr('cq',null,'CQ')+'>CQ</span><b>'+cqNow.toFixed(2)+'</b></div>'
-  +'<div class="rel-fig"><span class="tipu"'+unpAttr('up','rel','Up')+'>Up</span><b>'+Math.max(0,cqNow-RUN.cq0).toFixed(2)+'</b></div></div>'
-  /* what CQ is and what Up is are on the two labels now; what stays is the
-     one reading about this run, which only a rerun has */
-  +(RUN.rerun?'<div class="rel-rs-s" data-say="reading">A rerun opens no new lines, so it lifted nothing.</div>':''));
- else if(RUN.cq0!=null)out+=relSect('Your CQ','<div class="rel-clock" id="relrscq"><div class="rel-fig"><span>CQ</span><b>\u2013</b></div></div>'
-  +'<div class="rel-rs-s" data-say="empty">Not read yet, because no law is answered. Answer one and each new line you open lifts it.</div>');
+ /* 4b. CQ before and after moved to the top of the screen, 19 December */
  /* 4c. the harmonic signature before and after, AVF-39, beside CQ */
  out+=relAhsHtml();
  /* 5. what changed moved to 1b, above every figure, 5 December */
@@ -109181,7 +109403,8 @@ function relResults(){
  out+=relSect('Your ritual',
   '<div class="rel-rs-s rel-rs-c">'+(rd?rd+(rd===1?' ritual tracking these addresses is':' rituals tracking these addresses are')+' done for today.'
    :(RUN.halted?'A release ended early does not count as a ritual done.':'No ritual was tracking these addresses, so none was marked done.'))
-  +(call?' The practice your field calls for next is '+esc(call.nm)+', '+call.min+' minutes.':'')+'</div>');
+  +(call?' The practice your field calls for next is '+esc(call.nm)+', '+call.min+' minutes.':'')+'</div>'
+  +'<div class="rel-rs-act"><button type="button" class="btn" id="relrit">Build a ritual</button></div>');
  /* "Build a ritual puts it on your list." followed that reading, a line on
     what the button under it does, the caption the 27 November ruling
     strikes; the button says it, 5 December */
@@ -109241,6 +109464,77 @@ function relResults(){
     +'are the only thing holding expression down.')
   +'</div></section>';
  return out;}
+/* THE ADDRESS ROW, the approved pop-up's: the seat as a disc in its own
+   colour, the pattern's name, a ? that names the nerve on hover, then the
+   nerve's state as its mark and its words and the weight left. */
+function relAddrRow(at,sqNow){
+ var n=at.n, c=seatCol(n.b), st=nerve5Of(sqNow), f=fmtPct('weight',sqNow);
+ var tip=(n.n?n.n+', at the '+n.b:'At the '+n.b);
+ return '<div class="rel-addr" style="--c:'+esc(c)+'">'
+  +'<span class="rel-seatd" aria-hidden="true">'+relSeatMark(n.b,22)+'</span>'
+  +'<b class="rel-an rel-node">'+esc(n.k)+'</b>'
+  +'<span class="rel-q" tabindex="0" role="img" aria-label="'+esc(tip)+'" data-tip-k="'+esc(n.k)+'" data-tip="'+esc(tip)+'">?</span>'
+  +'<span class="rel-sepv" aria-hidden="true"></span>'
+  +'<span class="rel-nvw" tabindex="0" role="img" aria-label="'+esc('Nerve state '+st.nm)+'" data-tip-k="Nerve state" data-tip="'+esc(st.def)+'">'
+  +nerve5Html(sqNow)+'<span>'+esc(st.nm)+'</span>'+(f!==PCT_DASH?'<b class="rel-nvp">'+esc(f)+'</b>':'')+'</span></div>';}
+/* THE PROMPT AS THE APPROVED POP-UP DRAWS IT. Release: "I am letting go of"
+   bold, then the six words, the one being read lit by a red drop. Reframe:
+   "And now, reframe." and the chip "I know that I am" lit green. The words of
+   the prompt are still whole in one hidden line, because the voice says them
+   whole and the gates hold the screen to it. Which word is lit is the pass:
+   pass one is the first word, then each pass the next, round again after six;
+   the head statement, which says all six at once, lights none. */
+var REL_SIX=['believing','perceiving','thinking','behaving','acting','feeling'];
+function relLit(at){
+ if(!at||at.ch[2]==='truth')return -1;
+ var p=RUN.phase==='run'?RUN.pass:0;
+ return p>0?(p-1)%REL_SIX.length:-1;}
+function relChipsHtml(at,pr){
+ if(pr.truth)return '<span class="rel-chip ref on">I know that I am</span>';
+ var lit=relLit(at);
+ return REL_SIX.map(function(w,i){
+  return (i?'<i class="rel-dt" aria-hidden="true"></i>':'')+'<span class="rel-chip'+(i===lit?' on':(lit>=0&&i>lit?' next':''))+'">'+esc(w)+'</span>';}).join('');}
+function relPrHtml(at,pr){
+ return '<span class="rel-prh" aria-hidden="true">'+(pr.truth?'And now, reframe.':'I am letting go of')+'</span>'
+  +'<div class="rel-chips" aria-hidden="true">'+relChipsHtml(at,pr)+'</div>'
+  +'<b class="rel-sr">'+esc(pr.text)+'</b><span class="rel-sr">'+esc(pr.half)+'</span>';}
+function relChipSync(at,pr){
+ var w=document.getElementById('relpr'); if(!w)return;
+ var c=w.querySelector('.rel-chips'); if(c)c.innerHTML=relChipsHtml(at,pr);}
+/* THE TWO RAILS at the card's edges, four lanes of a block each: the left
+   pair is Release, red, the lane for the left channel and the lane for the
+   right; the right pair is Reframe, green. A lane fills with the lines said
+   in its block, and the live block's lane is the one that moves. */
+REL_IC.wave='<path d="M4 8c2.2-2 3.8 2 6 0s3.8 2 6 0 3.8 2 4 0M4 13c2.2-2 3.8 2 6 0s3.8 2 6 0 3.8 2 4 0"/>';
+REL_IC.rise='<path d="M12 20V5M6.5 10.5L12 5l5.5 5.5"/>';
+function relRailHtml(kind,c,live,truth){
+ var rel=kind==='rel', key=rel?'rel':'ref', of=rel?'relOf':'refOf', hot=(live!=null)&&(rel?!truth:!!truth);
+ var nm=rel?'Release':'Reframe', ic=rel?'wave':'rise';
+ function lane(s){var d=(c&&c.side&&c.side[s])||{rel:0,ref:0,relOf:0,refOf:0}, p=d[of]?Math.min(1,d[key]/d[of]):0;
+  return '<span class="rel-ln'+(hot&&live===s?' on':'')+'" data-s="'+s+'" role="img" aria-label="'+esc(nm+', '+REL_SIDE[s].toLowerCase()+', '+d[key]+' of '+d[of])
+   +'" data-tip-k="'+esc(nm+', '+REL_SIDE[s].toLowerCase())+'" data-tip="'+esc(d[key]+' of '+d[of]+' lines said')+'" tabindex="0"><i style="--p:'+p.toFixed(3)+'"></i></span>';}
+ var said=c&&c.side?(c.side.L[key]+c.side.R[key]):0;
+ return '<div class="rel-rail-'+(rel?'l':'r')+' rel-rl rel-rl-'+key+(said?'':' rel-wait')+'" id="relrl'+key+'">'
+  +'<span class="rel-rh" data-tip-k="'+nm+'" data-tip="'+(rel?'Letting go: the lines that release the charge.':'Reframe: the lines that recharge.')+'" tabindex="0">'
+  +'<svg viewBox="0 0 24 24" class="rel-ic" aria-hidden="true">'+REL_IC[ic]+'</svg><b>'+nm+'</b></span>'
+  +'<div class="rel-lns">'+lane('L')+lane('R')+'</div>'
+  +'<div class="rel-lrl" aria-hidden="true"><span>L</span><span>R</span></div></div>';}
+function relRails(c,live,truth){return relRailHtml('rel',c,live,truth)+relRailHtml('ref',c,live,truth);}
+function relRailSync(c,live,truth){
+ ['rel','ref'].forEach(function(key){
+  var e=document.getElementById('relrl'+key); if(!e)return;
+  var of=key==='rel'?'relOf':'refOf', hot=key==='rel'?!truth:!!truth;
+  /* a rail that has said nothing yet waits, at half strength, as in the comp */
+  e.classList.toggle('rel-wait',!(c.side.L[key]+c.side.R[key]));
+  [].slice.call(e.querySelectorAll('.rel-ln')).forEach(function(l){
+   var s=l.getAttribute('data-s'), d=c.side[s], p=d[of]?Math.min(1,d[key]/d[of]):0;
+   l.classList.toggle('on',hot&&live===s);
+   l.firstChild.style.setProperty('--p',p.toFixed(3));
+   l.setAttribute('data-tip',d[key]+' of '+d[of]+' lines said');});});}
+/* WHERE THE PERSON WAS, said on the one action of the results. The tab the
+   release was opened over, remembered at the pick. */
+function relBackWord(){
+ return RUN.from===TAB.IMPRINTS?'Back to imprints':(RUN.from===TAB.STORY?'Back to story':'Done');}
 function relRender(){
  /* the tone first, so the switch below prints what is sounding now */
  relTone();
@@ -109266,108 +109560,73 @@ function relRender(){
     and nothing that left, so a person who did not want a release could only
     skip it into the list. Nothing has been released at this point, so End
     here closes without committing anything. */
- var openFoot='<button class="btn" id="relskip">Skip the opening</button>'+relPauseEnd();
+ /* ONE ACTION, CENTRED, IN THE SAME PLACE ON EVERY SCREEN: Begin, End
+    session, End session, Done, Back. The cross at the top is the way out. */
+ var endBtn='<button class="btn rel-b rel-act1" id="relstop" aria-label="End session">'+relIc('stop')+'<span>End session</span></button>';
+ var cts0=relCounts();
  if(RUN.phase==='welcome'){
   /* the heading never carries .rel-speak: nothing here is said */
-  /* THE READY SCREEN (REL_READY). No switches: they were set on the way in. */
+  /* THE WELCOME (REL_READY). No switches: they were set on the way in. */
   out=relShell({ph:'welcome',col:col0,
-   foot:'<button class="btn pri" id="relbegin">Begin</button>'
-    +'<button class="btn rel-b" id="relstop" aria-label="End session">'+relIc('stop')+'<span>End session</span></button>',
+   foot:'<button class="btn pri rel-act1" id="relbegin">Begin</button>',
    body:relReadyHtml(relWelcome()[0],relSecFrom(null))});
  } else if(RUN.phase==='opening'){
-  /* "Release and reframe" was the old name for the mechanic, two words where
-     GS ruled one: "stick with release." The line is the synthetic voice's
-     first, the hand over from the welcome to the list. THE PROMPT ARRIVES
-     HERE, round QM, "the prompt which is important to keep visible at all
-     times": the opening is the instruction to repeat it, so it stands above
-     the opening line and stays where it is for the whole list. */
-  var pr0=relPrompt(relNow());
-  out=relShell({ph:'opening',col:col0,foot:openFoot,
-   pre:'<div class="rel-pr in" id="relpr" data-k="'+esc(pr0.half)+'"><span>'+esc(pr0.half)+'</span><b>'+esc(pr0.text)+'</b></div>',
-   body:'<div class="rel-stage"><div class="pm-eye" aria-live="polite">Release, opening</div>'
-    +'<div class="rel-speak">'+esc(st.text)+'</div>'+relClock()+'</div>'});
+  /* The line is the synthetic voice's first, the hand over from the welcome
+     to the list. The address and the prompt stand above it already, so the
+     card does not change shape when the list begins. */
+  var at1=relNow(), pr0=relPrompt(at1), sq1=(typeof relLive==='function'&&relLive())?relLive().sqAt(at1.n):null;
+  if(sq1==null)sq1=at1.n.sq;
+  out=relShell({ph:'opening',col:col0,foot:endBtn,
+   rails:relRails(cts0,null,false),
+   pre:'<div id="relhd">'+relAddrRow(at1,sq1)+'</div>'
+    +'<div class="rel-pr in" id="relpr" data-k="'+esc(pr0.half)+'">'+relPrHtml(at1,pr0)+'</div>',
+   body:'<div class="rel-stage"><div class="rel-speak">'+esc(st.text)+'</div></div>'
+    +'<div id="relft">'+relRunDial()+'</div>'});
  } else if(RUN.phase==='run'){
   var at=relNow();
   var ch=at.ch, n=at.n, c=seatCol(n.b), truth=ch[2]==='truth';
-  /* THE RING ON THE PLATE IS THE ADDRESS BEING RELEASED, so it is where SQ is
-     seen going down. It read n.sq, which does not move until the cooldown, so
-     it printed the same percent for every one of two hundred lines. It reads
-     the count down now, and n.sq still when there is none. */
+  /* THE WEIGHT ON THE ADDRESS ROW IS WHAT IS LEFT AT THIS ADDRESS, so it is
+     where SQ is seen going down. It reads the count down, and n.sq still when
+     there is none. */
   var live=relLive(), sqNow=live?live.sqAt(n):null;
   if(sqNow==null)sqNow=n.sq;
   var cts=relCounts();
-  /* "RELEASE, LEFT CHANNEL" AND "FEMININE, PARASYMPATHETIC" ARE GONE, round
-     LY. His words: "get rid of the text saying release left channel,
-     feminine, parasympathetic." The side is carried by the two side panels
-     (relSidePanel) and by which of the four blocks the scrub is on. What he
-     named to keep is the address itself: "you already have disconnection,
-     root, sacral root ganglia, that's great."
-     THE RING'S OWN NUMBER CARRIES NO PERCENT, round PQ: "it doesn't need to be
-     a percent. Just a number." crNode's own bare format. */
-  var plate='<div class="rel-plate" style="--c:'+c+'">'+crNode(Object.assign({},n,{sq:sqNow}),'xs',{raw:sqNow.toFixed(1)})
-   +'<span><span class="rel-node" style="color:'+c+'">'+esc(n.k)+'</span>'
-   /* 99 and 108 carry n null since 12 December (nodes.js), which left
-      "Crown · " with nothing after the dot */
-   +'<span class="rel-sub">'+esc(n.b)+(n.n?' · '+esc(n.n):'')+'</span>'
-   /* "PASS 2 OF 100 · ADDRESS 1 OF 3 · 600 RELEASE LINES THIS SESSION" IS
-      GONE, 1 December, struck on his screenshot. The row number on the live
-      line is the pass, and the top right already says how long is left. */
-   +'</span></div>';
-  var info=relTally(cts);
-  /* PAUSE AND END ON THE CENTRE LINE, round QM, his words: "You can keep the
-     buttons organized center screen." Round LY had put them at the lower
-     right of a card; there is no card now, and the foot they sit in is
-     pinned under everything, so they are always on screen. Graphic symbols,
-     round LY. End does not abandon the run, and it does not bill the whole
-     plan: it runs the cooldown over what was reached and charges only that,
-     see relReach and relCoolDown. */
-  var foot=relPauseEnd()+relBookBtn();
+  var plate=relAddrRow(at,sqNow);
+  var info=relRunDial();
+  var foot=endBtn;
   /* AND THE LIST IS NEVER REDRAWN UNDER A FINGER. While the run stays on one
      address the screen is rewritten around the list, and the list is only
      marked again; a new address is a new list, following the live line from
-     its top. The scrub lives with the list for the same reason: it is under a
-     finger too. */
+     its top. */
   var sp=relSpan(RUN.idx), car=document.getElementById('relcar'),
    hdE=document.getElementById('relhd'), ftE=document.getElementById('relft'),
    fE=document.getElementById('relfoot'), tE=document.getElementById('reltop');
-  /* THE PROMPT, top and centre and PINNED, round QM: "the prompt which is
-     important to keep visible at all times". It sat above the list inside a
-     card that scrolled, so a person who scrolled to read the counts scrolled
-     the prompt away. It sits between the rail and the part that scrolls now,
-     so nothing moves it. It changes twice an address, at the turn into the
-     reframe and back, and only then does it arrive. */
-  var pr=relPrompt(at), prE=document.getElementById('relpr'),
-   prH='<span>'+esc(pr.half)+'</span><b>'+esc(pr.text)+'</b>';
+  /* THE PROMPT, PINNED. It changes twice an address, at the turn into the
+     reframe and back, and only then does it arrive. The lit word moves every
+     line, in place. */
+  var pr=relPrompt(at), prE=document.getElementById('relpr'), prH=relPrHtml(at,pr);
   if(car&&hdE&&ftE&&prE&&fE&&tE&&car.getAttribute('data-span')===sp.key){
    if(prE.getAttribute('data-k')!==pr.half){prE.setAttribute('data-k',pr.half); prE.innerHTML=prH;
     prE.classList.toggle('ref',pr.truth); prE.classList.remove('in'); void prE.offsetWidth; prE.classList.add('in');}
+   else relChipSync(at,pr);
    hdE.innerHTML=plate; ftE.innerHTML=info; fE.innerHTML=foot;
    relTopSync();
-   var tr=tE.querySelector('.rel-topr'); if(tr)tr.innerHTML=relTopClock();
-   relSideSync(cts,ch[0],truth);
+   relRailSync(cts,ch[0],truth);
    var far=document.getElementById('relfar'); if(far)far.style.setProperty('--rc',c);
    kept=true;}
   else {RUN.look=false;
-   out=relShell({ph:'run',cls:'rel-running',col:c,foot:foot,right:relTopClock(),
-    pre:'<div class="rel-pr in'+(pr.truth?' ref':'')+'" id="relpr" data-k="'+esc(pr.half)+'">'+prH+'</div>',
-    body:'<div class="rel-mid">'+relSidePanel('L',cts,ch[0],truth)+relCar(sp)+relSidePanel('R',cts,ch[0],truth)+'</div>'
-     +'<div id="relhd">'+plate+'</div><div id="relft">'+info+'</div>'});}
+   out=relShell({ph:'run',cls:'rel-running',col:c,foot:foot,
+    rails:relRails(cts,ch[0],truth),
+    pre:'<div id="relhd">'+plate+'</div>'
+     +'<div class="rel-pr in'+(pr.truth?' ref':'')+'" id="relpr" data-k="'+esc(pr.half)+'">'+prH+'</div>',
+    body:'<div class="rel-mid">'+relCar(sp)+'</div><div id="relft">'+info+'</div>'});}
  } else if(relResting()){
-  /* THE TWO MINUTES, ON THE SCREEN THE LIST RAN ON, round QH. His order: the
-     voice says his closing, "now relax for the next two minutes. Stay focused
-     on what the body is doing. And then it takes you to your congratulations
-     screen." The closing rolling on the column, the ring counting the two
-     minutes, and the way past it. When the ring runs out relSecond draws the
-     results below, and there is no second screen.
-
-     Leaving is never blocked: Skip the two minutes goes to the results now,
-     and Done closes the release, recording nothing, as it always has. */
-  out=relShell({ph:'rest',cls:'rel-resting',col:col0,
-   body:'<div class="rel-stage"><div class="pm-eye">Released</div>'+relClosingCol()+relSettle()+relEndNote()+'</div>'
-    /* the voice can still be silenced while the closing is being said */
-    +(RUN.cool<COOLING.length?'<div class="rel-sws">'+relVoiceRow()+'</div>':''),
-   /* Skip opens at the floor, REL_REST_FLOOR_S; Done leaves at any time */
-   foot:relRestSkipHtml('relrest')+'<button class="btn" id="relclose">Done</button>'});
+  /* THE REST, on the screen the list ran on: his closing said on the column,
+     and the time alone inside one ring. When the ring runs out relSecond draws
+     the results, and there is no second screen. Done leaves at any time. */
+  out=relShell({ph:'rest',cls:'rel-resting',col:col0,rails:relRails(RUN.tally||relCounts(true),null,false),
+   body:'<div class="rel-stage">'+relClosingCol()+relSettle()+'</div>',
+   foot:'<button class="btn pri rel-act1" id="relclose">Done</button>'});
  } else if(RUN.phase==='done'){
   /* THE RESULTS, the screen he called congratulations, see relResults. "A
      release empties the story, that's gone." Struck by him at round IG, with
@@ -109380,14 +109639,15 @@ function relRender(){
   var resIn=!RUN.resShown; RUN.resShown=true;
   out=relShell({ph:'done',col:col0,body:'<div class="rel-res'+(resIn?' rel-res-in':'')+'">'+relResults()+'</div>'
     +(RUN.cool<COOLING.length?'<div class="rel-sws">'+relVoiceRow()+'</div>':''),
-   /* no Run another here: see 8 in relResults, no next run is pushed */
-  foot:'<button class="btn" id="relclose">Done</button>'
-    +'<button class="btn pri" id="relrit">Build a ritual</button>'});
+   rails:relRails(RUN.tally||relCounts(true),null,false),
+   /* no Run another here: see 8 in relResults, no next run is pushed. The one
+      action goes back to where the person was */
+   foot:'<button class="btn pri rel-act1" id="relclose">'+relBackWord()+'</button>'});
  } else if(RUN.quickLimit!=null&&RUN.qrReady){
   /* QUICK RELEASE'S READY SCREEN: Begin runs qrGo, so nothing is spent before it */
   var rq=RUN.qrReady;
   out=relShell({ph:'ready',col:col0,word:'Quick Release',norail:true,body:relReadyHtml(relWelcome()[0],0),
-   right:'<button type="button" class="rel-x" id="relx" aria-label="Cancel">'+relIc('x')+'</button>',
+   right:'<button type="button" class="rel-x" id="relx" aria-label="Cancel" title="Cancel">'+relIc('x')+'</button>',
    foot:'<button class="btn pri" id="relqrgo"'+(rq.going?' disabled':'')+'>'+(rq.going?'Starting':'Begin')+'</button>'
     +'<button class="btn" id="relcancel">Cancel</button>'});
  } else {
@@ -109482,7 +109742,7 @@ function relRender(){
   if(!spent&&!showOnly())body+=relSws(null);
 
   out=relShell({ph:'setup',col:col0,body:body,
-   right:'<button type="button" class="rel-x" id="relx" aria-label="Cancel">'+relIc('x')+'</button>',
+   right:'<button type="button" class="rel-x" id="relx" aria-label="Cancel" title="Cancel">'+relIc('x')+'</button>',
    /* THE BUTTON IS NOT THERE WHEN THERE IS NOTHING TO SPEND. A disabled Begin
       would be a control the panel is still offering, and the honest reading of
       a spent allowance is that this run does not exist yet. */
@@ -109512,14 +109772,6 @@ function relRender(){
  h.querySelectorAll('[data-relgrp]').forEach(function(el){el.onclick=function(){
   var g=this.getAttribute('data-relgrp'); if(RUN.grp===g)return;
   RUN.grp=g; RUN.gfocus=0; relRender();};});
- /* the two minutes, skipped: the congratulations screen now. A closing line
-    still being said stops with the screen it belongs to, because "now rest
-    for two minutes" said over the card that ends them is the voice and the
-    screen disagreeing, which this file does not allow. */
- if((b=document.getElementById('relrest')))b.onclick=function(){
-  if(relRestFloorLeft()>0)return;
-  relHush(); RUN.cool=COOLING.length; RUN.settled=true; relTicker(false);
-  relOutcome({cooldown:'skipped'},true); relRender();};
  /* BEGIN IS THE HAND OVER, and the press a browser needs before it will make
     a sound. The technical requirement and the ritual are the same press. */
  if((b=document.getElementById('relgo')))b.onclick=relBegin;
@@ -109541,7 +109793,15 @@ function relRender(){
     happen, because closing a dialog with nothing said leaves a person unsure
     whether anything was spent */
  if((b=document.getElementById('relcancel')))b.onclick=relCancel;
- if((b=document.getElementById('relx')))b.onclick=relCancel;
+ /* THE CROSS ENDS WHAT IS RUNNING, where it stands: before a list it closes
+    and charges nothing, on the list it is End session (charges only what was
+    reached), on the rest and the results it leaves. */
+ if((b=document.getElementById('relx')))b.onclick=function(){
+  if(RUN.phase==='run'&&relReach()>0){RUN.halted=true;relCoolDown();return;}
+  if(RUN.phase==='done'){relClose();return;}
+  if(RUN.phase==='welcome'||RUN.phase==='opening'||RUN.phase==='run'){
+   relClose(); status('Release ended. Nothing was released and nothing was charged.'); return;}
+  relCancel();};
  /* the same call the profile button makes, which is the one route to that
     surface and goes through setTab so the folded surface ruling holds. */
  /* ROUND NZ. This went to Settings and landed on whichever section was last
@@ -112504,7 +112764,7 @@ function ritWire(h,c){
    /* the release is its own surface and its own door. relPick is the one the
       avatar and the Story page already use, and it refuses nothing here that
       it would not refuse there. */
-   case 'rel': if(typeof relPick==='function')relPick([+b.getAttribute('data-n')]); return;
+   case 'rel': if(typeof relOpen==='function')relOpen([+b.getAttribute('data-n')]); return;
    case 'log': ritLog(id); return;
    case 'logday': ritLog(id,+b.getAttribute('data-d')); return;
    case 'exp': RIT.exp=RIT.exp===id?null:id; break;
@@ -115833,7 +116093,7 @@ function ritBankAct(a,b){
   case 'said': case 'did': ritDayMark(a,b.getAttribute('data-id')); break;
   case 'ptimer': ritTimer(b.getAttribute('data-id')); return;
   case 'pstop': ritBankShut(); ritStop(b.getAttribute('data-id')); return;
-  case 'prel': ritBankShut(); if(typeof relPick==='function')relPick([+b.getAttribute('data-n')]); return;
+  case 'prel': ritBankShut(); if(typeof relOpen==='function')relOpen([+b.getAttribute('data-n')]); return;
   case 'why': {var bc=ritBecoming(); ritBankShut(); if(bc)ritStartFor(bc,+b.getAttribute('data-d')); return;}
   case 'go-story': ritBankShut(); if(typeof setTab==='function')setTab(TAB.STORY); return;
   case 'go-bank': ritBankShut();
@@ -121559,10 +121819,10 @@ addEventListener('click',function(e){
   var ids=String(b.getAttribute('data-protl')).split(',').map(Number)
    .filter(function(v){return isFinite(v);});
   if(!ids.length)return;
-  rdClose(); relPick(ids); return;}
+  rdClose(); relOpen(ids); return;}
  var i=+b.getAttribute('data-prot');
  if(!isFinite(i))return;
- rdClose(); relPick([i]);});
+ rdClose(); relOpen([i]);});
 
 /* THE CORE DRILL LED WITH ITS OWN ARITHMETIC.
 
@@ -123320,8 +123580,8 @@ function summaryPanelWire(h){
   return true;};
  var all=h.querySelector('#smprelall');
  if(all)all.onclick=function(){
-  if(!S.pin||typeof relPick!=='function'||refuse(S.pin))return;
-  relPick(leaves(S.pin).map(function(n){return n.i;}));};
+  if(!S.pin||typeof relOpen!=='function'||refuse(S.pin))return;
+  relOpen(leaves(S.pin).map(function(n){return n.i;}));};
  /* a second press on the same mark puts the reading down again */
  h.querySelectorAll('[data-smpai]').forEach(function(b){b.onclick=function(e){
   if(e)e.stopPropagation();
@@ -123337,7 +123597,7 @@ function summaryPanelWire(h){
  h.querySelectorAll('[data-smprel]').forEach(function(b){b.onclick=function(){
   var found=smpFind(b.getAttribute('data-smprel'));
   if(found&&refuse(found))return;
-  if(found&&typeof relPick==='function')relPick(leaves(found).map(function(n){return n.i;}));};});}
+  if(found&&typeof relOpen==='function')relOpen(leaves(found).map(function(n){return n.i;}));};});}
 
 try{window.__at&&window.__at('ui/summarypanel.js');}catch(e){}
 
@@ -136157,7 +136417,7 @@ function loopWire(){
   if(!b)return;
   if(b.hasAttribute('data-lpall')){LP.all=!LP.all; loopRepaint(); return;}
   var n=+b.getAttribute('data-lprel');
-  if(!isNaN(n)&&typeof relPick==='function')relPick([n]);});}
+  if(!isNaN(n)&&typeof relOpen==='function')relOpen([n]);});}
 /* CALLED HERE NOW, 14 November. loopWire used to be called from loopPaint,
    the Field rail's own painter, which left with that rail: nothing called
    it after, so Summary's Next and Show all pressed and did nothing, found
@@ -143923,5 +144183,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010932924"></div>
+<div id="eof" hidden data-len="010953305"></div>
 </body></html>

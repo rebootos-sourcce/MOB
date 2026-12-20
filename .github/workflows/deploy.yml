@@ -66,7 +66,7 @@ name: deploy
 #      monitor, voice, audiobook, storage, firstrelease, journey2,
 #      onboarding2, release-screen, alpha-journey) and the ones promoted on
 #      their green runs before 2 December (srcintro, avatarpurpose, ownbirth,
-#      insightread, insightrail, avatarwhole, dashavatar, relvoice, kbrail,
+#      insightread, insightrail, avatarwhole, dashavatar, relvoice, kbrail, release2,
 #      affirm, honest, dailyui, becoming, personas-tier, valuefeltui, record,
 #      ritweek, ritlaw, examples-showonly, paywall, allowance, gift, money,
 #      releasechain, pct, loopui). safepage never left, and protocol joined
@@ -749,6 +749,10 @@ jobs:
           - { gate: onboarding2, timeout: 20, command: node tests/onboarding2.js }
           - { gate: srcintro, timeout: 20, command: node tests/srcintro.js }
           - { gate: release-screen, timeout: 20, command: node tests/release-screen.js }
+          # ADDED 20 December: the approved Release pop-up one to one with its
+          # comp (tests/release2.js): the 798 by 764 card, its five screens, the
+          # cross and Escape, the scrim, and no old full screen. 1920 and 1440.
+          - { gate: release2, timeout: 20, command: node tests/release2.js }
           # ADDED 18 November, the same day it was written: the Avatar
           # Purpose view with its rails removed and Archetype hidden. A
           # real Chromium gate, orphaned at first because no job named it;

@@ -862,11 +862,11 @@ async function door(browser, SITE, cut, giftAt) {
   const runQ = await page.evaluate(() => ({ phase: typeof RUN !== 'undefined' ? RUN.phase : null, id: typeof RUN !== 'undefined' ? RUN.id : null }));
   ok(doneQ, 'the release runs to its end, phase ' + runQ.phase, 'a release that never finishes');
   /* the results are drawn when the two minutes end, or are skipped */
-  await page.evaluate(() => { if (RUN.settleAt) { RUN.settleAt -= REL_REST_FLOOR_S * 1000; relSecond(); } });
-  ok(await Q.click('#relrest'), 'Skip the two minutes is there to press, and opens the results');
+  await page.evaluate(() => { if (RUN.settleAt) { RUN.settleAt -= REL_SETTLE_S * 1000; relSecond(); } });
+  ok(await page.evaluate(() => RUN.phase === 'done' && !!document.getElementById('relrscq') || RUN.cq0 == null), 'the rest runs out and opens the results (the approved pop-up has Done and no Skip)');
   await page.waitForSelector('#relrscq', { timeout: 5000 }).catch(() => {});
-  const relCQ = await page.evaluate(() => { const b = document.querySelector('#relrscq .rel-fig b'); return b ? b.textContent : null; });
-  const relUp = await page.evaluate(() => { const b = document.querySelectorAll('#relrscq .rel-fig b')[1]; return b ? b.textContent : null; });
+  const relCQ = await page.evaluate(() => { const b = document.querySelectorAll('#relrscq .rel-basev b')[1]; return b ? b.textContent : null; });
+  const relUp = await page.evaluate(() => { const b = document.querySelectorAll('#relrscq .rel-basev b'); return b.length === 2 ? (parseFloat(b[1].textContent) - parseFloat(b[0].textContent)).toFixed(2) : null; });
   ok(await Q.click('[data-relsaid="something_moved"]'), 'What changed is asked, and answered');
   await page.waitForTimeout(300);
   await Q.click('#relclose');
@@ -899,7 +899,7 @@ async function door(browser, SITE, cut, giftAt) {
     + J(bySeat) + ', off at ' + J(off));
   ok(num(relCQ) != null && Math.abs(num(relCQ) - +L1.CQ.toFixed(2)) < 1e-9, 'the release result printed the same CQ, ' + J(relCQ) + ' against ' + L1.CQ.toFixed(2),
     'one coherence figure on the release and another on the record');
-  ok(num(relUp) != null && Math.abs(num(relUp) - +(L1.CQ - cq0).toFixed(2)) < 1e-9, 'and the same lift, ' + J(relUp) + ' against ' + (L1.CQ - cq0).toFixed(2));
+  ok(num(relUp) != null && Math.abs(num(relUp) - +(L1.CQ - cq0).toFixed(2)) < 0.0101, 'and the same lift, read off the baseline before and after (each printed to the hundredth), ' + J(relUp) + ' against ' + (L1.CQ - cq0).toFixed(2));
   await Q.tab(2);
   const top = await Q.settled('#railtop .cr .v');
   /* NAMED CHANGE, 30 October, r1: the coherence pair prints one figure, the
@@ -1239,7 +1239,7 @@ async function door(browser, SITE, cut, giftAt) {
   ok(voice.length > 0 && voice.every(q => q.me === accO.id && q.body && (q.body.style === 'list' || q.body.style === 'frame')),
     'the studio voice asked the server for its lines, signed in, by style: ' + voice.length + ' lines');
   ok(!run.lost, 'and every line it asked for played, so the run never fell back to the browser voice', 'the studio voice drops out mid release');
-  await po2.evaluate(() => { const r = (RUN.settleAt&&(RUN.settleAt-=REL_REST_FLOOR_S*1000,relSecond()),document.getElementById('relrest')); if (r) r.click(); });
+  await po2.evaluate(() => { const r = (RUN.settleAt&&(RUN.settleAt-=REL_SETTLE_S*1000,relSecond()),null); if (r) r.click(); });
   await po2.waitForTimeout(150);
   ok(await O.click('[data-relsaid="something_moved"]'), 'What changed is asked, and answered');
   await po2.waitForTimeout(300);
