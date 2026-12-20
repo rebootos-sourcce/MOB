@@ -1617,14 +1617,12 @@ require('./net.js').guardBrowser(browser);
     const said = async t => { await q.evaluate(t => srcTurnCommit(t), t); await q.waitForTimeout(80); return q.evaluate(() => SRC_CHAT.filter(r => r.w === 'src').map(r => r.q)); };
     const r1 = await said('I was afraid all night.');
     const first = r1[r1.length - 1] || '';
-    ok(/^You said “.+”\. You are carrying that\./.test(first) && !/My guess|\bsits\b|lands/.test(first),
-      'the first reply about a seat says the person\'s words back, then that the weight registered, and no guessed place (5 December): ' + JSON.stringify(first));
+    /* 19 December, the casual ruling: "You are carrying that." is gone; what a friend notices is never told as a claim about them */
+    ok(/^You said “.+”\./.test(first) && !/carrying that/.test(first) && !/My guess|\bsits\b|lands/.test(first),
+      'the first reply about a seat says the person\'s words back, with no claim that they carry it and no guessed place: ' + JSON.stringify(first));
     const r2 = await said('It kept me up.');
     const r3 = await said('I felt so guilty about it.');
-    ok(r2.length >= 2 && r3.length > r2.length && r3.filter(x => /carrying that/.test(x)).length === 1 && /carrying that/.test(r3.find(x => /^You said /.test(x)) || ''),
-      'and it is said once a conversation, on the first row only, never on the rows after a reply: ' + JSON.stringify(r3));
-    const v = await q.evaluate(() => srcVetSay('You are carrying that.', { text: srcConvText(), ledger: srcLedgerNow() }, srcLedgerNow().thread).ok);
-    ok(v, 'and the line passes the three checks every said line does');
+    ok(r3.every(x => !/carrying that/.test(x)), 'and no row after it says it either: ' + JSON.stringify(r3));
     ok(!q.errs.length, 'no page errors: ' + q.errs.join(' | '));
     await q.cx.close();
     const u = await open(browser, 1600, 1000);

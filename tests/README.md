@@ -29,6 +29,24 @@ string literals and fails on `document`, `window`, `navigator`, `localStorage`,
 matters: a comment naming `localStorage` is not a call to it, and the lexicon
 data legitimately contains the word window.
 
+## The cascade gate
+
+    node tests/cascade.js      headless, read the count off the run
+
+engine/cascade.js, 20 December, on his ruling: "Whatever you have selected is
+the parent, and it does all the children down. Why would it do the children
+up?" One level table, one children function for every level, and the
+selection is always the root of its own list. The gate shows the defect first:
+CX0 lifts irChainFrom, irPick and tsChainLine out of the real ui source, runs
+them on Tomas with 3rd Eye picked, and the gate fails on what they draw (a line
+from Possession, a root address, climbing to Power). Then it holds
+cascadeTree over Tomas, Lance 15 and the heaviest person by weight, on every
+selection: the root is the selection, every edge goes down the ladder, nothing
+above the root is in its tree, a point, a law or the core never yields a
+pattern, children are heaviest first, a level the plan locks cuts the tree
+there and says so, the same input is the same tree, and cascadeUp is one
+parent and no line. Run in the fast day checks in deploy.yml.
+
 ## The claims gate
 
 Headless, no dependencies, and `BUILD.sh` runs it on every build, so a build
