@@ -40194,15 +40194,19 @@ function srcClarify(ctx){
    claims the weight has been there a while, which is true only when an
    earlier entry is behind the claim (REPEATED, evSeamState). So:
 
-     once   You are carrying that.         a claim heard in this entry
-     again  You are still carrying that.   heard here and in an earlier one
+     once   You're carrying that.          a claim heard in this entry
+     again  You're still carrying that.    heard here and in an earlier one
+
+   Contracted 20 December, the owner: "Can you make CQ a bit friendlier?
+   Right now she's a bit stern." A friend says you're, and the claim and the
+   two cases do not move.
 
    The team's pick, open to the owner on the live build. Said once in a
    conversation, after the person's own words are said back, never about a
    claim they turned down, corrected or are not sure of, and only when it
    passes the three points a said line answers to (srcVetSay). Returns the
    line or ''. Pure. */
-var SRC_ACK={once:'You are carrying that.', again:'You are still carrying that.'};
+var SRC_ACK={once:'You\u2019re carrying that.', again:'You\u2019re still carrying that.'};
 function srcAck(ctx,target){
  var L=ctx&&ctx.ledger, c=L&&L.claims&&target?L.claims[target]:null;
  if(!c||!(c.mentions>0)||['rejected','corrected','unknown'].indexOf(c.state)>=0)return '';

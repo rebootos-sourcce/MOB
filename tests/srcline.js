@@ -139,12 +139,12 @@ const GOOD=[
  ['My hands were shaking and my voice cracked, but it still went okay.',
   'Shaking hands, a cracked voice, and it still went okay.','plan, the better angel example'],
  /* the fixed lines the engine itself owns, in a turn that carries a feeling */
- ['I was afraid all night.','You are carrying that.','SRC_ACK once'],
- ['I was afraid all night.','You are still carrying that.','SRC_ACK again'],
+ ['I was afraid all night.','You’re carrying that.','SRC_ACK once'],
+ ['I was afraid all night.','You’re still carrying that.','SRC_ACK again'],
  ['I was afraid all night. What do you mean?','What part keeps coming back for you?','SRC_RESTATE'],
- ['I was afraid all night.','Good, you said it fits.','SRC_VSTAT yes'],
- ['I was afraid all night.','Got it, that is not you. I will not ask about it for the rest of this entry, and Commit keeps it as a no.','SRC_VSTAT no'],
- ['I was afraid all night.','Thank you for setting me straight. Commit keeps your words here with the story, on this device.','SRC_VSTAT fix'],
+ ['I was afraid all night.','Okay, that fits.','SRC_VSTAT yes'],
+ ['I was afraid all night.','Got it, not you. I won’t ask about it for the rest of this entry, and Commit keeps it as a no.','SRC_VSTAT no'],
+ ['I was afraid all night.','Okay, got it. Commit keeps your words here with the story, on this device.','SRC_VSTAT fix'],
  ['I was afraid all night.','I hear you.','SRC_HEARD'],
  ['I was afraid all night.','What did you do?','SRC_FAMILY behaviour'],
  ['No.','No problem, skip it.','after a no, the decline answered'],
@@ -203,7 +203,7 @@ g('CLAIM · a line drawn without its claim is read against the ledger’s; a cla
  const no=evLedger(t,[],{verdicts:[{seat:seat,v:'no'}]});
  ok(no.claims[seat].state==='rejected','the person’s no lands on the claim');
  ok(ns(srcVetLine('Does that fit?',{text:t,ledger:no,kind:'talk',target:seat})).indexOf(16)>=0,'asking about it again is held by 16');
- ok(srcVetLine('Got it, that is not you.',{text:t,ledger:no,kind:'talk',target:seat}).ok,'saying the no back is not pressing, and passes');}
+ ok(srcVetLine('Got it, not you.',{text:t,ledger:no,kind:'talk',target:seat}).ok,'saying the no back is not pressing, and passes');}
 
 g('ECHO · the person’s own sentence said back is theirs; the same words from Source AI are not');
 /* tests/srcchat.js caught 13 and 14 holding the composers' turned round

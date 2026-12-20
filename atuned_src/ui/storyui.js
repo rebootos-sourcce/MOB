@@ -4743,7 +4743,7 @@ var SRC_ACT_SAY={
  bye:['Okay. I’m here whenever.', 'Take care.', 'See you.'],
  /* 5 December, srcAct's sorry: an apology for talking is taken and set
     down, never agreed with ("yes, you were rambling") and never pressed */
- sorry:['No need to apologize. Keep going.', 'Nothing to apologize for.', 'All good. Keep going.'],
+ sorry:['No need to apologize. I’m with you.', 'Nothing to apologize for.', 'All good. Take your time.'],
  reject:['Fair enough. I’ll drop it.', 'Okay, not that one.', 'Got it. Scratch that.']};
 /* A listening turn does not need a task attached to it. Use the person's
    own words when we have a new grounded fragment; otherwise acknowledge the
@@ -4757,10 +4757,10 @@ var SRC_QUIET_HEARD=['I hear you.', 'I’m here.', 'Yeah.', 'I’m listening.'];
 var SRC_QUIET_ACT={
  check:['Yep, I hear you.', 'I hear you.'],
  greet:['Hey.', 'Hi.'],
- ask:['I work from your own words.'],
- clarify:['I work from your own words.'],
+ ask:['I just go off your own words.'],
+ clarify:['I just go off your own words.'],
  brief:['Okay.', 'Got it.'],
- shift:['Sure. New subject.'],
+ shift:['Sure. Something new, then.'],
  complain:['I’ll leave that there.'],
  thanks:['You’re welcome.', 'Of course.'],
  bye:['Take care.'],
@@ -4946,51 +4946,51 @@ function srcPeerDirectAsk(text,quiet){
  var act=srcAct(text); if(!act||act.act!=='ask')return null;
  var cue=act.cue;
  if(/^(are you a (?:therapist|clinician))$/.test(cue))
-  return ['No. I’m not a therapist or clinician.','I’m Source AI, not a clinician.'];
+  return ['No, I’m not a therapist or a clinician. I’m here to listen.','I’m Source AI, not a clinician.'];
  if(/^(can you diagnose me|do you diagnose people)$/.test(cue))
-  return ['No. I don’t diagnose people.','I reflect your words. I don’t diagnose.'];
+  return ['No, I don’t diagnose people. I just listen to how you put things.','I don’t diagnose. I go off your own words.'];
  if(/^(why (?:do you ask|are you asking) questions)$/.test(cue))
-  return ['To better understand what you said. You choose whether to answer.','To clarify your words. You lead the conversation.'];
+  return ['So I understand what you mean. You can always skip one.','Just to clarify your words. You’re the one steering.'];
  if(/^(do i have to answer(?: your questions)?|can i leave that unanswered)$/.test(cue))
-  return ['You can leave a question unanswered.','You choose what to answer.'];
+  return ['Nope. You can leave any question unanswered.','Not at all. You choose what to answer.'];
  if(/^(?:can i (?:correct you|disagree with you)|what if you (?:get it wrong|misunderstand me))$/.test(cue))
-  return ['You can correct me. You decide what fits.','I can get things wrong. You can disagree with me.'];
+  return ['Of course, you can correct me. You decide what fits.','I get things wrong sometimes. You can always disagree with me.'];
  if(cue==='can i change my mind')
-  return ['Yes. You can change your mind.','You choose what fits, even if that changes.'];
+  return ['Of course. You can change your mind.','Sure. What fits can change.'];
  if(/^(?:can i (?:skip this question|choose not to answer)|do i need to explain)$/.test(cue))
-  return ['You can leave that unanswered.','You choose whether to explain.'];
+  return ['Sure, you can leave that one unanswered.','No need. You choose whether to explain.'];
  if(cue==='can i just be quiet')
-  return ['Yes. You can be quiet.','You choose whether to speak.'];
+  return ['Of course. Quiet is fine. I’m here.','Sure. Quiet works.'];
  if(cue==='can i ask you to stop')
-  return ['Yes. You can ask me to stop.','You choose when to stop.'];
+  return ['Yes, anytime. Just say stop.','Of course. You can stop me whenever.'];
  if(cue==='are you a doctor')
-  return ['No. I’m not a doctor.','I’m Source AI, not a medical professional.'];
+  return ['No, I’m not a doctor.','I’m Source AI, not a doctor.'];
  if(cue==='are you a real person')
-  return ['No. I’m software, not a person.','I’m Source AI, not a human.'];
+  return ['No, I’m software, not a person.','I’m Source AI, not a human.'];
  if(/^(?:do you have feelings|can you feel what i feel)$/.test(cue))
-  return ['No. I don’t experience feelings.','I work from your words, not my own feelings.'];
+  return ['No, I don’t have feelings of my own.','No. I go off your words, not feelings of my own.'];
  if(cue==='can you make decisions for me')
-  return ['No. Your decisions stay with you.','I reflect what you share. You make your own choices.'];
+  return ['No, your decisions stay with you. I’m here to listen.','Your choices stay yours. I say back what you share.'];
  /* 5 December: a grade asked for, and a cause asked for (SRC_ACT_GRADE_RX,
     SRC_ACT_WHY_RX, engine/evidence.js, which mark the act's kind). Neither is given, and it is said
     plainly, in a statement, with no question back. */
  if(act.kind==='grade')
-  return ['I don’t grade what you share. I take it as you say it.','I don’t rank it either way. I work from your words.'];
+  return ['No grades here. I take it as you say it.','I don’t rank any of it. I take your words as they are.'];
  if(act.kind==='why')
-  return ['I can’t answer that from here. I only have what you’ve told me.','I can’t tell that from what you’ve said. I don’t guess at it.'];
- if(cue==='can i stop talking')return ['Yes. You choose when to stop.','You can stop whenever you want.'];
+  return ['I can’t tell that from here. I only know what you’ve told me.','I can’t tell from what you’ve said, and I won’t guess.'];
+ if(cue==='can i stop talking')return ['Sure, you choose when to stop.','Of course. You can stop whenever you want.'];
  if(/^(?:can|will) you tell me what to do$/.test(cue))
-  return ['I don’t give advice. The choice stays with you.','I reflect what you share. What you do is your choice.'];
+  return ['I don’t give advice. It’s your call, and I’m here while you make it.','I don’t give advice. What you do is your choice.'];
  if(/^(can you read my mind|do you know what i am thinking)$/.test(cue))
-  return ['No. I work from your words.','I only have what you share, not your thoughts.'];
+  return ['No, just your words.','Nope. I only have what you share.'];
  if(/^(are you a person|are you human|is this a person)$/.test(cue))
-  return ['No. I’m software, not a person.','I’m Source AI, not a human.'];
+  return ['No, I’m software, not a person.','I’m Source AI, not a human.'];
  if(/^(are you (a robot|a bot|ai|an ai)|is this ai|are you real)$/.test(cue))
-  return ['I’m Source AI, a program that responds to your words.','I’m software, not a person.'];
+  return ['I’m Source AI, a program that listens to your words.','I’m software, not a person.'];
  if(/^(what (do|should) i (say|talk about|do)|what am i supposed to do)$/.test(cue))
   return quiet?['There’s no required topic.','You choose what to share.']:
-   ['There’s no required topic. You can start with what happened.','You choose what to share.'];
- return ['I’m Source AI. I work from what you share.','I look for connections in what you write or say.','I reflect what I notice. You decide whether it fits.'];
+   ['There’s no required topic. What happened is a fine place to start.','Anything at all. You choose what to share.'];
+ return ['I’m Source AI. I listen to what you share and say back what I notice.','I look for connections in what you write or say.','I say back what I notice, and you tell me if it fits.'];
 }
 /* Reflect a whole, explicitly reported everyday event instead of a
    disconnected person or verb. Restrict the clauses to known neutral
@@ -5896,14 +5896,14 @@ function srcChainLine(){
    is said as fact ("It lands ...") only once they said it fits or corrected
    it, EV_PLACEABLE, exactly as before. Every line still passes srcVetSay. */
 var SRC_VFIX='', SRC_VFIXT='', SRC_VK='', SRC_VH='';
-var SRC_VSTAT={yes:'Good, you said it fits.',
+var SRC_VSTAT={yes:'Okay, that fits.',
  /* not "leave it alone": the sniffer reads alone as a feeling, and point 6
     refuses a line that puts a feeling the person never said in their mouth.
     Caught by tests/srcchat.js, which found the status line missing. */
- no:'Got it, that is not you. I will not ask about it for the rest of this entry, and Commit keeps it as a no.',
+ no:'Got it, not you. I won’t ask about it for the rest of this entry, and Commit keeps it as a no.',
  /* SK1, 29 November: Commit keeps the correction's own words now, and this
     line is the privacy words saying so where they are typed */
- fix:'Thank you for setting me straight. Commit keeps your words here with the story, on this device.'};
+ fix:'Okay, got it. Commit keeps your words here with the story, on this device.'};
 var SRC_VBTN={yes:'That fits', no:'Not me', fix:'Not quite'};
 function srcVerdictHtml(){
  if(stSafe()||!ST_TEXT.trim())return '';
