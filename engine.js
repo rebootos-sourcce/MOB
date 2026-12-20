@@ -16380,7 +16380,12 @@ const TAB={STORY:0,SUMMARY:1,FIELD:2,ENERGY:3,ANALYTICS:4,INTAKE:5,KNOW:6,GAMES:
     the record from Phase 1 with no page a person could open, which is the
     gap he called theory: "get this software up online so I can review it,
     stop making things theory." Host #ach, ui/achievements.js. */
- ACHIEVE:18};
+ ACHIEVE:18,
+ /* QUICK IS 19, APPENDED, 20 December, on the rule every integer above it follows. His words:
+    "Quick is going to the imprints page. If I click on the word quick, it takes me not to the
+    quick release page." It is a page of its own, doorless like Settings (TABEXTRA below),
+    host #quickpg, opened by the Quick item on the menu. */
+ QUICK:19};
 /* TABDEF is DISPLAY order. TAB above is identity and does not move: the
    integers are persisted, compared and passed around, and renumbering them
    is the bug this file already warns about. Compass is a new integer at the
@@ -16721,6 +16726,7 @@ const SECOF=function(k){var r=TABREAL(k);
    its own entry here without being in the bar. */
 const TABEXTRA={};
 TABEXTRA[TAB.SETTINGS]={k:TAB.SETTINGS,id:'settings',nm:'Settings',cls:'tab-settings'};
+TABEXTRA[TAB.QUICK]={k:TAB.QUICK,id:'quickpg',nm:'Quick',cls:'tab-quick'};
 TABEXTRA[TAB.GAMES]={k:TAB.GAMES,id:'games',nm:'Games',cls:'tab-games'};
 /* CHARACTER IS HELD OFF THE BAR, 17 November. His words: "we want to hide
    character for now, since we won't have time to get the other, like the
@@ -25629,7 +25635,7 @@ function validateProfile(o,ctx){
  if(o.ui&&typeof o.ui==='object'){
   /* a key missing from this list is dropped on every load, so the switch
      would read on for one session and off after a reload with nothing said */
-  ['quiet','model','tone','voice','harmonic','buzz','restoff','practitioner','sfx','sfxoff','onboarded','tutorialSeen','paidWelcomed','studio'].forEach(function(k){
+  ['quiet','model','tone','voice','harmonic','buzz','restoff','practitioner','sfx','sfxoff','onboarded','tutorialSeen','paidWelcomed','studio','qpgbin'].forEach(function(k){
    if(o.ui[k]!==undefined)p.ui[k]=!!o.ui[k];});
   if(['marin','cedar','coral','sage'].indexOf(o.ui.voiceName)>=0)p.ui.voiceName=o.ui.voiceName;
   if(o.ui.releaseMode==='listen'||o.ui.releaseMode==='guided')p.ui.releaseMode=o.ui.releaseMode;

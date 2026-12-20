@@ -1215,3 +1215,146 @@ function qrPanelBind(host,readProfile,readIds){
  box.onkeydown=function(ev){
   if(ev.key==='Enter'&&!ev.isComposing){ev.preventDefault();press();}};
 }
+/* ============================================================
+   THE QUICK PAGE, 20 December. His words: "Quick is going to the imprints
+   page. If I click on the word quick, it takes me not to the quick release
+   page", and "the quick release is rapid release." TAB.QUICK, host #quickpg.
+   One box, the two sounds, the patterns count and Generate, drawn from the
+   approved comp. It adds no engine: Generate is the press the Imprints box
+   makes (qrFoundFromText, qrGoReady, qrReady), and Begin on the pop-up that
+   opens is the same qrGo. Audiobook and Binaural are the voice and the tone
+   preferences the ordinary Release row writes (relAudioSet); Patterns is
+   RUN.dose, the field that row sets, snapping to REL_DOSES.
+   ============================================================ */
+var QPG={text:''};
+var QPG_BOLT='<svg class="gl" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.3 2.2L10.9 4.8L5.2 12.4L4.7 12.8L5.3 14.5L11 14.4L10.5 14.2L10.3 13.6L9.3 20.9L9.6 22.3L11.1 21.6L17.1 13.4L19.2 10.7L18.6 9.2L12.9 9.7L12.4 9.8L12.3 9.9L12.1 10.2L12.3 10.5L12.4 10.6L17.9 11.2L17.4 10L17 10.7L14.9 13.6L9.8 20.6L10.8 20.5L11.2 21.2L12.4 13.9L12.2 12.6L11 12.3L6.1 12.3L6.2 12.3L6.7 13.6L6.7 13.5L12.6 5.7L14.4 2.8L14.4 2.5L14.2 2.1L13.7 2Z" fill="#624E01"></path><path d="M11.7 13.3L12.3 13.2L12.6 12.9L13 12.3L13.4 11.2L13.4 10.6L13.3 10.4L13.2 10.4L12.6 10.7L12 11.2L11.6 11.8L11.3 12.6L11.5 13.3L11.6 13.4Z" fill="#917401"></path></svg>';
+var QPG_IC={
+ book:'<path d="M3 9.2c3.2-.7 6.3-.2 9 1.7 2.7-1.9 5.8-2.4 9-1.7v10.3c-3.2-.7-6.3-.2-9 1.7-2.7-1.9-5.8-2.4-9-1.7zM12 10.9v10.3"/><path d="M9.6 5.9a3.4 3.4 0 014.8 0M7.4 3.7a6.5 6.5 0 019.2 0"/>',
+ tone:'<path d="M2.5 8.5c1.6-3 3.2-3 4.8 0s3.2 3 4.8 0 3.2-3 4.8 0 3.2 3 4.8 0"/><path d="M2.5 15.5c1.3-3 2.6-3 3.9 0s2.6 3 3.9 0 2.6-3 3.9 0 2.6-3 3.9 0 2.6-3 3.9 0"/>',
+ pat:'<path d="M5 9.5h12.5l-3-3M19 14.5H6.5l3 3"/>'};
+function qpgIc(k,c,w){
+ return '<svg class="oi" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round">'+QPG_IC[k]+'</svg>';}
+/* the two sound buttons say what they are and whether this device can play them */
+function qpgModeTip(which){
+ var on=which==='voice'?relVoiceWanted():relToneOn(), can=which==='voice'?stVoiceCan():stToneCan();
+ var name=which==='voice'?'Audiobook':'Binaural';
+ var what=which==='voice'?'Every line is read aloud in a voice.':'A tone under the session that follows the patterns your words reach.';
+ return name+'. '+(on?'On. ':'Off. ')+what+(can?'':' This device cannot play it.');}
+function qpgSync(){
+ var h=document.getElementById('quickpg'); if(!h)return;
+ [['qpg-audio','voice'],['qpg-bin','tone']].forEach(function(m){
+  var b=document.getElementById(m[0]); if(!b)return;
+  var on=m[1]==='voice'?relVoiceWanted():relToneOn(), can=m[1]==='voice'?stVoiceCan():stToneCan();
+  b.setAttribute('aria-pressed',String(!!on)); b.classList.toggle('dim',!can);
+  b.title=qpgModeTip(m[1]);});
+ var i=Math.max(0,REL_DOSES.indexOf(RUN.dose)), sl=document.getElementById('qpg-sl'), v=document.getElementById('qpg-pv');
+ if(sl){sl.setAttribute('aria-valuenow',String(REL_DOSES[i])); sl.style.setProperty('--qp',String(i/(REL_DOSES.length-1)));}
+ if(v)v.textContent=String(REL_DOSES[i]);}
+function qpgDose(i){
+ i=Math.max(0,Math.min(REL_DOSES.length-1,i)); RUN.dose=REL_DOSES[i]; qpgSync();}
+/* the addresses a press releases: the ones the words reach, and where the
+   words name none (a feeling in the body, with no pattern word in it), the
+   heaviest addresses on this record by their own charge, the order every
+   door sorts by (relRerunPick). Never an empty plan from a sentence. */
+function qpgIds(text){
+ var f=qrFoundFromText(text).map(function(n){return n.i;});
+ if(f.length)return f;
+ return Object.keys(BY).map(function(k){return BY[k];}).filter(function(n){return n&&n.cf&&n.sq>0;})
+  .sort(function(a,b){return b.sq-a.sq;}).slice(0,3).map(function(n){return n.i;});}
+function qpgGenerate(){
+ var box=document.getElementById('qpg-text'); if(!box)return;
+ QPG.text=box.value;
+ var t=qrPlain(box.value,1200);
+ if(!t){status(qrStartSay('input'),'fail'); box.focus(); return;}
+ if(typeof srcSafe==='function'&&(srcSafe(t)||srcSafe(t.normalize('NFKC')))){
+  status(qrStartSay('safety-route'),'fail'); return;}
+ var ids=qpgIds(t);
+ if(!ids.length){status('Nothing on this record is open to release yet.','fail'); return;}
+ if(typeof sfx==='function')sfx('tap');
+ if(typeof showOnly==='function'&&showOnly()){
+  /* A WORKED EXAMPLE SHOWS THE POP-UP AND RUNS NOTHING (the 16 October
+     ruling): the ready screen is drawn for it, and Begin asks qrGoReady
+     again, which refuses in words. */
+  if(QR_JOURNEY)qrJourneyClose();
+  relPick(ids,{quickLimit:qrPanelLimit()});
+  if(!RUN.open)return;
+  RUN.qrReady=Object.freeze({text:t,ids:ids.slice(),limit:undefined,going:false});
+  relRender();
+ } else if(!qrReady(box.value,ids))return;
+ /* the press is over: focus goes to Begin, so no hint from this button stays up over the pop-up */
+ var go=document.getElementById('relqrgo'); if(go)go.focus();}
+function qpgRender(){
+ var h=document.getElementById('quickpg'); if(!h)return;
+ if(!h.firstChild){
+  h.innerHTML='<div class="qpg-col">'
+   +'<h1 class="qpg-t">'+QPG_BOLT+'<span>Quick Release</span></h1>'
+   +'<textarea class="qpg-box" id="qpg-text" maxlength="1200" placeholder="Describe what is troubling you." aria-label="What is troubling you"></textarea>'
+   +'<div class="qpg-modes">'
+   +'<button type="button" class="qpg-bw" id="qpg-audio" aria-pressed="true">'+qpgIc('book','currentColor',1.8)+'Audiobook</button>'
+   +'<button type="button" class="qpg-bw" id="qpg-bin" aria-pressed="true">'+qpgIc('tone','currentColor',1.8)+'Binaural</button></div>'
+   +'<div class="qpg-lab" title="Patterns. How many times each line is said. It snaps to 25, 50 or 100.">'+qpgIc('pat','#2F6E92',1.8)+'<span>Patterns</span><b class="qpg-v" id="qpg-pv">100</b></div>'
+   +'<div class="qpg-sl" id="qpg-sl" role="slider" tabindex="0" aria-label="Patterns. It snaps to 25, 50 or 100." aria-valuemin="25" aria-valuemax="100" aria-valuenow="100" title="Patterns. It snaps to 25, 50 or 100.">'
+   +'<i class="qpg-rail"></i><i class="qpg-fill"></i><i class="qpg-hash" style="left:7px"></i><i class="qpg-hash" style="left:279px"></i><i class="qpg-hash on" style="left:551px"></i><i class="qpg-thumb"></i></div>'
+   +'<button type="button" class="qpg-go" id="qpg-go">Generate session<span aria-hidden="true">\u2192</span></button></div>';
+  var box=h.querySelector('#qpg-text'); box.value=QPG.text||'';
+  box.oninput=function(){QPG.text=this.value;};
+  box.onkeydown=function(ev){if(ev.key==='Enter'&&(ev.metaKey||ev.ctrlKey)){ev.preventDefault();qpgGenerate();}};
+  h.querySelector('#qpg-go').onclick=qpgGenerate;
+  h.querySelector('#qpg-audio').onclick=function(){
+   if(!stVoiceCan()){status('This device cannot play the audiobook voice.','fail');return;}
+   relAudioSet('voice',!relVoiceWanted()); qpgSync();};
+  h.querySelector('#qpg-bin').onclick=function(){
+   if(!stToneCan()){status('This device cannot play the binaural tone.','fail');return;}
+   relAudioSet('tone',!relToneOn()); qpgSync();};
+  var sl=h.querySelector('#qpg-sl');
+  function at(ev){var r=sl.getBoundingClientRect(),k=r.width/560;
+   qpgDose(Math.round(((ev.clientX-r.left)/k-8)/272));}
+  sl.onpointerdown=function(ev){sl.setPointerCapture(ev.pointerId); sl._d=1; at(ev);};
+  sl.onpointermove=function(ev){if(sl._d)at(ev);};
+  sl.onpointerup=function(){sl._d=0;};
+  sl.onkeydown=function(ev){
+   var i=Math.max(0,REL_DOSES.indexOf(RUN.dose)), d=(ev.key==='ArrowRight'||ev.key==='ArrowUp')?1:(ev.key==='ArrowLeft'||ev.key==='ArrowDown')?-1:0;
+   if(d){ev.preventDefault(); qpgDose(i+d);}};}
+ /* BINAURAL STARTS ON, as drawn: the first time a record reaches this page the tone is
+    switched on, the same write the button makes, and the page notes it did (ui.qpgbin) so
+    a later choice, on or off, is never overwritten */
+ if(CURP&&(!CURP.ui||CURP.ui.qpgbin===undefined)&&stToneCan()){
+  /* a worked example saves nothing, and says so when asked to, so its default is held in memory only */
+  if(typeof showOnly==='function'&&showOnly()){if(!CURP.ui)CURP.ui={}; CURP.ui.tone=true; CURP.ui.qpgbin=true;}
+  else {relAudioSet('tone',true); uiSet('qpgbin',true);}}
+ qpgSync();}
+/* THE RELEASE POP-UP, the ready screen of a Quick Release run, drawn from the
+   approved comp. relRender calls it where it used to draw the full screen
+   ready page; the ids (relx, relqrgo) are the ones release.js already binds,
+   so Close and Begin are the same two calls as before. Every figure on it is
+   read off the run: the first name, the typed words, the planned session's
+   length with its rest, the steps. */
+function qrPopHtml(rq){
+ var nm=String((typeof CURP!=='undefined'&&CURP&&CURP.name)||'').split(/[,\s]/)[0];
+ /* the starting profile is named You, which is not a name to greet */
+ if(nm==='You')nm='';
+ var k=relStepNow(), n=REL_STEPS.length, sp=30, pad=15, w=pad*2+sp*(n-1), d='';
+ d+='<line x1="'+pad+'" y1="14" x2="'+(w-pad)+'" y2="14" stroke="#6F675F" stroke-opacity=".18"/>';
+ REL_STEPS.forEach(function(s,i){var x=pad+sp*i;
+  d+=i===k?'<circle cx="'+x+'" cy="14" r="5.6" fill="#2F6E92"><title>'+esc(s)+'</title></circle>'
+   :'<circle cx="'+x+'" cy="14" r="3.4" fill="#FFFFFF" stroke="#6F675F" stroke-opacity=".5"><title>'+esc(s)+'</title></circle>';});
+ var rows=[['seat','Find a place calm and quiet.'],
+  ['body','Keep your awareness inside your body to feel what your body\u2019s telling you.'],
+  ['say','Say each line lightly or think it through, but follow along.']];
+ if(relRestOn())rows.push(['rest','Then rest for '+Math.round(REL_SETTLE_S/60)+' minutes as the tension continues to release on its own.']);
+ var tk='', i, a, c, s, big, tm=relMMSS(relSecFrom(null));
+ for(i=0;i<60;i++){a=i*Math.PI/30; c=Math.cos(a); s=Math.sin(a); big=i%5===0;
+  tk+='<line x1="'+(60+52*s).toFixed(2)+'" y1="'+(60-52*c).toFixed(2)+'" x2="'+(60+(big?59:55.5)*s).toFixed(2)+'" y2="'+(60-(big?59:55.5)*c).toFixed(2)
+   +'" stroke="#1B1714" stroke-opacity="'+(big?.38:.18)+'"/>';}
+ return '<div class="qpop-card" role="dialog" aria-label="Release">'
+  +'<div class="qpop-h">Release</div>'
+  +'<div class="qpop-dots" role="img" aria-label="Step '+(k+1)+' of '+n+', '+esc(REL_STEPS[k])+'"><svg width="'+w+'" height="28" viewBox="0 0 '+w+' 28" stroke-width="1">'+d+'</svg></div>'
+  +'<button type="button" class="qpop-rb qpop-bk" id="relqbook" title="Bookmark. It marks a line while the session runs." aria-label="Bookmark"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h10v17l-5-4-5 4z"/></svg></button>'
+  +'<button type="button" class="qpop-rb qpop-x" id="relx" title="Close. Nothing is started or charged." aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.7 8.7l6.6 6.6M15.3 8.7l-6.6 6.6"/></svg></button>'
+  +'<div class="qpop-hello">Hello'+(nm?', '+esc(nm):'')+'.</div>'
+  +'<div class="qpop-lead">You\u2019re releasing</div>'
+  +'<div class="qpop-subj" title="'+esc(rq.text)+'"><span>\u201C'+esc(rq.text)+'\u201D</span></div>'
+  +'<ol class="qpop-rows">'+rows.map(function(r){
+    return '<li><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="#1B1714" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'+REL_READY_IC[r[0]]+'</svg><span>'+esc(r[1])+'</span></li>';}).join('')+'</ol>'
+  +'<div class="qpop-ring"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true" stroke-width="1"><circle cx="60" cy="60" r="48" fill="none" stroke="rgba(27,23,20,.10)" stroke-width="3"/>'+tk+'</svg><b'+(tm.length>5?' class="long"':'')+'>'+tm+'</b></div>'
+  +'<button type="button" class="qpop-go" id="relqrgo"'+(rq.going?' disabled':'')+'>'+(rq.going?'Starting':'Begin')+'</button></div>';}
