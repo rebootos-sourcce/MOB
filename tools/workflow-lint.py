@@ -233,6 +233,9 @@ BROWSER = {
 # November (tests/psychepanel.js). Report only until three green runs.
     'psychepanel': ('node tests/psychepanel.js', 20),
     'talksilence': ('node tests/talksilence.js', 20),
+# a say-back line never reaches the voice server, ruling 262, 19 December
+# (tests/voicesayback.js).
+    'voicesayback': ('node tests/voicesayback.js', 20),
 # a control whose menu is open has no tooltip, 18 November
 # (tests/menutip.js). Report only until three green runs.
     'menutip': ('node tests/menutip.js', 20),

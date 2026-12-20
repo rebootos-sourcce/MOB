@@ -137,6 +137,18 @@ async function open(browser, opt) {
       if (String(v || '').trim()) window.__nodAt = performance.now();
       if (!delay) return say.apply(this, arguments);
       const args = arguments; setTimeout(() => say.apply(window, args), delay); return true; };
+    /* 20 December: PR #375 sends the acknowledgement ahead of the commit
+       (srcNodSay, then srcTurnCommit, ui/storyui.js), so srcNodSay's entry
+       stopped being the turn landed and the commit's own time moved inside
+       this budget: on CI the first turn read 307 ms after "landing" and 4 ms
+       of landing, while from the result it was 311 against main's 317. The
+       turn lands when the commit returns, as the paragraph above says, so
+       that moment is the mark whenever it comes after srcNodSay's. */
+    const commit = srcTurnCommit;
+    window.srcTurnCommit = function (v) {
+      const out = commit.apply(this, arguments);
+      if (String(v || '').trim() && window.__nodAt != null) window.__nodAt = Math.max(window.__nodAt, performance.now());
+      return out; };
   }, +process.env.TALKACK_ACK_DELAY || 0);
   await p.waitForTimeout(300);
   return p;

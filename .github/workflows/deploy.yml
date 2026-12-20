@@ -289,6 +289,13 @@ jobs:
       # adapter, and the sufficiency words on the CQ ring. Node only.
       - name: CQX, SeekQ, the trace proposal and the ring's sufficiency words
         run: node tests/cqx.js 2>&1 | tee "$RUNNER_TEMP/gates/cqx.log"
+      # 20 December, his words: "Whatever you have selected is the parent,
+      # and it does all the children down." engine/cascade.js, the one
+      # children function for every level, held to the root, down only and
+      # heaviest first over the roster, after failing today's upward chain on
+      # 3rd Eye first. Node only, against the engine just built.
+      - name: the cascade, parent to child only
+        run: node tests/cascade.js 2>&1 | tee "$RUNNER_TEMP/gates/cascade.log"
       # Stage 5 of the Source AI Companion plan, 4 December: one check on
       # every Source AI line (srcVetLine, engine/qcheck.js). Every known bad
       # line held by its own rule, every target line passed, every composed
@@ -296,6 +303,12 @@ jobs:
       # a model writing the words, so a red here blocks the release.
       - name: one check on every Source AI line
         run: node tests/srcline.js 2>&1 | tee "$RUNNER_TEMP/gates/srcline.log"
+      # RULING 262 PAUSED FOR THE MVP, 20 December: the privacy pages and the
+      # one switch on each side can never disagree. Reads the client switch,
+      # the Privacy page (source and built), PRIVACY-POLICY.md, the Consumer
+      # health data page and the in-app What is sent group. Node only.
+      - name: privacy pages match the switch
+        run: node tests/privacyswitch.js 2>&1 | tee "$RUNNER_TEMP/gates/privacyswitch.log"
       # Stage 7, 5 December: Source AI's written replies, the pure half
       # (engine/srcmodel.js). The name is taken out on the device in every way
       # a person writes it, which turns may leave, a yes to a named company,
@@ -522,6 +535,16 @@ jobs:
           # and an interim the recogniser never finalises lands after 1.5 s.
           # Real Chromium, stand-in server and recogniser, no live model.
           - { gate: talkack, timeout: 20, command: node tests/talkack.js }
+          # 20 December: a reply dropped because the person was still talking
+          # is not "could not speak that line" (tests/voicesayback.js); a 5xx
+          # is asked once more quietly, and a real failure names its cause.
+          # Real Chromium, stand-in server and recogniser, no live voice.
+          # The same file also holds the 19 December rule (PR #375, ruling
+          # 262): a say-back line never reaches the voice server, it is spoken
+          # by the device's own voice, and only fixed lines with nothing of the
+          # person go out. One file, one gate, blocking, so it sits here and
+          # not in gates-report where that branch first put it.
+          - { gate: voicesayback, timeout: 20, command: node tests/voicesayback.js }
           # Source AI R04 P0-02/03/08, 12 December: the turn latency
           # baseline (typed and spoken, cold and warm), the animation on
           # and off A/B, and a counted reason for every line the voice did
@@ -1160,8 +1183,9 @@ jobs:
         run: npm install --no-audit --no-fund --no-save typescript@5.9.3
       # tools/pack.js writes the packed file's gzip with zopfli, which searches
       # harder for the same deflate stream: about 4.5 percent smaller, and the
-      # difference between the shipped file being under the owner's 2,000,000
-      # byte ceiling and over it. Without it zlib writes the payload and the
+      # difference, on 6 December, between the shipped file being under the
+      # owner's 2,000,000 byte ceiling and over it (raised to 4,000,000 on 20
+      # December, tools/products.js). Without it zlib writes the payload and the
       # pack says so on stderr; tools/products.js holds the committed file.
       - name: install zopfli for the packed download's gzip
         if: inputs.rollback_ref != '' || steps.order.outputs.publish == 'true'

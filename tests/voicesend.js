@@ -27,6 +27,11 @@
                a history grant to the voice
      SCREEN    the name is still on screen: srcSayNow still greets by name
 
+   PAUSED 20 December: the owner paused ruling 262 for the MVP. The name stays
+   out of the voice in both states, and the earlier-entry sentence is the one
+   thing the pause lets through; HISTORY below holds the ruling with the page's
+   switch off and the pause as shipped, so no assertion is gone.
+
    The name is a made up one no line of the product could hold by accident,
    and so is the earlier entry's word, so a hit is a leak and nothing else.
 
@@ -98,18 +103,39 @@ const leak = t => new RegExp(NAME + '|' + LAST + '|' + EARLIER, 'i').test(String
   g('SCREEN · the name stays on the device');
   ok(new RegExp('^Hey, ' + NAME + '\\.').test(screen), 'srcSayNow still greets by name on screen: ' + JSON.stringify(screen));
 
-  g('HISTORY · a reply built on earlier entries');
-  const own = await pg.evaluate(w => {
+  /* RULING 262 PAUSED FOR THE MVP, 20 December (the owner: "Get rid of the
+     private. Can you put that privacy ruling on pause for right now?"). The
+     earlier-entry sentence is the one thing the pause lets the voice say: the
+     page ships with SRC_TALK_MODEL_ENABLED on and srcVoiceOwn then says the
+     reply whole. Held below by flipping the page's switch off, so the ruling's
+     own assertions still run, unchanged, and a PAUSED block holds the shipped
+     state. The NAME is not part of the pause and stays out of every body in
+     both states: the SEAM, OPENER and EVERY BODY sections above and below are
+     untouched and run on the page as shipped. */
+  g('HISTORY · a reply built on earlier entries, the ruling held (switch off in the page)');
+  const ownOf = () => pg.evaluate(w => {
     const joined = 'Go for it. I\u2019m listening. Your ' + w + ' came up in other entries, too.';
     return {
+      on: SRC_TALK_MODEL_ENABLED,
+      joined,
       plain: srcVoiceOwn({ q: 'Go for it. I\u2019m listening.' }),
-      joined: srcVoiceOwn({ q: joined, historyGrant: {}, withoutHistory: 'Go for it. I\u2019m listening.' }),
+      said: srcVoiceOwn({ q: joined, historyGrant: {}, withoutHistory: 'Go for it. I\u2019m listening.' }),
       bare: srcVoiceOwn({ q: joined, historyGrant: {} })
     };
   }, EARLIER);
+  const shipped = await pg.evaluate(() => SRC_TALK_MODEL_ENABLED);
+  await pg.evaluate(() => { SRC_TALK_MODEL_ENABLED = false; });
+  const own = await ownOf();
   ok(own.plain === 'Go for it. I\u2019m listening.', 'a reply with no grant is said as it stands');
-  ok(own.joined === 'Go for it. I\u2019m listening.' && !leak(own.joined), 'a reply joined to an earlier entry is said without it');
+  ok(own.said === 'Go for it. I\u2019m listening.' && !leak(own.said), 'a reply joined to an earlier entry is said without it');
   ok(own.bare === '', 'a reply with a grant and no line without it is not said at all');
+  await pg.evaluate(v => { SRC_TALK_MODEL_ENABLED = v; }, shipped);
+  g('HISTORY · the same, paused for the MVP (the switch as shipped)');
+  ok(shipped === true, 'the page ships with the one switch on');
+  const paused = await ownOf();
+  ok(paused.said === paused.joined, 'paused: a reply joined to an earlier entry is said whole, the voice says what the screen shows');
+  ok(paused.bare === paused.joined, 'paused: a reply with a grant and no line without it is said whole too');
+  ok(paused.plain === 'Go for it. I\u2019m listening.', 'paused: a reply with no grant is said as it stands');
   const html = fs.readFileSync(SRC, 'utf8');
   const calls = (html.match(/stSrcSpeak\([^;]*?\{[^}]*historyGrant\s*:/g) || []);
   ok(/function srcVoiceOwn/.test(html) && calls.length === 0,

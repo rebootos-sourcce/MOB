@@ -101,6 +101,15 @@ async function open(browser, state, cx) {
   const p = await cx.newPage();
   p.errs = []; p.on('pageerror', e => p.errs.push(String(e && e.message || e)));
   await p.goto(FILE, { waitUntil: 'load' }); await booted(p);
+  /* RULING 262 IS HELD IN THIS FILE'S PAGES BY DEFAULT, PAUSED IN THE ONE NAMED
+     st.paused. The owner paused the ruling for the MVP on 20 December (the one
+     switch, SRC_TALK_MODEL_ENABLED in engine/srcmodel.js, ships on), but every
+     section here but PAUSED was written against the held ruling and still
+     says something true about it: nothing asks, nothing leaves with no yes
+     set inside the page, OpenAI is never a yes. So the page's switch is set
+     to false for those, in the page, before the first turn; the PAUSED section
+     leaves it as shipped and holds the paused state. Nothing is deleted. */
+  if (!state.paused) await p.evaluate(() => { SRC_TALK_MODEL_ENABLED = false; });
   await p.evaluate(() => {
     /* the person, with a name to take out; not saved, so nothing is written */
     CURP.name = 'Lance Powell'; CURP.who = CURP.who || {}; CURP.who.first = 'Lance'; CURP.who.last = 'Powell';
@@ -268,6 +277,38 @@ const door = p => p.evaluate(sel => document.querySelectorAll(sel).length, DOOR)
     ok(posts(st).length === 0, 'not one turn goes to OpenAI: ' + posts(st).length);
     const r = await lastSrc(p);
     ok(r && r.q && !r.mt, 'and Source AI answers in the app\'s own line: ' + JSON.stringify(r));
+    ok(p.errs.length === 0, 'no page errors: ' + p.errs.join(' | '));
+    await p.cx.close();
+  }
+
+  /* RULING 262 PAUSED FOR THE MVP, 20 December, the switch as shipped. The
+     owner: "Get rid of the private. Can you put that privacy ruling on pause
+     for right now?" Everything above this section still holds the ruling and
+     is kept, run with the page's switch set false. This one runs the page as
+     it ships: the server says on and names OpenAI, no question and no switch
+     is on any screen, and the turn goes, with the name taken out, the last
+     few lines beside it and nothing of the person's other entries. */
+  console.log('\n=== PAUSED: the page as shipped sends, with no question and no switch (ruling 262 paused) ===');
+  {
+    const st = { on: true, by: 'OpenAI', paused: true, reply: { status: 200, body: { line: MODEL_LINE, left: 41 } } };
+    const p = await open(browser, st);
+    ok(await p.evaluate(() => SRC_TALK_MODEL_ENABLED === true), 'the page ships with the one switch on');
+    await turn(p, 'My jaw was tight all morning.');
+    await turn(p, 'Lance said it is still tight now.', 800);
+    ok(await p.evaluate(() => SRC_MODEL.on === true && SRC_MODEL.by === 'OpenAI'), 'the server named OpenAI');
+    ok(await p.evaluate(() => srcModelConsentNow() === 'yes' && srcModelConsentSession(srcModelStored(), SRC_MODEL.by) === true), 'a standing yes, for the turn and the last few lines, with nothing pressed');
+    ok(await door(p) === 0, 'and no question, no switch and no second grant on the page: ' + (await door(p)));
+    ok(posts(st).length > 0, 'a turn goes to the route: ' + posts(st).length);
+    const sent = posts(st).map(x => JSON.stringify(x.body)).join(' ');
+    ok(!/Lance|Powell/.test(sent), 'the name is taken out of everything that leaves: ' + sent.slice(0, 200));
+    ok(posts(st).every(x => !x.auth), 'no sign in key travels with it');
+    const r = await lastSrc(p);
+    ok(r && (r.mt || r.mq), 'the reply is the written one, through the same door: ' + JSON.stringify(r));
+    /* the safety line is never sent, paused or not */
+    const before = posts(st).length;
+    await p.evaluate(() => srcTurnCommit('I want to kill myself.'));
+    await p.waitForTimeout(900);
+    ok(posts(st).length === before, 'a turn said while the app shows crisis help is never sent: ' + (posts(st).length - before));
     ok(p.errs.length === 0, 'no page errors: ' + p.errs.join(' | '));
     await p.cx.close();
   }
@@ -747,11 +788,17 @@ const door = p => p.evaluate(sel => document.querySelectorAll(sel).length, DOOR)
         SRC_CHAT=[{w:'src',q:line}];
         let r=await srcVoiceRequest(line,'peer',()=>allow,{q:line},{},ctl);
         out.push(calls.length===1&&calls[0][0]==='stream'&&r.ok&&typeof r.keep==='function');
-        /* a cold capability never waits: buffered at once, a probe starts for the next line */
+        /* a cold capability never waits on a probe: since 19 December (the
+           owner's speed item 2) it tries the stream first, and a refusal the
+           server makes before it charges falls back to the full file at once
+           and turns streaming off for the visit */
         warm=false;calls=[];probes=0;
+        const streamOk=authVoiceStream;
+        authVoiceStream=async(t,s)=>{calls.push(['stream',t,s]);return {ok:false,status:503};};
         const line2='I hear you.';SRC_CHAT=[{w:'src',q:line2}];
         r=await srcVoiceRequest(line2,'peer_brief',()=>allow,{q:line2},{},ctl);
-        out.push(calls.length===1&&calls[0][0]==='buffer'&&probes===1);
+        authVoiceStream=streamOk;
+        out.push(calls.length===2&&calls[0][0]==='stream'&&calls[1][0]==='buffer'&&probes===0&&r.ok);
         /* the same line again in this visit: no request, the kept audio */
         calls=[];r=await srcVoiceRequest(line2,'peer_brief',()=>allow,{q:line2},{},ctl);
         out.push(calls.length===0&&r.ok&&r.kept===true&&r.blob instanceof Blob);
@@ -792,7 +839,7 @@ const door = p => p.evaluate(sel => document.querySelectorAll(sel).length, DOOR)
         return out;
       }finally{authVoiceStreamReady=old.ready;authVoiceStreamCached=old.cached;authVoiceStream=old.stream;authVoice=old.voice;SRC_CHAT=old.chat;if(typeof srcVoiceKeepClear==='function')srcVoiceKeepClear();}
     });
-    const names=['a device move streams when the capability is warm','a cold capability goes buffered at once and warms the next line','a repeat in the same visit sends no request','a completed stream is kept for the next repeat','the safety line is never kept or read from the kept audio','a history line is never kept','a stale turn gets nothing, kept audio included','a line that is not the row\'s own stays buffered','the stream pump hands back the whole line on completion','the kept audio is bounded'];
+    const names=['a device move streams when the capability is warm','a cold capability tries the stream and falls back to the full file at once','a repeat in the same visit sends no request','a completed stream is kept for the next repeat','the safety line is never kept or read from the kept audio','a history line is never kept','a stale turn gets nothing, kept audio included','a line that is not the row\'s own stays buffered','the stream pump hands back the whole line on completion','the kept audio is bounded'];
     names.forEach((name,i)=>ok(q[i],name));
     ok(p.errs.length===0,'device line speed test has no page error: '+p.errs.join(' | '));
     await p.cx.close();
@@ -1116,6 +1163,43 @@ const door = p => p.evaluate(sel => document.querySelectorAll(sel).length, DOOR)
     await q.cx.close();
   }
 
+  /* 20 December, live readback on main bd139c7 with replies on: on a cold page
+     the first turn, typed or spoken, took the fixed device line, because the
+     capability check was asked by the send itself, after the send had been
+     decided, and, while it was out,
+     the standing yes of the pause could not be built (srcModelDefaultGrant
+     needs the company the check names), so the turn was not let wait for it.
+     The check is held here until the test lets it go, so the turn is decided
+     while it is out. Fails on the page from before this date: the turn is
+     answered from the device and the written reply never asked for. */
+  console.log('\n=== COLD PAGE: the first turn waits briefly for the capability check, never the fixed line ===');
+  {
+    const caps={version:2,apiRevision:'talk-capabilities-1',v1:{state:'ready'},v2:{state:'ready'},identityVersion:'source-identity-1',conversationRevision:'conversation-recovery-1',provider:'Anthropic',model:'mock-model'};
+    const WRIT='I cannot tell why that happened.';
+    const st={on:true,recovery:true,paused:true,probe:{status:200,body:caps},reply:{status:200,body:{version:2,identityVersion:'source-identity-1',conversationRevision:'conversation-recovery-1',requestId:'550e8400-e29b-41d4-a716-446655440000',text:WRIT,act:'question',left:41}}};
+    const cx=await browser.newContext({viewport:{width:1600,height:1000}});
+    await serve(cx,st); cx.__served=true;
+    /* registered after serve, so it runs first; it counts the check and, while
+       held, keeps it out until the test lets it go, then hands on to serve */
+    let asked=0, hold=null;
+    await cx.route(/\/v2\/talk\/capabilities$/,async route=>{if(route.request().method()==='GET')asked++;if(hold)await hold;return route.fallback();});
+    const p=await cx.newPage(); p.errs=[]; p.on('pageerror',e=>p.errs.push(String(e&&e.message||e)));
+    await p.goto(FILE,{waitUntil:'load'}); await booted(p);
+    ok(asked===0,'nothing is asked of the server while nobody has typed or pressed anything (design.js gate 7): '+asked);
+    /* the first turn of the visit, typed, while the check it starts is held */
+    let release; hold=new Promise(r=>{release=r;});
+    const held=await p.evaluate(()=>{setTab(TAB.STORY);render();if(!STV.typed)stType();
+      const pre={asking:SRC_MODEL.asking,state:SRC_MODEL.state};
+      srcTurnCommit('Why did that happen?');const r=SRC_CHAT[SRC_CHAT.length-1];return {ok:!!(r&&r.w==='src'&&r.mStartup&&r.mp),pre,row:r&&{w:r.w,q:r.q,mStartup:!!r.mStartup,mp:!!r.mp}};});
+    await p.waitForTimeout(120); release();
+    ok(held.ok&&asked===1,'the first turn asks the check and waits for it, a short bounded time, instead of taking the fixed line: '+JSON.stringify(held)+', asked '+asked);
+    await p.waitForFunction(()=>!SRC_MODEL.asking&&!SRC_CHAT.some(r=>r.mp),null,{timeout:8000}).catch(()=>{});
+    const last=await lastSrc(p);
+    ok(posts(st).length===1&&last&&last.mq===WRIT,'and the first turn on a cold page is the written reply, not the fixed line: '+JSON.stringify({posts:posts(st).length,last}));
+    ok(p.errs.length===0,'no page errors: '+p.errs.join(' | '));
+    await cx.close();
+  }
+
   console.log('\n=== Voice capability freshness and response ordering ===');
   {
     const p=await open(browser,{on:false});
@@ -1149,7 +1233,11 @@ const door = p => p.evaluate(sel => document.querySelectorAll(sel).length, DOOR)
         AUTH_API=old.base;
         const controller=new AbortController(),aborted=authVoiceStreamReady(controller.signal);
         controller.abort();queue.shift().resolve(yes);checks.push(await aborted===false&&VOICE_STREAM_CAP===null);
+        /* 19 December (the owner's speed item 2): a yes is remembered for the
+           visit, so an old yes answers with no request; an old no is asked again */
         VOICE_STREAM_CAP={base:AUTH_API,at:now-60000,ready:true};
+        checks.push(await authVoiceStreamReady()===true&&queue.length===0);
+        VOICE_STREAM_CAP={base:AUTH_API,at:now-60000,ready:false};
         const expired=authVoiceStreamReady();checks.push(queue.length===1);
         queue.shift().resolve(no);checks.push(await expired===false);
         return checks;
@@ -1157,9 +1245,9 @@ const door = p => p.evaluate(sel => document.querySelectorAll(sel).length, DOOR)
         authCall=old.call;authVoiceStreamSupported=old.supported;Date.now=old.now;VOICE_STREAM_CAP=old.cache;AUTH_API=old.base;
       }
     });
-    ok(result.length===13&&result.slice(0,3).every(Boolean),'future-dated capability cache must not be reused');
+    ok(result.length===14&&result.slice(0,3).every(Boolean),'future-dated capability cache must not be reused');
     ok(result.slice(3,9).every(Boolean),'out-of-order capability replies cannot overwrite the newest readiness');
-    ok(result.slice(9).every(Boolean)&&p.errs.length===0,'changed base, cancellation and TTL expiration remain guarded');
+    ok(result.slice(9).every(Boolean)&&p.errs.length===0,'changed base, cancellation and an old no remain guarded, and a yes lasts the visit');
     await p.cx.close();
   }
 

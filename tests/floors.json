@@ -1,5 +1,8 @@
 {
   "about": [
+    "Raised 20 December: srcmodel 213 to 230 and srcmodelpage 273 to 288, ruling 262 paused for the MVP: each held assertion is kept and run with the switch passed off, and a paused block sits beside it (srcmodel 17 more, srcmodelpage 15 more, the PAUSED section). Both read off CI's own logs on this branch, 230 passed, 0 failed and 288 passed, 0 failed.",
+    "Raised 20 December: voicesend 13 to 17, ruling 262 paused for the MVP (tests/voicesend.js): the HISTORY section now runs the held ruling with the page's switch off and a paused block beside it, four checks more, read off a green run, 17 passed, 0 failed, and off CI's own log.",
+    "Added 20 December: privacyswitch 29, for tests/privacyswitch.js, ruling 262 paused for the MVP: the client switch, the server switch when its file is beside this repository, and the Privacy page, its built copy, PRIVACY-POLICY.md, the Consumer health data page and the in-app What is sent group must all say the same thing about what is sent to OpenAI. Read off a green local run, 29 passed, 0 failed.",
     "Lowered 19 December: collide 970 to 699, Field round 14 (rule 98, ruled 18 December): the six Laws of Action gates are off the Field's core, so the section that held each gate clear of the others for every persona at every depth has no gates to hold and asserts instead that none is drawn. Main ran 972 on 7611e91; the branch runs 699 with 0 failed, the 273 gone are that section's pairs.",
     "Raised 19 December: avstage3c 22 to 30, the site audit's Ritual findings: a Compass station on the Ritual page takes no day while shut or not taken on and says why (chalMarkRefusal, read by ritChalMark), the row's + takes it on first, a level climbed with no move in CQ names no point, and an old non-station challenge is a Past challenge row whose Stop takes it and its coherence off the record. Read off a local run on this change: 30 passed, 0 failed. Checked first against the build before: the shut station press marked a day.",
     "Added 19 December: voicesend 13, for tests/voicesend.js, ruling 262 carried to the voice: every body the page sends to the voice route is kept by a stand-in Worker and none may carry the person's name or a word of an earlier journal entry (ui/auth.js authVoiceText, engine/srcmodel.js srcVoiceStrip, ui/storyui.js srcVoiceOwn). Checked against main's 801988a build first: it fails SEAM and OPENER by name, the opener leaving as \"Hey, Zephyrine.\". Read off a local run on this change: 13 passed, 0 failed. Wired into deploy.yml's gates-browser matrix and tools/workflow-lint.py's BROWSER table in the same change.",
@@ -225,7 +228,8 @@
     "Added 11 December: auricfield 47, the wire-auric-field gate (tests/auricfield.js), the Avatar's and the Character page's painted aura held to auricField() (engine/charfield.js). 47 is the whole check count, read off every run (P plus F is 47 on main and on a build with the wiring simulated). On main at ac49c066 it reads 33 passed, 14 failed: the 14 are the wiring itself (AS1, AS2, and AV4 to AV6 and AC4 to AC6 at both widths). On a scratch build with auraOf reading auricField it reads 45 passed and only the two source checks red, since that simulation was never in the tree. It lands with or after the wiring PR, branch harmonic-wire-auric-field-11dec, never before it. Raised the same day, 47 to 53, after the wiring landed (688232f3f): two of the gate's own heuristics were wrong against the real build and are fixed, not loosened. AS2 now asks for one aura writer, since the real wiring calls auricField once in chData and hands the result to the scene through feed(); AK's control forces chData unread instead of coherence to nought, since the wiring retires coherence as the driver. AV8 and AC8 are new: Gordon painted with Rosa's field must paint as Rosa, Vitality's breath divided out. Read off runs: main at ac49c066 36 passed, 17 failed; main merged with 688232f3f 53 passed, 0 failed on three runs, engine 9372 passed, 0 failed.",
     "Added 11 December: torusaura 40, tests/torusaura.js (headless, gates-fast), the torus and aura physics in engine/charfield.js (branch torus-aura-physics-11dec, 69508486). Read off three clean runs on that branch, 40 passed, 0 failed each, and 40 passed, 0 failed again on a scratch merge with harmonic-wire-auric-field-11dec. On main at 62692eb8 (and at ac49c066 before it) it reads 10 passed, 4 failed (TF0, TF0b, AU1 and OS1, the last the wave travelling to the feet); the sections that need torusField do not run there, which this floor catches by count as well as by the red. Lands with or after the physics PR, never before it.",
     "Added 12 December: srcruntime 35, for tests/srcruntime.js (Source AI R04 P0-02, P0-03, P0-08): the turn latency baseline in typed, spoken, cold and warm cohorts through the product's own srcTimingSummary, the animation on and off A/B with requestAnimationFrame held in the off arm, and a counted reason for every line the voice did not say. Checked against the build before this branch first: 10 failed (typed turns filed nothing, the summary ignored its cohort, v1 replies counted as safety holds, the voice left no reason). Read off a clean local run: 35 passed, 0 failed. Wired into deploy.yml's gates-browser matrix and tools/workflow-lint.py's BROWSER table in the same change.",
-    "Added 12 December: chordfunc 22, tests/chordfunc.js (headless, gates-fast), chordOf(r)'s amplitude and tone half in engine/charfield.js (branch harmonic-chord-of-function). Read off clean local runs on that branch, 22 passed, 0 failed. Against main's engine.js at bc8453cb it fails before its first check, by name, the engine carrying no CHORD_MODE; with that guard set aside it throws on the first saboteur lookup, chordOf there carrying no sabs. That is the known bad case."
+    "Added 12 December: chordfunc 22, tests/chordfunc.js (headless, gates-fast), chordOf(r)'s amplitude and tone half in engine/charfield.js (branch harmonic-chord-of-function). Read off clean local runs on that branch, 22 passed, 0 failed. Against main's engine.js at bc8453cb it fails before its first check, by name, the engine carrying no CHORD_MODE; with that guard set aside it throws on the first saboteur lookup, chordOf there carrying no sabs. That is the known bad case.",
+    "Added 19 December: voicesayback 10, read off its first green run on claude/cq-speed (10 passed, 0 failed), and off the same file run on the main build before the rule, where it reads 3 failed: say-back lines and the named opener reached authVoice. Raised 10 to 35 on 20 December, read off the integration branch claude/eng-integration-1 (35 passed, 0 failed): the same file now also carries claude/say-fail-fix's TALKOVER, WELCOME, RETRY, TWICE, LONG and CAP checks."
   ],
   "expected_red_max": {
     "engine": 0,
@@ -284,7 +288,7 @@
     "srcruntime": 54,
     "srcorbcost": 14,
     "cohortlive": 25,
-    "voicesend": 13,
+    "voicesend": 17,
     "fieldwash": 18,
     "navpour": 50,
     "achievements": 39,
@@ -296,6 +300,7 @@
     "paywall": 495,
     "safepage": 104,
     "srcline": 191,
+    "privacyswitch": 29,
     "srclinepage": 25,
     "allowance": 86,
     "money": 71,
@@ -347,16 +352,17 @@
     "insharm": 40,
     "harmtonepage": 20,
     "talktest": 31,
-    "srcmodel": 213,
+    "srcmodel": 230,
     "srctalk2": 250,
-    "srcmodelpage": 273,
+    "srcmodelpage": 288,
     "cqai007live": 6,
     "cqai009": 14,
     "haptics": 27,
     "auricfield": 53,
     "torusaura": 40,
     "chordfunc": 22,
-    "sync": 29
+    "sync": 29,
+    "voicesayback": 35
   },
   "no_count": {
     "monitor": "all surfaces render"

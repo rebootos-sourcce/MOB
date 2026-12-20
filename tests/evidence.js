@@ -534,6 +534,20 @@ g('SK13 · what the microphone may hand in, three more acts, a short leash for v
  const M='You said “afraid”. My guess is it sits at the base of your spine.';
  ok(!srcEcho('Afraid, afraid, afraid.',M)&&!srcEcho('afraid afraid afraid afraid',M)&&srcEcho('afraid my guess is it sits',M)&&srcEcho('my guess is it sits at the base',M),
   'a word said over and over is not an echo of a line that said it once, and a real run of the line still is');
+ /* 20 December: the person's own words, said back to them by the line, are still theirs when they say them
+    again. Every device line restates the last turn, so "I wanted to say no" scored four of its five words
+    against "You wanted to say no, but you said yes." and was dropped as Source AI's voice, silently, inside
+    the window after she spoke. Fails on the srcEcho from before this date, which had no idea which of the
+    line's words were the person's. */
+ const S1='You wanted to say no, but you said yes.', T1='I wanted to say no but I said yes';
+ const S2='You felt frustrated about the inspection. When someone gets under your skin, how long does it take you to settle?', T2='I felt frustrated about the inspection';
+ ok(!srcEcho('I wanted to say no',S1,T1)&&!srcEcho('frustrated about the inspection',S2,T2)&&!srcEcho('the inspection',S2,T2)&&!srcEcho('wanted to say no',S1,T1),
+  'what the person said, said again after the line said it back, is the person and is never dropped as its echo');
+ /* and the protection it is there for stays: what the line added of its own, picked up by the microphone, is
+    still its echo, with the person's last turn known or not */
+ ok(srcEcho('how long does it take',S2,T2)&&srcEcho('when someone gets under your skin',S2,T2)&&srcEcho('you felt frustrated about the inspection',S2,T2)&&
+    srcEcho('you wanted to say no but you said yes',S1,T1)&&srcEcho('but you said yes',S1,T1)&&srcEcho('I wanted to say no',S1)&&srcEcho('frustrated about the inspection',S2),
+  'Source AI\'s own words, back through the microphone, are still its echo, and with no last turn known the rule is as before');
  /* three acts */
  ok(a('You keep repeating yourself.')==='complain'&&a('You already asked me that')==='complain'&&a('you just said that')==='complain'&&a('stop repeating')==='complain',
   'a complaint that it repeats is heard');
@@ -603,20 +617,8 @@ g('SK2d · Source AI asks whose a feeling is, only when it is unclear and materi
  let asked=0; CORPUS.forEach(x=>{const Lx=evLedger(x,[],{}); if(Lx.clarify){asked++; if(Object.values(Lx.claims).some(c=>c.mentions>0))F++;}});
  console.log('  story bank lines and pairs where Source AI would ask whose a feeling is: '+asked+' of '+CORPUS.length);}
 
-g('SK13b · the first response says the weight registered, in the house voice (29 November)');
-{const {srcAck,SRC_ACK}=E;
- const t='I was so afraid all night.', L=evLedger(t,[],{});
- ok(SRC_ACK.once==='You are carrying that.'&&SRC_ACK.again==='You are still carrying that.','the two lines, the team\'s pick');
- ok(srcAck({text:t,ledger:L},'root')===SRC_ACK.once,'a claim heard only in this entry is carried, and not said to be still carried, got '+JSON.stringify(srcAck({text:t,ledger:L},'root')));
- const Lr=evLedger(t,[{bands:{root:2}}],{});
- ok(Lr.claims.root.earlier>0&&srcAck({text:t,ledger:Lr},'root')===SRC_ACK.again,'heard here and in an earlier entry, "still" is true and is said');
- ['no','unsure'].forEach(v=>ok(srcAck({text:t,ledger:evLedger(t,[],{verdicts:[{seat:'root',v:v}]})},'root')==='','never after the person answered '+v));
- ok(srcAck({text:t,ledger:evLedger(t,[],{verdicts:[{seat:'root',v:'fix',fix:'it is grief'}]})},'root')==='','and never over a correction');
- ok(srcAck({text:t,ledger:L},'heart')===''&&srcAck({text:t,ledger:L},null)===''&&srcAck({text:'',ledger:evLedger('',[{bands:{root:2}}],{})},'root')==='',
-  'never about a claim with no words in this conversation, an inferred one included');
- ok(srcVetSay(SRC_ACK.once,{text:t,ledger:L},'root').ok&&srcVetSay(SRC_ACK.again,{text:t,ledger:Lr},'root').ok,'both pass the three points a said line answers to');
- let n=0; CORPUS.forEach(x=>{const Lx=evLedger(x,[],{}); Object.keys(Lx.claims).forEach(k=>{if(Lx.claims[k].mentions>0&&srcAck({text:x,ledger:Lx},k))n++;});});
- ok(n>0,'and it is said about real claims on the story bank, '+n);}
+g('SK13b · "You are carrying that." is gone, the owner\'s casual ruling of 19 December');
+{ok(typeof E.srcAck==='undefined'&&typeof E.SRC_ACK==='undefined','no line tells a person they are carrying something: a friend\'s noticing is never a claim about them');}
 
 g('SK1b · a correction\'s own words are kept with the entry, now the privacy words say so (29 November)');
 {const {evKept,EV_KEEP_FIX,blankProfile,saveProfile,validateProfile}=E;

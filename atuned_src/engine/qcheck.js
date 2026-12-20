@@ -421,31 +421,10 @@ function srcClarify(ctx){
  if(!row)return null;
  var lead='You said \u201c'+String(row.quote||row.text).trim()+'\u201d.', f=SRC_FAMILY[0];
  return srcVet({q:lead+' '+f.q, base:f.q, family:f.family, need:f.need, dim:f.dim, target:null},ctx);}
-/* THE FIRST RESPONSE SAYS THE WEIGHT REGISTERED, 29 November, TASKS.md SK13.
-   The package's anchor, 06_DIALOGUE_TDD.md, is "It sounds like you're still
-   carrying that." Two parts of it are this house's own and are kept:
-   carrying, the word the product already uses for a charge a person holds
-   ("the heaviest story still carrying", ui/avatarui.js), which is a
-   physical picture with mass in it, and the second person. Two parts are
-   not: "It sounds like" is a hedge in front of a fact the engine did read,
-   and E7 says confidence comes from the sentence stopping; and "still"
-   claims the weight has been there a while, which is true only when an
-   earlier entry is behind the claim (REPEATED, evSeamState). So:
-
-     once   You are carrying that.         a claim heard in this entry
-     again  You are still carrying that.   heard here and in an earlier one
-
-   The team's pick, open to the owner on the live build. Said once in a
-   conversation, after the person's own words are said back, never about a
-   claim they turned down, corrected or are not sure of, and only when it
-   passes the three points a said line answers to (srcVetSay). Returns the
-   line or ''. Pure. */
-var SRC_ACK={once:'You are carrying that.', again:'You are still carrying that.'};
-function srcAck(ctx,target){
- var L=ctx&&ctx.ledger, c=L&&L.claims&&target?L.claims[target]:null;
- if(!c||!(c.mentions>0)||['rejected','corrected','unknown'].indexOf(c.state)>=0)return '';
- var line=c.earlier>0?SRC_ACK.again:SRC_ACK.once;
- return srcVetSay(line,ctx,target).ok?line:'';}
+/* SRC_ACK AND srcAck, "You are carrying that." and "You are still carrying
+   that.", stood here from 29 November (TASKS.md SK13, a team's pick) and
+   are removed, 19 December: the owner's casual ruling of that day says what
+   a friend notices is never told to them as a claim about them. */
 /* A LINE THAT SAYS AND DOES NOT ASK, section 23's Mirror and Name. Three of
    the ten points are about any line Source AI says, not only a question: the
    quotes are the person's (3), nothing is diagnosed (6), and no claim is

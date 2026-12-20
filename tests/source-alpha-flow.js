@@ -99,8 +99,8 @@ async function main() {
     verify('equal', notes.historyDeclined, false);
     verify('equal', notes.allowedPick.ok, true);
     verify('deepEqual', notes.blockedPick, { ok: false, blocked: ['truth'] });
-    const history = page.locator('#srchistory');
-    await history.check();
+    /* the past entries yes moved to sign up and Settings, 19 December */
+    await page.evaluate(() => srcPastSet(true, true));
     await page.evaluate(() => stType());
     await page.evaluate(() => stMic());
     await page.waitForFunction(() => window.testRecognition?.active && !ST_HUSH && SRC_VOICE.endAt > 0);
@@ -125,13 +125,13 @@ async function main() {
       try {
         authVoice = () => { requests++; return new Promise(resolve => { pending = resolve; }); };
         const played = new Promise(resolve => stSrcSpeak(line, { historyGrant: grant, onEnd: resolve }));
-        document.getElementById('srchistory').click();
-        pending({ ok: true, blob: new Blob(['test audio']) });
+        srcPastSet(false, true);
+        if (pending) pending({ ok: true, blob: new Blob(['test audio']) });
         const oldPlayed = await played;
         const histories = SRC_CHAT.filter(row => row.historyGrant || (row.q || '').includes('confirmed this in an earlier entry'));
         const caption = document.getElementById('srcsay').textContent;
         const oldRead = srcHistoryEntries().length;
-        document.getElementById('srchistory').click();
+        srcPastSet(true, true);
         const retryPlayed = await new Promise(resolve => stSrcSpeak(line, { historyGrant: grant, onEnd: resolve }));
         return { oldPlayed, retryPlayed, requests, caption, rows: histories.length, oldRead,
           sameGrant: grant === SRC_HISTORY_GRANT };
@@ -251,7 +251,7 @@ async function main() {
       if (!STV.typed) stType();
     });
     await page.locator('#sttext').fill(checking);
-    await page.locator('#srchistory').check();
+    await page.evaluate(() => srcPastSet(true, true));
     await page.evaluate(() => {
       stType();
       document.getElementById('stapply').click();
