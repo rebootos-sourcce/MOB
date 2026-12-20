@@ -146,9 +146,11 @@ function loginCard(mail){
   +'<button type="button" class="login-forgot" id="loginforgot">Forgot your password?</button>'
   /* PAST ENTRIES, ASKED AT SIGN UP, 19 December, moved here from under the
      circle. Unticked by default: ruling 262, nothing earlier is used until
-     the person says yes. Saved on this device when the account is made
+     the person says yes. PAUSED 20 December (SRC_TALK_MODEL_ENABLED,
+     engine/srcmodel.js): the ruling is on pause for the MVP, so the box
+     starts ticked and a person's untick is still a no. Saved on this device when the account is made
      (loginSubmit), and changed later in Settings, Privacy. */
-  +(landed?'<label class="ob-dim"><input id="loginpast" type="checkbox"> Use my past entries to connect patterns</label>':'')
+  +(landed?'<label class="ob-dim"><input id="loginpast" type="checkbox"'+(SRC_TALK_MODEL_ENABLED?' checked':'')+'> Use my past entries to connect patterns</label>':'')
   +'</form>'
   +'<p class="login-msg" id="loginmsg"></p>'
   +(landed

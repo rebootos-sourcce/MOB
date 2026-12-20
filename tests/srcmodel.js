@@ -170,14 +170,29 @@ ok(srcModelConsent({c:'no',by:'Anthropic'},'OpenAI')==='no','a no became a quest
 ok(srcModelConsent({c:'maybe'},'Anthropic')==='','an unknown answer was read as one');
 ok(srcModelConsent('yes','Anthropic')==='','a bare string was read as a yes');
 /* RULING 262, 18 December: "They do not get the user's data... They don't
-   get even an option." A yes kept from before the switch came off, a yes
-   given to OpenAI by name, and every spelling the server could send, all
-   answer no, so no turn of a person's is ever sent to OpenAI. */
+   get even an option." (MOB PR #365). PAUSED 20 December by the owner for the
+   MVP, so the ruling is held here in BOTH states, none of it deleted: with
+   the one switch passed as false (SRC_TALK_MODEL_ENABLED, engine/srcmodel.js,
+   which the functions take as an optional last argument) every assertion the
+   ruling made still holds exactly as #365 wrote it; with the switch as
+   shipped, OpenAI by name is a standing yes with no question, the second
+   grant stands for the last few lines, and the person's other entries still
+   never ride. */
 {const oa={...scoped,by:'OpenAI'};
- ok(srcModelConsent(oa,'OpenAI')==='no','a stored yes to OpenAI is still read as a yes');
- ok(['openai','OPENAI','OpenAI ','Azure OpenAI'].every(b=>srcModelConsent({...scoped,by:b},b)==='no'),'a spelling of OpenAI is read as a yes');
- ok(srcModelConsent(null,'OpenAI')==='no','OpenAI named with nothing stored is a question rather than a no');
- ok(E.srcModelConsentSession({...oa,scopes:{utterance:true,session:true}},'OpenAI')===false,'the second grant stands for OpenAI');}
+ ok(srcModelConsent(oa,'OpenAI',false)==='no','ruling held: a stored yes to OpenAI is still read as a yes');
+ ok(['openai','OPENAI','OpenAI ','Azure OpenAI'].every(b=>srcModelConsent({...scoped,by:b},b,false)==='no'),'ruling held: a spelling of OpenAI is read as a yes');
+ ok(srcModelConsent(null,'OpenAI',false)==='no','ruling held: OpenAI named with nothing stored is a question rather than a no');
+ ok(E.srcModelConsentSession({...oa,scopes:{utterance:true,session:true}},'OpenAI',false)===false,'ruling held: the second grant stands for OpenAI');
+ ok(E.srcModelDefaultGrant('OpenAI',false)===null,'ruling held: no standing yes is made for OpenAI');
+ /* the paused state, the switch as shipped */
+ ok(E.SRC_TALK_MODEL_ENABLED===true,'the MVP ships with the one switch on');
+ const dg=E.srcModelDefaultGrant('OpenAI');
+ ok(dg&&dg.c==='yes'&&dg.v===2&&dg.by==='OpenAI'&&dg.scopes.utterance===true&&dg.scopes.session===true,'paused: a standing yes is made for the company the server names, for the turn and the last few lines');
+ ok(dg.scopes.localHistory===false&&dg.scopes.shareHistory===false,'paused: the person\'s other entries are never part of the standing yes');
+ ok(srcModelConsent(dg,'OpenAI')==='yes'&&E.srcModelConsentSession(dg,'OpenAI')===true,'paused: the standing yes reads as a yes and as a session yes');
+ ok(srcModelConsent(dg,'Anthropic')==='','paused: a changed company is not covered by the standing yes');
+ ok(E.srcModelDefaultGrant('')===null&&E.srcModelDefaultGrant(null)===null,'paused: no company named, no standing yes');
+ ok(srcModelConsent({c:'no',by:'OpenAI'},'OpenAI')==='no','paused: a stored no is still a no');}
 
 g('BUDGET');
 const m=srcModelMonth(Date.UTC(2026,11,5));

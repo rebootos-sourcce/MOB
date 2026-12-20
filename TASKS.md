@@ -70,6 +70,7 @@ His 20 December ruling, in the voice call: "That second one, let's put that in t
 - [ ] **PRV1-2, the speech recognition half.** Chrome's own speech recognition, which SEAQ's spoken answers would use, sends audio to Google. It is the same dependency and is solved with PRV1-1 or named as its own exception. `docs/design/avatar/AVATAR_HANDSHAKE.md` row M5 and section 4 make the spoken answers (ruling 44) wait on a speech path that satisfies ruling 262, so the Avatar's spoken half waits on this line.
 - [ ] **PRV1-3, merge PR 375.** Device voice for say-backs, past entries at sign-up and faster acknowledgement. Green and held; keeps say-back lines off the voice server. Merge it as part of the beta fix, not before the alpha.
 - [x] **PRV1-4, alpha disclosure line.** Ruled 20 Dec: no line. His words: "No, wait. No, I want to keep this frictionless." Nothing to build.
+- [x] **PRV1-5, ruling 262 paused for the MVP, 20 Dec.** His words: "Get rid of the private. Can you put that privacy ruling on pause for right now?" One switch each side, both on: `SRC_TALK_MODEL_ENABLED` (`atuned_src/engine/srcmodel.js`) and `TALK_MODEL_ENABLED` (Reboot-OS `src/talk.js`). Written replies by OpenAI flow again, and the Privacy page says so. **Undo for the beta:** set both to `false`, rebuild, and `tests/privacyswitch.js` then demands the pages say it is not sent, so restore the #365 text from git (`423d965da`) in the same change. PRV1-1 to PRV1-3 stay open and unchanged.
 
 ---
 

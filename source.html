@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4760 c1c5d49d8 2026-12-20 09:25"><head><meta charset="utf-8">
+<html lang="en" data-build="v4768 54e831d77 2026-12-20 09:53"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -53955,17 +53955,49 @@ function srcModelBudget(month,left){
    again. A no stays a no whoever is named: nobody is asked twice after
    saying no. The switch beside the conversation that changed it is gone,
    ruling 262, below. */
-/* OPENAI IS NEVER A YES, ruling 262, 18 December, the owner's words: "They
-   do not get the user's data... They don't get even an option." The door
-   that asked (SRC_MODEL_SAY.ask, the switch beside the conversation) is gone
-   from the page, but a yes given through it before today is still in some
-   browsers' stores, and the server names its company at run time (reboot-os
-   src/talk.js, TALK_PROVIDERS), so a door taken off a page is not the whole
-   of the promise. This is: whatever is stored, a turn is never a yes when
-   the company named is OpenAI. Answered as a no, so nothing asks again. */
+/* THE ONE SWITCH FOR RULING 262, PAUSED FOR THE MVP, 20 December. Ruling 262
+   (18 December, MOB PR #365): "They do not get the user's data... They don't
+   get even an option." The owner, 20 December, typed: "Get rid of the private.
+   Can you put that privacy ruling on pause for right now? I don't want that
+   fucking with my MVP. Anymore." So the ruling is PAUSED, not repealed, and
+   this is the only line on the device that pauses it. true: a written reply
+   is asked of the server's company (OpenAI today) with no question and no
+   switch on any screen, the last few lines of the conversation ride with the
+   turn (the session scope), and the voice is sent a line as it stands, the
+   name and the earlier-entry sentence included (authVoiceText in ui/auth.js,
+   srcVoiceOwn in ui/storyui.js). false: the ruling holds again as #365 left
+   it, srcModelConsent answers no for OpenAI whatever is stored, and the voice
+   strips the name and drops the earlier-entry sentence. What does not move
+   either way: srcModelStrip still takes the name, email, long numbers and
+   key shapes out of every turn before it leaves, a held line is never shown
+   or spoken (srcVetLine), and crisis help, a bare yes and a question about
+   Source AI itself never leave. The server has its own switch,
+   TALK_MODEL_ENABLED in reboot-os src/talk.js, and tests/privacyswitch.js
+   fails when either side disagrees with funnel/privacy.html. The functions
+   below take the switch as an optional last argument, defaulting to this
+   constant, so the held state is still tested headless: a gate passes false
+   and asserts the ruling as #365 wrote it. */
+var SRC_TALK_MODEL_ENABLED=true;
+/* The standing yes the paused ruling stands in for: the current turn and the
+   last few lines of this conversation, never the person's other entries
+   (localHistory and shareHistory stay false, they are the "use my past
+   entries" box's business and are not sent to a model). Null when the switch
+   is off or no company is named yet. */
+function srcModelDefaultGrant(by,enabled){
+ if(enabled===undefined)enabled=SRC_TALK_MODEL_ENABLED;
+ if(!enabled||!by)return null;
+ return {c:'yes',v:2,by:String(by),
+  scopes:{utterance:true,session:true,localHistory:false,shareHistory:false},at:'mvp-default'};}
+/* OPENAI IS NEVER A YES while the ruling stands (SRC_TALK_MODEL_ENABLED
+   false), ruling 262's own words above. The door that asked is gone from the
+   page, but a yes given through it before is still in some browsers' stores,
+   and the server names its company at run time (reboot-os src/talk.js,
+   TALK_PROVIDERS), so a door taken off a page is not the whole of the
+   promise. Answered as a no, so nothing asks again. */
 var SRC_MODEL_NEVER=/openai/i;
-function srcModelConsent(stored,by){
- if(SRC_MODEL_NEVER.test(String(by||'')))return 'no';
+function srcModelConsent(stored,by,enabled){
+ if(enabled===undefined)enabled=SRC_TALK_MODEL_ENABLED;
+ if(!enabled&&SRC_MODEL_NEVER.test(String(by||'')))return 'no';
  if(!stored||typeof stored!=='object')return '';
  if(stored.c==='no')return 'no';
  /* Version 2 grants only the current redacted utterance. Local earlier entries
@@ -53980,8 +54012,8 @@ function srcModelConsent(stored,by){
    (a session grant with no utterance grant is not a grant: revoking the
    first silently revokes the second too, never leaving a stale 'session' on
    its own). Answers true only on an unambiguous yes to both. */
-function srcModelConsentSession(stored,by){
- return srcModelConsent(stored,by)==='yes'&&!!stored&&!!stored.scopes&&stored.scopes.session===true;}
+function srcModelConsentSession(stored,by,enabled){
+ return srcModelConsent(stored,by,enabled)==='yes'&&!!stored&&!!stored.scopes&&stored.scopes.session===true;}
 
 /* A REPLY, OR NOT. Trimmed; the quotation marks a model sometimes wraps its
    answer in come off; a dash used as punctuation becomes a comma, since this
@@ -60489,7 +60521,7 @@ if(typeof module!=='undefined'&&module.exports){
                  SRC_MODEL_WORD_NAMES:SRC_MODEL_WORD_NAMES, SRC_MODEL_SAY:SRC_MODEL_SAY, srcModelNameParts:srcModelNameParts,
                  srcModelWho:srcModelWho, srcModelStrip:srcModelStrip, srcModelEligible:srcModelEligible,
                  srcModelMonth:srcModelMonth, srcModelCapped:srcModelCapped, srcModelBudget:srcModelBudget,
-                 srcModelConsent:srcModelConsent, srcModelConsentSession:srcModelConsentSession, srcModelTake:srcModelTake, srcModelDialogueLine:srcModelDialogueLine, srcModelFail:srcModelFail, SRC_MODEL_FAIL_WORDS:SRC_MODEL_FAIL_WORDS,
+                 srcModelConsent:srcModelConsent, srcModelDefaultGrant:srcModelDefaultGrant, SRC_TALK_MODEL_ENABLED:SRC_TALK_MODEL_ENABLED, srcModelConsentSession:srcModelConsentSession, srcModelTake:srcModelTake, srcModelDialogueLine:srcModelDialogueLine, srcModelFail:srcModelFail, SRC_MODEL_FAIL_WORDS:SRC_MODEL_FAIL_WORDS,
                  srcModelKind:srcModelKind, srcModelLead:srcModelLead, SRC_MODEL_SOCIAL:SRC_MODEL_SOCIAL,
                  srcModelAct:srcModelAct, srcTalkTurn:srcTalkTurn, srcTalkRecent:srcTalkRecent,
                  srcConversationRoute:srcConversationRoute, srcClaimsOf:srcClaimsOf, srcRecoveryEvidence:srcRecoveryEvidence, SRC_TALK_RECENT_MAX:SRC_TALK_RECENT_MAX,
@@ -88747,7 +88779,12 @@ function srcHistoryEntries(){
 var SRC_PAST_SESSION=null;
 function srcPastOn(){
  if(SRC_PAST_SESSION!==null)return SRC_PAST_SESSION;
- return (typeof devGet==='function'?devGet('pastok'):null)===true;}
+ /* RULING 262 PAUSED FOR THE MVP, 20 December (SRC_TALK_MODEL_ENABLED,
+    engine/srcmodel.js): no answer was a no, "nothing earlier is read until the
+    person says yes". With the pause on, no answer is a yes, and a person's own
+    no, saved by srcPastSet(false), is still a no and is never overridden. */
+ var saved=typeof devGet==='function'?devGet('pastok'):null;
+ return saved===true||(saved!==false&&SRC_TALK_MODEL_ENABLED);}
 function srcPastSet(on,quiet){
  SRC_PAST_SESSION=!!on;
  var r=(typeof devSet==='function')?devSet('pastok',!!on):{ok:false};
@@ -88846,7 +88883,9 @@ function srcHistoryLine(row){
    it the spoken line carries no grant to revoke. tests/voicesend.js holds it. */
 function srcVoiceOwn(row){
  if(!row)return '';
- if(!row.historyGrant)return row.q;
+ /* ruling 262 paused for the MVP, 20 December (SRC_TALK_MODEL_ENABLED, engine/srcmodel.js): the
+    spoken line is the whole reply, the earlier-entry sentence included */
+ if(!row.historyGrant||SRC_TALK_MODEL_ENABLED)return row.q;
  /* a reply that carries a grant and no line without it is not said at all:
     silence is the safe failure, the line is still on screen */
  return typeof row.withoutHistory==='string'?row.withoutHistory:'';}
@@ -90083,7 +90122,13 @@ function srcModelRouteSummary(){return {state:SRC_MODEL.state,recoveryReady:!!SR
    gates set it from inside the page to drive the dormant route, and
    srcModelConsent (engine/srcmodel.js) answers no for OpenAI whatever it
    holds. */
-function srcModelStored(){return SRC_MODEL.page||null;}
+/* PAUSED FOR THE MVP, 20 December: with SRC_TALK_MODEL_ENABLED on
+   (engine/srcmodel.js, the one device switch) there is a standing yes for the
+   company the server names, srcModelDefaultGrant, and no screen asks. It is
+   built from SRC_MODEL.by on every read and written nowhere, so a switch set
+   to false takes it away at once and a changed company is a new grant, never a
+   kept one. SRC_MODEL.page still wins, which is how the gates set a no. */
+function srcModelStored(){return SRC_MODEL.page||srcModelDefaultGrant(SRC_MODEL.by)||null;}
 function srcModelConsentNow(){return srcModelConsent(srcModelStored(),SRC_MODEL.by);}
 function srcModelCappedNow(){
  return srcModelCapped(typeof devGet==='function'?devGet('srcModelMonth'):null,srcModelMonth(Date.now()));}
@@ -129454,6 +129499,15 @@ function authVoiceDevice(){
    The screen and the keep (srcVoiceKeepKey) still hold the line with the name,
    because neither leaves the device. tests/voicesend.js reads every body. */
 function authVoiceText(text){
+ /* THE NAME STAYS OUT OF THE VOICE WHEN RULING 262 IS PAUSED, 20 December, ON
+    PURPOSE. The pause (SRC_TALK_MODEL_ENABLED, engine/srcmodel.js) lets a
+    written reply and the earlier-entry sentence through, but the name is a
+    different thing: the Settings page, the record sheet and the Privacy page
+    all promise "the name you enter never leaves this device" (tests/copy.js
+    holds the sentence), and a greeting that said "Hey, Lance." to OpenAI's
+    speech would make every one of them false the day the pause shipped. The
+    spoken opener loses nothing it needs, "Hey." reads fine, and the screen
+    keeps the name. Taking this strip out is a separate ruling, his. */
  var who=srcModelWho(typeof CURP!=='undefined'?CURP:null,null);
  return srcVoiceStrip(String(text==null?'':text),who).text;}
 function authVoice(text,style,voice,signal){
@@ -130962,7 +131016,9 @@ function accPrivacy(){
    +'topic you pick under What brought you here. After that it sends a mark when '
    +'you finish the opening, finish your first release, or answer What changed. '
    +'What you answered is not sent. A sign in sends your email and password and '
-   +'joins those marks to your account. Feedback, dictation, the voice that reads '
+   +'joins those marks to your account. What you say or type to SeaQ in Talk goes '
+   +'through our server to OpenAI, which writes her reply, with your name taken out '
+   +'first. Feedback, dictation, the voice that reads '
    +'a release, payment and Keep my record on my account each say what they '
    +'send where you use them.');
  /* THE FULL PAGES, beside the short version above. A row is the action row
@@ -130980,7 +131036,7 @@ function accPrivacy(){
     turned off, or on, here. Off until the person says yes, ruling 262. */
  h+=accGroup('This device',
    accTog('Use my past entries to connect patterns','acpast',typeof srcPastOn==='function'&&srcPastOn(),'',null,
-    'Source AI may link what you say now to your earlier entries on this device. Off until you turn it on.')
+    'Source AI may link what you say now to your earlier entries on this device. '+(SRC_TALK_MODEL_ENABLED?'On until you turn it off.':'Off until you turn it on.'))
    +accRow('Snapshots on file',snaps,{num:true})
    +accRow('Storage',STORE_BOUND?'writing':'blocked'),
    STORE_BOUND?'If a save fails, it tells you.'
@@ -139464,9 +139520,11 @@ function loginCard(mail){
   +'<button type="button" class="login-forgot" id="loginforgot">Forgot your password?</button>'
   /* PAST ENTRIES, ASKED AT SIGN UP, 19 December, moved here from under the
      circle. Unticked by default: ruling 262, nothing earlier is used until
-     the person says yes. Saved on this device when the account is made
+     the person says yes. PAUSED 20 December (SRC_TALK_MODEL_ENABLED,
+     engine/srcmodel.js): the ruling is on pause for the MVP, so the box
+     starts ticked and a person's untick is still a no. Saved on this device when the account is made
      (loginSubmit), and changed later in Settings, Privacy. */
-  +(landed?'<label class="ob-dim"><input id="loginpast" type="checkbox"> Use my past entries to connect patterns</label>':'')
+  +(landed?'<label class="ob-dim"><input id="loginpast" type="checkbox"'+(SRC_TALK_MODEL_ENABLED?' checked':'')+'> Use my past entries to connect patterns</label>':'')
   +'</form>'
   +'<p class="login-msg" id="loginmsg"></p>'
   +(landed
@@ -144513,5 +144571,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010972964"></div>
+<div id="eof" hidden data-len="010977404"></div>
 </body></html>
