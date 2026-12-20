@@ -159,13 +159,13 @@ var EnvFX=(function(){
    background image (--envimg, shell/head.html), so it is the window's ground and
    not a child that can cover a label. The centre is the comp's (329,370 in 658 by 764), the colour reads
    the person's own CQ and DQ, and a record nobody has read draws at 50, the
-   room's own slate, as the Ritual's room does (rit9Room). Drawn on the Field
-   and the Body only; every other page keeps its flat ground. */
+   room's own slate, as the Ritual's room does (rit9Room). Drawn on the Field,
+   the Body and, from round 2 of the Avatar, the Avatar; every other page keeps its flat ground. */
 var ENVBG={w:0,h:0,key:''};
 function envStagePaint(r){
  if(typeof EnvFX==='undefined')return;
  var st=document.getElementById('stage'); if(!st)return;
- var on=typeof S!=='undefined'&&typeof TAB!=='undefined'&&(S.tab===TAB.FIELD||S.tab===TAB.ENERGY);
+ var on=typeof S!=='undefined'&&typeof TAB!=='undefined'&&(S.tab===TAB.FIELD||S.tab===TAB.ENERGY||(S.tab===TAB.INTAKE&&document.body.classList.contains('avrender')));
  if(!on){ENVBG.key='';st.style.removeProperty('--envimg');return;}
  var w=st.clientWidth, h=st.clientHeight; if(!w||!h)return;
  try{

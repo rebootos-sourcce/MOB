@@ -155,7 +155,7 @@ const wait=t=>new Promise(r=>setTimeout(r,t));
  ok(rec.indexOf('avatar-rail')<0&&rec.indexOf('avrail')<0,'the open state is not on the record');
 
  console.log('\n=== a press on a point drives the right panel ===');
- const panel=()=>p.evaluate(()=>{const e=document.querySelector('#insight .avai-half'); return e?e.textContent.replace(/\s+/g,' ').trim():'(none)';});
+ const panel=()=>p.evaluate(()=>{const e=document.querySelector('#insight .avs-nm'); return e?e.textContent.replace(/\s+/g,' ').trim():'(none)';});
  const whole0=await panel();
  await row('Crown').click(); await wait(200);
  const crown=await panel();

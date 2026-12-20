@@ -167,7 +167,9 @@ console.log('\n=== the 21 questions, each through the ten points ===');
  const ai=await p.evaluate(async()=>{
   const w=t=>new Promise(r=>setTimeout(r,t));
   loadP(0); CURP.avatar=avatarBlank(); setTab(TAB.INTAKE); AV.sub='becoming'; AV.seat='Root'; AV.ask={}; renderAvatar(); await w(40);
-  const o={corner:!!document.querySelector('#insight .avai')&&!document.querySelector('#avbody .avai'), marked:!!document.querySelector('.avai .src-mk')&&!!document.querySelector('.avai-q.src-ai'),
+  /* 20 December, round 2: the question left the Insight panel for SeaQ's pop-up over the stage, opened from the pill */
+  document.getElementById('sumhello').click(); await w(60);
+  const o={corner:!!document.querySelector('#stage #avpop [data-avaiq]')&&!document.querySelector('#insight [data-avaiq]')&&!document.querySelector('#avbody [data-avaiq]'), marked:!!document.querySelector('#avpop .avq-hd .src-mk')&&!!document.querySelector('.avq-q.src-ai'),
    q:(document.querySelector('[data-avaiq]')||{}).textContent};
   document.querySelector('[data-avaiin]').value='I kept it to myself and felt ashamed';
   document.querySelector('[data-avaisay]').click(); await w(40);
@@ -186,7 +188,7 @@ console.log('\n=== the 21 questions, each through the ten points ===');
   o.quiet=heardNow();
   o.lying=/Lying/.test(o.quiet.join(' '));
   return o;});
- ok(ai.corner&&ai.marked,'Source AI\'s question sits in Insight and not in the work row (AVF-S3a), with the mark and the src-ai treatment');
+ ok(ai.corner&&ai.marked,'SeaQ\'s question sits in the pop-up over the stage, not in Insight and not in the work row, with the mark and the src-ai treatment');
  ok(ai.q==='Think of the last night you lay awake over money. What did your body do?','it asks the first Root question, '+ai.q);
  ok(ai.heard.indexOf('People Pleasing')>=0&&ai.tagsBefore==='{}','an answer is heard as Heard rows and nothing is written yet, '+ai.heard.join(', '));
  ok(ai.tagged&&ai.heardAfter.indexOf('People Pleasing')<0,'Yes puts it on the avatar, the release order, and the row leaves Heard');

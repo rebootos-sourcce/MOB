@@ -2517,17 +2517,63 @@ function avRailBody(st,b){
    +'<span class="avr-ds" role="img" aria-label="'+(c.full?'Level '+c.full+' climbed':'No level climbed yet')+'"'
    +' data-tip-t="'+esc(c.nm)+'" data-tip="'+(c.full?'Level '+c.full+' climbed.':'No level climbed yet.')+'">'+dots+'</span></div>';}).join('')+'</div>';
  return h;}
-function avRailRow(st,k,sel){
+/* the arcs of a ring: angle 0 is the top, clockwise, in degrees */
+function avrArc(r,a0,a1){
+ var p=function(a){var t=(a-90)*Math.PI/180; return (16+r*Math.cos(t)).toFixed(2)+' '+(16+r*Math.sin(t)).toFixed(2);};
+ return 'M'+p(a0)+'A'+r+' '+r+' 0 '+((a1-a0)>180?1:0)+' 1 '+p(a1);}
+/* every challenge the Ritual page holds at a point, taken on or not, with the
+   levels it has and the levels climbed (rit9Lv). A challenge not taken on
+   draws as a faint track only. */
+function avrChals(b){
+ if(typeof ritChallenge!=='function'||typeof rit9Lv!=='function')return [];
+ var rows=(typeof chalRows==='function'&&CURP)?chalRows(CURP):[], out=[];
+ ritChallenge({}).forEach(function(c){
+  if(c.b!==b||out.length>=3)return;
+  var rid='ch:'+c.id, row=rows.filter(function(x){return x.id===rid;})[0];
+  var taken=typeof achEnrolOf==='function'&&!!achEnrolOf(CURP,rid)||!!(row&&row.did.length);
+  var L=rit9Lv(c.id); out.push({taken:taken,N:L.N,full:L.full});});
+ return out;}
+function avrRing(k){
+ var s='', R=14.5;
+ if(k==='whole'){
+  /* seven arcs, one a point, crown first, each lit by its share of levels climbed */
+  var step=360/7, gap=9;
+  AV_AREAS.forEach(function(A,i){
+   var C=avrChals(A.b).filter(function(c){return c.taken;}), N=0, F=0;
+   C.forEach(function(c){N+=c.N; F+=c.full;});
+   var a0=i*step+gap/2, a1=(i+1)*step-gap/2;
+   s+='<path class="avr-t" d="'+avrArc(R,a0,a1)+'"/>';
+   if(N&&F)s+='<path class="avr-f" d="'+avrArc(R,a0,a0+(a1-a0)*F/N)+'"/>';});
+  return s;}
+ var C=avrChals(k), taken=C.filter(function(c){return c.taken;});
+ if(!taken.length)return '<circle class="avr-e" cx="16" cy="16" r="'+R+'"/>';
+ var gap=16, span=(360-gap*C.length)/C.length;
+ C.forEach(function(c,i){
+  var a0=i*(span+gap)+gap/2, seg=span/c.N, sg=Math.min(4,seg*0.3);
+  for(var j=0;j<c.N;j++){
+   var x0=a0+j*seg+sg/2, x1=a0+(j+1)*seg-sg/2;
+   s+='<path class="'+(c.taken&&j<c.full?'avr-f':'avr-t')+'" d="'+avrArc(R,x0,x1)+'"/>';}});
+ return s;}
+/* a point is off while a pair held at it is not passing: the only time it takes its colour */
+function avrOff(st){
+ var off={};
+ (typeof avRows==='function'?avRows():[]).forEach(function(x){
+  if(x.gap&&!x.gap.clear){var b=avSeatOf(x); if(b)off[b]=1;}});
+ return off;}
+function avRailRow(st,k,sel,off){
  var A=AV_OF[k], whole=k==='whole', open=!!avRailOpen()[k];
  var nm=whole?'Whole':A.nm, ic=whole?AV_IC.person:AV_IC[A.k];
  var tipT=nm, tip=whole?(typeof WHOLE_MEANS==='string'?WHOLE_MEANS:'')
   :(typeof unpackOf==='function'?unpackOf('avatar point '+A.nm.toLowerCase()):'');
  var body=open?avRailBody(st,k):'';
+ /* a point is coloured only while something held there is not passing */
+ var col=(!whole&&off&&off[k])?seatCol(k):'#1B1714';
  return '<div class="avr-g'+(open?' avr-open':'')+'">'
   +'<button type="button" class="avr-r'+(sel===k?' avr-on':'')+'" data-avrow="'+esc(k)+'"'+(whole?'':' data-avsat="'+A.k+'"')
-  +' aria-expanded="'+open+'"'+(sel===k?' aria-current="true"':'')+' style="--c:'+(whole?'#1B1714':seatCol(k))+'"'
+  +' aria-expanded="'+open+'"'+(sel===k?' aria-current="true"':'')+' style="--c:'+col+'"'
   +' data-tip-t="'+esc(tipT)+'" data-tip="'+esc(tip)+'">'
-  +'<span class="avr-i">'+avSvg(ic)+'</span><span class="avr-n">'+esc(nm)+'</span>'
+  +'<span class="avr-i"><svg class="avr-rg" viewBox="0 0 32 32" aria-hidden="true">'+avrRing(k)+'</svg>'
+  +'<span class="avr-gi">'+avSvg(ic)+'</span></span><span class="avr-n">'+esc(nm)+'</span>'
   +'<span class="avr-v" aria-hidden="true">'+avSvg(AV_CHEV)+'</span></button>'
   +(body?'<div class="avr-bd">'+body+'</div>':'')+'</div>';}
 function avRailHTML(st){
@@ -2538,8 +2584,9 @@ function avRailHTML(st){
    +(t.k==='purpose'?' data-avsub="purpose"':'')+' aria-label="'+t.nm+'" data-tip-t="'+t.nm+'" data-tip="'+esc(t.tip)+'">'
    +avSvg(t.ic)+'<span>'+t.nm+'</span></button>';}).join('')+'</div>';
  if(iq)return h+'<aside class="avm avm-iq">'+avDilHTML()+'<div id="avqslot"></div></aside>';
- return h+'<div class="avr-seats">'+avRailRow(st,'whole',sel)+'<div class="avr-sep"></div>'
-  +AV_AREAS.map(function(A){return avRailRow(st,A.b,sel);}).join('')+'</div>';}
+ var off=avrOff(st);
+ return h+'<div class="avr-seats">'+avRailRow(st,'whole',sel,off)
+  +AV_AREAS.map(function(A){return avRailRow(st,A.b,sel,off);}).join('')+'</div>';}
 function avSeatsPaint(st){
  var el=document.getElementById('avrail'); if(!el)return;
  /* the intake host goes home before the paint, which would otherwise take it
@@ -2560,6 +2607,240 @@ function avRailClick(e){
  var k=t.dataset.avrow; if(k!=='whole'&&BANDS.indexOf(k)<0)return;
  avRailSet(k,!avRailOpen()[k]);
  if(k==='whole')avPickWhole(); else avPickSeat(AV_OF[k].k);}
+/* ============================================================
+   THE AVATAR, ROUND 2, 20 December, owner review: "The left navigation doesn't
+   look designed. It's definitely not symmetrical. The centerpiece is missing
+   the atmosphere. The right is still missing the 4 paragraphs for the insight
+   panel. And I want CQ in the upper right for this one."
+
+   THE LEFT RAIL. Every row is its symbol inside its ring: a point's ring is
+   three arcs, one per challenge, five levels each, the Ritual page's own
+   state (rit9Lv), and a point with no challenge taken on draws an empty ring.
+   Whole's ring is seven arcs, one per point, filled by the share of the
+   levels climbed there. The rows share the rail's height at one pitch with
+   a hairline between, so nothing is left under Root. Neutral ink, and a
+   point takes its own colour only while a pair held there is not passing
+   (ruling 38). No number is printed.
+
+   THE RIGHT RAIL is the Summary here (ruling 13): the left rail picks what it
+   reads (Whole or a point), a row of dots pages it. Whole's first page,
+   Running, is four paragraphs out of what the engine already composes:
+     one   the celestial and the psychospiritual: sumStoryParts[0], the
+           blueprint and what is running, meanings left to hover
+     two   the stack, parent to child: the heaviest pattern's own chain, read
+           up by insUp and down by its heaviest address, weights from fmtPct
+     three behaviour: sumStoryParts[2], the lean, what is costing, and the
+           avatar's pairs that are not passing
+     four  mechanics: the heaviest pattern's own mechanic register
+           (insightRead), the segments marked to be said
+   closed by one line SeaQ marks: the first model sentence of that pattern's
+   What it is register. No paragraph is typed here. Nothing composes a line
+   that discerns the whole person today: the voice does it through the model
+   at run time, so the closing line is the engine's own sentence about the
+   heaviest pattern and says so in AVATAR_R2 in the report.
+
+   SEAQ's questions leave the panel and open over the stage from the pill in
+   the panel's upper right, which is the Field's pill unchanged. A red ring
+   goes round it for as long as a question is waiting (ruling 35), and the
+   pop-up opens by itself once on a first arrival.
+   ============================================================ */
+var AVS={pg:0, popen:false, ret:null};
+var AVS_PAGES=[['running','Running','What is running through you today.'],
+ ['celestial','Celestial','The sky you were born under, and what it claims.'],
+ ['psycho','Psychospiritual','What is running now, and the root you were born on.'],
+ ['stack','Stack','The heaviest pattern, parent to child.'],
+ ['body','Body','Where the charge reaches the body.'],
+ ['energy','Energy','Which way the field leans.'],
+ ['blueprint','Blueprint','The blueprint you were born on, in full.']];
+var AVS_ARRIVED='atuned-avatar-arrived';
+function avsPlain(h){
+ /* a reading's own markup with the meaning sentences set aside (they stay on
+    hover through the bold names) and its blocks run together */
+ var d=document.createElement('div'); d.innerHTML=h;
+ d.querySelectorAll('.s-un').forEach(function(e){e.parentNode.removeChild(e);});
+ d.querySelectorAll('.s-blk').forEach(function(e){e.className='';});
+ return d.innerHTML.replace(/\s+/g,' ').trim();}
+function avsLoud(r){
+ return [].concat(r.sups||[],r.hys||[],r.cxs||[],r.sabs||[]).sort(function(a,b){return b.w-a.w;})[0]||null;}
+function avsSegs(sel,r){
+ try{var out=insightRead(sel,r,typeof insGraph==='function'?insGraph():null,typeof insCtx==='function'?insCtx():{});
+  return out&&out.ok?out:null;}catch(e){return null;}}
+function avsReg(out,reg){
+ var pg=out&&out.pages.filter(function(p){return p.reg===reg;})[0];
+ return pg?pg.paras.reduce(function(a,p){return a.concat(p.segs);},[]):[];}
+function avsClean(segs){
+ return segs.filter(function(s){return s&&s.text&&s.speak!==false&&s.kind!=='gap';})
+  .map(function(s){return esc(s.text);}).join(' ');}
+/* the heaviest pattern read up the stack and down it, parent to child: each
+   rung's own name, kind and weight (insUp up, its heaviest address down) */
+function avsStack(r,short){
+ var top=avsLoud(r); if(!top)return '';
+ var up=[], x=top; while((x=insUp(x,r)))up.unshift(x);
+ var chain=up.concat([top]);
+ var kind=function(o){return INS_WORD[o.kind]||o.kind;};
+ var s=chain.map(function(o,i){
+  return (i?'Under it, the ':'From the top, the ')+kind(o)+' <b>'+esc(o.nm)+'</b> at '+fmtPct('chain',o.w)+'.';}).join(' ');
+ var ad=leaves(top).filter(function(n){return n&&n.i!=null;}).sort(function(a,b){return b.sq-a.sq;})[0];
+ if(ad&&!short)s+=' It stands on <b>'+esc(ad.k||ad.nm||'')+'</b>, at the '+esc(String(AV_OF[ad.b]?AV_OF[ad.b].nm:ad.b).toLowerCase())+' point.';
+ return s;}
+function avsCelestial(){
+ var B=sumBirth(), e=B&&B.sp; if(!e)return 'There is no birth data on file, so the sky is not in this reading. Date, time and place would put it in.';
+ var b=function(t,k,c){return sumB(t,null,k,c);}, p=[];
+ if(e.sun)p.push('Sun in '+b(e.sun,e.sun,'sign')+(e.sunEl?', '+esc(e.sunEl):'')+(e.sunMode?', '+esc(e.sunMode):'')+'.');
+ if(e.moon)p.push('Moon in '+b(e.moon,e.moon,'sign')+(e.moonEl?', '+esc(e.moonEl):'')+'.');
+ if(e.rising)p.push('Rising '+b(e.rising,e.rising,'sign')+(e.risingEl?', '+esc(e.risingEl):'')+'.');
+ else if(e.needsTime)p.push('The rising sign is not read: a birth time settles it.');
+ if(e.chinese)p.push('Chinese year of the '+esc(e.chinese)+(e.celem?', '+esc(e.celem):'')+'.');
+ if(e.lp)p.push('Life path '+sumB(String(e.lp),null,'life path')+(e.lpMean?', the one who '+esc(e.lpMean):'')+'.');
+ return p.join(' ');}
+function avsPsycho(r){
+ var rootNow=(DOMAINS[S.doms[0]]||{}).r||'', arch=(ARCH[r.pi]||{}).nm||'';
+ var B=sumBirth(), C=B.sp?converge(B.p.nm,r,B.sp):null, e=C?C.e:null;
+ var elRoot=e&&ELEM2ROOT[e.sunEl]||'';
+ var s='What is actually running is '+rootB(rootNow)+', through '+archB(arch)+'.';
+ var un=function(t,c){var u=unpackOf(t,c); return u?' '+esc(u):'';};
+ s+=un('running')+un(rootNow.toLowerCase())+un('archetype:'+arch.toLowerCase());
+ if(elRoot)s+=' The blueprint says '+rootB(elRoot)+'. '+(elRoot===rootNow?'Those agree.':'These differ.');
+ return s;}
+/* the Summary's pages for one selection, as HTML strings, and the one line
+   SeaQ marks. A point narrows Running to its own four registers. */
+function avsRead(st){
+ var r=computeSeen(), whole=!!AV.whole||!st.seat, P=[], close='';
+ if(r.unread)return {pages:[], close:''};
+ var parts=sumStoryParts(r), loud=avsLoud(r);
+ if(!whole){
+  var o=avsSegs({kind:'seat',nm:st.seat},r);
+  if(!o)return {pages:[], close:''};
+  var four=['what','how','behaviour','mechanic'].map(function(g){return avsClean(avsReg(o,g));}).filter(Boolean);
+  var hm=avsReg(o,'how').filter(function(s){return s.kind==='mine';})[0];
+  return {pages:[{k:'running',nm:'Running',tip:AVS_PAGES[0][2],paras:four}], close:hm?hm.text:''};}
+ var o2=loud?avsSegs({kind:loud.kind,nm:loud.nm},r):null;
+ var mech=o2?avsClean(avsReg(o2,'mechanic')):'';
+ var run=[avsPlain(parts[0]), avsStack(r,true), avsPlain(parts[2]), mech].filter(Boolean);
+ if(o2){var w=avsReg(o2,'what').filter(function(s){return s.kind==='model';})[0]; close=w?w.text:'';}
+ P.push({k:'running',paras:run});
+ P.push({k:'celestial',paras:[avsCelestial()]});
+ P.push({k:'psycho',paras:[avsPsycho(r)]});
+ P.push({k:'stack',paras:[avsStack(r)].filter(Boolean)});
+ P.push({k:'body',paras:[parts[1]]});
+ P.push({k:'energy',paras:[parts[2]]});
+ P.push({k:'blueprint',paras:[parts[0]]});
+ P.forEach(function(p,i){p.nm=AVS_PAGES[i][1]; p.tip=AVS_PAGES[i][2];});
+ return {pages:P, close:close};}
+function avsPagerHTML(pages){
+ if(pages.length<2)return '';
+ return '<div class="ins-pager avs-pager" role="group" aria-label="Pages of this reading"><div class="ins-trk">'
+  +pages.map(function(p,k){
+   return '<button type="button" class="ins-dot" data-avspg="'+k+'" aria-label="'+esc('Page '+(k+1)+' of '+pages.length+', '+p.nm)+'"'
+    +(k===AVS.pg?' aria-current="true"':'')+' data-tip-k="'+esc(p.nm)+'" data-tip="'+esc(p.tip)+'"><i></i></button>';}).join('')
+  +'</div></div>';}
+function avsSumHTML(st){
+ var rd=avsRead(st), whole=!!AV.whole||!st.seat, nm=whole?'Whole':AV_OF[st.seat].nm;
+ if(AVS.pg>=rd.pages.length)AVS.pg=0;
+ var pg=rd.pages[AVS.pg], col=whole?'#1B1714':seatCol(st.seat);
+ var ic=whole?AV_IC.person:AV_IC[AV_OF[st.seat].k];
+ var head='<div class="ins-kl avs-kl" style="--c:'+col+'">'+avSvg(ic)+'<span>'+esc(pg?pg.nm:'Running')+'</span></div>'
+  +'<div class="ins-id avs-id" style="--c:'+col+'"><span class="ins-idt"><span class="ins-nm avs-nm">'+esc(nm)+'</span></span></div>';
+ if(!pg)return head+'<div class="ins-rd avs-rd" id="insrd"></div>';
+ var body=pg.paras.map(function(t){return '<p class="ins-p avs-p">'+t+'</p>';}).join('');
+ var okc=rd.close&&typeof insParaOk==='function'&&insParaOk({segs:[{text:rd.close}]});
+ var foot=(AVS.pg===0&&okc)?'<p class="ins-p avs-p avs-close src-ai">'+srcMark("SeaQ's own line.")+'<span>'+esc(rd.close)+'</span></p>':'';
+ return head+'<div class="ins-rd avs-rd" id="insrd" data-avspage="'+pg.k+'">'+body+foot+'</div><div class="ins-pgw" id="inspgw">'+avsPagerHTML(rd.pages)+'</div>';}
+/* a reading taller than its plate fades at the foot while there is more, the
+   way the Field's plate does, and says so no other way */
+function avsMore(){
+ var rd=document.getElementById('insrd'); if(!rd||!rd.classList.contains('avs-rd'))return;
+ var f=function(){rd.classList.toggle('avs-more',rd.scrollHeight>rd.clientHeight+1&&rd.scrollTop+rd.clientHeight<rd.scrollHeight-2);};
+ f(); rd.onscroll=f;}
+function avSumPaint(){
+ if(typeof S==='undefined'||S.tab!==TAB.INTAKE||!avHome())return false;
+ var host=document.getElementById('insight'); if(!host)return false;
+ var st=avState();
+ host.innerHTML=avsSumHTML(st);
+ host.querySelectorAll('[data-avspg]').forEach(function(b){b.onclick=function(){AVS.pg=+b.dataset.avspg; avSumPaint();};});
+ avsMore();
+ avqRing(st);
+ return true;}
+/* ---- SeaQ's questions: the red ring and the pop-up ---- */
+function avqWaiting(st){return !!avAiNow(st||avState());}
+function avqRing(st){
+ var on=avqWaiting(st);
+ document.body.classList.toggle('avq-wait',on);
+ var b=document.getElementById('sumhello');
+ if(b&&S.tab===TAB.INTAKE){
+  b.setAttribute('data-avq',on?'wait':'');
+  b.setAttribute('aria-label',on?'SeaQ, questions waiting':'SeaQ');
+  b.setAttribute('data-tip-k','SeaQ');
+  b.setAttribute('data-tip',on?'Questions waiting.':'SeaQ’s questions.');}}
+function avqMicOk(){return !!(window.SpeechRecognition||window.webkitSpeechRecognition);}
+var AVQ_REC=null;
+function avqMicStop(){var x=AVQ_REC; AVQ_REC=null; if(x){x.onresult=x.onend=x.onerror=null; try{x.abort();}catch(e){}}
+ var m=document.querySelector('#avpop .avq-mic'); if(m)m.setAttribute('aria-pressed','false');}
+function avqMic(){
+ if(AVQ_REC){avqMicStop(); return;}
+ var SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR)return;
+ var rec; try{rec=new SR();}catch(e){return;}
+ rec.continuous=false; rec.interimResults=false; rec.lang='en-US';
+ rec.onresult=function(e){var t=document.querySelector('#avpop [data-avaiin]'); if(!t)return;
+  for(var i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)t.value=(t.value?t.value+' ':'')+e.results[i][0].transcript;};
+ rec.onend=rec.onerror=function(){if(AVQ_REC===rec)avqMicStop();};
+ AVQ_REC=rec; var m=document.querySelector('#avpop .avq-mic'); if(m)m.setAttribute('aria-pressed','true');
+ try{rec.start();}catch(e){avqMicStop();}}
+var AVQ_MIC_IC='<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>';
+var AVQ_X_IC='<path d="M6 6l12 12M18 6L6 18"/>';
+function avqHTML(st){
+ var a=avAiNow(st), A=a?AV_OF[a.b]:null;
+ var mk=srcMark('SeaQ asks this. It is a question, never a reading.');
+ return '<div class="avq-card" role="document" style="--c:'+(A?seatCol(a.b):'#1B1714')+'">'
+  +'<button type="button" class="avq-x" data-avqclose aria-label="Close">'+avSvg(AVQ_X_IC)+'</button>'
+  +'<div class="avq-hd">'+mk+'<b>SeaQ</b>'+(A?'<span class="avq-half">'+avSvg(AV_IC[A.k])+esc(AV_AI_HALF[a.i]||'')+', at '+esc(A.nm)+'</span>':'')+'</div>'
+  +(a?'<p class="avq-q src-ai" data-avaiq="'+a.b+'|'+a.i+'">'+esc(a.q)+'</p>'
+   +'<textarea class="avai-in avq-in" data-avaiin rows="3" maxlength="400" spellcheck="false" aria-label="Your answer to SeaQ"></textarea>'
+   +'<div class="avq-act"><button type="button" class="avq-mic" aria-pressed="false" aria-label="Answer by speaking"'
+   +(avqMicOk()?'':' aria-disabled="true"')+' data-tip-k="Speak" data-tip="'+(avqMicOk()?'Answer by speaking.':'This browser cannot listen.')+'">'+avSvg(AVQ_MIC_IC)+'</button>'
+   +'<button type="button" class="btn pri" data-avaisay="'+a.b+'|'+a.i+'">Answer</button>'
+   +'<button type="button" class="btn" data-avaiskip="'+a.b+'|'+a.i+'">Pass</button>'
+   +'<button type="button" class="btn" data-avqclose>Later</button></div>'
+   :'<p class="avq-q src-ai">'+esc(AV_AI_DONE)+'</p>')
+  +'</div>';}
+function avqOpen(){
+ var stg=document.getElementById('stage'); if(!stg||AVS.popen)return;
+ AVS.popen=true; var a0=document.activeElement; AVS.ret=(a0&&a0!==document.body)?a0:document.getElementById('sumhello');
+ var d=document.createElement('div'); d.id='avpop'; d.className='avq-scrim'; d.setAttribute('role','dialog');
+ d.setAttribute('aria-modal','true'); d.setAttribute('aria-label','SeaQ'); stg.appendChild(d);
+ avqPaint(); document.body.classList.add('avq-open');}
+function avqPaint(){
+ var d=document.getElementById('avpop'); if(!d)return;
+ var st=avState();
+ if(!avAiNow(st)){avqClose(true); return;}
+ d.innerHTML=avqHTML(st); avAiBind(d);
+ d.querySelectorAll('[data-avqclose]').forEach(function(b){b.onclick=function(){avqClose();};});
+ var m=d.querySelector('.avq-mic'); if(m)m.onclick=function(){if(m.getAttribute('aria-disabled')!=='true')avqMic();};
+ d.onclick=function(e){if(e.target===d)avqClose();};
+ var t=d.querySelector('[data-avaiin]'); if(t)t.focus();}
+function avqClose(noret){
+ var d=document.getElementById('avpop'); avqMicStop();
+ if(d&&d.parentNode)d.parentNode.removeChild(d);
+ document.body.classList.remove('avq-open');
+ var was=AVS.popen; AVS.popen=false;
+ var r=AVS.ret; AVS.ret=null;
+ if(was&&!noret&&r&&r.focus&&r.isConnected)try{r.focus();}catch(e){}
+ else if(was){var b=document.getElementById('sumhello'); if(b)try{b.focus();}catch(e){}}}
+/* the first arrival: the pop-up opens by itself once on a device, and never
+   under ?dev=1, which skips every first-run door */
+function avqFirst(st){
+ if(AVS.popen||typeof DEV_SKIP!=='undefined'&&DEV_SKIP)return;
+ var seen=false; try{seen=!!localStorage.getItem(AVS_ARRIVED);}catch(e){seen=true;}
+ if(seen||!avqWaiting(st))return;
+ try{localStorage.setItem(AVS_ARRIVED,'1');}catch(e){}
+ avqOpen();}
+document.addEventListener('click',function(e){
+ var h=e.target&&e.target.closest&&e.target.closest('#sumhello');
+ if(!h||typeof S==='undefined'||typeof TAB==='undefined'||S.tab!==TAB.INTAKE)return;
+ e.stopImmediatePropagation(); e.preventDefault();
+ if(AVS.popen)avqClose(); else avqOpen();},true);
+document.addEventListener('keydown',function(e){
+ if(AVS.popen&&e.key==='Escape'){e.stopPropagation(); avqClose();}},true);
 /* HARMONICS, the third pill, AVF-14 then AVF-16 to 18. avHarmHTML, the
    strip, Play, Source AI's milestone lines and the next door are all in
    ui/avharm.js, the Harmonics view's own file; this page only routes to it
@@ -2636,12 +2917,19 @@ function renderAvatar(){
  if(!avAiPaint()&&document.querySelector('#insight .avai')&&typeof railInsight==='function')railInsight();
  /* the Mask rail section left with the masks, AVATAR S2 */
  avPanePaint();
+ /* SeaQ's questions: the ring on the pill, the pop-up kept current, and the
+    first arrival's one opening */
+ avqRing(st); if(AVS.popen)avqPaint(); else if(avHome())avqFirst(st);
  /* the figure and the mask stand on the render ground the Body, the Field and
     the Compass stand on, #101010 and the faint seat glow (glowApply,
     ui/rings.js); Boundary is a reading surface and keeps the panel */
  document.body.classList.toggle('avrender',avHome());
  var iqh=document.getElementById('iq');
- if(iqh)iqh.style.backgroundImage=(avHome()&&typeof glowCss==='function'&&!document.body.classList.contains('punch')&&!document.body.classList.contains('flat'))?glowCss(st.r):'';}
+ /* THE ROOM IS THE PERSON'S ATMOSPHERE, round 2: the stage's own ground is the
+    Field's and the Body's still (envStagePaint, ui/envfx.js), so the seat glow
+    that stood over it on this host is gone */
+ if(iqh)iqh.style.backgroundImage='';
+ if(typeof envStagePaint==='function')envStagePaint(st.r);}
 /* repaint only when something the page reads has moved. renderIntake calls
    this on every press of its own, and a press on a law must not throw away a
    half typed pair. A ritual marked done moves the cycles without changing how
@@ -3326,9 +3614,7 @@ function avAiHTML(st){
    selection there as it always did. */
 function avAiPaint(){
  if(typeof S==='undefined'||S.tab!==TAB.INTAKE||!avHome())return false;
- var host=document.getElementById('insight'); if(!host)return false;
- host.innerHTML=avAiHTML(avState()); avAiBind(host);
- return true;}
+ return avSumPaint();}
 function avAiStep(key,said){
  var bi=key.split('|'), b=bi[0], i=+bi[1];
  if(!AV_ASK[b])return;

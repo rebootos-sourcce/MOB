@@ -182,6 +182,9 @@ BROWSER = {
 # and the seven points unfurling, the open rows kept, the right panel driven by
 # a press. Wired the day it lands.
     'avseats': ('node tests/avseats.js', 20),
+# the Avatar, round 2, 20 December (tests/avatar2.js): the rail's pitch and rings, the
+# four-paragraph Summary, the SeaQ pill's red ring, the pop-up, the room. Wired the day it lands.
+    'avatar2': ('node tests/avatar2.js', 20),
     'release-percent': ('node tests/release-percent.js', 20),
     'unpack':        ('node tests/unpack.js', 20),
     'recordlink':    ('node tests/recordlink.js', 20),
