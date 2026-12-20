@@ -51,7 +51,7 @@ eng  = eng.read_text(encoding='utf-8')
 # be found once each in engine.js (engine.js is the plain concatenation of the
 # MANIFEST modules, so a module that is not in it whole is a build gone wrong),
 # and the rest goes through the same comment stripper the delivery build uses,
-# tools/slim.py. Written to funnel/quiz-engine.js so tools/products.js holds
+# tools/slim.py. Written to funnel/dist/quiz-engine.js so tools/products.js holds
 # the committed copy to a fresh build, the way it holds tokens.css.
 sys.path.insert(0, str(here/'..'/'tools')) if (here/'..'/'tools').exists() else None
 import slim
@@ -63,7 +63,7 @@ for rel in QUIZ_OMIT:
     qeng = qeng.replace(mod, '')
 qeng = slim.dedent_js(slim.blank_runs(slim.strip_js(qeng)))
 assert 'RECDEPTH_SCOPED=' not in qeng and 'var RECDEPTH=' not in qeng, 'a draft depth table is still in the quiz engine'
-(here/'quiz-engine.js').write_text(qeng, encoding='utf-8')
+(here/'dist'/'quiz-engine.js').write_text(qeng, encoding='utf-8')
 # THE REAL UNI, atuned_src/ui/uni.js, inlined into index.html the same way
 # engine.js is inlined into quiz.html below: so the funnel never carries a
 # second, staler copy of her engine (CLAUDE.md, "never the embedded copy").

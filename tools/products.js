@@ -196,8 +196,8 @@ function judgeInlined(built, quizEngine, tokens) {
     else if (got !== asRead(want)) f.push(p + ' in the working tree does not carry the ' + name + ' beside it, so the funnel was not built from it and there is no fresh page to hold the committed one to. ' + FIX);
   };
   for (const p of Object.keys(built).sort()) if (!PASSTHROUGH.has(p)) carry(p, TOKENS_IN, 'funnel/tokens.css', tokens);
-  /* since 20 December the quiz carries funnel/quiz-engine.js, engine.js without the two draft depth tables and without comments */
-  if (has(built, QUIZ)) carry(QUIZ, ENGINE_IN, 'funnel/quiz-engine.js', quizEngine);
+  /* since 20 December the quiz carries funnel/dist/quiz-engine.js, engine.js without the two draft depth tables and without comments */
+  if (has(built, QUIZ)) carry(QUIZ, ENGINE_IN, 'funnel/dist/quiz-engine.js', quizEngine);
   return f;
 }
 function judgeFunnel(held, built) {
@@ -231,7 +231,7 @@ function builtUnder(dir) {
 }
 
 function check() {
-  const src = committed('source.html'), engine = fresh('engine.js'), tokens = fresh('funnel/tokens.css'), quizEngine = fresh('funnel/quiz-engine.js');
+  const src = committed('source.html'), engine = fresh('engine.js'), tokens = fresh('funnel/tokens.css'), quizEngine = fresh('funnel/dist/quiz-engine.js');
   const held = {}, built = {};
   for (const p of committedUnder(DIST)) held[p] = committed(p);
   for (const p of builtUnder(DIST)) built[p] = fresh(p);
@@ -240,7 +240,7 @@ function check() {
     judgeSource(src, fresh('source.html')),
     judgePacked(committed('atuned-packed.html'), src),
     judgeExact('funnel/tokens.css', committed('funnel/tokens.css'), tokens),
-    judgeExact('funnel/quiz-engine.js', committed('funnel/quiz-engine.js'), quizEngine),
+    judgeExact('funnel/dist/quiz-engine.js', committed('funnel/dist/quiz-engine.js'), quizEngine),
     judgeInlined(built, quizEngine, tokens),
     judgeFunnel(held, built));
   const pages = pagesOf(held, built);
@@ -302,8 +302,8 @@ function selfTest() {
     ['a funnel with no quiz on either side fails, so a lost list cannot pass by checking nothing', judgeFunnel({ [FAQ]: FA }, { [FAQ]: FA }), false, 'held by nothing'],
     ['a funnel the build left empty fails', judgeFunnel({ [Q]: QA }, {}), false, 'holds no page after the build'],
     ['built pages that carry the engine.js and tokens.css beside them pass', judgeInlined({ [Q]: QA, [FAQ]: FA }, ENG, TOK), true],
-    ['a built quiz carrying an older engine than the engine.js beside it fails, the 6343fd46 gap', judgeInlined({ [Q]: QB }, ENG, TOK), false, 'does not carry the funnel/quiz-engine.js'],
-    ['a built quiz whose engine keeps code the engine.js beside it dropped fails, so containment is not enough', judgeInlined({ [Q]: page(TOK, ENG + 'function gone(){}\n') }, ENG, TOK), false, 'does not carry the funnel/quiz-engine.js'],
+    ['a built quiz carrying an older engine than the engine.js beside it fails, the 6343fd46 gap', judgeInlined({ [Q]: QB }, ENG, TOK), false, 'does not carry the funnel/dist/quiz-engine.js'],
+    ['a built quiz whose engine keeps code the engine.js beside it dropped fails, so containment is not enough', judgeInlined({ [Q]: page(TOK, ENG + 'function gone(){}\n') }, ENG, TOK), false, 'does not carry the funnel/dist/quiz-engine.js'],
     ['a built page carrying other tokens than the tokens.css beside it fails', judgeInlined({ [FAQ]: page(':root{--ink:#222}\n') }, ENG, TOK), false, 'does not carry the funnel/tokens.css'],
     ['a built page with no marked tokens block fails, so a changed marker cannot pass unseen', judgeInlined({ [FAQ]: '<html></html>' }, ENG, TOK), false, 'no single block marked'],
     ['an engine.js with \\r\\n line endings is carried the way python reads it, and passes', judgeInlined({ [Q]: page(TOK, 'var a=1;\nvar b=2;\n') }, 'var a=1;\r\nvar b=2;\r\n', TOK), true],

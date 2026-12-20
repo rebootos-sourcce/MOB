@@ -304,7 +304,7 @@ jobs:
       # scans fall between its reads. Node only, against the engine just built.
       - name: the story scan cache, identical and invalidated
         run: node tests/scancache.js 2>&1 | tee "$RUNNER_TEMP/gates/scancache.log"
-      # 20 December: the quiz inlines funnel/quiz-engine.js, engine.js without
+      # 20 December: the quiz inlines funnel/dist/quiz-engine.js, engine.js without
       # the two draft depth tables the quiz never reads and without comments.
       # Held to export the same names, the same data values and the same
       # answers as engine.js, and the page to carry exactly this file. Node

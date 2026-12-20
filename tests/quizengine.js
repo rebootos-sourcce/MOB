@@ -4,7 +4,7 @@
    The quiz inlined all of engine.js, 6.8 MB with every comment and two draft
    depth text tables (RECDEPTH, RECDEPTH_SCOPED, 2.6 MB) that engine/depthtext.js
    reads behind a typeof guard and the quiz never calls. It carries
-   funnel/quiz-engine.js now: the same file with those two modules cut out by
+   funnel/dist/quiz-engine.js now: the same file with those two modules cut out by
    their own text and the comments stripped by tools/slim.py. This holds that
    nothing the quiz could read moved, so the cut is a size and nothing else:
 
@@ -17,14 +17,14 @@
      never read     funnel/*.html names neither table nor a lookup of them
 
    Node only, against the engine and the quiz engine just built. Fails on the
-   build before the change because funnel/quiz-engine.js does not exist there.
+   build before the change because funnel/dist/quiz-engine.js does not exist there.
    ============================================================ */
 const fs=require('fs'), path=require('path');
 const ROOT=path.resolve(__dirname,'..');
 let pass=0, fail=0;
 const ok=(c,m)=>{if(c){pass++;}else{fail++;console.log('  FAIL '+m);}};
-const QE=path.join(ROOT,'funnel','quiz-engine.js');
-ok(fs.existsSync(QE),'funnel/quiz-engine.js is built');
+const QE=path.join(ROOT,'funnel','dist','quiz-engine.js');
+ok(fs.existsSync(QE),'funnel/dist/quiz-engine.js is built');
 if(!fs.existsSync(QE)){console.log('\nquizengine: '+pass+' passed, '+fail+' failed');process.exit(1);}
 const full=require(path.join(ROOT,'engine.js')), slim=require(QE);
 const fk=Object.keys(full).sort(), sk=Object.keys(slim).sort();
@@ -48,7 +48,7 @@ const src=fs.readFileSync(QE,'utf8'), whole=fs.readFileSync(path.join(ROOT,'engi
 ok(!/RECDEPTH_SCOPED\s*=/.test(src)&&!/var RECDEPTH\s*=/.test(src),'the draft depth tables are not in the quiz engine');
 ok(src.length*2<whole.length,'the quiz engine is under half the size of engine.js ('+src.length.toLocaleString()+' against '+whole.length.toLocaleString()+' bytes)');
 const quiz=fs.readFileSync(path.join(ROOT,'funnel','dist','atuned-quiz.html'),'utf8');
-ok(quiz.includes('/* engine.js, inlined by BUILD-single.sh */\n'+src+'\n</script>'),'atuned-quiz.html carries exactly funnel/quiz-engine.js');
+ok(quiz.includes('/* engine.js, inlined by BUILD-single.sh */\n'+src+'\n</script>'),'atuned-quiz.html carries exactly funnel/dist/quiz-engine.js');
 let named=[];
 fs.readdirSync(path.join(ROOT,'funnel')).filter(f=>/\.(html|js)$/.test(f)&&f!=='quiz-engine.js'&&f!=='engine.js').forEach(f=>{
  const t=fs.readFileSync(path.join(ROOT,'funnel',f),'utf8');

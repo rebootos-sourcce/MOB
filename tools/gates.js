@@ -85,7 +85,7 @@ const FAST = ['gates-fast'];
 // The one job condition a gate job carries: skip on a rollback. A local run
 // is never a rollback. Any other condition is one this file cannot judge.
 // what the three builds write; a tree dirty only in these was rebuilt by the run
-const PRODUCTS = /^(source\.html|engine\.js|atuned-packed\.html|atuned-slim\.html|funnel\/tokens\.css|funnel\/quiz-engine\.js|funnel\/dist\/.*)$/;
+const PRODUCTS = /^(source\.html|engine\.js|atuned-packed\.html|atuned-slim\.html|funnel\/tokens\.css|funnel\/dist\/.*)$/;
 const JOB_IF_OK = new Set(["inputs.rollback_ref == ''"]);
 // THE NIGHTLY SET, 2 December. gates-report carries if: false in deploy.yml:
 // CI skips it on every push and pull request, and nightly-gates.yml runs its
