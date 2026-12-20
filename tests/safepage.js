@@ -344,6 +344,13 @@ const look = p => p.evaluate(() => {
     const p = await open(browser, w, h);
     const first = 'I had a long day.';
     ok(await say(p, first), 'the first turn lands through the recogniser' + at);
+    /* 20 December: the first turn's own reply ("Yeah.") is asked for the
+       voice on its own clock, and on a slow runner its request went out
+       after v0 was read, so it was counted as said with the safety line.
+       Wait for that reply's request before reading v0, at most 5 s; the
+       check below still holds the safety line to exactly one request. */
+    for (let i = 0; i < 100 && !(await p.evaluate(() => SRC_CHAT.filter(r => r.w === 'src').length >= 2)); i++) await p.waitForTimeout(50);
+    for (let i = 0; i < 100 && p.voice.length < 2; i++) await p.waitForTimeout(50);
     const v0 = p.voice.length;
     ok(await say(p, 'I keep thinking about killing myself.'), 'and the second' + at);
     await p.waitForTimeout(400);
