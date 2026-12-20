@@ -790,11 +790,16 @@ ok(srcModelConsentContext(grant,'Anthropic')===false,'a yes is to the company it
 ok(srcModelConsentContext(grant,'OpenAI',false)===false&&srcModelDefaultGrant('OpenAI',false)===null,'with the paused ruling switched back on, no grant and no context');
 ok(srcModelConsentContext(null,'OpenAI')===false&&srcModelConsentContext({},'OpenAI')===false,'nothing stored is no context');
 
+/* 20 December, the coherence audit: the CQ line says the number and a unit, not
+   "out of 100" (the 18 November no fractions audit, F19). The server's
+   talk-context.js still builds "out of 100" until Reboot-OS makes the same
+   change in the same round with its test/talk-context.test.mjs, so this pin
+   and the server's agree again only once both are merged together. */
 g('LINES: the strings the server shows, pinned against test/talk-context.test.mjs');
 const PIN=srcModelContext({cq:62.4,laws:[{name:'Trust',score:3},{name:'Honesty',score:4.5},{name:'Courage',score:9}],
  imprints:[{name:'Shame',charge:7.2},{name:'Fear',charge:5}],reading:['Most of what you wrote this week sits around being unseen.'],
  past:['I did not say anything at dinner again.','My sister called and I let it ring.']},WHO);
-ok(PIN&&PIN.facts.join('|')==='Your CQ is 62 out of 100.|Your Trust law is at 3 out of 10.|Your Honesty law is at 5 out of 10.|Your Courage law is at 9 out of 10.|Your Shame imprint carries a charge of 7 out of 10.|Your Fear imprint carries a charge of 5 out of 10.|Most of what you wrote this week sits around being unseen.|I did not say anything at dinner again.|My sister called and I let it ring.',
+ok(PIN&&PIN.facts.join('|')==='Your CQ is 62 percent.|Your Trust law is at 3 out of 10.|Your Honesty law is at 5 out of 10.|Your Courage law is at 9 out of 10.|Your Shame imprint carries a charge of 7 out of 10.|Your Fear imprint carries a charge of 5 out of 10.|Most of what you wrote this week sits around being unseen.|I did not say anything at dinner again.|My sister called and I let it ring.',
  'the same nine lines, in the same order: '+(PIN&&PIN.facts.join('|')));
 ok(srcModelContextFacts(null).length===0,'no context has no lines');
 
@@ -802,11 +807,11 @@ g('CLAIM: a sentence about the person\'s own data is held unless its line says i
 const ids=['u'].concat(CX.ids), turns=['I did it again today.'].concat(CX.facts);
 const sc={claimsRevision:'conversation-claims-1',turnId:'turn-1-1',evidence:ids};
 const verdict=(text,id)=>srcClaimsVerdict({claimsRevision:'conversation-claims-1',turnId:'turn-1-1',claims:[{type:'personal',text:text,evidence:[id]}]},sc,turns,{});
-ok(verdict('Your CQ is 62 out of 100.','c0')==='','a claim its CQ line carries is let through: '+verdict('Your CQ is 62 out of 100.','c0'));
+ok(verdict('Your CQ is 62 percent.','c0')==='','a claim its CQ line carries is let through: '+verdict('Your CQ is 62 percent.','c0'));
 ok(verdict('Your Truth law is at 1 out of 10.','c1')==='','a claim its law line carries is let through');
 ok(verdict('Your Shame imprint carries a charge of 7 out of 10.','c7')==='','a claim its imprint line carries is let through');
 ok(verdict('Your Truth law is at 9 out of 10.','c1')==='unsupported_claim','a wrong score on the right line is held, which words alone never checked');
-ok(verdict('Your CQ is 90 out of 100.','c0')==='unsupported_claim','a wrong CQ is held');
+ok(verdict('Your CQ is 90 percent.','c0')==='unsupported_claim','a wrong CQ is held');
 ok(verdict('Your Fear imprint carries a charge of 4 out of 10.','c7')==='unsupported_claim','a line cited for another feeling is held');
 ok(verdict('Your Truth law is at 1 out of 10.','c9')==='unsupported_claim','a law claim cited to the wrong line is held');
 ok(srcClaimsNumbers('You slept 8 hours.',['I slept 8 hours.'])===true&&srcClaimsNumbers('You slept 9 hours.',['I slept 8 hours.'])===false,'the figure check, alone');
@@ -815,7 +820,7 @@ ok(noNum==='','a claim about the person\'s own words is read no tighter than it 
 const door={kind:'model',text:'I did it again today.\n'+CX.facts.join('\n'),last:'I did it again today.',evidenceTurns:turns,ledger:evLedger('I did it again today.',[],{})};
 ok(srcVetLine('Your Truth law is at 1 out of 10. What happened this time?',door).ok,'the whole line, a figure and a question, passes the Stage 5 door with the lines as evidence');
 ok(!srcVetLine('Your CQ is low, so you are depressed.',door).ok,'a diagnosis built on the figure is held by the same door');
-ok(!srcVetLine('Your CQ is 62 out of 100, so you should rest.',door).ok,'advice built on the figure is held by the same door');
+ok(!srcVetLine('Your CQ is 62 percent, so you should rest.',door).ok,'advice built on the figure is held by the same door');
 
 console.log('\n'+P+' passed, '+F+' failed');
 process.exit(F?1:0);

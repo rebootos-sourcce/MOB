@@ -1214,7 +1214,7 @@ function pracRailHtml(nm,s,L,press){
  if(!s)return nm?'<div class="rel-note" data-say="empty"><b>'+esc(nm)+'</b><span>No reading is published yet.</span></div>'
   :'<div class="rel-note" data-say="empty"><b>Nothing open.</b><span>Open a client to read them here.</span></div>';
  if(s.unread)return '<div class="rel-note" data-say="empty"><b>'+esc(nm)+'</b><span>Nothing read yet.</span></div>';
- var now=pracTierWord(s), cq=(typeof s.cq==='number')?pct('cq',s.cq):null;
+ var now=pracTierWord(s), cq=(typeof s.cq==='number'&&s.tier)?pct('cq',s.cq):null;
  var col=s.darkB?seatCol(s.darkB):'var(--accent)';
  var h='<div class="ins-id" style="--c:'+col+'">'
   +'<span class="ins-ring" aria-hidden="true">'+svgI('<path d="'+PRAC_PERSONGLYPH+'"/>')+'</span>'

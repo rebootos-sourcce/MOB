@@ -368,7 +368,7 @@ var SRC_CONTEXT_REVISION='person-context-1';
 var SRC_CONTEXT_MAX={laws:6,imprints:6,reading:4,past:3,name:40,line:300,entry:400,chars:6000};
 /* WHOLE NUMBERS, NOT ONE DECIMAL. A figure with a point in it is split into two
    sentences by the claims check (qcSentences reads the point as a full stop),
-   so "Your CQ is 62.4 out of 100." could never be supported by its own line,
+   so "Your CQ is 62.4 percent." could never be supported by its own line,
    measured on the first cut. A whole number is also all the person has ever
    been shown for these (CQ, a law, a charge read as a share of ten). */
 function srcModelRound1(x){return Math.round(x);}
@@ -389,7 +389,7 @@ function srcModelFitEntry(t,max){
 function srcModelContextFacts(c){
  var f=[];
  if(!c)return f;
- if(typeof c.cq==='number')f.push('Your CQ is '+c.cq+' out of 100.');
+ if(typeof c.cq==='number')f.push('Your CQ is '+c.cq+' percent.');
  (c.laws||[]).forEach(function(x){f.push('Your '+x.name+' law is at '+x.score+' out of 10.');});
  (c.imprints||[]).forEach(function(x){f.push('Your '+x.name+' imprint carries a charge of '+x.charge+' out of 10.');});
  (c.reading||[]).forEach(function(t){f.push(t);});

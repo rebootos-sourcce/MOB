@@ -9632,12 +9632,10 @@ var UNPACK_BASE={
     the rail. Shadow is lawSQ, CQ's own complement, the other end of the
     coherence pair; the two heads name the rail's two families, a pair read
     from its centre and an amount read from none. */
- 'rail:shadow':'Shadow, on this line, is the part of the laws your answers leave out, which is always 100 less CQ.',
- /* 1 December, the same end renamed DQ on his note (ui/ui.js says why the
-    figure did not move with the word). Only the rail's pair reads this:
-    every other DQ in the product is 'dq' above, the charge on every
-    address. */
- 'rail:dq':'DQ, on this line, is the part of the laws your answers leave out, which is always 100 less CQ.',
+ 'rail:shadow':'Shadow, on this line, is the rest of the line after your coherence, and not your DQ, which is read off the charge on your addresses.',
+ /* 'rail:dq' is gone, 20 December: it told the person DQ is always 100 less
+    CQ, which the ruling on DQ refuses. The pair's far end is Shadow above,
+    and every DQ in the product is 'dq', the charge on every address. */
  'rail:where you lean':'Each pair is one reading, where the line down the middle is 50 and 50 and the mark is where you sit.',
  'rail:how much':'Each is one reading, from none of it at the left end to all of it at the right.',
  /* 21 November, the Avatar page's Energy card (ui/avdials.js). The head of
@@ -17632,6 +17630,20 @@ function cqSuff(r){
  if(r&&r.complete===true)return {show:true, k:'read', word:null, answered:n, of:of};
  var k=n<=0?'none':(n*2<of?'few':'near');
  return {show:false, k:k, word:CQ_SUFF[k], answered:n, of:of};}
+/* ONE DOOR TO THE FIGURE, 20 December, the coherence audit. cqSuff held the
+   ring, the wheel, the core tile and the arc to the last law, and six more
+   surfaces (the profile sheet, the ritual page, the character dial, the core
+   drill, the practitioner rail and the talk context) read r.CQ straight, so
+   one law answered at 10 showed 5 there while the ring said Not enough yet.
+   cqFigure is the number or null: null until every law is in, which is the
+   rule cqSuff already states, so no second copy of it can drift. cqText is the
+   same door for a surface that prints a string: f turns the number into its
+   text, and the sufficiency word stands in until there is a number. Pure. */
+function cqFigure(r){
+ return (cqSuff(r).show&&typeof r.CQ==='number'&&isFinite(r.CQ))?r.CQ:null;}
+function cqText(r,f){
+ var v=cqFigure(r);
+ return v===null?(cqSuff(r).word||CQ_SUFF.few):f(v);}
 /* WHAT A RELEASE WRITES INTO THE LAWS. keys are the patterns of new ground the
    meter has just recorded, so a rerun passes none and moves nothing. Each key's
    address names a seat, and every answered law at that seat counts them. A law
@@ -39329,7 +39341,7 @@ var SRC_CONTEXT_REVISION='person-context-1';
 var SRC_CONTEXT_MAX={laws:6,imprints:6,reading:4,past:3,name:40,line:300,entry:400,chars:6000};
 /* WHOLE NUMBERS, NOT ONE DECIMAL. A figure with a point in it is split into two
    sentences by the claims check (qcSentences reads the point as a full stop),
-   so "Your CQ is 62.4 out of 100." could never be supported by its own line,
+   so "Your CQ is 62.4 percent." could never be supported by its own line,
    measured on the first cut. A whole number is also all the person has ever
    been shown for these (CQ, a law, a charge read as a share of ten). */
 function srcModelRound1(x){return Math.round(x);}
@@ -39350,7 +39362,7 @@ function srcModelFitEntry(t,max){
 function srcModelContextFacts(c){
  var f=[];
  if(!c)return f;
- if(typeof c.cq==='number')f.push('Your CQ is '+c.cq+' out of 100.');
+ if(typeof c.cq==='number')f.push('Your CQ is '+c.cq+' percent.');
  (c.laws||[]).forEach(function(x){f.push('Your '+x.name+' law is at '+x.score+' out of 10.');});
  (c.imprints||[]).forEach(function(x){f.push('Your '+x.name+' imprint carries a charge of '+x.charge+' out of 10.');});
  (c.reading||[]).forEach(function(t){f.push(t);});
@@ -46399,7 +46411,7 @@ if(typeof module!=='undefined'&&module.exports){
   /* the read only trace proposal, CQX item 6, and the ring's sufficiency
      words, CQX item 7, 18 December */
                   SRC_PROPOSE_RUNG:SRC_PROPOSE_RUNG, srcTraceProposal:srcTraceProposal,
-                  CQ_SUFF:CQ_SUFF, cqSuff:cqSuff,
+                  CQ_SUFF:CQ_SUFF, cqSuff:cqSuff, cqFigure:cqFigure, cqText:cqText,
   /* util */      clamp:clamp, leaves:(typeof leaves==='function'?leaves:null)
  };
 }

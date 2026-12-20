@@ -710,6 +710,13 @@ jobs:
           # only on its own self checks. Not in tests/floors.json yet, on
           # purpose, so it holds nothing until the other builds' sweeps land.
           - { gate: nocaption, timeout: 20, command: node tests/nocaption.js }
+          # 20 December: one coherence formula on every surface (tests/cqunified.js,
+          # the coherence audit). The same profiles through every function a
+          # surface reads CQ or DQ through, the six surfaces that printed a
+          # partial figure, the rail end that said DQ, and the funnel's own
+          # CQ. Headless on engine.js, then real Chromium. Fails on the
+          # build before it. New, so report only first.
+          - { gate: cqunified, timeout: 60, command: node tests/cqunified.js }
           # 29 November: the graph editor, graph-no-editor (tests/grapheditor.js,
           # engine/traceedit.js, ui/grapheditor.js). Headless on engine.js, then
           # real Chromium at both widths. New, so report only first.

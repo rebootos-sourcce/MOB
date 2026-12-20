@@ -4622,11 +4622,21 @@ function srcModelContextNow(who){
  var r=null,laws=[],imps=[],reading=[],past=[];
  try{r=compute();}catch(e){r=null;}
  if(!r)return null;
- SINAMES.forEach(function(nm){if(lawIn(nm)&&typeof S.law[nm]==='number')laws.push({name:nm,score:S.law[nm]});});
+ /* THE LAW AS CQ READS IT, NOT THE ANSWER, 20 December, the coherence audit.
+    This sent S.law, what the person answered, while CQ sums lawNow: the answer
+    lifted by the releases at its seat and by the challenge levels climbed
+    (engine/compute.js). After a release the six law scores the model heard
+    could not add up to the CQ it heard beside them. lawNow is what cqSum adds,
+    so a number sent here is a number that went into the figure. */
+ SINAMES.forEach(function(nm){if(lawIn(nm)&&typeof S.law[nm]==='number')laws.push({name:nm,score:lawNow(nm)});});
  Object.keys(S.charge||{}).forEach(function(nm){if(S.charge[nm]>0)imps.push({name:nm,charge:S.charge[nm]});});
  if(!r.unread){try{reading=sumTalkParas(r).map(function(t){return sumTalkTake(t,2);}).filter(Boolean);}catch(e){reading=[];}}
  srcHistoryEntries().forEach(function(e){if(e&&typeof e.text==='string')past.push(e.text);});
- return srcModelContext({cq:laws.length?r.CQ:null,laws:laws,imprints:imps,reading:reading,past:past},who);}
+ /* NO CQ UNTIL ALL 21 LAWS ARE IN, the ring's own rule (cqFigure, cqSuff, CQX
+    item 7). This sent r.CQ once any one law was answered, which is the floor
+    the ring refuses to print: one law at 10 told the model the person's CQ was
+    5. The laws are still sent as they stand; only the figure waits. */
+ return srcModelContext({cq:cqFigure(r),laws:laws,imprints:imps,reading:reading,past:past},who);}
 function srcModelAsk(cur,kind,turn,plan){
  var user=srcLatestUserTurn(); if(!user||!kind){srcModelReason('route_ineligible');return false;}
  var ticket=srcPeerVoiceTicket(cur); if(!ticket)return false;
