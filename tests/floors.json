@@ -1,5 +1,6 @@
 {
   "about": [
+    "Raised 20 December: srcmodel 213 to 230 and srcmodelpage 273 to 288, ruling 262 paused for the MVP: each held assertion is kept and run with the switch passed off, and a paused block sits beside it (srcmodel 17 more, srcmodelpage 15 more, the PAUSED section). Both read off CI's own logs on this branch, 230 passed, 0 failed and 288 passed, 0 failed.",
     "Raised 20 December: voicesend 13 to 17, ruling 262 paused for the MVP (tests/voicesend.js): the HISTORY section now runs the held ruling with the page's switch off and a paused block beside it, four checks more, read off a green run, 17 passed, 0 failed, and off CI's own log.",
     "Added 20 December: privacyswitch 29, for tests/privacyswitch.js, ruling 262 paused for the MVP: the client switch, the server switch when its file is beside this repository, and the Privacy page, its built copy, PRIVACY-POLICY.md, the Consumer health data page and the in-app What is sent group must all say the same thing about what is sent to OpenAI. Read off a green local run, 29 passed, 0 failed.",
     "Lowered 19 December: collide 970 to 699, Field round 14 (rule 98, ruled 18 December): the six Laws of Action gates are off the Field's core, so the section that held each gate clear of the others for every persona at every depth has no gates to hold and asserts instead that none is drawn. Main ran 972 on 7611e91; the branch runs 699 with 0 failed, the 273 gone are that section's pairs.",
@@ -349,9 +350,9 @@
     "insharm": 40,
     "harmtonepage": 20,
     "talktest": 31,
-    "srcmodel": 213,
+    "srcmodel": 230,
     "srctalk2": 250,
-    "srcmodelpage": 273,
+    "srcmodelpage": 288,
     "cqai007live": 6,
     "cqai009": 14,
     "haptics": 27,
