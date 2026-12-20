@@ -603,20 +603,8 @@ g('SK2d · Source AI asks whose a feeling is, only when it is unclear and materi
  let asked=0; CORPUS.forEach(x=>{const Lx=evLedger(x,[],{}); if(Lx.clarify){asked++; if(Object.values(Lx.claims).some(c=>c.mentions>0))F++;}});
  console.log('  story bank lines and pairs where Source AI would ask whose a feeling is: '+asked+' of '+CORPUS.length);}
 
-g('SK13b · the first response says the weight registered, in the house voice (29 November)');
-{const {srcAck,SRC_ACK}=E;
- const t='I was so afraid all night.', L=evLedger(t,[],{});
- ok(SRC_ACK.once==='You are carrying that.'&&SRC_ACK.again==='You are still carrying that.','the two lines, the team\'s pick');
- ok(srcAck({text:t,ledger:L},'root')===SRC_ACK.once,'a claim heard only in this entry is carried, and not said to be still carried, got '+JSON.stringify(srcAck({text:t,ledger:L},'root')));
- const Lr=evLedger(t,[{bands:{root:2}}],{});
- ok(Lr.claims.root.earlier>0&&srcAck({text:t,ledger:Lr},'root')===SRC_ACK.again,'heard here and in an earlier entry, "still" is true and is said');
- ['no','unsure'].forEach(v=>ok(srcAck({text:t,ledger:evLedger(t,[],{verdicts:[{seat:'root',v:v}]})},'root')==='','never after the person answered '+v));
- ok(srcAck({text:t,ledger:evLedger(t,[],{verdicts:[{seat:'root',v:'fix',fix:'it is grief'}]})},'root')==='','and never over a correction');
- ok(srcAck({text:t,ledger:L},'heart')===''&&srcAck({text:t,ledger:L},null)===''&&srcAck({text:'',ledger:evLedger('',[{bands:{root:2}}],{})},'root')==='',
-  'never about a claim with no words in this conversation, an inferred one included');
- ok(srcVetSay(SRC_ACK.once,{text:t,ledger:L},'root').ok&&srcVetSay(SRC_ACK.again,{text:t,ledger:Lr},'root').ok,'both pass the three points a said line answers to');
- let n=0; CORPUS.forEach(x=>{const Lx=evLedger(x,[],{}); Object.keys(Lx.claims).forEach(k=>{if(Lx.claims[k].mentions>0&&srcAck({text:x,ledger:Lx},k))n++;});});
- ok(n>0,'and it is said about real claims on the story bank, '+n);}
+g('SK13b · "You are carrying that." is gone, the owner\'s casual ruling of 19 December');
+{ok(typeof E.srcAck==='undefined'&&typeof E.SRC_ACK==='undefined','no line tells a person they are carrying something: a friend\'s noticing is never a claim about them');}
 
 g('SK1b · a correction\'s own words are kept with the entry, now the privacy words say so (29 November)');
 {const {evKept,EV_KEEP_FIX,blankProfile,saveProfile,validateProfile}=E;

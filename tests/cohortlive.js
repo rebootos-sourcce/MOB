@@ -78,7 +78,7 @@ const STAND = () => {
     force(t) { const r = cur(); if (!r || !r.onresult) return false; r.results.push(res(t, true)); fire(r, r.results.length - 1); return true; }
   };
   window.SpeechRecognition = FakeSR; window.webkitSpeechRecognition = FakeSR;
-  window.__said = []; window.__played = []; window.__aud = []; window.__lat = 20; window.__autoEnd = 60; window.__voiceFail = 0;
+  window.__said = []; window.__played = []; window.__aud = []; window.__lat = 20; window.__autoEnd = 60; window.__voiceFail = 0; window.__voiceFailStatus = 500;
   const urlText = {}, mk = URL.createObjectURL.bind(URL);
   URL.createObjectURL = b => { const u = mk(b); if (b && b.__line != null) urlText[u] = b.__line; return u; };
   window.__end = a => { if (!a || a.ended || a.paused) return; a.ended = true; (a._l.ended || []).forEach(f => f()); if (a.onended) a.onended(); };
@@ -100,7 +100,7 @@ const STAND = () => {
     window.__said.push(text);
     const refuse = window.__voiceFail > 0; if (refuse) window.__voiceFail--;
     return new Promise(res => setTimeout(() => {
-      if (refuse) { res({ ok: false, status: 500 }); return; }
+      if (refuse) { res({ ok: false, status: window.__voiceFailStatus }); return; }
       const b = new Blob(['x'], { type: 'audio/wav' }); b.__line = text; res({ ok: true, blob: b }); }, window.__lat)); };
     /* 19 December: a line already heard this visit plays from the kept audio
        (srcVoiceKeepGet, ui/storyui.js) and sends no request, so what the
@@ -181,7 +181,13 @@ graded('g04')(async p => {
 graded('g08')(async p => {
   await fresh(p, 'Oskar', null);
   const why0 = await p.evaluate(() => Object.assign({}, srcModelRouteSummary().voice));
-  await p.evaluate(() => { __voiceFail = 1; });
+  /* 20 December, claude/say-fail-fix: a 5xx is now asked once more,
+     quietly (srcVoiceRetry, ui/storyui.js), so a single 500 is cured on the
+     same press and is no longer a refusal at all. The case is a refused
+     opener, so the stand-in answers with a refusal no second ask is made
+     for, 403, which is counted as refused. Not 400: srcPeerVoiceRequest
+     asks a 400 again in the frame style, a second request on one press. */
+  await p.evaluate(() => { __voiceFail = 1; __voiceFailStatus = 403; });
   await press(p); await press(p); await press(p);
   const s = await said(p), opener = await p.evaluate(() => SRC_OPEN);
   const why = await p.evaluate(() => Object.assign({}, srcModelRouteSummary().voice));

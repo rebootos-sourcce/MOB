@@ -233,6 +233,9 @@ BROWSER = {
 # November (tests/psychepanel.js). Report only until three green runs.
     'psychepanel': ('node tests/psychepanel.js', 20),
     'talksilence': ('node tests/talksilence.js', 20),
+# a say-back line never reaches the voice server, ruling 262, 19 December
+# (tests/voicesayback.js).
+    'voicesayback': ('node tests/voicesayback.js', 20),
 # a control whose menu is open has no tooltip, 18 November
 # (tests/menutip.js). Report only until three green runs.
     'menutip': ('node tests/menutip.js', 20),
@@ -258,9 +261,9 @@ BROWSER = {
 # hit, keep and not a hit said aloud on the release card, 21 November
 # (tests/relvoice.js). Report only until three green runs.
     'relvoice':      ('node tests/relvoice.js', 20),
-# the table of universal laws on the wisdom school page, 21 November
-# (tests/kbtable.js). Report only until three green runs.
-    'kbtable':       ('node tests/kbtable.js', 20),
+# the knowledge base, approved round 6 (ui/kbtable.js), 20 December
+# (tests/kbrail.js), replacing kbtable. Report only until three green runs.
+    'kbrail':        ('node tests/kbrail.js', 40),
 # the law of the week (ui/ritlaw.js), 22 November (tests/ritlaw.js). Wired into
 # deploy.yml's gates-browser matrix the day it landed and left out of this
 # registry, so R2 failed gates-fast on every run from e6314a24 on.

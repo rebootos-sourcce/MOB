@@ -141,8 +141,14 @@ function judgeSource(committed, fresh) {
    file and none held how big the file was. Bytes on disk, which is what a
    download, a mail attachment and a chat upload count. A number the owner
    ruled, not a measurement, so it does not move when the build grows: the
-   build has to come back under it. */
-const PACKED_MAX = 2050000;
+   build has to come back under it.
+
+   RAISED TO 4,000,000, 20 December, the owner, typed: "change it to 4 megs.
+   It doesn't fucking matter. We're building a prototype or the MVP right
+   now. I don't care if we go over." This replaces the 6 December ruling of
+   2,000,000 (held at 2,050,000 in this constant). It is still a ceiling and
+   still the owner's number, so the gate below still fails a file over it. */
+const PACKED_MAX = 4000000;
 function judgePacked(packed, source) {
   if (packed === null) return ['atuned-packed.html is not committed.'];
   const bytes = Buffer.byteLength(packed, 'utf8');
@@ -251,9 +257,13 @@ function selfTest() {
   const A = shell(S1), B = shell(S2).replace('data-len="000001234"', 'data-len="000001240"');
   const P = packPage(Buffer.from(A)).page;
   /* over the ceiling for real: a payload that does not compress, so the page
-     comes out past 2,000,000 the way a grown build would. zlib at level 1 is
-     handed in so the self-test never waits on zopfli for it. */
-  const pad = Buffer.from(A.replace('>x<', '>' + require('crypto').randomBytes(1700000).toString('base64') + '<'));
+     comes out past the ceiling the way a grown build would. zlib at level 1 is
+     handed in so the self-test never waits on zopfli for it. The random bytes
+     are sized off PACKED_MAX: base64 text gzips to about three quarters and
+     base 85 adds a quarter back, so 0.85 of the ceiling lands about 7 percent
+     over it. A fixed 1,700,000 cleared 2,050,000 and would sit under 4,000,000,
+     which is a self-test passing on a case it no longer builds. */
+  const pad = Buffer.from(A.replace('>x<', '>' + require('crypto').randomBytes(Math.ceil(PACKED_MAX * 0.85)).toString('base64') + '<'));
   const BIG = packPage(pad, zlib.gzipSync(pad, { level: 1 })).page;
   const payload = p => (p.match(/var B="([^"]*)";/) || [])[1];
   /* a funnel page as BUILD-single.sh inlines one: tokens always, the engine in the quiz */

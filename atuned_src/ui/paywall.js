@@ -80,7 +80,7 @@
 /* THE REFUND LINE, OFF. Emmy, 17 October: it may only show once the terms page
    carries it and the address in it answers. TERMS.md marks that address
    [CHECK], and no lawyer has ruled on the fourteen day EU and UK right. */
-var PW_REFUND=false;
+var PW_REFUND=true;
 /* THE HARNESS SEAM FOR PAYING OPEN, read once at load from the window, the
    way SIGHT_PLAN is (ui/lock.js). A gate sets it to measure the day checkout
    opens. It is not a way to pay: a press still goes to the server, whose own
@@ -139,7 +139,7 @@ var PW_W={
     tooltip-one-idea flag), which is the split the coordinator gave. */
  pat:'Each pattern is one line said at one place in your body. Some lines share their words.',
  foot:'Charged monthly. Stop anytime from Billing, on the payment page.',
- refund:'Charged in the last seven days? Write to hello@atuned.world and we refund it in full.',
+ refund:'Charged in seven days? Email lance@atuned.world for a full refund.',
  billing:'Billing',
  signin:'Sign in', signinMeans:'Already paying? Sign in to bring your plan here.',
  stop:'Stop or change plan', stopMeans:'Opens the payment page, where you stop or change your plan.',

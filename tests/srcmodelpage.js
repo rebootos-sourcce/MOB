@@ -747,11 +747,17 @@ const door = p => p.evaluate(sel => document.querySelectorAll(sel).length, DOOR)
         SRC_CHAT=[{w:'src',q:line}];
         let r=await srcVoiceRequest(line,'peer',()=>allow,{q:line},{},ctl);
         out.push(calls.length===1&&calls[0][0]==='stream'&&r.ok&&typeof r.keep==='function');
-        /* a cold capability never waits: buffered at once, a probe starts for the next line */
+        /* a cold capability never waits on a probe: since 19 December (the
+           owner's speed item 2) it tries the stream first, and a refusal the
+           server makes before it charges falls back to the full file at once
+           and turns streaming off for the visit */
         warm=false;calls=[];probes=0;
+        const streamOk=authVoiceStream;
+        authVoiceStream=async(t,s)=>{calls.push(['stream',t,s]);return {ok:false,status:503};};
         const line2='I hear you.';SRC_CHAT=[{w:'src',q:line2}];
         r=await srcVoiceRequest(line2,'peer_brief',()=>allow,{q:line2},{},ctl);
-        out.push(calls.length===1&&calls[0][0]==='buffer'&&probes===1);
+        authVoiceStream=streamOk;
+        out.push(calls.length===2&&calls[0][0]==='stream'&&calls[1][0]==='buffer'&&probes===0&&r.ok);
         /* the same line again in this visit: no request, the kept audio */
         calls=[];r=await srcVoiceRequest(line2,'peer_brief',()=>allow,{q:line2},{},ctl);
         out.push(calls.length===0&&r.ok&&r.kept===true&&r.blob instanceof Blob);
@@ -792,7 +798,7 @@ const door = p => p.evaluate(sel => document.querySelectorAll(sel).length, DOOR)
         return out;
       }finally{authVoiceStreamReady=old.ready;authVoiceStreamCached=old.cached;authVoiceStream=old.stream;authVoice=old.voice;SRC_CHAT=old.chat;if(typeof srcVoiceKeepClear==='function')srcVoiceKeepClear();}
     });
-    const names=['a device move streams when the capability is warm','a cold capability goes buffered at once and warms the next line','a repeat in the same visit sends no request','a completed stream is kept for the next repeat','the safety line is never kept or read from the kept audio','a history line is never kept','a stale turn gets nothing, kept audio included','a line that is not the row\'s own stays buffered','the stream pump hands back the whole line on completion','the kept audio is bounded'];
+    const names=['a device move streams when the capability is warm','a cold capability tries the stream and falls back to the full file at once','a repeat in the same visit sends no request','a completed stream is kept for the next repeat','the safety line is never kept or read from the kept audio','a history line is never kept','a stale turn gets nothing, kept audio included','a line that is not the row\'s own stays buffered','the stream pump hands back the whole line on completion','the kept audio is bounded'];
     names.forEach((name,i)=>ok(q[i],name));
     ok(p.errs.length===0,'device line speed test has no page error: '+p.errs.join(' | '));
     await p.cx.close();
@@ -1149,7 +1155,11 @@ const door = p => p.evaluate(sel => document.querySelectorAll(sel).length, DOOR)
         AUTH_API=old.base;
         const controller=new AbortController(),aborted=authVoiceStreamReady(controller.signal);
         controller.abort();queue.shift().resolve(yes);checks.push(await aborted===false&&VOICE_STREAM_CAP===null);
+        /* 19 December (the owner's speed item 2): a yes is remembered for the
+           visit, so an old yes answers with no request; an old no is asked again */
         VOICE_STREAM_CAP={base:AUTH_API,at:now-60000,ready:true};
+        checks.push(await authVoiceStreamReady()===true&&queue.length===0);
+        VOICE_STREAM_CAP={base:AUTH_API,at:now-60000,ready:false};
         const expired=authVoiceStreamReady();checks.push(queue.length===1);
         queue.shift().resolve(no);checks.push(await expired===false);
         return checks;
@@ -1157,9 +1167,9 @@ const door = p => p.evaluate(sel => document.querySelectorAll(sel).length, DOOR)
         authCall=old.call;authVoiceStreamSupported=old.supported;Date.now=old.now;VOICE_STREAM_CAP=old.cache;AUTH_API=old.base;
       }
     });
-    ok(result.length===13&&result.slice(0,3).every(Boolean),'future-dated capability cache must not be reused');
+    ok(result.length===14&&result.slice(0,3).every(Boolean),'future-dated capability cache must not be reused');
     ok(result.slice(3,9).every(Boolean),'out-of-order capability replies cannot overwrite the newest readiness');
-    ok(result.slice(9).every(Boolean)&&p.errs.length===0,'changed base, cancellation and TTL expiration remain guarded');
+    ok(result.slice(9).every(Boolean)&&p.errs.length===0,'changed base, cancellation and an old no remain guarded, and a yes lasts the visit');
     await p.cx.close();
   }
 

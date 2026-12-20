@@ -694,18 +694,14 @@ function secGo(sec){
   if(open){try{q.focus({preventScroll:true});}catch(e){q.focus();}}}
  function go(){
   var t=q.value.trim(); if(!t)return;
-  if(typeof KB_Q==='undefined'||typeof kbRows!=='function'){setTab(TAB.KNOW);return;}
-  KB_Q=t;
-  var lq=t.toLowerCase(), hits=function(s){return kbRows(s).filter(function(x){return kbMatch(x,lq);}).length;};
-  if(!hits(KB_SEC)){var best=null,bn=0;
-   KB_SECS.forEach(function(s){var n=hits(s[0]); if(n>bn){bn=n;best=s[0];}});
-   if(best)KB_SEC=best;}
+  /* the knowledge base is read by law now (ui/kbtable.js): the word selects
+     the first law whose name holds it, and a word no law holds says so
+     rather than opening a page that ignored it */
+  var c=(typeof kbxFind==='function')?kbxFind(t):null;
   q.value=''; set(false);
   setTab(TAB.KNOW);
-  /* and the cursor goes on to the codex's own field, which now holds the
-     words, so the next key refines the search rather than landing nowhere */
-  var kq=$('kbq'); if(kq){try{kq.focus({preventScroll:true});}catch(e){kq.focus();}
-   try{kq.setSelectionRange(kq.value.length,kq.value.length);}catch(e){}}}
+  if(c&&typeof kbxPick==='function')kbxPick(c);
+  else if(typeof status==='function')status('No law in the knowledge base is named \u201c'+t+'\u201d.','fail');}
  btn.addEventListener('click',function(e){e.stopPropagation();
   if(wrap.classList.contains('open')&&q.value.trim())go();
   else set(!wrap.classList.contains('open'));});
