@@ -57,7 +57,7 @@ async function open(browser,fake,w,h){
 const frames=p=>p.evaluate(()=>window.UniCloud.debug().frames);
 
 (async()=>{
- const browser=await chromium.launch({args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+ const browser=await chromium.launch({executablePath:process.env.CHROME||chromium.executablePath(),args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
 
  /* software: the real context here IS SwiftShader */
  {

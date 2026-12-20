@@ -26,7 +26,7 @@ const ok=(c,m)=>{if(c){pass++;}else{fail++;console.log('  FAIL '+m);}};
 const len=(p,id)=>p.evaluate(i=>{const e=document.getElementById(i);return e?e.innerHTML.length:-1;},id);
 
 (async()=>{
- const browser=await chromium.launch({args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+ const browser=await chromium.launch({executablePath:process.env.CHROME||chromium.executablePath(),args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
  for(const [w,h] of [[1600,1000],[390,844]]){
   const cx=await browser.newContext({viewport:{width:w,height:h}});
   const p=await cx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(String(e&&e.message||e)));
