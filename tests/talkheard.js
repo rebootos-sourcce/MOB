@@ -146,6 +146,9 @@ const stat = (p, re) => p.evaluate(src => window.__st.filter(s => new RegExp(src
     await p.evaluate(() => { status('Saved.'); });
     await p.evaluate(() => { stHushLift(); });
     ok(await p.evaluate(() => document.getElementById('status').textContent) === 'Saved.', 'a line it did not write is left alone');
+    /* and a failure on the bar is never replaced by it (tests/talkloop.js, first push) */
+    const kept = await p.evaluate(() => { status('The reply failed.', 'fail'); ST_HUSH = false; stHush(true); const t = document.getElementById('status').textContent; stHush(false); return t; });
+    ok(kept === 'The reply failed.', 'a failure on the bar keeps the bar when the microphone goes off: ' + JSON.stringify(kept));
     await p.cx.close();
   }
 

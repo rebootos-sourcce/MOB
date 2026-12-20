@@ -9075,6 +9075,13 @@ var ST_EARLY_MS=1500, ST_EARLY_T=0, ST_REC_EARLY={}, ST_LIVE_IDX=[];
    being cut in on), never while a line plays or the recording is held, and
    never on a safety turn, where the one thing said is the safety line. It
    says nothing about what was understood. */
+/* A FAILURE ON THE BAR IS NEVER REPLACED BY THESE TWO LINES. tests/talkloop.js
+   caught it on the first push: a written reply that failed puts its reason
+   on the bar with a hover, the device's own answer is spoken straight after,
+   and the microphone-off line then took the bar and the hover with it. The
+   reason is the one thing on the bar a person may need to read. */
+function stFailShown(){
+ var e=document.getElementById('status'); return !!e&&!!e.textContent&&e.getAttribute('data-kind')==='fail';}
 var ST_HUSH_SAY='The microphone is off while Source AI speaks.';
 var ST_HEARD_MS=350, ST_HEARD_T=0, ST_HEARD_LAST='';
 function stHeardArm(live){
@@ -9085,6 +9092,7 @@ function stHeardArm(live){
   if(rec!==ST_REC||ST_HUSH||!ST_WANT_LISTEN||!ST_REC_ON||STV.typed)return;
   if(String(ST_LIVE||'').trim()!==v||ST_EARLY_OPEN.test(v))return;
   if(SRC_VOICE.el||SRC_NOD.el||srcSafe(v)||stSafe())return;
+  if(stFailShown())return;
   ST_HEARD_LAST=v; status('Heard you.');},ST_HEARD_MS);}
 /* AND NEVER ON A SENTENCE LEFT OPEN. Words that end on "my", "the", "and",
    "with" and their like are a person mid thought, however long the pause,
@@ -9190,7 +9198,7 @@ function stHush(on){
      channel because the pill's look is the design thread's, and is taken
      down when the hold lifts, only if it is still the line on screen. Not
      under the safety door, which says its one line and nothing beside it. */
-  if(ST_WANT_LISTEN&&!stSafe())status(ST_HUSH_SAY);
+  if(ST_WANT_LISTEN&&!stSafe()&&!stFailShown())status(ST_HUSH_SAY);
   if(ST_REC&&ST_REC_ON&&(ST_REC_AUDIO||ST_MIC_PERM==='granted'||!ST_REC_TELLS))stHushStop();
   return;}
  if(!ST_HUSH)return;
