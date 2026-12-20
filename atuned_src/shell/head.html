@@ -815,7 +815,7 @@ body.snow{
  /* Snow's --dim measured 3.47 to 1 on its own panel, which is worse than
     Dark's was. Same reasoning, darker direction, because this is ink on
     paper. */
- --ink:#16171C; --mid:#4E4C48; --dim:#605E59;
+ --ink:#1B1714; --mid:#57504A; --dim:#6F675F;
  --root:#9B4B47; --sacral:#8E6231; --solar:#7E6C29; --heart:#2A7A5C;
  --throat:#2C6F88; --eye:#4C5F9E; --crown:#6E5490;
  /* the light ground's set, AVF-11, beside :root's */
@@ -831,7 +831,7 @@ body.snow{
  --on-flat:#0E1015;
  --sky:#2F6E92; --um:#13303F;
  --good:#1F8560; --bad:#A8413C;
- --shadow:0 12px 30px rgba(40,54,74,.12);
+ --shadow:none;
  --pager-rest:#CFCAC5; --pin-a:rgba(27,23,20,.22); --pin-b:rgba(27,23,20,.12);
  --lb-edge-on:#1B1714;
  /* THE FIELD'S WINDOW IS SLATE ON THE WHITE PAGE, 18 December, the round 14
@@ -5226,7 +5226,7 @@ select#psel optgroup{background:var(--sunk);color:var(--dim);font-style:normal;
    for every part, so one line at this size clips only if a theme's own
    type ran wider than this build's own. */
 .bm-pt0{width:44px;height:44px}
-.bm-pt{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+.bm-pt{font-family:var(--sans);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
  width:44px;height:44px;box-sizing:border-box;padding:3px 0;margin:0;background:var(--panel-2);
  border:1px solid var(--edge);border-radius:var(--r-xs);
  color:var(--mid);cursor:pointer;touch-action:manipulation;
@@ -8895,7 +8895,7 @@ body.rm .ach-ic.pulse .ach-orb::after,body.quiet .ach-ic.pulse .ach-orb::after{a
 /* ============================================================
    DRILL
    ============================================================ */
-.rd-card{border:1px solid rgba(223,204,126,.34);border-radius:var(--r);padding:16px 18px;
+.rd-card{border:1px solid rgba(27,23,20,.10);border-radius:var(--r);padding:16px 18px;
 /* THE BACK CONTROL. Sticky at the top of the drill, because the reason it
    exists is that the old one was at the bottom. It names where it goes, since
    "close" says what happens to the panel and not what happens to the person. */
@@ -13998,7 +13998,7 @@ html body.tab-field .fr-r:focus-visible,html body.tab-field .fr-sw:focus-visible
 html body.tab-field .fr-i{display:flex;align-items:center;justify-content:center;width:20px;height:20px;color:var(--c)}
 html body.tab-field .fr-i svg{width:18px;height:18px}
 html body.tab-field .fr-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html body.tab-field .fr-b{position:relative;height:3px;border-radius:2px;background:#E4E0DC;overflow:hidden}
+html body.tab-field .fr-b{position:relative;height:3px;border-radius:2px;background:#E1E6E9;overflow:hidden}
 html body.tab-field .fr-b i{position:absolute;left:0;top:0;bottom:0;width:var(--w);background:var(--c);border-radius:2px}
 html body.tab-field .fr-v{justify-self:end;font-size:14px;font-weight:500;color:#1B1714}
 html body.tab-field .fr-fl .fr-flr{grid-template-columns:20px minmax(0,1fr) 44px}
@@ -14027,4 +14027,16 @@ html body.snow #rpanel{background:linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,
 /* one plate, as the comps draw it: the section inside it draws no second card */
 html body.snow #rpanel>.lsec{background:none!important;border:0!important;box-shadow:none!important}
 }
+/* ============================================================
+   SITE-WIDE ONE TO ONE, 20 December, rule 284. The art direction audit
+   (scratchpad audit_site/REPORT.md) measured every approved comp against
+   the live site. The comps' ink is #1B1714, their secondary #57504A and
+   tertiary #6F675F (set on Snow above); their plates are flat (--shadow
+   none above); their windows are #21272A on every render surface, not
+   #101010; their one primary action is ink with white words. Beige the
+   audit found is gone: the reading card's gold edge, the Field bar track.
+   ============================================================ */
+html body.snow:is(.tab-energy,.tab-compass,.tab-energetics,.tab-masksview) .stage,
+html body.snow :is(#emap,#masksview,#cone,#cnen){background-color:#21272A}
+html body.snow .st-go,html body.snow .imps-swb[aria-pressed="true"]{background:#1B1714;color:#FFFFFF}
 </style></head>
