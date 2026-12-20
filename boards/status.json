@@ -21,7 +21,7 @@
       "Server reply rules",
       "Voice and safety checks pass",
       "Spoken lines kept off OpenAI",
-      "Privacy ruling 262 paused for MVP, replies from a model"
+      "Privacy ruling 262 paused, model replies"
     ]},
     {"name": "Site integration, the new design", "status": "building", "done": 3, "total": 12, "since": "2026-12-19", "now": true, "items": [
       "The shell, 300 / 760 / 300",
