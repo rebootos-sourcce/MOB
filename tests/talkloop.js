@@ -410,7 +410,7 @@ const dock = p => p.evaluate(() => { const e = document.getElementById('status')
     ok(p.bodies.some(b => typeof b.hint === 'string' && b.hint.length > 0), 'and it was passed in the request as a hint: ' + JSON.stringify(p.bodies.map(b => b.hint)));
     ok(!p.errs.length, 'no page errors: ' + p.errs.join(' | '));
     await p.cx.close();
-    /* a reply the friend door holds goes again once, then the neutral line */
+    /* a reply the friend door holds is NOT asked for again, the neutral line plays at once (21 December, measured: the second model wait sat in front of a line that stood anyway) */
     const BAD = 'I feel sad too.';
     const q = await open(browser, { reply: { status: 200, body: b => Object.assign(mk(b), { text: BAD }) } });
     await press(q); await q.waitForTimeout(300);
@@ -419,7 +419,7 @@ const dock = p => p.evaluate(() => { const e = document.getElementById('status')
     await q.waitForFunction(() => !SRC_CHAT.some(r => r.mp), null, { timeout: 8000 }).catch(() => {});
     await q.waitForTimeout(300);
     const r2 = await q.evaluate(() => SRC_CHAT.filter(r => r.w === 'src').pop());
-    ok(q.bodies.length === 2, 'a held reply is asked for once more, no more: ' + q.bodies.length);
+    ok(q.bodies.length === 1, 'a held reply is not asked for again, the neutral line plays at once: ' + q.bodies.length);
     ok(r2 && r2.q === 'Tell me more.', 'and then the one neutral line stands: ' + JSON.stringify(r2 && r2.q));
     await q.cx.close();
   }

@@ -1309,8 +1309,9 @@ function authVoiceText(text){
     keeps the name. Taking this strip out is a separate ruling, his. */
  var who=srcModelWho(typeof CURP!=='undefined'?CURP:null,null);
  return srcVoiceStrip(String(text==null?'':text),who).text;}
-/* A SPOKEN REPLY THAT IS NOT BACK IN SIX SECONDS HAS FAILED, 21 December
-   (TALKFIX step 1.8). A live turn's synthesis waited the general fifteen
+/* A SPOKEN REPLY THAT IS NOT BACK IN NINE SECONDS HAS FAILED, 21 December
+   (TALKFIX step 1.8; the six seconds first written here became nine, and
+   the number below is the one that rules). A live turn's synthesis waited the general fifteen
    (AUTH_WAIT_MS) before the device's own line could be heard, so one slow
    voice request was fifteen seconds of a person talking to nothing. The
    talk path passes this; Release and every other caller still pass none and
@@ -1436,9 +1437,11 @@ function authVoiceStream(text,style,voice,signal){
    (reboot-os src/talk.js talkClaimsRead), handed on as it came: the list of
    words it may be is srcModelFail's (engine/srcmodel.js), which drops any
    other, so there is one check of it and not two. */
-/* THE WRITTEN REPLY'S WAIT, 3500 ms from 6500, 21 December (TALKFIX step
-   1.8). Past it the device's own warm line is heard instead, so a reply that
-   is not back in three and a half seconds is not worth the silence it costs
+/* THE WRITTEN REPLY'S WAIT, 9500 ms, 21 December (TALKFIX step 1.8 cut it to
+   3500 from 6500 and it was then raised to the number below, which rules; this
+   comment said three and a half seconds for longer than that was true). Past it
+   the device's own warm line is heard instead, so a reply that is not back in
+   nine and a half seconds is not worth the silence it costs
    (the server's own cut is shorter still, reboot-os talk). */
 var AUTH_TALK_WAIT_MS=9500;
 function authTalkState(){
