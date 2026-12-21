@@ -124,7 +124,7 @@ function rit9AffRow(st){
 function rit9LeftHtml(st){
  var r=st.r, M=st._mo=st._mo||ritMore();
  var cq='<div class="r9-cq"><span class="r9-cqk"'+(typeof unpAttr==='function'?unpAttr('CQ'):'')+'>CQ</span>'
-  +'<b class="r9-cqv" data-say="value">'+(r.unread?'\u2013':Math.round(r.CQ))+'</b></div>';
+  +'<b class="r9-cqv" data-say="value">'+(r.unread?'\u2013':cqText(r,Math.round))+'</b></div>';
  var nu='<button type="button" class="r9-new" id="ritnew" data-act="r9-new" aria-haspopup="dialog">'
   +'<span class="r9-newc" aria-hidden="true">'+ritIc('plus')+'</span><span>New ritual</span></button>';
  /* RITUALS IS WHAT RUNS, THEN WHAT IS CALLED FOR. The comp's rows carry a +

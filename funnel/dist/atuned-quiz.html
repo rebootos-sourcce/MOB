@@ -7154,8 +7154,7 @@ var UNPACK_BASE = {
 'rail:balance': 'Balance is which way your body moves under what you feel, out toward the world or in toward yourself.',
 'rail:masculine': 'Masculine is energy given a shape and a direction and sent outward, and it does not mean men.',
 'rail:feminine': 'Feminine is energy held and taken inward, and it does not mean women.',
-'rail:shadow': 'Shadow, on this line, is the part of the laws your answers leave out, which is always 100 less CQ.',
-'rail:dq': 'DQ, on this line, is the part of the laws your answers leave out, which is always 100 less CQ.',
+'rail:shadow': 'Shadow, on this line, is the rest of the line after your coherence, and not your DQ, which is read off the charge on your addresses.',
 'rail:where you lean': 'Each pair is one reading, where the line down the middle is 50 and 50 and the mark is where you sit.',
 'rail:how much': 'Each is one reading, from none of it at the left end to all of it at the right.',
 'rail:energy': 'Energy is four readings, vitality, awareness, will and radiance, which is those three together, and each dial runs from none at its start to all of it at its end.',
@@ -10540,6 +10539,13 @@ if (r && r.complete === true)
 return { show: true, k: 'read', word: null, answered: n, of: of };
 var k = n <= 0 ? 'none' : (n * 2 < of ? 'few' : 'near');
 return { show: false, k: k, word: CQ_SUFF[k], answered: n, of: of };
+}
+function cqFigure(r) {
+return (cqSuff(r).show && typeof r.CQ === 'number' && isFinite(r.CQ)) ? r.CQ : null;
+}
+function cqText(r, f) {
+var v = cqFigure(r);
+return v === null ? (cqSuff(r).word || CQ_SUFF.few) : f(v);
 }
 function releaseWork(p, keys) {
 var out = { laws: {}, cq0: cqSum(), cq1: null, n: 0 };
@@ -33016,7 +33022,7 @@ lawDomainOf: lawDomainOf, traceLawJoin: traceLawJoin,
 depthRegHas: depthRegHas, depthRegState: depthRegState, depthRegKeyOf: depthRegKeyOf,
 depthKeysOfNode: depthKeysOfNode, traceDepthJoin: traceDepthJoin, traceDepthCascade: traceDepthCascade,
 SRC_PROPOSE_RUNG: SRC_PROPOSE_RUNG, srcTraceProposal: srcTraceProposal,
-CQ_SUFF: CQ_SUFF, cqSuff: cqSuff,
+CQ_SUFF: CQ_SUFF, cqSuff: cqSuff, cqFigure: cqFigure, cqText: cqText,
 clamp: clamp, leaves: (typeof leaves === 'function' ? leaves : null)
 };
 }
@@ -36722,15 +36728,27 @@ function buildIntakeScreen(){
    either exists or the screen admits it doesn't; nothing here is a
    placeholder.
    ============================================================ */
-function partialCQ(n){
- var sum = 0;
+/* THE REAL ENGINE'S CQ, NOT A SECOND ONE, 20 December, the coherence audit.
+   This was partialCQ(n): the answers so far over n*10, then times 0.815, the
+   18.5 percent cut its own comment at RESULTS says was never ruled. After
+   seven laws at 8 the screen said 65 where the app computes 27 and hides it,
+   and with all 21 at 5 the screen headed "the real number, before adjustment"
+   said 41 while the result screen seconds later said 50. The page loads the
+   engine, so it asks the engine: the first n laws are written onto a blank
+   profile the way quizRecord writes the finished one, loaded, and read through
+   compute(), the one function the app's own CQ comes from (cqSum, over 210).
+   A screen then prints the figure only when cqFigure gives one, which is
+   only once all 21 are in, the rule the ring holds (cqSuff). Returns the
+   reading and the figure, which is null while a law is open. */
+function quizCQ(n){
+ var p = blankProfile('Web reading');
  for(var i=0;i<n;i++){
   var law = QSI[i], raw = state.answers[i];
-  var answered = raw!==null && raw!=='NA';
-  sum += answered ? (law.rev ? (10 - raw) : raw) : 0;
+  if(raw!==null && raw!=='NA') p.laws[law.nm] = law.rev ? (10 - raw) : raw;
  }
- var raw100 = Math.round(sum/(n*10)*100);
- return Math.round(raw100 * (1 - 0.185));
+ loadProfile(p);
+ var r = compute();
+ return {reading:r, figure:cqFigure(r), word:cqSuff(r).word};
 }
 function seatOpacityFromLaws(nLaws){
  var counts = {}, totals = {};
@@ -36767,25 +36785,25 @@ function bodyFigureSVG(opts){
 function beatContent(afterBlock){
  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  if(afterBlock==='si_a'){
-  var cqA = partialCQ(7);
+  var cqA = quizCQ(7);
   return {eyebrow:'Seven laws answered, fourteen to go',
    headline:'This is where your answers land.',
-   body:'Based on these seven alone, your reading would read about <b>'+cqA+'</b> right now, give or take fourteen points. '+
-    'That margin tightens as you answer more -- not because the method changes, but because seven questions is a smaller sample than twenty-one.',
+   body:'Coherence: <b>'+esc(cqA.word)+'</b>. It waits for the last law, and seven are placed on the body so far.',
    figure:bodyFigureSVG({seatOpacity:seatOpacityFromLaws(7), reduced:reduced})};
  }
  if(afterBlock==='si_b'){
-  var cqB = partialCQ(14);
+  var cqB = quizCQ(14);
   return {eyebrow:'Fourteen laws answered, seven to go',
-   headline:'The number is tightening.',
-   body:'Fourteen laws in, the same reading reads about <b>'+cqB+'</b> -- give or take nine points now, instead of fourteen.',
+   headline:'Two thirds of the laws are in.',
+   body:'Coherence: <b>'+esc(cqB.word)+'</b>. It waits for the last seven laws.',
    figure:bodyFigureSVG({seatOpacity:seatOpacityFromLaws(14), reduced:reduced})};
  }
  if(afterBlock==='si_c'){
-  var cqC = partialCQ(21);
+  var cqC = quizCQ(21);
   return {eyebrow:'All twenty-one laws answered',
-   headline:'This is the real number, before adjustment.',
-   body:'All twenty-one Laws of Integrity are in. This reading reads <b>'+cqC+'</b>, give or take six points -- as tight as this instrument gets.',
+   headline:'This is your number.',
+   body:'All twenty-one Laws of Integrity are in. Your coherence reads <b>'+(cqC.figure===null?esc(cqC.word):Math.round(cqC.figure))+'</b>, '+
+    'your twenty-one answers added up as a share of the most they could total.',
    figure:bodyFigureSVG({seatOpacity:seatOpacityFromLaws(21), reduced:reduced})};
  }
  if(afterBlock==='verp'){
@@ -36940,8 +36958,10 @@ function computeAll(){
   return {law:law, raw:raw, answered: answered, corrected: corrected};
  });
  var sum = lawScores.reduce(function(a,s){ return a + s.corrected; }, 0);
- var rawCQ = Math.round(sum/210*100);
- var adjustedCQ = Math.round(rawCQ * (1 - 0.185));
+ /* the engine's own CQ, as the teaching screens ask it (quizCQ), so the screen
+    headed "your number" and this one cannot differ. sum above stays for the
+    mean law score the panel prints. */
+ var rawCQ = Math.round(quizCQ(21).reading.CQ);
  var answered21 = lawScores.filter(function(s){return s.answered;}).length;
 
  var answeredLaws = lawScores.filter(function(s){return s.answered;});
@@ -37014,7 +37034,7 @@ function computeAll(){
  var moonApprox = !!(bt && !bt.t && moon);
 
  return {
-  rawCQ: rawCQ, adjustedCQ: adjustedCQ, answered21: answered21,
+  rawCQ: rawCQ, answered21: answered21,
   lawScores: lawScores, lowest: lowest,
   archScores: archScores, top: top,
   gatesByPair: gatesByPair,
@@ -37044,16 +37064,15 @@ function buildResults(){
    real app, after the exact same record is imported, computes CQ straight
    from the raw law scores with no such discount anywhere in compute.js. One
    person, one record, two numbers. The 18.5% correction was never a real,
-   written ruling (checked DECISIONS.md, CLAUDE.md, TASKS.md: none exists);
-   funnel/quiz.html's own prior copy claimed it was "this product's own
-   ruling," which was not true. Showing rawCQ here makes this screen agree
-   with the one real CQ formula the house already has, rather than
-   inventing a second one. adjustedCQ is still computed below (RESULTS,
-   recordJSON) in case the owner later rules a self-enhancement correction
-   belongs in the product -- if so it belongs in compute.js, applied the
-   same way everywhere a person's own answers produce their CQ, not as a
-   quiz-page-only discount a different screen never sees. Honors reduced
-   motion by setting the final value immediately instead of animating to
+   written ruling (checked DECISIONS.md, CLAUDE.md, TASKS.md: none exists).
+   It is struck from this page on 20 December, the coherence audit: the
+   adjustedCQ field, its row in the full panel and its key in the download are
+   gone, and rawCQ is read from the engine (quizCQ) rather than summed here,
+   so the teaching screens, this one and the app are one number from one
+   function. A self-enhancement correction, if one is ever ruled, belongs in
+   compute.js, applied the same way everywhere a person's answers produce
+   their CQ, never as a quiz-page-only discount. Honors reduced motion by
+   setting the final value immediately instead of animating to
    it. */
 function runRevealAnimation(targetCQ){
  var el = document.getElementById('cqCount');
@@ -37220,11 +37239,9 @@ function fullReadingPanel(r){
 
  return '<div class="full-panel" id="fullPanel">'+
   '<h4>The math, in full</h4>'+
-  '<p class="honest">raw = sum of 21 Law-of-Integrity answers (does-not-apply counted as 0, reverse-scored laws corrected to 10 minus the raw answer before summing) / 210 &times; 100, rounded. This is the number shown above, and the one the app computes from this same record.<br>'+
-  'adjusted = raw &times; (1 &minus; 0.185), rounded. Not shown above, not applied anywhere in this product yet: a possible self-enhancement-bias discount, not a ruled one.</p>'+
+  '<p class="honest">raw = sum of 21 Law-of-Integrity answers (does-not-apply counted as 0, reverse-scored laws corrected to 10 minus the raw answer before summing) / 210 &times; 100, rounded. This is the number shown above, and the one the app computes from this same record. Nothing is added to it and nothing is taken off.</p>'+
   '<table><tr><th>Figure</th><th>Value</th></tr>'+
   '<tr><td>CQ (shown above)</td><td class="mono">'+r.rawCQ+'</td></tr>'+
-  '<tr><td>CQ with an unruled 18.5% self-report discount</td><td class="mono">'+r.adjustedCQ+'</td></tr>'+
   '<tr><td>Integrity questions answered</td><td class="mono">'+r.answered21+' / 21</td></tr>'+
   '<tr><td>Mean corrected law score</td><td class="mono">'+lawAvg+' / 10</td></tr>'+
   '<tr><td>Mean archetype score</td><td class="mono">'+archAvg+' / 10</td></tr>'+
@@ -37380,7 +37397,7 @@ function wireResultsInteractions(r){
  });
  function payload(){
   return {
-   adjustedCQ:r.adjustedCQ, rawCQ:r.rawCQ, answered21of21:r.answered21,
+   cq:r.rawCQ, answered21of21:r.answered21,
    lowestLaw: r.lowest ? r.lowest.law.nm : null,
    topArchetype: r.top ? r.top.arch.nm : null,
    topSelfInferredSaboteur: r.topSab ? r.topSab.sab.nm : null,

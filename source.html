@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v147 bd8fdf8 2026-12-21 03:38"><head><meta charset="utf-8">
+<html lang="en" data-build="v148 b7bf967 2026-12-21 03:51"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -26316,12 +26316,10 @@ var UNPACK_BASE={
     the rail. Shadow is lawSQ, CQ's own complement, the other end of the
     coherence pair; the two heads name the rail's two families, a pair read
     from its centre and an amount read from none. */
- 'rail:shadow':'Shadow, on this line, is the part of the laws your answers leave out, which is always 100 less CQ.',
- /* 1 December, the same end renamed DQ on his note (ui/ui.js says why the
-    figure did not move with the word). Only the rail's pair reads this:
-    every other DQ in the product is 'dq' above, the charge on every
-    address. */
- 'rail:dq':'DQ, on this line, is the part of the laws your answers leave out, which is always 100 less CQ.',
+ 'rail:shadow':'Shadow, on this line, is the rest of the line after your coherence, and not your DQ, which is read off the charge on your addresses.',
+ /* 'rail:dq' is gone, 20 December: it told the person DQ is always 100 less
+    CQ, which the ruling on DQ refuses. The pair's far end is Shadow above,
+    and every DQ in the product is 'dq', the charge on every address. */
  'rail:where you lean':'Each pair is one reading, where the line down the middle is 50 and 50 and the mark is where you sit.',
  'rail:how much':'Each is one reading, from none of it at the left end to all of it at the right.',
  /* 21 November, the Avatar page's Energy card (ui/avdials.js). The head of
@@ -32742,6 +32740,20 @@ function cqSuff(r){
  if(r&&r.complete===true)return {show:true, k:'read', word:null, answered:n, of:of};
  var k=n<=0?'none':(n*2<of?'few':'near');
  return {show:false, k:k, word:CQ_SUFF[k], answered:n, of:of};}
+/* ONE DOOR TO THE FIGURE, 20 December, the coherence audit. cqSuff held the
+   ring, the wheel, the core tile and the arc to the last law, and six more
+   surfaces (the profile sheet, the ritual page, the character dial, the core
+   drill, the practitioner rail and the talk context) read r.CQ straight, so
+   one law answered at 10 showed 5 there while the ring said Not enough yet.
+   cqFigure is the number or null: null until every law is in, which is the
+   rule cqSuff already states, so no second copy of it can drift. cqText is the
+   same door for a surface that prints a string: f turns the number into its
+   text, and the sufficiency word stands in until there is a number. Pure. */
+function cqFigure(r){
+ return (cqSuff(r).show&&typeof r.CQ==='number'&&isFinite(r.CQ))?r.CQ:null;}
+function cqText(r,f){
+ var v=cqFigure(r);
+ return v===null?(cqSuff(r).word||CQ_SUFF.few):f(v);}
 /* WHAT A RELEASE WRITES INTO THE LAWS. keys are the patterns of new ground the
    meter has just recorded, so a rerun passes none and moves nothing. Each key's
    address names a seat, and every answered law at that seat counts them. A law
@@ -61365,7 +61377,7 @@ if(typeof module!=='undefined'&&module.exports){
   /* the read only trace proposal, CQX item 6, and the ring's sufficiency
      words, CQX item 7, 18 December */
                   SRC_PROPOSE_RUNG:SRC_PROPOSE_RUNG, srcTraceProposal:srcTraceProposal,
-                  CQ_SUFF:CQ_SUFF, cqSuff:cqSuff,
+                  CQ_SUFF:CQ_SUFF, cqSuff:cqSuff, cqFigure:cqFigure, cqText:cqText,
   /* util */      clamp:clamp, leaves:(typeof leaves==='function'?leaves:null)
  };
 }
@@ -85494,7 +85506,7 @@ function chRailHtml(r){
  if(CHV.sel>=0)h+=chTraceCard(r);
  h+='<div class="pm-eye chr-sp">Pointing at</div><div class="chr-hover" id="chhover" aria-live="polite" data-h="">'+chHoverText(CHV.hov,-1)+'</div>';
  /* the two readings that light and move the field */
- var cq=unread?0:Math.round(+r.CQ||0), dq=unread?0:Math.round(+r.DQ||0), vt=unread?0:(+r.X||0);
+ var cqHeld=!unread&&cqFigure(r)===null, cq=(unread||cqHeld)?0:Math.round(+r.CQ||0), dq=unread?0:Math.round(+r.DQ||0), vt=unread?0:(+r.X||0);
  /* EACH DIAL KEEPS ITS LABEL, ITS FIGURE AND ITS WORD, AND NOTHING ELSE. The
     three lines under them said what the dial does to the field, and the one
     under the glow said what the glow is. That is how the picture is drawn, and
@@ -85503,7 +85515,7 @@ function chRailHtml(r){
     tooltip now (char:coherence, char:vitality, char:decoherence and
     char:light and breath in engine/data/gloss.js). */
  h+='<div class="pm-eye chr-sp">'+unp('light and breath','Light and breath','char')+'</div><div class="chr-read">'
-  +'<div class="chr-row"><span>'+unp('coherence','Coherence','char')+'</span><b'+chPc('cq',cq,unread)+'>'+fmtPct('cq',cq,{unread:unread})+'</b><i data-say="reading">'+esc(chSentence(charCohWord(unread?0:cq/100)))+'</i></div>'
+  +'<div class="chr-row"><span>'+unp('coherence','Coherence','char')+'</span><b'+chPc('cq',cq,unread||cqHeld)+'>'+(cqHeld?esc(cqSuff(r).word):fmtPct('cq',cq,{unread:unread}))+'</b><i data-say="reading">'+esc(chSentence(charCohWord((unread||cqHeld)?0:cq/100)))+'</i></div>'
   +'<div class="chr-row"><span>'+unp('vitality','Vitality','char')+'</span><b'+chPc('vitality',vt,unread)+'>'+fmtPct('vitality',vt,{unread:unread})+'</b><i data-say="reading">'+esc(chVitWord(unread?0:vt))+'</i></div>'
   +'<div class="chr-row"><span>'+unp('decoherence','Decoherence','char')+'</span><b'+chPc('dq',dq,unread)+'>'+fmtPct('dq',dq,{unread:unread})+'</b></div></div>';
  /* the seven seats: root first as everywhere, each a button that traces it */
@@ -118392,7 +118404,7 @@ function rit9AffRow(st){
 function rit9LeftHtml(st){
  var r=st.r, M=st._mo=st._mo||ritMore();
  var cq='<div class="r9-cq"><span class="r9-cqk"'+(typeof unpAttr==='function'?unpAttr('CQ'):'')+'>CQ</span>'
-  +'<b class="r9-cqv" data-say="value">'+(r.unread?'\u2013':Math.round(r.CQ))+'</b></div>';
+  +'<b class="r9-cqv" data-say="value">'+(r.unread?'\u2013':cqText(r,Math.round))+'</b></div>';
  var nu='<button type="button" class="r9-new" id="ritnew" data-act="r9-new" aria-haspopup="dialog">'
   +'<span class="r9-newc" aria-hidden="true">'+ritIc('plus')+'</span><span>New ritual</span></button>';
  /* RITUALS IS WHAT RUNS, THEN WHAT IS CALLED FOR. The comp's rows carry a +
@@ -123179,7 +123191,7 @@ function runCoreDrill(){
     Field's key draws), so nobody reads 62 without its plus or minus. */
  var h='<div class="pm-eye">The core</div>'
   +'<div class="ad-nm">'+(r.unread?'not read yet'
-    :'CQ '+fmtPct('cq',r.CQ)+', '+tierSay(r).toLowerCase())+'</div>'
+    :cqText(r,function(v){return 'CQ '+fmtPct('cq',v)+', '+tierSay(r).toLowerCase();}))+'</div>'
   +coreRangeSay(r)
   +'<div class="pm-eye">What coherence is</div><p class="ad-p">'
   +'Coherence is the alignment between the world around you, what arrives from '
@@ -125839,10 +125851,20 @@ function kbxRow(e){
   +' aria-pressed="'+(KBX.sel===e.c)+'"'+kbxTipAttr(e)+'>'
   +'<span class="kbx-d">'+kbxMark(e.c,16)+'</span>'
   +'<span class="kbx-n">'+esc(kbxName(e))+'</span></div>';}
+/* THE FORMULA THE PAGE DRAWS IS THE BOOK'S, NOT THE ENGINE'S, 20 December, the
+   coherence audit. The fraction on this page (integrity times intention over
+   resistance) is the book's chapter 6 shape, and the two hovers that said
+   "Coherence is intention times integrity, over resistance" stated it as what
+   the product computes, which it does not: CQ is the 21 laws, each 0 to 10,
+   added up and shown against the most they could total, and nothing divides
+   it (engine/compute.js cqSum, DECISIONS.md). The drawing stays and says whose
+   it is; the sentence says what is computed. One string, so the button and the
+   pop-up cannot disagree. */
+var KBX_BOOKSAY='The book draws coherence as intention times integrity, over resistance. This product reads it as your 21 laws of integrity added up, each scored 0 to 10, against the most they could total.';
 function kbxFormulaBtn(){
  return '<div class="kbx-f'+(KBX.sel==='cq'?' on':'')+'" data-kbx="cq" role="button" tabindex="0"'
   +' aria-pressed="'+(KBX.sel==='cq')+'" data-tip-side="right" data-tip-k="The coherence formula"'
-  +' data-tip="Coherence is integrity times intention, over resistance.">'
+  +' data-tip="'+KBX_BOOKSAY+'">'
   +'<span class="kbx-eq">Coherence =<span class="kbx-fr"><span>Integrity \u00d7 Intention</span><span>Resistance</span></span></span></div>';}
 function kbxSection(a){
  var rows=kbxOf(a), open=KBX.open===a, n=rows.length;
@@ -125875,7 +125897,7 @@ function kbxFormulaPage(){
  return '<div class="kbx-fp">'
   +'<h1>The coherence formula</h1>'
   +'<p class="kbx-df"><b>Coherence</b> is the body, mind, spirit and soul moving as one field of energy, human nature in step with nature. When intention, integrity and action align without resistance, the system self-organizes into flow.</p>'
-  +'<div class="kbx-hero" role="img" aria-label="Coherence, drawn as the body, mind, spirit and soul in one field, equals intention times integrity, over resistance">'+KBX_HERO+'</div>'
+  +'<div class="kbx-hero" role="img" aria-label="Coherence, drawn as the body, mind, spirit and soul in one field, as the book sets it: intention times integrity, over resistance">'+KBX_HERO+'</div>'
   +'<div class="kbx-tm">'
   +'<div><div class="kbx-nm"><b style="background:#00885C"></b>INTENTION</div><div class="kbx-mx"><em>done</em> \u2215 <em>said</em></div>'
   +'<p>What you meant to do, and how much of it you still do when a strong feeling rises: the rituals you did against the ones you said you would, over seven days.</p></div>'
@@ -125917,7 +125939,7 @@ function kbxRight(){
 /* ---------- the pop-up: the film's place, in the Release pop-up's design ---------- */
 function kbxPopHtml(){
  var nm=kbxName2(), e=KBX.sel==='cq'?null:kbxLaw(KBX.sel);
- var say=e?(e.d||''):'Coherence is intention times integrity, over resistance.';
+ var say=e?(e.d||''):KBX_BOOKSAY;
  return '<div class="kbx-scrim" id="kbxscrim"></div>'
   +'<div class="kbx-pop" id="kbxpop" role="dialog" aria-modal="true" aria-label="'+esc(nm)+', the film">'
   +'<div class="kbx-ptt">'+esc(nm)+'</div>'
@@ -128117,7 +128139,7 @@ function profileSheet(){
      in the label, where Analytics already puts it, and the figure stands as a
      figure. */
   +'<div class="sh-row"><span>Coherence, 0 to 100</span><b>'
-   +(r.unread?'not read yet':String(Math.round(r.CQ)))+'</b></div>'
+   +(r.unread?'not read yet':cqText(r,function(v){return String(Math.round(v));}))+'</b></div>'
   +'<div class="sh-row"><span>Tier</span><b'
   +(r.unread?'':' style="color:'+(TIERCOL[r.tier]||'var(--ink)')+'"')+'>'
   +esc(r.unread?'not read yet':tierSay(r))+'</b></div>'
@@ -135027,7 +135049,7 @@ function pracRailHtml(nm,s,L,press){
  if(!s)return nm?'<div class="rel-note" data-say="empty"><b>'+esc(nm)+'</b><span>No reading is published yet.</span></div>'
   :'<div class="rel-note" data-say="empty"><b>Nothing open.</b><span>Open a client to read them here.</span></div>';
  if(s.unread)return '<div class="rel-note" data-say="empty"><b>'+esc(nm)+'</b><span>Nothing read yet.</span></div>';
- var now=pracTierWord(s), cq=(typeof s.cq==='number')?pct('cq',s.cq):null;
+ var now=pracTierWord(s), cq=(typeof s.cq==='number'&&s.tier)?pct('cq',s.cq):null;
  var col=s.darkB?seatCol(s.darkB):'var(--accent)';
  var h='<div class="ins-id" style="--c:'+col+'">'
   +'<span class="ins-ring" aria-hidden="true">'+svgI('<path d="'+PRAC_PERSONGLYPH+'"/>')+'</span>'
@@ -145178,23 +145200,26 @@ function render(){
     and rbPullSeg in ui/component.js). */
  (function(){
   var cr0=r.unread?null:cqRange(r.CQ), half=cr0?(cr0.hi-cr0.lo)/2:0;
-  var read=!r.unread&&r.lawSQ!==null&&r.lawSQ!==undefined;
+  var read=!r.unread&&cqSuff(r).show;
   var wait=r.unread?'Not read yet.':'Coherence is still filling, so it has no shadow to set against yet.';
   var spec={read:read, whole:true,
    L:{nm:'CQ',ic:'cq',c:'var(--accent)',v:read?r.CQ:0,q:'cq',fk:'laws',kind:'cq',
     sw:read&&half>0.05?function(t){return rbDrift(t)*half;}:null,
     note:read?'The pale band is the range your coherence swings in, the faint mark moves through it, and the solid mark is where it stands now.':wait},
-   /* THE OTHER END SAYS DQ, 1 December, his note on screenshot 117: where
-      the rail labels one side CQ, the opposite side reads DQ. A word moved
-      and no figure did: the end is still drawn to lawSQ, 100 less CQ,
-      because rbPair draws one lean and not two amounts (the 15 November
-      note above says why that is a rebuild and not a label). So this DQ is
-      not r.DQ, the charge on every address: on Marcus the end reads 38 where
-      r.DQ is 11. Its meaning on this line is its own gloss entry,
-      'rail:dq', reached on hover and tap, and the row that printed r.DQ
-      under it is gone (the next block says why), so no second DQ on this
-      rail prints a different number beside it. */
-   R:{nm:'DQ',ic:'shadow',c:seatCol('Root'),v:read?r.lawSQ:0,q:'cq',fk:'laws',kind:'lawsq',
+   /* THE OTHER END IS SHADOW, NOT DQ, 20 December, the coherence audit. It
+      read DQ from 1 December (his note on screenshot 117) while drawing 100
+      less CQ, because rbPair draws one lean and not two amounts (the
+      15 November note above says why that is a rebuild and not a label).
+      DQ is the charge on every address over 1120 and is never 100 less CQ
+      (DECISIONS.md, "DQ is a total shadow"): on Marcus this end read 38
+      where r.DQ is 11, and on Rosa it read 40 where r.DQ is 0, and the
+      rail ring beside it printed the real one under the same two letters.
+      So the end carries the word the line already had, Shadow, with its own
+      gloss entry 'rail:shadow', and says what it is: the rest of the line
+      after coherence. The value is the line's own complement, 100 less the
+      left end, taken here and no longer read off r.lawSQ, which has no
+      reader left on any surface (tests/cqunified.js holds that). */
+   R:{nm:'Shadow',ic:'shadow',c:seatCol('Root'),v:read?Math.max(0,Math.min(100,100-r.CQ)):0,q:'cq',fk:'laws',kind:'lawsq',
     note:read?pullSay(r):wait},
    band:read&&half>0.05?[cr0.lo,cr0.hi]:null,
    /* THE BATTLE, DRAWN. The 15 November note above left this open; it is
@@ -145856,5 +145881,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011084486"></div>
+<div id="eof" hidden data-len="011086537"></div>
 </body></html>

@@ -5174,8 +5174,7 @@ var UNPACK_BASE = {
 'rail:balance': 'Balance is which way your body moves under what you feel, out toward the world or in toward yourself.',
 'rail:masculine': 'Masculine is energy given a shape and a direction and sent outward, and it does not mean men.',
 'rail:feminine': 'Feminine is energy held and taken inward, and it does not mean women.',
-'rail:shadow': 'Shadow, on this line, is the part of the laws your answers leave out, which is always 100 less CQ.',
-'rail:dq': 'DQ, on this line, is the part of the laws your answers leave out, which is always 100 less CQ.',
+'rail:shadow': 'Shadow, on this line, is the rest of the line after your coherence, and not your DQ, which is read off the charge on your addresses.',
 'rail:where you lean': 'Each pair is one reading, where the line down the middle is 50 and 50 and the mark is where you sit.',
 'rail:how much': 'Each is one reading, from none of it at the left end to all of it at the right.',
 'rail:energy': 'Energy is four readings, vitality, awareness, will and radiance, which is those three together, and each dial runs from none at its start to all of it at its end.',
@@ -8560,6 +8559,13 @@ if (r && r.complete === true)
 return { show: true, k: 'read', word: null, answered: n, of: of };
 var k = n <= 0 ? 'none' : (n * 2 < of ? 'few' : 'near');
 return { show: false, k: k, word: CQ_SUFF[k], answered: n, of: of };
+}
+function cqFigure(r) {
+return (cqSuff(r).show && typeof r.CQ === 'number' && isFinite(r.CQ)) ? r.CQ : null;
+}
+function cqText(r, f) {
+var v = cqFigure(r);
+return v === null ? (cqSuff(r).word || CQ_SUFF.few) : f(v);
 }
 function releaseWork(p, keys) {
 var out = { laws: {}, cq0: cqSum(), cq1: null, n: 0 };
@@ -31036,7 +31042,7 @@ lawDomainOf: lawDomainOf, traceLawJoin: traceLawJoin,
 depthRegHas: depthRegHas, depthRegState: depthRegState, depthRegKeyOf: depthRegKeyOf,
 depthKeysOfNode: depthKeysOfNode, traceDepthJoin: traceDepthJoin, traceDepthCascade: traceDepthCascade,
 SRC_PROPOSE_RUNG: SRC_PROPOSE_RUNG, srcTraceProposal: srcTraceProposal,
-CQ_SUFF: CQ_SUFF, cqSuff: cqSuff,
+CQ_SUFF: CQ_SUFF, cqSuff: cqSuff, cqFigure: cqFigure, cqText: cqText,
 clamp: clamp, leaves: (typeof leaves === 'function' ? leaves : null)
 };
 }
