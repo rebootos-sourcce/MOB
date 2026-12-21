@@ -97,7 +97,7 @@ function smpSayHtml(){
  var pages=(typeof insPagesOf==='function'?insPagesOf(out):out.pages).filter(function(pg){return pg.paras[0]&&insParaOk(pg.paras[0]);});
  if(!pages.length)return '';
  var on=pages.filter(function(pg){return pg.reg===SMP_REG;})[0]||pages[0];
- var nm=function(pg){return INS_REG_NAME[INS_REG.indexOf(pg.reg)]||pg.reg;};
+ var nm=function(pg){return pg.name||INS_REG_NAME[INS_REG.indexOf(pg.reg)]||pg.reg;};
  return '<div class="smp-say" id="smpsay" aria-live="polite">'
   +'<div class="ins-mk">'+srcMark()+'<span>Source AI\'s reading of '+esc(out.id.title)+'</span></div>'
   +'<div class="smp-regs" role="tablist" aria-label="'+esc('Depth of the reading of '+out.id.title)+'">'

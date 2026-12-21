@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v131 b3cca3e 2026-12-21 00:17"><head><meta charset="utf-8">
+<html lang="en" data-build="v132 2c939fd 2026-12-21 03:35"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -4037,6 +4037,8 @@ body.rm .ich-mk,body.quiet .ich-mk{transition:none}
    Never cut: the shared rule's ellipsis cut a name mid word on a phone. */
 #insight .ins-nm{display:block;font-size:16px;overflow:visible;text-overflow:clip}
 #insight .ins-nm.ins-wrap{white-space:normal;text-wrap:balance}
+/* a child emotion's pair, rule 304: each pole stays whole, the dot is the quiet grey, the size is the .ins-nm rule's */
+#insight .ins-pair .ins-pole{white-space:nowrap}#insight .ins-pair .ins-sep{color:#8F8881}
 .ins-fg{flex:0 0 auto;font-family:var(--num);font-variant-numeric:tabular-nums;
  font-size:15px;font-weight:600;color:var(--ink)}
 /* NOTHING SELECTED, the two parts in order: a bold line, then a muted one */
@@ -7768,6 +7770,19 @@ body.tab-story .sum-hello{display:none}
  text-align:left;cursor:pointer;outline-offset:4px;
  transition:border-color var(--t-surface) var(--ease-out)}
 .sum-hello:hover,.sum-hello:focus-visible{border-color:var(--accent)}
+/* THE DOOR WEARS THE LENS, rule 303: one face for every copy (ui/inforail.js seaqIcon). 22 at 1440, 22 x 1.07 = 23.54 at 1920 */
+.sum-hello svg.cqi:not(#_){display:block;flex:none;width:calc(22px * var(--tk,1));height:calc(22px * var(--tk,1));overflow:visible;fill:none;stroke-linecap:round}
+.cqi .cqi-tr{stroke:currentColor;stroke-width:1;opacity:.22}
+.cqi .cqi-tk{stroke:currentColor;stroke-width:1;opacity:.5}
+.cqi .cqi-rg{stroke:currentColor;stroke-width:.8;opacity:.3}
+.cqi .cqi-co{fill:currentColor;stroke:none;opacity:.9}
+.cqi .cqi-arc{stroke:#D6B270;stroke-width:1.6}
+.cqi .cqi-hd{fill:#F0DAAA;stroke:none}
+/* live: the core breathes while SeaQ speaks or listens, as the lens's face does (ui/storyui.js, THE FACE BREATHES WHILE LISTENING) */
+.sum-hello[aria-pressed=true] .cqi .cqi-co{animation:cqibreathe 1.6s ease-in-out infinite;transform-origin:12px 12px}
+@keyframes cqibreathe{0%,100%{opacity:.9;transform:scale(1)}50%{opacity:.45;transform:scale(1.35)}}
+body.quiet .sum-hello .cqi .cqi-co,body.rm .sum-hello .cqi .cqi-co{animation:none}
+@media (prefers-reduced-motion:reduce){.sum-hello .cqi .cqi-co{animation:none}}
 .sum-hello svg{flex:0 0 auto;width:36px;height:36px;overflow:visible}
 .sum-hello .sth-ring{fill:none;stroke:var(--dim);stroke-width:1.6;opacity:.55;
  transform-origin:50% 50%;animation:sthBreathe 5.2s ease-in-out infinite}
@@ -13867,7 +13882,9 @@ body.snow .tip{max-width:260px;padding:10px 12px;border-radius:12px;
    landed on Play's tooltip, and resting in it held it open. Over the
    header the bubble lets the pointer through, which also ends the hold. */
 .tip.tip-pass{pointer-events:none}
-.ins-kl,.ihz-g,.ihz,.seaq-g,.seaq,.ich-nv{display:none}
+.ins-kl,.ihz-g,.ihz,.ich-nv{display:none}
+/* the door's lens stays hidden under 901 and on the tabs with no pill, where the older ring still draws (Part 1b); :not(#_) outranks the face rule */
+#sumhello>svg.cqi:not(#_){display:none}
 @media (min-width:901px){
 /* ============================================================
    THE FIELD'S INSIGHT PLATE, round 14 as approved (rule 138), built into
@@ -13918,11 +13935,10 @@ html body:is(.tab-field,.tab-energy) #rpanel #insharm{grid-column:2;width:auto!i
  color:color-mix(in srgb,var(--seat,#57504A) 50%,#1B1714)!important}
 html body:is(.tab-field,.tab-energy) #rpanel #insharm[aria-pressed=true]{outline:1.5px solid var(--seat,#57504A);outline-offset:-4px}
 html body:is(.tab-field,.tab-energy) #rpanel #sumhello{grid-column:3;width:auto!important;margin-right:-4px!important;background-color:#1B1714!important;color:#FFFFFF!important}
-html body:is(.tab-field,.tab-energy) #rpanel #insharm>svg:not(.ihz-g),html body:is(.tab-field,.tab-energy) #rpanel #sumhello>svg:not(.seaq-g){display:none}
-html body:is(.tab-field,.tab-energy) #rpanel .ihz-g,html body:is(.tab-field,.tab-energy) #rpanel .seaq-g{display:block;flex:none;width:16px;height:16px}
+html body:is(.tab-field,.tab-energy) #rpanel #insharm>svg:not(.ihz-g),html body:is(.tab-field,.tab-energy) #rpanel #sumhello>svg:not(.cqi){display:none}
+html body:is(.tab-field,.tab-energy) #rpanel .ihz-g{display:block;flex:none;width:16px;height:16px}
+html body:is(.tab-field,.tab-energy) #rpanel #sumhello>svg.cqi{display:block}
 html body:is(.tab-field,.tab-energy) #rpanel .ihz{display:inline}
-html body:is(.tab-field,.tab-energy) #rpanel .seaq{display:inline-flex;align-items:baseline;font-size:11.5px;line-height:18px;font-weight:600;letter-spacing:.01em}
-html body:is(.tab-field,.tab-energy) #rpanel .seaq b{font-size:16px;font-weight:600;margin:0 .5px}
 html body:is(.tab-field,.tab-energy) #rpanel #insharm:hover,html body:is(.tab-field,.tab-energy) #rpanel #sumhello:hover{filter:brightness(.97)}
 html body:is(.tab-field,.tab-energy) #rpanel #insharm:focus-visible,html body:is(.tab-field,.tab-energy) #rpanel #sumhello:focus-visible{outline:2px solid #2F6E92;outline-offset:-2px}
 /* the reading's own card is gone: the plate is the card */
@@ -14267,10 +14283,11 @@ html body.tab-field .fr-sw::before{content:"";position:absolute;left:0;right:0;t
 html body.tab-field .fr-sw[data-unread]{opacity:.25}
 /* the header pills, 15 per cent smaller (owner): 30 drawn, still a 44 hit area through a 7 transparent edge; type 13 to 11 */
 html body:is(.tab-field,.tab-energy) #rpanel #insharm,html body:is(.tab-field,.tab-energy) #rpanel #sumhello{border-width:7px 0!important;padding:0 10px!important;gap:6px;font:500 11px/16px var(--sans,inherit)}
-html body:is(.tab-field,.tab-energy) #rpanel #sumhello{margin:0 0 0 6px!important}
-html body:is(.tab-field,.tab-energy) #rpanel .ihz-g,html body:is(.tab-field,.tab-energy) #rpanel .seaq-g{width:14px;height:14px}
-html body:is(.tab-field,.tab-energy) #rpanel .seaq{font-size:10px;line-height:16px}
-html body:is(.tab-field,.tab-energy) #rpanel .seaq b{font-size:13.5px}
+html body:is(.tab-field,.tab-energy) #rpanel .ihz-g{width:14px;height:14px}
+/* the door is a round icon now, rule 303: a 44 target, a 7 clear edge all round, so the ink disc is 30, the tone pill's height;
+   drawn 7 right of the tone pill (tests/insightrail.js HARMONIC asks 8 or under) and its drawn right edge where the pill's was */
+html body:is(.tab-field,.tab-energy) #rpanel #sumhello{width:44px!important;min-width:44px;padding:0!important;border-width:7px!important;
+ border-radius:50%!important;justify-content:center;gap:0;margin:0 -7px 0 0!important}
 }
 
 /* ============================================================
@@ -14431,9 +14448,6 @@ html > body .app > .top .tabtop .n:not(#_){font-size:calc(16px * var(--tk))}
 @media (min-width: 901px){
 html body:is(.tab-field, .tab-energy) #rpanel > .lsec[data-sec="you"]:not(.ins-chs) > .lsec-hd > span:not(#_){font-size:calc(20px * var(--tk))}
 html body:is(.tab-field, .tab-energy) #rpanel .ihz-g:not(#_){width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
-html body:is(.tab-field, .tab-energy) #rpanel .seaq-g:not(#_){width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
-html body:is(.tab-field, .tab-energy) #rpanel .seaq:not(#_){font-size:calc(11.5px * var(--tk))}
-html body:is(.tab-field, .tab-energy) #rpanel .seaq b:not(#_){font-size:calc(16px * var(--tk))}
 html body:is(.tab-field, .tab-energy) #rpanel .ins-kl:not(#_){font-size:calc(13px * var(--tk))}
 html body:is(.tab-field, .tab-energy) #rpanel .ins-kl svg:not(#_){width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
 html body:is(.tab-field, .tab-energy) #rpanel #insight .ins-nm:not(#_){font-size:calc(28px * var(--tk))!important}
@@ -14460,9 +14474,6 @@ html body.tab-field :is(#lpanel,#rpanel,.top) .fr-i svg{width:calc(20px * var(--
 html body:is(.tab-field, .tab-energy) #rpanel #insharm:not(#_){font-size:calc(11px * var(--tk))}
 html body:is(.tab-field, .tab-energy) #rpanel #sumhello:not(#_){font-size:calc(11px * var(--tk))}
 html body:is(.tab-field, .tab-energy) #rpanel .ihz-g:not(#_){width:calc(14px * var(--tk));height:calc(14px * var(--tk))}
-html body:is(.tab-field, .tab-energy) #rpanel .seaq-g:not(#_){width:calc(14px * var(--tk));height:calc(14px * var(--tk))}
-html body:is(.tab-field, .tab-energy) #rpanel .seaq:not(#_){font-size:calc(10px * var(--tk))}
-html body:is(.tab-field, .tab-energy) #rpanel .seaq b:not(#_){font-size:calc(13.5px * var(--tk))}
 }
 :is(#lpanel,#rpanel,.top) .avai-hd{font-size:calc(13px * var(--tk))}
 :is(#lpanel,#rpanel,.top) .avai-half{font-size:calc(12.5px * var(--tk))}
@@ -14494,7 +14505,6 @@ html body:is(.tab-field, .tab-energy) #rpanel .seaq b:not(#_){font-size:calc(13.
 :is(#lpanel,#rpanel,.top) .rv-ic{width:calc(18px * var(--tk));height:calc(18px * var(--tk))}
 :is(#lpanel,#rpanel,.top) .r9-newc svg{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
 :is(#lpanel,#rpanel,.top) .r9-chev{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
-:is(#lpanel,#rpanel,.top) .r9-seaq svg{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
 :is(#lpanel,#rpanel,.top) .r9-acn svg{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
 :is(#lpanel,#rpanel,.top) .r9-kept svg{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
 /* THE REST OF THE +7 PER CENT, 20 December (QA: the factor was not applied evenly). Each is the original's own size times --tk, so
@@ -16190,10 +16200,10 @@ html body:is(.tab-field, .tab-energy) #rpanel .seaq b:not(#_){font-size:calc(13.
           ui/storyui.js). Stepped aside on the Journal, which is the
           conversation itself, and on the Summary since 30 November, where
           Source AI talks in place (ui/sumtalk.js, head.html .sum-hello). -->
-     <button class="sum-hello" id="sumhello" type="button" aria-label="Talk to Source AI"
-      data-tip-k="Talk to Source AI" data-tip="Opens Source AI on Discover, where you speak and she answers.">
+     <button class="sum-hello" id="sumhello" type="button" aria-label="SeaQ"
+      data-tip-k="SeaQ" data-tip="Opens Source AI on Discover, where you speak and she answers.">
       <svg viewBox="0 0 88 88" aria-hidden="true"><circle class="sth-ring2" cx="44" cy="44" r="40"></circle><circle class="sth-ring" cx="44" cy="44" r="30"></circle><circle class="sth-dot" cx="44" cy="44" r="3.2"></circle></svg>
-      <svg class="gl seaq-g" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 17.4L18.2 18.1L17.2 18.9L15.8 19.6L14.6 20L13.7 20.2L12.4 20.3L11.2 20.2L10 19.9L8.8 19.5L7.5 18.8L6.3 17.9L5.7 17.2L5 16.2L4.3 14.8L4 14L3.7 12.8L3.6 11.8L3.7 10.6L4 9.4L4.3 8.5L4.7 7.6L5.4 6.5L6 5.8L6.7 5.1L7.8 4.5L8.4 4.2L9.9 3.7L11.5 3.6L12.7 3.6L14.9 4.2L16.3 4.7L18 5.7L19.2 6.7L19.6 6.7L19.9 6.5L19.9 6.3L19.9 6L19.6 5.6L18.7 4.4L18.2 3.8L17.3 3.1L15.9 2.3L14.8 1.9L14.1 1.8L12.1 1.6L10.6 1.8L9.5 2L7.7 2.8L6.4 3.5L4.7 5L4.1 5.5L3.2 6.7L2.3 8.4L1.8 10.3L1.6 12.2L1.7 14.2L2 15.3L2.4 16.4L3.3 18.1L4.6 19.6L6.1 20.9L6.8 21.3L7.9 21.8L8.6 22.1L9.8 22.4L11.3 22.5L12.1 22.5L14.1 22.2L15.5 21.7L16.6 21.2L17.9 20.4L18.7 19.6L19.4 18.8L20 18L19.9 17.5L19.8 17.3L19.4 17.2Z" fill="#BFE3F0"></path><path d="M5.6 12.1L8.2 10L8.8 9.7L9.3 9.7L9.7 9.7L10.2 10L11 10.7L12.3 12.1L12.5 12.3L13.3 12.6L13.6 12.8L13.9 12.9L14.2 12.8L14.6 12.7L14.8 12.4L14.9 12.1L14.8 11.8L14.7 11.4L14.6 10.6L14.4 10.3L13.4 9.1L12.5 8.3L11.7 7.9L10.8 7.5L10.2 7.5L9.7 7.5L8.7 7.8L7.9 8.3L7 9.1L6.3 10L5.2 11.9L5.2 12L5.3 12.2L5.4 12.2Z" fill="#FFFFFF"></path><path d="M13.4 12.5L13.6 13.3L13.7 13.6L14.5 14.4L15.3 15.3L16 15.8L16.8 16.2L17.8 16.4L18.3 16.4L18.8 16.2L19.6 15.9L20.9 14.8L21.8 13.7L22.8 12L22.6 11.8L22.5 11.9L19.8 14.1L19.3 14.4L18.8 14.5L18.1 14.4L17.5 14L15.6 12.1L15.3 11.8L14.6 11.5L14.4 11.3L14.1 11.2L13.8 11.3L13.5 11.4L13.3 11.6L13.2 11.9L13.3 12.2Z" fill="#FFFFFF"></path></svg><span class="seaq" aria-hidden="true"><b>S</b>ea<b>Q</b></span>
+      <svg class="cqi" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-cq=""><circle class="cqi-tr" cx="12" cy="12" r="10.2"></circle><path class="cqi-tk" d="M12 5.4L12 4M17.16 7.88L18.25 7.01M18.43 13.47L19.8 13.78M14.86 17.95L15.47 19.21M9.14 17.95L8.53 19.21M5.57 13.47L4.2 13.78M6.84 7.88L5.75 7.01"></path><circle class="cqi-rg" cx="12" cy="12" r="4.2"></circle><circle class="cqi-co" cx="12" cy="12" r="1.25"></circle></svg>
       </button>
      <!-- Where to start. A field with nothing in it had a tooltip saying to
          write a story, which is rule 10 broken: a control with no affordance
@@ -37674,6 +37684,13 @@ var INS_UP={sab:'cx',cx:'hy',hy:'sup'};
 var INS_HEAD=['What it is.','How it works.','The behaviour.','The mechanic.','The inversion.'];
 var INS_REG=['what','how','behaviour','mechanic','inversion'];
 var INS_REG_NAME=['What it is','How it works','The behaviour','The mechanic','The inversion'];
+/* A CHILD EMOTION READS IN HIS THREE SECTIONS, rule 304, 21 December: "start with the positive and the
+   negative... describe what it is, what lives at that address, and how both poles work." Same keys, so the
+   pager, the voice and the conversation need nothing new; a fet names two of them its own way. */
+var INS_FET_NAME={what:'What it is',how:'What lives at this address',inversion:'How both poles work'};
+function insRegNameFor(sel,j){var k=INS_REG[j];return sel&&sel.kind==='fet'&&INS_FET_NAME[k]?INS_FET_NAME[k]:INS_REG_NAME[j];}
+function insHeadFor(sel,j){return insRegNameFor(sel,j)+'.';}
+var INS_BODYWORD=/\b(plexus|nerves?|ganglion|branches)\b/i;
 /* the register ceilings. A page holds one register now, so 210 is no longer a
    sum across three: each ceiling keeps one register to a screen at 390, and
    the chain that moved out of the first is the fourth's own 70.
@@ -38406,67 +38423,37 @@ function insSafeP3(){
 function insFetSabs(r,nm){
  return insByW((r.sabs||[]).filter(function(s){return leaves(s).some(function(n){return n.cf===nm;});}));}
 function insFetHeld(c){return insBySq(W.filter(function(n){return n.cf===c.nm&&n.sq>=1;}));}
+/* the book's own entry for this pair, only where its title names the same two poles (so it can never
+   contradict the title), quoted from its first sentence in as many whole sentences as fit the register */
+function insFetBook(c,room){
+ var t=c.nm+' \u00b7 '+c.opp, h=null;
+ for(var i=0;i<HARM.length;i++)if(HARM[i].a==='emotion'&&HARM[i].t===t&&HARM[i].d&&insOk(HARM[i].d))h=HARM[i];
+ if(!h)return null;
+ for(var n=12;n>0;n--){var q=insLead(h.d,n); if(insWords(q)<=room)return {t:t,d:q};}
+ return null;}
 function insP1Fet(c,r,ev){
- var cl=[];
- cl.push(insClause(insSeg(c.nm+' is a child emotion, one of the feelings the patterns run on.',['CHILD.'+c.nm+'.nm'],'model'),0));
- cl.push(insClause(insSeg(c.opp+' is its opposite.',['CHILD.'+c.nm+'.opp'],'model'),0));
- cl.push(insClause(insSeg('The map points it '+insAtPlace(c.addr)+', in the '+insSeat(c.seat)+' point.',
-  ['CHILD.'+c.nm+'.addr','CHILD.'+c.nm+'.seat'],'model',{place:true}),1));
+ var cl=[], ax=c.opp+' and '+c.nm+' are the two ends of one axis.';
+ var bk=insFetBook(c,INS_MAX[0]-insWords(insHeadFor({kind:'fet'},0)+' '+ax+' The record says:'));
+ var axis=insClause(insSeg(ax,['CHILD.'+c.nm+'.opp'],'model'),0);
+ if(bk){cl.push(axis); /* silent always: every entry of the book's names a body place (a plexus, a nerve, the shoulder girdle), and a place is read, never said */
+  cl.push(insClause(insBook('The record says: ',bk.d,['HARM.'+bk.t+'.d'],'.',true),0));}
+ else{cl.push(insClause(insSeg(c.nm+' is a child emotion, one of the feelings the patterns run on.',['CHILD.'+c.nm+'.nm'],'model'),0)); cl.push(axis);}
  insEvClauses(ev,1).forEach(function(x){cl.push(x);});
- return insPack(INS_HEAD[0],cl,INS_MAX[0]);}
-/* THE MECHANIC OF A CHILD EMOTION: the addresses that carry it, every
-   saboteur built on them, and its figures in the technical segment. */
-function insP4Fet(c,r,g){
- var cl=[], all=W.filter(function(n){return n.cf===c.nm;}), held=all.filter(function(n){return n.sq>=SEAT_LOADED;});
- cl.push(insClause(insSeg('It is carried by '+all.length+' address'+(all.length===1?'':'es')+' on the map, and '
-  +(held.length?held.length+' of them '+(held.length===1?'is':'are')+' held.':'none of them is held.'),
-  ['CHILD.'+c.nm+'.nm','model:cf'],'mine'),0));
- var sabs=insFetSabs(r,c.nm), tech=[{nm:c.nm+' held',kind:'charge',v:S.charge[c.nm]||0,src:'S.charge.'+c.nm},
-  {nm:c.opp+' installed',kind:'installed',v:S.replace[c.nm]||0,src:'S.replace.'+c.nm}];
- if(sabs.length){cl.push(insClause(insScopeSeg((sabs.length===1?'One saboteur runs on it: ':sabs.length+' saboteurs run on it: ')+insAnd(sabs.map(function(s){return insBase(s);}))+'.',
-  sabs.map(function(s){return 'r.sabs:'+s.nm+'.w';})),0));
-  sabs.forEach(function(s){tech.push({nm:insBase(s),kind:'chain',v:s.w,src:'r.sabs:'+s.nm+'.w'});});}
- else cl.push(insClause(insSeg('No saboteur runs on it yet.',['gap:sabs'],'gap'),0));
- insFetHeld(c).forEach(function(n){tech.push({nm:n.k,kind:'weight',v:n.sq,src:'NODES.'+n.i+'.k'});});
- cl.push(insClause(insSeg('Each step is a registration the reading made, not a cause.',['model:trace'],'model'),0));
- insStoriesSeg(g,insFetHeld(c).map(function(n){return n.i;}),' at addresses that carry it.').forEach(function(x){cl.push(x);});
- var ts=insTech(tech); if(ts)cl.push(insClause(ts,0));
- return insPack(INS_HEAD[3],cl,INS_MAX[3]);}
+ return insPack(insHeadFor({kind:'fet'},0),cl,INS_MAX[0]);}
+/* WHAT LIVES AT A CHILD EMOTION'S ADDRESS: where the map points it, where it is held, and every pattern that
+   runs on it, named whole as a scope segment the ceiling never cuts */
 function insP2Fet(c,r,g,ev){
- var cl=[], v=S.charge[c.nm]||0, p=S.replace[c.nm]||0, lv=insFetHeld(c);
- /* the heaviest three said here; every one is named and weighed on the
-    mechanic page, so naming three is a choice of words and not of scope */
+ var cl=[], lv=insFetHeld(c), sabs=insFetSabs(r,c.nm);
+ cl.push(insClause(insSeg('The map points it '+insAtPlace(c.addr)+', in the '+insSeat(c.seat)+' point.',
+  ['CHILD.'+c.nm+'.addr','CHILD.'+c.nm+'.seat'],'model',{place:true}),0));
  if(lv.length)cl.push(insClause(insSeg('It is held most at '+insAnd(lv.slice(0,3).map(function(n){return n.k;}))+'.',
   lv.slice(0,3).map(function(n){return 'NODES.'+n.i+'.k';}),'mine'),0));
  else cl.push(insClause(insSeg('No address carrying it holds charge yet.',['gap:charge'],'gap'),0));
- var lean=(v-p)*5>0?'It leans toward being held: more is held than installed.'
-  :((v-p)*5<0?'It leans toward '+c.opp+': more is installed than held.':'Held and installed sit level.');
- if(v>0||p>0)cl.push(insClause(insSeg(lean,['S.charge.'+c.nm,'S.replace.'+c.nm],'mine'),1));
- var sabs=insFetSabs(r,c.nm);
- if(sabs.length)cl.push(insClause(insSeg('The patterns that run on it, '+insAnd(sabs.slice(0,2).map(function(s){return insBase(s);}).concat(sabs.length>2?['others']:[]))
-  +', draw on that charge.',sabs.slice(0,2).map(function(s){return 'r.sabs:'+s.nm;}),'mine'),2));
+ if(sabs.length)cl.push(insClause(insScopeSeg((sabs.length===1?'The pattern that runs on it: ':'The patterns that run on it: ')
+  +insAnd(sabs.map(function(s){return insBase(s);}))+'.',sabs.map(function(s){return 'r.sabs:'+s.nm+'.w';})),0));
+ else cl.push(insClause(insSeg('No saboteur runs on it yet.',['gap:sabs'],'gap'),0));
  insEvHow(ev).forEach(function(x){cl.push(x);});
- return insPack(INS_HEAD[1],cl,INS_MAX[1]);}
-/* what a child emotion can look like in a day: the distorted reading of
-   each address that holds it, from the address table, said once each */
-function insDistorted(list){
- var seen={}, out=[];
- list.forEach(function(n){var d=n&&n.d&&insOk(n.d)?insLow1(n.d):''; if(d&&!seen[d]){seen[d]=1;out.push({d:d,i:n.i});}});
- return out;}
-function insP3Fet(c,r,rel,safe,ev){
- if(safe)return insSafeP3();
- var cl=[], ds=insDistorted(insFetHeld(c)).slice(0,4);
- if(ds.length)cl.push(insClause(insSeg('Where it is held, it can show up as '+(ds.length>2?'things like ':'')+insAnd(ds.map(function(x){return x.d;}))+'.',
-  ds.map(function(x){return 'NODES.'+x.i+'.d';}),'book'),0));
- else cl.push(insClause(insSeg('No address carrying it holds charge yet, so there is nothing of it to see in a day.',['gap:charge'],'gap'),0));
- if(ev&&ev.length)insEvAsk(ev).forEach(function(x){cl.push(x);});
- else if(ds.length)cl.push(insClause(insModelOnly(),1));
- if(rel.ok){
-  var f=rel.first;
-  cl.push(insClause(insSeg('A release at '+f.k+' is available.',['NODES.'+f.i+'.k'],'offer',{place:true}),1));}
- else cl.push(insClause(insSeg('No address carrying it holds charge yet, so a release has nothing to open.',['gap:release'],'gap'),2));
- cl.push(insClause(insSeg('Leaving it costs nothing. It is here next time.',['model:door'],'model'),0));
- return insPack(INS_HEAD[2],cl,INS_MAX[2]);}
+ return insPack(insHeadFor({kind:'fet'},1),cl,INS_MAX[1]);}
 
 /* ---------- an address ---------- */
 function insSabsAt(r,i){
@@ -38961,14 +38948,31 @@ var INS_INV_ROOM='How much room it makes, and whether it fills, is not known ahe
 function insInvGap(why,kind){
  return [insClause(insSeg(why,['gap:inversion'],'gap'),0)];}
 /* one child emotion's opposite. Its installed percent stood here until 6
-   December and is on the mechanic page now (insP4Fet, the technical
-   segment): R03 rules the installed percent out of the inversion's prose. */
+   December and moved to the mechanic page's technical segment; a child emotion
+   has no mechanic page since rule 304, so no page of it prints the percent:
+   R03 rules it out of the inversion's prose. Addresses and patterns still read this. */
 function insInvFetSeg(c,first){
  return insClause(insSeg(c.opp+' is the opposite of '+c.nm+'.',['CHILD.'+c.nm+'.opp'],'mine'),first?0:1);}
 /* the release clause, only where a release is on offer and the safety check is off */
 function insInvRoom(lead,rel,safe){
  if(safe||!rel||!rel.ok)return [];
  return [insClause(insSeg(lead+' '+INS_INV_ROOM,['model:release'],'model'),1)];}
+/* HOW BOTH POLES WORK, a child emotion's fifth register, positive first. Installed is the glossary's own
+   definition: how much of each opposite feeling is in place where its feeling was. The three with two forms
+   say the form you want first, in CHILD_VAL's own words (it passes, it holds). */
+function insPolesFet(c,rel,safe){
+ var cl=[], v=S.charge[c.nm]||0, p=S.replace[c.nm]||0;
+ cl.push(insClause(insSeg('Installed, '+c.opp+' is in place where '+c.nm+' sat.',['CHILD.'+c.nm+'.opp','model:installed'],'model'),0));
+ if(c.sub&&c.sub.length){
+  c.sub.filter(function(f){return f.val==='wanted';}).concat(c.sub.filter(function(f){return f.val!=='wanted';})).forEach(function(f){
+   var t=f.nm+(f.val==='wanted'?' is the form you want: it passes. ':' is the form that holds. ')+f.d;
+   cl.push(insClause(insSeg(t,['CHILD.'+c.nm+'.sub.'+f.nm+'.d'],'model',{place:INS_BODYWORD.test(t)}),0));});}
+ else cl.push(insClause(insSeg('Held, '+c.nm+' builds charge at its address.',['CHILD.'+c.nm+'.nm','model:held'],'model'),0));
+ var lean=(v-p)*5>0?'It leans toward being held: more is held than installed.'
+  :((v-p)*5<0?'It leans toward '+c.opp+': more is installed than held.':'Held and installed sit level.');
+ if(v>0||p>0)cl.push(insClause(insSeg(lean,['S.charge.'+c.nm,'S.replace.'+c.nm],'mine'),0));
+ insInvRoom('Where '+c.nm+' is held, a release may make room for '+insLow1(c.opp)+'.',rel,safe).forEach(function(x){cl.push(x);});
+ return cl;}
 function insInvFet(c,rel,safe){
  var cl=[insInvFetSeg(c,true)];
  if(safe)cl.push(insClause(insSeg(c.nm+' and '+insLow1(c.opp)+' are the two ends of one axis.',['CHILD.'+c.nm+'.opp'],'model'),1));
@@ -39020,7 +39024,7 @@ function insInversion(sel,r,rel,safe,ev){
    at=hit.length?insInvAt(f0,hit):null;}}}
  else if(sel.kind==='fet'){
   var c=CHILD.filter(function(x){return x.nm===sel.nm;})[0];
-  cl=c?insInvFet(c,rel,safe):insInvGap('No opposite is on file for this child emotion yet.');
+  cl=c?insPolesFet(c,rel,safe):insInvGap('No opposite is on file for this child emotion yet.');
   at=insInvAt(c,ev);}
  else if(sel.kind==='addr'||(sel.kind==='atom'&&sel.i!=null)){
   var n=BY[sel.i]; cl=n?insInvAddr(n,rel,safe):insInvGap('No opposite is on file for this address yet.');
@@ -39029,7 +39033,7 @@ function insInversion(sel,r,rel,safe,ev){
  /* a gap stays one line: a word of the person's is set beside an opposite,
     never beside the absence of one */
  if(at&&at.length&&!cl.every(function(x){return x.s.kind==='gap';}))at.forEach(function(x){cl.push(x);});
- return insPack(INS_HEAD[4],cl,INS_MAX[4]);}
+ return insPack(insHeadFor(sel,4),cl,INS_MAX[4]);}
 /* WHAT ONE READING IS READ FROM, worked out once and handed to every
    register, 6 December (R03): the shared scope, every registered path above
    and below the selection (insightScope), and the person's own words at the
@@ -39068,7 +39072,7 @@ function insParas4(sel,r,g,o,k){
   return [insP1Pattern(p,r,ev),insP2Pattern(p,r,g,sc,ev),insP3Pattern(p,r,rel,safe,ev),insP4Pattern(p,r,g,sc)];}
  if(sel.kind==='fet'){
   var c=CHILD.filter(function(x){return x.nm===sel.nm;})[0]; if(!c)return null;
-  return [insP1Fet(c,r,ev),insP2Fet(c,r,g,ev),insP3Fet(c,r,rel,safe,ev),insP4Fet(c,r,g)];}
+  return [insP1Fet(c,r,ev),insP2Fet(c,r,g,ev),insSafeP3(),null];}
  if(sel.kind==='addr'){
   var n=BY[sel.i]; if(!n)return null;
   return [insP1Addr(n,r,ev),insP2Addr(n,r,g,ev),insP3Addr(n,r,rel,safe,ev),insP4Addr(n,r,g,sc)];}
@@ -39122,21 +39126,23 @@ function insightRead(sel,r,g,o){
   var ai=-1; ARCH.forEach(function(a,i){if(a.nm===sel.nm)ai=i;});
   if(ai>=0)fig=fmtPct('archetype',archExpr(ai));}
  var title=insTitle(sel,r);
+ var c0=sel.kind==='fet'?CHILD.filter(function(x){return x.nm===sel.nm;})[0]:null;
  var order=o.safe?[2,0,1,3,4]:[0,1,2,3,4];
+ if(sel.kind==='fet')order=o.safe?[2,0,1,4]:[0,1,4];
  var pages=order.map(function(j,i){
-  return {key:insSelKey(sel)+'#'+INS_REG[j],sel:sel,title:title,reg:INS_REG[j],paras:[paras[j]],
-   aria:'Page '+(i+1)+' of '+order.length+', '+INS_REG_NAME[j]+', '+title,
-   tip:'Page '+(i+1)+': '+INS_REG_NAME[j]+' of '+title};});
+  return {key:insSelKey(sel)+'#'+INS_REG[j],sel:sel,title:title,reg:INS_REG[j],name:insRegNameFor(sel,j),paras:[paras[j]],
+   aria:'Page '+(i+1)+' of '+order.length+', '+insRegNameFor(sel,j)+', '+title,
+   tip:'Page '+(i+1)+': '+insRegNameFor(sel,j)+' of '+title};});
  /* SCOPE AND MODE, 6 December (R03). scope is the shared structural index
     the reading was composed from, identities and edges only, so a consumer
     or a test can see every registered part and path the prose summarised
     and check that none was dropped. mode says what the reading stands on:
     the person's own words and the energetics, the energetics alone, or a
     kind with no personal layer at all. The legacy keys are unchanged. */
- var quoted=paras.some(function(p){return p.segs.some(function(s){return s.kind==='quote';});});
+ var quoted=paras.some(function(p){return p&&p.segs.some(function(s){return s.kind==='quote';});});
  var mode=quoted?'personal-and-energetic':(insOwnIds(sel,r).length?'energetic-only':'canon-only');
  return {ok:true,safe:!!o.safe,id:{key:insSelKey(sel),title:title,kindWord:kindWord,fig:fig,
-  over:!!(obj&&obj.over)},pages:pages,rel:insightRelease(sel,r,o),scope:k.sc,mode:mode};}
+  over:!!(obj&&obj.over),pair:c0?[c0.opp,c0.nm]:null},pages:pages,rel:insightRelease(sel,r,o),scope:k.sc,mode:mode};}
 /* the words of one paragraph or page, plain, for the voice and for the tests.
    speakOnly keeps the segments the voice may say. */
 function insightText(paras,speakOnly){
@@ -61098,7 +61104,7 @@ if(typeof module!=='undefined'&&module.exports){
                  SRC_LINE_KIND:SRC_LINE_KIND, SRC_LINE_RULE:SRC_LINE_RULE, SRC_LINE_ALL:SRC_LINE_ALL,
   /* insight */  insightRead:insightRead, insightRelease:insightRelease, insightResolve:insightResolve,
                  insKids:insKids, insMarkKey:insMarkKey, insMarkSel:insMarkSel, insMarkLive:insMarkLive, insightReleaseSet:insightReleaseSet,
-                 insightText:insightText, INS_HEAD:INS_HEAD, INS_MAX:INS_MAX, INS_LIST:INS_LIST, INS_REG:INS_REG, INS_REG_NAME:INS_REG_NAME, INS_INV_BAN:INS_INV_BAN,
+                 insightText:insightText, INS_HEAD:INS_HEAD, INS_MAX:INS_MAX, INS_LIST:INS_LIST, INS_REG:INS_REG, INS_REG_NAME:INS_REG_NAME, INS_FET_NAME:INS_FET_NAME, insHeadFor:insHeadFor, insRegNameFor:insRegNameFor, INS_INV_BAN:INS_INV_BAN,
                  INS_WORD:INS_WORD, INS_CAP:INS_CAP, patFam:patFam, patSeat:patSeat, leaves:leaves,
                  insTogether:insTogether, insightEvidence:insightEvidence, insightScope:insightScope, insightPatternCascade:insightPatternCascade,
                  insightConversationContext:insightConversationContext, insightConversationAnswer:insightConversationAnswer,
@@ -118808,12 +118814,10 @@ function rit9Open(){
    never a second one. .sum-hello is that control's class, and the one
    delegated press in ui/inforail.js answers every copy of it, so this pill
    opens the same conversation by the same route. The face is rulings 56 and
-   73: capital S, "ea", capital Q, one weight. */
+   73: capital S, "ea", capital Q, one weight. Rule 303: the lens icon, not the word. */
 function rit9SeaQ(){
- return '<button type="button" class="sum-hello r9-seaq" aria-label="Talk to Source AI" data-tip-k="Talk to Source AI"'
-  +' data-tip="Opens Source AI, where you speak and she answers.">'
-  +'<svg class="r9-sqg" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 17.4L18.2 18.1L17.2 18.9L15.8 19.6L14.6 20L13.7 20.2L12.4 20.3L11.2 20.2L10 19.9L8.8 19.5L7.5 18.8L6.3 17.9L5.7 17.2L5 16.2L4.3 14.8L4 14L3.7 12.8L3.6 11.8L3.7 10.6L4 9.4L4.3 8.5L4.7 7.6L5.4 6.5L6 5.8L6.7 5.1L7.8 4.5L8.4 4.2L9.9 3.7L11.5 3.6L12.7 3.6L14.9 4.2L16.3 4.7L18 5.7L19.2 6.7L19.6 6.7L19.9 6.5L19.9 6.3L19.9 6L19.6 5.6L18.7 4.4L18.2 3.8L17.3 3.1L15.9 2.3L14.8 1.9L14.1 1.8L12.1 1.6L10.6 1.8L9.5 2L7.7 2.8L6.4 3.5L4.7 5L4.1 5.5L3.2 6.7L2.3 8.4L1.8 10.3L1.6 12.2L1.7 14.2L2 15.3L2.4 16.4L3.3 18.1L4.6 19.6L6.1 20.9L6.8 21.3L7.9 21.8L8.6 22.1L9.8 22.4L11.3 22.5L12.1 22.5L14.1 22.2L15.5 21.7L16.6 21.2L17.9 20.4L18.7 19.6L19.4 18.8L20 18L19.9 17.5L19.8 17.3L19.4 17.2Z" fill="#BFE3F0"></path><path d="M5.6 12.1L8.2 10L8.8 9.7L9.3 9.7L9.7 9.7L10.2 10L11 10.7L12.3 12.1L12.5 12.3L13.3 12.6L13.6 12.8L13.9 12.9L14.2 12.8L14.6 12.7L14.8 12.4L14.9 12.1L14.8 11.8L14.7 11.4L14.6 10.6L14.4 10.3L13.4 9.1L12.5 8.3L11.7 7.9L10.8 7.5L10.2 7.5L9.7 7.5L8.7 7.8L7.9 8.3L7 9.1L6.3 10L5.2 11.9L5.2 12L5.3 12.2L5.4 12.2Z" fill="#FFFFFF"></path><path d="M13.4 12.5L13.6 13.3L13.7 13.6L14.5 14.4L15.3 15.3L16 15.8L16.8 16.2L17.8 16.4L18.3 16.4L18.8 16.2L19.6 15.9L20.9 14.8L21.8 13.7L22.8 12L22.6 11.8L22.5 11.9L19.8 14.1L19.3 14.4L18.8 14.5L18.1 14.4L17.5 14L15.6 12.1L15.3 11.8L14.6 11.5L14.4 11.3L14.1 11.2L13.8 11.3L13.5 11.4L13.3 11.6L13.2 11.9L13.3 12.2Z" fill="#FFFFFF"></path></svg>'
-  +'<span class="r9-sq"><b>S</b>ea<b>Q</b></span></button>';}
+ return '<button type="button" class="sum-hello r9-seaq" aria-label="SeaQ" data-tip-k="SeaQ"'
+  +' data-tip="Opens Source AI, where you speak and she answers.">'+seaqIcon()+'</button>';}
 function rit9RightHtml(st){
  var D=rit9Days(st), run=(st.L.streak&&st.L.streak.run)||0, P=rit9Picked(st);
  /* A ZERO IS A DASH, COPY.md Value, as acctStreakHtml has it, and Best and
@@ -119186,10 +119190,7 @@ function rit9Css(){
   'body:not(.snow):not(.glasswhite):not(.lumen) .r9-right{background:var(--panel);box-shadow:inset 0 0 0 1.5px var(--edge);color:var(--ink)}',
   '.r9-rt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(20*'+u+') calc(24*'+u+') 0}',
   '.r9-rtt{margin:0;font-size:calc(20*'+u+');font-weight:500}',
-  'body.tab-ritual .sum-hello.r9-seaq{display:inline-flex;width:auto;min-width:calc(100*'+u+');min-height:44px;gap:8px;justify-content:center;padding:0 16px;margin:0;border:0;border-radius:999px;background:#1B1714;color:#fff;cursor:pointer}',
-  '.r9-seaq svg{width:16px;height:16px;flex:none}',
-  '.r9-sq{font-size:calc(11.5*'+u+');font-weight:600}',
-  '.r9-sq b{font-size:calc(16*'+u+');font-weight:600}',
+  'body.tab-ritual .sum-hello.r9-seaq{display:inline-flex;align-items:center;justify-content:center;width:44px;min-width:44px;height:44px;min-height:44px;box-sizing:border-box;padding:0;margin:0 -7px 0 0;border:7px solid transparent;background-clip:padding-box;border-radius:50%;background:#1B1714;color:#fff;cursor:pointer}',
   '.r9-rs{display:flex;flex-direction:column;gap:calc(14*'+u+');flex:1;padding:calc(18*'+u+') calc(24*'+u+') calc(24*'+u+')}',
   '.r9-rs>.r9-leg{margin:0}',
   '.r9-acs{display:grid;grid-template-columns:1fr 1fr;gap:calc(10*'+u+')}',
@@ -124957,7 +124958,7 @@ function smpSayHtml(){
  var pages=(typeof insPagesOf==='function'?insPagesOf(out):out.pages).filter(function(pg){return pg.paras[0]&&insParaOk(pg.paras[0]);});
  if(!pages.length)return '';
  var on=pages.filter(function(pg){return pg.reg===SMP_REG;})[0]||pages[0];
- var nm=function(pg){return INS_REG_NAME[INS_REG.indexOf(pg.reg)]||pg.reg;};
+ var nm=function(pg){return pg.name||INS_REG_NAME[INS_REG.indexOf(pg.reg)]||pg.reg;};
  return '<div class="smp-say" id="smpsay" aria-live="polite">'
   +'<div class="ins-mk">'+srcMark()+'<span>Source AI\'s reading of '+esc(out.id.title)+'</span></div>'
   +'<div class="smp-regs" role="tablist" aria-label="'+esc('Depth of the reading of '+out.id.title)+'">'
@@ -126036,14 +126037,10 @@ function kbxCentre(){
 /* ---------- the right plate: Videos ---------- */
 function kbxSeaQ(){
  /* the one Source AI door every rail carries (.sum-hello, answered by
-    ui/inforail.js), in the comp's pill. The glyph is the Ritual's SeaQ glyph
-    (rit9SeaQ), taken whole; the word is the comp's: capital S, "ea" small,
-    capital Q, one weight (rulings 56 and 73). */
- if(typeof rit9SeaQ!=='function')return '';
- var g=(rit9SeaQ().match(/<svg class="r9-sqg"[\s\S]*?<\/svg>/)||[''])[0].replace('r9-sqg','kbx-sqg');
- return '<button type="button" class="sum-hello kbx-seaq" aria-label="Talk to Source AI" data-tip-k="Talk to Source AI"'
-  +' data-tip="Opens Source AI, where you speak and she answers.">'+g
-  +'<span class="kbx-sq"><span>S</span><span class="ea">ea</span><span>Q</span></span></button>';}
+    ui/inforail.js): the lens icon, rule 303, the same face as the Field's. */
+ if(typeof seaqIcon!=='function')return '';
+ return '<button type="button" class="sum-hello kbx-seaq" aria-label="SeaQ" data-tip-k="SeaQ"'
+  +' data-tip="Opens Source AI, where you speak and she answers.">'+seaqIcon()+'</button>';}
 function kbxPlayGlyph(px){
  return '<svg width="'+px+'" height="'+px+'" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';}
 function kbxName2(){return KBX.sel==='cq'?'The coherence formula':kbxName(kbxLaw(KBX.sel));}
@@ -126280,11 +126277,8 @@ function kbtCss(){
  ' background:linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,#DDE6EA 100%);box-shadow:inset 0 0 0 1.5px #B0C8D6}',
  '.kbx-vh{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}',
  '.kbx-vt{font-size:20px;line-height:26px;font-weight:500;color:#1B1714}',
- 'body.tab-know .sum-hello.kbx-seaq{display:inline-flex;width:auto;min-width:0;box-sizing:border-box;height:44px;min-height:44px;gap:5px;align-items:center;padding:0 6px 0 4px;margin:-4px;border:4px solid transparent;background-clip:padding-box;border-radius:999px;background:#1B1714;color:#FFFFFF;cursor:pointer;white-space:nowrap}',
- /* the pill is painted 36 tall as the comp draws it; the 4 px of clear border round it make the control 44, the tap floor, and the margin gives the room back */
- 'body.tab-know .sum-hello.kbx-seaq .kbx-sqg,body.tab-know .sum-hello.kbx-seaq svg.kbx-sqg{width:16px;height:16px;flex:none}',
- '.kbx-sq{display:inline-flex;align-items:baseline;font-size:16px;line-height:21px;font-weight:600;letter-spacing:.01em;margin:0}',
- '.kbx-sq .ea{font-size:11.5px;margin:0 .5px}',
+ 'body.tab-know .sum-hello.kbx-seaq{display:inline-flex;width:44px;min-width:44px;box-sizing:border-box;height:44px;min-height:44px;align-items:center;justify-content:center;padding:0;margin:-7px;border:7px solid transparent;background-clip:padding-box;border-radius:50%;background:#1B1714;color:#FFFFFF;cursor:pointer}',
+ /* the disc is painted 30 across; the 7 px of clear border round it make the control 44, the tap floor, and the margin gives the room back */
  '.kbx-vc{display:block}',
  '.kbx-vtile{position:relative;width:260px;height:146px;border-radius:14px;background:#1B1714;overflow:hidden}',
  '.kbx-pl{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center}',
@@ -142218,14 +142212,14 @@ function insightAudioSlot(out,r){
  return '';}
 
 /* ---------- the display ---------- */
-function insRegName(pg){return INS_REG_NAME[INS_REG.indexOf(pg.reg)]||pg.reg;}
+function insRegName(pg){return pg.name||INS_REG_NAME[INS_REG.indexOf(pg.reg)]||pg.reg;}
 /* THE FIRST REGISTER CARRIES WHAT THE SELECTION IS MADE OF. The sentence is
    moved, not written: it is the engine's own "It joins ..." segment, taken
    off the mechanic page, so What it is never stands as one line in a 600
    pixel screen. A copy, because insightRead's pages are also what the voice
    reads, and the move is the screen's. */
 function insPagesOf(out){
- var pages=out.pages.map(function(pg){return {reg:pg.reg,aria:pg.aria,tip:pg.tip,
+ var pages=out.pages.map(function(pg){return {reg:pg.reg,name:pg.name,aria:pg.aria,tip:pg.tip,
   paras:pg.paras.map(function(p){return {h:p.h,segs:p.segs.slice()};})};});
  var w=pages.filter(function(p){return p.reg==='what';})[0], m=pages.filter(function(p){return p.reg==='mechanic';})[0];
  if(w&&m&&w.paras[0])m.paras.forEach(function(p){
@@ -142393,7 +142387,9 @@ function insIdHtml(sel,r,out,srcAttr){
   +'<div class="ins-id" style="--c:'+col+'">'
   +'<span class="ins-rk" tabindex="0" role="img" aria-label="'+esc(kw)+'"'+(say?' data-tip-k="'+esc(kw)+'" data-tip="'+esc(say)+'"':'')+'>'
   +'<span class="ins-ring" aria-hidden="true">'+svgI('<path d="'+insGlyphFor(sel)+'"/>')+'</span></span>'
-  +'<span class="ins-idt"'+srcAttr+' style="--lc:'+col+'"><span class="ins-nm">'+esc(out.id.title)+'</span></span>'+fig+'</div>';}
+  +'<span class="ins-idt"'+srcAttr+' style="--lc:'+col+'">'+(out.id.pair
+   ?'<span class="ins-nm ins-pair"><span class="ins-pole">'+esc(out.id.pair[0])+'</span><span class="ins-sep" aria-hidden="true">\u00a0\u00b7 </span><span class="ins-pole">'+esc(out.id.pair[1])+'</span></span>'
+   :'<span class="ins-nm">'+esc(out.id.title)+'</span>')+'</span>'+fig+'</div>';}
 /* the name holds one line from 16 down to the 14 pixel floor, then breaks
    once, balanced. Measured on a rail that is drawn: a hidden rail measures
    nothing, and the next render, which every tab change is, fits it then. */
@@ -142409,6 +142405,7 @@ function railInsight(r){
  if(typeof fieldSayHold==='function')fieldSayHold();
  /* the talk ring's words follow the page it is on (ui/stksay.js) */
  if(typeof fieldSayHelloPaint==='function')fieldSayHelloPaint();
+ if(typeof seaqIconPaint==='function')seaqIconPaint();
  var slot=document.getElementById('insaudio');
  /* ON THE JOURNAL THE PANEL SUMS UP THE CONVERSATION, and only that, 1
     December (stConvSumHtml, ui/storyui.js, has his words). No selection is
@@ -142728,6 +142725,32 @@ try{window.__at&&window.__at('ui/insightui.js');}catch(e){}
    on its ring and cannot be marked. Release hands Imprints the marked set
    when there is one and the selection when there is not.
    ============================================================ */
+
+/* THE DOOR WEARS THE LENS, rule 303, 21 December. His words: "create an icon for it that looks like our CQ
+   main story design... That way it's not taking up so much horizontal space. That'll get the user used to
+   that design." The face is the button's ink; on it the lens's own marks (ui/srcface.js): a faint track, the
+   seven major law marks, one seat ring, the core, and the gold CQ arc from the top at the reading's own
+   figure under the lens's own gate, so the two can never disagree. No reading, no arc. No figure is printed. */
+var SEAQ_TICKS='M12 5.4L12 4M17.16 7.88L18.25 7.01M18.43 13.47L19.8 13.78M14.86 17.95L15.47 19.21M9.14 17.95L8.53 19.21M5.57 13.47L4.2 13.78M6.84 7.88L5.75 7.01';
+function seaqCQ(){
+ try{var r=computeSeen(); return (r&&!r.unread&&r.measured>0&&isFinite(r.CQ))?Math.max(0,Math.min(100,+r.CQ)):null;}
+ catch(e){return null;}}
+function seaqIcon(cq){
+ if(cq===undefined)cq=seaqCQ();
+ var arc='';
+ if(cq!=null&&cq>0.1){
+  var a=(-90+3.6*cq)*Math.PI/180;
+  arc='<circle class="cqi-arc" cx="12" cy="12" r="10.2" pathLength="100" stroke-dasharray="'+cq.toFixed(2)+' 100" transform="rotate(-90 12 12)"/>'
+   +'<circle class="cqi-hd" cx="'+(12+10.2*Math.cos(a)).toFixed(2)+'" cy="'+(12+10.2*Math.sin(a)).toFixed(2)+'" r="1.5"/>';}
+ return '<svg class="cqi" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-cq="'+(cq==null?'':cq.toFixed(2))+'">'
+  +'<circle class="cqi-tr" cx="12" cy="12" r="10.2"/><path class="cqi-tk" d="'+SEAQ_TICKS+'"/>'
+  +'<circle class="cqi-rg" cx="12" cy="12" r="4.2"/><circle class="cqi-co" cx="12" cy="12" r="1.25"/>'+arc+'</svg>';}
+/* every copy of the door, repainted only when the figure moved */
+function seaqIconPaint(){
+ var cq=seaqCQ(), k=cq==null?'':cq.toFixed(2);
+ document.querySelectorAll('.sum-hello').forEach(function(b){
+  var s=b.querySelector('svg.cqi'); if(s&&s.getAttribute('data-cq')===k)return;
+  if(s)s.outerHTML=seaqIcon(cq); else b.insertAdjacentHTML('afterbegin',seaqIcon(cq));});}
 var IR_KIND={saboteur:'sab',complex:'cx',hyper_complex:'hy',super_complex:'sup'};
 var IR_WORD={pattern:'address',saboteur:'saboteur',complex:'complex',hyper_complex:'hyper complex',
  super_complex:'super complex',mask:'mask',archetype:'archetype',domain:'domain',character:'character'};
@@ -143425,12 +143448,12 @@ function fieldSayHelloPaint(){
  var busy=STK_SAY.mode==='field'&&STK_SAY.phase!=='idle';
  document.querySelectorAll('.sum-hello').forEach(function(b){
   if(!fieldSayIsRailButton(b)){ if(b.hasAttribute('data-fsay')){ b.removeAttribute('data-fsay'); b.removeAttribute('aria-pressed');
-    b.setAttribute('aria-label','Talk to Source AI');
+    b.setAttribute('aria-label','SeaQ'); b.setAttribute('data-tip-k','SeaQ');
     b.setAttribute('data-tip','Opens Source AI on Discover, where you speak and she answers.'); }
    return; }
   b.setAttribute('data-fsay',busy?(STK_SAY.phase==='listen'?'listen':'speak'):'idle');
   b.setAttribute('aria-pressed',String(live));
-  b.setAttribute('aria-label',busy?'Stop Source AI':'Talk to Source AI about this');
+  b.setAttribute('aria-label','SeaQ'); b.setAttribute('data-tip-k','SeaQ');
   b.setAttribute('data-tip',busy?'Stop.':'Source AI reads this aloud, then listens.');});}
 function fieldSayLeave(){
  fieldSayHold(); fieldSayHelloPaint();}
@@ -146000,5 +146023,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011091914"></div>
+<div id="eof" hidden data-len="011091828"></div>
 </body></html>

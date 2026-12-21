@@ -456,12 +456,12 @@ function fieldSayHelloPaint(){
  var busy=STK_SAY.mode==='field'&&STK_SAY.phase!=='idle';
  document.querySelectorAll('.sum-hello').forEach(function(b){
   if(!fieldSayIsRailButton(b)){ if(b.hasAttribute('data-fsay')){ b.removeAttribute('data-fsay'); b.removeAttribute('aria-pressed');
-    b.setAttribute('aria-label','Talk to Source AI');
+    b.setAttribute('aria-label','SeaQ'); b.setAttribute('data-tip-k','SeaQ');
     b.setAttribute('data-tip','Opens Source AI on Discover, where you speak and she answers.'); }
    return; }
   b.setAttribute('data-fsay',busy?(STK_SAY.phase==='listen'?'listen':'speak'):'idle');
   b.setAttribute('aria-pressed',String(live));
-  b.setAttribute('aria-label',busy?'Stop Source AI':'Talk to Source AI about this');
+  b.setAttribute('aria-label','SeaQ'); b.setAttribute('data-tip-k','SeaQ');
   b.setAttribute('data-tip',busy?'Stop.':'Source AI reads this aloud, then listens.');});}
 function fieldSayLeave(){
  fieldSayHold(); fieldSayHelloPaint();}

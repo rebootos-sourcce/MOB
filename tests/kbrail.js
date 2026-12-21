@@ -232,12 +232,12 @@ const booted=async p=>{try{await p.waitForFunction(
   head:(r.querySelector('.kbx-vt')||{}).textContent, tbd:(r.querySelector('.kbx-tbd')||{}).textContent,
   name:(r.querySelector('.kbx-vn')||{}).textContent, sub:(r.querySelector('.kbx-vs')||{}).textContent,
   tile:(()=>{const b=r.querySelector('.kbx-vtile').getBoundingClientRect(); return Math.round(b.width)+'x'+Math.round(b.height);})(),
-  pill:!!r.querySelector('.sum-hello.kbx-seaq'), pillTxt:(r.querySelector('.kbx-sq')||{}).textContent,
+  pill:!!r.querySelector('.sum-hello.kbx-seaq'), pillName:(r.querySelector('.kbx-seaq')||{getAttribute:()=>''}).getAttribute('aria-label'), pillIcon:!!r.querySelector('.kbx-seaq svg.cqi'),
   next:(r.querySelector('.kbx-nx')||{}).textContent};});
  ok(vid.head==='Videos'&&vid.tbd==='TBD','the plate is headed Videos and the film is marked TBD');
  ok(vid.name==='Truth'&&vid.sub==='The film of this law','the film is named for the open law: '+vid.name+' / '+vid.sub);
  ok(vid.tile==='260x146','the tile is 260 by 146: '+vid.tile);
- ok(vid.pill&&vid.pillTxt==='SeaQ','the SeaQ pill is the one Source AI door ('+vid.pillTxt+')');
+ ok(vid.pill&&vid.pillName==='SeaQ'&&vid.pillIcon,'the SeaQ button is the one Source AI door, named SeaQ and wearing the lens icon ('+vid.pillName+')');
  ok(/^Next: Transparency/.test(vid.next),'Next names the next law: '+vid.next);
  ok(await pg.evaluate(()=>{kbxPick('cq'); return document.querySelector('#kbxr .kbx-vs').textContent==='The film'&&document.querySelector('#kbxr .kbx-vn').textContent==='The coherence formula'&&/^Next: Coherence/.test(document.querySelector('.kbx-nx').textContent);}),'the formula\'s film says "The film" and Next goes to Coherence');
  await pg.evaluate(()=>kbxPick('E29')); await settle();
@@ -295,10 +295,10 @@ const booted=async p=>{try{await p.waitForFunction(
 
  /* the review's defects, asserted where they landed */
  const rv=await pg.evaluate(()=>{kbxPick('cq'); const nm=[...document.querySelectorAll('.kbx-nm')].map(e=>getComputedStyle(e).fontWeight);
-  const g=document.querySelector('.kbx-seaq .kbx-sqg').getBoundingClientRect(), pl=document.querySelector('.kbx-seaq').getBoundingClientRect();
-  return {nm:nm.join(),g:Math.round(g.width)+'x'+Math.round(g.height),n:document.querySelectorAll('.kbx-nm').length};});
+  const g=document.querySelector('.kbx-seaq svg.cqi').getBoundingClientRect(), pl=document.querySelector('.kbx-seaq').getBoundingClientRect(), tk=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tk'))||1;
+  return {nm:nm.join(),g:(Math.round(g.width*2)/2)+'x'+(Math.round(g.height*2)/2),want:(Math.round(22*tk*2)/2)+'x'+(Math.round(22*tk*2)/2),n:document.querySelectorAll('.kbx-nm').length};});
  ok(rv.n===3&&rv.nm==='600,600,600','INTENTION, INTEGRITY and RESISTANCE are weight 600: '+rv.nm);
- ok(rv.g==='16x16','the SeaQ glyph is 16 by 16: '+rv.g);
+ ok(rv.g===rv.want,'the SeaQ icon is 22 by 22 at this size (22 times --tk, rule 303): '+rv.g+' wants '+rv.want);
  const nxb=await pg.evaluate(()=>{kbxPick('E76'); const n=document.querySelector('.kbx-nx').getBoundingClientRect(), p=document.getElementById('kbxr').getBoundingClientRect(); const sp=getComputedStyle(document.querySelector('.kbx-nx span'));return {l:n.left-p.left,r:p.right-n.right,ff:sp.fontFamily,fs:sp.fontSize};});
  ok(nxb.l>=20-1&&nxb.r>=20-1&&/Onest/.test(nxb.ff),'Next sits inside the plate\'s 20 padding and its arrow is Onest: '+JSON.stringify(nxb));
  const tipGone=await pg.evaluate(()=>{const r=document.querySelector('.kbx-r1[data-kbx="E29"]'); TIP.showAt?0:0; TIP.show(r); r.click(); return new Promise(res=>setTimeout(()=>{const t=document.getElementById('tip'); res(!t||!t.classList.contains('on')&&t.getAttribute('aria-hidden')!=='false');},250));});

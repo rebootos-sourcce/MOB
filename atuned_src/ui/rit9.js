@@ -397,12 +397,10 @@ function rit9Open(){
    never a second one. .sum-hello is that control's class, and the one
    delegated press in ui/inforail.js answers every copy of it, so this pill
    opens the same conversation by the same route. The face is rulings 56 and
-   73: capital S, "ea", capital Q, one weight. */
+   73: capital S, "ea", capital Q, one weight. Rule 303: the lens icon, not the word. */
 function rit9SeaQ(){
- return '<button type="button" class="sum-hello r9-seaq" aria-label="Talk to Source AI" data-tip-k="Talk to Source AI"'
-  +' data-tip="Opens Source AI, where you speak and she answers.">'
-  +'<svg class="r9-sqg" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 17.4L18.2 18.1L17.2 18.9L15.8 19.6L14.6 20L13.7 20.2L12.4 20.3L11.2 20.2L10 19.9L8.8 19.5L7.5 18.8L6.3 17.9L5.7 17.2L5 16.2L4.3 14.8L4 14L3.7 12.8L3.6 11.8L3.7 10.6L4 9.4L4.3 8.5L4.7 7.6L5.4 6.5L6 5.8L6.7 5.1L7.8 4.5L8.4 4.2L9.9 3.7L11.5 3.6L12.7 3.6L14.9 4.2L16.3 4.7L18 5.7L19.2 6.7L19.6 6.7L19.9 6.5L19.9 6.3L19.9 6L19.6 5.6L18.7 4.4L18.2 3.8L17.3 3.1L15.9 2.3L14.8 1.9L14.1 1.8L12.1 1.6L10.6 1.8L9.5 2L7.7 2.8L6.4 3.5L4.7 5L4.1 5.5L3.2 6.7L2.3 8.4L1.8 10.3L1.6 12.2L1.7 14.2L2 15.3L2.4 16.4L3.3 18.1L4.6 19.6L6.1 20.9L6.8 21.3L7.9 21.8L8.6 22.1L9.8 22.4L11.3 22.5L12.1 22.5L14.1 22.2L15.5 21.7L16.6 21.2L17.9 20.4L18.7 19.6L19.4 18.8L20 18L19.9 17.5L19.8 17.3L19.4 17.2Z" fill="#BFE3F0"></path><path d="M5.6 12.1L8.2 10L8.8 9.7L9.3 9.7L9.7 9.7L10.2 10L11 10.7L12.3 12.1L12.5 12.3L13.3 12.6L13.6 12.8L13.9 12.9L14.2 12.8L14.6 12.7L14.8 12.4L14.9 12.1L14.8 11.8L14.7 11.4L14.6 10.6L14.4 10.3L13.4 9.1L12.5 8.3L11.7 7.9L10.8 7.5L10.2 7.5L9.7 7.5L8.7 7.8L7.9 8.3L7 9.1L6.3 10L5.2 11.9L5.2 12L5.3 12.2L5.4 12.2Z" fill="#FFFFFF"></path><path d="M13.4 12.5L13.6 13.3L13.7 13.6L14.5 14.4L15.3 15.3L16 15.8L16.8 16.2L17.8 16.4L18.3 16.4L18.8 16.2L19.6 15.9L20.9 14.8L21.8 13.7L22.8 12L22.6 11.8L22.5 11.9L19.8 14.1L19.3 14.4L18.8 14.5L18.1 14.4L17.5 14L15.6 12.1L15.3 11.8L14.6 11.5L14.4 11.3L14.1 11.2L13.8 11.3L13.5 11.4L13.3 11.6L13.2 11.9L13.3 12.2Z" fill="#FFFFFF"></path></svg>'
-  +'<span class="r9-sq"><b>S</b>ea<b>Q</b></span></button>';}
+ return '<button type="button" class="sum-hello r9-seaq" aria-label="SeaQ" data-tip-k="SeaQ"'
+  +' data-tip="Opens Source AI, where you speak and she answers.">'+seaqIcon()+'</button>';}
 function rit9RightHtml(st){
  var D=rit9Days(st), run=(st.L.streak&&st.L.streak.run)||0, P=rit9Picked(st);
  /* A ZERO IS A DASH, COPY.md Value, as acctStreakHtml has it, and Best and
@@ -775,10 +773,7 @@ function rit9Css(){
   'body:not(.snow):not(.glasswhite):not(.lumen) .r9-right{background:var(--panel);box-shadow:inset 0 0 0 1.5px var(--edge);color:var(--ink)}',
   '.r9-rt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(20*'+u+') calc(24*'+u+') 0}',
   '.r9-rtt{margin:0;font-size:calc(20*'+u+');font-weight:500}',
-  'body.tab-ritual .sum-hello.r9-seaq{display:inline-flex;width:auto;min-width:calc(100*'+u+');min-height:44px;gap:8px;justify-content:center;padding:0 16px;margin:0;border:0;border-radius:999px;background:#1B1714;color:#fff;cursor:pointer}',
-  '.r9-seaq svg{width:16px;height:16px;flex:none}',
-  '.r9-sq{font-size:calc(11.5*'+u+');font-weight:600}',
-  '.r9-sq b{font-size:calc(16*'+u+');font-weight:600}',
+  'body.tab-ritual .sum-hello.r9-seaq{display:inline-flex;align-items:center;justify-content:center;width:44px;min-width:44px;height:44px;min-height:44px;box-sizing:border-box;padding:0;margin:0 -7px 0 0;border:7px solid transparent;background-clip:padding-box;border-radius:50%;background:#1B1714;color:#fff;cursor:pointer}',
   '.r9-rs{display:flex;flex-direction:column;gap:calc(14*'+u+');flex:1;padding:calc(18*'+u+') calc(24*'+u+') calc(24*'+u+')}',
   '.r9-rs>.r9-leg{margin:0}',
   '.r9-acs{display:grid;grid-template-columns:1fr 1fr;gap:calc(10*'+u+')}',

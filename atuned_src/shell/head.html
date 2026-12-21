@@ -4037,6 +4037,8 @@ body.rm .ich-mk,body.quiet .ich-mk{transition:none}
    Never cut: the shared rule's ellipsis cut a name mid word on a phone. */
 #insight .ins-nm{display:block;font-size:16px;overflow:visible;text-overflow:clip}
 #insight .ins-nm.ins-wrap{white-space:normal;text-wrap:balance}
+/* a child emotion's pair, rule 304: each pole stays whole, the dot is the quiet grey, the size is the .ins-nm rule's */
+#insight .ins-pair .ins-pole{white-space:nowrap}#insight .ins-pair .ins-sep{color:#8F8881}
 .ins-fg{flex:0 0 auto;font-family:var(--num);font-variant-numeric:tabular-nums;
  font-size:15px;font-weight:600;color:var(--ink)}
 /* NOTHING SELECTED, the two parts in order: a bold line, then a muted one */
@@ -7768,6 +7770,19 @@ body.tab-story .sum-hello{display:none}
  text-align:left;cursor:pointer;outline-offset:4px;
  transition:border-color var(--t-surface) var(--ease-out)}
 .sum-hello:hover,.sum-hello:focus-visible{border-color:var(--accent)}
+/* THE DOOR WEARS THE LENS, rule 303: one face for every copy (ui/inforail.js seaqIcon). 22 at 1440, 22 x 1.07 = 23.54 at 1920 */
+.sum-hello svg.cqi:not(#_){display:block;flex:none;width:calc(22px * var(--tk,1));height:calc(22px * var(--tk,1));overflow:visible;fill:none;stroke-linecap:round}
+.cqi .cqi-tr{stroke:currentColor;stroke-width:1;opacity:.22}
+.cqi .cqi-tk{stroke:currentColor;stroke-width:1;opacity:.5}
+.cqi .cqi-rg{stroke:currentColor;stroke-width:.8;opacity:.3}
+.cqi .cqi-co{fill:currentColor;stroke:none;opacity:.9}
+.cqi .cqi-arc{stroke:#D6B270;stroke-width:1.6}
+.cqi .cqi-hd{fill:#F0DAAA;stroke:none}
+/* live: the core breathes while SeaQ speaks or listens, as the lens's face does (ui/storyui.js, THE FACE BREATHES WHILE LISTENING) */
+.sum-hello[aria-pressed=true] .cqi .cqi-co{animation:cqibreathe 1.6s ease-in-out infinite;transform-origin:12px 12px}
+@keyframes cqibreathe{0%,100%{opacity:.9;transform:scale(1)}50%{opacity:.45;transform:scale(1.35)}}
+body.quiet .sum-hello .cqi .cqi-co,body.rm .sum-hello .cqi .cqi-co{animation:none}
+@media (prefers-reduced-motion:reduce){.sum-hello .cqi .cqi-co{animation:none}}
 .sum-hello svg{flex:0 0 auto;width:36px;height:36px;overflow:visible}
 .sum-hello .sth-ring{fill:none;stroke:var(--dim);stroke-width:1.6;opacity:.55;
  transform-origin:50% 50%;animation:sthBreathe 5.2s ease-in-out infinite}
@@ -13867,7 +13882,9 @@ body.snow .tip{max-width:260px;padding:10px 12px;border-radius:12px;
    landed on Play's tooltip, and resting in it held it open. Over the
    header the bubble lets the pointer through, which also ends the hold. */
 .tip.tip-pass{pointer-events:none}
-.ins-kl,.ihz-g,.ihz,.seaq-g,.seaq,.ich-nv{display:none}
+.ins-kl,.ihz-g,.ihz,.ich-nv{display:none}
+/* the door's lens stays hidden under 901 and on the tabs with no pill, where the older ring still draws (Part 1b); :not(#_) outranks the face rule */
+#sumhello>svg.cqi:not(#_){display:none}
 @media (min-width:901px){
 /* ============================================================
    THE FIELD'S INSIGHT PLATE, round 14 as approved (rule 138), built into
@@ -13918,11 +13935,10 @@ html body:is(.tab-field,.tab-energy) #rpanel #insharm{grid-column:2;width:auto!i
  color:color-mix(in srgb,var(--seat,#57504A) 50%,#1B1714)!important}
 html body:is(.tab-field,.tab-energy) #rpanel #insharm[aria-pressed=true]{outline:1.5px solid var(--seat,#57504A);outline-offset:-4px}
 html body:is(.tab-field,.tab-energy) #rpanel #sumhello{grid-column:3;width:auto!important;margin-right:-4px!important;background-color:#1B1714!important;color:#FFFFFF!important}
-html body:is(.tab-field,.tab-energy) #rpanel #insharm>svg:not(.ihz-g),html body:is(.tab-field,.tab-energy) #rpanel #sumhello>svg:not(.seaq-g){display:none}
-html body:is(.tab-field,.tab-energy) #rpanel .ihz-g,html body:is(.tab-field,.tab-energy) #rpanel .seaq-g{display:block;flex:none;width:16px;height:16px}
+html body:is(.tab-field,.tab-energy) #rpanel #insharm>svg:not(.ihz-g),html body:is(.tab-field,.tab-energy) #rpanel #sumhello>svg:not(.cqi){display:none}
+html body:is(.tab-field,.tab-energy) #rpanel .ihz-g{display:block;flex:none;width:16px;height:16px}
+html body:is(.tab-field,.tab-energy) #rpanel #sumhello>svg.cqi{display:block}
 html body:is(.tab-field,.tab-energy) #rpanel .ihz{display:inline}
-html body:is(.tab-field,.tab-energy) #rpanel .seaq{display:inline-flex;align-items:baseline;font-size:11.5px;line-height:18px;font-weight:600;letter-spacing:.01em}
-html body:is(.tab-field,.tab-energy) #rpanel .seaq b{font-size:16px;font-weight:600;margin:0 .5px}
 html body:is(.tab-field,.tab-energy) #rpanel #insharm:hover,html body:is(.tab-field,.tab-energy) #rpanel #sumhello:hover{filter:brightness(.97)}
 html body:is(.tab-field,.tab-energy) #rpanel #insharm:focus-visible,html body:is(.tab-field,.tab-energy) #rpanel #sumhello:focus-visible{outline:2px solid #2F6E92;outline-offset:-2px}
 /* the reading's own card is gone: the plate is the card */
@@ -14267,10 +14283,11 @@ html body.tab-field .fr-sw::before{content:"";position:absolute;left:0;right:0;t
 html body.tab-field .fr-sw[data-unread]{opacity:.25}
 /* the header pills, 15 per cent smaller (owner): 30 drawn, still a 44 hit area through a 7 transparent edge; type 13 to 11 */
 html body:is(.tab-field,.tab-energy) #rpanel #insharm,html body:is(.tab-field,.tab-energy) #rpanel #sumhello{border-width:7px 0!important;padding:0 10px!important;gap:6px;font:500 11px/16px var(--sans,inherit)}
-html body:is(.tab-field,.tab-energy) #rpanel #sumhello{margin:0 0 0 6px!important}
-html body:is(.tab-field,.tab-energy) #rpanel .ihz-g,html body:is(.tab-field,.tab-energy) #rpanel .seaq-g{width:14px;height:14px}
-html body:is(.tab-field,.tab-energy) #rpanel .seaq{font-size:10px;line-height:16px}
-html body:is(.tab-field,.tab-energy) #rpanel .seaq b{font-size:13.5px}
+html body:is(.tab-field,.tab-energy) #rpanel .ihz-g{width:14px;height:14px}
+/* the door is a round icon now, rule 303: a 44 target, a 7 clear edge all round, so the ink disc is 30, the tone pill's height;
+   drawn 7 right of the tone pill (tests/insightrail.js HARMONIC asks 8 or under) and its drawn right edge where the pill's was */
+html body:is(.tab-field,.tab-energy) #rpanel #sumhello{width:44px!important;min-width:44px;padding:0!important;border-width:7px!important;
+ border-radius:50%!important;justify-content:center;gap:0;margin:0 -7px 0 0!important}
 }
 
 /* ============================================================
@@ -14431,9 +14448,6 @@ html > body .app > .top .tabtop .n:not(#_){font-size:calc(16px * var(--tk))}
 @media (min-width: 901px){
 html body:is(.tab-field, .tab-energy) #rpanel > .lsec[data-sec="you"]:not(.ins-chs) > .lsec-hd > span:not(#_){font-size:calc(20px * var(--tk))}
 html body:is(.tab-field, .tab-energy) #rpanel .ihz-g:not(#_){width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
-html body:is(.tab-field, .tab-energy) #rpanel .seaq-g:not(#_){width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
-html body:is(.tab-field, .tab-energy) #rpanel .seaq:not(#_){font-size:calc(11.5px * var(--tk))}
-html body:is(.tab-field, .tab-energy) #rpanel .seaq b:not(#_){font-size:calc(16px * var(--tk))}
 html body:is(.tab-field, .tab-energy) #rpanel .ins-kl:not(#_){font-size:calc(13px * var(--tk))}
 html body:is(.tab-field, .tab-energy) #rpanel .ins-kl svg:not(#_){width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
 html body:is(.tab-field, .tab-energy) #rpanel #insight .ins-nm:not(#_){font-size:calc(28px * var(--tk))!important}
@@ -14460,9 +14474,6 @@ html body.tab-field :is(#lpanel,#rpanel,.top) .fr-i svg{width:calc(20px * var(--
 html body:is(.tab-field, .tab-energy) #rpanel #insharm:not(#_){font-size:calc(11px * var(--tk))}
 html body:is(.tab-field, .tab-energy) #rpanel #sumhello:not(#_){font-size:calc(11px * var(--tk))}
 html body:is(.tab-field, .tab-energy) #rpanel .ihz-g:not(#_){width:calc(14px * var(--tk));height:calc(14px * var(--tk))}
-html body:is(.tab-field, .tab-energy) #rpanel .seaq-g:not(#_){width:calc(14px * var(--tk));height:calc(14px * var(--tk))}
-html body:is(.tab-field, .tab-energy) #rpanel .seaq:not(#_){font-size:calc(10px * var(--tk))}
-html body:is(.tab-field, .tab-energy) #rpanel .seaq b:not(#_){font-size:calc(13.5px * var(--tk))}
 }
 :is(#lpanel,#rpanel,.top) .avai-hd{font-size:calc(13px * var(--tk))}
 :is(#lpanel,#rpanel,.top) .avai-half{font-size:calc(12.5px * var(--tk))}
@@ -14494,7 +14505,6 @@ html body:is(.tab-field, .tab-energy) #rpanel .seaq b:not(#_){font-size:calc(13.
 :is(#lpanel,#rpanel,.top) .rv-ic{width:calc(18px * var(--tk));height:calc(18px * var(--tk))}
 :is(#lpanel,#rpanel,.top) .r9-newc svg{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
 :is(#lpanel,#rpanel,.top) .r9-chev{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
-:is(#lpanel,#rpanel,.top) .r9-seaq svg{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
 :is(#lpanel,#rpanel,.top) .r9-acn svg{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
 :is(#lpanel,#rpanel,.top) .r9-kept svg{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
 /* THE REST OF THE +7 PER CENT, 20 December (QA: the factor was not applied evenly). Each is the original's own size times --tk, so
