@@ -94,8 +94,9 @@ const SHOT = process.env.PROFCHIP_SHOTS || '';
       ok(av.door && av.label === 'Refine CQ' && !!av.tip, 'the unread Avatar plate carries the Refine CQ door, unpacked on hover: "' + av.label + '" / "' + av.tip + '" in "' + av.text + '"');
       if (av.door) {
         await pg.click('#insight [data-avdoor]'); await wait(pg);
-        const face = await pg.evaluate(() => ({ iq: AV.face === 'iq', pressed: !!document.querySelector('[data-avtile="questions"][aria-pressed="true"],[data-avtile="questions"].av-on') }));
-        ok(face.iq, 'pressing it opens the CQ questions, the same face the left rail opens: ' + JSON.stringify(face));
+        /* 21 December, owner: CQ is a conversation, not a pop-up or a face to read. The door starts Talk on the Journal (tests/cqdoor.js holds the loop). */
+        const face = await pg.evaluate(() => ({ iq: AV.face === 'iq', tab: S.tab === TAB.STORY, pop: !!document.getElementById('avpop') }));
+        ok(!face.iq && !face.pop && face.tab, 'pressing it starts the conversation, no questions face and no pop-up: ' + JSON.stringify(face));
       }
       if (SHOT) await pg.screenshot({ path: path.join(SHOT, 'avatar-' + W + '.png') });
     } else if (SHOT) await pg.screenshot({ path: path.join(SHOT, 'avatar-' + W + '.png'), fullPage: true });

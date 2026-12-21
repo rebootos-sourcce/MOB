@@ -2974,9 +2974,9 @@ function avsPanePaint(){
  host.innerHTML=avsSumHTML(st);
  host.querySelectorAll('[data-avspg]').forEach(function(b){b.onclick=function(){AVS.pg=+b.dataset.avspg; avsPanePaint();};});
  host.querySelectorAll('[data-avcard]').forEach(function(b){b.onclick=function(){avsCardOpen(+b.dataset.avcard);};});
- /* the same press as the left rail's Refine CQ tile (avRailClick) */
+ /* THE DOOR STARTS THE CONVERSATION, 21 December: no questions face and no pop-up, the CQ ring's own press (cqTalkPress, ui/stksay.js) */
  host.querySelectorAll('[data-avdoor]').forEach(function(b){b.onclick=function(){
-  AV.sub='becoming'; AV.face='iq'; AV.drill=null; renderAvatar();};});
+  cqTalkPress();};});
  avsMore();
  avqRing(st);
  return true;}
@@ -3055,11 +3055,15 @@ function avqFirst(st){
  if(seen||!avqWaiting(st))return;
  try{localStorage.setItem(AVS_ARRIVED,'1');}catch(e){}
  avqOpen();}
+/* THE RING ON THE AVATAR TALKS, 21 December. This capture listener opened the
+   questions pop-up and stopped the click, so the Avatar's CQ ring never reached
+   the rail's own press (ui/inforail.js, fieldSayPress). The owner ruled the
+   pop-up out ("I don't want a pop-up... have a conversation"), so a pop-up
+   already open is closed and the click carries on to the rail. */
 document.addEventListener('click',function(e){
  var h=e.target&&e.target.closest&&e.target.closest('#sumhello');
  if(!h||typeof S==='undefined'||typeof TAB==='undefined'||S.tab!==TAB.INTAKE)return;
- e.stopImmediatePropagation(); e.preventDefault();
- if(AVS.popen)avqClose(); else avqOpen();},true);
+ if(AVS.popen)avqClose();},true);
 document.addEventListener('keydown',function(e){
  if(AVS.popen&&e.key==='Escape'){e.stopPropagation(); avqClose();}},true);
 /* HARMONICS, the third pill, AVF-14 then AVF-16 to 18. avHarmHTML, the

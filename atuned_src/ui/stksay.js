@@ -434,12 +434,24 @@ function fieldSayGo(n,lead){
  if(INS_OUT&&typeof insPage==='function')insPage(n);
  var more=!!(STK_SAY.fqueue&&STK_SAY.fqueue.length)||n+1<pages.length;
  stkSaySpeak(fieldSayChunks(said+' '+fieldSayOffer(r,more)),true);}
-/* the Avatar's questions face, the one Refine CQ opens (avRailClick, ui/avatarui.js) */
-function fieldSayCq(){
- if(typeof AV!=='undefined'){ AV.sub='becoming'; AV.face='iq'; AV.drill=null; }
- setTab(TAB.INTAKE);
- if(typeof renderAvatar==='function')renderAvatar();
- status('');}
+/* THE CQ MARK IS A CONVERSATION, NOT A DOOR TO A FACE, 21 December, the owner:
+   "The purpose of CQ is to have a conversation. Not to have a pop-up... if I
+   press it, it takes it into speech-to-speech mode. I don't want a pop-up."
+   This used to open the Avatar's CQ questions face (fieldSayCq, 22 December
+   first fix), which is a page to read and not a voice to talk to. The press
+   is the Journal's own Talk (stMic, ui/storyui.js): the microphone goes on,
+   the greeting is asked of the voice, and the loop runs. It takes the person
+   to the Journal because that is where the conversation is drawn, and it
+   starts it there on the same press, so the page they land on is already
+   listening. A conversation already running is left running, since stMic
+   toggles and a second press of the ring must not hang up on a person who
+   wandered back to read. No browser recogniser is stMic's own answer: it
+   opens the typed box and says the one line that names what is missing. */
+function cqTalkPress(){
+ if(typeof stMic!=='function')return;
+ status('');
+ if(typeof S!=='undefined'&&typeof TAB!=='undefined'&&S.tab!==TAB.STORY)setTab(TAB.STORY);
+ if(!ST_LISTEN&&!ST_WANT_LISTEN)stMic();}
 /* THE PRESS, its refusals in order: the safety door first and never
    refused, nothing read, nothing to talk about, a worked example
    (showRefuse, before anything is spoken), no voice from this page. A press
@@ -461,12 +473,13 @@ function fieldSayPress(){
     example, so every profile he reviews on answered the CQ mark with "Open
     your own profile to run it". The voice stays refused there, since it would
     read a pattern aloud as if it were a person's own, but the CQ face the mark
-    is drawn for only reads, so a press on an example opens it. */
- if(showOnly()){ fieldSayCq(); return; }
+    is drawn for only reads, so a press on an example opens it. (Superseded the same day: the press is
+    now a spoken conversation, cqTalkPress above.) */
+ if(showOnly()){ cqTalkPress(); return; }
  var r=fieldSayRead();
- if(!r){ status('Nothing read yet. Record a story, then press this again.','fail'); return; }
+ if(!r){ cqTalkPress(); return; }
  var ab=fieldSayAbout(r);
- if(!ab){ status('Pick an address or a pattern first.','fail'); return; }
+ if(!ab){ cqTalkPress(); return; }
  if(typeof authVoice!=='function'){ status('SeaQ cannot speak in this build.','fail'); return; }
  var why=srcVoiceWhyNot();
  if(why){ status(why,'fail'); return; }
