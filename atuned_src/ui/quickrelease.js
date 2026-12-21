@@ -1322,8 +1322,7 @@ function qpgRender(){
     a page writes nothing, so it prints no "Saved." over whatever is open and it can never
     overwrite a setting the person made. ui.qpgbin notes it was offered, so a later choice,
     on or off, is never touched. */
- if(CURP&&(!CURP.ui||(CURP.ui.qpgbin===undefined&&!CURP.ui.tonePicked))&&stToneCan()){
-  if(!CURP.ui)CURP.ui={}; CURP.ui.tone=true; CURP.ui.qpgbin=true;}
+ stToneDefault();
  qpgSync();}
 /* THE RELEASE POP-UP, the ready screen of a Quick Release run, drawn from the
    approved comp. relRender calls it where it used to draw the full screen

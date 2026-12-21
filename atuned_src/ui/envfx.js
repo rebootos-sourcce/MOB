@@ -163,6 +163,7 @@ var EnvFX=(function(){
    the Body and, from round 2 of the Avatar, the Avatar; every other page keeps its flat ground. */
 var ENVBG={w:0,h:0,key:''};
 function envStagePaint(r){
+ if(typeof AVSF!=='undefined')AVSF.paint(r);
  if(typeof EnvFX==='undefined')return;
  var st=document.getElementById('stage'); if(!st)return;
  var on=typeof S!=='undefined'&&typeof TAB!=='undefined'&&(S.tab===TAB.FIELD||S.tab===TAB.ENERGY||(S.tab===TAB.INTAKE&&document.body.classList.contains('avrender')));
@@ -176,10 +177,31 @@ function envStagePaint(r){
   var cv=document.createElement('canvas'); EnvFX.size(cv,o); EnvFX.draw(cv,o,0);
   st.style.setProperty('--envimg','url('+cv.toDataURL('image/png')+')');
  }catch(e){ENVBG.key='';}}
+/* THE IMPRINTS BANK'S ROOM, round 11 (comp imprints11: the EnvFX still centred in the bank's window, 798 by
+   764, centre 399,382, at CQ 72.86). The same renderer and the same still as the Field's window, drawn at the
+   bank's own size from the person's own CQ and DQ (a record nobody has read draws at 50) and set as #impsl's
+   background through --impenv, whole, so the window's ground is the picture and no child can be covered. */
+var IMPBG={key:''};
+function impRoomPaint(r){
+ if(typeof EnvFX==='undefined')return;
+ var st=document.getElementById('impsl'); if(!st)return;
+ var on=typeof S!=='undefined'&&typeof TAB!=='undefined'&&S.tab===TAB.IMPRINTS;
+ if(!on){IMPBG.key='';st.style.removeProperty('--impenv');return;}
+ var w=st.clientWidth, h=st.clientHeight; if(!w||!h)return;
+ try{
+  r=r||computeSeen();
+  var dpr=Math.min(2,window.devicePixelRatio||1), cq=(!r||r.unread)?50:+r.CQ, dq=(!r||r.unread)?0:(+r.DQ||0);
+  var key=[w,h,dpr,cq.toFixed(2),dq.toFixed(2)].join('|'); if(key===IMPBG.key)return; IMPBG.key=key;
+  var o={w:w,h:h,cx:w/2,cy:h/2,cq:cq,dq:dq,chaos:'cq',on:1,dpr:dpr,step:6};
+  var cv=document.createElement('canvas'); EnvFX.size(cv,o); EnvFX.draw(cv,o,0);
+  st.style.setProperty('--impenv','url('+cv.toDataURL('image/png')+') 0 0/100% 100% no-repeat');
+ }catch(e){IMPBG.key='';}}
 (function(){
  var raf=0;
  addEventListener('resize',function(){if(raf)return; raf=requestAnimationFrame(function(){raf=0; envStagePaint();});});
  if(typeof ResizeObserver!=='undefined')document.addEventListener('DOMContentLoaded',function(){
   var st=document.getElementById('stage'); if(!st)return;
-  new ResizeObserver(function(){if(raf)return; raf=requestAnimationFrame(function(){raf=0; envStagePaint();});}).observe(st);});
+  new ResizeObserver(function(){if(raf)return; raf=requestAnimationFrame(function(){raf=0; envStagePaint();});}).observe(st);
+  var il=document.getElementById('impsl');
+  if(il)new ResizeObserver(function(){if(raf)return; raf=requestAnimationFrame(function(){raf=0; impRoomPaint();});}).observe(il);});
 })();

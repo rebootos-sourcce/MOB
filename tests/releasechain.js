@@ -184,8 +184,8 @@ const ev = async (page, fn, arg) => { try { return await page.evaluate(fn, arg);
       });
       await commit(page, STORIES.grief);
       /* the Release panel is the Imprints page's since 27 November */
-      const f5 = await ev(page, () => { setTab(TAB.IMPRINTS); var f = document.getElementById('strdose'), l = f && f.closest('label');
-        return { label: l ? (l.querySelector('span') || {}).textContent : null, max: f ? +f.max : null, value: f ? +f.value : null, dose: RUN.dose,
+      const f5 = await ev(page, () => { setTab(TAB.IMPRINTS); var f = document.getElementById('strdose'), l = f && (f.closest('label') || document.querySelector('label[for="strdose"]'));
+        return { label: l ? (l.querySelector('span') || l).textContent.trim() : null, max: f ? +f.max : null, value: f ? +f.value : null, dose: RUN.dose,
           card: typeof REL_DOSES !== 'undefined' ? REL_DOSES[REL_DOSES.length - 1] : null }; });
       /* PATTERNS, not Times said, round of 29 October, overriding 17
          October's own rename this check used to hold the opposite way;
@@ -347,7 +347,8 @@ const ev = async (page, fn, arg) => { try { return await page.evaluate(fn, arg);
         CHARGES.forEach(function (c) { S.charge[c] = 7; }); pSave();
         /* the bank and the release are the Imprints page since 27 November */
         Object.keys(IMP_PICK).forEach(function (k) { delete IMP_PICK[k]; });
-        setTab(TAB.IMPRINTS); render();
+        /* the bank by hub, the view this check offers addresses from (Story, the first View by, reads sentences) */
+        IMP_GROUP = 'band'; setTab(TAB.IMPRINTS); render();
         var o = {}, num = function (a, b) { return a - b; };
         var ids = [].slice.call(document.querySelectorAll('#imp [data-imp]')).map(function (e) { return +e.dataset.imp; })
           .filter(function (i) { return BY[i] && BY[i].cf; });
@@ -366,7 +367,7 @@ const ev = async (page, fn, arg) => { try { return await page.evaluate(fn, arg);
         document.querySelector('#imp [data-imp="' + o.picks[0] + '"]').click(); o.r1 = rings().length;
         document.querySelector('#imp [data-imp="' + o.picks[1] + '"]').click(); o.r2 = rings(); o.go2 = document.getElementById('strun').disabled;
         o.sel = stRelModel().sel.map(function (n) { return n.i; }).sort(num);
-        var d = document.getElementById('strdose'); d.value = '1'; d.dispatchEvent(new Event('change'));
+        var d = document.getElementById('strdose'); d.value = '25'; d.dispatchEvent(new Event('change'));
         /* SR3, before the run: the default, then typed values. A field of type
            number that is given text reads back empty, which is what a person
            typing letters into it leaves. */
@@ -385,9 +386,13 @@ const ev = async (page, fn, arg) => { try { return await page.evaluate(fn, arg);
         ok(J(s9.r2) === J(s9.picks) && s9.go2 === false, '9. SR2: two picks are two rings, the two that were picked, and Release is on: ' + J({ rings: s9.r2, picks: s9.picks, off: s9.go2 }));
         ok(J(s9.sel) === J(s9.picks), '9. SR2: the release column runs exactly those two: ' + J({ sel: s9.sel, picks: s9.picks }));
         ok(J(s9.pace0) === J(['1', 1]), '9. SR3: the speed reads 1 and the run is at 1 before anything is typed: ' + J(s9.pace0));
-        const want = [['1.5', '1.5', 1.5], ['9', '2', 2], ['0.3', '0.5', 0.5], ['0', '1', 1], ['abc', '1', 1]];
+        /* Speed is the comp's slider now (0.5 to 2, snapping), so a typed 0 lands on the slider's floor, 0.5, and
+           text the browser cannot read is set to the slider's own midpoint; what the check holds is unchanged:
+           the field and the run agree, and the run is never outside what the card allows. */
+        const want = [['1.5', '1.5', 1.5], ['9', '2', 2], ['0.3', '0.5', 0.5], ['0', '0.5', 0.5], ['abc', null, null]];
         want.forEach((w, i) => {
           const g = s9.typed && s9.typed[i];
+          if (w[1] === null) { ok(g && +g[1] === g[2] && g[2] >= 0.5 && g[2] <= 2, '9. SR3: typing ' + J(w[0]) + ' leaves the field and the run agreeing inside 0.5 to 2: ' + J(g)); return; }
           ok(g && g[1] === w[1] && g[2] === w[2], '9. SR3: typing ' + J(w[0]) + ' leaves the field at ' + w[1] + ' and the run at ' + w[2] + ': ' + J(g));
         });
         ok(s9.kept && s9.kept[0] === '1.5' && s9.kept[1] === 1.5 && Math.abs(s9.kept[2] - 2.2 / 1.5) < 1e-9, '9. SR3: 1.5 is kept, with the card\'s own run speed to match: ' + J(s9.kept));

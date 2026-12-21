@@ -65,7 +65,7 @@ const f2=x=>x==null?'null':(+x).toFixed(2);
    still reachable. Each name is guarded, so a missing one reads as null and
    fails by name instead of throwing. */
 const NAMES=['torusField','torusIntensity','torusShapeAt','torusRadiusAt','auraAt','auricField','charSeatState',
- 'chordOf','charOscAt','charOscillation','charSmooth','compute','S','PEOPLE','LAWSET','CHARGES','SINAMES','LAW_UNSET','buildSoul',
+ 'chordOf','stageRead','bandShares','bandStack','charLit','addrField','cqSuff','ahsSc','ahsOf','cqFigure','charOscAt','charOscillation','charSmooth','compute','S','PEOPLE','LAWSET','CHARGES','SINAMES','LAW_UNSET','buildSoul',
  'BANDS','CHAR_SEAT_LO','CHAR_SEAT_FULL','CHAR_SEAT_Y','CHAR_POLE_FEET','CHAR_POLE_CROWN','TORUS_BLOCK','TORUS_IG0',
  'TORUS_EPS','TORUS_RHO','TORUS_REACH_FLOOR','TORUS_V_FLOOR','TORUS_PULL','AURA_P','AURA_CROWN_B','AURA_R','AURA_TOP0'];
 const ctx={module:{exports:{}}}; vm.createContext(ctx);
@@ -226,6 +226,31 @@ if(typeof E.chordOf==='function'&&canTF&&hasAura){
   if(!c||JSON.stringify(c.torus)!==JSON.stringify(t)||JSON.stringify(c.aura)!==JSON.stringify(a))same=false;});
  ok(same,'CH2: chordOf(r) carries exactly torusField and auricField(r).aura on the '+read+' read reference people, and null on the unread ('+(unr.join(' ')||'none')+')');
 } else say('chordOf not built, CH1 and CH2 not run');
+
+/* ---------- ST: the stage read, the one object the Avatar's centre draws from ---------- */
+g('ST  stageRead(r), five engine reads folded into one and nothing else (Avatar round 3, step 6)');
+ok(typeof E.stageRead==='function','ST0: stageRead exists in the engine');
+if(typeof E.stageRead==='function'){
+ const r=ref('Sofia'), sr=E.stageRead(r);
+ const af=E.auricField(r), ch=E.chordOf(r), c=Math.min(1,Math.max(0,r.CQ/100));
+ ok(sr&&Math.abs(sr.weights.reduce((a,x)=>a+x,0)-1)<1e-12,'ST1: the aura weights it carries sum to one, '+(sr&&sr.weights.reduce((a,x)=>a+x,0)));
+ ok(sr&&JSON.stringify(sr.weights)===JSON.stringify(af.aura.weights)&&JSON.stringify(sr.aura)===JSON.stringify(af.aura)&&JSON.stringify(sr.aura)===JSON.stringify(ch.aura),'ST2: weights and aura are auricField(r).aura, whole, and chordOf(r).aura');
+ ok(sr&&JSON.stringify(sr.torus)===JSON.stringify(E.torusField(r.seats.map(s=>s.weight),r.seats.map(s=>s.ig))),'ST3: torus is torusField of the seven seat weights and integrities');
+ ok(sr&&sr.lit.length===7&&sr.lit.every((v,k)=>v===E.charLit(k,c)),'ST4: lit[k] is charLit(k, CQ/100) for all seven seats, '+(sr&&sr.lit.map(f2).join(' ')));
+ ok(sr&&sr.lit.slice(0,5).every(v=>v===1)&&near(sr.lit[5],.5508,.0005)&&sr.lit[6]===0,'ST5: Sofia reads Root to Throat fully lit, the Third eye about half (.5508) and the Crown dark');
+ ok(sr&&sr.open.every((v,k)=>v===af.seats[k].open),'ST6: open[k] is auricField(r).seats[k].open');
+ ok(sr&&sr.hz===649&&near(E.ahsOf(E.ahsSc(r)).hz,648.52,.005),'ST7: the Hz it carries is the 649 the right panel prints, read off the signature, '+(sr&&sr.hz));
+ ok(sr&&sr.chordHz===ch.hz&&sr.chord.hz===ch.hz&&sr.chordHz!==sr.hz,'ST8: chordHz is chordOf(r).hz, the mean of the 112 tones, kept apart from the signature Hz');
+ ok(sr&&sr.addr.length===112&&sr.nodes===112&&JSON.stringify(sr.addr)===JSON.stringify(E.addrField()),'ST9: addr is addrField(), the 112 addresses, and nodes counts them');
+ ok(sr&&sr.cq===r.CQ&&sr.answered===E.cqSuff(r).answered&&sr.answered===sr.of&&sr.cq===E.cqFigure(r),'ST10: cq is r.CQ, answered and of are cqSuff\'s, and Sofia has answered every law ('+(sr&&sr.answered)+' of '+(sr&&sr.of)+')');
+ ok(sr&&sr.aura.weights[6]===0,'ST11: the Crown, dark, owns none of the aura');
+ ok(sr&&sr.bands&&JSON.stringify(sr.bands)===JSON.stringify(E.bandStack(r.seats.map(x=>x.ig==null?null:x.weight),E.auricField(r).aura.level))&&sr.bands.insideOut.length===7,'ST15: bands is bandStack over the seat resistances and the aura level, seven bands for Sofia');
+ ok(E.stageRead(null)===null&&E.stageRead({unread:true})===null,'ST12: no reading, no stage read');
+ /* it reads and writes nothing: the compute result is the same object before and after, and CQ does not move */
+ const before=JSON.stringify([r.CQ,r.DQ,r.SQ]); E.stageRead(r); ok(JSON.stringify([r.CQ,r.DQ,r.SQ])===before,'ST13: reading it moves neither CQ, DQ nor SQ');
+ let allsum=true; ROSTER.forEach(nm=>{const q=E.stageRead(ref(nm)); if(!q)return; const t=q.weights.reduce((a,x)=>a+x,0); if(!(Math.abs(t-1)<1e-9||t===0))allsum=false;});
+ ok(allsum,'ST14: on every reference person the weights sum to one, or to nothing when nothing is open');
+}
 
 /* ---------- OS: the oscillation travels up ---------- */
 g('OS  charOscAt, the flow goes up and out of the crown');

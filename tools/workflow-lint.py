@@ -186,6 +186,9 @@ BROWSER = {
 # the Avatar, round 2, 20 December (tests/avatar2.js): the rail's pitch and rings, the
 # four-paragraph Summary, the SeaQ pill's red ring, the pop-up, the room. Wired the day it lands.
     'avatar2': ('node tests/avatar2.js', 20),
+# the Avatar round 3, 21 December, step 7 (tests/avr14.js): the aura bands on the stage, thickness
+# is the seat's share of the aura. Wired the day it lands.
+    'avr14': ('node tests/avr14.js', 20),
     'release-percent': ('node tests/release-percent.js', 20),
     'unpack':        ('node tests/unpack.js', 20),
     'recordlink':    ('node tests/recordlink.js', 20),
@@ -346,6 +349,9 @@ BROWSER = {
     'storycq':       ('node tests/storycq.js', 20),
 # One coherence formula on every surface, 20 December (tests/cqunified.js).
 # Real Chromium, in deploy.yml's gates-browser matrix, same R2 rule as navpour.
+# The Journal round 3, 21 December, rules 261 to 266 and 284 (tests/journal3.js).
+# Real Chromium, in deploy.yml's gates-browser matrix in the same change.
+    'journal3':      ('node tests/journal3.js', 20),
     'cqunified':     ('node tests/cqunified.js', 20),
 # Compass and Achievements Phase 2, 6 December (ca-40): the Achievements page
 # in a real browser. Wired into deploy.yml's gates-browser matrix in the same

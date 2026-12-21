@@ -555,6 +555,8 @@ jobs:
           # The Story page without the purple fog and the person's room inside CQ, 21 December,
           # rule 298 (tests/storycq.js, B1 to B18). Real Chromium, about four minutes.
           - { gate: storycq, timeout: 20, command: node tests/storycq.js }
+          # The Journal round 3, 21 December, rules 261 to 266 and 284 (tests/journal3.js, J1 to J10). Real Chromium.
+          - { gate: journal3, timeout: 20, command: node tests/journal3.js }
           - { gate: achievements, timeout: 20, command: node tests/achievements.js }
           # wire-auric-field, 11 December: the painted aura follows auricField().
           # Red on main until the wiring PR lands; merge this with or after it.
@@ -894,6 +896,9 @@ jobs:
           # the Summary's four paragraphs and seven dots, the SeaQ pill's red ring and the
           # pop-up over the stage, the person's atmosphere on the stage, at 1920, 1440, 1180 and 390.
           - { gate: avatar2, timeout: 20, command: node tests/avatar2.js }
+          # ADDED 21 December, the Avatar round 3, step 7: the aura bands on the stage, each as
+          # thick as the seat's share of the aura, weakest against the body, none for a seat with none.
+          - { gate: avr14, timeout: 20, command: node tests/avr14.js }
           # ADDED 21 November, the Avatar module round: avatarBecoming, the one
           # read the Avatar page and the Discover card share, the Release and
           # Become panels, the potential slider, the Source AI corner and the
