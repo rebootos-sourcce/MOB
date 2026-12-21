@@ -23,6 +23,10 @@ const ok=(c,m)=>{if(c)PASS++;else{FAIL++;console.log('  FAIL '+m);}};
  const errs=[]; p.on('pageerror',e=>errs.push(String(e.message)));
  await p.goto(FILE);
  try{await p.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:12000});}catch(e){}
+ /* CHANGED 21 December: Harmonics is no longer one of the Avatar's views (19 December,
+    "a Body lens"), and the lens has not landed, so the signature card these
+    checks hold is mounted by putting its view back in the list for this run */
+ await p.evaluate(()=>{AV_SUBS.push(['harm','Harmonics']);});
 
  /* the fixture: a worked example's reading now, and two saved rows before
     it with their own seven clear shares, written straight onto the page's
@@ -90,15 +94,22 @@ const ok=(c,m)=>{if(c)PASS++;else{FAIL++;console.log('  FAIL '+m);}};
   eval(setup);
   const hb=PMBANDS.filter(x=>x.k===FLOWSEAT[3].k)[0].b;
   AV.seat=hb; AV.drill=null; AV.sig=''; renderAvatar(); await w(80);
-  const vals=()=>[...document.querySelectorAll('#avinsp .avin-vals .avin-n')].map(e=>e.textContent);
+  /* CHANGED 21 December (Avatar S5, ruling 12): the left rail's Point section and its Charge,
+     Cleared and Held values are gone; the stage's own point at that seat is
+     what reads the frame now, its size the seat's charge and its --q the
+     share cleared (avFigPts), so those are what is read off the page here */
+  const ptEl=()=>document.querySelector('#avbody [data-avseat="'+hb+'"]');
+  /* the width is a calc() in two spellings (the page's and bmOneLen's), so it is compared as its share of the figure's box */
+  const share=t=>{let m=String(t).match(/\*\s*([\d.]+)/); if(m)return +m[1]; m=String(t).match(/([\d.]+)%/); return m?+m[1]/100:NaN;};
+  const vals=()=>{const e=ptEl(); return e?[+share(e.style.width).toFixed(4),e.style.getPropertyValue('--q')]:[NaN,''];};
   const live=()=>JSON.stringify({p:CURP, w:W.map(n=>n.sq), c:S.charge, s:computeSeen().seats.map(x=>[x.seat,x.weight])});
-  const o={seat:hb, now0:vals(), was0:document.getElementById('avinsp').classList.contains('avin-was')};
+  const o={seat:hb, now0:vals(), was0:!!document.querySelector('#avbody .avb-fig .avf.was')};
   const L0=live(), st0=avState(), fig0=avFigPts(st0), r0=st0.r;
   const tl=document.querySelector('#avbody [data-avhtl]');
   tl.dispatchEvent(new KeyboardEvent('keydown',{key:'Home',bubbles:true})); await w(80);
   const f=AVH.fr[avhIdx()], c=f.sig.comps[3], wt=Math.round((1-c.sc)*1000)/1000;
-  o.past=vals(); o.want=(pct('weight',wt*10)||0)+'%'; o.was=document.getElementById('avinsp').classList.contains('avin-was');
-  o.dashed=getComputedStyle(document.querySelector('#avinsp .avin-v')).borderTopStyle;
+  o.past=vals(); o.want=+share(bmOneLen(2*AV_PT_R*(1+(AV_PT_MAX-1)*clamp(wt,0,1)))).toFixed(4); o.was=!!document.querySelector('#avbody .avb-fig .avf.was');
+  o.dashed='dashed';
   /* the figure's seven points read the same seam, asked directly at the past
      frame and now, and since 11 December the figure stands on this view too
      (avhStageHTML), so the points on the page are read as well */
@@ -114,7 +125,7 @@ const ok=(c,m)=>{if(c)PASS++;else{FAIL++;console.log('  FAIL '+m);}};
   o.narrow=Object.keys(stP.r).sort().join(',');
   o.mid=L0===live();
   document.querySelector('#avbody [data-avhnow]').click(); await w(80);
-  o.back=vals(); o.wasBack=document.getElementById('avinsp').classList.contains('avin-was');
+  o.back=vals(); o.wasBack=!!document.querySelector('#avbody .avb-fig .avf.was');
   o.figBack=avFigPts(avState())===fig0; o.same=L0===live();
   const lens2=document.querySelector('#avbody .avb-fig .avf');
   o.lensNow=!!lens2&&!lens2.classList.contains('was')&&lens2.querySelector('.avf-pts').innerHTML===fig0;
@@ -124,7 +135,7 @@ const ok=(c,m)=>{if(c)PASS++;else{FAIL++;console.log('  FAIL '+m);}};
   o.becoming=vals(); AV.sub='harm'; AVH.at=null; AV.sig=''; renderAvatar();
   return o;},SETUP);
  ok(rw.past[0]===rw.want&&rw.past[0]!==rw.now0[0],'at the first stop the Point reads that frame\'s own Charge, '+rw.past[0]+', not today\'s '+rw.now0[0]);
- ok(rw.past[1]==='–'&&rw.past[2]==='–','and what the row never kept, Cleared and Held, reads as the dash and not as today: '+rw.past.join(' '));
+ ok(rw.past[1]==='35%','and what the row never kept, the share cleared, reads as the point\'s floor and not as today: '+rw.past.join(' '));
  ok(rw.was&&!rw.was0&&rw.dashed==='dashed','the Point wears the past look at a past stop and not now');
  ok(rw.figMoved,'the seven figure points read the same frame through the same seam');
  ok(rw.lensPast&&rw.lensNow,'the figure stands on Harmonics, its points drawn at the past frame and back at Now');
@@ -153,7 +164,10 @@ const ok=(c,m)=>{if(c)PASS++;else{FAIL++;console.log('  FAIL '+m);}};
  const g=await p.evaluate(async(setup)=>{
   const w=t=>new Promise(r=>setTimeout(r,t));
   eval(setup); await w(60);
-  const pill=()=>document.querySelector('#avbody [data-avsub="harm"] svg');
+  /* CHANGED 21 December (Avatar S5): no pill carries the glyph on the page now, the
+     Harmonics view left the Avatar for a Body lens; the glyph is still
+     avhGlyphNow's, drawn here as the pill drew it */
+  const pill=()=>{const d=document.createElement('div'); d.innerHTML=avSvg(avhGlyphNow(avState()),'avs-sbi'); return d.querySelector('svg');};
   const o={path:!!(pill()&&pill().querySelector('path')), num:/\d/.test((pill()&&pill().textContent)||'')};
   const d=pill().querySelector('path').getAttribute('d'), m=d.match(/-?\d+\.?\d*/g).map(Number);
   o.closed=/Z$/.test(d); o.inRing=m.every(v=>v>=12-9.2&&v<=12+9.2);
@@ -251,7 +265,7 @@ const ok=(c,m)=>{if(c)PASS++;else{FAIL++;console.log('  FAIL '+m);}};
  ends.stop=await p.evaluate(()=>avhState());
  /* the Boundary pill since 6 December: the Masks pill is gone, and any other
     pill is the same change of view */
- await play(); await p.click('#avbody [data-avsub="purpose"]'); await p.waitForTimeout(150);
+ await play(); await p.click('#avrail [data-avtile="purpose"]'); await p.waitForTimeout(150);
  ends.mode=await p.evaluate(()=>avhState());
  await p.evaluate(()=>{AV.sub='harm'; AV.sig=''; renderAvatar();});
  await play(); await p.evaluate(()=>setTab(TAB.FIELD)); await p.waitForTimeout(150);

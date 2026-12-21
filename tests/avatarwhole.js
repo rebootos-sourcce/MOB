@@ -42,25 +42,31 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
  console.log('\n=== AVS-WHOLE: a bare profile, a ritual day, and the real figure ===');
  const w1=await p.evaluate(async()=>{
   const w=t=>new Promise(r=>setTimeout(r,t));
+  const wholeRow=()=>{const r=document.querySelector('#avrail [data-avrow="whole"]');
+   return !!r&&r.querySelector('svg.avr-rg')!==null&&!/\d/.test(r.textContent);};
   loadP(0); CURP.avatar=avatarBlank(); CURP.story={entries:[]}; CURP.rituals=[];
   setTab(TAB.INTAKE); AV.sub='becoming'; AV.sig=''; renderAvatar(); await w(80);
   const before=avState();
   const o={rowsBefore:before.rows.length, overallBefore:before.overall,
    /* the Whole is Summary's number since the ring left the stage, 11
       December: a dash while nothing is read, a figure once it moves */
-   ringBefore:/\d/.test((document.querySelector('#avsum .avin-n')||{}).textContent||'')};
+   /* CHANGED 21 December (the Avatar redesign, rail S5 and rule 7): the Summary
+      number is gone and the Whole is the left rail's Whole row, a ring and no
+      printed figure. The row stands in both states and prints no digit; the
+      Whole's own value is avState().overall, asserted below. */
+   ringBefore:wholeRow()};
   CURP.rituals.push({t:Date.now(), min:5, steps:['embody'], done:true});
   renderAvatar(); await w(80);
   const after=avState(), direct=wholeOf(CURP);
   o.overallAfter=after.overall; o.direct=direct;
-  o.ringAfter=/\d/.test((document.querySelector('#avsum .avin-n')||{}).textContent||'');
+  o.ringAfter=wholeRow();
   return o;});
  ok(w1.rowsBefore===0,'the fixture carries no avatar story, so the old mean had nothing to read either way');
  ok(w1.overallBefore===null,'with nothing done at all, the hero reads unread, the dash, not a bare zero');
  ok(w1.direct&&w1.direct.reason==='read'&&w1.direct.n.D===1,'wholeOf itself reads the one ritual day, '+JSON.stringify(w1.direct&&w1.direct.n));
  ok(w1.overallAfter!==null&&Math.round(w1.overallAfter*100)===w1.direct.pct,
   'avState().overall now reads the same pct wholeOf does, '+w1.overallAfter+' vs '+(w1.direct&&w1.direct.pct));
- ok(w1.ringBefore===false&&w1.ringAfter===true,'the Whole reads the dash while nothing is read and a figure once the ritual day moves it');
+ ok(w1.ringBefore===true&&w1.ringAfter===true&&w1.overallBefore===null&&w1.overallAfter>0,'the Whole is the rail\'s ring row with no printed figure, unread (null) while nothing is read and a real figure in avState() once the ritual day moves it');
 
  console.log('\n=== AVS-WHOLE: the three removed cards are gone, Release first still lives ===');
  const w2=await p.evaluate(async()=>{
@@ -70,15 +76,21 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   const add=(bb,be,nb)=>{AV.seat=bb; AV.face='story'; AV.edit=null; AV.drafts[bb]={be:be,notbe:nb}; avSeatAdd(bb);};
   add('Heart','Someone who stays close when it gets hard.','My chest aches and I feel lonely when my partner goes quiet.');
   CURP.avatar.tags.Heart={add:['lonely']};
-  renderAvatar(); await w(80);
+  /* CHANGED 21 December (the Avatar redesign): the Release first card is gone
+     from the page; what the avatar carries at its points is the Whole row's
+     unfurl in the left rail, one pill for each tag it holds */
+  avRailSet('whole',true); renderAvatar(); await w(80);
   const st=avState();
+  const pillsOpen=[...document.querySelectorAll('#avrail [data-avrow="whole"] ~ .avr-bd .avr-p')];
+  const tagsHeld=AV_AREAS.reduce((n,A)=>n+avTagsOf(st,A.b).length,0);
+  avRailSet('whole',false); renderAvatar();
   return {rows:st.rows.length,
    avc:!!document.querySelector('#avbody .avc'), avrit:!!document.querySelector('#avbody .av-rit'),
-   avrun:!!document.querySelector('#avbody .av-run'), avq:!!document.querySelector('#avrel .avq'),
-   avqOne:document.querySelectorAll('#avrel .avq-one').length, first:st.first.length};});
+   avrun:!!document.querySelector('#avbody .av-run'), avq:pillsOpen.length>0,
+   avqOne:pillsOpen.length, first:st.first.length, tags:tagsHeld};});
  ok(w2.rows>0,'the fixture now carries a written seat');
  ok(!w2.avc&&!w2.avrit&&!w2.avrun,'Cycles, Rituals and Running are off the Avatar page, '+JSON.stringify(w2));
- ok(w2.avq&&w2.avqOne===w2.first&&w2.first>0,'Release first still renders, carrying the avatar\'s own queue, '+JSON.stringify(w2));
+ ok(w2.avq&&w2.avqOne===w2.tags&&w2.first>0,'the Whole row unfurls to the avatar\'s own tags, one pill each, and its release queue still has them, '+JSON.stringify(w2));
 
  /* AVF-09: THE AVATAR NEVER SHOWS THE STREAK. Embodiment is acts at points
     and the ground after them; a streak is days in a row, and printed beside
@@ -97,9 +109,12 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   const host=document.querySelector('#avbody'), tips=[...host.querySelectorAll('[data-tip],[aria-label],[data-tip-t]')]
    .map(e=>(e.getAttribute('data-tip')||'')+' '+(e.getAttribute('aria-label')||'')+' '+(e.getAttribute('data-tip-t')||'')).join(' ');
   const o={streakLive:ladderRead(CURP,Date.now()).streak.run, words:/streak/i.test(host.innerText+' '+tips)};
-  const was=showOnly(); const btn=document.querySelector('[data-avdid="Heart"]'); o.btn=!!btn;
+  /* CHANGED 21 December: the stage is the figure alone and no longer draws
+     the line to embody, so the button's own markup is read here and the press
+     is its handler, avDid, which the page's delegated click calls */
+  const was=showOnly(); const tmp=document.createElement('div'); tmp.innerHTML=avDidHtml('Heart'); const btn=tmp.querySelector('[data-avdid="Heart"]'); o.btn=!!btn;
   const n0=((CURP.practice&&CURP.practice.evidence)||[]).length;
-  if(btn)btn.click(); await w(120);
+  if(btn)avDid(btn.dataset.avdid); await w(120);
   const ev=(CURP.practice&&CURP.practice.evidence)||[];
   o.example=was; o.wrote=ev.length-n0;
   o.row=ev.length?{type:ev[ev.length-1].type, source:ev[ev.length-1].source}:null;
@@ -170,41 +185,47 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
  const f2=await p.evaluate(async()=>{
   const w=t=>new Promise(r=>setTimeout(r,t));
   loadP(2); AV.sub='becoming'; AV.sig=''; renderAvatar(); await w(80);
-  const pills=[...document.querySelectorAll('#avbody [data-avsub]')];
-  const o={keys:pills.map(e=>e.dataset.avsub).join(), glyphs:pills.every(e=>e.querySelector('svg.avs-sbi')),
+  /* CHANGED 21 December (Avatar S5 rail): the one row is the rail's two tiles,
+     Questions and Boundary. Harmonics left the Avatar for a Body lens that has
+     not landed (19 December), so its card is mounted here by putting its view
+     back in the view list for this block only */
+  const pills=[...document.querySelectorAll('#avrail [data-avtile]')];
+  const o={keys:pills.map(e=>e.dataset.avtile).join(), glyphs:pills.every(e=>e.querySelector('svg')),
    names:pills.every(e=>e.getAttribute('aria-label'))};
   const rec=JSON.stringify(CURP);
-  document.querySelector('[data-avsub="harm"]').click(); await w(80);
+  AV_SUBS.push(['harm','Harmonics']); avSub('harm'); await w(80);
   o.wrote=JSON.stringify(CURP)!==rec;
   const sig=ahsOf(ahsSc(compute()));
   o.hz=(document.querySelector('#avbody .avhm-n')||{}).textContent; o.want=String(Math.round(sig.hz));
   o.rows=document.querySelectorAll('#avbody .avhm-r').length;
   pNew('Blank 2, avatarwhole'); loadProfile(CURP); AV.sub='harm'; AV.sig=''; renderAvatar(); await w(60);
   o.empty=!!document.querySelector('#avbody .avhm-none')&&!document.querySelector('#avbody .avhm-n');
-  AV.sub='becoming'; renderAvatar();
+  AV.sub='becoming'; AV_SUBS.pop(); renderAvatar();
   return o;});
  /* CHANGED 6 December, named: no Masks pill, the masks stand beside the
     figure on the Avatar view's own stage (ui/avmask.js) */
  /* CHANGED 11 December: no Avatar pill, "Avatar is automatic when you click the link" */
- ok(f2.keys==='harm,purpose','one row, Harmonics and Boundary, Archetypes still hidden, got '+f2.keys);
+ ok(f2.keys==='questions,purpose','one row of tiles, Questions and Boundary, Archetypes still hidden, got '+f2.keys);
  ok(f2.glyphs&&f2.names,'every pill leads with a ring glyph and keeps its name as its accessible name');
  ok(!f2.wrote,'switching to Harmonics writes nothing to the record');
  ok(f2.hz===f2.want&&f2.rows===7,'Harmonics prints the signature in whole hertz, '+f2.hz+', and the seven seat tones');
  ok(f2.empty,'and for a reading nobody has made it prints the empty state, never the 648 Hz anchor mean');
 
+ /* CHANGED 21 December (EN1, rule 320): the three layers are the rail's Energy,
+    Auric and Energy body switches (#avrail), not the stage's Layers card */
  console.log('\n=== AVF-15: three layers, locked by tier ===');
  const f3=await p.evaluate(async(lit)=>{
   const w=t=>new Promise(r=>setTimeout(r,t)), L=eval(lit);
   loadP(2); AV.sub='becoming'; AV.sig=''; avFigSave({torus:false,aura:false,ebody:false}); AVF.open=true;
   const at=tier=>{CURP.plan={tier:tier,status:'active'}; AV.sig=''; renderAvatar();
-   return [...document.querySelectorAll('#avbody [data-avlay]')].map(e=>[e.dataset.avlay,e.getAttribute('aria-disabled')==='true',Math.round(e.getBoundingClientRect().height)]);};
+   return [...document.querySelectorAll('#avrail [data-avlay]')].map(e=>[e.dataset.avlay,e.getAttribute('aria-disabled')==='true',Math.round(e.getBoundingClientRect().height)]);};
   const o={one:at('one'), two:at('two'), three:at('three'), four:at('four')};
   o.sc0=!!AVF.sc;
-  at('two'); document.querySelector('#avbody [data-avlay="torus"]').click(); await w(900);
+  at('two'); document.querySelector('#avrail [data-avlay="torus"]').click(); await w(900);
   o.sc1=!!AVF.sc; o.torusOn=AVF.sc&&AVF.sc.ov.torus; o.lit=L(AVF.sc&&AVF.sc.cv);
   /* locked by a lapsed plan, the switch reads off and nothing is drawn */
   CURP.plan={tier:'one',status:'active'}; AV.sig=''; renderAvatar(); await w(60);
-  o.lapsed=!AVF.sc&&document.querySelector('#avbody [data-avlay="torus"]').getAttribute('aria-pressed')==='false';
+  o.lapsed=!AVF.sc&&document.querySelector('#avrail [data-avlay="torus"]').getAttribute('aria-pressed')==='false';
   avFigSave({torus:false,aura:false,ebody:false}); AVF.open=false; renderAvatar();
   return o;},lit);
  const lk=(row,k)=>row.filter(x=>x[0]===k)[0][1];
@@ -217,20 +238,25 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
  ok(f3.sc1&&f3.torusOn&&f3.lit>200,'the torus switched on draws on the figure, '+f3.lit+' lit pixels');
  ok(f3.lapsed,'a plan that lapses takes the layer off the figure and the switch reads off');
 
- console.log('\n=== AVF-12: the Point section of the rail ===');
+ console.log('\n=== AVF-12: the selected point in the rail ===');
  const f4=await p.evaluate(async()=>{
   const w=t=>new Promise(r=>setTimeout(r,t));
-  loadP(2); setTab(TAB.INTAKE); AV.sub='becoming'; AV.seat='Heart'; AV.sig=''; renderAvatar(); await w(80);
-  const sec=document.querySelector('.lsec[data-sec="avinsp"]'), box=document.getElementById('avinsp');
-  const o={shown:!!sec&&sec.getClientRects().length>0, name:(box.querySelector('.avin-t b')||{}).textContent,
-   vals:box.querySelectorAll('.avin-v').length, tipped:[...box.querySelectorAll('.avin-l [data-tip]')].length};
-  box.querySelector('[data-avifield]').click(); await w(80);
-  o.tab=S.tab===TAB.FIELD; o.hidden=sec.getClientRects().length===0;
+  loadP(2); setTab(TAB.INTAKE); AV.sub='becoming'; AV.seat='Heart'; AV.whole=false; AV.sig=''; renderAvatar(); await w(80);
+  /* CHANGED 21 December (Avatar S5, ruling 12): the Point section, its three
+     values and its route to the Field are gone; the selected point is the rail
+     row marked current, named, with its meaning on hover and tap, and a press
+     on a row picks its point */
+  const rows=[...document.querySelectorAll('#avrail .avr-r')], cur=document.querySelector('#avrail .avr-r[aria-current="true"]');
+  const o={shown:!!cur&&cur.getClientRects().length>0, name:cur?(cur.querySelector('.avr-n')||{}).textContent:'',
+   rows:rows.length, tipped:rows.filter(e=>e.getAttribute('data-tip')&&e.getAttribute('data-tip-t')).length};
+  const was=AV.seat;
+  const th=document.querySelector('#avrail .avr-r[data-avsat="voice"]'); if(th)th.click(); await w(80);
+  o.picked=AV.seat; o.was=was;
   setTab(TAB.INTAKE); await w(60);
   return o;});
- ok(f4.shown&&f4.name==='Love','on the Avatar the Point section reads the selected point, '+f4.name);
- ok(f4.vals===3&&f4.tipped===3,'three values, each label carrying its meaning on hover and tap');
- ok(f4.tab&&f4.hidden,'its one route opens the Field, where the section is not shown');
+ ok(f4.shown&&f4.name==='Heart','on the Avatar the selected point is the rail row marked current, '+f4.name);
+ ok(f4.rows===8&&f4.tipped===8,'Whole and the seven points, each carrying its meaning on hover and tap, '+f4.rows+' rows');
+ ok(f4.picked==='Throat'&&f4.was==='Heart','a press on a row picks its point, '+f4.was+' to '+f4.picked);
 
  ok(errs.length===0,'no page errors, '+errs.join(' | '));
  await b.close();

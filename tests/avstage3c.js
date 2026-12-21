@@ -176,9 +176,16 @@ const ok=(c,m)=>{if(c){P++;console.log('  ok    '+m);}else{F++;console.log('  FA
  const rv=await p.evaluate(async()=>{
   const av=CURP.avatar; av.built=true; av.status='active'; av.at=new Date(Date.now()-31*864e5).toISOString(); av.reviewedAt=null; pSave();
   setTab(TAB.INTAKE); renderAvatar(); await new Promise(r=>setTimeout(r,400));
-  const b=document.querySelector('[data-avrev="done"]'); const had=!!b;
+  /* CHANGED 21 December (the rail is the tiles, Whole and the seven rows only, e66d882f3): the
+     page no longer draws the who-the-avatar-is header (avIdHTML), so the review
+     row is set into the page's host and bound by the page's own avBind, and the
+     press is its own handler's. The row itself is still avIdHTML's. */
+  const host=document.getElementById('avbody'), box=document.createElement('div'); box.id='avidtest'; box.innerHTML=avIdHTML(); host.appendChild(box);
+  avBind(host,avState());
+  const b=box.querySelector('[data-avrev="done"]'); const had=!!b&&!!box.querySelector('[data-avrev="same"]');
   if(b)b.click(); await new Promise(r=>setTimeout(r,400));
-  return {had, status:CURP.avatar.status, due:avatarDue(CURP.avatar), again:!!document.querySelector('[data-avrev="again"]'),
+  box.remove(); const box2=document.createElement('div'); box2.innerHTML=avIdHTML(); host.appendChild(box2);
+  return {had, status:CURP.avatar.status, due:avatarDue(CURP.avatar), again:!!box2.querySelector('[data-avrev="again"]'),
    say:(document.getElementById('status')||{}).textContent||''};});
  ok(rv.had,'a due look offers Complete beside Still true and I changed it');
  ok(rv.status==='archived'&&!rv.due,'Complete is saved and the look is no longer due: '+rv.status);

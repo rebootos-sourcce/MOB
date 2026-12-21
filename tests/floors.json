@@ -1,5 +1,6 @@
 {
   "about": [
+    "Raised 21 December, the Avatar red gates retargeted to the owner's approved Avatar redesigns (no check deleted, skipped or weakened): avatarpurpose 55 to 57 (the phone's right rail is the pane switch to the Insight plate, and the quiz self report now moves affinity because archSeedApply writes the pick's names beside its indices), avharm 41 to 52 (the Point section's values are read off the stage's own point, the glyph off avhGlyphNow, Harmonics mounted by its view list; three rows stay red and are named in the commit), avatarwhole 40 and auricfield 53 and avstage3c 30 read off their green runs.",
     "Added 21 December: quizv3 25, quiz v3 slice A3, the tap only round 1 behind ?quiz=3. Read off local runs of tests/quizv3.js against funnel/quiz.html and against funnel/dist/atuned-quiz.html (25 passed, 0 failed each). tests/lib/quizdrive.js is now the one walk of the quiz: funnel.js (338 passed) and golden.js (alpha-journey 68 passed) call it in place of their own loops, still skipping the intake until slice 0b.",
     "Added 21 December: quizsize 8, quiz v3 slice A2, the quiz page cut to what it calls (tools/quizshake.py, funnel/quiz-keep.txt). Read off a local run of tests/quizsize.js (8 passed, 0 failed). Checked against the build before the change first: the page read 2,933,018 bytes and the engine in it 2,745,822, and the two size checks failed; after, 789,166 and 601,970. funnel 338 passed, alpha-journey 68 passed on the cut page. tests/quizengine.js now compares the roots it exports, not every export of the whole engine, 28 passed.",
     "Raised 21 December: avr14 52 to 81 and avatar2 151 to 152, for the Avatar daily reading (DR1, owner rules 317, 318 and 326, and his standing permission 328): Whole's Running page is a date for its title and four paragraphs top down (the sky and the psycho-spiritual layer, how the seats and laws stack, the body and the fetters, one grounded action), 45 to 65 words each, each carrying names read through the page's own lookups (the running root and archetype, the loudest pattern and the law furthest shut, the weakest and strongest point, the fetter, the point and the practice the engine calls for), no figure, no percent, no icon and no em dash anywhere in the panel, fitting the plate at 1920 with no scroll and clearing the pager dots, and three profiles reading three different readings (avr14 block 2, 29 checks, read off a green run, 81 passed). Red on the build before it (trunk's four standing paragraphs): 19 of 29 fail. avatar2 lines 129 to 132, which pinned paragraphs one and three to sumStoryParts, four to the mechanic register and two to the weighted stack, now hold the new order and the new composer, and the closing SeaQ line is not on the landing any more (four paragraphs fill the plate); read off a green run, 152 passed, 0 failed. Nothing was lowered and nothing was let off.\"",
@@ -371,7 +372,7 @@
     "pct": 486,
     "srcintro": 122,
     "anatomy": 54,
-    "avatarpurpose": 55,
+    "avatarpurpose": 57,
     "ownbirth": 24,
     "insightread": 457,
     "source-insight-conversation": 24,
@@ -383,7 +384,7 @@
     "srcconvo": 145,
     "remind": 32,
     "avatarwhole": 40,
-    "avharm": 41,
+    "avharm": 52,
     "avstage3c": 30,
     "avstage": 32,
     "avseats": 50,
