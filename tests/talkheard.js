@@ -229,14 +229,15 @@ const stat = (p, re) => p.evaluate(src => window.__st.filter(s => new RegExp(src
     await cx.route(/\.workers\.dev\//, r => r.request().method() === 'OPTIONS' ? r.fulfill({ status: 204, headers: CORS }) : r.fulfill({ status: 404, headers: CORS, body: '{}' }));
     /* A REAL GPU'S RENDERER STRING, because the cloud is no longer mounted on a software renderer (the CI runner is SwiftShader), and this section measures the cap on a cloud that is drawing. */
     await cx.addInitScript(() => { const gp = WebGL2RenderingContext.prototype.getParameter; WebGL2RenderingContext.prototype.getParameter = function (q) { if (q === 0x9246) return 'ANGLE (Intel, Mesa Intel(R) UHD Graphics 620 (CML GT2), OpenGL 4.6)'; return gp.call(this, q); }; });
+    await cx.addInitScript(LCOL_SEED); await cx.addInitScript(FULL_SIGHT);
     await cx.addInitScript(() => { let clock = 0; window.requestAnimationFrame = cb => setTimeout(() => { if (!clock) clock = performance.now(); clock += 8; cb(clock); }, 0); });
     const p = await cx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(String(e.message).slice(0, 200)));
     await p.goto(FILE, { waitUntil: 'load' });
     await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 30000 }).catch(() => {});
-    await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open && typeof obClose === 'function') obClose(); setTab(TAB.STORY); render(); });
+    await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open && typeof obClose === 'function') obClose(); setTab(TAB.REFLECT); render(); });
     await p.waitForTimeout(800);
     const mounted = await p.evaluate(() => { const d = window.UniCloud && UniCloud.debug(); return d && d.mounted; });
-    ok(!!mounted, 'the cloud is mounted on Discover in this runner (WebGL2 is there to draw it)');
+    ok(!!mounted, 'the cloud is mounted on the Journal full view in this runner (WebGL2 is there to draw it)');
     if (mounted) {
       const share = ms => p.evaluate(async ms => { const a = UniCloud.debug(); await new Promise(z => setTimeout(z, ms)); const b = UniCloud.debug();
         const d = b.drawn - a.drawn, k = b.skipped - a.skipped; return { drawn: d, skipped: k, skippedShare: d + k ? +(k / (d + k)).toFixed(2) : 0 }; }, ms);
