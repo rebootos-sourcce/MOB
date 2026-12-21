@@ -590,6 +590,10 @@ jobs:
           # the model's reply plays, the sniffer's target rides to it, the story
           # commits as imprints and the release queue offers them.
           - { gate: storyloop, timeout: 20, command: node tests/storyloop.js }
+          # 21 December: the Talk turn timing readout (tests/talktiming.js). Nine
+          # ordered stamps a turn, the last twenty kept, a table only behind
+          # ?timing=1 or the owner route and nothing drawn without it.
+          - { gate: talktiming, timeout: 20, command: node tests/talktiming.js }
           # 18 December: the first sound is local (tests/talkack.js). A spoken
           # turn is acknowledged from audio already on the page before the
           # reply, never on safety, venting, typed, a greeting or a cancel,
