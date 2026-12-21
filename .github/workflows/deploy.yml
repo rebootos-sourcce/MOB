@@ -604,6 +604,16 @@ jobs:
           # person's name or a word of an earlier journal entry. Real
           # Chromium, under a minute.
           - { gate: voicesend, timeout: 20, command: node tests/voicesend.js }
+          # PROMOTED 20 December from gates-report: the lighting menu on top of
+          # every surface at 1600 and 390 (tests/lightmenu.js, added 18 November).
+          # On 18 November, in Glass white, the bar's backdrop-filter made the
+          # open menu paint under the Dashboard. A header change on design-nav-1
+          # failed it 1217 times at phone width with every day gate green, and
+          # it never ran at night either, because the nightly build had been
+          # crashing since 8 December (first failing run 47950158793, last good
+          # nightly 6 December, run 47687786172). Here a header or menu change
+          # that covers the menus is red on its own pull request.
+          - { gate: lightmenu, timeout: 20, command: node tests/lightmenu.js }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -700,11 +710,6 @@ jobs:
           # wellpin REMOVED 19 November, merge of feature/insight-rail-unnested:
           # the five tabs and the auto-pin it tested are gone on the unnested
           # rail; tests/wellpin.js is deleted, not edited.
-          # 18 November: the lighting menu on top of every surface
-          # (tests/lightmenu.js). In Glass white the bar's backdrop-filter made
-          # it a stacking context and the open menu painted under the
-          # Dashboard. New, so report only first.
-          - { gate: lightmenu, timeout: 20, command: node tests/lightmenu.js }
           # 30 November: the Field's Psyche panel is gone and Energy is nested in
           # Root Energetics as Psychospiritual (tests/psychepanel.js, rewritten
           # to that ruling; DECISIONS.md, 30 November). Until then it held the

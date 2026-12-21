@@ -1,5 +1,6 @@
 {
   "about": [
+    "Raised 20 December: lightmenu 5476 to 5780, read off CI on 99cef3a6 (5780 passed, 0 failed), the run that moved it into gates-browser (PR #400). Nothing was lowered and nothing was let off.",
     "Raised 20 December: navpour 56 to 58, NP11 (Quick's keyboard ring is Quick's own width) and NP12 (a section pressed 160 to 300 ms into a pour leaves no tab faded), asked for by QA round 2 and proved red on its revert copy (ring 472 against 88; tabs left at opacity 0). Nothing was lowered and nothing was let off.",
     "Raised 20 December: navpour 50 to 56, read off CI run on 3e80d05 (56 passed): NP9 (a repaint with nothing changed reads no layout) and NP10 (the Pour draws nothing below desktop, at 1180, 900, 390 and after a 1920 to 1000 shrink), both proved red on the build before their fix. Nothing was lowered and nothing was let off.",
     "Lowered 20 December: capture 81 to 77 and relflagship 77 to 71, undo and redo removed on the owner's ruling. The undo rows went with the feature: capture lost the undo-and-redo receipt row, the undo-carries-receipts source check and two undo-only clauses (rcptRestore), and relflagship lost its undo and redo void rows. Read off green runs on this tree: tests/capture.js 77 passed, 0 failed; tests/relflagship.js 71 passed, 0 failed.",
@@ -317,7 +318,7 @@
     "anatomy": 54,
     "avatarpurpose": 55,
     "ownbirth": 24,
-    "lightmenu": 5476,
+    "lightmenu": 5780,
     "insightread": 368,
     "source-insight-conversation": 24,
     "insightrail": 79,
