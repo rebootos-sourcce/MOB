@@ -1,5 +1,6 @@
 {
   "about": [
+    "Raised 21 December: avr14 52 to 81 and avatar2 151 to 152, for the Avatar daily reading (DR1, owner rules 317, 318 and 326, and his standing permission 328): Whole's Running page is a date for its title and four paragraphs top down (the sky and the psycho-spiritual layer, how the seats and laws stack, the body and the fetters, one grounded action), 45 to 65 words each, each carrying names read through the page's own lookups (the running root and archetype, the loudest pattern and the law furthest shut, the weakest and strongest point, the fetter, the point and the practice the engine calls for), no figure, no percent, no icon and no em dash anywhere in the panel, fitting the plate at 1920 with no scroll and clearing the pager dots, and three profiles reading three different readings (avr14 block 2, 29 checks, read off a green run, 81 passed). Red on the build before it (trunk's four standing paragraphs): 19 of 29 fail. avatar2 lines 129 to 132, which pinned paragraphs one and three to sumStoryParts, four to the mechanic register and two to the weighted stack, now hold the new order and the new composer, and the closing SeaQ line is not on the landing any more (four paragraphs fill the plate); read off a green run, 152 passed, 0 failed. Nothing was lowered and nothing was let off.\"",
     "Raised 21 December: insightrail 125 to 126, READING322 (owner rule 322): the Insight reading on Field, Body and Avatar is text only (no svg, img or ring inside it), its paragraphs 17 px, words on Sofia, and no digits in the Field and Body readings. Proved red on the build before the change (124 passed, 2 failed: 16.05 px and one icon). The Avatar reading still quotes figures and the Compass draws station icons; both named open.",
     "Raised 21 December: insightrail 124 to 125, PLATE (1920): the Summary, Intake, Analytics, Achievements, Energetics and Games wear the approved Insight plate, read against the Field (header bar height, the word at 20 px and up, no old document icon, the CQ door as the dark button with its lens, the plate grid). Proved red first: the same build with the plate lists cut back to the four pages that had it reads 124 passed, 1 failed, by name. The EVERYWHERE check now sees the Insight frame through its header, since the plate draws the frame as display:contents. Nothing lowered, nothing let off.",
     "Added 21 December: avr14 52, for tests/avr14.js block 1 (Avatar R14 item AU1, owner rules 326 and 327: each aura band is its seat's share of openness, o = 1 - resistance, p = o / sum(o), thickness 12 x level x p, the weakest innermost, no minimum width, a seat with no data no band, an unread profile no aura): the maths on two seats (.2 and .8), seven seats summing to one, all closed, an unknown seat, a single dominant seat with no floor and a tie; aura.weights and aura.level untouched; Sofia at 13.8 to 14.6 percent each; the seven painted bands each share x T x the figure unit and touching; the colour at each band's centre across the outer thigh; the dark Crown drawn dimmer than the Root; the old ring hidden; at 1920 and 1440. Read off a green local run, 52 passed, 0 failed. Red on trunk (no AVSF, the page throws) and on a scratch copy with equal steps (2 failed). Wired into deploy.yml gates-browser and tools/workflow-lint.py BROWSER.",
@@ -374,8 +375,8 @@
     "avstage3c": 30,
     "avstage": 32,
     "avseats": 50,
-    "avatar2": 151,
-    "avr14": 52,
+    "avatar2": 152,
+    "avr14": 81,
     "ritweek": 168,
     "ritlaw": 64,
     "guide": 90,
