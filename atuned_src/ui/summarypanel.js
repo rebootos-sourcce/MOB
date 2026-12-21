@@ -66,9 +66,9 @@ function smpTreeRow(o,depth){
    with nothing read, so a reading never sits over a tree it is not part of */
 var SMP_AI=null, SMP_AI_PIN='', SMP_REG='';
 function smpAiBtn(key,nm){
- var tip='Source AI reads '+nm+' here, from your words and your reading.';
+ var tip='SeaQ reads '+nm+' here, from your words and your reading.';
  return '<button type="button" class="smp-ai'+(SMP_AI===key?' on':'')+'" data-smpai="'+esc(key)+'" aria-pressed="'+(SMP_AI===key)+'"'
-  +' aria-label="'+esc('Source AI on '+nm)+'" data-tip-k="Source AI" data-tip="'+esc(tip)+'">'
+  +' aria-label="'+esc('SeaQ on '+nm)+'" data-tip-k="SeaQ" data-tip="'+esc(tip)+'">'
   +'<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.4"/>'
   +'<circle cx="8" cy="8" r="2.2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>';}
 function smpAiSel(key){
@@ -99,7 +99,7 @@ function smpSayHtml(){
  var on=pages.filter(function(pg){return pg.reg===SMP_REG;})[0]||pages[0];
  var nm=function(pg){return pg.name||INS_REG_NAME[INS_REG.indexOf(pg.reg)]||pg.reg;};
  return '<div class="smp-say" id="smpsay" aria-live="polite">'
-  +'<div class="ins-mk">'+srcMark()+'<span>Source AI\'s reading of '+esc(out.id.title)+'</span></div>'
+  +'<div class="ins-mk">'+srcMark()+'<span>SeaQ\'s reading of '+esc(out.id.title)+'</span></div>'
   +'<div class="smp-regs" role="tablist" aria-label="'+esc('Depth of the reading of '+out.id.title)+'">'
   +pages.map(function(pg){var sel2=pg===on;
    return '<button type="button" class="smp-rg'+(sel2?' on':'')+'" role="tab" aria-selected="'+sel2+'" tabindex="'+(sel2?'0':'-1')+'"'

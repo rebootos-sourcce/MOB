@@ -146,7 +146,7 @@ function kbxSeaQ(){
     ui/inforail.js): the lens icon, rule 303, the same face as the Field's. */
  if(typeof seaqIcon!=='function')return '';
  return '<button type="button" class="sum-hello kbx-seaq" aria-label="SeaQ" data-tip-k="SeaQ"'
-  +' data-tip="Opens Source AI, where you speak and she answers.">'+seaqIcon()+'</button>';}
+  +' data-tip="Opens SeaQ, where you speak and she answers.">'+seaqIcon()+'</button>';}
 function kbxPlayGlyph(px){
  return '<svg width="'+px+'" height="'+px+'" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';}
 function kbxName2(){return KBX.sel==='cq'?'The coherence formula':kbxName(kbxLaw(KBX.sel));}

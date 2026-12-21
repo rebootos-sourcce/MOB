@@ -400,7 +400,7 @@ function rit9Open(){
    73: capital S, "ea", capital Q, one weight. Rule 303: the lens icon, not the word. */
 function rit9SeaQ(){
  return '<button type="button" class="sum-hello r9-seaq" aria-label="SeaQ" data-tip-k="SeaQ"'
-  +' data-tip="Opens Source AI, where you speak and she answers.">'+seaqIcon()+'</button>';}
+  +' data-tip="Opens SeaQ, where you speak and she answers.">'+seaqIcon()+'</button>';}
 function rit9RightHtml(st){
  var D=rit9Days(st), run=(st.L.streak&&st.L.streak.run)||0, P=rit9Picked(st);
  /* A ZERO IS A DASH, COPY.md Value, as acctStreakHtml has it, and Best and
