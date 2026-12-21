@@ -297,8 +297,8 @@ function unp(term,label,ctx){
    paper stage. setLighting in ui/panels.js reads this list to put the
    glasswhite class on both, and the ladders below read it so a third member
    is one entry here and not a hunt for every comparison to the string. */
-const GLASSWHITE_KIN=['glasswhite','glassblue'];
-/* AND IT KNEW ABOUT TWO OUT OF THREE. Glass white is paper, #E8E7E2 under
+/* GLASSWHITE_KIN is gone with Glass white and Glass blue, rule 282. */
+/* AND IT KNEW ABOUT TWO OUT OF THREE. Glass white was paper, a warm grey under
    rails at sixty two percent white, and it fell through to the dark palette,
    so every seat colour on it was drawn for a black panel: Connection's icon
    measured 1.59 to 1 against a 3 to 1 floor, and 5.14 after. It takes the
@@ -311,9 +311,7 @@ const GLASSWHITE_KIN=['glasswhite','glassblue'];
 var FLOW_MID={'Root':'#D14743','Sacral':'#AA6821','Solar':'#917401','Heart':'#00885C','Throat':'#0281A4','3rd Eye':'#5773C6','Crown':'#8C63C2'};
 function insFlowSw(b){return FLOW_MID[b]||seatCol(b);}
 function seatCol(b){
- var P = S.theme==='lumen' ? PAL_VIVID
-       : S.theme==='snow'||GLASSWHITE_KIN.indexOf(S.theme)>=0 ? PAL_LIGHT
-       : PAL;
+ var P = PAL_LIGHT;
  return P[b]||'var(--gold)';}
 /* THE ICON GRIDS, PUNCHED UP FIFTEEN PERCENT. The owner: "all our normal
    icons under Blueprint Domains, Primary, I think we want those punched up a
@@ -368,11 +366,10 @@ function icLift(hex){
    it worse, which nobody has ruled. So Lumen keeps ROOTCOL for the roots and
    the one accent for the archetypes until he does. */
 function icCol(b){
- if(S.theme==='lumen')return 'var(--gold)';
  var c=seatCol(b);
  return b==='Root'?c:icLift(c);}
 function rootCol(rn){
- return S.theme==='lumen'?ROOTCOL[rn]:icCol(ROOTSEAT[rn]);}
+ return icCol(ROOTSEAT[rn]);}
 /* A ROOT'S COLOUR EVERYWHERE THAT IS NOT THE RAIL'S GRIDS. rootCol above
    carries the grids' chroma lift, which was ruled for those icons, so the
    reading, the codex, the matrix and the domain chips take the plain seat,
@@ -385,7 +382,7 @@ function rootCol(rn){
    comes back empty, as ROOTCOL[name] did, so a caller's fallback still
    fires rather than a stray word being painted the accent. */
 function rootPlain(rn){
- return S.theme==='lumen'||!ROOTSEAT[rn]?ROOTCOL[rn]:seatCol(ROOTSEAT[rn]);}
+ return !ROOTSEAT[rn]?ROOTCOL[rn]:seatCol(ROOTSEAT[rn]);}
 function cr(band,pct,o){
  o=o||{};
  var size=o.size||'md', G=CRGEO[size]||CRGEO.md;
@@ -1480,7 +1477,7 @@ const mixc=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
 const lerp=(a,b,t)=>a+(b-a)*t;
 /* GLASS WHITE PAINTS ITS RENDER GROUND LIGHT and this said dark, so the
    wheel and the compass drew Dark's ink, halo, palette and wash onto
-   #F2F1EC. Measured on the Field with Gordon loaded: ink 1.14 to 1 against
+   a warm paper. Measured on the Field with Gordon loaded: ink 1.14 to 1 against
    its own ground, seat names 1.62 at worst, the accent 2.10. The whole
    canvas moves together, which is why it is this line and not a Glass white
    arm in bc() alone: bc() without the halo put dark names in a dark outline.
@@ -1489,14 +1486,8 @@ const lerp=(a,b,t)=>a+(b-a)*t;
    ink reads 1.06 to 1 on Snow, carried by the halo. That is Snow's own
    question and is left as shipped. Anything that must match the ground and
    not the lighting reads stageLight() below, as rings.js does. */
-const LIGHT=()=>S.theme==='snow'||GLASSWHITE_KIN.indexOf(S.theme)>=0;
-/* GLASS BLUE'S PAPER. The canvases carry a few light colours of their own: the
-   pale a quiet node washes toward, the plate behind a label, the halo a word
-   is stroked on. They are warm on Glass white because its stage is #F2F1EC,
-   and they would sit as warm patches on Glass blue's #E9EEF3 stage, so each
-   asks COOL() and takes its blue twin. Glass white and Snow read the same
-   values they always did. */
-const COOL=()=>S.theme==='glassblue';
+const LIGHT=()=>true;
+/* COOL() is gone with Glass blue, rule 282: its blue twins are Snow's own cool greys now. */
 /* what the Field's canvas actually sits on, read off the stage the way
    frMount in rings.js reads it. The stage carries no transition, so the
    answer is settled the moment the lighting's class lands. */
@@ -1515,9 +1506,7 @@ const GOLDC=()=>hx(LIGHT()?'#2F6E92':'#7EB8D4');
    lighting and it was not delivered. One ternary, and it is the same ladder
    seatCol uses so the two cannot drift apart again. */
 function bc(b){
- const P = S.theme==='lumen' ? PAL_VIVID
-         : LIGHT()           ? PAL_LIGHT
-         : PAL_FIELD;
+ const P = LIGHT() ? PAL_LIGHT : PAL_FIELD;
  return hx(P[b]);}
 /* A PATTERN'S PAINT ON A CANVAS, 27 November, his words: "Colour Field
    saboteurs by charge, not first address." The seat its charge sits in,
@@ -1528,7 +1517,7 @@ function bc(b){
    holds the most of it. tests/insightrail.js FIELD holds it. */
 function patBc(o){var b=patSeat(o); return b?bc(b):hx(GOLD);}
 function nodeCol(n){const base=bc(n.b),ld=clamp(n.disp/10,0,1);
- return mixc(mixc(base,LIGHT()?(COOL()?[229,234,240]:[238,236,230]):[150,160,180],.74),base,Math.pow(ld,.55));}
+ return mixc(mixc(base,LIGHT()?[238,241,242]:[150,160,180],.74),base,Math.pow(ld,.55));}
 /* ---- the one status writer ----
    Every surface reports through here so the wording, the timing and the
    announcement behave the same way wherever they come from.

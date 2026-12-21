@@ -319,7 +319,7 @@ function pmHead(){return PMLAYER==='bands'&&(PMPICK==='crown'||PMPICK==='eye');}
 
    Every colour on this figure came from PMC, PMBANDS and ROOTCOL, which are
    the Dark values written once in the engine, so on Glass white the seven
-   seats and the domain ring were drawn for #101010 onto #F2F1EC paper.
+   seats and the domain ring were drawn for #101010 onto warm paper.
    Measured on Gordon, domains 2, 6, 10 and 17, 26 September: the seat rings
    at full stroke 1.60 to 1 at worst against a 3 to 1 floor, and the domain
    ring at its own .85 opacity 2.22. Snow read 4.68 and 4.95 and was right,
@@ -334,7 +334,6 @@ function pmHead(){return PMLAYER==='bands'&&(PMPICK==='crown'||PMPICK==='eye');}
    always drew. Lumen keeps it outright: it is the owner's own palette and
    whether it moves is his open question, the hold rootPlain keeps. */
 function pmPal(host){
- if(S.theme==='lumen')return PMC;
  for(var n=host;n&&n.nodeType===1;n=n.parentElement){
   var m=/rgba?\(([^)]+)\)/.exec(getComputedStyle(n).backgroundColor||'');
   if(!m)continue;

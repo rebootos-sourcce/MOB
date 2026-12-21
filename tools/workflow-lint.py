@@ -253,19 +253,9 @@ BROWSER = {
 # the first sign of being heard, from his last word and from the press, and
 # the cloud's half rate during a turn, 20 December (tests/talkheard.js).
     'talkheard': ('node tests/talkheard.js', 20),
-# a control whose menu is open has no tooltip, 18 November
-# (tests/menutip.js). Report only until three green runs.
-    'menutip': ('node tests/menutip.js', 20),
 # the ritual reminder pop-up, accounts-push, 19 November (tests/remind.js).
 # Report only until three green runs.
     'remind': ('node tests/remind.js', 20),
-# the lighting menu on top of every surface, 18 November (tests/lightmenu.js).
-# Gates the deploy since 20 December: it is in the gates-browser matrix, so it
-# is a required leg, no longer report only (PR #400).
-    'lightmenu':     ('node tests/lightmenu.js', 20),
-# the eighth lighting, Glass blue, 18 November (tests/glassblue.js). Report only
-# until three green runs.
-    'glassblue':     ('node tests/glassblue.js', 20),
 # Source AI as a conversation, real Chromium, 18 November (tests/srcconvo.js),
 # the owner's 17 November report that it repeats itself. Report only until
 # three green runs.
@@ -391,6 +381,8 @@ BROWSER = {
 # sent to the voice route carries the name or an earlier entry. Real Chromium,
 # in deploy.yml's gates-browser matrix in the same change.
     'voicesend':     ('node tests/voicesend.js', 20),
+# Snow is the only lighting and there is no cream, 21 December, rule 282 (tests/snowonly.js).
+    'snowonly':      ('node tests/snowonly.js', 20),
 # The owner's no skip ruling, 21 December (tests/nodoor.js): the corner Skip is
 # gone and ?dev=1 is read only locally. Real Chromium, in deploy.yml's
 # gates-browser matrix in the same change.

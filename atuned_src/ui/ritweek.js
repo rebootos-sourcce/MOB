@@ -224,7 +224,7 @@ function ritWeekCss(){
      swatches are the colours a person sees. The law of the week's own kind
      (msr) is a violet already and keeps its two. */
   ':root{--kd-aff:#A77EDB;--kd-act:#DF4743;--kd-med:#7D93E0;--kd-rel:#52D7A4;--kd-msr:#B08CD0}',
-  'body.snow,body.glasswhite,body.lumen #lpanel,body.lumen #rpanel,body.lumen #sheet{--kd-aff:#A77EDB;--kd-act:#DF4743;--kd-med:#7D93E0;--kd-rel:#52D7A4;--kd-msr:#7B5A9F}',
+  'body.snow{--kd-aff:#A77EDB;--kd-act:#DF4743;--kd-med:#7D93E0;--kd-rel:#52D7A4;--kd-msr:#7B5A9F}',
   '.rv-kic{width:18px;height:18px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}',
   '.rv-kch{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px 0 7px;border-radius:999px;color:var(--ink);font-size:13px;',
   ' background:color-mix(in srgb,var(--c) 16%,transparent);cursor:help}',

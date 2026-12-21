@@ -383,8 +383,7 @@ function iqArtCss(){
      where the lighting says nothing is ---- */
   '.iqa-card{background:var(--panel-2);border:1px solid var(--edge);border-radius:var(--r);',
   ' box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 12px 26px -16px rgba(0,0,0,.6)}',
-  'body.snow .iqa-card,body.glasswhite .iqa-card{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 10px 22px -16px rgba(20,22,28,.35)}',
-  'body.punch .iqa-card,body.lumen .iqa-card{border-color:transparent;box-shadow:none}',
+  'body.snow .iqa-card{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 10px 22px -16px rgba(20,22,28,.35)}',
   '.iqa-eye{font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--dim)}',
   '.iqa-ic{flex:0 0 auto;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}',
   '.iqa-chev{display:grid;place-items:center;color:var(--dim);transition:transform var(--t-element) var(--ease-out)}',
@@ -475,12 +474,9 @@ function iqArtCss(){
   '.iqa-tile[data-st="2"]{background:color-mix(in srgb,var(--c) 13%,var(--panel-2));border-color:color-mix(in srgb,var(--c) 48%,var(--edge))}',
   '.iqa-tile[data-st="1"] .iqa-tn,.iqa-tile[data-st="2"] .iqa-tn{color:var(--ink)}',
   '.iqa-tile[aria-expanded="true"]{background:color-mix(in srgb,var(--c) 20%,var(--panel-2));box-shadow:inset 0 0 0 1.5px var(--c)}',
-  'body.punch .iqa-tile{border-color:transparent}',
-  'body.punch .iqa-tile[aria-expanded="true"]{box-shadow:none;background:color-mix(in srgb,var(--c) 30%,var(--panel-2))}',
   /* ---- the open seat: its laws, nested under the map ---- */
   '.iqa-pn{padding:8px;border-radius:var(--r);border:1px solid color-mix(in srgb,var(--c) 32%,var(--edge));',
   ' background:linear-gradient(180deg,color-mix(in srgb,var(--c) 9%,var(--panel-2)),var(--panel-2) 180px)}',
-  'body.punch .iqa-pn{border-color:transparent}',
   '.iqa-ph{display:flex;align-items:baseline;gap:10px;padding:8px 10px 10px}',
   '.iqa-shn{font-size:19px;font-weight:600;color:color-mix(in srgb,var(--c) 62%,var(--ink))}',
   '.iqa-shl{font-size:14px;color:var(--dim)}',
@@ -494,8 +490,6 @@ function iqArtCss(){
   '.iqa-lawr[data-next="1"]{border-color:color-mix(in srgb,var(--accent) 52%,transparent)}',
   '.iqa-lawr[aria-expanded="true"]{background:color-mix(in srgb,var(--c) 14%,transparent);border-color:color-mix(in srgb,var(--c) 44%,transparent)}',
   '.iqa-lawr[aria-expanded="true"] .iqa-chev{transform:rotate(180deg)}',
-  'body.punch .iqa-lawr[data-next="1"]{border-color:transparent;background:color-mix(in srgb,var(--accent) 14%,transparent)}',
-  'body.punch .iqa-lawr[aria-expanded="true"]{border-color:transparent;background:var(--sunk)}',
   '.iqa-lx{display:flex;flex-direction:column;gap:2px;min-width:0}',
   '.iqa-lt{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:500}',
   '.iqa-lv{font-size:13.5px;color:var(--dim)}',
@@ -569,8 +563,8 @@ function iqArtCss(){
      track read 2.85 to 3.21, Heart, Solar and Sacral under the 3 to 1 a
      graphic needs; with this, 3.82 to 4.21, and the glyph 5.85 to 6.74.
      On Dark the track reads 3.24 to 6.28 and the glyph 4.41 to 9.04. */
-  'body.snow .iqx-mk,body.glasswhite .iqx-mk{color:color-mix(in srgb,var(--k) 78%,var(--ink))}',
-  'body.snow .iqx-mk .iqx-dk,body.glasswhite .iqx-mk .iqx-dk{fill:color-mix(in srgb,var(--k) 8%,var(--panel))}',
+  'body.snow .iqx-mk{color:color-mix(in srgb,var(--k) 78%,var(--ink))}',
+  'body.snow .iqx-mk .iqx-dk{fill:color-mix(in srgb,var(--k) 8%,var(--panel))}',
   '.iqx-an{display:block;margin-top:16px;font-size:17px;font-weight:600;line-height:1.3;',
   ' color:color-mix(in srgb,var(--k) 62%,var(--ink))}',
   /* centred lines are balanced, so no line ends on one stranded word */
@@ -619,25 +613,17 @@ function iqArtCss(){
      ring becomes a solid disc of the seat under the glyph, the pills are
      solid ground and the pressed one is the seat's own ground. Lumen and Flat
      fill whatever is selected, in its family's colour, their standing rule. */
-  'body.punch .iqx-ap+.iqx-ap{border-top-color:transparent}',
   /* the disc goes solid at Punch's own 26 percent, the figure on .cr, and the
      track, an outline, goes. The arc stays: it is a reading and not a border. */
-  'body.punch .iqx-mk .iqx-dk{fill:color-mix(in srgb,var(--k) 26%,var(--sunk))}',
-  'body.punch .iqx-mk .iqx-tk{display:none}',
   /* the solid pill sits on the sunk ground: on panel-2 it was the panel's own
      colour and the unpressed answer had no shape at all, measured in all three */
-  'body.punch .iqx-ab,body.flat .iqx-ab,body.lumen .iqx-ab{border-color:transparent;background:var(--sunk)}',
-  'body.punch .iqx-ab.on{box-shadow:none;background:color-mix(in srgb,var(--k) 30%,var(--sunk))}',
   /* Flat and Lumen fill a pressed control with the accent, their own standing
      rule for every other pressed control. Filled with the seat it put a Root
      answer in solid red, 240 46 60 under Lumen, beside the alarm colour,
      which is reserved for something being wrong. */
-  'body.flat .iqx-ab.on,body.lumen .iqx-ab.on{box-shadow:none;background:var(--accent);color:var(--on-accent)}',
   /* Lumen's accent is a bright blue, and its on-accent white measured 3.37
      on it, under the 4.5 floor for this size. The panel's own black reads
      4.87 on the same blue. */
-  'body.lumen .iqx-ab.on{color:var(--panel)}',
-  'body.lumen .iqx-mk .iqx-gl{stroke-width:1.9}',
   /* a phone: the same mirror, closer. The gutter shrinks before anything else
      does, and the type steps down one size on the same scale. */
   /* scoped to the block by id: a bare class here would be a second claim on
@@ -659,7 +645,6 @@ function iqArtCss(){
   '#iqbody .iqa .iq-law,.iqw .iq-law{border:0;background:none;border-radius:0;overflow:visible}',
   '#iqbody .iqa .iq-qc,.iqw .iq-qc{border:1px solid var(--edge);border-radius:var(--r-s);padding:14px 16px;',
   ' background:color-mix(in srgb,var(--c) 6%,var(--sunk))}',
-  'body.punch #iqbody .iqa .iq-qc,body.lumen #iqbody .iqa .iq-qc,body.punch .iqw .iq-qc,body.lumen .iqw .iq-qc{border-color:transparent}',
   '.iqa-fr{display:grid;gap:12px;min-width:0}',
   '.iqa-open .iqa-fr{grid-template-columns:minmax(0,1fr) minmax(0,540px);gap:20px;align-items:center}',
   '.iqa-flr{display:flex;align-items:center;gap:8px;margin-bottom:4px}',
@@ -694,7 +679,6 @@ function iqArtCss(){
   '.iqa-sb{display:grid;place-items:center;min-width:var(--tap);min-height:var(--tap);padding:0;border:0;',
   ' border-radius:999px;background:none;cursor:pointer}',
   '.iqa-sb[aria-current="true"]{box-shadow:inset 0 0 0 1.5px var(--accent)}',
-  'body.punch .iqa-sb[aria-current="true"]{box-shadow:none;background:var(--panel-2)}',
   '.iqa-bstrip{display:none}',
   /* ---- one at a time, the path, round IO. Every gap is on the 8 step and
      every row is centred on the card's one axis, symmetry in space ---- */
@@ -762,9 +746,6 @@ function iqArtCss(){
   ' padding:16px 24px;border-top:1px solid var(--edge)}',
   '.iqp-clk{display:flex;align-items:center;justify-content:center;gap:8px;margin:0;font-size:13px;color:var(--dim);text-align:center}',
   '.iqa-mid[data-solo="1"]{grid-template-columns:minmax(0,1fr)}',
-  'body.punch .iqp-rail,body.lumen .iqp-rail{border-color:transparent}',
-  'body.punch #iqbody .iqa .iq-qc.iqp-st[aria-pressed="true"]{border-color:transparent;background:color-mix(in srgb,var(--c) 22%,var(--sunk))}',
-  'body.punch .iqp-lt[aria-pressed="true"]{border-color:transparent;background:color-mix(in srgb,var(--c) 26%,var(--sunk))}',
   '@container (max-width:700px){',
   ' .iqa .iqp-rail{gap:0;padding:8px}',
   ' .iqa .iqp-rail::before{left:calc(8px + (100% - 16px) / 14);right:calc(8px + (100% - 16px) / 14);top:32px}',
@@ -784,8 +765,6 @@ function iqArtCss(){
   ' .iqa .iqp-st[aria-pressed="false"] em{display:none}',
   ' .iqa .iqp-ft{grid-template-columns:1fr 1fr;padding:12px}',
   ' .iqa .iqp-clk{grid-column:1/-1;grid-row:1;font-size:12.5px}}',
-  'body.punch .iqa-stage,body.punch .iqa-strip,body.punch .iqa-side,body.punch .iqa-views,',
-  'body.lumen .iqa-stage,body.lumen .iqa-strip{border-color:transparent}',
   /* ---- arrival. opacity and transform, once, and held still on request ---- */
   '@keyframes iqa-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}',
   '@keyframes iqa-pop{0%{transform:scale(1)}38%{transform:scale(1.14)}100%{transform:scale(1)}}',

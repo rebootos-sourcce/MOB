@@ -20,8 +20,14 @@
         picture, on the glass bar and on the row together, white with a black
         mark, and a second press turns it back
      4  flat: no lift and no shadow, at rest or under a mouse
-     5  Masks is present, says why it does nothing, is aria-disabled, is never
-        pressed, and a press on it changes no layer
+     5  Masks is live, 21 December, his words: "The last one, Masks, does
+        nothing: no masks drawn on the field, nothing in the Insight panel."
+        It was held inert on rule 131, and he now reads that as a bug. On a
+        fresh Field it is pressed, the wheel draws the five masks of a
+        reading as pressable arcs (hit kind mk), a press turns them off and
+        on again on the picture and on the row together, and pressing a mask
+        puts it in the Insight panel (insSelNow names it). Not aria-disabled,
+        and no longer saying it is not on the Field.
      6  off the Field the row is not shown
    Checked against a known bad case: it fails on the build from before the
    row, and passes on the row.
@@ -51,7 +57,7 @@ async function layerRowGate(browser,FILE,ok,booted){
    tap:rs.map(r=>[Math.round(r.width*10)/10,Math.round(r.height*10)/10]),
    tips:bs.map(b=>[b.getAttribute('data-tip-t'),b.getAttribute('data-tip')]),
    long:bs.filter(b=>sent(b.getAttribute('data-tip'))>2||!sent(b.getAttribute('data-tip'))).map(b=>b.getAttribute('data-lb')),
-   same:bs.filter(b=>b.getAttribute('data-lb')!=='masks').every(b=>{var l=FB_BYK[b.getAttribute('data-lb')];
+   same:bs.every(b=>{var l=FB_BYK[b.getAttribute('data-lb')];
     return l&&b.getAttribute('data-tip-t')===l.nm&&(b.getAttribute('data-tip')===l.tip||b.hasAttribute('data-lock'));}),
    flat:bs.every(b=>getComputedStyle(b).transform==='none'&&face(b).boxShadow==='none'&&getComputedStyle(b).boxShadow==='none')};});
  ok(a.row,'the Field has a layer row in the left column');
@@ -80,9 +86,21 @@ async function layerRowGate(browser,FILE,ok,booted){
  const step=async(k,press)=>{ if(press)await pg.evaluate(k=>__lb.q(k).click(),k); await pg.waitForTimeout(450);
   return pg.evaluate(k=>Object.assign(__lb.look(k),{layer:layerOn(k),bar:__lb.bar(k)&&__lb.bar(k).getAttribute('aria-pressed')}),k);};
  if(b.k){ b.off=await step(b.k,true); b.back=await step(b.k,true); }
- b.masks=await pg.evaluate(()=>{const m=__lb.q('masks'), was=JSON.stringify(layChosen()); m.click();
-  return {dis:m.getAttribute('aria-disabled'),pressed:m.getAttribute('aria-pressed'),
-   tip:m.getAttribute('data-tip')||'',same:JSON.stringify(layChosen())===was};});
+ /* MASKS, live. The wheel's hit list is rebuilt every frame, so each read
+    waits out the layer's own 380 ms arrival or exit first. */
+ const mk=async press=>{ if(press)await pg.evaluate(()=>document.querySelector('#lbrow [data-lb="masks"]').click());
+  await pg.waitForTimeout(700);
+  return pg.evaluate(()=>{const m=document.querySelector('#lbrow [data-lb="masks"]');
+   return {dis:m.getAttribute('aria-disabled'),pressed:m.getAttribute('aria-pressed'),layer:layerOn('masks'),
+    hits:HIT.filter(h=>h.k==='mk').map(h=>h.o.nm),want:r0().maskRing.map(x=>x.nm),
+    tip:m.getAttribute('data-tip')||''};});};
+ await pg.evaluate(()=>{window.r0=()=>compute();});
+ b.maskOn=await mk(false);
+ b.maskOff=await mk(true);
+ b.maskBack=await mk(true);
+ b.maskPress=await pg.evaluate(()=>{const h=HIT.filter(x=>x.k==='mk')[0]; if(!h)return {hit:false};
+  hitPress(h,{shiftKey:false}); const s=insSelNow();
+  return {hit:true,nm:h.o.nm,sel:s&&s.kind,selNm:s&&s.nm,tip:describe(h,compute(),false)};});
  ok(b.fresh.every(f=>f[3]?f[1]==='false':f[1]==='true'&&f[2]===true),
   'on a fresh Field every layer the plan can see is on and pressed, '+JSON.stringify(b.fresh));
  ok(!!b.k,'and at least one of them can be pressed, '+b.k);
@@ -91,8 +109,13 @@ async function layerRowGate(browser,FILE,ok,booted){
   ok(b.off.pressed==='false'&&b.off.layer===false&&b.off.bar==='false','a press turns '+b.k+' off on the picture, the bar and the row together, '+JSON.stringify(b.off));
   ok(b.off.face==='rgb(255, 255, 255)'&&b.off.ink==='rgb(27, 23, 20)','and unpressed is white with a black mark, '+JSON.stringify(b.off));
   ok(b.back.pressed==='true'&&b.back.layer===true&&b.back.bar==='true','a second press turns it back, '+JSON.stringify(b.back));}
- ok(b.masks.dis==='true'&&b.masks.pressed===null&&b.masks.same,'Masks is present and inert: aria-disabled, never pressed, and a press changes no layer, '+JSON.stringify(b.masks));
- ok(/Body/.test(b.masks.tip)&&/not yet on the Field/.test(b.masks.tip),'and it says why, '+b.masks.tip);
+ ok(b.maskOn.dis===null&&b.maskOn.pressed==='true'&&b.maskOn.layer===true,'Masks is live and pressed on a fresh Field, '+JSON.stringify(b.maskOn));
+ ok(b.maskOn.hits.length===5&&b.maskOn.hits.join()===b.maskOn.want.join(),'and the wheel draws the five masks of the reading, drawn '+b.maskOn.hits.join()+' of '+b.maskOn.want.join());
+ ok(b.maskOff.pressed==='false'&&b.maskOff.layer===false&&b.maskOff.hits.length===0,'a press takes them off the picture and off the row, '+JSON.stringify(b.maskOff));
+ ok(b.maskBack.pressed==='true'&&b.maskBack.layer===true&&b.maskBack.hits.length===5,'a second press draws them again, '+JSON.stringify(b.maskBack));
+ ok(b.maskPress.hit&&b.maskPress.sel==='mask'&&b.maskPress.selNm===b.maskPress.nm,'pressing a mask on the Field puts it in the Insight panel, '+JSON.stringify(b.maskPress));
+ ok(/mask/i.test(b.maskPress.tip||'')&&/Click for detail/.test(b.maskPress.tip||''),'and hovering one says what it is, '+(b.maskPress.tip||'').slice(0,80));
+ ok(!/not yet on the Field/.test(b.maskOn.tip),'and the row no longer says it is off the Field, '+b.maskOn.tip);
 
  /* under a mouse: the edge darkens, nothing lifts */
  const k0=b.k||'fetters';

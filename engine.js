@@ -8679,6 +8679,114 @@ function relLine(n,chan,line){
 function c3Band(n){for(var i=0;i<C3_BAND.length;i++)
  if(n>=C3_BAND[i].lo&&n<=C3_BAND[i].hi)return C3_BAND[i];
  return C3_BAND[0];}
+
+/* THE QUICK RELEASE LINE FOR EACH PATTERN, rule 323 (the owner's own forms: "I'm addicted to this. I'm releasing
+   lust around that. I'm envious around this. I have jealousy around that."). Words only: the map from a pattern's
+   name to the sentence a person says about it, {t} standing for "this" or "that", which the page alternates down
+   the list. Where a pattern's noun has an everyday adjective or verb form it is used (envious, ashamed, jealous,
+   resentful, addicted, controlling); a long canon name is said in plain speech from the canon's own words and
+   never cut. A pattern with no entry is said "I'm releasing <the name> around {t}." by the page. God keeps its
+   capital. Nothing here is a number or a reading. */
+var RELEASE_SAY={
+ "Fear":"I\u2019m afraid around {t}.",
+ "Shame":"I\u2019m ashamed around {t}.",
+ "Guilt":"I feel guilty around {t}.",
+ "Control":"I\u2019m controlling around {t}.",
+ "Insecurity":"I\u2019m insecure around {t}.",
+ "Victimhood":"I\u2019m playing the victim around {t}.",
+ "Entitlement (Root)":"I feel entitled around {t}.",
+ "Possession":"I\u2019m possessive around {t}.",
+ "Lethargy":"I\u2019m lethargic around {t}.",
+ "Resistance":"I\u2019m resisting {t}.",
+ "Compulsion":"I\u2019m compelled around {t}.",
+ "Disconnection":"I\u2019m disconnected around {t}.",
+ "Escapism":"I\u2019m escaping around {t}.",
+ "Panic":"I\u2019m panicking around {t}.",
+ "Addiction":"I\u2019m addicted to {t}.",
+ "Envy":"I\u2019m envious around {t}.",
+ "Jealousy":"I have jealousy around {t}.",
+ "Co-Dependency":"I\u2019m codependent around {t}.",
+ "Shame Of Desire":"I\u2019m ashamed of my desire around {t}.",
+ "Hypersexuality":"I\u2019m hypersexual around {t}.",
+ "Avoidance Of Pleasure":"I\u2019m avoiding pleasure around {t}.",
+ "Manipulation Through Emotion":"I\u2019m manipulating through emotion around {t}.",
+ "Oversensitivity":"I\u2019m oversensitive around {t}.",
+ "Infatuation":"I\u2019m infatuated with {t}.",
+ "Obsession":"I\u2019m obsessed with {t}.",
+ "Guilt Of Pleasure":"I feel guilty for my pleasure around {t}.",
+ "Need For Approval":"I need approval around {t}.",
+ "Pride":"I\u2019m prideful around {t}.",
+ "Arrogance":"I\u2019m arrogant around {t}.",
+ "Competition":"I\u2019m competing around {t}.",
+ "Anger":"I\u2019m angry about {t}.",
+ "Judgment":"I\u2019m judging {t}.",
+ "Entitlement":"I feel entitled around {t}.",
+ "Rebellion":"I\u2019m rebelling against {t}.",
+ "Perfectionism":"I\u2019m a perfectionist around {t}.",
+ "Force":"I\u2019m forcing {t}.",
+ "Rigidity":"I\u2019m rigid around {t}.",
+ "Resentment (Solar)":"I\u2019m resentful about {t}.",
+ "Unworthiness":"I feel unworthy around {t}.",
+ "Anxiety":"I\u2019m anxious around {t}.",
+ "Self-Judgment (Solar)":"I\u2019m judging myself around {t}.",
+ "Need To Win":"I need to win around {t}.",
+ "Superiority":"I feel superior around {t}.",
+ "Hatred":"I hate {t}.",
+ "Resentment (Heart)":"I\u2019m resentful about {t}.",
+ "Self-Judgment (Heart)":"I\u2019m judging myself around {t}.",
+ "Betrayal":"I feel betrayed around {t}.",
+ "Separation":"I feel separate around {t}.",
+ "Martyrdom":"I\u2019m playing the martyr around {t}.",
+ "Longing":"I\u2019m longing for {t}.",
+ "Closed Heart":"My heart is closed around {t}.",
+ "Manipulative Kindness":"I\u2019m being kind to manipulate around {t}.",
+ "Blame":"I\u2019m blaming {t}.",
+ "False Love":"I\u2019m giving false love around {t}.",
+ "Rejection":"I feel rejected around {t}.",
+ "Avoidance Of Grief":"I\u2019m avoiding grief around {t}.",
+ "Need To Be Needed":"I need to be needed around {t}.",
+ "Deceit":"I\u2019m deceiving around {t}.",
+ "Self-Silencing":"I\u2019m silencing myself around {t}.",
+ "People Pleasing":"I\u2019m pleasing people around {t}.",
+ "Lying":"I\u2019m lying around {t}.",
+ "Interrupting":"I\u2019m interrupting around {t}.",
+ "Comparison":"I\u2019m comparing myself around {t}.",
+ "Excuse":"I\u2019m making excuses around {t}.",
+ "Stage Performing":"I\u2019m performing around {t}.",
+ "Speaking To Be Right":"I\u2019m speaking to be right around {t}.",
+ "Manic Expression":"I\u2019m expressing manically around {t}.",
+ "Talking To Avoid Feeling":"I\u2019m talking to avoid feeling around {t}.",
+ "Spiritual Language To Manipulate":"I\u2019m using spiritual language to manipulate around {t}.",
+ "Delusion":"I\u2019m deluded around {t}.",
+ "Cynicism":"I\u2019m cynical around {t}.",
+ "Distrust":"I\u2019m distrustful around {t}.",
+ "Hypervigilance":"I\u2019m hypervigilant around {t}.",
+ "Overanalysis":"I\u2019m overanalyzing {t}.",
+ "Projection":"I\u2019m projecting around {t}.",
+ "Paranoia":"I\u2019m paranoid around {t}.",
+ "Doubt":"I\u2019m doubting {t}.",
+ "Idealism":"I\u2019m idealizing {t}.",
+ "Lack Of Discernment":"I\u2019m lacking discernment around {t}.",
+ "Doubt Of God":"I doubt God around {t}.",
+ "Hubris":"I\u2019m hubristic around {t}.",
+ "Spiritual Pride":"I\u2019m spiritually proud around {t}.",
+ "Nihilism":"I\u2019m nihilistic around {t}.",
+ "Spiritual Escapism":"I\u2019m escaping into spirit around {t}.",
+ "False Humility":"I\u2019m falsely humble around {t}.",
+ "Seeking Validation":"I\u2019m seeking validation around {t}.",
+ "Savior Complex":"I\u2019m playing the savior around {t}.",
+ "Condemnation":"I\u2019m condemning {t}.",
+ "Need To Be Special":"I need to be special around {t}.",
+ "Unworthy Of God":"I feel unworthy of God around {t}.",
+ "Denial Of Truth":"I\u2019m denying the truth around {t}.",
+ "Rejection Of Spirit":"I\u2019m rejecting spirit around {t}.",
+ "Fear Of God":"I fear God around {t}.",
+ "Anger At God":"I\u2019m angry at God around {t}.",
+ "Denial Of Light":"I\u2019m denying the light around {t}.",
+ "Rejection Of Unity":"I\u2019m rejecting unity around {t}.",
+ "Self-Exclusion":"I\u2019m excluding myself around {t}.",
+ "Restless":"I\u2019m restless around {t}."
+};
 /* ============================================================
    THE QUICK RELEASE CANON. 3 December. His lines, and what the
    rules may read off them.
@@ -16843,7 +16951,7 @@ const S={dom:0,doms:[0],arcs:[0,1],roots:[],a1:0,a2:1,charge:{},law:{},
     on. Yeah, everything should start on." 3 is Blueprint, the preset that is
     every layer in LAYADD, so the first frame draws all of it and a press on
     the bar takes a layer away rather than having to find it. */
- theme:'dark',hover:null,pin:null,t:0,replace:{},
+ theme:'snow',hover:null,pin:null,t:0,replace:{},
  /* addr: an address-keyed additive layer, engine/sniff.js's applyStoryAddr.
     charge above is per fetter and spreads by susceptibility alone; this is
     the one place a story's own named address, not just its feeling, is
@@ -23975,7 +24083,7 @@ function blankProfile(name){
    /* the three blocks stacked under the 63, engine/intakemore.js. Evidence and
       read by no sum. Additive: an older record has none and is filled from this
       blank, with no SCHEMA_V bump. */
-   more:ixBlank(), reads:[], rounds:[null,null,null]},
+   more:ixBlank()},
   /* THE RELEASES SINCE EACH LAW WAS ANSWERED, by law: n patterns of new ground
      at the law's seat, counted against the answer on. CQ reads a law as its
      answer lifted by these (engine/compute.js, LIFT_R). Kept beside the answer
@@ -25404,11 +25512,7 @@ function validateProfile(o,ctx){
   if(typeof o.intake.completedAt==='string')p.intake.completedAt=o.intake.completedAt;
   /* THE THREE BLOCKS UNDER THE 63, through their own boundary into the same
      errs. Missing is an older record and keeps the blank. */
-  p.intake.more=ixValidate(errs,o.intake.more,'intake.more');
-  /* QUIZ V3 ROUND 1, the reader (engine/intakemore.js). Missing is an older
-     record and keeps the blank; nothing writes these yet. */
-  p.intake.reads=ixValidateReads(errs,o.intake.reads,'intake.reads');
-  p.intake.rounds=ixValidateRounds(errs,o.intake.rounds,'intake.rounds');}
+  p.intake.more=ixValidate(errs,o.intake.more,'intake.more');}
  /* who. strings only, and never trusted into the document by this file. */
  if(o.who&&typeof o.who==='object'){
   ['first','middle','last','sex','sealed'].forEach(function(k){
@@ -31391,18 +31495,7 @@ var IX_TIE_MAX=3;
    different path is the next thing this file would disagree with itself
    about. */
 var IX_ARCH_FLOOR=IX_FLOOR*3/10;
-/* QUIZ V3, ROUND 1 READER, 21 December (QUIZ_V3_SPEC_FINAL, slice A0). Two
-   more bags stand beside the three blocks: arch3 and emo3 hold the latest
-   reading per item and lens, keyed "A01.left" and "E01.body", each a whole
-   number 0 to 10. They are not IX_BLOCKS rows on purpose: the intake pages
-   walk IX_BLOCKS and would draw a question for each, and nothing here is
-   asked on a page yet. This is the reader only. It ships one deploy before
-   anything writes these fields, so an older client that meets a record from
-   the new quiz refuses nothing it should keep and a newer one never meets a
-   record it cannot read. No schema bump: a record with none of these is an
-   older record and is filled from the blank. */
-var IX_BAGS3=['arch3','emo3'];
-function ixBlank(){return {arch:{}, axes:{}, acts:{}, arch3:{}, emo3:{}};}
+function ixBlank(){return {arch:{}, axes:{}, acts:{}};}
 function ixBlock(id){
  for(var i=0;i<IX_BLOCKS.length;i++)if(IX_BLOCKS[i].id===id)return IX_BLOCKS[i];
  return null;}
@@ -31428,10 +31521,8 @@ function ixFill(p){
   p.intake={answers:{}, done:[], startedAt:null, completedAt:null};
  var m=p.intake.more;
  if(!m||typeof m!=='object'||Array.isArray(m))m=p.intake.more=ixBlank();
- ['arch','axes','acts','arch3','emo3'].forEach(function(id){
+ ['arch','axes','acts'].forEach(function(id){
   if(!m[id]||typeof m[id]!=='object'||Array.isArray(m[id]))m[id]={};});
- if(!Array.isArray(p.intake.reads))p.intake.reads=[];
- if(!Array.isArray(p.intake.rounds)||p.intake.rounds.length!==3)p.intake.rounds=[null,null,null];
  return p;}
 function ixGet(p,id,k){
  var m=p&&p.intake&&p.intake.more, v=m&&m[id]&&m[id][k];
@@ -31558,17 +31649,7 @@ function ixValidate(errs,o,path){
  if(o===undefined||o===null)return out;
  if(typeof o!=='object'||Array.isArray(o)){errs.push(path+' is not an object'); return out;}
  Object.keys(o).forEach(function(id){
-  if(!ixBlock(id)&&IX_BAGS3.indexOf(id)<0)errs.push(path+' names no block: '+id);});
- IX_BAGS3.forEach(function(id){
-  var bag=o[id];
-  if(bag===undefined||bag===null)return;
-  if(typeof bag!=='object'||Array.isArray(bag)){errs.push(path+'.'+id+' is not an object'); return;}
-  Object.keys(bag).forEach(function(k){
-   var kind=id==='arch3'?'A':'E', pr=qzItemLens(k);
-   if(!pr||pr.kind!==kind){errs.push(path+'.'+id+' names no question: '+k); return;}
-   if(bag[k]===null)return;
-   var v=qzWhole(errs,path+'.'+id+'.'+k,bag[k]);
-   if(v!==null)out[id][k]=v;});});
+  if(!ixBlock(id))errs.push(path+' names no block: '+id);});
  IX_BLOCKS.forEach(function(b){
   var bag=o[b.id];
   if(bag===undefined||bag===null)return;
@@ -31578,74 +31659,6 @@ function ixValidate(errs,o,path){
    if(bag[k]===null)return;
    var v=vRange(errs,path+'.'+b.id+'.'+k,bag[k],0,10);
    if(v!==null)out[b.id][k]=v;});});
- return out;}
-
-/* THE ITEM IDS AND THEIR LENSES, QUIZ V3. Fixed short ids, L01 to L21 for the
-   laws, A01 to A12 for the archetypes, E01 to E09 for the emotions, and the
-   lens keys each kind may carry. Renames live in an alias table later (the
-   ids are the identity, as the TAB integers are), so a name never appears
-   here. The order of the first two kinds is the order qzLens walks. */
-var QZ_LENS_LA=['left','right','neutral'], QZ_LENS_E=['body','act','stays'];
-function qzItem(id){
- var m=/^([LAE])(\d\d)$/.exec(String(id)); if(!m)return null;
- var n=+m[2], max=m[1]==='L'?21:m[1]==='A'?12:9;
- return n>=1&&n<=max?{kind:m[1], n:n}:null;}
-function qzLensList(kind){return kind==='E'?QZ_LENS_E:QZ_LENS_LA;}
-/* "A01.left" split into its item and lens, or null when either half is not
-   one the product has, or the lens is not one that kind carries */
-function qzItemLens(key){
- var a=String(key).split('.'); if(a.length!==2)return null;
- var it=qzItem(a[0]); if(!it||qzLensList(it.kind).indexOf(a[1])<0)return null;
- return {item:a[0], kind:it.kind, n:it.n, lens:a[1]};}
-/* THE LENS FOR AN ITEM IN A ROUND, written on the reading and never
-   re-derived. Emotions walk body, act, stays by round. Laws and archetypes
-   rotate by item index so three rounds give every item three different
-   lenses, and a repeated lens can never make three. index is 0 based. */
-function qzLens(kind,index,round){
- if(kind==='E')return QZ_LENS_E[(round-1)%3];
- return QZ_LENS_LA[(index+round-1)%3];}
-/* A WHOLE NUMBER FROM 0 TO 10, refused by name and never clamped. A fraction
-   is its own refusal: 6.5 is not a tap on a ten point dial, and rounding it
-   would record a ruling nobody gave. */
-function qzWhole(errs,path,v){
- if(v===undefined||v===null)return null;
- if(!NUM(v)||v<0||v>10||v%1!==0){errs.push(path+' is not a whole number from 0 to 10'); return null;}
- return v;}
-/* p.intake.reads, add only: {item, ver, lens, round, v, at, via, sup}. Every
-   field is checked, none is repaired, and the whole list is refused by name
-   so pImport stays atomic. round is 1 to 3, or null for a reading made
-   before the quiz had rounds (via 'legacy'). */
-var QZ_VIA=['voice','tap','legacy'], QZ_READS_MAX=2000;
-function ixValidateReads(errs,o,path){
- var out=[];
- if(o===undefined||o===null)return out;
- if(!Array.isArray(o)){errs.push(path+' is not a list'); return out;}
- if(o.length>QZ_READS_MAX){errs.push(path+' holds '+o.length+' readings, over '+QZ_READS_MAX); return out;}
- o.forEach(function(r,i){
-  var at=path+'.'+i, n0=errs.length;
-  if(!r||typeof r!=='object'||Array.isArray(r)){errs.push(at+' is not an object'); return;}
-  var it=qzItem(r.item);
-  if(!it)errs.push(at+'.item names no question: '+String(r.item));
-  else if(qzLensList(it.kind).indexOf(r.lens)<0)errs.push(at+'.lens is not a lens of '+r.item+': '+String(r.lens));
-  if(!(r.round===null||(NUM(r.round)&&r.round>=1&&r.round<=3&&r.round%1===0)))errs.push(at+'.round is not 1 to 3 or null');
-  qzWhole(errs,at+'.v',r.v);
-  if(r.v===undefined||r.v===null)errs.push(at+'.v is missing');
-  if(typeof r.ver!=='string')errs.push(at+'.ver is not text');
-  if(!(r.at===null||typeof r.at==='string'))errs.push(at+'.at is not text or null');
-  if(QZ_VIA.indexOf(r.via)<0)errs.push(at+'.via is not voice, tap or legacy');
-  if(r.sup!==undefined&&typeof r.sup!=='boolean')errs.push(at+'.sup is not true or false');
-  if(errs.length===n0)out.push({item:r.item, ver:r.ver, lens:r.lens, round:r.round, v:r.v, at:r.at===undefined?null:r.at, via:r.via, sup:r.sup===true});});
- return out;}
-/* p.intake.rounds: three entries, each an ISO time string or null. Missing is
-   an older record and gets three nulls. */
-function ixValidateRounds(errs,o,path){
- var out=[null,null,null];
- if(o===undefined||o===null)return out;
- if(!Array.isArray(o)||o.length!==3){errs.push(path+' is not a list of three'); return out;}
- o.forEach(function(x,i){
-  if(x===null)return;
-  if(typeof x!=='string'||isNaN(Date.parse(x))){errs.push(path+'.'+i+' is not a time or null'); return;}
-  out[i]=x;});
  return out;}
 /* ============================================================
    THE SNIFFER. scanStory finds every hit, parseStory turns tags
@@ -46010,7 +46023,7 @@ if(typeof module!=='undefined'&&module.exports){
      drive the boundary and the read-out. */
                   IX_DRAFT:IX_DRAFT, IX_ARCH2:IX_ARCH2, IX_AXIS:IX_AXIS, IX_ACT:IX_ACT, IX_BLOCKS:IX_BLOCKS,
                   IX_FLOOR:IX_FLOOR, IX_TIE_MAX:IX_TIE_MAX, IX_ARCH_FLOOR:IX_ARCH_FLOOR, ixBlank:ixBlank, ixFill:ixFill, ixGet:ixGet,
-                  ixSet:ixSet, ixRead:ixRead, ixSay:ixSay, ixValidate:ixValidate, ixValidateReads:ixValidateReads, ixValidateRounds:ixValidateRounds, qzLens:qzLens, qzItem:qzItem, qzItemLens:qzItemLens, ixName:ixName,
+                  ixSet:ixSet, ixRead:ixRead, ixSay:ixSay, ixValidate:ixValidate, ixName:ixName,
   /* the meaning table, round PO. Exported so the gate can assert every entry
      is one plain sentence, and so a tool can read the same table the page does. */
                   unpackAll:unpackAll, unpackOf:unpackOf, unpackKey:unpackKey,

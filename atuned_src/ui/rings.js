@@ -372,12 +372,12 @@ function frMount(host,W_,H_,r){
  M.ink=M.light?[22,23,28]:[239,237,232];
  M.dim=mixc(M.ink,M.ground,.4);
  M.accent=hx(M.light?'#2F6E92':'#7EB8D4');
- var P=S.theme==='lumen'?PAL_VIVID:(M.light?PAL_LIGHT:PAL);
+ var P=M.light?PAL_LIGHT:PAL;
  M.seat=function(b){return hx(P[b]||PAL[b]||'#7EB8D4');};
  /* a root is its seat, on this same ground. Both pictures drew ROOTCOL, the
     Dark values, and on Glass white's paper a selected domain's mark measured
     1.77 to 1 against a 3 to 1 floor. Lumen draws as it shipped. */
- M.root=function(rn){return S.theme==='lumen'?hx(ROOTCOL[rn]):M.seat(ROOTSEAT[rn]);};
+ M.root=function(rn){return M.seat(ROOTSEAT[rn]);};
  /* THE SHADOW'S OWN COLOUR, for DQ where it shares the core with coherence.
     The Root washed 45 percent toward slate, which is nodeCol's grammar for a
     light charge and on Dark lands exactly on CE's #B9757B: weight, and not the
@@ -389,7 +389,7 @@ function frMount(host,W_,H_,r){
  /* nodeCol from ui/component.js, keyed on the same ground: a light address
     is its seat washed toward slate and takes its full hue as charge comes up */
  M.nodeCol=function(b,sq){var base=M.seat(b),ld=clamp(sq/10,0,1);
-  return mixc(mixc(base,M.light?(COOL()?[229,234,240]:[238,236,230]):[150,160,180],.74),base,Math.pow(ld,.55));};
+  return mixc(mixc(base,M.light?[238,241,242]:[150,160,180],.74),base,Math.pow(ld,.55));};
  var pad=FVIEW==='frames'?0:8,w={x0:pad,y0:pad,x1:W_-pad,y1:H_-pad};
  w.cx=(w.x0+w.x1)/2;w.cy=(w.y0+w.y1)/2;w.a=(w.x1-w.x0)/2;w.b=(w.y1-w.y0)/2;
  M.win=w;
@@ -494,8 +494,7 @@ function glowCss(r){
   return 'radial-gradient(circle at '+q[0]+'% '+q[1]+'%,rgba('+c[0]+','+c[1]+','+c[2]+','+a.toFixed(3)
    +') 0,rgba('+c[0]+','+c[1]+','+c[2]+',0) '+Math.round(46+dens*20)+'%)';}).join(',');}
 function glowApply(r){
- var b=document.body, off=b.classList.contains('punch')||b.classList.contains('flat');
- var css=off?'':glowCss(r);
+ var css=glowCss(r);
  var stage=document.querySelector('.stage'), cone=document.getElementById('cone'), emap=document.getElementById('emap');
  if(stage)stage.style.backgroundImage=(css&&S.tab===TAB.FIELD&&FVIEW==='wheel')?css:'';
  if(cone)cone.style.backgroundImage=css;

@@ -461,9 +461,7 @@ function accProfDelete(id){
 
 /* ---------- 4.2 display ---------- */
 function accDisplay(){
- var h=accGroup('Lighting',
-   '<div class="seg ac-seg" id="acthemes"></div>');
- h+=accGroup('Screen','<div class="dens-list" id="acdens"></div>');
+ var h=accGroup('Screen','<div class="dens-list" id="acdens"></div>');
  h+=accGroup('Motion',
    accTog('Quiet','acquiet',!!(CURP&&CURP.ui&&CURP.ui.quiet),
     'no background wash, no breathing, no motion on arrival'));
@@ -830,12 +828,6 @@ function accWire(){
     +'aria-pressed="'+(x[0]===now)+'"><b>'+esc(x[1])+'</b><em>'+esc(x[2])+'</em></button>';}).join('');
   d.querySelectorAll('[data-acd]').forEach(function(b){
    b.onclick=function(){densSet(b.getAttribute('data-acd')); renderAccount();};});}
- var th=$('acthemes');
- if(th){th.innerHTML=LIGHTINGS.map(function(t){
-   return '<button type="button" data-act="'+t[0]+'" aria-pressed="'+(S.theme===t[0])+'">'
-    +esc(t[1])+'</button>';}).join('');
-  th.querySelectorAll('[data-act]').forEach(function(b){
-   b.onclick=function(){setLighting(b.getAttribute('data-act')); renderAccount();};});}
  var q=$('acquiet');
  if(q)q.onclick=function(){uiSet('quiet',!(CURP.ui&&CURP.ui.quiet)); renderAccount();};
  /* turned on, it plays the commonest one at once, so the person hears what
