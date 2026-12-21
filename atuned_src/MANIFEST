@@ -139,6 +139,8 @@ ui/imprints.js
 ui/storyui.js
 ui/srcnod.js
 ui/stdash.js
+ui/jricons.js
+ui/journal3.js
 ui/summary.js
 ui/daily.js
 ui/analytics.js

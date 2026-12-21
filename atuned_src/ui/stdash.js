@@ -78,29 +78,17 @@ function stBright(share,recurN){
  var s=Math.max(0,Math.min(1,share||0)), r=Math.max(0,Math.min(1,(recurN||0)/5));
  return Math.max(0,Math.min(1,s*0.65+r*0.35));}
 function stPillRow(id,items){
- var sorted=items.slice().sort(function(a,b){return (b.v||0)-(a.v||0);});
- return '<div class="st-pl-row" id="'+id+'">'+sorted.map(function(it){
-   var br=Math.max(0,Math.min(1,it.str!=null?it.str:((it.v||0)>0?1:0)));
-   return '<button type="button" class="st-pl" data-seat="'+esc(it.b||it.k||'')+'" data-stdrill="'+esc((it.k||'')+'|'+(it.b||''))+'" style="--c:'+it.c+';--b:'+br.toFixed(3)+'" '
-    +'aria-label="'+esc(it.title)+'" title="'+esc(it.title)+'">'
-    +(it.ic?'<svg viewBox="0 0 24 24" aria-hidden="true">'+it.ic+'</svg>':'')
-    +'</button>';}).join('')
+ /* JOURNAL ROUND 3 (rule 284): a tile is the Field's mark, the word under it and, on its lower right, how many
+    captures it is in (ui/journal3.js, j3Count). A thing in no capture rests dim and shows no pill. The rows
+    keep the engine's own order, which is what puts the three positive gates over the three negative ones. */
+ return '<div class="st-pl-row j3g j3g'+items.length+'" id="'+id+'">'+items.map(function(it){
+   var n=it.n!=null?it.n:(it.ck&&typeof j3Count==='function'?j3Count(it.ck[0],it.ck[1]):0), lab=it.lab||it.b||it.k||'';
+   var ic=(typeof JR3_IC!=='undefined'&&JR3_IC[lab])?(typeof j3Ic==='function'?(it.k==='psy'?'<span class="j3-dk big">'+j3Ic(lab,18)+'</span>':j3Ic(lab,26)):''):(it.ic?'<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" style="--c:'+it.c+'">'+it.ic+'</svg>':'');
+   var tt=it.title+(n>0&&it.ck?'. In '+n+' of what you wrote.':'');
+   return '<button type="button" class="st-pl j3t'+(n>0?'':' dim')+'" data-seat="'+esc(it.b||it.k||'')+'" data-stdrill="'+esc((it.k||'')+'|'+(it.b||''))+'" style="--c:'+it.c+'" '
+    +'aria-label="'+esc(tt)+'" title="'+esc(tt)+'">'
+    +'<span class="ico">'+ic+(n>0?'<i class="cp">'+n+'</i>':'')+'</span><span class="j3-lb">'+esc(lab)+'</span></button>';}).join('')
   +'</div>';}
-/* THE ONE LISTENER FOR ALL FOUR ROWS. Energy and Emotions open a real card
-   this product already has (a seat, ui/analytics.js anaSeatCard; a child
-   feeling, which that file's own anaCard answers under its "axis" kind,
-   anaAxisCard), through anaGo, the one door every other bubble in this
-   product already walks through, so the trail, the crumbs and the close
-   control behave exactly as they do from Analytics. Patterns and Psyche
-   Stack have no existing card for "every word handed down as parental" or
-   "every saboteur running", so their own two openers below build the card
-   and hand it to rdShell directly, the same direct call mapshelf.js and
-   other callers already make for a drill with no anaCard kind of its own. */
-/* THE ACCENT BAR IS GONE, 9 November, the same night it shipped. His words
-   on seeing it: "I don't like that rainbow bar. Get rid of that... just
-   get rid of it." stAccent used to hand each section a gradient style
-   attribute (--ac); every call site below now passes nothing and the CSS
-   rule that painted it is gone from shell/head.html. */
 addEventListener('click',function(e){
  var t=e.target&&e.target.closest?e.target.closest('#stleft [data-stdrill]'):null;
  if(!t)return;
@@ -165,7 +153,7 @@ function stDashLeft(){
     still show; only a number or a share never does. */
  o+=stPillRow('st-energy-ls',BANDS.map(function(b){
    var raw=p?(p.bands[B2K[b]]||0):0, v=p?Math.min(10,raw/3):0, f=p?fmtPct('atom',v):PCT_DASH, rn=p?(rec[B2K[b]]||0):0;
-   return {v:v,b:b,c:seatCol(b),k:'seat',ic:SEATGLYPH[b]||SEATGLYPH._,str:p?stBright(v/10,rn):0,
+   return {v:v,b:b,lab:b,ck:['seat',b],c:seatCol(b),k:'seat',ic:SEATGLYPH[b]||SEATGLYPH._,str:p?stBright(v/10,rn):0,
      title:p?(b+(f!==PCT_DASH?', '+f+' from this story':', nothing from this story')
       +(rn?', back '+rn+' time'+(rn===1?'':'s')+' before':'')):(b+', nothing read yet')};}));
  o+='</section>';
@@ -201,7 +189,9 @@ function stDashLeft(){
     Both functions stay defined, reachable, in case a later screen
     still wants either shape; only this call and the pairing wrapper
     around it are cut. */
+ J3_CNT=null;
  h.innerHTML=o;
+ if(typeof j3RailDress==='function')j3RailDress(h);
  if(typeof stImpDetMount==='function')stImpDetMount();}
 
 /* CHILD EMOTIONS, THE SAME NINE, READ OFF THIS STORY, 8 November. Round
@@ -235,7 +225,7 @@ function stDashChildEmotions(p){
     nothing is printed as a count or a share. */
  o+=stPillRow('st-childem-ls',CHILD.map(function(c){
   var n=p?(byChild[c.nm]||0):0, rn=p?(rec[B2K[c.seat]]||0):0;
-  return {v:n,b:c.nm,c:seatCol(c.seat),k:'axis',ic:'<path d="'+c.ic+'"/>',str:p?stBright(n/4,rn):0,
+  return {v:n,b:c.nm,lab:c.nm,ck:['emo',c.nm],c:seatCol(c.seat),k:'axis',ic:'<path d="'+c.ic+'"/>',str:p?stBright(n/4,rn):0,
     title:p?(c.nm+(n>0?', '+n+' word'+(n===1?'':'s')+' from this story':', nothing from this story')
      +(rn?', its point back '+rn+' time'+(rn===1?'':'s')+' before':'')):(c.nm+', nothing read yet')};}));
  o+='</section>';
@@ -296,7 +286,7 @@ function stDashPatterns(){
  var unread=!r||r.unread;
  o+=stPillRow('st-patterns-ls',CAT.map(function(c){
    var v=unread?0:n[c[0]], rn=unread?0:(rec[B2K[c[3]]]||0);
-   return {v:v,b:c[0],c:c[2],k:'pat',ic:PATIC[c[0]],str:unread?0:stBright(Math.min(1,v/4),rn),
+   return {v:v,b:c[0],lab:c[1],ck:['pat',c[0]],c:c[2],k:'pat',ic:PATIC[c[0]],str:unread?0:stBright(Math.min(1,v/4),rn),
      title:unread?(c[1]+', nothing recorded yet'):(c[1]+(v>0?', '+v+' word'+(v===1?'':'s')+' handed down on this record':', nothing handed down on this record')
       +(rn?', its point back '+rn+' time'+(rn===1?'':'s')+' before':''))};}));
  o+='</section>';
@@ -374,7 +364,7 @@ function stDashIntegrity(p){
     UNLIT, NOT TEXT, WITH NO STORY, 13 November: same rule as Energy. */
  o+=stPillRow('st-integrity-ls',SI.map(function(l){
    var x=by[l.nm], v=x?x.score:0, rn=p?(rec[B2K[l.b]]||0):0;
-   return {v:v,b:l.nm,c:seatCol(l.b),k:'law',ic:'<path d="'+l.ic+'"/>',str:p?stBright(v/10,rn):0,
+   return {v:v,b:l.nm,lab:l.nm,ck:['law',l.nm],c:seatCol(l.b),k:'law',ic:'<path d="'+l.ic+'"/>',str:p?stBright(v/10,rn):0,
      title:p?(l.nm+(x?', '+fmtPct('law',v)+' from this story':', nothing from this story')
       +(rn?', its point back '+rn+' time'+(rn===1?'':'s')+' before':'')):(l.nm+', nothing read yet')};}));
  o+='</section>';
@@ -419,7 +409,7 @@ function stDashVerp(p){
  var mix=(typeof VERPMIX!=='undefined')?VERPMIX:{};
  o+=stPillRow('st-verp-ls',VERP.map(function(v){
    var n=p?(s.hits[v.k]||0):0, rn=p?(mix[v.k]||0):0;
-   return {v:n,b:v.k,c:v.side==='higher'?seatCol('Heart'):seatCol('Root'),k:'verp',ic:'<path d="'+GATEGLYPH[v.k]+'"/>',
+   return {v:n,b:v.k,lab:v.nm,ck:['gate',v.k],c:v.side==='higher'?seatCol('Heart'):seatCol('Root'),k:'verp',ic:'<path d="'+GATEGLYPH[v.k]+'"/>',
      str:p?stBright(Math.min(1,n/4),rn):0,
      title:p?(v.nm+(n>0?', '+n+' word'+(n===1?'':'s')+' from this story':', nothing from this story')
       +(rn?', run '+rn+' time'+(rn===1?'':'s')+' on your record':'')):(v.nm+', nothing read yet')};}));
@@ -498,7 +488,7 @@ function stDashPsycheStack(){
     it. The meaning follows the count, the same sentence the card prints. */
  o+=stPillRow('st-psyche-ls',KIND.map(function(k){
    var n=r.unread?0:(k[2]||[]).length, mean=stPsyMean(k[0]);
-   return {v:n,b:k[0],c:TIER[k[0]],k:'psy',ic:'<path d="'+CHAINGLYPH[k[0]]+'"/>',str:r.unread?0:Math.min(1,n/4),
+   return {v:n,b:k[0],lab:k[1],n:n,c:TIER[k[0]],k:'psy',ic:'<path d="'+CHAINGLYPH[k[0]]+'"/>',str:r.unread?0:Math.min(1,n/4),
      title:r.unread?(k[1]+', nothing recorded yet'):(k[1]+(n>0?', '+n+' running':', nothing running')+'.'+(mean?' '+mean:''))};}));
  o+='</section>';
  return o;}

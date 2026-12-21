@@ -879,8 +879,11 @@ async function gate(browser,file,ok){
  /* the Journal's door reads Story since 4 December, and Journal itself,
     its Full view on the bar, is held to what the Story pass holds of Full */
  const wrong=every.filter(e=>e.nm==='Story'
-  ?(e.col||!e.full||!e.full.col||e.full.first!=='you'||e.full.rungs!==0||!e.full.sum)
-  :e.nm==='Journal'?(!e.col||e.first!=='you'||e.rungs!==0||!e.sum)
+  ?(e.col||!e.full||!e.full.col||e.full.first==='you'||e.full.rungs!==0) /* OVERRIDDEN 21 December, Journal round 3: Story's Full view is the Journal (STV.dash), the imprints plate, no Insight (rules 261, 284) */
+  /* OVERRIDDEN 21 December, the Journal round 3 (rules 261 and 284, the approved comp): "No Insight panel. The imprints sit
+     on the Insight plate." The column is drawn and its plate is the imprints (#j3host); Insight is not shown in it and there
+     is no Chain. tests/journal3.js J4 holds the plate itself. What follows is the 29 November reading it replaced. */
+  :e.nm==='Journal'?(!e.col||e.youShown||e.first==='you'||e.rungs!==0)
   /* OVERRIDDEN 11 December: the right rail is Insight alone on the Avatar,
      his words, so Insight is first there too. What follows is the 6
      December ruling it replaced, kept for the record.
