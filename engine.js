@@ -49443,6 +49443,10 @@ function archSeedApply(p,vals){
   .sort(function(a,b){return vals[b]-vals[a];})
   .slice(0,4);
  p.soul.arcs=order;
+ /* the names saved beside the pick win over its indices when the record loads
+    (soulByName, engine/schema.js), so a record that already carries them kept
+    its old pick and the self report moved nothing. The names follow the pick. */
+ if(Array.isArray(p.soul.arcNm))p.soul.arcNm=order.map(function(i){return (ARCH[i]&&ARCH[i].nm)||null;});
  p.archSeed={at:new Date().toISOString(), vals:vals.slice(), order:order.slice()};
  return p.archSeed;}
 
@@ -49453,7 +49457,8 @@ function archSeedApply(p,vals){
    show only and is not written. */
 function archSeedClear(p){
  if(!p||(typeof showOnly==='function'&&showOnly(p)))return p;
- if(p.archSeed&&p.soul&&archSeedEmpty(p))p.soul.arcs=[0,1];
+ if(p.archSeed&&p.soul&&archSeedEmpty(p)){p.soul.arcs=[0,1];
+  if(Array.isArray(p.soul.arcNm))p.soul.arcNm=[0,1].map(function(i){return (ARCH[i]&&ARCH[i].nm)||null;});}
  if(p)p.archSeed=null;
  return p;}
 
