@@ -90,6 +90,9 @@ function authKeep(s){
     Do not carry it into sign-in, sign-out or a replacement session. */
  if(changed&&typeof srcChangeHistory==='function')srcChangeHistory(null);
  if(typeof studioScopeSync==='function')studioScopeSync();
+ /* the bar's own entry reads the address while the record has no name
+    (pselOwnName), so it is rewritten whenever the session changes hands */
+ if(changed&&typeof pselOwnSync==='function')pselOwnSync();
  if(typeof STORE_BOUND==='undefined'||!STORE_BOUND)return false;
  var txt=s?JSON.stringify(s):'';
  try{ STORE.set(AUTH_KEY,txt); return STORE.get(AUTH_KEY)===txt; }catch(e){ return false; }}
@@ -1108,6 +1111,9 @@ function authCheck(){
     else happens, so a reload never replays it */
  var back=authBillingBack();
  var s=authSession();
+ /* a held session names the chip before the server answers, so an offline
+    open and a slow answer both read the person and not the word Profile */
+ if(s&&typeof pselOwnSync==='function')pselOwnSync();
  if(!s){
   /* a browser that would not hold the session has lost it across the trip to
      Stripe, and the payment still happened, so it says where the plan is */
@@ -1197,22 +1203,42 @@ function authPlanCheckout(tier,test){
    Taken off the address at load, the way reset= is above, so a reload or a
    shared address never opens a second checkout. The hash is matched whole,
    so #r= and #prac= links never come near it. */
-var AUTH_PAYTEST=false;
+/* 21 DECEMBER, "it did not work", and two real cases were swallowed. Opened
+   signed OUT, the hash was taken off at load and the request dropped for want
+   of a session, so a sign in afterwards did nothing; it now stays armed in page
+   memory and in this tab's sessionStorage (source.paytest, so a reload while
+   still signed out keeps it and a closed tab loses it) until it fires or is
+   refused, and authPlanRead fires it once the server has said yes to a session,
+   which covers a sign in made in this tab. And a 403 was silent, so an account
+   the server refuses could not tell why nothing happened: it says one line now,
+   with the email. That overrides the silence above for the 403 only, because
+   the hash is the secret and he was blocked; it is the team's pick, open to
+   correction (DECISIONS.md). Nothing is ever drawn without the hash. */
+var AUTH_PAYTEST=false, AUTH_PAYTEST_KEY='source.paytest';
+function authPayTestMark(on){
+ try{ if(on)sessionStorage.setItem(AUTH_PAYTEST_KEY,'1'); else sessionStorage.removeItem(AUTH_PAYTEST_KEY); }
+ catch(e){} }
 function authPayTestTake(){
  try{
   if(String(location.hash||'')!=='#paytest')return false;
   history.replaceState(history.state,'',location.pathname+location.search); }
  catch(e){ return false; }
+ authPayTestMark(true);
  return true;}
+/* the arming a reload of a still signed out tab carries over, read at load only */
+function authPayTestKept(){
+ try{ return sessionStorage.getItem(AUTH_PAYTEST_KEY)==='1'; }catch(e){ return false; }}
 function authPayTestGo(){
  if(!AUTH_PAYTEST)return;
- AUTH_PAYTEST=false;
- if(!authSession())return;
+ var s=authSession();
+ if(!s)return;
+ AUTH_PAYTEST=false; authPayTestMark(false);
  authPlanCheckout('one',true).then(function(r){
-  if(!r.ok){ if(r.status!==403)status(r.say,'fail'); return; }
+  if(!r.ok){
+   status(r.status===403?'The 50 cent test is not open for '+s.email+'.':r.say,'fail'); return; }
   try{ location.href=r.url; }
   catch(e){ status('Could not open the checkout page. Nothing has changed.','fail'); }});}
-AUTH_PAYTEST=authPayTestTake();
+AUTH_PAYTEST=authPayTestTake()||authPayTestKept();
 /* THE OWNER'S ROUTE, atuned.html#mvpa, 21 December (quiz v3 slice 0c). Same
    pattern as #paytest above and the same silence: nothing is drawn, no line is
    said, so tests/nocaption.js has nothing to read. Signed in as the owner the
@@ -1309,8 +1335,9 @@ function authVoiceText(text){
     keeps the name. Taking this strip out is a separate ruling, his. */
  var who=srcModelWho(typeof CURP!=='undefined'?CURP:null,null);
  return srcVoiceStrip(String(text==null?'':text),who).text;}
-/* A SPOKEN REPLY THAT IS NOT BACK IN SIX SECONDS HAS FAILED, 21 December
-   (TALKFIX step 1.8). A live turn's synthesis waited the general fifteen
+/* A SPOKEN REPLY THAT IS NOT BACK IN NINE SECONDS HAS FAILED, 21 December
+   (TALKFIX step 1.8; the six seconds first written here became nine, and
+   the number below is the one that rules). A live turn's synthesis waited the general fifteen
    (AUTH_WAIT_MS) before the device's own line could be heard, so one slow
    voice request was fifteen seconds of a person talking to nothing. The
    talk path passes this; Release and every other caller still pass none and
@@ -1436,9 +1463,11 @@ function authVoiceStream(text,style,voice,signal){
    (reboot-os src/talk.js talkClaimsRead), handed on as it came: the list of
    words it may be is srcModelFail's (engine/srcmodel.js), which drops any
    other, so there is one check of it and not two. */
-/* THE WRITTEN REPLY'S WAIT, 3500 ms from 6500, 21 December (TALKFIX step
-   1.8). Past it the device's own warm line is heard instead, so a reply that
-   is not back in three and a half seconds is not worth the silence it costs
+/* THE WRITTEN REPLY'S WAIT, 9500 ms, 21 December (TALKFIX step 1.8 cut it to
+   3500 from 6500 and it was then raised to the number below, which rules; this
+   comment said three and a half seconds for longer than that was true). Past it
+   the device's own warm line is heard instead, so a reply that is not back in
+   nine and a half seconds is not worth the silence it costs
    (the server's own cut is shorter still, reboot-os talk). */
 var AUTH_TALK_WAIT_MS=9500;
 function authTalkState(){
@@ -1704,6 +1733,8 @@ function authPlanRead(){
   }
   if(!r.ok||!r.body)return {ok:false, took:'unread', status:r.status};
   authMvpaGo(r.body);
+  /* a sign in made after the link was opened: the server has just said yes */
+  authPayTestGo();
   var took=authPlanTake(r.body.billing);
   authPlanArm();
   return {ok:true, took:took};});}

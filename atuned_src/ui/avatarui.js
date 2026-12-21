@@ -2944,7 +2944,16 @@ function avsSumHTML(st){
  var head='<div class="ins-kl avs-kl" style="--c:'+col+'">'+avSvg(ic)+'<span>'+esc(pg?pg.nm:'Running')+'</span></div>'+avHzHTML()
   +'<div class="ins-id avs-id" style="--c:'+col+'"><span class="ins-idt"><span class="ins-nm avs-nm">'+esc(nm)+'</span></span></div>';
  /* NOTHING TO READ SAYS SO. An empty #insrd on screen is the hollow rail host tools/monitor.js fails on, and a blank plate says nothing to a person with no reading yet; "not read yet" is the words the rest of this file uses for that state (avx-emb, the tension row). */
- if(!pg)return head+'<div class="ins-rd avs-rd" id="insrd"><p class="ins-p avs-p">'+(rd.pages.length||!st.r||!st.r.unread?'Nothing to read here yet.':'Not read yet.')+'</p></div>';
+ /* AN UNREAD AVATAR NAMES WHAT PUTS A READING IN, 21 December. The owner
+    signed in for the first time, before any quiz, and this plate said "Not
+    read yet." over a figure with nothing under it: the one door that fills
+    it, the CQ questions, was only the pill on the left rail. The same press
+    sits under the line now, as the rail's own Refine CQ and in its words,
+    and its meaning is on hover (data-tip), not printed. */
+ var unread=!rd.pages.length&&!!st.r&&!!st.r.unread;
+ if(!pg)return head+'<div class="ins-rd avs-rd" id="insrd"><p class="ins-p avs-p">'+(unread?'Not read yet.':'Nothing to read here yet.')+'</p>'
+  +(unread?'<p class="ins-p avs-p"><button type="button" class="btn pri" data-avdoor="questions" data-tip-k="Refine CQ" data-tip="Questions that refine your coherence.">Refine CQ</button></p>':'')
+  +'</div>';
  if(pg.title)head=head.replace('>'+esc(nm)+'</span></span>','>'+esc(pg.title)+'</span></span>');
  var body=pg.paras.map(function(t,i){var d=pg.day&&pg.day[i];
   return '<p class="ins-p avs-p"'+(d?' data-day="'+d.k+'" data-src="'+esc(d.src)+'"':'')+'>'+t+'</p>';}).join('');
@@ -2965,6 +2974,9 @@ function avsPanePaint(){
  host.innerHTML=avsSumHTML(st);
  host.querySelectorAll('[data-avspg]').forEach(function(b){b.onclick=function(){AVS.pg=+b.dataset.avspg; avsPanePaint();};});
  host.querySelectorAll('[data-avcard]').forEach(function(b){b.onclick=function(){avsCardOpen(+b.dataset.avcard);};});
+ /* the same press as the left rail's Refine CQ tile (avRailClick) */
+ host.querySelectorAll('[data-avdoor]').forEach(function(b){b.onclick=function(){
+  AV.sub='becoming'; AV.face='iq'; AV.drill=null; renderAvatar();};});
  avsMore();
  avqRing(st);
  return true;}

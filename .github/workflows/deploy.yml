@@ -729,6 +729,7 @@ jobs:
           - { gate: copy, timeout: 20, command: node tests/copy.js }
           - { gate: reset, timeout: 20, command: node tests/reset.js }
           - { gate: landing, timeout: 20, command: node tests/landing.js }
+          - { gate: paytest, timeout: 20, command: node tests/paytest.js }
           - { gate: quit, timeout: 20, command: node tests/quit.js }
           - { gate: sync, timeout: 20, command: node tests/sync.js }
           - { gate: sniffpage, timeout: 20, command: node tests/sniffpage.js }
@@ -882,6 +883,9 @@ jobs:
           # ADDED 21 December: the harmonic tones sustained, soft, two ears 4 Hz apart,
           # no pulse and no modulation node, the pulse kept as a setting. Nightly.
           - { gate: harmbloom, timeout: 20, command: node tests/harmbloom.js }
+          # ADDED 21 December: the top bar chip names a signed in person (record name,
+          # else the address's first word) and an unread Avatar carries its CQ door.
+          - { gate: profchip, timeout: 20, command: node tests/profchip.js }
           # ADDED 18 December, the Talk test panel (ui/talktest.js): the profile
           # menu's row, the three buttons against a stand-in Worker, the reply
           # shown and handed to speakStudio, at 1600 and 390. Nightly.

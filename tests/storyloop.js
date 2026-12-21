@@ -179,6 +179,22 @@ const dock = p => p.evaluate(() => { const e = document.getElementById('status')
   ok(p.bodies.some(b => typeof b.hint === 'string' && b.hint.length > 0), '2 and it was passed in the model request: ' + JSON.stringify(p.bodies.map(b => b.hint)));
   ok(!p.errs.length, 'no page errors: ' + p.errs.join(' | '));
   await p.cx.close();
+  /* 21 December, the owner's rule is that the model answers every normal turn, and a long paragraph was
+     seen answered by the device's own line. A real, ordinary 60 word story, the stubbed model: the
+     request must leave and the model's line must be the one shown. */
+  g('a long paragraph still goes to the model');
+  const LONG = 'So yesterday my boss called me into his office again and went through my report line by line, and he said it was fine but not good enough, the same way my dad used to go through my homework when I was a kid, and I just sat there nodding with my chest tight and my hands shaking, and then I went home and could not eat, and I keep thinking I will never be good enough for anyone.';
+  const words = LONG.split(/\s+/).length;
+  const p2 = await open(browser, { reply: { status: 200, body: mk } });
+  await press(p2); await p2.waitForTimeout(300);
+  ok(await ready(p2), 'long: the recording is live');
+  ok(await say(p2, LONG), 'long: the person tells a ' + words + ' word story, ' + LONG.length + ' characters');
+  await p2.waitForFunction(() => !SRC_CHAT.some(r => r.mp), null, { timeout: 12000 }).catch(() => {});
+  await p2.waitForTimeout(500);
+  const why = await p2.evaluate(() => { const r = SRC_CHAT.filter(x => x.w === 'src').pop() || {}; return { q: r.q, mq: r.mq || '', mp: !!r.mp, reasons: (typeof SRC_MODEL !== 'undefined' && SRC_MODEL.reasons) || null }; });
+  ok(p2.bodies.length > 0, 'long: the request left for the model: ' + JSON.stringify(why));
+  ok(why.mq === REPLY, 'long: and the model\'s line is the one shown: ' + JSON.stringify(why.q));
+  await p2.cx.close();
   await browser.close();
   console.log('\n===== ' + (n - fails.length) + ' passed, ' + fails.length + ' failed =====');
   if (fails.length) { fails.forEach(f => console.log('  FAIL  ' + f)); process.exit(1); }
