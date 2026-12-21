@@ -5408,3 +5408,10 @@ private repo with its spending limit.
 - **Merge path.** Auto-merge is switched on for the repo (his checkbox, 21 December). A train gets auto-merge after its checks are queued, and the seats stop waiting on the live stamp between merges.
 - **Save it for beta (typed, 21 December, read by the team as the Field's Frames and Dial masks band and the mask names at 1600 wide).** The Masks button on the Field rail now draws the ring and fills the Insight panel on the Wheel (branch claude/mask-button-1). The Frames and Dial views still have no masks band, and the names on the ring do not show at 1600. Both wait for beta. If he meant something else by "it", he corrects this line.
 - **Start warm and friendly (typed, 21 December).** The warm friend talk fix, wave 1 of `TALKFIX_PLAN.md`, is the next build and is the last item of this thread. What comes after it is his call, not the thread's.
+
+## 21 December: the crisis door goes to beta, and is not raised again before February
+
+- **Typed, 21 December:** "Remove it to beta. I don't care. I don't hear about it again. If I hear about this safety check thing before February, I'm going to be fucking livid. So I won't talk about it again."
+- **What it replaces:** the 20 and 21 December "Reach someone now" ruling ("Keep it") is OVERRIDDEN as to timing. The door (top bar button, sheet, inline card after a safety line, profile menu row) is not built before beta.
+- **What this means for the seats:** do not build it, mock it, ask about it or list it as a gap in any report before February. The mock-up files and the plan stay as they are for beta. The existing safety line in the Talk path (`srcVetLine` and the safety wording) is unchanged and is not part of this.
+- **Quiz and sign-in (spoken, 21 December, read by the team):** after the quiz a person sees their CQ as a score and a plain summary, never the laws, and is invited to sign up for the next stage. The laws come after sign in. Checked by audit, branch `claude/quiz-flow-1`.
