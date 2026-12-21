@@ -38,7 +38,7 @@
    Wisdom school's) works the same with no second wiring.
 
    THE CHAIN. One line, parent above child: the domain, archetype and mask
-   in one row of symbols (irChip, below says why), then super complex, hyper
+   as rungs with no weight (they hold none), then super complex, hyper
    complex, complex, saboteur and the address. Read off
    the graph every trace surface reads (tsCurrentGraph, the same
    traceFromRecord chGraph builds the Character page's trace card from,
@@ -247,7 +247,7 @@ function irChainHtml(r){
   return lk&&typeof lockPanelHtml==='function'?irChainHd()+lockPanelHtml(lk,{brief:true}):'';}
  var L=stkLineage(sel,r), selKey=sel?(sel.kind==='addr'?'addr:'+sel.i:sel.kind+':'+sel.nm):'';
  var line=tsChainLine(g,'pattern:'+i0,irPick(r,L,g));
- var rungs=[irRung('pattern',i0,BY[i0].k,r,selKey)], above=[], locked='';
+ var rungs=[irRung('pattern',i0,BY[i0].k,r,selKey)], locked='';
  for(var j=0;j<line.length;j++){
   var pt=line[j].pt, k=IR_KIND[pt.type];
   /* a level the plan cannot see ends the line there, and the chain never
@@ -258,28 +258,15 @@ function irChainHtml(r){
      same one the stack drew (lockPanelHtml, ui/lock.js). */
   if(k&&typeof lockSees==='function'&&!lockSees(k)){locked=k; break;}
   var label=(pt.card&&pt.card.label!=null)?String(pt.card.label):String(pt.id);
-  if(IR_ABOVE.indexOf(pt.type)>=0)above.push(irChip(pt.type,label,r));
-  else if(pt.type!=='character')rungs.push(irRung(pt.type,pt.id,label,r,selKey));}
+  /* CHANGED 21 December, owner report: Insight chain and liquid dots. The domain, the archetype and the mask were drawn as
+     chips in one flex row (irChip); that li carried the Chain's row class, so the comp's grid (36 disc, kind over name,
+     weight column) took the three chips for its cells and "Dissolution" broke one letter a line down a 0 wide column.
+     They are rungs now, the same row as every other level: disc, kind over name, and no weight, because none is held. */
+  if(pt.type!=='character')rungs.push(irRung(pt.type,pt.id,label,r,selKey));}
  return irChainHd()
   +(locked&&typeof lockPanelHtml==='function'?lockPanelHtml(locked,{brief:true}):'')
   +'<ol class="ich" aria-label="Chain, parent first">'
-  +(above.length?'<li class="ich-r ich-up">'+above.reverse().join('')+'</li>':'')
   +rungs.reverse().join('')+'</ol>';}
-/* ABOVE THE PATTERNS, ONE ROW OF SYMBOLS. The domain, the archetype and the
-   mask are each one name and press nowhere, so they stand side by side in
-   one row, parent at the left, the symbol and the name, the kind on hover
-   and tap: symbol first, his 16 November ruling. Nine rows a tap tall put
-   the stack 867 pixels under the reading, measured, past the 800 the
-   Insight gate holds so the stack stays a short scroll away; this row, and
-   leaving out the character rung, which is you on every chain and says
-   nothing a line can tell apart, bring it back under. */
-var IR_ABOVE=['domain','archetype','mask'];
-function irChip(type,label,r){
- var word=IR_WORD[type], col=type==='mask'?insColFor({kind:'mask',nm:label},r)
-  :type==='archetype'?insColFor({kind:'arch',nm:label},r):'var(--accent)';
- return '<span class="ich-c" style="--c:'+col+'"'+(unpAttr(word,null,label+', '+word)||' tabindex="0"')
-  +' aria-label="'+esc(label+', '+word)+'"><span class="ich-g" aria-hidden="true">'+svgI('<path d="'+INS_PLAINGLYPH+'"/>')+'</span>'
-  +'<span class="ich-nm">'+esc(label)+'</span></span>';}
 /* RELEASE AT THE FOOT OF THE CHAIN, AND THE PAGER UNDER IT, 30 November (THE
    DISPLAY, ui/insightui.js). Release stood inside the reading, under its
    dots, mid panel; it is the last thing the Chain leads to now, the address
