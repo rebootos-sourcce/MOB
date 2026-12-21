@@ -269,6 +269,57 @@ const near=(a,b,t)=>Math.abs(a-b)<=t;
   ok(E.body.gone.every(t=>t==='undefined'),'EN1: BMOVL has no ebody, aura or torus key, the AV_LAYERS keys are the only home, '+JSON.stringify(E.body.gone));
   ok(errs.length===0,'EN1: no page error, '+errs.join(' | '));
   await ctx.close();}
+
+ /* ============================================================
+    BLOCK 5, ITEM TR1 (R14): THE TORUS IS GENERATED FROM THE SAME SEAT STATE AS THE AURA BANDS. 1920 by 1080, Sofia, full sight.
+    torusSeatMod(tor, shares) is separate from torusField: the return wall at each seat swings by (.90 + .10 x seat power)
+    and the seat's tracers burn at (.14 + .48 x share of openness); a seat with no share has no tracer; no left and right.
+    The painter asks it every frame (found by replacing it in the page and watching the wall move, not by its definition).
+    ============================================================ */
+ {console.log('\n=== block 5, TR1, 1920 by 1080 ===');
+  const ctx=await b.newContext({viewport:{width:1920,height:1080}});
+  await ctx.addInitScript(require('./seed.js').FULL_SIGHT);
+  const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(String(e.message)));
+  await p.goto('file://'+FILE+'?dev=1'); await booted(p); await wait(300);
+  const T=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)), o={};
+   o.names=[typeof torusSeatMod,typeof torusField,typeof bandShares];
+   /* two profiles that differ in one seat (Heart) only */
+   const base=[.05,.05,.05,.05,.05,.05,.05], weak=base.slice(); ig=[.8,.8,.8,.8,.8,.8,.8]; weak[3]=.45;
+   const tf=m=>torusField(m,ig), A=tf(base), B=tf(weak);
+   const mA=torusSeatMod(A,bandShares(base)), mB=torusSeatMod(B,bandShares(weak));
+   o.ret=[mA.ret,mB.ret]; o.tr=[mA.tracer,mB.tracer]; o.s=[A.s,B.s];
+   o.unk=torusSeatMod(A,bandShares([.1,.1,null,.1,.1,.1,.1])).tracer;
+   o.same=JSON.stringify(torusField(base,ig))===JSON.stringify(A);
+   loadP(1); AV.sub='becoming'; AV.whole=true; AV.seat=null; AV.face='story'; AV.railOpen={}; AV.sig='';
+   setTab(TAB.INTAKE); renderAvatar(); await w(1800);
+   const sc=AVF.sc; o.sc=!!sc;
+   if(sc&&sc.ss){const ss=sc.ss, want=torusSeatMod(ss.tor,bandShares(ss.mean));
+    o.live={ret:ss.mod.ret,want:want.ret,tr:ss.mod.tracer,wantTr:want.tracer,shares:bandShares(ss.mean).share};
+    const mid=()=>{const H=sc.HT;return H.m0[68];};
+    o.m0a=Array.prototype.slice.call(sc.HT.m0);
+    /* replace torusSeatMod in the page with a wall at half: the painter must move it, and put back it must return */
+    const real=window.torusSeatMod; window.torusSeatMod=function(t,s){const r=real(t,s);return {ret:r.ret.map(()=>.5),tracer:r.tracer};};
+    await w(500); o.m0b=Array.prototype.slice.call(sc.HT.m0);
+    window.torusSeatMod=real; await w(500); o.m0c=Array.prototype.slice.call(sc.HT.m0);}
+   o.torusOn=!!(AVF.sc&&AVF.sc.ov&&AVF.sc.ov.torus);
+   return o;});
+  const near1=(a,b)=>Math.abs(a-b)<1e-9;
+  ok(T.names.join()==='function,function,function','TR1: torusSeatMod exists beside torusField and bandShares, '+T.names.join());
+  ok(T.same,'TR1: torusField gives what it gave, torusSeatMod is a separate function');
+  ok(near1(T.ret[0][3],.90+.10*T.s[0][3])&&near1(T.ret[1][3],.90+.10*T.s[1][3]),'TR1: the return wall at a seat is .90 + .10 x its power');
+  ok(T.ret[1][3]<T.ret[0][3]-1e-6&&T.tr[1][3]<T.tr[0][3]-1e-6,'TR1: the weaker seat has the lower return radius ('+T.ret[1][3].toFixed(4)+' against '+T.ret[0][3].toFixed(4)+') and the lower tracer ('+T.tr[1][3].toFixed(4)+' against '+T.tr[0][3].toFixed(4)+')');
+  ok([0,1,2,4,5,6].every(k=>near1(T.ret[0][k],T.ret[1][k])),'TR1: every other seat has the same return radius, to 1e-9');
+  ok([0,1,2,4,5,6].every(k=>T.tr[1][k]>=T.tr[0][k]-1e-12),'TR1: the other seats\' tracers rise a little (the shares are over one whole) and none fall');
+  ok(T.tr[0].every(v=>v>=.14&&v<=.62),'TR1: a tracer is .14 + .48 x share, within .14 to .62');
+  ok(T.unk[2]===null&&T.unk.filter(v=>v===null).length===1,'TR1: a seat with no data has no tracer, null and not 0');
+  ok(T.sc&&T.live&&T.live.ret.every((v,i)=>near1(v,T.live.want[i]))&&T.live.tr.every((v,i)=>near1(v,T.live.wantTr[i])),'TR1: the live torus holds the seat state of the same shares as the aura bands');
+  ok(T.live&&T.live.tr.every((v,i)=>near1(v,.14+.48*T.live.shares[i])),'TR1: Sofia\'s tracers are .14 + .48 x her seven shares');
+  const mx=(a,c)=>a?Math.max(...a.map((v,i)=>Math.abs(v-c[i]))):0;
+  ok(T.m0a&&T.m0b&&mx(T.m0a,T.m0b)>.05,'TR1: the painter asks torusSeatMod: replaced by a wall at half, the torus\'s radius table moves, '+(T.m0a?mx(T.m0a,T.m0b).toFixed(3):'none'));
+  ok(T.m0c&&mx(T.m0a,T.m0c)<.05,'TR1: and put back, it returns, '+(T.m0c?mx(T.m0a,T.m0c).toFixed(3):'none'));
+  ok(T.torusOn,'TR1: the torus is on the stage');
+  ok(errs.length===0,'TR1: no page error, '+errs.join(' | '));
+  await ctx.close();}
  await b.close();
  console.log('\n'+PASS+' passed, '+FAIL+' failed'); process.exit(FAIL?1:0);
 })();
