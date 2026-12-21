@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v376 46f95cf85 2026-12-21 09:04"><head><meta charset="utf-8">
+<html lang="en" data-build="v381 ad62e03ad 2026-12-21 08:57"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -14694,6 +14694,18 @@ body.tab-imprints #strel.st-rl{flex:1 1 auto;min-height:0;border-radius:20px;bor
 #strel .st-rq-av .r11-sd::after{content:none}
 #strel .r11-rings{position:absolute;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none;overflow:hidden}
 #strel .st-go .st-gon{display:none}
+/* STACKED AT 1180 AND UNDER, QA-3 (night QA, 390 by 844): the three-column grid above is declared after the phone rule
+   (the stacked flex column at the top of this page's section) and won it, so the rail filled the screen and the bank and
+   Release ran off the right edge. At the phone width the page is one column again, in reading order: the switch and
+   View by, the bank, then Release with Release now reachable; nothing scrolls sideways. */
+@media (max-width:1180px){
+ body.tab-imprints #imps{display:flex!important;flex-direction:column;grid-template-columns:none;gap:12px;padding:12px 16px;overflow:visible;min-width:0;max-width:100%}
+ body.tab-imprints .imps-rl{flex:0 0 auto;overflow:visible;padding:0;width:100%;min-width:0}
+ body.tab-imprints .imps-l{flex:0 0 auto;width:100%;min-width:0;min-height:320px;max-height:none;padding:24px 16px 0}
+ body.tab-imprints .imps-r{flex:0 0 auto;width:100%;min-width:0}
+ body.tab-imprints #strel.st-rl{flex:0 0 auto;min-height:0}
+ body.tab-imprints #imp .ip{max-width:100%;white-space:normal;height:auto;min-height:36px;padding-top:6px;padding-bottom:6px}
+}
 </style>
 <script>
 /* THE RAIL FACTOR, rule 287. --rk is 1 at a window 1440 wide or under, 1.2333
@@ -25453,6 +25465,114 @@ function relLine(n,chan,line){
 function c3Band(n){for(var i=0;i<C3_BAND.length;i++)
  if(n>=C3_BAND[i].lo&&n<=C3_BAND[i].hi)return C3_BAND[i];
  return C3_BAND[0];}
+
+/* THE QUICK RELEASE LINE FOR EACH PATTERN, rule 323 (the owner's own forms: "I'm addicted to this. I'm releasing
+   lust around that. I'm envious around this. I have jealousy around that."). Words only: the map from a pattern's
+   name to the sentence a person says about it, {t} standing for "this" or "that", which the page alternates down
+   the list. Where a pattern's noun has an everyday adjective or verb form it is used (envious, ashamed, jealous,
+   resentful, addicted, controlling); a long canon name is said in plain speech from the canon's own words and
+   never cut. A pattern with no entry is said "I'm releasing <the name> around {t}." by the page. God keeps its
+   capital. Nothing here is a number or a reading. */
+var RELEASE_SAY={
+ "Fear":"I\u2019m afraid around {t}.",
+ "Shame":"I\u2019m ashamed around {t}.",
+ "Guilt":"I feel guilty around {t}.",
+ "Control":"I\u2019m controlling around {t}.",
+ "Insecurity":"I\u2019m insecure around {t}.",
+ "Victimhood":"I\u2019m playing the victim around {t}.",
+ "Entitlement (Root)":"I feel entitled around {t}.",
+ "Possession":"I\u2019m possessive around {t}.",
+ "Lethargy":"I\u2019m lethargic around {t}.",
+ "Resistance":"I\u2019m resisting {t}.",
+ "Compulsion":"I\u2019m compelled around {t}.",
+ "Disconnection":"I\u2019m disconnected around {t}.",
+ "Escapism":"I\u2019m escaping around {t}.",
+ "Panic":"I\u2019m panicking around {t}.",
+ "Addiction":"I\u2019m addicted to {t}.",
+ "Envy":"I\u2019m envious around {t}.",
+ "Jealousy":"I have jealousy around {t}.",
+ "Co-Dependency":"I\u2019m codependent around {t}.",
+ "Shame Of Desire":"I\u2019m ashamed of my desire around {t}.",
+ "Hypersexuality":"I\u2019m hypersexual around {t}.",
+ "Avoidance Of Pleasure":"I\u2019m avoiding pleasure around {t}.",
+ "Manipulation Through Emotion":"I\u2019m manipulating through emotion around {t}.",
+ "Oversensitivity":"I\u2019m oversensitive around {t}.",
+ "Infatuation":"I\u2019m infatuated with {t}.",
+ "Obsession":"I\u2019m obsessed with {t}.",
+ "Guilt Of Pleasure":"I feel guilty for my pleasure around {t}.",
+ "Need For Approval":"I need approval around {t}.",
+ "Pride":"I\u2019m prideful around {t}.",
+ "Arrogance":"I\u2019m arrogant around {t}.",
+ "Competition":"I\u2019m competing around {t}.",
+ "Anger":"I\u2019m angry about {t}.",
+ "Judgment":"I\u2019m judging {t}.",
+ "Entitlement":"I feel entitled around {t}.",
+ "Rebellion":"I\u2019m rebelling against {t}.",
+ "Perfectionism":"I\u2019m a perfectionist around {t}.",
+ "Force":"I\u2019m forcing {t}.",
+ "Rigidity":"I\u2019m rigid around {t}.",
+ "Resentment (Solar)":"I\u2019m resentful about {t}.",
+ "Unworthiness":"I feel unworthy around {t}.",
+ "Anxiety":"I\u2019m anxious around {t}.",
+ "Self-Judgment (Solar)":"I\u2019m judging myself around {t}.",
+ "Need To Win":"I need to win around {t}.",
+ "Superiority":"I feel superior around {t}.",
+ "Hatred":"I hate {t}.",
+ "Resentment (Heart)":"I\u2019m resentful about {t}.",
+ "Self-Judgment (Heart)":"I\u2019m judging myself around {t}.",
+ "Betrayal":"I feel betrayed around {t}.",
+ "Separation":"I feel separate around {t}.",
+ "Martyrdom":"I\u2019m playing the martyr around {t}.",
+ "Longing":"I\u2019m longing for {t}.",
+ "Closed Heart":"My heart is closed around {t}.",
+ "Manipulative Kindness":"I\u2019m being kind to manipulate around {t}.",
+ "Blame":"I\u2019m blaming {t}.",
+ "False Love":"I\u2019m giving false love around {t}.",
+ "Rejection":"I feel rejected around {t}.",
+ "Avoidance Of Grief":"I\u2019m avoiding grief around {t}.",
+ "Need To Be Needed":"I need to be needed around {t}.",
+ "Deceit":"I\u2019m deceiving around {t}.",
+ "Self-Silencing":"I\u2019m silencing myself around {t}.",
+ "People Pleasing":"I\u2019m pleasing people around {t}.",
+ "Lying":"I\u2019m lying around {t}.",
+ "Interrupting":"I\u2019m interrupting around {t}.",
+ "Comparison":"I\u2019m comparing myself around {t}.",
+ "Excuse":"I\u2019m making excuses around {t}.",
+ "Stage Performing":"I\u2019m performing around {t}.",
+ "Speaking To Be Right":"I\u2019m speaking to be right around {t}.",
+ "Manic Expression":"I\u2019m expressing manically around {t}.",
+ "Talking To Avoid Feeling":"I\u2019m talking to avoid feeling around {t}.",
+ "Spiritual Language To Manipulate":"I\u2019m using spiritual language to manipulate around {t}.",
+ "Delusion":"I\u2019m deluded around {t}.",
+ "Cynicism":"I\u2019m cynical around {t}.",
+ "Distrust":"I\u2019m distrustful around {t}.",
+ "Hypervigilance":"I\u2019m hypervigilant around {t}.",
+ "Overanalysis":"I\u2019m overanalyzing {t}.",
+ "Projection":"I\u2019m projecting around {t}.",
+ "Paranoia":"I\u2019m paranoid around {t}.",
+ "Doubt":"I\u2019m doubting {t}.",
+ "Idealism":"I\u2019m idealizing {t}.",
+ "Lack Of Discernment":"I\u2019m lacking discernment around {t}.",
+ "Doubt Of God":"I doubt God around {t}.",
+ "Hubris":"I\u2019m hubristic around {t}.",
+ "Spiritual Pride":"I\u2019m spiritually proud around {t}.",
+ "Nihilism":"I\u2019m nihilistic around {t}.",
+ "Spiritual Escapism":"I\u2019m escaping into spirit around {t}.",
+ "False Humility":"I\u2019m falsely humble around {t}.",
+ "Seeking Validation":"I\u2019m seeking validation around {t}.",
+ "Savior Complex":"I\u2019m playing the savior around {t}.",
+ "Condemnation":"I\u2019m condemning {t}.",
+ "Need To Be Special":"I need to be special around {t}.",
+ "Unworthy Of God":"I feel unworthy of God around {t}.",
+ "Denial Of Truth":"I\u2019m denying the truth around {t}.",
+ "Rejection Of Spirit":"I\u2019m rejecting spirit around {t}.",
+ "Fear Of God":"I fear God around {t}.",
+ "Anger At God":"I\u2019m angry at God around {t}.",
+ "Denial Of Light":"I\u2019m denying the light around {t}.",
+ "Rejection Of Unity":"I\u2019m rejecting unity around {t}.",
+ "Self-Exclusion":"I\u2019m excluding myself around {t}.",
+ "Restless":"I\u2019m restless around {t}."
+};
 
 try{window.__at&&window.__at('engine/data/cards.js');}catch(e){}
 /* ============================================================
@@ -86460,10 +86580,10 @@ function impRelated(IX){
     var a=out[i]||(out[i]=[]);
     if(a.indexOf(BY[p].k)<0)a.push(BY[p].k);});});});
  return out;}
-/* THE SENTENCES OF ONE COMMITTED ENTRY THAT REACHED A PATTERN, and the patterns each reached. A sentence is a row of
-   storySay (the clause a counted word sits in); its hubs are the hubs of its counted words; its patterns are the
-   addresses the entry landed at those hubs (storyPlace's imprints), each once, each a real address in the bank. A
-   sentence that landed nothing is not a group. Kept per entry text, as impEntrySay is, since a commit never changes. */
+/* THE SENTENCES OF ONE COMMITTED ENTRY THAT REACHED A PATTERN, and the patterns the engine landed at the hub of each.
+   A sentence is a row of storySay (the clause a counted word sits in); its hubs are the hubs of its counted words;
+   its candidates are the addresses the entry landed at those hubs (storyPlace's imprints), each a real address in the
+   bank. A sentence that landed nothing is not a group. Kept per entry text, since a commit never changes. */
 var IMP_LINK={};
 function impEntryLinks(e){
  if(!e||typeof e.text!=='string'||!e.text)return [];
@@ -86478,6 +86598,60 @@ function impEntryLinks(e){
    if(nodes.length)out.push({row:r,nodes:nodes});});
  }catch(err){out=[];}
  IMP_LINK[k]=out; return out;}
+/* HOW WELL A PATTERN FITS THE WORDS COUNTED IN A SENTENCE. The engine resolves most words only to their hub, so the
+   hub's patterns are ranked by what their own record says against the counted word: the word against the pattern's
+   name, aspect, shadow and feeling (a whole word 3, a shared stem of three letters 2), and, where the reading named a
+   feeling or a fetter, that against the pattern's. Nothing is invented: every term is a field the address carries. */
+function impWordScore(n,marks){
+ var toks=(' '+[n.k,n.a,n.d,n.c,n.cf].join(' ')).toLowerCase().split(/[^a-z]+/).filter(function(t){return t.length>=3;}), sc=0;
+ marks.forEach(function(m){
+  String(m.word||'').toLowerCase().split(/[^a-z]+/).filter(function(w){return w.length>=3;}).forEach(function(w){
+   toks.forEach(function(t){ if(t===w)sc+=3; else if(t.slice(0,3)===w.slice(0,3)&&(t.indexOf(w)===0||w.indexOf(t)===0))sc+=2;});});
+  if(m.charge&&String(n.c).toLowerCase()===String(m.charge).toLowerCase())sc+=3;
+  if(m.fet&&String(n.cf).toLowerCase()===String(m.fet).toLowerCase())sc+=3;});
+ return sc;}
+/* THE STORY VIEW'S PLAN: for every sentence on the page, newest entry first, the patterns that are its own. Each shows
+   at most IMP_QL_N, best fit first, and a pattern already shown under an earlier sentence is left out while another
+   unshown candidate exists; the sentence that fits its words best claims first. No two sentences carry the same set. */
+var IMP_QL_N=2;
+function impStoryPlan(ents){
+ var items=[]; ents.slice().reverse().forEach(function(e){impEntryLinks(e).forEach(function(g){
+  var c=g.nodes.map(function(n,ix){return {n:n,s:impWordScore(n,g.row.marks),ix:ix};})
+   .sort(function(a,b){return b.s-a.s||a.ix-b.ix;});
+  items.push({row:g.row,c:c,top:c.length?c[0].s:0,ord:items.length,pick:[]});});});
+ var shown={}, sets={};
+ items.slice().sort(function(a,b){return b.top-a.top||a.ord-b.ord;}).forEach(function(it){
+  var fresh=it.c.filter(function(x){return !shown[x.n.i];}), take=fresh.slice(0,IMP_QL_N);
+  if(take.length<IMP_QL_N){
+   var rest=it.c.filter(function(x){return take.indexOf(x)<0;}), need=IMP_QL_N-take.length, best=null;
+   (function walk(from,got){
+    if(best)return;
+    if(got.length===need){var cand=take.concat(got), key=cand.map(function(x){return x.n.i;}).sort().join(',');
+     if(!sets[key])best=cand; return;}
+    for(var q=from;q<rest.length;q++)walk(q+1,got.concat([rest[q]]));})(0,[]);
+   take=best||take.concat(rest.slice(0,need));}
+  take.forEach(function(x){shown[x.n.i]=1;});
+  sets[take.map(function(x){return x.n.i;}).sort().join(',')]=1;
+  it.pick=take.map(function(x){return x.n;});});
+ return items.filter(function(it){return it.pick.length;});}
+/* A LINE, in his form. The table is engine data (RELEASE_SAY, engine/data/cards.js); {t} is this or that, alternating
+   down the list; a pattern with no entry is "I'm releasing <name> around this." with God kept capital. */
+function impSayLine(n,t){
+ var name=impPlain(n.k), f=(typeof RELEASE_SAY!=='undefined'&&RELEASE_SAY[n.k])||null;
+ if(!f)f='I\u2019m releasing '+name.toLowerCase().replace(/\bgod\b/g,'God')+' around {t}.';
+ return f.replace('{t}',t);}
+/* THE QUEUE IS NEVER EMPTY. The first time this page opens for a record, and only if nothing is picked, the
+   release column is seeded with the three addresses the Release button itself would take (relQueueOf, the heaviest
+   holding something): the same engine picks the Hub view offers. A person's own choices after that are theirs, and
+   taking every card out leaves it empty, so the seed is made once per record. */
+function impSeedPicks(){
+ if(typeof STV==='undefined'||typeof CURP==='undefined'||!CURP||STV.impSeedFor===CURP)return;
+ /* a story just written and not yet released is offered as a question (stRelModel, ASKED NOT PICKED) and is left alone */
+ if(typeof stFound==='function'){var fd=stFound(); if(fd.length&&(fd!==STV.lastFound||STV.lastOpen===true))return;}
+ STV.impSeedFor=CURP;
+ if(Object.keys(IMP_PICK).some(function(k){return IMP_PICK[k];}))return;
+ if(typeof relQueueOf!=='function')return;
+ relQueueOf(3).forEach(function(n){IMP_PICK[n.i]=true;});}
 function impRender(){
  var host=document.getElementById('imp'); if(!host)return;
  /* ONLY ON THE IMPRINTS PAGE, 27 November. #imp is a static host there and
@@ -86628,16 +86802,16 @@ function impRender(){
      picks it for the release like any other. */
   var ents=((CURP&&CURP.story&&CURP.story.entries)||[]), nG=0;
   if(!ents.length) h+='<div class="ip-none">No committed entries yet. Commit one and its sentences group here.</div>';
-  ents.slice().reverse().forEach(function(e){
-   impEntryLinks(e).forEach(function(g){
-    nG++;
-    h+='<p class="ip-sh" data-say="reading">'+impSayHtml(g.row)+'</p><div class="ip-cloud">';
-    g.nodes.forEach(function(n){
-     var on=!!IMP_PICK[n.i], pn=impPlain(n.k);
-     h+='<button class="ip ip-ql'+(on?' on':'')+'" data-imp="'+n.i+'" style="--c:'+seatCol(n.b)+';--pc:'+(IMP_PUNCH[n.b]||seatCol(n.b))
-      +';--pk:'+((n.b==='Root'||n.b==='Crown')?'#FFFFFF':'#1B1714')+'" title="'+esc(pn+', '+n.b.toLowerCase()+' point. Press to add it to the release.')+'">'
-      +esc('I\u2019m releasing '+pn.toLowerCase()+' around this.')+'</button>';});
-    h+='</div>';});});
+  var plan=impStoryPlan(ents), tn=0;
+  plan.forEach(function(g){
+   nG++;
+   h+='<p class="ip-sh" data-say="reading">'+impSayHtml(g.row)+'</p><div class="ip-cloud">';
+   g.pick.forEach(function(n){
+    var on=!!IMP_PICK[n.i], pn=impPlain(n.k);
+    h+='<button class="ip ip-ql'+(on?' on':'')+'" data-imp="'+n.i+'" style="--c:'+seatCol(n.b)+';--pc:'+(IMP_PUNCH[n.b]||seatCol(n.b))
+     +';--pk:'+((n.b==='Root'||n.b==='Crown')?'#FFFFFF':'#1B1714')+'" title="'+esc(pn+', '+n.b.toLowerCase()+' point. Press to add it to the release.')+'">'
+     +esc(impSayLine(n,(tn++%2)?'that':'this'))+'</button>';});
+   h+='</div>';});
   if(ents.length&&!nG) h+='<div class="ip-none">No sentence of yours reached a pattern yet.</div>';
  } else if(IMP_GROUP==='cx'||IMP_GROUP==='hy'||IMP_GROUP==='sup'){
   /* the chain above the saboteur, each rung listed by what holds it */
@@ -88473,6 +88647,7 @@ function stImpsRender(){
     reset the Journal makes on its way in, so the release beside the bank
     never offers the last person's entry */
  stOwn();
+ if(typeof impSeedPicks==='function')impSeedPicks();
  stImpsWire();
  if(!STV.imps)STV.imps='bank';
  stImpsSwitch(STV.imps);
@@ -102378,8 +102553,7 @@ function avsSumHTML(st){
  var ic=whole?AV_IC.person:AV_IC[AV_OF[st.seat].k];
  var head='<div class="ins-kl avs-kl" style="--c:'+col+'">'+avSvg(ic)+'<span>'+esc(pg?pg.nm:'Running')+'</span></div>'
   +'<div class="ins-id avs-id" style="--c:'+col+'"><span class="ins-idt"><span class="ins-nm avs-nm">'+esc(nm)+'</span></span></div>';
- /* NOTHING TO READ SAYS SO. An empty #insrd on screen is the hollow rail host tools/monitor.js fails on, and a blank plate says nothing to a person with no reading yet; "not read yet" is the words the rest of this file uses for that state (avx-emb, the tension row). */
- if(!pg)return head+'<div class="ins-rd avs-rd" id="insrd"><p class="ins-p avs-p">'+(rd.pages.length||!st.r||!st.r.unread?'Nothing to read here yet.':'Not read yet.')+'</p></div>';
+ if(!pg)return head+'<div class="ins-rd avs-rd" id="insrd"></div>';
  var body=pg.paras.map(function(t){return '<p class="ins-p avs-p">'+t+'</p>';}).join('');
  var okc=rd.close&&typeof insParaOk==='function'&&insParaOk({segs:[{text:rd.close}]});
  var foot=(AVS.pg===0&&okc)?'<p class="ins-p avs-p avs-close src-ai">'+srcMark("SeaQ's own line.")+'<span>'+esc(rd.close)+'</span></p>':'';
@@ -146745,5 +146919,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011358674"></div>
+<div id="eof" hidden data-len="011369329"></div>
 </body></html>
