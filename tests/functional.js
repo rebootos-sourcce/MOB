@@ -2120,7 +2120,10 @@ ok(zsteps[1].kinds.indexOf('sab')>=0,'saboteurs resolve at the second layer');
    masks left the wheel for the Body's figure, CH in TASKS.md, so the fourth
    resolves the domains, and no mask target is left on the wheel at any depth. */
 ok(zsteps[3].kinds.indexOf('dom')>=0,'domains resolve at the fourth');
-ok(zsteps.every(x=>x.kinds.indexOf('mk')<0),'and no depth puts a mask on the wheel, it is on the figure');
+/* CHANGED 21 DECEMBER: the layer row's Masks button is live (tests/layerrow.js),
+   so the masks ring is back on the wheel at Blueprint with the domains, and at
+   no shallower depth. It is still on the Body's figure as well. */
+ok(zsteps[3].kinds.indexOf('mk')>=0&&zsteps.slice(0,3).every(x=>x.kinds.indexOf('mk')<0),'and masks resolve with the domains at the fourth and at no depth before it');
 /* the button sets the floor: a gesture never takes away what a person chose */
 await page.evaluate(()=>{S.view=3;S.zoom=1;reframe();render();});
 await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
