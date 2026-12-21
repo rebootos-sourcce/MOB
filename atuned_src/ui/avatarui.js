@@ -2463,9 +2463,10 @@ function avHead(st){
 var AV_RAIL_KEY='atuned-avatar-rail';
 var AV_CHEV='<path d="M7 10l5 5 5-5"/>';
 var AV_TILES=[
- {k:'questions', nm:'Questions', tip:'Questions that refine your coherence.',
-  ic:'<path d="M20.2 12a8.2 8.2 0 1 1-2.4-5.8"/><circle cx="12" cy="12" r="1.4"/>'},
- {k:'purpose', nm:'Boundary', tip:'What is yours to protect, side by side.', ic:AV_SUBIC.purpose}];
+ {k:'avatar', nm:'Avatar', tip:'Back to today\u2019s reading.', ic:AV_IC.person},
+ {k:'purpose', nm:'Boundary', tip:'What is yours to protect, side by side.', ic:AV_SUBIC.purpose},
+ {k:'questions', nm:'Refine CQ', tip:'Questions that refine your coherence.',
+  ic:'<path d="M20.2 12a8.2 8.2 0 1 1-2.4-5.8"/><circle cx="12" cy="12" r="1.4"/>'}];
 function avRailOpen(){
  if(!AV.railOpen){var o={};
   try{var r=JSON.parse(localStorage.getItem(AV_RAIL_KEY)||'{}');
@@ -2573,9 +2574,10 @@ function avRailRow(st,k,sel,off){
 function avRailHTML(st){
  var iq=AV.sub==='becoming'&&AV.face==='iq', sel=AV.whole?'whole':st.seat;
  var h='<div class="avr-tiles" role="group" aria-label="Avatar">'+AV_TILES.map(function(t){
-  var on=t.k==='questions'?iq:AV.sub==='purpose';
+  var on=t.k==='questions'?iq:t.k==='avatar'?(AV.sub==='becoming'&&!iq&&!!AV.whole):AV.sub==='purpose';
   return '<button type="button" class="avr-tile'+(on?' avr-on':'')+'" aria-pressed="'+on+'" data-avtile="'+t.k+'"'
-   +(t.k==='purpose'?' data-avsub="purpose"':'')+' aria-label="'+t.nm+'" data-tip-t="'+t.nm+'" data-tip="'+esc(t.tip)+'">'
+   +(t.k==='purpose'?' data-avsub="purpose"':'')+(t.k==='questions'&&avqWaiting(st)?' data-avq="wait"':'')
+   +' aria-label="'+t.nm+'" data-tip-t="'+t.nm+'" data-tip="'+esc(t.tip)+'">'
    +avSvg(t.ic)+'<span>'+t.nm+'</span></button>';}).join('')+'</div>';
  if(iq)return h+'<aside class="avm avm-iq">'+avDilHTML()+'<div id="avqslot"></div></aside>';
  var off=avrOff(st);
@@ -2595,7 +2597,11 @@ function avPickWhole(){
 function avRailClick(e){
  var t=e.target&&e.target.closest?e.target.closest('[data-avtile],[data-avrow],[data-avdil]'):null; if(!t)return;
  if(t.hasAttribute('data-avdil')){avDilemma(+t.dataset.avdil,+t.dataset.avdv); return;}
+ if(t.dataset.avtile==='avatar'){
+  /* the way home: Whole, and the day's reading on its first page */
+  AVS.pg=0; if(AV.sub!=='becoming')AV.sub='becoming'; avPickWhole(); return;}
  if(t.dataset.avtile==='questions'){
+  /* the press is the questions face of the rail, as it was; the red ring says one waits and the SeaQ pill opens it */
   AV.sub='becoming'; AV.face=AV.face==='iq'?'story':'iq'; AV.drill=null; renderAvatar(); return;}
  if(t.dataset.avtile==='purpose'){avSub('purpose'); return;}
  var k=t.dataset.avrow; if(k!=='whole'&&BANDS.indexOf(k)<0)return;
@@ -2860,12 +2866,14 @@ function avsPagerHTML(pages){
    return '<button type="button" class="ins-dot" data-avspg="'+k+'" aria-label="'+esc('Page '+(k+1)+' of '+pages.length+', '+p.nm)+'"'
     +(k===AVS.pg?' aria-current="true"':'')+' data-tip-k="'+esc(p.nm)+'" data-tip="'+esc(p.tip)+'"><i></i></button>';}).join('')
   +'</div></div>';}
+/* THE CHORD'S HZ, upper right of the Avatar plate. The real number: Math.round of ahsNow().hz, the same chord the harmonic page plays. Nothing when no chord is computable. */
+function avHzHTML(){var a=null;try{a=ahsNow()}catch(e){}return a&&isFinite(a.hz)?'<span class="avs-hz" id="avhz">'+Math.round(a.hz)+' Hz</span>':''}
 function avsSumHTML(st){
  var rd=avsRead(st), whole=!!AV.whole||!st.seat, nm=whole?'Whole':AV_OF[st.seat].nm;
  if(AVS.pg>=rd.pages.length)AVS.pg=0;
  var pg=rd.pages[AVS.pg], col=whole?'#1B1714':seatCol(st.seat);
  var ic=whole?AV_IC.person:AV_IC[AV_OF[st.seat].k];
- var head='<div class="ins-kl avs-kl" style="--c:'+col+'">'+avSvg(ic)+'<span>'+esc(pg?pg.nm:'Running')+'</span></div>'
+ var head='<div class="ins-kl avs-kl" style="--c:'+col+'">'+avSvg(ic)+'<span>'+esc(pg?pg.nm:'Running')+'</span></div>'+avHzHTML()
   +'<div class="ins-id avs-id" style="--c:'+col+'"><span class="ins-idt"><span class="ins-nm avs-nm">'+esc(nm)+'</span></span></div>';
  /* NOTHING TO READ SAYS SO. An empty #insrd on screen is the hollow rail host tools/monitor.js fails on, and a blank plate says nothing to a person with no reading yet; "not read yet" is the words the rest of this file uses for that state (avx-emb, the tension row). */
  if(!pg)return head+'<div class="ins-rd avs-rd" id="insrd"><p class="ins-p avs-p">'+(rd.pages.length||!st.r||!st.r.unread?'Nothing to read here yet.':'Not read yet.')+'</p></div>';
@@ -2900,7 +2908,9 @@ function avqRing(st){
   b.setAttribute('data-avq',on?'wait':'');
   b.setAttribute('aria-label',on?'SeaQ, questions waiting':'SeaQ');
   b.setAttribute('data-tip-k','SeaQ');
-  b.setAttribute('data-tip',on?'Questions waiting.':'SeaQ’s questions.');}}
+  b.setAttribute('data-tip',on?'Questions waiting.':'SeaQ’s questions.');}
+ var q=document.querySelector('#avrail [data-avtile="questions"]');
+ if(q){if(on)q.setAttribute('data-avq','wait'); else q.removeAttribute('data-avq');}}
 function avqMicOk(){return !!(window.SpeechRecognition||window.webkitSpeechRecognition);}
 var AVQ_REC=null;
 function avqMicStop(){var x=AVQ_REC; AVQ_REC=null; if(x){x.onresult=x.onend=x.onerror=null; try{x.abort();}catch(e){}}

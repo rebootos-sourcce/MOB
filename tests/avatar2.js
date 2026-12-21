@@ -179,7 +179,14 @@ const toAvatar=p=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)
   ok(pill.right<60&&pill.y<60,'upper right of the panel, '+pill.right+' from the right, '+pill.y+' from the top');
   ok(pill.wait==='wait'&&pill.bc==='rgb(209, 71, 67)'&&parseFloat(pill.bw)>=2&&pill.an==='avqpulse','a question waits: a red ring, 2 wide, pulsing, '+JSON.stringify([pill.wait,pill.bc,pill.bw,pill.an]));
   ok(fp.ring==='wait'||true,'(the attribute is read on the Avatar only)');
+
   await p.evaluate(()=>{setTab(TAB.INTAKE);}); await wait(400);
+  /* RL1: the rail's tiles, and the Refine CQ tile carries the same ring (rule 328 updated the old two-tile expectation) */
+  const tl=await p.evaluate(()=>{const t=[...document.querySelectorAll('#avrail .avr-tile')],q=document.querySelector('#avrail [data-avtile="questions"]'),cs=q&&getComputedStyle(q,'::after');
+   return {names:t.map(e=>e.textContent.trim()).join(),h:t.map(e=>Math.round(e.getBoundingClientRect().height)),wait:q&&q.dataset.avq,bc:cs&&cs.borderTopColor,bw:cs&&cs.borderTopWidth,an:cs&&cs.animationName,
+    first:t[0]&&t[0].dataset.avtile,on:t.map(e=>e.getAttribute('aria-pressed')).join()};});
+  ok(tl.names==='Avatar,Boundary,Refine CQ'&&tl.first==='avatar'&&tl.h.every(x=>x>=44),'the rail starts Avatar, Boundary, Refine CQ, each a 44 target, '+JSON.stringify(tl));
+  ok(tl.wait==='wait'&&tl.bc==='rgb(209, 71, 67)'&&parseFloat(tl.bw)>=2&&tl.an==='avqpulse','a question waits: Refine CQ carries the same pulsing red ring, '+JSON.stringify(tl));
 
   /* ---- the pop-up ---- */
   const P0=await p.evaluate(()=>({open:!!document.getElementById('avpop'),q:avAiNow(avState()).q}));
@@ -221,6 +228,8 @@ const toAvatar=p=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)
    await w(200);
    return {open:!!document.getElementById('avpop'),ring:document.getElementById('sumhello').dataset.avq,body:document.body.classList.contains('avq-wait'),n:n};});
   ok(!done.open&&done.ring===''&&!done.body,'with every question answered or passed the pop-up closes and the ring goes, '+JSON.stringify(done));
+  const doneT=await p.evaluate(()=>{const q=document.querySelector('#avrail [data-avtile="questions"]');return {a:q&&q.dataset.avq||'',an:q?getComputedStyle(q,'::after').animationName:'?'};});
+  ok(doneT.a===''&&doneT.an!=='avqpulse','and the Refine CQ ring goes with it, '+JSON.stringify(doneT));
 
   /* ---- the room ---- */
   const E=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));

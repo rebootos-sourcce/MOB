@@ -1,5 +1,6 @@
 {
   "about": [
+    "Added 21 December: RL1 (rule 328), avr14 81 to 92 (block 3: rail Avatar, Boundary, Refine CQ, Avatar returns to Whole, the red ring on the Refine CQ tile and the SeaQ pill and gone with the question, the real Hz), avatar2 152 to 161 (Refine CQ ring and tile order). Read off local runs, red on trunk (7 failures in block 3). avseats tile names and rest state updated to the ruled values in the same push, its count unchanged.",
     "Added 21 December: quizsize 8, quiz v3 slice A2, the quiz page cut to what it calls (tools/quizshake.py, funnel/quiz-keep.txt). Read off a local run of tests/quizsize.js (8 passed, 0 failed). Checked against the build before the change first: the page read 2,933,018 bytes and the engine in it 2,745,822, and the two size checks failed; after, 789,166 and 601,970. funnel 338 passed, alpha-journey 68 passed on the cut page. tests/quizengine.js now compares the roots it exports, not every export of the whole engine, 28 passed.",
     "Raised 21 December: avr14 52 to 81 and avatar2 151 to 152, for the Avatar daily reading (DR1, owner rules 317, 318 and 326, and his standing permission 328): Whole's Running page is a date for its title and four paragraphs top down (the sky and the psycho-spiritual layer, how the seats and laws stack, the body and the fetters, one grounded action), 45 to 65 words each, each carrying names read through the page's own lookups (the running root and archetype, the loudest pattern and the law furthest shut, the weakest and strongest point, the fetter, the point and the practice the engine calls for), no figure, no percent, no icon and no em dash anywhere in the panel, fitting the plate at 1920 with no scroll and clearing the pager dots, and three profiles reading three different readings (avr14 block 2, 29 checks, read off a green run, 81 passed). Red on the build before it (trunk's four standing paragraphs): 19 of 29 fail. avatar2 lines 129 to 132, which pinned paragraphs one and three to sumStoryParts, four to the mechanic register and two to the weighted stack, now hold the new order and the new composer, and the closing SeaQ line is not on the landing any more (four paragraphs fill the plate); read off a green run, 152 passed, 0 failed. Nothing was lowered and nothing was let off.\"",
     "Raised 21 December: bodyrail 194 to 225, rule 320 (the Body control panel): BR0 one view key and 48 parts, BR1 the two panels edge to edge, BR3 region word 12 x --tk, BR6 Nerve paths alone at the top of the rail and no Energy body, Auric field or Toroidal field key, no BMOVL entry and no word of them in the rail, BR8 Front and Back each with a Right and a Left group, headed, in the drawing's own order, every part a white tile with a hairline, BR10 every one of the 48 parts is a button that calls the real bmPartOpen once with its own part, face and side, lights its own side of the figure and no other, is 44 wide (28 tall on a desk, 44 at 1180 and under), and the right Knee is named in the Insight panel. Read off a green run, 225 passed, 0 failed. Run on trunk 5aa3a6bea source.html it reads 29 failed. Replaced checks (the four-across views row, 13 px region word, grey no-box empty parts, 4-cell rows) are replaced by the ruled values, not weakened; functional.js, navpour.js (NP13 word 12) and harmtonepage.js (NP key alone) moved the same way.",
@@ -384,8 +385,8 @@
     "avstage3c": 30,
     "avstage": 32,
     "avseats": 50,
-    "avatar2": 152,
-    "avr14": 81,
+    "avatar2": 161,
+    "avr14": 92,
     "ritweek": 168,
     "ritlaw": 64,
     "guide": 90,
