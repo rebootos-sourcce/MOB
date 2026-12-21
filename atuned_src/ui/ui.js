@@ -1488,8 +1488,10 @@ function render(){
      root seat's red, and a rise in it is the one move here that is a cost
      (bad, so its chip says so). Radiance is drawn in light, not a seat's
      colour, because it is the brightness of the field and not a seat, the
-     r1 review's reading of round RZ. The ink, warmed by the Solar seat, so a
-     lighting that turns the ink dark turns Radiance with it. */
+     r1 review's reading of round RZ. It was the ink warmed by the Solar seat,
+     which on Snow, the only lighting left, is near black: the Radiance bar drew
+     black where the approved Field draws it a dark gold, the Vitality family.
+     22 December: the Solar seat's gold deepened with a little ink, fixed. */
   /* THE DQ ROW IS GONE, 1 December, his note on screenshot 117: "Flow
      already shows the shadow weight." Checked against compute.js before it
      came off, not taken on the word: r.DQ is every address's sq summed over
@@ -1529,7 +1531,7 @@ function render(){
    +rbOrb('xyz','Will',pct('will',r.Z),fmtPct('will',r.Z,u),
     {unread:r.unread,fk:'core',ic:'will',col:seatCol('Throat'),title:rbSay('Will')+nr})
    +rbOrb('xyz','Radiance',r.unread?0:pct('radiance',r.radiance),fmtPct('radiance',r.radiance,u),
-    {unread:r.unread,fk:'core',ic:'rad',col:'color-mix(in srgb,var(--ink) 86%,'+seatCol('Solar')+')',title:rbSay('Radiance')+nr});
+    {unread:r.unread,fk:'core',ic:'rad',col:'color-mix(in srgb,#1B1714 22%,'+seatCol('Solar')+')',title:rbSay('Radiance')+nr});
   lo.innerHTML=rbRow('flow','Flow',pct('flow',f),fmtPct('flow',f,u),
     {unread:r.unread,fk:'seats',ic:'flow',col:'var(--ink)',cells:seatPass,held:seatHeld,names:seatNames,
      title:rbSay('Flow')+flowCopy});})();

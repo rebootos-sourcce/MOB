@@ -91,6 +91,7 @@
 const { chromium } = require('playwright');
 /* the intro between the door and the first card, walked: tests/intro.js */
 const { throughIntro } = require('./intro.js');
+const { walkOld } = require('./lib/quizdrive.js');
 const fs = require('fs'), path = require('path'), os = require('os'), http = require('http'), zlib = require('zlib');
 const ROOT = path.resolve(__dirname, '..');
 const APP = path.resolve(process.env.ATUNED_FILE || path.join(ROOT, 'source.html'));
@@ -431,21 +432,8 @@ async function door(browser, SITE, cut, giftAt) {
   await page.evaluate(() => { state.autoAdvance = false; });
   const total = await page.evaluate(() => (typeof QUESTIONS !== 'undefined' ? QUESTIONS.length : 0));
   ok(total > 0, 'the quiz opens with its questions, ' + total);
-  let pressed = 0;
-  for (let i = 0; i < total + 20; i++) {
-    const step = await page.evaluate(() => { const s = STEPS[state.screen]; return s ? { type: s.type, qIndex: s.qIndex } : null; });
-    if (!step || step.type === 'results') break;
-    if (step.type === 'q') {
-      const v = (pressed * 7 + 3) % 11;
-      try { await page.click('.scale-stop[data-i="' + step.qIndex + '"][data-v="' + v + '"]', { timeout: 3000 }); pressed++; }
-      catch (e) { break; }
-      await page.click('#quizNextBtn').catch(() => {});
-    } else if (step.type === 'interstitial') {
-      await page.evaluate(() => { const s = STEPS[state.screen]; const el = document.getElementById('int-' + s.afterBlock); if (el) el.click(); });
-    } else if (step.type === 'intake') {
-      await page.click('#intake-skip').catch(() => {});
-    } else break;
-  }
+  const gw = await walkOld(page, { value: n => (n * 7 + 3) % 11, maxSteps: total + 20 });
+  const pressed = gw.pressed;
   const qa = await page.evaluate(() => ({ answered: state.answers.filter(a => a !== null).length, screenType: (STEPS[state.screen] || {}).type }));
   ok(qa.answered === total && pressed === total, 'every question is answered by pressing its own button: ' + qa.answered + ' of ' + total + ', ' + pressed + ' presses');
   ok(qa.screenType === 'results', 'the last answer opens the reading, state ' + qa.screenType);
@@ -1233,12 +1221,15 @@ async function door(browser, SITE, cut, giftAt) {
   ok(await po2.evaluate(() => typeof relVoiceOn === 'function' && relVoiceOn() === true), 'and it is on without a press, so a release is spoken by the studio voice and by nothing else');
   await po2.evaluate(SHRINK);
   await po2.evaluate(() => { const d = document.getElementById('reldose'); if (d) { d.value = '1'; d.dispatchEvent(new Event('change')); } });
+  /* the line asked for before the release started is not the release's: the first tap on Discover greets by voice
+     (srcFirstTap, 20 December, style peer_brief, not on the account), so the release's lines are counted from here */
+  const voiceBefore = wo.reqs('POST', /^\/v1\/voice\/synthesize$/).length;
   await O.click('#relgo');
   await O.click('#relbegin');
   const doneO = await O.runDone();
   const run = await po2.evaluate(() => ({ phase: RUN.phase, id: RUN.id, lost: !!RUN.studioLost }));
   ok(doneO, 'the release runs to its end, phase ' + run.phase, 'a release that never finishes');
-  const voice = wo.reqs('POST', /^\/v1\/voice\/synthesize$/);
+  const voice = wo.reqs('POST', /^\/v1\/voice\/synthesize$/).slice(voiceBefore);
   ok(voice.length > 0 && voice.every(q => q.me === accO.id && q.body && (q.body.style === 'list' || q.body.style === 'frame')),
     'the studio voice asked the server for its lines, signed in, by style: ' + voice.length + ' lines');
   ok(!run.lost, 'and every line it asked for played, so the run never fell back to the browser voice', 'the studio voice drops out mid release');

@@ -218,6 +218,57 @@ const near=(a,b,t)=>Math.abs(a-b)<=t;
   ok(R.hz&&R.hz.vis&&R.hz.left>=R.hz.pillLeft-400&&R.hz.top<90&&Math.abs(R.hz.midY-R.hz.pillMidY)<60&&R.hz.right<80,'it sits in the upper right of the plate, '+JSON.stringify(R.hz));
   ok(errs.length===0,'no page error, '+errs.join(' | '));
   await ctx.close();}
+ /* ============================================================
+    BLOCK 4, ITEM EN1 (rule 320): ENERGY AND AURIC MOVE TO THE AVATAR'S RAIL, OFF THE BODY. 1920 by 1080, Sofia, full sight.
+    The rail holds an Energy and an Auric switch under a pinstripe, both pressed until switched off, each driving its stage
+    layer (the lens's torus scene, the aura bands of AVSF); the Energy body is the small switch under Energy and starts off.
+    The Body's views row holds Nerve paths alone and BMOVL has no ebody, aura or torus.
+    ============================================================ */
+ {console.log('\n=== block 4, EN1, 1920 by 1080 ===');
+  const ctx=await b.newContext({viewport:{width:1920,height:1080}});
+  await ctx.addInitScript(require('./seed.js').FULL_SIGHT);
+  const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(String(e.message)));
+  await p.goto('file://'+FILE+'?dev=1'); await booted(p); await wait(300);
+  const E=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));
+   try{localStorage.removeItem('atuned-avatar-layers-2');}catch(e){}
+   AVF.ov=null; loadP(1); AV.sub='becoming'; AV.whole=true; AV.seat=null; AV.face='story'; AV.railOpen={}; AV.sig='';
+   setTab(TAB.INTAKE); renderAvatar(); await w(1800);
+   const R=e=>{if(!e)return {x:0,y:0,w:0,h:0,b:0};const r=e.getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height,b:r.bottom};};
+   const rail=document.getElementById('avrail'), q=k=>rail.querySelector('[data-avlay="'+k+'"]');
+   const info=k=>{const e=q(k);return e?{t:e.textContent.trim(),p:e.getAttribute('aria-pressed'),tag:e.tagName,r:R(e)}:null;};
+   const o={tor:info('torus')||{t:'',p:null,tag:'',r:R(null)},aur:info('aura')||{t:'',p:null,tag:'',r:R(null)},eb:info('ebody')||{t:'',p:null,tag:'',r:R(null)},all:[...rail.querySelectorAll('[data-avlay]')].map(e=>e.getAttribute('data-avlay'))};
+   const tiles=R(rail.querySelector('.avr-tiles')), lays=R(rail.querySelector('.avr-lays')), seats=R(rail.querySelector('.avr-seats'));
+   o.order=[tiles.b<=lays.y+1, lays.b<=seats.y+1];
+   o.pin=rail.querySelector('.avr-lays')?getComputedStyle(rail.querySelector('.avr-lays')).borderTopWidth:'none';
+   const state=()=>({bands:!!document.getElementById('avsf'),sc:!!AVF.sc,tor:!!(AVF.sc&&AVF.sc.ov&&AVF.sc.ov.torus),cloud:!!(AVF.sc&&AVF.sc.ov&&AVF.sc.ov.cloud),want:avFigWant().join()});
+   o.s0=state();
+   if(q('aura'))q('aura').click(); await w(500); o.aurOff={s:state(),p:q('aura')?q('aura').getAttribute('aria-pressed'):null};
+   if(q('aura'))q('aura').click(); await w(900); o.aurOn={s:state(),p:q('aura')?q('aura').getAttribute('aria-pressed'):null};
+   if(q('torus'))q('torus').click(); await w(500); o.torOff={s:state(),p:q('torus')?q('torus').getAttribute('aria-pressed'):null};
+   if(q('torus'))q('torus').click(); await w(900); o.torOn={s:state(),p:q('torus')?q('torus').getAttribute('aria-pressed'):null};
+   if(q('ebody'))q('ebody').click(); await w(600); o.ebOn={s:state(),p:q('ebody')?q('ebody').getAttribute('aria-pressed'):null};
+   if(q('ebody'))q('ebody').click(); await w(300);
+   /* the Body page */
+   setTab(TAB.ENERGY); render(); await w(1800);
+   o.body={views:[...document.querySelectorAll('#bmview .fb-b')].map(e=>e.querySelector('.fb-nm').textContent.trim()),gone:['ebody','aura','torus'].map(k=>typeof BMOVL[k]),soon:document.querySelectorAll('#bmlrail [data-bmsoon]').length};
+   return o;});
+  ok(E.tor&&E.aur&&E.eb&&E.tor.tag==='BUTTON'&&E.aur.tag==='BUTTON'&&E.eb.tag==='BUTTON','EN1: the Avatar rail has Energy, Auric and Energy body as buttons, '+JSON.stringify(E.all));
+  ok(E.tor.t==='Energy'&&E.aur.t==='Auric'&&E.eb.t==='Energy body','EN1: they read Energy, Auric and Energy body, '+JSON.stringify([E.tor.t,E.aur.t,E.eb.t]));
+  ok(E.tor.p==='true'&&E.aur.p==='true','EN1: Energy and Auric are pressed by default, aria-pressed '+E.tor.p+' and '+E.aur.p);
+  ok(E.eb.p==='false','EN1: the Energy body starts off, '+E.eb.p);
+  ok(E.order.every(Boolean)&&E.pin==='1px','EN1: the layers stand under the rail head and over the seats, under a one pixel pinstripe, '+JSON.stringify([E.order,E.pin]));
+  ok(E.tor.r.h>=44&&E.aur.r.h>=44&&E.eb.r.h>=44&&E.tor.r.w>=44,'EN1: every switch is a 44 target, '+JSON.stringify([E.tor.r.h,E.aur.r.h,E.eb.r.h]));
+  ok(near(E.eb.r.x,E.tor.r.x,1)&&E.eb.r.y>E.tor.r.b&&E.eb.r.w<=E.tor.r.w,'EN1: the Energy body is the small switch under Energy, '+JSON.stringify([E.eb.r,E.tor.r]));
+  ok(E.s0.bands&&E.s0.tor&&E.s0.want.indexOf('torus')>=0,'EN1: at rest the stage draws the aura bands and the torus, '+JSON.stringify(E.s0));
+  ok(E.aurOff.p==='false'&&!E.aurOff.s.bands&&E.aurOff.s.tor,'EN1: Auric off takes the aura bands off the stage and leaves the torus, '+JSON.stringify(E.aurOff));
+  ok(E.aurOn.p==='true'&&E.aurOn.s.bands,'EN1: Auric on brings the bands back, '+JSON.stringify(E.aurOn));
+  ok(E.torOff.p==='false'&&!E.torOff.s.tor&&E.torOff.s.bands,'EN1: Energy off takes the torus off the stage and leaves the aura, '+JSON.stringify(E.torOff));
+  ok(E.torOn.p==='true'&&E.torOn.s.tor,'EN1: Energy on brings the torus back, '+JSON.stringify(E.torOn));
+  ok(E.ebOn.p==='true'&&E.ebOn.s.cloud,'EN1: the Energy body switch draws the point cloud, '+JSON.stringify(E.ebOn));
+  ok(E.body.views.join('|')==='Nerve paths'&&E.body.soon===0,'EN1: the Body\'s views row holds exactly one key, Nerve paths, '+JSON.stringify(E.body.views));
+  ok(E.body.gone.every(t=>t==='undefined'),'EN1: BMOVL has no ebody, aura or torus key, the AV_LAYERS keys are the only home, '+JSON.stringify(E.body.gone));
+  ok(errs.length===0,'EN1: no page error, '+errs.join(' | '));
+  await ctx.close();}
  await b.close();
  console.log('\n'+PASS+' passed, '+FAIL+' failed'); process.exit(FAIL?1:0);
 })();

@@ -124,6 +124,7 @@ BROWSER = {
 # added to deploy.yml's gates-browser matrix but left out of this registry
 # the day it landed, failing R2 on the very next build.
     'srclinepage':   ('node tests/srclinepage.js', 20),
+    'quizv3':        ('node tests/quizv3.js', 20),
 # Stage 7, Source AI's written replies, 5 December: the real-browser half
 # (srcmodel runs headless in gates-fast). The same miss as srclinepage above,
 # made again: added to the gates-browser matrix and not here, and R2 failed
@@ -154,6 +155,9 @@ BROWSER = {
     'phone390': ('node tests/phone390.js', 20),
     'source-insight-conversation': ('node tests/source-insight-conversation.js', 20),
     'insightrail': ('node tests/insightrail.js', 20),
+# the Field finished against the approved comp, 22 December (tests/fieldnight.js): the layer
+# row's black on state, no dead row on the left rail, one check per comp difference fixed.
+    'fieldnight': ('node tests/fieldnight.js', 20),
     'insharm': ('node tests/insharm.js', 20),
     'harmtonepage': ('node tests/harmtonepage.js', 20),
 # the Talk test panel in the profile menu, 18 December (tests/talktest.js).

@@ -540,6 +540,8 @@ jobs:
           - { gate: storage, timeout: 20, command: node tests/storage.js }
           - { gate: safepage, timeout: 20, command: node tests/safepage.js }
           - { gate: srclinepage, timeout: 20, command: node tests/srclinepage.js }
+          # Quiz v3 slice A3: the tap only round 1 behind ?quiz=3 (funnel/quiz.html).
+          - { gate: quizv3, timeout: 20, command: node tests/quizv3.js }
           - { gate: srcmodelpage, timeout: 20, command: node tests/srcmodelpage.js }
           # 20 December: one coherence formula on every surface (tests/cqunified.js,
           # the coherence audit). The same profiles through every function a
@@ -855,6 +857,8 @@ jobs:
           # SOURCE shared rail synthetic browser acceptance; measured 24/24 in canonical 46989531855.
           - { gate: source-insight-conversation, timeout: 20, command: node tests/source-insight-conversation.js }
           - { gate: insightrail, timeout: 20, command: node tests/insightrail.js }
+          # ADDED 22 December, the Field finished against its comp (tests/fieldnight.js): layer on state black, no dead row, comp differences.
+          - { gate: fieldnight, timeout: 20, command: node tests/fieldnight.js }
           # ADDED 4 December, slice C of the Insight Panel brief: the selection
           # harmonic (ui/insharm.js) on a real AudioContext. Its resolver half,
           # tests/sonification-scope.js, rides tests/engine.js.

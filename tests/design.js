@@ -1377,7 +1377,9 @@ console.log('\n=== the child treatment holds on every lighting LIGHTINGS names =
    setLighting(L);
    let gi=0; for(let i=0;i<PEOPLE.length;i++)if(PEOPLE[i].nm==='Gordon')gi=i;
    /* the bank, #imp, is the Imprints page's since 27 November */
-   loadP(gi); setTab(TAB.IMPRINTS); render();
+   /* Imprints opens on the Story grouping since 11c (sentences, no pills); the child pill is the Point
+      grouping's, as tests/relsignals.js and releasechain.js ask for it */
+   IMP_GROUP='band'; loadP(gi); setTab(TAB.IMPRINTS); render();
    await new Promise(r=>setTimeout(r,220));
    /* READ ONCE THE LIGHTING HAS ARRIVED. The body's background transitions
       between lightings, measured at 208 on its way to 232 on glasswhite 220ms

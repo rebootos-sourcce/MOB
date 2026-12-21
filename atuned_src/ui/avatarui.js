@@ -872,9 +872,9 @@ var AV_PT_R=2.0, AV_PT_MAX=1.35;
    switch is greyed at full size, never hidden. ic is one path, ring and
    stroke, and the paywall wears the same one (pwGlyph, ui/paywall.js). */
 var AV_LAYERS=[
- {k:'torus', nm:'Torus', term:'torus',
+ {k:'torus', nm:'Energy', term:'torus',
   ic:'M3 12a9 4.6 0 1 0 18 0a9 4.6 0 1 0-18 0M8.4 12a3.6 1.8 0 1 0 7.2 0a3.6 1.8 0 1 0-7.2 0'},
- {k:'aura', nm:'Auric field', term:'auric field',
+ {k:'aura', nm:'Auric', term:'auric field',
   ic:'M12 8.4m-2.3 0a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0-4.6 0M8.2 18.4c.6-2.8 1.9-4.2 3.8-4.2s3.2 1.4 3.8 4.2M12 2.8a9.2 9.2 0 1 1 0 18.4a9.2 9.2 0 1 1 0-18.4'},
  {k:'ebody', nm:'Energy body', term:'energy body',
   ic:'M12 4.6m-1.9 0a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0-3.8 0M12 8v7M12 15l-3 5.4M12 15l3 5.4M7.4 10.6h9.2M3.6 12.6a8.4 3 0 1 0 16.8 0'},
@@ -915,16 +915,18 @@ var AV_AURA_SVG='<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidd
  +'<ellipse cx="50" cy="46" rx="22.5" ry="33" style="fill:rgba(var(--aura,0,0,0),.08)"/>'
  +'<path filter="url(#avfauraf)" fill="url(#avfaurag)" fill-rule="evenodd" d="M27.5 46a22.5 33 0 1 0 45 0a22.5 33 0 1 0-45 0Z'
  +'M30.5 47.6a19.5 29.2 0 1 0 39 0a19.5 29.2 0 1 0-39 0Z"/></svg>';
-var AVF_KEY='atuned-avatar-layers';
+/* ENERGY AND AURIC ARE ON BY DEFAULT, rule 320 (21 December): they moved from the Body to the Avatar's left rail, pressed, and the Energy body
+   (the point cloud) is the small switch under Energy. A new key, so a person's old all-off record of the Layers ring does not turn them off. */
+var AVF_KEY='atuned-avatar-layers-2', AV_LAY_DEF={torus:true,aura:true,ebody:false,masks:false};
 /* WHICH LAYERS ARE ON, a per viewer convenience in the browser's store, the
    way the Character page keeps its overlays ('chov'). Never the record: a
    layer drawn is a way of looking, not something the person said. Read
    inside try, because a private window throws on the store. */
 function avFigOv(){
  if(AVF.ov)return AVF.ov;
- var o={}; AV_LAYERS.forEach(function(L){o[L.k]=false;});
+ var o={}; AV_LAYERS.forEach(function(L){o[L.k]=!!AV_LAY_DEF[L.k];});
  try{var j=JSON.parse(localStorage.getItem(AVF_KEY)||'null');
-  if(j&&typeof j==='object')AV_LAYERS.forEach(function(L){o[L.k]=j[L.k]===true;});}catch(e){}
+  if(j&&typeof j==='object')AV_LAYERS.forEach(function(L){if(typeof j[L.k]==='boolean')o[L.k]=j[L.k];});}catch(e){}
  return AVF.ov=o;}
 function avFigSave(o){AVF.ov=o; try{localStorage.setItem(AVF_KEY,JSON.stringify(o));}catch(e){}}
 /* the layers a switch is on for AND the plan can see. A layer switched on
@@ -933,9 +935,12 @@ function avFigSave(o){AVF.ov=o; try{localStorage.setItem(AVF_KEY,JSON.stringify(
    taking all the energetic stuff off the avatar page. The avatar page is
    solely focused on the health of the avatar." No layer is wanted here, so
    the scene is never made and the switch is not drawn; the Body keeps them. */
-function avFigWant(){return [];
- var ov=avFigOv();
- return AV_LAYERS.filter(function(L){return ov[L.k]&&(L.open||typeof lockSees!=='function'||lockSees(L.k));}).map(function(L){return L.k;});}
+/* ENERGY AND AURIC RETURN TO THE AVATAR, rule 320 (21 December): the stage draws what the rail's switches say. The auric
+   field is AVSF's bands (ui/avstagefx.js asks avLayOn), so it is not part of the lens's scene and never makes one. */
+function avLayOn(k){var L=AV_LAYERS.filter(function(x){return x.k===k;})[0]; if(!L)return false;
+ return !!avFigOv()[k]&&(L.open||typeof lockSees!=='function'||lockSees(k));}
+function avFigWant(){
+ return AV_LAYERS.filter(function(L){return L.k!=='aura'&&avLayOn(L.k);}).map(function(L){return L.k;});}
 /* the one press that picks a seat, from its ring on the orbit or its point
    on the figure: the menu turns to that seat's story, and a tag chosen on
    another seat does not follow it there */
@@ -2571,6 +2576,15 @@ function avRailRow(st,k,sel,off){
   +'<span class="avr-gi">'+avSvg(ic)+'</span></span><span class="avr-n">'+esc(nm)+'</span>'
   +'<span class="avr-v" aria-hidden="true">'+avSvg(AV_CHEV)+'</span></button>'
   +(body?'<div class="avr-bd">'+body+'</div>':'')+'</div>';}
+/* THE LAYERS, UNDER A PINSTRIPE BELOW THE RAIL HEAD, rule 320: Energy (the torus) and Auric side by side, both pressed until
+   switched off, and the Energy body a small switch under Energy. Each is a layer of AV_LAYERS and drives the stage through
+   avLayOn; a locked one is greyed at full size, never hidden (lockApply, after the paint). */
+function avLaysRailHTML(){
+ var u=function(t){return typeof unpackOf==='function'?unpackOf(t):'';}, by=function(k){return AV_LAYERS.filter(function(L){return L.k===k;})[0];};
+ var b=function(k,cls){var L=by(k), on=avLayOn(k);
+  return '<button type="button" class="avr-lay'+(cls?' '+cls:'')+(on?' avr-on':'')+'" data-avlay="'+k+'" aria-pressed="'+on+'" data-tip-t="'+esc(L.nm)+'" data-tip="'+esc(u(L.term))+'">'
+   +avSvg('<path d="'+L.ic+'"/>')+'<span>'+esc(L.nm)+'</span></button>';};
+ return '<div class="avr-lays" role="group" aria-label="Layers"><div class="avr-lays-main">'+b('torus','')+b('aura','')+'</div>'+b('ebody','avr-lay-s')+'</div>';}
 function avRailHTML(st){
  var iq=AV.sub==='becoming'&&AV.face==='iq', sel=AV.whole?'whole':st.seat;
  var h='<div class="avr-tiles" role="group" aria-label="Avatar">'+AV_TILES.map(function(t){
@@ -2581,7 +2595,7 @@ function avRailHTML(st){
    +avSvg(t.ic)+'<span>'+t.nm+'</span></button>';}).join('')+'</div>';
  if(iq)return h+'<aside class="avm avm-iq">'+avDilHTML()+'<div id="avqslot"></div></aside>';
  var off=avrOff(st);
- return h+'<div class="avr-seats">'+avRailRow(st,'whole',sel,off)
+ return h+avLaysRailHTML()+'<div class="avr-seats">'+avRailRow(st,'whole',sel,off)
   +AV_AREAS.map(function(A){return avRailRow(st,A.b,sel,off);}).join('')+'</div>';}
 function avSeatsPaint(st){
  var el=document.getElementById('avrail'); if(!el)return;
@@ -2589,13 +2603,24 @@ function avSeatsPaint(st){
     along, and avShowIntake puts it back in the new slot */
  var iqb=document.getElementById('iqbody'); if(iqb&&el.contains(iqb))avIqHome();
  el.innerHTML=avRailHTML(st);
+ el.querySelectorAll('[data-avlay]').forEach(function(b){var L=AV_LAYERS.filter(function(x){return x.k===b.getAttribute('data-avlay');})[0];
+  if(typeof lockApply==='function'&&!(L&&L.open))lockApply(b,b.getAttribute('data-avlay'),{corner:true});});
  if(!el._w){el._w=1; el.addEventListener('click',avRailClick);}
  avShowIntake();}
 function avPickWhole(){
  AV.whole=true; AV.seat=null; AV.edit=null; AV.face='story'; AV.tag=null; AV.tagOpen=false; AV.tagQ=''; AV.graphOpen=false;
  renderAvatar();}
+/* one press on a layer's switch: the layer is kept in the browser's store (a way of looking, never the record), the page paints
+   again, the stage's aura bands are asked again, and focus stays on the switch */
+function avLayToggle(el){
+ if(el.getAttribute('aria-disabled')==='true')return;
+ var k=el.getAttribute('data-avlay'), ov={}, o=avFigOv(); for(var x in o)ov[x]=o[x];
+ ov[k]=!avLayOn(k); avFigSave(ov); renderAvatar();
+ if(typeof envStagePaint==='function')envStagePaint();
+ var f=document.querySelector('#avrail [data-avlay="'+k+'"]'); if(f)f.focus();}
 function avRailClick(e){
- var t=e.target&&e.target.closest?e.target.closest('[data-avtile],[data-avrow],[data-avdil]'):null; if(!t)return;
+ var t=e.target&&e.target.closest?e.target.closest('[data-avtile],[data-avrow],[data-avdil],[data-avlay]'):null; if(!t)return;
+ if(t.hasAttribute('data-avlay')){avLayToggle(t); return;}
  if(t.hasAttribute('data-avdil')){avDilemma(+t.dataset.avdil,+t.dataset.avdv); return;}
  if(t.dataset.avtile==='avatar'){
   /* the way home: Whole, and the day's reading on its first page */

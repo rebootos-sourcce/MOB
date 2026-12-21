@@ -174,11 +174,13 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
  ok(await press('#rdrill [data-cldo]'),'a day marked from the Compass card');
  const s2=await st();
  ok(JSON.stringify(s2.en)==='["on"]'&&s2.rows===1,'still one taken-on row and one row of days: '+JSON.stringify(s2));
- /* 12. the Compass record's door */
- /* the record is what the rail shows on the Compass with no card open */
+ /* 12. the door to Achievements from the Compass. RE-RULED 21 DECEMBER, Compass round 3 (a81761444): the comp draws
+    the 21 stations and the Field's plate and no record, so the record and the Achievements button that stood in
+    it (#rdrill .cone-rec #ldach) are gone from the Compass. The door is the bar's own Achievements button, which
+    is on the Compass as on every page; this presses it from the Compass and lands on the page. */
  await p.evaluate(()=>{rdClose(); setTab(TAB.STORY); setTab(TAB.COMPASS);}); await p.waitForTimeout(1200);
- const door=await p.evaluate(()=>{const d=document.querySelector('#rdrill .cone-rec #ldach'); if(!d)return false; d.click(); return S.tab===TAB.ACHIEVE;});
- ok(door,'the Compass record carries a door to Achievements');
+ const door=await p.evaluate(()=>{if(S.tab!==TAB.COMPASS)return false; const d=document.querySelector('.tabtop[data-tabk="'+TAB.ACHIEVE+'"]'); if(!d)return false; d.click(); return S.tab===TAB.ACHIEVE;});
+ ok(door,'the bar carries a door to Achievements, pressed from the Compass');
  await p.waitForTimeout(800);
  /* 11. one recommended target pulses, and stops while a card is open */
  await p.evaluate(()=>{if(typeof rdClose==='function')rdClose();}); await p.waitForTimeout(500);

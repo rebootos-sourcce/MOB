@@ -279,7 +279,9 @@ require('./net.js').guardBrowser(browser);
     await type(p, 'I was furious.');
     /* the bank icon is gone since 27 November: the bank is the Imprints
        page, and its door is the bar's Imprints button */
-    await p.evaluate(() => { const e = document.querySelector('.tabtop[data-tabk="15"]'); if (e) e.click(); });
+    /* Imprints opens on the Story grouping since 11c, which holds sentences and no pills; the pending pills are
+       the Point grouping's, so the check asks for that one, as tests/relsignals.js and releasechain.js do */
+    await p.evaluate(() => { IMP_GROUP = 'band'; const e = document.querySelector('.tabtop[data-tabk="15"]'); if (e) e.click(); });
     await p.waitForTimeout(300);
     const ip = await p.evaluate(() => [...document.querySelectorAll('.ip.ghost')].map(e => ({ text: e.textContent, title: e.getAttribute('title') || '' })));
     const c = judge(ADDR, 'I was furious.', ip.map(x => x.title).join(' '), ip);
@@ -372,8 +374,13 @@ require('./net.js').guardBrowser(browser);
         sw: document.documentElement.scrollWidth, vw: innerWidth };
     });
     const s = await look();
-    ok(s.text !== null && s.role === 'note' && s.asideText !== null && s.asideW > 0 && s.asideH > 0,
-      '@' + w + ': the note is on the Story page, drawn, in the merged box under Uni: ' + JSON.stringify({ asideW: s.asideW, asideH: s.asideH, role: s.role }));
+    /* RE-RULED 21 DECEMBER, Journal round 3 (a87044480, rules 261 to 266): the approved room is white with Uni and
+       the dial and no text under it, so #stsrc is display:none in the full view
+       (body.tab-story.st-full #stjr .st-pe#stsrc). The note is still written and carried, in the merged box, and
+       still the engine's sentence; it is no longer drawn there. This held it drawn (width and height over zero)
+       until the room had no text in it. */
+    ok(s.text !== null && s.role === 'note' && s.asideText !== null && s.asideW === 0 && s.asideH === 0,
+      '@' + w + ': the note is on the Story page, carried in the merged box under Uni, which the Journal room does not draw: ' + JSON.stringify({ asideW: s.asideW, asideH: s.asideH, role: s.role }));
     ok(s.text === s.engine && s.engine.length > 0, '@' + w + ': it is the engine\'s own sentence, one copy for every surface');
     ok(s.asideText === s.engine, '@' + w + ': the merged box under Uni carries the exact same sentence, not a second copy of its own');
     ok(/“not angry” is not counted, because you said no to it\./.test(s.text),
