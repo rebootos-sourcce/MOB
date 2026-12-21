@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v143 e573281 2026-12-21 02:54"><head><meta charset="utf-8">
+<html lang="en" data-build="v147 bd8fdf8 2026-12-21 03:38"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -108685,6 +108685,9 @@ function relPopCss(){return [
  '.rel-card .rel-act1,.rel-card .rel-foot .btn.pri{width:200px;height:48px;min-height:48px;border-radius:999px;background:var(--ink);color:#fff;border:0;font-size:16px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0}',
  '.rel-card .rel-act1:hover{background:#000}',
  '.rel-card .rel-act1 .rel-ic{width:18px;height:18px}',
+ /* THE WELCOME'S END SESSION: a quiet text button at the card's lower left, opposite Begin, the same #relstop and handler the run screens use */
+ '.rel-card .rel-foot .rel-endq{position:absolute;left:24px;bottom:28px;min-width:96px;height:48px;min-height:48px;padding:0 12px;background:none;border:0;box-shadow:none;color:var(--ink);opacity:.62;font-size:15px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}',
+ '.rel-card .rel-foot .rel-endq:hover,.rel-card .rel-foot .rel-endq:focus-visible{opacity:1;text-decoration:underline}',
  '.rel-ready.rel-stage{justify-content:flex-start}',
  '.rel-hello{font-weight:500;color:var(--ink)}',
  '.rel-youre{color:var(--mid)}',
@@ -110661,7 +110664,8 @@ function relRender(){
   /* the heading never carries .rel-speak: nothing here is said */
   /* THE WELCOME (REL_READY). No switches: they were set on the way in. */
   out=relShell({ph:'welcome',col:col0,
-   foot:'<button class="btn pri rel-act1" id="relbegin">Begin</button>',
+   foot:'<button class="btn pri rel-act1" id="relbegin">Begin</button>'
+    +'<button class="btn rel-endq" id="relstop" type="button" aria-label="End session"><span>End session</span></button>',
    body:relReadyHtml(relWelcome()[0],relSecFrom(null))});
  } else if(RUN.phase==='opening'){
   /* The line is the synthetic voice's first, the hand over from the welcome
@@ -145852,5 +145856,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011083786"></div>
+<div id="eof" hidden data-len="011084486"></div>
 </body></html>

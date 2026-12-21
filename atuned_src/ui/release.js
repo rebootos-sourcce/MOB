@@ -3050,6 +3050,9 @@ function relPopCss(){return [
  '.rel-card .rel-act1,.rel-card .rel-foot .btn.pri{width:200px;height:48px;min-height:48px;border-radius:999px;background:var(--ink);color:#fff;border:0;font-size:16px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0}',
  '.rel-card .rel-act1:hover{background:#000}',
  '.rel-card .rel-act1 .rel-ic{width:18px;height:18px}',
+ /* THE WELCOME'S END SESSION: a quiet text button at the card's lower left, opposite Begin, the same #relstop and handler the run screens use */
+ '.rel-card .rel-foot .rel-endq{position:absolute;left:24px;bottom:28px;min-width:96px;height:48px;min-height:48px;padding:0 12px;background:none;border:0;box-shadow:none;color:var(--ink);opacity:.62;font-size:15px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}',
+ '.rel-card .rel-foot .rel-endq:hover,.rel-card .rel-foot .rel-endq:focus-visible{opacity:1;text-decoration:underline}',
  '.rel-ready.rel-stage{justify-content:flex-start}',
  '.rel-hello{font-weight:500;color:var(--ink)}',
  '.rel-youre{color:var(--mid)}',
@@ -5026,7 +5029,8 @@ function relRender(){
   /* the heading never carries .rel-speak: nothing here is said */
   /* THE WELCOME (REL_READY). No switches: they were set on the way in. */
   out=relShell({ph:'welcome',col:col0,
-   foot:'<button class="btn pri rel-act1" id="relbegin">Begin</button>',
+   foot:'<button class="btn pri rel-act1" id="relbegin">Begin</button>'
+    +'<button class="btn rel-endq" id="relstop" type="button" aria-label="End session"><span>End session</span></button>',
    body:relReadyHtml(relWelcome()[0],relSecFrom(null))});
  } else if(RUN.phase==='opening'){
   /* The line is the synthetic voice's first, the hand over from the welcome

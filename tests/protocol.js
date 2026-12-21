@@ -82,7 +82,7 @@ async function protocolGate(browser,FILE,ok,booted){
    o.u0=CURP.meter.unique.length;
    document.getElementById('relgo').click(); await wait(60);
    document.getElementById('relbegin').click(); await wait(60);
-   document.getElementById('relskip').click(); await wait(60);
+   RUN.phase='run';RUN.line=0;RUN.idx=0;RUN.pass=0;relStep(); await wait(60); /* the comp's opening has no Skip button; this is its old handler */
    clearTimeout(RUN.timer);
    /* the very first line, nothing said: End closes and charges nothing */
    o.first={phase:RUN.phase, reach:relReach()};
@@ -93,7 +93,7 @@ async function protocolGate(browser,FILE,ok,booted){
    relPick(compute().carrying.slice(0,2).map(n=>n.i)); await wait(100);
    document.getElementById('relgo').click(); await wait(60);
    document.getElementById('relbegin').click(); await wait(60);
-   document.getElementById('relskip').click(); await wait(60);
+   RUN.phase='run';RUN.line=0;RUN.idx=0;RUN.pass=0;relStep(); await wait(60); /* the comp's opening has no Skip button; this is its old handler */
    clearTimeout(RUN.timer); RUN.idx=2; RUN.pass=1;
    o.mid={reach:relReach(), planN:RUN.plan.length, addrs:RUN.queue.length};
    const u1=CURP.meter.unique.length, l1=CURP.meter.lines, db=document.getElementById('relstop');
