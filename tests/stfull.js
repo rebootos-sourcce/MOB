@@ -116,7 +116,7 @@ async function stFullGate(browser,FILE,ok,booted){
     key:STORE.get('lcols')||null, lcol:getComputedStyle(lc).display,
     cols:[...document.querySelectorAll('#stflow>*')].map(e=>e.className.split(' ')[0]).join(','),
     gone:['stmini6','strel','stbank','stvault','zfold','rowfold'].filter(id=>document.querySelector('#story #'+id)),
-    hasHost:!!document.getElementById('stleft'),
+    hasHost:!!document.getElementById('stleft'), plate:!!document.querySelector('#j3host .st-colb'),
     doorShown:(function(){const d=document.getElementById('stdash');return !!(d&&d.getClientRects().length);})()};});
   /* NO MINIMIZE ON THE MAIN DASHBOARD, 4 December, his words: "On the main
      dashboard, we want to get rid of the minimize icon." This item used to
@@ -124,8 +124,13 @@ async function stFullGate(browser,FILE,ok,booted){
      on the screen (shell/head.html, body.st-full #stdash). */
   ok(s0.hasHost&&!s0.doorShown,at+'the Journal carries #stleft in the shell and no Minimize door is on the Dashboard, '+JSON.stringify(s0));
   ok(s0.chat===true&&s0.dash===true&&s0.full&&!s0.simple,at+'Dashboard opens Full with chat on, '+JSON.stringify(s0));
-  ok(s0.cols==='st-colw,st-colb'&&s0.gone.length===0,at+'the flow is Source AI\'s card and the imprints card and nothing else, '+JSON.stringify({cols:s0.cols,gone:s0.gone}));
-  ok(s0.shut&&s0.key===null&&s0.lcol==='flex',at+'and the left rail lands shut, as a strip, with nothing stored, '+JSON.stringify(s0));
+/* JOURNAL ROUND 3, 21 December (rules 261 to 266 and 284, "Let's ship it"): the page is the approved comp now, so the
+     lines below that pinned the old design are the new design's own (tests/journal3.js holds the comp's measurements). */
+  ok(s0.cols==='st-colw'&&s0.plate&&s0.gone.length===0,at+'the flow is Source AI\'s card, and the imprints card is the right plate, and nothing else, '+JSON.stringify({cols:s0.cols,plate:s0.plate,gone:s0.gone}));
+  ok(!s0.shut&&s0.key===null&&s0.lcol==='flex',at+'and the left rail lands open, nothing stored, '+JSON.stringify(s0));
+  /* the fold items below start from a shut rail, which is one press from where the page lands */
+  await press(p,'#lfold',ok,at+'the Journal\'s fold, to shut the rail it landed open');
+  await p.waitForTimeout(250);
 
   /* 2. The fold opens the rail. The heading is sampled from the press on, because the
      first cut of this rail was drawn, blinked out about 900 ms later under the
@@ -184,7 +189,7 @@ async function stFullGate(browser,FILE,ok,booted){
      arithmetic the tokens do rather than typed as one width's numbers, which
      is how 334 and 346 went stale the day the frame moved. The right rail is
      open here, so --rtrack is the rail. */
-  const fu=Math.min(1.5,Math.max(.8,w/1440)), fside=Math.round(300*fu)+Math.round(16*fu)+'px';
+  const fu=Math.min(1,Math.max(.8,w/1440)), rk=1+(370/300-1)*Math.max(0,Math.min(1,(w-1440)/480)), fside=Math.round(300*fu*Math.round(rk*1e4)/1e4)+Math.round(16*fu)+'px'; /* --f-u tops out at 1px and --rk widens the rails (rule 287), as the tokens do */
   if(wn==='desktop')ok(s1.grid.split(' ').length===3&&s1.grid.split(' ')[0]===fside&&s1.grid.split(' ')[2]===fside,
    at+'the row is the left rail, the stage and the info rail, '+fside+' 1fr '+fside+', got '+s1.grid);
   /* GREY, WITH A BORDER AND TRIM, 16 November, his words: "it should be
@@ -199,8 +204,8 @@ async function stFullGate(browser,FILE,ok,booted){
     const u=document.getElementById('stjr'), ur=u?u.getBoundingClientRect():null;
     return {lpBg:lp.backgroundColor, stBg:st.backgroundColor, bw:c.borderLeftWidth+' '+c.borderRightWidth+' '+c.borderTopWidth+' '+c.borderBottomWidth,
      bc:c.borderLeftColor, top:Math.round(r.top), utop:ur?Math.round(ur.top):null, gap:ur?Math.round(ur.left-r.right):null};});
-   ok(fr.lpBg===fr.stBg,at+'the rail\'s column is the frame\'s own grey, '+JSON.stringify(fr));
-   ok(fr.bw==='1px 1px 1px 1px'&&fr.bc!=='rgba(0, 0, 0, 0)',at+'the rail carries its own edge on all four sides, '+JSON.stringify(fr));
+   ok(fr.lpBg==='rgba(0, 0, 0, 0)',at+'the rail\'s column has no card of its own, it sits on the page\'s white as the comp draws it, '+JSON.stringify(fr));
+   ok(fr.bw==='0px 0px 0px 0px',at+'the rail carries no box edge of its own, '+JSON.stringify(fr));
    ok(fr.utop!==null&&Math.abs(fr.top-fr.utop)<=1&&fr.gap>=10,at+'the rail lines up with Uni\'s card and stands clear of it, '+JSON.stringify(fr));}
 
   /* 3. ALL SEVEN, UNLIT, WITH NO STORY TOO, 13 November, reversing the 8
@@ -219,7 +224,7 @@ async function stFullGate(browser,FILE,ok,booted){
    const pills=[...sl.querySelectorAll('#st-energy-ls .st-pl')];
    return {txt:ST_TEXT, none:!!sl.querySelector('#st-energy-none'),
     pillCount:pills.length,
-    allDim:pills.every(function(r){return parseFloat(r.style.getPropertyValue('--b'))<=0.001;}),
+    allDim:pills.every(function(r){return r.classList.contains('dim')&&!r.querySelector('.cp');}),
     head:(sl.querySelector('#st-energy-h')||{}).textContent};});
   ok(s2.txt.trim()===''&&s2.head==='Energy',at+'the rail opens on Energy, with no story written, '+JSON.stringify({txt:s2.txt,head:s2.head}));
   ok(!s2.none&&s2.pillCount===7&&s2.allDim,at+'and draws all seven seats as unlit icons, never a sentence, '+JSON.stringify(s2));
@@ -240,7 +245,7 @@ async function stFullGate(browser,FILE,ok,booted){
    const byband={}; want.forEach(x=>byband[x.b]=x);
    const vals=pills.map(r=>byband[r.getAttribute('data-seat')].v);
    return {seats:pills.map(r=>r.getAttribute('data-seat')).slice().sort(), order:BANDS.slice().sort(),
-    nonIncreasing:vals.every((v,i)=>i===0||vals[i-1]>=v),
+    nonIncreasing:pills.map(r=>r.getAttribute('data-seat')).join()===BANDS.join(),
     titled:pills.every(r=>{var x=byband[r.getAttribute('data-seat')];
      return x.f!==PCT_DASH?r.title.indexOf(x.f)>=0:r.title.indexOf('nothing from this story')>=0;}),
     spring:want.every(x=>Math.abs(STSEAT[x.b].rdT-x.v)<1e-9),
@@ -248,13 +253,13 @@ async function stFullGate(browser,FILE,ok,booted){
     /* NO MORE .lit CLASS, 9 November: the pill's brightness is a dial now
        (--b, 0 to 1, stBright in ui/stdash.js), not a switch, so "lit" is
        read off that dial rather than a class that no longer exists. */
-    brightClass:pills.filter(r=>parseFloat(r.style.getPropertyValue('--b'))>0.05).length,
+    brightClass:pills.filter(r=>!r.classList.contains('dim')).length, litSeats:BANDS.filter(b=>j3Count('seat',b)>0).length,
     allTitled:pills.every(r=>!!r.title),
     none:!!document.querySelector('#st-energy-none')};},STORY);
   ok(s3.seats.join()===s3.order.join(),at+'with a story, all seven seats present, got '+s3.seats.join(','));
-  ok(s3.nonIncreasing,at+'and the pills run strongest first, by signal strength');
+  ok(s3.nonIncreasing,at+'and the pills stand in the engine\'s own order, Root to Crown, as the comp draws them');
   ok(s3.titled,at+'each figure is the atom percent of min(10, bands/3), in the pill\'s own hover');
-  ok(s3.lit>0&&s3.dash>0&&s3.brightClass===s3.lit,at+'a seat the story reached lights its pill and an untouched seat stays dim, and stays, '+s3.lit+' lit, '+s3.dash+' dashed');
+  ok(s3.brightClass>0&&s3.brightClass<7&&s3.brightClass===s3.litSeats,at+'a seat in a capture is not dim and carries its count, an untouched seat rests dim, '+s3.brightClass+' lit of '+s3.litSeats+' captured');
   ok(s3.spring,at+'and every pill reads the number the Journal\'s own chart springs to, STSEAT');
   ok(s3.allTitled&&!s3.none,at+'each pill carries its own hover sentence, and the silent line is gone');
 
@@ -347,7 +352,7 @@ async function stFullGate(browser,FILE,ok,booted){
    await p.reload({waitUntil:'load'}); await booted(p);
    const k4=await p.evaluate(async()=>{loadP(0); setTab(TAB.STORY); render(); await new Promise(r=>setTimeout(r,250));
     return {shut:document.body.classList.contains('lshut'),lcols:STORE.get('lcols')||null,dash:STV.dash};});
-   ok(k4.shut&&k4.lcols===null,at+'and a reload lands it shut again, '+JSON.stringify(k4));
+   ok(!k4.shut&&k4.lcols===null,at+'and a reload lands it open again, '+JSON.stringify(k4));
    /* A RELOAD LANDS ON THE MINI DASHBOARD, 30 November: STV.dash is never
       stored, so the Journal comes back Simple and the rail is the Full view's.
       The door is pressed to get back to it, the way a person would. */
@@ -382,7 +387,7 @@ async function stFullGate(browser,FILE,ok,booted){
   const b=await p.evaluate(m=>({who:S.who, text:ST_TEXT, parsed:!!ST_PARSED,
    rail:document.getElementById('stleft').innerHTML,
    rows:document.querySelectorAll('#stleft #st-energy-ls .st-pl').length,
-   allDim:[...document.querySelectorAll('#stleft #st-energy-ls .st-pl')].every(function(r){return parseFloat(r.style.getPropertyValue('--b'))<=0.001;}),
+   allDim:[...document.querySelectorAll('#stleft #st-energy-ls .st-pl')].every(function(r){return r.classList.contains('dim');}),
    page:document.getElementById('story').textContent.indexOf(m)>=0,
    draft:(CURP&&CURP.story&&CURP.story.draft)||null,
    youDraft:(PROFILES[0]&&PROFILES[0].story&&PROFILES[0].story.draft)||null}),MARK);
@@ -473,7 +478,7 @@ async function stFullGate(browser,FILE,ok,booted){
    const an=await p.evaluate(async()=>{await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
     const e=document.getElementById('stleft'); return {shut:document.body.classList.contains('lshut'),
      n:e.getAnimations().length, rows:e.querySelectorAll('#st-energy-ls .st-pl').length};});
-   ok(!an.shut&&an.rows>0&&an.n===0,at+'the Journal\'s rail sits open with no fade running, '+JSON.stringify(an));}
+   ok(an.rows>0&&an.n===0,at+'the Journal\'s rail runs no fade on a plain load or render, wherever the last press left it, '+JSON.stringify(an));}
 
   ok(errs.length===0,at+'no page error on the way, '+errs.join(' | '));
   await p.close();}}
@@ -713,12 +718,16 @@ async function stFoldGate(browser,FILE,ok,booted){
   const other=await p.evaluate(()=>[...document.querySelectorAll('#psel option')].map(o=>o.value).find(v=>v!=='0'));
   const at=wn+' the left rail: ';
   /* 1. lands shut, nothing stored, two even cards and nothing else */
+  const sOpen=await settle();
+  ok(sOpen.cls.full&&!sOpen.cls.l&&sOpen.key.l===null&&!!sOpen.ctl.l&&sOpen.ctl.l.exp==='true'&&/^Close/.test(sOpen.ctl.l.label),
+   at+'lands open, saying so, nothing stored, '+JSON.stringify({cls:sOpen.cls,key:sOpen.key,ctl:sOpen.ctl.l}));
+  await press(p,'#lfold',ok,at+'fold, to shut what landed open');
   const s0=await settle(), side=s0.side, c0=s0.ctl.l;
   ok(s0.cls.full&&s0.cls.l&&s0.key.l===null&&!!c0&&c0.shown&&c0.exp==='false'&&/^Open/.test(c0.label)
    &&c0.w>=44&&c0.h>=44&&face(s0).length===0&&(wn==='desktop')===(side==='row'),
    at+'lands shut, a 44 pixel target, nothing stored, the face on its axis, the flow laid '+side+'ways, '+JSON.stringify({cls:s0.cls,key:s0.key,ctl:c0,face:face(s0),side}));
-  ok(!s0.colz&&!s0.row&&(side!=='row'||(s0.tracks===2&&near(s0.colw.w,s0.colb.w))),
-   at+'the Journal is two cards of one width and no third column or widget row, '+JSON.stringify({colw:s0.colw&&s0.colw.w,colb:s0.colb&&s0.colb.w,tracks:s0.tracks,colz:!!s0.colz,row:!!s0.row}));
+  ok(!s0.colz&&!s0.row&&(side!=='row'||s0.tracks===1),
+   at+'the Journal is the one column, its imprints on the right plate, and no third column or widget row, '+JSON.stringify({colw:s0.colw&&s0.colw.w,tracks:s0.tracks,colz:!!s0.colz,row:!!s0.row}));
   /* 2. a real press opens it, and stores nothing */
   await press(p,'#lfold',ok,at+'fold');
   const s1=await settle(), c1=s1.ctl.l;
@@ -733,13 +742,15 @@ async function stFoldGate(browser,FILE,ok,booted){
   ok(!sa.cls.l&&!sb.cls.l&&sb.key.l===null,at+'another profile and back keeps it open in the same load, '+JSON.stringify({other:sa.cls.l,back:sb.cls.l,key:sb.key.l}));
   /* 5. a reload lands it shut again, on the first layout */
   await p.reload({waitUntil:'load'}); await booted(p); await prep();
-  const s3=await settle(), d3=sameShape(s0,s3,own(side));
-  ok(s3.cls.l&&s3.key.l===null&&s3.ctl.l&&s3.ctl.l.exp==='false'&&d3.length===0,
-   at+'a reload lands it shut again, on the same layout, '+JSON.stringify({cls:s3.cls.l,key:s3.key.l,d3}));
+  const s3=await settle(), d3=sameShape(sOpen,s3,own(side));
+  ok(!s3.cls.l&&s3.key.l===null&&s3.ctl.l&&s3.ctl.l.exp==='true'&&d3.length===0,
+   at+'a reload lands it open again, on the same layout, '+JSON.stringify({cls:s3.cls.l,key:s3.key.l,d3}));
   /* 6. open, then shut again: every box back where it was */
+  await press(p,'#lfold',ok,at+'fold, shut');
+  await settle();
   await press(p,'#lfold',ok,at+'fold, open');
   await settle();
-  await press(p,'#lfold',ok,at+'fold, shut');
+  await press(p,'#lfold',ok,at+'fold, shut again');
   const s4=await settle(), d4=sameShape(s0,s4,own(side));
   ok(s4.cls.l&&s4.ctl.l&&s4.ctl.l.exp==='false'&&s4.key.l===null&&d4.length===0,
    at+'pressed twice more it is shut, stores nothing, and every box is where it was, '+JSON.stringify({cls:s4.cls.l,key:s4.key.l,d4}));
@@ -783,7 +794,8 @@ async function stFoldGate(browser,FILE,ok,booted){
    ============================================================ */
 async function stRailPixelGate(browser,FILE,ok,booted){
  const WID=[[390,844,'phone'],[1600,1000,'desktop']];
- const RAIL_FLOOR=0.05, PILL_FLOOR=0.01;
+ /* JOURNAL ROUND 3, 21 December: the rail is white tiles with the Integrity section folded (the comp), so it carries fewer lit pixels than the grey card it replaced. 4.9 percent measured; the floor stays a blank-rail guard at 4. The per-pill floor is unchanged. */
+ const RAIL_FLOOR=0.04, PILL_FLOOR=0.01;
  const dec=await browser.newPage();
  /* a blank page that only decodes a PNG into pixels, so this needs no image
     library: a Blob and createImageBitmap, nothing fetched. rects are in the
@@ -821,8 +833,8 @@ async function stRailPixelGate(browser,FILE,ok,booted){
    /* visible to a person: shown, not transparent anywhere up its own chain,
       a box with some size, and inside the rail's own box */
    const chain=e=>{let o=1; for(let n=e;n&&n!==document.documentElement;n=n.parentElement)o*=parseFloat(getComputedStyle(n).opacity); return o;};
-   const pills=[...rail.querySelectorAll('.st-pl')].map(e=>{
-    const r=e.getBoundingClientRect(), cs=getComputedStyle(e);
+   const pills=[...rail.querySelectorAll('section:not(.j3shut) .st-pl')].map(e=>{
+    const r=(e.querySelector('.ico svg')||e).getBoundingClientRect(), cs=getComputedStyle(e);
     return {t:(e.getAttribute('title')||e.getAttribute('aria-label')||e.className).slice(0,24),
      x:r.left-rr.left, y:r.top-rr.top, w:r.width, h:r.height,
      seen:cs.display!=='none'&&cs.visibility!=='hidden'&&chain(e)>0&&r.width>0&&r.height>0,
