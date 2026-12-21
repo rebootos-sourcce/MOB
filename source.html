@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4888 a9cc86144 2026-12-21 06:46"><head><meta charset="utf-8">
+<html lang="en" data-build="v306 0771637b7 2026-12-21 07:09"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -7145,21 +7145,16 @@ body.st-full #stdash{display:none}
    dots breathe while Source AI listens and pulse while it speaks
    (SrcFace.listen, ui/srcface.js). The recording dot below stays, the one
    piece of the alarm colour story kept. */
-.st-dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;position:absolute;top:10px;right:10px;z-index:2;
- background:var(--alarm);transition:background var(--t-element) var(--ease-out)}
-.st-glow.on .st-dot{background:#fff;animation:micPulse 1.15s ease-in-out infinite}
-/* the ring is the dot's own ::after, not a third element, so it travels
-   with it and needs nothing wired */
-.st-glow.on .st-dot::after{content:"";position:absolute;inset:-5px;border-radius:50%;
- border:1.5px solid #fff;opacity:0;pointer-events:none;
- animation:micRing 1.15s ease-out infinite}
-@keyframes micPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.78)}}
-@keyframes micRing{0%{opacity:.55;transform:scale(.35)}100%{opacity:0;transform:scale(2)}}
-body.quiet .st-glow.on .st-dot,body.rm .st-glow.on .st-dot{animation:none;opacity:1}
-body.quiet .st-glow.on .st-dot::after,body.rm .st-glow.on .st-dot::after{animation:none;opacity:0}
-@media (prefers-reduced-motion:reduce){
- .st-glow.on .st-dot{animation:none;opacity:1}
- .st-glow.on .st-dot::after{animation:none;opacity:0}}
+.st-rtalk{position:absolute;top:38px;right:26px;z-index:3;box-sizing:border-box;width:52px;height:52px;min-width:var(--tap);min-height:var(--tap);
+ padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;cursor:pointer;
+ background:#fff;color:#6F675F;border:1px solid #D3CFCA;box-shadow:none;
+ transition:background var(--t-element) var(--ease-out),color var(--t-element) var(--ease-out),border-color var(--t-element) var(--ease-out)}
+.st-rtalk svg,.st-rtalk svg rect{fill:currentColor;stroke:none}
+.st-rtalk svg{flex:0 0 auto}
+.st-rtalk:hover{border-color:#B9B4AD}
+.st-rtalk:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* PRESSED, rule 187: no red dot, a black circle with the icon turned red */
+.st-rtalk.on,.st-rtalk[aria-pressed="true"]{background:#000;border-color:#000;color:var(--alarm)}
 /* ============================================================
    THE EDITOR IS TWO LAYERS IN REGISTER.
 
@@ -14982,13 +14977,13 @@ body.tab-imprints #imps{display:grid!important;grid-template-columns:var(--f-l) 
 .ir-hubs{display:grid;grid-template-columns:1fr 1fr;gap:4px}
 .ir-hub{font-size:15px;gap:8px;padding:0 8px}
 /* the bank, in the Field's slate room */
-body.tab-imprints .imps-l{background:radial-gradient(120% 90% at 30% 20%,#2D363B 0%,#252D31 55%,#21272A 100%);border-radius:20px;box-shadow:none;padding:24px 24px 0;gap:0;overflow:hidden;position:relative}
+body.tab-imprints .imps-l{background:var(--impenv,radial-gradient(120% 90% at 30% 20%,#2D363B 0%,#252D31 55%,#21272A 100%));border-radius:20px;box-shadow:none;padding:32px 36px 0;gap:0;overflow:hidden;position:relative}
 body.tab-imprints #imp,body.tab-imprints #impvault{padding:0 0 56px;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 calc(100% - 56px),transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 calc(100% - 56px),transparent 100%)}
 body.tab-imprints #imp .ip-hd{display:none}
 body.tab-imprints #impbar{position:absolute;left:0;right:0;bottom:0;pointer-events:none;height:0;overflow:visible}
 body.tab-imprints #impbar .ip-bar{display:none}
 body.tab-imprints #imp .ip-bh{display:flex;justify-content:flex-start;align-items:center;gap:8px;height:20px;margin:22px 0 10px;padding:0;border:0;background:transparent;font-size:12px;line-height:16px;font-weight:600;letter-spacing:.03em;color:var(--bc,#C9D2D6)}
-body.tab-imprints #imp .ip-bh:first-child{margin-top:0}
+body.tab-imprints #imp .ip-bh:first-child,body.tab-imprints #imp .ip-hd+.ip-bh{margin-top:0}
 body.tab-imprints #imp .ip-bh .ip-bi{display:flex;flex:none}
 body.tab-imprints #imp .ip-bh em.plain{color:#9BA6AB;font-style:normal;font-weight:400;letter-spacing:0;margin-left:6px}
 body.tab-imprints #imp .ip-cloud{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0}
@@ -15057,7 +15052,8 @@ body.tab-imprints #strel.st-rl{flex:1 1 auto;min-height:0;border-radius:20px;bor
 #strel .st-go[disabled]{opacity:.45;cursor:default}
 #strel .st-go.st-show{cursor:pointer;opacity:1;background:#1B1714;color:#FFFFFF}
 #strel .r11-sd{border:0;outline:0}
-#strel .st-rq-av .r11-sd::after{border-radius:12px}
+#strel .st-rq-av .r11-sd::after{content:none}
+#strel .r11-rings{position:absolute;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none;overflow:hidden}
 #strel .st-go .st-gon{display:none}
 </style>
 <script>
@@ -87689,8 +87685,8 @@ function stRender(){
      is not lost: the profile picker names a worked example as one ("Marcus,
      example") on every page, and an example still refuses every write
      through showRefuse, which says why in status() at the press. */
-  +(show?'<div class="st-glow"><div class="st-uni" id="stuni" aria-hidden="true"></div>'
-    +'<span class="st-dot" aria-hidden="true"></span>'+stHelloHtml()+'</div>'
+  +(show?stTalkBtn()+'<div class="st-glow"><div class="st-uni" id="stuni" aria-hidden="true"></div>'
+    +stHelloHtml()+'</div>'
    /* THE TEXT SCREEN HOLDS SOURCE AI'S LINE, 17 November, his words, on the
       reply printed loose under the face: "The text that pops up on the
       screen doesn't belong on the screen. It belongs on the text screen."
@@ -87706,7 +87702,7 @@ function stRender(){
       source AI." The 16 November ruling above kept her there; this overrides
       it. The host for the reply and the verdict rows stays, because that is
       the text; the face does not. */
-   :(STV.typed?(STV.chat?'<div class="st-pe" id="stsrc" aria-label="Question"></div>':''):'<div class="st-glow">'
+   :(STV.typed?(STV.chat?'<div class="st-pe" id="stsrc" aria-label="Question"></div>':''):stTalkBtn()+'<div class="st-glow">'
   /* UNI IS THE CHARACTER, AND SHE STANDS ON TOP, 8 November. His words,
      direct: "swap the character in the text field, put the character on
      top." She used to sit under the question, #stsrc, which put the
@@ -87723,7 +87719,6 @@ function stRender(){
      that would be destroyed and rebuilt on every key. uniMount is called
      once, after this whole panel lands, at the foot of stRender. */
   +'<div class="st-uni" id="stuni" aria-hidden="true"></div>'
-  +'<span class="st-dot" aria-hidden="true"></span>'
   +stHelloHtml()
   +'<div class="st-pe" id="stsrc" aria-label="Question"></div>'
   /* WHAT YOU ARE SAYING, WHILE YOU ARE SAYING IT, round of 29 October. His
@@ -88169,8 +88164,18 @@ function stRender(){
      nothing here: SrcFace.voice already follows the audio element. */
   if(window.SrcFace&&typeof SrcFace.listen==='function') SrcFace.listen(function(){ return !!ST_LISTEN; });
   glow.setAttribute('aria-label',ST_LISTEN?'Listening. Press to stop talking to Source AI.':'Press to talk to Source AI.');
-  glow.onclick=stMic;
+  glow.onclick=function(){ stMic(); };
   glow.onkeydown=function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); stMic(); } };}
+ /* THE TALK BUTTON, 21 December, rules 177, 187 and 319 (comp cq_cq_F_sofia, round 11). His words: "Where's
+    my redesign of this button in the upper right-hand corner?" The red record dot is off the dial (the .st-dot
+    markup and its placing are gone); this round white button in the room's upper right carries the voice-wave
+    icon and, pressed, is a black circle with the icon red. It is no second voice path: one tap runs the same
+    stMic() the circle's tap runs, and a tap while talking stops it. */
+ var tk=document.getElementById('strtalk');
+ if(tk){
+  tk.classList.toggle('on',ST_LISTEN); tk.setAttribute('aria-pressed',ST_LISTEN?'true':'false');
+  tk.setAttribute('aria-label',ST_LISTEN?'Talking. Tap to stop talking to Source AI.':'Talk to Source AI');
+  tk.onclick=function(){ stMic(); }; }
  var ty=document.getElementById('sttype');
  /* #sttype STAYS A PLAIN TOGGLE, 1 December. Pressing Chat from inside the
     open box used to be #stmic's own job (now gone); #sttype keeps doing
@@ -88397,6 +88402,12 @@ function stHeroPlaceSoon(){
  if(typeof requestAnimationFrame!=='function'){ stHeroPlace(); return; }
  if(ST_HERO_RAF)return;
  ST_HERO_RAF=requestAnimationFrame(function(){ ST_HERO_RAF=0; stHeroPlace(); });}
+function stTalkBtn(){
+ return '<button type="button" class="st-rtalk'+(ST_LISTEN?' on':'')+'" id="strtalk" aria-pressed="'+(ST_LISTEN?'true':'false')
+  +'" aria-label="'+(ST_LISTEN?'Talking. Tap to stop talking to Source AI.':'Talk to Source AI')+'">'
+  +'<svg viewBox="0 0 16 8" width="16" height="8" aria-hidden="true"><rect x="0" y="2" width="2" height="4" rx="1"/>'
+  +'<rect x="3.5" y="0" width="2" height="8" rx="1"/><rect x="7" y="1.5" width="2" height="5" rx="1"/>'
+  +'<rect x="10.5" y="0" width="2" height="8" rx="1"/><rect x="14" y="2" width="2" height="4" rx="1"/></svg></button>'; }
 function stHeroPlace(){
  if(typeof document==='undefined')return;
  var flow=document.getElementById('stflow'), jr=document.getElementById('stjr'),
@@ -88713,6 +88724,7 @@ function stImpsRender(){
  stImpsSwitch(STV.imps);
  stVaultCount();
  stRelPanel();
+ if(typeof impRoomPaint==='function')impRoomPaint();
  var sm=document.getElementById('impsmp');
  if(sm){ sm.innerHTML=typeof summaryPanelHtml==='function'?summaryPanelHtml():'';
   if(sm.innerHTML&&typeof summaryPanelWire==='function')summaryPanelWire(sm); }}
@@ -94054,6 +94066,14 @@ function stPaceFld(pre){
 /* the two sound cells, each behind the same gate that decides whether it can
    play at all, so a browser with no audio prints neither */
 function stToneCan(){return typeof accTog==='function'&&typeof bedCan==='function'&&bedCan();}
+/* AUDIO STARTS ON (owner rule 174), through the one preference and not a restyled button: the first time a
+   record reaches a page that carries the switch, and only if nobody has ever set its tone (uiSet marks
+   ui.tonePicked on every write of it), ui.tone reads on. Held in memory and saved with the next save of
+   anything, so opening a page writes nothing and a person's own choice is never overwritten. ui.qpgbin notes
+   it was offered. The Quick page and the Imprints Release plate both call this one function. */
+function stToneDefault(){
+ if(typeof CURP!=='undefined'&&CURP&&(!CURP.ui||(CURP.ui.qpgbin===undefined&&!CURP.ui.tonePicked))&&stToneCan()){
+  if(!CURP.ui)CURP.ui={}; CURP.ui.tone=true; CURP.ui.qpgbin=true;}}
 function stVoiceCan(){return typeof accTog==='function'&&typeof relVoiceCan==='function'&&relVoiceCan();}
 function stSoundFlds(pre){
  return (stToneCan()?stSwFld('tone','Audio','Binaural tone',pre+'tone',typeof relToneOn==='function'&&relToneOn()):'')
@@ -94199,6 +94219,10 @@ function impTotalMark(picks,total){
   +'" stroke-width="4" stroke-dasharray="'+Math.max(1,arc).toFixed(2)+' '+C+'" stroke-dashoffset="'+(-(k*C/n)).toFixed(2)+'" transform="rotate(-90 13 13)"/>';});
  return '<svg width="22" height="22" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="10" fill="none" stroke="rgba(27,23,20,.08)" stroke-width="4"/>'
   +(picks.length?g:'')+'</svg>'+total;}
+function impRingsHtml(a){
+ var col=(a&&typeof FLOW_MID!=='undefined'&&FLOW_MID[a.b])||'#2F6E92', R=[34,62,96,136,182,234], op=[.150,.128,.106,.084,.062,.040];
+ return '<svg class="r11-rings" aria-hidden="true" width="100%" height="100%"><svg x="100%" y="0" overflow="visible"><g transform="translate(-40 250)" fill="none" stroke="'+col+'" stroke-width="1">'
+  +R.map(function(r,i){return '<circle r="'+r+'" stroke-opacity="'+op[i].toFixed(3)+'"/>';}).join('')+'</g></svg></svg>';}
 function stRelPanel(){
  var e=document.getElementById('strel'); if(!e)return;
  /* QUICK RELEASE HAS ITS OWN CARD, 14 December, his words on the Imprints
@@ -94214,6 +94238,7 @@ function stRelPanel(){
     the rule Summary keeps, and #strelqr with it, so an empty red card
     never stands on another page. */
  if(S.tab!==TAB.IMPRINTS){ if(e.innerHTML)e.innerHTML=''; if(q&&q.innerHTML)q.innerHTML=''; return; }
+ stToneDefault();
  var M=stRelModel(), o='', draft=stReframeDraft();
  /* THE GRIP IS GONE, 27 November, and the rise with it. Beside the bank a
     Release that stood short under empty air was the dead zone the
@@ -94463,6 +94488,10 @@ function stRelPanel(){
      +(M.sel.length===1?' address':' addresses')+'" title="Release the '+M.sel.length
      +(M.sel.length===1?' address':' addresses')+' ticked above"':' disabled')+'>'+impIc('Rel')+'Release now'
     +(M.sel.length?'<b class="st-gon" aria-hidden="true">'+M.sel.length+'</b>':'')+'</button>')+'</div>';
+ /* THE RINGS BEHIND THE PLATE, from the comp (imprints11): six hairline circles round a point 40 in from the
+    right edge and 250 down, radii 34 to 234, in the first pick's deep hub colour, their stroke opacity
+    stepping .150 down to .040. Under the content (z-index -1 inside the plate's own stacking context). */
+ o=impRingsHtml(M.take&&M.take[0])+o;
  e.innerHTML=o;
  /* the quick card is written whole or emptied, never left holding a stale
     panel, and #strelqr:empty (head.html) takes the empty host out of the
@@ -113042,8 +113071,7 @@ function qpgRender(){
     a page writes nothing, so it prints no "Saved." over whatever is open and it can never
     overwrite a setting the person made. ui.qpgbin notes it was offered, so a later choice,
     on or off, is never touched. */
- if(CURP&&(!CURP.ui||(CURP.ui.qpgbin===undefined&&!CURP.ui.tonePicked))&&stToneCan()){
-  if(!CURP.ui)CURP.ui={}; CURP.ui.tone=true; CURP.ui.qpgbin=true;}
+ stToneDefault();
  qpgSync();}
 /* THE RELEASE POP-UP, the ready screen of a Quick Release run, drawn from the
    approved comp. relRender calls it where it used to draw the full screen
@@ -118982,12 +119010,33 @@ function envStagePaint(r){
   var cv=document.createElement('canvas'); EnvFX.size(cv,o); EnvFX.draw(cv,o,0);
   st.style.setProperty('--envimg','url('+cv.toDataURL('image/png')+')');
  }catch(e){ENVBG.key='';}}
+/* THE IMPRINTS BANK'S ROOM, round 11 (comp imprints11: the EnvFX still centred in the bank's window, 798 by
+   764, centre 399,382, at CQ 72.86). The same renderer and the same still as the Field's window, drawn at the
+   bank's own size from the person's own CQ and DQ (a record nobody has read draws at 50) and set as #impsl's
+   background through --impenv, whole, so the window's ground is the picture and no child can be covered. */
+var IMPBG={key:''};
+function impRoomPaint(r){
+ if(typeof EnvFX==='undefined')return;
+ var st=document.getElementById('impsl'); if(!st)return;
+ var on=typeof S!=='undefined'&&typeof TAB!=='undefined'&&S.tab===TAB.IMPRINTS;
+ if(!on){IMPBG.key='';st.style.removeProperty('--impenv');return;}
+ var w=st.clientWidth, h=st.clientHeight; if(!w||!h)return;
+ try{
+  r=r||computeSeen();
+  var dpr=Math.min(2,window.devicePixelRatio||1), cq=(!r||r.unread)?50:+r.CQ, dq=(!r||r.unread)?0:(+r.DQ||0);
+  var key=[w,h,dpr,cq.toFixed(2),dq.toFixed(2)].join('|'); if(key===IMPBG.key)return; IMPBG.key=key;
+  var o={w:w,h:h,cx:w/2,cy:h/2,cq:cq,dq:dq,chaos:'cq',on:1,dpr:dpr,step:6};
+  var cv=document.createElement('canvas'); EnvFX.size(cv,o); EnvFX.draw(cv,o,0);
+  st.style.setProperty('--impenv','url('+cv.toDataURL('image/png')+') 0 0/100% 100% no-repeat');
+ }catch(e){IMPBG.key='';}}
 (function(){
  var raf=0;
  addEventListener('resize',function(){if(raf)return; raf=requestAnimationFrame(function(){raf=0; envStagePaint();});});
  if(typeof ResizeObserver!=='undefined')document.addEventListener('DOMContentLoaded',function(){
   var st=document.getElementById('stage'); if(!st)return;
-  new ResizeObserver(function(){if(raf)return; raf=requestAnimationFrame(function(){raf=0; envStagePaint();});}).observe(st);});
+  new ResizeObserver(function(){if(raf)return; raf=requestAnimationFrame(function(){raf=0; envStagePaint();});}).observe(st);
+  var il=document.getElementById('impsl');
+  if(il)new ResizeObserver(function(){if(raf)return; raf=requestAnimationFrame(function(){raf=0; impRoomPaint();});}).observe(il);});
 })();
 
 try{window.__at&&window.__at('ui/envfx.js');}catch(e){}
@@ -145877,6 +145926,7 @@ function render(){
  railTop(r);
  if(typeof glowApply==='function')glowApply(r);
  if(typeof envStagePaint==='function')envStagePaint(r);
+ if(typeof impRoomPaint==='function')impRoomPaint(r);
  /* the screen guide's circle follows the screen on show, ui/guide.js */
  if(typeof guidePaint==='function')guidePaint();
  /* benign against malignant, as percentages of one field */
@@ -146770,5 +146820,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011226256"></div>
+<div id="eof" hidden data-len="011230575"></div>
 </body></html>
