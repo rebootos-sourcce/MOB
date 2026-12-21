@@ -14417,18 +14417,29 @@ html body.tab-energy :is([data-bmov=sab],[data-bmov=cx],[data-bmov=hy],[data-bmo
 html body.tab-energy #bmlrail .lown-hd{min-height:0;margin:calc(16px + 4px * var(--tk)) 0 8px;padding:0;font-size:calc(11px * var(--tk));
  line-height:calc(14px * var(--tk));font-weight:600;letter-spacing:.04em;color:#6F675F}
 html body.tab-energy #bmlrail>#bmview:empty{display:none}
-/* the parts: two columns a side, a word on a pill */
-html body.tab-energy #bmregs.bm-parts{border-top:0;margin-top:calc(14px + 6px * var(--tk));padding-top:0;
- grid-template-columns:repeat(2,minmax(0,1fr)) 0 repeat(2,minmax(0,1fr));column-gap:5px;row-gap:8px;max-width:none}
-html body.tab-energy #bmregs .bm-prule{background:transparent}
-html body.tab-energy #bmregs .bm-ph{justify-content:flex-start;gap:6px;min-height:0;padding:0 0 2px 1px;cursor:help;
- font-size:calc(12px * var(--tk));line-height:calc(16px * var(--tk));font-weight:600;color:#57504A}
-html body.tab-energy #bmregs .bm-pt{flex-direction:row;gap:0;padding:0 1px;border:0;border-radius:10px;background:#FFFFFF;
- box-shadow:inset 0 0 0 1px rgba(27,23,20,.10);color:#1B1714;min-height:34px;transition:background-color 160ms cubic-bezier(.4,0,.2,1),box-shadow 160ms cubic-bezier(.4,0,.2,1)}
+/* THE VIEWS ROW, NERVE PATHS ALONE (rule 320): one tile the width of the rail, mark beside its name, 44 high */
+html body.tab-energy #bmview .fb-grp{grid-template-columns:minmax(0,1fr)}
+html body.tab-energy #bmview .fb-b{height:44px;flex-direction:row;gap:calc(10px * var(--tk));padding:0 12px;justify-content:center}
+html body.tab-energy #bmview .fb-nm{text-align:left}
+/* THE PARTS, A CONTROL PANEL (rule 320). Front and Back side by side, each a grid of six tracks so a block of two or of
+   three buttons and a column of sided parts share one pitch: head, the midline block (two rows), the Right and Left
+   labels, then ten rows of sided parts. Tiles are the Overlays tiles' family: white, a hairline, ink when pressed. */
+html body.tab-energy #bmregs.bm-parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr);grid-auto-rows:auto;
+ column-gap:14px;row-gap:0;border-top:0;margin-top:calc(14px + 6px * var(--tk));padding-top:0;max-width:none;justify-content:stretch;align-content:stretch}
+html body.tab-energy #bmregs .bm-pv{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));column-gap:4px;row-gap:8px;min-height:0;
+ grid-template-rows:auto repeat(2,minmax(32px,1fr)) auto repeat(10,minmax(32px,1fr))}
+html body.tab-energy #bmregs .bm-pv+.bm-pv::before{content:"";position:absolute;left:-8px;top:0;bottom:0;width:1px;background:rgba(27,23,20,.10)}
+html body.tab-energy #bmregs .bm-pg{display:contents}
+html body.tab-energy #bmregs .bm-ph{justify-content:flex-start;gap:6px;min-height:0;padding:0 0 5px 1px;cursor:help;box-shadow:0 1px 0 rgba(27,23,20,.10);
+ font-size:calc(12px * var(--tk));line-height:calc(16px * var(--tk));font-weight:600;color:#1B1714}
+html body.tab-energy #bmregs .bm-pl{align-self:end;padding:0 0 1px 1px;font-size:calc(11px * var(--tk));line-height:calc(14px * var(--tk));font-weight:600;
+ letter-spacing:.04em;color:#6F675F}
+html body.tab-energy #bmregs .bm-pt{flex-direction:row;gap:0;padding:0 1px;border:0;border-radius:10px;background:#FFFFFF;width:auto;height:auto;min-width:0;min-height:0;
+ box-shadow:inset 0 0 0 1px rgba(27,23,20,.10);color:#1B1714;transition:background-color 160ms cubic-bezier(.4,0,.2,1),box-shadow 160ms cubic-bezier(.4,0,.2,1)}
 html body.tab-energy #bmregs .bm-pt svg{display:none!important}
-html body.tab-energy #bmregs .bm-pt,html body.tab-energy #bmregs .bm-pt0{min-height:34px}
-html body.tab-energy #bmregs.bm-parts{grid-auto-rows:minmax(34px,1fr)}
-@media (max-width:1180px){html body.tab-energy #bmregs .bm-pt,html body.tab-energy #bmregs .bm-pt0{min-height:44px}html body.tab-energy #bmregs.bm-parts{grid-auto-rows:minmax(44px,1fr)}}
+/* under 1700 the two panels stand one above the other, each the rail's full width, so a word keeps its room (Sacrum clipped three across at 1440); the rail scrolls there as it always has */
+@media (max-width:1699px){html body.tab-energy #bmregs.bm-parts{grid-template-columns:minmax(0,1fr);grid-template-rows:none;row-gap:18px}html body.tab-energy #bmregs .bm-pv{grid-template-rows:auto repeat(2,minmax(36px,auto)) auto repeat(10,minmax(36px,auto))}html body.tab-energy #bmregs .bm-pv+.bm-pv::before{display:none}}
+@media (max-width:1180px){html body.tab-energy #bmregs.bm-parts{max-width:none}html body.tab-energy #bmregs .bm-pv{grid-template-rows:auto repeat(2,minmax(44px,1fr)) auto repeat(10,minmax(44px,1fr))}}
 /* NIGHT QA, 21 December: the phone. Phone rules only (the 1920 pages are drawn as approved).
    QA-1 the Compass's 21 stations had no height below the desktop's fixed column, so the
    rail measured 0 and the Insight card drew over rows 2 to 21. On the phone the rail takes
@@ -14451,13 +14462,13 @@ html>body .app>.top.navopen .secbar .secb{display:none}
 html>body .app>.top.navopen .secbar .qkb{flex:1 1 100%;justify-content:center;min-height:44px;margin:0;padding:0 11px;color:var(--ink)}
 }
 html body.tab-energy #bmregs .bm-pt:hover{background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(27,23,20,.30);color:#1B1714}
-html body.tab-energy #bmregs .bm-pt:active{transform:none}
+html body.tab-energy #bmregs .bm-pt:active{transform:none;background:#ECEFF1}
 html body.tab-energy #bmregs .bm-pt:focus-visible{outline:2px solid #2F6E92;outline-offset:2px}
-html body.tab-energy #bmregs .bm-pt .bm-ptnm{overflow:hidden;font-size:calc(13px * var(--tk));line-height:calc(16px * var(--tk));font-weight:500;letter-spacing:0;color:inherit}
-html body.tab-energy #bmregs .bm-pt.nc{background:transparent;box-shadow:none;color:#A39B94}
-html body.tab-energy #bmregs .bm-pt.nc:hover{color:#57504A}
-html body.tab-energy #bmregs .bm-pt.on,html body.tab-energy #bmregs .bm-pt.on:hover{background:#1B1714;box-shadow:none;color:#FFFFFF}
-html body.tab-energy #bmregs .bm-pt .fb-v{left:auto;top:auto;right:-3px;bottom:calc(-7px * var(--tk));z-index:1;height:calc(16px * var(--tk));line-height:calc(16px * var(--tk));
+html body.tab-energy #bmregs .bm-pt .bm-ptnm{overflow:hidden;font-size:calc(12px * var(--tk));line-height:calc(16px * var(--tk));font-weight:500;letter-spacing:-.1px;color:inherit}
+html body.tab-energy #bmregs .bm-pt.nc{color:#6F675F}
+html body.tab-energy #bmregs .bm-pt.nc:hover{color:#1B1714}
+html body.tab-energy #bmregs .bm-pt.on,html body.tab-energy #bmregs .bm-pt.on:hover,html body.tab-energy #bmregs .bm-pt.on:active{background:#1B1714;box-shadow:none;color:#FFFFFF}
+html body.tab-energy #bmregs .bm-pt .fb-v{left:auto;top:auto;right:-3px;bottom:calc(-8px * var(--tk));z-index:1;height:calc(16px * var(--tk));line-height:calc(16px * var(--tk));
  min-width:0;padding:0 calc(4px * var(--tk));font-size:calc(11px * var(--tk));font-weight:600;color:#FFFFFF;background:var(--c);border:0;box-shadow:0 0 0 2px #FFFFFF}
 /* the fold: out of sight at rest on this page (the comp has none), on the head's own line when the rail is hovered or the fold is reached */
 @media (min-width: 1181px){
