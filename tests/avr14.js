@@ -178,6 +178,46 @@ const near=(a,b,t)=>Math.abs(a-b)<=t;
   ok(errs.length===0,'no page error, '+errs.join(' | '));
   await ctx.close();}
 
+ /* ---- BLOCK 3, RL1: THE RAIL, THE RING AND THE HZ (rule 328) ---- */
+ {const ctx=await b.newContext({viewport:{width:1920,height:1080}});
+  await ctx.addInitScript(require('./seed.js').FULL_SIGHT);
+  const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(String(e.message)));
+  await p.goto('file://'+FILE+'?dev=1'); await booted(p); await wait(300);
+  console.log('\n=== RL1, the rail, the ring and the Hz, 1920 by 1080 ===');
+  const R=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));
+   loadP(1); AV.sub='becoming'; AV.whole=true; AV.seat=null; AV.face='story'; AV.railOpen={}; AV.sig=''; AVS.pg=0;
+   setTab(TAB.INTAKE); renderAvatar(); await w(500);
+   const tl=()=>[...document.querySelectorAll('#avrail .avr-tile')], ring=e=>{const c=getComputedStyle(e,'::after');return [c.animationName,c.borderTopColor,c.borderTopWidth].join('|');};
+   const q=()=>document.querySelector('#avrail [data-avtile="questions"]'), pill=()=>document.getElementById('sumhello');
+   const o={who:PEOPLE[0].nm,names:tl().map(e=>e.textContent.trim()),sizes:tl().map(e=>{const r=e.getBoundingClientRect();return [Math.round(r.width),Math.round(r.height)];}),
+    pressed:tl().map(e=>e.getAttribute('aria-pressed')),waiting:avqWaiting(avState())};
+   o.ringT=ring(q()); o.ringP=ring(pill());
+   const hz=document.getElementById('avhz'), pr=pill().getBoundingClientRect(), rp=document.getElementById('rpanel').getBoundingClientRect();
+   const a=ahsNow(); o.hzTxt=hz&&hz.textContent.trim(); o.hzReal=a&&Math.round(a.hz);
+   if(hz){const r=hz.getBoundingClientRect(); o.hz={right:rp.right-r.right,top:r.top-rp.top,midY:r.top+r.height/2,pillMidY:pr.top+pr.height/2,left:r.left,pillLeft:pr.left,pillRight:pr.right,vis:r.width>0&&r.height>0};}
+   /* a seat, then Avatar returns to Whole */
+   document.querySelector('#avrail [data-avrow=Throat]').click(); await w(250);
+   o.seatOn={seat:AV.seat,whole:AV.whole,first:tl()[0].getAttribute('aria-pressed')};
+   tl()[0].click(); await w(300);
+   o.back={seat:AV.seat,whole:AV.whole,first:tl()[0].getAttribute('aria-pressed'),title:(document.querySelector('#insight .avs-nm')||{}).textContent};
+   /* every question passed, neither ring */
+   let g=0; while(avAiNow(avState())&&g++<80){avqOpen(); await w(40); const e=document.querySelector('#avpop [data-avaiskip]'); if(!e)break; e.click(); await w(40);}
+   avqClose(true); await w(250); renderAvatar(); await w(250);
+   o.goneWait=avqWaiting(avState()); o.goneT=ring(q()); o.goneP=ring(pill()); o.goneAttr=[q().dataset.avq||'',pill().dataset.avq||''];
+   return o;});
+  const nonePulse=x=>x.split('|')[0]!=='avqpulse';
+  ok(R.names.join()==='Avatar,Boundary,Refine CQ','the rail starts Avatar, Boundary, Refine CQ, '+R.names.join());
+  ok(R.sizes.every(z=>z[1]>=44&&z[0]>=44),'each tile is a 44 pixel target, '+JSON.stringify(R.sizes));
+  ok(R.pressed.join()==='true,false,false','at rest on Whole the Avatar tile is the one on, '+R.pressed.join());
+  ok(R.seatOn.seat==='Throat'&&R.seatOn.whole===false&&R.seatOn.first==='false','a seat pressed leaves the Avatar tile off, '+JSON.stringify(R.seatOn));
+  ok(R.back.whole===true&&R.back.seat===null&&R.back.first==='true','the Avatar tile returns to Whole from a seat, '+JSON.stringify(R.back));
+  ok(R.waiting===true&&R.ringT==='avqpulse|rgb(209, 71, 67)|2px','a question waits: the Refine CQ tile carries the pulsing red ring, '+R.ringT);
+  ok(R.ringP==='avqpulse|rgb(209, 71, 67)|2px','and the SeaQ pill carries it too, '+R.ringP);
+  ok(R.goneWait===false&&nonePulse(R.goneT)&&nonePulse(R.goneP)&&R.goneAttr.join()===',','none waiting: neither the tile nor the pill carries it, '+JSON.stringify([R.goneWait,R.goneT,R.goneP,R.goneAttr]));
+  ok(R.hzReal>0&&R.hzTxt===R.hzReal+' Hz','the upper-right text is the real chord, Math.round of ahsNow(), '+R.who+' '+R.hzTxt+' vs '+R.hzReal);
+  ok(R.hz&&R.hz.vis&&R.hz.left>=R.hz.pillLeft-400&&R.hz.top<90&&Math.abs(R.hz.midY-R.hz.pillMidY)<60&&R.hz.right<80,'it sits in the upper right of the plate, '+JSON.stringify(R.hz));
+  ok(errs.length===0,'no page error, '+errs.join(' | '));
+  await ctx.close();}
  /* ============================================================
     BLOCK 4, ITEM EN1 (rule 320): ENERGY AND AURIC MOVE TO THE AVATAR'S RAIL, OFF THE BODY. 1920 by 1080, Sofia, full sight.
     The rail holds an Energy and an Auric switch under a pinstripe, both pressed until switched off, each driving its stage

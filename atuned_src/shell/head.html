@@ -4967,7 +4967,7 @@ body.st-zshut .st-flow:not(.st-simple){grid-template-columns:1.64fr 1.64fr 58px!
 .st-qrl{display:flex;justify-content:center;margin:14px 0 2px}
 .st-qrl-btn{width:var(--tap);height:var(--tap);display:flex;align-items:center;justify-content:center;
  border:1px solid var(--edge-2);border-radius:999px;background:transparent;color:var(--dim);
- cursor:pointer;transition:color .18s ease,border-color .18s ease,transform .18s ease}
+ cursor:pointer;transition:color .22s var(--ease-out),border-color .22s var(--ease-out),transform .22s var(--ease-out)}
 .st-qrl-btn:hover,.st-qrl-btn:focus-visible{color:var(--ink);border-color:var(--ink);transform:translateY(-1px);outline:none}
 .st-qrl-btn svg{display:block}
 /* the panel inside the shell sheet: a question, two even options, one line */
@@ -14212,7 +14212,7 @@ html body.tab-intake .avf-pt.on{box-shadow:none!important;border-width:1.5px!imp
    ============================================================ */
 html body.tab-intake #lfold{display:none!important}
 #avrail{display:flex;flex-direction:column}
-.avr-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 0 12px}
+.avr-tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:0 0 12px}
 .avr-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:64px;min-height:0;margin:0;padding:0 6px;
  border:0;border-radius:12px;background:transparent;box-shadow:inset 0 0 0 1px rgba(27,23,20,.08);color:#1B1714;cursor:pointer;
  font:500 12px/16px var(--sans,inherit)}
@@ -14315,6 +14315,7 @@ html body.tab-intake #rpanel #insight:has(.avs-id){height:calc(100vh - var(--f-h
 html body.tab-intake #rpanel #insight .avs-rd{flex:1 1 0;min-height:0;margin-top:10px;padding:0!important;overflow-y:auto!important;scrollbar-width:none;display:flex;flex-direction:column;gap:11px}
 html body.tab-intake #rpanel #insight .avs-rd.avs-more{-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}
 html body.tab-intake #rpanel #insight .avs-kl{margin-top:8px}
+html body.tab-intake #rpanel #insight .avs-hz{position:absolute;top:8px;right:0;font-size:calc(13px*var(--tk,1));font-weight:600;color:var(--mut,#5b6573);font-variant-numeric:tabular-nums;letter-spacing:.02em}
 html body.tab-intake #rpanel #insight .avs-rd::-webkit-scrollbar{display:none;width:0;height:0}
 html body.tab-intake #rpanel .avs-p{margin:0!important;font-size:15px!important;line-height:21px!important;color:#1B1714!important;text-wrap:pretty}
 html body.tab-intake #rpanel .avs-p b{font-weight:600}
@@ -14325,10 +14326,12 @@ html body.tab-intake #rpanel #insight .avs-nm{font-size:calc(24px*var(--tk,1))!i
 html body.tab-intake #rpanel #insight .avs-pager{margin:calc(10px*var(--tk,1)) 0 0}
 html body.tab-intake #rpanel #insight .avs-kl svg{width:calc(16px*var(--tk,1));height:calc(16px*var(--tk,1));fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 /* the one signal: a red ring round the SeaQ pill while a question waits, pulsing on scale and opacity only */
+html body.tab-intake.avq-wait .avr-tile[data-avq=wait]{position:relative}
+html body.tab-intake.avq-wait .avr-tile[data-avq=wait]::after{content:"";position:absolute;inset:-3px;border:2px solid #D14743;border-radius:17px;pointer-events:none;animation:avqpulse 2.4s ease-in-out infinite}
 html body.tab-intake.avq-wait #rpanel #sumhello[data-avq=wait]::after{content:"";position:absolute;inset:-3px;border:2px solid #D14743;border-radius:50%;pointer-events:none;animation:avqpulse 2.4s ease-in-out infinite}
 @keyframes avqpulse{0%,100%{opacity:.95;transform:scale(1)}50%{opacity:.35;transform:scale(1.14)}}
-body.quiet #sumhello[data-avq=wait]::after,body.rm #sumhello[data-avq=wait]::after{animation:none}
-@media (prefers-reduced-motion:reduce){html body.tab-intake #rpanel #sumhello[data-avq=wait]::after{animation:none}}
+body.quiet #sumhello[data-avq=wait]::after,body.rm #sumhello[data-avq=wait]::after,body.quiet .avr-tile[data-avq=wait]::after,body.rm .avr-tile[data-avq=wait]::after{animation:none}
+@media (prefers-reduced-motion:reduce){html body.tab-intake #rpanel #sumhello[data-avq=wait]::after,html body.tab-intake .avr-tile[data-avq=wait]::after{animation:none}}
 /* SeaQ's questions, over the stage */
 .avq-scrim{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(16,18,20,.55);border-radius:20px}
 .avq-card{position:relative;box-sizing:border-box;width:min(540px,calc(100% - 48px));background:#FFFFFF;color:#1B1714;border-radius:20px;padding:28px 28px 24px;box-shadow:0 18px 60px rgba(0,0,0,.35)}
@@ -14766,6 +14769,17 @@ body.tab-imprints #strel.st-rl{flex:1 1 auto;min-height:0;border-radius:20px;bor
  body.tab-imprints #strel.st-rl{flex:0 0 auto;min-height:0}
  body.tab-imprints #imp .ip{max-width:100%;white-space:normal;height:auto;min-height:36px;padding-top:6px;padding-bottom:6px}
 }
+/* THE TAP FLOOR UNDER THE IMPRINTS COMP'S TIGHT ROWS, 21 December. The comp draws the rail's rows 36 high (.ir-row),
+   its Bank and Vault switch 38 (.imps-swb) and its pills 36 (.ip), and tests/design.js section 8 measures every
+   control against 44. The painted shape stays the comp's: the box grows by a transparent border above and below,
+   background-clip keeps the fill inside the padding box, and a negative margin takes the room back, so nothing
+   moves and the fingertip has its 44. */
+html body.tab-imprints .ir-row,html body.tab-imprints #imp .ip{box-sizing:border-box;height:44px;min-height:44px;border-top:4px solid transparent;border-bottom:4px solid transparent;background-clip:padding-box;margin-top:-4px;margin-bottom:-4px}
+html body.tab-imprints .imps-rl .imps-swb{box-sizing:border-box;height:44px;min-height:44px;border-top:3px solid transparent;border-bottom:3px solid transparent;background-clip:padding-box;margin-top:-3px;margin-bottom:-3px}
+@media(max-width:720px){html body.tab-imprints #imp .ip{height:auto;min-height:44px;padding-top:2px;padding-bottom:2px}}
+/* a class a renderer writes and the sheet never named: the zoom readout's digits are one width each so the
+   button does not breathe as the number changes (map.js writes .bm-fitv) */
+.bm-fitv{font-variant-numeric:tabular-nums}
 </style>
 <script>
 /* THE RAIL FACTOR, rule 287. --rk is 1 at a window 1440 wide or under, 1.2333

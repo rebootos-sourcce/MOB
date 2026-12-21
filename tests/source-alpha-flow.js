@@ -63,6 +63,11 @@ async function main() {
       stType();
       return { reply: SRC_SHOWN, ms: performance.now() - start };
     });
+    /* A COLD FIRST TURN WAITS FOR THE MODEL, 20 December (08e05eaf9, srcModelStartupWait): on the page the voice
+       stand-in opens, the reflection is held for up to SRC_STARTUP_WAIT_MS and then the on-device line settles
+       in place. The reply this check reads is the settled one, so wait for it by name. */
+    await page.waitForFunction(r => SRC_SHOWN === r, reflection, { timeout: 15000 }).catch(() => {});
+    typed.reply = await page.evaluate(() => SRC_SHOWN);
     verify('equal', typed.reply, reflection);
     verify('equal', await page.evaluate(() => SRC_LOG.length), 0);
     console.log('Typed reflection and pause passed, ' + typed.ms.toFixed(1) + ' ms to render');
@@ -110,6 +115,9 @@ async function main() {
       return { text: ST_TEXT, reply: SRC_SHOWN, optedIn: SRC_HISTORY_PROFILE === CURP,
         read: !!SRC_HISTORY_READ, hushed: ST_HUSH, rows: SRC_CHAT.length };
     });
+    /* the same cold first turn wait as above (20 December, srcModelStartupWait): the settled line is the one read */
+    await page.waitForFunction(() => /confirmed this in an earlier entry/.test(SRC_SHOWN), null, { timeout: 15000 }).catch(() => {});
+    landed.reply = await page.evaluate(() => SRC_SHOWN);
     verify('match', landed.reply, /confirmed this in an earlier entry/, JSON.stringify(landed));
     await page.waitForFunction(() => SRC_VOICE.said.includes('confirmed this in an earlier entry') && !ST_HUSH);
     verify('ok', voice.some(line => line.includes('confirmed this in an earlier entry')), JSON.stringify(voice));
@@ -145,9 +153,14 @@ async function main() {
     verify('equal', revoke.sameGrant, false);
     verify('ok', !revoke.caption.includes('confirmed this in an earlier entry'));
 
-    await page.locator('[data-srcv="fix"][data-seat="root"]').click();
-    await page.locator('#srcvfix').fill('I felt cornered and wanted a choice.');
-    await page.locator('[data-srcvread="root"]').click();
+    /* THE JOURNAL ROOM DRAWS NO TEXT UNDER UNI, 21 December (rules 261 to 266, a87044480): #stsrc, which holds the
+       verdict rows, is display:none in the full view (body.tab-story.st-full #stjr .st-pe#stsrc), so the rows
+       are pressed through their own handlers and not by a pointer the room no longer gives them. The draft the
+       press writes, and what it carries over a reload, is what this holds. */
+    await page.evaluate(() => document.querySelector('[data-srcv="fix"][data-seat="root"]').click());
+    await page.evaluate(text => { const i = document.getElementById('srcvfix'); i.value = text;
+      i.dispatchEvent(new Event('input', { bubbles: true })); }, 'I felt cornered and wanted a choice.');
+    await page.evaluate(() => document.querySelector('[data-srcvread="root"]').click());
     verify('deepEqual', await page.evaluate(() => CURP.story.draftVerdicts), [{ seat: 'root', v: 'fix', fix: 'I felt cornered and wanted a choice.' }]);
     await page.reload();
     await page.waitForFunction(() => document.body.classList.contains('booted'));

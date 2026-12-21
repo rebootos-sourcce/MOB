@@ -1221,12 +1221,15 @@ async function door(browser, SITE, cut, giftAt) {
   ok(await po2.evaluate(() => typeof relVoiceOn === 'function' && relVoiceOn() === true), 'and it is on without a press, so a release is spoken by the studio voice and by nothing else');
   await po2.evaluate(SHRINK);
   await po2.evaluate(() => { const d = document.getElementById('reldose'); if (d) { d.value = '1'; d.dispatchEvent(new Event('change')); } });
+  /* the line asked for before the release started is not the release's: the first tap on Discover greets by voice
+     (srcFirstTap, 20 December, style peer_brief, not on the account), so the release's lines are counted from here */
+  const voiceBefore = wo.reqs('POST', /^\/v1\/voice\/synthesize$/).length;
   await O.click('#relgo');
   await O.click('#relbegin');
   const doneO = await O.runDone();
   const run = await po2.evaluate(() => ({ phase: RUN.phase, id: RUN.id, lost: !!RUN.studioLost }));
   ok(doneO, 'the release runs to its end, phase ' + run.phase, 'a release that never finishes');
-  const voice = wo.reqs('POST', /^\/v1\/voice\/synthesize$/);
+  const voice = wo.reqs('POST', /^\/v1\/voice\/synthesize$/).slice(voiceBefore);
   ok(voice.length > 0 && voice.every(q => q.me === accO.id && q.body && (q.body.style === 'list' || q.body.style === 'frame')),
     'the studio voice asked the server for its lines, signed in, by style: ' + voice.length + ' lines');
   ok(!run.lost, 'and every line it asked for played, so the run never fell back to the browser voice', 'the studio voice drops out mid release');

@@ -1997,7 +1997,7 @@ function frOrbs(id){
 function fieldRows(r){
  var d=document.getElementById('fdock'); if(!d)return;
  var h=document.getElementById('frows');
- if(!h){h=document.createElement('div'); h.id='frows'; h.className='fr'; d.insertBefore(h,d.firstChild);
+ if(!h){h=document.createElement('div'); h.id='frows'; d.insertBefore(h,d.firstChild);
   /* a swatch is a span, so Enter and Space press it the way they press a button */
   h.addEventListener('keydown',function(e){var t=e.target&&e.target.classList&&e.target.classList.contains('fr-sw')?e.target:null;
    if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t.click();}});
