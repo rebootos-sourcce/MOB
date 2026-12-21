@@ -141,6 +141,23 @@ function j3Plate(hd,box){
      return '<span class="j3-tag" title="What it is about: '+esc(t)+'.">'+esc(t)+'</span>';}).join('')+'</div>':'')
    +'</div>';});
  ST_SEEN=seen; box.innerHTML=o;}
+/* THE STORY-CAPTURE COLUMN (restored 21 December). Each sentence the sniffer caught, as the person wrote or said it,
+   and under it where it files: the same capsule the Imprints plate shows, in the plate's colour and label, and its
+   tags. Read off j3Captures, the one list the plate and the rail's counts are read from, so nothing here is typed. */
+function j3Story(){
+ var b=document.getElementById('j3cbody'); if(!b)return;
+ var caps=j3Captures().sort(function(a,b2){return a.ago-b2.ago;});
+ if(!caps.length){ b.innerHTML='<p class="j3-none">Nothing said yet.</p>'; return; }
+ var o='', day=null;
+ caps.forEach(function(p){
+  var dn=j3DayName(p.ago);
+  if(dn!==day){ o+='<div class="j3-day">'+esc(dn)+'</div>'; day=dn; }
+  var col=j3Col(p.r.band), emo=p.r.emo, ic=j3Ic(emo&&JR3_IC[emo]?emo:p.r.band,19);
+  o+='<div class="j3-sent" data-j3s="'+esc(p.id)+'"><p class="j3-st">'+esc(p.text)+'</p>'
+   +'<div class="j3-chip'+(j3Light(p.r.band)?' lt':'')+'" style="background:'+col+'"><span class="j3-dk">'+ic+'</span><span class="j3-ph">'+esc(p.r.cap)+'</span></div>'
+   +(p.r.tags.length?'<div class="j3-meta">'+p.r.tags.map(function(t){return '<span class="j3-tag">'+esc(t)+'</span>';}).join('')+'</div>':'')
+   +'</div>';});
+ b.innerHTML=o;}
 /* the rail's pills follow the captures, so any repaint of the plate repaints them */
 function j3RailRefresh(){ if(typeof stDashLeft==='function'&&document.getElementById('stleft')&&STV.dash)stDashLeft(); }
 /* THROWING ONE OUT. On a person's own page the sentence leaves the entry, so what is not banked is
