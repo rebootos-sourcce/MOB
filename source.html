@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5040 7fcb0f27 2026-12-21 11:45"><head><meta charset="utf-8">
+<html lang="en" data-build="v454 6c9166fec 2026-12-21 12:17"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -14319,6 +14319,17 @@ html body.tab-intake #rpanel #insight .avs-hz{position:absolute;top:8px;right:0;
 html body.tab-intake #rpanel #insight .avs-rd::-webkit-scrollbar{display:none;width:0;height:0}
 html body.tab-intake #rpanel .avs-p{margin:0!important;font-size:15px!important;line-height:21px!important;color:#1B1714!important;text-wrap:pretty}
 html body.tab-intake #rpanel .avs-p b{font-weight:600}
+html body.tab-intake #rpanel #insight .avs-rd:has(.avs-cards){gap:8px}
+html body.tab-intake #rpanel .avs-cards{display:flex;flex-direction:column;gap:4px;margin-top:2px;flex:none}
+html body.tab-intake #rpanel .avs-card{display:flex;flex-direction:column;justify-content:center;box-sizing:border-box;width:100%;min-height:44px;height:44px;padding:0 14px;text-align:left;border:0;border-radius:14px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(27,23,20,.12);color:#1B1714;font:inherit;cursor:pointer;min-width:0}
+html body.tab-intake #rpanel .avs-card:hover{background:#F4F7F9}
+html body.tab-intake #rpanel .avs-card:focus-visible{outline:2px solid #1B1714;outline-offset:2px}
+html body.tab-intake #rpanel .avs-cn,html body.tab-intake #rpanel .avs-cs{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:18px}
+html body.tab-intake #rpanel .avs-cn{font-size:15px;font-weight:600}
+html body.tab-intake #rpanel .avs-cs{font-size:14px;color:#5b6573}
+html body.tab-intake #rpanel .avs-od{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:baseline}
+#avcardpop .avs-cf{margin:0 0 18px;font:400 17px/24px var(--sans,inherit);color:#1B1714}
+#avcardpop,#avcardpop *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html body.tab-intake #rpanel .avs-p .s-w{color:var(--c)}
 html body.tab-intake #rpanel .avs-close{display:flex;gap:8px;align-items:flex-start;padding-top:9px;border-top:1px solid rgba(27,23,20,.10)}
 html body.tab-intake #rpanel .avs-close .src-mk,html body.tab-intake #rpanel .avs-close svg{flex:none;width:calc(16px*var(--tk,1));height:calc(16px*var(--tk,1));margin-top:2px}
@@ -63148,6 +63159,24 @@ function bandStack(res,level){
  var io=idx.map(function(k){return {k:k, share:s.share[k], t:T*s.share[k]};});
  return {shares:s, T:T, insideOut:io, paintOrder:io.slice().reverse()};}
 
+/* THE TORUS FROM THE SAME SEAT STATE, Avatar R14 item TR1. The aura bands and
+   the torus are generated from the one reading: the seat power that already
+   shapes the torus (torusField's s[k] = g x (.35 + .65 x ig)) sets how far the
+   return wall of the loop swings out at that seat, R14's (.90 + .10 x power), and
+   the seat's share of openness (bandShares) sets how bright its tracers burn,
+   R14's (.14 + .48 x share). A separate function, so torusField and its
+   formulas are as they were. A seat with no share (no data) has no tracer
+   (null), never 0.5 and never 0. There is no left and right in the data, so
+   nothing here is lopsided. tor is torusField's result, sh is bandShares'. */
+function torusSeatMod(tor,sh){
+ var ret=[], tr=[], k, p, s;
+ for(k=0;k<7;k++){
+  p=tor&&typeof tor.s[k]==='number'?clamp(tor.s[k],0,1):null;
+  ret[k]=p===null?1:.90+.10*p;
+  s=sh&&sh.share?sh.share[k]:null;
+  tr[k]=typeof s==='number'&&isFinite(s)?.14+.48*s:null;}
+ return {ret:ret, tracer:tr};}
+
 /* THE STAGE READ. The Avatar's centre stage asks one function for everything it
    draws, and this is it: chordOf, auricField, torusField (through chordOf),
    charLit and addrField, folded into one object and nothing else. Added 21
@@ -63272,7 +63301,7 @@ if(typeof module!=='undefined'&&module.exports){
     conflict. auricField is named here too, for the gate; the two assigns
     write the same function. */
  Object.assign(module.exports,{torusField:torusField, torusIntensity:torusIntensity, torusShapeAt:torusShapeAt,
-  torusRadiusAt:torusRadiusAt, auricField:auricField, auraAt:auraAt, chordOf:chordOf,
+  torusRadiusAt:torusRadiusAt, torusSeatMod:torusSeatMod, auricField:auricField, auraAt:auraAt, chordOf:chordOf,
   CHAR_SEAT_Y:CHAR_SEAT_Y, CHAR_POLE_FEET:CHAR_POLE_FEET, CHAR_POLE_CROWN:CHAR_POLE_CROWN,
   TORUS_BLOCK:TORUS_BLOCK, TORUS_IG0:TORUS_IG0, TORUS_EPS:TORUS_EPS, TORUS_RHO:TORUS_RHO,
   TORUS_REACH_FLOOR:TORUS_REACH_FLOOR, TORUS_V_FLOOR:TORUS_V_FLOOR, TORUS_PULL:TORUS_PULL,
@@ -85698,9 +85727,16 @@ var CHC=(function(){
   /* the torus's shape and motion are torusField's since 11 December, Lance's
      antenna; ss.st still carries the lighting and the leaks */
   ss.tor=torusField(ss.mean,sc.ig,ss.tor);
+  /* TR1: the torus reads the same seat state as the aura bands. The shares
+     are bandShares of the seven seat charges, the return wall and the tracers
+     are torusSeatMod's. An unread figure has no state to read: flat, no tracers. */
+  ss.mod=sc.unread?{ret:[1,1,1,1,1,1,1],tracer:[null,null,null,null,null,null,null]}:torusSeatMod(ss.tor,bandShares(ss.mean));
   return ss;}
  /* the same state as a table over height, so a vertex does one lookup and not
     seven gaussians */
+ /* the return wall's swing at height y: torusSeatMod's ret, linear between the seats' own heights */
+ function retAt(ret,y){var SY=CHAR_SEAT_Y,ord=[6,5,4,3,2,1,0];if(y<=SY[6])return ret[6];if(y>=SY[0])return ret[0];
+  var i=0;while(i<5&&y>SY[ord[i+1]])i++;var a=ord[i],b=ord[i+1],f=(y-SY[a])/(SY[b]-SY[a]);return ret[a]+(ret[b]-ret[a])*f;}
  function buildH(sc){var st=sc.ss.st,T=sc.ss.tor,ss=sc.ss,H=sc.HT||(sc.HT={m:new Float32Array(TN),m0:new Float32Array(TN),px:new Float32Array(TN),pz:new Float32Array(TN),lit:new Float32Array(TN),sh:new Float32Array(TN),op:new Float32Array(TN),
    v:new Float32Array(TN),cl:new Float32Array(TN),ray:new Float32Array(TN)}),c=sc.c,osc=sc.osc,ph=sc.oscPh,SY=CHAR_SEAT_Y;
   /* seats in order of height, crown at the top: linear between them, so a height between two seats is between their states */
@@ -85715,7 +85751,7 @@ var CHC=(function(){
       evalM to put its own twist on; m carries the breath at no twist, for
       everything drawn as a ring. THE OSCILLATION IS STILL ONE MORE FACTOR,
       applied after, so a narrowed seat breathes with the rest. */
-   H.m0[q]=torusRadiusAt(T,y);
+   H.m0[q]=torusRadiusAt(T,y)*retAt(ss.mod.ret,y);
    H.m[q]=clamp(H.m0[q]*charOscAt(osc,y,ph,0,T.turb),.3,1.4);H.px[q]=px;H.pz[q]=pz;
    var sh,cl;if(y<=SY[6]){sh=st.sh[6];cl=T.tl[6];}else if(y>=SY[0]){sh=st.sh[0];cl=T.tl[0];}else{var i=0;while(i<5&&y>SY[ord[i+1]])i++;var a=ord[i],b=ord[i+1],f=(y-SY[a])/(SY[b]-SY[a]);sh=st.sh[a]+(st.sh[b]-st.sh[a])*f;cl=T.tl[a]+(T.tl[b]-T.tl[a])*f;}
    /* the speed is the chain's, the same at every height: in series the
@@ -85850,7 +85886,10 @@ var CHC=(function(){
      var b=(.12+.88*op)*pm*depthF((S.Z[v]+S.Z[v2])*.5)*(.66+.16*I+.18*bead)*(big?1:.4)*o.gain;
      if(sh>.35&&hash(kk*17+(v>>2),(t*5+kk)|0)<.5*sc.ss.tor.tl[kk])b*=.35;if(b<.04)continue;
      o.LB2.add(cx+S.X[v]*k,cy+S.Y[v]*k,cx+S.X[v2]*k,cy+S.Y[v2]*k,bin,lvl(b));
-     if(big&&!(v&1))DB.add(cx+S.X[v]*k,cy+S.Y[v]*k,bin,lvl(b*1.2),.6+.7*bead);}}}}
+     if(big&&!(v&1))DB.add(cx+S.X[v]*k,cy+S.Y[v]*k,bin,lvl(b*1.2),.6+.7*bead);
+     /* TR1: three tracers ride the outer ring, their light the seat's share of openness (torusSeatMod), none where the seat has no data */
+     var trc=sc.ss.mod.tracer[kk];
+     if(big&&trc!==null&&(v%Math.max(1,(nv/3)|0))===((ph*nv)|0)%Math.max(1,(nv/3)|0))DB.add(cx+S.X[v]*k,cy+S.Y[v]*k,bin,lvl(trc*depthF(S.Z[v])*pm*o.gain*1.4),1.5);}}}}
 
  /* ---------- the 112 points round the body, drawn ---------- */
  var SZ_A=[.82,.95,1.08,1.25,1.45];
@@ -103407,9 +103446,9 @@ function avsRead(st){
  if(!whole){
   var o=avsSegs({kind:'seat',nm:st.seat},r);
   if(!o)return {pages:[], close:''};
-  var four=['what','how','behaviour','mechanic'].map(function(g){return avsClean(avsReg(o,g));}).filter(Boolean);
-  var hm=avsReg(o,'how').filter(function(s){return s.kind==='mine';})[0];
-  return {pages:[{k:'running',nm:'Running',tip:AVS_PAGES[0][2],paras:four}], close:hm?hm.text:''};}
+  /* SD1: the mechanic keeps its first three sentences, so the four registers and seven cards fit the plate at 1920; the SeaQ closing line (it carried an icon) is not on a point's page, Insight is text */
+  var four=['what','how','behaviour','mechanic'].map(function(g){var sg=avsReg(o,g); return avsClean(g==='mechanic'?sg.filter(function(s){return s&&s.text&&s.speak!==false&&s.kind!=='gap';}).slice(0,3):sg);}).filter(Boolean);
+  return {pages:[{k:'running',nm:'Running',tip:AVS_PAGES[0][2],paras:four}], close:''};}
  var day=avsDaily(r);
  /* the closing line is not on this page: four paragraphs fill the plate at 1920 and a fifth line would run under the dots */
  P.push({k:'running',paras:day.map(function(d){return d.h;}),day:day,title:avdyTitle()});
@@ -103421,6 +103460,49 @@ function avsRead(st){
  P.push({k:'blueprint',paras:[parts[0]]});
  P.forEach(function(p,i){p.nm=AVS_PAGES[i][1]; p.tip=AVS_PAGES[i][2];});
  return {pages:P, close:close};}
+/* THE SEAT VIEW'S CARDS, SD1. What is asked of a point, as it stands: the goals
+   (the lines of the avatar the person stated, whose seat the engine resolves),
+   the challenges the Ritual page holds there (ritChallenge) and the laws seated
+   at the point with where each stands. Real records only, nothing made up for a
+   seat that has none: such a seat has no cards and no heading. Two lines each, a
+   name and one line under it; a seat colour dot only where something is off (a
+   goal not passing, a shut law). The first seven. */
+var AVS_CARD_MAX=7;
+function avsCards(b){
+ var out=[];
+ try{(typeof avRows==='function'?avRows():[]).forEach(function(x){
+  if(avSeatOf(x)!==b||!x.pair)return;
+  var ok=!!(x.gap&&x.gap.clear), nm=String(x.pair.be||'').replace(/\.$/,'');
+  out.push({kind:'Goal',nm:nm,sub:ok?'Passing':'Not passing yet',off:!ok,full:'This is a line of the avatar you stated. '+(ok?'It is passing.':'It is not passing yet.')});});}catch(e){}
+ try{if(typeof ritChallenge==='function')ritChallenge({}).forEach(function(c){
+  if(c.b!==b)return;
+  out.push({kind:'Challenge',nm:c.nm,sub:c.act,off:false,full:c.act+(c.who?' This works '+c.who+'.':'')});});}catch(e){}
+ try{if(typeof SI!=='undefined')SI.forEach(function(l){
+  if(l.b!==b)return;
+  var rd=typeof insLawRead==='function'?insLawRead(l.nm):true, w=rd?insLawWord(S.law[l.nm]):'not read yet';
+  out.push({kind:'Law',nm:l.nm,sub:w.charAt(0).toUpperCase()+w.slice(1),off:w==='shut',full:'The law of '+String(l.nm).toLowerCase()+' is seated at this point. '+(rd?'It reads '+w+'.':'It is not read yet.')});});}catch(e){}
+ return out.slice(0,AVS_CARD_MAX);}
+function avsCardsHTML(b){
+ var C=avsCards(b); AVS.cards=C;
+ if(!C.length)return '';
+ return '<div class="avs-cards" role="list" aria-label="Challenges and goals">'+C.map(function(c,i){
+  return '<button type="button" class="avs-card" role="listitem" data-avcard="'+i+'">'
+   +'<span class="avs-cn">'+(c.off?'<i class="avs-od" style="background:'+seatCol(b)+'"></i>':'')+esc(c.nm)+'</span>'
+   +'<span class="avs-cs">'+esc(c.sub)+'</span></button>';}).join('')+'</div>';}
+function avsCardOpen(i){
+ var c=(AVS.cards||[])[i], stg=document.getElementById('stage'); if(!c||!stg||document.getElementById('avcardpop'))return;
+ var d=document.createElement('div'); d.id='avcardpop'; d.className='avq-scrim'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-label',c.nm);
+ d.innerHTML='<div class="avq-card"><div class="avq-hd"><b>'+esc(c.kind)+'</b></div><p class="avq-q">'+esc(c.nm)+'</p><p class="avs-cf">'+esc(c.full)+'</p>'
+  +'<div class="avq-act"><button type="button" class="btn pri" data-avcardx>Close</button></div></div>';
+ stg.appendChild(d); AVS.cardAt=i;
+ d.onclick=function(e){if(e.target===d||(e.target.closest&&e.target.closest('[data-avcardx]')))avsCardClose();};
+ var x=d.querySelector('[data-avcardx]'); if(x)x.focus();}
+function avsCardClose(){
+ var d=document.getElementById('avcardpop'); if(d&&d.parentNode)d.parentNode.removeChild(d);
+ var i=AVS.cardAt; AVS.cardAt=null;
+ var b=i!=null?document.querySelector('#insight [data-avcard="'+i+'"]'):null; if(b)try{b.focus();}catch(e){}}
+document.addEventListener('keydown',function(e){
+ if(e.key==='Escape'&&document.getElementById('avcardpop')){e.stopPropagation(); avsCardClose();}},true);
 function avsPagerHTML(pages){
  if(pages.length<2)return '';
  return '<div class="ins-pager avs-pager" role="group" aria-label="Pages of this reading"><div class="ins-trk">'
@@ -103442,6 +103524,7 @@ function avsSumHTML(st){
  if(pg.title)head=head.replace('>'+esc(nm)+'</span></span>','>'+esc(pg.title)+'</span></span>');
  var body=pg.paras.map(function(t,i){var d=pg.day&&pg.day[i];
   return '<p class="ins-p avs-p"'+(d?' data-day="'+d.k+'" data-src="'+esc(d.src)+'"':'')+'>'+t+'</p>';}).join('');
+ if(!whole&&AVS.pg===0)body+=avsCardsHTML(st.seat);
  var okc=rd.close&&typeof insParaOk==='function'&&insParaOk({segs:[{text:rd.close}]});
  var foot=(AVS.pg===0&&okc)?'<p class="ins-p avs-p avs-close src-ai">'+srcMark("SeaQ's own line.")+'<span>'+esc(rd.close)+'</span></p>':'';
  return head+'<div class="ins-rd avs-rd" id="insrd" data-avspage="'+pg.k+'">'+body+foot+'</div><div class="ins-pgw" id="inspgw">'+avsPagerHTML(rd.pages)+'</div>';}
@@ -103457,6 +103540,7 @@ function avsPanePaint(){
  var st=avState();
  host.innerHTML=avsSumHTML(st);
  host.querySelectorAll('[data-avspg]').forEach(function(b){b.onclick=function(){AVS.pg=+b.dataset.avspg; avsPanePaint();};});
+ host.querySelectorAll('[data-avcard]').forEach(function(b){b.onclick=function(){avsCardOpen(+b.dataset.avcard);};});
  avsMore();
  avqRing(st);
  return true;}
@@ -147881,5 +147965,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011447602"></div>
+<div id="eof" hidden data-len="011454724"></div>
 </body></html>

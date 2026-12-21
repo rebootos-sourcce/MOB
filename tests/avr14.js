@@ -320,6 +320,60 @@ const near=(a,b,t)=>Math.abs(a-b)<=t;
   ok(T.torusOn,'TR1: the torus is on the stage');
   ok(errs.length===0,'TR1: no page error, '+errs.join(' | '));
   await ctx.close();}
+
+ /* ============================================================
+    BLOCK 6, ITEM SD1 (R14): THE SEAT VIEW. 1920 by 1080, Sofia, full sight.
+    A point pressed reads its four registers (what, how, behaviour, mechanic) and then its cards, the goals, challenges
+    and laws the engine holds there, the first seven, two lines each; seven fit the plate with no scroll; a tap opens a
+    pop-up with no backdrop-filter, Escape closes it and focus returns to the card; no icon, no em dash in the panel.
+    ============================================================ */
+ {console.log('\n=== block 6, SD1, 1920 by 1080 ===');
+  const ctx=await b.newContext({viewport:{width:1920,height:1080}});
+  await ctx.addInitScript(require('./seed.js').FULL_SIGHT);
+  const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(String(e.message)));
+  await p.goto('file://'+FILE+'?dev=1'); await booted(p); await wait(300);
+  const D=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)), o={};
+   loadP(1); AV.sub='becoming'; AV.whole=true; AV.seat=null; AV.face='story'; AV.railOpen={}; AV.sig=''; AVS.pg=0;
+   setTab(TAB.INTAKE); renderAvatar(); await w(700);
+   const q=s=>[...document.querySelectorAll(s)], R=e=>e.getBoundingClientRect();
+   const read=async seat=>{document.querySelector('#avrail [data-avrow='+seat+']').click(); await w(500);
+    const rd=document.getElementById('insrd'), cards=q('#insight .avs-card'), ps=q('#insight .avs-rd>.avs-p:not(.avs-close)'), pg=document.getElementById('inspgw');
+    const lh=e=>parseFloat(getComputedStyle(e).lineHeight);
+    return {seat, whole:AV.whole, n:cards.length, paras:ps.length, wantN:avsCards(seat).length,
+     order:ps.length&&cards.length?!!(ps[ps.length-1].compareDocumentPosition(cards[0])&4):null,
+     fs:ps.map(e=>getComputedStyle(e).fontSize),
+     ch:cards.map(c=>({h:R(c).height,lines:[...c.children].map(x=>({h:R(x).height,lh:lh(x),sw:x.scrollWidth,cw:x.clientWidth}))})),
+     scroll:rd?{sh:rd.scrollHeight,ch:rd.clientHeight}:null, lastBottom:cards.length?R(cards[cards.length-1]).bottom:0, rdBottom:rd?R(rd).bottom:0, pgTop:pg?R(pg).top:0,
+     icons:q('#insight .avs-rd svg, #insight .avs-rd img').length, em:/\u2014/.test(document.getElementById('insight').textContent),
+     off:q('#insight .avs-od').length, wantOff:avsCards(seat).filter(c=>c.off).length};};
+   o.crown=await read('Crown'); o.heart=await read('Heart'); o.throat=await read('Throat');
+   /* seven: pad the engine's own list to seven by repeating real cards, to hold the fit, then restore */
+   const real=window.avsCards, base=real('Heart'); window.avsCards=function(b){const r=real(b); if(b!=='Heart'||!r.length)return r; const out=[]; while(out.length<9)out.push(r[out.length%r.length]); return out.slice(0,AVS_CARD_MAX);};
+   o.max=AVS_CARD_MAX; o.seven=await read('Crown'); o.seven=await read('Heart'); window.avsCards=real;
+   /* the pop-up, on the first card of the seat that has one */
+   await read('Heart'); const c0=document.querySelector('#insight [data-avcard="0"]'); c0.focus(); c0.click(); await w(300);
+   const pop=document.getElementById('avcardpop');
+   o.pop=pop?{bf:getComputedStyle(pop).backdropFilter,bfc:getComputedStyle(pop.firstElementChild).backdropFilter,text:pop.textContent.replace(/\s+/g,' ').trim().slice(0,120),ae:document.activeElement.textContent.trim().slice(0,20)}:null;
+   document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true})); await w(300);
+   o.after={gone:!document.getElementById('avcardpop'),ae:document.activeElement&&document.activeElement.getAttribute('data-avcard'),insight:!!document.getElementById('insight')};
+   o.whole=await (async()=>{document.querySelector('#avrail [data-avtile="avatar"], #avrail .avr-tile').click(); await w(500); return {cards:q('#insight .avs-card').length,paras:q('#insight .avs-rd>.avs-p').length};})();
+   return o;});
+  const lhOk=c=>c.lines.length===2&&c.lines.every(l=>l.h<=l.lh+0.5)&&c.h<=2*c.lines[0].lh+16;
+  const H=D.heart;
+  ok(D.crown.paras>=3&&D.crown.paras<=5&&D.crown.fs.every(f=>f==='17px'),'SD1: Crown reads its four registers at 17px, '+D.crown.paras+' paragraphs');
+  ok(D.crown.n===D.crown.wantN&&D.crown.n>=1,'SD1: Crown has its cards, as many as the engine holds there, '+D.crown.n);
+  ok(H.n===H.wantN&&H.n>=3&&H.order===true,'SD1: the cards follow the registers, Heart '+H.n);
+  ok([D.crown,H,D.throat].every(r=>r.ch.every(lhOk)),'SD1: every card is two lines and no taller than two line heights and its padding, '+JSON.stringify(H.ch[0]));
+  ok(D.max===7&&D.seven.n===7,'SD1: over seven cards the first seven are shown, '+D.seven.n+' of cap '+D.max);
+  ok(D.seven.scroll.sh<=D.seven.scroll.ch+1&&D.seven.lastBottom<=D.seven.pgTop-2,'SD1: seven cards fit with no scroll in the plate and clear the pager, '+JSON.stringify([D.seven.scroll,D.seven.lastBottom,D.seven.pgTop]));
+  ok(D.crown.icons===0&&H.icons===0&&!D.crown.em&&!H.em,'SD1: no icon and no em dash in the panel');
+  ok([D.crown,H,D.throat].every(r=>r.off===r.wantOff),'SD1: a seat colour dot only where something is off, '+[D.crown,H,D.throat].map(r=>r.off+'/'+r.wantOff).join(' '));
+  ok(D.pop&&D.pop.bf==='none'&&D.pop.bfc==='none','SD1: the pop-up has no backdrop-filter, '+(D.pop&&D.pop.bf));
+  ok(D.pop&&D.pop.text.length>10,'SD1: a tap opens the pop-up on the card, '+(D.pop&&D.pop.text));
+  ok(D.after.gone&&D.after.ae==='0','SD1: Escape closes it and focus is back on the card, '+JSON.stringify(D.after));
+  ok(D.whole.cards===0&&D.whole.paras===4,'SD1: Whole has no cards and its four paragraphs, '+JSON.stringify(D.whole));
+  ok(errs.length===0,'SD1: no page error, '+errs.join(' | '));
+  await ctx.close();}
  await b.close();
  console.log('\n'+PASS+' passed, '+FAIL+' failed'); process.exit(FAIL?1:0);
 })();
