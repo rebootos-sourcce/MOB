@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5040 7fcb0f27 2026-12-21 11:45"><head><meta charset="utf-8">
+<html lang="en" data-build="v456 693909d17 2026-12-21 12:03"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -14120,24 +14120,20 @@ html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary
 .cp-sc.ovf{-webkit-mask-image:linear-gradient(#000 calc(100% - 40px),transparent);mask-image:linear-gradient(#000 calc(100% - 40px),transparent)}
 .cp-hd{display:flex;flex-direction:column;flex:none}
 .cp-ey{display:flex;align-items:center;gap:6px;font-size:calc(13px * var(--tk));line-height:18px;font-weight:500;color:#57504A}
-.cp-ey svg{flex:none;width:calc(14px * var(--tk));height:calc(14px * var(--tk))}
 .cp-nm{margin-top:4px;font-size:calc(28px * var(--tk));line-height:calc(32px * var(--tk));font-weight:500;letter-spacing:-.01em}
 .cp-sec{flex:none}
 .cp-lab{display:flex;align-items:center;gap:8px;font-size:calc(11px * var(--tk));line-height:14px;font-weight:600;letter-spacing:.02em;color:#57504A}
 .cp-lab .r{margin-left:auto}
-.cp-p,.cp-line{margin-top:4px;font-size:calc(15px * var(--tk));line-height:calc(21px * var(--tk));font-weight:400;text-wrap:pretty}
+.cp-p,.cp-line{margin-top:4px;font-size:17px;line-height:24px;font-weight:400;text-wrap:pretty}
 .cp-trk{margin-left:auto;display:grid;grid-template-columns:repeat(3,1fr);width:calc(168px * var(--tk));height:calc(26px * var(--tk));padding:2px;border-radius:999px;background:rgba(27,23,20,.06);box-sizing:border-box}
 .cp-trk b{display:grid;place-items:center;border-radius:999px;font-size:calc(11px * var(--tk));line-height:14px;font-weight:600;letter-spacing:0;color:#6F675F}
 .cp-trk b.on{background:#FFFFFF;color:#1B1714;box-shadow:inset 0 0 0 1px #D3CFCA}
 .cp-row{display:flex;gap:12px;align-items:flex-start;margin-top:12px}
-.cp-ico{flex:none;width:calc(32px * var(--tk));height:calc(32px * var(--tk));border-radius:50%;display:flex;align-items:center;justify-content:center;background:#FFFFFF}
-.cp-ico .cs-ic{width:calc(22px * var(--tk));height:calc(22px * var(--tk))}
-.cp-row.cp-rl .cp-ico{color:#B3473F}
-.cp-row.cp-tk .cp-ico{color:#1F7A55}
+.cp-ey{gap:0}
 .cp-w{font-size:calc(11px * var(--tk));line-height:14px;font-weight:600;letter-spacing:.04em}
 .cp-row.cp-rl .cp-w{color:#B3473F}
 .cp-row.cp-tk .cp-w{color:#1F7A55}
-.cp-x{margin-top:2px;font-size:calc(15px * var(--tk));line-height:calc(21px * var(--tk))}
+.cp-x{margin-top:2px;font-size:17px;line-height:24px}
 .cp-fix{flex:none;display:flex;flex-direction:column;padding:4px 0 16px}
 .cp-dots{display:flex;justify-content:center;align-items:center;gap:0;height:44px;margin:-8px 0}
 .cp-dot{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:0 -13px;padding:0;border:0;background:none;cursor:pointer;border-radius:14px}
@@ -14150,7 +14146,6 @@ html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary
 .cp-it{display:flex;align-items:center;gap:12px;min-height:44px;border-bottom:1px solid rgba(27,23,20,.10);font-size:calc(15px * var(--tk));line-height:calc(21px * var(--tk));cursor:pointer;outline:none}
 .cp-it:last-child{border-bottom:0}
 .cp-it:focus-visible{box-shadow:0 0 0 2px #2F6E92;border-radius:8px}
-.cp-it .oi{flex:none;width:calc(18px * var(--tk));height:calc(18px * var(--tk))}
 .cp-it .nm{flex:1}
 .cp-it .mn{font-size:calc(13px * var(--tk));line-height:18px;font-weight:500;color:#6F675F;font-variant-numeric:tabular-nums}
 :is(#lpanel,#rpanel) .rd-back{font-size:calc(13px * var(--tk))}
@@ -63148,6 +63143,24 @@ function bandStack(res,level){
  var io=idx.map(function(k){return {k:k, share:s.share[k], t:T*s.share[k]};});
  return {shares:s, T:T, insideOut:io, paintOrder:io.slice().reverse()};}
 
+/* THE TORUS FROM THE SAME SEAT STATE, Avatar R14 item TR1. The aura bands and
+   the torus are generated from the one reading: the seat power that already
+   shapes the torus (torusField's s[k] = g x (.35 + .65 x ig)) sets how far the
+   return wall of the loop swings out at that seat, R14's (.90 + .10 x power), and
+   the seat's share of openness (bandShares) sets how bright its tracers burn,
+   R14's (.14 + .48 x share). A separate function, so torusField and its
+   formulas are as they were. A seat with no share (no data) has no tracer
+   (null), never 0.5 and never 0. There is no left and right in the data, so
+   nothing here is lopsided. tor is torusField's result, sh is bandShares'. */
+function torusSeatMod(tor,sh){
+ var ret=[], tr=[], k, p, s;
+ for(k=0;k<7;k++){
+  p=tor&&typeof tor.s[k]==='number'?clamp(tor.s[k],0,1):null;
+  ret[k]=p===null?1:.90+.10*p;
+  s=sh&&sh.share?sh.share[k]:null;
+  tr[k]=typeof s==='number'&&isFinite(s)?.14+.48*s:null;}
+ return {ret:ret, tracer:tr};}
+
 /* THE STAGE READ. The Avatar's centre stage asks one function for everything it
    draws, and this is it: chordOf, auricField, torusField (through chordOf),
    charLit and addrField, folded into one object and nothing else. Added 21
@@ -63272,7 +63285,7 @@ if(typeof module!=='undefined'&&module.exports){
     conflict. auricField is named here too, for the gate; the two assigns
     write the same function. */
  Object.assign(module.exports,{torusField:torusField, torusIntensity:torusIntensity, torusShapeAt:torusShapeAt,
-  torusRadiusAt:torusRadiusAt, auricField:auricField, auraAt:auraAt, chordOf:chordOf,
+  torusRadiusAt:torusRadiusAt, torusSeatMod:torusSeatMod, auricField:auricField, auraAt:auraAt, chordOf:chordOf,
   CHAR_SEAT_Y:CHAR_SEAT_Y, CHAR_POLE_FEET:CHAR_POLE_FEET, CHAR_POLE_CROWN:CHAR_POLE_CROWN,
   TORUS_BLOCK:TORUS_BLOCK, TORUS_IG0:TORUS_IG0, TORUS_EPS:TORUS_EPS, TORUS_RHO:TORUS_RHO,
   TORUS_REACH_FLOOR:TORUS_REACH_FLOOR, TORUS_V_FLOOR:TORUS_V_FLOOR, TORUS_PULL:TORUS_PULL,
@@ -85698,9 +85711,16 @@ var CHC=(function(){
   /* the torus's shape and motion are torusField's since 11 December, Lance's
      antenna; ss.st still carries the lighting and the leaks */
   ss.tor=torusField(ss.mean,sc.ig,ss.tor);
+  /* TR1: the torus reads the same seat state as the aura bands. The shares
+     are bandShares of the seven seat charges, the return wall and the tracers
+     are torusSeatMod's. An unread figure has no state to read: flat, no tracers. */
+  ss.mod=sc.unread?{ret:[1,1,1,1,1,1,1],tracer:[null,null,null,null,null,null,null]}:torusSeatMod(ss.tor,bandShares(ss.mean));
   return ss;}
  /* the same state as a table over height, so a vertex does one lookup and not
     seven gaussians */
+ /* the return wall's swing at height y: torusSeatMod's ret, linear between the seats' own heights */
+ function retAt(ret,y){var SY=CHAR_SEAT_Y,ord=[6,5,4,3,2,1,0];if(y<=SY[6])return ret[6];if(y>=SY[0])return ret[0];
+  var i=0;while(i<5&&y>SY[ord[i+1]])i++;var a=ord[i],b=ord[i+1],f=(y-SY[a])/(SY[b]-SY[a]);return ret[a]+(ret[b]-ret[a])*f;}
  function buildH(sc){var st=sc.ss.st,T=sc.ss.tor,ss=sc.ss,H=sc.HT||(sc.HT={m:new Float32Array(TN),m0:new Float32Array(TN),px:new Float32Array(TN),pz:new Float32Array(TN),lit:new Float32Array(TN),sh:new Float32Array(TN),op:new Float32Array(TN),
    v:new Float32Array(TN),cl:new Float32Array(TN),ray:new Float32Array(TN)}),c=sc.c,osc=sc.osc,ph=sc.oscPh,SY=CHAR_SEAT_Y;
   /* seats in order of height, crown at the top: linear between them, so a height between two seats is between their states */
@@ -85715,7 +85735,7 @@ var CHC=(function(){
       evalM to put its own twist on; m carries the breath at no twist, for
       everything drawn as a ring. THE OSCILLATION IS STILL ONE MORE FACTOR,
       applied after, so a narrowed seat breathes with the rest. */
-   H.m0[q]=torusRadiusAt(T,y);
+   H.m0[q]=torusRadiusAt(T,y)*retAt(ss.mod.ret,y);
    H.m[q]=clamp(H.m0[q]*charOscAt(osc,y,ph,0,T.turb),.3,1.4);H.px[q]=px;H.pz[q]=pz;
    var sh,cl;if(y<=SY[6]){sh=st.sh[6];cl=T.tl[6];}else if(y>=SY[0]){sh=st.sh[0];cl=T.tl[0];}else{var i=0;while(i<5&&y>SY[ord[i+1]])i++;var a=ord[i],b=ord[i+1],f=(y-SY[a])/(SY[b]-SY[a]);sh=st.sh[a]+(st.sh[b]-st.sh[a])*f;cl=T.tl[a]+(T.tl[b]-T.tl[a])*f;}
    /* the speed is the chain's, the same at every height: in series the
@@ -85850,7 +85870,10 @@ var CHC=(function(){
      var b=(.12+.88*op)*pm*depthF((S.Z[v]+S.Z[v2])*.5)*(.66+.16*I+.18*bead)*(big?1:.4)*o.gain;
      if(sh>.35&&hash(kk*17+(v>>2),(t*5+kk)|0)<.5*sc.ss.tor.tl[kk])b*=.35;if(b<.04)continue;
      o.LB2.add(cx+S.X[v]*k,cy+S.Y[v]*k,cx+S.X[v2]*k,cy+S.Y[v2]*k,bin,lvl(b));
-     if(big&&!(v&1))DB.add(cx+S.X[v]*k,cy+S.Y[v]*k,bin,lvl(b*1.2),.6+.7*bead);}}}}
+     if(big&&!(v&1))DB.add(cx+S.X[v]*k,cy+S.Y[v]*k,bin,lvl(b*1.2),.6+.7*bead);
+     /* TR1: three tracers ride the outer ring, their light the seat's share of openness (torusSeatMod), none where the seat has no data */
+     var trc=sc.ss.mod.tracer[kk];
+     if(big&&trc!==null&&(v%Math.max(1,(nv/3)|0))===((ph*nv)|0)%Math.max(1,(nv/3)|0))DB.add(cx+S.X[v]*k,cy+S.Y[v]*k,bin,lvl(trc*depthF(S.Z[v])*pm*o.gain*1.4),1.5);}}}}
 
  /* ---------- the 112 points round the body, drawn ---------- */
  var SZ_A=[.82,.95,1.08,1.25,1.45];
@@ -123789,7 +123812,7 @@ function csPlateHtml(s){
   var one=(typeof achOne==='function')?achOne(id):null; taken=!!(one&&one.taken==='on');}catch(e){}
  var ey='Station '+(s.i+1)+', '+esc(s.seat)+(s.open?'':' \u00b7 opens at CQ '+s.at)+(s.done?' \u00b7 completed':'');
  var h='<div class="cp"><div class="cp-sc" id="cpsc">'
-  +'<div class="cp-hd"><div class="cp-ey" style="--c:'+col+'"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="'+col+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+seatI+'</svg><span>'+ey+'</span></div>'
+  +'<div class="cp-hd"><div class="cp-ey" style="--c:'+col+'"><span>'+ey+'</span></div>'
   +'<div class="cp-nm">'+esc(s.nm)+'</div></div>'
   +(s.story?'<div class="cp-sec"><div class="cp-lab">Story</div><div class="cp-p">'+esc(s.story)+'</div></div>':'')
   +(s.mech?'<div class="cp-sec"><div class="cp-lab">Mechanics</div><div class="cp-p">'+esc(s.mech)+'</div></div>':'')
@@ -123797,14 +123820,13 @@ function csPlateHtml(s){
    +'<span class="cp-trk" role="img" aria-label="Level '+lv+' of '+CHAL_LEVELS+(taken?'':', not started yet')+'">'
    +[1,2,3].map(function(n){return '<b'+(n===lv?' class="on"':'')+'>Level '+n+'</b>';}).join('')+'</span></div>'
    +'<div class="cp-line">'+esc(sd.line)+'</div>'
-   +'<div class="cp-row cp-rl"><span class="cp-ico">'+(p?csMark(p.dic,22):'')+'</span><div><div class="cp-w">Release</div><div class="cp-x" id="cprel"></div></div></div>'
-   +'<div class="cp-row cp-tk"><span class="cp-ico">'+(p?csMark(p.ic,22):'')+'</span><div><div class="cp-w">Take on</div><div class="cp-x" id="cptk"></div></div></div></div>':'')
+   +'<div class="cp-row cp-rl"><div><div class="cp-w">Release</div><div class="cp-x" id="cprel"></div></div></div>'
+   +'<div class="cp-row cp-tk"><div><div class="cp-w">Take on</div><div class="cp-x" id="cptk"></div></div></div></div>':'')
   +'</div><div class="cp-fix">'
   +(sd?'<div class="cp-dots" id="cpdots" role="tablist" aria-label="The four sides of the challenge">'
    +sd.rel.map(function(x,j){return '<button type="button" role="tab" class="cp-dot'+(j===0?' on':'')+'" data-cpd="'+j+'" aria-selected="'+(j===0)+'" aria-label="Side '+(j+1)+' of '+sd.rel.length+'"><i></i></button>';}).join('')+'</div><div class="cp-pin" aria-hidden="true"></div>':'')
   +(rit.length?'<div class="cp-foot"><div class="cp-lab" data-tip-k="Ritual" data-tip="What gets scheduled for this challenge: the teacher\u2019s practices, in the order they are done.">Ritual<span class="r">Time</span></div><div class="cp-list">'
    +rit.map(function(r){return '<div class="cp-it" role="button" tabindex="0" data-cpgo="1" data-tip-k="'+esc(r.nm)+'" data-tip="'+r.min+' minutes, '+esc(r.track)+'. Opens the Ritual page.">'
-    +'<svg class="oi" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#2F6E92" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="M8.5 14.5h2.5"/></svg>'
     +'<span class="nm">'+esc(r.nm)+'</span><span class="mn">'+r.min+' min</span></div>';}).join('')+'</div></div>':'')
   +'</div></div>';
  return h;}
@@ -147881,5 +147903,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011447602"></div>
+<div id="eof" hidden data-len="011448564"></div>
 </body></html>
