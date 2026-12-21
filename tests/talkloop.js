@@ -203,7 +203,7 @@ const dock = p => p.evaluate(() => { const e = document.getElementById('status')
     await p.waitForTimeout(100);
     await p.evaluate(() => __mic.err('not-allowed')); await p.waitForTimeout(200);
     const sb = await p.evaluate(() => window.__bars.map(b => b.m));
-    ok(sb.some(b => /press Source AI again/.test(b)) && !sb.some(b => /Record\b/.test(b)), 'Summary, refused: ' + JSON.stringify(sb));
+    ok(sb.some(b => /press (Source AI|SeaQ) again/.test(b)) && !sb.some(b => /Record\b/.test(b)), 'Summary, refused: ' + JSON.stringify(sb));
     ok(!p.errs.length, 'no page errors: ' + p.errs.join(' | '));
     await p.cx.close();
   }
