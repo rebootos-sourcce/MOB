@@ -177,7 +177,7 @@ async function railMenuGate(browser,FILE,ok,booted){
     cohIn:!!document.querySelector('#key .rb2[data-pair=coh]'),
     dqRow:(()=>{const e=d.querySelector('#keylo .rbar[data-q=dq]');return e?{nm:(e.querySelector('.rb-n')||{}).textContent.trim(),c:(e.style.getPropertyValue('--c')||'').trim().toLowerCase(),
      fill:parseFloat((e.querySelector('.rb-f')||{style:{}}).style.width),v:(e.querySelector('.rb-v')||{}).textContent.trim()}:null;})(),
-    dqOnPair:pairs.some(p=>/\bDQ\b/.test(p.textContent)),
+    dqOnPair:pairs.some(p=>/\bShadow\b/.test(p.textContent)),
     lc:pairs.map(p=>getComputedStyle(p).getPropertyValue('--lc').trim().toLowerCase()),
     rc:pairs.map(p=>getComputedStyle(p).getPropertyValue('--rc').trim().toLowerCase()),
     singleCol:singles.map(e=>[((e.querySelector('.rb-n')||{}).textContent||'').trim(),(e.style.getPropertyValue('--c')||'').trim().toLowerCase()]),
@@ -262,8 +262,8 @@ async function railMenuGate(browser,FILE,ok,booted){
    ok(st.others.length===0,'RM1: '+tag+'no wire, no dial, no style switch, no text row, no hash column, no wave and no words drawn inside a fill, '+JSON.stringify(st.others));
    /* NAMED CHANGE, 1 December: the other end reads DQ, a word and not a
       figure (ui/ui.js says why the end is still drawn to lawSQ) */
-   ok(st.cohIn&&JSON.stringify(st.pairNames[0])==='["CQ","DQ"]'&&st.halves[0]==='cq,cq'&&st.dqOnPair,
-    'RM2: '+tag+'coherence reads CQ at one end and DQ at the other, both halves doors to CQ\'s reading, '+JSON.stringify({names:st.pairNames[0],halves:st.halves[0],dqOnPair:st.dqOnPair}));
+   ok(st.cohIn&&JSON.stringify(st.pairNames[0])==='["CQ","Shadow"]'&&st.halves[0]==='cq,cq'&&st.dqOnPair,
+    'RM2: '+tag+'coherence reads CQ at one end and Shadow at the other (20 December: it said DQ while drawing 100 less CQ), both halves doors to CQ\'s reading, '+JSON.stringify({names:st.pairNames[0],halves:st.halves[0],dqOnPair:st.dqOnPair}));
    ok(st.lc[0]&&st.rc[0]&&st.lc[0]!==st.rc[0]&&st.lc[0]===st.accent&&st.rc[0]===st.root,
     'RM2: '+tag+'in two opposing colours, CQ the accent blue and its shadow the root red, '+JSON.stringify({l:st.lc[0],r:st.rc[0],accent:st.accent,root:st.root}));
    const pc=v=>Math.round(v)>0?Math.round(v)+'%':'–';
@@ -292,7 +292,7 @@ async function railMenuGate(browser,FILE,ok,booted){
     'RM6: '+tag+'all ten tiles draw their own colour in the mark and the ring, not the accent, '+JSON.stringify(off.length?off:st.drawn.length));
    ok(st.marks.length===0,'RM7: '+tag+'no mark stands alone in the block, '+JSON.stringify(st.marks));
    const words=st.words.map(x=>x.word);
-   ok(['CQ','DQ','Vitality','Awareness','Will','Radiance','Flow','Positive','Negative','Masculine','Feminine',
+   ok(['CQ','Shadow','Vitality','Awareness','Will','Radiance','Flow','Positive','Negative','Masculine','Feminine',
      'Detachment','Intention','Ignorance','Attachment','Aversion'].every(x=>words.indexOf(x)>=0),
     'RM8: '+tag+'every word the menu prints is found by the scan, '+JSON.stringify(words));
    st.words.forEach(x=>ok(x.entry&&x.glossed,'RM8: '+tag+'"'+x.word+'" carries its plain meaning'+(x.entry?'':' and the table has no sentence for it')));
@@ -399,7 +399,7 @@ async function railMenuGate(browser,FILE,ok,booted){
       accident: 'rail:awareness' is a real but different entry (the XYZ
       axis) and plain 'intention' is a real but different GLOSS term, so
       either can look glossed while saying the wrong thing. */
-   const need=[[half('l'),'CQ','rail'],[half('r'),'DQ','rail'],[row('Vitality'),'Vitality','rail'],[row('Awareness'),'Awareness','rail'],[row('Will'),'Will','rail'],
+   const need=[[half('l'),'CQ','rail'],[half('r'),'Shadow','rail'],[row('Vitality'),'Vitality','rail'],[row('Awareness'),'Awareness','rail'],[row('Will'),'Will','rail'],
     [row('Radiance'),'Radiance','rail'],[row('Flow'),'Flow','rail'],[document.getElementById('polbar'),'Positive','rail'],[document.getElementById('polbar'),'Negative','rail'],
     [document.getElementById('bal'),'Masculine','rail'],[document.getElementById('bal'),'Feminine','rail'],
     [actRow('Awareness'),'Awareness','gate'],[actRow('Detachment'),'Detachment','gate'],[actRow('Intention'),'Intention','gate'],

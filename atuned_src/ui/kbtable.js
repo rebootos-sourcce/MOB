@@ -79,10 +79,20 @@ function kbxRow(e){
   +' aria-pressed="'+(KBX.sel===e.c)+'"'+kbxTipAttr(e)+'>'
   +'<span class="kbx-d">'+kbxMark(e.c,16)+'</span>'
   +'<span class="kbx-n">'+esc(kbxName(e))+'</span></div>';}
+/* THE FORMULA THE PAGE DRAWS IS THE BOOK'S, NOT THE ENGINE'S, 20 December, the
+   coherence audit. The fraction on this page (integrity times intention over
+   resistance) is the book's chapter 6 shape, and the two hovers that said
+   "Coherence is intention times integrity, over resistance" stated it as what
+   the product computes, which it does not: CQ is the 21 laws, each 0 to 10,
+   added up and shown against the most they could total, and nothing divides
+   it (engine/compute.js cqSum, DECISIONS.md). The drawing stays and says whose
+   it is; the sentence says what is computed. One string, so the button and the
+   pop-up cannot disagree. */
+var KBX_BOOKSAY='The book draws coherence as intention times integrity, over resistance. This product reads it as your 21 laws of integrity added up, each scored 0 to 10, against the most they could total.';
 function kbxFormulaBtn(){
  return '<div class="kbx-f'+(KBX.sel==='cq'?' on':'')+'" data-kbx="cq" role="button" tabindex="0"'
   +' aria-pressed="'+(KBX.sel==='cq')+'" data-tip-side="right" data-tip-k="The coherence formula"'
-  +' data-tip="Coherence is integrity times intention, over resistance.">'
+  +' data-tip="'+KBX_BOOKSAY+'">'
   +'<span class="kbx-eq">Coherence =<span class="kbx-fr"><span>Integrity \u00d7 Intention</span><span>Resistance</span></span></span></div>';}
 function kbxSection(a){
  var rows=kbxOf(a), open=KBX.open===a, n=rows.length;
@@ -115,7 +125,7 @@ function kbxFormulaPage(){
  return '<div class="kbx-fp">'
   +'<h1>The coherence formula</h1>'
   +'<p class="kbx-df"><b>Coherence</b> is the body, mind, spirit and soul moving as one field of energy, human nature in step with nature. When intention, integrity and action align without resistance, the system self-organizes into flow.</p>'
-  +'<div class="kbx-hero" role="img" aria-label="Coherence, drawn as the body, mind, spirit and soul in one field, equals intention times integrity, over resistance">'+KBX_HERO+'</div>'
+  +'<div class="kbx-hero" role="img" aria-label="Coherence, drawn as the body, mind, spirit and soul in one field, as the book sets it: intention times integrity, over resistance">'+KBX_HERO+'</div>'
   +'<div class="kbx-tm">'
   +'<div><div class="kbx-nm"><b style="background:#00885C"></b>INTENTION</div><div class="kbx-mx"><em>done</em> \u2215 <em>said</em></div>'
   +'<p>What you meant to do, and how much of it you still do when a strong feeling rises: the rituals you did against the ones you said you would, over seven days.</p></div>'
@@ -153,7 +163,7 @@ function kbxRight(){
 /* ---------- the pop-up: the film's place, in the Release pop-up's design ---------- */
 function kbxPopHtml(){
  var nm=kbxName2(), e=KBX.sel==='cq'?null:kbxLaw(KBX.sel);
- var say=e?(e.d||''):'Coherence is intention times integrity, over resistance.';
+ var say=e?(e.d||''):KBX_BOOKSAY;
  return '<div class="kbx-scrim" id="kbxscrim"></div>'
   +'<div class="kbx-pop" id="kbxpop" role="dialog" aria-modal="true" aria-label="'+esc(nm)+', the film">'
   +'<div class="kbx-ptt">'+esc(nm)+'</div>'

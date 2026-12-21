@@ -2,6 +2,7 @@
   "about": [
     "Lowered 21 December: quick-release-browser 138 to 136 on merging main #405 (undo and redo removed): its native refused-save check kept the prior Undo and Redo history and was removed, one check at each of 2 widths. Read off a green run on the merge, 136 passed, 0 failed. Main's other lowerings, capture 77 and relflagship 71, are kept for the same reason.",
     "Raised 21 December: navpour 58 to 78, insightrail 79 to 98 and release2 244 to 254 (the worked example opens the Welcome) and quick-release-browser 98 to 138, QA round 3 on the combined design update. navpour: NP13 (the 7 per cent type factor applied evenly on the Body, Compass and Ritual, the Field CQ label's ink, no #popbtn; 3 checks at each of 2 widths) and NP1a to NP1g (rule 297, the header's 13 above the track, 6 between the rows, 13 under row 2, the hairline at 104; 7 at each of 2 widths); read off a green run, 78 passed, 0 failed. insightrail: the reading at the comp's spacing and every pager dot a 44 by 44 target, at 1920 and 1440. quick-release-browser: the Quick pop-up fits and Begin is reachable at 1920, 1440, 1180 and 390, Patterns 100 is what the run says and the dial the real time, and opening Quick keeps the saved tone (QA3 section, 10 checks at each of 4 widths less the width-specific ones). Each was proved red on b3cca3e's source.html first. Nothing was lowered and nothing was let off.",
+    "Added 20 December: cqunified 296, for tests/cqunified.js (the coherence audit, one formula on every surface). Read off its first local run: 23 profiles (blank, every law at 10, every charge at 10, the middle, one law, seven at 8, three at 6 and the whole roster) put through cqSum, the history row, the practitioner share, the achievements read, the percent registry and cqFigure and cqText, each equal to compute(), DQ equal to the 112 weights over 1120; then the six surfaces that printed a partial figure, the rail end that said DQ over 100 less CQ, and the funnel's seven laws at 8, in a real browser at 1600. On origin/main at 08e05eaf9 it fails (cqFigure is absent, the rail end is named DQ, the funnel throws on quizCQ).",
     "Raised 20 December: lightmenu 5476 to 5780, read off CI on 99cef3a6 (5780 passed, 0 failed), the run that moved it into gates-browser (PR #400). Nothing was lowered and nothing was let off.",
     "Added 20 December: compass 86, for tests/compass.js, the Compass page round 3 one to one with its approved comp (skin/compass3/compass3_2x.png): the 21 stations numbered and grouped by seat, each row's state from POLE_UNLOCK against the highest coherence, the unfurled virtue and opposite, the Field's Insight plate (Story from SI.meta, Mechanics from HARM, the challenge from recipeOf, Ritual from becomingOf), a press, the pager, every number read off the engine, the 1.07 scaling at 1920, 1440 unchanged, 1180 and 390. Read off one green run on this build, 86 passed, 0 failed. Against b3cca3e's build the gate fails by name (csStations is not defined at 1920 and 1440, and CP12 at 1180 and 390 finds no rail and no plate), 4 failed. Collide, functional and unpack were re-pointed one for one to the new rail, with the same count of ok() calls.",
     "Added 20 December: avatar2 151, for tests/avatar2.js (the Avatar round 2: the left rail on one equal pitch to its foot with each point a symbol in a ring whose arcs are counted off rit9Lv, ink unless a pair is not passing; the Summary on Whole as four paragraphs read off the engine and one marked closing line, seven named dots, a point narrowing it; the SeaQ pill the Field's in size and place with a red pulsing ring while a question waits; the pop-up over the stage with Answer, Pass, Later and a mic, opening by itself once and never under dev=1; the person's atmosphere on the stage, drawn once; at 1920, 1440, 1180 and 390). Read off a clean run on the Avatar round 2 build, 151 passed, 0 failed. Run against b3cca3e's source.html first, it reads far fewer passed (the rows, the rings, the reading, the pill ring and the pop-up are all absent there). dashavatar and avseats read the question in the pop-up now, their counts unchanged. Wired into deploy.yml and tools/workflow-lint.py in the same change.",
@@ -247,7 +248,9 @@
     "Added 12 December: chordfunc 22, tests/chordfunc.js (headless, gates-fast), chordOf(r)'s amplitude and tone half in engine/charfield.js (branch harmonic-chord-of-function). Read off clean local runs on that branch, 22 passed, 0 failed. Against main's engine.js at bc8453cb it fails before its first check, by name, the engine carrying no CHORD_MODE; with that guard set aside it throws on the first saboteur lookup, chordOf there carrying no sabs. That is the known bad case.",
     "Added 19 December: voicesayback 10, read off its first green run on claude/cq-speed (10 passed, 0 failed), and off the same file run on the main build before the rule, where it reads 3 failed: say-back lines and the named opener reached authVoice. Raised 10 to 35 on 20 December, read off the integration branch claude/eng-integration-1 (35 passed, 0 failed): the same file now also carries claude/say-fail-fix's TALKOVER, WELCOME, RETRY, TWICE, LONG and CAP checks.",
     "Raised 21 December: insightread 368 to 457, insightrail 98 to 124, kbrail 116 to 131 and ritweek 107 to 168, read off green local runs on design-cqicon-1 (rule 303, the lens icon, SQ1 to SQ8; rule 304, the child emotion's two poles, IN-POLES and POLES). kbrail and ritweek gained no checks, their SeaQ checks were turned from the word to the icon; their floors are read off the same green run. 'fet' left insightread's techSeen list on purpose: a child emotion has no mechanic page since rule 304, and IN-POLES asserts it prints no figure. Each new check was proved red on a scratch copy with the edit reverted: round box (SQ1), name (SQ2), fixed arc and uncalled paint (SQ4), Knowledge base word (SQ8), pair backwards, nowrap gone, order, book fit, held-before-installed.",
-    "Raised 21 December: insightread 368 to 457, insightrail 98 to 124, kbrail 116 to 155 and ritweek 107 to 168 on merging design-cqicon-1 (the CQ icon in place of SeaQ, child emotions showing both poles) into the combined pages branch; each is the higher of the two sides. The question-waiting ring on the round 44 icon button is border-radius 50%."
+    "Raised 21 December: insightread 368 to 457, insightrail 98 to 124, kbrail 116 to 155 and ritweek 107 to 168 on merging design-cqicon-1 (the CQ icon in place of SeaQ, child emotions showing both poles) into the combined pages branch; each is the higher of the two sides. The question-waiting ring on the round 44 icon button is border-radius 50%.",
+    "Raised 21 December: alpha-journey 63 to 68, read off CI on 6059fe8, 68 passed, 0 failed.",
+    "Raised 21 December: lightmenu 5780 to 6084, read off CI on #407 (6084 passed): the header and rail work adds checks."
   ],
   "expected_red_max": {
     "engine": 0,
@@ -293,7 +296,7 @@
     "voice": 28,
     "landing": 20,
     "quit": 87,
-    "alpha-journey": 63,
+    "alpha-journey": 68,
     "plan-selfgrant": 27,
     "capture": 77,
     "honest": 32,
@@ -333,7 +336,7 @@
     "anatomy": 54,
     "avatarpurpose": 55,
     "ownbirth": 24,
-    "lightmenu": 5780,
+    "lightmenu": 6084,
     "insightread": 457,
     "source-insight-conversation": 24,
     "insightrail": 124,
@@ -360,6 +363,7 @@
     "release2": 254,
     "pracshare": 22,
     "nocaption": 38,
+    "cqunified": 296,
     "grapheditor": 81,
     "whats-running-card": 31,
     "audiobook": 13,

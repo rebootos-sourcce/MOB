@@ -532,6 +532,12 @@ jobs:
           - { gate: safepage, timeout: 20, command: node tests/safepage.js }
           - { gate: srclinepage, timeout: 20, command: node tests/srclinepage.js }
           - { gate: srcmodelpage, timeout: 20, command: node tests/srcmodelpage.js }
+          # 20 December: one coherence formula on every surface (tests/cqunified.js,
+          # the coherence audit). The same profiles through every function a
+          # surface reads CQ or DQ through, the six surfaces that printed a
+          # partial figure, the rail end that said DQ, and the funnel's own
+          # CQ. Headless on engine.js, then real Chromium.
+          - { gate: cqunified, timeout: 20, command: node tests/cqunified.js }
           # CQAI-007, 13 December: the claims grounding actually runs on the
           # live v1 reply path, not only behind the v2 flag. A real browser
           # drives srcModelLand with v2 configured-off and proves an

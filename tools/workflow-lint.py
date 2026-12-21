@@ -338,6 +338,9 @@ BROWSER = {
 # The Body page's rails and centre, 20 December (tests/bodyrail.js). Real Chromium,
 # in deploy.yml's gates-browser matrix, same R2 rule as navpour.
     'bodyrail':      ('node tests/bodyrail.js', 20),
+# One coherence formula on every surface, 20 December (tests/cqunified.js).
+# Real Chromium, in deploy.yml's gates-browser matrix, same R2 rule as navpour.
+    'cqunified':     ('node tests/cqunified.js', 20),
 # Compass and Achievements Phase 2, 6 December (ca-40): the Achievements page
 # in a real browser. Wired into deploy.yml's gates-browser matrix in the same
 # change, so R2 does not fail on the next build (achclimb's two step miss).
