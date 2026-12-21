@@ -630,8 +630,8 @@ function stRender(){
      is not lost: the profile picker names a worked example as one ("Marcus,
      example") on every page, and an example still refuses every write
      through showRefuse, which says why in status() at the press. */
-  +(show?'<div class="st-glow"><div class="st-uni" id="stuni" aria-hidden="true"></div>'
-    +'<span class="st-dot" aria-hidden="true"></span>'+stHelloHtml()+'</div>'
+  +(show?stTalkBtn()+'<div class="st-glow"><div class="st-uni" id="stuni" aria-hidden="true"></div>'
+    +stHelloHtml()+'</div>'
    /* THE TEXT SCREEN HOLDS SOURCE AI'S LINE, 17 November, his words, on the
       reply printed loose under the face: "The text that pops up on the
       screen doesn't belong on the screen. It belongs on the text screen."
@@ -647,7 +647,7 @@ function stRender(){
       source AI." The 16 November ruling above kept her there; this overrides
       it. The host for the reply and the verdict rows stays, because that is
       the text; the face does not. */
-   :(STV.typed?(STV.chat?'<div class="st-pe" id="stsrc" aria-label="Question"></div>':''):'<div class="st-glow">'
+   :(STV.typed?(STV.chat?'<div class="st-pe" id="stsrc" aria-label="Question"></div>':''):stTalkBtn()+'<div class="st-glow">'
   /* UNI IS THE CHARACTER, AND SHE STANDS ON TOP, 8 November. His words,
      direct: "swap the character in the text field, put the character on
      top." She used to sit under the question, #stsrc, which put the
@@ -664,7 +664,6 @@ function stRender(){
      that would be destroyed and rebuilt on every key. uniMount is called
      once, after this whole panel lands, at the foot of stRender. */
   +'<div class="st-uni" id="stuni" aria-hidden="true"></div>'
-  +'<span class="st-dot" aria-hidden="true"></span>'
   +stHelloHtml()
   +'<div class="st-pe" id="stsrc" aria-label="Question"></div>'
   /* WHAT YOU ARE SAYING, WHILE YOU ARE SAYING IT, round of 29 October. His
@@ -1110,8 +1109,18 @@ function stRender(){
      nothing here: SrcFace.voice already follows the audio element. */
   if(window.SrcFace&&typeof SrcFace.listen==='function') SrcFace.listen(function(){ return !!ST_LISTEN; });
   glow.setAttribute('aria-label',ST_LISTEN?'Listening. Press to stop talking to Source AI.':'Press to talk to Source AI.');
-  glow.onclick=stMic;
+  glow.onclick=function(){ stMic(); };
   glow.onkeydown=function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); stMic(); } };}
+ /* THE TALK BUTTON, 21 December, rules 177, 187 and 319 (comp cq_cq_F_sofia, round 11). His words: "Where's
+    my redesign of this button in the upper right-hand corner?" The red record dot is off the dial (the .st-dot
+    markup and its placing are gone); this round white button in the room's upper right carries the voice-wave
+    icon and, pressed, is a black circle with the icon red. It is no second voice path: one tap runs the same
+    stMic() the circle's tap runs, and a tap while talking stops it. */
+ var tk=document.getElementById('strtalk');
+ if(tk){
+  tk.classList.toggle('on',ST_LISTEN); tk.setAttribute('aria-pressed',ST_LISTEN?'true':'false');
+  tk.setAttribute('aria-label',ST_LISTEN?'Talking. Tap to stop talking to Source AI.':'Talk to Source AI');
+  tk.onclick=function(){ stMic(); }; }
  var ty=document.getElementById('sttype');
  /* #sttype STAYS A PLAIN TOGGLE, 1 December. Pressing Chat from inside the
     open box used to be #stmic's own job (now gone); #sttype keeps doing
@@ -1338,6 +1347,12 @@ function stHeroPlaceSoon(){
  if(typeof requestAnimationFrame!=='function'){ stHeroPlace(); return; }
  if(ST_HERO_RAF)return;
  ST_HERO_RAF=requestAnimationFrame(function(){ ST_HERO_RAF=0; stHeroPlace(); });}
+function stTalkBtn(){
+ return '<button type="button" class="st-rtalk'+(ST_LISTEN?' on':'')+'" id="strtalk" aria-pressed="'+(ST_LISTEN?'true':'false')
+  +'" aria-label="'+(ST_LISTEN?'Talking. Tap to stop talking to Source AI.':'Talk to Source AI')+'">'
+  +'<svg viewBox="0 0 16 8" width="16" height="8" aria-hidden="true"><rect x="0" y="2" width="2" height="4" rx="1"/>'
+  +'<rect x="3.5" y="0" width="2" height="8" rx="1"/><rect x="7" y="1.5" width="2" height="5" rx="1"/>'
+  +'<rect x="10.5" y="0" width="2" height="8" rx="1"/><rect x="14" y="2" width="2" height="4" rx="1"/></svg></button>'; }
 function stHeroPlace(){
  if(typeof document==='undefined')return;
  var flow=document.getElementById('stflow'), jr=document.getElementById('stjr'),
