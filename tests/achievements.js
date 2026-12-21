@@ -200,16 +200,22 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
   return {card:!!document.querySelector('#rdrill .ach-card, #rdrill .cl-card'), drawn:document.querySelectorAll('#ach .ach-ic').length};});
  ok(gone&&gone.card===false&&gone.drawn>0,'a stored one that names nothing opens nothing, and the page still draws: '+JSON.stringify(gone));
  /* 13. the avatar walks */
+ /* 21 December: the board is the pyramid and its "you are here" marker (the diamond over the first open station
+    whose seal is not whole) is what walks. It moves when a station is sealed and the next one is where the person
+    stands, so the walk is made by sealing station 1's teacher's three parts (the teacher's other laws go with it), from every
+    law at nine so the next is open. */
  const mv=await p.evaluate(async()=>{setTab(TAB.COMPASS); await new Promise(r=>setTimeout(r,900));
-  const was=CURP.laws[SINAMES[0]];
+  const was=CURP.laws[SINAMES[0]], wa=CURP.achieve;
   SINAMES.forEach(l=>{S.law[l]=9;CURP.laws[l]=9;}); pSave(); clRender(); await new Promise(r=>setTimeout(r,60));
-  const a=document.querySelector('.cl-av'); const o={mv:!!(a&&a.classList.contains('mv')), anim:a?getComputedStyle(a).animationName:''};
-  SINAMES.forEach(l=>{S.law[l]=was;CURP.laws[l]=was;}); pSave(); return o;});
- ok(mv.mv&&mv.anim&&mv.anim!=='none','the avatar walks from the old coherence to the new one: '+JSON.stringify(mv));
+  const k=csStations()[0].k; ['rel','rit','aff'].forEach(pt=>{const r=achSealMark(CURP,k,pt,Date.now()); if(r.ok&&!r.same)CURP.achieve=r.achieve;}); pSave(); clRender(); await new Promise(r=>setTimeout(r,60));
+  const a=document.querySelector('.cl-av'); const o={mv:!!(a&&a.classList.contains('mv')), anim:a?getComputedStyle(a).animationName:'', at:(document.querySelector('.cp-st.here')||{getAttribute(){return null;}}).getAttribute('data-cs'), want:String(csStations().findIndex(s=>s.open&&!s.done))};
+  SINAMES.forEach(l=>{S.law[l]=was;CURP.laws[l]=was;}); if(wa===undefined)delete CURP.achieve; else CURP.achieve=wa; pSave(); return o;});
+ ok(mv.mv&&mv.anim&&mv.anim!=='none'&&mv.at===mv.want&&mv.at!=='0','the you-are-here marker walks from the station it stood on to the next one: '+JSON.stringify(mv));
  const rm=await b.newContext({viewport:{width:1600,height:1000}, reducedMotion:'reduce'});
  const q=await rm.newPage(); await q.addInitScript(SEED); await q.goto('file://'+FILE+'?dev=1'); await booted(q);
  const mv2=await q.evaluate(async()=>{loadP(0); setTab(TAB.COMPASS); await new Promise(r=>setTimeout(r,900));
   SINAMES.forEach(l=>{S.law[l]=9;CURP.laws[l]=9;}); clRender(); await new Promise(r=>setTimeout(r,60));
+  const k=csStations()[0].k; ['rel','rit','aff'].forEach(pt=>{const r=achSealMark(CURP,k,pt,Date.now()); if(r.ok&&!r.same)CURP.achieve=r.achieve;}); clRender(); await new Promise(r=>setTimeout(r,60));
   const a=document.querySelector('.cl-av'); return {there:!!a, anim:a?getComputedStyle(a).animationName:''};});
  ok(mv2.there&&mv2.anim==='none','with reduced motion it stands at the new one without walking: '+JSON.stringify(mv2));
  await rm.close();
