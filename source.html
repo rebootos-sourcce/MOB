@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v391 19388da70 2026-12-21 09:28"><head><meta charset="utf-8">
+<html lang="en" data-build="v390 59924d539 2026-12-21 09:26"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -8847,7 +8847,7 @@ body.snow{--tip-bg:#EEF1F2;--tip-edge:rgba(20,23,28,.18);--tip-shadow:0 10px 24p
  /* the panel is reachable, so a long definition can be scrolled and a link
     inside it followed. the 10px gap plus a 120ms grace is what makes the
     crossing survivable. */
- pointer-events:auto;
+ pointer-events:none;
  opacity:0; visibility:hidden;
  transform:translate(var(--dx,0px),var(--dy,0px)) scale(.972);
  transform-origin:var(--ox,50%) var(--oy,50%);
@@ -8867,6 +8867,12 @@ body.snow{--tip-bg:#EEF1F2;--tip-edge:rgba(20,23,28,.18);--tip-shadow:0 10px 24p
    menu for its whole length, which is the flash the 18 November card rules
    out, so this one exit has no motion. The next show takes the class off. */
 .tip.cut{transition:none}
+/* A TOOLTIP NEVER TAKES A CLICK FROM WHAT IS UNDER IT, night QA 21 December. The panel was
+   pointer-events:auto so it could be crossed into, and on the Compass the one a press left
+   up sat over the next station and swallowed that station's click, every other row. It is
+   click-through now, and it takes the pointer only when it carries something to press (a
+   link or the lock's go button), which is what the reachable panel was for. */
+.tip:has(.tip-go,a[href]){pointer-events:auto}
 /* THE ENTRY MARK. Thirty pixels of the carrier's own colour lying along the
    panel's near edge, centred on the tether's foot. With the tether it makes
    one T, forty pixels of continuous stroke, and the T is where the line
@@ -14423,6 +14429,27 @@ html body.tab-energy #bmregs .bm-pt svg{display:none!important}
 html body.tab-energy #bmregs .bm-pt,html body.tab-energy #bmregs .bm-pt0{min-height:34px}
 html body.tab-energy #bmregs.bm-parts{grid-auto-rows:minmax(34px,1fr)}
 @media (max-width:1180px){html body.tab-energy #bmregs .bm-pt,html body.tab-energy #bmregs .bm-pt0{min-height:44px}html body.tab-energy #bmregs.bm-parts{grid-auto-rows:minmax(44px,1fr)}}
+/* NIGHT QA, 21 December: the phone. Phone rules only (the 1920 pages are drawn as approved).
+   QA-1 the Compass's 21 stations had no height below the desktop's fixed column, so the
+   rail measured 0 and the Insight card drew over rows 2 to 21. On the phone the rail takes
+   its rows' own height, each one a 44 pixel tap.
+   QA-2 Quick is a 560 column drawn for the desktop. On the phone it is the screen's width
+   less the frame's 8 pixels and the page's 18 each side, and the dose slider, which ui/quickrelease.js maps by
+   width / 560, is the same 560 drawing scaled by transform, so its pointer maths holds.
+   QA-5 the menu's Quick door, #quickgo, sat in the section bar the phone hides, so Quick
+   had no door here (rules 227 and 235 make it the menu's first item). When the menu is open
+   the bar shows as one row of the menu with Quick alone in it. */
+@media (max-width:720px){
+html body.tab-compass #clrail{display:block;min-height:0;overflow:visible}
+html body.tab-compass #clrail .cs{flex:none;height:auto;min-height:0;--csrh:44px!important}
+#quickpg{--qs:min(1,tan(atan2(100vw - 52px,560px)))}
+#quickpg .qpg-col{width:100%;max-width:560px}
+#quickpg .qpg-box{width:100%}
+#quickpg .qpg-sl{transform:scale(var(--qs));transform-origin:0 0;margin:0 calc(560px * (var(--qs) - 1)) calc(64px * (var(--qs) - 1)) 0}
+html>body .app>.top.navopen .secbar{display:flex;position:static;order:6;flex:1 1 100%;height:auto;margin:0;padding:0;background:none;border-radius:0;box-sizing:border-box}
+html>body .app>.top.navopen .secbar .secb{display:none}
+html>body .app>.top.navopen .secbar .qkb{flex:1 1 100%;justify-content:center;min-height:44px;margin:0;padding:0 11px;color:var(--ink)}
+}
 html body.tab-energy #bmregs .bm-pt:hover{background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(27,23,20,.30);color:#1B1714}
 html body.tab-energy #bmregs .bm-pt:active{transform:none}
 html body.tab-energy #bmregs .bm-pt:focus-visible{outline:2px solid #2F6E92;outline-offset:2px}
@@ -102659,8 +102686,7 @@ function avsSumHTML(st){
  var ic=whole?AV_IC.person:AV_IC[AV_OF[st.seat].k];
  var head='<div class="ins-kl avs-kl" style="--c:'+col+'">'+avSvg(ic)+'<span>'+esc(pg?pg.nm:'Running')+'</span></div>'
   +'<div class="ins-id avs-id" style="--c:'+col+'"><span class="ins-idt"><span class="ins-nm avs-nm">'+esc(nm)+'</span></span></div>';
- /* NOTHING TO READ SAYS SO. An empty #insrd on screen is the hollow rail host tools/monitor.js fails on, and a blank plate says nothing to a person with no reading yet; "not read yet" is the words the rest of this file uses for that state (avx-emb, the tension row). */
- if(!pg)return head+'<div class="ins-rd avs-rd" id="insrd"><p class="ins-p avs-p">'+(rd.pages.length||!st.r||!st.r.unread?'Nothing to read here yet.':'Not read yet.')+'</p></div>';
+ if(!pg)return head+'<div class="ins-rd avs-rd" id="insrd"></div>';
  var body=pg.paras.map(function(t){return '<p class="ins-p avs-p">'+t+'</p>';}).join('');
  var okc=rd.close&&typeof insParaOk==='function'&&insParaOk({segs:[{text:rd.close}]});
  var foot=(AVS.pg===0&&okc)?'<p class="ins-p avs-p avs-close src-ai">'+srcMark("SeaQ's own line.")+'<span>'+esc(rd.close)+'</span></p>':'';
@@ -120144,6 +120170,14 @@ function rit9Css(){
   '.r9-bk.r9-miss{background:transparent;box-shadow:inset 0 0 0 1.5px var(--c);color:#fff;border:0;background-image:none;outline-offset:1px;opacity:.85}',
   '.r9-bk.r9-ahead{opacity:.82}',
   '.r9-empty{margin:calc(16*'+u+') 0 0;font-size:calc(13*'+u+');color:#C5CED2}',
+  /* THE PHONE, night QA 21 December. Three tiles side by side left each Level pill 27 pixels
+     and broke "Level 1" in two, and seven day columns of 35 left a block's name one letter
+     group to a line. The tiles stack one to a row, and the week keeps a readable column
+     (64 pixels a day) and scrolls sideways inside its own frame. */
+  '@media (max-width:720px){.r9-tiles{grid-template-columns:minmax(0,1fr)}',
+  ' .r9-seg{white-space:nowrap;font-size:12px}',
+  ' .r9-grid{grid-template-columns:44px repeat(7,minmax(64px,1fr));overflow-x:auto;-webkit-overflow-scrolling:touch}',
+  ' .r9-bk{overflow-wrap:break-word}}',
   /* the right rail: one card, Accountability */
   /* THE CARD IS SCALED BY THE HEIGHT'S FACTOR WHERE THE HEIGHT IS SHORTER.
      The comp's card fills the rail top to foot at 1440 by 900, and the rail
@@ -122973,6 +123007,8 @@ function csFit(){
 function csSelect(i){
  if(i<0||i>=CL_ORDER.length)return;
  CONE.cs=i; CONE.csSide=0;
+ /* the tip the press left up is over the next row: a station chosen puts it away */
+ if(typeof TIP!=='undefined'&&TIP.hide)TIP.hide();
  var st=csStations()[i], bd=document.getElementById('rdrill');
  /* a station card the board opened gives way to the plate */
  if(bd&&bd.innerHTML&&bd.style.display!=='none'&&typeof rdClose==='function')rdClose();
@@ -147064,5 +147100,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011378220"></div>
+<div id="eof" hidden data-len="011380785"></div>
 </body></html>
