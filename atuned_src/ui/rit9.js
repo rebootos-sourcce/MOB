@@ -770,7 +770,6 @@ function rit9Css(){
      rail it was drawn to fill; at 1440 by 900 both are 1 and nothing moves.
      The width is the frame's --f-r and is not set from inside. */
   '.r9-right{--f-u:var(--f-v,1px);display:flex;flex-direction:column;min-height:100%;box-sizing:border-box;border-radius:calc(20*'+u+');background:linear-gradient(180deg,#EEF1F2,#DDE6EA);box-shadow:inset 0 0 0 1.5px #B0C8D6;color:#1B1714}',
-  'body:not(.snow):not(.glasswhite):not(.lumen) .r9-right{background:var(--panel);box-shadow:inset 0 0 0 1.5px var(--edge);color:var(--ink)}',
   '.r9-rt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(20*'+u+') calc(24*'+u+') 0}',
   '.r9-rtt{margin:0;font-size:calc(20*'+u+');font-weight:500}',
   'body.tab-ritual .sum-hello.r9-seaq{display:inline-flex;align-items:center;justify-content:center;width:44px;min-width:44px;height:44px;min-height:44px;box-sizing:border-box;padding:0;margin:0 -7px 0 0;border:7px solid transparent;background-clip:padding-box;border-radius:50%;background:#1B1714;color:#fff;cursor:pointer}',
@@ -778,7 +777,6 @@ function rit9Css(){
   '.r9-rs>.r9-leg{margin:0}',
   '.r9-acs{display:grid;grid-template-columns:1fr 1fr;gap:calc(10*'+u+')}',
   '.r9-ac{display:flex;flex-direction:column;gap:2px;padding:calc(12*'+u+') calc(14*'+u+');border-radius:calc(14*'+u+');background:#fff;color:#1B1714}',
-  'body:not(.snow):not(.glasswhite):not(.lumen) .r9-ac{background:var(--panel-2);color:var(--ink)}',
   '.r9-acn{display:flex;align-items:baseline;gap:6px}',
   '.r9-acn svg{width:16px;height:16px;fill:none;stroke:var(--accent);stroke-width:2;align-self:center}',
   '.r9-acn b{font-size:calc(20*'+u+');font-weight:500}',
@@ -807,7 +805,6 @@ function rit9Css(){
   /* KEPT IS THE SOLID BLACK, rule 281: the comp draws The Plain Word, kept
      today, with the black button. Not yet kept is the outline. */
   '.r9-kept:not(.r9-kon){background:transparent;color:#1B1714;box-shadow:inset 0 0 0 1.5px #1B1714}',
-  'body:not(.snow):not(.glasswhite):not(.lumen) .r9-kept:not(.r9-kon){color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}',
   '.r9-kept:disabled{opacity:.4;cursor:default}',
   '.r9-sume{color:var(--dim)}',
   /* the pop-up */
@@ -817,7 +814,7 @@ function rit9Css(){
   '.r9-ph h3{margin:0;font-size:28px;font-weight:500}',
   '.r9-x{display:grid;place-items:center;width:44px;height:44px;margin:-7px;padding:0;border:0;background:none;color:#1B1714;cursor:pointer;border-radius:50%}',
   '.r9-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}',
-  '.r9-x:hover,.r9-x:focus-visible{background:#F2EFEC}',
+  '.r9-x:hover,.r9-x:focus-visible{background:var(--panel)}',
   '.rit-from{margin:-6px 0 0;font-size:13px;color:#6F675F}',
   '.r9-f{display:flex;flex-direction:column;gap:6px;min-width:0}',
   '.r9-f>.r9-leg{margin:0;color:#6F675F}',

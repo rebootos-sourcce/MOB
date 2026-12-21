@@ -737,15 +737,6 @@
     <button type="button" class="vt tabtop" data-tabk="12" aria-pressed="false" title="Clients. The people who have let you see their reading."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.6" cy="6.5" r="1.9"/><circle cx="5.6" cy="12" r="1.9"/><circle cx="5.6" cy="17.5" r="1.9"/><path d="M10.2 6.5h9.6M10.2 12h9.6M10.2 17.5h9.6"/></svg><span class="n">Clients</span></button>
    </div>
   </div>
-  <!-- THE MAIN MENU'S LIGHTING. GF, his words: "move the colour profiles like
-       Dark, Lumen, etc, to the lighting section in the main menu." On a phone
-       the lighting menu at the right of the bar goes and its choices
-       are here, under the tabs, each with its name beside its mark, filled
-       from LIGHTINGS and kept pressed by setLighting in ui/panels.js. -->
-  <div class="navlight" id="navlight">
-   <div class="gmenu-hd">Lighting</div>
-   <div class="navth" id="navthemes"></div>
-  </div>
   <div class="spacer"></div>
   <!-- "Whose field" is gone on the owner's ruling. It was a question the
        product asked itself out loud. The control is a profile picker, so it
@@ -764,45 +755,7 @@
        on the right, which is where it now lives. -->
   <!-- The back and forward arrows were here and are gone, on the owner's
        ruling of 20 December: there is nothing to undo any more. -->
-  <!-- THE RIGHT HAND END, in the order the owner ruled it: the lighting menu,
-       then help, then the person. The three lighting buttons used to sit out
-       in the bar as a permanent segmented control, which is a setting taking
-       the width of a navigation item. They fold into one menu that names the
-       lighting it is currently on.
-       ROUND RB TOOK THE NAME OFF THE BUTTON. His words: "get rid of the word
-       dark for our lighting. I just want the icon." The word was not Dark's
-       own: it was whichever lighting is on, written by setLighting, so taking
-       it off for Dark alone would make the button grow a word the moment Snow
-       was chosen and shrink again on the way back. The icon is the button
-       now for every lighting, and the lighting that is on is said where it already
-       was, the pressed mark in the menu, and in the button's accessible name,
-       which setLighting keeps current. -->
-  <div class="gwrap" id="lightwrap">
-   <button class="vt gbtn" id="lightbtn" type="button" aria-expanded="false"
-    aria-haspopup="true" title="Lighting, Dark" aria-label="Lighting, Dark">
-    <svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.4L11.7 4.3L11 4.2L9.7 4.6L8 5.4L6.6 6.4L5.7 7.4L5.2 8.1L4.8 8.7L4.5 9.8L4.4 11.3L4.4 13.5L4.6 14.6L5 15.6L5.7 16.6L7 17.9L8 18.6L8.8 19L10.2 19.6L11.4 19.8L11.7 19.7L12 19.6L12.2 19.4L12.3 19.1L12.4 18.2L12.4 5.8L12.3 4.9Z" fill="#1B1714"></path><path d="M12 4.6L13.6 5.1L14.5 5.5L15.6 6.2L16.6 7L17.5 8.2L18.1 9.3L18.5 10.5L18.7 11.7L18.7 13L18.5 13.9L18.1 15.1L17.5 16.2L16.5 17.5L15.4 18.2L14.2 18.8L12.6 19.3L12.1 19.5L12.1 19.7L12.2 19.8L13 19.9L14.5 19.7L15.9 19.1L17.4 18.1L18.5 17L19.4 15.8L20.1 14.3L20.4 12.8L20.5 11.3L20.2 9.7L19.7 8.2L18.8 6.9L17.7 5.8L16.8 5.1L16.1 4.7L15 4.3L14.2 4.2L13.5 4.1L12.4 4.1L11.9 4.3L11.8 4.5Z" fill="#57504A"></path><path d="M20.9 5L21.6 4.4L22.7 3.2L22.7 2.8L22.4 2.5L22.2 2.5L21.8 2.6L20.6 3.8L20.1 4.4L20.1 4.8L20.4 5.1L20.6 5.1Z" fill="#A49B92"></path><path d="M21.4 12.6L22.1 12.7L23.6 12.6L24 12.2L24 11.8L23.6 11.4L23.4 11.4L22.1 11.3L21.2 11.4L21 11.6L20.8 12L21 12.4Z" fill="#A49B92"></path><path d="M20.1 19.9L20.6 20.6L21.9 21.7L22.2 21.7L22.5 21.7L22.7 21.5L22.9 21.3L22.9 21L22.9 20.7L22.7 20.5L21.8 19.4L20.9 18.7L20.3 18.7L19.9 19.1L19.9 19.4L19.9 19.7Z" fill="#A49B92"></path></svg>
-    <svg class="chev" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
-     <path d="M6 9.5l6 5.5 6-5.5"/></svg></button>
-   <div class="gmenu" id="lightmenu" hidden>
-    <!-- THE PARAGRAPH BELOW THIS ROW IS GONE, 17 November, his words: "under
-         the lighting, there's a bunch of text. We don't need that. The user
-         can explore and figure out what kind of lighting scenario they want.
-         When I, whichever one they change, they see the name." It also
-         described four lightings by name on a menu that had grown to seven
-         (LIGHTINGS, ui/panels.js) without the sentence growing with it, the
-         same defect CLAUDE.md names against a count typed into a paragraph
-         the product then grows past. Nothing is added in its place: every
-         button in the row below already carries its own name as a real
-         tooltip (title and aria-label, both t[1], ui/panels.js), and the
-         lighting that is on is the bar's own button's name, "Lighting,
-         Dark" and so on, kept current on every choice by setLighting. A
-         person who presses a lighting sees its name the moment they hover
-         or focus either button, which is the existing affordance this
-         fix reuses rather than invents. -->
-    <div class="gmenu-hd">Lighting</div>
-    <div class="seg" id="themes"></div>
-   </div>
-  </div>
+  <!-- THE RIGHT HAND END: help, then the person. The lighting menu is gone, rule 282: Snow is the only lighting. -->
   <!-- THE PROFILE LOADER, A CIRCLE BESIDE HELP. GF, his words: "the load
        profiles ... should go on a button next to help, circular, small, just
        like the profile and the help button, and then when you press it, it

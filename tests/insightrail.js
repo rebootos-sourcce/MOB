@@ -960,12 +960,11 @@ async function gate(browser,file,ok){
   boxes:f?f.querySelectorAll('.nf').length:0};});
  ok(fold.inPage&&fold.seen&&fold.boxes===21,'LAWS: and the fold is on the Intake page with all 21, '+JSON.stringify(fold));
 
- /* PERCENTS ONLY, in the rail, dark and Glass white */
+ /* PERCENTS ONLY, in the rail. Two passes, both Snow now (rule 282: Dark and Glass white are gone). */
  const dec=[];
- for(const th of ['','glass white']){
+ for(const th of ['','snow']){
   const d=await pg.evaluate(async(th)=>{
-   if(th){const b=[...document.querySelectorAll('#themes button')].find(x=>/glass white|glasswhite/i.test((x.getAttribute('aria-label')||'')+' '+x.textContent+' '+(x.getAttribute('data-theme')||'')));
-    if(b)b.click();}
+   if(th)setLighting(th);
    setTab(TAB.FIELD); const r=computeSeen(); S.pin=r.cxs[0]; runDrill(S.pin); render(); await new Promise(z=>setTimeout(z,300));
    const t=document.getElementById('rpanel').innerText;
    return {th,theme:document.body.className,n:(t.match(/\d+(\.\d+)?%/g)||[]).length,bad:(t.match(/\d+\.\d+/g)||[]).slice(0,4),
@@ -974,7 +973,7 @@ async function gate(browser,file,ok){
  /* 19 December, R14: the Field's rail shows the Chain's weights and no
     Selection card, seven percents on this record where it showed more */
  ok(dec.every(d=>d.n>=5&&d.bad.length===0&&!d.nan),'PERCENT: only whole percents in the rail, no decimal, no NaN, in both lightings, '+JSON.stringify(dec.map(d=>({n:d.n,bad:d.bad}))));
- await pg.evaluate(()=>{const b=[...document.querySelectorAll('#themes button')].find(x=>/dark|lumen|night/i.test((x.getAttribute('aria-label')||'')+' '+x.textContent)); if(b)b.click();});
+ await pg.evaluate(()=>{setLighting('snow');});
 
  /* OVERSHOT: no release, anywhere in the rail */
  await pg.evaluate(()=>{loadP(PERSON('Sofia'));setTab(TAB.FIELD);S.pin=null;rdClose();render();});

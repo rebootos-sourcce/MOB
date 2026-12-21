@@ -532,7 +532,7 @@ function ritStageCss(){
   '.rv-pool0{background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 14%,transparent),transparent)}',
   '@keyframes rvDrift{from{translate:-18px -12px}to{translate:20px 14px}}',
   '@keyframes rvBreath{from{opacity:.5}to{opacity:1}}',
-  'body.snow .rv-pool,body.glasswhite .rv-pool{background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 16%,transparent),transparent)}',
+  'body.snow .rv-pool{background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 16%,transparent),transparent)}',
   /* the left column's suggestions */
   '.rv-sug{--k:var(--accent)}',
   '.rv-sugl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}',

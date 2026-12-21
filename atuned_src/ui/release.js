@@ -3324,7 +3324,6 @@ function relCss(){
      clears it, lowest 4.79 (Solar, Glass white), and the hue is still the
      seat's. Lumen is left raw: its release ground is white under a white ink,
      so mixing toward ink would only take the seat's colour further out. */
-  'body.lumen .rel-cr .rel-cr-i{color:var(--c,var(--ink))}',
   /* the live row's sentence carries .rel-line for the gates, and not its look */
   '.rel-cr .rel-line{margin:0;min-height:0;font-size:inherit;line-height:inherit;font-weight:inherit;color:inherit}',
   /* THE PROMPT, top and centre. It changes twice an address, at the turn from
@@ -3431,7 +3430,6 @@ function relCss(){
   ' .rel-cl .rel-cl-i[data-d="0"]{font-size:19px}}',
   '@media (prefers-reduced-motion:reduce){.rel-cr .rel-cr-i,.rel-gc .rel-gi,.rel-cl .rel-cl-i,.rel-sd #relsetd{transition:none}',
   ' .rel-pr.in{animation:none}}',
-  'body.punch .rel-cr .rel-cr-h{background:var(--bg)}',
   /* WHAT CHANGED. Five answers in one pressed group that wraps, so at 390 they
      fold onto two rows inside the card rather than running out of it. */
   '.rel-ask{margin:14px 0 8px;text-align:left}',
