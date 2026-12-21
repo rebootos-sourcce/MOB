@@ -70,7 +70,7 @@ const wait=t=>new Promise(r=>setTimeout(r,t));
    glyphs:rows.every(e=>!!e.querySelector('.avr-i svg')&&!!e.querySelector('.avr-v svg')),
    tips:rows.every(e=>!!e.getAttribute('data-tip-t')&&!!e.getAttribute('data-tip')),
    cols:rows.slice(1).map(e=>e.style.getPropertyValue('--c').trim()),
-   want:AV_AREAS.map(A=>seatCol(A.b)), order:AV_AREAS.map(A=>A.b), nm:AV_AREAS.map(A=>A.nm),
+   want:(o=>AV_AREAS.map(A=>o[A.b]?seatCol(A.b):'#1B1714'))(avrOff(avState())), order:AV_AREAS.map(A=>A.b), nm:AV_AREAS.map(A=>A.nm),
    host:!!document.querySelector('#lpanel #avrail'), tabs:document.body.className.indexOf('tab-intake')>=0};});
  ok(R.host&&R.tabs,'the rail stands in the left panel on the Avatar');
  ok(R.keys.length===8&&R.keys[0]==='whole'&&R.keys.slice(1).join()===R.order.join(),'eight rows, Whole then Crown to Root, '+R.keys.join());
@@ -79,7 +79,7 @@ const wait=t=>new Promise(r=>setTimeout(r,t));
  ok(R.shut&&!R.open,'every row is shut before anything is pressed');
  ok(R.glyphs,'every row has its glyph and its chevron');
  ok(R.tips,'every row says its meaning on hover and tap');
- ok(R.cols.join()===R.want.join(),'each point\'s glyph wears that point\'s own seat colour, '+R.cols.join());
+ ok(R.cols.join()===R.want.join(),'each point\'s glyph is ink, and wears its own seat colour only while something held there is not passing (ruling 38), '+R.cols.join());
 
  console.log('\n=== the unfurl ===');
  const row=k=>p.locator('#avrail .avr-r[data-avrow="'+k+'"]');
@@ -190,7 +190,7 @@ const wait=t=>new Promise(r=>setTimeout(r,t));
  ok(T.tips&&T.tipT.join()==='Questions,Boundary','each tile says its meaning on hover and tap');
  ok(T.sub==='purpose'&&T.stagePills===0,'Boundary is the page\'s own purpose switch and the stage\'s lone switch is gone, '+T.sub+' '+T.stagePills);
  ok(T.harmTile===0&&!T.harmWord,'no Harmonics tile and no Harmonics word in the rail (ruling 40)');
- ok(T.q.h===64&&T.q.rad==='12px'&&T.q.fs==='12px'&&T.q.fw==='500'&&T.q.svg===22&&T.q.col==='rgb(27, 23, 20)'&&/rgba\(27, 23, 20, 0\.08\)/.test(T.q.sh),'a tile is 64 high, 12 round, a 1px inset edge, glyph 22, label 12 and 500 in ink, '+JSON.stringify(T.q));
+ ok(T.q.h===64&&T.q.rad==='14px'&&T.q.fs.replace('px','')>=14&&T.q.fw==='500'&&T.q.svg===22&&T.q.col==='rgb(27, 23, 20)'&&/rgba\(27, 23, 20, 0\.1\)/.test(T.q.sh),'a tile is 64 high, 14 round (the Body comp\'s), a 1px inset edge, glyph 22, label 14 or more at 500 in ink, '+JSON.stringify(T.q));
  ok(T.pressed.join()==='false,false','neither tile is on at rest');
 
  const Q=await p.evaluate(async()=>{

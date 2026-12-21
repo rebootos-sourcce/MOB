@@ -74,7 +74,9 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
  const r=await p.evaluate(()=>{
   const vis=e=>!!e&&e.getClientRects().length>0&&e.getBoundingClientRect().width>0;
   /* Insight is two sections that share its key on purpose (ins-chs, shell/body.html) */
-  const right=[...new Set([...document.querySelectorAll('#rpanel>.lsec')].filter(vis).map(e=>e.dataset.sec))].join(',');
+  /* the Avatar wears the Field's right rail, where Insight's section is display:contents and its children stand in the box (20 December, round 2) */
+  const visC=e=>vis(e)||(getComputedStyle(e).display==='contents'&&[...e.querySelectorAll('*')].some(vis));
+  const right=[...new Set([...document.querySelectorAll('#rpanel>.lsec')].filter(visC).map(e=>e.dataset.sec))].join(',');
   const sec=k=>document.querySelectorAll('.lsec[data-sec="'+k+'"]').length;
   return {right, gone:['avinsp','avmkin','avnrg','avfield','avsum'].map(sec).join(','),
    dials:document.querySelectorAll('.avd[data-avd]').length};});

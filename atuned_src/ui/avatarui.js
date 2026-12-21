@@ -2752,12 +2752,12 @@ function avsMore(){
  var rd=document.getElementById('insrd'); if(!rd||!rd.classList.contains('avs-rd'))return;
  var f=function(){rd.classList.toggle('avs-more',rd.scrollHeight>rd.clientHeight+1&&rd.scrollTop+rd.clientHeight<rd.scrollHeight-2);};
  f(); rd.onscroll=f;}
-function avSumPaint(){
+function avsPanePaint(){
  if(typeof S==='undefined'||S.tab!==TAB.INTAKE||!avHome())return false;
  var host=document.getElementById('insight'); if(!host)return false;
  var st=avState();
  host.innerHTML=avsSumHTML(st);
- host.querySelectorAll('[data-avspg]').forEach(function(b){b.onclick=function(){AVS.pg=+b.dataset.avspg; avSumPaint();};});
+ host.querySelectorAll('[data-avspg]').forEach(function(b){b.onclick=function(){AVS.pg=+b.dataset.avspg; avsPanePaint();};});
  avsMore();
  avqRing(st);
  return true;}
@@ -3614,7 +3614,7 @@ function avAiHTML(st){
    selection there as it always did. */
 function avAiPaint(){
  if(typeof S==='undefined'||S.tab!==TAB.INTAKE||!avHome())return false;
- return avSumPaint();}
+ return avsPanePaint();}
 function avAiStep(key,said){
  var bi=key.split('|'), b=bi[0], i=+bi[1];
  if(!AV_ASK[b])return;

@@ -13923,6 +13923,7 @@ html body:is(.tab-field,.tab-energy,.tab-intake) #rpanel .ins-dot:hover i{border
 html body:is(.tab-field,.tab-energy,.tab-intake) #rpanel .ins-dot+.ins-dot::before{content:"";position:absolute;left:-50%;right:50%;top:50%;height:1px;background:#B9C3C9}
 html body:is(.tab-field,.tab-energy,.tab-intake) #rpanel .ins-dot[aria-current=true] i{width:8px!important;background:#2F6E92!important;border-color:#2F6E92!important}
 html body:is(.tab-field,.tab-energy,.tab-intake) #rpanel .ins-dot:focus-visible{outline:2px solid #2F6E92;outline-offset:-2px}
+html body.tab-intake #rpanel .ins-dot{flex:0 0 44px;width:44px;height:44px}
 /* the chain: Chain and Weight over the rows, a 36 disc, the kind over the name, the nerve state, the weight at 20 */
 html body:is(.tab-field,.tab-energy,.tab-intake) #rpanel .ich-w{margin-top:18px!important;padding-top:0!important;border-top:0!important}
 html body:is(.tab-field,.tab-energy,.tab-intake) #rpanel .ich-h{display:flex;justify-content:space-between;align-items:center;min-height:0;height:auto;margin:0 0 10px;padding:0}
@@ -14554,7 +14555,7 @@ html body.tab-intake #lpanel>.lsec.av-rail{flex:1 1 auto;min-height:0;display:fl
 html body.tab-intake #lpanel>.lsec.av-rail>.lsec-bd{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:0!important}
 html body.tab-intake #avrail{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
 html body.tab-intake .avr-tiles{flex:none;gap:calc(8px*var(--tk,1));padding:0 0 calc(12px*var(--tk,1))}
-html body.tab-intake .avr-tile{height:calc(64px*var(--tk,1));font-size:calc(12px*var(--tk,1))}
+html body.tab-intake .avr-tile{height:calc(64px*var(--tk,1));font-size:calc(14px*var(--tk,1));line-height:calc(18px*var(--tk,1));border-radius:14px;box-shadow:inset 0 0 0 1px rgba(27,23,20,.10)}
 html body.tab-intake .avr-tile svg{width:calc(22px*var(--tk,1));height:calc(22px*var(--tk,1))}
 html body.tab-intake .avr-seats{flex:1 1 auto;min-height:0;padding-top:0;border-top:1px solid rgba(27,23,20,.10)}
 html body.tab-intake .avr-g{flex:1 1 0;min-height:calc(48px*var(--tk,1));border-bottom:1px solid rgba(27,23,20,.10)}
@@ -14587,7 +14588,7 @@ html body.tab-intake #rpanel #insight .avs-nm{font-size:calc(24px*var(--tk,1))!i
 html body.tab-intake #rpanel #insight .avs-pager{margin:calc(10px*var(--tk,1)) 0 0}
 html body.tab-intake #rpanel #insight .avs-kl svg{width:calc(16px*var(--tk,1));height:calc(16px*var(--tk,1));fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 /* the one signal: a red ring round the SeaQ pill while a question waits, pulsing on scale and opacity only */
-html body.tab-intake #rpanel #sumhello[data-avq=wait]::after{content:"";position:absolute;inset:-3px;border:2px solid #D14743;border-radius:999px;pointer-events:none;animation:avqpulse 2.4s ease-in-out infinite}
+html body.tab-intake.avq-wait #rpanel #sumhello[data-avq=wait]::after{content:"";position:absolute;inset:-3px;border:2px solid #D14743;border-radius:999px;pointer-events:none;animation:avqpulse 2.4s ease-in-out infinite}
 @keyframes avqpulse{0%,100%{opacity:.95;transform:scale(1)}50%{opacity:.35;transform:scale(1.14)}}
 body.quiet #sumhello[data-avq=wait]::after,body.rm #sumhello[data-avq=wait]::after{animation:none}
 @media (prefers-reduced-motion:reduce){html body.tab-intake #rpanel #sumhello[data-avq=wait]::after{animation:none}}

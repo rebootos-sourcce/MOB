@@ -15,7 +15,7 @@ const {chromium}=require('playwright');const path=require('path');
                  no challenge is taken on, seven arcs for Whole; ink unless a
                  pair held at the point is not passing
      the type    the rail's names and the tiles' labels are the 1440 size times
-                 --tk (13.91 and 12.84 at 1920) and 13 and 12 at 1440
+                 --tk (13.91 and 14.98 at 1920) and 13 and 14 at 1440
      the reading Whole opens on Running: four paragraphs read off the engine
                  (sumStoryParts, insUp, insightRead), closed by one line SeaQ
                  marks; the header chip names the selection; seven dots in
@@ -77,7 +77,7 @@ const toAvatar=p=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)
   ok(foot>=0&&foot<=20,'no dead band under Root: the last row ends '+foot.toFixed(1)+' above the rail foot (16 padding)');
   ok(R.rings.every(x=>x.w>=28&&x.w<=34&&Math.abs(x.w-x.h)<1),'every ring is 28 to 34 square, '+R.rings.map(x=>x.w.toFixed(1)).join());
   ok(Math.abs(parseFloat(R.nm)-13*tk)<0.05,'the names are 13 times --tk, '+R.nm);
-  ok(Math.abs(parseFloat(R.tl)-12*tk)<0.05,'the tile labels are 12 times --tk, '+R.tl);
+  ok(Math.abs(parseFloat(R.tl)-14*tk)<0.05,'the tile labels are the Body lens tiles\' 14 times --tk, '+R.tl);
   ok(Math.abs(R.ic-22*tk)<0.2,'the tile icons are 22 times --tk, '+R.ic);
   /* the rail's rows and its right neighbour are symmetric: the stage is centred between the rails */
   const S=await p.evaluate(()=>{const a=document.getElementById('lpanel').getBoundingClientRect(),s=document.getElementById('stage').getBoundingClientRect(),c=document.getElementById('rpanel').getBoundingClientRect();
@@ -122,7 +122,7 @@ const toAvatar=p=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)
    const d=document.createElement('div'); d.innerHTML=mech;
    return {paras,close,kl:tx(q('#insight .avs-kl')[0]),nm:tx(q('#insight .avs-nm')[0]),
     p1:plain(parts[0]),p3:plain(parts[2]),mech:tx(d),
-    dots:q('#insight .ins-dot').map(e=>e.dataset.tipK),chain:q('#rpanel .ins-chs').map(e=>getComputedStyle(e).display),
+    dots:q('#insight .ins-dot').map(e=>e.dataset.tipK),dotWH:q('#insight .ins-dot').map(e=>{const r=e.getBoundingClientRect();return Math.min(r.width,r.height);}),chain:q('#rpanel .ins-chs').map(e=>getComputedStyle(e).display),
     ai:q('#insight .avai,#insight textarea,#insight [data-avaisay]').length,
     mark:!!document.querySelector('#insight .avs-close .src-mk, #insight .avs-close svg'),
     fit:(()=>{const rd=document.getElementById('insrd');return {sh:rd.scrollHeight,ch:rd.clientHeight};})()};});
@@ -134,6 +134,7 @@ const toAvatar=p=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)
   ok(/%/.test(T.paras[1])&&/From the top/.test(T.paras[1]),'two is the stack, parent to child, with the engine\'s weights, '+T.paras[1].slice(0,80));
   ok(T.close.length===1&&T.close[0].length>20&&T.mark,'closed by one line with SeaQ\'s mark, '+JSON.stringify(T.close));
   ok(T.dots.join()==='Running,Celestial,Psychospiritual,Stack,Body,Energy,Blueprint','seven dots, each named on hover, '+T.dots.join());
+  ok(T.dotWH.length===7&&T.dotWH.every(w=>w>=43.5),'each dot is a 44px target, '+T.dotWH.join());
   ok(T.ai===0,'the question is not in the panel');
   ok(T.chain.every(x=>x==='none'),'the Chain under the reading is not drawn here, '+T.chain.join());
   if(W>=1920)ok(T.fit.sh<=T.fit.ch+1,'at 1920 the four paragraphs and the closing line fit the plate with no scrolling, '+JSON.stringify(T.fit));
@@ -185,6 +186,12 @@ const toAvatar=p=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)
   ok(P1&&P1.q===P0.q&&P1.n===1,'one question at a time, the one the engine holds next, '+(P1&&P1.q));
   ok(P1&&P1.btn.join()==='Answer,Pass,Later'&&P1.mic&&P1.ta,'Answer, Pass, Later, a mic and a place to answer, '+(P1&&P1.btn));
   ok(P1&&Math.abs(P1.r.x-P1.s.x)<=1&&Math.abs(P1.r.width-P1.s.width)<=1&&P1.card.width>=400&&P1.card.width<=560,'it covers the stage and the card is a card, '+(P1&&P1.card.width));
+  /* no warm ground in either rail or the pop-up: a background where red is over 215 and red less blue is 6 or more */
+  const warm=await p.evaluate(()=>{const bad=[];
+   document.querySelectorAll('#lpanel *,#rpanel *,#avpop,#avpop *').forEach(e=>{const m=/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/.exec(getComputedStyle(e).backgroundColor);
+    if(m&&(m[4]===undefined||+m[4]>.5)&&+m[1]>215&&(+m[1]-+m[3])>=6)bad.push((e.id||e.className||e.tagName)+':'+m[0]);});
+   return bad;});
+  ok(warm.length===0,'no warm ground in the rails or the pop-up, '+warm.slice(0,4).join(' | '));
   await p.evaluate(()=>document.querySelector('#avpop [data-avaiskip]').click()); await wait(250);
   const P2=await p.evaluate(()=>{const d=document.getElementById('avpop');return d?d.querySelector('.avq-q').textContent:null;});
   ok(P2&&P2!==P1.q,'Pass moves to the next question, '+P2);
