@@ -1058,8 +1058,8 @@ function renderBal(r){
  var ref=sx==='m'?' Sex at birth, given as a reference and not a reading: male.'
   :sx==='f'?' Sex at birth, given as a reference and not a reading: female.':'';
  var spec={read:read, whole:true,
-  L:{nm:'Masculine',ic:'<g>'+GLYPH_M+'</g>',c:seatCol('Solar'),v:m},
-  R:{nm:'Feminine',ic:'<g>'+GLYPH_F+'</g>',c:seatCol('Throat'),v:100-m}};
+  L:{nm:'Masculine',ic:'masc',c:seatCol('Solar'),v:m},
+  R:{nm:'Feminine',ic:'fem',c:seatCol('Throat'),v:100-m}};
  /* THE SPLIT WAS SAID TWICE AND BOTH TIMES AS A SCORE, round J13. The bar
     draws the split; the sentence says which way it leans and stops. */
  var lean=read?(b.lean===0?'It is even':'It leans '+(b.lean>0?'masculine':'feminine'))+', and the mark on the line shows where you sit.'
@@ -1271,7 +1271,7 @@ function render(){
      other way, and the left pole carries the swing for the pair */
   var spec={read:read, whole:true,
    L:{nm:'Positive',ic:'halo',c:seatCol('Heart'),v:L.ben||0,sw:sw.sw?function(t){return -sw.sw(t);}:null,fw:sw.fw},
-   R:{nm:'Negative',ic:'fork',c:seatCol('Root'),v:L.mal||0},
+   R:{nm:'Negative',ic:'negative',c:seatCol('Root'),v:L.mal||0},
    /* the band, as positive shares: the negative wander, turned. RENAMED 30
       October, his ruling against religious tone: benign/malignant became
       positive/negative, the 25 October wording this branch now carries. */
@@ -1350,7 +1350,7 @@ function render(){
       running verpScan over each of them, so his six print a dash because
       nothing in his words says which move he made. */
    return rbOrb('verp:'+v.k,v.nm,evid?v.pct:0,evid?fmtPct('gate',v.pct):'–',
-    {unread:!evid,hue:true,fk:'verp',ic:'<path d="'+GATEGLYPH[v.k]+'"/>',
+    {unread:!evid,hue:true,fk:'verp',ic:v.k,
      col:seatCol(v.side==='higher'?'Heart':'Root'),title:unpackOf(v.nm,'gate')});};
   ag.innerHTML=hi.map(tile).join('')+lo.map(tile).join('');})();
  /* THE READINGS ARE BARS, round OG. His words, on the circles under Root
@@ -1697,7 +1697,7 @@ function render(){
    var up=v.side==='higher', say=unpackOf(v.nm,'gate');
    return rbRow('gate:'+v.k,v.nm,none?0:(pct('gate',v.pct)||0),fmtPct('gate',v.pct,{unread:none}),
     {unread:none,gate:v.k,side:up?'higher':'lower',col:up?seatCol('Heart'):seatCol('Root'),
-     ic:'<path d="'+GATEGLYPH[v.k]+'"/>',title:say});}).join('');
+     ic:v.k,title:say});}).join('');
   var hd=document.querySelector('.lsec[data-sec=gates] .lsec-hd');
   if(hd){var hs=unpackOf('Action','rail');
    hd.setAttribute('data-tip-k','Action'); hd.setAttribute('data-tip',hs); hd.setAttribute('aria-label','Action. '+hs);}}

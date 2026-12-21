@@ -1671,7 +1671,7 @@ async function flowGate(browser,FILE,ok,booted){
   const ai=await pg.evaluate(async()=>{
    const n=document.querySelector('#flowleft .r9-sug [data-act="r9-bank"]'); if(n)n.click();
    await new Promise(r=>setTimeout(r,150));
-   const marked=e=>e.classList.contains('src-ai')&&!!e.querySelector('.src-mk[aria-label="Source AI"][data-tip]');
+   const marked=e=>e.classList.contains('src-ai')&&!!e.querySelector('.src-mk[aria-label="SeaQ"][data-tip]');
    const why=[...document.querySelectorAll('#sheet-card .rv-pwl li')], whyN=why.length, whyOk=why.every(marked);
    sheetShut(); RIT.pop=null;
    /* 21 November: the Today list's challenge rows and the Goal card left the
@@ -1690,7 +1690,7 @@ async function flowGate(browser,FILE,ok,booted){
    sheetShut(); RIT.pop=null;
    return {why:whyN, whyOk, who:who.length, whoOk:who.every(Boolean), goal:goalN, goalOk, own};});
   ok(ai.why>0&&ai.whyOk&&ai.who>0&&ai.whoOk&&ai.goal>0&&ai.goalOk&&ai.own,
-   'FT37: '+tag+'the why-here reasons, the goal\'s held pattern sentence and every challenge\'s who line carry the Source AI mark and treatment, and the avatar\'s own line does not, '+JSON.stringify(ai));
+   'FT37: '+tag+'the why-here reasons, the goal\'s held pattern sentence and every challenge\'s who line carry the SeaQ mark and treatment, and the avatar\'s own line does not, '+JSON.stringify(ai));
   /* AFFIRMATIONS AND CHALLENGES ON THE WEEK, and IF I MISS. The clock on a
      challenge opens its pop-up; Agree with the default writes the row and
      its If I miss; the week carries its blocks; with three set days gone

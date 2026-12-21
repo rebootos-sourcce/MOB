@@ -411,7 +411,7 @@ function srcModelFail(r){
    unsaved notice that went with both. The owner: "They don't get even an
    option." tests/srcmodel.js holds that none of them comes back. */
 var SRC_MODEL_SAY={
- cap:'This month’s written replies are used up. Source AI answers from this device until the month turns.',
+ cap:'This month’s written replies are used up. SeaQ answers from this device until the month turns.',
  /* WHY IT DID NOT ARRIVE, 18 December. One line, 'The written reply did not
     arrive', stood for a reply that ran past the wait, a server that refused
     the model's answer and a page with no connection, and the tally counted a
@@ -424,8 +424,8 @@ var SRC_MODEL_SAY={
  offline:'The server could not be reached, so this reply is from this device.',
  held:'A written reply failed the line check. This reply is from this device.',
  /* "until you choose again" came off with the switch it pointed at */
- provider:'The reply provider changed. Source AI is answering from this device.',
- off:'Written replies are switched off on the server. Source AI answers from this device.'
+ provider:'The reply provider changed. SeaQ is answering from this device.',
+ off:'Written replies are switched off on the server. SeaQ answers from this device.'
 };
 
 /* exported through engine/export.js, which loads after this file and assigns
