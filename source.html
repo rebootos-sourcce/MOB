@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4982 787c585e6 2026-12-21 09:35"><head><meta charset="utf-8">
+<html lang="en" data-build="v396 7cc57152a 2026-12-21 09:48"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -14417,18 +14417,29 @@ html body.tab-energy :is([data-bmov=sab],[data-bmov=cx],[data-bmov=hy],[data-bmo
 html body.tab-energy #bmlrail .lown-hd{min-height:0;margin:calc(16px + 4px * var(--tk)) 0 8px;padding:0;font-size:calc(11px * var(--tk));
  line-height:calc(14px * var(--tk));font-weight:600;letter-spacing:.04em;color:#6F675F}
 html body.tab-energy #bmlrail>#bmview:empty{display:none}
-/* the parts: two columns a side, a word on a pill */
-html body.tab-energy #bmregs.bm-parts{border-top:0;margin-top:calc(14px + 6px * var(--tk));padding-top:0;
- grid-template-columns:repeat(2,minmax(0,1fr)) 0 repeat(2,minmax(0,1fr));column-gap:5px;row-gap:8px;max-width:none}
-html body.tab-energy #bmregs .bm-prule{background:transparent}
-html body.tab-energy #bmregs .bm-ph{justify-content:flex-start;gap:6px;min-height:0;padding:0 0 2px 1px;cursor:help;
- font-size:calc(12px * var(--tk));line-height:calc(16px * var(--tk));font-weight:600;color:#57504A}
-html body.tab-energy #bmregs .bm-pt{flex-direction:row;gap:0;padding:0 1px;border:0;border-radius:10px;background:#FFFFFF;
- box-shadow:inset 0 0 0 1px rgba(27,23,20,.10);color:#1B1714;min-height:34px;transition:background-color 160ms cubic-bezier(.4,0,.2,1),box-shadow 160ms cubic-bezier(.4,0,.2,1)}
+/* THE VIEWS ROW, NERVE PATHS ALONE (rule 320): one tile the width of the rail, mark beside its name, 44 high */
+html body.tab-energy #bmview .fb-grp{grid-template-columns:minmax(0,1fr)}
+html body.tab-energy #bmview .fb-b{height:44px;flex-direction:row;gap:calc(10px * var(--tk));padding:0 12px;justify-content:center}
+html body.tab-energy #bmview .fb-nm{text-align:left}
+/* THE PARTS, A CONTROL PANEL (rule 320). Front and Back side by side, each a grid of six tracks so a block of two or of
+   three buttons and a column of sided parts share one pitch: head, the midline block (two rows), the Right and Left
+   labels, then ten rows of sided parts. Tiles are the Overlays tiles' family: white, a hairline, ink when pressed. */
+html body.tab-energy #bmregs.bm-parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr);grid-auto-rows:auto;
+ column-gap:14px;row-gap:0;border-top:0;margin-top:calc(14px + 6px * var(--tk));padding-top:0;max-width:none;justify-content:stretch;align-content:stretch}
+html body.tab-energy #bmregs .bm-pv{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));column-gap:4px;row-gap:8px;min-height:0;
+ grid-template-rows:auto repeat(2,minmax(32px,1fr)) auto repeat(10,minmax(32px,1fr))}
+html body.tab-energy #bmregs .bm-pv+.bm-pv::before{content:"";position:absolute;left:-8px;top:0;bottom:0;width:1px;background:rgba(27,23,20,.10)}
+html body.tab-energy #bmregs .bm-pg{display:contents}
+html body.tab-energy #bmregs .bm-ph{justify-content:flex-start;gap:6px;min-height:0;padding:0 0 5px 1px;cursor:help;box-shadow:0 1px 0 rgba(27,23,20,.10);
+ font-size:calc(12px * var(--tk));line-height:calc(16px * var(--tk));font-weight:600;color:#1B1714}
+html body.tab-energy #bmregs .bm-pl{align-self:end;padding:0 0 1px 1px;font-size:calc(11px * var(--tk));line-height:calc(14px * var(--tk));font-weight:600;
+ letter-spacing:.04em;color:#6F675F}
+html body.tab-energy #bmregs .bm-pt{flex-direction:row;gap:0;padding:0 1px;border:0;border-radius:10px;background:#FFFFFF;width:auto;height:auto;min-width:0;min-height:0;
+ box-shadow:inset 0 0 0 1px rgba(27,23,20,.10);color:#1B1714;transition:background-color 160ms cubic-bezier(.4,0,.2,1),box-shadow 160ms cubic-bezier(.4,0,.2,1)}
 html body.tab-energy #bmregs .bm-pt svg{display:none!important}
-html body.tab-energy #bmregs .bm-pt,html body.tab-energy #bmregs .bm-pt0{min-height:34px}
-html body.tab-energy #bmregs.bm-parts{grid-auto-rows:minmax(34px,1fr)}
-@media (max-width:1180px){html body.tab-energy #bmregs .bm-pt,html body.tab-energy #bmregs .bm-pt0{min-height:44px}html body.tab-energy #bmregs.bm-parts{grid-auto-rows:minmax(44px,1fr)}}
+/* under 1700 the two panels stand one above the other, each the rail's full width, so a word keeps its room (Sacrum clipped three across at 1440); the rail scrolls there as it always has */
+@media (max-width:1699px){html body.tab-energy #bmregs.bm-parts{grid-template-columns:minmax(0,1fr);grid-template-rows:none;row-gap:18px}html body.tab-energy #bmregs .bm-pv{grid-template-rows:auto repeat(2,minmax(36px,auto)) auto repeat(10,minmax(36px,auto))}html body.tab-energy #bmregs .bm-pv+.bm-pv::before{display:none}}
+@media (max-width:1180px){html body.tab-energy #bmregs.bm-parts{max-width:none}html body.tab-energy #bmregs .bm-pv{grid-template-rows:auto repeat(2,minmax(44px,1fr)) auto repeat(10,minmax(44px,1fr))}}
 /* NIGHT QA, 21 December: the phone. Phone rules only (the 1920 pages are drawn as approved).
    QA-1 the Compass's 21 stations had no height below the desktop's fixed column, so the
    rail measured 0 and the Insight card drew over rows 2 to 21. On the phone the rail takes
@@ -14451,13 +14462,13 @@ html>body .app>.top.navopen .secbar .secb{display:none}
 html>body .app>.top.navopen .secbar .qkb{flex:1 1 100%;justify-content:center;min-height:44px;margin:0;padding:0 11px;color:var(--ink)}
 }
 html body.tab-energy #bmregs .bm-pt:hover{background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(27,23,20,.30);color:#1B1714}
-html body.tab-energy #bmregs .bm-pt:active{transform:none}
+html body.tab-energy #bmregs .bm-pt:active{transform:none;background:#ECEFF1}
 html body.tab-energy #bmregs .bm-pt:focus-visible{outline:2px solid #2F6E92;outline-offset:2px}
-html body.tab-energy #bmregs .bm-pt .bm-ptnm{overflow:hidden;font-size:calc(13px * var(--tk));line-height:calc(16px * var(--tk));font-weight:500;letter-spacing:0;color:inherit}
-html body.tab-energy #bmregs .bm-pt.nc{background:transparent;box-shadow:none;color:#A39B94}
-html body.tab-energy #bmregs .bm-pt.nc:hover{color:#57504A}
-html body.tab-energy #bmregs .bm-pt.on,html body.tab-energy #bmregs .bm-pt.on:hover{background:#1B1714;box-shadow:none;color:#FFFFFF}
-html body.tab-energy #bmregs .bm-pt .fb-v{left:auto;top:auto;right:-3px;bottom:calc(-7px * var(--tk));z-index:1;height:calc(16px * var(--tk));line-height:calc(16px * var(--tk));
+html body.tab-energy #bmregs .bm-pt .bm-ptnm{overflow:hidden;font-size:calc(12px * var(--tk));line-height:calc(16px * var(--tk));font-weight:500;letter-spacing:-.1px;color:inherit}
+html body.tab-energy #bmregs .bm-pt.nc{color:#6F675F}
+html body.tab-energy #bmregs .bm-pt.nc:hover{color:#1B1714}
+html body.tab-energy #bmregs .bm-pt.on,html body.tab-energy #bmregs .bm-pt.on:hover,html body.tab-energy #bmregs .bm-pt.on:active{background:#1B1714;box-shadow:none;color:#FFFFFF}
+html body.tab-energy #bmregs .bm-pt .fb-v{left:auto;top:auto;right:-3px;bottom:calc(-8px * var(--tk));z-index:1;height:calc(16px * var(--tk));line-height:calc(16px * var(--tk));
  min-width:0;padding:0 calc(4px * var(--tk));font-size:calc(11px * var(--tk));font-weight:600;color:#FFFFFF;background:var(--c);border:0;box-shadow:0 0 0 2px #FFFFFF}
 /* the fold: out of sight at rest on this page (the comp has none), on the head's own line when the rail is hovered or the fold is reached */
 @media (min-width: 1181px){
@@ -84155,7 +84166,7 @@ function bmPartName(pt,vn){return vn==='back'?(pt.b?bmNm(pt.b):null):pt.f;}
    already know from its row: the first word is dropped here, display only,
    the same shortening bmNm already does for "Back of X". */
 function bmPtLabel(pt,vn){var nm=bmPartName(pt,vn); if(!nm)return '';
- return nm==='Upper arm'?'Arm':nm.replace(/^(Upper|Mid) back$/,'$1');}
+ return nm==='Upper arm'?'Arm':nm.replace(/^(Upper|Mid|Low) back$/,'$1');}
 function bmPartOf(k){if(!k)return null;var s=String(k).split(':'), bk=s[0]==='back';
  return BMPART.filter(function(p){return (bk?p.b:p.f)===s[1];})[0]||null;}
 function bmSetFace(f){if(BM.face===f)return;BM.face=f;
@@ -84227,32 +84238,45 @@ function bmPartOpen(pt,vn,side){
    dash. In Pain the pill is the paint, as the shelves' corner figure was,
    because Pain is the reading the figure is showing then. */
 var BMFIG='<circle cx="12" cy="4.8" r="2.1"/><path d="M12 8.2v7M12 15.2l-3.2 5.6M12 15.2l3.2 5.6M6.2 10.4h11.6"/>';
-/* a part's charge on one side: its heaviest address, or null */
-function bmPartTop(pt,vn){var regs=bmPartRegs(pt,vn); if(!regs.length)return null;
+/* a part's charge on one side: its heaviest address, or null. A sided part on one of its own sides (s, 'l' or 'r')
+   reads that side's region alone; with no s it reads every region the part has */
+function bmPartTop(pt,vn,s){var regs=bmPartRegs(pt,vn); if(s)regs=regs.filter(function(q){return q.side===s;}); if(!regs.length)return null;
  var ids=bmRegIds(regs), n=ids.length?BY[ids[0]]:null;
  return (n&&(n.sq||0)>0)?n:null;}
+/* THE PARTS ARE A CONTROL PANEL, ruled 21 December (320), his words: "the body, front, back, left-hand rail column...
+   needs to look like a control panel. So head, neck, etc. needs to look like buttons. This needs to be divided by left
+   and right side." Front and Back stand side by side, each a panel of its own: its midline parts (the head, neck and
+   trunk, which have no side) in a block under the head, then its sided parts in two columns under the words Right and
+   Left. The columns stand where the sides stand on the drawing, so on the front the person's right is the left column
+   (the viewer's left, as BMREG's own comment says) and on the back it is the right one. A sided part is two buttons, one
+   per side, each pressing the real region of that side (bmPartOpen with the side), so the figure lights that side and
+   the Insight panel reads it. The engine holds a side for these regions (BMREG, the region's own side) and for nothing
+   else: no number here is split, each button's pill is its own region's heaviest address. */
 function bmRegBar(){
  if(!BMPARTS||!BM.bar)return;
  var el=document.getElementById('bmregs'); if(!el||!BMG)return;
  /* a button is pressed while its side holds it (bmPickKeys), so a front
     part and a back part are lit together; the answered one is bmPickKey */
  var k=bmPickKey()||'', K=bmPickKeys(), pain=BM.mode==='pain', r=BM.r;
- var held={front:bmPartOf(K.front),back:bmPartOf(K.back)};
+ var held={front:K.front||'',back:K.back||''};
  var sig=[k,K.front||'',K.back||'',BM.mode,BMCH.sig,r&&r.unread?1:0,S.theme,BMG.reg.map(function(q){return q.val||0;}).join(',')].join('|');
  if(sig===el.getAttribute('data-sig'))return;
  var ae=document.activeElement, foc=ae&&el.contains(ae)&&ae.getAttribute('data-bmpart')
-  ?'[data-bmpart="'+ae.getAttribute('data-bmpart')+'"][data-bmpv="'+ae.getAttribute('data-bmpv')+'"]':null;
+  ?'[data-bmpart="'+ae.getAttribute('data-bmpart')+'"][data-bmpv="'+ae.getAttribute('data-bmpv')+'"]'+(ae.getAttribute('data-bmside')?'[data-bmside="'+ae.getAttribute('data-bmside')+'"]':''):null;
  BM.hoverList=null;
  var u=function(t){return typeof unpackOf==='function'?unpackOf(t):'';};
- var head=function(vn,col){var nm=vn==='back'?'Back':'Front';
-  return '<div class="bm-ph" style="grid-column:'+col+'" data-tip-t="'+nm+'" data-tip="'
+ var sided=function(pt,vn){return bmPartRegs(pt,vn).some(function(q){return q.side;});};
+ var head=function(vn){var nm=vn==='back'?'Back':'Front';
+  return '<div class="bm-ph" style="grid-row:1;grid-column:1 / -1" data-tip-t="'+nm+'" data-tip="'
    +esc('The '+vn+' of the body, head to foot. Press a part to light it on the '+vn+' figure and open it.')+'">'
    +'<svg viewBox="0 0 24 24" aria-hidden="true">'+BMFIG+'</svg><span>'+nm+'</span></div>';};
- var cell=function(pt,vn){var nm=vn==='back'?pt.b:pt.f;
-  if(!nm)return '<span class="bm-pt0" aria-hidden="true"></span>';
-  var regs=bmPartRegs(pt,vn), on=held[vn]===pt;
-  var pv=regs.reduce(function(m,q){return Math.max(m,q.val||0);},0), top=(r&&!r.unread)?bmPartTop(pt,vn):null;
-  var t=bmPartName(pt,vn)+(vn==='back'?', back':', front');
+ /* one button: a part on a side of the figure (s is 'l' or 'r' for a sided part, '' for the midline) at its place in the panel */
+ var cell=function(pt,vn,s,row,c0,span){var nm=vn==='back'?pt.b:pt.f; if(!nm)return '';
+  var regs=bmPartRegs(pt,vn).filter(function(q){return (q.side||'')===s;}); if(!regs.length)return '';
+  var key=regs[0].key, hk=held[vn], on=hk===key||hk===regs[0].grp+':*';
+  var pv=regs.reduce(function(m,q){return Math.max(m,q.val||0);},0), top=(r&&!r.unread)?bmPartTop(pt,vn,s):null;
+  var sw=s?(s==='l'?', left':', right'):'';
+  var t=bmPartName(pt,vn)+sw+(vn==='back'?', back':', front');
   var pill='', say='';
   if(pain){if(pv){pill='<span class="fb-v" style="--c:'+seatCol('Sacral')+'">'+pv+'</span>';
     say=', painted '+pv;}}
@@ -84262,29 +84286,41 @@ function bmRegBar(){
   var tip=u('charge')+(pain?(pv?' Pain you painted here, at '+pv+'.':' Nothing painted here.')
    :(top?' The heaviest address here, '+(/_Unnamed$/.test(top.k)?'an address with no name yet':top.k)
      +', holds '+fmtPct('charge',top.sq)+' of the most it could.':' Nothing is held here.'));
-  /* nc: a part with nothing held (or nothing painted) is words and no box, the comp's grey cell (CSS, body.tab-energy) */
+  /* nc: a part with nothing held (or nothing painted) keeps its tile and says so in a quieter word (CSS, body.tab-energy) */
   var nc=pain?!pv:!top;
-  return '<button type="button" class="bm-pt'+(on?' on':'')+(nc?' nc':'')+'" aria-pressed="'+on+'" data-bmpart="'+pt.k+'" data-bmpv="'+vn+'" '
+  return '<button type="button" class="bm-pt'+(on?' on':'')+(nc?' nc':'')+'" aria-pressed="'+on+'" data-bmpart="'+pt.k+'" data-bmpv="'+vn+'"'
+   +(s?' data-bmside="'+s+'"':'')+' style="grid-row:'+row+';grid-column:'+c0+' / span '+span+'" '
    +'aria-label="'+esc(t+say)+'" data-tip-t="'+esc(t)+'"'+(FB_COARSE?'':' data-tip="'+esc(tip)+'"')+'>'
    +bmPartIcon(pt,vn,on)+pill+'<span class="bm-ptnm" aria-hidden="true">'+esc(bmPtLabel(pt,vn))+'</span></button>';};
- /* the rows, two parts to a row, the same slots on both sides */
- /* the rule takes the middle track down every row first, so the grid's own
-    placement steps every cell round it and no row can start in it */
- var rows=Math.ceil(BMPART.length/2)+1;
- var h=head('front','1 / 3')+'<span class="bm-prule" style="grid-row:1 / span '+rows+'" aria-hidden="true"></span>'+head('back','4 / 6');
- for(var i=0;i<BMPART.length;i+=2){var a=BMPART[i], b=BMPART[i+1];
-  h+=cell(a,'front')+(b?cell(b,'front'):'<span class="bm-pt0"></span>')
-   +cell(a,'back')+(b?cell(b,'back'):'<span class="bm-pt0"></span>');}
+ var h='';
+ ['front','back'].forEach(function(vn){
+  var mid=BMPART.filter(function(p){return (vn==='back'?p.b:p.f)&&!sided(p,vn);});
+  var sd=BMPART.filter(function(p){return (vn==='back'?p.b:p.f)&&sided(p,vn);});
+  /* the midline block is two rows on both faces, the front's four in twos and the back's six in threes, so the two panels
+     stand level row for row */
+  var per=Math.ceil(mid.length/2), span=6/per, ph='';
+  mid.forEach(function(p,i){ph+=cell(p,vn,'',2+Math.floor(i/per),(i%per)*span+1,span);});
+  /* the person's right is the viewer's left on the front, and the viewer's right on the back */
+  var cols=vn==='front'?[['r','Right',1],['l','Left',4]]:[['l','Left',1],['r','Right',4]];
+  var sh='';
+  cols.forEach(function(c){
+   sh+='<div class="bm-pl" style="grid-row:4;grid-column:'+c[2]+' / span 3">'+c[1]+'</div>';
+   var g='';
+   sd.forEach(function(p,j){g+=cell(p,vn,c[0],5+j,c[2],3);});
+   sh+='<div class="bm-pg" role="group" data-bmgrp="'+vn+':'+c[0]+'" aria-label="'+(vn==='back'?'Back':'Front')+', '+(c[0]==='l'?'left':'right')+' side">'+g+'</div>';});
+  h+='<div class="bm-pv" role="group" data-bmview="'+vn+'" aria-label="'+(vn==='back'?'Back':'Front')+'">'+head(vn)
+   +'<div class="bm-pg" role="group" data-bmgrp="'+vn+':mid" aria-label="'+(vn==='back'?'Back':'Front')+', midline">'+ph+'</div>'+sh+'</div>';});
  el.innerHTML=h; el.setAttribute('data-sig',sig);
  el.querySelectorAll('[data-bmpart]').forEach(function(b){
-  var pt=BMPART.filter(function(p){return p.k===b.getAttribute('data-bmpart');})[0], vn=b.getAttribute('data-bmpv');
-  b.onpointerenter=function(){BM.hoverList=bmPartRegs(pt,vn);BM.dirty=true;};
+  var pt=BMPART.filter(function(p){return p.k===b.getAttribute('data-bmpart');})[0], vn=b.getAttribute('data-bmpv'), s=b.getAttribute('data-bmside')||'';
+  var regs=bmPartRegs(pt,vn).filter(function(q){return (q.side||'')===s;}), key=regs[0].key;
+  b.onpointerenter=function(){BM.hoverList=regs;BM.dirty=true;};
   b.onpointerleave=function(){BM.hoverList=null;BM.dirty=true;};
   /* pressed again while it is the answer, its side goes down and only its
      side; pressed while held but not answered, its answer comes back */
   b.onclick=function(){BM.hoverList=null;
-   if(held[vn]===pt&&bmPartOf(k)===pt&&k.split(':')[0]===vn&&bmAnswering()){bmDropSide(vn);return;}
-   bmPartOpen(pt,vn);};});
+   if(held[vn]===key&&k===key&&bmAnswering()){bmDropSide(vn);return;}
+   bmPartOpen(pt,vn,s||undefined);};});
  /* preventScroll, because a plain focus() scrolls to the button and cut the
     smooth scroll to the answer short: measured at 390, the page stopped 560
     pixels down on its way to 4,563 */
@@ -84344,24 +84380,14 @@ var BMOVTOK='--ink:#EFEDE8;--mid:#B4B0A8;--dim:#94908A;--accent:#7EB8D4;--edge-2
    the keys, their switches and their store are unchanged. */
 var BMOV=[{k:'body',nm:'The body',ls:['addr','heat','pain']},{k:'cover',nm:'The cover',ls:['flow','sab','cx']},
  {k:'ladder',nm:'The ladder',ls:['hy','sup','masks']}];
-/* THE VIEWS, ROUND 5 OF THE BODY (design-body-4), the approved round 4 comp: a row of keys above Overlays, Energy body,
-   Auric field, Toroidal field, and Nerve paths as the fourth. Nerve paths is a real switch and stays one (it was a row of
-   one under the ladder; the comp has no key for it and the owner put it here so both grids stay full). The other three
-   are the Body's own views of the person's energy, and the Body draws none of them yet (the Avatar's layers of the
-   same names, AV_LAYERS, are moving here by the 19 December ruling), so each key is there, says so on hover, and does
-   nothing: soon:true. It is never pressed, never counted and never lit, because a key that lit for a view that does not
-   draw would be a number or a state that is not real. */
-var BMVIEWS=[{k:'views',nm:'The views',ls:['ebody','aura','torus','npath']}];
+/* THE VIEWS ROW IS NERVE PATHS ALONE, ruled 21 December (320), his words: "Energy body, Auric field, Toroidal field. Get rid
+   of those in the upper left-hand menu. That's moving to the avatar system... Nerve path is going to be on a button by
+   its very self at the top." The three views the Body never drew are the Avatar's layers now (AV_LAYERS, ui/avatarui.js),
+   so BMOVL holds no key for them; Nerve paths stays a real switch. */
+var BMVIEWS=[{k:'views',nm:'The views',ls:['npath']}];
 /* THE NERVE PATHS, 18 December: "energy body connections", the team's pick on the no blockers ruling. It stood alone
    under the square of nine so the square held; it starts off. Now the fourth key of the views row (BMVIEWS). */
 var BMOVL={
- /* the three views that are not built (soon), the Avatar's marks for the same three */
- ebody:{nm:'Energy body',soon:true,ic:'M12 4.6m-1.9 0a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0-3.8 0M12 8v7M12 15l-3 5.4M12 15l3 5.4M7.4 10.6h9.2M3.6 12.6a8.4 3 0 1 0 16.8 0',
-  tip:'Energy body. The figure drawn as the energy it carries. Not built yet.'},
- aura:{nm:'Auric field',soon:true,ic:'M12 8.4m-2.3 0a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0-4.6 0M8.2 18.4c.6-2.8 1.9-4.2 3.8-4.2s3.2 1.4 3.8 4.2M12 2.8a9.2 9.2 0 1 1 0 18.4a9.2 9.2 0 1 1 0-18.4',
-  tip:'Auric field. The field round the figure. Not built yet.'},
- torus:{nm:'Toroidal field',soon:true,ic:'M3 12a9 4.6 0 1 0 18 0a9 4.6 0 1 0-18 0M8.4 12a3.6 1.8 0 1 0 7.2 0a3.6 1.8 0 1 0-7.2 0',
-  tip:'Toroidal field. The torus the energy runs through. Not built yet.'},
  addr:{nm:FB_BYK.addresses.nm,ic:FB_BYK.addresses.ic,tip:FB_BYK.addresses.tip},
  masks:{nm:'Masks',ic:'M4 7.5h16v4.5a8 8 0 01-16 0zM8.2 11.4h2.6M13.2 11.4h2.6',
   tip:'The masks, as dots on the figure that fill in as each one carries weight.'},
@@ -147482,5 +147508,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011414309"></div>
+<div id="eof" hidden data-len="011417576"></div>
 </body></html>
