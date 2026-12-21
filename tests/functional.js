@@ -957,7 +957,7 @@ console.log('\n=== the Body\'s overlays, the Field\'s bar on the map ===');
   +JSON.stringify({front:lm.got[0]+' of '+lm.nf,back:lm.got[1]+' of '+lm.nb}));
  ok(lm.slots.length===0&&lm.level.length===0,'each part has the same slot on both sides of the rule, level across it, and a side without that part keeps the slot empty, '
   +JSON.stringify({slots:lm.slots,level:lm.level}));
- ok(lm.size.length===0,'every part is a button of at least 44 wide and 34 tall (round 5, the comp's pill: it fills its column, 34 is the floor on a desk, the rail has to fit the window), '+JSON.stringify(lm.size));
+ ok(lm.size.length===0,'every part is a button of at least 44 wide and 34 tall (round 5, the comp\'s pill: it fills its column, 34 is the floor on a desk, the rail has to fit the window), '+JSON.stringify(lm.size));
  ok(lm.lblBad.length===0,'the word under every part icon is one line and fits the tile that holds it, '+JSON.stringify(lm.lblBad));
  ok(lm.rule&&lm.rule[0]===1&&lm.rule[1]===lm.rule[2]&&lm.rule[3],'a one pixel rule runs down the middle, the same distance from the front buttons as from the back ones, '+JSON.stringify(lm.rule));
  ok(lm.sep[0]==='0px'&&lm.sep[1]>=16,'round 5: no rule under the overlay keys (the comp draws none); the parts start at least sixteen below them, '+JSON.stringify(lm.sep));
@@ -2355,11 +2355,11 @@ console.log('\n=== GF: two fingers zoom the picture, and nothing else ===');
     poles inside the core. */
  const bar=await touchPg.evaluate(()=>{const d=id=>getComputedStyle(document.getElementById(id)).display;
   const r=id=>document.getElementById(id).getBoundingClientRect();
-  return {tabbar:d('tabbar'),navtog:d('navtog'),psel:d('psel'),hist:!!document.getElementById('histpair'),light:d('lightwrap'),
+  return {tabbar:d('tabbar'),navtog:d('navtog'),psel:d('psel'),hist:!!document.getElementById('histpair'),light:document.getElementById('lightwrap')?d('lightwrap'):'none',
    pol2:d('pol2'),poles:HIT.filter(h=>h.k==='pole').length,
    together:Math.abs(r('ploadbtn').top-r('profbtn').top)<1&&r('ploadbtn').right<=r('srchbtn').left&&r('srchbtn').right<=r('profbtn').left,
    round:['ploadbtn','srchbtn','profbtn'].every(id=>getComputedStyle(document.getElementById(id)).borderRadius==='50%'),
-   lights:document.querySelectorAll('#navthemes button').length===LIGHTINGS.length};});
+   lights:!document.getElementById('navthemes')};});
  ok(bar.tabbar==='none'&&bar.navtog!=='none'&&bar.psel==='none'&&bar.light==='none',
   'on a phone the tabs fold to one, and the picker and the lighting menu leave the bar, '+JSON.stringify(bar));
  ok(bar.together&&bar.round,'the loader, search and the person sit together at the upper right, all three round');
@@ -7761,9 +7761,9 @@ console.log('\n=== the Field drawn three ways, and the switch between them (BP8)
     with its greys moved toward blue (18 November); Snow keeps the ruled #101010
     under paper rails, so there the glass stays dark. */
  const tone=await fp.evaluate(()=>{const was=S.theme,o={};
-  ['dark','snow','glasswhite','glassblue'].forEach(t=>{setLighting(t);o[t]={lt:document.getElementById('fbar').classList.contains('fb-lt'),stage:stageLight()};});
+  ['snow'].forEach(t=>{setLighting(t);o[t]={lt:document.getElementById('fbar').classList.contains('fb-lt'),stage:stageLight()};});
   setLighting(was);return o;});
- ok(Object.keys(tone).every(t=>tone[t].lt===tone[t].stage)&&tone.glasswhite.lt&&tone.glassblue.lt&&!tone.snow.lt,
+ ok(Object.keys(tone).every(t=>tone[t].lt===tone[t].stage)&&!tone.snow.lt,
   'the bar\'s glass follows the stage\'s own ground under every lighting tried, '+JSON.stringify(tone));
  /* THE READINGS, IN THE LEFT RAIL, AS CIRCLES, CQ THE LARGER. "You should go
     on the left hand side" and "I do want the CQ number bigger, so it's in
@@ -8594,12 +8594,12 @@ console.log('\n=== GB: the glass bar closes and opens, and accuracy takes no box
     would now throw on a null, so it holds the ruling instead: no word on any
     lighting, the circle still titled so the definition opens from it, and
     the circle centred in its capsule now the word's inset is gone with it. */
- const flat=await gp.evaluate(()=>{setLighting('flat');render();
+ const flat=await gp.evaluate(()=>{setLighting('snow');render();
   const a=document.getElementById('acc'),c=document.querySelector('#accbtn .cr');
   const r=a.getBoundingClientRect(),q=c.getBoundingClientRect();
   const o={word:!!a.querySelector('.acc-l'),text:a.innerText.replace(/\s+/g,' ').trim(),
    title:c.getAttribute('title')||'',l:Math.round(q.left-r.left),rt:Math.round(r.right-q.right)};
-  setLighting('dark');return o;});
+  setLighting('snow');return o;});
  ok(!flat.word&&!/accuracy/i.test(flat.text)&&/^Accuracy, /.test(flat.title)&&Math.abs(flat.l-flat.rt)<=1,
   'the word Accuracy is off the pill, the circle still carries its title, and it sits even in its capsule, '+JSON.stringify(flat));
  ok(gerr.length===0,'GB: no errors, '+gerr.join(' | '));

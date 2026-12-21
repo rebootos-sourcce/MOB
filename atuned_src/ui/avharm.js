@@ -554,5 +554,4 @@ AV_CSS+='\n'+[
  '.avhm-ln[data-avhcite]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
  '.avhm-next{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}',
  '.avhm-go{min-height:var(--tap)}',
- 'body.punch .avhm-st{border-color:transparent;background:var(--dim)}',
- 'body.punch .avhm-st.on{background:var(--ink)}'].join('\n');
+].join('\n');
