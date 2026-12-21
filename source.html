@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4888 a9cc86144 2026-12-21 06:46"><head><meta charset="utf-8">
+<html lang="en" data-build="v304 0b17fcdcd 2026-12-21 07:15"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -14982,13 +14982,13 @@ body.tab-imprints #imps{display:grid!important;grid-template-columns:var(--f-l) 
 .ir-hubs{display:grid;grid-template-columns:1fr 1fr;gap:4px}
 .ir-hub{font-size:15px;gap:8px;padding:0 8px}
 /* the bank, in the Field's slate room */
-body.tab-imprints .imps-l{background:radial-gradient(120% 90% at 30% 20%,#2D363B 0%,#252D31 55%,#21272A 100%);border-radius:20px;box-shadow:none;padding:24px 24px 0;gap:0;overflow:hidden;position:relative}
+body.tab-imprints .imps-l{background:var(--impenv,radial-gradient(120% 90% at 30% 20%,#2D363B 0%,#252D31 55%,#21272A 100%));border-radius:20px;box-shadow:none;padding:32px 36px 0;gap:0;overflow:hidden;position:relative}
 body.tab-imprints #imp,body.tab-imprints #impvault{padding:0 0 56px;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 calc(100% - 56px),transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 calc(100% - 56px),transparent 100%)}
 body.tab-imprints #imp .ip-hd{display:none}
 body.tab-imprints #impbar{position:absolute;left:0;right:0;bottom:0;pointer-events:none;height:0;overflow:visible}
 body.tab-imprints #impbar .ip-bar{display:none}
 body.tab-imprints #imp .ip-bh{display:flex;justify-content:flex-start;align-items:center;gap:8px;height:20px;margin:22px 0 10px;padding:0;border:0;background:transparent;font-size:12px;line-height:16px;font-weight:600;letter-spacing:.03em;color:var(--bc,#C9D2D6)}
-body.tab-imprints #imp .ip-bh:first-child{margin-top:0}
+body.tab-imprints #imp .ip-bh:first-child,body.tab-imprints #imp .ip-hd+.ip-bh{margin-top:0}
 body.tab-imprints #imp .ip-bh .ip-bi{display:flex;flex:none}
 body.tab-imprints #imp .ip-bh em.plain{color:#9BA6AB;font-style:normal;font-weight:400;letter-spacing:0;margin-left:6px}
 body.tab-imprints #imp .ip-cloud{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0}
@@ -14999,7 +14999,10 @@ body.tab-imprints #imp .ip b{display:none}
 body.tab-imprints #imp .ip .mt{display:block;flex:none}
 body.tab-imprints #imp .ip.on{background:#FFFFFF;color:#1B1714;box-shadow:inset 0 -1.5px 0 rgba(0,0,0,.10)}
 body.tab-imprints #imp .ip.ghost{background:transparent;color:#E8EDEF;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4)}
-body.tab-imprints #imp .ip.conn{box-shadow:inset 0 -1.5px 0 rgba(0,0,0,.14),0 0 0 2px rgba(255,255,255,.55)}
+body.tab-imprints #imp .ip.conn{outline:0}
+body.tab-imprints #imp .ip-sh{margin:22px 0 10px;font-size:15px;line-height:22px;font-weight:400;color:#E8EDEF}
+body.tab-imprints #imp .ip-hd+.ip-sh,body.tab-imprints #imp .ip-sh:first-child{margin-top:0}
+body.tab-imprints #imp .ip-sh .ip-reg{font-weight:600;color:#FFFFFF;text-decoration:underline;text-decoration-color:var(--c,#E8EDEF);text-decoration-thickness:2px;text-underline-offset:3px}
 body.tab-imprints #imp .ip-none,body.tab-imprints #imp .ip-say,body.tab-imprints #imp .ad-q{color:#C9D2D6}
 /* the Release plate */
 body.tab-imprints .imps-r{gap:0;overflow:visible}
@@ -15057,7 +15060,8 @@ body.tab-imprints #strel.st-rl{flex:1 1 auto;min-height:0;border-radius:20px;bor
 #strel .st-go[disabled]{opacity:.45;cursor:default}
 #strel .st-go.st-show{cursor:pointer;opacity:1;background:#1B1714;color:#FFFFFF}
 #strel .r11-sd{border:0;outline:0}
-#strel .st-rq-av .r11-sd::after{border-radius:12px}
+#strel .st-rq-av .r11-sd::after{content:none}
+#strel .r11-rings{position:absolute;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none;overflow:hidden}
 #strel .st-go .st-gon{display:none}
 </style>
 <script>
@@ -86453,7 +86457,7 @@ function stMine(){ return !ST_OWN||typeof CURP==='undefined'||ST_OWN===CURP; }
    trade for a default. Point stays the door this page opens on; Story
    is a real, named, one-press-away button beside it (IMP_GROUPS below),
    same as it always was. */
-var IMP_GROUP='band', IMP_PICK={};
+var IMP_GROUP='story', IMP_PICK={};
 var IMP_GROUPS=[['band','Point'],['charge','Charge'],['sab','Saboteur'],
                 ['story','Story'],['expr','Expression'],['child','Child emotions']];
 /* ===========================================================================
@@ -86739,6 +86743,24 @@ function impRelated(IX){
     var a=out[i]||(out[i]=[]);
     if(a.indexOf(BY[p].k)<0)a.push(BY[p].k);});});});
  return out;}
+/* THE SENTENCES OF ONE COMMITTED ENTRY THAT REACHED A PATTERN, and the patterns each reached. A sentence is a row of
+   storySay (the clause a counted word sits in); its hubs are the hubs of its counted words; its patterns are the
+   addresses the entry landed at those hubs (storyPlace's imprints), each once, each a real address in the bank. A
+   sentence that landed nothing is not a group. Kept per entry text, as impEntrySay is, since a commit never changes. */
+var IMP_LINK={};
+function impEntryLinks(e){
+ if(!e||typeof e.text!=='string'||!e.text)return [];
+ var k=e.text; if(IMP_LINK[k])return IMP_LINK[k];
+ var out=[];
+ try{ var ps=storyPlace(parseStory(e.text,e.verdicts),e.placed), rows=ps?(storySay(e.text,ps)||[]):[];
+  rows.forEach(function(r){
+   var hubs={}; r.marks.forEach(function(m){if(m.band)hubs[m.band]=1;});
+   var seen={}, nodes=[];
+   (ps.imprints||[]).forEach(function(im){
+    var n=BY[im.node]; if(!n||seen[n.i]||!hubs[im.band])return; seen[n.i]=1; nodes.push(n);});
+   if(nodes.length)out.push({row:r,nodes:nodes});});
+ }catch(err){out=[];}
+ IMP_LINK[k]=out; return out;}
 function impRender(){
  var host=document.getElementById('imp'); if(!host)return;
  /* ONLY ON THE IMPRINTS PAGE, 27 November. #imp is a static host there and
@@ -86879,28 +86901,27 @@ function impRender(){
    h+='<div class="ip-bh" style="--c:'+(s.over?'var(--alarm)':seatCol(lv[0].b))+'">'+esc(s.nm)
     +'<em class="plain">'+(s.score?fmtPct('match',s.score)+' match, ':'')+'weight '+fmtPct('chain',s.w)+'</em></div>'+cloud(lv);});
  } else if(IMP_GROUP==='story'){
-  /* grouped by the entry that put the weight there */
-  var ents=((CURP&&CURP.story&&CURP.story.entries)||[]);
-  if(!ents.length) h+='<div class="ip-none">No committed entries yet. Commit one and its imprints group here.</div>';
-  ents.slice().reverse().slice(0,6).forEach(function(e,i){
-   var bandsIn=Object.keys(e.bands||{}).map(function(k){return K2BAND[k];}).filter(Boolean);
-   var seg=live.filter(function(n){return bandsIn.indexOf(n.b)>=0;});
-   /* THE SENTENCES HE SAID, WITH THE REGISTER MARKED IN THEM, 13 December,
-      replacing the one truncated 130 character snippet this row used to
-      show. impEntrySay quotes the clause each counted register sits in and
-      impSayHtml wraps the word the scan read in its seat colour, so the row
-      shows the mapping from his words to the pills below it and not a flat
-      excerpt. An entry whose words crossed nothing to count keeps the plain
-      excerpt, because there is no register in it to mark. */
-   var says=impEntrySay(e);
-   var saysHtml=says.length
-    ? '<div class="ip-says">'+says.map(function(r){
-       return '<p class="ip-say" data-say="reading">'+impSayHtml(r)+'</p>';}).join('')+'</div>'
-    : '<div class="ad-q" data-say="reading">'+esc(e.text.slice(0,130))+(e.text.length>130?'…':'')+'</div>';
-   h+='<div class="ip-bh" style="--c:var(--gold)">Entry '+(ents.length-i)
-    +'<em class="plain">'+new Date(e.t).toLocaleDateString()+', '+e.imprints+' imprints</em></div>'
-    +saysHtml
-    +cloud(seg.slice(0,12));});
+  /* BY THE SENTENCE, rule 323, his words: "if I click on story, it's not showing me by the story sentence. And the
+     sentence should be broken down by the short, quick release descriptions. I'm addicted to this. I'm releasing
+     lust around that." Each sentence the reading counted a word in is a heading, quoted in his letters with the
+     counted word marked; under it is one short line per pattern the engine landed from that sentence's hub, in his
+     form, "I'm releasing <pattern> around this." The sentence-to-pattern link is the engine's own: the words of the
+     sentence name a hub (storySay), and the patterns the committed entry landed there (storyPlace) are the ones it
+     links to. Nothing is composed but the frame of the line; the pattern is the real name. A line is a pill: a press
+     picks it for the release like any other. */
+  var ents=((CURP&&CURP.story&&CURP.story.entries)||[]), nG=0;
+  if(!ents.length) h+='<div class="ip-none">No committed entries yet. Commit one and its sentences group here.</div>';
+  ents.slice().reverse().forEach(function(e){
+   impEntryLinks(e).forEach(function(g){
+    nG++;
+    h+='<p class="ip-sh" data-say="reading">'+impSayHtml(g.row)+'</p><div class="ip-cloud">';
+    g.nodes.forEach(function(n){
+     var on=!!IMP_PICK[n.i], pn=impPlain(n.k);
+     h+='<button class="ip ip-ql'+(on?' on':'')+'" data-imp="'+n.i+'" style="--c:'+seatCol(n.b)+';--pc:'+(IMP_PUNCH[n.b]||seatCol(n.b))
+      +';--pk:'+((n.b==='Root'||n.b==='Crown')?'#FFFFFF':'#1B1714')+'" title="'+esc(pn+', '+n.b.toLowerCase()+' point. Press to add it to the release.')+'">'
+      +esc('I\u2019m releasing '+pn.toLowerCase()+' around this.')+'</button>';});
+    h+='</div>';});});
+  if(ents.length&&!nG) h+='<div class="ip-none">No sentence of yours reached a pattern yet.</div>';
  } else if(IMP_GROUP==='cx'||IMP_GROUP==='hy'||IMP_GROUP==='sup'){
   /* the chain above the saboteur, each rung listed by what holds it */
   var rung=IX.r[IMP_GROUP==='cx'?'cxs':(IMP_GROUP==='hy'?'hys':'sups')]||[];
@@ -88713,6 +88734,7 @@ function stImpsRender(){
  stImpsSwitch(STV.imps);
  stVaultCount();
  stRelPanel();
+ if(typeof impRoomPaint==='function')impRoomPaint();
  var sm=document.getElementById('impsmp');
  if(sm){ sm.innerHTML=typeof summaryPanelHtml==='function'?summaryPanelHtml():'';
   if(sm.innerHTML&&typeof summaryPanelWire==='function')summaryPanelWire(sm); }}
@@ -94054,6 +94076,14 @@ function stPaceFld(pre){
 /* the two sound cells, each behind the same gate that decides whether it can
    play at all, so a browser with no audio prints neither */
 function stToneCan(){return typeof accTog==='function'&&typeof bedCan==='function'&&bedCan();}
+/* AUDIO STARTS ON (owner rule 174), through the one preference and not a restyled button: the first time a
+   record reaches a page that carries the switch, and only if nobody has ever set its tone (uiSet marks
+   ui.tonePicked on every write of it), ui.tone reads on. Held in memory and saved with the next save of
+   anything, so opening a page writes nothing and a person's own choice is never overwritten. ui.qpgbin notes
+   it was offered. The Quick page and the Imprints Release plate both call this one function. */
+function stToneDefault(){
+ if(typeof CURP!=='undefined'&&CURP&&(!CURP.ui||(CURP.ui.qpgbin===undefined&&!CURP.ui.tonePicked))&&stToneCan()){
+  if(!CURP.ui)CURP.ui={}; CURP.ui.tone=true; CURP.ui.qpgbin=true;}}
 function stVoiceCan(){return typeof accTog==='function'&&typeof relVoiceCan==='function'&&relVoiceCan();}
 function stSoundFlds(pre){
  return (stToneCan()?stSwFld('tone','Audio','Binaural tone',pre+'tone',typeof relToneOn==='function'&&relToneOn()):'')
@@ -94199,6 +94229,10 @@ function impTotalMark(picks,total){
   +'" stroke-width="4" stroke-dasharray="'+Math.max(1,arc).toFixed(2)+' '+C+'" stroke-dashoffset="'+(-(k*C/n)).toFixed(2)+'" transform="rotate(-90 13 13)"/>';});
  return '<svg width="22" height="22" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="10" fill="none" stroke="rgba(27,23,20,.08)" stroke-width="4"/>'
   +(picks.length?g:'')+'</svg>'+total;}
+function impRingsHtml(a){
+ var col=(a&&typeof FLOW_MID!=='undefined'&&FLOW_MID[a.b])||'#2F6E92', R=[34,62,96,136,182,234], op=[.150,.128,.106,.084,.062,.040];
+ return '<svg class="r11-rings" aria-hidden="true" width="100%" height="100%"><svg x="100%" y="0" overflow="visible"><g transform="translate(-40 250)" fill="none" stroke="'+col+'" stroke-width="1">'
+  +R.map(function(r,i){return '<circle r="'+r+'" stroke-opacity="'+op[i].toFixed(3)+'"/>';}).join('')+'</g></svg></svg>';}
 function stRelPanel(){
  var e=document.getElementById('strel'); if(!e)return;
  /* QUICK RELEASE HAS ITS OWN CARD, 14 December, his words on the Imprints
@@ -94214,6 +94248,7 @@ function stRelPanel(){
     the rule Summary keeps, and #strelqr with it, so an empty red card
     never stands on another page. */
  if(S.tab!==TAB.IMPRINTS){ if(e.innerHTML)e.innerHTML=''; if(q&&q.innerHTML)q.innerHTML=''; return; }
+ stToneDefault();
  var M=stRelModel(), o='', draft=stReframeDraft();
  /* THE GRIP IS GONE, 27 November, and the rise with it. Beside the bank a
     Release that stood short under empty air was the dead zone the
@@ -94463,6 +94498,10 @@ function stRelPanel(){
      +(M.sel.length===1?' address':' addresses')+'" title="Release the '+M.sel.length
      +(M.sel.length===1?' address':' addresses')+' ticked above"':' disabled')+'>'+impIc('Rel')+'Release now'
     +(M.sel.length?'<b class="st-gon" aria-hidden="true">'+M.sel.length+'</b>':'')+'</button>')+'</div>';
+ /* THE RINGS BEHIND THE PLATE, from the comp (imprints11): six hairline circles round a point 40 in from the
+    right edge and 250 down, radii 34 to 234, in the first pick's deep hub colour, their stroke opacity
+    stepping .150 down to .040. Under the content (z-index -1 inside the plate's own stacking context). */
+ o=impRingsHtml(M.take&&M.take[0])+o;
  e.innerHTML=o;
  /* the quick card is written whole or emptied, never left holding a stale
     panel, and #strelqr:empty (head.html) takes the empty host out of the
@@ -113042,8 +113081,7 @@ function qpgRender(){
     a page writes nothing, so it prints no "Saved." over whatever is open and it can never
     overwrite a setting the person made. ui.qpgbin notes it was offered, so a later choice,
     on or off, is never touched. */
- if(CURP&&(!CURP.ui||(CURP.ui.qpgbin===undefined&&!CURP.ui.tonePicked))&&stToneCan()){
-  if(!CURP.ui)CURP.ui={}; CURP.ui.tone=true; CURP.ui.qpgbin=true;}
+ stToneDefault();
  qpgSync();}
 /* THE RELEASE POP-UP, the ready screen of a Quick Release run, drawn from the
    approved comp. relRender calls it where it used to draw the full screen
@@ -118982,12 +119020,33 @@ function envStagePaint(r){
   var cv=document.createElement('canvas'); EnvFX.size(cv,o); EnvFX.draw(cv,o,0);
   st.style.setProperty('--envimg','url('+cv.toDataURL('image/png')+')');
  }catch(e){ENVBG.key='';}}
+/* THE IMPRINTS BANK'S ROOM, round 11 (comp imprints11: the EnvFX still centred in the bank's window, 798 by
+   764, centre 399,382, at CQ 72.86). The same renderer and the same still as the Field's window, drawn at the
+   bank's own size from the person's own CQ and DQ (a record nobody has read draws at 50) and set as #impsl's
+   background through --impenv, whole, so the window's ground is the picture and no child can be covered. */
+var IMPBG={key:''};
+function impRoomPaint(r){
+ if(typeof EnvFX==='undefined')return;
+ var st=document.getElementById('impsl'); if(!st)return;
+ var on=typeof S!=='undefined'&&typeof TAB!=='undefined'&&S.tab===TAB.IMPRINTS;
+ if(!on){IMPBG.key='';st.style.removeProperty('--impenv');return;}
+ var w=st.clientWidth, h=st.clientHeight; if(!w||!h)return;
+ try{
+  r=r||computeSeen();
+  var dpr=Math.min(2,window.devicePixelRatio||1), cq=(!r||r.unread)?50:+r.CQ, dq=(!r||r.unread)?0:(+r.DQ||0);
+  var key=[w,h,dpr,cq.toFixed(2),dq.toFixed(2)].join('|'); if(key===IMPBG.key)return; IMPBG.key=key;
+  var o={w:w,h:h,cx:w/2,cy:h/2,cq:cq,dq:dq,chaos:'cq',on:1,dpr:dpr,step:6};
+  var cv=document.createElement('canvas'); EnvFX.size(cv,o); EnvFX.draw(cv,o,0);
+  st.style.setProperty('--impenv','url('+cv.toDataURL('image/png')+') 0 0/100% 100% no-repeat');
+ }catch(e){IMPBG.key='';}}
 (function(){
  var raf=0;
  addEventListener('resize',function(){if(raf)return; raf=requestAnimationFrame(function(){raf=0; envStagePaint();});});
  if(typeof ResizeObserver!=='undefined')document.addEventListener('DOMContentLoaded',function(){
   var st=document.getElementById('stage'); if(!st)return;
-  new ResizeObserver(function(){if(raf)return; raf=requestAnimationFrame(function(){raf=0; envStagePaint();});}).observe(st);});
+  new ResizeObserver(function(){if(raf)return; raf=requestAnimationFrame(function(){raf=0; envStagePaint();});}).observe(st);
+  var il=document.getElementById('impsl');
+  if(il)new ResizeObserver(function(){if(raf)return; raf=requestAnimationFrame(function(){raf=0; impRoomPaint();});}).observe(il);});
 })();
 
 try{window.__at&&window.__at('ui/envfx.js');}catch(e){}
@@ -145877,6 +145936,7 @@ function render(){
  railTop(r);
  if(typeof glowApply==='function')glowApply(r);
  if(typeof envStagePaint==='function')envStagePaint(r);
+ if(typeof impRoomPaint==='function')impRoomPaint(r);
  /* the screen guide's circle follows the screen on show, ui/guide.js */
  if(typeof guidePaint==='function')guidePaint();
  /* benign against malignant, as percentages of one field */
@@ -146770,5 +146830,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011226256"></div>
+<div id="eof" hidden data-len="011231204"></div>
 </body></html>

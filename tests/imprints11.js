@@ -54,6 +54,25 @@ const booted=async p=>{try{await p.waitForFunction(
   await pg.evaluate(()=>{setTab(TAB.IMPRINTS);}); await pg.waitForTimeout(1500);
   const T=W0+': ';
   try{
+  /* ---- round 11c, rule 323: Story is the page's first View by, and it reads by the sentence ---- */
+  const sv=await pg.evaluate(()=>{
+   const want=[]; ((CURP.story&&CURP.story.entries)||[]).forEach(e=>{
+    const ps=storyPlace(parseStory(e.text,e.verdicts),e.placed), rows=ps?(storySay(e.text,ps)||[]):[];
+    rows.forEach(r=>{const hubs={}; r.marks.forEach(m=>{if(m.band)hubs[m.band]=1;});
+     const ids=[]; (ps.imprints||[]).forEach(im=>{if(hubs[im.band]&&BY[im.node]&&ids.indexOf(im.node)<0)ids.push(im.node);});
+     if(ids.length)want.push({text:r.text,ids});});});
+   const heads=[...document.querySelectorAll('#imp .ip-sh')], clouds=[...document.querySelectorAll('#imp .ip-sh + .ip-cloud')];
+   const on=document.querySelector('#imprail .ir-views .ir-row.on .ir-nm');
+   const full=((CURP.story&&CURP.story.entries)||[]).map(e=>e.text).join(' ');
+   return {want:want.map(w=>w.ids.length), wantN:want.length, headN:heads.length, cloudN:clouds.length, on:on&&on.textContent, group:IMP_GROUP,
+    heads:heads.map(h=>h.textContent), wtext:want.map(w=>w.text),
+    lines:clouds.map(c=>[...c.querySelectorAll('.ip-ql')].map(b=>{const n=BY[+b.dataset.imp]; return {ok:!!n&&b.textContent.trim()==='I\u2019m releasing '+impPlain(n.k).toLowerCase()+' around this.'};})),
+    real:heads.map(h=>full.indexOf(h.textContent.trim())>=0), conn:getComputedStyle(document.body).outlineStyle};});
+  ok(sv.group==='story'&&sv.on==='Story',T+'the page opens on Story in View by: '+sv.group+' '+sv.on);
+  ok(sv.wantN>0&&sv.headN===sv.wantN&&sv.cloudN===sv.wantN,T+'Story shows one group per sentence of hers that reached a pattern ('+sv.wantN+'): '+sv.headN+' headings, '+sv.cloudN+' line sets');
+  ok(sv.real.length>0&&sv.real.every(Boolean),T+'every heading is a sentence she wrote: '+JSON.stringify(sv.heads));
+  ok(sv.lines.every(g=>g.length>0&&g.every(l=>l.ok))&&sv.lines.reduce((a,g)=>a+g.length,0)===sv.want.reduce((a,b)=>a+b,0),T+'each line is "I\u2019m releasing <a real pattern> around this." and the counts match the engine\'s links: '+JSON.stringify(sv.lines.map(g=>g.length))+' vs '+JSON.stringify(sv.want));
+  await pg.evaluate(()=>{document.querySelector('#imprail [data-ig="band"]').click();}); await pg.waitForTimeout(500);
 
   /* ---- the frame ---- */
   const fr=await pg.evaluate(()=>{
@@ -221,6 +240,9 @@ const booted=async p=>{try{await p.waitForFunction(
   ok(g.rcol==='rgb(0, 136, 92)'&&g.rz==='-1',T+'in the lead pick\'s deep hub colour and under the content: '+g.rcol+' '+g.rz);
   ok(g.dash==='none',T+'a picked card\'s seat tile has no dashed ring: '+g.dash);
   ok(g.tone===true&&g.tgOn==='true'&&g.bg==='rgb(27, 23, 20)',T+'Audio is on by default, in black, through the tone preference: '+[g.tone,g.tgOn,g.bg]);
+  const cn=await pg.evaluate(()=>{const b=document.createElement('button'); b.className='ip conn'; document.querySelector('#imp .ip-cloud').appendChild(b);
+   const c=getComputedStyle(b), o={out:c.outlineStyle,sh:c.boxShadow}; b.remove(); return o;});
+  ok(cn.out==='none'&&!/255, 255, 255, 0\.55/.test(cn.sh),T+'a connected pill wears no outline or light, as the comp has none: '+JSON.stringify(cn));
   }catch(e){FAIL++;console.log('  FAIL '+T+'a round 11b check threw: '+String(e.message).split('\n')[0]);}
  await pg.close();
  }
