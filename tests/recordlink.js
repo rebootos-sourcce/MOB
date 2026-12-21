@@ -214,8 +214,11 @@ require('./net.js').guardBrowser(browser);
      (#recnote) is empty once the link is armed and only speaks when the
      packing is slow or impossible (recordLinkArm, funnel/quiz.html). That the
      app clears the address is held below, on the app, where it happens. */
-  ok(/nothing leaves this browser/.test(q.say) && q.note === '',
-    'the tile beside it says, in plain words, that the record stays on this device, and the note under the armed link is silent');
+  /* RE-RULED 21 DECEMBER (ff103c815, the quiz result shows the score and the account opens the laws): the tile no
+     longer says "nothing leaves this browser", which the accounts product made untrue. It says the score comes
+     with the person and signing in opens the laws behind it, and it must not make the old claim again. */
+  ok(/Your score comes with you/.test(q.say) && !/nothing leaves this browser/.test(q.say) && q.note === '',
+    'the tile beside it says, in plain words, that the score comes with the person, makes no claim that nothing leaves the browser, and the note under the armed link is silent');
   /* not the same bytes: every record is minted with its own id and times, so
      two packings of one set of answers differ there and nowhere else */
   {

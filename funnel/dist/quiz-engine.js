@@ -4694,6 +4694,83 @@ if (kind === 'E')
 return QZ_LENS_E[(round - 1) % 3];
 return QZ_LENS_LA[(index + round - 1) % 3];
 }
+function qzLatest(reads) {
+var out = {};
+(Array.isArray(reads) ? reads : []).forEach(function (r) {
+if (!r || r.sup === true)
+return;
+out[r.item + '.' + r.lens] = r;
+});
+return out;
+}
+function qzLawValue(latest, item) {
+var vals = [];
+QZ_LENS_LA.forEach(function (ln) { var r = latest[item.id + '.' + ln]; if (r && typeof r.v === 'number')
+vals.push(item.rev ? 10 - r.v : r.v); });
+if (!vals.length)
+return null;
+return vals.reduce(function (a, b) { return a + b; }, 0) / vals.length;
+}
+function qzLaws(reads) {
+var latest = qzLatest(reads), out = {};
+QZ_ITEMS.forEach(function (it) {
+if (it.kind !== 'L')
+return;
+var v = qzLawValue(latest, it);
+if (v !== null)
+out[it.nm] = v;
+});
+return out;
+}
+function qzCQ(reads) {
+var laws = qzLaws(reads), n = 0, sum = 0;
+Object.keys(laws).forEach(function (k) { n++; sum += laws[k]; });
+if (n < 21)
+return null;
+return Math.round(sum / 210 * 100);
+}
+function qzSlots(reads) {
+var latest = qzLatest(reads), grp = { left: [], right: [], neutral: [] }, arch = [], emo = [];
+QZ_ITEMS.forEach(function (it) {
+if (it.kind === 'L') {
+QZ_LENS_LA.forEach(function (ln) { var r = latest[it.id + '.' + ln]; if (r)
+grp[ln].push(it.rev ? 10 - r.v : r.v); });
+}
+else if (it.kind === 'A') {
+QZ_LENS_LA.forEach(function (ln) { var r = latest[it.id + '.' + ln]; if (r)
+arch.push({ nm: it.nm, v: r.v }); });
+}
+else {
+QZ_LENS_E.forEach(function (ln) { var r = latest[it.id + '.' + ln]; if (r)
+emo.push({ nm: it.nm, v: r.v }); });
+}
+});
+var mean = function (a) { return a.reduce(function (x, y) { return x + y; }, 0) / a.length; };
+var top = function (list) {
+if (!list.length)
+return null;
+var m = Math.max.apply(null, list.map(function (x) { return x.v; }));
+var hit = list.filter(function (x) { return x.v === m; });
+return hit.length === 1 ? hit[0] : null;
+};
+var kLine = null, e = top(emo);
+if (e && ('K_' + e.nm) in QZ_FIXED)
+kLine = 'K_' + e.nm;
+var slot1 = null, g = Object.keys(grp).filter(function (k) { return grp[k].length > 0; }).map(function (k) { return { k: k, m: mean(grp[k]) }; });
+g.sort(function (a, b) { return b.m - a.m; });
+if (g.length >= 2 && g[0].m - g[1].m >= 1.0)
+slot1 = { left: 'R1_COST', right: 'R1_UNSEEN', neutral: 'R1_ORD' }[g[0].k];
+else
+slot1 = kLine;
+var slot2 = null, a = top(arch);
+if (a && arch.length === 12 && a.v >= 7 && a.v - mean(arch.map(function (x) { return x.v; })) >= 3 && ('R2_' + a.nm) in QZ_FIXED)
+slot2 = 'R2_' + a.nm;
+else if (kLine && slot1 !== kLine)
+slot2 = kLine;
+else
+slot2 = 'R2_NONE';
+return { slot1: slot1, slot2: slot2 };
+}
 var K2BAND = Object.assign(Object.create(null), { crown: 'Crown', eye: '3rd Eye', throat: 'Throat', heart: 'Heart',
 solar: 'Solar', sacral: 'Sacral', root: 'Root' });
 var B2K = { Crown: 'crown', '3rd Eye': 'eye', Throat: 'throat', Heart: 'heart',
@@ -6882,5 +6959,5 @@ const FUNNELQ = FUNNELQ_BLOCKS.reduce(function (acc, b) { return acc.concat(b.it
 if (FUNNELQ.length !== 59)
 throw new Error('FUNNELQ must total 59, got ' + FUNNELQ.length);
 if (typeof module !== 'undefined' && module.exports) {
-Object.assign(module.exports, {compute: compute, cqFigure: cqFigure, cqSuff: cqSuff, blankProfile: blankProfile, loadProfile: loadProfile, linkWrap: linkWrap, archSeedApply: archSeedApply, sabSeedApply: sabSeedApply, sunSign: sunSign, moonSign: moonSign, risingSign: risingSign, chineseYear: chineseYear, lifePath: lifePath, chineseElement: chineseElement, numerology: numerology, birthJD: birthJD, SI: SI, ARCH: ARCH, SAB_PI: SAB_PI, SAB33: SAB33, SABDEF: SABDEF, ZSIGN: ZSIGN, CHINESE: CHINESE, CELEM: CELEM, SAB_SELFNAMES: SAB_SELFNAMES, TRACE_CHAIN: TRACE_CHAIN, VERP: VERP, QZ_ITEMS: QZ_ITEMS, QZ_FIXED: QZ_FIXED, qzVer: qzVer, qzItemById: qzItemById, qzItemLens: qzItemLens, qzLens: qzLens, qzItem: qzItem, FUNNELQ: FUNNELQ, FUNNELQ_BLOCKS: FUNNELQ_BLOCKS});
+Object.assign(module.exports, {compute: compute, cqFigure: cqFigure, cqSuff: cqSuff, blankProfile: blankProfile, loadProfile: loadProfile, linkWrap: linkWrap, archSeedApply: archSeedApply, sabSeedApply: sabSeedApply, sunSign: sunSign, moonSign: moonSign, risingSign: risingSign, chineseYear: chineseYear, lifePath: lifePath, chineseElement: chineseElement, numerology: numerology, birthJD: birthJD, SI: SI, ARCH: ARCH, SAB_PI: SAB_PI, SAB33: SAB33, SABDEF: SABDEF, ZSIGN: ZSIGN, CHINESE: CHINESE, CELEM: CELEM, SAB_SELFNAMES: SAB_SELFNAMES, TRACE_CHAIN: TRACE_CHAIN, VERP: VERP, QZ_ITEMS: QZ_ITEMS, QZ_FIXED: QZ_FIXED, qzVer: qzVer, qzItemById: qzItemById, qzItemLens: qzItemLens, qzLens: qzLens, qzItem: qzItem, qzCQ: qzCQ, qzSlots: qzSlots, qzLaws: qzLaws, FUNNELQ: FUNNELQ, FUNNELQ_BLOCKS: FUNNELQ_BLOCKS});
 }
