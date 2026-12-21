@@ -484,7 +484,7 @@ function chRailHtml(r){
  if(CHV.sel>=0)h+=chTraceCard(r);
  h+='<div class="pm-eye chr-sp">Pointing at</div><div class="chr-hover" id="chhover" aria-live="polite" data-h="">'+chHoverText(CHV.hov,-1)+'</div>';
  /* the two readings that light and move the field */
- var cq=unread?0:Math.round(+r.CQ||0), dq=unread?0:Math.round(+r.DQ||0), vt=unread?0:(+r.X||0);
+ var cqHeld=!unread&&cqFigure(r)===null, cq=(unread||cqHeld)?0:Math.round(+r.CQ||0), dq=unread?0:Math.round(+r.DQ||0), vt=unread?0:(+r.X||0);
  /* EACH DIAL KEEPS ITS LABEL, ITS FIGURE AND ITS WORD, AND NOTHING ELSE. The
     three lines under them said what the dial does to the field, and the one
     under the glow said what the glow is. That is how the picture is drawn, and
@@ -493,7 +493,7 @@ function chRailHtml(r){
     tooltip now (char:coherence, char:vitality, char:decoherence and
     char:light and breath in engine/data/gloss.js). */
  h+='<div class="pm-eye chr-sp">'+unp('light and breath','Light and breath','char')+'</div><div class="chr-read">'
-  +'<div class="chr-row"><span>'+unp('coherence','Coherence','char')+'</span><b'+chPc('cq',cq,unread)+'>'+fmtPct('cq',cq,{unread:unread})+'</b><i data-say="reading">'+esc(chSentence(charCohWord(unread?0:cq/100)))+'</i></div>'
+  +'<div class="chr-row"><span>'+unp('coherence','Coherence','char')+'</span><b'+chPc('cq',cq,unread||cqHeld)+'>'+(cqHeld?esc(cqSuff(r).word):fmtPct('cq',cq,{unread:unread}))+'</b><i data-say="reading">'+esc(chSentence(charCohWord((unread||cqHeld)?0:cq/100)))+'</i></div>'
   +'<div class="chr-row"><span>'+unp('vitality','Vitality','char')+'</span><b'+chPc('vitality',vt,unread)+'>'+fmtPct('vitality',vt,{unread:unread})+'</b><i data-say="reading">'+esc(chVitWord(unread?0:vt))+'</i></div>'
   +'<div class="chr-row"><span>'+unp('decoherence','Decoherence','char')+'</span><b'+chPc('dq',dq,unread)+'>'+fmtPct('dq',dq,{unread:unread})+'</b></div></div>';
  /* the seven seats: root first as everywhere, each a button that traces it */

@@ -247,7 +247,12 @@ function tierBuilding(){
    only: the record keeps what the person typed. Each word gets its first
    letter raised and the rest is left as typed, so McKay and O'Neill survive. */
 function capName(s){return String(s==null?'':s).replace(/(^|[\s\-'’])(\p{Ll})/gu,function(m,a,b){return a+b.toUpperCase();});}
-function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+/* THE SINGLE QUOTE IS ESCAPED TOO, 20 December hardening pass (audit M4). Every
+   attribute built from data today is double quoted, so nothing was open; but
+   an escaper that stops at the double quote is one single-quoted attribute away
+   from an injection, and the next person to write one would not look here.
+   &#39; is read back as ' by summary.js's own unescape, which already expected it. */
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 /* ============================================================
    UNPACK, THE ONE WAY A MEANING IS SHOWN. Round PO, "unpack every symbol".
 

@@ -663,6 +663,8 @@ const SIZE = c => '"' + c.t + '" ' + c.w + 'x' + c.h
     fs.mkdirSync(path.join(d, 'funnel'));
     fs.symlinkSync(path.join(DIR, 'dist'), path.join(d, 'funnel', 'dist'));
     fs.symlinkSync(path.resolve(ROOT, process.env.ATUNED_FILE || 'source.html'), path.join(d, 'source.html'));
+    /* the site now ships the slim build (deploy.yml, stage the site), so the scratch folder holds it too */
+    fs.symlinkSync(path.resolve(ROOT, 'atuned-slim.html'), path.join(d, 'atuned-slim.html'));
     const r = require('child_process').spawnSync('bash', ['-euo', 'pipefail', '-c', run], { cwd: d, encoding: 'utf8' });
     const lost = LEGAL.filter(f => {
       const p = path.join(d, 'deploy', f), src = path.join(DIST, f);

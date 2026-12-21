@@ -1916,156 +1916,6 @@ g('19b \u00b7 the empty field says it is empty');
  CHARGES.forEach(c=>{S.charge[c]=0;}); compute();
 }
 
-g('18b \u00b7 undo');
-/* The largest gap in the product since the rebuild. snapshot() was never the
-   answer: it records a derived reading, cq and dq and sq, so a field cannot be
-   restored from it. Undo captures the INPUTS, which is the only thing
-   everything else recomputes from. */
-{
- reset(2,0,6);
- const before=CHARGES.map(c=>S.charge[c]).join();
- ok(E.undoDepth()>=0,'the stack reports its depth');
- E.undoClear();
- ok(E.undoPop()===null,'an empty stack returns nothing rather than throwing');
- E.undoPush('a test change');
- ok(E.undoPeek()==='a test change','the stack names what it will take back');
- S.charge.Fear=9.4; S.charge.Anger=8.1; S.replace.Sad=5; S.law.Truth=2.2;
- S.doms=[3,7]; buildSoul();
- const u=E.undoPop();
- ok(u&&u.nm==='a test change','undo reports what it undid');
- ok(CHARGES.map(c=>S.charge[c]).join()===before,'every charge comes back');
- ok(S.replace.Sad===0,'and every installed opposite');
- ok(Math.abs(S.law.Truth-6)<1e-9,'and every law, got '+S.law.Truth);
- ok(JSON.stringify(S.doms)==='[0]','and the soul');
- /* susceptibility is written by a pass, not by compute, so a restore that
-    skips it leaves stories attributing against the wrong profile */
- ok(W.every(n=>typeof n.susc==='number'&&n.susc>0),'susceptibility is rebuilt, not stale');
- /* UNLIMITED on the owner's ruling. A person who cannot get back to where
-    they started does not have undo, they have a grace period. */
- E.undoClear();
- for(let i=0;i<500;i++)E.undoPush('step '+i);
- ok(E.undoDepth()===500,'the stack does not discard, got '+E.undoDepth());
- ok(E.undoPeek()==='step 499','and keeps the most recent');
- /* and it unwinds the whole way back, not just the recent part */
- let n=0; while(E.undoPop())n++;
- ok(n===500,'it unwinds every step, got '+n);
- ok(E.undoDepth()===0,'and empties');
- E.undoClear();
- /* AND THE FORWARD HALF HAD NO ROW AT ALL. redoPop, redoDepth and redoPeek sat
-    unexecuted under this gate, which the coverage run names, and this change
-    rewrites the first two lines of each of them: they read the stack belonging
-    to the record in front of the engine rather than one global array. Changed
-    engine logic with no row on it is how a rewrite of two lines becomes a
-    regression nobody sees. */
- reset(2,0,6);
- const b4=CHARGES.map(c=>S.charge[c]).join();
- E.undoPush('a change to walk back and forward');
- S.charge.Fear=9.4;
- const back=E.undoPop();
- ok(!!back&&E.redoDepth()===1,'undo leaves a step on the forward stack, depth '
-  +E.redoDepth());
- ok(E.redoPeek()==='a change to walk back and forward',
-  'and the forward control can name what it will put back, got '+E.redoPeek());
- ok(CHARGES.map(c=>S.charge[c]).join()===b4,'and the field is back where it started');
- const fwd=E.redoPop();
- ok(!!fwd&&Math.abs(S.charge.Fear-9.4)<1e-9,'redo walks forward again, Fear '+S.charge.Fear);
- ok(E.redoDepth()===0&&E.undoDepth()===1,'and the two ends swap, forward '
-  +E.redoDepth()+' back '+E.undoDepth());
- E.undoPush('a new change');
- ok(E.redoDepth()===0,'a new change abandons the branch that was walked away from');
- E.undoClear();
- /* A HISTORY BELONGS TO THE RECORD IT WAS TAKEN FROM.
-
-    One stack for the whole app was a field leak, and it is the unit half of the
-    row the functional gate carries. A change made while one record was loaded
-    could be taken back while another was, which restores the first record's
-    field into S and leaves the host saving it onto the second. Measured in a
-    full functional run before this: 53.0 units of a reference case's charge in
-    the person's own record, upstream of the release the guard watches. */
- /* two records, moved between through the boundary, because that is the only
-    route a headless host has to the pointer the app moves with loadP. The
-    preceding persistence regression deliberately leaves a no-op storage
-    adapter installed, so this scenario binds a real per-test store rather
-    than relying on a writer that discards data. */
- const undoMem={};
- E.bindStore(k=>undoMem[k]===undefined?null:undoMem[k],(k,v)=>{undoMem[k]=String(v);});
- const recA=E.pImport(JSON.stringify(E.blankProfile('history A')));
- ok(!!recA,'the harness can put a record in front of the engine');
- E.undoPush('a change on A');
- const dA=E.undoDepth();
- const recB=E.pImport(JSON.stringify(E.blankProfile('history B')));
- ok(!!recB&&recB!==recA,'and a second one');
- const dB=E.undoDepth(), peekB=E.undoPeek(), popB=E.undoPop();
- ok(dA===1&&dB===0,'a record sees its own history and no other, A '+dA+' B '+dB);
- ok(popB===null,'an undo belonging to another record refuses rather than restoring');
- ok(peekB===null,'and is not offered, so a control cannot print a step it will refuse');
- /* that it is keyed rather than cleared, so going back to the record finds the
-    history where it was left, is checked in the functional gate, where moving
-    between records is a control a person presses rather than an assignment. */
- E.undoClear();
- /* A SEED IS UNDONE WITH ITS TYPE, P0-5 of the inference audit, 23 October.
-    The Intake page pushes undo before a type writes. The axes it wrote go back
-    to the empty field and the type comes off with them, so the card under the
-    select never claims a seed the axes no longer hold. */
- const recS=E.pImport(JSON.stringify(E.blankProfile('history seed')));
- const cs=E.current();
- ok(!!recS&&!!cs&&E.seedEmpty(cs),'a fresh record\'s axes are empty, so a type may seed them');
- E.undoPush('choosing the Myers-Briggs type ENTP'); E.seedApply(cs,'ENTP'); E.loadProfile(cs);
- const seeded=S.charge.Fear;
- E.undoPop();
- ok(seeded>0&&CHARGES.every(c=>S.charge[c]===0)&&E.current().seed===null,
-  'undoing a seed puts back the empty field and takes the type off with it, Fear '+seeded+' then '+S.charge.Fear);
- E.undoClear();
- /* A STORY IS UNDONE WITH THE ADDRESSES IT NAMED, 5 November. Since 26
-    October a story that names a body place adds weight at that address
-    (S.addr), and compute reads it beside the axis charge. The undo entry took
-    the axes and not that layer, so taking back a story left its addresses
-    carrying: measured through the app on a blank profile, DQ 0 before, 3.98
-    after the commit, 0.204 after the undo. The story names its places on
-    purpose, so the commit has a layer to take back, and the forward half is
-    held too because redo shares the same capture and restore. */
- const recT=E.pImport(JSON.stringify(E.blankProfile('history story')));
- ok(!!recT,'a fresh record to commit a story on');
- const addr0=JSON.stringify(S.addr), dq0=compute().DQ;
- const said='My chest goes tight and my throat closes when my boss shouts at me. I feel afraid and ashamed.';
- E.undoPush('committing the story'); E.applyStory(said); E.applyStoryAddr(said);
- const addr1=JSON.stringify(S.addr), dq1=compute().DQ;
- ok(addr1!==addr0&&dq1>dq0,'the story named places, so the layer moved, '+addr0+' to '+addr1+', DQ '+dq0+' to '+dq1);
- E.undoPop();
- const dq2=compute().DQ;
- ok(JSON.stringify(S.addr)===addr0&&Math.abs(dq2-dq0)<1e-9,
-  'undoing the story takes its addresses back with it, layer '+JSON.stringify(S.addr)+', DQ '+dq2+' against '+dq0);
- E.redoPop();
- ok(JSON.stringify(S.addr)===addr1&&Math.abs(compute().DQ-dq1)<1e-9,
-  'and redo puts them back, layer '+JSON.stringify(S.addr));
- /* and back once more, because reset() below this does not touch the layer
-    and the next group reads an empty field */
- E.undoPop();
- E.undoClear();
- /* A RELEASE IS UNDONE WITH ITS CREDIT, 4 December. The release writes the
-    meter (the lines it opened, the dated firsts, the lifetime counts) and one
-    history row after its undoPush. The entry took neither, so an undone
-    release left the lines counted and the row in the history while the
-    Avatar's hover said undo restores meter.unique. Measured before the fix:
-    the meter and the one row identical before and after the undo. The write
-    is the same sequence ui/release.js runs, in the same order. */
- E.pImport(JSON.stringify(E.blankProfile('history release')));
- const pr=E.current(), m0=JSON.stringify(pr.meter), h0=pr.history.length;
- const rk=[E.NODES[0].i+':limit',E.NODES[0].i+':truth'];
- E.undoPush('the release at 1 addresses');
- E.meterRun(pr,rk); pr.meter.relLines=(pr.meter.relLines||0)+2;
- E.meterFirst(pr,'addr:'+E.NODES[0].i,'a first');
- E.pSaveSnap();
- const m1=JSON.stringify(pr.meter), h1=pr.history.length;
- ok(m1!==m0&&h1===h0+1,'the release opened lines, dated a first and wrote a row, '+m1);
- E.undoPop();
- ok(JSON.stringify(E.current().meter)===m0,'undoing it takes the lines, the first and the counts back, '+JSON.stringify(E.current().meter));
- ok(E.current().history.length===h0,'and the history row, '+E.current().history.length+' rows against '+h0);
- E.redoPop();
- ok(JSON.stringify(E.current().meter)===m1&&E.current().history.length===h1,'and redo puts both back');
- E.undoClear();
-}
-
 g('19a \u00b7 the roster covers the scale');
 /* The roster sat in the middle, so the vocabulary at the ends had never been
    looked at with a real field behind it. Four cases added at the ends on the
@@ -6565,13 +6415,6 @@ g('36e \u00b7 a release lifts the laws at its seat, fitted to his fifteen thousa
   ok(r2.work.Forgiveness.n===8,'while a law not answered again keeps counting, Forgiveness n '+r2.work.Forgiveness.n);
   lawAnswered(r2,'Forgiveness');
   ok(!r2.work.Forgiveness&&lawNow('Forgiveness')===5,'and a law answered again at the same number starts again too');}
- /* UNDO TAKES THE LIFT BACK WITH THE RELEASE */
- {const w=JSON.stringify(r2.work), c0=cqSum();
-  undoPush('a release at the heart');
-  releaseWork(r2,meterRun(r2,hk(2)).fresh);
-  ok(cqSum()>c0,'a release lifts it');
-  undoPop();
-  ok(JSON.stringify(r2.work)===w&&Math.abs(cqSum()-c0)<1e-12,'and undo puts the count and CQ back exactly');}
  /* A LAW NOT ANSWERED GETS NOTHING. There is no reading to nudge, and CQ does
     not count it. Only Compassion is answered on this record. */
  {const r3=pImport(JSON.stringify(blankProfile('one law in')));
@@ -6580,8 +6423,8 @@ g('36e \u00b7 a release lifts the laws at its seat, fitted to his fifteen thousa
   ok(Object.keys(r3.work).join()==='Compassion','only the answered heart law counts, counted '+Object.keys(r3.work).join());
   ok(!lawIn('Forgiveness'),'and the unanswered ones stay unanswered');
   near(cqSum(),lawNow('Compassion')/210*100,1e-12,'so CQ is that one law, lifted, over 210');}
- /* A FIELD THAT IS NOT THIS RECORD'S WEARS NONE OF ITS WORK, the rule undo and
-    the mirror already carry for a reference case in S. */
+ /* A FIELD THAT IS NOT THIS RECORD'S WEARS NONE OF ITS WORK, the rule the
+    mirror already carries for a reference case in S. */
  {const k=S.rec; S.rec='someone else'; const w=lawWork('Compassion'); S.rec=k;
   ok(w===0,'with S holding another record, the lift reads 0, got '+w);}
  /* THE BOUNDARY. The count is bounded by the ground the record itself has
@@ -14280,17 +14123,6 @@ g('Quick Release receipts on the record (meter.qr), 4 December');
      profiles() whenever any group before this one left one on disk */
   ok(JSON.stringify(JSON.parse(mem[PKEY]).find(x=>x.id===p.id))===JSON.stringify(p),
    'a save with nobody else writing is the record as it stands, byte for byte');
-  /* and through the real undo: the first tab releases and saves, the second
-     writes a line of its own, the first undoes and saves again */
-  const {undoPush,undoPop}=E;
-  undoPush('a quick release'); qrSettle(p,'tab-a3',[K(40),K(41)]); pSave();
-  const d2=JSON.parse(mem[PKEY]), q2=d2.find(x=>x.id===p.id);
-  qrSettle(q2,'tab-b3',[K(50)]); mem[PKEY]=JSON.stringify(d2);
-  undoPop(); pSave();
-  const r2=JSON.parse(mem[PKEY]).find(x=>x.id===p.id);
-  ok(!r2.meter.unique.includes(K(40))&&!r2.meter.unique.includes(K(41))&&r2.meter.unique.includes(K(50))
-   &&!r2.meter.qr.runs.some(x=>x.id==='tab-a3')&&r2.meter.qr.runs.some(x=>x.id==='tab-b3'),
-   'an undo in one tab stays undone on the disk, and the other tab\'s line and receipt stay: '+r2.meter.unique.join(' '));
   bindStore(()=>null,()=>{}); L.length=0;});
 }
 
@@ -14854,11 +14686,6 @@ g('CA-10 · receipts on the record: absent until written, append only, refused b
   ACH_SOURCES.push(()=>{throw new Error('bad source');});
   ok(pSave(),'a settle that throws never costs the person their write');
   ACH_SOURCES.pop();
-  /* undo never reaches it */
-  E.current().achieve=JSON.parse(JSON.stringify(rec.achieve||{v:1,marks:[]}));
-  const before=JSON.stringify(E.current().achieve);
-  E.undoPush('a test step'); E.current().achieve.marks.push({k:'seal:CH:aff',at:null,v:1,ev:['x:1']}); E.undoPop();
-  ok(JSON.stringify(E.current().achieve)!==before&&E.current().achieve.marks.some(x=>x.k==='seal:CH:aff'),'an undo leaves receipts as they are: they are outside undo by construction');
  } finally { ACH_SOURCES.splice(ACH_SOURCES.indexOf(src),1); }
 }
 

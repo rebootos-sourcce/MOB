@@ -119,6 +119,16 @@ const wav = (sec, lead) => { const rate = 8000, len = Math.round(rate * sec), b 
 async function open(browser, W, H, o) {
   o = o || {};
   const cx = await browser.newContext({ viewport: { width: W, height: H }, reducedMotion: o.rm ? 'reduce' : 'no-preference', deviceScaleFactor: o.dpr || 1 });
+  /* main's unicloud.js leaves the cloud out on a machine whose WebGL renderer string reads
+     SwiftShader or llvmpipe (the 20 December performance work), and this gate runs on one. The
+     checks here are about where the cloud mounts and what it draws, not about that bail
+     (tests/cloudperf.js owns the bail), so the page is shown the renderer name of a real GPU. */
+  await cx.addInitScript(() => {
+    for (const C of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) {
+      if (!C) continue; const gp = C.prototype.getParameter;
+      C.prototype.getParameter = function (k) { return (k === 0x9246 || k === 0x1F01) ? 'ANGLE (NVIDIA, NVIDIA GeForce RTX 3060)' : gp.call(this, k); };
+    }
+  });
   if (o.voice) {
     await cx.route(/\.workers\.dev\/v1\/voice\/synthesize/, r => r.request().method() === 'OPTIONS' ? r.fulfill({ status: 204, headers: CORS })
       : r.fulfill({ status: 200, headers: Object.assign({ 'content-type': 'audio/wav' }, CORS), body: wav(0.9, 0.25) }));

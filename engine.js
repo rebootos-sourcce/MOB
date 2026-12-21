@@ -9632,12 +9632,10 @@ var UNPACK_BASE={
     the rail. Shadow is lawSQ, CQ's own complement, the other end of the
     coherence pair; the two heads name the rail's two families, a pair read
     from its centre and an amount read from none. */
- 'rail:shadow':'Shadow, on this line, is the part of the laws your answers leave out, which is always 100 less CQ.',
- /* 1 December, the same end renamed DQ on his note (ui/ui.js says why the
-    figure did not move with the word). Only the rail's pair reads this:
-    every other DQ in the product is 'dq' above, the charge on every
-    address. */
- 'rail:dq':'DQ, on this line, is the part of the laws your answers leave out, which is always 100 less CQ.',
+ 'rail:shadow':'Shadow, on this line, is the rest of the line after your coherence, and not your DQ, which is read off the charge on your addresses.',
+ /* 'rail:dq' is gone, 20 December: it told the person DQ is always 100 less
+    CQ, which the ruling on DQ refuses. The pair's far end is Shadow above,
+    and every DQ in the product is 'dq', the charge on every address. */
  'rail:where you lean':'Each pair is one reading, where the line down the middle is 50 and 50 and the mark is where you sit.',
  'rail:how much':'Each is one reading, from none of it at the left end to all of it at the right.',
  /* 21 November, the Avatar page's Energy card (ui/avdials.js). The head of
@@ -17033,228 +17031,6 @@ function exprRead(){return EXPR.map(function(e){var f=exprFill(e.nm);
  return {nm:e.nm, sh:e.sh, b:e.b, fill:f, leak:10-f};});}
 
 /* ============================================================
-   UNDO. The largest gap in the product, named as such in the
-   brief since the rebuild.
-
-   Applying a story bakes charge into the nine axes. A release
-   empties addresses and installs their opposites. A drag writes
-   a value and saves it. None of it could be taken back, so the
-   instrument asked a person to commit and then gave them no way
-   to be wrong.
-
-   snapshot() was not the answer. It records a derived READING,
-   cq and dq and sq, which is what the record compares. You
-   cannot restore a field from it because the inputs are gone.
-   Undo has to capture the inputs: the nine charges, the nine
-   installed opposites, the twenty one laws, the soul, and since
-   25 September the releases each law has counted since it was
-   answered, which is what a release lifts the laws by.
-
-   UNLIMITED, on the owner's ruling. It was capped at twenty on
-   a memory argument and the argument does not survive the
-   arithmetic: one entry is nine charges, nine opposites, twenty
-   one laws, their release counts and a short soul, which is
-   about a kilobyte and a half written out. Ten thousand of them
-   is about fifteen megabytes and nobody performs ten thousand
-   irreversible acts in a session. A person who
-   cannot get back to where they started has no undo, they have
-   a grace period.
-   ============================================================ */
-const UNDO_MAX=0;                 /* 0 means no ceiling */
-/* A HISTORY BELONGS TO THE RECORD IT WAS TAKEN FROM, AND ONLY THAT RECORD MAY
-   TAKE IT BACK.
-
-   One stack for the whole app was a field leak, and it is the second of this
-   shape in the product. Reproduced in the full functional run: a story is
-   committed with James loaded, which pushes his nine charges onto the stack,
-   the commit handler then calls toYou() so the pointer moves to the person's
-   own record, and the undo arrow restores James's field into S. S.who is 0 by
-   then, and S.who===0 is the claim that S holds the person's own field, so
-   settle() in ui/panels.js calls saveYou() and pSave() and writes it through.
-   Measured at the release block of that same run, before the release had been
-   touched: 53.0 of James's charge sitting in PEOPLE[0].c and in the person's
-   own record, on a person who had entered nothing.
-
-   ui/release.js already ruled how this crossing is answered: refuse it, do not
-   repoint, because two attempts at repointing were each worse than the bug.
-   So this does not repoint and undoApply still does not touch S.who. Switching
-   record hides the arrows, because there is nothing to take back HERE, and
-   switching back brings that record's history with it. That is why the stacks
-   are keyed rather than cleared on a switch: clearing would spend a person's
-   whole history on one glance at a worked example, and this module's own
-   argument is that a person who cannot get back to where they started has a
-   grace period and not an undo.
-
-   Keyed by the record's id, not by S.who. S.who names a persona, and every one
-   of the person's own records is S.who 0, so keying on it would leave two of
-   their own profiles sharing one history and leaking into each other in exactly
-   the same way. With no record bound at all, which is what a headless run has,
-   there is one history under a key of its own. */
-function undoRec(){ return (typeof CURP!=='undefined'&&CURP&&CURP.id)?CURP.id:'_'; }
-var UNDO={};
-function undoList(){ var k=undoRec(); return UNDO[k]||(UNDO[k]=[]); }
-/* REDO. Undo without it is half a control.
-
-   Taking a step back and then finding there is no way forward makes undo
-   something a person is careful with rather than something they explore with,
-   which is the opposite of what it is for. The redo stack takes whatever undo
-   pops and holds it until the person either walks forward again or makes a
-   new change, at which point the branch they walked away from is gone. That
-   is the standard contract and it is the one people already have in their
-   hands. */
-var REDO={};
-function redoList(){ var k=undoRec(); return REDO[k]||(REDO[k]=[]); }
-
-/* the inputs, and nothing derived. everything else recomputes from these.
-   THE RELEASE LIFT IS AN INPUT NOW. Since 25 September a release lifts the
-   laws at its seat, and the count that does it lives on the record beside the
-   answers (p.work, engine/compute.js LIFT_R). Undoing a release that restored
-   the charge and left the count would leave CQ lifted by a release that, as far
-   as the field is concerned, never ran. The history is keyed by the record, so
-   the record's own work is the one taken and the one put back. */
-function undoState(){
- var c={},o={},l={};
- CHARGES.forEach(function(k){c[k]=S.charge[k];o[k]=S.replace[k]||0;});
- SINAMES.forEach(function(k){l[k]=S.law[k];});
- var wk=(typeof CURP!=='undefined'&&CURP&&CURP.work)?JSON.parse(JSON.stringify(CURP.work)):null;
- /* the stated type rides with the axes it wrote, so undoing a seed puts back
-    the empty field and takes the type off with it, and the card under the
-    select never claims a seed the axes no longer hold. P0-5. */
- var sd=(typeof CURP!=='undefined'&&CURP)?(CURP.seed?JSON.parse(JSON.stringify(CURP.seed)):null):undefined;
- /* AND THE NAMED ADDRESS LAYER IS AN INPUT TOO. Since 26 October a story
-    that names a body place adds weight at that address (S.addr, read by
-    compute beside the axis charge). This entry took the nine axes and not
-    the layer, so taking back a story put the axes back and left the words'
-    addresses carrying: measured on a blank profile, DQ 0 before the commit,
-    3.98 after, 0.204 after the undo, and 0.204 still after a reload because
-    the settle saves it to the record. Copied, because the layer is written
-    in place and a shared object would move with it. */
- /* AND THE RELEASE'S CREDIT IS AN INPUT, 4 December. A release writes the
-    record's meter (the lines it opened in meter.unique, the dated firsts,
-    relLines and truthLines) and then one history row in pSaveSnap, all after
-    the undoPush in ui/release.js. This entry took the work and neither of
-    those, so an undone release put the field and CQ back and left the lines
-    counted, the firsts dated and the row in the history: measured headless,
-    meter.unique ["1:limit","1:truth"] and one history row before the undo
-    and exactly the same after it, while engine/avatar.js already told a
-    person that undo restores meter.unique. The meter is copied deep because
-    meterRun writes into it in place. The history is copied shallow, because a
-    row is pushed whole and never written into afterwards, and copying the
-    array rather than its length is what lets redo put the row back. */
- var mt=(typeof CURP!=='undefined'&&CURP)?(CURP.meter?JSON.parse(JSON.stringify(CURP.meter)):null):undefined;
- var hs=(typeof CURP!=='undefined'&&CURP&&Array.isArray(CURP.history))?CURP.history.slice():undefined;
- /* AND WHICH RELEASE RECEIPTS WERE LIVE, 4 December (engine/capture.js).
-    The receipt ledger is its own key in the store, so the meter and the
-    history above coming back would have left an undone release's receipt on
-    the Timeline as a release that happened. The entry carries the ids that
-    were live when it was taken, and undoApply marks every later one undone,
-    and clears the mark on these, so redo brings the receipt back with the
-    meter. Ids only: a receipt is marked, never copied or deleted. */
- var rc=(typeof CURP!=='undefined'&&CURP&&CURP.id&&typeof rcptLive==='function')?rcptLive(CURP.id):undefined;
- /* AND WHERE THE RELEASE HIT LOG STOOD, 4 December, the Release flagship
-    (R3.4). Undo after a release put the field back and left the session on
-    the log, so its confirmed hits still counted for a release that, as far
-    as the field is concerned, never ran. The log is append only and is not
-    restored: its length is noted here, and undoPop marks every session
-    executed after it void (relHitVoid, engine/relhit.js), which redo
-    reverses. A number and not a copy, because the log only ever grows. The
-    meter, by contrast, IS restored, by the lines just above, since 4a784cab the
-    same morning; the hit log is the one release record that is kept and
-    marked rather than rolled back, because it is the person's own verdicts. */
- var rh=(typeof CURP!=='undefined'&&CURP&&CURP.relhit&&Array.isArray(CURP.relhit.log))?CURP.relhit.log.length:0;
- return {charge:c, replace:o, law:l, work:wk, seed:sd, meter:mt, history:hs, rcpt:rc, rh:rh,
-  addr:Object.assign({},S.addr||{}),
-  doms:S.doms.slice(), arcs:S.arcs.slice(), roots:S.roots.slice(),
-  dom:S.dom, a1:S.a1, a2:S.a2};}
-
-/* call BEFORE the mutation, with what the person is about to do, in their
-   words, because an undo control that says "undo" and nothing else makes a
-   person guess what they are about to get back. */
-function undoPush(label){
- var U=undoList();
- U.push({s:undoState(), nm:label||'the last change', t:new Date().toISOString()});
- if(UNDO_MAX>0){while(U.length>UNDO_MAX)U.shift();}
- /* a new change abandons the branch that was walked away from */
- REDO[undoRec()]=[];
- return U.length;}
-
-/* the depth of THIS record's history, which is how many steps back a person
-   can actually take from where they are standing. The arrows read it and hide
-   themselves on zero, so a control never offers a step it would refuse. */
-function undoDepth(){return undoList().length;}
-function undoPeek(){var U=undoList();return U.length?U[U.length-1].nm:null;}
-function redoDepth(){return redoList().length;}
-function redoPeek(){var R=redoList();return R.length?R[R.length-1].nm:null;}
-/* every record's history, because this is the reset and not a switch */
-function undoClear(){UNDO={};REDO={};}
-/* the two ends share one restore, because a state is a state whichever
-   direction it was reached from, and two copies of this would drift. */
-function undoApply(s){
- CHARGES.forEach(function(k){
-  S.charge[k]=(s.charge[k]!==undefined)?s.charge[k]:0;
-  S.replace[k]=(s.replace[k]!==undefined)?s.replace[k]:0;});
- SINAMES.forEach(function(k){if(s.law[k]!==undefined)S.law[k]=s.law[k];});
- /* an entry taken before the lift existed carries no work and leaves it alone */
- if(s.work!=null&&typeof CURP!=='undefined'&&CURP)CURP.work=JSON.parse(JSON.stringify(s.work));
- /* and an entry taken before the seed rode with it leaves the seed alone */
- if(s.seed!==undefined&&typeof CURP!=='undefined'&&CURP)CURP.seed=s.seed?JSON.parse(JSON.stringify(s.seed)):null;
- /* the meter and the history the same way: an entry taken before they rode
-    with it leaves them alone. A null meter is restored as null only if the
-    record had none, which schema.js fills on the next load. */
- if(s.meter!==undefined&&typeof CURP!=='undefined'&&CURP)CURP.meter=s.meter?JSON.parse(JSON.stringify(s.meter)):s.meter;
- if(Array.isArray(s.history)&&typeof CURP!=='undefined'&&CURP)CURP.history=s.history.slice();
- /* the receipts the same way: an entry taken before they rode with it leaves
-    the ledger alone */
- if(Array.isArray(s.rcpt)&&typeof CURP!=='undefined'&&CURP&&typeof rcptRestore==='function')rcptRestore(CURP.id,s.rcpt);
- /* and an entry taken before the address layer rode with it leaves the layer
-    alone, which is what undo did for every entry until this */
- if(s.addr&&typeof s.addr==='object')S.addr=Object.assign({},s.addr);
- S.doms=s.doms.slice(); S.arcs=s.arcs.slice(); S.roots=s.roots.slice();
- S.dom=s.dom; S.a1=s.a1; S.a2=s.a2;
- buildSoul();
- /* susceptibility is a function of the soul and is written by a pass, not by
-    compute, so restoring the soul without rerunning it leaves the field
-    attributing stories against the wrong profile. */
- suscAll();}
-/* walk forward again. Symmetrical with undoPop: it captures where it is
-   standing before it moves, so undo can bring it back. */
-function redoPop(){
- var R=redoList(); if(!R.length)return null;
- var e=R.pop();
- undoList().push({s:undoState(), nm:e.nm, t:e.t, voided:e.voided||[]});
- undoApply(e.s);
- return {nm:e.nm, t:e.t, unvoided:undoVoid(e.voided,false)};}
-/* the sessions undo took back, and redo puts back. Each goes through the hit
-   log's own writer, so a session already where it is going writes nothing,
-   and a write the log refuses (it is full) is reported, never hidden. */
-function undoVoid(sids,v){
- var done=[];
- if(typeof CURP==='undefined'||!CURP||typeof relHitVoid!=='function')return done;
- (sids||[]).forEach(function(sid){
-  var r=relHitVoid(CURP,sid,v);
-  if(r&&r.ok&&!r.noop)done.push(sid);});
- return done;}
-
-/* restore, and return what was undone so the host can say so. A failed undo
-   returns null rather than half applying: the state is replaced wholesale or
-   not at all. */
-function undoPop(){
- var U=undoList(); if(!U.length)return null;
- var e=U.pop();
- /* the sessions this step takes back: every one executed since the entry
-    was pushed, and any a redo of this same step put back */
- var sids=[];
- if(typeof CURP!=='undefined'&&CURP&&typeof relHitSince==='function'&&e.s&&typeof e.s.rh==='number')
-  sids=relHitSince(CURP,e.s.rh);
- (e.voided||[]).forEach(function(sid){if(sids.indexOf(sid)<0)sids.push(sid);});
- /* where it is standing goes onto the forward stack before it moves, under
-    the name of the change being taken back, so the forward control can say
-    what it will put back. */
- redoList().push({s:undoState(), nm:e.nm, t:e.t, voided:sids});
- undoApply(e.s);
- return {nm:e.nm, t:e.t, voided:undoVoid(sids,true)};}
-
-/* ============================================================
    COMPUTE. Everything downstream is a pure function of this.
    ============================================================ */
 /* the Domain Matrix. the root domain a person runs makes them 1.3x more
@@ -17638,6 +17414,20 @@ function cqSuff(r){
  if(r&&r.complete===true)return {show:true, k:'read', word:null, answered:n, of:of};
  var k=n<=0?'none':(n*2<of?'few':'near');
  return {show:false, k:k, word:CQ_SUFF[k], answered:n, of:of};}
+/* ONE DOOR TO THE FIGURE, 20 December, the coherence audit. cqSuff held the
+   ring, the wheel, the core tile and the arc to the last law, and six more
+   surfaces (the profile sheet, the ritual page, the character dial, the core
+   drill, the practitioner rail and the talk context) read r.CQ straight, so
+   one law answered at 10 showed 5 there while the ring said Not enough yet.
+   cqFigure is the number or null: null until every law is in, which is the
+   rule cqSuff already states, so no second copy of it can drift. cqText is the
+   same door for a surface that prints a string: f turns the number into its
+   text, and the sufficiency word stands in until there is a number. Pure. */
+function cqFigure(r){
+ return (cqSuff(r).show&&typeof r.CQ==='number'&&isFinite(r.CQ))?r.CQ:null;}
+function cqText(r,f){
+ var v=cqFigure(r);
+ return v===null?(cqSuff(r).word||CQ_SUFF.few):f(v);}
 /* WHAT A RELEASE WRITES INTO THE LAWS. keys are the patterns of new ground the
    meter has just recorded, so a rerun passes none and moves nothing. Each key's
    address names a seat, and every answered law at that seat counts them. A law
@@ -24402,7 +24192,7 @@ function loadProfile(p){
     after loadP(0), so the first record's field was gone for good.
 
     Same class as the undo leak closed at 88181e6 and the same answer, which
-    engine/undo.js argues at length: key the thing to the record it came from
+    engine/undo.js argued at length before it was removed: key the thing to the record it came from
     rather than repointing anything, because two attempts at repointing are
     already recorded as worse than the bug. */
  S.rec=p.id||null;
@@ -27935,7 +27725,8 @@ function relHitDecide(p,a,now){
 
    Each is one outcome line naming the session, appended, so the execute
    line stays the fact that the release ran and nothing is rewritten. void
-   is set by undo and cleared by redo (engine/undo.js). A void session keeps
+   was set by undo and cleared by redo until undo was removed on 20 December,
+   and an older record may still carry it. A void session keeps
    every line it had and counts for nothing: no hit, no session, and no new
    decision lands on it. The meter is not refunded and is not meant to be:
    the lines were said (meterRerun's comment, engine/schema.js).
@@ -27960,15 +27751,6 @@ function relHitOutcome(p,sid,f,now){
  if(!any)return {ok:true, noop:true};
  var ev=('o'+(log.length+1)+'_'+sid).slice(0,80);
  return rhAppend(p,Object.assign({ev:ev, kind:'outcome', sid:sid},line),now);}
-/* undo's and redo's one call. v true takes the session back, false puts it back. */
-function relHitVoid(p,sid,v,now){return relHitOutcome(p,sid,{void:v!==false},now);}
-/* the sessions executed after a point on the log, by sequence number, which is
-   what undo needs: the log's length is taken when the undo entry is pushed,
-   so every execute line after it belongs to what is being taken back */
-function relHitSince(p,seq){
- var R=rhOf(p); if(!R)return [];
- return R.log.filter(function(e){return e.kind==='execute'&&e.seq>(seq|0);}).map(function(e){return e.sid;});}
-
 /* ---------------- speech, as a phrase and as a path ---------------- */
 /* The phrase table turned into a lookup once, at load: each normalised phrase
    to the command it names, and the single words a phrase is built around.
@@ -32662,7 +32444,46 @@ function plainSpans(t,nm){
     if(ok)out.push({at:at,len:idiom.length});
     at=src.indexOf(' '+idiom+' ',at+1);}});});
  return out;}
+/* A FEW ENTRIES, REMEMBERED. Typing into the journal ran scanStory on the same
+   text many times per keystroke: srcPaint reaches parseStory through
+   evLedger, srcHear and srcLedgerNow, and each of those is a fresh scan of
+   an entry that has not changed between the calls. Measured 20 December on a
+   744 character entry, one keystroke made 29 scans of 8 distinct texts, 21 of
+   them the whole entry, and the short ones (13, 21, 41 characters: the
+   question and the line being checked) fall between them. A single remembered
+   answer was evicted by every short scan, so the cache holds SCAN_KEEP texts
+   and drops the oldest. The scan is a pure function of the text and of the
+   lexicon tables, so an answer is handed back for the same text.
+
+   WHAT INVALIDATES IT. A different text is a different key. A lexicon whose
+   size moved empties the whole cache: a test or a later patch that adds a
+   LEX, ADJ2CHG, LEXMOD or PHRASES row between two scans of the same text must
+   not read the old answer. Size is a fingerprint and not proof, which is why
+   every table here is append only at load and never edited in place after.
+
+   WHAT IS HANDED BACK. A copy, never the stored list. parseStory and its
+   readers set fields on the hits they are given (neg, other, mod, place), and
+   a caller that wrote on the stored objects would change the answer the next
+   caller gets. */
+var SCAN_KEEP=8;
+var SCAN_MEMO={sig:'',map:new Map()};
+function SCAN_MEMO_RESET(){SCAN_MEMO={sig:'',map:new Map()};}
+function scanSig(){
+ return Object.keys(LEX).length+':'+Object.keys(ADJ2CHG).length+':'+Object.keys(LEXMOD).length+':'+PHRASES.length;}
+function scanClone(v){
+ if(v===null||typeof v!=='object')return v;
+ if(Array.isArray(v))return v.map(scanClone);
+ var o={}; for(var k in v)o[k]=scanClone(v[k]); return o;}
 function scanStory(text){
+ var sig=scanSig();
+ if(SCAN_MEMO.sig!==sig){SCAN_MEMO.sig=sig; SCAN_MEMO.map.clear();}
+ var hit=SCAN_MEMO.map.get(text);
+ if(hit)return scanClone(hit);
+ var hits=scanStoryRaw(text);
+ if(SCAN_MEMO.map.size>=SCAN_KEEP)SCAN_MEMO.map.delete(SCAN_MEMO.map.keys().next().value);
+ SCAN_MEMO.map.set(text,scanClone(hits));
+ return hits;}
+function scanStoryRaw(text){
  var nm=normMap(text), src=nm.s;
  var hits=[];
  /* a plain idiom first: nothing below may read a feeling inside one. A word
@@ -45803,9 +45624,6 @@ if(typeof module!=='undefined'&&module.exports){
                  INS_WORD:INS_WORD, INS_CAP:INS_CAP, patFam:patFam, patSeat:patSeat, leaves:leaves,
                  insTogether:insTogether, insightEvidence:insightEvidence, insightScope:insightScope, insightPatternCascade:insightPatternCascade,
                  insightConversationContext:insightConversationContext, insightConversationAnswer:insightConversationAnswer,
-  /* undo */     undoPush:undoPush, undoPop:undoPop, undoDepth:undoDepth,
-                 redoPop:redoPop, redoDepth:redoDepth, redoPeek:redoPeek,
-                  undoPeek:undoPeek, undoClear:undoClear, UNDO_MAX:UNDO_MAX,
   /* avatar */   avatarBlank:avatarBlank, avatarValid:avatarValid, avatarDue:avatarDue,
                  avatarStatus:avatarStatus, avatarPairId:avatarPairId, avatarEnsureIds:avatarEnsureIds,
                  avatarNewId:avatarNewId, avatarReview:avatarReview, avatarMoveSide:avatarMoveSide,
@@ -46016,7 +45834,7 @@ if(typeof module!=='undefined'&&module.exports){
                   SEAT_FETTER_PAIR:SEAT_FETTER_PAIR, LAW_TEACHER:LAW_TEACHER, compassLawsOf:compassLawsOf,
   /* 30 November: the climb's patterns named for their own law where one is clean */
                   CLIMB_LAW:CLIMB_LAW, climbLawOf:climbLawOf, climbNameOf:climbNameOf,
-  /* sniffer */   scanStory:scanStory, normMap:normMap, maskedRuns:maskedRuns, maskedSay:maskedSay, clauseFloor:clauseFloor, clauseCeil:clauseCeil, marksOf:marksOf, storySay:storySay, parseStory:parseStory, parseStoryEntry:parseStoryEntry, parseStoryEntryCached:parseStoryEntryCached, parseCacheFor:parseCacheFor, parseCacheKey:parseCacheKey, storyPlace:storyPlace, applyStory:applyStory, applyStoryAddr:applyStoryAddr, uniFromParsed:uniFromParsed,
+  /* sniffer */   scanStory:scanStory, scanStoryRaw:scanStoryRaw, SCAN_MEMO_RESET:SCAN_MEMO_RESET, normMap:normMap, maskedRuns:maskedRuns, maskedSay:maskedSay, clauseFloor:clauseFloor, clauseCeil:clauseCeil, marksOf:marksOf, storySay:storySay, parseStory:parseStory, parseStoryEntry:parseStoryEntry, parseStoryEntryCached:parseStoryEntryCached, parseCacheFor:parseCacheFor, parseCacheKey:parseCacheKey, storyPlace:storyPlace, applyStory:applyStory, applyStoryAddr:applyStoryAddr, uniFromParsed:uniFromParsed,
                   wordsOf:wordsOf, unmarkedOf:unmarkedOf,
                   sniffDeny:sniffDeny, NEG_NOT_DENY:NEG_NOT_DENY, storyHits:storyHits,
                   asideOf:asideOf, asideSay:asideSay,
@@ -46254,7 +46072,7 @@ if(typeof module!=='undefined'&&module.exports){
                   meterHeavyWithdraw:meterHeavyWithdraw, meterHeavyDisp:meterHeavyDisp, meterHeavyBack:meterHeavyBack,
                   METER_FIELDS:METER_FIELDS, METER_RETIRED:METER_RETIRED, meterFieldsWhy:meterFieldsWhy,
                   meterSaidCheck:meterSaidCheck, meterLedgerCheck:meterLedgerCheck, relWritePart:relWritePart,
-                  relHitOutcome:relHitOutcome, relHitVoid:relHitVoid, relHitSince:relHitSince, RELHIT_COOL:RELHIT_COOL, RELHIT_VERIFY:RELHIT_VERIFY,
+                  relHitOutcome:relHitOutcome, RELHIT_COOL:RELHIT_COOL, RELHIT_VERIFY:RELHIT_VERIFY,
                   RV_METRIC:RV_METRIC, RV_ANSWERS:RV_ANSWERS, RV_SAY:RV_SAY,
   /* the codes, engine/codes.js and engine/data/codes.js: one fixed code per
      thing the engine names and the door every label goes through. The
@@ -46295,7 +46113,7 @@ if(typeof module!=='undefined'&&module.exports){
   /* the read only trace proposal, CQX item 6, and the ring's sufficiency
      words, CQX item 7, 18 December */
                   SRC_PROPOSE_RUNG:SRC_PROPOSE_RUNG, srcTraceProposal:srcTraceProposal,
-                  CQ_SUFF:CQ_SUFF, cqSuff:cqSuff,
+                  CQ_SUFF:CQ_SUFF, cqSuff:cqSuff, cqFigure:cqFigure, cqText:cqText,
   /* util */      clamp:clamp, leaves:(typeof leaves==='function'?leaves:null)
  };
 }
@@ -49560,32 +49378,6 @@ function rcptWrite(p,r){
 function rcptOf(pid,withUndone){
  var L=rcptRead(); if(!L.ok)return [];
  return L.rows.filter(function(r){return r&&r.pid===pid&&(withUndone||!r.undone);});}
-/* the live receipt ids, for an undo entry to carry (engine/undo.js) */
-function rcptLive(pid){return rcptOf(pid,false).map(function(r){return r.id;});}
-
-/* UNDO AND REDO MOVE THE RECEIPTS WITH THE RELEASE. An undo entry carries the
-   ids that were live when it was taken. Putting that entry back marks every
-   receipt of this profile not in the list as undone, and clears the mark on
-   every one that is, so undo takes a release's receipt off the Timeline and
-   redo puts it back. A receipt is marked and never deleted: the run did
-   happen, and was taken back, and both are facts. */
-function rcptRestore(pid,live,now){
- if(!STORE_BOUND||!pid||!Array.isArray(live))return {ok:false, err:'NoStore'};
- var L=rcptRead(); if(!L.ok)return {ok:false, err:'UnreadableLedger'};
- var keep={}; live.forEach(function(id){keep[id]=1;});
- var t=capIso(now)?now:new Date().toISOString(), moved=0;
- L.rows.forEach(function(r){
-  if(!r||r.pid!==pid)return;
-  if(keep[r.id]&&r.undone){delete r.undone; moved++;}
-  else if(!keep[r.id]&&!r.undone){r.undone=t; moved++;}});
- if(!moved)return {ok:true, moved:0};
- var txt=JSON.stringify({v:RCPT_V, rows:L.rows});
- try{
-  STORE.set(RCPT_KEY,txt);
-  if(STORE.get(RCPT_KEY)!==txt)return {ok:false, err:'NotKept'};
- }catch(e){ return {ok:false, err:(e&&e.name)||'error'}; }
- return {ok:true, moved:moved};}
-
 /* A DELETED PROFILE TAKES ITS RECEIPTS WITH IT. Records off a device mean a
    controller exists, and deletion obligations attach (CLAUDE.md); a person
    who deletes a profile is not leaving its release history behind under
@@ -49624,8 +49416,7 @@ function tlWeeks(p,now,off){
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{RCPT_KEY:RCPT_KEY, tlOffset:tlOffset, tlWeekOf:tlWeekOf,
   tlCapture:tlCapture, tlValidate:tlValidate, tlWeeks:tlWeeks,
-  rcptRead:rcptRead, rcptWhy:rcptWhy, rcptWrite:rcptWrite, rcptOf:rcptOf, rcptLive:rcptLive,
-  rcptRestore:rcptRestore, rcptForget:rcptForget});}
+  rcptRead:rcptRead, rcptWhy:rcptWhy, rcptWrite:rcptWrite, rcptOf:rcptOf, rcptForget:rcptForget});}
 /* ============================================================
    ACHIEVEMENTS, THE ENGINE HALF. Compass and Achievements, Phases 0 and 1
    of the board module of that name, 6 December.

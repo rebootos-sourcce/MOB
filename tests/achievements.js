@@ -14,7 +14,7 @@
       2. no award from coherence or time alone: a record with no done days,
          read at the top of the climb and a year on, earns nothing;
       3. pause keeps every day, and the one writer refuses a new one;
-      4. a level's receipt survives an undo and a fall in coherence.
+      4. a level's receipt survives the days coming off and a fall in coherence.
    B. THE PAGE:
       5. integer 18, appended, a door in Embody, its own host;
       6. the seven bands in their order, every challenge drawn with one
@@ -91,20 +91,19 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
  ok(A.bare.n>0&&A.bare.earned===0&&A.bare.active===0,'no award from coherence or time alone: at coherence 100 a year on, '+JSON.stringify(A.bare));
  ok(A.bareSettle===0,'and the save writes no level receipt for it');
  ok(A.pause.ok&&A.pause.st==='paused'&&A.pause.days===2&&A.pause.refuse==='paused','pause keeps every day and refuses a new one by name: '+JSON.stringify(A.pause));
- /* a level's receipt survives an undo and a fall in coherence */
+ /* a level's receipt survives the days coming off and a fall in coherence */
  const U=await p.evaluate(()=>{
   const id='ch:st:CH', d0=pracDay(Date.now()), n=CHAL_RULES[CHAL_RULE][0];
-  undoPush('the test');
   CURP.practice=CURP.practice||practiceBlank();
   CURP.practice.chal=[{id:id, did:Array.from({length:n},(_,i)=>d0-n+1+i)}];
   pSave();
   const kept0=chalLevelKept(CURP,id);
-  const u=undoPop(); CURP.practice.chal=[]; pSave();
+  CURP.practice.chal=[]; pSave();
   const kept1=chalLevelKept(CURP,id), rcpt=achHas(CURP,'lv:1:'+id);
   const hi=achHi(CURP);
   const low=(achievementsRead(CURP,{cq:Math.max(0,hi-30)}).find(t=>t.id===id)||{});
-  return {kept0:kept0, kept1:kept1, rcpt:rcpt, undone:!!u, low:{state:low.state, level:low.level}};});
- ok(U.kept0===1&&U.undone&&U.kept1===1&&U.rcpt,'a level reached survives the undo and the days coming off: '+JSON.stringify(U));
+  return {kept0:kept0, kept1:kept1, rcpt:rcpt, low:{state:low.state, level:low.level}};});
+ ok(U.kept0===1&&U.kept1===1&&U.rcpt,'a level reached survives the days coming off: '+JSON.stringify(U));
  ok(U.low.state==='active'&&U.low.level===1,'and a fall in coherence takes nothing back: '+JSON.stringify(U.low));
  await p.evaluate(()=>{delete CURP.achieve; CURP.practice.chal=[]; pSave();});
 

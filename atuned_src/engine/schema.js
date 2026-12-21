@@ -368,7 +368,7 @@ function loadProfile(p){
     after loadP(0), so the first record's field was gone for good.
 
     Same class as the undo leak closed at 88181e6 and the same answer, which
-    engine/undo.js argues at length: key the thing to the record it came from
+    engine/undo.js argued at length before it was removed: key the thing to the record it came from
     rather than repointing anything, because two attempts at repointing are
     already recorded as worse than the bug. */
  S.rec=p.id||null;

@@ -239,6 +239,9 @@ BROWSER = {
 # a say-back line never reaches the voice server, ruling 262, 19 December
 # (tests/voicesayback.js).
     'voicesayback': ('node tests/voicesayback.js', 20),
+# the first sign of being heard, from his last word and from the press, and
+# the cloud's half rate during a turn, 20 December (tests/talkheard.js).
+    'talkheard': ('node tests/talkheard.js', 20),
 # a control whose menu is open has no tooltip, 18 November
 # (tests/menutip.js). Report only until three green runs.
     'menutip': ('node tests/menutip.js', 20),
@@ -246,7 +249,8 @@ BROWSER = {
 # Report only until three green runs.
     'remind': ('node tests/remind.js', 20),
 # the lighting menu on top of every surface, 18 November (tests/lightmenu.js).
-# Report only until three green runs, like every gate new to CI.
+# Gates the deploy since 20 December: it is in the gates-browser matrix, so it
+# is a required leg, no longer report only (PR #400).
     'lightmenu':     ('node tests/lightmenu.js', 20),
 # the eighth lighting, Glass blue, 18 November (tests/glassblue.js). Report only
 # until three green runs.
@@ -327,6 +331,9 @@ BROWSER = {
 # December, rule 298 (tests/storycq.js). Real Chromium, in deploy.yml's
 # gates-browser matrix in the same change, same R2 rule as navpour.
     'storycq':       ('node tests/storycq.js', 20),
+# One coherence formula on every surface, 20 December (tests/cqunified.js).
+# Real Chromium, in deploy.yml's gates-browser matrix, same R2 rule as navpour.
+    'cqunified':     ('node tests/cqunified.js', 20),
 # Compass and Achievements Phase 2, 6 December (ca-40): the Achievements page
 # in a real browser. Wired into deploy.yml's gates-browser matrix in the same
 # change, so R2 does not fail on the next build (achclimb's two step miss).
@@ -365,6 +372,14 @@ BROWSER = {
 # sent to the voice route carries the name or an earlier entry. Real Chromium,
 # in deploy.yml's gates-browser matrix in the same change.
     'voicesend':     ('node tests/voicesend.js', 20),
+# The performance pass, 20 December. atuned.world serves atuned-slim.html now,
+# so the guard and the render watch also run on that exact file, and the
+# cloud's frame cost has a real Chromium gate (tests/cloudperf.js). Same R2
+# rule as voicesend: in deploy.yml's gates-browser matrix and here.
+    'bootslim':      ('ATUNED_FILE=atuned-slim.html node tests/boot.js', 20),
+    'monitorslim':   ('node tools/monitor.js atuned-slim.html', 20),
+    'cloudperf':     ('node tests/cloudperf.js', 20),
+    'bootlazy':      ('node tests/bootlazy.js', 20),
 # Record sync turned on behind the person's own yes, 11 December
 # (tests/sync.js): real Chromium, the two-device conflict and consent cases.
 # Added to deploy.yml's gates-report matrix and not here at first, the same
@@ -423,7 +438,7 @@ STAGE_LINES = [
     'cp funnel/dist/atuned-quiz.html deploy/',
     'cp funnel/dist/atuned-about.html deploy/',
     'cp funnel/dist/atuned-buy.html deploy/',
-    'cp source.html deploy/atuned.html',
+    'cp atuned-slim.html deploy/atuned.html',
     'cp funnel/dist/atuned-funnel.html deploy/index.html',
 ]
 FAQ_LINE = 'cp funnel/dist/atuned-faq.html deploy/'
@@ -1482,8 +1497,8 @@ class Lint:
         self.ok(any(str(s.get('uses', '')).startswith('actions/setup-node@')
                     and tostr((s.get('with') or {}).get('node-version')) == '22' for s in st),
                 'R2 %s does not set up node 22.' % where)
-        p_ts, _, _ = find(texts, r'npm install\b[^\n]*\btypescript\b')
-        self.ok(p_ts is not None, "R2 %s does not install typescript, which BUILD.sh's comment stripper (tools/slim.py) needs." % where)
+        p_ts, _, _ = find(texts, r'npm install\b[^\n]*\btypescript@\d+\.\d+\.\d+(?![\w.@-])')
+        self.ok(p_ts is not None, "R2 %s does not install a pinned typescript (typescript@X.Y.Z), which BUILD.sh's comment stripper (tools/slim.py) needs. Unpinned, npm took a TypeScript with no ts.SyntaxKind and every build crashed from 8 December." % where)
         pos = [find(texts, b)[0] for b in BUILDS]
         if self.ok(None not in pos, 'R2 %s does not run all three builds (BUILD-engine.sh, BUILD.sh, funnel/BUILD-single.sh).' % where):
             self.ok(pos[0] < pos[1] < pos[2],
