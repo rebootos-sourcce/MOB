@@ -359,14 +359,17 @@ const door = p => p.evaluate(sel => document.querySelectorAll(sel).length, DOOR)
     const hs = await reply(p);
     ok(!hs || hs.t !== 'You are an anxious person.', 'and never printed');
     ok(await p.evaluate(b => SRC_LINE_TALLY.held > b, heldBefore), 'the hold is counted where the mark\'s hover reads it');
-    ok((await said(p)).some(m => /failed the line check/.test(m)), 'the person is told why the reply reads differently');
+    /* 21 December, "start warm and friendly": a held reply is kept in the route summary and never drawn or sounded */
+    ok(!(await said(p)).some(m => /failed the line check/.test(m)), 'the person is not shown a line check bar in Talk');
+    ok(await p.evaluate(() => srcModelRouteSummary().quiet.some(q => q.k === 'held')), 'the hold is kept in the route summary');
 
     console.log('\n=== UPSTREAM: the server failing ===');
     st.reply = { status: 502, body: { error: 'Anthropic refused the request', code: 'upstream' } };
     await turn(p, 'My chest tightened in the car.', 900);
     const f = await lastSrc(p);
     ok(f && f.q && !f.mq && !f.mp, 'the offline line stands: ' + JSON.stringify(f));
-    ok((await said(p)).some(m => /was refused/.test(m)), 'and the person is told it was refused, not that it never arrived');
+    ok(!(await said(p)).some(m => /was refused/.test(m)), 'and no refused bar is drawn in Talk (21 December)');
+    ok(await p.evaluate(() => srcModelRouteSummary().quiet.some(q => q.k === 'fail:refused')), 'the refusal is kept in the route summary, as refused and not offline');
 
     console.log('\n=== LATE: a reply after the next turn ===');
     st.reply = { status: 200, body: { line: 'Your stomach dropped at the door.', left: 39 }, delay: 1200 };
@@ -555,7 +558,7 @@ const door = p => p.evaluate(sel => document.querySelectorAll(sel).length, DOOR)
     await p.waitForTimeout(200);
     ok(await p.evaluate(() => SRC_MODEL.state === 'temporarily-unavailable'), 'timed out probe is transient, not permanently off');
     st.probe = null;
-    await p.evaluate(() => { SRC_MODEL.retryAt = 0; AUTH_TALK_WAIT_MS = 6500; srcModelProbe(); });
+    await p.evaluate(() => { SRC_MODEL.retryAt = 0; AUTH_TALK_WAIT_MS = 3500; srcModelProbe(); });
     await p.waitForFunction(() => SRC_MODEL.state === 'ready');
     ok(await p.evaluate(() => SRC_MODEL.state === 'ready'), 'timeout recovers without reloading');
     ok(posts(st).length === 0, 'all readiness checks make zero billable reply requests');
@@ -741,7 +744,7 @@ const door = p => p.evaluate(sel => document.querySelectorAll(sel).length, DOOR)
         await srcVoiceRequest(ticket.q,'peer_question',()=>allow,ticket,{kind:'talk',historyGrant:{}},ctl);
         out.push(calls.length===5&&calls[4][0]==='buffer');
         SRC_CHAT=[{w:'src',mRecovery:true,mq:'What happened next?'}];
-        out.push(AUTH_TALK_WAIT_MS===6500);
+        out.push(AUTH_TALK_WAIT_MS===3500&&AUTH_VOICE_TALK_MS===6000);
         let appended=[],ended=0,closed=0,failed=0,producer;
         const sb=new EventTarget();sb.updating=false;sb.appendBuffer=function(bytes){if(this.updating)throw Error('concurrent append');this.updating=true;appended.push(Array.from(bytes));queueMicrotask(()=>{this.updating=false;this.dispatchEvent(new Event('updateend'));});};
         sb.abort=function(){this.updating=false;};
@@ -763,7 +766,7 @@ const door = p => p.evaluate(sel => document.querySelectorAll(sel).length, DOOR)
         return out;
       }finally{authVoiceStreamReady=oldReady;authVoiceStream=oldStream;authVoice=oldVoice;SRC_CHAT=oldChat;}
     });
-    const names=['stream failure never replays as buffered','capability off selects buffered before spending','stale ticket sends nothing','forced lines remain buffered','device line on a refused turn streams','history line stays buffered','app waits 6.5 s, above the server\'s 5 s model wait','first chunk appended before EOF','ordered append and one EOF','media disposal idempotent','stalled reader cancelled without error callback'];
+    const names=['stream failure never replays as buffered','capability off selects buffered before spending','stale ticket sends nothing','forced lines remain buffered','device line on a refused turn streams','history line stays buffered','app waits 3.5 s for a written reply and 6 s for the voice (21 December, TALKFIX 1.8; the server\'s own cut moves to 3 s in Reboot-OS)','first chunk appended before EOF','ordered append and one EOF','media disposal idempotent','stalled reader cancelled without error callback'];
     names.forEach((name,i)=>ok(q[i],name));
     ok(p.errs.length===0,'stream helper test has no page error');
     await p.cx.close();
