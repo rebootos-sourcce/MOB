@@ -312,6 +312,9 @@ jobs:
       # only, against the engine and the quiz engine just built.
       - name: the quiz engine is the engine the quiz reads
         run: node tests/quizengine.js 2>&1 | tee "$RUNNER_TEMP/gates/quizengine.log"
+      # Quiz v3 slice A2: the quiz page is cut to what it calls and held under a size ceiling.
+      - name: the quiz page size and its keep list
+        run: node tests/quizsize.js 2>&1 | tee "$RUNNER_TEMP/gates/quizsize.log"
       # Stage 5 of the Source AI Companion plan, 4 December: one check on
       # every Source AI line (srcVetLine, engine/qcheck.js). Every known bad
       # line held by its own rule, every target line passed, every composed
@@ -469,7 +472,7 @@ jobs:
       # A gate that lost its tests still exits 0. The floors are in
       # tests/floors.json and are raised on purpose, never lowered to get green.
       - name: floors
-        run: node tools/floors.js --self-test && node tools/floors.js engine funnel-package plan-selfgrant mvpa quizcq anatomy records relflagship quick-release-plan quick-release-response quick-release-lifecycle quick-release-native-safety capture srcline srcmodel srctalk2 torusaura chordfunc
+        run: node tools/floors.js --self-test && node tools/floors.js engine funnel-package plan-selfgrant mvpa quizcq quizsize anatomy records relflagship quick-release-plan quick-release-response quick-release-lifecycle quick-release-native-safety capture srcline srcmodel srctalk2 torusaura chordfunc
 
   # The required browser gates, one job each, in parallel, each on its own
   # runner with the chromium that playwright 1.56.1 installs. CHROME carries
