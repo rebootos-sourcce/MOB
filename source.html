@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5122 16c229058 2026-12-21 16:48"><head><meta charset="utf-8">
+<html lang="en" data-build="v538 29b989a28 2026-12-21 16:54"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -14575,6 +14575,17 @@ body.tab-story.st-full .st-colb .st-lsbank:disabled{opacity:.45;cursor:default}
 @keyframes j3tag{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.j3-cap.new .j3-chip,.j3-cap.new .j3-tag{animation:none}}
 body.rm .j3-cap.new .j3-chip,body.rm .j3-cap.new .j3-tag{animation:none}
+/* the story-capture column, beside the centre in both modes (21 December owner ruling); plate styling, snow, no scrollbar */
+.j3-cols{display:none}
+body.tab-story.st-full .j3-cols{display:flex;flex-direction:column;min-width:0;min-height:0;grid-column:2;grid-row:1;border-radius:20px;overflow:hidden;
+ background:linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,#DDE6EA 100%);box-shadow:inset 0 0 0 1.5px #B0C8D6}
+.j3-cs{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;display:flex;flex-direction:column;gap:10px;padding:16px 16px 20px}
+.j3-cs::-webkit-scrollbar{display:none}
+.j3-sent{flex:none;display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:12px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #E3E0DC}
+.j3-st{margin:0;font-size:14px;line-height:20px;color:#1B1714;overflow-wrap:anywhere}
+.j3-sent .j3-meta{padding:0 2px}
+.j3-sent .j3-chip{padding-right:12px}
+body.tab-story.st-full #stjr .j3-talk.listen svg{color:var(--alarm);stroke:var(--alarm)}
 /* the left rail: the Field's marks, the word under each, a count pill on the lower right */
 body.tab-story.st-full #stleft .st-en{background:none;border:0;border-radius:0;padding:0 0 10px;margin:0 0 10px;overflow:visible;border-bottom:1px solid #E5E1DD}
 body.tab-story.st-full #stleft .st-en:last-of-type{border-bottom:0}
@@ -14606,7 +14617,7 @@ body #stleft .st-pl.j3t:focus-visible{outline:2px solid #2F6E92;outline-offset:2
 /* the room: white, CQ in the middle, the dial dark */
 body.tab-story.st-full #stage{background:#FFFFFF;border:1px solid #E3E0DC;border-radius:20px;box-shadow:none}
 body.tab-story.st-full #stage::before{display:none}
-body.tab-story.st-full .st-flow{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+body.tab-story.st-full .st-flow{grid-template-columns:minmax(0,1fr) clamp(240px,17.5vw,340px);grid-template-rows:minmax(0,1fr);column-gap:12px}
 body.tab-story.st-full .st-colw{grid-column:1;flex:1 1 auto}
 body.tab-story.st-full #stjr{position:relative;background:#FFFFFF;border:0;box-shadow:none;border-radius:20px;padding:0;color:#1B1714;justify-content:center;align-items:center}
 body.tab-story.st-full #stjr>#unicloud{display:none}
@@ -88639,7 +88650,7 @@ function stRender(){
       source AI." The 16 November ruling above kept her there; this overrides
       it. The host for the reply and the verdict rows stays, because that is
       the text; the face does not. */
-   :(STV.typed?(STV.chat?'<div class="st-pe" id="stsrc" aria-label="Question"></div>':''):stTalkBtn()+'<div class="st-glow">'
+   :(STV.typed?(STV.chat?'<div class="st-pe" id="stsrc" aria-label="Question"></div>':''):(STV.dash?'':stTalkBtn())+'<div class="st-glow">'
   /* UNI IS THE CHARACTER, AND SHE STANDS ON TOP, 8 November. His words,
      direct: "swap the character in the text field, put the character on
      top." She used to sit under the question, #stsrc, which put the
@@ -88937,6 +88948,10 @@ function stRender(){
      new name and not that one back); .st-colz is Release's own column,
      narrower, width and both set in shell/head.html's flex rules and
      not here. */
+  /* THE STORY-CAPTURE COLUMN, restored 21 December (owner ruling: "the sniffer is sniffing the stories and is pulling
+     out the sentences ... and it's sorting it into where it needs to go"). Round 3 had moved the whole column onto the
+     right plate. It stands again beside the centre, in both modes; the plate keeps the imprints. ui/journal3.js j3Story. */
+  +(STV.dash?'<div class="j3-cols" id="j3cols" aria-label="What was heard, and where it files"><div class="j3-cs" id="j3cbody"></div></div>':'')
   +'<div class="st-colb">'
   +'<div class="st-pan st-ls" id="stls" aria-label="Imprints, listed">'
    /* BANK AND VAULT ON THE LEFT, round of 9 November, his words: "move
@@ -89120,6 +89135,10 @@ function stRender(){
   tk.classList.toggle('on',ST_LISTEN); tk.setAttribute('aria-pressed',ST_LISTEN?'true':'false');
   tk.setAttribute('aria-label',ST_LISTEN?'Talking. Tap to stop talking to SeaQ.':'Talk to SeaQ');
   tk.onclick=function(){ stMic(); }; }
+ /* ONE VOICE BUTTON ON THE JOURNAL, 21 December (owner report: two round dark buttons overlapped): the Journal's own
+    #j3talk is the only one there, and it shows the listening state the white #strtalk shows elsewhere. */
+ var j3tk=document.getElementById('j3talk');
+ if(j3tk){ j3tk.classList.toggle('listen',!!ST_LISTEN); j3tk.setAttribute('aria-pressed',ST_LISTEN?'true':'false'); }
  var ty=document.getElementById('sttype');
  /* #sttype STAYS A PLAIN TOGGLE, 1 December. Pressing Chat from inside the
     open box used to be #stmic's own job (now gone); #sttype keeps doing
@@ -94724,7 +94743,7 @@ function stSvg(d){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'
 var ST_SEEN={};
 function stListPaint(){
  var hd=document.getElementById('stlshd'), box=document.getElementById('stimps'); if(!hd||!box)return;
- if(STV.dash&&typeof j3Plate==='function'){j3Plate(hd,box);return;}
+ if(STV.dash&&typeof j3Plate==='function'){if(typeof j3Story==='function')j3Story();j3Plate(hd,box);return;}
  if(STV.list==='vault'){stVaultPaint(hd,box);return;}
  /* the person's own draft is not read onto a worked example's page */
  var p=showOnly()?null:ST_PARSED,n=p?p.imprints.length:0,o='';
@@ -98289,6 +98308,23 @@ function j3Plate(hd,box){
      return '<span class="j3-tag" title="What it is about: '+esc(t)+'.">'+esc(t)+'</span>';}).join('')+'</div>':'')
    +'</div>';});
  ST_SEEN=seen; box.innerHTML=o;}
+/* THE STORY-CAPTURE COLUMN (restored 21 December). Each sentence the sniffer caught, as the person wrote or said it,
+   and under it where it files: the same capsule the Imprints plate shows, in the plate's colour and label, and its
+   tags. Read off j3Captures, the one list the plate and the rail's counts are read from, so nothing here is typed. */
+function j3Story(){
+ var b=document.getElementById('j3cbody'); if(!b)return;
+ var caps=j3Captures().sort(function(a,b2){return a.ago-b2.ago;});
+ if(!caps.length){ b.innerHTML='<p class="j3-none">Nothing said yet.</p>'; return; }
+ var o='', day=null;
+ caps.forEach(function(p){
+  var dn=j3DayName(p.ago);
+  if(dn!==day){ o+='<div class="j3-day">'+esc(dn)+'</div>'; day=dn; }
+  var col=j3Col(p.r.band), emo=p.r.emo, ic=j3Ic(emo&&JR3_IC[emo]?emo:p.r.band,19);
+  o+='<div class="j3-sent" data-j3s="'+esc(p.id)+'"><p class="j3-st">'+esc(p.text)+'</p>'
+   +'<div class="j3-chip'+(j3Light(p.r.band)?' lt':'')+'" style="background:'+col+'"><span class="j3-dk">'+ic+'</span><span class="j3-ph">'+esc(p.r.cap)+'</span></div>'
+   +(p.r.tags.length?'<div class="j3-meta">'+p.r.tags.map(function(t){return '<span class="j3-tag">'+esc(t)+'</span>';}).join('')+'</div>':'')
+   +'</div>';});
+ b.innerHTML=o;}
 /* the rail's pills follow the captures, so any repaint of the plate repaints them */
 function j3RailRefresh(){ if(typeof stDashLeft==='function'&&document.getElementById('stleft')&&STV.dash)stDashLeft(); }
 /* THROWING ONE OUT. On a person's own page the sentence leaves the entry, so what is not banked is
@@ -148495,5 +148531,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011594250"></div>
+<div id="eof" hidden data-len="011597490"></div>
 </body></html>
