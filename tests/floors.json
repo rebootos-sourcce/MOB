@@ -1,5 +1,6 @@
 {
   "about": [
+    "Raised 21 December: funnel 326 to 338, read off a green local run (338 passed, 0 failed). Twelve checks, six at each width, hold the owner's ruling that a person who has only done the quiz sees a score and a summary and not the laws: the result screen names no law (read off QSI), draws no per-law icon, carries no law list or lowest-law line, states no bare 112, has the account invitation, and its download carries no per-law answers. On the build before the fix the same file fails all of them at both widths. Nothing was lowered and nothing was let off.",
     "Added 20 December: cqunified 296, for tests/cqunified.js (the coherence audit, one formula on every surface). Read off its first local run: 23 profiles (blank, every law at 10, every charge at 10, the middle, one law, seven at 8, three at 6 and the whole roster) put through cqSum, the history row, the practitioner share, the achievements read, the percent registry and cqFigure and cqText, each equal to compute(), DQ equal to the 112 weights over 1120; then the six surfaces that printed a partial figure, the rail end that said DQ over 100 less CQ, and the funnel's seven laws at 8, in a real browser at 1600. On origin/main at 08e05eaf9 it fails (cqFigure is absent, the rail end is named DQ, the funnel throws on quizCQ).",
     "Raised 20 December: lightmenu 5476 to 5780, read off CI on 99cef3a6 (5780 passed, 0 failed), the run that moved it into gates-browser (PR #400). Nothing was lowered and nothing was let off.",
     "Raised 20 December: navpour 56 to 58, NP11 (Quick's keyboard ring is Quick's own width) and NP12 (a section pressed 160 to 300 ms into a pour leaves no tab faded), asked for by QA round 2 and proved red on its revert copy (ring 472 against 88; tabs left at opacity 0). Nothing was lowered and nothing was let off.",
@@ -254,7 +255,7 @@
     "cloudperf": 14,
     "bootlazy": 18,
     "collide": 699,
-    "funnel": 326,
+    "funnel": 338,
     "records": 50,
     "design": 261,
     "functional": 3280,
