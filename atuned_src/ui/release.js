@@ -3050,6 +3050,7 @@ function relPopCss(){return [
  '.rel-card .rel-act1,.rel-card .rel-foot .btn.pri{width:200px;height:48px;min-height:48px;border-radius:999px;background:var(--ink);color:#fff;border:0;font-size:16px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0}',
  '.rel-card .rel-act1:hover{background:#000}',
  '.rel-card .rel-act1 .rel-ic{width:18px;height:18px}',
+ '.rel-card .rel-res>.rel-note#relendnote{margin:6px 0 0;padding:0;background:none;border:0;box-shadow:none;font-size:13px;font-weight:400;opacity:.7;text-align:center}',
  /* THE WELCOME'S END SESSION: a quiet text button at the card's lower left, opposite Begin, the same #relstop and handler the run screens use */
  '.rel-card .rel-foot .rel-endq{position:absolute;left:24px;bottom:28px;min-width:96px;height:48px;min-height:48px;padding:0 12px;background:none;border:0;box-shadow:none;color:var(--ink);opacity:.62;font-size:15px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}',
  '.rel-card .rel-foot .rel-endq:hover,.rel-card .rel-foot .rel-endq:focus-visible{opacity:1;text-decoration:underline}',
@@ -4794,7 +4795,9 @@ function relResults(){
     (QA 20 December, rule 6: the word and the number must agree). */
  out+='<div class="rel-hero rel-node">'+(RUN.halted?'':'Congratulations! ')
   +'You released '+(t.said+t.put)+(t.said+t.put===1?' line.':' lines.')+'</div>'
-  +'<div class="rel-hope">We hope you feel lighter and brighter today!</div>';
+  +'<div class="rel-hope">We hope you feel lighter and brighter today!</div>'
+  /* ENDED EARLY, said under the hero in one quiet line, real counts only; a finished run prints nothing here */
+  +relEndNote();
  if((RUN.log||[]).length)out+='<div class="rel-rel"><div class="rel-relh">Released</div>'
   +RUN.log.map(function(x){
    return '<div class="rel-relr" style="--c:'+esc(seatCol(x.band))+'"><span class="rel-seatd rel-seatd-s" aria-hidden="true">'+relSeatMark(x.band,16)+'</span>'
@@ -4805,7 +4808,7 @@ function relResults(){
   +'<div class="rel-basev"><div><b>'+RUN.cq0.toFixed(2)+'</b><span>before</span></div>'
   +'<svg viewBox="0 0 24 24" class="rel-arr" aria-hidden="true"><path d="M5 12h14M14 7l5 5-5 5"/></svg>'
   +'<div><b>'+_cq.CQ.toFixed(2)+'</b><span>after</span></div></div></div>';
- out+=relEndNote()+relGiftEnd();
+ out+=relGiftEnd();
  /* 1b. WHAT CHANGED, BEFORE ANY FIGURE, 5 December (plan R3.6). It sat at
     5, under left and right, the bank and vault, the shadow weight and CQ,
     so the person was shown the model's account of the run and then asked
