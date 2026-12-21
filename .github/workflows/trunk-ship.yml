@@ -69,7 +69,10 @@ jobs:
     steps:
       - name: clock
         run: echo "T0=$(date +%s)" >> "$GITHUB_ENV"
+      # Whole history, no blobs: BUILD.sh counts commits for the vN stamp and
+      # tools/products.js refuses v1, which is what a shallow checkout builds.
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0, filter: 'blob:none' }
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - uses: actions/setup-python@v5
@@ -196,6 +199,7 @@ jobs:
           fi
       - uses: actions/checkout@v4
         if: steps.order.outputs.go == 'true'
+        with: { fetch-depth: 0, filter: 'blob:none' }
       - uses: actions/setup-node@v4
         if: steps.order.outputs.go == 'true'
         with: { node-version: '22' }
