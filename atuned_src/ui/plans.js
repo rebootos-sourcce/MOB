@@ -142,7 +142,7 @@ var PT_IC={
  tools:'<circle cx="12" cy="12" r="9.2"/><path d="M10.2 8.6l5.2 3.4-5.2 3.4z"/>',
  rerun:'<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4.5h-4.5"/>',
  pen:'<path d="M4 20h4L19 9l-4-4L4 16z M13 7l4 4"/>',
- shadow:'<path d="M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17M12 3.5v17M12 8.5l4.2-3.4M12 13l6.6-5M12 17.5l7.6-6"/>'};
+ shadow:railArt('shadow')};
 /* WHAT EVERY TIER CARRIES, AS MARKS. Keyed by PLAN_ALWAYS's own words, so the
    engine stays the one list: a phrase this table has not met still draws, as
    its own words beside a plain ring, rather than vanishing off the page. The
