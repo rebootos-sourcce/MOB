@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5111 48ee38fca 2026-12-21 16:33"><head><meta charset="utf-8">
+<html lang="en" data-build="v5113 36a84c621 2026-12-21 16:33"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -48637,9 +48637,85 @@ function whoQuestion(t,ws,i){
  if(!/^(asked|asks)$/.test(at(j)))return null;
  return whoOf(t,ws,j);
 }
+/* ============================================================
+   WHAT ANOTHER PERSON DID TO THE WRITER LANDS ON THE WRITER, 21 December, the
+   owner's order: a negative story told in Talk has to be detected, stored as
+   imprints and be there to run as a release. Measured on ada754ddd: "My boss
+   is such a perfectionist and my dad used to do the same thing to me" read
+   nothing at all (0 imprints, no target, so the model was handed no hint and
+   the release queue offered nothing), and "my boss yelled at me" was filed
+   under others and counted nowhere. S2 above holds a third person's own
+   feeling off the writer, and that stays: "he is furious" is his. What S2
+   also swallowed was the other half of a story, the thing done to the writer,
+   which is the charge they carry. Two reads, both made around S2:
+
+     promoted   a hit S2 held, said with a clear person, whose own sentence
+                has a me or an us just after it ("yelled at me", "left me"),
+                is what was done to the writer. It stops being other and is
+                counted, flagged received, and who keeps the person.
+     behaviour  RECV_ACT words are not in the lexicon because they are
+                nobody's feeling: perfectionist, controlling, left. Said of
+                a person word (my boss, my dad, a partner) in the same
+                comma group, up to RECV_SPAN words earlier, they put charge
+                on the writer at the seat the table gives. "the same thing
+                to me" repeats the nearest earlier one, which is how the
+                second half of one story is heard as a second mention.
+   A behaviour word is made before sniffDeny so "my boss is not controlling"
+   is denied like any other word, and sniffWho skips it, because the person
+   named in front of it is who did it and not whose feeling it is. */
+var RECV_PERSON=['boss','manager','teacher','coach','friend','colleague','coworker','mate','neighbour','neighbor','landlord','uncle','aunt','cousin','stepdad','stepmom','stepmother','stepfather','lover'];
+var RECV_ACT={
+ perfectionist:['solar',18],perfectionistic:['solar',18],demanding:['solar',18],strict:['solar',16],controlling:['solar',20],
+ controlled:['solar',20],micromanaged:['solar',20],micromanaging:['solar',20],bossy:['solar',16],harsh:['solar',18],
+ unforgiving:['solar',18],nagging:['solar',16],nagged:['solar',16],pushy:['solar',16],
+ judgmental:['sacral',20],judgemental:['sacral',20],condescending:['sacral',20],sarcastic:['sacral',16],
+ mocked:['sacral',22],mocking:['sacral',22],patronising:['sacral',20],patronizing:['sacral',20],
+ left:['heart',24],leaves:['heart',22],leaving:['heart',22],cheated:['heart',24],lied:['heart',22],
+ cold:['heart',18],distant:['heart',18],absent:['heart',20],withdrawn:['heart',18],unavailable:['heart',18],
+ hit:['root',24],hits:['root',24],slapped:['root',24],beat:['root',26],threatened:['root',24],
+ unpredictable:['root',20]};
+var RECV_SPAN=6;
+var RECV_ECHO=[' the same thing to me ',' the same to me ',' the same with me ',' the same thing with me ',' that to me ',' it to me '];
+function recvIsPerson(w){return LEXKIN.indexOf(w)>=0||RECV_PERSON.indexOf(w)>=0;}
+function recvPerson(ws,i){
+ for(var j=i-1;j>=0&&i-j<=RECV_SPAN;j--){
+  if(ws[j].g!==ws[i].g)return null;
+  if(recvIsPerson(ws[j].w))return ws[j];}
+ return null;}
+function sniffReceivedMake(t,nm,hits){
+ var ws=wordsOf(t,nm), made=[], taken={};
+ hits.forEach(function(h){taken[h.at]=1;});
+ ws.forEach(function(w,i){
+  var row=RECV_ACT[w.w]; if(!row||taken[w.at])return;
+  var who=recvPerson(ws,i); if(!who)return;
+  made.push({t:w.w,kind:'word',band:row[0],amt:row[1],fet:null,at:w.at,received:true,who:who.w});});
+ RECV_ECHO.forEach(function(ph){
+  var at=nm.s.indexOf(ph);
+  while(at>=0){
+   var prev=null;
+   made.forEach(function(m){if(m.at<at&&(!prev||m.at>prev.at))prev=m;});
+   var wi=-1; ws.forEach(function(x,k){if(x.at===at)wi=k;});
+   if(prev&&!taken[at]&&wi>=0){
+    var e={t:ph.trim(),kind:'word',band:prev.band,amt:prev.amt,fet:null,at:at,received:true,who:prev.who,echo:true};
+    for(var j=wi-1;j>=0;j--){if(ws[j].c!==ws[wi].c)break; if(recvIsPerson(ws[j].w)){e.who=ws[j].w;break;}}
+    made.push(e); taken[at]=1;}
+   at=nm.s.indexOf(ph,at+1);}});
+ made.forEach(function(m){hits.push(m);});
+ hits.sort(function(a,b){return a.at-b.at;});}
+function sniffReceivedPromote(t,nm,hits){
+ var ws=null, byAt=null;
+ hits.forEach(function(h){
+  if(!h.other||h.question||h.unclear||h.neg||h.band==='coherent'||h.kind==='adj')return;
+  /* only a person the writer names as theirs, my boss, my dad: a bare he, she or a name is held, as the S2 gate rules */
+  if(!/^my /.test(String(h.who||''))||!recvIsPerson(String(h.who).split(' ').pop()))return;
+  if(!ws){ws=wordsOf(t,nm); byAt={}; ws.forEach(function(w,i){byAt[w.at]=i;});}
+  var i=byAt[h.at]; if(i===undefined)return;
+  for(var j=i+1;j<ws.length&&j<=i+4&&ws[j].c===ws[i].c;j++){
+   if(ws[j].w==='me'||ws[j].w==='us'){delete h.other; h.received=true; return;}}});}
 function sniffWho(t,nm,hits){
  var ws=null, byAt=null;
  hits.forEach(function(h){
+  if(h.received)return;
   if(!ws){ws=wordsOf(t,nm); byAt={}; ws.forEach(function(w,i){byAt[w.at]=i;});}
   var i=byAt[h.at]; if(i===undefined)return;
   var q=whoQuestion(t,ws,i);
@@ -48892,6 +48968,7 @@ function scanStoryRaw(text){
    h.place=best.w; h.placeAt=best.at;
    if(best.seat!==h.band){h.was=h.band; h.band=best.seat;}});}
  hits.sort(function(a,b){return a.at-b.at;});
+ sniffReceivedMake(text,nm,hits);
  /* A WORD SAID WITH A NO, S1, see sniffDeny above. The scanner says what is
     around a word, the way it already says the degree word and the place
     word; parseStory decides what counts. */
@@ -48903,6 +48980,7 @@ function scanStoryRaw(text){
  /* AND WHOSE IT IS, S2, see sniffWho above. After the denial, so a word said
     with a no is listed once, as denied. */
  sniffWho(text,nm,hits);
+ sniffReceivedPromote(text,nm,hits);
  /* AND WHO HANDED IT DOWN. After who, so a hit already about someone else
     is left to that reading and not also marked inherited. */
  originOf(text,nm,hits);
@@ -145631,12 +145709,6 @@ function fieldSayGo(n,lead){
  if(INS_OUT&&typeof insPage==='function')insPage(n);
  var more=!!(STK_SAY.fqueue&&STK_SAY.fqueue.length)||n+1<pages.length;
  stkSaySpeak(fieldSayChunks(said+' '+fieldSayOffer(r,more)),true);}
-/* the Avatar's questions face, the one Refine CQ opens (avRailClick, ui/avatarui.js) */
-function fieldSayCq(){
- if(typeof AV!=='undefined'){ AV.sub='becoming'; AV.face='iq'; AV.drill=null; }
- setTab(TAB.INTAKE);
- if(typeof renderAvatar==='function')renderAvatar();
- status('');}
 /* THE PRESS, its refusals in order: the safety door first and never
    refused, nothing read, nothing to talk about, a worked example
    (showRefuse, before anything is spoken), no voice from this page. A press
@@ -145650,16 +145722,7 @@ function fieldSayPress(){
   var w0=srcVoiceWhyNot(); if(w0){ status(w0,'fail'); return; }
   stkSayNote('safe'); STK_SAY.mode='field'; STK_SAY.key='field'; fieldSayBind(null);
   stkSaySpeak(srcSayNow(),false); return; }
- /* THE CQ MARK ON A WORKED EXAMPLE OPENS THE CQ QUESTIONS, 22 December, the
-    owner: "Check to see if CQ works on the Insight panel. So far it doesn't.
-    I click it, I get a little pop-up that says it doesn't work." The ring in
-    the rail's upper right wears the gold CQ arc (seaqIcon, ui/inforail.js), and
-    here it is also the talk door, which showRefuse('talk') refuses on a worked
-    example, so every profile he reviews on answered the CQ mark with "Open
-    your own profile to run it". The voice stays refused there, since it would
-    read a pattern aloud as if it were a person's own, but the CQ face the mark
-    is drawn for only reads, so a press on an example opens it. */
- if(showOnly()){ fieldSayCq(); return; }
+ if(showRefuse('talk'))return;
  var r=fieldSayRead();
  if(!r){ status('Nothing read yet. Record a story, then press this again.','fail'); return; }
  var ab=fieldSayAbout(r);
@@ -148291,5 +148354,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011580800"></div>
+<div id="eof" hidden data-len="011584908"></div>
 </body></html>
