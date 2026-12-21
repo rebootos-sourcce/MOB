@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4973 43ab37fbe 2026-12-21 09:06"><head><meta charset="utf-8">
+<html lang="en" data-build="v4974 e8cc81a5b 2026-12-21 09:11"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -34450,10 +34450,21 @@ function planRank(k){ return TIER_KEYS.indexOf(k); }
    is not the viewer's gift. With no second argument this reads exactly as it
    always did. now is optional, for the gate, and reaches planOf, which reads
    the end date (planPast). */
+/* THE OWNER'S FULL ACCESS, 21 December (quiz v3 slice 0c). Page memory and
+   nothing else: it is never on the record, the draft, the export or the
+   outbox, so a pasted record or an edited file can not carry it, and a reload
+   forgets it. The host sets it only after the server has said, in a /v1/me
+   answer it just read, that this session is the owner's (ui/auth.js,
+   authMvpaGo). It lifts SIGHT, what a plan lets a person see, and moves no
+   money: the tier, the allowance and the billing read are exactly what they
+   were. */
+var PLAN_OWNER=false;
+function planOwnerSet(v){ PLAN_OWNER=(v===true); }
+function planOwnerOn(){ return PLAN_OWNER; }
 function planSight(pl,gift,now){
  var t=planOf(pl,now), at=planRank(t.k), sees={}, locked=[];
  SIGHT.forEach(function(g){
-  var ok=!!gift||at>=planRank(g.need); sees[g.k]=ok; if(!ok&&g.built!==false)locked.push(g);});
+  var ok=!!gift||PLAN_OWNER||at>=planRank(g.need); sees[g.k]=ok; if(!ok&&g.built!==false)locked.push(g);});
  return {tier:t.k, gift:!!gift, sees:sees, locked:locked, all:locked.length===0};}
 /* Whether one thing is visible on this plan. A key that is not in SIGHT is not
    a thing the product gates and answers false, the same straight no the old
@@ -61490,7 +61501,7 @@ if(typeof module!=='undefined'&&module.exports){
      drive the boundary and the read-out. */
                   IX_DRAFT:IX_DRAFT, IX_ARCH2:IX_ARCH2, IX_AXIS:IX_AXIS, IX_ACT:IX_ACT, IX_BLOCKS:IX_BLOCKS,
                   IX_FLOOR:IX_FLOOR, IX_TIE_MAX:IX_TIE_MAX, IX_ARCH_FLOOR:IX_ARCH_FLOOR, ixBlank:ixBlank, ixFill:ixFill, ixGet:ixGet,
-                  ixSet:ixSet, ixRead:ixRead, ixSay:ixSay, ixValidate:ixValidate, ixValidateReads:ixValidateReads, ixValidateRounds:ixValidateRounds, qzLens:qzLens, qzItem:qzItem, qzItemLens:qzItemLens, ixName:ixName,
+                  ixSet:ixSet, ixRead:ixRead, ixSay:ixSay, ixValidate:ixValidate, planOwnerSet:planOwnerSet, planOwnerOn:planOwnerOn, ixValidateReads:ixValidateReads, ixValidateRounds:ixValidateRounds, qzLens:qzLens, qzItem:qzItem, qzItemLens:qzItemLens, ixName:ixName,
   /* the meaning table, round PO. Exported so the gate can assert every entry
      is one plain sentence, and so a tool can read the same table the page does. */
                   unpackAll:unpackAll, unpackOf:unpackOf, unpackKey:unpackKey,
@@ -130652,7 +130663,10 @@ function authKeep(s){
  if(typeof STORE_BOUND==='undefined'||!STORE_BOUND)return false;
  var txt=s?JSON.stringify(s):'';
  try{ STORE.set(AUTH_KEY,txt); return STORE.get(AUTH_KEY)===txt; }catch(e){ return false; }}
-function authForget(){ return authKeep(null); }
+function authForget(){
+ /* the owner's full access is for the session that earned it */
+ if(typeof planOwnerSet==='function')planOwnerSet(false);
+ return authKeep(null); }
 /* THE FUNNEL SESSION, beside the auth session and never inside the profile.
    The browser holds the one-time credential because it is the proof that this
    browser created the anonymous journey. The server stores only its hash. */
@@ -131689,6 +131703,7 @@ function authCheck(){
    /* after the server has said yes to this session, never before: a dead
       session asking for the test checkout would only earn a sign out */
    authPayTestGo();
+   authMvpaGo(r.body);
    profileSyncStart();
    return 'ok';}
   if(r.status===401){
@@ -131761,10 +131776,43 @@ function authPayTestGo(){
   try{ location.href=r.url; }
   catch(e){ status('Could not open the checkout page. Nothing has changed.','fail'); }});}
 AUTH_PAYTEST=authPayTestTake();
+/* THE OWNER'S ROUTE, atuned.html#mvpa, 21 December (quiz v3 slice 0c). Same
+   pattern as #paytest above and the same silence: nothing is drawn, no line is
+   said, so tests/nocaption.js has nothing to read. Signed in as the owner the
+   page opens full access for this visit; signed out, or signed in as anybody
+   else, nothing happens and nothing says the route exists.
+
+   WHO IS THE OWNER IS THE SERVER'S WORD AND ONLY THE SERVER'S. /v1/me
+   carries owner:true for an account in the Worker's OWNER_ACCOUNT_IDS and
+   carries no such field for anybody else (reboot-os index.js). This reads that
+   one answer and nothing the page holds: not the address, not the browser
+   store, not the record. A hash alone grants nothing, and a body that says
+   owner as text or as 1 is not true. Full access is page memory (engine
+   planOwnerSet), so a reload asks again and a sign out ends it. A later read
+   whose answer does not say owner:true takes it back, so a session that
+   changed hands does not keep it. */
+var AUTH_MVPA=false;
+function authMvpaTake(){
+ try{
+  if(String(location.hash||'')!=='#mvpa')return false;
+  history.replaceState(history.state,'',location.pathname+location.search); }
+ catch(e){ return false; }
+ return true;}
+function authMvpaGo(body){
+ if(typeof planOwnerSet!=='function')return;
+ var owner=!!body&&body.owner===true, was=planOwnerOn();
+ if(!owner){ if(was){ planOwnerSet(false); if(typeof render==='function')render(); } AUTH_MVPA=false; return; }
+ if(!AUTH_MVPA&&!was)return;
+ AUTH_MVPA=false;
+ if(was)return;
+ planOwnerSet(true);
+ if(typeof render==='function')render();}
+AUTH_MVPA=authMvpaTake();
 /* typed into the bar of a page already open, which fires no boot check, so
    the session is the one this visit already holds */
 if(typeof addEventListener==='function')
- addEventListener('hashchange',function(){ if(authPayTestTake()){ AUTH_PAYTEST=true; authPayTestGo(); } });
+ addEventListener('hashchange',function(){ if(authPayTestTake()){ AUTH_PAYTEST=true; authPayTestGo(); }
+  if(authMvpaTake()){ AUTH_MVPA=true; authPlanRead(); } });
 /* THE VOICE, one line of OpenAI audio from the reboot-os Worker's
    POST /v1/voice/synthesize, which asks OpenAI with a key that lives only
    on the server. D17 in QUESTIONS.md is why it goes this way round: a key in
@@ -132211,6 +132259,7 @@ function authPlanRead(){
    return {ok:false,took:'ended',status:401};
   }
   if(!r.ok||!r.body)return {ok:false, took:'unread', status:r.status};
+  authMvpaGo(r.body);
   var took=authPlanTake(r.body.billing);
   authPlanArm();
   return {ok:true, took:took};});}
@@ -147014,5 +147063,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011375257"></div>
+<div id="eof" hidden data-len="011377837"></div>
 </body></html>

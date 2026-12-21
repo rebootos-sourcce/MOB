@@ -9267,10 +9267,13 @@ ends: next.ends, wasEnds: (pv.ends == null ? null : pv.ends) };
 }
 const TIER_KEYS = PLANS.filter(function (p) { return p.k !== 'gift'; }).map(function (p) { return p.k; });
 function planRank(k) { return TIER_KEYS.indexOf(k); }
+var PLAN_OWNER = false;
+function planOwnerSet(v) { PLAN_OWNER = (v === true); }
+function planOwnerOn() { return PLAN_OWNER; }
 function planSight(pl, gift, now) {
 var t = planOf(pl, now), at = planRank(t.k), sees = {}, locked = [];
 SIGHT.forEach(function (g) {
-var ok = !!gift || at >= planRank(g.need);
+var ok = !!gift || PLAN_OWNER || at >= planRank(g.need);
 sees[g.k] = ok;
 if (!ok && g.built !== false)
 locked.push(g);
@@ -31107,7 +31110,7 @@ iqList: iqList, iqScore: iqScore, iqApply: iqApply,
 IQ_STEM: IQ_STEM,
 IX_DRAFT: IX_DRAFT, IX_ARCH2: IX_ARCH2, IX_AXIS: IX_AXIS, IX_ACT: IX_ACT, IX_BLOCKS: IX_BLOCKS,
 IX_FLOOR: IX_FLOOR, IX_TIE_MAX: IX_TIE_MAX, IX_ARCH_FLOOR: IX_ARCH_FLOOR, ixBlank: ixBlank, ixFill: ixFill, ixGet: ixGet,
-ixSet: ixSet, ixRead: ixRead, ixSay: ixSay, ixValidate: ixValidate, ixValidateReads: ixValidateReads, ixValidateRounds: ixValidateRounds, qzLens: qzLens, qzItem: qzItem, qzItemLens: qzItemLens, ixName: ixName,
+ixSet: ixSet, ixRead: ixRead, ixSay: ixSay, ixValidate: ixValidate, planOwnerSet: planOwnerSet, planOwnerOn: planOwnerOn, ixValidateReads: ixValidateReads, ixValidateRounds: ixValidateRounds, qzLens: qzLens, qzItem: qzItem, qzItemLens: qzItemLens, ixName: ixName,
 unpackAll: unpackAll, unpackOf: unpackOf, unpackKey: unpackKey,
 compassPoleOf: compassPoleOf, compassPoleLines: compassPoleLines, POLE_MEANS: POLE_MEANS,
 HOME_POLES: HOME_POLES, compassOffAxis: compassOffAxis,

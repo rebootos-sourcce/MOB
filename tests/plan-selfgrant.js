@@ -79,7 +79,7 @@ async function delayedReads(){
      slice this gate runs, like profileSyncStart, so it is stood in for here;
      without it every authCheck threw a ReferenceError before its first
      ordering check could be read. */
-  authPayTestGo:()=>{}};
+  authPayTestGo:()=>{},authMvpaGo:()=>{}};
  vm.createContext(ctx);vm.runInContext(read+'\n'+check,ctx);
  const answer={ok:true,body:{account:{id:'a',email:'a@example.invalid'},billing}};
  let work=ctx.authPlanRead();pending(answer);let got=await work;
