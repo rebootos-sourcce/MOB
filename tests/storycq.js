@@ -359,16 +359,17 @@ async function S(label, fn) { try { await fn(); } catch (e) { ok(false, label + 
       const rc = +Object.keys(bins).sort((a, b) => bins[b] - bins[a])[0];
       const onArc = arc.filter(([x, y]) => Math.abs(Math.hypot(x - cx, y - cy) - rc) <= 2);
       /* the fog under each arc pixel: the layer's own pixel there, less the rim vignette the face draws over it (clear to .55 Rf, 42% black at the rim) */
-      const fz = SrcFace.fog ? SrcFace.fog().cv : null; if (!fz) return { seats: SrcFace.state().seats.length, label, arc: { n: onArc.length, rc: Math.round(rc), tested: 0, worst: 0, fogBesideMax: -1, noFogLayer: true } };
+      const fz = SrcFace.fog ? SrcFace.fog().cv : null; if (!fz) return { seats: SrcFace.state().seats.length, label, arc: { n: onArc.length, len: 1e9, rc: Math.round(rc), tested: 0, worst: 0, fogBesideMax: -1, noFogLayer: true } };
       const fd = fz.getContext('2d').getImageData(0, 0, fz.width, fz.height).data;
       let worst = 99, fogBeside = 0, tested = 0;
       onArc.forEach(([x, y, q]) => { const gx = Math.min(fz.width - 1, Math.max(0, Math.floor((x - (cx - Rf)) / (2 * Rf) * fz.width))), gy = Math.min(fz.height - 1, Math.max(0, Math.floor((y - (cy - Rf)) / (2 * Rf) * fz.height))), i = (gy * fz.width + gx) * 4;
         const vf = 1 - .42 * Math.min(1, Math.max(0, (Math.hypot(x - cx, y - cy) / Rf - .55) / .45)), fr = fd[i] * vf, fg = fd[i + 1] * vf, fb = fd[i + 2] * vf;
         fogBeside = Math.max(fogBeside, Math.round(Math.max(fr, fg, fb))); tested++; worst = Math.min(worst, cr(L(q[0], q[1], q[2]), L(fr, fg, fb))); });
-      return { seats: SrcFace.state().seats.length, label, arc: { n: onArc.length, rc: Math.round(rc), tested, worst, fogBesideMax: fogBeside } }; });
+      return { seats: SrcFace.state().seats.length, label, arc: { n: onArc.length, len: Math.round(computeSeen().CQ / 100 * 2 * Math.PI * rc), rc: Math.round(rc), tested, worst, fogBesideMax: fogBeside } }; });
     const fz = await fogRead(p);
     ok(r.seats > 0 && r.label && r.label.n > 20 && r.label.ratio >= 7, 'B14: ' + T + 'a resolved seat\'s label text against its plate over the fog is ' + (r.label ? R1(r.label.ratio) : 'not found') + ':1 (7:1) with ' + r.seats + ' seat(s) resolved, ' + JSON.stringify(r.label));
-    ok(r.arc.n > 50 && r.arc.worst >= 3, 'B14: ' + T + 'the CQ arc against the fog under it is ' + R1(r.arc.worst) + ':1 at its worst (3:1), ' + JSON.stringify(r.arc) + ', fog on ' + fz.on);
+    /* the arc must still be seen: a quarter of its length in gold pixels at least (a blown out fog washes the gold to white and takes the pixels out of this count) */
+    ok(r.arc.n >= .25 * r.arc.len && r.arc.n > 50 && r.arc.worst >= 3, 'B14: ' + T + 'the CQ arc against the fog under it is ' + R1(r.arc.worst) + ':1 at its worst (3:1), ' + JSON.stringify(r.arc) + ', fog on ' + fz.on);
     errs.push(...p.errs); await p.cx.close();
   });
 
