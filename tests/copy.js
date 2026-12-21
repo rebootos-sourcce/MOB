@@ -66,6 +66,11 @@ const BANNED=[
  ['all', /\bno store\b/i, 'our server keeps a sign in and what a first visit sent'],
  ['all', /\bthere is no account\b/i, 'there are accounts'],
  ['all', /\bno server\b/i, 'there is a server'],
+ /* 21 December: Guest left the door on 12 November and the owner then ruled the
+    corner Skip out as well, so Terms section 5 said a way in that is not there.
+    The true sentence is that an account is needed, and the quiz needs none. */
+ ['funnel', /\bpress guest at the door\b/i, 'there is no Guest button; an account is needed to use the app'],
+ ['funnel', /\buse at[uü]ned without an account\b/i, 'an account is needed to use the app; only the quiz needs none'],
  ['funnel', /\bpaid plans are not open yet\b/i, 'three paid plans are open since 16 November; only Practitioner is not'],
  ['all', /no request of any kind while you use it/i, 'the app sends a first visit code, a topic and marks'],
  ['all', /\bonly on your device\b/i, 'a first visit sends to our server'],
@@ -254,6 +259,8 @@ function hold(scope,surface,text,need){
  /* the rung's old name is caught on the funnel too, and the new one passes */
  if(banned('funnel','The free plan costs nothing. Paid plans are not open yet.').length!==1)fail('self','the old false Terms line is not called banned');
  if(banned('funnel','Three paid plans are open. Practitioner is not open yet, and nobody can buy it.').length)fail('self','the true Terms line is called banned');
+ if(banned('funnel','You can use Atüned without an account. Press Guest at the door.').length!==2)fail('self','the old false Terms section 5 line is not called banned twice');
+ if(banned('funnel','You need an account to use Atüned. The quiz needs none.').length)fail('self','the true Terms section 5 line is called banned');
  if(banned('funnel','Tier four cannot be bought yet.').length!==1)fail('self','the old top rung name is not called banned');
  if(banned('funnel','Practitioner cannot be bought yet. Tier one shows you your saboteurs.').length)
   fail('self','Practitioner, or tier one, is called banned');

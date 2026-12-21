@@ -616,6 +616,12 @@ jobs:
           # person's name or a word of an earlier journal entry. Real
           # Chromium, under a minute.
           - { gate: voicesend, timeout: 20, command: node tests/voicesend.js }
+          # 21 December: no way past the door on an origin a stranger can
+          # reach. The corner Skip is gone and ?dev=1 is read only on a file,
+          # localhost and 127.0.0.1; served at atuned.world, a lookalike host
+          # and the www name, neither opens the instrument or the graph editor.
+          # Real Chromium, under a minute.
+          - { gate: nodoor, timeout: 20, command: node tests/nodoor.js }
           # PROMOTED 20 December from gates-report: the lighting menu on top of
           # every surface at 1600 and 390 (tests/lightmenu.js, added 18 November).
           # On 18 November, in Glass white, the bar's backdrop-filter made the
@@ -902,6 +908,9 @@ jobs:
           # the stacked rail, one column, the centre's real text, no warm ground,
           # a tooltip on every icon, the Videos plate and its pop-up.
           - { gate: kbrail, timeout: 40, command: node tests/kbrail.js }
+          # ADDED 21 December: the Imprints page, approved round 11 (rule 197), one for one with
+          # skin/imprints11: the rail, View by and its counts, the chain, the pills, the Release plate.
+          - { gate: imprints11, timeout: 40, command: node tests/imprints11.js }
           # ADDED 19 November, the affirmation engine (feature/affirmation-
           # engine): the ritual builder's Affirm door and sheet, real
           # Chromium. Newly orphaned the same way avatarpurpose was.

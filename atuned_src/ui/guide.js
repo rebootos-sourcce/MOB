@@ -160,8 +160,8 @@ var GUIDE={
  imps:{nm:'Imprints', rows:[
   {q:'#impsw', ic:'faces', nm:'Bank or vault',
    say:'Bank is every imprint you hold. Vault is what you have released, and its number is how many points.'},
-  {q:'#imp .ip-ctl', ic:'layers', nm:'Group by',
-   say:'Group the bank by body point, by charge, by saboteur, and more.'},
+  {q:'#imprail .ir-views', ic:'layers', nm:'View by',
+   say:'View the bank by story, hub, fetter, saboteur, and more.'},
   {q:'#imp .ip-cloud', ic:'pick', nm:'Imprints',
    say:'Each pill is one imprint. Press it to choose it for the release.'},
   {q:'#impinfo', ic:'insight', nm:'Detail',

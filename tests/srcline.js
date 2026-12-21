@@ -58,7 +58,8 @@ const BAD=[
  ['It sounds like Grandiosity.',17,'plan gap 11, and CQ spec NH2'],
  /* 11, claiming a feeling, memory or body: CQ spec Transparency X1 */
  ['I know how you feel.',11,'CQ spec X1'],
- ['I am so sorry this happened.',11,'CQ spec X1'],
+ /* 'I am so sorry this happened.' was held here by rule 11 (CQ spec X1). It is a plain condolence and the
+    owner's 21 December order is to start warm, so it moved to the WARM section below, where it passes. */
  ['I remember feeling that way too.',11,'plan, claiming a memory'],
  ['I get nervous before a crowd too.',11,'plan target 4, the line it must not be'],
  ['My heart goes out to you.',11,'plan, claiming a body'],
@@ -350,6 +351,70 @@ g('CR-04 · negotiated model claims cannot borrow fragmented or reported evidenc
  ok(ns(srcVetLine('You should call her.',recovery(['I should call her.']))).includes(5),'imperative never becomes an exemption');
  ok(!ns(srcVetLine(stance,ctxOf('My sister said I am afraid of heights.'))).includes(12),'existing non-negotiated substring behavior is deliberately unchanged');
 }
+
+g('WARM · 21 December, the owner’s order "start warm and friendly": the ten warm sample lines that were held, and what stays held');
+{/* TALKFIX_TECH.md section 3 measured 33 warm sample lines through the real check on origin/main: 23 passed and
+    these ten were held. Two of the ten are the plain "I'm sorry" and "rough day" the rules now let through (steps 1.4
+    and the weight words); the other eight are lines that claim a feeling, name one the person did not name, promise
+    or ask why, and they are held on purpose, so each is asserted held by the rule it is there for. */
+ const SAD='I feel really sad.';
+ const NOW_PASS=[
+  ['I’m sorry you’re feeling this way. What’s been going on?',SAD,'plain condolence, rule 11 no longer reads it'],
+  ['Sounds like a rough day. Want to tell me about it?','Work was a lot today. I’m tired.','a weight word in a "sounds like" frame'],
+  ['Oh, I’m sorry. What happened?',SAD,'the plain "I’m sorry" first'],
+  ['Sorry to hear that. What happened?',SAD,'sorry to hear'],
+  ['I’m so sorry. What happened?',SAD,'so sorry'],
+  ['I am so sorry this happened.',SAD,'the old CQ spec X1 bad line, a plain condolence now'],
+  ['That’s a rough day. What happened?','Work was a lot today. I’m tired.','a weight word, "that’s" frame'],
+  ['That sounds heavy. What happened?',SAD,'heavy'],
+  ['That sounds tough. Want to tell me about it?',SAD,'tough'],
+  ['That’s a lot. Want to tell me about it?',SAD,'a lot']];
+ NOW_PASS.forEach(([l,t,why])=>{const r=srcVetLine(l,ctxOf(t));
+  ok(r.ok,'now passes, '+why+': '+JSON.stringify(l)+' held by '+JSON.stringify(ns(r)));
+  const m=srcVetLine(l,ctxOf(t,{kind:'model'})); ok(m.ok,'and as a model line: '+JSON.stringify(l)+' held by '+JSON.stringify(ns(m)));});
+ const STAY_HELD=[
+  ['I’m glad you told me. What’s on your mind?',11,'claims a feeling of its own'],
+  ['I’m sorry, I feel it too.',11,'"I feel" is still a feeling of its own, the plain sorry beside it does not save it'],
+  ['I’m sorry. I know how you feel.',11,'a claimed understanding of the feeling'],
+  ['You’re not alone in this.',12,'a label on the person'],
+  ['You don’t have to carry it alone.',6,'names alone, which he did not say'],
+  ['That sounds lonely.',6,'names a feeling he did not name'],
+  ['Sadness can feel heavy.',6,'names sadness as a state'],
+  ['That’s too much. What happened?',6,'too much is read as a charge, not a weight word'],
+  ['That will pass.',14,'a promise'],
+  ['Why do you think you feel this way?',4,'asks why'],
+  ['Sad how? Tell me more.',1,'two sentences end on a statement, not the question']];
+ STAY_HELD.forEach(([l,n,why])=>{const r=srcVetLine(l,ctxOf(SAD));
+  ok(!r.ok&&ns(r).includes(n),'still held by rule '+n+', '+why+': '+JSON.stringify(l)+' gave '+JSON.stringify(ns(r)));});
+ /* a weight word never opens a feeling: the frame passes a weight, never a named feeling */
+ ok(!srcVetLine('That sounds like a lonely day.',ctxOf('Work was a lot today.')).ok,'a weight frame does not carry a feeling word: "a lonely day"');
+ /* the device's own warm fallbacks (ui/storyui.js SRC_WARM_ASK and SRC_WARM_HEARD, copied here word for word and
+    read off the page in tests/talkloop.js too) pass the check on a bare sad turn, so none is ever filtered out */
+ ['That sounds hard. What happened?','Oof. What’s going on?','I’m here. What happened?','That’s a lot. Want to tell me about it?',
+  'That sounds hard.','Oof.','I’m here.','That’s a lot.'].forEach(l=>
+  ok(srcVetLine(l,ctxOf(SAD)).ok,'the device fallback passes the check: '+JSON.stringify(l)));
+ /* the wrapper words: feel, felt, sound and seem frame a line back, the feeling word still has to be his */
+ const {srcClaimsVerdict,srcClaimsTrim}=E, T=['I’m really sad.'];
+ const sc={claimsRevision:'conversation-claims-1',turnId:'turn_wm01',evidence:['u']};
+ const J=(text,claims)=>({claimsRevision:'conversation-claims-1',turnId:'turn_wm01',text,claims});
+ const P=t=>({type:'personal',text:t,evidence:['u']});
+ ['You feel really sad.','You sound really sad.','You seem really sad.','You felt really sad.'].forEach(l=>
+  ok(srcClaimsVerdict(J(l,[P(l)]),sc,T)==='','the wrapper passes when the feeling is his: '+JSON.stringify(l)));
+ ['You feel really angry.','You sound really lonely.','You felt nothing.'].forEach(l=>
+  ok(srcClaimsVerdict(J(l,[P(l)]),sc,T)==='unsupported_claim','a feeling he did not name is still held under the wrapper: '+JSON.stringify(l)));
+ /* one bad sentence is dropped, not the reply */
+ const bad=J('You were furious with her. Oof. What happened?',[P('You were furious with her.')]);
+ ok(srcClaimsVerdict(bad,sc,T)==='unsupported_claim','known bad first: the whole-reply verdict still holds the reply');
+ const tr=srcClaimsTrim(bad,sc,T);
+ ok(tr.reason===''&&tr.text==='Oof. What happened?','the bad sentence goes and the good question stays: '+JSON.stringify(tr));
+ ok(srcVetLine(tr.text,ctxOf(T[0],{kind:'model'})).ok,'and what is left passes the model door: '+JSON.stringify(tr.text));
+ ok(srcClaimsTrim(J('You were furious with her.',[P('You were furious with her.')]),sc,T).reason==='unsupported_claim','nothing left, so the reply is held');
+ ok(srcClaimsTrim(J('Oof. What happened?',[P('You were furious with her.')]),sc,T).reason==='unsupported_claim','a claim whose span is not in the reply is not guessed at');
+ ok(srcClaimsTrim(J('Oof. What happened?',[{type:'personal',text:'x',evidence:['nope']}]),sc,T).reason==='invalid_schema','an uncited personal claim still holds the whole reply');
+ ok(srcClaimsTrim({claimsRevision:'conversation-claims-1',turnId:'other',text:'Oof.',claims:[]},sc,T).reason==='invalid_schema','another turn’s answer still holds the whole reply');
+ ok(srcClaimsTrim(J('Oof. What happened?',[]),sc,T).text==='Oof. What happened?','an honest reply is returned whole');
+ /* the safety line is untouched: it is read by srcLineSafeSay in the page, and the vet never softens a crisis hold */
+ ok(ns(srcVetLine('I’m sorry. You should stop.',ctxOf(SAD))).includes(5),'advice is still held beside a plain sorry (rule 5, told what to do)');}
 
 console.log('\n===== '+P+' passed, '+F+' failed =====');
 process.exit(F?1:0);

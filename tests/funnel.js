@@ -340,6 +340,45 @@ const SIZE = c => '"' + c.t + '" ' + c.w + 'x' + c.h
     ok(res.toapp, '@' + w + ': the results screen has no Create your account control');
     ok(res.text > 0, '@' + w + ': the results screen is empty');
 
+    /* A PERSON WHO HAS ONLY DONE THE QUIZ SEES A SCORE AND A SUMMARY, NOT THE
+       LAWS. Owner, 21 December: "a person doesn't see their own CQ laws. They
+       see their CQ as a score, and a summary of what it means. They don't get
+       the laws until they sign into the software." The results screen printed
+       the lowest law by name, a tile of all 21 laws by body point, and a table
+       of every law's raw and corrected answer, and the download carried both.
+       The check reads the result screen's whole text, hidden panel included
+       (textContent), for any law name the page itself holds in QSI, so a law
+       added later is gated the moment it lands. The names come off the page. */
+    const lawLeak = await page.evaluate(() => {
+      const t = document.getElementById('results').textContent;
+      const named = QSI.map(l => l.nm).filter(n => t.indexOf(n) !== -1);
+      return {
+        named: named, icons: document.querySelectorAll('#results .lawicon').length,
+        tableHead: /Laws? of (Integrity|Action)|Laws, by body point|Lowest right now/.test(t),
+        bare112: /(^|[^\d])112([^\d]|$)/.test(t),
+        invite: /create your account/i.test(t) && !!document.getElementById('toapp-record')
+      };
+    });
+    ok(lawLeak.named.length === 0, '@' + w + ': the results screen names law(s) a quiz-only person must not see: ' + lawLeak.named.slice(0, 3).join(', '));
+    ok(lawLeak.icons === 0, '@' + w + ': the results screen draws ' + lawLeak.icons + ' per-law icon(s)');
+    ok(!lawLeak.tableHead, '@' + w + ': the results screen still carries a law list or a lowest-law line');
+    ok(!lawLeak.bare112, '@' + w + ': the results screen states a bare 112');
+    ok(lawLeak.invite, '@' + w + ': the results screen has no invitation to create an account');
+    const dl = await page.evaluate(() => {
+      let got = null;
+      const orig = URL.createObjectURL, oc = HTMLAnchorElement.prototype.click;
+      /* the stub also swallows the anchor's own click, or the fake address is
+         navigated to and the page logs a blocked local resource */
+      URL.createObjectURL = b => { got = b; return 'blob:x'; };
+      HTMLAnchorElement.prototype.click = function () {};
+      document.getElementById('dl-json').click();
+      URL.createObjectURL = orig; HTMLAnchorElement.prototype.click = oc;
+      return got ? got.text() : Promise.resolve('{}');
+    });
+    const dlKeys = Object.keys(JSON.parse(dl));
+    ok(dlKeys.indexOf('lowestLaw') === -1 && dlKeys.indexOf('rawAnswers') === -1,
+      '@' + w + ': the quiz download still carries the per-law answers (' + dlKeys.filter(k => /lowestLaw|rawAnswers/.test(k)).join(', ') + ')');
+
     /* THE REAL ENGINE, NOT A SECOND COPY. The results screen\'s own math
        runs through the real engine.js (loaded as a <script> before this
        page\'s own), so a drift between V19\'s own duplicate astro/
