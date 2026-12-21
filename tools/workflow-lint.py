@@ -2374,10 +2374,54 @@ class Lint:
                 self.ok(str(u).startswith(ACTION_OWNERS),
                         'R7 %s uses %s, an action from outside actions/ and github/, which runs its own owner\'s code with this job\'s token.' % (where, u))
 
+    # R8, the trunk workflow, 21 December ----------------------------------
+    def r8_trunk(self, other_workflows):
+        """trunk-ship.yml deploys with deploy.yml's own secrets, so it is held to
+        deploy.yml's own lines: the same stage step, the same wrangler command,
+        secrets only in the ship job, a fast job that batches by cancelling, a
+        ship job that never is cancelled, and a push to main that is never forced."""
+        for path, t in other_workflows:
+            if not path.endswith('trunk-ship.yml'):
+                continue
+            w = 'R8 %s ' % path
+            on = triggers(t)
+            push = on.get('push') or {}
+            self.ok(set(on) == {'push'} and as_list(push.get('branches')) == ['trunk'] and 'paths' not in push and 'paths-ignore' not in push,
+                    w + 'must trigger on a push to trunk and nothing else (no pull_request, no paths filter); found %r.' % (sorted(on),))
+            jobs = t.get('jobs') or {}
+            fast, ship = jobs.get('fast') or {}, jobs.get('ship') or {}
+            self.ok(set(jobs) == {'fast', 'ship'}, w + 'must have exactly the jobs fast and ship; found %r.' % (sorted(jobs),))
+            fc, sc = fast.get('concurrency') or {}, ship.get('concurrency') or {}
+            self.ok(fc.get('group') == 'trunk-ship' and fc.get('cancel-in-progress') is True,
+                    w + 'the fast job must be in group trunk-ship with cancel-in-progress: true, which is the batch: ten pushes make one build.')
+            self.ok(sc.get('group') == 'pages-prod' and sc.get('cancel-in-progress') is False,
+                    w + 'the ship job must be in group pages-prod with cancel-in-progress: false. A deploy that has started is never cancelled.')
+            self.ok(needs_of(ship) == ['fast'], w + 'ship must need exactly fast.')
+            self.ok('secrets.' not in json.dumps(fast) and 'secrets.' in json.dumps(ship),
+                    w + 'secrets belong to the ship job only.')
+            self.ok('continue-on-error' not in json.dumps(t), w + 'continue-on-error is refused, as in deploy.yml.')
+            runs = lambda job: [str(x.get('run', '')) for x in steps_of(job)]
+            self.ok(any('node tests/trunksmoke.js' in r for r in runs(fast)) and any('tools/floors.js trunksmoke' in r for r in runs(fast)),
+                    w + 'the fast job must run tests/trunksmoke.js and its floor.')
+            self.ok(any('tools/workflow-lint.py' in r for r in runs(fast)) and any('tools/products.js' in r for r in runs(fast)),
+                    w + 'the fast job must run the workflow lint and tools/products.js.')
+            stage = [r for r in runs(fast) if 'rm -rf deploy' in r]
+            lines = [l.strip() for r in stage for l in r.split('\n') if l.strip() and not l.strip().startswith('#')]
+            self.ok(len(stage) == 1 and all(l in lines for l in STAGE_LINES),
+                    w + 'the fast job must have one staging step with every line of deploy.yml\'s STAGE_LINES.')
+            deploy = [r.strip() for r in runs(ship) if 'wrangler pages deploy' in r]
+            self.ok(deploy == [DEPLOY_CMD], w + 'the ship job\'s deploy command must be exactly: %s' % DEPLOY_CMD)
+            pushes = [l for r in runs(ship) for l in r.split('\n') if 'git push' in l]
+            self.ok(pushes and not any(re.search(r'--force|--force-with-lease|\s-f\b|\s\+\S', l) for l in pushes),
+                    w + 'ship must push with a plain git push, never forced.')
+            self.ok(any('refs/heads/main' in l for l in pushes), w + 'ship must move main to the shipped sha, so main equals live.')
+            self.ok(any('name=gates-pass' in r for r in runs(ship)), w + 'ship must report a check run named gates-pass before it moves main.')
+
     def run(self, other_workflows=()):
         gone = [t for t in ('bash', 'git', 'jq') if not shutil.which(t)]
         self.ok(not gone, 'R4 %s not on PATH, so the scripts that decide what is published cannot be run here; every R4 line below is unproven until it is.' % ', '.join(gone))
         self.r1_triggers(other_workflows)
+        self.r8_trunk(other_workflows)
         self.r2_conditions()
         self.r2_pass_step()
         self.r2_fast()

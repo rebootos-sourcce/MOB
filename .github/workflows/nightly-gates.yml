@@ -1,7 +1,7 @@
 name: nightly-gates
 # The Actions list shows which kind of night each run was.
 run-name: >-
-  ${{ (github.event.schedule == '41 10 * * 0' || inputs.flake_hunt) && 'nightly-gates, flake hunt, every gate seven times' || 'nightly-gates, full regression, every gate once' }}
+  ${{ (github.event.schedule == '0 8 * * 0' || inputs.flake_hunt) && 'nightly-gates, flake hunt, every gate seven times' || 'nightly-gates, full regression, every gate once' }}
 # THE FULL REGRESSION, EVERY NIGHT, ON MAIN. 2 December, his words: "we'll
 # add the functional JS for nightly builds, but not for day building. I don't
 # care if it's get built overnight because I'll sleep for hours and it'll be
@@ -57,14 +57,16 @@ run-name: >-
 # off at six hours, GitHub's own ceiling, and seven runs of it may not fit.
 on:
   schedule:
-    # 10:41 UTC, 02:41 in San Diego in winter, outside the busy hours and off
-    # the top of the hour, when scheduled runs are most often delayed. The
-    # longest leg, functional, ran 43 and 44 minutes on 2 December, so the
-    # table is on the run page before five in the morning there.
-    - cron: '41 10 * * 1-6'
+    # MIDNIGHT PACIFIC, 21 December, rulings 307 and 309: the day ships, the
+    # full QA runs at midnight, on TRUNK's head (the first job checks it out).
+    # 08:00 UTC is midnight in winter; Actions has no CRON_TZ, so from the
+    # March clock change this is 01:00 Pacific until the line is moved to
+    # 07:00. The longest leg, functional, ran about 44 minutes, so the table
+    # is on the run page before 1 a.m. plus an hour.
+    - cron: '0 8 * * 1-6'
     # the same time UTC Sunday, the flake hunt. The legs job tells the two
     # apart by this exact string, so change both together.
-    - cron: '41 10 * * 0'
+    - cron: '0 8 * * 0'
   # by hand from the Actions tab, on any branch, without waiting for night
   workflow_dispatch:
     inputs:
@@ -100,6 +102,20 @@ jobs:
       # No ref: a scheduled run checks out main, the default branch, and a run
       # by hand checks out the branch it was started on.
       - uses: actions/checkout@v4
+      # TRUNK'S HEAD, 21 December. A scheduled run checks out main, which
+      # equals live, and trunk can be ahead of it (a build waiting to ship, or
+      # a ship that went red). The night tests the newest work, so on a
+      # schedule it moves to trunk's head when trunk exists. By hand, the
+      # branch picked is the branch tested, as before.
+      - name: a scheduled night tests trunk's head
+        if: github.event_name == 'schedule'
+        run: |
+          if git fetch --quiet --depth 1 origin trunk; then
+            git checkout --quiet --detach FETCH_HEAD
+            echo "testing trunk's head $(git rev-parse HEAD)"
+          else
+            echo "::notice::there is no trunk branch yet, so this night tests main"
+          fi
       # The first job resolves the ref once. Every leg must test these exact
       # bytes, even if another commit lands while the matrix runs.
       - name: pin the revision used by every gate
@@ -113,7 +129,7 @@ jobs:
           FIRED: ${{ github.event.schedule }}
           HUNT: ${{ inputs.flake_hunt }}
         run: |
-          if [ "$FIRED" = '41 10 * * 0' ] || [ "$HUNT" = true ]; then
+          if [ "$FIRED" = '0 8 * * 0' ] || [ "$HUNT" = true ]; then
             echo "the flake hunt: every gate three times alone, then four at once"
             { echo "mode=hunt"; echo "solo=3"; echo "parallel=4"; } >> "$GITHUB_OUTPUT"
           else

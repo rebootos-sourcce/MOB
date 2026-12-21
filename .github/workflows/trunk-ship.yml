@@ -1,0 +1,294 @@
+name: trunk-ship
+# TRUNK: BUILDERS PUSH, THE FAST JOB SMOKES IT, LIVE UPDATES, MAIN FOLLOWS.
+# 21 December, the owner: "If I had 10 engineers all lined up... they would
+# submit their builds to Perforce, Perforce would grab that build and generate
+# an output... build a block, test a block, build a block, test a block. It's
+# too slow." And, rulings 307 and 309: no QA rounds in the day; the functional
+# JS and the full QA run at midnight. The day is for shipping to atuned.world.
+# docs/TRUNK.md is the how-to and carries the before and after numbers.
+#
+# THE SHAPE
+#   fast   builds from source, the products check, the workflow lint, and
+#          tests/trunksmoke.js (boot, main menu, every top tab, two widths).
+#          Target under five minutes; the run page prints the real figure.
+#   ship   deploys exactly the build fast made, to the same Cloudflare Pages
+#          project with the same secrets deploy.yml uses, reads production
+#          back, then moves main to the shipped sha, so main equals live.
+#
+# BATCHING. The fast job's concurrency group cancels the run it replaces, so
+# ten pushes in ten minutes make one build of the newest head. Only fast is
+# cancelled. A deploy that has started is never cancelled: ship has its own
+# group, pages-prod, the one deploy.yml uses, and publishes only while its
+# commit is still the tip of trunk; otherwise the newer run ships.
+#
+# GENERATED FILES. If the build differs from the committed copies, ship commits
+# the regenerated files to trunk as "[regen]" in this run, before the deploy, so
+# no builder ever resolves a generated-file conflict. A push by GITHUB_TOKEN
+# starts no workflow, so that commit cannot loop; the "[regen]" guard on fast
+# is for a person pushing one by hand.
+#
+# MAIN. GITHUB_TOKEN pushes start no deploy.yml run either, which is why the
+# deploy is done here and not left to main's push trigger. Branch protection
+# on main requires gates-pass, so ship reports a check run named gates-pass on
+# the shipped commit (fast green and production read back are what it says),
+# then fast-forwards main to it. Never forced. If GitHub refuses, the job goes
+# red AFTER the site is live and says why: docs/TRUNK.md, "If main refuses".
+#
+# NEVER pull_request_target. Secrets are used by the ship job only, which runs
+# on pushes to trunk, never on code from a pull request. tools/workflow-lint.py
+# holds this file to that, and holds ship's stage and deploy lines equal to
+# deploy.yml's.
+#
+# ROLLBACK is deploy.yml's, unchanged: run it by hand on main with rollback_ref
+# set to a sha that was live. The next push to trunk ships over it.
+on:
+  push:
+    branches: [trunk]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  FUNNEL_PAGES: atuned-funnel atuned-quiz atuned-about atuned-buy atuned-faq atuned-product privacy terms consumer-health-data
+
+jobs:
+  fast:
+    # a hand pushed "[regen]" commit is already built; a skipped job takes no group
+    if: ${{ !contains(github.event.head_commit.message, '[regen]') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    concurrency:
+      group: trunk-ship
+      cancel-in-progress: true
+    outputs:
+      drift: ${{ steps.products.outputs.drift }}
+    steps:
+      - name: clock
+        run: echo "T0=$(date +%s)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: install typescript, zopfli and PyYAML
+        run: |
+          npm install --no-audit --no-fund --no-save typescript@5.9.3
+          python3 -m pip install --disable-pip-version-check --no-input --quiet pyyaml==6.0.2 zopfli==0.4.3
+      # The browser install and the build run side by side: neither needs the other.
+      - name: build all products, and install playwright's chromium beside it
+        run: |
+          npm install -g --no-audit --no-fund playwright@1.56.1
+          ( npx playwright install --with-deps chromium > "$RUNNER_TEMP/chromium.log" 2>&1; echo $? > "$RUNNER_TEMP/chromium.rc" ) &
+          ./atuned_src/BUILD-engine.sh && ./atuned_src/BUILD.sh && ./funnel/BUILD-single.sh
+          wait
+          if [ "$(cat "$RUNNER_TEMP/chromium.rc")" != 0 ]; then cat "$RUNNER_TEMP/chromium.log"; echo "FAIL the chromium install failed"; exit 1; fi
+          root="$(npm root -g)"
+          chrome="$(NODE_PATH="$root" node -e "console.log(require('playwright').chromium.executablePath())")"
+          test -x "$chrome" || { echo "playwright's chromium is not at '$chrome'"; exit 1; }
+          echo "NODE_PATH=$root" >> "$GITHUB_ENV"
+          echo "CHROME=$chrome" >> "$GITHUB_ENV"
+      - name: the funnel actually built
+        run: |
+          test -n "$FUNNEL_PAGES" || { echo "FUNNEL_PAGES is empty, so there is nothing to check"; exit 1; }
+          for f in $FUNNEL_PAGES; do
+            test -s "funnel/dist/$f.html" || { echo "funnel/dist/$f.html missing or empty"; exit 1; }
+          done
+      # Drift is not a failure here: the ship job commits the regenerated files.
+      # It is a failure when the rebuilt files still do not pass products.js,
+      # which means the source itself does not build to its products.
+      - name: committed products match the build, or the regenerated ones do
+        id: products
+        run: |
+          if node tools/products.js; then
+            echo "drift=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "the committed products drifted from the build; checking the regenerated files pass"
+          git config user.name  'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- engine.js source.html atuned-packed.html funnel/tokens.css funnel/dist
+          git diff --cached --quiet && { echo "FAIL products.js is red and the build changed no generated file; the source does not build to the committed products"; exit 1; }
+          git commit -q -m "Regenerate build products from source [regen]"
+          node tools/products.js
+          tar cf "$RUNNER_TEMP/generated.tar" engine.js source.html atuned-packed.html funnel/tokens.css funnel/dist
+          mkdir -p generated && mv "$RUNNER_TEMP/generated.tar" generated/
+          echo "drift=true" >> "$GITHUB_OUTPUT"
+      - name: workflow lint, deploy.yml and this file held to their shape
+        run: python3 tools/workflow-lint.py
+      - name: trunk smoke, boot, main menu and every top tab at 1920x1080 and 390x844
+        run: node tests/trunksmoke.js 2>&1 | tee "$RUNNER_TEMP/trunksmoke.log"
+      - name: trunk smoke floor
+        run: mkdir -p "$RUNNER_TEMP/gates" && cp "$RUNNER_TEMP/trunksmoke.log" "$RUNNER_TEMP/gates/trunksmoke.log" && node tools/floors.js trunksmoke
+      # Staged exactly as deploy.yml's "stage the site" step does; the lint holds the two equal.
+      - name: stage the site
+        run: |
+          rm -rf deploy && mkdir deploy
+          cp funnel/dist/atuned-funnel.html deploy/
+          cp funnel/dist/atuned-quiz.html deploy/
+          cp funnel/dist/atuned-about.html deploy/
+          cp funnel/dist/atuned-buy.html deploy/
+          cp funnel/dist/atuned-faq.html deploy/
+          cp funnel/dist/atuned-product.html deploy/
+          cp funnel/dist/privacy.html deploy/
+          cp funnel/dist/terms.html deploy/
+          cp funnel/dist/consumer-health-data.html deploy/
+          cp atuned-slim.html deploy/atuned.html
+          cp funnel/dist/atuned-funnel.html deploy/index.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trunk-site
+          path: deploy/
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        if: steps.products.outputs.drift == 'true'
+        with:
+          name: trunk-generated
+          path: generated/generated.tar
+          retention-days: 3
+      - name: how long the fast job took
+        if: always()
+        run: |
+          s=$(( $(date +%s) - T0 ))
+          echo "fast job: ${s}s (target under 300s)" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$s" -gt 300 ]; then echo "::warning::the fast job took ${s}s, over the five minute target. Move the slowest step to nightly-gates."; fi
+
+  ship:
+    needs: [fast]
+    if: ${{ needs.fast.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    # the same group deploy.yml's deploy job uses: one publish at a time, never cancelled
+    concurrency:
+      group: pages-prod
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      checks: write
+    env:
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: the Cloudflare secrets are set
+        run: |
+          missing=""
+          if [ -z "$CF_TOKEN" ]; then missing=" CLOUDFLARE_API_TOKEN"; fi
+          if [ -z "$CF_ACCOUNT" ]; then missing="$missing CLOUDFLARE_ACCOUNT_ID"; fi
+          if [ -n "$missing" ]; then
+            echo "FAIL a repository secret is not set:$missing. atuned.world cannot be published without it."
+            exit 1
+          fi
+      # Publish only while this commit is still the tip of trunk; a newer push
+      # has its own run, and its fast job is already on its way.
+      - name: this commit is still the tip of trunk
+        id: order
+        run: |
+          tip="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/trunk" --jq .object.sha)" || { echo "FAIL the tip of trunk could not be read"; exit 1; }
+          if [ "$tip" = "$GITHUB_SHA" ]; then
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "a newer commit is on trunk ($tip), its own run ships. This run: $GITHUB_SHA." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.order.outputs.go == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.order.outputs.go == 'true'
+        with: { node-version: '22' }
+      - uses: actions/download-artifact@v4
+        if: steps.order.outputs.go == 'true'
+        with:
+          name: trunk-site
+          path: deploy
+      - uses: actions/download-artifact@v4
+        if: steps.order.outputs.go == 'true' && needs.fast.outputs.drift == 'true'
+        with:
+          name: trunk-generated
+          path: generated
+      # The regenerated files go onto trunk before the deploy, so what is live
+      # is a commit that exists. A rejected push means a builder pushed in the
+      # meantime: this run stops and theirs ships.
+      - name: commit the regenerated files to trunk
+        id: regen
+        if: steps.order.outputs.go == 'true' && needs.fast.outputs.drift == 'true'
+        run: |
+          tar xf generated/generated.tar
+          git config user.name  'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- engine.js source.html atuned-packed.html funnel/tokens.css funnel/dist
+          git commit -q -m "Regenerate build products from source [regen]"
+          node tools/products.js
+          git push origin HEAD:refs/heads/trunk || { echo "FAIL trunk moved while this run built, so the regenerated commit was refused. The newer push ships."; echo "go=false" >> "$GITHUB_OUTPUT"; exit 0; }
+          echo "go=true" >> "$GITHUB_OUTPUT"
+      - name: the commit to publish
+        id: sha
+        if: steps.order.outputs.go == 'true' && steps.regen.outputs.go != 'false'
+        run: |
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "publish=true" >> "$GITHUB_OUTPUT"
+      # The status page is drawn here, because it names the commit it ships.
+      - name: draw the status page
+        if: steps.sha.outputs.publish == 'true'
+        run: |
+          printf '/status\n  Cache-Control: no-store, must-revalidate\n/status.html\n  Cache-Control: no-store, must-revalidate\n' > deploy/_headers
+          if [ ! -f tools/status-page.js ] || [ ! -f boards/status.json ]; then
+            echo "::notice::This commit has no status page to draw."
+            exit 0
+          fi
+          if ! node tools/status-page.js --in boards/status.json --out deploy/status.html --build "$(git rev-parse HEAD)" --when "$(date -u +%Y-%m-%dT%H:%M:%SZ)"; then
+            rm -f deploy/status.html
+            echo "::warning::tools/status-page.js refused boards/status.json, so /status is not published by this run. The site itself publishes."
+          fi
+      - name: install wrangler
+        if: steps.sha.outputs.publish == 'true'
+        run: npm install --no-audit --no-fund wrangler@4.151.1
+      - name: deploy to Cloudflare Pages
+        if: steps.sha.outputs.publish == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler pages deploy deploy --project-name=atuned --branch=main --commit-dirty=true
+      - name: Cloudflare serves this commit in production
+        if: steps.sha.outputs.publish == 'true'
+        run: |
+          published="$(git rev-parse HEAD)"
+          for try in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            body="$(curl -sS --fail-with-body -H "Authorization: Bearer $CF_TOKEN" \
+              "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/pages/projects/atuned/deployments?env=production&per_page=25&page=1")" || body=""
+            newest="$(jq -r '[.result[]? | select(.environment == "production")] | max_by(.created_on) // empty | [(.deployment_trigger.metadata.commit_hash // "-"), (.latest_stage.name // "-"), (.latest_stage.status // "-"), (.id // "-"), (.url // "-")] | join(" ")' <<< "$body" 2>/dev/null)" || newest=""
+            read -r commit stage status id url <<< "$newest"
+            if [ "$commit" = "$published" ] && [ "$stage" = deploy ] && [ "$status" = success ]; then
+              echo "production is commit $published: Cloudflare deployment $id, $url" | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            echo "read $try: the newest production deployment reads ${newest:-nothing}; waiting for commit $published"
+            if [ "$try" -lt 12 ]; then sleep 10; fi
+          done
+          echo "FAIL after about two minutes production is not commit $published with its last stage deploy: success. Last read: ${newest:-nothing}"
+          exit 1
+      # MAIN FOLLOWS LIVE. The check run is what branch protection's required
+      # gates-pass reads; it is posted only after fast was green and production
+      # was read back. Never forced: if main has commits trunk lacks, or
+      # GitHub's rules refuse the push, this goes red with the reason.
+      - name: report gates-pass on the shipped commit, then move main to it
+        if: steps.sha.outputs.publish == 'true'
+        env:
+          SHIPPED: ${{ steps.sha.outputs.sha }}
+        run: |
+          run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          gh api -X POST "repos/$GITHUB_REPOSITORY/check-runs" \
+            -f name=gates-pass -f head_sha="$SHIPPED" -f status=completed -f conclusion=success \
+            -f "output[title]=trunk fast job green, build live" \
+            -f "output[summary]=The trunk fast job passed (build, products, lint, trunk smoke) and Cloudflare serves this commit. $run" \
+            > /dev/null || { echo "FAIL the gates-pass check run could not be created on $SHIPPED. The site is live."; exit 1; }
+          status="$(gh api "repos/$GITHUB_REPOSITORY/compare/main...$SHIPPED" --jq .status)" || status=unknown
+          case "$status" in
+            ahead|identical) ;;
+            *) echo "FAIL the site is live at $SHIPPED but main was not moved: compare reads '$status', so main has commits trunk lacks. Merge origin/main into trunk (tools/merge-main.sh origin/main) and push trunk; the next run moves main."; exit 1 ;;
+          esac
+          git push origin "$SHIPPED:refs/heads/main" || { echo "FAIL the site is live at $SHIPPED but GitHub refused the push to main. See docs/TRUNK.md, If main refuses."; exit 1; }
+          echo "main is now $SHIPPED, which is live" | tee -a "$GITHUB_STEP_SUMMARY"
