@@ -385,6 +385,9 @@ jobs:
       # The owner's #mvpa route: full access only on the server's owner:true.
       - name: owner route, strangers get nothing
         run: node tests/mvpa.js 2>&1 | tee "$RUNNER_TEMP/gates/mvpa.log"
+      # Every line the quiz says passes the Source AI line check (engine/data/quizcq.js).
+      - name: quiz lines through the line check
+        run: node tests/quizcq.js --self-test 2>&1 | tee "$RUNNER_TEMP/gates/quizcq.log"
       # THE CAPTURE MODULE'S FIRST SLICE, 4 December: one sentence committed,
       # released, receipted and read back as this week's Timeline value, with
       # the release receipt (one per run id, its own store key, read fresh on
@@ -466,7 +469,7 @@ jobs:
       # A gate that lost its tests still exits 0. The floors are in
       # tests/floors.json and are raised on purpose, never lowered to get green.
       - name: floors
-        run: node tools/floors.js --self-test && node tools/floors.js engine funnel-package plan-selfgrant mvpa anatomy records relflagship quick-release-plan quick-release-response quick-release-lifecycle quick-release-native-safety capture srcline srcmodel srctalk2 torusaura chordfunc
+        run: node tools/floors.js --self-test && node tools/floors.js engine funnel-package plan-selfgrant mvpa quizcq anatomy records relflagship quick-release-plan quick-release-response quick-release-lifecycle quick-release-native-safety capture srcline srcmodel srctalk2 torusaura chordfunc
 
   # The required browser gates, one job each, in parallel, each on its own
   # runner with the chromium that playwright 1.56.1 installs. CHROME carries
