@@ -48,7 +48,7 @@ ok('native fixture record untouched',JSON.stringify(profile)===before);
    false block. Synthetic text only; nothing is stored.
    ============================================================ */
 const get=(t,nm,e)=>{const s0=t.indexOf('function '+nm+'('),i=t.indexOf(e,s0);if(s0<0||i<0)throw Error(nm);return t.slice(s0,i+e.length);};
-const snips=[release.match(/var CHAN=\[[^\n]+;/)[0],release.match(/var REL_DOSES=\[[^\n]+;/)[0],get(release,'relPassAt',':at;}'),
+const snips=[release.match(/var CHAN=\[[^\n]+;/)[0],release.match(/var REL_DOSES=\[[^\n]+;/)[0],get(release,'relPassAt',':at;}'),get(release,'relDoseFor','/k)));}'),get(release,'relDoseOk','===dose;});}'),
  release.match(/var REL_ENTRY=\[[^\n]+;/)[0],release.match(/var REL_KNOW=[^\n]+;/)[0],
  release.match(/var REL_KNOW_PRE=[^\n]+;/)[0],release.match(/var REF_ENTRY=[^\n]+;/)[0],
  release.match(/var REL_THAT=[^\n]+;/)[0],get(release,'relOpp',"||'';}"),
