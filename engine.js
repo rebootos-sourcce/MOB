@@ -8247,7 +8247,7 @@ const CARD_STEP=[
 const CARD_BY={}; CARDSET.forEach(function(c){if(c.ax)CARD_BY[c.ax]=c;});
 const AXC_BY={}; AXCARD.forEach(function(c){if(c.ax)AXC_BY[c.ax]=c;});
 /* what the mark on a composed card says on hover and tap, one sentence */
-const AXC_AI_TIP='Source AI wrote this card. The book has not set this axis yet, and its words replace these when it does.';
+const AXC_AI_TIP='SeaQ wrote this card. The book has not set this axis yet, and its words replace these when it does.';
 /* the two the engine has no axis for, kept reachable by their own name */
 const AXC_UN=AXCARD.filter(function(c){return !c.ax;});
 
@@ -8530,7 +8530,7 @@ const C3_SHORT={
     'welcome',{s:'breathing freely',w:'breathing'},{s:'home in my body',w:'home'},
     'connected',{s:'cared for',w:'cared'},'loved','received','steady']};
 /* what the mark on a generated line says on hover and tap */
-const C3_GEN_TIP='Source AI wrote this line from the card\'s own rules. Lines without the mark are printed on the card.';
+const C3_GEN_TIP='SeaQ wrote this line from the card\'s own rules. Lines without the mark are printed on the card.';
 /* THE GENERATOR'S VERSION, 4 December, the Release flagship (R2.1). The
    words at a key moved twice under keys that did not move (c393e8f1, the
    Surprise card; b4ce1623), so a mark kept as a key alone came back with
@@ -8613,7 +8613,7 @@ function c3Gen(n,cd,pole,i){
  var tru=P.t?P.t.s+'.'
   :C3_TFRAME[pole][(bi+P.r)%4].replace('#',e.s)+'. My '+body+' '+(C3_EASE[body]||'settles')+'.';
  return {rel:C3_STEM+mod+e.s+' in my '+body+' '+trig+', '+id[h%id.length]+'.',
-  tru:C3_TRUTH+tru, track:null, src:'Source AI, from the '+cd.nm, split:true,
+  tru:C3_TRUTH+tru, track:null, src:'SeaQ, from the '+cd.nm, split:true,
   ai:true, gen:true, aitip:C3_GEN_TIP};}
 
 /* THE LINE AT AN ADDRESS, for one pole, at one position. A printed card
@@ -9091,8 +9091,8 @@ const QR_CUE={
  anger:['stuck'],
  unworthiness:['not good enough']};
 /* what the mark says on hover and tap, one sentence each */
-const QR_GEN_TIP='Source AI wrote this line from the Quick Release rules. Lines without the mark are from the Quick Release set.';
-const QR_GEN_TIP_YOU='Source AI wrote this line from the Quick Release rules, around words you typed.';
+const QR_GEN_TIP='SeaQ wrote this line from the Quick Release rules. Lines without the mark are from the Quick Release set.';
+const QR_GEN_TIP_YOU='SeaQ wrote this line from the Quick Release rules, around words you typed.';
 /* ============================================================
    THE THREE BLOCKS STACKED UNDER THE 63. FIRST DRAFT, AND MARKED SO.
    Round PP, his words: "Intake, I asked for the Jungian archetypes. And we
@@ -10011,7 +10011,7 @@ var UNPACK_BASE={
     on a surface to move. "Source AI" is not an older internal name, it is his
     own name for the voice and the mark (srcMark, ui/storyui.js), and renaming
     it would be a ruling of his, not a display sweep. */
- 'seekq':'SeekQ is how Source AI reads you, saying only what your own words back up and never bringing back a guess you said no to.',
+ 'seekq':'SeekQ is how SeaQ reads you, saying only what your own words back up and never bringing back a guess you said no to.',
  /* UP AND DOWN ON THE RELEASE, 1 December. The caption under the release's
     row said these two in print; he struck it, so they are reached here, on
     hover and tap, beside CQ and DQ, which already were. */
@@ -10247,7 +10247,7 @@ var UNPACK_BASE={
  /* THE TALK TEST PANEL, 18 December (ui/talktest.js): three fixed sentences
     sent to the written reply model, each with one more layer on, so a fault
     can be pinned to the layer that adds it. The tt family is its result rows. */
- 'talk test':'Talk test sends one fixed sentence to the model behind Source AI and plays the answer, so you can hear it is working.',
+ 'talk test':'Talk test sends one fixed sentence to the model behind SeaQ and plays the answer, so you can hear it is working.',
  'plain model':'Plain model asks the model hello, can you hear me, with no rules and no checks around it.',
  'with rules':'With rules asks the same hello under the safety rules alone, with no claims check.',
  'full route':'Full route sends I feel tight in my chest when she goes quiet through the same path Talk uses, every check on.',
@@ -23591,9 +23591,9 @@ function insParasOther(sel,o){
  var ln=insLineFor(sel);
  if(ln&&insOk(ln.t)){
   cl1.push(insClause(insBook('The record says: ',ln.t,[ln.src],'',sel.kind==='seat'),1));}
- var cl2=[insClause(insSeg('Nothing in your entries is linked to this yet. Source AI has no longer reading of it so far.',['gap:'+sel.kind],'gap'),0)];
+ var cl2=[insClause(insSeg('Nothing in your entries is linked to this yet. SeaQ has no longer reading of it so far.',['gap:'+sel.kind],'gap'),0)];
  var cl3=[insClause(insRouteTo(null),0),insClause(insDoorSeg(),0)];
- var cl4=[insClause(insSeg('Source AI has no reading yet of what this one is built from.',['gap:'+sel.kind],'gap'),0)];
+ var cl4=[insClause(insSeg('SeaQ has no reading yet of what this one is built from.',['gap:'+sel.kind],'gap'),0)];
  return insFour(cl1,cl2,cl3,cl4);}
 
 /* ---------- the shared pieces of the readers below ---------- */
@@ -39999,7 +39999,7 @@ function srcModelFail(r){
    unsaved notice that went with both. The owner: "They don't get even an
    option." tests/srcmodel.js holds that none of them comes back. */
 var SRC_MODEL_SAY={
- cap:'This month’s written replies are used up. Source AI answers from this device until the month turns.',
+ cap:'This month’s written replies are used up. SeaQ answers from this device until the month turns.',
  /* WHY IT DID NOT ARRIVE, 18 December. One line, 'The written reply did not
     arrive', stood for a reply that ran past the wait, a server that refused
     the model's answer and a page with no connection, and the tally counted a
@@ -40012,8 +40012,8 @@ var SRC_MODEL_SAY={
  offline:'The server could not be reached, so this reply is from this device.',
  held:'A written reply failed the line check. This reply is from this device.',
  /* "until you choose again" came off with the switch it pointed at */
- provider:'The reply provider changed. Source AI is answering from this device.',
- off:'Written replies are switched off on the server. Source AI answers from this device.'
+ provider:'The reply provider changed. SeaQ is answering from this device.',
+ off:'Written replies are switched off on the server. SeaQ answers from this device.'
 };
 
 /* exported through engine/export.js, which loads after this file and assigns
@@ -47694,6 +47694,24 @@ function bandStack(res,level){
  var io=idx.map(function(k){return {k:k, share:s.share[k], t:T*s.share[k]};});
  return {shares:s, T:T, insideOut:io, paintOrder:io.slice().reverse()};}
 
+/* THE TORUS FROM THE SAME SEAT STATE, Avatar R14 item TR1. The aura bands and
+   the torus are generated from the one reading: the seat power that already
+   shapes the torus (torusField's s[k] = g x (.35 + .65 x ig)) sets how far the
+   return wall of the loop swings out at that seat, R14's (.90 + .10 x power), and
+   the seat's share of openness (bandShares) sets how bright its tracers burn,
+   R14's (.14 + .48 x share). A separate function, so torusField and its
+   formulas are as they were. A seat with no share (no data) has no tracer
+   (null), never 0.5 and never 0. There is no left and right in the data, so
+   nothing here is lopsided. tor is torusField's result, sh is bandShares'. */
+function torusSeatMod(tor,sh){
+ var ret=[], tr=[], k, p, s;
+ for(k=0;k<7;k++){
+  p=tor&&typeof tor.s[k]==='number'?clamp(tor.s[k],0,1):null;
+  ret[k]=p===null?1:.90+.10*p;
+  s=sh&&sh.share?sh.share[k]:null;
+  tr[k]=typeof s==='number'&&isFinite(s)?.14+.48*s:null;}
+ return {ret:ret, tracer:tr};}
+
 /* THE STAGE READ. The Avatar's centre stage asks one function for everything it
    draws, and this is it: chordOf, auricField, torusField (through chordOf),
    charLit and addrField, folded into one object and nothing else. Added 21
@@ -47818,7 +47836,7 @@ if(typeof module!=='undefined'&&module.exports){
     conflict. auricField is named here too, for the gate; the two assigns
     write the same function. */
  Object.assign(module.exports,{torusField:torusField, torusIntensity:torusIntensity, torusShapeAt:torusShapeAt,
-  torusRadiusAt:torusRadiusAt, auricField:auricField, auraAt:auraAt, chordOf:chordOf,
+  torusRadiusAt:torusRadiusAt, torusSeatMod:torusSeatMod, auricField:auricField, auraAt:auraAt, chordOf:chordOf,
   CHAR_SEAT_Y:CHAR_SEAT_Y, CHAR_POLE_FEET:CHAR_POLE_FEET, CHAR_POLE_CROWN:CHAR_POLE_CROWN,
   TORUS_BLOCK:TORUS_BLOCK, TORUS_IG0:TORUS_IG0, TORUS_EPS:TORUS_EPS, TORUS_RHO:TORUS_RHO,
   TORUS_REACH_FLOOR:TORUS_REACH_FLOOR, TORUS_V_FLOOR:TORUS_V_FLOOR, TORUS_PULL:TORUS_PULL,
@@ -49425,10 +49443,6 @@ function archSeedApply(p,vals){
   .sort(function(a,b){return vals[b]-vals[a];})
   .slice(0,4);
  p.soul.arcs=order;
- /* the names saved beside the pick win over its indices when the record loads
-    (soulByName, engine/schema.js), so a record that already carries them kept
-    its old pick and the self report moved nothing. The names follow the pick. */
- if(Array.isArray(p.soul.arcNm))p.soul.arcNm=order.map(function(i){return (ARCH[i]&&ARCH[i].nm)||null;});
  p.archSeed={at:new Date().toISOString(), vals:vals.slice(), order:order.slice()};
  return p.archSeed;}
 
@@ -49439,8 +49453,7 @@ function archSeedApply(p,vals){
    show only and is not written. */
 function archSeedClear(p){
  if(!p||(typeof showOnly==='function'&&showOnly(p)))return p;
- if(p.archSeed&&p.soul&&archSeedEmpty(p)){p.soul.arcs=[0,1];
-  if(Array.isArray(p.soul.arcNm))p.soul.arcNm=[0,1].map(function(i){return (ARCH[i]&&ARCH[i].nm)||null;});}
+ if(p.archSeed&&p.soul&&archSeedEmpty(p))p.soul.arcs=[0,1];
  if(p)p.archSeed=null;
  return p;}
 

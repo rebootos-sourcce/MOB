@@ -1120,7 +1120,7 @@ function stRender(){
      it every frame and can never be a render behind. Speaking needs
      nothing here: SrcFace.voice already follows the audio element. */
   if(window.SrcFace&&typeof SrcFace.listen==='function') SrcFace.listen(function(){ return !!ST_LISTEN; });
-  glow.setAttribute('aria-label',ST_LISTEN?'Listening. Press to stop talking to Source AI.':'Press to talk to Source AI.');
+  glow.setAttribute('aria-label',ST_LISTEN?'Listening. Press to stop talking to SeaQ.':'Press to talk to SeaQ.');
   glow.onclick=function(){ stMic(); };
   glow.onkeydown=function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); stMic(); } };}
  /* THE TALK BUTTON, 21 December, rules 177, 187 and 319 (comp cq_cq_F_sofia, round 11). His words: "Where's
@@ -1131,7 +1131,7 @@ function stRender(){
  var tk=document.getElementById('strtalk');
  if(tk){
   tk.classList.toggle('on',ST_LISTEN); tk.setAttribute('aria-pressed',ST_LISTEN?'true':'false');
-  tk.setAttribute('aria-label',ST_LISTEN?'Talking. Tap to stop talking to Source AI.':'Talk to Source AI');
+  tk.setAttribute('aria-label',ST_LISTEN?'Talking. Tap to stop talking to SeaQ.':'Talk to SeaQ');
   tk.onclick=function(){ stMic(); }; }
  var ty=document.getElementById('sttype');
  /* #sttype STAYS A PLAIN TOGGLE, 1 December. Pressing Chat from inside the
@@ -1262,7 +1262,7 @@ function rowFoldWire(){
    below reads it the same as typed text or a kept reading, so a press holds
    her mounted until the entry or the record itself would have anyway. */
 function stHelloHtml(){
- return '<button class="st-hello" id="sthello" type="button" aria-label="Begin, Source AI">'
+ return '<button class="st-hello" id="sthello" type="button" aria-label="Begin, SeaQ">'
   +'<svg viewBox="0 0 88 88" aria-hidden="true">'
   +'<circle class="sth-ring2" cx="44" cy="44" r="40"></circle>'
   +'<circle class="sth-ring" cx="44" cy="44" r="30"></circle>'
@@ -1361,7 +1361,7 @@ function stHeroPlaceSoon(){
  ST_HERO_RAF=requestAnimationFrame(function(){ ST_HERO_RAF=0; stHeroPlace(); });}
 function stTalkBtn(){
  return '<button type="button" class="st-rtalk'+(ST_LISTEN?' on':'')+'" id="strtalk" aria-pressed="'+(ST_LISTEN?'true':'false')
-  +'" aria-label="'+(ST_LISTEN?'Talking. Tap to stop talking to Source AI.':'Talk to Source AI')+'">'
+  +'" aria-label="'+(ST_LISTEN?'Talking. Tap to stop talking to SeaQ.':'Talk to SeaQ')+'">'
   +'<svg viewBox="0 0 16 8" width="16" height="8" aria-hidden="true"><rect x="0" y="2" width="2" height="4" rx="1"/>'
   +'<rect x="3.5" y="0" width="2" height="8" rx="1"/><rect x="7" y="1.5" width="2" height="5" rx="1"/>'
   +'<rect x="10.5" y="0" width="2" height="8" rx="1"/><rect x="14" y="2" width="2" height="4" rx="1"/></svg></button>'; }
@@ -2459,13 +2459,13 @@ function srcMirror(q){return 'You said '+q+'.';}
 /* WIDENED, 18 November, for the Insight reading, which is written from a
    person's record and not only from their words: "from your words and your
    reading". One concept, one mark, one tip, on every surface. */
-var SRC_MARK_TIP='Source AI wrote this from your words and your reading. Where it says my guess, it is a guess until you say it fits.';
+var SRC_MARK_TIP='SeaQ wrote this from your words and your reading. Where it says my guess, it is a guess until you say it fits.';
 /* tip is for a line written from something other than a person's words and
    reading, round LY: the wisdom school's composed definitions (kbSaid, ui/
    drills.js). Still one mark and one name; only what it was written from is
    said truly. Every other caller passes nothing and gets the house tip. */
 function srcMark(tip){
- return '<span class="src-mk" role="img" aria-label="Source AI" tabindex="0" data-tip-k="Source AI" data-tip="'+esc(tip||SRC_MARK_TIP)+'">'
+ return '<span class="src-mk" role="img" aria-label="SeaQ" tabindex="0" data-tip-k="SeaQ" data-tip="'+esc(tip||SRC_MARK_TIP)+'">'
   +'<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.4"/>'
   +'<circle cx="8" cy="8" r="2.2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></span>';}
 /* THE ONE DOOR EVERY MARKED LINE GOES THROUGH, Stage 5 of the Source AI
@@ -3032,7 +3032,7 @@ function srcPastSet(on,quiet){
  if(r&&r.ok)SRC_PAST_SESSION=null;
  if(on)srcHistorySync();else srcChangeHistory(null);
  if(!quiet&&typeof status==='function'){
-  if(r&&r.ok)status(on?'Past entries on. Source AI can link what you say to your earlier entries.':'Past entries off. Source AI uses only what you say now.');
+  if(r&&r.ok)status(on?'Past entries on. SeaQ can link what you say to your earlier entries.':'Past entries off. SeaQ uses only what you say now.');
   else status('Past entries are '+(on?'on':'off')+' for this visit only. This browser would not keep the setting.','fail');}
  return !!(r&&r.ok);}
 /* it only grants: the one way a grant ends is srcChangeHistory(null), from
@@ -4905,7 +4905,7 @@ var SRC_MOVEON='Sure, let\u2019s move on.';
 var SRC_ACT_SAY={
  check:['Yep, I can hear you.', 'I hear you, loud and clear.', 'Yep, I hear you. Go ahead.'],
  greet:['Hey.', 'Hey, good to hear from you.', 'Hey there.'],
- ask:['I’m Source AI. I listen, and I say back what I hear.',
+ ask:['I’m SeaQ. I listen, and I say back what I hear.',
   'I notice what links up in what you tell me, and I ask about it.',
   'I say back what I notice. You tell me if it fits.'],
  brief:['Okay.', 'Got it.', 'Yeah, okay.'],
@@ -5130,7 +5130,7 @@ function srcPeerDirectAsk(text,quiet){
  var act=srcAct(text); if(!act||act.act!=='ask')return null;
  var cue=act.cue;
  if(/^(are you a (?:therapist|clinician))$/.test(cue))
-  return ['No, I’m not a therapist or a clinician. I’m here to listen.','I’m Source AI, not a clinician.'];
+  return ['No, I’m not a therapist or a clinician. I’m here to listen.','I’m SeaQ, not a clinician.'];
  if(/^(can you diagnose me|do you diagnose people)$/.test(cue))
   return ['No, I don’t diagnose people. I just listen to how you put things.','I don’t diagnose. I go off your own words.'];
  if(/^(why (?:do you ask|are you asking) questions)$/.test(cue))
@@ -5148,9 +5148,9 @@ function srcPeerDirectAsk(text,quiet){
  if(cue==='can i ask you to stop')
   return ['Yes, anytime. Just say stop.','Of course. You can stop me whenever.'];
  if(cue==='are you a doctor')
-  return ['No, I’m not a doctor.','I’m Source AI, not a doctor.'];
+  return ['No, I’m not a doctor.','I’m SeaQ, not a doctor.'];
  if(cue==='are you a real person')
-  return ['No, I’m software, not a person.','I’m Source AI, not a human.'];
+  return ['No, I’m software, not a person.','I’m SeaQ, not a human.'];
  if(/^(?:do you have feelings|can you feel what i feel)$/.test(cue))
   return ['No, I don’t have feelings of my own.','No. I go off your words, not feelings of my own.'];
  if(cue==='can you make decisions for me')
@@ -5169,13 +5169,13 @@ function srcPeerDirectAsk(text,quiet){
  if(/^(can you read my mind|do you know what i am thinking)$/.test(cue))
   return ['No, just your words.','Nope. I only have what you share.'];
  if(/^(are you a person|are you human|is this a person)$/.test(cue))
-  return ['No, I’m software, not a person.','I’m Source AI, not a human.'];
+  return ['No, I’m software, not a person.','I’m SeaQ, not a human.'];
  if(/^(are you (a robot|a bot|ai|an ai)|is this ai|are you real)$/.test(cue))
-  return ['I’m Source AI, a program that listens to your words.','I’m software, not a person.'];
+  return ['I’m SeaQ, a program that listens to your words.','I’m software, not a person.'];
  if(/^(what (do|should) i (say|talk about|do)|what am i supposed to do)$/.test(cue))
   return quiet?['There’s no required topic.','You choose what to share.']:
    ['There’s no required topic. What happened is a fine place to start.','Anything at all. You choose what to share.'];
- return ['I’m Source AI. I listen to what you share and say back what I notice.','I look for connections in what you write or say.','I say back what I notice, and you tell me if it fits.'];
+ return ['I’m SeaQ. I listen to what you share and say back what I notice.','I look for connections in what you write or say.','I say back what I notice, and you tell me if it fits.'];
 }
 /* Reflect a whole, explicitly reported everyday event instead of a
    disconnected person or verb. Restrict the clauses to known neutral
@@ -6241,7 +6241,7 @@ function srcThreadSafe(row){
    it is only no longer printed as its own block. */
 function srcThreadNow(r,turn,heard,acts,why){
  var o='';
- if(r.mp)return '<span class="src-wait" role="status" aria-label="Source AI is preparing a reply"><span></span><span></span><span></span></span>';
+ if(r.mp)return '<span class="src-wait" role="status" aria-label="SeaQ is preparing a reply"><span></span><span></span><span></span></span>';
  if(turn.move==='ask'&&(!r.mRecovery||!r.mq||/\?\s*$/.test(r.q)))
   o+=srcLand('src-q',r.q,'--c:'+seatCol(turn.band))
    +'<div class="src-row"><button type="button" class="btn" id="srcpass">Move on</button>'
@@ -8476,7 +8476,7 @@ var SRC_VOICE_MAX=30000;
    sets it and the server decides. A gate that wants the real file case sets
    SRC_VOICE_STANDIN=false after the page loads (tests/stksay.js). */
 var SRC_VOICE_STANDIN=(typeof window!=='undefined'&&window.SRC_VOICE_STANDIN===true);
-var SRC_VOICE_HOME='Source AI speaks only from the hosted copy at atuned.world, or from http://localhost.';
+var SRC_VOICE_HOME='SeaQ speaks only from the hosted copy at atuned.world, or from http://localhost.';
 /* a page opened from a file, or with no origin of its own. The location is a
    parameter so a gate can hand it the shapes a browser would not let it make. */
 function srcVoiceDisk(l){
@@ -8856,7 +8856,7 @@ function srcVoiceRouteTag(ticket,name){
    never left (status 0), so a person pressed again and got the same line
    again. Each now names its cause, and only the ones a wait can cure say so. */
 function srcVoiceFailSay(r){
- var s=r&&r.status, head='Source AI could not speak that line. ';
+ var s=r&&r.status, head='SeaQ could not speak that line. ';
  if(s===429)return head+'The voice has reached today\'s limit.';
  if(s===413)return head+'It is longer than the voice takes at once.';
  if(r&&r.late)return head+'The voice server did not answer in time.';
@@ -9071,7 +9071,7 @@ function stSrcSpeak(line,o){
    if((!peerTicket||o.force||srcPeerVoiceCurrent(peerTicket))&&(!historyGrant||srcHistoryAllowed(historyGrant))){
     SRC_VOICE.fail=-1;
     var muted=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
-    if(!muted)say('Source AI could not speak that line. The request to the voice server did not go out.');
+    if(!muted)say('SeaQ could not speak that line. The request to the voice server did not go out.');
    }
   }
   fin(false,'request');
@@ -9137,7 +9137,7 @@ function stSrcSpeak(line,o){
    try{if(media)media.close();else if(r.close)r.close();if(url)URL.revokeObjectURL(url);}catch(ignore){}
    stHush(false);
    var muteSetup=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
-   if(!muteSetup)say('Source AI could not play that line. This browser would not open the audio.');
+   if(!muteSetup)say('SeaQ could not play that line. This browser would not open the audio.');
    fin(false,'setup'); return;
   }
   srcApplyPeerCadence(a,peerTicket,text,o);
@@ -9187,7 +9187,7 @@ function stSrcSpeak(line,o){
   a.onerror=function(){ if(SRC_VOICE.el!==a)return;
    done('decode');
    var muteFail=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
-   if(!muteFail)say('Source AI could not play that line. The audio did not load.'); };
+   if(!muteFail)say('SeaQ could not play that line. The audio did not load.'); };
   SRC_VOICE.t=setTimeout(function(){done('maxed');},SRC_VOICE_MAX);
   stHush(true);
   if(media)media.start(function(){if(SRC_VOICE.el===a&&a.onerror)a.onerror();});
@@ -9199,7 +9199,7 @@ function stSrcSpeak(line,o){
   catch(e){
    if(seq===SRC_VOICE.seq&&SRC_VOICE.el===a){
     done('blocked'); var mutePlay=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
-    if(!mutePlay)say('Source AI could not play that line. This browser would not start the audio.');
+    if(!mutePlay)say('SeaQ could not play that line. This browser would not start the audio.');
    }
    return;
   }
@@ -9212,7 +9212,7 @@ function stSrcSpeak(line,o){
      anything about is still said. */
   if(pl&&pl.catch)pl.catch(function(){ if(seq!==SRC_VOICE.seq||SRC_VOICE.el!==a)return;
    done('blocked'); var muteFail=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
-   if(!muteFail)say('Source AI\'s voice is ready but the browser blocked playing it.');});
+   if(!muteFail)say('SeaQ\'s voice is ready but the browser blocked playing it.');});
   }
  },requestFailed);}
 /* THE RECORDING, HELD WHILE SOURCE AI SPEAKS. ST_HUSH is the hold.
@@ -9260,7 +9260,7 @@ var ST_EARLY_MS=1500, ST_EARLY_T=0, ST_REC_EARLY={}, ST_LIVE_IDX=[];
    reason is the one thing on the bar a person may need to read. */
 function stFailShown(){
  var e=document.getElementById('status'); return !!e&&!!e.textContent&&e.getAttribute('data-kind')==='fail';}
-var ST_HUSH_SAY='The microphone is off while Source AI speaks.';
+var ST_HUSH_SAY='The microphone is off while SeaQ speaks.';
 var ST_HEARD_MS=350, ST_HEARD_T=0, ST_HEARD_LAST='';
 function stHeardArm(live){
  clearTimeout(ST_HEARD_T);
@@ -9397,4 +9397,4 @@ function stHushLift(){
   /* the button's own word, Chat, see stRender: a status line that names a
      control by another word sends a person looking for a button that is
      not there */
-  status('Recording stopped after Source AI spoke. Press Chat to start it again.','fail'); }}
+  status('Recording stopped after SeaQ spoke. Press Chat to start it again.','fail'); }}

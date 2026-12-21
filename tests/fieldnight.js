@@ -22,7 +22,17 @@
              a pair leans to is set in the ink and the other is not; the reading
              card a row opens is white on the plate, with no gold wash (Snow has
              no cream).
-     CLEAN   no page error and no console error across all of it.
+     INSIGHT page one of a selected item carries the three sections the comp shows,
+           What it is, How it works and The behaviour, each with the engine's own
+           text; an item the engine gives no behaviour text leaves that section off
+           and nothing stands in for it (rule 6).
+   ICONS   the rail's Flow, Shadow (the comp's DQ), Positive, the Energy marks, CQ,
+           Negative, Masculine, Feminine, the six Action rows and the six layer-row buttons
+           (third pass, 22 December) are the comp's own traced path data, filled in
+           the row's colour and not stroked a second time (rule 284), and every
+           other surface that draws the same mark reads the same art, so the set
+           stays one family (Body's Flow key, the Avatar dials, the plans page).
+   CLEAN   no page error and no console error across all of it.
    Proved red on trunk before the change: see tests/floors.json, fieldnight.
    ============================================================ */
 'use strict';
@@ -128,6 +138,71 @@ async function fieldNightGate(browser,FILE,ok,booted){
  const card=await pg.evaluate(()=>{const e=document.querySelector('#rpanel .rd-card');
   return e?{bg:getComputedStyle(e).backgroundColor,sh:getComputedStyle(e).boxShadow}:null;});
  ok(card&&card.bg==='rgb(255, 255, 255)','COMP the reading a row opens is a white card on the plate, no gold wash, '+JSON.stringify(card));
+
+ /* ---------- INSIGHT: page one carries three sections ---------- */
+ const insOf=async nm=>{ await who(nm); await pg.waitForTimeout(500);
+  return pg.evaluate(()=>{const scr=document.querySelector('#insrd .ins-scr');
+   const secs=scr?[...scr.querySelectorAll('.ins-pg')].map(x=>({reg:x.getAttribute('data-reg'),text:x.querySelector('.ins-p').innerText.replace(/\s+/g,' ').trim()})):[];
+   const eng={};(INS_OUT?INS_OUT.pages:[]).forEach(p=>{eng[p.reg]=p.paras.map(q=>q.segs.map(g=>g.text).join(' ')).join(' ').replace(/\s+/g,' ').trim();});
+   return {secs,eng,sel:(insSelNow()||{}).nm||''};}); };
+ const I1=await insOf('Sofia');
+ ok(I1.secs.map(x=>x.reg).join()==='what,how,behaviour','INSIGHT page one shows What it is, How it works and The behaviour for '+I1.sel+', '+I1.secs.map(x=>x.reg));
+ ok(I1.secs.length>=3&&I1.secs.every(x=>x.text.length>20)&&I1.eng.behaviour&&I1.secs[2]&&I1.secs[2].text.indexOf(I1.eng.behaviour.slice(0,30))===0,
+  'INSIGHT the behaviour section is the engine\'s own behaviour text, not filler, '+JSON.stringify(I1.secs.map(x=>x.text.slice(0,40))));
+ const room=await pg.evaluate(()=>{const r=document.getElementById('insrd'),pw=document.getElementById('inspgw');
+  const last=[...r.querySelectorAll('.ins-scr:first-child .ins-pg')].pop(), lb=last.getBoundingClientRect(), pb=pw.getBoundingClientRect();
+  return {gap:Math.round(pb.top-lb.bottom), over:r.scrollHeight>r.clientHeight+1};});
+ ok(room.gap>=0&&!room.over,'INSIGHT the three sections end above the pager and nothing is cut, '+JSON.stringify(room));
+ const I2=await insOf('James');
+ ok(I2.secs.every(x=>x.text.length>0)&&(!!I2.eng.behaviour||!I2.secs.some(x=>x.reg==='behaviour')),
+  'INSIGHT '+I2.sel+': a section is on page one only with the engine\'s text, an item with no behaviour text leaves the section off, '+I2.secs.map(x=>x.reg));
+ ok(I2.secs.filter(x=>x.reg==='behaviour').every(x=>x.text.indexOf(I2.eng.behaviour.slice(0,30))===0),'INSIGHT '+I2.sel+': a behaviour section shown is the engine\'s behaviour text');
+
+ /* ---------- ICONS: the comp's own traced art ---------- */
+ /* sha1 of each mark's path data, layers in order joined by a newline, taken from the approved comp's own
+    SVG (lookdev/design_studio/approved_targets/flat_r14_prototype_r14.html, the rail rows' <svg class="gl">) */
+ const COMP={flow:'7ba8c0ac15c9d4c66915aeb8eb865dee45f75d5f',shadow:'255774a3eff6d1a921c9a522d05fe49d9f127b0e',
+  halo:'d45eb73fbcf38e0d77a1c09bc8a1504b875d93c9',awareness:'06eaf56c6533cb44f25a1f674981f2e6f1b75638',will:'da1b5dafee305ed6a7569db3ea4d365764108a8d',
+  cq:'6383c2a2f4b3bc49edd8d0d0122e56d1ac480925',
+  negative:'d1786081a968061bfb290086cfd96980ea12170f',
+  masc:'bce4ce3054b233cfdc0ac6b6ad8310b5ee54cab4',
+  fem:'55fa438faff4fbf00f1d631b2a0dec16a3067219',
+  vitality:'735e5b26a7ec2634743dd4fc871e50150cfa3d25',
+  rad:'a80a2afadeecd6054ffce63ce18d2ae5c612ba0f',
+  aware:'09a9a72ab70b19513eaf8ffc928d7dff6b781ae8',
+  detach:'ef58779b0a6cba904201ed24f0190cdbff32f5ce',
+  intent:'0e7f7c7ffbb84e09ea2eac71235204504b181c9c',
+  ignore:'1be299d4f88783b332edf51c23dcbc2303dfb0f9',
+  attach:'555a1b95d911f5b85c20f0d869facf2ea34ff581',
+  averse:'be9d68c3cdc512d5802a52de9357ea033546f6f4'};
+ const LBCOMP={fetters:'7f4853f5147fb0b6c6fd7c94bebfb780bd89d4a7',saboteurs:'2f419f9bc320bfeb533b887ca30ad0f10bc03d04',complexes:'9435f0c6f3c2461264d4b2cc800a275b20e428f2',hyper:'6cd8f212fe3cfd4e3a0a559a7b7815b3ea4a969a',character:'bf492835bff210dec3a124f9fba29a7a41753ea6',masks:'61303af2021db3fcbb9fb147f3560c767442fd75'};
+ const sha=d=>require('crypto').createHash('sha1').update(d.join('\n')).digest('hex');
+ await who('Sofia');
+ const rails=await pg.evaluate(()=>{
+  const grab=e=>{if(!e)return null; const sv=e.querySelector('.fr-i svg'); if(!sv)return null; const ps=[...sv.querySelectorAll('path')];
+   return {d:ps.map(q=>q.getAttribute('d')),fill:ps.map(q=>getComputedStyle(q).fill),stroke:ps.map(q=>getComputedStyle(q).stroke),ink:getComputedStyle(sv).color};};
+  const rows=[...document.querySelectorAll('#frows .fr-r')], by=(re,from)=>(from||rows).filter(x=>re.test(x.getAttribute('aria-label')||''))[0];
+  const energy=[...document.querySelectorAll('#frows .fr-s')].filter(x=>/Energy/.test((x.querySelector('.fr-h')||{}).textContent||''))[0];
+  const er=[...energy.querySelectorAll('.fr-r')];
+  const ar=[...energy.parentNode.querySelectorAll('.fr-s')].filter(x=>/Action/.test((x.querySelector('.fr-h')||{}).textContent||''))[0];
+  const ac=[...ar.querySelectorAll('.fr-r')];
+  const lb=k=>{const b=document.querySelector('#lbrow [data-lb="'+k+'"] svg.lg.on'); return b?{d:[...b.querySelectorAll('path')].map(q=>q.getAttribute('d')),fill:[...b.querySelectorAll('path')].map(q=>getComputedStyle(q).fill),stroke:[...b.querySelectorAll('path')].map(q=>getComputedStyle(q).stroke),ink:'',
+   off:[...document.querySelectorAll('#lbrow [data-lb="'+k+'"] svg.lg.off path')].map(q=>q.getAttribute('d'))}:null;};
+  return {flow:grab(by(/^Flow,/)),shadow:grab(by(/^Shadow,/)),halo:grab(by(/^Positive,/)),awareness:grab(by(/^Awareness,/,er)),will:grab(by(/^Will,/,er)),
+   cq:grab(by(/^CQ,/)),negative:grab(by(/^Negative,/)),masc:grab(by(/^Masculine,/)),fem:grab(by(/^Feminine,/)),vitality:grab(by(/^Vitality,/,er)),rad:grab(by(/^Radiance,/,er)),
+   aware:grab(by(/^Awareness,/,ac)),detach:grab(by(/^Detachment,/,ac)),intent:grab(by(/^Intention,/,ac)),ignore:grab(by(/^Ignorance,/,ac)),attach:grab(by(/^Attachment,/,ac)),averse:grab(by(/^Aversion,/,ac)),
+   lbs:['fetters','saboteurs','complexes','hyper','character','masks'].map(k=>[k,lb(k)])};});
+ for(const [k,r] of rails.lbs){
+  ok(r&&sha(r.d)===LBCOMP[k]&&sha(r.off)===LBCOMP[k],'ICONS the layer row\'s '+k+' button is the comp\'s own path data, filled on and hairline outline off, '+(r?r.d.length+' layers, sha1 '+sha(r.d):'missing'));}
+ for(const k of ['flow','shadow','halo','awareness','will','cq','negative','masc','fem','vitality','rad','aware','detach','intent','ignore','attach','averse']){
+  const r=rails[k];
+  ok(r&&sha(r.d)===COMP[k],'ICONS the Field rail\'s '+k+' mark is the comp\'s own path data, '+(r?r.d.length+' layers, sha1 '+sha(r.d):'missing'));
+  ok(r&&r.fill.every(f=>/^(rgb|color)\(/.test(f))&&r.stroke.every(x=>x==='none'),'ICONS the '+k+' mark is filled in the row\'s colour and not stroked, '+JSON.stringify(r&&[r.fill[0],r.stroke[0],r.ink]));}
+ const fam=await pg.evaluate(()=>{const h=s=>[...String(s).matchAll(/ d="([^"]+)"/g)].map(m=>m[1]);
+  return {flowKey:h(glyphPath(BMOVL.flow.ic)),planShadow:h(glyphPath(PT_IC.shadow)),aw:h(rbIcon('awareness')),wl:h(rbIcon('will')),sh:h(rbIcon('shadow')),ha:h(rbIcon('halo')),fl:h(rbIcon('flow'))};});
+ ok(sha(fam.flowKey)===COMP.flow&&sha(fam.fl)===COMP.flow,'ICONS the Body overview\'s Flow key is the same mark as the rail\'s Flow');
+ ok(sha(fam.planShadow)===COMP.shadow&&sha(fam.sh)===COMP.shadow,'ICONS the plans page\'s Shadow is the same mark as the rail\'s Shadow');
+ ok(sha(fam.aw)===COMP.awareness&&sha(fam.wl)===COMP.will&&sha(fam.ha)===COMP.halo,'ICONS the Avatar dials and every other rbIcon user get the same Awareness, Will and Positive art');
 
  ok(errs.length===0,'CLEAN no page error or console error on the Field, '+errs.slice(0,3).join(' | '));
  await pg.close();}

@@ -1100,9 +1100,9 @@ function insParasOther(sel,o){
  var ln=insLineFor(sel);
  if(ln&&insOk(ln.t)){
   cl1.push(insClause(insBook('The record says: ',ln.t,[ln.src],'',sel.kind==='seat'),1));}
- var cl2=[insClause(insSeg('Nothing in your entries is linked to this yet. Source AI has no longer reading of it so far.',['gap:'+sel.kind],'gap'),0)];
+ var cl2=[insClause(insSeg('Nothing in your entries is linked to this yet. SeaQ has no longer reading of it so far.',['gap:'+sel.kind],'gap'),0)];
  var cl3=[insClause(insRouteTo(null),0),insClause(insDoorSeg(),0)];
- var cl4=[insClause(insSeg('Source AI has no reading yet of what this one is built from.',['gap:'+sel.kind],'gap'),0)];
+ var cl4=[insClause(insSeg('SeaQ has no reading yet of what this one is built from.',['gap:'+sel.kind],'gap'),0)];
  return insFour(cl1,cl2,cl3,cl4);}
 
 /* ---------- the shared pieces of the readers below ---------- */

@@ -600,9 +600,16 @@ var CHC=(function(){
   /* the torus's shape and motion are torusField's since 11 December, Lance's
      antenna; ss.st still carries the lighting and the leaks */
   ss.tor=torusField(ss.mean,sc.ig,ss.tor);
+  /* TR1: the torus reads the same seat state as the aura bands. The shares
+     are bandShares of the seven seat charges, the return wall and the tracers
+     are torusSeatMod's. An unread figure has no state to read: flat, no tracers. */
+  ss.mod=sc.unread?{ret:[1,1,1,1,1,1,1],tracer:[null,null,null,null,null,null,null]}:torusSeatMod(ss.tor,bandShares(ss.mean));
   return ss;}
  /* the same state as a table over height, so a vertex does one lookup and not
     seven gaussians */
+ /* the return wall's swing at height y: torusSeatMod's ret, linear between the seats' own heights */
+ function retAt(ret,y){var SY=CHAR_SEAT_Y,ord=[6,5,4,3,2,1,0];if(y<=SY[6])return ret[6];if(y>=SY[0])return ret[0];
+  var i=0;while(i<5&&y>SY[ord[i+1]])i++;var a=ord[i],b=ord[i+1],f=(y-SY[a])/(SY[b]-SY[a]);return ret[a]+(ret[b]-ret[a])*f;}
  function buildH(sc){var st=sc.ss.st,T=sc.ss.tor,ss=sc.ss,H=sc.HT||(sc.HT={m:new Float32Array(TN),m0:new Float32Array(TN),px:new Float32Array(TN),pz:new Float32Array(TN),lit:new Float32Array(TN),sh:new Float32Array(TN),op:new Float32Array(TN),
    v:new Float32Array(TN),cl:new Float32Array(TN),ray:new Float32Array(TN)}),c=sc.c,osc=sc.osc,ph=sc.oscPh,SY=CHAR_SEAT_Y;
   /* seats in order of height, crown at the top: linear between them, so a height between two seats is between their states */
@@ -617,7 +624,7 @@ var CHC=(function(){
       evalM to put its own twist on; m carries the breath at no twist, for
       everything drawn as a ring. THE OSCILLATION IS STILL ONE MORE FACTOR,
       applied after, so a narrowed seat breathes with the rest. */
-   H.m0[q]=torusRadiusAt(T,y);
+   H.m0[q]=torusRadiusAt(T,y)*retAt(ss.mod.ret,y);
    H.m[q]=clamp(H.m0[q]*charOscAt(osc,y,ph,0,T.turb),.3,1.4);H.px[q]=px;H.pz[q]=pz;
    var sh,cl;if(y<=SY[6]){sh=st.sh[6];cl=T.tl[6];}else if(y>=SY[0]){sh=st.sh[0];cl=T.tl[0];}else{var i=0;while(i<5&&y>SY[ord[i+1]])i++;var a=ord[i],b=ord[i+1],f=(y-SY[a])/(SY[b]-SY[a]);sh=st.sh[a]+(st.sh[b]-st.sh[a])*f;cl=T.tl[a]+(T.tl[b]-T.tl[a])*f;}
    /* the speed is the chain's, the same at every height: in series the
@@ -752,7 +759,10 @@ var CHC=(function(){
      var b=(.12+.88*op)*pm*depthF((S.Z[v]+S.Z[v2])*.5)*(.66+.16*I+.18*bead)*(big?1:.4)*o.gain;
      if(sh>.35&&hash(kk*17+(v>>2),(t*5+kk)|0)<.5*sc.ss.tor.tl[kk])b*=.35;if(b<.04)continue;
      o.LB2.add(cx+S.X[v]*k,cy+S.Y[v]*k,cx+S.X[v2]*k,cy+S.Y[v2]*k,bin,lvl(b));
-     if(big&&!(v&1))DB.add(cx+S.X[v]*k,cy+S.Y[v]*k,bin,lvl(b*1.2),.6+.7*bead);}}}}
+     if(big&&!(v&1))DB.add(cx+S.X[v]*k,cy+S.Y[v]*k,bin,lvl(b*1.2),.6+.7*bead);
+     /* TR1: three tracers ride the outer ring, their light the seat's share of openness (torusSeatMod), none where the seat has no data */
+     var trc=sc.ss.mod.tracer[kk];
+     if(big&&trc!==null&&(v%Math.max(1,(nv/3)|0))===((ph*nv)|0)%Math.max(1,(nv/3)|0))DB.add(cx+S.X[v]*k,cy+S.Y[v]*k,bin,lvl(trc*depthF(S.Z[v])*pm*o.gain*1.4),1.5);}}}}
 
  /* ---------- the 112 points round the body, drawn ---------- */
  var SZ_A=[.82,.95,1.08,1.25,1.45];
