@@ -127,6 +127,48 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   for(const [k,nm] of [[2,'the Field'],[3,'the Body']]){
    const r=await pg.evaluate(async k=>{setTab(k);await new Promise(r=>setTimeout(r,900));const l=document.getElementById('lpanel').getBoundingClientRect(),s=document.getElementById('stage').getBoundingClientRect();return {l:Math.round(l.bottom),s:Math.round(s.bottom)};},k);
    ok(r.l===r.s,'NP7: '+tag+nm+': the left column ends at '+r.l+', the stage at '+r.s);}
+  /* NP13 to NP16, 21 December: the Field's left rail is symmetrical. His words: "I like everything goddamn symmetrical ...
+     Why does the flow not go down to the very bottom?" and "For root energetics ... it looks like it's 3/4 ... have it go
+     across." Measured on both profiles (the blank one and Lance 100) with the Root Energetics roll-up closed and open. The frame
+     is the band between the header's hairline and the window's foot: the first row's text starts 16 under the hairline, the last
+     Flow swatch ends 16 over the window, and the roll-up (text, chevron, and everything in its open body) takes the rows' own left
+     and right edge. Where the rail is taller than the window it scrolls inside itself; the ends are read at the two ends of the scroll. */
+  for(const nm of ['You','Lance 100']) for(const open of [false,true]){
+   const r=await pg.evaluate(async([nm,open])=>{
+    const wait=t=>new Promise(r=>setTimeout(r,t));
+    const i=PEOPLE.findIndex(x=>x.nm===nm); loadP(i<0?0:i); setTab(TAB.FIELD); render(); await wait(900);
+    const sec=document.querySelector('#lpanel .lsec[data-sec=energetics]');
+    if(sec.classList.contains('open')!==open){sec.querySelector(':scope>.lsec-hd').click(); await wait(700);}
+    const lp=document.getElementById('lpanel'), rect=e=>e.getBoundingClientRect();
+    const hair=rect(document.querySelector('.top')).bottom-1;
+    lp.scrollTop=0; await wait(120);
+    const first=rect(sec.querySelector(':scope>.lsec-hd>span')).top;
+    lp.scrollTop=lp.scrollHeight; await wait(250);
+    const sws=[...lp.querySelectorAll('.fr-sw')], last=Math.max(...sws.map(e=>rect(e).bottom));
+    lp.scrollTop=0; await wait(120);
+    const hd=rect(sec.querySelector(':scope>.lsec-hd')), chev=rect(sec.querySelector(':scope>.lsec-hd>i'));
+    const row=[...lp.querySelectorAll('.fr-r')].filter(e=>rect(e).height>0)[0], rr=rect(row);
+    const L=[],R=[];
+    if(open){
+     const ring=e=>{const b=rect(e);return [b.left+3,b.right-3]};
+     const sy=[...lp.querySelectorAll('#spirit .sp-sys,#spirit .sp-born')].filter(e=>rect(e).height>0);
+     if(sy.length){L.push(Math.min(...sy.map(e=>ring(e)[0])));R.push(Math.max(...sy.map(e=>ring(e)[1])));}
+     const ph=lp.querySelector('.lsec.ps-plain>.lsec-hd>span'); if(ph)L.push(rect(ph).left);
+     const ak=lp.querySelector('.aw-r .aw-k'); if(ak)L.push(rect(ak).left);
+     const at=lp.querySelector('.aw-r .aw-t'); if(at)R.push(rect(at).right);
+    }
+    const pitch=[...lp.querySelectorAll('#frows>.fr-s:not(.fr-fl)')].map(g=>{const rs=[...g.querySelectorAll('.fr-r')];
+     return rs.length>1?(rect(rs[rs.length-1]).top-rect(rs[0]).top)/(rs.length-1):0;});
+    return {hair,first,last,ih:innerHeight,sh:lp.scrollHeight,ch:lp.clientHeight,hdL:hd.left,hdR:hd.right,hdW:hd.width,chR:chev.right,rowL:rr.left,rowR:rr.right,rowW:rr.width,L,R,pitch};
+   },[nm,open]);
+   const t=tag+nm+(open?' open: ':' closed: '), near=(a,b,e)=>Math.abs(a-b)<=(e||.6);
+   const gt=r.first-r.hair, gb=r.ih-r.last;
+   ok(near(gt,gb)&&near(gt,16),'NP13: '+t+'the space over the first row ('+gt.toFixed(1)+') equals the space under the last ('+gb.toFixed(1)+'), both 16');
+   ok(near(r.last,r.ih-16),'NP14: '+t+'the Flow swatches end 16 above the window, at '+r.last.toFixed(1)+' of '+r.ih+(r.sh>r.ch?' (the rail scrolls inside itself, '+r.sh+' in '+r.ch+')':''));
+   ok(near(r.hdW,r.rowW)&&near(r.hdL,r.rowL)&&near(r.hdR,r.rowR)&&r.rowR-r.chR>=0&&r.rowR-r.chR<=4,'NP15: '+t+'the roll-up spans the rows\' width, '+r.hdL+' to '+r.hdR+' against '+r.rowL+' to '+r.rowR+', its chevron ends '+(r.rowR-r.chR).toFixed(1)+' from the edge');
+   if(open)ok(r.L.length>=2&&r.L.every(v=>near(v,r.rowL))&&r.R.length>=1&&r.R.every(v=>near(v,r.rowR)),'NP15: '+t+'the open body lines up with the rows, left '+JSON.stringify(r.L)+' of '+r.rowL+', right '+JSON.stringify(r.R)+' of '+r.rowR);
+   if(!open){const pm=r.pitch;ok(pm.length===3&&Math.max(...pm)-Math.min(...pm)<=.6,'NP16: '+t+'the row pitch is one number across Balance, Energy and Action, '+JSON.stringify(pm.map(v=>+v.toFixed(2))));}
+  }
   /* NP9: a repaint that changes nothing reads no layout (a spoken turn re-renders Story and calls sync) */
   const lay=await pg.evaluate(async()=>{await new Promise(r=>setTimeout(r,900));let n=0;const P=Element.prototype,g=P.getBoundingClientRect,o=Object.getOwnPropertyDescriptor(HTMLElement.prototype,'offsetParent');
    P.getBoundingClientRect=function(){n++;return g.call(this);};Object.defineProperty(HTMLElement.prototype,'offsetParent',{get(){n++;return o.get.call(this);},configurable:true});

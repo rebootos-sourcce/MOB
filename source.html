@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v123 cd8fb48 2026-12-20 20:38"><head><meta charset="utf-8">
+<html lang="en" data-build="v131 b3cca3e 2026-12-21 02:31"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -14240,6 +14240,36 @@ html body:is(.tab-field,.tab-energy) #rpanel .seaq{font-size:10px;line-height:16
 html body:is(.tab-field,.tab-energy) #rpanel .seaq b{font-size:13.5px}
 }
 
+/* ============================================================
+   THE FIELD'S LEFT RAIL, SYMMETRICAL, 21 December. His words: "I like everything goddamn symmetrical. ... Why does
+   the flow not go down to the very bottom?" and "For root energetics, I don't know why it looks like it's 3/4 ...
+   have it go across." The frame is the band between the header's rule and the window's foot, 16 each side (the
+   stage's own 16 above and below). The first row's text starts on the stage's top edge, 16 under the rule, and the
+   Flow swatches end on the stage's bottom edge, 16 above the window: the same 16 at both ends, no 2 pixel lip left
+   under Flow. Scoped to the Field. Desktop only, like the rules above it.
+   1. THE ROLL-UP RUNS THE RAIL'S WHOLE WIDTH. Its box was already the rows' width; its text sat 2 in and its
+      chevron 6 in, so it read as short. Text and chevron now take the rows' own left and right edge, and so does
+      everything in its open body (the Psychospiritual header, the Awareness rows, the rings of the Celestial
+      and Psychospiritual buttons, which sit 3 inside their 44 box).
+   2. THE FREE HEIGHT IS SHARED BY ROWS, NOT BY SECTIONS. Each of the first three groups grows in step with how
+      many rows it holds, so the pitch between Balance's rows, Energy's and Action's is one number (it was 38.5,
+      43.7 and 38.5 when each group took an equal share). Type is not scaled (rule 291).
+   ============================================================ */
+@media (min-width:901px){
+/* the plate is gone on the Field but kept its 20 radius, and with its overflow it rounded off the first letter's corner and the
+   first swatch's, now that both sit on the rail's own corners */
+html body.tab-field #lpanel{border-radius:0!important}
+html body.tab-field #lpanel>.lsec[data-sec=energetics]>.lsec-hd{padding:0!important;margin:-15px 0 -9px!important}
+html body.tab-field #lpanel>.lsec[data-sec=energetics]>.lsec-hd i{margin-right:2px}
+html body.tab-field #lpanel .lsec.ps-plain>.lsec-hd{padding-left:0!important;padding-right:0!important;border-left-width:0!important;border-right-width:0!important}
+html body.tab-field #lpanel .aw-r{padding-left:0;padding-right:0}
+html body.tab-field #lpanel #spirit .sp-sysrow{margin-left:-3px;margin-right:-3px}
+}
+@media (min-width:1181px){
+ html body.tab-field:not(.lshut) #lpanel{padding-bottom:0!important}
+ html body.tab-field:not(.lshut) #frows>.fr-s:not(.fr-fl){--n:4;flex-grow:var(--n)}
+ html body.tab-field:not(.lshut) #frows>.fr-s:not(.fr-fl):has(>.fr-r:nth-child(7)){--n:6}
+}
 /* ============================================================
    THE RAILS AND THE HEADER AT 1920, 20 December, his order: "icons and fonts on both
    rails and the top nav up 7 per cent at 1920." --tk is 1 at 1440 or under and 1.07 at
@@ -145911,5 +145941,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011088864"></div>
+<div id="eof" hidden data-len="011091425"></div>
 </body></html>
