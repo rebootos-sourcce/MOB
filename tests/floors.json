@@ -1,5 +1,6 @@
 {
   "about": [
+    "Raised 21 December: imprints11 101 to 111, rule 323: Story is the first View by and reads by the sentence, one heading per sentence of hers that reached a pattern with one line per real pattern the engine landed from it (I\u2019m releasing <pattern> around this.), counted independently from storySay and storyPlace, and a connected pill wears no outline. Run on the build before it, the new checks fail.",
     "Raised 21 December: imprints11 85 to 101, round 11b closing the gaps to the comp measured from imprints11.html opened at 1920: the bank holds pills 36 in and the first heading 32 down on a 44 row pitch with 10 under a heading and 22 above the next, the Field's room drawn behind the bank, six rings at the comp's radii and opacities in the lead pick's deep hub colour behind the Release plate, no dashed ring on a picked card's seat tile, Audio on by default in black through ui.tone. Run on origin/trunk's source.html the new checks read 89 passed, 12 failed.",
     "Restored 21 December: floors and expected_red_max entries a trunk merge dropped (golden floor 156; expected_red_max engine, relwire, storage, alpha-journey, anatomy, relguards), values from e639dba0.",
     "Added 21 December: nodoor 37, for tests/nodoor.js, the owner's no skip ruling: the boot sheet's corner Skip is gone and ?dev=1 is read only on a file, localhost and 127.0.0.1 (DEV_SKIP, ui/login.js), so served at atuned.world, www.atuned.world and two lookalike hosts neither a press on the corner nor ?dev=1 passes the door or opens the graph editor, while a file and a local address with ?dev=1 still reach the instrument. Read off a green local run, 37 passed, 0 failed. Against the build before it (origin/main at 611821189) the same file fails the non local checks by name.",
@@ -372,7 +373,7 @@
     "dashavatar": 68,
     "relvoice": 70,
     "kbrail": 155,
-    "imprints11": 101,
+    "imprints11": 111,
     "release2": 254,
     "pracshare": 22,
     "nocaption": 38,
