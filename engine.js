@@ -8247,7 +8247,7 @@ const CARD_STEP=[
 const CARD_BY={}; CARDSET.forEach(function(c){if(c.ax)CARD_BY[c.ax]=c;});
 const AXC_BY={}; AXCARD.forEach(function(c){if(c.ax)AXC_BY[c.ax]=c;});
 /* what the mark on a composed card says on hover and tap, one sentence */
-const AXC_AI_TIP='Source AI wrote this card. The book has not set this axis yet, and its words replace these when it does.';
+const AXC_AI_TIP='SeaQ wrote this card. The book has not set this axis yet, and its words replace these when it does.';
 /* the two the engine has no axis for, kept reachable by their own name */
 const AXC_UN=AXCARD.filter(function(c){return !c.ax;});
 
@@ -8530,7 +8530,7 @@ const C3_SHORT={
     'welcome',{s:'breathing freely',w:'breathing'},{s:'home in my body',w:'home'},
     'connected',{s:'cared for',w:'cared'},'loved','received','steady']};
 /* what the mark on a generated line says on hover and tap */
-const C3_GEN_TIP='Source AI wrote this line from the card\'s own rules. Lines without the mark are printed on the card.';
+const C3_GEN_TIP='SeaQ wrote this line from the card\'s own rules. Lines without the mark are printed on the card.';
 /* THE GENERATOR'S VERSION, 4 December, the Release flagship (R2.1). The
    words at a key moved twice under keys that did not move (c393e8f1, the
    Surprise card; b4ce1623), so a mark kept as a key alone came back with
@@ -8613,7 +8613,7 @@ function c3Gen(n,cd,pole,i){
  var tru=P.t?P.t.s+'.'
   :C3_TFRAME[pole][(bi+P.r)%4].replace('#',e.s)+'. My '+body+' '+(C3_EASE[body]||'settles')+'.';
  return {rel:C3_STEM+mod+e.s+' in my '+body+' '+trig+', '+id[h%id.length]+'.',
-  tru:C3_TRUTH+tru, track:null, src:'Source AI, from the '+cd.nm, split:true,
+  tru:C3_TRUTH+tru, track:null, src:'SeaQ, from the '+cd.nm, split:true,
   ai:true, gen:true, aitip:C3_GEN_TIP};}
 
 /* THE LINE AT AN ADDRESS, for one pole, at one position. A printed card
@@ -9091,8 +9091,8 @@ const QR_CUE={
  anger:['stuck'],
  unworthiness:['not good enough']};
 /* what the mark says on hover and tap, one sentence each */
-const QR_GEN_TIP='Source AI wrote this line from the Quick Release rules. Lines without the mark are from the Quick Release set.';
-const QR_GEN_TIP_YOU='Source AI wrote this line from the Quick Release rules, around words you typed.';
+const QR_GEN_TIP='SeaQ wrote this line from the Quick Release rules. Lines without the mark are from the Quick Release set.';
+const QR_GEN_TIP_YOU='SeaQ wrote this line from the Quick Release rules, around words you typed.';
 /* ============================================================
    THE THREE BLOCKS STACKED UNDER THE 63. FIRST DRAFT, AND MARKED SO.
    Round PP, his words: "Intake, I asked for the Jungian archetypes. And we
@@ -10011,7 +10011,7 @@ var UNPACK_BASE={
     on a surface to move. "Source AI" is not an older internal name, it is his
     own name for the voice and the mark (srcMark, ui/storyui.js), and renaming
     it would be a ruling of his, not a display sweep. */
- 'seekq':'SeekQ is how Source AI reads you, saying only what your own words back up and never bringing back a guess you said no to.',
+ 'seekq':'SeekQ is how SeaQ reads you, saying only what your own words back up and never bringing back a guess you said no to.',
  /* UP AND DOWN ON THE RELEASE, 1 December. The caption under the release's
     row said these two in print; he struck it, so they are reached here, on
     hover and tap, beside CQ and DQ, which already were. */
@@ -10247,7 +10247,7 @@ var UNPACK_BASE={
  /* THE TALK TEST PANEL, 18 December (ui/talktest.js): three fixed sentences
     sent to the written reply model, each with one more layer on, so a fault
     can be pinned to the layer that adds it. The tt family is its result rows. */
- 'talk test':'Talk test sends one fixed sentence to the model behind Source AI and plays the answer, so you can hear it is working.',
+ 'talk test':'Talk test sends one fixed sentence to the model behind SeaQ and plays the answer, so you can hear it is working.',
  'plain model':'Plain model asks the model hello, can you hear me, with no rules and no checks around it.',
  'with rules':'With rules asks the same hello under the safety rules alone, with no claims check.',
  'full route':'Full route sends I feel tight in my chest when she goes quiet through the same path Talk uses, every check on.',
@@ -23591,9 +23591,9 @@ function insParasOther(sel,o){
  var ln=insLineFor(sel);
  if(ln&&insOk(ln.t)){
   cl1.push(insClause(insBook('The record says: ',ln.t,[ln.src],'',sel.kind==='seat'),1));}
- var cl2=[insClause(insSeg('Nothing in your entries is linked to this yet. Source AI has no longer reading of it so far.',['gap:'+sel.kind],'gap'),0)];
+ var cl2=[insClause(insSeg('Nothing in your entries is linked to this yet. SeaQ has no longer reading of it so far.',['gap:'+sel.kind],'gap'),0)];
  var cl3=[insClause(insRouteTo(null),0),insClause(insDoorSeg(),0)];
- var cl4=[insClause(insSeg('Source AI has no reading yet of what this one is built from.',['gap:'+sel.kind],'gap'),0)];
+ var cl4=[insClause(insSeg('SeaQ has no reading yet of what this one is built from.',['gap:'+sel.kind],'gap'),0)];
  return insFour(cl1,cl2,cl3,cl4);}
 
 /* ---------- the shared pieces of the readers below ---------- */
@@ -39999,7 +39999,7 @@ function srcModelFail(r){
    unsaved notice that went with both. The owner: "They don't get even an
    option." tests/srcmodel.js holds that none of them comes back. */
 var SRC_MODEL_SAY={
- cap:'This month’s written replies are used up. Source AI answers from this device until the month turns.',
+ cap:'This month’s written replies are used up. SeaQ answers from this device until the month turns.',
  /* WHY IT DID NOT ARRIVE, 18 December. One line, 'The written reply did not
     arrive', stood for a reply that ran past the wait, a server that refused
     the model's answer and a page with no connection, and the tally counted a
@@ -40012,8 +40012,8 @@ var SRC_MODEL_SAY={
  offline:'The server could not be reached, so this reply is from this device.',
  held:'A written reply failed the line check. This reply is from this device.',
  /* "until you choose again" came off with the switch it pointed at */
- provider:'The reply provider changed. Source AI is answering from this device.',
- off:'Written replies are switched off on the server. Source AI answers from this device.'
+ provider:'The reply provider changed. SeaQ is answering from this device.',
+ off:'Written replies are switched off on the server. SeaQ answers from this device.'
 };
 
 /* exported through engine/export.js, which loads after this file and assigns

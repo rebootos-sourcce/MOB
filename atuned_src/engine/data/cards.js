@@ -288,7 +288,7 @@ const CARD_STEP=[
 const CARD_BY={}; CARDSET.forEach(function(c){if(c.ax)CARD_BY[c.ax]=c;});
 const AXC_BY={}; AXCARD.forEach(function(c){if(c.ax)AXC_BY[c.ax]=c;});
 /* what the mark on a composed card says on hover and tap, one sentence */
-const AXC_AI_TIP='Source AI wrote this card. The book has not set this axis yet, and its words replace these when it does.';
+const AXC_AI_TIP='SeaQ wrote this card. The book has not set this axis yet, and its words replace these when it does.';
 /* the two the engine has no axis for, kept reachable by their own name */
 const AXC_UN=AXCARD.filter(function(c){return !c.ax;});
 
@@ -571,7 +571,7 @@ const C3_SHORT={
     'welcome',{s:'breathing freely',w:'breathing'},{s:'home in my body',w:'home'},
     'connected',{s:'cared for',w:'cared'},'loved','received','steady']};
 /* what the mark on a generated line says on hover and tap */
-const C3_GEN_TIP='Source AI wrote this line from the card\'s own rules. Lines without the mark are printed on the card.';
+const C3_GEN_TIP='SeaQ wrote this line from the card\'s own rules. Lines without the mark are printed on the card.';
 /* THE GENERATOR'S VERSION, 4 December, the Release flagship (R2.1). The
    words at a key moved twice under keys that did not move (c393e8f1, the
    Surprise card; b4ce1623), so a mark kept as a key alone came back with
@@ -654,7 +654,7 @@ function c3Gen(n,cd,pole,i){
  var tru=P.t?P.t.s+'.'
   :C3_TFRAME[pole][(bi+P.r)%4].replace('#',e.s)+'. My '+body+' '+(C3_EASE[body]||'settles')+'.';
  return {rel:C3_STEM+mod+e.s+' in my '+body+' '+trig+', '+id[h%id.length]+'.',
-  tru:C3_TRUTH+tru, track:null, src:'Source AI, from the '+cd.nm, split:true,
+  tru:C3_TRUTH+tru, track:null, src:'SeaQ, from the '+cd.nm, split:true,
   ai:true, gen:true, aitip:C3_GEN_TIP};}
 
 /* THE LINE AT AN ADDRESS, for one pole, at one position. A printed card

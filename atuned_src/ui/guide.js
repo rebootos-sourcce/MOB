@@ -126,8 +126,8 @@ var GD_RAIL=[
   say:'One line through your patterns, from the address holding the charge up to your character. Each row opens its reading.'},
  {q:'#insharm', ic:'harm', nm:'Harmonic',
   say:'The hum of your field, off when you arrive. Press it on for the whole field, then pick something to hear only that.'},
- {q:'#sumhello', ic:'ai', nm:'Talk to Source AI',
-  say:'Opens Source AI on Discover, where you speak and she answers.'}];
+ {q:'#sumhello', ic:'ai', nm:'Talk to SeaQ',
+  say:'Opens SeaQ on Discover, where you speak and she answers.'}];
 /* the left column's fold, the Field's own row, on every page that has one */
 var GD_LEFT={q:'#lfold', ic:'fold', nm:'Left column', say:'Opens and closes the left column.'};
 var GUIDE={
@@ -192,8 +192,8 @@ var GUIDE={
    say:'Root to crown. A tick means a story is written there. Press a point to work on it.'},
   {q:'#iq .av-core', ic:'circle', nm:'This point',
    say:'The point you are on, by name.'},
-  {q:'#iq .avai', ic:'ai', nm:'Source AI',
-   say:'A question Source AI asks about this point. Answer it in the box, or pass.'},
+  {q:'#iq .avai', ic:'ai', nm:'SeaQ',
+   say:'A question SeaQ asks about this point. Answer it in the box, or pass.'},
   {q:'#iq .avh-l', ic:'down', nm:'To release',
    say:'What you are letting go of at this point, in your own words.'},
   {q:'#iq .avh-r', ic:'up', nm:'To embody',
@@ -244,8 +244,8 @@ var GUIDE={
  sum:{nm:'Summary', rows:[
   {q:'#sumstack', ic:'seats', nm:'Root Energetics',
    say:'Your birth chart, your numbers, your design, your root, your domain and your archetypes, one row each.'},
-  {q:'#sumtalkb', ic:'talk', nm:'Source AI',
-   say:'Talk with Source AI about this reading. Press it again to stop.'},
+  {q:'#sumtalkb', ic:'talk', nm:'SeaQ',
+   say:'Talk with SeaQ about this reading. Press it again to stop.'},
   {q:'#sumbody .sg-story', ic:'insight', nm:'Reading',
    say:'Your reading, from your birth details and everything read since.'},
   GD_LEFT].concat(GD_RAIL)},
