@@ -704,7 +704,7 @@ function relPick(nodeIds,from){
  /* a token is this run's or nobody's: a new pick never inherits one */
  RUN.qrAuth=null;
  /* and a ready screen is this pick's or nobody's (qrReady, ui/quickrelease.js) */
- RUN.qrReady=null;
+ RUN.qrReady=null; RUN.qrMarks=null;
  RUN.resShown=false; RUN.ask=false; RUN.said=null; RUN.skip=false; RUN.storyT=(from&&typeof from.story_t==='string')?from.story_t:null;
  /* BUG #164: a release run against the entry the Story page's own panel is
     still offering closes that offer, so coming back to a blank page never
@@ -5014,7 +5014,7 @@ function relResults(){
   +'You released '+(t.said+t.put)+(t.said+t.put===1?' line.':' lines.')+'</div>'
   +'<div class="rel-hope">We hope you feel lighter and brighter today!</div>'
   /* ENDED EARLY, said under the hero in one quiet line, real counts only; a finished run prints nothing here */
-  +relEndNote();
+  +relEndNote()+(typeof qrMarkClosing==='function'?qrMarkClosing():'');
  if((RUN.log||[]).length)out+='<div class="rel-rel"><div class="rel-relh">Released</div>'
   +RUN.log.map(function(x){
    return '<div class="rel-relr" style="--c:'+esc(seatCol(x.band))+'"><span class="rel-seatd rel-seatd-s" aria-hidden="true">'+relSeatMark(x.band,16)+'</span>'
@@ -5460,7 +5460,7 @@ function relRender(){
  if((b=document.getElementById('relqrgo')))b.onclick=function(){
   var r=RUN.qrReady; if(!r||r.going||typeof qrGo!=='function')return;
   if(typeof sfx==='function')sfx('begin',true);
-  qrGo(r.text,r.ids,r.limit,r.total);};
+  qrGo(r.text,r.ids,r.limit,r.total,r.marks);};
  /* RERUN THESE, the empty card's first press: the rerun plan for what is
     picked, or for the heaviest addresses already opened when nothing picked
     is (relRerunPick), and the run begins on the same press. relMode narrows

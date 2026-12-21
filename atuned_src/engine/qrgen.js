@@ -264,7 +264,22 @@ function qrPools(text,mode,override,n){
 function qrKey(key){
  var m=/^(\d+):([LR])(limit|truth):(\d+)$/.exec(String(key));
  return m?{i:+m[1],side:m[2],phase:m[3],line:+m[4]}:null;}
-function qrBandOf(pass,dose){return Math.min(4,Math.floor(pass*5/dose));}
+/* THE PEAK BAND, 21 December, owner ruling (Journal marks): the person's own 0 to 10 for the
+   feeling is how far up the five bands this session climbs. The score is theirs and the engine
+   only reads it here: floor(score/2), at most 4 and at least 1, so 0 to 3 climb bands 0 and 1,
+   4 and 5 reach band 2, 6 and 7 band 3, 8 to 10 band 4. The floor of 1 is measured, not chosen:
+   a dose of a hundred cannot be said in band 0 alone without saying a line twice (the pool comes
+   round once, and compose refuses), so the gentlest session is two bands. No score is no peak,
+   and the climb is the whole five bands as it was. A session still opens in band 0 whatever the score ("a card cannot
+   open at the bottom"), and climbs to the peak and stops there, the pass's share of the dose
+   spread over bands 0..peak. Nothing about the person's words changes with it: bands 3 and 4 still
+   never carry them (the rule above). */
+function qrPeakOf(score){
+ if(typeof score!=='number'||!isFinite(score)||score<0||score>10)return null;
+ return Math.max(1,Math.min(4,Math.floor(score/2)));}
+function qrBandOf(pass,dose,peak){
+ if(peak==null)return Math.min(4,Math.floor(pass*5/dose));
+ return Math.min(peak,Math.floor(pass*(peak+1)/dose));}
 
 /* ============================================================
    qrCompose(request, opts). request is exactly what qrPrepare (v1) or
@@ -275,6 +290,7 @@ function qrBandOf(pass,dose){return Math.min(4,Math.floor(pass*5/dose));}
    ============================================================ */
 function qrCompose(request,opts){
  opts=opts||{};
+ if(opts.peak!=null&&!(Number.isSafeInteger(opts.peak)&&opts.peak>=1&&opts.peak<=4))return null;
  var mode=opts.mode==='audio'?'audio':'text';
  if(!request||typeof request!=='object'||typeof request.text!=='string'||typeof request.requestId!=='string')return null;
  var v=request.version, dose, steps;
@@ -293,7 +309,7 @@ function qrCompose(request,opts){
  function take(t){var f=qrFold(t);if(seen[f])return false;seen[f]=1;return true;}
  function fits(t,truth){return qrTailOk(t,truth)&&!seen[qrFold(t)];}
  function at(row){
-  var p=row.q.side==='L'?'f':'m', b=qrBandOf(row.pass,dose), seg0=Math.ceil(b*dose/5);
+  var p=row.q.side==='L'?'f':'m', b=qrBandOf(row.pass,dose,opts.peak), seg0=Math.ceil(b*dose/(opts.peak==null?5:opts.peak+1));
   var h=c3Seed(row.n)+row.pass;
   var bodies=(C3_SEATBODY[row.n.b]||{})[p]||C3_POLE[p==='f'?1:0].body.slice(0,2);
   return {p:p,b:b,k:row.pass-seg0,h:h,bodies:bodies,ks:row.q.i+':'+row.q.side+'|'+row.pass};}
@@ -456,12 +472,12 @@ function qrCompose(request,opts){
 /* ONE ROW, AGAINST THE RULES, on its own. The rule reviewer runs this on
    every row after it has composed the same request again. dose and mode are
    the run's; pv is the row's provenance from that recomposition. */
-function qrRuleCheck(row,pv,dose,mode){
+function qrRuleCheck(row,pv,dose,mode,peak){
  var q=row&&qrKey(row.key);
  if(!q||!pv||!Number.isSafeInteger(row.pass))return false;
  var truth=q.phase==='truth';
  if(!qrTailOk(row.tail,truth))return false;
- if(pv.band!==qrBandOf(row.pass,dose)||pv.pole!==(q.side==='L'?'f':'m'))return false;
+ if(pv.band!==qrBandOf(row.pass,dose,peak)||pv.pole!==(q.side==='L'?'f':'m'))return false;
  var set=qrSetById(pv.set); if(!set)return false;
  if(pv.kind==='canon-rel')return !truth&&set.cards[pv.idx]===row.tail;
  if(pv.kind==='canon-embody')return truth&&(QR_EMBODY_SAY[pv.opposite]||[])[pv.idx]===true&&
@@ -598,7 +614,7 @@ function qrOtherPole(id,p){
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{qrCompose:qrCompose, qrRuleCheck:qrRuleCheck, qrTailOk:qrTailOk,
   qrTokens:qrTokens, qrSpans:qrSpans, qrChooseSet:qrChooseSet, qrSetScore:qrSetScore, qrPromote:qrPromote,
-  qrKey:qrKey, qrBandOf:qrBandOf, qrOtherPole:qrOtherPole, qrSafetyCheck:qrSafetyCheck, qrSafeLabels:qrSafeLabels,
+  qrKey:qrKey, qrBandOf:qrBandOf, qrPeakOf:qrPeakOf, qrOtherPole:qrOtherPole, qrSafetyCheck:qrSafetyCheck, qrSafeLabels:qrSafeLabels,
   QR_SAFE_PROMISE:QR_SAFE_PROMISE, QR_SAFE_ADDRESS:QR_SAFE_ADDRESS, QR_SAFE_CLINICAL:QR_SAFE_CLINICAL, QR_CANON:QR_CANON, QR_EMBODY:QR_EMBODY, QR_CANON_SRC:QR_CANON_SRC,
   QR_EMBODY_SAY:QR_EMBODY_SAY, QR_CUE:QR_CUE,
   QR_NOTE:QR_NOTE, QR_SET_TH:QR_SET_TH, QR_AXIS_SET:QR_AXIS_SET, QR_TFRAME:QR_TFRAME, QR_EASING:QR_EASING,

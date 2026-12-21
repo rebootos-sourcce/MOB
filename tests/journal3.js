@@ -24,6 +24,9 @@
          person's own words; throwing it out takes it off the page, so it is not banked
      J9  rule 262: no OpenAI consent box or session text on the Journal, and "Use my past entries to
          connect patterns" is not on it either (it is at sign-up)
+     (21 December, owner ruling: Journal Today merged with Imprints, marked core theme. J4, J5 and J13 now read the one Today
+      column in the plate: headed Today, today's sentences with the feeling chip and the tags, no second column beside the
+      centre. tests/journalmarks.js holds the marks, the pop-up, Generate and Bank.)
      J13 the story-capture column (restored 21 December, owner ruling) stands beside the centre in talk and keyboard mode, holds the sentences the sniffer caught
          and the imprint each files into, shows one empty line when nothing is said; the keyboard button toggles the modes
      J14 exactly one voice button sits beside the keyboard button, nothing overlaps (owner report, 21 December)
@@ -41,16 +44,18 @@ const SIZES = [[1920, 1080], [1440, 900]];
 
 
 /* J13 / J14 helpers: the story-capture column and the voice corner */
+/* CHANGED 21 December, owner ruling: Journal Today merged with Imprints, marked core theme */
+/* the Today column is the plate: one column of today's cards, and no second column beside the centre */
 const colGeo = p => p.evaluate(() => {
   const vis = e => !!e && !!(e.offsetWidth || e.offsetHeight);
-  const c = document.getElementById('j3cols'), st = document.getElementById('stjr'), pl = document.getElementById('rpanel'), lp = document.getElementById('lpanel');
+  const c = document.getElementById('stimps'), st = document.getElementById('stjr'), pl = document.getElementById('rpanel'), lp = document.getElementById('lpanel');
   const r = e => e.getBoundingClientRect();
-  const cr = c ? r(c) : null;
-  return { shown: vis(c), between: !!cr && cr.left >= r(lp).right && cr.right <= r(pl).left && cr.left >= r(st).left,
-    notGrey: !!c && getComputedStyle(c).backgroundImage.indexOf('EEF1F2') >= 0 || (!!c && getComputedStyle(c).backgroundImage.indexOf('rgb(238, 241, 242)') >= 0),
-    sw: document.documentElement.scrollWidth, iw: innerWidth, sbw: c ? getComputedStyle(c.querySelector('.j3-cs')).scrollbarWidth : '',
-    sents: [...document.querySelectorAll('#j3cbody .j3-sent')].map(x => ({ text: x.querySelector('.j3-st').textContent, chip: x.querySelector('.j3-ph').textContent })),
-    empty: (document.querySelector('#j3cbody .j3-none') || {}).textContent || '' };
+  const cr = c ? r(c) : null, sc = document.querySelector('#j3host .st-ls-scroll');
+  return { shown: vis(c) && !document.getElementById('j3cols'), between: !!cr && cr.left >= r(st).right - 1 && cr.right <= r(pl).right,
+    notGrey: !!pl && (getComputedStyle(pl).backgroundImage.indexOf('EEF1F2') >= 0 || getComputedStyle(pl).backgroundImage.indexOf('rgb(238, 241, 242)') >= 0),
+    sw: document.documentElement.scrollWidth, iw: innerWidth, sbw: sc ? getComputedStyle(sc).scrollbarWidth : '',
+    sents: [...document.querySelectorAll('#stimps .j3-card')].map(x => ({ text: x.querySelector('.j3-tx').textContent, chip: (x.querySelector('.j3-fc') || { childNodes: [0, { textContent: 'none' }] }).childNodes[1].textContent })),
+    empty: (document.querySelector('#stimps .j3-none') || {}).textContent || '' };
 });
 const voiceGeo = p => p.evaluate(() => {
   const els = [...document.querySelectorAll('#stjr button')].filter(e => e.offsetParent && e.getBoundingClientRect().top < 260 && e.getBoundingClientRect().left > document.getElementById('stjr').getBoundingClientRect().left + 200);
@@ -114,17 +119,17 @@ async function open(browser, W, H, who) {
     const plate = await p.evaluate(() => {
       const ins = document.getElementById('insight'), rp = document.getElementById('rpanel'), host = document.getElementById('j3host');
       const vis = e => !!e && !!(e.offsetWidth || e.offsetHeight) && getComputedStyle(e).visibility !== 'hidden';
-      const caps = [...document.querySelectorAll('#j3host .j3-cap')].map(c => ({
-        text: c.innerText.replace(/\s+/g, ' ').trim(), capsule: c.querySelector('.j3-ph').textContent, tags: [...c.querySelectorAll('.j3-tag')].map(t => t.textContent),
-        sentenceInside: /[.!?]\s*$/.test(c.querySelector('.j3-ph').textContent) || c.querySelectorAll('p,.se').length > 0 }));
+      const caps = [...document.querySelectorAll('#j3host .j3-card')].map(c => ({
+        text: c.innerText.replace(/\s+/g, ' ').trim(), sentence: c.querySelector('.j3-tx').textContent, chips: [...c.querySelectorAll('.j3-fc')].map(t => t.textContent), tags: [...c.querySelectorAll('.j3-tag')].map(t => t.textContent) }));
       const shown = [...rp.children].filter(vis).map(e => e.id || e.className);
       return { insightShown: vis(ins), shown, head: host.querySelector('.j3-hd') && host.querySelector('.j3-hd').textContent.trim(), caps,
         hasInsightWord: /\bInsight\b/.test(rp.innerText), page: document.body.innerText };
     });
     ok(!plate.insightShown && plate.shown.length === 1 && plate.shown[0] === 'j3host' && !plate.hasInsightWord, 'J4: ' + T + 'no Insight panel: the plate\'s only content is the imprints host, ' + JSON.stringify(plate.shown));
-    ok(plate.head === 'Imprints' && plate.caps.length >= 4, 'J4: ' + T + 'the plate is headed Imprints and lists ' + plate.caps.length + ' captures');
-    ok(plate.caps.every(c => !c.sentenceInside && c.text === (c.capsule + ' ' + c.tags.join(' ')).trim()), 'J5: ' + T + 'each imprint is its capsule and its tags and nothing else, ' + JSON.stringify(plate.caps.map(c => c.text)));
-    ok(plate.caps.some(c => c.tags.length >= 2), 'J5: ' + T + 'an imprint on the example carries more than one tag (rule 266), ' + JSON.stringify(plate.caps.map(c => c.tags)));
+/* CHANGED 21 December, owner ruling: Journal Today merged with Imprints, marked core theme */
+    ok(plate.head === 'Today' && plate.caps.length >= 4, 'J4: ' + T + 'the plate is headed Today and lists ' + plate.caps.length + ' of today\'s captures');
+    ok(plate.caps.every(c => c.sentence && c.text.indexOf(c.sentence) === 0), 'J5: ' + T + 'each card is the person\'s own sentence first, then its feeling chip and its tags, ' + JSON.stringify(plate.caps.map(c => c.text)));
+    ok(plate.caps.some(c => c.tags.length >= 1) && JSON.stringify(await p.evaluate(() => j3Tags('My mother called'))) === '["Mother","Family"]', 'J5: ' + T + 'a card carries the tags read from its words and a mother is filed under Family too (rule 266), ' + JSON.stringify(plate.caps.map(c => c.tags)));
     ok(!/Let OpenAI|OpenAI|Use my past entries|connect patterns|Send my words/i.test(plate.page) && !(await p.$('#srchistory')), 'J9: ' + T + 'no OpenAI consent box and no past-entries switch on the Journal');
 
     /* J6 */
@@ -145,7 +150,8 @@ async function open(browser, W, H, who) {
     /* J13 / J14: talk mode (the default) has the story-capture column and exactly one voice button */
     /* CHANGED 21 December, owner ruling: story-capture column restored beside the centre */
     const cT = await colGeo(p), vT = await voiceGeo(p);
-    ok(cT.shown && cT.between && cT.sents.length >= 4 && cT.sents.every(x => x.text && x.chip), 'J13: ' + T + 'talk mode: the story-capture column stands between the centre and the Imprints plate with its sentences and where each files, ' + JSON.stringify(cT.sents.map(x => x.chip)));
+/* CHANGED 21 December, owner ruling: Journal Today merged with Imprints, marked core theme */
+    ok(cT.shown && cT.between && cT.sents.length >= 4 && cT.sents.every(x => x.text && x.chip), 'J13: ' + T + 'talk mode: the one Today column stands right of the centre with its sentences and the feeling each carries, ' + JSON.stringify(cT.sents.map(x => x.chip)));
     ok(cT.notGrey && cT.sbw === 'none' && cT.sw <= cT.iw, 'J13: ' + T + 'the column is plate-styled snow, shows no scrollbar and the page does not scroll sideways, ' + JSON.stringify({ sw: cT.sw, iw: cT.iw, sbw: cT.sbw }));
     ok(vT.ids.indexOf('sttype') >= 0 && vT.ids.indexOf('j3talk') >= 0 && vT.voice === 1 && !vT.overlap, 'J14: ' + T + 'exactly one voice button sits beside the keyboard button and nothing overlaps, ' + JSON.stringify(vT));
     /* J7: the keyboard (an example cannot be written on, but the page still opens) */
@@ -159,7 +165,8 @@ async function open(browser, W, H, who) {
     ok(pg.page && pg.line && pg.prompt === 'What stayed with you today?' && pg.placeholder === 'Write a line and press Enter', 'J7: ' + T + 'the keyboard turns the column into a journal page with a prompt and a line to write on, ' + JSON.stringify(pg));
     ok(!pg.cq && pg.between && pg.keyOn === 'true', 'J7: ' + T + 'CQ is out of the column while the page is open, and the line sits between the rail and the plate');
     const cK = await colGeo(p);
-    ok(cK.shown && cK.between && cK.sents.length >= 4, 'J13: ' + T + 'keyboard mode: the story-capture column is still there between the page and the plate, ' + cK.sents.length + ' sentences');
+/* CHANGED 21 December, owner ruling: Journal Today merged with Imprints, marked core theme */
+    ok(cK.shown && cK.between && cK.sents.length >= 4, 'J13: ' + T + 'keyboard mode: the Today column is still there beside the page, ' + cK.sents.length + ' sentences');
     await p.click('#sttype'); await p.waitForTimeout(500);
     const back = await p.evaluate(() => ({ page: document.getElementById('stjr').classList.contains('j3-page'), open: document.getElementById('sttype').getAttribute('aria-expanded') }));
     const cB = await colGeo(p);
@@ -193,6 +200,7 @@ async function open(browser, W, H, who) {
     /* J14 on a real record, where the second round dark button used to appear (the white Talk button of Release P2 under the Journal's own) */
     const vR = await voiceGeo(q), cE = await colGeo(q);
     ok(vR.voice === 1 && !vR.overlap && vR.ids.indexOf('strtalk') < 0, 'J14: ' + T + 'on a real record there is one voice button in the corner and no second Talk button, ' + JSON.stringify(vR));
+    /* CHANGED 21 December, owner ruling: Journal Today merged with Imprints, marked core theme */
     ok(cE.shown && cE.sents.length === 0 && cE.empty === 'Nothing said yet.', 'J13: ' + T + 'nothing said yet: the column shows its one empty line and nothing more, ' + JSON.stringify(cE.empty));
     await q.click('#sttype'); await q.waitForTimeout(400);
     const say = async t => { await q.fill('#j3line', t); await q.press('#j3line', 'Enter'); await q.waitForTimeout(250); };
@@ -200,15 +208,17 @@ async function open(browser, W, H, who) {
     await say('I felt ashamed when I told my family.');
     await say('I am so tired of my boss and I am scared of Thursday.');
     const w1 = await q.evaluate(() => ({ text: ST_TEXT, line: document.getElementById('j3line').value,
-      caps: [...document.querySelectorAll('#j3host .j3-cap')].map(c => [c.querySelector('.j3-ph').textContent, [...c.querySelectorAll('.j3-tag')].map(t => t.textContent)]),
+/* CHANGED 21 December, owner ruling: Journal Today merged with Imprints, marked core theme */
+      caps: [...document.querySelectorAll('#j3host .j3-card')].map(c => [(c.querySelector('.j3-fc') ? c.querySelector('.j3-fc').childNodes[1].textContent : 'none'), [...c.querySelectorAll('.j3-tag')].map(t => t.textContent)]),
       ul: document.querySelectorAll('#sthl .j3-u').length }));
     ok(w1.text.split('. ').length >= 3 && w1.line === '', 'J8: ' + T + 'each line sent with Enter lands at the end of the page and the line clears, ' + JSON.stringify(w1.text));
     ok(w1.caps.length >= 2 && w1.caps.some(c => c[1].indexOf('Family') >= 0) && w1.ul === w1.caps.length, 'J8: ' + T + 'the captures are in the list with tags read from the words, and each is underlined on the page (' + w1.ul + ' of ' + w1.caps.length + '), ' + JSON.stringify(w1.caps));
     const cW = await colGeo(q);
     ok(cW.shown && cW.sents.some(x => /felt ashamed when I told my family/i.test(x.text)) && cW.sents.length === w1.caps.length && cW.sents.every((x, i) => w1.caps.some(c => c[0] === x.chip)), 'J13: ' + T + 'typing a sentence the sniffer catches puts that sentence into the column, sorted to the imprint it files into (' + JSON.stringify(cW.sents) + ' against the plate ' + JSON.stringify(w1.caps.map(c => c[0])) + ')');
     const before = w1.caps.length;
-    await q.click('#j3host .j3-cap:first-child .j3-kill, #j3host .j3-cap .j3-kill'); await q.waitForTimeout(600);
-    const w2 = await q.evaluate(() => ({ text: ST_TEXT, caps: document.querySelectorAll('#j3host .j3-cap').length, ul: document.querySelectorAll('#sthl .j3-u').length, imps: ST_PARSED ? ST_PARSED.imprints.length : 0 }));
+    /* CHANGED 21 December, owner ruling: Journal Today merged with Imprints, marked core theme */
+    await q.click('#j3host .j3-card .j3-kill'); await q.waitForTimeout(600);
+    const w2 = await q.evaluate(() => ({ text: ST_TEXT, caps: document.querySelectorAll('#j3host .j3-card').length, ul: document.querySelectorAll('#sthl .j3-u').length, imps: ST_PARSED ? ST_PARSED.imprints.length : 0 }));
     ok(w2.caps === before - 1 && w2.ul === before - 1 && w2.text.length < w1.text.length, 'J8: ' + T + 'throwing one out takes its sentence off the page and out of the list, ' + before + ' to ' + w2.caps + ', ' + JSON.stringify(w2.text));
     /* J10: a long list scrolls inside the plate, and Bank stays put */
     await q.evaluate(() => { const s = ['I am so scared of my father.', 'I felt ashamed in front of my sister.', 'I am so angry at my boss.', 'I was scared at work.', 'I felt ashamed at home.', 'I am so tired of the rent.', 'I felt sad about my son.', 'I was afraid of my partner.', 'I am angry about the money.', 'I felt ashamed of my body.', 'I was scared of my mother.', 'I am so angry at my dad.', 'I felt ashamed at the meeting.', 'I am so tired of my team.', 'I was afraid of the deadline.', 'I felt sad about my friend.'];

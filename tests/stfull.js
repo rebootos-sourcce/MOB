@@ -190,8 +190,11 @@ async function stFullGate(browser,FILE,ok,booted){
      is how 334 and 346 went stale the day the frame moved. The right rail is
      open here, so --rtrack is the rail. */
   const fu=Math.min(1,Math.max(.8,w/1440)), rk=1+(370/300-1)*Math.max(0,Math.min(1,(w-1440)/480)), fside=Math.round(300*fu*Math.round(rk*1e4)/1e4)+Math.round(16*fu)+'px'; /* --f-u tops out at 1px and --rk widens the rails (rule 287), as the tokens do */
-  if(wn==='desktop')ok(s1.grid.split(' ').length===3&&s1.grid.split(' ')[0]===fside&&s1.grid.split(' ')[2]===fside,
-   at+'the row is the left rail, the stage and the info rail, '+fside+' 1fr '+fside+', got '+s1.grid);
+  /* CHANGED 21 December, owner ruling: Journal Today merged with Imprints, marked core theme. The right rail is the one Today
+     column and is wider than the left: --rtrack is clamp(380px, 29.5vw, 560px) on the Journal (shell/head.html), plus the gutter. */
+  const rside=Math.min(560,Math.max(380,w*.295))+Math.round(16*fu);
+  if(wn==='desktop')ok(s1.grid.split(' ').length===3&&s1.grid.split(' ')[0]===fside&&Math.abs(parseFloat(s1.grid.split(' ')[2])-rside)<=1.5,
+   at+'the row is the left rail, the stage and the Today column, '+fside+' 1fr '+rside.toFixed(1)+'px, got '+s1.grid);
   /* GREY, WITH A BORDER AND TRIM, 16 November, his words: "it should be
      gray... The left rail needs its border and trim. So it doesn't look
      like it's just black floating on black." The column's ground is

@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5154 dac470ea 2026-12-21 20:27"><head><meta charset="utf-8">
+<html lang="en" data-build="v566 2ecb1102f 2026-12-21 22:03"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -13367,6 +13367,14 @@ body.tab-quick .mid .col{display:none}
 .qpop-card .qpop-ring b{position:absolute;left:0;right:0;top:43px;text-align:center;font-size:28px;line-height:34px;font-weight:500;font-variant-numeric:tabular-nums}
 .qpop-card .qpop-go{position:absolute;left:299px;bottom:28px;width:200px;height:48px;border-radius:999px;border:0;background:#1B1714;color:#FFFFFF;font:inherit;font-size:16px;font-weight:500;cursor:pointer}
 .qpop-card .qpop-go:disabled{opacity:.6;cursor:default}
+/* the person's own 0 to 10, a bar in the feeling's seat colour and the number beside it (qrMarkBar, ui/quickrelease.js) */
+.mk-bar{display:flex;align-items:center;gap:10px;width:240px;height:14px}
+.mk-bar i{position:relative;flex:1 1 auto;height:8px;border-radius:999px;background:rgba(27,23,20,.10);overflow:hidden}
+.mk-bar i::after{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--w);border-radius:999px;background:var(--c)}
+.mk-bar b{flex:none;min-width:18px;font-size:14px;line-height:14px;font-weight:600;font-variant-numeric:tabular-nums;color:#1B1714}
+.qpop-card .mk-bar{position:absolute;left:279px;top:250px}
+.rel-mk{display:flex;flex-direction:column;align-items:center;gap:10px;margin:14px auto 4px;max-width:560px}
+.rel-mkq{font-size:17px;line-height:24px;font-weight:600;text-align:center;color:#1B1714;overflow-wrap:anywhere}
 @media (max-width:1000px){
  #rel.rel-qpop .qpop-card{zoom:1!important;margin-top:12px!important;width:calc(100vw - 24px);height:auto;max-height:calc(100vh - 24px);overflow-y:auto;
   padding:76px 20px 24px;display:flex;flex-direction:column;align-items:center}
@@ -13378,6 +13386,7 @@ body.tab-quick .mid .col{display:none}
  .qpop-card .qpop-hello,.qpop-card .qpop-lead,.qpop-card .qpop-subj,.qpop-card .qpop-rows,.qpop-card .qpop-ring,.qpop-card .qpop-go{position:static}
  .qpop-card .qpop-hello{font-size:26px;line-height:34px;margin-top:6px}
  .qpop-card .qpop-subj{width:100%;max-height:none;margin:8px 0 0;font-size:18px;line-height:26px}
+ .qpop-card .mk-bar{position:static;margin:10px 0 0}
  .qpop-card .qpop-rows{width:100%;margin:20px 0 0}
  .qpop-card .qpop-rows li{height:auto;min-height:36px;align-items:center;margin-bottom:16px}
  .qpop-card .qpop-rows svg{margin:0}
@@ -14599,6 +14608,54 @@ body.tab-story.st-full .j3-cols{display:flex;flex-direction:column;min-width:0;m
 .j3-st{margin:0;font-size:14px;line-height:20px;color:#1B1714;overflow-wrap:anywhere}
 .j3-sent .j3-meta{padding:0 2px}
 .j3-sent .j3-chip{padding-right:12px}
+/* =====  THE TODAY COLUMN, 21 December, owner ruling: Today merged with Imprints, the marked core theme in the sentence.  ===== */
+body.tab-story.st-full:not(.rshut){--rtrack:clamp(380px,29.5vw,560px)}
+.j3-hd{padding:20px 22px 0;font-size:13px;line-height:18px;font-weight:500;color:#6F675F}
+body.tab-story.st-full .st-colb .st-lsb{gap:12px}
+.j3-card{flex:none;display:flex;flex-direction:column;gap:10px;padding:16px 16px 12px;border-radius:14px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #E3E0DC}
+.j3-card.new{animation:j3card .35s ease both}
+@keyframes j3card{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.j3-card.new{animation:none}}
+body.rm .j3-card.new{animation:none}
+.j3-card.gone{opacity:0;transform:translateX(24px);transition:opacity .25s,transform .25s}
+.j3-tx{margin:0;font-size:17px;line-height:27px;font-weight:400;color:#1B1714;overflow-wrap:anywhere}
+.j3-w{cursor:pointer;border-radius:3px;outline:none}
+.j3-w:focus-visible,.j3-fc:focus-visible,.j3-plus:focus-visible{outline:2px solid #2F6E92;outline-offset:2px}
+.j3-fl{font-weight:700;background:linear-gradient(transparent 58%,color-mix(in srgb,var(--c) 72%,transparent) 58%)}
+.j3-md{font-weight:700;border-bottom:2px dotted var(--c)}
+.j3-sj{font-weight:600;background:color-mix(in srgb,var(--c) 22%,transparent);padding:1px 2px;margin:0 -2px;border-radius:4px}
+.j3-w:hover{filter:saturate(1.25) brightness(.97)}
+.j3-meta2{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.j3-meta2 .j3-tag{height:24px;padding:0 10px;font-size:12.5px;line-height:16px;background:#FFFFFF}
+.j3-sp{flex:1 1 auto}
+.j3-fc{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 11px 0 9px;border-radius:999px;background:var(--c);color:#1B1714;font-size:13px;line-height:18px;font-weight:600;cursor:pointer}
+.j3-fc.lt{color:#FFFFFF}
+.j3-fc i{width:8px;height:8px;border-radius:50%;background:rgba(27,23,20,.55)}
+.j3-fc.lt i{background:rgba(255,255,255,.85)}
+.j3-fc b{margin-left:2px;padding:0 6px;border-radius:9px;background:rgba(255,255,255,.6);color:#1B1714;font-size:12px;line-height:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.j3-nofc{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;box-shadow:inset 0 0 0 1px #E3E0DC;font-size:12.5px;line-height:16px;color:#8A827A}
+.j3-plus{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;line-height:20px;color:#6F675F;cursor:pointer;box-shadow:inset 0 0 0 1px #D3CFCA}
+.j3-plus:hover{background:#EEF1F2;color:#1B1714}
+.j3-card .j3-kill{position:static;margin:0;flex:none}
+.j3-none{display:flex;align-items:center;gap:12px;padding:18px 6px;font-size:14px;line-height:20px;color:#6F675F}
+.j3-ng{flex:none;width:44px;height:44px;border-radius:50%;background:#FFFFFF;box-shadow:inset 0 0 0 1px #D3CFCA;display:flex;align-items:center;justify-content:center;color:#1B1714}
+body.tab-story.st-full .st-colb .st-lsbankrow{display:flex;gap:12px;padding:0}
+body.tab-story.st-full .st-colb .st-lsbank{flex:1 1 0;width:auto;background:#FFFFFF;color:#1B1714;box-shadow:inset 0 0 0 1.5px #1B1714}
+body.tab-story.st-full .st-colb .st-lsbank:disabled,body.tab-story.st-full .st-colb .st-lsbankrow .st-lsbank.btn.pri:disabled{opacity:.4;background:#FFFFFF;color:#1B1714}
+body.tab-story.st-full .st-colb .j3-gen{flex:2 1 0;height:56px;border-radius:14px;border:0;background:#1B1714;color:#FFFFFF;display:flex;align-items:center;justify-content:center;gap:10px;font:500 18px/24px 'Onest',var(--sans),sans-serif;cursor:pointer}
+body.tab-story.st-full .st-colb .j3-gen:disabled{opacity:.4;cursor:default}
+.j3-pop{position:fixed;z-index:9000;width:340px;box-sizing:border-box;padding:14px 16px 16px;border-radius:16px;background:#FFFFFF;box-shadow:0 0 0 1px #E3E0DC,0 12px 36px rgba(27,23,20,.18);color:#1B1714;font-family:'Onest',var(--sans),sans-serif;animation:j3pop .15s ease-out both}
+@keyframes j3pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.j3-pop{animation:none}}
+.j3-pl{margin:12px 0 7px;font-size:11.5px;line-height:16px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#6F675F}
+.j3-pl:first-child{margin-top:0}
+.j3-chips{display:flex;flex-wrap:wrap;gap:6px}
+.j3-ch{height:30px;padding:0 13px;border-radius:999px;border:0;background:#FFFFFF;box-shadow:inset 0 0 0 1px #D3CFCA;font:500 14px/20px 'Onest',var(--sans),sans-serif;color:#1B1714;cursor:pointer}
+.j3-ch.on,.j3-nb.on{background:#1B1714;color:#FFFFFF;box-shadow:none}
+.j3-nums{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px}
+.j3-nb{height:32px;padding:0;border-radius:8px;border:0;background:#FFFFFF;box-shadow:inset 0 0 0 1px #D3CFCA;font:500 13.5px/20px 'Onest',var(--sans),sans-serif;font-variant-numeric:tabular-nums;color:#1B1714;cursor:pointer}
+.j3-ch:focus-visible,.j3-nb:focus-visible,.j3-ab:focus-visible{outline:2px solid #2F6E92;outline-offset:2px}
+.j3-ab{width:100%;box-sizing:border-box;height:40px;padding:0 12px;border-radius:10px;border:0;background:#FFFFFF;box-shadow:inset 0 0 0 1px #D3CFCA;font:400 15px/20px 'Onest',var(--sans),sans-serif;color:#1B1714}
 body.tab-story.st-full #stjr .j3-talk.listen svg{color:var(--alarm);stroke:var(--alarm)}
 /* the left rail: the Field's marks, the word under each, a count pill on the lower right */
 body.tab-story.st-full #stleft .st-en{background:none;border:0;border-radius:0;padding:0 0 10px;margin:0 0 10px;overflow:visible;border-bottom:1px solid #E5E1DD}
@@ -14631,7 +14688,7 @@ body #stleft .st-pl.j3t:focus-visible{outline:2px solid #2F6E92;outline-offset:2
 /* the room: white, CQ in the middle, the dial dark */
 body.tab-story.st-full #stage{background:#FFFFFF;border:1px solid #E3E0DC;border-radius:20px;box-shadow:none}
 body.tab-story.st-full #stage::before{display:none}
-body.tab-story.st-full .st-flow{grid-template-columns:minmax(0,1fr) clamp(240px,17.5vw,340px);grid-template-rows:minmax(0,1fr);column-gap:12px}
+body.tab-story.st-full .st-flow{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);column-gap:12px}
 body.tab-story.st-full .st-colw{grid-column:1;flex:1 1 auto}
 body.tab-story.st-full #stjr{position:relative;background:#FFFFFF;border:0;box-shadow:none;border-radius:20px;padding:0;color:#1B1714;justify-content:center;align-items:center}
 body.tab-story.st-full #stjr>#unicloud{display:none}
@@ -30844,7 +30901,7 @@ var LEX={
     left alone for a ruling: detached, disconnected and hollow at the crown,
     unheard, voiceless, choked, tense and tensed at the throat, nervous and
     anxious at the root. Key order is unchanged. */
- angry:['solar',18],furious:['solar',24],hate:['solar',22],ashamed:['solar',20,'Shame'],humiliated:['solar',24,'Shame'],
+ angry:['solar',20],furious:['solar',24],hate:['solar',22],ashamed:['solar',20,'Shame'],humiliated:['solar',24,'Shame'],
  defensive:['solar',16],blamed:['solar',18],stupid:['solar',20,'Shame'],worthless:['solar',26,'Shame'],
  embarrassed:['solar',16,'Shame'],guilty:['solar',18,'Shame'],
  /* heart */
@@ -31544,7 +31601,7 @@ var LEXSYN={
   'beat me','beats me','beat me up','slapped me','punched me','kicked me',
   'threatened me','threatens me','in danger'],
  /* anger, at the solar plexus */
- angry:['annoyed','irritated','frustrated','frustrating','frustration','pissed off',
+ angry:['annoyed','irritated','frustrated','frustrating','frustration','pissed off','pissed',
   'mad at','so mad','really mad','got mad','mad with','lost my temper','losing my temper'],
  furious:['enraged','outraged','incensed','fuming','irate','raging'],
  shouted:['shouting','shouts at','screamed at','screams at','yells at','swore at','swears at',
@@ -48949,11 +49006,16 @@ function scanStoryRaw(text){
     rounded, and rounding here would fold "fairly" back into the plain word. */
  var mods=Object.keys(LEXMOD).sort(function(a,b){return b.length-a.length;});
  hits.forEach(function(h){
-  if(h.amt==null||(h.kind!=='word'&&h.kind!=='phrase'))return;
+  /* 21 December, owner ruling (Journal marks): an adjective hit (ADJ2CHG) takes its degree word
+     too, so "really angry" marks "really". It carries the word and where it sits; it has no
+     amount of its own to scale, so its amt stays as it was. modAt is the degree word's first
+     letter in the same normalised copy a hit's at is read in. */
+  if(h.kind!=='word'&&h.kind!=='phrase'&&h.kind!=='adj')return;
   var before=src.slice(0,h.at+1);
   for(var i=0;i<mods.length;i++){
    if(before.slice(-(mods[i].length+2))===' '+mods[i]+' '){
-    h.mod=LEXMOD[mods[i]]; h.modw=mods[i]; h.amt=h.amt*h.mod; break;}}});
+    h.mod=LEXMOD[mods[i]]; h.modw=mods[i]; h.modAt=h.at-mods[i].length;
+    if(h.amt!=null)h.amt=h.amt*h.mod; break;}}});
  /* THE PLACE WORD, 20.H2, see SOMA_PLACE above. A sensation word moves to
     the seat of the nearest place word in its own clause, counted in words,
     and not across a comma (wordsOf's g). Measured on every string the
@@ -49558,10 +49620,13 @@ function marksOf(t,p){
    neg:!!h.neg, negFrom:(h.neg&&h.negAt!=null&&nm.map[h.negAt+1]!=null)?nm.map[h.negAt+1]:null,
    other:!!h.other, unclear:!!h.unclear,
    whoFrom:(h.other&&h.whoAt!=null&&nm.map[h.whoAt+1]!=null)?nm.map[h.whoAt+1]:null,
+   mod:(h.mod==null?null:h.mod), modw:h.modw||null, modS:null, modE:null,
    origin:h.origin||null, originWho:h.originWho||null,
    originFrom:(h.origin&&h.originAt!=null&&nm.map[h.originAt+1]!=null)?nm.map[h.originAt+1]:null,
    originCat:h.originCat||null});
-  if(h.question)raw[raw.length-1].question=true;});
+  if(h.question)raw[raw.length-1].question=true;
+  if(h.modw&&h.modAt!=null&&nm.map[h.modAt]!=null&&nm.map[h.at-1]!=null){
+   raw[raw.length-1].modS=nm.map[h.modAt]; raw[raw.length-1].modE=nm.map[h.at-1]+1;}});
  raw.sort(function(a,b){return a.s-b.s||(b.e-b.s)-(a.e-a.s);});
  var keep=[], last=-1;
  raw.forEach(function(m){
@@ -49570,6 +49635,7 @@ function marksOf(t,p){
    if(pv&&m.fet&&!pv.fet)pv.fet=m.fet;
    if(pv&&m.band&&!pv.band){pv.band=m.band;pv.coh=m.coh;}
    if(pv&&m.amt!=null&&pv.amt==null)pv.amt=m.amt;
+   if(pv&&m.modw&&!pv.modw){pv.mod=m.mod;pv.modw=m.modw;pv.modS=m.modS;pv.modE=m.modE;}
    return;}
   /* SK6, 19 November, ai-director's own read of the code confirmed the
      fix and corrected two things in the first draft of it: a charge-only
@@ -49583,6 +49649,11 @@ function marksOf(t,p){
      live build, not the ~60 first guessed. */
   m.seat=(m.band&&m.band!=='coherent')?m.band:(m.kind==='adj'?(PATHSEAT[m.charge]||null):null);
   m.bn=m.seat?K2BAND[m.seat]:null;
+  /* THE 0 TO 10 THE ENGINE READ for this word: the word's own amount, degree word
+     included, on the same divide-by-three and cap of ten that parseStory reads a seat
+     with (the line "the intensity curve is 0-30ish"). Null when the hit has no amount
+     (an adjective nothing else weighed): never a default number. */
+  m.score=(m.amt==null)?null:Math.round(Math.min(10,m.amt/3)*10)/10;
   keep.push(m); last=m.e;});
  keep.forEach(function(m,i){m.i=i;});
  return keep;}
@@ -49640,6 +49711,75 @@ function storySay(text,p){
  out.sort(function(a,b){return a.s-b.s;});
  out.forEach(function(r){r.marks.sort(function(a,b){return a.s-b.s;});});
  return out;}
+/* WHAT A FEELING IS ABOUT, 21 December, owner ruling (Journal marks): "voice small and
+   ashamed", "tired of asking family permission to live". The person's own words, cut out
+   of the same clause the feeling sits in (clauseFloor to clauseCeil), letter for letter:
+   this never rewrites, never joins two stretches and never adds a word, so what it returns
+   is always t.slice(s,e) of what was typed. Empty when the clause says no subject.
+
+   Two shapes, in this order. (1) After the feeling, led by a word that carries a subject
+   ("tired OF asking ...", "scared WHEN my boss decides ...", "angry ABOUT the rent",
+   "ashamed THAT I ..."), or straight after a mark that itself ends in "of". (2) Before the
+   feeling, in the stretch it was said with: "I keep my voice small and feel ashamed" gives
+   "voice small". Of several stretches the last one that opens on "I" or "we" is taken, so
+   "I kept my voice small, the way I did when I was nine, and I felt ashamed" still gives
+   "voice small". The pronoun, the verb it carries ("keep", "kept", "have") and the "my"
+   after them are the sentence's scaffolding and are cut off the front; nothing else is.
+   m is a mark of marksOf (it carries at, s, e and the degree word's modS). Returns
+   {s,e,text} in the raw letters, or null. */
+var SUBJ_AFTER=/^(of|about|at|that|because|with|by|over|for|when|if|after|before|since|whenever|to)\s+/i;
+var SUBJ_TRAIL=/\s+(?:and|but|so|then|because|which|that|while)?\s*(?:i|i'm|im|i am|i was|i feel|i felt|i'm feeling|i am feeling|feel|felt|feeling|am|was|is|are|it makes me|makes me|made me|and)$/i;
+var SUBJ_PRON=/^(?:i|we|i'm|im|i've|ive|i'd|id|i'll|ill)\s+/i;
+var SUBJ_VERB=/^(?:am|was|keep|kept|keeping|have|had|has|get|got|getting|hold|held|holding|feel|felt|always|never|still|just|really|constantly|often|only|am\s+still)\s+/i;
+var SUBJ_DET=/^(?:my|the|a|an|our|his|her|their|your)\s+/i;
+function subjectOf(text,m){
+ text=String(text||''); if(!m||m.at==null||m.s==null)return null;
+ var nm=normMap(text), f=clauseFloor(text,nm,m.at), c=clauseCeil(text,nm,m.at);
+ var rs=(f>=0&&nm.map[f+1]!=null)?nm.map[f+1]:0;
+ var re=(c<nm.s.length&&nm.map[c]!=null)?nm.map[c]:text.length;
+ while(rs<re&&/\s/.test(text.charAt(rs)))rs++;
+ while(re>rs&&/[\s.!?;:,]/.test(text.charAt(re-1)))re--;
+ if(re<=rs||m.s<rs||m.e>re)return null;
+ var from=(m.modS!=null&&m.modS>=rs&&m.modS<m.s)?m.modS:m.s;
+ function cut(a,b){ /* trim, and return {s,e} or null */
+  while(a<b&&/[\s,]/.test(text.charAt(a)))a++;
+  while(b>a&&/[\s.!?;:,]/.test(text.charAt(b-1)))b--;
+  return b>a?{s:a,e:b}:null;}
+ function words(x){return text.slice(x.s,x.e).split(/\s+/).length;}
+ /* (1) after the feeling */
+ var rt=cut(m.e,re), endsOf=/\sof$/i.test(text.slice(from,m.e));
+ if(rt){
+  var seg=text.slice(rt.s,rt.e), lead=SUBJ_AFTER.exec(seg), x=null;
+  if(lead){ x=cut(rt.s+lead[0].length,rt.e); }
+  else if(endsOf){ x=rt; }
+  if(x){
+   var tail=text.slice(x.s,x.e), k=/\s+(?:and|but)\s+(?:i|i'm|im)\b/i.exec(tail);
+   if(k)x=cut(x.s,x.s+k.index);
+   if(x){ var w=text.slice(x.s,x.e).split(/\s+/); if(w.length>12)x=cut(x.s,x.s+w.slice(0,12).join(' ').length);
+    if(x)return {s:x.s,e:x.e,text:text.slice(x.s,x.e)}; } } }
+ /* (2) before the feeling */
+ var lt=cut(rs,from); if(!lt)return null;
+ var guard=0, lstr=text.slice(lt.s,lt.e);
+ while(guard++<4&&SUBJ_TRAIL.test(lstr)){ lstr=lstr.replace(SUBJ_TRAIL,''); }
+ lstr=lstr.replace(/\s+(?:and|but|so|then|because)$/i,'');
+ var le=lt.s+lstr.length; lt=cut(lt.s,le); if(!lt)return null;
+ /* the stretches, each with where it starts in the text */
+ var parts=[], re2=/\s*,\s*|\s+(?:and|but|because|so)\s+/gi, at=lt.s, mm, whole=text.slice(lt.s,lt.e), pos=0;
+ while((mm=re2.exec(whole))){ parts.push([lt.s+pos,lt.s+mm.index]); pos=mm.index+mm[0].length; }
+ parts.push([lt.s+pos,lt.e]);
+ var pick=null;
+ for(var i=parts.length-1;i>=0;i--){ var q=cut(parts[i][0],parts[i][1]); if(q&&SUBJ_PRON.test(text.slice(q.s,q.e))){pick=q;break;} }
+ if(!pick){ for(var j=parts.length-1;j>=0;j--){ var q2=cut(parts[j][0],parts[j][1]); if(q2){pick=q2;break;} } }
+ if(!pick)return null;
+ var a=pick.s, b=pick.e, t2=text.slice(a,b), had=false, r;
+ while((r=SUBJ_PRON.exec(text.slice(a,b)))){ a+=r[0].length; had=true; if(a>=b)break; }
+ if(had){
+  var g2=0; while(g2++<4&&a<b&&(r=SUBJ_VERB.exec(text.slice(a,b)))){ a+=r[0].length; }
+  if(a<b&&(r=SUBJ_DET.exec(text.slice(a,b)))&&a+r[0].length<b)a+=r[0].length; }
+ var x2=cut(a,b); if(!x2)return null;
+ /* a stretch that is only a scaffold word is no subject */
+ if(/^(?:i|we|me|it|that|this|so|very|really|feel|felt|am|was)$/i.test(text.slice(x2.s,x2.e)))return null;
+ return {s:x2.s,e:x2.e,text:text.slice(x2.s,x2.e)};}
 /* WHAT WAS READ AND NOT COUNTED, quoted in the letters the person typed, each
    stretch once. Said with a no (S1), from its no to its word. About someone
    else (S2), from the person to the word, and unclear apart from it, because
@@ -62265,7 +62405,7 @@ if(typeof module!=='undefined'&&module.exports){
                   SEAT_FETTER_PAIR:SEAT_FETTER_PAIR, LAW_TEACHER:LAW_TEACHER, compassLawsOf:compassLawsOf,
   /* 30 November: the climb's patterns named for their own law where one is clean */
                   CLIMB_LAW:CLIMB_LAW, climbLawOf:climbLawOf, climbNameOf:climbNameOf,
-  /* sniffer */   scanStory:scanStory, scanStoryRaw:scanStoryRaw, SCAN_MEMO_RESET:SCAN_MEMO_RESET, normMap:normMap, maskedRuns:maskedRuns, maskedSay:maskedSay, clauseFloor:clauseFloor, clauseCeil:clauseCeil, marksOf:marksOf, storySay:storySay, parseStory:parseStory, parseStoryEntry:parseStoryEntry, parseStoryEntryCached:parseStoryEntryCached, parseCacheFor:parseCacheFor, parseCacheKey:parseCacheKey, storyPlace:storyPlace, applyStory:applyStory, applyStoryAddr:applyStoryAddr, uniFromParsed:uniFromParsed,
+  /* sniffer */   scanStory:scanStory, scanStoryRaw:scanStoryRaw, SCAN_MEMO_RESET:SCAN_MEMO_RESET, normMap:normMap, maskedRuns:maskedRuns, maskedSay:maskedSay, clauseFloor:clauseFloor, clauseCeil:clauseCeil, marksOf:marksOf, storySay:storySay, subjectOf:subjectOf, parseStory:parseStory, parseStoryEntry:parseStoryEntry, parseStoryEntryCached:parseStoryEntryCached, parseCacheFor:parseCacheFor, parseCacheKey:parseCacheKey, storyPlace:storyPlace, applyStory:applyStory, applyStoryAddr:applyStoryAddr, uniFromParsed:uniFromParsed,
                   wordsOf:wordsOf, unmarkedOf:unmarkedOf,
                   sniffDeny:sniffDeny, NEG_NOT_DENY:NEG_NOT_DENY, storyHits:storyHits,
                   asideOf:asideOf, asideSay:asideSay,
@@ -64339,7 +64479,22 @@ function qrPools(text,mode,override,n){
 function qrKey(key){
  var m=/^(\d+):([LR])(limit|truth):(\d+)$/.exec(String(key));
  return m?{i:+m[1],side:m[2],phase:m[3],line:+m[4]}:null;}
-function qrBandOf(pass,dose){return Math.min(4,Math.floor(pass*5/dose));}
+/* THE PEAK BAND, 21 December, owner ruling (Journal marks): the person's own 0 to 10 for the
+   feeling is how far up the five bands this session climbs. The score is theirs and the engine
+   only reads it here: floor(score/2), at most 4 and at least 1, so 0 to 3 climb bands 0 and 1,
+   4 and 5 reach band 2, 6 and 7 band 3, 8 to 10 band 4. The floor of 1 is measured, not chosen:
+   a dose of a hundred cannot be said in band 0 alone without saying a line twice (the pool comes
+   round once, and compose refuses), so the gentlest session is two bands. No score is no peak,
+   and the climb is the whole five bands as it was. A session still opens in band 0 whatever the score ("a card cannot
+   open at the bottom"), and climbs to the peak and stops there, the pass's share of the dose
+   spread over bands 0..peak. Nothing about the person's words changes with it: bands 3 and 4 still
+   never carry them (the rule above). */
+function qrPeakOf(score){
+ if(typeof score!=='number'||!isFinite(score)||score<0||score>10)return null;
+ return Math.max(1,Math.min(4,Math.floor(score/2)));}
+function qrBandOf(pass,dose,peak){
+ if(peak==null)return Math.min(4,Math.floor(pass*5/dose));
+ return Math.min(peak,Math.floor(pass*(peak+1)/dose));}
 
 /* ============================================================
    qrCompose(request, opts). request is exactly what qrPrepare (v1) or
@@ -64350,6 +64505,7 @@ function qrBandOf(pass,dose){return Math.min(4,Math.floor(pass*5/dose));}
    ============================================================ */
 function qrCompose(request,opts){
  opts=opts||{};
+ if(opts.peak!=null&&!(Number.isSafeInteger(opts.peak)&&opts.peak>=1&&opts.peak<=4))return null;
  var mode=opts.mode==='audio'?'audio':'text';
  if(!request||typeof request!=='object'||typeof request.text!=='string'||typeof request.requestId!=='string')return null;
  var v=request.version, dose, steps;
@@ -64368,7 +64524,7 @@ function qrCompose(request,opts){
  function take(t){var f=qrFold(t);if(seen[f])return false;seen[f]=1;return true;}
  function fits(t,truth){return qrTailOk(t,truth)&&!seen[qrFold(t)];}
  function at(row){
-  var p=row.q.side==='L'?'f':'m', b=qrBandOf(row.pass,dose), seg0=Math.ceil(b*dose/5);
+  var p=row.q.side==='L'?'f':'m', b=qrBandOf(row.pass,dose,opts.peak), seg0=Math.ceil(b*dose/(opts.peak==null?5:opts.peak+1));
   var h=c3Seed(row.n)+row.pass;
   var bodies=(C3_SEATBODY[row.n.b]||{})[p]||C3_POLE[p==='f'?1:0].body.slice(0,2);
   return {p:p,b:b,k:row.pass-seg0,h:h,bodies:bodies,ks:row.q.i+':'+row.q.side+'|'+row.pass};}
@@ -64531,12 +64687,12 @@ function qrCompose(request,opts){
 /* ONE ROW, AGAINST THE RULES, on its own. The rule reviewer runs this on
    every row after it has composed the same request again. dose and mode are
    the run's; pv is the row's provenance from that recomposition. */
-function qrRuleCheck(row,pv,dose,mode){
+function qrRuleCheck(row,pv,dose,mode,peak){
  var q=row&&qrKey(row.key);
  if(!q||!pv||!Number.isSafeInteger(row.pass))return false;
  var truth=q.phase==='truth';
  if(!qrTailOk(row.tail,truth))return false;
- if(pv.band!==qrBandOf(row.pass,dose)||pv.pole!==(q.side==='L'?'f':'m'))return false;
+ if(pv.band!==qrBandOf(row.pass,dose,peak)||pv.pole!==(q.side==='L'?'f':'m'))return false;
  var set=qrSetById(pv.set); if(!set)return false;
  if(pv.kind==='canon-rel')return !truth&&set.cards[pv.idx]===row.tail;
  if(pv.kind==='canon-embody')return truth&&(QR_EMBODY_SAY[pv.opposite]||[])[pv.idx]===true&&
@@ -64673,7 +64829,7 @@ function qrOtherPole(id,p){
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{qrCompose:qrCompose, qrRuleCheck:qrRuleCheck, qrTailOk:qrTailOk,
   qrTokens:qrTokens, qrSpans:qrSpans, qrChooseSet:qrChooseSet, qrSetScore:qrSetScore, qrPromote:qrPromote,
-  qrKey:qrKey, qrBandOf:qrBandOf, qrOtherPole:qrOtherPole, qrSafetyCheck:qrSafetyCheck, qrSafeLabels:qrSafeLabels,
+  qrKey:qrKey, qrBandOf:qrBandOf, qrPeakOf:qrPeakOf, qrOtherPole:qrOtherPole, qrSafetyCheck:qrSafetyCheck, qrSafeLabels:qrSafeLabels,
   QR_SAFE_PROMISE:QR_SAFE_PROMISE, QR_SAFE_ADDRESS:QR_SAFE_ADDRESS, QR_SAFE_CLINICAL:QR_SAFE_CLINICAL, QR_CANON:QR_CANON, QR_EMBODY:QR_EMBODY, QR_CANON_SRC:QR_CANON_SRC,
   QR_EMBODY_SAY:QR_EMBODY_SAY, QR_CUE:QR_CUE,
   QR_NOTE:QR_NOTE, QR_SET_TH:QR_SET_TH, QR_AXIS_SET:QR_AXIS_SET, QR_TFRAME:QR_TFRAME, QR_EASING:QR_EASING,
@@ -89028,7 +89184,6 @@ function stRender(){
   /* THE STORY-CAPTURE COLUMN, restored 21 December (owner ruling: "the sniffer is sniffing the stories and is pulling
      out the sentences ... and it's sorting it into where it needs to go"). Round 3 had moved the whole column onto the
      right plate. It stands again beside the centre, in both modes; the plate keeps the imprints. ui/journal3.js j3Story. */
-  +(STV.dash?'<div class="j3-cols" id="j3cols" aria-label="What was heard, and where it files"><div class="j3-cs" id="j3cbody"></div></div>':'')
   +'<div class="st-colb">'
   +'<div class="st-pan st-ls" id="stls" aria-label="Imprints, listed">'
    /* BANK AND VAULT ON THE LEFT, round of 9 November, his words: "move
@@ -89079,7 +89234,9 @@ function stRender(){
       view now, where the Simple bar's !show guard used to be the only one a
       person met, so an example offered Bank and refused it at the press. */
    +(STV.chat&&STV.dash?'<div class="st-lsbankrow"><button type="button" class="btn pri st-lsbank" id="stapply"'+(p&&!show?'':' disabled')+(show?' title="An example cannot be banked."':'')+'>'
-    +'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M6 7v11a1 1 0 001 1h10a1 1 0 001-1V7M9 11h6"/></svg><span>Bank</span></button></div>':'')
+    +'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M6 7v11a1 1 0 001 1h10a1 1 0 001-1V7M9 11h6"/></svg><span>Bank</span></button>'
+    +(STV.dash?'<button type="button" class="btn pri j3-gen" id="j3gen" disabled aria-disabled="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 10v4M9 7v10M13 4v16M17 8v8M21 11v2"/></svg><span>Generate</span></button>':'')
+    +'</div>':'')
    +'</div>'
   +'</div>'
   /* THE RELEASE COLUMN LEFT THE JOURNAL, 27 November, for the Imprints
@@ -89930,6 +90087,9 @@ function stCommit(){
     asked, by the record's identity, and its reporter says what Commit would
     do on the person's own profile in place of the wall this was. */
  if(showRefuse('story'))return {ok:false,why:'example'};
+ /* THE MARKS ARE READ BEFORE THE WORDS GO, 21 December: the Journal's feeling, the person's own 0 to 10 and what
+    it is about, each as the person has it, held for the Quick page once the entry is banked (j3BankApply). */
+ var j3m=(typeof j3BankMarks==='function')?j3BankMarks():null;
  /* asked of the words, not of the page, so the tutorial's and the first
     run's commits through here are held the same way (stSafe, above) */
  srcCheckVerdictText();
@@ -90054,6 +90214,7 @@ function stCommit(){
  /* a new entry is a new conversation, so moving on from the last one does
     not silence the next. */
  var text=ST_TEXT;
+ if(j3m&&typeof j3BankApply==='function')j3BankApply(j3m);
  ST_TEXT='';ST_PARSED=null;ST_HELLO_ON=false;SRC_PASSED=false;if(typeof srcFresh==='function')srcFresh();STV.lastFound=kept;STV.lastT=entT;STV.lastOpen=!!kept.length;
  /* the line stays where it was once the box empties, see stSafe */
  STV.safeSaid=safe;
@@ -94824,7 +94985,7 @@ function stSvg(d){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'
 var ST_SEEN={};
 function stListPaint(){
  var hd=document.getElementById('stlshd'), box=document.getElementById('stimps'); if(!hd||!box)return;
- if(STV.dash&&typeof j3Plate==='function'){if(typeof j3Story==='function')j3Story();j3Plate(hd,box);return;}
+ if(STV.dash&&typeof j3Plate==='function'){j3Plate(hd,box);return;}
  if(STV.list==='vault'){stVaultPaint(hd,box);return;}
  /* the person's own draft is not read onto a worked example's page */
  var p=showOnly()?null:ST_PARSED,n=p?p.imprints.length:0,o='';
@@ -98289,7 +98450,7 @@ try{window.__at&&window.__at('ui/jricons.js');}catch(e){}
    An example profile cannot write (showOnly), so its captures are read from the entries
    its own row carries (PEOPLE[...].jr, engine/data/people.js), through the same sniffer.
    ============================================================ */
-var JR3={out:{},cache:{},fold:{'st-integrity':true},line:''};
+var JR3={out:{},cache:{},fold:{'st-integrity':true},line:'',mk:{},pop:null};
 /* the words a sentence can name, and what each files under. Tag, then the words. */
 var J3_TAGS=[
  ['Mother',['mother','mom','mum','mama','mommy','mummy']],
@@ -98322,6 +98483,29 @@ function j3Col(band){
 /* white lettering on the dark seats, ink on the light ones (the comp's rule: Root and Crown) */
 function j3Light(band){return band==='Root'||band==='Crown'||band==='3rd Eye';}
 function j3Cap(s){s=String(s||'').trim();return s?s.charAt(0).toUpperCase()+s.slice(1):s;}
+/* THE FEELINGS A PERSON CAN MARK, 21 December, owner ruling (Journal Today merged with Imprints). A charge
+   the sniffer reads, the plain word for it, and the seat it files at. The word is the one the mock-up's
+   chips carry: Ashamed, Scared, Angry, Tired, Sad. The seat is PATHSEAT's own, so a feeling the person
+   picks by hand lands where the engine would have put the word. */
+var J3_FEEL=[['shame','Ashamed'],['fear','Scared'],['anger','Angry'],['apathy','Tired'],['sadness','Sad'],
+ ['anxiety','Anxious'],['silence','Unheard'],['doubt','Doubtful'],['separation','Disconnected'],['disgust','Disgusted']];
+var J3_CH2F={grief:'sadness',sad:'sadness',guilt:'shame',pride:'shame'};
+var J3_FET2CH={Shame:'shame',Fear:'fear',Anger:'anger',Apathy:'apathy',Sad:'sadness',Anticipation:'anxiety',Disgust:'disgust'};
+function j3FeelLabel(ch){ for(var i=0;i<J3_FEEL.length;i++)if(J3_FEEL[i][0]===ch)return J3_FEEL[i][1]; return ''; }
+function j3FeelBand(ch){ var k=typeof PATHSEAT!=='undefined'?PATHSEAT[ch]:null; return k&&typeof K2BAND!=='undefined'?K2BAND[k]:null; }
+/* every mark of one sentence that names a feeling: the feeling, the 0 to 10 the engine read (marksOf's score,
+   null when the word carried none), the words it is about (subjectOf, verbatim) and where each sits in
+   the sentence. A mark that names no feeling (a pattern phrase like "keep thinking about") is not here. */
+function j3Marks1(sent,mk){
+ var out=[];
+ mk.forEach(function(m){
+  var ch=m.charge||J3_FET2CH[m.fet]||null; if(J3_CH2F[ch])ch=J3_CH2F[ch];
+  if(!ch||!j3FeelLabel(ch))return;
+  var sj=null; try{ sj=(typeof subjectOf==='function')?subjectOf(sent,m):null; }catch(e){ sj=null; }
+  out.push({charge:ch, feeling:j3FeelLabel(ch), band:m.bn||j3FeelBand(ch), word:sent.slice(m.s,m.e), s:m.s, e:m.e,
+   mod:m.modw||null, ms:(m.modS!=null?m.modS:null), me:(m.modE!=null?m.modE:null),
+   score:(m.score==null?null:m.score), subject:sj?{s:sj.s,e:sj.e,text:sj.text}:null});});
+ return out;}
 /* one sentence read alone. Cached by its text, because every keystroke repaints the plate. */
 function j3Read(sent){
  if(JR3.cache[sent])return JR3.cache[sent];
@@ -98340,7 +98524,7 @@ function j3Read(sent){
   try{ if(typeof sniffLaws==='function')sniffLaws(sent).forEach(function(x){laws[x.law]=1;}); }catch(e){}
   mk.forEach(function(m){ if(m.originCat)pats[m.originCat]=1; });
   var seats={}; mk.forEach(function(m){seats[m.bn]=1;});
-  out={ok:true, band:top.bn, emo:emo, words:words, cap:j3Cap(words[0]), tags:j3Tags(sent),
+  out={ok:true, marks:j3Marks1(sent,mk), band:top.bn, emo:emo, words:words, cap:j3Cap(words[0]), tags:j3Tags(sent),
    seats:Object.keys(seats), gates:Object.keys(gates), laws:Object.keys(laws), pats:Object.keys(pats)};}
  JR3.cache[sent]=out; return out;}
 /* the day a group is filed under, from how many days ago the entry was */
@@ -98378,45 +98562,192 @@ function j3Counts(caps){
 var J3_CNT=null;
 function j3Count(kind,key){ if(!J3_CNT)J3_CNT=j3Counts(j3Captures()); return (J3_CNT[kind]&&J3_CNT[kind][key])||0; }
 var J3_CLOSE='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-/* THE PLATE. Paints the list into the imprints box (#stimps), through stListPaint. */
+/* THE TODAY COLUMN, 21 December, owner ruling: "merge the today with the imprint. So imprints will just be
+   today ... it should also capture the story, kind of core theme, like highlight, bold. Voice small and
+   ashamed. Tired of asking family permission to live." One column, today's sentences only, painted into the
+   imprints box (#stimps) through stListPaint. In each sentence, in the seat's colour: the feeling bold on an
+   underline band, the degree word bold with a dotted underline fused to it, and what it is about (the
+   person's own words, verbatim) semibold on a soft wash. Tap a marked word and one pop-up opens with
+   Feeling, How much (0 to 10) and About. Nothing here is typed by us: the feeling, the number and the words
+   are the engine's reading (marksOf, subjectOf) until the person changes them, and then theirs win. */
+function j3Today(){ return j3Captures().filter(function(p){return !p.ago;}).sort(function(a,b){return a.s-b.s;}); }
+/* what the person has set on one mark of one sentence. key is 'm0','m1'... or 'h' for a feeling put on by hand */
+function j3Ed(sent,key){ var e=JR3.mk[sent]; return (e&&e[key])||null; }
+function j3EdSet(sent,key,field,val){
+ var e=JR3.mk[sent]||(JR3.mk[sent]={}), k=e[key]||(e[key]={}); k[field]=val; }
+function j3Has(o,f){ return !!o&&Object.prototype.hasOwnProperty.call(o,f); }
+/* THE MARKS OF A CARD AS THEY STAND NOW: the engine's reading, each field overridden by what the person set.
+   The number is the engine's score rounded to a whole step (what the row shows selected), or blank: never a
+   default (rule 6). */
+function j3Eff(p){
+ var out=[], r=p.r;
+ (r.marks||[]).forEach(function(m,i){
+  var ed=j3Ed(p.text,'m'+i), ch=j3Has(ed,'charge')?ed.charge:m.charge;
+  var score=j3Has(ed,'score')?ed.score:(m.score==null?null:Math.round(m.score));
+  var subj=j3Has(ed,'subject')?ed.subject:(m.subject?m.subject.text:'');
+  var edited=!!ed&&(j3Has(ed,'charge')||j3Has(ed,'score')||j3Has(ed,'subject'));
+  out.push({key:'m'+i, idx:i, charge:ch, feeling:j3FeelLabel(ch), band:j3Has(ed,'charge')?j3FeelBand(ch):(m.band||j3FeelBand(ch)),
+   score:score, subject:subj, m:m, hand:false, edited:edited, chargeSet:j3Has(ed,'charge'), subjSet:j3Has(ed,'subject')});});
+ var h=j3Ed(p.text,'h');
+ if(h&&h.charge)out.push({key:'h', idx:-1, charge:h.charge, feeling:j3FeelLabel(h.charge), band:j3FeelBand(h.charge), score:j3Has(h,'score')?h.score:null,
+   subject:j3Has(h,'subject')?h.subject:'', m:null, hand:true, edited:true, chargeSet:true, subjSet:true});
+ return out;}
+/* the sentence with its marks drawn in it. Each letter is plain, about (1), the degree word (2) or the feeling (3);
+   a higher one wins where two meet. The About words are marked where the person's own words (or what they typed
+   that is also in the sentence) stand. */
+function j3Paint(p,marks){
+ var t=p.text, n=t.length, cls=new Array(n), who=new Array(n), i, k;
+ for(i=0;i<n;i++){cls[i]=0;who[i]=-1;}
+ function put(a,b,c,w){ for(var x=Math.max(0,a);x<Math.min(n,b);x++){ if(c>=cls[x]){cls[x]=c;who[x]=w;} } }
+ marks.forEach(function(m,mi){
+  var sj=m.subject, at=-1;
+  if(sj){
+   if(!m.subjSet&&m.m&&m.m.subject){ put(m.m.subject.s,m.m.subject.e,1,mi); }
+   else { at=t.toLowerCase().indexOf(String(sj).toLowerCase()); if(at>=0)put(at,at+sj.length,1,mi); } } });
+ marks.forEach(function(m,mi){
+  if(!m.m)return;
+  if(m.m.ms!=null){ put(m.m.ms,m.m.me,2,mi);
+   /* fused: the space between the degree word and the feeling carries the dotted line across */
+   if(/^\s+$/.test(t.slice(m.m.me,m.m.s)))put(m.m.me,m.m.s,2,mi); }
+  put(m.m.s,m.m.e,3,mi); });
+ var o='', a=0;
+ while(a<n){
+  var b=a; while(b<n&&cls[b]===cls[a]&&who[b]===who[a])b++;
+  var seg=esc(t.slice(a,b)), c=cls[a], w=who[a];
+  if(c&&w>=0){
+   var mk=marks[w], col=j3Col(mk.band);
+   var kind=c===3?'fl':c===2?'md':'sj';
+   o+='<span class="j3-w j3-'+kind+'" role="button" tabindex="0" data-mk="'+esc(mk.key)+'" style="--c:'+esc(col)+'">'+seg+'</span>';
+  } else o+=seg;
+  a=b; }
+ return o;}
+function j3CardHtml(p){
+ var marks=j3Eff(p), isNew=!ST_SEEN[p.id];
+ var o='<div class="j3-card'+(isNew?' new':'')+'" data-j3="'+esc(p.id)+'">';
+ o+='<p class="j3-tx">'+j3Paint(p,marks)+'</p><div class="j3-meta2">';
+ marks.forEach(function(m){
+  var col=j3Col(m.band);
+  o+='<span class="j3-fc'+(j3Light(m.band)?' lt':'')+'" role="button" tabindex="0" data-mk="'+esc(m.key)+'" style="--c:'+esc(col)+'" title="'+esc(m.feeling)+(m.score!=null?', '+m.score+' out of 10':'')+'">'
+   +'<i></i>'+esc(m.feeling)+(m.score!=null?'<b>'+m.score+'</b>':'')+'</span>';});
+ if(!marks.length)o+='<span class="j3-nofc">no feeling marked</span>';
+ p.r.tags.forEach(function(t){ o+='<span class="j3-tag" title="What it is about: '+esc(t)+'.">'+esc(t)+'</span>'; });
+ o+='<span class="j3-sp"></span>';
+ if(!marks.length)o+='<span class="j3-plus" role="button" tabindex="0" data-mk="h" aria-label="Mark a feeling" title="Mark a feeling">+</span>';
+ o+='<span class="j3-kill" role="button" tabindex="0" aria-label="Throw out this sentence" title="Throw it out. It will not be banked.">'+J3_CLOSE+'</span>';
+ return o+'</div></div>';}
+var J3_EMPTY='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 10v4M9 7v10M13 4v16M17 8v8M21 11v2"/></svg>';
+/* THE PLATE. Paints today's cards into the imprints box (#stimps), through stListPaint. */
 function j3Plate(hd,box){
  var caps=j3Captures(); J3_CNT=j3Counts(caps);
  hd.textContent='';
- if(!caps.length){
-  box.innerHTML='<p class="j3-none">'+(showOnly()?'Nothing written on this example.':'What you write or say is gathered here before it is banked.')+'</p>';
-  ST_SEEN={}; return; }
- var o='', day=null, seen={};
- caps.sort(function(a,b){return a.ago-b.ago;});
- caps.forEach(function(p){
-  var dn=j3DayName(p.ago);
-  if(dn!==day){ o+='<div class="j3-day">'+esc(dn)+'</div>'; day=dn; }
-  var col=j3Col(p.r.band), emo=p.r.emo, ic=j3Ic(emo&&JR3_IC[emo]?emo:p.r.band,19), isNew=!ST_SEEN[p.id]; seen[p.id]=1;
-  var tip=(emo?emo+', held in the '+p.r.band:'Held in the '+p.r.band)+'. CQ heard it in: \u201C'+p.text+'\u201D';
-  o+='<div class="j3-cap'+(isNew?' new':'')+'" data-j3="'+esc(p.id)+'" title="'+esc(tip)+'">'
-   +'<div class="j3-chip'+(j3Light(p.r.band)?' lt':'')+'" style="background:'+col+'">'
-   +'<span class="j3-dk">'+ic+'</span><span class="j3-ph">'+esc(p.r.cap)+'</span>'
-   +'<span class="j3-kill" role="button" tabindex="0" aria-label="Throw out: '+esc(p.r.cap)+'" title="Throw it out. It will not be banked.">'+J3_CLOSE+'</span></div>'
-   +(p.r.tags.length?'<div class="j3-meta">'+p.r.tags.map(function(t){
-     return '<span class="j3-tag" title="What it is about: '+esc(t)+'.">'+esc(t)+'</span>';}).join('')+'</div>':'')
-   +'</div>';});
- ST_SEEN=seen; box.innerHTML=o;}
-/* THE STORY-CAPTURE COLUMN (restored 21 December). Each sentence the sniffer caught, as the person wrote or said it,
-   and under it where it files: the same capsule the Imprints plate shows, in the plate's colour and label, and its
-   tags. Read off j3Captures, the one list the plate and the rail's counts are read from, so nothing here is typed. */
-function j3Story(){
- var b=document.getElementById('j3cbody'); if(!b)return;
- var caps=j3Captures().sort(function(a,b2){return a.ago-b2.ago;});
- if(!caps.length){ b.innerHTML='<p class="j3-none">Nothing said yet.</p>'; return; }
- var o='', day=null;
- caps.forEach(function(p){
-  var dn=j3DayName(p.ago);
-  if(dn!==day){ o+='<div class="j3-day">'+esc(dn)+'</div>'; day=dn; }
-  var col=j3Col(p.r.band), emo=p.r.emo, ic=j3Ic(emo&&JR3_IC[emo]?emo:p.r.band,19);
-  o+='<div class="j3-sent" data-j3s="'+esc(p.id)+'"><p class="j3-st">'+esc(p.text)+'</p>'
-   +'<div class="j3-chip'+(j3Light(p.r.band)?' lt':'')+'" style="background:'+col+'"><span class="j3-dk">'+ic+'</span><span class="j3-ph">'+esc(p.r.cap)+'</span></div>'
-   +(p.r.tags.length?'<div class="j3-meta">'+p.r.tags.map(function(t){return '<span class="j3-tag">'+esc(t)+'</span>';}).join('')+'</div>':'')
-   +'</div>';});
- b.innerHTML=o;}
+ var today=j3Today();
+ if(!today.length){
+  box.innerHTML='<div class="j3-none"><span class="j3-ng" aria-hidden="true">'+J3_EMPTY+'</span><span>Nothing said yet.</span></div>';
+  ST_SEEN={}; j3DockSync(today); return; }
+ var o='', seen={};
+ today.forEach(function(p){ o+=j3CardHtml(p); seen[p.id]=1; });
+ ST_SEEN=seen; box.innerHTML=o; j3DockSync(today);}
+/* Generate (and Bank, which stfull's own gate keeps) wait for a feeling: one card with one marked, at 40% till then */
+function j3DockSync(today){
+ var g=document.getElementById('j3gen'); if(!g)return;
+ var has=(today||j3Today()).some(function(p){return j3Eff(p).length>0;});
+ g.disabled=!has; g.setAttribute('aria-disabled',String(!has)); }
+/* EVERY MARK ON TODAY'S CARDS THAT NAMES A FEELING, as the person has it now, and the words that stand for them.
+   The words are the person's own, letter for letter, wherever they can be: from the degree word or the feeling
+   to the end of what it is about when the two sit together in the sentence ("really tired of asking my family
+   for permission to live"), or the subject's own stretch to the feeling's end ("voice small and feel ashamed").
+   When the person changed the feeling or the About, or the stretch is long (over sixty letters), it is the feeling's name and the
+   About words joined by a dash. Never a sentence of ours. */
+function j3MarkWords(p,m){
+ var t=p.text, f=m.m;
+ var sj=(!m.subjSet&&f&&f.subject)?f.subject:null;
+ if(f&&!m.chargeSet&&(!m.subject||sj)){
+  var a=(f.ms!=null?f.ms:f.s), b=f.e;
+  if(sj){ if(sj.s>=f.e)b=sj.e; else if(sj.e<=a)a=sj.s; }
+  var w=t.slice(a,b).replace(/[\s.!?;:,]+$/,'');
+  if(w&&w.length<=60)return w; }
+ var name=(f&&!m.chargeSet?(f.ms!=null?t.slice(f.ms,f.e):f.word):m.feeling.toLowerCase());
+ return name+(m.subject?' \u2014 '+m.subject:'');}
+function j3Marks(){
+ var items=[], texts=[];
+ j3Today().forEach(function(p){
+  var parts=[];
+  j3Eff(p).forEach(function(m){
+   if(!m.feeling)return;
+   items.push({feeling:m.feeling, score:m.score, subject:m.subject||'', band:m.band||''});
+   parts.push(j3MarkWords(p,m)); });
+  if(parts.length)texts.push(parts.join('; ')); });
+ return {marks:items, text:texts.join('; ')};}
+/* GENERATE. Opens the centred Quick release pop-up (qpgRun, ui/quickrelease.js) on the bold words, the feeling,
+   the person's own 0 to 10 and what it is about riding with them. Bank (stCommit) puts the same marks on the Quick
+   page for later (j3BankApply). */
+function j3Generate(){
+ var mk=j3Marks(); if(!mk.marks.length||!mk.text)return false;
+ if(typeof qpgRun!=='function')return false;
+ QPG.text=mk.text; QPG.marks=mk.marks; QPG.marksText=mk.text;
+ qpgRun(mk.text,mk.marks,null); return true;}
+/* BANK: what stCommit carried off the Journal is held for the Quick page, where it prefills the box and the
+   press that follows carries the score. Held in this session only. */
+function j3BankMarks(){ return j3Marks(); }
+function j3BankApply(mk){
+ if(!mk||!mk.marks.length||!mk.text||typeof QPG==='undefined')return;
+ QPG.text=mk.text; QPG.marks=mk.marks; QPG.marksText=mk.text;
+ var box=document.getElementById('qpg-text'); if(box)box.value=mk.text; }
+
+/* THE POP-UP. One, for the mark tapped: Feeling (chips), How much (0 to 10, the engine's own prefilled and blank
+   when it has none), About (editable, the verbatim words prefilled). A change applies on the tap or the key,
+   with nothing to confirm; Esc or a tap outside closes it. */
+function j3PopClose(){
+ var el=document.getElementById('j3pop'); if(el)el.remove();
+ JR3.pop=null; document.removeEventListener('mousedown',j3PopOut,true); document.removeEventListener('keydown',j3PopKey,true); }
+function j3PopOut(e){ var el=document.getElementById('j3pop'); if(el&&!el.contains(e.target)&&!(e.target.closest&&e.target.closest('.j3-w,.j3-fc,.j3-plus')))j3PopClose(); }
+function j3PopKey(e){ if(e.key==='Escape'){ e.preventDefault(); j3PopClose(); } }
+function j3PopFind(){
+ var pp=JR3.pop; if(!pp)return null;
+ var card=j3Today().filter(function(c){return c.text===pp.text;})[0]; if(!card)return null;
+ var marks=j3Eff(card), m=marks.filter(function(x){return x.key===pp.key;})[0]||null;
+ return {card:card,mark:m}; }
+function j3PopHtml(f){
+ var m=f.mark||{charge:'',score:null,subject:'',key:JR3.pop.key};
+ var o='<div class="j3-pl">Feeling</div><div class="j3-chips">';
+ J3_FEEL.forEach(function(x){ o+='<button type="button" class="j3-ch'+(m.charge===x[0]?' on':'')+'" data-f="'+x[0]+'" aria-pressed="'+(m.charge===x[0])+'">'+esc(x[1])+'</button>'; });
+ o+='</div><div class="j3-pl">How much</div><div class="j3-nums" role="group" aria-label="How much, 0 to 10">';
+ for(var i=0;i<=10;i++)o+='<button type="button" class="j3-nb'+(m.score===i?' on':'')+'" data-n="'+i+'" aria-pressed="'+(m.score===i)+'">'+i+'</button>';
+ o+='</div><div class="j3-pl">About</div><input type="text" class="j3-ab" maxlength="160" autocomplete="off" aria-label="About" value="'+esc(m.subject||'')+'">';
+ return o;}
+function j3PopOpen(card,key,anchor){
+ j3PopClose();
+ JR3.pop={text:card.text,key:key};
+ var f=j3PopFind(); if(!f)return;
+ var el=document.createElement('div'); el.id='j3pop'; el.className='j3-pop'; el.setAttribute('role','dialog'); el.setAttribute('aria-label','Mark');
+ el.innerHTML=j3PopHtml(f);
+ document.body.appendChild(el);
+ var r=anchor.getBoundingClientRect(), W=window.innerWidth, H=window.innerHeight, w=el.offsetWidth, h=el.offsetHeight;
+ var col=document.getElementById('rpanel'), cr=col?col.getBoundingClientRect():{left:0,right:W};
+ var x=Math.max(Math.max(12,cr.left+8),Math.min(Math.min(W-w-12,cr.right-w-8),r.left)), y=r.bottom+8; if(y+h>H-12)y=Math.max(12,r.top-h-8);
+ el.style.left=x+'px'; el.style.top=y+'px';
+ el.addEventListener('click',function(e){
+  var c=e.target.closest&&e.target.closest('.j3-ch'), nb=e.target.closest&&e.target.closest('.j3-nb');
+  var pp=JR3.pop; if(!pp)return;
+  if(c){ j3EdSet(pp.text,pp.key,'charge',c.getAttribute('data-f')); j3PopRefresh(false); }
+  else if(nb){ var v=+nb.getAttribute('data-n'), cur=j3PopFind(), was=cur&&cur.mark&&cur.mark.score;
+   j3EdSet(pp.text,pp.key,'score',was===v?null:v); j3PopRefresh(false); } });
+ el.querySelector('.j3-ab').addEventListener('input',function(){
+  var pp=JR3.pop; if(!pp)return;
+  if(pp.key==='h'&&!(j3Ed(pp.text,'h')||{}).charge)return;
+  j3EdSet(pp.text,pp.key,'subject',this.value); j3PopRefresh(true); });
+ document.addEventListener('mousedown',j3PopOut,true); document.addEventListener('keydown',j3PopKey,true);
+ var ch=el.querySelector('.j3-ch.on')||el.querySelector('.j3-ch'); if(ch)ch.focus(); }
+/* a change repaints the cards, and the pop-up's own rows follow it, keeping the About box's caret where it was */
+function j3PopRefresh(keepAbout){
+ if(typeof stListPaint==='function')stListPaint();
+ j3RailRefresh();
+ var el=document.getElementById('j3pop'), f=j3PopFind(); if(!el)return;
+ if(!f||(!f.mark&&JR3.pop.key!=='h')){ j3PopClose(); return; }
+ var m=f.mark||{charge:'',score:null};
+ el.querySelectorAll('.j3-ch').forEach(function(b){ var on=b.getAttribute('data-f')===m.charge; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
+ el.querySelectorAll('.j3-nb').forEach(function(b){ var on=+b.getAttribute('data-n')===m.score&&m.score!=null; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
+ var ab=el.querySelector('.j3-ab'); if(ab&&!keepAbout)ab.value=m.subject||''; }
 /* the rail's pills follow the captures, so any repaint of the plate repaints them */
 function j3RailRefresh(){ if(typeof stDashLeft==='function'&&document.getElementById('stleft')&&STV.dash)stDashLeft(); }
 /* THROWING ONE OUT. On a person's own page the sentence leaves the entry, so what is not banked is
@@ -98448,13 +98779,20 @@ function j3Wire(){
  var host=document.getElementById('j3host');
  if(host&&!host.dataset.on){ host.dataset.on='1';
   host.addEventListener('click',function(e){
-   var k=e.target&&e.target.closest?e.target.closest('.j3-kill'):null; if(!k)return;
-   var cap=k.closest('.j3-cap'); if(!cap)return;
-   var id=cap.getAttribute('data-j3'); cap.classList.add('gone');
-   setTimeout(function(){j3Throw(id);},230);});
+   var t=e.target&&e.target.closest?e.target:null; if(!t)return;
+   var k=t.closest('.j3-kill');
+   if(k){
+    var cap=k.closest('.j3-card'); if(!cap)return;
+    var id=cap.getAttribute('data-j3'); cap.classList.add('gone'); j3PopClose();
+    setTimeout(function(){j3Throw(id);},230); return; }
+   var w=t.closest('.j3-w,.j3-fc,.j3-plus'); if(w){
+    var cd=w.closest('.j3-card'); if(!cd)return;
+    var pid=cd.getAttribute('data-j3'), card=j3Today().filter(function(c){return c.id===pid;})[0]; if(!card)return;
+    j3PopOpen(card,w.getAttribute('data-mk'),w); return; }
+   if(t.closest('#j3gen')){ j3Generate(); } });
   host.addEventListener('keydown',function(e){
    if(e.key!=='Enter'&&e.key!==' ')return;
-   var k=e.target&&e.target.closest?e.target.closest('.j3-kill'):null; if(!k)return;
+   var k=e.target&&e.target.closest?e.target.closest('.j3-kill,.j3-w,.j3-fc,.j3-plus'):null; if(!k)return;
    e.preventDefault(); k.click();}); }
  var inp=document.getElementById('j3line');
  if(inp){
@@ -98476,7 +98814,7 @@ function j3Mount(){
  if(!h||!c)return;
  h.innerHTML=''; 
  var hd=document.createElement('div'); hd.className='j3-hd';
- hd.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#9A5BA8" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="7.5" cy="7" r="2.6"/><circle cx="16.5" cy="7" r="2.6"/><circle cx="12" cy="16" r="2.6"/></svg><span>Imprints</span>';
+ hd.innerHTML='<span>Today</span>';
  h.appendChild(hd); h.appendChild(c); j3Wire(); }
 /* the rail's fold: a section's heading shuts and opens it */
 addEventListener('click',function(e){
@@ -108601,7 +108939,7 @@ function relPick(nodeIds,from){
  /* a token is this run's or nobody's: a new pick never inherits one */
  RUN.qrAuth=null;
  /* and a ready screen is this pick's or nobody's (qrReady, ui/quickrelease.js) */
- RUN.qrReady=null;
+ RUN.qrReady=null; RUN.qrMarks=null;
  RUN.resShown=false; RUN.ask=false; RUN.said=null; RUN.skip=false; RUN.storyT=(from&&typeof from.story_t==='string')?from.story_t:null;
  /* BUG #164: a release run against the entry the Story page's own panel is
     still offering closes that offer, so coming back to a blank page never
@@ -112911,7 +113249,7 @@ function relResults(){
   +'You released '+(t.said+t.put)+(t.said+t.put===1?' line.':' lines.')+'</div>'
   +'<div class="rel-hope">We hope you feel lighter and brighter today!</div>'
   /* ENDED EARLY, said under the hero in one quiet line, real counts only; a finished run prints nothing here */
-  +relEndNote();
+  +relEndNote()+(typeof qrMarkClosing==='function'?qrMarkClosing():'');
  if((RUN.log||[]).length)out+='<div class="rel-rel"><div class="rel-relh">Released</div>'
   +RUN.log.map(function(x){
    return '<div class="rel-relr" style="--c:'+esc(seatCol(x.band))+'"><span class="rel-seatd rel-seatd-s" aria-hidden="true">'+relSeatMark(x.band,16)+'</span>'
@@ -113357,7 +113695,7 @@ function relRender(){
  if((b=document.getElementById('relqrgo')))b.onclick=function(){
   var r=RUN.qrReady; if(!r||r.going||typeof qrGo!=='function')return;
   if(typeof sfx==='function')sfx('begin',true);
-  qrGo(r.text,r.ids,r.limit,r.total);};
+  qrGo(r.text,r.ids,r.limit,r.total,r.marks);};
  /* RERUN THESE, the empty card's first press: the rerun plan for what is
     picked, or for the heaviest addresses already opened when nothing picked
     is (relRerunPick), and the run begins on the same press. relMode narrows
@@ -114175,13 +114513,14 @@ var QR_PROV=(typeof WeakMap==='function')?new WeakMap():null;
    so a copy or another transport's response has none */
 function qrProvOf(response){
  return QR_PROV&&response&&typeof response==='object'?QR_PROV.get(response)||null:null;}
-function qrLocalTransport(mode,set){
+function qrLocalTransport(mode,set,peak){
  var m=mode==='audio'?'audio':'text', s=typeof set==='string'&&set?set:null, last=null, refused=false;
+ var pk=Number.isSafeInteger(peak)?peak:undefined; /* the person's 0 to 10 as a peak band, bound here by the host and never sent */
  function transport(req,signal){
   return Promise.resolve().then(function(){
    if(signal&&signal.aborted)throw Error('cancelled');
    if(typeof qrCompose!=='function')throw Error('generator-unavailable');
-   var out=qrCompose(req,{mode:m,set:s});
+   var out=qrCompose(req,{mode:m,set:s,peak:pk});
    if(!out){refused=true;throw Error('generation-failed');}
    if(signal&&signal.aborted)throw Error('cancelled');
    if(QR_PROV)QR_PROV.set(out.response,out.prov);
@@ -114205,8 +114544,8 @@ var QR_SAFE_TALLY={};
    install inside eight words, each of his lines once a run, and the
    rendered statement what the native pass says. Since 4 December it also
    asks qrSafetyCheck of every row, after qrRuleCheck. Anything else is false. */
-function qrRuleReviewer(mode,set){
- var m=mode==='audio'?'audio':'text', s=typeof set==='string'&&set?set:null;
+function qrRuleReviewer(mode,set,peak){
+ var m=mode==='audio'?'audio':'text', s=typeof set==='string'&&set?set:null, pk=Number.isSafeInteger(peak)?peak:undefined;
  return function(payload,signal){
   return Promise.resolve().then(function(){
    try{
@@ -114219,14 +114558,14 @@ function qrRuleReviewer(mode,set){
     else if(v===1){dose=1;req={version:1,requestId:payload.requestId,text:payload.text,
      keys:payload.lines.map(function(r){return r.key;})};}
     else return false;
-    var out=qrCompose(req,{mode:m,set:s});
+    var out=qrCompose(req,{mode:m,set:s,peak:pk});
     if(!out||out.response.lines.length!==payload.lines.length)return false;
     var spent={};
     for(var i=0;i<payload.lines.length;i++){
      var row=payload.lines[i], mine=out.response.lines[i], pass=v===2?row.pass:0;
      if(!mine||mine.key!==row.key||mine.tail!==row.tail)return false;
      var pv=out.prov[row.key+'|'+pass];
-     if(!qrRuleCheck({key:row.key,pass:pass,tail:row.tail},pv,dose,m))return false;
+     if(!qrRuleCheck({key:row.key,pass:pass,tail:row.tail},pv,dose,m,pk))return false;
      /* AND THEN WHETHER IT CAN BE SHOWN, 4 December (qrSafetyCheck,
         engine/qrgen.js). One row refused refuses the run: dropping it and
         keeping the rest would charge for lines the person never saw, and
@@ -114501,7 +114840,7 @@ function qrAllSaid(profile,pick){
   return CHAN.every(function(c){return meterNext(profile,n.i,c[0]+c[2])<0;});});}
 /* the plan Go and Begin both open: checked, picked, and the screen held on
    ready. A refusal is said and answers its code; a pass answers the words. */
-function qrOpen(text,ids,limit,going,total){
+function qrOpen(text,ids,limit,going,total,marks){
  var ready=qrGoReady(CURP,(ids||[]).length,text);
  if(!ready.ok){status(ready.why,'fail');return {code:'not-ready'};}
  var t=qrPlain(text,1200);
@@ -114513,12 +114852,42 @@ function qrOpen(text,ids,limit,going,total){
   relClose();status(qrStartSay(why),'fail');return {code:why==='spent'?'spent':'plan'};}
  /* the Quick page's Patterns slider is a total: the dose is its share of this plan's lanes */
  if(total!=null){if(RUN.qrDoseHeld==null)RUN.qrDoseHeld=RUN.dose; RUN.dose=relDoseFor(RUN.plan.length,total);}
- RUN.qrReady=Object.freeze({text:t,ids:(ids||[]).slice(),limit:limit,going:going,total:total});
+ var mk=qrMarksClean(marks);
+ RUN.qrReady=Object.freeze({text:t,ids:(ids||[]).slice(),limit:limit,going:going,total:total,marks:mk});
+ RUN.qrMarks=mk.length?Object.freeze({text:t,marks:mk}):null;
  relRender();
  return {t:t};}
-function qrReady(text,ids,limit,total){return !!qrOpen(text,ids,limit,false,total).t;}
-function qrGo(text,ids,limit,total){
- var o=qrOpen(text,ids,limit,true,total);
+function qrReady(text,ids,limit,total,marks){return !!qrOpen(text,ids,limit,false,total,marks).t;}
+/* THE MARKS A PRESS CARRIES, 21 December, owner ruling (Journal marks): the feeling, the person's own
+   0 to 10 for it and the words it is about, one row per marked sentence, each as the Journal read or
+   the person set it. A score is a number from 0 to 10 or null (never a default), a subject is the
+   person's verbatim words or empty, and the seat names the colour. Cleaned here once, so nothing
+   downstream trusts the caller. */
+function qrMarksClean(marks){
+ if(!Array.isArray(marks))return [];
+ return marks.map(function(m){
+  if(!m||typeof m!=='object')return null;
+  var f=qrPlain(m.feeling,40); if(!f)return null;
+  var sc=(typeof m.score==='number'&&isFinite(m.score)&&m.score>=0&&m.score<=10)?m.score:null;
+  return Object.freeze({feeling:f,score:sc,subject:qrPlain(m.subject,160)||'',band:typeof m.band==='string'?m.band:''});}).filter(Boolean).slice(0,8);}
+/* the strongest mark: the highest score, a mark with no score only when none has one */
+function qrTopMark(marks){
+ var top=null; (marks||[]).forEach(function(m){if(!top||(m.score!=null&&(top.score==null||m.score>top.score)))top=m;});
+ return top;}
+/* THE COLOUR BAR, drawn the same on the ready pop-up and on the closing card: the feeling's seat colour
+   filled to the person's own score of ten, the score beside it, and nothing else. No mark with a score
+   draws no bar. */
+function qrMarkBar(marks){
+ var m=qrTopMark(marks); if(!m||m.score==null)return '';
+ var col=(typeof seatCol==='function'&&m.band)?seatCol(m.band):'#2F6E92', n=Math.round(m.score*10)/10;
+ return '<div class="mk-bar" role="img" aria-label="'+esc(m.feeling)+', '+n+' out of 10" data-score="'+n+'">'
+  +'<i style="--c:'+esc(col)+';--w:'+(n*10)+'%"></i><b>'+n+'</b></div>';}
+/* the same bar under the person's quote on the closing card, from the run's own marks; no marks, nothing */
+function qrMarkClosing(){
+ var m=RUN&&RUN.qrMarks; if(!m||!qrMarkBar(m.marks))return '';
+ return '<div class="rel-mk"><div class="rel-mkq">\u201C'+esc(m.text)+'\u201D</div>'+qrMarkBar(m.marks)+'</div>';}
+function qrGo(text,ids,limit,total,marks){
+ var o=qrOpen(text,ids,limit,true,total,marks);
  if(!o.t)return Promise.resolve(qrFail(o.code));
  var t=o.t, runId=RUN.id, profile=CURP, scope='device:'+runId;
  /* THE VOICE DECIDES THE MODE, AT THE PRESS AND NEVER AFTER, 4 December. With
@@ -114532,7 +114901,7 @@ function qrGo(text,ids,limit,total){
     Speed and the binaural tone carry nothing off the device and need no
     such fence. */
  var mode=(typeof relVoiceOn==='function'&&relVoiceOn())?'audio':'text';
- var tr=qrLocalTransport(mode,null), usage=qrUsage(tr,runId,profile), j=null;
+ var peak=qrPeakOf((qrTopMark(qrMarksClean(marks))||{}).score), tr=qrLocalTransport(mode,null,peak), usage=qrUsage(tr,runId,profile), j=null;
  function context(){return RUN.open&&RUN.id===runId&&CURP===profile?{run:RUN,profile:profile,scope:scope}:null;}
  function mount(h){
   /* the token: this run's reservation, review and claim all came back */
@@ -114543,7 +114912,7 @@ function qrGo(text,ids,limit,total){
     if(QR_JOURNEY===j)QR_JOURNEY=null;
     if(out.ok&&out.status==='committed'&&typeof render==='function')render();
     return qrEndSay(out,usage);});},{voice:mode==='audio'});}
- j=qrAuthorizedTextJourney(context,usage,qrRuleReviewer(mode,null),mount,null);
+ j=qrAuthorizedTextJourney(context,usage,qrRuleReviewer(mode,null,peak),mount,null);
  QR_JOURNEY=j;
  return j.start('qr-'+runId,t).then(function(out){
   if(!out.ok&&QR_JOURNEY===j){QR_JOURNEY=null;RUN.qrAuth=null;
@@ -114702,7 +115071,7 @@ function qrPanelBind(host,readProfile,readIds){
    preferences the ordinary Release row writes (relAudioSet); Patterns is
    QPG.total, the most lines the session says, snapping to REL_DOSES; the run's dose is its share of the plan's lanes (relDoseFor).
    ============================================================ */
-var QPG={text:'',total:100};
+var QPG={text:'',total:100,marks:null,marksText:''};
 var QPG_BOLT='<svg class="gl" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.3 2.2L10.9 4.8L5.2 12.4L4.7 12.8L5.3 14.5L11 14.4L10.5 14.2L10.3 13.6L9.3 20.9L9.6 22.3L11.1 21.6L17.1 13.4L19.2 10.7L18.6 9.2L12.9 9.7L12.4 9.8L12.3 9.9L12.1 10.2L12.3 10.5L12.4 10.6L17.9 11.2L17.4 10L17 10.7L14.9 13.6L9.8 20.6L10.8 20.5L11.2 21.2L12.4 13.9L12.2 12.6L11 12.3L6.1 12.3L6.2 12.3L6.7 13.6L6.7 13.5L12.6 5.7L14.4 2.8L14.4 2.5L14.2 2.1L13.7 2Z" fill="#624E01"></path><path d="M11.7 13.3L12.3 13.2L12.6 12.9L13 12.3L13.4 11.2L13.4 10.6L13.3 10.4L13.2 10.4L12.6 10.7L12 11.2L11.6 11.8L11.3 12.6L11.5 13.3L11.6 13.4Z" fill="#917401"></path></svg>';
 var QPG_IC={
  book:'<path d="M3 9.2c3.2-.7 6.3-.2 9 1.7 2.7-1.9 5.8-2.4 9-1.7v10.3c-3.2-.7-6.3-.2-9 1.7-2.7-1.9-5.8-2.4-9-1.7zM12 10.9v10.3"/><path d="M9.6 5.9a3.4 3.4 0 014.8 0M7.4 3.7a6.5 6.5 0 019.2 0"/>',
@@ -114744,8 +115113,13 @@ function qpgIds(text){
 function qpgGenerate(){
  var box=document.getElementById('qpg-text'); if(!box)return;
  QPG.text=box.value;
- var t=qrPlain(box.value,1200);
- if(!t){status(qrStartSay('input'),'fail'); box.focus(); return;}
+ /* banked marks ride with the words they were made from, and only while the box still holds exactly those words */
+ qpgRun(box.value,(QPG.marks&&box.value===QPG.marksText)?QPG.marks:null,box);}
+/* THE PRESS, for any words: the box's own Generate, and the Journal's (j3Generate), which hands the bold words
+   and the marks it read. box is the page's text box when there is one. */
+function qpgRun(raw,mkUse,box){
+ var t=qrPlain(raw,1200);
+ if(!t){status(qrStartSay('input'),'fail'); if(box)box.focus(); return;}
  if(typeof srcSafe==='function'&&(srcSafe(t)||srcSafe(t.normalize('NFKC')))){
   status(qrStartSay('safety-route'),'fail'); return;}
  var ids=qpgIds(t);
@@ -114759,9 +115133,9 @@ function qpgGenerate(){
   relPick(ids,{quickLimit:qrPanelLimit()});
   if(!RUN.open)return;
   if(RUN.qrDoseHeld==null)RUN.qrDoseHeld=RUN.dose; RUN.dose=relDoseFor(RUN.plan.length,QPG.total);
-  RUN.qrReady=Object.freeze({text:t,ids:ids.slice(),limit:undefined,going:false,total:QPG.total});
+  var qmk=qrMarksClean(mkUse); RUN.qrReady=Object.freeze({text:t,ids:ids.slice(),limit:undefined,going:false,total:QPG.total,marks:qmk}); RUN.qrMarks=qmk.length?Object.freeze({text:t,marks:qmk}):null;
   relRender();
- } else if(!qrReady(box.value,ids,undefined,QPG.total))return;
+ } else if(!qrReady(raw,ids,undefined,QPG.total,mkUse))return;
  /* Voice on opens the microphone with the pop-up, so Begin can be said (relListenOpen) */
  if(RUN.open&&typeof relListenOpen==='function')relListenOpen();
  /* the press is over: focus goes to Begin, so no hint from this button stays up over the pop-up */
@@ -114845,6 +115219,7 @@ function qrPopHtml(rq){
   +'<button type="button" class="qpop-rb qpop-x" id="relx" title="Close. Nothing is started or charged." aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.7 8.7l6.6 6.6M15.3 8.7l-6.6 6.6"/></svg></button>'
   +'<div class="qpop-hello">Hello'+(nm?', '+esc(nm):'')+'.</div>'
   +'<div class="qpop-subj" title="'+esc(rq.text)+'"><span class="qpop-lead">Releasing</span> <span class="qpop-q">\u201C'+esc(rq.text)+'\u201D</span></div>'
+  +qrMarkBar(rq.marks)
   +'<ol class="qpop-rows">'+rows.map(function(r){
     return '<li><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="#1B1714" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'+REL_READY_IC[r[0]]+'</svg><span>'+esc(r[1])+'</span></li>';}).join('')+'</ol>'
   +'<div class="qpop-ring"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true" stroke-width="1"><circle cx="60" cy="60" r="48" fill="none" stroke="rgba(27,23,20,.10)" stroke-width="3"/>'+tk+'</svg><b'+(tm.length>5?' class="long"':'')+'>'+tm+'</b></div>'
@@ -148734,5 +149109,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011611179"></div>
+<div id="eof" hidden data-len="011640317"></div>
 </body></html>

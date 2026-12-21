@@ -5394,7 +5394,7 @@ negotiator: ['root', 12],
 paralyzed: ['root', 28], paralysed: ['root', 28], paralysis: ['root', 28],
 restless: ['sacral', 12], craving: ['sacral', 14], numb: ['sacral', 16], empty: ['sacral', 18],
 hungry: ['sacral', 12], addicted: ['sacral', 22], distracted: ['sacral', 12], obsessed: ['sacral', 20],
-angry: ['solar', 18], furious: ['solar', 24], hate: ['solar', 22], ashamed: ['solar', 20, 'Shame'], humiliated: ['solar', 24, 'Shame'],
+angry: ['solar', 20], furious: ['solar', 24], hate: ['solar', 22], ashamed: ['solar', 20, 'Shame'], humiliated: ['solar', 24, 'Shame'],
 defensive: ['solar', 16], blamed: ['solar', 18], stupid: ['solar', 20, 'Shame'], worthless: ['solar', 26, 'Shame'],
 embarrassed: ['solar', 16, 'Shame'], guilty: ['solar', 18, 'Shame'],
 sad: ['heart', 16], lonely: ['heart', 20], grieving: ['heart', 22], hurt: ['heart', 18],
@@ -7451,13 +7451,15 @@ at = src.indexOf(' ' + w + ' ', at + 1);
 });
 var mods = Object.keys(LEXMOD).sort(function (a, b) { return b.length - a.length; });
 hits.forEach(function (h) {
-if (h.amt == null || (h.kind !== 'word' && h.kind !== 'phrase'))
+if (h.kind !== 'word' && h.kind !== 'phrase' && h.kind !== 'adj')
 return;
 var before = src.slice(0, h.at + 1);
 for (var i = 0; i < mods.length; i++) {
 if (before.slice(-(mods[i].length + 2)) === ' ' + mods[i] + ' ') {
 h.mod = LEXMOD[mods[i]];
 h.modw = mods[i];
+h.modAt = h.at - mods[i].length;
+if (h.amt != null)
 h.amt = h.amt * h.mod;
 break;
 }
