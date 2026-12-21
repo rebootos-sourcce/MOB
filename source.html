@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5058 f09a1dad6 2026-12-21 12:40"><head><meta charset="utf-8">
+<html lang="en" data-build="v480 f2f9e211c 2026-12-21 12:50"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -95155,7 +95155,7 @@ function stRelPanel(){
      does on the person's own profile, and the preview line is reachable on
      hover, tap and focus through data-tip and said through status() on a
      press (bound below), the unpack rule's own route. */
-  +(showOnly()?'<button type="button" class="st-go st-show" id="strshow" aria-disabled="true" data-tip-k="Release" data-tip="'
+  +(showOnly()?'<button type="button" class="st-go st-show" id="strshow" data-tip-k="Release" data-tip="'
      +esc(showLine('release'))+'" aria-label="'+esc('Release. '+showLine('release'))+'">'+impIc('Rel')+'Release now</button>':
   /* RELEASE, not Run release, round of 29 October, his words: "change run
      release to just release." The card's own button (ui/release.js)
@@ -95241,7 +95241,18 @@ function stRelPanel(){
   }});
  };
  var shw=document.getElementById('strshow');
- if(shw)shw.onclick=function(){status(showLine('release'));};
+ /* RELEASE NOW ON A WORKED EXAMPLE OPENS THE WELCOME, 21 December. It said the
+  preview line and opened nothing, so an example person never saw the pop-up.
+  relOpen stops on the Welcome for an example (nothing starts, Begin is refused
+  in words, relStart); with no pick it opens on the addresses the example
+  holds heaviest, the same default the live button's count reads. */
+ if(shw)shw.onclick=function(){
+  var ids=M.sel.map(function(n){return n.i;});
+  if(!ids.length)ids=(typeof W!=='undefined'?W:[]).filter(function(n){return n&&n.cf&&n.sq>0;})
+   .sort(function(a,b){return b.sq-a.sq;}).slice(0,3).map(function(n){return n.i;});
+  if(!ids.length){status(showLine('release'));return;}
+  RUN.speed=2.2/(RUN.pace||1);
+  relOpen(ids);};
  var go=document.getElementById('strun');
  if(go)go.onclick=function(){
   if(!M.sel.length)return;
@@ -108045,8 +108056,8 @@ function relBegin(){
     eyes close, and the opening line is still the voice's first */
  RUN.phase='welcome';RUN.line=0;RUN.idx=0;RUN.pass=0;RUN.halted=false;RUN.paused=false;
  RUN.t0=Date.now();RUN.tEnd=0;RUN.pauseAt=0;RUN.pausedMs=0;relTicker(true);
- /* the microphone the person switched on for this run, opened by this press */
- relLvStart();
+ /* the microphone: opened with the welcome when Voice is on (relListenOpen), or the one the person switched on for this run */
+ relListenOpen(); relLvStart();
  relStep();}
 /* WHAT RERUN THESE RUNS. What was picked, when any of it has a line open. When
    none of it does, a story's addresses that were never released, the heaviest
@@ -108140,6 +108151,39 @@ function relOpp(n){
    (engine/data/onboarding.js). The dose the person had is held and given back
    to the next run that is not a mini one, because RUN.dose outlives a run and
    a first release must not leave every later release at one line a block. */
+/* ONE RELEASE, IN ONE ORDER, 21 December. The queue a run walks is the pick with
+   each address once (a pattern is never released twice in a run, whatever the
+   door passed in) and in the order the person's own reading sets: what the avatar
+   pulls first, then the live weight each address carries now (n.sq, the engine's
+   read of this record), heaviest first. The order the caller happened to pass is
+   never the run's order, so two people who pick the same addresses hear them in
+   their own order, and a person whose weights moved hears the new order. */
+function relOrdered(list){
+ var seen={}, L=(list||[]).filter(function(n){if(!n||seen[n.i])return false; seen[n.i]=1; return true;});
+ var by=function(a,b){return b.sq-a.sq||a.i-b.i;};
+ /* the same weights in any door order give the same order: ties fall to the address, never to the order passed in */
+ L.sort(by);
+ if(typeof avRank==='function'){try{var r=avRank(L.slice()); if(Array.isArray(r)&&r.length===L.length)return r;}catch(e){}}
+ return L.sort(by);}
+/* WHAT HAS ALREADY BEEN RELEASED TODAY is read off the receipts every finished
+   or ended run writes (rcptWrite, engine/capture.js: the id, the time and the
+   addresses reached, an undone one set aside), by the local date of the
+   receipt. Nothing new is stored. An address released today is not offered
+   again by a door that chose it for the person (Quick, with words that name
+   nothing), and is offered whenever the person asks for it by name or by pick. */
+function relDayStamp(t){var d=t?new Date(t):new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function relDayRead(){
+ var out={};
+ try{
+  if(typeof rcptOf!=='function'||!CURP||!CURP.id)return out;
+  var today=relDayStamp();
+  rcptOf(CURP.id,false).forEach(function(r){
+   if(!r||!Array.isArray(r.addr)||relDayStamp(r.t)!==today)return;
+   r.addr.forEach(function(i){if(Number.isSafeInteger(i))out[i]=1;});});
+ }catch(e){}
+ return out;}
+/* the addresses of a list not yet released today, in the order given */
+function relDayFresh(nodes){var done=relDayRead(); return (nodes||[]).filter(function(n){return n&&!done[n.i];});}
 function relPick(nodeIds,from){
  /* another run picked over a rest still running leaves that rest, said on
     the session it belonged to before RUN.id moves (relOutcome) */
@@ -108162,7 +108206,7 @@ function relPick(nodeIds,from){
  RUN.from=(typeof S!=='undefined'&&S&&S.tab!=null)?S.tab:null;
  RUN.first=!!(CURP&&CURP.meter&&!(Number(CURP.meter.relLines)>0));
  relHush();
- RUN.queue=nodeIds.map(function(i){return BY[i];}).filter(function(n){return n&&n.cf;});
+ RUN.queue=relOrdered(nodeIds.map(function(i){return BY[i];}).filter(function(n){return n&&n.cf;}));
  RUN.sec=0;RUN.idx=0;RUN.line=0;RUN.pass=0;RUN.cool=0;RUN.halted=false;
  RUN.phase='idle';RUN.done=false;RUN.log=[];RUN.freed=0;RUN.paused=false;
  RUN.proj=null;RUN.dq0=null;RUN.ahs0=null;RUN.ahs1=null;RUN.studioLost=false;
@@ -108426,6 +108470,20 @@ function relSecFrom(from,reviewedStep){
  var c0=f.phase==='done'?f.cool:0;
  for(i=c0;i<COOLING.length;i++)s+=relSec({kind:'cool',text:COOLING[i]});
  return s;}
+/* THE DIAL'S TIME, 21 December, ruled from the approved comps (release4, quick2):
+   a hundred patterns read 10:00. Every pattern holds the card for the spacing,
+   relSpace(), six seconds at pace 1 (the list spacing of 27 September), so the
+   time on the Welcome and on the run's dial is the patterns still to say times
+   the spacing and nothing else: no head's extra seconds, no opening line, no
+   rest, which has its own five minutes. relSecFrom stays the exact script
+   walker (a reviewed Quick run is priced off it); this is what a person is
+   shown. from is {phase,idx,pass}, nothing for the whole run. */
+function relNomSec(from){
+ var n=(RUN.plan||[]).length, dose=Math.max(1,RUN.dose|0), all=n*dose, f=from||{phase:'welcome'}, left=all;
+ if(f.phase==='run')left=Math.max(0,(n-f.idx)*dose-f.pass);
+ else if(f.phase==='idle'&&REL_REVIEWED_VIEW&&REL_REVIEWED_VIEW.at&&!REL_REVIEWED_VIEW.ended)left=Math.max(0,(n-REL_REVIEWED_VIEW.at.i)*dose-REL_REVIEWED_VIEW.at.p);
+ else if(f.phase!=='welcome'&&f.phase!=='opening')left=0;
+ return left*relSpace();}
 function relMMSS(sec){
  var s=Math.max(0,Math.round(sec));
  return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
@@ -108844,7 +108902,7 @@ function relClosePlan(){COOLING=relClosing(relCounts(true),false);}
    two times and the arc by id once a second. */
 var REL_PD_C=2*Math.PI*41;
 function relRunDialP(){
- var total=relSecFrom(null), left=relSecFrom({phase:RUN.phase,line:RUN.line,idx:RUN.idx,pass:RUN.pass,cool:RUN.cool});
+ var total=relNomSec(null), left=relNomSec({phase:RUN.phase,idx:RUN.idx,pass:RUN.pass});
  return {p:total?Math.max(0,Math.min(1,1-left/total)):0,left:left};}
 function relRunDial(){
  var d=relRunDialP();
@@ -109506,11 +109564,23 @@ function relLvStart(){
 function relLvHeard(text,conf){
  var c=REL_LV.cur, p=REL_LV.prev;
  var h=relLineHear(text,conf,[c&&c.text,p&&p.text]);
+ /* NOT A MARK, MAYBE A DIRECTION. heavy, hit, pause and stop are the engine's
+    (relLineHear). Begin, next, back, repeat, resume, skip, done and end session
+    are the screen's: relNavHear reads them off the same final, under the same
+    clarity floor and the same echo rule, and answers nothing it does not know. */
+ if(!h.ok&&(h.kind==='unknown'||h.kind==='silent')){
+  var nv=relNavHear(text,conf,[c&&c.text,p&&p.text]);
+  if(nv.ok){relNavDo(nv.cmd); return;}
+  if(nv.say&&typeof status==='function'){status(nv.say); return;}}
  if(!h.ok){if(h.say&&typeof status==='function')status(h.say); return;}
  if(!RUN.open)return;
  if(h.cmd==='pause'){
+  /* a Quick session pauses through its own host, the button's own press */
+  if(REL_REVIEWED_VIEW&&!REL_REVIEWED_VIEW.ended){var qb=document.getElementById('relqrpause'); if(qb&&qb.getAttribute('aria-label')==='Pause')qb.click(); return;}
   if(!RUN.paused&&(RUN.phase==='run'||RUN.phase==='welcome'||RUN.phase==='opening'))relPauseNow();
   return;}
+ /* a mark belongs to a line being read: none is marked in the rest or the close */
+ if(RUN.phase!=='run'&&!(REL_REVIEWED_VIEW&&!REL_REVIEWED_VIEW.ended))return;
  var now=(typeof performance!=='undefined'&&performance.now)?performance.now():Date.now();
  var b=relLineBind(now,c,p,RUN.phase==='run'?RUN.id:null);
  if(!b.ok){
@@ -109522,6 +109592,96 @@ function relLvHeard(text,conf){
  relRowSync(document.querySelector('#rel [data-relh="'+k+'"]'),k); relHeavyHint();
  if(relToneOn()&&typeof earKeep==='function')earKeep();
  if(relBuzzOn())buzz([20]);}
+/* ============================================================
+   SAYING WHERE TO GO, 21 December. His words: "the voice can navigate the user
+   all the way through it." With Voice on the microphone is open from the
+   Welcome (relListenOpen), and a person who cannot touch the screen moves the
+   run with their voice: begin, next, back, repeat, pause or stop, resume, skip
+   the rest, done, end session. Each is one whole phrase heard clearly (the
+   engine's floor, RELHIT_VOICE_FLOOR) and each does exactly what pressing its
+   button does, through the button's own handler where there is one, so a
+   spoken command and a press can never differ. A word the line being read
+   holds is the narrator's echo and does nothing (the same rule as heavy).
+   Nothing is spoken back: the screen moves, which is the answer.
+   ============================================================ */
+var REL_NAV={
+ begin:['begin','start','ready','i am ready','im ready','lets begin','start session','begin session'],
+ next:['next','next line','skip','skip line','continue','go on'],
+ back:['back','go back','previous','previous line'],
+ repeat:['repeat','repeat that','again','say that again','say again'],
+ resume:['resume','play','carry on','go'],
+ skiprest:['skip rest','skip the rest','skip rest now'],
+ done:['done','close','finish','im done','i am done'],
+ end:['end session','end the session','end']};
+var REL_NAV_BY=null;
+function relNavMap(){
+ if(REL_NAV_BY)return REL_NAV_BY;
+ REL_NAV_BY={};
+ Object.keys(REL_NAV).forEach(function(k){REL_NAV[k].forEach(function(ph){REL_NAV_BY[ph]=k;});});
+ return REL_NAV_BY;}
+function relNavNorm(t){return String(t||'').toLowerCase().replace(/[\u2019']/g,'').replace(/[^a-z0-9]+/g,' ').trim();}
+function relNavHear(heard,conf,lines){
+ if(typeof heard!=='string'||heard.length>60)return {ok:false};
+ var raw=relNavNorm(heard), by=relNavMap();
+ if(!raw||!Object.prototype.hasOwnProperty.call(by,raw))return {ok:false};
+ var cmd=by[raw], first=raw.split(' ')[0].slice(0,4);
+ var echo=(lines||[]).some(function(t){
+  return typeof t==='string'&&relNavNorm(t).split(' ').some(function(w){return w.indexOf(first)===0;});});
+ if(echo)return {ok:false};
+ var floor=typeof RELHIT_VOICE_FLOOR==='number'?RELHIT_VOICE_FLOOR:0.8;
+ if(typeof conf!=='number'||!(conf>=floor))
+  return {ok:false,say:'That sounded like '+raw+', but not clearly enough, so nothing changed. Say it again.'};
+ return {ok:true,cmd:cmd,word:raw};}
+function relNavClick(id){var b=document.getElementById(id); if(b&&!b.disabled){b.click(); return true;} return false;}
+/* one line back or forward on the ordinary list, where the walker stands */
+function relNavMove(d){
+ if(RUN.phase==='opening'){ if(d>0){speakStop(); clearTimeout(RUN.timer); relAdvance();} else {speakStop(); relStep();} return; }
+ if(RUN.phase!=='run')return;
+ speakStop(); clearTimeout(RUN.timer);
+ if(d>0){relAdvance(); return;}
+ if(RUN.pass>0)RUN.pass--; else if(RUN.idx>0){RUN.idx--; RUN.pass=RUN.dose-1;}
+ relStep();}
+function relNavDo(cmd){
+ if(!RUN.open)return;
+ var q=REL_REVIEWED_VIEW&&!REL_REVIEWED_VIEW.ended?REL_REVIEWED_VIEW:null, ph=RUN.phase;
+ if(REL_REVIEWED_VIEW&&REL_REVIEWED_VIEW.ended){
+  if(cmd==='skiprest')relNavClick('relqrskip');
+  else if(cmd==='done'||cmd==='end'||cmd==='next')relNavClick('relqrdone');
+  return;}
+ if(cmd==='begin'){
+  if(ph==='welcome')relStart();
+  else if(ph==='idle'&&RUN.quickLimit!=null&&RUN.qrReady)relNavClick('relqrgo');
+  return;}
+ if(q){
+  /* a Quick session walks reviewed lines forward only: next acknowledges the line on screen, repeat says it again, back cannot un-say one */
+  var host=q.host;
+  if(cmd==='next'){host.next();}
+  else if(cmd==='repeat'){if(host.pause())host.resume();}
+  else if(cmd==='back'){if(typeof status==='function')status('A Quick session only moves forward. Say repeat to hear this line again.');}
+  else if(cmd==='resume'){var pb=document.getElementById('relqrpause'); if(pb&&pb.getAttribute('aria-label')==='Play')pb.click();}
+  else if(cmd==='end'){host.stop();}
+  return;}
+ if(ph==='run'||ph==='opening'){
+  if(cmd==='next')relNavMove(1);
+  else if(cmd==='back')relNavMove(-1);
+  else if(cmd==='repeat'){speakStop(); clearTimeout(RUN.timer); if(RUN.paused){relNavClick('relpause');} else relStep();}
+  else if(cmd==='resume'){if(RUN.paused)relNavClick('relpause');}
+  else if(cmd==='end')relNavClick('relstop');
+  return;}
+ if(relResting()||(ph==='done'&&RUN.settleAt&&!RUN.settled)){
+  /* the rest has one way out, Done, which leaves it where it stands */
+  if(cmd==='skiprest'||cmd==='next'||cmd==='done'||cmd==='end')relNavClick('relclose');
+  return;}
+ if(ph==='done'){if(cmd==='done'||cmd==='end'||cmd==='next')relNavClick('relclose');return;}}
+/* THE MICROPHONE OPENS WITH THE WELCOME WHEN VOICE IS ON. The person switched
+   Voice on, which is the answer to being talked to and answering; the browser
+   asks for the microphone itself, and a refusal is said once and the run goes
+   on by touch. Never for a worked example, which runs nothing. Closed again by
+   relClose, End and a new pick, as marking by voice always was. */
+function relListenOpen(){
+ if(!RUN.open||RUN.lv||REL_LV.rec)return;
+ if(!(typeof relVoiceOn==='function'&&relVoiceOn())||!relLvCan())return;
+ RUN.lv=true; relLvStart();}
 /* PAUSE, the one door the button and a spoken pause share, so a word can do
    exactly what the press does and nothing more */
 function relPauseNow(){
@@ -109563,11 +109723,13 @@ function relAskSpeak(){
   if(seq===REL_LV.seq)relAskListen();},function(){
   if(seq===REL_LV.seq&&typeof status==='function')status('The voice could not ask, so the question is on the card.');});}
 function relAskListen(){
- if(!relAskVoiceCan()||REL_LV.rec)return;
+ if(!relAskVoiceCan())return;
+ /* the directions microphone gives way to the one reply it is listening for */
+ if(REL_LV.rec)relLvStop();
  var SR=window.SpeechRecognition||window.webkitSpeechRecognition, rec, seq=++REL_LV.seq, heard=false;
  try{rec=new SR();}catch(e){return;}
  rec.continuous=false; rec.interimResults=false; rec.lang='en-US';
- var end=function(){if(REL_LV.rec===rec)relLvStop();};
+ var end=function(){if(REL_LV.rec===rec){relLvStop(); if(RUN.lv&&RUN.open)setTimeout(relLvStart,0);}};
  var wait=setTimeout(end,REL_ASK_WAIT_MS);
  rec.onresult=function(e){if(seq!==REL_LV.seq||heard)return;
   for(var i=e.resultIndex;i<e.results.length;i++){
@@ -109587,6 +109749,8 @@ function relCoolDown(){
  if(relQuickBlocked(true)||RUN.done)return;
  /* the lines have stopped, so a word heard from here marks none of them */
  relLvStop();
+ /* ...but the voice still moves the card: done, skip the rest and end session are heard through the rest and the close (relNavDo), so the microphone stays open for directions only */
+ if(RUN.lv)relLvStart();
  /* the question the rest ends on is fetched now, while the voice is known
     to be answering, so five minutes later it does not wait on the network
     (plan R4.4's warm at Begin, moved to the last moment the run is sure of
@@ -110555,9 +110719,6 @@ function relPopCss(){return [
  '.rel-card .rel-act1:hover{background:#000}',
  '.rel-card .rel-act1 .rel-ic{width:18px;height:18px}',
  '.rel-card .rel-res>.rel-note#relendnote{margin:6px 0 0;padding:0;background:none;border:0;box-shadow:none;font-size:13px;font-weight:400;opacity:.7;text-align:center}',
- /* THE WELCOME'S END SESSION: a quiet text button at the card's lower left, opposite Begin, the same #relstop and handler the run screens use */
- '.rel-card .rel-foot .rel-endq{position:absolute;left:24px;bottom:28px;min-width:96px;height:48px;min-height:48px;padding:0 12px;background:none;border:0;box-shadow:none;color:var(--ink);opacity:.62;font-size:15px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}',
- '.rel-card .rel-foot .rel-endq:hover,.rel-card .rel-foot .rel-endq:focus-visible{opacity:1;text-decoration:underline}',
  '.rel-ready.rel-stage{justify-content:flex-start}',
  '.rel-hello{font-weight:500;color:var(--ink)}',
  '.rel-youre{color:var(--mid)}',
@@ -110639,6 +110800,8 @@ function relPopCss(){return [
  '.rel-pd>svg{width:120px;height:120px}',
  '.rel-pb{width:64px;height:64px;margin:-32px 0 0 -32px}',
  '.rel-card .rel-foot.rel-act{position:absolute;left:0;bottom:0;width:100%;height:76px;padding:0 0 28px}',
+ /* THE CARD ALREADY CLEARS THE KEEP BAR (it is sized above it), so the foot does not pad for it a second time: at 390 the doubled padding made the foot 163 tall and it covered the row below the live line (tests/release-screen.js, red on trunk, 21 December) */
+ 'html.keep-on .rel-card .rel-foot.rel-act{padding-bottom:28px}',
  '.rel-card[data-ph="run"] #relsc,.rel-card[data-ph="opening"] #relsc{position:absolute!important;left:0;top:0;width:100%;height:764px;padding:0!important;overflow:visible;pointer-events:none}',
  '.rel-card[data-ph="run"] #relsc>*,.rel-card[data-ph="opening"] #relsc>*{pointer-events:auto}',
  '.rel-card[data-ph="run"] .rel-mid,.rel-card[data-ph="opening"] .rel-mid{position:absolute;left:0;top:237px;width:798px;height:258px;margin:0;z-index:0}',
@@ -111046,8 +111209,8 @@ function relCss(){
   '.rel-mid>.rel-cr{min-width:0}',
   /* the Quick Release session (relReviewedOpen) has one list and no sides,
      so it takes the list's own column and not the three of .rel-mid */
-  '.rel-qr #relqr{width:100%;max-width:660px;margin:0 auto}',
-  '.rel-qr .rel-qrw{justify-self:start;font-size:14px;font-weight:600;color:var(--ink)}',
+  /* the list takes the ordinary run's own width (the approved shell); the screen reader's line is out of sight */
+  '.rel-qr #relqrsay{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}',
   '.rel-qr .rel-qrend{max-width:540px;margin:24px auto 12px;text-align:center;font-size:18px;line-height:1.5;color:var(--ink)}',
   /* the host paints the ordinary list whole, the heavy marks and the bank's
      Submit and Recycle with it. Nothing binds them in this session (heavy
@@ -111671,6 +111834,8 @@ function relMarksNow(full){
    ============================================================ */
 var REL_STEPS=['Welcome','Release','Reframe','Rest','Results'];
 function relStepNow(){
+ /* a Quick session standing in the reviewed host (relReviewedOpen) reports its own step */
+ if(RUN.phase==='idle'&&REL_REVIEWED_VIEW&&REL_REVIEWED_VIEW.k!=null)return REL_REVIEWED_VIEW.k;
  if(RUN.phase==='welcome'||RUN.phase==='idle')return 0;
  /* the opening is said ahead of the first address, on the Release half */
  if(RUN.phase==='opening')return 1;
@@ -111910,17 +112075,24 @@ function relReviewedHost(handle,surface,clock,sound){
   }
   return !receipt&&stamp===generation;
  }
- var advance=guard(function(ticket){
+ function advanceOne(ticket){
   if(!same()||phase!=='run'||!walk.acknowledge(ticket))return finish('revoked'),false;
   clear();var state=walk.state();
   if(state.phase==='complete')return finish('complete'),true;
   return paint();
- },function(){return false;});
+ }
+ var advance=guard(advanceOne,function(){return false;});
  function no(){return false;}
  host=Object.freeze({
   start:guard(function(){if(phase!=='idle')return false;phase='run';return paint();},no),
   pause:guard(function(){if(!same())return finish('revoked'),false;if(phase!=='run')return false;if(!walk.pause())return finish('revoked'),false;phase='paused';clear();hush();return !receipt;},no),
   resume:guard(function(){if(!same())return finish('revoked'),false;if(phase!=='paused')return false;if(!walk.resume())return finish('revoked'),false;phase='run';return paint();},no),
+  /* NEXT, said aloud: the line on screen is acknowledged now, as if its reading clock had run out, and the voice and the clock move to the line after it */
+  next:guard(function(){
+   if(!same()||phase!=='run')return false;
+   var ticket=walk.current();if(!ticket)return finish('revoked'),false;
+   hush();return advanceOne(ticket);
+  },no),
   bookmark:guard(function(){
    if(!same()||phase!=='run')return false;
    var ticket=walk.current();if(!ticket)return finish('revoked'),false;
@@ -112050,19 +112222,7 @@ function relReviewedOpen(handle,onEnd,opts){
  var voiced=!!(opts&&opts.voice===true);
  relReviewedUnview(); relCss();
  h.style.display='flex'; h.classList.remove('rel-qpop'); document.body.classList.add('rel-on');
- h.innerHTML='<div class="rel-card rel-hz rel-fs rel-running rel-qr" data-ph="quick">'
-  +'<div class="rel-far" id="relfar" aria-hidden="true" style="--rc:var(--accent)"></div>'
-  +'<div class="rel-top" id="reltop"><span class="rel-qrw">Quick Release</span><span></span></div>'
-  /* the prompt, pinned as the ordinary list pins it. The screen reader line
-     lives here and is polite: the ordinary list keeps aria-live off because
-     it would talk over the voice, and so does a session that speaks */
-  +'<div class="rel-pr" id="relqrpr"><span></span><b></b><span class="rel-sr" id="relqrsay" aria-live="'+(voiced?'off':'polite')+'"></span></div>'
-  +'<div class="rel-scroll" id="relsc"><div id="relqr" data-relqr="'+esc(RUN.id)+'"></div></div>'
-  +'<div class="rel-foot rel-act" id="relfoot">'
-   +'<button class="btn rel-b" id="relqrpause" type="button" aria-label="Pause">'+relIc('pause')+'<span>Pause</span></button>'
-   +'<button class="btn rel-b" id="relqrstop" type="button" aria-label="End session">'+relIc('stop')+'<span>End session</span></button>'
-   +'<button class="btn rel-b" id="relqrbook" type="button" aria-pressed="false" aria-label="Bookmark this line">'+relIc('book')+'<span>Bookmark</span></button>'
-  +'</div></div>';
+ h.innerHTML=relQrShell(voiced);
  var surface=document.getElementById('relqr');
  /* an Audiobook pause the voice asked for is the same pause the button makes,
     so the button turns to Play and the status line says why */
@@ -112072,10 +112232,17 @@ function relReviewedOpen(handle,onEnd,opts){
  if(!host){relRender();return null;}
  var v=REL_REVIEWED_VIEW={id:RUN.id,host:host,surface:surface,obs:null,ended:false,
   onEnd:typeof onEnd==='function'?onEnd:null,voiced:voiced};
- var pause=document.getElementById('relqrpause'),stop=document.getElementById('relqrstop'),book=document.getElementById('relqrbook');
+ var pause=document.getElementById('relqrpause'),stop=document.getElementById('relqrstop'),book=document.getElementById('relqrbook'),xb=document.getElementById('relx');
+ /* THE CLOCK THE DIAL READS: the session starts now, and a pause is taken out of it
+    (relElapsed), the same three fields the ordinary run keeps */
+ RUN.t0=Date.now();RUN.tEnd=0;RUN.pauseAt=0;RUN.pausedMs=0;RUN.paused=false;relTicker(true);
+ /* qrGo's own pick reset marking by voice (relPick), so the microphone the Welcome opened is opened again for the session */
+ relListenOpen();
  function paused(on){
-  pause.setAttribute('aria-label',on?'Play':'Pause');
-  pause.innerHTML=relIc(on?'play':'pause')+'<span>'+(on?'Play':'Pause')+'</span>';
+  pause.setAttribute('aria-label',on?'Play':'Pause'); pause.title=on?'Play':'Pause';
+  pause.innerHTML=relIc(on?'play':'pause');
+  if(on&&!RUN.paused){RUN.paused=true;RUN.pauseAt=Date.now();}
+  else if(!on&&RUN.paused){RUN.paused=false;RUN.pausedMs=(RUN.pausedMs||0)+(RUN.pauseAt?Date.now()-RUN.pauseAt:0);RUN.pauseAt=0;}
   /* the host refuses a bookmark while paused, so the button says so */
   book.disabled=on;}
  pause.onclick=function(){
@@ -112085,6 +112252,8 @@ function relReviewedOpen(handle,onEnd,opts){
   if(on&&voiced&&relListenMode())RUN.studioLost=false;
   if(on?host.resume():host.pause())paused(!on);};
  stop.onclick=function(){host.stop();};
+ /* THE CROSS ENDS WHAT IS RUNNING, as it does on the ordinary list, and leaves once it has ended */
+ if(xb)xb.onclick=function(){if(v.ended)relClose();else host.stop();};
  book.onclick=function(){
   host.bookmark();
   var row=surface.querySelector('[aria-current="true"]');
@@ -112111,14 +112280,56 @@ function relReviewedSync(v){
  var L=s.querySelector('.rel-cr-l');
  if(L){relCarFocus(L,relCarRows(L).indexOf(row));
   relScroll(L,row.offsetTop+row.offsetHeight/2-L.clientHeight/2,false);}
- var at=relAt(i),pr=relPrompt(at),P=document.getElementById('relqrpr');
- if(P){P.children[0].textContent=pr.half; P.children[1].textContent=pr.text; P.classList.toggle('ref',pr.truth);}
+ var at=relAt(i),pr=relPrompt(at);
+ relQrChrome(v,at,i,p,pr);
  var t=row.querySelector('.rel-cr-t'),say=document.getElementById('relqrsay');
  if(say&&t)say.textContent=t.textContent;
  var b=document.getElementById('relqrbook');
  if(b)b.setAttribute('aria-pressed',String(row.hasAttribute('data-book')));
- var far=document.getElementById('relfar');
- if(far&&at&&at.n&&typeof seatCol==='function')far.style.setProperty('--rc',seatCol(at.n.b));}
+ }
+/* THE APPROVED RELEASE SHELL FOR A QUICK RUN, 21 December. The reviewed session
+   used to mount in a card of its own (the word Quick Release, the prompt printed
+   over the list, three text buttons). A run from Quick is the same Release the
+   other doors run: five step dots, the two rails of lanes, the address row, the
+   prompt pinned above the list and never over it, the dial with its elapsed and
+   left times, and End session. Every piece is the ordinary run's own builder,
+   called with the walker standing where the reviewed host stands, so nothing is
+   drawn twice or differently. The host still owns the list (#relqr). */
+function relQrAt(fn,i,p){
+ var sv={phase:RUN.phase,idx:RUN.idx,pass:RUN.pass};
+ RUN.phase='run';RUN.idx=i;RUN.pass=p;
+ try{return fn();}finally{RUN.phase=sv.phase;RUN.idx=sv.idx;RUN.pass=sv.pass;}}
+function relQrShell(voiced){
+ return relQrAt(function(){
+  var at=relNow(), n=at.n, c=seatCol(n.b), truth=at.ch[2]==='truth', pr=relPrompt(at), live=relLive(),
+   sq=live?live.sqAt(n):null;
+  if(sq==null)sq=n.sq;
+  return relShell({ph:'run',cls:'rel-running rel-qr',col:c,
+   right:'<button type="button" class="rel-x rel-bm" id="relqrbook" aria-pressed="false" aria-label="Bookmark this line" title="Bookmark this line">'+relIc('book')+'</button>'
+    +'<button type="button" class="rel-x" id="relx" aria-label="Close" title="Close">'+relIc('x')+'</button>',
+   foot:'<button class="btn rel-b rel-act1" id="relqrstop" type="button" aria-label="End session">'+relIc('stop')+'<span>End session</span></button>',
+   rails:relRails(relCounts(),at.ch[0],truth),
+   pre:'<div id="relhd">'+relAddrRow(at,sq)+'</div>'
+    +'<div class="rel-pr in'+(truth?' ref':'')+'" id="relpr" data-k="'+esc(pr.half)+'">'+relPrHtml(at,pr)+'</div>'
+    +'<span class="rel-sr" id="relqrsay" aria-live="'+(voiced?'off':'polite')+'"></span>',
+   body:'<div class="rel-mid" id="relqr" data-relqr="'+esc(RUN.id)+'"></div>'
+    +'<div id="relft">'+relRunDial().replace('id="relpause"','id="relqrpause"')+'</div>'});},0,0);}
+/* after every paint: what the ordinary run's kept branch rewrites around the list */
+function relQrChrome(v,at,i,p,pr){
+ v.at={i:i,p:p}; v.k=at.ch[2]==='truth'?2:1;
+ relQrAt(function(){
+  var n=at.n, truth=at.ch[2]==='truth', live=relLive(), sq=live?live.sqAt(n):null;
+  if(sq==null)sq=n.sq;
+  var hd=document.getElementById('relhd'), prE=document.getElementById('relpr');
+  if(hd)hd.innerHTML=relAddrRow(at,sq);
+  if(prE){
+   if(prE.getAttribute('data-k')!==pr.half){prE.setAttribute('data-k',pr.half); prE.innerHTML=relPrHtml(at,pr);
+    prE.classList.toggle('ref',pr.truth); prE.classList.remove('in'); void prE.offsetWidth; prE.classList.add('in');}
+   else relChipSync(at,pr);}
+  relRailSync(relCounts(),at.ch[0],truth);
+  relTopSync(); relRunDialSync();
+  var far=document.getElementById('relfar');
+  if(far&&typeof seatCol==='function')far.style.setProperty('--rc',seatCol(n.b));},i,p);}
 /* the host emptied the mount, so the walk is over however it ended. The card
    says how, and says the two things that did not happen, because a person who
    just watched a list of release lines will otherwise assume they did. */
@@ -112131,8 +112342,10 @@ function relReviewedEnded(v){
     own sentence, read off what qrSettle and pSaveSnap answered; it never
     says saved or charged before either has happened. */
  var say=lead+(v.onEnd?' Saving.':' Nothing was saved and nothing was charged.');
- var P=document.getElementById('relqrpr'),sc=document.getElementById('relsc'),f=document.getElementById('relfoot');
- if(P)P.innerHTML='';
+ var sc=document.getElementById('relsc'),f=document.getElementById('relfoot');
+ /* the list is over: the address, the prompt and the dial leave, the dots move to Rest or Results, and the clock stops */
+ ['relhd','relpr','relft'].forEach(function(id){var e=document.getElementById(id); if(e)e.innerHTML='';});
+ RUN.tEnd=Date.now(); relTicker(false);
  if(sc&&!sc.querySelector('.rel-qrend'))sc.insertAdjacentHTML('afterbegin','<div class="rel-qrend" role="status">'+esc(say)+'</div>');
  if(v.onEnd){
   var end=v.onEnd; v.onEnd=null;
@@ -112142,6 +112355,8 @@ function relReviewedEnded(v){
  /* THE REST, 13 December: a walk that reached a line rests as the ordinary
     run does. Said only on a finish, and only the product's own sentence. */
  var rest=relRestOn()&&sc&&(ph==='complete'||(ph==='stopped'&&st&&st.reach>0));
+ v.k=rest?3:4; relTopSync();
+ var card=document.querySelector('#rel .rel-card'); if(card)card.setAttribute('data-ph',rest?'rest':'done');
  if(rest&&!sc.querySelector('#relqrrest')){
   RUN.settleAt=Date.now();
   sc.insertAdjacentHTML('beforeend','<div class="rel-stage rel-qrrest" id="relqrrest">'
@@ -112534,9 +112749,8 @@ function relRender(){
   /* the heading never carries .rel-speak: nothing here is said */
   /* THE WELCOME (REL_READY). No switches: they were set on the way in. */
   out=relShell({ph:'welcome',col:col0,
-   foot:'<button class="btn pri rel-act1" id="relbegin">Begin</button>'
-    +'<button class="btn rel-endq" id="relstop" type="button" aria-label="End session"><span>End session</span></button>',
-   body:relReadyHtml(relWelcome()[0],relSecFrom(null))});
+   foot:'<button class="btn pri rel-act1" id="relbegin">Begin</button>',
+   body:relReadyHtml(relWelcome()[0],relNomSec(null))});
  } else if(RUN.phase==='opening'){
   /* The line is the synthetic voice's first, the hand over from the welcome
      to the list. The address and the prompt stand above it already, so the
@@ -112699,7 +112913,7 @@ function relRender(){
        same word rather than disagree with it again. */
     +(relMiniNow()?'':'<label class="rel-field"><span>Patterns</span><input type="number" id="reldose" min="1" max="'
      +REL_DOSES[REL_DOSES.length-1]+'" step="1" value="'+RUN.dose+'"></label>')
-    +'<div class="rel-field"><span>Time</span><b class="rel-time">'+relMMSS(relSecFrom(null))+'</b></div>'
+    +'<div class="rel-field"><span>Time</span><b class="rel-time">'+relMMSS(relNomSec(null))+'</b></div>'
     /* his three, as quick picks on the same number */
     +(relMiniNow()?'':'<div class="rel-field"><span>Left and right</span><div class="seg" role="group" aria-label="Times each line is said, left and right">'
      +REL_DOSES.map(function(d){return '<button type="button" data-reldose="'+d+'" aria-pressed="'
@@ -114123,9 +114337,13 @@ function qpgDose(i){
    door sorts by (relRerunPick). Never an empty plan from a sentence. */
 function qpgIds(text){
  var f=qrFoundFromText(text).map(function(n){return n.i;});
+ /* words that name an address are the person asking for it, today or not */
  if(f.length)return f;
- return Object.keys(BY).map(function(k){return BY[k];}).filter(function(n){return n&&n.cf&&n.sq>0;})
-  .sort(function(a,b){return b.sq-a.sq;}).slice(0,3).map(function(n){return n.i;});}
+ /* words that name none: the heaviest addresses this record carries that have
+    not been released today (relDayFresh), so asking twice in a day never serves
+    the same three twice. When everything heavy is done for today, none. */
+ return relDayFresh(Object.keys(BY).map(function(k){return BY[k];}).filter(function(n){return n&&n.cf&&n.sq>0;})
+  .sort(function(a,b){return b.sq-a.sq;})).slice(0,3).map(function(n){return n.i;});}
 function qpgGenerate(){
  var box=document.getElementById('qpg-text'); if(!box)return;
  QPG.text=box.value;
@@ -114134,7 +114352,7 @@ function qpgGenerate(){
  if(typeof srcSafe==='function'&&(srcSafe(t)||srcSafe(t.normalize('NFKC')))){
   status(qrStartSay('safety-route'),'fail'); return;}
  var ids=qpgIds(t);
- if(!ids.length){status('Nothing on this record is open to release yet.','fail'); return;}
+ if(!ids.length){status(Object.keys(relDayRead()).length?'Everything this record carries has been released today. Name a pattern to release it again.':'Nothing on this record is open to release yet.','fail'); return;}
  if(typeof sfx==='function')sfx('tap');
  if(typeof showOnly==='function'&&showOnly()){
   /* A WORKED EXAMPLE SHOWS THE POP-UP AND RUNS NOTHING (the 16 October
@@ -114147,6 +114365,8 @@ function qpgGenerate(){
   RUN.qrReady=Object.freeze({text:t,ids:ids.slice(),limit:undefined,going:false,total:QPG.total});
   relRender();
  } else if(!qrReady(box.value,ids,undefined,QPG.total))return;
+ /* Voice on opens the microphone with the pop-up, so Begin can be said (relListenOpen) */
+ if(RUN.open&&typeof relListenOpen==='function')relListenOpen();
  /* the press is over: focus goes to Begin, so no hint from this button stays up over the pop-up */
  var go=document.getElementById('relqrgo'); if(go)go.focus();}
 function qpgRender(){
@@ -114217,7 +114437,7 @@ function qrPopHtml(rq){
   ['body','Keep your awareness inside your body to feel what your body\u2019s telling you.'],
   ['say','Say each line lightly or think it through, but follow along.']];
  if(relRestOn())rows.push(['rest','Then rest for '+Math.round(REL_SETTLE_S/60)+' minutes as the tension continues to release on its own.']);
- var tk='', i, a, c, s, big, tm=relMMSS(relSecFrom(null));
+ var tk='', i, a, c, s, big, tm=relMMSS(relNomSec(null));
  for(i=0;i<60;i++){a=i*Math.PI/30; c=Math.cos(a); s=Math.sin(a); big=i%5===0;
   tk+='<line x1="'+(60+52*s).toFixed(2)+'" y1="'+(60-52*c).toFixed(2)+'" x2="'+(60+(big?59:55.5)*s).toFixed(2)+'" y2="'+(60-(big?59:55.5)*c).toFixed(2)
    +'" stroke="#1B1714" stroke-opacity="'+(big?.38:.18)+'"/>';}
@@ -147956,5 +148176,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011473135"></div>
+<div id="eof" hidden data-len="011487097"></div>
 </body></html>
